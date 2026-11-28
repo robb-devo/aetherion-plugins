@@ -6,7 +6,9 @@ AetherionPit/config.yml: Sky Brawl's keys go (brawl, pit-entrance, pit-board, th
 prop); new are scrolls, plaques, benches, stall, butterflies, fireflies, runes, guide-path, events and beta-notice; decor,
 floaters, parkour and ducklings are rewritten. DeluxeHub: no test announcements, no join firework, no level-up
 sound (the hub greets with its own effects). spigot.yml: display entities are tracked as far as the view distance
-allows, so the sky ship and the dragon are seen from the whole island.
+allows, so the sky ship and the dragon are seen from the whole island. WorldGuard: no PvP anywhere in the `hub`
+region (Sky Brawl is gone, and half of the Sky Path and the bell islet lie outside the old `hub_safe` box). On a
+running server do that with `rg flag -w world hub pvp deny` instead: WorldGuard rewrites the file.
 """
 import json
 import re
@@ -118,6 +120,14 @@ def patch_deluxehub(path):
     open(path, "w", encoding="utf-8", newline="\n").write(t)
 
 
+def patch_worldguard(path):
+    t = open(path, encoding="utf-8").read()
+    i = t.index("    hub:")
+    j = t.index("    hub_safe:", i) if "    hub_safe:" in t[i:] else len(t)
+    t = t[:i] + t[i:j].replace("pvp: allow", "pvp: deny") + t[j:]
+    open(path, "w", encoding="utf-8", newline="\n").write(t)
+
+
 def patch_spigot(path):
     t = open(path, encoding="utf-8").read()
     t = re.sub(r"(?m)^([ \t]+display:) \d+", r"\1 160", t, count=1)
@@ -130,4 +140,5 @@ if __name__ == "__main__":
     patch_pit(H + "/plugins/AetherionPit/config.yml", info)
     patch_deluxehub(H + "/plugins/DeluxeHub/config.yml")
     patch_spigot(H + "/spigot.yml")
+    patch_worldguard(H + "/plugins/WorldGuard/worlds/world/regions.yml")
     print("patched")

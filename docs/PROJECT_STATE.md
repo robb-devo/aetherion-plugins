@@ -85,6 +85,15 @@ signed `isle_hand` entry (made on the staging copy from the same PNG). Backup `b
 (`rollback.sh`; `--island` also puts the island data back, which the new Guilds rewrites: `island_guide.yml`
 version 4, old Overflow Gates saved as Splitters).
 
+**Hub round 5, 2026-11-28 20:51 CET (`main` `527cc23d`), hub only:** Pit `c643ef68` on the hub (one restart,
+nobody online), its config patched by `tools/skyisle/patch_hub5.py` (`tutorial.enabled: true` untouched: the lobby
+gate still sends newcomers to mmo-t), DeluxeHub without test announcements, join firework and level-up sound,
+`spigot.yml` display tracking range 160, the hub world with the round-5 delta placed on it, the served pack
+`352a6102`. `parkour.yml` and `ducklings.yml` start empty (new course, new duckling spots). WorldGuard: `pvp: deny`
+on the whole `hub` region, set right after the restart with `rg flag` (half of the Sky Path and the bell islet lie
+outside `hub_safe`, where PvP was still allowed for the old arena). Round-4 world kept as
+`world-skyisle-r4-20261128-2050`; backups and `rollback.sh` in `backups|staging/hub-110-20261128-2050`.
+
 Summary of the deploy log (LIVE_STATE). Deploy round A-04 to A-61 (2026-11-23 19:09-19:11 CET) put `main` `f069314`
 (PRs #159 to #187) on every backend. The round of 21:21-21:22 CET added `6f592a1` (#189: A-58, A-54/A-55, A-59,
 A-13: Core, Items, Quests, BossEngine, SamuraiBoss), and Quests followed with `6b2c6f9` (#190) at 22:55 CET. mmo-i alone got
@@ -109,7 +118,7 @@ mmo-i). **`main` equals live** on every backend; the hub server keeps its own Hu
 | Guilds | `0dac6d3e` | mmo-i only, #200 (parked on mmo-r and mmo-d, untouched) |
 | Hub | `6c4fe397` | mmo-r (#197, ship-all); **hub keeps `d1a097e7` (10-05)** |
 | SamuraiBoss | `16210290` | mmo-r (`arena.bell-challenge: true` patched live; no dojo is built there right now, see below) |
-| Pit | `b03a46d6` | hub (main `b5e828d9`, hub final run 2026-11-27 00:20 CET: Sky Brawl replaces the Pit) |
+| Pit | `c643ef68` | hub (main `527cc23d`, hub round 5 2026-11-28 20:51 CET: Sky Brawl is gone, the Sky Path is the hub's game) |
 | Dungeons, Beta, Gnomon | `main` of 11-16 (unchanged since) | as below |
 
 mmo-i has run newer island jars since: `main` `1e7c08f` (#199, #200) from 2026-11-25 21:08 CET, so its rows above are
@@ -158,7 +167,9 @@ Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
 ## Resource pack (2026-10-21)
 
-**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `03d839d7` (2026-11-27 00:20 CET, owl,
+**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `352a6102` (2026-11-28 20:51 CET,
+hub round 5: 17 prop models on `disc_fragment_5` CMD 8119-8135, glyphs E512-E519 in the `aetherion:vfx` font, the
+sounds `aetherion:hub.*`, 41 new files; before: `c5058216` of 2026-11-27 17:58 CET; before: `03d839d7` of 2026-11-27 00:20 CET, owl,
 chest and storm orb models CMD 8110-8118 added; before: `f88c204d` of 2026-11-26 16:29 CET, hub props
 added: `minecraft:disc_fragment_5` CMD 8101-8109 from `gen_hub_props.py`, 13 new files, nothing else changed; before: `f6ad1a14`
 of 2026-11-24 23:02 CET, the three journal covers added: book CMD 7900-7902, the Aether one animated; before: `d7d99510`, the 50 journal icons `j_*` and paper
@@ -879,6 +890,9 @@ Robb's hub list of 2026-11-28 and a critical pass over a test copy. The world wa
   patches and paths between them; butterflies and fireflies (`HubAmbient`).
 - A left click on a prop's click box no longer prints WorldGuard's "you can't hit that here" (the damage question
   for Interaction entities is answered in `HubRulesListener`).
+- Live since 2026-11-28 20:51 CET (see "Live plugin builds"). Rebuilding or undoing it: `tools/skyisle/README.md`,
+  `staging/hub-110-20261128-2050/rollback.sh`. The test rig (copy of the live hub, headless real client, bot tests
+  `test5.js`, `voidtest.js`, `ridetest.js`) is in `aetherion-ops/tools/hub-test-rig/hub5/`.
 - Tested on a copy of the live hub: a bot plays 41 checks (props, bench, stall, duck, the whole Sky Path, void, the
   gate to the tutorial), a real client took the screenshots. The Sky Path was also played hands off, holding W,
   steering the wrong way, jumping in, right after a restart and with the server slowed to 12 ticks a second. The new
