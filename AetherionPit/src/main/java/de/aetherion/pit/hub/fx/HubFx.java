@@ -117,6 +117,23 @@ public final class HubFx {
         }
     }
 
+    /**
+     * The duck and its ducklings (2026-11-28): a squeeze is answered on the "Friendly Creatures" slider, not on
+     * "Ambient/Environment", which many players turn down to silence caves and rain (Robb had not heard a quack).
+     */
+    public static void quack(Location at, String key, float volume, float pitch) {
+        if (at != null && at.getWorld() != null) {
+            at.getWorld().playSound(at, key, SoundCategory.NEUTRAL, volume, pitch);
+        }
+    }
+
+    /** {@link #quack(Location, String, float, float)} for one player. */
+    public static void quack(Player player, Location at, String key, float volume, float pitch) {
+        if (player != null && at != null) {
+            player.playSound(at, key, SoundCategory.NEUTRAL, volume, pitch);
+        }
+    }
+
     /** Pack sound for one player, placed at {@code at} (e.g. a few blocks towards something far away). */
     public static void sound(Player player, Location at, String key, float volume, float pitch) {
         if (player != null && at != null) {

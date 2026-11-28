@@ -521,7 +521,7 @@ public final class HubPortals implements Listener {
         quacks++;
         Location loc = at.getLocation().add(0.5, 1.1, 0.5);
         float pitch = 0.92f + ThreadLocalRandom.current().nextFloat() * 0.2f;
-        HubFx.sound(loc, quacks % 7 == 0 ? HubFx.QUACK_DOUBLE : HubFx.QUACK, 1.6f, pitch);
+        HubFx.quack(loc, quacks % 7 == 0 ? HubFx.QUACK_DOUBLE : HubFx.QUACK, 1.6f, pitch);
         HubFx.notes(loc.clone().add(0, 0.4, 0), 2, HubFx.DUCK);
         Location head = duck.center().add(0, 2.2, 0);
         Vfx.spark(head.clone().add(ThreadLocalRandom.current().nextGaussian() * 0.8, 0.6, ThreadLocalRandom.current().nextGaussian() * 0.8),

@@ -190,7 +190,7 @@ public final class HubSecrets implements Listener {
         Location at = spots.get(i);
         World w = at.getWorld();
         // a duckling's quack is the duck's, only higher
-        de.aetherion.pit.hub.fx.HubFx.sound(player, at, de.aetherion.pit.hub.fx.HubFx.QUACK_DOUBLE, 1f, 1.6f);
+        de.aetherion.pit.hub.fx.HubFx.quack(player, at, de.aetherion.pit.hub.fx.HubFx.QUACK_DOUBLE, 1f, 1.6f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, 1.5f + 0.06f * found.size());
         de.aetherion.pit.hub.fx.HubFx.hearts(at.clone().add(0, 0.5, 0), 3);
         de.aetherion.pit.hub.fx.HubFx.twinkle(at.clone().add(0, 0.4, 0), de.aetherion.pit.hub.fx.HubFx.DUCK, 3, 0.3);

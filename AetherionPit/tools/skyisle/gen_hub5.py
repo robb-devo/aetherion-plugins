@@ -784,7 +784,8 @@ def rune_circle():
     light(cx, STAND + 2, cz, 11)
     for (x, z) in ((cx - 3, cz + 5), (cx + 4, cz - 4), (cx + 5, cz + 3)):
         flower(x, z, "allium")
-    bench(cx + 4.6, cz + 8.2, yaw_to(cx + 4.6, cz + 8.2, cx, cz))
+    # 2026-11-28: straight south of the circle, looking in between two stones (the old spot faced a stone)
+    bench(cx + 0.5, cz + 9.4, 180.0)
     INFO["rune_circle"] = {"x": cx + 0.5, "y": float(STAND) + 0.04, "z": cz + 0.5, "r": 3.4}
     INFO["floater_circle"] = {"type": "model", "code": 8106, "x": cx + 0.5, "y": float(STAND) + 2.3, "z": cz + 0.5,
                               "scale": 1.1, "bob": 0.25, "spin": 40, "tilt": 0}
@@ -829,7 +830,8 @@ def garden():
         if is_lawn(x, z):
             toro(x, z, yw)
     light(cx, STAND + 3, cz, 12)
-    bench(cx - 6.2, cz + 6.2, yaw_to(cx - 6.2, cz + 6.2, cx, cz))
+    # 2026-11-28: at the end of the south path, looking at the bird bath (the old spot faced the hedge)
+    bench(cx + 0.5, cz + 7.3, 180.0)
     INFO["garden"] = {"x": cx + 0.5, "y": STAND + 0.6, "z": cz + 0.5, "r": 4.6, "n": 5}
 
 
@@ -1017,7 +1019,8 @@ def meadows():
 
 
 def duck_and_pond():
-    bench(30.4, 5.6, yaw_to(30.4, 5.6, 35.5, 12.0))
+    # 2026-11-28: on the east shore, looking across the water at the duck (the old one sat inside the azalea)
+    bench(42.5, 11.5, 90.0)
 
 
 # ----------------------------------------------------------------------------- main

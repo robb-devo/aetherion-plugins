@@ -29,13 +29,12 @@ import java.util.List;
  * What a player reads on the hub: the scrolls and name plaques, the join title and chat card, the Discord and
  * modpack books.
  *
- * <p>Round 5 (2026-11-28): four scrolls only, each with a fixed direction and a short text in a larger hand
- * (welcome at the spawn, Aetherion at the bridge, the duck, the Sky Path's best times); the owl, the chest and the
- * outfitter get a small plaque. Where they stand comes from the config:
+ * <p>Round 5 (2026-11-28): three scrolls only, each with a fixed direction and a short text in a larger hand
+ * (Aetherion at the bridge, the duck, the Sky Path's best times; the welcome scroll at the spawn was taken out the
+ * same night); the owl, the chest and the outfitter get a small plaque. Where they stand comes from the config:
  * <pre>
  * scrolls:
- *   welcome: {world: world, x: 21.5, y: 65.0, z: -5.5, yaw: 120.0}     # yaw = where the front looks
- *   aetherion: {...}
+ *   aetherion: {world: world, x: -3.5, y: 65.0, z: -5.4, yaw: -66.0}     # yaw = where the front looks
  *   duck: {...}
  * plaques:
  *   discord: {...}
@@ -74,7 +73,9 @@ public final class HubGuide {
 
     public void start() {
         if (gates()) {
-            for (String id : new String[]{"welcome", "aetherion", "duck"}) {
+            // 2026-11-28 (Robb): no welcome scroll at the spawn any more. It said the same as the Aetherion scroll
+            // at the bridge and the duck's own scroll, and confused right where people land.
+            for (String id : new String[]{"aetherion", "duck"}) {
                 Location at = location("scrolls." + id);
                 if (at != null) {
                     scrolls.put(id, at, scroll(id, false), scroll(id, true));
