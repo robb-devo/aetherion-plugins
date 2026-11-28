@@ -45,3 +45,31 @@ Builds: "Elven Shrine", "Elven Tower" and "Elven House" by SkyblockSquad (Planet
 - AetherionPit: `HubScrolls` (unrolling scrolls instead of text boxes), `HubDecor` (lamps, signpost, rowing boat),
   `HubParkour` (Sky Path: timer, checkpoints, best times in parkour.yml), `HubSecrets` (ducklings, ducklings.yml),
   books for the bell and the spell book, `/pit hubtest <player> <discord|modpack>` for console tests.
+
+## Round 5: the last ten percent (2026-11-28)
+
+The live world is edited, not rebuilt (its trees are vanilla features and would come out different).
+
+- `gen_hub5.py <live world region dir> <outdir> <dir with tower.bin>` reads the live world (`anvil.py`), changes it
+  in the generator volume and writes only the difference: `hub5_delta.nbt` (a sparse structure template) and
+  `hub5.json` (the place command and every coordinate AetherionPit needs). Sky Brawl's island and storm gate go,
+  the old Sky Path around the tower goes. New: the Sky Path in the east (blossom arch, stones, wind pulpit, rest
+  rock, star stones, four clouds, landing deck, bell beam on the north-east islet) and places on the lawns (sunset
+  balcony, rune circle, round garden, lantern grove, dry garden with bamboo, the big cherry with blankets, meadow
+  patches), paths between them, bench spots.
+- `skypath.py` is the course's physics: how far a sprint jump carries (every hop is checked) and the plugin's
+  throw (wind, clouds) as a client flies it. `gen_hub5.py` refuses to write a world in which a hop is too hard, a
+  throw misses its landing square (every start on the cloud, standing or in a jump, hands off or steering any way,
+  slow connection, hanging server) or the cloud that takes players home would fly through a block.
+- `patch_hub5.py <hub dir> <hub5.json>` (needs `patch_hub.py` and `patch_hub3.py` beside it, and PyYAML):
+  AetherionPit config (Sky Brawl's keys go; scrolls, plaques, benches, stall, butterflies, fireflies, runes,
+  guide-path, events and beta-notice are new; portals, props, duck, decor, floaters, parkour and ducklings are
+  rewritten), DeluxeHub (no test announcements, no join firework, no level-up sound), spigot.yml (display tracking
+  range 160, so the sky ship and the dragon are seen from the whole island).
+- Applying it: copy the live world, put `hub5_delta.nbt` into `world/generated/minecraft/structures/`, start a
+  server on the copy, run the `forceload` and `place` commands from `hub5.json`, then `forceload remove all`,
+  `kill @e[type=item]`, `save-all flush`, stop.
+- Pack: `AetherionItems/tools/gen_hub_props.py` (bench, scroll stand, plaque, lanterns, bell, telescope, sky ship,
+  dragon, cloud: CMD 8119-8135), `gen_vfx_art.py` (glyphs E512-E519), `gen_hub_sounds.py` (quack, bell, chime, horn:
+  synthesized, served from `assets/aetherion/sounds/hub`). The game refuses a model with a coordinate outside
+  -16..32 and draws the black and pink cube instead; `gen_hub_props.py` checks that now.
