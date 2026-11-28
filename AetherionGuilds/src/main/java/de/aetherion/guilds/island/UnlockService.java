@@ -348,22 +348,41 @@ public final class UnlockService {
      * Every second: while the isle hand still shows an owner round their own island, their sky is one long
      * morning. It moves on at a quarter of the usual pace, from sunrise into the afternoon, and stops there: no
      * step of the tour is ever built in the dark, however long somebody takes (a rejoin picks the hour up where
-     * it was). Once the tour is over, their sky simply runs on from that hour at the world's own pace.
+     * it was). With {@code islands.always-day} (default, 2026-11-28) that long day never ends: after the tour, on
+     * guild islands and for visitors the sky goes on the same way and holds at mid-afternoon, and the Isle Dock
+     * stands at noon. Without it, the sky runs on from the tour's hour at the world's own pace.
      */
     public void skyTick() {
+        boolean tourSky = guide != null && plugin.getConfig().getBoolean("landing-camera.morning", true);
+        // Robb 2026-11-28: the islands are never dark. Everyone's sky there is one long day: it moves on at the
+        // tour's quarter pace and stops at mid-afternoon (the same hold the tour already had), and it stays there.
+        boolean alwaysDay = plugin.getConfig().getBoolean("islands.always-day", true);
         World world = personal.world();
-        if (world == null || guide == null || !plugin.getConfig().getBoolean("landing-camera.morning", true)) {
+        if (alwaysDay) {
+            World guildWorld = islands.world();
+            if (guildWorld != null && guildWorld != world) {
+                for (Player player : guildWorld.getPlayers()) {
+                    longDay(player, DAY_START);
+                }
+            }
+            World dock = plugin.getServer().getWorld("isles_lobby");
+            if (dock != null && dock != world && dock != guildWorld) {
+                for (Player player : dock.getPlayers()) {
+                    // the Isle Dock at noon; their own island's sky starts when they land there
+                    player.setPlayerTime(NOON, false);
+                    mornings.add(player.getUniqueId());
+                }
+            }
+        }
+        if (world == null || (!tourSky && !alwaysDay)) {
             return;
         }
         for (Player player : world.getPlayers()) {
             UUID id = player.getUniqueId();
-            if (guide.showingRound(player)) {
-                var data = player.getPersistentDataContainer();
-                int sky = Math.min(SKY_LATEST, data.getOrDefault(skyKey(),
-                        org.bukkit.persistence.PersistentDataType.INTEGER, 0) + SKY_PACE);
-                data.set(skyKey(), org.bukkit.persistence.PersistentDataType.INTEGER, sky);
-                player.setPlayerTime(MORNING + sky, false);
-                mornings.add(id);
+            if (tourSky && guide.showingRound(player)) {
+                longDay(player, 0);
+            } else if (alwaysDay) {
+                longDay(player, DAY_START);
             } else if (mornings.remove(id)) {
                 Integer sky = player.getPersistentDataContainer().get(skyKey(),
                         org.bukkit.persistence.PersistentDataType.INTEGER);
@@ -378,9 +397,31 @@ public final class UnlockService {
         }
     }
 
+    /**
+     * One step of the long day: the player's own sky moves on by {@link #SKY_PACE} from where it was (a rejoin
+     * picks it up) and holds at {@link #SKY_LATEST}. {@code startIfNew} is where a sky without a stored hour
+     * begins (sunrise for the tour, noon for everyone else).
+     */
+    private void longDay(Player player, int startIfNew) {
+        var data = player.getPersistentDataContainer();
+        Integer stored = data.get(skyKey(), org.bukkit.persistence.PersistentDataType.INTEGER);
+        int sky = stored == null ? startIfNew : Math.min(SKY_LATEST, Math.max(0, stored) + SKY_PACE);
+        data.set(skyKey(), org.bukkit.persistence.PersistentDataType.INTEGER, sky);
+        player.setPlayerTime(MORNING + sky, false);
+        mornings.add(player.getUniqueId());
+        drifting.remove(player.getUniqueId());
+    }
+
     /** Their own island time ends where the islands end. */
     public void leftIslands(Player player) {
         if (player != null && (mornings.remove(player.getUniqueId()) | drifting.remove(player.getUniqueId()))) {
+            if (plugin.getConfig().getBoolean("islands.always-day", true)
+                    && player.getWorld().getName().equalsIgnoreCase("isles_lobby")) {
+                // back on the Isle Dock: still day, no flash of the world's own night
+                player.setPlayerTime(NOON, false);
+                mornings.add(player.getUniqueId());
+                return;
+            }
             player.resetPlayerTime();
         }
     }
@@ -390,6 +431,9 @@ public final class UnlockService {
     }
 
     private static final long MORNING = 450L;
+    private static final int NOON = 6000;
+    /** Where a long day begins for somebody who never had the tour's morning: noon. */
+    private static final int DAY_START = NOON - (int) MORNING;
     /** Sky ticks per second during the tour (the world's own pace is 20). */
     private static final int SKY_PACE = 5;
     /** The tour's sky stops here: mid-afternoon, long before the light goes. */

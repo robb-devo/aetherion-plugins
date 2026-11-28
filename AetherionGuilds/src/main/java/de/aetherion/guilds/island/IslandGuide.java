@@ -460,14 +460,14 @@ public final class IslandGuide implements Listener {
             case HUT -> lessonPending(state)
                     ? t(viewer, "Switch the Build Tool to the Storage Hut §7(hold sneak, scroll)",
                     "Stell das Bauwerkzeug auf Storage Hut §7(Schleichen halten, Mausrad)")
-                    : t(viewer, "Set your Storage Hut next to the Hub §7(free)",
-                    "Setz deine Lagerhütte (Storage Hut) neben den Hub §7(gratis)");
+                    : t(viewer, "Set your Storage Hut down, with room around it §7(free)",
+                    "Stell deine Lagerhütte (Storage Hut) auf, mit Platz drumherum §7(gratis)");
             case QUARRY -> t(viewer, "Set your quarry down §7(Build Tool, flat ground)",
                     "Stell deinen Steinbruch auf §7(Bauwerkzeug, ebener Boden)");
             case BELT -> t(viewer, "Belt: right-click the quarry's §6orange chute§f, then the hut's §agreen pad",
                     "Band: Rechtsklick auf die §6orange Rutsche§f am Steinbruch, dann aufs §agrüne Feld§f der Hütte");
-            case MILL -> t(viewer, "Set the Mill down beside your belt §7(free)",
-                    "Stell die Mühle (Mill) neben dein Band §7(gratis)");
+            case MILL -> t(viewer, "Set the Mill down a few blocks off your belt §7(free)",
+                    "Stell die Mühle (Mill) ein paar Blöcke von deinem Band weg auf §7(gratis)");
             case SPLIT -> structures.count(host, StructureType.SPLITTER) > 0
                     // it stands beside the line instead of in it: say what is wrong, not the step once more
                     ? t(viewer, "Your Splitter is not in the belt yet: pick it up §7(Build Tool › Pick up)§f, then"
@@ -604,11 +604,11 @@ public final class IslandGuide implements Listener {
             return null;
         }
         return switch (part) {
-            case HUB -> step == Step.HUB ? "Anywhere flat, machines go round it" : null;
-            case STORAGE_HUT -> step == Step.HUT ? "Right next to your Hub" : null;
-            case QUARRY -> step == Step.QUARRY ? "A few blocks from the hut, chute toward it"
+            case HUB -> step == Step.HUB ? "Anywhere flat; nothing needs a belt to it" : null;
+            case STORAGE_HUT -> step == Step.HUT ? "Anywhere with room round it; belts bring the goods" : null;
+            case QUARRY -> step == Step.QUARRY ? "A few blocks from the hut, room for a belt, chute toward it"
                     : step == Step.CRAFT ? "Anywhere flat, then belt its chute in" : null;
-            case MILL -> step == Step.MILL ? "Beside your belt, a few blocks off it" : null;
+            case MILL -> step == Step.MILL ? "A few blocks off your belt; a Splitter will feed it" : null;
             case SPLITTER -> step == Step.SPLIT ? "Right-click your running belt" : null;
             case DOCK -> step == Step.DOCK ? "Near the island's edge looks best" : null;
             case BELT -> step == Step.BELT ? "Quarry chute → hut"
@@ -1351,11 +1351,12 @@ public final class IslandGuide implements Listener {
         speak(player, hand, first
                 ? lines(player,
                 List.of("That's your Build Tool. Everything on this isle is built with it, and right now it holds your Hub.",
-                        "Aim at flat ground and right-click to build. Left-click turns it. The Hub is the heart of"
-                                + " your isle."),
+                        "Aim at flat ground and right-click to build. Left-click turns it. The Hub is where you run your"
+                                + " isle; nothing ever needs a belt to it."),
                 List.of("Das ist dein Bauwerkzeug (Build Tool). Alles auf dieser Insel baust du damit, gerade hält es"
                                 + " deinen Hub.",
-                        "Ziel auf ebenen Boden, Rechtsklick baut. Linksklick dreht. Der Hub ist das Herz deiner Insel."))
+                        "Ziel auf ebenen Boden, Rechtsklick baut. Linksklick dreht. Am Hub steuerst du deine Insel; er braucht"
+                                + " nie ein Band."))
                 : List.of(t(player, "Your Hub: aim at flat ground and right-click. Left-click turns it.",
                 "Dein Hub: auf ebenen Boden zielen, Rechtsklick. Linksklick dreht.")), List.of());
     }
@@ -1400,9 +1401,10 @@ public final class IslandGuide implements Listener {
         }
         if (!lessonPending(state)) {
             placement.openTool(player, host, PlacementService.Part.STORAGE_HUT);
-            out.add(t(player, "Next: storage. Set your Storage Hut right next to the Hub: everything you make lands in it.",
-                    "Als Nächstes: Lager. Setz deine Lagerhütte (Storage Hut) direkt neben den Hub: alles, was du"
-                            + " herstellst, landet darin."));
+            out.add(t(player, "Next: storage. Everything you make lands in a Storage Hut. Set it down anywhere with room"
+                            + " around it: belts will bring the goods there.",
+                    "Als Nächstes: Lager. Alles, was du herstellst, landet in einer Lagerhütte (Storage Hut). Stell sie"
+                            + " irgendwo mit Platz drumherum auf: Bänder bringen die Waren hin."));
             speak(player, hand, out, List.of());
             return;
         }
@@ -1444,9 +1446,10 @@ public final class IslandGuide implements Listener {
         taught(player, state(hand.owner));
         placement.openTool(player, host, PlacementService.Part.STORAGE_HUT);
         speak(player, hand, List.of(t(player,
-                "There. Next time it's yours: sneak and scroll, or F for every part. Now set it next to your Hub.",
-                "Bitte. Nächstes Mal machst du es: Schleichen und Mausrad, oder F für alle Teile. Jetzt setz sie"
-                        + " neben deinen Hub.")), List.of());
+                "There. Next time it's yours: sneak and scroll, or F for every part. Now set it down, with some room"
+                        + " around it.",
+                "Bitte. Nächstes Mal machst du es: Schleichen und Mausrad, oder F für alle Teile. Jetzt stell sie auf,"
+                        + " mit etwas Platz drumherum.")), List.of());
     }
 
     /** The player switched the tool's part by hand (sneak + scroll, the picker): the lesson's moment. */
@@ -1469,7 +1472,7 @@ public final class IslandGuide implements Listener {
         if (!IslandUi.toast(player, t(player, "Switched to the Storage Hut", "Auf Storage Hut gestellt"),
                 t(player, "§7Sneak + scroll switches · §fF §7shows all · §fQ §7puts away",
                         "§7Schleichen + Mausrad wechselt · §fF §7zeigt alle · §fQ §7legt weg"),
-                t(player, "§8Next: §7set it next to your Hub", "§8Weiter: §7setz sie neben deinen Hub"))) {
+                t(player, "§8Next: §7set it down, room around it", "§8Weiter: §7aufstellen, Platz drumherum"))) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.6f);
             player.sendMessage(t(player,
                     "§a✔ §7That's it: §fsneak + scroll §7switches parts, §fF §7shows them all, §fQ §7puts the tool away.",
@@ -1542,10 +1545,10 @@ public final class IslandGuide implements Listener {
             out.add(t(player, "It digs Cobblestone on its own, day and night, and the belts for it are on me.",
                     "Er gräbt von allein Bruchstein, Tag und Nacht, und die Bänder dazu gehen auf mich."));
         }
-        out.add(t(player, "Set it down a few blocks from the hut. The orange mark on its hologram is its chute:"
-                        + " left-click turns it toward the hut.",
-                "Stell ihn ein paar Blöcke neben die Hütte. Die orange Marke am Hologramm ist seine Rutsche:"
-                        + " Linksklick dreht sie zur Hütte."));
+        out.add(t(player, "Set it down a few blocks from the hut, with room for a belt in between. The orange mark on"
+                        + " its hologram is its chute: left-click turns it toward the hut.",
+                "Stell ihn ein paar Blöcke von der Hütte weg auf, mit Platz für ein Band dazwischen. Die orange"
+                        + " Marke am Hologramm ist seine Rutsche: Linksklick dreht sie zur Hütte."));
         speak(player, hand, out, List.of());
     }
 
@@ -1654,8 +1657,10 @@ public final class IslandGuide implements Listener {
                     "Gepresst ist er viel mehr wert: eine Mühle (Mill) macht aus 128 Steinen einen Compressed-Block."
                             + " Mühle und Splitter, beides geschenkt."));
         }
-        out.add(t(player, "Set the Mill down beside your belt, a few blocks off it.",
-                "Stell die Mühle neben dein Band, ein paar Blöcke daneben."));
+        out.add(t(player, "Set the Mill down a few blocks off your belt. Never mind the gap: a Splitter and a short belt"
+                        + " will feed it.",
+                "Stell die Mühle ein paar Blöcke von deinem Band weg auf. Der Abstand passt: ein Splitter und ein"
+                        + " kurzes Band versorgen sie."));
         speak(player, hand, out, List.of());
     }
 

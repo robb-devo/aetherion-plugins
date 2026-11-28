@@ -120,8 +120,8 @@ public final class ProductionMenu implements MenuKit.Menu {
         }
         if (index == 0) {
             inventory.setItem(22, MenuKit.named(Material.BARREL, "§7Nothing running yet",
-                    "§7Build a §fStorage Hut §7(free),", "§7set a quarry beside it and lay a",
-                    "§7belt from its chute into the hut.", "", "§e▶ Build (below)"));
+                    "§7Build a §fStorage Hut §7(free),", "§7set a quarry a few blocks off and",
+                    "§7belt its chute into the hut.", "", "§e▶ Build (below)"));
         }
         List<String> head = new ArrayList<>();
         head.add("§7Buildings + quarries: §f" + entries.size());

@@ -97,6 +97,16 @@ public final class VeinSiphonListener implements Listener {
         if (player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
+        if (HarvestRules.plainWorld(player.getWorld())) {
+            // Islands: it sealed ore as bedrock that grew back (and never asked whose island it was).
+            player.sendActionBar(net.kyori.adventure.text.Component.text(
+                    de.aetherion.core.exile.Say.t(player, "The Ore Vacuum works in the mines, not on islands",
+                            "Der Erzsauger arbeitet in den Minen, nicht auf Inseln"),
+                    net.kyori.adventure.text.format.NamedTextColor.RED
+            ));
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.7f);
+            return;
+        }
 
         int tier = BlueprintUpgrade.tier(hand);
         long cooldownTicks = BlueprintUpgrade.siphonCooldownTicks(tier);

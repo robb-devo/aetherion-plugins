@@ -79,6 +79,13 @@ public class EmeraldSpreadListener implements Listener {
                 source.getType();
 
 
+        // Islands: no Spread. It broke the neighbours, paid them out and sealed them as bedrock that grew back,
+        // so placed blocks multiplied (2026-11-28).
+        if (HarvestRules.plainWorld(source.getWorld())) {
+            return;
+        }
+
+
         if (
                 sourceMaterial.isAir()
                         || source.isLiquid()

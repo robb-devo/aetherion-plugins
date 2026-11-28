@@ -236,20 +236,19 @@ public final class IslandBar implements Listener {
     }
 
     /**
-     * Before the first chain: the one thing missing. Personal islands go with the flow of goods (quarry, Mill in
-     * front of its chute, hut behind the Mill), the same order the guide's tour uses; guild islands start with the
-     * hut and a quarry beside it.
+     * Before the first chain: the one thing missing. Pieces stand a few blocks apart and belts run between them
+     * (Robb 2026-11-28: never "right next to"); guild islands start with the hut and a quarry near it.
      */
     private String firstStep(IslandHost host, String fallback) {
         if (!host.isGuild()) {
             if (hosts.minions(host).isEmpty()) {
-                return "set your quarry down, then Build Tool → Mill in front of its chute";
+                return "set your quarry down a few blocks from the hut, then belt its chute into the hut";
             }
             if (structures.count(host, StructureType.MILL) == 0) {
-                return "Build Tool → Mill, in front of the quarry's chute";
+                return "Build Tool → Mill, a few blocks off the belt";
             }
             if (structures.count(host, StructureType.STORAGE_HUT) == 0) {
-                return "Build Tool → Storage Hut behind the Mill (free)";
+                return "Build Tool → Storage Hut, with room around it (free)";
             }
             return fallback;
         }
@@ -257,7 +256,7 @@ public final class IslandBar implements Listener {
             return "Build Tool → Storage Hut (free)";
         }
         if (hosts.minions(host).isEmpty()) {
-            return "set a quarry down near the hut";
+            return "set a quarry down a few blocks from the hut";
         }
         return fallback + " (first belt free)";
     }
