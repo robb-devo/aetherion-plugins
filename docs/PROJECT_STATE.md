@@ -844,6 +844,46 @@ seat players (`HubSeats`). **Item displays draw custom models turned 180 degrees
 `HubModels.flip()` as right rotation (this fixed the round-3 lamps whose lanterns floated beside the arms). World from
 `tools/skyisle/gen_hub4.py` (sun 12550, sparse meadow patches), config `patch_hub4.py`. Round-3 world kept as
 `world-skyisle-r3-20261127-0019`; backups and `rollback.sh` in `backups|staging/hub-final-20261127-0019`.
+
+### Round 5: the last ten percent (2026-11-28, PC session)
+
+Robb's hub list of 2026-11-28 and a critical pass over a test copy. The world was edited, not rebuilt
+(`tools/skyisle/gen_hub5.py` reads the live world and writes the difference as a sparse template; README there).
+
+- **Sky Brawl is gone** (island, storm gate, `brawl/` package; `brawl.yml` is no longer read). Robb's bar was "real
+  fun or it goes", and alone there is nothing to do in it.
+- **The Sky Path is the hub's game** and left the tower for its own place in the east: gold plate under a blossom
+  arch at 48/65/0, stepping stones, a wind gust to a rest rock, star stones, four clouds that throw from one to the
+  next, a landing deck, the wind bell on the north-east islet. Ringing it ends the run (without a run it just calls
+  the cloud) and a cloud carries the player home to the plaza. Feathers for a run: 10 the first time, 6 for a
+  record, 3 otherwise. Wind and clouds are boxes with a landing spot (`to`) and a flight time (`ticks`);
+  `HubParkour.throwPlayer` throws in steps (straight up, the aimed push, two more aims), timed by the clock so that
+  a hanging server does not throw anybody into the void. `tools/skyisle/skypath.py` flies every throw the way a
+  client does, and `gen_hub5.py` refuses a world in which one misses.
+- **The outfitter has no chest menu**: six trails stand on the counter as wares (`HubStall`), looking at one opens a
+  panel in the talk-bubble look (`HubPanel`), a click buys, puts on or takes off. Feathers and trails live in
+  `plugins/AetherionPit/trails.yml` (`HubTrails`); the Sky Path and the ducklings pay feathers. No chest inventory
+  opens for players on the hub at all (`HubRulesListener` cancels them, the DeluxeHub and DeluxeMenus example menus
+  included).
+- **Scrolls**: three (welcome, Aetherion, duck) and the Sky Path board, hung in a stand, standing still, readable
+  from both sides; Discord, modpack and outfitter have small plaques. **Benches** are props that seat two (13).
+  Sitting turns the player the way the bench looks; a teleport while sitting or riding the cloud goes through.
+- **No vanilla particles from the plugin**: `hub/fx/HubVfx` draws the glyphs of the pack font `aetherion:vfx` as
+  text displays and registers as Core's `Vfx` renderer on the hub (Items is not there). The duck quacks
+  (`aetherion:hub.quack`, synthesized by `gen_hub_sounds.py`).
+- **The moon gate** carries its name, a band of light and nine circling runes (`HubGate`).
+- **Sky events** (`HubEvents`, `/pit event <ship|dragon|lanterns|stars|stop>`): a sky ship, a dragon, paper
+  lanterns, shooting stars. One about 18 s after somebody arrives in a quiet hub, then every 150 s (config `events`).
+- **Places on the lawns**: sunset balcony with a telescope (west), rune circle (north-west), dry garden with bamboo
+  (north), lantern grove (north-east), the big cherry with blankets (south), round garden (south-west), meadow
+  patches and paths between them; butterflies and fireflies (`HubAmbient`).
+- A left click on a prop's click box no longer prints WorldGuard's "you can't hit that here" (the damage question
+  for Interaction entities is answered in `HubRulesListener`).
+- Tested on a copy of the live hub: a bot plays 41 checks (props, bench, stall, duck, the whole Sky Path, void, the
+  gate to the tutorial), a real client took the screenshots. The Sky Path was also played hands off, holding W,
+  steering the wrong way, jumping in, right after a restart and with the server slowed to 12 ticks a second. The new
+  sounds were measured, not heard.
+
 ## Content state (verified against live 2026-10-19)
 
 Live and committed: onboarding v2 (Acts I–VII incl. skill-isle lessons), exile crossing,
