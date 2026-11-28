@@ -1,8 +1,11 @@
 package de.aetherion.pit.command;
 
 import de.aetherion.pit.AetherionPit;
-import de.aetherion.pit.data.PitDataStore;
+import de.aetherion.pit.hub.HubHolograms;
 import de.aetherion.pit.npc.HubNpcService;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 
 import org.bukkit.Location;
 import org.bukkit.command.Command;
@@ -15,7 +18,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
+/**
+ * {@code /pit}: the hub's small command (the name is from the old Pit). Players: spawn, play, path, top, discord,
+ * modpack, feathers. Staff: event, feathers &lt;player&gt; &lt;n&gt;, hubtest, setsafebox, placenpc, pasteschem.
+ */
 public final class PitCommand implements CommandExecutor, TabCompleter {
+
+    private static final TextColor SOFT = TextColor.color(0xC9C2D6);
+    private static final TextColor GOLD = TextColor.color(0xFFD86B);
 
     private final AetherionPit plugin;
 
@@ -25,7 +35,8 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length >= 3 && args[0].equalsIgnoreCase("hubtest") && sender.hasPermission("aetherion.pit.admin")) {
+        boolean admin = sender.hasPermission("aetherion.pit.admin");
+        if (args.length >= 3 && args[0].equalsIgnoreCase("hubtest") && admin) {
             Player target = org.bukkit.Bukkit.getPlayerExact(args[1]);
             if (target == null) {
                 sender.sendMessage("No such player.");
@@ -38,18 +49,40 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
             }
             return true;
         }
+        if (args.length >= 2 && args[0].equalsIgnoreCase("event") && admin) {
+            if (plugin.events() == null) {
+                sender.sendMessage("Events are off.");
+            } else if (args[1].equalsIgnoreCase("stop")) {
+                plugin.events().end();
+                sender.sendMessage("Stopped.");
+            } else {
+                sender.sendMessage(plugin.events().start(args[1]) ? "Started " + args[1] + "." : "event <ship|dragon|lanterns|stars|stop>");
+            }
+            return true;
+        }
+        if (args.length >= 3 && args[0].equalsIgnoreCase("feathers") && admin) {
+            Player target = org.bukkit.Bukkit.getPlayerExact(args[1]);
+            if (target == null || plugin.trails() == null) {
+                sender.sendMessage("No such player.");
+                return true;
+            }
+            try {
+                plugin.trails().grant(target, Integer.parseInt(args[2]));
+                sender.sendMessage(target.getName() + " now has " + plugin.trails().feathers(target) + " feathers.");
+            } catch (NumberFormatException ex) {
+                sender.sendMessage("feathers <player> <number>");
+            }
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             sender.sendMessage("Players only.");
             return true;
         }
+        boolean german = HubHolograms.german(player);
         if (args.length == 0) {
-            PitDataStore.Stats stats = plugin.data().of(player);
-            player.sendMessage("§8§m--------------------------------");
-            player.sendMessage("§5Hub Pit §7· Lvl §f" + stats.level()
-                    + " §8· §6" + stats.gold() + "g");
-            player.sendMessage("§e/pit enter §7· §e/pit shop §7· §e/pit top §7· §e/pit play §7(= /aetherion)");
-            player.sendMessage("§7Safe box: §f" + plugin.safeZone().describe());
-            player.sendMessage("§8§m--------------------------------");
+            player.sendMessage(Component.text(german
+                    ? "/pit spawn · play · path · top · feathers · discord · modpack"
+                    : "/pit spawn · play · path · top · feathers · discord · modpack", SOFT));
             return true;
         }
         String action = args[0].toLowerCase(Locale.ROOT);
@@ -61,23 +94,21 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 player.teleport(spawn);
-                player.sendMessage("§aBack to safe spawn.");
             }
-            case "shop", "outfitter" -> plugin.brawlShop().open(player);
             case "play", "aetherion", "mmor" -> plugin.transfer().toAetherion(player);
-            case "enter", "arena", "brawl" -> plugin.guide().enterPit(player);
+            case "path", "skypath", "himmelspfad", "enter" -> plugin.guide().toSkyPath(player);
+            case "shop", "outfitter", "ausstatter" -> plugin.guide().outfitterHint(player);
             case "top" -> plugin.guide().topCard(player);
             case "discord" -> plugin.guide().discordBook(player);
             case "modpack", "shader" -> plugin.guide().modpackBook(player);
-            case "stats" -> {
-                PitDataStore.Stats stats = plugin.data().of(player);
-                int need = plugin.levels().xpForNext(stats.level());
-                player.sendMessage("§5Pit §7Lvl §f" + stats.level()
-                        + " §7· XP §f" + stats.xp() + "§7/§f" + need
-                        + " §7· §6" + stats.gold() + "g");
+            case "feathers", "federn" -> {
+                int n = plugin.trails() == null ? 0 : plugin.trails().feathers(player);
+                player.sendMessage(Component.text(" ✦ ", GOLD).append(Component.text(german
+                        ? "Du hast " + n + " Federn. Der Himmelspfad und die Küken bringen welche, der Ausstatter tauscht sie."
+                        : "You have " + n + " feathers. The Sky Path and the ducklings pay them, the outfitter trades them.", SOFT)));
             }
             case "setsafebox" -> {
-                if (!player.hasPermission("aetherion.pit.admin")) {
+                if (!admin) {
                     player.sendMessage("§cNo permission.");
                     return true;
                 }
@@ -103,7 +134,7 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
                 }
             }
             case "placenpc" -> {
-                if (!player.hasPermission("aetherion.pit.admin")) {
+                if (!admin) {
                     player.sendMessage("§cNo permission.");
                     return true;
                 }
@@ -120,7 +151,7 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
                 player.sendMessage("§aPlaced hub NPC §f" + id + "§a here.");
             }
             case "pasteschem" -> {
-                if (!player.hasPermission("aetherion.pit.admin")) {
+                if (!admin) {
                     player.sendMessage("§cNo permission.");
                     return true;
                 }
@@ -130,8 +161,7 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
                     player.sendMessage("§cPaste did not start (already running or schem missing).");
                 }
             }
-            default -> player.sendMessage(
-                    "§c/pit [spawn|enter|shop|play|stats|top|modpack|discord|setsafebox|placenpc|pasteschem]");
+            default -> player.sendMessage(Component.text("/pit spawn · play · path · top · feathers · discord · modpack", SOFT));
         }
         return true;
     }
@@ -139,12 +169,16 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            Stream<String> opts = Stream.of("spawn", "enter", "shop", "play", "stats", "top", "modpack", "discord");
+            Stream<String> opts = Stream.of("spawn", "play", "path", "top", "feathers", "modpack", "discord");
             if (sender.hasPermission("aetherion.pit.admin")) {
-                opts = Stream.concat(opts, Stream.of("setsafebox", "placenpc", "pasteschem"));
+                opts = Stream.concat(opts, Stream.of("event", "setsafebox", "placenpc", "pasteschem"));
             }
             String p = args[0].toLowerCase(Locale.ROOT);
             return opts.filter(o -> o.startsWith(p)).toList();
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("event")) {
+            String p = args[1].toLowerCase(Locale.ROOT);
+            return Stream.of("ship", "dragon", "lanterns", "stars", "stop").filter(o -> o.startsWith(p)).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("placenpc")) {
             String p = args[1].toLowerCase(Locale.ROOT);

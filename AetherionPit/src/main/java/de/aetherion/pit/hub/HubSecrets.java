@@ -12,7 +12,6 @@ import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -190,10 +189,14 @@ public final class HubSecrets implements Listener {
         save();
         Location at = spots.get(i);
         World w = at.getWorld();
-        player.playSound(at, Sound.ENTITY_CHICKEN_EGG, 1f, 1.6f);
+        // a duckling's quack is the duck's, only higher
+        de.aetherion.pit.hub.fx.HubFx.sound(player, at, de.aetherion.pit.hub.fx.HubFx.QUACK_DOUBLE, 1f, 1.6f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, 1.5f + 0.06f * found.size());
-        player.spawnParticle(Particle.HEART, at.clone().add(0, 0.5, 0), 4, 0.25, 0.2, 0.25, 0);
-        player.spawnParticle(Particle.WAX_ON, at.clone().add(0, 0.3, 0), 14, 0.3, 0.3, 0.3, 0.5);
+        de.aetherion.pit.hub.fx.HubFx.hearts(at.clone().add(0, 0.5, 0), 3);
+        de.aetherion.pit.hub.fx.HubFx.twinkle(at.clone().add(0, 0.4, 0), de.aetherion.pit.hub.fx.HubFx.DUCK, 3, 0.3);
+        if (plugin.trails() != null) {
+            plugin.trails().earn(player, found.size() >= spots.size() ? 12 : 2, "duckling");
+        }
         if (bodies[i] != null) {
             player.hideEntity(plugin, bodies[i]);
         }

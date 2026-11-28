@@ -32,6 +32,7 @@ import java.util.Map;
  * decor:
  * - {type: lamp, x: 1.5, y: 65, z: 2.5, yaw: 90}
  * - {type: signpost, x: 21.5, y: 65, z: 4.5, boards: [{text: AETHERION, x: -20, z: 0, y: 2.0}, ...]}
+ * - {type: model, code: 8125, x: -30.5, y: 65, z: 30.5, yaw: 90, scale: 1.2, glow: true}   # stone lantern, telescope ...
  * </pre>
  * The light itself is a vanilla light block the world generator puts next to each lantern.
  */
@@ -195,6 +196,32 @@ public final class HubDecor {
         }
     }
 
+    /** A model that just stands there (stone lantern, telescope ...): foot on the ground, front towards yaw. */
+    private final class StaticModel extends Prop {
+        final int code;
+        final float yaw;
+        final float scale;
+        final boolean glow;
+
+        StaticModel(Location at, int code, float yaw, float scale, boolean glow) {
+            super(at);
+            this.code = code;
+            this.yaw = yaw;
+            this.scale = scale;
+            this.glow = glow;
+        }
+
+        @Override
+        void spawn() {
+            remove();
+            ItemDisplay d = itemDisplay(at.getWorld(), at, code);
+            d.setBrightness(new Display.Brightness(glow ? 15 : 13, 15));
+            d.setTransformation(new Transformation(new Vector3f(0, 0.5f * scale, 0), HubModels.face(yaw),
+                    new Vector3f(scale, scale, scale), HubModels.flip()));
+            parts.add(d);
+        }
+    }
+
     /** A real rowing boat on the duck pond: anyone can hop in. Reset when missing (non-persistent, invulnerable). */
     private final class Rowboat extends Prop {
         final float yaw;
@@ -264,6 +291,8 @@ public final class HubDecor {
             switch (type) {
                 case "lamp" -> props.add(new Lamp(at, (float) num(m, "yaw", 0)));
                 case "boat" -> props.add(new Rowboat(at, (float) num(m, "yaw", 0)));
+                case "model" -> props.add(new StaticModel(at, (int) num(m, "code", HubModels.STONE_LANTERN),
+                        (float) num(m, "yaw", 0), (float) num(m, "scale", 1.0), Boolean.TRUE.equals(m.get("glow"))));
                 case "signpost" -> {
                     List<Map<?, ?>> boards = new ArrayList<>();
                     Object bs = m.get("boards");

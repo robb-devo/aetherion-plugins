@@ -7,7 +7,6 @@ import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
@@ -295,8 +294,8 @@ public final class HubOwl implements Listener {
             Bukkit.getScheduler().runTaskLater(plugin, () -> pose(headYaw, 0f, 78f, 3), open);
             Bukkit.getScheduler().runTaskLater(plugin, () -> pose(headYaw, 0f, 10f, 3), open + 4L);
         }
-        w.spawnParticle(Particle.DUST, eye, 14, 0.4, 0.3, 0.4, 0, new Particle.DustOptions(BLURPLE, 1.1f));
-        w.spawnParticle(Particle.NOTE, eye.clone().add(0, 0.6, 0), 2, 0.2, 0.1, 0.2, 1.0);
+        de.aetherion.pit.hub.fx.HubFx.feathers(eye, 3, de.aetherion.pit.hub.fx.HubFx.BLURPLE);
+        de.aetherion.pit.hub.fx.HubFx.notes(eye.clone().add(0, 0.6, 0), 2, de.aetherion.pit.hub.fx.HubFx.BLURPLE);
         flyLetter(player, eye);
     }
 
@@ -326,7 +325,9 @@ public final class HubOwl implements Listener {
                 Location p = from.clone().add(to.toVector().subtract(from.toVector()).multiply(f));
                 p.add(0, Math.sin(f * Math.PI) * 1.1, 0);
                 letter.teleport(p);
-                w.spawnParticle(Particle.DUST, p, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(BLURPLE, 0.7f));
+                if (k % 3 == 0) {
+                    de.aetherion.core.api.Vfx.spark(p, de.aetherion.pit.hub.fx.HubFx.BLURPLE, 0.3);
+                }
                 if (k == steps) {
                     letter.remove();
                     player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.2f);

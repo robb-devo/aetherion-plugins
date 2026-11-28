@@ -136,13 +136,12 @@ public final class HubNpcService implements PluginMessageListener {
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.2f);
             openDiscord(player);
         } else if (FANCY_SHOP.equalsIgnoreCase(fancyName)) {
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_TRADE, 0.7f, 1.0f);
-            plugin.brawlShop().open(player);
+            plugin.guide().outfitterHint(player);
         } else if (FANCY_MODPACK.equalsIgnoreCase(fancyName)) {
             player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.9f, 1.0f);
             plugin.guide().modpackCard(player);
         } else if (FANCY_PIT.equalsIgnoreCase(fancyName)) {
-            plugin.guide().enterPit(player);
+            plugin.guide().toSkyPath(player);
         }
     }
 

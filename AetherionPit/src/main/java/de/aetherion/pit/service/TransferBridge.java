@@ -66,6 +66,11 @@ public final class TransferBridge implements PluginMessageListener {
         connect(player, target);
     }
 
+    /** No character yet: "play" will lead to the tutorial isle. */
+    public boolean newcomer(Player player) {
+        return player != null && gate.newcomer(player.getUniqueId());
+    }
+
     /** {@code /tutorial} in the lobby: to the isle, as a newcomer or as a visitor. */
     public void toTutorial(Player player) {
         if (player == null || !player.isOnline()) {

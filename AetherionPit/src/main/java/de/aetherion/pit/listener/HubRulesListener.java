@@ -4,11 +4,13 @@ import de.aetherion.pit.AetherionPit;
 
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
@@ -104,8 +106,7 @@ public final class HubRulesListener implements Listener {
         }
         // Allow our own GUIs (custom chest inventories).
         InventoryHolder holder = event.getInventory().getHolder();
-        if (holder instanceof de.aetherion.pit.brawl.BrawlShop.Holder
-                || holder instanceof de.aetherion.pit.menu.HubDevMenu.Holder) {
+        if (holder instanceof de.aetherion.pit.menu.HubDevMenu.Holder) {
             return;
         }
         InventoryType type = event.getInventory().getType();
@@ -147,6 +148,18 @@ public final class HubRulesListener implements Listener {
         if (player.getFoodLevel() < 20) {
             player.setFoodLevel(20);
             player.setSaturation(20f);
+        }
+    }
+
+    /**
+     * A left click on a prop (owl, chest, bench, ware, bell) lands on its click box. The server asks first whether
+     * that box may be damaged, and the region guard answers with a line in the chat ("you can't hit that here").
+     * Nothing on the hub hits a click box: the question ends here, the props still get the click.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onClickBoxHit(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Interaction && plugin.safeZone().isPitWorld(event.getEntity().getWorld())) {
+            event.setCancelled(true);
         }
     }
 
