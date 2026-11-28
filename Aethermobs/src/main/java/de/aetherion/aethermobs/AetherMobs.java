@@ -85,6 +85,9 @@ public final class AetherMobs extends JavaPlugin implements Listener {
         petRegistry =
                 new PetRegistry();
 
+        // modelled bodies (pet-bodies.json, written by tools/petforge); species without one keep the old boxes
+        de.aetherion.aethermobs.pet.body.ForgedBodies.load(this);
+
         petGenerator =
                 new PetGenerator();
 

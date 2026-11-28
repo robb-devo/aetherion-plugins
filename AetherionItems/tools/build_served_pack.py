@@ -65,6 +65,10 @@ COPY = (
     # Hub props (gen_hub_props.py): scrolls, lamps, signposts, ducklings, crystals; item displays on the hub.
     'assets/aetherion/models/item/hub',
     'assets/aetherion/textures/item/hub',
+    # Pet bodies (Aethermobs/tools/petforge): one folder of part models and one atlas per species; their codes on
+    # minecraft:phantom_membrane come from gui_icons.json like the hub props.
+    'assets/aetherion/models/item/pet',
+    'assets/aetherion/textures/item/pet',
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',

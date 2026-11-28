@@ -75,6 +75,8 @@ public final class PetBody {
     private int glideCooldown = 60;
     private float sit;
     private boolean perched;
+    private int blinkTicks;
+    private int blinkWait = 40;
 
     private float presenceTarget = 1f;
     private int presenceTicks;
@@ -518,6 +520,7 @@ public final class PetBody {
         boolean near = rig.near();
         String id = pet == null || pet.getDefinition() == null ? "" : pet.getDefinition().getId();
         Skeleton sk = rig.skeleton;
+        blink(dt, near);
 
         // Canines and cats sit when their owner stands around.
         if (equipped && sk == Skeleton.TROT && !moving && idle > 120) {
@@ -554,6 +557,41 @@ public final class PetBody {
         }
         if (breathTicks > 0) {
             fx.breath(breathTicks);
+        }
+    }
+
+    /**
+     * A modelled head shuts its eyes for a moment now and then (and stays shut while it is happy to be petted).
+     * Two item writes per blink and only while somebody stands near: it is what makes a pet look alive.
+     */
+    private void blink(int dt, boolean near) {
+        if (blinkTicks > 0) {
+            blinkTicks -= dt;
+            if (blinkTicks <= 0 && happyTicks <= 0) {
+                rig.look("blink", false);
+            }
+            return;
+        }
+        if (!near) {
+            return;
+        }
+        if (happyTicks > 0) {
+            if (rig.look("blink", true)) {
+                blinkTicks = happyTicks;
+            }
+            return;
+        }
+        blinkWait -= dt;
+        if (blinkWait > 0) {
+            return;
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        blinkWait = 50 + random.nextInt(90);
+        if (rig.look("blink", true)) {
+            // now and then a double blink
+            blinkTicks = random.nextInt(6) == 0 ? 6 : 3;
+        } else {
+            blinkWait = Integer.MAX_VALUE / 2;
         }
     }
 

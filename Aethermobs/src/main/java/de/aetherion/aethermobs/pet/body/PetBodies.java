@@ -109,7 +109,12 @@ public final class PetBodies {
         String id = def == null ? "" : def.getId().toLowerCase(Locale.ROOT);
         Rarity rarity = pet == null || pet.getRarity() == null ? Rarity.COMMON : pet.getRarity();
         boolean rich = rarity.ordinal() >= Rarity.RARE.ordinal();
-        Rig rig = build(id, def, rich, rarity);
+        // a modelled body (pet-bodies.json) wins; species the catalog does not know keep the boxes below
+        boolean shiny = pet != null && pet.getVariant() == de.aetherion.aethermobs.model.PetVariant.SHINY;
+        Rig rig = ForgedBodies.create(id, rarity, shiny);
+        if (rig == null) {
+            rig = build(id, def, rich, rarity);
+        }
         float base = speciesSize(id);
         float rarityScale = switch (rarity) {
             case COMMON -> 1.0f;

@@ -95,6 +95,10 @@ public final class Rig {
         boolean hidden;
         Display entity;
         final Matrix4f last = new Matrix4f().zero();
+        /** Other looks of a modelled part by name ("blink": the same head with its eyes shut). */
+        java.util.Map<String, ItemStack> alts;
+        /** The look that is showing now; null = the part's own. */
+        String look;
 
         Part(boolean block, BlockData blockData, ItemStack item, int bone, Vector3f center, Vector3f size,
              Quaternionf rot, int tier) {
@@ -127,6 +131,19 @@ public final class Rig {
             this.hidden = true;
             return this;
         }
+
+        public Part alt(String kind, ItemStack look) {
+            if (alts == null) {
+                alts = new java.util.HashMap<>();
+            }
+            alts.put(kind, look);
+            return this;
+        }
+
+        ItemStack shown() {
+            ItemStack other = look == null || alts == null ? null : alts.get(look);
+            return other != null ? other : item;
+        }
     }
 
     final Skeleton skeleton;
@@ -157,6 +174,8 @@ public final class Rig {
 
     /** Capture override: every part collapses onto this rig-space point. */
     Vector3f collapseTo;
+    /** Rest bounds a modelled body brings along (min x, y, z, max x, y, z at size 1); null = measured from the parts. */
+    float[] bounds;
 
     private ItemDisplay anchor;
     private Plugin plugin;
@@ -296,7 +315,7 @@ public final class Rig {
             } else {
                 display = world.spawn(at, ItemDisplay.class, d -> {
                     prepare(d, part);
-                    d.setItemStack(part.item);
+                    d.setItemStack(part.shown());
                     d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                     d.setTransformationMatrix(m);
                 });
@@ -582,8 +601,36 @@ public final class Rig {
         return anchor.getLocation().add(v.x, v.y, v.z);
     }
 
+    /**
+     * Shows another look of every part that has one by that name ({@code on}), or its own again. One item write
+     * per part that changes; parts without that look are left alone.
+     *
+     * @return true when at least one part has such a look
+     */
+    public boolean look(String kind, boolean on) {
+        boolean any = false;
+        for (Part part : parts) {
+            if (part.alts == null || !part.alts.containsKey(kind)) {
+                continue;
+            }
+            any = true;
+            String want = on ? kind : null;
+            if (java.util.Objects.equals(part.look, want) || (!on && !kind.equals(part.look))) {
+                continue;
+            }
+            part.look = want;
+            if (part.entity instanceof ItemDisplay display && display.isValid()) {
+                display.setItemStack(part.shown());
+            }
+        }
+        return any;
+    }
+
     /** Rest-pose bounds of the body in rig units (min x,y,z then max x,y,z). */
     public float[] restBounds() {
+        if (bounds != null && bounds.length == 6) {
+            return bounds.clone();
+        }
         for (Bone b : bones) {
             b.reset();
         }
