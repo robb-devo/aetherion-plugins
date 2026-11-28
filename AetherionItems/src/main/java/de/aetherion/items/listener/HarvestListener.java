@@ -89,6 +89,11 @@ public class HarvestListener implements Listener {
             return;
         }
         Block block = event.getBlock();
+        if (HarvestRules.plainWorld(block.getWorld())) {
+            // Islands: plain Minecraft digging (no gates, no custom speed).
+            clearBreakSpeed(player);
+            return;
+        }
         Material material = block.getType();
         if (!allowsHarvestTool(player, material)) {
             event.setCancelled(true);
@@ -134,6 +139,10 @@ public class HarvestListener implements Listener {
             return;
         }
         Block block = event.getBlock();
+        if (HarvestRules.plainWorld(block.getWorld())) {
+            // Islands: vanilla drops, no Fortune payout, no skill XP (a placed block could be farmed forever).
+            return;
+        }
         Material material = block.getType();
         if (!allowsHarvestTool(player, material)) {
             event.setCancelled(true);
@@ -186,7 +195,7 @@ public class HarvestListener implements Listener {
             return;
         }
         Material material = block.getType();
-        if (!HarvestRules.ore(material)) {
+        if (!HarvestRules.ore(material) || HarvestRules.plainWorld(block.getWorld())) {
             return;
         }
         boolean open = HarvestRules.openMine(block.getWorld());
@@ -278,6 +287,10 @@ public class HarvestListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockDrop(BlockDropItemEvent event) {
+        if (HarvestRules.plainWorld(event.getBlock().getWorld())) {
+            // Islands: the block's own drops, never Fortune-multiplied (placed blocks were duplicated this way).
+            return;
+        }
         // Crops: CropHarvestListener owns payout (1 base + flat Fortune). Harvest only breaks extras.
         if (de.aetherion.items.farming.Crops.isCrop(event.getBlockState().getType())) {
             return;

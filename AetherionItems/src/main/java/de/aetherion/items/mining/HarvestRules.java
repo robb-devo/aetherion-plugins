@@ -12,6 +12,23 @@ public final class HarvestRules {
     private HarvestRules() {
     }
 
+    /**
+     * Private islands, guild islands, the island test worlds and the Isle Dock (2026-11-28, Robb: building and
+     * breaking there is plain Minecraft). Every block there was put there by a player or by the island's template,
+     * so nothing may pay more than the block itself: no Fortune, no Spread, no Ore Vacuum, no sealed bedrock that
+     * grows back, no tool or Mining Power gates, no skill XP from blocks. Vanilla drops fall where the block was.
+     */
+    public static boolean plainWorld(World world) {
+        if (world == null) {
+            return false;
+        }
+        String name = world.getName().toLowerCase(java.util.Locale.ROOT);
+        return name.startsWith("aether_island")
+                || name.startsWith("aether_guild")
+                || name.equals("aether_test") || name.startsWith("aether_test_")
+                || name.equals("isles_lobby");
+    }
+
     public static boolean openMine(World world) {
         if (world == null) {
             return false;
