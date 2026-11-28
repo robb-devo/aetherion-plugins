@@ -22,6 +22,13 @@ Glyphs (char: what it is, image size):
     E50F wave       thick shockwave band                                               128x128
     E510 beam       straight bar with a bright core                                    512x32
     E511 arc        upper half of a ring (rainbows, halos over a horizon)              256x128
+    E512 petal      a blossom petal (hub: cherry drift, trails)                         32x32
+    E513 feather    a small feather (hub: the owl, Sky Path rewards)                    32x32
+    E514 note       an eighth note (hub: the duck, bells)                               32x32
+    E515 heart      a heart (hub: ducklings)                                            32x32
+    E516 leaf       a pointed leaf                                                      32x32
+    E517 butterfly  wings open       E518 butterfly, wings half shut (flap = swap)      32x32
+    E519 star       a five-point star                                                   32x32
 """
 import json
 import math
@@ -232,6 +239,114 @@ def beam():
     return im
 
 
+# ----------------------------------------------------------------------------- small silhouettes (hub, 2026-11-28)
+
+def _poly(size, polys, holes=(), lines=(), ss=8):
+    """Silhouette from polygons in 0..1 space: coverage -> stepped alpha; lines are cut in at a weaker step."""
+    from PIL import ImageDraw
+    big = Image.new('L', (size * ss, size * ss), 0)
+    d = ImageDraw.Draw(big)
+    for pts in polys:
+        d.polygon([(x * size * ss, y * size * ss) for x, y in pts], fill=255)
+    for pts in holes:
+        d.polygon([(x * size * ss, y * size * ss) for x, y in pts], fill=0)
+    cover = big.resize((size, size), Image.LANCZOS)
+    cut = Image.new('L', (size * ss, size * ss), 0)
+    dc = ImageDraw.Draw(cut)
+    for pts, w in lines:
+        dc.line([(x * size * ss, y * size * ss) for x, y in pts], fill=255, width=max(1, int(w * size * ss)))
+    cut = cut.resize((size, size), Image.LANCZOS)
+    im = canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            c = cover.getpixel((x, y)) / 255.0
+            if c <= 0.08:
+                continue
+            a = 255 if c > 0.75 else (200 if c > 0.5 else (140 if c > 0.3 else 80))
+            if cut.getpixel((x, y)) > 110 and a == 255:
+                a = 140
+            im.putpixel((x, y), (255, 255, 255, a))
+    # width pin: bitmap glyphs are trimmed to their last filled column; this keeps every sprite centred
+    im.putpixel((size - 1, size - 1), (255, 255, 255, 3))
+    return im
+
+
+def _curve(fn, n=40, t0=0.0, t1=1.0):
+    return [fn(t0 + (t1 - t0) * i / (n - 1)) for i in range(n)]
+
+
+def petal():
+    # a cherry petal: pointed at the stem, broad and round at the tip with a small notch
+    def half(sign):
+        return _curve(lambda t: (0.10 + 0.80 * t, 0.5 + sign * 0.30 * (math.sin(math.pi * t ** 1.7) ** 0.75)))
+    up = half(-1)
+    dn = half(1)[::-1]
+    notch = [(0.93, 0.44), (0.80, 0.5), (0.93, 0.56), (1.0, 0.5)]
+    return _poly(32, [up + dn], holes=[notch], lines=[([(0.14, 0.5), (0.6, 0.5)], 0.03)])
+
+
+def leaf():
+    up = _curve(lambda t: (0.08 + 0.84 * t, 0.5 - 0.26 * math.sin(math.pi * t) ** 0.8))
+    dn = _curve(lambda t: (0.92 - 0.84 * t, 0.5 + 0.26 * math.sin(math.pi * t) ** 0.8))
+    return _poly(32, [up + dn], lines=[([(0.1, 0.5), (0.9, 0.5)], 0.035)])
+
+
+def feather():
+    # a quill lying on the diagonal: broad vane, pointed tip, bare shaft at the foot
+    def rot(x, y):
+        c, s = math.cos(-0.7), math.sin(-0.7)
+        x, y = x - 0.5, y - 0.5
+        return 0.5 + x * c - y * s, 0.5 + x * s + y * c
+    up = _curve(lambda t: rot(0.2 + 0.74 * t, 0.5 - 0.17 * math.sin(math.pi * t ** 0.8) ** 0.7))
+    dn = _curve(lambda t: rot(0.94 - 0.74 * t, 0.5 + 0.15 * math.sin(math.pi * (1 - t) ** 0.8) ** 0.7))
+    shaft = [rot(0.04, 0.5), rot(0.9, 0.5)]
+    stem = [rot(0.03, 0.48), rot(0.24, 0.48), rot(0.24, 0.52), rot(0.03, 0.52)]
+    barbs = [([rot(0.42, 0.36), rot(0.5, 0.5)], 0.03), ([rot(0.62, 0.62), rot(0.7, 0.5)], 0.03)]
+    return _poly(32, [up + dn, stem], lines=[(shaft, 0.03)] + barbs)
+
+
+def note():
+    head = [(0.30 + 0.17 * math.cos(a), 0.74 + 0.12 * math.sin(a)) for a in [2 * math.pi * i / 30 for i in range(30)]]
+    stem = [(0.41, 0.16), (0.48, 0.16), (0.48, 0.74), (0.41, 0.74)]
+    flag = [(0.48, 0.16), (0.60, 0.22), (0.74, 0.36), (0.74, 0.50), (0.66, 0.40), (0.48, 0.34)]
+    return _poly(32, [head, stem, flag])
+
+
+def heart():
+    pts = []
+    for i in range(80):
+        a = 2 * math.pi * i / 80
+        x = 16 * math.sin(a) ** 3
+        y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
+        pts.append((0.5 + x / 40.0, 0.47 - y / 40.0))
+    return _poly(32, [pts])
+
+
+def star():
+    pts = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        r = 0.46 if i % 2 == 0 else 0.20
+        pts.append((0.5 + r * math.cos(a), 0.52 + r * math.sin(a)))
+    return _poly(32, [pts])
+
+
+def butterfly(shut):
+    k = 0.42 if shut else 1.0
+    polys = []
+    for side in (-1, 1):
+        upper = [(0.5 + side * 0.03, 0.46)] + [(0.5 + side * k * (0.06 + 0.38 * math.sin(a)), 0.44 - 0.34 * math.sin(a * 1.15) * math.cos(a * 0.55))
+                                              for a in [math.pi * i / 18 for i in range(19)]] + [(0.5 + side * 0.03, 0.50)]
+        lower = [(0.5 + side * 0.03, 0.52), (0.5 + side * k * 0.30, 0.56), (0.5 + side * k * 0.34, 0.70),
+                 (0.5 + side * k * 0.22, 0.84), (0.5 + side * k * 0.10, 0.78), (0.5 + side * 0.03, 0.62)]
+        polys.append(upper)
+        polys.append(lower)
+    body = [(0.475, 0.30), (0.525, 0.30), (0.535, 0.74), (0.465, 0.74)]
+    polys.append(body)
+    return _poly(32, polys)
+
+
+
 NEW = [
     ('', 'streak', streak),
     ('', 'burst', burst),
@@ -246,6 +361,14 @@ NEW = [
     ('', 'wave', wave),
     ('', 'beam', beam),
     ('', 'arc', arc),
+    ('', 'petal', petal),
+    ('', 'feather', feather),
+    ('', 'note', note),
+    ('', 'heart', heart),
+    ('', 'leaf', leaf),
+    ('', 'butterfly', lambda: butterfly(False)),
+    ('', 'butterfly_shut', lambda: butterfly(True)),
+    ('', 'star', star),
 ]
 OLD = [('', 'slash'), ('', 'ring'), ('', 'rune'), ('', 'tele_edge'), ('', 'tele_fill')]
 

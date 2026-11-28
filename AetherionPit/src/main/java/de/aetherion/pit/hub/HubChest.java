@@ -8,7 +8,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
@@ -211,7 +210,7 @@ public final class HubChest implements Listener {
             lid(1f, 10);
             w.playSound(foot, Sound.BLOCK_CHEST_OPEN, 0.6f, 1.1f);
             w.playSound(foot, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.3f);
-            w.spawnParticle(Particle.WAX_ON, foot.clone().add(0, 0.9, 0), 12, 0.35, 0.2, 0.35, 0.4);
+            de.aetherion.pit.hub.fx.HubFx.twinkle(foot.clone().add(0, 1.0, 0), de.aetherion.pit.hub.fx.HubFx.GOLD, 3, 0.35);
         } else if (!near && open) {
             open = false;
             lid(0f, 12);
@@ -220,8 +219,8 @@ public final class HubChest implements Listener {
         }
         if (open) {
             orbit(1f, 4);
-            if (tick % 16 == 0) {
-                w.spawnParticle(Particle.END_ROD, foot.clone().add(0, 1.1, 0), 1, 0.4, 0.3, 0.4, 0.01);
+            if (tick % 24 == 0) {
+                de.aetherion.pit.hub.fx.HubFx.twinkle(foot.clone().add(0, 1.3, 0), de.aetherion.pit.hub.fx.HubFx.PALE, 1, 0.4);
             }
         }
     }
@@ -253,8 +252,8 @@ public final class HubChest implements Listener {
         Location top = foot.clone().add(0, 1.2, 0);
         w.playSound(top, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.9f, 1.2f);
         w.playSound(top, Sound.ENTITY_PLAYER_LEVELUP, 0.4f, 1.8f);
-        w.spawnParticle(Particle.ENCHANT, top, 50, 0.5, 0.4, 0.5, 0.8);
-        w.spawnParticle(Particle.DUST, top, 16, 0.4, 0.4, 0.4, 0, new Particle.DustOptions(Color.fromRGB(0x57F287), 1.0f));
+        de.aetherion.core.api.Vfx.burst(top, Color.fromRGB(0x7CF2A6), 1.5, 10);
+        de.aetherion.pit.hub.fx.HubFx.stars(top, 4, de.aetherion.pit.hub.fx.HubFx.GOLD, 0.4);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {
                 plugin.guide().modpackBook(player);

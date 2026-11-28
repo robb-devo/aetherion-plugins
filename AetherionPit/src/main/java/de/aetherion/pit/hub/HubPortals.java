@@ -1,6 +1,8 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.Vfx;
 import de.aetherion.pit.AetherionPit;
+import de.aetherion.pit.hub.fx.HubFx;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -9,10 +11,8 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -45,16 +45,20 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Sky-isle hub (11-26): walk-through star gates instead of NPCs, a void that throws you back, and the duck.
+ * Sky-isle hub: the walk-through moon gate to Aetherion, the clickable props, a void that throws you back, and the
+ * duck. Round 5 (2026-11-28): Sky Brawl and its gates are gone, the duck quacks, and nothing here spawns a vanilla
+ * particle any more (the gate's own look lives in {@link HubGate}).
  *
  * <pre>
  * portals:
  *   enabled: true
- *   aetherion: {world: world, min: [x,y,z], max: [x,y,z], label: [x,y,z]}   # keys = actions
+ *   aetherion: {world: world, min: [x,y,z], max: [x,y,z]}
+ * props:
+ *   discord: {world: world, min: [..], max: [..], blocks: []}     # the owl's dais
+ *   modpack: {...}                                               # the tinkerer's chest
  * void-catch: {enabled: true, y: 0.0}
- * duck: {enabled: true, world: world, min: [..], max: [..], label: [..]}
+ * duck: {enabled: true, world: world, min: [..], max: [..]}
  * </pre>
- * Actions: aetherion (proxy transfer), pit (to the arena), home (back to spawn), discord, modpack, shop.
  */
 public final class HubPortals implements Listener {
 
@@ -67,13 +71,13 @@ public final class HubPortals implements Listener {
             return x >= min[0] && x <= max[0] && y >= min[1] - 1 && y <= max[1] && z >= min[2] && z <= max[2];
         }
 
-        Location center() {
+        public Location center() {
             return new Location(world, (min[0] + max[0] + 1) / 2.0, (min[1] + max[1] + 1) / 2.0,
                     (min[2] + max[2] + 1) / 2.0);
         }
 
         /** 0 = x, 2 = z: the thin axis of the box is the gate's normal. */
-        int normalAxis() {
+        public int normalAxis() {
             return (max[0] - min[0]) <= (max[2] - min[2]) ? 0 : 2;
         }
     }
@@ -82,9 +86,13 @@ public final class HubPortals implements Listener {
     private static final TextColor PINK = TextColor.color(0xF08CFF);
     private static final TextColor DUCK = TextColor.color(0xFFD83B);
     private static final TextColor SOFT = TextColor.color(0xC9C2D6);
+    /** the clouds far below the island catch you; the little clouds of the Sky Path are higher and do not */
+    private static final double CLOUD_CATCH_BELOW = 58.0;
 
     private final AetherionPit plugin;
     private final List<Gate> gates = new ArrayList<>();
+    private final List<Gate> props = new ArrayList<>();
+    private final Map<String, java.util.Set<Material>> propBlocks = new HashMap<>();
     private Gate duck;
     private final Map<String, Long> cooldown = new HashMap<>();
     private final Map<UUID, Integer> falls = new HashMap<>();
@@ -102,7 +110,6 @@ public final class HubPortals implements Listener {
         load();
         loadFloaters();
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        Bukkit.getScheduler().runTaskTimer(plugin, this::sparkle, 40L, 6L);
         Bukkit.getScheduler().runTaskTimer(plugin, this::animateFloaters, 60L, 40L);
         Bukkit.getScheduler().runTaskTimer(plugin, this::saveFun, 6000L, 6000L);
     }
@@ -132,13 +139,16 @@ public final class HubPortals implements Listener {
         return quacks;
     }
 
+    public List<Gate> props() {
+        return props;
+    }
+
     private void load() {
         gates.clear();
         ConfigurationSection sec = plugin.getConfig().getConfigurationSection("portals");
         if (sec != null) {
             for (String key : sec.getKeys(false)) {
-                ConfigurationSection g = sec.getConfigurationSection(key);
-                Gate gate = read(key.toLowerCase(Locale.ROOT), g);
+                Gate gate = read(key.toLowerCase(Locale.ROOT), sec.getConfigurationSection(key));
                 if (gate != null) {
                     gates.add(gate);
                 }
@@ -171,14 +181,7 @@ public final class HubPortals implements Listener {
         }
     }
 
-    private final List<Gate> props = new ArrayList<>();
-    private final Map<String, java.util.Set<Material>> propBlocks = new HashMap<>();
-
-    public List<Gate> props() {
-        return props;
-    }
-
-    // ------------------------------------------------------------------ props: bell, spell book, shop
+    // ------------------------------------------------------------------ props: the owl's dais, the chest nook
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPropClick(PlayerInteractEvent event) {
@@ -215,10 +218,6 @@ public final class HubPortals implements Listener {
                     } else {
                         Bukkit.getScheduler().runTask(plugin, () -> plugin.guide().modpackBook(player));
                     }
-                }
-                case "shop" -> {
-                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_TRADE, 0.8f, 1.0f);
-                    Bukkit.getScheduler().runTask(plugin, () -> plugin.brawlShop().open(player));
                 }
                 default -> {
                 }
@@ -352,11 +351,14 @@ public final class HubPortals implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (voidCatch && plugin.safeZone().isPitWorld(to.getWorld())
-                && (plugin.brawl() == null || !plugin.brawl().inRegion(to))) {
-            Material under = to.clone().subtract(0, 0.2, 0).getBlock().getType();
-            if (to.getY() < voidY || under == Material.WHITE_WOOL || under == Material.SNOW_BLOCK) {
-                catchFromVoid(player, to);
+        if (voidCatch && plugin.safeZone().isPitWorld(to.getWorld()) && !player.isInsideVehicle()) {
+            boolean fell = to.getY() < voidY;
+            if (!fell && to.getY() < CLOUD_CATCH_BELOW) {
+                Material under = to.clone().subtract(0, 0.2, 0).getBlock().getType();
+                fell = under == Material.WHITE_WOOL || under == Material.SNOW_BLOCK;
+            }
+            if (fell) {
+                catchFromVoid(player);
                 return;
             }
         }
@@ -391,58 +393,29 @@ public final class HubPortals implements Listener {
         if (onCooldown(player, gate.key(), 2500L)) {
             return;
         }
-        boolean de = HubHolograms.german(player);
-        Location c = gate.center();
-        switch (gate.key()) {
-            case "aetherion" -> {
-                burst(gate, Color.fromRGB(0xC77DFF));
-                player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
-                player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 0.7f);
-                player.showTitle(Title.title(
-                        Component.text("AETHERION", PURPLE, TextDecoration.BOLD),
-                        Component.text(de ? "Das Sternentor öffnet sich ..." : "The star gate opens ...", PINK),
-                        Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1600), Duration.ofMillis(400))));
-                plugin.transfer().toAetherion(player);
-                // still here after 3 s: the MMO did not take them. Step back out of the gate.
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    if (player.isOnline() && gate.contains(player.getLocation())) {
-                        pushOut(player, gate, from);
-                        player.sendMessage(Component.text(de
-                                ? "Aetherion antwortet gerade nicht. Versuch es gleich noch mal."
-                                : "Aetherion is not answering right now. Try again in a moment.", SOFT));
-                    }
-                }, 60L);
-            }
-            case "brawl", "pit" -> {
-                burst(gate, Color.fromRGB(0x4FC3F7));
-                player.playSound(c, Sound.ENTITY_BREEZE_CHARGE, 0.8f, 1.0f);
-                plugin.guide().enterPit(player);
-            }
-            case "home" -> {
-                Location spawn = plugin.safeZone().spawn();
-                if (spawn != null) {
-                    player.teleport(spawn);
-                    player.playSound(spawn, Sound.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.2f);
-                }
-            }
-            case "discord" -> {
-                pushOut(player, gate, from);
-                player.playSound(c, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.2f);
-                plugin.hubNpcs().openDiscord(player);
-            }
-            case "modpack" -> {
-                pushOut(player, gate, from);
-                player.playSound(c, Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
-                plugin.guide().modpackCard(player);
-            }
-            case "shop" -> {
-                pushOut(player, gate, from);
-                player.playSound(c, Sound.ENTITY_VILLAGER_TRADE, 0.8f, 1.0f);
-                Bukkit.getScheduler().runTask(plugin, () -> plugin.brawlShop().open(player));
-            }
-            default -> {
-            }
+        if (!gate.key().equals("aetherion")) {
+            return;
         }
+        boolean de = HubHolograms.german(player);
+        if (plugin.gateFx() != null) {
+            plugin.gateFx().flash();
+        }
+        player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
+        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 0.7f);
+        player.showTitle(Title.title(
+                Component.text("AETHERION", PURPLE, TextDecoration.BOLD),
+                Component.text(de ? "Das Mondtor öffnet sich ..." : "The moon gate opens ...", PINK),
+                Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1600), Duration.ofMillis(400))));
+        plugin.transfer().toAetherion(player);
+        // still here after 3 s: the MMO did not take them. Step back out of the gate.
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline() && gate.contains(player.getLocation())) {
+                pushOut(player, gate, from);
+                player.sendMessage(Component.text(de
+                        ? "Aetherion antwortet gerade nicht. Versuch es gleich noch mal."
+                        : "Aetherion is not answering right now. Try again in a moment.", SOFT));
+            }
+        }, 60L);
     }
 
     /** Back out of the gate on the side the player came from. */
@@ -459,30 +432,30 @@ public final class HubPortals implements Listener {
         });
     }
 
-    private void catchFromVoid(Player player, Location at) {
+    private void catchFromVoid(Player player) {
         if (onCooldown(player, "void", 1500L)) {
             return;
         }
         if (plugin.parkour() != null && plugin.parkour().catchFall(player)) {
             return;
         }
-        // Sky Brawl catches its own fallers; everywhere else the clouds throw you back to the spawn
         Location target = plugin.safeZone().spawn();
         if (target == null) {
             return;
         }
         int n = falls.merge(player.getUniqueId(), 1, Integer::sum);
         boolean de = HubHolograms.german(player);
-        Location dest = target;
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) {
                 return;
             }
             player.setFallDistance(0f);
             player.setVelocity(new Vector(0, 0, 0));
-            player.teleport(dest);
-            player.playSound(dest, Sound.ENTITY_PHANTOM_FLAP, 1.0f, 0.8f);
-            player.playSound(dest, Sound.ENTITY_CHICKEN_EGG, 1.0f, 0.6f);
+            player.teleport(target);
+            player.playSound(target, Sound.ENTITY_PHANTOM_FLAP, 1.0f, 0.8f);
+            player.playSound(target, Sound.BLOCK_WOOL_FALL, 1.0f, 0.7f);
+            Vfx.wave(target.clone().add(0, 0.1, 0), HubFx.PALE, 1.6, 12);
+            HubFx.feathers(target.clone().add(0, 1.6, 0), 4, HubFx.PALE);
             String[] en = {"The clouds threw you back.", "Nope. The void is closed today.",
                     "Gravity says hi.", "Flying lessons start next week.", "The sky does not want you yet."};
             String[] dee = {"Die Wolken haben dich zurückgeworfen.", "Nö. Die Leere hat heute zu.",
@@ -494,19 +467,6 @@ public final class HubPortals implements Listener {
                     Component.text((de ? dee[i] : en[i]) + (n > 1 ? "  (#" + n + ")" : ""), SOFT),
                     Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(500))));
         });
-    }
-
-    private Location location(String path) {
-        ConfigurationSection s = plugin.getConfig().getConfigurationSection(path);
-        if (s == null) {
-            return null;
-        }
-        World w = Bukkit.getWorld(s.getString("world", "world"));
-        if (w == null) {
-            return null;
-        }
-        return new Location(w, s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
-                (float) s.getDouble("yaw"), (float) s.getDouble("pitch"));
     }
 
     // ------------------------------------------------------------------ vanilla portals off
@@ -560,22 +520,20 @@ public final class HubPortals implements Listener {
         }
         quacks++;
         Location loc = at.getLocation().add(0.5, 1.1, 0.5);
-        World w = loc.getWorld();
-        float pitch = 0.75f + ThreadLocalRandom.current().nextFloat() * 0.6f;
-        w.playSound(loc, Sound.ENTITY_CHICKEN_HURT, 1.2f, pitch);
-        w.playSound(loc, Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.5f, 1.6f);
-        w.spawnParticle(Particle.NOTE, loc, 3, 0.4, 0.3, 0.4, 1.0);
-        if (duck.label() != null) {
-            w.spawnParticle(Particle.CLOUD, duck.label().clone().add(0, -3.5, 0), 4, 0.6, 0.3, 0.6, 0.01);
-        }
+        float pitch = 0.92f + ThreadLocalRandom.current().nextFloat() * 0.2f;
+        HubFx.sound(loc, quacks % 7 == 0 ? HubFx.QUACK_DOUBLE : HubFx.QUACK, 1.6f, pitch);
+        HubFx.notes(loc.clone().add(0, 0.4, 0), 2, HubFx.DUCK);
+        Location head = duck.center().add(0, 2.2, 0);
+        Vfx.spark(head.clone().add(ThreadLocalRandom.current().nextGaussian() * 0.8, 0.6, ThreadLocalRandom.current().nextGaussian() * 0.8),
+                HubFx.DUCK, 0.5);
         boolean de = HubHolograms.german(player);
-        player.sendActionBar(Component.text(de ? "QUIETSCH!  " : "SQUEAK!  ", DUCK, TextDecoration.BOLD)
+        player.sendActionBar(Component.text(de ? "QUAK!  " : "QUACK!  ", DUCK, TextDecoration.BOLD)
                 .append(Component.text(String.format(Locale.ROOT, de ? "Die Ente wurde %,d-mal gedrückt"
                         : "The duck has been squeezed %,d times", quacks), SOFT)));
         if (quacks % 1000 == 0) {
-            for (Player p : w.getPlayers()) {
+            for (Player p : at.getWorld().getPlayers()) {
                 boolean pde = HubHolograms.german(p);
-                p.sendMessage(Component.text("  ").append(Component.text(pde ? "QUIETSCH! " : "SQUEAK! ", DUCK,
+                p.sendMessage(Component.text("  ").append(Component.text(pde ? "QUAK! " : "QUACK! ", DUCK,
                         TextDecoration.BOLD)).append(Component.text(player.getName(), NamedTextColor.WHITE))
                         .append(Component.text(String.format(Locale.ROOT, pde ? " hat die Ente zum %,d. Mal gedrückt."
                                 : " squeezed the duck for the %,dth time.", quacks), SOFT)));
@@ -598,47 +556,5 @@ public final class HubPortals implements Listener {
         String id = event.getPlayer().getUniqueId().toString();
         cooldown.keySet().removeIf(k -> k.startsWith(id));
         falls.remove(event.getPlayer().getUniqueId());
-    }
-
-    // ------------------------------------------------------------------ ambience
-
-    private static final Map<String, Color> TINT = Map.of(
-            "aetherion", Color.fromRGB(0xC77DFF), "brawl", Color.fromRGB(0x4FC3F7), "home", Color.fromRGB(0xE8F6FF),
-            "discord", Color.fromRGB(0x5865F2), "modpack", Color.fromRGB(0x57F287), "shop", Color.fromRGB(0xFFC94A));
-
-    private void sparkle() {
-        if (!enabled()) {
-            return;
-        }
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        for (Gate gate : gates) {
-            World w = gate.world();
-            Location c = gate.center();
-            if (w.getPlayers().stream().noneMatch(p -> p.getLocation().distanceSquared(c) < 64 * 64)) {
-                continue;
-            }
-            Color color = TINT.getOrDefault(gate.key(), Color.WHITE);
-            Particle.DustOptions dust = new Particle.DustOptions(color, gate.key().equals("aetherion") ? 0.9f : 0.8f);
-            int n = gate.key().equals("aetherion") ? 6 : 3;
-            for (int i = 0; i < n; i++) {
-                double x = gate.min()[0] + r.nextDouble() * (gate.max()[0] - gate.min()[0] + 1);
-                double y = gate.min()[1] + r.nextDouble() * (gate.max()[1] - gate.min()[1] + 1);
-                double z = gate.min()[2] + r.nextDouble() * (gate.max()[2] - gate.min()[2] + 1);
-                Location p = new Location(w, x, y, z);
-                if (p.getBlock().getType() != Material.END_GATEWAY) {
-                    continue;
-                }
-                w.spawnParticle(Particle.DUST, p, 1, 0.1, 0.1, 0.1, 0, dust);
-                if (r.nextInt(4) == 0) {
-                    w.spawnParticle(Particle.END_ROD, p, 1, 0.05, 0.05, 0.05, 0.01);
-                }
-            }
-        }
-    }
-
-    private void burst(Gate gate, Color color) {
-        Location c = gate.center();
-        c.getWorld().spawnParticle(Particle.DUST, c, 60, 1.5, 2.5, 1.5, 0, new Particle.DustOptions(color, 2.0f));
-        c.getWorld().spawnParticle(Particle.REVERSE_PORTAL, c, 80, 1.0, 2.0, 1.0, 0.1);
     }
 }

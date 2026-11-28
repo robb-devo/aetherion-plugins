@@ -2,7 +2,21 @@ package de.aetherion.pit;
 
 import de.aetherion.pit.command.PitCommand;
 import de.aetherion.pit.data.PitDataStore;
+import de.aetherion.pit.hub.HubAmbient;
+import de.aetherion.pit.hub.HubChest;
+import de.aetherion.pit.hub.HubDecor;
+import de.aetherion.pit.hub.HubEvents;
+import de.aetherion.pit.hub.HubGate;
 import de.aetherion.pit.hub.HubGuide;
+import de.aetherion.pit.hub.HubHolograms;
+import de.aetherion.pit.hub.HubOwl;
+import de.aetherion.pit.hub.HubParkour;
+import de.aetherion.pit.hub.HubPortals;
+import de.aetherion.pit.hub.HubSeats;
+import de.aetherion.pit.hub.HubSecrets;
+import de.aetherion.pit.hub.HubStall;
+import de.aetherion.pit.hub.HubTrails;
+import de.aetherion.pit.hub.fx.HubFx;
 import de.aetherion.pit.hud.PitXpBarHud;
 import de.aetherion.pit.listener.HubRulesListener;
 import de.aetherion.pit.listener.PitZoneListener;
@@ -14,8 +28,18 @@ import de.aetherion.pit.service.PitLevelService;
 import de.aetherion.pit.service.SafeZoneService;
 import de.aetherion.pit.service.TransferBridge;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+/**
+ * The hub (the plugin keeps the name of the old Pit). Since round 5 (2026-11-28) the hub is the island and nothing
+ * else: the moon gate to Aetherion, the owl (Discord), the tinkerer's chest (modpack), the duck and its ducklings,
+ * the Sky Path, the outfitter's stall, benches, and things that happen in the sky.
+ */
 public final class AetherionPit extends JavaPlugin {
 
     private static AetherionPit instance;
@@ -26,36 +50,43 @@ public final class AetherionPit extends JavaPlugin {
     private HubNpcService hubNpcs;
     private HubGuide guide;
     private PitXpBarHud xpHud;
-    private de.aetherion.pit.hub.HubPortals portals;
-    private de.aetherion.pit.hub.HubDecor decor;
-    private de.aetherion.pit.hub.HubParkour parkour;
-    private de.aetherion.pit.hub.HubSecrets secrets;
-    private de.aetherion.pit.hub.HubOwl owl;
-    private de.aetherion.pit.hub.HubChest chest;
-    private de.aetherion.pit.hub.HubSeats seats;
-    private de.aetherion.pit.brawl.SkyBrawl brawl;
-    private de.aetherion.pit.brawl.BrawlShop brawlShop;
+    private HubPortals portals;
+    private HubGate gateFx;
+    private HubDecor decor;
+    private HubParkour parkour;
+    private HubSecrets secrets;
+    private HubOwl owl;
+    private HubChest chest;
+    private HubSeats seats;
+    private HubTrails trails;
+    private HubStall stall;
+    private HubAmbient ambient;
+    private HubEvents events;
 
     @Override
     public void onEnable() {
         instance = this;
         saveDefaultConfig();
         mergeNewConfigDefaults();
+        HubFx.init(this);
         safeZone = new SafeZoneService(this);
         data = new PitDataStore(this);
         levels = new PitLevelService(this, data);
         transfer = new TransferBridge(this);
         hubNpcs = new HubNpcService(this);
         guide = new HubGuide(this);
-        portals = new de.aetherion.pit.hub.HubPortals(this);
-        decor = new de.aetherion.pit.hub.HubDecor(this);
-        parkour = new de.aetherion.pit.hub.HubParkour(this);
-        secrets = new de.aetherion.pit.hub.HubSecrets(this);
-        owl = new de.aetherion.pit.hub.HubOwl(this);
-        chest = new de.aetherion.pit.hub.HubChest(this);
-        seats = new de.aetherion.pit.hub.HubSeats(this);
-        brawl = new de.aetherion.pit.brawl.SkyBrawl(this);
-        brawlShop = new de.aetherion.pit.brawl.BrawlShop(this);
+        portals = new HubPortals(this);
+        gateFx = new HubGate(this);
+        decor = new HubDecor(this);
+        parkour = new HubParkour(this);
+        trails = new HubTrails(this);
+        secrets = new HubSecrets(this);
+        owl = new HubOwl(this);
+        chest = new HubChest(this);
+        seats = new HubSeats(this);
+        stall = new HubStall(this);
+        ambient = new HubAmbient(this);
+        events = new HubEvents(this);
         xpHud = new PitXpBarHud(this);
         getServer().getPluginManager().registerEvents(new PitZoneListener(this), this);
         getServer().getPluginManager().registerEvents(new HubRulesListener(this), this);
@@ -73,7 +104,7 @@ public final class AetherionPit extends JavaPlugin {
         var ae = getCommand("aetherion");
         if (ae != null) {
             ae.setExecutor((sender, c, l, a) -> {
-                if (sender instanceof org.bukkit.entity.Player player) {
+                if (sender instanceof Player player) {
                     transfer.toAetherion(player);
                 }
                 return true;
@@ -82,7 +113,7 @@ public final class AetherionPit extends JavaPlugin {
         var tutorial = getCommand("tutorial");
         if (tutorial != null) {
             tutorial.setExecutor((sender, c, l, a) -> {
-                if (sender instanceof org.bukkit.entity.Player player) {
+                if (sender instanceof Player player) {
                     transfer.toTutorial(player);
                 }
                 return true;
@@ -91,7 +122,7 @@ public final class AetherionPit extends JavaPlugin {
         var hub = getCommand("hub");
         if (hub != null) {
             hub.setExecutor((sender, c, l, a) -> {
-                if (!(sender instanceof org.bukkit.entity.Player player)) {
+                if (!(sender instanceof Player player)) {
                     sender.sendMessage("Players only.");
                     return true;
                 }
@@ -101,14 +132,13 @@ public final class AetherionPit extends JavaPlugin {
                     return true;
                 }
                 player.teleport(spawn);
-                player.sendMessage("§aBack to hub spawn.");
                 return true;
             });
         }
         var modpack = getCommand("modpack");
         if (modpack != null) {
             modpack.setExecutor((sender, c, l, a) -> {
-                if (sender instanceof org.bukkit.entity.Player player) {
+                if (sender instanceof Player player) {
                     guide.modpackCard(player);
                 }
                 return true;
@@ -117,7 +147,7 @@ public final class AetherionPit extends JavaPlugin {
         var dev = getCommand("dev");
         if (dev != null) {
             dev.setExecutor((sender, c, l, a) -> {
-                if (!(sender instanceof org.bukkit.entity.Player player)) {
+                if (!(sender instanceof Player player)) {
                     sender.sendMessage("Players only.");
                     return true;
                 }
@@ -129,8 +159,29 @@ public final class AetherionPit extends JavaPlugin {
                 return true;
             });
         }
-        getLogger().info("AetherionPit enabled — safe box " + safeZone.describe() + ", Pit outside.");
+        betaNotice();
+        getLogger().info("AetherionPit enabled: the hub island, safe box " + safeZone.describe() + ".");
         de.aetherion.pit.world.HubSchemPaster.maybePaste(this);
+    }
+
+    /**
+     * One quiet line now and then that the network is in beta (it replaces the lobby plugin's test announcements).
+     * {@code beta-notice.minutes: 0} switches it off.
+     */
+    private void betaNotice() {
+        int minutes = getConfig().getInt("beta-notice.minutes", 0);
+        if (minutes <= 0) {
+            return;
+        }
+        long period = minutes * 60L * 20L;
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                boolean de = HubHolograms.german(p);
+                p.sendMessage(Component.text(" ✦ ", TextColor.color(0xB06CFF)).append(Component.text(de
+                        ? "Aetherion ist in der Beta. Fehler gefunden? Die Posteule bringt dich zu unserem Discord."
+                        : "Aetherion is in beta. Found a bug? The owl takes you to our Discord.", TextColor.color(0xC9C2D6))));
+            }
+        }, period, period);
     }
 
     /** Keep live hub configs updated when new keys appear in the jar default. */
@@ -174,21 +225,6 @@ public final class AetherionPit extends JavaPlugin {
             getConfig().set("npc-visibility-distance", 72);
             dirty = true;
         }
-        // Always rewrite chat strings to ASCII + &-codes (fixes live Â§ mojibake).
-        String enterPit = "&cPit &7- PvP is live out here. Vanilla gear. Have fun.";
-        String enterSafe = "&aSafe spawn &7- no PvP inside the red line.";
-        String curPit = getConfig().getString("messages.enter-pit", "");
-        String curSafe = getConfig().getString("messages.enter-safe", "");
-        if (!enterPit.equals(curPit) || curPit.contains("Â") || curPit.contains("§")
-                || curPit.contains("â") || curPit.contains("⚔") || curPit.contains("—")) {
-            getConfig().set("messages.enter-pit", enterPit);
-            dirty = true;
-        }
-        if (!enterSafe.equals(curSafe) || curSafe.contains("Â") || curSafe.contains("§")
-                || curSafe.contains("â") || curSafe.contains("—")) {
-            getConfig().set("messages.enter-safe", enterSafe);
-            dirty = true;
-        }
         if (!getConfig().contains("spawn.x", true)) {
             getConfig().set("spawn.x", 0.0);
             getConfig().set("spawn.y", 64.0);
@@ -202,17 +238,12 @@ public final class AetherionPit extends JavaPlugin {
         }
     }
 
-    /**
-     * Hub polish (10-28): the two empty pedestals get the Modpack and Pit stations, the welcome board floats over
-     * the plaza, the Pit board stands at the red line west of the hall. Only missing keys are written.
-     */
+    /** Keys of the old lobby with station NPCs; only missing ones are written. */
     private boolean hubDefaults() {
         boolean dirty = false;
         dirty |= place("npcs.modpack", -33.5, 65.0, -2.5, -90.0);
         dirty |= place("npcs.pit", -33.5, 65.0, 3.5, -90.0);
         dirty |= place("welcome-board", -9.5, 66.6, 0.5, 90.0);
-        dirty |= place("pit-entrance", -74.5, 56.0, 0.5, 90.0);
-        dirty |= place("pit-board", -77.5, 58.0, 0.5, 90.0);
         for (String key : new String[]{"modrinth", "curseforge", "shader"}) {
             if (!getConfig().contains("modpack." + key, true)) {
                 getConfig().set("modpack." + key, "");
@@ -241,12 +272,18 @@ public final class AetherionPit extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (events != null) {
+            events.shutdown();
+        }
         if (guide != null) {
             guide.stop();
         }
         if (portals != null) {
             portals.saveFun();
             portals.removeFloaters();
+        }
+        if (gateFx != null) {
+            gateFx.remove();
         }
         if (decor != null) {
             decor.removeAll();
@@ -266,12 +303,19 @@ public final class AetherionPit extends JavaPlugin {
         if (seats != null) {
             seats.removeAll();
         }
-        if (brawl != null) {
-            brawl.shutdown();
+        if (stall != null) {
+            stall.removeAll();
+        }
+        if (ambient != null) {
+            ambient.removeAll();
+        }
+        if (trails != null) {
+            trails.shutdown();
         }
         if (data != null) {
             data.saveAll();
         }
+        HubFx.shutdown();
         instance = null;
     }
 
@@ -307,31 +351,43 @@ public final class AetherionPit extends JavaPlugin {
         return xpHud;
     }
 
-    public de.aetherion.pit.hub.HubPortals portals() {
+    public HubPortals portals() {
         return portals;
     }
 
-    public de.aetherion.pit.hub.HubParkour parkour() {
+    public HubGate gateFx() {
+        return gateFx;
+    }
+
+    public HubParkour parkour() {
         return parkour;
     }
 
-    public de.aetherion.pit.hub.HubSecrets secrets() {
+    public HubSecrets secrets() {
         return secrets;
     }
 
-    public de.aetherion.pit.brawl.SkyBrawl brawl() {
-        return brawl;
-    }
-
-    public de.aetherion.pit.brawl.BrawlShop brawlShop() {
-        return brawlShop;
-    }
-
-    public de.aetherion.pit.hub.HubOwl owl() {
+    public HubOwl owl() {
         return owl;
     }
 
-    public de.aetherion.pit.hub.HubChest chest() {
+    public HubChest chest() {
         return chest;
+    }
+
+    public HubTrails trails() {
+        return trails;
+    }
+
+    public HubStall stall() {
+        return stall;
+    }
+
+    public HubAmbient ambient() {
+        return ambient;
+    }
+
+    public HubEvents events() {
+        return events;
     }
 }

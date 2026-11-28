@@ -1,0 +1,47 @@
+{
+  "hub.quack": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/quack1"
+      },
+      {
+        "name": "aetherion:hub/quack2"
+      },
+      {
+        "name": "aetherion:hub/quack3"
+      },
+      {
+        "name": "aetherion:hub/quack4"
+      }
+    ]
+  },
+  "hub.quack2": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/quack_double"
+      }
+    ]
+  },
+  "hub.bell": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/bell"
+      }
+    ]
+  },
+  "hub.chime": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/chime"
+      }
+    ]
+  },
+  "hub.horn": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/horn",
+        "attenuation_distance": 160
+      }
+    ]
+  }
+}

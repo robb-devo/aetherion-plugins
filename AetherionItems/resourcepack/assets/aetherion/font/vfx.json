@@ -161,6 +161,78 @@
    "chars": [
     "\ue511"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/petal.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue512"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/feather.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue513"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/note.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue514"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/heart.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue515"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/leaf.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue516"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/butterfly.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue517"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/butterfly_shut.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue518"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/star.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue519"
+   ]
   }
  ]
 }

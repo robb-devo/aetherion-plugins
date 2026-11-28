@@ -11,6 +11,7 @@ Models are drawn in model space (16 px = 1 block) and shown with ItemDisplayTran
 scales and places them freely. Most faces reuse vanilla block textures; only the scroll paper is painted here.
 """
 import json
+import math
 import os
 import random
 
@@ -42,6 +43,25 @@ CODES = {
     'chest_base': 8116,
     'chest_lid': 8117,
     'storm_orb': 8118,
+    # round 5 (2026-11-28): benches, the scroll stand, name plaques, lanterns, the wind bell, the telescope,
+    # the cloud of the Sky Path, and the sky events (the sky ship and the dragon)
+    'bench': 8119,
+    'scroll_post': 8120,
+    'scroll_bar': 8121,
+    'scroll_roller_top': 8122,
+    'plaque': 8123,
+    'paper_lantern': 8124,
+    'stone_lantern': 8125,
+    'wind_bell': 8126,
+    'telescope': 8127,
+    'ship_hull': 8128,
+    'ship_sail': 8129,
+    'ship_fin': 8130,
+    'dragon_head': 8131,
+    'dragon_body': 8132,
+    'dragon_legs': 8133,
+    'dragon_tail': 8134,
+    'cloud_puff': 8135,
 }
 
 
@@ -538,6 +558,410 @@ def storm_orb():
                  particle='aetherion:item/hub/storm')
 
 
+# ============================================================================= round 5 (2026-11-28)
+
+def tiled(frm, to, tex, rot=None, shade=True, step=16.0):
+    """a long box cut into pieces of at most `step` px, so a 16 px texture keeps its grain on big props"""
+    out = []
+    cuts = []
+    for i in range(3):
+        a, b = frm[i], to[i]
+        n = max(1, int(math.ceil((b - a) / step - 1e-6)))
+        cuts.append([(a + (b - a) * k / n, a + (b - a) * (k + 1) / n) for k in range(n)])
+    for (x0, x1) in cuts[0]:
+        for (y0, y1) in cuts[1]:
+            for (z0, z1) in cuts[2]:
+                out.append(box([round(x0, 3), round(y0, 3), round(z0, 3)], [round(x1, 3), round(y1, 3), round(z1, 3)], tex,
+                               rot=rot, shade=shade))
+    return out
+
+
+def _paint(name, seed, vary, fn):
+    rng = random.Random(seed)
+    img, px = _img()
+    for y in range(16):
+        for x in range(16):
+            c = fn(x, y)
+            n = rng.randint(-vary, vary)
+            px[x, y] = tuple(max(0, min(255, v + n)) for v in c[:3]) + (255,)
+    _save(img, name)
+
+
+def round5_textures():
+    def lantern(x, y):
+        """paper lantern: warm glow, darker ribs and rims"""
+        if y in (0, 15):
+            return (120, 62, 40)
+        if x % 5 == 0:
+            return (226, 150, 70)
+        d = abs(y - 7.5) / 8.0
+        return (255, int(214 - 40 * d), int(120 - 50 * d))
+    _paint('lantern_paper', 51, 5, lantern)
+
+    def toro(x, y):
+        """stone lantern window: a glowing pane behind a stone cross"""
+        if x in (0, 15) or y in (0, 15) or x in (7, 8) or y in (7, 8):
+            return (112, 112, 116)
+        return (255, 214, 120)
+    _paint('toro_light', 52, 6, toro)
+
+    def ship(x, y):
+        """sky ship: pale elven planks, dark seams, a gold line near the top"""
+        if y == 2:
+            return (232, 190, 96)
+        if y % 5 == 4:
+            return (150, 118, 92)
+        if (x + (y // 5) * 5) % 8 == 0:
+            return (176, 146, 116)
+        return (222, 198, 168)
+    _paint('ship_wood', 53, 6, ship)
+
+    def sail(x, y):
+        """sail: cream cloth, two rose stripes, a gold star in the middle"""
+        c = (246, 236, 220)
+        if y in (2, 3, 12, 13):
+            c = (226, 138, 170)
+        if (abs(x - 7.5) + abs(y - 7.5) < 2.2 or (abs(x - 7.5) < 0.6 and abs(y - 7.5) < 3.6)
+                or (abs(y - 7.5) < 0.6 and abs(x - 7.5) < 3.6)):
+            c = (196, 150, 58)
+        return c
+    _paint('ship_sail', 54, 4, sail)
+
+    def scale(x, y):
+        """the dragon: violet scales in rows"""
+        u = (x + ((y // 4) % 2) * 2) % 4
+        c = (98, 72, 190)
+        if y % 4 == 3:
+            c = (62, 44, 138)
+        if y % 4 == 3 and u in (1, 2):
+            c = (44, 30, 104)
+        if y % 4 == 0 and u == 1:
+            c = (150, 126, 236)
+        return c
+    _paint('dragon_scale', 55, 7, scale)
+
+    def belly(x, y):
+        return (196, 168, 120) if x % 4 == 3 else (244, 226, 180)
+    _paint('dragon_belly', 56, 5, belly)
+
+    def mane(x, y):
+        """the dragon's mane and ridge: rose gold, lighter strands, darker tips"""
+        c = (244, 176, 160)
+        if x % 3 == 1:
+            c = (255, 216, 176)
+        if y > 12:
+            c = (214, 124, 146)
+        return c
+    _paint('dragon_mane', 57, 5, mane)
+
+    def cloud(x, y):
+        t = (x * 5 + y * 3 + (x * y) % 3) % 11
+        return (232, 238, 250) if t < 2 else (252, 253, 255)
+    _paint('cloud', 58, 3, cloud)
+
+
+W_DARK = 'minecraft:block/stripped_dark_oak_log'
+W_CHERRY = 'minecraft:block/cherry_planks'
+GOLD = 'minecraft:block/gold_block'
+DEEP = 'minecraft:block/polished_deepslate'
+
+
+def bench():
+    """elven garden bench, about two blocks wide, front = south (+z); the seat is 7 px up"""
+    els = []
+    for x0 in (-7.0, 21.5):
+        els += [
+            box([x0, 0, 10.6], [x0 + 1.5, 10, 12.1], '#d'),                      # front leg up to the armrest
+            box([x0, 0, 3.6], [x0 + 1.5, 15.2, 5.1], '#d'),                      # back post
+            box([x0 - 0.25, 10, 3.4], [x0 + 1.75, 11.1, 12.6], '#d'),            # armrest
+            box([x0 + 0.2, 1.2, 5.1], [x0 + 1.3, 2.3, 10.6], '#d'),              # foot rail
+            box([x0 - 0.15, 15.2, 3.45], [x0 + 1.65, 16.1, 5.25], '#g'),         # gold cap
+        ]
+    for (z0, z1) in ((5.0, 7.3), (7.7, 10.0), (10.4, 12.6)):
+        els += tiled([-5.6, 6, z0], [21.6, 7, z1], '#c')
+    for (y0, y1) in ((8.6, 10.0), (11.0, 12.4)):
+        els += tiled([-5.6, y0, 3.9], [21.6, y1, 4.7], '#c')
+    els += tiled([-5.6, 13.6, 3.7], [21.6, 15.0, 4.9], '#d')
+    els += tiled([-5.5, 3.0, 8.0], [21.5, 3.9, 9.0], '#d')                       # stretcher under the seat
+    return model({'c': W_CHERRY, 'd': W_DARK, 'g': GOLD}, els, particle=W_CHERRY)
+
+
+def scroll_post():
+    """one post of the scroll stand: stone foot, slim dark shaft, gold bands, a leaf-and-ball finial; 31 px tall"""
+    els = [
+        box([5.6, 0, 5.6], [10.4, 1.3, 10.4], '#b'),
+        box([6.5, 1.3, 6.5], [9.5, 2.6, 9.5], '#b'),
+        box([7.0, 2.6, 7.0], [9.0, 3.4, 9.0], '#g'),
+        box([7.35, 3.4, 7.35], [8.65, 28.6, 8.65], '#p', uv=[6, 0, 8, 16]),
+        box([7.1, 12, 7.1], [8.9, 12.7, 8.9], '#g'),
+        box([7.0, 28.6, 7.0], [9.0, 29.5, 9.0], '#g'),
+        box([7.4, 29.5, 7.4], [8.6, 31.2, 8.6], '#g'),
+        box([6.4, 27.0, 6.4], [9.6, 28.4, 9.6], '#l', rot={'angle': 22.5, 'axis': 'y', 'origin': [8, 27.7, 8]}),
+    ]
+    return model({'p': W_DARK, 'b': DEEP, 'g': GOLD, 'l': 'minecraft:block/flowering_azalea_leaves'}, els, particle=W_DARK)
+
+
+def scroll_bar():
+    """the cross bar between the two posts: 16 px long (the plugin stretches it to the scroll's width)"""
+    els = [box([0, 7.35, 7.35], [16, 8.65, 8.65], '#p', uv=[0, 7, 16, 9])]
+    return model({'p': W_DARK}, els, particle=W_DARK)
+
+
+def scroll_roller5(top):
+    """a slim roller with small brass knobs; the top one hangs on two cords from the bar"""
+    els = [
+        box([-0.4, 7.25, 7.25], [16.4, 8.75, 8.75], '#w', uv=[0, 6, 16, 10]),
+        box([-1.1, 6.9, 6.9], [-0.4, 9.1, 9.1], '#g'),
+        box([16.4, 6.9, 6.9], [17.1, 9.1, 9.1], '#g'),
+    ]
+    if top:
+        els += [box([2.2, 8.75, 7.75], [2.7, 11.6, 8.25], '#r'), box([13.3, 8.75, 7.75], [13.8, 11.6, 8.25], '#r')]
+    return model({'w': W_DARK, 'g': GOLD, 'r': 'minecraft:block/stripped_bamboo_block'}, els, particle=W_DARK)
+
+
+def plaque():
+    """a small name board on a stake (the owl, the chest): the board is 20 x 8 px, its middle 17 px up"""
+    els = [
+        box([6.6, 0, 6.6], [9.4, 1, 9.4], '#b'),
+        box([7.3, 1, 7.3], [8.7, 13, 8.7], '#p', uv=[6, 0, 8, 16]),
+    ]
+    els += tiled([-2, 13, 7.4], [18, 21, 8.6], '#w')
+    els += tiled([-2.5, 12.5, 7.25], [18.5, 13.2, 8.75], '#p')
+    els += tiled([-2.5, 20.8, 7.25], [18.5, 21.5, 8.75], '#p')
+    els += [
+        box([-2.5, 13.2, 7.25], [-1.8, 20.8, 8.75], '#p'),
+        box([17.8, 13.2, 7.25], [18.5, 20.8, 8.75], '#p'),
+        box([7.2, 21.5, 7.2], [8.8, 22.6, 8.8], '#g'),
+    ]
+    return model({'w': 'minecraft:block/spruce_planks', 'p': W_DARK, 'b': DEEP, 'g': GOLD}, els,
+                 particle='minecraft:block/spruce_planks')
+
+
+def paper_lantern():
+    """a paper lantern, centred on the model centre so it can float, spin and hang"""
+    L = '#l'
+    els = [
+        face_box([5.2, 4.5, 5.2], [10.8, 11.5, 10.8], L, {f: (L, [3, 0, 13, 16]) for f in ('north', 'south', 'east', 'west')}),
+        box([6, 11.5, 6], [10, 12.4, 10], '#d'),
+        box([6, 3.6, 6], [10, 4.5, 10], '#d'),
+        box([7.4, 12.4, 7.4], [8.6, 13.6, 8.6], '#g'),
+        box([7.6, 2.2, 7.6], [8.4, 3.6, 8.4], '#g'),
+    ]
+    return model({'l': 'aetherion:item/hub/lantern_paper', 'd': W_DARK, 'g': GOLD}, els,
+                 particle='aetherion:item/hub/lantern_paper')
+
+
+def stone_lantern():
+    """a garden lantern of stone: foot, post, light box with glowing panes, a wide roof"""
+    S, T = '#s', '#t'
+    els = [
+        box([3.5, 0, 3.5], [12.5, 1.6, 12.5], S),
+        box([5, 1.6, 5], [11, 2.8, 11], S),
+        box([6.4, 2.8, 6.4], [9.6, 8.6, 9.6], '#a'),
+        box([3.6, 8.6, 3.6], [12.4, 10, 12.4], S),
+        face_box([5, 10, 5], [11, 14.4, 11], T, {f: (T, [0, 0, 16, 16]) for f in ('north', 'south', 'east', 'west')}),
+        box([2.4, 14.4, 2.4], [13.6, 15.8, 13.6], S),
+        box([4.2, 15.8, 4.2], [11.8, 17, 11.8], S),
+        box([6.2, 17, 6.2], [9.8, 18, 9.8], '#a'),
+        box([7.2, 18, 7.2], [8.8, 19.6, 8.8], '#a'),
+    ]
+    return model({'s': 'minecraft:block/polished_andesite', 'a': 'minecraft:block/andesite',
+                  't': 'aetherion:item/hub/toro_light'}, els, particle='minecraft:block/polished_andesite')
+
+
+def wind_bell():
+    """the bell at the end of the Sky Path; it hangs from (8, 16, 8) and swings about that point"""
+    G = '#g'
+    els = [
+        box([7.4, 14.4, 7.4], [8.6, 16, 8.6], '#d'),
+        box([6.8, 13.4, 6.8], [9.2, 14.4, 9.2], G),            # crown
+        box([5.9, 12.0, 5.9], [10.1, 13.4, 10.1], G),          # shoulder
+        box([5.3, 6.2, 5.3], [10.7, 12.0, 10.7], G),           # waist
+        box([5.1, 8.7, 5.1], [10.9, 9.4, 10.9], '#c'),         # a copper band around it
+        box([4.5, 4.6, 4.5], [11.5, 6.2, 11.5], G),            # lip
+        box([3.8, 3.8, 3.8], [12.2, 4.6, 12.2], '#c'),         # rim
+        box([7.5, 2.6, 7.5], [8.5, 6.0, 8.5], '#d'),
+        box([7.0, 1.2, 7.0], [9.0, 2.6, 9.0], '#c'),
+        # a strip of cloth under the clapper that catches the wind
+        face_box([7.9, -5.5, 6.6], [8.1, 1.2, 9.4], '#r', {f: ('#r', [5, 0, 11, 14]) for f in ('east', 'west')}),
+    ]
+    return model({'g': GOLD, 'c': 'minecraft:block/copper_block', 'd': W_DARK,
+                  'r': 'minecraft:block/pink_wool'}, els, particle=GOLD)
+
+
+def telescope():
+    """a brass telescope on a tripod, the tube tilted up towards +x"""
+    B, D = '#b', '#d'
+    tilt = {'angle': 22.5, 'axis': 'z', 'origin': [8, 17.8, 8]}
+    els = [
+        box([7.2, 0, 7.2], [8.8, 15, 8.8], D, uv=[6, 0, 8, 16]),
+        box([4.2, 0, 7.4], [5.4, 9, 8.6], D, rot={'angle': -22.5, 'axis': 'z', 'origin': [8, 9, 8]}),
+        box([10.6, 0, 7.4], [11.8, 9, 8.6], D, rot={'angle': 22.5, 'axis': 'z', 'origin': [8, 9, 8]}),
+        box([7.4, 0, 4.2], [8.6, 9, 5.4], D, rot={'angle': 22.5, 'axis': 'x', 'origin': [8, 9, 8]}),
+        box([7.4, 0, 10.6], [8.6, 9, 11.8], D, rot={'angle': -22.5, 'axis': 'x', 'origin': [8, 9, 8]}),
+        box([6.6, 15, 6.6], [9.4, 16.4, 9.4], B),
+        box([1.5, 16.2, 6.4], [13, 19.4, 9.6], B, rot=dict(tilt)),
+        box([13, 15.8, 6.0], [15.4, 19.8, 10.0], '#g', rot=dict(tilt)),
+        box([-1.2, 16.7, 6.9], [1.5, 18.9, 9.1], '#g', rot=dict(tilt)),
+        box([15.4, 16.4, 6.6], [15.8, 19.2, 9.4], '#l', rot=dict(tilt)),
+    ]
+    return model({'b': 'minecraft:block/copper_block', 'd': W_DARK, 'g': GOLD,
+                  'l': 'minecraft:block/light_blue_stained_glass'}, els, particle='minecraft:block/copper_block')
+
+
+def ship_hull():
+    """the sky ship's hull, bow towards +x, 48 px long; the deck is at y = 8, the mast foot at x = 8"""
+    W, G = '#w', '#g'
+    els = []
+    els += tiled([-8, 0, 6], [24, 2, 10], W)
+    els += tiled([-12, 2, 4.6], [28, 5, 11.4], W)
+    els += tiled([-14, 5, 3.6], [30, 8, 12.4], W)
+    els += tiled([-13.5, 8, 3.6], [29.5, 9.4, 4.4], W)                       # rails
+    els += tiled([-13.5, 8, 11.6], [29.5, 9.4, 12.4], W)
+    els += tiled([-13.8, 9.4, 3.4], [29.8, 9.9, 4.6], G)
+    els += tiled([-13.8, 9.4, 11.4], [29.8, 9.9, 12.6], G)
+    els += [
+        # the swan bow
+        box([28, 5, 6.2], [31, 12, 9.8], W),
+        box([29.6, 10, 6.8], [32, 16.5, 9.2], W, rot={'angle': -22.5, 'axis': 'z', 'origin': [30.5, 12, 8]}),
+        box([28.4, 16, 6.9], [31.6, 18.4, 9.1], G),
+        box([31.6, 16.6, 7.4], [32, 17.6, 8.6], G),
+        # the raised stern deck with its post and the rudder fin
+        box([-14, 8, 4.2], [-6, 10.2, 11.8], W),
+        box([-16, 6, 6.8], [-14, 15, 9.2], W),
+        box([-16, 15, 6.6], [-13, 17.4, 9.4], G),
+        box([-16, -3, 7.6], [-11, 4, 8.4], W, rot={'angle': 22.5, 'axis': 'z', 'origin': [-13, 2, 8]}),
+        # the mast with a small top
+        box([7.3, 8, 7.3], [8.7, 32, 8.7], '#d', uv=[6, 0, 8, 16]),
+        box([6.4, 28, 6.4], [9.6, 29, 9.6], '#d'),
+        # two glowing deck lanterns
+        box([24.5, 9.4, 7.2], [26.1, 12, 8.8], '#l'),
+        box([-9, 10.2, 7.2], [-7.4, 12.8, 8.8], '#l'),
+    ]
+    els += tiled([-8.5, -0.5, 7.4], [24.5, 0, 8.6], G)                        # the keel line in gold
+    return model({'w': 'aetherion:item/hub/ship_wood', 'g': GOLD, 'd': W_DARK,
+                  'l': 'minecraft:block/shroomlight'}, els, particle='aetherion:item/hub/ship_wood')
+
+
+def ship_sail():
+    """a battened sail set fore and aft beside the mast (the model centre (8, 8, 8) sits on the mast): four cloth
+    strips, each a little further out, so the sail bellies; a ship that sails past shows it broadside.
+    Nothing may reach above y = 32: the game refuses a model with a coordinate outside -16..32 and shows the
+    black and pink cube instead."""
+    S = '#s'
+    els = []
+    strips = [(-9, 23, 10.0, 14.6, 8.9), (-8, 22.5, 14.6, 19.2, 9.4), (-6, 21.5, 19.2, 23.8, 9.5),
+              (-3, 19.5, 23.8, 28.4, 9.0)]
+    for k, (x0, x1, y0, y1, z) in enumerate(strips):
+        for (xa, xb) in ((x0, (x0 + x1) / 2.0), ((x0 + x1) / 2.0, x1)):
+            e = box([xa, y0, z], [xb, y1, z + 0.6], S)
+            left = xa == x0
+            for face in ('north', 'south'):
+                e['faces'][face] = {'texture': S, 'uv': [0 if left else 8, 16 - 4 * (k + 1), 8 if left else 16, 16 - 4 * k]}
+            els.append(e)
+    for (x0, x1, y, z) in ((-9.6, 23.6, 9.4, 8.6), (-8.6, 23.1, 14.3, 9.1), (-6.6, 22.1, 18.9, 9.3), (-3.6, 20.1, 23.5, 9.0),
+                           (-3.6, 20.1, 28.4, 8.7)):
+        els += tiled([x0, y, z], [x1, y + 0.6, z + 1.0], '#d')
+    # a long pennant from the mast head, flying aft
+    els.append(face_box([-4, 29.6, 7.8], [7.4, 31.9, 8.2], '#p', {f: ('#p', [0, 5, 16, 11]) for f in ('north', 'south')}))
+    return model({'s': 'aetherion:item/hub/ship_sail', 'd': W_DARK, 'p': 'minecraft:block/pink_wool'}, els,
+                 particle='aetherion:item/hub/ship_sail')
+
+
+def ship_fin():
+    """one side fin (an air oar): hinged at the model centre, reaching out along +z, three feathers long"""
+    els = [
+        box([2, 7.4, 8], [14, 8.6, 20], '#s'),
+        box([3.5, 7.5, 20], [12.5, 8.5, 28], '#s'),
+        box([5.5, 7.6, 28], [10.5, 8.4, 32], '#s'),
+        box([7.3, 7.2, 6], [8.7, 8.8, 30], '#d'),
+    ]
+    for e in els[:3]:
+        for face in ('up', 'down'):
+            e['faces'][face] = {'texture': '#s', 'uv': [0, 0, 16, 16]}
+    return model({'s': 'aetherion:item/hub/ship_sail', 'd': W_DARK}, els, particle='aetherion:item/hub/ship_sail')
+
+
+def dragon_head():
+    """the dragon's head, nose towards +z (south), its neck joint at the model centre"""
+    S, B, M, G = '#s', '#b', '#m', '#g'
+    els = [
+        face_box([4, 4.5, 4], [12, 12, 14], S, {'down': (B, None)}),                    # skull
+        face_box([5, 4.5, 14], [11, 9.5, 21], S, {'down': (B, None)}),                  # snout
+        face_box([5.4, 3, 9], [10.6, 4.5, 20], B),                                      # jaw
+        box([5.2, 9.5, 19], [6.4, 10.6, 20.4], M),                                      # nostril ridges
+        box([9.6, 9.5, 19], [10.8, 10.6, 20.4], M),
+        box([3.7, 8.6, 11], [4.3, 10.8, 13.4], '#e'),                                   # eyes
+        box([11.7, 8.6, 11], [12.3, 10.8, 13.4], '#e'),
+        # antlers
+        box([4.2, 12, 5], [5.6, 19, 6.4], G, rot={'angle': 22.5, 'axis': 'x', 'origin': [5, 12, 5.7]}),
+        box([10.4, 12, 5], [11.8, 19, 6.4], G, rot={'angle': 22.5, 'axis': 'x', 'origin': [11, 12, 5.7]}),
+        box([4.3, 15.5, 2.2], [5.5, 16.7, 5.4], G),
+        box([10.5, 15.5, 2.2], [11.7, 16.7, 5.4], G),
+        # whiskers
+        box([2, 6.4, 17.5], [5, 7, 18.1], G, rot={'angle': -22.5, 'axis': 'y', 'origin': [5, 6.7, 17.8]}),
+        box([11, 6.4, 17.5], [14, 7, 18.1], G, rot={'angle': 22.5, 'axis': 'y', 'origin': [11, 6.7, 17.8]}),
+        box([-2.4, 5.2, 16.1], [2.2, 5.8, 16.7], G),
+        box([13.8, 5.2, 16.1], [18.4, 5.8, 16.7], G),
+        # mane behind the skull
+        box([3, 5, 1], [13, 13.5, 4], M),
+        box([4.5, 13, 0], [11.5, 15.5, 3.4], M),
+        box([2.4, 6.5, 2.4], [3.6, 11.5, 7], M),
+        box([12.4, 6.5, 2.4], [13.6, 11.5, 7], M),
+    ]
+    return model({'s': 'aetherion:item/hub/dragon_scale', 'b': 'aetherion:item/hub/dragon_belly',
+                  'm': 'aetherion:item/hub/dragon_mane', 'g': GOLD, 'e': 'minecraft:block/ochre_froglight_top'},
+                 els, particle='aetherion:item/hub/dragon_scale')
+
+
+def dragon_body(legs=False):
+    """one body segment, 16 px long along z, centred; a low dorsal ridge on top, the pale belly below"""
+    S, B, M, G = '#s', '#b', '#m', '#g'
+    els = [
+        face_box([4.5, 4.5, 0], [11.5, 11.5, 16], S, {'down': (B, None)}),
+        box([7.2, 11.5, 1.5], [8.8, 13.8, 6.5], M),
+        box([7.3, 11.5, 9], [8.7, 13.2, 14], M),
+    ]
+    if legs:
+        for x0, x1 in ((1.5, 4.5), (11.5, 14.5)):
+            els += [
+                box([x0, 3, 5], [x1, 7, 9], S),
+                box([x0 + 0.2, -1, 6], [x1 - 0.2, 3, 8.6], S),
+                box([x0 - 0.2, -2.2, 5.4], [x1 + 0.2, -1, 10.4], G),
+            ]
+    return model({'s': 'aetherion:item/hub/dragon_scale', 'b': 'aetherion:item/hub/dragon_belly',
+                  'm': 'aetherion:item/hub/dragon_mane', 'g': GOLD}, els, particle='aetherion:item/hub/dragon_scale')
+
+
+def dragon_tail():
+    """the tail: tapering towards -z, a tuft of mane at the tip"""
+    S, B, M = '#s', '#b', '#m'
+    els = [
+        face_box([5.2, 5.2, 8], [10.8, 10.8, 16], S, {'down': (B, None)}),
+        face_box([6, 6, 0], [10, 10, 8], S, {'down': (B, None)}),
+        face_box([6.8, 6.8, -8], [9.2, 9.2, 0], S, {'down': (B, None)}),
+        box([7.3, 10.8, 10], [8.7, 12.6, 15], M),
+        box([5.4, 5.4, -14], [10.6, 10.6, -8], M),
+        box([6.6, 6.6, -16], [9.4, 9.4, -14], M),
+        box([7.6, 3.6, -13], [8.4, 12.4, -9], M),
+    ]
+    return model({'s': 'aetherion:item/hub/dragon_scale', 'b': 'aetherion:item/hub/dragon_belly',
+                  'm': 'aetherion:item/hub/dragon_mane'}, els, particle='aetherion:item/hub/dragon_scale')
+
+
+def cloud_puff():
+    """a little cloud (the bounce clouds of the Sky Path get a fluffy top): overlapping lumps"""
+    C = '#c'
+    els = [
+        box([1, 3, 3], [15, 9, 13], C),
+        box([3.5, 7, 4.5], [10.5, 12.5, 11.5], C),
+        box([8, 6, 2], [14.5, 11, 9.5], C),
+        box([-1.5, 2.5, 5], [4, 7, 11], C),
+        box([12, 2.5, 6], [17.5, 6.5, 12], C),
+    ]
+    return model({'c': 'aetherion:item/hub/cloud'}, els, particle='aetherion:item/hub/cloud')
+
+
 def main():
     os.makedirs(MODELS, exist_ok=True)
     os.makedirs(TEX, exist_ok=True)
@@ -551,10 +975,11 @@ def main():
     envelope_tex()
     chest_tex()
     storm_tex()
+    round5_textures()
     models = {
         'scroll_paper': scroll_paper(),
         'scroll_paper_dark': scroll_paper(dark=True),
-        'scroll_roller': scroll_roller(),
+        'scroll_roller': scroll_roller5(False),
         'lamp_post': lamp_post(),
         'sign_board': sign_board(),
         'sign_post': sign_post(),
@@ -570,7 +995,31 @@ def main():
         'chest_base': chest_base(),
         'chest_lid': chest_lid(),
         'storm_orb': storm_orb(),
+        'bench': bench(),
+        'scroll_post': scroll_post(),
+        'scroll_bar': scroll_bar(),
+        'scroll_roller_top': scroll_roller5(True),
+        'plaque': plaque(),
+        'paper_lantern': paper_lantern(),
+        'stone_lantern': stone_lantern(),
+        'wind_bell': wind_bell(),
+        'telescope': telescope(),
+        'ship_hull': ship_hull(),
+        'ship_sail': ship_sail(),
+        'ship_fin': ship_fin(),
+        'dragon_head': dragon_head(),
+        'dragon_body': dragon_body(),
+        'dragon_legs': dragon_body(legs=True),
+        'dragon_tail': dragon_tail(),
+        'cloud_puff': cloud_puff(),
     }
+    for name, m in models.items():
+        # the game refuses a whole model for one coordinate outside -16..32 (it then shows the black and pink cube)
+        for e in m['elements']:
+            if min(e['from'] + e['to']) < -16 or max(e['from'] + e['to']) > 32:
+                raise SystemExit('%s: element %s .. %s is outside -16..32' % (name, e['from'], e['to']))
+            if e.get('rotation') and e['rotation'].get('angle') not in (-45, -22.5, 0, 22.5, 45):
+                raise SystemExit('%s: rotation angle %s is not allowed' % (name, e['rotation'].get('angle')))
     for name, m in models.items():
         with open(os.path.join(MODELS, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(m, f, indent=1)

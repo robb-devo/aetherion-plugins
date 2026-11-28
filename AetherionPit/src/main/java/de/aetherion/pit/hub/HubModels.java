@@ -25,7 +25,24 @@ public final class HubModels {
     public static final int OWL_PERCH = 8115;
     public static final int CHEST_BASE = 8116;
     public static final int CHEST_LID = 8117;
-    public static final int STORM_ORB = 8118;
+    // 8118 was the storm orb of Sky Brawl (removed 2026-11-28); the model stays in the pack.
+    public static final int BENCH = 8119;
+    public static final int SCROLL_POST = 8120;
+    public static final int SCROLL_BAR = 8121;
+    public static final int SCROLL_ROLLER_TOP = 8122;
+    public static final int PLAQUE = 8123;
+    public static final int PAPER_LANTERN = 8124;
+    public static final int STONE_LANTERN = 8125;
+    public static final int WIND_BELL = 8126;
+    public static final int TELESCOPE = 8127;
+    public static final int SHIP_HULL = 8128;
+    public static final int SHIP_SAIL = 8129;
+    public static final int SHIP_FIN = 8130;
+    public static final int DRAGON_HEAD = 8131;
+    public static final int DRAGON_BODY = 8132;
+    public static final int DRAGON_LEGS = 8133;
+    public static final int DRAGON_TAIL = 8134;
+    public static final int CLOUD_PUFF = 8135;
 
     private HubModels() {
     }
@@ -36,6 +53,11 @@ public final class HubModels {
      */
     public static org.joml.Quaternionf flip() {
         return new org.joml.Quaternionf().rotateY((float) Math.PI);
+    }
+
+    /** Rotation that turns a model's front (+z, south) to the Minecraft yaw {@code yawDeg}. */
+    public static org.joml.Quaternionf face(float yawDeg) {
+        return new org.joml.Quaternionf().rotateY((float) Math.toRadians(-yawDeg));
     }
 
     public static ItemStack item(int code) {

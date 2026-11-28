@@ -162,6 +162,15 @@ public final class TutorialGate {
         return seen != null && seen[0] >= 2L && System.currentTimeMillis() - seen[1] < 600_000L;
     }
 
+    /** Somebody who has no character yet (the lobby shows them the way to the gate). Reads only. */
+    public boolean newcomer(UUID id) {
+        try {
+            return enabled && !hasCharacter(id);
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
     private boolean hasCharacter(UUID id) {
         return new File(ledger, id + ".yml").isFile() || new File(mainQuests, id + ".yml").isFile();
     }
