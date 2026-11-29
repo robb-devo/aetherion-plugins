@@ -1089,6 +1089,27 @@ the progress bar) somewhere smarter; network-wide, "brutalst polishen, höchst p
 - **Open / next**: vanilla toasts ("New Recipes Unlocked!") still slide in over the compass on the mainland; the
   scoreboard sidebar repeats area and coins the HUD already shows and limits the cards to two.
 
+## Ship arrival film (2026-11-29, PC session, branch `claude/mmor-ferry`)
+
+Robb (11-29): you leave Morningbell on a normal boat, so you arrive on one; at least the harbour spawn with a great
+camera ride that shows where you are; an own boat-arrival animation would be "chefs kiss".
+
+- **Tutorial `main/FerryArrival`** (main role only): a graduate's first arrival plays a film of about seventeen
+  seconds before the welcome card. The ship is the isle's own ferry cog: `tools/isle/export_ferry.py` records
+  `site_harbour._ship` and merges full cubes into boxes (801 blocks as 198 block displays, `ferry_cog.json` in the
+  jar), all riding one anchor that glides a little every tick; only the newcomer sees them. The departure film on the
+  isle ends in white mist; here the mist lifts over open sea, the cog sails south through the harbour mouth (lane
+  x 306, z -548 to -452, open water checked), the camera follows off her starboard quarter, rises behind her for the
+  bay, the moored ships and the town, then sinks onto the quay where the player stands when it ends (the harbour
+  spawn, 298.5 63 -400.5). Bells, captions in EN and DE (titles, no boss bar or action bar), chunk tickets along
+  the lane.
+- Leaving during the film puts the body on the quay; any failure goes straight to the welcome card. `main.ferry.*`
+  (enabled, lane, timing, feet) is optional in the config; the defaults are in code, so live configs need no entry.
+- Uses Core `CineCam` (camera and white mist). Checked on staging with the live harbour's two region files and the
+  real headless client.
+- Known: the quest hint card for the Craftsman already shows during the film; the fix (`GraduateLanding` waits while
+  the player is a spectator) is parked for the next Quests round.
+
 ## Mounts and the first horse (2026-11-29, PC session, branch `claude/mmor-mounts`)
 
 Robb (11-29): a mount system as a general prototype, bodies like the new pets but cheap; for the beta one or two

@@ -107,7 +107,15 @@ public final class MainArrival implements Listener {
         }
         TutorialStore.Entry entry = plugin.store().load(id);
         switch (entry.state) {
-            case GRADUATING -> welcome(player, entry);
+            case GRADUATING -> {
+                // the ferry sails in first (the same cog that left Morningbell), then the welcome card
+                FerryArrival ferry = plugin.ferry();
+                if (ferry != null) {
+                    ferry.play(player, () -> welcome(player, entry));
+                } else {
+                    welcome(player, entry);
+                }
+            }
             case IN_PROGRESS -> {
                 if (entry.guest) {
                     // a visit that was dropped half-way: it simply ends

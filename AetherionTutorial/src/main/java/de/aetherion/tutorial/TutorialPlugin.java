@@ -34,6 +34,7 @@ public final class TutorialPlugin extends JavaPlugin {
     private TutorialStore store;
     private Isle isle;
     private MainArrival arrival;
+    private de.aetherion.tutorial.main.FerryArrival ferry;
     private Sandbox sandbox;
     private String role = "off";
 
@@ -59,6 +60,8 @@ public final class TutorialPlugin extends JavaPlugin {
                 }
             }
         } else if (configured.equals("main") || (configured.equals("auto") && here.equalsIgnoreCase(mainServer()))) {
+            ferry = new de.aetherion.tutorial.main.FerryArrival(this);
+            Bukkit.getPluginManager().registerEvents(ferry, this);
             arrival = new MainArrival(this);
             Bukkit.getPluginManager().registerEvents(arrival, this);
             role = "main";
@@ -76,6 +79,9 @@ public final class TutorialPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (ferry != null) {
+            ferry.shutdown();
+        }
         if (isle != null) {
             isle.close();
             isle = null;
@@ -93,6 +99,11 @@ public final class TutorialPlugin extends JavaPlugin {
 
     public MainArrival arrival() {
         return arrival;
+    }
+
+    /** The arrival film on the main world, or null elsewhere. */
+    public de.aetherion.tutorial.main.FerryArrival ferry() {
+        return ferry;
     }
 
     /**

@@ -54,3 +54,19 @@ main:
   # Spawns that are open on arrival (the old lessons opened them one by one).
   # Since 2026-11-29 nothing is gifted: the Capital and the Mines open when you first get there.
   spawns: []
+  # The arrival film (2026-11-29): the Morningbell cog sails out of the mist into Anker Harbour, the camera follows,
+  # rises for the bay and comes down onto the quay (feet-*), then the welcome card. Off: enabled false.
+  ferry:
+    enabled: true
+    lane-x: 306.0        # the ship sails north to south along this x (open water from z -550 to the harbour mouth)
+    from-z: -548.0
+    to-z: -452.0
+    sea-y: 60.0          # world y of the cog's waterline row
+    ticks: 280           # the film after the mist lifts
+    feet-x: 298.5        # where the player stands when it ends (the harbour spawn), facing feet-yaw
+    feet-y: 63.0
+    feet-z: -400.5
+    feet-yaw: 0.0
+    harbour-x: 301.0     # where the harbour bell rings from
+    harbour-y: 66.0
+    harbour-z: -412.0
