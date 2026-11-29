@@ -6,6 +6,7 @@ import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.model.BossPhase;
 import de.aetherion.bossengine.skill.t2.T2Mechanics;
 import de.aetherion.bossengine.util.TextUtil;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 
 import net.kyori.adventure.title.Title;
@@ -378,7 +379,7 @@ public abstract class RiteKit {
 
     protected final void cue(List<Player> players, String en, String de) {
         for (Player p : players) {
-            p.sendActionBar(TextUtil.component(AetherServices.german(p) ? de : en));
+            ActionBarLane.show(p, TextUtil.component(AetherServices.german(p) ? de : en));
         }
     }
 

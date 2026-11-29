@@ -1,13 +1,17 @@
 package de.aetherion.items.hud;
 
+import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.TextWidth;
 import de.aetherion.items.combat.HudGlyphs;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Builds the HUD carrier's title from pack font {@code aetherion:carrier} ({@code tools/gen_carrier.py} owns
@@ -31,6 +35,22 @@ final class HudPen {
     private static final int CHIP = 0xE770;
     private static final int[] SMALL = {0xE780, 0xE800};
     private static final int[] BIG = {0xE880, 0xE900};
+    /** Cards under the radar (1 / 2 text lines) and the focus element: gen_carrier.py CP_CARD .. CP_TINY. */
+    private static final int[] CARD = {0xE980, 0xE989, 0xE996};
+    private static final int[] ACCENT = {0xE992, 0xE993, 0xE99F};
+    private static final int FOCUS_FRAME = 0xE994;
+    private static final int MARKER = 0xE995;
+    private static final int TINY = 0xE9A0;
+
+    static final int CARD_CAP = 4;
+    static final int[] CARD_H = {14, 23, 32};
+    static final int FOCUS_W = 120;
+    static final int FOCUS_H = 11;
+    static final int FOCUS_SOCKET = 11;
+    /** A vanilla-font glyph's top sits this many px above a carrier glyph's top of the same colour row. */
+    static final int TEXT_RISE = 7;
+    /** Vanilla text line pitch. */
+    static final int LINE = 9;
 
     static final int PLATE_W = 124;
     static final int CREST_W = 26;
@@ -78,11 +98,18 @@ final class HudPen {
     private final TextComponent.Builder out = Component.text();
     private final StringBuilder run = new StringBuilder();
     private TextColor runColor;
+    /** Font of the open run: the carrier, or null for vanilla text. */
+    private Key runFont = FONT;
+    private boolean runBold;
     private int x;
 
     HudPen at(int target) {
-        run.append(HudGlyphs.space(target - x));
-        x = target;
+        if (target != x) {
+            // shifts live in the carrier font: a vanilla-text run is closed first
+            open(FONT, runColor == null ? TextColor.color(0xFFFFFF) : runColor, false);
+            run.append(HudGlyphs.space(target - x));
+            x = target;
+        }
         return this;
     }
 
@@ -92,13 +119,82 @@ final class HudPen {
 
     /** One glyph; {@code advance} = its width + 1, as Minecraft measures bitmap glyphs. */
     HudPen glyph(int codepoint, int advance, TextColor place) {
-        if (runColor != null && !runColor.equals(place)) {
-            flush();
-        }
-        runColor = place;
+        open(FONT, place, false);
         run.append((char) codepoint);
         x += advance;
         return this;
+    }
+
+    /**
+     * Vanilla-font text (any script, any symbol the default font draws) at the pen, in one colour. Code points the
+     * 1.21.1 default font does not have are left out, so the pen always knows where it is.
+     */
+    HudPen text(String text, TextColor place, boolean bold) {
+        if (text == null || text.isEmpty()) {
+            return this;
+        }
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            i += Character.charCount(cp);
+            int advance = TextWidth.advance(cp);
+            if (advance == TextWidth.UNKNOWN || advance <= 0) {
+                continue;
+            }
+            open(null, place, bold);
+            run.appendCodePoint(cp);
+            x += advance + (bold ? 1 : 0);
+        }
+        return this;
+    }
+
+    /** Width {@link #text} would advance the pen. */
+    static int textWidth(String text, boolean bold) {
+        if (text == null) {
+            return 0;
+        }
+        int px = 0;
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            i += Character.charCount(cp);
+            int advance = TextWidth.advance(cp);
+            if (advance != TextWidth.UNKNOWN && advance > 0) {
+                px += advance + (bold ? 1 : 0);
+            }
+        }
+        return px;
+    }
+
+    /** A card plate for {@code lines} (1..3) text lines, {@code width} px wide (caps included). */
+    HudPen card(int lines, int width, TextColor place) {
+        return strip(CARD[Math.max(1, Math.min(3, lines)) - 1], CARD_CAP, width, place);
+    }
+
+    /** The family accent bar inside a card's left cap. */
+    HudPen accent(int lines, TextColor place) {
+        return glyph(ACCENT[Math.max(1, Math.min(3, lines)) - 1], 3, place);
+    }
+
+    HudPen focusFrame(TextColor place) {
+        return glyph(FOCUS_FRAME, FOCUS_W + 1, place);
+    }
+
+    HudPen marker(TextColor place) {
+        return glyph(MARKER, 4, place);
+    }
+
+    /** A boss-bar family icon (7 px; 9 px boss sigils; 5 px hint marks) in the carrier font. */
+    HudPen tiny(BarChrome.Icon icon, TextColor place) {
+        int offset = icon.size() == 9 ? 25 : icon.size() == 5 ? 29 : 0;
+        return glyph(TINY + offset + icon.index(), icon.size() + 1, place);
+    }
+
+    private void open(Key font, TextColor color, boolean bold) {
+        if (run.length() > 0 && (!Objects.equals(font, runFont) || !color.equals(runColor) || bold != runBold)) {
+            flush();
+        }
+        runFont = font;
+        runColor = color;
+        runBold = bold;
     }
 
     HudPen frame(Frame frame, TextColor place) {
@@ -255,7 +351,15 @@ final class HudPen {
         if (run.length() == 0) {
             return;
         }
-        out.append(Component.text(run.toString(), runColor == null ? TextColor.color(0xFFFFFF) : runColor).font(FONT));
+        TextComponent.Builder part = Component.text().content(run.toString())
+                .color(runColor == null ? TextColor.color(0xFFFFFF) : runColor);
+        if (runFont != null) {
+            part.font(runFont);
+        }
+        if (runBold) {
+            part.decoration(TextDecoration.BOLD, true);
+        }
+        out.append(part.build());
         run.setLength(0);
     }
 }

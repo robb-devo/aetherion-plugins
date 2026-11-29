@@ -1,7 +1,8 @@
 package de.aetherion.farming;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.BarChrome;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.farming.island.FarmIslandService;
 import de.aetherion.farming.island.FarmIsleZones;
 import de.aetherion.items.manager.ActiveEquipmentStats;
@@ -389,7 +390,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         nearbyNow = nearbyPlayers(center, viewRange());
         for (Player nearby : nearbyNow) {
             viewers.add(nearby.getUniqueId());
-            nearby.sendActionBar(LEGACY.deserialize("§eBirds circling the " + fieldWord() + "…"));
+            ActionBarLane.show(nearby, LEGACY.deserialize("§eBirds circling the " + fieldWord() + "…"));
             nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.7f, 0.8f);
         }
         cancel(task);
@@ -406,7 +407,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         String hint = bold > 0 ? " §8· §7Bold crows take two." : "";
         for (Player nearby : nearbyNow) {
             viewers.add(nearby.getUniqueId());
-            nearby.sendActionBar(LEGACY.deserialize("§aBirds on the crops. §fClick them." + hint));
+            ActionBarLane.show(nearby, LEGACY.deserialize("§aBirds on the crops. §fClick them." + hint));
             nearby.playSound(center, Sound.ENTITY_PARROT_AMBIENT, 0.7f, 1.2f);
             nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.6f, 1.3f);
             nearby.spawnParticle(Particle.CLOUD, center.clone().add(0, 0.9, 0), 14, 1.0, 0.3, 1.0, 0.02);
@@ -483,7 +484,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         int left = birdIds.size();
         if (left > 0) {
             boolean sweepOpen = ticksLeft >= eventTicks * CLEAN_SWEEP_TIME_LEFT;
-            player.sendActionBar(LEGACY.deserialize("§eShooed. §f" + left + " §7left."
+            ActionBarLane.show(player, LEGACY.deserialize("§eShooed. §f" + left + " §7left."
                     + (sweepOpen ? " §8· §6sweep still on" : "")));
         }
         updateBars();
@@ -507,7 +508,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
             nearby.spawnParticle(Particle.CLOUD, from, 6, 0.12, 0.12, 0.12, 0.02);
             nearby.playSound(from, Sound.ENTITY_PARROT_AMBIENT, 0.6f, 0.6f);
         }
-        player.sendActionBar(LEGACY.deserialize("§7The crow disagrees. §8Once more."));
+        ActionBarLane.show(player, LEGACY.deserialize("§7The crow disagrees. §8Once more."));
         updateBars();
     }
 
@@ -587,7 +588,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
                 online.sendMessage("§8Tip: equip a Farming skill in §7/skills farming §8— it levels on every harvest,"
                         + " and cleared fields pay extra.");
             }
-            online.sendActionBar(LEGACY.deserialize(line.toString()));
+            ActionBarLane.show(online, LEGACY.deserialize(line.toString()));
         }, 30L);
     }
 
@@ -612,7 +613,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         }
         if (!success && !quiet && was == Phase.ACTIVE && center != null) {
             for (Player nearby : nearbyPlayers(center, viewRange())) {
-                nearby.sendActionBar(LEGACY.deserialize("§7The birds left §8· §f" + left
+                ActionBarLane.show(nearby, LEGACY.deserialize("§7The birds left §8· §f" + left
                         + " §7still pecking on the way out. Crops are fine."));
                 nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.5f, 0.7f);
                 for (Location at : leaving) {
@@ -787,7 +788,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
                 : sweepOpen ? BossBar.Color.GREEN : BossBar.Color.YELLOW;
         for (Player nearby : nearbyNow) {
             if (viewers.add(nearby.getUniqueId())) {
-                nearby.sendActionBar(LEGACY.deserialize("§aBirds on the crops. §fClick them."));
+                ActionBarLane.show(nearby, LEGACY.deserialize("§aBirds on the crops. §fClick them."));
             }
             String arrow = directionArrow(nearby.getLocation(), aim != null ? aim : center);
             String title = label + " §8• §f" + arrow + " §eShoo the birds §8• §f" + left
@@ -811,8 +812,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         if (bar == null) {
             bar = BossBar.bossBar(name, clamped, color, BossBar.Overlay.NOTCHED_20);
             bars.put(player.getUniqueId(), bar);
-            QuestBars.suppress(player, LEASE);
-            player.showBossBar(bar);
+            HudTop.show(player, bar, HudTop.Tier.EVENT);
             return;
         }
         bar.name(name);
@@ -828,10 +828,9 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         if (bar != null) {
             Player player = Bukkit.getPlayer(playerId);
             if (player != null) {
-                player.hideBossBar(bar);
+                HudTop.hide(player, bar);
             }
         }
-        QuestBars.release(playerId, LEASE);
         viewers.remove(playerId);
     }
 
@@ -906,13 +905,13 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
             long left = entry.getValue() - now;
             if (left > 0) {
                 if (left <= 10_000L && fadeWarned.add(id) && player != null && player.isOnline()) {
-                    player.sendActionBar(LEGACY.deserialize("§6Field boost §8· §710s left"));
+                    ActionBarLane.show(player, LEGACY.deserialize("§6Field boost §8· §710s left"));
                 }
                 return false;
             }
             fadeWarned.remove(id);
             if (player != null && player.isOnline()) {
-                player.sendActionBar(Component.text("Field boost faded.", NamedTextColor.GRAY));
+                ActionBarLane.show(player, Component.text("Field boost faded.", NamedTextColor.GRAY));
             }
             return true;
         });

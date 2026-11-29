@@ -77,6 +77,8 @@ public class HealthListener implements Listener {
         });
         // Compass / fishing lines now ride on the HUD's own packet instead of fighting it.
         ActionBarLane.register(hud);
+        // Core's HUD manager: cards under the radar and the focus element are drawn into the carrier.
+        de.aetherion.core.api.HudCanvas.register(hud);
 
         // Every 2 ticks: health sync + HUD check. The HUD only sends when its picture changed (+1 Hz keep-alive).
         plugin.getServer().getScheduler().runTaskTimer(

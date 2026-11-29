@@ -1,5 +1,8 @@
 package de.aetherion.items.hud;
 
+import de.aetherion.core.api.HudCanvas;
+import de.aetherion.core.api.HudTop;
+
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 
@@ -16,13 +19,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 
 /**
- * One invisible boss bar per player whose title is the whole HUD (status frame + radar).
+ * One invisible boss bar per player whose title is the whole HUD (status frame, radar, the cards under it and the
+ * focus element under the crosshair).
  *
  * <p>Why a boss bar: the client fades an ActionBar two seconds after the last packet and any other
  * ActionBar replaces it, so a HUD on it blinks on lag and whenever something else talks. A boss bar title
  * stays until it is changed. The bar is BLUE with no progress; the pack draws nothing for a BLUE background
  * in the top slot (position_tex.fsh) and moves the title's glyphs into place (rendertype_text.vsh). It has to
- * be the player's first bar, so it is shown on join before anything else can add one.
+ * be the player's first bar: it is shown on join before anything else, and Core's {@link HudTop} (which decides
+ * the one real bar under it) puts that bar back behind the carrier whenever the carrier is created anew.
  */
 public final class HudCarrier implements Listener {
 
@@ -37,11 +42,30 @@ public final class HudCarrier implements Listener {
     /** Puts {@code title} on the player's carrier (creating it if needed); a repeat title sends nothing. */
     public void show(Player player, Component title) {
         UUID id = player.getUniqueId();
-        BossBar bar = bars.computeIfAbsent(id, ignored -> create(player));
+        BossBar bar = bars.get(id);
+        if (bar == null) {
+            bar = BossBar.bossBar(Component.empty(), 0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+            bars.put(id, bar);
+            shown.remove(id);
+            // shown first, the top bar (if any) goes back behind it; no redraw from inside this one
+            boolean mine = HudCanvas.beginPaint();
+            try {
+                HudTop.carrier(player, bar);
+            } finally {
+                if (mine) {
+                    HudCanvas.endPaint();
+                }
+            }
+        }
         Component last = shown.put(id, title);
         if (!title.equals(last)) {
             bar.name(title);
         }
+    }
+
+    /** True while this player has a carrier on screen. */
+    public boolean up(Player player) {
+        return player != null && bars.containsKey(player.getUniqueId());
     }
 
     public void hide(Player player) {
@@ -50,6 +74,7 @@ public final class HudCarrier implements Listener {
         BossBar bar = bars.remove(id);
         if (bar != null) {
             player.hideBossBar(bar);
+            HudTop.carrierGone(player, bar);
         }
     }
 
@@ -64,6 +89,7 @@ public final class HudCarrier implements Listener {
             Player player = org.bukkit.Bukkit.getPlayer(entry.getKey());
             if (player != null) {
                 player.hideBossBar(entry.getValue());
+                HudTop.carrierGone(player, entry.getValue());
             }
         }
         bars.clear();
@@ -81,11 +107,5 @@ public final class HudCarrier implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         forget(event.getPlayer().getUniqueId());
-    }
-
-    private static BossBar create(Player player) {
-        BossBar bar = BossBar.bossBar(Component.empty(), 0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
-        player.showBossBar(bar);
-        return bar;
     }
 }

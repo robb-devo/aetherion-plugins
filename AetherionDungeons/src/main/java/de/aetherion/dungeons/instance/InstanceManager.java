@@ -1,5 +1,6 @@
 package de.aetherion.dungeons.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.dungeons.bridge.BossEngineBridge;
 import de.aetherion.core.world.VoidChunkGenerator;
 
@@ -749,7 +750,7 @@ public final class InstanceManager {
             int left = session.closeSecondsLeft() - 1;
             session.setCloseSecondsLeft(left);
             for (Player occupant : session.world().getPlayers()) {
-                occupant.sendActionBar(net.kyori.adventure.text.Component.text("Instance closes in " + Math.max(left, 0) + "s"));
+                ActionBarLane.show(occupant, net.kyori.adventure.text.Component.text("Instance closes in " + Math.max(left, 0) + "s"));
                 if (left == 10) {
                     occupant.sendTitle("§c10 seconds", "§7Use the exit portal", 5, 30, 10);
                 }

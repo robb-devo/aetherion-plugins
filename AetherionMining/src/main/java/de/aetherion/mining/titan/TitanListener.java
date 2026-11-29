@@ -1,5 +1,6 @@
 package de.aetherion.mining.titan;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.mining.AetherionMining;
 
 import org.bukkit.Bukkit;
@@ -232,7 +233,7 @@ public final class TitanListener implements Listener {
         if (zone == TitanShape.Zone.MARROW && !MineGate.reaches(player, 50) && player.getGameMode() == GameMode.SURVIVAL) {
             player.damage(1.0);
             player.setFireTicks(Math.max(player.getFireTicks(), 20));
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§cThe marrow burns. §7Mining 50 to bear it."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cThe marrow burns. §7Mining 50 to bear it."));
         }
         de.aetherion.mining.isle.MineIsle isle = plugin.getIsle();
         if (zone == TitanShape.Zone.ROCK || isle == null) {

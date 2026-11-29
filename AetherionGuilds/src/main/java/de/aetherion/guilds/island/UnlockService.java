@@ -1,5 +1,6 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.guilds.model.Guild;
 import de.aetherion.guilds.model.PersonalIsland;
 import de.aetherion.guilds.service.GuildService;
@@ -592,7 +593,7 @@ public final class UnlockService {
     }
 
     private static void actionBar(Player player, String text) {
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(text));
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(text));
     }
 
     private static Component button(String label, String command, String hover) {

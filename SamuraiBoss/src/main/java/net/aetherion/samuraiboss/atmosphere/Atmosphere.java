@@ -1,5 +1,6 @@
 package net.aetherion.samuraiboss.atmosphere;
 
+import de.aetherion.core.api.ActionBarLane;
 import net.aetherion.samuraiboss.Settings;
 import net.aetherion.samuraiboss.util.Rand;
 import net.kyori.adventure.text.Component;
@@ -174,7 +175,7 @@ public final class Atmosphere {
     }
 
     public void actionBar(Collection<Player> players, Component c) {
-        for (Player p : players) p.sendActionBar(c);
+        for (Player p : players) ActionBarLane.show(p, c);
     }
 
     // ------------------------------------------------------------------ Tick

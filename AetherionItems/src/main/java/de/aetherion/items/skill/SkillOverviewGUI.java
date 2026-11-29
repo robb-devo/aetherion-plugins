@@ -1,5 +1,6 @@
 package de.aetherion.items.skill;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.codex.CodexChrome;
 import de.aetherion.items.codex.CodexRewards;
 import de.aetherion.items.codex.CodexService;
@@ -351,30 +352,30 @@ public final class SkillOverviewGUI {
         private static void toggle(Player player, SkillService skills, AetherSkill skill) {
             if (skills.slotOf(player, skill) >= 0) {
                 skills.unequip(player, skill);
-                player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                         .deserialize("§7− " + skills.coloredName(player, skill)));
                 player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.7f, 0.8f);
                 return;
             }
             if (skill.category() == AetherSkill.Category.DUNGEON
                     && !SkillMenu.dungeonUnlocked(player)) {
-                player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                         .deserialize("§cDungeon opens after you clear Floor 1."));
                 CodexChrome.deny(player);
                 return;
             }
             var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
             if (!skills.talentUnlocked(player, skill)) {
-                player.sendActionBar(legacy.deserialize("§8✕ §7Opens at " + (skill.category().leveled()
+                ActionBarLane.show(player, legacy.deserialize("§8✕ §7Opens at " + (skill.category().leveled()
                         ? skill.category().plain() : "your best skill") + " " + TalentUnlocks.level(skill)));
                 CodexChrome.deny(player);
                 return;
             }
             if (skills.equip(player, skill)) {
-                player.sendActionBar(legacy.deserialize("§a✚ Slot " + (skills.slotOf(player, skill) + 1) + " §8· " + skills.coloredName(player, skill)));
+                ActionBarLane.show(player, legacy.deserialize("§a✚ Slot " + (skills.slotOf(player, skill) + 1) + " §8· " + skills.coloredName(player, skill)));
                 player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.8f, 1.0f);
             } else {
-                player.sendActionBar(legacy.deserialize("§cNo free slot. §7Take a talent out first."));
+                ActionBarLane.show(player, legacy.deserialize("§cNo free slot. §7Take a talent out first."));
                 CodexChrome.deny(player);
             }
         }

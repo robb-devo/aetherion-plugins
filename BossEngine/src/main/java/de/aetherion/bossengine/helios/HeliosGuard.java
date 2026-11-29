@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.encounter.HeliosEncounter;
 import de.aetherion.bossengine.helios.encounter.Participants;
 import de.aetherion.bossengine.helios.world.HeliosWorld;
@@ -69,7 +70,7 @@ public final class HeliosGuard implements Listener {
                 || "CHORUS_FRUIT".equals(cause.name()) || "CONSUMABLE_EFFECT".equals(cause.name()))) {
             if (!exempt(p)) {
                 event.setCancelled(true);
-                p.sendActionBar(TextUtil.component("&8The star holds you in place."));
+                ActionBarLane.show(p, TextUtil.component("&8The star holds you in place."));
             }
             return;
         }

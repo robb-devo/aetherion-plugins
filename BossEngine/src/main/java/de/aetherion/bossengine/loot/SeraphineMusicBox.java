@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.loot;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.saint.MusicBox;
 import de.aetherion.bossengine.instance.saint.SaintStage;
 import de.aetherion.bossengine.util.TextUtil;
@@ -541,14 +542,14 @@ public final class SeraphineMusicBox {
 
     private void claim(Player player) {
         if (phase != Phase.PLAYING) {
-            player.sendActionBar(TextUtil.component(phase == Phase.FINALE
+            ActionBarLane.show(player, TextUtil.component(phase == Phase.FINALE
                     ? "&7The music box is closing."
                     : "&7Wait for the dancer…"));
             return;
         }
         List<ItemStack> share = unclaimed.remove(player.getUniqueId());
         if (share == null) {
-            player.sendActionBar(TextUtil.component(claimed.contains(player.getUniqueId())
+            ActionBarLane.show(player, TextUtil.component(claimed.contains(player.getUniqueId())
                     ? "&7You already took your share."
                     : "&7The music box holds nothing for you."));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.RECORDS, 0.5f, 0.5f);
@@ -938,7 +939,7 @@ public final class SeraphineMusicBox {
     private void actionBar(String text) {
         for (Player player : world.getPlayers()) {
             if (player.getLocation().distanceSquared(anchor) <= 64 * 64) {
-                player.sendActionBar(TextUtil.component(text));
+                ActionBarLane.show(player, TextUtil.component(text));
             }
         }
     }

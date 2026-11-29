@@ -1,5 +1,6 @@
 package de.aetherion.farming;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.farming.island.FarmIsleZones;
 
 import org.bukkit.Bukkit;
@@ -133,7 +134,7 @@ public final class FeaturedCropService implements Runnable {
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (FarmIsleZones.inFarmIsleFootprint(plugin, player.getLocation())) {
                 player.sendMessage(msg);
-                player.sendActionBar(net.kyori.adventure.text.Component.text(
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                         "Featured: " + prettyName(),
                         net.kyori.adventure.text.format.NamedTextColor.GOLD
                 ));
@@ -147,7 +148,7 @@ public final class FeaturedCropService implements Runnable {
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (FarmIsleZones.inFarmIsleFootprint(plugin, player.getLocation())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text(
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                         "Featured crop: " + prettyName(),
                         net.kyori.adventure.text.format.NamedTextColor.YELLOW
                 ));

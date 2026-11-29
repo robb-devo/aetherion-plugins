@@ -1,5 +1,6 @@
 package de.aetherion.items.mining;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.blueprint.BlueprintKind;
 import de.aetherion.items.core.ItemKeys;
@@ -236,7 +237,7 @@ public final class OreTrollListener implements Listener {
         world.playSound(spot, Sound.BLOCK_STONE_BREAK, 0.45f, 0.7f);
         if (aggro != null) {
             aggro.sendMessage("§6✦ §eTiny Ore Troll §7crawls out of the vein!");
-            aggro.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(aggro, net.kyori.adventure.text.Component.text(
                     "Pickaxe only · rarity = damage",
                     net.kyori.adventure.text.format.NamedTextColor.YELLOW
             ));
@@ -324,7 +325,7 @@ public final class OreTrollListener implements Listener {
         if (!isPickaxe(hand)) {
             event.setCancelled(true);
             attacker.sendMessage("§c✦ §7Ore Trolls only take damage from a §epickaxe§7.");
-            attacker.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(attacker, net.kyori.adventure.text.Component.text(
                     "Needs a pickaxe",
                     net.kyori.adventure.text.format.NamedTextColor.RED
             ));

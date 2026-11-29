@@ -3,6 +3,7 @@ package de.aetherion.farming.isle;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HubAccess;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.core.api.TalkAccess;
 import de.aetherion.farming.FarmingSkills;
@@ -439,7 +440,7 @@ public final class FieldLesson {
         if (bar == null) {
             bar = BossBar.bossBar(IsleText.legacy(title), progress, color, BossBar.Overlay.PROGRESS);
             bars.put(player.getUniqueId(), bar);
-            player.showBossBar(bar);
+            HudTop.show(player, bar, HudTop.Tier.PROGRESS, 10);
             return;
         }
         bar.name(IsleText.legacy(title));
@@ -451,7 +452,7 @@ public final class FieldLesson {
         BossBar bar = bars.remove(id);
         Player player = Bukkit.getPlayer(id);
         if (bar != null && player != null) {
-            player.hideBossBar(bar);
+            HudTop.hide(player, bar);
         }
     }
 

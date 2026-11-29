@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.farming.Crops;
 import de.aetherion.items.farming.FarmIsleHook;
@@ -102,7 +103,7 @@ public class CropHarvestListener implements Listener {
         }
         if (bonus > 0) {
             String label = FarmIsleHook.harvestBonusLabel(player, at);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     (label == null ? "Bonus" : label) + " +" + bonus,
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
             ));

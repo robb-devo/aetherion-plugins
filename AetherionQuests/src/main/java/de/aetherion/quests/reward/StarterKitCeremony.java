@@ -1,5 +1,6 @@
 package de.aetherion.quests.reward;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.npc.NpcPresence;
@@ -379,7 +380,7 @@ public final class StarterKitCeremony implements Listener {
         } else {
             line = LangPack.ui(player, "kit_landed", "✔ Kit issued · check your inventory");
         }
-        player.sendActionBar(Component.text(line, NamedTextColor.GREEN));
+        ActionBarLane.show(player, Component.text(line, NamedTextColor.GREEN));
     }
 
     private void finish(Run run) {

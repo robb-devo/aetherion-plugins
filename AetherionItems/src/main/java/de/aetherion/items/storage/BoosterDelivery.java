@@ -1,5 +1,6 @@
 package de.aetherion.items.storage;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.model.BoosterType;
@@ -40,7 +41,7 @@ public final class BoosterDelivery {
         int leftover = plugin.getSackInventory().boosters().tryDeposit(player, type, amount);
         int stored = amount - leftover;
         if (stored > 0) {
-            player.sendActionBar("§d+" + stored + " booster" + (stored == 1 ? "" : "s") + " §7→ Booster Sack");
+            ActionBarLane.show(player, "§d+" + stored + " booster" + (stored == 1 ? "" : "s") + " §7→ Booster Sack");
         }
         if (leftover <= 0) {
             return true;
@@ -68,7 +69,7 @@ public final class BoosterDelivery {
             int leftover = plugin.getSackInventory().boosters().tryDeposit(player, type, amount);
             int stored = amount - leftover;
             if (stored > 0) {
-                player.sendActionBar("§d+" + stored + " booster" + (stored == 1 ? "" : "s") + " §7→ Booster Sack");
+                ActionBarLane.show(player, "§d+" + stored + " booster" + (stored == 1 ? "" : "s") + " §7→ Booster Sack");
             }
             if (leftover <= 0) {
                 return;

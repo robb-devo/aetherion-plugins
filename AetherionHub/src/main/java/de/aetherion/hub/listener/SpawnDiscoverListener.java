@@ -1,5 +1,6 @@
 package de.aetherion.hub.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.hub.AetherionHub;
 import de.aetherion.hub.model.HubSpawn;
 import de.aetherion.hub.service.HubService;
@@ -193,7 +194,7 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
                 ),
                 Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2400), Duration.ofMillis(500))
         ));
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
                 "§b✦ §f" + name + " §7· teleport unlocked"
         ));
         player.sendMessage("§b✦ §eNew area: §f" + name + "§e.");

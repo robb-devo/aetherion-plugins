@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.items.model.Rarity;
 
@@ -106,7 +107,7 @@ public final class ForagingDragonListener implements Listener {
             if (!player.isOnline()) {
                 return;
             }
-            player.sendActionBar(Component.text("Mythic Forest Dragon — guaranteed catch.", mythic));
+            ActionBarLane.show(player, Component.text("Mythic Forest Dragon — guaranteed catch.", mythic));
         }, 12L);
     }
 

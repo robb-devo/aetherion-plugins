@@ -1,7 +1,7 @@
 package de.aetherion.mining.isle;
 
 import de.aetherion.core.api.BarChrome;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudFocus;
 
 import net.kyori.adventure.bossbar.BossBar;
 
@@ -29,7 +29,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class StrikeRhythm {
 
-    static final String LEASE = "strike-rhythm";
+    /** HudFocus owner of the meter; a post lives this long without a change (the series ends it sooner). */
+    static final String FOCUS = "strike-rhythm";
+    private static final int METER_TICKS = 20 * 60;
     private static final double MAX = 100.0d;
     /** Ticks between strikes that still count as "in time" — ore takes longer than wheat. */
     private static final int BASE_HOLD_TICKS = 45;
@@ -93,7 +95,8 @@ public final class StrikeRhythm {
         int noteStep;
         int direction = 1;
         Tier tier = Tier.NONE;
-        BossBar bar;
+        /** The meter is up under the crosshair. */
+        boolean shown;
         int hideAt;
         double best;
         IsleOre seamOre;
@@ -263,13 +266,9 @@ public final class StrikeRhythm {
 
     void clear(UUID id) {
         State state = states.remove(id);
-        if (state != null && state.bar != null) {
-            Player player = Bukkit.getPlayer(id);
-            if (player != null) {
-                player.hideBossBar(state.bar);
-            }
+        if (state != null && state.shown) {
+            HudFocus.clear(id, FOCUS);
         }
-        QuestBars.release(id, LEASE);
     }
 
     // ------------------------------------------------------------------ seam chain
@@ -400,11 +399,10 @@ public final class StrikeRhythm {
     private void paint(Player player, State state) {
         MineLesson lesson = isle.lesson();
         if (lesson != null && lesson.barShown(player.getUniqueId())) {
-            // The lesson bar already mirrors the meter: one bar on top while the lesson runs.
-            if (state.bar != null) {
-                player.hideBossBar(state.bar);
-                state.bar = null;
-                QuestBars.release(player.getUniqueId(), LEASE);
+            // The lesson bar already mirrors the meter: no second one while the lesson runs.
+            if (state.shown) {
+                HudFocus.clear(player, FOCUS);
+                state.shown = false;
             }
             return;
         }
@@ -416,15 +414,9 @@ public final class StrikeRhythm {
                 ? "§7⚒ Strike Rhythm §f" + (int) state.stacks + seam
                 : state.tier.chat + "⚒ " + state.tier.label + " §f" + (int) state.stacks
                 + " §8· §7+" + (int) state.tier.fortune + " ore Fortune" + seam;
-        if (state.bar == null) {
-            state.bar = BossBar.bossBar(MineText.legacy(BarChrome.legacy(BarChrome.Family.GATHER, BarChrome.Icon.PICK,
-                    title)), progress, state.tier.color, BossBar.Overlay.NOTCHED_10);
-            QuestBars.suppress(player, LEASE);
-            player.showBossBar(state.bar);
-            return;
-        }
-        state.bar.name(MineText.legacy(BarChrome.legacy(BarChrome.Family.GATHER, BarChrome.Icon.PICK, title)));
-        state.bar.progress(progress);
-        state.bar.color(state.tier.color);
+        // Under the crosshair while the pick swings (Core HudFocus); clear() takes it down when the series ends.
+        HudFocus.show(player, HudFocus.Focus.bar(FOCUS, BarChrome.Icon.PICK, title, progress,
+                HudFocus.Tint.of(state.tier.color)).notches(10), METER_TICKS);
+        state.shown = true;
     }
 }

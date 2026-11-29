@@ -1,5 +1,6 @@
 package de.aetherion.core.network;
 
+import de.aetherion.core.api.ActionBarLane;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -145,7 +146,7 @@ public final class CharacterGuard implements Listener {
         if (last == null || now - last > 1500L) {
             lastNotice.put(player.getUniqueId(), now);
             Phase phase = phase(player.getUniqueId());
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     phase == Phase.OUTBOUND ? "Crossing over… hold still." : "Your gear is catching up… one moment."));
         }
         return true;

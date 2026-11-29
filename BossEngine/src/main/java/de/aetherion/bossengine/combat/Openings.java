@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.combat;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.TextUtil;
 
 import org.bukkit.Bukkit;
@@ -38,7 +39,7 @@ public final class Openings {
         boss.getWorld().playSound(boss.getLocation(), Sound.ITEM_SHIELD_BREAK, 1.0f, 0.6f);
         for (Player player : boss.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(boss.getLocation()) <= 30 * 30) {
-                player.sendActionBar(TextUtil.component("&e&lOpening &7· charged hits deal extra damage"));
+                ActionBarLane.show(player, TextUtil.component("&e&lOpening &7· charged hits deal extra damage"));
             }
         }
     }

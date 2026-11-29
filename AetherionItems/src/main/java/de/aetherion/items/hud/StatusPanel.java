@@ -69,12 +69,21 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         for (int i = 0; i < cds; i++) {
             cooldown(pen, CD_Y + CD_STEP * i, hud.cooldowns().get(i));
         }
+        int state = RadarHud.effectRows(player);
+        int below = 0;
         if (radar != null && plugin.getConfig().getBoolean("hud.radar", true)) {
-            int state = RadarHud.effectRows(player);
             radar.draw(pen, player, tick, state);
-            place(pen, player, state);
+            below = place(pen, player, state);
         }
+        // Core's HUD manager: bars that are not on top as cards under the radar, the timing moment under the crosshair
+        HudSlots.cards(pen, player, state, below + 3);
+        HudSlots.focus(pen, player);
         carrier.show(player, pen.build());
+    }
+
+    @Override
+    public boolean up(Player player) {
+        return carrier.up(player);
     }
 
     @Override
@@ -242,10 +251,16 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         }
     }
 
-    /** Place name on a plate under the radar, forage weather on a chip under that. */
-    private void place(HudPen pen, Player player, int state) {
+    /**
+     * Place name on a plate under the radar, forage weather on a chip under that.
+     *
+     * @return the first free row under what was drawn (px below the radar block's top)
+     */
+    private int place(HudPen pen, Player player, int state) {
+        int below = HudPen.RADAR_W + 1;
         String area = area(player);
         if (!area.isEmpty()) {
+            below = 82;
             String name = HudPen.bigFit(area, PLACE_MAX - 2 * HudPen.LOC_CAP - 2);
             int width = HudPen.bigWidth(name) + 2 * HudPen.LOC_CAP + 2;
             int x0 = right(width);
@@ -261,7 +276,9 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
             pen.at(x0 + HudPen.CHIP_CAP).icon(HudPen.Icon.CLOUD, 0, row);
             pen.at(x0 + HudPen.CHIP_CAP + HudPen.ICON_W + 2).small(weather, 0,
                     PanelPalette.radar(state, PanelPalette.PART_LABEL + 5, PanelPalette.WEATHER));
+            below = 96;
         }
+        return below;
     }
 
     /** Centred under the radar, but never past the screen's right margin. */

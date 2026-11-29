@@ -1,6 +1,7 @@
 package de.aetherion.guilds.island;
 
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.core.api.QuestBars;
 import de.aetherion.guilds.logistics.LogisticsService;
 import de.aetherion.guilds.model.Guild;
@@ -26,8 +27,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The top of the screen belongs to the island while you're on one: quest and hint bars step aside (a Core
- * {@link QuestBars#suppressAll} lease, released the moment you leave), and a calm status bar shows instead:
+ * The island's line while you're on one: quest and hint bars step aside (a Core {@link QuestBars#suppressAll} lease,
+ * released the moment you leave). Core's {@link HudTop} places it: the tour step and the next goal (or a line
+ * problem) take the top, the calm production line and a visit sit as a card under the compass:
  * <ul>
  *   <li>on your isle during Hollis' tour: the current step, progress = steps done;</li>
  *   <li>afterwards: tier, quarries, running belts, progress = how full your storage is;</li>
@@ -132,6 +134,10 @@ public final class IslandBar implements Listener {
         float progress;
         BossBar.Color color;
         BarChrome.Icon icon;
+        // the tour and the next goal are progress (the top, if nothing louder is up); the calm production line and
+        // a visit are status: a card under the compass
+        HudTop.Tier tier = HudTop.Tier.STATUS;
+        int weight = 0;
         boolean member = hosts.isMember(player, host);
         String objective = !host.isGuild() && member && guide != null ? guide.objective(host.id(), player) : null;
         String[] warn;
@@ -143,6 +149,8 @@ public final class IslandBar implements Listener {
             progress = Math.max(0.05f, done / (float) total);
             color = BossBar.Color.YELLOW;
             icon = BarChrome.Icon.STAR;
+            tier = HudTop.Tier.PROGRESS;
+            weight = 12;
         } else if (!member) {
             text = "§7Visiting §f" + hosts.title(host) + " §8· §7Tier §f" + hosts.tier(host);
             progress = 1f;
@@ -153,6 +161,8 @@ public final class IslandBar implements Listener {
             progress = Float.parseFloat(warn[1]);
             color = warn[2].equals("red") ? BossBar.Color.RED : BossBar.Color.BLUE;
             icon = warn[2].equals("red") ? BarChrome.Icon.WARN : BarChrome.Icon.ARROW;
+            tier = HudTop.Tier.PROGRESS;
+            weight = warn[2].equals("red") ? 13 : 12;
         } else {
             String project = host.isGuild() ? projectLine(host) : null;
             long used = 0L;
@@ -192,9 +202,10 @@ public final class IslandBar implements Listener {
             bar = BossBar.bossBar(legacy(text), progress, color, BossBar.Overlay.PROGRESS);
             bars.put(player.getUniqueId(), bar);
             shown.put(player.getUniqueId(), text);
-            player.showBossBar(bar);
+            HudTop.show(player, bar, tier, weight);
             return;
         }
+        HudTop.show(player, bar, tier, weight);
         if (!text.equals(shown.get(player.getUniqueId()))) {
             shown.put(player.getUniqueId(), text);
             bar.name(legacy(text));
@@ -279,7 +290,7 @@ public final class IslandBar implements Listener {
         BossBar bar = bars.remove(player.getUniqueId());
         shown.remove(player.getUniqueId());
         if (bar != null) {
-            player.hideBossBar(bar);
+            HudTop.hide(player, bar);
         }
     }
 
@@ -309,7 +320,7 @@ public final class IslandBar implements Listener {
         for (Map.Entry<UUID, BossBar> entry : bars.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player != null) {
-                player.hideBossBar(entry.getValue());
+                HudTop.hide(player, entry.getValue());
             }
         }
         bars.clear();

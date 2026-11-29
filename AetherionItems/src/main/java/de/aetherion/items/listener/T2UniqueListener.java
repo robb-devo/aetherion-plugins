@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.item.AccessoryItems;
@@ -62,12 +63,12 @@ public final class T2UniqueListener implements Listener, Runnable {
         long tick = Bukkit.getCurrentTick();
         Long until = staffUntil.get(player.getUniqueId());
         if (until != null && tick < until) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§5Already buffering."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5Already buffering."));
             return;
         }
         staffUntil.put(player.getUniqueId(), tick + STAFF_WINDOW);
         player.getPersistentDataContainer().set(POOL, PersistentDataType.DOUBLE, 0.0d);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§5Damage is a ticket now. 4s."));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5Damage is a ticket now. 4s."));
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.6f);
         Bukkit.getScheduler().runTaskLater(AetherionItems.getInstance(), () -> dump(player), STAFF_WINDOW);
     }
@@ -178,7 +179,7 @@ public final class T2UniqueListener implements Listener, Runnable {
         Double pooled = player.getPersistentDataContainer().get(POOL, PersistentDataType.DOUBLE);
         player.getPersistentDataContainer().remove(POOL);
         if (pooled == null || pooled < 1.0) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§7Nothing in the buffer."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Nothing in the buffer."));
             return;
         }
         final double dumpDamage = pooled;
@@ -195,7 +196,7 @@ public final class T2UniqueListener implements Listener, Runnable {
             }
         }
         if (target == null) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§7Buffer expired. No target."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Buffer expired. No target."));
             return;
         }
         final LivingEntity hit = target;
@@ -205,7 +206,7 @@ public final class T2UniqueListener implements Listener, Runnable {
         } finally {
             player.getPersistentDataContainer().remove(DUMPING);
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "§5Dumped §f" + (int) Math.round(dumpDamage) + " §5into the complaint."
         ));
         player.playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.9f, 1.15f);

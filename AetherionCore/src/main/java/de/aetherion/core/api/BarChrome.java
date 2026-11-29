@@ -68,6 +68,21 @@ public final class BarChrome {
             this.capRight = capRight;
             this.socketCentre = socketCentre;
         }
+
+        /** The family whose frame glyph this is, or null. */
+        public static Family byGlyph(char glyph) {
+            for (Family family : values()) {
+                if (family.frame >= 0 && glyph == FRAME_BASE + family.frame) {
+                    return family;
+                }
+            }
+            return null;
+        }
+    }
+
+    /** True for every glyph a chrome run is made of (frames, icons, shifts): pack-only, never text. */
+    public static boolean chromeGlyph(int codePoint) {
+        return codePoint >= FRAME_BASE && codePoint < FRAME_BASE + 0xA0;
     }
 
     /** Socket icons. 9px boss sigils, 7px family icons, 5px quiet hint marks. */
@@ -89,6 +104,26 @@ public final class BarChrome {
         Icon(int size, int index) {
             this.size = size;
             this.glyph = (char) ((size == 9 ? 0xE940 : size == 5 ? 0xE950 : 0xE920) + index);
+        }
+
+        /** 9 (boss sigils), 7 (family icons) or 5 (quiet hint marks). */
+        public int size() {
+            return size;
+        }
+
+        /** Position among the icons of its size (the art sheets in {@code gen_bars.py} keep this order). */
+        public int index() {
+            return glyph - (size == 9 ? 0xE940 : size == 5 ? 0xE950 : 0xE920);
+        }
+
+        /** The icon this title glyph draws, or null. */
+        public static Icon byGlyph(char glyph) {
+            for (Icon icon : values()) {
+                if (icon.glyph == glyph) {
+                    return icon;
+                }
+            }
+            return null;
         }
     }
 

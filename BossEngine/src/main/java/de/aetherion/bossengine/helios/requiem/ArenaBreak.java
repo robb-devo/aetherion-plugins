@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.Shapes;
 import de.aetherion.bossengine.helios.core.SkyControl;
@@ -79,7 +80,7 @@ final class ArenaBreak extends Attack {
             enc.score().play(Sound.ENTITY_BLAZE_AMBIENT, 1f, 0.5f);
             enc.sky().to(SkyControl.DUSK + 300f, 25f);
             for (Player p : enc.audience()) {
-                p.sendActionBar(de.aetherion.bossengine.util.TextUtil.component(
+                ActionBarLane.show(p, de.aetherion.bossengine.util.TextUtil.component(
                         "&6&lThe Corona is burning away! &eMove inward!"));
             }
         } else {

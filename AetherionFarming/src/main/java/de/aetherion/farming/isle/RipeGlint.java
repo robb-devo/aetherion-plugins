@@ -1,7 +1,7 @@
 package de.aetherion.farming.isle;
 
 import de.aetherion.core.api.BarChrome;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudFocus;
 import de.aetherion.farming.Crops;
 import de.aetherion.farming.FarmingSkills;
 
@@ -50,7 +50,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class RipeGlint {
 
-    static final String LEASE = "ripe-glint";
+    /** HudFocus owner of the streak meter; a post lives this long without a change (clear() ends it sooner). */
+    static final String FOCUS = "ripe-glint";
+    private static final int METER_TICKS = 20 * 60;
     private static final String TAG = "ae_ripe_glint";
     private static final double STREAK_MAX = 30.0d;
     /** A glint that fades unharvested costs this much streak. */
@@ -141,7 +143,8 @@ public final class RipeGlint {
         int hideAt;
         int picks;
         Tier tier = Tier.NONE;
-        BossBar bar;
+        /** The streak meter is up under the crosshair. */
+        boolean shown;
         final List<Glint> live = new ArrayList<>(MAX_LIVE);
         /** Glint picks of the current tick, read back by Items' drop hook in the same tick. */
         int markTick = -1;
@@ -308,14 +311,10 @@ public final class RipeGlint {
                 remove(glint);
             }
             state.live.clear();
-            if (state.bar != null) {
-                Player player = Bukkit.getPlayer(id);
-                if (player != null) {
-                    player.hideBossBar(state.bar);
-                }
+            if (state.shown) {
+                HudFocus.clear(id, FOCUS);
             }
         }
-        QuestBars.release(id, LEASE);
     }
 
     // ------------------------------------------------------------------ heartbeat (every 5 ticks)
@@ -539,15 +538,9 @@ public final class RipeGlint {
                 ? "§6✦ Ripe Glint §8· §7harvest the crops that shine gold §f" + (int) state.streak + "§8/§7" + Tier.KEEN.from
                 : state.tier.chat + "✦ " + state.tier.label + " §f" + (int) state.streak
                 + " §8· §7+" + (int) state.tier.fortune + " crop Fortune";
-        if (state.bar == null) {
-            state.bar = BossBar.bossBar(IsleText.legacy(BarChrome.legacy(BarChrome.Family.GATHER, BarChrome.Icon.WHEAT,
-                    title)), progress, state.tier.color, BossBar.Overlay.NOTCHED_20);
-            QuestBars.suppress(player, LEASE);
-            player.showBossBar(state.bar);
-            return;
-        }
-        state.bar.name(IsleText.legacy(BarChrome.legacy(BarChrome.Family.GATHER, BarChrome.Icon.WHEAT, title)));
-        state.bar.progress(progress);
-        state.bar.color(state.tier.color);
+        // Under the crosshair while the streak runs (Core HudFocus); clear() takes it down.
+        HudFocus.show(player, HudFocus.Focus.bar(FOCUS, BarChrome.Icon.WHEAT, title, progress,
+                HudFocus.Tint.of(state.tier.color)).notches(20), METER_TICKS);
+        state.shown = true;
     }
 }

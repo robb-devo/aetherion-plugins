@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.AbilityCooldownHud;
 
 import de.aetherion.core.AetherKeys;
@@ -247,7 +248,7 @@ public final class TestGearListener implements Listener {
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             long tick = Bukkit.getCurrentTick();
             if (prototypes.isStormBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§eStorm §7still raging…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§eStorm §7still raging…"));
                 return;
             }
             if (!TestPrototypeAbilities.freeCd(player)) {
@@ -295,7 +296,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isBeamBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§aBeam §7still locking…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§aBeam §7still locking…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -342,7 +343,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isTornadoBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§fCyclone §7already spinning…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§fCyclone §7already spinning…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -366,7 +367,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isPrismBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§dPrisms §7already orbiting…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§dPrisms §7already orbiting…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -390,7 +391,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isCascadeBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§6Cascade §7in flight…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§6Cascade §7in flight…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -414,7 +415,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isMeteorBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§cMeteor §7still falling…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cMeteor §7still falling…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -439,7 +440,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isCataclysmBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§cNova §7still unfolding…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cNova §7still unfolding…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -464,7 +465,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isRuneSigilBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§bSigil §7still unfolding…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§bSigil §7still unfolding…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -489,7 +490,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isWorldSplitterBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§5Rift §7still open…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5Rift §7still open…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -514,7 +515,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isVesperBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§6Hymn §7still sounding…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§6Hymn §7still sounding…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -539,7 +540,7 @@ public final class TestGearListener implements Listener {
             event.setCancelled(true);
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
             if (prototypes.isDeepsongBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§3The sea §7is still moving…"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§3The sea §7is still moving…"));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -565,7 +566,7 @@ public final class TestGearListener implements Listener {
                 return;
             }
             if (prototypes.isTerminusBusy(player.getUniqueId())) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§7The world already has an edge."));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7The world already has an edge."));
                 return;
             }
             long tick = Bukkit.getCurrentTick();
@@ -604,7 +605,7 @@ public final class TestGearListener implements Listener {
         player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 45, 0, true, false, true));
         player.getWorld().spawnParticle(Particle.REVERSE_PORTAL, player.getLocation(), 16, 0.3, 0.2, 0.3, 0.02);
         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.6f);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§3Void Tread"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§3Void Tread"));
     }
 
     private void fireMetronome(Player player) {
@@ -641,10 +642,10 @@ public final class TestGearListener implements Listener {
                 onBeat ? Sound.BLOCK_NOTE_BLOCK_PLING : Sound.BLOCK_NOTE_BLOCK_BASS,
                 0.8f, onBeat ? 1.6f : 0.6f);
         if (onBeat) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§c§lON BEAT"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§c§lON BEAT"));
             player.getWorld().spawnParticle(Particle.NOTE, player.getEyeLocation(), 4, 0.2, 0.2, 0.2, 0);
         } else {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§8off-beat"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8off-beat"));
         }
     }
 
@@ -664,7 +665,7 @@ public final class TestGearListener implements Listener {
         Location chest = victim.getLocation().add(0, victim.getHeight() * 0.6, 0);
         if (prev != null && now - prev.timeMs <= 900L && !prev.target.equals(victim.getUniqueId())) {
             event.setDamage(event.getDamage() * 1.55);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§b§lTWIN SYNC"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§b§lTWIN SYNC"));
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.5f);
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.8f);
             // The show: a bolt snaps from the first mark to the second, both marks flare.
@@ -687,7 +688,7 @@ public final class TestGearListener implements Listener {
         de.aetherion.core.api.Vfx.spark(chest, PARITY_CYAN, 0.6);
         de.aetherion.core.api.Vfx.ring(victim.getLocation().add(0, 0.05, 0), PARITY_CYAN, 0.7, 18);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.6f, 1.6f);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§7Tag another target within §f0.9s"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Tag another target within §f0.9s"));
     }
 
     private String resolveId(ItemStack item) {

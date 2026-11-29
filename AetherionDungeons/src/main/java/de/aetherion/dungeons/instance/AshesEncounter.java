@@ -3,6 +3,7 @@ package de.aetherion.dungeons.instance;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.dungeons.bridge.BossEngineBridge;
 
 import org.bukkit.Bukkit;
@@ -219,7 +220,7 @@ public final class AshesEncounter {
         for (UUID id : session.party()) {
             Player member = Bukkit.getPlayer(id);
             if (member != null && member.isOnline()) {
-                bar.addPlayer(member);
+                HudTop.show(member, bar, HudTop.Tier.EVENT);
             }
         }
 
@@ -242,6 +243,7 @@ public final class AshesEncounter {
             state.spawnTask = null;
         }
         if (state.bar != null) {
+            HudTop.hideAll(state.bar);
             state.bar.removeAll();
             state.bar.setVisible(false);
             state.bar = null;

@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
 
 import net.kyori.adventure.text.Component;
@@ -274,7 +275,7 @@ public final class DeepsongLeviathan {
         world.playSound(feet, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 1.2f, 0.5f);
         world.playSound(feet, Sound.BLOCK_CONDUIT_ACTIVATE, 1.0f, 0.6f);
         caster.sendMessage("§3✦ Deepsong Conch §7— you blow the conch.");
-        caster.sendActionBar(Component.text("§3§o…the ground forgets it is solid."));
+        ActionBarLane.show(caster, Component.text("§3§o…the ground forgets it is solid."));
 
         new BukkitRunnable() {
             @Override
@@ -342,7 +343,7 @@ public final class DeepsongLeviathan {
             tickShadow();
         }
         if (t == T_SEA + 4) {
-            caster.sendActionBar(Component.text("§b~ §3The Stone Sea §b~"));
+            ActionBarLane.show(caster, Component.text("§b~ §3The Stone Sea §b~"));
         }
         if (t >= T_DOME) {
             dome();
@@ -544,7 +545,7 @@ public final class DeepsongLeviathan {
         world.playSound(origin, Sound.ITEM_GOAT_HORN_SOUND_6, 2.4f, 0.5f);
         world.playSound(origin, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 1.8f, 0.5f);
         caster.playHurtAnimation(0f);
-        caster.sendActionBar(Component.text("§3§l✦ LEVIATHAN ✦"));
+        ActionBarLane.show(caster, Component.text("§3§l✦ LEVIATHAN ✦"));
 
         for (LivingEntity enemy : enemiesNear(origin, 5.5, 6.0)) {
             if (damage > 0) {
@@ -585,7 +586,7 @@ public final class DeepsongLeviathan {
                     near.stopAllSounds();
                 }
             }
-            caster.sendActionBar(Component.text("§f§o…"));
+            ActionBarLane.show(caster, Component.text("§f§o…"));
         }
         if (apexHushed && !glinted && lookWeight > 0.8f) {
             glinted = true;
@@ -965,7 +966,7 @@ public final class DeepsongLeviathan {
             }
         }
         world.playSound(diveAt, Sound.AMBIENT_UNDERWATER_LOOP_ADDITIONS, 1.2f, 0.6f);
-        caster.sendActionBar(Component.text("§8…the stone sea is still."));
+        ActionBarLane.show(caster, Component.text("§8…the stone sea is still."));
     }
 
     private void removeWhale() {
@@ -1070,7 +1071,7 @@ public final class DeepsongLeviathan {
         world.playSound(diveAt, Sound.BLOCK_FIRE_EXTINGUISH, 1.6f, 0.5f);
         world.playSound(diveAt, Sound.ITEM_BUCKET_EMPTY, 1.6f, 0.5f);
         caster.playHurtAnimation(0f);
-        caster.sendActionBar(Component.text("§b§l✦ IT BREATHES ✦"));
+        ActionBarLane.show(caster, Component.text("§b§l✦ IT BREATHES ✦"));
         caster.sendMessage("§3✦ §bThe Leviathan exhales.");
 
         for (LivingEntity enemy : enemiesNear(diveAt, 10.0, 8.0)) {

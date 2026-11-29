@@ -14,6 +14,7 @@ import de.aetherion.aethermobs.pet.PlayerPetCollection;
 import de.aetherion.aethermobs.pet.skill.PetSkill;
 import de.aetherion.items.model.ItemCapability;
 import de.aetherion.items.model.Rarity;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.util.ManagerChrome;
 
@@ -2158,7 +2159,7 @@ public class PetMenu implements Listener {
                                 collection
                         );
 
-                player.sendActionBar(
+                ActionBarLane.show(player, 
                         net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
                                 .legacySection()
                                 .deserialize(
@@ -2193,7 +2194,7 @@ public class PetMenu implements Listener {
                         selectedPet
                 );
 
-                player.sendActionBar(
+                ActionBarLane.show(player, 
                         net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
                                 .legacySection()
                                 .deserialize(

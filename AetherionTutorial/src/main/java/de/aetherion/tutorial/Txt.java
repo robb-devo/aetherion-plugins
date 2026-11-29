@@ -1,5 +1,6 @@
 package de.aetherion.tutorial;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 
 import net.kyori.adventure.text.Component;
@@ -37,7 +38,7 @@ public final class Txt {
 
     public static void actionBar(Player player, String text) {
         if (player != null) {
-            player.sendActionBar(legacy(text));
+            ActionBarLane.show(player, legacy(text));
         }
     }
 

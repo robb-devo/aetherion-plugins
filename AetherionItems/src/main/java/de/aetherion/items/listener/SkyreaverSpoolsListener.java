@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 
 import com.destroystokyo.paper.ParticleBuilder;
@@ -786,7 +787,7 @@ public final class SkyreaverSpoolsListener implements Listener {
     }
 
     private static void hint(Player player, String legacy) {
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(legacy));
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(legacy));
     }
 
     private static boolean isSkyreaver(ItemStack stack) {

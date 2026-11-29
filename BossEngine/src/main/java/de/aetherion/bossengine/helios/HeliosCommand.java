@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.encounter.ActScript;
 import de.aetherion.bossengine.helios.encounter.HeliosEncounter;
 import de.aetherion.bossengine.helios.world.ArenaSlots;
@@ -216,7 +217,7 @@ public final class HeliosCommand implements TabExecutor {
                     return;
                 }
                 String line = e == null ? "&8no instance" : e.debug().split("\n").length > 1 ? e.debug().split("\n")[1] : e.debug();
-                p.sendActionBar(TextUtil.component("&7" + line + " &8| mspt " + String.format(Locale.ROOT, "%.1f", Bukkit.getAverageTickTime())));
+                ActionBarLane.show(p, TextUtil.component("&7" + line + " &8| mspt " + String.format(Locale.ROOT, "%.1f", Bukkit.getAverageTickTime())));
             }, 1L, 10L);
             watchers.put(p.getUniqueId(), task);
             msg(p, "&7Debug watch on.");

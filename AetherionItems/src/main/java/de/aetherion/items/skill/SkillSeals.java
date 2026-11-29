@@ -1,5 +1,6 @@
 package de.aetherion.items.skill;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.codex.CodexRewards;
 import de.aetherion.items.codex.CodexService;
@@ -148,7 +149,7 @@ public final class SkillSeals {
         if (ready <= 0) {
             if (announce) {
                 int next = SkillProgression.nextRarityLevel(skills.skillLevel(player, skill));
-                player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                         .deserialize(de.aetherion.core.exile.Say.t(player,
                                 "§7No seal ready on §f" + skill.plain() + (next > 0 ? " §8· next at Lv. " + next : " §8· all five paid"),
                                 "§7Kein Siegel bereit für §f" + skill.plain() + (next > 0 ? " §8· nächstes bei Lv. " + next : " §8· alle fünf bezahlt"))));

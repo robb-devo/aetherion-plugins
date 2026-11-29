@@ -1,5 +1,6 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.exile.Say;
 import de.aetherion.guilds.service.PersonalIslandService;
 
@@ -191,7 +192,7 @@ public final class StarterGates {
                 player.setFallDistance(0f);
                 player.teleport(dock);
                 player.playSound(dock, Sound.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.4f);
-                player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(Say.t(player,
+                ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(Say.t(player,
                         "§7The dock ends there §8· §fwalk through a gate §7to choose your island",
                         "§7Hier endet der Steg §8· §fgeh durch ein Tor§7, um deine Insel zu wählen")));
                 continue;

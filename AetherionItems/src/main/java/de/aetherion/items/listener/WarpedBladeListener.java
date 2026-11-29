@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.AbilityCooldownHud;
 import de.aetherion.items.item.DungeonCore;
 import de.aetherion.items.manager.ItemManager;
@@ -113,7 +114,7 @@ public class WarpedBladeListener implements Listener {
         event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
 
         if (!stepping.add(player.getUniqueId())) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "§3Warped Blade §7is mid-step…"
             ));
             return;
@@ -138,7 +139,7 @@ public class WarpedBladeListener implements Listener {
         Location dest = findLanding(player, range);
         if (dest == null) {
             stepping.remove(player.getUniqueId());
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "§7Something warped in the way."
             ));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.55f, 0.65f);
@@ -152,7 +153,7 @@ public class WarpedBladeListener implements Listener {
 
         Location from = player.getLocation().clone();
         double distance = dest.toVector().subtract(from.toVector()).length();
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "§3✦ Warp Step §7— §f" + String.format(java.util.Locale.US, "%.0f", distance) + "§7m"
         ));
 

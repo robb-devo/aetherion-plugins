@@ -1,5 +1,6 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.pit.AetherionPit;
 import de.aetherion.pit.hub.fx.HubFx;
@@ -527,7 +528,7 @@ public final class HubPortals implements Listener {
         Vfx.spark(head.clone().add(ThreadLocalRandom.current().nextGaussian() * 0.8, 0.6, ThreadLocalRandom.current().nextGaussian() * 0.8),
                 HubFx.DUCK, 0.5);
         boolean de = HubHolograms.german(player);
-        player.sendActionBar(Component.text(de ? "QUAK!  " : "QUACK!  ", DUCK, TextDecoration.BOLD)
+        ActionBarLane.show(player, Component.text(de ? "QUAK!  " : "QUACK!  ", DUCK, TextDecoration.BOLD)
                 .append(Component.text(String.format(Locale.ROOT, de ? "Die Ente wurde %,d-mal gedrückt"
                         : "The duck has been squeezed %,d times", quacks), SOFT)));
         if (quacks % 1000 == 0) {

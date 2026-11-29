@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherEntities;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.manager.ItemManager;
@@ -268,7 +269,7 @@ public class HeliosGearListener implements Listener {
                 }
             }
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text("Second Dawn", net.kyori.adventure.text.format.NamedTextColor.GOLD));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("Second Dawn", net.kyori.adventure.text.format.NamedTextColor.GOLD));
     }
 
     private boolean wearsSet(Player player) {

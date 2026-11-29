@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance.eggquelizer;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.util.TextUtil;
 
@@ -348,7 +349,7 @@ final class EggFx {
 
     void actionBar(String text) {
         for (Player p : audience()) {
-            p.sendActionBar(TextUtil.component(text));
+            ActionBarLane.show(p, TextUtil.component(text));
         }
     }
 }

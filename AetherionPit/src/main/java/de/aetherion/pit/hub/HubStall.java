@@ -1,5 +1,6 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.pit.AetherionPit;
 import de.aetherion.pit.hub.HubTrails.Trail;
@@ -243,7 +244,7 @@ public final class HubStall implements Listener {
                 greeted.put(id, now);
                 boolean de = HubHolograms.german(p);
                 int feathers = plugin.trails() == null ? 0 : plugin.trails().feathers(p);
-                p.sendActionBar(Component.text(de ? "Ausstatter  " : "Outfitter  ", HubPanel.GOLD, TextDecoration.BOLD)
+                ActionBarLane.show(p, Component.text(de ? "Ausstatter  " : "Outfitter  ", HubPanel.GOLD, TextDecoration.BOLD)
                         .append(Component.text(de ? "Schau eine Ware an und klick sie an.  " : "Look at a ware and click it.  ",
                                 TextColor.color(0xC9C2D6)))
                         .append(Component.text("✦ " + feathers, HubPanel.GOLD)));
@@ -392,7 +393,7 @@ public final class HubStall implements Listener {
                     + t.name(de), TextColor.color(0xC9C2D6))));
         } else {
             p.playSound(c, Vfx.UI_DENY, org.bukkit.SoundCategory.MASTER, 0.7f, 1.0f);
-            p.sendActionBar(Component.text(de ? "Dafür fehlen dir noch " + (t.price - trails.feathers(p))
+            ActionBarLane.show(p, Component.text(de ? "Dafür fehlen dir noch " + (t.price - trails.feathers(p))
                     + " Federn. Der Himmelspfad und die Küken bringen welche."
                     : "You need " + (t.price - trails.feathers(p)) + " more feathers. The Sky Path and the ducklings pay them.",
                     HubPanel.WARN));

@@ -1,5 +1,6 @@
 package de.aetherion.mining.veins;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherionCore;
 import de.aetherion.core.network.NetworkRouter;
 import de.aetherion.mining.AetherionMining;
@@ -169,7 +170,7 @@ public final class MinesHost implements Listener {
                 ? "§dThe Amethyst Mine §7is being restored §8· §e/capital §8· §7back to Lullvane"
                 : "§d/amethyst §8· §7into the mine   §8|   §e/capital §8· §7back to Lullvane");
         for (Player player : spot.getWorld().getPlayers()) {
-            player.sendActionBar(hint);
+            ActionBarLane.show(player, hint);
         }
     }
 }

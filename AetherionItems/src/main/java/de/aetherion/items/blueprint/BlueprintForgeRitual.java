@@ -1,6 +1,7 @@
 package de.aetherion.items.blueprint;
 
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudFocus;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
 
@@ -37,9 +38,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Blueprint upgrade ritual: bossbar timer + hammer animation on the Eldervale forge frame.
+ * Blueprint upgrade ritual: a timer under the crosshair + hammer animation on the Eldervale forge frame.
  */
 public final class BlueprintForgeRitual implements Listener {
+
+    /** The rite's timer sits under the crosshair (Core HudFocus), not at the top. */
+    private static final String FOCUS = "blueprint-forge";
 
     private static final String PENDING_FILE = "blueprint-forge-pending.yml";
 
@@ -133,7 +137,7 @@ public final class BlueprintForgeRitual implements Listener {
                 BossBar.Color.YELLOW,
                 BossBar.Overlay.PROGRESS
         );
-        player.showBossBar(bar);
+        HudFocus.show(player, FOCUS, BarChrome.Icon.ANVIL, bar, 40);
 
         busy = true;
         long endTick = Bukkit.getCurrentTick() + seconds * 20L;
@@ -203,7 +207,7 @@ public final class BlueprintForgeRitual implements Listener {
         )));
         Player player = Bukkit.getPlayer(session.playerId);
         if (player != null && player.isOnline()) {
-            player.showBossBar(session.bar);
+            HudFocus.show(player, FOCUS, BarChrome.Icon.ANVIL, session.bar, 40);
         }
         Location at = station.anvilCenter();
         if (at != null && at.getWorld() != null && leftSec % 2 == 0) {
@@ -233,7 +237,7 @@ public final class BlueprintForgeRitual implements Listener {
 
         Player player = Bukkit.getPlayer(session.playerId);
         if (player != null && player.isOnline()) {
-            player.hideBossBar(session.bar);
+            HudFocus.clear(player, FOCUS);
             give(player, session.result);
             clearPending(session.playerId);
             forgehandSay(player, "Done — Tier " + BlueprintUpgrade.roman(session.tier)
@@ -283,7 +287,7 @@ public final class BlueprintForgeRitual implements Listener {
             }
             Player player = Bukkit.getPlayer(session.playerId);
             if (player != null) {
-                player.hideBossBar(session.bar);
+                HudFocus.clear(player, FOCUS);
             }
             savePending(session.playerId, session.result);
         }

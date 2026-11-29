@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.reward;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Score;
@@ -105,7 +106,7 @@ public final class StarseedReliquary {
                 if (!c.claimed) {
                     Player p = Bukkit.getPlayer(c.owner);
                     if (p != null) {
-                        p.sendActionBar(TextUtil.component("&6Your starseed waits another &f30s&6."));
+                        ActionBarLane.show(p, TextUtil.component("&6Your starseed waits another &f30s&6."));
                     }
                 }
             }
@@ -132,7 +133,7 @@ public final class StarseedReliquary {
         for (Capsule c : capsules.values()) {
             if (c.hitbox != null && c.hitbox.equals(clicked)) {
                 if (!c.owner.equals(p.getUniqueId())) {
-                    p.sendActionBar(TextUtil.component("&7This starseed belongs to &f" + c.name + "&7."));
+                    ActionBarLane.show(p, TextUtil.component("&7This starseed belongs to &f" + c.name + "&7."));
                     return true;
                 }
                 if (c.landed && !c.claimed) {
@@ -264,7 +265,7 @@ public final class StarseedReliquary {
             if (t % 40 == 0) {
                 Player p = Bukkit.getPlayer(owner);
                 if (p != null && p.getLocation().distanceSquared(stage.at(pos)) < 36) {
-                    p.sendActionBar(TextUtil.component("&6Right-click: &fopen your starseed"));
+                    ActionBarLane.show(p, TextUtil.component("&6Right-click: &fopen your starseed"));
                 }
             }
         }

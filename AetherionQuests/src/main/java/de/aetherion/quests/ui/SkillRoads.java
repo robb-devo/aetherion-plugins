@@ -1,5 +1,6 @@
 package de.aetherion.quests.ui;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogPace;
 import de.aetherion.quests.lang.LangPack;
@@ -180,7 +181,7 @@ public final class SkillRoads {
             }
             QuestHint.clearPending(player);
             QuestHint.show(player, "foreman", LangPack.ui(player, "hint_label.foreman", "Shaft Foreman"));
-            player.sendActionBar(Component.text(LangPack.ui(player, "tip.mine_foreman", "→ Shaft Foreman · /mines"), road.color));
+            ActionBarLane.show(player, Component.text(LangPack.ui(player, "tip.mine_foreman", "→ Shaft Foreman · /mines"), road.color));
             return;
         }
         if (road == Road.FARM && !farmOpen(player)) {
@@ -190,7 +191,7 @@ public final class SkillRoads {
             }
             QuestHint.clearPending(player);
             QuestHint.show(player, "farmer", LangPack.ui(player, "hint_label.farmer", "Farmer"));
-            player.sendActionBar(Component.text(LangPack.ui(player, "tip.farm_farmer", "→ Farmer · the Fields"), road.color));
+            ActionBarLane.show(player, Component.text(LangPack.ui(player, "tip.farm_farmer", "→ Farmer · the Fields"), road.color));
             return;
         }
         if (speak && speaker != null) {
@@ -198,7 +199,7 @@ public final class SkillRoads {
         }
         QuestHint.clearPending(player);
         QuestHint.showSpot(player, road.spot, hintLabel(player, road));
-        player.sendActionBar(Component.text(tip(player, road), road.color));
+        ActionBarLane.show(player, Component.text(tip(player, road), road.color));
         if (road == Road.FORAGE) {
             markForagePointed(player);
         }
@@ -247,7 +248,7 @@ public final class SkillRoads {
         }
         QuestHint.clearPending(player);
         QuestHint.showSpot(player, Road.MINE.spot, hintLabel(player, Road.MINE));
-        player.sendActionBar(Component.text(tip(player, Road.MINE), Road.MINE.color));
+        ActionBarLane.show(player, Component.text(tip(player, Road.MINE), Road.MINE.color));
     }
 
     /** First isle whose lesson isn't done yet (Forage → Farm → Fish → Mine), else Forage. */

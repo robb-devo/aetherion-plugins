@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
 
 import org.bukkit.Color;
@@ -432,7 +433,7 @@ public final class CycloneRodTempest {
         if (tick == CONTRACT + 1) {
             world.playSound(at, Sound.ENTITY_BREEZE_INHALE, 1.0f, 1.2f);
             world.playSound(at, Sound.ITEM_TRIDENT_RIPTIDE_3, 0.8f, 1.3f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§f§l✦ THE EYE CLOSES"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§f§l✦ THE EYE CLOSES"));
             for (int i = 0; i < 28; i++) {
                 double ang = TAU * i / 28;
                 Location from = base.clone().add(Math.cos(ang) * CATCH, 0.4, Math.sin(ang) * CATCH);

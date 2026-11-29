@@ -1,7 +1,8 @@
 package de.aetherion.farming;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.BarChrome;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.farming.dev.ScarecrowProp;
 import de.aetherion.farming.island.FarmIsleZones;
 import de.aetherion.items.manager.ActiveEquipmentStats;
@@ -343,7 +344,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
         helpers.clear();
         nearbyNow = watching;
         for (Player nearby : watching) {
-            nearby.sendActionBar(LEGACY.deserialize("§eBirds circling the scarecrow…"));
+            ActionBarLane.show(nearby, LEGACY.deserialize("§eBirds circling the scarecrow…"));
             nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.7f, 0.8f);
         }
         cancel(task);
@@ -357,7 +358,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
             spawnBird(i);
         }
         for (Player nearby : nearbyNow) {
-            nearby.sendActionBar(LEGACY.deserialize("§aBirds on the scarecrow. §fClick them."));
+            ActionBarLane.show(nearby, LEGACY.deserialize("§aBirds on the scarecrow. §fClick them."));
             nearby.playSound(center, Sound.ENTITY_PARROT_AMBIENT, 0.7f, 1.2f);
             nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.6f, 1.3f);
             nearby.spawnParticle(Particle.CLOUD, center.clone().add(0, 0.6, 0), 12, 1.2, 0.4, 1.2, 0.02);
@@ -407,7 +408,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.25f, 1.6f);
         int left = birdIds.size();
         if (left > 0) {
-            player.sendActionBar(LEGACY.deserialize("§eShooed. §f" + left + " §7left."));
+            ActionBarLane.show(player, LEGACY.deserialize("§eShooed. §f" + left + " §7left."));
         }
         updateBars();
         if (birdIds.isEmpty()) {
@@ -478,7 +479,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
                 online.sendMessage("§8Tip: equip a Farming skill in §7/skills farming §8— it levels on every harvest,"
                         + " and cleared fields pay extra.");
             }
-            online.sendActionBar(LEGACY.deserialize(line.toString()));
+            ActionBarLane.show(online, LEGACY.deserialize(line.toString()));
         }, 30L);
     }
 
@@ -502,7 +503,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
         }
         if (!success && !quiet && was == Phase.ACTIVE && center != null) {
             for (Player nearby : nearbyPlayers(center, viewRange())) {
-                nearby.sendActionBar(LEGACY.deserialize("§7The birds left §8· §f" + left
+                ActionBarLane.show(nearby, LEGACY.deserialize("§7The birds left §8· §f" + left
                         + " §7still on the scarecrow. Crops are fine."));
                 nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.5f, 0.7f);
                 for (Location at : leaving) {
@@ -619,8 +620,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
             bar = BossBar.bossBar(name, clamped, color, BossBar.Overlay.NOTCHED_20);
             bars.put(player.getUniqueId(), bar);
             // Named lease: never hands the quest bar back over a fishing / fell / bird-scare HUD.
-            QuestBars.suppress(player, LEASE);
-            player.showBossBar(bar);
+            HudTop.show(player, bar, HudTop.Tier.EVENT);
             return;
         }
         bar.name(name);
@@ -636,10 +636,9 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
         if (bar != null) {
             Player player = Bukkit.getPlayer(playerId);
             if (player != null) {
-                player.hideBossBar(bar);
+                HudTop.hide(player, bar);
             }
         }
-        QuestBars.release(playerId, LEASE);
     }
 
     private Location nearestBirdLocation() {
@@ -699,13 +698,13 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
             long left = entry.getValue() - now;
             if (left > 0) {
                 if (left <= 10_000L && fadeWarned.add(id) && player != null && player.isOnline()) {
-                    player.sendActionBar(LEGACY.deserialize("§6Field boost §8· §710s left"));
+                    ActionBarLane.show(player, LEGACY.deserialize("§6Field boost §8· §710s left"));
                 }
                 return false;
             }
             fadeWarned.remove(id);
             if (player != null && player.isOnline()) {
-                player.sendActionBar(Component.text("Field boost faded.", NamedTextColor.GRAY));
+                ActionBarLane.show(player, Component.text("Field boost faded.", NamedTextColor.GRAY));
             }
             return true;
         });

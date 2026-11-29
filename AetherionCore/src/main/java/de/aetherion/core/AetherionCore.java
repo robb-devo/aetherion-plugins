@@ -154,6 +154,15 @@ public final class AetherionCore extends JavaPlugin {
         }
 
         de.aetherion.core.api.BarChrome.enabled(getConfig().getBoolean("bars.pack-glyphs", true));
+        // One HUD manager for the network: one bar at the top, the rest under the compass, timing moments under the
+        // crosshair (HudTop, HudFocus, ActionBarLane; drawn by AetherionItems).
+        de.aetherion.core.api.HudTop.install(this);
+        PluginCommand hudCmd = getCommand("aehud");
+        if (hudCmd != null) {
+            de.aetherion.core.command.HudCommand hud = new de.aetherion.core.command.HudCommand(this);
+            hudCmd.setExecutor(hud);
+            hudCmd.setTabCompleter(hud);
+        }
         // After every plugin is up: ProtocolLib may enable after Core. The damage-heart cap is always on; the diet is opt-in.
         Bukkit.getScheduler().runTask(this, () -> {
             if (Bukkit.getPluginManager().isPluginEnabled("ProtocolLib")) {
@@ -209,6 +218,7 @@ public final class AetherionCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        de.aetherion.core.api.HudTop.uninstall();
         if (exileQuay != null) {
             exileQuay.shutdown();
         }

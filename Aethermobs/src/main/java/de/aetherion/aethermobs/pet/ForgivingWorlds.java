@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.pet;
 
+import de.aetherion.core.api.ActionBarLane;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.World;
@@ -55,7 +56,7 @@ public final class ForgivingWorlds {
             player.getInventory().addItem(sphere).values()
                     .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.55f, 1.35f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.core.exile.Say.t(player, "The sphere rolls back to you.", "Die Sphere rollt zu dir zurück."),
                     net.kyori.adventure.text.format.NamedTextColor.GRAY));
             if (left == null) {

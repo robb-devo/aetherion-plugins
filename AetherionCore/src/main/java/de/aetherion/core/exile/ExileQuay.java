@@ -3,6 +3,7 @@ package de.aetherion.core.exile;
 import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
 
 import de.aetherion.core.AetherionCore;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.CharacterTransport;
 import de.aetherion.core.api.ExilePlaces;
@@ -579,7 +580,7 @@ public final class ExileQuay implements Listener {
             String block = link.isExileServer() ? "" : refusal(p);
             if (block == null) {
                 if (!walks.containsKey(p.getUniqueId())) {
-                    p.sendActionBar(Component.text(Say.t(p, "Aboard the King's Ferry · ring the bell or sneak for the Ferryman",
+                    ActionBarLane.show(p, Component.text(Say.t(p, "Aboard the King's Ferry · ring the bell or sneak for the Ferryman",
                             "An Bord der Königsfähre · Glocke läuten oder schleichen, der Fährmann kommt"), NamedTextColor.GRAY));
                 }
                 p.playSound(p.getLocation(), Sound.BLOCK_WOOD_STEP, SoundCategory.BLOCKS, 0.6f, 0.6f);
@@ -587,7 +588,7 @@ public final class ExileQuay implements Listener {
                     fogUp(p);
                 }
             } else if (!block.isEmpty()) {
-                p.sendActionBar(Component.text(block, NamedTextColor.GRAY));
+                ActionBarLane.show(p, Component.text(block, NamedTextColor.GRAY));
             }
         } else if (!now && onDeck.remove(p.getUniqueId()) && !departing.containsKey(p.getUniqueId())) {
             VeilFog fog = deckFog.remove(p.getUniqueId());
@@ -714,7 +715,7 @@ public final class ExileQuay implements Listener {
         w.yaw = start.getYaw();
         w.y = start.getY();
         walks.put(w.id, w);
-        p.sendActionBar(Component.text(Say.t(p, "§8Ferryman §7· Follow me. Mind the planks.",
+        ActionBarLane.show(p, Component.text(Say.t(p, "§8Ferryman §7· Follow me. Mind the planks.",
                 "§8Fährmann §7· Folg mir. Pass auf die Planken auf.")));
         p.playSound(start, Sound.BLOCK_LADDER_STEP, SoundCategory.NEUTRAL, 0.6f, 0.7f);
         w.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> walkTick(p, w), 1L, 1L);
@@ -744,7 +745,7 @@ public final class ExileQuay implements Listener {
                 me.setPitch(0f);
                 w.escort.moveTo(me);
                 if (w.waited++ % 70 == 20) {
-                    p.sendActionBar(Component.text(Say.t(p, "§8Ferryman §7· This way.", "§8Fährmann §7· Hier entlang.")));
+                    ActionBarLane.show(p, Component.text(Say.t(p, "§8Ferryman §7· This way.", "§8Fährmann §7· Hier entlang.")));
                 }
                 return;
             }
@@ -775,7 +776,7 @@ public final class ExileQuay implements Listener {
             w.escort.moveTo(pos);
             if (w.seg + 1 >= w.path.size()) {
                 w.arrivedAt = w.tick;
-                p.sendActionBar(Component.text(Say.t(p, "§8Ferryman §7· Step aboard. Hold the rail.",
+                ActionBarLane.show(p, Component.text(Say.t(p, "§8Ferryman §7· Step aboard. Hold the rail.",
                         "§8Fährmann §7· Komm an Bord. Halt dich an der Reling fest.")));
             }
             return;
@@ -810,7 +811,7 @@ public final class ExileQuay implements Listener {
         w.escort.end();
         Player p = Bukkit.getPlayer(w.id);
         if (tell && p != null && p.isOnline()) {
-            p.sendActionBar(Component.text(Say.t(p, "§8Ferryman §7· I'll be at my post. The ferry waits.",
+            ActionBarLane.show(p, Component.text(Say.t(p, "§8Ferryman §7· I'll be at my post. The ferry waits.",
                     "§8Fährmann §7· Ich bin auf meinem Posten. Die Fähre wartet.")));
         }
     }
@@ -904,7 +905,7 @@ public final class ExileQuay implements Listener {
             return;
         }
         p.playSound(p.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 0.7f, 0.7f);
-        p.sendActionBar(Component.text(d.escort != null
+        ActionBarLane.show(p, Component.text(d.escort != null
                 ? Say.t(p, "§8Ferryman §7· Hold the rail. Here comes the fog.", "§8Fährmann §7· Halt dich fest. Jetzt kommt der Nebel.")
                 : Say.t(p, "§8Ferryman §7· Hold the rail. I'll meet you on the other side.",
                         "§8Fährmann §7· Halt dich fest. Wir sehen uns auf der anderen Seite.")));
@@ -1149,7 +1150,7 @@ public final class ExileQuay implements Listener {
                         "Der Schleierkai. Der Damm nach Hause beginnt an der Schleierlampe, im Westen.")
                 : Say.t(p, "The Veil Quay. /spawn takes you home.",
                         "Der Schleierkai. /spawn bringt dich nach Hause.");
-        p.sendActionBar(Component.text(home, NamedTextColor.GRAY));
+        ActionBarLane.show(p, Component.text(home, NamedTextColor.GRAY));
     }
 
     public boolean isDeparting(Player p) {

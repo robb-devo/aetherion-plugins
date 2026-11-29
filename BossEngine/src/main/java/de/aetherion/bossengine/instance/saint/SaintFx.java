@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance.saint;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.util.TextUtil;
 
@@ -292,7 +293,7 @@ final class SaintFx {
 
     void actionBar(String text) {
         for (Player p : audience()) {
-            p.sendActionBar(TextUtil.component(text));
+            ActionBarLane.show(p, TextUtil.component(text));
         }
     }
 

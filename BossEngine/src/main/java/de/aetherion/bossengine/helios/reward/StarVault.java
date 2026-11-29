@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.reward;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Score;
@@ -386,7 +387,7 @@ public final class StarVault {
             stage.particle(Particle.END_ROD, new Vector3f(d[0] * 8.5f, 1.2f, d[1] * 8.5f), 12, 0.6, 0.02);
         }
         for (org.bukkit.entity.Player p : enc.audience()) {
-            p.sendActionBar(de.aetherion.bossengine.util.TextUtil.component("&6The way up is open. &eClimb to the reliquary."));
+            ActionBarLane.show(p, de.aetherion.bossengine.util.TextUtil.component("&6The way up is open. &eClimb to the reliquary."));
         }
     }
 

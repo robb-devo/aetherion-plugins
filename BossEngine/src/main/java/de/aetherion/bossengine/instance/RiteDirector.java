@@ -6,6 +6,7 @@ import de.aetherion.bossengine.fx.ShapeFx;
 import de.aetherion.bossengine.instance.rite.RiteKit;
 import de.aetherion.bossengine.skill.t2.T2Mechanics;
 import de.aetherion.bossengine.util.TextUtil;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.Vfx;
 
@@ -240,7 +241,7 @@ final class RiteDirector {
 
     private static void cue(List<Player> players, String en, String de) {
         for (Player p : players) {
-            p.sendActionBar(TextUtil.component(AetherServices.german(p) ? de : en));
+            ActionBarLane.show(p, TextUtil.component(AetherServices.german(p) ? de : en));
         }
     }
 }

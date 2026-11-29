@@ -3,6 +3,7 @@ package de.aetherion.items.world;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BossSpawnAccess;
+import de.aetherion.core.api.HudTop;
 
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -217,17 +218,17 @@ public final class ColosseumEscortService implements Listener {
                 BossBar.Color.YELLOW,
                 BossBar.Overlay.PROGRESS
         );
-        player.showBossBar(bar);
+        HudTop.show(player, bar, HudTop.Tier.BOSS);
 
         final int[] left = {RITUAL_SECONDS};
         Bukkit.getScheduler().runTaskTimer(plugin, task -> {
             if (!player.isOnline()) {
-                player.hideBossBar(bar);
+                HudTop.hide(player, bar);
                 task.cancel();
                 return;
             }
             if (left[0] <= 0) {
-                player.hideBossBar(bar);
+                HudTop.hide(player, bar);
                 task.cancel();
                 spawnBoss(player, bossId, spawnAt, fromProctorDemo);
                 return;

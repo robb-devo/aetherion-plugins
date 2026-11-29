@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.fx.CombatTheatrics;
 import de.aetherion.bossengine.util.AttributeUtil;
 import de.aetherion.bossengine.util.TextUtil;
@@ -498,11 +499,11 @@ public final class SandboxDirector {
         if (last != null && now - last < 1000L) {
             ring(player.getWorld(), player.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 1.4, 28);
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.85f, 1.8f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§b§lPARITY SYNC ×1.6"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§b§lPARITY SYNC ×1.6"));
             player.getWorld().spawnParticle(Particle.FLASH, player.getLocation().add(0, 1, 0), 2, 0.2, 0.2, 0.2, 0);
             return damage * 1.6;
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§7Hit the §btwin §7within §f1.0s§7…"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Hit the §btwin §7within §f1.0s§7…"));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.55f);
         return damage * 0.12;
     }
@@ -513,7 +514,7 @@ public final class SandboxDirector {
 
     public void onParityTwinHit(Player player) {
         parityHits.put(player.getUniqueId(), System.currentTimeMillis());
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§bTwin tagged — strike the main body!"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§bTwin tagged — strike the main body!"));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, 1.55f);
         if (parityTwin != null && parityTwin.isValid()) {
             parityTwin.getWorld().spawnParticle(Particle.FLASH, parityTwin.getLocation().add(0, 0.8, 0), 2, 0.2, 0.2, 0.2, 0);
@@ -599,7 +600,7 @@ public final class SandboxDirector {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 40, 1, true, false, true));
                     world.spawnParticle(Particle.ANGRY_VILLAGER, player.getLocation().add(0, 1.8, 0), 6, 0.25, 0.2, 0.25, 0);
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.85f, 1.35f);
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("§cRule broken: §f" + curatorRuleLabel()));
+                    ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cRule broken: §f" + curatorRuleLabel()));
                 }
             }
         }
@@ -620,7 +621,7 @@ public final class SandboxDirector {
             // Safe gold ring
             SandboxFx.dustRing(world, at.clone().add(0, 0.1, 0), Color.fromRGB(255, 215, 60), 4.5, 40, 1.5f);
             for (Player player : nearby(at, 4.5)) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§6Safe ring"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§6Safe ring"));
             }
         }
     }
@@ -890,7 +891,7 @@ public final class SandboxDirector {
         if (ticks % 55 == 0) {
             world.playSound(at, Sound.BLOCK_RESPAWN_ANCHOR_AMBIENT, 0.7f, 0.55f);
             for (Player player : nearby(at, 18)) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text(
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                         "§7Core sealed · §eCLICK pillars §8(" + pillarsLeft + " left)"));
                 Vector push = player.getLocation().toVector().subtract(at.toVector());
                 if (push.lengthSquared() > 1) {
@@ -1268,7 +1269,7 @@ public final class SandboxDirector {
                 site.label.text(TextUtil.component("&c&lBREAKING"));
             }
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "§7Pillar load §f" + site.clicks + "§8/§f" + site.need));
         if (site.clicks < site.need) {
             return;
@@ -1365,7 +1366,7 @@ public final class SandboxDirector {
                 for (int s = 0; s < seals; s++) {
                     int slot = ThreadLocalRandom.current().nextInt(9);
                     softSlots.put(player.getUniqueId(), slot);
-                    player.sendActionBar(net.kyori.adventure.text.Component.text(
+                    ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                             "§c§lSEALED §fslot " + (slot + 1) + " §7(6s)"));
                     world.spawnParticle(Particle.DRAGON_BREATH, player.getLocation().add(0, 1, 0), 22, 0.4, 0.5, 0.4, 0.02);
                     TextDisplay lockFx = world.spawn(player.getLocation().add(0, 2.2, 0), TextDisplay.class, d -> {
@@ -1503,7 +1504,7 @@ public final class SandboxDirector {
             world.playSound(at, Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.5f);
             SandboxFx.ring(world, at.clone().add(0, 1, 0), Particle.HEART, 2.4, 32);
             for (Player player : nearby(at, 26)) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§a§lBEAT — STRIKE NOW"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§a§lBEAT — STRIKE NOW"));
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.45f, 1.6f);
             }
             SandboxFx.expandingRings(instance, world, at, body, 2, 2.4, 10, Particle.HEART);
@@ -1512,7 +1513,7 @@ public final class SandboxDirector {
             for (Player player : nearby(at, 4.5)) {
                 if (player.getVelocity().lengthSquared() < 0.01) {
                     player.damage(8, body);
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("§cResting on the off-beat…"));
+                    ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cResting on the off-beat…"));
                 }
             }
         }
@@ -1570,7 +1571,7 @@ public final class SandboxDirector {
             return damage * (window ? 1.75 : 1.2);
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.55f, 0.45f);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§cOff-beat — weak hit"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cOff-beat — weak hit"));
         return damage * 0.18;
     }
 
@@ -1856,7 +1857,7 @@ public final class SandboxDirector {
             player.getWorld().spawnParticle(Particle.FLASH, player.getLocation().add(0, 1, 0), 1, 0.1, 0.1, 0.1, 0);
             return damage * 1.15;
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§8Afterimage — wait for the true form"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8Afterimage — wait for the true form"));
         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.6f);
         return damage * 0.06;
     }
@@ -1967,7 +1968,7 @@ public final class SandboxDirector {
         if (ticks % 40 == 0) {
             for (Player player : nearby(at, 18)) {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 35, 0, true, false, false));
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§8… silence …"));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8… silence …"));
             }
         }
         if (showCd > 0) {
@@ -2080,12 +2081,12 @@ public final class SandboxDirector {
             for (Player player : nearby(at, 24)) {
                 boolean hasPet = nearbyPet(player);
                 if (hasPet) {
-                    player.sendActionBar(net.kyori.adventure.text.Component.text(
+                    ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                             "§d§lGUILTY — companion present (you deal less)"));
                     world.spawnParticle(Particle.ANGRY_VILLAGER, at.clone().add(0, 1.6, 0), 8, 0.5, 0.5, 0.5, 0);
                     player.damage(6, body);
                 } else {
-                    player.sendActionBar(net.kyori.adventure.text.Component.text(
+                    ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                             "§a§lINNOCENT — no pet (+damage)"));
                     world.spawnParticle(Particle.HEART, player.getLocation().add(0, 1.5, 0), 4, 0.25, 0.25, 0.25, 0);
                 }

@@ -1,5 +1,6 @@
 package de.aetherion.items.progress;
 
+import de.aetherion.core.api.ActionBarLane;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -23,7 +24,7 @@ public final class UnlockToast {
 
         boolean german = de.aetherion.core.api.AetherServices.german(player);
         player.sendTitle(german ? "§a§lFREIGESCHALTET" : "§a§lUNLOCKED", clean, 8, 55, 16);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 (german ? "Freigeschaltet: " : "Unlocked ") + strip(feature) + " — " + strip(sub)
         ));
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.15f);

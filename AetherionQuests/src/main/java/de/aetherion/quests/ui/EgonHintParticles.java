@@ -1,5 +1,6 @@
 package de.aetherion.quests.ui;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Quest;
@@ -146,7 +147,7 @@ public final class EgonHintParticles {
         })) {
             de.aetherion.quests.npc.LivingNpcProfile.say(player, NPC_ID, name, line);
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "egon_greet_action", "→ Right-click Egon"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
         ));

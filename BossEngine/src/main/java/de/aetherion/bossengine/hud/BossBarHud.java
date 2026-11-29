@@ -3,7 +3,7 @@ package de.aetherion.bossengine.hud;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.bossengine.util.TextUtil;
 
 import org.bukkit.Bukkit;
@@ -25,7 +25,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * One yellow bar per player, only while they are at the fight, in the boss frame (medallion + skull).
- * Leaves on world-change, death, or 15s without hits once they walk off.
+ * Leaves on world-change, death, or 15s without hits once they walk off. Claimed through Core's {@link HudTop}
+ * as a boss bar: it takes the top, whatever was there waits as a card under the compass.
  */
 public class BossBarHud {
 
@@ -104,9 +105,8 @@ public class BossBarHud {
             detach(playerId, instanceId);
         }
         for (BossBar bar : bars.values()) {
-            bar.removePlayer(player);
+            HudTop.hide(player, bar);
         }
-        QuestBars.unsuppress(player);
     }
 
     public void hideAll() {
@@ -164,8 +164,8 @@ public class BossBarHud {
         }
         Set<UUID> current = viewers.computeIfAbsent(instance.getInstanceId(), id -> ConcurrentHashMap.newKeySet());
         if (current.add(playerId)) {
-            QuestBars.suppress(player);
-            bar.addPlayer(player);
+            // the boss owns the top; the quest (or event) bar steps down to a card under the compass
+            HudTop.show(player, bar, HudTop.Tier.BOSS);
         }
     }
 
@@ -175,11 +175,9 @@ public class BossBarHud {
             current.remove(playerId);
         }
         BossBar bar = bars.get(instanceId);
-        Player player = Bukkit.getPlayer(playerId);
-        if (bar != null && player != null) {
-            bar.removePlayer(player);
+        if (bar != null) {
+            HudTop.hide(playerId, bar);
         }
-        QuestBars.unsuppress(playerId);
     }
 
     private boolean eligible(Player player, BossInstance instance) {
@@ -241,20 +239,11 @@ public class BossBarHud {
 
     private void hide(UUID instanceId, BossBar bar) {
         shownForPlayer.entrySet().removeIf(entry -> instanceId.equals(entry.getValue()));
-        Set<UUID> ids = viewers.remove(instanceId);
+        viewers.remove(instanceId);
         if (bar != null) {
-            for (Player player : new HashSet<>(bar.getPlayers())) {
-                bar.removePlayer(player);
-                QuestBars.unsuppress(player);
-            }
+            HudTop.hideAll(bar);
             bar.removeAll();
             bar.setVisible(false);
-        }
-        if (ids == null) {
-            return;
-        }
-        for (UUID playerId : ids) {
-            QuestBars.unsuppress(playerId);
         }
     }
 }

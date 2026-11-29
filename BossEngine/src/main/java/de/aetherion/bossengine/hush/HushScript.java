@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.hush;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.instance.BossScript;
 import de.aetherion.bossengine.instance.BossState;
@@ -263,7 +264,7 @@ final class HushScript implements BossScript {
             HushParty.Member m = enc.party().get(player);
             if (m != null && enc.clock() - m.lastHintAt > 100) {
                 m.lastHintAt = enc.clock();
-                player.sendActionBar(TextUtil.component(HushText.SLIPS.of(player)));
+                ActionBarLane.show(player, TextUtil.component(HushText.SLIPS.of(player)));
             }
         }
         if (windupDamage >= 0) {
@@ -1253,7 +1254,7 @@ final class HushScript implements BossScript {
                 baseY = y;
                 for (Player p : enc.audience()) {
                     p.stopAllSounds();
-                    p.sendActionBar(TextUtil.component(HushText.HUSH_WARN.of(p)));
+                    ActionBarLane.show(p, TextUtil.component(HushText.HUSH_WARN.of(p)));
                 }
                 HushText.title(enc.audience(), null, HushText.HUSH_WARN, 3, 30, 8);
             }
@@ -1272,7 +1273,7 @@ final class HushScript implements BossScript {
                 if (t % 20 == 10) {
                     for (Player p : enc.fighters()) {
                         if (!arena.inLight(p.getLocation())) {
-                            p.sendActionBar(TextUtil.component(HushText.HUSH_WARN.of(p)));
+                            ActionBarLane.show(p, TextUtil.component(HushText.HUSH_WARN.of(p)));
                         }
                     }
                 }
@@ -1330,7 +1331,7 @@ final class HushScript implements BossScript {
                         addSpot(px + rnd(4.5), pz + rnd(4.5));
                     }
                     if (!arena.inLight(px, pz)) {
-                        f.sendActionBar(TextUtil.component(HushText.GRASP_WARN.of(f)));
+                        ActionBarLane.show(f, TextUtil.component(HushText.GRASP_WARN.of(f)));
                     }
                 }
                 if (spots.isEmpty()) {
@@ -1605,7 +1606,7 @@ final class HushScript implements BossScript {
             world.playSound(chest, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, SoundCategory.HOSTILE, 2f, 0.6f);
             if (by != null) {
                 enc.addDread(by, cfg.d("fight.echo-burst-dread", 18.0));
-                by.sendActionBar(TextUtil.component(HushText.ECHO_POP.of(by)));
+                ActionBarLane.show(by, TextUtil.component(HushText.ECHO_POP.of(by)));
             }
             clear();
             respawnAt = clock + cfg.i("fight.echo-respawn-ticks", 400);

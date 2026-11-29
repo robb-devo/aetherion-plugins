@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.combat.ScriptedHits;
 import de.aetherion.items.manager.ActiveEquipmentStats;
@@ -167,7 +168,7 @@ public final class SeraphineGearListener implements Listener {
         event.setUseInteractedBlock(Event.Result.DENY);
 
         if (busy.contains(player.getUniqueId())) {
-            player.sendActionBar(Component.text("§6Five Strings §7are still held…"));
+            ActionBarLane.show(player, Component.text("§6Five Strings §7are still held…"));
             return;
         }
         long tick = Bukkit.getCurrentTick();
@@ -203,7 +204,7 @@ public final class SeraphineGearListener implements Listener {
             marks.add((LivingEntity) entity);
         }
         if (marks.isEmpty()) {
-            player.sendActionBar(Component.text("§6Five Strings §7— nothing on the stage to string."));
+            ActionBarLane.show(player, Component.text("§6Five Strings §7— nothing on the stage to string."));
             return false;
         }
         marks.sort(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(focus)));
@@ -659,13 +660,13 @@ public final class SeraphineGearListener implements Listener {
         LivingEntity living = (LivingEntity) victim;
         if (count < STITCH_HITS) {
             stitchCount.put(playerId, count);
-            player.sendActionBar(Component.text("§6✦ §fStitch §6" + "●".repeat(count) + "§8" + "○".repeat(STITCH_HITS - count)));
+            ActionBarLane.show(player, Component.text("§6✦ §fStitch §6" + "●".repeat(count) + "§8" + "○".repeat(STITCH_HITS - count)));
             victim.getWorld().spawnParticle(Particle.DUST, living.getLocation().add(0, living.getHeight() * 0.6, 0),
                     3, 0.15, 0.2, 0.15, 0, new Particle.DustOptions(GOLD, 0.7f));
             return;
         }
         stitchCount.put(playerId, 0);
-        player.sendActionBar(Component.text("§6✦ §fStitch §6●●●●● §e— pulled tight"));
+        ActionBarLane.show(player, Component.text("§6✦ §fStitch §6●●●●● §e— pulled tight"));
         double bonus = Math.max(20.0, equipmentStats.getStat(player, ItemCapability.DAMAGE) * 0.6);
         Bukkit.getScheduler().runTask(plugin, () -> sewSeam(player, living, bonus));
     }

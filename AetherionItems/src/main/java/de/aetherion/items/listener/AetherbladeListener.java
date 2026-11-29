@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.model.ItemCapability;
@@ -114,7 +115,7 @@ public class AetherbladeListener implements Listener {
         event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
 
         if (!dancing.add(player.getUniqueId())) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "§dAetherblade §7is mid-dance…"
             ));
             return;
@@ -132,7 +133,7 @@ public class AetherbladeListener implements Listener {
         List<LivingEntity> targets = findTargets(player, item);
         if (targets.isEmpty()) {
             dancing.remove(player.getUniqueId());
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "§7No enemies close enough."
             ));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.7f);
@@ -150,7 +151,7 @@ public class AetherbladeListener implements Listener {
         de.aetherion.items.combat.AbilityCooldownHud.arm(player, "aetherblade", "Aetherblade", tick + cooldown, item);
 
         draw(player);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§d✦ Rift Dance"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§d✦ Rift Dance"));
         new Dance(player, targets).runTaskTimer(plugin, 0L, 1L);
     }
 

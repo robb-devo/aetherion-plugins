@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.combat.DamageNumbers;
@@ -567,16 +568,16 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
                 }
             }
         }.runTaskTimer(plugin, 1L, 1L);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§6☀ §e§lCORONA"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§6☀ §e§lCORONA"));
     }
 
     private void heatBar(Player player, State state) {
         if (state.primed) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§f☀ §e§lCORONA READY §7— §fnext hit bursts"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§f☀ §e§lCORONA READY §7— §fnext hit bursts"));
             return;
         }
         if (state.heat > 50.0) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§6☀ Heat §f" + (int) Math.round(state.heat) + "%"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§6☀ Heat §f" + (int) Math.round(state.heat) + "%"));
         }
     }
 
@@ -857,7 +858,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
         world.spawnParticle(Particle.FLASH, mid, 1, 0, 0, 0, 0);
         de.aetherion.core.api.Vfx.puff(mid, Particle.DUST, 40, Math.max(0.6, 0.6), new Particle.DustOptions(FLARE, 1.6f));
         de.aetherion.core.api.Vfx.puff(mid, Particle.FLAME, 20, Math.max(0.5, 0.5), null);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§c§lRED GIANT §7— §fI can burn brighter."));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§c§lRED GIANT §7— §fI can burn brighter."));
     }
 
     private void tickRedGiant(Player player, State state) {

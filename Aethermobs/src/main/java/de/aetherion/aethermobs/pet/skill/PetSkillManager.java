@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.pet.skill;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherEntities;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.pet.ActivePetManager;
@@ -3225,7 +3226,7 @@ public class PetSkillManager implements Listener {
                 remaining
                         / 20.0;
 
-        player.sendActionBar(
+        ActionBarLane.show(player, 
                 net.kyori.adventure.text.Component.text(
                         "Hawk recharging: "
                                 + PetSkill.formatNumber(seconds)

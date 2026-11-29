@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
 
 import net.kyori.adventure.text.Component;
@@ -714,7 +715,7 @@ public final class VesperBellBasilica {
         world.spawnParticle(Particle.FLASH, apex, 1, 0, 0, 0, 0);
         burstAt(apex, Particle.END_ROD, 40, 0.35);
         world.spawnParticle(Particle.DUST, apex, 30, 1.2, 0.3, 1.2, 0, new Particle.DustOptions(GOLD, 1.6f));
-        caster.sendActionBar(Component.text("§6✦ §eThe vault closes §6✦"));
+        ActionBarLane.show(caster, Component.text("§6✦ §eThe vault closes §6✦"));
     }
 
     private void tickOculus() {
@@ -846,7 +847,7 @@ public final class VesperBellBasilica {
         pools.add(new Quad(GOLD));
         world.playSound(anchor.clone().add(0, H_APEX, 0), Sound.BLOCK_BEACON_AMBIENT, 1.4f, 1.2f);
         world.playSound(anchor, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.2f, 0.9f);
-        caster.sendActionBar(Component.text("§6§l✦ BASILICA OF THE LAST HYMN ✦"));
+        ActionBarLane.show(caster, Component.text("§6§l✦ BASILICA OF THE LAST HYMN ✦"));
         caster.sendMessage("§6✦ §eBasilica of the Last Hymn §7— allies within are §fconsecrated§7.");
     }
 
@@ -957,7 +958,7 @@ public final class VesperBellBasilica {
         world.spawnParticle(Particle.DUST, at, 16, 0.6, 0.4, 0.6, 0, new Particle.DustOptions(GOLD, 1.4f));
         bless(k);
         penance(k);
-        caster.sendActionBar(Component.text("§6✦ §eToll " + roman(k + 1) + " §6✦ §7allies healed · consecrated"));
+        ActionBarLane.show(caster, Component.text("§6✦ §eToll " + roman(k + 1) + " §6✦ §7allies healed · consecrated"));
     }
 
     private void bless(int k) {
@@ -974,7 +975,7 @@ public final class VesperBellBasilica {
             ally.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 60, 0, true, false, true));
             if (k == 0) {
                 ally.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 20 * 9, 1, true, false, true));
-                ally.sendActionBar(Component.text("§6✦ Consecrated §7— healed every toll · §e+35% damage"));
+                ActionBarLane.show(ally, Component.text("§6✦ Consecrated §7— healed every toll · §e+35% damage"));
             }
             CONSECRATED.put(ally.getUniqueId(), until);
             Location feet = ally.getLocation();
@@ -1064,7 +1065,7 @@ public final class VesperBellBasilica {
         Location apex = anchor.clone().add(0, H_APEX, 0);
         world.playSound(apex, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.4f, 2.0f);
         world.playSound(apex, Sound.BLOCK_BELL_RESONATE, 0.6f, 2.0f);
-        caster.sendActionBar(Component.text("§f§o…"));
+        ActionBarLane.show(caster, Component.text("§f§o…"));
         caster.sendMessage("§6✦ §7The hymn stops mid-swing.");
 
         List<LivingEntity> chosen = enemiesInZone();
@@ -1152,7 +1153,7 @@ public final class VesperBellBasilica {
                 world.spawnParticle(Particle.CLOUD, base, 8, 0.6, 0.05, 0.6, 0.02);
                 world.spawnParticle(Particle.BLOCK, base, 12, 0.7, 0.1, 0.7, 0, Material.CALCITE.createBlockData());
             }
-            caster.sendActionBar(Component.text("§6✦ §eThe basilica ascends §6✦"));
+            ActionBarLane.show(caster, Component.text("§6✦ §eThe basilica ascends §6✦"));
         }
         /* A choir climbing a major scale as the building climbs. */
         float[] scale = {0.5f, 0.561f, 0.63f, 0.667f, 0.749f, 0.841f, 0.944f, 1.0f, 1.122f, 1.26f};
@@ -1287,7 +1288,7 @@ public final class VesperBellBasilica {
             }
             enemy.setVelocity(away.normalize().multiply(1.1).setY(0.5));
         }
-        caster.sendActionBar(Component.text("§6§l✦ THE LAST HYMN ✦"));
+        ActionBarLane.show(caster, Component.text("§6§l✦ THE LAST HYMN ✦"));
         caster.sendMessage("§6✦ §eThe basilica shatters §7— the bound are cast down.");
     }
 

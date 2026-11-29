@@ -1,6 +1,7 @@
 package de.aetherion.foraging.isle;
 
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 
 import net.kyori.adventure.bossbar.BossBar;
 
@@ -333,7 +334,7 @@ public final class GroveEvents implements Listener {
         for (UUID id : new HashSet<>(viewers)) {
             Player player = Bukkit.getPlayer(id);
             if (player != null) {
-                player.hideBossBar(bar);
+                HudTop.hide(player, bar);
             }
         }
         viewers.clear();
@@ -351,14 +352,14 @@ public final class GroveEvents implements Listener {
             if (!want.contains(id)) {
                 Player player = Bukkit.getPlayer(id);
                 if (player != null) {
-                    player.hideBossBar(bar);
+                    HudTop.hide(player, bar);
                 }
                 viewers.remove(id);
             }
         }
         for (Player player : onIsle) {
             if (want.contains(player.getUniqueId()) && viewers.add(player.getUniqueId())) {
-                player.showBossBar(bar);
+                HudTop.show(player, bar, HudTop.Tier.EVENT);
             }
         }
     }
@@ -532,7 +533,7 @@ public final class GroveEvents implements Listener {
         for (UUID id : viewers) {
             Player player = Bukkit.getPlayer(id);
             if (player != null) {
-                player.hideBossBar(bar);
+                HudTop.hide(player, bar);
             }
         }
         viewers.clear();

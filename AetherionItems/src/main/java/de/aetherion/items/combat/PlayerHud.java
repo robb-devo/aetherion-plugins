@@ -1,6 +1,7 @@
 package de.aetherion.items.combat;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.HudCanvas;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -37,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * keep-alive: the client starts fading an ActionBar 40 ticks after the last packet, and a plain
  * {@code sendActionBar} from elsewhere that wiped the HUD has to be painted over.
  */
-public final class PlayerHud implements ActionBarLane.Painter {
+public final class PlayerHud implements ActionBarLane.Painter, HudCanvas.Painter {
 
     /** What the HUD reads. HealthListener owns the numbers. */
     public interface Source {
@@ -100,6 +101,11 @@ public final class PlayerHud implements ActionBarLane.Painter {
         void blank(Player player);
 
         void forget(UUID playerId);
+
+        /** True while this player's carrier is on screen (cards and the focus element can be drawn). */
+        default boolean up(Player player) {
+            return false;
+        }
     }
 
     /** What the HUD knows this paint, for the panel layout. */
@@ -111,6 +117,46 @@ public final class PlayerHud implements ActionBarLane.Painter {
 
     public void panelPainter(PanelPainter painter) {
         this.panelPainter = painter;
+    }
+
+    /** Core's HUD manager asks for a redraw (a card or the focus element changed). */
+    @Override
+    public void repaint(Player player) {
+        paint(player);
+    }
+
+    /**
+     * A lane post: on the panel layout the HUD rides the carrier, so only the ActionBar is looked at (posts can come
+     * every tick); the classic layout draws the line into its HUD and repaints all of it.
+     */
+    @Override
+    public void paintLine(Player player) {
+        if (player == null) {
+            return;
+        }
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(plugin, () -> paintLine(player));
+            return;
+        }
+        if (!player.isOnline() || player.isDead()) {
+            return;
+        }
+        if (panelPainter != null && glyphs() && panel()) {
+            lane(player, ActionBarLane.line(player), Bukkit.getCurrentTick());
+            return;
+        }
+        paint(player);
+    }
+
+    /**
+     * Cards and the focus element are drawn by the pack while the panel's carrier is up. A spectator (a camera
+     * film) keeps it: the HUD is blank for the shot and comes back as it was, instead of card-only bars jumping
+     * to the top for a few seconds.
+     */
+    @Override
+    public boolean draws(Player player) {
+        PanelPainter panel = panelPainter;
+        return panel != null && glyphs() && panel() && panel.up(player);
     }
 
     /** Repaint if anything changed (or the keep-alive is due). Safe to call every tick. */
@@ -126,6 +172,18 @@ public final class PlayerHud implements ActionBarLane.Painter {
         if (!player.isOnline() || player.isDead()) {
             return;
         }
+        // A redraw asked for while this one runs (the carrier being created) is already in it.
+        boolean mine = HudCanvas.beginPaint();
+        try {
+            paintNow(player);
+        } finally {
+            if (mine) {
+                HudCanvas.endPaint();
+            }
+        }
+    }
+
+    private void paintNow(Player player) {
         long tick = Bukkit.getCurrentTick();
         Component line = ActionBarLane.line(player);
         PanelPainter panel = panelPainter;
@@ -136,7 +194,8 @@ public final class PlayerHud implements ActionBarLane.Painter {
             } else {
                 panel.paint(player, snapshot(player, tick), tick);
             }
-            bar = line == null ? Component.empty() : line;
+            lane(player, line, tick);
+            return;
         } else {
             if (panel != null) {
                 panel.clear(player);
@@ -151,6 +210,30 @@ public final class PlayerHud implements ActionBarLane.Painter {
         }
         player.sendActionBar(bar);
         painted.put(id, new Painted(bar, tick));
+    }
+
+    /**
+     * Panel layout: the ActionBar only carries the lane's line. It is refreshed while it has more to live than the
+     * client holds one, then left to fade like a vanilla message; only a line taken down on purpose is blanked.
+     */
+    private void lane(Player player, Component line, long tick) {
+        UUID id = player.getUniqueId();
+        Painted last = painted.get(id);
+        if (line == null) {
+            if (ActionBarLane.takeCleared(player) && last != null && !last.bar().equals(Component.empty())) {
+                player.sendActionBar(Component.empty());
+            }
+            if (last != null && !last.bar().equals(Component.empty())) {
+                painted.put(id, new Painted(Component.empty(), tick));
+            }
+            return;
+        }
+        if (last != null && last.bar().equals(line)
+                && (tick - last.tick() < HEARTBEAT_TICKS || ActionBarLane.left(player) <= ActionBarLane.CLIENT_HOLD_TICKS)) {
+            return;
+        }
+        player.sendActionBar(line);
+        painted.put(id, new Painted(line, tick));
     }
 
     public void forget(UUID playerId) {

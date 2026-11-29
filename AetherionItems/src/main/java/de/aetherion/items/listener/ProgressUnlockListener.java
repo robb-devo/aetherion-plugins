@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.progress.ProgressionService;
 import de.aetherion.items.progress.UnlockToast;
 
@@ -114,7 +115,7 @@ public final class ProgressUnlockListener implements Listener {
 
     private static void bar(Player player, String text) {
         if (player != null && text != null && !text.isBlank()) {
-            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+            ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize(text));
         }
     }

@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.combat.ScriptedHits;
 
@@ -207,7 +208,7 @@ public final class TerminusEdge {
 
     static void cast(JavaPlugin plugin, Player player, double damage, Runnable done) {
         if (active != null) {
-            player.sendActionBar(Component.text("┬º7The world already has an edge."));
+            ActionBarLane.show(player, Component.text("┬º7The world already has an edge."));
             done.run();
             return;
         }
@@ -908,7 +909,7 @@ public final class TerminusEdge {
             double distance = virtual && border.sees(player)
                     ? border.signed(player.getLocation())
                     : TerminusBorder.realDistance(player);
-            player.sendActionBar(Component.text(edgeLine(distance)));
+            ActionBarLane.show(player, Component.text(edgeLine(distance)));
         }
     }
 

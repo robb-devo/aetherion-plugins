@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.BossTells;
 import de.aetherion.bossengine.combat.Openings;
@@ -1400,7 +1401,7 @@ final class AshenSovereignDirector {
                 ring(world, mark.clone().add(0, 0.12, 0), 3.8 * (1.0 - t / (double) windup) + 0.3, CRIMSON, 1.0f);
             }
             if (t % 4 == 0 && target != null) {
-                target.sendActionBar(TextUtil.component("&c✖ MARKED &8| &fthe dragon is coming for you"));
+                ActionBarLane.show(target, TextUtil.component("&c✖ MARKED &8| &fthe dragon is coming for you"));
             }
             return;
         }
@@ -1597,7 +1598,7 @@ final class AshenSovereignDirector {
                 spokeTell(world, 0.35);
             }
             if (t % 4 == 0 && target != null) {
-                target.sendActionBar(TextUtil.component("&4☄ MARKED &8| &fa star is falling on you"));
+                ActionBarLane.show(target, TextUtil.component("&4☄ MARKED &8| &fa star is falling on you"));
             }
             return;
         }
@@ -4744,7 +4745,7 @@ final class AshenSovereignDirector {
         double r = arenaRadius + 20.0;
         for (Player player : center.getWorld().getPlayers()) {
             if (horizontalSq(player.getLocation(), center) <= r * r) {
-                player.sendActionBar(TextUtil.component(message));
+                ActionBarLane.show(player, TextUtil.component(message));
             }
         }
     }

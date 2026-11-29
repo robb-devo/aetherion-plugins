@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.CompressedResource;
 import de.aetherion.items.item.AccessoryItems;
@@ -73,7 +74,7 @@ public final class PocketForgeListener implements Listener {
         if (compactedMade > 0) {
             parts.add("§b" + compactedMade + " §7compacted");
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "§6Pocket Forge §8· " + String.join(" §8· ", parts)
         ));
         player.playSound(player.getLocation(), Sound.BLOCK_BLASTFURNACE_FIRE_CRACKLE, 0.35f, 1.35f);

@@ -1,5 +1,6 @@
 package de.aetherion.guilds.structure;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandHost;
@@ -956,7 +957,7 @@ public final class StructureService {
             if (player.isOnline()) {
                 player.sendTitle("§6✦ " + type.display() + " §6✦", "§7built on " + hosts.title(host), 5, 40, 15);
                 if (de.aetherion.guilds.island.IslandUi.cards(player)) {
-                    player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                    ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                             .deserialize("§a" + type.display() + " built §8(" + paid + ")§a. " + nextHint(type)));
                 } else {
                     player.sendMessage("§a" + type.display() + " built §8(" + paid + ")§a. " + nextHint(type));
@@ -1585,7 +1586,7 @@ public final class StructureService {
         Template from = template(structure);
         Template to = legacy(structure) ? null : nextTemplate(structure, tier.level());
         if (de.aetherion.guilds.island.IslandUi.cards(player)) {
-            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+            ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize("§a✦ Upgrading your " + fromName + " §7→ §f" + tier.name() + " §8(" + String.join("§8, ", paid) + "§8)"));
         } else {
             player.sendMessage("§a✦ Upgrading your " + fromName + " §7→ §f" + tier.name() + " §8(" + String.join("§8, ", paid) + "§8)");

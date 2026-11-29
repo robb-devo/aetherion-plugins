@@ -1,5 +1,6 @@
 package de.aetherion.quests.ui;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.npc.LivingNpcProfile;
@@ -119,7 +120,7 @@ public final class HarbourArrival {
         if (player == null || !player.isOnline()) {
             return;
         }
-        player.sendActionBar(Component.text(
+        ActionBarLane.show(player, Component.text(
                 LangPack.ui(player, "egon_nudge", "Egon's still waiting on the pier · follow the green glow"),
                 NamedTextColor.GREEN
         ));

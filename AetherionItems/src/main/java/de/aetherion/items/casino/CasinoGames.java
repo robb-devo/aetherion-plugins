@@ -14,6 +14,7 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ChromePage;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -384,13 +385,13 @@ final class CasinoGames {
         player.playSound(player.getLocation(), Sound.BLOCK_PISTON_EXTEND, 0.7f, 0.7f);
         player.playSound(player.getLocation(), Sound.ENTITY_WITHER_SHOOT, 0.15f, 1.8f);
         if (free) {
-            player.sendActionBar(Component.text(
+            ActionBarLane.show(player, Component.text(
                     "FREE SPIN  ·  " + holder.freeSpinsLeft + " LEFT",
                     NamedTextColor.LIGHT_PURPLE,
                     TextDecoration.BOLD
             ));
         } else {
-            player.sendActionBar(Component.text(
+            ActionBarLane.show(player, Component.text(
                     "SPINNING  ·  " + holder.lines + " LINES",
                     NamedTextColor.GOLD,
                     TextDecoration.BOLD
@@ -574,7 +575,7 @@ final class CasinoGames {
 
     private void celebrateBooks(Player player, int books, int awarded) {
         CasinoService.say(player, bookLine(books, awarded));
-        player.sendActionBar(Component.text(
+        ActionBarLane.show(player, Component.text(
                 "FREE SPINS  +" + awarded,
                 NamedTextColor.LIGHT_PURPLE,
                 TextDecoration.BOLD
@@ -645,11 +646,11 @@ final class CasinoGames {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.5f);
             player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.2f, 0.6f);
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.25f, 1.6f);
-            player.sendActionBar(Component.text("HOUSE WINS", NamedTextColor.DARK_GRAY, TextDecoration.BOLD));
+            ActionBarLane.show(player, Component.text("HOUSE WINS", NamedTextColor.DARK_GRAY, TextDecoration.BOLD));
             return;
         }
         CasinoService.say(player, "§a§l+" + format(win) + " coins §8· " + String.join("§8, ", hits));
-        player.sendActionBar(Component.text("+" + format(win) + " COINS", NamedTextColor.GOLD, TextDecoration.BOLD));
+        ActionBarLane.show(player, Component.text("+" + format(win) + " COINS", NamedTextColor.GOLD, TextDecoration.BOLD));
         de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.2, 0), Particle.CRIT, 18, Math.max(0.4, 0.4), null);
         de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.4, 0), Particle.ITEM, 14, Math.max(0.25, 0.25), new ItemStack(Material.GOLD_NUGGET));
         if (isJackpot(streak, symbol)) {
@@ -707,7 +708,7 @@ final class CasinoGames {
         setFx(holder, Fx.SPIN, 400);
         paintRoulette(player, inventory, holder);
         player.playSound(player.getLocation(), Sound.BLOCK_PISTON_EXTEND, 0.45f, 1.4f);
-        player.sendActionBar(Component.text("BALL'S ROLLING", NamedTextColor.RED, TextDecoration.BOLD));
+        ActionBarLane.show(player, Component.text("BALL'S ROLLING", NamedTextColor.RED, TextDecoration.BOLD));
 
         int landIndex = ThreadLocalRandom.current().nextInt(RING_SLOTS.length);
         int steps = RING_SLOTS.length * 2 + landIndex;
@@ -769,7 +770,7 @@ final class CasinoGames {
         }
         if (won) {
             CasinoService.say(player, hit.winLine(number) + " §a+" + format(payout) + " coins§f.");
-            player.sendActionBar(Component.text("+" + format(payout) + " COINS", NamedTextColor.GREEN, TextDecoration.BOLD));
+            ActionBarLane.show(player, Component.text("+" + format(payout) + " COINS", NamedTextColor.GREEN, TextDecoration.BOLD));
             de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.1, 0), Particle.HAPPY_VILLAGER, 22, Math.max(0.45, 0.45), null);
             de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.4, 0), Particle.ITEM, 14, Math.max(0.25, 0.25), new ItemStack(Material.GOLD_NUGGET));
             if (hit == WheelColor.GREEN) {
@@ -789,7 +790,7 @@ final class CasinoGames {
             }
         } else {
             CasinoService.say(player, hit.loseLine(number));
-            player.sendActionBar(Component.text(number + "  ·  HOUSE", NamedTextColor.DARK_GRAY, TextDecoration.BOLD));
+            ActionBarLane.show(player, Component.text(number + "  ·  HOUSE", NamedTextColor.DARK_GRAY, TextDecoration.BOLD));
             player.showTitle(Title.title(
                     Component.empty(),
                     Component.text(hit.word + " " + number, hit.title, TextDecoration.BOLD)

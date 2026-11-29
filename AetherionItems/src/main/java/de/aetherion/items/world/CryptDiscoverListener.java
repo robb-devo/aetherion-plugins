@@ -1,5 +1,6 @@
 package de.aetherion.items.world;
 
+import de.aetherion.core.api.ActionBarLane;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
 
@@ -57,7 +58,7 @@ public final class CryptDiscoverListener implements Listener, Runnable {
                 continue;
             }
             if (cuePulse) {
-                player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(
+                ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
                         "§5Crypt §8· §cDanger"
                 ));
             }
@@ -72,7 +73,7 @@ public final class CryptDiscoverListener implements Listener, Runnable {
                 LegacyComponentSerializer.legacySection().deserialize("§fCrypt §8· §cDanger"),
                 Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2600), Duration.ofMillis(500))
         ));
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
                 "§5✦ §fCrypt §7discovered"
         ));
         player.sendMessage("§5✦ §eNew area: §fCrypt§e.");

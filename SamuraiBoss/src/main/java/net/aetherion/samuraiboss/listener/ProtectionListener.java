@@ -1,5 +1,6 @@
 package net.aetherion.samuraiboss.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import net.aetherion.samuraiboss.SamuraiBossPlugin;
 import net.aetherion.samuraiboss.arena.Arena;
 import org.bukkit.Location;
@@ -49,7 +50,7 @@ public final class ProtectionListener implements Listener {
 
     private void deny(Cancellable c, Player p) {
         c.setCancelled(true);
-        if (p != null) p.sendActionBar(plugin.msgPlain("<gray>Das Dojo ist während des Kampfes geschützt.</gray>"));
+        if (p != null) ActionBarLane.show(p, plugin.msgPlain("<gray>Das Dojo ist während des Kampfes geschützt.</gray>"));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

@@ -1,5 +1,6 @@
 package de.aetherion.items.world;
 
+import de.aetherion.core.api.ActionBarLane;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -68,7 +69,7 @@ public final class VanillaBlockListener implements Listener {
         }
         // Lectern: allow reading books, block taking them (sneak) — still block open for now.
         event.setCancelled(true);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "Use Aetherion stations — not vanilla " + pretty(type),
                 net.kyori.adventure.text.format.NamedTextColor.GRAY
         ));
@@ -110,7 +111,7 @@ public final class VanillaBlockListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "No vanilla breeding here",
                 net.kyori.adventure.text.format.NamedTextColor.GRAY
         ));

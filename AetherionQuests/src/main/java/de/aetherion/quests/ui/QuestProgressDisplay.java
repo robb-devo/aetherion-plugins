@@ -3,6 +3,7 @@ package de.aetherion.quests.ui;
 
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Objective;
@@ -45,8 +46,7 @@ public class QuestProgressDisplay {
         suppressed.add(player.getUniqueId());
         BossBar bar = bars.get(player.getUniqueId());
         if (bar != null) {
-            bar.removePlayer(player);
-            bar.setVisible(false);
+            HudTop.hide(player, bar);
         }
     }
 
@@ -91,8 +91,7 @@ public class QuestProgressDisplay {
         if (suppressed.contains(player.getUniqueId())) {
             BossBar bar = bars.get(player.getUniqueId());
             if (bar != null) {
-                bar.removePlayer(player);
-                bar.setVisible(false);
+                HudTop.hide(player, bar);
             }
             return;
         }
@@ -357,9 +356,8 @@ public class QuestProgressDisplay {
             bars.put(uuid, bar);
         }
 
-        if (!bar.getPlayers().contains(player)) {
-            bar.addPlayer(player);
-        }
+        // Core's HUD manager decides: on top while nothing louder is up, else a card under the compass.
+        HudTop.show(player, bar, HudTop.Tier.PROGRESS);
 
         return bar;
 
@@ -386,6 +384,7 @@ public class QuestProgressDisplay {
 
         BossBar bar = bars.remove(player.getUniqueId());
         if (bar != null) {
+            HudTop.hideAll(bar);
             bar.removeAll();
         }
         suppressed.remove(player.getUniqueId());
@@ -397,6 +396,7 @@ public class QuestProgressDisplay {
 
         for (BossBar bar : bars.values()) {
             if (bar != null) {
+                HudTop.hideAll(bar);
                 bar.removeAll();
             }
         }

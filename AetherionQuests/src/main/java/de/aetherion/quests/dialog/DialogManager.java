@@ -1,6 +1,7 @@
 package de.aetherion.quests.dialog;
 
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.ui.QuestAcceptGUI;
@@ -341,7 +342,7 @@ public class DialogManager implements Listener {
             ));
             playDialog(player, npc, blocked, false, false);
             QuestHint.show(player, "egon", "Egon");
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, "tip.egon_wood_first", "Hint · Egon · wood first"),
                     net.kyori.adventure.text.format.NamedTextColor.GREEN
             ));
@@ -1426,7 +1427,7 @@ public class DialogManager implements Listener {
         }
 
         if ("lesson_manager".equalsIgnoreCase(quest.getId())) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, "tip.skills_blink", "Open Nether Star (slot 9) → Skills will blink"),
                     net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE
             ));
@@ -1438,7 +1439,7 @@ public class DialogManager implements Listener {
             });
         }
         if ("pocket_zoo".equalsIgnoreCase(quest.getId())) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, "tip.throw_sphere", "Throw a Catch Sphere at a wild pet — then talk to Lark"),
                     net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE
             ));
@@ -1450,7 +1451,7 @@ public class DialogManager implements Listener {
             });
         }
         if ("a_simple_craft".equalsIgnoreCase(quest.getId())) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, "tip.recipe_pickaxe", "Journal › Workshop › Recipes — find the Mining Pickaxe (2nd recipe)"),
                     net.kyori.adventure.text.format.NamedTextColor.YELLOW
             ));

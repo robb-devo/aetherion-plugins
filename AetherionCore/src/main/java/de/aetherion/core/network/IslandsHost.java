@@ -1,6 +1,7 @@
 package de.aetherion.core.network;
 
 import de.aetherion.core.AetherionCore;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.IslandAccess;
 
@@ -220,7 +221,7 @@ public final class IslandsHost implements Listener {
             if (islands != null && islands.isIslandWorld(player.getLocation())) {
                 continue;
             }
-            player.sendActionBar(hint);
+            ActionBarLane.show(player, hint);
         }
     }
 }

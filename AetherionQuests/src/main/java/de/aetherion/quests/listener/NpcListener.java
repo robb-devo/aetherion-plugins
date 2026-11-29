@@ -1,6 +1,7 @@
 package de.aetherion.quests.listener;
 
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogManager;
 import de.aetherion.quests.manager.QuestManager;
@@ -491,7 +492,7 @@ public class NpcListener implements Listener {
                 npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "vex.ledger_first",
                         "Hold up, {player}. §dMiss Ledger§f stamps orientation shut first. Then we talk steel."));
                 de.aetherion.quests.ui.QuestHint.show(player, "ledger", "Miss Ledger");
-                player.sendActionBar(net.kyori.adventure.text.Component.text(
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                         de.aetherion.quests.lang.LangPack.ui(player, "tip.to_ledger", "→ Miss Ledger · or /capital"),
                         net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
                 return;
@@ -577,7 +578,7 @@ public class NpcListener implements Listener {
                             }
                             npcSay(player, npc,
                                     de.aetherion.quests.lang.LangPack.say(player, "lark.equip_now", "Now equip it: §eJournal › Character › Pets§f — it blinks. Pick your catch."));
-                            player.sendActionBar(net.kyori.adventure.text.Component.text(
+                            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                                     de.aetherion.quests.lang.LangPack.ui(player, "tip.lark_equip", "→ Journal › Character › Pets → Equip your catch"),
                                     net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE
                             ));
@@ -682,7 +683,7 @@ public class NpcListener implements Listener {
         // him is there to watch, never a wait.
         npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "lumberjack.axe_now",
                 "The axe is yours. Hit an §eoak trunk§f until it falls. Gold counts double."));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.chop_now", "→ Hit an oak trunk · gold spot counts double · 10 oak for Egon"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
         ));
@@ -965,7 +966,7 @@ public class NpcListener implements Listener {
             LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "craftsman.pick_ok", "There it is — Mining Pickaxe. Good work, {player}. Honestly."));
             de.aetherion.quests.ui.QuestHint.clearPending(player);
             de.aetherion.quests.ui.QuestHint.show(player, "foreman", "Shaft Foreman");
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, "tip.to_foreman", "→ Shaft Foreman · Mines"),
                     net.kyori.adventure.text.format.NamedTextColor.AQUA
             ));
@@ -1201,7 +1202,7 @@ public class NpcListener implements Listener {
         LivingNpcProfile.say(player, npc,
                 de.aetherion.quests.lang.LangPack.say(player, "quartermaster.mines_tp", "The Mines teleport is open — Journal › Atlas › Teleports, or type §e/mines§f."));
         player.sendMessage("");
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.mines_tp", "→ Mines teleport · Manager or /mines"),
                 net.kyori.adventure.text.format.NamedTextColor.AQUA
         ));
@@ -1273,7 +1274,7 @@ public class NpcListener implements Listener {
         de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor",
                 de.aetherion.quests.lang.LangPack.ui(player, "hint_label.temper", "Temper"),
                 de.aetherion.quests.lang.LangPack.ui(player, "hint_note.temper", "Booster Tutor"));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.temper", "→ Temper · Booster Tutor · on the road to Capital"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
         ));
@@ -1328,7 +1329,7 @@ public class NpcListener implements Listener {
             }
             npcSay(player, npc,
                     de.aetherion.quests.lang.LangPack.say(player, "vex.rite_hint", "Optional next — §cRite Warden§f. Borderlands bosses, powder altar. No paperwork from me."));
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, "tip.vex_next", "Soft hint · gear up · then Rite Warden"),
                     net.kyori.adventure.text.format.NamedTextColor.RED
             ));
@@ -1382,7 +1383,7 @@ public class NpcListener implements Listener {
             npcSay(player, npc,
                     de.aetherion.quests.lang.LangPack.say(player, "farmer.isle_peek", "Far end of the barn — that's §eHarlow§f. He knows the way down to the Farming Isle. Later."));
             // The arrow and the tip name the same next stop (Lark); Harlow stays a spoken "later".
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, "tip.to_lark", "→ Lark · Fields fence · one pet catch"),
                     net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE
             ));
@@ -1444,7 +1445,7 @@ public class NpcListener implements Listener {
                             java.time.Duration.ofMillis(300),
                             java.time.Duration.ofMillis(2200),
                             java.time.Duration.ofMillis(500))));
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, "tip.to_ledger", "→ Miss Ledger · or /capital"),
                     net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE
             ));
@@ -1679,7 +1680,7 @@ public class NpcListener implements Listener {
                 de.aetherion.quests.dialog.DialogPace.whenFree(plugin, player, afterLast, () -> {
                     if (player.isOnline()) {
                         de.aetherion.quests.ui.QuestHint.show(player, "ledger", "Miss Ledger", "/capital");
-                        player.sendActionBar(net.kyori.adventure.text.Component.text(
+                        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                                 de.aetherion.quests.lang.LangPack.ui(player, "tip.kit_to_capital",
                                         "Kit on · Journal › Atlas › Teleports › Capital · or /capital"),
                                 net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
@@ -2645,7 +2646,7 @@ public class NpcListener implements Listener {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "farm_pad",
                 de.aetherion.quests.lang.LangPack.ui(player, "hint_label.farm_pad", "Farming Isle Pad"));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.farm_pad", "→ Farming Isle pad · down the road from the barn"),
                 net.kyori.adventure.text.format.NamedTextColor.YELLOW));
     }
@@ -2654,7 +2655,7 @@ public class NpcListener implements Listener {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "forage_pad",
                 de.aetherion.quests.lang.LangPack.ui(player, "hint_label.forage_pad", "Foraging Isle Pad"));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.forage_pad", "→ Foraging Isle pad · jump · Miss Canopy teaches the isle"),
                 net.kyori.adventure.text.format.NamedTextColor.GREEN));
     }
@@ -2663,7 +2664,7 @@ public class NpcListener implements Listener {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "fish_pad",
                 de.aetherion.quests.lang.LangPack.ui(player, "hint_label.fish_pad", "Fishing Isle Pad"));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.fish_pad", "→ Fishing Isle pad · out west"),
                 net.kyori.adventure.text.format.NamedTextColor.AQUA));
     }
@@ -2868,7 +2869,7 @@ public class NpcListener implements Listener {
             if (!player.isOnline()) {
                 return;
             }
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.quests.lang.LangPack.ui(player, tipKey, tipEn),
                     net.kyori.adventure.text.format.NamedTextColor.RED
             ));

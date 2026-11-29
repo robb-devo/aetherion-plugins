@@ -1,5 +1,6 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.pit.AetherionPit;
 import de.aetherion.pit.hub.fx.HubFx;
@@ -155,7 +156,7 @@ public final class HubTrails implements Listener {
         a.feathers += amount;
         dirty = true;
         boolean de = HubHolograms.german(player);
-        player.sendActionBar(Component.text("+" + amount + " ", GOLD, TextDecoration.BOLD)
+        ActionBarLane.show(player, Component.text("+" + amount + " ", GOLD, TextDecoration.BOLD)
                 .append(Component.text(de ? (amount == 1 ? "Feder" : "Federn") : (amount == 1 ? "feather" : "feathers"), GOLD))
                 .append(Component.text(de ? "  ·  beim Ausstatter gibt es Spuren dafür" : "  ·  the outfitter trades them for trails", SOFT)));
         HubFx.feathers(player.getLocation().add(0, 1.9, 0), Math.min(4, amount), HubFx.GOLD);

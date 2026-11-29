@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.AbilityCooldownHud;
 import de.aetherion.items.combat.ScriptedHits;
 import de.aetherion.items.manager.ActiveEquipmentStats;
@@ -105,7 +106,7 @@ public final class AshenKatanaListener implements Listener {
         event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
 
         if (!busy.add(player.getUniqueId())) {
-            player.sendActionBar(TEXT.deserialize("§dBlossom Blade §7is already drawn…"));
+            ActionBarLane.show(player, TEXT.deserialize("§dBlossom Blade §7is already drawn…"));
             return;
         }
 
@@ -115,7 +116,7 @@ public final class AshenKatanaListener implements Listener {
         if (next != null && tick < next) {
             busy.remove(player.getUniqueId());
             long left = Math.max(1, (next - tick + 19) / 20);
-            player.sendActionBar(TEXT.deserialize("§dBlossom Blade §7recharging… §f" + left + "s"));
+            ActionBarLane.show(player, TEXT.deserialize("§dBlossom Blade §7recharging… §f" + left + "s"));
             return;
         }
         nextUseTick.put(player.getUniqueId(), tick + cooldown);
@@ -200,7 +201,7 @@ public final class AshenKatanaListener implements Listener {
                     hoverFx(world, player.getLocation(), tickCount, gather);
                     if (tickCount % 6 == 0) {
                         world.playSound(player.getLocation(), Sound.BLOCK_CHERRY_LEAVES_BREAK, 0.55f, 0.7f);
-                        player.sendActionBar(TEXT.deserialize("§dFalling Blossoms"));
+                        ActionBarLane.show(player, TEXT.deserialize("§dFalling Blossoms"));
                     }
                     return;
                 }
@@ -264,7 +265,7 @@ public final class AshenKatanaListener implements Listener {
             }
             living.setVelocity(away);
         }
-        player.sendActionBar(TEXT.deserialize("§dShockwave"));
+        ActionBarLane.show(player, TEXT.deserialize("§dShockwave"));
     }
 
     private void strikeNear(Player player, double damage, double radius, Set<UUID> already) {

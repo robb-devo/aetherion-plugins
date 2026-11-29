@@ -2,7 +2,7 @@ package de.aetherion.fishing.isle;
 
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.BarChrome;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.fishing.FishingSkills;
 import de.aetherion.items.util.InventoryDrops;
 
@@ -423,8 +423,7 @@ public final class LakeEvents implements Listener {
         for (Player visitor : visitors) {
             now.add(visitor.getUniqueId());
             if (viewers.add(visitor.getUniqueId())) {
-                QuestBars.suppress(visitor, LEASE);
-                visitor.showBossBar(bar);
+                HudTop.show(visitor, bar, HudTop.Tier.EVENT);
             }
         }
         for (UUID id : Set.copyOf(viewers)) {
@@ -438,9 +437,8 @@ public final class LakeEvents implements Listener {
         viewers.remove(id);
         Player player = Bukkit.getPlayer(id);
         if (player != null && bar != null) {
-            player.hideBossBar(bar);
+            HudTop.hide(player, bar);
         }
-        QuestBars.release(id, LEASE);
     }
 
     void onQuit(UUID id) {

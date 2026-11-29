@@ -1,5 +1,6 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.ActionBarLane;
 import io.papermc.paper.entity.TeleportFlag;
 
 import net.kyori.adventure.text.Component;
@@ -224,7 +225,7 @@ public final class LandingCamera implements Listener {
     }
 
     private static void bar(Player player, String text) {
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(text));
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(text));
     }
 
     // ------------------------------------------------------------------------------------------------

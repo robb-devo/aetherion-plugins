@@ -1,6 +1,7 @@
 package de.aetherion.quests.feedback;
 
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.manager.QuestManager;
@@ -75,7 +76,7 @@ public class QuestFeedback implements Listener {
                 1.8f
         );
 
-        player.sendActionBar(Component.text(
+        ActionBarLane.show(player, Component.text(
                 quest != null
                         ? de.aetherion.quests.lang.LangPack.format(
                         player,
@@ -134,7 +135,7 @@ public class QuestFeedback implements Listener {
                 objectiveComplete ? 1.6f : 1.25f
         );
 
-        player.sendActionBar(Component.text(
+        ActionBarLane.show(player, Component.text(
                 progressText,
                 objectiveComplete ? NamedTextColor.GREEN : NamedTextColor.YELLOW
         ));
@@ -180,7 +181,7 @@ public class QuestFeedback implements Listener {
                 1.2f
         );
 
-        player.sendActionBar(Component.text(
+        ActionBarLane.show(player, Component.text(
                 de.aetherion.quests.lang.LangPack.format(
                         player,
                         "ui.quest_ready",

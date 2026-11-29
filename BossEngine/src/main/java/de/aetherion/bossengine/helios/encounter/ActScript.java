@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.encounter;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.HeliosModule;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.instance.BossInstance;
@@ -417,7 +418,7 @@ public abstract class ActScript implements BossScript {
             enc.score().chord(org.bukkit.Sound.BLOCK_NOTE_BLOCK_BELL, 0.9f, 1f, 1.26f, 1.5f);
             enc.score().play(org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.2f);
             for (Player p : enc.audience()) {
-                p.sendActionBar(de.aetherion.bossengine.util.TextUtil.component("&a&lOPENING &7- strike now!"));
+                ActionBarLane.show(p, de.aetherion.bossengine.util.TextUtil.component("&a&lOPENING &7- strike now!"));
             }
             onOpening(true);
         }

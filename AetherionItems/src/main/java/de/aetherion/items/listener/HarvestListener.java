@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.MiningAccess;
 import de.aetherion.items.manager.ActiveEquipmentStats;
@@ -412,7 +413,7 @@ public class HarvestListener implements Listener {
         one.setAmount(1);
         giveAmount(player, one, bonus);
         String label = de.aetherion.items.mining.MineIsleHook.harvestBonusLabel(player, block.getLocation());
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 (label == null ? "Bonus" : label) + " +" + bonus,
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
         ));

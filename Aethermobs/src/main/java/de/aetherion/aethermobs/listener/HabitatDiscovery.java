@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.pet.DungeonWorlds;
 import de.aetherion.aethermobs.pet.HabitatPresentation;
@@ -175,7 +176,7 @@ public final class HabitatDiscovery implements Listener, Runnable {
             return;
         }
         track.whisperedAt.put(habitat, now);
-        player.sendActionBar(legacy(HabitatPresentation.color(habitat) + "✦ §7"
+        ActionBarLane.show(player, legacy(HabitatPresentation.color(habitat) + "✦ §7"
                 + HabitatPresentation.placeName(habitat)));
     }
 

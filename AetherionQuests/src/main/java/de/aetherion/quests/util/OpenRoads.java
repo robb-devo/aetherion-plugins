@@ -1,5 +1,6 @@
 package de.aetherion.quests.util;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.manager.QuestManager;
@@ -155,7 +156,7 @@ public final class OpenRoads {
         }
         if (road.npcId() == null) {
             QuestHint.clearPending(player);
-            player.sendActionBar(Component.text(
+            ActionBarLane.show(player, Component.text(
                     LangPack.ui(player, "roads.wilds_action", "Map's yours · look for a glint off the path"),
                     NamedTextColor.GREEN
             ));
@@ -163,7 +164,7 @@ public final class OpenRoads {
             return;
         }
         QuestHint.show(player, road.npcId(), road.label());
-        player.sendActionBar(Component.text(
+        ActionBarLane.show(player, Component.text(
                 "→ " + road.label() + " · " + road.where(player),
                 colorOf(road)
         ));

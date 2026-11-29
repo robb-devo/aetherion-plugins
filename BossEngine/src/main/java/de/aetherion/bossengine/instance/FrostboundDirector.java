@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.util.AttributeUtil;
 import de.aetherion.bossengine.util.TextUtil;
@@ -220,7 +221,7 @@ final class FrostboundDirector {
         world.playSound(from, Sound.BLOCK_FIRE_AMBIENT, 0.8f, 1.25f);
         de.aetherion.bossengine.fx.ShapeFx.puff(from, Particle.FLAME, 28, Math.max(0.25, 0.25), null);
         de.aetherion.bossengine.fx.ShapeFx.puff(from, Particle.LAVA, 8, Math.max(0.2, 0.2), null);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§cHearth launched. Don't miss."));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cHearth launched. Don't miss."));
         player.sendMessage(TextUtil.component("&7Hearth's in the air. Two hits. Clock's running."));
         return true;
     }
@@ -238,7 +239,7 @@ final class FrostboundDirector {
             de.aetherion.bossengine.fx.ShapeFx.puff(at, Particle.SNOWFLAKE, 16, Math.max(0.5, 0.5), null);
             de.aetherion.bossengine.fx.ShapeFx.puff(at, Particle.SNOWFLAKE, 8, Math.max(0.3, 0.3), null);
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§bEiskalt."));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§bEiskalt."));
         double power = Math.max(90.0, incoming * 0.85);
         BossHits.hurt(player, entity, power);
     }
@@ -422,7 +423,7 @@ final class FrostboundDirector {
         int left = Math.max(0, HEARTH_WINDOW - hearthTicks);
         if (hearthTicks % 20 == 0) {
             for (Player player : nearby(entity, 48)) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text(
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                         "§cHearths §f" + hearthHits + "/" + HEARTHS_NEEDED
                                 + "  §8·  §b" + (left / 20) + "s"
                 ));

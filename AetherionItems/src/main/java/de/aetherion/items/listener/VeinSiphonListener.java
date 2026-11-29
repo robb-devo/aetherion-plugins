@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.blueprint.BlueprintUpgrade;
 import de.aetherion.items.combat.AbilityCooldownHud;
@@ -99,7 +100,7 @@ public final class VeinSiphonListener implements Listener {
         }
         if (HarvestRules.plainWorld(player.getWorld())) {
             // Islands: it sealed ore as bedrock that grew back (and never asked whose island it was).
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     de.aetherion.core.exile.Say.t(player, "The Ore Vacuum works in the mines, not on islands",
                             "Der Erzsauger arbeitet in den Minen, nicht auf Inseln"),
                     net.kyori.adventure.text.format.NamedTextColor.RED
@@ -122,7 +123,7 @@ public final class VeinSiphonListener implements Listener {
 
         List<Block> ores = findOres(player, radius, maxOres);
         if (ores.isEmpty()) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "No mineable ore in range",
                     net.kyori.adventure.text.format.NamedTextColor.RED
             ));
@@ -497,7 +498,7 @@ public final class VeinSiphonListener implements Listener {
                 sputter(player);
             }
             String tail = dropped > 0 ? " · " + dropped + " let go" : "";
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "Ore Vacuum T" + tier + " · " + pulled + " pulled" + tail,
                     pulled > 0
                             ? net.kyori.adventure.text.format.NamedTextColor.AQUA

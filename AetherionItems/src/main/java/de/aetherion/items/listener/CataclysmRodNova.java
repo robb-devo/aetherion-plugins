@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
 
 import org.bukkit.Color;
@@ -555,7 +556,7 @@ public final class CataclysmRodNova {
             world.playSound(focus, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.4f, 0.45f);
         }
         if (phaseTick == 4) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§c§l✦ ABSOLUTE NOVA ✦"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§c§l✦ ABSOLUTE NOVA ✦"));
             world.playSound(focus, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.5f, 0.5f);
         }
         if (phaseTick == 10 || phaseTick == 20) {
@@ -633,7 +634,7 @@ public final class CataclysmRodNova {
             }
             ejecta.clear();
             player.sendMessage("§8…the sky is quiet again.");
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§8…something answers from below"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8…something answers from below"));
             beginSeismic();
         }
     }
@@ -856,7 +857,7 @@ public final class CataclysmRodNova {
             phaseTick = 0;
             discard(floorSeed);
             floorSeed = null;
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§c§l◯ SEISMIC CHARGE"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§c§l◯ SEISMIC CHARGE"));
             world.playSound(floor, Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 0.5f, 0.55f);
         }
     }
@@ -896,7 +897,7 @@ public final class CataclysmRodNova {
         if (phaseTick == span - 4) {
             world.playSound(floor, Sound.BLOCK_BELL_RESONATE, 1.1f, 0.4f);
             world.playSound(floor, Sound.ENTITY_WARDEN_SONIC_CHARGE, 1.4f, 0.55f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§f§l— IMPACT —"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§f§l— IMPACT —"));
         }
         if (phaseTick >= span) {
             phase = Phase.SEISMIC_BOOM;
@@ -972,7 +973,7 @@ public final class CataclysmRodNova {
 
         spawnSeismicEjecta();
         seismicSplash();
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§c§l✦ SEISMIC DETONATION ✦"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§c§l✦ SEISMIC DETONATION ✦"));
         player.sendMessage("§c✦ Absolute Nova §8→ §c§lSeismic Charge");
     }
 

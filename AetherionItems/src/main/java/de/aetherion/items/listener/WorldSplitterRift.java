@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
 
 import org.bukkit.Color;
@@ -198,7 +199,7 @@ public final class WorldSplitterRift {
         targetGap = 0.02f;
 
         player.sendMessage("§5✦ World Splitter §7— reality holds its breath…");
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§5§l∥ REALITY STRAIN"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5§l∥ REALITY STRAIN"));
         world.playSound(focus, Sound.BLOCK_BEACON_DEACTIVATE, 0.7f, 0.4f);
         world.playSound(focus, Sound.BLOCK_RESPAWN_ANCHOR_AMBIENT, 1.0f, 0.5f);
         world.playSound(focus, Sound.ENTITY_WARDEN_HEARTBEAT, 1.1f, 0.55f);
@@ -298,7 +299,7 @@ public final class WorldSplitterRift {
             stageScars();
             world.playSound(focus, Sound.BLOCK_GLASS_BREAK, 0.9f, 0.55f);
             world.playSound(focus, Sound.ENTITY_WARDEN_ATTACK_IMPACT, 0.7f, 0.45f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§5∥ Fracture spreading…"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5∥ Fracture spreading…"));
         }
     }
 
@@ -415,7 +416,7 @@ public final class WorldSplitterRift {
             world.playSound(focus, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.8f, 0.35f);
             world.playSound(focus, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 1.2f, 0.4f);
             world.playSound(focus, Sound.ITEM_TRIDENT_THUNDER, 0.9f, 0.45f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§5§l∥ WORLD SPLIT"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5§l∥ WORLD SPLIT"));
             player.sendMessage("§5✦ §7The world tears.");
         }
     }
@@ -475,7 +476,7 @@ public final class WorldSplitterRift {
             world.playSound(focus, Sound.BLOCK_END_PORTAL_SPAWN, 0.4f, 0.55f);
         }
         if (phaseTick == span / 2) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§8…something looks back"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8…something looks back"));
         }
         if (phaseTick >= span) {
             phase = Phase.SEAL;
@@ -488,7 +489,7 @@ public final class WorldSplitterRift {
             }
             world.playSound(focus, Sound.BLOCK_BELL_RESONATE, 1.0f, 0.4f);
             world.playSound(focus, Sound.ENTITY_WARDEN_SONIC_CHARGE, 1.1f, 0.55f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§f∥ sealing…"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§f∥ sealing…"));
         }
     }
 

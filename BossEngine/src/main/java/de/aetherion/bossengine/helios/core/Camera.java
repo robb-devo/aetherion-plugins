@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.core;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.TextUtil;
 
 import net.kyori.adventure.title.Title;
@@ -251,7 +252,7 @@ public final class Camera {
 
     public void actionBar(String text) {
         for (Player p : stage.audience()) {
-            p.sendActionBar(TextUtil.component(text));
+            ActionBarLane.show(p, TextUtil.component(text));
         }
     }
 

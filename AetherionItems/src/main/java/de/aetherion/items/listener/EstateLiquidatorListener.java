@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.CoinService;
 import de.aetherion.items.item.AccessoryItems;
@@ -139,7 +140,7 @@ public final class EstateLiquidatorListener implements Listener {
             return;
         }
         coins.add(player, coinsGained);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "§6Estate Liquidator §8· §e+" + String.format(Locale.US, "%,d", coinsGained)
                         + " coins §7· " + sold + " peasant souvenirs"
         ));
