@@ -59,7 +59,7 @@ def build(w, t):
         c.set(PIER_X2 + 1, G, z, slab("spruce", top=True))
     c.mark("harbour", 26, G + 1, 77)
     c.mark("pier_head", 24, G + 1, 97)
-    c.mark("captain", 26, G + 1, 91, yaw=-120)
+    c.mark("captain", 26, G + 1, 91, yaw=180)
     # the ferry hand at the far end of the pier, by the lines
     c.mark("tolly_harbour", 26, G + 1, 96, yaw=170)
     c.mark("gangway", PIER_X2 + 1, G + 1, GANG_Z[0])

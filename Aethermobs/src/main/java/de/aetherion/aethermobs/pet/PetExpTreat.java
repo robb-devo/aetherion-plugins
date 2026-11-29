@@ -110,7 +110,8 @@ public final class PetExpTreat implements Listener {
         }
         PetEntity entity = plugin.getActivePetManager().getActivePet(player);
         if (entity == null || entity.getPetInstance() == null) {
-            player.sendMessage("§cEquip a pet first.");
+            player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                    "§cSend a pet out first: Journal, then Pets.", "§cSchick erst ein Pet raus: Journal, dann Pets."));
             return;
         }
         PetInstance pet = entity.getPetInstance();
@@ -121,15 +122,26 @@ public final class PetExpTreat implements Listener {
         entity.cheer();
         hand.setAmount(hand.getAmount() - 1);
         String label = pet.getDefinition() == null ? "Pet" : pet.getDefinition().getDisplayName();
-        player.sendMessage("§a✦ §f" + label + " §7gained §a+" + xp + " EXP§7.");
+        player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                "§a✦ §f" + label + " §7gained §a+" + xp + " EXP§7.", "§a✦ §f" + label + " §7bekommt §a+" + xp + " EXP§7."));
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.45f, 1.5f);
+        de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+        if (quests != null) {
+            try {
+                quests.noteUsed(player, "PET_TREAT");
+            } catch (RuntimeException ignored) {
+                // a quest hook must never undo a treat
+            }
+        }
         if (pet.getLevel() > previousLevel) {
             entity.updateDisplayName();
             var collection = plugin.getPetCollection(player);
             if (collection != null) {
                 plugin.getPetDataManager().save(collection);
             }
-            player.sendMessage("§d✦ §f" + label + " §7reached §eLevel " + pet.getLevel() + "§7!");
+            player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                    "§d✦ §f" + label + " §7reached §eLevel " + pet.getLevel() + "§7!",
+                    "§d✦ §f" + label + " §7ist jetzt §eLevel " + pet.getLevel() + "§7!"));
         } else {
             plugin.markPetsDirty(player.getUniqueId());
         }

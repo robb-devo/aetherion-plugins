@@ -1,0 +1,291 @@
+package de.aetherion.core.api;
+
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.joml.Matrix4f;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * The way-finder's arrows: a few painted chevrons on the ground just ahead of a player, pointing along a route, with
+ * a slow pulse rolling forward through them. Only that player sees them.
+ *
+ * <p>One look for the whole network: the harbour's first trail drew these (AetherionQuests {@code TutorialQuestTrail});
+ * the tutorial isle and anything else that leads a player somewhere draws the same arrows through this class.
+ *
+ * <p>The arrows sit on a fixed grid along the route (every {@link #GAP} blocks of its length), so they stay put while
+ * the player walks and only the window of {@link #COUNT} arrows moves on. Call {@link #lead} every few ticks while
+ * the route is shown and {@link #clear} when it is not.
+ */
+public final class GroundArrows {
+
+    public static final String TAG = "ae_trail_chevron";
+    private static final int COUNT = 6;
+    private static final double GAP = 2.4;
+    private static final double LEAD = 1.4;
+    private static final double END_MARGIN = 1.6;
+    private static final float ARM_W = 0.09f;
+    private static final float ARM_H = 0.02f;
+    private static final float ARM_L = 0.42f;
+    private static final float ARM_SPREAD = (float) Math.toRadians(40.0);
+    private static final float TIP_Z = (float) (ARM_L * Math.cos(Math.toRadians(40.0)) * 0.5);
+    private static final float PULSE_SCALE = 1.3f;
+    private static final int PULSE_TICKS = 6;
+    private static final BlockData PAINT = Material.YELLOW_CONCRETE.createBlockData();
+
+    private static final Map<UUID, Crumbs> CRUMBS = new HashMap<>();
+
+    private GroundArrows() {
+    }
+
+    /**
+     * Keeps this player's arrows on {@code route} just ahead of where they are on it.
+     *
+     * @param key   names the route; arrows are laid out anew when it changes
+     * @param route the way in walking order as {x, z} points (heights are read from the ground near the player)
+     * @param along how far along the route the player is, in blocks from its first point
+     * @param pulse a counter that goes up by one per call: one arrow swells at a time, rolling away from the player
+     * @return true when at least one arrow lies on the ground
+     */
+    public static boolean lead(Plugin plugin, Player player, String key, List<double[]> route, double along, int pulse) {
+        if (player == null || route == null || route.size() < 2) {
+            clear(player);
+            return false;
+        }
+        double[] cumulative = new double[route.size()];
+        for (int i = 1; i < route.size(); i++) {
+            cumulative[i] = cumulative[i - 1] + Math.hypot(route.get(i)[0] - route.get(i - 1)[0],
+                    route.get(i)[1] - route.get(i - 1)[1]);
+        }
+        double length = cumulative[route.size() - 1];
+        long firstSlot = (long) Math.ceil((along + LEAD) / GAP);
+        double maxS = length - END_MARGIN;
+        Crumbs set = CRUMBS.computeIfAbsent(player.getUniqueId(), id -> new Crumbs());
+        World world = player.getWorld();
+        if (!set.placedFor(key, firstSlot, world)) {
+            set.key = key;
+            set.firstSlot = firstSlot;
+            double near = player.getLocation().getY();
+            for (int i = 0; i < COUNT; i++) {
+                double s = (firstSlot + i) * GAP;
+                if (s > maxS) {
+                    set.clear(i);
+                    continue;
+                }
+                int seg = segmentAt(cumulative, s);
+                double[] a = route.get(seg);
+                double[] b = route.get(seg + 1);
+                double span = cumulative[seg + 1] - cumulative[seg];
+                double t = span < 1.0e-6 ? 0.0 : Math.max(0.0, Math.min(1.0, (s - cumulative[seg]) / span));
+                double x = a[0] + (b[0] - a[0]) * t;
+                double z = a[1] + (b[1] - a[1]) * t;
+                double top = groundTop(world, x, z, near);
+                if (Double.isNaN(top)) {
+                    set.clear(i);
+                    continue;
+                }
+                near = top;
+                Location point = new Location(world, x, top + 0.02, z);
+                set.place(plugin, player, i, point, heading(route, seg));
+            }
+        }
+        int active = Math.floorMod(pulse, COUNT + 2);
+        int previous = Math.floorMod(pulse - 1, COUNT + 2);
+        set.pulse(previous, 1.0f);
+        set.pulse(active, PULSE_SCALE);
+        return set.any();
+    }
+
+    /** Takes this player's arrows away. */
+    public static void clear(Player player) {
+        if (player == null) {
+            return;
+        }
+        Crumbs set = CRUMBS.remove(player.getUniqueId());
+        if (set != null) {
+            set.removeAll();
+        }
+    }
+
+    /** Takes every arrow away (plugin shutdown). */
+    public static void clearAll() {
+        for (Crumbs set : CRUMBS.values()) {
+            set.removeAll();
+        }
+        CRUMBS.clear();
+    }
+
+    private static int segmentAt(double[] cumulative, double s) {
+        for (int i = 0; i < cumulative.length - 2; i++) {
+            if (s <= cumulative[i + 1]) {
+                return i;
+            }
+        }
+        return cumulative.length - 2;
+    }
+
+    /** Radians for {@code Matrix4f.rotateY}: local +Z turned onto the walking direction. */
+    private static float heading(List<double[]> route, int seg) {
+        for (int j = seg; j < route.size() - 1; j++) {
+            double dx = route.get(j + 1)[0] - route.get(j)[0];
+            double dz = route.get(j + 1)[1] - route.get(j)[1];
+            if (dx * dx + dz * dz > 1.0e-4) {
+                return (float) Math.atan2(dx, dz);
+            }
+        }
+        return 0f;
+    }
+
+    /**
+     * The top of the walkable ground at (x, z) nearest to height {@code near}: steps, slabs, paths and bridge decks
+     * count, plants do not. NaN when the chunk is not loaded or nothing is there.
+     */
+    private static double groundTop(World world, double x, double z, double near) {
+        int bx = (int) Math.floor(x);
+        int bz = (int) Math.floor(z);
+        if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
+            return Double.NaN;
+        }
+        int start = (int) Math.floor(near) + 3;
+        for (int y = start; y >= start - 9; y--) {
+            Block below = world.getBlockAt(bx, y - 1, bz);
+            if (below.isPassable() || below.isLiquid()) {
+                continue;
+            }
+            if (!world.getBlockAt(bx, y, bz).isPassable()) {
+                continue;
+            }
+            double top = below.getBoundingBox().getMaxY();
+            return top > below.getY() ? top : y;
+        }
+        return Double.NaN;
+    }
+
+    /** One arm of a flat chevron pointing along {@code heading}: matrix only, no decomposition. */
+    private static Matrix4f armMatrix(float heading, int side, float scale) {
+        float sweep = (float) Math.PI + side * ARM_SPREAD;
+        return new Matrix4f()
+                .rotateY(heading)
+                .scale(scale, 1.0f, scale)
+                .translate(0.0f, 0.0f, TIP_Z)
+                .rotateY(sweep)
+                .translate(-ARM_W * 0.5f, 0.0f, 0.0f)
+                .scale(ARM_W, ARM_H, ARM_L);
+    }
+
+    /** One player's pool: {@code COUNT} pairs of arm displays. */
+    private static final class Crumbs {
+        private final BlockDisplay[][] arms = new BlockDisplay[COUNT][];
+        private final float[] headings = new float[COUNT];
+        private String key;
+        private long firstSlot = Long.MIN_VALUE;
+
+        boolean placedFor(String wanted, long slot, World world) {
+            if (slot != firstSlot || wanted == null || !wanted.equals(key)) {
+                return false;
+            }
+            for (BlockDisplay[] pair : arms) {
+                if (pair != null && (pair[0] == null || !pair[0].isValid() || pair[1] == null || !pair[1].isValid()
+                        || pair[0].getWorld() != world)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        boolean has(int i) {
+            BlockDisplay[] pair = arms[i];
+            return pair != null && pair[0] != null && pair[0].isValid();
+        }
+
+        boolean any() {
+            for (int i = 0; i < COUNT; i++) {
+                if (has(i)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void place(Plugin plugin, Player viewer, int i, Location at, float heading) {
+            headings[i] = heading;
+            BlockDisplay[] pair = arms[i];
+            if (pair == null || pair[0] == null || !pair[0].isValid() || pair[1] == null || !pair[1].isValid()
+                    || pair[0].getWorld() != at.getWorld()) {
+                clear(i);
+                arms[i] = new BlockDisplay[] {spawnArm(plugin, viewer, at, heading, -1), spawnArm(plugin, viewer, at, heading, 1)};
+                return;
+            }
+            for (int side = 0; side < 2; side++) {
+                BlockDisplay arm = pair[side];
+                arm.teleport(at);
+                arm.setInterpolationDuration(0);
+                arm.setTransformationMatrix(armMatrix(heading, side == 0 ? -1 : 1, 1.0f));
+            }
+        }
+
+        void pulse(int i, float scale) {
+            if (i < 0 || i >= COUNT || !has(i)) {
+                return;
+            }
+            BlockDisplay[] pair = arms[i];
+            for (int side = 0; side < 2; side++) {
+                BlockDisplay arm = pair[side];
+                if (arm == null || !arm.isValid()) {
+                    continue;
+                }
+                arm.setInterpolationDelay(0);
+                arm.setInterpolationDuration(PULSE_TICKS);
+                arm.setTransformationMatrix(armMatrix(headings[i], side == 0 ? -1 : 1, scale));
+            }
+        }
+
+        void clear(int i) {
+            BlockDisplay[] pair = arms[i];
+            if (pair != null) {
+                for (BlockDisplay arm : pair) {
+                    if (arm != null && arm.isValid()) {
+                        arm.remove();
+                    }
+                }
+            }
+            arms[i] = null;
+        }
+
+        void removeAll() {
+            for (int i = 0; i < COUNT; i++) {
+                clear(i);
+            }
+        }
+
+        private static BlockDisplay spawnArm(Plugin plugin, Player viewer, Location at, float heading, int side) {
+            World world = at.getWorld();
+            if (world == null) {
+                return null;
+            }
+            BlockDisplay arm = world.spawn(at, BlockDisplay.class, display -> {
+                display.setPersistent(false);
+                display.setVisibleByDefault(false);
+                display.setInvulnerable(true);
+                display.setGravity(false);
+                display.setBlock(PAINT);
+                display.setBrightness(new Display.Brightness(12, 15));
+                display.setShadowRadius(0f);
+                display.setTransformationMatrix(armMatrix(heading, side, 1.0f));
+                display.addScoreboardTag(TAG);
+            });
+            viewer.showEntity(plugin, arm);
+            return arm;
+        }
+    }
+}

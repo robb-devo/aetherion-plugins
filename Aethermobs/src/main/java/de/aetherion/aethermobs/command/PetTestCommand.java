@@ -94,6 +94,23 @@ public class PetTestCommand implements CommandExecutor {
         }
 
         if (args.length > 0
+                && args[0].equalsIgnoreCase("pose")) {
+
+            pose(player, args);
+            return true;
+        }
+
+        if (args.length > 1
+                && args[0].equalsIgnoreCase("equip")) {
+            // puts the pet into the collection and sends it out: to watch a body follow, fly or swim
+            boolean ok = plugin.getPetRegistry().get(args[1].toLowerCase(Locale.ROOT)) != null
+                    && plugin.equipDevPet(player, args[1].toLowerCase(Locale.ROOT));
+            player.sendMessage(ok ? "§a✦ §f" + args[1] + " §7walks with you."
+                    : "§cUnknown pet id §f" + args[1]);
+            return true;
+        }
+
+        if (args.length > 0
                 && args[0].equalsIgnoreCase("spawn")) {
 
             spawnBody(player, args);
@@ -215,6 +232,57 @@ public class PetTestCommand implements CommandExecutor {
         player.sendMessage("§d✦ §f" + definition.getDisplayName() + " §8· §7" + pet.getRarity()
                 + " §8· §b" + PetBodies.skeletonOf(definition)
                 + (body == null ? " §c(skull fallback)" : " §8· §7" + body.rig().partCount() + " parts"));
+    }
+
+    /**
+     * /pet pose <id> [rarity] [shiny]: one pet three blocks ahead that stands still and faces you (it is held like
+     * a pet inside a catch, so it neither wanders nor can be caught). For looking at a body and for pictures.
+     */
+    private void pose(Player player, String[] args) {
+        if (args.length < 2) {
+            player.sendMessage("§7/pet pose <id> [common..mythic|aethered] [shiny]");
+            return;
+        }
+        PetDefinition definition = plugin.getPetRegistry().get(args[1].toLowerCase(Locale.ROOT));
+        if (definition == null) {
+            player.sendMessage("§cUnknown pet id §f" + args[1]);
+            return;
+        }
+        PetInstance pet = plugin.getPetGenerator().generate(definition);
+        for (int i = 2; i < args.length; i++) {
+            if (args[i].equalsIgnoreCase("shiny")) {
+                pet.setVariant(PetVariant.SHINY);
+                continue;
+            }
+            try {
+                pet.setRarity(Rarity.valueOf(args[i].toUpperCase(Locale.ROOT)));
+            } catch (IllegalArgumentException ignored) {
+                player.sendMessage("§7Unknown rarity, keeping §f" + pet.getRarity());
+            }
+        }
+        Location ahead = player.getLocation().clone();
+        org.bukkit.util.Vector dir = ahead.getDirection().setY(0.0);
+        if (dir.lengthSquared() < 0.01) {
+            dir = new org.bukkit.util.Vector(0, 0, 1);
+        }
+        // flyers and swimmers carry their body centre on the anchor: lift them to chest height
+        boolean grounded = PetBodies.skeletonOf(definition).grounded();
+        ahead.add(dir.normalize().multiply(3.0)).add(0.0, grounded ? 0.05 : 1.0, 0.0);
+        ahead.setYaw(player.getLocation().getYaw() + 180f);
+        ahead.setPitch(0f);
+        PetEntity entity = new PetEntity(pet);
+        entity.startCatching();
+        entity.spawn(ahead, true);
+        if (!entity.isSpawned()) {
+            player.sendMessage("§cCould not place it here.");
+            return;
+        }
+        plugin.getPetSpawnManager().registerTestPet(entity);
+        PetBody body = entity.getBody();
+        player.sendMessage("§d✦ §f" + definition.getDisplayName() + " §8· §7" + pet.getRarity()
+                + (pet.getVariant() == PetVariant.SHINY ? " §e✨" : "") + " §8· §b" + PetBodies.skeletonOf(definition)
+                + (body == null ? " §c(skull fallback)" : " §8· §7" + body.rig().partCount() + " parts")
+                + (de.aetherion.aethermobs.pet.body.ForgedBodies.has(definition.getId()) ? " §8· §amodelled" : " §8· §7boxes"));
     }
 
     /** /pet parade [skeleton] — the whole catalog (or one skeleton) on a grid in front of you. */

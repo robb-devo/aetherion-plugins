@@ -1,0 +1,1 @@
+{"textures":{"0":"aetherion:item/pet/butterfly","particle":"aetherion:item/pet/butterfly"},"elements":[{"from":[-0.64,8,0.72],"to":[8,8,9.82],"faces":{"up":{"uv":[5.75,4,8,6.5],"texture":"#0"},"down":{"uv":[8.5,4,10.75,6.5],"texture":"#0"}}}]}

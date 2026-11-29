@@ -14,7 +14,7 @@ G = L.BELL_Y                      # ground block of the summit
 TX, TZ = L.BELL[0] - 4, L.BELL[1] - 1     # centre of the belfry
 LX, LZ = L.BELL[0] + 8, L.BELL[1]         # centre of the Landing, at the head of the steps
 STEP_TOP_X = -45                  # first stair of the Bell Steps
-STEPS = 14
+STEPS = 14                        # how many stairs; prepare() sets it so the flight ends level with the trail
 
 STONE = Mix([("cobblestone", 4), ("andesite", 3), ("stone_bricks", 2), ("mossy_cobblestone", 1.2),
              ("cracked_stone_bricks", 0.8)], scale=2.6, seed=301)
@@ -33,8 +33,27 @@ def step_y(x):
     return G - (x - STEP_TOP_X)
 
 
+def _trail_level(t):
+    """Height of the lesson trail where it leaves the foot of the steps (None when there is no trail yet)."""
+    line = getattr(t, "path_lines", {}).get("bell_down")
+    if not line:
+        return None
+    for (x, z) in line:
+        if x >= STEP_TOP_X + 21:
+            lv = int(t.path_level[int(math.floor(z)) - L.Z0, int(math.floor(x)) - L.X0])
+            if lv > 0:
+                return lv
+    return None
+
+
 def prepare(t):
     import sites
+    global STEPS
+    # The flight used to stop four blocks above the trail: it now runs down until its foot is level with the way
+    # that leads on (one stair per block of height, whatever the hill turns out to be).
+    level = _trail_level(t)
+    if level is not None:
+        STEPS = max(10, min(26, G - level))
     z0 = L.STEPS_Z
     for x in range(STEP_TOP_X - 5, STEP_TOP_X + STEPS + 4):
         for z in range(z0 - 3, z0 + 4):

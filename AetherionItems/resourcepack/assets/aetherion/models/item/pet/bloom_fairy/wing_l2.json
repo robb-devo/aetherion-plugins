@@ -1,0 +1,1 @@
+{"textures":{"0":"aetherion:item/pet/bloom_fairy","particle":"aetherion:item/pet/bloom_fairy"},"elements":[{"from":[8,6.5375,7.98],"to":[13.6,12.3875,8],"faces":{"south":{"uv":[3.125,1.5,3.875,2.25],"texture":"#0"},"north":{"uv":[2.125,1.5,2.875,2.25],"texture":"#0"}},"rotation":{"origin":[8,8,8],"axis":"z","angle":-22.5}}]}

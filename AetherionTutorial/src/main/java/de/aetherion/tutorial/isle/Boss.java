@@ -6,6 +6,7 @@ import de.aetherion.bossengine.combat.Parries;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.CoinAccess;
+import de.aetherion.core.api.Vfx;
 import de.aetherion.tutorial.TutorialPlugin;
 import de.aetherion.tutorial.Txt;
 
@@ -41,6 +42,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -57,16 +59,26 @@ import java.util.concurrent.ThreadLocalRandom;
  * Old Clanger: the hermit crab who wears the harbour bell. The last lesson, and the first boss.
  *
  * <p>He fights in the language Hilde's golem taught a minute ago: a yellow "!" is a claw jab (parry it and he lands
- * on his back), a red "!!" is the bell coming down (roll out of it and he sits there dizzy). Every hit on him rings.
- * Nobody loses to him: knock a player down and he waits, bell shut, until they are on their feet again; each time
- * he waits he also slows down a little. Beaten, he gives the bell back and walks it home.
+ * on his back), a red "!!" is the bell coming down (roll through it and he sits there dizzy). Every hit on him rings.
+ *
+ * <p>The fight is the test of the drill, one lesson per third of his health (Robb, 2026-11-28: more of a test,
+ * not hard). First he only jabs: the way in is a parry. Then he only jumps: the way in is a roll. In the last
+ * third he does both, faster. While he is up the bell takes nearly all of a blow, and his health stops at the end
+ * of each third until he has shut himself in and come out again, so nobody gets past a lesson without doing it
+ * once. Nobody loses to him either: knock a player down and he waits, bell shut, until they are on their feet
+ * again; whoever keeps missing a move gets more time for it, and after a few misses he tires and leaves an
+ * opening anyway. Beaten, he gives the bell back and walks it home.
  *
  * <p>The fight is one player's own. His body is shown to that player only, other players are hidden from them
  * while it lasts, and his hits go through {@link BossHits}, so parry and roll work exactly as on any boss.
  */
 final class Boss implements Listener {
 
-    private static final double MAX_HP = 200.0;
+    private static final double MAX_HP = 240.0;
+    /** His health at the end of the first and of the second third (see {@link Fight#floor}). */
+    private static final double[] FLOOR = {MAX_HP * 0.62, MAX_HP * 0.28, 0.0};
+    /** Misses in one third after which a failed move still leaves a short opening. */
+    private static final int TIRED_AFTER = 4;
     /** While he is up, the bell takes almost all of a blow: only on his back or dizzy is he really open. */
     private static final double GUARDED = 0.10;
     private static final double WAKE_RANGE = 8.5;
@@ -78,16 +90,21 @@ final class Boss implements Listener {
     private static final Particle.DustOptions SLAM_RED = new Particle.DustOptions(Color.fromRGB(0xFF5A4A), 1.5f);
     private static final Particle.DustOptions SLAM_WHITE = new Particle.DustOptions(Color.fromRGB(0xFFFFFF), 1.5f);
     private static final Particle.DustOptions SPARK = new Particle.DustOptions(Color.fromRGB(0xFFD86A), 1.1f);
+    private static final Color C_RED = Color.fromRGB(0xFF5A4A);
+    private static final Color C_WHITE = Color.fromRGB(0xFFFFFF);
+    private static final Color C_GOLD = Color.fromRGB(0xFFD86A);
+    private static final Color C_SAND = Color.fromRGB(0xE6D7A8);
     private static final Key COMBAT_FONT = Key.key("aetherion", "combat");
 
-    private enum Mode { ASLEEP, WAKING, IDLE, JAB_WINDUP, JAB_RECOVER, SLAM_UP, SLAM_DOWN, DIZZY, REELING, BREATHER, YIELD, GONE }
+    private enum Mode { ASLEEP, WAKING, IDLE, JAB_WINDUP, JAB_RECOVER, SLAM_UP, SLAM_DOWN, DIZZY, REELING, GLOAT, SHIFT, BREATHER, YIELD, GONE }
 
     private enum Move { JAB, SLAM }
 
+    /** What he does in each third: the claw, the bell, everything at once. */
     private static final Move[][] PATTERN = {
-            {Move.JAB, Move.JAB, Move.SLAM},
-            {Move.JAB, Move.SLAM, Move.JAB, Move.JAB, Move.SLAM},
-            {Move.SLAM, Move.JAB, Move.SLAM, Move.SLAM, Move.JAB}
+            {Move.JAB},
+            {Move.SLAM},
+            {Move.JAB, Move.SLAM, Move.JAB, Move.JAB, Move.SLAM}
     };
 
     private final class Fight {
@@ -117,6 +134,13 @@ final class Boss implements Listener {
         boolean taughtParry;
         boolean taughtRoll;
         int blunted;
+        /** Which third of the fight he is in (0 the claw, 1 the bell, 2 both). */
+        int stage;
+        /** Moves the player missed in this third. */
+        int fumbles;
+        int parries;
+        int rolls;
+        int finishers;
 
         Fight(Player player, Session session, Location anchor) {
             this.player = player;
@@ -125,8 +149,12 @@ final class Boss implements Listener {
         }
 
         int phase() {
-            double share = hp / MAX_HP;
-            return share > 0.62 ? 0 : share > 0.28 ? 1 : 2;
+            return stage;
+        }
+
+        /** His health cannot fall below this in the third he is in: the next one begins there. */
+        double floor() {
+            return FLOOR[Math.max(0, Math.min(2, stage))];
         }
 
         void mode(Mode next, int ticks) {
@@ -177,6 +205,33 @@ final class Boss implements Listener {
         return fight != null && fight.mode != Mode.ASLEEP && fight.mode != Mode.GONE && fight.mode != Mode.YIELD;
     }
 
+    /** He is on the Flat for this player (asleep, fighting or giving up). */
+    boolean has(Player player) {
+        return player != null && fights.containsKey(player.getUniqueId());
+    }
+
+    /** The combat kit saw three full swings in a row land on him. */
+    void finisher(Player player) {
+        Fight f = player == null ? null : fights.get(player.getUniqueId());
+        if (f == null || !fighting(player)) {
+            return;
+        }
+        f.finishers++;
+        if (open(f)) {
+            Location at = spot(f).add(0, 1.6, 0);
+            player.playSound(at, Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 2.2f, 1.6f);
+            f.pose.ring = 1.0;
+            if (Vfx.active()) {
+                Vfx.only(player, () -> {
+                    Vfx.burst(at, C_GOLD, 2.6, 10);
+                    Vfx.ring(spot(f).add(0, 0.1, 0), C_GOLD, 3.2, 12);
+                });
+            }
+            Txt.actionBar(player, Txt.t(player, "§6§lFULL SWINGS §7· three in a row: that is how it is done",
+                    "§6§lVOLLE SCHLÄGE §7· drei am Stück: So macht man das"));
+        }
+    }
+
     /** The player stepped onto the Flat: the bell lies there, asleep, until they come close. */
     void begin(Player player, Session session) {
         if (fights.containsKey(player.getUniqueId())) {
@@ -196,7 +251,9 @@ final class Boss implements Listener {
             fight.pose.z = centre.getZ();
             fight.pose.yaw = yawTo(centre, player.getLocation());
             fight.pose.tuck = 1.0;
-            fight.hp = session.bossHp > 0.0 ? session.bossHp : MAX_HP;
+            fight.hp = session.bossHp > 0.0 ? Math.min(MAX_HP, session.bossHp) : MAX_HP;
+            // bruises from an earlier try: he picks the fight up in the third they left him in
+            fight.stage = fight.hp > FLOOR[0] ? 0 : fight.hp > FLOOR[1] ? 1 : 2;
             fight.body = hitbox(fight, centre);
         } catch (LinkageError | RuntimeException ex) {
             plugin.getLogger().warning("Old Clanger could not be put up (" + ex + "): the boss is skipped.");
@@ -391,6 +448,8 @@ final class Boss implements Listener {
             case SLAM_DOWN -> slamDown(f);
             case DIZZY -> dizzy(f);
             case REELING -> reeling(f);
+            case GLOAT -> gloating(f);
+            case SHIFT -> shifting(f);
             case BREATHER -> resting(f);
             case YIELD -> walkHome(f, centre);
             default -> {
@@ -413,7 +472,8 @@ final class Boss implements Listener {
             }
             // asleep he can be knocked on (that wakes him); in the air, shut in or giving up nothing reaches him
             boolean open = f.mode == Mode.ASLEEP || f.mode == Mode.IDLE || f.mode == Mode.JAB_WINDUP
-                    || f.mode == Mode.JAB_RECOVER || f.mode == Mode.DIZZY || f.mode == Mode.REELING;
+                    || f.mode == Mode.JAB_RECOVER || f.mode == Mode.DIZZY || f.mode == Mode.REELING
+                    || f.mode == Mode.GLOAT;
             if (f.body.isInvulnerable() == open) {
                 f.body.setInvulnerable(!open);
             }
@@ -493,14 +553,35 @@ final class Boss implements Listener {
                     Title.Times.times(Ticks.duration(6), Ticks.duration(34), Ticks.duration(10))));
         }
         if (t >= f.length) {
-            f.bar = BossBar.bossBar(Txt.legacy(BarChrome.legacy(BarChrome.Family.BOSS, BarChrome.Icon.CROWN, "§6Old Clanger")),
-                    (float) (f.hp / MAX_HP), BossBar.Color.YELLOW, BossBar.Overlay.NOTCHED_20);
+            f.bar = BossBar.bossBar(barTitle(p, f.stage), (float) (f.hp / MAX_HP),
+                    f.stage >= 2 ? BossBar.Color.RED : BossBar.Color.YELLOW, BossBar.Overlay.NOTCHED_20);
             p.showBossBar(f.bar);
             f.rest = 26;
             f.mode(Mode.IDLE, 0);
-            Txt.actionBar(p, Txt.t(p, "§eYellow !§7 = parry with §fF§8   ·   §cRed !!§7 = roll with §fSneak + Jump",
-                    "§eGelbes !§7 = parieren mit §fF§8   ·   §cRotes !!§7 = rollen mit §fSchleichen + Springen"));
+            Txt.actionBar(p, lesson(p, f.stage));
         }
+    }
+
+    /** His name on the bar, and what this third of the fight asks for. */
+    private static Component barTitle(Player p, int stage) {
+        String ask = switch (stage) {
+            case 0 -> Txt.t(p, "§eparry the claw", "§epariere die Schere");
+            case 1 -> Txt.t(p, "§croll through the bell", "§croll durch die Glocke");
+            default -> Txt.t(p, "§feverything at once", "§falles auf einmal");
+        };
+        return Txt.legacy(BarChrome.legacy(BarChrome.Family.BOSS, BarChrome.Icon.CROWN, "§6Old Clanger §8· " + ask));
+    }
+
+    /** The one line that says how this third is done. */
+    private static String lesson(Player p, int stage) {
+        return switch (stage) {
+            case 0 -> Txt.t(p, "§eYellow !§7: press §fF §7when it turns white. Then he is on his back",
+                    "§eGelbes !§7: drück §fF§7, wenn es weiß wird. Dann liegt er auf dem Rücken");
+            case 1 -> Txt.t(p, "§cRed !!§7: hold §fSneak§7, §fJump §7when it turns white. Then he is dizzy",
+                    "§cRotes !!§7: §fSchleichen §7halten, §fspringen§7, wenn es weiß wird. Dann ist er benommen");
+            default -> Txt.t(p, "§eYellow !§7 = §fF§8   ·   §cRed !!§7 = §fSneak + Jump",
+                    "§eGelbes !§7 = §fF§8   ·   §cRotes !!§7 = §fSchleichen + Springen");
+        };
     }
 
     // ------------------------------------------------------------------ circling
@@ -614,9 +695,50 @@ final class Boss implements Listener {
             if (downed) {
                 return;
             }
-            recover = Parries.avoided(p) ? 22 : 30;
+            if (Parries.avoided(p)) {
+                recover = 22;
+            } else {
+                // the claw landed: that was the moment for F
+                if (fumble(f, Move.JAB)) {
+                    overreach(f);
+                    return;
+                }
+                recover = 30;
+            }
         }
         f.mode(Mode.JAB_RECOVER, recover);
+    }
+
+    /**
+     * The player missed the move this attack asks for. They get a little more time for the next one, the line
+     * that says how it goes, and after a few misses in the same third an opening anyway.
+     *
+     * @return true when he is tired enough to leave that opening now
+     */
+    private boolean fumble(Fight f, Move move) {
+        Player p = f.player;
+        f.fumbles++;
+        if (f.fumbles % 2 == 0) {
+            f.mercy = Math.min(3, f.mercy + 1);
+        }
+        Txt.actionBar(p, move == Move.JAB
+                ? Txt.t(p, "§eYellow !§7: wait for it to turn §fwhite§7, then press §fF",
+                "§eGelbes !§7: warte, bis es §fweiß §7wird, dann drück §fF")
+                : Txt.t(p, "§cRed !!§7: hold §fSneak§7, then §fJump §7when it turns white. Roll §fthrough §7it",
+                "§cRotes !!§7: §fSchleichen §7halten, dann §fspringen§7, wenn es weiß wird. Roll §fhindurch"));
+        return f.fumbles >= TIRED_AFTER;
+    }
+
+    /** He has jabbed so often that he trips over his own claw: a short opening for whoever could not parry. */
+    private void overreach(Fight f) {
+        Player p = f.player;
+        f.fumbles = Math.max(0, TIRED_AFTER - 2);
+        f.mode(Mode.REELING, 44 + f.mercy * 6);
+        p.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 1.6f, 1.1f);
+        p.playSound(spot(f), Sound.ENTITY_TURTLE_EGG_CRACK, SoundCategory.HOSTILE, 1.0f, 0.8f);
+        f.pose.ring = 1.0;
+        Txt.actionBar(p, Txt.t(p, "§6He trips over his own claw: §fhit him now§7. Next time: §fF §7on the white !",
+                "§6Er stolpert über die eigene Schere: §fjetzt draufhauen§7. Nächstes Mal: §fF §7beim weißen !"));
     }
 
     private void jabRecover(Fight f) {
@@ -639,8 +761,18 @@ final class Boss implements Listener {
         p.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 2.0f, 1.3f);
         p.playSound(spot(f), Sound.ITEM_SHIELD_BREAK, SoundCategory.HOSTILE, 0.9f, 0.7f);
         f.pose.ring = 1.0;
+        f.parries++;
+        f.fumbles = 0;
+        Location claw = spot(f).add(-Math.sin(Math.toRadians(f.pose.yaw)) * 1.8, 1.5, Math.cos(Math.toRadians(f.pose.yaw)) * 1.8);
+        if (Vfx.active()) {
+            Vfx.only(p, () -> {
+                Vfx.burst(claw, C_GOLD, 2.2, 9);
+                Vfx.ring(spot(f).add(0, 0.1, 0), C_GOLD, 2.6, 10);
+            });
+        }
         screenGlyph(p, finisherGlyph, 0, 6, 8);
-        Txt.actionBar(p, Txt.t(p, "§6§lPARRIED §7· he is on his back: §fhit him now", "§6§lPARIERT §7· er liegt auf dem Rücken: §fjetzt draufhauen"));
+        Txt.actionBar(p, Txt.t(p, "§6§lPARRIED §7· he is on his back: §fhit him now, full swings",
+                "§6§lPARIERT §7· er liegt auf dem Rücken: §fjetzt draufhauen, volle Schläge"));
     }
 
     private void reeling(Fight f) {
@@ -715,9 +847,16 @@ final class Boss implements Listener {
             p.playSound(spot(f), Sound.BLOCK_NOTE_BLOCK_PLING, SoundCategory.HOSTILE, 1.5f, 0.7f);
             p.playSound(spot(f), Sound.ITEM_TRIDENT_RETURN, SoundCategory.HOSTILE, 1.3f, 1.4f);
         }
-        if (f.t % 2 == 0) {
+        double fill = SLAM_RADIUS * Math.min(1.0, f.t / (double) f.length);
+        if (Vfx.active()) {
+            // one ring and one growing disc that hang under him and move with him (shown to this player only)
+            Location edge = new Location(isle.world(), f.slamX, pose.y + 0.12, f.slamZ);
+            Vfx.only(p, () -> {
+                Vfx.mark("clanger-edge", edge, beat ? C_WHITE : C_RED, SLAM_RADIUS, false);
+                Vfx.mark("clanger-fill", edge, C_RED, Math.max(0.4, fill), true);
+            });
+        } else if (f.t % 2 == 0) {
             ring(p, f.slamX, pose.y + 0.12, f.slamZ, SLAM_RADIUS, 40, beat ? SLAM_WHITE : SLAM_RED);
-            double fill = SLAM_RADIUS * Math.min(1.0, f.t / (double) f.length);
             ring(p, f.slamX, pose.y + 0.12, f.slamZ, fill, 18, SLAM_RED);
         }
         int every = left > 14 ? 6 : left > 7 ? 4 : 2;
@@ -747,10 +886,19 @@ final class Boss implements Listener {
         p.playSound(ground, Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 3.0f, 0.5f);
         p.playSound(ground, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.HOSTILE, 0.7f, 0.7f);
         p.playSound(ground, Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 1.4f, 0.6f);
-        for (int i = 0; i < 3; i++) {
-            ring(p, f.slamX, pose.y + 0.15 + i * 0.1, f.slamZ, SLAM_RADIUS - i * 1.2, 36, SLAM_WHITE);
+        if (Vfx.active()) {
+            Vfx.only(p, () -> {
+                Vfx.wave(ground.clone().add(0, 0.12, 0), C_WHITE, SLAM_RADIUS + 0.8, 12);
+                Vfx.ring(ground.clone().add(0, 0.14, 0), C_RED, SLAM_RADIUS, 9);
+                Vfx.burst(ground.clone().add(0, 0.7, 0), C_SAND, 3.4, 10);
+                Vfx.chips(ground.clone().add(0, 0.3, 0), Material.SAND.createBlockData(), 12, 1.5);
+            });
+        } else {
+            for (int i = 0; i < 3; i++) {
+                ring(p, f.slamX, pose.y + 0.15 + i * 0.1, f.slamZ, SLAM_RADIUS - i * 1.2, 36, SLAM_WHITE);
+            }
+            p.spawnParticle(Particle.BLOCK, ground.clone().add(0, 0.2, 0), 60, 1.6, 0.2, 1.6, 0.0, Material.SAND.createBlockData());
         }
-        p.spawnParticle(Particle.BLOCK, ground.clone().add(0, 0.2, 0), 60, 1.6, 0.2, 1.6, 0.0, Material.SAND.createBlockData());
         Location at = p.getLocation();
         boolean under = Math.hypot(at.getX() - f.slamX, at.getZ() - f.slamZ) <= SLAM_RADIUS
                 && at.getY() - pose.y < 2.4 && alive(p);
@@ -765,11 +913,104 @@ final class Boss implements Listener {
         }
         int phase = f.phase();
         boolean rolled = under && Parries.avoided(p);
-        int ticks = (phase == 0 ? 66 : phase == 1 ? 54 : 46) + f.mercy * 10 + (rolled ? 8 : 0);
-        f.mode(Mode.DIZZY, ticks);
-        if (rolled || !under) {
-            Txt.actionBar(p, Txt.t(p, "§6§lDIZZY §7· the bell is still ringing in his head: §fhit him now",
-                    "§6§lBENOMMEN §7· ihm dröhnt die eigene Glocke: §fjetzt draufhauen"));
+        if (rolled) {
+            // through the middle of it: the bell rings in his own head, and for a good while
+            f.rolls++;
+            f.fumbles = 0;
+            f.mode(Mode.DIZZY, (phase == 0 ? 70 : phase == 1 ? 66 : 52) + f.mercy * 10);
+            Txt.actionBar(p, Txt.t(p, "§6§lROLLED THROUGH §7· the bell is still ringing in his head: §fhit him now",
+                    "§6§lDURCHGEROLLT §7· ihm dröhnt die eigene Glocke: §fjetzt draufhauen"));
+            return;
+        }
+        if (!under) {
+            // out of the ring in time, on foot: he shakes it off quickly
+            f.mode(Mode.DIZZY, 30 + f.mercy * 6);
+            Txt.actionBar(p, Txt.t(p, "§6Missed you §7· a short breath for him: §fhit him now§7. Rolling §fthrough §7it stuns him longer",
+                    "§6Verfehlt §7· er schüttelt sich kurz: §fjetzt draufhauen§7. §fHindurch§7rollen betäubt ihn länger"));
+            return;
+        }
+        // it landed on the player: that was the moment for Sneak + Jump
+        if (fumble(f, Move.SLAM)) {
+            f.fumbles = Math.max(0, TIRED_AFTER - 2);
+            f.mode(Mode.DIZZY, 40 + f.mercy * 6);
+            Txt.actionBar(p, Txt.t(p, "§6He rang his own head: §fhit him now§7. Next time: §fSneak + Jump §7on the white !!",
+                    "§6Er hat sich selbst geläutet: §fjetzt draufhauen§7. Nächstes Mal: §fSchleichen + Springen §7beim weißen !!"));
+            return;
+        }
+        f.mode(Mode.GLOAT, 26);
+    }
+
+    /** The bell came down on the player: he sits there a moment, pleased with himself, and is no softer for it. */
+    private void gloating(Fight f) {
+        ClangerRig.Pose pose = f.pose;
+        pose.tuck = Math.max(0.0, pose.tuck - 0.2);
+        pose.wobble = Math.sin(f.t * 0.9) * 3.0;
+        pose.eyes = 1.4;
+        if (f.t == 6 || f.t == 14) {
+            f.player.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 1.0f, f.t == 6 ? 1.5f : 1.7f);
+            pose.ring = 1.0;
+        }
+        if (f.t >= f.length) {
+            pose.wobble = 0.0;
+            f.rest = 16 + f.mercy * 6;
+            f.mode(Mode.IDLE, 0);
+        }
+    }
+
+    /**
+     * One third is done: he shuts himself in the bell, rings with rage, and comes out with the next thing. Nothing
+     * reaches him meanwhile, so the player has a breath to read what comes now.
+     */
+    private void shift(Fight f) {
+        Player p = f.player;
+        clearTell(f);
+        f.stage = Math.min(2, f.stage + 1);
+        f.fumbles = 0;
+        f.kite = 0;
+        f.moves = 0;
+        f.mode(Mode.SHIFT, 56);
+        p.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 2.4f, 0.6f);
+        p.playSound(spot(f), Sound.ENTITY_RAVAGER_ROAR, SoundCategory.HOSTILE, 0.45f, 1.5f);
+        if (f.bar != null) {
+            f.bar.name(barTitle(p, f.stage));
+            f.bar.color(f.stage >= 2 ? BossBar.Color.RED : BossBar.Color.YELLOW);
+        }
+    }
+
+    private void shifting(Fight f) {
+        ClangerRig.Pose pose = f.pose;
+        Player p = f.player;
+        int t = f.t;
+        pose.tuck = Math.min(1.0, pose.tuck + 0.2);
+        pose.lift = Math.max(0.0, pose.lift - 0.5);
+        pose.tilt = Math.max(0.0, pose.tilt - 6.0);
+        pose.rear = 0.0;
+        pose.thrust = 0.0;
+        pose.spin = 0.0;
+        pose.dizzy = false;
+        pose.eyes = 0.1;
+        pose.wobble = t < 36 ? Math.sin(t * 1.4) * 5.5 : 0.0;
+        if (t == 4 || t == 16 || t == 28) {
+            pose.ring = 1.0;
+            p.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 1.6f, 0.7f + t * 0.01f);
+            if (Vfx.active()) {
+                Location ground = spot(f).add(0, 0.1, 0);
+                Vfx.only(p, () -> Vfx.wave(ground, f.stage >= 2 ? C_RED : C_GOLD, 6.0, 14));
+            }
+        }
+        if (t == 10) {
+            String sub = f.stage == 1
+                    ? Txt.t(p, "§7Now he jumps: §croll!", "§7Jetzt springt er: §crollen!")
+                    : Txt.t(p, "§7Everything at once!", "§7Jetzt alles auf einmal!");
+            p.showTitle(Title.title(Component.empty(), Txt.legacy(sub),
+                    Title.Times.times(Ticks.duration(4), Ticks.duration(38), Ticks.duration(10))));
+            Txt.actionBar(p, lesson(p, f.stage));
+        }
+        if (t >= f.length) {
+            f.rest = 18;
+            f.mode(Mode.IDLE, 0);
+            p.playSound(spot(f), Sound.BLOCK_BONE_BLOCK_HIT, SoundCategory.HOSTILE, 1.0f, 0.9f);
+            Txt.actionBar(p, lesson(p, f.stage));
         }
     }
 
@@ -867,27 +1108,50 @@ final class Boss implements Listener {
         if (dealt <= 0.0) {
             return;
         }
-        f.hp = Math.max(0.0, f.hp - dealt);
+        double floor = f.floor();
+        f.hp = Math.max(floor, f.hp - dealt);
         f.pose.ring = 1.0;
         Location at = spot(f).add(0, 1.6, 0);
         if (open(f)) {
             float pitch = 0.95f + ThreadLocalRandom.current().nextFloat() * 0.45f;
             player.playSound(at, Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 1.4f, pitch);
-            player.spawnParticle(Particle.DUST, at, 12, 0.9, 0.7, 0.9, 0.0, SPARK);
-            player.spawnParticle(Particle.CRIT, at, 8, 0.8, 0.6, 0.8, 0.1);
+            if (Vfx.active()) {
+                ThreadLocalRandom rng = ThreadLocalRandom.current();
+                Location glint = at.clone().add(rng.nextDouble(-0.8, 0.8), rng.nextDouble(-0.5, 0.6), rng.nextDouble(-0.8, 0.8));
+                Vfx.only(player, () -> {
+                    Vfx.burst(at, C_GOLD, 1.5, 7);
+                    Vfx.spark(glint, C_WHITE, 0.55);
+                });
+            } else {
+                player.spawnParticle(Particle.DUST, at, 12, 0.9, 0.7, 0.9, 0.0, SPARK);
+                player.spawnParticle(Particle.CRIT, at, 8, 0.8, 0.6, 0.8, 0.1);
+            }
         } else {
             // a dull clonk: the bell took it
             player.playSound(at, Sound.BLOCK_ANVIL_PLACE, SoundCategory.HOSTILE, 0.5f, 0.6f);
             player.playSound(at, Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 0.5f, 0.5f);
+            if (Vfx.active()) {
+                Vfx.only(player, () -> Vfx.spark(at, Vfx.ASH, 0.5));
+            }
             if (f.blunted++ % 4 == 0) {
-                Txt.actionBar(player, Txt.t(player, "§7The bell takes the blow. §eParry §7his claw or §croll §7out of the slam: §fthen §7he is open",
-                        "§7Die Glocke fängt den Schlag ab. §ePariere §7die Schere oder §croll §7aus dem Hieb: §fdann §7ist er offen"));
+                Txt.actionBar(player, f.stage == 0
+                        ? Txt.t(player, "§7The bell takes the blow. §eParry §7his claw (§fF§7): §fthen §7he is open",
+                        "§7Die Glocke fängt den Schlag ab. §ePariere §7die Schere (§fF§7): §fdann §7ist er offen")
+                        : f.stage == 1
+                        ? Txt.t(player, "§7The bell takes the blow. §cRoll §7through his slam (§fSneak + Jump§7): §fthen §7he is open",
+                        "§7Die Glocke fängt den Schlag ab. §cRoll §7durch seinen Hieb (§fSchleichen + Springen§7): §fdann §7ist er offen")
+                        : Txt.t(player, "§7The bell takes the blow. §eParry §7his claw or §croll §7through the slam: §fthen §7he is open",
+                        "§7Die Glocke fängt den Schlag ab. §ePariere §7die Schere oder §croll §7durch den Hieb: §fdann §7ist er offen"));
             }
         }
-        if (f.hp <= 0.0 && f.mode != Mode.YIELD) {
+        if (f.hp > floor || f.mode == Mode.YIELD || f.mode == Mode.SHIFT) {
+            return;
+        }
+        if (f.stage >= 2) {
             giveUp(f);
-        } else if (f.bar != null && f.hp / MAX_HP <= 0.28) {
-            f.bar.color(BossBar.Color.RED);
+        } else {
+            // this third is done: he shuts himself in and comes out with the next thing
+            shift(f);
         }
     }
 
@@ -966,28 +1230,41 @@ final class Boss implements Listener {
             return;
         }
         Location last = spot(f).add(0, 1.0, 0);
-        p.spawnParticle(Particle.CLOUD, last, 24, 0.8, 0.6, 0.8, 0.02);
+        if (Vfx.active()) {
+            Vfx.only(p, () -> {
+                Vfx.mist(last, Vfx.PALE, 2.6, new Vector(0.0, 0.5, 0.0), 30);
+                Vfx.motes(last, C_GOLD, 6, 0.6, new Vector(0.0, 0.9, 0.0), 30);
+            });
+        } else {
+            p.spawnParticle(Particle.CLOUD, last, 24, 0.8, 0.6, 0.8, 0.02);
+        }
         f.mode = Mode.GONE;
         fights.remove(p.getUniqueId());
         end(f);
-        reward(p);
+        reward(p, f);
         isle.director().bossDone(p, f.session);
     }
 
-    private void reward(Player p) {
-        int coins = Math.max(0, plugin.getConfig().getInt("isle.boss-coins", 100));
+    private void reward(Player p, Fight f) {
+        boolean again = f.session.free;
+        int coins = again ? 0 : Math.max(0, plugin.getConfig().getInt("isle.boss-coins", 100));
         CoinAccess purse = AetherServices.coins();
         List<String> lines = new ArrayList<>();
         List<ItemStack> icons = new ArrayList<>();
         lines.add(Txt.t(p, "§7The bell hangs in its frame at the harbour again.", "§7Die Glocke hängt wieder in ihrem Gestell am Hafen."));
         icons.add(new ItemStack(Material.BELL));
-        lines.add(Txt.t(p, "§eParry§7, §croll§7, §ffull swings§7: every fight here is made of these.",
-                "§eParieren§7, §crollen§7, §fvolle Schläge§7: Daraus besteht hier jeder Kampf."));
+        lines.add(Txt.t(p, "§eParried §f" + f.parries + " §8· §cRolled through §f" + f.rolls + " §8· §7Full-swing rows §f" + f.finishers,
+                "§ePariert §f" + f.parries + " §8· §cDurchgerollt §f" + f.rolls + " §8· §7Volle Schlagfolgen §f" + f.finishers));
         icons.add(new ItemStack(Material.IRON_SWORD));
         if (purse != null && coins > 0) {
             purse.add(p, coins);
             lines.add("§6+" + coins + " Coins");
             icons.add(new ItemStack(Material.GOLD_NUGGET));
+        }
+        if (again) {
+            Guide.card(p, Txt.t(p, "ONCE MORE", "NOCH EINMAL"), Txt.t(p, "Old Clanger gives up", "Old Clanger gibt auf"),
+                    lines, icons, null, "§6");
+            return;
         }
         Guide.card(p, Txt.t(p, "YOUR FIRST BOSS", "DEIN ERSTER BOSS"), Txt.t(p, "Old Clanger gives up", "Old Clanger gibt auf"),
                 lines, icons, Txt.t(p, "Next: Captain Wim at the pier", "Als Nächstes: Kapitän Wim am Steg"), "§6");

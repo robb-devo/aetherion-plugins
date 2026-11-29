@@ -76,8 +76,15 @@ STEPS_X_TOP = -50       # first stair block (the summit pad ends at x = -51)
 STEPS_FLIGHTS = 3       # flights of seven steps with a two-block landing between them
 
 # The ways the lessons follow, in order. They get lantern posts; side ways (lighthouse, farm, mill) do not.
-ROUTE = ["bell_down", "to_falls", "falls_west", "to_quarry", "to_forge", "forge_village", "to_yard", "to_flat",
-         "village_harbour", "shore"]
+ROUTE = ["bell_down", "to_falls", "falls_west", "to_quarry", "to_forge", "forge_village", "village_west", "to_farms",
+         "to_yard", "to_flat", "village_harbour", "shore"]
+
+# Hob's lesson field (the wheat by the lane), Wren's fold, and where the first wild pet waits.
+HOB = (-9, 49)
+WHEAT = (-9, 54)
+WREN = (-15, 46)
+PET_BENCH = (-13, 45)
+PET_MEADOW = (-26, 43)
 
 # The lesson trail: one line from the Landing to the ferry, in the order the lessons are walked. Names are ways
 # from PATHS (walked start to end, or end to start with a leading '-'), pairs are single points in between (the
@@ -96,6 +103,13 @@ TRAIL = [
     "to_forge",
     (11, 22), (14, 22),                                 # the forge bridge
     "forge_village",
+    (35, 43),                                           # the village square
+    "village_west", (13, 47),                           # out the west lane, over the plank bridge
+    (9, 47), (-4, 47), (-8, 47),                        # the Downs lane
+    (-9, 48),                                           # Hob, by the gate of his wheat field
+    (-13, 46), (-15, 46),                               # Wren, by the fold
+    (-13, 46), (-8, 47), (-4, 47), (9, 47), (13, 47),   # and back along the same lane
+    "-village_west",
     (35, 43), (39, 43),                                 # across the village square
     "to_yard",
     (70, 28), (74, 30),                                 # the Old Watch: the yard gate, the ring

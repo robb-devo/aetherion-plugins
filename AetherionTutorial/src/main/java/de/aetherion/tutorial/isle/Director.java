@@ -2,6 +2,7 @@ package de.aetherion.tutorial.isle;
 
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.ItemFactoryAccess;
+import de.aetherion.core.api.PetAccess;
 import de.aetherion.core.api.ProgressAccess;
 import de.aetherion.core.api.QuestBars;
 import de.aetherion.core.api.QuestProgressAccess;
@@ -23,6 +24,7 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -37,10 +39,14 @@ import java.util.UUID;
  * <ul>
  *     <li>a conversation only moves on when the player talks to the person, and the person reacts when the task is
  *     done; nothing is said into the back of somebody walking away;</li>
- *     <li>what a step hands out (the axe, the coal, the boosters) is handed out the moment the player talks to the
+ *     <li>what a step hands out (the axe, the coal, the booster) is handed out the moment the player talks to the
  *     teacher, never after a line was read: whoever clicks every bubble away still holds what the next step needs,
  *     and the bar at the top says what to do with it.</li>
  * </ul>
+ *
+ * <p>Somebody who comes back with a character of their own has no lesson: for them the island is simply open
+ * (a free visit, {@link Session#free}). The people still talk to them, the wood, the pit and the field are theirs
+ * to use, Hilde's ring and Old Clanger wait for whoever asks.
  */
 public final class Director {
 
@@ -48,10 +54,14 @@ public final class Director {
     private static final int LOGS_GOAL = 4;
     private static final int STONE_GOAL = 12;
     private static final int COAL_GOAL = 5;
+    private static final int WHEAT_GOAL = 10;
     private static final int COBBLE_FOR_ARMOUR = 24;
+    /** The species of the catching lesson: it hops about on the meadow by the fold. */
+    private static final String LESSON_PET = "rabbit";
     private static final String[] ARMOUR = {"combat_helmet", "combat_chestplate", "combat_leggings", "combat_boots"};
-    /** Facts of a run that outlive a relog (the booster set is handed over once, a card is shown once). */
-    private static final java.util.Set<String> PERSISTENT = java.util.Set.of("boosters", "boosters-auto", "overlook", "skills-card");
+    /** Facts of a run that outlive a relog (the booster is handed over once, a card is shown once). */
+    private static final java.util.Set<String> PERSISTENT = java.util.Set.of("boosters", "overlook", "skills-card",
+            "treat", "sphere-kit");
 
     private final TutorialPlugin plugin;
     private final Isle isle;
@@ -72,7 +82,7 @@ public final class Director {
         return Bukkit.getCurrentTick();
     }
 
-    /** A player set foot on the isle (join). Picks the lesson up where the store says it stopped. */
+    /** A player set foot on the isle for a lesson (join). Picks it up where the store says it stopped. */
     void join(Player player) {
         UUID id = player.getUniqueId();
         TutorialStore.Entry entry = plugin.store().load(id);
@@ -118,18 +128,47 @@ public final class Director {
         QuestBars.suppressAll(player, LEASE);
         isle.rules().applyTime(player, session);
         if (fresh) {
-            Location landing = isle.marks().at(isle.world(), "arrival");
-            if (landing != null) {
-                player.teleport(landing);
-            }
+            // the house rules have put a newcomer where the flight begins (so that ground is the first to load)
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline() && of(player) == session) {
                     arrive(player, session);
                 }
-            }, 12L);
+            }, 2L);
         } else {
             restore(player, session);
         }
+    }
+
+    /**
+     * Somebody with a character of their own steps onto the island: no lesson, nothing is handed out and nothing
+     * is written down. The island is simply open to them.
+     */
+    void visit(Player player) {
+        UUID id = player.getUniqueId();
+        Session session = new Session(id);
+        session.joinedAtMs = System.currentTimeMillis();
+        session.free = true;
+        session.returning = true;
+        session.morning = true;
+        session.step = Step.DONE;
+        session.stepStarted = now();
+        session.lastProgress = now();
+        sessions.put(id, session);
+        QuestBars.suppressAll(player, LEASE);
+        isle.rules().applyTime(player, session);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline() || of(player) != session) {
+                return;
+            }
+            Guide.place(player, "MORNINGBELL", Txt.t(player, "§7where everyone starts", "§7wo alle anfangen"));
+            Location post = isle.marks().at(isle.world(), "bell_post");
+            player.playSound(post != null ? post : player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 2.5f, 0.8f);
+            player.sendMessage(Txt.t(player,
+                    "§e✦ §fWelcome back to Morningbell. §7The island is open to you: its people, its wood, its pit, its field, Hilde's ring. "
+                            + "§fCaptain Wim §7at the pier (or §f/tutorial leave§7) takes you back to the mainland.",
+                    "§e✦ §fWillkommen zurück auf Morningbell. §7Die Insel steht dir offen: ihre Leute, ihr Wald, ihre Grube, ihr Feld, Hildes Ring. "
+                            + "§fKapitän Wim §7am Steg (oder §f/tutorial verlassen§7) bringt dich zurück aufs Festland."));
+        }, 30L);
     }
 
     void quit(Player player) {
@@ -140,6 +179,11 @@ public final class Director {
         Guide.hide(player, session);
         QuestBars.release(player, LEASE);
         clearGolem(player);
+        dropLessonPet(session);
+        if (session.free) {
+            // a visit leaves no trace in the tutorial files
+            return;
+        }
         TutorialStore.Entry entry = plugin.store().get(player.getUniqueId());
         entry.seconds += Math.max(0L, (System.currentTimeMillis() - session.joinedAtMs) / 1000L);
         remember(entry, session);
@@ -166,9 +210,17 @@ public final class Director {
 
     // ------------------------------------------------------------------ answers for Notes
 
+    /**
+     * True while the combat kit should report clean moves (a parry, a roll, a finisher): during Hilde's drill,
+     * in front of Old Clanger (he counts them), and for a visitor who asked for a round in the ring.
+     */
     boolean drilling(Player player) {
         Session s = of(player);
-        return s != null && (s.step == Step.DRILL_PARRY || s.step == Step.DRILL_ROLL || s.step == Step.DRILL_FINISHER);
+        if (s == null) {
+            return false;
+        }
+        return s.step == Step.DRILL_PARRY || s.step == Step.DRILL_ROLL || s.step == Step.DRILL_FINISHER
+                || s.sparring || isle.boss().fighting(player);
     }
 
     boolean mayChop(Player player) {
@@ -178,12 +230,12 @@ public final class Director {
 
     Location target(Player player) {
         Session s = of(player);
-        return s == null || s.scene ? null : targetOf(s);
+        return s == null || s.scene || s.free ? null : targetOf(s);
     }
 
     QuestProgressAccess.JournalQuest journalEntry(Player player) {
         Session s = of(player);
-        if (s == null || s.step == Step.DONE) {
+        if (s == null || s.free || s.step == Step.DONE) {
             return null;
         }
         String step = "§f" + objective(player, s);
@@ -194,12 +246,25 @@ public final class Director {
                 teacher == null ? null : teacher.name(), targetOf(s));
     }
 
+    /** The Journal's Pets page should call for attention: the lesson asks to send the first pet out. */
+    boolean guidePets(Player player) {
+        Session s = of(player);
+        return s != null && s.step == Step.EQUIP_PET;
+    }
+
     // ------------------------------------------------------------------ where a step points
 
     private Location targetOf(Session s) {
         Step step = s.step;
         if (step == Step.TRY_IRON && s.a > 0) {
             return isle.cast().spot(Cast.GRETT);
+        }
+        if (step == Step.CATCH_PET && s.lessonPet != null) {
+            PetAccess pets = AetherServices.pets();
+            Location at = pets == null ? null : pets.wildLocation(s.lessonPet);
+            if (at != null) {
+                return at;
+            }
         }
         if (step.talk() && step.teacher != null) {
             Location at = isle.cast().spot(step.teacher);
@@ -214,10 +279,10 @@ public final class Director {
     String objective(Player p, Session s) {
         return switch (s.step) {
             case ARRIVE -> Txt.t(p, "Look around", "Sieh dich um");
-            case RING_BELL -> Txt.t(p, "Ring the bell", "Läute die Glocke");
+            case RING_BELL -> Txt.t(p, "Ring the bell §7(right-click it)", "Läute die Glocke §7(Rechtsklick drauf)");
             case TALK_ODA -> Txt.t(p, "Talk to §eOda", "Sprich mit §eOda");
             case OPEN_JOURNAL -> Txt.t(p, "Open your §eJournal §7(right-click the book)", "Öffne dein §eJournal §7(Rechtsklick aufs Buch)");
-            case TALK_BURR -> Txt.t(p, "Follow the lanterns to §6Burr", "Folge den Laternen zu §6Burr");
+            case TALK_BURR -> Txt.t(p, "Follow the arrows down to §6Burr", "Folge den Pfeilen hinab zu §6Burr");
             case FELL_TREE -> Txt.t(p, "Fell an oak with the axe §7", "Fälle eine Eiche mit der Axt §7")
                     + Math.min(s.a, LOGS_GOAL) + "§8/§7" + LOGS_GOAL;
             case TRADE_BURR -> Txt.t(p, "Bring §6Burr §fthe wood", "Bring §6Burr §fdas Holz");
@@ -233,7 +298,18 @@ public final class Director {
                     + Integer.bitCount(s.a) + "§8/§74";
             case WEAR_ARMOR -> Txt.t(p, "Put the armour on", "Zieh die Rüstung an");
             case TALK_ANSEL_AGAIN -> Txt.t(p, "Talk to §cAnsel", "Sprich mit §cAnsel");
-            case SOCKET -> Txt.t(p, "Put a booster into your sword §7(anvil)", "Setz einen Booster ins Schwert §7(Amboss)");
+            case SOCKET -> s.seen.contains("boosters")
+                    ? Txt.t(p, "Put your booster into your gear §7(anvil)", "Setz deinen Booster in deine Ausrüstung §7(Amboss)")
+                    : Txt.t(p, "Pick a booster from §cAnsel", "Such dir bei §cAnsel §feinen Booster aus");
+            case TALK_HOB -> Txt.t(p, "Take the lane west to §2Hob §fon the Downs", "Nimm den Weg nach Westen zu §2Hob §fauf den Downs");
+            case HARVEST -> Txt.t(p, "Cut ripe wheat with the hoe §7", "Schneide reifen Weizen mit der Hacke §7")
+                    + Math.min(s.a, WHEAT_GOAL) + "§8/§7" + WHEAT_GOAL;
+            case TRADE_HOB -> Txt.t(p, "Bring §2Hob §fthe wheat", "Bring §2Hob §fden Weizen");
+            case TALK_WREN -> Txt.t(p, "Talk to §dWren §fat the fold", "Sprich mit §dWren §fam Pferch");
+            case CRAFT_SPHERE -> Txt.t(p, "Craft a §eCatch Sphere §fat Wren's workbench", "Bau an Wrens Werkbank eine §eCatch Sphere");
+            case CATCH_PET -> Txt.t(p, "Throw the sphere at the rabbit §7(right-click)", "Wirf die Sphere auf das Kaninchen §7(Rechtsklick)");
+            case EQUIP_PET -> Txt.t(p, "Journal, then §ePets§f: send your rabbit out", "Journal, dann §ePets§f: Schick dein Kaninchen raus");
+            case FEED_PET -> Txt.t(p, "Feed it Hob's §ePet Treat §7(right-click)", "Gib ihm Hobs §ePet-Leckerli §7(Rechtsklick)");
             case TALK_HILDE -> Txt.t(p, "Climb to §aHilde §fat the Old Watch", "Steig zu §aHilde §fan der Alten Wacht");
             case TALENT -> Txt.t(p, "Journal, then §eSkills§f: click a talent", "Journal, dann §eSkills§f: Klick ein Talent an");
             case DRILL_PARRY -> Txt.t(p, "Parry the §eyellow §fjab: press §eF", "Pariere den §egelben §fStoß: drück §eF");
@@ -253,6 +329,7 @@ public final class Director {
             case FELL_TREE -> Math.min(1f, s.a / (float) LOGS_GOAL);
             case MINE -> Math.min(1f, (Math.min(s.a, STONE_GOAL) + Math.min(s.b, COAL_GOAL)) / (float) (STONE_GOAL + COAL_GOAL));
             case CRAFT_ARMOR -> Integer.bitCount(s.a) / 4f;
+            case HARVEST -> Math.min(1f, s.a / (float) WHEAT_GOAL);
             case DRILL_PARRY -> 0.05f;
             case DRILL_ROLL -> 0.38f;
             case DRILL_FINISHER -> 0.7f;
@@ -274,7 +351,20 @@ public final class Director {
                 // a scene with nothing behind it gives the player back (see Scenes.watch)
                 isle.scenes().watch(player, s);
             }
-            if (s.scene || s.step == Step.DONE) {
+            if (s.scene) {
+                continue;
+            }
+            if (s.free) {
+                if (mode != GameMode.CREATIVE && mode != GameMode.SPECTATOR) {
+                    isle.rules().patrol(player, s);
+                    if (tick % 60L < 10L) {
+                        hangBell(player);
+                    }
+                    visitWatch(player, s);
+                }
+                continue;
+            }
+            if (s.step == Step.DONE) {
                 continue;
             }
             if (mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR) {
@@ -286,11 +376,16 @@ public final class Director {
                 hangBell(player);
             }
             watch(player, s, tick);
+            if (s.scene || s.step == Step.DONE) {
+                continue;
+            }
             Location target = targetOf(s);
-            Location aim = Guide.lead(player, isle.marks(), target, tick);
+            Location aim = Guide.lead(plugin, player, s, isle.marks(), target, tick);
             Guide.bar(player, s, s.step.icon, objective(player, s), progress(s), target, aim);
             if (target != null) {
-                Guide.glow(player, target, s.step.talk() || (s.step == Step.TRY_IRON && s.a > 0) ? 2.35 : 1.3, tick);
+                double lift = s.step.talk() || (s.step == Step.TRY_IRON && s.a > 0) ? 2.35
+                        : s.step == Step.CATCH_PET ? 0.9 : 1.3;
+                Guide.glow(player, target, lift, tick);
             }
             hint(player, s, tick);
         }
@@ -299,6 +394,7 @@ public final class Director {
     /** Things a step notices by looking, not by being told. */
     private void watch(Player p, Session s, long tick) {
         switch (s.step) {
+            case RING_BELL -> strayedFromBell(p, s, tick);
             case TALK_GRETT -> {
                 Location overlook = isle.marks().at(isle.world(), "overlook");
                 if (overlook != null && !s.seen.contains("overlook") && near(p, overlook, 4.5)) {
@@ -322,10 +418,39 @@ public final class Director {
                 }
             }
             case SOCKET -> {
-                // nobody leaves the forge without boosters: the page opens by itself if the chip was never clicked
-                if (!s.seen.contains("boosters") && tick - s.stepStarted > 20L * 25L && p.getOpenInventory().getTopInventory().getSize() <= 5
-                        && s.seen.add("boosters-auto")) {
+                // nobody leaves the forge without a booster: the page comes back by itself until one is picked
+                if (!s.seen.contains("boosters") && tick - Math.max(s.stepStarted, s.boosterNudge) > 20L * 25L
+                        && p.getOpenInventory().getTopInventory().getSize() <= 5) {
                     openBoosters(p, s);
+                }
+            }
+            case HARVEST -> {
+                Location field = isle.marks().at(isle.world(), "wheat_field");
+                if (field != null && near(p, field, 24.0) && !holdsHoe(p) && tick - s.lastCall > 20L * 12L) {
+                    s.lastCall = tick;
+                    Txt.actionBar(p, Txt.t(p, "§7Take §fHob's hoe §7in your hand, then swing at the tall golden wheat",
+                            "§7Nimm §fHobs Hacke §7in die Hand, dann schlag auf den hohen goldenen Weizen"));
+                }
+            }
+            case CRAFT_SPHERE -> {
+                if (hasSphere(p)) {
+                    // the sphere is in the pocket whatever the workbench reported
+                    sphereMade(p, s);
+                }
+            }
+            case CATCH_PET -> watchCatch(p, s, tick);
+            case EQUIP_PET -> {
+                PetAccess pets = AetherServices.pets();
+                if (pets != null && pets.hasEquipped(p)) {
+                    petOut(p, s);
+                }
+            }
+            case FEED_PET -> {
+                PetAccess pets = AetherServices.pets();
+                if (pets != null && !pets.hasEquipped(p) && tick - s.lastCall > 20L * 15L) {
+                    s.lastCall = tick;
+                    Txt.actionBar(p, Txt.t(p, "§7Your rabbit has to be out: §fJournal§7, then §fPets",
+                            "§7Dein Kaninchen muss draußen sein: §fJournal§7, dann §fPets"));
                 }
             }
             case DRILL_PARRY, DRILL_ROLL, DRILL_FINISHER -> {
@@ -346,6 +471,44 @@ public final class Director {
             }
             default -> {
             }
+        }
+    }
+
+    /**
+     * The first step of all is the one nobody may miss. Whoever walks off the hill before ringing is called back
+     * (the arrows on the ground already lead there); whoever keeps going is brought back to the Landing. After
+     * the bell the whole island is theirs to wander.
+     */
+    private void strayedFromBell(Player p, Session s, long tick) {
+        Location bell = isle.marks().at(isle.world(), "bell");
+        if (bell == null || bell.getWorld() != p.getWorld()) {
+            return;
+        }
+        Location at = p.getLocation();
+        double away = Math.hypot(at.getX() - bell.getX(), at.getZ() - bell.getZ());
+        if (away > 46.0) {
+            Location landing = isle.marks().at(isle.world(), "arrival");
+            if (landing != null) {
+                landing.setYaw(Guide.yaw(landing, bell));
+                landing.setPitch(-6f);
+                p.teleport(landing);
+                p.setFallDistance(0f);
+            }
+            s.lastCall = tick;
+            react(p, Cast.TOLLY, Txt.t(p, "Easy, {player}! Nobody leaves the hill before the bell. Island custom. Ring it, and off you go.",
+                    "Langsam, {player}! Vor der Glocke verlässt niemand den Hügel. Inselbrauch. Läute sie, dann geht's los."));
+            return;
+        }
+        if (away > 13.0 && tick - s.lastCall > 20L * 9L) {
+            s.lastCall = tick;
+            boolean first = s.seen.add("called-back");
+            p.sendMessage("§bTolly§8: §f" + (first
+                    ? Txt.t(p, "{player}! Not that way yet. The bell first: back up here!",
+                    "{player}! Da lang noch nicht. Erst die Glocke: zurück hier hoch!")
+                    : Txt.t(p, "Psst! The bell, {player}. The arrows on the ground lead you back.",
+                    "Psst! Die Glocke, {player}. Die Pfeile am Boden führen dich zurück.")));
+            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.2f);
+            Txt.actionBar(p, Txt.t(p, "§eRing the bell first §7· follow the arrows back", "§eErst die Glocke läuten §7· folg den Pfeilen zurück"));
         }
     }
 
@@ -374,15 +537,15 @@ public final class Director {
                     "Ich stehe am roten Turm. Komm und sprich mich an (Rechtsklick).");
             case OPEN_JOURNAL -> Txt.t(p, "The book in your last slot: take it in your hand and right-click.",
                     "Das Buch in deinem letzten Platz: Nimm es in die Hand und mach Rechtsklick.");
-            case TALK_BURR -> Txt.t(p, "Down the stone steps and along the lanterns. Follow the arrow at the top.",
-                    "Die Steintreppe hinunter und den Laternen nach. Folge dem Pfeil oben.");
+            case TALK_BURR -> Txt.t(p, "Down the stone steps. The yellow arrows on the ground lead you to me.",
+                    "Die Steintreppe hinunter. Die gelben Pfeile am Boden führen dich zu mir.");
             case FELL_TREE -> Txt.t(p, "Axe in your hand, then hit a trunk until it falls. The gold spot is a double hit.",
                     "Axt in die Hand, dann auf einen Stamm schlagen, bis er fällt. Die goldene Stelle zählt doppelt.");
             case TRADE_BURR -> Txt.t(p, "Bring me the wood. Just talk to me.", "Bring mir das Holz. Sprich mich einfach an.");
             case CRAFT_PICKAXE -> Txt.t(p, "Right-click my workbench. Three coal in the top row, two sticks below the middle one.",
                     "Rechtsklick auf meine Werkbank. Drei Kohle in die obere Reihe, zwei Stöcke unter die mittlere.");
-            case TALK_GRETT -> Txt.t(p, "Over the bridge by the waterfall, then down the stone stair. The arrow knows the way.",
-                    "Über die Brücke am Wasserfall, dann die Steintreppe hinab. Der Pfeil kennt den Weg.");
+            case TALK_GRETT -> Txt.t(p, "Over the bridge by the waterfall, then down the stone stair. The arrows know the way.",
+                    "Über die Brücke am Wasserfall, dann die Steintreppe hinab. Die Pfeile kennen den Weg.");
             case MINE -> Txt.t(p, "Pickaxe in hand. Grey stone anywhere in the pit, coal has black spots (north wall).",
                     "Spitzhacke in die Hand. Grauer Stein überall in der Grube, Kohle hat schwarze Flecken (Nordwand).");
             case TRY_IRON -> s.a > 0
@@ -396,10 +559,28 @@ public final class Director {
             case WEAR_ARMOR -> Txt.t(p, "Open your inventory (E) and put all four pieces on.",
                     "Öffne dein Inventar (E) und zieh alle vier Teile an.");
             case TALK_ANSEL_AGAIN -> Txt.t(p, "Come here, I have a blade for you.", "Komm her, ich hab eine Klinge für dich.");
-            case SOCKET -> Txt.t(p, "Right-click the anvil. Sword on the seal, a booster into a slot below it.",
-                    "Rechtsklick auf den Amboss. Schwert aufs Siegel, einen Booster in einen Platz darunter.");
-            case TALK_HILDE -> Txt.t(p, "The broken tower on the hill east of the village. Up the path.",
-                    "Der zerbrochene Turm auf dem Hügel östlich vom Dorf. Den Pfad hinauf.");
+            case SOCKET -> s.seen.contains("boosters")
+                    ? Txt.t(p, "Right-click the anvil. Your gear on the seal, the booster into a slot below it.",
+                    "Rechtsklick auf den Amboss. Dein Teil aufs Siegel, den Booster in einen Platz darunter.")
+                    : Txt.t(p, "Talk to me and pick your booster. One of them is yours.",
+                    "Sprich mich an und such dir deinen Booster aus. Einer davon gehört dir.");
+            case TALK_HOB -> Txt.t(p, "Through the village and out the west lane, over the little bridge. I'm at the wheat field.",
+                    "Durchs Dorf und den Weg nach Westen raus, über die kleine Brücke. Ich stehe am Weizenfeld.");
+            case HARVEST -> Txt.t(p, "Hoe in your hand, then swing at the tall golden wheat. It grows back while you watch.",
+                    "Hacke in die Hand, dann auf den hohen goldenen Weizen schlagen. Er wächst nach, während du zusiehst.");
+            case TRADE_HOB -> Txt.t(p, "Bring the ears over here. Just talk to me.", "Bring die Ähren rüber. Sprich mich einfach an.");
+            case TALK_WREN -> Txt.t(p, "I'm at the sheep fold, right across the lane from Hob's field.",
+                    "Ich bin am Schafpferch, gleich gegenüber von Hobs Feld.");
+            case CRAFT_SPHERE -> Txt.t(p, "My workbench by the fold. Coal in the four corners, planks on the four sides, the middle stays empty.",
+                    "Meine Werkbank am Pferch. Kohle in die vier Ecken, Bretter an die vier Seiten, die Mitte bleibt leer.");
+            case CATCH_PET -> Txt.t(p, "Sphere in your hand, look at the rabbit, right-click. When the bar at the top says Now, click once more.",
+                    "Sphere in die Hand, schau das Kaninchen an, Rechtsklick. Wenn die Leiste oben Now sagt, klick noch einmal.");
+            case EQUIP_PET -> Txt.t(p, "Journal (right-click the book), then Pets. Click your rabbit, then Equip Pet.",
+                    "Journal (Rechtsklick aufs Buch), dann Pets. Klick dein Kaninchen an, dann Equip Pet.");
+            case FEED_PET -> Txt.t(p, "Hob's Pet Treat: take it in your hand and right-click.",
+                    "Hobs Pet-Leckerli: Nimm es in die Hand und mach Rechtsklick.");
+            case TALK_HILDE -> Txt.t(p, "The broken tower on the hill east of the village. Back along the lane, then up the path.",
+                    "Der zerbrochene Turm auf dem Hügel östlich vom Dorf. Den Weg zurück, dann den Pfad hinauf.");
             case TALENT -> Txt.t(p, "Journal (right-click the book), then Skills. The three talents sit in the bottom row: click one, it goes into your free slot.",
                     "Journal (Rechtsklick aufs Buch), dann Skills. Die drei Talente stehen in der untersten Reihe: Klick eins an, es wandert in deinen freien Platz.");
             case DRILL_PARRY -> Txt.t(p, "Wait for the yellow '!' over the golem, then press F (swap hands).",
@@ -435,15 +616,28 @@ public final class Director {
         enter(p, s, next);
     }
 
+    private static boolean petStep(Step step) {
+        return step.ordinal() >= Step.TALK_WREN.ordinal() && step.ordinal() <= Step.FEED_PET.ordinal();
+    }
+
     /** Moves the player on to {@code step}: counters fresh, the store knows, the bar follows on the next beat. */
-    void enter(Player p, Session s, Step step) {
+    void enter(Player p, Session s, Step wanted) {
+        Step step = wanted;
+        if (petStep(step) && AetherServices.pets() == null) {
+            // no pets on this server: Wren has nothing to teach, the way goes on to the Old Watch
+            step = Step.TALK_HILDE;
+        }
         Step before = s.step;
+        if (before == Step.CATCH_PET && step != Step.CATCH_PET) {
+            dropLessonPet(s);
+        }
         s.step = step;
         s.a = 0;
         s.b = 0;
         s.stepStarted = now();
         s.lastProgress = now();
         s.lastHint = now();
+        s.lastCall = now();
         Location rescue = targetOf(s);
         if (rescue != null) {
             s.rescue = rescue;
@@ -458,8 +652,17 @@ public final class Director {
         }
         switch (step) {
             case CRAFT_ARMOR -> s.a = armourOwned(p);
+            case CATCH_PET -> spawnLessonPet(p, s);
             case DRILL_PARRY -> spawnGolem(p);
-            case BOSS -> isle.boss().begin(p, s);
+            case BOSS -> {
+                // nothing may hang in front of the fight: a card that was never clicked away goes now
+                try {
+                    de.aetherion.quests.talk.HudCards.dismiss(p);
+                } catch (LinkageError | RuntimeException ignored) {
+                    // no cards on this server
+                }
+                isle.boss().begin(p, s);
+            }
             case DEPART -> isle.scenes().depart(p, s);
             default -> {
             }
@@ -472,6 +675,9 @@ public final class Director {
         Location rescue = targetOf(s);
         if (rescue != null) {
             s.rescue = rescue;
+        }
+        if (s.step == Step.CATCH_PET) {
+            spawnLessonPet(p, s);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline() && of(p) == s) {
@@ -510,7 +716,34 @@ public final class Director {
             ensure(p, "simple_sword");
         }
         if (step.ordinal() > Step.SOCKET.ordinal()) {
-            giveBoostersQuietly(p, s);
+            giveBoosterQuietly(p, s);
+        }
+        if (step.ordinal() > Step.TALK_HOB.ordinal()) {
+            ensure(p, "simple_hoe");
+        }
+        if (step == Step.TRADE_HOB) {
+            topUp(p, Material.WHEAT, WHEAT_GOAL);
+        }
+        PetAccess pets = AetherServices.pets();
+        if (pets != null) {
+            if (step == Step.CRAFT_SPHERE && !hasSphere(p)) {
+                topUp(p, Material.COAL, 4);
+                topUp(p, Material.OAK_PLANKS, 4);
+            }
+            if (step == Step.CATCH_PET && pets.petCount(p) == 0 && !hasSphere(p)) {
+                giveSphere(p);
+            }
+            if ((step == Step.EQUIP_PET || step == Step.FEED_PET) && pets.petCount(p) == 0) {
+                // staff jumped here: the lesson needs a pet to send out
+                try {
+                    pets.giveDevPet(p, LESSON_PET);
+                } catch (RuntimeException ex) {
+                    plugin.getLogger().warning("Could not hand " + p.getName() + " a pet for the lesson: " + ex);
+                }
+            }
+            if (step.ordinal() > Step.TRADE_HOB.ordinal() && step.ordinal() <= Step.FEED_PET.ordinal()) {
+                giveTreat(p, s);
+            }
         }
         if (step == Step.CRAFT_ARMOR) {
             s.a = armourOwned(p);
@@ -524,6 +757,9 @@ public final class Director {
             if (step.ordinal() > Step.TALK_ANSEL_AGAIN.ordinal()) {
                 changed |= progress.unlockSilent(p, "ANVIL");
             }
+            if (step.ordinal() > Step.TALK_WREN.ordinal() && pets != null) {
+                changed |= progress.unlockSilent(p, "PETS");
+            }
             if (step.ordinal() > Step.TALK_HILDE.ordinal()) {
                 changed |= progress.unlockSilent(p, "SKILLS");
             }
@@ -535,20 +771,35 @@ public final class Director {
 
     // ------------------------------------------------------------------ staff and visitors
 
-    /** This player is on a visit (has a character elsewhere). */
+    /** This player is on a visit: a replay with empty pockets, or a free visit with their own character. */
     public boolean visiting(Player p) {
         Session s = of(p);
-        return s != null && s.guest;
+        return s != null && (s.guest || s.free);
     }
 
-    /** A visitor has seen enough: back to the main world, nothing taken along. */
+    /** This player walks the island with their own character and no lesson. */
+    public boolean free(Player p) {
+        Session s = of(p);
+        return s != null && s.free;
+    }
+
+    /** A visitor has seen enough: back to the main world. A replay takes nothing along. */
     public void leave(Player p) {
         Session s = of(p);
-        if (s == null || !s.guest || s.scene) {
+        if (s == null || s.scene || !(s.guest || s.free)) {
             return;
         }
         isle.boss().abort(p);
         clearGolem(p);
+        s.sparring = false;
+        s.rematch = false;
+        if (s.free) {
+            if (!plugin.toMain(p, Txt.t(p, "§e✦ §7Back to the mainland…", "§e✦ §7Zurück aufs Festland…"))) {
+                p.sendMessage(Txt.t(p, "§3Captain Wim§8: §fFog on the crossing. Try again in a moment.",
+                        "§3Kapitän Wim§8: §fNebel auf der Überfahrt. Versuch es gleich noch mal."));
+            }
+            return;
+        }
         graduate(p, s);
         if (!plugin.toMain(p, Txt.t(p, "§e✦ §7Back to the mainland…", "§e✦ §7Zurück aufs Festland…"))) {
             stranded(p, s);
@@ -556,24 +807,55 @@ public final class Director {
     }
 
     /**
-     * Staff and test rigs: do for the player what their own click would have done ("bell", "iron", or the id of a
-     * cast member: "oda", "burr", ...). False for an unknown name.
+     * Staff and test rigs: do for the player what their own click or deed would have done ("bell", "iron",
+     * "wheat", "sphere", "catch", "equip", "feed", or the id of a cast member: "oda", "burr", ...). False for an
+     * unknown name.
      */
     public boolean poke(Player p, String what) {
-        if (of(p) == null || what == null) {
+        Session s = of(p);
+        if (s == null || what == null) {
             return false;
         }
         String key = what.toLowerCase(java.util.Locale.ROOT);
+        PetAccess pets = AetherServices.pets();
         switch (key) {
             case "bell" -> onBell(p);
             case "iron" -> onIron(p);
-            case "boosters" -> boostersTaken(p);
+            case "boosters", "booster" -> {
+                if (s.seen.add("boosters")) {
+                    try {
+                        isle.boosters().give(p);
+                    } catch (LinkageError | RuntimeException ignored) {
+                        // no Items: nothing to hand over
+                    }
+                }
+                boosterPicked(p, "Booster", null);
+            }
+            case "wheat" -> onHarvested(p, WHEAT_GOAL);
+            case "sphere" -> {
+                if (!hasSphere(p)) {
+                    giveSphere(p);
+                }
+                onCrafted(p, "catch_sphere_common", 1);
+            }
+            case "catch" -> {
+                if (pets != null && pets.petCount(p) == 0) {
+                    pets.giveDevPet(p, LESSON_PET);
+                }
+                onUsed(p, "PET_CATCH");
+            }
+            case "equip" -> {
+                if (pets != null && !pets.hasEquipped(p)) {
+                    pets.equipDevPet(p, LESSON_PET);
+                }
+                onUsed(p, "AETHER_PET");
+            }
+            case "feed" -> onUsed(p, "PET_TREAT");
             case "clanger" -> {
                 return isle.boss().concede(p);
             }
             case "castoff" -> {
-                Session s = of(p);
-                if (s != null && s.step == Step.TALK_WIM && !s.scene) {
+                if (s.step == Step.TALK_WIM && !s.scene) {
                     enter(p, s, Step.DEPART);
                 }
             }
@@ -587,11 +869,34 @@ public final class Director {
         return true;
     }
 
-    /** One line for the staff status. Null when no lesson runs for this player. */
+    /**
+     * Staff: walk the island as a visitor does (no lesson, the house rules hold). A lesson that was running stays
+     * in the files and is picked up again on the next join.
+     */
+    public void toVisit(Player p) {
+        Session s = of(p);
+        if (s != null && s.free) {
+            return;
+        }
+        if (s != null) {
+            isle.scenes().abort(p, s);
+            isle.boss().abort(p);
+            quit(p);
+        }
+        if (p.getGameMode() == GameMode.SPECTATOR) {
+            p.setGameMode(GameMode.SURVIVAL);
+        }
+        visit(p);
+    }
+
+    /** One line for the staff status. Null when no session runs for this player. */
     public String describe(Player p) {
         Session s = of(p);
         if (s == null) {
             return null;
+        }
+        if (s.free) {
+            return "§ffree visit §7(own character)" + (s.sparring ? ", sparring" : "") + (s.rematch ? ", Old Clanger asked for" : "");
         }
         long seconds = (now() - s.stepStarted) / 20L;
         return "§f" + s.step.name() + " §7(" + s.a + "/" + s.b + "), " + seconds + " s in this step"
@@ -614,6 +919,9 @@ public final class Director {
         if (s == null) {
             return "no lesson is running for this player";
         }
+        if (s.free) {
+            return "this player is on a free visit (own character): no lesson to steer";
+        }
         Step step = "+".equals(wanted) ? s.step.next() : Step.parse(wanted);
         if (step == Step.BOSS) {
             step = Step.GO_FLAT;
@@ -625,7 +933,7 @@ public final class Director {
             return "unknown step '" + wanted + "'";
         }
         jump(p, s, step);
-        return "now at " + step.name();
+        return "now at " + s.step.name();
     }
 
     private void jump(Player p, Session s, Step step) {
@@ -638,16 +946,13 @@ public final class Director {
         s.morning = step.ordinal() > Step.RING_BELL.ordinal();
         isle.rules().applyTime(p, s);
         if (step == Step.ARRIVE) {
+            dropLessonPet(s);
             s.step = Step.ARRIVE;
             s.seen.clear();
             TutorialStore.Entry entry = plugin.store().get(p.getUniqueId());
             entry.step = Step.ARRIVE.name();
             entry.flags.clear();
             plugin.store().save(p.getUniqueId(), entry);
-            Location landing = isle.marks().at(isle.world(), "arrival");
-            if (landing != null) {
-                p.teleport(landing);
-            }
             arrive(p, s);
             return;
         }
@@ -656,7 +961,7 @@ public final class Director {
         Location target = targetOf(s);
         if (target != null) {
             Location spot = target.clone();
-            if (step.talk()) {
+            if (s.step.talk()) {
                 // three steps in front of whoever waits there, looking at them (and at the bubble over their head)
                 spot.add(target.getDirection().setY(0).normalize().multiply(3.2));
                 spot.setYaw(target.getYaw() + 180f);
@@ -675,10 +980,24 @@ public final class Director {
             if (!p.isOnline() || of(p) != s) {
                 return;
             }
-            enter(p, s, Step.RING_BELL);
-            react(p, Cast.TOLLY, Txt.t(p, "Psst, {player}! Over here. First morning? Then you ring the bell. Everybody does.",
-                    "Psst, {player}! Hier drüben. Erster Morgen? Dann läutest du die Glocke. Das macht jeder."));
+            landed(p, s);
         });
+    }
+
+    /** The flight is over, the newcomer stands on the Landing: one goal, said three ways (bar, light, Tolly). */
+    private void landed(Player p, Session s) {
+        enter(p, s, Step.RING_BELL);
+        react(p, Cast.TOLLY, Txt.t(p, "Psst, {player}! Over here. First morning? Then you ring the bell. Everybody does.",
+                "Psst, {player}! Hier drüben. Erster Morgen? Dann läutest du die Glocke. Das macht jeder."));
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline() && of(p) == s && s.step == Step.RING_BELL) {
+                Guide.note(p, Txt.t(p, "Your first morning", "Dein erster Morgen"),
+                        List.of(Txt.t(p, "§fRing the bell §7in front of you: right-click it.",
+                                        "§fLäute die Glocke §7vor dir: Rechtsklick drauf."),
+                                Txt.t(p, "§7The bar at the top always shows your next step.",
+                                        "§7Die Leiste oben zeigt immer deinen nächsten Schritt.")), null);
+            }
+        }, 36L);
     }
 
     /** A scene ended without its own ending (its camera was lost): what the ending would have done. */
@@ -687,9 +1006,7 @@ public final class Director {
             return;
         }
         if (s.step == Step.ARRIVE) {
-            enter(p, s, Step.RING_BELL);
-            react(p, Cast.TOLLY, Txt.t(p, "Psst, {player}! Over here. First morning? Then you ring the bell. Everybody does.",
-                    "Psst, {player}! Hier drüben. Erster Morgen? Dann läutest du die Glocke. Das macht jeder."));
+            landed(p, s);
         } else if (s.step == Step.DEPART) {
             stranded(p, s);
         }
@@ -746,12 +1063,18 @@ public final class Director {
             }
         }
         s.progress(now());
+        if (s.free) {
+            visitorTalk(p, s, id, member);
+            return;
+        }
         switch (id) {
             case Cast.TOLLY -> tolly(p, s);
             case Cast.ODA -> oda(p, s);
             case Cast.BURR -> burr(p, s);
             case Cast.GRETT -> grett(p, s);
             case Cast.ANSEL -> ansel(p, s);
+            case Cast.HOB -> hob(p, s);
+            case Cast.WREN -> wren(p, s);
             case Cast.HILDE -> hilde(p, s);
             case Cast.WIM -> wim(p, s);
             default -> {
@@ -764,13 +1087,16 @@ public final class Director {
 
     /** An islander without a lesson: one thought at a time, the next one on the next click. */
     private void smallTalk(Player p, Session s, Cast.Member member) {
-        String[][] talk = member.talk();
+        thoughts(p, s, member.id(), member.talk());
+    }
+
+    private void thoughts(Player p, Session s, String castId, String[][] talk) {
         if (talk == null || talk.length == 0) {
             return;
         }
-        int turn = s.chats.merge(member.id(), 1, Integer::sum) - 1;
+        int turn = s.chats.merge(castId, 1, Integer::sum) - 1;
         String[] pair = talk[turn % talk.length];
-        say(p, member.id(), List.of(Txt.t(p, pair[0], pair.length > 1 ? pair[1] : pair[0])), List.of());
+        say(p, castId, List.of(Txt.t(p, pair[0], pair.length > 1 ? pair[1] : pair[0])), List.of());
     }
 
     private void tolly(Player p, Session s) {
@@ -779,8 +1105,8 @@ public final class Director {
                     "Na los, {player}. Die Glocke, gleich da. Zieh am Seil.")), List.of());
             return;
         }
-        say(p, Cast.TOLLY, List.of(Txt.t(p, "You rang it! Now the island wakes for you. The bar at the top says what is next, the lanterns show the way.",
-                "Du hast geläutet! Jetzt wacht die Insel für dich auf. Die Leiste oben sagt, was kommt, die Laternen zeigen den Weg.")), List.of());
+        say(p, Cast.TOLLY, List.of(Txt.t(p, "You rang it! Now the island wakes for you. The bar at the top says what is next, the arrows on the ground show the way.",
+                "Du hast geläutet! Jetzt wacht die Insel für dich auf. Die Leiste oben sagt, was kommt, die Pfeile am Boden zeigen den Weg.")), List.of());
     }
 
     private void oda(Player p, Session s) {
@@ -811,8 +1137,8 @@ public final class Director {
                     "Das Buch in deinem letzten Platz, {player}. In die Hand, dann Rechtsklick.")), List.of());
             return;
         }
-        say(p, Cast.ODA, List.of(Txt.t(p, "The lanterns lead you, the bar at the top tells you what is next. Go well.",
-                "Die Laternen führen dich, die Leiste oben sagt dir, was als Nächstes kommt. Geh gut.")), List.of());
+        say(p, Cast.ODA, List.of(Txt.t(p, "The arrows lead you, the bar at the top tells you what is next. Go well.",
+                "Die Pfeile führen dich, die Leiste oben sagt dir, was als Nächstes kommt. Geh gut.")), List.of());
     }
 
     private void burr(Player p, Session s) {
@@ -834,7 +1160,7 @@ public final class Director {
                         "Axt in die Hand, auf den Stamm schlagen, weiterschlagen. Die Eichen hinter mir.")), List.of());
             }
             case TRADE_BURR -> {
-                take(p, Material.OAK_LOG, 4);
+                take(p, Material.OAK_LOG, LOGS_GOAL);
                 give(p, new ItemStack(Material.STICK, 2));
                 give(p, new ItemStack(Material.COAL, 3));
                 unlock(p, "WORKBENCH", Txt.t(p, "Workbench", "Werkbank"), Txt.t(p, "You can craft now", "Du kannst jetzt bauen"));
@@ -930,10 +1256,10 @@ public final class Director {
                 say(p, Cast.ANSEL, List.of(
                         Txt.t(p, "Armour on. Now a blade: here, a Simple Sword.",
                                 "Rüstung sitzt. Jetzt eine Klinge: hier, ein Einfaches Schwert."),
-                        Txt.t(p, "And boosters. One of each kind, a gift. They make gear better at what it does.",
-                                "Und Booster. Von jeder Sorte einer, geschenkt. Sie machen Ausrüstung besser in dem, was sie kann."),
-                        Txt.t(p, "Put one into your sword at my anvil: sword on the seal, booster into a slot below.",
-                                "Setz einen am Amboss in dein Schwert: Schwert aufs Siegel, Booster in einen Platz darunter.")),
+                        Txt.t(p, "And a booster. They make gear better at what it does. I have twelve kinds: one of them is yours, you choose.",
+                                "Und ein Booster. Die machen Ausrüstung besser in dem, was sie kann. Ich hab zwölf Sorten: Eine davon gehört dir, du suchst aus."),
+                        Txt.t(p, "Then put it in at my anvil: the piece on the seal, the booster into a slot below.",
+                                "Dann setz ihn an meinem Amboss ein: das Teil aufs Siegel, den Booster in einen Platz darunter.")),
                         List.of(new TalkAccess.Reply(label, NamedTextColor.GOLD, () -> openBoosters(p, s), label)));
             }
             case SOCKET -> {
@@ -942,11 +1268,113 @@ public final class Director {
                     return;
                 }
                 ensure(p, "simple_sword");
-                say(p, Cast.ANSEL, List.of(Txt.t(p, "The anvil behind me. Sword on the seal, a booster into a slot below it.",
-                        "Der Amboss hinter mir. Schwert aufs Siegel, einen Booster in einen Platz darunter.")), List.of());
+                say(p, Cast.ANSEL, List.of(Txt.t(p, "The anvil behind me. Your gear on the seal, the booster into a slot below it.",
+                        "Der Amboss hinter mir. Dein Teil aufs Siegel, den Booster in einen Platz darunter.")), List.of());
             }
             default -> say(p, Cast.ANSEL, List.of(Txt.t(p, "The anvil is always here. Boosters come out again with one click.",
                     "Der Amboss ist immer hier. Booster kommen mit einem Klick wieder raus.")), List.of());
+        }
+    }
+
+    private void hob(Player p, Session s) {
+        switch (s.step) {
+            case TALK_HOB -> {
+                ensure(p, "simple_hoe");
+                enter(p, s, Step.HARVEST);
+                say(p, Cast.HOB, List.of(
+                        Txt.t(p, "Morning! Hob. The Downs feed the whole island, and you look like you can hold a hoe.",
+                                "Morgen! Hob. Die Downs ernähren die ganze Insel, und du siehst aus, als könntest du eine Hacke halten."),
+                        Txt.t(p, "Here, take mine. Ripe wheat stands tall and golden: one swing and it is cut. It grows back while you watch.",
+                                "Hier, nimm meine. Reifer Weizen steht hoch und golden: ein Schlag, und er ist geschnitten. Er wächst nach, während du zusiehst."),
+                        Txt.t(p, "Cut me ten ears from the field behind me.",
+                                "Schneid mir zehn Ähren vom Feld hinter mir.")), List.of());
+            }
+            case HARVEST -> {
+                ensure(p, "simple_hoe");
+                say(p, Cast.HOB, List.of(Txt.t(p, "Hoe in your hand, then swing at the tall golden wheat behind me. Ten ears.",
+                        "Hacke in die Hand, dann auf den hohen goldenen Weizen hinter mir schlagen. Zehn Ähren.")), List.of());
+            }
+            case TRADE_HOB -> {
+                take(p, Material.WHEAT, WHEAT_GOAL);
+                giveTreat(p, s);
+                enter(p, s, Step.TALK_WREN);
+                boolean pets = s.step == Step.TALK_WREN;
+                say(p, Cast.HOB, List.of(
+                        Txt.t(p, "Fine ears. Marla bakes with these tonight.",
+                                "Schöne Ähren. Daraus backt Marla heute Abend."),
+                        pets ? Txt.t(p, "For your trouble: a Pet Treat, baked from the same field. Pets eat what the fields give.",
+                                "Für deine Mühe: ein Pet-Leckerli, aus demselben Feld gebacken. Pets fressen, was die Felder geben.")
+                                : Txt.t(p, "Keep the hoe. The mainland has whole farms waiting for it.",
+                                "Behalt die Hacke. Auf dem Festland warten ganze Farmen auf sie."),
+                        pets ? Txt.t(p, "No pet yet? Then see Wren at the fold, right across the lane.",
+                                "Noch kein Pet? Dann geh zu Wren am Pferch, gleich über den Weg.")
+                                : Txt.t(p, "Hilde at the Old Watch is next: back through the village and up the hill.",
+                                "Als Nächstes Hilde an der Alten Wacht: zurück durchs Dorf und den Hügel hinauf.")), List.of());
+            }
+            default -> {
+                if (s.step.ordinal() < Step.TALK_HOB.ordinal()) {
+                    say(p, Cast.HOB, List.of(Txt.t(p, "Morning! Finish what the others asked of you first. The wheat will wait for you.",
+                            "Morgen! Mach erst fertig, worum die anderen dich gebeten haben. Der Weizen wartet auf dich.")), List.of());
+                } else {
+                    say(p, Cast.HOB, List.of(Txt.t(p, "The field is yours whenever you like. Wheat grows back.",
+                            "Das Feld gehört dir, wann immer du willst. Weizen wächst nach.")), List.of());
+                }
+            }
+        }
+    }
+
+    private void wren(Player p, Session s) {
+        switch (s.step) {
+            case TALK_WREN -> {
+                if (s.seen.add("sphere-kit")) {
+                    give(p, new ItemStack(Material.COAL, 4));
+                    give(p, new ItemStack(Material.OAK_PLANKS, 4));
+                } else {
+                    topUp(p, Material.COAL, 4);
+                    topUp(p, Material.OAK_PLANKS, 4);
+                }
+                unlock(p, "WORKBENCH", Txt.t(p, "Workbench", "Werkbank"), Txt.t(p, "You can craft now", "Du kannst jetzt bauen"));
+                unlock(p, "PETS", Txt.t(p, "Pets", "Pets"), Txt.t(p, "A page in your Journal", "Eine Seite in deinem Journal"));
+                enter(p, s, Step.CRAFT_SPHERE);
+                say(p, Cast.WREN, List.of(
+                        Txt.t(p, "Oh, hello! I'm Wren. See the rabbits out on the Downs? They are wild pets. Catch one and it walks with you.",
+                                "Oh, hallo! Ich bin Wren. Siehst du die Kaninchen draußen auf den Downs? Das sind wilde Pets. Fang eins, und es läuft mit dir."),
+                        Txt.t(p, "You catch them with a Catch Sphere. I have put coal and planks in your pockets: coal in the four corners, planks on the four sides, the middle stays empty.",
+                                "Man fängt sie mit einer Catch Sphere. Ich hab dir Kohle und Bretter eingesteckt: Kohle in die vier Ecken, Bretter an die vier Seiten, die Mitte bleibt leer."),
+                        Txt.t(p, "My workbench stands right here by the fold. The Recipe Book in your Journal knows the shape too.",
+                                "Meine Werkbank steht gleich hier am Pferch. Das Rezeptbuch in deinem Journal kennt die Form auch.")), List.of());
+            }
+            case CRAFT_SPHERE -> {
+                if (!hasSphere(p)) {
+                    topUp(p, Material.COAL, 4);
+                    topUp(p, Material.OAK_PLANKS, 4);
+                }
+                say(p, Cast.WREN, List.of(Txt.t(p, "My workbench, right here. Coal in the four corners, planks on the four sides, the middle empty.",
+                        "Meine Werkbank, gleich hier. Kohle in die vier Ecken, Bretter an die vier Seiten, die Mitte leer.")), List.of());
+            }
+            case CATCH_PET -> {
+                if (!hasSphere(p)) {
+                    giveSphere(p);
+                }
+                say(p, Cast.WREN, List.of(Txt.t(p, "Sphere in your hand, look at the rabbit, right-click. Your first one cannot get away: it never does.",
+                        "Sphere in die Hand, schau das Kaninchen an, Rechtsklick. Dein erstes kann nicht entwischen: Das tut es nie.")), List.of());
+            }
+            case EQUIP_PET -> say(p, Cast.WREN, List.of(Txt.t(p, "Open your Journal, then Pets. Click your rabbit, then Equip Pet: it comes out and walks with you.",
+                    "Öffne dein Journal, dann Pets. Klick dein Kaninchen an, dann Equip Pet: Es kommt raus und läuft mit dir.")), List.of());
+            case FEED_PET -> {
+                giveTreat(p, s);
+                say(p, Cast.WREN, List.of(Txt.t(p, "Hob's treat: take it in your hand and right-click. Your rabbit has to be out for it.",
+                        "Hobs Leckerli: Nimm es in die Hand und mach Rechtsklick. Dein Kaninchen muss dafür draußen sein.")), List.of());
+            }
+            default -> {
+                if (s.step.ordinal() < Step.TALK_WREN.ordinal()) {
+                    say(p, Cast.WREN, List.of(Txt.t(p, "Hello! Finish with the others first, then come and meet the rabbits.",
+                            "Hallo! Mach erst bei den anderen fertig, dann komm die Kaninchen kennenlernen.")), List.of());
+                } else {
+                    say(p, Cast.WREN, List.of(Txt.t(p, "It suits you, {player}. Wild ones live all over the island. Coal and planks make a new sphere at any workbench.",
+                            "Es steht dir, {player}. Wilde leben auf der ganzen Insel. Aus Kohle und Brettern wird an jeder Werkbank eine neue Sphere.")), List.of());
+                }
+            }
         }
     }
 
@@ -986,10 +1414,17 @@ public final class Director {
                 say(p, Cast.HILDE, List.of(Txt.t(p, "Three hits, each with a full swing. Wait for the blade between them.",
                         "Drei Treffer, jeder mit vollem Schwung. Warte zwischen ihnen auf die Klinge.")), List.of());
             }
-            case GO_FLAT, BOSS -> say(p, Cast.HILDE, List.of(Txt.t(p, "The Flat, recruit. Down the path behind my tower. Bring that bell home.",
-                    "Das Watt, Rekrut. Den Pfad hinter meinem Turm hinab. Bring die Glocke heim.")), List.of());
-            default -> say(p, Cast.HILDE, List.of(Txt.t(p, "Not yet, {player}. Come back with armour and a blade.",
-                    "Noch nicht, {player}. Komm mit Rüstung und Klinge wieder.")), List.of());
+            case GO_FLAT, BOSS -> say(p, Cast.HILDE, List.of(Txt.t(p, "The Flat, recruit. Down the path behind my tower. He jabs first: parry. Then he jumps: roll. Bring that bell home.",
+                    "Das Watt, Rekrut. Den Pfad hinter meinem Turm hinab. Erst stößt er: parieren. Dann springt er: rollen. Bring die Glocke heim.")), List.of());
+            default -> {
+                if (s.step.ordinal() > Step.BOSS.ordinal()) {
+                    say(p, Cast.HILDE, List.of(Txt.t(p, "You brought the bell home, recruit. Dismissed. The ferry is waiting.",
+                            "Du hast die Glocke heimgebracht, Rekrut. Wegtreten. Die Fähre wartet.")), List.of());
+                } else {
+                    say(p, Cast.HILDE, List.of(Txt.t(p, "Not yet, {player}. Come back with armour and a blade.",
+                            "Noch nicht, {player}. Komm mit Rüstung und Klinge wieder.")), List.of());
+                }
+            }
         }
     }
 
@@ -1000,23 +1435,151 @@ public final class Director {
             return;
         }
         ensure(p, "simple_hoe");
+        PetAccess pets = AetherServices.pets();
+        boolean pet = pets != null && pets.petCount(p) > 0;
         String go = Txt.t(p, "Cast off!", "Leinen los!");
         String stay = Txt.t(p, "One more look around.", "Ich schau mich noch um.");
         say(p, Cast.WIM, List.of(
                 Txt.t(p, "So you're the one who got my bell back! Captain Wim.",
                         "Du hast also meine Glocke zurückgeholt! Kapitän Wim."),
-                Txt.t(p, "Journal, axe, pickaxe, armour, boosters, a talent, and you can fight. That is what I call prepared.",
-                        "Journal, Axt, Spitzhacke, Rüstung, Booster, ein Talent, und kämpfen kannst du auch. Das nenne ich vorbereitet."),
-                Txt.t(p, "Here, a hoe for the fields over there. The mainland has work for every bit of it.",
-                        "Hier, eine Hacke für die Felder drüben. Auf dem Festland gibt es für alles davon Arbeit."),
-                Txt.t(p, "Ready? Once we cast off, the island stays behind.",
-                        "Bereit? Wenn wir ablegen, bleibt die Insel zurück.")),
+                pet ? Txt.t(p, "Journal, axe, pickaxe, hoe, armour, a booster, a talent, a pet at your heel, and you can fight. That is what I call prepared.",
+                        "Journal, Axt, Spitzhacke, Hacke, Rüstung, ein Booster, ein Talent, ein Pet an deiner Seite, und kämpfen kannst du auch. Das nenne ich vorbereitet.")
+                        : Txt.t(p, "Journal, axe, pickaxe, hoe, armour, a booster, a talent, and you can fight. That is what I call prepared.",
+                        "Journal, Axt, Spitzhacke, Hacke, Rüstung, ein Booster, ein Talent, und kämpfen kannst du auch. Das nenne ich vorbereitet."),
+                Txt.t(p, "The mainland has work for every bit of it. And the island stays where it is: you are welcome back any day.",
+                        "Auf dem Festland gibt es für alles davon Arbeit. Und die Insel bleibt, wo sie ist: Du bist jeden Tag wieder willkommen."),
+                Txt.t(p, "Ready? Once we cast off, the next stop is Anker Harbour.",
+                        "Bereit? Wenn wir ablegen, ist der nächste Halt Anker Harbour.")),
                 List.of(new TalkAccess.Reply(go, NamedTextColor.GREEN, () -> {
                     if (of(p) == s && s.step == Step.TALK_WIM) {
                         enter(p, s, Step.DEPART);
                     }
                 }, go), new TalkAccess.Reply(stay, NamedTextColor.GRAY, () -> say(p, Cast.WIM, List.of(Txt.t(p,
                         "Take your time. I'm not going anywhere without you.", "Lass dir Zeit. Ohne dich fahre ich nirgendwohin.")), List.of()), stay)));
+    }
+
+    // ------------------------------------------------------------------ a free visit: the island is simply open
+
+    /** What the teachers say to somebody who has been through all of it: {EN, DE} thoughts, one per click. */
+    private static final Map<String, String[][]> VISITOR = Map.of(
+            Cast.TOLLY, new String[][] {
+                    {"Back again, {player}? The bell still remembers you.", "Wieder da, {player}? Die Glocke erinnert sich noch an dich."},
+                    {"Every morning somebody new wakes up here. I get to say psst to all of them.",
+                            "Jeden Morgen wacht hier jemand Neues auf. Ich darf zu allen psst sagen."}},
+            Cast.ODA, new String[][] {
+                    {"Welcome back to Morningbell, {player}. Walk where you like: the island is yours for the day.",
+                            "Willkommen zurück auf Morningbell, {player}. Geh, wohin du magst: Die Insel gehört dir für den Tag."},
+                    {"The lessons, once more, from the first bell? On the mainland, /tutorial replay starts them with empty pockets.",
+                            "Die Lektionen noch einmal, von der ersten Glocke an? Auf dem Festland startet /tutorial replay sie mit leeren Taschen."}},
+            Cast.BURR, new String[][] {
+                    {"My workbench is yours. And the oaks grow back, so help yourself.",
+                            "Meine Werkbank gehört dir. Und die Eichen wachsen nach, also bedien dich."}},
+            Cast.GRETT, new String[][] {
+                    {"The pit is open. Stone and coal, as much as you can carry.",
+                            "Die Grube ist offen. Stein und Kohle, so viel du tragen kannst."}},
+            Cast.ANSEL, new String[][] {
+                    {"The anvil is always here. Boosters go in, boosters come out.",
+                            "Der Amboss ist immer hier. Booster rein, Booster raus."}},
+            Cast.HOB, new String[][] {
+                    {"The wheat field by the lane is yours to cut. Bring a hoe: it grows back while you watch.",
+                            "Das Weizenfeld am Weg gehört dir. Bring eine Hacke mit: Es wächst nach, während du zusiehst."}},
+            Cast.WREN, new String[][] {
+                    {"The wild ones are all over the island: rabbits on the Downs, squirrels in Burr's wood, a fox if you are quiet.",
+                            "Die Wilden sind auf der ganzen Insel: Kaninchen auf den Downs, Eichhörnchen in Burrs Wald, ein Fuchs, wenn du leise bist."},
+                    {"Out of spheres? Coal and planks at any workbench.",
+                            "Keine Spheren mehr? Kohle und Bretter an jeder Werkbank."}});
+
+    private void visitorTalk(Player p, Session s, String id, Cast.Member member) {
+        switch (id) {
+            case Cast.HILDE -> {
+                boolean running = s.sparring && hasGolem(p);
+                String golem = running ? Txt.t(p, "Enough for today.", "Genug für heute.")
+                        : Txt.t(p, "A round with the golem.", "Eine Runde mit dem Golem.");
+                String clanger = Txt.t(p, "Old Clanger again.", "Noch mal Old Clanger.");
+                say(p, Cast.HILDE, List.of(Txt.t(p, "Back for more, {player}? The ring is yours.",
+                                "Zurück für mehr, {player}? Der Ring gehört dir.")),
+                        List.of(new TalkAccess.Reply(golem, NamedTextColor.GREEN, () -> spar(p, s), golem),
+                                new TalkAccess.Reply(clanger, NamedTextColor.GOLD, () -> askForClanger(p, s), clanger)));
+            }
+            case Cast.WIM -> {
+                String go = Txt.t(p, "Take me back.", "Bring mich zurück.");
+                String stay = Txt.t(p, "Not yet.", "Noch nicht.");
+                say(p, Cast.WIM, List.of(Txt.t(p, "Back to the mainland, {player}? The ferry is ready when you are.",
+                                "Zurück aufs Festland, {player}? Die Fähre ist bereit, wenn du es bist.")),
+                        List.of(new TalkAccess.Reply(go, NamedTextColor.GREEN, () -> {
+                            if (of(p) == s) {
+                                leave(p);
+                            }
+                        }, go), new TalkAccess.Reply(stay, NamedTextColor.GRAY, () -> say(p, Cast.WIM, List.of(Txt.t(p,
+                                "Take your time. The island is in no hurry.", "Lass dir Zeit. Die Insel hat es nicht eilig.")), List.of()), stay)));
+            }
+            default -> {
+                String[][] lines = VISITOR.get(id);
+                if (lines != null) {
+                    thoughts(p, s, id, lines);
+                } else if (member != null && !member.teacher()) {
+                    smallTalk(p, s, member);
+                }
+            }
+        }
+    }
+
+    /** A visitor asks Hilde for the golem (or sends it home again). */
+    private void spar(Player p, Session s) {
+        if (of(p) != s || !s.free) {
+            return;
+        }
+        if (s.sparring && hasGolem(p)) {
+            clearGolem(p);
+            s.sparring = false;
+            react(p, Cast.HILDE, Txt.t(p, "Good work. The ring is here whenever you like.",
+                    "Gute Arbeit. Der Ring ist da, wann immer du willst."));
+            return;
+        }
+        Location ring = isle.marks().at(isle.world(), "drill_center");
+        if (ring != null && !near(p, ring, 14.0)) {
+            react(p, Cast.HILDE, Txt.t(p, "Into the ring first, {player}. Then talk to me again.",
+                    "Erst in den Ring, {player}. Dann sprich mich noch mal an."));
+            return;
+        }
+        if (p.getGameMode() == GameMode.CREATIVE) {
+            p.sendMessage(Txt.t(p, "§e✦ §7In creative mode the combat kit (parry, roll) is switched off. §f/gamemode survival §7first.",
+                    "§e✦ §7Im Kreativmodus ist das Kampf-Kit (Parieren, Rollen) aus. Erst §f/gamemode survival§7."));
+            return;
+        }
+        if (!spawnGolem(p)) {
+            Txt.actionBar(p, Txt.t(p, "§7Step into the ring: the golem needs open ground",
+                    "§7Tritt in den Ring: Der Golem braucht freien Boden"));
+            return;
+        }
+        s.sparring = true;
+        react(p, Cast.HILDE, Txt.t(p, "Yellow '!' is a jab: F. Red '!!' is a slam: Sneak and Jump. Show me.",
+                "Gelbes '!' ist ein Stoß: F. Rotes '!!' ist ein Hieb: Schleichen und Springen. Zeig's mir."));
+    }
+
+    /** A visitor wants Old Clanger again: he lies on the Flat until they come down. */
+    private void askForClanger(Player p, Session s) {
+        if (of(p) != s || !s.free) {
+            return;
+        }
+        s.rematch = true;
+        s.bossHp = -1.0;
+        react(p, Cast.HILDE, Txt.t(p, "He is back on the Flat, sulking in his bell. Down the path behind my tower.",
+                "Er liegt wieder im Watt und schmollt in seiner Glocke. Den Pfad hinter meinem Turm hinab."));
+    }
+
+    private void visitWatch(Player p, Session s) {
+        if (s.rematch && !isle.boss().has(p)) {
+            Location arena = isle.marks().at(isle.world(), "arena");
+            if (arena != null && near(p, arena, isle.marks().radius("arena", 13.0) + 1.0)) {
+                isle.boss().begin(p, s);
+            }
+        }
+        if (s.sparring && !hasGolem(p)) {
+            // walked off: the golem goes home
+            clearGolem(p);
+            s.sparring = false;
+        }
     }
 
     /**
@@ -1026,7 +1589,7 @@ public final class Director {
      */
     boolean stoodIn(Player p, String questId) {
         Session s = of(p);
-        if (s == null || questId == null) {
+        if (s == null || s.free || questId == null) {
             return false;
         }
         return switch (questId.toLowerCase(java.util.Locale.ROOT)) {
@@ -1046,7 +1609,7 @@ public final class Director {
                         "Du hast diese Glocke also schon einmal geläutet. Dann muss die Insel dich nicht aufhalten: Die Fähre nimmt dich, wie du bist. Oder lauf den Weg noch einmal.")),
                 List.of(new TalkAccess.Reply(yes, NamedTextColor.GOLD, () -> skip(p, s), yes),
                         new TalkAccess.Reply(no, NamedTextColor.GRAY, () -> say(p, Cast.ODA, List.of(Txt.t(p,
-                                "Then open your Journal, and follow the lanterns.", "Dann schlag dein Journal auf und folge den Laternen.")), List.of()), no)));
+                                "Then open your Journal, and follow the arrows.", "Dann schlag dein Journal auf und folge den Pfeilen.")), List.of()), no)));
     }
 
     /** A returning player takes the short way: everything the lessons hand out, then the pier. */
@@ -1061,12 +1624,12 @@ public final class Director {
         }
         ProgressAccess progress = AetherServices.progress();
         if (progress != null) {
-            for (String flag : new String[] {"WORKBENCH", "ANVIL", "SKILLS"}) {
+            for (String flag : new String[] {"WORKBENCH", "ANVIL", "SKILLS", "PETS"}) {
                 progress.unlockSilent(p, flag);
             }
             progress.refreshManager(p);
         }
-        giveBoostersQuietly(p, s);
+        giveBoosterQuietly(p, s);
         TutorialStore.Entry entry = plugin.store().get(p.getUniqueId());
         entry.skipped = true;
         plugin.store().save(p.getUniqueId(), entry);
@@ -1090,22 +1653,39 @@ public final class Director {
             case "AETHERION_MANAGER" -> {
                 if (s.step == Step.OPEN_JOURNAL) {
                     s.progress(now());
+                    s.seen.add("journal");
                     taskDone(p, s, Step.TALK_BURR);
                     Guide.toast(p, Txt.t(p, "Journal", "Journal"),
                             Txt.t(p, "§7Everything you learn is in here.", "§7Hier steht alles, was du lernst."),
-                            Txt.t(p, "Close it and follow the lanterns down to Burr", "Schließ es und folge den Laternen hinab zu Burr"));
+                            Txt.t(p, "Close it and follow the arrows down to Burr", "Schließ es und folge den Pfeilen hinab zu Burr"));
                 }
             }
             case "APPLY_BOOSTER" -> {
                 if (s.step == Step.SOCKET) {
                     s.progress(now());
-                    taskDone(p, s, Step.TALK_HILDE);
-                    react(p, Cast.ANSEL, Txt.t(p, "Now that sword has a bite. Hilde at the Old Watch shows you how to use it: the broken tower on the hill.",
-                            "Jetzt hat das Schwert Biss. Hilde an der Alten Wacht zeigt dir, wie man es führt: der zerbrochene Turm auf dem Hügel."));
+                    s.seen.add("boosters");
+                    taskDone(p, s, Step.TALK_HOB);
+                    react(p, Cast.ANSEL, Txt.t(p, "Now that has a bite. Next the Downs: through the village and out the west lane. Hob has a hoe for you.",
+                            "Jetzt hat das Biss. Als Nächstes die Downs: durchs Dorf und den Weg nach Westen raus. Hob hat eine Hacke für dich."));
                     Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Boosters", "Booster"),
                             List.of(Txt.t(p, "§7At an anvil: gear on the seal, booster into a slot.", "§7Am Amboss: Teil aufs Siegel, Booster in einen Platz."),
                                     Txt.t(p, "§7They come out again with one click.", "§7Mit einem Klick kommen sie wieder raus.")),
-                            null, Txt.t(p, "Next: Hilde at the Old Watch", "Als Nächstes: Hilde an der Alten Wacht"), "§c");
+                            null, Txt.t(p, "Next: Hob on the Downs", "Als Nächstes: Hob auf den Downs"), "§c");
+                }
+            }
+            case "PET_CATCH" -> {
+                if (s.step == Step.CATCH_PET || s.step == Step.CRAFT_SPHERE) {
+                    caught(p, s);
+                }
+            }
+            case "AETHER_PET" -> {
+                if (s.step == Step.EQUIP_PET) {
+                    petOut(p, s);
+                }
+            }
+            case "PET_TREAT" -> {
+                if (s.step == Step.FEED_PET || s.step == Step.EQUIP_PET) {
+                    fed(p, s);
                 }
             }
             case "AETHER_SKILL" -> {
@@ -1122,6 +1702,8 @@ public final class Director {
                     taskDone(p, s, Step.DRILL_ROLL);
                     react(p, Cast.HILDE, Txt.t(p, "Clean! Now the red '!!'. No blocking that one: hold Sneak and jump when it turns white.",
                             "Sauber! Jetzt das rote '!!'. Das blockst du nicht: Halte Schleichen und spring, wenn es weiß wird."));
+                } else if (s.sparring) {
+                    Txt.actionBar(p, Txt.t(p, "§a✔ Parried", "§a✔ Pariert"));
                 }
             }
             case "COMBAT_DODGE" -> {
@@ -1130,9 +1712,12 @@ public final class Director {
                     taskDone(p, s, Step.DRILL_FINISHER);
                     react(p, Cast.HILDE, Txt.t(p, "Through! Last one: three hits, each with a full swing. Don't hammer, wait for the blade.",
                             "Durch! Das Letzte: drei Treffer, jeder mit vollem Schwung. Nicht hämmern, warte auf die Klinge."));
+                } else if (s.sparring) {
+                    Txt.actionBar(p, Txt.t(p, "§a✔ Rolled through", "§a✔ Durchgerollt"));
                 }
             }
             case "COMBAT_FINISHER" -> {
+                isle.boss().finisher(p);
                 if (s.step == Step.DRILL_FINISHER) {
                     s.progress(now());
                     clearGolem(p);
@@ -1144,6 +1729,8 @@ public final class Director {
                                     Txt.t(p, "§cRed !!§7: roll with §fSneak + Jump", "§cRotes !!§7: rollen mit §fSchleichen + Springen"),
                                     Txt.t(p, "§7Full swings hit harder than fast ones", "§7Volle Schläge treffen härter als schnelle")),
                             null, Txt.t(p, "Next: down to the Flat", "Als Nächstes: hinunter aufs Watt"), "§a");
+                } else if (s.sparring) {
+                    Txt.actionBar(p, Txt.t(p, "§a✔ Three full swings", "§a✔ Drei volle Schläge"));
                 }
             }
             default -> {
@@ -1168,6 +1755,10 @@ public final class Director {
                     null, Txt.t(p, "Next: Grett at the quarry", "Als Nächstes: Grett im Steinbruch"), "§6");
             return;
         }
+        if (s.step == Step.CRAFT_SPHERE && id.startsWith("catch_sphere")) {
+            sphereMade(p, s);
+            return;
+        }
         if (s.step == Step.CRAFT_ARMOR) {
             for (int i = 0; i < ARMOUR.length; i++) {
                 if (ARMOUR[i].equals(id)) {
@@ -1185,7 +1776,7 @@ public final class Director {
 
     void onBroken(Player p, Material material, int amount) {
         Session s = of(p);
-        if (s == null || material == null) {
+        if (s == null || s.free || material == null) {
             return;
         }
         String name = material.name();
@@ -1228,6 +1819,32 @@ public final class Director {
         }
     }
 
+    /** Ripe wheat was cut on the lesson field ({@code ears} plants in one swing). */
+    void onHarvested(Player p, int ears) {
+        Session s = of(p);
+        if (s == null || s.free || s.step != Step.HARVEST) {
+            return;
+        }
+        s.a += Math.max(1, ears);
+        s.progress(now());
+        if (s.a < WHEAT_GOAL) {
+            return;
+        }
+        taskDone(p, s, Step.TRADE_HOB);
+        react(p, Cast.HOB, Txt.t(p, "That will do! Bring them over.", "Das reicht! Bring sie rüber."));
+        Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Farming", "Ackerbau"),
+                List.of(Txt.t(p, "§7Ripe crops are cut with a hoe, and they grow back.", "§7Reife Pflanzen schneidest du mit der Hacke, und sie wachsen nach."),
+                        Txt.t(p, "§7The mainland has whole farms: wheat, carrots, potatoes and more.",
+                                "§7Auf dem Festland gibt es ganze Farmen: Weizen, Karotten, Kartoffeln und mehr.")),
+                null, Txt.t(p, "Next: bring Hob the wheat", "Als Nächstes: Bring Hob den Weizen"), "§2");
+    }
+
+    /** May this player cut the lesson field right now? (The house rules ask.) */
+    boolean mayHarvest(Player p) {
+        Session s = of(p);
+        return s != null && (s.free || s.step.ordinal() >= Step.HARVEST.ordinal());
+    }
+
     /** The player swung at iron ore (the first pickaxe is too weak for it: that is the lesson). */
     void onIron(Player p) {
         Session s = of(p);
@@ -1241,9 +1858,13 @@ public final class Director {
                 "Ha! Hat sich nicht gerührt, was? Komm her, ich sag dir, warum."));
     }
 
-    /** The boss is beaten (or was stood in for): on to the ferry. */
+    /** The boss is beaten (or was stood in for): on to the ferry. A visitor simply had their rematch. */
     void bossDone(Player p, Session s) {
         if (of(p) != s) {
+            return;
+        }
+        if (s.free) {
+            s.rematch = false;
             return;
         }
         taskDone(p, s, Step.TALK_WIM);
@@ -1272,19 +1893,23 @@ public final class Director {
         }
     }
 
-    // ------------------------------------------------------------------ boosters
+    // ------------------------------------------------------------------ the booster
 
     private void openBoosters(Player p, Session s) {
-        if (!s.seen.add("boosters")) {
+        if (s.seen.contains("boosters")) {
             return;
         }
-        saveFacts(p, s);
+        s.boosterNudge = now();
+        boolean shown = false;
         try {
-            if (!isle.boosters().open(p)) {
-                plugin.getLogger().warning("No boosters to hand out: is AetherionItems running?");
-            }
+            shown = isle.boosters().open(p);
         } catch (LinkageError | RuntimeException ex) {
             plugin.getLogger().warning("Booster page could not open: " + ex);
+        }
+        if (!shown) {
+            // no page to pick from (no Items, or nothing on the player takes a booster): one is handed over
+            giveBoosterQuietly(p, s);
+            boosterPicked(p, "Booster", null);
         }
     }
 
@@ -1294,19 +1919,57 @@ public final class Director {
         plugin.store().save(p.getUniqueId(), entry);
     }
 
-    /** The page closed and the twelve are in the bag: Ansel points at the anvil. */
-    void boostersTaken(Player p) {
+    /**
+     * One booster was picked from the page and is in the bag.
+     *
+     * @param name the booster's name as shown (legacy colours)
+     * @param fit  a piece of the player's gear that takes it, null when unknown
+     */
+    void boosterPicked(Player p, String name, String fit) {
         Session s = of(p);
-        if (s == null || s.step != Step.SOCKET) {
+        if (s == null) {
+            return;
+        }
+        s.seen.add("boosters");
+        saveFacts(p, s);
+        if (s.step != Step.SOCKET) {
             return;
         }
         s.progress(now());
-        react(p, Cast.ANSEL, Txt.t(p, "All twelve are yours. Now the anvil behind me: sword on the seal, one booster into a slot below.",
-                "Alle zwölf gehören dir. Jetzt der Amboss hinter mir: Schwert aufs Siegel, einen Booster in einen Platz darunter."));
+        String into = fit == null || fit.isBlank() ? Txt.t(p, "your gear", "deine Ausrüstung") : fit;
+        react(p, Cast.ANSEL, Txt.t(p, "A good pick. It goes into " + into + ". The anvil behind me: the piece on the seal, the booster into a slot below.",
+                "Gute Wahl. Der passt in: " + into + ". Der Amboss hinter mir: das Teil aufs Siegel, den Booster in einen Platz darunter."));
     }
 
-    /** The short way: the set without the page. */
-    private void giveBoostersQuietly(Player p, Session s) {
+    /** The page was shut without a pick: nothing is lost, the offer stands. */
+    /**
+     * A menu was closed. After the first look into the Journal, once: how to make menus smaller. A chest menu is as
+     * big as the client's GUI scale makes it, and "Auto" makes a six-row page fill the screen top to bottom; the
+     * server can neither see nor change that setting, so the island says where it is.
+     */
+    void menuClosed(Player p) {
+        Session s = of(p);
+        if (s == null || s.free || !s.seen.contains("journal") || !s.seen.add("gui-tip")) {
+            return;
+        }
+        saveFacts(p, s);
+        p.sendMessage(Txt.t(p,
+                "§8Tip: §7Does the book fill your whole screen? §fOptions §7› §fVideo Settings §7› §fGUI Scale§7: 2 or 3 makes every menu smaller.",
+                "§8Tipp: §7Füllt das Buch deinen ganzen Bildschirm? §fOptionen §7› §fGrafikeinstellungen §7› §fGUI-Größe§7: 2 oder 3 macht alle Menüs kleiner."));
+    }
+
+    void boosterPageClosed(Player p) {
+        Session s = of(p);
+        if (s == null || s.step != Step.SOCKET || s.seen.contains("boosters")) {
+            return;
+        }
+        s.boosterNudge = now();
+        react(p, Cast.ANSEL, Txt.t(p, "No hurry. One of them is yours: talk to me when you have decided.",
+                "Keine Eile. Einer davon gehört dir: Sprich mich an, wenn du dich entschieden hast."));
+    }
+
+    /** The short way and staff jumps: one booster without the page. */
+    private void giveBoosterQuietly(Player p, Session s) {
         if (!s.seen.add("boosters")) {
             return;
         }
@@ -1314,8 +1977,194 @@ public final class Director {
         try {
             isle.boosters().give(p);
         } catch (LinkageError | RuntimeException ignored) {
-            // without Items there is no booster set to hand out
+            // without Items there is no booster to hand out
         }
+    }
+
+    // ------------------------------------------------------------------ the first pet
+
+    /** The Catch Sphere is made: a rabbit comes out on the meadow, and it is this player's to catch. */
+    private void sphereMade(Player p, Session s) {
+        if (s.step != Step.CRAFT_SPHERE) {
+            return;
+        }
+        s.progress(now());
+        taskDone(p, s, Step.CATCH_PET);
+        if (s.step != Step.CATCH_PET) {
+            return;
+        }
+        react(p, Cast.WREN, Txt.t(p, "That is a sphere! Now look: a rabbit, right there in the grass. Sphere in your hand, and throw it: right-click.",
+                "Das ist eine Sphere! Jetzt schau: ein Kaninchen, gleich da im Gras. Sphere in die Hand und werfen: Rechtsklick."));
+    }
+
+    private void spawnLessonPet(Player p, Session s) {
+        PetAccess pets = AetherServices.pets();
+        if (pets == null) {
+            return;
+        }
+        if (s.lessonPet != null && pets.wildAlive(s.lessonPet)) {
+            return;
+        }
+        Location meadow = isle.marks().at(isle.world(), "pet_meadow");
+        if (meadow == null) {
+            // an island built before the meadow had a name: a few steps beside Wren
+            Location wren = isle.cast().spot(Cast.WREN);
+            meadow = wren == null ? p.getLocation() : wren.clone().add(wren.getDirection().setY(0).normalize().multiply(6.0));
+        }
+        try {
+            s.lessonPet = pets.spawnWild(meadow, LESSON_PET, "COMMON", p.getUniqueId(), true,
+                    Math.max(2.0, isle.marks().radius("pet_meadow", 3.5)));
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("The lesson's rabbit could not be put out for " + p.getName() + ": " + ex);
+            s.lessonPet = null;
+        }
+    }
+
+    private void dropLessonPet(Session s) {
+        if (s.lessonPet == null) {
+            return;
+        }
+        PetAccess pets = AetherServices.pets();
+        if (pets != null) {
+            try {
+                pets.removeWild(s.lessonPet);
+            } catch (RuntimeException ignored) {
+                // it was caught or is gone already
+            }
+        }
+        s.lessonPet = null;
+    }
+
+    /** Twice a second during the catch: the rabbit is out there, the player has a sphere, a catch is noticed. */
+    private void watchCatch(Player p, Session s, long tick) {
+        PetAccess pets = AetherServices.pets();
+        if (pets == null) {
+            return;
+        }
+        if (pets.petCount(p) > 0) {
+            caught(p, s);
+            return;
+        }
+        if (s.lessonPet == null || !pets.wildAlive(s.lessonPet)) {
+            // gone without a catch (its chunk dropped, something removed it): a new one comes out
+            if (++s.b >= 4) {
+                s.b = 0;
+                s.lessonPet = null;
+                spawnLessonPet(p, s);
+            }
+            return;
+        }
+        if (hasSphere(p)) {
+            s.a = 0;
+            return;
+        }
+        // no sphere in the pocket: thrown and on its way, in the middle of the catch, or thrown past the rabbit
+        if (++s.a >= 20) {
+            s.a = 0;
+            giveSphere(p);
+            react(p, Cast.WREN, Txt.t(p, "Missed? Here is another. Look straight at it, then right-click.",
+                    "Daneben? Hier ist noch eine. Schau es genau an, dann Rechtsklick."));
+        }
+    }
+
+    /** The first pet is caught: now it has to come out of the Journal. */
+    private void caught(Player p, Session s) {
+        if (s.step != Step.CATCH_PET && s.step != Step.CRAFT_SPHERE) {
+            return;
+        }
+        s.progress(now());
+        taskDone(p, s, Step.EQUIP_PET);
+        react(p, Cast.WREN, Txt.t(p, "Caught! It is yours now. Open your Journal, then Pets: click it, then Equip Pet, and it walks with you.",
+                "Gefangen! Jetzt gehört es dir. Öffne dein Journal, dann Pets: Klick es an, dann Equip Pet, und es läuft mit dir."));
+    }
+
+    /** The pet walks beside the player: one treat, and the lesson is done. */
+    private void petOut(Player p, Session s) {
+        if (s.step != Step.EQUIP_PET) {
+            return;
+        }
+        s.progress(now());
+        giveTreat(p, s);
+        taskDone(p, s, Step.FEED_PET);
+        react(p, Cast.WREN, Txt.t(p, "There it is! Now give it Hob's treat: take it in your hand and right-click.",
+                "Da ist es! Jetzt gib ihm Hobs Leckerli: Nimm es in die Hand und mach Rechtsklick."));
+    }
+
+    private void fed(Player p, Session s) {
+        if (s.step != Step.FEED_PET && s.step != Step.EQUIP_PET) {
+            return;
+        }
+        s.progress(now());
+        taskDone(p, s, Step.TALK_HILDE);
+        react(p, Cast.WREN, Txt.t(p, "Look at that, it likes you! Hilde at the Old Watch is next: back through the village and up the hill. Your friend comes along.",
+                "Sieh mal an, es mag dich! Als Nächstes Hilde an der Alten Wacht: zurück durchs Dorf und den Hügel hinauf. Dein Freund kommt mit."));
+        Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Pets", "Pets"),
+                List.of(Txt.t(p, "§7Wild pets are caught with a Catch Sphere.", "§7Wilde Pets fängst du mit einer Catch Sphere."),
+                        Txt.t(p, "§7Your pet walks with you, helps you and levels up. Treats speed that up.",
+                                "§7Dein Pet läuft mit dir, hilft dir und steigt im Level. Leckerlis beschleunigen das."),
+                        Txt.t(p, "§7More spheres: coal and planks at any workbench.", "§7Mehr Spheren: Kohle und Bretter an jeder Werkbank.")),
+                null, Txt.t(p, "Next: Hilde at the Old Watch", "Als Nächstes: Hilde an der Alten Wacht"), "§d");
+    }
+
+    private static boolean hasSphere(Player p) {
+        PetAccess pets = AetherServices.pets();
+        for (ItemStack stack : p.getInventory().getContents()) {
+            if (stack == null || stack.getType().isAir()) {
+                continue;
+            }
+            if (pets != null ? pets.isCatchSphere(stack) : stack.getType() == Material.SNOWBALL) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void giveSphere(Player p) {
+        PetAccess pets = AetherServices.pets();
+        if (pets == null) {
+            return;
+        }
+        try {
+            ItemStack sphere = pets.catchSphere("common");
+            if (sphere != null && !sphere.getType().isAir()) {
+                sphere.setAmount(1);
+                give(p, sphere);
+            }
+        } catch (RuntimeException ignored) {
+            // no spheres on this server
+        }
+    }
+
+    /** Hob's Pet Treat, once per run (and again only when it went missing before the pet was fed). */
+    private void giveTreat(Player p, Session s) {
+        PetAccess pets = AetherServices.pets();
+        if (pets == null) {
+            return;
+        }
+        for (ItemStack stack : p.getInventory().getContents()) {
+            if (stack != null && !stack.getType().isAir() && pets.isPetTreat(stack)) {
+                s.seen.add("treat");
+                return;
+            }
+        }
+        if (s.seen.contains("treat") && s.step != Step.FEED_PET) {
+            return;
+        }
+        try {
+            ItemStack treat = pets.petExpTreat(1);
+            if (treat != null && !treat.getType().isAir()) {
+                treat.setAmount(1);
+                give(p, treat);
+                s.seen.add("treat");
+            }
+        } catch (RuntimeException ignored) {
+            // no treats on this server
+        }
+    }
+
+    private static boolean holdsHoe(Player p) {
+        Material hand = p.getInventory().getItemInMainHand().getType();
+        return org.bukkit.Tag.ITEMS_HOES.isTagged(hand);
     }
 
     // ------------------------------------------------------------------ the ferry leaves
@@ -1326,6 +2175,9 @@ public final class Director {
      * The ferry has cast off. For a newcomer the island now stands for the harbour's old orientation: its lessons
      * are filed as done, and the stamp that kept the harbour's welcome quiet here is lifted, so Miss Ledger's own
      * stamp is the first thing the mainland gives them. A visitor leaves nothing behind.
+     *
+     * <p>Lark's pet quest on the mainland is left open on purpose: it is not on the way any more (the orientation
+     * counts as done without it), but whoever looks him up gets a first catch on the mainland and his reward.
      */
     void graduate(Player p, Session s) {
         UUID id = p.getUniqueId();
@@ -1464,7 +2316,7 @@ public final class Director {
         Component hover = Component.text(Txt.t(p, "Click to answer", "Klicken zum Antworten"), NamedTextColor.GRAY);
         for (int i = 0; i < chips.size(); i++) {
             TalkAccess.Reply chip = chips.get(i);
-            p.sendMessage(Component.text("  \u27A4 ", NamedTextColor.DARK_GRAY)
+            p.sendMessage(Component.text("  ➤ ", NamedTextColor.DARK_GRAY)
                     .append(Component.text(chip.label(), chip.color() == null ? NamedTextColor.YELLOW : chip.color()))
                     .clickEvent(ClickEvent.runCommand("/tutorial pick " + (i + 1)))
                     .hoverEvent(HoverEvent.showText(hover)));
@@ -1481,7 +2333,7 @@ public final class Director {
         TalkAccess.Reply chip = s.choices.get(number - 1);
         s.choices = null;
         if (chip.echo() != null && !chip.echo().isBlank()) {
-            p.sendMessage("\u00A78\u00BB \u00A77" + chip.echo());
+            p.sendMessage("§8» §7" + chip.echo());
         }
         if (chip.action() != null) {
             chip.action().run();
@@ -1538,10 +2390,24 @@ public final class Director {
         p.playSound(p.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.5f, 1.2f);
     }
 
+    /**
+     * A plain material: what a block drops or a teacher hands over. Gathered drops carry a line of lore (their
+     * value), which does not make them anything else; a name, a model or stored data does (a Coal Booster is not
+     * coal).
+     */
+    private static boolean plain(ItemStack stack) {
+        if (!stack.hasItemMeta()) {
+            return true;
+        }
+        ItemMeta meta = stack.getItemMeta();
+        return meta != null && !meta.hasDisplayName() && !meta.hasCustomModelData() && !meta.hasEnchants()
+                && meta.getPersistentDataContainer().isEmpty();
+    }
+
     private static int count(Player p, Material material) {
         int n = 0;
         for (ItemStack stack : p.getInventory().getContents()) {
-            if (stack != null && stack.getType() == material && !stack.hasItemMeta()) {
+            if (stack != null && stack.getType() == material && plain(stack)) {
                 n += stack.getAmount();
             }
         }
@@ -1561,7 +2427,7 @@ public final class Director {
         ItemStack[] contents = p.getInventory().getContents();
         for (int i = 0; i < contents.length && left > 0; i++) {
             ItemStack stack = contents[i];
-            if (stack == null || stack.getType() != material || stack.hasItemMeta()) {
+            if (stack == null || stack.getType() != material || !plain(stack)) {
                 continue;
             }
             int n = Math.min(left, stack.getAmount());

@@ -41,15 +41,18 @@ import java.util.concurrent.ConcurrentHashMap;
  *     teleports, and one clear next step. The harbour's own orientation counts as done (the isle filed it before
  *     casting off), so Quests points them straight at Miss Ledger's stamp.</li>
  *     <li>Whoever turns up here while still in the middle of the island is taken back to it.</li>
- *     <li>{@code /tutorial}: a player who already has a character visits the island. The character is not taken
- *     along and not touched.</li>
+ *     <li>{@code /tutorial}: the ferry back to the island, as one is. The character comes along and no lesson
+ *     runs: the island is simply open (a free visit).</li>
+ *     <li>{@code /tutorial replay}: the lessons once more, from the first bell. The character stays here,
+ *     untouched; on the island one starts with empty pockets.</li>
  * </ul>
  */
 public final class MainArrival implements Listener {
 
     private final TutorialPlugin plugin;
     private final Map<UUID, Long> asked = new ConcurrentHashMap<>();
-    private final Map<UUID, Integer> sentBack = new ConcurrentHashMap<>();
+    /** Tries to send a newcomer back to the island that did not take them off this server: {count, time of the last}. */
+    private final Map<UUID, long[]> missed = new ConcurrentHashMap<>();
 
     public MainArrival(TutorialPlugin plugin) {
         this.plugin = plugin;
@@ -111,7 +114,8 @@ public final class MainArrival implements Listener {
                     entry.state = TutorialStore.State.DONE;
                     entry.guest = false;
                     plugin.store().save(id, entry);
-                } else if (sentBack.merge(id, 1, Integer::sum) <= 2) {
+                } else if (!givenUp(id)) {
+                    // every time, as long as the island takes them: only a crossing that did not happen counts
                     player.sendMessage(Txt.t(player, "§e✦ §7Your first morning on §fMorningbell §7is not over yet. Taking you back to the island…",
                             "§e✦ §7Dein erster Morgen auf §fMorningbell §7ist noch nicht vorbei. Es geht zurück auf die Insel…"));
                     plugin.toIsle(player, "");
@@ -119,6 +123,9 @@ public final class MainArrival implements Listener {
                     // them back to it another day
                     Bukkit.getScheduler().runTaskLater(plugin, () -> {
                         if (player.isOnline() && plugin.store().load(id).state == TutorialStore.State.IN_PROGRESS) {
+                            long now = System.currentTimeMillis();
+                            missed.compute(id, (k, old) -> old == null || now - old[1] > 600_000L
+                                    ? new long[] {1L, now} : new long[] {old[0] + 1L, now});
                             player.sendMessage(Txt.t(player, "§e✦ §7The island is closed for the moment. Look around here if you like: §fPlay §7in the lobby takes you back to finish your first morning once it is open again.",
                                     "§e✦ §7Die Insel ist gerade geschlossen. Schau dich hier ruhig um: §fSpielen §7in der Lobby bringt dich zurück zu deinem ersten Morgen, sobald sie wieder offen ist."));
                             plugin.store().forget(id);
@@ -130,6 +137,12 @@ public final class MainArrival implements Listener {
             }
         }
         plugin.store().forget(id);
+    }
+
+    /** Two crossings back to the island failed within ten minutes: it is closed, the newcomer may stay a while. */
+    private boolean givenUp(UUID id) {
+        long[] seen = missed.get(id);
+        return seen != null && seen[0] >= 2L && System.currentTimeMillis() - seen[1] < 600_000L;
     }
 
     private static CharacterTransport transport() {
@@ -149,7 +162,7 @@ public final class MainArrival implements Listener {
             entry.finished = System.currentTimeMillis();
         }
         plugin.store().save(id, entry);
-        sentBack.remove(id);
+        missed.remove(id);
 
         List<String> opened = new ArrayList<>();
         HubAccess hub = AetherServices.hub();
@@ -223,10 +236,43 @@ public final class MainArrival implements Listener {
         return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
-    // ------------------------------------------------------------------ a visit to the island
+    // ------------------------------------------------------------------ back to the island
 
-    /** {@code /tutorial} on the main world: walk the island again, without the character. */
+    /**
+     * {@code /tutorial} on the main world: the ferry back to Morningbell, as one is. The character crosses with
+     * the player; on the island no lesson runs for them, it is simply open (the isle decides that from the ledger).
+     */
     public void visit(Player player) {
+        UUID id = player.getUniqueId();
+        long now = System.currentTimeMillis();
+        Long last = asked.get(id);
+        if (last != null && now - last < 8000L) {
+            return;
+        }
+        asked.put(id, now);
+        CharacterTransport transport = transport();
+        if (transport != null && (transport.isHeld(id) || transport.isArriving(id))) {
+            return;
+        }
+        TutorialStore.Entry entry = plugin.store().load(id);
+        if (entry.state == TutorialStore.State.IN_PROGRESS && entry.guest) {
+            // a replay that was never finished: it ends here, this crossing is a plain visit
+            entry.state = TutorialStore.State.DONE;
+            entry.guest = false;
+            plugin.store().save(id, entry);
+        }
+        plugin.store().forget(id);
+        if (!plugin.toIsle(player, Txt.t(player, "§e✦ §7The ferry to §fMorningbell§7…", "§e✦ §7Die Fähre nach §fMorningbell§7…"))) {
+            player.sendMessage(Txt.t(player, "§7The ferry to Morningbell is not sailing right now. Try again later.",
+                    "§7Die Fähre nach Morningbell fährt gerade nicht. Versuch es später noch mal."));
+            return;
+        }
+        player.sendMessage(Txt.t(player, "§8The lessons once more, with empty pockets: §7/tutorial replay",
+                "§8Die Lektionen noch einmal, mit leeren Taschen: §7/tutorial replay"));
+    }
+
+    /** {@code /tutorial replay} on the main world: walk the lessons again, without the character. */
+    public void replay(Player player) {
         UUID id = player.getUniqueId();
         long now = System.currentTimeMillis();
         Long last = asked.get(id);
@@ -251,8 +297,8 @@ public final class MainArrival implements Listener {
         entry.seconds = 0L;
         entry.flags.clear();
         plugin.store().save(id, entry);
-        player.sendMessage(Txt.t(player, "§e✦ §7A visit to §fMorningbell§7. Your character stays here, untouched: on the island you start with empty pockets.",
-                "§e✦ §7Ein Besuch auf §fMorningbell§7. Dein Charakter bleibt unangetastet hier: Auf der Insel startest du mit leeren Taschen."));
+        player.sendMessage(Txt.t(player, "§e✦ §7The lessons of §fMorningbell§7, once more. Your character stays here, untouched: on the island you start with empty pockets.",
+                "§e✦ §7Die Lektionen von §fMorningbell§7, noch einmal. Dein Charakter bleibt unangetastet hier: Auf der Insel startest du mit leeren Taschen."));
         if (!connect(player, plugin.isleServer())) {
             revoke(player, id);
             return;

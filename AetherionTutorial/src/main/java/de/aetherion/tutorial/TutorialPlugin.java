@@ -99,7 +99,7 @@ public final class TutorialPlugin extends JavaPlugin {
      * True when the character ledger knows this player (they have a character somewhere, or one is on its way).
      * Reads file names only: safe on the async pre-login thread.
      */
-    boolean hasCharacter(UUID id) {
+    public boolean hasCharacter(UUID id) {
         try {
             File transfer = ServerNames.snapshotDir(AetherionCore.get());
             return new File(transfer, "ledger/" + id + ".yml").isFile() || new File(transfer, id + ".char.yml").isFile();

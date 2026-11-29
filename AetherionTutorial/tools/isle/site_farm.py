@@ -36,6 +36,9 @@ def prepare(t):
         sites.clear_box(t, x1, z1, x2, z2, 2)
     sites.clear_disc(t, MX, MZ, 12)
     sites.level_box(t, MX - 3, MZ - 3, MX + 3, MZ + 4, MG, 2)
+    # the pet lesson: open grass by the fold for the first wild pet, room for Wren and her workbench
+    sites.clear_disc(t, L.PET_MEADOW[0], L.PET_MEADOW[1], 6)
+    sites.clear_box(t, -19, 44, -7, 49, 1)
 
 
 def build(w, t):
@@ -59,8 +62,20 @@ def build(w, t):
         _field(c, t, x1, z1, x2, z2, crop)
     _pen(c, t)
     _mill(Canvas(w, MX, MG + 1, MZ))
-    c.mark("farmer", -31, G + 1, 57, yaw=90)
-    c.mark("shepherd", -15, G + 1, 47, yaw=0)
+    # Hob waits by the gate of the lesson field, Wren by the gate of her fold: both face the lane between them
+    hx, hz = L.HOB
+    c.mark("farmer", hx, t.h(hx, hz) + 1, hz, yaw=180)
+    wx, wz = L.WREN
+    c.mark("shepherd", wx, t.h(wx, wz) + 1, wz, yaw=-60)
+    fx, fz = L.WHEAT
+    c.mark("wheat_field", fx, t.h(fx, fz) + 1, fz, radius=8.5)
+    bx, bz = L.PET_BENCH
+    by = t.h(bx, bz)
+    c.set(bx, by + 1, bz, "crafting_table")
+    c.set(bx + 1, by + 1, bz, "barrel[facing=up]")
+    c.mark("pet_bench", bx, by + 1, bz)
+    mx, mz = L.PET_MEADOW
+    c.mark("pet_meadow", mx, t.h(mx, mz) + 1, mz, radius=3.5)
     c.mark("farm_yard", -30, G + 1, 56)
 
 

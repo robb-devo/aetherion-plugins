@@ -125,11 +125,42 @@ public final class Vfx {
         /** Small chips of {@code block} thrown out and falling (impact debris), {@code power} ~1 for a hit. */
         default void chips(Location at, org.bukkit.block.data.BlockData block, int count, double power) {
         }
+
+        /**
+         * A ground warning with a name: a dashed ring ({@code fill} false) or a filled disc that stays while it is
+         * drawn again within a few ticks and follows its centre, radius and colour from draw to draw. For a
+         * telegraph that moves with its owner (a leap that hangs over its target); {@link #hold} is for marks
+         * that stay where they are.
+         */
+        default void mark(String key, Location centre, Color color, double radius, boolean fill) {
+        }
     }
 
     private static volatile Renderer renderer;
+    /** The one player the effects drawn right now are for (main thread only); null = everybody near. */
+    private static Player viewer;
 
     private Vfx() {
+    }
+
+    /**
+     * Draws for one player only: every effect started inside {@code draw} is shown to {@code only} and to nobody
+     * else (a private boss, a lesson's own marker, a trail only its walker sees). Without a renderer nothing is
+     * drawn, as everywhere in this class; callers that fall back to particles send those to that player themselves.
+     */
+    public static void only(Player only, Runnable draw) {
+        Player before = viewer;
+        viewer = only;
+        try {
+            draw.run();
+        } finally {
+            viewer = before;
+        }
+    }
+
+    /** The player the current effect is drawn for (see {@link #only}); null = for everybody. Renderers read this. */
+    public static Player viewer() {
+        return viewer;
     }
 
     public static void register(Renderer owner) {
@@ -329,6 +360,16 @@ public final class Vfx {
             return false;
         }
         r.chips(at, block, count, power);
+        return true;
+    }
+
+    /** {@link Renderer#mark}: true when a renderer drew it, false when the caller should fall back to particles. */
+    public static boolean mark(String key, Location centre, Color color, double radius, boolean fill) {
+        Renderer r = renderer;
+        if (r == null || key == null || !placed(centre) || radius <= 0.0) {
+            return false;
+        }
+        r.mark(key, centre, color, radius, fill);
         return true;
     }
 

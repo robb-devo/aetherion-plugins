@@ -8,6 +8,8 @@ import de.aetherion.core.api.BarChrome;
  *
  * <p>{@code mark} is the named spot the arrow points at ({@code isle.json}), {@code teacher} the cast member who
  * owns the step (the one who reminds, and reacts when it is done).
+ *
+ * <p>Names are stored in the players' tutorial files: new steps may be added anywhere, existing names stay.
  */
 enum Step {
     /** The first minute: before dawn on the bell hill. */
@@ -26,12 +28,22 @@ enum Step {
     TALK_GRETT("grett", Cast.GRETT, BarChrome.Icon.COMPASS),
     MINE("coal_seam", Cast.GRETT, BarChrome.Icon.PICK),
     TRY_IRON("iron_vein", Cast.GRETT, BarChrome.Icon.PICK),
-    /** Armour from what was mined; then the anvil and boosters. */
+    /** Armour from what was mined; then the anvil and a booster. */
     TALK_ANSEL("ansel", Cast.ANSEL, BarChrome.Icon.COMPASS),
     CRAFT_ARMOR("forge_bench", Cast.ANSEL, BarChrome.Icon.ANVIL),
     WEAR_ARMOR(null, Cast.ANSEL, BarChrome.Icon.ANVIL),
     TALK_ANSEL_AGAIN("ansel", Cast.ANSEL, BarChrome.Icon.QUEST_READY),
     SOCKET("anvil", Cast.ANSEL, BarChrome.Icon.ANVIL),
+    /** The Downs: the hoe and the harvest (what the fields give, pets eat). */
+    TALK_HOB("farmer", Cast.HOB, BarChrome.Icon.COMPASS),
+    HARVEST("wheat_field", Cast.HOB, BarChrome.Icon.WHEAT),
+    TRADE_HOB("farmer", Cast.HOB, BarChrome.Icon.QUEST_READY),
+    /** Pets: a Catch Sphere from coal and wood (both lessons behind them), the first catch, the companion. */
+    TALK_WREN("shepherd", Cast.WREN, BarChrome.Icon.COMPASS),
+    CRAFT_SPHERE("pet_bench", Cast.WREN, BarChrome.Icon.PICK),
+    CATCH_PET("pet_meadow", Cast.WREN, BarChrome.Icon.PAW),
+    EQUIP_PET(null, Cast.WREN, BarChrome.Icon.PAW),
+    FEED_PET(null, Cast.WREN, BarChrome.Icon.PAW),
     /** Talents, then how a fight works here. */
     TALK_HILDE("hilde", Cast.HILDE, BarChrome.Icon.COMPASS),
     TALENT(null, Cast.HILDE, BarChrome.Icon.STAR),
@@ -64,7 +76,8 @@ enum Step {
     /** The step is "go and talk to its teacher". */
     boolean talk() {
         return this == TALK_ODA || this == TALK_BURR || this == TRADE_BURR || this == TALK_GRETT || this == TALK_ANSEL
-                || this == TALK_ANSEL_AGAIN || this == TALK_HILDE || this == TALK_WIM;
+                || this == TALK_ANSEL_AGAIN || this == TALK_HOB || this == TRADE_HOB || this == TALK_WREN
+                || this == TALK_HILDE || this == TALK_WIM;
     }
 
     static Step parse(String name) {

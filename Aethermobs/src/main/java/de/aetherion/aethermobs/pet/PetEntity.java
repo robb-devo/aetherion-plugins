@@ -158,6 +158,13 @@ public class PetEntity {
     private UUID reservedCatcher;
     private boolean guaranteedCatch;
 
+    /** Placed by a plugin on a chosen spot (the tutorial isle): kept in quiet worlds, tethered to {@link #home}. */
+    private boolean scripted;
+    private Location home;
+    private double homeRadius;
+    /** Scripted pets with a catcher of their own stay where they are instead of circling that player. */
+    private boolean orbitCatcher = true;
+
     private double orbitAngle;
 
     /** The creature: display parts riding the invisible anchor ({@link #entity}). Null = legacy skull. */
@@ -587,6 +594,22 @@ public class PetEntity {
 
     public void setGuaranteedCatch(boolean guaranteedCatch) {
         this.guaranteedCatch = guaranteedCatch;
+    }
+
+    /**
+     * Marks this wild pet as placed on purpose: it keeps within {@code radius} blocks of {@code home} (it still
+     * shies away from players, but turns back at the edge), it is not cleared from worlds without random wild pets,
+     * and a catcher it is reserved for is not circled.
+     */
+    public void script(Location home, double radius) {
+        this.scripted = true;
+        this.home = home == null ? null : home.clone();
+        this.homeRadius = Math.max(1.0, radius);
+        this.orbitCatcher = false;
+    }
+
+    public boolean isScripted() {
+        return scripted;
     }
 
     public boolean isGuaranteedCatch() {
@@ -1580,14 +1603,18 @@ public class PetEntity {
          * =====================================================
          */
 
+        // A pet put out for one player's lesson is tame enough to be met: it does not run from anybody, and it
+        // only ambles about its patch.
+        boolean calm = scripted && reservedCatcher != null;
+
         Player nearestPlayer =
-                getNearestPlayer(
+                calm ? null : getNearestPlayer(
                         WILD_FLEE_DISTANCE
                 );
 
 
         double speed =
-                WILD_SPEED;
+                calm ? WILD_SPEED * 0.35 : WILD_SPEED;
 
 
         if (nearestPlayer != null) {
@@ -1683,6 +1710,16 @@ public class PetEntity {
                     createRandomWildDirection(
                             movementSpawnType()
                     );
+        }
+
+        // A pet placed on a spot turns back at the edge of its patch, whatever it was running from.
+        if (home != null && home.getWorld() != null && home.getWorld().equals(entity.getWorld())) {
+            Vector back = home.toVector().subtract(entity.getLocation().toVector());
+            back.setY(0);
+            if (back.lengthSquared() > homeRadius * homeRadius) {
+                wildDirection = back.normalize();
+                wildDirectionStep = 12;
+            }
         }
 
 
@@ -2087,7 +2124,7 @@ public class PetEntity {
     }
 
     private boolean orbitReservedCatcher() {
-        if (reservedCatcher == null || !isSpawned()) {
+        if (reservedCatcher == null || !isSpawned() || !orbitCatcher) {
             return false;
         }
         Player fisher = Bukkit.getPlayer(reservedCatcher);
@@ -4485,31 +4522,12 @@ public class PetEntity {
                 );
 
 
-        entity.getWorld()
-                .spawnParticle(
-                        Particle.DUST,
-                        location,
-                        2,
-                        0.16,
-                        0.16,
-                        0.16,
-                        0.0,
-                        dust
-                );
+        de.aetherion.core.api.Vfx.puff(location, Particle.DUST, 2, 0.16, dust);
 
         // A glint, not a fountain: the rod sparkle only every other pulse.
         if ((shinyParticleStep / SHINY_PARTICLE_INTERVAL) % 2 == 0) {
 
-            entity.getWorld()
-                    .spawnParticle(
-                            Particle.END_ROD,
-                            location,
-                            1,
-                            0.08,
-                            0.12,
-                            0.08,
-                            0.0
-                    );
+            de.aetherion.core.api.Vfx.puff(location, Particle.END_ROD, 1, 0.08, null);
         }
     }
 

@@ -13,6 +13,7 @@ depend:
 softdepend:
   - AetherionItems
   - AetherionQuests
+  - AetherMobs
   - BossEngine
   - AetherionForaging
   - AetherionMining
@@ -21,12 +22,12 @@ softdepend:
 commands:
   morningbell:
     description: Morningbell tutorial (staff tools)
-    usage: /morningbell <status|step|next|reset|skip|boss|tp|marks|visit|poke> [player]
+    usage: /morningbell <status|step|next|reset|skip|boss|tp|marks|visit|poke|free> [player]
     permission: aetherion.tutorial.admin
     aliases: [mbell]
   tutorial:
-    description: Visit Morningbell, the tutorial isle (your character stays where it is)
-    usage: /tutorial
+    description: The ferry to Morningbell, the tutorial isle (replay = the lessons once more, with empty pockets)
+    usage: /tutorial [replay|leave]
 
 permissions:
   aetherion.tutorial.admin:

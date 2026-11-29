@@ -55,6 +55,23 @@ public final class DisplayVfx implements Vfx.Renderer {
     private record HeldLine(TextDisplay[] planes, Location anchor, long[] until) {
     }
 
+    /** Named ground marks ({@link #mark}): one display each, moved and resized on every draw. */
+    private final java.util.Map<String, Marked> marks = new java.util.HashMap<>();
+
+    private static final class Marked {
+        final TextDisplay display;
+        long until;
+        int rgb;
+        float scale;
+        double x;
+        double y;
+        double z;
+
+        Marked(TextDisplay display) {
+            this.display = display;
+        }
+    }
+
     public DisplayVfx(JavaPlugin plugin) {
         this.plugin = plugin;
     }
@@ -126,7 +143,8 @@ public final class DisplayVfx implements Vfx.Renderer {
     public void hold(Location centre, Color color, double radius) {
         long now = Bukkit.getCurrentTick();
         String key = centre.getWorld().getName() + '|' + Math.round(centre.getX() * 4) + '|' + Math.round(centre.getY() * 2)
-                + '|' + Math.round(centre.getZ() * 4) + '|' + Math.round(radius * 4) + '|' + (color == null ? 0 : color.asRGB());
+                + '|' + Math.round(centre.getZ() * 4) + '|' + Math.round(radius * 4) + '|' + (color == null ? 0 : color.asRGB())
+                + (Vfx.viewer() == null ? "" : "|" + Vfx.viewer().getUniqueId());
         Held ring = held.get(key);
         if (ring != null && ring.display().isValid()) {
             ring.until()[0] = now + 4;
@@ -140,6 +158,57 @@ public final class DisplayVfx implements Vfx.Renderer {
         held.put(key, new Held(d, new long[] {now + 4}));
         if (heldSweep == null) {
             heldSweep = Bukkit.getScheduler().runTaskTimer(plugin, this::sweepHeld, 2L, 2L);
+        }
+    }
+
+    @Override
+    public void mark(String name, Location centre, Color color, double radius, boolean fill) {
+        long now = Bukkit.getCurrentTick();
+        org.bukkit.entity.Player only = Vfx.viewer();
+        String key = only == null ? name : name + '|' + only.getUniqueId();
+        int rgb = color == null ? 0xFFFFFF : color.asRGB();
+        float s = (float) (radius * 2.0) / GLYPH;
+        float lift = fill ? 0.05f : 0.06f;
+        Marked mark = marks.get(key);
+        if (mark != null && (!mark.display.isValid() || mark.display.getWorld() != centre.getWorld())) {
+            kill(mark.display);
+            marks.remove(key);
+            mark = null;
+        }
+        if (mark == null) {
+            TextDisplay d = spawn(centre, fill ? TELE_FILL : TELE_EDGE, color, Display.Billboard.FIXED, flat(s, 0f, lift));
+            if (d == null) {
+                return;
+            }
+            d.setTeleportDuration(2);
+            mark = new Marked(d);
+            mark.rgb = rgb;
+            mark.scale = s;
+            mark.x = centre.getX();
+            mark.y = centre.getY();
+            mark.z = centre.getZ();
+            marks.put(key, mark);
+            if (heldSweep == null) {
+                heldSweep = Bukkit.getScheduler().runTaskTimer(plugin, this::sweepHeld, 2L, 2L);
+            }
+        }
+        mark.until = now + 4;
+        if (Math.abs(mark.x - centre.getX()) + Math.abs(mark.y - centre.getY()) + Math.abs(mark.z - centre.getZ()) > 0.01) {
+            mark.x = centre.getX();
+            mark.y = centre.getY();
+            mark.z = centre.getZ();
+            Location spot = centre.clone();
+            spot.setYaw(0f);
+            spot.setPitch(0f);
+            mark.display.teleport(spot);
+        }
+        if (Math.abs(mark.scale - s) > 0.01f) {
+            mark.scale = s;
+            grow(mark.display, flat(s, 0f, lift), 2);
+        }
+        if (mark.rgb != rgb) {
+            mark.rgb = rgb;
+            mark.display.text(Component.text(String.valueOf(fill ? TELE_FILL : TELE_EDGE)).font(FONT).color(TextColor.color(rgb)));
         }
     }
 
@@ -201,7 +270,8 @@ public final class DisplayVfx implements Vfx.Renderer {
         long now = Bukkit.getCurrentTick();
         String key = centre.getWorld().getName() + '|' + Math.round(centre.getX() * 4) + '|' + Math.round(centre.getY() * 4)
                 + '|' + Math.round(centre.getZ() * 4) + '|' + Math.round(radius * 4) + '|' + (color == null ? 0 : color.asRGB())
-                + '|' + Math.round(plane.x * 20) + ',' + Math.round(plane.y * 20) + ',' + Math.round(plane.z * 20) + ',' + Math.round(plane.w * 20);
+                + '|' + Math.round(plane.x * 20) + ',' + Math.round(plane.y * 20) + ',' + Math.round(plane.z * 20) + ',' + Math.round(plane.w * 20)
+                + (Vfx.viewer() == null ? "" : "|" + Vfx.viewer().getUniqueId());
         Held ring = held.get(key);
         if (ring != null && ring.display().isValid()) {
             ring.until()[0] = now + 4;
@@ -239,7 +309,14 @@ public final class DisplayVfx implements Vfx.Renderer {
             kill(ring.display());
             return true;
         });
-        if (held.isEmpty() && lines.isEmpty() && heldSweep != null) {
+        marks.values().removeIf(mark -> {
+            if (mark.display.isValid() && mark.until >= now) {
+                return false;
+            }
+            kill(mark.display);
+            return true;
+        });
+        if (held.isEmpty() && lines.isEmpty() && marks.isEmpty() && heldSweep != null) {
             heldSweep.cancel();
             heldSweep = null;
         }
@@ -632,7 +709,11 @@ public final class DisplayVfx implements Vfx.Renderer {
             Location spot = at.clone();
             spot.setYaw(0f);
             spot.setPitch(0f);
+            org.bukkit.entity.Player only = Vfx.viewer();
             org.bukkit.entity.BlockDisplay chip = at.getWorld().spawn(spot, org.bukkit.entity.BlockDisplay.class, e -> {
+                if (only != null) {
+                    e.setVisibleByDefault(false);
+                }
                 e.setBlock(block);
                 e.setPersistent(false);
                 e.addScoreboardTag(TAG);
@@ -640,6 +721,9 @@ public final class DisplayVfx implements Vfx.Renderer {
                 e.setBrightness(null);
                 e.setTransformation(new Transformation(new Vector3f(-s / 2, 0, -s / 2), spin0, new Vector3f(s, s, s), new Quaternionf()));
             });
+            if (only != null) {
+                only.showEntity(plugin, chip);
+            }
             live++;
             float up = 0.6f + rng.nextFloat() * 0.7f * p;
             later(1, () -> moveChip(chip, new Vector3f(dx * out * 0.55f - s / 2, up, dz * out * 0.55f - s / 2), spin1, s, 5));
@@ -730,7 +814,15 @@ public final class DisplayVfx implements Vfx.Renderer {
         Location spot = at.clone();
         spot.setYaw(0f);
         spot.setPitch(0f);
+        // Vfx.only(player, ...): this effect belongs to one player, nobody else gets the entity
+        org.bukkit.entity.Player only = Vfx.viewer();
+        if (only != null && (!only.isOnline() || only.getWorld() != at.getWorld())) {
+            return null;
+        }
         TextDisplay d = at.getWorld().spawn(spot, TextDisplay.class, e -> {
+            if (only != null) {
+                e.setVisibleByDefault(false);
+            }
             e.text(Component.text(String.valueOf(glyph)).font(FONT).color(TextColor.color(rgb)));
             e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
             e.setShadowed(false);
@@ -743,6 +835,9 @@ public final class DisplayVfx implements Vfx.Renderer {
             e.setInterpolationDuration(0);
             e.setTransformation(start);
         });
+        if (only != null) {
+            only.showEntity(plugin, d);
+        }
         live++;
         later(200, () -> kill(d));
         return d;
@@ -797,6 +892,8 @@ public final class DisplayVfx implements Vfx.Renderer {
             task.run();
             return;
         }
-        Bukkit.getScheduler().runTaskLater(plugin, task, ticks);
+        // a later stage of an effect drawn for one player (Vfx.only) still belongs to that player
+        org.bukkit.entity.Player only = Vfx.viewer();
+        Bukkit.getScheduler().runTaskLater(plugin, only == null ? task : () -> Vfx.only(only, task), ticks);
     }
 }

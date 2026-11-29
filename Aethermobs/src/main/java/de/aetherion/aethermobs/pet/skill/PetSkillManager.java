@@ -829,17 +829,7 @@ public class PetSkillManager implements Listener {
                             1.15f
                     );
 
-            player.getWorld()
-                    .spawnParticle(
-                            Particle.CLOUD,
-                            player.getLocation()
-                                    .add(0, 1.0, 0),
-                            8,
-                            0.25,
-                            0.2,
-                            0.25,
-                            0.01
-                    );
+            de.aetherion.core.api.Vfx.puff(player.getLocation() .add(0, 1.0, 0), Particle.CLOUD, 8, 0.25, null);
 
             return;
         }
@@ -1604,21 +1594,7 @@ public class PetSkillManager implements Listener {
                                     1.05f
                             );
 
-                    at.getWorld()
-                            .spawnParticle(
-                                    Particle.ITEM_SLIME,
-                                    at.clone()
-                                            .add(
-                                                    0,
-                                                    0.1,
-                                                    0
-                                            ),
-                                    8,
-                                    0.25,
-                                    0.05,
-                                    0.25,
-                                    0.02
-                            );
+                    de.aetherion.core.api.Vfx.puff(at.clone() .add( 0, 0.1, 0 ), Particle.ITEM_SLIME, 8, 0.25, null);
 
                     slimeBounceReadyAt.put(
                             playerId,
@@ -1856,27 +1832,7 @@ public class PetSkillManager implements Listener {
                                 0
                         );
 
-        victim.getWorld()
-                .spawnParticle(
-                        Particle.EXPLOSION,
-                        location,
-                        2,
-                        0.15,
-                        0.15,
-                        0.15,
-                        0
-                );
-
-        victim.getWorld()
-                .spawnParticle(
-                        Particle.SMOKE,
-                        location,
-                        14,
-                        0.35,
-                        0.35,
-                        0.35,
-                        0.02
-                );
+        de.aetherion.core.api.Vfx.puff(location, Particle.EXPLOSION, 2, 0.15, null);de.aetherion.core.api.Vfx.puff(location, Particle.SMOKE, 14, 0.35, null);
 
         victim.getWorld()
                 .playSound(
@@ -2336,27 +2292,9 @@ public class PetSkillManager implements Listener {
             Location impact
     ) {
 
-        target.getWorld()
-                .spawnParticle(
-                        Particle.FLASH,
-                        impact,
-                        1,
-                        0,
-                        0,
-                        0,
-                        0
-                );
+        de.aetherion.core.api.Vfx.puff(impact, Particle.FLASH, 1, 0, null);
 
-        target.getWorld()
-                .spawnParticle(
-                        Particle.ELECTRIC_SPARK,
-                        impact,
-                        18,
-                        0.25,
-                        0.35,
-                        0.25,
-                        0.08
-                );
+        de.aetherion.core.api.Vfx.puff(impact, Particle.ELECTRIC_SPARK, 18, 0.25, null);
 
         target.getWorld()
                 .playSound(
@@ -3412,21 +3350,7 @@ public class PetSkillManager implements Listener {
                         0.7f
                 );
 
-        player.getWorld()
-                .spawnParticle(
-                        Particle.CLOUD,
-                        player.getLocation()
-                                .add(
-                                        0,
-                                        0.2,
-                                        0
-                                ),
-                        12,
-                        0.35,
-                        0.1,
-                        0.35,
-                        0.02
-                );
+        de.aetherion.core.api.Vfx.puff(player.getLocation() .add( 0, 0.2, 0 ), Particle.CLOUD, 12, 0.35, null);
 
         new BukkitRunnable() {
 
@@ -3485,16 +3409,7 @@ public class PetSkillManager implements Listener {
 
                 if (tick % 4 == 0) {
 
-                    player.getWorld()
-                            .spawnParticle(
-                                    Particle.CLOUD,
-                                    player.getLocation(),
-                                    2,
-                                    0.2,
-                                    0.05,
-                                    0.2,
-                                    0.01
-                            );
+                    de.aetherion.core.api.Vfx.puff(player.getLocation(), Particle.CLOUD, 2, 0.2, null);
                 }
             }
 
