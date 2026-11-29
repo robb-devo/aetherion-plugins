@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { SITE, VANILLA_SERVER } from '../../content.js'
+import { SITE, VANILLA_SERVER, modpackUrl } from '../../content.js'
 import { interpolate, SITE_VARS } from '../../copy.js'
 import { useLang } from '../../i18n.jsx'
-import { useLauncherDownload } from '../../lib/hooks.js'
 import { Link } from '../../router.jsx'
 import { CopyButton } from '../ui.jsx'
 import { DownloadIcon, VanillaRow } from './Server.jsx'
@@ -10,7 +9,6 @@ import { DownloadIcon, VanillaRow } from './Server.jsx'
 export default function Join() {
   const { copy } = useLang()
   const t = copy.home.join
-  const launcher = useLauncherDownload()
   return (
     <>
       <section id="join" data-chapter="join" data-mood="dark" className="join">
@@ -20,10 +18,12 @@ export default function Join() {
             <li>
               <h3>{t.steps[0].title}</h3>
               <p>{interpolate(t.steps[0].body, SITE_VARS)}</p>
-              <a href={launcher} className="btn btn-secondary notch join-act">
-                <DownloadIcon />
-                {copy.hero.launcher}
-              </a>
+              {modpackUrl() ? (
+                <a href={modpackUrl()} className="btn btn-secondary notch join-act" target="_blank" rel="noreferrer" title={copy.hero.modpackHint}>
+                  <DownloadIcon />
+                  {copy.hero.modpack}
+                </a>
+              ) : null}
             </li>
             <li>
               <h3>{t.steps[1].title}</h3>
@@ -77,7 +77,6 @@ export default function Join() {
 /** Phones: once the hero is behind you, the address rides along at the bottom of the screen. */
 export function JoinDock() {
   const { copy } = useLang()
-  const launcher = useLauncherDownload()
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -103,9 +102,6 @@ export function JoinDock() {
         <span className="truncate">{SITE.ip}</span>
         <span className="dock-ip-act">{copy.dock.copy}</span>
       </CopyButton>
-      <a href={launcher} className="btn btn-secondary notch dock-dl" aria-label={copy.hero.launcher} title={copy.hero.launcher}>
-        <DownloadIcon />
-      </a>
     </div>
   )
 }
