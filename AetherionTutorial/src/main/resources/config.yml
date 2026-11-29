@@ -17,8 +17,16 @@ isle:
   # false (live): only players the lobby sent (newcomers) or who asked for a visit get a lesson; anybody else is
   # walked to the main world. true (test servers without a lobby): everybody who joins starts the lessons.
   open: false
+  # Somebody who comes with a character of their own gets no lesson: the island is simply open to them (the
+  # people talk, the wood, the pit and the field are theirs, Hilde offers the ring and Old Clanger again).
+  visits: true
   # The camera flight in before sunrise. Off = the player simply stands on the Landing.
   flights: true
+  # Length of that flight (ticks), how far about its start the ground has to be on the client before the mist
+  # lifts (chunks), and how long the film waits for that at most (ticks).
+  flight-ticks: 310
+  flight-preload-chunks: 10
+  flight-preload-ticks: 200
   # Coins Old Clanger leaves behind.
   boss-coins: 100
   # The few animals that belong to the island (sheep in the fold, hens at the farm, the cat by the well).
@@ -30,6 +38,11 @@ isle:
   sea-limit: 210
   # Seconds without progress before the companion says the next step again.
   hint-after: 45
+  # Hob's wheat is ripe again this many seconds after it was cut.
+  crop-regrow-seconds: 14
+  # The island's own wild pets (the spots named wild_* in isle.json) and how soon one returns after a catch.
+  wild-pets: true
+  wild-pet-return-seconds: 45
 
 main:
   # Coins a graduate lands with (the old harbour lessons paid about this much together).

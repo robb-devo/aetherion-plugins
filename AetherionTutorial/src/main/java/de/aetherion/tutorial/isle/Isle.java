@@ -31,6 +31,7 @@ public final class Isle {
     private final BoosterGift boosters;
     private final Places places;
     private final Ambient ambient;
+    private final Wildlife wildlife;
     private Notes notes;
     private BukkitTask slow;
     private BukkitTask fast;
@@ -49,6 +50,7 @@ public final class Isle {
         this.boosters = new BoosterGift(plugin, this);
         this.places = new Places(this);
         this.ambient = new Ambient(plugin, this);
+        this.wildlife = new Wildlife(plugin, this);
     }
 
     /** Null when the world has no {@code isle.json} (the island was not built by tools/isle). */
@@ -100,6 +102,12 @@ public final class Isle {
         } catch (LinkageError ignored) {
             // an Items build without the switch: the animals are a nuisance, not a danger
         }
+        try {
+            // Items keeps the daylight cycle running in every overworld: here it is always this one morning
+            de.aetherion.items.world.WorldRulesListener.exempt(world.getName());
+        } catch (LinkageError ignored) {
+            // an Items build without the switch: the morning is put back below, every ten seconds
+        }
         skins.onSigned(cast::redress);
         Bukkit.getPluginManager().registerEvents(rules, plugin);
         Bukkit.getPluginManager().registerEvents(boss, plugin);
@@ -122,12 +130,30 @@ public final class Isle {
             }
             director.heartbeat();
         }, 20L, 10L);
-        life = Bukkit.getScheduler().runTaskTimer(plugin, ambient::tend, 100L, 200L);
+        life = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            ambient.tend();
+            wildlife.tend();
+            morning();
+        }, 100L, 200L);
         fast = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             scenes.tick();
             boss.tick();
         }, 20L, 1L);
         plugin.getLogger().info("Morningbell is open: " + marks.keys().size() + " named spots, world '" + world.getName() + "'.");
+    }
+
+    /** The island's sky never moves on: whoever has no lesson (staff, visitors' world time) sees the morning too. */
+    private void morning() {
+        if (Boolean.TRUE.equals(world.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE))) {
+            world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        }
+        if (Boolean.TRUE.equals(world.getGameRuleValue(GameRule.DO_MOB_SPAWNING))) {
+            world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+        }
+        long morning = plugin.getConfig().getLong("isle.morning-time", 450L);
+        if (Math.abs(world.getTime() - morning) > 40L) {
+            world.setTime(morning);
+        }
     }
 
     public void close() {
@@ -141,6 +167,7 @@ public final class Isle {
             life.cancel();
         }
         ambient.clear();
+        wildlife.clear();
         places.unregister();
         boss.shutdown();
         scenes.shutdown();

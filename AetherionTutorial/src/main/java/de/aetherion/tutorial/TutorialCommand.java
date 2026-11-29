@@ -20,7 +20,7 @@ import java.util.UUID;
  */
 final class TutorialCommand implements TabExecutor {
 
-    private static final List<String> STAFF = List.of("status", "step", "next", "reset", "skip", "tp", "marks", "boss", "visit", "poke");
+    private static final List<String> STAFF = List.of("status", "step", "next", "reset", "skip", "tp", "marks", "boss", "visit", "poke", "free");
 
     private final TutorialPlugin plugin;
 
@@ -48,7 +48,12 @@ final class TutorialCommand implements TabExecutor {
             return true;
         }
         if (plugin.arrival() != null) {
-            plugin.arrival().visit(player);
+            // on the mainland: the ferry back to the island with one's own character, or the lessons once more
+            if (args.length > 0 && (args[0].equalsIgnoreCase("replay") || args[0].equalsIgnoreCase("nochmal"))) {
+                plugin.arrival().replay(player);
+            } else {
+                plugin.arrival().visit(player);
+            }
             return true;
         }
         Isle isle = plugin.isle();
@@ -147,11 +152,21 @@ final class TutorialCommand implements TabExecutor {
                 String result = isle.director().steer(target, wanted);
                 sender.sendMessage("§e" + target.getName() + "§7: " + result);
             }
+            case "free" -> {
+                // /morningbell free [player]: walk the island as a visitor does, without a lesson
+                Player target = target(sender, args, 1);
+                if (target == null) {
+                    sender.sendMessage("\u00A7c/morningbell free [player]");
+                    return true;
+                }
+                isle.director().toVisit(target);
+                sender.sendMessage("\u00A7e" + target.getName() + " \u00A77walks the island as a visitor now.");
+            }
             case "poke" -> {
                 // /morningbell poke <bell|iron|oda|burr|...> [player]: what the player's own click would do
                 Player target = target(sender, args, 2);
                 if (target == null || args.length < 2) {
-                    sender.sendMessage("§c/morningbell poke <bell|iron|oda|burr|grett|ansel|hilde|wim|tolly> [player]");
+                    sender.sendMessage("§c/morningbell poke <bell|iron|boosters|wheat|sphere|catch|equip|feed|oda|burr|grett|ansel|hob|wren|hilde|wim|tolly> [player]");
                     return true;
                 }
                 sender.sendMessage(isle.director().poke(target, args[1]) ? "§7poked §f" + args[1] + " §7for §e" + target.getName()
@@ -174,8 +189,8 @@ final class TutorialCommand implements TabExecutor {
             return true;
         }
         if (plugin.arrival() != null) {
-            plugin.arrival().visit(target);
-            sender.sendMessage("§e" + target.getName() + " §7is on the way to the island as a visitor.");
+            plugin.arrival().replay(target);
+            sender.sendMessage("§e" + target.getName() + " §7is on the way to the island for the lessons (empty pockets).");
         } else {
             sender.sendMessage("§7Visits start on the main world or in the lobby (/tutorial).");
         }
@@ -216,6 +231,8 @@ final class TutorialCommand implements TabExecutor {
         if (command.getName().equalsIgnoreCase("tutorial")) {
             if (args.length == 1 && plugin.isle() != null) {
                 out.add("leave");
+            } else if (args.length == 1 && plugin.arrival() != null) {
+                out.add("replay");
             }
             return out;
         }

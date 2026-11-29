@@ -862,6 +862,26 @@ public final class Director {
         return true;
     }
 
+    /**
+     * Staff: walk the island as a visitor does (no lesson, the house rules hold). A lesson that was running stays
+     * in the files and is picked up again on the next join.
+     */
+    public void toVisit(Player p) {
+        Session s = of(p);
+        if (s != null && s.free) {
+            return;
+        }
+        if (s != null) {
+            isle.scenes().abort(p, s);
+            isle.boss().abort(p);
+            quit(p);
+        }
+        if (p.getGameMode() == GameMode.SPECTATOR) {
+            p.setGameMode(GameMode.SURVIVAL);
+        }
+        visit(p);
+    }
+
     /** One line for the staff status. Null when no session runs for this player. */
     public String describe(Player p) {
         Session s = of(p);

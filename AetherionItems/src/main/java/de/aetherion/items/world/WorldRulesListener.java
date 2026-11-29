@@ -11,7 +11,17 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class WorldRulesListener implements Listener, Runnable {
 
+    /** Worlds whose owner keeps their own rules (the tutorial isle lives in one unchanging morning). */
+    private static final java.util.Set<String> EXEMPT = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private final JavaPlugin plugin;
+
+    /** Leaves this world's game rules alone from now on. */
+    public static void exempt(String worldName) {
+        if (worldName != null && !worldName.isBlank()) {
+            EXEMPT.add(worldName.toLowerCase());
+        }
+    }
 
     public WorldRulesListener(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -52,6 +62,9 @@ public final class WorldRulesListener implements Listener, Runnable {
             return false;
         }
         String name = world.getName().toLowerCase();
+        if (EXEMPT.contains(name)) {
+            return false;
+        }
         // Never rewrite Test Arena / shared farm island rules (mob spawning stays off).
         if (name.equals("aether_test") || name.startsWith("aether_test_")) {
             return false;

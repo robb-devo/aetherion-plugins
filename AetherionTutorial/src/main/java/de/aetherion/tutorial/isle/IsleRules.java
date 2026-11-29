@@ -1,5 +1,6 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.Vfx;
 import de.aetherion.tutorial.TutorialPlugin;
 import de.aetherion.tutorial.TutorialStore;
 import de.aetherion.tutorial.Txt;
@@ -8,10 +9,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.Tag;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -28,6 +32,7 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -44,6 +49,9 @@ import java.util.UUID;
  * The house rules of the isle. A lesson island must be a place where nothing can go wrong: nobody starves, nobody
  * dies, nobody loses a tool, nobody digs up the fields, and nobody is swept off to another corner of the network by
  * a command they do not know yet.
+ *
+ * <p>Who comes ashore is decided here ({@link #plan}): a newcomer gets the lessons, somebody who returns with a
+ * character of their own gets the island as it is (a free visit), anybody else is walked to the main world.
  */
 final class IsleRules implements Listener {
 
@@ -55,6 +63,7 @@ final class IsleRules implements Listener {
             "aetherion", "amanager", "aethermanager", "journal",
             "skills", "skill", "aetherskills", "aetherskill",
             "atrecipes", "atrecepies", "aetherionrecipes", "recipebook",
+            "pets", "aetherlex",
             "report", "bug", "bugreport", "combat",
             "tutorial", "morningbell", "mbell",
             "msg", "tell", "w", "r", "me", "help");
@@ -65,6 +74,18 @@ final class IsleRules implements Listener {
             Material.COAL_ORE, Material.IRON_ORE, Material.COPPER_ORE, Material.GOLD_ORE,
             Material.DEEPSLATE_COAL_ORE, Material.DEEPSLATE_IRON_ORE, Material.DEEPSLATE_COPPER_ORE,
             Material.REDSTONE_ORE, Material.LAPIS_ORE, Material.DIAMOND_ORE, Material.EMERALD_ORE);
+
+    /** What a player who steps onto the island is here for. */
+    enum Plan {
+        /** A newcomer (or a replay with empty pockets): the lessons. */
+        LESSON,
+        /** Somebody with a character of their own: the island is simply open to them. */
+        VISIT,
+        /** Staff without either: left alone. */
+        IDLE,
+        /** Nobody the island knows: on to the main world. */
+        AWAY
+    }
 
     private final TutorialPlugin plugin;
     private final Isle isle;
@@ -78,31 +99,110 @@ final class IsleRules implements Listener {
 
     // ------------------------------------------------------------------ coming and going
 
+    /**
+     * Decides what this player is here for. The tutorial files say who is in the middle of the lessons; the
+     * character ledger says who has a character of their own.
+     */
+    Plan plan(UUID id, boolean staff) {
+        TutorialStore.Entry entry = plugin.store().load(id);
+        if (entry.state == TutorialStore.State.IN_PROGRESS || entry.state == TutorialStore.State.GRADUATING) {
+            return Plan.LESSON;
+        }
+        if (plugin.getConfig().getBoolean("isle.open", false)) {
+            return Plan.LESSON;
+        }
+        if (plugin.getConfig().getBoolean("isle.visits", true) && plugin.hasCharacter(id)) {
+            return Plan.VISIT;
+        }
+        return staff ? Plan.IDLE : Plan.AWAY;
+    }
+
+    /** True when the lessons will start from the very first minute for this entry (see Director.join). */
+    private static boolean fresh(TutorialStore.Entry entry) {
+        if (entry.state == TutorialStore.State.GRADUATING) {
+            return false;
+        }
+        if (entry.state != TutorialStore.State.IN_PROGRESS) {
+            return true;
+        }
+        Step step = Step.parse(entry.step);
+        return step == null || step == Step.ARRIVE || step == Step.DONE;
+    }
+
+    /**
+     * Where somebody appears: a newcomer where the flight in begins (that ground is then the first to reach their
+     * client, and the film has nothing to wait for but itself), a visitor on the pier, where the ferry sets
+     * everybody down. Whoever is in the middle of the lessons appears where they left.
+     */
+    @EventHandler
+    public void onSpawnLocation(org.spigotmc.event.player.PlayerSpawnLocationEvent event) {
+        Player player = event.getPlayer();
+        if (event.getSpawnLocation().getWorld() != isle.world() && Bukkit.getWorlds().get(0) != isle.world()) {
+            return;
+        }
+        UUID id = player.getUniqueId();
+        Plan plan;
+        try {
+            plan = plan(id, player.hasPermission(TutorialPlugin.ADMIN));
+        } catch (RuntimeException ex) {
+            return;
+        }
+        TutorialStore.Entry entry = plugin.store().get(id);
+        if (plan == Plan.LESSON) {
+            if (entry.state == TutorialStore.State.GRADUATING) {
+                Location pier = pier();
+                if (pier != null) {
+                    event.setSpawnLocation(pier);
+                }
+            } else if (fresh(entry)) {
+                Location start = plugin.getConfig().getBoolean("isle.flights", true)
+                        ? isle.scenes().flightStart() : isle.marks().at(isle.world(), "arrival");
+                if (start != null) {
+                    event.setSpawnLocation(start);
+                }
+            }
+        } else if (plan == Plan.VISIT) {
+            Location pier = pier();
+            if (pier != null) {
+                event.setSpawnLocation(pier);
+            }
+        }
+    }
+
+    /** The head of the pier, looking up the harbour road towards the village. */
+    private Location pier() {
+        Location pier = isle.marks().at(isle.world(), "pier_head");
+        if (pier == null) {
+            return null;
+        }
+        Location village = isle.marks().at(isle.world(), "village_square");
+        if (village != null) {
+            pier.setYaw(Guide.yaw(pier, village));
+        }
+        pier.setPitch(-4f);
+        return pier;
+    }
+
     @EventHandler(priority = EventPriority.LOW)
     public void onJoin(PlayerJoinEvent event) {
         event.joinMessage(null);
         admit(event.getPlayer(), true);
     }
 
-    /**
-     * Decides what this player is here for. Newcomers (the hub marked them) and visitors get their lesson; anybody
-     * else carries a character that lives on the main world and is walked there.
-     */
+    /** Lets a player in as what {@link #plan} says they are. */
     void admit(Player player, boolean joining) {
         if (isle.director().of(player) != null) {
             return;
         }
         UUID id = player.getUniqueId();
-        TutorialStore.Entry entry = plugin.store().load(id);
-        boolean open = plugin.getConfig().getBoolean("isle.open", false);
-        boolean expected = entry.state == TutorialStore.State.IN_PROGRESS || entry.state == TutorialStore.State.GRADUATING;
-        if (!expected && !open) {
-            if (player.hasPermission(TutorialPlugin.ADMIN)) {
-                player.sendMessage("§e✦ §7Morningbell: no lesson is running for you here. "
-                        + "§f/tutorial §7in the lobby starts a visit that leaves your character alone.");
-                return;
-            }
-            // Not a newcomer, not a visitor: this character belongs on the main world.
+        Plan plan = plan(id, player.hasPermission(TutorialPlugin.ADMIN));
+        if (plan == Plan.IDLE) {
+            player.sendMessage("§e✦ §7Morningbell: no lesson is running for you here. "
+                    + "§f/morningbell free §7lets you walk the island like a visitor.");
+            return;
+        }
+        if (plan == Plan.AWAY) {
+            // Not a newcomer, not a visitor: this player belongs on the main world.
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline() && isle.director().of(player) == null) {
                     plugin.toMain(player, Txt.t(player, "§e✦ §7The island is for first mornings. Taking you to the mainland…",
@@ -111,13 +211,21 @@ final class IsleRules implements Listener {
             }, joining ? 40L : 5L);
             return;
         }
-        speak(player);
+        if (plan == Plan.LESSON) {
+            speak(player);
+        }
         if (player.getGameMode() != GameMode.CREATIVE || !player.hasPermission(TutorialPlugin.ADMIN)) {
             player.setGameMode(GameMode.SURVIVAL);
+        } else {
+            creativeNote(player);
         }
         player.setFoodLevel(20);
         player.setSaturation(20f);
         player.setFireTicks(0);
+        if (plan == Plan.VISIT) {
+            isle.director().visit(player);
+            return;
+        }
         heal(player);
         isle.director().join(player);
     }
@@ -171,6 +279,27 @@ final class IsleRules implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         event.quitMessage(null);
         isle.director().quit(event.getPlayer());
+    }
+
+    /**
+     * Staff who switch to creative on the island lose the combat kit with it (Items switches it off in creative by
+     * design): parry and roll simply do nothing, which looks like a bug when one came to try the fight.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGameMode(PlayerGameModeChangeEvent event) {
+        if (event.getNewGameMode() == GameMode.CREATIVE && event.getPlayer().getWorld() == isle.world()) {
+            creativeNote(event.getPlayer());
+        }
+    }
+
+    private void creativeNote(Player player) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline() && player.getGameMode() == GameMode.CREATIVE) {
+                player.sendMessage(Txt.t(player,
+                        "§e✦ §7Creative mode: the combat kit (§fparry§7, §froll§7) and the lessons pause while you build. §f/gamemode survival §7to play.",
+                        "§e✦ §7Kreativmodus: Das Kampf-Kit (§fParieren§7, §fRollen§7) und die Lektionen pausieren, solange du baust. Zum Spielen: §f/gamemode survival§7."));
+            }
+        }, 10L);
     }
 
     // ------------------------------------------------------------------ the sky
@@ -274,9 +403,11 @@ final class IsleRules implements Listener {
             player.teleport(back);
         }
         if (count) {
-            TutorialStore.Entry entry = plugin.store().get(player.getUniqueId());
-            entry.deaths++;
-            plugin.store().save(player.getUniqueId(), entry);
+            if (!session.free) {
+                TutorialStore.Entry entry = plugin.store().get(player.getUniqueId());
+                entry.deaths++;
+                plugin.store().save(player.getUniqueId(), entry);
+            }
             player.sendMessage(Txt.t(player, "§e✦ §7That was close. §fBack on your feet§7: nothing is lost on Morningbell.",
                     "§e✦ §7Das war knapp. §fWieder auf den Beinen§7: Auf Morningbell geht nichts verloren."));
         }
@@ -289,7 +420,7 @@ final class IsleRules implements Listener {
         if (session.rescue != null) {
             return session.rescue.clone();
         }
-        return isle.marks().at(isle.world(), "arrival");
+        return session.free ? pier() : isle.marks().at(isle.world(), "arrival");
     }
 
     static void heal(Player player) {
@@ -324,7 +455,10 @@ final class IsleRules implements Listener {
         double dz = at.getZ() - centre.getZ();
         if (dx * dx + dz * dz > seaLimit * seaLimit) {
             rescue(player, session, false);
-            player.sendMessage(Txt.t(player, "§3Captain Wim§8: §fNot by swimming, {player}! The ferry leaves from the pier, once you are ready.",
+            player.sendMessage(session.free
+                    ? Txt.t(player, "§3Captain Wim§8: §fNot by swimming, {player}! Talk to me at the pier when you want to go back.",
+                    "§3Kapitän Wim§8: §fNicht schwimmend, {player}! Sprich mich am Steg an, wenn du zurück willst.")
+                    : Txt.t(player, "§3Captain Wim§8: §fNot by swimming, {player}! The ferry leaves from the pier, once you are ready.",
                     "§3Kapitän Wim§8: §fNicht schwimmend, {player}! Die Fähre legt am Steg ab, sobald du so weit bist."));
         }
     }
@@ -360,11 +494,15 @@ final class IsleRules implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if (isle.director().of(player) == null || player.getGameMode() == GameMode.CREATIVE) {
+        Session session = isle.director().of(player);
+        if (session == null || player.getGameMode() == GameMode.CREATIVE) {
             return;
         }
         event.setCancelled(true);
-        Txt.actionBar(player, Txt.t(player, "§7You will need that. Nothing is thrown away on the island.",
+        Txt.actionBar(player, session.free
+                ? Txt.t(player, "§7Nothing changes hands on the island. Keep it for the mainland.",
+                "§7Auf der Insel wechselt nichts den Besitzer. Heb es fürs Festland auf.")
+                : Txt.t(player, "§7You will need that. Nothing is thrown away on the island.",
                 "§7Das brauchst du noch. Auf der Insel wird nichts weggeworfen."));
     }
 
@@ -374,12 +512,84 @@ final class IsleRules implements Listener {
         if (player.getWorld() != isle.world() || player.getGameMode() == GameMode.CREATIVE) {
             return;
         }
-        Material type = event.getBlock().getType();
+        Block block = event.getBlock();
+        Material type = block.getType();
         if (QUARRY.contains(type) || trunk(type)) {
             // Mining and Foraging own these: what breaks, what it pays, when it grows back
             return;
         }
+        if (type == Material.WHEAT && lessonField(block)) {
+            String no = wheatRefusal(player, block);
+            if (no == null) {
+                // ripe wheat on Hob's field, a hoe in the hand: Items pays the ears, the field grows it back
+                return;
+            }
+            Txt.actionBar(player, no);
+        }
         event.setCancelled(true);
+    }
+
+    /** Why this player may not cut this wheat right now (null = they may). */
+    private String wheatRefusal(Player player, Block block) {
+        if (!isle.director().mayHarvest(player)) {
+            return Txt.t(player, "§7Hob shows you this field when the lessons get there.",
+                    "§7Dieses Feld zeigt dir Hob, wenn die Lektionen so weit sind.");
+        }
+        if (block.getBlockData() instanceof Ageable crop && crop.getAge() < crop.getMaximumAge()) {
+            return Txt.t(player, "§7Not ripe yet. It grows back in a moment.", "§7Noch nicht reif. Es wächst gleich nach.");
+        }
+        if (!Tag.ITEMS_HOES.isTagged(player.getInventory().getItemInMainHand().getType())) {
+            return Txt.t(player, "§7Take the §fhoe §7in your hand to cut wheat.", "§7Nimm die §fHacke §7in die Hand, um Weizen zu schneiden.");
+        }
+        return null;
+    }
+
+    /** True for a block of Hob's lesson field (the wheat about the mark {@code wheat_field}). */
+    private boolean lessonField(Block block) {
+        Location field = isle.marks().at(isle.world(), "wheat_field");
+        if (field == null) {
+            return false;
+        }
+        double reach = isle.marks().radius("wheat_field", 8.0);
+        double dx = block.getX() + 0.5 - field.getX();
+        double dz = block.getZ() + 0.5 - field.getZ();
+        return dx * dx + dz * dz <= reach * reach && Math.abs(block.getY() - field.getY()) <= 4.0;
+    }
+
+    /**
+     * Ripe wheat was cut on the lesson field: the lesson counts the ear, and the plant is back as a seedling on
+     * the next tick and ripe again a little later (the island's world does not grow anything by itself, and the
+     * farm plugin that does this on the mainland is not here).
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHarvested(BlockBreakEvent event) {
+        Block block = event.getBlock();
+        if (block.getWorld() != isle.world() || block.getType() != Material.WHEAT || !lessonField(block)) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (player.getGameMode() != GameMode.CREATIVE) {
+            isle.director().onHarvested(player, 1);
+        }
+        long ripe = 20L * Math.max(4, plugin.getConfig().getInt("isle.crop-regrow-seconds", 14));
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (block.getType().isAir() && block.getRelative(0, -1, 0).getType() == Material.FARMLAND) {
+                block.setType(Material.WHEAT, false);
+            }
+        });
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (block.getType() != Material.WHEAT || !(block.getBlockData() instanceof Ageable crop)
+                    || crop.getAge() >= crop.getMaximumAge()) {
+                return;
+            }
+            crop.setAge(crop.getMaximumAge());
+            block.setBlockData(crop, false);
+            Location at = block.getLocation().add(0.5, 0.6, 0.5);
+            if (Vfx.active()) {
+                Vfx.spark(at, Vfx.LIFE, 0.5);
+            }
+            block.getWorld().playSound(at, Sound.BLOCK_CROP_BREAK, SoundCategory.BLOCKS, 0.25f, 1.6f);
+        }, ripe);
     }
 
     private static boolean trunk(Material type) {
@@ -472,6 +682,10 @@ final class IsleRules implements Listener {
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
         if (player.getWorld() != isle.world() || player.hasPermission(TutorialPlugin.ADMIN)) {
+            return;
+        }
+        if (isle.director().free(player)) {
+            // a visitor carries their own character: what they may type is theirs to know
             return;
         }
         String message = event.getMessage();
