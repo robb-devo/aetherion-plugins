@@ -2026,9 +2026,11 @@ public final class IslandGuide implements Listener {
                 return;
             }
             Runnable talk = () -> speak(player, hand, lines(player,
-                            List.of("There it rises, and your border moved out with it. More land opens at the Grand Hub.",
+                            List.of("There it rises, and your border moved out with it. More land is always for sale at your"
+                                            + " Hub, each piece a little dearer.",
                                     "That's the tour! The bar up top always shows what's next. I'm here if you need a hand."),
-                            List.of("Da steigt es auf, und deine Grenze ist mitgewandert. Mehr Land gibt es ab dem Grand Hub.",
+                            List.of("Da steigt es auf, und deine Grenze ist mitgewandert. Mehr Land gibt es jederzeit an"
+                                            + " deinem Hub, jedes Stück etwas teurer.",
                                     "Das war die Tour! Die Leiste oben zeigt immer, was dran ist. Ich bin hier, wenn du"
                                             + " Hilfe brauchst.")),
                     List.of(reply(t(player, "What's next?", "Was kommt als Nächstes?"), NamedTextColor.GREEN,

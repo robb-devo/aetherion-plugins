@@ -92,6 +92,7 @@ public final class AetherionGuilds extends JavaPlugin {
     private de.aetherion.guilds.island.DockService dock;
     private de.aetherion.guilds.island.LandingCamera landingCamera;
     private de.aetherion.guilds.island.IslandBorder islandBorder;
+    private de.aetherion.guilds.island.IslandDecor decor;
     private de.aetherion.guilds.island.ToolRack toolRack;
     private de.aetherion.core.api.IslandAccess islandAccess;
 
@@ -214,6 +215,8 @@ public final class AetherionGuilds extends JavaPlugin {
             }
         });
         getServer().getPluginManager().registerEvents(dock, this);
+        // the island's fireworks (airship, land, the broker's prizes, the shop's rockets) never hurt a player
+        getServer().getPluginManager().registerEvents(new de.aetherion.guilds.island.IslandFireworks(hosts), this);
         logistics.attachExport(dock);
         structures.attachUpgradeGate((structure, level) -> dock.upgradeGate(structure.host(), structure.type(), level));
         minions.attachLevelGate(dock::quarryGate);
@@ -223,6 +226,14 @@ public final class AetherionGuilds extends JavaPlugin {
         goals.attachStages(dock::stage, dock::pressed);
         de.aetherion.guilds.menu.DockMenu dockMenu = new de.aetherion.guilds.menu.DockMenu(hosts, structures, dock);
         dockMenu.attachHub(hubMenu::open);
+        // island decorations: props from the pack, sold for Dock Marks (and three the broker gives away)
+        decor = new de.aetherion.guilds.island.IslandDecor(this, hosts, structures, islandFiles);
+        decor.attachPaint(dock::paint);
+        getServer().getPluginManager().registerEvents(decor, this);
+        dockMenu.attachDecor(decor);
+        dock.attachDecor(decor::item);
+        getServer().getScheduler().runTaskTimer(this, decor::tick, 80L, 40L);
+        getServer().getScheduler().runTaskTimer(this, decor::animate, 85L, 5L);
         hubMenu.attachDock(dock, dockMenu);
         productionMenu.attachDock(dockMenu);
         islandMenu.attachDock(dock, dockMenu);
@@ -399,8 +410,14 @@ public final class AetherionGuilds extends JavaPlugin {
             goals.forget(IslandHost.personal(island.ownerId()));
             progress.forget(IslandHost.personal(island.ownerId()));
             dock.forget(island.ownerId());
+            if (decor != null) {
+                decor.forget(IslandHost.personal(island.ownerId()));
+            }
         });
         guilds.setRemovalHook(guild -> {
+            if (decor != null) {
+                decor.forget(IslandHost.guild(guild.id()));
+            }
             dropHost(IslandHost.guild(guild.id()));
             projects.dropGuild(guild.id());
             goals.forget(IslandHost.guild(guild.id()));
@@ -603,6 +620,9 @@ public final class AetherionGuilds extends JavaPlugin {
         }
         if (islandBorder != null) {
             islandBorder.clear();
+        }
+        if (decor != null) {
+            decor.clear();
         }
         if (toolRack != null) {
             toolRack.clear();

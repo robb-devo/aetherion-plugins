@@ -14,7 +14,8 @@ import java.util.List;
  *   <li><b>0 First Shift</b>: Mill, Splitter, Dock. Quarries Lv1 (but the first quarry digs ten times as fast while you learn).</li>
  *   <li><b>1 Werkhof</b>: the parts of a second quarry (the owner crafts it), quarries up to Lv3, the Storage Loft.</li>
  *   <li><b>2 Foreman's Hall</b>: Forge, Sorter, quarries up to Lv5, the Warehouse.</li>
- *   <li><b>3 Grand Hub</b>: every Mill and Forge twice as fast, quarries up to Lv7, buying land.</li>
+ *   <li><b>3 Grand Hub</b>: every Mill and Forge twice as fast, quarries up to Lv7, the broker's endless orders pay
+ *   prizes. Land is for sale on every stage.</li>
  * </ul>
  */
 public final class Stages {
@@ -77,8 +78,9 @@ public final class Stages {
         };
     }
 
+    /** Land is for sale on every stage since 2026-11-29 (each parcel dearer than the last, see LandService.price). */
     public static boolean landOpen(int stage) {
-        return clamp(stage) >= 3;
+        return true;
     }
 
     /** What reaching this stage opens, for the Hub board and the stage-up beat. */
@@ -89,7 +91,7 @@ public final class Stages {
             case 2 -> List.of("§7Unlocks the §fForge §7and the §fSorter", "§7Quarries up to §fLv5§7, the §fWarehouse",
                     "§7Island Tier §f3");
             case 3 -> List.of("§7Every Mill and Forge runs §f2× §7as fast", "§7Quarries up to §fLv7§7, the §fBellows Forge",
-                    "§7Buy land next to your island", "§7Island Tier §f5");
+                    "§7Endless broker orders with §dprizes", "§7Island Tier §f5");
             default -> List.of("§7Mill, Splitter and Dock", "§7Your first quarry digs §f10× §7as fast");
         };
     }

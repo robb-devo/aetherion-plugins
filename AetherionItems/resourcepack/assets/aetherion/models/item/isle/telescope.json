@@ -1,0 +1,141 @@
+{
+ "parent": "aetherion:item/hub/telescope",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.29,
+    -1.11,
+    -0.306
+   ],
+   "scale": [
+    0.5862,
+    0.5862,
+    0.5862
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.136,
+    1.478,
+    -0.136
+   ],
+   "scale": [
+    0.2747,
+    0.2747,
+    0.2747
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.136,
+    1.478,
+    -0.136
+   ],
+   "scale": [
+    0.2747,
+    0.2747,
+    0.2747
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.122,
+    2.497,
+    -0.485
+   ],
+   "scale": [
+    0.2473,
+    0.2473,
+    0.2473
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.122,
+    2.497,
+    -0.485
+   ],
+   "scale": [
+    0.2473,
+    0.2473,
+    0.2473
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.158,
+    1.57,
+    0.0
+   ],
+   "scale": [
+    0.2263,
+    0.2263,
+    0.2263
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.495,
+    11.657,
+    7.0
+   ],
+   "scale": [
+    0.7071,
+    0.7071,
+    0.7071
+   ]
+  }
+ }
+}

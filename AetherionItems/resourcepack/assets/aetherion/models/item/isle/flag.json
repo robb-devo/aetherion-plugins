@@ -1,0 +1,215 @@
+{
+ "textures": {
+  "f": "aetherion:item/isle/flag",
+  "particle": "aetherion:item/isle/flag"
+ },
+ "elements": [
+  {
+   "from": [
+    8.0,
+    4.0,
+    7.9
+   ],
+   "to": [
+    22.0,
+    12.0,
+    8.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#f",
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#f",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#f",
+     "uv": [
+      7.875,
+      4.0,
+      8.125,
+      12.0
+     ]
+    },
+    "west": {
+     "texture": "#f",
+     "uv": [
+      7.875,
+      4.0,
+      8.125,
+      12.0
+     ]
+    },
+    "up": {
+     "texture": "#f",
+     "uv": [
+      1.0,
+      7.875,
+      15.0,
+      8.125
+     ]
+    },
+    "down": {
+     "texture": "#f",
+     "uv": [
+      1.0,
+      7.875,
+      15.0,
+      8.125
+     ]
+    }
+   },
+   "shade": false
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    4.104,
+    2.052,
+    -3.554
+   ],
+   "scale": [
+    0.8291,
+    0.8291,
+    0.8291
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.923,
+    2.0,
+    1.923
+   ],
+   "scale": [
+    0.3886,
+    0.3886,
+    0.3886
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.923,
+    2.0,
+    1.923
+   ],
+   "scale": [
+    0.3886,
+    0.3886,
+    0.3886
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.731,
+    0.828,
+    0.448
+   ],
+   "scale": [
+    0.3497,
+    0.3497,
+    0.3497
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.731,
+    0.828,
+    0.448
+   ],
+   "scale": [
+    0.3497,
+    0.3497,
+    0.3497
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.24,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    7.0,
+    13.0,
+    7.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}
