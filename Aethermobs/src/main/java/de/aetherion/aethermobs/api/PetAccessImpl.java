@@ -108,6 +108,105 @@ public final class PetAccessImpl implements PetAccess {
         return PetExpTreat.create(tier);
     }
 
+    @Override
+    public void quietWorld(String worldName) {
+        de.aetherion.aethermobs.pet.DungeonWorlds.quiet(worldName);
+    }
+
+    @Override
+    public Object spawnWild(org.bukkit.Location at, String petId, String rarity, UUID onlyFor, boolean guaranteed,
+                            double roam) {
+        if (at == null || at.getWorld() == null || petId == null || plugin.getPetRegistry() == null) {
+            return null;
+        }
+        PetDefinition definition = plugin.getPetRegistry().get(petId.toLowerCase(java.util.Locale.ROOT));
+        if (definition == null) {
+            return null;
+        }
+        de.aetherion.aethermobs.pet.PetInstance instance = plugin.getPetGenerator().generate(definition, at);
+        if (instance == null) {
+            return null;
+        }
+        if (rarity != null) {
+            try {
+                instance.setRarity(de.aetherion.items.model.Rarity.valueOf(rarity.toUpperCase(java.util.Locale.ROOT)));
+            } catch (IllegalArgumentException ignored) {
+                // an unknown rarity name: the rolled one stays
+            }
+        }
+        de.aetherion.aethermobs.pet.PetEntity pet = new de.aetherion.aethermobs.pet.PetEntity(instance);
+        pet.script(at, roam);
+        if (onlyFor != null) {
+            pet.reserveCatcher(onlyFor);
+        }
+        pet.setGuaranteedCatch(guaranteed);
+        pet.spawn(at, true);
+        if (!pet.isSpawned()) {
+            return null;
+        }
+        pet.materialize(12);
+        plugin.getPetSpawnManager().registerTestPet(pet);
+        return pet;
+    }
+
+    @Override
+    public void removeWild(Object handle) {
+        if (handle instanceof de.aetherion.aethermobs.pet.PetEntity pet && pet.isSpawned()) {
+            pet.remove();
+        }
+    }
+
+    @Override
+    public boolean wildAlive(Object handle) {
+        return handle instanceof de.aetherion.aethermobs.pet.PetEntity pet && pet.isSpawned()
+                && pet.getEntity() != null && pet.getEntity().isValid();
+    }
+
+    @Override
+    public org.bukkit.Location wildLocation(Object handle) {
+        if (!wildAlive(handle)) {
+            return null;
+        }
+        return ((de.aetherion.aethermobs.pet.PetEntity) handle).getEntity().getLocation();
+    }
+
+    @Override
+    public int petCount(Player player) {
+        if (player == null) {
+            return 0;
+        }
+        try {
+            return plugin.getPetCollection(player).getSize();
+        } catch (RuntimeException ex) {
+            return 0;
+        }
+    }
+
+    @Override
+    public boolean hasEquipped(Player player) {
+        try {
+            return player != null && plugin.getActivePetManager() != null
+                    && plugin.getActivePetManager().getActivePet(player) != null;
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean isCatchSphere(ItemStack stack) {
+        try {
+            return stack != null && !stack.getType().isAir() && plugin.getBetaSphereManager() != null
+                    && plugin.getBetaSphereManager().getSphere(stack) != null;
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean isPetTreat(ItemStack stack) {
+        return PetExpTreat.tierOf(stack) > 0;
+    }
+
     private static Material eggFor(String petId) {
         if (petId == null) {
             return Material.GHAST_SPAWN_EGG;

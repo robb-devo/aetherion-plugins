@@ -42,8 +42,21 @@ public final class DungeonWorlds {
         return world != null && world.getName().equalsIgnoreCase("isles_lobby");
     }
 
+    /** Worlds another plugin keeps for itself (the tutorial isle): no random wild pets, its own scripted ones stay. */
+    private static final java.util.Set<String> QUIET = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public static void quiet(String worldName) {
+        if (worldName != null && !worldName.isBlank()) {
+            QUIET.add(worldName.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    public static boolean isQuiet(World world) {
+        return world != null && QUIET.contains(world.getName().toLowerCase(Locale.ROOT));
+    }
+
     public static boolean blocksWildPets(World world) {
-        return isGuildIsland(world) || isIsleDock(world) || isTestArena(world) || isDungeonHub(world);
+        return isGuildIsland(world) || isIsleDock(world) || isTestArena(world) || isDungeonHub(world) || isQuiet(world);
     }
 
     /** mmo-d overworld — dungeon entry only, no companion / wild pets. */

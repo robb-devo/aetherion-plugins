@@ -20,11 +20,13 @@ import java.util.UUID;
  * <p>Every gameplay plugin already tells Quests what a player just did ("opened the Journal", "crafted a Simple
  * Pickaxe", "broke stone", "parried"). The lessons need exactly those reports, so the isle wraps the registered
  * service instead of adding hooks to five plugins: each call is passed on unchanged and also shown to the
- * {@link Director}. Four answers are the isle's own while a player is in a lesson:
+ * {@link Director}. A few answers are the isle's own while a player is in a lesson:
  * <ul>
  *     <li>{@code canChopTrees}: true from the felling lesson on (the harbour's Forager is not here to allow it);</li>
- *     <li>{@code isQuestActive("lesson_combat")}: true during the drill, because the combat kit only reports clean
- *     moves while that quest runs;</li>
+ *     <li>{@code isQuestActive("lesson_combat")}: true during the drill and in front of Old Clanger, because the
+ *     combat kit only reports clean moves while that quest runs;</li>
+ *     <li>{@code shouldGuidePetsEquip}: true while the lesson asks to send the first pet out (the Journal's Pets
+ *     page calls for attention);</li>
  *     <li>the Journal's goal list and the HUD radar point at the current lesson;</li>
  *     <li>{@code isQuestCompleted}: the harbour quests the isle stands in for count as done as far as it has taught
  *     them, so the Journal's path does not point at people who are not here.</li>
@@ -130,7 +132,7 @@ final class Notes implements QuestProgressAccess {
 
     @Override
     public boolean shouldGuidePetsEquip(Player player) {
-        return inner.shouldGuidePetsEquip(player);
+        return director.guidePets(player) || inner.shouldGuidePetsEquip(player);
     }
 
     @Override

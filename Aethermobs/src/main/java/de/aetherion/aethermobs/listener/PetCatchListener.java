@@ -705,6 +705,14 @@ public class PetCatchListener implements Listener {
         }
 
         Bukkit.getPluginManager().callEvent(new PetCaughtEvent(player, petId));
+        de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+        if (quests != null) {
+            try {
+                quests.noteUsed(player, "PET_CATCH");
+            } catch (RuntimeException ignored) {
+                // a quest hook must never undo a catch
+            }
+        }
     }
 
     private void finishEscape(Ritual ritual) {

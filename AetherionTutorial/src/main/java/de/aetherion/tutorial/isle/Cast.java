@@ -27,7 +27,7 @@ import java.util.UUID;
  * The people of Morningbell. Each is a FancyNpcs body at a named spot of the isle (never saved: they are put up on
  * enable and taken down on disable) and a guest speaker of the talk bubbles.
  *
- * <p>Seven of them teach (the lessons run through them). The rest live here: a baker, a shepherd, a lighthouse
+ * <p>Nine of them teach (the lessons run through them). The rest live here: a baker, a miller, a lighthouse
  * keeper. They have no lesson, only a line or two about what waits on the mainland, said when somebody asks.
  */
 final class Cast {
@@ -39,6 +39,8 @@ final class Cast {
     static final String ANSEL = "ansel";
     static final String HILDE = "hilde";
     static final String WIM = "wim";
+    static final String HOB = "hob";
+    static final String WREN = "wren";
 
     /**
      * @param color legacy colour of the name in chat and bubble
@@ -75,13 +77,16 @@ final class Cast {
         teacher(ANSEL, "Ansel", "§c", "<red>", "booster_tutor", "ansel", Material.MACE, "ansel");
         teacher(HILDE, "Hilde", "§a", "<green>", "vex", "hilde", Material.IRON_SWORD, "hilde");
         teacher(WIM, "Captain Wim", "§3", "<dark_aqua>", "fisher", "captain", Material.SPYGLASS, "wim");
+        // the Downs: Hob teaches the hoe and the harvest, Wren the catch and the companion
+        teacher(HOB, "Hob", "§2", "<dark_green>", "farmer", "farmer", Material.WHEAT, "hob");
+        teacher(WREN, "Wren", "§d", "<light_purple>", "lark", "shepherd", Material.SHEARS, "wren");
 
         // The islanders. One thought each, and it is always about the other shore: what the newcomer will find there.
         villager("marla", "Marla", "farm_isle_guide", "baker", Material.BREAD, "marla", new String[][] {
                 {"Morning! Smell that? Wheat from Downs Farm, ground at Tam's mill.",
                         "Morgen! Riechst du das? Weizen von der Downs Farm, gemahlen in Tams Mühle."},
-                {"On the mainland you grow your own. Captain Wim has a hoe for you.",
-                        "Auf dem Festland baust du selbst an. Kapitän Wim hat eine Hacke für dich."}});
+                {"On the mainland you grow your own. Hob on the Downs shows you how a hoe works.",
+                        "Auf dem Festland baust du selbst an. Hob auf den Downs zeigt dir, wie eine Hacke geht."}});
         villager("osk", "Osk", "merchant", "innkeeper", null, "osk", new String[][] {
                 {"Sailing today? Then no bed for you, friend. Nobody sleeps in on Morningbell.",
                         "Du fährst heute? Dann kein Bett für dich. Auf Morningbell schläft niemand aus."},
@@ -97,16 +102,6 @@ final class Cast {
                         "Hering! Frisch aus dem Wehr im Watt. Falls Old Clanger welche übrig gelassen hat."},
                 {"Fishing is a craft of its own over there. A whole isle for it, they say.",
                         "Fischen ist drüben ein eigenes Handwerk. Eine ganze Insel dafür, sagt man."}});
-        villager("hob", "Hob", "farmer", "farmer", Material.WHEAT, "hob", new String[][] {
-                {"Mind the furrows! These fields feed the whole island.",
-                        "Pass auf die Furchen auf! Diese Felder ernähren die ganze Insel."},
-                {"Farming has its own isle on the mainland. Bigger fields than mine, I hear.",
-                        "Auf dem Festland hat der Ackerbau eine eigene Insel. Größere Felder als meine, hört man."}});
-        villager("wren", "Wren", "lark", "shepherd", Material.SHEARS, "wren", new String[][] {
-                {"They are not pets. They are sheep. There is a difference, they tell me.",
-                        "Das sind keine Haustiere. Das sind Schafe. Da gibt es einen Unterschied, sagen sie."},
-                {"Real pets you catch on the mainland. Ask for Lark, she has a way with them.",
-                        "Echte Pets fängst du auf dem Festland. Frag nach Lark, die kann mit ihnen."}});
         villager("tam", "Tam", "lumberjack", "miller", null, "tam", new String[][] {
                 {"Good wind today. The sails have not stopped since the bell.",
                         "Guter Wind heute. Die Flügel stehen seit der Glocke nicht still."},

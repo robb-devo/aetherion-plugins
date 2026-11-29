@@ -191,7 +191,7 @@ public class PetSpawnManager {
             if (pet == null || !pet.isSpawned() || pet.getEntity() == null) {
                 return true;
             }
-            if (!DungeonWorlds.blocksWildPets(pet.getEntity().getWorld())) {
+            if (!DungeonWorlds.blocksWildPets(pet.getEntity().getWorld()) || pet.isScripted()) {
                 return false;
             }
             if (active != null) {
@@ -3121,6 +3121,11 @@ public class PetSpawnManager {
                     ) {
 
                         return true;
+                    }
+
+                    if (pet.isScripted()) {
+                        // placed on purpose (the tutorial isle tends its own): never cleared by distance or world
+                        return false;
                     }
 
                     if (DungeonWorlds.blocksWildPets(pet.getEntity().getWorld())) {

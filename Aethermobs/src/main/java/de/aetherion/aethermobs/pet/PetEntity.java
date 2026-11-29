@@ -158,6 +158,13 @@ public class PetEntity {
     private UUID reservedCatcher;
     private boolean guaranteedCatch;
 
+    /** Placed by a plugin on a chosen spot (the tutorial isle): kept in quiet worlds, tethered to {@link #home}. */
+    private boolean scripted;
+    private Location home;
+    private double homeRadius;
+    /** Scripted pets with a catcher of their own stay where they are instead of circling that player. */
+    private boolean orbitCatcher = true;
+
     private double orbitAngle;
 
     /** The creature: display parts riding the invisible anchor ({@link #entity}). Null = legacy skull. */
@@ -587,6 +594,22 @@ public class PetEntity {
 
     public void setGuaranteedCatch(boolean guaranteedCatch) {
         this.guaranteedCatch = guaranteedCatch;
+    }
+
+    /**
+     * Marks this wild pet as placed on purpose: it keeps within {@code radius} blocks of {@code home} (it still
+     * shies away from players, but turns back at the edge), it is not cleared from worlds without random wild pets,
+     * and a catcher it is reserved for is not circled.
+     */
+    public void script(Location home, double radius) {
+        this.scripted = true;
+        this.home = home == null ? null : home.clone();
+        this.homeRadius = Math.max(1.0, radius);
+        this.orbitCatcher = false;
+    }
+
+    public boolean isScripted() {
+        return scripted;
     }
 
     public boolean isGuaranteedCatch() {
@@ -1685,6 +1708,16 @@ public class PetEntity {
                     );
         }
 
+        // A pet placed on a spot turns back at the edge of its patch, whatever it was running from.
+        if (home != null && home.getWorld() != null && home.getWorld().equals(entity.getWorld())) {
+            Vector back = home.toVector().subtract(entity.getLocation().toVector());
+            back.setY(0);
+            if (back.lengthSquared() > homeRadius * homeRadius) {
+                wildDirection = back.normalize();
+                wildDirectionStep = 12;
+            }
+        }
+
 
         Vector movement =
                 wildDirection.clone()
@@ -2087,7 +2120,7 @@ public class PetEntity {
     }
 
     private boolean orbitReservedCatcher() {
-        if (reservedCatcher == null || !isSpawned()) {
+        if (reservedCatcher == null || !isSpawned() || !orbitCatcher) {
             return false;
         }
         Player fisher = Bukkit.getPlayer(reservedCatcher);

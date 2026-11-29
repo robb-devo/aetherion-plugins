@@ -1,5 +1,6 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.Vfx;
 import de.aetherion.core.exile.CineCam;
 import de.aetherion.tutorial.TutorialPlugin;
 import de.aetherion.tutorial.Txt;
@@ -19,51 +20,72 @@ import org.bukkit.util.Vector;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 
 /**
  * The three moments the isle takes the wheel: the flight in before sunrise, the sunrise the first bell brings, and
  * the ferry casting off. Everything else on Morningbell is the player's own to walk.
  *
- * <p>A flight is a handful of keys (where the lens is, what it looks at, when); the lens glides through them on a
- * spline and eases in and out. Sunrise is no flight at all: the player rang the bell, so the player watches it
- * happen from where they stand.
+ * <p>A flight is a handful of keys (where the lens is, what it looks at). The lens glides along one smooth curve
+ * through them at an even pace that eases in and out, and it is timed by the clock, not by server ticks: a tick
+ * that comes late does not make the picture stop and jump. Before the first flight starts the film waits inside
+ * the mist until the ground it will fly over has reached the player's client; a flight over land that is still
+ * arriving is what made the first seconds stutter. Sunrise is no flight at all: the player rang the bell, so the
+ * player watches it happen from where they stand.
  */
 final class Scenes {
 
     private static final Particle.DustOptions BELL_GOLD = new Particle.DustOptions(Color.fromRGB(255, 214, 120), 1.4f);
-    private static final Particle.DustOptions BELL_PALE = new Particle.DustOptions(Color.fromRGB(255, 240, 200), 1.0f);
+    /** Samples per stretch between two keys when the curve is measured. */
+    private static final int SAMPLES = 24;
 
-    /** One key of a flight: at tick {@code at} the lens is at {@code pos} and looks at {@code look}. */
-    private record Key(int at, Vector pos, Vector look) {
+    /** One key of a flight: the lens is at {@code pos} and looks at {@code look}. */
+    private record Key(Vector pos, Vector look) {
     }
 
     private final class Flight {
         final Player player;
         final Session session;
         final List<Key> keys = new ArrayList<>();
-        final Map<Integer, Runnable> cues = new HashMap<>();
+        final TreeMap<Integer, Runnable> cues = new TreeMap<>();
+        /** Length of the film in ticks (of 50 ms). */
+        int ticks = 200;
         /** Where the player stands when the flight is over (null = the caller moves them on). */
         Location feet;
         Runnable done;
         CineCam cam;
-        int tick = -1;
+        /** Clock time of the first frame, -1 while the film waits. */
+        long startMs = -1L;
         int waited;
+        int ready;
         /** Ticks the lens has stood on ground that is not loaded yet. */
         int blind;
+        int firedUpTo = -1;
         boolean white;
         boolean keepLens;
+        /** Wait for the ground along the way before the first frame (the flight in). */
+        boolean preload;
+        Set<Long> chunks;
+        // the curve, measured once
+        double[] cumulative;
+        Vector[] points;
+        double[] param;
+        float yaw = Float.NaN;
+        float pitch;
 
         Flight(Player player, Session session) {
             this.player = player;
             this.session = session;
         }
 
-        void key(int at, double x, double y, double z, double lx, double ly, double lz) {
-            keys.add(new Key(at, new Vector(x, y, z), new Vector(lx, ly, lz)));
+        void key(double x, double y, double z, double lx, double ly, double lz) {
+            keys.add(new Key(new Vector(x, y, z), new Vector(lx, ly, lz)));
         }
 
         void cue(int at, Runnable what) {
@@ -73,8 +95,33 @@ final class Scenes {
             });
         }
 
-        int length() {
-            return keys.get(keys.size() - 1).at();
+        /** Measures the curve: points along it, their distance from the start, and where between the keys they lie. */
+        void measure() {
+            int n = keys.size();
+            List<Vector> pts = new ArrayList<>();
+            List<Double> par = new ArrayList<>();
+            for (int i = 0; i < n - 1; i++) {
+                Vector p0 = keys.get(Math.max(0, i - 1)).pos();
+                Vector p1 = keys.get(i).pos();
+                Vector p2 = keys.get(i + 1).pos();
+                Vector p3 = keys.get(Math.min(n - 1, i + 2)).pos();
+                for (int k = 0; k < SAMPLES; k++) {
+                    double s = k / (double) SAMPLES;
+                    pts.add(spline(p0, p1, p2, p3, s));
+                    par.add(i + s);
+                }
+            }
+            pts.add(keys.get(n - 1).pos().clone());
+            par.add((double) (n - 1));
+            points = pts.toArray(new Vector[0]);
+            param = new double[points.length];
+            cumulative = new double[points.length];
+            for (int i = 0; i < points.length; i++) {
+                param[i] = par.get(i);
+                if (i > 0) {
+                    cumulative[i] = cumulative[i - 1] + points[i].distance(points[i - 1]);
+                }
+            }
         }
     }
 
@@ -103,6 +150,15 @@ final class Scenes {
 
     // ------------------------------------------------------------------ the flight in
 
+    /** Where the flight in begins: a newcomer's very first position on the server (so nothing is loaded twice). */
+    Location flightStart() {
+        Location harbour = at("ferry_deck", 31, 66, 94);
+        Location look = harbour.clone().add(-2, 3, -4);
+        Location start = new Location(isle.world(), harbour.getX() + 22, harbour.getY() + 8.5, harbour.getZ() + 44);
+        start.setDirection(look.toVector().subtract(start.toVector()));
+        return start;
+    }
+
     /**
      * Before sunrise: in over the dark water, past the harbour lanterns and the sleeping village, up to the bell
      * hill, and into the player's own eyes on the Landing.
@@ -127,32 +183,36 @@ final class Scenes {
         Location village = at("village_square", 36, 67, 51);
         Location forge = at("wheel", 10, 69, 11);
         Location belfry = at("bell_big", -62, 112, -51);
+        Location start = flightStart();
         Flight f = new Flight(player, session);
         f.feet = landing;
         f.done = done;
         f.white = true;
+        f.preload = true;
+        f.ticks = Math.max(200, plugin.getConfig().getInt("isle.flight-ticks", 310));
         double hx = harbour.getX();
         double hz = harbour.getZ();
         // over the sea, low, the harbour lights ahead
-        f.key(0, hx + 44, harbour.getY() + 7, hz + 66, hx - 2, harbour.getY() + 3, hz - 4);
-        f.key(64, hx + 14, harbour.getY() + 9, hz + 26, hx - 6, harbour.getY() + 4, hz - 18);
+        f.key(start.getX(), start.getY(), start.getZ(), hx - 2, harbour.getY() + 3, hz - 4);
+        f.key(hx + 9, harbour.getY() + 10, hz + 14, hx - 4, harbour.getY() + 5, hz - 22);
         // over the quay and the village roofs
-        f.key(118, village.getX() - 2, village.getY() + 19, village.getZ() + 16, forge.getX(), forge.getY() + 8, forge.getZ());
+        f.key(village.getX() - 1, village.getY() + 19, village.getZ() + 12, forge.getX() + 2, forge.getY() + 9, forge.getZ() + 2);
         // up the valley, the hill ahead
-        f.key(170, forge.getX() - 6, forge.getY() + 30, forge.getZ() - 14, belfry.getX(), belfry.getY() - 6, belfry.getZ());
-        f.key(214, landing.getX() + 13, landing.getY() + 8.5, landing.getZ() + 7, belfry.getX(), belfry.getY() - 5, belfry.getZ());
+        f.key(forge.getX() - 3, forge.getY() + 28, forge.getZ() - 10, belfry.getX(), belfry.getY() - 4, belfry.getZ());
+        f.key(landing.getX() + 16, landing.getY() + 10, landing.getZ() + 9, belfry.getX(), belfry.getY() - 5, belfry.getZ());
         // and down into the newcomer's own eyes
-        Vector ahead = landing.getDirection().multiply(6.0);
-        f.key(246, landing.getX(), landing.getY() + 1.62, landing.getZ(),
+        Vector ahead = landing.getDirection().multiply(8.0);
+        f.key(landing.getX(), landing.getY() + 1.62, landing.getZ(),
                 landing.getX() + ahead.getX(), landing.getY() + 1.62 + ahead.getY(), landing.getZ() + ahead.getZ());
-        f.cue(24, () -> caption(player, Txt.t(player, "Nobody sails to the mainland unprepared.",
-                "Niemand segelt unvorbereitet zum Festland."), 70));
-        f.cue(112, () -> caption(player, Txt.t(player, "So every newcomer wakes here first.",
-                "Darum wacht jeder Neue zuerst hier auf."), 60));
-        f.cue(186, () -> caption(player, Txt.t(player, "It is the hour before sunrise.",
-                "Es ist die Stunde vor Sonnenaufgang."), 50));
+        int t = f.ticks;
+        f.cue(t * 6 / 100, () -> caption(player, Txt.t(player, "Nobody sails to the mainland unprepared.",
+                "Niemand segelt unvorbereitet zum Festland."), 80));
+        f.cue(t * 42 / 100, () -> caption(player, Txt.t(player, "So every newcomer wakes here first.",
+                "Darum wacht jeder Neue zuerst hier auf."), 70));
+        f.cue(t * 74 / 100, () -> caption(player, Txt.t(player, "It is the hour before sunrise.",
+                "Es ist die Stunde vor Sonnenaufgang."), 55));
         f.cue(2, () -> player.playSound(player.getLocation(), Sound.AMBIENT_UNDERWATER_EXIT, SoundCategory.AMBIENT, 0.35f, 0.6f));
-        f.cue(40, () -> player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.AMBIENT, 0.25f, 0.7f));
+        f.cue(t * 14 / 100, () -> player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.AMBIENT, 0.25f, 0.7f));
         start(f);
     }
 
@@ -188,17 +248,20 @@ final class Scenes {
                 // the great bell in the tower answers
                 player.playSound(big, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 4.0f, 0.5f);
             }
-        }
-        // a ring of light runs out from the bell with every toll
-        int since = t < 44 ? t : t < 88 ? t - 44 : t - 88;
-        if (since < 34 && t < 122) {
-            double radius = 1.2 + since * 0.95;
-            int points = (int) Math.max(14, radius * 5.0);
-            double y = from.getY() - 1.6 + since * 0.05;
-            for (int i = 0; i < points; i++) {
-                double a = (Math.PI * 2.0 * i) / points + since * 0.07;
-                player.spawnParticle(Particle.DUST, from.getX() + Math.cos(a) * radius, y, from.getZ() + Math.sin(a) * radius,
-                        1, 0.0, 0.05, 0.0, 0.0, i % 3 == 0 ? BELL_PALE : BELL_GOLD);
+            // a ring of light runs out from the bell over the ground with every toll, and a glint where it hangs
+            Location ground = from.clone().add(0.0, -1.55, 0.0);
+            if (Vfx.active()) {
+                Vfx.only(player, () -> {
+                    Vfx.ring(ground, Guide.GOLD, 26.0, 40);
+                    Vfx.ring(ground.clone().add(0.0, 0.03, 0.0), Guide.GOLD_SOFT, 9.0, 22);
+                    Vfx.burst(from, Guide.GOLD_SOFT, 2.4, 12);
+                });
+            } else {
+                for (int i = 0; i < 40; i++) {
+                    double a = (Math.PI * 2.0 * i) / 40;
+                    player.spawnParticle(Particle.DUST, ground.getX() + Math.cos(a) * 3.0, ground.getY() + 0.1,
+                            ground.getZ() + Math.sin(a) * 3.0, 1, 0.0, 0.05, 0.0, 0.0, BELL_GOLD);
+                }
             }
         }
         if (t == 50) {
@@ -232,11 +295,12 @@ final class Scenes {
         Flight f = new Flight(player, session);
         f.feet = seaward;
         f.keepLens = true;
+        f.ticks = 140;
         double dx = deck.getX();
         double dz = deck.getZ();
-        f.key(0, pier.getX() - 7, pier.getY() + 4.5, pier.getZ() + 6, dx + 1, deck.getY() + 4, dz - 2);
-        f.key(60, pier.getX() - 10, pier.getY() + 8, pier.getZ() + 24, dx, deck.getY() + 5, dz - 6);
-        f.key(132, pier.getX() - 12, pier.getY() + 17, pier.getZ() + 58, village.getX(), village.getY() + 14, village.getZ());
+        f.key(pier.getX() - 7, pier.getY() + 4.5, pier.getZ() + 6, dx + 1, deck.getY() + 4, dz - 2);
+        f.key(pier.getX() - 10, pier.getY() + 8, pier.getZ() + 24, dx, deck.getY() + 5, dz - 6);
+        f.key(pier.getX() - 12, pier.getY() + 17, pier.getZ() + 58, village.getX(), village.getY() + 14, village.getZ());
         Location toll = post != null ? post : pier;
         for (int at : new int[] {4, 34, 64}) {
             f.cue(at, () -> {
@@ -255,7 +319,7 @@ final class Scenes {
         // the mist closes in
         for (int i = 0; i < 5; i++) {
             int alpha = 70 + i * 22;
-            f.cue(92 + i * 8, () -> {
+            f.cue(98 + i * 8, () -> {
                 if (f.cam != null) {
                     f.cam.addWhite(1, alpha);
                 }
@@ -293,6 +357,7 @@ final class Scenes {
         if (old != null && old.cam != null) {
             old.cam.remove();
         }
+        f.measure();
         f.session.scene = true;
         Guide.hide(f.player, f.session);
         f.player.closeInventory();
@@ -304,11 +369,65 @@ final class Scenes {
         int cz = first.pos().getBlockZ() >> 4;
         isle.world().getChunkAt(cx, cz);
         isle.world().addPluginChunkTicket(cx, cz, plugin);
-        org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> isle.world().removePluginChunkTicket(cx, cz, plugin), 200L);
+        org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> isle.world().removePluginChunkTicket(cx, cz, plugin), 400L);
         f.cam = CineCam.start(plugin, f.player, pose(first.pos(), first.look()), 3);
         if (f.white) {
             f.cam.addWhite(4, 235);
         }
+        if (f.preload) {
+            f.chunks = corridor(f);
+            // one quiet line inside the mist: the wait is part of the film, not a loading screen
+            caption(f.player, Txt.t(f.player, "§7Morningbell", "§7Morningbell"), 60);
+        }
+    }
+
+    /**
+     * The ground that has to be on the client before the first frame: everything the server will send to somebody
+     * standing where the film begins (a circle of chunks about the lens, no wider than the player's own view
+     * distance). What lies further along the way arrives while the lens flies, at the far edge, as on any walk.
+     */
+    private Set<Long> corridor(Flight f) {
+        Set<Long> out = new HashSet<>();
+        int reach = Math.max(3, Math.min(16, plugin.getConfig().getInt("isle.flight-preload-chunks", 10)));
+        try {
+            reach = Math.min(reach, f.player.getClientViewDistance() - 1);
+            reach = Math.min(reach, f.player.getSendViewDistance() - 1);
+        } catch (Throwable ignored) {
+            // an API without these: the configured reach stands
+        }
+        reach = Math.max(2, reach);
+        int cx = f.points[0].getBlockX() >> 4;
+        int cz = f.points[0].getBlockZ() >> 4;
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                if (dx * dx + dz * dz <= reach * reach) {
+                    out.add(chunkKey(cx + dx, cz + dz));
+                }
+            }
+        }
+        return out;
+    }
+
+    private static long chunkKey(int x, int z) {
+        return ((long) x & 0xffffffffL) | (((long) z & 0xffffffffL) << 32);
+    }
+
+    /** Share of the film's ground that has reached the client (1 when nothing is asked for). */
+    private static double sent(Flight f) {
+        if (f.chunks == null || f.chunks.isEmpty()) {
+            return 1.0;
+        }
+        int have = 0;
+        try {
+            for (long key : f.chunks) {
+                if (f.player.isChunkSent(key)) {
+                    have++;
+                }
+            }
+        } catch (Throwable ex) {
+            return 1.0;
+        }
+        return have / (double) f.chunks.size();
     }
 
     void tick() {
@@ -372,22 +491,47 @@ final class Scenes {
         }
         f.blind = 0;
         f.cam.hold();
-        if (!f.cam.attached() && f.waited < 100) {
-            // the lens's ground is still on its way to the client: the film waits inside the mist
+        if (f.startMs < 0L) {
             f.waited++;
-            return;
+            if (!f.cam.attached() && f.waited < 100) {
+                // the lens's ground is still on its way to the client: the film waits inside the mist
+                return;
+            }
+            if (f.preload) {
+                // the island has to be there before the mist lifts: the ground along the whole way, and a moment
+                // more for the client to build what it was sent
+                int patience = Math.max(60, plugin.getConfig().getInt("isle.flight-preload-ticks", 200));
+                if (sent(f) >= 0.97) {
+                    f.ready++;
+                } else {
+                    f.ready = 0;
+                }
+                if (f.ready < 24 && f.waited < patience) {
+                    return;
+                }
+                if (plugin.getConfig().getBoolean("isle.flight-debug", false)) {
+                    plugin.getLogger().info("[Morningbell] flight of " + player.getName() + " starts after " + f.waited
+                            + " ticks in the mist, " + Math.round(sent(f) * 100.0) + "% of " + f.chunks.size() + " chunks sent");
+                }
+            }
+            f.startMs = System.currentTimeMillis();
+            if (f.white) {
+                f.cam.clearWhite(40);
+            }
         }
-        if (f.tick < 0 && f.white) {
-            f.cam.clearWhite(36);
+        double elapsed = (System.currentTimeMillis() - f.startMs) / 50.0;
+        // every cue up to now, in order, each once (a late tick skips none)
+        int upTo = (int) Math.floor(elapsed);
+        Map<Integer, Runnable> due = f.cues.subMap(f.firedUpTo, false, upTo, true);
+        if (!due.isEmpty()) {
+            for (Runnable cue : new ArrayList<>(due.values())) {
+                cue.run();
+            }
         }
-        f.tick++;
-        Runnable cue = f.cues.get(f.tick);
-        if (cue != null) {
-            cue.run();
-        }
-        int length = f.length();
-        if (f.tick >= length) {
+        f.firedUpTo = Math.max(f.firedUpTo, upTo);
+        if (elapsed >= f.ticks) {
             flights.remove(player.getUniqueId());
+            f.cam.frame(poseAt(f, f.ticks));
             if (f.keepLens) {
                 // the lens stays on (inside the mist) until the server lets go; the caller owns what comes next
                 flights.put(player.getUniqueId(), hold(f));
@@ -400,7 +544,8 @@ final class Scenes {
             }
             return;
         }
-        f.cam.frame(poseAt(f, f.tick));
+        // one tick ahead: the lens glides to each frame over the next ticks, so it should aim where the film will be
+        f.cam.frame(poseAt(f, Math.min(f.ticks, elapsed + 1.0)));
     }
 
     /**
@@ -410,8 +555,8 @@ final class Scenes {
      */
     private void lost(Flight f) {
         Player player = f.player;
-        plugin.getLogger().warning("[Morningbell] the camera of " + player.getName() + " was lost at tick " + f.tick
-                + " (step " + f.session.step + "): the film ends here.");
+        plugin.getLogger().warning("[Morningbell] the camera of " + player.getName() + " was lost (step "
+                + f.session.step + "): the film ends here.");
         body(player, f.feet != null ? f.feet : isle.marks().at(isle.world(), "arrival"));
         f.session.scene = false;
         if (f.done != null) {
@@ -463,33 +608,71 @@ final class Scenes {
     private Flight hold(Flight from) {
         Flight still = new Flight(from.player, from.session);
         Key last = from.keys.get(from.keys.size() - 1);
-        still.keys.add(new Key(0, last.pos(), last.look()));
-        still.keys.add(new Key(Integer.MAX_VALUE, last.pos(), last.look()));
+        still.keys.add(new Key(last.pos(), last.look()));
+        still.keys.add(new Key(last.pos(), last.look()));
+        still.measure();
         still.cam = from.cam;
-        still.tick = 0;
+        still.startMs = System.currentTimeMillis();
+        still.ticks = Integer.MAX_VALUE;
         still.feet = from.feet;
         return still;
     }
 
-    private Location poseAt(Flight f, int tick) {
-        List<Key> keys = f.keys;
-        int length = f.length();
-        // ease the whole flight in and out, half linear so the middle never crawls
-        double u = Math.max(0.0, Math.min(1.0, tick / (double) length));
-        double eased = 0.45 * u + 0.55 * (u * u * (3.0 - 2.0 * u));
-        double t = eased * length;
-        int i = 0;
-        while (i < keys.size() - 2 && keys.get(i + 1).at() <= t) {
-            i++;
+    /**
+     * Where the lens is {@code tick} ticks into the film. The way along the curve is even in blocks per second
+     * (measured by its length, not by its keys), eased in and out; what it looks at glides between the keys' look
+     * points with the same hand, and the turn of the head itself is damped, so no frame ever snaps.
+     */
+    private Location poseAt(Flight f, double tick) {
+        double u = Math.max(0.0, Math.min(1.0, tick / (double) Math.max(1, f.ticks)));
+        // ease in and out, part linear so the middle never rushes: the pace peaks at 1.34 times the average
+        double eased = 0.38 * u + 0.62 * (0.5 - 0.5 * Math.cos(Math.PI * u));
+        double total = f.cumulative[f.cumulative.length - 1];
+        if (total < 1.0e-6) {
+            return pose(f.keys.get(0).pos(), f.keys.get(0).look());
         }
-        Key a = keys.get(i);
-        Key b = keys.get(i + 1);
-        double s = b.at() == a.at() ? 0.0 : (t - a.at()) / (double) (b.at() - a.at());
-        Key before = keys.get(Math.max(0, i - 1));
-        Key after = keys.get(Math.min(keys.size() - 1, i + 2));
-        Vector pos = spline(before.pos(), a.pos(), b.pos(), after.pos(), s);
-        Vector look = spline(before.look(), a.look(), b.look(), after.look(), s);
-        return pose(pos, look);
+        double d = eased * total;
+        int i = java.util.Arrays.binarySearch(f.cumulative, d);
+        if (i < 0) {
+            i = Math.max(0, -i - 2);
+        }
+        i = Math.min(i, f.cumulative.length - 2);
+        double span = f.cumulative[i + 1] - f.cumulative[i];
+        double k = span < 1.0e-9 ? 0.0 : (d - f.cumulative[i]) / span;
+        Vector pos = f.points[i].clone().multiply(1.0 - k).add(f.points[i + 1].clone().multiply(k));
+        double p = f.param[i] + (f.param[i + 1] - f.param[i]) * k;
+        int n = f.keys.size();
+        int seg = Math.min(n - 2, (int) Math.floor(p));
+        double s = p - seg;
+        Vector look = spline(f.keys.get(Math.max(0, seg - 1)).look(), f.keys.get(seg).look(),
+                f.keys.get(seg + 1).look(), f.keys.get(Math.min(n - 1, seg + 2)).look(), s);
+        Location at = pose(pos, look);
+        // damp the turn: at most a few degrees a tick, less when the film has just begun
+        if (!Float.isNaN(f.yaw)) {
+            float dy = wrap(at.getYaw() - f.yaw);
+            float dp = at.getPitch() - f.pitch;
+            float cap = 3.2f;
+            at.setYaw(f.yaw + Math.max(-cap, Math.min(cap, dy)));
+            at.setPitch(f.pitch + Math.max(-cap, Math.min(cap, dp)));
+        }
+        if (u >= 1.0) {
+            // the last frame is the exact pose the body takes over
+            at = pose(pos, look);
+        }
+        f.yaw = at.getYaw();
+        f.pitch = at.getPitch();
+        return at;
+    }
+
+    private static float wrap(float degrees) {
+        float a = degrees % 360f;
+        if (a > 180f) {
+            a -= 360f;
+        }
+        if (a < -180f) {
+            a += 360f;
+        }
+        return a;
     }
 
     /** Catmull-Rom through {@code p1} and {@code p2}. */
@@ -534,7 +717,11 @@ final class Scenes {
 
     // ------------------------------------------------------------------ leaving early
 
-    /** The player is going (quit): the lens goes, the body is theirs again, on solid ground. */
+    /**
+     * The player is going (quit) or staff moves them on: the lens goes, the body is theirs again on solid ground.
+     * Also for somebody who leaves while the ferry film runs: their body is put on the pier first, so the next
+     * visit does not begin in the air over the sea where the lens last stood.
+     */
     void abort(Player player, Session session) {
         UUID id = player.getUniqueId();
         sunrises.remove(id);
@@ -542,8 +729,9 @@ final class Scenes {
         Flight f = flights.remove(id);
         if (f != null && f.cam != null) {
             Location feet = f.feet != null ? f.feet : isle.marks().at(isle.world(), "arrival");
-            if (wasSailing) {
+            if (wasSailing || f.keepLens) {
                 f.cam.remove();
+                body(player, at("pier_head", 24, 65, 97));
             } else {
                 f.cam.end(feet, GameMode.SURVIVAL);
             }

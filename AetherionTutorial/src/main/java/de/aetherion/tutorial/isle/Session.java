@@ -50,6 +50,24 @@ final class Session {
     /** How often each islander was spoken to (they say their next thought on the next click). */
     final java.util.Map<String, Integer> chats = new java.util.HashMap<>();
 
+    /** Counts the way-finder's pulse along the ground arrows. */
+    int arrowPulse;
+    /**
+     * A free visit: this player came with their own character and no lesson runs for them. The island is simply
+     * open: the house rules hold, the people talk, the bar at the top stays away.
+     */
+    boolean free;
+    /** A free visitor asked Hilde for a round with the golem. */
+    boolean sparring;
+    /** A free visitor asked for Old Clanger again: he waits on the Flat until they come down. */
+    boolean rematch;
+    /** The wild pet of the catching lesson (a PetAccess handle), null while none is out. */
+    Object lessonPet;
+    /** Server tick of the last time somebody called this player back (the bell first, the field, the rabbit). */
+    long lastCall;
+    /** Server tick the booster page was last opened by itself. */
+    long boosterNudge;
+
     Session(UUID id) {
         this.id = id;
     }
