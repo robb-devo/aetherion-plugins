@@ -15,7 +15,7 @@ export const SITE = {
   proxy: 'Velocity',
   discord: 'https://discord.gg/7BWHJaZChb',
   /** The optional client modpack (Modrinth / CurseForge). Empty until it is published: no button without a link. */
-  modrinth: '',
+  modrinth: 'https://modrinth.com/modpack/lullvane',
   curseforge: '',
 }
 

@@ -45,7 +45,7 @@ const en = {
                 q: 'Do I need mods?',
                 a: [
                   'No. Lullvane runs on plain Minecraft Java {version}, no mods required. Accept the resource pack when the server offers it: items, menus and sounds live in there.',
-                  'Want more FPS and our own AetherionLight shader? Our modpack is optional and is coming to Modrinth and CurseForge.',
+                  'Want more FPS and our own AetherionLight shader? Our modpack is optional, it is on Modrinth: modrinth.com/modpack/lullvane.',
                 ],
               },
               {
@@ -458,7 +458,7 @@ const de = {
                 q: 'Brauche ich Mods?',
                 a: [
                   'Nein. Lullvane läuft mit normalem Minecraft Java {version}, ganz ohne Mods. Nimm das Ressourcenpaket an, wenn der Server es anbietet: Items, Menüs und Sounds stecken darin.',
-                  'Du willst mehr FPS und unseren eigenen AetherionLight-Shader? Unser Modpack ist freiwillig und kommt auf Modrinth und CurseForge.',
+                  'Du willst mehr FPS und unseren eigenen AetherionLight-Shader? Unser Modpack ist freiwillig, du findest es auf Modrinth: modrinth.com/modpack/lullvane.',
                 ],
               },
               {
