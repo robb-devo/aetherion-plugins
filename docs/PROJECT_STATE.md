@@ -80,6 +80,10 @@ Checked: staging chain (newcomer lobby → isle → ferry → mmo-r, the stamp c
 while the isle is down, twice), then live `probe3.mjs live QaTut01 --fresh`: no failure. Backup
 `backups/mmor-20261129-1603`, `staging/mmor-20261129-1603/rollback.sh --server <alias> | --all`.
 
+**Hub gate ring, 2026-11-29 16:18 CET (`main` `04732513`, hub only):** Pit `e76525c8` on the hub (one restart,
+empty for a minute, boot clean); the live Pit before it (`5011d1d8`, main `e1293f91`) differed in `HubGate.class`
+only. Backup `backups/gate-20261129-1620`.
+
 **Tutorial feedback and the hub in German, 2026-11-29 15:48-15:50 CET (`main` `09cf2abb`, section "Tutorial
 feedback and the hub in German"):** 28 jar swaps, one restart per backend, each empty for a minute first, boots
 clean (only the known Essentials, POI and quest-NPC lines). Core `2bb5d4f0` on all seven; Items `9cea39af`, Quests
@@ -1091,6 +1095,13 @@ Robb played Morningbell and the hub in German and sent a list; all of it in one 
   5 ms for all four paths); the dragon flew through the big arch before.
 - **The Lullvane gate is always awake**: `HubGate` keeps its rune circle lit and turning at every distance (it was
   shifted and dark until a player came within ten blocks) and chimes once when one comes near.
+- **The ring measured again (16:18)**: a client measures a text display's line once and keeps that width until the
+  text changes. Whoever saw the gate before the server pack had loaded (the proxy sends it after the join) measured
+  the ring glyph without its font, so the ring hung half a ring to the right; the old sleep/wake recolour hid this by
+  making clients measure again. `HubGate.tick` now swaps two shades no eye can tell apart every two seconds
+  (`RING_TWIN`). The same holds for any long-lived text display drawn with a pack font: change its text now and
+  then, or it keeps a pre-pack width. Reproduced on the hub copy: `aetherion-ops tools/hub-test-rig/hub5`, camera
+  joins with `resourcePacks:["vanilla"]`, looks at the gate, then selects the pack in the client's menu.
 
 ## Robb's night list (2026-11-29, PC session, `main` `a2c77197`)
 
