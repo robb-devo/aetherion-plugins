@@ -1017,6 +1017,33 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.
 
+## Mounts and the first horse (2026-11-29, PC session, branch `claude/mmor-mounts`)
+
+Robb (11-29): a mount system as a general prototype, bodies like the new pets but cheap; for the beta one or two
+mounts; earned in the world ("go get iron, craft it with a cool animation, then get your mount"); a stable of your own
+later (island or guild), flying, swimming and diving mounts later too.
+
+- **AetherMobs `mount/`**: `MountService` calls the mount with its owner-bound saddle (right-click, or `/mount`,
+  alias `/reittier`). Underneath a vanilla horse (invisible, invulnerable, tamed, never saved, tagged `PET_ENTITY` so the
+  spawn guards, the Borderlands animal cull and the wildlife labels leave it alone); on top a pet body (`PetBody.mount`:
+  the species' modelled body scaled to a standing height) riding an ItemDisplay anchor that rides the horse, so the
+  client moves the body with the horse and the server only writes keyframes under the pet bodies' shared budget.
+  `Rig.baseY` drops the body from the saddle point to the feet (measured on the second tick; 0 for every pet).
+  Dismount, quit, death, world change, teleport or a hit (either way) send it away; one per rider, 40 per server; no
+  mounts on Morningbell or in dungeon worlds; leftovers swept on start. Ownership: a list in the player's PDC
+  (`aethermobs:mounts_owned`, travels with the character). `/aemount grant|list|call|bench` for staff.
+- **Types** (`MountType`): Steppe Horse (horse body, 2.15 tall, speed 0.30, jump 0.72), Forest Stag (deer body, not
+  handed out yet).
+- **The way to the first horse** (Quests `listener/MountChain`, `ui/ForgeScene`): after the Mining Pickaxe 2 the
+  Craftsman sends you to Temper; sixteen plain iron become horseshoes in a short forging scene at his anvil (only the
+  player sees it: glowing iron, four strikes with Core `Vfx` sparks, the shoes fly over); the Farmer at Clucksworth
+  keeps the stable and trades the horseshoes for the Steppe Horse (`aemount grant`), with a card; then the arrow goes
+  to Vex. Marks in the quest file: `craftsman_iron_pick_gift`, `temper_horseshoes`, `stable_first_mount`. The
+  horseshoes are an iron nugget with a name for now (no pack model yet).
+- Checked on staging: the body in the real client (the rider sits on its back, the head shows in front), 20 bench
+  bodies plus a rider add about 2 ms per tick; a test bot went from sixteen iron through the scene and the stable to
+  riding; stepping off removes the horse.
+
 ## Mainland after Morningbell (2026-11-29, PC session, branch `claude/mmor-cleanup`)
 
 Audit and target: `aetherion-ops/docs/audit/MMO-R_AUDIT_UND_ZIEL_2026-11-29.md`; a compact index of mmo-r (places,

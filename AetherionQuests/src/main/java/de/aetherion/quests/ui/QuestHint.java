@@ -272,12 +272,15 @@ public final class QuestHint {
             case "foreman" -> stillNeeds(questManager, player, "first_shift");
             // Craftsman: the Mining Pickaxe, then (after the Foreman's iron pay) the Mining Pickaxe 2.
             case "craftsman" -> stillNeeds(questManager, player, "first_shift") || !ironPickShown(player);
-            case "booster_tutor" -> stillNeeds(questManager, player, "lesson_boost");
+            // Temper: his booster lesson, then (after the iron pick) the horseshoes for the first horse.
+            case "booster_tutor" -> stillNeeds(questManager, player, "lesson_boost")
+                    || de.aetherion.quests.listener.MountChain.temperNext(player);
             // Ledger: her skills lesson, then the graduation visit — the pin retires once she has stamped.
             case "ledger" -> stillNeeds(questManager, player, "lesson_manager")
                     || (de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)
                     && !de.aetherion.quests.util.QuestStoryGate.graduated(player, questManager));
-            case "farmer" -> stillNeeds(questManager, player, "farm_hand");
+            // The Farmer keeps the stable: his arrow holds while the horseshoes wait to become the first horse.
+            case "farmer" -> de.aetherion.quests.listener.MountChain.stableNext(player);
             case "lark" -> stillNeeds(questManager, player, "pocket_zoo");
             case "vex" -> stillNeeds(questManager, player, "lesson_steel");
             case "rite_keeper" -> stillNeeds(questManager, player, "border_rites");
@@ -329,8 +332,7 @@ public final class QuestHint {
         }
         return switch (npcId.toLowerCase(Locale.ROOT)) {
             // Craftsman and Foreman are the first mainland goals of Morningbell graduates: their arrow stays.
-            case "egon", "lumberjack", "quartermaster",
-                 "booster_tutor", "ledger", "farmer", "lark" -> true;
+            case "egon", "lumberjack", "quartermaster", "ledger", "lark" -> true;
             default -> false;
         };
     }

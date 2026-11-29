@@ -118,6 +118,27 @@ public final class PetBody {
         return new PetBody(rig, pet, equipped);
     }
 
+    /**
+     * A ridden body (mounts): the species' modelled body at a given standing height, never in a carry sphere. The
+     * anchor rides the mount at saddle height, so the owner drops the whole body with {@link #setBaseY(float)}.
+     */
+    public static PetBody mount(PetInstance pet, float height) {
+        Rig rig = PetBodies.create(pet, false);
+        float[] b = rig.restBounds();
+        float restHeight = Math.max(0.25f, b[4] - b[1]);
+        rig.size = Math.max(0.3f, Math.min(4f, height / restHeight));
+        return new PetBody(rig, pet, false);
+    }
+
+    /** Constant vertical drop of the body below its anchor (negative: down). */
+    public void setBaseY(float y) {
+        rig.baseY = y;
+    }
+
+    public int partCount() {
+        return rig.partCount();
+    }
+
     public Rig rig() {
         return rig;
     }

@@ -273,6 +273,10 @@ public class NpcListener implements Listener {
             if ("eldervale_welcome".equalsIgnoreCase(npc.getId()) && openEldervaleDesk(player, npc)) {
                 return;
             }
+            // The Farmer keeps the Clucksworth stable: horseshoes in, the first horse out.
+            if ("farmer".equalsIgnoreCase(npc.getId()) && MountChain.stable(player, npc)) {
+                return;
+            }
             // Farmer (wheat errand retired 2026-11-29): after orientation he points at Harlow and the Farming Isle.
             if ("farmer".equalsIgnoreCase(npc.getId())
                     && de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)) {
@@ -362,6 +366,11 @@ public class NpcListener implements Listener {
             Player player,
             QuestNPC npc
     ) {
+
+        // Mount chain (2026-11-29): after the iron pick Temper forges horseshoes from sixteen iron of your own.
+        if ("booster_tutor".equalsIgnoreCase(npc.getId()) && MountChain.temper(player, npc)) {
+            return;
+        }
 
         // Active TALK objectives (e.g. welcome_aboard → lumberjack) win over the NPC's own quest.
         Quest talkQuest = findActiveTalkQuest(player, npc);
@@ -930,11 +939,11 @@ public class NpcListener implements Listener {
             });
             npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "craftsman.iron_ok",
                     "Iron-grade. Now the iron in that mountain is yours, {player}."));
-            npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "craftsman.roads",
-                    "Next: §cSergeant Vex§f at the Borderlands gate for a real fight, or §dMiss Ledger§f in the Capital for the isles."));
+            npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "craftsman.shoes",
+                    "Next door, §eTemper§f forges horseshoes from sixteen iron of your own. Your first horse waits at the Clucksworth stable."));
             de.aetherion.quests.ui.QuestHint.clearPending(player);
-            de.aetherion.quests.ui.QuestHint.show(player, "vex",
-                    de.aetherion.quests.lang.LangPack.ui(player, "hint_label.vex", "Sergeant Vex · Borderlands"));
+            de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor",
+                    de.aetherion.quests.lang.LangPack.ui(player, "hint_label.temper_shoes", "Temper · horseshoes"));
             return;
         }
 

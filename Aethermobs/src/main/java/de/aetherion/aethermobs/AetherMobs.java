@@ -46,6 +46,7 @@ import java.util.UUID;
 public final class AetherMobs extends JavaPlugin implements Listener {
 
     private static AetherMobs instance;
+    private de.aetherion.aethermobs.mount.MountService mountService;
 
     private PetRegistry petRegistry;
     private PetGenerator petGenerator;
@@ -617,6 +618,31 @@ public final class AetherMobs extends JavaPlugin implements Listener {
 
         /*
          * =====================================================
+         * MOUNTS (beta prototype, 2026-11-29)
+         * =====================================================
+         */
+
+        try {
+            mountService = new de.aetherion.aethermobs.mount.MountService(this);
+            getServer().getPluginManager().registerEvents(mountService, this);
+            mountService.start();
+            de.aetherion.aethermobs.mount.MountCommand mountCommand =
+                    new de.aetherion.aethermobs.mount.MountCommand(mountService);
+            if (getCommand("mount") != null) {
+                getCommand("mount").setExecutor(mountCommand);
+                getCommand("mount").setTabCompleter(mountCommand);
+            }
+            if (getCommand("aemount") != null) {
+                getCommand("aemount").setExecutor(mountCommand);
+                getCommand("aemount").setTabCompleter(mountCommand);
+            }
+        } catch (Throwable throwable) {
+            getLogger().warning("[Mounts] off: " + throwable);
+            mountService = null;
+        }
+
+        /*
+         * =====================================================
          * COMMANDS
          * =====================================================
          */
@@ -850,6 +876,14 @@ public final class AetherMobs extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+
+        if (mountService != null) {
+            try {
+                mountService.stop();
+            } catch (Throwable ignored) {
+                // nothing of a mount is saved
+            }
+        }
 
         /*
          * =====================================================
