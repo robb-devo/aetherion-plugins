@@ -379,6 +379,14 @@
     [
       8135,
       "aetherion:item/hub/cloud_puff"
+    ],
+    [
+      8136,
+      "aetherion:item/hub/dragon_pearl"
+    ],
+    [
+      8137,
+      "aetherion:item/hub/ship_fin_r"
     ]
   ],
   "ender_chest": [
