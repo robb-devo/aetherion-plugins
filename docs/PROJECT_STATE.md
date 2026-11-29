@@ -69,7 +69,20 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 13:35 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 15:50 CET)
+
+**Tutorial feedback and the hub in German, 2026-11-29 15:48-15:50 CET (`main` `09cf2abb`, section "Tutorial
+feedback and the hub in German"):** 28 jar swaps, one restart per backend, each empty for a minute first, boots
+clean (only the known Essentials, POI and quest-NPC lines). Core `2bb5d4f0` on all seven; Items `9cea39af`, Quests
+`7e2021d2`, AetherMobs `96113a03` on the six mmo backends; Tutorial `9dc83727` on mmo-r and mmo-t; Pit `83ba573d` on
+the hub. Served pack `01eb2f82` (was `1029d9d6`): the call-ring glyphs and the duck's squeeze, the old quack files
+gone. Hub live config patched: DeluxeHub join/quit lines without "Connected"/"Disconnected". Checked live with
+`probe3.mjs live QaTut01 --fresh`: 30 checks, no failure (Wren's 15 spheres arrive with the character). Backup
+`backups/tut-20261129-1600`, `staging/tut-20261129-1600/rollback.sh --server <alias> | --all | --pack`.
+
+**Three hub fixes, 2026-11-29 14:35-14:38 CET (`main` `64c351bd`, section "Three hub fixes"):** Core `ec89ae1b` on all
+seven, Quests `af0b4b55` on the six mmo backends, Pit `36644f06` on the hub, Beta `c77363eb` on mmo-r and mmo-d; no
+pack, no config. Backup `backups/three-20261129-1440`, `staging/three-20261129-1440/rollback.sh`.
 
 **Lullvane launch + full wipe, 2026-11-29 13:35 CET (`main` `12f0bb64`, all seven backends, one restart):** the
 network is called **Lullvane** for players (Aetherion stays the king, the lore and every internal name: packages,
