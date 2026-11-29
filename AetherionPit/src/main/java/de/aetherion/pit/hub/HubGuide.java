@@ -115,6 +115,14 @@ public final class HubGuide {
         return scrolls;
     }
 
+    /** The player chose another language: the hub's signs and scrolls show that copy now, not after a rejoin. */
+    public void languageChanged(Player player) {
+        if (player != null && player.isOnline()) {
+            holograms.refresh(player);
+            scrolls.refresh(player);
+        }
+    }
+
     // ------------------------------------------------------------------ what the scrolls say
 
     private static Component line(String text, TextColor color) {
