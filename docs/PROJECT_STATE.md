@@ -1076,6 +1076,10 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
   break. Core `PetAccess` grew what the isle needs (`quietWorld`, `spawnWild`, `removeWild`, `wildAlive`,
   `wildLocation`, `petCount`, `hasEquipped`, `isCatchSphere`, `isPetTreat`, `catchSphere`, `petExpTreat`).
 - **The pack must match the jar**: without the pack's pet models a part shows as a phantom membrane.
+- **Old sphere sprite on modded clients** (2026-11-29 evening): the served pack still carried the first pack's CIT
+  rules (`citresewn/` and `optifine/cit/aetherion_items/catch_sphere_*.properties`, matched on the item name), so a
+  client with CIT Resewn (Robb's modpack) drew the old flat sprite over the whole-sphere model in hand and bag.
+  `build_served_pack.py` drops those eight files; the models decide alone.
 - **Live on every backend since 2026-11-29 06:45 CET.**
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.

@@ -97,7 +97,11 @@ REFERENCES = (
 DROP = (
     'assets/aetherion/font/panel.json',
     'assets/aetherion/textures/font/panel',
-)
+    # Old CIT rules from the first pack: clients with CIT Resewn / OptiFine (Robb's modpack) matched the name
+    # "... Catch Sphere" and drew the old flat sprite over the whole-sphere model (snowball CMD 3601..3605) in the
+    # hand and the bag. The models decide alone now (2026-11-29).
+) + tuple('assets/minecraft/%s/cit/aetherion_items/catch_sphere_%s.properties' % (kind, tier)
+          for kind in ('citresewn', 'optifine') for tier in ('common', 'rare', 'epic', 'legendary'))
 STAMP = (2026, 1, 1, 0, 0, 0)
 
 
