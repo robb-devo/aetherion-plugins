@@ -79,7 +79,10 @@ player's progress was wiped (Robb's too, he asked for it): vanilla player files,
 LuckPerms, TAB), so did ops, bans, NPCs and chest spots. Scripts, backup and rollback: `aetherion-ops`
 `staging/lullvane-20261129-1333` and `backups/lullvane-20261129-1333` (`rollback.sh --name | --data | --all`).
 Domain (13:40): play.lullvane.com is an A record on the same host as play.donnernet.de (Cloudflare, DNS only, no SRV);
-both names route the same (no forced hosts).
+both names route the same (no forced hosts). The website is **https://lullvane.com** since 14:15 (main `1919230b`):
+name, play.lullvane.com, logo files `website/public/brand/lullvane-*`; donnernet.de pages redirect there (its
+/api/web, /operator-app, /launcher and the .exe stay served for old clients). In-game names on the site stay as the game
+shows them (Aetherion Manager, Aetherion level, lore).
 
 **Hub sky round, 2026-11-29 13:30 CET (`main` `360edff2`, hub only):** Pit `85822f15` on the hub (one restart, empty
 for a minute, boot clean), served pack `36bc093b` (10 new files, 11 changed, all under `item/hub` plus the
