@@ -1,3 +1,6 @@
+/** Where the modpack button leads: Modrinth first, CurseForge second, nothing while neither is set. */
+export const modpackUrl = () => SITE.modrinth || SITE.curseforge || ''
+
 export const SITE = {
   name: 'Lullvane',
   /** Public website. www is an alias; canonical is the apex. */
@@ -11,7 +14,9 @@ export const SITE = {
   minecraft: '1.21.1',
   proxy: 'Velocity',
   discord: 'https://discord.gg/7BWHJaZChb',
-  launcherRepo: 'robb-devo/launcheraetherion',
+  /** The optional client modpack (Modrinth / CurseForge). Empty until it is published: no button without a link. */
+  modrinth: '',
+  curseforge: '',
 }
 
 /**

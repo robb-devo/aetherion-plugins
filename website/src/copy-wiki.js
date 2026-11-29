@@ -10,7 +10,7 @@
  *   { qa: [{ q, a: [...] }] }   question + answer blocks
  *   { note }                    bronze side note
  *   { tale: { who, text } }     a rumour, in the chronicle voice
- *   { join: true }              server address + launcher + Discord
+ *   { join: true }              server address + modpack (once published) + Discord
  *   { drops: true }             boss weapons row (content.js → BOSS_DROPS)
  *   { image, alt }              a screenshot from public/world
  *   { items: [...] }            a row of item icons from public/items
@@ -42,15 +42,15 @@ const en = {
                 a: ['Java Edition **{version}**. Lullvane is a Java server, so Bedrock (consoles, phones, the Windows Bedrock app) cannot join.'],
               },
               {
-                q: 'Do I need the launcher?',
+                q: 'Do I need mods?',
                 a: [
-                  'No, but it is the easiest way in. The launcher is for Windows and installs the Lullvane pack for you, so items, menus and sounds look the way they should.',
-                  'Prefer your own client? Any clean Java {version} install works. If the server offers its resource pack, accept it: a lot of Lullvane lives in there.',
+                  'No. Lullvane runs on plain Minecraft Java {version}, no mods required. Accept the resource pack when the server offers it: items, menus and sounds live in there.',
+                  'Want more FPS and our own AetherionLight shader? Our modpack is optional and is coming to Modrinth and CurseForge.',
                 ],
               },
               {
                 q: 'I am on Mac or Linux.',
-                a: ['The launcher is Windows-only for now. Use the official Minecraft launcher with Java {version} and add the server by hand. Same world, same progress.'],
+                a: ['Everything works there too: the official Minecraft launcher with Java {version}, then add the server by hand. The optional modpack runs in any launcher that opens Modrinth or CurseForge packs.'],
               },
               {
                 q: 'Does it cost anything?',
@@ -455,15 +455,15 @@ const de = {
                 a: ['Java Edition **{version}**. Lullvane ist ein Java-Server, Bedrock (Konsolen, Handys, die Bedrock-App für Windows) kann nicht beitreten.'],
               },
               {
-                q: 'Brauche ich den Launcher?',
+                q: 'Brauche ich Mods?',
                 a: [
-                  'Nein, aber er ist der einfachste Weg. Der Launcher ist für Windows und installiert das Lullvane-Pack für dich, damit Items, Menüs und Sounds so aussehen, wie sie sollen.',
-                  'Lieber dein eigener Client? Jede saubere Java-{version}-Installation geht. Wenn der Server sein Ressourcenpaket anbietet, nimm es an: Ein großer Teil von Lullvane steckt darin.',
+                  'Nein. Lullvane läuft mit normalem Minecraft Java {version}, ganz ohne Mods. Nimm das Ressourcenpaket an, wenn der Server es anbietet: Items, Menüs und Sounds stecken darin.',
+                  'Du willst mehr FPS und unseren eigenen AetherionLight-Shader? Unser Modpack ist freiwillig und kommt auf Modrinth und CurseForge.',
                 ],
               },
               {
                 q: 'Ich bin auf Mac oder Linux.',
-                a: ['Den Launcher gibt es vorerst nur für Windows. Nimm den offiziellen Minecraft-Launcher mit Java {version} und füg den Server von Hand hinzu. Gleiche Welt, gleicher Fortschritt.'],
+                a: ['Da geht alles genauso: offizieller Minecraft-Launcher mit Java {version}, dann den Server von Hand hinzufügen. Das freiwillige Modpack läuft in jedem Launcher, der Modrinth- oder CurseForge-Packs öffnet.'],
               },
               {
                 q: 'Kostet das etwas?',

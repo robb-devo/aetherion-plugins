@@ -1,8 +1,8 @@
-import { SITE, VANILLA_SERVER } from '../../content.js'
+import { SITE, VANILLA_SERVER, modpackUrl } from '../../content.js'
 import { interpolate, SITE_VARS } from '../../copy.js'
 import { useLang } from '../../i18n.jsx'
 import { asset } from '../../lib/asset.js'
-import { useLauncherDownload, useNetworkStatus, useVanillaStatus } from '../../lib/hooks.js'
+import { useNetworkStatus, useVanillaStatus } from '../../lib/hooks.js'
 import { DiscordIcon } from '../icons.jsx'
 import { CopyButton } from '../ui.jsx'
 
@@ -120,16 +120,17 @@ export function DownloadIcon() {
   )
 }
 
-/** Launcher and Discord. */
+/** The optional modpack (once it is published) and Discord. */
 export function JoinLinks({ className = '', align = 'center', variant = 'btn-veil' }) {
   const { copy } = useLang()
-  const launcher = useLauncherDownload()
   return (
     <div className={`flex flex-wrap items-center gap-2 ${align === 'start' ? 'justify-start' : 'justify-center'} ${className}`}>
-      <a href={launcher} className={`btn ${variant} notch min-h-12 flex-1 sm:flex-none`} title={copy.hero.launcherHint}>
-        <DownloadIcon />
-        {copy.hero.launcher}
-      </a>
+      {modpackUrl() ? (
+        <a href={modpackUrl()} className={`btn ${variant} notch min-h-12 flex-1 sm:flex-none`} title={copy.hero.modpackHint} target="_blank" rel="noreferrer">
+          <DownloadIcon />
+          {copy.hero.modpack}
+        </a>
+      ) : null}
       <a href={SITE.discord} className={`btn ${variant} notch min-h-12 flex-1 sm:flex-none`} target="_blank" rel="noreferrer">
         <DiscordIcon className="h-5 w-5" />
         Discord

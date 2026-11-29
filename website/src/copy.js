@@ -52,22 +52,21 @@ const en = {
     ipCopied: 'IP copied. Paste it in Minecraft',
     copyTitle: 'Copy server IP',
     play: 'Copy IP',
-    launcher: 'Get the launcher',
-    launcherHint: 'Windows. Installs the Lullvane pack for you',
+    modpack: 'Modpack (optional)',
+    modpackHint: 'More FPS and our AetherionLight shader. You do not need it to play.',
     howTo: 'Java Edition {version}. Multiplayer, Add Server, paste.',
     scroll: 'Into the world',
   },
   dock: {
     copy: 'Copy IP',
-    launcher: 'Launcher',
     label: 'Join Lullvane',
   },
   join: {
     title: 'Three steps to the harbour',
     steps: {
       launcher: {
-        title: 'Get the launcher',
-        body: 'For Windows. It installs the Lullvane pack for you. Your own Java {version} client works too.',
+        title: 'Just Minecraft',
+        body: 'Lullvane needs no mods. Java {version} from the official launcher is all it takes.',
       },
       server: {
         title: 'Add the server',
@@ -256,7 +255,7 @@ const en = {
       dungeons: { title: 'Dungeons', tease: 'Floors, phases and what the bosses leave behind.' },
       lore: { title: 'Lore', tease: 'The bells, the old charts, and what the old ones will not say.' },
       rules: { title: 'Rules', tease: 'How we play together on Lullvane.' },
-      faq: { title: 'FAQ', tease: 'Joining, the launcher, versions and shards.' },
+      faq: { title: 'FAQ', tease: 'Joining, mods, versions and shards.' },
     },
   },
   footer: {
@@ -267,7 +266,7 @@ const en = {
     faq: 'FAQ',
     playground: 'Playground',
     servers: 'My servers',
-    launcher: 'Launcher',
+    modpack: 'Modpack (optional)',
     legal:
       'Lullvane is a private fan network and is not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios. Not approved by Mojang or Microsoft.',
   },
@@ -600,22 +599,21 @@ const de = {
     ipCopied: 'IP kopiert. In Minecraft einfügen',
     copyTitle: 'Server-IP kopieren',
     play: 'IP kopieren',
-    launcher: 'Launcher holen',
-    launcherHint: 'Windows. Installiert das Lullvane-Pack für dich',
+    modpack: 'Modpack (optional)',
+    modpackHint: 'Mehr FPS und unser AetherionLight-Shader. Zum Spielen brauchst du es nicht.',
     howTo: 'Java Edition {version}. Mehrspieler, Server hinzufügen, einfügen.',
     scroll: 'In die Welt',
   },
   dock: {
     copy: 'IP kopieren',
-    launcher: 'Launcher',
     label: 'Lullvane beitreten',
   },
   join: {
     title: 'Drei Schritte bis zum Hafen',
     steps: {
       launcher: {
-        title: 'Launcher holen',
-        body: 'Für Windows. Installiert das Lullvane-Pack für dich. Dein eigener Java-{version}-Client geht auch.',
+        title: 'Einfach Minecraft',
+        body: 'Lullvane braucht keine Mods. Java {version} aus dem offiziellen Launcher reicht.',
       },
       server: {
         title: 'Server hinzufügen',
@@ -804,7 +802,7 @@ const de = {
       dungeons: { title: 'Dungeons', tease: 'Floors, Phasen und was die Bosse zurücklassen.' },
       lore: { title: 'Lore', tease: 'Die Glocken, die alten Karten und was die Alten verschweigen.' },
       rules: { title: 'Regeln', tease: 'Wie wir auf Lullvane miteinander spielen.' },
-      faq: { title: 'FAQ', tease: 'Beitreten, Launcher, Versionen und Shards.' },
+      faq: { title: 'FAQ', tease: 'Beitreten, Mods, Versionen und Shards.' },
     },
   },
   footer: {
@@ -815,7 +813,7 @@ const de = {
     faq: 'FAQ',
     playground: 'Playground',
     servers: 'Meine Server',
-    launcher: 'Launcher',
+    modpack: 'Modpack (optional)',
     legal:
       'Lullvane ist ein privates Fan-Netzwerk und steht in keiner Verbindung zu Mojang Studios oder Microsoft. Minecraft ist eine Marke von Mojang Studios. Nicht von Mojang oder Microsoft genehmigt.',
   },

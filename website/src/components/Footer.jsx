@@ -1,13 +1,11 @@
 import { interpolate, SITE_VARS } from '../copy.js'
-import { SITE } from '../content.js'
+import { SITE, modpackUrl } from '../content.js'
 import { useLang } from '../i18n.jsx'
-import { useLauncherDownload } from '../lib/hooks.js'
 import { Link } from '../router.jsx'
 import { BrandImg } from './Brand.jsx'
 
 export default function Footer() {
   const { copy } = useLang()
-  const launcher = useLauncherDownload()
   const links = [
     { to: '/wiki', label: copy.footer.wiki },
     { to: '/wiki/faq', label: copy.footer.faq },
@@ -37,9 +35,11 @@ export default function Footer() {
           <a href={SITE.discord} target="_blank" rel="noreferrer" className="w-fit text-mist/70 no-underline hover:text-white">
             Discord
           </a>
-          <a href={launcher} className="w-fit text-mist/70 no-underline hover:text-white">
-            {copy.footer.launcher}
-          </a>
+          {modpackUrl() ? (
+            <a href={modpackUrl()} target="_blank" rel="noreferrer" className="w-fit text-mist/70 no-underline hover:text-white">
+              {copy.footer.modpack}
+            </a>
+          ) : null}
           <span className="w-fit text-sm font-bold text-ash">{SITE.ip}</span>
         </div>
       </div>
