@@ -12,10 +12,17 @@ import forge
 import render
 
 
+MODULES = ("species_isle", "species_quads", "species_ground", "species_air", "species_water", "species_dragons")
+
+
 def bodies(only=None):
-    import species_isle
+    import importlib
     out = []
-    for module in (species_isle,):
+    for name in MODULES:
+        try:
+            module = importlib.import_module(name)
+        except ModuleNotFoundError:
+            continue
         out.extend(module.all_bodies())
     if only:
         out = [b for b in out if b.id in only]
