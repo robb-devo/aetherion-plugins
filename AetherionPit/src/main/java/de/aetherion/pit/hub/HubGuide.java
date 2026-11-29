@@ -232,7 +232,7 @@ public final class HubGuide {
                         de ? "Klicken zum Reisen" : "Click to travel", PURPLE);
             }
             case "modpack" -> plate(HubGlyphs.CRAFT, Component.text("Modpack & Shader", GREEN),
-                    de ? "Launcher, Mods & AetherionLight" : "Launcher, mods & AetherionLight",
+                    de ? "In Arbeit, komplett optional" : "In the works, completely optional",
                     de ? "Klicken für die Links" : "Click for the links", GREEN);
             case "pit" -> plate(HubGlyphs.SWORD, Component.text(de ? "Himmelspfad" : "Sky Path", TEAL),
                     de ? "Jump and Run über den Wolken" : "Jump and run above the clouds",
@@ -288,10 +288,14 @@ public final class HubGuide {
                 .append(Component.text(de ? " ✦ TÜFTLERTRUHE ✦" : " ✦ TINKER'S CHEST ✦", c, TextDecoration.BOLD)).append(nl())
                 .append(Component.text("  ─────────", NamedTextColor.GRAY))
                 .append(nl()).append(nl())
-                .append(Component.text(de
-                        ? "Spiel mit normalem\nMinecraft 1.21.1 oder\nnimm unseren Launcher\nmit Mods und Shader.\n\n"
-                        : "Play on plain\nMinecraft 1.21.1, or\ntake our launcher with\nmods and shader.\n\n", NamedTextColor.BLACK));
-        String[][] keys = {{"github", "Launcher (GitHub)"}, {"modrinth", "Modrinth"}, {"curseforge", "CurseForge"},
+                .append(Component.text(modpackOut(links)
+                        ? (de ? "Das Lullvane-Modpack,\nkomplett optional:\nLullvane läuft auch mit\nnormalem Minecraft\n1.21.1.\n\n"
+                              : "The Lullvane modpack,\ncompletely optional:\nLullvane runs on plain\nMinecraft 1.21.1 too.\n\n")
+                        : (de ? "Das Lullvane-Modpack\nist noch in Arbeit.\n\nEs ist komplett\noptional: Lullvane\nläuft mit normalem\nMinecraft 1.21.1.\n\n"
+                              : "The Lullvane modpack\nis still in the works.\n\nIt is completely\noptional: Lullvane\nruns on plain\nMinecraft 1.21.1.\n\n"),
+                        NamedTextColor.BLACK));
+        // no launcher any more (2026-11-29, as on the website): the pack's own pages once it is published
+        String[][] keys = {{"modrinth", "Modrinth"}, {"curseforge", "CurseForge"},
                 {"shader", de ? "Shader AetherionLight" : "AetherionLight shader"}};
         for (String[] k : keys) {
             String url = links == null ? "" : links.getString(k[0], "");
@@ -334,7 +338,7 @@ public final class HubGuide {
                         de ? "Jump and Run über den Wolken" : "Jump and run above the clouds"))
                 .append(Component.space())
                 .append(button("Modpack & Shader", GREEN, "/modpack",
-                        de ? "Launcher, Mods und AetherionLight" : "Launcher, mods and AetherionLight"))
+                        de ? "Modpack: noch in Arbeit, komplett optional" : "Modpack: in the works, completely optional"))
                 .append(Component.space())
                 .append(button("Discord", BLUE, "/pit discord",
                         de ? "News, Hilfe und Bug-Reports" : "News, help and bug reports")));
@@ -358,16 +362,23 @@ public final class HubGuide {
         player.sendMessage(Component.empty());
         player.sendMessage(Component.text(" ").append(HubGlyphs.glyph(HubGlyphs.CRAFT)).append(Component.space())
                 .append(Component.text("Modpack & Shader", GREEN, TextDecoration.BOLD)));
-        player.sendMessage(Component.text(de
-                ? " Spiel mit normalem Minecraft 1.21.1 oder nimm unseren Launcher mit Mods und Shader."
-                : " Play on plain Minecraft 1.21.1, or take our launcher with mods and shader.", SOFT));
-        player.sendMessage(Component.text(" ")
-                .append(link("GitHub Launcher", links, "github", de)).append(Component.space())
-                .append(link("Modrinth", links, "modrinth", de)).append(Component.space())
-                .append(link("CurseForge", links, "curseforge", de)));
-        player.sendMessage(Component.text(" Shader ", NamedTextColor.GRAY)
-                .append(Component.text("AetherionLight ", GOLD))
-                .append(link("Download", links, "shader", de)));
+        boolean out = modpackOut(links);
+        player.sendMessage(Component.text(out
+                ? (de ? " Das Lullvane-Modpack, komplett optional: Lullvane läuft auch mit normalem Minecraft 1.21.1."
+                      : " The Lullvane modpack, completely optional: Lullvane runs on plain Minecraft 1.21.1 too.")
+                : (de ? " Das Lullvane-Modpack ist noch in Arbeit. Es ist komplett optional: Lullvane läuft mit normalem Minecraft 1.21.1."
+                      : " The Lullvane modpack is still in the works. It is completely optional: Lullvane runs on plain Minecraft 1.21.1."),
+                SOFT));
+        if (out) {
+            player.sendMessage(Component.text(" ")
+                    .append(link("Modrinth", links, "modrinth", de)).append(Component.space())
+                    .append(link("CurseForge", links, "curseforge", de)));
+        }
+        if (hasLink(links, "shader")) {
+            player.sendMessage(Component.text(" Shader ", NamedTextColor.GRAY)
+                    .append(Component.text("AetherionLight ", GOLD))
+                    .append(link("Download", links, "shader", de)));
+        }
         player.sendMessage(Component.empty());
     }
 
@@ -409,6 +420,16 @@ public final class HubGuide {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** The modpack is out once one of its pages is in the config ({@code modpack.modrinth} / {@code curseforge}). */
+    private static boolean modpackOut(ConfigurationSection links) {
+        return hasLink(links, "modrinth") || hasLink(links, "curseforge");
+    }
+
+    private static boolean hasLink(ConfigurationSection links, String key) {
+        String url = links == null ? "" : links.getString(key, "").trim();
+        return url.startsWith("http");
+    }
 
     private Component link(String label, ConfigurationSection links, String key, boolean de) {
         String url = links == null ? "" : links.getString(key, "").trim();
