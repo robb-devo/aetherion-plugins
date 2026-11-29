@@ -6,6 +6,7 @@ import de.aetherion.aethermobs.model.PetVariant;
 import de.aetherion.aethermobs.pet.PetInstance;
 import de.aetherion.aethermobs.pet.body.PetBody;
 import de.aetherion.core.AetherKeys;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -366,7 +367,7 @@ public final class MountService implements Listener, Runnable {
             a.horse.remove();
         }
         if (player != null && reason != null) {
-            player.sendActionBar(Component.text(reason, NamedTextColor.GRAY));
+            ActionBarLane.show(player, Component.text(reason, NamedTextColor.GRAY));
         }
     }
 
@@ -434,13 +435,13 @@ public final class MountService implements Listener, Runnable {
         }
         UUID owner = ownerOf(event.getItem());
         if (owner != null && !owner.equals(player.getUniqueId()) && !player.hasPermission("aetherion.dev")) {
-            player.sendActionBar(Component.text(de ? "Dieser Sattel gehört jemand anderem." : "This saddle belongs to someone else.",
+            ActionBarLane.show(player, Component.text(de ? "Dieser Sattel gehört jemand anderem." : "This saddle belongs to someone else.",
                     NamedTextColor.RED));
             return;
         }
         String refused = call(player, type);
         if (refused != null) {
-            player.sendActionBar(Component.text(refused, NamedTextColor.YELLOW));
+            ActionBarLane.show(player, Component.text(refused, NamedTextColor.YELLOW));
         }
     }
 
