@@ -52,4 +52,5 @@ main:
   # Coins a graduate lands with (the old harbour lessons paid about this much together).
   purse: 300
   # Spawns that are open on arrival (the old lessons opened them one by one).
-  spawns: [capital, mines]
+  # Since 2026-11-29 nothing is gifted: the Capital and the Mines open when you first get there.
+  spawns: []
