@@ -85,6 +85,12 @@ public final class JournalPage {
      */
     public static Component title(ChromePage.Theme theme, String label, Map<Chapter, Look> ribbons, int strong,
                                   List<Line> lines) {
+        return title(theme, label, ribbons, strong, -1, lines);
+    }
+
+    /** {@link #title(ChromePage.Theme, String, Map, int, List)} with the call ring round {@code called} (or -1). */
+    public static Component title(ChromePage.Theme theme, String label, Map<Chapter, Look> ribbons, int strong,
+                                  int called, List<Line> lines) {
         StringBuilder glyphs = new StringBuilder();
         int[] cursor = {8};
         ChromePage.moveTo(glyphs, cursor, -40);
@@ -108,6 +114,7 @@ public final class JournalPage {
             glyphs.append((char) (HIGHLIGHT + row - 1));
             cursor[0] += HIGHLIGHT_ADVANCE;
         }
+        ChromePage.appendCall(glyphs, cursor, called, 6);
         ChromePage.plate(glyphs, cursor, theme, ChromePage.label(label));
 
         TextComponent.Builder out = Component.text().append(Component.text(glyphs.toString(), NamedTextColor.WHITE));
@@ -204,6 +211,7 @@ public final class JournalPage {
         }
         Leaf leaf = leaf(chapter, inventory.getSize() / 9, label == null ? view.getTitle() : label);
         page.forEach(leaf::mark);
+        ChromePage.calls(inventory).forEach(leaf::call);
         view.setTitle(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                 .serialize(leaf.title()));
         return view;
@@ -227,6 +235,7 @@ public final class JournalPage {
         private final Map<Integer, ChromePage.Mark> marks = new java.util.HashMap<>();
         private final java.util.Set<Integer> picked = new java.util.HashSet<>();
         private final java.util.Set<Integer> arrows = new java.util.HashSet<>();
+        private final java.util.SortedSet<Integer> calls = new java.util.TreeSet<>();
         private final List<BookPage.Caption> captions = new java.util.ArrayList<>();
 
         private Leaf(ChromePage.Theme theme, int rows, Chapter chapter, String label) {
@@ -279,6 +288,14 @@ public final class JournalPage {
             return this;
         }
 
+        /** The slot to click now (a lesson's target): the call ring round it, over the marks. */
+        public Leaf call(int slot) {
+            if (slot >= 0) {
+                calls.add(slot);
+            }
+            return this;
+        }
+
         public Leaf captions(List<BookPage.Caption> list) {
             if (list != null) {
                 captions.addAll(list);
@@ -309,6 +326,9 @@ public final class JournalPage {
                 ChromePage.moveTo(glyphs, cursor, 6 + 18 * (slot % 9));
                 glyphs.append((char) (MARK + 32 * (slot / 9) + glyph));
                 cursor[0] += MARK_ADVANCE;
+            }
+            for (int slot : calls) {
+                ChromePage.appendCall(glyphs, cursor, slot, rows);
             }
             ChromePage.plate(glyphs, cursor, theme, ChromePage.label(label));
 

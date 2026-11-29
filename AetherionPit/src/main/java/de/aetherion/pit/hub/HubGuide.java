@@ -131,28 +131,28 @@ public final class HubGuide {
             case "aetherion" -> {
                 int online = plugin.hubNpcs().aetherionOnline();
                 List<Component> l = new ArrayList<>();
-                l.add(line(de ? "Das MMO: Inseln, Quests, Bosse" : "The MMO: isles, quests, bosses", INK));
+                l.add(line(de ? "MMO: Inseln, Quests, Bosse" : "MMO: isles, quests, bosses", INK));
                 if (online > 0) {
                     l.add(line(online + (de ? " Abenteurer unterwegs" : (online == 1 ? " adventurer out there" : " adventurers out there")),
                             INK_SOFT));
                 }
-                l.add(line(de ? "▸ Geh durch das Mondtor" : "▸ Walk through the moon gate", INK_AETHER));
+                l.add(line(de ? "▸ Geh durch das Mondtor" : "▸ Walk into the moon gate", INK_AETHER));
                 return new HubScrolls.Text(Component.text("Lullvane", INK_AETHER, TextDecoration.BOLD), l);
             }
             case "duck" -> {
                 long n = plugin.portals() == null ? 0 : plugin.portals().quacks();
                 return new HubScrolls.Text(Component.text(de ? "Die Ente" : "The Duck", INK_DUCK, TextDecoration.BOLD),
                         List.of(line(String.format(java.util.Locale.ROOT, de ? "%,d-mal gedrückt" : "squeezed %,d times", n), INK),
-                                line(de ? "Hat jemand meine Küken gesehen?" : "Has anyone seen my ducklings?", INK_SOFT),
+                                line(de ? "Wo sind meine Küken?" : "Where are my ducklings?", INK_SOFT),
                                 line(de ? "▸ Drück sie" : "▸ Squeeze it", INK_DUCK)));
             }
             case "parkour" -> {
                 List<Component> l = new ArrayList<>();
-                l.add(line(de ? "Über die Steine zur Windglocke" : "Over the stones to the wind bell", INK));
+                l.add(line(de ? "Über Steine zur Windglocke" : "Over stones to the wind bell", INK));
                 l.add(line(de ? "Start: die goldene Platte" : "Start: the golden plate", INK_SOFT));
                 List<HubParkour.Best> best = plugin.parkour() == null ? List.of() : plugin.parkour().top(5);
                 if (best.isEmpty()) {
-                    l.add(line(de ? "Noch keine Bestzeit. Hol sie dir!" : "No best time yet. Take it!", INK_TEAL));
+                    l.add(line(de ? "Noch keine Bestzeit. Los!" : "No best time yet. Take it!", INK_TEAL));
                 }
                 for (int i = 0; i < best.size(); i++) {
                     HubParkour.Best b = best.get(i);

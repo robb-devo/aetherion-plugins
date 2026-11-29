@@ -63,6 +63,11 @@ public final class JournalMenu {
     private static final long BOOKMARK_MS = 5 * 60_000L;
     private static final int BACK_SLOT = 45;
     private static final int TOOLTIP_WIDTH = 36;
+    /**
+     * True while a German reader's page is written: {@link #wrap} translates the whole sentence before it breaks it
+     * into lines (2026-11-29: the tile texts stayed English, the dictionary knows sentences, not their pieces).
+     */
+    private static final ThreadLocal<Boolean> GERMAN_PAGE = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private final AetherionManager manager;
     private final Map<UUID, Bookmark> bookmarks = new ConcurrentHashMap<>();
@@ -308,6 +313,21 @@ public final class JournalMenu {
         }
 
         private Guide findGuide() {
+            // A lesson that names its tile itself (the tutorial isle: Hilde's talents, Wren's pet) comes first.
+            QuestProgressAccess.JournalCall call = null;
+            QuestProgressAccess quests = AetherServices.quests();
+            try {
+                call = quests == null ? null : quests.journalCall(player);
+            } catch (LinkageError | RuntimeException ignored) {
+                // an older quest service
+            }
+            if (call != null && call.tile() != null) {
+                for (Tile tile : Tile.values()) {
+                    if (tile.name().equalsIgnoreCase(call.tile()) && state(tile) == State.OPEN) {
+                        return new Guide(tile, call.tip() == null ? "" : call.tip());
+                    }
+                }
+            }
             if (state(Tile.SKILLS) == State.OPEN
                     && QuestProgressHook.isQuestActive(player, AetherionManagerGUI.SKILLS_QUEST_ID)) {
                 return new Guide(Tile.SKILLS, "Miss Ledger wants one talent in a slot: pick any talent and drop it in a free slot.");
@@ -395,7 +415,13 @@ public final class JournalMenu {
                     read.seen | bit(chapter));
         }
         Holder holder = new Holder(chapter);
-        List<Entry> entries = pack(entries(read, chapter));
+        List<Entry> entries;
+        GERMAN_PAGE.set(AetherServices.german(player));
+        try {
+            entries = pack(entries(read, chapter));
+        } finally {
+            GERMAN_PAGE.set(Boolean.FALSE);
+        }
 
         Map<Chapter, Look> ribbons = new EnumMap<>(Chapter.class);
         for (Chapter each : Chapter.values()) {
@@ -405,6 +431,9 @@ public final class JournalMenu {
             }
         }
         int strong = -1;
+        // The one line a lesson wants opened: the call ring round its icon (2026-11-29, Robb: really visible,
+        // from our own pack, not only the glint).
+        int called = -1;
         boolean german = AetherServices.german(player);
         List<JournalPage.Line> lines = new ArrayList<>();
         for (Entry entry : entries) {
@@ -413,10 +442,13 @@ public final class JournalMenu {
             if (entry.strong() && strong < 0) {
                 strong = JournalPage.slot(entry.row(), entry.right());
             }
+            if (entry.pulse() && called < 0) {
+                called = JournalPage.slot(entry.row(), entry.right());
+            }
         }
         Inventory inventory = Bukkit.createInventory(holder, 54,
                 JournalPage.title(theme(chapter), "Journal · " + (german ? JournalDe.t(name(chapter)) : name(chapter)),
-                        ribbons, strong, lines));
+                        ribbons, strong, called, lines));
         ItemStack spacer = GuiIcons.spacer();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             inventory.setItem(slot, spacer.clone());
@@ -1367,6 +1399,9 @@ public final class JournalMenu {
         List<String> out = new ArrayList<>();
         if (text == null || text.isBlank()) {
             return out;
+        }
+        if (Boolean.TRUE.equals(GERMAN_PAGE.get())) {
+            text = JournalDe.t(text);
         }
         String lead = text.startsWith("§") ? "" : colour;
         StringBuilder line = new StringBuilder();

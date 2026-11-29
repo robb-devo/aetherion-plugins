@@ -60,6 +60,11 @@ public final class ChromePage {
     private static final int LETTER = 0xE500;
     private static final int SEAL_GLYPH = 16;
     private static final int BUTTON_GLYPH = 17;
+    /** The call ring (gen_journal_art.call_ring): 28x28 round one slot, + row, drawn after the marks. */
+    private static final int CALL = 0xE4C0;
+    private static final int CALL_ADVANCE = 29;
+    private static final org.bukkit.NamespacedKey CALL_KEY = java.util.Objects.requireNonNull(
+            org.bukkit.NamespacedKey.fromString("aetherion:call"));
     /** Frame and page glyphs measure 256 (pinned last column): advance 257. Marks measure 20. */
     private static final int PAGE_ADVANCE = 257;
     private static final int MARK_ADVANCE = 21;
@@ -115,7 +120,8 @@ public final class ChromePage {
         if (view == null || view.getTopInventory() != inventory || !chest(inventory)) {
             return view;
         }
-        view.setTitle(title(theme, inventory.getSize() / 9, label == null ? view.getTitle() : label, page));
+        view.setTitle(title(theme, inventory.getSize() / 9, label == null ? view.getTitle() : label, page,
+                calls(inventory)));
         return view;
     }
 
@@ -127,7 +133,61 @@ public final class ChromePage {
             return;
         }
         hideFillers(top);
-        view.setTitle(title(theme, top.getSize() / 9, label, marks(top)));
+        view.setTitle(title(theme, top.getSize() / 9, label, marks(top), calls(top)));
+    }
+
+    // ------------------------------------------------------------------------------------------------ the call
+
+    /**
+     * Marks {@code item} as the one thing to click now (2026-11-29, Robb: what a lesson wants must really stand out,
+     * drawn by our own pack, not only the enchantment glint): a page opened by {@link #open} or
+     * {@link JournalPage#open} draws the call ring round its slot, and the item glints. Returns the item.
+     */
+    public static ItemStack call(ItemStack item) {
+        if (item == null || item.getType().isAir()) {
+            return item;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return item;
+        }
+        meta.getPersistentDataContainer().set(CALL_KEY, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+        meta.setEnchantmentGlintOverride(true);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** True when {@code item} was marked by {@link #call}. */
+    public static boolean called(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        return meta != null && meta.getPersistentDataContainer().has(CALL_KEY, org.bukkit.persistence.PersistentDataType.BYTE);
+    }
+
+    /** The slots of {@code inventory} that hold a {@link #call called} item. */
+    public static java.util.SortedSet<Integer> calls(Inventory inventory) {
+        java.util.SortedSet<Integer> out = new java.util.TreeSet<>();
+        if (inventory == null) {
+            return out;
+        }
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (called(inventory.getItem(slot))) {
+                out.add(slot);
+            }
+        }
+        return out;
+    }
+
+    /** The call ring round {@code slot} of a title being built (cursor in GUI x, like the marks). */
+    static void appendCall(StringBuilder out, int[] cursor, int slot, int rows) {
+        if (slot < 0 || slot >= rows * 9) {
+            return;
+        }
+        moveTo(out, cursor, 2 + 18 * (slot % 9));
+        out.append((char) (CALL + slot / 9));
+        cursor[0] += CALL_ADVANCE;
     }
 
     private static boolean chest(Inventory inventory) {
@@ -304,6 +364,12 @@ public final class ChromePage {
 
     /** The legacy title that draws the page: frame, parchment, marks, plate, label. */
     public static String title(Theme theme, int rows, String label, Map<Integer, Mark> marks) {
+        return title(theme, rows, label, marks, null);
+    }
+
+    /** {@link #title(Theme, int, String, Map)} with the call ring round {@code calls}. */
+    public static String title(Theme theme, int rows, String label, Map<Integer, Mark> marks,
+                               java.util.Collection<Integer> calls) {
         rows = Math.max(1, Math.min(6, rows));
         StringBuilder out = new StringBuilder("§f");
         int[] cursor = {8};
@@ -331,6 +397,11 @@ public final class ChromePage {
             moveTo(out, cursor, 6 + 18 * col);
             out.append((char) (MARK + 32 * row + glyph));
             cursor[0] += MARK_ADVANCE;
+        }
+        if (calls != null) {
+            for (int slot : new java.util.TreeSet<>(calls)) {
+                appendCall(out, cursor, slot, rows);
+            }
         }
         plate(out, cursor, theme, label(label));
         return out.toString();

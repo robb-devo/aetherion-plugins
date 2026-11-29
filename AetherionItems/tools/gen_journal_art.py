@@ -9,6 +9,8 @@ gen_gui_kit.py calls ``add_glyphs`` while it writes kit.json, so these ride the 
     ribbons    one silk bookmark per chapter (CHAPTERS, order = JournalPage.Chapter) in four looks:
                0 open, 1 the chapter you are in (longer, gold thread), 2 new (sparks), 3 next to unlock (pale)
     highlight  the one strong line of a page: a gold wash four slots wide, one glyph per row 1..4
+    call       the slot a lesson or quest wants clicked: a glowing quest-tip ring with sparks round the slot, one
+               glyph per container row 0..5 (JournalPage and ChromePage draw it last, over the marks)
 
 ``write_line_fonts`` derives aetherion:jrn_line_1..4 (vanilla text moved down onto rows 1..4) from the committed
 mgr_caption_1.json, so no client jar is needed.
@@ -27,6 +29,7 @@ from gen_gui_chrome import INK, INK_SOFT, PAGE, PAGE_DARK, Canvas, hx, mix
 SPREAD = 0xE400
 RIBBON = 0xE410   # + 4 * chapter + look
 HIGHLIGHT = 0xE440  # + row - 1
+CALL = 0xE4C0       # + row 0..5: 28x28, texel (0, 0) = GUI (2 + 18 col, 12 + 18 row), advance 29
 
 # key, silk, sigil. Order = JournalPage.Chapter.
 CHAPTERS = [
@@ -364,6 +367,48 @@ def arrow_mark():
     return im
 
 
+def call_ring():
+    """The call (2026-11-29, Robb: what a lesson wants must really stand out, from our own pack, not only the
+    enchantment glint): a white-hot ring on the slot's border, a quest-tip violet glow fading 4 px outwards (over
+    the neighbours' edges), a soft light inside that shows wherever the item is transparent, and a spark at each
+    corner. 28x28; the item's 16x16 sits at texel (6, 6)."""
+    import math
+    im = Image.new('RGBA', (28, 28), (0, 0, 0, 0))
+    px = im.load()
+    core = hx('#fff0ff')
+    ring = hx('#ee74ff')
+    glow = hx('#cc54ff')
+    for y in range(28):
+        for x in range(28):
+            dx = max(6 - x, x - 21, 0)
+            dy = max(6 - y, y - 21, 0)
+            d = math.hypot(dx, dy) if dx and dy else max(dx, dy)
+            if d == 0:
+                edge = min(x - 6, 21 - x, y - 6, 21 - y)
+                a = 60 + (110 * (1 - edge / 3.0) if edge < 3 else 0)
+                c = mix(core, ring, 0.45)
+            elif d <= 1.5:
+                c, a = core, 255
+            elif d <= 2.5:
+                c, a = ring, 255
+            elif d <= 6.5:
+                c, a = glow, 210 * ((6.5 - d) / 4.0) ** 1.4
+            else:
+                continue
+            px[x, y] = (c[0], c[1], c[2], int(round(a)))
+    for (cx, cy) in ((2, 2), (25, 2), (2, 25), (25, 25)):
+        for k, (c, a) in enumerate(((core, 255), (ring, 225), (glow, 130))):
+            for (ox, oy) in ((0, 0),) if k == 0 else ((k, 0), (-k, 0), (0, k), (0, -k)):
+                x, y = cx + ox, cy + oy
+                if 0 <= x < 28 and 0 <= y < 28:
+                    old = px[x, y]
+                    if a >= old[3]:
+                        px[x, y] = (c[0], c[1], c[2], a)
+    if px[27, 27][3] == 0:
+        px[27, 27] = (glow[0], glow[1], glow[2], 1)   # advance 29 whatever the sparks do
+    return im
+
+
 def extra_marks():
     """Kit marks 18..20, appended to every marks row after the 16 pocket masks, the seal and the small seal."""
     return [chosen_pocket(), chosen_seal(), arrow_mark()]
@@ -382,6 +427,9 @@ def add_glyphs(add):
     hi = highlight()
     for r in range(1, 5):
         add('journal_highlight_%d' % r, hi, 13 - (17 + 18 * r), 20, [chr(HIGHLIGHT + r - 1)])
+    call = call_ring()
+    for r in range(6):
+        add('call_%d' % r, call, 13 - (12 + 18 * r), 28, [chr(CALL + r)])
     add_leaf_glyphs(add)
 
 

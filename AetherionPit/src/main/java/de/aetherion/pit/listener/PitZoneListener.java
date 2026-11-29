@@ -115,7 +115,8 @@ public final class PitZoneListener implements Listener {
         if (!hasBoots) {
             inv.setBoots(unbreakable(new ItemStack(Material.LEATHER_BOOTS)));
         }
-        player.sendMessage(de.aetherion.pit.util.Msg.amp("&7Starter kit equipped &8(wood sword + leather)."));
+        player.sendMessage(de.aetherion.pit.util.Msg.amp(de.aetherion.pit.hub.HubHolograms.german(player)
+                ? "&7Startausrüstung angelegt &8(Holzschwert + Leder)." : "&7Starter kit equipped &8(wood sword + leather)."));
     }
 
     private static boolean hasCombatWeapon(PlayerInventory inv) {

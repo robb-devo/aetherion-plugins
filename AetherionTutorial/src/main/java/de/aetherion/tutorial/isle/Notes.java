@@ -136,6 +136,12 @@ final class Notes implements QuestProgressAccess {
     }
 
     @Override
+    public JournalCall journalCall(Player player) {
+        JournalCall own = director.journalCall(player);
+        return own != null ? own : inner.journalCall(player);
+    }
+
+    @Override
     public void unlockForagerChop(Player player) {
         inner.unlockForagerChop(player);
     }

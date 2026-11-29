@@ -111,13 +111,7 @@ public class BetaSphereManager implements Listener {
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         // The sphere's own model in the hand and in the bag (pack: snowball CMD 3601..3605, the same whole sphere
         // the throw shows). Stacks made before this carry no model and do not stack with new ones.
-        meta.setCustomModelData(switch (sphere.getId()) {
-            case "rare" -> 3602;
-            case "epic" -> 3603;
-            case "legendary" -> 3604;
-            case "beta" -> 3605;
-            default -> 3601;
-        });
+        meta.setCustomModelData(SphereModelFix.model(sphere.getId()));
 
         if (sphere.isInfinite()) {
             meta.setMaxStackSize(1);
@@ -435,6 +429,11 @@ public class BetaSphereManager implements Listener {
         if (mobs != null && mobs.isEnabled() && event.getHitEntity() == null) {
             String id = snowball.getPersistentDataContainer().get(SPHERE_PROJECTILE_KEY, PersistentDataType.STRING);
             de.aetherion.aethermobs.pet.body.CatchBall.miss(mobs, at, snowball.getVelocity(), id, event.getHitBlockFace());
+            // where misses are forgiven (the tutorial isle) the sphere comes back
+            if (snowball.getShooter() instanceof Player shooter
+                    && !snowball.getPersistentDataContainer().has(BETA_PROJECTILE_KEY, PersistentDataType.BYTE)) {
+                ForgivingWorlds.giveBack(mobs, this, shooter, id, 30L);
+            }
         }
     }
 

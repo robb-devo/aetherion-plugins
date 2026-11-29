@@ -279,7 +279,9 @@ public final class CharacterHost implements Listener, CharacterTransport {
         boolean reclaimed = store.reclaimUnclaimed(id, snapshotId);
         guard.release(id);
         if (reclaimed) {
-            player.sendMessage("§7The way to §f" + ServerNames.display(server) + " §7is closed right now. You stay here — nothing moved.");
+            player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                    "§7The way to §f" + ServerNames.display(server) + " §7is closed right now. You stay here — nothing moved.",
+                    "§7Der Weg nach §f" + ServerNames.display(server) + " §7ist gerade zu. Du bleibst hier, nichts ist weg."));
             return;
         }
         // Claimed elsewhere, yet the player is still here. Keep the live copy (no deletion); this backend
@@ -287,7 +289,8 @@ public final class CharacterHost implements Listener, CharacterTransport {
         store.ledger().markHolder(id, store.serverName());
         plugin.getLogger().warning("[Transfer] id=" + snapshotId + " was claimed on " + server + " but "
                 + player.getName() + " is still here — keeping the live inventory as the truth.");
-        player.sendMessage("§7The crossing stalled. You stay here — your gear is safe.");
+        player.sendMessage(de.aetherion.core.exile.Say.t(player, "§7The crossing stalled. You stay here — your gear is safe.",
+                "§7Die Überfahrt hängt. Du bleibst hier, deine Ausrüstung ist sicher."));
     }
 
     public boolean connect(Player player, String server) {

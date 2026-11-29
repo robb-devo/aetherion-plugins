@@ -1253,6 +1253,60 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/kit/call_0.png",
+   "ascent": 1,
+   "height": 28,
+   "chars": [
+    "\ue4c0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/call_1.png",
+   "ascent": -17,
+   "height": 28,
+   "chars": [
+    "\ue4c1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/call_2.png",
+   "ascent": -35,
+   "height": 28,
+   "chars": [
+    "\ue4c2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/call_3.png",
+   "ascent": -53,
+   "height": 28,
+   "chars": [
+    "\ue4c3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/call_4.png",
+   "ascent": -71,
+   "height": 28,
+   "chars": [
+    "\ue4c4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/call_5.png",
+   "ascent": -89,
+   "height": 28,
+   "chars": [
+    "\ue4c5"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/kit/journal_leaf_1.png",
    "ascent": 23,
    "height": 256,

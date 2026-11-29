@@ -62,7 +62,7 @@ public final class TransferBridge implements PluginMessageListener {
             }
             return;
         }
-        player.sendMessage("§5✦ §7Crossing to §f" + displayName + "§7…");
+        player.sendMessage(german(player) ? "§5✦ §7Auf nach §f" + displayName + "§7…" : "§5✦ §7Crossing to §f" + displayName + "§7…");
         connect(player, target);
     }
 
@@ -150,7 +150,8 @@ public final class TransferBridge implements PluginMessageListener {
             return true;
         } catch (Exception ex) {
             connectingUntil.remove(player.getUniqueId());
-            player.sendMessage("§cCould not transfer to " + displayName + ".");
+            player.sendMessage(german(player) ? "§cDer Wechsel nach " + displayName + " hat nicht geklappt."
+                    : "§cCould not transfer to " + displayName + ".");
             plugin.getLogger().warning("Transfer failed: " + ex.getMessage());
             return false;
         }

@@ -2,15 +2,17 @@
 """Hub sounds (2026-11-28): the duck quacks, the wind bell at the end of the Sky Path, the sky ship's horn.
 
     python gen_hub_sounds.py            # needs numpy + soundfile (pip install soundfile)
+    python gen_hub_sounds.py duck       # only the duck's two sounds (and the events)
 
-Synthesized here, original audio, mono 44.1 kHz Ogg Vorbis (mono so the game places them in the world).
+Synthesized here, original audio, mono 44.1 kHz Ogg Vorbis (mono so the game places them in the world). The duck
+is the exception: Robb's own rubber-duck recording (sounds_src/rubber_duck.mp3, 2026-11-29), cut and levelled.
 Writes ../resourcepack/assets/aetherion/sounds/hub/*.ogg and ../resourcepack/assets/aetherion/sounds_hub.json
 (the events; build_served_pack.py merges them into the pack's sounds.json). Deterministic input, but the Vorbis
 encoder may write different bytes on another machine: only re-run when a sound changes.
 
 Events (namespace aetherion):
-    hub.quack     the giant duck: one of four quacks
-    hub.quack2    two quick quacks (stepping on the duck, a duckling found)
+    hub.quack     the giant duck squeezed: Robb's rubber duck
+    hub.quack2    two squeezes in a row (every 7th squeeze, a duckling found)
     hub.bell      the wind bell at the Sky Path finish
     hub.chime     a small glassy chime (checkpoints, scrolls)
     hub.horn      the sky ship's horn, far away
@@ -25,6 +27,7 @@ import soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.normpath(os.path.join(HERE, '..', 'resourcepack', 'assets', 'aetherion'))
 OUT = os.path.join(PACK, 'sounds', 'hub')
+SRC = os.path.join(HERE, 'sounds_src')
 SR = 44100
 
 
@@ -136,6 +139,41 @@ def silence(sec):
     return np.zeros(int(sec * SR))
 
 
+def a_weighted(y):
+    """RMS as the ear weighs it (A-weighting): a squeak near 7 kHz sounds louder than its plain RMS says"""
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    f2 = f * f
+    ra = (12194.0 ** 2 * f2 * f2) / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2))
+                                     * (f2 + 12194.0 ** 2))
+    w = np.fft.irfft(np.fft.rfft(y) * ra, len(y))
+    return float(np.sqrt(np.mean(w ** 2)))
+
+
+def rubber_duck():
+    """The duck's squeeze (2026-11-29, Robb sent a real rubber-duck recording: use it when the duck is pressed).
+    His recording as it is: mono, the silence cut off both ends, a 3 ms fade in and a short fade out. It is levelled
+    to sound a touch softer than the old quack did, never louder than 0.92. Returns (squeeze, double squeeze)."""
+    y, sr = sf.read(os.path.join(SRC, 'rubber_duck.mp3'), always_2d=True)
+    assert sr == SR, sr
+    m = y.mean(axis=1)
+    w = int(SR * 0.005)
+    rms = np.array([np.sqrt(np.mean(m[i:i + w] ** 2)) for i in range(0, len(m) - w, w)])
+    loud = np.nonzero(rms > rms.max() * 0.03)[0]
+    start = max(0, int(loud[0]) * w - int(SR * 0.004))
+    end = min(len(m), (int(loud[-1]) + 1) * w + int(SR * 0.03))
+    one = m[start:end].copy()
+    fade_in = int(SR * 0.003)
+    one[:fade_in] *= np.linspace(0.0, 1.0, fade_in)
+    fade_out = int(SR * 0.025)
+    one[-fade_out:] *= np.cos(np.linspace(0.0, math.pi / 2, fade_out)) ** 2
+    old = quack(430, 330, 0.23, 1.0, 1)
+    old = old / np.abs(old).max() * 0.92
+    gain = min(0.9 * a_weighted(old) / a_weighted(one), 0.92 / np.abs(one).max())
+    one = one * gain
+    double = np.concatenate([one, silence(0.035), one * 0.9])
+    return one, double
+
+
 def bell(base=1046.5, dur=2.6, seed=3):
     """a small bright bell: inharmonic partials, the high ones die first, a soft second strike of the wind"""
     rng = np.random.default_rng(seed)
@@ -184,30 +222,28 @@ def horn(f=146.8, dur=3.4):
     return y / np.abs(y).max() * 0.85
 
 
-def write(name, y):
+def write(name, y, level=True):
     os.makedirs(OUT, exist_ok=True)
     y = np.concatenate([y, silence(0.03)])
     peak = np.abs(y).max()
-    if peak > 0:
+    if level and peak > 0:
         y = y / peak * 0.92
     sf.write(os.path.join(OUT, name + '.ogg'), y.astype(np.float32), SR, format='OGG', subtype='VORBIS')
     return len(y) / SR
 
 
-def main():
+def main(only_duck=False):
     made = {}
-    made['quack1'] = write('quack1', quack(430, 330, 0.23, 1.0, 1))
-    made['quack2'] = write('quack2', quack(455, 345, 0.21, 1.1, 2))
-    made['quack3'] = write('quack3', quack(410, 315, 0.25, 0.9, 3))
-    made['quack4'] = write('quack4', quack(470, 360, 0.19, 1.0, 4))
-    double = np.concatenate([quack(450, 360, 0.16, 1.0, 5), silence(0.05), quack(425, 325, 0.21, 1.0, 6) * 0.9])
-    made['quack_double'] = write('quack_double', double)
-    made['bell'] = write('bell', bell())
-    made['chime'] = write('chime', chime())
-    made['horn'] = write('horn', horn())
+    squeeze, double = rubber_duck()
+    made['squeeze'] = write('squeeze', squeeze, level=False)
+    made['squeeze_double'] = write('squeeze_double', double, level=False)
+    if not only_duck:
+        made['bell'] = write('bell', bell())
+        made['chime'] = write('chime', chime())
+        made['horn'] = write('horn', horn())
     events = {
-        'hub.quack': {'sounds': [{'name': 'aetherion:hub/quack%d' % i} for i in (1, 2, 3, 4)]},
-        'hub.quack2': {'sounds': [{'name': 'aetherion:hub/quack_double'}]},
+        'hub.quack': {'sounds': [{'name': 'aetherion:hub/squeeze'}]},
+        'hub.quack2': {'sounds': [{'name': 'aetherion:hub/squeeze_double'}]},
         'hub.bell': {'sounds': [{'name': 'aetherion:hub/bell'}]},
         'hub.chime': {'sounds': [{'name': 'aetherion:hub/chime'}]},
         'hub.horn': {'sounds': [{'name': 'aetherion:hub/horn', 'attenuation_distance': 160}]},
@@ -219,4 +255,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    main(only_duck=sys.argv[1:] == ['duck'])

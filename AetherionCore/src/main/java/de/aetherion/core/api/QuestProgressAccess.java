@@ -81,6 +81,21 @@ public interface QuestProgressAccess {
         }
     }
 
+    /**
+     * What a lesson wants opened in the Aether Journal right now: {@code tile} names a Journal tile ("SKILLS",
+     * "PETS", "RECIPES", "TELEPORTS"), {@code tip} is the line under QUEST TIP, already in the player's language.
+     */
+    record JournalCall(String tile, String tip) {
+    }
+
+    /**
+     * The Journal tile a lesson calls for (it glows with the call ring), or null (2026-11-29: the tutorial isle's
+     * teachers point at Skills and Pets with their own words, not the harbour's).
+     */
+    default JournalCall journalCall(Player player) {
+        return null;
+    }
+
     /** Active and ready-to-turn-in quests for the Aether Journal, tracked quest first (empty without Quests). */
     default List<JournalQuest> journalQuests(Player player) {
         return List.of();

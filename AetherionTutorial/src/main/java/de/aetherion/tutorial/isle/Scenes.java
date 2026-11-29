@@ -346,6 +346,7 @@ final class Scenes {
             player.teleport(pier);
         }
         session.scene = false;
+        pet(player, false);
         isle.director().stranded(player, session);
     }
 
@@ -369,6 +370,8 @@ final class Scenes {
         isle.world().getChunkAt(cx, cz);
         isle.world().addPluginChunkTicket(cx, cz, plugin);
         org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> isle.world().removePluginChunkTicket(cx, cz, plugin), 400L);
+        // the pet would fly along with the player's body and stand in the picture: it waits outside the film
+        pet(f.player, true);
         f.cam = CineCam.start(plugin, f.player, pose(first.pos(), first.look()), 3);
         if (f.white) {
             f.cam.addWhite(4, 235);
@@ -537,6 +540,7 @@ final class Scenes {
             } else {
                 f.cam.end(f.feet, GameMode.SURVIVAL);
                 f.session.scene = false;
+                pet(player, false);
             }
             if (f.done != null) {
                 f.done.run();
@@ -558,6 +562,7 @@ final class Scenes {
                 + f.session.step + "): the film ends here.");
         body(player, f.feet != null ? f.feet : isle.marks().at(isle.world(), "arrival"));
         f.session.scene = false;
+        pet(player, false);
         if (f.done != null) {
             f.done.run();
         }
@@ -734,8 +739,21 @@ final class Scenes {
             } else {
                 f.cam.end(feet, GameMode.SURVIVAL);
             }
+            pet(player, false);
         }
         session.scene = false;
+    }
+
+    /** The pet steps out of the picture for a camera flight and comes back after it. */
+    private static void pet(Player player, boolean hidden) {
+        de.aetherion.core.api.PetAccess pets = de.aetherion.core.api.AetherServices.pets();
+        if (pets != null) {
+            try {
+                pets.hideEquipped(player, hidden);
+            } catch (LinkageError | RuntimeException ignored) {
+                // an older pet plugin: the pet simply stays
+            }
+        }
     }
 
     void shutdown() {

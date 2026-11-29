@@ -2,23 +2,14 @@
   "hub.quack": {
     "sounds": [
       {
-        "name": "aetherion:hub/quack1"
-      },
-      {
-        "name": "aetherion:hub/quack2"
-      },
-      {
-        "name": "aetherion:hub/quack3"
-      },
-      {
-        "name": "aetherion:hub/quack4"
+        "name": "aetherion:hub/squeeze"
       }
     ]
   },
   "hub.quack2": {
     "sounds": [
       {
-        "name": "aetherion:hub/quack_double"
+        "name": "aetherion:hub/squeeze_double"
       }
     ]
   },
