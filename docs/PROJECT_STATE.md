@@ -97,6 +97,15 @@ Checked: staging chain (newcomer lobby → isle → ferry → mmo-r, the stamp c
 while the isle is down, twice), then live `probe3.mjs live QaTut01 --fresh`: no failure. Backup
 `backups/mmor-20261129-1603`, `staging/mmor-20261129-1603/rollback.sh --server <alias> | --all`.
 
+**Hub /language and Wendell's skin, 2026-11-29 17:19 CET (`main` `698ab924`, hub only):** Pit `0bd63be8` on the
+hub (the HUD build `2882c35f` before it differed only in `AetherionPit`, `HubGuide`, `HubHolograms`, `HubScrolls`
+and `plugin.yml`). `/language`, `/sprache` (also `/lang`, `/sprachewahl`) open Core's language picker on the hub, or
+set en/de straight away; a new choice refreshes the hub's scrolls, plaques and signs for that player at once (Core
+lang listener). Live config: the hub's `FancyNpcs/config.yml` `remove_npcs_from_playerlist_delay: -1` (was 2000):
+the greeter stays in the player list (unlisted, not in TAB), so a client that had not drawn him within two seconds
+of his arrival (pack loading after the join, culling mods) no longer falls back to the default skin. Checked live
+with a probe join: signed skin sent, no removal. Backup `backups/langwendell-20261129-1720`.
+
 **Hub sky loop and modpack text, 2026-11-29 16:54 CET (`main` `cfa05ec2`, hub only):** Pit `06f85ad1` on the hub
 (one restart, empty for a minute, boot clean); the live Pit before it (`e76525c8`) differed in `HubEvents*` and
 `HubGuide` only. The sky ship circles the island the whole time somebody is on the hub (`HubEvents.ShipLoop`, one lap
