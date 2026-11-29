@@ -69,7 +69,15 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 17:09 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 17:24 CET)
+
+**Ship arrival film, 2026-11-29 17:21-17:24 CET (`main` `70d33694`, section "Ship arrival film"):** 2 jar swaps,
+each server empty for a minute first, mmo-t first, boots clean (only the known Essentials, FancyNpcs and Paper
+reflection lines). Tutorial `4753092c` on mmo-t and mmo-r (was `6cbc32ac`); nothing else changed. Checked on staging
+first (the live harbour's region files, the real client), then live `probe4.mjs live QaTut01 --fresh` (probe3 plus
+the film: the newcomer sees the cog as 198 parts on one anchor, they are gone afterwards, the newcomer stands on the
+quay in survival, the welcome ran): no failure. Backup `backups/ferry-20261129-1725`,
+`staging/ferry-20261129-1725/rollback.sh --server <alias> | --all`.
 
 **One HUD for the network, 2026-11-29 17:07-17:09 CET (`main` `468a1eb1`, section "One HUD for the network"):**
 50 jar swaps on all seven backends, each empty for a minute first, one restart each, boots clean (only the known
