@@ -62,6 +62,13 @@ public final class MainCommandRouter implements Listener {
     private static final List<String> HUB_ISLANDS = List.of(
             "island", "is", "insel", "guild", "g", "gilde", "friend", "friends", "freund", "freunde");
     private static final Set<String> FOREIGN_OWNERS = Set.of("AetherionHub", "AetherionDungeons");
+    /**
+     * Plugins whose own labels are never taken where they run: the tutorial answers {@code /tutorial} itself on the
+     * isle (visit, leave) and on the main world (the ferry there); everywhere else the label crosses to the main
+     * world, whose {@code /tutorial} sends the player on to the isle.
+     */
+    private static final Set<String> KEEPERS = Set.of("AetherionTutorial");
+    private static final List<String> DEFAULT_TUTORIAL = List.of("tutorial");
 
     private final AetherionCore plugin;
     private final NetworkRouter router;
@@ -77,6 +84,9 @@ public final class MainCommandRouter implements Listener {
         var cfg = plugin.getConfig();
         String base = "network.routed-commands.";
         for (String label : DEFAULT_MAIN) {
+            put(label, "main");
+        }
+        for (String label : DEFAULT_TUTORIAL) {
             put(label, "main");
         }
         for (String label : cfg.getStringList(base + "main")) {
@@ -174,7 +184,8 @@ public final class MainCommandRouter implements Listener {
     private boolean steals(String label) {
         String owner = ownerPlugin(label);
         boolean hub = ServerNames.isHub(router.here());
-        boolean dungeonKeeps = ServerNames.isDungeon(router.here()) && "AetherionDungeons".equals(owner);
+        boolean dungeonKeeps = ServerNames.isDungeon(router.here()) && "AetherionDungeons".equals(owner)
+                || owner != null && KEEPERS.contains(owner);
         return TravelCommandRules.steals(owner != null, forced.contains(label), hub, dungeonKeeps,
                 "main".equals(roleOf(label)), owner != null && FOREIGN_OWNERS.contains(owner));
     }

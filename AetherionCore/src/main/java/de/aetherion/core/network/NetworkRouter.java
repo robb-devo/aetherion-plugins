@@ -101,6 +101,19 @@ public final class NetworkRouter implements Listener {
         return routedEverywhere || routedOn.contains(name.toLowerCase(Locale.ROOT));
     }
 
+    private static volatile java.util.function.Predicate<Player> held = player -> false;
+    private static volatile java.util.function.Consumer<Player> heldNote = player -> { };
+
+    /**
+     * A plugin that keeps some players where they are on purpose (the tutorial isle while its lessons run) says
+     * who: their menu buttons that would travel do nothing but {@code note} (the commands they type are that
+     * plugin's own business).
+     */
+    public static void hold(java.util.function.Predicate<Player> who, java.util.function.Consumer<Player> note) {
+        held = who == null ? player -> false : who;
+        heldNote = note == null ? player -> { } : note;
+    }
+
     /**
      * For other plugins (Items' manager buttons): on a backend that routes commands, send the player to the
      * main world and run {@code command} there. False when this backend keeps it local (or cannot travel) —
@@ -112,6 +125,14 @@ public final class NetworkRouter implements Listener {
         if (router == null || player == null || command == null || command.isBlank()
                 || !router.routesCommandsHere() || !router.canTravel()) {
             return false;
+        }
+        try {
+            if (held.test(player)) {
+                heldNote.accept(player);
+                return true;
+            }
+        } catch (RuntimeException ignored) {
+            // a broken hook never keeps anybody
         }
         String main = router.serverFor("main");
         if (main.equalsIgnoreCase(router.here())) {
