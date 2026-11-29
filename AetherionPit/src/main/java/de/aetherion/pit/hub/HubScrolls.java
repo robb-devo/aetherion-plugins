@@ -52,7 +52,13 @@ public final class HubScrolls implements Listener {
     private static final float BODY_SCALE = 0.7f;
     private static final float LINE = 0.25f;          // one text line at scale 1, in blocks
     private static final float PX = 0.025f;           // one font pixel at scale 1
-    private static final float PAD_X = 0.3f;
+    /** From the parchment's inked border to the widest line. */
+    private static final float PAD_X = 0.16f;
+    /**
+     * The parchment's inked border runs 6 of its 64 texels in from each side (gen_hub_props.parchment) and scales
+     * with the paper: the text has to stay inside it (2026-11-29, Robb: the German lines ran over it).
+     */
+    private static final float BORDER = 6f / 64f;
     private static final float PAD_TOP = 0.13f;
     private static final float GAP = 0.07f;
     private static final float PAD_BOTTOM = 0.15f;
@@ -118,7 +124,7 @@ public final class HubScrolls implements Listener {
             }
             float tw = titlePx * PX * TITLE_SCALE;
             float bw = bodyPx * PX * BODY_SCALE;
-            width = Math.max(1.3f, Math.max(tw, bw) + 2 * PAD_X);
+            width = Math.max(1.3f, (Math.max(tw, bw) + 2 * PAD_X) / (1f - 2 * BORDER));
             titleH = LINE * TITLE_SCALE;
             bodyH = lines * LINE * BODY_SCALE;
             height = PAD_TOP + titleH + (lines > 0 ? GAP + bodyH : 0) + PAD_BOTTOM;
