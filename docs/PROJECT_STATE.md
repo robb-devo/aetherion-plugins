@@ -78,8 +78,8 @@ player's progress was wiped (Robb's too, he asked for it): vanilla player files,
 (both island worlds made new), shared transfer/ledger/tutorial tickets/badges. Ranks stayed (player-ranks.yml,
 LuckPerms, TAB), so did ops, bans, NPCs and chest spots. Scripts, backup and rollback: `aetherion-ops`
 `staging/lullvane-20261129-1333` and `backups/lullvane-20261129-1333` (`rollback.sh --name | --data | --all`).
-Domain: play.lullvane.com is meant to point at the same host as play.donnernet.de (DNS only, no SRV); both names
-route the same (no forced hosts).
+Domain (13:40): play.lullvane.com is an A record on the same host as play.donnernet.de (Cloudflare, DNS only, no SRV);
+both names route the same (no forced hosts).
 
 **Hub sky round, 2026-11-29 13:30 CET (`main` `360edff2`, hub only):** Pit `85822f15` on the hub (one restart, empty
 for a minute, boot clean), served pack `36bc093b` (10 new files, 11 changed, all under `item/hub` plus the
