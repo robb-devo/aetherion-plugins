@@ -61,6 +61,22 @@ def prepare(t):
         zi, xi = z - L.Z0, x - L.X0
         if t.land[zi, xi]:
             t.H[zi, xi] = G
+    # The ring used to stand up to four blocks proud of the ground west of it, right where the way in arrives:
+    # the ground now rises to it over a few blocks on every side (it is only ever raised, never dug out).
+    import math
+    rr = RING_R + 1.5
+    for z in range(RZ - int(rr) - 7, RZ + int(rr) + 8):
+        for x in range(RX - int(rr) - 7, RX + int(rr) + 8):
+            d = math.hypot(x - RX, z - RZ) - rr
+            if d <= 0 or d > 5 or not t.inb(x, z):
+                continue
+            zi, xi = z - L.Z0, x - L.X0
+            if not t.land[zi, xi] or t.stream[zi, xi]:
+                continue
+            k = d / 6.0
+            target = int(round(G * (1 - k) + int(t.H[zi, xi]) * k))
+            if target > int(t.H[zi, xi]):
+                t.H[zi, xi] = target
 
 
 def build(w, t):

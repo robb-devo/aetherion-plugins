@@ -143,6 +143,52 @@ def pave(w, t):
                 w.set(x, y, z, "coarse_dirt")
 
 
+def footbridges(w, t):
+    """A plank deck with a low rail wherever a way crosses running water and no place has built a bridge of its
+    own: nobody wades through the stream on the lesson trail. Returns the number of deck blocks laid."""
+    laid = 0
+    for name, kind, pts in L.PATHS:
+        code, width = KINDS[kind]
+        line = t.path_lines.get(name)
+        if not line:
+            continue
+        r = width / 2.0
+        last = None
+        for (x, z) in line:
+            cx, cz = int(math.floor(x)), int(math.floor(z))
+            if not t.inb(cx, cz):
+                continue
+            zi, xi = cz - L.Z0, cx - L.X0
+            if t.path[zi, xi]:
+                last = int(t.H[zi, xi])
+                continue
+            if last is None or not (t.stream[zi, xi] or w.name(cx, last, cz) in ("water", "air")):
+                continue
+            # over water: lay the deck across the width of the way at the height it had on the bank
+            reach = int(math.ceil(r))
+            for dz in range(-reach - 1, reach + 2):
+                for dx in range(-reach - 1, reach + 2):
+                    px, pz = cx + dx, cz + dz
+                    if not t.inb(px, pz) or t.path[pz - L.Z0, px - L.X0]:
+                        continue
+                    d = math.hypot(px + 0.5 - x, pz + 0.5 - z)
+                    here = w.name(px, last, pz)
+                    if d <= r + 0.3:
+                        if here in ("water", "air", "short_grass", "tall_grass", "seagrass", "tall_seagrass", "kelp",
+                                    "sugar_cane", "lily_pad"):
+                            w.set(px, last, pz, "spruce_planks" if (px + pz) % 3 else "stripped_spruce_wood")
+                            for yy in range(last + 1, last + 4):
+                                if w.name(px, yy, pz) != "air":
+                                    w.set(px, yy, pz, "air")
+                            laid += 1
+                    elif d <= r + 1.3 and t.stream[pz - L.Z0, px - L.X0] and here in ("water", "air"):
+                        # the rail: a beam at deck height, a fence on it
+                        w.set(px, last, pz, "stripped_spruce_log[axis=y]")
+                        if w.name(px, last + 1, pz) == "air":
+                            w.set(px, last + 1, pz, "spruce_fence")
+    return laid
+
+
 def lamps(w, t, spacing=10.0):
     """Lantern posts along the ways the lessons follow (layout.ROUTE): the island's own breadcrumb trail.
     They stand on the shoulder, on alternating sides, and keep away from lamps the places set up themselves."""

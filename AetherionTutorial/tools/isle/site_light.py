@@ -42,7 +42,7 @@ def build(w, t):
     g.set(126, G + 1, -22, stair("spruce", "west"))
     g.mark("lighthouse_door", TX - 4, G + 1, TZ)
     g.mark("lighthouse_gallery", TX, G + 1 + H + 1, TZ - 3)
-    g.mark("keeper", 115, G + 1, -22, yaw=-90)
+    g.mark("keeper", 115, G + 1, -22, yaw=90)
 
 
 def _tower(c):

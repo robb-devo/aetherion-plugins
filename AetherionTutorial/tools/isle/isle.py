@@ -36,8 +36,9 @@ def build(stage=99):
     if stage >= 3:
         clock = time.time()
         sites.build(w, t)
+        decks = paths.footbridges(w, t)
         n = len(paths.lamps(w, t))
-        print("sites %.1fs, %d lanterns along the route" % (time.time() - clock, n))
+        print("sites %.1fs, %d lanterns along the route, %d deck blocks over the stream" % (time.time() - clock, n, decks))
     if stage >= 4:
         import flora
         clock = time.time()
@@ -46,6 +47,13 @@ def build(stage=99):
             sites.after_flora(w, t, forest)
         cut = flora.trim_canopy_off_buildings(w, forest)
         print("plants %.1fs (%d trees, %d leaves trimmed off buildings)" % (time.time() - clock, len(forest.trees), cut))
+    if stage >= 4:
+        import check_cast
+        wild = check_cast.place_wild(w, t)
+        moved = check_cast.settle(w)
+        print("people: %d moved to a good spot; %d wild pet spots" % (len(moved), len(wild)))
+        for line in moved:
+            print("   ", line)
     clock = time.time()
     w.finalize()
     import water
@@ -63,7 +71,8 @@ def trail():
     line = []
     for part in L.TRAIL:
         if isinstance(part, str):
-            pts = ways[part.lstrip("-")]
+            # the way as it was really cut (corners rounded), not its control points
+            pts = paths.centre_line(ways[part.lstrip("-")])
             pts = list(reversed(pts)) if part.startswith("-") else list(pts)
             line.extend((float(x), float(z)) for x, z in pts)
         else:
@@ -98,6 +107,14 @@ if __name__ == "__main__":
     if "--stage" in sys.argv:
         stage = int(sys.argv[sys.argv.index("--stage") + 1])
     w, t = build(stage)
+    if stage >= 4:
+        import check_cast
+        bad = check_cast.check(w) + check_cast.check_trail(w, trail())
+        for line in bad:
+            print("  !", line)
+        if bad and "--force" not in sys.argv:
+            raise SystemExit("%d problem(s) with the people's spots or the lesson trail: nothing written "
+                             "(--force writes it anyway)" % len(bad))
     w.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as f:
         json.dump({"marks": w.marks, "sea": L.SEA, "trail": trail()}, f, indent=1)
