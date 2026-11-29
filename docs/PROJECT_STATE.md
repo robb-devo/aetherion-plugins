@@ -69,7 +69,16 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 17:24 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 18:25 CET)
+
+**The first Grappling Hook from the Borderlands, 2026-11-29 18:20-18:25 CET (`main` `602d724e`, section "The first
+Grappling Hook from the Borderlands"):** 20 jar swaps on the six mmo backends (hub and Pit untouched), each empty for
+a minute first, mmo-t first, boots clean (only the known Essentials, FancyNpcs and POI lines). Items `5a20937e`,
+Quests `fa942e15`, AetherMobs `6f5bac70` on mmo-t/r/i/d/c/m; Tutorial `c2a29f2a` on mmo-t and mmo-r. Checked on
+staging first (`hook_stage.sh`: drops in and outside the Borderlands with real kills, Cinder with too little and
+with everything, the hook pulls, `/morningbell ferry`, the Craftsman card only after the film), then live
+`probe4.mjs live QaTut01 --fresh`: no failure. Backup `backups/hook-20261129-1825`,
+`staging/hook-20261129-1825/rollback.sh --server <alias> | --all`.
 
 **Ship arrival film, 2026-11-29 17:21-17:24 CET (`main` `70d33694`, section "Ship arrival film"):** 2 jar swaps,
 each server empty for a minute first, mmo-t first, boots clean (only the known Essentials, FancyNpcs and Paper
