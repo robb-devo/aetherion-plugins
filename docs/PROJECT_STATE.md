@@ -94,6 +94,19 @@ on the whole `hub` region, set right after the restart with `rg flag` (half of t
 outside `hub_safe`, where PvP was still allowed for the old arena). Round-4 world kept as
 `world-skyisle-r4-20261128-2050`; backups and `rollback.sh` in `backups|staging/hub-110-20261128-2050`.
 
+**Island + hub fixes, 2026-11-28 23:43 CET (`main` `e37ad31a`), mmo-i and hub:** Items `5ee6be58` and Guilds
+`02815bbd` on mmo-i, Pit `23d554ba` on the hub (one restart each, nobody online). The other backends keep Items
+`0948087b`: the only difference is `HarvestRules.plainWorld` (private, guild and test islands and the Isle Dock dig like
+plain Minecraft: no Fortune payout, Spread, Ore Vacuum, sealed bedrock that grows back, tool gates or skill XP from
+blocks), which never triggers there. This was the island dupe of 2026-11-28 (a placed block paid out again with
+Fortune; Spread broke and paid the neighbours and let them grow back from bedrock). Guilds: `islands.always-day`
+(default on) keeps every player's sky on the islands in the tour's long day, the Isle Dock at noon; the tour and the
+island bar never say "right next to" any more. Hub: no welcome scroll at the spawn, three benches moved in the live
+config (duck, rune circle, round garden; `gen_hub5.py` matches), the duck's quack on the NEUTRAL sound category.
+Backup and `rollback.sh` in the ops backups `island-hub-fix-20261128-2342`. Checked on the island staging copy with a
+bot (`bot/dupetest.js`): a placed coal block broken with a stone pickaxe drops one coal block on the ground, nothing
+goes into the pack, the neighbours stay and nothing grows back.
+
 Summary of the deploy log (LIVE_STATE). Deploy round A-04 to A-61 (2026-11-23 19:09-19:11 CET) put `main` `f069314`
 (PRs #159 to #187) on every backend. The round of 21:21-21:22 CET added `6f592a1` (#189: A-58, A-54/A-55, A-59,
 A-13: Core, Items, Quests, BossEngine, SamuraiBoss), and Quests followed with `6b2c6f9` (#190) at 22:55 CET. mmo-i alone got
@@ -118,7 +131,7 @@ mmo-i). **`main` equals live** on every backend; the hub server keeps its own Hu
 | Guilds | `0dac6d3e` | mmo-i only, #200 (parked on mmo-r and mmo-d, untouched) |
 | Hub | `6c4fe397` | mmo-r (#197, ship-all); **hub keeps `d1a097e7` (10-05)** |
 | SamuraiBoss | `16210290` | mmo-r (`arena.bell-challenge: true` patched live; no dojo is built there right now, see below) |
-| Pit | `c643ef68` | hub (main `527cc23d`, hub round 5 2026-11-28 20:51 CET: Sky Brawl is gone, the Sky Path is the hub's game) |
+| Pit | `23d554ba` | hub (main `e37ad31a`, 2026-11-28 23:43 CET: round 5 plus no spawn scroll, three benches moved, quack on NEUTRAL) |
 | Dungeons, Beta, Gnomon | `main` of 11-16 (unchanged since) | as below |
 
 mmo-i has run newer island jars since: `main` `1e7c08f` (#199, #200) from 2026-11-25 21:08 CET, so its rows above are
