@@ -69,7 +69,16 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 15:50 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 16:13 CET)
+
+**Mainland after Morningbell, 2026-11-29 16:05-16:13 CET (`main` `e1293f91`, section "Mainland after Morningbell"):**
+15 jar swaps, one restart per backend, each empty for a minute first, mmo-t first, boots clean (only the known
+Essentials, POI and quest-NPC lines). Items `463d77b0` and Quests `686b304e` on the six mmo backends; Tutorial
+`ec02dc17` on mmo-r and mmo-t; Pit `5011d1d8` on the hub; Core, AetherMobs and the pack unchanged. mmo-r live files
+patched while it was down: Tutorial `main.spawns: []`, the Craftsman in `npcs.yml` at Temper's forge (52.5 60 116.5).
+Checked: staging chain (newcomer lobby → isle → ferry → mmo-r, the stamp comes along; newcomers wait in the lobby
+while the isle is down, twice), then live `probe3.mjs live QaTut01 --fresh`: no failure. Backup
+`backups/mmor-20261129-1603`, `staging/mmor-20261129-1603/rollback.sh --server <alias> | --all`.
 
 **Tutorial feedback and the hub in German, 2026-11-29 15:48-15:50 CET (`main` `09cf2abb`, section "Tutorial
 feedback and the hub in German"):** 28 jar swaps, one restart per backend, each empty for a minute first, boots
