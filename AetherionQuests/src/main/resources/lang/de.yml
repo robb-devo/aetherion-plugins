@@ -207,6 +207,8 @@ ui:
     foreman: "Shaft Foreman"
     farmer: "Farmer"
     surveyor: "Surveyor · Blaupausen"
+    stable: "Stall · Clucksworth"
+    temper_shoes: "Temper · Hufeisen"
     vex: "Sergeant Vex · Borderlands"
   hint_note:
     temper: "Booster Tutor"
@@ -1322,6 +1324,7 @@ talk:
   craftsman:
     pick_ok: "Da ist sie — Mining Pickaxe. Gute Arbeit, {player}. Ehrlich."
     iron_ok: "Eisenklasse. Jetzt gehört dir das Eisen im Berg, {player}."
+    shoes: "Nebenan schmiedet §eTemper§f dir Hufeisen aus sechzehn eigenen Eisen. Dein erstes Pferd wartet im Stall in Clucksworth."
     roads: "Als Nächstes: §cSergeant Vex§f am Borderlands-Tor für einen echten Kampf, oder §dMiss Ledger§f in der Hauptstadt für die Inseln."
   foreman:
     shift_done: "Das war 'ne Schicht, {player}. Ordentlich Staub auf dir."
@@ -1336,6 +1339,11 @@ talk:
   booster_tutor:
     next_vex: "Als Nächstes: §cSergeant Vex§f, Tor zu den Borderlands, östlich von hier. Der Minen-Teleport gehört dir auch."
     next_lark: "Als Nächstes: §dLark§f am Feldzaun. Er gibt dir Fangkugeln, du bringst ein Pet zurück."
+    shoes_need: "Dein erstes Pferd braucht Hufeisen. Bring mir sechzehn Eisen aus deiner eigenen Spitzhacke, dann schmiede ich sie."
+    shoes_where: "Eisen steckt in den Minen. Deine Mining Pickaxe 2 schafft es jetzt. Schmelz es, dann komm wieder."
+    shoes_forge: "Halt still. Eisen hört auf den Hammer, nicht auf dich."
+    shoes_done: "So. Vier Hufeisen aus deinem eigenen Eisen. Im Stall in Clucksworth wartet ein Pferd genau darauf."
+    shoes_again: "Verloren? Hier, ein neues Paar. Der Stall in Clucksworth wartet."
     mining_line: "Mining Power öffnet härteres Erz, Fortune vervielfacht es. Crystal Finds und Dungeon-Core-Picken kommen später."
     upgrade_warning: "Sitzt ein Booster einmal drin, bleibt er — bis du ihn hier rausholst. Upgrades werfen ihn nicht raus."
     fused: "Booster sitzt! Riechst du das? Fortschritt. Und leicht verbrannt."

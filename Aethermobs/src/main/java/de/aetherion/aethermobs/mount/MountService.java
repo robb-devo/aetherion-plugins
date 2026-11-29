@@ -245,8 +245,7 @@ public final class MountService implements Listener, Runnable {
         if (!player.isOnGround()) {
             return de ? "Erst landen, dann rufen." : "Land first, then call.";
         }
-        if (!plugin.getConfig().getBoolean("mounts.enabled", true)
-                || plugin.getConfig().getStringList("mounts.blocked-worlds").contains(player.getWorld().getName())) {
+        if (!plugin.getConfig().getBoolean("mounts.enabled", true) || blockedWorld(player.getWorld().getName())) {
             return de ? "Hier kommt kein Reittier hin." : "No mount can reach you here.";
         }
         long now = System.currentTimeMillis();
@@ -323,6 +322,18 @@ public final class MountService implements Listener, Runnable {
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_SADDLE, SoundCategory.PLAYERS, 0.8f, 1.0f);
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.5f, 1.05f);
         return null;
+    }
+
+    /** The tutorial isle and the dungeon instances stay on foot; config {@code mounts.blocked-worlds} adds more. */
+    private boolean blockedWorld(String world) {
+        if (world == null) {
+            return true;
+        }
+        String w = world.toLowerCase(java.util.Locale.ROOT);
+        if (w.equals("morningbell") || w.startsWith("dungeon") || w.contains("_dungeon")) {
+            return true;
+        }
+        return plugin.getConfig().getStringList("mounts.blocked-worlds").contains(world);
     }
 
     private static void setBase(Horse horse, Attribute attribute, double value) {
