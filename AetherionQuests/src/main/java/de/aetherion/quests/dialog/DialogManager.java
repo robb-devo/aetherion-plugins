@@ -438,6 +438,11 @@ public class DialogManager implements Listener {
             return;
         }
 
+        // Morningbell graduates caught their first pet with Wren: Lark sends them to a wild habitat instead.
+        if ("lark_intro".equalsIgnoreCase(dialogId) && QuestStoryGate.tutorialDone(player, questManager)) {
+            dialogId = "lark_intro_grad";
+        }
+
         String[] lines = cleanLines(de.aetherion.quests.lang.LangPack.dialogs(
                 player,
                 dialogId,
@@ -1988,6 +1993,47 @@ public class DialogManager implements Listener {
             };
         }
 
+        // Retired errands (2026-11-29): one line of who they are, and where a newcomer goes next.
+        if (dialogId.equalsIgnoreCase("quartermaster_flavor")) {
+            return new String[] {
+                    "Quartermaster. Harbour stores. Crates in, crates out, and no list ever adds up.",
+                    "Fresh off the ferry? The §eCraftsman§f at Temper's forge on the Mines road makes your next pick."
+            };
+        }
+
+        if (dialogId.equalsIgnoreCase("hunter_flavor")) {
+            return new String[] {
+                    "The herds live in their pens now. Fewer stampedes. More paperwork.",
+                    "Want a real hunt? §cSergeant Vex§f at the Borderlands gate has more than cows."
+            };
+        }
+
+        if (dialogId.equalsIgnoreCase("farmer_flavor")) {
+            return farmerCompletedLines(player);
+        }
+
+        if (dialogId.equalsIgnoreCase("bench_cynic_flavor")) {
+            return new String[] {
+                    "Please don't sit down. This bench is mine, and I'm very particular about it.",
+                    "The fountain is fine. I've checked. Every day, for fifteen years."
+            };
+        }
+
+        if (dialogId.equalsIgnoreCase("dust_flavor")) {
+            return new String[] {
+                    "Hi! I'm Dust. I build and fix the paths between the Capital and everywhere else.",
+                    "One day there'll be a stone path from the harbour to the summit. I'll be the first to walk it."
+            };
+        }
+
+        if (dialogId.equalsIgnoreCase("lark_intro_grad")) {
+            return new String[] {
+                    "Lark. Pets are my thing. And that one's my parrot, not yours.",
+                    "You caught one on Morningbell? Good. Out here the wild ones live in their own corners: woods, meadows, coast.",
+                    "Journal › Character › Pets says who lives where. Catch §eone§f wild one out here, then come back to me."
+            };
+        }
+
         if (dialogId.equalsIgnoreCase("fry_gossip_intro")) {
             return new String[] {
                     "Hey there! I run the fry stand by the fish market, and I hear everything that happens in this harbour."
@@ -2403,7 +2449,8 @@ public class DialogManager implements Listener {
                     "Next time bring bigger problems. Or quieter footsteps."
             };
             case "lumberjack" -> new String[] {
-                    "Egon got his oak? Good. Keep the axe. It likes you."
+                    "You know the notch already. Good. The big trees stand in Eastwood and Southwood.",
+                    "Better axes need fewer hits. The Recipe Book has them."
             };
             case "egon" -> QuestStoryGate.questCompleted(player, questManager, "forge_coal")
                     ? de.aetherion.quests.lang.LangPack.completed(player, "egon.after_coal", new String[] {
@@ -2417,7 +2464,8 @@ public class DialogManager implements Listener {
                             "Lost? Journal › Atlas › §eTeleports§f › Capital. §dMiss Ledger§f sorts you out."
                     })
                     : de.aetherion.quests.lang.LangPack.completed(player, "egon.default", new String[] {
-                            "Kit fits? Good. §eQuartermaster§f past the little market wants you next."
+                            "Welcome ashore, {player}. Nobody sails over unprepared, and you didn't.",
+                            "Next: the §eCraftsman§f at Temper's forge on the Mines road. Your pick gets better there."
                     });
             case "farmer" -> farmerCompletedLines(player);
             case "ledger" -> de.aetherion.quests.lang.LangPack.completed(player, "ledger_spine", new String[] {
@@ -2434,6 +2482,13 @@ public class DialogManager implements Listener {
                             "§cSergeant Vex§f at the Borderlands gate next, then §eMiss Ledger§f's stamp."
                     });
             case "craftsman", "blacksmith" -> QuestStoryGate.questCompleted(player, questManager, "first_shift")
+                    && !playerHasItemId(player, "mining_pickaxe_2")
+                    && !ironPickShown(player)
+                    ? de.aetherion.quests.lang.LangPack.completed(player, "craftsman.iron_recipe", new String[] {
+                            "Brought the Foreman's iron? Mining Pickaxe 2: your pick in the middle, iron above and below, coal left and right.",
+                            "Sixteen in each slot. Then show it to me."
+                    })
+                    : QuestStoryGate.questCompleted(player, questManager, "first_shift")
                     ? de.aetherion.quests.lang.LangPack.completed(player, "craftsman.after_shift", new String[] {
                             "Hm. {player}. Pick holding up? Good.",
                             "The Recipe Book grows as you do. Check it now and then."
@@ -2588,6 +2643,12 @@ public class DialogManager implements Listener {
                     "Go make someone else's day slightly worse."
             });
         };
+    }
+
+    private static boolean ironPickShown(Player player) {
+        de.aetherion.quests.AetherionQuests plugin = de.aetherion.quests.AetherionQuests.getInstance();
+        return plugin != null && plugin.getPlayerQuestStorage() != null
+                && plugin.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), "craftsman_iron_pick_gift");
     }
 
     private String[] craftsmanIntroLines(Player player) {

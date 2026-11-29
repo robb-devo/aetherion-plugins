@@ -186,6 +186,9 @@ public class QuestRegistry {
 
         firstShift.addReward(new Reward("Coins", 80));
         firstShift.addReward(new Reward("XP", 90));
+        // Iron chain (2026-11-29): iron ore needs Mining Power 24, both first picks have 14. The pay is the iron
+        // for the Mining Pickaxe 2 (16 above + 16 below).
+        firstShift.addReward(new Reward("IRON_INGOT", 32));
 
         questManager.registerQuest(firstShift);
 
@@ -625,8 +628,8 @@ openUp.addReward(
         Quest pocketZoo =
                 new Quest(
                         "pocket_zoo",
-                        "Pocket Zoo",
-                        "Catch a wild pet with a Catch Sphere for Lark, talk to him, then equip it in the Manager."
+                        "First Wild Catch",
+                        "Catch a wild pet out on the island (Journal › Character › Pets shows who lives where), talk to Lark, then equip it."
                 );
 
         pocketZoo.setServiceId(

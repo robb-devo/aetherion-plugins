@@ -38,8 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * The main world's side of the ferry.
  * <ul>
  *     <li>Whoever steps off it (store says {@code graduating}) is welcomed to Anker Harbour: a purse, the first
- *     teleports, and one clear next step. The harbour's own orientation counts as done (the isle filed it before
- *     casting off), so Quests points them straight at Miss Ledger's stamp.</li>
+ *     teleports, and one clear next step. The harbour's own orientation counts as done and stamped (the isle filed
+ *     it before casting off), so Quests points them at the Craftsman in Temper's forge.</li>
  *     <li>Whoever turns up here while still in the middle of the island is taken back to it.</li>
  *     <li>{@code /tutorial}: the ferry back to the island, as one is. The character comes along and no lesson
  *     runs: the island is simply open (a free visit).</li>
@@ -206,8 +206,9 @@ public final class MainArrival implements Listener {
         lines.add(Txt.t(player, "§7Everything you learnt on the island works here too.",
                 "§7Alles, was du auf der Insel gelernt hast, gilt auch hier."));
         icons.add(new ItemStack(Material.WRITABLE_BOOK));
-        String next = Txt.t(player, "Next: Miss Ledger in the Capital stamps your papers",
-                "Als Nächstes: Miss Ledger in der Hauptstadt stempelt deine Papiere");
+        // 2026-11-29: no paperwork first. The mainland's first goal is a better pick at Temper's forge.
+        String next = Txt.t(player, "Next: the Craftsman at Temper's forge on the Mines road",
+                "Als Nächstes: der Craftsman in Tempers Schmiede an der Minen-Straße");
         String summary = "§6✦ §fAnker Harbour§8: §7"
                 + (purse > 0 && coins != null ? "+" + purse + " Coins" : "")
                 + (opened.isEmpty() ? "" : Txt.t(player, ", teleports: ", ", Teleports: ") + String.join(", ", opened));

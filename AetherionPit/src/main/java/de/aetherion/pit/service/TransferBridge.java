@@ -103,7 +103,7 @@ public final class TransferBridge implements PluginMessageListener {
         }
     }
 
-    /** The isle did not take them: say so; a newcomer who was turned away twice goes to the main world. */
+    /** The isle did not take them: say so. Newcomers wait in the lobby and try again (Morningbell is mandatory). */
     private void watchIsle(Player player) {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) {

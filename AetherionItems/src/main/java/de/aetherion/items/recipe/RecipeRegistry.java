@@ -302,10 +302,17 @@ public class RecipeRegistry {
                 List.of("S S", "L L"),
                 createMixedIngredients('L', new ItemStack(Material.LEATHER), 'S', new ItemStack(Material.STRING)));
 
-        // Movement gear: the hook is midgame (iron + a lot of string), the spools late (membranes + pearls).
+        // Movement gear: the spools stay late (membranes + pearls). The hook is earned in the world (2026-11-29):
+        // iron from the Mines (Mining Pickaxe 2), string and eyes from the Borderlands spiders (spiders only spawn in
+        // combat zones). The recipe shows up once the Borderlands are discovered.
+        Map<Character, ItemStack> hook = new LinkedHashMap<>();
+        hook.put('I', new ItemStack(Material.IRON_INGOT, 12));
+        hook.put('E', new ItemStack(Material.SPIDER_EYE, 3));
+        hook.put('S', new ItemStack(Material.STRING, 16));
         registerSimple("grappling_hook", RecipeCategory.COMBAT, customItem.createGrapplingHook(), Rarity.RARE,
-                List.of("  I", " S ", "S  "),
-                createMixedIngredients('I', new ItemStack(Material.IRON_INGOT, 16), 'S', new ItemStack(Material.STRING, 32)));
+                List.of("  I", " E ", "S  "),
+                hook,
+                new HubSpawnUnlockRequirement("borderlands", "Discover the Borderlands"));
         registerSimple("skyreaver_spools", RecipeCategory.COMBAT, customItem.createSkyreaverSpools(), Rarity.EPIC,
                 List.of("PSP", "SES", "PSP"),
                 createMixedIngredients('P', new ItemStack(Material.PHANTOM_MEMBRANE, 8),

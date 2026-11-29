@@ -1102,11 +1102,10 @@ public final class CastBook {
         };
         v.farewell = new String[] {"Mind the pigeons on your way out."};
         topic(v, "Why this bench?", "Best view of the fountain, shade in the afternoon, and nobody bothers me.", "Well. Usually nobody bothers me.");
-        topic(v, "Rotten flesh?", "It's for science. Probably. I'll decide what kind once I have it.");
 
         v = voice("dust");
         v.greetNew = new String[] {"Hello! Watch your step, {player}, this path isn't finished yet."};
-        v.greet = new String[] {"{player}! Got any cobblestone for me today?"};
+        v.greet = new String[] {"{player}! The path to the summit gets a little longer every day."};
         v.idle = new String[] {
                 "Every path in the Capital started with somebody carrying stones. Usually me.",
                 "I've mapped this square three times. Somebody keeps moving the benches.",

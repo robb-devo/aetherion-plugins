@@ -77,9 +77,6 @@ public final class TutorialGate {
             return false;
         }
         UUID id = player.getUniqueId();
-        if (givenUp(id)) {
-            return false;
-        }
         YamlConfiguration entry = read(id);
         String state = entry.getString("state", "new").toLowerCase(Locale.ROOT);
         boolean guest = entry.getBoolean("guest", false);
@@ -134,11 +131,12 @@ public final class TutorialGate {
     }
 
     /**
-     * The isle did not take the player (still in the lobby a few seconds after the connect). A ticket that was
-     * never used is taken back, so the main world does not send them to an isle that is closed; after the second
-     * miss within ten minutes "play" leads straight to the main world for a while.
+     * The isle did not take the player (still in the lobby a few seconds after the connect, e.g. while it restarts).
+     * Since 2026-11-29 Morningbell is the only way in: a newcomer keeps the ticket and simply tries again, nobody
+     * without a character is sent to the main world (the old harbour lessons there are retired). A visitor's unused
+     * ticket is taken back.
      *
-     * @return true when the caller should now send them to the main world instead
+     * @return true when the caller should send them to the main world instead (never, kept for the caller)
      */
     public boolean missed(Player player) {
         UUID id = player.getUniqueId();
@@ -147,19 +145,16 @@ public final class TutorialGate {
                 ? new long[] {1L, now} : new long[] {old[0] + 1L, now});
         YamlConfiguration entry = read(id);
         String step = entry.getString("step", "");
-        if (entry.getString("state", "new").equalsIgnoreCase("in_progress") && (step == null || step.isBlank())) {
-            if (entry.getBoolean("guest", false) || seen[0] >= 2L) {
-                entry.set("state", entry.getBoolean("completed-once", false) ? "done" : "new");
-                entry.set("guest", false);
-                write(id, entry);
-            }
+        if (entry.getBoolean("guest", false)
+                && entry.getString("state", "new").equalsIgnoreCase("in_progress")
+                && (step == null || step.isBlank())) {
+            entry.set("state", entry.getBoolean("completed-once", false) ? "done" : "new");
+            entry.set("guest", false);
+            write(id, entry);
         }
-        return seen[0] >= 2L && !entry.getBoolean("guest", false);
-    }
-
-    private boolean givenUp(UUID id) {
-        long[] seen = failed.get(id);
-        return seen != null && seen[0] >= 2L && System.currentTimeMillis() - seen[1] < 600_000L;
+        plugin.getLogger().info("Morningbell did not take " + player.getName() + " (try " + seen[0]
+                + " in ten minutes); they wait in the lobby.");
+        return false;
     }
 
     /** Somebody who has no character yet (the lobby shows them the way to the gate). Reads only. */

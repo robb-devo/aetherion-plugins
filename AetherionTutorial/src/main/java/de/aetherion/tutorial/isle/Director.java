@@ -2232,7 +2232,8 @@ public final class Director {
                 for (String quest : SPINE) {
                     quests.getPlayerQuestStorage().saveQuest(id, quest, de.aetherion.quests.model.QuestState.COMPLETED);
                 }
-                quests.getPlayerQuestStorage().clearStarterKit(id, "tutorial_graduation");
+                // The stamp stays (2026-11-29): the mainland no longer sends graduates to Miss Ledger for paperwork.
+                quests.getPlayerQuestStorage().markStarterKit(id, "tutorial_graduation");
                 if (quests.getQuestManager() != null) {
                     quests.getQuestManager().forgetPlayer(id);
                 }
