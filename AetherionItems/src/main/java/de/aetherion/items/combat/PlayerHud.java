@@ -148,11 +148,15 @@ public final class PlayerHud implements ActionBarLane.Painter, HudCanvas.Painter
         paint(player);
     }
 
-    /** Cards and the focus element are drawn by the pack while the panel's carrier is up. */
+    /**
+     * Cards and the focus element are drawn by the pack while the panel's carrier is up. A spectator (a camera
+     * film) keeps it: the HUD is blank for the shot and comes back as it was, instead of card-only bars jumping
+     * to the top for a few seconds.
+     */
     @Override
     public boolean draws(Player player) {
         PanelPainter panel = panelPainter;
-        return panel != null && glyphs() && panel() && player.getGameMode() != GameMode.SPECTATOR && panel.up(player);
+        return panel != null && glyphs() && panel() && panel.up(player);
     }
 
     /** Repaint if anything changed (or the keep-alive is due). Safe to call every tick. */

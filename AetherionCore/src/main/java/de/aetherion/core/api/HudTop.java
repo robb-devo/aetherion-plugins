@@ -32,8 +32,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * compass, top right ({@link #cards}). The tiers below {@link Tier#PROGRESS} never take the top at all: the second
  * bar of a boss (phase, enrage, dread), calm status lines and soft hints always sit under the compass.
  *
- * <p>Without the pack-drawn HUD ({@link HudCanvas#draws} false: AetherionItems off, classic HUD, spectators) there are
- * no cards. Then every tier queues for the top, so nothing is ever lost, it only waits its turn.
+ * <p>Without the pack-drawn HUD ({@link HudCanvas#draws} false: AetherionItems off, classic HUD) there are no cards.
+ * Then every tier queues for the top, so nothing is ever lost, it only waits its turn.
  *
  * <p>A bar stays its plugin's own object (Adventure or Bukkit), with its own title, colour and progress; only who
  * sees it is decided here. A claimed bar must never be shown or hidden by hand ({@code showBossBar},

@@ -1035,6 +1035,47 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.
 
+## One HUD for the network (2026-11-29, PC session, branch `claude/hud-manager`)
+
+Robb (11-29): too much stacked in the boss bars at the top; at most one thing up there (boss HP, tutorial progress
+make sense), other things under the compass on the right, quick-time moments (in the tutorial the fell stacked under
+the progress bar) somewhere smarter; network-wide, "brutalst polishen, höchst professionell".
+- **Core is the HUD manager every plugin reports to** (`core/api`):
+  - `HudTop`: at most ONE boss bar under the carrier. Plugins claim their bar with a tier instead of
+    `showBossBar` / `addPlayer`: BOSS > EVENT > PROGRESS (same tier: higher weight, then newest). Bars that lose the
+    top stay alive and come back; meanwhile they are **cards under the compass**. Card-only tiers: DETAIL (a boss's
+    second bar: Helios' movement line, Hush's dread; first card), STATUS (island production line, a visit), HINT
+    (quest hint, grove way-finder). Never show / hide a claimed bar by hand; `HudTop.hide` / `hideAll`. A Bukkit bar
+    switched invisible steps aside. The carrier registers itself (`HudTop.carrier`) and stays the first bar.
+  - `HudFocus`: one short-lived element **under the crosshair**: `Focus.bar(...)` (fill, notches) or
+    `Focus.track(...)` (cells, window, `best` sweet spot, marker), `time(...)` strip, the label at full length under
+    it. Posts live 40 ticks unless refreshed (`show(player, focus, ticks)` for meters). `show(player, owner, icon,
+    BossBar, ticks)` takes a bar that keeps a rite's state.
+  - `ActionBarLane`: the one line above the hotbar. Every `sendActionBar` of our plugins posts there now (380 calls);
+    lines are refreshed while they live and then fade like vanilla; `show(..., priority)` for lines that must not be
+    replaced by chatter.
+  - `HudCanvas`: the painter hook (Items' `PlayerHud`). Without it (Items off, classic HUD) cards and focus fall back
+    to boss bars, so nothing is lost.
+  - `/aehud status|demo <boss|event|progress|detail|hint>...|focus <fell|catch|strike|rite>|clear [player]` (op).
+- **Who claims what**: BOSS: BossEngine `BossBarHud`, Helios main bar, Samurai, Old Clanger, Borderlands rite,
+  Colosseum escort. EVENT: isle events (farm, lake, grove, mine), scarecrow and bird raids, dungeon clearance (Ashes,
+  Endless), the Sky Path run, the NPC editor's input bar (staff, weight 50). PROGRESS: Morningbell guide (20), dungeon
+  floor (15), island tour / next goal / line problem (12-13), isle lessons (10), quest bar (0). Focus: fell (`fell`),
+  cast and strike (`fishing`, priority 10), pet catch window (`pet-catch`, 20), strike rhythm, amethyst resonance,
+  ripe glint (meters, 60 s posts cleared by their owners), millstone and blueprint-forge rites. QuestBars leases stay
+  only where the quest bar should vanish entirely (tutorial isle, islands, dungeons, Helios / Hush / World Eater).
+- **Drawing** (Items, `hud/HudSlots`, `HudText`, `HudPen`): cards = a quiet plate per bar (1..3 lines, wrapped to
+  even lines at up to 168 px, ellipsis only past three lines), the bar family's accent on the left, its icon, a thin
+  strip in the bar colour for its progress (none for hints); at most 2 cards (the scoreboard sidebar sits below).
+  Focus = frame 120 x 11 at 20 px under the screen middle, icon socket, fill / window / sweet spot / marker, time strip,
+  label with an ink shadow. Text is vanilla-font text inside the carrier title (any language and symbol), coloured from
+  the palette's chat row. Pack: `gen_carrier.py` (card plates, accents, the bar icons once more at ascent 0, focus
+  frame and marker; shader codes `(77, 64*state+palette, y)` cards, `(78, palette, y+128)` focus; the text shader now
+  looks at GUI y 1.5..100 because vanilla glyph tops sit at y 3). Same size rules as the rest of the HUD.
+- **Test rig**: `aetherion-ops/hud-stage/` (copy of mmo-t with its own shared folder and the camera client HudCam on
+  display :96, ports 25751/25752); a newcomer ticket in `shared/tutorial/<uuid>.yml` makes HudCam a tutorial player,
+  left clicks arrive (`xdotool click 1`), `/aehud demo` shows every card and focus kind.
+
 ## Mounts and the first horse (2026-11-29, PC session, branch `claude/mmor-mounts`)
 
 Robb (11-29): a mount system as a general prototype, bodies like the new pets but cheap; for the beta one or two

@@ -7,8 +7,8 @@ import org.bukkit.entity.Player;
  * compass and the focus element under the crosshair).
  *
  * <p>{@link HudTop} and {@link HudFocus} only keep what each player should see. Whether the pack can draw it, and
- * when it gets drawn, is the painter's: AetherionItems registers one. Without a painter (Items off, classic HUD,
- * spectators) both fall back to plain boss bars, so nothing a plugin reports is ever lost.
+ * when it gets drawn, is the painter's: AetherionItems registers one. Without a painter (Items off, classic HUD)
+ * both fall back to plain boss bars, so nothing a plugin reports is ever lost.
  */
 public final class HudCanvas {
 
