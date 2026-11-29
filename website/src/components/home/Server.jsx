@@ -63,7 +63,7 @@ export function ServerRow({ className = '' }) {
   return (
     <div className={`mp-list ${className}`}>
       <Row
-        icon={<img className="mp-icon" src={asset('brand/server-icon.png')} alt="" width="64" height="64" draggable="false" />}
+        icon={<img className="mp-icon" src={asset('brand/lullvane-server-icon.png')} alt="" width="64" height="64" draggable="false" />}
         name={SITE.name}
         motd1={copy.hero.motd1}
         motd2={copy.hero.motd2}
