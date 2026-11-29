@@ -168,6 +168,10 @@ public final class AetherionCore extends JavaPlugin {
             if (Bukkit.getPluginManager().isPluginEnabled("ProtocolLib")) {
                 de.aetherion.core.api.ParticleDiet.install(this, getConfig().getConfigurationSection("particles"),
                         getConfig().getBoolean("particles.diet", false));
+                // the recipe toast slid over the compass: recipes still go into the book, without it (Robb 11-29)
+                if (getConfig().getBoolean("hud.quiet-recipe-toasts", true)) {
+                    de.aetherion.core.api.RecipeToasts.install(this);
+                }
             }
         });
         Bukkit.getPluginManager().registerEvents(new ShutdownCountdown(this), this);

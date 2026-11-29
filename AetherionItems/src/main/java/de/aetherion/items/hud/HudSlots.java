@@ -24,8 +24,13 @@ import java.util.List;
  */
 final class HudSlots {
 
-    /** At most this many cards: under them sits the scoreboard sidebar. */
-    static final int MAX_CARDS = 2;
+    /** At most this many cards. */
+    static final int MAX_CARDS = 3;
+    /**
+     * Cards end above this row (px below the radar block's top): the scoreboard sidebar (title + 3 lines since
+     * 2026-11-29) starts below it from 720p at GUI 2 up to 1440p at GUI 4. A card that would cross it waits.
+     */
+    static final int CARD_FLOOR = 140;
     /** Text width of a card before it wraps (vanilla font px); wrapped lines are evened out, up to three. */
     static final int CARD_TEXT = 168;
     private static final int CARD_LINES = 3;
@@ -61,6 +66,9 @@ final class HudSlots {
             int iconW = icon == null ? 0 : icon.size() + 3;
             int width = 6 + iconW + textW + 5;
             int h = HudPen.CARD_H[n - 1];
+            if (y + h > CARD_FLOOR) {
+                break;
+            }
             int x0 = HudPen.RADAR_W - width;
 
             pen.at(x0).card(n, width, PanelPalette.card(state, y, PanelPalette.WHITE));
