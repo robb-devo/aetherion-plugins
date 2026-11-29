@@ -10,7 +10,7 @@ const dist = join(root, 'dist')
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const ssr = join(root, 'dist-ssr', 'entry-server.js')
 const { render, PAGES, metaFor } = await import(pathToFileURL(ssr).href)
-const ORIGIN = 'https://donnernet.de'
+const ORIGIN = 'https://lullvane.com'
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const url = (path, lang) => `${ORIGIN}${lang === 'de' ? `/de${path === '/' ? '/' : path}` : path}`

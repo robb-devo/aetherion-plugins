@@ -8,7 +8,7 @@ export default function Support() {
   const { copy } = useLang()
   const t = copy.support
   useEffect(() => {
-    document.title = `${copy.nav.support} · Aetherion`
+    document.title = `${copy.nav.support} · Lullvane`
   }, [copy.nav.support])
 
   return (

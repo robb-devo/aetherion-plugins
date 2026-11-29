@@ -6,7 +6,7 @@ export default function NotFound() {
   const { copy } = useLang()
   const t = copy.notFound
   useEffect(() => {
-    document.title = `${t.code} · Aetherion`
+    document.title = `${t.code} · Lullvane`
   }, [t.code])
   return (
     <main className="inner inner-center">

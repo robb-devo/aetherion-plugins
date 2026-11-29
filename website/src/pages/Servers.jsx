@@ -70,7 +70,7 @@ export default function Servers() {
   })
 
   useEffect(() => {
-    document.title = `${t.title} · Aetherion`
+    document.title = `${t.title} · Lullvane`
   }, [t.title])
 
   useEffect(() => {

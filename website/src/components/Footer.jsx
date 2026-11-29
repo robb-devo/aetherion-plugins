@@ -22,7 +22,7 @@ export default function Footer() {
         <div>
           <div className="flex items-center gap-2.5">
             <BrandImg className="h-8 w-8" />
-            <p className="font-display text-lg font-extrabold text-white">Aetherion</p>
+            <p className="font-display text-lg font-extrabold text-white">Lullvane</p>
           </div>
           <p className="mt-3 max-w-sm text-base leading-snug text-mist/75">{interpolate(copy.footer.blurb, SITE_VARS)}</p>
         </div>

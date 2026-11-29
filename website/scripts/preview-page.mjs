@@ -6,7 +6,7 @@ const file = process.argv[2]
 const html = readFileSync(file, 'utf8')
 const pick = (re) => [...html.matchAll(re)].map((m) => m[0])
 const out = [
-  '<title>Aetherion Preview</title>',
+  '<title>Lullvane Preview</title>',
   '<meta name="claude:viewport-fit-sides" content="cover">',
   '<meta name="color-scheme" content="dark">',
   ...pick(/<link rel="preload" as="font"[^>]*>/g),

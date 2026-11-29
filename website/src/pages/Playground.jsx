@@ -11,7 +11,7 @@ export default function Playground() {
   const { status } = useAuth()
   const signedIn = status === 'signed-in'
   useEffect(() => {
-    document.title = `${copy.nav.playground} · Aetherion`
+    document.title = `${copy.nav.playground} · Lullvane`
   }, [copy.nav.playground])
 
   const running = {
@@ -22,7 +22,7 @@ export default function Playground() {
     tier: 'rare',
     software: 'paper',
     version: '26.3',
-    address: 'play.donnernet.de',
+    address: 'play.lullvane.com',
     players: { online: 2, max: 8, names: [] },
   }
   const stopped = {
@@ -33,7 +33,7 @@ export default function Playground() {
     tier: 'legendary',
     software: 'fabric',
     version: '1.21.1',
-    address: 'play.donnernet.de',
+    address: 'play.lullvane.com',
     players: null,
   }
 

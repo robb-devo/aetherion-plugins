@@ -38,7 +38,7 @@ export default function CreateServer() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    document.title = `${t.title} · Aetherion`
+    document.title = `${t.title} · Lullvane`
   }, [t.title])
 
   useEffect(() => {
@@ -228,7 +228,7 @@ export default function CreateServer() {
                     <option key={item} value={item}>
                       {item}
                       {index === 0 ? ` (${t.latest})` : ''}
-                      {item === SITE.minecraft ? ' · Aetherion' : ''}
+                      {item === SITE.minecraft ? ' · Lullvane' : ''}
                     </option>
                   ))}
                 </select>

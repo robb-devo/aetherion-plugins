@@ -1,11 +1,11 @@
 export const SITE = {
-  name: 'Aetherion',
+  name: 'Lullvane',
   /** Public website. www is an alias; canonical is the apex. */
-  origin: 'https://donnernet.de',
-  canonical: 'https://donnernet.de/',
-  www: 'https://www.donnernet.de',
+  origin: 'https://lullvane.com',
+  canonical: 'https://lullvane.com/',
+  www: 'https://www.lullvane.com',
   /** Minecraft Java join address — not the website. Do not reuse for web DNS. */
-  ip: 'play.donnernet.de',
+  ip: 'play.lullvane.com',
   port: '25565',
   edition: 'Java',
   minecraft: '1.21.1',
