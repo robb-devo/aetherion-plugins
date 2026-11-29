@@ -1603,14 +1603,18 @@ public class PetEntity {
          * =====================================================
          */
 
+        // A pet put out for one player's lesson is tame enough to be met: it does not run from anybody, and it
+        // only ambles about its patch.
+        boolean calm = scripted && reservedCatcher != null;
+
         Player nearestPlayer =
-                getNearestPlayer(
+                calm ? null : getNearestPlayer(
                         WILD_FLEE_DISTANCE
                 );
 
 
         double speed =
-                WILD_SPEED;
+                calm ? WILD_SPEED * 0.35 : WILD_SPEED;
 
 
         if (nearestPlayer != null) {

@@ -68,7 +68,7 @@ final class BoosterGift implements Listener {
         }
         Holder holder = new Holder();
         Inventory inventory = Bukkit.createInventory(holder, 45, Component.text(
-                Txt.t(player, "Ansel's boosters: pick one", "Ansels Booster: such dir einen aus")));
+                Txt.t(player, "Pick one booster", "Wähle einen Booster")));
         holder.inventory = inventory;
         de.aetherion.items.model.BoosterType[] types = de.aetherion.items.model.BoosterType.values();
         boolean any = false;

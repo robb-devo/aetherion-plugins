@@ -655,7 +655,15 @@ public final class Director {
             case CRAFT_ARMOR -> s.a = armourOwned(p);
             case CATCH_PET -> spawnLessonPet(p, s);
             case DRILL_PARRY -> spawnGolem(p);
-            case BOSS -> isle.boss().begin(p, s);
+            case BOSS -> {
+                // nothing may hang in front of the fight: a card that was never clicked away goes now
+                try {
+                    de.aetherion.quests.talk.HudCards.dismiss(p);
+                } catch (LinkageError | RuntimeException ignored) {
+                    // no cards on this server
+                }
+                isle.boss().begin(p, s);
+            }
             case DEPART -> isle.scenes().depart(p, s);
             default -> {
             }

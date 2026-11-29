@@ -696,7 +696,9 @@ public class PetCatchListener implements Listener {
         }
 
         if (collection.getSize() == 1) {
-            player.sendMessage("§8  Open §d/pets §8to equip it.");
+            player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                    "§8  Open your §dJournal§8, then §dPets§8, to send it out.",
+                    "§8  Öffne dein §dJournal§8, dann §dPets§8, um es rauszuschicken."));
         }
 
         // Catches were only saved on quit before — a crash lost them.
