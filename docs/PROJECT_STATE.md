@@ -69,7 +69,14 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 16:13 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 16:51 CET)
+
+**Mounts and the first horse, 2026-11-29 16:44-16:51 CET (`main` `329c44aa`, section "Mounts and the first horse"):**
+12 jar swaps on the six mmo backends (hub and Pit untouched: they belong to the hub thread this round), each empty
+for a minute first, mmo-t first; boots clean. AetherMobs `2a302b1d` and Quests `a89e2801` on mmo-t/r/i/d/c/m. Checked
+on staging first (real client, bench, a test bot through forge and stable), then live `probe3.mjs live QaTut01
+--fresh`: no failure. Backup `backups/mounts-20261129-1643`, `staging/mounts-20261129-1643/rollback.sh --server
+<alias> | --all`.
 
 **Mainland after Morningbell, 2026-11-29 16:05-16:13 CET (`main` `e1293f91`, section "Mainland after Morningbell"):**
 15 jar swaps, one restart per backend, each empty for a minute first, mmo-t first, boots clean (only the known
