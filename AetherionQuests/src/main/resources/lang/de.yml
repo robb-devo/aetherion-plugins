@@ -209,6 +209,7 @@ ui:
     surveyor: "Surveyor · Blaupausen"
     stable: "Stall · Clucksworth"
     cinder: "Cinder · Borderlands"
+    whisperwood: "Whisperwood · wilde Pets"
     temper_shoes: "Temper · Hufeisen"
     vex: "Sergeant Vex · Borderlands"
   hint_note:
@@ -755,7 +756,8 @@ dialogs:
   lark_intro_grad:
     - "Lark. Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
     - "Auf Morningbell hast du schon eins gefangen? Gut. Hier draußen leben die wilden in ihren eigenen Ecken: Wald, Wiese, Küste."
-    - "Unter Journal › Charakter › Pets steht, wer wo lebt. Fang hier draußen §eein§f wildes, dann komm zu mir zurück."
+    - "Die reichste Ecke sind die §eWhisperwood Wilds§f, im Norden, westlich der Hauptstadt: tiefer Wald, Riesenpilze, der Lilienteich. Reite hin."
+    - "Fang §eein§f wildes, dann komm zu mir zurück. Unter Journal › Charakter › Pets steht, wer wo lebt."
   dock_whisper_intro:
     - "Hallo. Die Leute nennen mich Dock Whisper, weil ich mit dem Wasser rede. Manchmal antwortet es."
     - "Tackle am Pier bringt dir das Angeln bei. An seltenen Tagen leuchtet deine Schnur lila. Das ist ein Mythischer Wasserdrache, und nur du kannst ihn fangen."

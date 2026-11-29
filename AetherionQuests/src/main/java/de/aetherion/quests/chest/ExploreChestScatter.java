@@ -61,6 +61,9 @@ public final class ExploreChestScatter {
             new Spot("colosseum_road", COMMON, -226, 55, -108, BlockFace.SOUTH),
             new Spot("bloom_road", COMMON, -117, 59, -449, BlockFace.SOUTH),
             new Spot("crossing_road", COMMON, -248, 61, -295, BlockFace.EAST),
+            // 2026-11-29: the ride from the stable to the old shrine (Lark's first wild catch) had some 250 blocks with
+            // nothing beside the road between the crossing bridge and the shrine; this splits it, leaning on a rock.
+            new Spot("whisperwood_road", COMMON, -299, 61, -373, BlockFace.WEST),
             new Spot("vex_road", COMMON, 104, 58, 56, BlockFace.EAST),
 
             // Uncommon — a step off the road: a shore, a hollow, a library court, a ridge shelf.

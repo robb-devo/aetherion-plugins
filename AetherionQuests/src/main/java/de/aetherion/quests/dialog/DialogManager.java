@@ -439,9 +439,17 @@ public class DialogManager implements Listener {
             return;
         }
 
-        // Morningbell graduates caught their first pet with Wren: Lark sends them to a wild habitat instead.
+        // Morningbell graduates caught their first pet with Wren: Lark sends them to a wild habitat instead, the
+        // richest one (Whisperwood, eight painted habitats), and the soft arrow points there until they arrive.
         if ("lark_intro".equalsIgnoreCase(dialogId) && QuestStoryGate.tutorialDone(player, questManager)) {
             dialogId = "lark_intro_grad";
+            afterDialog(player, () -> {
+                if (de.aetherion.quests.util.QuestStoryGate.questCompleted(player, questManager, "pocket_zoo")) {
+                    return;
+                }
+                de.aetherion.quests.ui.QuestHint.showSpot(player, "whisperwood",
+                        de.aetherion.quests.lang.LangPack.ui(player, "hint_label.whisperwood", "Whisperwood · wild pets"));
+            });
         }
 
         String[] lines = cleanLines(de.aetherion.quests.lang.LangPack.dialogs(
@@ -2031,7 +2039,8 @@ public class DialogManager implements Listener {
             return new String[] {
                     "Lark. Pets are my thing. And that one's my parrot, not yours.",
                     "You caught one on Morningbell? Good. Out here the wild ones live in their own corners: woods, meadows, coast.",
-                    "Journal › Character › Pets says who lives where. Catch §eone§f wild one out here, then come back to me."
+                    "The richest corner is §eWhisperwood Wilds§f, up north, west of the Capital: deep woods, giant caps, Lily Lake. Ride up there.",
+                    "Catch §eone§f wild one, then come back to me. Journal › Character › Pets says who lives where."
             };
         }
 

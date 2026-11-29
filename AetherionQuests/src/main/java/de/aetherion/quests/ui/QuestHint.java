@@ -55,7 +55,9 @@ public final class QuestHint {
             // origin_to_forage: hub footprint 435..441, 54..56, -237..-231
             "forage_pad", new double[] {438.0, 55.0, -234.0},
             // origin_to_mining: hub footprint 20..24, 54, 304..306
-            "mine_pad", new double[] {22.5, 55.0, 305.5}
+            "mine_pad", new double[] {22.5, 55.0, 305.5},
+            // Whisperwood Wilds: the old shrine camp (district anchor), amid the richest pet habitats
+            "whisperwood", new double[] {-284.5, 69.0, -499.5}
     );
 
     private QuestHint() {

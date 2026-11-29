@@ -38,6 +38,10 @@ public final class MountChain {
     public static final String IRON = "craftsman_iron_pick_gift";
     public static final String SHOES = "temper_horseshoes";
     public static final String MOUNT = "stable_first_mount";
+    /** The horseshoe coins were paid (once; a lost pair that Temper forges again pays nothing). */
+    static final String SHOES_PAID = "temper_horseshoes_paid";
+    static final int SHOES_COINS = 100;
+    static final int MOUNT_COINS = 115;
     private static final int IRON_NEEDED = 16;
     private static final NamespacedKey SHOE_KEY = new NamespacedKey("aetherionquests", "horseshoes");
     private static final Set<UUID> FORGING = ConcurrentHashMap.newKeySet();
@@ -78,6 +82,11 @@ public final class MountChain {
         if (flag(player, SHOES) && !flag(player, MOUNT) && !hasShoes(player) && !FORGING.contains(player.getUniqueId())) {
             // forged, but the pair never arrived (left during the scene) or got lost: a new pair, no iron again
             give(player, horseshoes(player));
+            if (!flag(player, SHOES_PAID)) {
+                // left during the forging scene: the pair and its coins arrive now
+                mark(player, SHOES_PAID);
+                pay(player, SHOES_COINS);
+            }
             say(player, npc, "booster_tutor.shoes_again", "Lost them? Here, a fresh pair. The stable at Clucksworth is waiting.");
             pointStable(player);
             return true;
@@ -117,9 +126,29 @@ public final class MountChain {
 
     private static void handOverShoes(Player player, QuestNPC npc) {
         give(player, horseshoes(player));
+        if (!flag(player, SHOES_PAID)) {
+            mark(player, SHOES_PAID);
+            pay(player, SHOES_COINS);
+        }
         say(player, npc, "booster_tutor.shoes_done",
                 "There. Four shoes, your own iron. The stable at Clucksworth has a horse that has waited for these.");
         pointStable(player);
+    }
+
+    /**
+     * Coins for the steps of the new first hours (2026-11-29): the errands that were cut paid 365 coins together
+     * (forge_coal, first_hunt, farm_hand, gravel_ambition, sidewalk_survey), and coins open the talent slots. The
+     * horseshoes, the first horse and Cinder's hook pay them now, so the slots do not open later than before.
+     */
+    public static void pay(Player player, int coins) {
+        de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+        if (player == null || coins <= 0 || items == null || items.getCoins() == null) {
+            return;
+        }
+        items.getCoins().add(player, coins);
+        de.aetherion.core.api.ActionBarLane.show(player,
+                net.kyori.adventure.text.Component.text("§6+" + coins + " §fCoins"), 60, 5);
+        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.6f, 1.3f);
     }
 
     private static void pointStable(Player player) {
@@ -167,6 +196,7 @@ public final class MountChain {
         }
         mark(player, MOUNT);
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "aemount grant " + player.getName() + " steppe_horse");
+        pay(player, MOUNT_COINS);
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.9f, 1.0f);
         say(player, npc, "farmer.horse_yours", "Shoes fit. She's yours: a Steppe Horse, the quickest legs in Clucksworth.");
         say(player, npc, "farmer.horse_how", "Right-click the saddle and she comes. Step off and she trots home on her own.");
@@ -177,7 +207,8 @@ public final class MountChain {
                     german ? "Steppenpferd" : "Steppe Horse",
                     List.of(german ? "§7Rechtsklick auf den Sattel: sie kommt." : "§7Right-click the saddle: she comes.",
                             german ? "§7Absteigen: sie läuft heim." : "§7Step off: she trots home.",
-                            german ? "§7Ein Treffer im Kampf wirft dich ab." : "§7A hit in a fight throws you off."),
+                            german ? "§7Ein Treffer im Kampf wirft dich ab." : "§7A hit in a fight throws you off.",
+                            "§6+" + MOUNT_COINS + " §fCoins"),
                     List.of(new ItemStack(Material.SADDLE), new ItemStack(Material.IRON_NUGGET), new ItemStack(Material.IRON_SWORD)),
                     german ? "Als Nächstes: Sergeant Vex am Borderlands-Tor" : "Next: Sergeant Vex at the Borderlands gate",
                     "§6",

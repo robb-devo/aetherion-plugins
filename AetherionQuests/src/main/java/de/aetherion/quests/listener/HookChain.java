@@ -41,6 +41,7 @@ public final class HookChain {
     static final int SILK = 6;
     static final int BARB = 1;
     static final int IRON = 12;
+    static final int COINS = 150;
     private static final Set<UUID> TYING = ConcurrentHashMap.newKeySet();
 
     private HookChain() {
@@ -125,6 +126,7 @@ public final class HookChain {
     private static void handOver(Player player, QuestNPC npc, ItemManager items) {
         give(player, new CustomItem(items).createGrapplingHook());
         mark(player, DONE);
+        MountChain.pay(player, COINS);
         say(player, npc, "ash_scout.hook_done", "There. Right-click a ledge and it pulls you up. Sneak and it lets go.");
         say(player, npc, "ash_scout.hook_more", "Lose it and the Recipe Book knows my knot now. Same silk, same barb, same iron.");
         boolean german = LangPack.german(player);
@@ -134,7 +136,8 @@ public final class HookChain {
                     german ? "Von Cinder geknüpft" : "Tied by Cinder",
                     List.of(german ? "§7Rechtsklick auf eine Fläche: einhaken, hinziehen." : "§7Right-click a surface: latch and pull.",
                             german ? "§7Schleichen lässt los." : "§7Sneak lets go.",
-                            german ? "§7Mehr davon macht das Rezeptbuch." : "§7The Recipe Book makes more."),
+                            german ? "§7Mehr davon macht das Rezeptbuch." : "§7The Recipe Book makes more.",
+                            "§6+" + COINS + " §fCoins"),
                     List.of(new CustomItem(items).createGrapplingHook(), new CustomItem(items).createBorderlandSilk(),
                             new CustomItem(items).createRaiderBarb()),
                     german ? "Als Nächstes: der Rite Warden am Pulver-Altar" : "Next: the Rite Warden at the powder altar",
