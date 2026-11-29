@@ -161,6 +161,12 @@ final class IsleRules implements Listener {
                 if (start != null) {
                     event.setSpawnLocation(start);
                 }
+            } else {
+                // in the middle of the lessons: where they left, unless the island was rebuilt under their feet
+                Location free = surfaced(event.getSpawnLocation());
+                if (free != null) {
+                    event.setSpawnLocation(free);
+                }
             }
         } else if (plan == Plan.VISIT) {
             Location pier = pier();
@@ -168,6 +174,30 @@ final class IsleRules implements Listener {
                 event.setSpawnLocation(pier);
             }
         }
+    }
+
+    /**
+     * A spot that is inside the ground (a new island build raised the land there) moves straight up to the first
+     * place a player can stand; null when the spot is fine as it is.
+     */
+    private Location surfaced(Location at) {
+        if (at == null || at.getWorld() != isle.world()) {
+            return null;
+        }
+        Block feet = at.getBlock();
+        if (feet.isPassable() && feet.getRelative(0, 1, 0).isPassable()) {
+            return null;
+        }
+        int top = Math.min(at.getWorld().getMaxHeight() - 2, feet.getY() + 24);
+        for (int y = feet.getY() + 1; y <= top; y++) {
+            Block block = at.getWorld().getBlockAt(feet.getX(), y, feet.getZ());
+            if (block.isPassable() && block.getRelative(0, 1, 0).isPassable() && !block.getRelative(0, -1, 0).isPassable()) {
+                Location up = at.clone();
+                up.setY(y);
+                return up;
+            }
+        }
+        return isle.marks().at(isle.world(), "arrival");
     }
 
     /** The head of the pier, looking up the harbour road towards the village. */
