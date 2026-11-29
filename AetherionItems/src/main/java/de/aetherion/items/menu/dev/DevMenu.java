@@ -950,6 +950,17 @@ public class DevMenu {
             }
             return;
         }
+        if (action.equals("tutorial:reset")) {
+            // Morningbell takes newcomers only: the whole character goes, the lobby then sends them to the first bell
+            player.closeInventory();
+            AetherionItems plugin = AetherionItems.getInstance();
+            if (plugin == null) {
+                player.sendMessage("§cAetherionItems not loaded.");
+                return;
+            }
+            PlayerWipeService.wipe(plugin, player.getUniqueId(), player);
+            return;
+        }
         if (action.equals("quests:reset-all")) {
             player.closeInventory();
             if (!player.performCommand("aquest reset all")) {
@@ -962,7 +973,7 @@ public class DevMenu {
                     }
                     Object manager = quests.getClass().getMethod("getQuestManager").invoke(quests);
                     manager.getClass().getMethod("resetAllQuests", Player.class).invoke(manager, player);
-                    player.sendMessage("§eAll quests reset. Harbour onboarding is fresh.");
+                    player.sendMessage("§eAll quests reset.");
                 } catch (ReflectiveOperationException exception) {
                     player.sendMessage("§cQuest reset failed. Try §f/aquest reset all§c.");
                 }
@@ -3468,12 +3479,13 @@ public class DevMenu {
         if (target == null) {
             inventory.setItem(4, DevItems.glow(button(Material.LAVA_BUCKET, "§4§l☠ Full Player Wipe", "noop",
                     "§7Pick an online player.",
-                    "§7Wipes inventory, pads, skills, coins,",
-                    "§7quests, codex, recipes, pets, hub unlocks.",
+                    "§7Back to a brand-new character: items, skills,",
+                    "§7coins, quests, pets, isles, island, hub,",
+                    "§7Morningbell ticket and language.",
                     "§eOnline players are kicked after wipe.",
-                    "§aNo server restart.",
+                    "§aNo server restart. Next §fPlay §a→ Morningbell.",
                     "",
-                    "§6Special ranks are never touched.",
+                    "§6Ranks are never touched.",
                     "§8Pick → review → arm → confirm.")));
             drawPlayerPicker(inventory, "wipe-player:", "§cClick to review a wipe for this player.");
             return;
@@ -3497,7 +3509,11 @@ public class DevMenu {
                 "§c✖ §7Skills + loadout pads · storage",
                 "§c✖ §7Coins · shards · XP boosts",
                 "§c✖ §7Progress flags · codex · recipes · blueprints",
-                "§c✖ §7Quests · hub teleports · pets · colosseum",
+                "§c✖ §7Quests · NPC memory · hub · pets · colosseum",
+                "§c✖ §7Market listings · beta milestones",
+                "§c✖ §7Isle profiles · private island (this server)",
+                "§c✖ §7Character files on every backend + shared:",
+                "§7   ledger · Morningbell ticket · language",
                 "",
                 extra == null ? "§a✔ §7No special rank on file." : "§a✔ §7Kept: " + extra.display()
                         + " §8(special ranks are exempt)",
@@ -3832,7 +3848,7 @@ public class DevMenu {
     /** Destructive actions. Wherever their buttons live, a click lands in the confirm modal first. */
     static boolean requiresConfirm(String action) {
         return switch (action) {
-            case "skills:wipe", "quests:reset-all", "island:wipe", "testbot:stopall", "farmportal:rebuild",
+            case "skills:wipe", "tutorial:reset", "quests:reset-all", "island:wipe", "testbot:stopall", "farmportal:rebuild",
                  "farmisle:profile:reset", "farmisle:npcall:remove",
                  "fishisle:profile:reset", "fishisle:npcall:remove",
                  "mineisle:profile:reset", "mineisle:npcall:remove" -> true;
