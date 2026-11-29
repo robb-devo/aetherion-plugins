@@ -49,6 +49,8 @@ public final class HubGate {
     private static final double WAKE_RADIUS = 11.0;
     private static final TextColor RUNE_AWAKE = TextColor.color(0xF3D9FF);
     private static final Color RING_AWAKE = Color.fromRGB(0xFFD0F4);
+    /** the ring's twin shade, one step of green away: the eye cannot tell them apart (see {@link #tick}) */
+    private static final Color RING_TWIN = Color.fromRGB(0xFFD1F4);
     private static final float RUNE_S = 3.0f;
 
     private final AetherionPit plugin;
@@ -233,6 +235,14 @@ public final class HubGate {
             return;
         }
         step++;
+        // A client measures a text display's line once and keeps that width until the text changes. Whoever sees
+        // the gate before the server pack has loaded measures the ring glyph without its font, and the ring then
+        // hangs to the right of the gate for good (2026-11-29, Robb: the runes right, the circle off; before the
+        // gate was always awake it jumped into place when it woke and changed colour). Two shades no eye can tell
+        // apart, swapped every two seconds, make every client measure it again once its pack is in.
+        if (step % 4 == 0) {
+            HubVfx.recolor(ring, HubVfx.RING, (step / 4) % 2 == 0 ? RING_AWAKE : RING_TWIN);
+        }
         long now = System.currentTimeMillis();
         boolean greet = false;
         for (Player p : w.getPlayers()) {
