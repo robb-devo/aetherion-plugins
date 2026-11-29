@@ -187,22 +187,38 @@ def _pen(c, t):
     c.mark("sheep_fold", (x1 + x2) // 2, y + 1, (z1 + z2) // 2)
 
 
+WHITE = Mix([("calcite", 6), ("diorite", 1.0)], scale=2.0, seed=1407)
+
+
 def _mill(c):
-    """A tower mill: seven across at the foot, five above the shoulder, a boat cap, four sails to the south."""
-    wide, slim = round_cells(3.5), round_cells(2.5)
+    """A tower mill with a stage (a Galerieholländer): a stone foot, a whitewashed tower, a plank stage round it on
+    brackets with a rail, a boat cap with a tail pole to turn it into the wind, and four common sails facing south:
+    a stock, a lattice bar on each side, the cloth on the trailing side (two sails full, two reefed to the bars)."""
+    wide, slim, stage = round_cells(3.5), round_cells(2.5), round_cells(4.5)
     for (dx, dz) in wide:
         mix_set(c, dx, -1, dz, MILL)
         c.column_down(dx, -2, dz, "cobblestone", 10)
     for y in range(0, 5):
         for (dx, dz) in shell(wide):
             mix_set(c, dx, y, dz, MILL)
-    for (dx, dz) in wide:
-        if (dx, dz) not in slim:
-            c.set(dx, 5, dz, "cobblestone_slab[type=bottom]" if (dx + dz) % 2 else "stone_brick_slab[type=bottom]")
     for y in range(5, 10):
         for (dx, dz) in shell(slim):
-            mix_set(c, dx, y, dz, MILL)
-    # floors, a ladder, the door to the east, windows
+            mix_set(c, dx, y, dz, WHITE)
+    # the stage, its rail and the brackets under its outer ring
+    for (dx, dz) in stage:
+        if (dx, dz) not in slim:
+            c.set(dx, 5, dz, "spruce_planks" if (dx, dz) in wide else "spruce_slab[type=top]")
+    for (dx, dz) in shell(stage):
+        c.set(dx, 6, dz, "spruce_fence")
+    for (dx, dz) in stage:
+        if (dx, dz) in wide or (dx + dz) % 2:
+            continue
+        if abs(dx) >= abs(dz):
+            f = "west" if dx > 0 else "east"
+        else:
+            f = "north" if dz > 0 else "south"
+        c.set(dx, 4, dz, stair("spruce", f, top=True))
+    # floors, a ladder, the doors (the ground to the east, the stage to the east too), windows
     for (dx, dz) in wide - shell(wide):
         if (dx, dz) != (-2, 0):
             c.set(dx, 4, dz, "spruce_planks")
@@ -212,32 +228,44 @@ def _mill(c):
         c.set(3, y, 0, "air")
     c.set(3, 0, 0, "spruce_door[facing=west,half=lower,hinge=left,open=false]")
     c.set(3, 1, 0, "spruce_door[facing=west,half=upper,hinge=left,open=false]")
-    c.set(0, 2, -3, "glass_pane")
-    c.set(0, 7, -2, "glass_pane")
-    c.set(-2, 7, 0, "glass_pane")
+    c.set(3, 2, 0, "stripped_spruce_log[axis=z]")
+    c.set(2, 6, 0, "spruce_door[facing=west,half=lower,hinge=right,open=false]")
+    c.set(2, 7, 0, "spruce_door[facing=west,half=upper,hinge=right,open=false]")
+    for (dx, y, dz) in ((0, 2, -3), (-3, 2, 0), (0, 7, -2), (-2, 7, 0), (0, 8, 2)):
+        c.set(dx, y, dz, "glass_pane")
     c.set(0, 0, 0, "smooth_stone_slab[type=bottom]")              # the stones
     c.set(0, 3, 1, "lantern[hanging=true]")
     c.set(1, 0, -2, "barrel[facing=up]")
+
     # the cap, its ridge along the windshaft
     def fill(x, y, z):
         return "spruce_planks"
     gable_roof(c, -2, -2, 2, 2, 10, CAP, ridge_axis="z", overhang=0, gable_fill=fill)
-    # the windshaft and the sails: a cross of four stocks, each with its cloth on the trailing side
-    c.set(0, 10, 3, "stripped_dark_oak_log[axis=z]")
-    c.set(0, 10, 4, "stripped_dark_oak_log[axis=z]")
-    z = 4
-    for k in range(1, 8):
-        c.set(0, 10 + k, z, "stripped_spruce_log[axis=y]")
-        c.set(0, 10 - k, z, "stripped_spruce_log[axis=y]")
-        c.set(k, 10, z, "stripped_spruce_log[axis=x]")
-        c.set(-k, 10, z, "stripped_spruce_log[axis=x]")
-        if k >= 2:
-            c.set(1, 10 + k, z, "white_wool")
-            c.set(-1, 10 - k, z, "white_wool")
-            c.set(k, 9, z, "white_wool")
-            c.set(-k, 11, z, "white_wool")
-    # sacks and a cart by the door
+    # the windshaft out of the cap's south gable, the hub, and the four sails in the plane z = 6
+    for z in range(2, 6):
+        c.set(0, 11, z, "stripped_dark_oak_log[axis=z]")
+    c.set(0, 11, 6, "dark_oak_wood")
+    for (dirx, diry, reefed) in ((0, 1, False), (1, 0, True), (0, -1, False), (-1, 0, True)):
+        tx, ty = diry, -dirx                                       # the trailing side
+        axis = "y" if diry else "x"
+        for k in range(1, 9):
+            x, y = dirx * k, 11 + diry * k
+            c.set(x, y, 6, "stripped_dark_oak_log[axis=%s]" % axis)
+            if k < 2:
+                continue
+            c.set(x - tx, y - ty, 6, "spruce_fence")              # the leading bar
+            for j in (1, 2):
+                if not reefed:
+                    c.set(x + tx * j, y + ty * j, 6, "white_wool")
+                elif k % 2 == 0 or k == 8:
+                    c.set(x + tx * j, y + ty * j, 6, "spruce_fence")  # bare lattice
+            c.set(x + tx * 3, y + ty * 3, 6, "spruce_fence")      # the outer bar
+    # the tail pole that turns the cap, down to a post on the ground behind the mill
+    c.line(0, 10, -3, 0, 3, -8, "dark_oak_fence")
+    c.column_down(0, 2, -8, "dark_oak_fence", 8)
+    # sacks and barrels by the door
     c.set(4, 0, 2, "hay_block[axis=y]")
+    c.set(5, 0, 2, "hay_block[axis=x]")
     c.set(4, 0, -2, "barrel[facing=up]")
     c.set(5, 0, -2, "barrel[facing=up]")
     c.set(4, 1, -2, "barrel[facing=up]")

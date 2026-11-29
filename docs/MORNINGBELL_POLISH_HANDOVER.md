@@ -19,7 +19,7 @@ Sources of the task: project files `audit/NEXT_TUTORIAL_POLISH_ROBB_2026-11-28.m
 | No vanilla particles, mmo-r ground arrows | Done on the isle and in the pet plugin | Core `Vfx`, `GroundArrows`, Items `DisplayVfx` |
 | Only one booster | Done | `isle/BoosterGift.java` |
 | Stairs that end nowhere, no bridge | Done: steps reach the trail, footbridges, ring no longer on a cliff | `tools/isle/site_bell.py`, `paths.py`, `site_yard.py` |
-| Generic buildings | **Open** | `tools/isle/site_*.py` |
+| Generic buildings | Done for the plain ones: the wreck on the Flat, the windmill, the keeper's cot | `tools/isle/site_flat.py`, `site_farm.py`, `site_light.py` |
 | Players run off at the start | Done: goal card, Tolly calls, arrows back, put back at 46 blocks | `Director.landed`, `strayedFromBell` |
 | Island stays visitable, dodge did not work | Done: free visit with the own character; the dodge was creative mode | `IsleRules.plan`, `Director.visit` |
 | Pop-ups must not grow with the GUI scale | Cards never did (world space). Titles shortened, one tip. Menus cannot be helped from the server. **Open**: about forty too-wide titles in other plugins | see PROJECT_STATE |
@@ -28,8 +28,8 @@ Sources of the task: project files `audit/NEXT_TUTORIAL_POLISH_ROBB_2026-11-28.m
 
 ## Open, in the order I would take it
 
-1. Building quality pass on the isle (Robb: some buildings are amazing, some generic). World only: change
-   `tools/isle`, build, swap the `morningbell` folder on mmo-t while it is stopped, keep `isle.json` in step.
+1. More places if Robb names them (world only: change `tools/isle`, build, swap the region files, data pack and
+   `isle.json` on mmo-t while it is stopped; keep the world's `aetherion-armor` data pack).
 2. Titles network-wide: `title_audit.py`-style scan (literal titles wider than 427 GUI px at four times the scale,
    subtitles at two times). About forty hits; shorten them or move the long half into the subtitle.
 3. Lobby `/tutorial`: still the replay with empty pockets (Pit `TutorialGate`). A free visit from the lobby would

@@ -875,6 +875,13 @@ Robb's list after his first play-through and the friends' test (project files `a
   four-block cliff), Hob's field, Wren's bench and meadow, ten wild-pet spots. `check_cast.py` now runs inside
   `isle.py`: every person is settled on solid, free ground facing the open side (`settle`), the trail is checked
   for drops and water, and a build with a problem is refused unless `--force`. 98 marks.
+- **Buildings, second pass** (after a look at all 16 places in the client, same day): the Flat got its story, a
+  cog driven ashore outside the weir (stern on the sand, bow down in the shallows, heeled over so the deck faces
+  the arena, broken deck, a hole that shows the ribs, the snapped mast; its top, the yard and the torn striped sail
+  on the beach, cargo at the tide line) and weathered sea stacks; the small boat ribs inside the ring are gone, so
+  the fight has the whole ring. The windmill is a tower mill with a stage on brackets, a whitewashed upper tower,
+  a tail pole and four lattice sails (two with cloth, two reefed). The keeper's cot is wider, with a store, his
+  upturned boat on trestles and crab pots; a red flag flies on the lighthouse gallery. Marks and trail unchanged.
 - **GUI scale**: the cards and the talk bubbles are drawn in the world in front of the eye, so their size does not
   depend on the GUI scale (it depends on the field of view). Chest menus, titles, the bars and tooltips are the
   client's GUI and grow with it: with the default "Auto" a six-row page fills the screen top to bottom (the
@@ -895,8 +902,7 @@ Robb's list after his first play-through and the friends' test (project files `a
 - **Live since 2026-11-29 06:45 CET** (see "Live plugin builds"). A player who was in the middle of the lessons
   when the island was rebuilt comes back where they left; where the new build raised the land, they come back on
   the surface above (`IsleRules.surfaced`).
-- **Open**: a quality pass over the plainer buildings; Helm still does not list mmo-t; fights stay private; the
-  title audit above; German pet texts.
+- **Open**: Helm still does not list mmo-t; fights stay private; the title audit above; German pet texts.
 
 ## Pet bodies 2.0: every pet a modelled creature (2026-11-29, PC session)
 
