@@ -229,10 +229,14 @@ public final class HubEvents implements Listener {
 
     // ------------------------------------------------------------------ the sky ship
 
-    /** An elven ship sails a wide arc around the west of the island, right through the sunset. */
+    /**
+     * An elven ship sails an arc around the west of the island, right through the sunset the spawn looks into.
+     * Since 2026-11-29 a good deal closer and lower (Robb: "more wow"): the same four displays, updated twice a
+     * second with interpolation, so the cost stays what it was.
+     */
     private final class SkyShip implements SkyEvent {
-        private static final float S = 10.0f;
-        private static final double RADIUS = 80;
+        private static final float S = 11.0f;
+        private static final double RADIUS = 72;
         private static final int LIFE = 20 * 84;
         private final double a0;
         private final double a1;
@@ -252,8 +256,8 @@ public final class HubEvents implements Listener {
 
         private Vector at(double u) {
             double a = a0 + (a1 - a0) * u;
-            double r = RADIUS + 10 * Math.sin(Math.PI * u);
-            return new Vector(centre.getX() + Math.cos(a) * r, centre.getY() + 26 + 8 * Math.sin(Math.PI * u) + 0.8 * Math.sin(u * 40),
+            double r = RADIUS + 8 * Math.sin(Math.PI * u);
+            return new Vector(centre.getX() + Math.cos(a) * r, centre.getY() + 22 + 6 * Math.sin(Math.PI * u) + 0.8 * Math.sin(u * 40),
                     centre.getZ() + Math.sin(a) * r);
         }
 
@@ -317,9 +321,13 @@ public final class HubEvents implements Listener {
 
     // ------------------------------------------------------------------ the dragon
 
-    /** A long eastern dragon winds once around the island, dips low over the plaza and climbs away into the sun. */
+    /**
+     * A long eastern dragon winds once around the island, dips low over the plaza and climbs away into the sun.
+     * Since 2026-11-29 a little bigger and right over the spawn (about sixteen blocks up): the same eighteen
+     * displays as before.
+     */
     private final class Dragon implements SkyEvent {
-        private static final float S = 4.6f;
+        private static final float S = 5.2f;
         /** a little less than a segment is long: the segments overlap, so the body has no gaps in a bend */
         private static final double SEG = 16.0 / 16.0 * S * 0.82;
         private static final int SEGMENTS = 18;
@@ -336,7 +344,7 @@ public final class HubEvents implements Listener {
             double m = mirror ? -1 : 1;
             double[][] way = {
                     {70, 78, -125}, {15, 52, -92}, {-52, 38, -62}, {-84, 32, 0}, {-60, 28, 56}, {0, 26, 72},
-                    {46, 24, 34}, {24, 21, -2}, {-18, 36, -22}, {-66, 62, -12}, {-128, 96, 0}};
+                    {46, 24, 34}, {28, 15, 5}, {-18, 34, -22}, {-66, 62, -12}, {-128, 96, 0}};
             List<Vector> pts = new ArrayList<>();
             for (double[] p : way) {
                 pts.add(new Vector(cx + p[0], cy + p[1], cz + p[2] * m));
