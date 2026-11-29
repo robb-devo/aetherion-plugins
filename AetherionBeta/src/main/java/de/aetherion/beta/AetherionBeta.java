@@ -54,6 +54,22 @@ public final class AetherionBeta extends JavaPlugin {
         }
     }
 
+    /**
+     * The checklist's language: its own choice, else the network's (asked once on the hub, 2026-11-29), else null,
+     * and the checklist asks.
+     */
+    public BetaLang langOf(org.bukkit.entity.Player player) {
+        de.aetherion.beta.data.BetaPlayerData data = store().get(player.getUniqueId());
+        if (data.lang() == null) {
+            BetaLang network = BetaLang.parse(de.aetherion.core.network.NetworkLang.get(player.getUniqueId()));
+            if (network != null) {
+                data.setLang(network);
+                store().save(data);
+            }
+        }
+        return data.lang();
+    }
+
     public BetaStore store() {
         return store;
     }

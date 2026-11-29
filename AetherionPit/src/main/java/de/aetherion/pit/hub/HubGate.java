@@ -34,9 +34,10 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The moon gate to Aetherion, the hub's main attraction (round 5, 2026-11-28): a ring of runes (the letters of
- * its name) circles the gate inside a thin band of light, motes drift into it, its name stands on the lintel. When
- * somebody comes close the gate wakes up: the runes turn faster and glow brighter. All of it is drawn with the
- * network's display effects, no particles.
+ * its name) circles the gate inside a thin band of light, motes drift into it, its name stands on the lintel.
+ * Since 2026-11-29 it is always awake (Robb: from afar it looked off and asleep, and woke with a jump only when
+ * somebody stood in front of it): the runes turn and glow brightly for everybody at any distance; coming close only
+ * adds the chime and a wave of light. All of it is drawn with the network's display effects, no particles.
  *
  * <p>Read from the {@code portals.aetherion} box; the runes sit on the side the hub spawn is on.
  */
@@ -46,9 +47,7 @@ public final class HubGate {
     private static final Key RUNES = Key.key("minecraft", "alt");
     private static final String WORD = "lullvane";
     private static final double WAKE_RADIUS = 11.0;
-    private static final TextColor RUNE_REST = TextColor.color(0xB98AF0);
     private static final TextColor RUNE_AWAKE = TextColor.color(0xF3D9FF);
-    private static final Color RING_REST = Color.fromRGB(0xB07AE0);
     private static final Color RING_AWAKE = Color.fromRGB(0xFFD0F4);
     private static final float RUNE_S = 3.0f;
 
@@ -61,7 +60,9 @@ public final class HubGate {
     private TextDisplay ring;
     private TextDisplay title;
     private float angle;
-    private boolean awake;
+    /** always true since 2026-11-29: the gate no longer sleeps when nobody stands in front of it */
+    private boolean awake = true;
+    private long lastWave;
     private int step;
     private final Map<UUID, Long> greeted = new HashMap<>();
 
@@ -162,12 +163,12 @@ public final class HubGate {
             return;
         }
         World w = centre.getWorld();
-        ring = vfx.hold(centre, HubVfx.RING, RING_REST, Display.Billboard.FIXED, ringAt(radius + 0.55f, 0f), 1.4f);
+        ring = vfx.hold(centre, HubVfx.RING, RING_AWAKE, Display.Billboard.FIXED, ringAt(radius + 0.55f, 0f), 2.0f);
         if (ring == null) {
             return;
         }
         ring.addScoreboardTag(TAG);
-        ring.setTextOpacity((byte) 110);
+        ring.setTextOpacity((byte) 190);
         for (int i = 0; i < WORD.length(); i++) {
             float a = (float) (i * Math.PI * 2 / WORD.length());
             String ch = String.valueOf(WORD.charAt(i));
@@ -175,14 +176,14 @@ public final class HubGate {
             runes.add(w.spawn(centre, TextDisplay.class, d -> {
                 d.setPersistent(false);
                 d.addScoreboardTag(TAG);
-                d.text(Component.text(ch).font(RUNES).color(RUNE_REST));
+                d.text(Component.text(ch).font(RUNES).color(RUNE_AWAKE));
                 d.setBillboard(Display.Billboard.FIXED);
                 d.setShadowed(false);
                 d.setSeeThrough(false);
                 d.setDefaultBackground(false);
                 d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
                 d.setBrightness(new Display.Brightness(15, 15));
-                d.setViewRange(1.4f);
+                d.setViewRange(2.0f);
                 d.setTransformation(at);
             }));
         }
@@ -199,12 +200,12 @@ public final class HubGate {
             d.setDefaultBackground(false);
             d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
             d.setBrightness(new Display.Brightness(15, 15));
-            d.setViewRange(1.6f);
+            d.setViewRange(2.0f);
             float s = 2.3f;
             d.setTransformation(new Transformation(new Vector3f(), plane(0f), new Vector3f(s, s, s), new Quaternionf()));
         });
         angle = 0f;
-        awake = false;
+        awake = true;
     }
 
     public void remove() {
@@ -232,32 +233,25 @@ public final class HubGate {
             return;
         }
         step++;
-        boolean near = false;
         long now = System.currentTimeMillis();
+        boolean greet = false;
         for (Player p : w.getPlayers()) {
             if (p.getLocation().distanceSquared(centre) < WAKE_RADIUS * WAKE_RADIUS) {
-                near = true;
                 Long last = greeted.get(p.getUniqueId());
                 if (last == null || now - last > 25_000L) {
+                    // somebody steps up to it: a chime and a wave of light (the gate itself is always awake)
                     p.playSound(centre, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7f, 0.6f);
                     p.playSound(centre, Sound.BLOCK_BEACON_AMBIENT, 0.5f, 1.6f);
+                    greet = true;
                 }
                 greeted.put(p.getUniqueId(), now);
             }
         }
-        if (near != awake) {
-            awake = near;
-            for (int i = 0; i < runes.size(); i++) {
-                runes.get(i).text(Component.text(String.valueOf(WORD.charAt(i))).font(RUNES).color(awake ? RUNE_AWAKE : RUNE_REST));
-            }
-            HubVfx.recolor(ring, HubVfx.RING, awake ? RING_AWAKE : RING_REST);
-            ring.setTextOpacity((byte) (awake ? 190 : 110));
-            if (awake) {
-                Vfx.wave(centre.clone().add(0, -radius + 0.9, 0), HubFx.AETHER_PINK, 2.6, 16);
-            }
+        if (greet && now - lastWave > 4_000L) {
+            lastWave = now;
+            Vfx.wave(centre.clone().add(0, -radius + 0.9, 0), HubFx.AETHER_PINK, 2.6, 16);
         }
-        // a slow turn; twice as fast while somebody stands in front of it
-        angle += awake ? 0.2f : 0.09f;
+        angle += 0.2f;
         float breath = 1f + 0.015f * (float) Math.sin(step * 0.35);
         for (int i = 0; i < runes.size(); i++) {
             float a = angle + (float) (i * Math.PI * 2 / runes.size());

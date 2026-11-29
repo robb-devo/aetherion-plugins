@@ -45,8 +45,18 @@ public class PlayerJoinListener implements Listener {
             questManager.backfillAetherXp(player);
 
             // First join: tiny language picker (quests/hints only) → HarbourArrival after the pick.
+            // Since 2026-11-29 the network asks once on the hub; where its answer arrives here for the first time,
+            // what used to follow the pick follows the arrival.
+            boolean hadOwn = plugin.getPlayerQuestStorage() != null
+                    && plugin.getPlayerQuestStorage().hasLanguageChoice(player.getUniqueId());
             if (!de.aetherion.quests.lang.PlayerLang.hasChosen(player)) {
                 de.aetherion.quests.lang.LangMenu.openIfNeeded(player);
+            } else if (!hadOwn) {
+                plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                    if (player.isOnline()) {
+                        de.aetherion.quests.ui.OpeningOrbit.playAfterLanguagePick(player);
+                    }
+                }, 12L);
             } else {
                 nudgeIfEgonWaiting(player, plugin);
                 // Mid-orientation with nothing tracked (relog / restart wiped the soft arrow): put it back.

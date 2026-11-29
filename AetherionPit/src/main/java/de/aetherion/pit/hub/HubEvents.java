@@ -120,13 +120,16 @@ public final class HubEvents implements Listener {
         if (enabled && current == null && nextAt - now > 20L * 22) {
             nextAt = now + 20L * 18;
         }
+        if (enabled) {
+            warmLifts();
+        }
     }
 
     public boolean start(String id) {
         end();
         SkyEvent e = switch (id.toLowerCase(Locale.ROOT)) {
-            case "ship" -> new SkyShip();
-            case "dragon" -> new Dragon();
+            case "ship" -> new SkyShip(ThreadLocalRandom.current().nextBoolean());
+            case "dragon" -> new Dragon(ThreadLocalRandom.current().nextBoolean());
             case "lanterns" -> new Lanterns();
             case "stars" -> new Stars();
             default -> null;
@@ -164,6 +167,188 @@ public final class HubEvents implements Listener {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ keeping the sky clear of the island
+
+    /**
+     * Raises a way through the sky wherever the island stands in it (2026-11-29, Robb: "the dragon flew right
+     * through the big arch"): every point keeps {@code clear} blocks over the highest block within {@code radius}
+     * of it (the heightmap of loaded chunks: trees, roofs, the arch), and the rise starts {@code spread} points
+     * before the obstacle and eases out after it, so whatever flies there climbs over instead of jumping.
+     * Each column is read once. Returns the highest lift.
+     */
+    private final java.util.Map<String, double[]> lifts = new java.util.HashMap<>();
+    private boolean warming;
+    /** where the last checked dragon climbed most, for {@code /pit event check} */
+    private String lastClimb = "";
+
+    /**
+     * The lift of every point of a way (see {@link #clearOfBuildings}), worked out once per variant and kept: the
+     * island's buildings only change when staff build, and {@code /pit event check} reads them again.
+     */
+    private double[] liftsFor(String key, List<Vector> way, double radius, double clear, int spread) {
+        double[] done = lifts.get(key);
+        if (done != null && done.length == way.size()) {
+            return done;
+        }
+        List<Vector> copy = new ArrayList<>();
+        for (Vector v : way) {
+            copy.add(v.clone());
+        }
+        clearOfBuildings(copy, radius, clear, spread);
+        double[] up = new double[way.size()];
+        for (int i = 0; i < up.length; i++) {
+            up[i] = copy.get(i).getY() - way.get(i).getY();
+        }
+        lifts.put(key, up);
+        return up;
+    }
+
+    private double clearOfBuildings(List<Vector> way, double radius, double clear, int spread) {
+        int n = way.size();
+        double[] need = new double[n];
+        Tops tops = new Tops(way, radius);
+        for (int i = 0; i < n; i++) {
+            Vector p = way.get(i);
+            int top = topAround(p.getX(), p.getZ(), radius, tops);
+            if (top != Integer.MIN_VALUE) {
+                need[i] = Math.max(0.0, top + 1 + clear - p.getY());
+            }
+        }
+        double most = 0;
+        double[] lift = new double[n];
+        for (int i = 0; i < n; i++) {
+            for (int j = Math.max(0, i - spread); j <= Math.min(n - 1, i + spread); j++) {
+                if (need[j] > 0) {
+                    double d = Math.abs(i - j) / (double) (spread + 1);
+                    lift[i] = Math.max(lift[i], need[j] * (0.5 + 0.5 * Math.cos(Math.PI * d)));
+                }
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            if (lift[i] > 0) {
+                way.get(i).setY(way.get(i).getY() + lift[i]);
+                most = Math.max(most, lift[i]);
+            }
+        }
+        return most;
+    }
+
+    /** the highest block within {@code radius} of x/z (loaded chunks only); MIN_VALUE where there is nothing */
+    private int topAround(double x, double z, double radius, Tops tops) {
+        int top = Integer.MIN_VALUE;
+        int r = (int) Math.ceil(radius);
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        double rr = radius * radius;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > rr) {
+                    continue;
+                }
+                int y = tops.at(bx + dx, bz + dz);
+                if (y > top) {
+                    top = y;
+                }
+            }
+        }
+        return top;
+    }
+
+    /** the island's column tops around a way, each column read once from the heightmap (empty = MIN_VALUE) */
+    private final class Tops {
+        private static final int UNREAD = Integer.MIN_VALUE + 1;
+        private final int x0;
+        private final int z0;
+        private final int w;
+        private final int h;
+        private final int[] cells;
+        private final int floor = world.getMinHeight();
+
+        Tops(List<Vector> way, double radius) {
+            double minX = Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+            for (Vector v : way) {
+                minX = Math.min(minX, v.getX());
+                maxX = Math.max(maxX, v.getX());
+                minZ = Math.min(minZ, v.getZ());
+                maxZ = Math.max(maxZ, v.getZ());
+            }
+            int r = (int) Math.ceil(radius) + 1;
+            x0 = (int) Math.floor(minX) - r;
+            z0 = (int) Math.floor(minZ) - r;
+            w = (int) Math.floor(maxX) + r - x0 + 1;
+            h = (int) Math.floor(maxZ) + r - z0 + 1;
+            cells = new int[Math.max(1, w * h)];
+            java.util.Arrays.fill(cells, UNREAD);
+        }
+
+        int at(int x, int z) {
+            int i = (x - x0) * h + (z - z0);
+            if (x < x0 || z < z0 || x >= x0 + w || z >= z0 + h) {
+                return Integer.MIN_VALUE;
+            }
+            int y = cells[i];
+            if (y == UNREAD) {
+                y = Integer.MIN_VALUE;
+                if (world.isChunkLoaded(x >> 4, z >> 4)) {
+                    int top = world.getHighestBlockYAt(x, z);
+                    if (top > floor) {
+                        y = top;
+                    }
+                }
+                cells[i] = y;
+            }
+            return y;
+        }
+    }
+
+    /**
+     * Works the four ways out ahead of time, one a tick, a while after somebody arrived (the island around the
+     * spawn is loaded then), so no event has to read the island when it starts.
+     */
+    private void warmLifts() {
+        if (warming || lifts.size() >= 4 || world == null || world.getPlayers().isEmpty()) {
+            return;
+        }
+        warming = true;
+        Runnable[] steps = {
+                () -> new SkyShip(false), () -> new SkyShip(true), () -> new Dragon(false), () -> new Dragon(true)};
+        for (int i = 0; i < steps.length; i++) {
+            Runnable step = steps[i];
+            boolean last = i == steps.length - 1;
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                try {
+                    if (!world.getPlayers().isEmpty()) {
+                        step.run();
+                    }
+                } catch (RuntimeException ex) {
+                    plugin.getLogger().warning("Sky events: could not read the island: " + ex);
+                } finally {
+                    if (last) {
+                        warming = false;
+                    }
+                }
+            }, 20L * 12 + i * 3L);
+        }
+    }
+
+    /** {@code /pit event check}: how far each way of the ship and the dragon climbs over the island right now */
+    public String clearanceReport() {
+        if (world == null) {
+            return "no hub world";
+        }
+        lifts.clear();
+        long t0 = System.nanoTime();
+        SkyShip s0 = new SkyShip(false), s1 = new SkyShip(true);
+        Dragon d0 = new Dragon(false);
+        String where0 = lastClimb;
+        Dragon d1 = new Dragon(true);
+        String where1 = lastClimb;
+        double ms = (System.nanoTime() - t0) / 1e6;
+        Location spawn = plugin.safeZone().spawn();
+        return String.format(Locale.ROOT, "ship lifts %.1f / %.1f; dragon lifts %.1f (%s, over the spawn at y %.0f) / "
+                        + "%.1f (%s, over the spawn at y %.0f) blocks (%.1f ms for all four, then kept)",
+                s0.maxLift, s1.maxLift, d0.maxLift, where0, d0.overSpawn(spawn), d1.maxLift, where1, d1.overSpawn(spawn), ms);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -242,6 +427,10 @@ public final class HubEvents implements Listener {
         private static final float S = 13.0f;
         private static final double RADIUS = 68;
         private static final int LIFE = 20 * 84;
+        /** samples along the way for the lift over the island (one every two fifths of a second) */
+        private static final int LIFT_N = 200;
+        private final double[] lift = new double[LIFT_N + 1];
+        private final double maxLift;
         /** cloud puffs in the wake: one a second, each lives ten seconds, then it is used again */
         private static final int WAKE = 10;
         private static final int WAKE_LIFE = 20 * 10;
@@ -257,18 +446,37 @@ public final class HubEvents implements Listener {
         private boolean hornA;
         private boolean hornB;
 
-        SkyShip() {
+        SkyShip(boolean southward) {
             // angles on the x/z plane: 0 = east, 90 = south, 180 = west, 270 = north
-            boolean southward = ThreadLocalRandom.current().nextBoolean();
             a0 = Math.toRadians(southward ? 262 : 98);
             a1 = Math.toRadians(southward ? 98 : 262);
+            // nothing of the island may reach into it: hull, wings and the crystals under the keel (about twenty
+            // blocks around its middle, thirteen below it)
+            List<Vector> way = new ArrayList<>();
+            for (int i = 0; i <= LIFT_N; i++) {
+                way.add(circle(i / (double) LIFT_N));
+            }
+            double[] up = liftsFor("ship-" + southward, way, 20.0, 13.0, 10);
+            double most = 0;
+            for (int i = 0; i <= LIFT_N; i++) {
+                lift[i] = up[i];
+                most = Math.max(most, up[i]);
+            }
+            maxLift = most;
         }
 
-        private Vector at(double u) {
+        private Vector circle(double u) {
             double a = a0 + (a1 - a0) * u;
             double r = RADIUS + 8 * Math.sin(Math.PI * u);
             return new Vector(centre.getX() + Math.cos(a) * r, centre.getY() + 40 + 6 * Math.sin(Math.PI * u) + 0.8 * Math.sin(u * 40),
                     centre.getZ() + Math.sin(a) * r);
+        }
+
+        private Vector at(double u) {
+            double f = Math.max(0.0, Math.min(1.0, u)) * LIFT_N;
+            int i = Math.min(LIFT_N - 1, (int) f);
+            double up = lift[i] + (lift[i + 1] - lift[i]) * (f - i);
+            return circle(u).add(new Vector(0, up, 0));
         }
 
         @Override
@@ -377,11 +585,11 @@ public final class HubEvents implements Listener {
         private final double total;
         private final ItemDisplay[] parts = new ItemDisplay[SEGMENTS];
         private ItemDisplay pearl;
+        private final double maxLift;
         private boolean roared;
 
-        Dragon() {
+        Dragon(boolean mirror) {
             double cx = centre.getX(), cy = centre.getY(), cz = centre.getZ();
-            boolean mirror = ThreadLocalRandom.current().nextBoolean();
             double m = mirror ? -1 : 1;
             double[][] way = {
                     {70, 78, -125}, {15, 52, -92}, {-52, 38, -62}, {-84, 32, 0}, {-60, 28, 56}, {0, 26, 72},
@@ -391,20 +599,58 @@ public final class HubEvents implements Listener {
                 pts.add(new Vector(cx + p[0], cy + p[1], cz + p[2] * m));
             }
             int n = pts.size() - 1;
-            double len = 0;
-            Vector last = null;
+            List<Vector> path = new ArrayList<>();
             for (int i = 0; i < n; i++) {
                 for (int k = 0; k < 40; k++) {
-                    Vector v = catmull(pts, i, k / 40.0);
-                    if (last != null) {
-                        len += v.distance(last);
-                    }
-                    samples.add(v);
-                    lengths.add(len);
-                    last = v;
+                    path.add(catmull(pts, i, k / 40.0));
                 }
             }
+            // it never flies through the island: where a tree, a roof or the arch reaches up into its way, the
+            // way climbs over it (the body sways about three blocks to the sides, the legs hang below)
+            double[] up = liftsFor("dragon-" + mirror, path, 8.0, 6.5, 18);
+            double most = 0;
+            int at = 0;
+            for (int i = 0; i < up.length; i++) {
+                Vector v = path.get(i);
+                v.setY(v.getY() + up[i]);
+                if (up[i] > most) {
+                    most = up[i];
+                    at = i;
+                }
+            }
+            maxLift = most;
+            if (most > 0) {
+                Vector v = path.get(at);
+                lastClimb = String.format(Locale.ROOT, "most at %.0f %.0f %.0f", v.getX(), v.getY(), v.getZ());
+            }
+            double len = 0;
+            Vector last = null;
+            for (Vector v : path) {
+                if (last != null) {
+                    len += v.distance(last);
+                }
+                samples.add(v);
+                lengths.add(len);
+                last = v;
+            }
             total = len;
+        }
+
+        /** the height of its way where it comes closest to {@code at} (for the check) */
+        double overSpawn(Location at) {
+            if (at == null || samples.isEmpty()) {
+                return Double.NaN;
+            }
+            Vector best = samples.get(0);
+            double bd = Double.MAX_VALUE;
+            for (Vector v : samples) {
+                double d = Math.pow(v.getX() - at.getX(), 2) + Math.pow(v.getZ() - at.getZ(), 2);
+                if (d < bd) {
+                    bd = d;
+                    best = v;
+                }
+            }
+            return best.getY();
         }
 
         private Vector catmull(List<Vector> pts, int i, double u) {

@@ -61,8 +61,10 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
             } else if (args[1].equalsIgnoreCase("stop")) {
                 plugin.events().end();
                 sender.sendMessage("Stopped.");
+            } else if (args[1].equalsIgnoreCase("check")) {
+                sender.sendMessage(plugin.events().clearanceReport());
             } else {
-                sender.sendMessage(plugin.events().start(args[1]) ? "Started " + args[1] + "." : "event <ship|dragon|lanterns|stars|stop>");
+                sender.sendMessage(plugin.events().start(args[1]) ? "Started " + args[1] + "." : "event <ship|dragon|lanterns|stars|check|stop>");
             }
             return true;
         }
@@ -184,7 +186,7 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("event")) {
             String p = args[1].toLowerCase(Locale.ROOT);
-            return Stream.of("ship", "dragon", "lanterns", "stars", "stop").filter(o -> o.startsWith(p)).toList();
+            return Stream.of("ship", "dragon", "lanterns", "stars", "check", "stop").filter(o -> o.startsWith(p)).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("placenpc")) {
             String p = args[1].toLowerCase(Locale.ROOT);

@@ -157,8 +157,7 @@ public final class TransferBridge implements PluginMessageListener {
     }
 
     private static boolean german(Player player) {
-        Locale locale = player.locale();
-        return locale != null && "de".equalsIgnoreCase(locale.getLanguage());
+        return de.aetherion.pit.hub.HubHolograms.german(player);
     }
 
     @Override
