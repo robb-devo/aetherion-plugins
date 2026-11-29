@@ -715,3 +715,33 @@ def wyrm(sid, head=(9, 8, 10), snout=(6, 4, 7), segs=9, seg=(7, 7, 8), ppb=32, l
     b.middle = 0
     b.top = hh_ + 9
     return b
+
+
+# ------------------------------------------------------------------------------------------------ eyes on the flanks
+def side_eyes(cub, v, from_front, w=2, h=2, colour=INK, iris=None, shut=False, shut_c=None, shine=True):
+    """Eyes on both flanks of a cuboid (fish, dragons): ``from_front`` texels behind its front edge, ``v`` from
+    the top. With ``shut`` a closed line is drawn instead."""
+    for d in ("east", "west"):
+        if d not in cub.faces:
+            continue
+        f = cub.face(d)
+        u0 = from_front if d == "east" else f.w - from_front - w
+        if shut:
+            f.rect_fill(u0, v + h - 1, u0 + w, v + h, shut_c or colour)
+            continue
+        f.rect_fill(u0, v, u0 + w, v + h, colour)
+        if iris is not None:
+            f.rect_fill(u0, v + h - 1, u0 + w, v + h, iris)
+        if shine:
+            f.px(u0 if d == "east" else u0 + w - 1, v, SHINE)
+
+
+def blink_sides(b, part, cuboid, v, from_front, extra=None, **kw):
+    """Side eyes on ``cuboid`` of ``part`` plus the blink look."""
+
+    def face(p, shut):
+        side_eyes(p.get(cuboid), v, from_front, shut=shut, **kw)
+        if extra:
+            extra(p, shut)
+
+    blink(b, face, part)
