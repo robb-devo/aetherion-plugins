@@ -66,7 +66,13 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-25 23:40 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 13:30 CET)
+
+**Hub sky round, 2026-11-29 13:30 CET (`main` `360edff2`, hub only):** Pit `85822f15` on the hub (one restart, empty
+for a minute, boot clean), served pack `36bc093b` (10 new files, 11 changed, all under `item/hub` plus the
+`disc_fragment_5` overrides). The sky ship and the dragon have new models (see "Robb's night list"), the ship
+leaves a wake of cloud puffs, the dragon chases a pearl. Backup `backups/sky-20261129-1330`,
+`staging/sky-20261129-1330/rollback.sh --all` (old Pit, one restart, old pack) or `--pack`.
 
 **Newest round, 2026-11-29 12:42-12:49 CET (Robb's night list, `main` `a2c77197`, section "Robb's night list"):**
 46 jar swaps on all seven backends, one restart each, every server empty for a minute before its turn, boots clean
@@ -1005,8 +1011,17 @@ plugin builds").
   `AetherionPit/tools/skins/paint_greeter.py`, the signature FancyNpcs made ships as `greeter-skin.yml`), greets
   whoever looks his way in a speech bubble (the HubPanel look, only that player sees it); right-click for the next
   line, quips after the last. The sky ship sails bigger and higher (from the spawn about 23 to 29 degrees over the
-  horizon, clear of the cherry trees; lower it hid behind them) and the dragon passes right over the spawn: the same
-  display counts as before, mspt on the staging copy unchanged (about 1.5 ms before, during and after). A new quack
+  horizon, clear of the cherry trees; lower it hid behind them) and the dragon passes right over the spawn; mspt on
+  the staging copy unchanged (about 1.5 ms before, during and after). Same afternoon (Robb: "polish them too"), new
+  models from `AetherionItems/tools/gen_hub_props.py` (round 6): the ship's hull is built from two-pixel slices
+  (`_hull`, `hull_slice`: uv from the model coordinates so the planks run on), dark cherry planks, gold rails, strake
+  and keel, lit windows, a stern cabin, a swan figurehead, crystals and lanterns under the keel, three sails and a
+  jib, feathered wings (`ship_fin_r`, CMD 8137, is the left wing mirrored: the plugin turns the right wing round, so
+  an asymmetric wing needs its own model); a wake of at most ten cloud puffs behind the stern. The dragon: round
+  segments, a swept flame fin, belly plates, clawed legs, open jaw, horns, whiskers, mane, fanned tail (`fin_box`
+  maps the whole fin texture on every face so each fin shows its gradient), and `dragon_pearl` (CMD 8136) a few
+  blocks ahead of its nose. `aetherion-ops` `tools/hub-test-rig/hub5/showcase.sh` puts the models down still in
+  front of the spawn for close shots. A new quack
   (synthesized by `AetherionItems/tools/gen_hub_sounds.py`, nobody has heard it on real speakers yet).
 - **Morningbell (Core + Tutorial)**: mmo-t's live Core config routes commands like every other backend
   (`network.routed-commands.everywhere` and `network.islands.route-commands` were `false` there, now `true`, the
