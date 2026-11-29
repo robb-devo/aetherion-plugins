@@ -210,6 +210,11 @@ public final class HabitatDiscovery implements Listener, Runnable {
     private void ring(Player player, PetHabitat habitat) {
         Particle.DustOptions dust = new Particle.DustOptions(HabitatPresentation.dust(habitat), 0.9f);
         Location feet = player.getLocation().add(0.0, 0.15, 0.0);
+        // drawn for this player only; plain particles when no renderer runs
+        if (de.aetherion.core.api.Vfx.active()) {
+            de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.ring(feet, dust.getColor(), 1.1, 14));
+            return;
+        }
         int points = 14;
         for (int i = 0; i < points; i++) {
             double angle = Math.PI * 2.0 * i / points;

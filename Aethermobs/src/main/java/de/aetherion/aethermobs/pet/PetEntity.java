@@ -4522,31 +4522,12 @@ public class PetEntity {
                 );
 
 
-        entity.getWorld()
-                .spawnParticle(
-                        Particle.DUST,
-                        location,
-                        2,
-                        0.16,
-                        0.16,
-                        0.16,
-                        0.0,
-                        dust
-                );
+        de.aetherion.core.api.Vfx.puff(location, Particle.DUST, 2, 0.16, dust);
 
         // A glint, not a fountain: the rod sparkle only every other pulse.
         if ((shinyParticleStep / SHINY_PARTICLE_INTERVAL) % 2 == 0) {
 
-            entity.getWorld()
-                    .spawnParticle(
-                            Particle.END_ROD,
-                            location,
-                            1,
-                            0.08,
-                            0.12,
-                            0.08,
-                            0.0
-                    );
+            de.aetherion.core.api.Vfx.puff(location, Particle.END_ROD, 1, 0.08, null);
         }
     }
 
