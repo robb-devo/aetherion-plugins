@@ -1234,6 +1234,40 @@ public final class DockService implements Listener, LogisticsService.Export {
         return host == null || host.isGuild() ? 0 : state(host.id()).prizes;
     }
 
+    /** Staff test rig: Dock Marks on an island (returns the new total). */
+    public int addMarks(IslandHost host, int amount) {
+        if (!personalStages(host)) {
+            return 0;
+        }
+        State state = state(host.id());
+        state.marks = Math.max(0, state.marks + amount);
+        dirty = true;
+        return state.marks;
+    }
+
+    /** Staff test rig: the first open order of the player's island is filled as if belted in, then shipped. */
+    public String puppetShip(Player player) {
+        IslandHost host = IslandHost.personal(player.getUniqueId());
+        if (personal.byOwner(player.getUniqueId()) == null) {
+            return "no island";
+        }
+        if (dock(host) == null) {
+            return "no dock";
+        }
+        List<Contract> open = contracts(host);
+        if (open.isEmpty()) {
+            return "no contract";
+        }
+        Contract contract = open.get(0);
+        for (Need need : contract.needs()) {
+            contract.loaded.put(need.res(), need.amount());
+        }
+        dirty = true;
+        boolean shipped = ship(player, host, contract);
+        return "ship " + contract.title() + " (" + contract.kind() + ") -> " + shipped + ", stage " + stage(host)
+                + ", marks " + marks(host) + ", prizes " + prizes(host);
+    }
+
     // ------------------------------------------------------------------------------------------------
     // Dock Marks shop (cosmetic only)
     // ------------------------------------------------------------------------------------------------

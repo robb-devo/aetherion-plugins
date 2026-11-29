@@ -871,6 +871,30 @@ public final class StructureService {
         };
     }
 
+    /**
+     * Staff test rig ({@code /island admin puppet <player> build <TYPE>}): a building where the puppet stands,
+     * without its unlock and its price, so a test island gets a Dock (and the airship) without playing the tour.
+     */
+    public PlacedStructure placeForTest(IslandHost host, StructureType type, int ax, int ay, int az, int rot) {
+        World world = hosts.world(host);
+        Template template = templates.get(type.templateId());
+        if (world == null || template == null) {
+            return null;
+        }
+        PlacedStructure structure = new PlacedStructure(UUID.randomUUID(), type, host, world.getName(), ax, ay, az, rot,
+                System.currentTimeMillis());
+        structure.setFreeBuilt(true);
+        structure.setBuilding(true);
+        register(structure);
+        changeListener.accept(host);
+        paste.paste(template, world, ax, ay, az, rot, PasteService.Mode.SKIP_AIR, !Props.isProp(template.id()), job -> {
+            structure.setBuilding(false);
+            dirty = true;
+            changeListener.accept(host);
+        });
+        return structure;
+    }
+
     public PlacedStructure place(Player player, IslandHost host, StructureType type, int ax, int ay, int az, int rot,
                                  BeltProbe belts) {
         String blocked = blockedReason(player, host, type);

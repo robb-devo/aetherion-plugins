@@ -829,6 +829,66 @@ public final class IslandDecor implements Listener {
     }
 
     // ------------------------------------------------------------------------------------------------
+    // the staff test rig (/island admin puppet <player> decor|useprop): what the player's own clicks would do
+    // ------------------------------------------------------------------------------------------------
+
+    public String puppetGive(Player player, String id) {
+        Kind kind = kind(id);
+        if (kind == null) {
+            return "unknown decor " + id;
+        }
+        player.getInventory().addItem(item(kind, 1));
+        return "gave " + kind.id();
+    }
+
+    public String puppetPlace(Player player, String id) {
+        Kind kind = kind(id);
+        if (kind == null) {
+            return "unknown decor " + id;
+        }
+        Block target = player.getTargetBlockExact(12);
+        if (target == null) {
+            return "looks at nothing";
+        }
+        Block cell = target.getRelative(BlockFace.UP);
+        return place(player, kind, cell) ? "placed " + kind.id() + " at " + cell.getX() + " " + cell.getY() + " " + cell.getZ()
+                : "refused at " + cell.getX() + " " + cell.getY() + " " + cell.getZ();
+    }
+
+    /** Uses (or with {@code sneak} picks up) the prop nearest to where the player looks, within six blocks. */
+    public String puppetUse(Player player, boolean sneak) {
+        IslandHost host = hosts.at(player.getLocation());
+        if (host == null) {
+            return "not on an island";
+        }
+        Placed best = null;
+        double bestScore = Double.MAX_VALUE;
+        org.bukkit.util.Vector eye = player.getEyeLocation().toVector();
+        org.bukkit.util.Vector look = player.getEyeLocation().getDirection();
+        for (Placed placed : byHost.getOrDefault(host.key(), List.of())) {
+            org.bukkit.util.Vector to = new org.bukkit.util.Vector(placed.x + 0.5, placed.y + 0.8, placed.z + 0.5).subtract(eye);
+            double dist = to.length();
+            if (dist > 6.0) {
+                continue;
+            }
+            double score = dist * (1.5 - look.dot(to.normalize()));
+            if (score < bestScore) {
+                bestScore = score;
+                best = placed;
+            }
+        }
+        if (best == null) {
+            return "no prop near";
+        }
+        if (sneak) {
+            pickUp(player, host, best);
+            return "picked up " + best.kind.id();
+        }
+        use(player, host, best);
+        return "used " + best.kind.id();
+    }
+
+    // ------------------------------------------------------------------------------------------------
     // the shop's preview: the prop, life size, in front of you (only you see it), turning once
     // ------------------------------------------------------------------------------------------------
 

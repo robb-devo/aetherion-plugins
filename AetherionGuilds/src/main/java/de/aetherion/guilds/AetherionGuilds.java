@@ -458,6 +458,7 @@ public final class AetherionGuilds extends JavaPlugin {
         islandCommand.attachHighlight(highlight);
         islandCommand.attachFunnel(progress::report);
         islandCommand.attachDock(dock);
+        islandCommand.attachDecor(decor);
         islandCommand.attachOpener(highlightListener::puppetOpen);
         var island = getCommand("island");
         if (island != null) {
