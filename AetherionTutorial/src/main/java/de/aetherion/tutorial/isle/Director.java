@@ -160,8 +160,7 @@ public final class Director {
             if (!player.isOnline() || of(player) != session) {
                 return;
             }
-            Guide.place(player, "MORNINGBELL", Txt.t(player, "§7the island where everyone starts",
-                    "§7die Insel, auf der alle anfangen"));
+            Guide.place(player, "MORNINGBELL", Txt.t(player, "§7where everyone starts", "§7wo alle anfangen"));
             Location post = isle.marks().at(isle.world(), "bell_post");
             player.playSound(post != null ? post : player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 2.5f, 0.8f);
             player.sendMessage(Txt.t(player,
@@ -1654,6 +1653,7 @@ public final class Director {
             case "AETHERION_MANAGER" -> {
                 if (s.step == Step.OPEN_JOURNAL) {
                     s.progress(now());
+                    s.seen.add("journal");
                     taskDone(p, s, Step.TALK_BURR);
                     Guide.toast(p, Txt.t(p, "Journal", "Journal"),
                             Txt.t(p, "§7Everything you learn is in here.", "§7Hier steht alles, was du lernst."),
@@ -1942,6 +1942,22 @@ public final class Director {
     }
 
     /** The page was shut without a pick: nothing is lost, the offer stands. */
+    /**
+     * A menu was closed. After the first look into the Journal, once: how to make menus smaller. A chest menu is as
+     * big as the client's GUI scale makes it, and "Auto" makes a six-row page fill the screen top to bottom; the
+     * server can neither see nor change that setting, so the island says where it is.
+     */
+    void menuClosed(Player p) {
+        Session s = of(p);
+        if (s == null || s.free || !s.seen.contains("journal") || !s.seen.add("gui-tip")) {
+            return;
+        }
+        saveFacts(p, s);
+        p.sendMessage(Txt.t(p,
+                "§8Tip: §7Does the book fill your whole screen? §fOptions §7› §fVideo Settings §7› §fGUI Scale§7: 2 or 3 makes every menu smaller.",
+                "§8Tipp: §7Füllt das Buch deinen ganzen Bildschirm? §fOptionen §7› §fGrafikeinstellungen §7› §fGUI-Größe§7: 2 oder 3 macht alle Menüs kleiner."));
+    }
+
     void boosterPageClosed(Player p) {
         Session s = of(p);
         if (s == null || s.step != Step.SOCKET || s.seen.contains("boosters")) {

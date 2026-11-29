@@ -28,6 +28,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -703,5 +704,12 @@ final class IsleRules implements Listener {
         event.setCancelled(true);
         player.sendMessage(Txt.t(player, "§e✦ §7That works on the mainland. §fThe island first§7: the bar at the top shows your next step.",
                 "§e✦ §7Das geht auf dem Festland. §fErst die Insel§7: Die Leiste oben zeigt deinen nächsten Schritt."));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onMenuClosed(InventoryCloseEvent event) {
+        if (event.getPlayer() instanceof Player player && player.getWorld() == isle.world()) {
+            isle.director().menuClosed(player);
+        }
     }
 }

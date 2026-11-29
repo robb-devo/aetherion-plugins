@@ -205,12 +205,13 @@ final class Scenes {
         f.key(landing.getX(), landing.getY() + 1.62, landing.getZ(),
                 landing.getX() + ahead.getX(), landing.getY() + 1.62 + ahead.getY(), landing.getZ() + ahead.getZ());
         int t = f.ticks;
-        f.cue(t * 6 / 100, () -> caption(player, Txt.t(player, "Nobody sails to the mainland unprepared.",
-                "Niemand segelt unvorbereitet zum Festland."), 80));
-        f.cue(t * 42 / 100, () -> caption(player, Txt.t(player, "So every newcomer wakes here first.",
-                "Darum wacht jeder Neue zuerst hier auf."), 70));
-        f.cue(t * 74 / 100, () -> caption(player, Txt.t(player, "It is the hour before sunrise.",
-                "Es ist die Stunde vor Sonnenaufgang."), 55));
+        // captions are subtitles: they grow with the client's GUI scale, so each stays short enough for any of them
+        f.cue(t * 6 / 100, () -> caption(player, Txt.t(player, "Nobody sails unprepared.",
+                "Niemand segelt unvorbereitet."), 80));
+        f.cue(t * 42 / 100, () -> caption(player, Txt.t(player, "Every newcomer wakes here.",
+                "Jeder Neue wacht hier auf."), 70));
+        f.cue(t * 74 / 100, () -> caption(player, Txt.t(player, "The hour before sunrise.",
+                "Die Stunde vor Sonnenaufgang."), 55));
         f.cue(2, () -> player.playSound(player.getLocation(), Sound.AMBIENT_UNDERWATER_EXIT, SoundCategory.AMBIENT, 0.35f, 0.6f));
         f.cue(t * 14 / 100, () -> player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.AMBIENT, 0.25f, 0.7f));
         start(f);
@@ -265,8 +266,7 @@ final class Scenes {
             }
         }
         if (t == 50) {
-            Guide.place(player, "MORNINGBELL", Txt.t(player, "§7the island where everyone starts",
-                    "§7die Insel, auf der alle anfangen"));
+            Guide.place(player, "MORNINGBELL", Txt.t(player, "§7where everyone starts", "§7wo alle anfangen"));
         }
         if (t == 96) {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.3f, 1.3f);
@@ -311,8 +311,7 @@ final class Scenes {
         f.cue(8, () -> player.sendMessage(Txt.t(player, "§3Captain Wim§8: §fCast off! Next stop: Anker Harbour.",
                 "§3Kapitän Wim§8: §fLeinen los! Nächster Halt: Anker Harbour.")));
         f.cue(12, () -> player.playSound(player.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.AMBIENT, 0.8f, 0.7f));
-        f.cue(30, () -> caption(player, Txt.t(player, "Nobody sails to the mainland unprepared.",
-                "Niemand segelt unvorbereitet zum Festland."), 50));
+        f.cue(30, () -> caption(player, Txt.t(player, "Nobody sails unprepared.", "Niemand segelt unvorbereitet."), 50));
         f.cue(84, () -> caption(player, Txt.t(player, "§eYou are prepared, {player}.", "§eDu bist vorbereitet, {player}."), 50));
         f.cue(56, () -> player.sendMessage(Txt.t(player, "§eOda§8: §fGo well, {player}. The bell will ring for you again.",
                 "§eOda§8: §fGeh gut, {player}. Die Glocke läutet wieder für dich.")));
