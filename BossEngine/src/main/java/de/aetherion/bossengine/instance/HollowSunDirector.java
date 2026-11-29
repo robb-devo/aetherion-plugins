@@ -752,7 +752,7 @@ final class HollowSunDirector {
             entity.setCustomNameVisible(instance.getTemplate().getOptions().isCustomNameVisible());
             world.playSound(land, Sound.BLOCK_BELL_RESONATE, 1.0f, 0.7f);
             world.playSound(land, Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 1.0f, 0.6f);
-            titleNear("&6&lTHE HOLLOW SUN", "&7A star fell here. It wore the forge home.");
+            titleNear("&6&lTHE HOLLOW SUN", "&7A star fell. It wears the forge home.");
             shout("&6&lThe Hollow Sun&7: &fI fell for a thousand years. &eYou will not keep me down here.");
             resetCooldowns();
             breath = 24;
@@ -3051,7 +3051,7 @@ final class HollowSunDirector {
             shout("&8…the light goes out.");
         }
         if (beat(t, 108)) {
-            titleNear("&4&l☄ STARFALL", "&fGet out of the red. &7Then jump the rings.");
+            titleNear("&4&l☄ STARFALL", "&fLeave the red. &7Then jump the rings.");
         }
         if (t >= 108 && t < STARFALL_IMPACT) {
             int remaining = STARFALL_IMPACT - t;
@@ -3480,7 +3480,7 @@ final class HollowSunDirector {
                 skySound(focus, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.4f, 0.5f);
             }
             if (age == 3) {
-                titleNear("&f&l✦ SUPERNOVA ✦", "&6The Hollow Sun &7has returned to the sky");
+                titleNear("&f&l✦ SUPERNOVA ✦", "&6The Hollow Sun &7is back in the sky");
             }
             if (age == 4) {
                 shout("&6&lThe Hollow Sun &fwent supernova. &7The sky took it back.");

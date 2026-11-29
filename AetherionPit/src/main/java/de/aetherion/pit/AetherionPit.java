@@ -95,6 +95,7 @@ public final class AetherionPit extends JavaPlugin {
         hubNpcs.start();
         guide.start();
         PitPlaceholders.tryRegister(this);
+        de.aetherion.pit.placeholder.HubBadges.tryRegister(this);
         PitCommand cmd = new PitCommand(this);
         var pit = getCommand("pit");
         if (pit != null) {

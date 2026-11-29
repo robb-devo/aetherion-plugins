@@ -129,9 +129,9 @@ public final class LakeLesson {
             if (!player.isOnline()) {
                 return;
             }
-            player.showTitle(Title.title(LakeText.legacy("§b§lFISHING ELDERVALE"),
-                    LakeText.legacy(t(player, "§7Every water keeps its own fish — and its own count.",
-                            "§7Jedes Gewässer hat seine eigenen Fische — und seine eigene Zählung.")),
+            player.showTitle(Title.title(LakeText.legacy("§b§lFISHING ISLE"),
+                    LakeText.legacy(t(player, "§7Every water keeps its own fish.",
+                            "§7Jedes Gewässer hat eigene Fische.")),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
             player.playSound(player.getLocation(), Sound.ENTITY_FISH_SWIM, SoundCategory.PLAYERS, 0.9f, 1.2f);
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.0f);
@@ -345,8 +345,8 @@ public final class LakeLesson {
                     return;
                 }
                 player.showTitle(Title.title(LakeText.legacy("§e§l" + t(player, "WARM WATER", "WARMES WASSER")),
-                        LakeText.legacy(t(player, "§7Three clean §8· §fsomething heavy just noticed you",
-                                "§7Drei saubere §8· §fetwas Schweres hat dich bemerkt")),
+                        LakeText.legacy(t(player, "§7Three clean §8· §fsomething big noticed",
+                                "§7Drei saubere §8· §fetwas Großes merkt es")),
                         Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2400), Duration.ofMillis(600))));
                 player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 0.6f, 0.7f);
                 paint(player, profile);

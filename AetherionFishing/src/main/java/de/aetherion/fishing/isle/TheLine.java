@@ -529,7 +529,7 @@ public final class TheLine {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.5f);
         } else if (streak == WHIRLPOOL) {
             player.showTitle(Title.title(LakeText.legacy("§d§lWhirlpool"),
-                    LakeText.legacy("§7Twenty clean · the lake's royalty is listening"),
+                    LakeText.legacy("§7Twenty clean §8· §fthe royalty listens"),
                     Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(500))));
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.0f, 1.0f);
             String line = "§d≋ §f" + player.getName() + " §7is in a §dWhirlpool §7streak §8(20 clean)";

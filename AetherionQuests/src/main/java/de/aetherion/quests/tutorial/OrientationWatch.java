@@ -182,7 +182,8 @@ public final class OrientationWatch implements Listener {
                 ? LangPack.ui(player, "act2_subtitle", "your first talent · your Codex · boosters")
                 : LangPack.ui(player, "act3_subtitle", "the drill · the stamp · the roads");
         player.showTitle(Title.title(
-                Component.text(title, act == 2 ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.RED, TextDecoration.BOLD),
+                // not bold: a title is drawn four times as large and "ACT II · THE CAPITAL" would run off a small screen
+                Component.text(title, act == 2 ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.RED),
                 Component.text(subtitle, NamedTextColor.GRAY),
                 Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(1900), Duration.ofMillis(500))));
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.5f, 0.7f);

@@ -1292,7 +1292,7 @@ final class PathwardenDirector {
                 java.time.Duration.ofMillis(150), java.time.Duration.ofMillis(2600), java.time.Duration.ofMillis(800));
         for (Player player : musicAudience()) {
             player.showTitle(de.aetherion.bossengine.util.BossTitlesDe.title(player,
-                    "&4&lTHE PATHWARDEN FALLS", "&7The iron gives way.", times));
+                    "&4PATHWARDEN FALLS", "&7The iron gives way.", times));
         }
     }
 

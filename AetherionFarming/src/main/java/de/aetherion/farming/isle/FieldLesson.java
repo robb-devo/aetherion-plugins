@@ -125,9 +125,9 @@ public final class FieldLesson {
                 return;
             }
             player.showTitle(net.kyori.adventure.title.Title.title(
-                    IsleText.legacy("§e§lFARM ISLE · ELDERVALE"),
-                    IsleText.legacy(t(player, "§7Ripe crops shine gold. Harvest them in the shine.",
-                            "§7Reife Pflanzen glänzen golden. Ernte sie im Glanz.")),
+                    IsleText.legacy("§e§lFARM ISLE"),
+                    IsleText.legacy(t(player, "§7Ripe crops shine gold: harvest them then.",
+                            "§7Reife Pflanzen glänzen: dann ernten.")),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(400),
                             java.time.Duration.ofMillis(3000), java.time.Duration.ofMillis(800))));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.2f);
@@ -347,8 +347,8 @@ public final class FieldLesson {
         isle.compass().stopGuide(player);
         player.showTitle(net.kyori.adventure.title.Title.title(
                 IsleText.legacy("§a§l" + t(player, "SHARP EYES", "SCHARFE AUGEN")),
-                IsleText.legacy(t(player, "§7Keen Eye §8· §e+10 crop Fortune §7while you keep catching the shine",
-                        "§7Keen Eye §8· §e+10 Ernte-Glück §7solange du den Glanz erwischst")),
+                IsleText.legacy(t(player, "§7Keen Eye §8· §e+10 Fortune §7while it shines",
+                        "§7Keen Eye §8· §e+10 Glück §7solange es glänzt")),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300),
                         java.time.Duration.ofMillis(2200), java.time.Duration.ofMillis(600))));
         // The very next ripe harvest pops a Prize Crop for them.
@@ -367,8 +367,8 @@ public final class FieldLesson {
         isle.profiles().markDirty();
         player.showTitle(net.kyori.adventure.title.Title.title(
                 IsleText.legacy("§6§l✦ " + t(player, "PRIZE CROP", "PREIS-ERNTE")),
-                IsleText.legacy(t(player, "§7Sells by weight at the Market Barn §8· §fback to Elsie",
-                        "§7Verkauft nach Gewicht in der Marktscheune §8· §fzurück zu Elsie")),
+                IsleText.legacy(t(player, "§7Sells by weight §8· §fback to Elsie",
+                        "§7Nach Gewicht verkauft §8· §fzurück zu Elsie")),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300),
                         java.time.Duration.ofMillis(2400), java.time.Duration.ofMillis(600))));
         paint(player, profile);

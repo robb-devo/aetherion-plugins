@@ -69,8 +69,8 @@ public final class FarmingDragonListener implements Listener {
         player.sendMessage("§5✦ §5The furrow sighed. A §5Mythic Nature Dragon§5.");
         player.sendMessage("§8Only you can catch it — and the catch is guaranteed.");
         player.showTitle(Title.title(
-                Component.text("Mythic Nature Dragon", mythic),
-                Component.text("Yours alone. Any sphere works.", NamedTextColor.GRAY),
+                Component.text("Nature Dragon", mythic),
+                Component.text("Mythic · yours alone. Any sphere works.", NamedTextColor.GRAY),
                 Title.Times.times(Duration.ofMillis(80), Duration.ofMillis(2800), Duration.ofMillis(400))
         ));
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.55f, 0.75f);

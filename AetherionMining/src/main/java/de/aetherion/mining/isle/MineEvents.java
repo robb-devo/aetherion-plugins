@@ -736,7 +736,7 @@ public final class MineEvents implements Listener {
             for (Player visitor : MineWorld.visitors(isle.plugin())) {
                 visitor.showTitle(Title.title(
                         MineText.legacy("§aShored Up!"),
-                        MineText.legacy("§7The crew held the mountain · §dCrystal Finds ×2 §7for a minute"),
+                        MineText.legacy("§7Crew held it §8· §dCrystal Finds ×2 §7for 1 min"),
                         Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))
                 ));
                 visitor.playSound(visitor.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.0f);

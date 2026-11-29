@@ -1293,7 +1293,7 @@ public final class IslandGuide implements Listener {
         placement.release(player);
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline() && personal.wipe(id, true)) {
-                player.sendTitle(t(player, "§6✦ Back at the gates ✦", "§6✦ Zurück an den Toren ✦"),
+                player.sendTitle(t(player, "§6✦ Back at the gates", "§6✦ Zurück am Tor"),
                         t(player, "§7Walk through the one you want", "§7Geh durch das, das du willst"), 10, 60, 20);
                 player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f);
             }
@@ -1765,7 +1765,7 @@ public final class IslandGuide implements Listener {
                 t(player, "§b✦ §fFirst chain running §8· §7quarry → Splitter → Mill → hut",
                         "§b✦ §fDie erste Kette läuft §8· §7Steinbruch → Splitter → Mühle → Hütte"), null);
         if (!card) {
-            player.sendTitle("§b✦ First Chain Running ✦", "§7quarry §8→ §7Splitter §8→ §7Mill §8→ §7hut", 10, 70, 20);
+            player.sendTitle("§b✦ Chain running", "§7quarry §8→ §7Splitter §8→ §7Mill §8→ §7hut", 10, 70, 20);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {

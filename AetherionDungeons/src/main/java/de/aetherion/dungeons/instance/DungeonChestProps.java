@@ -979,7 +979,7 @@ public final class DungeonChestProps {
                 world.playSound(star, Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 1.2f);
                 for (Player player : world.getPlayers()) {
                     if (player.getLocation().distanceSquared(star) <= 48 * 48) {
-                        player.sendTitle("§d✦ Sovereign's Reliquary ✦", "§7The hoard answers.", 6, 44, 14);
+                        player.sendTitle("§d✦ Reliquary ✦", "§7The Sovereign's hoard answers.", 6, 44, 14);
                     }
                 }
             }

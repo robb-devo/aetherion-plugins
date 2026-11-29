@@ -1117,7 +1117,7 @@ public final class InstanceManager {
             return "§5Aetherion falls";
         }
         if (floor >= 2) {
-            return "§bThe Frostbound melts";
+            return "§bFrostbound melts";
         }
         return "§5The Sentinel falls";
     }

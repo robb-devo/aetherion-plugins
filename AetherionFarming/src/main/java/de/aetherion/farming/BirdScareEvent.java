@@ -552,7 +552,8 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
                 + "§7" + boost + " for §f" + seconds + "s§7."
                 + (sweep ? " §8(+" + CLEAN_SWEEP_BONUS_SECONDS + "s for speed)" : ""));
         player.showTitle(net.kyori.adventure.title.Title.title(
-                Component.text(sweep ? "Golden Hour · Clean sweep" : "Golden Hour", NamedTextColor.GOLD),
+                // a title is drawn four times as large: "Clean sweep" lives in the chat line above
+                Component.text(sweep ? "Clean Sweep!" : "Golden Hour", NamedTextColor.GOLD),
                 LEGACY.deserialize("§e" + boost + " §8· §f" + seconds + "s"),
                 net.kyori.adventure.title.Title.Times.times(
                         java.time.Duration.ofMillis(80),

@@ -126,7 +126,7 @@ public final class TitanListener implements Listener {
             for (Player player : world.getPlayers()) {
                 player.showTitle(net.kyori.adventure.title.Title.title(
                         net.kyori.adventure.text.Component.text("§4Heartbeat"),
-                        net.kyori.adventure.text.Component.text("§7the veins shed embers · the heart gives one"),
+                        net.kyori.adventure.text.Component.text("§7Embers in the veins §8· §7the heart gives one"),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(200),
                                 java.time.Duration.ofMillis(2000), java.time.Duration.ofMillis(600))));
                 player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_WARDEN_HEARTBEAT, 1.5f, 0.5f);

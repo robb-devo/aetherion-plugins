@@ -83,7 +83,7 @@ public final class HubRitual {
                             : "§6✦ §eYour Hub stands §8· §7new parts, Production and your Build Tool at its lectern")) {
                 return;
             }
-            player.sendTitle("§6§l✦ THE HUB IS FOUNDED ✦", "§7new machines unlock at its lectern", 8, 80, 20);
+            player.sendTitle("§6§l✦ HUB FOUNDED", "§7new machines unlock at its lectern", 8, 80, 20);
             player.sendMessage("");
             player.sendMessage("§6§l  ✦ Your Hub stands.");
             player.sendMessage("  §7At its §flectern§7:");

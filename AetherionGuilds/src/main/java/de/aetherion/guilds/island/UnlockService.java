@@ -443,7 +443,7 @@ public final class UnlockService {
     private final Set<UUID> drifting = ConcurrentHashMap.newKeySet();
 
     public void guildFounded(Player leader, Guild guild) {
-        leader.sendTitle("§7Raising the harbour…", "§6" + guild.name(), 5, 80, 10);
+        leader.sendTitle("§7Raising harbour…", "§6" + guild.name(), 5, 80, 10);
         leader.playSound(leader.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1f, 0.8f);
         guildAnnounced.add(leader.getUniqueId());
         islands.whenBuilt(guild, () -> {

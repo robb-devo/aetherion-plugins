@@ -825,8 +825,8 @@ public final class HollowReliquary {
                 world.playSound(star, Sound.ITEM_TOTEM_USE, 0.6f, 1.4f);
                 for (Player player : viewers(world, 48.0)) {
                     player.showTitle(Title.title(
-                            TextUtil.component("&6&l✦ Hollow Reliquary ✦"),
-                            TextUtil.component("&7Remnant of the Sun"),
+                            TextUtil.component("&6&l✦ Reliquary ✦"),
+                            TextUtil.component("&7Remnant of the Hollow Sun"),
                             Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2200), Duration.ofMillis(700))));
                 }
             }

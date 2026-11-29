@@ -753,7 +753,7 @@ final class AshenSheathDirector {
         world.playSound(entity.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, 0.7f, 1.35f);
         world.playSound(entity.getLocation(), Sound.BLOCK_CHERRY_LEAVES_BREAK, 1.0f, 0.7f);
         shout("&d&lAshen Sheath&7 splits into &fblossom shadows&7.");
-        titleNear(entity.getLocation(), "&dBLOSSOM SHADOW", "&7A tether means a shadow picked you. Back away.");
+        titleNear(entity.getLocation(), "&dBLOSSOM SHADOW", "&7A tether: a shadow chose you. Back off.");
         clearLeafTornado();
         Vector side = entity.getLocation().getDirection().clone().setY(0);
         if (side.lengthSquared() < 0.01) {
