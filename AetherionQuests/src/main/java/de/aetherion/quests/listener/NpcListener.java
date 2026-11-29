@@ -1310,7 +1310,7 @@ public class NpcListener implements Listener {
                 return;
             }
             npcSay(player, npc,
-                    de.aetherion.quests.lang.LangPack.say(player, "vex.gear_tip", "§7Soft tip — harden your gear before you push deeper. Recipe Book + anvil help."));
+                    de.aetherion.quests.lang.LangPack.say(player, "vex.gear_tip", "Spiders out here leave string and eyes. Add iron from the Mines and the Recipe Book makes you a §eGrappling Hook§f."));
         }, 40L);
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
