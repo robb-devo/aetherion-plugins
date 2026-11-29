@@ -20,23 +20,36 @@ def prepare(t):
     import sites
     sites.clear_disc(t, TX, TZ, 13)
     sites.level_box(t, TX - 4, TZ - 4, TX + 4, TZ + 4, G, 2)
-    sites.level_box(t, 111, -30, 117, -24, G, 2)
+    sites.level_box(t, 107, -30, 117, -24, G, 2)
+    sites.level_box(t, 106, -23, 113, -19, G, 2)
 
 
 def build(w, t):
     c = Canvas(w, TX, G + 1, TZ)
     _tower(c)
-    hc = Canvas(w, 112, G + 1, -29, 0)
-    h = House(hc, 5, 5, floors=1, ridge="x", roof="slate", seed=21, chimney=("left", 2), gable_window=False)
+    # the keeper's cot: six wide, a store leaning on the west wall, firewood on the east
+    hc = Canvas(w, 111, G + 1, -29, 0)
+    h = House(hc, 6, 5, floors=1, ridge="x", roof="slate", seed=21, chimney=("left", 2), gable_window=True, door=2)
     h.build()
-    dress_front(hc, 5, 5, h, seed=3)
+    dress_front(hc, 6, 5, h, seed=3)
     lean_to(hc, h, "right", 1, 3, depth=3, kind="wood")
+    lean_to(hc, h, "left", 1, 3, depth=3, kind="store")
     g = Canvas(w, 0, 0, 0)
     for (x, z) in ((116, -20), (116, -24)):
         lantern_post(g, x, G + 1, z, 3, "spruce")
     g.set(117, G + 1, -19, "barrel[facing=up]")
     g.set(118, G + 1, -18, "barrel[facing=up]")
     g.set(118, G + 2, -18, "barrel[facing=up]")
+    # his boat, upturned on trestles for the winter, and the pots he sets for crabs
+    for x in range(108, 113):
+        g.set(x, G + 2, -21, stair("spruce", "north", top=True))
+        g.set(x, G + 2, -20, stair("spruce", "south", top=True))
+    g.set(107, G + 2, -21, "spruce_trapdoor[facing=west,half=top,open=false]")
+    g.set(107, G + 2, -20, "spruce_trapdoor[facing=west,half=top,open=false]")
+    for (x, z) in ((109, -21), (109, -20), (112, -21), (112, -20)):
+        g.set(x, G + 1, z, "spruce_fence")
+    for (x, z) in ((113, -18), (114, -18), (113, -17)):
+        g.set(x, G + 1, z, "barrel[facing=east]" if x == 113 else "barrel[facing=up]")
     # a bench that looks out to sea
     g.set(126, G + 1, -21, stair("spruce", "west"))
     g.set(126, G + 1, -22, stair("spruce", "west"))
@@ -89,6 +102,11 @@ def _tower(c):
     c.set(0, H + 3, 0, "chiseled_stone_bricks")
     top = pyramid_roof(c, -2, -2, 2, 2, H + 4, CAP, overhang=0)
     c.set(0, top + 1, 0, "lightning_rod[facing=up]")
+    # a flag on the gallery, seen from the harbour
+    for y in range(H + 1, H + 6):
+        c.set(4, y, 4, "spruce_fence")
+    for (dz, y) in ((5, H + 5), (6, H + 5), (5, H + 4), (6, H + 4)):
+        c.set(4, y, dz, "red_wool")
     # the door (west, towards the way in), and windows up the shaft
     for y in (0, 1):
         c.set(-3, y, 0, "air")
