@@ -1,0 +1,141 @@
+{
+ "parent": "aetherion:item/hub/bench",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.016,
+    -0.01
+   ],
+   "scale": [
+    0.3806,
+    0.3806,
+    0.3806
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.991,
+    0.0
+   ],
+   "scale": [
+    0.1784,
+    0.1784,
+    0.1784
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.991,
+    0.0
+   ],
+   "scale": [
+    0.1784,
+    0.1784,
+    0.1784
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.498,
+    -0.008
+   ],
+   "scale": [
+    0.1605,
+    0.1605,
+    0.1605
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.498,
+    -0.008
+   ],
+   "scale": [
+    0.1605,
+    0.1605,
+    0.1605
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.993,
+    0.0
+   ],
+   "scale": [
+    0.1469,
+    0.1469,
+    0.1469
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    12.977,
+    7.0
+   ],
+   "scale": [
+    0.459,
+    0.459,
+    0.459
+   ]
+  }
+ }
+}

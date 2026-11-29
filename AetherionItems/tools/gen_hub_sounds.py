@@ -62,39 +62,73 @@ def env(n, attack, release, hold=1.0, curve=2.0):
     return a * r * hold
 
 
-def quack(f_start=330.0, f_end=235.0, dur=0.22, rasp=62.0, bright=1.0, seed=1):
-    """one quack: a nasal, raspy 'wa-ak' with a falling pitch and a formant that opens fast"""
+def glottal(f0, jitter, shimmer, rng, oq=0.62):
+    """a voice-like source: one smooth Rosenberg pulse per period (open, then a quick close), not a buzzing saw.
+    The quick closure is what makes it sound like a throat; jitter and shimmer keep it from sounding like a toy."""
+    n = len(f0)
+    out = np.zeros(n)
+    phase = 0.0
+    amp = 1.0
+    period_f = f0[0]
+    for i in range(n):
+        if phase >= 1.0:
+            phase -= 1.0
+            period_f = f0[i] * (1.0 + jitter * rng.standard_normal())
+            amp = 1.0 + shimmer * rng.standard_normal()
+        p = phase
+        if p < oq * 0.66:
+            v = 0.5 * (1 - math.cos(math.pi * p / (oq * 0.66)))
+        elif p < oq:
+            v = math.cos(0.5 * math.pi * (p - oq * 0.66) / (oq * 0.34))
+        else:
+            v = 0.0
+        out[i] = v * amp
+        phase += period_f / SR
+    # the ear hears the flow's slope: the derivative, softly
+    d = np.diff(out, prepend=0.0)
+    return d / (np.abs(d).max() + 1e-9)
+
+
+def quack(f_peak=430.0, f_end=330.0, dur=0.23, nasal=1.0, seed=1):
+    """one quack (2026-11-29, Robb: 'sounds weird, make it a normal nice quack'): a short nasal 'kwaak'. The pitch
+    jumps up in the first 25 ms and slides down; the mouth (formants) opens from 'w' to 'aa' and narrows again at
+    the end, where the voice goes a little creaky; a nasal band near 1.1 kHz is damped, 1.6-2.6 kHz is bright."""
     rng = np.random.default_rng(seed)
     n = int(dur * SR)
     t = np.arange(n) / SR
     u = t / dur
-    f0 = f_start + (f_end - f_start) * u ** 0.8
-    f0 = f0 * (1 + 0.012 * np.sin(2 * math.pi * 31 * t) + 0.01 * rng.standard_normal(n).cumsum() / math.sqrt(n))
-    src = saw(f0)
-    # the rasp: every other cycle weaker (subharmonic), plus a fast amplitude flutter
-    src *= 0.72 + 0.28 * np.sign(np.sin(math.pi * np.cumsum(f0) / SR))
-    src *= 0.78 + 0.22 * np.sin(2 * math.pi * rasp * t)
-    src = np.diff(src, prepend=0.0) * 6.0                # brighter: the fundamental is weak in a real quack
-    src += 0.04 * rng.standard_normal(n)
-    # "w-A-k": the mouth opens within 45 ms (formants rise) and closes a little at the end
-    open_k = np.clip(t / 0.045, 0, 1) ** 0.6
-    close_k = np.clip((dur - t) / 0.05, 0, 1)
-    shape = open_k * (0.78 + 0.22 * close_k)
-    f1 = 650 + 450 * shape
-    f2 = 1400 + 600 * shape
-    f3 = np.full(n, 2900.0 * bright)
-    y = 1.0 * resonator(src, f1, 170) + 0.8 * resonator(src, f2, 240) + 0.3 * resonator(src, f3, 380)
-    y += 0.03 * src
-    # no rumble: one-pole high-pass around 260 Hz
-    a = math.exp(-2 * math.pi * 260 / SR)
+    rise = np.clip(t / 0.025, 0, 1)
+    f0 = (f_peak * 0.82) + (f_peak - f_peak * 0.82) * rise
+    f0 = f0 - (f_peak - f_end) * np.clip((u - 0.15) / 0.85, 0, 1) ** 1.3
+    src = glottal(f0, 0.012, 0.06, rng)
+    # creak at the end: every other pulse weaker (a soft subharmonic) in the last fifth only
+    tail = np.clip((u - 0.78) / 0.22, 0, 1)
+    src *= 1.0 - 0.35 * tail * (0.5 + 0.5 * np.sign(np.sin(math.pi * np.cumsum(f0) / SR)))
+    src += 0.025 * rng.standard_normal(n) * (0.4 + 0.6 * (1 - u))
+    # the mouth: w (narrow) -> aa (open) -> a little narrower at the end
+    open_k = np.clip(t / 0.04, 0, 1) ** 0.7
+    close_k = np.clip((u - 0.7) / 0.3, 0, 1)
+    shape = open_k * (1.0 - 0.35 * close_k)
+    f1 = 420 + 480 * shape
+    f2 = 1050 + 650 * shape
+    f3 = 2400 + 300 * shape
+    f4 = np.full(n, 3500.0)
+    y = (1.0 * resonator(src, f1, 140) + 0.95 * resonator(src, f2, 170) + 0.55 * resonator(src, f3, 260)
+         + 0.25 * resonator(src, f4, 380))
+    # the nose: take some energy out round 1.1 kHz (an anti-resonance by subtraction)
+    y -= 0.35 * nasal * resonator(y, np.full(n, 1100.0), 220)
+    # no rumble: one-pole high-pass around 220 Hz
+    a = math.exp(-2 * math.pi * 220 / SR)
     low = np.zeros(n)
     acc = 0.0
     for i in range(n):
         acc = a * acc + (1 - a) * y[i]
         low[i] = acc
     y = y - low
-    y *= env(n, 0.012, 0.07, curve=1.5)
-    y = np.tanh(2.2 * y / np.abs(y).max())
+    y *= env(n, 0.008, 0.06, curve=1.3)
+    y /= np.abs(y).max() + 1e-9
+    # a soft knee, not a clip
+    y = np.tanh(1.3 * y) / math.tanh(1.3)
     return y
 
 
@@ -162,11 +196,11 @@ def write(name, y):
 
 def main():
     made = {}
-    made['quack1'] = write('quack1', quack(330, 235, 0.22, 62, 1.0, 1))
-    made['quack2'] = write('quack2', quack(352, 250, 0.19, 68, 1.04, 2))
-    made['quack3'] = write('quack3', quack(308, 222, 0.25, 57, 0.96, 3))
-    made['quack4'] = write('quack4', quack(372, 268, 0.17, 72, 1.08, 4))
-    double = np.concatenate([quack(345, 262, 0.15, 66, 1.02, 5), silence(0.045), quack(322, 230, 0.2, 60, 1.0, 6) * 0.9])
+    made['quack1'] = write('quack1', quack(430, 330, 0.23, 1.0, 1))
+    made['quack2'] = write('quack2', quack(455, 345, 0.21, 1.1, 2))
+    made['quack3'] = write('quack3', quack(410, 315, 0.25, 0.9, 3))
+    made['quack4'] = write('quack4', quack(470, 360, 0.19, 1.0, 4))
+    double = np.concatenate([quack(450, 360, 0.16, 1.0, 5), silence(0.05), quack(425, 325, 0.21, 1.0, 6) * 0.9])
     made['quack_double'] = write('quack_double', double)
     made['bell'] = write('bell', bell())
     made['chime'] = write('chime', chime())

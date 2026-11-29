@@ -2226,7 +2226,7 @@ final class AshenSovereignDirector {
             heartBoost = 0.7;
         }
         if (beat(t, 100)) {
-            titleNear("&5&lTHE THRONE CLAIMS HIM", "&7Chained. Furious. &fWithin reach of your blades.");
+            titleNear("&5&lCHAINED", "&7The Throne claims him. &fStrike now.");
             shout("&8&oThe Throne&7: &fKneel, Sovereign.");
         }
         if (beat(t, 108)) {
@@ -2401,7 +2401,7 @@ final class AshenSovereignDirector {
             if (beat(t, 236)) {
                 world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.6f);
                 burst(world, headPos(), Particle.FLAME, 60, 0.45);
-                titleNear("&6&lAETHERION UNCHAINED", "&7The last sky burns inside him now.");
+                titleNear("&6&lUNCHAINED", "&7The last sky burns inside him now.");
                 shout("&6&lAetherion&7: &fI am the last sky. &cBurn beneath it.");
                 heartBoost = 1.0;
             }

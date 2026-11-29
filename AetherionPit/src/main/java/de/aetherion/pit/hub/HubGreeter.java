@@ -1,0 +1,591 @@
+package de.aetherion.pit.hub;
+
+import de.aetherion.core.api.TextWidth;
+import de.aetherion.core.npc.FancyNpcFacade;
+import de.aetherion.pit.AetherionPit;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.World;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.EventExecutor;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Vector;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Wendell, Official Greeter of the island (self-appointed), sits on the bench in front of the spawn (2026-11-29,
+ * Robb: "one absurdly funny, ironic NPC on a bench who greets you; dialog as a bubble, right-click to continue").
+ * When a newcomer looks his way he says hello in a talk bubble; a right-click on him goes on to his next line, and
+ * one of those lines is about exactly that (the network's people all talk that way, so the hub teaches it in
+ * passing). Once he has said it all, every click gets one of his one-liners.
+ *
+ * <p>His body is a FancyNpcs player in the "sitting" pose on a reserved half of the bench ({@link HubSeats}); the
+ * skin is an original painting ({@code tools/skins/paint_greeter.py}) that FancyNpcs signs once (the signature is
+ * kept in {@code greeter-skin.yml}, a signed copy ships with the jar). The bubble is a {@link HubPanel} only its
+ * reader sees, typed out like the talk bubbles elsewhere.
+ *
+ * <pre>
+ * greeter:
+ *   enabled: true
+ *   seat: [16.5, 65.0, -3.5]      # near this spot: the bench half he takes
+ * </pre>
+ */
+public final class HubGreeter implements Listener {
+
+    public static final String FANCY_NAME = "ae_hub_greeter";
+    private static final String SKIN_ID = "greeter";
+    private static final String SKIN_FILE = "aetherion/" + SKIN_ID + ".png";
+    private static final TextColor NAME = TextColor.color(0xF5C451);
+    private static final TextColor TEXT = HubPanel.TEXT;
+    private static final TextColor FAINT = HubPanel.FAINT;
+    /** the untyped rest of a line: drawn in the bubble's own ink, so the bubble keeps its size while it types */
+    private static final TextColor INK = TextColor.color(0x101018);
+    private static final int WRAP_PX = 176;
+    private static final double GREET_REACH = 11.0;
+    private static final double TALK_REACH = 14.0;
+    private static final long IDLE_TICKS = 20L * 25;
+
+    /** One line: English and German. */
+    private record Line(String en, String de) {
+    }
+
+    private static final List<Line> SCRIPT = List.of(
+            new Line("Oh! A visitor! Welcome, welcome. I'm Wendell, Official Greeter of this island. Nobody appointed me."
+                    + " That's what makes it official.",
+                    "Oh! Besuch! Willkommen, willkommen. Ich bin Wendell, offizieller Begrüßer dieser Insel. Ernannt hat"
+                            + " mich niemand. Das macht es ja so offiziell."),
+            new Line("I've been sitting on this bench since the server opened. Nobody said I could leave. Nobody said I"
+                    + " couldn't, either. It's a delicate situation.",
+                    "Ich sitze auf dieser Bank, seit der Server offen ist. Keiner hat gesagt, dass ich gehen darf. Keiner"
+                            + " hat gesagt, dass ich nicht darf. Eine heikle Lage."),
+            new Line("That big round gate over there? Adventure, glory, certain death. Probably. I wouldn't know. I have"
+                    + " a bench.",
+                    "Das große runde Tor da drüben? Abenteuer, Ruhm, sicherer Tod. Vermutlich. Ich weiß es nicht. Ich"
+                            + " habe eine Bank."),
+            new Line("A tip from a professional: right-click people and they keep talking. You've done it three times"
+                    + " now. Natural talent. It goes in my report.",
+                    "Ein Profi-Tipp: Wer Leute rechtsklickt, bringt sie zum Weiterreden. Du hast es jetzt dreimal"
+                            + " gemacht. Naturtalent. Kommt in meinen Bericht."),
+            new Line("Mind the duck in the pond. It bites. Emotionally.",
+                    "Pass auf die Ente im Teich auf. Sie beißt. Emotional."),
+            new Line("Off you go, then. The world won't save itself. Well. It might. I've never checked.",
+                    "Na dann, los. Die Welt rettet sich nicht von selbst. Na ja. Vielleicht doch. Ich hab nie"
+                            + " nachgesehen."));
+
+    private static final List<Line> QUIPS = List.of(
+            new Line("Still here. Still official.", "Noch da. Noch offiziell."),
+            new Line("The bench and I have an understanding.", "Die Bank und ich, wir verstehen uns."),
+            new Line("I greeted four thousand people today. Well. You. Four thousand times. In my head.",
+                    "Ich habe heute viertausend Leute begrüßt. Na ja. Dich. Viertausendmal. Im Kopf."),
+            new Line("If anyone asks, I was very busy.", "Falls wer fragt: Ich war sehr beschäftigt."),
+            new Line("The duck has more visitors than me. I'm not jealous. I'm keeping a list.",
+                    "Die Ente hat mehr Besuch als ich. Ich bin nicht neidisch. Ich führe eine Liste."),
+            new Line("The crown? Made it myself. Paper. Very official paper.",
+                    "Die Krone? Selbst gemacht. Papier. Sehr offizielles Papier."),
+            new Line("The gate doesn't bite. That's the duck's job.", "Das Tor beißt nicht. Das ist der Job der Ente."),
+            new Line("Report for today: you came, you clicked, you were wonderful. Filed.",
+                    "Bericht für heute: Du kamst, du klicktest, du warst wunderbar. Abgelegt."));
+
+    /** One conversation: which line, how much of it is typed, its bubble. */
+    private static final class Talk {
+        int line;
+        boolean quip;
+        Line current;
+        int typed;
+        int length;
+        List<String> wrapped = List.of();
+        HubPanel panel;
+        long lastTouch;
+    }
+
+    private final AetherionPit plugin;
+    private final File cacheFile;
+    private final YamlConfiguration cache;
+    private final Map<UUID, Talk> talks = new HashMap<>();
+    /** where they got to in the script (kept for the session; the end means quips from then on) */
+    private final Map<UUID, Integer> progress = new HashMap<>();
+    private final Set<UUID> greeted = new HashSet<>();
+    private Location seat;
+    private Object npc;
+    private long ticks;
+    private boolean hooked;
+
+    public HubGreeter(AetherionPit plugin) {
+        this.plugin = plugin;
+        this.cacheFile = new File(plugin.getDataFolder(), "greeter-skin.yml");
+        YamlConfiguration loaded = cacheFile.isFile() ? YamlConfiguration.loadConfiguration(cacheFile) : new YamlConfiguration();
+        try (InputStream in = plugin.getResource("greeter-skin.yml")) {
+            if (in != null && !loaded.isString("value")) {
+                YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+                if (shipped.isString("value") && shipped.isString("signature")) {
+                    loaded.set("value", shipped.getString("value"));
+                    loaded.set("signature", shipped.getString("signature"));
+                    // the pixels it was signed for: a repainted skin drops the shipped signature (extractSkin)
+                    loaded.set("png", shipped.getString("png"));
+                }
+            }
+        } catch (IOException ignored) {
+            // nothing shipped: FancyNpcs signs the painting on this server
+        }
+        this.cache = loaded;
+    }
+
+    public void start() {
+        if (!plugin.getConfig().getBoolean("greeter.enabled", true)) {
+            return;
+        }
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+        // FancyNpcs loads its own NPCs late; the bench props stand after the first seat tick
+        Bukkit.getScheduler().runTaskLater(plugin, this::sitDown, 120L);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 140L, 2L);
+    }
+
+    // ------------------------------------------------------------------ the body
+
+    private void sitDown() {
+        World world = Bukkit.getWorld(plugin.getConfig().getString("safe-zone.world", "world"));
+        if (world == null || !FancyNpcFacade.isAvailable()) {
+            return;
+        }
+        List<Double> c = plugin.getConfig().getDoubleList("greeter.seat");
+        Location near = c.size() >= 3 ? new Location(world, c.get(0), c.get(1), c.get(2)) : new Location(world, 16.5, 65.0, -3.5);
+        Location where = plugin.seats() == null ? null : plugin.seats().reserve(near);
+        if (where == null) {
+            plugin.getLogger().warning("Greeter: no bench near " + near.toVector() + ", he stays home.");
+            return;
+        }
+        seat = where;
+        extractSkin();
+        try {
+            Object manager = FancyNpcFacade.manager();
+            Object old = FancyNpcFacade.getNpc(manager, FANCY_NAME);
+            if (old != null) {
+                FancyNpcFacade.removeFromPlayersQuiet(old);
+                try {
+                    FancyNpcFacade.unregister(manager, old);
+                } catch (ReflectiveOperationException ignored) {
+                    // never registered
+                }
+            }
+            UUID creator = new UUID(0L, Math.abs((long) FANCY_NAME.hashCode()));
+            Object data = FancyNpcFacade.createNpcData(FANCY_NAME, creator, seat.clone());
+            FancyNpcFacade.invoke(data, "setDisplayName", String.class, "<#F5C451>Wendell</#F5C451>");
+            FancyNpcFacade.invokeQuiet(data, "setType", EntityType.class, EntityType.PLAYER);
+            FancyNpcFacade.invokeQuiet(data, "setShowInTab", boolean.class, false);
+            FancyNpcFacade.invokeQuiet(data, "setCollidable", boolean.class, false);
+            FancyNpcFacade.invokeQuiet(data, "setTurnToPlayer", boolean.class, false);
+            FancyNpcFacade.applyVisibility(data, 48);
+            skin(data);
+            sitting(data);
+            npc = FancyNpcFacade.adapt(data);
+            FancyNpcFacade.invokeQuiet(npc, "setSaveToFile", boolean.class, false);
+            FancyNpcFacade.create(npc);
+            FancyNpcFacade.register(manager, npc);
+            FancyNpcFacade.spawnForAll(npc);
+            hookClicks();
+            plugin.getLogger().info("Greeter: Wendell sits at " + seat.getBlockX() + " " + seat.getBlockY() + " " + seat.getBlockZ() + ".");
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Greeter could not sit down: " + t);
+        }
+    }
+
+    /** The FancyNpcs "pose" attribute: a player body sits (it rides an invisible display). */
+    private static void sitting(Object data) {
+        try {
+            Object api = FancyNpcFacade.plugin();
+            Object attributes = api.getClass().getMethod("getAttributeManager").invoke(api);
+            Object pose = attributes.getClass().getMethod("getAttributeByName", EntityType.class, String.class)
+                    .invoke(attributes, EntityType.PLAYER, "pose");
+            if (pose != null) {
+                data.getClass().getMethod("addAttribute", pose.getClass(), String.class).invoke(data, pose, "sitting");
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // an older FancyNpcs: he stands beside his bench
+        }
+    }
+
+    public void remove() {
+        for (Talk talk : talks.values()) {
+            if (talk.panel != null) {
+                talk.panel.close();
+            }
+        }
+        talks.clear();
+        if (npc == null || !FancyNpcFacade.isAvailable()) {
+            return;
+        }
+        try {
+            FancyNpcFacade.removeFromPlayersQuiet(npc);
+            FancyNpcFacade.unregister(FancyNpcFacade.manager(), npc);
+        } catch (Throwable ignored) {
+            // FancyNpcs went down first
+        }
+        npc = null;
+    }
+
+    // ------------------------------------------------------------------ his face
+
+    private void extractSkin() {
+        Plugin fancy = Bukkit.getPluginManager().getPlugin(FancyNpcFacade.PLUGIN_NAME);
+        if (fancy == null) {
+            return;
+        }
+        File out = new File(new File(fancy.getDataFolder(), "skins"), SKIN_FILE);
+        try (InputStream in = plugin.getResource("skins/" + SKIN_ID + ".png")) {
+            if (in == null) {
+                return;
+            }
+            byte[] bytes = in.readAllBytes();
+            if (!out.getParentFile().isDirectory() && !out.getParentFile().mkdirs()) {
+                return;
+            }
+            if (!out.isFile() || !java.util.Arrays.equals(Files.readAllBytes(out.toPath()), bytes)) {
+                Files.write(out.toPath(), bytes);
+            }
+            String hash = Integer.toHexString(java.util.Arrays.hashCode(bytes));
+            if (cache.isString("value") && !hash.equals(cache.getString("png", hash))) {
+                // repainted: the old signature belongs to the old pixels
+                cache.set("value", null);
+                cache.set("signature", null);
+            }
+            cache.set("png", hash);
+        } catch (IOException ex) {
+            plugin.getLogger().warning("Greeter skin: " + ex.getMessage());
+        }
+    }
+
+    private void skin(Object data) {
+        try {
+            Class<?> variantClass = Class.forName("de.oliver.fancynpcs.api.skins.SkinData$SkinVariant");
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            Object variant = Enum.valueOf((Class) variantClass.asSubclass(Enum.class), "AUTO");
+            Class<?> skinDataClass = Class.forName("de.oliver.fancynpcs.api.skins.SkinData");
+            Object skin;
+            String value = cache.getString("value");
+            String signature = cache.getString("signature");
+            if (value != null && signature != null) {
+                skin = skinDataClass.getConstructor(String.class, variantClass, String.class, String.class)
+                        .newInstance(SKIN_FILE, variant, value, signature);
+            } else {
+                Object api = FancyNpcFacade.plugin();
+                Object manager = api.getClass().getMethod("getSkinManager").invoke(api);
+                skin = manager.getClass().getMethod("getByFile", String.class, variantClass).invoke(manager, SKIN_FILE, variant);
+                if (skin == null) {
+                    listenForSkin();
+                    return;
+                }
+                remember(skin);
+            }
+            data.getClass().getMethod("setSkinData", skinDataClass).invoke(data, skin);
+            if (!Boolean.TRUE.equals(skin.getClass().getMethod("hasTexture").invoke(skin))) {
+                listenForSkin();
+            }
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            plugin.getLogger().fine("Greeter skin not applied: " + ex);
+        }
+    }
+
+    private void remember(Object skin) {
+        try {
+            Object value = skin.getClass().getMethod("getTextureValue").invoke(skin);
+            Object signature = skin.getClass().getMethod("getTextureSignature").invoke(skin);
+            if (value instanceof String v && signature instanceof String s && !v.isBlank() && !s.isBlank()) {
+                cache.set("value", v);
+                cache.set("signature", s);
+                String text = cache.saveToString();
+                Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+                    try {
+                        Files.writeString(cacheFile.toPath(), text, StandardCharsets.UTF_8);
+                    } catch (IOException ex) {
+                        plugin.getLogger().warning("Could not save greeter-skin.yml: " + ex.getMessage());
+                    }
+                });
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // not signed yet
+        }
+    }
+
+    private boolean listening;
+
+    /** FancyNpcs tells when the upload came back signed: then he gets his face (and keeps it). */
+    private void listenForSkin() {
+        if (listening) {
+            return;
+        }
+        listening = true;
+        try {
+            @SuppressWarnings("unchecked")
+            Class<? extends Event> eventClass = (Class<? extends Event>)
+                    Class.forName("de.oliver.fancynpcs.api.skins.SkinGeneratedEvent");
+            EventExecutor executor = (listener, event) -> {
+                if (!eventClass.isInstance(event)) {
+                    return;
+                }
+                try {
+                    Object id = event.getClass().getMethod("getId").invoke(event);
+                    if (id == null || !String.valueOf(id).contains(SKIN_ID)) {
+                        return;
+                    }
+                    Object skin = event.getClass().getMethod("getSkin").invoke(event);
+                    if (skin != null) {
+                        remember(skin);
+                        Bukkit.getScheduler().runTask(plugin, () -> {
+                            remove();
+                            sitDown();
+                        });
+                    }
+                } catch (ReflectiveOperationException ignored) {
+                    // a different FancyNpcs: the face comes with the next restart
+                }
+            };
+            Bukkit.getPluginManager().registerEvent(eventClass, new Listener() {
+            }, EventPriority.MONITOR, executor, plugin, false);
+        } catch (ClassNotFoundException ignored) {
+            // no skin events in this FancyNpcs
+        }
+    }
+
+    // ------------------------------------------------------------------ clicks
+
+    private void hookClicks() {
+        if (hooked) {
+            return;
+        }
+        try {
+            Class<? extends Event> eventClass = FancyNpcFacade.interactEventClass();
+            EventExecutor executor = (listener, event) -> {
+                try {
+                    FancyNpcFacade.Interact click = FancyNpcFacade.readInteract(event);
+                    if (click.player() == null || !FANCY_NAME.equals(click.name())) {
+                        return;
+                    }
+                    FancyNpcFacade.cancel(event);
+                    Player player = click.player();
+                    if (Bukkit.isPrimaryThread()) {
+                        clicked(player);
+                    } else {
+                        Bukkit.getScheduler().runTask(plugin, () -> clicked(player));
+                    }
+                } catch (ReflectiveOperationException ignored) {
+                    // a click we cannot read
+                }
+            };
+            Bukkit.getPluginManager().registerEvent(eventClass, new Listener() {
+            }, EventPriority.NORMAL, executor, plugin, false);
+            hooked = true;
+        } catch (ClassNotFoundException ex) {
+            plugin.getLogger().warning("FancyNpcs has no interact event: Wendell cannot be clicked.");
+        }
+    }
+
+    /** A click on Wendell (FancyNpcs, or the test rig's {@code /pit hubtest <player> greeter}). */
+    public void clicked(Player player) {
+        if (!player.isOnline() || seat == null) {
+            return;
+        }
+        greeted.add(player.getUniqueId());
+        Talk talk = talks.get(player.getUniqueId());
+        if (talk != null && talk.typed < talk.length) {
+            // a click while he types: the whole line at once
+            talk.typed = talk.length;
+            render(player, talk);
+            return;
+        }
+        int at = progress.getOrDefault(player.getUniqueId(), -1);
+        if (talk != null && !talk.quip) {
+            at = talk.line + 1;
+        }
+        if (at < 0) {
+            at = 0;
+        }
+        if (at >= SCRIPT.size()) {
+            say(player, QUIPS.get(ThreadLocalRandom.current().nextInt(QUIPS.size())), -1, true);
+            return;
+        }
+        say(player, SCRIPT.get(at), at, false);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        Talk talk = talks.remove(id);
+        if (talk != null && talk.panel != null) {
+            talk.panel.close();
+        }
+        greeted.remove(id);
+    }
+
+    // ------------------------------------------------------------------ talking
+
+    private void say(Player player, Line line, int index, boolean quip) {
+        Talk talk = talks.computeIfAbsent(player.getUniqueId(), id -> new Talk());
+        talk.current = line;
+        talk.line = index;
+        talk.quip = quip;
+        talk.typed = 0;
+        talk.lastTouch = ticks;
+        boolean de = HubHolograms.german(player);
+        talk.wrapped = wrap(de ? line.de() : line.en());
+        talk.length = 0;
+        for (String part : talk.wrapped) {
+            talk.length += part.length();
+        }
+        if (!quip) {
+            progress.put(player.getUniqueId(), index);
+        }
+        if (talk.panel == null || !talk.panel.valid()) {
+            talk.panel = HubPanel.open(plugin, player, bubbleSpot(), lines(player, talk), NAME, 0.62f);
+        } else {
+            render(player, talk);
+            talk.panel.nudge();
+        }
+        player.playSound(seat, Sound.BLOCK_NOTE_BLOCK_BIT, SoundCategory.NEUTRAL, 0.35f, 1.6f);
+    }
+
+    private Location bubbleSpot() {
+        return seat.clone().add(0, 1.72, 0);
+    }
+
+    /** The bubble's lines: his name, the text typed so far (the rest in the ink), the hint when there is more. */
+    private List<Component> lines(Player player, Talk talk) {
+        boolean de = HubHolograms.german(player);
+        List<Component> out = new ArrayList<>();
+        out.add(Component.text("Wendell", NAME).append(Component.text(de ? " · offizieller Begrüßer" : " · Official Greeter",
+                FAINT)));
+        int left = talk.typed;
+        for (String part : talk.wrapped) {
+            int shown = Math.max(0, Math.min(part.length(), left));
+            left -= part.length();
+            Component row = Component.text(part.substring(0, shown), TEXT);
+            if (shown < part.length()) {
+                row = row.append(Component.text(part.substring(shown), INK));
+            }
+            out.add(row);
+        }
+        boolean done = talk.typed >= talk.length;
+        boolean more = !talk.quip && talk.line >= 0 && talk.line < SCRIPT.size() - 1;
+        out.add(Component.text(done && more ? (de ? "▸ Rechtsklick" : "▸ right-click") : " ", done && more ? FAINT : INK));
+        return out;
+    }
+
+    private void render(Player player, Talk talk) {
+        if (talk.panel != null && talk.panel.valid()) {
+            talk.panel.content(lines(player, talk));
+        }
+    }
+
+    /** Word wrap to the bubble's width (default font widths from Core). */
+    private static List<String> wrap(String text) {
+        List<String> out = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            String trial = line.length() == 0 ? word : line + " " + word;
+            if (line.length() > 0 && width(trial) > WRAP_PX) {
+                out.add(line + " ");
+                line.setLength(0);
+                line.append(word);
+            } else {
+                line.setLength(0);
+                line.append(trial);
+            }
+        }
+        if (line.length() > 0) {
+            out.add(line.toString());
+        }
+        return out;
+    }
+
+    private static int width(String text) {
+        int w = TextWidth.of(Component.text(text));
+        return w == TextWidth.UNKNOWN ? text.length() * 6 : w;
+    }
+
+    // ------------------------------------------------------------------ every two ticks
+
+    private void tick() {
+        ticks += 2;
+        if (seat == null) {
+            return;
+        }
+        World world = seat.getWorld();
+        // typing: about thirty letters a second, a little babble now and then
+        for (Map.Entry<UUID, Talk> entry : new ArrayList<>(talks.entrySet())) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            Talk talk = entry.getValue();
+            if (player == null || !player.isOnline() || player.getWorld() != world
+                    || player.getLocation().distanceSquared(seat) > TALK_REACH * TALK_REACH
+                    || ticks - talk.lastTouch > IDLE_TICKS && talk.typed >= talk.length) {
+                if (talk.panel != null) {
+                    talk.panel.close();
+                }
+                talks.remove(entry.getKey());
+                continue;
+            }
+            if (talk.typed < talk.length) {
+                talk.typed = Math.min(talk.length, talk.typed + 3);
+                talk.lastTouch = ticks;
+                render(player, talk);
+                if (talk.typed % 9 < 3) {
+                    player.playSound(seat, Sound.BLOCK_NOTE_BLOCK_HAT, SoundCategory.NEUTRAL, 0.18f,
+                            1.3f + ThreadLocalRandom.current().nextFloat() * 0.5f);
+                }
+            } else if (talk.quip && ticks - talk.lastTouch > 20L * 7) {
+                talk.panel.close();
+                talks.remove(entry.getKey());
+            }
+        }
+        // greeting: once a session, when somebody near looks his way
+        if (ticks % 10 != 0) {
+            return;
+        }
+        for (Player player : world.getPlayers()) {
+            UUID id = player.getUniqueId();
+            if (greeted.contains(id) || talks.containsKey(id)) {
+                continue;
+            }
+            Location eye = player.getEyeLocation();
+            if (eye.distanceSquared(seat) > GREET_REACH * GREET_REACH) {
+                continue;
+            }
+            Vector to = seat.toVector().add(new Vector(0, 1.0, 0)).subtract(eye.toVector());
+            if (to.lengthSquared() < 1.0e-4 || eye.getDirection().dot(to.normalize()) < 0.82) {
+                continue;
+            }
+            greeted.add(id);
+            int at = progress.getOrDefault(id, -1);
+            if (at < 0) {
+                say(player, SCRIPT.get(0), 0, false);
+            } else if (at >= SCRIPT.size() - 1) {
+                say(player, QUIPS.get(ThreadLocalRandom.current().nextInt(QUIPS.size())), -1, true);
+            }
+        }
+    }
+}

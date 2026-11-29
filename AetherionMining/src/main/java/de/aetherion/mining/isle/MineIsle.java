@@ -300,8 +300,7 @@ public final class MineIsle implements Listener, StatProvider {
             MineSkills.bonus(player, xp);
             player.showTitle(net.kyori.adventure.title.Title.title(
                     MineText.legacy(band.colored()),
-                    MineText.legacy("§7First strike this deep §8· §a+" + xp + " Mining XP §8· §e+"
-                            + MineText.num(band.fortune()) + " ore Fortune down here"),
+                    MineText.legacy("§a+" + xp + " Mining XP §8· §e+" + MineText.num(band.fortune()) + " ore Fortune here"),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(200),
                             java.time.Duration.ofMillis(2400), java.time.Duration.ofMillis(500))));
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 0.5f, 0.6f);

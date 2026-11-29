@@ -1,0 +1,141 @@
+{
+ "parent": "aetherion:item/hub/paper_lantern",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.088,
+    0.051
+   ],
+   "scale": [
+    1.0182,
+    1.0182,
+    1.0182
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.048,
+    0.0
+   ],
+   "scale": [
+    0.4772,
+    0.4772,
+    0.4772
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.048,
+    0.0
+   ],
+   "scale": [
+    0.4772,
+    0.4772,
+    0.4772
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.511,
+    0.041
+   ],
+   "scale": [
+    0.4295,
+    0.4295,
+    0.4295
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.511,
+    0.041
+   ],
+   "scale": [
+    0.4295,
+    0.4295,
+    0.4295
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.039,
+    0.0
+   ],
+   "scale": [
+    0.393,
+    0.393,
+    0.393
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    13.1,
+    7.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

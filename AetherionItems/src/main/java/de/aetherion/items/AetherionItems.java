@@ -614,6 +614,8 @@ public class AetherionItems extends JavaPlugin {
             getLogger().info("PlaceholderAPI coin placeholders registered.");
         }
         ranks = de.aetherion.items.rank.RankBadgeService.apply(this);
+        // the hub has no Items: it reads each player's badges from the shared folder for its chat
+        de.aetherion.items.rank.BadgeShare.start(this, ranks);
 
         discordGuide = new de.aetherion.items.guide.DiscordGuideHook(this);
         // DiscordSRV JDA may not be ready at enable — retry a few times

@@ -23,7 +23,7 @@ ui:
     echo_tail: "bleibt bei dir. Vier verschiedene: der Wirt der Letzten Glocke braut daraus die Phiole für die Großen Tore."
   stamp_recipes: "§a✦ Rezeptbuch offen §8· §7Journal › Werkstatt › Rezepte. Dort stehen die Ausrüstungs-Upgrades."
   act3_subtitle: "der Drill · der Stempel · die Straßen"
-  act3_title: "AKT III · DIE STRASSEN"
+  act3_title: "AKT III · STRASSEN"
   act2_subtitle: "dein erstes Talent · dein Codex · Booster"
   act2_title: "AKT II · DIE CAPITAL"
   hint: "Hinweis"
@@ -35,7 +35,7 @@ ui:
   decline_chat: "§7Vielleicht ein andermal."
   quest_complete: "§6✦ §eQuest abgeschlossen: §f{0}"
   quest_complete_banner: "§6§l✦ QUEST ABGESCHLOSSEN ✦"
-  quest_complete_title: "QUEST ABGESCHLOSSEN"
+  quest_complete_title: "QUEST ERLEDIGT"
   objectives_complete: "§a§lZIELE ERFÜLLT"
   quest_ready: "Quest bereit! Zurück zu {0}"
   quest_offer_hint: "Quest-Angebot — Annehmen oder Ablehnen"
@@ -53,9 +53,9 @@ ui:
   npc_help: "§8NPC-Hilfe"
   # Harbour Hour — Ankunft, Egon, Kit-Übergabe
   arrival_title: "ANKER-HAFEN"
-  arrival_subtitle: "§7Aetherion · §fVorsicht auf den Planken, Rookie"
+  arrival_subtitle: "§7Aetherion · §fAchtung Planken, Rookie"
   find_egon_title: "FINDE EGON"
-  find_egon_subtitle: "Grünes Leuchten am Pier · Rechtsklick auf ihn"
+  find_egon_subtitle: "Grünes Leuchten am Pier · Rechtsklick"
   egon_nudge: "Egon wartet noch am Pier · folg dem grünen Leuchten"
   egon_greet_action: "→ Rechtsklick auf Egon"
   kit_reward_line: "§b✦ §3Reward: §fEgons Starter-Kit §7— Spitzhacke, Schwert, Hacke, Rüstung"
@@ -69,7 +69,7 @@ ui:
   gate_rescue_chat: "§7Ganz ruhig — zurück auf dem Pier. Erst mit §eEgon §7reden."
   # Miss Ledgers Stempel + die offenen Straßen
   graduation_filed: "✔ Orientierung abgelegt · die Karte gehört dir"
-  roads_open_title: "DIE STRASSEN SIND OFFEN"
+  roads_open_title: "STRASSEN OFFEN"
   roads_open_subtitle: "§aForage §8· §eFarm §8· §bAngeln §8· §cStahl"
   isles_open_subtitle: "§aForage §8· §eFarm §8· §bAngeln §8· §6Bergbau"
   # In-world talk: reply chips, quest card, action-bar hints (TalkUx)

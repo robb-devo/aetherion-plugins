@@ -496,7 +496,7 @@ final class Cinematics {
                     sfx().play(top, Sfx.Id.PETALS, 1.5f, 0.9f);
                 })
                 .at(170, () -> {
-                    title("<gradient:#ffd1dc:#ff6f91>見事</gradient>", "<gray>Sakuragi Jinsai ruht wieder unter der Kirsche.</gray>", 10, 70, 20);
+                    title("<gradient:#ffd1dc:#ff6f91>見事</gradient>", "<gray>Sakuragi Jinsai ruht unter der Kirsche.</gray>", 10, 70, 20);
                     for (Player p : ps()) sfx().playFor(p, Sfx.Id.VICTORY, 1f, 1f);
                     f.music().play(Music.HARU);
                     f.victory();

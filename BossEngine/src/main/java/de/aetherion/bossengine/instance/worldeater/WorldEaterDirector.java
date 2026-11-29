@@ -2497,7 +2497,7 @@ public final class WorldEaterDirector {
         if (k == 40) {
             stutter = false;
             rubberBand(60);
-            fx.title("", "&8Can't keep up! Is the server overloaded?", 0, 40, 10);
+            fx.title("", "&8Can't keep up! Server overloaded?", 0, 40, 10);
             leg = null;
         }
         if (k >= 40 && k < 90 && k % 5 == 0) {
@@ -3170,7 +3170,7 @@ public final class WorldEaterDirector {
             }
         }
         if (after == 58) {
-            fx.title("&f&lWORLD SAVED", "&7Nihil ate itself. &8The Last Seed grows back.", 10, 70, 30);
+            fx.title("&f&lWORLD SAVED", "&7Nihil ate itself. &8The Seed regrows.", 10, 70, 30);
             fx.score(Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         if (after == 100) {

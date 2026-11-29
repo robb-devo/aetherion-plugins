@@ -75,6 +75,12 @@ public final class DockMenu implements MenuKit.Menu {
             head.add("§7surplus: §b1 Dock Mark §7per §f" + DockService.SURPLUS_PER_MARK + " §7raw §8("
                     + dock.surplus(host) + "/" + DockService.SURPLUS_PER_MARK + ")");
         }
+        if (dock.paysPrize(host)) {
+            head.add("");
+            head.add("§d✦ Grand Hub: §7every order you ship");
+            head.add("§7pays a §dprize §7as well. Orders never");
+            head.add("§7run out. Prizes won: §f" + dock.prizes(host));
+        }
         if (dock.flying(host)) {
             head.add("");
             head.add("§b✈ The airship is in right now.");
@@ -152,6 +158,12 @@ public final class DockMenu implements MenuKit.Menu {
         String extra = extraLine(contract.extra());
         if (extra != null) {
             lore.add("§7and " + extra);
+        }
+        if (dock.paysPrize(host)) {
+            int[] odds = DockService.odds(contract);
+            lore.add("§d✦ §7plus a §dprize §7from the broker");
+            lore.add(odds[0] == 0 ? "§8  uncommon or better: " + odds[2] + "% rare, " + odds[3] + "% epic, " + odds[4] + "% legendary"
+                    : "§8  " + odds[2] + "% rare, " + odds[3] + "% epic, " + odds[4] + "% legendary");
         }
         lore.add("");
         boolean full = contract.full();
@@ -270,37 +282,67 @@ public final class DockMenu implements MenuKit.Menu {
         }
     }
 
-    /** Page two: Dock Marks buy airship paint and decoration. Cosmetic only. */
+    private de.aetherion.guilds.island.IslandDecor decor;
+
+    /** The island's decorations: what the shop sells, previews and hands out. */
+    public void attachDecor(de.aetherion.guilds.island.IslandDecor decor) {
+        this.decor = decor;
+    }
+
+    /**
+     * Page two: Dock Marks buy airship paint, decorations for the island (props from the pack, with a preview) and
+     * real fireworks. Cosmetic only.
+     */
     private final class Shop implements MenuKit.Menu {
 
         private static final int PAINTS = 19;
-        private static final int DECOR = 29;
+        private static final int[] PROPS = {28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
+        private static final int ROCKETS = 47;
+        private static final int PRIZES = 51;
 
         void open(Player player, IslandHost host) {
             Inventory inventory = MenuKit.framed(this, host, 54, "§8✦ Dock Marks · " + dock.marks(host));
             inventory.setItem(HEADER, MenuKit.glow(MenuKit.named(Material.EMERALD, "§b§lDock Marks §f" + dock.marks(host),
-                    "§7Earned with every ship.", "§7Spent only on looks: nothing", "§7here makes you stronger.")));
+                    "§7Earned with every ship.", "§7Spent only on looks: nothing", "§7here makes you stronger.", "",
+                    "§eLeft-click §7a prop to buy it,", "§eright-click §7to see it first.")));
             String current = dock.paint(host);
             for (int i = 0; i < DockService.PAINTS.size() && i < 7; i++) {
                 String[] paint = DockService.PAINTS.get(i);
                 Material wool = Material.matchMaterial(paint[1]);
                 boolean owned = dock.ownsPaint(host, paint[0]);
                 boolean picked = paint[0].equals(current);
+                boolean forSale = DockService.paintForSale(paint[0]);
                 List<String> lore = new ArrayList<>();
-                lore.add("§7Airship paint");
+                lore.add("§7Airship paint" + (forSale ? "" : " §8· §6the broker's own"));
                 lore.add("");
-                lore.add(picked ? "§a✔ On your airship" : owned ? "§e▶ Click to paint" : "§7Costs §b" + DockService.PAINT_PRICE
-                        + " Dock Marks §8· §e▶ Click to buy");
-                ItemStack item = MenuKit.named(wool == null ? Material.WHITE_WOOL : wool, (picked ? "§a" : "§f") + paint[2], lore);
+                lore.add(picked ? "§a✔ On your airship" : owned ? "§e▶ Click to paint"
+                        : forSale ? "§7Costs §b" + DockService.PAINT_PRICE + " Dock Marks §8· §e▶ Click to buy"
+                        : "§8A legendary prize: Grand Hub orders.");
+                ItemStack item = MenuKit.named(wool == null ? Material.WHITE_WOOL : wool,
+                        (picked ? "§a" : forSale || owned ? "§f" : "§6") + paint[2], lore);
                 inventory.setItem(PAINTS + i, picked ? MenuKit.glow(item) : item);
             }
-            for (int i = 0; i < DockService.DECOR.size() && i < 7; i++) {
-                DockService.Decor decor = DockService.DECOR.get(i);
-                ItemStack icon = new ItemStack(decor.material());
-                inventory.setItem(DECOR + i, MenuKit.decorate(icon, "§f" + decor.label() + " §8×" + decor.amount(),
-                        List.of("§7Decoration for your island.", "", "§7Costs §b" + decor.price() + " Dock Marks",
-                                "§e▶ Click to buy")));
+            if (decor != null) {
+                List<de.aetherion.guilds.island.IslandDecor.Kind> kinds = de.aetherion.guilds.island.IslandDecor.forSale();
+                for (int i = 0; i < kinds.size() && i < PROPS.length; i++) {
+                    de.aetherion.guilds.island.IslandDecor.Kind kind = kinds.get(i);
+                    ItemStack icon = decor.item(kind, 1);
+                    List<String> lore = new ArrayList<>();
+                    lore.add("§7" + kind.blurb());
+                    lore.add("");
+                    lore.add("§7Costs " + de.aetherion.guilds.island.IslandDecor.price(kind));
+                    lore.add("§e▶ Left-click: buy §8· §e▶ Right-click: preview");
+                    inventory.setItem(PROPS[i], MenuKit.decorate(icon, "§f" + kind.name(), lore));
+                }
             }
+            inventory.setItem(ROCKETS, MenuKit.named(Material.FIREWORK_ROCKET, "§6Celebration Rockets §8×8",
+                    "§7Real fireworks: four designs,", "§7two of each. Launch them from", "§7the ground or the Dock.", "",
+                    "§7Costs §b" + DockService.ROCKETS_PRICE + " Dock Marks", "§e▶ Click to buy"));
+            inventory.setItem(PRIZES, MenuKit.named(Material.NETHER_STAR, "§6The broker's prizes",
+                    "§7At the §fGrand Hub §7every order", "§7you ship pays a prize too:", "§7boosters, Quarry Cores, Catch",
+                    "§7Spheres, treats, and three props", "§7no shop sells (§fBrass Globe§7,", "§fGolden Anchor§7, "
+                            + "§fAirship Model§7)", "§7and the §6Gilded §7paint.", "",
+                    "§7Prizes won: §f" + dock.prizes(host)));
             inventory.setItem(BACK, MenuKit.named(Material.ARROW, "§eDock"));
             inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
             ChromePage.open(player, inventory, ChromePage.Theme.ISLAND);
@@ -317,6 +359,36 @@ public final class DockMenu implements MenuKit.Menu {
                 DockMenu.this.open(player, host);
                 return;
             }
+            for (int i = 0; i < PROPS.length && decor != null; i++) {
+                if (PROPS[i] != slot) {
+                    continue;
+                }
+                List<de.aetherion.guilds.island.IslandDecor.Kind> kinds = de.aetherion.guilds.island.IslandDecor.forSale();
+                if (i >= kinds.size()) {
+                    return;
+                }
+                de.aetherion.guilds.island.IslandDecor.Kind kind = kinds.get(i);
+                if (click.isRightClick()) {
+                    player.closeInventory();
+                    decor.preview(player, kind, de.aetherion.guilds.island.IslandDecor.price(kind)
+                            + " §8· buy it in the Dock Marks shop");
+                    return;
+                }
+                if (!hosts.canPlace(player, host)) {
+                    player.sendMessage(hosts.rankHint(host, "spend Dock Marks"));
+                    return;
+                }
+                if (dock.spendMarks(player, host, kind.price())) {
+                    ItemStack item = decor.item(kind, 1);
+                    player.getInventory().addItem(item).values()
+                            .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+                    player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.1f);
+                    player.sendMessage("§a+1 " + kind.name() + " §8(" + kind.price() + " Dock Marks) §7· right-click a block"
+                            + " on your island to set it down");
+                }
+                open(player, host);
+                return;
+            }
             if (!hosts.canPlace(player, host)) {
                 player.sendMessage(hosts.rankHint(host, "spend Dock Marks"));
                 return;
@@ -326,8 +398,8 @@ public final class DockMenu implements MenuKit.Menu {
                 open(player, host);
                 return;
             }
-            if (slot >= DECOR && slot < DECOR + DockService.DECOR.size()) {
-                dock.buy(player, host, DockService.DECOR.get(slot - DECOR));
+            if (slot == ROCKETS) {
+                dock.buyRockets(player, host);
                 open(player, host);
             }
         }

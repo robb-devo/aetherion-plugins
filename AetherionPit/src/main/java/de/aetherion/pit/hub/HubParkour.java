@@ -535,7 +535,7 @@ public final class HubParkour implements Listener {
         Vfx.ring(center(start, 0f).add(0, 0.1, 0), HubFx.GOLD, 1.4, 14);
         if (!restart) {
             player.showTitle(Title.title(Component.text(de ? "Himmelspfad" : "Sky Path", TEAL, TextDecoration.BOLD),
-                    Component.text(de ? "Los! Bis zur Windglocke auf der letzten Insel." : "Go! To the wind bell on the last islet.",
+                    Component.text(de ? "Los! Zur Windglocke am Ende." : "Go! To the wind bell on the last islet.",
                             SOFT), Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1700), Duration.ofMillis(400))));
         }
     }

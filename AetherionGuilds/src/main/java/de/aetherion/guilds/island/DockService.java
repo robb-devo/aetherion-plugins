@@ -176,6 +176,8 @@ public final class DockService implements Listener, LogisticsService.Export {
         int marks;
         int pressed;
         int shipped;
+        /** Prizes the broker paid (Grand Hub orders). */
+        int prizes;
         /** Raw-equivalent of goods no contract wanted, sold for Dock Marks every SURPLUS_PER_MARK. */
         long surplus;
         String paint = "white";
@@ -606,16 +608,24 @@ public final class DockService implements Listener, LogisticsService.Export {
             return null;
         }
         Res res = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
-        double rate = Math.max(0.2, res.type().rate());
-        long amount = Math.max(1L, Math.round(target * rate / (double) res.rawEquivalent(1L)));
-        if (res.form() == Res.Form.RAW && amount > 32L) {
-            amount = Math.max(16L, Math.round(amount / 16.0) * 16L);
-        }
+        long amount = amountFor(res, target);
         double coinRate = 2.0 + 0.5 * Stages.clamp(state.stage);
         long coins = Math.round(target * coinRate / 50.0) * 50L;
         int marks = (int) Math.max(1L, Math.min(12L, 1L + target / 512L));
         String extra = null;
         String title = client(res.type());
+        List<Need> needs = new ArrayList<>(List.of(new Need(res, amount)));
+        if (kind == Kind.REGULAR && state.stage >= Stages.MAX && pool.size() > 1
+                && ThreadLocalRandom.current().nextDouble() < BIG_ORDER_CHANCE) {
+            // the Grand Hub's big commissions: a second good on the same order, half again the pay, better prizes
+            List<Res> others = new ArrayList<>(pool);
+            others.remove(res);
+            Res second = others.get(ThreadLocalRandom.current().nextInt(others.size()));
+            needs.add(new Need(second, amountFor(second, target / 2)));
+            coins = Math.round(coins * 1.5 / 50.0) * 50L;
+            marks += 3;
+            title = BIG_ORDER;
+        }
         if (kind == Kind.DAILY) {
             coins *= 2L;
             marks = marks * 2 + 2;
@@ -626,8 +636,22 @@ public final class DockService implements Listener, LogisticsService.Export {
             marks = marks * 2;
             title = "Guild Order";
         }
-        return new Contract(kind, title, client(res.type()), List.of(new Need(res, amount)), coins, marks, extra);
+        return new Contract(kind, title, client(res.type()), needs, coins, marks, extra);
     }
+
+    /** How many of {@code res} an order of {@code target} raw-equivalent asks for (round numbers for raw goods). */
+    private static long amountFor(Res res, long target) {
+        double rate = Math.max(0.2, res.type().rate());
+        long amount = Math.max(1L, Math.round(target * rate / (double) res.rawEquivalent(1L)));
+        if (res.form() == Res.Form.RAW && amount > 32L) {
+            amount = Math.max(16L, Math.round(amount / 16.0) * 16L);
+        }
+        return amount;
+    }
+
+    /** At the Grand Hub about a third of the regular orders want two goods (and pay more, with better prizes). */
+    private static final double BIG_ORDER_CHANCE = 0.35;
+    public static final String BIG_ORDER = "Broker's Commission";
 
     private static String client(QuarryType type) {
         String id = type.name();
@@ -805,6 +829,11 @@ public final class DockService implements Listener, LogisticsService.Export {
             hosts.refund(player, host, contract.coins());
         }
         String extra = giveExtra(player, contract.extra());
+        // the Grand Hub: the broker adds a prize to every order (the top stage has no phase contract left)
+        Prize prize = state.stage >= Stages.MAX ? rollPrize(host, contract) : null;
+        if (prize != null) {
+            payPrize(player, host, prize);
+        }
         structures.milestone(host, "first_ship");
         int stageBefore = state.stage;
         if (contract.kind() == Kind.PHASE) {
@@ -820,13 +849,16 @@ public final class DockService implements Listener, LogisticsService.Export {
         if (extra != null) {
             rewards.add(extra);
         }
-        if (!IslandUi.toast(player, contract.title() + " shipped", String.join("§7, ", rewards),
-                "§8for " + contract.client() + " · the airship is on its way")) {
+        String next = prize != null ? prize.line() : "§8for " + contract.client() + " · the airship is on its way";
+        if (!IslandUi.toast(player, contract.title() + " shipped", String.join("§7, ", rewards), next)) {
             player.sendMessage("§a✦ " + contract.title() + " shipped §8(" + contract.client() + ")§a: " + String.join("§7, ", rewards));
+            if (prize != null && prize.rarity().ordinal() < Rarity.RARE.ordinal()) {
+                player.sendMessage(prize.line());
+            }
         }
         int stageAfter = state.stage;
         flying.add(host.id());
-        Airship airship = new Airship(player, host, dock, state.paint, () -> {
+        Airship airship = new Airship(player, host, dock, state.paint, prize == null ? null : prize.rarity(), () -> {
             flying.remove(host.id());
             if (stageAfter > stageBefore && player.isOnline()) {
                 stageBeat(player, host, stageAfter);
@@ -929,7 +961,8 @@ public final class DockService implements Listener, LogisticsService.Export {
                 perks, stageIcons(perks.size()), footer, "§6",
                 "§6✦ §e" + Stages.label(stage) + " §8· §7" + stripColor(perks.isEmpty() ? "" : perks.get(0)));
         if (!card) {
-            player.sendTitle("§6✦ " + Stages.label(stage) + " §6✦", "§7" + stripColor(Stages.perks(stage).get(0)), 10, 70, 20);
+            // a title is drawn four times as large: the stage's name only, its number below, the perks in the chat
+            player.sendTitle("§6✦ " + Stages.name(stage), "§7Island stage " + Stages.clamp(stage), 10, 70, 20);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -986,30 +1019,346 @@ public final class DockService implements Listener, LogisticsService.Export {
     }
 
     // ------------------------------------------------------------------------------------------------
+    // the broker's prizes: at the Grand Hub every shipped order pays one more thing, common to legendary
+    // ------------------------------------------------------------------------------------------------
+
+    public enum Rarity {
+        COMMON("§f", "Common", org.bukkit.Color.fromRGB(230, 230, 230)),
+        UNCOMMON("§a", "Uncommon", org.bukkit.Color.fromRGB(110, 230, 120)),
+        RARE("§9", "Rare", org.bukkit.Color.fromRGB(90, 150, 255)),
+        EPIC("§d", "Epic", org.bukkit.Color.fromRGB(200, 110, 255)),
+        LEGENDARY("§6", "Legendary", org.bukkit.Color.fromRGB(255, 196, 64));
+
+        private final String color;
+        private final String label;
+        private final org.bukkit.Color firework;
+
+        Rarity(String color, String label, org.bukkit.Color firework) {
+            this.color = color;
+            this.label = label;
+            this.firework = firework;
+        }
+
+        public String color() {
+            return color;
+        }
+
+        public String label() {
+            return label;
+        }
+
+        public org.bukkit.Color firework() {
+            return firework;
+        }
+    }
+
+    /** What the broker added to a shipment: items for the bag, Dock Marks, coins or a paint for the airship. */
+    public record Prize(Rarity rarity, String label, List<ItemStack> items, int marks, long coins, String paint) {
+        String line() {
+            return rarity.color() + "✦ " + rarity.label() + " prize: §f" + label;
+        }
+    }
+
+    /** Base odds of a prize (out of 100): common 55, uncommon 28, rare 12, epic 4, legendary 1. */
+    private static final int[] ODDS = {55, 28, 12, 4, 1};
+    /** Daily, guild and big orders: one step better (no commons). */
+    private static final int[] ODDS_LUCKY = {0, 55, 30, 11, 4};
+
+    private java.util.function.Function<String, ItemStack> decorItems = id -> null;
+
+    /** The island decorations the broker gives away (IslandDecor): an item by decoration id, or null. */
+    public void attachDecor(java.util.function.Function<String, ItemStack> decorItems) {
+        if (decorItems != null) {
+            this.decorItems = decorItems;
+        }
+    }
+
+    /** Odds shown on the board (percent per rarity, common first). */
+    public static int[] odds(Contract contract) {
+        return lucky(contract) ? ODDS_LUCKY.clone() : ODDS.clone();
+    }
+
+    static boolean lucky(Contract contract) {
+        return contract != null && (contract.kind() == Kind.DAILY || contract.kind() == Kind.GUILD
+                || contract.needs().size() > 1);
+    }
+
+    /** True when shipping this contract pays a prize (the island is at the top stage). */
+    public boolean paysPrize(IslandHost host) {
+        return personalStages(host) && stage(host) >= Stages.MAX;
+    }
+
+    private Prize rollPrize(IslandHost host, Contract contract) {
+        int[] odds = lucky(contract) ? ODDS_LUCKY : ODDS;
+        int roll = ThreadLocalRandom.current().nextInt(100);
+        Rarity rarity = Rarity.COMMON;
+        for (int i = 0, sum = 0; i < odds.length; i++) {
+            sum += odds[i];
+            if (roll < sum) {
+                rarity = Rarity.values()[i];
+                break;
+            }
+        }
+        State state = state(host.id());
+        int pick = ThreadLocalRandom.current().nextInt(4);
+        Prize prize = switch (rarity) {
+            case COMMON -> switch (pick) {
+                case 0 -> new Prize(rarity, "a purse of " + GuildFormat.compact(Math.max(500L, contract.coins() / 2))
+                        + " coins", List.of(), 0, Math.max(500L, Math.round(contract.coins() / 2.0 / 50.0) * 50L), null);
+                case 1 -> new Prize(rarity, "8 Dock Marks", List.of(), 8, 0L, null);
+                case 2 -> goods(rarity, host, 16);
+                default -> treats(rarity, 1, 4);
+            };
+            case UNCOMMON -> switch (pick) {
+                case 0 -> items(rarity, "a Random Booster", item("random_booster", 1));
+                case 1 -> items(rarity, "a Quarry Core", item(QuarryType.CORE_ID, 1));
+                case 2 -> spheres(rarity, "rare", 2);
+                default -> treats(rarity, 2, 2);
+            };
+            case RARE -> switch (pick) {
+                case 0 -> items(rarity, "2 Random Boosters", item("random_booster", 1), item("random_booster", 1));
+                case 1 -> items(rarity, "2 Quarry Cores", item(QuarryType.CORE_ID, 2));
+                case 2 -> spheres(rarity, "epic", 1);
+                default -> items(rarity, "the Brass Globe §7(decoration)", decorItems.apply("globe"));
+            };
+            case EPIC -> switch (pick) {
+                case 0 -> spheres(rarity, "legendary", 1);
+                case 1 -> treats(rarity, 3, 1);
+                case 2 -> {
+                    Prize cores = items(rarity, "3 Quarry Cores and 20 Dock Marks", item(QuarryType.CORE_ID, 3));
+                    yield cores == null ? null : new Prize(rarity, cores.label(), cores.items(), 20, 0L, null);
+                }
+                default -> items(rarity, "the Golden Anchor §7(decoration)", decorItems.apply("golden_anchor"));
+            };
+            case LEGENDARY -> !state.paints.contains("gilded") && pick < 2
+                    ? new Prize(rarity, "the Gilded paint for your airship", List.of(), 0, 0L, "gilded")
+                    : items(rarity, "the Airship Model §7(decoration)", decorItems.apply("airship_model"));
+        };
+        if (prize == null) {
+            // whatever could not be made here (no Items, no pets): Dock Marks by its weight instead
+            int marks = switch (rarity) {
+                case COMMON -> 8;
+                case UNCOMMON -> 14;
+                case RARE -> 24;
+                case EPIC -> 40;
+                case LEGENDARY -> 80;
+            };
+            prize = new Prize(rarity, marks + " Dock Marks", List.of(), marks, 0L, null);
+        }
+        return prize;
+    }
+
+    private static ItemStack item(String id, int amount) {
+        ItemStack made = de.aetherion.guilds.util.AetherionItemsAccess.create(id);
+        if (made == null) {
+            return null;
+        }
+        made.setAmount(Math.max(1, Math.min(made.getMaxStackSize(), amount)));
+        return made;
+    }
+
+    private static Prize items(Rarity rarity, String label, ItemStack... stacks) {
+        List<ItemStack> list = new ArrayList<>();
+        for (ItemStack stack : stacks) {
+            if (stack == null) {
+                return null;
+            }
+            list.add(stack);
+        }
+        return list.isEmpty() ? null : new Prize(rarity, label, list, 0, 0L, null);
+    }
+
+    private static Prize spheres(Rarity rarity, String tier, int amount) {
+        de.aetherion.core.api.PetAccess pets = de.aetherion.core.api.AetherServices.pets();
+        ItemStack sphere = pets == null ? null : pets.catchSphere(tier);
+        if (sphere == null || sphere.getType() == Material.SNOWBALL && !sphere.hasItemMeta()) {
+            return null;
+        }
+        sphere.setAmount(amount);
+        String name = tier.substring(0, 1).toUpperCase(Locale.ROOT) + tier.substring(1);
+        return new Prize(rarity, (amount == 1 ? "a " : amount + " ") + name + " Catch Sphere" + (amount == 1 ? "" : "s"),
+                List.of(sphere), 0, 0L, null);
+    }
+
+    private static Prize treats(Rarity rarity, int tier, int amount) {
+        de.aetherion.core.api.PetAccess pets = de.aetherion.core.api.AetherServices.pets();
+        ItemStack treat = pets == null ? null : pets.petExpTreat(tier);
+        if (treat == null) {
+            return null;
+        }
+        treat.setAmount(amount);
+        String roman = tier == 3 ? "III" : tier == 2 ? "II" : "I";
+        return new Prize(rarity, amount + " Pet EXP Treat" + (amount == 1 ? "" : "s") + " " + roman, List.of(treat), 0, 0L,
+                null);
+    }
+
+    private Prize goods(Rarity rarity, IslandHost host, int amount) {
+        List<QuarryType> types = new ArrayList<>();
+        for (QuarryMinion minion : hosts.minions(host)) {
+            types.add(minion.quarryType());
+        }
+        QuarryType type = types.isEmpty() ? trade(host) : types.get(ThreadLocalRandom.current().nextInt(types.size()));
+        ItemStack stack = Res.of(type, Res.Form.COMPRESSED).stack(amount);
+        if (stack == null) {
+            return null;
+        }
+        stack.setAmount(amount);
+        return new Prize(rarity, amount + " Compressed " + type.productName(), List.of(stack), 0, 0L, null);
+    }
+
+    /** Pays a prize out: into the bag (or at the feet when it is full), onto the Dock Marks, the coins, the paint. */
+    private void payPrize(Player player, IslandHost host, Prize prize) {
+        State state = state(host.id());
+        for (ItemStack stack : prize.items()) {
+            hand(player, stack);
+        }
+        if (prize.marks() > 0) {
+            state.marks += prize.marks();
+        }
+        if (prize.coins() > 0L) {
+            hosts.refund(player, host, prize.coins());
+        }
+        if (prize.paint() != null) {
+            state.paints.add(prize.paint());
+        }
+        state.prizes++;
+        dirty = true;
+        if (prize.rarity().ordinal() >= Rarity.RARE.ordinal()) {
+            player.sendMessage(prize.line() + (prize.paint() != null ? " §8(pick it in the Dock Marks shop)" : ""));
+            player.playSound(player.getLocation(), prize.rarity() == Rarity.LEGENDARY ? Sound.UI_TOAST_CHALLENGE_COMPLETE
+                    : Sound.ENTITY_PLAYER_LEVELUP, 0.8f, prize.rarity() == Rarity.EPIC ? 1.3f : 1.0f);
+        }
+    }
+
+    public int prizes(IslandHost host) {
+        return host == null || host.isGuild() ? 0 : state(host.id()).prizes;
+    }
+
+    /** Staff test rig: Dock Marks on an island (returns the new total). */
+    public int addMarks(IslandHost host, int amount) {
+        if (!personalStages(host)) {
+            return 0;
+        }
+        State state = state(host.id());
+        state.marks = Math.max(0, state.marks + amount);
+        dirty = true;
+        return state.marks;
+    }
+
+    /** Staff test rig: the first open order of the player's island is filled as if belted in, then shipped. */
+    public String puppetShip(Player player) {
+        IslandHost host = IslandHost.personal(player.getUniqueId());
+        if (personal.byOwner(player.getUniqueId()) == null) {
+            return "no island";
+        }
+        if (dock(host) == null) {
+            return "no dock";
+        }
+        List<Contract> open = contracts(host);
+        if (open.isEmpty()) {
+            return "no contract";
+        }
+        Contract contract = open.get(0);
+        for (Need need : contract.needs()) {
+            contract.loaded.put(need.res(), need.amount());
+        }
+        dirty = true;
+        boolean shipped = ship(player, host, contract);
+        return "ship " + contract.title() + " (" + contract.kind() + ") -> " + shipped + ", stage " + stage(host)
+                + ", marks " + marks(host) + ", prizes " + prizes(host);
+    }
+
+    // ------------------------------------------------------------------------------------------------
     // Dock Marks shop (cosmetic only)
     // ------------------------------------------------------------------------------------------------
 
-    /** Airship paints: id, wool, label. White is free. */
+    /** Airship paints: id, wool, label. White is free; the gilded one is only ever a prize from the broker. */
     public static final List<String[]> PAINTS = List.of(
             new String[]{"white", "WHITE_WOOL", "Canvas White"},
             new String[]{"crimson", "RED_WOOL", "Harbour Crimson"},
             new String[]{"azure", "LIGHT_BLUE_WOOL", "Sky Azure"},
             new String[]{"emerald", "LIME_WOOL", "Emerald"},
             new String[]{"gold", "YELLOW_WOOL", "Broker's Gold"},
-            new String[]{"night", "BLACK_WOOL", "Night Sail"});
+            new String[]{"night", "BLACK_WOOL", "Night Sail"},
+            new String[]{"gilded", "GOLD_BLOCK", "Gilded"});
 
     public static final int PAINT_PRICE = 8;
 
-    /** Decoration for the island: label, material, amount, price in marks. */
-    public record Decor(String label, Material material, int amount, int price) {
+    /** A paint the shop sells (the gilded one is won, never bought). */
+    public static boolean paintForSale(String id) {
+        return !"gilded".equals(id);
     }
 
-    public static final List<Decor> DECOR = List.of(
-            new Decor("Harbour Lanterns", Material.LANTERN, 8, 3),
-            new Decor("Flower Pots", Material.FLOWER_POT, 8, 2),
-            new Decor("Dock Banner", Material.RED_BANNER, 1, 4),
-            new Decor("Ship's Bell", Material.BELL, 1, 6),
-            new Decor("Celebration Rockets", Material.FIREWORK_ROCKET, 16, 5));
+    /** The colour of a paint, for its fireworks. */
+    public static org.bukkit.Color paintColor(String id) {
+        return switch (id == null ? "white" : id) {
+            case "crimson" -> org.bukkit.Color.fromRGB(196, 48, 56);
+            case "azure" -> org.bukkit.Color.fromRGB(96, 176, 236);
+            case "emerald" -> org.bukkit.Color.fromRGB(70, 190, 110);
+            case "gold", "gilded" -> org.bukkit.Color.fromRGB(246, 200, 80);
+            case "night" -> org.bukkit.Color.fromRGB(70, 80, 160);
+            default -> org.bukkit.Color.fromRGB(240, 236, 224);
+        };
+    }
+
+    /** Takes Dock Marks for a purchase (false, with a line, when there are too few). */
+    public boolean spendMarks(Player player, IslandHost host, int price) {
+        if (!personalStages(host)) {
+            return false;
+        }
+        State state = state(host.id());
+        if (state.marks < price) {
+            player.sendMessage("§cNeeds " + price + " Dock Marks (you have " + state.marks + ").");
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.9f);
+            return false;
+        }
+        state.marks -= price;
+        dirty = true;
+        return true;
+    }
+
+    public static final int ROCKETS_PRICE = 5;
+
+    /** Real fireworks for the Dock Marks shop: four designs, two rockets of each (star bursts, colours, sparkle). */
+    public static List<ItemStack> celebrationRockets() {
+        org.bukkit.Color[] palette = {org.bukkit.Color.fromRGB(255, 214, 90), org.bukkit.Color.fromRGB(124, 232, 160),
+                org.bukkit.Color.fromRGB(120, 200, 255), org.bukkit.Color.fromRGB(255, 150, 210),
+                org.bukkit.Color.fromRGB(255, 110, 80), org.bukkit.Color.fromRGB(200, 130, 255), org.bukkit.Color.WHITE};
+        org.bukkit.FireworkEffect.Type[] shapes = {org.bukkit.FireworkEffect.Type.BALL_LARGE, org.bukkit.FireworkEffect.Type.STAR,
+                org.bukkit.FireworkEffect.Type.BURST, org.bukkit.FireworkEffect.Type.BALL};
+        String[] names = {"Harbour Bloom", "Broker's Star", "Gull Burst", "Lantern Ball"};
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        List<ItemStack> out = new ArrayList<>();
+        for (int k = 0; k < shapes.length; k++) {
+            ItemStack rockets = new ItemStack(Material.FIREWORK_ROCKET, 2);
+            org.bukkit.inventory.meta.FireworkMeta meta = (org.bukkit.inventory.meta.FireworkMeta) rockets.getItemMeta();
+            if (meta == null) {
+                continue;
+            }
+            meta.addEffect(org.bukkit.FireworkEffect.builder().with(shapes[k])
+                    .withColor(palette[rng.nextInt(palette.length)], palette[rng.nextInt(palette.length)])
+                    .withFade(palette[rng.nextInt(palette.length)]).trail(true).flicker(k % 2 == 1).build());
+            meta.setPower(1 + k % 2);
+            meta.setDisplayName("§6✦ " + names[k]);
+            meta.setLore(List.of("§7A real firework from the harbour.", "§8Right-click the ground to launch it."));
+            rockets.setItemMeta(meta);
+            out.add(rockets);
+        }
+        return out;
+    }
+
+    /** Buys the shop's fireworks: eight real rockets in four designs. */
+    public boolean buyRockets(Player player, IslandHost host) {
+        if (!spendMarks(player, host, ROCKETS_PRICE)) {
+            return false;
+        }
+        for (ItemStack stack : celebrationRockets()) {
+            hand(player, stack);
+        }
+        player.playSound(player.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 0.6f, 1.4f);
+        player.sendMessage("§a+8 Celebration Rockets §8(" + ROCKETS_PRICE + " Dock Marks)");
+        return true;
+    }
 
     public String paint(IslandHost host) {
         return personalStages(host) ? state(host.id()).paint : "white";
@@ -1025,6 +1374,11 @@ public final class DockService implements Listener, LogisticsService.Export {
             return false;
         }
         State state = state(host.id());
+        if (!state.paints.contains(id) && !paintForSale(id)) {
+            player.sendMessage("§7Only the broker gives this paint away: Grand Hub orders, legendary prize.");
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.9f);
+            return false;
+        }
         if (!state.paints.contains(id)) {
             if (state.marks < PAINT_PRICE) {
                 player.sendMessage("§cNeeds " + PAINT_PRICE + " Dock Marks (you have " + state.marks + ").");
@@ -1036,23 +1390,6 @@ public final class DockService implements Listener, LogisticsService.Export {
         state.paint = id;
         dirty = true;
         player.playSound(player.getLocation(), Sound.ITEM_DYE_USE, 1f, 1f);
-        return true;
-    }
-
-    public boolean buy(Player player, IslandHost host, Decor decor) {
-        if (!personalStages(host) || decor == null) {
-            return false;
-        }
-        State state = state(host.id());
-        if (state.marks < decor.price()) {
-            player.sendMessage("§cNeeds " + decor.price() + " Dock Marks (you have " + state.marks + ").");
-            return false;
-        }
-        state.marks -= decor.price();
-        dirty = true;
-        hand(player, new ItemStack(decor.material(), decor.amount()));
-        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.1f);
-        player.sendMessage("§a+" + decor.amount() + " " + decor.label() + " §8(" + decor.price() + " Dock Marks)");
         return true;
     }
 
@@ -1148,39 +1485,54 @@ public final class DockService implements Listener, LogisticsService.Export {
     }
 
     // ------------------------------------------------------------------------------------------------
-    // the airship: block displays that fly in over the Dock, take the crates and fly off
+    // the airship: a modelled ship (an envelope in the island's paint, the gondola under it, a spinning propeller)
+    // sweeps in over the Dock, lets a rope down, hauls the crates up and leaves with a small firework
     // ------------------------------------------------------------------------------------------------
 
     private final class Airship {
-        private final Player player;
+        /** Model scale: the envelope is 48 px long in the model (3 blocks), about 7 blocks in the sky. */
+        private static final float S = 2.4f;
+        /** The gondola's keel under the displays' origin (model y -13.6 against the centre 8). */
+        private static final double KEEL = (8.0 + 13.6) / 16.0 * S;
+        /** Where the propeller turns, in blocks from the model centre (model -11.4, -9, 8). */
+        private static final Vector3f PROPELLER = new Vector3f((-11.4f - 8f) / 16f, (-9f - 8f) / 16f, 0f);
+        private static final int ARRIVE = 80;
+        private static final int ROPE_DOWN = 92;
+        private static final int LIFTED = 128;
+        private static final int LEAVE = 140;
+        private static final int GONE = 236;
+
         private final World world;
+        private final Location quay;
         private final Location hover;
         private final Location from;
         private final Location to;
-        private final Location quay;
-        private final BlockData paint;
+        private final String paint;
+        private final Rarity prize;
         private final Runnable done;
-        private final List<BlockDisplay> parts = new ArrayList<>();
+        private org.bukkit.entity.ItemDisplay envelope;
+        private org.bukkit.entity.ItemDisplay gondola;
+        private org.bukkit.entity.ItemDisplay propeller;
+        private BlockDisplay rope;
         private final List<BlockDisplay> crates = new ArrayList<>();
         private int tick;
+        private float spin;
+        private float heading;
 
-        Airship(Player player, IslandHost host, PlacedStructure dock, String paintId, Runnable done) {
-            this.player = player;
+        Airship(Player player, IslandHost host, PlacedStructure dock, String paintId, Rarity prize, Runnable done) {
             this.world = hosts.world(host);
             // the compact Dock's deck stands a block up: the crates go up from the planks
             this.quay = new Location(world, dock.centerX(),
                     dock.y() + (de.aetherion.guilds.structure.Props.compact(dock.templateId()) ? 2.0 : 1.0), dock.centerZ());
-            this.hover = quay.clone().add(0, 6.5, 0);
-            this.from = hover.clone().add(-34, 16, -6);
-            this.to = hover.clone().add(36, 22, 8);
-            Material wool = Material.WHITE_WOOL;
-            for (String[] paint : PAINTS) {
-                if (paint[0].equals(paintId)) {
-                    wool = Material.matchMaterial(paint[1]) == null ? Material.WHITE_WOOL : Material.matchMaterial(paint[1]);
-                }
-            }
-            this.paint = wool.createBlockData();
+            // the keel four blocks over the deck
+            this.hover = quay.clone().add(0, 4.0 + KEEL, 0);
+            this.from = hover.clone().add(-44, 18, -12);
+            this.to = hover.clone().add(46, 26, 14);
+            this.paint = paintId;
+            this.prize = prize;
             this.done = done;
+            Vector3f in = new Vector3f((float) (hover.getX() - from.getX()), 0f, (float) (hover.getZ() - from.getZ()));
+            this.heading = (float) Math.atan2(-in.z, in.x);
         }
 
         void start() {
@@ -1188,24 +1540,10 @@ public final class DockService implements Listener, LogisticsService.Export {
                 done.run();
                 return;
             }
-            // the envelope, its ribs and caps
-            part(paint, 0, 3.3f, 0, 4.4f, 1.9f, 1.9f);
-            part(paint, -2.45f, 3.3f, 0, 0.6f, 1.3f, 1.3f);
-            part(paint, 2.45f, 3.3f, 0, 0.6f, 1.3f, 1.3f);
-            for (float x = -1.4f; x <= 1.5f; x += 1.4f) {
-                part(Material.DARK_OAK_PLANKS.createBlockData(), x, 3.3f, 0, 0.12f, 1.96f, 1.96f);
-            }
-            part(Material.DARK_OAK_PLANKS.createBlockData(), 2.85f, 3.3f, 0, 0.3f, 0.9f, 0.08f);
-            // the gondola, its rail and ropes
-            part(Material.SPRUCE_PLANKS.createBlockData(), 0, 1.25f, 0, 3.0f, 0.5f, 1.1f);
-            part(Material.STRIPPED_DARK_OAK_LOG.createBlockData(), 0, 1.58f, 0.52f, 3.0f, 0.14f, 0.08f);
-            part(Material.STRIPPED_DARK_OAK_LOG.createBlockData(), 0, 1.58f, -0.52f, 3.0f, 0.14f, 0.08f);
-            part(Bukkit.createBlockData("minecraft:chain[axis=y]"), -1.1f, 1.95f, 0, 1f, 0.9f, 1f);
-            part(Bukkit.createBlockData("minecraft:chain[axis=y]"), 1.1f, 1.95f, 0, 1f, 0.9f, 1f);
-            part(Bukkit.createBlockData("minecraft:lantern[hanging=true]"), 1.6f, 0.95f, 0, 0.5f, 0.5f, 0.5f);
-            // the propeller at the stern
-            part(Material.DARK_OAK_PLANKS.createBlockData(), -1.75f, 1.3f, 0, 0.1f, 0.95f, 0.16f);
-            place(from);
+            envelope = display(IsleModels.envelope(paint));
+            gondola = display(IsleModels.GONDOLA);
+            propeller = display(IsleModels.PROPELLER);
+            place(from, 0f, 0.0);
             new org.bukkit.scheduler.BukkitRunnable() {
                 @Override
                 public void run() {
@@ -1216,91 +1554,196 @@ public final class DockService implements Listener, LogisticsService.Export {
             }.runTaskTimer(plugin, 1L, 2L);
         }
 
-        private void part(BlockData block, float cx, float cy, float cz, float sx, float sy, float sz) {
-            Location at = from.clone();
-            BlockDisplay display = world.spawn(at, BlockDisplay.class, d -> {
-                d.setBlock(block);
-                d.setTransformation(new Transformation(new Vector3f(cx - sx / 2f, cy - sy / 2f, cz - sz / 2f),
-                        new Quaternionf(), new Vector3f(sx, sy, sz), new Quaternionf()));
+        private org.bukkit.entity.ItemDisplay display(int code) {
+            org.bukkit.entity.ItemDisplay display = world.spawn(from, org.bukkit.entity.ItemDisplay.class, d -> {
+                d.setItemStack(IsleModels.item(code));
+                d.setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.NONE);
                 d.setPersistent(false);
-                d.setViewRange(1.6f);
+                d.setViewRange(2.0f);
                 d.setTeleportDuration(2);
+                d.setInterpolationDuration(2);
+                d.setShadowRadius(0f);
                 d.addScoreboardTag(AIRSHIP_TAG);
+                d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.01f, 0.01f, 0.01f),
+                        IsleModels.flip()));
             });
-            parts.add(display);
             airshipParts.add(display);
+            return display;
         }
 
-        private void place(Location at) {
-            for (BlockDisplay display : parts) {
-                if (display.isValid()) {
-                    display.teleport(at);
+        /** Moves the ship to {@code at} and turns it: nose up by {@code pitch}, swaying by {@code bob} blocks. */
+        private void place(Location at, float pitch, double bob) {
+            Location spot = at.clone().add(0, bob, 0);
+            for (org.bukkit.entity.ItemDisplay d : new org.bukkit.entity.ItemDisplay[]{envelope, gondola, propeller}) {
+                if (d != null && d.isValid()) {
+                    d.teleport(spot);
                 }
             }
+            float roll = (float) (0.035 * Math.sin(tick * 0.09));
+            Quaternionf ship = new Quaternionf().rotateY(heading).rotateZ(pitch).rotateX(roll);
+            float grow = (float) Math.min(1.0, Math.min(tick / 16.0, Math.max(0.0, (GONE - tick) / 16.0)));
+            float s = Math.max(0.01f, S * grow);
+            pose(envelope, new Vector3f(), ship, s);
+            pose(gondola, new Vector3f(), ship, s);
+            spin += 0.9f;
+            Vector3f hub = new Vector3f(PROPELLER).mul(s).rotate(ship);
+            pose(propeller, hub, new Quaternionf(ship).rotateX(spin), s);
+        }
+
+        private void pose(org.bukkit.entity.ItemDisplay d, Vector3f translation, Quaternionf rotation, float s) {
+            if (d == null || !d.isValid()) {
+                return;
+            }
+            d.setInterpolationDelay(0);
+            d.setInterpolationDuration(2);
+            d.setTransformation(new Transformation(translation, rotation, new Vector3f(s, s, s), IsleModels.flip()));
         }
 
         /** One step (every 2 ticks). True when the flight is over. */
         private boolean step() {
             tick += 2;
-            if (tick <= 70) {
-                double t = ease(tick / 70.0, true);
-                place(lerp(from, hover, t));
-                if (tick % 8 == 0) {
-                    puff(lerp(from, hover, t).add(-2.2, 1.3, 0));
+            if (tick <= ARRIVE) {
+                // a sweeping arc in: eased, with a little swing to the side, the nose a touch down
+                double u = ease(tick / (double) ARRIVE, true);
+                Location at = arc(from, hover, u, 7.0);
+                Location ahead = arc(from, hover, Math.min(1.0, u + 0.02), 7.0);
+                turnTo(ahead.toVector().subtract(at.toVector()), 0.35f);
+                place(at, -0.06f * (float) (1.0 - u), 0.0);
+                if (tick % 10 == 0) {
+                    puff(at);
                 }
-                if (tick == 70) {
+                if (tick == ARRIVE) {
                     world.playSound(hover, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 1f, 1.3f);
                     world.playSound(hover, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, SoundCategory.BLOCKS, 0.8f, 0.8f);
                     lowerCrates();
                 }
                 return false;
             }
-            if (tick <= 120) {
-                // crates rise from the quay into the gondola
-                double t = Math.min(1.0, (tick - 70) / 36.0);
-                for (int i = 0; i < crates.size(); i++) {
-                    BlockDisplay crate = crates.get(i);
-                    if (crate.isValid()) {
-                        crate.teleport(quay.clone().add(-0.6 + i * 0.6, t * 5.5, 0));
+            if (tick <= LEAVE) {
+                double bob = 0.14 * Math.sin((tick - ARRIVE) * 0.11);
+                // while it waits it slowly turns its nose to where it will leave
+                Vector3f out = new Vector3f((float) (to.getX() - hover.getX()), 0f, (float) (to.getZ() - hover.getZ()));
+                turnTo(new org.bukkit.util.Vector(out.x, 0, out.z), 0.04f);
+                place(hover, 0f, bob);
+                double keel = hover.getY() + bob - KEEL;
+                if (tick <= ROPE_DOWN) {
+                    // the rope comes down to the crates
+                    double t = (tick - ARRIVE) / (double) (ROPE_DOWN - ARRIVE);
+                    rope(keel, keel - (keel - (quay.getY() + 0.5)) * t);
+                    if (tick == ARRIVE + 2) {
+                        world.playSound(quay, Sound.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.8f, 0.8f);
                     }
-                }
-                if (tick == 80 || tick == 96) {
-                    world.playSound(quay, Sound.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.8f, 0.8f);
-                }
-                if (tick == 108) {
-                    world.playSound(hover, Sound.BLOCK_BARREL_CLOSE, SoundCategory.BLOCKS, 0.9f, 0.9f);
-                    for (BlockDisplay crate : crates) {
-                        crate.remove();
+                } else if (tick <= LIFTED) {
+                    // the crates rise on it into the gondola
+                    double t = Math.min(1.0, (tick - ROPE_DOWN) / (double) (LIFTED - 6 - ROPE_DOWN));
+                    double top = quay.getY() + 0.5 + (keel - quay.getY() - 0.6) * t;
+                    for (int i = 0; i < crates.size(); i++) {
+                        BlockDisplay crate = crates.get(i);
+                        if (crate.isValid()) {
+                            crate.teleport(new Location(world, quay.getX() - 0.3 + i * 0.3, top - 0.5 - i * 0.5, quay.getZ()));
+                        }
                     }
-                    crates.clear();
+                    rope(keel, top);
+                    if (tick == ROPE_DOWN + 8 || tick == ROPE_DOWN + 24) {
+                        world.playSound(quay, Sound.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.8f, 0.8f);
+                    }
+                    if (tick == LIFTED) {
+                        world.playSound(hover, Sound.BLOCK_BARREL_CLOSE, SoundCategory.BLOCKS, 0.9f, 0.9f);
+                        for (BlockDisplay crate : crates) {
+                            crate.remove();
+                        }
+                        crates.clear();
+                        if (rope != null) {
+                            rope.remove();
+                            rope = null;
+                        }
+                    }
                 }
                 return false;
             }
-            if (tick <= 200) {
-                double t = ease((tick - 120) / 80.0, false);
-                place(lerp(hover, to, t));
+            if (tick <= GONE) {
+                double u = ease((tick - LEAVE) / (double) (GONE - LEAVE), false);
+                Location at = arc(hover, to, u, -6.0);
+                Location ahead = arc(hover, to, Math.min(1.0, u + 0.02), -6.0);
+                turnTo(ahead.toVector().subtract(at.toVector()), 0.3f);
+                place(at, 0.09f * (float) Math.min(1.0, u * 4.0), 0.0);
                 if (tick % 8 == 0) {
-                    puff(lerp(hover, to, t).add(-2.2, 1.3, 0));
+                    puff(at);
                 }
-                if (tick == 122) {
-                    world.playSound(hover, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.BLOCKS, 0.6f, 0.6f);
+                if (tick == LEAVE + 2) {
+                    world.playSound(hover, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.BLOCKS, 0.7f, 0.8f);
+                }
+                if (tick == LEAVE + 10) {
+                    // the small firework: a burst in the ship's paint over its stern
+                    IslandFireworks.burst(at.clone().add(-2.5 * Math.cos(heading), 3.2, 2.5 * Math.sin(heading)),
+                            org.bukkit.FireworkEffect.Type.BALL, paintColor(paint), org.bukkit.Color.WHITE);
+                }
+                if (tick == LEAVE + 22 && prize != null && prize.ordinal() >= Rarity.RARE.ordinal()) {
+                    // a prize worth seeing: a second burst in its colour
+                    IslandFireworks.burst(at.clone().add(0, 4.0, 0), prize == Rarity.LEGENDARY
+                                    ? org.bukkit.FireworkEffect.Type.BALL_LARGE : org.bukkit.FireworkEffect.Type.STAR,
+                            prize.firework(), org.bukkit.Color.WHITE);
                 }
                 return false;
             }
-            for (BlockDisplay display : parts) {
-                display.remove();
-                airshipParts.remove(display);
+            for (org.bukkit.entity.ItemDisplay d : new org.bukkit.entity.ItemDisplay[]{envelope, gondola, propeller}) {
+                if (d != null) {
+                    d.remove();
+                    airshipParts.remove(d);
+                }
             }
-            parts.clear();
+            if (rope != null) {
+                rope.remove();
+            }
             done.run();
             return true;
+        }
+
+        /** Turns the nose a share of the way to {@code direction} (flat). */
+        private void turnTo(org.bukkit.util.Vector direction, float share) {
+            if (direction.getX() * direction.getX() + direction.getZ() * direction.getZ() < 1.0e-6) {
+                return;
+            }
+            float want = (float) Math.atan2(-direction.getZ(), direction.getX());
+            float delta = (float) Math.atan2(Math.sin(want - heading), Math.cos(want - heading));
+            heading += delta * Math.max(0f, Math.min(1f, share));
+        }
+
+        /** A point between {@code a} and {@code b} that bows {@code side} blocks off the straight line. */
+        private Location arc(Location a, Location b, double u, double side) {
+            double dx = b.getX() - a.getX();
+            double dz = b.getZ() - a.getZ();
+            double len = Math.max(1.0e-6, Math.sqrt(dx * dx + dz * dz));
+            double bow = Math.sin(Math.PI * u) * side;
+            return new Location(world, a.getX() + dx * u + (-dz / len) * bow, a.getY() + (b.getY() - a.getY()) * u,
+                    a.getZ() + dz * u + (dx / len) * bow);
+        }
+
+        /** The rope from the keel down to {@code bottom}. */
+        private void rope(double keel, double bottom) {
+            float length = (float) Math.max(0.05, keel - bottom);
+            Location at = new Location(world, quay.getX(), keel, quay.getZ());
+            if (rope == null || !rope.isValid()) {
+                rope = world.spawn(at, BlockDisplay.class, d -> {
+                    d.setBlock(Bukkit.createBlockData("minecraft:chain[axis=y]"));
+                    d.setPersistent(false);
+                    d.setTeleportDuration(2);
+                    d.addScoreboardTag(AIRSHIP_TAG);
+                });
+                airshipParts.add(rope);
+            }
+            rope.teleport(at);
+            rope.setInterpolationDelay(0);
+            rope.setInterpolationDuration(2);
+            rope.setTransformation(new Transformation(new Vector3f(-0.5f, -length, -0.5f), new Quaternionf(),
+                    new Vector3f(1f, length, 1f), new Quaternionf()));
         }
 
         private void lowerCrates() {
             Material[] looks = {Material.BARREL, Material.SPRUCE_PLANKS, Material.STRIPPED_OAK_WOOD};
             for (int i = 0; i < 3; i++) {
                 Material look = looks[i];
-                BlockDisplay crate = world.spawn(quay.clone().add(-0.6 + i * 0.6, 0, 0), BlockDisplay.class, d -> {
+                BlockDisplay crate = world.spawn(quay.clone().add(-0.3 + i * 0.3, -i * 0.5, 0), BlockDisplay.class, d -> {
                     d.setBlock(look.createBlockData());
                     d.setTransformation(new Transformation(new Vector3f(-0.25f, 0f, -0.25f), new Quaternionf(),
                             new Vector3f(0.5f, 0.5f, 0.5f), new Quaternionf()));
@@ -1314,17 +1757,13 @@ public final class DockService implements Listener, LogisticsService.Export {
         }
 
         private void puff(Location at) {
-            world.spawnParticle(Particle.CLOUD, at, 2, 0.15, 0.15, 0.15, 0.01);
+            de.aetherion.core.api.Vfx.puff(at.clone().add(-3.2 * Math.cos(heading), -1.2, 3.2 * Math.sin(heading)),
+                    Particle.CLOUD, 3, 0.25, null);
         }
 
         private static double ease(double t, boolean out) {
             t = Math.max(0.0, Math.min(1.0, t));
             return out ? 1 - Math.pow(1 - t, 3) : t * t * t;
-        }
-
-        private static Location lerp(Location a, Location b, double t) {
-            return new Location(a.getWorld(), a.getX() + (b.getX() - a.getX()) * t, a.getY() + (b.getY() - a.getY()) * t,
-                    a.getZ() + (b.getZ() - a.getZ()) * t);
         }
     }
 
@@ -1373,6 +1812,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             state.marks = Math.max(0, section.getInt("marks", 0));
             state.pressed = Math.max(0, section.getInt("pressed", 0));
             state.shipped = Math.max(0, section.getInt("shipped", 0));
+            state.prizes = Math.max(0, section.getInt("prizes", 0));
             state.surplus = Math.max(0L, section.getLong("surplus", 0L));
             state.paint = section.getString("paint", "white");
             state.paints.addAll(section.getStringList("paints"));
@@ -1486,6 +1926,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             section.set("marks", state.marks);
             section.set("pressed", state.pressed);
             section.set("shipped", state.shipped);
+            section.set("prizes", state.prizes);
             section.set("surplus", state.surplus);
             section.set("paint", state.paint);
             section.set("paints", new ArrayList<>(state.paints));

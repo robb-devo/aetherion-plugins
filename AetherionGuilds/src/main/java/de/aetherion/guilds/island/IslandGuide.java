@@ -1293,7 +1293,7 @@ public final class IslandGuide implements Listener {
         placement.release(player);
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline() && personal.wipe(id, true)) {
-                player.sendTitle(t(player, "§6✦ Back at the gates ✦", "§6✦ Zurück an den Toren ✦"),
+                player.sendTitle(t(player, "§6✦ Back at the gates", "§6✦ Zurück am Tor"),
                         t(player, "§7Walk through the one you want", "§7Geh durch das, das du willst"), 10, 60, 20);
                 player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f);
             }
@@ -1765,7 +1765,7 @@ public final class IslandGuide implements Listener {
                 t(player, "§b✦ §fFirst chain running §8· §7quarry → Splitter → Mill → hut",
                         "§b✦ §fDie erste Kette läuft §8· §7Steinbruch → Splitter → Mühle → Hütte"), null);
         if (!card) {
-            player.sendTitle("§b✦ First Chain Running ✦", "§7quarry §8→ §7Splitter §8→ §7Mill §8→ §7hut", 10, 70, 20);
+            player.sendTitle("§b✦ Chain running", "§7quarry §8→ §7Splitter §8→ §7Mill §8→ §7hut", 10, 70, 20);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -2026,9 +2026,11 @@ public final class IslandGuide implements Listener {
                 return;
             }
             Runnable talk = () -> speak(player, hand, lines(player,
-                            List.of("There it rises, and your border moved out with it. More land opens at the Grand Hub.",
+                            List.of("There it rises, and your border moved out with it. More land is always for sale at your"
+                                            + " Hub, each piece a little dearer.",
                                     "That's the tour! The bar up top always shows what's next. I'm here if you need a hand."),
-                            List.of("Da steigt es auf, und deine Grenze ist mitgewandert. Mehr Land gibt es ab dem Grand Hub.",
+                            List.of("Da steigt es auf, und deine Grenze ist mitgewandert. Mehr Land gibt es jederzeit an"
+                                            + " deinem Hub, jedes Stück etwas teurer.",
                                     "Das war die Tour! Die Leiste oben zeigt immer, was dran ist. Ich bin hier, wenn du"
                                             + " Hilfe brauchst.")),
                     List.of(reply(t(player, "What's next?", "Was kommt als Nächstes?"), NamedTextColor.GREEN,

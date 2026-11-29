@@ -129,8 +129,8 @@ public final class MineLesson {
                 return;
             }
             player.showTitle(Title.title(MineText.legacy("§6§lMINING ELDERVALE"),
-                    MineText.legacy(t(player, "§7Deep rock. It answers to power and rhythm.",
-                            "§7Tiefer Fels. Er hört auf Kraft und Rhythmus.")),
+                    MineText.legacy(t(player, "§7Deep rock: it wants power and rhythm.",
+                            "§7Tiefer Fels: er will Kraft und Takt.")),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
             player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.4f, 0.7f);
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.0f);
@@ -356,8 +356,8 @@ public final class MineLesson {
         MineSkills.bonus(player, STEADY_XP);
         armed.add(player.getUniqueId());
         player.showTitle(Title.title(MineText.legacy("§a§l" + t(player, "STEADY PICK", "STEADY PICK")),
-                MineText.legacy(t(player, "§e+10 ore Fortune §7while you keep the beat §8· §fnow stop: a crystal forms",
-                        "§e+10 Erz-Glück §7solange du im Takt bleibst §8· §fjetzt aufhören: ein Kristall entsteht")),
+                MineText.legacy(t(player, "§e+10 Fortune §7in rhythm §8· §fstop: a crystal",
+                        "§e+10 Erz-Glück §7im Takt §8· §fStopp: ein Kristall")),
                 Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2200), Duration.ofMillis(600))));
         paint(player, profile);
     }

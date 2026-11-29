@@ -206,9 +206,9 @@ public final class StarterGates {
             }
             boolean owner = personal.byOwner(id) != null;
             if (!owner && greeted.add(id)) {
-                player.sendTitle(Say.t(player, "§6✦ Choose your island ✦", "§6✦ Wähle deine Insel ✦"),
-                        Say.t(player, "§7Walk through a gate: it's yours for good",
-                                "§7Geh durch ein Tor: sie gehört dir für immer"), 10, 80, 20);
+                player.sendTitle(Say.t(player, "§6✦ Pick an island", "§6✦ Wähle eine Insel"),
+                        Say.t(player, "§7Walk through a gate: yours for good",
+                                "§7Geh durch ein Tor: für immer deins"), 10, 80, 20);
                 player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f);
             }
             double[] prev = last.put(id, new double[]{at.getX(), at.getZ(), at.getY()});

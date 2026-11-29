@@ -62,6 +62,7 @@ public final class AetherionPit extends JavaPlugin {
     private HubStall stall;
     private HubAmbient ambient;
     private HubEvents events;
+    private de.aetherion.pit.hub.HubGreeter greeter;
 
     @Override
     public void onEnable() {
@@ -87,6 +88,8 @@ public final class AetherionPit extends JavaPlugin {
         stall = new HubStall(this);
         ambient = new HubAmbient(this);
         events = new HubEvents(this);
+        greeter = new de.aetherion.pit.hub.HubGreeter(this);
+        greeter.start();
         xpHud = new PitXpBarHud(this);
         getServer().getPluginManager().registerEvents(new PitZoneListener(this), this);
         getServer().getPluginManager().registerEvents(new HubRulesListener(this), this);
@@ -95,6 +98,7 @@ public final class AetherionPit extends JavaPlugin {
         hubNpcs.start();
         guide.start();
         PitPlaceholders.tryRegister(this);
+        de.aetherion.pit.placeholder.HubBadges.tryRegister(this);
         PitCommand cmd = new PitCommand(this);
         var pit = getCommand("pit");
         if (pit != null) {
@@ -275,6 +279,9 @@ public final class AetherionPit extends JavaPlugin {
         if (events != null) {
             events.shutdown();
         }
+        if (greeter != null) {
+            greeter.remove();
+        }
         if (guide != null) {
             guide.stop();
         }
@@ -389,5 +396,13 @@ public final class AetherionPit extends JavaPlugin {
 
     public HubEvents events() {
         return events;
+    }
+
+    public HubSeats seats() {
+        return seats;
+    }
+
+    public de.aetherion.pit.hub.HubGreeter greeter() {
+        return greeter;
     }
 }

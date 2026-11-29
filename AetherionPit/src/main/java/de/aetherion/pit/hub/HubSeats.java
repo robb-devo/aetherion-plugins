@@ -72,6 +72,8 @@ public final class HubSeats implements Listener {
         final float yaw;
         ItemDisplay model;
         final Interaction[] hit = new Interaction[2];
+        /** a half somebody else sits on for good (the greeter): no click box, nobody is seated there */
+        final boolean[] reserved = new boolean[2];
 
         Bench(Location at, float yaw) {
             this.at = at;
@@ -79,7 +81,8 @@ public final class HubSeats implements Listener {
         }
 
         boolean alive() {
-            return model != null && model.isValid() && hit[0] != null && hit[0].isValid() && hit[1] != null && hit[1].isValid();
+            return model != null && model.isValid() && (reserved[0] || hit[0] != null && hit[0].isValid())
+                    && (reserved[1] || hit[1] != null && hit[1].isValid());
         }
 
         void remove() {
@@ -114,6 +117,9 @@ public final class HubSeats implements Listener {
                         HubModels.flip()));
             });
             for (int i = 0; i < 2; i++) {
+                if (reserved[i]) {
+                    continue;
+                }
                 Location s = seat(i);
                 Location foot = new Location(w, s.getX(), at.getY(), s.getZ());
                 hit[i] = w.spawn(foot, Interaction.class, d -> {
@@ -145,6 +151,49 @@ public final class HubSeats implements Listener {
         }
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 40L, 40L);
+    }
+
+    /**
+     * The seat nearest {@code near} on the bench nearest it (within two blocks) is somebody's for good: its click
+     * box goes and nobody is seated there. Returns where one sits on it (null when no bench is that close).
+     */
+    public Location reserve(Location near) {
+        Bench best = null;
+        int bestSeat = 0;
+        double bestDist = 4.0;
+        for (Bench b : benches) {
+            if (b.at.getWorld() != near.getWorld()) {
+                continue;
+            }
+            for (int i = 0; i < 2; i++) {
+                double d = b.seat(i).distanceSquared(near);
+                if (d < bestDist) {
+                    best = b;
+                    bestSeat = i;
+                    bestDist = d;
+                }
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        best.reserved[bestSeat] = true;
+        if (best.hit[bestSeat] != null && best.hit[bestSeat].isValid()) {
+            best.hit[bestSeat].remove();
+        }
+        best.hit[bestSeat] = null;
+        return best.seat(bestSeat);
+    }
+
+    private boolean reservedSeat(Location seat) {
+        for (Bench b : benches) {
+            for (int i = 0; i < 2; i++) {
+                if (b.reserved[i] && b.seat(i).getWorld() == seat.getWorld() && b.seat(i).distanceSquared(seat) < 0.09) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void tick() {
@@ -225,6 +274,9 @@ public final class HubSeats implements Listener {
     private boolean sit(Player player, Location at, Location exit) {
         if (player.isInsideVehicle() || player.getGameMode() == GameMode.SPECTATOR || player.isSneaking()) {
             return true;
+        }
+        if (reservedSeat(at)) {
+            return false;
         }
         for (ArmorStand s : seats.values()) {
             if (s.isValid() && s.getLocation().distanceSquared(at) < 0.09) {

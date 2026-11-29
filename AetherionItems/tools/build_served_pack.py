@@ -69,6 +69,10 @@ COPY = (
     # minecraft:phantom_membrane come from gui_icons.json like the hub props.
     'assets/aetherion/models/item/pet',
     'assets/aetherion/textures/item/pet',
+    # Island props and the delivery airship (gen_isle_props.py): item displays on the islands, the Dock Marks
+    # shop's decorations; their codes on minecraft:armadillo_scute come from gui_icons.json.
+    'assets/aetherion/models/item/isle',
+    'assets/aetherion/textures/item/isle',
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',

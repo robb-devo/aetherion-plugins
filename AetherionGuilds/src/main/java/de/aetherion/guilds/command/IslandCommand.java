@@ -46,6 +46,13 @@ public final class IslandCommand implements CommandExecutor, TabCompleter {
         this.dock = dock;
     }
 
+    private de.aetherion.guilds.island.IslandDecor decor;
+
+    /** The staff test rig's decorations ({@code puppet <player> decor|preview|useprop}). */
+    public void attachDecor(de.aetherion.guilds.island.IslandDecor decor) {
+        this.decor = decor;
+    }
+
     /** {@code /island admin funnel}: how far islands got (first hut, belt, quarry, Hub, machine, upgrade...). */
     public void attachFunnel(java.util.function.Supplier<List<String>> funnel) {
         this.funnel = funnel == null ? List::of : funnel;
@@ -282,6 +289,68 @@ public final class IslandCommand implements CommandExecutor, TabCompleter {
             case "state" -> sender.sendMessage(highlight.guide().puppetState(target)
                     + " tool=" + (placement.has(target) ? String.valueOf(placement.part(target)) : "none")
                     + " held=" + placement.holdingTool(target));
+            // ---- the night round of 2026-11-29: stage, marks, land, a full order shipped, decorations
+            case "stage" -> {
+                IslandHost own = IslandHost.personal(target.getUniqueId());
+                if (dock != null && islands.byOwner(target.getUniqueId()) != null) {
+                    dock.setStage(null, own, number(value, 3));
+                    sender.sendMessage("stage " + dock.stage(own));
+                } else {
+                    sender.sendMessage("no island");
+                }
+            }
+            case "marks" -> sender.sendMessage(dock == null ? "no dock" : "marks " + dock.addMarks(
+                    IslandHost.personal(target.getUniqueId()), number(value, 50)));
+            case "land" -> {
+                // "land <px>,<pz>": buy that parcel as the owner would (raising ground)
+                String[] xz = value.split(",");
+                int px = number(xz[0], 2);
+                int pz = xz.length > 1 ? number(xz[1], 0) : 0;
+                IslandHost own = IslandHost.personal(target.getUniqueId());
+                sender.sendMessage("land " + px + "," + pz + " price " + highlight.land().price(own) + " -> "
+                        + highlight.land().buy(target, own, px, pz, true));
+            }
+            case "ship" -> sender.sendMessage(dock == null ? "no dock" : dock.puppetShip(target));
+            case "decor" -> {
+                if (decor == null) {
+                    sender.sendMessage("no decor");
+                    return;
+                }
+                // "decor <id>" hands the item; "decor <id>@" sets it down where the puppet looks
+                boolean place = value.endsWith("@");
+                String id = place ? value.substring(0, value.length() - 1) : value;
+                sender.sendMessage(place ? decor.puppetPlace(target, id) : decor.puppetGive(target, id));
+            }
+            case "preview" -> {
+                de.aetherion.guilds.island.IslandDecor.Kind kind = de.aetherion.guilds.island.IslandDecor.kind(value);
+                if (decor != null && kind != null) {
+                    decor.preview(target, kind, de.aetherion.guilds.island.IslandDecor.price(kind));
+                    sender.sendMessage("preview " + kind.id());
+                } else {
+                    sender.sendMessage("unknown decor");
+                }
+            }
+            case "useprop" -> sender.sendMessage(decor == null ? "no decor" : decor.puppetUse(target, value.equals("sneak")));
+            case "build" -> {
+                // "build DOCK": that building where the puppet stands, free and without its unlock
+                IslandHost own = IslandHost.personal(target.getUniqueId());
+                if (islands.byOwner(target.getUniqueId()) == null) {
+                    sender.sendMessage("no island");
+                    return;
+                }
+                try {
+                    de.aetherion.guilds.structure.StructureType type = de.aetherion.guilds.structure.StructureType
+                            .valueOf(value.toUpperCase(Locale.ROOT));
+                    org.bukkit.Location at = target.getLocation();
+                    int rot = de.aetherion.guilds.template.StateRotator.frontTowardViewer(at.getYaw());
+                    de.aetherion.guilds.structure.PlacedStructure built = highlight.structures().placeForTest(own, type,
+                            at.getBlockX(), at.getBlockY() - 1, at.getBlockZ(), rot);
+                    sender.sendMessage(built == null ? "not built" : "built " + type + " at " + at.getBlockX() + " "
+                            + (at.getBlockY() - 1) + " " + at.getBlockZ());
+                } catch (IllegalArgumentException ex) {
+                    sender.sendMessage("Unknown building.");
+                }
+            }
             default -> sender.sendMessage("Unknown action.");
         }
     }

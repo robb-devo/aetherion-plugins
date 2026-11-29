@@ -45,7 +45,13 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
             switch (args[2].toLowerCase(Locale.ROOT)) {
                 case "discord" -> plugin.guide().discordBook(target);
                 case "modpack" -> plugin.guide().modpackBook(target);
-                default -> sender.sendMessage("hubtest <player> <discord|modpack>");
+                // the test rig: what the player's own click on Wendell would do
+                case "greeter" -> {
+                    if (plugin.greeter() != null) {
+                        plugin.greeter().clicked(target);
+                    }
+                }
+                default -> sender.sendMessage("hubtest <player> <discord|modpack|greeter>");
             }
             return true;
         }

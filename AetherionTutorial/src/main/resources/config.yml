@@ -40,9 +40,11 @@ isle:
   hint-after: 45
   # Hob's wheat is ripe again this many seconds after it was cut.
   crop-regrow-seconds: 14
-  # The island's own wild pets (the spots named wild_* in isle.json) and how soon one returns after a catch.
+  # The island's own wild pets (the spots named wild_* in isle.json): how many live at each spot and how soon
+  # one returns after a catch (several players catch at once: two a spot, back in 20 s).
   wild-pets: true
-  wild-pet-return-seconds: 45
+  wild-pets-per-spot: 2
+  wild-pet-return-seconds: 20
 
 main:
   # Coins a graduate lands with (the old harbour lessons paid about this much together).

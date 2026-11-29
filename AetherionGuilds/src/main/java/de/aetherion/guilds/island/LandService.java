@@ -2,6 +2,7 @@ package de.aetherion.guilds.island;
 
 import de.aetherion.guilds.util.GuildFormat;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -111,15 +112,25 @@ public final class LandService {
     // buying
     // ------------------------------------------------------------------------------------------------
 
+    /**
+     * Land is always for sale (Robb, 2026-11-29: "always buyable, just pricier"), every parcel a little dearer than
+     * the one before: base x (n + 1) x (1 + n / 4) for the n-th parcel bought beyond the first nine. With the
+     * personal base of 2,500 that is 2.5k, 6.25k, 11.25k, 17.5k, 25k, ... 96k for the eleventh, 315k for the 21st.
+     */
     public long price(IslandHost host) {
         if (gift(host)) {
             return 0L;
         }
-        int owned = hosts.parcels(host).size();
+        int bought = Math.max(0, hosts.parcels(host).size() - 9);
         long base = host != null && host.isGuild()
                 ? Math.max(1L, plugin.getConfig().getLong("land.guild-parcel-base", 10_000L))
                 : Math.max(1L, plugin.getConfig().getLong("land.parcel-base", 2_500L));
-        return base * Math.max(1, owned - 8);
+        return priceFor(base, bought);
+    }
+
+    static long priceFor(long base, int bought) {
+        double raw = base * (bought + 1.0) * (1.0 + bought / 4.0);
+        return Math.max(base, Math.round(raw / 250.0) * 250L);
     }
 
     public enum Status {
@@ -209,12 +220,149 @@ public final class LandService {
         } else {
             flashParcel(player, host, px, pz, Color.fromRGB(120, 230, 120));
         }
+        celebrate(player, host, px, pz, raiseLand);
         for (Player member : hosts.onlineMembers(host)) {
             if (!member.equals(player) && host.isGuild()) {
                 member.sendMessage("§a" + player.getName() + " §7bought new guild land §8(" + px + ", " + pz + ")§7.");
             }
         }
         return true;
+    }
+
+    // ------------------------------------------------------------------------------------------------
+    // the moment: you feel the island got bigger
+    // ------------------------------------------------------------------------------------------------
+
+    private static final String GLOW_TAG = "aeg_land_glow";
+
+    /**
+     * A ring of light spreads from the middle of the new parcel to its edges (the land growing outward), the ground
+     * rises, then small fireworks go up from its four corners and a bigger one from its middle, and a card says what
+     * was won. The new border rail draws itself in on its own a moment later ({@link IslandBorder}).
+     */
+    private void celebrate(Player player, IslandHost host, int px, int pz, boolean raised) {
+        World world = hosts.world(host);
+        if (world == null) {
+            return;
+        }
+        double x0 = hosts.originX(host) + minRel(px);
+        double z0 = hosts.originZ(host) + minRel(pz);
+        double y = HostService.SURFACE_Y + 1.06;
+        Location middle = new Location(world, x0 + SIZE / 2.0, y, z0 + SIZE / 2.0);
+        spreadRing(world, middle);
+        world.playSound(middle, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 0.8f);
+        world.playSound(middle, Sound.BLOCK_BEACON_POWER_SELECT, 0.7f, 1.4f);
+        long fireAt = raised ? 26L : 12L;
+        double[][] corners = {{x0 + 0.5, z0 + 0.5}, {x0 + SIZE - 0.5, z0 + 0.5}, {x0 + SIZE - 0.5, z0 + SIZE - 0.5},
+                {x0 + 0.5, z0 + SIZE - 0.5}};
+        org.bukkit.Color[] colors = {org.bukkit.Color.fromRGB(255, 214, 90), org.bukkit.Color.fromRGB(124, 232, 160),
+                org.bukkit.Color.fromRGB(120, 200, 255), org.bukkit.Color.fromRGB(255, 150, 210)};
+        for (int i = 0; i < corners.length; i++) {
+            Location at = new Location(world, corners[i][0], groundY(world, corners[i][0], corners[i][1]), corners[i][1]);
+            org.bukkit.Color color = colors[i];
+            Bukkit.getScheduler().runTaskLater(plugin, () -> IslandFireworks.rocket(at, 0,
+                    org.bukkit.FireworkEffect.Type.BALL, color, org.bukkit.Color.WHITE), fireAt + i * 4L);
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            Location top = new Location(world, middle.getX(), groundY(world, middle.getX(), middle.getZ()), middle.getZ());
+            IslandFireworks.rocket(top, 1, org.bukkit.FireworkEffect.Type.BALL_LARGE, org.bukkit.Color.fromRGB(255, 214, 90),
+                    org.bukkit.Color.fromRGB(124, 232, 160));
+        }, fireAt + 20L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.2f);
+            long next = price(host);
+            String more = "§8Next parcel: §6" + GuildFormat.compact(next) + " " + hosts.fundsLabel(host);
+            if (!IslandUi.toast(player, "New land", "§a+16 × 16 §7to build on §8· §f" + hosts.parcels(host).size()
+                    + " §7parcels", more)) {
+                player.sendMessage("§a✦ §fNew land: §a+16 × 16 §7to build on. " + more);
+            }
+        }, fireAt + 8L);
+    }
+
+    /** The top of the ground at x/z on this island (the surface when nothing stands there). */
+    private static double groundY(World world, double x, double z) {
+        int bx = (int) Math.floor(x);
+        int bz = (int) Math.floor(z);
+        for (int y = HostService.SURFACE_Y + 6; y >= HostService.SURFACE_Y - 12; y--) {
+            if (world.getBlockAt(bx, y, bz).getType().isSolid()) {
+                return y + 1.0;
+            }
+        }
+        return HostService.SURFACE_Y + 1.0;
+    }
+
+    /** Four slim glowing bars that start as a dot in the parcel's middle and widen to its edges, then lift and go. */
+    private void spreadRing(World world, Location middle) {
+        float half = SIZE / 2f;
+        float thick = 0.09f;
+        List<org.bukkit.entity.BlockDisplay> bars = new ArrayList<>();
+        for (int s = 0; s < 4; s++) {
+            int side = s;
+            org.bukkit.entity.BlockDisplay bar = world.spawn(middle, org.bukkit.entity.BlockDisplay.class, d -> {
+                d.setPersistent(false);
+                d.addScoreboardTag(GLOW_TAG);
+                d.setBlock(Material.SEA_LANTERN.createBlockData());
+                d.setBrightness(new org.bukkit.entity.Display.Brightness(15, 15));
+                d.setViewRange(2.0f);
+                d.setShadowRadius(0f);
+                d.setTransformation(ring(side, 0.05f, thick, 0f));
+            });
+            bars.add(bar);
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            for (int side = 0; side < bars.size(); side++) {
+                org.bukkit.entity.BlockDisplay bar = bars.get(side);
+                if (bar.isValid()) {
+                    bar.setInterpolationDelay(0);
+                    bar.setInterpolationDuration(16);
+                    bar.setTransformation(ring(side, half, thick, 0f));
+                }
+            }
+        }, 2L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            for (int side = 0; side < bars.size(); side++) {
+                org.bukkit.entity.BlockDisplay bar = bars.get(side);
+                if (bar.isValid()) {
+                    bar.setInterpolationDelay(0);
+                    bar.setInterpolationDuration(14);
+                    bar.setTransformation(ring(side, half, 0.001f, 1.2f));
+                }
+            }
+        }, 22L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> bars.forEach(bar -> {
+            if (bar.isValid()) {
+                bar.remove();
+            }
+        }), 38L);
+    }
+
+    /** One side of a square of half-width {@code half} round the display's spot, {@code thick} wide, lifted by {@code lift}. */
+    private static org.bukkit.util.Transformation ring(int side, float half, float thick, float lift) {
+        float length = half * 2f + thick;
+        org.joml.Vector3f translation;
+        org.joml.Vector3f scale;
+        switch (side) {
+            case 0 -> { // north
+                translation = new org.joml.Vector3f(-half - thick / 2f, lift, -half - thick / 2f);
+                scale = new org.joml.Vector3f(length, thick, thick);
+            }
+            case 1 -> { // south
+                translation = new org.joml.Vector3f(-half - thick / 2f, lift, half - thick / 2f);
+                scale = new org.joml.Vector3f(length, thick, thick);
+            }
+            case 2 -> { // west
+                translation = new org.joml.Vector3f(-half - thick / 2f, lift, -half - thick / 2f);
+                scale = new org.joml.Vector3f(thick, thick, length);
+            }
+            default -> { // east
+                translation = new org.joml.Vector3f(half - thick / 2f, lift, -half - thick / 2f);
+                scale = new org.joml.Vector3f(thick, thick, length);
+            }
+        }
+        return new org.bukkit.util.Transformation(translation, new org.joml.Quaternionf(), scale, new org.joml.Quaternionf());
     }
 
     // ------------------------------------------------------------------------------------------------

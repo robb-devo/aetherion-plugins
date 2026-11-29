@@ -1,0 +1,141 @@
+{
+ "parent": "aetherion:item/hub/wind_bell",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.286,
+    0.742
+   ],
+   "scale": [
+    0.5399,
+    0.5399,
+    0.5399
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.696,
+    0.0
+   ],
+   "scale": [
+    0.253,
+    0.253,
+    0.253
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.696,
+    0.0
+   ],
+   "scale": [
+    0.253,
+    0.253,
+    0.253
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.662,
+    0.605
+   ],
+   "scale": [
+    0.2277,
+    0.2277,
+    0.2277
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.662,
+    0.605
+   ],
+   "scale": [
+    0.2277,
+    0.2277,
+    0.2277
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.573,
+    0.0
+   ],
+   "scale": [
+    0.2084,
+    0.2084,
+    0.2084
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    14.791,
+    7.0
+   ],
+   "scale": [
+    0.6512,
+    0.6512,
+    0.6512
+   ]
+  }
+ }
+}

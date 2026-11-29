@@ -110,6 +110,18 @@ public final class Isle {
         }
         skins.onSigned(cast::redress);
         Bukkit.getPluginManager().registerEvents(rules, plugin);
+        // the isle is part of the network: a visitor travels by command and by the Journal like anywhere else;
+        // somebody in the lessons stays until Captain Wim takes them over (the commands they type: IsleRules)
+        try {
+            de.aetherion.core.network.NetworkRouter.hold(
+                    player -> player.getWorld() == world() && !player.hasPermission(de.aetherion.tutorial.TutorialPlugin.ADMIN)
+                            && !director.free(player),
+                    player -> player.sendMessage(de.aetherion.tutorial.Txt.t(player,
+                            "§e✦ §7That works on the mainland. §fThe island first§7: the bar at the top shows your next step.",
+                            "§e✦ §7Das geht auf dem Festland. §fErst die Insel§7: Die Leiste oben zeigt deinen nächsten Schritt.")));
+        } catch (LinkageError ignored) {
+            // an older Core without the hold: its menus open their local pages, as before
+        }
         Bukkit.getPluginManager().registerEvents(boss, plugin);
         Bukkit.getPluginManager().registerEvents(boosters, plugin);
         // one tick later: Quests registers its progress service in its own onEnable, FancyNpcs loads its bodies late

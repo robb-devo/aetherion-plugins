@@ -97,8 +97,7 @@ public final class SkillRoads {
      */
     private static void doorOpens(Player player) {
         player.showTitle(net.kyori.adventure.title.Title.title(
-                Component.text(LangPack.ui(player, "roads_open_title", "THE ROADS ARE OPEN"), NamedTextColor.LIGHT_PURPLE,
-                        net.kyori.adventure.text.format.TextDecoration.BOLD),
+                Component.text(LangPack.ui(player, "roads_open_title", "THE ROADS ARE OPEN"), NamedTextColor.LIGHT_PURPLE),
                 net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(
                         LangPack.ui(player, "isles_open_subtitle", "§aForage §8· §eFarm §8· §bFishing §8· §6Mining")),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(400),
