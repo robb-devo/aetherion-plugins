@@ -1,10 +1,13 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Tutorial isle Morningbell** (2026-11-28, new backend mmo-t, new module AetherionTutorial) with its
-**polish round** of 2026-11-29 (farm and pet lessons, one booster, free visits) and **Pet bodies 2.0** (same day:
-all 75 pets as modelled creatures, tool `Aethermobs/tools/petforge`).
-Newest island state: "Island round 4" under "Private island as its own game" (2026-11-28).
+Newest section: **Robb's night list** (2026-11-29 afternoon: island orders with prizes, land always for sale, the
+airship and the Dock Marks decorations, chat rank once, titles that fit, Wendell and the higher sky ship at the hub,
+Morningbell routed like every backend). Before it: **Tutorial isle Morningbell** (2026-11-28, new backend mmo-t, new
+module AetherionTutorial) with its **polish round** of 2026-11-29 (farm and pet lessons, one booster, free visits) and
+**Pet bodies 2.0** (same day: all 75 pets as modelled creatures, tool `Aethermobs/tools/petforge`).
+Newest island state: "Robb's night list" (2026-11-29) on top of "Island round 4" under "Private island as its own
+game" (2026-11-28).
 One page so a new session does not have to rescan the repo. Update the dated sections when they change.
 Open work: the **beta work list** A-01..A-72 (Claude Doc "Aetherion: Beta-Arbeitsliste", copy in the project files
 and in Robb's handoff folder, see "Where the truth lives"). Work it in A-number order, one item at a time.
@@ -65,7 +68,22 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 
 ## Live plugin builds (sha256 prefix, 2026-11-25 23:40 CET)
 
-**Newest round, 2026-11-29 06:45 CET (Morningbell polish and Pet bodies 2.0, `main` `f742babb`):** Core `4f1df10a`
+**Newest round, 2026-11-29 12:42-12:49 CET (Robb's night list, `main` `a2c77197`, section "Robb's night list"):**
+46 jar swaps on all seven backends, one restart each, every server empty for a minute before its turn, boots clean
+(only the known Essentials and POI noise). Core `8858450c` everywhere; Items `aa0f76c5`, Quests `11576975` and
+AetherMobs `ec0abe28` on the six mmo backends; Guilds `5c03505b` on mmo-i; Pit `a3f8b838` on the hub; BossEngine
+`bfc9787d` on hub, mmo-r, mmo-d, mmo-c, mmo-t; Mining `064f5d55` on mmo-r, mmo-c, mmo-m, mmo-t; Tutorial `d3cc6e09`
+on mmo-r and mmo-t; Dungeons `f30efd8c` on mmo-r and mmo-d; Farming `760a6407` and Fishing `adb70c46` on mmo-r and
+mmo-c; Hub `c36e446d` and SamuraiBoss `95284ddb` on mmo-r (the hub keeps its own Hub build). Served pack `7e0f8f2f`
+(the live zip plus 51 files for the island props and the airship, five new quack sounds; nothing removed). mmo-t's
+Core config: `network.routed-commands.everywhere` and `network.islands.route-commands` now `true` like the code
+default every other backend uses. With this round Quests is one build everywhere again (r/d/c/m/t were one round
+behind main). Before the swap a survey showed the live jars differed from main only there and in AetherionGnomon on
+mmo-r (a CRLF build, resources only, left untouched); after it, every swapped jar equals main entry by entry. Backup
+`backups/night-20261129-1250`; `staging/night-20261129-1250/rollback.sh --server <alias>` puts one backend back
+(mmo-t with its old config), `--all` every backend and the old pack, `--pack` only the pack.
+
+**Round of 2026-11-29 06:45 CET (Morningbell polish and Pet bodies 2.0, `main` `f742babb`):** Core `4f1df10a`
 on all seven backends, Items `8a862fde` and AetherMobs `c1ad38f0` on the mmo backends (AetherMobs is new on mmo-t;
 mmo-r, mmo-d, mmo-c, mmo-i, mmo-m had it), Tutorial `e3ac55fd` on mmo-t and mmo-r, the served pack `783a601b`. One
 restart each, every server empty for a minute before its turn, boots clean. With this round Items is the same build
@@ -947,6 +965,63 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
 - **Live on every backend since 2026-11-29 06:45 CET.**
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.
+
+## Robb's night list (2026-11-29, PC session, `main` `a2c77197`)
+
+Everything Robb listed in his messages of the night before (summary in the project files:
+`audit/NEXT_POLISH_ROBB_2026-11-29_NIGHT.md`) and two add-ons of the same morning (more wild pets on the tutorial
+isle, the isle wired into the network like every backend). Live on every backend since the same day (see "Live
+plugin builds").
+
+- **Chat, rank once**: on the mmo backends a chat line showed rank and name twice (the format put the name tag in
+  front of a display name that already carried it). `ChatFormatListener` writes the name tag once. Items also
+  writes each player's badge prefix to `<shared>/badges/<uuid>.txt` (`rank/BadgeShare`); on the hub, Pit serves it
+  to PlaceholderAPI as `%aetherion_chat_prefix%`, `%aetherion_tab_prefix%`, `%aetherion_nametag_prefix%`
+  (`placeholder/HubBadges`), so the hub chat shows the same badges instead of a raw placeholder.
+- **Titles that fit a big GUI scale**: about forty titles and subtitles (Dungeons, Farming, Fishing, Guilds, Mining,
+  Pit, AetherMobs, BossEngine with its German boss titles, SamuraiBoss, Quests `de.yml`, OrientationWatch and
+  SkillRoads no longer bold, the Hub's German starter-hint subtitle) were cut to fit: a title is drawn 4x, a subtitle
+  2x on a virtual screen about 427 px wide. `python AetherionItems/tools/title_audit.py .` measures every title and
+  subtitle literal with the vanilla glyph widths and lists the ones too wide (0 after this round). Live YAMLs keep
+  their own texts: mmo-r's starter hint has no German subtitle of its own and takes the jar's.
+- **Islands (Guilds)**:
+  - Orders: the phase contracts end at stage 3; from then on the board never runs dry (two regular orders, each back
+    a minute after it ships, the daily, the guild order), and big orders pay a prize from the broker on top of coins
+    and Dock Marks (rarity ladder, the Legendary one is the Gilded airship paint).
+  - Land: every parcel can be bought at any stage (`Stages.landOpen`), each one dearer
+    (`LandService.priceFor`: base x (n+1) x (1 + n/4), rounded to 250). A purchase raises the ground with a ring of
+    light and fireworks (`LandService.celebrate`).
+  - Airship: a modelled ship (envelope in the island's paint, gondola, turning propeller; `IsleModels`) sweeps in
+    over the Dock, lowers a rope, lifts the crates and leaves with a small firework in its paint (a second burst for
+    a rare prize). About twelve seconds.
+  - Dock Marks shop: modelled decorations (lamp post, stone and paper lantern, bench, telescope, bell post, anchor,
+    crates, net barrel, bollard, planter, ship's wheel, flag, buoy, globe, golden anchor, airship model) with a
+    preview in front of the player; set down on the island, used (they move, ring, light up), picked up with sneak
+    (`IslandDecor`), and real fireworks to buy. Models: `AetherionItems/tools/gen_isle_props.py` writes
+    `assets/aetherion/{models,textures}/item/isle` (armadillo scute, CMD 8301..8341, in `gui_icons.json`).
+  - Staff test rig: `/island admin puppet <player> stage|marks|land|ship|decor|preview|useprop|build` (build puts a
+    building where the puppet stands, free, for a test island without the tour).
+- **Hub (Pit)**: Wendell, an ironic old man on the spawn bench (FancyNpcs, sitting; own painted skin from
+  `AetherionPit/tools/skins/paint_greeter.py`, the signature FancyNpcs made ships as `greeter-skin.yml`), greets
+  whoever looks his way in a speech bubble (the HubPanel look, only that player sees it); right-click for the next
+  line, quips after the last. The sky ship sails bigger and higher (from the spawn about 23 to 29 degrees over the
+  horizon, clear of the cherry trees; lower it hid behind them) and the dragon passes right over the spawn: the same
+  display counts as before, mspt on the staging copy unchanged (about 1.5 ms before, during and after). A new quack
+  (synthesized by `AetherionItems/tools/gen_hub_sounds.py`, nobody has heard it on real speakers yet).
+- **Morningbell (Core + Tutorial)**: mmo-t's live Core config routes commands like every other backend
+  (`network.routed-commands.everywhere` and `network.islands.route-commands` were `false` there, now `true`, the
+  code default); `NetworkRouter.hold` keeps a newcomer who is in the middle of the lessons on the isle (visitors
+  leave as anywhere). Twice the wild pets (`isle.wild-pets-per-spot: 2`), back 20 s after a catch.
+- **Checked on the staging copies** (aetherion-ops `isle-stage/night_isle.sh extras`,
+  `tools/hub-test-rig/hub5/night_hub.sh` and `aim_events.sh ship|dragon`, the latter aims the camera from the spawn at
+  the event): a fresh island with a free Dock at stage 3 shipped a daily and two regular orders (prizes 1, 2, 3),
+  bought a parcel (2.5k, the next one 6.3k), set down fourteen decorations, used four, showed the preview; chat
+  showed the level pill and the name once.
+- **Checked live** after the swap with the test player (`probe3.mjs live QaTut01 --fresh`, probe2 plus two travel
+  checks), 30 checks, no failure: a newcomer who types `/spawn` in the middle of the lessons stays on the isle and
+  the lesson stays where it was; a free visitor leaves the isle with `/spawn` for the main world with the character
+  and the pets unchanged; the whole newcomer way, the veteran's "play", the replay and the free visit as before.
+  The hub logs "Greeter: Wendell sits at 16 65 -4" and the badge placeholder; the proxy sent the new pack at once.
 
 ## Stacked entities: crypt hologram, farm isle, trolls, fishing (2026-11-22, cloud session)
 
