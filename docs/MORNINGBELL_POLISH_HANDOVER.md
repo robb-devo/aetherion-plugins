@@ -69,3 +69,17 @@ isle is finished and stays an optional first mainland catch with its reward.
   by design.
 - Drops carry a lore line with their value, so the old `count`/`take` in the Director (which skipped anything with
   item meta) never took Burr's logs. `Director.plain` now treats lore-only items as plain.
+
+## Pet bodies (Robb's first priority since 2026-11-29): where they stand
+
+Tool: `Aethermobs/tools/petforge` (`python build.py preview <dir> [ids]` for contact sheets, `python build.py write`
+to export models, textures, codes and `pet-bodies.json`). Templates for every body plan are in `kit.py` and `kit2.py`.
+
+- Live in the pack sources and the catalog (exported, seen in a client): the first 8 species (`species_isle.py`).
+- Modelled and checked in the preview renderer, NOT yet exported: 17 four-legged (`species_quads.py`), 17 walkers,
+  crawlers and mushroom folk (`species_ground.py`), 14 flyers, spirits and floaters (`species_air.py`).
+- Written, preview not yet looked at: 9 swimmers (`species_water.py`).
+- Not written: the 10 dragons (`species_dragons.py`; templates `drake` and `wyrm` exist in `kit2.py`, untested).
+  Ids: ice, fire, nature, forest, mining, poison, dungeon dragon (DRAGON); lightning, water dragon, aetherion (WYRM).
+- Then: `python build.py write`, build the pack and AetherMobs, look at every species in a client (walk, fly, swim,
+  blink, shiny), fix what the gaits show, rarity extras.
