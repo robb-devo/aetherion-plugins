@@ -80,8 +80,11 @@ classes this round and the island dupe fix changed. Checked on the real servers 
 in the collection) → ferry → mmo-r with everything and the pet; "play" as a veteran; the replay from the lobby
 without the character; the free visit from mmo-r with the character and the pets, and back unchanged. Backup
 `backups/polish-20261129-0635`; `staging/polish-20261129-0635/rollback.sh --isle` puts mmo-t back (old jars, old
-world, AetherMobs parked), `--all` every backend and the old pack, `--pack` only the pack. The table below and the
-paragraphs after this one are older.
+world, AetherMobs parked), `--all` every backend and the old pack, `--pack` only the pack. World follow-up the same
+day, 10:50 CET (`main` `144a45bc`, mmo-t only, no jar changed): the island of the second building pass (the wrecked
+cog on the Flat, sea stacks, the tower mill, the keeper's cot), swapped while mmo-t was empty
+(`staging/isle-world-20261129-1050/world.sh`, `rollback.sh` puts the 06:45 island back); boot clean, the test
+player's whole way passed again. The table below and the paragraphs after this one are older.
 
 **Newest round, 2026-11-28 12:35 CET (tutorial isle, `main` `b324b5e6`):** Core `9f155161` on all seven backends
 (the new mmo-t included), Items `0948087b` and Quests `c091584d` on the six mmo backends, Tutorial `dd4adc22` (new) on
