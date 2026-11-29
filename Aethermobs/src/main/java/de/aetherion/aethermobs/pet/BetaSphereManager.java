@@ -109,6 +109,15 @@ public class BetaSphereManager implements Listener {
         meta.setDisplayName(sphereName(sphere));
         meta.setLore(sphereLore(sphere));
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        // The sphere's own model in the hand and in the bag (pack: snowball CMD 3601..3605, the same whole sphere
+        // the throw shows). Stacks made before this carry no model and do not stack with new ones.
+        meta.setCustomModelData(switch (sphere.getId()) {
+            case "rare" -> 3602;
+            case "epic" -> 3603;
+            case "legendary" -> 3604;
+            case "beta" -> 3605;
+            default -> 3601;
+        });
 
         if (sphere.isInfinite()) {
             meta.setMaxStackSize(1);

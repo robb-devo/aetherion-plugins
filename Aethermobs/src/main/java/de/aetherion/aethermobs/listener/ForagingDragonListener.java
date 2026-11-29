@@ -48,6 +48,9 @@ public final class ForagingDragonListener implements Listener {
         if (plugin == null || player == null || !player.isOnline()) {
             return;
         }
+        if (de.aetherion.aethermobs.pet.DungeonWorlds.blocksWildPets(player.getWorld())) {
+            return;
+        }
         double chance = chanceFor(player.getInventory().getItemInMainHand(), true);
         if (chance <= 0.0d || ThreadLocalRandom.current().nextDouble() >= chance) {
             return;
@@ -68,6 +71,11 @@ public final class ForagingDragonListener implements Listener {
         String world = block.getWorld().getName().toLowerCase(Locale.ROOT);
         if (world.startsWith("aedun_") || world.startsWith("ae_dun")
                 || world.equals("aether_farm_island") || world.startsWith("aether_farm_")) {
+            return;
+        }
+        // Worlds without wild pets (private and guild islands, the Isle Dock, the tutorial isle): a log a player
+        // set down there and broke again must not roll the dragon, or it is farmed by place and break.
+        if (de.aetherion.aethermobs.pet.DungeonWorlds.blocksWildPets(block.getWorld())) {
             return;
         }
         double chance = chanceFor(player.getInventory().getItemInMainHand(), false);

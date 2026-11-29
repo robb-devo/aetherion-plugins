@@ -54,6 +54,10 @@ public final class FarmingDragonListener implements Listener {
         if (Crops.isDungeonWorld(block.getWorld()) || !Crops.isMature(block)) {
             return;
         }
+        // No dragon from a player's own field on an island (worlds without wild pets), see ForagingDragonListener.
+        if (de.aetherion.aethermobs.pet.DungeonWorlds.blocksWildPets(block.getWorld())) {
+            return;
+        }
         double chance = chanceFor(player.getInventory().getItemInMainHand());
         if (chance <= 0.0d || ThreadLocalRandom.current().nextDouble() >= chance) {
             return;

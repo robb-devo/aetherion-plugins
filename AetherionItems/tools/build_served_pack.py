@@ -117,6 +117,7 @@ def main(live, out, vanilla):
             else:
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copyfile(src, dst)
+        sphere_in_hand(work)
         add_font_references(work)
         add_page_glyphs(work)
         merge_sounds(work)
@@ -139,6 +140,28 @@ def main(live, out, vanilla):
     with open(out, 'rb') as f:
         sha1 = hashlib.sha1(f.read()).hexdigest()
     print('%s  %d files  sha1 %s' % (out, len(files), sha1))
+
+
+# The Catch Sphere is held as its own model since 2026-11-29 (AetherMobs BetaSphereManager sets snowball CMD
+# 3601..3605 on the item). The whole-sphere models were made for the throw; in the first-person hand they filled a
+# quarter of the screen. This is the transform they are held with; the left hand mirrors it.
+SPHERE_HAND = {'rotation': [0, -25, 0], 'translation': [0.2, 3.7, 0.5], 'scale': [0.27, 0.27, 0.27]}
+SPHERE_TIERS = ('common', 'rare', 'epic', 'legendary', 'beta')
+
+
+def sphere_in_hand(work):
+    """Set the first-person transform of the five whole-sphere models (they stay the live files otherwise)."""
+    for tier in SPHERE_TIERS:
+        path = os.path.join(work, 'assets', 'minecraft', 'models', 'item', 'aether_sphere_%s.json' % tier)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding='utf-8') as f:
+            model = json.load(f)
+        display = model.setdefault('display', {})
+        display['firstperson_righthand'] = dict(SPHERE_HAND)
+        display.pop('firstperson_lefthand', None)
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(model, f, separators=(',', ':'))
 
 
 def merge_sounds(work):
