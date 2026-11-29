@@ -130,6 +130,9 @@ public final class BetaWipe {
         plugin.getLogger().warning("Wiping shared progress at " + shared.getAbsolutePath());
         int removed = deleteChildren(new File(shared, "transfer"));
         removed += deleteChildren(new File(shared, "progress"));
+        // the network-wide language choice and the chat badges (2026-11-29): per player, so they go with the rest
+        removed += deleteChildren(new File(shared, "lang"));
+        removed += deleteChildren(new File(shared, "badges"));
         // Explicit nested folders (junction targets under progress/AetherionItems etc.)
         File progress = new File(shared, "progress");
         removed += deleteChildren(new File(progress, "AetherionItems"));

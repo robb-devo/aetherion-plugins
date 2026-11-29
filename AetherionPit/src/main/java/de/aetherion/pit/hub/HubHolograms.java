@@ -78,7 +78,12 @@ public final class HubHolograms implements Listener {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> holos.values().forEach(this::ensure), 40L, 40L);
     }
 
+    /** The player's language on the hub: the network's choice (asked once on arrival), else the client's own. */
     public static boolean german(Player player) {
+        String chosen = de.aetherion.core.network.NetworkLang.get(player.getUniqueId());
+        if (chosen != null) {
+            return "de".equals(chosen);
+        }
         Locale locale = player.locale();
         return locale != null && "de".equalsIgnoreCase(locale.getLanguage());
     }

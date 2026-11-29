@@ -106,7 +106,8 @@ public final class HubRulesListener implements Listener {
         }
         // Allow our own GUIs (custom chest inventories).
         InventoryHolder holder = event.getInventory().getHolder();
-        if (holder instanceof de.aetherion.pit.menu.HubDevMenu.Holder) {
+        if (holder instanceof de.aetherion.pit.menu.HubDevMenu.Holder
+                || holder instanceof de.aetherion.core.network.LanguagePicker.Holder) {
             return;
         }
         InventoryType type = event.getInventory().getType();

@@ -23,7 +23,7 @@ public final class ChecklistCommand implements CommandExecutor {
             sender.sendMessage("Players only.");
             return true;
         }
-        if (plugin.store().get(player.getUniqueId()).lang() == null) {
+        if (plugin.langOf(player) == null) {
             LanguageMenu.open(plugin, player);
         } else {
             ChecklistMenu.open(plugin, player);

@@ -106,6 +106,9 @@ public final class AetherionCore extends JavaPlugin {
         snapshots = new TransferSnapshotStore(this);
         link = new MainWorldLink(this, snapshots);
         String here = link.serverName();
+        // one language for the whole network, asked once on the hub (2026-11-29)
+        de.aetherion.core.network.NetworkLang.init(this);
+        de.aetherion.core.network.LanguagePicker.start(this, here);
         characterHost = CharacterHost.createIfApplicable(this, here, snapshots.directory());
         router = new NetworkRouter(this, link, new RouteBook(this, snapshots.directory()), characterHost);
         new MainCommandRouter(this, router);

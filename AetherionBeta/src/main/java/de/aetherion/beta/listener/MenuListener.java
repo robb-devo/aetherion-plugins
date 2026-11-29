@@ -81,7 +81,7 @@ public final class MenuListener implements Listener {
             case RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK -> {
                 event.setCancelled(true);
                 Player player = event.getPlayer();
-                if (plugin.store().get(player.getUniqueId()).lang() == null) {
+                if (plugin.langOf(player) == null) {
                     LanguageMenu.open(plugin, player);
                 } else {
                     ChecklistMenu.open(plugin, player);
