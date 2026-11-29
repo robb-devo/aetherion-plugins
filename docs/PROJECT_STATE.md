@@ -80,6 +80,17 @@ Checked: staging chain (newcomer lobby → isle → ferry → mmo-r, the stamp c
 while the isle is down, twice), then live `probe3.mjs live QaTut01 --fresh`: no failure. Backup
 `backups/mmor-20261129-1603`, `staging/mmor-20261129-1603/rollback.sh --server <alias> | --all`.
 
+**Hub sky loop and modpack text, 2026-11-29 16:54 CET (`main` `cfa05ec2`, hub only):** Pit `06f85ad1` on the hub
+(one restart, empty for a minute, boot clean); the live Pit before it (`e76525c8`) differed in `HubEvents*` and
+`HubGuide` only. The sky ship circles the island the whole time somebody is on the hub (`HubEvents.ShipLoop`, one lap
+in three minutes); the dragon comes out of a ring of light every three to five minutes (`events.dragon-seconds`,
+default 180..300), does its round inside the ship's ring, crosses it only high above the ship and flies into a
+second ring (`Dragon`, `Portal`: three effect-font glyphs per ring); `/pit event check` and the log ("Sky: the
+dragon keeps N blocks from the ship's way") measure the gap (34/33 on the hub copy, 30 wanted). The hub's modpack
+book, `/modpack` and the join card say the Lullvane modpack is still in the works and completely optional, no
+launcher link; a `modpack.modrinth`/`curseforge` URL in the hub config brings the link back by itself. The scrolls
+stay as they went live at 15:50 (Robb). Backup `backups/skyloop-20261129-1700`.
+
 **Hub gate ring, 2026-11-29 16:18 CET (`main` `04732513`, hub only):** Pit `e76525c8` on the hub (one restart,
 empty for a minute, boot clean); the live Pit before it (`5011d1d8`, main `e1293f91`) differed in `HubGate.class`
 only. Backup `backups/gate-20261129-1620`.
