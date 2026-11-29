@@ -542,11 +542,11 @@ class Drake:
         self.leg_h, self.leg_t = 9, 4
         self.neck = (5, 5, 8)                # two segments of this size
         self.neck_pitch = 42
-        self.head = (9, 7, 9)
-        self.snout = (6, 4, 7)
-        self.jaw = (5, 2, 7)
-        self.tail_segs, self.tail_seg = 4, (5, 5, 8)
-        self.wing_in, self.wing_out, self.chord = 15, 17, 14
+        self.head = (11, 9, 10)
+        self.snout = (8, 5, 8)
+        self.jaw = (7, 2, 8)
+        self.tail_segs, self.tail_seg = 5, (5, 5, 8)
+        self.wing_in, self.wing_out, self.chord = 17, 19, 17
         self.horn = 5
         self.spines = True
         for k, v in kw.items():
@@ -589,13 +589,20 @@ def drake(sid, d=None, ppb=32):
     head.add("skull", (-hw_ / 2.0, -hh_ * 0.4, -hl_ * 0.45, hw_ / 2.0, hh_ * 0.6, hl_ * 0.55))
     sw, sh, sl = d.snout
     head.add("snout", (-sw / 2.0, -hh_ * 0.4 + 2.0, hl_ * 0.55, sw / 2.0, -hh_ * 0.4 + 2.0 + sh, hl_ * 0.55 + sl), tag="snout")
+    top_, back_ = hh_ * 0.6, -hl_ * 0.45
+    # brow ridges over the eyes, a small crest between them
+    for side in (1, -1):
+        x0, x1 = (hw_ / 2.0 - 2.5, hw_ / 2.0 + 0.5) if side > 0 else (-hw_ / 2.0 - 0.5, -hw_ / 2.0 + 2.5)
+        head.add("brow%d" % side, (x0, top_ - 1.0, hl_ * 0.55 - 5.0, x1, top_ + 0.6, hl_ * 0.55 - 0.5), tag="brow")
     if d.horn:
         for side in (1, -1):
-            x = side * (hw_ / 2.0 - 1.5)
-            head.add("horn%d" % side, (x - 1.0, hh_ * 0.6 - 1.0, -hl_ * 0.45 - d.horn + 1.5, x + 1.0, hh_ * 0.6 + 1.0, -hl_ * 0.45 + 1.5),
-                     tag="horn", mat=2, rot=("x", -22.5, (x, hh_ * 0.6, -hl_ * 0.45 + 1.5)))
-            head.add("horntip%d" % side, (x - 0.5, hh_ * 0.6 + 1.6, -hl_ * 0.45 - d.horn - 0.5, x + 0.5, hh_ * 0.6 + 2.6,
-                                          -hl_ * 0.45 - d.horn + 2.0), tag="horn", mat=2)
+            x = side * (hw_ / 2.0 - 2.0)
+            # swept back in two steps: a thick root, a thinner tip further back and higher
+            head.add("horn%d" % side, (x - 1.0, top_ - 0.5, back_ - 3.0, x + 1.0, top_ + 1.5, back_ + 2.0), tag="horn", mat=2)
+            head.add("horntip%d" % side, (x - 0.75, top_ + 1.0, back_ - d.horn - 1.5, x + 0.75, top_ + 2.5, back_ - 2.5),
+                     tag="horn", mat=2)
+            head.add("hornend%d" % side, (x - 0.5, top_ + 2.5, back_ - d.horn - 2.5, x + 0.5, top_ + 3.5, back_ - d.horn),
+                     tag="horn", mat=2)
     jw, jh, jl = d.jaw
     bone_jaw = b.bone("jaw", bone_head, (0, -hh_ * 0.4 + 2.0, hl_ * 0.55 - 1.0))
     b.roles["jaw"] = bone_jaw
@@ -641,7 +648,7 @@ def drake(sid, d=None, ppb=32):
         p = b.part("tail%d" % i, bone, tier=0 if i < 2 else 1)
         p.add("tail", (-tw / 2.0, -th / 2.0, -tl, tw / 2.0, th / 2.0, 0.5), tag="tail")
         if d.spines:
-            p.add("spine", (-0.5, th / 2.0, -tl * 0.7, 0.5, th / 2.0 + 2.0, -tl * 0.2), tag="spine", mat=2)
+            p.add("spine", (-0.5, th / 2.0, -tl * 0.7, 0.5, th / 2.0 + 1.5, -tl * 0.25), tag="spine", mat=2)
         tails.append(bone)
         parent = bone
         pos = (0, 0, -tl + 0.5)
@@ -655,8 +662,8 @@ def drake(sid, d=None, ppb=32):
         for i, z in enumerate((cl * 0.3, 0.0, -cl * 0.3)):
             bone = b.bone("spine%d" % i, bone_body, (0, ch / 2.0, z))
             p = b.part("spine%d" % i, bone, tier=1)
-            p.add("spine", (-0.5, 0, -2.0, 0.5, 3.0, 1.5), tag="spine", mat=2)
-            p.add("spinetip", (-0.5, 3.0, -2.0, 0.5, 4.5, 0.0), tag="spine", mat=2)
+            p.add("spine", (-0.5, 0, -2.0, 0.5, 1.5, 1.5), tag="spine", mat=2)
+            p.add("spinetip", (-0.5, 1.5, -2.0, 0.5, 3.0, -0.5), tag="spine", mat=2)
             spikes.append(bone)
         b.roles["spikes"] = spikes
     b.body_half = ch / 2.0
@@ -666,7 +673,7 @@ def drake(sid, d=None, ppb=32):
 
 
 # ------------------------------------------------------------------------------------------------ wyrm
-def wyrm(sid, head=(9, 8, 10), snout=(6, 4, 7), segs=9, seg=(7, 7, 8), ppb=32, legs=True, taper=0.45):
+def wyrm(sid, head=(11, 9, 11), snout=(7, 5, 8), segs=9, seg=(7, 7, 8), ppb=32, legs=True, taper=0.45):
     """An eastern dragon: a long body of segments that rides the air in a wave behind a jawed head.
 
     Materials: 0 scales, 1 belly, 2 horns / claws, 3 mane / fins, 4 glow.
@@ -694,20 +701,21 @@ def wyrm(sid, head=(9, 8, 10), snout=(6, 4, 7), segs=9, seg=(7, 7, 8), ppb=32, l
         p = b.part("seg%d" % i, bone, tier=0 if i < 4 else 1)
         p.add("seg", (-w / 2.0, -hgt / 2.0, -ln / 2.0, w / 2.0, hgt / 2.0, ln / 2.0), tag="seg")
         p.add("belly", (-w / 2.0 + 1.0, -hgt / 2.0 - 0.5, -ln / 2.0, w / 2.0 - 1.0, -hgt / 2.0, ln / 2.0), tag="belly", mat=1)
-        p.add("fin", (-0.5, hgt / 2.0, -ln / 2.0 + 1.0, 0.5, hgt / 2.0 + max(1.0, 3.0 - i * 0.2), ln / 2.0 - 1.0), tag="mane", mat=3)
+        p.add("fin", (-0.5, hgt / 2.0, -ln / 2.0 + 0.5, 0.5, hgt / 2.0 + max(1.5, 5.0 - i * 0.45), ln / 2.0 - 0.5), tag="mane", mat=3)
         if legs and i in (1, segs - 4):
             for side, sname in ((1, "l"), (-1, "r")):
                 lb = b.bone("leg_%s%d" % (sname, i), bone, (side * (w / 2.0 - 0.5), -hgt / 2.0 + 1.0, 0))
                 lp = b.part("leg_%s%d" % (sname, i), lb, tier=1)
-                lp.add("leg", (-1.0, -5.0, -1.0, 1.0, 0.5, 1.0), tag="leg")
-                lp.add("claw", (-1.5, -6.0, -1.0, 1.5, -5.0, 2.0), tag="claw", mat=2)
+                lp.add("leg", (-1.5, -5.0, -1.5, 1.5, 0.5, 1.5), tag="leg")
+                lp.add("claw", (-2.0, -6.5, -1.5, 2.0, -5.0, 3.0), tag="claw", mat=2)
                 leg_bones.append(lb)
         out.append(bone)
         z -= ln - 1.0
         w, hgt = max(2.0, w - taper), max(2.0, hgt - taper)
     last = out[-1]
     tp = b.part("tailfan", last, tier=1)
-    tp.add("fan", (-0.5, -4.0, -ln / 2.0 - 6.0, 0.5, 4.0, -ln / 2.0 + 0.5), tag="mane", mat=3)
+    tp.add("fan", (-0.5, -3.0, -ln / 2.0 - 4.0, 0.5, 3.0, -ln / 2.0 + 0.5), tag="mane", mat=3)
+    tp.add("fan2", (-0.5, -5.5, -ln / 2.0 - 9.0, 0.5, 5.5, -ln / 2.0 - 4.0), tag="mane", mat=3)
     b.roles["segments"] = out
     if leg_bones:
         b.roles["legs"] = leg_bones

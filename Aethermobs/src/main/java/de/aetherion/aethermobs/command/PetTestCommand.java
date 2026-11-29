@@ -100,6 +100,16 @@ public class PetTestCommand implements CommandExecutor {
             return true;
         }
 
+        if (args.length > 1
+                && args[0].equalsIgnoreCase("equip")) {
+            // puts the pet into the collection and sends it out: to watch a body follow, fly or swim
+            boolean ok = plugin.getPetRegistry().get(args[1].toLowerCase(Locale.ROOT)) != null
+                    && plugin.equipDevPet(player, args[1].toLowerCase(Locale.ROOT));
+            player.sendMessage(ok ? "§a✦ §f" + args[1] + " §7walks with you."
+                    : "§cUnknown pet id §f" + args[1]);
+            return true;
+        }
+
         if (args.length > 0
                 && args[0].equalsIgnoreCase("spawn")) {
 

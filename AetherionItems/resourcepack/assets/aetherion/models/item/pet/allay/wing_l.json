@@ -1,0 +1,1 @@
+{"textures":{"0":"aetherion:item/pet/allay","particle":"aetherion:item/pet/allay"},"elements":[{"from":[8,5.75,7.98],"to":[19,14.75,8],"faces":{"south":{"uv":[3.5,0.25,6.25,2.5],"texture":"#0"},"north":{"uv":[0.25,0.25,3,2.5],"texture":"#0"}},"rotation":{"origin":[8,8,8],"axis":"z","angle":0}}]}

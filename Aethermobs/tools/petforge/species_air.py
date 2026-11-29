@@ -56,7 +56,7 @@ def allay():
     tint(b, dark, everything, tags=("wisp",))
     torso = b.get("torso")
     mirrored(torso, "arm", (2.5, -2.0, -1.0, 4.5, 1.5, 1.0), tag="arm", mat=blue)
-    back_wings(b, 7, 7, 1.0, -2.2, wing, alpha=170, rim=hx("#8fdcff"))
+    back_wings(b, 11, 9, 0.5, -2.2, wing, alpha=190, rim=hx("#8fdcff"), lean=0)
     std_face(b, eye=(2, 3), eye_v=2, inset=1, iris=hx("#1a5fb0"), nose_wh=None, blush=True)
     return b
 
