@@ -182,8 +182,8 @@ public final class AetherionPit extends JavaPlugin {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 boolean de = HubHolograms.german(p);
                 p.sendMessage(Component.text(" ✦ ", TextColor.color(0xB06CFF)).append(Component.text(de
-                        ? "Aetherion ist in der Beta. Fehler gefunden? Die Posteule bringt dich zu unserem Discord."
-                        : "Aetherion is in beta. Found a bug? The owl takes you to our Discord.", TextColor.color(0xC9C2D6))));
+                        ? "Lullvane ist in der Beta. Fehler gefunden? Die Posteule bringt dich zu unserem Discord."
+                        : "Lullvane is in beta. Found a bug? The owl takes you to our Discord.", TextColor.color(0xC9C2D6))));
             }
         }, period, period);
     }

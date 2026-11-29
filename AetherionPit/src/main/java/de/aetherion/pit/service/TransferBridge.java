@@ -36,8 +36,8 @@ public final class TransferBridge implements PluginMessageListener {
         this.plugin = plugin;
         String server = plugin.getConfig().getString("aetherion-server", "mmo-r");
         this.target = server == null || server.isBlank() ? "mmo-r" : server.trim().toLowerCase(Locale.ROOT);
-        String label = plugin.getConfig().getString("aetherion-display-name", "Aetherion");
-        this.displayName = label == null || label.isBlank() ? "Aetherion" : label.trim();
+        String label = plugin.getConfig().getString("aetherion-display-name", "Lullvane");
+        this.displayName = label == null || label.isBlank() ? "Lullvane" : label.trim();
         this.gate = new TutorialGate(plugin);
         Bukkit.getMessenger().registerOutgoingPluginChannel(plugin, CHANNEL);
         Bukkit.getMessenger().registerIncomingPluginChannel(plugin, CHANNEL, this);

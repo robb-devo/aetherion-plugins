@@ -33,7 +33,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * The moon gate to Aetherion, the hub's main attraction (round 5, 2026-11-28): a ring of nine runes (the letters of
+ * The moon gate to Aetherion, the hub's main attraction (round 5, 2026-11-28): a ring of runes (the letters of
  * its name) circles the gate inside a thin band of light, motes drift into it, its name stands on the lintel. When
  * somebody comes close the gate wakes up: the runes turn faster and glow brighter. All of it is drawn with the
  * network's display effects, no particles.
@@ -44,7 +44,7 @@ public final class HubGate {
 
     public static final String TAG = "ae_hub_gate";
     private static final Key RUNES = Key.key("minecraft", "alt");
-    private static final String WORD = "aetherion";
+    private static final String WORD = "lullvane";
     private static final double WAKE_RADIUS = 11.0;
     private static final TextColor RUNE_REST = TextColor.color(0xB98AF0);
     private static final TextColor RUNE_AWAKE = TextColor.color(0xF3D9FF);
@@ -191,7 +191,7 @@ public final class HubGate {
         title = w.spawn(top, TextDisplay.class, d -> {
             d.setPersistent(false);
             d.addScoreboardTag(TAG);
-            d.text(gradient("AETHERION", TextColor.color(0xD9BBFF), TextColor.color(0xFFC6F2)).decorate(TextDecoration.BOLD));
+            d.text(gradient("LULLVANE", TextColor.color(0xD9BBFF), TextColor.color(0xFFC6F2)).decorate(TextDecoration.BOLD));
             d.setBillboard(Display.Billboard.FIXED);
             d.setAlignment(TextDisplay.TextAlignment.CENTER);
             d.setShadowed(true);

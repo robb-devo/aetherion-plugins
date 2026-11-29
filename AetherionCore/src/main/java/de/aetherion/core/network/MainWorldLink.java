@@ -107,7 +107,7 @@ public final class MainWorldLink implements PluginMessageListener, Listener {
             // v6: the character moves (ledger, freeze, rollback); the warp is finished on arrival.
             if (!router.travel(player, mainServer,
                     warp.isBlank() ? RouteBook.Kind.NONE : RouteBook.Kind.WARP, warp, NetworkRouter.DEPART_MAIN, "warp")) {
-                player.sendMessage("§cCould not reach Aetherion right now. Nothing moved.");
+                player.sendMessage("§cCould not reach Lullvane right now. Nothing moved.");
             }
             return true;
         }
@@ -123,13 +123,13 @@ public final class MainWorldLink implements PluginMessageListener, Listener {
         }
         // Hub → MMO should use Pit TransferBridge (plain Connect, harbour join).
         // This path is for non-main backends that need a pending spawn id.
-        player.sendMessage("§5✦ §7Crossing to §fAetherion§7…");
+        player.sendMessage("§5✦ §7Crossing to §fLullvane§7…");
         boolean sent = connect(player, mainServer);
         if (!sent) {
             if (snapshots != null) {
                 snapshots.discardIfUnclaimed(player.getUniqueId(), savedAt);
             }
-            player.sendMessage("§cCould not reach Aetherion. Your inventory was not touched.");
+            player.sendMessage("§cCould not reach Lullvane. Your inventory was not touched.");
             return true;
         }
         java.util.UUID id = player.getUniqueId();
@@ -157,7 +157,7 @@ public final class MainWorldLink implements PluginMessageListener, Listener {
             return true;
         } catch (Exception ex) {
             plugin.getLogger().log(Level.WARNING, "Failed to transfer " + player.getName() + " → " + server, ex);
-            player.sendMessage("§cCould not transfer to §fAetherion§c.");
+            player.sendMessage("§cCould not transfer to §fLullvane§c.");
             return false;
         }
     }

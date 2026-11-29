@@ -4,6 +4,7 @@ import de.aetherion.items.AetherionItems;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 
@@ -47,7 +48,7 @@ public final class JoinWelcomeListener implements Listener {
             return;
         }
         player.showTitle(Title.title(
-                Component.text("AETHERION", NamedTextColor.GOLD, TextDecoration.BOLD),
+                brand(),
                 Component.text(player.hasPlayedBefore() ? "welcome back" : "welcome", NamedTextColor.YELLOW),
                 Title.Times.times(Duration.ofMillis(350), Duration.ofMillis(2200), Duration.ofMillis(650))
         ));
@@ -62,5 +63,18 @@ public final class JoinWelcomeListener implements Listener {
                 0.35,
                 0.01
         );
+    }
+
+    /** The network's name in the logo's colours: gold fading into the lilac of the lettering. */
+    private static Component brand() {
+        String word = "LULLVANE";
+        TextColor from = TextColor.color(0xF2C46B);
+        TextColor to = TextColor.color(0xC99BFF);
+        Component out = Component.empty();
+        for (int i = 0; i < word.length(); i++) {
+            float t = word.length() == 1 ? 0f : i / (float) (word.length() - 1);
+            out = out.append(Component.text(String.valueOf(word.charAt(i)), TextColor.lerp(t, from, to)));
+        }
+        return out.decorate(TextDecoration.BOLD);
     }
 }

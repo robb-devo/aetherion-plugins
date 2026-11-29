@@ -214,7 +214,7 @@ public final class IslandsHost implements Listener {
             return;
         }
         Component hint = LegacyComponentSerializer.legacySection()
-                .deserialize("§a/island §8· §7your isle   §8|   §e/capital §8· §7back to Aetherion");
+                .deserialize("§a/island §8· §7your isle   §8|   §e/capital §8· §7back to Lullvane");
         IslandAccess islands = islands();
         for (Player player : dock.getWorld().getPlayers()) {
             if (islands != null && islands.isIslandWorld(player.getLocation())) {

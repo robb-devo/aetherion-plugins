@@ -29,7 +29,7 @@ import java.util.UUID;
  */
 public final class NetworkRouter implements Listener {
 
-    public static final String DEPART_MAIN = "§5✦ §7Crossing to §fAetherion§7…";
+    public static final String DEPART_MAIN = "§5✦ §7Crossing to §fLullvane§7…";
     public static final String DEPART_ISLANDS = "§a✦ §7The isle winds lift you…";
     public static final String DEPART_DUNGEON = "§5✦ §7The Dungeon Gate opens…";
     public static final String DEPART_EXILE = "§8✦ §7The ferry takes you into the Veil…";

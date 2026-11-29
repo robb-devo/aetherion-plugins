@@ -22,7 +22,7 @@ force-spawn-on-join: true
 
 # Velocity backend id (internal). Chat shows aetherion-display-name instead.
 aetherion-server: mmo-r
-aetherion-display-name: Aetherion
+aetherion-display-name: Lullvane
 
 # Morningbell, the tutorial isle (AetherionTutorial on its own backend). On: a player without a character is sent
 # there first, one who left it half-way goes back to it, and /tutorial takes anybody there for a visit.
