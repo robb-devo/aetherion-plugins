@@ -65,6 +65,24 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 
 ## Live plugin builds (sha256 prefix, 2026-11-25 23:40 CET)
 
+**Newest round, 2026-11-29 06:45 CET (Morningbell polish and Pet bodies 2.0, `main` `f742babb`):** Core `4f1df10a`
+on all seven backends, Items `8a862fde` and AetherMobs `c1ad38f0` on the mmo backends (AetherMobs is new on mmo-t;
+mmo-r, mmo-d, mmo-c, mmo-i, mmo-m had it), Tutorial `e3ac55fd` on mmo-t and mmo-r, the served pack `783a601b`. One
+restart each, every server empty for a minute before its turn, boots clean. With this round Items is the same build
+everywhere again (the island dupe fix of 2026-11-28 was on mmo-i only). mmo-t also got the rebuilt island world
+(region files, data pack, `isle.json` with 98 marks; `entities` and `poi` start empty, `level.dat` and the player
+data stay), chunk load and send rate 300 in `paper-global.yml`, and the data pack `aetherion-armor` in its world
+(a copy of the main world's: it was the only backend without it, so worn armour had no look there and every
+trimmed piece a visiting character brought logged "Tried to load invalid item" and lost its trim until it was worn
+on another backend again). Before the swap a survey showed the live jars differed from this build only in the
+classes this round and the island dupe fix changed. Checked on the real servers with the test player (`QaTut01`,
+`aetherion-ops/tut-stage/bot/probe2.mjs`): newcomer → island (Hob's field and the catch are lessons, the rabbit is
+in the collection) → ferry → mmo-r with everything and the pet; "play" as a veteran; the replay from the lobby
+without the character; the free visit from mmo-r with the character and the pets, and back unchanged. Backup
+`backups/polish-20261129-0635`; `staging/polish-20261129-0635/rollback.sh --isle` puts mmo-t back (old jars, old
+world, AetherMobs parked), `--all` every backend and the old pack, `--pack` only the pack. The table below and the
+paragraphs after this one are older.
+
 **Newest round, 2026-11-28 12:35 CET (tutorial isle, `main` `b324b5e6`):** Core `9f155161` on all seven backends
 (the new mmo-t included), Items `0948087b` and Quests `c091584d` on the six mmo backends, Tutorial `dd4adc22` (new) on
 mmo-t and mmo-r, Pit `e901ac93` on the hub with `tutorial.enabled: true` in its config. mmo-t also runs Foraging,
@@ -182,7 +200,10 @@ Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
 ## Resource pack (2026-10-21)
 
-**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `352a6102` (2026-11-28 20:51 CET,
+**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `783a601b` (2026-11-29 06:36 CET,
+Pet bodies 2.0: 1720 pet part models and atlases under `assets/aetherion/{models,textures}/item/pet`, their codes
+20001-21570 on `minecraft:phantom_membrane`, and the first-person transform of the five Catch Sphere models; 1722
+new files, 5 changed; before: `352a6102` of 2026-11-28 20:51 CET,
 hub round 5: 17 prop models on `disc_fragment_5` CMD 8119-8135, glyphs E512-E519 in the `aetherion:vfx` font, the
 sounds `aetherion:hub.*`, 41 new files; before: `c5058216` of 2026-11-27 17:58 CET; before: `03d839d7` of 2026-11-27 00:20 CET, owl,
 chest and storm orb models CMD 8110-8118 added; before: `f88c204d` of 2026-11-26 16:29 CET, hub props
@@ -868,6 +889,12 @@ Robb's list after his first play-through and the friends' test (project files `a
   `bot/edge2.js` (quit and resume, landing on the main world half-way, classic talk, short way, after a wipe, isle
   down), and the lessons in the headless client (`polish/steps.sh` with `walk*.txt`, `catch.sh`, `gui.sh` for
   other GUI scales). `/pet parade` does not work on the isle (quiet world removes unscripted pets).
+- **mmo-t setup now**: AetherMobs is there (the isle is its quiet world), the world carries the data packs
+  `morningbell` and `aetherion-armor`, chunk rates 300; the Tutorial config needs none of the new keys (the
+  defaults are the tested values).
+- **Live since 2026-11-29 06:45 CET** (see "Live plugin builds"). A player who was in the middle of the lessons
+  when the island was rebuilt comes back where they left; where the new build raised the land, they come back on
+  the surface above (`IsleRules.surfaced`).
 - **Open**: a quality pass over the plainer buildings; Helm still does not list mmo-t; fights stay private; the
   title audit above; German pet texts.
 
@@ -908,6 +935,7 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
   break. Core `PetAccess` grew what the isle needs (`quietWorld`, `spawnWild`, `removeWild`, `wildAlive`,
   `wildLocation`, `petCount`, `hasEquipped`, `isCatchSphere`, `isPetTreat`, `catchSphere`, `petExpTreat`).
 - **The pack must match the jar**: without the pack's pet models a part shows as a phantom membrane.
+- **Live on every backend since 2026-11-29 06:45 CET.**
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.
 
