@@ -1,85 +1,57 @@
-# Morningbell polish: where it stands (handover, 2026-11-29)
+# Morningbell polish and pet bodies: what was done, what is open (2026-11-29)
 
-Branch `claude/morningbell-polish` (base: main `e37ad31a`). Nothing of this is live. Robb moved the priority to
-the pet bodies on 2026-11-29; the tutorial polish below is parked half-way and is meant to be finished later.
+Branch `claude/morningbell-polish`, merged into `main`. The full description is in
+[PROJECT_STATE.md](PROJECT_STATE.md): "Polish round: farm, pets, one booster, free visits" under the tutorial
+section, and "Pet bodies 2.0". This note is the short list for whoever continues.
 
 Sources of the task: project files `audit/NEXT_TUTORIAL_POLISH_ROBB_2026-11-28.md` and
 `audit/NEXT_POLISH_ROBB_2026-11-28_EVENING.md` (Robb's two lists).
 
-## Written and compiling, not yet tested on a server
+## Robb's points and where they went
 
-Build: `mvn -o -q -DskipTests -pl AetherionTutorial -am package` (always with `-am`: the module needs the new Core).
-
-| Robb's point | What was done | Where |
+| Robb's point | State | Where |
 | --- | --- | --- |
-| First flight stutters | Film waits inside the mist until the ground about its start is on the client, then flies one curve at an even, eased pace timed by the clock; cues by clock | `isle/Scenes.java` |
-| Only custom effects, mmo-r ground arrows | `Vfx.only(player, …)` (effects for one viewer), `Vfx.mark` (a named ground warning that follows its owner), `GroundArrows` (the harbour chevrons as a Core class); Guide and Boss draw with them, vanilla particles are only the fallback without a renderer | Core `api/Vfx.java`, `api/GroundArrows.java`, Items `hud/DisplayVfx.java`, `isle/Guide.java`, `isle/Boss.java` |
-| One booster of all | Page shows all twelve, says what each does and which carried gear takes it; one click, one booster. Kinds that fit nothing carried yet cannot be picked | `isle/BoosterGift.java`, `Director.boosterPicked` |
-| Hoe without a harvest | New steps `TALK_HOB → HARVEST (10 ripe wheat) → TRADE_HOB` (Hob hands a Pet Treat) | `isle/Step.java`, `isle/Cast.java`, `Director.hob`, `Director.onHarvested` |
-| Pets are not taught | New steps `TALK_WREN → CRAFT_SPHERE → CATCH_PET → EQUIP_PET → FEED_PET`; the lesson's rabbit is a scripted wild pet reserved for that player, guaranteed catch | `Director.wren`, `watchCatch`, `caught`, `petOut`, `fed`; AetherMobs `PetAccessImpl.spawnWild` |
-| Boss more of a test | Three thirds: only jabs (way in = parry), only slams (way in = roll through), both. Health stops at the end of each third; misses give more time and, after four, an opening anyway | `isle/Boss.java` |
-| Players run off at the start | A card with the one goal, Tolly calls from 13 blocks, arrows lead back, at 46 blocks the player is put back on the Landing | `Director.landed`, `strayedFromBell` |
-| Island stays visitable | "Free visit": a session without a lesson for somebody with their own character (`Session.free`): people talk, Hilde offers the golem and Old Clanger again, Wim or `/tutorial leave` takes them back | `Director.visit`, `visitorTalk`, `leave` |
+| First camera flight stutters | Done: waits in the mist for the ground, one eased curve timed by the clock, faster chunk sending on mmo-t | `isle/Scenes.java` |
+| NPC positions | Done: every person settled on solid, free ground by the generator, build refused on a bad spot | `tools/isle/check_cast.py` |
+| Hoe without a harvest | Done: Hob's field, ten ripe wheat, grows back | `isle/IsleRules.java`, `Director.hob` |
+| Pets were ignored | Done: Wren's lesson (sphere, catch, send out, feed), island wildlife, AetherMobs on mmo-t | `Director.wren`, `isle/Wildlife.java`, Core `PetAccess` |
+| Boss more of a test | Done: three thirds (parry, roll, both), mercy for misses | `isle/Boss.java` |
+| No vanilla particles, mmo-r ground arrows | Done on the isle and in the pet plugin | Core `Vfx`, `GroundArrows`, Items `DisplayVfx` |
+| Only one booster | Done | `isle/BoosterGift.java` |
+| Stairs that end nowhere, no bridge | Done: steps reach the trail, footbridges, ring no longer on a cliff | `tools/isle/site_bell.py`, `paths.py`, `site_yard.py` |
+| Generic buildings | **Open** | `tools/isle/site_*.py` |
+| Players run off at the start | Done: goal card, Tolly calls, arrows back, put back at 46 blocks | `Director.landed`, `strayedFromBell` |
+| Island stays visitable, dodge did not work | Done: free visit with the own character; the dodge was creative mode | `IsleRules.plan`, `Director.visit` |
+| Pop-ups must not grow with the GUI scale | Cards never did (world space). Titles shortened, one tip. Menus cannot be helped from the server. **Open**: about forty too-wide titles in other plugins | see PROJECT_STATE |
+| Pet bodies impressive, all of them | Done: 75 species | `Aethermobs/tools/petforge` |
+| Dragon roll farmed on islands (island thread) | Done | `ForagingDragonListener`, `FarmingDragonListener` |
 
-Lark's `pocket_zoo` on the mainland is deliberately not filed as done at graduation: it is off the spine once the
-isle is finished and stays an optional first mainland catch with its reward.
+## Open, in the order I would take it
 
-## Still to write (the plugin compiles without these, but the features above need them)
+1. Building quality pass on the isle (Robb: some buildings are amazing, some generic). World only: change
+   `tools/isle`, build, swap the `morningbell` folder on mmo-t while it is stopped, keep `isle.json` in step.
+2. Titles network-wide: `title_audit.py`-style scan (literal titles wider than 427 GUI px at four times the scale,
+   subtitles at two times). About forty hits; shorten them or move the long half into the subtitle.
+3. Lobby `/tutorial`: still the replay with empty pockets (Pit `TutorialGate`). A free visit from the lobby would
+   need a hub change.
+4. Pets: a rarity look per species (nothing is modelled per rarity; the shiny atlas and the effects carry it), menu
+   icons from the bodies instead of heads, German texts.
+5. Helm does not list mmo-t; fights on the isle are private (others see a fighter swing at air).
 
-1. `isle/IsleRules.java`
-   - `admit`: lesson when the store says in progress or graduating; otherwise `isle.director().visit(player)` when
-     `plugin.hasCharacter(id)` (config `isle.visits`, default true); otherwise as today.
-   - `PlayerSpawnLocationEvent`: a fresh newcomer spawns at `isle.scenes().flightStart()`, a free visitor at the
-     pier (`pier_head`). This also fixes "quit during the ferry film, next visit starts in the air".
-   - Wheat: allow breaking ripe wheat near mark `wheat_field` with a hoe in hand when `director.mayHarvest`,
-     call `director.onHarvested(player, 1)` per plant; next tick replant age 0, ripe again after about 15 s
-     (mmo-t has no AetherionFarming; Items pays the drop).
-   - Commands: free visitors may type anything; add `pets` to the newcomers' list. Drop message for visitors.
-   - A line for staff who switch to creative on the isle: the combat kit is off there (Robb's "I cannot dodge").
-2. `isle/Isle.java`: softdepend AetherMobs, `AetherServices.pets().quietWorld(world)`, a small tender that keeps a
-   few scripted wild pets on marks (rabbits on the Downs, squirrels at Burr's, frogs at the stream, fox, owl), and
-   an exemption in Items `world/WorldRulesListener` (it switches the daylight cycle back on every minute).
-3. `TutorialCommand` / `main/MainArrival`: `/tutorial` on the mainland = free visit (`plugin.toIsle`),
-   `/tutorial replay` = the old visit with empty pockets. `MainArrival` should count only failed hops before it
-   gives up sending a newcomer back.
-4. `resources/plugin.yml`, `config.yml`: new keys (`isle.visits`, `isle.flight-ticks`, `isle.flight-preload-chunks`,
-   `isle.flight-preload-ticks`), softdepend.
-5. World generator `AetherionTutorial/tools/isle` (run: `python isle.py <out> [--no-region]`):
-   - Bell Steps end four blocks above the plateau at x -28/-27 (`site_bell.prepare` overwrites the path heights),
-     and `bell_down` crosses the stream at x -19..-16, z -54/-55 without a bridge. Wanted: steps down to the
-     plateau, a footbridge, and a check that no trail point drops more than one block or lies in water.
-   - `check_cast.py` reports 19 bad cast spots (inside a stall, half a block up, no ground). Wire it into
-     `isle.py` so a bad build is refused.
-   - New marks: `wheat_field` (the wheat field at x -15..-3, z 50..60, gate at -11/-10, 50), `pet_bench`
-     (a workbench by the fold), `pet_meadow` (open grass about eight blocks from Wren). Move `farmer` to that
-     field's gate and `shepherd` to the fold gate (-17, 45). `layout.TRAIL` needs the detour village → west lane →
-     field → fold and back before `to_yard`.
-   - Building quality pass (Robb: some buildings look generic).
-6. GUI scale: cards are world-space (they depend on field of view, not on GUI scale); titles do scale. Not yet
-   reproduced in a client. Subtitles in this branch are kept short for that reason.
-7. AetherMobs clean-up: sphere model in the hand, "/pets" hint to the Journal, vanilla particles in `PetEntity`,
-   the dragon roll on player-placed blocks in the Foraging and Farming dragon listeners.
-8. mmo-t needs the AetherMobs jar and a higher chunk send rate in `paper-global.yml`.
-9. Play it through on the staging isle, then one network round (Core, Items, Quests, AetherMobs, Tutorial, pack,
-   new world and isle.json), coordinated with whoever works on mmo-i and the hub.
+## How to work on it
+
+- Build: `mvn -o -q -DskipTests -pl AetherionTutorial -am package` (always with `-am`: the module needs the
+  current Core in the same build).
+- World: `python AetherionTutorial/tools/isle/isle.py <out> [--no-region] [--force]`.
+- Pets: `python build.py preview <dir> [ids]`, `python posecheck.py out.png`, `python build.py write` in
+  `Aethermobs/tools/petforge`; then the pack with `AetherionItems/tools/build_served_pack.py`.
+- Staging and test scripts are private (`aetherion-ops/tut-stage`): the chain lobby → isle → main world for bots,
+  a real headless client for pictures.
 
 ## Found on the way
 
-- Robb could not dodge on 2026-11-28 because he had typed `/gamemode creative`; the combat kit is off in creative
-  by design.
-- Drops carry a lore line with their value, so the old `count`/`take` in the Director (which skipped anything with
-  item meta) never took Burr's logs. `Director.plain` now treats lore-only items as plain.
-
-## Pet bodies (Robb's first priority since 2026-11-29): where they stand
-
-Tool: `Aethermobs/tools/petforge` (`python build.py preview <dir> [ids]` for contact sheets, `python build.py write`
-to export models, textures, codes and `pet-bodies.json`). Templates for every body plan are in `kit.py` and `kit2.py`.
-
-- Live in the pack sources and the catalog (exported, seen in a client): the first 8 species (`species_isle.py`).
-- Modelled and checked in the preview renderer, NOT yet exported: 17 four-legged (`species_quads.py`), 17 walkers,
-  crawlers and mushroom folk (`species_ground.py`), 14 flyers, spirits and floaters (`species_air.py`).
-- Written, preview not yet looked at: 9 swimmers (`species_water.py`).
-- Not written: the 10 dragons (`species_dragons.py`; templates `drake` and `wyrm` exist in `kit2.py`, untested).
-  Ids: ice, fire, nature, forest, mining, poison, dungeon dragon (DRAGON); lightning, water dragon, aetherion (WYRM).
-- Then: `python build.py write`, build the pack and AetherMobs, look at every species in a client (walk, fly, swim,
-  blink, shiny), fix what the gaits show, rarity extras.
+- Drops carry a lore line with their value, so code that treats "has item meta" as "special item" skips plain
+  drops. `Director.plain` treats lore-only items as plain.
+- A world-space card is drawn at a wrong place for a moment when its player is teleported.
+- In a quiet world `/pet parade` and `/pet spawn` pets vanish at once (only scripted pets stay).
+- A chest menu, a title and a tooltip are the client's GUI: design them for the 427 x 240 screen of "Auto".

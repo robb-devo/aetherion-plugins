@@ -1,7 +1,9 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Tutorial isle Morningbell** (2026-11-28, new backend mmo-t, new module AetherionTutorial).
+Newest section: **Tutorial isle Morningbell** (2026-11-28, new backend mmo-t, new module AetherionTutorial) with its
+**polish round** of 2026-11-29 (farm and pet lessons, one booster, free visits) and **Pet bodies 2.0** (same day:
+all 75 pets as modelled creatures, tool `Aethermobs/tools/petforge`).
 Newest island state: "Island round 4" under "Private island as its own game" (2026-11-28).
 One page so a new session does not have to rescan the repo. Update the dated sections when they change.
 Open work: the **beta work list** A-01..A-72 (Claude Doc "Aetherion: Beta-Arbeitsliste", copy in the project files
@@ -799,6 +801,115 @@ for players who rang the bell before).
   and minus the pet lines of the tab list.
 - **Open**: Helm (staff panel) does not list mmo-t yet; fights are private (other players see a fighter swing at
   air); world polish list (quarry floor, a bigger wreck on the Flat, village interiors) in the ops notes.
+
+### Polish round: farm, pets, one booster, free visits (2026-11-29, PC session)
+
+Robb's list after his first play-through and the friends' test (project files `audit/NEXT_TUTORIAL_POLISH_ROBB_*` and
+`NEXT_POLISH_ROBB_*_EVENING`). Where this differs from the bullets above, this is the current state.
+
+- **Order now** (`isle/Step`): arrival → bell → Oda: Journal → Burr: tree, trade, Simple Pickaxe → Grett: stone,
+  coal, iron too hard → Ansel: armour, sword, **one** booster picked from a page, socket it → **Hob (Downs Farm):
+  cut ten ripe wheat with the hoe, trade them for a Pet Treat** → **Wren (the fold): craft a Catch Sphere, catch the
+  rabbit on the meadow, send it out, feed it** → Hilde: talent, drill → Old Clanger → Captain Wim.
+- **Farm**: the wheat by mark `wheat_field` can really be cut (ripe wheat, hoe in hand, lesson reached); it is
+  replanted in the same tick and ripe again after `isle.crop-regrow-seconds`. mmo-t has no AetherionFarming; Items
+  pays the drop.
+- **Pets on the isle**: mmo-t now runs AetherMobs. The isle is a "quiet world" (`PetAccess.quietWorld`): no random
+  wild pets, no biotope titles, no dragon rolls; only scripted pets live there. `isle/Wildlife` keeps a few at the
+  marks `wild_<species>` (they stay near their spot and come back `isle.wild-pet-return-seconds` after a catch); the
+  lesson's rabbit is a scripted pet reserved for its player, calm, and a guaranteed catch. AetherMobs reports
+  `PET_CATCH` and `PET_TREAT` through `QuestProgressAccess.noteUsed` (equipping already reported `AETHER_PET`).
+  Lark's `pocket_zoo` on the mainland is deliberately not filed at graduation: it stays an optional first catch.
+- **Boosters**: `isle/BoosterGift` shows all twelve, each with what it does and which carried piece takes it; one
+  click, one booster. A kind that fits nothing the player carries cannot be picked.
+- **Old Clanger** is a test of the drill in three thirds: only jabs (the way in is the parry), only slams (roll
+  through), then both. His health stops at the end of each third, he shuts himself in the bell between them, and
+  whoever keeps missing gets more time and after four misses an opening anyway. Still nobody dies.
+- **First minutes**: the newcomer spawns where the flight begins and waits inside the white mist until the ground
+  about that spot is on the client (`isle.flight-preload-chunks`, at most `flight-preload-ticks`), then the film
+  flies one curve at an even, eased pace timed by the clock. On the Landing a card names the one goal; Tolly calls
+  from 13 blocks away, arrows lead back, at 46 blocks the player is put back by the bell. mmo-t's
+  `paper-global.yml` sends chunks faster (`player-max-chunk-load-rate` and `-send-rate` 300).
+- **Effects**: nothing on the isle is a vanilla particle any more. Core `Vfx.only(player, draw)` draws for one
+  viewer, `Vfx.mark(key, centre, colour, radius, fill)` is a named ground mark that follows its owner (Old
+  Clanger's slam), Core `GroundArrows` is the main world's chevron trail as a class of its own; Items `DisplayVfx`
+  draws all of it. The lesson trail on the isle is that chevron trail.
+- **Who gets what on the isle** (`IsleRules.plan`): the tutorial file says in progress or graduating → the lessons;
+  somebody with a character of their own (transfer ledger) and `isle.visits` → a **free visit**: the own character
+  comes along like on any other backend, no lesson, the house rules still hold (nobody dies, nothing breaks but
+  lesson blocks), people talk, the wood, the pit and the field work, Hilde offers the golem and Old Clanger again,
+  Captain Wim or `/tutorial leave` goes back. A free visit leaves no trace in the tutorial file. Anybody else is
+  walked to the main world (staff may stay).
+- **Commands**: on the main world `/tutorial` is the ferry to the isle with the own character (free visit) and
+  `/tutorial replay` walks the lessons again with empty pockets (the old "visit": `guestPass`, `Sandbox`). In the
+  lobby `/tutorial` is still the replay. Staff: `/morningbell free [player]` starts a free visit for somebody on the
+  isle, `/morningbell poke wheat|sphere|catch|equip|feed|... [player]` does a lesson's task for a player.
+- **Why Robb could not dodge on 2026-11-28**: he had typed `/gamemode creative` (the combat kit is off in creative
+  by design). The isle now says so when staff switch to creative there. The real faults behind it are fixed: a
+  quit during the ferry film left the body at the camera's place (now the pier), and a player without a lesson got
+  no arrival handling at all (now the free visit). Items' `WorldRulesListener` switched the daylight cycle back on
+  every minute; `WorldRulesListener.exempt(world)` keeps the isle's morning.
+- **World** (generator `AetherionTutorial/tools/isle`): the Bell Steps reach the trail (they ended four blocks up),
+  plank footbridges where a way crosses the stream, the ground eases up to the Old Watch ring (it stood on a
+  four-block cliff), Hob's field, Wren's bench and meadow, ten wild-pet spots. `check_cast.py` now runs inside
+  `isle.py`: every person is settled on solid, free ground facing the open side (`settle`), the trail is checked
+  for drops and water, and a build with a problem is refused unless `--force`. 98 marks.
+- **GUI scale**: the cards and the talk bubbles are drawn in the world in front of the eye, so their size does not
+  depend on the GUI scale (it depends on the field of view). Chest menus, titles, the bars and tooltips are the
+  client's GUI and grow with it: with the default "Auto" a six-row page fills the screen top to bottom (the
+  virtual screen is then about 427 x 240), and the server can neither see nor change that setting. So: the isle's
+  titles and flight captions are short enough for that screen (a title is drawn at four times, a subtitle at two
+  times the scale and neither is fitted), and after the first look into the Journal one chat line says where the
+  GUI scale is. Open network-wide: about forty titles and subtitles in other plugins are too wide for an Auto
+  screen (Mining, Dungeons, Guilds, Fishing, Farming, BossEngine); a page with fewer rows is the only way to make a
+  menu smaller.
+- **Tests** (staging chain, bots plus the real client): `bot/chain2.js` (newcomer with a pet → main world with the
+  pet; veteran; replay from the lobby; free visit with the character and back; replay from the main world),
+  `bot/edge2.js` (quit and resume, landing on the main world half-way, classic talk, short way, after a wipe, isle
+  down), and the lessons in the headless client (`polish/steps.sh` with `walk*.txt`, `catch.sh`, `gui.sh` for
+  other GUI scales). `/pet parade` does not work on the isle (quiet world removes unscripted pets).
+- **Open**: a quality pass over the plainer buildings; Helm still does not list mmo-t; fights stay private; the
+  title audit above; German pet texts.
+
+## Pet bodies 2.0: every pet a modelled creature (2026-11-29, PC session)
+
+Robb asked for bodies that leave players speechless without costing the server anything. The catch flow, odds,
+rarities, habitats, the rig and the gaits stay as they were; what changed is what a pet is made of.
+
+- **Before**: a body was a handful of block displays (vanilla blocks stretched into boxes) and a player head.
+  **Now**: every one of the 75 species is a set of modelled parts with its own painted texture, one item model per
+  part on `minecraft:phantom_membrane` (CustomModelData 20001..21570, append-only in `codes.json`, registered in
+  `AetherionItems/tools/gui_icons.json`), one atlas per species plus a shiny atlas. 712 parts in all, 2 to 24 per
+  pet, fewer display entities than the old boxes.
+- **Tool**: `Aethermobs/tools/petforge`. Bodies are cuboids on bones in "pet pixels" (32 per block, dragons and
+  wyrms 24), painted per face with colour ramps; `kit.py` and `kit2.py` hold a template per body plan (quadruped,
+  biped, hopper, bird, insect, spider, shelled, slug, mushroom, floater, orbiter, fish, squid, drake, wyrm) and the
+  face, ear, patch and band helpers; the species live in `species_isle.py`, `species_quads.py`,
+  `species_ground.py`, `species_air.py`, `species_water.py`, `species_dragons.py`.
+  `python build.py preview <dir> [ids]` renders contact sheets without touching the repo, `python posecheck.py
+  out.png` shows every body mid-stride with the same bone turns as `Gaits.java`, `python build.py write` exports
+  the models and atlases into `AetherionItems/resourcepack/assets/aetherion/{models,textures}/item/pet`, the codes,
+  and the catalog `Aethermobs/src/main/resources/pet-bodies.json`.
+- **Plugin**: `pet/body/ForgedBodies` reads the catalog (a `pet-bodies.json` in the plugin's data folder wins over
+  the jar's, for trying a body without a build); `PetBodies.create` uses it first and falls back to the old boxes
+  for a species the catalog does not know. The catalog names each species' skeleton, and that drives the gait.
+  Templates name the bone roles the gaits move (body, head, jaw, neck, tail, legs, arms, wings, ears, fins,
+  tentacles, orbit, segments, spikes). `Rig.Part.alt` and `Rig.look("blink")` swap a part for a moment (blinking).
+  Dev commands: `/pet pose <id> [rarity] [shiny]` (a still pet facing you), `/pet equip <id>`, `/pet parade
+  [skeleton]`, `/pet bodies`.
+- **Cost**, measured on the staging isle with one real client watching: the whole catalog walking about (75 pets,
+  about 760 item displays) adds roughly 1 ms per tick, three catalogs (225 pets) about 4 ms. A player normally has
+  a dozen wild pets around.
+- **Also in this round**: the Catch Sphere is held as its own model (snowball CMD 3601..3605 on the item; the
+  served-pack builder sets the first-person transform; stacks made before carry no model and do not stack with new
+  ones), the last raw particle calls go through `Vfx`, the hint after the first catch points to the Journal, and
+  the Forest and Nature Dragon no longer roll on logs and crops broken in worlds without wild pets (private and
+  guild islands, the Isle Dock, the tutorial isle): a block a player set down there could be farmed by place and
+  break. Core `PetAccess` grew what the isle needs (`quietWorld`, `spawnWild`, `removeWild`, `wildAlive`,
+  `wildLocation`, `petCount`, `hasEquipped`, `isCatchSphere`, `isPetTreat`, `catchSphere`, `petExpTreat`).
+- **The pack must match the jar**: without the pack's pet models a part shows as a phantom membrane.
+- **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
+  menu icons are still heads, German pet texts.
 
 ## Stacked entities: crypt hologram, farm isle, trolls, fishing (2026-11-22, cloud session)
 
