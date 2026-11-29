@@ -23,6 +23,10 @@ commands:
     description: Teleport to hub spawn (0, 64, 0)
     aliases: [lobby, spawn]
     usage: /hub
+  language:
+    description: Language for the whole network / Sprache für das ganze Netzwerk
+    aliases: [sprache, lang, sprachewahl]
+    usage: /language [en|de]
   modpack:
     description: Modpack, launcher and shader links
     aliases: [shader, mods]

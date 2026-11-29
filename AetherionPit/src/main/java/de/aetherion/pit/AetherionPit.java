@@ -139,6 +139,22 @@ public final class AetherionPit extends JavaPlugin {
                 return true;
             });
         }
+        // /language and /sprache on the hub too (2026-11-29, Robb): the network's picker, or straight to en/de
+        var language = getCommand("language");
+        if (language != null) {
+            language.setExecutor((sender, c, l, a) -> {
+                if (sender instanceof Player player) {
+                    language(player, a.length > 0 ? a[0] : null);
+                }
+                return true;
+            });
+        }
+        // a new choice shows the hub's own texts (scrolls, plaques, signs) in that language right away
+        de.aetherion.core.api.AetherServices.addLangListener(p -> Bukkit.getScheduler().runTask(this, () -> {
+            if (guide != null) {
+                guide.languageChanged(p);
+            }
+        }));
         var modpack = getCommand("modpack");
         if (modpack != null) {
             modpack.setExecutor((sender, c, l, a) -> {
@@ -392,6 +408,27 @@ public final class AetherionPit extends JavaPlugin {
 
     public HubAmbient ambient() {
         return ambient;
+    }
+
+    private void language(Player player, String arg) {
+        if (!de.aetherion.core.network.NetworkLang.available()) {
+            player.sendMessage("§7The language can only be changed on the game servers right now.");
+            return;
+        }
+        String code = arg == null ? null : switch (arg.toLowerCase(java.util.Locale.ROOT)) {
+            case "de", "deutsch", "german" -> "de";
+            case "en", "english", "englisch" -> "en";
+            default -> null;
+        };
+        if (code == null) {
+            de.aetherion.core.network.LanguagePicker.open(player);
+            return;
+        }
+        de.aetherion.core.network.NetworkLang.set(player.getUniqueId(), code);
+        player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.55f, 1.4f);
+        player.sendMessage("de".equals(code) ? "§6✦ §eSprache: §fDeutsch §8· §7gilt im ganzen Netzwerk"
+                : "§6✦ §eLanguage: §fEnglish §8· §7for the whole network");
+        de.aetherion.core.api.AetherServices.notifyLangChanged(player);
     }
 
     public HubEvents events() {

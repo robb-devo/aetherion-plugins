@@ -159,7 +159,7 @@ public final class HubHolograms implements Listener {
         return display;
     }
 
-    private void refresh(Player player) {
+    void refresh(Player player) {
         if (!player.isOnline()) {
             return;
         }

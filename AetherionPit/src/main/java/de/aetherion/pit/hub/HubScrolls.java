@@ -502,7 +502,7 @@ public final class HubScrolls implements Listener {
         return best;
     }
 
-    private void refresh(Player player) {
+    void refresh(Player player) {
         if (!player.isOnline()) {
             return;
         }
