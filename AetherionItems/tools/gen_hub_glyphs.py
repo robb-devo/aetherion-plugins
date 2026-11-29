@@ -4,8 +4,9 @@
     python gen_hub_glyphs.py [<launcher aetherion-icon.png>]
 
 Writes assets/aetherion/font/hub.json and assets/aetherion/textures/font/hub/*.png under AetherionItems/resourcepack.
-The emblem is the launcher's app icon (launcheraetherion/public/aetherion-icon.png) scaled to 64 px; without the
-argument the committed emblem.png is kept. The station icons reuse the menu icons (item/gui/*.png, gen_gui_icons.py)
+The emblem is a 64 px image; without the argument the committed emblem.png is kept. Since 2026-11-29 that is the
+Lullvane emblem (the L, the dragon and the ring from the logo), the same picture as the proxy's server-icon.png;
+do not pass the old launcher icon any more. The station icons reuse the menu icons (item/gui/*.png, gen_gui_icons.py)
 so the hub reads like the menus; only the Discord bubble is drawn here. Codepoints are mirrored in
 de.aetherion.pit.hub.HubGlyphs.
 """

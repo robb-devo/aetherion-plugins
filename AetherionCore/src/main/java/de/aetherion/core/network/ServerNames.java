@@ -100,7 +100,7 @@ public final class ServerNames {
      */
     public static String display(String name) {
         if (name == null) {
-            return "Aetherion";
+            return "Lullvane";
         }
         return switch (name.trim().toLowerCase(Locale.ROOT)) {
             case DUNGEON -> "the Dungeon Hub";
@@ -109,7 +109,7 @@ public final class ServerNames {
             case MINES -> "the Mines";
             case TUTORIAL -> "Morningbell";
             case HUB -> "the Harbour Lobby";
-            default -> "Aetherion";
+            default -> "Lullvane";
         };
     }
 

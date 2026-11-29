@@ -512,7 +512,7 @@ public final class CharacterHost implements Listener, CharacterTransport {
             guard.release(id);
             if (kicks < 2) {
                 store.ledger().noteMissingKick(id);
-                player.kickPlayer("§5Aetherion\n§7Your character is still on its way.\n§7Rejoin in a few seconds — nothing is lost.");
+                player.kickPlayer("§5Lullvane\n§7Your character is still on its way.\n§7Rejoin in a few seconds — nothing is lost.");
                 return;
             }
             guests.add(id);

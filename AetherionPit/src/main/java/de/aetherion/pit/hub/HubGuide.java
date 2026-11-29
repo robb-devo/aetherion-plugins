@@ -137,7 +137,7 @@ public final class HubGuide {
                             INK_SOFT));
                 }
                 l.add(line(de ? "▸ Geh durch das Mondtor" : "▸ Walk through the moon gate", INK_AETHER));
-                return new HubScrolls.Text(Component.text("Aetherion", INK_AETHER, TextDecoration.BOLD), l);
+                return new HubScrolls.Text(Component.text("Lullvane", INK_AETHER, TextDecoration.BOLD), l);
             }
             case "duck" -> {
                 long n = plugin.portals() == null ? 0 : plugin.portals().quacks();
@@ -162,7 +162,7 @@ public final class HubGuide {
             }
             default -> {
                 return new HubScrolls.Text(Component.text(de ? "Willkommen" : "Welcome", INK_AETHER, TextDecoration.BOLD),
-                        List.of(key("Aetherion", INK_AETHER, de ? ": durch das Mondtor" : ": through the moon gate"),
+                        List.of(key("Lullvane", INK_AETHER, de ? ": durch das Mondtor" : ": through the moon gate"),
                                 line(de ? "geradeaus, über die Brücke" : "straight on, across the bridge", INK_SOFT),
                                 line(de ? "Sieben Küken haben sich verlaufen ..." : "Seven ducklings got lost ...", INK_DUCK)));
             }
@@ -192,11 +192,11 @@ public final class HubGuide {
     private Component welcomeBoard(boolean de) {
         return Component.text()
                 .append(HubGlyphs.glyph(HubGlyphs.EMBLEM_BIG)).append(Component.text("\n\n\n\n"))
-                .append(gradient("AETHERION", PURPLE, PINK).decorate(TextDecoration.BOLD)).append(nl())
+                .append(gradient("LULLVANE", PURPLE, PINK).decorate(TextDecoration.BOLD)).append(nl())
                 .append(Component.text(de ? "Der Hub - das Tor zum Netzwerk" : "The Hub - gate to the network",
                         NamedTextColor.WHITE)).append(nl())
                 .append(Component.text("- - - - - - -", NamedTextColor.DARK_GRAY)).append(nl())
-                .append(HubGlyphs.glyph(HubGlyphs.ISLAND)).append(Component.text(" Aetherion", PURPLE))
+                .append(HubGlyphs.glyph(HubGlyphs.ISLAND)).append(Component.text(" Lullvane", PURPLE))
                 .append(Component.text(de ? ": das MMO, lila NPC geradeaus" : ": the MMO, purple NPC ahead", SOFT))
                 .build();
     }
@@ -228,7 +228,7 @@ public final class HubGuide {
                 String sub = online >= 0
                         ? (de ? "Das MMO - " : "The MMO - ") + online + " online"
                         : (de ? "Das MMO - Inseln, Quests, Bosse" : "The MMO - isles, quests, bosses");
-                yield plate(HubGlyphs.ISLAND, gradient("AETHERION", PURPLE, PINK), sub,
+                yield plate(HubGlyphs.ISLAND, gradient("LULLVANE", PURPLE, PINK), sub,
                         de ? "Klicken zum Reisen" : "Click to travel", PURPLE);
             }
             case "modpack" -> plate(HubGlyphs.CRAFT, Component.text("Modpack & Shader", GREEN),
@@ -277,7 +277,7 @@ public final class HubGuide {
                 .append(Component.text(de ? "Die Eule bringt dir\nden Brief jederzeit\nwieder." : "The owl brings you\nthe letter again\nany time.",
                         NamedTextColor.DARK_GRAY, TextDecoration.ITALIC))
                 .build();
-        player.openBook(net.kyori.adventure.inventory.Book.book(Component.text("Discord"), Component.text("Aetherion"), page));
+        player.openBook(net.kyori.adventure.inventory.Book.book(Component.text("Discord"), Component.text("Lullvane"), page));
     }
 
     public void modpackBook(Player player) {
@@ -303,7 +303,7 @@ public final class HubGuide {
                             .hoverEvent(HoverEvent.showText(Component.text(url, NamedTextColor.GRAY))))
                     .append(nl());
         }
-        player.openBook(net.kyori.adventure.inventory.Book.book(Component.text("Modpack"), Component.text("Aetherion"), b.build()));
+        player.openBook(net.kyori.adventure.inventory.Book.book(Component.text("Modpack"), Component.text("Lullvane"), b.build()));
     }
 
     // ------------------------------------------------------------------ join + chat
@@ -312,7 +312,7 @@ public final class HubGuide {
     public void welcome(Player player, boolean firstJoin) {
         boolean de = HubHolograms.german(player);
         player.showTitle(Title.title(
-                gradient("AETHERION", PURPLE, PINK).decorate(TextDecoration.BOLD),
+                gradient("LULLVANE", PURPLE, PINK).decorate(TextDecoration.BOLD),
                 Component.text(de ? "Willkommen im Hub" : "Welcome to the Hub", NamedTextColor.WHITE),
                 Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2600), Duration.ofMillis(800))));
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8f, 1.1f);
@@ -324,10 +324,10 @@ public final class HubGuide {
         }
         player.sendMessage(Component.empty());
         player.sendMessage(Component.text(" ").append(HubGlyphs.glyph(HubGlyphs.EMBLEM)).append(Component.space())
-                .append(gradient("Aetherion Hub", PURPLE, PINK).decorate(TextDecoration.BOLD))
+                .append(gradient("Lullvane Hub", PURPLE, PINK).decorate(TextDecoration.BOLD))
                 .append(Component.text(de ? "  das Tor zum Netzwerk" : "  gate to the network", NamedTextColor.GRAY)));
         player.sendMessage(Component.text(" ")
-                .append(button(de ? "Aetherion spielen" : "Play Aetherion", PURPLE, "/aetherion",
+                .append(button(de ? "Lullvane spielen" : "Play Lullvane", PURPLE, "/aetherion",
                         de ? "Zum MMO: Inseln, Quests, Bosse" : "To the MMO: isles, quests, bosses"))
                 .append(Component.space())
                 .append(button(de ? "Himmelspfad" : "Sky Path", TEAL, "/pit path",
@@ -341,9 +341,9 @@ public final class HubGuide {
         boolean newcomer = firstJoin || plugin.transfer().newcomer(player);
         if (newcomer) {
             player.sendMessage(Component.text(de
-                    ? (gates() ? " Neu hier? Folge dem Licht: Das Mondtor am Ende der Brücke bringt dich nach Aetherion."
+                    ? (gates() ? " Neu hier? Folge dem Licht: Das Mondtor am Ende der Brücke bringt dich nach Lullvane."
                             : " Neu hier? Geh zum lila NPC geradeaus, dort beginnt dein Abenteuer.")
-                    : (gates() ? " New here? Follow the light: the moon gate at the end of the bridge takes you to Aetherion."
+                    : (gates() ? " New here? Follow the light: the moon gate at the end of the bridge takes you to Lullvane."
                             : " New here? Walk to the purple NPC straight ahead, your adventure starts there."), SOFT));
             if (gates() && plugin.ambient() != null) {
                 plugin.ambient().lead(player);

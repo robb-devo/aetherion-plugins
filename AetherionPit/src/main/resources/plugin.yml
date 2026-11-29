@@ -13,8 +13,8 @@ commands:
     description: Pit help / spawn / shop / play
     usage: /pit [spawn|enter|shop|play|stats|top|modpack|discord|setsafebox|placenpc]
   aetherion:
-    description: Transfer to Aetherion (mmo-r)
-    aliases: [play, mmor]
+    description: Transfer to Lullvane (mmo-r)
+    aliases: [play, mmor, lullvane]
     usage: /aetherion
   tutorial:
     description: Visit Morningbell, the tutorial isle (your character stays where it is)

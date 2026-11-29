@@ -403,7 +403,7 @@ public final class HubPortals implements Listener {
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 0.7f);
         player.showTitle(Title.title(
-                Component.text("AETHERION", PURPLE, TextDecoration.BOLD),
+                Component.text("LULLVANE", PURPLE, TextDecoration.BOLD),
                 Component.text(de ? "Das Mondtor öffnet sich ..." : "The moon gate opens ...", PINK),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1600), Duration.ofMillis(400))));
         plugin.transfer().toAetherion(player);
@@ -412,8 +412,8 @@ public final class HubPortals implements Listener {
             if (player.isOnline() && gate.contains(player.getLocation())) {
                 pushOut(player, gate, from);
                 player.sendMessage(Component.text(de
-                        ? "Aetherion antwortet gerade nicht. Versuch es gleich noch mal."
-                        : "Aetherion is not answering right now. Try again in a moment.", SOFT));
+                        ? "Lullvane antwortet gerade nicht. Versuch es gleich noch mal."
+                        : "Lullvane is not answering right now. Try again in a moment.", SOFT));
             }
         }, 60L);
     }

@@ -106,8 +106,8 @@ public final class ExileLink {
             return false;
         }
         if (link.isMainWorld()) {
-            player.sendMessage(de.aetherion.core.exile.Say.t(player, "§8Exile §8» §7You're already on Aetherion.",
-                    "§8Exil §8» §7Du bist schon auf Aetherion."));
+            player.sendMessage(de.aetherion.core.exile.Say.t(player, "§8Exile §8» §7You're already on Lullvane.",
+                    "§8Exil §8» §7Du bist schon auf Lullvane."));
             return true;
         }
         String main = link.mainServer();
@@ -116,7 +116,7 @@ public final class ExileLink {
             // The ferry docks back at the Veil Quay ("/exile landing" runs on arrival; harbour when no islet).
             if (!router.travel(player, main, RouteBook.Kind.COMMAND, "exile landing",
                     "§8✦ §7The ferry carries you back through the Veil…", "exile-return")) {
-                player.sendMessage("§cCould not reach Aetherion right now. Nothing moved.");
+                player.sendMessage("§cCould not reach Lullvane right now. Nothing moved.");
             }
             return true;
         }
@@ -125,13 +125,13 @@ public final class ExileLink {
             player.sendMessage("§cCould not save your gear for the return. Inventory left in place.");
             return true;
         }
-        player.sendMessage("§8✦ §7Crossing back to §fAetherion§7…");
+        player.sendMessage("§8✦ §7Crossing back to §fLullvane§7…");
         boolean sent = link.connect(player, main);
         if (!sent) {
             if (snapshots != null) {
                 snapshots.discardIfUnclaimed(player.getUniqueId(), savedAt);
             }
-            player.sendMessage("§cCould not reach Aetherion. Inventory left in place.");
+            player.sendMessage("§cCould not reach Lullvane. Inventory left in place.");
             return true;
         }
         UUID id = player.getUniqueId();
