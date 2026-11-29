@@ -269,7 +269,9 @@ public final class QuestHint {
         return switch (npc) {
             case "egon", "lumberjack" -> stillNeeds(questManager, player, "gather_wood");
             case "quartermaster" -> stillNeeds(questManager, player, "forge_coal");
-            case "foreman", "craftsman" -> stillNeeds(questManager, player, "first_shift");
+            case "foreman" -> stillNeeds(questManager, player, "first_shift");
+            // Craftsman: the Mining Pickaxe, then (after the Foreman's iron pay) the Mining Pickaxe 2.
+            case "craftsman" -> stillNeeds(questManager, player, "first_shift") || !ironPickShown(player);
             case "booster_tutor" -> stillNeeds(questManager, player, "lesson_boost");
             // Ledger: her skills lesson, then the graduation visit — the pin retires once she has stamped.
             case "ledger" -> stillNeeds(questManager, player, "lesson_manager")
@@ -313,6 +315,12 @@ public final class QuestHint {
         return state != de.aetherion.quests.model.QuestState.ACTIVE
                 && state != de.aetherion.quests.model.QuestState.READY
                 && state != de.aetherion.quests.model.QuestState.COMPLETED;
+    }
+
+    private static boolean ironPickShown(Player player) {
+        de.aetherion.quests.AetherionQuests plugin = de.aetherion.quests.AetherionQuests.getInstance();
+        return plugin == null || plugin.getPlayerQuestStorage() == null
+                || plugin.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), "craftsman_iron_pick_gift");
     }
 
     private static boolean isTutorialTrailNpc(String npcId) {

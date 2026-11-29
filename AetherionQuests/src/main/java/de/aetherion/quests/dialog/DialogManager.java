@@ -2482,6 +2482,13 @@ public class DialogManager implements Listener {
                             "§cSergeant Vex§f at the Borderlands gate next, then §eMiss Ledger§f's stamp."
                     });
             case "craftsman", "blacksmith" -> QuestStoryGate.questCompleted(player, questManager, "first_shift")
+                    && !playerHasItemId(player, "mining_pickaxe_2")
+                    && !ironPickShown(player)
+                    ? de.aetherion.quests.lang.LangPack.completed(player, "craftsman.iron_recipe", new String[] {
+                            "Brought the Foreman's iron? Mining Pickaxe 2: your pick in the middle, iron above and below, coal left and right.",
+                            "Sixteen in each slot. Then show it to me."
+                    })
+                    : QuestStoryGate.questCompleted(player, questManager, "first_shift")
                     ? de.aetherion.quests.lang.LangPack.completed(player, "craftsman.after_shift", new String[] {
                             "Hm. {player}. Pick holding up? Good.",
                             "The Recipe Book grows as you do. Check it now and then."
@@ -2636,6 +2643,12 @@ public class DialogManager implements Listener {
                     "Go make someone else's day slightly worse."
             });
         };
+    }
+
+    private static boolean ironPickShown(Player player) {
+        de.aetherion.quests.AetherionQuests plugin = de.aetherion.quests.AetherionQuests.getInstance();
+        return plugin != null && plugin.getPlayerQuestStorage() != null
+                && plugin.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), "craftsman_iron_pick_gift");
     }
 
     private String[] craftsmanIntroLines(Player player) {

@@ -207,6 +207,7 @@ ui:
     foreman: "Shaft Foreman"
     farmer: "Farmer"
     surveyor: "Surveyor · Blaupausen"
+    vex: "Sergeant Vex · Borderlands"
   hint_note:
     temper: "Booster Tutor"
   # /guide + Discord tips (QuestStoryGate#guideTips) — one "next" at a time
@@ -1160,6 +1161,9 @@ completed:
     default:
       - "Schöne Spitzhacke, {player}. Du bist bereit für die Minen."
       - "Als Nächstes: §eShaft Foreman§f. Das Rezeptbuch griffbereit halten — später kommen neue Seiten."
+    iron_recipe:
+      - "Das Eisen vom Foreman dabei? Mining Pickaxe 2: deine Spitzhacke in die Mitte, Eisen oben und unten, Kohle links und rechts."
+      - "Sechzehn pro Feld. Dann zeig sie mir."
     after_shift:
       - "Hm. {player}. Hält die Spitzhacke? Gut."
       - "Das Rezeptbuch wächst mit dir. Schau ab und zu rein."
@@ -1317,11 +1321,15 @@ talk:
     next_foreman: "Als Nächstes: §eShaft Foreman§f an den Minen. Der gelbe Pfeil verfolgt ihn. Ich verfolge den Pfeil."
   craftsman:
     pick_ok: "Da ist sie — Mining Pickaxe. Gute Arbeit, {player}. Ehrlich."
+    iron_ok: "Eisenklasse. Jetzt gehört dir das Eisen im Berg, {player}."
+    roads: "Als Nächstes: §cSergeant Vex§f am Borderlands-Tor für einen echten Kampf, oder §dMiss Ledger§f in der Hauptstadt für die Inseln."
   foreman:
     shift_done: "Das war 'ne Schicht, {player}. Ordentlich Staub auf dir."
     road_capital: "Jetzt Richtung Capital — unterwegs bei §eTemper§f halten. Booster Tutor."
     shift_done_surveyor: "Gute Schicht, {player}. Weiter hinten sitzt der §bSurveyor§f."
     troll_pages: "Erz-Trolle lassen seine Seiten fallen. Dein erstes Blaupausen-Werkzeug öffnet das §6Mining-Pad§f."
+    iron_pay: "Gute Schicht, {player}. Dein Lohn ist Eisen. Deine Spitzhacke schafft es noch nicht, darum kriegst du es in Barren."
+    iron_next: "Bring es zum §eCraftsman§f in Tempers Schmiede. Mit einer Mining Pickaxe 2 gehört das Eisen in diesem Berg dir."
   amethyst_guide:
     hello: "Kristall-Guide. Die Amethyst Mine geht durch mich — Geoden, Resonance, Heartstones."
     send: "Bereit? Ich setz dich am violetten Hub ab. §e/amethyst§f macht dasselbe."

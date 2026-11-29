@@ -907,6 +907,37 @@ public class NpcListener implements Listener {
             plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), "craftsman_spoken");
         }
 
+        // Iron chain (2026-11-29): the Foreman pays the first shift in iron; the Mining Pickaxe 2 opens iron ore.
+        String ironKey = "craftsman_iron_pick_gift";
+        boolean ironShown = plugin != null
+                && plugin.getPlayerQuestStorage() != null
+                && plugin.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), ironKey);
+        if (!ironShown && de.aetherion.quests.dialog.DialogManager.playerHasItemId(player, "mining_pickaxe_2")) {
+            boolean firstGift = !gifted;
+            if (plugin != null && plugin.getPlayerQuestStorage() != null) {
+                plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), ironKey);
+                plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), giftKey);
+            }
+            questManager.runRewardBlock(player, () -> {
+                Quest legacy = questManager.getQuest("a_simple_craft");
+                if (legacy != null) {
+                    QuestState st = questManager.getQuestState(player, legacy);
+                    if (st == QuestState.ACTIVE || st == QuestState.READY || st == QuestState.AVAILABLE) {
+                        questManager.completeQuest(player, legacy, false);
+                    }
+                }
+                questManager.giftCoins(player, firstGift ? 1250 : 250);
+            });
+            npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "craftsman.iron_ok",
+                    "Iron-grade. Now the iron in that mountain is yours, {player}."));
+            npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "craftsman.roads",
+                    "Next: §cSergeant Vex§f at the Borderlands gate for a real fight, or §dMiss Ledger§f in the Capital for the isles."));
+            de.aetherion.quests.ui.QuestHint.clearPending(player);
+            de.aetherion.quests.ui.QuestHint.show(player, "vex",
+                    de.aetherion.quests.lang.LangPack.ui(player, "hint_label.vex", "Sergeant Vex · Borderlands"));
+            return;
+        }
+
         if (hasPick && !gifted) {
             if (plugin != null && plugin.getPlayerQuestStorage() != null) {
                 plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), giftKey);
@@ -1187,6 +1218,17 @@ public class NpcListener implements Listener {
 
 
     /** Shift done after orientation: the mining road goes on to the Surveyor's first blueprint, then the pad. */
+    /** First shift after orientation: the pay is iron, and the Craftsman turns it into a pick that mines iron. */
+    private void briefIronPay(Player player, QuestNPC npc) {
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_pay",
+                "Good shift, {player}. Your pay is iron. Your pick can't break it yet, so you get it in bars."));
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_next",
+                "Take it to the §eCraftsman§f at Temper's forge. With a Mining Pickaxe 2 the iron in this mountain is yours."));
+        de.aetherion.quests.ui.QuestHint.clearPending(player);
+        de.aetherion.quests.ui.QuestHint.show(player, "craftsman",
+                de.aetherion.quests.lang.LangPack.ui(player, "tip.to_craftsman", "Craftsman · Temper's forge"));
+    }
+
     private void briefSurveyorNext(Player player, QuestNPC npc) {
         npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.shift_done_surveyor",
                 "Good shift, {player}. Deeper in sits the §bSurveyor§f."));
@@ -1523,7 +1565,7 @@ public class NpcListener implements Listener {
 
         if ("first_shift".equalsIgnoreCase(quest.getId())) {
             if (de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)) {
-                briefSurveyorNext(player, npc);
+                briefIronPay(player, npc);
             } else {
                 escortToCapital(player, npc);
             }
