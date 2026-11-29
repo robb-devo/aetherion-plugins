@@ -1004,6 +1004,34 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.
 
+## Mainland after Morningbell (2026-11-29, PC session, branch `claude/mmor-cleanup`)
+
+Audit and target: `aetherion-ops/docs/audit/MMO-R_AUDIT_UND_ZIEL_2026-11-29.md`; a compact index of mmo-r (places,
+NPCs, every quest, travel, bosses, pickaxe powers) is `MMO-R_INDEX_2026-11-29.md` next to it (both private ops docs,
+also in the project files). Robb's decisions on 11-29: Morningbell is mandatory and always on; the hook is earned in
+the world, plus a mount (beta: one or two, bodies like the pets, cheap for the server); a real ship arrival with a
+smooth film; nothing gifted on arrival.
+
+- **Arrival**: the ferry keeps the orientation stamp (Tutorial `isle/Director` no longer lifts it), the card names the
+  Craftsman at Temper's forge, `main.spawns` is empty (default and live mmo-r config), so the Capital and the Mines open
+  on the first walk-in. Quests `listener/GraduateLanding` stamps anybody who joins with the orientation filed (safety net
+  for older graduates), drops retired errands that still run and points at the Craftsman.
+- **Lobby** (Pit `service/TutorialGate`): newcomers are never sent to the main world any more; when the isle does not
+  answer they wait in the lobby and keep the ticket. The old harbour lessons on mmo-r (Egon, Forager, Ledger's stamp
+  ceremony, Vex's gear check, `HarbourOnboardingGate`, `OpeningOrbit`) are dormant now, because nobody without the
+  orientation reaches mmo-r. Deleting their code is a later cleanup.
+- **Retired errands** (`GraduateLanding.RETIRED`): forge_coal, first_hunt, farm_hand, gravel_ambition, sidewalk_survey.
+  Their NPCs are FLAVOR with new lines (`*_flavor` dialogs, EN + DE); the quests stay registered so stored progress
+  reads. Lark's `pocket_zoo` is "First Wild Catch" with a graduate intro (`lark_intro_grad`).
+- **Iron chain**: iron ore needs Mining Power 24, Simple and Mining Pickaxe have 14. `first_shift` pays 32 iron ingots;
+  the Foreman sends graduates to the Craftsman; the Craftsman explains the Mining Pickaxe 2 and, once shown one
+  (`craftsman_iron_pick_gift`), files `a_simple_craft` if open, pays coins and points at Vex. The Craftsman stands at
+  Temper's forge (live `npcs.yml` 52.5 60 116.5, moved by the round's patch while mmo-r was down).
+- **Grappling Hook**: 12 iron + 3 spider eyes + 16 string (spiders only spawn in combat zones); the recipe unlocks with
+  the Borderlands camp (`HubSpawnUnlockRequirement("borderlands")`). Vex says so after his first lesson.
+- **Next in the same plan**: the mount (horseshoes forged at Temper's anvil with a short scene, a stable, a whistle, a
+  Rig body on an invisible horse, a load test with 5 to 10 riders), then the ship arrival film.
+
 ## Tutorial feedback and the hub in German (2026-11-29 evening, PC session)
 
 Robb played Morningbell and the hub in German and sent a list; all of it in one round (branch
