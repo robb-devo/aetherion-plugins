@@ -69,7 +69,17 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 16:51 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 17:09 CET)
+
+**One HUD for the network, 2026-11-29 17:07-17:09 CET (`main` `468a1eb1`, section "One HUD for the network"):**
+50 jar swaps on all seven backends, each empty for a minute first, one restart each, boots clean (only the known
+Essentials and POI lines). Core `d8f0cf14` on all seven; Items `cceb22b5`, Quests `065da65e`, AetherMobs `fc8090f3`
+on the six mmo backends; BossEngine `b8152a46` on hub/r/d/c/t; Mining `497b76a9` r/c/m/t; Foraging `137c3828`
+r/c/i/t; Tutorial `6cbc32ac` r/t; Farming `863ccdd9` and Fishing `ecae8f55` r/c; Dungeons `21bc42ca` r/d; Guilds
+`04d330de` mmo-i; Hub `33ea1ac3` and SamuraiBoss `fbf71cd3` mmo-r; Pit `2882c35f` hub (the hub's own Hub jar
+stays). Served pack `d4a9efd2` (was `01eb2f82`): the cards, the focus element and the text shader's new codes.
+Checked on the HUD staging copy first (real client), then live `probe3.mjs live QaTut01 --fresh`: no failure.
+Backup `backups/hud-20261129-1720`, `staging/hud-20261129-1720/rollback.sh --server <alias> | --all | --pack`.
 
 **Mounts and the first horse, 2026-11-29 16:44-16:51 CET (`main` `329c44aa`, section "Mounts and the first horse"):**
 12 jar swaps on the six mmo backends (hub and Pit untouched: they belong to the hub thread this round), each empty
@@ -1072,9 +1082,12 @@ the progress bar) somewhere smarter; network-wide, "brutalst polishen, höchst p
   the palette's chat row. Pack: `gen_carrier.py` (card plates, accents, the bar icons once more at ascent 0, focus
   frame and marker; shader codes `(77, 64*state+palette, y)` cards, `(78, palette, y+128)` focus; the text shader now
   looks at GUI y 1.5..100 because vanilla glyph tops sit at y 3). Same size rules as the rest of the HUD.
-- **Test rig**: `aetherion-ops/hud-stage/` (copy of mmo-t with its own shared folder and the camera client HudCam on
-  display :96, ports 25751/25752); a newcomer ticket in `shared/tutorial/<uuid>.yml` makes HudCam a tutorial player,
-  left clicks arrive (`xdotool click 1`), `/aehud demo` shows every card and focus kind.
+- **Test rig**: `aetherion-ops/hud-stage/` (a copy of the tutorial backend with its own shared folder and its own
+  camera client HudCam, details there); a newcomer ticket in `shared/tutorial/<uuid>.yml` makes HudCam a tutorial
+  player, left clicks arrive (`xdotool click 1`), `/aehud demo` shows every card and focus kind.
+- **Live since 2026-11-29 17:09 CET** on all seven backends (main `468a1eb1`, pack `d4a9efd2`).
+- **Open / next**: vanilla toasts ("New Recipes Unlocked!") still slide in over the compass on the mainland; the
+  scoreboard sidebar repeats area and coins the HUD already shows and limits the cards to two.
 
 ## Mounts and the first horse (2026-11-29, PC session, branch `claude/mmor-mounts`)
 
