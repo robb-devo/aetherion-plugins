@@ -372,7 +372,14 @@ public class NpcListener implements Listener {
             QuestNPC npc
     ) {
 
-        // Mount chain (2026-11-29): after the iron pick Temper forges horseshoes from sixteen iron of your own.
+        // First fifteen minutes (2026-11-29): Miss Ledger welcomes once and points along the thread; Egon says his
+        // harbour line once; Temper shoes the first horse from six iron of your own (the Craftsman's part included).
+        if ("ledger".equalsIgnoreCase(npc.getId()) && FirstSteps.ledger(player, npc, questManager)) {
+            return;
+        }
+        if ("egon".equalsIgnoreCase(npc.getId()) && FirstSteps.egon(player, npc, questManager)) {
+            return;
+        }
         if ("booster_tutor".equalsIgnoreCase(npc.getId()) && MountChain.temper(player, npc)) {
             return;
         }
@@ -1235,12 +1242,12 @@ public class NpcListener implements Listener {
     /** First shift after orientation: the pay is iron, and the Craftsman turns it into a pick that mines iron. */
     private void briefIronPay(Player player, QuestNPC npc) {
         npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_pay",
-                "Good shift, {player}. Your pay is iron. Your pick can't break it yet, so you get it in bars."));
+                "Good shift. In the Recipe Book coal turns your pick into a Mining Pickaxe, the bars make it a Mining Pickaxe 2."));
         npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_next",
-                "Take it to the §eCraftsman§f at Temper's forge. With a Mining Pickaxe 2 the iron in this mountain is yours."));
+                "With that you break the iron ore in here. Temper needs six, Cinder six more."));
         de.aetherion.quests.ui.QuestHint.clearPending(player);
-        de.aetherion.quests.ui.QuestHint.show(player, "craftsman",
-                de.aetherion.quests.lang.LangPack.ui(player, "tip.to_craftsman", "Craftsman · Temper's forge"));
+        de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor",
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.temper_shoes", "Temper · horseshoes"));
     }
 
     private void briefSurveyorNext(Player player, QuestNPC npc) {

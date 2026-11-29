@@ -37,9 +37,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * The main world's side of the ferry.
  * <ul>
- *     <li>Whoever steps off it (store says {@code graduating}) is welcomed to Anker Harbour: a purse, the first
- *     teleports, and one clear next step. The harbour's own orientation counts as done and stamped (the isle filed
- *     it before casting off), so Quests points them at the Craftsman in Temper's forge.</li>
+ *     <li>Whoever steps off it (store says {@code graduating}) sees the cog sail into Anker Harbour and lands in the
+ *     capital ({@link FerryArrival}): a purse and one clear next step. The harbour's own orientation counts as done
+ *     and stamped (the isle filed it before casting off); Quests' Miss Ledger, a few steps ahead, sends them on.</li>
  *     <li>Whoever turns up here while still in the middle of the island is taken back to it.</li>
  *     <li>{@code /tutorial}: the ferry back to the island, as one is. The character comes along and no lesson
  *     runs: the island is simply open (a free visit).</li>
@@ -214,21 +214,21 @@ public final class MainArrival implements Listener {
         lines.add(Txt.t(player, "§7Everything you learnt on the island works here too.",
                 "§7Alles, was du auf der Insel gelernt hast, gilt auch hier."));
         icons.add(new ItemStack(Material.WRITABLE_BOOK));
-        // 2026-11-29: no paperwork first. The mainland's first goal is a better pick at Temper's forge.
-        String next = Txt.t(player, "Next: the Craftsman at Temper's forge on the Mines road",
-                "Als Nächstes: der Craftsman in Tempers Schmiede an der Minen-Straße");
-        String summary = "§6✦ §fAnker Harbour§8: §7"
+        // first fifteen minutes (2026-11-29): the film ends in the capital, Miss Ledger stands a few steps ahead
+        String next = Txt.t(player, "Next: Miss Ledger, right in front of you",
+                "Als Nächstes: Miss Ledger, gleich vor dir");
+        String summary = "§6✦ §fLullvane§8: §7"
                 + (purse > 0 && coins != null ? "+" + purse + " Coins" : "")
                 + (opened.isEmpty() ? "" : Txt.t(player, ", teleports: ", ", Teleports: ") + String.join(", ", opened));
         boolean shown = false;
         try {
             shown = de.aetherion.quests.api.Cards.big(player, Txt.t(player, "YOU MADE IT ACROSS", "DU BIST DRÜBEN"),
-                    "Anker Harbour", lines, icons, next, "§6", summary);
+                    Txt.t(player, "Lullvane · the capital", "Lullvane · die Hauptstadt"), lines, icons, next, "§6", summary);
         } catch (LinkageError | RuntimeException ignored) {
             // Quests is not here: the title below says it
         }
         if (!shown) {
-            player.showTitle(Title.title(Component.text("ANKER HARBOUR", NamedTextColor.GOLD, TextDecoration.BOLD),
+            player.showTitle(Title.title(Component.text("LULLVANE", NamedTextColor.GOLD, TextDecoration.BOLD),
                     Txt.legacy(Txt.t(player, "§7the mainland", "§7das Festland")),
                     Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(2600), Duration.ofMillis(700))));
             player.sendMessage(summary);

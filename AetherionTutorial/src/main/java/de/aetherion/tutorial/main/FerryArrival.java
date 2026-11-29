@@ -46,8 +46,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * The mainland side of the ferry (2026-11-29, Robb: "the same boat you leave with, a smooth camera ride, so one gets
  * where one is"): the Morningbell cog, as block displays only the newcomer sees, sails out of the mist into Anker
- * Harbour while a film camera follows her, rises to show the bay and the town, and comes down onto the quay where the
- * player stands when the film ends. Then the usual welcome card.
+ * Harbour while a film camera follows her and rises over the bay. In the white the camera goes to the capital
+ * (Robb, first-fifteen-minutes round: "vom Capital in der Spirale nice runter auf den Capital Spawn"): high over the
+ * town it spirals down onto the capital spawn, where the player stands when the film ends, Miss Ledger a few steps
+ * ahead. Then the usual welcome card.
  * <p>
  * The ship is the generator's own cog ({@code tools/isle/export_ferry.py} writes {@code ferry_cog.json}): full cubes
  * merged into about two hundred boxes riding one anchor, which moves once a tick with a short teleport glide. The lane
@@ -116,7 +118,7 @@ public final class FerryArrival implements Listener {
         }
     }
 
-    /** Leaving during the film: the body goes onto the quay first, so the next join does not begin over the sea. */
+    /** Leaving during the film: the body goes onto the capital spawn first, so the next join does not begin over the sea. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent event) {
         Run run = running.remove(event.getPlayer().getUniqueId());
@@ -136,6 +138,23 @@ public final class FerryArrival implements Listener {
         return plugin.getConfig().getDouble("main.ferry." + key, fallback);
     }
 
+    /** Where the film ends: the Hub's capital spawn (main.ferry.capital-* when the Hub has none in this world). */
+    private Location capitalFeet(World world) {
+        try {
+            de.aetherion.core.api.HubAccess hub = de.aetherion.core.api.AetherServices.hub();
+            Location at = hub == null ? null : hub.location("capital");
+            if (at != null && at.getWorld() != null && at.getWorld().equals(world)) {
+                Location feet = at.clone();
+                feet.setPitch(0f);
+                return feet;
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // no Hub here: the configured spot
+        }
+        return new Location(world, cfg("capital-x", 0.5), cfg("capital-y", 59.0), cfg("capital-z", -6.4),
+                (float) cfg("capital-yaw", 0.0), 0f);
+    }
+
     // ------------------------------------------------------------------ one film
 
     private final class Run implements Runnable {
@@ -147,7 +166,12 @@ public final class FerryArrival implements Listener {
         final double fromZ = cfg("from-z", -548.0);
         final double toZ = cfg("to-z", -452.0);
         final double seaY = cfg("sea-y", 60.0);
+        /** The ship's pace: the whole lane would take this long (she only sails part of it now). */
         final int ticks = (int) cfg("ticks", 280);
+        /** How long the boat is on screen before the white takes it. */
+        final int boatTicks = (int) cfg("boat-ticks", 170);
+        /** The spiral down onto the capital spawn. */
+        final int spiralTicks = (int) cfg("spiral-ticks", 170);
         final Location feet;
         final Location harbour;
         final Quaternionf heading = new Quaternionf().rotateY((float) -Math.PI / 2f); // local +x (bow) -> world +z
@@ -158,6 +182,10 @@ public final class FerryArrival implements Listener {
         BukkitTask task;
         int t;
         int film = -1;
+        /** -1 while the boat sails; then the spiral's frame (after the capital is on the client). */
+        int spiral = -1;
+        boolean inCapital;
+        int capitalWait;
         boolean done;
 
         Run(Player player, Runnable then) {
@@ -165,8 +193,7 @@ public final class FerryArrival implements Listener {
             this.then = then;
             this.world = player.getWorld();
             this.mode = player.getGameMode() == GameMode.SPECTATOR ? GameMode.SURVIVAL : player.getGameMode();
-            this.feet = new Location(world, cfg("feet-x", 298.5), cfg("feet-y", 63.0), cfg("feet-z", -400.5),
-                    (float) cfg("feet-yaw", 0.0), 0f);
+            this.feet = capitalFeet(world);
             this.harbour = new Location(world, cfg("harbour-x", 301.0), cfg("harbour-y", 66.0), cfg("harbour-z", -412.0));
         }
 
@@ -181,13 +208,12 @@ public final class FerryArrival implements Listener {
             int x0 = ((int) Math.floor(laneX) - 40) >> 4;
             int x1 = ((int) Math.floor(laneX) + 40) >> 4;
             int z0 = ((int) Math.floor(fromZ) - 24) >> 4;
-            int z1 = ((int) Math.floor(feet.getZ()) + 24) >> 4;
-            for (int cx = x0; cx <= x1; cx++) {
-                for (int cz = z0; cz <= z1; cz++) {
-                    world.addPluginChunkTicket(cx, cz, plugin);
-                    tickets.add(((long) cx << 32) | (cz & 0xffffffffL));
-                }
-            }
+            int z1 = ((int) Math.floor(cfg("quay-z", -400.5)) + 24) >> 4;
+            ticket(x0, x1, z0, z1);
+            // the capital too: the spiral starts high over it the moment the white has taken the boat
+            int r = 5;
+            ticket((feet.getBlockX() >> 4) - r, (feet.getBlockX() >> 4) + r, (feet.getBlockZ() >> 4) - r,
+                    (feet.getBlockZ() >> 4) + r);
             Location at = ship(0, 0);
             anchor = world.spawn(at, ItemDisplay.class, d -> {
                 d.setPersistent(false);
@@ -228,6 +254,10 @@ public final class FerryArrival implements Listener {
                 return;
             }
             cam.hold();
+            if (inCapital) {
+                capital();
+                return;
+            }
             if (film < 0) {
                 // inside the mist until the lens is on the client (or two seconds passed)
                 if (!cam.attached() && t < 40) {
@@ -242,9 +272,8 @@ public final class FerryArrival implements Listener {
             anchor.teleport(boat, TeleportFlag.EntityState.RETAIN_PASSENGERS);
             cam.frame(camera(f));
             cues(f);
-            if (f >= ticks) {
-                running.remove(player.getUniqueId());
-                finish(true);
+            if (f >= boatTicks) {
+                toCapital();
             }
         }
 
@@ -258,19 +287,23 @@ public final class FerryArrival implements Listener {
             if (f == 95) {
                 caption(Txt.t(player, "§7the mainland of Lullvane", "§7das Festland von Lullvane"));
             }
-            if (f == 150 || f == 172 || f == 194) {
+            if (f == 120) {
                 player.playSound(harbour, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 4.0f, 0.82f);
                 player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.4f, 0.82f);
             }
-            if (f == ticks - 10) {
-                cam.addWhite(2, 110);
+            // the white takes the harbour in three breaths, then the camera is over the capital
+            if (f == boatTicks - 24) {
+                cam.addWhite(1, 110);
+            }
+            if (f == boatTicks - 14) {
+                cam.addWhite(1, 170);
+            }
+            if (f == boatTicks - 6) {
+                cam.addWhite(2, 235);
             }
         }
 
-        /**
-         * The camera: first with the ship, off her starboard quarter, looking past the bow at the harbour; then up for
-         * the bay and the town; then down onto the quay, ending where the player will stand.
-         */
+        /** The camera with the ship, off her starboard quarter; then up behind her for the bay and the town. */
         Location camera(int f) {
             double p = ease(Math.min(1.0, f / (double) ticks));
             Location boat = ship(p, f);
@@ -280,19 +313,108 @@ public final class FerryArrival implements Listener {
             // high behind her: the ship in the foreground, the bay, the moored ships and the town ahead
             Vector high = new Vector(laneX - 9.0, 84.0, boat.getZ() - 22.0);
             Vector highLook = harbour.toVector().add(new Vector(-6.0, 0.0, 10.0));
-            Vector eye = feet.toVector().add(new Vector(0.0, 1.62, 0.0));
-            Vector eyeLook = eye.clone().add(new Vector(-Math.sin(Math.toRadians(feet.getYaw())), 0.0,
-                    Math.cos(Math.toRadians(feet.getYaw()))).multiply(12.0));
-            double a = smooth(f, ticks * 0.50, ticks * 0.78);   // follow -> high
-            double b = smooth(f, ticks * 0.80, ticks * 1.00);   // high -> quay
-            Vector pos = lerp(lerp(follow, high, a), eye, b);
-            Vector look = lerp(lerp(followLook, highLook, a), eyeLook, b);
+            double a = smooth(f, boatTicks * 0.45, boatTicks * 0.95);   // follow -> high
+            Vector pos = lerp(follow, high, a);
+            Vector look = lerp(followLook, highLook, a);
+            return aim(pos, look);
+        }
+
+        /**
+         * Inside the full white: the ship goes, and the lens (white and all) jumps high over the capital. The
+         * player rides along as its spectator, so the town's chunks follow them; the client may drop the lens on so
+         * long a jump, so it is sent again ({@link CineCam#rebind()}) before the white lifts.
+         */
+        void toCapital() {
+            inCapital = true;
+            for (Display d : parts) {
+                try {
+                    d.remove();
+                } catch (Throwable ignored) {
+                }
+            }
+            parts.clear();
+            if (anchor != null) {
+                anchor.remove();
+                anchor = null;
+            }
+            cam.frame(spiralFrame(0));
+        }
+
+        /** The spiral: waits in the white until the capital is on the client (four seconds at most), then turns down. */
+        void capital() {
+            if (spiral < 0) {
+                cam.frame(spiralFrame(0));
+                capitalWait++;
+                if (capitalWait == 10 || capitalWait == 30) {
+                    cam.rebind();
+                }
+                if (capitalWait < 30 || (!capitalSent() && capitalWait < 80)) {
+                    return;
+                }
+                spiral = 0;
+                cam.rebind();
+                cam.clearWhite(26);
+            }
+            int s = spiral++;
+            cam.frame(spiralFrame(s));
+            // no captions here: the Hub's own district card ("The Capital", first visit) comes up as the lens enters
+            if (s >= spiralTicks) {
+                running.remove(player.getUniqueId());
+                finish(true);
+            }
+        }
+
+        /**
+         * High over the town, one and a quarter turns down onto the capital spawn: the circle narrows and sinks
+         * together, so the last part comes almost straight down onto the square (no walls in the way), and the
+         * last frame is the player's own eye, looking the way the spawn faces (at Miss Ledger).
+         */
+        Location spiralFrame(int s) {
+            double k = 1.0 - ease(Math.min(1.0, s / (double) spiralTicks));
+            double yaw = Math.toRadians(feet.getYaw());
+            double fx = -Math.sin(yaw);
+            double fz = Math.cos(yaw);
+            double behind = Math.atan2(-fz, -fx);
+            double theta = behind - 2.5 * Math.PI * k;
+            double r = cfg("spiral-radius", 58.0) * Math.pow(k, 1.4);
+            double h = 1.62 + cfg("spiral-height", 72.0) * Math.pow(k, 1.15);
+            Vector center = feet.toVector();
+            Vector pos = center.clone().add(new Vector(r * Math.cos(theta), h, r * Math.sin(theta)));
+            Vector square = center.clone().add(new Vector(fx * 4.0, 1.0, fz * 4.0));
+            Vector eye = center.clone().add(new Vector(0.0, 1.62, 0.0));
+            Vector eyeLook = eye.clone().add(new Vector(fx, 0.0, fz).multiply(12.0));
+            double b = smooth(s, spiralTicks * 0.80, spiralTicks);   // look at the square -> look ahead
+            return aim(pos, lerp(square, eyeLook, b));
+        }
+
+        /** The capital spawn's chunk has reached the client (the town is drawn behind the white). */
+        boolean capitalSent() {
+            try {
+                long key = ((long) (feet.getBlockX() >> 4) & 0xffffffffL) | (((long) (feet.getBlockZ() >> 4) & 0xffffffffL) << 32);
+                return player.isChunkSent(key);
+            } catch (Throwable ex) {
+                return true;
+            }
+        }
+
+        Location aim(Vector pos, Vector look) {
             Location at = pos.toLocation(world);
             Vector dir = look.clone().subtract(pos);
             if (dir.lengthSquared() > 1.0e-6) {
                 at.setDirection(dir);
             }
             return at;
+        }
+
+        void ticket(int x0, int x1, int z0, int z1) {
+            for (int cx = x0; cx <= x1; cx++) {
+                for (int cz = z0; cz <= z1; cz++) {
+                    long key = ((long) cx << 32) | (cz & 0xffffffffL);
+                    if (tickets.add(key)) {
+                        world.addPluginChunkTicket(cx, cz, plugin);
+                    }
+                }
+            }
         }
 
         void caption(String text) {
@@ -334,6 +456,7 @@ public final class FerryArrival implements Listener {
             parts.clear();
             if (anchor != null) {
                 anchor.remove();
+                anchor = null;
             }
             for (long key : tickets) {
                 world.removePluginChunkTicket((int) (key >> 32), (int) key, plugin);

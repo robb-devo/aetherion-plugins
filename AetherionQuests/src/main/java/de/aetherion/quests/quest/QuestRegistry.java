@@ -170,17 +170,18 @@ public class QuestRegistry {
                 new Quest(
                         "first_shift",
                         "First Shift",
-                        "Gather thirty-two ore in the Shabby Mine, then report back to the Shaft Foreman."
+                        "Gather sixteen ore in the Shabby Mine, then report back to the Shaft Foreman."
                 );
 
         firstShift.setServiceId("foreman");
         firstShift.setTurnInNpcId("foreman");
 
+        // 16 since the first-fifteen-minutes round (2026-11-29): one short shift, then the iron pick
         firstShift.addObjective(
                 new Objective(
                         ObjectiveType.MINE,
                         "ANY_ORE",
-                        32
+                        16
                 )
         );
 

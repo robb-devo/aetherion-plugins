@@ -1,14 +1,10 @@
 package de.aetherion.quests.listener;
 
 import de.aetherion.quests.AetherionQuests;
-import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Quest;
 import de.aetherion.quests.model.QuestState;
-import de.aetherion.quests.npc.NpcPresence;
-import de.aetherion.quests.ui.QuestHint;
 import de.aetherion.quests.util.QuestStoryGate;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -23,10 +19,10 @@ import java.util.List;
  *   <li>Whoever arrives with the orientation filed (the isle files it when the ferry casts off) is stamped at
  *   once. Nobody walks 500 blocks for paperwork first; Miss Ledger's desk still opens the roads.</li>
  *   <li>Errands the isle made pointless are retired ({@link #RETIRED}); one still running is quietly dropped.</li>
- *   <li>The first mainland goal gets the arrow: the Craftsman at Temper's forge looks at your Mining Pickaxe.</li>
+ *   <li>The film lands them in the capital: Miss Ledger, a few steps away, welcomes them once and the arrow points at
+ *   the next step of the thread ({@link FirstSteps}: Temper for the horse, then Cinder for the hook).</li>
  * </ul>
- * Runs after {@link PlayerJoinListener} has loaded the quest file (20 ticks) and before its trail resume (90 ticks),
- * so a fresh graduate is never pointed at Miss Ledger.
+ * Runs after {@link PlayerJoinListener} has loaded the quest file (20 ticks) and before its trail resume (90 ticks).
  */
 public final class GraduateLanding implements Listener {
 
@@ -80,7 +76,7 @@ public final class GraduateLanding implements Listener {
                 plugin.getLogger().info("[Landing] " + player.getName()
                         + ": orientation filed, stamped on arrival (no paperwork visit to Miss Ledger).");
             }
-            pointAtFirstGoal(player);
+            FirstSteps.land(player, questManager);
         } catch (RuntimeException ex) {
             plugin.getLogger().warning("[Landing] " + player.getName() + ": " + ex);
         }
@@ -100,17 +96,4 @@ public final class GraduateLanding implements Listener {
         }
     }
 
-    /** Until the Craftsman has seen a Mining Pickaxe, the arrow points at him (only where he stands). */
-    private void pointAtFirstGoal(Player player) {
-        if (QuestStoryGate.questCompleted(player, questManager, "a_simple_craft")
-                || questManager.findActiveOrReadyQuest(player) != null
-                || QuestHint.pendingNpc(player) != null) {
-            return;
-        }
-        Location craftsman = NpcPresence.locate("craftsman");
-        if (craftsman == null || craftsman.getWorld() == null || !craftsman.getWorld().equals(player.getWorld())) {
-            return;
-        }
-        QuestHint.show(player, "craftsman", LangPack.ui(player, "tip.to_craftsman", "Craftsman · Temper's forge"));
-    }
 }
