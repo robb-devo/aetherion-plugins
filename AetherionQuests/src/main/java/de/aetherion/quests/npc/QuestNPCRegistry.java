@@ -198,13 +198,14 @@ public class QuestNPCRegistry {
          * forge_coal
          */
 
+        // 2026-11-29: Morningbell teaches coal now; the coal errand is retired, he keeps the harbour stores.
         QuestNPC quartermaster =
                 new QuestNPC(
                         "quartermaster",
                         "Quartermaster",
-                        NPCType.QUEST,
-                        "forge_coal",
-                        "quartermaster_intro",
+                        NPCType.FLAVOR,
+                        "",
+                        "quartermaster_flavor",
                         null
                 );
 
@@ -255,9 +256,9 @@ public class QuestNPCRegistry {
                 new QuestNPC(
                         "hunter",
                         "Hunter",
-                        NPCType.QUEST,
-                        "first_hunt",
-                        "hunter_intro",
+                        NPCType.FLAVOR,
+                        "",
+                        "hunter_flavor",
                         "hunter"
                 );
 
@@ -307,9 +308,9 @@ public class QuestNPCRegistry {
                 new QuestNPC(
                         "farmer",
                         "Farmer",
-                        NPCType.QUEST,
-                        "farm_hand",
-                        "farmer_intro",
+                        NPCType.FLAVOR,
+                        "",
+                        "farmer_flavor",
                         "farmer"
                 );
 
@@ -719,17 +720,17 @@ public class QuestNPCRegistry {
         registerNPC(new QuestNPC(
                 "bench_cynic",
                 "Bench Cynic",
-                NPCType.QUEST,
-                "sidewalk_survey",
-                "bench_cynic_intro",
+                NPCType.FLAVOR,
+                "",
+                "bench_cynic_flavor",
                 "bench_cynic"
         ));
         registerNPC(new QuestNPC(
                 "dust",
                 "Dust",
-                NPCType.QUEST,
-                "gravel_ambition",
-                "dust_intro",
+                NPCType.FLAVOR,
+                "",
+                "dust_flavor",
                 "dust"
         ));
 

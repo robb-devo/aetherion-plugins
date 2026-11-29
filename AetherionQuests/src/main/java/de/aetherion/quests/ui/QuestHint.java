@@ -320,7 +320,8 @@ public final class QuestHint {
             return false;
         }
         return switch (npcId.toLowerCase(Locale.ROOT)) {
-            case "egon", "lumberjack", "quartermaster", "craftsman", "foreman",
+            // Craftsman and Foreman are the first mainland goals of Morningbell graduates: their arrow stays.
+            case "egon", "lumberjack", "quartermaster",
                  "booster_tutor", "ledger", "farmer", "lark" -> true;
             default -> false;
         };

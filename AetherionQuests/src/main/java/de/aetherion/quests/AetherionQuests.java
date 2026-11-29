@@ -403,6 +403,11 @@ public final class AetherionQuests extends JavaPlugin {
                 ),
                 this
         );
+        // Mainland side of Morningbell: stamp on arrival, retired errands, the first goal's arrow.
+        Bukkit.getPluginManager().registerEvents(
+                new de.aetherion.quests.listener.GraduateLanding(this, questManager),
+                this
+        );
 
 
 

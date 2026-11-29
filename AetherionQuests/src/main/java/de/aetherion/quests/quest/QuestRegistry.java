@@ -625,8 +625,8 @@ openUp.addReward(
         Quest pocketZoo =
                 new Quest(
                         "pocket_zoo",
-                        "Pocket Zoo",
-                        "Catch a wild pet with a Catch Sphere for Lark, talk to him, then equip it in the Manager."
+                        "First Wild Catch",
+                        "Catch a wild pet out on the island (Journal › Character › Pets shows who lives where), talk to Lark, then equip it."
                 );
 
         pocketZoo.setServiceId(

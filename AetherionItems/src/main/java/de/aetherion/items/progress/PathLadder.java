@@ -168,8 +168,8 @@ public final class PathLadder {
     }
 
     private static final String[][] EN = {
-            {"Arrived", "Bring Egon ten oak logs.", "Your first tools and the Journal."},
-            {"Toolmaker", "Reach Aetherion Level 5 and make a Mining Pickaxe.", "Auto pickup, talent slot 2."},
+            {"Arrived", "Finish Morningbell and take the ferry to Anker Harbour.", "Your first tools and the Journal."},
+            {"Toolmaker", "Reach Aetherion Level 5 and show the Craftsman at Temper's forge a Mining Pickaxe.", "Auto pickup, talent slot 2."},
             {"Geared", "Socket your first booster at the Anvil.", "Borderlands and the Rite are open."},
             {"Rite Victor", "Beat a Borderlands boss at the Rite Circle.", "Level 10: talent slot 3 and a second talent set."},
             {"Islander", "Reach Aetherion Level 20.", "Your own island, guilds, Compacted recipes, talent slot 4."},
@@ -180,8 +180,8 @@ public final class PathLadder {
     };
 
     private static final String[][] DE = {
-            {"Angekommen", "Bring Egon zehn Eichenstämme.", "Dein erstes Werkzeug und das Journal."},
-            {"Werkzeugmacher", "Erreiche Aetherion-Level 5 und bau eine Mining Pickaxe.", "Auto-Pickup, Talent-Platz 2."},
+            {"Angekommen", "Schließ Morningbell ab und nimm die Fähre nach Anker Harbour.", "Dein erstes Werkzeug und das Journal."},
+            {"Werkzeugmacher", "Erreiche Aetherion-Level 5 und zeig dem Craftsman in Tempers Schmiede eine Mining Pickaxe.", "Auto-Pickup, Talent-Platz 2."},
             {"Gerüstet", "Setz deinen ersten Booster am Amboss ein.", "Borderlands und Ritus sind offen."},
             {"Ritus-Sieger", "Besiege einen Borderlands-Boss am Ritus-Kreis.", "Level 10: Talent-Platz 3 und ein zweites Talent-Set."},
             {"Inselbesitzer", "Erreiche Aetherion-Level 20.", "Eigene Insel, Gilden, verdichtete Rezepte, Talent-Platz 4."},

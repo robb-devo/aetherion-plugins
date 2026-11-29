@@ -273,6 +273,11 @@ public class NpcListener implements Listener {
             if ("eldervale_welcome".equalsIgnoreCase(npc.getId()) && openEldervaleDesk(player, npc)) {
                 return;
             }
+            // Farmer (wheat errand retired 2026-11-29): after orientation he points at Harlow and the Farming Isle.
+            if ("farmer".equalsIgnoreCase(npc.getId())
+                    && de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)) {
+                pointToHarlow(player);
+            }
             boolean twigDesk = "forage_pad_guide".equalsIgnoreCase(npc.getId()) && openTwigDesk(player, npc);
             if (!twigDesk && npc.getDialogId() != null && !npc.getDialogId().isEmpty()) {
                 dialogManager.startDialog(player, npc);
@@ -1353,18 +1358,9 @@ public class NpcListener implements Listener {
             return;
         }
 
-        // Both Fields stops done → Miss Ledger closes tutorial (not Lark).
-        if (de.aetherion.quests.util.QuestStoryGate.questCompleted(player, questManager, "farm_hand")) {
-            briefBackToLedger(player, npc);
-            return;
-        }
-
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "lark.farmer_left", "§eFarmer§f still wants wheat if you skipped him — same area."));
-        de.aetherion.quests.ui.QuestHint.show(player, "farmer", "Farmer");
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
-                de.aetherion.quests.lang.LangPack.ui(player, "tip.to_farmer", "→ Farmer · Fields · 48 wheat, shoo the birds"),
-                net.kyori.adventure.text.format.NamedTextColor.YELLOW
-        ));
+        // Graduated: the wheat errand is retired (2026-11-29). Point at the wild, not at the Farmer.
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "lark.grad_more",
+                "More wild ones live in the Whisperwood and on the meadows. Journal › Character › Pets says who lives where."));
     }
 
     /** Soft graduation pointer — only Miss Ledger opens the briefing desk. */

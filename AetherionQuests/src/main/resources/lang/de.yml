@@ -160,6 +160,7 @@ ui:
     lark_equip: "→ Journal › Charakter › Pets → Fang ausrüsten"
     chop_demo: "→ Chop-Demo anschauen, dann Eiche für Egon fällen"
     to_foreman: "→ Shaft Foreman · Minen"
+    to_craftsman: "Craftsman · Tempers Schmiede"
     mines_tp: "→ Minen-Teleport · Journal › Atlas › Teleports oder /mines"
     fields: "Hinweis · Felder · Farmer + Lark → dann Ledger"
     vex_next: "Tipp · Gear aufrüsten · dann Rite Warden"
@@ -359,8 +360,8 @@ quests:
     title: "Aufmachen"
     description: "Öffne die Probekiste des Merchants."
   pocket_zoo:
-    title: "Taschenzoo"
-    description: "Fang mit einer Fangkugel ein wildes Pet für Lark, sprich mit ihm und rüste es unter Journal › Charakter › Pets aus."
+    title: "Erster wilder Fang"
+    description: "Fang draußen auf der Insel ein wildes Pet (unter Journal › Charakter › Pets steht, wer wo lebt), sprich mit Lark und rüste es aus."
   those_sounds:
     title: "Diese Geräusche"
     description: "Finde die Quelle der Geräusche und erledige den Hollow Lurker."
@@ -735,6 +736,22 @@ dialogs:
     - "Bring mir die Steine, und ich mach was Gutes draus. Wenn du das nächste Mal irgendwo Schönes langläufst, ist es vielleicht dein eigener Stein."
   fry_gossip_intro:
     - "Hey! Ich hab den Frittierstand am Fischmarkt, und ich hör alles, was in diesem Hafen passiert."
+  quartermaster_flavor:
+    - "Quartermaster. Hafenlager. Kisten rein, Kisten raus, und keine Liste stimmt je."
+    - "Frisch von der Fähre? Der §eCraftsman§f in Tempers Schmiede an der Minen-Straße macht dir die nächste Spitzhacke."
+  hunter_flavor:
+    - "Die Herden stehen jetzt in ihren Gehegen. Weniger Ausreißer. Mehr Papierkram."
+    - "Du willst eine echte Jagd? §cSergeant Vex§f am Borderlands-Tor hat mehr als Kühe."
+  bench_cynic_flavor:
+    - "Bitte setz dich nicht. Das ist meine Bank, und da bin ich sehr eigen."
+    - "Der Brunnen ist okay. Ich hab's geprüft. Jeden Tag, seit fünfzehn Jahren."
+  dust_flavor:
+    - "Hi! Ich bin Dust. Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
+    - "Eines Tages führt ein Steinweg vom Hafen bis zum Gipfel. Ich lauf ihn als Erster."
+  lark_intro_grad:
+    - "Lark. Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
+    - "Auf Morningbell hast du schon eins gefangen? Gut. Hier draußen leben die wilden in ihren eigenen Ecken: Wald, Wiese, Küste."
+    - "Unter Journal › Charakter › Pets steht, wer wo lebt. Fang hier draußen §eein§f wildes, dann komm zu mir zurück."
   dock_whisper_intro:
     - "Hallo. Die Leute nennen mich Dock Whisper, weil ich mit dem Wasser rede. Manchmal antwortet es."
     - "Tackle am Pier bringt dir das Angeln bei. An seltenen Tagen leuchtet deine Schnur lila. Das ist ein Mythischer Wasserdrache, und nur du kannst ihn fangen."
@@ -1128,12 +1145,14 @@ completed:
       - "Dein nächster Halt steht im §egelben Balken oben§f. Trau ihm mehr als mir."
       - "Verlaufen? Journal › Atlas › §eTeleports§f › Hauptstadt. §dMiss Ledger§f regelt den Rest."
     default:
-      - "Passt das Kit? Gut. Der §eQuartermaster§f hinter dem kleinen Markt will dich als Nächstes."
+      - "Willkommen an Land, {player}. Keiner segelt unvorbereitet rüber, und du auch nicht."
+      - "Als Nächstes: der §eCraftsman§f in Tempers Schmiede an der Minen-Straße. Da wird deine Spitzhacke besser."
     after_coal:
       - "Hält das Kit, {player}? Gut. Sag's mir nicht, wenn nicht."
       - "Am Pier ist Ruhe. §bTackle§f angelt ganz vorne, falls du 'ne Rute willst."
   lumberjack:
-    - "Egon hat seine Eiche? Gut. Behalt die Axt. Sie mag dich."
+    - "Die Kerbe kennst du schon. Gut. Die großen Bäume stehen in Eastwood und Southwood."
+    - "Bessere Äxte brauchen weniger Schläge. Die stehen im Rezeptbuch."
   quartermaster:
     - "Kohle abgeheftet, {player}. Der Mines-Teleport bleibt offen — §e/mines§f."
     - "Als Nächstes: der §eShaft Foreman§f an den Minen."
@@ -1451,6 +1470,7 @@ talk:
     pets_explained: "Es folgt dir, kämpft mit dir und levelt mit dir. Mehr Fangkugeln im Shop, seltenere bei mir."
     next_vex: "Als Nächstes: §cSergeant Vex§f am Tor zu den Borderlands. Nimm das Pet mit, es mag Kämpfe."
     farmer_left: "§eFarmer§f will noch Weizen, falls du ihn ausgelassen hast — gleiche Ecke."
+    grad_more: "Mehr wilde gibt's im Whisperwood und auf den Wiesen. Unter Journal › Charakter › Pets steht, wer wo lebt."
   fields:
     back_ledger: "Zurück zu §dMiss Ledger§f — sie schließt die Orientierung. Oder §e/capital§f."
     done_ledger: "§aFelder erledigt. §f§dMiss Ledger§f stempelt das Tutorial zu. Fragen gehen an sie."
@@ -2851,11 +2871,9 @@ cast:
     topics:
       - label: "Warum diese Bank?"
         lines: ["Beste Sicht auf den Brunnen, nachmittags Schatten, und keiner stört mich.", "Na ja. Normalerweise stört mich keiner."]
-      - label: "Verrottetes Fleisch?"
-        lines: ["Für die Wissenschaft. Wahrscheinlich. Für welche, entscheide ich, wenn ich's habe."]
   dust:
     greet_new: ["Hallo! Pass auf, wo du hintrittst, {player}, der Weg ist noch nicht fertig."]
-    greet: ["{player}! Hast du heute Bruchstein für mich?"]
+    greet: ["{player}! Der Weg zum Gipfel wird jeden Tag ein Stück länger."]
     idle: ["Jeder Weg in der Hauptstadt hat damit angefangen, dass jemand Steine geschleppt hat. Meistens ich.", "Ich hab diesen Platz dreimal vermessen. Irgendwer verschiebt ständig die Bänke.", "Eine gute Straße bringt Leute dazu, sich öfter zu besuchen. Deshalb bau ich sie.", "Eines Tages führt ein Steinweg vom Hafen bis zum Gipfel. Ich lauf ihn als Erster."]
     farewell: ["Vorsicht, lose Steine!"]
     topics:
