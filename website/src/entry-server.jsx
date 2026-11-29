@@ -11,8 +11,8 @@ export function metaFor(path, lang) {
   const wiki = path.startsWith('/wiki/') ? copy.wiki.pages[path.slice(6)] : null
   if (wiki) return { title: `${wiki.title} · ${copy.wiki.name}`, description: wiki.lead }
   if (path === '/wiki') return { title: copy.wiki.metaTitle, description: copy.wiki.body }
-  if (path === '/playground') return { title: `${copy.nav.playground} · Aetherion`, description: copy.playground.body }
-  if (path === '/support') return { title: `${copy.nav.support} · Aetherion`, description: copy.support.sub }
+  if (path === '/playground') return { title: `${copy.nav.playground} · Lullvane`, description: copy.playground.body }
+  if (path === '/support') return { title: `${copy.nav.support} · Lullvane`, description: copy.support.sub }
   return { title: copy.meta.title, description: copy.meta.description }
 }
 

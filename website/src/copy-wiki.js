@@ -39,13 +39,13 @@ const en = {
               },
               {
                 q: 'Which Minecraft version do I need?',
-                a: ['Java Edition **{version}**. Aetherion is a Java server, so Bedrock (consoles, phones, the Windows Bedrock app) cannot join.'],
+                a: ['Java Edition **{version}**. Lullvane is a Java server, so Bedrock (consoles, phones, the Windows Bedrock app) cannot join.'],
               },
               {
                 q: 'Do I need the launcher?',
                 a: [
-                  'No, but it is the easiest way in. The launcher is for Windows and installs the Aetherion pack for you, so items, menus and sounds look the way they should.',
-                  'Prefer your own client? Any clean Java {version} install works. If the server offers its resource pack, accept it: a lot of Aetherion lives in there.',
+                  'No, but it is the easiest way in. The launcher is for Windows and installs the Lullvane pack for you, so items, menus and sounds look the way they should.',
+                  'Prefer your own client? Any clean Java {version} install works. If the server offers its resource pack, accept it: a lot of Lullvane lives in there.',
                 ],
               },
               {
@@ -54,7 +54,7 @@ const en = {
               },
               {
                 q: 'Does it cost anything?',
-                a: ['No. Aetherion is free to play. Support exists, it is optional, and it does not make you stronger. See Shards below.'],
+                a: ['No. Lullvane is free to play. Support exists, it is optional, and it does not make you stronger. See Shards below.'],
               },
             ],
           },
@@ -103,7 +103,7 @@ const en = {
                 ],
               },
               {
-                q: 'Is Aetherion pay-to-win?',
+                q: 'Is Lullvane pay-to-win?',
                 a: ['No. Shards do not buy power, dungeon wins or skill levels. Boss weapons drop from bosses and are never sold. If you never pay a cent, you play the same server as everyone else.'],
               },
               {
@@ -141,7 +141,7 @@ const en = {
               {
                 q: 'What is the Playground?',
                 a: [
-                  'A free Minecraft server of your own, separate from Aetherion. Test a build, try a version, play with two friends.',
+                  'A free Minecraft server of your own, separate from Lullvane. Test a build, try a version, play with two friends.',
                   {
                     list: [
                       'Account: a username and a password. No email.',
@@ -155,8 +155,8 @@ const en = {
                 ],
               },
               {
-                q: 'Does my sandbox share anything with Aetherion?',
-                a: ['No. It has its own address and its own world. Nothing you do there touches your Aetherion progress.'],
+                q: 'Does my sandbox share anything with Lullvane?',
+                a: ['No. It has its own address and its own world. Nothing you do there touches your Lullvane progress.'],
               },
             ],
           },
@@ -173,7 +173,7 @@ const en = {
         id: 'how',
         title: 'How skills work',
         blocks: [
-          'Aetherion has dozens of skills in seven families: **Combat, Mining, Farming, Fishing, Foraging**, plus **Utility** and **Dungeon**. Miss Ledger unlocks them during the tutorial, and you manage them in the Aetherion Manager.',
+          'Lullvane has dozens of skills in seven families: **Combat, Mining, Farming, Fishing, Foraging**, plus **Utility** and **Dungeon**. Miss Ledger unlocks them during the tutorial, and you manage them in the Aetherion Manager.',
           { h3: 'Slots' },
           'You equip skills into slots. The first slot is free, and more open as your lifetime coin earnings grow. An equipped skill earns XP whenever you do its kind of work. Utility skills earn half from everything. Unequipped skills earn nothing, so choose what you slot.',
           { h3: 'Levels and rarity' },
@@ -346,7 +346,7 @@ const en = {
         title: 'Staff and appeals',
         blocks: [
           'Staff decisions can be questioned. Do it calmly, in [Discord]({discord}), with your Minecraft name and what happened. Arguing in public chat does not speed anything up.',
-          { note: 'Aetherion is in pre-beta, so these rules may be sharpened as the server grows.' },
+          { note: 'Lullvane is in pre-beta, so these rules may be sharpened as the server grows.' },
         ],
       },
     ],
@@ -452,13 +452,13 @@ const de = {
               },
               {
                 q: 'Welche Minecraft-Version brauche ich?',
-                a: ['Java Edition **{version}**. Aetherion ist ein Java-Server, Bedrock (Konsolen, Handys, die Bedrock-App für Windows) kann nicht beitreten.'],
+                a: ['Java Edition **{version}**. Lullvane ist ein Java-Server, Bedrock (Konsolen, Handys, die Bedrock-App für Windows) kann nicht beitreten.'],
               },
               {
                 q: 'Brauche ich den Launcher?',
                 a: [
-                  'Nein, aber er ist der einfachste Weg. Der Launcher ist für Windows und installiert das Aetherion-Pack für dich, damit Items, Menüs und Sounds so aussehen, wie sie sollen.',
-                  'Lieber dein eigener Client? Jede saubere Java-{version}-Installation geht. Wenn der Server sein Ressourcenpaket anbietet, nimm es an: Ein großer Teil von Aetherion steckt darin.',
+                  'Nein, aber er ist der einfachste Weg. Der Launcher ist für Windows und installiert das Lullvane-Pack für dich, damit Items, Menüs und Sounds so aussehen, wie sie sollen.',
+                  'Lieber dein eigener Client? Jede saubere Java-{version}-Installation geht. Wenn der Server sein Ressourcenpaket anbietet, nimm es an: Ein großer Teil von Lullvane steckt darin.',
                 ],
               },
               {
@@ -467,7 +467,7 @@ const de = {
               },
               {
                 q: 'Kostet das etwas?',
-                a: ['Nein. Aetherion ist kostenlos. Support gibt es, er ist freiwillig und macht dich nicht stärker. Siehe Shards weiter unten.'],
+                a: ['Nein. Lullvane ist kostenlos. Support gibt es, er ist freiwillig und macht dich nicht stärker. Siehe Shards weiter unten.'],
               },
             ],
           },
@@ -516,7 +516,7 @@ const de = {
                 ],
               },
               {
-                q: 'Ist Aetherion Pay-to-Win?',
+                q: 'Ist Lullvane Pay-to-Win?',
                 a: ['Nein. Shards kaufen keine Power, keine Dungeon-Siege und keine Skill-Level. Boss-Waffen droppen von Bossen und werden nie verkauft. Wer nie einen Cent zahlt, spielt denselben Server wie alle anderen.'],
               },
               {
@@ -554,7 +554,7 @@ const de = {
               {
                 q: 'Was ist der Playground?',
                 a: [
-                  'Ein kostenloser eigener Minecraft-Server, getrennt von Aetherion. Build testen, Version ausprobieren, mit zwei Freunden spielen.',
+                  'Ein kostenloser eigener Minecraft-Server, getrennt von Lullvane. Build testen, Version ausprobieren, mit zwei Freunden spielen.',
                   {
                     list: [
                       'Konto: Benutzername und Passwort. Keine E-Mail.',
@@ -568,8 +568,8 @@ const de = {
                 ],
               },
               {
-                q: 'Teilt meine Sandbox etwas mit Aetherion?',
-                a: ['Nein. Sie hat ihre eigene Adresse und ihre eigene Welt. Nichts davon berührt deinen Aetherion-Fortschritt.'],
+                q: 'Teilt meine Sandbox etwas mit Lullvane?',
+                a: ['Nein. Sie hat ihre eigene Adresse und ihre eigene Welt. Nichts davon berührt deinen Lullvane-Fortschritt.'],
               },
             ],
           },
@@ -586,7 +586,7 @@ const de = {
         id: 'how',
         title: 'So funktionieren Skills',
         blocks: [
-          'Aetherion hat Dutzende Skills in sieben Familien: **Combat, Mining, Farming, Fishing, Foraging**, dazu **Utility** und **Dungeon**. Miss Ledger schaltet sie im Tutorial frei, verwaltet werden sie im Aetherion Manager.',
+          'Lullvane hat Dutzende Skills in sieben Familien: **Combat, Mining, Farming, Fishing, Foraging**, dazu **Utility** und **Dungeon**. Miss Ledger schaltet sie im Tutorial frei, verwaltet werden sie im Aetherion Manager.',
           { h3: 'Slots' },
           'Skills rüstest du in Slots aus. Der erste Slot ist frei, weitere öffnen sich mit deinen insgesamt verdienten Coins. Ein ausgerüsteter Skill bekommt XP, sobald du seine Art Arbeit machst. Utility-Skills bekommen von allem die Hälfte. Nicht ausgerüstete Skills bekommen nichts, also wähl gut, was du einsetzt.',
           { h3: 'Level und Seltenheit' },
@@ -759,7 +759,7 @@ const de = {
         title: 'Team und Einsprüche',
         blocks: [
           'Entscheidungen des Teams darf man hinterfragen. Ruhig, im [Discord]({discord}), mit deinem Minecraft-Namen und dem, was passiert ist. Streit im öffentlichen Chat beschleunigt nichts.',
-          { note: 'Aetherion ist in der Pre-Beta, die Regeln werden also noch geschärft, während der Server wächst.' },
+          { note: 'Lullvane ist in der Pre-Beta, die Regeln werden also noch geschärft, während der Server wächst.' },
         ],
       },
     ],

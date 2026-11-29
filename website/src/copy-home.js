@@ -48,7 +48,7 @@ const en = {
   join: {
     title: 'Three steps to the pier.',
     steps: [
-      { title: 'Get the launcher', body: 'For Windows. It installs the Aetherion pack for you. Your own Java {version} client works too.' },
+      { title: 'Get the launcher', body: 'For Windows. It installs the Lullvane pack for you. Your own Java {version} client works too.' },
       { title: 'Add the server', body: 'Multiplayer, Add Server, then paste the address.' },
       { title: 'Find Egon on the pier', body: 'He has your first quest. Everything after that is up to you.' },
     ],
@@ -109,7 +109,7 @@ const de = {
   join: {
     title: 'Drei Schritte bis zum Pier.',
     steps: [
-      { title: 'Launcher holen', body: 'Für Windows. Er installiert das Aetherion-Paket für dich. Dein eigener Java-{version}-Client geht auch.' },
+      { title: 'Launcher holen', body: 'Für Windows. Er installiert das Lullvane-Paket für dich. Dein eigener Java-{version}-Client geht auch.' },
       { title: 'Server hinzufügen', body: 'Multiplayer, Server hinzufügen, dann die Adresse einfügen.' },
       { title: 'Egon auf dem Pier finden', body: 'Er hat deine erste Quest. Alles danach liegt an dir.' },
     ],

@@ -181,7 +181,7 @@ export default function ServerDashboard({ id }) {
   const server = data?.server
   const serverName = server?.name
   useEffect(() => {
-    if (serverName) document.title = `${serverName} · Aetherion`
+    if (serverName) document.title = `${serverName} · Lullvane`
   }, [serverName])
 
   const applyServer = useCallback(

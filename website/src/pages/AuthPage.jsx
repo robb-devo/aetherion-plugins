@@ -36,7 +36,7 @@ export default function AuthPage({ mode }) {
   }, [status, next, navigate])
 
   useEffect(() => {
-    document.title = `${isRegister ? t.registerTitle : t.signIn} · Aetherion`
+    document.title = `${isRegister ? t.registerTitle : t.signIn} · Lullvane`
   }, [isRegister, t])
 
   async function submit(event) {
@@ -82,7 +82,7 @@ export default function AuthPage({ mode }) {
         <div className="panel p-6 sm:p-8">
           <div className="flex items-center gap-3">
             <BrandImg className="h-10 w-10" />
-            <span className="font-display text-lg font-extrabold text-white">Aetherion</span>
+            <span className="font-display text-lg font-extrabold text-white">Lullvane</span>
           </div>
           <h1 className="font-display mt-6 text-2xl font-bold tracking-wide text-white">
             {isRegister ? t.registerTitle : t.signInTitle}

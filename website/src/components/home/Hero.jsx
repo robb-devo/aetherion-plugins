@@ -48,7 +48,7 @@ export default function Hero() {
   const loading = load.mode === 'live' && load.progress < 1
   return (
     <section id="hero" data-chapter="hero" className="hero" ref={ref}>
-      <h1 className="hero-title">Aetherion</h1>
+      <h1 className="hero-title">Lullvane</h1>
       <div className="hero-foot">
         <p className="hero-pitch">{t.pitch}</p>
         <ServerRow className="hero-row" />

@@ -97,10 +97,10 @@ export default function Nav() {
     <>
       <header className={`site-nav ${solid ? 'site-nav-solid' : ''} ${open ? 'site-nav-open' : ''}`}>
         <div className="site-nav-in">
-          <Link to="/" className="site-nav-brand" aria-label="Aetherion">
+          <Link to="/" className="site-nav-brand" aria-label="Lullvane">
             <BrandImg className="h-8 w-8" />
             <span className={`site-nav-word ${isHome && !solid ? 'site-nav-word-off' : ''}`} aria-hidden={isHome && !solid ? 'true' : undefined}>
-              Aetherion
+              Lullvane
             </span>
           </Link>
 

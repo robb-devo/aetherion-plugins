@@ -7,9 +7,9 @@ const en = {
   home: HOME.en,
   game: GAME.en,
   meta: {
-    title: 'Aetherion, a Minecraft MMO in the sky',
+    title: 'Lullvane, a Minecraft MMO in the sky',
     description:
-      'Aetherion is a Minecraft MMO of sky islands, skills, quests and dungeons. Join play.donnernet.de. Nothing that makes you stronger is for sale.',
+      'Lullvane is a Minecraft MMO of sky islands, skills, quests and dungeons. Join play.lullvane.com. Nothing that makes you stronger is for sale.',
   },
   nav: {
     game: 'The game',
@@ -40,7 +40,7 @@ const en = {
     motd1: 'A Minecraft MMO of sky islands, skills and dungeons.',
     motd2: 'Nothing that makes you stronger is for sale.',
     playersAria: '{n} players online',
-    entryLabel: 'Aetherion in your server list',
+    entryLabel: 'Lullvane in your server list',
     vanillaEntryLabel: 'Standalone vanilla server',
     vanillaMotdFallback: 'Official vanilla — no plugins, not on Velocity.',
     vanillaOffline: 'Vanilla server offline',
@@ -53,21 +53,21 @@ const en = {
     copyTitle: 'Copy server IP',
     play: 'Copy IP',
     launcher: 'Get the launcher',
-    launcherHint: 'Windows. Installs the Aetherion pack for you',
+    launcherHint: 'Windows. Installs the Lullvane pack for you',
     howTo: 'Java Edition {version}. Multiplayer, Add Server, paste.',
     scroll: 'Into the world',
   },
   dock: {
     copy: 'Copy IP',
     launcher: 'Launcher',
-    label: 'Join Aetherion',
+    label: 'Join Lullvane',
   },
   join: {
     title: 'Three steps to the harbour',
     steps: {
       launcher: {
         title: 'Get the launcher',
-        body: 'For Windows. It installs the Aetherion pack for you. Your own Java {version} client works too.',
+        body: 'For Windows. It installs the Lullvane pack for you. Your own Java {version} client works too.',
       },
       server: {
         title: 'Add the server',
@@ -81,7 +81,7 @@ const en = {
   },
   features: {
     title: 'Pick up a tool',
-    sub: 'Every system here was built for Aetherion. Pick a slot and see where it takes you.',
+    sub: 'Every system here was built for Lullvane. Pick a slot and see where it takes you.',
     hotbar: 'Game systems',
     keys: 'Keys 1–6 work too.',
     drops: 'Boss drops. Never sold.',
@@ -184,7 +184,7 @@ const en = {
   playground: {
     kicker: 'Playground',
     title: 'Your own Minecraft server. Free, in a minute.',
-    body: 'Test a build, try a version, play with two friends. Create as many worlds as you like — one runs at a time, on the same hardware as Aetherion.',
+    body: 'Test a build, try a version, play with two friends. Create as many worlds as you like — one runs at a time, on the same hardware as Lullvane.',
     points: [
       'Pick RAM from 128 MB to 2 GB',
       'Paper, Vanilla, Purpur or Fabric',
@@ -220,8 +220,8 @@ const en = {
     body: 'Open Minecraft Java, add the server and find Egon on the pier. The world will remember you were here.',
   },
   wiki: {
-    metaTitle: 'Wiki · Aetherion',
-    name: 'Aetherion Wiki',
+    metaTitle: 'Wiki · Lullvane',
+    name: 'Lullvane Wiki',
     title: 'The archive',
     body: 'What every new arrival asks, and a few things the harbour only whispers. New here? Start with the FAQ.',
     index: 'In the archive',
@@ -255,7 +255,7 @@ const en = {
       world: { title: 'World', tease: 'Eldervale, the harbour and everything between the jump pads.' },
       dungeons: { title: 'Dungeons', tease: 'Floors, phases and what the bosses leave behind.' },
       lore: { title: 'Lore', tease: 'The bells, the old charts, and what the old ones will not say.' },
-      rules: { title: 'Rules', tease: 'How we play together on Aetherion.' },
+      rules: { title: 'Rules', tease: 'How we play together on Lullvane.' },
       faq: { title: 'FAQ', tease: 'Joining, the launcher, versions and shards.' },
     },
   },
@@ -269,7 +269,7 @@ const en = {
     servers: 'My servers',
     launcher: 'Launcher',
     legal:
-      'Aetherion is a private fan network and is not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios. Not approved by Mojang or Microsoft.',
+      'Lullvane is a private fan network and is not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios. Not approved by Mojang or Microsoft.',
   },
   ui: {
     copied: 'Copied',
@@ -290,7 +290,7 @@ const en = {
       registerTitle: 'Create your account',
       registerSub: 'A username and a password. That is all.',
       asideTitle: 'Your own world, next to ours.',
-      asideBody: 'Accounts are for the Playground: free sandbox servers on the same hardware as Aetherion. You do not need one to play on play.donnernet.de.',
+      asideBody: 'Accounts are for the Playground: free sandbox servers on the same hardware as Lullvane. You do not need one to play on play.lullvane.com.',
       username: 'Username',
       usernameHint: '3–20 characters: letters, numbers, . - _',
       password: 'Password',
@@ -555,9 +555,9 @@ const de = {
   home: HOME.de,
   game: GAME.de,
   meta: {
-    title: 'Aetherion, ein Minecraft-MMO im Himmel',
+    title: 'Lullvane, ein Minecraft-MMO im Himmel',
     description:
-      'Aetherion ist ein Minecraft-MMO mit Himmelsinseln, Skills, Quests und Dungeons. Join play.donnernet.de. Nichts, was dich stärker macht, ist käuflich.',
+      'Lullvane ist ein Minecraft-MMO mit Himmelsinseln, Skills, Quests und Dungeons. Join play.lullvane.com. Nichts, was dich stärker macht, ist käuflich.',
   },
   nav: {
     game: 'Das Spiel',
@@ -588,7 +588,7 @@ const de = {
     motd1: 'Ein Minecraft-MMO aus Himmelsinseln, Skills und Dungeons.',
     motd2: 'Nichts, was dich stärker macht, ist käuflich.',
     playersAria: '{n} Spieler online',
-    entryLabel: 'Aetherion in deiner Serverliste',
+    entryLabel: 'Lullvane in deiner Serverliste',
     vanillaEntryLabel: 'Standalone-Vanilla-Server',
     vanillaMotdFallback: 'Offizielles Vanilla — keine Plugins, nicht über Velocity.',
     vanillaOffline: 'Vanilla-Server offline',
@@ -601,21 +601,21 @@ const de = {
     copyTitle: 'Server-IP kopieren',
     play: 'IP kopieren',
     launcher: 'Launcher holen',
-    launcherHint: 'Windows. Installiert das Aetherion-Pack für dich',
+    launcherHint: 'Windows. Installiert das Lullvane-Pack für dich',
     howTo: 'Java Edition {version}. Mehrspieler, Server hinzufügen, einfügen.',
     scroll: 'In die Welt',
   },
   dock: {
     copy: 'IP kopieren',
     launcher: 'Launcher',
-    label: 'Aetherion beitreten',
+    label: 'Lullvane beitreten',
   },
   join: {
     title: 'Drei Schritte bis zum Hafen',
     steps: {
       launcher: {
         title: 'Launcher holen',
-        body: 'Für Windows. Installiert das Aetherion-Pack für dich. Dein eigener Java-{version}-Client geht auch.',
+        body: 'Für Windows. Installiert das Lullvane-Pack für dich. Dein eigener Java-{version}-Client geht auch.',
       },
       server: {
         title: 'Server hinzufügen',
@@ -629,7 +629,7 @@ const de = {
   },
   features: {
     title: 'Nimm ein Werkzeug in die Hand',
-    sub: 'Jedes System hier ist eigens für Aetherion gebaut. Wähl einen Slot und sieh, wohin er dich bringt.',
+    sub: 'Jedes System hier ist eigens für Lullvane gebaut. Wähl einen Slot und sieh, wohin er dich bringt.',
     hotbar: 'Spielsysteme',
     keys: 'Tasten 1–6 gehen auch.',
     drops: 'Boss-Drops. Nie zu kaufen.',
@@ -732,7 +732,7 @@ const de = {
   playground: {
     kicker: 'Playground',
     title: 'Dein eigener Minecraft-Server. Kostenlos, in einer Minute.',
-    body: 'Build testen, Version ausprobieren, mit zwei Freunden spielen. Erstelle so viele Welten, wie du willst — eine läuft gleichzeitig, auf derselben Hardware wie Aetherion.',
+    body: 'Build testen, Version ausprobieren, mit zwei Freunden spielen. Erstelle so viele Welten, wie du willst — eine läuft gleichzeitig, auf derselben Hardware wie Lullvane.',
     points: [
       'RAM von 128 MB bis 2 GB wählen',
       'Paper, Vanilla, Purpur oder Fabric',
@@ -768,8 +768,8 @@ const de = {
     body: 'Öffne Minecraft Java, füg den Server hinzu und such Egon am Pier. Die Welt wird sich merken, dass du da warst.',
   },
   wiki: {
-    metaTitle: 'Wiki · Aetherion',
-    name: 'Aetherion-Wiki',
+    metaTitle: 'Wiki · Lullvane',
+    name: 'Lullvane-Wiki',
     title: 'Das Archiv',
     body: 'Was alle Neuankömmlinge fragen, und ein paar Dinge, die man sich im Hafen nur zuflüstert. Neu hier? Fang mit dem FAQ an.',
     index: 'Im Archiv',
@@ -803,7 +803,7 @@ const de = {
       world: { title: 'Welt', tease: 'Eldervale, der Hafen und alles zwischen den Jump-Pads.' },
       dungeons: { title: 'Dungeons', tease: 'Floors, Phasen und was die Bosse zurücklassen.' },
       lore: { title: 'Lore', tease: 'Die Glocken, die alten Karten und was die Alten verschweigen.' },
-      rules: { title: 'Regeln', tease: 'Wie wir auf Aetherion miteinander spielen.' },
+      rules: { title: 'Regeln', tease: 'Wie wir auf Lullvane miteinander spielen.' },
       faq: { title: 'FAQ', tease: 'Beitreten, Launcher, Versionen und Shards.' },
     },
   },
@@ -817,7 +817,7 @@ const de = {
     servers: 'Meine Server',
     launcher: 'Launcher',
     legal:
-      'Aetherion ist ein privates Fan-Netzwerk und steht in keiner Verbindung zu Mojang Studios oder Microsoft. Minecraft ist eine Marke von Mojang Studios. Nicht von Mojang oder Microsoft genehmigt.',
+      'Lullvane ist ein privates Fan-Netzwerk und steht in keiner Verbindung zu Mojang Studios oder Microsoft. Minecraft ist eine Marke von Mojang Studios. Nicht von Mojang oder Microsoft genehmigt.',
   },
   ui: {
     copied: 'Kopiert',
@@ -838,7 +838,7 @@ const de = {
       registerTitle: 'Konto erstellen',
       registerSub: 'Benutzername und Passwort. Mehr nicht.',
       asideTitle: 'Deine eigene Welt, neben unserer.',
-      asideBody: 'Konten sind für den Playground: kostenlose Sandbox-Server auf derselben Hardware wie Aetherion. Zum Spielen auf play.donnernet.de brauchst du keins.',
+      asideBody: 'Konten sind für den Playground: kostenlose Sandbox-Server auf derselben Hardware wie Lullvane. Zum Spielen auf play.lullvane.com brauchst du keins.',
       username: 'Benutzername',
       usernameHint: '3–20 Zeichen: Buchstaben, Zahlen, . - _',
       password: 'Passwort',
