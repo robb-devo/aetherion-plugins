@@ -186,6 +186,15 @@ public final class ManagerChrome {
      * slots wear gold on the journal page (the open tab, the shown category); the old overlay has no such mark.
      */
     public static Component title(Page page, List<BookPage.Caption> captions, String label, int... picked) {
+        return title(page, captions, label, picked, null);
+    }
+
+    /**
+     * {@link #title(Page, List, String, int...)} with the call ring round {@code called}: the slots a lesson wants
+     * clicked now (2026-11-29, Hilde's talents). The old overlay (journal off) has no ring.
+     */
+    public static Component title(Page page, List<BookPage.Caption> captions, String label, int[] picked,
+                                  int[] called) {
         if (!JournalText.enabled()) {
             return captions == null || captions.isEmpty() ? overlay(page.glyph) : BookPage.title(page.glyph, captions);
         }
@@ -196,6 +205,11 @@ public final class ManagerChrome {
         if (picked != null) {
             for (int slot : picked) {
                 leaf.pick(slot);
+            }
+        }
+        if (called != null) {
+            for (int slot : called) {
+                leaf.call(slot);
             }
         }
         return leaf.title();

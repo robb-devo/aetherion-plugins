@@ -31,10 +31,41 @@ public class ActivePetManager implements Listener {
     private final Map<UUID, Long> lastTeleportRefresh =
             new ConcurrentHashMap<>();
 
+    /**
+     * Players whose pet waits outside a camera film (2026-11-29, Robb: in the tutorial's last cutscene the pet flew
+     * along in the picture). No body while they are in here: the film teleports the player every tick, and every
+     * teleport used to call the pet straight back. The collection keeps it equipped all along.
+     */
+    private final java.util.Set<UUID> hidden =
+            ConcurrentHashMap.newKeySet();
+
     public ActivePetManager(
             AetherMobs plugin
     ) {
         this.plugin = plugin;
+    }
+
+    /** {@code hide}: the body goes and stays away until called with false, then it comes back as it was. */
+    public void hide(
+            Player player,
+            boolean hide
+    ) {
+
+        if (player == null) {
+            return;
+        }
+
+        if (hide) {
+            hidden.add(player.getUniqueId());
+            removeActivePet(player);
+            return;
+        }
+
+        if (hidden.remove(player.getUniqueId())
+                && player.isOnline()) {
+
+            restoreEquippedPet(player);
+        }
     }
 
     public void equip(
@@ -43,7 +74,8 @@ public class ActivePetManager implements Listener {
     ) {
 
         if (player == null
-                || pet == null) {
+                || pet == null
+                || hidden.contains(player.getUniqueId())) {
 
             return;
         }
@@ -571,6 +603,8 @@ public class ActivePetManager implements Listener {
                 event.getPlayer()
         );
         lastTeleportRefresh.remove(event.getPlayer().getUniqueId());
+        // a film does not outlive the session: next time the pet is there again
+        hidden.remove(event.getPlayer().getUniqueId());
     }
 
     private void restoreEquippedPet(

@@ -211,12 +211,20 @@ public class PetMenu implements Listener {
                         )
                 );
 
+        // While a lesson asks to send a pet out and none is out yet, every pet on this page wears the call ring
+        // (2026-11-29, Robb: what a lesson wants must really stand out).
+        boolean calling = guidesEquip(player) && pets.stream().noneMatch(collection::isEquipped);
+        int shownPets = Math.max(0, Math.min(page * PET_SLOTS + PET_SLOTS, pets.size()) - page * PET_SLOTS);
+        int[] called = calling ? java.util.stream.IntStream.range(0, shownPets).toArray() : new int[0];
+
         Holder holder = new Holder(Holder.Kind.COLLECTION);
         Inventory inventory =
                 Bukkit.createInventory(
                         holder,
                         INVENTORY_SIZE,
-                        ManagerChrome.title(ManagerChrome.Page.PETS)
+                        called.length == 0
+                                ? ManagerChrome.title(ManagerChrome.Page.PETS)
+                                : ManagerChrome.title(ManagerChrome.Page.PETS, null, null, null, called)
                 );
         holder.bind(inventory);
 
@@ -262,21 +270,34 @@ public class PetMenu implements Listener {
             int slot =
                     position - startIndex;
 
-            inventory.setItem(
-                    slot,
+            ItemStack petItem =
                     createPetItem(
                             pet,
                             collection.isEquipped(
                                     pet
                             ),
                             index
-                    )
+                    );
+
+            inventory.setItem(
+                    slot,
+                    calling ? ChromePage.call(petItem) : petItem
             );
         }
 
         player.openInventory(
                 inventory
         );
+    }
+
+    /** A lesson (the isle's Wren, the harbour's Lark) asks this player to send a pet out. */
+    private static boolean guidesEquip(Player player) {
+        de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+        try {
+            return quests != null && quests.shouldGuidePetsEquip(player);
+        } catch (RuntimeException ignored) {
+            return false;
+        }
     }
 
     public void openAetherlex(
@@ -482,8 +503,7 @@ public class PetMenu implements Listener {
 
         } else {
 
-            inventory.setItem(
-                    EQUIP_SLOT,
+            ItemStack equip =
                     createActionItem(
                             Material.EMERALD_BLOCK,
                             "§a§lEquip Pet",
@@ -491,7 +511,12 @@ public class PetMenu implements Listener {
                             "",
                             "§7Your current pet will",
                             "§7automatically be replaced."
-                    )
+                    );
+
+            // the lesson's next click: the call ring round it (JournalPage.open reads the mark off the item)
+            inventory.setItem(
+                    EQUIP_SLOT,
+                    guidesEquip(player) ? ChromePage.call(equip) : equip
             );
         }
 

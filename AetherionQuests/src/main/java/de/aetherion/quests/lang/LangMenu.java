@@ -33,14 +33,14 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * First-join / command language picker. Tiny inventory — no game systems touched.
  * The explanation sits in the middle in both languages; the languages stand left and right as small flags
- * (banners): Deutsch left, English right.
+ * (banners): English left, Deutsch right (Robb, 2026-11-29).
  */
 public final class LangMenu implements Listener {
 
     public static final String TITLE = "§8Language / Sprache";
 
-    private static final int SLOT_DE = 11;
-    private static final int SLOT_EN = 15;
+    private static final int SLOT_DE = 15;
+    private static final int SLOT_EN = 11;
     private static final int SLOT_INFO = 13;
     /** Paper CustomModelData of the flags in the served pack (JournalIcon FLAG_DE / FLAG_EN = 7800 + ordinal). */
     private static final int FLAG_DE = 7825;
@@ -75,7 +75,7 @@ public final class LangMenu implements Listener {
                 "§7Wähle deine Sprache für Quests und Hinweise.",
                 "§7Choose your language for quests and hints.",
                 "",
-                "§6◀ Deutsch   §8·   §aEnglish ▶",
+                "§a◀ English   §8·   §6Deutsch ▶",
                 "",
                 "§8Später ändern: §7/sprache",
                 "§8Change it later: §7/language"

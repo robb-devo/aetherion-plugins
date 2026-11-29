@@ -789,6 +789,8 @@ public final class AetherMobs extends JavaPlugin implements Listener {
                 );
 
         new CatchSphereRecipes(betaSphereManager).register();
+        // every sphere in its own model, however it was made (2026-11-29)
+        getServer().getPluginManager().registerEvents(new de.aetherion.aethermobs.pet.SphereModelFix(this), this);
 
         getServer()
                 .getPluginManager()

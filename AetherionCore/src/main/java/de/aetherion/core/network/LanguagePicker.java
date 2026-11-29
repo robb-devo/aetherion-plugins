@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * The language question the network asks once (2026-11-29, Robb): the first time somebody arrives, on the hub,
  * before anything else. The answer goes to {@link NetworkLang} and holds on every server, so the game servers
- * never ask again. Same look as the old picker of the quests: the two flags left and right, the explanation in
+ * never ask again. Same look as the old picker of the quests: the two flags, English left and Deutsch right, the explanation in
  * both languages in the middle; closing it without a choice brings it back once more, then the player is left
  * alone (English until they pick with {@code /language} on a game server).
  *
@@ -38,8 +38,8 @@ import java.util.List;
 public final class LanguagePicker implements Listener {
 
     public static final String TITLE = "§8Language / Sprache";
-    private static final int SLOT_DE = 11;
-    private static final int SLOT_EN = 15;
+    private static final int SLOT_DE = 15;
+    private static final int SLOT_EN = 11;
     private static final int SLOT_INFO = 13;
     /** the pack's own pixel flags on paper (JournalIcon FLAG_DE / FLAG_EN) */
     private static final int FLAG_DE = 7825;
@@ -105,7 +105,7 @@ public final class LanguagePicker implements Listener {
                 "§7Wähle deine Sprache für das ganze Netzwerk.",
                 "§7Choose your language for the whole network.",
                 "",
-                "§6◀ Deutsch   §8·   §aEnglish ▶",
+                "§a◀ English   §8·   §6Deutsch ▶",
                 "",
                 "§8Später ändern: §7/sprache",
                 "§8Change it later: §7/language"));

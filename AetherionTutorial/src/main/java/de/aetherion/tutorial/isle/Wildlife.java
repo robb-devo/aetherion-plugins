@@ -46,6 +46,8 @@ final class Wildlife {
         if (!quiet) {
             try {
                 pets.quietWorld(isle.world().getName());
+                // on the island a sphere that catches nothing rolls back (Robb: nobody should be stuck after a miss)
+                pets.returnMisses(isle.world().getName());
             } catch (RuntimeException ex) {
                 plugin.getLogger().warning("Could not quiet the wild pet spawner on the island: " + ex);
             }

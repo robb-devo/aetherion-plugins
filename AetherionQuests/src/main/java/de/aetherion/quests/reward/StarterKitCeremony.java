@@ -56,7 +56,9 @@ public final class StarterKitCeremony implements Listener {
     /** Finale copy. */
     enum Finale {
         KIT,
-        AXE
+        AXE,
+        /** {@link #handOver}: the caller's own line */
+        CUSTOM
     }
 
     private static final long SPAWN_GAP = 4L;
@@ -119,14 +121,36 @@ public final class StarterKitCeremony implements Listener {
                 || !current.plugin.isEnabled()) {
             return false;
         }
-        return current.start(player, giverNpcId, kit, finale);
+        Location giver = NpcPresence.locate(giverNpcId);
+        return current.start(player, giver, kit, finale, null);
+    }
+
+    /**
+     * The same little hand-over scene anywhere (2026-11-29, Robb: the tutorial isle should give things the way the
+     * main world does): the pieces come out of {@code from} (a giver's hands; null: in front of the player), lie
+     * out and fly into the player one by one, armour onto empty slots. {@code landed} is the action-bar line once
+     * all of it landed (null: a plain one). True when the scene took the items (it grants each when it lands);
+     * false: the caller grants them itself.
+     */
+    public static boolean handOver(Player player, Location from, List<ItemStack> items, String landed) {
+        StarterKitCeremony current = instance;
+        if (current == null
+                || player == null
+                || !player.isOnline()
+                || player.isDead()
+                || items == null
+                || items.isEmpty()
+                || !current.plugin.isEnabled()) {
+            return false;
+        }
+        return current.start(player, from, items, Finale.CUSTOM, landed);
     }
 
     /* =========================================================
      * RUN
      * ========================================================= */
 
-    private boolean start(Player player, String giverNpcId, List<ItemStack> kit, Finale finale) {
+    private boolean start(Player player, Location giver, List<ItemStack> kit, Finale finale, String line) {
         // Two handoffs can't overlap — land the old one first.
         flush(player.getUniqueId());
 
@@ -136,7 +160,6 @@ public final class StarterKitCeremony implements Listener {
             return false;
         }
 
-        Location giver = NpcPresence.locate(giverNpcId);
         boolean giverNear = giver != null
                 && giver.getWorld() != null
                 && giver.getWorld().equals(world)
@@ -172,6 +195,7 @@ public final class StarterKitCeremony implements Listener {
         }
 
         Run run = new Run(player.getUniqueId(), finale, center);
+        run.line = line;
         List<Slot> slots = layout(kit, center, forward, right);
         for (int i = 0; i < kit.size(); i++) {
             ItemStack stack = kit.get(i);
@@ -346,7 +370,9 @@ public final class StarterKitCeremony implements Listener {
         player.spawnParticle(Particle.HAPPY_VILLAGER, at.clone().add(0.0, 1.0, 0.0), 8, 0.4, 0.5, 0.4, 0.0);
 
         String line;
-        if (run.finale == Finale.AXE) {
+        if (run.finale == Finale.CUSTOM) {
+            line = run.line != null ? run.line : LangPack.ui(player, "gift_landed", "✔ Received · check your inventory");
+        } else if (run.finale == Finale.AXE) {
             line = LangPack.ui(player, "kit_axe_landed", "✔ Simple Axe · yours to keep");
         } else if (run.wornAny) {
             line = LangPack.ui(player, "kit_landed_worn", "✔ Kit issued · armour's on, tools are in your bag");
@@ -525,6 +551,8 @@ public final class StarterKitCeremony implements Listener {
         final Location center;
         final List<Piece> pieces = new ArrayList<>();
         Location origin;
+        /** {@link Finale#CUSTOM}: the line after the landing */
+        String line;
         BukkitTask task;
         long tick;
         boolean wornAny;

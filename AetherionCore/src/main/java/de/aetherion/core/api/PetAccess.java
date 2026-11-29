@@ -92,4 +92,15 @@ public interface PetAccess {
     default boolean isPetTreat(ItemStack stack) {
         return false;
     }
+
+    /**
+     * Puts the pet that walks with this player away for a while (a camera flight: it would fly along with the
+     * player's body and stand in the picture) and brings it back afterwards. Nothing in the collection changes.
+     */
+    default void hideEquipped(Player player, boolean hidden) {
+    }
+
+    /** In this world a Catch Sphere that catches nothing (a miss, a pet that breaks free) comes back to the thrower. */
+    default void returnMisses(String worldName) {
+    }
 }

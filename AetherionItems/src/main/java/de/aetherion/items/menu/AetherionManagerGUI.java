@@ -51,7 +51,7 @@ public class AetherionManagerGUI {
 
     /** Ops only, between the bottom captions. */
 
-    static final String SKILLS_QUEST_ID = "lesson_manager";
+    public static final String SKILLS_QUEST_ID = "lesson_manager";
     private static final String PETS_QUEST_ID = "pocket_zoo";
     static final String CRAFT_QUEST_ID = "a_simple_craft";
     private static final Map<UUID, BukkitTask> skillsBlinkTasks = new ConcurrentHashMap<>();

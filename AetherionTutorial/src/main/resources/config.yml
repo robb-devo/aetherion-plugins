@@ -45,6 +45,8 @@ isle:
   wild-pets: true
   wild-pets-per-spot: 2
   wild-pet-return-seconds: 20
+  # Wren's present after the pet lesson: Catch Spheres to try the island's wild pets with (0 = none).
+  sphere-gift: 15
 
 main:
   # Coins a graduate lands with (the old harbour lessons paid about this much together).

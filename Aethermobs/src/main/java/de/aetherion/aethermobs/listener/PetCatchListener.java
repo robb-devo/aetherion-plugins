@@ -736,6 +736,11 @@ public class PetCatchListener implements Listener {
 
         String name = getRarityColor(petInstance.getRarity()) + petInstance.getDefinition().getDisplayName();
         player.sendActionBar(legacy("§c✦ Broke free"));
+        // where misses are forgiven (the tutorial isle) the sphere comes back after the burst
+        if (ritual.sphere != null && !ritual.sphere.isInfinite()) {
+            de.aetherion.aethermobs.pet.ForgivingWorlds.giveBack(plugin, plugin.getBetaSphereManager(), player,
+                    ritual.sphere.getId(), 40L);
+        }
 
         // The sphere cracks open and the pet bursts back out of it; a flee starts from there.
         Runnable out = () -> {

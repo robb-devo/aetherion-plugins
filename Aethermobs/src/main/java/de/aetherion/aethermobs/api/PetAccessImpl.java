@@ -114,6 +114,11 @@ public final class PetAccessImpl implements PetAccess {
     }
 
     @Override
+    public void returnMisses(String worldName) {
+        de.aetherion.aethermobs.pet.ForgivingWorlds.add(worldName);
+    }
+
+    @Override
     public Object spawnWild(org.bukkit.Location at, String petId, String rarity, UUID onlyFor, boolean guaranteed,
                             double roam) {
         if (at == null || at.getWorld() == null || petId == null || plugin.getPetRegistry() == null) {
@@ -179,6 +184,19 @@ public final class PetAccessImpl implements PetAccess {
             return plugin.getPetCollection(player).getSize();
         } catch (RuntimeException ex) {
             return 0;
+        }
+    }
+
+    @Override
+    public void hideEquipped(Player player, boolean hidden) {
+        if (player == null || plugin.getActivePetManager() == null) {
+            return;
+        }
+        try {
+            // the body goes and stays away through every teleport of the film; the collection keeps it equipped
+            plugin.getActivePetManager().hide(player, hidden);
+        } catch (RuntimeException ex) {
+            plugin.getLogger().fine("Pet hide/show for " + player.getName() + ": " + ex.getMessage());
         }
     }
 

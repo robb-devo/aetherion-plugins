@@ -60,7 +60,7 @@ public final class Director {
     private static final String LESSON_PET = "rabbit";
     private static final String[] ARMOUR = {"combat_helmet", "combat_chestplate", "combat_leggings", "combat_boots"};
     /** Facts of a run that outlive a relog (the booster is handed over once, a card is shown once). */
-    private static final java.util.Set<String> PERSISTENT = java.util.Set.of("boosters", "overlook", "skills-card",
+    private static final java.util.Set<String> PERSISTENT = java.util.Set.of("boosters", "overlook", "skills-card", "sphere-gift",
             "treat", "sphere-kit");
 
     private final TutorialPlugin plugin;
@@ -250,6 +250,26 @@ public final class Director {
     boolean guidePets(Player player) {
         Session s = of(player);
         return s != null && s.step == Step.EQUIP_PET;
+    }
+
+    /**
+     * The Journal tile the current lesson wants (2026-11-29, Robb: at Hilde, Skills must really stand out in the
+     * Journal): it wears the call ring and the teacher's own tip, not the harbour's.
+     */
+    QuestProgressAccess.JournalCall journalCall(Player player) {
+        Session s = of(player);
+        if (s == null || s.free) {
+            return null;
+        }
+        return switch (s.step) {
+            case TALENT -> new QuestProgressAccess.JournalCall("SKILLS", Txt.t(player,
+                    "Hilde: open Skills and click one of the glowing talents. It goes into your free slot.",
+                    "Hilde: Öffne Skills und klick eins der leuchtenden Talente an. Es wandert in deinen freien Platz."));
+            case EQUIP_PET -> new QuestProgressAccess.JournalCall("PETS", Txt.t(player,
+                    "Wren: open Pets, click your rabbit, then Equip Pet.",
+                    "Wren: Öffne Pets, klick dein Kaninchen an, dann Equip Pet."));
+            default -> null;
+        };
     }
 
     // ------------------------------------------------------------------ where a step points
@@ -581,8 +601,8 @@ public final class Director {
                     "Hobs Pet-Leckerli: Nimm es in die Hand und mach Rechtsklick.");
             case TALK_HILDE -> Txt.t(p, "The broken tower on the hill east of the village. Back along the lane, then up the path.",
                     "Der zerbrochene Turm auf dem Hügel östlich vom Dorf. Den Weg zurück, dann den Pfad hinauf.");
-            case TALENT -> Txt.t(p, "Journal (right-click the book), then Skills. The three talents sit in the bottom row: click one, it goes into your free slot.",
-                    "Journal (Rechtsklick aufs Buch), dann Skills. Die drei Talente stehen in der untersten Reihe: Klick eins an, es wandert in deinen freien Platz.");
+            case TALENT -> Txt.t(p, "Journal (right-click the book), then Skills. Three talents glow there: click one, it goes into your free slot.",
+                    "Journal (Rechtsklick aufs Buch), dann Skills. Dort leuchten drei Talente: Klick eins an, es wandert in deinen freien Platz.");
             case DRILL_PARRY -> Txt.t(p, "Wait for the yellow '!' over the golem, then press F (swap hands).",
                     "Warte auf das gelbe '!' über dem Golem, dann drück F (Hand wechseln).");
             case DRILL_ROLL -> Txt.t(p, "Red '!!' means roll: hold Sneak and jump when it turns white.",
@@ -1144,7 +1164,7 @@ public final class Director {
     private void burr(Player p, Session s) {
         switch (s.step) {
             case TALK_BURR -> {
-                ensure(p, "simple_axe");
+                handOver(p, "simple_axe", Cast.BURR, Txt.t(p, "✔ Burr's axe · yours now", "✔ Burrs Axt · gehört jetzt dir"));
                 enter(p, s, Step.FELL_TREE);
                 say(p, Cast.BURR, List.of(
                         Txt.t(p, "So you're the new one. Burr. I burn charcoal, and for that I need wood.",
@@ -1161,8 +1181,8 @@ public final class Director {
             }
             case TRADE_BURR -> {
                 take(p, Material.OAK_LOG, LOGS_GOAL);
-                give(p, new ItemStack(Material.STICK, 2));
-                give(p, new ItemStack(Material.COAL, 3));
+                present(p, Cast.BURR, List.of(new ItemStack(Material.STICK, 2), new ItemStack(Material.COAL, 3)),
+                        Txt.t(p, "✔ Sticks and coal · for a pickaxe", "✔ Stöcke und Kohle · für eine Spitzhacke"));
                 unlock(p, "WORKBENCH", Txt.t(p, "Workbench", "Werkbank"), Txt.t(p, "You can craft now", "Du kannst jetzt bauen"));
                 enter(p, s, Step.CRAFT_PICKAXE);
                 say(p, Cast.BURR, List.of(
@@ -1249,7 +1269,7 @@ public final class Director {
             case WEAR_ARMOR -> say(p, Cast.ANSEL, List.of(Txt.t(p, "Don't carry it, wear it! Inventory, then all four pieces on.",
                     "Nicht tragen, anziehen! Inventar, dann alle vier Teile an.")), List.of());
             case TALK_ANSEL_AGAIN -> {
-                ensure(p, "simple_sword");
+                handOver(p, "simple_sword", Cast.ANSEL, Txt.t(p, "✔ Simple Sword · from Ansel", "✔ Einfaches Schwert · von Ansel"));
                 unlock(p, "ANVIL", Txt.t(p, "Anvil", "Amboss"), Txt.t(p, "Boosters go into gear here", "Hier kommen Booster in die Ausrüstung"));
                 enter(p, s, Step.SOCKET);
                 String label = Txt.t(p, "Show me the boosters.", "Zeig mir die Booster.");
@@ -1279,7 +1299,7 @@ public final class Director {
     private void hob(Player p, Session s) {
         switch (s.step) {
             case TALK_HOB -> {
-                ensure(p, "simple_hoe");
+                handOver(p, "simple_hoe", Cast.HOB, Txt.t(p, "✔ Hob's hoe · yours now", "✔ Hobs Hacke · gehört jetzt dir"));
                 enter(p, s, Step.HARVEST);
                 say(p, Cast.HOB, List.of(
                         Txt.t(p, "Morning! Hob. The Downs feed the whole island, and you look like you can hold a hoe.",
@@ -1296,7 +1316,7 @@ public final class Director {
             }
             case TRADE_HOB -> {
                 take(p, Material.WHEAT, WHEAT_GOAL);
-                giveTreat(p, s);
+                giveTreat(p, s, Cast.HOB);
                 enter(p, s, Step.TALK_WREN);
                 boolean pets = s.step == Step.TALK_WREN;
                 say(p, Cast.HOB, List.of(
@@ -1327,8 +1347,8 @@ public final class Director {
         switch (s.step) {
             case TALK_WREN -> {
                 if (s.seen.add("sphere-kit")) {
-                    give(p, new ItemStack(Material.COAL, 4));
-                    give(p, new ItemStack(Material.OAK_PLANKS, 4));
+                    present(p, Cast.WREN, List.of(new ItemStack(Material.COAL, 4), new ItemStack(Material.OAK_PLANKS, 4)),
+                            Txt.t(p, "✔ Coal and planks · for a Catch Sphere", "✔ Kohle und Bretter · für eine Catch Sphere"));
                 } else {
                     topUp(p, Material.COAL, 4);
                     topUp(p, Material.OAK_PLANKS, 4);
@@ -1388,11 +1408,11 @@ public final class Director {
                                 "Rekrut {player}. Rüstung an, Klinge zur Hand. Gut. Ich bin Hilde."),
                         Txt.t(p, "Before we fight: talents. Small tricks you choose for yourself. More open as your skills level up.",
                                 "Bevor wir kämpfen: Talente. Kleine Kniffe, die du dir selbst aussuchst. Mit jedem Skill-Level werden es mehr."),
-                        Txt.t(p, "Open your Journal and click Skills. In the bottom row are three talents: click one, and it sits in your free slot.",
-                                "Öffne dein Journal und klick auf Skills. In der untersten Reihe stehen drei Talente: Klick eins an, dann sitzt es in deinem freien Platz.")), List.of());
+                        Txt.t(p, "Open your Journal and click Skills, it glows. Three talents glow in there: click one, and it sits in your free slot.",
+                                "Öffne dein Journal und klick auf Skills, es leuchtet. Drinnen leuchten drei Talente: Klick eins an, dann sitzt es in deinem freien Platz.")), List.of());
             }
-            case TALENT -> say(p, Cast.HILDE, List.of(Txt.t(p, "Journal, Skills, then one of the three talents in the bottom row. It goes into your free slot.",
-                    "Journal, Skills, dann eins der drei Talente in der untersten Reihe. Es wandert in deinen freien Platz.")), List.of());
+            case TALENT -> say(p, Cast.HILDE, List.of(Txt.t(p, "Journal, Skills, then one of the three glowing talents. It goes into your free slot.",
+                    "Journal, Skills, dann eins der drei leuchtenden Talente. Es wandert in deinen freien Platz.")), List.of());
             case DRILL_PARRY -> {
                 if (!hasGolem(p)) {
                     spawnGolem(p);
@@ -1937,8 +1957,10 @@ public final class Director {
         }
         s.progress(now());
         String into = fit == null || fit.isBlank() ? Txt.t(p, "your gear", "deine Ausrüstung") : fit;
-        react(p, Cast.ANSEL, Txt.t(p, "A good pick. It goes into " + into + ". The anvil behind me: the piece on the seal, the booster into a slot below.",
-                "Gute Wahl. Der passt in: " + into + ". Der Amboss hinter mir: das Teil aufs Siegel, den Booster in einen Platz darunter."));
+        react(p, Cast.ANSEL, Txt.t(p, "A good pick. It fits: " + into + ". Which piece gets it is up to you. The anvil behind me: "
+                        + "that piece on the seal, the booster into a slot below.",
+                "Gute Wahl. Er passt in: " + into + ". Welches Teil ihn bekommt, entscheidest du. Der Amboss hinter mir: "
+                        + "dieses Teil aufs Siegel, den Booster in einen Platz darunter."));
     }
 
     /** The page was shut without a pick: nothing is lost, the offer stands. */
@@ -2098,6 +2120,7 @@ public final class Director {
         taskDone(p, s, Step.TALK_HILDE);
         react(p, Cast.WREN, Txt.t(p, "Look at that, it likes you! Hilde at the Old Watch is next: back through the village and up the hill. Your friend comes along.",
                 "Sieh mal an, es mag dich! Als Nächstes Hilde an der Alten Wacht: zurück durchs Dorf und den Hügel hinauf. Dein Freund kommt mit."));
+        giftSpheres(p, s);
         Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Pets", "Pets"),
                 List.of(Txt.t(p, "§7Wild pets are caught with a Catch Sphere.", "§7Wilde Pets fängst du mit einer Catch Sphere."),
                         Txt.t(p, "§7Your pet walks with you, helps you and levels up. Treats speed that up.",
@@ -2137,6 +2160,10 @@ public final class Director {
 
     /** Hob's Pet Treat, once per run (and again only when it went missing before the pet was fed). */
     private void giveTreat(Player p, Session s) {
+        giveTreat(p, s, null);
+    }
+
+    private void giveTreat(Player p, Session s, String fromCast) {
         PetAccess pets = AetherServices.pets();
         if (pets == null) {
             return;
@@ -2154,7 +2181,11 @@ public final class Director {
             ItemStack treat = pets.petExpTreat(1);
             if (treat != null && !treat.getType().isAir()) {
                 treat.setAmount(1);
-                give(p, treat);
+                if (fromCast != null) {
+                    present(p, fromCast, List.of(treat), Txt.t(p, "✔ Pet Treat · from Hob", "✔ Pet-Leckerli · von Hob"));
+                } else {
+                    give(p, treat);
+                }
                 s.seen.add("treat");
             }
         } catch (RuntimeException ignored) {
@@ -2379,6 +2410,81 @@ public final class Director {
         ItemStack made = items.create(id);
         if (made != null) {
             give(p, made);
+        }
+    }
+
+    /**
+     * Wren's present after the pet lesson (Robb, 2026-11-29): spheres to try the island's wild pets with. Once a run,
+     * not on a free visit. Out here a sphere that catches nothing rolls back (AetherMobs, returnMisses).
+     */
+    private void giftSpheres(Player p, Session s) {
+        PetAccess pets = AetherServices.pets();
+        if (pets == null || s.free || !s.seen.add("sphere-gift")) {
+            return;
+        }
+        saveFacts(p, s);
+        int count = Math.max(0, Math.min(64, plugin.getConfig().getInt("isle.sphere-gift", 15)));
+        if (count == 0) {
+            return;
+        }
+        try {
+            ItemStack spheres = pets.catchSphere("common");
+            if (spheres == null || spheres.getType().isAir()) {
+                return;
+            }
+            spheres.setAmount(count);
+            present(p, Cast.WREN, List.of(spheres), Txt.t(p, "✔ " + count + " Catch Spheres · from Wren",
+                    "✔ " + count + " Catch Spheres · von Wren"));
+            p.sendMessage(Txt.t(p, "§dWren§8: §fTake these for the Downs, there are more pets out there. And here a sphere that catches nothing rolls back to you.",
+                    "§dWren§8: §fNimm die für die Downs mit, da draußen gibt es noch mehr Pets. Und hier rollt eine Sphere, die nichts fängt, zu dir zurück."));
+        } catch (RuntimeException ignored) {
+            // no spheres on this server
+        }
+    }
+
+    /**
+     * A teacher hands something over the way the main world does it (Robb, 2026-11-29: one language for all of
+     * it): out of their hands, laid out in front of the player, into the bag. Without that scene (an older
+     * AetherionQuests) straight into the bag.
+     */
+    private void present(Player p, String castId, List<ItemStack> items, String line) {
+        List<ItemStack> real = new ArrayList<>();
+        for (ItemStack item : items) {
+            if (item != null && !item.getType().isAir()) {
+                real.add(item);
+            }
+        }
+        if (real.isEmpty()) {
+            return;
+        }
+        boolean shown = false;
+        try {
+            Location from = castId == null ? null : isle.cast().spot(castId);
+            shown = de.aetherion.quests.reward.StarterKitCeremony.handOver(p, from, real, line);
+        } catch (LinkageError | RuntimeException ignored) {
+            // no scene: the bag it is
+        }
+        if (!shown) {
+            for (ItemStack item : real) {
+                give(p, item);
+            }
+        }
+    }
+
+    /** The Aetherion item {@code id} out of a teacher's hands, unless the player has one already. */
+    private void handOver(Player p, String id, String castId, String line) {
+        ItemFactoryAccess items = AetherServices.items();
+        if (items == null) {
+            return;
+        }
+        for (ItemStack stack : p.getInventory().getContents()) {
+            if (stack != null && id.equals(items.itemId(stack))) {
+                return;
+            }
+        }
+        ItemStack made = items.create(id);
+        if (made != null) {
+            present(p, castId, List.of(made), line);
         }
     }
 

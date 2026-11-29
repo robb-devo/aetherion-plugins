@@ -1,7 +1,10 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Robb's night list** (2026-11-29 afternoon: island orders with prizes, land always for sale, the
+Newest section: **Tutorial feedback and the hub in German** (2026-11-29 evening: the call ring that marks what a
+lesson wants, gifts handed over like on the main world, 15 spheres that come back on a miss, Robb's own rubber duck,
+the hub scrolls cut to fit). Before it: **Three hub fixes** (one language for the whole network, asked once on the
+hub; sky events clear of the island; the gate always awake) and **Robb's night list** (2026-11-29 afternoon: island orders with prizes, land always for sale, the
 airship and the Dock Marks decorations, chat rank once, titles that fit, Wendell and the higher sky ship at the hub,
 Morningbell routed like every backend). Before it: **Tutorial isle Morningbell** (2026-11-28, new backend mmo-t, new
 module AetherionTutorial) with its **polish round** of 2026-11-29 (farm and pet lessons, one booster, free visits) and
@@ -987,6 +990,57 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
 - **Live on every backend since 2026-11-29 06:45 CET.**
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.
+
+## Tutorial feedback and the hub in German (2026-11-29 evening, PC session)
+
+Robb played Morningbell and the hub in German and sent a list; all of it in one round (branch
+`claude/tutorial-polish-1129`).
+
+- **The call ring** (Core `ChromePage`/`JournalPage`, art `AetherionItems/tools/gen_journal_art.py` `call_ring`, kit
+  glyphs `0xE4C0 + row`, 28x28, drawn after the marks): a white-hot ring with a violet glow and four sparks round the
+  one slot a lesson wants clicked, from the pack, next to the glint. `ChromePage.call(item)` marks an item (PDC
+  `aetherion:call` + glint); `ChromePage.open` and `JournalPage.open` draw the ring under every marked item;
+  `JournalPage.Leaf.call(slot)` and `ManagerChrome.title(page, captions, label, picked, called)` for pages whose title
+  is made before the items. Used by: the Journal (the glowing line of any lesson, Today and its chapter), the Skills
+  page (every open talent not in a slot while a lesson wants one and a slot is free; the page reopens when that
+  changes), the pet collection (every pet while a lesson wants one sent out and none is out) and the pet's Equip
+  button.
+- **A lesson names its Journal tile**: `QuestProgressAccess.journalCall(player)` (default null) returns tile + tip;
+  the Journal asks it before its own harbour guides. The isle answers it for Hilde (`SKILLS`) and Wren (`PETS`) in
+  the player's language (before, the isle's pet step showed the harbour's "Lark wants your catch equipped").
+- **Tutorial (AetherionTutorial)**: every teacher hands things over with the main world's scene (Quests
+  `StarterKitCeremony.handOver(player, from, items, line)`: out of the hands, laid out, into the bag); after the
+  pet lesson Wren gives 15 Catch Spheres (`isle.sphere-gift`, once per run, not on a free visit); on the isle a sphere
+  that catches nothing rolls back (AetherMobs `ForgivingWorlds`, asked for through `PetAccess.returnMisses(world)`;
+  spheres that never run out are not returned); the booster line says which pieces it fits and that the player picks;
+  the pet waits outside every camera film (AetherMobs `ActivePetManager.hide`: teleports no longer call it back
+  during the film); Hilde points at the glowing talents.
+- **Spheres keep their model**: AetherMobs `SphereModelFix` gives every Catch Sphere its own model number (3601..3605)
+  when crafted, picked up, taken in hand and at join (crafted spheres showed the old look).
+- **Hub**: the duck squeaks with Robb's own rubber duck (`AetherionItems/tools/sounds_src/rubber_duck.mp3`, cut and
+  levelled by `gen_hub_sounds.py duck` into `sounds/hub/squeeze*.ogg`; the events `hub.quack`/`hub.quack2` stay, so
+  no code change); the scrolls keep their text inside the parchment's inked border (`HubScrolls.BORDER`, it scales
+  with the paper; German lines ran over it) and the long lines are shorter in both languages; the gate's crossing
+  line and the transfer error in German; DeluxeHub's join/quit lines without words (live config).
+- **German leftovers fixed on the way**: the unlock toast ("Freigeschaltet"), the Journal's tile texts (translated as
+  whole sentences before they are wrapped: `JournalMenu.GERMAN_PAGE`), Core's "the way is closed" lines.
+- **Language picker**: English flag left, German right (Core `LanguagePicker`, Quests `LangMenu`).
+- Checked on the staging copies (aetherion-ops `tut-stage`, hub5): ring in the Journal, on Skills (gone after the
+  first talent), on the pet and Equip; 16 spheres, one thrown at nothing, 16 again; a sphere without model number got
+  3601 when taken in hand; during the departure film 2 displays near the player instead of 10 (the pet), after it 10
+  again; scrolls inside the border in German; picker with the English flag left.
+
+## Three hub fixes (2026-11-29 afternoon, PC session, `main` `64c351bd`, live 14:35-14:38 CET)
+
+- **One language for the whole network, asked once on the hub**: Core `network/NetworkLang` keeps the choice in
+  `<shared>/lang/<uuid>.txt` (`de`/`en`), `LanguagePicker` asks a player without a file on the hub (a chest page with
+  two flags; HubRulesListener lets its holder through), every backend reads it (Quests `PlayerLang` takes the
+  network's choice, Beta `langOf`, Pit `HubHolograms.german`); the wipe clears the folder.
+- **Sky events clear of the island**: Pit `HubEvents` lifts the ship's and the dragon's paths over whatever stands
+  in the way (`clearOfBuildings`, a flat grid of the highest blocks, cached per path, warmed after the first join;
+  5 ms for all four paths); the dragon flew through the big arch before.
+- **The Lullvane gate is always awake**: `HubGate` keeps its rune circle lit and turning at every distance (it was
+  shifted and dark until a player came within ten blocks) and chimes once when one comes near.
 
 ## Robb's night list (2026-11-29, PC session, `main` `a2c77197`)
 

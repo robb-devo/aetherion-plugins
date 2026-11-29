@@ -98,7 +98,8 @@ final class BoosterGift implements Listener {
             holder.shown[SLOTS[i]] = true;
             if (!fits.isEmpty()) {
                 holder.real[SLOTS[i]] = boosters.get(i);
-                holder.fit[SLOTS[i]] = fits.get(0);
+                // every piece it fits: the player chooses which one gets it (Robb: it is not only for the axe)
+                holder.fit[SLOTS[i]] = String.join(", ", fits);
                 any = true;
             }
         }

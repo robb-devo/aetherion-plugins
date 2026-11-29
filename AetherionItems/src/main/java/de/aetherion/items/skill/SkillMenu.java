@@ -103,7 +103,11 @@ public final class SkillMenu implements Listener {
             fromOverview.remove(player.getUniqueId());
         }
         Holder holder = new Holder(shown);
-        Inventory inventory = Bukkit.createInventory(holder, 54, de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.SKILLS));
+        holder.called = called(player, shown);
+        Inventory inventory = Bukkit.createInventory(holder, 54, holder.called.length == 0
+                ? de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.SKILLS)
+                : de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.SKILLS,
+                        null, null, null, holder.called));
         holder.inventory = inventory;
         render(inventory, player, shown);
         player.openInventory(inventory);
@@ -136,8 +140,15 @@ public final class SkillMenu implements Listener {
         if (category != null && categoryUnlocked(player, category)) {
             List<AetherSkill> pool = skillsOf(category);
             boolean full = firstFreeSlot(player, unlocked) < 0;
+            int[] called = called(player, category);
             for (int i = 0; i < pool.size() && i < POOL_SLOTS.length; i++) {
-                inventory.setItem(POOL_SLOTS[i], poolIcon(player, pool.get(i), full));
+                ItemStack icon = poolIcon(player, pool.get(i), full);
+                for (int slot : called) {
+                    if (slot == POOL_SLOTS[i]) {
+                        icon = de.aetherion.core.api.ChromePage.call(icon);
+                    }
+                }
+                inventory.setItem(POOL_SLOTS[i], icon);
             }
         } else {
             inventory.setItem(POOL_SLOTS[0], named(
@@ -207,7 +218,7 @@ public final class SkillMenu implements Listener {
                 announceUnequip(player, leaving, index);
                 holder.category = leaving.category();
             }
-            render(top, player, holder.category);
+            refresh(top, player, holder);
             return;
         }
         int categoryIndex = categoryIndex(slot);
@@ -222,7 +233,7 @@ public final class SkillMenu implements Listener {
                 click(player, Sound.ITEM_BOOK_PAGE_TURN, 1.0f);
             }
             holder.category = category;
-            render(top, player, category);
+            refresh(top, player, holder);
             return;
         }
         if (holder.category == null) {
@@ -237,7 +248,7 @@ public final class SkillMenu implements Listener {
         if (event.isShiftClick() && skill.category().leveled()
                 && SkillSeals.ready(skills, codex(), player, skill.category()) > 0) {
             SkillSeals.claim(player, skill.category(), true);
-            render(top, player, holder.category);
+            refresh(top, player, holder);
             return;
         }
         if (!skills.talentUnlocked(player, skill)) {
@@ -250,7 +261,7 @@ public final class SkillMenu implements Listener {
             if (skills.unequip(player, skill)) {
                 announceUnequip(player, skill, equippedSlot);
             }
-            render(top, player, holder.category);
+            refresh(top, player, holder);
             return;
         }
         if (skills.equip(player, skill)) {
@@ -260,7 +271,69 @@ public final class SkillMenu implements Listener {
                     "§cKein Platz frei. §7Klick oben auf ein Talent, um es rauszunehmen."));
             click(player, Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f);
         }
+        refresh(top, player, holder);
+    }
+
+    /**
+     * Redraws in place, unless the call ring has to move (it lives in the title): then the page opens afresh, a
+     * tick later (a lesson's talent went in, another category is shown while a lesson asks for one).
+     */
+    private void refresh(Inventory top, Player player, Holder holder) {
+        int[] now = called(player, holder.category);
+        if (java.util.Arrays.equals(now, holder.called)) {
+            render(top, player, holder.category);
+            return;
+        }
         render(top, player, holder.category);
+        de.aetherion.items.AetherionItems plugin = de.aetherion.items.AetherionItems.getInstance();
+        if (plugin == null) {
+            return;
+        }
+        AetherSkill.Category category = holder.category;
+        boolean overview = fromOverview.contains(player.getUniqueId());
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == holder) {
+                open(player, category, overview);
+            }
+        });
+    }
+
+    /**
+     * The pool slots a lesson wants clicked (2026-11-29, Robb: at Hilde the talents must really stand out): while a
+     * lesson asks for a talent (the isle's Hilde, the harbour's Miss Ledger) and a slot is free, every open talent of
+     * the shown category that is not in a slot yet wears the call ring.
+     */
+    private int[] called(Player player, AetherSkill.Category category) {
+        if (category == null || !categoryUnlocked(player, category) || !lessonWantsTalent(player)
+                || firstFreeSlot(player, skills.unlockedSlots(player)) < 0) {
+            return new int[0];
+        }
+        List<AetherSkill> pool = skillsOf(category);
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < pool.size() && i < POOL_SLOTS.length; i++) {
+            AetherSkill skill = pool.get(i);
+            if (skills.talentUnlocked(player, skill) && skills.slotOf(player, skill) < 0) {
+                out.add(POOL_SLOTS[i]);
+            }
+        }
+        return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private static boolean lessonWantsTalent(Player player) {
+        de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+        if (quests == null) {
+            return false;
+        }
+        try {
+            de.aetherion.core.api.QuestProgressAccess.JournalCall call = quests.journalCall(player);
+            if (call != null && "SKILLS".equalsIgnoreCase(call.tile())) {
+                return true;
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older quest service
+        }
+        return de.aetherion.items.util.QuestProgressHook.isQuestActive(player,
+                de.aetherion.items.menu.AetherionManagerGUI.SKILLS_QUEST_ID);
     }
 
     @EventHandler
@@ -1130,6 +1203,8 @@ public final class SkillMenu implements Listener {
     public static final class Holder implements InventoryHolder {
         private AetherSkill.Category category;
         private Inventory inventory;
+        /** The slots under the call ring in this page's title. */
+        private int[] called = new int[0];
 
         public Holder() {
             this(null);
