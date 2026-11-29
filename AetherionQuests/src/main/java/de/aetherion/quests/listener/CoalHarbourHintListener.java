@@ -1,5 +1,6 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Quest;
@@ -94,7 +95,7 @@ public final class CoalHarbourHintListener implements Listener {
             return;
         }
         lastHint.put(player.getUniqueId(), now);
-        player.sendActionBar(Component.text()
+        ActionBarLane.show(player, Component.text()
                 .append(Component.text("Ready · ", NamedTextColor.GRAY))
                 .append(Component.text("/harbour", NamedTextColor.AQUA, TextDecoration.BOLD))
                 .append(Component.text(" → Quartermaster", NamedTextColor.GRAY))

@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.hush;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.BossTitlesDe;
 import de.aetherion.bossengine.util.TextUtil;
 
@@ -127,7 +128,7 @@ final class HushText {
 
     static void bar(Collection<Player> to, T line) {
         for (Player p : to) {
-            p.sendActionBar(TextUtil.component(line.of(p)));
+            ActionBarLane.show(p, TextUtil.component(line.of(p)));
         }
     }
 

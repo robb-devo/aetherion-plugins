@@ -3,6 +3,7 @@ package de.aetherion.dungeons.instance;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.dungeons.bridge.BossEngineBridge;
 
 import org.bukkit.Bukkit;
@@ -206,6 +207,7 @@ public final class EndlessEncounter {
             state.spawnTask = null;
         }
         if (state.bar != null) {
+            HudTop.hideAll(state.bar);
             state.bar.removeAll();
             state.bar.setVisible(false);
             state.bar = null;
@@ -319,7 +321,7 @@ public final class EndlessEncounter {
             Player member = Bukkit.getPlayer(id);
             if (member != null && member.isOnline()) {
                 rememberSafe(member, spawn);
-                bar.addPlayer(member);
+                HudTop.show(member, bar, HudTop.Tier.EVENT);
             }
         }
 
@@ -348,8 +350,8 @@ public final class EndlessEncounter {
             }
             rememberSafe(player, player.getLocation());
             EndlessState state = stateOf(player.getWorld());
-            if (state != null && state.bar != null && !state.bar.getPlayers().contains(player)) {
-                state.bar.addPlayer(player);
+            if (state != null && state.bar != null && !HudTop.claimed(player, state.bar)) {
+                HudTop.show(player, state.bar, HudTop.Tier.EVENT);
             }
         }
     }

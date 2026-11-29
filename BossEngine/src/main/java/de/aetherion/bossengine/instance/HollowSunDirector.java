@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.BossTells;
 import de.aetherion.bossengine.combat.Openings;
@@ -2301,7 +2302,7 @@ final class HollowSunDirector {
             if (w.age % 4 == 0) {
                 for (Player player : fighters()) {
                     if (horizontal(player.getLocation(), w.center) <= WELL_PULL_R + 1.0) {
-                        player.sendActionBar(TextUtil.component("&5● EVENT HORIZON &8| &fwalk away from the dark"));
+                        ActionBarLane.show(player, TextUtil.component("&5● EVENT HORIZON &8| &fwalk away from the dark"));
                     }
                 }
             }
@@ -4881,7 +4882,7 @@ final class HollowSunDirector {
         double r = arenaRadius + 18.0;
         for (Player player : center.getWorld().getPlayers()) {
             if (horizontalSq(player.getLocation(), center) <= r * r) {
-                player.sendActionBar(TextUtil.component(message));
+                ActionBarLane.show(player, TextUtil.component(message));
             }
         }
     }

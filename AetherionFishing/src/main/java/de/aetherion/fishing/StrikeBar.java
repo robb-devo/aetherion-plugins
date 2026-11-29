@@ -107,6 +107,17 @@ final class StrikeBar {
         return out.toString();
     }
 
+    /**
+     * The strike's words for the focus element under the crosshair, whose track draws the window, the gold spot and
+     * the marker itself: {@code Fishing  NOW  ✦5}.
+     */
+    static String strikeLine(int marker, int zoneStart, int zoneSize, int perfectWidth, boolean hot, boolean slipping,
+                             int streak) {
+        boolean onPerfect = onPerfect(marker, zoneStart, zoneSize, perfectWidth);
+        return "§bFishing  " + (onPerfect ? "§6NOW" : hot ? "§eREEL" : slipping ? "§cslipping" : "§7hit green")
+                + streakTag(streak);
+    }
+
     static String streakTag(int streak) {
         if (streak < 2) {
             return "";

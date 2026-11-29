@@ -1,7 +1,7 @@
 package de.aetherion.farming.isle;
 
 import de.aetherion.core.api.BarChrome;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.farming.FarmingSkills;
 
 import net.kyori.adventure.bossbar.BossBar;
@@ -358,8 +358,7 @@ public final class IsleEvents {
         for (Player visitor : visitors) {
             now.add(visitor.getUniqueId());
             if (viewers.add(visitor.getUniqueId())) {
-                QuestBars.suppress(visitor, LEASE);
-                visitor.showBossBar(bar);
+                HudTop.show(visitor, bar, HudTop.Tier.EVENT);
             }
         }
         for (UUID id : Set.copyOf(viewers)) {
@@ -373,9 +372,8 @@ public final class IsleEvents {
         viewers.remove(id);
         Player player = Bukkit.getPlayer(id);
         if (player != null && bar != null) {
-            player.hideBossBar(bar);
+            HudTop.hide(player, bar);
         }
-        QuestBars.release(id, LEASE);
     }
 
     void onQuit(UUID id) {

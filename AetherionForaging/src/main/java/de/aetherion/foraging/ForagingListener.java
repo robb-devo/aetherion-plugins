@@ -1,6 +1,7 @@
 package de.aetherion.foraging;
 
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.foraging.isle.FellContext;
 import de.aetherion.foraging.isle.ForageBridge;
 import de.aetherion.foraging.isle.ForageIsle;
@@ -533,7 +534,7 @@ public class ForagingListener implements Listener {
         player.sendMessage(de.aetherion.core.exile.Say.t(player,
                 "§7The §eForager§7 up the hill hands out the axe. Talk to him first.",
                 "§7Der §eForager§7 oben am Hügel gibt dir die Axt. Sprich zuerst mit ihm."));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.core.exile.Say.t(player, "→ Forager first · he has the axe", "→ Zuerst zum Forager · er hat die Axt"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
             ));
@@ -673,7 +674,7 @@ public class ForagingListener implements Listener {
             return;
         }
         lastHintTick.put(player.getUniqueId(), now);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.core.exile.Say.t(player, "Hit the trunk until it falls · the glowing spot counts twice",
                         "Auf den Stamm schlagen, bis er fällt · die leuchtende Stelle zählt doppelt"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
@@ -811,7 +812,7 @@ public class ForagingListener implements Listener {
             long left = missCooldownLeftMs(player, job);
             long sec = Math.max(1L, (left + 999L) / 1000L);
             player.sendMessage("§cThat trunk needs a moment (§f" + sec + "s§c). Try another tree.");
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "This tree · " + sec + "s — other trees free",
                     net.kyori.adventure.text.format.NamedTextColor.RED
             ));
@@ -952,7 +953,7 @@ public class ForagingListener implements Listener {
         Long until = canopyCleaverUntil.get(player.getUniqueId());
         if (until != null && now < until) {
             long left = Math.max(1L, (until - now + 999L) / 1000L);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "Perfect Fell · " + left + "s",
                     net.kyori.adventure.text.format.NamedTextColor.GRAY
             ));
@@ -977,7 +978,7 @@ public class ForagingListener implements Listener {
         ForagingFx.success(player, at);
         player.clearActiveItem();
         tryForestDragonFromChop(player);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "Perfect Fell",
                 net.kyori.adventure.text.format.NamedTextColor.GREEN
         ));

@@ -1,12 +1,17 @@
-"""Aetherion HUD: the status frame (top left) and the radar block (top right).
+"""Aetherion HUD: the status frame (top left), the radar block (top right), the cards under the radar and
+the focus element under the crosshair.
 
 Usage: python gen_carrier.py [preview_dir]
 
 The HUD is the title of an invisible BLUE boss bar (Java: de.aetherion.items.hud.HudCarrier). A boss bar
 never fades and nothing else writes into it, unlike the ActionBar the old panel rode on. Every glyph of
-that title is coloured (76, 4 * code, palette index) and the text shader below moves it: code 0..39 is
-the status frame (y + 2 * code), 40..63 the radar block (see ``shader``). The shader also scales the HUD
-to a fixed share of the screen (``eff`` px per art px) whatever the GUI scale is, in whole screen pixels.
+that title is coloured and the text shader below moves it:
+  (76, 4 * code, palette)  code 0..39 the status frame (y + 2 * code), 40..63 the radar block (see ``shader``);
+  (77, 64 * state + palette, y)  a card under the radar (HudTop's bars that are not on top), y px below its top;
+  (78, palette, y + 128)  the focus element (HudFocus), y px from the middle of the screen.
+Cards and the focus element mix carrier glyphs with plain vanilla-font text (any language, any symbol).
+The shader also scales the HUD to a fixed share of the screen (``eff`` px per art px) whatever the GUI scale
+is, in whole screen pixels.
 
 Art is drawn 1:1 (one texel = one HUD pixel) in the chest-menu chrome palette (gen_gui_chrome.py).
 
@@ -31,6 +36,8 @@ sys.path.insert(0, HERE)
 from gen_gui_chrome import BEV_HI, BEV_LO, BODY, OUT, RIM_HI, RIM_LO, RIM_MID, TRAY, WELL_SH  # noqa: E402
 from gen_gui_chrome import FONT as BIG  # noqa: E402  5x7 caps of the menu titles
 from gen_hud import FONT as SMALL  # noqa: E402  3x5 HUD digits and caps
+from gen_bars import ICONS5, ICONS7, ICONS9  # noqa: E402  the boss-bar family icons, reused on cards
+from gen_bars import icon as bar_icon  # noqa: E402
 from px_art import AMBER, CRIMSON, EMERALD, GOLD, ROSE, SKY, STEEL, TEAL, VIOLET, WHITE, Px, hx, mix, shrink  # noqa: E402
 
 PACK = os.path.join(HERE, '..', 'resourcepack')
@@ -84,6 +91,16 @@ CP_LOC = 0xE750                  # left cap, right cap, then mids of 1..64; 2 px
 CP_CHIP = 0xE770                 # same for the weather chip
 CP_SMALL = (0xE780, 0xE800)      # 3x5 text, glyph top at 0 / 1
 CP_BIG = (0xE880, 0xE900)        # 5x7 text, glyph top at 0 / 1
+# Cards under the radar (one per bar that is not on top) and the focus element under the crosshair.
+CP_CARD = (0xE980, 0xE989, 0xE996)   # plate for 1 / 2 / 3 text lines: left cap, right cap, mids of 1..64
+CARD_H = (14, 23, 32)            # text rows start 3 px under the plate top, 9 px apart; strip at h - 3
+CARD_CAP = 4
+CP_ACCENT = (0xE992, 0xE993, 0xE99F)  # family accent bar inside the left cap, 1 / 2 / 3 lines (tinted by the shader)
+CP_FOCUS = 0xE994                # focus frame: icon socket + well
+CP_MARKER = 0xE995               # focus marker: a lit tick one pixel taller than the frame both ways
+CP_TINY = 0xE9A0                 # boss-bar icons at ascent 0: ICONS7, then ICONS9, then ICONS5
+FOCUS_W, FOCUS_H = 120, 11
+FOCUS_SOCKET = 11                # icon socket x 1..10, divider at x 11, well x 12..118 (rows 2..8)
 
 
 def out(*parts):
@@ -480,6 +497,111 @@ def loc_mid(width):
     return p.image()
 
 
+# ----------------------------------------------------------------------------- cards under the radar
+
+CARD_BODY = hx('#1b1823')
+CARD_WELL = hx('#0f0d15')
+
+
+def card_cap(lines, right):
+    """A card's end: outline, a faint lilac rim, the body, and the dark well the progress strip runs in."""
+    h = CARD_H[lines - 1]
+    p = canvas(CARD_CAP, h)
+    for y in range(h):
+        for x in range(CARD_CAP):
+            e = CARD_CAP - 1 - x if right else x
+            if y in (0, h - 1):
+                if e >= 1:
+                    p.at(x, y, OUT)
+            elif e == 0:
+                p.at(x, y, OUT)
+            elif y == 1 or e == 1:
+                p.at(x, y, LAV_FAINT)
+            elif y >= h - 3:
+                p.at(x, y, CARD_WELL, 240)
+            else:
+                p.at(x, y, CARD_BODY, BODY_A)
+    pin(p)
+    return p.image()
+
+
+def card_mid(lines, width):
+    h = CARD_H[lines - 1]
+    p = canvas(64, h)
+    for x in range(width):
+        p.at(x, 0, OUT)
+        p.at(x, 1, LAV_FAINT)
+        for y in range(2, h - 3):
+            p.at(x, y, CARD_BODY, BODY_A)
+        for y in (h - 3, h - 2):
+            p.at(x, y, CARD_WELL, 240)
+        p.at(x, h - 1, OUT)
+    return p.image()
+
+
+def card_accent(lines):
+    """Two-pixel bar down the inside of the left cap; white, the shader tints it in the bar family's colour."""
+    h = CARD_H[lines - 1]
+    p = canvas(2, h - 5)
+    for y in range(h - 5):
+        p.at(0, y, (255, 255, 255))
+        p.at(1, y, (205, 205, 205))
+    pin(p)
+    return p.image()
+
+
+def tiny_icons():
+    """The boss-bar family icons (gen_bars.py) once more, at ascent 0 in the carrier font: 7 px, 9 px, 5 px."""
+    out = []
+    for name, art, colours in ICONS7:
+        out.append(('tiny7_' + name, bar_icon(art, colours, 7)))
+    for name, art, colours in ICONS9:
+        out.append(('tiny9_' + name, bar_icon(art, colours, 9)))
+    for name, art, colours, alpha in ICONS5:
+        out.append(('tiny5_' + name, bar_icon(art, colours, 5, alpha)))
+    return out
+
+
+# ----------------------------------------------------------------------------- focus element
+
+def focus_frame():
+    """The focus element: a raised icon socket, a divider and a recessed well, in the HUD frame's materials."""
+    w, h = FOCUS_W, FOCUS_H
+    p = canvas(w, h)
+    well = hx('#121018')
+    fill(p, 1, 1, w - 2, h - 2, well, 244)
+    for x in range(FOCUS_SOCKET + 1, w - 1):
+        p.at(x, 1, hx('#0c0b10'))
+    # socket: raised stone face, light top edge, dark bottom edge
+    fill(p, 1, 1, FOCUS_SOCKET - 1, h - 2, hx('#262331'))
+    for x in range(1, FOCUS_SOCKET):
+        p.at(x, 1, hx('#3a3648'))
+        p.at(x, h - 2, hx('#1a1822'))
+    for y in range(1, h - 1):
+        p.at(FOCUS_SOCKET, y, OUT)
+    frame_rect(p, 0, 0, w, h)
+    # lilac studs at both ends of the rails, like the status frame's corner brackets
+    for x in (FOCUS_SOCKET + 2, w - 3):
+        p.at(x, 0, LAV_DIM)
+        p.at(x, h - 1, LAV_DIM)
+    pin(p)
+    return p.image()
+
+
+def focus_marker():
+    """3 x 13: a white tick with an ink outline, one pixel above and below the frame."""
+    p = canvas(3, FOCUS_H + 2)
+    ink = INK
+    for y in range(1, FOCUS_H + 1):
+        p.at(0, y, ink)
+        p.at(1, y, (255, 255, 255))
+        p.at(2, y, ink)
+    p.at(1, 0, ink)
+    p.at(1, FOCUS_H + 1, ink)
+    pin(p)
+    return p.image()
+
+
 # ----------------------------------------------------------------------------- shader
 
 def palette():
@@ -520,9 +642,13 @@ def shader(pal):
 //   code 40..63  radar block, top right; state = (code - 40) / 8 pushes it under the vanilla effect icons
 //                (top at 3 / 27 / 52 GUI px), part = (code - 40) % 8: 0 disc, 1 marker (y = b - 64),
 //                2..7 a label row at y = 66 + 4 * (part - 2).
+// or (77, 64 * state + palette, y): the cards under the radar, y px below the radar block's top (same state);
+// or (78, palette, y + 128): the focus element, y px from the middle of the screen, centred like the crosshair.
+// Cards and the focus element also carry vanilla-font text (its glyph tops sit at GUI y 3).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
-// scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y 8..100
-// are looked at: the title's glyphs reach from y 10 (top) to y 91 (the tallest frame plate). Everything else is vanilla.
+// scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y 1.5..100
+// are looked at: the title's glyphs reach from y 3 (vanilla text) to y 91 (the tallest frame plate). Everything
+// else is vanilla.
 
 in vec3 Position;
 in vec4 Color;
@@ -552,14 +678,14 @@ const float RADAR = {float(RADAR):.1f};
 // Moves and recolours one vertex of a HUD carrier glyph (pos and col start as Position and Color).
 // Returns true for the drop shadow of a carrier glyph: that vertex is not drawn.
 bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
-    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || pos.y <= 8.0 || pos.y >= 100.0) {{
+    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || pos.y <= 1.5 || pos.y >= 100.0) {{
         return false;
     }}
     ivec3 c = ivec3(round(col.rgb * 255.0));
     if (c.r == 19 && c.g < 64) {{
         return true;
     }}
-    if (c.r != 76 || (c.g & 3) != 0) {{
+    if ((c.r != 76 || (c.g & 3) != 0) && c.r != 77 && c.r != 78) {{
         return false;
     }}
     int code = c.g >> 2;
@@ -573,6 +699,26 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
     float k = eff / gui;
     float startX = floor(ceil(guiW - 0.01) * 0.5);
     vec2 local = vec2(pos.x - startX, pos.y - 10.0);
+    if (c.r == 77) {{
+        // a card under the radar: same right margin, same steps under the effect icons
+        int cardState = c.g / 64;
+        col.rgb = PALETTE[min(c.g - cardState * 64, PAL_N - 1)];
+        float cardTop = cardState == 0 ? 3.0 : (cardState == 1 ? 27.0 : 52.0);
+        float cardLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
+        pos.x = (cardLeft + local.x) * k;
+        pos.y = cardTop + (local.y + float(c.b)) * k;
+        return false;
+    }}
+    if (c.r == 78) {{
+        // the focus element, centred on the screen like the crosshair
+        col.rgb = PALETTE[min(c.g, PAL_N - 1)];
+        float guiH = -2.0 / ProjMat[1][1];
+        float midX = floor(guiW * gui / eff * 0.5 + 0.001);
+        float midY = floor(guiH * gui / eff * 0.5 + 0.001);
+        pos.x = (midX + local.x) * k;
+        pos.y = (midY + local.y + float(c.b) - 128.0) * k;
+        return false;
+    }}
     col.rgb = PALETTE[min(c.b, PAL_N - 1)];
     if (code < 40) {{
         local.y += float(code) * 2.0;
@@ -710,6 +856,19 @@ def main():
     bitmap('chip_right', chip_cap(True), CP_CHIP + 1, ascent=-2)
     for b in range(7):
         bitmap('chip_mid_%d' % (1 << b), chip_mid(1 << b), CP_CHIP + 2 + b, ascent=-2)
+    # cards under the radar and the focus element (ascent 0: their y comes whole from the colour)
+    for lines, base in enumerate(CP_CARD, start=1):
+        bitmap('card%d_left' % lines, card_cap(lines, False), base)
+        bitmap('card%d_right' % lines, card_cap(lines, True), base + 1)
+        for b in range(7):
+            bitmap('card%d_mid_%d' % (lines, 1 << b), card_mid(lines, 1 << b), base + 2 + b)
+        bitmap('card%d_accent' % lines, card_accent(lines), CP_ACCENT[lines - 1])
+    bitmap('focus_frame', focus_frame(), CP_FOCUS)
+    bitmap('focus_marker', focus_marker(), CP_MARKER)
+    tiny = tiny_icons()
+    assert len(tiny) <= 32, 'tiny icons overflow their block'
+    for i, (name, im) in enumerate(tiny):
+        bitmap(name, im, CP_TINY + i)
 
     small = dict(SMALL)
     big = dict(BIG)

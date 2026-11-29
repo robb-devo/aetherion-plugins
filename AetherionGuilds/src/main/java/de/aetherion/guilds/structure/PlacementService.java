@@ -1,5 +1,6 @@
 package de.aetherion.guilds.structure;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandHost;
 import de.aetherion.guilds.logistics.Belt;
@@ -2178,6 +2179,6 @@ public final class PlacementService {
     }
 
     private static void actionBar(Player player, String text) {
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(text));
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(text));
     }
 }

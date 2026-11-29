@@ -1,7 +1,7 @@
 package de.aetherion.mining.isle;
 
 import de.aetherion.core.api.BarChrome;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudFocus;
 
 import net.kyori.adventure.bossbar.BossBar;
 
@@ -45,7 +45,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class AmethystMine implements Listener {
 
-    private static final String LEASE = "amethyst-resonance";
+    /** HudFocus owner of the meter; a post lives this long without a change (the tick takes it down sooner). */
+    private static final String FOCUS = "amethyst-resonance";
+    private static final int METER_TICKS = 20 * 60;
     private static final double MAX = 100.0d;
     private static final Set<Material> CRYSTAL = EnumSet.of(Material.AMETHYST_BLOCK, Material.BUDDING_AMETHYST,
             Material.AMETHYST_CLUSTER, Material.LARGE_AMETHYST_BUD, Material.MEDIUM_AMETHYST_BUD, Material.SMALL_AMETHYST_BUD);
@@ -91,7 +93,8 @@ public final class AmethystMine implements Listener {
         double value;
         int lastCrystalTick;
         Stage stage = Stage.QUIET;
-        BossBar bar;
+        /** The meter is up under the crosshair. */
+        boolean shown;
         int nextDeepHum;
     }
 
@@ -125,13 +128,9 @@ public final class AmethystMine implements Listener {
 
     private void dropBar(UUID id) {
         State state = states.remove(id);
-        if (state != null && state.bar != null) {
-            Player player = Bukkit.getPlayer(id);
-            if (player != null) {
-                player.hideBossBar(state.bar);
-            }
+        if (state != null && state.shown) {
+            HudFocus.clear(id, FOCUS);
         }
-        QuestBars.release(id, LEASE);
     }
 
     static boolean counts(Material material) {
@@ -306,10 +305,9 @@ public final class AmethystMine implements Listener {
 
     private void paint(Player player, State state) {
         if (state.value <= 0.0d) {
-            if (state.bar != null) {
-                player.hideBossBar(state.bar);
-                state.bar = null;
-                QuestBars.release(player.getUniqueId(), LEASE);
+            if (state.shown) {
+                HudFocus.clear(player, FOCUS);
+                state.shown = false;
             }
             return;
         }
@@ -317,16 +315,10 @@ public final class AmethystMine implements Listener {
         String title = state.stage.chat + "◆ Resonance §f" + (int) state.value + " §8· " + state.stage.colored()
                 + (state.stage == Stage.QUIET ? "" : " §8· §7+" + (int) state.stage.fortune + " Fortune · Crystal ×"
                 + MineText.num(state.stage.crystal));
-        if (state.bar == null) {
-            state.bar = BossBar.bossBar(MineText.legacy(BarChrome.legacy(BarChrome.Family.GATHER, BarChrome.Icon.CRYSTAL,
-                    title)), progress, state.stage.color, BossBar.Overlay.NOTCHED_10);
-            QuestBars.suppress(player, LEASE);
-            player.showBossBar(state.bar);
-            return;
-        }
-        state.bar.name(MineText.legacy(BarChrome.legacy(BarChrome.Family.GATHER, BarChrome.Icon.CRYSTAL, title)));
-        state.bar.progress(progress);
-        state.bar.color(state.stage.color);
+        // Under the crosshair while the crystals sing (Core HudFocus); it fades out with the resonance.
+        HudFocus.show(player, HudFocus.Focus.bar(FOCUS, BarChrome.Icon.CRYSTAL, title, progress,
+                HudFocus.Tint.of(state.stage.color)).notches(10), METER_TICKS);
+        state.shown = true;
     }
 
     @EventHandler

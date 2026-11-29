@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.HeliosModule;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
@@ -392,7 +393,7 @@ public final class HeliosScript extends ActScript {
                 enc.sky().freeze(singularity::skyRate);
                 holdScheduler(enc.tempo().ticks(4));
                 for (Player p : enc.audience()) {
-                    p.sendActionBar(TextUtil.component("&5The star falls into itself."));
+                    ActionBarLane.show(p, TextUtil.component("&5The star falls into itself."));
                 }
             }
             case "requiem" -> {

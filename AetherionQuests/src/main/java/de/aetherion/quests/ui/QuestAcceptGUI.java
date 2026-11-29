@@ -1,5 +1,6 @@
 package de.aetherion.quests.ui;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.quests.dialog.DialogManager;
 import de.aetherion.quests.model.Objective;
@@ -107,7 +108,7 @@ public final class QuestAcceptGUI implements Listener {
 
         ChromePage.open(player, inventory, ChromePage.Theme.QUEST);
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.55f, 1.15f);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "quest_offer_hint", "Quest offer — pick Accept or Decline"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
         ));

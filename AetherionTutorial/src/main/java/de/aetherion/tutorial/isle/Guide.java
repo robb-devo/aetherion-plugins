@@ -2,6 +2,7 @@ package de.aetherion.tutorial.isle;
 
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.GroundArrows;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.tutorial.Txt;
 
@@ -72,7 +73,8 @@ final class Guide {
         if (bar == null) {
             bar = BossBar.bossBar(title, fill, color, BossBar.Overlay.PROGRESS);
             session.bar = bar;
-            player.showBossBar(bar);
+            // the island's progress owns the top until the boss fight (its HP takes over, this waits as a card)
+            HudTop.show(player, bar, HudTop.Tier.PROGRESS, 20);
             return;
         }
         bar.name(title);
@@ -83,9 +85,7 @@ final class Guide {
     /** Takes the bar and the arrows away (a scene starts, the player leaves). */
     static void hide(Player player, Session session) {
         if (session.bar != null) {
-            if (player != null) {
-                player.hideBossBar(session.bar);
-            }
+            HudTop.hideAll(session.bar);
             session.bar = null;
         }
         GroundArrows.clear(player);

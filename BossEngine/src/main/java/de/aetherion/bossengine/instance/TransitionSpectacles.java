@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.model.PhaseTransition;
 
@@ -234,7 +235,7 @@ final class TransitionSpectacles {
             scatter(player, scatter);
             world.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.15f, 0.7f);
             de.aetherion.bossengine.fx.ShapeFx.puff(player.getLocation().add(0, 1.0, 0), Particle.REVERSE_PORTAL, 18, Math.max(0.3, 0.3), null);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§5The bag found you."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5The bag found you."));
         }
     }
 

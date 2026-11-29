@@ -1,5 +1,6 @@
 package de.aetherion.guilds.logistics;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandHost;
@@ -600,7 +601,7 @@ public final class LogisticsService {
             de.aetherion.core.api.Vfx.puff(port, Particle.WAX_OFF, 8, Math.max(0.3, 0.3), null);
             world.playSound(port, Sound.BLOCK_COPPER_BULB_TURN_ON, 1f, 1.1f);
             world.playSound(port, Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.9f, 0.7f);
-            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+            ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize("§a✔ Connected: §f" + label(route.from()) + " §8→ §f" + label(route.to())
                             + " §8· " + lastLayCostLine()));
             // the first goods ride it right away (the island is lively while you stand on it)
@@ -619,7 +620,7 @@ public final class LogisticsService {
         if (!any) {
             for (Route route : routes(host)) {
                 if (route.to() == null && !route.path.isEmpty()) {
-                    player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                    ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                             .deserialize("§e" + label(route.from()) + "'s belt ends in the open §7· aim the end at a hut or"
                                     + " machine §8(§agreen pads§8)§7, it snaps in"));
                     lastLayTalked = true;

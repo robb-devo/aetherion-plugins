@@ -1,5 +1,6 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.ui.QuestHint;
 import de.aetherion.quests.util.QuestStoryGate;
@@ -68,7 +69,7 @@ public final class ForageHarbourHintListener implements Listener, Runnable {
         }
         QuestHint.clearPending(player);
         QuestHint.show(player, "forage_pad_guide", "Twig · Forage Pad");
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.harbour_pad", "→ Slime pad · Foraging Isle (Twig)"),
                 net.kyori.adventure.text.format.NamedTextColor.GREEN
         ));

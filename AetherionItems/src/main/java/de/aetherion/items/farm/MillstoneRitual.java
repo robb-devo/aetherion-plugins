@@ -1,6 +1,7 @@
 package de.aetherion.items.farm;
 
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudFocus;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.CompressedResource;
 
@@ -30,6 +31,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Millstone grind: compacted farm crop → refined pantry crop.
  */
 public final class MillstoneRitual {
+
+    /** The rite's timer sits under the crosshair (Core HudFocus), not at the top. */
+    private static final String FOCUS = "millstone";
 
     public static final int SECONDS = 8;
 
@@ -66,7 +70,7 @@ public final class MillstoneRitual {
                 BossBar.Color.YELLOW,
                 BossBar.Overlay.PROGRESS
         );
-        player.showBossBar(bar);
+        HudFocus.show(player, FOCUS, BarChrome.Icon.MILL, bar, 40);
         long endTick = Bukkit.getCurrentTick() + SECONDS * 20L;
         Session session = new Session(player.getUniqueId(), stationId, result, arm, bar, stationAt, endTick);
         byStation.put(stationId, session);
@@ -119,7 +123,7 @@ public final class MillstoneRitual {
         )));
         Player player = Bukkit.getPlayer(session.playerId);
         if (player != null && player.isOnline()) {
-            player.showBossBar(session.bar);
+            HudFocus.show(player, FOCUS, BarChrome.Icon.MILL, session.bar, 40);
         }
         if (leftTicks <= 0) {
             complete(session);
@@ -144,7 +148,7 @@ public final class MillstoneRitual {
         }
         Player player = Bukkit.getPlayer(session.playerId);
         if (player != null && player.isOnline()) {
-            player.hideBossBar(session.bar);
+            HudFocus.clear(player, FOCUS);
             give(player, session.result);
             rootSay(player, "Done. Refined pantry crop ready.");
             player.playSound(player.getLocation(), Sound.BLOCK_GRINDSTONE_USE, 0.9f, 1.35f);
@@ -165,7 +169,7 @@ public final class MillstoneRitual {
             cancel(session);
             Player player = Bukkit.getPlayer(session.playerId);
             if (player != null) {
-                player.hideBossBar(session.bar);
+                HudFocus.clear(player, FOCUS);
                 give(player, session.result);
             }
         }

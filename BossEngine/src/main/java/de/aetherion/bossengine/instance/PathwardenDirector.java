@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.Openings;
 import de.aetherion.bossengine.instance.rite.WardenFx;
@@ -422,7 +423,7 @@ final class PathwardenDirector {
         World world = entity.getWorld();
         world.playSound(entity.getLocation(), Sound.BLOCK_CHAIN_BREAK, 1.3f, 0.5f);
         world.playSound(entity.getLocation(), Sound.ENTITY_IRON_GOLEM_ATTACK, 1.0f, 0.5f);
-        runner.sendActionBar(TextUtil.component(de.aetherion.core.api.AetherServices.german(runner)
+        ActionBarLane.show(runner, TextUtil.component(de.aetherion.core.api.AetherServices.german(runner)
                 ? "&4Eisernes Urteil &7· es fällt, wohin du läufst"
                 : "&4Iron Verdict &7· it falls where you are running"));
     }
@@ -480,7 +481,7 @@ final class PathwardenDirector {
         world.playSound(at, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1.2f, 0.5f);
         for (Player player : world.getPlayers()) {
             if (vulnerable(player) && player.getLocation().distanceSquared(at) <= 14 * 14) {
-                player.sendActionBar(TextUtil.component("&cIron Rebuke &7· jump the wave"));
+                ActionBarLane.show(player, TextUtil.component("&cIron Rebuke &7· jump the wave"));
             }
         }
     }

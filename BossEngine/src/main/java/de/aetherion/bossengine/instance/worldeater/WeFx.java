@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance.worldeater;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.BossKeys;
 import de.aetherion.bossengine.util.TextUtil;
 
@@ -481,7 +482,7 @@ public final class WeFx {
     /** Death / arrival vanilla parody lines only — not mechanic teach tips. */
     public void cinematicBar(String text) {
         for (Player p : audience()) {
-            p.sendActionBar(TextUtil.component(text));
+            ActionBarLane.show(p, TextUtil.component(text));
         }
     }
 

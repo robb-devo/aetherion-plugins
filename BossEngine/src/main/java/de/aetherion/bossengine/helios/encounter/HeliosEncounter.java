@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.encounter;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.BossEngine;
 import de.aetherion.bossengine.api.SpawnCause;
 import de.aetherion.bossengine.combat.BossHits;
@@ -461,7 +462,7 @@ public final class HeliosEncounter {
         if (act == Act.PREPARING) {
             if (clock % 20 == 0) {
                 for (Player p : party.present()) {
-                    p.sendActionBar(TextUtil.component("&7The arena is forming…"));
+                    ActionBarLane.show(p, TextUtil.component("&7The arena is forming…"));
                 }
             }
             if (clock > 20 * 60) {
@@ -719,7 +720,7 @@ public final class HeliosEncounter {
             hit(p, cfg.rescuePower(), "void", 20, null);
         }
         grace(p, cfg.rescueGraceTicks());
-        p.sendActionBar(TextUtil.component("&6The star catches you."));
+        ActionBarLane.show(p, TextUtil.component("&6The star catches you."));
     }
 
     /** A brief gold tether from the star down to a rescued player. */
@@ -797,7 +798,7 @@ public final class HeliosEncounter {
                 p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.RESISTANCE,
                         cfg.respawnGraceTicks(), 4, false, false, false));
                 hushHud(p);
-                p.sendActionBar(TextUtil.component("&6The star lets you back in."));
+                ActionBarLane.show(p, TextUtil.component("&6The star lets you back in."));
             }
         });
         return to;

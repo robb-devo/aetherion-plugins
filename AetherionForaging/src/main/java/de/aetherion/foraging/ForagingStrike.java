@@ -56,7 +56,21 @@ final class ForagingStrike {
         for (int i = 0; i < needed; i++) {
             out.append(i < hits ? "§a▮" : "§8▯");
         }
-        out.append(" §f").append(hits).append("§8/§7").append(needed).append(" §8· ");
+        out.append(' ').append(notchWords(de, hits, needed, glow, streak));
+        return out.toString();
+    }
+
+    /**
+     * The same line for the focus element under the crosshair, whose bar draws the notches itself:
+     * {@code Fällen  3/5 · schlag weiter auf den Stamm}.
+     */
+    static String notchLine(boolean de, int hits, int needed, boolean glow, int streak) {
+        return "§2" + (de ? "Fällen" : "Fell") + "  " + notchWords(de, hits, needed, glow, streak);
+    }
+
+    private static String notchWords(boolean de, int hits, int needed, boolean glow, int streak) {
+        StringBuilder out = new StringBuilder();
+        out.append("§f").append(hits).append("§8/§7").append(needed).append(" §8· ");
         if (glow) {
             out.append(de ? "§6✦ triff die leuchtende Stelle: zählt doppelt" : "§6✦ hit the glowing spot: counts twice");
         } else if (hits >= needed - 1) {

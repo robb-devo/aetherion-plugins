@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
 
 import org.bukkit.Color;
@@ -181,7 +182,7 @@ public final class RuneSigilRite {
         world.playSound(focus, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.1f, 0.7f);
         world.playSound(focus, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.4f);
         caster.sendMessage("§b✦ Rune Sigil §7— the azure rite begins…");
-        caster.sendActionBar(net.kyori.adventure.text.Component.text("§b§l◈ AZURE RITE"));
+        ActionBarLane.show(caster, net.kyori.adventure.text.Component.text("§b§l◈ AZURE RITE"));
 
         new BukkitRunnable() {
             @Override
@@ -338,7 +339,7 @@ public final class RuneSigilRite {
             phaseTick = 0;
             world.playSound(focus, Sound.BLOCK_BELL_RESONATE, 0.9f, 1.5f);
             world.playSound(focus, Sound.BLOCK_CONDUIT_AMBIENT, 1.0f, 1.4f);
-            caster.sendActionBar(net.kyori.adventure.text.Component.text("§b◈ Sigil locked — judgment rising…"));
+            ActionBarLane.show(caster, net.kyori.adventure.text.Component.text("§b◈ Sigil locked — judgment rising…"));
         }
     }
 
@@ -373,7 +374,7 @@ public final class RuneSigilRite {
             }
             world.playSound(focus, Sound.ENTITY_WARDEN_SONIC_CHARGE, 1.3f, 1.2f);
             world.playSound(focus, Sound.BLOCK_BEACON_DEACTIVATE, 0.7f, 1.8f);
-            caster.sendActionBar(net.kyori.adventure.text.Component.text("§f§l— JUDGMENT —"));
+            ActionBarLane.show(caster, net.kyori.adventure.text.Component.text("§f§l— JUDGMENT —"));
         }
         if (phaseTick >= span) {
             phase = Phase.BEAM;
@@ -423,7 +424,7 @@ public final class RuneSigilRite {
         spawnSparks();
         judge();
         release();
-        caster.sendActionBar(net.kyori.adventure.text.Component.text("§b§l✦ AZURE JUDGMENT ✦"));
+        ActionBarLane.show(caster, net.kyori.adventure.text.Component.text("§b§l✦ AZURE JUDGMENT ✦"));
         caster.sendMessage("§b✦ Rune Sigil §7— judgment cast.");
     }
 
@@ -486,7 +487,7 @@ public final class RuneSigilRite {
             ally.playSound(ally.getLocation(), Sound.ITEM_TOTEM_USE, 0.7f, 1.5f);
             ally.playSound(ally.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.8f);
             ally.sendMessage("§b✦ Azure Rite §7— fully restored.");
-            ally.sendActionBar(net.kyori.adventure.text.Component.text("§b❤ Full heal · Absorption · Regen"));
+            ActionBarLane.show(ally, net.kyori.adventure.text.Component.text("§b❤ Full heal · Absorption · Regen"));
         }
     }
 

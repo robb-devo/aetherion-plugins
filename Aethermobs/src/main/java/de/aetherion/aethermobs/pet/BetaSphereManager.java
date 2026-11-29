@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.pet;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.menu.PetMenu;
 import de.aetherion.items.core.ItemKeys;
@@ -374,7 +375,7 @@ public class BetaSphereManager implements Listener {
 
         if (isOnCooldown(player, sphere)) {
             double seconds = getRemainingCooldown(player, sphere) / 1000.0;
-            player.sendActionBar(
+            ActionBarLane.show(player, 
                     net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
                             .legacySection()
                             .deserialize(

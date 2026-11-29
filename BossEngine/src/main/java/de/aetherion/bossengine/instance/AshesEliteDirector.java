@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.util.TextUtil;
 
@@ -285,7 +286,7 @@ final class AshesEliteDirector {
                 castAt = ground(target.getLocation());
                 world.playSound(at, Sound.BLOCK_CHAIN_PLACE, 1.3f, 0.5f);
                 world.playSound(at, Sound.ENTITY_WITHER_SKELETON_AMBIENT, 1.0f, 0.55f);
-                target.sendActionBar(TextUtil.component("&cShackled! &7Move out of the ring before it locks."));
+                ActionBarLane.show(target, TextUtil.component("&cShackled! &7Move out of the ring before it locks."));
             }
             case LOCKDOWN -> {
                 castAt = ground(at);

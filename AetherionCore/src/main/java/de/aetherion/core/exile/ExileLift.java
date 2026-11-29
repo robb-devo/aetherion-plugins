@@ -2,6 +2,7 @@ package de.aetherion.core.exile;
 
 import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherionCore;
 
 import net.kyori.adventure.text.Component;
@@ -216,13 +217,13 @@ public final class ExileLift implements Listener {
         }
         Player p = event.getPlayer();
         if (atCoastDoor(event.getTo()) && !atCoastDoor(event.getFrom())) {
-            p.sendActionBar(Component.text(Say.t(p, "The King's Lift · right-click the arch or sneak to go up",
+            ActionBarLane.show(p, Component.text(Say.t(p, "The King's Lift · right-click the arch or sneak to go up",
                     "Der Königslift · Rechtsklick auf den Bogen oder schleichen, um hochzufahren"), NamedTextColor.GOLD));
         } else if (inCage(event.getTo()) && !inCage(event.getFrom())) {
-            p.sendActionBar(Component.text(Say.t(p, "The King's Lift · pull the lever or sneak to go up",
+            ActionBarLane.show(p, Component.text(Say.t(p, "The King's Lift · pull the lever or sneak to go up",
                     "Der Königslift · Hebel ziehen oder schleichen, um hochzufahren"), NamedTextColor.GOLD));
         } else if (atTop(event.getTo()) && !atTop(event.getFrom())) {
-            p.sendActionBar(Component.text(Say.t(p, "The King's Lift · sneak to ride down to the quay",
+            ActionBarLane.show(p, Component.text(Say.t(p, "The King's Lift · sneak to ride down to the quay",
                     "Der Königslift · schleichen, um zum Kai hinabzufahren"), NamedTextColor.GOLD));
         }
     }

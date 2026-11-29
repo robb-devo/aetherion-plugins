@@ -1,5 +1,6 @@
 package de.aetherion.quests.isle;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogPace;
 import de.aetherion.quests.lang.LangPack;
@@ -510,7 +511,7 @@ public final class IsleErrands implements Listener {
     }
 
     private static void bar(Player player, String legacy) {
-        player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(legacy));
+        ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(legacy));
     }
 
     private void after(Player player, Runnable then) {

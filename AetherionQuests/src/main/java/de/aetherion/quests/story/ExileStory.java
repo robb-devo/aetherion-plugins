@@ -1,5 +1,6 @@
 package de.aetherion.quests.story;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ExileArrivalEvent;
 import de.aetherion.core.api.ExilePlaces;
 import de.aetherion.quests.AetherionQuests;
@@ -213,7 +214,7 @@ public final class ExileStory implements Listener {
                     return;
                 }
                 QuestHint.show(p, "ferryman", LangPack.say(p, "ferryman.hint", "The Ferryman"));
-                p.sendActionBar(Component.text(LangPack.ui(p, "tip.exile.ferryman",
+                ActionBarLane.show(p, Component.text(LangPack.ui(p, "tip.exile.ferryman",
                         "Step off the barge · talk to the Ferryman"), NamedTextColor.GRAY));
             }, 30L);
         }
@@ -247,7 +248,7 @@ public final class ExileStory implements Listener {
         return () -> {
             String[] next = nextDoor(p, qm);
             QuestHint.showSpot(p, next[0], next[1]);
-            p.sendActionBar(Component.text("→ " + next[1], NamedTextColor.GOLD));
+            ActionBarLane.show(p, Component.text("→ " + next[1], NamedTextColor.GOLD));
         };
     }
 

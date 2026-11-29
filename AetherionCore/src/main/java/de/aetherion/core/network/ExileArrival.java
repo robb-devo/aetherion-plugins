@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 
 import de.aetherion.core.AetherionCore;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.CharacterTransport;
 import de.aetherion.core.api.ExileArrivalEvent;
 import de.aetherion.core.exile.BlockRig;
@@ -431,14 +432,14 @@ public final class ExileArrival implements Listener {
         if (s.line != null) {
             if (k <= s.lineUntil) {
                 if (k % 20 == 0) {
-                    player.sendActionBar(Component.text(s.line));
+                    ActionBarLane.show(player, Component.text(s.line));
                 }
             } else {
                 s.line = null;
             }
         }
         if (s.canSkip && k % 60 == 30 && t < 40.0 && s.line == null) {
-            player.sendActionBar(Component.text(Say.t(player, "§8Sneak to step off early", "§8Schleichen zum Aussteigen"), NamedTextColor.DARK_GRAY));
+            ActionBarLane.show(player, Component.text(Say.t(player, "§8Sneak to step off early", "§8Schleichen zum Aussteigen"), NamedTextColor.DARK_GRAY));
         }
         if (k >= RIDE_TICKS) {
             finish(player, s, true);
@@ -456,7 +457,7 @@ public final class ExileArrival implements Listener {
     private void line(Player player, Session s, String en, String de, double seconds) {
         s.line = (Say.german(player) ? "§8Fährmann §7· " : "§8Ferryman §7· ") + Say.t(player, en, de);
         s.lineUntil = s.tick + (int) (seconds * 20);
-        player.sendActionBar(Component.text(s.line));
+        ActionBarLane.show(player, Component.text(s.line));
     }
 
     private void cues(Player player, Session s, int k, double t, Location f) {

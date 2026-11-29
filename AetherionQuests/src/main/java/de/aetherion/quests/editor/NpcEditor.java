@@ -1,5 +1,6 @@
 package de.aetherion.quests.editor;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.editor.gui.DialogueMenu;
@@ -458,7 +459,7 @@ public final class NpcEditor {
         } else {
             applyToWorld(current, restored);
         }
-        player.sendActionBar(legacy("§e↶ Undone §8· §7" + entry.label()));
+        ActionBarLane.show(player, legacy("§e↶ Undone §8· §7" + entry.label()));
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.6f, 0.9f);
         return restored;
     }
@@ -630,7 +631,8 @@ public final class NpcEditor {
         if (bar == null) {
             bar = BossBar.bossBar(text, 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
             inputBars.put(player.getUniqueId(), bar);
-            player.showBossBar(bar);
+            // staff typing into the editor: their one bar on top, everything else waits under the compass
+            de.aetherion.core.api.HudTop.show(player, bar, de.aetherion.core.api.HudTop.Tier.EVENT, 50);
         } else {
             bar.name(text);
             bar.progress(1f);
@@ -640,7 +642,7 @@ public final class NpcEditor {
     private void hideBar(Player player) {
         BossBar bar = inputBars.remove(player.getUniqueId());
         if (bar != null) {
-            player.hideBossBar(bar);
+            de.aetherion.core.api.HudTop.hide(player, bar);
         }
     }
 
@@ -669,7 +671,7 @@ public final class NpcEditor {
     // ------------------------------------------------------------------ feedback
 
     public void saved(Player player, String label) {
-        player.sendActionBar(legacy("§a✔ Saved §8· §7" + label));
+        ActionBarLane.show(player, legacy("§a✔ Saved §8· §7" + label));
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.25f, 1.7f);
     }
 

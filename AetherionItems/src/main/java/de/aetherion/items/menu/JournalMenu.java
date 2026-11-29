@@ -1,12 +1,13 @@
 package de.aetherion.items.menu;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.core.api.IslandAccess;
-import de.aetherion.core.api.JournalPage;
 import de.aetherion.core.api.JournalPage.Chapter;
 import de.aetherion.core.api.JournalPage.Ink;
 import de.aetherion.core.api.JournalPage.Look;
+import de.aetherion.core.api.JournalPage;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.codex.CodexMenus;
@@ -493,7 +494,7 @@ public final class JournalMenu {
         if (fresh) {
             JournalSounds.reveal(player);
             String freshLine = "✦ New chapter in your journal: " + name(chapter);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(german ? JournalDe.t(freshLine) : freshLine,
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(german ? JournalDe.t(freshLine) : freshLine,
                     net.kyori.adventure.text.format.NamedTextColor.GOLD));
         } else {
             if (turning) {
@@ -503,7 +504,7 @@ public final class JournalMenu {
             }
             if (read.guide != null && (today || chapter == read.guide.tile().chapter)) {
                 String glowing = "→ " + name(read.guide.tile().chapter) + " › " + read.guide.tile().label + " is glowing";
-                player.sendActionBar(net.kyori.adventure.text.Component.text(german ? JournalDe.t(glowing) : glowing,
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(german ? JournalDe.t(glowing) : glowing,
                         net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
             }
         }
@@ -1119,7 +1120,7 @@ public final class JournalMenu {
         long metres = Math.round(Math.sqrt(dx * dx + dz * dz));
         String plain = name == null ? "" : name.replaceAll("§.", "").trim();
         JournalSounds.way(player);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "➜ " + (plain.isEmpty() ? "" : plain + " · ") + metres + " m " + compassWord(dx, dz),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD));
         Particle.DustOptions tail = new Particle.DustOptions(Color.fromRGB(255, 206, 96), 0.9f);

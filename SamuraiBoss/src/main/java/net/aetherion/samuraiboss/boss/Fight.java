@@ -25,6 +25,7 @@ import net.aetherion.samuraiboss.render.model.ModelInstance;
 import net.aetherion.samuraiboss.util.MathUtil;
 import net.aetherion.samuraiboss.util.Sequence;
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -507,7 +508,7 @@ public final class Fight {
         if (participants.containsKey(p.getUniqueId())) return;
         participants.put(p.getUniqueId(), p);
         names.put(p.getUniqueId(), p.getName());
-        p.showBossBar(bar);
+        HudTop.show(p, bar, HudTop.Tier.BOSS, 5);
         atmo.join(p);
     }
 
@@ -518,7 +519,7 @@ public final class Fight {
 
     private void detach(Player p) {
         if (!p.isOnline()) return;
-        p.hideBossBar(bar);
+        HudTop.hide(p, bar);
         atmo.leave(p);
         p.stopSound(org.bukkit.SoundCategory.RECORDS);
     }
@@ -814,7 +815,7 @@ public final class Fight {
         music.stop(0);
         List<Player> ps = participantsList();
         for (Player p : ps) {
-            p.hideBossBar(bar);
+            HudTop.hide(p, bar);
             p.stopSound(org.bukkit.SoundCategory.RECORDS);
         }
         atmo.restoreAll(ps);

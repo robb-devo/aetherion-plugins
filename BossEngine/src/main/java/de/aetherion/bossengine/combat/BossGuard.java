@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.combat;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.instance.rite.RiteKit;
 import de.aetherion.bossengine.util.TextUtil;
@@ -255,6 +256,6 @@ public final class BossGuard {
     private static void bar(Player player, String en, String de) {
         Locale locale = player.locale();
         boolean german = locale != null && "de".equalsIgnoreCase(locale.getLanguage());
-        player.sendActionBar(TextUtil.component(german ? de : en));
+        ActionBarLane.show(player, TextUtil.component(german ? de : en));
     }
 }

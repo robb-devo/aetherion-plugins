@@ -1,5 +1,6 @@
 package de.aetherion.foraging;
 
+import de.aetherion.core.api.ActionBarLane;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -60,7 +61,7 @@ final class ForagingFx {
     }
 
     static void success(Player player, Location at) {
-        player.sendActionBar(Component.text("Clean fell.", NamedTextColor.GREEN));
+        ActionBarLane.show(player, Component.text("Clean fell.", NamedTextColor.GREEN));
         impact(player, at);
     }
 
@@ -78,7 +79,7 @@ final class ForagingFx {
     static void success(Player player, Location at, boolean perfect, int streak) {
         // One result line — no "Clean fell." flash before "Perfect fell.".
         impact(player, at);
-        player.sendActionBar(LEGACY.deserialize(word(perfect) + ForagingStrike.streakTag(streak)));
+        ActionBarLane.show(player, LEGACY.deserialize(word(perfect) + ForagingStrike.streakTag(streak)));
         if (perfect) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, 2.0f);
             player.playSound(player.getLocation(), Sound.ITEM_AXE_STRIP, 0.7f, 1.2f);
@@ -92,7 +93,7 @@ final class ForagingFx {
     static void rough(Player player, Location at, String reason) {
         impact(player, at);
         boolean slow = "too slow".equals(reason);
-        player.sendActionBar(LEGACY.deserialize(slow
+        ActionBarLane.show(player, LEGACY.deserialize(slow
                 ? de.aetherion.core.exile.Say.t(player,
                         "§eRough fell §8· §7too slow, it twisted its own way §8· §7hit again while the line is §agreen",
                         "§eGrober Fall §8· §7zu langsam, er hat sich selbst gedreht §8· §7schlag zu, solange die Linie §agrün§7 ist")
@@ -106,7 +107,7 @@ final class ForagingFx {
     }
 
     static void miss(Player player) {
-        player.sendActionBar(Component.text("Missed the fell.", NamedTextColor.RED));
+        ActionBarLane.show(player, Component.text("Missed the fell.", NamedTextColor.RED));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.55f, 0.55f);
     }
 
@@ -117,14 +118,14 @@ final class ForagingFx {
             line.append(" §8· §7streak §e✦").append(lostStreak).append(" §7lost");
         }
         line.append(" §8· §7trunk cools ").append(cooldownSeconds).append('s');
-        player.sendActionBar(LEGACY.deserialize(line.toString()));
+        ActionBarLane.show(player, LEGACY.deserialize(line.toString()));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.55f, 0.55f);
         player.playSound(player.getLocation(), Sound.BLOCK_WOOD_HIT, 0.5f, 0.5f);
     }
 
     /** Reward beat once the canopy is down. */
     static void tally(Player player, String line) {
-        player.sendActionBar(LEGACY.deserialize(line));
+        ActionBarLane.show(player, LEGACY.deserialize(line));
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.45f, 0.9f);
     }
 }

@@ -1,5 +1,6 @@
 package de.aetherion.items.blueprint;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -244,7 +245,7 @@ public final class SurveyorGui implements Listener {
         refreshPreview(top, player);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.25f);
         player.sendMessage("§bSurveyor §8» §f" + kind.display() + " §7stamped. Tool's yours.");
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 kind.display() + " crafted",
                 net.kyori.adventure.text.format.NamedTextColor.AQUA
         ));

@@ -1,5 +1,6 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.ui.QuestHint;
 
@@ -59,7 +60,7 @@ public final class SurveyorMineHintListener implements Listener, Runnable {
         plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), HINT_KEY);
         QuestHint.clearPending(player);
         QuestHint.show(player, "surveyor", "Surveyor · blueprints");
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "→ Surveyor deeper in the mine · blueprints",
                 net.kyori.adventure.text.format.NamedTextColor.AQUA
         ));
@@ -95,7 +96,7 @@ public final class SurveyorMineHintListener implements Listener, Runnable {
                 "§6✦ §eCrafting unlocked. §7You skipped the Craftsman — Recipe Book is in the Manager."));
         player.sendMessage(de.aetherion.core.api.JournalText.t(
                 "§7Journal › Workshop › §aRecipes§7. Make a Mining Pickaxe when you're ready."));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.core.api.JournalText.t("Workbench unlocked · Journal › Workshop › Recipes"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
         ));

@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.model.ItemCapability;
@@ -57,7 +58,7 @@ public final class GravwellCleaverListener implements Listener {
 
         var player = event.getPlayer();
         if (prototypes.isGravityBusy(player.getUniqueId())) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§5Gravwell §7already open…"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5Gravwell §7already open…"));
             return;
         }
 

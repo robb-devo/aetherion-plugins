@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.herald;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.HeliosGuard;
 import de.aetherion.bossengine.helios.HeliosModule;
 import de.aetherion.bossengine.helios.core.HMath;
@@ -494,7 +495,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         enc.score().play(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 0.5f);
         rig.pose(HeraldRig.Pose.raise(), 0.3f);
         for (Player p : enc.audience()) {
-            p.sendActionBar(TextUtil.component("&eOnly one of them beats in time with the star."));
+            ActionBarLane.show(p, TextUtil.component("&eOnly one of them beats in time with the star."));
         }
     }
 
@@ -624,7 +625,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
                 HeraldRig fake = allRigs().get(i);
                 MirrorVolley.shatter(this, fake);
                 MirrorVolley.nova(this, fake.root, power("mirror.punish", 60));
-                player.sendActionBar(TextUtil.component("&cFalse light."));
+                ActionBarLane.show(player, TextUtil.component("&cFalse light."));
                 shuffleMirror(true);
                 return true;
             }
@@ -653,7 +654,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         endMirror();
         holdScheduler(enc.tempo().ticks(4));
         for (Player p : enc.audience()) {
-            p.sendActionBar(TextUtil.component("&6" + by.getName() + " &efound the true heart."));
+            ActionBarLane.show(p, TextUtil.component("&6" + by.getName() + " &efound the true heart."));
         }
     }
 

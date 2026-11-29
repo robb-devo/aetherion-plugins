@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 
 import org.bukkit.Color;
@@ -128,7 +129,7 @@ public final class GrapplingHookListener implements Listener {
         UUID id = player.getUniqueId();
         Long next = cooldown.get(id);
         if (next != null && System.currentTimeMillis() < next) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§7Hook recharging…"));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Hook recharging…"));
             return;
         }
         Pull existing = pulls.get(id);
@@ -145,7 +146,7 @@ public final class GrapplingHookListener implements Listener {
         }
         RayTraceResult hit = world.rayTraceBlocks(eye, dir, RANGE, FluidCollisionMode.NEVER, true);
         if (hit == null || hit.getHitPosition() == null) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§7Nothing to latch."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Nothing to latch."));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.55f);
             return;
         }
@@ -159,7 +160,7 @@ public final class GrapplingHookListener implements Listener {
         Pull pull = new Pull(player, latch, dist);
         pulls.put(id, pull);
         pull.start();
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§3Latch!"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§3Latch!"));
         player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_THROW, 0.7f, 1.35f);
         player.playSound(latch, Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.55f, 1.6f);
     }
@@ -171,7 +172,7 @@ public final class GrapplingHookListener implements Listener {
         }
         pull.cancel();
         if (feedback) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§7Hook released."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Hook released."));
             player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.5f, 1.1f);
         }
     }
@@ -301,7 +302,7 @@ public final class GrapplingHookListener implements Listener {
             if (cancelled) {
                 Player player = plugin.getServer().getPlayer(playerId);
                 if (player != null) {
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("§7Hook released."));
+                    ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Hook released."));
                 }
             }
         }

@@ -1,5 +1,6 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.guilds.structure.StructureService;
 
 import org.bukkit.Bukkit;
@@ -276,7 +277,7 @@ public final class IslandDecor implements Listener {
         Player player = event.getPlayer();
         BlockFace face = event.getBlockFace();
         if (face == BlockFace.DOWN) {
-            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+            ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize("§7Click the top of a block to set it down"));
             return;
         }
@@ -339,7 +340,7 @@ public final class IslandDecor implements Listener {
         cell.getWorld().playSound(cell.getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_WOOD_PLACE, SoundCategory.BLOCKS, 0.9f, 1.0f);
         cell.getWorld().playSound(cell.getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS,
                 0.5f, 1.4f);
-        player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+        ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                 .deserialize("§a✔ " + kind.name() + " §7set down §8· §7sneak + right-click to pick it up"));
         return true;
     }
@@ -364,7 +365,7 @@ public final class IslandDecor implements Listener {
         ItemStack back = item(placed.kind, 1);
         player.getInventory().addItem(back).values()
                 .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
-        player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+        ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                 .deserialize("§e" + placed.kind.name() + " §7back in your bag"));
     }
 
@@ -410,7 +411,7 @@ public final class IslandDecor implements Listener {
             if (placed.x == block.getX() && placed.z == block.getZ()
                     && block.getY() >= placed.y && block.getY() <= placed.y + Math.max(0, (int) Math.ceil(placed.kind.height()) - 1)) {
                 event.setCancelled(true);
-                event.getPlayer().sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                ActionBarLane.show(event.getPlayer(), net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
                         .legacySection().deserialize("§7" + placed.kind.name() + " stands there §8· sneak + right-click it to move it"));
                 return;
             }
@@ -442,12 +443,12 @@ public final class IslandDecor implements Listener {
             }
             case LOOK -> {
                 player.playSound(centre, Sound.ITEM_SPYGLASS_USE, SoundCategory.PLAYERS, 1.0f, 1.0f);
-                player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                         .deserialize("§b🔭 §f" + SIGHTS[ThreadLocalRandom.current().nextInt(SIGHTS.length)]));
             }
             default -> {
                 if (hosts.canPlace(player, host)) {
-                    player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                    ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
                             .legacySection().deserialize("§7Sneak + right-click to pick it up"));
                 }
             }

@@ -2,6 +2,7 @@ package de.aetherion.mining.isle;
 
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.core.api.TalkAccess;
 import de.aetherion.items.AetherionItems;
@@ -445,7 +446,7 @@ public final class MineLesson {
         if (bar == null) {
             bar = BossBar.bossBar(MineText.legacy(title), progress, color, BossBar.Overlay.PROGRESS);
             bars.put(player.getUniqueId(), bar);
-            player.showBossBar(bar);
+            HudTop.show(player, bar, HudTop.Tier.PROGRESS, 10);
             return;
         }
         bar.name(MineText.legacy(title));
@@ -465,7 +466,7 @@ public final class MineLesson {
         BossBar bar = bars.remove(id);
         Player player = Bukkit.getPlayer(id);
         if (bar != null && player != null) {
-            player.hideBossBar(bar);
+            HudTop.hide(player, bar);
         }
     }
 

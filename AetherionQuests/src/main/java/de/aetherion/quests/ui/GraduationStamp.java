@@ -1,5 +1,6 @@
 package de.aetherion.quests.ui;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.npc.NpcPresence;
@@ -222,7 +223,7 @@ public final class GraduationStamp implements Listener {
         } else if (t == T_FILED) {
             remove(run.slip);
             player.playSound(player.getLocation(), Sound.ITEM_BOOK_PUT, SoundCategory.PLAYERS, 0.8f, 1.1f);
-            player.sendActionBar(Component.text(
+            ActionBarLane.show(player, Component.text(
                     LangPack.ui(player, "graduation_filed", "✔ Orientation filed · the map is yours"),
                     NamedTextColor.LIGHT_PURPLE
             ));

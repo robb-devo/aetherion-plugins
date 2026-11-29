@@ -2,6 +2,7 @@ package de.aetherion.quests.ui;
 
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.data.NPCDataStorage;
 import de.aetherion.quests.manager.QuestManager;
@@ -184,6 +185,7 @@ public final class QuestHint {
         HINTS.remove(player.getUniqueId());
         BossBar bar = BARS.remove(player.getUniqueId());
         if (bar != null) {
+            HudTop.hideAll(bar);
             bar.removeAll();
         }
     }
@@ -224,7 +226,7 @@ public final class QuestHint {
             if (hiddenFor(player)) {
                 BossBar bar = BARS.get(player.getUniqueId());
                 if (bar != null) {
-                    bar.setVisible(false);
+                    HudTop.hide(player, bar);
                 }
                 continue;
             }
@@ -345,7 +347,7 @@ public final class QuestHint {
         if (hiddenFor(player)) {
             BossBar bar = BARS.get(player.getUniqueId());
             if (bar != null) {
-                bar.setVisible(false);
+                HudTop.hide(player, bar);
             }
             return;
         }
@@ -357,12 +359,10 @@ public final class QuestHint {
             created.setProgress(1.0);
             return created;
         });
-        if (!bar.getPlayers().contains(player)) {
-            bar.addPlayer(player);
-        }
-        // Quiet: the ghost hairline (PINK in the pack) and a 5px mark, never a full bar.
+        // Quiet: a card under the compass with the hint mark (the ghost hairline where the pack HUD is off).
         BarSync.visible(bar, true);
         BarSync.color(bar, BarColor.PINK);
+        HudTop.show(player, bar, HudTop.Tier.HINT);
 
         String note = hint.note() == null || hint.note().isBlank() ? "" : " §8· §7" + hint.note();
         if (viaLift) {

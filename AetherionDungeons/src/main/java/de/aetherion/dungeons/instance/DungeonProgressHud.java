@@ -2,6 +2,7 @@ package de.aetherion.dungeons.instance;
 
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
+import de.aetherion.core.api.HudTop;
 
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
@@ -34,6 +35,7 @@ public final class DungeonProgressHud {
                 if (online == null || !online.isOnline()) {
                     BossBar bar = BARS.remove(id);
                     if (bar != null) {
+                        HudTop.hideAll(bar);
                         bar.removeAll();
                         bar.setVisible(false);
                     }
@@ -95,9 +97,8 @@ public final class DungeonProgressHud {
             created.setVisible(true);
             return created;
         });
-        if (!bar.getPlayers().contains(player)) {
-            bar.addPlayer(player);
-        }
+        // the floor's progress owns the top unless a boss fight or the clearance bar is louder
+        HudTop.show(player, bar, HudTop.Tier.PROGRESS, 15);
         BarSync.visible(bar, true);
         BarSync.progress(bar, cleared / (double) total);
         String title = cleared <= 0
@@ -112,7 +113,7 @@ public final class DungeonProgressHud {
         }
         BossBar bar = BARS.remove(player.getUniqueId());
         if (bar != null) {
-            bar.removePlayer(player);
+            HudTop.hideAll(bar);
             bar.removeAll();
             bar.setVisible(false);
         }

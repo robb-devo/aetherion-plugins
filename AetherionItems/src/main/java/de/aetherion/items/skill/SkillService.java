@@ -1,5 +1,6 @@
 package de.aetherion.items.skill;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.CoinService;
@@ -1256,7 +1257,7 @@ public final class SkillService implements StatProvider, Listener {
                 : de.aetherion.items.util.CardsBridge.note(player, "▲", title, rows, next);
         if (!shown) {
             // No cards for this player: one short action-bar line, the rows only in chat when they matter.
-            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+            ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize("§d▲ " + title));
             if (big) {
                 for (String row : rows) {
@@ -1595,7 +1596,7 @@ public final class SkillService implements StatProvider, Listener {
         AetherSkill skill = equippedWithFlag(player, AetherSkill.Flag.CAVE_SENSE);
         double power = 10.0d * multiplier(player, AetherSkill.Flag.CAVE_SENSE);
         var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
-        player.sendActionBar(legacy.deserialize(coloredName(player, skill)
+        ActionBarLane.show(player, legacy.deserialize(coloredName(player, skill)
                 + " §8· §7the dark is paying §8(+"
                 + de.aetherion.items.item.ItemLore.formatStat(power) + " Mining Power)"));
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4f, 0.8f);
@@ -1620,7 +1621,7 @@ public final class SkillService implements StatProvider, Listener {
         skills.seenSlots = now;
         dirty = true;
         var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
-        player.sendActionBar(legacy.deserialize(t(player, "§a✚ Talent slot " + now + " is open §8· §7Journal › Skills",
+        ActionBarLane.show(player, legacy.deserialize(t(player, "§a✚ Talent slot " + now + " is open §8· §7Journal › Skills",
                 "§a✚ Talent-Platz " + now + " ist offen §8· §7Journal › Skills")));
         player.playSound(player.getLocation(), Sound.BLOCK_IRON_TRAPDOOR_OPEN, 0.8f, 1.1f);
     }

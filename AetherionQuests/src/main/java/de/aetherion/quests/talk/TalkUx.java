@@ -1,5 +1,6 @@
 package de.aetherion.quests.talk;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.model.Objective;
 import de.aetherion.quests.model.Quest;
@@ -474,7 +475,7 @@ public final class TalkUx implements Listener {
             return;
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, SoundCategory.MASTER, 0.35f, 1.8f);
-        player.sendActionBar(Component.text(ui(player, "pulse", "Pick a reply — look at it and click · or scroll + click"), TalkChrome.HINT));
+        ActionBarLane.show(player, Component.text(ui(player, "pulse", "Pick a reply — look at it and click · or scroll + click"), TalkChrome.HINT));
         for (ChipView chip : s.chips) {
             if (chip.panel != null) {
                 chip.panel.nudge(1.12f);
@@ -1039,12 +1040,12 @@ public final class TalkUx implements Listener {
             sendChatReplies(player, s);
         }
         if (s.questOffer) {
-            player.sendActionBar(TalkGlyphs.leftClick()
+            ActionBarLane.show(player, TalkGlyphs.leftClick()
                     .append(Component.text(ui(player, "hint_offer", "Look at a reply + click  ·  "), TalkChrome.HINT))
                     .append(TalkGlyphs.scroll())
                     .append(Component.text(ui(player, "hint_offer_scroll", "or scroll + click"), TalkChrome.HINT)));
         } else {
-            player.sendActionBar(TalkGlyphs.leftClick()
+            ActionBarLane.show(player, TalkGlyphs.leftClick()
                     .append(Component.text(ui(player, "hint_topics", "Look at a reply + click — or just walk on"), TalkChrome.MUTED)));
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.MASTER, 0.25f, 1.6f);
@@ -1398,7 +1399,7 @@ public final class TalkUx implements Listener {
             }
             if (advances.getOrDefault(s.playerId, 0) < 3 && tick - s.typedAt >= 30 && tick - s.lastHint >= 80) {
                 s.lastHint = tick;
-                player.sendActionBar(TalkGlyphs.leftClick()
+                ActionBarLane.show(player, TalkGlyphs.leftClick()
                         .append(Component.text(ui(player, "continue_hint", "Click to continue"), TalkChrome.HINT)));
             }
             return;
@@ -1587,7 +1588,7 @@ public final class TalkUx implements Listener {
     private void openLog(Player player) {
         ArrayDeque<TalkLog> history = logs.get(player.getUniqueId());
         if (history == null || history.isEmpty()) {
-            player.sendActionBar(Component.text(ui(player, "log_empty", "No conversations yet."), TalkChrome.HINT));
+            ActionBarLane.show(player, Component.text(ui(player, "log_empty", "No conversations yet."), TalkChrome.HINT));
             return;
         }
         TextColor ink = TextColor.color(0x2B2B33);
@@ -1928,7 +1929,7 @@ public final class TalkUx implements Listener {
         }
         s.hoverByScroll = true;
         setHover(event.getPlayer(), s, target);
-        event.getPlayer().sendActionBar(Component.text(ui(event.getPlayer(), "scroll", "Click to pick · scroll to change"), TalkChrome.HINT));
+        ActionBarLane.show(event.getPlayer(), Component.text(ui(event.getPlayer(), "scroll", "Click to pick · scroll to change"), TalkChrome.HINT));
     }
 
     @EventHandler

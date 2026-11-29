@@ -1,9 +1,11 @@
 package de.aetherion.items.world;
 
 import de.aetherion.core.AetherEntities;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BossSpawnAccess;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.util.QuestProgressHook;
 
@@ -418,7 +420,7 @@ public final class BorderlandsRiteService implements Listener {
                         .invoke(null, killer, "arena_proctor", "Proctor");
             } catch (ReflectiveOperationException ignored) {
             }
-            killer.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(killer, net.kyori.adventure.text.Component.text(
                     "Hint · Proctor · Colosseum",
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
             ));
@@ -569,9 +571,9 @@ public final class BorderlandsRiteService implements Listener {
             boolean in = other.equals(caller)
                     || (mobZones != null && mobZones.containsBorderlands(other.getLocation()));
             if (in && viewers.add(other.getUniqueId())) {
-                other.showBossBar(bar);
+                HudTop.show(other, bar, HudTop.Tier.BOSS);
             } else if (!in && viewers.remove(other.getUniqueId())) {
-                other.hideBossBar(bar);
+                HudTop.hide(other, bar);
             }
         }
     }
@@ -580,7 +582,7 @@ public final class BorderlandsRiteService implements Listener {
         for (UUID id : viewers) {
             Player viewer = Bukkit.getPlayer(id);
             if (viewer != null) {
-                viewer.hideBossBar(bar);
+                HudTop.hide(viewer, bar);
             }
         }
         viewers.clear();

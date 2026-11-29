@@ -1,5 +1,6 @@
 package de.aetherion.quests.story;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogManager;
 import de.aetherion.quests.lang.LangPack;
@@ -397,6 +398,6 @@ public final class StoryFlow {
     }
 
     private static void tip(Player player, String key, String english, NamedTextColor color) {
-        player.sendActionBar(Component.text(LangPack.ui(player, "tip." + key, english), color));
+        ActionBarLane.show(player, Component.text(LangPack.ui(player, "tip." + key, english), color));
     }
 }

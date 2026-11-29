@@ -1,5 +1,6 @@
 package de.aetherion.items.skill;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.item.ItemLore;
 import de.aetherion.items.model.ItemCapability;
 import de.aetherion.items.model.Rarity;
@@ -369,7 +370,7 @@ public final class SkillMenu implements Listener {
     /** Menu feedback goes to the action bar, not the chat (chat rule, 2026-11-27). */
     private static void bar(Player player, String legacy) {
         if (player != null && legacy != null && !legacy.isBlank()) {
-            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+            ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize(legacy));
         }
     }

@@ -1,5 +1,6 @@
 package de.aetherion.quests.chest;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 
 import net.kyori.adventure.text.Component;
@@ -887,7 +888,7 @@ public final class ExploreChestService {
         }
 
         if (dist2 <= SIGHT_BLOCKS * SIGHT_BLOCKS && !lastOpen.containsKey(stamp) && sighted.add(stamp)) {
-            player.sendActionBar(Component.text("✦ Something catches the light · ", NamedTextColor.GRAY)
+            ActionBarLane.show(player, Component.text("✦ Something catches the light · ", NamedTextColor.GRAY)
                     .append(Component.text(kind.display(), kind.color())));
             player.playSound(top, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.35f, 1.6f);
         }

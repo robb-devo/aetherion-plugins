@@ -2,66 +2,52 @@ package de.aetherion.foraging;
 
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
-import de.aetherion.core.api.BarSync;
-import de.aetherion.core.api.QuestBars;
+import de.aetherion.core.api.HudFocus;
 
-import org.bukkit.Bukkit;
-import org.bukkit.boss.BarColor;
-import org.bukkit.boss.BarStyle;
-import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
 
-import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The fell bar owns the top of the screen while a fell is being aimed. Holds a named QuestBars
- * lease so a fishing bar or farm event can't hand the screen back mid-aim.
+ * The fell under the crosshair (Core {@link HudFocus}): a framed bar with one notch per hit the trunk needs, gold
+ * while the glowing spot is lit, the line of what to do under it. It used to be a boss bar at the top, stacked on
+ * whatever was up there (on the tutorial isle: right under the island's own progress bar); the top now keeps
+ * that one bar, and the fell sits where the eyes are anyway.
  */
 final class ForagingHud {
 
-    static final String LEASE = "fell";
+    static final String OWNER = "fell";
 
-    private final Map<UUID, BossBar> bars = new ConcurrentHashMap<>();
+    private final Set<UUID> showing = ConcurrentHashMap.newKeySet();
 
-    /** Live aim: green when the lane is clear and on the gold ring, yellow when clear, red when it would hit. */
     /** A fell in progress: how deep the notch is, and whether the gold spot is lit right now. */
     void aiming(Player player, FellAim aim, int streak) {
         boolean german = AetherServices.german(player);
         boolean glow = aim.glowing();
-        paint(
-                player,
-                ForagingStrike.notchTitle(german, aim.hits(), aim.hitsNeeded, glow, streak),
-                aim.progress(),
-                glow ? BarColor.YELLOW : BarColor.GREEN
-        );
+        post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,
+                ForagingStrike.notchLine(german, aim.hits(), aim.hitsNeeded, glow, streak), aim.progress(),
+                glow ? HudFocus.Tint.READY : HudFocus.Tint.GOOD).notches(aim.hitsNeeded));
     }
 
     /** Tutorial: the Forager cuts a notch — same bar, driven by the demo. */
     void demo(Player player, int hits, int needed) {
         boolean german = AetherServices.german(player);
-        paint(player, ForagingStrike.notchTitle(german, hits, needed, false, 0), Math.min(1.0d, hits / (double) needed),
-                BarColor.GREEN);
+        post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,
+                ForagingStrike.notchLine(german, hits, needed, false, 0), Math.min(1.0d, hits / (double) needed),
+                HudFocus.Tint.GOOD).notches(needed));
     }
 
-    /** One reused BossBar per player — look preview, never a second bar. */
+    /** Look preview: an axe on a living trunk, before the first hit. */
     void preview(Player player, int streak) {
-        paint(
-                player,
-                ForagingStrike.previewTitle(AetherServices.german(player), streak),
-                0.0d,
-                BarColor.WHITE
-        );
+        post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,
+                ForagingStrike.previewTitle(AetherServices.german(player), streak), 0.0d, HudFocus.Tint.IDLE));
     }
 
     void previewCooling(Player player, long secondsLeft) {
-        paint(
-                player,
-                ForagingStrike.coolingTitle(AetherServices.german(player), secondsLeft),
-                0.0d,
-                BarColor.RED
-        );
+        post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,
+                ForagingStrike.coolingTitle(AetherServices.german(player), secondsLeft), 0.0d, HudFocus.Tint.BAD));
     }
 
     void hide(Player player) {
@@ -71,45 +57,22 @@ final class ForagingHud {
     }
 
     void hide(UUID playerId) {
-        if (playerId == null) {
-            return;
+        if (playerId != null && showing.remove(playerId)) {
+            HudFocus.clear(playerId, OWNER);
         }
-        BossBar bar = bars.remove(playerId);
-        if (bar != null) {
-            Player player = Bukkit.getPlayer(playerId);
-            if (player != null) {
-                bar.removePlayer(player);
-            }
-            bar.removeAll();
-            bar.setVisible(false);
-        }
-        // Only our lease — never un-hides the quest bar over someone else's HUD.
-        QuestBars.release(playerId, LEASE);
     }
 
     void hideAll() {
-        for (UUID id : bars.keySet().toArray(UUID[]::new)) {
+        for (UUID id : showing.toArray(UUID[]::new)) {
             hide(id);
         }
     }
 
-    private void paint(Player player, String title, double progress, BarColor color) {
+    private void post(Player player, HudFocus.Focus focus) {
         if (player == null || !player.isOnline()) {
             return;
         }
-        BossBar bar = bars.computeIfAbsent(player.getUniqueId(), id -> {
-            BossBar created = Bukkit.createBossBar("", color, BarStyle.SEGMENTED_20);
-            created.setVisible(true);
-            return created;
-        });
-        if (!bar.getPlayers().contains(player)) {
-            QuestBars.suppress(player, LEASE);
-            bar.addPlayer(player);
-        }
-        // Gather frame + axe; per tick, so only what changed goes out.
-        BarSync.title(bar, BarChrome.legacy(BarChrome.Family.GATHER, BarChrome.Icon.AXE, title));
-        BarSync.progress(bar, progress);
-        BarSync.color(bar, color);
-        BarSync.visible(bar, true);
+        showing.add(player.getUniqueId());
+        HudFocus.show(player, focus);
     }
 }

@@ -1,5 +1,6 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.guilds.logistics.LogisticsService;
 import de.aetherion.guilds.logistics.Res;
@@ -403,7 +404,7 @@ public final class DockService implements Listener, LogisticsService.Export {
         }
         if (IslandUi.cards(player)) {
             // a repeat action: one line in the action bar, the chat stays free
-            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+            ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize("§a✦ Pressed: §f128 Cobblestone §8→ §a1 Compressed Cobblestone §8(in storage)"));
         } else {
             player.sendMessage("§a✦ Pressed by hand: §f128 Cobblestone §8→ §a1 Compressed Cobblestone §8(in storage)");
@@ -705,7 +706,7 @@ public final class DockService implements Listener, LogisticsService.Export {
                 state.marks += earned;
                 Player owner = Bukkit.getPlayer(host.id());
                 if (owner != null) {
-                    owner.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                    ActionBarLane.show(owner, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                             .deserialize("§b+" + earned + " Dock Mark" + (earned == 1 ? "" : "s") + " §7for surplus"));
                 }
             }

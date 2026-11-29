@@ -1,5 +1,6 @@
 package de.aetherion.quests.ui;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ChromePage;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -203,7 +204,7 @@ public final class EgonBriefingGUI implements Listener {
         if (slot == SLOT_CLOSE) {
             player.closeInventory();
             String who = holder.speaker() == null || holder.speaker().isBlank() ? "Egon" : holder.speaker();
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     who + ": Try not to invent a new way to die.",
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
             ));

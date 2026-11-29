@@ -1,5 +1,6 @@
 package de.aetherion.items.menu;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.BoosterLimits;
 import de.aetherion.items.core.ItemKeys;
@@ -244,7 +245,7 @@ public final class BoosterSocketMenu implements Listener {
 
     private static void bar(Player player, String legacy) {
         if (player != null && legacy != null && !legacy.isBlank()) {
-            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+            ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize(legacy));
         }
     }

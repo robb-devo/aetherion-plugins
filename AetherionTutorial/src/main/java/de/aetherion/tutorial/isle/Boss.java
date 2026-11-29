@@ -346,7 +346,7 @@ final class Boss implements Listener {
             fight.body.remove();
         }
         if (fight.bar != null) {
-            fight.player.hideBossBar(fight.bar);
+            de.aetherion.core.api.HudTop.hideAll(fight.bar);
             fight.bar = null;
         }
         for (UUID id : fight.hidden) {
@@ -555,7 +555,8 @@ final class Boss implements Listener {
         if (t >= f.length) {
             f.bar = BossBar.bossBar(barTitle(p, f.stage), (float) (f.hp / MAX_HP),
                     f.stage >= 2 ? BossBar.Color.RED : BossBar.Color.YELLOW, BossBar.Overlay.NOTCHED_20);
-            p.showBossBar(f.bar);
+            // the fight takes the top; Morningbell's progress waits as a card under the compass
+            de.aetherion.core.api.HudTop.show(p, f.bar, de.aetherion.core.api.HudTop.Tier.BOSS);
             f.rest = 26;
             f.mode(Mode.IDLE, 0);
             Txt.actionBar(p, lesson(p, f.stage));
@@ -1172,7 +1173,7 @@ final class Boss implements Listener {
         f.mode(Mode.YIELD, 190);
         f.session.bossHp = -1.0;
         if (f.bar != null) {
-            p.hideBossBar(f.bar);
+            de.aetherion.core.api.HudTop.hideAll(f.bar);
             f.bar = null;
         }
         p.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 3.0f, 0.5f);

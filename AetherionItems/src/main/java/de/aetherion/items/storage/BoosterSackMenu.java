@@ -1,5 +1,6 @@
 package de.aetherion.items.storage;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.item.CustomItem;
@@ -177,10 +178,10 @@ public final class BoosterSackMenu {
             save(holder);
             if (moved > 0) {
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.45f, 1.35f);
-                player.sendActionBar("§dInserted §f" + moved + " §dbooster" + (moved == 1 ? "" : "s") + ".");
+                ActionBarLane.show(player, "§dInserted §f" + moved + " §dbooster" + (moved == 1 ? "" : "s") + ".");
             } else {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.35f, 0.7f);
-                player.sendActionBar("§7No boosters to insert.");
+                ActionBarLane.show(player, "§7No boosters to insert.");
             }
             return true;
         }
@@ -199,14 +200,14 @@ public final class BoosterSackMenu {
         Map<Integer, ItemStack> leftover = player.getInventory().addItem(give);
         if (!leftover.isEmpty()) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.35f, 1.0f);
-            player.sendActionBar("§7Inventory full.");
+            ActionBarLane.show(player, "§7Inventory full.");
             return true;
         }
         holder.add(type, -1);
         paint(holder);
         save(holder);
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.4f, 1.15f);
-        player.sendActionBar("§7" + pretty(type) + " §f" + holder.count(type) + "§8/§f" + MAX_PER_TYPE);
+        ActionBarLane.show(player, "§7" + pretty(type) + " §f" + holder.count(type) + "§8/§f" + MAX_PER_TYPE);
         return true;
     }
 

@@ -1,6 +1,7 @@
 package de.aetherion.core.exile;
 
 import de.aetherion.core.AetherionCore;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BossSpawnAccess;
 import de.aetherion.core.api.QuestProgressAccess;
@@ -627,7 +628,7 @@ public final class ExileDoors implements Listener {
     }
 
     private static void bar(Player p, String line) {
-        p.sendActionBar(Component.text(line));
+        ActionBarLane.show(p, Component.text(line));
     }
 
     private void begin(Player p, Ritual r, ExileVials.Vial vial) {

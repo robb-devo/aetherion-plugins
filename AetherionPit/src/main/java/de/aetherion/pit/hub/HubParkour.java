@@ -1,5 +1,7 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.pit.AetherionPit;
 import de.aetherion.pit.hub.fx.HubFx;
@@ -529,7 +531,7 @@ public final class HubParkour implements Listener {
         if (run.bar == null) {
             run.bar = BossBar.bossBar(Component.text("⏱ 0.00 s", NamedTextColor.WHITE), 0f, BossBar.Color.YELLOW,
                     BossBar.Overlay.NOTCHED_6);
-            player.showBossBar(run.bar);
+            HudTop.show(player, run.bar, HudTop.Tier.EVENT);
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, restart ? 1.4f : 1.0f);
         Vfx.ring(center(start, 0f).add(0, 0.1, 0), HubFx.GOLD, 1.4, 14);
@@ -610,7 +612,7 @@ public final class HubParkour implements Listener {
         if (run != null) {
             takeItems(player);
             if (run.bar != null) {
-                player.hideBossBar(run.bar);
+                HudTop.hide(player, run.bar);
             }
         }
     }
@@ -728,7 +730,7 @@ public final class HubParkour implements Listener {
         ride.cloud.addPassenger(player);
         world.playSound(from, Sound.ENTITY_BREEZE_INHALE, 0.8f, 1.3f);
         Vfx.wave(from.clone().add(0, 0.1, 0), HubFx.PALE, 2.0, 14);
-        player.sendActionBar(Component.text(de ? "Eine Wolke bringt dich nach Hause. Schau dich um!"
+        ActionBarLane.show(player, Component.text(de ? "Eine Wolke bringt dich nach Hause. Schau dich um!"
                 : "A cloud takes you home. Have a look around!", GOLD));
         // the way: from here over the given points; ten blocks a second, one step every half second
         List<Vector> pts = wayHome(from.toVector());

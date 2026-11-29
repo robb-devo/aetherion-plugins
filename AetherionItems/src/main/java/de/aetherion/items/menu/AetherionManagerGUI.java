@@ -1,5 +1,6 @@
 package de.aetherion.items.menu;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.progress.ProgressionService;
 import de.aetherion.items.storage.StorageInventory;
@@ -251,25 +252,25 @@ public class AetherionManagerGUI {
         player.openInventory(page);
         if (skillsQuest) {
             startSkillsBlink(player);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "→ Click the blinking Skills tab",
                     net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE
             ));
         } else if (petsQuest) {
             startPetsBlink(player);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "→ Pets tab blinking — open & equip your catch",
                     net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE
             ));
         } else if (craftQuest) {
             startCraftBlink(player);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "→ Green Recipe Book — find Mining Pickaxe (2nd recipe)",
                     net.kyori.adventure.text.format.NamedTextColor.YELLOW
             ));
         } else if (spawnTip) {
             startSpawnsBlink(player);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "→ Spawns tab blinking — set your camp after unlocking",
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
             ));

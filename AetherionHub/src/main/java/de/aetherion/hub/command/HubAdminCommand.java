@@ -1,5 +1,6 @@
 package de.aetherion.hub.command;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.hub.AetherionHub;
 import de.aetherion.hub.item.HomesteadMarker;
 import de.aetherion.hub.model.HubSpawn;
@@ -292,7 +293,7 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
                         java.time.Duration.ofMillis(700)
                 )
         ));
-        player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+        ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                 .deserialize(actionbar == null
                         ? (german ? "§aSuch die grüne Aura — Egon" : "§aLook for the green aura — Egon")
                         : actionbar));

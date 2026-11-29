@@ -1,5 +1,6 @@
 package de.aetherion.items.storage;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -121,10 +122,10 @@ public final class SkillSackMenu {
             paint(holder);
             if (moved > 0) {
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.45f, 1.35f);
-                player.sendActionBar("§aInserted §f" + format(moved) + " §aitem" + (moved == 1 ? "" : "s") + ".");
+                ActionBarLane.show(player, "§aInserted §f" + format(moved) + " §aitem" + (moved == 1 ? "" : "s") + ".");
             } else {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.35f, 0.7f);
-                player.sendActionBar("§7Nothing to insert.");
+                ActionBarLane.show(player, "§7Nothing to insert.");
             }
             return;
         }
@@ -148,7 +149,7 @@ public final class SkillSackMenu {
         int taken = want - notGiven;
         if (taken <= 0) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.35f, 1.0f);
-            player.sendActionBar("§7Inventory full.");
+            ActionBarLane.show(player, "§7Inventory full.");
             return;
         }
         holder.data.add(slot, -taken, holder.tier.capacity());

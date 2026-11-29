@@ -1,6 +1,7 @@
 package de.aetherion.quests.util;
 
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Quest;
@@ -290,7 +291,7 @@ public final class QuestStoryGate {
             return;
         }
         QuestHint.show(player, stop.npcId(), stop.label(), stop.note());
-        player.sendActionBar(Component.text(LangPack.ui(player, stop.tipKey(), stop.tipEnglish()), stop.color()));
+        ActionBarLane.show(player, Component.text(LangPack.ui(player, stop.tipKey(), stop.tipEnglish()), stop.color()));
     }
 
     /**

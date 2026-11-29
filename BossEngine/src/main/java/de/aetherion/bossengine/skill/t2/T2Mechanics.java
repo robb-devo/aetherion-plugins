@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.skill.t2;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.instance.BossInstance;
@@ -111,7 +112,7 @@ public final class T2Mechanics {
         long until = System.currentTimeMillis() + Math.max(40, lifetimeTicks) * 50L;
         for (Player player : nearby(boss, range)) {
             player.getPersistentDataContainer().set(CHARM_SUPPRESS, PersistentDataType.LONG, until);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "§5Off-hand charms parked. Break the totem."
             ));
         }
@@ -119,7 +120,7 @@ public final class T2Mechanics {
         spawnProp(instance, spot, TOTEM, Material.TOTEM_OF_UNDYING, "§eSpawn Totem", lifetimeTicks, () -> {
             for (Player player : nearby(boss, range + 8)) {
                 player.getPersistentDataContainer().remove(CHARM_SUPPRESS);
-                player.sendActionBar(net.kyori.adventure.text.Component.text("§aCharms are back. Barely."));
+                ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§aCharms are back. Barely."));
             }
             Location boom = boss.getLocation();
             de.aetherion.bossengine.fx.ShapeFx.puff(boom, Particle.EXPLOSION_EMITTER, 1, Math.max(0, 0), null);
@@ -156,7 +157,7 @@ public final class T2Mechanics {
             }
             to.normalize().multiply(1.35).setY(0.35);
             player.setVelocity(to);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§5The vacuum wants a word."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5The vacuum wants a word."));
         }
         instance.getPlugin().getServer().getScheduler().runTaskLater(instance.getPlugin(), () -> {
             if (!instance.isAlive()) {
@@ -192,15 +193,15 @@ public final class T2Mechanics {
             Location two = b.getLocation().clone();
             a.teleport(two);
             b.teleport(one);
-            a.sendActionBar(net.kyori.adventure.text.Component.text("§5You are not where you were."));
-            b.sendActionBar(net.kyori.adventure.text.Component.text("§5Seat swap. No refunds."));
+            ActionBarLane.show(a, net.kyori.adventure.text.Component.text("§5You are not where you were."));
+            ActionBarLane.show(b, net.kyori.adventure.text.Component.text("§5Seat swap. No refunds."));
         } else {
             Player tank = players.get(0);
             Location behind = boss.getLocation().clone().add(boss.getLocation().getDirection().multiply(-2.4));
             behind.setYaw(tank.getLocation().getYaw());
             behind.setPitch(tank.getLocation().getPitch());
             tank.teleport(behind);
-            tank.sendActionBar(net.kyori.adventure.text.Component.text("§5Wrong side of the broom."));
+            ActionBarLane.show(tank, net.kyori.adventure.text.Component.text("§5Wrong side of the broom."));
         }
         boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.2f, 0.7f);
     }
@@ -262,7 +263,7 @@ public final class T2Mechanics {
         }
         boss.getWorld().playSound(boss.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 0.6f);
         for (Player player : nearby(boss, 28)) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§cLeft-click the cores. They do not wait."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cLeft-click the cores. They do not wait."));
         }
     }
 
@@ -275,7 +276,7 @@ public final class T2Mechanics {
         Map<UUID, Location> marks = new ConcurrentHashMap<>();
         for (Player player : victims) {
             marks.put(player.getUniqueId(), player.getLocation().clone());
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§8The ground has opinions. Move."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8The ground has opinions. Move."));
         }
         if (boss instanceof Mob mob) {
             mob.setAI(false);
@@ -371,7 +372,7 @@ public final class T2Mechanics {
             }
             player.setVelocity(new Vector(0, 1.35, 0));
             BossHits.peril(player, live, instance.scaleDamage(burrow.launchPower));
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§8The quarry bites back."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8The quarry bites back."));
         }
     }
 
@@ -412,7 +413,7 @@ public final class T2Mechanics {
             return;
         }
         BossHits.hurt(rich, boss, instance.scaleDamage(bonusPower));
-        rich.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(rich, net.kyori.adventure.text.Component.text(
                 "§eThe Wither audited you. Boosters are taxable."
         ));
         de.aetherion.bossengine.fx.ShapeFx.puff(rich.getLocation().add(0, 1.2, 0), Particle.SMOKE, 24, Math.max(0.3, 0.3), null);
@@ -429,7 +430,7 @@ public final class T2Mechanics {
         }
         player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 80, 0, false, true, true));
         player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 80, 0, false, true, true));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "§eInsufficient funds. Skills bounced."
         ));
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.45f, 1.4f);
@@ -492,11 +493,11 @@ public final class T2Mechanics {
         }
         removeProp(clicked);
         if (CORE.equals(kind)) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§aCore defused. The grid sighs."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§aCore defused. The grid sighs."));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.4f);
         } else if (TOTEM.equals(kind)) {
             player.getPersistentDataContainer().remove(CHARM_SUPPRESS);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§aTotem smashed. Charms reboot."));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§aTotem smashed. Charms reboot."));
             player.playSound(player.getLocation(), Sound.ITEM_TOTEM_USE, 0.7f, 1.3f);
             for (Player other : player.getWorld().getPlayers()) {
                 if (other.getLocation().distanceSquared(player.getLocation()) <= 400) {
@@ -757,7 +758,7 @@ public final class T2Mechanics {
         double spread = Math.max(4.0, scatter);
         String bar = ghast ? "§6Ghast fire. The grid is pitching." : "§cThe sky just filed a complaint.";
         for (Player player : nearby(boss, 28)) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text(bar));
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(bar));
         }
         List<Player> prey = nearby(boss, 28);
         for (int i = 0; i < count; i++) {

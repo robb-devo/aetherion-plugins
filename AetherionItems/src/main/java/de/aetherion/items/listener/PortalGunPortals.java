@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 
 import io.papermc.paper.entity.TeleportFlag;
@@ -689,7 +690,7 @@ public final class PortalGunPortals implements Listener {
     }
 
     private static void hint(Player player, String legacy) {
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(legacy));
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(legacy));
     }
 
     private static boolean isPortalGun(ItemStack stack) {

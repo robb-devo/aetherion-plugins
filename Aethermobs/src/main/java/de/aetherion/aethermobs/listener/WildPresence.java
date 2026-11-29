@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.model.PetVariant;
 import de.aetherion.aethermobs.pet.PetDefinition;
@@ -137,7 +138,7 @@ public final class WildPresence implements Listener, Runnable {
         plugin.markPetsDirty(player.getUniqueId());
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1.15f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.35f, 1.6f);
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
                 "§e✦ New sighting §8· §f" + definition.getDisplayName() + " §8· §7Aetherlex updated"
         ));
     }
@@ -164,7 +165,7 @@ public final class WildPresence implements Listener, Runnable {
         boolean shiny = instance.getVariant() == PetVariant.SHINY;
         if (shiny || instance.getRarity().ordinal() >= Rarity.LEGENDARY.ordinal()) {
             player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.9f);
-            player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(
+            ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
                     shiny ? "§e✨ §7Something glimmers nearby…" : "§6✦ §7Something rare stirs nearby…"
             ));
         }

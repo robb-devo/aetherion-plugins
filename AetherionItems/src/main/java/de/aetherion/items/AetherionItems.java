@@ -643,6 +643,8 @@ public class AetherionItems extends JavaPlugin {
         if (healthListener != null) {
             // Hub / Fishing fall back to plain ActionBars until the HUD painter is back.
             de.aetherion.core.api.ActionBarLane.unregister(healthListener.hud());
+            // Cards and the focus element fall back to boss bars (Core's HudTop / HudFocus).
+            de.aetherion.core.api.HudCanvas.unregister(healthListener.hud());
         }
         de.aetherion.items.listener.AshenKatanaListener.shutdown();
         de.aetherion.items.listener.SeraphineGearListener.clearAll();

@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.Score;
 import de.aetherion.bossengine.helios.encounter.HeliosEncounter;
@@ -67,7 +68,7 @@ final class Requiem {
         enc.tempo().bpm(enc.config().bpm("requiem", 120), 0);
         enc.sky().darken(true);
         for (Player p : enc.audience()) {
-            p.sendActionBar(TextUtil.component("&f&oSilence."));
+            ActionBarLane.show(p, TextUtil.component("&f&oSilence."));
         }
     }
 
@@ -184,7 +185,7 @@ final class Requiem {
         enc.camera().flash(1, 6);
         h.exposeHeart(true);
         for (Player p : enc.audience()) {
-            p.sendActionBar(TextUtil.component("&6&lThe heart lies open!"));
+            ActionBarLane.show(p, TextUtil.component("&6&lThe heart lies open!"));
         }
     }
 
@@ -200,7 +201,7 @@ final class Requiem {
             stage = Stage.CHART;
             startBeat = enc.tempo().beat() + 1;
             for (Player p : enc.audience()) {
-                p.sendActionBar(TextUtil.component("&cThe requiem plays again…"));
+                ActionBarLane.show(p, TextUtil.component("&cThe requiem plays again…"));
             }
         }
     }

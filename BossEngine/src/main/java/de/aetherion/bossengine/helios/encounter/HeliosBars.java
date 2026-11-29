@@ -2,6 +2,7 @@ package de.aetherion.bossengine.helios.encounter;
 
 import de.aetherion.bossengine.util.TextUtil;
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 
 import net.kyori.adventure.bossbar.BossBar;
 
@@ -19,14 +20,14 @@ import java.util.UUID;
  * <ul>
  *   <li><b>Act I</b>: one bar, the Herald. 5 % notches; the title carries a marker for each phase gate
  *       (◇ ahead, ◆ passed), so the 50 % mirror phase is visible before it happens.</li>
- *   <li><b>Act II</b>: two stacked bars read as one bigger bar: Helios on top, and a thin "movement"
- *       bar under it that names the current phase (I · Korona …), fills with its progress and turns
- *       into the enrage countdown when that starts.</li>
+ *   <li><b>Act II</b>: Helios on top, and a "movement" line that names the current phase (I · Korona …),
+ *       fills with its progress and turns into the enrage countdown when that starts. The network's HUD keeps one
+ *       bar at the top (Core {@link HudTop}): the movement line is the first card under the compass.</li>
  * </ul>
  *
  * The bars also carry the sky flags ({@code DARKEN_SCREEN}, {@code CREATE_WORLD_FOG}) per phase.
  * The bar fills up on arrival instead of popping in. Look: the main bar wears the boss frame with the act's
- * sigil (crown for the Herald, sun for Helios); the movement bar wears the slim phase frame under it.
+ * sigil (crown for the Herald, sun for Helios); the movement line keeps the phase frame where it is a bar.
  */
 public final class HeliosBars {
 
@@ -64,16 +65,11 @@ public final class HeliosBars {
             for (UUID id : viewers) {
                 Player p = org.bukkit.Bukkit.getPlayer(id);
                 if (p != null) {
-                    p.showBossBar(movement);
+                    HudTop.show(p, movement, HudTop.Tier.DETAIL);
                 }
             }
         } else if (!on && movement != null) {
-            for (UUID id : viewers) {
-                Player p = org.bukkit.Bukkit.getPlayer(id);
-                if (p != null) {
-                    p.hideBossBar(movement);
-                }
-            }
+            HudTop.hideAll(movement);
             movement = null;
         }
     }
@@ -144,9 +140,10 @@ public final class HeliosBars {
             for (Player p : players) {
                 now.add(p.getUniqueId());
                 if (viewers.add(p.getUniqueId())) {
-                    p.showBossBar(main);
+                    // the one bar on top; the phase / enrage line is the first card under the compass
+                    HudTop.show(p, main, HudTop.Tier.BOSS, 10);
                     if (movement != null) {
-                        p.showBossBar(movement);
+                        HudTop.show(p, movement, HudTop.Tier.DETAIL);
                     }
                 }
             }
@@ -160,12 +157,9 @@ public final class HeliosBars {
 
     private void hide(UUID id) {
         viewers.remove(id);
-        Player p = org.bukkit.Bukkit.getPlayer(id);
-        if (p != null) {
-            p.hideBossBar(main);
-            if (movement != null) {
-                p.hideBossBar(movement);
-            }
+        HudTop.hide(id, main);
+        if (movement != null) {
+            HudTop.hide(id, movement);
         }
     }
 

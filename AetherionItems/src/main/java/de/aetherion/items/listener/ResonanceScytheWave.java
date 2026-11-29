@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
 
 import org.bukkit.Color;
@@ -178,7 +179,7 @@ public final class ResonanceScytheWave {
         for (int i = 0; i < 36; i++) {
             world.spawnParticle(Particle.DUST, ring(muzzle, Math.PI * 2 * i / 36, 1.6), 1, 0, 0, 0, 0, shock);
         }
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§3✦ Resonance Wave"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§3✦ Resonance Wave"));
     }
 
     private void travel(int step) {

@@ -1,6 +1,7 @@
 package de.aetherion.foraging.isle;
 
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 
 import net.kyori.adventure.bossbar.BossBar;
 
@@ -155,7 +156,7 @@ public final class GroveCompass {
         BossBar bar = wayBars.computeIfAbsent(player.getUniqueId(), id -> {
             BossBar created = BossBar.bossBar(ForageText.legacy(title), progress, BossBar.Color.GREEN,
                     BossBar.Overlay.PROGRESS);
-            player.showBossBar(created);
+            HudTop.show(player, created, HudTop.Tier.HINT);
             return created;
         });
         bar.name(ForageText.legacy(title));
@@ -168,7 +169,7 @@ public final class GroveCompass {
         }
         BossBar bar = wayBars.remove(player.getUniqueId());
         if (bar != null) {
-            player.hideBossBar(bar);
+            HudTop.hide(player, bar);
         }
     }
 
@@ -267,7 +268,7 @@ public final class GroveCompass {
         if (bar != null) {
             Player player = org.bukkit.Bukkit.getPlayer(id);
             if (player != null) {
-                player.hideBossBar(bar);
+                HudTop.hide(player, bar);
             }
         }
     }

@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.model.PetVariant;
 import de.aetherion.aethermobs.pet.CatchSphere;
@@ -149,11 +150,11 @@ public class PetCatchListener implements Listener {
         }
         Player player = event.getPlayer();
         if (ritual.session.perfect) {
-            player.sendActionBar(legacy("§a✦ Perfect timing"));
+            ActionBarLane.show(player, legacy("§a✦ Perfect timing"));
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.85f);
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.35f, 1.7f);
         } else {
-            player.sendActionBar(legacy("§7Timing locked"));
+            ActionBarLane.show(player, legacy("§7Timing locked"));
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 0.8f);
         }
     }
@@ -228,7 +229,7 @@ public class PetCatchListener implements Listener {
                         NamespacedKey denied = new NamespacedKey(plugin, "catch_denied");
                         if (snowball.getPersistentDataContainer().get(denied, PersistentDataType.BYTE) == null) {
                             snowball.getPersistentDataContainer().set(denied, PersistentDataType.BYTE, (byte) 1);
-                            player.sendActionBar(legacy("§7This catch isn't yours."));
+                            ActionBarLane.show(player, legacy("§7This catch isn't yours."));
                             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.45f, 0.55f);
                         }
                         continue;
@@ -313,7 +314,7 @@ public class PetCatchListener implements Listener {
                         "§7That's someone's companion. Your sphere bounced back.",
                         "§7Das ist ein Begleiter. Deine Sphäre ist zurückgeprallt.");
         player.sendMessage(legacy(line));
-        player.sendActionBar(legacy(de.aetherion.core.exile.Say.t(player,
+        ActionBarLane.show(player, legacy(de.aetherion.core.exile.Say.t(player,
                 "§7Sphere returned · catch §fwild§7 pets", "§7Sphäre zurück · fang §fwilde§7 Pets")));
     }
 
@@ -593,7 +594,7 @@ public class PetCatchListener implements Listener {
             for (int i = 0; i < SHAKES_TO_CATCH; i++) {
                 dots.append(i <= index ? "§d● " : "§8○ ");
             }
-            player.sendActionBar(legacy(dots.toString().trim()));
+            ActionBarLane.show(player, legacy(dots.toString().trim()));
         }
 
         /** Roll once, when the window closes — exactly as before. */
@@ -735,7 +736,7 @@ public class PetCatchListener implements Listener {
                 && Math.random() * 100.0 < FLEE_CHANCE;
 
         String name = getRarityColor(petInstance.getRarity()) + petInstance.getDefinition().getDisplayName();
-        player.sendActionBar(legacy("§c✦ Broke free"));
+        ActionBarLane.show(player, legacy("§c✦ Broke free"));
         // where misses are forgiven (the tutorial isle) the sphere comes back after the burst
         if (ritual.sphere != null && !ritual.sphere.isInfinite()) {
             de.aetherion.aethermobs.pet.ForgivingWorlds.giveBack(plugin, plugin.getBetaSphereManager(), player,

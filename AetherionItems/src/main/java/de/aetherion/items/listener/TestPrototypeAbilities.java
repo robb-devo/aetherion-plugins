@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.world.TestArenaGuard;
@@ -297,7 +298,7 @@ final class TestPrototypeAbilities implements Listener {
     }
 
     void castSonic(Player player, double weaponDamage) {
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§3Resonance Wave"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§3Resonance Wave"));
         ResonanceScytheWave.cast(plugin, player, weaponDamage);
     }
 
@@ -332,7 +333,7 @@ final class TestPrototypeAbilities implements Listener {
         world.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.5f);
         world.playSound(player.getLocation(), Sound.ENTITY_BREEZE_SLIDE, 0.55f, 1.3f);
         world.playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 0.35f, 1.9f);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§f✦ Dash"));
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§f✦ Dash"));
         // The show: a cut in the air where you left, a silver afterimage along the dash, a spark where you land.
         de.aetherion.core.api.Vfx.slash(player.getEyeLocation(), DASH_SILVER, 1.5, (float) (Math.random() * 40 - 20));
         de.aetherion.core.api.Vfx.ring(player.getLocation().add(0, 0.05, 0), DASH_CYAN, 0.9, 8);

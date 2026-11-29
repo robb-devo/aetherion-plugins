@@ -1,5 +1,6 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.manager.QuestManager;
@@ -133,7 +134,7 @@ public final class HarbourOnboardingGate implements Listener {
         player.setFallDistance(0f);
         player.teleport(harbour);
         player.sendMessage(LangPack.ui(player, "gate_rescue_chat", "§7Easy — back on the pier. Talk to §eEgon §7first."));
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 LangPack.ui(player, "gate_pier_action", "→ Talk to Egon"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
         ));
@@ -312,7 +313,7 @@ public final class HarbourOnboardingGate implements Listener {
         }
         lastHint.put(id, now);
         player.sendMessage(chat);
-        player.sendActionBar(net.kyori.adventure.text.Component.text(
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 action,
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
         ));

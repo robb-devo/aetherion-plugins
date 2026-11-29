@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.loot;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.TextUtil;
 
 import org.bukkit.Bukkit;
@@ -428,14 +429,14 @@ public final class WorldEaterBonusChest {
 
     private void claim(Player player) {
         if (phase != Phase.READY) {
-            player.sendActionBar(TextUtil.component(phase == Phase.UNLOADING
+            ActionBarLane.show(player, TextUtil.component(phase == Phase.UNLOADING
                     ? "&7The vault is closing."
                     : "&7The vault is still generating…"));
             return;
         }
         List<ItemStack> share = unclaimed.remove(player.getUniqueId());
         if (share == null) {
-            player.sendActionBar(TextUtil.component(claimed.contains(player.getUniqueId())
+            ActionBarLane.show(player, TextUtil.component(claimed.contains(player.getUniqueId())
                     ? "&7You already took your share."
                     : "&7The vault holds nothing for you."));
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.BLOCKS, 0.8f, 0.5f);
@@ -812,7 +813,7 @@ public final class WorldEaterBonusChest {
     private void actionBar(String text) {
         for (Player p : world.getPlayers()) {
             if (p.getLocation().distanceSquared(anchor) < 80 * 80) {
-                p.sendActionBar(TextUtil.component(text));
+                ActionBarLane.show(p, TextUtil.component(text));
             }
         }
     }

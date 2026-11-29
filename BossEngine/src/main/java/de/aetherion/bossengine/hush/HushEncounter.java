@@ -10,7 +10,9 @@ import de.aetherion.bossengine.helios.world.ArenaSlots;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.util.BossTitlesDe;
 import de.aetherion.bossengine.util.TextUtil;
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 
 import net.kyori.adventure.bossbar.BossBar;
 
@@ -429,7 +431,7 @@ final class HushEncounter {
             }
             if (m.dread >= 100.0 && !cinematic) {
                 m.dread = 60.0;
-                p.sendActionBar(TextUtil.component(HushText.FOUND_YOU.of(p)));
+                ActionBarLane.show(p, TextUtil.component(HushText.FOUND_YOU.of(p)));
                 p.playSound(p.getLocation(), Sound.ENTITY_WARDEN_NEARBY_CLOSER, SoundCategory.HOSTILE, 1f, 0.7f);
                 world.spawnParticle(Particle.SCULK_SOUL, p.getLocation().add(0, 1, 0), 12, 0.4, 0.6, 0.4, 0.02);
                 hit(p, cfg.d("dread.power", 45.0), "dread", 30, null, false);
@@ -476,7 +478,8 @@ final class HushEncounter {
             if (bar == null) {
                 bar = BossBar.bossBar(TextUtil.component(""), 0f, BossBar.Color.PURPLE, BossBar.Overlay.NOTCHED_10);
                 dreadBars.put(p.getUniqueId(), bar);
-                p.showBossBar(bar);
+                // the boss's own bar keeps the top; dread is the first card under the compass
+                HudTop.show(p, bar, HudTop.Tier.DETAIL, 5);
             }
             bar.progress((float) Math.max(0.0, Math.min(1.0, m.dread / 100.0)));
             bar.color(m.dread >= 60.0 ? BossBar.Color.RED : BossBar.Color.PURPLE);
@@ -486,9 +489,8 @@ final class HushEncounter {
 
     private void hideDread(UUID id) {
         BossBar bar = dreadBars.remove(id);
-        Player p = Bukkit.getPlayer(id);
-        if (bar != null && p != null) {
-            p.hideBossBar(bar);
+        if (bar != null) {
+            HudTop.hide(id, bar);
         }
     }
 
@@ -776,6 +778,9 @@ final class HushEncounter {
                     module.markCooldown(p);
                 }
             }
+        }
+        for (UUID id : new ArrayList<>(dreadBars.keySet())) {
+            hideDread(id);
         }
         dreadBars.clear();
         module.slots().set(slot, ArenaSlots.State.RESTORING);

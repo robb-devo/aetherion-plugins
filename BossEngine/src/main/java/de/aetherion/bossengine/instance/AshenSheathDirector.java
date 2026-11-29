@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.util.TextUtil;
 
@@ -716,7 +717,7 @@ final class AshenSheathDirector {
                 slashArc(entity, near.getLocation(), BLOOD);
                 BossHits.hurt(near, entity, powerForPhase(36, 42, 50));
                 world.playSound(near.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.1f, 0.55f);
-                near.sendActionBar(TextUtil.component("&cCaught in the ring. &7Leave it before the white flash."));
+                ActionBarLane.show(near, TextUtil.component("&cCaught in the ring. &7Leave it before the white flash."));
             } else {
                 world.playSound(at, Sound.BLOCK_FIRE_EXTINGUISH, 0.7f, 1.4f);
             }
@@ -854,7 +855,7 @@ final class AshenSheathDirector {
                     tether(ghost.origin.clone().add(0, 1.4, 0), locked.getLocation().add(0, 1.0, 0), charge, inReach);
                 }
                 if (ghost.tick % 4 == 0) {
-                    locked.sendActionBar(TextUtil.component(inReach
+                    ActionBarLane.show(locked, TextUtil.component(inReach
                             ? "&d☍ SHADOW LOCKED &8| &fget 8 blocks away from it"
                             : "&7☍ Shadow locked &8| &aout of reach"));
                 }
@@ -978,7 +979,7 @@ final class AshenSheathDirector {
                 }
                 crescent.struck.add(player.getUniqueId());
                 BossHits.hurt(player, entity, powerForPhase(26, 32, 38));
-                player.sendActionBar(TextUtil.component("&dMoon cut"));
+                ActionBarLane.show(player, TextUtil.component("&dMoon cut"));
             }
             if (crescent.travel >= 13.5) {
                 retireCrescent(crescent);
@@ -1055,11 +1056,11 @@ final class AshenSheathDirector {
                     continue;
                 }
                 BossHits.hurt(player, entity, 14.0);
-                player.sendActionBar(TextUtil.component("&c✖ OUTSIDE THE HONOR CIRCLE &8| &fstep back inside"));
+                ActionBarLane.show(player, TextUtil.component("&c✖ OUTSIDE THE HONOR CIRCLE &8| &fstep back inside"));
                 continue;
             }
             if (honorTicks % 10 == 0) {
-                player.sendActionBar(TextUtil.component("&d◯ HONOR CIRCLE &8| &f"
+                ActionBarLane.show(player, TextUtil.component("&d◯ HONOR CIRCLE &8| &f"
                         + (closing ? "almost over" : "hold the ring") + " &8| " + meter(honorTicks, 180, "&d")));
             }
         }
@@ -2508,7 +2509,7 @@ final class AshenSheathDirector {
         double r2 = range * range;
         for (Player player : entity.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(entity.getLocation()) <= r2) {
-                player.sendActionBar(TextUtil.component(message));
+                ActionBarLane.show(player, TextUtil.component(message));
             }
         }
     }

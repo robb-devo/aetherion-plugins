@@ -1,5 +1,6 @@
 package de.aetherion.quests.lang;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.manager.QuestManager;
@@ -175,7 +176,7 @@ public final class LangMenu implements Listener {
             QuestProgressDisplay.showProgress(player, qm);
         }
         if (forced) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     code.german() ? "Willkommen · Sprache gespeichert" : "Welcome · language saved",
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
             ));

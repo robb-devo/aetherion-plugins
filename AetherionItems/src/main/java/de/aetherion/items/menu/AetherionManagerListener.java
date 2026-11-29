@@ -1,5 +1,6 @@
 package de.aetherion.items.menu;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.listener.LoadoutListener;
@@ -605,7 +606,7 @@ public class AetherionManagerListener implements Listener {
         if (player == null || hint == null || hint.isBlank()) {
             return;
         }
-        player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+        ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                 .deserialize(hint));
         player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.5f, 0.8f);
     }

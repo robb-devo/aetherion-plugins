@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.skill.impl;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.skill.AbstractBossSkill;
 import de.aetherion.bossengine.skill.SkillContext;
 import de.aetherion.bossengine.util.TextUtil;
@@ -27,13 +28,13 @@ public class ActionBarSkill extends AbstractBossSkill {
         String rendered = context.getInstance().replacePlaceholders(message);
 
         if (context.getRelatedPlayer() != null) {
-            context.getRelatedPlayer().sendActionBar(TextUtil.component(rendered));
+            ActionBarLane.show(context.getRelatedPlayer(), TextUtil.component(rendered));
             return;
         }
 
         for (Player player : context.getEntity().getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(context.getEntity().getLocation()) <= radius * radius) {
-                player.sendActionBar(TextUtil.component(rendered));
+                ActionBarLane.show(player, TextUtil.component(rendered));
             }
         }
     }

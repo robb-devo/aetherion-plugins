@@ -1,5 +1,6 @@
 package de.aetherion.hub.prop;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.hub.island.FaweIslandPaste;
 
 import org.bukkit.Bukkit;
@@ -68,14 +69,14 @@ public final class PropWandListener implements Listener {
         if (left && player.isSneaking()) {
             wand.cycleRotate(item);
             int rot = wand.rotateOverride(item);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "§7Rotate: " + (rot < 0 ? "§aauto (face look)" : "§e" + rot + "°")));
             return;
         }
         if (left) {
             wand.cycle(item, 1);
             PropCatalog.Prop prop = wand.selected(item);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "§6Prop §f" + prop.display() + " §8· §7" + prop.zone()));
             return;
         }
