@@ -804,6 +804,8 @@ names:
   - {en: "Severance, the Saint's Needle", de: "Severance, Nadel der Heiligen"}
   - {en: "Portal Gun", de: "Portalkanone"}
   - {en: "Grappling Hook", de: "Enterhaken"}
+  - {en: "Borderland Silk", de: "Grenzland-Seide"}
+  - {en: "Raider's Barb", de: "Plünderer-Widerhaken"}
   - {en: "Skyreaver Spools", de: "Skyreaver-Spulen"}
 name_patterns:
   - {en: "Upgrade Stone {0}", de: "Aufwertungsstein {0}"}
@@ -1156,6 +1158,14 @@ text:
   - {en: "§7Pulled all the way to the point.", de: "§7Zieht dich ganz bis zum Punkt."}
   - {en: "§eSneak: §7cancel mid-pull.", de: "§eSchleichen: §7Zug abbrechen."}
   - {en: "§8Long range · soft landing.", de: "§8Große Reichweite · weiche Landung."}
+  - {en: "§7Spun by the spiders of the Borderlands.", de: "§7Gesponnen von den Spinnen der Borderlands."}
+  - {en: "§7Thin as a hair, holds a grown climber.", de: "§7Dünn wie ein Haar, hält einen ganzen Kletterer."}
+  - {en: "§8Material · Borderlands spiders", de: "§8Material · Spinnen der Borderlands"}
+  - {en: "§8Grappling Hook line", de: "§8Leine für den Enterhaken"}
+  - {en: "§7Pried off a Borderlands raider.", de: "§7Einem Plünderer der Borderlands abgenommen."}
+  - {en: "§7Rusty, barbed, still bites into stone.", de: "§7Rostig, mit Widerhaken, beißt sich noch in Stein."}
+  - {en: "§8Material · Borderlands raiders", de: "§8Material · Plünderer der Borderlands"}
+  - {en: "§8Grappling Hook head", de: "§8Kopf für den Enterhaken"}
   - {en: "§c✦ Swing Cable", de: "§c✦ Schwungseil"}
   - {en: "§eLeft-click §7a surface: latch the claw.", de: "§eLinksklick §7auf eine Fläche: Kralle einhaken."}
   - {en: "§eRight-click §7: gas boost where you look.", de: "§eRechtsklick §7: Gas-Boost in Blickrichtung."}

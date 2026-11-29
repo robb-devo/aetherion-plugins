@@ -303,14 +303,17 @@ public class RecipeRegistry {
                 createMixedIngredients('L', new ItemStack(Material.LEATHER), 'S', new ItemStack(Material.STRING)));
 
         // Movement gear: the spools stay late (membranes + pearls). The hook is earned in the world (2026-11-29):
-        // iron from the Mines (Mining Pickaxe 2), string and eyes from the Borderlands spiders (spiders only spawn in
-        // combat zones). The recipe shows up once the Borderlands are discovered.
+        // iron from the Mines (Mining Pickaxe 2), the line and the head from the Borderlands only: Borderland Silk
+        // from its spiders, a Raider's Barb from its pillagers and vindicators (world/BorderlandsSalvage). Cinder ties
+        // the first one (Quests HookChain); the recipe shows up once the Borderlands are discovered, for more.
         Map<Character, ItemStack> hook = new LinkedHashMap<>();
+        hook.put('B', customItem.createRaiderBarb());
         hook.put('I', new ItemStack(Material.IRON_INGOT, 12));
-        hook.put('E', new ItemStack(Material.SPIDER_EYE, 3));
-        hook.put('S', new ItemStack(Material.STRING, 16));
+        ItemStack silk = customItem.createBorderlandSilk();
+        silk.setAmount(6);
+        hook.put('S', silk);
         registerSimple("grappling_hook", RecipeCategory.COMBAT, customItem.createGrapplingHook(), Rarity.RARE,
-                List.of("  I", " E ", "S  "),
+                List.of("  B", " I ", "S  "),
                 hook,
                 new HubSpawnUnlockRequirement("borderlands", "Discover the Borderlands"));
         registerSimple("skyreaver_spools", RecipeCategory.COMBAT, customItem.createSkyreaverSpools(), Rarity.EPIC,

@@ -208,6 +208,7 @@ ui:
     farmer: "Farmer"
     surveyor: "Surveyor · Blaupausen"
     stable: "Stall · Clucksworth"
+    cinder: "Cinder · Borderlands"
     temper_shoes: "Temper · Hufeisen"
     vex: "Sergeant Vex · Borderlands"
   hint_note:
@@ -1615,6 +1616,15 @@ talk:
     done: "Das ist der Ritus, {player}. Mit einer neuen Phiole rufst du jeden der vier Bosse wieder."
     done_crypt: "Stärkere warten in der §5Crypt§f, den Höhlen unter den Borderlands. Die Monster dort lassen Crypt-Phiolen fallen. Der §6Proctor§f im Kolosseum zeigt dir, was du damit machst."
     done_gear: "Aber nicht in dieser Ausrüstung. Hol dir erst bessere Rüstung. Die Crypt schlägt viel härter zu."
+  ash_scout:
+    # The first Grappling Hook (listener/HookChain.java)
+    hook_intro: "Mauern halten Soldaten auf. Späher klettern. Ich gehe mit meinem eigenen Haken die Klippen hoch."
+    hook_offer: "Ich kann dir einen knüpfen. Sechs §fGrenzland-Seide§f von den Spinnen hier draußen, einen §6Plünderer-Widerhaken§f von einem Plünderer oder Diener und zwölf Eisen für den Schaft."
+    hook_where: "Spinnen und Plünderer geben das nur hier draußen in den Borderlands her. Überall sonst ist es bloß Faden."
+    hook_missing: "Noch nicht. Bring den Rest, dann knüpfe ich ihn, während du zusiehst."
+    hook_tie: "Halt den Widerhaken. Nein, das andere Ende. Die Seide um den Schaft, drei Knoten, dann hält er alles."
+    hook_done: "So. Rechtsklick auf eine Kante, und er zieht dich hoch. Schleichen, und er lässt los."
+    hook_more: "Verlierst du ihn, kennt das Rezeptbuch jetzt meinen Knoten. Gleiche Seide, gleicher Widerhaken, gleiches Eisen."
   vex:
     combat_stamp: "Jetzt §dMiss Ledgers§f Stempel. §e/capital§f — den Teleport hast du."
     combat_kit: "Vor dem Ödland: ein Combat-Talent in einen Talent-Platz, Schadens-Booster an die Klinge."
@@ -1640,7 +1650,7 @@ talk:
     ten_down: "Zehn erledigt, {player}. Stahl abgeheftet. Du bist weniger ein Risiko."
     tip_fallback: "§7Kleiner Tipp — Combat-Set und Booster aufrüsten, bevor's ins härtere Ödland geht."
     rite_fallback: "Loser Faden — §cRite Warden§f im Ödland, für Bosse. Oder nicht. Die Karte gehört dir."
-    gear_tip: "Die Spinnen hier draußen lassen Faden und Augen fallen. Dazu Eisen aus den Minen, und das Rezeptbuch macht dir einen §eGrappling Hook§f daraus."
+    cinder_tip: "§eCinder§f, unsere Späherin, klettert dahin, wo mein Trupp nicht hinkommt. Frag sie nach ihrem Haken. Sie knüpft dir einen aus dem, was das Ödland fallen lässt."
     rite_hint: "Optional als Nächstes — §cRite Warden§f. Borderlands-Bosse, Pulveraltar. Kein Papierkram von mir."
     death_up: "Wieder in der Senkrechten."
     death_care: "Vier §8Coal Booster§7. Quittung schreib ich nicht. Setz sie am Amboss ein — oder friss wieder Dreck."

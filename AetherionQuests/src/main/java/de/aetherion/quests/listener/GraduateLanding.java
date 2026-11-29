@@ -44,6 +44,7 @@ public final class GraduateLanding implements Listener {
 
     private final AetherionQuests plugin;
     private final QuestManager questManager;
+    private final java.util.Map<java.util.UUID, Integer> waits = new java.util.concurrent.ConcurrentHashMap<>();
 
     public GraduateLanding(AetherionQuests plugin, QuestManager questManager) {
         this.plugin = plugin;
@@ -58,8 +59,17 @@ public final class GraduateLanding implements Listener {
 
     private void settle(Player player) {
         if (player == null || !player.isOnline() || questManager == null || plugin.getPlayerQuestStorage() == null) {
+            if (player != null) {
+                waits.remove(player.getUniqueId());
+            }
             return;
         }
+        // the arrival film runs (the player is the camera): the arrow waits until it is over
+        if (player.getGameMode() == org.bukkit.GameMode.SPECTATOR && waits.merge(player.getUniqueId(), 1, Integer::sum) <= 20) {
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> settle(player), 40L);
+            return;
+        }
+        waits.remove(player.getUniqueId());
         try {
             dropRetired(player);
             if (!QuestStoryGate.tutorialDone(player, questManager)) {

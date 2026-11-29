@@ -20,7 +20,7 @@ import java.util.UUID;
  */
 final class TutorialCommand implements TabExecutor {
 
-    private static final List<String> STAFF = List.of("status", "step", "next", "reset", "skip", "tp", "marks", "boss", "visit", "poke", "free");
+    private static final List<String> STAFF = List.of("status", "step", "next", "reset", "skip", "tp", "marks", "boss", "visit", "poke", "free", "ferry");
 
     private final TutorialPlugin plugin;
 
@@ -94,6 +94,9 @@ final class TutorialCommand implements TabExecutor {
         Isle isle = plugin.isle();
         if (sub.equals("visit")) {
             return ticket(sender, args);
+        }
+        if (sub.equals("ferry")) {
+            return ferry(sender, args);
         }
         if (isle == null) {
             sender.sendMessage("§eMorningbell: role §f" + plugin.role() + "§e on §f" + plugin.here()
@@ -225,6 +228,27 @@ final class TutorialCommand implements TabExecutor {
         return sender instanceof Player player ? player : null;
     }
 
+    /**
+     * Staff on the main world: plays the arrival film (the cog sails into Anker Harbour) for a player, as a graduate
+     * sees it, without touching any ticket or quest. It ends on the quay like the real one.
+     */
+    private boolean ferry(CommandSender sender, String[] args) {
+        de.aetherion.tutorial.main.FerryArrival ferry = plugin.ferry();
+        if (ferry == null || !ferry.enabled()) {
+            sender.sendMessage("§cThe arrival film plays on the main world only (role here: " + plugin.role() + ").");
+            return true;
+        }
+        Player target = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : (sender instanceof Player self ? self : null);
+        if (target == null) {
+            sender.sendMessage("§cUsage: /morningbell ferry [player] (online on this server)");
+            return true;
+        }
+        sender.sendMessage("§eArrival film for §f" + target.getName() + "§e: about 17 s, it ends on the harbour quay.");
+        ferry.play(target, () -> {
+        });
+        return true;
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
@@ -243,6 +267,13 @@ final class TutorialCommand implements TabExecutor {
             for (String sub : STAFF) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     out.add(sub);
+                }
+            }
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("ferry")) {
+            String prefix = args[1].toLowerCase(Locale.ROOT);
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (online.getName().toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                    out.add(online.getName());
                 }
             }
         } else if (args.length == 2 && plugin.isle() != null) {
