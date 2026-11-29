@@ -231,12 +231,13 @@ public final class HubEvents implements Listener {
 
     /**
      * An elven ship sails an arc around the west of the island, right through the sunset the spawn looks into.
-     * Since 2026-11-29 a good deal closer and lower (Robb: "more wow"): the same four displays, updated twice a
-     * second with interpolation, so the cost stays what it was.
+     * Since 2026-11-29 bigger, a little closer and higher (Robb: "more wow"): from the spawn it now sails at about
+     * 23 to 29 degrees above the horizon, clear of the cherry trees (lower it hid behind them). The same four
+     * displays, updated twice a second with interpolation, so the cost stays what it was.
      */
     private final class SkyShip implements SkyEvent {
-        private static final float S = 11.0f;
-        private static final double RADIUS = 72;
+        private static final float S = 13.0f;
+        private static final double RADIUS = 68;
         private static final int LIFE = 20 * 84;
         private final double a0;
         private final double a1;
@@ -257,7 +258,7 @@ public final class HubEvents implements Listener {
         private Vector at(double u) {
             double a = a0 + (a1 - a0) * u;
             double r = RADIUS + 8 * Math.sin(Math.PI * u);
-            return new Vector(centre.getX() + Math.cos(a) * r, centre.getY() + 22 + 6 * Math.sin(Math.PI * u) + 0.8 * Math.sin(u * 40),
+            return new Vector(centre.getX() + Math.cos(a) * r, centre.getY() + 40 + 6 * Math.sin(Math.PI * u) + 0.8 * Math.sin(u * 40),
                     centre.getZ() + Math.sin(a) * r);
         }
 

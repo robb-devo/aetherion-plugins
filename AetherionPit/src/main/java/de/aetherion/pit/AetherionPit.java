@@ -401,4 +401,8 @@ public final class AetherionPit extends JavaPlugin {
     public HubSeats seats() {
         return seats;
     }
+
+    public de.aetherion.pit.hub.HubGreeter greeter() {
+        return greeter;
+    }
 }

@@ -147,6 +147,8 @@ public final class HubGreeter implements Listener {
                 if (shipped.isString("value") && shipped.isString("signature")) {
                     loaded.set("value", shipped.getString("value"));
                     loaded.set("signature", shipped.getString("signature"));
+                    // the pixels it was signed for: a repainted skin drops the shipped signature (extractSkin)
+                    loaded.set("png", shipped.getString("png"));
                 }
             }
         } catch (IOException ignored) {
@@ -404,7 +406,8 @@ public final class HubGreeter implements Listener {
         }
     }
 
-    private void clicked(Player player) {
+    /** A click on Wendell (FancyNpcs, or the test rig's {@code /pit hubtest <player> greeter}). */
+    public void clicked(Player player) {
         if (!player.isOnline() || seat == null) {
             return;
         }
@@ -459,7 +462,7 @@ public final class HubGreeter implements Listener {
             progress.put(player.getUniqueId(), index);
         }
         if (talk.panel == null || !talk.panel.valid()) {
-            talk.panel = HubPanel.open(plugin, player, bubbleSpot(), lines(player, talk), NAME, 0.5f);
+            talk.panel = HubPanel.open(plugin, player, bubbleSpot(), lines(player, talk), NAME, 0.62f);
         } else {
             render(player, talk);
             talk.panel.nudge();
