@@ -70,7 +70,15 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 18:25 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 19:45 CET)
+
+**DEV wipe resets Morningbell + Robb's data to zero, 2026-11-29 19:43-19:46 CET (`main` `6afe25e6`, section "DEV
+wipe resets Morningbell"):** Items `118ff5f9` on the six mmo backends (Core stays `1a534949` everywhere, hub without
+Items). All seven stopped once, empty for a minute, boots clean (only the known Essentials, FancyNpcs and quest NPC
+lines). Robb's own data (one UUID) wiped while they were down, no backup (his call): 40 files, his entries out of 13
+multi-player YAMLs, nothing named after him left; ranks, LuckPerms, TAB, configs and the QA account QaTut01
+untouched. Scripts `aetherion-ops` `staging/wipe-20261129-1945` (`wipe.py plan|apply|verify <uuid>`), old Items jars in
+`backups/wipe-20261129-1945`, `rollback.sh` (jars only).
 
 **The first Grappling Hook from the Borderlands, 2026-11-29 18:20-18:25 CET (`main` `602d724e`, section "The first
 Grappling Hook from the Borderlands"):** 20 jar swaps on the six mmo backends (hub and Pit untouched), each empty for
