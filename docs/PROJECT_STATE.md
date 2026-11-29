@@ -70,7 +70,14 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 19:45 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 20:16 CET)
+
+**Served pack without the old Catch Sphere CIT rules, 2026-11-29 20:16 CET (`main` `7e1d21d9`, PR #204):** pack
+`ba0fc3c8` (sha1) built from the live `d4a9efd2` with `build_served_pack.py`; only the eight
+`catch_sphere_*.properties` (citresewn/ and optifine/) are gone, nothing else changed. No jar, no restart. Backup and
+the way back: `aetherion-ops` `backups/pack-cit-20261129/README.txt`. Seen on the way, not touched: two Velocity
+processes run (the one from 11-27 holds the player port and logs into a deleted file; today's 13:50 one failed to
+bind and keeps writing latest.log), so the Helm gateway flips between connected and unreachable.
 
 **DEV wipe resets Morningbell + Robb's data to zero, 2026-11-29 19:43-19:46 CET (`main` `6afe25e6`, section "DEV
 wipe resets Morningbell"):** Items `118ff5f9` on the six mmo backends (Core stays `1a534949` everywhere, hub without
