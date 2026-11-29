@@ -19,7 +19,7 @@ the private `aetherion-ops/` folder on Robb's PC (`docs/OPUS_SESSION_BIBLE.md`,
 
 ## What this is
 
-Minecraft MMORPG network "Aetherion" on Paper 1.21.1 behind a Velocity proxy.
+Minecraft MMORPG network "Lullvane" (called "Aetherion" until 2026-11-29; the code, the plugins and the lore keep that name) on Paper 1.21.1 behind a Velocity proxy.
 17 Maven modules in the root reactor (one plugin each), SamuraiBoss and the Velocity plugin AetherionProxy with their
 own poms, and AetherionHelm (staff panel, own builds): ~506k lines of Java, 8 unit test classes.
 CI (`.github/workflows/compile.yml`) compiles the reactor, AetherionProxy and SamuraiBoss and runs the Core, Farming and
@@ -66,7 +66,20 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 13:30 CET)
+## Live plugin builds (sha256 prefix, 2026-11-29 13:35 CET)
+
+**Lullvane launch + full wipe, 2026-11-29 13:35 CET (`main` `12f0bb64`, all seven backends, one restart):** the
+network is called **Lullvane** for players (Aetherion stays the king, the lore and every internal name: packages,
+plugin names, commands, the Manager, the level). Core `8d2ab95c` on all seven, Items `8afd6bbd` on the six mmo
+backends, Mining `244a7ad1` on mmo-r/c/m/t, Pit `1351d0a7` on the hub; served pack `1029d9d6` (only the hub emblem
+glyph is new: the L, the dragon and the ring from the logo). Live files patched, not replaced: TAB header, layout and
+sidebar title animation on all seven, the hub signpost, the proxy MOTD, `server-icon.png` and the pack prompt. Every
+player's progress was wiped (Robb's too, he asked for it): vanilla player files, all plugin player stores, islands
+(both island worlds made new), shared transfer/ledger/tutorial tickets/badges. Ranks stayed (player-ranks.yml,
+LuckPerms, TAB), so did ops, bans, NPCs and chest spots. Scripts, backup and rollback: `aetherion-ops`
+`staging/lullvane-20261129-1333` and `backups/lullvane-20261129-1333` (`rollback.sh --name | --data | --all`).
+Domain: play.lullvane.com is meant to point at the same host as play.donnernet.de (DNS only, no SRV); both names
+route the same (no forced hosts).
 
 **Hub sky round, 2026-11-29 13:30 CET (`main` `360edff2`, hub only):** Pit `85822f15` on the hub (one restart, empty
 for a minute, boot clean), served pack `36bc093b` (10 new files, 11 changed, all under `item/hub` plus the
