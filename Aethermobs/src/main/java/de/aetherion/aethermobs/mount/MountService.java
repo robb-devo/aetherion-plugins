@@ -331,7 +331,9 @@ public final class MountService implements Listener, Runnable {
             return true;
         }
         String w = world.toLowerCase(java.util.Locale.ROOT);
-        if (w.equals("morningbell") || w.startsWith("dungeon") || w.contains("_dungeon")) {
+        // the tutorial isle, the dungeon floors (aedun_*) and the instanced boss arenas
+        if (w.equals("morningbell") || w.startsWith("aedun_") || w.startsWith("dungeon") || w.contains("_dungeon")
+                || w.equals("helios_requiem") || w.equals("world_eater") || w.equals("ashen_void")) {
             return true;
         }
         return plugin.getConfig().getStringList("mounts.blocked-worlds").contains(world);

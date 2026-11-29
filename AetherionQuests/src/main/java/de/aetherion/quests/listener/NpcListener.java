@@ -278,6 +278,10 @@ public class NpcListener implements Listener {
             if ("farmer".equalsIgnoreCase(npc.getId()) && MountChain.stable(player, npc)) {
                 return;
             }
+            // Cinder ties the first Grappling Hook from Borderlands silk, a raider's barb and iron.
+            if ("ash_scout".equalsIgnoreCase(npc.getId()) && HookChain.cinder(player, npc)) {
+                return;
+            }
             // Farmer (wheat errand retired 2026-11-29): after orientation he points at Harlow and the Farming Isle.
             if ("farmer".equalsIgnoreCase(npc.getId())
                     && de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)) {
@@ -1319,12 +1323,20 @@ public class NpcListener implements Listener {
             if (!player.isOnline()) {
                 return;
             }
-            npcSay(player, npc,
-                    de.aetherion.quests.lang.LangPack.say(player, "vex.gear_tip", "Spiders out here leave string and eyes. Add iron from the Mines and the Recipe Book makes you a §eGrappling Hook§f."));
+            if (HookChain.cinderNext(player)) {
+                npcSay(player, npc,
+                        de.aetherion.quests.lang.LangPack.say(player, "vex.cinder_tip", "§eCinder§f, our scout, climbs where my squad can't. Ask her about her hook. She ties you one from what the waste drops."));
+            }
         }, 40L);
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) {
+                return;
+            }
+            if (HookChain.cinderNext(player)) {
+                // the hook first (Cinder, a few steps from here), the bosses after
+                de.aetherion.quests.ui.QuestHint.show(player, "ash_scout",
+                        de.aetherion.quests.lang.LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
                 return;
             }
             npcSay(player, npc,

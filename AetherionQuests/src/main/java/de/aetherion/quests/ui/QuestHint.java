@@ -283,6 +283,8 @@ public final class QuestHint {
                     && !de.aetherion.quests.util.QuestStoryGate.graduated(player, questManager));
             // The Farmer keeps the stable: his arrow holds while the horseshoes wait to become the first horse.
             case "farmer" -> de.aetherion.quests.listener.MountChain.stableNext(player);
+            // Cinder: her arrow holds until she has tied the first Grappling Hook.
+            case "ash_scout" -> de.aetherion.quests.listener.HookChain.cinderNext(player);
             case "lark" -> stillNeeds(questManager, player, "pocket_zoo");
             case "vex" -> stillNeeds(questManager, player, "lesson_steel");
             case "rite_keeper" -> stillNeeds(questManager, player, "border_rites");

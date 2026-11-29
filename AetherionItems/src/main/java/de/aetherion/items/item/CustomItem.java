@@ -8458,6 +8458,48 @@ public class CustomItem {
         return item;
     }
 
+    /** Hook line: spiders killed in the Borderlands drop it (world/BorderlandsSalvage). Stacks. */
+    public ItemStack createBorderlandSilk() {
+        ItemStack item = new ItemStack(Material.STRING);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            setItemId(meta, "borderland_silk");
+            applyItemData(meta, Rarity.UNCOMMON, new ItemStats());
+            meta.setDisplayName("§fBorderland Silk");
+            meta.setLore(List.of(
+                    "§7Spun by the spiders of the Borderlands.",
+                    "§7Thin as a hair, holds a grown climber.",
+                    "",
+                    "§8Material · Borderlands spiders",
+                    "§8Grappling Hook line"
+            ));
+            hideVanillaAttributes(meta);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    /** Hook head: pillagers and vindicators killed in the Borderlands drop it (world/BorderlandsSalvage). Stacks. */
+    public ItemStack createRaiderBarb() {
+        ItemStack item = new ItemStack(Material.TRIPWIRE_HOOK);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            setItemId(meta, "raider_barb");
+            applyItemData(meta, Rarity.RARE, new ItemStats());
+            meta.setDisplayName("§6Raider's Barb");
+            meta.setLore(List.of(
+                    "§7Pried off a Borderlands raider.",
+                    "§7Rusty, barbed, still bites into stone.",
+                    "",
+                    "§8Material · Borderlands raiders",
+                    "§8Grappling Hook head"
+            ));
+            hideVanillaAttributes(meta);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     public ItemStack createSkyreaverSpools() {
         ItemStack item = new ItemStack(Material.CROSSBOW);
         ItemMeta meta = item.getItemMeta();

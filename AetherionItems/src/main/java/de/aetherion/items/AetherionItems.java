@@ -352,6 +352,7 @@ public class AetherionItems extends JavaPlugin {
                 this
         );
         new de.aetherion.items.world.BorderlandsRiteService(this, mobZones);
+        new de.aetherion.items.world.BorderlandsSalvage(this, mobZones);
         startSafely("Colosseum gate", () -> new de.aetherion.items.world.ColosseumGateService(this));
         startSafely("Colosseum escort", () -> new de.aetherion.items.world.ColosseumEscortService(this));
         getServer().getPluginManager().registerEvents(

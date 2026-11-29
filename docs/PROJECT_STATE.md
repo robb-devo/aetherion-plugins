@@ -1106,6 +1106,35 @@ the progress bar) somewhere smarter; network-wide, "brutalst polishen, höchst p
 - **Open / next**: vanilla toasts ("New Recipes Unlocked!") still slide in over the compass on the mainland; the
   scoreboard sidebar repeats area and coins the HUD already shows and limits the cards to two.
 
+## The first Grappling Hook from the Borderlands (2026-11-29, PC session, branch `claude/mmor-hook`)
+
+Robb (11-29): the hook needs materials you find in the Borderlands, woven into a quest; every unlock earned in the
+world.
+
+- **Materials** (Items): `borderland_silk` (string look, `createBorderlandSilk`) and `raider_barb` (tripwire hook
+  look, `createRaiderBarb`), both stack, German names in `lang/de.yml`. They drop only inside the Borderlands disk
+  (`world/BorderlandsSalvage`, `MobZoneService.containsBorderlands`) for the killer, straight into the bag with an
+  action-bar line: spiders and cave spiders 75 % silk (35 % a second), pillagers 30 % and vindicators 55 % a barb.
+  On staging 16 spiders gave 13 silk, vindicators about every second a barb, spiders outside the disk nothing.
+- **The quest** (Quests `listener/HookChain`, `ui/TieScene`): after his steel lesson Vex sends you to Cinder (ash
+  scout, FLAVOR, 141.5 62 118.5 live) and pins her. Cinder names six silk, one barb and twelve plain iron; with all
+  of it she takes them and ties the hook in a four-second scene only the player sees (the barb turns at hand height,
+  a pale silk spiral, three knots with a tug and a click, it becomes the hook and flies over), then a card, and the
+  arrow goes to the Rite Warden. Marks in the quest file: `cinder_hook_asked`, `cinder_hook_paid` (taken; leaving
+  during the scene hands the hook over on the next talk), `cinder_hook` (handed over). A lost hook is not replaced.
+- **Recipe** (Items `RecipeRegistry`): Grappling Hook = 1 Raider's Barb + 12 iron + 6 Borderland Silk (was string
+  and spider eyes); still shown once the Borderlands are discovered.
+- **No hold** (Items `GrapplingHookListener.noHold`, AetherMobs `MountService.blockedWorld`): no hook and no mount on
+  Morningbell, on the dungeon floors (`aedun_*`) and in the instanced boss arenas (`helios_requiem`, `world_eater`,
+  `ashen_void`). The mount check only knew `dungeon*` names before, so mounts could be called on dungeon floors.
+- **Also in this round**: Quests `GraduateLanding` waits while the player is a spectator (the arrival film), so the
+  Craftsman card comes after the film (staging: none during it, the card about seventeen seconds after the join);
+  Tutorial `/morningbell ferry [player]` plays the arrival film for staff without touching any ticket (it ends on
+  the quay).
+- Staging rig: `/root/tut-stage/hook_stage.sh` + `bot/hookchain.mjs` (Cinder in the stand-in, the live Borderlands
+  disk in its mob zones, `spawn-monsters` on for the run), `bot/hitdbg*.mjs` (real melee kills; a console
+  `/damage ... by` does not count as the player's kill here).
+
 ## Ship arrival film (2026-11-29, PC session, branch `claude/mmor-ferry`)
 
 Robb (11-29): you leave Morningbell on a normal boat, so you arrive on one; at least the harbour spawn with a great

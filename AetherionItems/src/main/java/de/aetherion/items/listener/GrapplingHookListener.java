@@ -144,6 +144,13 @@ public final class GrapplingHookListener implements Listener {
         if (world == null) {
             return;
         }
+        if (noHold(world)) {
+            boolean german = de.aetherion.core.api.AetherServices.german(player);
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
+                    german ? "§7Der Haken findet hier keinen Halt." : "§7The hook finds no hold here."));
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.55f);
+            return;
+        }
         RayTraceResult hit = world.rayTraceBlocks(eye, dir, RANGE, FluidCollisionMode.NEVER, true);
         if (hit == null || hit.getHitPosition() == null) {
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Nothing to latch."));
@@ -163,6 +170,16 @@ public final class GrapplingHookListener implements Listener {
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§3Latch!"));
         player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_THROW, 0.7f, 1.35f);
         player.playSound(latch, Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.55f, 1.6f);
+    }
+
+    /**
+     * Worlds where a pull would skip what is built to be walked: the tutorial isle, every dungeon floor
+     * ({@code aedun_*}) and the instanced boss arenas. Open worlds (main world, islands, mines, Exile) keep the hook.
+     */
+    static boolean noHold(World world) {
+        String w = world.getName().toLowerCase(java.util.Locale.ROOT);
+        return w.equals("morningbell") || w.startsWith("aedun_") || w.startsWith("dungeon") || w.contains("_dungeon")
+                || w.equals("helios_requiem") || w.equals("world_eater") || w.equals("ashen_void");
     }
 
     private void cancelPull(Player player, boolean feedback) {
