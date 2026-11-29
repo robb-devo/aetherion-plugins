@@ -161,6 +161,8 @@ public final class Rig {
     float roll;
     /** Vertical offset of the whole body from the anchor (bob, submerge, hop arc). */
     float lift;
+    /** Constant drop of the whole body below its anchor (mounts: the anchor rides at saddle height). 0 for pets. */
+    float baseY;
     /** Half height of the main body box (squash pivots on the feet, not the middle). */
     float bodyHalf = 0.2f;
     /** Body heading in Minecraft yaw degrees. */
@@ -509,7 +511,7 @@ public final class Rig {
     private Matrix4f rootMatrix() {
         float k = size * presence;
         return new Matrix4f()
-                .translate(0f, lift, 0f)
+                .translate(0f, baseY + lift, 0f)
                 .rotateY((float) Math.toRadians(-heading))
                 .rotateX((float) Math.toRadians(-pitch))
                 .rotateZ((float) Math.toRadians(roll))

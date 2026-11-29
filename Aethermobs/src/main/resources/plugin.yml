@@ -24,6 +24,16 @@ commands:
     description: Open the Aetherlex pet encyclopedia
     usage: /aetherlex
 
+  mount:
+    description: Call or send away your mount
+    usage: /mount [type]
+    aliases: [reittier]
+
+  aemount:
+    description: Mounts for staff (grant, list, call, bench)
+    usage: /aemount <grant|list|call|bench>
+    permission: aetherion.dev
+
 permissions:
   aetherion.dev:
     description: DEV pet spawns and catch spheres via /pet
