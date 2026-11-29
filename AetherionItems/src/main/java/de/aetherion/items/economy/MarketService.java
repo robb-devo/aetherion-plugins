@@ -934,6 +934,26 @@ public final class MarketService implements Listener {
         }
     }
 
+    /** Account wipe: this seller's listings and the items waiting to go back to them disappear. */
+    public int wipePlayer(UUID seller) {
+        if (seller == null) {
+            return 0;
+        }
+        int removed;
+        synchronized (listingLock) {
+            int before = listings.size();
+            listings.values().removeIf(listing -> seller.equals(listing.seller()));
+            removed = before - listings.size();
+        }
+        if (returns.remove(seller) != null) {
+            removed++;
+        }
+        if (removed > 0) {
+            save();
+        }
+        return removed;
+    }
+
     public void save() {
         YamlConfiguration config = new YamlConfiguration();
         for (MarketListing listing : listings.values()) {

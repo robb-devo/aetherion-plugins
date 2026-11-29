@@ -408,16 +408,22 @@ final class DevHubs {
                 "§8Full wipe: pick → review → arm → confirm.",
                 "§8Everything else: a confirm screen.")));
         inventory.setItem(11, DevItems.glow(tile(Material.LAVA_BUCKET, "§4§l☠ Full Player Wipe", "page:PLAYER_WIPE",
-                "§7Inventory · pads · skills · coins · quests ·",
-                "§7codex · recipes · pets · hub unlocks → §f0",
+                "§7Back to a brand-new character: items · skills ·",
+                "§7coins · quests · pets · isles · island · hub ·",
+                "§7Morningbell ticket · language → §f0",
                 "§eKick if online · §ano restart needed.",
-                "§6Special ranks kept.",
+                "§6Ranks kept.",
                 "",
                 "§c▶ Pick a player (nothing happens yet)")));
         inventory.setItem(13, tile(Material.TNT, "§cWipe MY Skills", "confirm:skills:wipe",
                 "§7All your skills → Lv. 1, loadout cleared.", "§8Asks to confirm."));
-        inventory.setItem(15, tile(Material.WRITABLE_BOOK, "§cReset MY Quests", "confirm:quests:reset-all",
-                "§7Wipes your quest progress —", "§7harbour onboarding starts fresh.", "§8Asks to confirm."));
+        inventory.setItem(15, DevItems.glow(tile(Material.BELL, "§c§lRestart MY Morningbell", "confirm:tutorial:reset",
+                "§7Wipes YOUR whole character (the Full",
+                "§7Player Wipe on yourself) and kicks you.",
+                "§7Join again, press §fPlay§7: the first bell.",
+                "§6Your rank stays. §8Asks to confirm.")));
+        inventory.setItem(16, tile(Material.WRITABLE_BOOK, "§cReset MY Quests", "confirm:quests:reset-all",
+                "§7Every quest you started resets.", "§7Character and Morningbell stay.", "§8Asks to confirm."));
         inventory.setItem(20, tile(Material.HAY_BLOCK, "§cWipe My Farm Eldervale Profile", "confirm:farmisle:profile:reset",
                 "§7Plots, mastery, prizes, orders, food.", "§8Asks to confirm."));
         inventory.setItem(21, tile(Material.FISHING_ROD, "§cWipe My Fishing Isle Profile", "confirm:fishisle:profile:reset",
@@ -603,6 +609,7 @@ final class DevHubs {
         }
         return switch (action) {
             case "skills:wipe" -> "Wipe MY skills";
+            case "tutorial:reset" -> "Restart MY Morningbell";
             case "quests:reset-all" -> "Reset MY quests";
             case "island:wipe" -> "Reset MY island";
             case "testbot:stopall" -> "Stop ALL testbots";
@@ -623,7 +630,10 @@ final class DevHubs {
         }
         return switch (action) {
             case "skills:wipe" -> List.of("§7All your skill levels → 1.", "§7Skill loadout cleared.");
-            case "quests:reset-all" -> List.of("§7Every quest you started resets.", "§7Harbour onboarding starts fresh.");
+            case "tutorial:reset" -> List.of("§7Your whole character goes: items, skills,",
+                    "§7coins, quests, pets, isles, island, language.",
+                    "§7You are kicked. Join again, press §fPlay§7:", "§7Morningbell from the first bell. §6Rank stays.");
+            case "quests:reset-all" -> List.of("§7Every quest you started resets.", "§7Character and Morningbell stay.");
             case "island:wipe" -> List.of("§7Your private island, its land and tour.", "§7Claim a fresh one with §f/island§7.");
             case "testbot:stopall" -> List.of("§7Every QA / stress bot this runner owns quits.");
             case "farmportal:rebuild" -> List.of("§7Re-pastes aether_farm_island from the schematic.");

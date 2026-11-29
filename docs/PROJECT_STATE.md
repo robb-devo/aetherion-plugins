@@ -1,7 +1,8 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Tutorial feedback and the hub in German** (2026-11-29 evening: the call ring that marks what a
+Newest section: **DEV wipe resets Morningbell** (2026-11-29 evening: the Full Player Wipe and the new "Restart MY
+Morningbell" button send a wiped player back to the first bell). Before it: **Tutorial feedback and the hub in German** (2026-11-29 evening: the call ring that marks what a
 lesson wants, gifts handed over like on the main world, 15 spheres that come back on a miss, Robb's own rubber duck,
 the hub scrolls cut to fit). Before it: **Three hub fixes** (one language for the whole network, asked once on the
 hub; sky events clear of the island; the gate always awake) and **Robb's night list** (2026-11-29 afternoon: island orders with prizes, land always for sale, the
@@ -1219,6 +1220,26 @@ smooth film; nothing gifted on arrival.
   the Borderlands camp (`HubSpawnUnlockRequirement("borderlands")`). Vex says so after his first lesson.
 - **Next in the same plan**: the mount (horseshoes forged at Temper's anvil with a short scene, a stable, a whistle, a
   Rig body on an invisible horse, a load test with 5 to 10 riders), then the ship arrival film.
+
+## DEV wipe resets Morningbell (2026-11-29 evening, cloud session, Items only)
+
+Robb (11-29): wiped himself to test the tutorial again, but the lobby still sent him to the main world. Why: the
+old wipe cleared this server's stores, then the kick ran the quit hooks, which wrote the character snapshot, the
+ledger and the quest file once more; the Morningbell ticket was never touched. The lobby (Pit `TutorialGate`) reads
+exactly those: ticket in progress, or ledger / main-world quest file present = has a character.
+- `PlayerWipeService` (DEV menu, Danger, Full Player Wipe): this server's stores live as before plus market
+  listings and returns (`MarketService.wipePlayer`), NPC memory, beta milestones, isle profiles (farm, fish, mine,
+  forage) and the private island where Guilds holds it; then kick; then, before the kick, 2 ticks and 1 s after it,
+  every file named `<uuid>…` in the shared folder (`transfer` with ledger, guest passes and archives, `progress`,
+  `tutorial`, `lang`, `badges`) and in the per-player folders of every backend under `crafty/servers` that runs
+  Core (vanilla playerdata/stats/advancements, Items storage/loadouts, Quests players/data, pets, Hub players and
+  origin-players, Beta players, Core carry, Dungeons transfer-snapshots, Essentials userdata). The 1 s pass leaves
+  `tutorial` alone so the lobby's fresh ticket stays. Ranks never (player-ranks.yml, LuckPerms, TAB).
+- Danger page: slot 15 is **Restart MY Morningbell** (`tutorial:reset`, confirm screen): the same wipe on yourself;
+  join again, Play, the first bell. **Reset MY Quests** moved to slot 16 (no more harbour text).
+- Limit: rows other running backends keep in RAM inside shared multi-player files (coins.yml and the like on a
+  server the player is not on) stay until that server's next wipe; a new character arriving there overwrites what
+  it carries. Hub games (Pit players/parkour/brawl files) stay too.
 
 ## Tutorial feedback and the hub in German (2026-11-29 evening, PC session)
 
