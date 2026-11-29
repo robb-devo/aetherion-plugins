@@ -232,19 +232,28 @@ public final class HubEvents implements Listener {
     /**
      * An elven ship sails an arc around the west of the island, right through the sunset the spawn looks into.
      * Since 2026-11-29 bigger, a little closer and higher (Robb: "more wow"): from the spawn it now sails at about
-     * 23 to 29 degrees above the horizon, clear of the cherry trees (lower it hid behind them). The same four
-     * displays, updated twice a second with interpolation, so the cost stays what it was.
+     * 23 to 29 degrees above the horizon, clear of the cherry trees (lower it hid behind them). New models the
+     * same day (a curved dark hull with a cabin, a figurehead, lit windows and crystals under the keel, three
+     * sails and a jib, feathered wings) and a wake of little clouds behind the stern: four ship displays and at
+     * most ten cloud puffs, updated twice a second with interpolation (measured on the test copy: no change in
+     * the tick time).
      */
     private final class SkyShip implements SkyEvent {
         private static final float S = 13.0f;
         private static final double RADIUS = 68;
         private static final int LIFE = 20 * 84;
+        /** cloud puffs in the wake: one a second, each lives ten seconds, then it is used again */
+        private static final int WAKE = 10;
+        private static final int WAKE_LIFE = 20 * 10;
         private final double a0;
         private final double a1;
         private ItemDisplay hull;
         private ItemDisplay sail;
         private ItemDisplay finL;
         private ItemDisplay finR;
+        private final ItemDisplay[] wake = new ItemDisplay[WAKE];
+        private final int[] wakeBorn = new int[WAKE];
+        private int wakeNext;
         private boolean hornA;
         private boolean hornB;
 
@@ -278,7 +287,7 @@ public final class HubEvents implements Listener {
                 hull = part(loc, HubModels.SHIP_HULL, 10);
                 sail = part(loc, HubModels.SHIP_SAIL, 10);
                 finL = part(loc, HubModels.SHIP_FIN, 10);
-                finR = part(loc, HubModels.SHIP_FIN, 10);
+                finR = part(loc, HubModels.SHIP_FIN_R, 10);
             }
             for (ItemDisplay d : new ItemDisplay[]{hull, sail, finL, finR}) {
                 move(d, loc);
@@ -299,6 +308,30 @@ public final class HubEvents implements Listener {
             pose(finL, new Vector3f(side).rotate(q), new Quaternionf(q).rotateX(-flap), s * 0.8f, 10);
             Vector3f other = new Vector3f(0, -0.12f * s, -0.26f * s);
             pose(finR, other.rotate(q), new Quaternionf(q).rotateY((float) Math.PI).rotateX(-flap), s * 0.8f, 10);
+            if (t % 20 == 0 && grow > 0.6f && u < 0.96) {
+                // a new puff right behind the stern (the oldest one, shrunk away by now, is used again)
+                Vector back = ahead.clone().setY(0);
+                if (back.lengthSquared() > 1e-6) {
+                    back.normalize().multiply(-1.55 * s);
+                }
+                Location at = loc.clone().add(back).add(0, -0.1 * s, 0);
+                int i = wakeNext++ % WAKE;
+                if (wake[i] == null || !wake[i].isValid()) {
+                    wake[i] = part(at, HubModels.CLOUD_PUFF, 0);
+                } else {
+                    move(wake[i], at);
+                }
+                wakeBorn[i] = t;
+            }
+            for (int i = 0; i < WAKE; i++) {
+                if (wake[i] == null || !wake[i].isValid()) {
+                    continue;
+                }
+                int age = t - wakeBorn[i];
+                float k = age < 40 ? age / 40f : Math.max(0f, Math.min(1f, (WAKE_LIFE - age) / 50f));
+                float size = 0.02f + 5.6f * k * (0.7f + 0.3f * Math.min(1f, age / 100f));
+                pose(wake[i], new Vector3f(0, 0.004f * age, 0), new Quaternionf().rotateY(i * 1.7f + age * 0.004f), size, 10);
+            }
             if (!hornA && u > 0.12) {
                 hornA = true;
                 cue(p, HubFx.HORN, 1.0f, 1.0f);
@@ -317,6 +350,11 @@ public final class HubEvents implements Listener {
                     d.remove();
                 }
             }
+            for (ItemDisplay d : wake) {
+                if (d != null && d.isValid()) {
+                    d.remove();
+                }
+            }
         }
     }
 
@@ -324,8 +362,9 @@ public final class HubEvents implements Listener {
 
     /**
      * A long eastern dragon winds once around the island, dips low over the plaza and climbs away into the sun.
-     * Since 2026-11-29 a little bigger and right over the spawn (about sixteen blocks up): the same eighteen
-     * displays as before.
+     * Since 2026-11-29 a little bigger and right over the spawn (about sixteen blocks up), with new models the same
+     * day (a round body with a flame fin, an open jaw, horns, whiskers, a mane, clawed legs, a fanned tail) and the
+     * pearl it chases a few blocks ahead of its nose: nineteen displays.
      */
     private final class Dragon implements SkyEvent {
         private static final float S = 5.2f;
@@ -337,6 +376,7 @@ public final class HubEvents implements Listener {
         private final List<Double> lengths = new ArrayList<>();
         private final double total;
         private final ItemDisplay[] parts = new ItemDisplay[SEGMENTS];
+        private ItemDisplay pearl;
         private boolean roared;
 
         Dragon() {
@@ -456,6 +496,13 @@ public final class HubEvents implements Listener {
                 float taper = i < 9 ? 1f : 1f - (i - 9) * 0.05f;
                 pose(parts[i], new Vector3f(), q, s * (i == 0 ? 1.25f : taper), 2);
             }
+            // the pearl it chases, a few blocks ahead of its nose, bobbing and turning
+            Location pearlAt = along(head + 7.5).add(new Vector(0, 0.8 * Math.sin(t * 0.09), 0)).toLocation(world);
+            if (pearl == null) {
+                pearl = part(pearlAt, HubModels.DRAGON_PEARL, 2);
+            }
+            move(pearl, pearlAt);
+            pose(pearl, new Vector3f(), new Quaternionf().rotateY(t * 0.11f).rotateX(0.35f), s * 0.85f, 2);
             Vector hp = body(head, t);
             if (!roared && head > total * 0.6) {
                 roared = true;
@@ -484,6 +531,9 @@ public final class HubEvents implements Listener {
                 if (d != null && d.isValid()) {
                     d.remove();
                 }
+            }
+            if (pearl != null && pearl.isValid()) {
+                pearl.remove();
             }
         }
     }

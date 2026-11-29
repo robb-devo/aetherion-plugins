@@ -43,6 +43,10 @@ public final class HubModels {
     public static final int DRAGON_LEGS = 8133;
     public static final int DRAGON_TAIL = 8134;
     public static final int CLOUD_PUFF = 8135;
+    /** the pearl the dragon chases (round 6, 2026-11-29) */
+    public static final int DRAGON_PEARL = 8136;
+    /** the sky ship's right wing: the left one mirrored, so its feathers trail aft too */
+    public static final int SHIP_FIN_R = 8137;
 
     private HubModels() {
     }
