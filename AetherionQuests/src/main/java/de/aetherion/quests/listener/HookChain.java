@@ -24,10 +24,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The first Grappling Hook, earned in the Borderlands (mmo-r plan, chapter 3, 2026-11-29; Robb: the hook needs
- * materials you find in the Borderlands, woven into a quest). After his steel lesson Vex sends you to Cinder, the
- * Ash Range scout, who climbs with a hook of her own. She ties you one from six Borderland Silk (Borderlands spiders),
- * one Raider's Barb (Borderlands pillagers and vindicators; both drop through Items {@code BorderlandsSalvage}) and
- * twelve plain iron, in a short scene in front of her. More hooks come from the Recipe Book (same materials).
+ * materials you find in the Borderlands, woven into a quest). Temper sends you to Cinder with the first horse (since the
+ * first-fifteen-minutes round; Vex's steel lesson comes after), the Ash Range scout, who climbs with a hook of her own.
+ * She ties you one from six Borderland Silk (Borderlands spiders), one Raider's Barb (Borderlands pillagers and
+ * vindicators; both drop through Items {@code BorderlandsSalvage}) and six plain iron, in a short scene in front of her.
+ * More hooks come from the Recipe Book (its own amounts).
  * <p>
  * Marks in the player's quest file: {@link #ASKED} (she named the materials), {@link #PAID} (she took them),
  * {@link #DONE} (the hook was handed over). A player who leaves during the scene gets the hook on the next talk,
@@ -40,7 +41,8 @@ public final class HookChain {
     public static final String DONE = "cinder_hook";
     static final int SILK = 6;
     static final int BARB = 1;
-    static final int IRON = 12;
+    /** Six since the first-fifteen-minutes round (Temper takes six, Cinder six: one trip into the mine). */
+    static final int IRON = 6;
     private static final Set<UUID> TYING = ConcurrentHashMap.newKeySet();
 
     private HookChain() {
@@ -84,11 +86,9 @@ public final class HookChain {
         int iron = countPlain(player, Material.IRON_INGOT);
         if (!MountChain.flag(player, ASKED)) {
             mark(player, ASKED);
-            say(player, npc, "ash_scout.hook_intro", "Walls stop soldiers. Scouts climb. I go up the cliffs with a hook of my own.");
             say(player, npc, "ash_scout.hook_offer",
-                    "I can tie you one. Six §fBorderland Silk§f from the spiders out here, one §6Raider's Barb§f off a pillager or vindicator, and twelve iron for the shank.");
-            say(player, npc, "ash_scout.hook_where",
-                    "Spiders and raiders only give it up out here in the Borderlands. Anywhere else it's just string.");
+                    "The spiders and raiders out here carry §fsilk§f and §6barbs§f. Six silk, one barb and six iron, and I tie you a grappling hook.");
+            say(player, npc, "ash_scout.hook_where", "Only out here they give it up. Anywhere else it's just string.");
             status(player, silk, barb, iron);
             pointHere(player);
             return true;
@@ -126,7 +126,7 @@ public final class HookChain {
         give(player, new CustomItem(items).createGrapplingHook());
         mark(player, DONE);
         say(player, npc, "ash_scout.hook_done", "There. Right-click a ledge and it pulls you up. Sneak and it lets go.");
-        say(player, npc, "ash_scout.hook_more", "Lose it and the Recipe Book knows my knot now. Same silk, same barb, same iron.");
+        say(player, npc, "ash_scout.hook_next", "Your first boss waits at the Rite Warden, further east.");
         boolean german = LangPack.german(player);
         try {
             de.aetherion.quests.api.Cards.big(player,

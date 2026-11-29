@@ -161,6 +161,9 @@ ui:
     chop_demo: "→ Chop-Demo anschauen, dann Eiche für Egon fällen"
     to_foreman: "→ Shaft Foreman · Minen"
     to_craftsman: "Craftsman · Tempers Schmiede"
+    first_steps_horse: "§7Als Nächstes: §fein Pferd §7· Temper, Schmiede im Süden"
+    first_steps_hook: "§7Als Nächstes: §fder Enterhaken §7· Cinder, Borderlands"
+    first_steps_open: "§7Die Insel gehört dir. §fMiss Ledger §7schickt dich überall hin."
     mines_tp: "→ Minen-Teleport · Journal › Atlas › Teleports oder /mines"
     fields: "Hinweis · Felder · Farmer + Lark → dann Ledger"
     vex_next: "Tipp · Gear aufrüsten · dann Rite Warden"
@@ -210,6 +213,7 @@ ui:
     stable: "Stall · Clucksworth"
     cinder: "Cinder · Borderlands"
     temper_shoes: "Temper · Hufeisen"
+    temper_horse: "Temper · ein Pferd"
     vex: "Sergeant Vex · Borderlands"
   hint_note:
     temper: "Booster Tutor"
@@ -341,7 +345,7 @@ quests:
     description: "Bring dem Quartermaster 20 Kohle vom Ore Ridge."
   first_shift:
     title: "Erste Schicht"
-    description: "Sammle zweiunddreißig Erz in der Shabby Mine und melde dich dann beim Shaft Foreman."
+    description: "Sammle sechzehn Erz in der Shabby Mine und melde dich dann beim Shaft Foreman."
   first_hunt:
     title: "Erste Jagd"
     description: "Hilf, den Hof von ein paar Tieren zu befreien."
@@ -512,16 +516,16 @@ dialogs:
   foreman_intro:
     default:
       - "Die Shabby Mine ist hinter mir. Schäbig trifft's."
-      - "Bau §eKohle, Kupfer, Eisen§f ab. §e32 Erzblöcke§f, dann komm zurück, {player}."
+      - "Bau §eKohle oder Kupfer§f ab. §e16 Erzblöcke§f, dann komm zurück, {player}."
       - "Mining Pickaxe und etwas Rüstung helfen. Das Rezeptbuch ist im Journal."
     crafting_unlocked:
       - "Die Shabby Mine ist hinter mir. Schäbig trifft's."
-      - "Bau §eKohle, Kupfer, Eisen§f ab. §e32 Erzblöcke§f, dann komm zurück, {player}."
+      - "Bau §eKohle oder Kupfer§f ab. §e16 Erzblöcke§f, dann komm zurück, {player}."
       - "Die Werkbank ist jetzt offen. Das Rezeptbuch findest du im Journal unter Rezepte."
       - "Mining Pickaxe und etwas Rüstung helfen da unten."
     start:
-      - "Shaft Foreman. Bau hier §e32 Erz§f ab: Kohle, Kupfer, Eisen. Dann komm zurück, {player}."
-      - "Rüstung an, der Fels beißt. Kohle und deine Spitzhacke ergeben eine §fMining Pickaxe§f: §aRezeptbuch§f im Journal."
+      - "Shaft Foreman. Kohle und Kupfer schafft deine Hacke schon, Eisen noch nicht."
+      - "Bau hier §e16 Erz§f ab, dann zahl ich dir die Schicht in Eisen, {player}."
   booster_tutor_intro:
     - "Ah, ein neues Gesicht! Ich bin Temper. In meiner Schmiede wird gute Ausrüstung großartig."
     - "Booster machen einen Gegenstand in einer Sache besser: mehr Schaden, mehr Leben, mehr Holz."
@@ -1301,6 +1305,15 @@ completed:
     - "Compacted heißt compacted. Komm wieder, wenn du's vergisst — trau dich."
 
 talk:
+  first_steps:
+    # First fifteen minutes (listener/FirstSteps.java): each line once, then only where you stand
+    ledger_hello_1: "Willkommen in Lullvane, {player}. Zu Fuß ist die Insel zu groß für dich."
+    ledger_hello_2: "Temper an der Schmiede im Süden beschlägt dir ein Pferd. Den Rest zeig ich dir danach."
+    ledger_horse_status: "Erst das Pferd: Temper, Schmiede im Süden."
+    ledger_horse: "Gutes Pferd. Cinder in den Borderlands, östlich der Schmiede, knüpft dir einen Enterhaken."
+    ledger_hook_status: "Jetzt der Haken: Cinder, Borderlands, östlich der Schmiede."
+    ledger_open: "Pferd und Haken: Jetzt gehört dir die ganze Insel. Sprich mich an, wenn du einen Weg willst, ich schick dich überall hin."
+    egon_hello: "Fische gibt's bei Tackle, Ware beim Händler. Das Pferd bleibt an Land."
   any:
     not_me: "Schöne Ausbeute, {player}. Das geht an §e{0}§f — nicht an mich."
     items_first: "Die Hände sehen leer aus, {player}. Erst die Items."
@@ -1332,8 +1345,8 @@ talk:
     road_capital: "Jetzt Richtung Capital — unterwegs bei §eTemper§f halten. Booster Tutor."
     shift_done_surveyor: "Gute Schicht, {player}. Weiter hinten sitzt der §bSurveyor§f."
     troll_pages: "Erz-Trolle lassen seine Seiten fallen. Dein erstes Blaupausen-Werkzeug öffnet das §6Mining-Pad§f."
-    iron_pay: "Gute Schicht, {player}. Dein Lohn ist Eisen. Deine Spitzhacke schafft es noch nicht, darum kriegst du es in Barren."
-    iron_next: "Bring es zum §eCraftsman§f in Tempers Schmiede. Mit einer Mining Pickaxe 2 gehört das Eisen in diesem Berg dir."
+    iron_pay: "Gute Schicht. Im Rezeptbuch wird deine Hacke mit Kohle zur Mining Pickaxe und mit den Barren zur Mining Pickaxe 2."
+    iron_next: "Damit brichst du das Eisenerz hier drin. Sechs braucht Temper, sechs Cinder."
   amethyst_guide:
     hello: "Kristall-Guide. Die Amethyst Mine geht durch mich — Geoden, Resonance, Heartstones."
     send: "Bereit? Ich setz dich am violetten Hub ab. §e/amethyst§f macht dasselbe."
@@ -1343,6 +1356,14 @@ talk:
     shoes_need: "Dein erstes Pferd braucht Hufeisen. Bring mir sechzehn Eisen aus deiner eigenen Spitzhacke, dann schmiede ich sie."
     shoes_where: "Eisen steckt in den Minen. Deine Mining Pickaxe 2 schafft es jetzt. Schmelz es, dann komm wieder."
     shoes_forge: "Halt still. Eisen hört auf den Hammer, nicht auf dich."
+    # First fifteen minutes (listener/MountChain.java): Temper shoes the first horse himself
+    horse_hello_1: "Ein Pferd? Gern. Hufeisen brauchen sechs Eisen, und Eisen schafft deine Hacke noch nicht."
+    horse_hello_2: "Der Shaft Foreman im Schacht die Straße runter zahlt dir die erste Schicht in Eisen. Daraus wird die bessere Hacke."
+    horse_bars: "Aus deinen Barren wird im Rezeptbuch die Mining Pickaxe 2. Dann sechs Eisen, und sie ist beschlagen."
+    horse_pick: "Erst die Mining Pickaxe 2. Der Foreman im Schacht zahlt dir das Eisen dafür."
+    horse_iron: "Eisen {n} von sechs. Das Eisenerz im Schacht gehört jetzt dir."
+    horse_done: "So, beschlagen und deins. Rechtsklick auf den Sattel, dann kommt sie. Steigst du ab, läuft sie heim."
+    horse_next: "Reite nach Osten zu Cinder in die Borderlands. Sie knüpft Haken für Leute, die hoch hinaus wollen."
     shoes_done: "So. Vier Hufeisen aus deinem eigenen Eisen. Im Stall in Clucksworth wartet ein Pferd genau darauf."
     shoes_again: "Verloren? Hier, ein neues Paar. Der Stall in Clucksworth wartet."
     mining_line: "Mining Power öffnet härteres Erz, Fortune vervielfacht es. Crystal Finds und Dungeon-Core-Picken kommen später."
@@ -1619,12 +1640,13 @@ talk:
   ash_scout:
     # The first Grappling Hook (listener/HookChain.java)
     hook_intro: "Mauern halten Soldaten auf. Späher klettern. Ich gehe mit meinem eigenen Haken die Klippen hoch."
-    hook_offer: "Ich kann dir einen knüpfen. Sechs §fGrenzland-Seide§f von den Spinnen hier draußen, einen §6Plünderer-Widerhaken§f von einem Plünderer oder Diener und zwölf Eisen für den Schaft."
-    hook_where: "Spinnen und Plünderer geben das nur hier draußen in den Borderlands her. Überall sonst ist es bloß Faden."
+    hook_offer: "Die Spinnen und Plünderer hier draußen tragen §fSeide§f und §6Widerhaken§f. Sechs Seide, ein Widerhaken und sechs Eisen, dann knüpf ich dir einen Enterhaken."
+    hook_where: "Nur hier draußen geben sie das her. Überall sonst ist es bloß Faden."
     hook_missing: "Noch nicht. Bring den Rest, dann knüpfe ich ihn, während du zusiehst."
     hook_tie: "Halt den Widerhaken. Nein, das andere Ende. Die Seide um den Schaft, drei Knoten, dann hält er alles."
     hook_done: "So. Rechtsklick auf eine Kante, und er zieht dich hoch. Schleichen, und er lässt los."
     hook_more: "Verlierst du ihn, kennt das Rezeptbuch jetzt meinen Knoten. Gleiche Seide, gleicher Widerhaken, gleiches Eisen."
+    hook_next: "Dein erster Boss wartet beim Rite Warden, weiter östlich."
   vex:
     combat_stamp: "Jetzt §dMiss Ledgers§f Stempel. §e/capital§f — den Teleport hast du."
     combat_kit: "Vor dem Ödland: ein Combat-Talent in einen Talent-Platz, Schadens-Booster an die Klinge."

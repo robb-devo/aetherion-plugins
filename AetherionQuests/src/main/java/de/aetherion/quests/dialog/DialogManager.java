@@ -2712,14 +2712,16 @@ public class DialogManager implements Listener {
             if (plugin != null && plugin.getPlayerQuestStorage() != null && player != null) {
                 plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), "craftsman_spoken");
             }
-            return de.aetherion.quests.lang.LangPack.dialogs(player, "foreman_intro.start", new String[] {
-                    "Shaft Foreman. Mine §e32 ore§f in here: coal, copper, iron. Then come back, {player}.",
-                    "Armour on, the rock bites. Coal and your pick make a §fMining Pickaxe§f: §aRecipe Book§f in your Journal."
-            });
+            return foremanStart(player);
         }
+        return foremanStart(player);
+    }
+
+    /** First fifteen minutes (2026-11-29): where the ore is, which your pick breaks, and what the shift pays. */
+    private static String[] foremanStart(Player player) {
         return de.aetherion.quests.lang.LangPack.dialogs(player, "foreman_intro.start", new String[] {
-                "Shaft Foreman. Mine §e32 ore§f in here: coal, copper, iron. Then come back, {player}.",
-                "Armour on, the rock bites. Coal and your pick make a §fMining Pickaxe§f: §aRecipe Book§f in your Journal."
+                "Shaft Foreman. Your pick breaks coal and copper already, iron not yet.",
+                "Mine §e16 ore§f in here and I pay your shift in iron, {player}."
         });
     }
 

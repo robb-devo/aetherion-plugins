@@ -1135,6 +1135,38 @@ the progress bar) somewhere smarter; network-wide, "brutalst polishen, höchst p
 - **Open / next**: vanilla toasts ("New Recipes Unlocked!") still slide in over the compass on the mainland; the
   scoreboard sidebar repeats area and coins the HUD already shows and limits the cards to two.
 
+## The first fifteen minutes on mmo-r (2026-11-29 evening, PC session, branch `claude/first15-capital-start`)
+
+Robb (11-29, after playing the start): Egon said the same thing again and again, a long empty walk to Temper,
+recycled lines, ore asked for without saying where. Design `aetherion-ops/docs/audit/MMO-R_ERSTE_15_MINUTEN_2026-11-29.md`;
+his answers: short boat, then a spiral down onto the capital spawn; Miss Ledger receives; Orla Vane goes; no two
+NPCs side by side; the rest as designed.
+
+- **Arrival** (Tutorial `main/FerryArrival`): the cog sails in for 170 ticks, three breaths of white take the
+  harbour, the same lens jumps high over the capital and turns down in one and a quarter turns (170 ticks, radius
+  58, height 72; `main.ferry.boat-ticks|spiral-ticks|spiral-radius|spiral-height`) onto the Hub's capital spawn
+  (`HubAccess.location("capital")`), last frame = the player's eye looking at Miss Ledger. The lens is sent again
+  (`CineCam.rebind`) while the town arrives on the client. Welcome card says Lullvane · the capital.
+- **Start, rejoin, respawn in the capital** (Hub `HubService.startSpawn`): new config key `start-spawn` (mmo-r:
+  `capital`), used when a player has no chosen spawn; the capital is unlocked by default on mmo-r. The harbour stays
+  open for everyone (the Hub forces it). Players who already chose a spawn keep it.
+- **The thread** (Quests `listener/FirstSteps`, `MountChain`, `HookChain`): Miss Ledger welcomes once after the film
+  (two lines) and sends you to Temper; Temper is the only smith in the forge (the Craftsman is gone, his pick check,
+  `a_simple_craft` and his coins are Temper's now); the Foreman's first shift is 16 ore (was 32) and still pays 32
+  iron bars for the Mining Pickaxe 2; Temper shoes and hands over the horse himself for six iron (was sixteen, no
+  stable trip), the card, then the arrow to Cinder; Cinder ties the hook for six silk, one barb and six iron (was
+  twelve; the recipe keeps twelve); after the hook Miss Ledger's first click says the island is open, then her desk
+  as before. Every line on the way is said once (marks `fs_*` in the quest file), later only a status line. Egon
+  says one harbour line once. German lines in `lang/de.yml` (`talk.first_steps`, `talk.booster_tutor.horse_*`).
+- **NPCs on mmo-r** (data, `staging/first15-*/first15_patch.py`): the Craftsman removed, Orla Vane (Hub cast role
+  `guide`) removed, the Quarry Broker out from under the wooden mine building to the open square at the mine mouth
+  (33.5 57 167.5), Haul down the pier away from Quill (330.5 63 -379.5), Fry Gossip's home outside the fish stall
+  (280.5 63 -364.5; she walks her rounds). Read-only audit tools: `npc_audit.py` (feet/head blocks, way out to open
+  sky, pairs within five blocks), `spot_find.py`, `ore_count.py` (Southwood mine: 1,427 iron ore within 90 blocks of
+  the Foreman).
+- Staging: `staging/first15-*/first15_stage.sh` (live terrain for capital, forge, mine, harbour, Borderlands; film
+  shots by the headless client; `chain15.mjs` plays the thread with classic talk).
+
 ## The first Grappling Hook from the Borderlands (2026-11-29, PC session, branch `claude/mmor-hook`)
 
 Robb (11-29): the hook needs materials you find in the Borderlands, woven into a quest; every unlock earned in the

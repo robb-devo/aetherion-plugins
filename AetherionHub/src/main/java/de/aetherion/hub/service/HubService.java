@@ -317,7 +317,7 @@ public final class HubService {
 
         HubSpawn selected = spawn(data.selectedId());
         if (selected == null || !data.isUnlocked(selected.id())) {
-            HubSpawn fallback = firstUnlocked(data);
+            HubSpawn fallback = startSpawn(data);
             data.setSelectedId(fallback == null ? null : fallback.id());
             changed = true;
         }
@@ -327,6 +327,18 @@ public final class HubService {
         }
 
         return data;
+    }
+
+    /**
+     * Where a player without a chosen spawn starts, rejoins and respawns: {@code start-spawn} when it is theirs
+     * (mmo-r since 2026-11-29: the capital, where the ferry film ends), else the first unlocked spawn as before.
+     */
+    private HubSpawn startSpawn(PlayerHubData data) {
+        HubSpawn start = spawn(plugin.getConfig().getString("start-spawn", ""));
+        if (start != null && data.isUnlocked(start.id())) {
+            return start;
+        }
+        return firstUnlocked(data);
     }
 
     /** Persist one player before network transfer export. */

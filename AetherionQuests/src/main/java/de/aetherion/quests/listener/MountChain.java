@@ -2,6 +2,10 @@ package de.aetherion.quests.listener;
 
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
+import de.aetherion.quests.manager.QuestManager;
+import de.aetherion.quests.model.Quest;
+import de.aetherion.quests.model.QuestState;
+import de.aetherion.quests.util.QuestStoryGate;
 import de.aetherion.quests.npc.LivingNpcProfile;
 import de.aetherion.quests.npc.NpcPresence;
 import de.aetherion.quests.npc.QuestNPC;
@@ -26,19 +30,26 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The first mount, earned in the world (mmo-r plan, chapter 2, 2026-11-29): after the Mining Pickaxe 2 the player
- * mines sixteen iron, Temper forges horseshoes from it at his anvil (a short scene), and the stable at Clucksworth
- * (the Farmer) trades them for the first horse. The mount itself lives in AetherMobs ({@code /aemount grant}).
+ * The first mount, earned in the world (2026-11-29, round "first fifteen minutes"): Miss Ledger sends a graduate to
+ * Temper; the Shaft Foreman pays the first shift in iron bars for the Mining Pickaxe 2; with it the player mines six
+ * iron, and Temper shoes the horse at his anvil (a short scene) and hands it over himself. The Craftsman's old part
+ * (the Mining Pickaxe check, {@code a_simple_craft}, his coins) is Temper's now: one smith in the forge. The mount
+ * itself lives in AetherMobs ({@code /aemount grant}).
  * <p>
- * Progress are three marks in the player's quest file: {@link #IRON} (the Craftsman saw the Mining Pickaxe 2),
- * {@link #SHOES} (Temper forged), {@link #MOUNT} (the stable handed out the horse).
+ * Marks in the player's quest file: {@link #IRON} (the Mining Pickaxe 2 was seen), {@link #SHOES} (Temper took the
+ * iron), {@link #MOUNT} (the horse is yours). A player shod before this round (horseshoes from the old stable trip)
+ * gets the horse from Temper too; the Clucksworth stable still takes such a pair.
  */
 public final class MountChain {
 
     public static final String IRON = "craftsman_iron_pick_gift";
     public static final String SHOES = "temper_horseshoes";
     public static final String MOUNT = "stable_first_mount";
-    private static final int IRON_NEEDED = 16;
+    private static final String PICK_GIFT = "craftsman_mining_pick_gift";
+    private static final String TEMPER_HELLO = "fs_temper_hello";
+    private static final int IRON_NEEDED = 6;
+    private static final List<String> IRON_PICKS = List.of("mining_pickaxe_2", "mining_pickaxe_3", "mining_pickaxe_4",
+            "mining_pickaxe_5");
     private static final NamespacedKey SHOE_KEY = new NamespacedKey("aetherionquests", "horseshoes");
     private static final Set<UUID> FORGING = ConcurrentHashMap.newKeySet();
 
@@ -58,73 +69,153 @@ public final class MountChain {
         }
     }
 
-    /** Temper's forge is next on the path: the iron pick is shown, no horseshoes yet. */
+    /** Temper is next on the path: a graduate without the first horse. */
     public static boolean temperNext(Player player) {
-        return flag(player, IRON) && !flag(player, SHOES);
+        return !flag(player, MOUNT);
     }
 
-    /** The stable is next on the path: horseshoes forged, no horse yet. */
+    /** Horseshoes from the old stable trip, no horse yet (Temper or the Clucksworth stable finish it). */
     public static boolean stableNext(Player player) {
         return flag(player, SHOES) && !flag(player, MOUNT);
     }
 
     // ------------------------------------------------------------------ Temper
 
-    /** Handles Temper while the horseshoes are next; false = his normal talk. */
+    /** Handles Temper until the first horse is out; false = his normal talk. */
     public static boolean temper(Player player, QuestNPC npc) {
-        if (player == null || npc == null) {
+        AetherionQuests plugin = AetherionQuests.getInstance();
+        QuestManager quests = plugin == null ? null : plugin.getQuestManager();
+        if (player == null || npc == null || quests == null || !QuestStoryGate.tutorialDone(player, quests)
+                || flag(player, MOUNT)) {
             return false;
         }
-        if (flag(player, SHOES) && !flag(player, MOUNT) && !hasShoes(player) && !FORGING.contains(player.getUniqueId())) {
-            // forged, but the pair never arrived (left during the scene) or got lost: a new pair, no iron again
-            give(player, horseshoes(player));
-            say(player, npc, "booster_tutor.shoes_again", "Lost them? Here, a fresh pair. The stable at Clucksworth is waiting.");
-            pointStable(player);
+        UUID id = player.getUniqueId();
+        if (FORGING.contains(id)) {
             return true;
         }
-        if (!temperNext(player)) {
-            return false;
-        }
-        if (FORGING.contains(player.getUniqueId())) {
+        if (flag(player, SHOES)) {
+            // shod before (the old stable trip) or gone during the scene: the horse now, no iron again
+            takeShoes(player);
+            handOverHorse(player, npc);
             return true;
         }
-        if (count(player, Material.IRON_INGOT) < IRON_NEEDED) {
-            say(player, npc, "booster_tutor.shoes_need",
-                    "Your first horse needs shoes. Bring me sixteen iron from your own pick and I forge them.");
-            say(player, npc, "booster_tutor.shoes_where",
-                    "Iron sits in the Mines. Your Mining Pickaxe 2 breaks it now. Smelt it, then come back.");
+        boolean ironPick = hasIronPick(player);
+        pickPay(player, quests, ironPick);
+        if (!ironPick) {
+            if (FirstSteps.once(player, TEMPER_HELLO)) {
+                say(player, npc, "booster_tutor.horse_hello_1",
+                        "A horse? Gladly. Shoes take six iron, and your pick can't break iron yet.");
+                say(player, npc, "booster_tutor.horse_hello_2",
+                        "The Shaft Foreman in the mine down the road pays your first shift in iron. That makes you the better pick.");
+            } else if (QuestStoryGate.questCompleted(player, quests, "first_shift")) {
+                say(player, npc, "booster_tutor.horse_bars",
+                        "Your bars make a Mining Pickaxe 2 in the Recipe Book. Then six iron, and she's shod.");
+            } else {
+                say(player, npc, "booster_tutor.horse_pick",
+                        "Mining Pickaxe 2 first. The Foreman in the mine pays you the iron for it.");
+            }
+            if (!QuestStoryGate.questCompleted(player, quests, "first_shift")) {
+                QuestHint.clearPending(player);
+                QuestHint.show(player, "foreman", LangPack.ui(player, "hint_label.foreman", "Shaft Foreman"));
+            }
+            return true;
+        }
+        int iron = count(player, Material.IRON_INGOT);
+        if (iron < IRON_NEEDED) {
+            LivingNpcProfile.say(player, npc, LangPack.say(player, "booster_tutor.horse_iron",
+                    "Iron {n} of six. The iron ore in the mine is yours now.").replace("{n}", Integer.toString(iron)));
             return true;
         }
         take(player, Material.IRON_INGOT, IRON_NEEDED);
         mark(player, SHOES);
-        FORGING.add(player.getUniqueId());
+        FORGING.add(id);
         say(player, npc, "booster_tutor.shoes_forge", "Hold still. Iron listens to the hammer, not to you.");
-        AetherionQuests plugin = AetherionQuests.getInstance();
         Location anvil = findAnvil(NpcPresence.locate(npc.getId()));
-        if (plugin == null || anvil == null) {
-            FORGING.remove(player.getUniqueId());
-            handOverShoes(player, npc);
+        if (anvil == null) {
+            FORGING.remove(id);
+            handOverHorse(player, npc);
             return true;
         }
         ForgeScene.play(plugin, player, anvil, horseshoes(player), () -> {
-            FORGING.remove(player.getUniqueId());
+            FORGING.remove(id);
             if (player.isOnline()) {
-                handOverShoes(player, npc);
+                handOverHorse(player, npc);
             }
         });
         return true;
     }
 
-    private static void handOverShoes(Player player, QuestNPC npc) {
-        give(player, horseshoes(player));
-        say(player, npc, "booster_tutor.shoes_done",
-                "There. Four shoes, your own iron. The stable at Clucksworth has a horse that has waited for these.");
-        pointStable(player);
+    private static boolean hasIronPick(Player player) {
+        for (String pick : IRON_PICKS) {
+            if (de.aetherion.quests.dialog.DialogManager.playerHasItemId(player, pick)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    private static void pointStable(Player player) {
+    /** The Craftsman's old pay, now at Temper: the first pick closes {@code a_simple_craft}, the iron pick pays more. */
+    private static void pickPay(Player player, QuestManager quests, boolean ironPick) {
+        AetherionQuests plugin = AetherionQuests.getInstance();
+        if (plugin == null || plugin.getPlayerQuestStorage() == null) {
+            return;
+        }
+        UUID id = player.getUniqueId();
+        boolean gifted = plugin.getPlayerQuestStorage().hasStarterKit(id, PICK_GIFT);
+        boolean firstPick = de.aetherion.quests.dialog.DialogManager.playerHasItemId(player, "mining_pickaxe");
+        int coins;
+        if (ironPick && !flag(player, IRON)) {
+            mark(player, IRON);
+            mark(player, PICK_GIFT);
+            coins = gifted ? 250 : 1250;
+        } else if (firstPick && !gifted) {
+            mark(player, PICK_GIFT);
+            coins = 1000;
+        } else {
+            return;
+        }
+        quests.runRewardBlock(player, () -> {
+            Quest craft = quests.getQuest("a_simple_craft");
+            if (craft != null) {
+                QuestState state = quests.getQuestState(player, craft);
+                if (state == QuestState.ACTIVE || state == QuestState.READY || state == QuestState.AVAILABLE) {
+                    quests.completeQuest(player, craft, false);
+                }
+            }
+            quests.giftCoins(player, coins);
+        });
+    }
+
+    /** Temper hands over the first horse himself (it used to wait at the Clucksworth stable). */
+    private static void handOverHorse(Player player, QuestNPC npc) {
+        mark(player, MOUNT);
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "aemount grant " + player.getName() + " steppe_horse");
+        player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.9f, 1.0f);
+        say(player, npc, "booster_tutor.horse_done",
+                "There, shod and yours. Right-click the saddle and she comes, step off and she trots home.");
+        say(player, npc, "booster_tutor.horse_next",
+                "Ride east to Cinder in the Borderlands. She ties hooks for people who want to go up.");
+        horseCard(player);
         QuestHint.clearPending(player);
-        QuestHint.show(player, "farmer", LangPack.ui(player, "hint_label.stable", "Stable · Clucksworth"));
+        QuestHint.show(player, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
+    }
+
+    private static void horseCard(Player player) {
+        boolean german = LangPack.german(player);
+        try {
+            de.aetherion.quests.api.Cards.big(player,
+                    german ? "ERSTES REITTIER" : "FIRST MOUNT",
+                    german ? "Steppenpferd" : "Steppe Horse",
+                    List.of(german ? "§7Rechtsklick auf den Sattel: sie kommt." : "§7Right-click the saddle: she comes.",
+                            german ? "§7Absteigen: sie läuft heim." : "§7Step off: she trots home.",
+                            german ? "§7Ein Treffer im Kampf wirft dich ab." : "§7A hit in a fight throws you off."),
+                    List.of(new ItemStack(Material.SADDLE), new ItemStack(Material.IRON_NUGGET), new ItemStack(Material.STRING)),
+                    german ? "Als Nächstes: Cinder in den Borderlands" : "Next: Cinder in the Borderlands",
+                    "§6",
+                    german ? "§6✦ §fErstes Reittier: Steppenpferd" : "§6✦ §fFirst mount: Steppe Horse");
+        } catch (LinkageError | RuntimeException ignored) {
+            // the lines already said it
+        }
     }
 
     /** The real anvil next to the NPC (the smithy's), searched in a small box. */
@@ -170,23 +261,9 @@ public final class MountChain {
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.9f, 1.0f);
         say(player, npc, "farmer.horse_yours", "Shoes fit. She's yours: a Steppe Horse, the quickest legs in Clucksworth.");
         say(player, npc, "farmer.horse_how", "Right-click the saddle and she comes. Step off and she trots home on her own.");
-        boolean german = LangPack.german(player);
-        try {
-            de.aetherion.quests.api.Cards.big(player,
-                    german ? "ERSTES REITTIER" : "FIRST MOUNT",
-                    german ? "Steppenpferd" : "Steppe Horse",
-                    List.of(german ? "§7Rechtsklick auf den Sattel: sie kommt." : "§7Right-click the saddle: she comes.",
-                            german ? "§7Absteigen: sie läuft heim." : "§7Step off: she trots home.",
-                            german ? "§7Ein Treffer im Kampf wirft dich ab." : "§7A hit in a fight throws you off."),
-                    List.of(new ItemStack(Material.SADDLE), new ItemStack(Material.IRON_NUGGET), new ItemStack(Material.IRON_SWORD)),
-                    german ? "Als Nächstes: Sergeant Vex am Borderlands-Tor" : "Next: Sergeant Vex at the Borderlands gate",
-                    "§6",
-                    german ? "§6✦ §fErstes Reittier: Steppenpferd" : "§6✦ §fFirst mount: Steppe Horse");
-        } catch (LinkageError | RuntimeException ignored) {
-            // the lines above already said it
-        }
+        horseCard(player);
         QuestHint.clearPending(player);
-        QuestHint.show(player, "vex", LangPack.ui(player, "hint_label.vex", "Sergeant Vex · Borderlands"));
+        QuestHint.show(player, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
         return true;
     }
 
