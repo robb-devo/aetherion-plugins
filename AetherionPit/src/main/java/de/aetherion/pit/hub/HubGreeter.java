@@ -1,5 +1,6 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.pit.AetherionPit;
 
@@ -41,8 +42,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Wendell, Official Greeter of the island (self-appointed), sits on the bench in front of the spawn (2026-11-29,
  * Robb: "one absurdly funny, ironic NPC on a bench who greets you; dialog as a bubble, right-click to continue").
- * When a newcomer looks his way he says hello in a talk bubble; a right-click on him goes on to his next line, and
- * one of those lines is about exactly that (the network's people all talk that way, so the hub teaches it in
+ * Looking his way only shows a hint (his badge has his name); a right-click on him opens his talk field and goes on
+ * to his next line, and one of those lines is about exactly that (the network's people all talk that way, so the hub teaches it in
  * passing). Once he has said it all, every click gets one of his one-liners.
  *
  * <p>His body is a FancyNpcs player in the "sitting" pose on a reserved half of the bench ({@link HubSeats}); the
@@ -138,7 +139,10 @@ public final class HubGreeter implements Listener {
     private final Map<UUID, Talk> talks = new HashMap<>();
     /** where they got to in the script (kept for the session; the end means quips from then on) */
     private final Map<UUID, Integer> progress = new HashMap<>();
+    /** who has clicked him (no hint for them any more) */
     private final Set<UUID> greeted = new HashSet<>();
+    /** when each player was last told to click him */
+    private final Map<UUID, Long> hinted = new HashMap<>();
     private Location seat;
     private Object npc;
     /** the badge over his head (capsule, bell, name): Quests draws it on the other servers, the hub does it itself */
@@ -464,6 +468,7 @@ public final class HubGreeter implements Listener {
             talk.field.kill();
         }
         greeted.remove(id);
+        hinted.remove(id);
     }
 
     // ------------------------------------------------------------------ talking
@@ -656,13 +661,13 @@ public final class HubGreeter implements Listener {
         if (ticks % 40 == 0 && (badge == null || !badge.valid())) {
             placeBadge();
         }
-        // greeting: once a session, when somebody near looks his way
+        // a hint, not a speech: whoever looks his way (and hasn't clicked him yet) is told to click him
         if (ticks % 10 != 0) {
             return;
         }
         for (Player player : world.getPlayers()) {
             UUID id = player.getUniqueId();
-            if (greeted.contains(id) || talks.containsKey(id)) {
+            if (greeted.contains(id) || talks.containsKey(id) || ticks - hinted.getOrDefault(id, -1000L) < 80) {
                 continue;
             }
             Location eye = player.getEyeLocation();
@@ -673,13 +678,10 @@ public final class HubGreeter implements Listener {
             if (to.lengthSquared() < 1.0e-4 || eye.getDirection().dot(to.normalize()) < 0.82) {
                 continue;
             }
-            greeted.add(id);
-            int at = progress.getOrDefault(id, -1);
-            if (at < 0) {
-                say(player, SCRIPT.get(0), 0, false);
-            } else if (at >= SCRIPT.size() - 1) {
-                say(player, QUIPS.get(ThreadLocalRandom.current().nextInt(QUIPS.size())), -1, true);
-            }
+            hinted.put(id, ticks);
+            boolean de = HubHolograms.german(player);
+            ActionBarLane.show(player, Component.text(de ? "Rechtsklick: sprich mit Wendell" : "Right-click Wendell to talk",
+                    NAME));
         }
     }
 }
