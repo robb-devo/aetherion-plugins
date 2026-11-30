@@ -1,6 +1,5 @@
 package de.aetherion.pit.hub;
 
-import de.aetherion.core.api.TextWidth;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.pit.AetherionPit;
 
@@ -48,13 +47,15 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * <p>His body is a FancyNpcs player in the "sitting" pose on a reserved half of the bench ({@link HubSeats}); the
  * skin is an original painting ({@code tools/skins/paint_greeter.py}) that FancyNpcs signs once (the signature is
- * kept in {@code greeter-skin.yml}, a signed copy ships with the jar). The bubble is a {@link HubPanel} only its
- * reader sees, typed out like the talk bubbles elsewhere.
+ * kept in {@code greeter-skin.yml}, a signed copy ships with the jar). Over his head hangs the badge every NPC on the
+ * network wears ({@link HubBadge}: capsule, bell, name); the talk field ({@link HubField}) grows out of it for the one
+ * who talks with him, three rows a page, typed out like the talk fields elsewhere.
  *
  * <pre>
  * greeter:
  *   enabled: true
  *   seat: [16.5, 65.0, -3.5]      # near this spot: the bench half he takes
+ *   badge-height: 1.6            # blocks over the seat: the badge's bottom edge (over the seated head)
  * </pre>
  */
 public final class HubGreeter implements Listener {
@@ -65,9 +66,12 @@ public final class HubGreeter implements Listener {
     private static final TextColor NAME = TextColor.color(0xF5C451);
     private static final TextColor TEXT = HubPanel.TEXT;
     private static final TextColor FAINT = HubPanel.FAINT;
-    /** the untyped rest of a line: drawn in the bubble's own ink, so the bubble keeps its size while it types */
-    private static final TextColor INK = TextColor.color(0x101018);
-    private static final int WRAP_PX = 176;
+    /** The network's talk field: 168 px rows, three to a page, the same size as everywhere else. */
+    private static final int WRAP_PX = 168;
+    private static final int PAGE_ROWS = 3;
+    private static final float FIELD_SCALE = 0.56f;
+    private static final String CUE = "\u25BE";
+    private static final String BADGE_NAME = "Wendell";
     private static final double GREET_REACH = 11.0;
     private static final double TALK_REACH = 14.0;
     private static final long IDLE_TICKS = 20L * 25;
@@ -113,15 +117,18 @@ public final class HubGreeter implements Listener {
             new Line("Report for today: you came, you clicked, you were wonderful. Filed.",
                     "Bericht für heute: Du kamst, du klicktest, du warst wunderbar. Abgelegt."));
 
-    /** One conversation: which line, how much of it is typed, its bubble. */
+    /** One conversation: which line, which page of it, how much of it is typed, its talk field. */
     private static final class Talk {
         int line;
         boolean quip;
         Line current;
+        /** the line's wrapped rows, three to a page; {@code page} is the one on show */
+        List<String> rows = List.of();
+        int page;
         int typed;
         int length;
-        List<String> wrapped = List.of();
-        HubPanel panel;
+        boolean cueOn;
+        HubField field;
         long lastTouch;
     }
 
@@ -134,6 +141,8 @@ public final class HubGreeter implements Listener {
     private final Set<UUID> greeted = new HashSet<>();
     private Location seat;
     private Object npc;
+    /** the badge over his head (capsule, bell, name): Quests draws it on the other servers, the hub does it itself */
+    private HubBadge.Badge badge;
     private long ticks;
     private boolean hooked;
 
@@ -196,7 +205,8 @@ public final class HubGreeter implements Listener {
             }
             UUID creator = new UUID(0L, Math.abs((long) FANCY_NAME.hashCode()));
             Object data = FancyNpcFacade.createNpcData(FANCY_NAME, creator, seat.clone());
-            FancyNpcFacade.invoke(data, "setDisplayName", String.class, "<#F5C451>Wendell</#F5C451>");
+            // the badge over his head says his name (the same one every quest NPC wears), so FancyNpcs shows none
+            FancyNpcFacade.invoke(data, "setDisplayName", String.class, "<empty>");
             FancyNpcFacade.invokeQuiet(data, "setType", EntityType.class, EntityType.PLAYER);
             FancyNpcFacade.invokeQuiet(data, "setShowInTab", boolean.class, false);
             FancyNpcFacade.invokeQuiet(data, "setCollidable", boolean.class, false);
@@ -209,6 +219,8 @@ public final class HubGreeter implements Listener {
             FancyNpcFacade.create(npc);
             FancyNpcFacade.register(manager, npc);
             FancyNpcFacade.spawnForAll(npc);
+            HubBadge.purge(seat.getWorld());
+            placeBadge();
             hookClicks();
             plugin.getLogger().info("Greeter: Wendell sits at " + seat.getBlockX() + " " + seat.getBlockY() + " " + seat.getBlockZ() + ".");
         } catch (Throwable t) {
@@ -233,11 +245,15 @@ public final class HubGreeter implements Listener {
 
     public void remove() {
         for (Talk talk : talks.values()) {
-            if (talk.panel != null) {
-                talk.panel.close();
+            if (talk.field != null) {
+                talk.field.kill();
             }
         }
         talks.clear();
+        if (badge != null) {
+            badge.remove();
+            badge = null;
+        }
         if (npc == null || !FancyNpcFacade.isAvailable()) {
             return;
         }
@@ -414,9 +430,16 @@ public final class HubGreeter implements Listener {
         greeted.add(player.getUniqueId());
         Talk talk = talks.get(player.getUniqueId());
         if (talk != null && talk.typed < talk.length) {
-            // a click while he types: the whole line at once
+            // a click while he types: the whole page at once
             talk.typed = talk.length;
             render(player, talk);
+            return;
+        }
+        if (talk != null && talk.field != null && talk.field.valid() && morePages(talk)) {
+            // the rest of the same line on the next page
+            talk.page++;
+            startPage(player, talk);
+            player.playSound(seat, Sound.BLOCK_NOTE_BLOCK_BIT, SoundCategory.NEUTRAL, 0.3f, 1.5f);
             return;
         }
         int at = progress.getOrDefault(player.getUniqueId(), -1);
@@ -437,8 +460,8 @@ public final class HubGreeter implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         Talk talk = talks.remove(id);
-        if (talk != null && talk.panel != null) {
-            talk.panel.close();
+        if (talk != null && talk.field != null) {
+            talk.field.kill();
         }
         greeted.remove(id);
     }
@@ -450,66 +473,104 @@ public final class HubGreeter implements Listener {
         talk.current = line;
         talk.line = index;
         talk.quip = quip;
-        talk.typed = 0;
-        talk.lastTouch = ticks;
-        boolean de = HubHolograms.german(player);
-        talk.wrapped = wrap(de ? line.de() : line.en());
-        talk.length = 0;
-        for (String part : talk.wrapped) {
-            talk.length += part.length();
-        }
+        talk.rows = wrap(HubHolograms.german(player) ? line.de() : line.en());
+        talk.page = 0;
         if (!quip) {
             progress.put(player.getUniqueId(), index);
         }
-        if (talk.panel == null || !talk.panel.valid()) {
-            talk.panel = HubPanel.open(plugin, player, bubbleSpot(), lines(player, talk), NAME, 0.62f);
-        } else {
-            render(player, talk);
-            talk.panel.nudge();
+        boolean fresh = talk.field == null || !talk.field.valid();
+        if (fresh) {
+            talk.field = openField(player);
+        }
+        if (talk.field == null) {
+            talks.remove(player.getUniqueId());
+            return;
+        }
+        startPage(player, talk);
+        if (fresh) {
+            talk.field.bloom();
         }
         player.playSound(seat, Sound.BLOCK_NOTE_BLOCK_BIT, SoundCategory.NEUTRAL, 0.35f, 1.6f);
     }
 
-    private Location bubbleSpot() {
-        return seat.clone().add(0, 1.72, 0);
+    /** The field grows out of his badge, for this reader only. Null when there is no badge or no room for it. */
+    private HubField openField(Player player) {
+        if (badge == null || !badge.valid()) {
+            placeBadge();
+        }
+        if (badge == null) {
+            return null;
+        }
+        return HubField.open(plugin, player, badgeAnchor(), FIELD_SCALE, NAME, badge.widthPx());
     }
 
-    /** The bubble's lines: his name, the text typed so far (the rest in the ink), the hint when there is more. */
-    private List<Component> lines(Player player, Talk talk) {
-        boolean de = HubHolograms.german(player);
-        List<Component> out = new ArrayList<>();
-        out.add(Component.text("Wendell", NAME).append(Component.text(de ? " · offizieller Begrüßer" : " · Official Greeter",
-                FAINT)));
+    /** A new page: sized once on the fully typed text, then typed out. */
+    private void startPage(Player player, Talk talk) {
+        List<String> rows = pageRows(talk);
+        talk.typed = 0;
+        talk.length = 0;
+        int widest = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            String row = rows.get(i);
+            talk.length += row.length();
+            // the last row carries the cue (drawn in the ink when it isn't needed), so the box never changes
+            widest = Math.max(widest, HubBadge.width(i == rows.size() - 1 ? row + " " + CUE : row));
+        }
+        talk.lastTouch = ticks;
+        talk.field.content(pageText(talk), widest, Math.max(1, rows.size()));
+    }
+
+    private List<String> pageRows(Talk talk) {
+        int from = Math.min(talk.rows.size(), talk.page * PAGE_ROWS);
+        return talk.rows.subList(from, Math.min(talk.rows.size(), from + PAGE_ROWS));
+    }
+
+    private boolean morePages(Talk talk) {
+        return (talk.page + 1) * PAGE_ROWS < talk.rows.size();
+    }
+
+    private boolean moreToCome(Talk talk) {
+        return morePages(talk) || !talk.quip && talk.line >= 0 && talk.line < SCRIPT.size() - 1;
+    }
+
+    /** The page typed so far (the rest in the field's own ink), then the cue when there is more. */
+    private Component pageText(Talk talk) {
+        TextColor ink = HubField.inkText(NAME);
+        List<String> rows = pageRows(talk);
         int left = talk.typed;
-        for (String part : talk.wrapped) {
+        Component out = Component.empty();
+        for (int i = 0; i < rows.size(); i++) {
+            String part = rows.get(i);
             int shown = Math.max(0, Math.min(part.length(), left));
             left -= part.length();
             Component row = Component.text(part.substring(0, shown), TEXT);
             if (shown < part.length()) {
-                row = row.append(Component.text(part.substring(shown), INK));
+                row = row.append(Component.text(part.substring(shown), ink));
             }
-            out.add(row);
+            if (i == rows.size() - 1) {
+                boolean cue = talk.typed >= talk.length && moreToCome(talk);
+                row = row.append(Component.text(" " + CUE,
+                        !cue ? ink : talk.cueOn ? NAME : HubBadge.mix(NAME, FAINT, 0.55)));
+            }
+            out = i == 0 ? row : out.append(Component.newline()).append(row);
         }
-        boolean done = talk.typed >= talk.length;
-        boolean more = !talk.quip && talk.line >= 0 && talk.line < SCRIPT.size() - 1;
-        out.add(Component.text(done && more ? (de ? "▸ Rechtsklick" : "▸ right-click") : " ", done && more ? FAINT : INK));
         return out;
     }
 
     private void render(Player player, Talk talk) {
-        if (talk.panel != null && talk.panel.valid()) {
-            talk.panel.content(lines(player, talk));
+        if (talk.field != null && talk.field.valid()) {
+            talk.field.body(pageText(talk));
         }
     }
 
-    /** Word wrap to the bubble's width (default font widths from Core). */
+    /** Word wrap to the field's width (default font widths from Core). */
     private static List<String> wrap(String text) {
         List<String> out = new ArrayList<>();
         StringBuilder line = new StringBuilder();
         for (String word : text.split(" ")) {
             String trial = line.length() == 0 ? word : line + " " + word;
-            if (line.length() > 0 && width(trial) > WRAP_PX) {
-                out.add(line + " ");
+            if (line.length() > 0 && HubBadge.width(trial) > WRAP_PX) {
+                out.add(line.toString());
                 line.setLength(0);
                 line.append(word);
             } else {
@@ -523,9 +584,26 @@ public final class HubGreeter implements Listener {
         return out;
     }
 
-    private static int width(String text) {
-        int w = TextWidth.of(Component.text(text));
-        return w == TextWidth.UNKNOWN ? text.length() * 6 : w;
+    // ------------------------------------------------------------------ his badge
+
+    /** The badge's origin: right over the head of the seated body (config {@code greeter.badge-height}). */
+    private Location badgeAnchor() {
+        return seat.clone().add(0, plugin.getConfig().getDouble("greeter.badge-height", 1.6), 0);
+    }
+
+    private void placeBadge() {
+        if (seat == null) {
+            return;
+        }
+        if (badge != null) {
+            badge.remove();
+        }
+        try {
+            badge = HubBadge.spawn(badgeAnchor(), BADGE_NAME, NAME, HubBadge.EMBLEM_BELL);
+        } catch (RuntimeException ex) {
+            badge = null;
+            plugin.getLogger().warning("Greeter: his badge could not be drawn: " + ex.getMessage());
+        }
     }
 
     // ------------------------------------------------------------------ every two ticks
@@ -543,11 +621,19 @@ public final class HubGreeter implements Listener {
             if (player == null || !player.isOnline() || player.getWorld() != world
                     || player.getLocation().distanceSquared(seat) > TALK_REACH * TALK_REACH
                     || ticks - talk.lastTouch > IDLE_TICKS && talk.typed >= talk.length) {
-                if (talk.panel != null) {
-                    talk.panel.close();
+                if (talk.field != null) {
+                    talk.field.collapse();
                 }
                 talks.remove(entry.getKey());
                 continue;
+            }
+            boolean cueOn = (ticks / 10) % 2 == 0;
+            if (cueOn != talk.cueOn) {
+                // the cue breathes while there is more to come
+                talk.cueOn = cueOn;
+                if (talk.typed >= talk.length && moreToCome(talk)) {
+                    render(player, talk);
+                }
             }
             if (talk.typed < talk.length) {
                 talk.typed = Math.min(talk.length, talk.typed + 3);
@@ -558,9 +644,17 @@ public final class HubGreeter implements Listener {
                             1.3f + ThreadLocalRandom.current().nextFloat() * 0.5f);
                 }
             } else if (talk.quip && ticks - talk.lastTouch > 20L * 7) {
-                talk.panel.close();
-                talks.remove(entry.getKey());
+                if (morePages(talk)) {
+                    talk.page++;
+                    startPage(player, talk);
+                } else {
+                    talk.field.collapse();
+                    talks.remove(entry.getKey());
+                }
             }
+        }
+        if (ticks % 40 == 0 && (badge == null || !badge.valid())) {
+            placeBadge();
         }
         // greeting: once a session, when somebody near looks his way
         if (ticks % 10 != 0) {
