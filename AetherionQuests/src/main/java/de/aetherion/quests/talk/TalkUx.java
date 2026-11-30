@@ -765,8 +765,7 @@ public final class TalkUx implements Listener {
         String body = TalkText.wrap("§f" + said, 150);
 
         TalkField field = TalkField.open(plugin, this::spawnText, anchor(plate, at), TalkChrome.BARK_SCALE, accent,
-                plate ? markers.badgeWidth(id) : 0, plate ? null : new NpcBadge.Spec(name, accent, null),
-                TalkChrome.BARK_ALPHA);
+                plate ? markers.badgeWidth(id) : 0, plate ? null : new NpcBadge.Spec(name, accent, null));
         if (field == null) {
             return;
         }
@@ -806,8 +805,7 @@ public final class TalkUx implements Listener {
         s.facing = horizontal(player.getLocation().toVector().subtract(npcAt.toVector()));
         s.field = TalkField.open(plugin, this::spawnText, anchor(s.plate, npcAt), bubbleScale, s.accent,
                 s.plate ? markers.badgeWidth(npcId) : 0,
-                s.plate ? null : new NpcBadge.Spec(s.npcName, s.accent, null),
-                TalkChrome.BUBBLE_ALPHA);
+                s.plate ? null : new NpcBadge.Spec(s.npcName, s.accent, null));
         if (s.field == null) {
             return null;
         }

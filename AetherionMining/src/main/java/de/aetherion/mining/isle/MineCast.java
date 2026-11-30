@@ -381,6 +381,10 @@ public final class MineCast implements Listener {
             text.getPersistentDataContainer().set(npcKey, PersistentDataType.STRING, role.id());
         });
         live.put(role, new Spawned(villager.getUniqueId(), hologram.getUniqueId()));
+        // Quests draws the badge every NPC wears (capsule, icon, name) right over the head: the hologram stays empty.
+        if (QuestBadge.claim("mine_isle_" + role.id(), role.display(), role.color(), role.icon(), () -> liveLocation(role))) {
+            hologram.text(Component.empty());
+        }
     }
 
     private void despawn(MineRole role) {
@@ -388,6 +392,7 @@ public final class MineCast implements Listener {
         if (spawned == null) {
             return;
         }
+        QuestBadge.release("mine_isle_" + role.id());
         for (UUID id : List.of(spawned.villager(), spawned.hologram())) {
             Entity entity = Bukkit.getEntity(id);
             if (entity != null) {

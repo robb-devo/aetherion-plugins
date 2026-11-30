@@ -213,6 +213,8 @@ public final class IslandGuide implements Listener {
         Location home;
         TextDisplay holo;
         String holoText = "";
+        /** Quests draws his badge (capsule and name) right over his head: the card shows only his status. */
+        boolean badged;
         /** The gold mark over his head while he has something to say (shown to the owner only). */
         TextDisplay mark;
         boolean markShown;
@@ -2366,6 +2368,7 @@ public final class IslandGuide implements Listener {
 
     private void registerSpeaker(TalkAccess talk, Hand hand) {
         talk.registerSpeaker(new TalkAccess.Speaker(hand.speakerId, name(), "§e", "isle_hand", () -> hand.at));
+        hand.badged = QuestBadge.claim(hand.speakerId, name(), "§e", null, () -> hand.at);
     }
 
     /** Next paced line (or the chips). Too far for the bubble: the rest goes to chat (he never walks over). */
@@ -3244,7 +3247,7 @@ public final class IslandGuide implements Listener {
             }
         }
         if (hand.holo != null && hand.holo.isValid()) {
-            hand.holo.teleport(hand.at.clone().add(0, 2.12, 0));
+            hand.holo.teleport(hand.at.clone().add(0, holoY(hand), 0));
         }
         if (hand.mark != null && hand.mark.isValid()) {
             hand.mark.teleport(hand.at.clone().add(0, 3.0, 0));
@@ -3275,6 +3278,8 @@ public final class IslandGuide implements Listener {
         if (talk != null) {
             talk.unregisterSpeaker(hand.speakerId);
         }
+        QuestBadge.release(hand.speakerId);
+        hand.badged = false;
     }
 
     public void removeAll() {
@@ -3333,8 +3338,11 @@ public final class IslandGuide implements Listener {
                 : "§6✦ §e" + t(reader, "Tour · step ", "Tour · Schritt ") + (progress(hand.owner) + 1) + "/" + total();
         String text = "§e§l" + name() + "\n§7" + (Say.german(reader) && "Isle Hand".equals(title())
                 ? "Inselhelfer" : title()) + "\n" + status;
+        if (hand.badged) {
+            text = status;
+        }
         if (hand.holo == null || !hand.holo.isValid()) {
-            Location at = hand.at.clone().add(0, 2.12, 0);
+            Location at = hand.at.clone().add(0, holoY(hand), 0);
             hand.holo = at.getWorld().spawn(at, TextDisplay.class, d -> {
                 d.setBillboard(Display.Billboard.CENTER);
                 d.setAlignment(TextDisplay.TextAlignment.CENTER);
@@ -3355,6 +3363,15 @@ public final class IslandGuide implements Listener {
             hand.holoText = text;
             hand.holo.text(LegacyComponentSerializer.legacySection().deserialize(text));
         }
+        Location want = hand.at.clone().add(0, holoY(hand), 0);
+        if (hand.holo.getWorld() == want.getWorld() && hand.holo.getLocation().distanceSquared(want) > 0.0004) {
+            hand.holo.teleport(want);
+        }
+    }
+
+    /** His card: over the head, or over his badge (then it shows only his status). */
+    private static double holoY(Hand hand) {
+        return hand.badged ? 2.32 : 2.12;
     }
 
     /** The gold mark over his head: he has something to say to the owner (only the owner sees it). */

@@ -16,10 +16,10 @@ import de.aetherion.quests.talk.TalkChrome;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
@@ -313,10 +313,10 @@ public class QuestMarkerManager implements Listener {
             live.add(id);
             updateBadge(id, badgeLocation(npc), spec(npc), keep);
         }
-        for (Map.Entry<String, Material> guest : NpcBadges.claims().entrySet()) {
+        for (Map.Entry<String, NpcBadges.Claim> guest : NpcBadges.claims().entrySet()) {
             String id = key(guest.getKey());
             if (live.add(id)) {
-                updateBadge(id, guestLocation(id), guestSpec(id, guest.getValue()), keep);
+                updateBadge(id, guestLocation(id, guest.getValue()), guestSpec(id, guest.getValue()), keep);
             }
         }
         // NPCs (or guests) that went away take their badge with them.
@@ -336,12 +336,12 @@ public class QuestMarkerManager implements Listener {
     /** A guest's badge right now (the claim came in, or it moved). */
     public void refreshGuest(String speakerId) {
         String id = key(speakerId);
-        Material hand = NpcBadges.claims().get(id);
-        if (hand == null) {
+        NpcBadges.Claim claim = NpcBadges.claims().get(id);
+        if (claim == null) {
             removeBadge(id);
             return;
         }
-        updateBadge(id, guestLocation(id), guestSpec(id, hand), new HashSet<>());
+        updateBadge(id, guestLocation(id, claim), guestSpec(id, claim), new HashSet<>());
     }
 
 
@@ -633,9 +633,19 @@ public class QuestMarkerManager implements Listener {
 
     }
 
-    private static Location guestLocation(String id) {
-        Location feet = GuestSpeakers.locate(id);
-        return feet == null ? null : feet.add(0.0, TalkChrome.BADGE_Y, 0.0);
+    /** Over a guest's feet: from its claim, or from its Core talk speaker. */
+    private static Location guestLocation(String id, NpcBadges.Claim claim) {
+        Location feet;
+        if (claim.feet() == null) {
+            feet = GuestSpeakers.locate(id);
+        } else {
+            try {
+                feet = claim.feet().get();
+            } catch (RuntimeException ex) {
+                feet = null;
+            }
+        }
+        return feet == null || feet.getWorld() == null ? null : feet.clone().add(0.0, TalkChrome.BADGE_Y, 0.0);
     }
 
 
@@ -846,12 +856,26 @@ public class QuestMarkerManager implements Listener {
         return new NpcBadge.Spec(npc.getName(), TalkChrome.accent(NamedTextColor.AQUA), null);
     }
 
-    private static NpcBadge.Spec guestSpec(String id, Material hand) {
+    private static NpcBadge.Spec guestSpec(String id, NpcBadges.Claim claim) {
+        TextColor accent = claim.color() == null ? TalkChrome.accentOf(id) : accent(claim.color());
+        if (claim.name() != null) {
+            return new NpcBadge.Spec(claim.name(), accent, claim.hand());
+        }
         if (!GuestSpeakers.has(id)) {
             return null;
         }
-        return new NpcBadge.Spec(GuestSpeakers.displayName(id), TalkChrome.accentOf(id),
-                hand == Material.AIR ? null : hand);
+        return new NpcBadge.Spec(GuestSpeakers.displayName(id), accent, claim.hand());
+    }
+
+    /** A claim's colour: "#rrggbb" or a legacy code ("§a"). */
+    private static TextColor accent(String color) {
+        if (color.startsWith("#")) {
+            TextColor hex = TextColor.fromHexString(color);
+            if (hex != null) {
+                return hex;
+            }
+        }
+        return TalkChrome.accent(TalkChrome.legacyColor(color));
     }
 
 

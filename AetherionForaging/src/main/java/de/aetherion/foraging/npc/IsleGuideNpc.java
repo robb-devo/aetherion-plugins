@@ -56,6 +56,8 @@ public final class IsleGuideNpc implements Listener {
     private final Map<UUID, Long> coolUntil = new ConcurrentHashMap<>();
     private final TalkDesk desk;
     private UUID hologramId;
+    /** Quests draws her badge (capsule and name) right over her head: the hologram stays empty. */
+    private boolean badged;
 
     public IsleGuideNpc(AetherionForaging plugin) {
         this.plugin = plugin;
@@ -231,6 +233,8 @@ public final class IsleGuideNpc implements Listener {
     public void despawn(Player player) {
         removeFancy();
         removeHologram();
+        QuestBadge.release("forage_isle_canopy");
+        badged = false;
         plugin.getConfig().set("isle-guide.placed", false);
         plugin.saveConfig();
         if (player != null) {
@@ -422,6 +426,7 @@ public final class IsleGuideNpc implements Listener {
         if (!at.getChunk().isLoaded()) {
             return;
         }
+        badged = QuestBadge.claim("forage_isle_canopy", DISPLAY, "§a", null, this::guideLocation);
         Location textAt = at.clone().add(0, 2.15, 0);
         TextDisplay holo = livingHologram();
         if (holo == null) {
@@ -462,6 +467,9 @@ public final class IsleGuideNpc implements Listener {
         text.setPersistent(false);
         text.setGravity(false);
         text.setInvulnerable(true);
+        if (badged) {
+            text.text(Component.empty());
+        }
     }
 
     private void tickHologram() {

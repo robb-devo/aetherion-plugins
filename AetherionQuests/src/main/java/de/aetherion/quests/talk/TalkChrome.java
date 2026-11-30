@@ -52,8 +52,6 @@ public final class TalkChrome {
     /** Action-bar hints. */
     public static final TextColor HINT = TextColor.color(0xEED7A0);
 
-    public static final int BUBBLE_ALPHA = 232;
-    public static final int BARK_ALPHA = 214;
     public static final int CARD_ALPHA = 220;
     public static final int CHIP_ALPHA = 196;
     public static final int CHIP_FOCUS_ALPHA = 232;
