@@ -1,0 +1,722 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\uec00": -1,
+    "\uec01": 2
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/cap_left.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued00"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/cap_right.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued01"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/fill_1.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued02"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/fill_2.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued03"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/fill_4.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued04"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/fill_8.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued05"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/fill_16.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued06"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/fill_32.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued07"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/fill_64.png",
+   "ascent": 10,
+   "height": 13,
+   "chars": [
+    "\ued08"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/coin_offer.png",
+   "ascent": 9,
+   "height": 11,
+   "chars": [
+    "\uec10"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/coin_ready.png",
+   "ascent": 9,
+   "height": 11,
+   "chars": [
+    "\uec11"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/npc/coin_pending.png",
+   "ascent": 9,
+   "height": 11,
+   "chars": [
+    "\uec12"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_sword.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec40"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_pickaxe.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec41"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_axe.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec42"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_hoe.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec43"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_chestplate.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec44"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_nugget.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec45"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_door.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec46"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_sword.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec47"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_axe.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec48"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/gold_nugget.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec49"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/mace.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec4a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bow.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec4b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/fishing_rod.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec4c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/shears.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec4d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/brush.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec4e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/flint_and_steel.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec4f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/spyglass.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec50"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/clock_00.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec51"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/lantern.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec52"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/candle.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec53"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bell.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec54"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/chain.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec55"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/lead.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec56"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/book.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec57"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/writable_book.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec58"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/written_book.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec59"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/paper.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec5a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/map.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec5b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/filled_map.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec5c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/painting.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec5d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/goat_horn.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec5e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/stick.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec5f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bone.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec60"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bone_meal.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec61"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ink_sac.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec62"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/honeycomb.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec63"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/snowball.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec64"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/egg.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec65"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ender_pearl.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec66"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/experience_bottle.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec67"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glass_bottle.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec68"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/potion.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec69"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/emerald.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec6a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/amethyst_shard.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec6b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/amethyst_cluster.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec6c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/raw_iron.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec6d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/coal.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec6e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/nautilus_shell.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec6f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/cod.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec70"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/kelp.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec71"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/oak_boat.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec72"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bread.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec73"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/apple.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec74"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/carrot.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec75"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/wheat.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec76"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/cooked_chicken.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec77"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/red_mushroom.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec78"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/oak_sapling.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec79"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/spruce_sapling.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec7a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/oak_log_top.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec7b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/spruce_log_top.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec7c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/cobblestone.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec7d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/gravel.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec7e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_ingot.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec7f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/leather_boots.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec80"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/leather_leggings.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec81"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/leather_chestplate.png",
+   "ascent": 7,
+   "height": 8,
+   "chars": [
+    "\uec82"
+   ]
+  }
+ ]
+}

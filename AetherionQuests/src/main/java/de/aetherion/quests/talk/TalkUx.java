@@ -5,7 +5,6 @@ import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.model.Objective;
 import de.aetherion.quests.model.Quest;
 import de.aetherion.quests.npc.CastBook;
-import de.aetherion.quests.npc.LivingNpcProfile;
 import de.aetherion.quests.npc.LivingNpcService;
 import de.aetherion.quests.npc.LivingNpcLife;
 import de.aetherion.quests.npc.NpcMemory;
@@ -26,7 +25,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -75,22 +73,23 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * In-world talk UX for living NPCs.
  * <p>
- * Speech bubble (TextDisplay) types out above the NPC's head with a per-NPC voice;
- * reply chips (TextDisplay + Interaction hitbox) float beside the NPC. Look at a chip and
- * click, scroll the hotbar to pick one, or use the mirrored chat buttons. Everything is
- * visible only to the player in the conversation and never saved to disk.
+ * The talk field ({@link TalkField}) grows out of the NPC's badge right over the head and types
+ * out what the NPC says, three rows a page, with a per-NPC voice; reply chips (TextDisplay +
+ * Interaction hitbox) float beside the NPC. Look at a chip and click, scroll the hotbar to pick
+ * one, or use the mirrored chat buttons. Everything is visible only to the player in the
+ * conversation and never saved to disk.
  * <p>
  * Presentation follows {@link TalkChrome}: one ink, the NPC's name colour as the only accent
- * (thin rim around bubble / card / focused reply), the nameplate below the bubble doubles as
- * the speaker label, and every piece blooms out of — and tucks back into — the NPC.
+ * (rim of the field / card / focused reply), the badge under the field doubles as the speaker
+ * label, and every piece blooms out of — and tucks back into — the NPC.
  * <p>
  * This layer mirrors the existing chat pipeline — {@link de.aetherion.quests.dialog.DialogManager}
  * still owns pacing, gates and quest state. When the in-world path can't run (FancyNpcs
  * missing, NPC not found, player too far, player picked "classic"), callers fall back to
  * the chest {@link de.aetherion.quests.ui.QuestAcceptGUI}.
  * <p>
- * <b>Paged talk</b> ({@code paged-talk.enabled}, off by default): every line stays in the bubble until the player
- * clicks (the NPC, the bubble, or anywhere while looking at them); a click while it types shows it at once, a ▾
+ * <b>Paged talk</b> ({@code paged-talk.enabled}, off by default): every page stays in the field until the player
+ * clicks (the NPC, the field, or anywhere while looking at them); a click while it types shows it at once, a ▾
  * says more is coming, and lines that arrive meanwhile wait their turn. The chat no longer repeats the lines:
  * one grey log line per conversation (hover = the whole talk, click = a book of the recent ones).
  */
@@ -101,10 +100,10 @@ public final class TalkUx implements Listener {
     private static final String CMD = "/aetalk";
     /** Paged talk: more is coming. */
     private static final String CUE = "▾";
+    /** Rows a page of the talk field holds; a longer line goes on over more pages. */
+    private static final int PAGE_ROWS = 3;
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
-    /** The bubble leans this far toward its listener. */
-    private static final double LEAN = 0.12;
     /** Re-lay the composition once the listener has walked ~25° around the NPC. */
     private static final double ORBIT_DOT = 0.9;
     /** Reply hitbox height — a little under the reply pitch so neighbours never overlap. */
@@ -123,7 +122,6 @@ public final class TalkUx implements Listener {
     private boolean enabled;
     private boolean voiceBlips;
     private boolean chatReplies;
-    private boolean previousLine;
     private boolean frame;
     private double maxDistance;
     private int chipTimeoutTicks;
@@ -192,18 +190,18 @@ public final class TalkUx implements Listener {
         final int token;
         String npcName;
         TextColor accent = TalkChrome.QUEST;
-        /** Our nameplate sits under the bubble and names the speaker — no header in the bubble. */
+        /** The NPC wears our badge: the field grows out of it (else the field brings a badge of its own). */
         boolean plate;
-        /** Bubble + tail have bloomed (they wait for the first line — no empty box). */
+        /** The field has grown out of the badge (it waits for the first line — no empty box). */
         boolean bloomed;
         Vector facing = new Vector(0, 0, 1);
-        TalkPanel bubble;
-        TextDisplay tail;
+        TalkField field;
         TalkPanel card;
         int cardWidthPx;
         int cardLines;
         String current = "";
-        String previous;
+        /** Rows of the current line beyond this page (three rows a page), or null. */
+        String pageRest;
         int shown;
         int total;
         double cps;
@@ -246,8 +244,7 @@ public final class TalkUx implements Listener {
     }
 
     private static final class Bark {
-        TalkPanel panel;
-        TextDisplay tail;
+        TalkField field;
         boolean plate;
         long until;
         final Set<UUID> viewers = new HashSet<>();
@@ -278,7 +275,6 @@ public final class TalkUx implements Listener {
         enabled = cfg.getBoolean("talk-ux.enabled", true);
         voiceBlips = cfg.getBoolean("talk-ux.voice-blips", true);
         chatReplies = cfg.getBoolean("talk-ux.chat-replies", true);
-        previousLine = cfg.getBoolean("talk-ux.show-previous-line", true);
         frame = cfg.getBoolean("talk-ux.bubble-frame", true);
         maxDistance = Math.max(4.0, cfg.getDouble("talk-ux.max-distance", 10.0));
         chipTimeoutTicks = Math.max(200, cfg.getInt("talk-ux.reply-timeout-seconds", 40) * 20);
@@ -310,10 +306,9 @@ public final class TalkUx implements Listener {
         sessions.clear();
         clickTargets.clear();
         for (Bark b : barks.values()) {
-            if (b.panel != null) {
-                b.panel.kill();
+            if (b.field != null) {
+                b.field.kill();
             }
-            kill(b.tail);
         }
         barks.clear();
         purgeLeftovers();
@@ -385,7 +380,7 @@ public final class TalkUx implements Listener {
         if (s == null || !s.paged || !s.chips.isEmpty()) {
             return false;
         }
-        if (s.shown < s.total || !s.queue.isEmpty() || s.pending != null) {
+        if (s.shown < s.total || !s.queue.isEmpty() || s.pageRest != null || s.pending != null) {
             return true;
         }
         return !s.acked && s.typedAt >= 0 && tick - s.typedAt < de.aetherion.quests.dialog.DialogPace.readGapTicks();
@@ -532,14 +527,30 @@ public final class TalkUx implements Listener {
     /** Put {@code filled} in the bubble now and start typing it. */
     private void showLine(Player player, Session s, String filled) {
         String id = s.npcId;
-        if (s.current != null && !s.current.isBlank() && s.typedAt >= 0) {
-            s.previous = s.current;
-        }
         if (s.paged) {
             s.acked = false;
             s.transcript.add(new LogLine(false, filled));
         }
-        s.current = TalkText.wrap("§f" + filled, de.aetherion.quests.dialog.DialogPace.WRAP_PX);
+        showPage(player, s, TalkText.wrap("§f" + filled, de.aetherion.quests.dialog.DialogPace.WRAP_PX));
+        LivingNpcLife life = LivingNpcLife.get();
+        if (life != null) {
+            life.gesture(player, id, filled);
+        }
+    }
+
+    /**
+     * Type out the next page of wrapped rows: at most {@link #PAGE_ROWS}, the rest waits in {@code pageRest}
+     * (wrap() starts every row with the colour that was running, so a page break keeps it).
+     */
+    private void showPage(Player player, Session s, String rows) {
+        String[] all = rows.split("\n", -1);
+        if (all.length > PAGE_ROWS) {
+            s.current = String.join("\n", java.util.Arrays.copyOfRange(all, 0, PAGE_ROWS));
+            s.pageRest = String.join("\n", java.util.Arrays.copyOfRange(all, PAGE_ROWS, all.length));
+        } else {
+            s.current = rows;
+            s.pageRest = null;
+        }
         s.total = TalkText.visibleLength(s.current);
         s.shown = 0;
         s.acc = 0;
@@ -551,9 +562,14 @@ public final class TalkUx implements Listener {
         if (s.paged) {
             fitBubbleHit(player, s);
         }
-        LivingNpcLife life = LivingNpcLife.get();
-        if (life != null) {
-            life.gesture(player, id, filled);
+    }
+
+    /** The current line goes on with its next page. */
+    private void nextPage(Player player, Session s) {
+        String rest = s.pageRest;
+        s.pageRest = null;
+        if (rest != null) {
+            showPage(player, s, rest);
         }
     }
 
@@ -642,7 +658,7 @@ public final class TalkUx implements Listener {
 
     /** Paged: reply chips wait until the last queued line has typed out (the ticker brings them); else now. */
     private void presentWhenRead(Session s, Runnable present, Runnable lost) {
-        if (s.paged && (s.shown < s.total || !s.queue.isEmpty())) {
+        if (s.paged && (s.shown < s.total || !s.queue.isEmpty() || s.pageRest != null)) {
             s.pending = present;
             s.pendingLost = lost;
             return;
@@ -713,9 +729,8 @@ public final class TalkUx implements Listener {
 
     /**
      * Ambient one-liner above an NPC (greetings, banter), visible only to {@code viewers}.
-     * Living NPCs speak from the same slot as the talk bubble — right above their nameplate,
-     * with a tail — and their quest mark steps aside for the length of the line. One bark
-     * per NPC at a time.
+     * It grows out of the NPC's badge like the talk field (a guest without our badge brings its own),
+     * and the quest coin steps aside for the length of the line. One line per NPC at a time.
      */
     public void bark(String npcId, String displayName, String legacyLine, Collection<? extends Player> viewers, int ticks) {
         if (!enabled || npcId == null || legacyLine == null || viewers == null || viewers.isEmpty()) {
@@ -737,14 +752,11 @@ public final class TalkUx implements Listener {
             return;
         }
         Bark old = barks.remove(id);
-        if (old != null) {
-            if (old.panel != null) {
-                old.panel.kill();
-            }
-            kill(old.tail);
+        if (old != null && old.field != null) {
+            old.field.kill();
         }
         QuestMarkerManager markers = plugin.getMarkerManager();
-        boolean plate = LivingNpcProfile.of(id) != null && markers != null && markers.hasNameplate(id);
+        boolean plate = markers != null && markers.hasNameplate(id);
         TextColor accent = TalkChrome.accentOf(id);
         String name = TalkText.strip(displayName == null ? id : displayName);
         String said = audience.size() > 1
@@ -752,45 +764,27 @@ public final class TalkUx implements Listener {
                 : TalkText.fill(audience.get(0), legacyLine);
         String body = TalkText.wrap("§f" + said, 150);
 
-        Component text = Component.empty();
-        int width = 0;
-        int lines = 0;
-        if (!plate) {
-            text = text.append(Component.text(" " + name + " ", accent, TextDecoration.BOLD)).append(Component.newline());
-            width = TalkChrome.width(" " + name + " ", true);
-            lines++;
-        }
-        text = text.append(Component.text(" ")).append(LEGACY.deserialize(body.replace("\n", " \n "))).append(Component.text(" "));
-        width = Math.max(width, 8 + TalkChrome.legacyBlockWidth(body));
-        lines += body.split("\n", -1).length;
-
-        Location pos = barkPos(plate, at);
-        TalkPanel panel = TalkPanel.open(plugin, this::spawnText, pos, TalkChrome.BARK_SCALE,
-                d -> stylePanel(d, TextDisplay.TextAlignment.CENTER, TalkChrome.BARK_ALPHA), null);
-        if (panel == null) {
+        TalkField field = TalkField.open(plugin, this::spawnText, anchor(plate, at), TalkChrome.BARK_SCALE, accent,
+                plate ? markers.badgeWidth(id) : 0, plate ? null : new NpcBadge.Spec(name, accent, null),
+                TalkChrome.BARK_ALPHA);
+        if (field == null) {
             return;
         }
-        panel.content(text, width, lines);
-        TextDisplay tail = plate ? spawnTail(tailPos(pos, TalkChrome.BARK_SCALE), accent) : null;
+        field.content(LEGACY.deserialize(body), TalkChrome.legacyBlockWidth(body), body.split("\n", -1).length);
         Bark bark = new Bark();
-        bark.panel = panel;
-        bark.tail = tail;
+        bark.field = field;
         bark.plate = plate;
         int life = Math.max(40, ticks);
         bark.until = tick + life;
         for (Player p : audience) {
-            panel.show(p);
-            if (tail != null) {
-                p.showEntity(plugin, tail);
-            }
+            field.show(p);
             bark.viewers.add(p.getUniqueId());
             NpcPresence.blip(p, id, 0.16f);
-            if (plate && markers != null) {
+            if (plate) {
                 markers.quiet(p, id, life + 3);
             }
         }
-        panel.popIn(1, true);
-        popIn(tail, TalkChrome.BARK_SCALE * 0.9f, 1);
+        field.bloom();
         barks.put(id, bark);
     }
 
@@ -807,32 +801,22 @@ public final class TalkUx implements Listener {
         s.npcName = displayName == null || displayName.isBlank() ? npcId : displayName;
         QuestMarkerManager markers = plugin.getMarkerManager();
         s.accent = TalkChrome.accentOf(npcId);
-        s.plate = LivingNpcProfile.of(npcId) != null && markers != null && markers.hasNameplate(npcId);
+        s.plate = markers != null && markers.hasNameplate(npcId);
         s.npcAt = npcAt.clone();
         s.facing = horizontal(player.getLocation().toVector().subtract(npcAt.toVector()));
-        Location pos = bubblePos(s, npcAt);
-        s.bubble = TalkPanel.open(plugin, this::spawnText, pos, bubbleScale,
-                d -> {
-                    stylePanel(d, TextDisplay.TextAlignment.CENTER, TalkChrome.BUBBLE_ALPHA);
-                    d.setViewRange(0.5f);
-                },
-                frame ? TalkChrome.rim(s.accent) : null);
-        if (s.bubble == null) {
+        s.field = TalkField.open(plugin, this::spawnText, anchor(s.plate, npcAt), bubbleScale, s.accent,
+                s.plate ? markers.badgeWidth(npcId) : 0,
+                s.plate ? null : new NpcBadge.Spec(s.npcName, s.accent, null),
+                TalkChrome.BUBBLE_ALPHA);
+        if (s.field == null) {
             return null;
         }
-        s.tail = spawnTail(tailPos(pos, bubbleScale), s.accent);
-        // An ambient line from this NPC would sit in the same slot — the conversation wins.
+        // An ambient line from this NPC would sit in the same place — the conversation wins.
         Bark bark = barks.get(npcId);
-        if (bark != null && bark.viewers.remove(player.getUniqueId())) {
-            bark.panel.hide(player);
-            if (bark.tail != null && bark.tail.isValid()) {
-                player.hideEntity(plugin, bark.tail);
-            }
+        if (bark != null && bark.viewers.remove(player.getUniqueId()) && bark.field != null) {
+            bark.field.hide(player);
         }
-        s.bubble.show(player);
-        if (s.tail != null) {
-            player.showEntity(plugin, s.tail);
-        }
+        s.field.show(player);
         sessions.put(player.getUniqueId(), s);
         if (markers != null) {
             markers.setTalking(player, npcId);
@@ -867,16 +851,14 @@ public final class TalkUx implements Listener {
         }
         clearChips(s, animate);
         if (animate) {
-            if (s.bubble != null) {
-                s.bubble.collapse(null);
+            if (s.field != null) {
+                s.field.collapse();
             }
-            popOut(s.tail);
             collapseCard(s);
         } else {
-            if (s.bubble != null) {
-                s.bubble.kill();
+            if (s.field != null) {
+                s.field.kill();
             }
-            kill(s.tail);
             if (s.card != null) {
                 s.card.kill();
             }
@@ -885,7 +867,7 @@ public final class TalkUx implements Listener {
         Player player = Bukkit.getPlayer(s.playerId);
         QuestMarkerManager markers = plugin.getMarkerManager();
         if (player != null && markers != null && !sessions.containsKey(s.playerId)) {
-            // The mark waits for the bubble to fold away, then pops back in.
+            // The coin waits for the field to fold back into the badge, then pops back in.
             markers.clearTalking(player);
         }
     }
@@ -895,84 +877,52 @@ public final class TalkUx implements Listener {
      * ===================================================================== */
 
     private void renderBubble(Session s, boolean fresh) {
-        if (s.bubble == null || !s.bubble.valid()) {
+        if (s.field == null || !s.field.valid()) {
             return;
         }
         if (fresh) {
-            // The rim is sized once per line on the fully typed text — the box never changes
-            // while the line types out (the untyped rest is drawn in the bubble's own ink).
+            // Sized once per page on the fully typed text — the field never changes while the page types out
+            // (the untyped rest is drawn in the field's own ink).
             int[] box = bubbleBox(s);
-            s.bubble.content(bubbleText(s, s.total), box[0], box[1]);
+            s.field.content(bubbleText(s, s.total), box[0], box[1]);
         }
-        s.bubble.body(bubbleText(s, s.shown));
+        s.field.body(bubbleText(s, s.shown));
         if (fresh && !s.bloomed) {
             s.bloomed = true;
-            s.bubble.popIn(1, true);
-            popIn(s.tail, bubbleScale * 0.9f, 1);
+            s.field.bloom();
         }
     }
 
+    /** The page typed up to {@code shown}: the rest in the field's own ink, then the ▾ cue (paged talk). */
     private Component bubbleText(Session s, int shown) {
-        Component out = Component.empty();
-        boolean first = true;
-        if (!s.plate) {
-            out = out.append(Component.text(" " + TalkText.strip(s.npcName) + " ", s.accent, TextDecoration.BOLD));
-            first = false;
-        }
-        if (previousLine && !s.paged && s.previous != null && !s.previous.isBlank()) {
-            for (String line : TalkText.strip(s.previous).split("\n")) {
-                if (!first) {
-                    out = out.append(Component.newline());
-                }
-                out = out.append(Component.text(" " + line + " ", TalkChrome.FAINT));
-                first = false;
-            }
-        }
-        if (!first) {
-            out = out.append(Component.newline());
-        }
-        String typed = TalkText.truncate(s.current, shown);
-        Component current = Component.text(" ").append(LEGACY.deserialize(typed.replace("\n", " \n ")));
+        Component page = LEGACY.deserialize(TalkText.truncate(s.current, shown));
         if (shown < s.total) {
-            // Untyped remainder in the bubble's own ink: the box keeps its final size from
-            // the first frame, so nothing jumps while the line types out.
-            String rest = TalkText.rest(s.current, shown);
-            current = current.append(Component.text(rest.replace("\n", " \n "), TalkChrome.inkText(s.accent)));
+            // Untyped remainder in the field's own ink: the rows keep their final width from the first frame,
+            // so nothing jumps while the page types out.
+            page = page.append(Component.text(TalkText.rest(s.current, shown), TalkChrome.inkText(s.accent)));
         }
         if (s.paged) {
-            // ▾ = more is coming, click; it breathes while it waits (drawn in ink, so the box never changes)
-            boolean more = shown >= s.total && !s.queue.isEmpty();
+            // ▾ = more is coming, click; it breathes while it waits (drawn in ink otherwise, so the box never changes)
+            boolean more = shown >= s.total && (!s.queue.isEmpty() || s.pageRest != null);
             TextColor cue = !more ? TalkChrome.inkText(s.accent)
                     : s.cueOn ? s.accent : TalkChrome.mix(s.accent, TalkChrome.FAINT, 0.55);
-            current = current.append(Component.text(" " + CUE, cue));
+            page = page.append(Component.text(" " + CUE, cue));
         }
-        return out.append(current.append(Component.text(" ")));
+        return page;
     }
 
-    /** {widest line px, line count} of the fully typed bubble. */
+    /** {widest row px, row count} of the fully typed page. */
     private int[] bubbleBox(Session s) {
         int width = 0;
-        int lines = 0;
-        if (!s.plate) {
-            width = TalkChrome.width(" " + TalkText.strip(s.npcName) + " ", true);
-            lines++;
-        }
-        if (previousLine && !s.paged && s.previous != null && !s.previous.isBlank()) {
-            for (String line : TalkText.strip(s.previous).split("\n")) {
-                width = Math.max(width, 8 + TalkChrome.width(line, false));
-                lines++;
-            }
-        }
         String[] rows = s.current.split("\n", -1);
         for (int i = 0; i < rows.length; i++) {
-            int w = 8 + TalkChrome.legacyWidth(rows[i]);
+            int w = TalkChrome.legacyWidth(rows[i]);
             if (s.paged && i == rows.length - 1) {
                 w += TalkChrome.width(" " + CUE, false);
             }
             width = Math.max(width, w);
-            lines++;
         }
-        return new int[] {width, Math.max(1, lines)};
+        return new int[] {width, Math.max(1, rows.length)};
     }
 
     private void showChips(Player player, Session s, List<Choice> choices) {
@@ -1275,21 +1225,19 @@ public final class TalkUx implements Listener {
             while (it.hasNext()) {
                 Map.Entry<String, Bark> e = it.next();
                 Bark b = e.getValue();
-                if (tick >= b.until || b.panel == null || !b.panel.valid() || b.viewers.isEmpty()) {
-                    if (b.panel != null) {
-                        b.panel.collapse(null);
+                if (tick >= b.until || b.field == null || !b.field.valid() || b.viewers.isEmpty()) {
+                    if (b.field != null) {
+                        b.field.collapse();
                     }
-                    popOut(b.tail);
                     it.remove();
                     continue;
                 }
                 Location at = NpcPresence.locate(e.getKey());
-                Location now = b.panel.location();
+                Location now = b.field.location();
                 if (at != null && now != null && at.getWorld() == now.getWorld()) {
-                    Location target = barkPos(b.plate, at);
+                    Location target = anchor(b.plate, at);
                     if (now.distanceSquared(target) > 0.01) {
-                        b.panel.teleport(target);
-                        teleportSmooth(b.tail, tailPos(target, TalkChrome.BARK_SCALE));
+                        b.field.teleport(target);
                     }
                 }
             }
@@ -1352,6 +1300,11 @@ public final class TalkUx implements Listener {
             s.typedAt = tick;
             renderBubble(s, false);
         }
+        // Not paged: a long line turns its own pages once each has been read
+        if (!s.paged && s.pageRest != null && s.typedAt >= 0
+                && tick - s.typedAt >= de.aetherion.quests.dialog.DialogPace.readGapTicks() + 20) {
+            nextPage(player, s);
+        }
         // Chips: hover + timeout
         if (!s.chips.isEmpty()) {
             clickTargets.remove(s.playerId);
@@ -1371,7 +1324,7 @@ public final class TalkUx implements Listener {
             return;
         }
         // No chips: fade after the line has been on screen long enough
-        if (s.typedAt >= 0 && tick - s.typedAt > lingerTicks && tick - s.lastLineAt > lingerTicks) {
+        if (s.pageRest == null && s.typedAt >= 0 && tick - s.typedAt > lingerTicks && tick - s.lastLineAt > lingerTicks) {
             destroy(s, true);
         }
     }
@@ -1392,7 +1345,7 @@ public final class TalkUx implements Listener {
         if (s.typedAt < 0 || s.shown < s.total) {
             return;
         }
-        if (!s.queue.isEmpty()) {
+        if (!s.queue.isEmpty() || s.pageRest != null) {
             if (tick % 10 == 0) {
                 s.cueOn = !s.cueOn;
                 renderBubble(s, false);
@@ -1435,6 +1388,15 @@ public final class TalkUx implements Listener {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 0.16f, 1.75f);
             return true;
         }
+        if (s.pageRest != null) {
+            if (HudCards.blocking(player)) {
+                return true;
+            }
+            advances.merge(s.playerId, 1, Integer::sum);
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 0.22f, 1.35f);
+            nextPage(player, s);
+            return true;
+        }
         if (!s.queue.isEmpty()) {
             if (HudCards.blocking(player)) {
                 return true;
@@ -1466,7 +1428,7 @@ public final class TalkUx implements Listener {
         Vector[] spots = {
                 feet.clone().add(new Vector(0, 0.9, 0)),
                 feet.clone().add(new Vector(0, 1.6, 0)),
-                bubblePos(s, s.npcAt).toVector().add(new Vector(0, 0.18, 0))
+                bubblePos(s, s.npcAt).toVector().add(new Vector(0, s.field != null ? s.field.centerY() : 0.3, 0))
         };
         double best = Double.MAX_VALUE;
         double bestDist = 0;
@@ -1496,9 +1458,11 @@ public final class TalkUx implements Listener {
         if (s.npcAt == null || !s.chips.isEmpty()) {
             return;
         }
-        int[] box = bubbleBox(s);
-        float w = (float) Math.max(0.6, Math.min(2.6, box[0] * TalkChrome.PX * bubbleScale));
-        float h = (float) Math.max(0.3, box[1] * TalkChrome.LINE_PX * TalkChrome.PX * bubbleScale + 0.1);
+        if (s.field == null) {
+            return;
+        }
+        float w = (float) Math.max(0.6, Math.min(2.6, s.field.width()));
+        float h = (float) Math.max(0.3, s.field.height());
         Location at = hitPos(s);
         if (s.bubbleHit == null || !s.bubbleHit.isValid()) {
             s.bubbleHit = spawn(at, Interaction.class, it -> {
@@ -1516,8 +1480,9 @@ public final class TalkUx implements Listener {
         }
     }
 
+    /** The click box stands on the field's bottom edge. */
     private Location hitPos(Session s) {
-        return bubblePos(s, s.npcAt).add(0, -0.05, 0);
+        return bubblePos(s, s.npcAt).add(0, TalkField.bottom(), 0);
     }
 
     /* =====================================================================
@@ -1650,11 +1615,9 @@ public final class TalkUx implements Listener {
         if (s.npcAt == null) {
             return;
         }
-        Location pos = bubblePos(s, s.npcAt);
-        if (s.bubble != null) {
-            s.bubble.teleport(pos);
+        if (s.field != null) {
+            s.field.teleport(bubblePos(s, s.npcAt));
         }
-        teleportSmooth(s.tail, tailPos(pos, bubbleScale));
         if (s.bubbleHit != null) {
             teleportSmooth(s.bubbleHit, hitPos(s));
         }
@@ -1997,19 +1960,14 @@ public final class TalkUx implements Listener {
      * Layout (see TalkChrome for the rhythm)
      * ===================================================================== */
 
+    /** The talk field's anchor: the badge's origin, so the field grows right out of the badge. */
     private Location bubblePos(Session s, Location npcFeet) {
-        // Right above the living nameplate, which then reads as the speaker label under the tail.
-        double y = s.plate ? TalkChrome.VOICE_Y : TalkChrome.VOICE_Y_FREE;
-        return npcFeet.clone().add(0, y, 0).add(s.facing.clone().multiply(LEAN));
+        return anchor(s.plate, npcFeet);
     }
 
-    private static Location barkPos(boolean plate, Location npcFeet) {
-        return npcFeet.clone().add(0, plate ? TalkChrome.VOICE_Y : 3.02, 0);
-    }
-
-    /** The tail hangs from the bubble's bottom edge (tail glyph box ≈ one line at 0.9× scale). */
-    private static Location tailPos(Location bubble, float scale) {
-        return bubble.clone().add(0, -0.125 * (scale / 0.56), 0);
+    /** Our badge's origin over the feet; a guest with its own nametag gets its badge (in the field) above that. */
+    private static Location anchor(boolean plate, Location npcFeet) {
+        return npcFeet.clone().add(0, plate ? TalkChrome.BADGE_Y : TalkChrome.BADGE_Y_FREE, 0);
     }
 
     private static Location chipHome(Session s, Location npcAt, int index) {
@@ -2060,17 +2018,6 @@ public final class TalkUx implements Listener {
         d.setBackgroundColor(TalkChrome.ink(alpha));
     }
 
-    private TextDisplay spawnTail(Location at, TextColor accent) {
-        return spawnText(at, d -> {
-            TalkChrome.base(d);
-            d.setShadowed(false);
-            d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-            d.setLineWidth(40);
-            d.text(TalkGlyphs.tail(TalkChrome.inkText(accent)));
-            d.setTransformation(TalkChrome.scaled(0.01f));
-        });
-    }
-
     private TextDisplay spawnText(Location at, java.util.function.Consumer<TextDisplay> setup) {
         return spawn(at, TextDisplay.class, setup);
     }
@@ -2095,21 +2042,6 @@ public final class TalkUx implements Listener {
             plugin.getLogger().warning("Talk UI spawn failed: " + ex.getMessage());
             return null;
         }
-    }
-
-    private void popIn(Display display, float target, long delay) {
-        if (display == null) {
-            return;
-        }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> TalkChrome.animate(display, TalkChrome.scaled(target), 4), Math.max(1L, delay));
-    }
-
-    private void popOut(Display display) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        TalkChrome.animate(display, TalkChrome.scaled(0.01f), 3);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> kill(display), 4L);
     }
 
     private static void teleportSmooth(Entity entity, Location to) {

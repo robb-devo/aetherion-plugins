@@ -2,6 +2,7 @@ package de.aetherion.quests.ui;
 
 
 import de.aetherion.quests.AetherionQuests;
+import de.aetherion.quests.api.NpcBadges;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Quest;
 import de.aetherion.quests.model.QuestState;
@@ -9,6 +10,8 @@ import de.aetherion.quests.npc.LivingNpcProfile;
 import de.aetherion.quests.npc.LivingNpcService;
 import de.aetherion.quests.npc.QuestNPC;
 import de.aetherion.quests.npc.QuestNPCRegistry;
+import de.aetherion.quests.talk.GuestSpeakers;
+import de.aetherion.quests.talk.NpcBadge;
 import de.aetherion.quests.talk.TalkChrome;
 
 import net.kyori.adventure.text.Component;
@@ -16,6 +19,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
@@ -27,8 +31,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.Transformation;
-import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -40,12 +42,15 @@ import java.util.UUID;
 
 
 /**
- * Overhead UI for quest NPCs: one shared nameplate per NPC, one quest mark per player.
+ * Overhead UI for NPCs: one shared badge per NPC right over the head (capsule + label, see {@link NpcBadge}), and
+ * one quest coin per player pinned to the badge's left end.
  * <p>
- * Look comes from {@link TalkChrome} (same family as the talk bubble): calm badge marks —
- * gold "!" (job on offer), green "?" (hand it in), muted "?" (in progress) — that breathe
- * instead of blinking. The slot above the plate belongs to the NPC's voice: while a player
- * talks with the NPC, or the NPC barks at them, their mark lifts away and later drops back in.
+ * Coins: gold "!" (a job on offer), green "?" (hand it in), grey "?" (in progress). Offers and hand-ins breathe
+ * instead of blinking. While a player talks with the NPC, the talk field grows out of the badge and their coin
+ * tucks away; it drops back in once the field has folded. Ambient lines tuck it the same way.
+ * <p>
+ * Guest speakers (other plugins' NPCs, such as the Morningbell cast) can ask for the same badge through
+ * {@link NpcBadges}; they hide their own nametag then.
  */
 public class QuestMarkerManager implements Listener {
 
@@ -61,9 +66,13 @@ public class QuestMarkerManager implements Listener {
     private static final float VIEW_RANGE = 28.0f / 64.0f;
     private static final double MAX_VIEW_DISTANCE = 28.0;
     private static final double MAX_VIEW_DISTANCE_SQUARED = MAX_VIEW_DISTANCE * MAX_VIEW_DISTANCE;
-    /** Marks over non-living (editor) NPCs — their plate is one line at 2.15. */
-    private static final double EDITOR_MARK_Y = 2.65;
-    private static final double EDITOR_PLATE_Y = 2.15;
+    /** Editor NPCs (any mob): the badge floats this far over the top of the body. */
+    private static final double EDITOR_BADGE_LIFT = 0.2;
+    /** Coin sizes: at rest, breathing in, in progress (quieter), tucked away. */
+    private static final float COIN_REST = 1.0f;
+    private static final float COIN_BREATH = 1.13f;
+    private static final float COIN_PENDING = 0.86f;
+    private static final float COIN_TUCKED = 0.05f;
 
 
     private final AetherionQuests plugin;
@@ -71,14 +80,19 @@ public class QuestMarkerManager implements Listener {
     private final NamespacedKey markerKey;
     private final NamespacedKey nameKey;
 
+    /** Player → NPC (lower-case id) → their coin. */
     private final Map<UUID, Map<String, TextDisplay>> markers = new HashMap<>();
     private final Map<UUID, Map<String, MarkerKind>> markerKinds = new HashMap<>();
+    /** Badge capsules ("the plate": the talk field grows out of it) and labels, by lower-case NPC / guest id. */
     private final Map<String, TextDisplay> nameDisplays = new HashMap<>();
-    /** Player → NPC they're talking to: their mark steps aside; the nameplate stays as the speaker label. */
+    private final Map<String, TextDisplay> labelDisplays = new HashMap<>();
+    /** Capsule width in px, by lower-case id: the coin's spot and the talk field's bloom. */
+    private final Map<String, Integer> badgeWidths = new HashMap<>();
+    /** Player → NPC they're talking to: their coin steps aside; the badge stays as the speaker label. */
     private final Map<UUID, String> talkingWith = new HashMap<>();
-    /** Player → NPC → server tick until which the mark steps aside for an ambient line. */
+    /** Player → NPC → server tick until which the coin steps aside for an ambient line. */
     private final Map<UUID, Map<String, Integer>> quietUntil = new HashMap<>();
-    /** Marks currently tucked away per player — they drop back in instead of snapping. */
+    /** Coins currently tucked away per player — they drop back in instead of snapping. */
     private final Map<UUID, Set<String>> tucked = new HashMap<>();
 
     private int pulse;
@@ -150,7 +164,7 @@ public class QuestMarkerManager implements Listener {
             return;
         }
 
-        updateNameDisplay(npc);
+        updateBadge(npc);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             updateMarker(player, npc, 1L);
@@ -158,13 +172,19 @@ public class QuestMarkerManager implements Listener {
 
     }
 
-    /** This NPC has a live nameplate of ours (the talk bubble can sit right on top of it). */
+    /** This NPC (or claimed guest) has a live badge of ours: the talk field grows out of it. */
     public boolean hasNameplate(String npcId) {
         TextDisplay plate = plateOf(npcId);
         return plate != null && plate.isValid() && !plate.isDead();
     }
 
-    /** Talk bubble opened: this NPC's quest mark lifts away for {@code player}. */
+    /** Width of this NPC's badge capsule in px (0 = no badge). */
+    public int badgeWidth(String npcId) {
+        Integer width = badgeWidths.get(key(npcId));
+        return width == null ? 0 : width;
+    }
+
+    /** Talk field opened: this NPC's quest coin steps aside for {@code player}. */
     public void setTalking(Player player, String npcId) {
         if (player == null || npcId == null) {
             return;
@@ -177,7 +197,7 @@ public class QuestMarkerManager implements Listener {
         tuck(player, id);
     }
 
-    /** Conversation over: the mark drops back in once the bubble has folded away. */
+    /** Conversation over: the coin drops back in once the field has folded away. */
     public void clearTalking(Player player) {
         if (player == null) {
             return;
@@ -189,8 +209,8 @@ public class QuestMarkerManager implements Listener {
     }
 
     /**
-     * The NPC says something ambient to {@code player} from the voice slot: the mark steps
-     * aside for {@code ticks}, then comes back on its own.
+     * The NPC says something ambient to {@code player} out of its badge: the coin steps aside for
+     * {@code ticks}, then comes back on its own.
      */
     public void quiet(Player player, String npcId, int ticks) {
         if (player == null || npcId == null || ticks <= 0) {
@@ -225,7 +245,7 @@ public class QuestMarkerManager implements Listener {
         return until != null && until > Bukkit.getCurrentTick();
     }
 
-    /** Mark lifts and shrinks away, then hides (per player — nobody else's mark moves). */
+    /** Coin shrinks into the badge, then hides (per player — nobody else's coin moves). */
     private void tuck(Player player, String npcId) {
         UUID uuid = player.getUniqueId();
         String id = key(npcId);
@@ -236,7 +256,7 @@ public class QuestMarkerManager implements Listener {
         if (marker == null || !marker.isValid() || !player.canSee(marker)) {
             return;
         }
-        TalkChrome.animate(marker, TalkChrome.scaled(0.05f, 0.14f), 3);
+        TalkChrome.animate(marker, NpcBadge.coinAt(badgeWidth(id), COIN_TUCKED), 3);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (marker.isValid() && player.isOnline() && isQuiet(uuid, id)) {
                 player.hideEntity(plugin, marker);
@@ -245,9 +265,14 @@ public class QuestMarkerManager implements Listener {
     }
 
     private void showFor(Player player, String npcId, long popDelay) {
-        TextDisplay name = plateOf(npcId);
-        if (name != null && name.isValid()) {
-            player.showEntity(plugin, name);
+        String id = key(npcId);
+        TextDisplay capsule = nameDisplays.get(id);
+        if (capsule != null && capsule.isValid()) {
+            player.showEntity(plugin, capsule);
+        }
+        TextDisplay label = labelDisplays.get(id);
+        if (label != null && label.isValid()) {
+            player.showEntity(plugin, label);
         }
         QuestNPC npc = QuestNPCRegistry.getNPC(npcId);
         if (npc != null) {
@@ -255,46 +280,68 @@ public class QuestMarkerManager implements Listener {
         }
     }
 
-    /** Smooth nametag (and quest mark) follow while a living FancyNPC walks. */
+    /** Smooth badge (and coin) follow while a living FancyNPC walks. */
     public void followLivingName(String npcId, Location feet) {
         if (npcId == null || feet == null || feet.getWorld() == null) {
             return;
         }
-        TextDisplay display = plateOf(npcId);
-        if (display == null || !display.isValid() || display.isDead()) {
+        String id = key(npcId);
+        TextDisplay capsule = nameDisplays.get(id);
+        if (capsule == null || !capsule.isValid() || capsule.isDead()) {
             QuestNPC npc = QuestNPCRegistry.getNPC(npcId);
             if (npc != null) {
-                updateNameDisplay(npc);
+                updateBadge(npc);
             }
             return;
         }
-        Location at = feet.clone().add(0.0, TalkChrome.PLATE_Y, 0.0);
-        if (display.getWorld() != at.getWorld()
-                || display.getLocation().distanceSquared(at) > 0.0001) {
-            display.teleport(at);
-        }
-        // Marks used to lag a refresh (~2 s) behind a walking NPC — keep them on the plate.
-        Location mark = feet.clone().add(0.0, TalkChrome.MARK_Y, 0.0);
-        for (Map.Entry<UUID, Map<String, TextDisplay>> entry : markers.entrySet()) {
-            TextDisplay marker = markOf(entry.getKey(), npcId);
-            if (marker != null && marker.isValid() && marker.getWorld() == mark.getWorld()
-                    && marker.getLocation().distanceSquared(mark) > 0.0001) {
-                marker.teleport(mark);
-            }
+        Location at = feet.clone().add(0.0, TalkChrome.BADGE_Y, 0.0);
+        place(capsule, at, 0.0001);
+        place(labelDisplays.get(id), at, 0.0001);
+        // Coins used to lag a refresh (~2 s) behind a walking NPC — keep them on the badge.
+        for (UUID uuid : markers.keySet()) {
+            place(markOf(uuid, id), at, 0.0001);
         }
     }
 
 
     public void refreshAll() {
 
+        Set<UUID> keep = new HashSet<>();
+        Set<String> live = new HashSet<>();
         for (QuestNPC npc : QuestNPCRegistry.getAll().values()) {
-            updateNameDisplay(npc);
+            String id = key(npc.getId());
+            live.add(id);
+            updateBadge(id, badgeLocation(npc), spec(npc), keep);
         }
+        for (Map.Entry<String, Material> guest : NpcBadges.claims().entrySet()) {
+            String id = key(guest.getKey());
+            if (live.add(id)) {
+                updateBadge(id, guestLocation(id), guestSpec(id, guest.getValue()), keep);
+            }
+        }
+        // NPCs (or guests) that went away take their badge with them.
+        for (String id : List.copyOf(nameDisplays.keySet())) {
+            if (!live.contains(id)) {
+                removeBadge(id);
+            }
+        }
+        purgeBadges(keep);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             refresh(player);
         }
 
+    }
+
+    /** A guest's badge right now (the claim came in, or it moved). */
+    public void refreshGuest(String speakerId) {
+        String id = key(speakerId);
+        Material hand = NpcBadges.claims().get(id);
+        if (hand == null) {
+            removeBadge(id);
+            return;
+        }
+        updateBadge(id, guestLocation(id), guestSpec(id, hand), new HashSet<>());
     }
 
 
@@ -319,8 +366,13 @@ public class QuestMarkerManager implements Listener {
         for (TextDisplay display : nameDisplays.values()) {
             removeDisplay(display);
         }
+        for (TextDisplay display : labelDisplays.values()) {
+            removeDisplay(display);
+        }
 
         nameDisplays.clear();
+        labelDisplays.clear();
+        badgeWidths.clear();
         cleanupWorldMarkers();
 
     }
@@ -341,7 +393,7 @@ public class QuestMarkerManager implements Listener {
     private void tick() {
 
         pulse++;
-        // Full kind/visibility refresh every ~2s; marks breathe every second.
+        // Full kind/visibility refresh every ~2s; coins breathe every second.
         if (pulse % 4 == 0) {
             refreshAll();
         }
@@ -352,8 +404,8 @@ public class QuestMarkerManager implements Listener {
     }
 
     /**
-     * Offers and hand-ins drift up and down a hair (interpolated over a full second each way)
-     * instead of colour-blinking. Neighbouring NPCs breathe out of phase.
+     * Offers and hand-ins swell a touch and settle (interpolated over a full second each way) instead of
+     * colour-blinking. Neighbouring NPCs breathe out of phase.
      */
     private void breathe() {
         boolean up = (pulse / 2) % 2 == 0;
@@ -369,15 +421,15 @@ public class QuestMarkerManager implements Listener {
                     continue;
                 }
                 MarkerKind kind = kindsForPlayer.get(marker.getKey());
-                if (kind == null || kind == MarkerKind.HIDDEN || !TalkChrome.markBobs(chrome(kind))) {
+                if (kind == null || kind == MarkerKind.HIDDEN || kind == MarkerKind.PENDING) {
                     continue;
                 }
-                if (away != null && away.contains(key(marker.getKey()))) {
+                if (away != null && away.contains(marker.getKey())) {
                     continue;
                 }
                 boolean high = up ^ ((marker.getKey().hashCode() & 1) == 1);
-                TalkChrome.animate(display,
-                        TalkChrome.scaled(TalkChrome.markScale(chrome(kind)), high ? TalkChrome.MARK_BOB : 0f), 20);
+                TalkChrome.animate(display, NpcBadge.coinAt(badgeWidth(marker.getKey()),
+                        high ? COIN_BREATH : COIN_REST), 20);
             }
         }
     }
@@ -410,10 +462,9 @@ public class QuestMarkerManager implements Listener {
         }
 
         UUID uuid = player.getUniqueId();
+        String id = key(npc.getId());
         MarkerKind kind = kindFor(player, npc);
-        Location location = LivingNpcService.isLiving(npc.getId())
-                ? markerLocation(npc, TalkChrome.MARK_Y)
-                : markerLocation(npc, EDITOR_MARK_Y);
+        Location location = badgeLocation(npc);
 
         Map<String, TextDisplay> playerMarkers = markers.computeIfAbsent(
                 uuid,
@@ -424,26 +475,25 @@ public class QuestMarkerManager implements Listener {
                 k -> new HashMap<>()
         );
 
-        TextDisplay display = playerMarkers.get(npc.getId());
+        TextDisplay display = playerMarkers.get(id);
 
         if (kind == MarkerKind.HIDDEN
                 || location == null
                 || !isInViewRange(player, location)) {
             if (display != null) {
                 removeDisplay(display);
-                playerMarkers.remove(npc.getId());
+                playerMarkers.remove(id);
             }
-            kindsForPlayer.remove(npc.getId());
+            kindsForPlayer.remove(id);
             return;
         }
 
-        MarkerKind before = kindsForPlayer.put(npc.getId(), kind);
-        boolean quiet = isQuiet(uuid, npc.getId());
-        String id = key(npc.getId());
+        MarkerKind before = kindsForPlayer.put(id, kind);
+        boolean quiet = isQuiet(uuid, id);
 
         if (display == null || !display.isValid() || display.isDead()) {
             display = spawn(npc, location, kind);
-            playerMarkers.put(npc.getId(), display);
+            playerMarkers.put(id, display);
             if (quiet) {
                 tucked.computeIfAbsent(uuid, k -> new HashSet<>()).add(id);
             } else {
@@ -451,18 +501,13 @@ public class QuestMarkerManager implements Listener {
                 if (away != null) {
                     away.remove(id);
                 }
-                popIn(player, display, kind, 1L);
+                popIn(player, display, id, kind, 1L);
             }
             return;
         }
 
-        if (display.getWorld() != location.getWorld()
-                || display.getLocation().distanceSquared(location) > 0.08) {
-            display.teleport(location);
-        }
-
+        place(display, location, 0.0004);
         display.text(markerText(kind));
-        applyMarkerStyle(display, kind);
 
         if (quiet) {
             tucked.computeIfAbsent(uuid, k -> new HashSet<>()).add(id);
@@ -472,45 +517,49 @@ public class QuestMarkerManager implements Listener {
 
         Set<String> away = tucked.get(uuid);
         if (away != null && away.remove(id)) {
-            popIn(player, display, kind, popDelay);
+            popIn(player, display, id, kind, popDelay);
             return;
         }
 
         if (before != null && before != kind) {
             // Offer → hand-in (or back): one soft bump so the change is noticed, not shouted.
-            bump(display, kind);
+            bump(display, id, kind);
+        } else if (before == null) {
+            TalkChrome.animate(display, NpcBadge.coinAt(badgeWidth(id), restSize(kind)), 0);
         }
         player.showEntity(plugin, display);
 
     }
 
-    /** Start small and a touch high, then drop into place with a little spring. */
-    private void popIn(Player player, TextDisplay display, MarkerKind kind, long delay) {
-        float scale = TalkChrome.markScale(chrome(kind));
-        TalkChrome.animate(display, TalkChrome.scaled(0.05f, 0.12f), 0);
+    private static float restSize(MarkerKind kind) {
+        return kind == MarkerKind.PENDING ? COIN_PENDING : COIN_REST;
+    }
+
+    /** Start tiny on its spot, swell a little past its size, settle. */
+    private void popIn(Player player, TextDisplay display, String id, MarkerKind kind, long delay) {
+        float size = restSize(kind);
+        TalkChrome.animate(display, NpcBadge.coinAt(badgeWidth(id), COIN_TUCKED), 0);
         player.showEntity(plugin, display);
         UUID uuid = player.getUniqueId();
-        String id = getNpcId(display);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!display.isValid() || (id != null && isQuiet(uuid, id))) {
+            if (!display.isValid() || isQuiet(uuid, id)) {
                 return;
             }
-            TalkChrome.animate(display, TalkChrome.scaled(scale * 1.15f, 0f), 3);
+            TalkChrome.animate(display, NpcBadge.coinAt(badgeWidth(id), size * 1.2f), 3);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (display.isValid() && (id == null || !isQuiet(uuid, id))) {
-                    TalkChrome.animate(display, TalkChrome.scaled(scale, 0f), 3);
+                if (display.isValid() && !isQuiet(uuid, id)) {
+                    TalkChrome.animate(display, NpcBadge.coinAt(badgeWidth(id), size), 3);
                 }
             }, 3L);
         }, Math.max(1L, delay));
     }
 
-    private void bump(TextDisplay display, MarkerKind kind) {
-        float scale = TalkChrome.markScale(chrome(kind));
-        float lift = display.getTransformation().getTranslation().y();
-        TalkChrome.animate(display, TalkChrome.scaled(scale * 1.3f, lift), 3);
+    private void bump(TextDisplay display, String id, MarkerKind kind) {
+        float size = restSize(kind);
+        TalkChrome.animate(display, NpcBadge.coinAt(badgeWidth(id), size * 1.35f), 3);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (display.isValid()) {
-                TalkChrome.animate(display, TalkChrome.scaled(scale, lift), 4);
+                TalkChrome.animate(display, NpcBadge.coinAt(badgeWidth(id), size), 4);
             }
         }, 3L);
     }
@@ -549,38 +598,14 @@ public class QuestMarkerManager implements Listener {
     }
 
 
-    private Quest resolveQuest(QuestNPC npc) {
-
-        if (npc.getQuestId() != null && !npc.getQuestId().isBlank()) {
-            Quest quest = questManager.getQuest(npc.getQuestId());
-            if (quest != null) {
-                return quest;
-            }
-        }
-
-        if (npc.getServiceId() == null || npc.getServiceId().isBlank()) {
-            return null;
-        }
-
-        for (Quest quest : questManager.getQuests()) {
-            if (quest != null && quest.hasService(npc.getServiceId())) {
-                return quest;
-            }
-        }
-
-        return null;
-
-    }
-
-
-    private Location markerLocation(QuestNPC npc, double yOffset) {
+    /** Where a badge's origin sits: right over a living host's head, or over the top of an editor NPC's body. */
+    private Location badgeLocation(QuestNPC npc) {
 
         if (npc == null) {
             return null;
         }
 
         if (LivingNpcService.isLiving(npc.getId())) {
-            AetherionQuests plugin = this.plugin;
             LivingNpcService living = plugin.getLivingNpcService();
             Location livingLoc = living == null ? null : living.locationOf(npc.getId());
             if (livingLoc == null && plugin.getNpcDataStorage() != null) {
@@ -589,7 +614,7 @@ public class QuestMarkerManager implements Listener {
             if (livingLoc == null || livingLoc.getWorld() == null) {
                 return null;
             }
-            return livingLoc.clone().add(0.0, yOffset, 0.0);
+            return livingLoc.clone().add(0.0, TalkChrome.BADGE_Y, 0.0);
         }
 
         if (npc.getEntityId() == null) {
@@ -604,8 +629,13 @@ public class QuestMarkerManager implements Listener {
 
         hideVanillaNametag(entity);
 
-        return entity.getLocation().clone().add(0.0, yOffset, 0.0);
+        return entity.getLocation().clone().add(0.0, entity.getHeight() + EDITOR_BADGE_LIFT, 0.0);
 
+    }
+
+    private static Location guestLocation(String id) {
+        Location feet = GuestSpeakers.locate(id);
+        return feet == null ? null : feet.add(0.0, TalkChrome.BADGE_Y, 0.0);
     }
 
 
@@ -633,46 +663,70 @@ public class QuestMarkerManager implements Listener {
     }
 
 
-    private void updateNameDisplay(QuestNPC npc) {
+    private void updateBadge(QuestNPC npc) {
+        updateBadge(key(npc.getId()), badgeLocation(npc), spec(npc), new HashSet<>());
+    }
 
-        Location location = LivingNpcService.isLiving(npc.getId())
-                ? markerLocation(npc, TalkChrome.PLATE_Y)
-                : markerLocation(npc, EDITOR_PLATE_Y);
+    /**
+     * Keep one badge (capsule + label) on {@code location}; none while the spot is unknown or its chunk isn't up.
+     * The ids of what stays go into {@code keep} (everything else carrying our key is an orphan).
+     */
+    private void updateBadge(String id, Location location, NpcBadge.Spec spec, Set<UUID> keep) {
 
-        // Always scrub orphan nametags (stacked = opaque black background).
-        purgeNameDisplays(npc.getId());
-        TextDisplay kept = nameDisplays.get(npc.getId());
-        if (kept != null && (!kept.isValid() || kept.isDead())) {
-            // remove() even when invalid: a plate stranded in an unloaded chunk is still held by the world.
-            kept.remove();
-            nameDisplays.remove(npc.getId());
-            kept = null;
+        TextDisplay capsule = nameDisplays.get(id);
+        TextDisplay label = labelDisplays.get(id);
+        if (capsule != null && (!capsule.isValid() || capsule.isDead())) {
+            // remove() even when invalid: a badge stranded in an unloaded chunk is still held by the world.
+            capsule.remove();
+            nameDisplays.remove(id);
+            capsule = null;
+        }
+        if (label != null && (!label.isValid() || label.isDead())) {
+            label.remove();
+            labelDisplays.remove(id);
+            label = null;
         }
 
-        // No plate into a chunk that isn't up with its entities: it would sit there unseen and unticked,
+        // No badge into a chunk that isn't up with its entities: it would sit there unseen and unticked,
         // never turn valid, and every refresh would add another (1.1M plates on mmo-r by 10-27).
-        if (location == null || !entitiesLoaded(location)) {
-            if (kept != null) {
-                removeDisplay(kept);
-                nameDisplays.remove(npc.getId());
+        if (location == null || spec == null || spec.name().isEmpty() || !entitiesLoaded(location)) {
+            removeBadge(id);
+            return;
+        }
+
+        badgeWidths.put(id, spec.widthPx());
+
+        if (capsule == null) {
+            capsule = spawnBadgePart(id, location, spec.capsule(), true);
+            if (capsule != null) {
+                nameDisplays.put(id, capsule);
             }
-            return;
+        } else {
+            place(capsule, location, 0.0004);
+            capsule.text(spec.capsule());
+        }
+        if (label == null) {
+            label = spawnBadgePart(id, location, spec.label(), false);
+            if (label != null) {
+                labelDisplays.put(id, label);
+            }
+        } else {
+            place(label, location, 0.0004);
+            label.text(spec.label());
         }
 
-        TextDisplay display = kept;
-        if (display == null) {
-            display = spawnName(npc, location);
-            nameDisplays.put(npc.getId(), display);
-            return;
+        if (capsule != null) {
+            keep.add(capsule.getUniqueId());
         }
-
-        if (display.getWorld() != location.getWorld()
-                || display.getLocation().distanceSquared(location) > 0.08) {
-            display.teleport(location);
+        if (label != null) {
+            keep.add(label.getUniqueId());
         }
+    }
 
-        display.text(nameComponent(npc));
-        applyNameStyle(display);
+    private void removeBadge(String id) {
+        removeDisplay(nameDisplays.remove(id));
+        removeDisplay(labelDisplays.remove(id));
+        badgeWidths.remove(id);
     }
 
     private static boolean entitiesLoaded(Location at) {
@@ -680,6 +734,13 @@ public class QuestMarkerManager implements Listener {
         int cx = at.getBlockX() >> 4;
         int cz = at.getBlockZ() >> 4;
         return world != null && world.isChunkLoaded(cx, cz) && world.getChunkAt(cx, cz).isEntitiesLoaded();
+    }
+
+    private static void place(TextDisplay display, Location at, double slack) {
+        if (display != null && display.isValid() && at != null && at.getWorld() != null
+                && (display.getWorld() != at.getWorld() || display.getLocation().distanceSquared(at) > slack)) {
+            display.teleport(at);
+        }
     }
 
 
@@ -690,6 +751,7 @@ public class QuestMarkerManager implements Listener {
             MarkerKind kind
     ) {
 
+        String id = key(npc.getId());
         return location.getWorld().spawn(location, TextDisplay.class, textDisplay -> {
 
             textDisplay.setPersistent(false);
@@ -702,7 +764,10 @@ public class QuestMarkerManager implements Listener {
                     PersistentDataType.STRING,
                     npc.getId()
             );
-            applyMarkerStyle(textDisplay, kind);
+            NpcBadge.styleCoin(textDisplay);
+            textDisplay.setViewRange(VIEW_RANGE);
+            textDisplay.setTeleportDuration(2);
+            textDisplay.setTransformation(NpcBadge.coinAt(badgeWidth(id), COIN_TUCKED));
 
         });
 
@@ -715,7 +780,7 @@ public class QuestMarkerManager implements Listener {
             return Component.empty();
         }
 
-        return TalkChrome.markText(chrome(kind));
+        return NpcBadge.coin(chrome(kind));
 
     }
 
@@ -728,116 +793,75 @@ public class QuestMarkerManager implements Listener {
     }
 
 
-    private void purgeNameDisplays(String npcId) {
-        if (npcId == null || npcId.isBlank()) {
-            return;
-        }
-        TextDisplay kept = nameDisplays.get(npcId);
+    /** One pass over the worlds: every display with our badge key that isn't a badge we hold goes. */
+    private void purgeBadges(Set<UUID> keep) {
         for (World world : Bukkit.getWorlds()) {
-            for (Entity entity : List.copyOf(world.getEntities())) {
-                if (!(entity instanceof TextDisplay display)) {
-                    continue;
-                }
-                if (kept != null && display.equals(kept)) {
-                    continue;
-                }
-                String stored = display.getPersistentDataContainer().get(nameKey, PersistentDataType.STRING);
-                if (npcId.equalsIgnoreCase(stored)) {
-                    removeDisplay(display);
+            for (TextDisplay display : world.getEntitiesByClass(TextDisplay.class)) {
+                if (!keep.contains(display.getUniqueId())
+                        && display.getPersistentDataContainer().has(nameKey, PersistentDataType.STRING)) {
+                    display.remove();
                 }
             }
         }
     }
 
-    private TextDisplay spawnName(QuestNPC npc, Location location) {
+    private TextDisplay spawnBadgePart(String id, Location location, Component text, boolean capsule) {
 
-        return location.getWorld().spawn(location, TextDisplay.class, textDisplay -> {
+        try {
+            return location.getWorld().spawn(location, TextDisplay.class, textDisplay -> {
 
-            textDisplay.setPersistent(false);
-            textDisplay.setVisibleByDefault(true);
-            textDisplay.setGravity(false);
-            textDisplay.setInvulnerable(true);
-            textDisplay.text(nameComponent(npc));
-            textDisplay.getPersistentDataContainer().set(
-                    nameKey,
-                    PersistentDataType.STRING,
-                    npc.getId()
-            );
-            applyNameStyle(textDisplay);
+                textDisplay.setPersistent(false);
+                textDisplay.setVisibleByDefault(true);
+                textDisplay.setGravity(false);
+                textDisplay.setInvulnerable(true);
+                textDisplay.text(text);
+                textDisplay.getPersistentDataContainer().set(
+                        nameKey,
+                        PersistentDataType.STRING,
+                        id
+                );
+                if (capsule) {
+                    NpcBadge.styleCapsule(textDisplay);
+                    textDisplay.setTransformation(NpcBadge.capsuleAt());
+                } else {
+                    NpcBadge.styleLabel(textDisplay);
+                    textDisplay.setTransformation(NpcBadge.labelAt());
+                }
+                textDisplay.setViewRange(VIEW_RANGE);
+                textDisplay.setTeleportDuration(2);
 
-        });
+            });
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("NPC badge spawn failed (" + id + "): " + ex.getMessage());
+            return null;
+        }
 
     }
 
-    private static Component nameComponent(QuestNPC npc) {
+    private static NpcBadge.Spec spec(QuestNPC npc) {
         LivingNpcProfile profile = LivingNpcProfile.of(npc.getId());
         if (profile != null) {
-            return profile.nametag(npc.getName());
+            return profile.badge(npc.getName());
         }
-        return TalkChrome.nameplate(npc.getName(), TalkChrome.accent(NamedTextColor.AQUA), null);
+        return new NpcBadge.Spec(npc.getName(), TalkChrome.accent(NamedTextColor.AQUA), null);
     }
 
-
-    private void applyMarkerStyle(TextDisplay display, MarkerKind kind) {
-        TalkChrome.styleMark(display, chrome(kind));
-        applyHologramStyle(display, TalkChrome.markScale(chrome(kind)));
-    }
-
-
-    private void applyNameStyle(TextDisplay display) {
-        TalkChrome.stylePlate(display);
-        applyHologramStyle(display, TalkChrome.PLATE_SCALE);
-    }
-
-
-    private void applyHologramStyle(TextDisplay display, float scale) {
-
-        display.setSeeThrough(false);
-        display.setShadowed(true);
-        display.setViewRange(VIEW_RANGE);
-
-        Transformation transformation = display.getTransformation();
-        display.setTransformation(new Transformation(
-                transformation.getTranslation(),
-                transformation.getLeftRotation(),
-                new Vector3f(scale, scale, scale),
-                transformation.getRightRotation()
-        ));
-
+    private static NpcBadge.Spec guestSpec(String id, Material hand) {
+        if (!GuestSpeakers.has(id)) {
+            return null;
+        }
+        return new NpcBadge.Spec(GuestSpeakers.displayName(id), TalkChrome.accentOf(id),
+                hand == Material.AIR ? null : hand);
     }
 
 
     private TextDisplay plateOf(String npcId) {
-        if (npcId == null) {
-            return null;
-        }
-        TextDisplay direct = nameDisplays.get(npcId);
-        if (direct != null) {
-            return direct;
-        }
-        for (Map.Entry<String, TextDisplay> entry : nameDisplays.entrySet()) {
-            if (entry.getKey().equalsIgnoreCase(npcId)) {
-                return entry.getValue();
-            }
-        }
-        return null;
+        return npcId == null ? null : nameDisplays.get(key(npcId));
     }
 
     private TextDisplay markOf(UUID uuid, String npcId) {
         Map<String, TextDisplay> playerMarkers = markers.get(uuid);
-        if (playerMarkers == null || npcId == null) {
-            return null;
-        }
-        TextDisplay direct = playerMarkers.get(npcId);
-        if (direct != null) {
-            return direct;
-        }
-        for (Map.Entry<String, TextDisplay> entry : playerMarkers.entrySet()) {
-            if (entry.getKey().equalsIgnoreCase(npcId)) {
-                return entry.getValue();
-            }
-        }
-        return null;
+        return playerMarkers == null || npcId == null ? null : playerMarkers.get(key(npcId));
     }
 
     private static String key(String npcId) {
