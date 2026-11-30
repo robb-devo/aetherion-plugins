@@ -1,6 +1,7 @@
 package de.aetherion.guilds.menu;
 
 import de.aetherion.core.api.ChromePage;
+import de.aetherion.guilds.island.StarterGates;
 import de.aetherion.guilds.island.StarterLayout;
 import de.aetherion.guilds.island.UnlockService;
 import de.aetherion.guilds.model.PersonalIsland;
@@ -37,6 +38,9 @@ public final class StarterSelectMenu implements MenuKit.Menu {
         if (personal.byOwner(player.getUniqueId()) != null) {
             player.sendMessage("§7Your island is already claimed. §f/island home");
             return;
+        }
+        if (StarterGates.toGates(player)) {
+            return; // walking through a gate is the choice: no screen where the dock stands
         }
         boolean open = AetherionItemsAccess.islandUnlocked(player);
         Inventory inventory = MenuKit.create(this, open, 27, open ? "§8✦ Choose your Starter" : "§8Your Island §7(locked)");

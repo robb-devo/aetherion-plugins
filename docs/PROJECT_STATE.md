@@ -75,7 +75,29 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-30 12:45 CET)
+## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
+
+**Wendell click hint and update notices off, 2026-11-30 16:21-16:29 CET (PR #214, hub only):** Pit `223caa69` on the hub.
+Wendell shows only his name at first; an action-bar hint ("Right-click Wendell to talk") repeats every 80 ticks until the
+player has clicked him, and only then his dialog opens. Plugin update notices are off on all backends (FAWE
+`notify-update-ingame`, Vault, GrimAC, PlaceholderAPI, DeluxeHub/Menus; 27 lines true to false, no restart, `fawe reload`
+done). Players and OPs see no plugin messages. Backup `backups/fawe-noupdate-20261130-1628`.
+
+**Wendell with the badge and the round talk field, 2026-11-30 15:59 CET (`main` `9f094b67`, PR #212, hub only):** Pit
+`26ec5639` (was `0bd63be8`) on the hub; the hub's own Hub jar stays. The hub has no Quests, so Pit repeats the badge
+and the field (`hub/HubBadge`, `hub/HubField`, same font `aetherion:npc` and geometry as Quests' `NpcBadge` /
+`TalkField`); `HubGreeter` types three rows a page, a right-click turns the page, FancyNpcs shows no name. The badge
+sits `greeter.badge-height` (default 1.6) over his seat; `HubPanel` stays for the outfitter stall. One hub restart,
+empty for a minute first, boots clean; probe `probe4.mjs live QaTut01 --fresh`: 34 checks. Backup
+`backups/wendell-20261130-1558`, `staging/wendell-20261130-1558/rollback.sh --server hub`.
+
+**Badge for every NPC, round talk field, island choice only through the gates, 2026-11-30 15:17-15:22 CET (`main`
+`feb885f7`, PR #209 + #210, section "NPC name badges and the talk field"):** 19 jar swaps, each server empty for a
+minute first, mmo-t first, boots clean (only this morning's known lines). Quests `1c711d95` on mmo-t/r/i/d/c/m;
+Fishing `69670885` and Farming `575c0e74` on mmo-r/c; Mining `c7f483ff` on mmo-r/c/m/t; Foraging `8f5695d9` on
+mmo-r/c/i/t; Guilds `1bc89a5f` on mmo-i. No pack or config change. Live checked with `probe4.mjs live QaTut01
+--fresh`: 34 checks, no failure. Backup `backups/polish-20261130-1515`, `staging/polish-20261130-1515/rollback.sh
+--server <alias> | --all`.
 
 **NPC name badges and the talk field, 2026-11-30 12:38-12:45 CET (`main` `607f99ef`, PR #207, section "NPC name
 badges and the talk field"):** 8 jar swaps, each server empty for a minute first, mmo-t first, boots clean (only the
@@ -1175,8 +1197,15 @@ Tutorial and the served pack; no config change.
 - **Guests** (`api/NpcBadges`): `claim(speakerId, hand)` gives a Core `TalkAccess` speaker the same badge (name and
   colour from the speaker), `release` takes it off. The Morningbell cast claims one and its FancyNpcs name is
   `<empty>` while Quests draws badges (`Tutorial isle/Cast`, soft hook: without Quests the old name stays).
-  Skill-isle guests (Foraging/Fishing/Farming/Mining desks, Guilds island guide) and NPC-editor NPCs keep their own
-  name holograms for now; their field brings its own capsule at feet + 2.6 (`TalkChrome.BADGE_Y_FREE`).
+  Since PR #209 every NPC wears it: `NpcBadges.claim(id, name, color, hand, feet)` takes any NPC; the skill isles'
+  casts (fishing, farming, mining, Miss Canopy) and the Guilds island hand call it by reflection (`QuestBadge` in each
+  plugin) and empty their own hologram, editor NPCs use it directly. The island hand keeps his status line, over the
+  badge. A field without a badge of ours still brings its own capsule at feet + 2.6 (`TalkChrome.BADGE_Y_FREE`).
+- **Round field, pop from the badge** (PR #209, Robb's test): rim and body are opaque, three overlapping rects each
+  that step the corners round (rim radius 5, body 4, field px); no sheen line (it read as a gap under the top edge)
+  and no shadow. The field pops out of the badge's middle (dot, then 0.62/0.9/1.03/1.0 over 9 ticks) and shrinks back.
+- **Island choice** (Guilds, PR #210): `/island` or the journal's island tile without an island takes you to the Isle
+  Dock (`StarterGates.toGates`); on the dock no picker screen opens, walking through a gate is the choice.
 - **Pack**: font `aetherion:npc` from `AetherionItems/tools/gen_npc_badges.py` (capsule caps and fills of 1 to 64
   px, three coins, 67 emblems that use the vanilla item textures; code points mirrored in `NpcBadge`, append only),
   copied into the served pack by `build_served_pack.py`. A tint never has red 76..79 (the HUD shader's codes,
