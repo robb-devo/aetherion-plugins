@@ -296,6 +296,11 @@ def shape():
     ang = np.arctan2(Z - qz, X - qx)
     qd = np.hypot((X - qx) / 1.2, (Z - qz)) + np.sin(ang * 3.0 + 0.6) * 1.0
     floor_r = 7.5
+    # the benches went where the stone was good, not round a compass: their edges wander, some run out (the floor
+    # keeps its shape on the side of the way in)
+    way_in = ss(X - qx, -3, 4) * ss(Z - qz, -5, 1)
+    qd = qd + (fbm(X, Z, 8, 2, seed + 71) * 5.0 + np.sin(ang * 5.0 + 1.9) * 1.2) * \
+        ss(qd, floor_r - 2.5, floor_r + 2.5) * (1 - way_in)
     step = np.floor(np.maximum(qd - floor_r, 0) / 3.0)
     qh = L.QUARRY_Y + 3.0 * step
     inq = (qd < floor_r + 3.0 * 4) & (h > qh + 0.5) & land
