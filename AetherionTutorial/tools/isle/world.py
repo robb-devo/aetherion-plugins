@@ -377,10 +377,11 @@ class World:
 
     # ------------------------------------------------------------------ output
     def _be_tag(self, x, y, z, be_id, extra):
-        d = {"id": nbt.String("minecraft:" + be_id), "x": nbt.Int(x), "y": nbt.Int(y), "z": nbt.Int(z),
-             "keepPacked": nbt.Byte(0)}
-        if extra:
-            d.update(extra)
+        # A pasted build's data can still carry its own (schematic-local) position and id; the server throws away a
+        # block entity whose x/y/z lie outside its chunk, so the world position always wins.
+        d = {k: v for k, v in (extra or {}).items() if k not in ("x", "y", "z", "id", "Id", "Pos", "keepPacked")}
+        d.update({"id": nbt.String("minecraft:" + be_id), "x": nbt.Int(x), "y": nbt.Int(y), "z": nbt.Int(z),
+                  "keepPacked": nbt.Byte(0)})
         return nbt.Compound(d)
 
     def save(self, region_dir, ocean_radius_chunks=24, sea_level=62, floor_y=44,

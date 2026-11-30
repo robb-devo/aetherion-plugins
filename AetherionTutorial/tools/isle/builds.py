@@ -201,8 +201,8 @@ def _load_schem(root):
         d = be.v
         pos = d["Pos"].v
         bid = (d.get("Id") or d.get("id")).v
-        data_tag = d["Data"] if "Data" in d else nbt.Compound({k: v for k, v in d.items()
-                                                                if k not in ("Pos", "Id", "id")})
+        src = d["Data"].v if "Data" in d else d          # Sponge v3 keeps the game's own tag (with x/y/z) in Data
+        data_tag = nbt.Compound({k: v for k, v in src.items() if k not in ("Pos", "Id", "id", "x", "y", "z")})
         bes[(pos[0], pos[1], pos[2])] = (bid, data_tag)
     return arr, inv, bes, dv
 
