@@ -8,6 +8,10 @@ ringed in dressed stone; the spandrels and abutments are rubble; a dressed cours
 parapet walls with posts at the ends. Where a bank lies lower than the deck a stair goes down to it, its coping
 falling with it as on the Bell Steps. Moss, ferns, a few vines and lily pads settle it into its banks.
 
+Timber: a plank bridge for a short span, on log sills that lie on the banks. Log stringers under its edges carry a
+fence rail between corner posts (knee braces under them where they leave a bank, if there is room), and a step at
+each end comes up from the bank. It belongs with the timber of the Overlook beside the fall.
+
 A bridge runs along x or z. Its own frame: u along the way (from end A, the lower u, to end B), v across it (the
 parapets stand at v = -2 and 2, the deck between them). prepare() shapes the water and the ground under it (call it
 from a site's prepare, after the ways are cut), build() raises it.
@@ -27,24 +31,12 @@ ROCK = Mix([("stone", 3), ("andesite", 2.5), ("mossy_cobblestone", 1.6), ("moss_
 BANK = Mix([("gravel", 3), ("mossy_cobblestone", 1.5), ("andesite", 1.2), ("moss_block", 1.0)], scale=1.6, seed=713)
 
 
-class Arch:
-    """One stone arch bridge.
+class Frame:
+    """Where a bridge or stair runs: along x or z through `centre` (its middle on the other axis)."""
 
-    ends: the first and last cell of its deck along the way; opening: the first and last cell under the arch;
-    channel: the cells of it the water runs through (the rest of the opening is dry bank); deck: the y of the deck
-    blocks; water: the y of the water surface. The arch rises from just over the bank to just under the deck."""
-
-    def __init__(self, name, axis, centre, ends, opening, deck, water, channel=None, lamps=("a-", "b+")):
-        self.name = name
+    def __init__(self, axis, centre):
         self.axis = axis
         self.c = centre
-        self.ua, self.ub = ends
-        self.o1, self.o2 = opening
-        self.c1, self.c2 = channel or opening
-        self.deck = deck
-        self.water = water
-        self.lamps = lamps            # which end posts carry a Harbour Lamp: end a/b, side -/+
-        self.ramp = {"a": 0, "b": 0}  # stairs down beyond each end, worked out by prepare()
 
     def xz(self, u, v):
         return (self.c + v, u) if self.axis == "z" else (u, self.c + v)
@@ -55,8 +47,31 @@ class Arch:
         return {"a": "west", "b": "east", "-": "north", "+": "south"}[d]
 
     def side(self, v):
-        """For a vine outside the bridge at v: which face of its cell touches the bridge."""
+        """For a vine outside the frame at v: which face of its cell touches it."""
         return self.facing("+" if v < 0 else "-")
+
+    def along(self):
+        """The axis property of a log lying along the way, and of one lying across it."""
+        return ("z", "x") if self.axis == "z" else ("x", "z")
+
+
+class Arch(Frame):
+    """One stone arch bridge.
+
+    ends: the first and last cell of its deck along the way; opening: the first and last cell under the arch;
+    channel: the cells of it the water runs through (the rest of the opening is dry bank); deck: the y of the deck
+    blocks; water: the y of the water surface. The arch rises from just over the bank to just under the deck."""
+
+    def __init__(self, name, axis, centre, ends, opening, deck, water, channel=None, lamps=("a-", "b+")):
+        Frame.__init__(self, axis, centre)
+        self.name = name
+        self.ua, self.ub = ends
+        self.o1, self.o2 = opening
+        self.c1, self.c2 = channel or opening
+        self.deck = deck
+        self.water = water
+        self.lamps = lamps            # which end posts carry a Harbour Lamp: end a/b, side -/+
+        self.ramp = {"a": 0, "b": 0}  # stairs down beyond each end, worked out by prepare()
 
     def stair_cells(self, end):
         """[(u, y)] of the stair down beyond an end, from the deck outwards."""
@@ -134,6 +149,96 @@ def prepare(t, br):
     sites.clear_box(t, min(xs), min(zs), max(xs), max(zs), 1)
 
 
+class Timber(Frame):
+    """A plank bridge. ends: its end steps, one on each bank (the sills lie one cell in from them, the deck runs from
+    sill to sill); deck: the y of the deck slabs (sills, stringers and steps one lower, on banks one lower again).
+    posts: where rail posts stand along it besides the sills (u values). flush: the ends ("a", "b") that meet a floor
+    as high as the step, where the step is a plain block instead of a stair."""
+
+    def __init__(self, name, axis, centre, ends, deck, posts=(), lamps=(), flush=()):
+        Frame.__init__(self, axis, centre)
+        self.name = name
+        self.ua, self.ub = ends
+        self.s1, self.s2 = self.ua + 1, self.ub - 1
+        self.deck = deck
+        self.posts = sorted(set(posts) | {self.s1, self.s2})
+        self.lamps = lamps
+        self.flush = flush
+
+    def footprint(self, margin=0):
+        out = []
+        for u in range(self.ua - margin, self.ub + margin + 1):
+            for v in range(-2 - margin, 3 + margin):
+                out.append(self.xz(u, v))
+        return out
+
+    def middle(self):
+        return self.xz((self.ua + self.ub) // 2, 0)
+
+
+def prepare_timber(t, br):
+    """Dry, level banks under the sills and the end steps; the water under the span stays as it is."""
+    import sites
+    for u in (br.ua, br.s1, br.s2, br.ub):
+        for v in range(-2, 3):
+            x, z = br.xz(u, v)
+            zi, xi = z - L.Z0, x - L.X0
+            t.stream[zi, xi] = False
+            t.water[zi, xi] = -1
+            t.H[zi, xi] = br.deck - 2
+    xs = [x for x, _ in br.footprint(2)]
+    zs = [z for _, z in br.footprint(2)]
+    sites.clear_box(t, min(xs), min(zs), max(xs), max(zs), 1)
+
+
+def build_timber(c, t, br):
+    """Raises a Timber bridge (see the top of this file)."""
+    import decor
+    D = br.deck
+    along, across = br.along()
+    for u in (br.s1, br.s2):
+        for v in range(-2, 3):
+            x, z = br.xz(u, v)
+            c.set(x, D - 1, z, "stripped_spruce_log[axis=%s]" % across)
+            mix_set(c, x, D - 2, z, RUBBLE)
+    for u in range(br.s1, br.s2 + 1):
+        for v in range(-2, 3):
+            x, z = br.xz(u, v)
+            for yy in range(D + 1, D + 4):
+                c.set(x, yy, z, "air")
+            if abs(v) < 2:
+                r = float(hash01(x, 3, z, 731))
+                c.set(x, D, z, "dark_oak_slab[type=bottom]" if r < 0.22 else "spruce_slab[type=bottom]")
+                continue
+            if br.s1 < u < br.s2:
+                c.set(x, D - 1, z, "stripped_spruce_log[axis=%s]" % along)
+            c.set(x, D, z, "stripped_spruce_log[axis=y]" if u in br.posts else "spruce_fence")
+    # knee braces under the stringers where they leave the banks (not where they lie on the water)
+    for u, toward in ((br.s1 + 1, "a"), (br.s2 - 1, "b")):
+        if br.s1 < u < br.s2:
+            for v in (-2, 2):
+                x, z = br.xz(u, v)
+                if c.is_air(x, D - 2, z):
+                    c.set(x, D - 2, z, stair("spruce", br.facing(toward), top=True))
+    # the steps up from each bank
+    for end, u, toward in (("a", br.ua, "b"), ("b", br.ub, "a")):
+        for v in range(-1, 2):
+            x, z = br.xz(u, v)
+            c.set(x, D - 1, z, "spruce_planks" if end in br.flush else stair("spruce", br.facing(toward)))
+            mix_set(c, x, D - 2, z, RUBBLE)
+            for yy in range(D, D + 4):
+                c.set(x, yy, z, "air")
+    # Harbour Lamps on the posts named in br.lamps ("a-": the post over sill a, side -)
+    for end, u in (("a", br.s1), ("b", br.s2)):
+        for v, sign in ((-2, "-"), (2, "+")):
+            if end + sign in br.lamps:
+                x, z = br.xz(u, v)
+                cx, cz = br.xz(u, 0)
+                decor.lamp(c.w, x, D + 1, z, toward=(cx - x, cz - z))
+    mx, mz = br.middle()
+    c.mark("bridge_" + br.name, mx, D + 1, mz)
+
+
 def _is_open(br, u, y):
     """Is (u, y) inside the arch (air, or the stair that turns it)?"""
     if not br.o1 <= u <= br.o2:
@@ -186,41 +291,47 @@ def build(c, t, br):
                 decor.lamp(c.w, x, D + 2, z, toward=(cx - x, cz - z))
             else:
                 c.set(x, D + 2, z, "stone_brick_slab[type=bottom]")
-    # stairs down to a lower bank, their cheeks with a coping that falls with them and a newel at the foot (a single
-    # step needs no cheeks: the posts at the end of the deck frame it)
+    # stairs down to a lower bank (a single step needs no cheeks: the posts at the end of the deck frame it)
     for end in ("a", "b"):
         cells = br.stair_cells(end)
-        up = br.facing("b" if end == "a" else "a")
-        for i, (u, y) in enumerate(cells):
-            last = i == len(cells) - 1
-            for v in range(-2, 3):
-                x, z = br.xz(u, v)
-                if abs(v) == 2 and len(cells) == 1:
-                    continue
-                for yy in range(y + 1, y + 5):
-                    c.set(x, yy, z, "air")
-                if abs(v) < 2:
-                    c.set(x, y, z, stair(("stone_brick", "stone_brick", "andesite", "mossy_stone_brick")[
-                        int(hash01(x, 0, z, 713) * 97) % 4], up))
-                    mix_set(c, x, y - 1, z, RUBBLE)
-                    continue
-                mix_set(c, x, y, z, DRESSED)
-                _face(c, t, br, u, v, y - 1, RUBBLE)
-                if last:
-                    mix_set(c, x, y + 1, z, DRESSED)
-                    c.set(x, y + 2, z, "stone_brick_slab[type=bottom]")
-                else:
-                    c.set(x, y + 1, z, stair("stone_brick", up))
+        flight(c, t, br, cells, br.facing("b" if end == "a" else "a"), floor=W, cheeks=len(cells) > 1)
     _settle(c, t, br)
     mx, mz = br.middle()
     c.mark("bridge_" + br.name, mx, D + 1, mz)
 
 
-def _face(c, t, br, u, v, top, mix):
-    """An outer column of the bridge, from `top` down to a block under the ground (or water) beside it."""
-    x, z = br.xz(u, v)
-    ox, oz = br.xz(u, 3 if v > 0 else -3)
-    low = min(t.h(ox, oz), br.water) - 1
+def flight(c, t, fr, cells, up, floor=None, cheeks=True):
+    """A three-wide stone stair: cells [(u, y)] from the top down, y the stair block's; `up` the facing that climbs
+    it. Treads of stone-brick stairs on rubble, cheeks of dressed stone whose coping falls with them, a newel at the
+    foot. Built down to the ground (prepare the ground under it one below each tread)."""
+    for i, (u, y) in enumerate(cells):
+        last = i == len(cells) - 1
+        for v in range(-2, 3):
+            x, z = fr.xz(u, v)
+            if abs(v) == 2 and not cheeks:
+                continue
+            for yy in range(y + 1, y + 5):
+                c.set(x, yy, z, "air")
+            if abs(v) < 2:
+                c.set(x, y, z, stair(("stone_brick", "stone_brick", "andesite", "mossy_stone_brick")[
+                    int(hash01(x, 0, z, 713) * 97) % 4], up))
+                mix_set(c, x, y - 1, z, RUBBLE)
+                c.column_down(x, y - 2, z, "stone", 12)
+                continue
+            mix_set(c, x, y, z, DRESSED)
+            _face(c, t, fr, u, v, y - 1, RUBBLE, floor)
+            if last:
+                mix_set(c, x, y + 1, z, DRESSED)
+                c.set(x, y + 2, z, "stone_brick_slab[type=bottom]")
+            else:
+                c.set(x, y + 1, z, stair("stone_brick", up))
+
+
+def _face(c, t, fr, u, v, top, mix, floor=None):
+    """An outer column, from `top` down to a block under the ground (or water) beside it."""
+    x, z = fr.xz(u, v)
+    ox, oz = fr.xz(u, 3 if v > 0 else -3)
+    low = t.h(ox, oz) - 1 if floor is None else min(t.h(ox, oz), floor) - 1
     for yy in range(top, low - 1, -1):
         mix_set(c, x, yy, z, mix)
 

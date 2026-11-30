@@ -56,9 +56,8 @@ SCARP_RISE = 8.0
 PATHS = [
     ("bell_down", "trail", [(-21, -50), (-18, -49), (-16, -49)]),         # the foot of the steps to the Spring Bridge
     ("to_burr", "trail", [(-16, -62), (-12, -64), (-4, -64), (4, -63), (9, -62)]),
-    ("to_falls", "trail", [(16, -52), (13, -46), (10, -41), (9, -38)]),
-    ("falls_west", "trail", [(1, -37), (-3, -36), (-7, -34), (-8, -33)]),
-    ("to_quarry", "trail", [(-8, -23), (-11, -20), (-14, -18), (-17, -17)]),
+    ("to_falls", "trail", [(16, -52), (13, -46), (10, -40), (8, -34), (6, -30)]),     # to the Fall Bridge
+    ("to_quarry", "trail", [(-9, -20), (-11, -19), (-14, -18), (-17, -17)]),           # from the foot of its stair
     ("to_forge", "trail", [(-15, -14), (-10, -7), (-5, 2), (-1, 11), (3, 18), (8, 22)]),
     ("forge_village", "road", [(18, 22), (24, 26), (29, 33), (33, 40)]),
     ("village_harbour", "road", [(33, 54), (31, 62), (28, 70), (26, 77)]),
@@ -75,7 +74,7 @@ PATHS = [
 STEPS_Z = -50
 
 # The ways the lessons follow, in order. They get lantern posts; side ways (lighthouse, farm, mill) do not.
-ROUTE = ["bell_down", "to_burr", "to_falls", "falls_west", "to_quarry", "to_forge", "forge_village", "village_west", "to_farms",
+ROUTE = ["bell_down", "to_burr", "to_falls", "to_quarry", "to_forge", "forge_village", "village_west", "to_farms",
          "to_yard", "to_flat", "village_harbour", "shore"]
 
 # Hob's lesson field (the wheat by the lane), Wren's fold, and where the first wild pet waits.
@@ -96,9 +95,9 @@ TRAIL = [
     "to_burr",
     (15, -61), (21, -61), (22, -57),                    # Burr's camp: Burr, his workbench
     "to_falls",
-    (6, -38), (4, -38),                                 # the bridge above the fall
-    "falls_west",
-    (-9, -33), (-9, -24),                               # the stair down the escarpment
+    (5, -30), (-1, -30),                                # over the Fall Bridge, right above the lip
+    (-6, -30), (-9, -30),                               # over the Overlook to the head of its stair
+    (-9, -21),                                          # down the stair
     "to_quarry",
     (-17, -13),                                         # Grett, at the mouth of the quarry
     "to_forge",
