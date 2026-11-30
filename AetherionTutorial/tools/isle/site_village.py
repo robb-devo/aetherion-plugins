@@ -1,4 +1,4 @@
-"""Morningbell village: timber-framed houses round a small square with the village oak, a well, two market
+"""Morningbell village: timber-framed houses round a small square with the village oak, a well, four market
 stalls (model props since 2026-11-30) and the inn. The way from the forge to the harbour runs through it; nothing is taught here, it is the
 place that shows people live on this island.
 """
@@ -97,6 +97,13 @@ def build(w, t):
     decor.add(w, "crates", 44, G + 1, 51, yaw=200)
     decor.add(w, "stall_fish", 29, G + 1, 43, yaw=-90)
     decor.add(w, "net_barrel", 30, G + 1, 41, yaw=-120)
+    # the cloth stall on the west side of the square, the baker's own stall by his oven, a few things round them
+    decor.add(w, "stall_cloth", 31, G + 1, 48, yaw=-90)
+    decor.add(w, "stall_bakery", 52, G + 1, 39, yaw=90)
+    for (kind, x, z, yaw) in (("crates", 54, 41, 75), ("crates", 30, 50, -60), ("planter", 39, 36, 0),
+                              ("planter", 44, 36, 0), ("planter", 47, 53, 90)):
+        if w.is_air(x, G + 1, z) and t.h(x, z) == G and not t.path[z - L.Z0, x - L.X0]:
+            decor.add(w, kind, x, G + 1, z, yaw=yaw)
     _inn(built["inn"])
     _barn(built["barn"])
     _oven(c)
