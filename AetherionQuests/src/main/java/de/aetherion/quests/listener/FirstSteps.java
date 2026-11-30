@@ -15,8 +15,10 @@ import org.bukkit.entity.Player;
  * The first minutes on mmo-r (2026-11-29, Robb: "die Welt soll offen sein ... aber ne Art roten Faden"). The ferry
  * film lands a graduate in the capital. Miss Ledger welcomes them in two lines and sends them to Temper for a horse;
  * the Shaft Foreman pays the first shift in iron for the better pick; Temper shoes the horse from six iron of your
- * own ({@link MountChain}); Cinder ties the grappling hook in the Borderlands ({@link HookChain}); after that Miss
- * Ledger's desk sends you anywhere (her old roads). Nothing is locked on the way: the steps only point.
+ * own ({@link MountChain}); with the horse the thread goes back to Miss Ledger, whose desk sends you anywhere (her
+ * old roads). Since 2026-11-30 the grappling hook is not the next step any more (Robb: "nach pferd, honestly nich
+ * DIREKT grappling hook ... upgrades, sollen spürbar sein"): Cinder still ties it ({@link HookChain}) when Vex sends
+ * you, the thread does not. Nothing is locked on the way: the steps only point.
  * <p>
  * Every line here is said once (a mark in the quest file). A second talk shows where you stand, nothing more.
  */
@@ -27,8 +29,8 @@ public final class FirstSteps {
     static final String LEDGER_OPEN = "fs_ledger_open";
     static final String EGON_HELLO = "fs_egon_hello";
 
-    /** Where a graduate stands on the red thread. */
-    public enum Step { HORSE, HOOK, OPEN }
+    /** Where a graduate stands on the red thread: the horse, then back to Miss Ledger with it, then open. */
+    public enum Step { HORSE, LEDGER, OPEN }
 
     private FirstSteps() {
     }
@@ -37,8 +39,8 @@ public final class FirstSteps {
         if (!MountChain.flag(player, MountChain.MOUNT)) {
             return Step.HORSE;
         }
-        if (!MountChain.flag(player, HookChain.DONE)) {
-            return Step.HOOK;
+        if (!MountChain.flag(player, LEDGER_HORSE)) {
+            return Step.LEDGER;
         }
         return Step.OPEN;
     }
@@ -106,18 +108,18 @@ public final class FirstSteps {
                 point(player, Step.HORSE);
                 return true;
             }
-            case HOOK -> {
-                if (once(player, LEDGER_HORSE)) {
-                    say(player, "ledger", "first_steps.ledger_horse",
-                            "Good horse. Cinder in the Borderlands, east of the forge, ties you a grappling hook.");
-                } else {
-                    say(player, "ledger", "first_steps.ledger_hook_status", "Hook next: Cinder, Borderlands, east of the forge.");
-                }
-                point(player, Step.HOOK);
+            case LEDGER -> {
+                // back with the first horse (2026-11-30): the island is open, her desk is next
+                once(player, LEDGER_HORSE);
+                say(player, "ledger", "first_steps.ledger_horse",
+                        "A horse of your own, {player}! Now the island is truly open to you.");
+                say(player, "ledger", "first_steps.ledger_roads",
+                        "Ask me for a road whenever you like: the skill isles, the Borderlands, the Colosseum.");
+                QuestHint.clearPending(player);
                 return true;
             }
             default -> {
-                if (once(player, LEDGER_OPEN)) {
+                if (MountChain.flag(player, HookChain.DONE) && once(player, LEDGER_OPEN)) {
                     say(player, "ledger", "first_steps.ledger_open",
                             "Horse and hook: now the whole island is yours. Talk to me when you want a road, I send you anywhere.");
                     return true;
@@ -149,13 +151,16 @@ public final class FirstSteps {
 
     // ------------------------------------------------------------------ the thread
 
-    /** The arrow for a step: Temper for the horse, Cinder for the hook, nothing once the island is open. */
+    /**
+     * The arrow for a step: Temper for the horse (the way there then follows the thread's own steps, see
+     * {@link MountChain#horseHint}), Miss Ledger with the horse, nothing once the island is open.
+     */
     static void point(Player player, Step step) {
         switch (step) {
             case HORSE -> QuestHint.show(player, "booster_tutor",
                     LangPack.ui(player, "hint_label.temper_horse", "Temper · a horse"));
-            case HOOK -> QuestHint.show(player, "ash_scout",
-                    LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
+            case LEDGER -> QuestHint.show(player, "ledger",
+                    LangPack.ui(player, "hint_label.ledger_horse", "Miss Ledger · the capital"));
             default -> {
             }
         }
@@ -165,7 +170,7 @@ public final class FirstSteps {
     static void status(Player player) {
         String line = switch (step(player)) {
             case HORSE -> LangPack.ui(player, "tip.first_steps_horse", "§7Next: §fa horse §7· Temper, forge down south");
-            case HOOK -> LangPack.ui(player, "tip.first_steps_hook", "§7Next: §fthe grappling hook §7· Cinder, Borderlands");
+            case LEDGER -> LangPack.ui(player, "tip.first_steps_ledger", "§7Next: §fMiss Ledger §7· the capital");
             default -> LangPack.ui(player, "tip.first_steps_open", "§7The island is yours. §fMiss Ledger §7sends you anywhere.");
         };
         de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.Component.text(line), 80, 10);

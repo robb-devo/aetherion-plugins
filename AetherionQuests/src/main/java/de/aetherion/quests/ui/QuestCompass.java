@@ -119,7 +119,7 @@ public class QuestCompass {
                 return "Tackle";
             }
             if ("first_shift".equalsIgnoreCase(quest.getId())) {
-                return "Shaft Foreman · Mine";
+                return shiftMining(player, quest) ? "Shabby Mine · ore" : "Shaft Foreman · Mine";
             }
             if ("pocket_zoo".equalsIgnoreCase(quest.getId())) {
                 int catchProgress = questManager.getProgress(player, quest.getId(), "ANY");
@@ -232,8 +232,15 @@ public class QuestCompass {
             }
         }
 
-        // First Shift: pin Shaft Foreman / mines mouth while gathering ore.
+        // First Shift: while ore is still missing the way into the mine (its mouth, then the ore hall under the
+        // rock; 2026-11-30, Robb: the arrow pointed at an NPC while you were supposed to mine), else the Foreman.
         if ("first_shift".equalsIgnoreCase(quest.getId())) {
+            if (shiftMining(player, quest)) {
+                Location ore = de.aetherion.quests.listener.MineWay.target(player);
+                if (ore != null) {
+                    return ore;
+                }
+            }
             Location foreman = npcLocation(QuestNPCRegistry.getNPC("foreman"));
             if (foreman != null) {
                 return foreman;
@@ -264,6 +271,20 @@ public class QuestCompass {
             }
         }
         return null;
+    }
+
+    /** The first shift still wants ore (its MINE objective is not full yet). */
+    private boolean shiftMining(Player player, Quest quest) {
+        for (Objective objective : quest.getObjectives()) {
+            if (objective == null || objective.getType() != ObjectiveType.MINE) {
+                continue;
+            }
+            int required = Math.max(1, objective.getAmount());
+            if (questManager.getProgress(player, quest.getId(), objective.getTarget()) < required) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Location borderlandsAltarLocation() {
@@ -320,11 +341,19 @@ public class QuestCompass {
 
 
     private void tick() {
+        boolean debug = plugin.getConfig().getBoolean("debug.targets", false);
         for (Player player : Bukkit.getOnlinePlayers()) {
             Location target = targetLocation(player);
 
             if (target != null) {
                 player.setCompassTarget(target);
+            }
+            if (debug) {
+                // staging: what the radar would draw, logged when it changes (TargetDebug)
+                de.aetherion.core.api.QuestProgressAccess access = de.aetherion.core.api.AetherServices.quests();
+                if (access != null) {
+                    access.questTarget(player);
+                }
             }
             // Bossbar is independent of a map pin (collect/kill quests have no target).
             QuestProgressDisplay.showProgress(player, questManager);

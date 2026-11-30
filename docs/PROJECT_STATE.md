@@ -1,8 +1,11 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **DEV wipe resets Morningbell** (2026-11-29 evening: the Full Player Wipe and the new "Restart MY
-Morningbell" button send a wiped player back to the first bell). Before it: **Tutorial feedback and the hub in German** (2026-11-29 evening: the call ring that marks what a
+Newest section: **Onboarding fixes before the friends' playtest** (2026-11-30: films wait until their ground is
+on the client, a calmer capital camera, the boat in open water, the mount comes to you, the arrows follow
+the step you are at, back to Miss Ledger after the horse). Before it: **DEV wipe resets Morningbell** (2026-11-29
+evening: the Full Player Wipe and the new "Restart MY Morningbell" button send a wiped player back to the
+first bell). Before it: **Tutorial feedback and the hub in German** (2026-11-29 evening: the call ring that marks what a
 lesson wants, gifts handed over like on the main world, 15 spheres that come back on a miss, Robb's own rubber duck,
 the hub scrolls cut to fit). Before it: **Three hub fixes** (one language for the whole network, asked once on the
 hub; sky events clear of the island; the gate always awake) and **Robb's night list** (2026-11-29 afternoon: island orders with prizes, land always for sale, the
@@ -1134,6 +1137,54 @@ the progress bar) somewhere smarter; network-wide, "brutalst polishen, höchst p
 - **Live since 2026-11-29 17:09 CET** on all seven backends (main `468a1eb1`, pack `d4a9efd2`).
 - **Open / next**: vanilla toasts ("New Recipes Unlocked!") still slide in over the compass on the mainland; the
   scoreboard sidebar repeats area and coins the HUD already shows and limits the cards to two.
+
+## Onboarding fixes before the friends' playtest (2026-11-30, PC session, branch `claude/onboarding-fixes-1130`)
+
+Robb's playtest notes of 11-30 (a friend with an older PC saw the tutorial film half loaded; on mmo-r the boat came
+out of the land, the capital camera was too fast and missing chunks, Temper's hint pointed at him while you were
+supposed to mine; the mount should come to you; after the horse not straight to the hook). Scope: the concrete fixes;
+NPC nameplates, the smart journal and the NPC rework belong to a design thread.
+
+- **Films wait for their ground** (Tutorial `main/FerryArrival` + `main/Preload`, `isle/Scenes`): each shot waits in
+  the white until every chunk within ten of the lens (capped by the client's and the server's view distance) has
+  reached the client, then 36 ticks more for the client to build it, 200 at most (`main.ferry.preload-chunks|
+  -settle|-ticks`); before, only the lens's own chunk (bay) or the spawn's chunk (capital, 4 s at most). The isle's
+  flight in: 99.5 % and 50 ticks, 280 at most (was 97 %, 24, 200; `isle.flight-preload-settle`). `main.ferry.debug`
+  logs each wait. mmo-r's `paper-global.yml` chunk load and send rate went to 300 a second (was 100 / 75; mmo-t has
+  had 300 since 11-28): on staging at 75 a second each white took about seven seconds for 317 chunks.
+- **Capital camera**: a quarter turn in 210 ticks with a sine ease (start and landing at rest, peak 1.57 times the
+  mean), was one and a quarter turns in 170 ticks with an ease of twice the mean (`main.ferry.spiral-turns|-ticks`).
+- **The boat**: lane x 310 from z -516 (was 306 from -548: the cog's stern, 13 blocks behind her anchor, stood in
+  the headland of the bay's north shore). Checked with the region files (open water for the whole hull) and on
+  staging.
+- **Grett** (Morningbell): at the quarry mouth where the way comes down, facing it (`isle.json` mark -20 71 -17,
+  yaw -100; generator `site_quarry.py`); was 7 blocks south by the lodge behind the end of the bank, turned away.
+- **The arrow in the air** (Tutorial `isle/SkyArrow`): over the step's target a yellow painted arrow (the ground
+  chevrons' colour), three block displays per player, turned to the player, bobbing, larger from further away, gone
+  within 4.5 blocks of a person (the talk bubble) or 3 of a spot. It replaces the glint and the flashing light
+  pillar; the ground ring stays. No vanilla particles any more in `Guide`.
+- **Mounts** (AetherMobs `mount/MountService`): the saddle calls the mount about three steps ahead on the same
+  ground (room for a horse, dry), turned towards the rider; it grows out of a breath of mist (Core `Vfx` mist, ring
+  and spark; body `presence` over 12 ticks) and waits standing (speed 0) up to 45 s or 24 blocks. Right-click it,
+  or the saddle again within 8 blocks, to climb on. Stepping off, the saddle's "go home" and a mount that waited in
+  vain shrink away with a puff (`leave`); quit, death, world change, teleport and a hit still take it at once. No
+  room ahead: as before, under the rider. Steppe Horse speed 0.34 (was 0.30), Forest Stag 0.36.
+- **Temper and the arrows** (Quests `listener/MountChain`, `listener/MineWay`, `ui/QuestHint`, `ui/QuestCompass`,
+  `api/QuestProgressAccessImpl`): Temper says three lines (six iron; the Mining Pickaxe 2 through the Foreman's
+  first shift; copper mining armour and a booster, "marked in your Journal"). `MountChain.horseHint` is the
+  thread's current step, kept as the soft arrow by `QuestHint.followThread` (it only replaces its own arrows, side
+  trails stay): Temper, the Foreman, the first shift itself (quest bar), the Recipe Book (no place), iron ore n/6,
+  Temper. Ore steps point through `MineWay`: from outside at the tunnel's mouth (34.5 57 200.5), under the rock at
+  the ore hall's floor (46.5 54 226.5; `road-spots.mine_mouth|ore_hall` can move them, mmo-r only); the first
+  shift's quest arrow does the same while ore is missing. The radar draws the soft hint's target when no quest is
+  active (`questTarget` falls back to `QuestHint.shownTarget`). The Journal gets the thread as a line ("A horse from
+  Temper": the step, where, Temper's tips) and calls the Recipe Book tile with his tip during the pick and iron
+  steps (`journalCall`). `debug.targets: true` (Quests config, off) logs every arrow change (`ui/TargetDebug`).
+- **After the horse** (`listener/FirstSteps`, steps HORSE, LEDGER, OPEN): Temper and the horse card send you back
+  to Miss Ledger; she says two lines (the island is open, ask her for a road), then her desk. The hook is no longer
+  a step of the thread (Robb: upgrades should be felt); Vex still sends you to Cinder after his lesson.
+- Staging rig `/root/aetherion-ops/staging/onb-20261130/` (`stage.sh film|chain|both` on the mmo-r stand-in,
+  `chain30.mjs` checks every arrow and the mount, `isle_stage.sh` on the hud-stage copy of mmo-t).
 
 ## The first fifteen minutes on mmo-r (2026-11-29 evening, PC session, branch `claude/first15-capital-start`)
 

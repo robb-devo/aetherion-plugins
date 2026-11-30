@@ -55,7 +55,10 @@ public final class QuestHint {
             // origin_to_forage: hub footprint 435..441, 54..56, -237..-231
             "forage_pad", new double[] {438.0, 55.0, -234.0},
             // origin_to_mining: hub footprint 20..24, 54, 304..306
-            "mine_pad", new double[] {22.5, 55.0, 305.5}
+            "mine_pad", new double[] {22.5, 55.0, 305.5},
+            // the Shabby Mine (2026-11-30, region files): the tunnel's mouth, and the hall floor in front of the ore
+            "mine_mouth", new double[] {34.5, 57.0, 200.5},
+            "ore_hall", new double[] {46.5, 54.0, 226.5}
     );
 
     private QuestHint() {
@@ -215,7 +218,24 @@ public final class QuestHint {
         if (hint == null) {
             return null;
         }
-        return npcLocation(hint.npcId());
+        return locate(player, hint.npcId());
+    }
+
+    /** The visible soft hint's target (null while no hint card shows): the radar draws it like a quest's. */
+    public static Location shownTarget(Player player) {
+        Hint hint = player == null ? null : HINTS.get(player.getUniqueId());
+        return hint == null || hiddenFor(player) ? null : viaLift(player, locate(player, hint.npcId()));
+    }
+
+    /**
+     * Where a hint id points for this player: an NPC, a fixed spot, or the way into the mine (the mouth from
+     * outside, the ore under the rock; {@link de.aetherion.quests.listener.MineWay}).
+     */
+    public static Location locate(Player player, String id) {
+        if (id != null && id.equals(SPOT_PREFIX + de.aetherion.quests.listener.MineWay.ORE)) {
+            return de.aetherion.quests.listener.MineWay.target(player);
+        }
+        return npcLocation(id);
     }
 
     public static void tickAll(QuestManager questManager) {
@@ -238,6 +258,7 @@ public final class QuestHint {
                 }
                 continue;
             }
+            followThread(questManager, player);
             Hint pending = PENDING.get(player.getUniqueId());
             if (pending != null && shouldKeepPending(questManager, player, pending)) {
                 if (!HINTS.containsKey(player.getUniqueId())) {
@@ -253,11 +274,46 @@ public final class QuestHint {
         }
     }
 
+    /**
+     * The first horse's thread keeps its own arrow on the step the player is at (2026-11-30): the Foreman, the Recipe
+     * Book, the ore in the mine, Temper. It only replaces its own arrows, so a side trail an NPC set stays until it
+     * is done, and then the thread's arrow comes back.
+     */
+    private static void followThread(QuestManager questManager, Player player) {
+        de.aetherion.quests.listener.MountChain.ThreadHint thread;
+        try {
+            thread = de.aetherion.quests.listener.MountChain.horseHint(player, questManager);
+        } catch (RuntimeException ex) {
+            return;
+        }
+        if (thread == null) {
+            return;
+        }
+        UUID id = player.getUniqueId();
+        Hint pending = PENDING.get(id);
+        if (pending != null && !de.aetherion.quests.listener.MountChain.ownsHint(pending.npcId())) {
+            return;
+        }
+        String label = de.aetherion.core.api.JournalText.t(thread.label());
+        if (pending != null && pending.npcId().equals(thread.target()) && label.equals(pending.label())) {
+            return;
+        }
+        Hint hint = new Hint(thread.target(), label, null);
+        ARRIVED_AT.remove(id);
+        PENDING.put(id, hint);
+        HINTS.put(id, hint);
+        TargetDebug.note(player, "thread", thread.target() + " '" + label + "'", locate(player, thread.target()));
+    }
+
     private static boolean shouldKeepPending(QuestManager questManager, Player player, Hint pending) {
         if (pending == null || pending.npcId() == null) {
             return false;
         }
         String npc = pending.npcId().toLowerCase(Locale.ROOT);
+        if (de.aetherion.quests.listener.MountChain.ownsHint(npc) && npc.startsWith(SPOT_PREFIX)) {
+            // the first horse's steps (the Recipe Book, the ore): as long as the thread stands there
+            return de.aetherion.quests.listener.MountChain.horseHint(player, questManager) != null;
+        }
         if (npc.startsWith(SPOT_PREFIX)) {
             // Waypoints (isle pads): the trail ends once you stand on it.
             return !npc.equals(ARRIVED_AT.get(player.getUniqueId()));
@@ -277,10 +333,12 @@ public final class QuestHint {
             // Temper: his booster lesson, then (after the iron pick) the horseshoes for the first horse.
             case "booster_tutor" -> stillNeeds(questManager, player, "lesson_boost")
                     || de.aetherion.quests.listener.MountChain.temperNext(player);
-            // Ledger: her skills lesson, then the graduation visit — the pin retires once she has stamped.
+            // Ledger: her skills lesson, then the graduation visit — the pin retires once she has stamped; and the
+            // way back to her with the first horse (2026-11-30)
             case "ledger" -> stillNeeds(questManager, player, "lesson_manager")
                     || (de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)
-                    && !de.aetherion.quests.util.QuestStoryGate.graduated(player, questManager));
+                    && !de.aetherion.quests.util.QuestStoryGate.graduated(player, questManager))
+                    || de.aetherion.quests.listener.FirstSteps.step(player) == de.aetherion.quests.listener.FirstSteps.Step.LEDGER;
             // The Farmer keeps the stable: his arrow holds while the horseshoes wait to become the first horse.
             case "farmer" -> de.aetherion.quests.listener.MountChain.stableNext(player);
             // Cinder: her arrow holds until she has tied the first Grappling Hook.
@@ -308,6 +366,10 @@ public final class QuestHint {
     }
 
     private static boolean isRoadNpc(String npcId) {
+        if (de.aetherion.quests.listener.MountChain.ownsHint(npcId)) {
+            // the thread's own spots stay until the thread moves on, not until somebody stands on them
+            return false;
+        }
         return "forage_pad_guide".equals(npcId) || "farm_isle_guide".equals(npcId) || "fisher".equals(npcId)
                 || (npcId != null && npcId.startsWith(SPOT_PREFIX));
     }
@@ -353,7 +415,7 @@ public final class QuestHint {
             }
             return;
         }
-        Location real = npcLocation(hint.npcId());
+        Location real = locate(player, hint.npcId());
         Location target = viaLift(player, real);
         boolean viaLift = target != real;
         BossBar bar = BARS.computeIfAbsent(player.getUniqueId(), id -> {
@@ -371,6 +433,12 @@ public final class QuestHint {
             note += " §8· §7" + de.aetherion.quests.lang.LangPack.ui(player, "via_lift", "via the King's Lift");
         }
 
+        if (target == null && (SPOT_PREFIX + "recipe_book").equals(hint.npcId())) {
+            // a step without a place (craft it in the Journal's Recipe Book): done wherever you stand
+            BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
+                    "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint") + " §8• §f" + hint.label() + note));
+            return;
+        }
         if (target == null || target.getWorld() == null
                 || player.getWorld() == null
                 || !player.getWorld().equals(target.getWorld())) {

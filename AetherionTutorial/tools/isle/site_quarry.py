@@ -31,7 +31,10 @@ def build(w, t):
     _crane(c)
     _lodge(c)
     _clutter(c, t)
-    c.mark("grett", -16, G + 1, -10, yaw=45)
+    # 2026-11-30 (Robb: "pack ihn mal eher paar blöcke weiter nach vorne. das er quasi wirklich am minen eingang ist"):
+    # on the floor where the way comes down into the quarry, facing whoever comes down it (was 7 blocks south by
+    # the lodge, behind the end of the bank, turned away)
+    c.mark("grett", -20, G + 1, -17, yaw=-100)
     c.mark("quarry_floor", QX, G + 1, QZ)
 
 

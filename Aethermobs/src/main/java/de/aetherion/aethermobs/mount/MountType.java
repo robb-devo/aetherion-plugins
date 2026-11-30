@@ -28,13 +28,16 @@ public record MountType(
         double health
 ) {
 
-    /** The first mount: the stable's horse, earned with horseshoes forged from your own iron. */
+    /**
+     * The first mount: the stable's horse, earned with horseshoes forged from your own iron. 0.34 since 2026-11-30
+     * (Robb: "gern auch etwas schneller machen"; was 0.30), about the fastest vanilla horse.
+     */
     public static final MountType STEPPE_HORSE = new MountType(
-            "steppe_horse", "Steppe Horse", "Steppenpferd", "horse", Rarity.RARE, 2.15f, 0.30, 0.72, 30.0);
+            "steppe_horse", "Steppe Horse", "Steppenpferd", "horse", Rarity.RARE, 2.15f, 0.34, 0.72, 30.0);
 
     /** Second body for the beta prototype (not handed out yet): lighter and quicker, jumps higher. */
     public static final MountType FOREST_STAG = new MountType(
-            "forest_stag", "Forest Stag", "Waldhirsch", "deer", Rarity.EPIC, 2.3f, 0.32, 0.85, 30.0);
+            "forest_stag", "Forest Stag", "Waldhirsch", "deer", Rarity.EPIC, 2.3f, 0.36, 0.85, 30.0);
 
     public static final List<MountType> ALL = List.of(STEPPE_HORSE, FOREST_STAG);
 

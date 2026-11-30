@@ -103,10 +103,14 @@ public final class MountChain {
         pickPay(player, quests, ironPick);
         if (!ironPick) {
             if (FirstSteps.once(player, TEMPER_HELLO)) {
+                // 2026-11-30 (Robb): Temper says in short what he wants (iron) and what helps to get it (pick, mining
+                // gear, boosters); the Journal shows the same as the thread's own line (QuestProgressAccessImpl)
                 say(player, npc, "booster_tutor.horse_hello_1",
-                        "A horse? Gladly. Shoes take six iron, and your pick can't break iron yet.");
+                        "A horse? Gladly. Bring me six iron and I shoe her.");
                 say(player, npc, "booster_tutor.horse_hello_2",
-                        "The Shaft Foreman in the mine down the road pays your first shift in iron. That makes you the better pick.");
+                        "Iron wants the Mining Pickaxe 2. The Shaft Foreman in the mine pays your first shift in iron bars, enough for it.");
+                say(player, npc, "booster_tutor.horse_hello_3",
+                        "Mining armour from copper and a booster in your pick make the shaft quicker. It's all marked in your Journal.");
             } else if (QuestStoryGate.questCompleted(player, quests, "first_shift")) {
                 say(player, npc, "booster_tutor.horse_bars",
                         "Your bars make a Mining Pickaxe 2 in the Recipe Book. Then six iron, and she's shod.");
@@ -124,6 +128,8 @@ public final class MountChain {
         if (iron < IRON_NEEDED) {
             LivingNpcProfile.say(player, npc, LangPack.say(player, "booster_tutor.horse_iron",
                     "Iron {n} of six. The iron ore in the mine is yours now.").replace("{n}", Integer.toString(iron)));
+            // the arrow goes to the ore, not to him (it pointed at Temper the whole time before)
+            QuestHint.clearPending(player);
             return true;
         }
         take(player, Material.IRON_INGOT, IRON_NEEDED);
@@ -186,18 +192,22 @@ public final class MountChain {
         });
     }
 
-    /** Temper hands over the first horse himself (it used to wait at the Clucksworth stable). */
+    /**
+     * Temper hands over the first horse himself (it used to wait at the Clucksworth stable). Then the thread goes back
+     * to Miss Ledger (2026-11-30, Robb: "nach pferd, honestly nich DIREKT grappling hook ... upgrades, sollen spürbar
+     * sein ... nach pferd, zu miss ledger"); the hook stays where it is (Vex and Cinder), nobody is sent there now.
+     */
     private static void handOverHorse(Player player, QuestNPC npc) {
         mark(player, MOUNT);
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "aemount grant " + player.getName() + " steppe_horse");
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.9f, 1.0f);
         say(player, npc, "booster_tutor.horse_done",
-                "There, shod and yours. Right-click the saddle and she comes, step off and she trots home.");
-        say(player, npc, "booster_tutor.horse_next",
-                "Ride east to Cinder in the Borderlands. She ties hooks for people who want to go up.");
+                "There, shod and yours. Right-click the saddle and she comes, right-click her to climb on. Step off and she trots home.");
+        say(player, npc, "booster_tutor.horse_ledger",
+                "Ride her up to Miss Ledger in the capital. She knows where the roads go.");
         horseCard(player);
         QuestHint.clearPending(player);
-        QuestHint.show(player, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
+        FirstSteps.point(player, FirstSteps.Step.LEDGER);
     }
 
     private static void horseCard(Player player) {
@@ -207,15 +217,107 @@ public final class MountChain {
                     german ? "ERSTES REITTIER" : "FIRST MOUNT",
                     german ? "Steppenpferd" : "Steppe Horse",
                     List.of(german ? "§7Rechtsklick auf den Sattel: sie kommt." : "§7Right-click the saddle: she comes.",
-                            german ? "§7Absteigen: sie läuft heim." : "§7Step off: she trots home.",
-                            german ? "§7Ein Treffer im Kampf wirft dich ab." : "§7A hit in a fight throws you off."),
+                            german ? "§7Rechtsklick auf sie: aufsteigen." : "§7Right-click her: climb on.",
+                            german ? "§7Absteigen: sie läuft heim." : "§7Step off: she trots home."),
                     List.of(new ItemStack(Material.SADDLE), new ItemStack(Material.IRON_NUGGET), new ItemStack(Material.STRING)),
-                    german ? "Als Nächstes: Cinder in den Borderlands" : "Next: Cinder in the Borderlands",
+                    german ? "Als Nächstes: Miss Ledger in der Hauptstadt" : "Next: Miss Ledger in the capital",
                     "§6",
                     german ? "§6✦ §fErstes Reittier: Steppenpferd" : "§6✦ §fFirst mount: Steppe Horse");
         } catch (LinkageError | RuntimeException ignored) {
             // the lines already said it
         }
+    }
+
+    // ------------------------------------------------------------------ where the thread points
+
+    /** One step of the way to the first horse: what the soft arrow points at and what its card says. */
+    public record ThreadHint(String target, String label, String questLine, String place) {
+    }
+
+    /** Soft-arrow target ids this chain sets (the hint refresh only replaces its own arrows, never a side trail). */
+    public static boolean ownsHint(String target) {
+        return target != null && (target.equals("booster_tutor") || target.equals("foreman")
+                || target.equals(QuestHint.SPOT_PREFIX + MineWay.ORE) || target.equals(QuestHint.SPOT_PREFIX + "recipe_book"));
+    }
+
+    /**
+     * Where the thread stands while the first horse is next, as a soft arrow (2026-11-30, Robb: "der hint an der
+     * seite, zeigt iwie fast die ganze zeit zu ihm. auch, wenn man eigentlich recourcen minen soll. das muss
+     * sauber sein"): Temper until he has spoken, the Foreman for the first shift, the Recipe Book for the iron
+     * pick, the ore in the mine until six iron are in the bag, then Temper again. Null while a quest owns the bar
+     * (the first shift itself) or when the horse is out.
+     */
+    public static ThreadHint horseHint(Player player, QuestManager quests) {
+        if (player == null || quests == null || flag(player, MOUNT) || !QuestStoryGate.tutorialDone(player, quests)) {
+            return null;
+        }
+        if (flag(player, SHOES)) {
+            return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_horse", "Temper · a horse"),
+                    LangPack.ui(player, "thread.horse_shod", "Your horseshoes are forged: Temper has your horse"),
+                    LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
+        }
+        if (!flag(player, TEMPER_HELLO)) {
+            return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_horse", "Temper · a horse"),
+                    LangPack.ui(player, "thread.horse_temper", "Talk to Temper at the forge down south"),
+                    LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
+        }
+        if (!hasIronPick(player)) {
+            Quest shift = quests.getQuest("first_shift");
+            QuestState state = shift == null ? null : quests.getQuestState(player, shift);
+            if (state == QuestState.ACTIVE || state == QuestState.READY) {
+                return null;
+            }
+            if (state != QuestState.COMPLETED) {
+                return new ThreadHint("foreman", LangPack.ui(player, "hint_label.foreman_shift", "Shaft Foreman · first shift"),
+                        LangPack.ui(player, "thread.horse_foreman", "The Shaft Foreman pays your first shift in iron bars"),
+                        LangPack.ui(player, "thread.place_foreman", "Shaft Foreman · the mine"));
+            }
+            return new ThreadHint(QuestHint.SPOT_PREFIX + "recipe_book",
+                    LangPack.ui(player, "hint_label.craft_pick2", "Craft: Mining Pickaxe 2 · Recipe Book"),
+                    LangPack.ui(player, "thread.horse_pick", "Craft the Mining Pickaxe 2 in the Recipe Book (Journal)"),
+                    null);
+        }
+        int iron = count(player, Material.IRON_INGOT);
+        if (iron < IRON_NEEDED) {
+            String n = Math.min(iron, IRON_NEEDED) + "/" + IRON_NEEDED;
+            return new ThreadHint(QuestHint.SPOT_PREFIX + MineWay.ORE,
+                    LangPack.ui(player, "hint_label.iron_ore", "Iron ore {n} · Shabby Mine").replace("{n}", n),
+                    LangPack.ui(player, "thread.horse_iron", "Mine iron ore in the Shabby Mine: {n}").replace("{n}", n),
+                    LangPack.ui(player, "thread.place_mine", "Shabby Mine"));
+        }
+        return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_iron", "Temper · six iron"),
+                LangPack.ui(player, "thread.horse_bring", "Bring the six iron to Temper"),
+                LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
+    }
+
+    /** The Journal tile Temper's advice lives in while the iron is being got (the Recipe Book), with his tip. */
+    public static de.aetherion.core.api.QuestProgressAccess.JournalCall journalCall(Player player, QuestManager quests) {
+        ThreadHint hint = horseHint(player, quests);
+        if (hint == null || hint.target().equals("foreman") || !flag(player, TEMPER_HELLO) || flag(player, SHOES)
+                || count(player, Material.IRON_INGOT) >= IRON_NEEDED) {
+            return null;
+        }
+        String tip = hasIronPick(player)
+                ? LangPack.ui(player, "thread.tip_gear", "Temper: mining armour from copper and a booster in your pick make the shaft quicker.")
+                : LangPack.ui(player, "thread.tip_pick", "Temper: the Mining Pickaxe 2 is your Mining Pickaxe with iron and coal. It breaks iron ore.");
+        return new de.aetherion.core.api.QuestProgressAccess.JournalCall("RECIPES", tip);
+    }
+
+    /** The thread as one line in the Journal (Today): its step, where that is, Temper's advice. */
+    public static de.aetherion.core.api.QuestProgressAccess.JournalQuest journalLine(Player player, QuestManager quests,
+                                                                                    boolean tracked) {
+        ThreadHint hint = horseHint(player, quests);
+        if (hint == null) {
+            return null;
+        }
+        boolean german = LangPack.german(player);
+        Location target = QuestHint.locate(player, hint.target());
+        String detail = german
+                ? "Temper beschlägt dir ein Pferd aus sechs Eisen. Seine Tipps: die Mining Pickaxe 2 (Rezeptbuch), Bergbau-Rüstung aus Kupfer, ein Booster in der Spitzhacke (Amboss)."
+                : "Temper shoes you a horse from six iron. His tips: the Mining Pickaxe 2 (Recipe Book), mining armour from copper, a booster in your pick (anvil).";
+        return new de.aetherion.core.api.QuestProgressAccess.JournalQuest("first_horse",
+                german ? "Ein Pferd von Temper" : "A horse from Temper", detail, false, tracked, hint.questLine(),
+                target == null ? null : hint.place(), target);
     }
 
     /** The real anvil next to the NPC (the smithy's), searched in a small box. */
@@ -263,7 +365,7 @@ public final class MountChain {
         say(player, npc, "farmer.horse_how", "Right-click the saddle and she comes. Step off and she trots home on her own.");
         horseCard(player);
         QuestHint.clearPending(player);
-        QuestHint.show(player, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
+        FirstSteps.point(player, FirstSteps.Step.LEDGER);
         return true;
     }
 
