@@ -75,7 +75,15 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-30 15:22 CET)
+## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
+
+**Wendell with the badge and the round talk field, 2026-11-30 15:59 CET (`main` `9f094b67`, PR #212, hub only):** Pit
+`26ec5639` (was `0bd63be8`) on the hub; the hub's own Hub jar stays. The hub has no Quests, so Pit repeats the badge
+and the field (`hub/HubBadge`, `hub/HubField`, same font `aetherion:npc` and geometry as Quests' `NpcBadge` /
+`TalkField`); `HubGreeter` types three rows a page, a right-click turns the page, FancyNpcs shows no name. The badge
+sits `greeter.badge-height` (default 1.6) over his seat; `HubPanel` stays for the outfitter stall. One hub restart,
+empty for a minute first, boots clean; probe `probe4.mjs live QaTut01 --fresh`: 34 checks. Backup
+`backups/wendell-20261130-1558`, `staging/wendell-20261130-1558/rollback.sh --server hub`.
 
 **Badge for every NPC, round talk field, island choice only through the gates, 2026-11-30 15:17-15:22 CET (`main`
 `feb885f7`, PR #209 + #210, section "NPC name badges and the talk field"):** 19 jar swaps, each server empty for a
