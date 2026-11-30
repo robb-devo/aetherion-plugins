@@ -89,6 +89,8 @@ class Terrain:
         self.quarry = None      # bool: inside the quarry cut
         self.slope = None
         self.keep_clear = None  # bool: no trees / scatter here (set by sites and paths)
+        self.islet = None       # bool: the rock islets out at sea (land, but not the island)
+        self.reef = None        # bool: the islets' rock under water
 
     def h(self, x, z):
         return int(self.H[z - L.Z0, x - L.X0])
@@ -141,8 +143,15 @@ def shape():
     h = h + hill(-48, 50, 3.2, 30, 24)                     # south-west downs
     h = h + hill(60, -44, 2.5, 22, 18)                     # north-east wood
 
-    # the escarpment: the north of the island is a plateau; a cliff line runs east-west across the middle
-    scarp_z = L.SCARP_Z + 7.0 * np.sin(X / 34.0 + 0.4) + fbm(X, Z, 15, 2, seed + 61) * 2.6
+    # the escarpment: the north of the island is a plateau; a cliff line runs east-west across the middle. East of
+    # the falls (and below the church) it wanders, rock noses where the plateau juts out and bays between them
+    # (SCARP_NOSES); the falls, the Overlook and the quarry keep the line they were built on.
+    east = ss(X, 14, 26) * (1 - ss(X, 90, 104)) + ss(X, -86, -78) * (1 - ss(X, -58, -50))
+    wander = fbm(X, np.zeros(X.shape), 11, 2, seed + 63) * 2.6
+    for nx, amp, wd in L.SCARP_NOSES:
+        wander = wander + amp * np.exp(-((X - nx) / wd) ** 2)
+    wander = wander * east
+    scarp_z = L.SCARP_Z + 7.0 * np.sin(X / 34.0 + 0.4) + fbm(X, Z, 15, 2, seed + 61) * 2.6 + wander
     upper = ss(scarp_z - Z, -0.9, 0.9)
     fade = ss(X, -78, -44) * (1 - ss(X, 66, 100))
     h = h + L.SCARP_RISE * upper * fade
@@ -169,6 +178,12 @@ def shape():
 
     # break up the contour rings a little
     h = h + fbm(X, Z, 6.5, 2, seed + 17) * 0.55 * ss(din, 4, 9)
+    # the open slopes west of the quarry and the lane roll (knolls and hollows), so their contour lines close into
+    # loops instead of following the coast round in long even stripes
+    west = (1 - ss(X, -36, -24)) * ss(Z, -42, -32) * ss(din, 5, 14)
+    h = h + (fbm(X, Z, 18, 3, seed + 19) * 2.8 + fbm(X, Z, 7, 2, seed + 23) * 0.8) * west
+    # and the bell hill's flanks get bumps and hollows, so their terraces do not ring it like contour lines
+    h = h + fbm(X, Z, 9, 2, seed + 29) * 1.6 * ss(bell, 6, 12) * (1 - ss(X, -36, -24))
 
     # ---------------------------------------------------------------- site pads (irregular, soft edged)
     pads = np.zeros(X.shape)
@@ -199,6 +214,20 @@ def shape():
     e = ss(edge, 0, 18)
     bed = bed * e + 44.0 * (1 - e)
     h = np.where(land, h, bed)
+
+    # rock islets out at sea: stacks with a crown of turf, steep down into deep water (ISLETS)
+    rock = np.full(X.shape, -1e9)
+    for (cx, cz, r, top) in L.ISLETS:
+        d = np.hypot(X - cx, (Z - cz) * 1.15) + fbm(X, Z, 4.5, 2, seed + 7 * cx + cz) * r * 0.3
+        crest = top + fbm(X, Z, 3.0, 2, seed + cx - cz) * 0.8 - 1.5 * ss(d, 0, r * 0.6)
+        rock = np.maximum(rock, np.where(d < r, crest - (crest - (L.SEA - 2)) * ss(d, r * 0.6, r),
+                                         L.SEA - 2 - (d - r) * 3.5))
+    islet = ~land & (rock >= L.SEA + 0.5)
+    t.islet = islet
+    t.reef = ~land & ~islet & (rock > h + 0.5)        # their feet under water: rock, not sand
+    h = np.where(~land, np.maximum(h, rock), h)
+    land = land | islet
+    t.land = land
 
     t.pre = h.copy()
     # ---------------------------------------------------------------- the stream
@@ -277,14 +306,14 @@ def shape():
 
     # ---------------------------------------------------------------- settle
     hs = h.copy()
-    keep = wet | t.quarry | ~land | (pads > 0.97) | scarp_band
+    keep = wet | t.quarry | ~land | islet | (pads > 0.97) | scarp_band
     p = np.pad(hs, 1, mode="edge")
     blur = (p[1:-1, 1:-1] * 4 + p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 8.0
     hs = np.where(keep, hs, blur)
     H = np.floor(hs + 0.5).astype(np.int32)
     H = np.where(land & ~wet, np.maximum(H, L.SEA), H)       # dry land never dips under the sea
     H = np.minimum(H, L.Y0 + L.SY - 40)
-    H = _dress_cliffs(H, land, wet | t.quarry | (pads > 0.9), seed)
+    H, t.fallen = _dress_cliffs(H, land, wet | t.quarry | (pads > 0.9), seed)
     t.H = H
     t.stream = wet
     t.stream_dist = stream_d
@@ -355,7 +384,8 @@ def paint(w, t):
 
 
 def _dress_cliffs(H, land, protect, seed):
-    """Breaks up cliff lines: a ragged crown (blocks missing from the edge) and fallen rock at the foot."""
+    """Breaks up cliff lines: a ragged crown (blocks missing from the edge) and fallen rock at the foot. Returns the
+    heights and where rock fell (painted bare)."""
     xs = np.arange(L.X0, L.X0 + L.SX)
     zs = np.arange(L.Z0, L.Z0 + L.SZ)
     X, Z = np.meshgrid(xs, zs)
@@ -376,9 +406,10 @@ def _dress_cliffs(H, land, protect, seed):
     crown = land & ~protect & (c - lowest >= 5)
     foot = land & ~protect & (highest - c >= 5)
     out = H.copy()
-    out = np.where(crown & (n1 > 0.58), out - 1 - (n2 < 0.35), out)
-    out = np.where(foot & (n1 < 0.45), out + 1 + (n2 < 0.3), out)
-    return out
+    out = np.where(crown & (n1 > 0.6), out - 1 - ((n1 > 0.72) & (n2 < 0.35)), out)
+    fallen = foot & (n1 < 0.45)
+    out = np.where(fallen, out + 1 + (n2 < 0.3), out)
+    return out, fallen
 
 
 def _slope(t):
@@ -386,8 +417,10 @@ def _slope(t):
     c = p[1:-1, 1:-1]
     t.slope = np.maximum.reduce([np.abs(c - p[:-2, 1:-1]), np.abs(c - p[2:, 1:-1]),
                                  np.abs(c - p[1:-1, :-2]), np.abs(c - p[1:-1, 2:])])
-    # drop: how far this column stands above its lowest neighbour (cliff tops and faces)
+    # drop: how far this column stands above its lowest neighbour (cliff tops and faces); rise: how far its highest
+    # neighbour stands above it (cliff feet and faces)
     t.drop = np.maximum.reduce([c - p[:-2, 1:-1], c - p[2:, 1:-1], c - p[1:-1, :-2], c - p[1:-1, 2:]])
+    t.rise = np.maximum.reduce([p[:-2, 1:-1] - c, p[2:, 1:-1] - c, p[1:-1, :-2] - c, p[1:-1, 2:] - c])
 
 
 def _main_body(mask):
@@ -467,7 +500,7 @@ def _paint(w, t):
     on_flat = land & (np.hypot((X - fx) / 1.35, Z - fz) < 24) & (H <= L.SEA + 1)
     beach = (land & (H <= L.SEA + 2) & (din < 7.5 + n1 * 3.0) & ~steep) | on_flat
     shore_mix = land & ~beach & (H <= L.SEA + 3) & (din < 11 + n1 * 3) & ~steep
-    under = ~land
+    under = ~land & ~t.reef
 
     grass = w.id("grass_block")
     dirt = w.id("dirt")
@@ -489,18 +522,27 @@ def _paint(w, t):
     sub = np.where(under, sand, sub)
     top = np.where(under & (n1 < -0.28), gravel, top)
     top = np.where(under & (n1 > 0.5) & (n2 < 0.5), clay, top)
-    top = np.where(t.stream, np.where(n2 < 0.55, gravel, np.where(n2 < 0.82, sand, clay)), top)
+    # the stream bed: earth and pebbles, granite, a little clay
+    bed = np.where(n2 < 0.3, dirt, np.where(n2 < 0.5, gravel, np.where(n2 < 0.68, w.id("granite"),
+                                                                       np.where(n2 < 0.86, coarse, clay))))
+    top = np.where(t.stream, bed, top)
     sub = np.where(t.stream, gravel, sub)
-    # cliffs keep bare rock; thin soil on the gentler steps
-    rocky = land & steep & ~beach
+    # cliffs: the rock shows on the faces and breaks through the crowns in places, but crowns and feet are grown
+    # over, so a cliff line reads as a wall under a green edge and not as a grey stripe from above
+    crag = value(X, Z, 4.5, seed + 55)
+    face = (t.drop >= 2) & (t.rise >= 2)
+    rocky = land & ~beach & (((t.drop >= 2) & (np.where(face, crag > 0.3, crag > 0.62) | t.islet)) | t.fallen)
     soil = np.where(rocky, 0, soil)
+    soil = np.where(land & ~rocky & (t.drop >= 2), 1, soil)
+    scree = land & ~beach & ~rocky & (t.rise >= 3) & (t.drop < 2) & (crag < 0.26) & ~t.stream
+    top = np.where(scree, np.where(n2 < 0.7, coarse, gravel), top)
     thin = land & ~rocky & (t.slope == 1) & (n2 < 0.2)
     soil = np.where(thin, 1, soil)
-    soil = np.where(t.quarry, 0, soil)
+    soil = np.where(t.quarry | t.reef, 0, soil)
     t.rocky = rocky
 
-    for k in range(1, 4):
-        m = (soil >= k) | ((under | t.stream | beach) & (k <= 3))
+    for k in range(1, 4):           # soil: the top block and soil - 1 blocks of sub under it
+        m = (soil >= k + 1) | ((under | t.stream | beach) & (k <= 3))
         yy = H - k
         zz, xx = np.nonzero(m & (yy >= L.Y0))
         blocks[yy[zz, xx] - L.Y0, zz, xx] = sub[zz, xx]
@@ -518,4 +560,4 @@ def _paint(w, t):
         for y in range(pool_l + 1, top_l):
             w.set(x, y, fz, "water[level=8]")
         w.set(x, top_l, fz, "water[level=1]")
-    t.top_kind = np.where(beach, 1, np.where(rocky, 2, np.where(under, 3, 0)))  # 0 grass 1 beach 2 rock 3 sea
+    t.top_kind = np.where(beach, 1, np.where(rocky, 2, np.where(~land, 3, 0)))  # 0 grass 1 beach 2 rock 3 sea

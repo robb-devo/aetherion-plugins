@@ -51,6 +51,13 @@ FALL_INDEX = 4          # STREAM[4] is the lip, STREAM[5] the plunge pool
 # the escarpment: north of this line the island is a plateau about 8 blocks higher (z of the edge at a given x)
 SCARP_Z = -29
 SCARP_RISE = 8.0
+# where it may wander (east of the falls, below the church): (x, blocks south, half width), + a rock nose, - a bay
+SCARP_NOSES = [(-74, 3.5, 4.0), (-64, -3.0, 4.5), (27, 5.0, 3.5), (39, -4.0, 5.0), (52, 5.5, 4.0), (66, -3.5, 5.0),
+               (80, 4.5, 3.5)]
+
+# rock islets out at sea, so the view from the summit does not end in open water: (x, z, radius, top y)
+ISLETS = [(-123, -14, 6.5, 71), (-131, -1, 3.6, 66), (-110, -104, 5.0, 75), (-34, -119, 4.2, 67), (133, 27, 5.0, 69),
+          (-76, 112, 4.0, 66)]
 
 # Ways. kind: trail (earth, 3 wide), road (cobble, 3 wide), lane (earth, 2 wide). Points are centre lines.
 PATHS = [
