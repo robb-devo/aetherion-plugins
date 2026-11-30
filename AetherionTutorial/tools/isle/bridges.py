@@ -369,7 +369,7 @@ def _settle(c, t, br):
                 c.set(x, y + 1, z, "large_fern[half=lower]")
                 c.set(x, y + 2, z, "large_fern[half=upper]")
             elif r < 0.36:
-                c.set(x, y + 1, z, "mossy_cobblestone" if r < 0.33 else "andesite")
+                c.set(x, y + 1, z, "moss_carpet" if r < 0.33 else "andesite_slab[type=bottom]")
     # vines down the outside of the abutments
     for u in list(range(br.ua, br.o1)) + list(range(br.o2 + 1, br.ub + 1)):
         for v in (-3, 3):

@@ -4,6 +4,7 @@ place that shows people live on this island.
 """
 import math
 
+import bridges
 import decor
 import layout as L
 from build import Canvas, Mix, mix_set, stair, slab, lantern_post, disc
@@ -13,7 +14,7 @@ from noise import hash01, Rng
 G = L.VILLAGE_Y
 SX, SZ = L.VILLAGE                    # the square: the oak stands in its middle
 WELL = (SX + 5, SZ - 5)
-BRIDGE_Z = 46                         # the west footbridge lies on rows z and z + 1
+BRIDGE = bridges.Timber("west", "x", 47, (10, 16), deck=G + 2, lamps=("b-",))   # the plank bridge to the farms
 
 PLAZA = Mix([("cobblestone", 5), ("andesite", 2.5), ("stone_bricks", 1.3), ("mossy_cobblestone", 1.0),
              ("gravel", 0.9)], scale=2.4, seed=901)
@@ -74,6 +75,10 @@ def prepare(t):
             t.H[zi, xi] = G
 
 
+def prepare_late(t):
+    bridges.prepare_timber(t, BRIDGE)
+
+
 def build(w, t):
     c = Canvas(w, 0, 0, 0)
     _square(c, t)
@@ -96,7 +101,7 @@ def build(w, t):
     _barn(built["barn"])
     _oven(c)
     _gardens(c, t)
-    _footbridge(c, t)
+    bridges.build_timber(c, t, BRIDGE)
     lantern_post(c, 29, G + 1, 52, 3, "spruce", arm="east")
     lantern_post(c, 46, G + 1, 43, 3, "spruce", arm="west")
     lantern_post(c, 35, G + 1, 38, 3, "spruce", arm="south")
@@ -273,26 +278,3 @@ def _gardens(c, t):
     plot(38, 64, 45, 68, (41, 68), 1)          # behind the south house
     plot(19, 30, 23, 34, (23, 32), 3)          # north of the west house
     plot(54, 46, 58, 51, (56, 51), 4)          # behind the east house
-
-
-def _footbridge(c, t):
-    """Plank bridge on the lane to the farms."""
-    z = BRIDGE_Z
-    xs = [x for x in range(6, 22) if t.stream[z - L.Z0, x - L.X0] or t.stream[z + 1 - L.Z0, x - L.X0]]
-    if not xs:
-        return
-    a, b = min(xs) - 1, max(xs) + 1
-    lvl = int(t.water[z - L.Z0, xs[0] - L.X0])
-    low = lvl < G                       # water below the banks: the deck lies flush with the ground
-    for x in range(a, b + 1):
-        for zz in (z, z + 1):
-            wood = "spruce" if (x + zz) % 4 else "dark_oak"
-            c.set(x, G if low else G + 1, zz, slab(wood, top=low))
-    for x in (a, b):
-        for zz in (z - 1, z + 2):
-            c.set(x, G + 1, zz, "spruce_fence")
-            c.set(x, G + 2, zz, "spruce_fence")
-    for x in range(a + 1, b):
-        for zz in (z - 1, z + 2):
-            c.set(x, G + 2, zz, "spruce_fence")
-    c.mark("bridge_west", (a + b) // 2, G + 1, z)

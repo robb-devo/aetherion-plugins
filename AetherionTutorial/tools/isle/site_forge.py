@@ -2,10 +2,12 @@
 
 Masonry ground floor with a wide open bay to the yard, a framed and jettied upper floor under a slate roof, a
 big brick stack, and an undershot water wheel on the mill race that drives the hammer. Inside the bay: hearth,
-anvil, quench tub, workbench. Below it the stone bridge that carries the way from the quarry.
+anvil, quench tub, workbench. Below it a stone arch over the race carries the way from the quarry (bridges.Arch,
+the same masons as the Spring Bridge).
 """
 import math
 
+import bridges
 import layout as L
 from build import Canvas, Mix, mix_set, mixed, stair, slab, lantern_post, disc
 from houses import House
@@ -16,7 +18,8 @@ BX, BZ, BW, BD = 17, 8, 9, 7              # building footprint: x 17..25, z 8..1
 RACE_X1, RACE_X2 = 13, 15                 # the mill race, three wide
 RACE_Z1, RACE_Z2 = 3, 18
 WHEEL_Y, WHEEL_Z = G + 4, 11              # the wheel's centre: nine across, its foot in the water
-BRIDGE_Z = 22
+BRIDGE = bridges.Arch("forge", "x", 22, (11, 17), (12, 16), deck=G + 3, water=G, channel=(RACE_X1, RACE_X2),
+                      lamps=("a-", "b+"))
 
 FLOOR = Mix([("cobblestone", 3), ("andesite", 2.5), ("smooth_stone", 1.5), ("blackstone", 1), ("gravel", 0.8)],
             scale=2.0, seed=801)
@@ -45,6 +48,10 @@ def prepare(t):
     sites.clear_box(t, RACE_X1 - 4, RACE_Z1 - 2, RACE_X2, RACE_Z2 + 2, 1)
 
 
+def prepare_late(t):
+    bridges.prepare(t, BRIDGE)          # after the windmill's knoll has shaped the way down from the quarry
+
+
 def build(w, t):
     c = Canvas(w, 0, 0, 0)
     _yard(c, t)
@@ -54,7 +61,7 @@ def build(w, t):
     _bay(Canvas(w, BX, G + 1, BZ), top)
     _race(c, t)
     _wheel(c)
-    _bridge(c, t)
+    bridges.build(c, t, BRIDGE)
     c.mark("ansel", BX + 6, G + 1, BZ + BD + 2, yaw=160)
     c.mark("anvil", BX + 4, G + 1, BZ + 4)
     c.mark("forge_bench", BX + 2, G + 1, BZ + 4)
@@ -134,7 +141,7 @@ def _yard(c, t):
     c.set(BX + 8, y, BZ + BD + 4, "iron_bars")
     c.set(BX + 8, y + 1, BZ + BD + 4, "iron_bars")
     lantern_post(c, BX + 11, y, BZ + BD + 5, 3, "spruce")
-    lantern_post(c, BX - 2, y, BZ + BD + 3, 3, "spruce")
+    lantern_post(c, BX - 1, y, BZ + BD + 3, 3, "spruce")         # on the bank of the race (one west stood in it)
 
 
 def _race(c, t):
@@ -182,29 +189,3 @@ def _wheel(c):
     c.set(bx, G + 1, cz - 1, stair("spruce", "south"))
     c.set(bx, G + 1, cz + 1, stair("spruce", "north"))
     c.mark("wheel", RACE_X1 - 3, G + 1, cz)
-
-
-def _bridge(c, t):
-    row = t.stream[BRIDGE_Z - L.Z0]
-    xs = [x for x in range(4, 22) if row[x - L.X0]]
-    if not xs:
-        return
-    x1, x2 = min(xs) - 1, max(xs) + 1
-    y = G + 1
-    for x in range(x1, x2 + 1):
-        for z in range(BRIDGE_Z - 1, BRIDGE_Z + 2):
-            mix_set(c, x, y, z, STONE)
-        for z in (BRIDGE_Z - 2, BRIDGE_Z + 2):
-            mix_set(c, x, y, z, STONE)
-            c.set(x, y + 1, z, "stone_brick_wall" if (x + z) % 3 else "mossy_stone_brick_wall")
-    # springers under the ends, steps up at both sides
-    for z in range(BRIDGE_Z - 2, BRIDGE_Z + 3):
-        c.set(x1 + 1, y - 1, z, "stone_brick_stairs[facing=west,half=top]")
-        c.set(x2 - 1, y - 1, z, "stone_brick_stairs[facing=east,half=top]")
-    for z in range(BRIDGE_Z - 1, BRIDGE_Z + 2):
-        c.set(x1 - 1, y, z, stair("cobblestone" if z % 2 else "stone_brick", "east"))
-        c.set(x2 + 1, y, z, stair("cobblestone" if z % 2 else "stone_brick", "west"))
-    for z in (BRIDGE_Z - 2, BRIDGE_Z + 2):
-        c.set(x1, y + 2, z, "lantern[hanging=false]")
-        c.set(x2, y + 2, z, "lantern[hanging=false]")
-    c.mark("bridge_forge", (x1 + x2) // 2, y + 1, BRIDGE_Z)
