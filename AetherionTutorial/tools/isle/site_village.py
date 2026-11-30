@@ -1,9 +1,10 @@
 """Morningbell village: timber-framed houses round a small square with the village oak, a well, two market
-stalls and the inn. The way from the forge to the harbour runs through it; nothing is taught here, it is the
+stalls (model props since 2026-11-30) and the inn. The way from the forge to the harbour runs through it; nothing is taught here, it is the
 place that shows people live on this island.
 """
 import math
 
+import decor
 import layout as L
 from build import Canvas, Mix, mix_set, stair, slab, lantern_post, disc
 from houses import House, dress_front, lean_to, PLASTER_WARM, PLASTER_OCHRE
@@ -86,13 +87,11 @@ def build(w, t):
         hc.mark("house_" + name, h.door, 0, dd + 1)
         built[name] = (hc, h)
     _well(c)
-    # the stalls stand in front of the houses and face the oak
-    _stall(c, 44, 53, 2, ("red_wool", "white_wool"),
-           ["hay_block[axis=y]", "composter[level=7]", "barrel[facing=up]"],
-           ["potted_red_tulip", None, "cake[bites=0]"])
-    _stall(c, 29, 46, 3, ("yellow_wool", "white_wool"),
-           ["barrel[facing=up]", "barrel[facing=up]", "dried_kelp_block"],
-           [None, "sea_pickle[pickles=3,waterlogged=false]", "lantern[hanging=false]"])
+    # the market stalls (the network's stall models, see decor.py) stand in front of the houses and face the oak
+    decor.add(w, "stall_produce", 42, G + 1, 52, yaw=180)
+    decor.add(w, "crates", 44, G + 1, 51, yaw=200)
+    decor.add(w, "stall_fish", 29, G + 1, 43, yaw=-90)
+    decor.add(w, "net_barrel", 30, G + 1, 41, yaw=-120)
     _inn(built["inn"])
     _barn(built["barn"])
     _oven(c)
@@ -105,8 +104,8 @@ def build(w, t):
     c.mark("village_square", SX, G + 1, SZ + 5)
     c.mark("baker", 49, G + 1, 41, yaw=150)
     c.mark("innkeeper", 42, G + 1, 38, yaw=0)
-    c.mark("market_woman", 42, G + 1, 52, yaw=160)
-    c.mark("fishwife", 30, G + 1, 44, yaw=-90)
+    c.mark("market_woman", 42, G + 1, 50, yaw=160)     # in front of the counters (the spots she and the fishwife
+    c.mark("fishwife", 31, G + 1, 43, yaw=-90)          # were settled to with the old block stalls)
 
 
 def after_flora(w, t, forest):
@@ -169,29 +168,6 @@ def _well(c):
     c.set(x, y + 2, z, "chain[axis=y]")
     c.set(x, y + 1, z, "chain[axis=y]")
     c.mark("well", x, y, z + 2)
-
-
-def _stall(c, x, z, rot, wool, goods, counter):
-    """Market stall, five wide and three deep: striped awning in two steps, the counter to the front."""
-    s = Canvas(c.w, x, G + 1, z, rot)
-    for px in (0, 4):
-        for yy in range(0, 3):
-            s.set(px, yy, 0, "spruce_fence")
-        for yy in range(0, 2):
-            s.set(px, yy, 2, "spruce_fence")
-    for i in range(5):
-        col = wool[i % 2]
-        s.set(i, 3, 0, col)
-        s.set(i, 3, 1, col)
-        s.set(i, 2, 2, col)
-    for i in (1, 2, 3):
-        s.set(i, 0, 2, slab("spruce", top=True))
-        g = counter[(i - 1) % len(counter)]
-        if g:
-            s.set(i, 1, 2, g)
-    for i, g in enumerate(goods):
-        s.set(1 + i, 0, 0, g)
-    s.set(0, 0, 1, "barrel[facing=up]")
 
 
 def _inn(built):

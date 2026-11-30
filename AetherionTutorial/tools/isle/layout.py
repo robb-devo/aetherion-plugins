@@ -67,7 +67,7 @@ PATHS = [
     ("to_light", "lane", [(60, 28), (66, 12), (78, 0), (92, -9), (106, -17), (114, -21)]),
     ("village_west", "lane", [(28, 47), (23, 47), (17, 47)]),
     ("to_farms", "lane", [(9, 47), (-4, 47), (-18, 46), (-28, 49), (-30, 54)]),
-    ("to_mill", "lane", [(-29, 49), (-35, 45), (-39, 41)]),
+    ("to_mill", "lane", [(-8, 46), (-9, 42), (-8, 37)]),
 ]
 
 # The Bell Steps: a straight stone flight from the summit down east to the plateau (see sites.py).
@@ -81,7 +81,7 @@ ROUTE = ["bell_down", "to_falls", "falls_west", "to_quarry", "to_forge", "forge_
 
 # Hob's lesson field (the wheat by the lane), Wren's fold, and where the first wild pet waits.
 HOB = (-9, 49)
-WHEAT = (-9, 54)
+WHEAT = (-7, 57)                    # the middle of the lesson field (x -16..2, z 50..64 since 2026-11-30)
 WREN = (-15, 46)
 PET_BENCH = (-13, 45)
 PET_MEADOW = (-26, 43)

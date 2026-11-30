@@ -1,4 +1,5 @@
-"""Minimal NBT writer (big-endian, Java edition). Tags are (type, value) pairs built with the helpers below."""
+"""Minimal NBT writer and reader (big-endian, Java edition). Tags are (type, value) pairs built with the helpers
+below; read() gives the same Tag objects back, so what is read can be written again unchanged."""
 import struct
 
 
@@ -98,3 +99,83 @@ def state_tag(s):
     if props:
         d["Properties"] = Compound({k: String(v) for k, v in sorted(props.items())})
     return Compound(d)
+
+
+# ------------------------------------------------------------------------------------------------------- reading
+def _read(buf, pos, t):
+    if t == 1:
+        return Tag(1, struct.unpack_from(">b", buf, pos)[0]), pos + 1
+    if t == 2:
+        return Tag(2, struct.unpack_from(">h", buf, pos)[0]), pos + 2
+    if t == 3:
+        return Tag(3, struct.unpack_from(">i", buf, pos)[0]), pos + 4
+    if t == 4:
+        return Tag(4, struct.unpack_from(">q", buf, pos)[0]), pos + 8
+    if t == 5:
+        return Tag(5, struct.unpack_from(">f", buf, pos)[0]), pos + 4
+    if t == 6:
+        return Tag(6, struct.unpack_from(">d", buf, pos)[0]), pos + 8
+    if t == 7:
+        n = struct.unpack_from(">i", buf, pos)[0]
+        pos += 4
+        return Tag(7, bytes(buf[pos:pos + n])), pos + n
+    if t == 8:
+        n = struct.unpack_from(">H", buf, pos)[0]
+        pos += 2
+        return Tag(8, bytes(buf[pos:pos + n]).decode("utf-8", "replace")), pos + n
+    if t == 9:
+        et, n = struct.unpack_from(">bi", buf, pos)
+        pos += 5
+        items = []
+        for _ in range(n):
+            v, pos = _read(buf, pos, et)
+            items.append(v)
+        return Tag(9, (et, items)), pos
+    if t == 10:
+        d = {}
+        while True:
+            tt = buf[pos]
+            pos += 1
+            if tt == 0:
+                return Tag(10, d), pos
+            n = struct.unpack_from(">H", buf, pos)[0]
+            pos += 2
+            k = bytes(buf[pos:pos + n]).decode("utf-8", "replace")
+            pos += n
+            d[k], pos = _read(buf, pos, tt)
+    if t == 11:
+        n = struct.unpack_from(">i", buf, pos)[0]
+        pos += 4
+        return Tag(11, list(struct.unpack_from(">%di" % n, buf, pos))), pos + 4 * n
+    if t == 12:
+        import numpy as np
+        n = struct.unpack_from(">i", buf, pos)[0]
+        pos += 4
+        return Tag(12, np.frombuffer(bytes(buf[pos:pos + 8 * n]), dtype=">i8").astype(np.int64)), pos + 8 * n
+    raise ValueError("unknown tag type %d at %d" % (t, pos))
+
+
+def read(path):
+    """A whole NBT file (gzip, zlib or raw): (root name, root Tag)."""
+    import gzip
+    import zlib
+    raw = open(path, "rb").read()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    elif raw[:1] == b"\x78":
+        raw = zlib.decompress(raw)
+    t = raw[0]
+    n = struct.unpack_from(">H", raw, 1)[0]
+    name = raw[3:3 + n].decode("utf-8", "replace")
+    root, _ = _read(raw, 3 + n, t)
+    return name, root
+
+
+def plain(tag):
+    """A Tag tree as plain Python values (for looking things up; types are lost)."""
+    t, v = tag.t, tag.v
+    if t == 10:
+        return {k: plain(x) for k, x in v.items()}
+    if t == 9:
+        return [plain(x) for x in v[1]]
+    return v

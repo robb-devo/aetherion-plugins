@@ -97,6 +97,22 @@
       "aetherion:item/isle/model_stand"
     ],
     [
+      8322,
+      "aetherion:item/isle/stall_produce"
+    ],
+    [
+      8323,
+      "aetherion:item/isle/stall_fish"
+    ],
+    [
+      8324,
+      "aetherion:item/isle/stall_bakery"
+    ],
+    [
+      8325,
+      "aetherion:item/isle/stall_cloth"
+    ],
+    [
       8330,
       "aetherion:item/isle/envelope_white"
     ],

@@ -146,3 +146,8 @@ particles:
 report:
   discord-webhook: ""
   cooldown-seconds: 60
+
+# Model props a world lists in its own decor.json, written by its world generator next to the region files
+# (Morningbell: AetherionTutorial/tools/isle). Shown as item displays while their chunk is loaded, never saved.
+decor:
+  enabled: true

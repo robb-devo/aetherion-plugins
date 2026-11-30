@@ -190,8 +190,11 @@ def footbridges(w, t):
 
 
 def lamps(w, t, spacing=10.0):
-    """Lantern posts along the ways the lessons follow (layout.ROUTE): the island's own breadcrumb trail.
-    They stand on the shoulder, on alternating sides, and keep away from lamps the places set up themselves."""
+    """Harbour Lamps along the ways the lessons follow (layout.ROUTE): the island's own breadcrumb trail. They stand
+    on the shoulder, on alternating sides, their lanterns hanging out over the way, and keep away from lamps the
+    places set up themselves. (Fence posts with a lantern on top until 2026-11-30; now the network's lamp model, see
+    decor.py.)"""
+    import decor
     placed = []
     ground_ok = ("grass_block", "dirt", "coarse_dirt", "podzol", "moss_block", "rooted_dirt")
 
@@ -199,6 +202,8 @@ def lamps(w, t, spacing=10.0):
         for (px, py, pz) in placed:
             if abs(px - x) <= r + 2 and abs(pz - z) <= r + 2:
                 return True
+        if decor.near(w, x, z, r + 2):
+            return True
         for dx in range(-r, r + 1):
             for dz in range(-r, r + 1):
                 for dy in range(0, 6):
@@ -232,10 +237,9 @@ def lamps(w, t, spacing=10.0):
                 if lit_nearby(x, y + 1, z):
                     travelled = spacing * 0.6               # one is close: try again a little further on
                     break
-                w.set(x, y + 1, z, "cobblestone_wall")
-                w.set(x, y + 2, z, "spruce_fence")
-                w.set(x, y + 3, z, "spruce_fence")
-                w.set(x, y + 4, z, "lantern[hanging=false]")
+                # the lantern hangs out towards the middle of the way (in steps of 15 degrees)
+                yaw = decor.yaw_toward(bx - x - 0.5, bz - z - 0.5, "right")
+                decor.lamp(w, x, y + 1, z, yaw=round(yaw / 15.0) * 15.0)
                 placed.append((x, y + 1, z))
                 t.keep_clear[max(z - 2 - L.Z0, 0):z + 3 - L.Z0, max(x - 2 - L.X0, 0):x + 3 - L.X0] = True
                 travelled = 0.0

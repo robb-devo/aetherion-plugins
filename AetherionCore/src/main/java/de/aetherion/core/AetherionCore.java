@@ -55,6 +55,7 @@ public final class AetherionCore extends JavaPlugin {
     private NetworkRouter router;
     private IslandLink islandLink;
     private IslandsHost islandsHost;
+    private de.aetherion.core.world.WorldDecor worldDecor;
     private de.aetherion.core.exile.ExileQuay exileQuay;
     private RaidRoster raidRoster;
     private RaidBans raidBans;
@@ -175,6 +176,11 @@ public final class AetherionCore extends JavaPlugin {
             }
         });
         Bukkit.getPluginManager().registerEvents(new ShutdownCountdown(this), this);
+        // model props a world brings along in its decor.json (Morningbell's lamps and stalls); none, no cost
+        if (getConfig().getBoolean("decor.enabled", true)) {
+            worldDecor = new de.aetherion.core.world.WorldDecor(this);
+            worldDecor.start();
+        }
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileVials(), this);
         getLogger().info("Shared keys and hit flags ready. Game plugins keep the loop.");
         getLogger().info("ShutdownCountdown armed (10→8→6→4→2). Bypass: stop now|force.");
@@ -244,6 +250,9 @@ public final class AetherionCore extends JavaPlugin {
         }
         if (raidBans != null) {
             raidBans.stop();
+        }
+        if (worldDecor != null) {
+            worldDecor.stop();
         }
         if (instance == this) {
             instance = null;

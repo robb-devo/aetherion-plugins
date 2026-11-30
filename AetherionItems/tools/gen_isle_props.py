@@ -58,6 +58,11 @@ CODES = {
     'globe_stand': 8319,
     'globe': 8320,
     'model_stand': 8321,
+    # market stalls (2026-11-30, Morningbell first; any world can list them in its decor.json, Core WorldDecor)
+    'stall_produce': 8322,
+    'stall_fish': 8323,
+    'stall_bakery': 8324,
+    'stall_cloth': 8325,
     # the airship (DockService.Airship): envelope per paint, gondola, propeller
     'envelope_white': 8330,
     'envelope_crimson': 8331,
@@ -117,6 +122,15 @@ PAINTS = {
     'gold': ((232, 184, 64), (176, 126, 36), (122, 62, 42), (250, 234, 180)),
     'night': ((38, 42, 76), (92, 102, 152), (206, 174, 92), (206, 174, 92)),
     'gilded': ((246, 204, 90), (196, 144, 46), (252, 244, 224), (255, 250, 230)),
+}
+
+
+STALL_STRIPES = {
+    #            stripe a          stripe b
+    'produce': ((92, 156, 72), (236, 226, 196)),
+    'fish': ((58, 112, 176), (236, 236, 228)),
+    'bakery': ((182, 52, 46), (240, 230, 206)),
+    'cloth': ((214, 164, 52), (112, 62, 132)),
 }
 
 
@@ -191,6 +205,30 @@ def paint_textures():
             return (96, 156, 76) if land > 0.55 else (184, 160, 104)
         return (52, 112, 186) if (x + y) % 5 else (60, 124, 198)
     _paint('globe', 504, 3, globe)
+
+    for name, (a, b) in STALL_STRIPES.items():
+        def awning(x, y, a=a, b=b):
+            # four stripes running front to back, a darker seam between them, the weave in every other row
+            col = a if (x // 4) % 2 == 0 else b
+            if x % 4 == 3:
+                col = _mix(col, (40, 30, 24), 0.18)
+            if y % 2 == 1:
+                col = _mix(col, (0, 0, 0), 0.04)
+            return col
+        _paint('awning_' + name, 600 + len(name), 4, awning)
+
+        def valance(x, y, a=a, b=b):
+            # the scalloped flap at the front: the stripes, a hem, and a round tongue under every stripe
+            col = a if (x // 4) % 2 == 0 else b
+            if y <= 1:
+                return _mix(col, (40, 30, 24), 0.3)
+            if y <= 8:
+                return col
+            cx = (x // 4) * 4 + 1.5
+            if (x - cx) ** 2 / 4.0 + (y - 8.0) ** 2 / 9.0 <= 1.0:
+                return _mix(col, (0, 0, 0), 0.08) if y >= 10 else col
+            return None
+        _paint('valance_' + name, 700 + len(name), 3, valance)
 
     def brass(x, y):
         """a polished plate: warm brass with a lighter rim"""
@@ -647,6 +685,122 @@ def propeller():
     return model({'w': WOOD_DARK, 'g': GOLD}, els, particle=WOOD_DARK)
 
 
+# ----------------------------------------------------------------------------- market stalls
+
+STALL_GOODS = {
+    #            three crates on the counter                                       drape stripe
+    'produce': ('minecraft:item/apple', 'minecraft:item/carrot', 'minecraft:item/potato'),
+    'fish': ('minecraft:item/cod', 'minecraft:item/salmon', 'minecraft:item/tropical_fish'),
+    'bakery': ('minecraft:item/bread', 'minecraft:item/cookie', 'minecraft:item/pumpkin_pie'),
+    'cloth': ('minecraft:block/red_wool', 'minecraft:block/light_blue_wool', 'minecraft:block/yellow_wool'),
+}
+
+
+def _pile(x0, z0, x1, z1, y, tex, rng):
+    """a heap of goods on a crate: small flat sprites at a few heights, so it reads as a mound"""
+    out = []
+    cols, rows = 3, 3
+    w, d = (x1 - x0) / cols, (z1 - z0) / rows
+    for i in range(cols):
+        for j in range(rows):
+            cx = x0 + (i + 0.5) * w + rng.uniform(-0.6, 0.6)
+            cz = z0 + (j + 0.5) * d + rng.uniform(-0.6, 0.6)
+            lift = 1.6 - 0.9 * (abs(i - 1) + abs(j - 1)) / 2.0 + rng.uniform(-0.2, 0.2)
+            h = y + max(0.15, lift)
+            e = face_box([round(cx - w * 0.62, 3), round(h - 0.1, 3), round(cz - d * 0.62, 3)],
+                         [round(cx + w * 0.62, 3), round(h, 3), round(cz + d * 0.62, 3)], tex,
+                         {'up': (tex, [0, 0, 16, 16])})
+            for f in ('north', 'south', 'east', 'west', 'down'):
+                del e['faces'][f]
+            e['shade'] = False
+            out.append(e)
+    return out
+
+
+def _rolls(x0, z0, x1, z1, y, tex):
+    """bolts of cloth lying side by side on a crate"""
+    out = []
+    n = 3
+    w = (x1 - x0) / n
+    for i in range(n):
+        a = x0 + i * w + 0.3
+        out.append(box([round(a, 3), y, z0 + 0.5], [round(a + w - 0.6, 3), y + 3.2, z1 - 0.5], tex))
+    return out
+
+
+def stall():
+    """A market stall over three by three blocks (front = south, +z): a plank counter along the front row with three
+    crates of goods, a striped awning sloping down to the front with a scalloped flap, four posts, a lantern under the
+    awning, crates and a barrel at the back. Model y = -16 is the ground (the display lifts it by 1.5 blocks), and
+    the counter fills exactly the front row of cells, so the world can put barriers under it.
+    Textures by name: #aw awning, #va valance, #g1..#g3 the goods; the variants (stall_*) only change those."""
+    W, P, T, L = '#w', '#p', '#t', '#l'
+    els = []
+    # counter in the front row (z 16..32): a plinth, a planked body, a top board with a little overhang
+    els.append(box([-15.5, -16.0, 17.0], [31.5, -14.0, 31.5], W))
+    els += tiled([-15.0, -14.0, 17.5], [31.0, -1.5, 31.0], P)
+    els += tiled([-16.0, -1.5, 16.5], [32.0, 0.5, 32.0], T)
+    # the striped drape over the front of the counter
+    drape = tiled([-12.0, -11.0, 31.0], [28.0, -1.5, 31.4], '#va')
+    for e in drape:
+        e['faces']['south']['uv'] = [0, 0, 16, 9]
+        e['faces']['north']['uv'] = [0, 0, 16, 9]
+    els += drape
+    # three crates of goods on the counter, and the goods heaped on them
+    rng = random.Random(9)
+    for i, (x0, x1) in enumerate(((-13.0, -2.0), (2.5, 13.5), (18.0, 29.0))):
+        crate = box([x0, 0.5, 18.5], [x1, 5.5, 29.5], '#c')
+        for f in crate['faces']:
+            crate['faces'][f]['uv'] = [0, 0, 16, 16]
+        els.append(crate)
+        g = '#g%d' % (i + 1)
+        els += _pile(x0 + 0.6, 19.0, x1 - 0.6, 29.0, 5.5, g, rng)
+    # posts: front corners up to the awning, back corners to the top
+    for x in (-16.0, 30.0):
+        els.append(box([x, -16.0, 29.5], [x + 2.0, 18.0, 31.5], W))
+        els.append(box([x, -16.0, -15.0], [x + 2.0, 32.0, -13.0], W))
+        # a side rail at counter height and a brace under the awning
+        els.append(box([x + 0.3, -3.0, -13.0], [x + 1.7, -1.5, 29.5], W))
+    # the awning: one striped sheet sloping down to the front, and the flap hanging from its front edge
+    roof = tiled([-16.0, 27.0, -16.0], [32.0, 28.0, 32.0], '#aw',
+                 rot={'angle': 22.5, 'axis': 'x', 'origin': [8, 27, 8]})
+    els += roof
+    flap = tiled([-16.0, 11.0, 29.9], [32.0, 17.6, 30.3], '#va')
+    for e in flap:
+        e['faces']['south']['uv'] = [0, 0, 16, 16]
+        e['faces']['north']['uv'] = [0, 0, 16, 16]
+        e['shade'] = False
+    els += flap
+    # a lantern on a short chain under the middle of the awning
+    els += [
+        box([7.6, 22.0, 9.6], [8.4, 26.4, 10.4], '#i'),
+        box([5.6, 21.0, 7.6], [10.4, 22.0, 12.4], '#i'),
+        box([6.2, 16.0, 8.2], [9.8, 21.0, 11.8], L),
+        box([5.8, 15.2, 7.8], [10.2, 16.0, 12.2], '#i'),
+    ]
+    # the stallholder's stock at the back: a barrel and stacked crates
+    els.append(face_box([18.0, -16.0, -10.0], [29.0, -3.0, 1.0], '#b',
+                        {'up': ('#bt', [0, 0, 16, 16]), 'down': ('#bt', [0, 0, 16, 16])}))
+    for frm, to in (([-13.0, -16.0, -11.0], [-2.0, -5.0, 0.0]), ([-11.5, -5.0, -9.5], [-3.5, 3.0, -1.5]),
+                    ([0.0, -16.0, -12.0], [8.0, -8.0, -4.0])):
+        c = box(frm, to, '#c')
+        for f in c['faces']:
+            c['faces'][f]['uv'] = [0, 0, 16, 16]
+        els.append(c)
+    tex = {'w': WOOD_DARK, 'p': 'minecraft:block/spruce_planks', 't': 'minecraft:block/stripped_spruce_log',
+           'c': NS + 'crate', 'i': IRON, 'l': GLOW, 'b': 'minecraft:block/barrel_side',
+           'bt': 'minecraft:block/barrel_top', 'aw': NS + 'awning_produce', 'va': NS + 'valance_produce',
+           'g1': 'minecraft:item/apple', 'g2': 'minecraft:item/carrot', 'g3': 'minecraft:item/potato'}
+    return model(tex, els, particle='minecraft:block/spruce_planks')
+
+
+def stall_variant(kind, base):
+    g1, g2, g3 = STALL_GOODS[kind]
+    out = child(base['elements'], NS + 'stall', {'aw': NS + 'awning_' + kind, 'va': NS + 'valance_' + kind,
+                                                 'g1': g1, 'g2': g2, 'g3': g3})
+    return out
+
+
 # ----------------------------------------------------------------------------- main
 
 def check(name, m):
@@ -693,9 +847,14 @@ def main():
     }
     for paint in PAINTS:
         models['envelope_' + paint] = envelope(paint)
-    for name, m in models.items():
+    # parents that are never shown on their own (no code): the variants point at them
+    bases = {'stall': stall()}
+    for kind in STALL_GOODS:
+        models['stall_' + kind] = stall_variant(kind, bases['stall'])
+    for name, m in list(models.items()) + list(bases.items()):
         check(name, m)
     assert set(models) == set(CODES), sorted(set(models) ^ set(CODES))
+    models.update(bases)
     for name, m in models.items():
         with open(os.path.join(MODELS, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(m, f, indent=1)
@@ -707,7 +866,7 @@ def main():
     with open(icons_path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(icons, f, indent=2, sort_keys=True)
         f.write('\n')
-    print('wrote %d models, %d codes on %s' % (len(models), len(CODES), MATERIAL))
+    print('wrote %d models (%d bases), %d codes on %s' % (len(models), len(bases), len(CODES), MATERIAL))
 
 
 if __name__ == '__main__':

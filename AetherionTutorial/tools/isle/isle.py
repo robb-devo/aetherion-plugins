@@ -1,8 +1,12 @@
 """Builds Morningbell.
 
-  python isle.py <out dir> [--no-region] [--stage N]
+  python isle.py <out dir> --builds <folder> [--no-region] [--stage N]
 
-Writes <out>/dump (raw array for previews), <out>/region (Anvil files) and <out>/isle.json (points for the plugin).
+--builds: the folder with the downloaded builds the isle's landmarks come from (BUILDS.md lists every file, its
+author, licence and checksum; they are not in the repository). Without it the run stops before writing anything.
+
+Writes <out>/dump (raw array for previews), <out>/region (Anvil files), <out>/isle.json (points for the plugin) and
+<out>/decor.json (the model props AetherionCore shows: lamps, market stalls).
 Stages (for quick previews): 1 ground, 2 + ways, 3 + sites, 4 + plants.
 """
 import json
@@ -38,7 +42,7 @@ def build(stage=99):
         sites.build(w, t)
         decks = paths.footbridges(w, t)
         n = len(paths.lamps(w, t))
-        print("sites %.1fs, %d lanterns along the route, %d deck blocks over the stream" % (time.time() - clock, n, decks))
+        print("sites %.1fs, %d lamps along the route, %d deck blocks over the stream" % (time.time() - clock, n, decks))
     if stage >= 4:
         import flora
         clock = time.time()
@@ -103,6 +107,11 @@ def datapack(folder):
 
 if __name__ == "__main__":
     out = sys.argv[1]
+    import builds
+    if "--builds" in sys.argv:
+        builds.FOLDER = sys.argv[sys.argv.index("--builds") + 1]
+    else:
+        builds.FOLDER = os.environ.get("ISLE_BUILDS")
     stage = 99
     if "--stage" in sys.argv:
         stage = int(sys.argv[sys.argv.index("--stage") + 1])
@@ -118,6 +127,11 @@ if __name__ == "__main__":
     w.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as f:
         json.dump({"marks": w.marks, "sea": L.SEA, "trail": trail()}, f, indent=1)
+    # the model props (lamps, stalls): AetherionCore's WorldDecor shows them from the world folder's decor.json
+    import decor
+    with open(os.path.join(out, "decor.json"), "w", encoding="utf-8") as f:
+        json.dump(decor.listing(w), f, indent=1)
+    print("decor.json: %d props" % len(w.props))
     if "--no-region" not in sys.argv:
         clock = time.time()
         w.save(os.path.join(out, "region"), ocean_biome=L.BIOME)

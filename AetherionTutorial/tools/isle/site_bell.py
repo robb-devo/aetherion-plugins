@@ -1,18 +1,22 @@
 """The Morning Bell: the summit where everyone arrives.
 
-A free-standing timber belfry after the Nordic klockstapel: a square body with a shingled skirt round its base,
-an open bell chamber, a steep hat roof and a vane. Red boards, pale trim, a bronze bell. Beside it the Landing
+A small stone church, TheHyperboloid's Small Medieval Church (from its download, see library.py and BUILDS.md),
+turned so that its tower and door face the Landing, with the great bell hanging in the belfry. Beside it the Landing
 (a paved circle), a small bell on a frame that players ring themselves, and the Bell Steps down to the island.
+Until 2026-11-30 a red timber belfry generated here stood in the church's place.
 """
 import math
 
 import layout as L
-from build import Canvas, Mix, RoofMat, mix_set, mixed, stair, slab, lantern_post, bench, sign, disc
+from build import Canvas, Mix, mix_set, stair, lantern_post, bench, disc
 from noise import hash01
 
 G = L.BELL_Y                      # ground block of the summit
-TX, TZ = L.BELL[0] - 4, L.BELL[1] - 1     # centre of the belfry
 LX, LZ = L.BELL[0] + 8, L.BELL[1]         # centre of the Landing, at the head of the steps
+CX0, CZ0 = LX - 25, LZ - 8                # the church's min corner (x -75..-56, z -58..-42), turned half round
+CHURCH_ROT = 2
+TX, TZ = LX - 12, LZ                      # centre of the church tower (the great bell hangs in it)
+DOOR_X = LX - 5                           # in front of the porch, on the way to the Landing
 STEP_TOP_X = -45                  # first stair of the Bell Steps
 STEPS = 14                        # how many stairs; prepare() sets it so the flight ends level with the trail
 
@@ -22,10 +26,6 @@ PAVE = Mix([("cobblestone", 3), ("andesite", 2.5), ("gravel", 1.2), ("stone_bric
             ("mossy_cobblestone", 0.8)], scale=2.2, seed=307)
 STAIR_MATS = ["cobblestone", "cobblestone", "andesite", "stone_brick", "mossy_cobblestone", "cobblestone",
               "mossy_stone_brick"]
-RED = "mangrove_planks"
-POST = "stripped_mangrove_log"
-TRIM = "stripped_birch_wood"
-ROOF = RoofMat("dark_oak", "spruce", 0.22, ridge="dark_oak", seed=311)
 
 
 def step_y(x):
@@ -68,19 +68,22 @@ def prepare(t):
                 t.H[zi, xi] = lvl
             else:
                 t.H[zi, xi] = int(round((int(t.H[zi, xi]) + lvl) / 2.0))
+    # the church reaches further west than the knoll's flat top: level a terrace for it, eased into the slope
+    sites.level_box(t, CX0 - 2, CZ0 - 2, DOOR_X + 1, CZ0 + 18, G, 4)
     sites.clear_disc(t, L.BELL[0] + 2, L.BELL[1], 14)
+    sites.clear_box(t, CX0 - 3, CZ0 - 3, DOOR_X + 2, CZ0 + 19)
     sites.clear_box(t, STEP_TOP_X - 2, z0 - 9, STEP_TOP_X + STEPS + 14, z0 + 9)
 
 
 def build(w, t):
     c = Canvas(w, 0, 0, 0)
     _plaza(c, t)
-    _belfry(c)
+    bell_at = _church(c)
     _ring_bell(c)
     _steps(c, t)
-    _rim(c, t)
+    _yard(c, t)
     c.mark("arrival", LX, G + 1, LZ, yaw=-90)
-    c.mark("bell_big", TX, G + 11, TZ)
+    c.mark("bell_big", *bell_at)
     c.mark("oda", LX - 2, G + 1, LZ - 3, yaw=-45)
     # Tolly waits on the other side of the bell frame, turned to whoever wakes on the Landing
     c.mark("tolly", LX + 3, G + 1, LZ - 2, yaw=56)
@@ -100,146 +103,49 @@ def _plaza(c, t):
             c.set(x, G, z, "stone_bricks" if (x + z) % 2 == 0 else "andesite")
         else:
             mix_set(c, x, G, z, PAVE)
-    # the way from the belfry door over the Landing to the head of the steps
-    for x in range(TX + 4, STEP_TOP_X):
+    # the way from the church door over the Landing to the head of the steps
+    for x in range(DOOR_X, STEP_TOP_X):
         for z in range(LZ - 1, LZ + 2):
             if math.hypot(x - LX, z - LZ) > 3.3:
                 mix_set(c, x, G, z, PAVE)
 
 
-def _belfry(c):
-    x1, x2, z1, z2 = TX - 2, TX + 2, TZ - 2, TZ + 2          # the body, 5 x 5
-    y = G + 1
-    # plinth, 7 x 7, with two steps up on the east
-    mixed(c, x1 - 1, y, z1 - 1, x2 + 1, y, z2 + 1, STONE)
-    for z in range(TZ - 1, TZ + 2):
-        c.set(x2 + 2, y, z, stair(STAIR_MATS[(z + 50) % len(STAIR_MATS)], "west"))
-    floor = y + 1                                             # feet level inside the porch
-    # porch posts at the plinth corners and the skirt roof they carry
-    for px, pz in ((x1 - 1, z1 - 1), (x2 + 1, z1 - 1), (x1 - 1, z2 + 1), (x2 + 1, z2 + 1)):
-        for yy in range(floor, floor + 4):
-            c.set(px, yy, pz, POST + "[axis=y]")
-    skirt = floor + 4
-    for x in range(x1 - 1, x2 + 2):
-        c.set(x, skirt, z1 - 1, stair(ROOF.pick(x, skirt, z1 - 1), "south"))
-        c.set(x, skirt, z2 + 1, stair(ROOF.pick(x, skirt, z2 + 1), "north"))
-    for z in range(z1, z2 + 1):
-        c.set(x1 - 1, skirt, z, stair(ROOF.pick(x1 - 1, skirt, z), "east"))
-        c.set(x2 + 1, skirt, z, stair(ROOF.pick(x2 + 1, skirt, z), "west"))
-    # the body: corner posts all the way up, boarded walls, a pale band above the skirt
-    top = floor + 12                                          # last post block
-    for px, pz in ((x1, z1), (x2, z1), (x1, z2), (x2, z2)):
-        for yy in range(floor, top + 1):
-            c.set(px, yy, pz, POST + "[axis=y]")
-    for yy in range(floor, floor + 8):
-        band = yy == skirt + 1
-        for x in range(x1 + 1, x2):
-            for z in (z1, z2):
-                c.set(x, yy, z, TRIM + "[axis=x]" if band else RED)
-        for z in range(z1 + 1, z2):
-            for x in (x1, x2):
-                c.set(x, yy, z, TRIM + "[axis=z]" if band else RED)
-    # the doorway on the east, three wide with shoulders
-    for z in range(TZ - 1, TZ + 2):
-        for yy in range(floor, floor + 3):
-            c.set(x2, yy, z, "air")
-    c.set(x2, floor + 2, TZ - 1, stair("mangrove", "south", top=True))
-    c.set(x2, floor + 2, TZ + 1, stair("mangrove", "north", top=True))
-    # small shuttered openings high in the boarded part
-    for (x, z, f) in ((TX, z1, "north"), (TX, z2, "south"), (x1, TZ, "west")):
-        c.set(x, floor + 6, z, "mangrove_trapdoor[facing=%s,open=true,half=bottom]" % f)
-    # inside: a ladder up the west wall into the bell chamber
-    chamber = floor + 8                                       # floor block of the bell chamber
-    for x in range(x1 + 1, x2):
-        for z in range(z1 + 1, z2):
-            c.set(x, chamber, z, "spruce_planks")
-    c.set(x1 + 1, chamber, TZ, "air")
-    for yy in range(floor, chamber + 1):
-        c.set(x1 + 1, yy, TZ, "ladder[facing=east]")
-    c.set(x1 + 2, floor, z1 + 1, "barrel[facing=up]")
-    c.set(x1 + 3, floor, z1 + 1, "barrel[facing=east]")
-    c.set(x1 + 2, floor, z2 - 1, "lantern[hanging=false]")
-    # bell chamber: open on all sides, a rail between the posts, a pale lintel under the eaves
-    for x in range(x1 + 1, x2):
-        for z in (z1, z2):
-            c.set(x, chamber, z, TRIM + "[axis=x]")
-            c.set(x, chamber + 1, z, "mangrove_fence")
-    for z in range(z1 + 1, z2):
-        for x in (x1, x2):
-            c.set(x, chamber, z, TRIM + "[axis=z]")
-            c.set(x, chamber + 1, z, "mangrove_fence")
-    lintel = top
-    for x in range(x1, x2 + 1):
-        for z in range(z1, z2 + 1):
-            if x in (x1, x2) or z in (z1, z2):
-                c.set(x, lintel, z, TRIM + ("[axis=x]" if z in (z1, z2) else "[axis=z]"))
-    for (x, z, f) in ((x1 + 1, z1, "east"), (x2 - 1, z1, "west"), (x1 + 1, z2, "east"), (x2 - 1, z2, "west")):
-        c.set(x, lintel - 1, z, stair("mangrove", f, top=True))
-    for (x, z, f) in ((x1, z1 + 1, "south"), (x1, z2 - 1, "north"), (x2, z1 + 1, "south"), (x2, z2 - 1, "north")):
-        c.set(x, lintel - 1, z, stair("mangrove", f, top=True))
-    # the bell: bronze, hung from a beam
-    for x in range(x1 + 1, x2):
-        c.set(x, lintel, TZ, POST + "[axis=x]")
-    by = chamber + 2
-    c.set(TX, by + 1, TZ, "waxed_copper_block")
-    c.set(TX, by, TZ, "waxed_copper_block")
-    for (dx, dz, f) in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
-        c.set(TX + dx, by, TZ + dz, "waxed_cut_copper_stairs[facing=%s,half=bottom]" % f)
-    for dx in (-1, 1):
-        for dz in (-1, 1):
-            c.set(TX + dx, by, TZ + dz, "waxed_cut_copper_slab[type=bottom]")
-    c.set(TX, by - 1, TZ, "lightning_rod[facing=down]")
-    # the hat: a flared eave, then steep to the point
-    ry = lintel + 1
-    for x in range(x1 - 1, x2 + 2):
-        c.set(x, ry, z1 - 1, stair(ROOF.pick(x, ry, z1 - 1), "south"))
-        c.set(x, ry, z2 + 1, stair(ROOF.pick(x, ry, z2 + 1), "north"))
-    for z in range(z1, z2 + 1):
-        c.set(x1 - 1, ry, z, stair(ROOF.pick(x1 - 1, ry, z), "east"))
-        c.set(x2 + 1, ry, z, stair(ROOF.pick(x2 + 1, ry, z), "west"))
-    for x in range(x1, x2 + 1):
-        for z in range(z1, z2 + 1):
-            c.set(x, ry, z, "dark_oak_planks")
-    for x in range(x1, x2 + 1):
-        c.set(x, ry + 1, z1, stair(ROOF.pick(x, ry + 1, z1), "south"))
-        c.set(x, ry + 1, z2, stair(ROOF.pick(x, ry + 1, z2), "north"))
-    for z in range(z1 + 1, z2):
-        c.set(x1, ry + 1, z, stair(ROOF.pick(x1, ry + 1, z), "east"))
-        c.set(x2, ry + 1, z, stair(ROOF.pick(x2, ry + 1, z), "west"))
-    for x in range(x1 + 1, x2):
-        for z in range(z1 + 1, z2):
-            c.set(x, ry + 1, z, "dark_oak_planks")
-            c.set(x, ry + 2, z, "dark_oak_planks")
-    for x in range(x1 + 1, x2):
-        c.set(x, ry + 3, z1 + 1, stair(ROOF.pick(x, ry + 3, z1 + 1), "south"))
-        c.set(x, ry + 3, z2 - 1, stair(ROOF.pick(x, ry + 3, z2 - 1), "north"))
-    c.set(x1 + 1, ry + 3, TZ, stair("dark_oak", "east"))
-    c.set(x2 - 1, ry + 3, TZ, stair("dark_oak", "west"))
-    c.set(TX, ry + 3, TZ, "dark_oak_planks")
-    c.set(TX, ry + 4, TZ, "dark_oak_planks")
-    c.set(TX, ry + 5, TZ, "dark_oak_fence")
-    c.set(TX, ry + 6, TZ, "dark_oak_fence")
-    c.set(TX, ry + 7, TZ, "lightning_rod[facing=up]")
-    c.set(TX + 1, ry + 6, TZ, "end_rod[facing=east]")       # the vane: it points to the mainland
-    # lights under the skirt beside the door, a name board over it
-    c.set(x2 + 1, skirt - 1, TZ - 2, "lantern[hanging=true]")
-    c.set(x2 + 1, skirt - 1, TZ + 2, "lantern[hanging=true]")
-    c.w.mark("belfry_door", x2 + 2, floor, TZ)
+def _church(c):
+    """The church on the summit, its door to the Landing; returns where its great bell hangs (for bell_big)."""
+    import builds
+    import decor
+    import library
+    b = library.get("church")
+    box = builds.paste(c.w, b, CX0, G, CZ0, rot=CHURCH_ROT, air=False)
+    builds.ground_under(c.w, box, fill="stone")
+    # the great bell: its crown in the build's own cells, turned with it
+    bx, by, bz = library.CHURCH_BELL
+    ox, oy, oz = b.offset
+    wx, wz = builds._local_to_world(b, CHURCH_ROT, bx - ox, bz - oz)
+    # two Harbour Lamps light the porch for the arrival before sunrise (the church has no light of its own)
+    for dz in (-3, 3):
+        decor.lamp(c.w, DOOR_X + 1, G + 1, LZ + dz, toward=(0, -dz))
+    c.mark("church_door", DOOR_X, G + 1, LZ, yaw=90)
+    return CX0 + wx, G + by - oy, CZ0 + wz
 
 
 def _ring_bell(c):
-    """The small bell on its frame beside the Landing: the one every newcomer rings."""
+    """The small bell on its frame beside the Landing: the one every newcomer rings. Dark timber on stone feet, like
+    the church's roof beams (the frame was red while the belfry stood)."""
     bx, bz = LX, LZ - 4
     y = G + 1
     for px in (bx - 1, bx + 1):
         c.set(px, y - 1, bz, "stone_bricks")
-        for yy in range(y, y + 3):
-            c.set(px, yy, bz, "mangrove_fence")
+        c.set(px, y, bz, "andesite_wall")
+        for yy in range(y + 1, y + 3):
+            c.set(px, yy, bz, "spruce_fence")
     for px in range(bx - 1, bx + 2):
-        c.set(px, y + 3, bz, POST + "[axis=x]")
+        c.set(px, y + 3, bz, "stripped_dark_oak_log[axis=x]")
     c.set(bx, y + 2, bz, "bell[attachment=ceiling,facing=north]")
     c.set(bx - 2, y + 3, bz, stair("dark_oak", "east", top=False))
     c.set(bx + 2, y + 3, bz, stair("dark_oak", "west", top=False))
+    for px in range(bx - 1, bx + 2):
+        c.set(px, y + 4, bz, "dark_oak_slab[type=bottom]")
     c.mark("bell", bx, y + 2, bz)
 
 
@@ -281,31 +187,15 @@ def _steps(c, t):
         c.set(STEP_TOP_X - 1, G + 3, z, "lantern[hanging=false]")
 
 
-def _rim(c, t):
-    """A low wall along the seaward edge of the summit, a bench at the lookout, flowers by the tower."""
-    cx, cz = L.BELL[0] + 2, L.BELL[1]
-    ring = []
-    for deg10 in range(1050, 2560, 5):
-        a = math.radians(deg10 / 10.0)
-        x = int(round(cx + 12.4 * 1.2 * math.cos(a)))
-        z = int(round(cz + 12.4 * math.sin(a)))
-        if ring and ring[-1][:2] == (x, z):
-            continue
-        # keep the ring 4-connected: add the corner cell when both coordinates changed
-        if ring and x != ring[-1][0] and z != ring[-1][1]:
-            ring.append((x, ring[-1][1], deg10 / 10.0))
-        ring.append((x, z, deg10 / 10.0))
-    for (x, z, deg) in ring:
-        if not t.inb(x, z) or 173 <= deg <= 187:
-            continue                                          # the lookout gap, due west
-        gy = t.h(x, z)
-        if gy < G - 2 or not c.is_air(x, gy + 1, z):
-            continue
-        c.set(x, gy + 1, z, "cobblestone_wall" if int(hash01(x, 1, z, 317) * 10) > 2 else "mossy_cobblestone_wall")
-    bench(c, TX - 6, G + 1, TZ, facing="west", wood="spruce", length=3)
+def _yard(c, t):
+    """Round the church: a bench looking down over the Landing, flowers along the foot of its walls."""
     bench(c, LX - 1, G + 1, LZ + 5, facing="north", wood="spruce", length=2)
-    for (x, z, f) in ((TX - 1, TZ + 5, "allium"), (TX + 1, TZ + 5, "cornflower"), (TX, TZ + 6, "allium"),
-                      (TX + 2, TZ + 6, "oxeye_daisy"), (TX - 2, TZ - 5, "cornflower"), (TX, TZ - 5, "oxeye_daisy"),
-                      (TX + 1, TZ - 6, "allium"), (LX - 4, LZ - 5, "poppy"), (LX - 5, LZ - 4, "poppy")):
+    spots = [(DOOR_X - 1, LZ - 7, "allium"), (DOOR_X - 1, LZ - 6, "cornflower"), (DOOR_X, LZ - 7, "oxeye_daisy"),
+             (DOOR_X - 1, LZ + 6, "allium"), (DOOR_X, LZ + 7, "cornflower"), (DOOR_X - 1, LZ + 7, "oxeye_daisy"),
+             (LX - 4, LZ - 5, "poppy"), (LX - 5, LZ - 4, "poppy")]
+    for x in range(CX0 + 2, DOOR_X - 2, 3):
+        spots.append((x, CZ0 - 1, ("allium", "oxeye_daisy", "cornflower")[x % 3]))
+        spots.append((x, CZ0 + 17, ("cornflower", "allium", "oxeye_daisy")[x % 3]))
+    for (x, z, f) in spots:
         if c.is_air(x, G + 1, z) and c.name(x, G, z) == "grass_block":
             c.set(x, G + 1, z, f)

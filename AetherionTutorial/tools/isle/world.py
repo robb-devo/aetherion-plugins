@@ -24,6 +24,8 @@ BLOCK_ENTITY = {
     "blast_furnace": "blast_furnace", "smoker": "smoker", "hopper": "hopper", "brewing_stand": "brewing_stand",
     "beehive": "beehive", "bee_nest": "beehive", "jukebox": "jukebox", "enchanting_table": "enchanting_table",
     "chiseled_bookshelf": "chiseled_bookshelf", "decorated_pot": "decorated_pot", "ender_chest": "ender_chest",
+    "dispenser": "dispenser", "dropper": "dropper", "daylight_detector": "daylight_detector",
+    "comparator": "comparator", "beacon": "beacon", "conduit": "conduit", "crafter": "crafter",
 }
 
 _NONFULL_EXACT = {
@@ -128,6 +130,8 @@ class World:
         self.biome_names = ["minecraft:plains"]
         self.biome = np.zeros((sz // 4, sx // 4), dtype=np.uint8)
         self.marks = {}
+        self.props = []               # model props for decor.json (see decor.py)
+        self.frozen = None            # cells whose states finalize() keeps (pasted builds, see builds.py)
         self._wet_ids = set()         # still water and waterlogged blocks: what a block set here stands in
         self._logged_of = {}
         self._wet_ids.add(self.id("minecraft:water"))
@@ -221,6 +225,13 @@ class World:
         nz = np.nonzero(col if skip is None else ~np.isin(col, skip) & (col != 0))[0]
         return self.y0 + int(nz[-1]) if nz.size else self.y0 - 1
 
+    def freeze(self, x, y, z):
+        """Keep this cell's state as it is in finalize() (a pasted build knows its own connections)."""
+        if self.frozen is None:
+            self.frozen = np.zeros(self.blocks.shape, dtype=bool)
+        if self.inside(x, y, z):
+            self.frozen[y - self.y0, z - self.z0, x - self.x0] = True
+
     def block_entity(self, x, y, z, tags):
         """Extra NBT for the block entity at this spot (dict of name -> nbt Tag)."""
         self.bents[(x, y, z)] = tags
@@ -246,7 +257,10 @@ class World:
         ids = self.name_ids(pred)
         if ids.size == 0:
             return []
-        ys, zs, xs = np.nonzero(np.isin(self.blocks, ids))
+        hit = np.isin(self.blocks, ids)
+        if self.frozen is not None:
+            hit &= ~self.frozen
+        ys, zs, xs = np.nonzero(hit)
         return list(zip((xs + self.x0).tolist(), (ys + self.y0).tolist(), (zs + self.z0).tolist()))
 
     def _sturdy(self, name):
@@ -453,4 +467,4 @@ class World:
         self.blocks.tofile(os.path.join(folder, "blocks.u16"))
         with open(os.path.join(folder, "meta.json"), "w", encoding="utf-8") as f:
             json.dump({"x0": self.x0, "y0": self.y0, "z0": self.z0, "sx": self.sx, "sy": self.sy, "sz": self.sz,
-                       "palette": self.palette, "marks": self.marks}, f)
+                       "palette": self.palette, "marks": self.marks, "props": self.props}, f)

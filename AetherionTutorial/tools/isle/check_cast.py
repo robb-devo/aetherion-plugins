@@ -24,7 +24,8 @@ CAST = ["tolly", "oda", "burr", "grett", "ansel", "hilde", "captain", "baker", "
 
 SEE_THROUGH = {"air", "short_grass", "tall_grass", "fern", "large_fern", "dandelion", "poppy", "cornflower",
                "oxeye_daisy", "azure_bluet", "allium", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
-               "lily_of_the_valley", "blue_orchid", "pink_petals", "moss_carpet", "torch", "wall_torch", "water"}
+               "lily_of_the_valley", "blue_orchid", "pink_petals", "moss_carpet", "torch", "wall_torch", "water",
+               "light"}
 LOW = {"dirt_path", "farmland"}
 NATURAL = {"grass_block", "dirt", "coarse_dirt", "podzol", "sand", "gravel", "dirt_path", "moss_block", "rooted_dirt",
            "stone", "cobblestone", "andesite", "mossy_cobblestone", "packed_mud", "mud"}
