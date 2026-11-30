@@ -2,7 +2,8 @@
 
 The landmarks of the tutorial isle are builds by professional builders from Planet Minecraft. Each one is pasted
 from the author's own download and fitted to its spot by `library.py` (the meadow it was saved on goes, a few bays
-of length at most, a bell in a tower that had none); what the authors built stays as they built it.
+of length at most, a bell in a tower that had none, the red bell of the ferry on the cog's sail); what the authors
+built stays as they built it.
 
 The downloads are **not** in this repository. They live in the builds folder, on Robb's PC
 `Desktop\Aetherion-Handoff\morningbell-builds`, whose `CREDITS.md` quotes every author's usage statement word for
@@ -19,6 +20,7 @@ word. The generator needs that folder:
 | The windmill across the lane from Hob's field | Windmill (Medieval) | MrBirdy | an empty shell, free to use | `windmill/mrbirdy-windmill-medieval.nbt` |
 | The quarry crane | Mini Medieval Assets (the dockside crane) | Itzz_Aspect | use and modify on private or public servers, not to be re-uploaded or sold | `crane/itzz-aspect-mini-medieval-assets.schem` |
 | Burr's camp: the tent and the log wagon | Traders & Travellers Schematic Pack | Dannypan | public, private and paid projects, with credit | `stall/dannypan-traders-and-travellers.zip` |
+| The ferry at the pier (and in the arrival film on the mainland, `ferry_cog.json`) | Medieval Ship, Cog "Frieda" | DieKalteHand | free to use with credit | `ship/diekaltehand-cog-frieda.schem` |
 
 Pages:
 
@@ -27,6 +29,7 @@ Pages:
 - Windmill (Medieval): https://www.planetminecraft.com/project/windmill-medieval/
 - Mini Medieval Assets: https://www.planetminecraft.com/project/mini-medieval-assets/
 - Traders & Travellers: https://www.planetminecraft.com/project/traders-amp-travellers-schematic-pack-1-21-5-axiom-blueprints-vanilla-friendly-free/
+- Medieval Ship, Cog "Frieda": https://www.planetminecraft.com/project/medieval-ship-cog-frieda/
 
 sha256 of the files the isle was built from (also in `library.py`):
 
@@ -37,6 +40,7 @@ sha256 of the files the isle was built from (also in `library.py`):
 | `windmill/mrbirdy-windmill-medieval.nbt` | `64b316a991f925e5ad5d55258b24697ee9fe7dd8cb2542ab4c9535f314cf6835` |
 | `crane/itzz-aspect-mini-medieval-assets.schem` | `224e22c6cb13e22173ed9f3297d4c24e3d2fe5c06c219c410894786ad0995f95` |
 | `stall/dannypan-traders-and-travellers.zip` | `882da5d332cae1d5530f9e8f8b2baa7e37e034b0c019e27681bfd4b21fce8451` |
+| `ship/diekaltehand-cog-frieda.schem` | `dc5e9972df1eccbe9f0dad14fe70f235ee385e2174c82ad5eccd72ea8f8a223e` |
 
 Not used, although downloaded: Daderius' Stone Bridge and Medieval Wooden Bridge and BlockClimb's Medieval bridge
 (their licences rule out commercial use; they are also 35 to 56 blocks long for brooks three blocks wide).

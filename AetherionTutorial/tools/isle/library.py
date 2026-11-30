@@ -151,6 +151,45 @@ def log_wagon():
                        DANNYPAN_DIR + "Trader Wagons/Schematic/large_wagon_logs_uncovered.schem").trim()
 
 
+# ----------------------------------------------------------------------------------------------- the harbour
+COG_FILE = "ship/diekaltehand-cog-frieda.schem"
+COG_SHA = "dc5e9972df1eccbe9f0dad14fe70f235ee385e2174c82ad5eccd72ea8f8a223e"
+COG_WATER = 2                   # the layer the sea reaches (the hold above it stays dry)
+COG_DECK = 5                    # the main deck between the castles: bottom slabs, x 12..22
+COG_MAST = (18, 10)             # the mast's column (x, z); the sail hangs forward of it, x 11..15
+COG_GANGWAY = (15, 16)          # the gap in the starboard bulwark (z 15) where the gangway comes aboard
+# the red bell on the sail, per layer: how far it reaches either side of the mast (none at 11: the gap above the clapper)
+COG_BELL = {20: 1, 19: 2, 18: 2, 17: 2, 16: 2, 15: 3, 14: 3, 13: 4, 12: 4, 10: 1}
+
+
+def cog():
+    """DieKalteHand's Medieval Ship | Cog "Frieda" ("free to use my work as long as you give credits"): a cog of 27
+    with fore- and sterncastle, shields along both castles, a crow's nest and one square sail braced round. The bow is
+    at low x (the bowsprit reaches to x 1), the starboard side at high z.
+    Her two corner markers and the crest on the sail come off; the sail gets the red bell of Morningbell's ferry (the
+    Overlook card: the sail with the red bell is your ferry), on its face forward of the mast where the author had
+    the crest (behind it the shrouds would cross it), and the pennant turns red with it; the starboard bulwark opens
+    for the gangway, and a sheet's end that would hang over the pier goes."""
+    b = builds.load(builds.file(COG_FILE, COG_SHA))
+    b.fill(b.mask({"yellow_wool", "red_wool", "blue_wool"}), "minecraft:air")
+    b.fill(b.mask({"green_wool"}), "minecraft:red_wool")
+    mx, mz = COG_MAST
+    for y, reach in COG_BELL.items():
+        for z in range(mz - reach, mz + reach + 1):
+            for x in range(9, mx):
+                n = builds.base_name(b.palette[b.ids[x, y, z]])
+                if n in ("white_wool", "white_concrete"):
+                    b.put(x, y, z, "minecraft:red_" + n[len("white_"):])
+                elif n == "quartz_slab" and builds.base_name(b.palette[b.ids[x + 1, y, z]]).endswith(("_wool",
+                                                                                                    "_concrete")):
+                    b.put(x, y, z, "minecraft:air")         # a white fold over the cloth: the bell shows through
+    for x in COG_GANGWAY:
+        b.put(x, COG_DECK, 15, "minecraft:oak_slab[type=bottom,waterlogged=false]")
+        b.put(x, COG_DECK + 1, 15, "minecraft:air")
+    b.put(15, 8, 18, "minecraft:air")
+    return b
+
+
 RECIPES = {
     "church": church,
     "lighthouse": lighthouse,
@@ -158,4 +197,5 @@ RECIPES = {
     "crane": crane,
     "tent": tent,
     "log_wagon": log_wagon,
+    "cog": cog,
 }
