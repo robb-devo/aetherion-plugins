@@ -118,6 +118,23 @@ public final class StarterGates {
         return plugin.getConfig().getBoolean("starter-gates.enabled", true);
     }
 
+    /**
+     * The island choice is the three gates: whoever asks for it (/island, the journal's island tile) without an
+     * island is taken to the Isle Dock instead of getting a picker screen, and on the dock nothing pops up. False when
+     * this server has no dock (then the picker screen stays).
+     */
+    public static boolean toGates(Player player) {
+        Location dock = lobby();
+        if (player == null || dock == null || dock.getWorld() == null) {
+            return false;
+        }
+        Location at = player.getLocation();
+        if (at.getWorld() != dock.getWorld() || at.distanceSquared(dock) > 30 * 30) {
+            player.teleport(dock);
+        }
+        return true;
+    }
+
     /** The Isle Dock spawn from Core's island host (only the island backend has one), or null. */
     private static Location lobby() {
         try {
