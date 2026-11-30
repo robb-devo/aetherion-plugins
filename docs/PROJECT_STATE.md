@@ -77,6 +77,12 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 
 ## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
 
+**Wendell click hint and update notices off, 2026-11-30 16:21-16:29 CET (PR #214, hub only):** Pit `223caa69` on the hub.
+Wendell shows only his name at first; an action-bar hint ("Right-click Wendell to talk") repeats every 80 ticks until the
+player has clicked him, and only then his dialog opens. Plugin update notices are off on all backends (FAWE
+`notify-update-ingame`, Vault, GrimAC, PlaceholderAPI, DeluxeHub/Menus; 27 lines true to false, no restart, `fawe reload`
+done). Players and OPs see no plugin messages. Backup `backups/fawe-noupdate-20261130-1628`.
+
 **Wendell with the badge and the round talk field, 2026-11-30 15:59 CET (`main` `9f094b67`, PR #212, hub only):** Pit
 `26ec5639` (was `0bd63be8`) on the hub; the hub's own Hub jar stays. The hub has no Quests, so Pit repeats the badge
 and the field (`hub/HubBadge`, `hub/HubField`, same font `aetherion:npc` and geometry as Quests' `NpcBadge` /
