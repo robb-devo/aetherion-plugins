@@ -1941,7 +1941,8 @@ public final class LivingNpcLife {
         if (at == null || at.getWorld() == null || !at.getWorld().equals(player.getWorld())) {
             return;
         }
-        Location start = at.clone().add(0.35, 2.05, 0);
+        // over the badge and the talk field (they own the space right above the head)
+        Location start = at.clone().add(0.35, 2.8, 0);
         TextDisplay display;
         try {
             display = at.getWorld().spawn(start, TextDisplay.class, d -> {

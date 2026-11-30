@@ -2,10 +2,8 @@ package de.aetherion.quests.talk;
 
 import de.aetherion.quests.npc.LivingNpcProfile;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 
 import org.bukkit.Color;
 import org.bukkit.entity.Display;
@@ -15,12 +13,12 @@ import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
 /**
- * One visual language for everything that floats over a living NPC — nameplate, quest mark,
- * speech bubble, reply chips, quest card, ambient barks.
+ * One visual language for everything that floats over a living NPC — badge, quest coin,
+ * talk field, reply chips, quest card, ambient lines.
  * <p>
  * Ink panels (one dark blue-black at different strengths), the NPC's own name colour as the
  * only colour thread (refined from the 16 legacy colours), small-caps for secondary labels,
- * and one vertical rhythm so name, mark and voice always occupy the same slots.
+ * and one vertical rhythm: the badge right over the head, the talk field growing out of it.
  */
 public final class TalkChrome {
 
@@ -54,12 +52,11 @@ public final class TalkChrome {
     /** Action-bar hints. */
     public static final TextColor HINT = TextColor.color(0xEED7A0);
 
-    public static final int BUBBLE_ALPHA = 218;
-    public static final int BARK_ALPHA = 200;
+    public static final int BUBBLE_ALPHA = 232;
+    public static final int BARK_ALPHA = 214;
     public static final int CARD_ALPHA = 220;
     public static final int CHIP_ALPHA = 196;
     public static final int CHIP_FOCUS_ALPHA = 232;
-    public static final int PLATE_ALPHA = 58;
     public static final int RIM_ALPHA = 118;
 
     /* =====================================================================
@@ -71,16 +68,17 @@ public final class TalkChrome {
     /** One text line incl. spacing, in pixels. */
     public static final int LINE_PX = 10;
 
-    public static final double PLATE_Y = 2.35;
-    public static final float PLATE_SCALE = 0.7f;
-    /** Top edge of the two-line nameplate (~2.70). */
-    public static final double PLATE_TOP = PLATE_Y + 2 * LINE_PX * PX * PLATE_SCALE;
-    /** Quest mark sits one breath above the plate. */
-    public static final double MARK_Y = PLATE_TOP + 0.10;
-    /** Speech (talk bubble + ambient barks) owns the slot above the plate; the mark yields to it. */
-    public static final double VOICE_Y = PLATE_TOP + 0.14;
-    /** Guests carry their own nametag we don't know — keep the old, higher slot. */
-    public static final double VOICE_Y_FREE = 2.92;
+    /**
+     * The badge's origin (the capsule's bottom edge) over the NPC's feet: right above a player-sized head, so a
+     * listener looking at the NPC has name and talk field in view (see {@link NpcBadge}, {@link TalkField}).
+     */
+    public static final double BADGE_Y = 2.0;
+    public static final float BADGE_SCALE = 0.7f;
+    /**
+     * Guests that carry a nametag of their own (skill isles): their talk field brings its own badge and sits
+     * above that nametag instead.
+     */
+    public static final double BADGE_Y_FREE = 2.6;
 
     /** Top edge shared by the reply column (right) and the quest card (left). */
     public static final double SIDE_TOP = 1.86;
@@ -362,22 +360,8 @@ public final class TalkChrome {
     }
 
     /* =====================================================================
-     * Nameplate
+     * Displays
      * ===================================================================== */
-
-    /**
-     * Two quiet lines: name in the accent, role in small caps. The talk bubble later floats
-     * right above it, so the plate doubles as the speaker label — no second name in the bubble.
-     */
-    public static Component nameplate(String name, TextColor accent, String subtitle) {
-        Component plate = Component.empty()
-                .append(Component.text(" " + name + " ", accent, TextDecoration.BOLD));
-        if (subtitle != null && !subtitle.isBlank()) {
-            plate = plate.append(Component.newline())
-                    .append(Component.text(" " + smallCaps(subtitle) + " ", MUTED));
-        }
-        return plate;
-    }
 
     /** Shared base for every chrome display. */
     public static void base(TextDisplay d) {
@@ -388,17 +372,8 @@ public final class TalkChrome {
         d.setBrightness(new Display.Brightness(15, 15));
     }
 
-    /** Nameplate look (scale / view range stay with the marker manager). */
-    public static void stylePlate(TextDisplay d) {
-        base(d);
-        d.setAlignment(TextDisplay.TextAlignment.CENTER);
-        d.setLineWidth(220);
-        d.setBackgroundColor(ink(PLATE_ALPHA));
-        d.setTeleportDuration(2);
-    }
-
     /* =====================================================================
-     * Quest mark — a small badge, calm instead of blinking
+     * Quest coin (drawn by NpcBadge)
      * ===================================================================== */
 
     public enum Mark {
@@ -408,47 +383,6 @@ public final class TalkChrome {
         READY,
         /** You're on it — come back later. */
         PENDING
-    }
-
-    public static Component markText(Mark mark) {
-        return switch (mark) {
-            case AVAILABLE -> Component.text(" ")
-                    .append(Component.text("!", QUEST, TextDecoration.BOLD))
-                    .append(Component.text(" "));
-            case READY -> Component.text(" ")
-                    .append(Component.text("?", READY, TextDecoration.BOLD))
-                    .append(Component.text(" "));
-            case PENDING -> Component.text(" ")
-                    .append(Component.text("?", PENDING))
-                    .append(Component.text(" "));
-        };
-    }
-
-    public static Color markBackground(Mark mark) {
-        return switch (mark) {
-            case AVAILABLE -> inkTint(QUEST, 0.17, 196);
-            case READY -> inkTint(READY, 0.17, 196);
-            case PENDING -> ink(116);
-        };
-    }
-
-    public static float markScale(Mark mark) {
-        return mark == Mark.PENDING ? 0.78f : 1.0f;
-    }
-
-    /** Offers and hand-ins breathe; "in progress" stays still. */
-    public static boolean markBobs(Mark mark) {
-        return mark != Mark.PENDING;
-    }
-
-    public static final float MARK_BOB = 0.055f;
-
-    public static void styleMark(TextDisplay d, Mark mark) {
-        base(d);
-        d.setAlignment(TextDisplay.TextAlignment.CENTER);
-        d.setLineWidth(120);
-        d.setBackgroundColor(markBackground(mark));
-        d.setTeleportDuration(2);
     }
 
     /* =====================================================================

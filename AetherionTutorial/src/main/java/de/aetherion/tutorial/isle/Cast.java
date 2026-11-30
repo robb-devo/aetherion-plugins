@@ -212,7 +212,9 @@ final class Cast {
             }
             UUID creator = new UUID(0L, Math.abs((long) member.fancyName().hashCode()));
             Object data = FancyNpcFacade.createNpcData(member.fancyName(), creator, at.clone());
-            FancyNpcFacade.invoke(data, "setDisplayName", String.class, member.mini() + member.name());
+            // Quests draws the badge every NPC wears (capsule, icon, name) right over the head: no second name then.
+            FancyNpcFacade.invoke(data, "setDisplayName", String.class,
+                    questBadges() ? "<empty>" : member.mini() + member.name());
             FancyNpcFacade.invokeQuiet(data, "setType", EntityType.class, EntityType.PLAYER);
             FancyNpcFacade.invokeQuiet(data, "setShowInTab", boolean.class, false);
             FancyNpcFacade.invokeQuiet(data, "setCollidable", boolean.class, false);
@@ -263,6 +265,7 @@ final class Cast {
         if (talk != null) {
             for (String id : speakers) {
                 talk.unregisterSpeaker(id);
+                releaseBadge(id);
             }
         }
         speakers.clear();
@@ -299,9 +302,36 @@ final class Cast {
             }
             talk.registerSpeaker(new TalkAccess.Speaker(member.speaker(), member.name(), member.color(), member.voice(),
                     () -> spot(id)));
+            claimBadge(member);
             if (!speakers.contains(member.speaker())) {
                 speakers.add(member.speaker());
             }
+        }
+    }
+
+    /** Quests draws NPC badges here (soft hook: an older or missing Quests leaves FancyNpcs' name up). */
+    private static boolean questBadges() {
+        try {
+            return de.aetherion.quests.api.NpcBadges.available();
+        } catch (LinkageError ex) {
+            return false;
+        }
+    }
+
+    /** The badge over this member's head: name and colour come from the speaker, the icon from what they hold. */
+    private static void claimBadge(Member member) {
+        try {
+            de.aetherion.quests.api.NpcBadges.claim(member.speaker(), member.hand());
+        } catch (LinkageError ignored) {
+            // older Quests: FancyNpcs shows the name
+        }
+    }
+
+    private static void releaseBadge(String speakerId) {
+        try {
+            de.aetherion.quests.api.NpcBadges.release(speakerId);
+        } catch (LinkageError ignored) {
+            // nothing was claimed
         }
     }
 

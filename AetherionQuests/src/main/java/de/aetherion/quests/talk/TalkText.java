@@ -231,8 +231,25 @@ public final class TalkText {
         return out;
     }
 
+    /** Core's table of the client's exact default-font advances (umlauts, symbols), when that Core is there. */
+    private static final boolean EXACT = exactWidths();
+
+    private static boolean exactWidths() {
+        try {
+            return de.aetherion.core.api.TextWidth.advance('a') > 0;
+        } catch (LinkageError ex) {
+            return false;
+        }
+    }
+
     /** Vanilla default-font advance in pixels (glyph + 1px spacing). */
     public static int advance(char c) {
+        if (EXACT) {
+            int exact = de.aetherion.core.api.TextWidth.advance(c);
+            if (exact > 0) {
+                return exact;
+            }
+        }
         switch (c) {
             case ' ':
                 return 4;

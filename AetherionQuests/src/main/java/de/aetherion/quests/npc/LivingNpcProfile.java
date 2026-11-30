@@ -1,6 +1,5 @@
 package de.aetherion.quests.npc;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Color;
@@ -406,18 +405,22 @@ public final class LivingNpcProfile {
         return skinUsername;
     }
 
-    /** Name colour refined for in-world chrome (plate, bubble rim, focused reply, quest card). */
+    /** Name colour refined for in-world chrome (badge, talk field rim, focused reply, quest card). */
     public net.kyori.adventure.text.format.TextColor accent() {
         return de.aetherion.quests.talk.TalkChrome.accent(nameColor);
     }
 
+    /** What the NPC holds (null = bare hands): its badge shows that item's icon as the role symbol. */
+    public Material hand() {
+        return hand;
+    }
+
     /**
-     * Two quiet lines over the head: name in the accent, role in small caps. The talk bubble
-     * floats right above it, so the plate also names the speaker while they talk.
+     * The badge right over the head: a capsule in the accent with the held item's icon and the name. The talk
+     * field grows out of it, so it also names the speaker while they talk.
      */
-    public Component nametag(String displayName) {
-        String name = displayName == null ? id : displayName;
-        return de.aetherion.quests.talk.TalkChrome.nameplate(name, accent(), subtitle);
+    public de.aetherion.quests.talk.NpcBadge.Spec badge(String displayName) {
+        return new de.aetherion.quests.talk.NpcBadge.Spec(displayName == null ? id : displayName, accent(), hand);
     }
 
     public String formatChatLine(String displayName, String line) {

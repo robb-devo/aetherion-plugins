@@ -49,6 +49,9 @@ COPY = (
     # Rank and level badges (gen_rank_badges.py); minecraft:default references them, see add_badge_reference.
     'assets/aetherion/font/badges.json',
     'assets/aetherion/textures/font/badges',
+    # NPC name capsules, quest coins and role emblems over every NPC (gen_npc_badges.py; Quests' NpcBadge).
+    'assets/aetherion/font/npc.json',
+    'assets/aetherion/textures/font/npc',
     # The book-page kit (gen_gui_kit.py): frames, parchment, pockets, seals, plates and caps that ChromePage lays out
     # in any chest menu's title; minecraft:default references it, see add_font_references.
     'assets/aetherion/font/kit.json',
