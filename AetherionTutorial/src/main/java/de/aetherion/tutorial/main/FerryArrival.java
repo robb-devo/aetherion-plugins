@@ -138,6 +138,10 @@ public final class FerryArrival implements Listener {
         return plugin.getConfig().getDouble("main.ferry." + key, fallback);
     }
 
+    private int cfgInt(String key, int fallback) {
+        return plugin.getConfig().getInt("main.ferry." + key, fallback);
+    }
+
     /** Where the film ends: the Hub's capital spawn (main.ferry.capital-* when the Hub has none in this world). */
     private Location capitalFeet(World world) {
         try {
@@ -162,16 +166,31 @@ public final class FerryArrival implements Listener {
         final Runnable then;
         final World world;
         final GameMode mode;
-        final double laneX = cfg("lane-x", 306.0);
-        final double fromZ = cfg("from-z", -548.0);
-        final double toZ = cfg("to-z", -452.0);
+        final double laneX = cfg("lane-x", 310.0);
+        /*
+         * 2026-11-30 (Robb: "lass das boot erstmal etwas weiter auf dem wasser sein ... aktuell is es teils noch kurz
+         * in nem teil von land drinnen"): the cog's stern reaches 13 blocks behind her anchor, and from z -548 it
+         * stood in the headland on the bay's north shore (land up to z -550 at x 300-311). Now she starts four
+         * blocks further east and 32 further south, the stern some twenty blocks off that shore, the whole hull on
+         * open water for the whole shot (checked against the live terrain with lane_map.py and on staging), same
+         * pace.
+         */
+        final double fromZ = cfg("from-z", -516.0);
+        final double toZ = cfg("to-z", -420.0);
         final double seaY = cfg("sea-y", 60.0);
         /** The ship's pace: the whole lane would take this long (she only sails part of it now). */
         final int ticks = (int) cfg("ticks", 280);
         /** How long the boat is on screen before the white takes it. */
         final int boatTicks = (int) cfg("boat-ticks", 170);
-        /** The spiral down onto the capital spawn. */
-        final int spiralTicks = (int) cfg("spiral-ticks", 170);
+        /** The spiral down onto the capital spawn (Robb 11-30: slower, one turn less, smoother). */
+        final int spiralTicks = (int) cfg("spiral-ticks", 210);
+        /** Turns of the spiral (was one and a quarter). */
+        final double spiralTurns = cfg("spiral-turns", 0.25);
+        /** The ground each shot shows: chunks about the lens that must be on the client before the white lifts. */
+        Set<Long> ground;
+        int groundFrom;
+        /** Ticks the shot's ground has been on the client in a row (the client still has to build what it got). */
+        int settled;
         final Location feet;
         final Location harbour;
         final Quaternionf heading = new Quaternionf().rotateY((float) -Math.PI / 2f); // local +x (bow) -> world +z
@@ -259,10 +278,25 @@ public final class FerryArrival implements Listener {
                 return;
             }
             if (film < 0) {
-                // inside the mist until the lens is on the client (or two seconds passed)
+                // inside the mist until the lens is on the client and the bay with it (2026-11-30: before, only the
+                // lens's own chunk was waited for, and the harbour streamed in while the ship already sailed)
                 if (!cam.attached() && t < 40) {
                     return;
                 }
+                if (ground == null) {
+                    ground = Preload.around(player, cam.entity().getLocation(), cfgInt("preload-chunks", 10));
+                    settled = 0;
+                    groundFrom = t;
+                }
+                if (!groundReady(t - groundFrom)) {
+                    return;
+                }
+                if (plugin.getConfig().getBoolean("main.ferry.debug", false)) {
+                    plugin.getLogger().info("[Ferry] bay of " + player.getName() + " after " + t + " ticks in the mist, "
+                            + Math.round(Preload.sent(player, ground) * 100.0) + "% of " + ground.size() + " chunks sent");
+                }
+                ground = null;
+                settled = 0;
                 film = 0;
                 cam.clearWhite(30);
             }
@@ -340,7 +374,11 @@ public final class FerryArrival implements Listener {
             cam.frame(spiralFrame(0));
         }
 
-        /** The spiral: waits in the white until the capital is on the client (four seconds at most), then turns down. */
+        /**
+         * The spiral: waits in the white until the town about the lens is on the client (2026-11-30, Robb: "trotz das
+         * ich nen ziemlich guten pc habe ... einige chunks fehlen": before, only the spawn's own chunk was waited
+         * for, four seconds at most), then turns down.
+         */
         void capital() {
             if (spiral < 0) {
                 cam.frame(spiralFrame(0));
@@ -348,12 +386,25 @@ public final class FerryArrival implements Listener {
                 if (capitalWait == 10 || capitalWait == 30) {
                     cam.rebind();
                 }
-                if (capitalWait < 30 || (!capitalSent() && capitalWait < 80)) {
+                if (capitalWait < 30) {
                     return;
                 }
+                if (ground == null) {
+                    ground = Preload.around(player, spiralFrame(0), cfgInt("preload-chunks", 10));
+                    settled = 0;
+                }
+                if (!groundReady(capitalWait - 30)) {
+                    return;
+                }
+                if (plugin.getConfig().getBoolean("main.ferry.debug", false)) {
+                    plugin.getLogger().info("[Ferry] capital of " + player.getName() + " after " + capitalWait
+                            + " ticks in the white, " + Math.round(Preload.sent(player, ground) * 100.0) + "% of "
+                            + ground.size() + " chunks sent");
+                }
+                ground = null;
                 spiral = 0;
                 cam.rebind();
-                cam.clearWhite(26);
+                cam.clearWhite(30);
             }
             int s = spiral++;
             cam.frame(spiralFrame(s));
@@ -365,17 +416,20 @@ public final class FerryArrival implements Listener {
         }
 
         /**
-         * High over the town, one and a quarter turns down onto the capital spawn: the circle narrows and sinks
-         * together, so the last part comes almost straight down onto the square (no walls in the way), and the
-         * last frame is the player's own eye, looking the way the spawn faces (at Miss Ledger).
+         * High over the town, a quarter turn down onto the capital spawn (2026-11-30, Robb: "viel zu schnell ...
+         * lieber 1 umdrehung weniger, aber dafür smoother"; it was one and a quarter in 170 ticks): the circle
+         * narrows and sinks together, so the last part comes almost straight down onto the square (no walls in the
+         * way), and the last frame is the player's own eye, looking the way the spawn faces (at Miss Ledger). The
+         * pace is a sine ease: it starts and lands at rest and peaks at 1.57 times the mean (the old ease: twice).
          */
         Location spiralFrame(int s) {
-            double k = 1.0 - ease(Math.min(1.0, s / (double) spiralTicks));
+            double u = Math.min(1.0, s / (double) spiralTicks);
+            double k = 1.0 - (0.5 - 0.5 * Math.cos(Math.PI * u));
             double yaw = Math.toRadians(feet.getYaw());
             double fx = -Math.sin(yaw);
             double fz = Math.cos(yaw);
             double behind = Math.atan2(-fz, -fx);
-            double theta = behind - 2.5 * Math.PI * k;
+            double theta = behind - spiralTurns * 2.0 * Math.PI * k;
             double r = cfg("spiral-radius", 58.0) * Math.pow(k, 1.4);
             double h = 1.62 + cfg("spiral-height", 72.0) * Math.pow(k, 1.15);
             Vector center = feet.toVector();
@@ -387,14 +441,14 @@ public final class FerryArrival implements Listener {
             return aim(pos, lerp(square, eyeLook, b));
         }
 
-        /** The capital spawn's chunk has reached the client (the town is drawn behind the white). */
-        boolean capitalSent() {
-            try {
-                long key = ((long) (feet.getBlockX() >> 4) & 0xffffffffL) | (((long) (feet.getBlockZ() >> 4) & 0xffffffffL) << 32);
-                return player.isChunkSent(key);
-            } catch (Throwable ex) {
-                return true;
-            }
+        /**
+         * True once the shot's ground has been on the client for a moment (the client still has to build what it
+         * was sent: an older PC needs that time), or when {@code waited} has run out of patience.
+         */
+        boolean groundReady(int waited) {
+            double share = Preload.sent(player, ground);
+            settled = share >= 0.99 ? settled + 1 : 0;
+            return settled >= cfgInt("preload-settle", 36) || waited >= cfgInt("preload-ticks", 200);
         }
 
         Location aim(Vector pos, Vector look) {

@@ -405,7 +405,9 @@ public final class Director {
             if (target != null) {
                 double lift = s.step.talk() || (s.step == Step.TRY_IRON && s.a > 0) ? 2.35
                         : s.step == Step.CATCH_PET ? 0.9 : 1.3;
-                Guide.glow(player, target, lift, tick);
+                Guide.glow(plugin, player, target, lift, tick);
+            } else {
+                SkyArrow.clear(player);
             }
             hint(player, s, tick);
         }

@@ -14,7 +14,6 @@ import net.kyori.adventure.title.Title;
 
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -35,7 +34,6 @@ final class Guide {
 
     static final Color GOLD = Color.fromRGB(255, 205, 96);
     static final Color GOLD_SOFT = Color.fromRGB(255, 232, 170);
-    private static final Particle.DustOptions DUST = new Particle.DustOptions(GOLD, 1.25f);
 
     private Guide() {
     }
@@ -89,40 +87,30 @@ final class Guide {
             session.bar = null;
         }
         GroundArrows.clear(player);
+        SkyArrow.clear(player);
     }
 
     // ------------------------------------------------------------------ light on the goal
 
     /**
      * Marks the spot the step is about, for this player only: a ring of light that runs out over the ground once a
-     * second, a glint above it, and from further away a pillar of light that can be seen across the island.
+     * second, and an arrow in the air above it that points down at it ({@link SkyArrow}; 2026-11-30 it replaced the
+     * glint and the flashing pillar of light, Robb: "in eine art pfeil verwandeln").
      *
-     * @param lift how far above the feet the glint sits (a person's head, or just over a block)
+     * @param lift how far above the feet the arrow's tip hangs (over a person's head, or just over a block)
      */
-    static void glow(Player player, Location at, double lift, long tick) {
+    static void glow(Plugin plugin, Player player, Location at, double lift, long tick) {
         if (at == null || at.getWorld() != player.getWorld()) {
+            SkyArrow.clear(player);
             return;
         }
         double d2 = at.distanceSquared(player.getLocation());
         boolean beat = tick % 20L < 10L;
-        if (!Vfx.active()) {
-            // no effect renderer on this server: a few dust motes say the same
-            if (d2 < 36.0 * 36.0) {
-                player.spawnParticle(Particle.DUST, at.clone().add(0.0, lift, 0.0), 2, 0.2, 0.15, 0.2, 0.0, DUST);
-            }
-            return;
+        // close to a person the talk bubble needs the room; close to a spot the ring says enough
+        SkyArrow.show(plugin, player, at, lift, lift > 2.0 ? 4.5 : 3.0);
+        if (Vfx.active() && d2 < 44.0 * 44.0 && beat) {
+            Vfx.only(player, () -> Vfx.ring(at.clone().add(0.0, 0.06, 0.0), GOLD, lift > 2.0 ? 1.15 : 0.85, 18));
         }
-        Vfx.only(player, () -> {
-            if (d2 < 44.0 * 44.0 && beat) {
-                Vfx.ring(at.clone().add(0.0, 0.06, 0.0), GOLD, lift > 2.0 ? 1.15 : 0.85, 18);
-            }
-            if (d2 < 30.0 * 30.0 && !beat) {
-                Vfx.spark(at.clone().add(0.0, lift, 0.0), GOLD_SOFT, 0.45);
-            }
-            if (d2 > 14.0 * 14.0 && tick % 40L < 10L) {
-                Vfx.pillar(at.clone().add(0.0, 0.2, 0.0), GOLD, 0.3, 16.0, 46);
-            }
-        });
     }
 
     // ------------------------------------------------------------------ the way

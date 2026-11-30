@@ -87,6 +87,9 @@ public final class MountService implements Listener, Runnable {
         final PetBody body;
         int age;
         boolean dropped;
+        /** False while it waits in front of its rider (called, not mounted yet). */
+        boolean ridden;
+        int waiting;
 
         Active(MountType type, Horse horse, ItemDisplay anchor, PetBody body) {
             this.type = type;
@@ -95,6 +98,12 @@ public final class MountService implements Listener, Runnable {
             this.body = body;
         }
     }
+
+    /** How long a called mount waits for its rider before it trots off (ticks). */
+    private static final int WAIT_TICKS = 45 * 20;
+    /** A waiting mount trots off when its rider walks further than this. */
+    private static final double WAIT_LEASH = 24.0;
+    private static final int APPEAR_TICKS = 12;
 
     public MountService(AetherMobs plugin) {
         this.plugin = plugin;
@@ -148,6 +157,7 @@ public final class MountService implements Listener, Runnable {
                     .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
             List<Component> lore = new ArrayList<>();
             lore.add(line(de ? "Rechtsklick: dein Reittier rufen." : "Right-click: call your mount.", NamedTextColor.GRAY));
+            lore.add(line(de ? "Rechtsklick aufs Reittier: aufsteigen." : "Right-click the mount: climb on.", NamedTextColor.GRAY));
             lore.add(line(de ? "Absteigen schickt es zurück in den Stall." : "Step off and it goes back to the stable.", NamedTextColor.GRAY));
             lore.add(line(de ? "Ein Treffer im Kampf wirft dich ab." : "A hit in a fight throws you off.", NamedTextColor.DARK_GRAY));
             if (owner != null) {
@@ -264,8 +274,16 @@ public final class MountService implements Listener, Runnable {
         lastCall.put(player.getUniqueId(), now);
         remove(player.getUniqueId(), null);
 
-        Location at = player.getLocation().clone();
+        // 2026-11-30 (Robb: "das reittier, wenn man es ruft, kommt quasi einfach vor einem ... Und man kann
+        // aufsteigen"): it appears a few steps ahead, turned towards the rider, and waits to be climbed on. Where
+        // there is no room ahead it appears under the rider as before.
+        Location ahead = spotAhead(player);
+        boolean waits = ahead != null;
+        Location at = waits ? ahead : player.getLocation().clone();
         at.setPitch(0f);
+        if (!waits) {
+            at.setYaw(player.getLocation().getYaw());
+        }
         Horse horse;
         ItemDisplay anchor;
         try {
@@ -284,7 +302,8 @@ public final class MountService implements Listener, Runnable {
                 h.setCollidable(false);
                 h.setCanPickupItems(false);
                 h.setJumpStrength(type.jump());
-                setBase(h, Attribute.GENERIC_MOVEMENT_SPEED, type.speed());
+                // a waiting mount stands still (no wandering off); it gets its legs when the rider is up
+                setBase(h, Attribute.GENERIC_MOVEMENT_SPEED, waits ? 0.0 : type.speed());
                 setBase(h, Attribute.GENERIC_MAX_HEALTH, type.health());
                 h.setHealth(type.health());
                 h.getPersistentDataContainer().set(entityKey, PersistentDataType.STRING, player.getUniqueId().toString());
@@ -303,8 +322,8 @@ public final class MountService implements Listener, Runnable {
             plugin.getLogger().warning("[Mounts] could not spawn a mount for " + player.getName() + ": " + ex);
             return de ? "Das Reittier kam nicht durch." : "The mount could not get through.";
         }
-        // The rider first: a horse is steered by its first passenger.
-        if (!horse.addPassenger(player) || !horse.addPassenger(anchor)) {
+        // The rider first: a horse is steered by its first passenger. A waiting mount carries only its body.
+        if ((!waits && !horse.addPassenger(player)) || !horse.addPassenger(anchor)) {
             horse.remove();
             anchor.remove();
             return de ? "Aufsteigen ging hier nicht." : "Could not get on here.";
@@ -313,16 +332,114 @@ public final class MountService implements Listener, Runnable {
         try {
             body = PetBody.mount(new PetInstance(def, type.bodyRarity(), PetVariant.NORMAL), type.height());
             body.attach(plugin, anchor);
+            if (waits) {
+                // it grows out of a breath of mist, as the pets arrive
+                body.presence(0.001f, 1f, APPEAR_TICKS);
+            }
         } catch (Throwable ex) {
             plugin.getLogger().warning("[Mounts] body failed for " + type.id() + ": " + ex);
             horse.remove();
             anchor.remove();
             return de ? "Das Reittier hat gerade keinen Körper." : "This mount has no body right now.";
         }
-        active.put(player.getUniqueId(), new Active(type, horse, anchor, body));
-        player.playSound(player.getLocation(), Sound.ENTITY_HORSE_SADDLE, SoundCategory.PLAYERS, 0.8f, 1.0f);
-        player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.5f, 1.05f);
+        Active a = new Active(type, horse, anchor, body);
+        a.ridden = !waits;
+        active.put(player.getUniqueId(), a);
+        if (waits) {
+            puff(at, true);
+            at.getWorld().playSound(at, Sound.ENTITY_HORSE_GALLOP, SoundCategory.NEUTRAL, 0.7f, 1.0f);
+            at.getWorld().playSound(at, Sound.ENTITY_HORSE_BREATHE, SoundCategory.NEUTRAL, 0.8f, 1.0f);
+            ActionBarLane.show(player, Component.text(de ? "Rechtsklick auf dein Reittier: aufsteigen."
+                    : "Right-click your mount to climb on.", NamedTextColor.GRAY));
+        } else {
+            player.playSound(player.getLocation(), Sound.ENTITY_HORSE_SADDLE, SoundCategory.PLAYERS, 0.8f, 1.0f);
+            player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.5f, 1.05f);
+        }
         return null;
+    }
+
+    /** The rider climbs onto their waiting mount: it gets its legs, the saddle creaks. */
+    private boolean climbOn(Player player, Active a) {
+        if (a == null || a.ridden || !a.horse.isValid() || player.isInsideVehicle()) {
+            return false;
+        }
+        setBase(a.horse, Attribute.GENERIC_MOVEMENT_SPEED, a.type.speed());
+        // the rider must be the first passenger (the one who steers): the body's anchor goes back on after
+        a.horse.removePassenger(a.anchor);
+        if (!a.horse.addPassenger(player)) {
+            a.horse.addPassenger(a.anchor);
+            setBase(a.horse, Attribute.GENERIC_MOVEMENT_SPEED, 0.0);
+            return false;
+        }
+        a.horse.addPassenger(a.anchor);
+        a.ridden = true;
+        player.playSound(player.getLocation(), Sound.ENTITY_HORSE_SADDLE, SoundCategory.PLAYERS, 0.8f, 1.0f);
+        return true;
+    }
+
+    /**
+     * Where a called mount appears: about three steps ahead of the rider on the same ground, with room for a horse
+     * (two blocks of air over a solid floor, no water), else a little to either side. Null when there is no room.
+     * Turned towards the rider, a little to the side, so its whole body shows.
+     */
+    private static Location spotAhead(Player player) {
+        Location eye = player.getLocation();
+        double yaw = Math.toRadians(eye.getYaw());
+        double fx = -Math.sin(yaw);
+        double fz = Math.cos(yaw);
+        double[][] tries = {{2.8, 0.0}, {2.2, 0.0}, {3.4, 0.0}, {2.6, 1.3}, {2.6, -1.3}, {1.8, 1.6}, {1.8, -1.6}};
+        for (double[] t : tries) {
+            double x = eye.getX() + fx * t[0] - fz * t[1];
+            double z = eye.getZ() + fz * t[0] + fx * t[1];
+            Location spot = standable(player.getWorld(), x, eye.getY(), z);
+            if (spot != null) {
+                // facing back at the rider, thirty degrees off, so the head and the flank are in view
+                spot.setYaw(eye.getYaw() + 150f);
+                return spot;
+            }
+        }
+        return null;
+    }
+
+    /** Feet on a solid floor within a step of {@code y}, two blocks of air above (a horse's height), dry. */
+    private static Location standable(org.bukkit.World world, double x, double y, double z) {
+        int bx = (int) Math.floor(x);
+        int bz = (int) Math.floor(z);
+        int by = (int) Math.floor(y);
+        if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
+            return null;
+        }
+        for (int dy : new int[] {0, 1, -1}) {
+            int feet = by + dy;
+            org.bukkit.block.Block floor = world.getBlockAt(bx, feet - 1, bz);
+            org.bukkit.block.Block low = world.getBlockAt(bx, feet, bz);
+            org.bukkit.block.Block high = world.getBlockAt(bx, feet + 1, bz);
+            if (!floor.isSolid() || floor.isLiquid() || !low.isPassable() || low.isLiquid()
+                    || !high.isPassable() || high.isLiquid()) {
+                continue;
+            }
+            return new Location(world, bx + 0.5, feet, bz + 0.5);
+        }
+        return null;
+    }
+
+    /** The mount's arrival or leaving: a breath of pale mist and a ring on the ground (the network's own look). */
+    private static void puff(Location at, boolean arrive) {
+        if (at == null || at.getWorld() == null || !de.aetherion.core.api.Vfx.active()) {
+            return;
+        }
+        try {
+            Location mid = at.clone().add(0.0, 0.9, 0.0);
+            de.aetherion.core.api.Vfx.mist(mid, de.aetherion.core.api.Vfx.PALE, arrive ? 1.7 : 1.4,
+                    new org.bukkit.util.Vector(0.0, 0.035, 0.0), arrive ? 22 : 16);
+            de.aetherion.core.api.Vfx.ring(at.clone().add(0.0, 0.05, 0.0), de.aetherion.core.api.Vfx.GOLD,
+                    arrive ? 1.4 : 1.1, arrive ? 16 : 12);
+            if (arrive) {
+                de.aetherion.core.api.Vfx.burst(mid, de.aetherion.core.api.Vfx.SPARK, 1.1, 10);
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core: the mount simply appears
+        }
     }
 
     /** The tutorial isle and the dungeon instances stay on foot; config {@code mounts.blocked-worlds} adds more. */
@@ -346,7 +463,49 @@ public final class MountService implements Listener, Runnable {
         }
     }
 
-    /** Sends the rider's mount away (null reason: quietly). */
+    /**
+     * The mount leaves the way it came (2026-11-30): it shrinks into a breath of mist where it stands, then it is
+     * gone. For stepping off, the saddle's "go home" and a mount that waited in vain; everything else (quit, death,
+     * another world, a teleport) takes it away at once.
+     */
+    public void leave(UUID rider, String reason) {
+        Active a = active.get(rider);
+        if (a == null || !plugin.isEnabled() || !a.horse.isValid()) {
+            remove(rider, reason);
+            return;
+        }
+        active.remove(rider);
+        a.dropped = true;
+        Player player = Bukkit.getPlayer(rider);
+        if (player != null && a.horse.getPassengers().contains(player)) {
+            a.horse.removePassenger(player);
+        }
+        setBase(a.horse, Attribute.GENERIC_MOVEMENT_SPEED, 0.0);
+        puff(a.horse.getLocation(), false);
+        try {
+            a.body.fade(8);
+        } catch (Throwable ignored) {
+            // the body is only displays
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            try {
+                a.body.remove();
+            } catch (Throwable ignored) {
+                // the body is only displays
+            }
+            if (a.anchor.isValid()) {
+                a.anchor.remove();
+            }
+            if (a.horse.isValid()) {
+                a.horse.remove();
+            }
+        }, 9L);
+        if (player != null && reason != null) {
+            ActionBarLane.show(player, Component.text(reason, NamedTextColor.GRAY));
+        }
+    }
+
+    /** Sends the rider's mount away at once (null reason: quietly). */
     public void remove(UUID rider, String reason) {
         Active a = active.remove(rider);
         if (a == null) {
@@ -381,10 +540,25 @@ public final class MountService implements Listener, Runnable {
             return;
         }
         List<UUID> gone = null;
+        List<UUID> wandered = null;
         for (Map.Entry<UUID, Active> e : active.entrySet()) {
             Active a = e.getValue();
             Player rider = Bukkit.getPlayer(e.getKey());
-            if (rider == null || !a.horse.isValid() || !a.anchor.isValid()
+            if (!a.ridden && rider != null && a.horse.isValid() && a.anchor.isValid()) {
+                if (rider.getVehicle() != null && rider.getVehicle().equals(a.horse)) {
+                    // climbed on some other way (a mod of the client, a plugin): it is ridden now
+                    a.ridden = true;
+                    setBase(a.horse, Attribute.GENERIC_MOVEMENT_SPEED, a.type.speed());
+                } else if (++a.waiting > WAIT_TICKS || rider.getWorld() != a.horse.getWorld()
+                        || rider.getLocation().distanceSquared(a.horse.getLocation()) > WAIT_LEASH * WAIT_LEASH) {
+                    // waited long enough, or the rider walked off: it trots home
+                    if (wandered == null) {
+                        wandered = new ArrayList<>();
+                    }
+                    wandered.add(e.getKey());
+                    continue;
+                }
+            } else if (rider == null || !a.horse.isValid() || !a.anchor.isValid()
                     || rider.getVehicle() == null || !rider.getVehicle().equals(a.horse)) {
                 if (gone == null) {
                     gone = new ArrayList<>();
@@ -414,6 +588,14 @@ public final class MountService implements Listener, Runnable {
                 remove(id, null);
             }
         }
+        if (wandered != null) {
+            for (UUID id : wandered) {
+                Player rider = Bukkit.getPlayer(id);
+                boolean de = rider != null && AetherServices.german(rider);
+                leave(id, rider == null ? null : de ? "Dein Reittier ist zurück in den Stall getrabt."
+                        : "Your mount trotted back to the stable.");
+            }
+        }
     }
 
     // ------------------------------------------------------------------ events
@@ -432,8 +614,16 @@ public final class MountService implements Listener, Runnable {
         Player player = event.getPlayer();
         boolean de = AetherServices.german(player);
         if (isRiding(player)) {
-            remove(player.getUniqueId(), de ? "Dein Reittier läuft zurück in den Stall." : "Your mount trots back to the stable.");
+            leave(player.getUniqueId(), de ? "Dein Reittier läuft zurück in den Stall." : "Your mount trots back to the stable.");
             return;
+        }
+        Active waiting = active.get(player.getUniqueId());
+        if (waiting != null && !waiting.ridden && waiting.horse.isValid() && waiting.horse.getWorld() == player.getWorld()
+                && waiting.horse.getLocation().distanceSquared(player.getLocation()) <= 8.0 * 8.0) {
+            // the saddle again while it waits close by: up you go
+            if (climbOn(player, waiting)) {
+                return;
+            }
         }
         UUID owner = ownerOf(event.getItem());
         if (owner != null && !owner.equals(player.getUniqueId()) && !player.hasPermission("aetherion.dev")) {
@@ -451,8 +641,13 @@ public final class MountService implements Listener, Runnable {
     public void onDismount(EntityDismountEvent event) {
         if (event.getEntity() instanceof Player player && active.containsKey(player.getUniqueId())) {
             Active a = active.get(player.getUniqueId());
-            if (a != null && event.getDismounted().equals(a.horse) && !a.dropped) {
-                Bukkit.getScheduler().runTask(plugin, () -> remove(player.getUniqueId(), null));
+            if (a != null && a.ridden && event.getDismounted().equals(a.horse) && !a.dropped) {
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    Active now = active.get(player.getUniqueId());
+                    if (now == a) {
+                        leave(player.getUniqueId(), null);
+                    }
+                });
             }
         }
     }
@@ -508,11 +703,22 @@ public final class MountService implements Listener, Runnable {
         }
     }
 
-    /** Nobody else climbs on, leashes or feeds somebody's mount, and a mount's saddle never goes on an animal. */
+    /**
+     * Nobody else climbs on, leashes or feeds somebody's mount, and a mount's saddle never goes on an animal. The
+     * rider's own right-click on their waiting mount puts them in the saddle.
+     */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onTouch(PlayerInteractEntityEvent event) {
         if (isMountEntity(event.getRightClicked())) {
             event.setCancelled(true);
+            if (event.getHand() != EquipmentSlot.HAND) {
+                return;
+            }
+            Player player = event.getPlayer();
+            Active a = active.get(player.getUniqueId());
+            if (a != null && !a.ridden && a.horse.equals(event.getRightClicked())) {
+                climbOn(player, a);
+            }
             return;
         }
         ItemStack hand = event.getHand() == EquipmentSlot.OFF_HAND

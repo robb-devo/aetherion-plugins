@@ -26,7 +26,9 @@ isle:
   # lifts (chunks), and how long the film waits for that at most (ticks).
   flight-ticks: 310
   flight-preload-chunks: 10
-  flight-preload-ticks: 200
+  flight-preload-ticks: 280
+  # Ticks the ground must have been on the client before the mist lifts (an older PC still builds what it got).
+  flight-preload-settle: 50
   # Coins Old Clanger leaves behind.
   boss-coins: 100
   # The few animals that belong to the island (sheep in the fold, hens at the farm, the cat by the well).
@@ -58,11 +60,16 @@ main:
   # rises for the bay and comes down onto the quay (feet-*), then the welcome card. Off: enabled false.
   ferry:
     enabled: true
-    lane-x: 306.0        # the ship sails north to south along this x (open water from z -550 to the harbour mouth)
-    from-z: -548.0
-    to-z: -452.0
+    lane-x: 310.0        # the ship sails north to south along this x (open water from z -550 to the harbour mouth)
+    from-z: -516.0       # the anchor; the stern is 13 blocks further north (from -548 it stood in the north shore)
+    to-z: -420.0
     sea-y: 60.0          # world y of the cog's waterline row
     ticks: 280           # the film after the mist lifts
+    spiral-ticks: 210    # the spiral down onto the capital spawn
+    spiral-turns: 0.25
+    preload-chunks: 10   # each shot waits in the white until the ground this far about the lens is on the client
+    preload-settle: 36   # then this many ticks more (the client builds what it got)
+    preload-ticks: 200   # at most this long
     feet-x: 298.5        # where the player stands when it ends (the harbour spawn), facing feet-yaw
     feet-y: 63.0
     feet-z: -400.5

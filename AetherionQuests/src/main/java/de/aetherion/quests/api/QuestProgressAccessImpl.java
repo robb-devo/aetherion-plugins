@@ -277,13 +277,59 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
                 out.add(line);
             }
         }
+        // The first horse is a thread, not a quest (2026-11-30, Robb: Temper's tips "markieren wir dann einfach im
+        // journal"): its step, where that is and Temper's advice as one more line; first while no quest is tracked.
+        try {
+            boolean anyTracked = !out.isEmpty() && out.get(0).tracked();
+            JournalQuest thread = de.aetherion.quests.listener.MountChain.journalLine(player, manager, !anyTracked);
+            if (thread != null) {
+                if (anyTracked) {
+                    out.add(1, thread);
+                } else {
+                    out.add(0, thread);
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // the Journal shows the quests without it
+        }
         return out;
     }
 
     @Override
+    public JournalCall journalCall(Player player) {
+        de.aetherion.quests.manager.QuestManager manager = plugin == null ? null : plugin.getQuestManager();
+        if (manager == null || player == null) {
+            return null;
+        }
+        try {
+            return de.aetherion.quests.listener.MountChain.journalCall(player, manager);
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Where the active quest points this player; with no quest, where the soft hint points (2026-11-30, Robb: "Gern
+     * auch den kompass nutzen ... objectives da schon gern oben auch in dem radar"): the radar draws it either way.
+     */
+    @Override
     public org.bukkit.Location questTarget(Player player) {
         de.aetherion.quests.ui.QuestCompass compass = plugin.getQuestCompass();
-        return compass == null || player == null ? null : compass.targetLocation(player);
+        if (compass == null || player == null) {
+            return null;
+        }
+        org.bukkit.Location quest = compass.targetLocation(player);
+        if (quest != null) {
+            de.aetherion.quests.ui.TargetDebug.note(player, "radar", "quest", quest);
+            return quest;
+        }
+        try {
+            org.bukkit.Location hint = de.aetherion.quests.ui.QuestHint.shownTarget(player);
+            de.aetherion.quests.ui.TargetDebug.note(player, "radar", "hint", hint);
+            return hint;
+        } catch (RuntimeException ex) {
+            return null;
+        }
     }
 
     /** Saved NPC spots, re-read every 2s: the radar asks several times a second per player. */

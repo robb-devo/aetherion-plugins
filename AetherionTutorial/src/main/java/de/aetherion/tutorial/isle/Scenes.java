@@ -501,14 +501,16 @@ final class Scenes {
             }
             if (f.preload) {
                 // the island has to be there before the mist lifts: the ground along the whole way, and a moment
-                // more for the client to build what it was sent
-                int patience = Math.max(60, plugin.getConfig().getInt("isle.flight-preload-ticks", 200));
-                if (sent(f) >= 0.97) {
+                // more for the client to build what it was sent (2026-11-30: a friend's older PC still showed holes
+                // after 97 % and 1.2 s; now all of it and 2.5 s, 14 s at most)
+                int patience = Math.max(60, plugin.getConfig().getInt("isle.flight-preload-ticks", 280));
+                int settle = Math.max(10, plugin.getConfig().getInt("isle.flight-preload-settle", 50));
+                if (sent(f) >= 0.995) {
                     f.ready++;
                 } else {
                     f.ready = 0;
                 }
-                if (f.ready < 24 && f.waited < patience) {
+                if (f.ready < settle && f.waited < patience) {
                     return;
                 }
                 if (plugin.getConfig().getBoolean("isle.flight-debug", false)) {
