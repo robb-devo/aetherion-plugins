@@ -9,10 +9,13 @@ The Bell Steps (new 2026-11-30): three flights straight down the hill with a sho
 stone-brick cheeks whose coping slopes down with each flight, a Harbour Lamp either side of the head (nothing
 overhead: the arrival looks down them into the island), lamps beside the landings, and the hillside round them
 uneven, in rock, moss and grass instead of grass terraces. (Before: one flight between cobblestone curbs.)
+At their foot the way runs on level to the Spring Bridge, a stone arch over the outlet of the spring pond
+(bridges.py; until 2026-11-30 a plank deck the ways laid themselves).
 """
 import math
 
 import layout as L
+import bridges
 from build import Canvas, Mix, mix_set, stair, bench, disc
 from noise import hash01, value
 
@@ -24,8 +27,14 @@ TX, TZ = LX - 12, LZ                      # centre of the church tower (the grea
 DOOR_X = LX - 5                           # in front of the porch, on the way to the Landing
 STEP_TOP_X = -45                  # first stair of the Bell Steps
 FLIGHTS, FLIGHT, LANDING = 3, 6, 2  # flights of six stairs, two-block landings between them
-LAST = 6                          # stairs in the last flight; prepare() sets it so the foot is level with the trail
 FOOT = 3                          # the paved foot where the trail begins
+FOOT_Y = 82                       # the paved foot, and the way from it to the Spring Bridge
+LAST = G - FOOT_Y - FLIGHT * (FLIGHTS - 1)     # stairs in the last flight (seven)
+# the Spring Bridge over the outlet of the spring pond, north-east of the foot: a step up from the way onto its deck,
+# its arch five wide over the three-wide brook and a strip of bank either side, and a stair down to the low ground
+# north of the brook
+SPRING = bridges.Arch("spring", "z", -16, (-57, -51), (-56, -52), deck=FOOT_Y + 1, water=79, channel=(-55, -53),
+                      lamps=("a-", "b+"))
 
 STONE = Mix([("cobblestone", 4), ("andesite", 3), ("stone_bricks", 2), ("mossy_cobblestone", 1.2),
              ("cracked_stone_bricks", 0.8)], scale=2.6, seed=301)
@@ -58,24 +67,18 @@ def support(kind, y):
     return y - 1 if kind == "stair" else y
 
 
-def _trail_level(t):
-    """Height of the lesson trail where it leaves the foot of the steps (None when there is no trail yet)."""
-    line = getattr(t, "path_lines", {}).get("bell_down")
-    if not line:
-        return None
-    x, z = line[0]
-    lv = int(t.path_level[int(math.floor(z)) - L.Z0, int(math.floor(x)) - L.X0])
-    return lv if lv > 0 else None
-
-
 def prepare(t):
     import sites
-    global LAST
-    # the last flight runs down until its foot is level with the way that leads on
-    level = _trail_level(t)
-    if level is not None:
-        LAST = max(3, min(10, G - level - FLIGHT * (FLIGHTS - 1)))
     z0 = L.STEPS_Z
+    # the spring pond comes no nearer the lower flights than three blocks: a rocky bank between it and their cheek,
+    # instead of a wall that drops straight into the water
+    for x in range(-31, -20):
+        for z in (z0 - 4, z0 - 3):
+            zi, xi = z - L.Z0, x - L.X0
+            if t.stream[zi, xi]:
+                t.stream[zi, xi] = False
+                t.water[zi, xi] = -1
+                t.H[zi, xi] = SPRING.water
     # the hill takes the steps' line: under them exactly, eased into the slope over five blocks either side
     for (x, kind, y) in route():
         lvl = support(kind, y)
@@ -102,6 +105,27 @@ def prepare(t):
     sites.clear_box(t, CX0 - 3, CZ0 - 3, DOOR_X + 2, CZ0 + 19)
     last = route()[-1][0]
     sites.clear_box(t, STEP_TOP_X - 2, z0 - 9, last + 8, z0 + 9)
+    _approach(t)
+    bridges.prepare(t, SPRING)
+
+
+def _approach(t):
+    """The way from the foot to the Spring Bridge runs level with both; the ground beside it is eased down to the
+    pond and the slope."""
+    line = t.path_lines.get("bell_down") or [(-21.0, -50.0), (-16.0, -51.0)]
+    for x in range(-26, -9):
+        for z in range(-57, -43):
+            zi, xi = z - L.Z0, x - L.X0
+            if t.stream[zi, xi] or not t.land[zi, xi]:
+                continue
+            d = min(math.hypot(x + 0.5 - px, z + 0.5 - pz) for px, pz in line)
+            if d <= 1.6:
+                t.H[zi, xi] = FOOT_Y
+                if t.path[zi, xi]:
+                    t.path_level[zi, xi] = FOOT_Y
+            elif d < 5.0:
+                k = (d - 1.6) / 3.4
+                t.H[zi, xi] = max(int(t.H[zi, xi]), int(round(FOOT_Y * (1 - k) + int(t.H[zi, xi]) * k)))
 
 
 def build(w, t):
@@ -110,6 +134,7 @@ def build(w, t):
     bell_at = _church(c)
     _ring_bell(c)
     _steps(c, t)
+    bridges.build(c, t, SPRING)
     _yard(c, t)
     c.mark("arrival", LX, G + 1, LZ, yaw=-90)
     c.mark("bell_big", *bell_at)
@@ -223,7 +248,7 @@ def _steps(c, t):
         else:
             decor.lamp(c.w, x + 1, y + 1, z0 + 3, toward="north")
     fx, _, fy = steps[-1]
-    decor.lamp(c.w, fx, fy + 1, z0 + 3, toward="north")          # north of the foot: the trail turns south
+    decor.lamp(c.w, fx, fy + 1, z0 + 3, toward="north")          # south of the foot: the trail turns north
     # the head: a Harbour Lamp either side where the cheeks begin, nothing overhead
     hx = STEP_TOP_X - 1
     for z in (z0 - 2, z0 + 2):
@@ -256,7 +281,7 @@ def _hillside(c, t, steps):
     x1, x2 = STEP_TOP_X - 1, steps[-1][0] + 4
     for x in range(x1, x2 + 1):
         for z in range(z0 - 9, z0 + 10):
-            if abs(z - z0) <= 3 or not t.inb(x, z) or t.path[z - L.Z0, x - L.X0]:
+            if abs(z - z0) <= 2 or not t.inb(x, z) or t.path[z - L.Z0, x - L.X0]:
                 continue
             y = t.h(x, z)
             if c.name(x, y, z) not in ("grass_block", "dirt", "coarse_dirt"):
