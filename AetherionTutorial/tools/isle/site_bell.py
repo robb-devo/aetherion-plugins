@@ -4,12 +4,17 @@ A small stone church, TheHyperboloid's Small Medieval Church (from its download,
 turned so that its tower and door face the Landing, with the great bell hanging in the belfry. Beside it the Landing
 (a paved circle), a small bell on a frame that players ring themselves, and the Bell Steps down to the island.
 Until 2026-11-30 a red timber belfry generated here stood in the church's place.
+
+The Bell Steps (new 2026-11-30): three flights straight down the hill with a short landing between them,
+stone-brick cheeks whose coping slopes down with each flight, a Harbour Lamp either side of the head (nothing
+overhead: the arrival looks down them into the island), lamps beside the landings, and the hillside round them
+uneven, in rock, moss and grass instead of grass terraces. (Before: one flight between cobblestone curbs.)
 """
 import math
 
 import layout as L
-from build import Canvas, Mix, mix_set, stair, lantern_post, bench, disc
-from noise import hash01
+from build import Canvas, Mix, mix_set, stair, bench, disc
+from noise import hash01, value
 
 G = L.BELL_Y                      # ground block of the summit
 LX, LZ = L.BELL[0] + 8, L.BELL[1]         # centre of the Landing, at the head of the steps
@@ -18,19 +23,39 @@ CHURCH_ROT = 2
 TX, TZ = LX - 12, LZ                      # centre of the church tower (the great bell hangs in it)
 DOOR_X = LX - 5                           # in front of the porch, on the way to the Landing
 STEP_TOP_X = -45                  # first stair of the Bell Steps
-STEPS = 14                        # how many stairs; prepare() sets it so the flight ends level with the trail
+FLIGHTS, FLIGHT, LANDING = 3, 6, 2  # flights of six stairs, two-block landings between them
+LAST = 6                          # stairs in the last flight; prepare() sets it so the foot is level with the trail
+FOOT = 3                          # the paved foot where the trail begins
 
 STONE = Mix([("cobblestone", 4), ("andesite", 3), ("stone_bricks", 2), ("mossy_cobblestone", 1.2),
              ("cracked_stone_bricks", 0.8)], scale=2.6, seed=301)
 PAVE = Mix([("cobblestone", 3), ("andesite", 2.5), ("gravel", 1.2), ("stone_bricks", 1.5),
             ("mossy_cobblestone", 0.8)], scale=2.2, seed=307)
-STAIR_MATS = ["cobblestone", "cobblestone", "andesite", "stone_brick", "mossy_cobblestone", "cobblestone",
-              "mossy_stone_brick"]
+CHEEK = Mix([("stone_bricks", 5), ("mossy_stone_bricks", 1.6), ("cracked_stone_bricks", 1.0)], scale=2.0, seed=311)
+TREAD = ["stone_brick", "stone_brick", "stone_brick", "mossy_stone_brick", "andesite", "stone_brick"]
+ROCK = Mix([("stone", 4), ("andesite", 3), ("cobblestone", 1.2), ("mossy_cobblestone", 1.4), ("tuff", 1.0),
+            ("moss_block", 1.4), ("grass_block", 3.5), ("coarse_dirt", 1.0)], scale=2.4, seed=317)
 
 
-def step_y(x):
-    """y of the stair block of the Bell Steps at column x."""
-    return G - (x - STEP_TOP_X)
+def route():
+    """The Bell Steps from the head down: [(x, kind, y)], kind "stair" (the stair block's y), "landing" or "foot"
+    (the paving block's y). A flight leaves a landing level with it; every stair is one block lower."""
+    out = []
+    x, y = STEP_TOP_X, G
+    for f in range(FLIGHTS):
+        for _ in range(FLIGHT if f < FLIGHTS - 1 else LAST):
+            out.append((x, "stair", y))
+            x += 1
+            y -= 1
+        for _ in range(LANDING if f < FLIGHTS - 1 else FOOT):
+            out.append((x, "landing" if f < FLIGHTS - 1 else "foot", y))
+            x += 1
+    return out
+
+
+def support(kind, y):
+    """The terrain's top block under a cell of the steps."""
+    return y - 1 if kind == "stair" else y
 
 
 def _trail_level(t):
@@ -38,41 +63,45 @@ def _trail_level(t):
     line = getattr(t, "path_lines", {}).get("bell_down")
     if not line:
         return None
-    for (x, z) in line:
-        if x >= STEP_TOP_X + 21:
-            lv = int(t.path_level[int(math.floor(z)) - L.Z0, int(math.floor(x)) - L.X0])
-            if lv > 0:
-                return lv
-    return None
+    x, z = line[0]
+    lv = int(t.path_level[int(math.floor(z)) - L.Z0, int(math.floor(x)) - L.X0])
+    return lv if lv > 0 else None
 
 
 def prepare(t):
     import sites
-    global STEPS
-    # The flight used to stop four blocks above the trail: it now runs down until its foot is level with the way
-    # that leads on (one stair per block of height, whatever the hill turns out to be).
+    global LAST
+    # the last flight runs down until its foot is level with the way that leads on
     level = _trail_level(t)
     if level is not None:
-        STEPS = max(10, min(26, G - level))
+        LAST = max(3, min(10, G - level - FLIGHT * (FLIGHTS - 1)))
     z0 = L.STEPS_Z
-    for x in range(STEP_TOP_X - 5, STEP_TOP_X + STEPS + 4):
-        for z in range(z0 - 3, z0 + 4):
+    # the hill takes the steps' line: under them exactly, eased into the slope over five blocks either side
+    for (x, kind, y) in route():
+        lvl = support(kind, y)
+        for z in range(z0 - 7, z0 + 8):
+            if not t.inb(x, z):
+                continue
             zi, xi = z - L.Z0, x - L.X0
-            if x < STEP_TOP_X:
-                lvl = G
-            elif x < STEP_TOP_X + STEPS:
-                lvl = step_y(x) - 1
-            else:
-                lvl = step_y(STEP_TOP_X + STEPS - 1) - 1
-            if abs(z - z0) <= 2:
+            if t.stream[zi, xi] or not t.land[zi, xi]:
+                continue                       # the spring and its brook north of the lower flights stay as they are
+            d = abs(z - z0)
+            if d <= 2:
                 t.H[zi, xi] = lvl
             else:
-                t.H[zi, xi] = int(round((int(t.H[zi, xi]) + lvl) / 2.0))
+                # eased towards the steps, with a block of unevenness either way so the contours wander
+                k = (d - 2) / 6.0
+                bump = (float(value(x, z, 3.5, 341)) - 0.5) * 2.6 * min(1.0, (d - 2) / 2.0)
+                t.H[zi, xi] = int(round(lvl * (1 - k) + int(t.H[zi, xi]) * k + bump))
+    for x in range(STEP_TOP_X - 5, STEP_TOP_X):
+        for z in range(z0 - 3, z0 + 4):
+            t.H[z - L.Z0, x - L.X0] = G
     # the church reaches further west than the knoll's flat top: level a terrace for it, eased into the slope
     sites.level_box(t, CX0 - 2, CZ0 - 2, DOOR_X + 1, CZ0 + 18, G, 4)
     sites.clear_disc(t, L.BELL[0] + 2, L.BELL[1], 14)
     sites.clear_box(t, CX0 - 3, CZ0 - 3, DOOR_X + 2, CZ0 + 19)
-    sites.clear_box(t, STEP_TOP_X - 2, z0 - 9, STEP_TOP_X + STEPS + 14, z0 + 9)
+    last = route()[-1][0]
+    sites.clear_box(t, STEP_TOP_X - 2, z0 - 9, last + 8, z0 + 9)
 
 
 def build(w, t):
@@ -87,8 +116,9 @@ def build(w, t):
     c.mark("oda", LX - 2, G + 1, LZ - 3, yaw=-45)
     # Tolly waits on the other side of the bell frame, turned to whoever wakes on the Landing
     c.mark("tolly", LX + 3, G + 1, LZ - 2, yaw=56)
+    foot = route()[-1]
     c.mark("steps_top", STEP_TOP_X - 1, G + 1, L.STEPS_Z)
-    c.mark("steps_foot", STEP_TOP_X + STEPS + 1, step_y(STEP_TOP_X + STEPS - 1), L.STEPS_Z)
+    c.mark("steps_foot", foot[0] - 1, foot[2] + 1, L.STEPS_Z)
 
 
 def _plaza(c, t):
@@ -150,41 +180,114 @@ def _ring_bell(c):
 
 
 def _steps(c, t):
+    """The Bell Steps (see the top of this file): treads, cheeks with a sloping coping, the landings and the foot."""
+    import decor
     z0 = L.STEPS_Z
-    for i in range(STEPS):
-        x = STEP_TOP_X + i
-        y = step_y(x)
+    steps = route()
+    for i, (x, kind, y) in enumerate(steps):
         for z in range(z0 - 1, z0 + 2):
-            m = STAIR_MATS[int(hash01(x, 0, z, 313) * 97) % len(STAIR_MATS)]
-            c.set(x, y, z, stair(m, "west"))
-            mix_set(c, x, y - 1, z, STONE)
+            if kind == "stair":
+                c.set(x, y, z, stair(TREAD[int(hash01(x, 0, z, 313) * 97) % len(TREAD)], "west"))
+                mix_set(c, x, y - 1, z, STONE)
+            elif kind == "landing":
+                c.set(x, y, z, "polished_andesite" if z == z0 else "stone_bricks")
+            else:
+                mix_set(c, x, y, z, PAVE)
+            c.column_down(x, y - 2 if kind == "stair" else y - 1, z, "stone", 8)
             for yy in range(y + 1, y + 5):
                 c.set(x, yy, z, "air")
-        # cheeks: a stone curb each side, stepping down with the flight
+        if kind == "foot":
+            continue
+        # the cheeks: a stone-brick wall each side, its coping one block over the treads and falling with them
+        nxt = steps[i + 1] if i + 1 < len(steps) else None
         for z in (z0 - 2, z0 + 2):
-            mix_set(c, x, y, z, STONE)
-            mix_set(c, x, y - 1, z, STONE)
-            c.column_down(x, y - 2, z, "cobblestone", 6)
-            for yy in range(y + 1, y + 4):
+            mix_set(c, x, y, z, CHEEK)
+            mix_set(c, x, y - 1, z, CHEEK)
+            c.column_down(x, y - 2, z, "cobblestone", 8)
+            for yy in range(y + 2, y + 5):
                 c.set(x, yy, z, "air")
-            if i % 4 == 1:
-                c.set(x, y + 1, z, "cobblestone_wall")
-                c.set(x, y + 2, z, "lantern[hanging=false]")
-            elif i % 2 == 0:
-                c.set(x, y + 1, z, "cobblestone_wall" if (x + z) % 3 else "mossy_cobblestone_wall")
-    # the foot: a small paved landing where the trail begins
-    fy = step_y(STEP_TOP_X + STEPS - 1) - 1
-    for x in range(STEP_TOP_X + STEPS, STEP_TOP_X + STEPS + 3):
-        for z in range(z0 - 2, z0 + 3):
-            mix_set(c, x, fy, z, PAVE)
-            for yy in range(fy + 1, fy + 5):
-                c.set(x, yy, z, "air")
-    lantern_post(c, STEP_TOP_X + STEPS + 1, fy + 1, z0 - 3, 3, "spruce")
-    # head of the steps: two pillars with lanterns
+            if kind == "stair" and nxt is not None and nxt[1] == "stair":
+                c.set(x, y + 1, z, stair("stone_brick", "west"))
+            elif kind == "stair":
+                c.set(x, y + 1, z, "stone_bricks")                   # the newel where a flight meets a landing
+                c.set(x, y + 2, z, "stone_brick_slab[type=bottom]")
+            else:
+                c.set(x, y + 1, z, "stone_brick_wall")
+    # the first landing opens south into a little balcony with a bench (the quarry and the island below it);
+    # Harbour Lamps beside the landings, and one at the foot where the trail takes over
+    landings = [(x, y) for (x, kind, y) in steps if kind == "landing" and (x - STEP_TOP_X) % (FLIGHT + LANDING) == FLIGHT]
+    for n, (x, y) in enumerate(landings):
+        decor.lamp(c.w, x, y + 1, z0 - 3, toward="south")
+        if n == 0:
+            _balcony(c, x, y, z0)
+        else:
+            decor.lamp(c.w, x + 1, y + 1, z0 + 3, toward="north")
+    fx, _, fy = steps[-1]
+    decor.lamp(c.w, fx, fy + 1, z0 + 3, toward="north")          # north of the foot: the trail turns south
+    # the head: a Harbour Lamp either side where the cheeks begin, nothing overhead
+    hx = STEP_TOP_X - 1
     for z in (z0 - 2, z0 + 2):
-        mix_set(c, STEP_TOP_X - 1, G + 1, z, STONE)
-        c.set(STEP_TOP_X - 1, G + 2, z, "stone_brick_wall")
-        c.set(STEP_TOP_X - 1, G + 3, z, "lantern[hanging=false]")
+        c.set(hx, G, z, "chiseled_stone_bricks")
+    decor.lamp(c.w, hx, G + 1, z0 - 2, toward="north")
+    decor.lamp(c.w, hx, G + 1, z0 + 2, toward="south")
+    _hillside(c, t, steps)
+
+
+def _balcony(c, x, y, z0):
+    """A bay off the south side of a landing (x, x + 1 at paving height y): paved, walled, a bench looking out."""
+    import decor
+    zs = range(z0 + 2, z0 + 5)
+    for bx in range(x - 1, x + 3):
+        for bz in range(z0 + 2, z0 + 6):
+            edge = bx in (x - 1, x + 2) or bz == z0 + 5
+            mix_set(c, bx, y, bz, CHEEK) if edge else c.set(bx, y, bz, "polished_andesite")
+            c.column_down(bx, y - 1, bz, "stone_bricks", 10)
+            for yy in range(y + 1, y + 4):
+                c.set(bx, yy, bz, "air")
+            if edge:
+                c.set(bx, y + 1, bz, "stone_brick_wall")
+    decor.add(c.w, "bench", x + 0.5, y + 1, z0 + 4, yaw=0)
+
+
+def _hillside(c, t, steps):
+    """The slope either side of the steps: rock, moss and grass in patches where it falls steeply, a few boulders
+    and bushes, so the hill no longer shows as grass terraces."""
+    z0 = L.STEPS_Z
+    x1, x2 = STEP_TOP_X - 1, steps[-1][0] + 4
+    for x in range(x1, x2 + 1):
+        for z in range(z0 - 9, z0 + 10):
+            if abs(z - z0) <= 3 or not t.inb(x, z) or t.path[z - L.Z0, x - L.X0]:
+                continue
+            y = t.h(x, z)
+            if c.name(x, y, z) not in ("grass_block", "dirt", "coarse_dirt"):
+                continue
+            fall = max(abs(y - t.h(x + dx, z + dz)) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if fall >= 2 or (fall == 1 and float(value(x, z, 4.0, 343)) > 0.6):
+                mix_set(c, x, y, z, ROCK)
+                if c.name(x, y, z) != "grass_block" and c.name(x, y - 1, z) in ("dirt", "grass_block"):
+                    c.set(x, y - 1, z, "stone")
+    # boulders and bushes, placed by hash on the slope (two blocks clear of any way and of the steps' cheeks)
+    for x in range(x1, x2 + 1, 2):
+        for z in range(z0 - 8, z0 + 9, 2):
+            if abs(z - z0) <= 4 or not t.inb(x, z):
+                continue
+            if any(t.inb(x + dx, z + dz) and t.path[z + dz - L.Z0, x + dx - L.X0]
+                   for dx in range(-2, 3) for dz in range(-2, 3)):
+                continue
+            r = float(hash01(x, 5, z, 331))
+            y = t.h(x, z)
+            if not c.is_air(x, y + 1, z) or c.name(x, y, z) in ("water",):
+                continue
+            if r < 0.10:
+                c.set(x, y + 1, z, "andesite" if r < 0.05 else "stone")
+                if r < 0.035 and c.is_air(x + 1, y + 1, z):
+                    c.set(x + 1, y + 1, z, "mossy_cobblestone")
+                if r < 0.02 and c.is_air(x, y + 2, z):
+                    c.set(x, y + 2, z, "andesite_slab[type=bottom]")
+            elif r < 0.17:
+                c.set(x, y + 1, z, "azalea_leaves[persistent=true]" if r < 0.135 else "flowering_azalea_leaves[persistent=true]")
+            elif r < 0.26:
+                c.set(x, y + 1, z, ("fern", "short_grass", "lily_of_the_valley", "cornflower")[int(r * 1000) % 4])
 
 
 def _yard(c, t):

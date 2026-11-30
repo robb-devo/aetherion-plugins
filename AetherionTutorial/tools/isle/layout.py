@@ -54,7 +54,7 @@ SCARP_RISE = 8.0
 
 # Ways. kind: trail (earth, 3 wide), road (cobble, 3 wide), lane (earth, 2 wide). Points are centre lines.
 PATHS = [
-    ("bell_down", "trail", [(-28, -50), (-23, -51), (-17, -54), (-10, -58), (-1, -61), (9, -62)]),
+    ("bell_down", "trail", [(-21, -50), (-17, -54), (-10, -58), (-1, -61), (9, -62)]),
     ("to_falls", "trail", [(16, -52), (13, -46), (10, -41), (9, -38)]),
     ("falls_west", "trail", [(1, -37), (-3, -36), (-7, -34), (-8, -33)]),
     ("to_quarry", "trail", [(-8, -23), (-11, -20), (-14, -18), (-17, -17)]),
@@ -70,10 +70,8 @@ PATHS = [
     ("to_mill", "lane", [(-8, 46), (-9, 42), (-9, 36), (-8, 32), (-4, 30)]),      # round to the foot of its steps
 ]
 
-# The Bell Steps: a straight stone flight from the summit down east to the plateau (see sites.py).
+# The Bell Steps: three stone flights from the summit down east to the plateau (see site_bell.py).
 STEPS_Z = -50
-STEPS_X_TOP = -50       # first stair block (the summit pad ends at x = -51)
-STEPS_FLIGHTS = 3       # flights of seven steps with a two-block landing between them
 
 # The ways the lessons follow, in order. They get lantern posts; side ways (lighthouse, farm, mill) do not.
 ROUTE = ["bell_down", "to_falls", "falls_west", "to_quarry", "to_forge", "forge_village", "village_west", "to_farms",
@@ -91,7 +89,7 @@ PET_MEADOW = (-26, 43)
 # places where a lesson happens, bridges, stairs). The plugin draws a glowing trail along it and points its arrow
 # along it, so nobody has to read a word to find the next teacher.
 TRAIL = [
-    (-50, -50), (-46, -50), (-29, -50),                 # the Landing, down the Bell Steps
+    (-50, -50), (-46, -50), (-22, -50),                 # the Landing, through the lychgate, down the Bell Steps
     "bell_down",
     (15, -61), (21, -61), (22, -57),                    # Burr's camp: Burr, his workbench
     "to_falls",
