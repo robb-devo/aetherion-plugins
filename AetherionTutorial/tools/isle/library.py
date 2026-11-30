@@ -101,19 +101,61 @@ def lighthouse():
 # --------------------------------------------------------------------------------------------- the downs
 MILL_FILE = "windmill/mrbirdy-windmill-medieval.nbt"
 MILL_SHA = "64b316a991f925e5ad5d55258b24697ee9fe7dd8cb2542ab4c9535f314cf6835"
-MILL_DOOR = (9, 3, 11)          # the door (lower half), facing west over the steps
-MILL_PORCH = (7, 3, 11)         # the top of the steps before it, where the miller stands
+MILL_DOOR = (9, 3, 11)          # the door (lower half), facing west onto the landing
+MILL_PORCH = (6, 3, 12)         # the landing beside the door, where the miller stands looking down the steps
+MILL_STEPS = (6, 0, 6)          # the foot of the steps (they climb south from here to the landing, x 6..7)
 
 
 def windmill():
     """MrBirdy's Windmill Medieval ("an empty shell that you're free to use"): a stone foot on a cobbled plinth,
-    a timber body, four sails facing south (+z), steps up to the door on the west; hay and barrels round its foot.
+    a timber body, four sails facing south (+z), on the west a flight of steps climbing south to a landing before
+    the door; hay and barrels round its foot.
     Its lowest layer stands on the ground. Used as drawn."""
     return builds.load(builds.file(MILL_FILE, MILL_SHA)).trim()
+
+
+# ------------------------------------------------------------------------------------------------ the quarry
+CRANE_FILE = "crane/itzz-aspect-mini-medieval-assets.schem"
+CRANE_SHA = "224e22c6cb13e22173ed9f3297d4c24e3d2fe5c06c219c410894786ad0995f95"
+CRANE_BOX = (11, 0, 0, 17, 12, 16)  # in the pack: the dockside crane (the stall and the hay wagon stand at low x)
+CRANE_MAST = (2, 5)                 # (after the cut) the mast's column; the stepped base round it is z 3..7
+
+
+def crane():
+    """Itzz_Aspect's dockside crane from the Mini Medieval Assets pack ("use these assets on your private or public
+    server", credit appreciated): a timber jib on a stepped stone base, a stone counterweight behind, a pallet of
+    barrels and chests on the chain. Cut out of the pack, used as drawn; the jib reaches +z."""
+    b = builds.load(builds.file(CRANE_FILE, CRANE_SHA))
+    b.crop(*CRANE_BOX)
+    return b.trim()
+
+
+# ------------------------------------------------------------------------------------------- Burr's camp
+DANNYPAN_FILE = "stall/dannypan-traders-and-travellers.zip"
+DANNYPAN_SHA = "882da5d332cae1d5530f9e8f8b2baa7e37e034b0c019e27681bfd4b21fce8451"
+DANNYPAN_DIR = "Traders & Travellers - Dannypan - Updated Blueprints/"
+
+
+def tent():
+    """Dannypan's white medium tent, open at both ends (Traders & Travellers pack: "You can use them in public,
+    private or paid-for commission projects. Just give credit when due."). Its lowest layer is the ground it stands
+    on (grass, podzol, coarse dirt); the ridge runs along x, the open ends face -x and +x."""
+    return builds.load(builds.file(DANNYPAN_FILE, DANNYPAN_SHA),
+                       DANNYPAN_DIR + "Tents/Schematic/White/tent_medium_1_open.schem").trim()
+
+
+def log_wagon():
+    """Dannypan's large uncovered wagon with a load of oak logs (same pack and licence), the shafts to +x. Its
+    lowest layer is the wheels' feet, standing on the ground."""
+    return builds.load(builds.file(DANNYPAN_FILE, DANNYPAN_SHA),
+                       DANNYPAN_DIR + "Trader Wagons/Schematic/large_wagon_logs_uncovered.schem").trim()
 
 
 RECIPES = {
     "church": church,
     "lighthouse": lighthouse,
     "windmill": windmill,
+    "crane": crane,
+    "tent": tent,
+    "log_wagon": log_wagon,
 }

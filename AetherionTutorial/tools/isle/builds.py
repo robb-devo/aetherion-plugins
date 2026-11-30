@@ -283,8 +283,16 @@ def _load_structure(root):
     return arr, pal, bes, dv
 
 
-def load(path):
-    _, root = nbt.read(path)
+def load(path, member=None):
+    """A schematic (.schem, .litematic or structure .nbt); member: the file inside the zip at path, for packs that
+    hold many builds."""
+    if member is not None:
+        import zipfile
+        with zipfile.ZipFile(path) as z:
+            _, root = nbt.read(z.read(member))
+        path = member
+    else:
+        _, root = nbt.read(path)
     keys = set(root.v)
     if "Regions" in keys:
         arr, pal, bes, dv = _load_litematic(root)

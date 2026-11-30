@@ -67,7 +67,7 @@ PATHS = [
     ("to_light", "lane", [(60, 28), (66, 12), (78, 0), (92, -9), (106, -17), (114, -21)]),
     ("village_west", "lane", [(28, 47), (23, 47), (17, 47)]),
     ("to_farms", "lane", [(9, 47), (-4, 47), (-18, 46), (-28, 49), (-30, 54)]),
-    ("to_mill", "lane", [(-8, 46), (-9, 42), (-8, 37)]),
+    ("to_mill", "lane", [(-8, 46), (-9, 42), (-9, 36), (-8, 32), (-4, 30)]),      # round to the foot of its steps
 ]
 
 # The Bell Steps: a straight stone flight from the summit down east to the plateau (see sites.py).

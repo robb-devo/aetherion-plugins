@@ -1,13 +1,15 @@
 """Burr's Clearing: a charcoal burner's camp in the north wood.
 
 After the real thing: a Kohlenmeiler (billets stood on end round a central shaft, covered with turf and earth,
-smoking from the crown), a second one half built, the burner's low hut (Koete), stacked cordwood, a heap of
-finished charcoal, water close by. Here the first tree is felled and the first tool made.
+smoking from the crown), a second one half built, stacked cordwood, a heap of finished charcoal, water close by.
+Burr sleeps in Dannypan's white canvas tent, and Dannypan's log wagon stands loaded by the way in (both from the
+Traders & Travellers pack, library.py; until 2026-11-30 a self-made Koete hut and a birch pile stood there).
+Here the first tree is felled and the first tool made.
 """
 import math
 
 import layout as L
-from build import Canvas, Mix, RoofMat, gable_roof, mix_set, stair, slab, lantern_post, log_pile, disc
+from build import Canvas, Mix, mix_set, slab, lantern_post, log_pile, disc
 from noise import hash01
 
 G = L.BURR_Y
@@ -17,10 +19,11 @@ EARTH = Mix([("coarse_dirt", 4), ("rooted_dirt", 2), ("dirt", 2), ("podzol", 1.5
             scale=2.0, seed=501)
 YARD = Mix([("coarse_dirt", 3), ("podzol", 1.5), ("dirt_path", 2.5), ("grass_block", 3), ("gravel", 0.8)],
            scale=3.0, seed=503)
-HUT_ROOF = RoofMat("spruce", "dark_oak", 0.3, ridge="dark_oak", seed=505)
 
 KILN_A = (31, -67)
-KILN_B = (17, -71)
+KILN_B = (22, -75)         # behind the tent and the fire
+TENT_X0, TENT_Z0 = 7, -72  # the tent's min corner: x 7..17, z -72..-64, its open east end towards the fire
+WAGON_X0, WAGON_Z0 = 5, -59  # the wagon's min corner: x 5..14, z -59..-53, south of where the way comes in
 FIRE = (22, -62)
 BENCH = (22, -55)          # the crafting table under its shelter
 TREES = [(39, -58), (37, -50), (29, -49)]
@@ -31,7 +34,10 @@ def prepare(t):
     sites.clear_disc(t, CX, CZ, 17)
     for (x, z) in TREES:
         sites.clear_disc(t, x, z, 6)
-    sites.level_box(t, 9, -67, 15, -59, G, 2)
+    sites.level_box(t, TENT_X0 - 1, TENT_Z0 - 1, TENT_X0 + 11, TENT_Z0 + 9, G, 2)
+    sites.clear_box(t, TENT_X0 - 2, TENT_Z0 - 2, TENT_X0 + 12, TENT_Z0 + 10)
+    sites.level_box(t, WAGON_X0 - 1, WAGON_Z0 - 1, WAGON_X0 + 10, WAGON_Z0 + 7, G, 2)
+    sites.clear_box(t, WAGON_X0 - 2, WAGON_Z0 - 2, WAGON_X0 + 11, WAGON_Z0 + 8)
     sites.level_box(t, KILN_A[0] - 4, KILN_A[1] - 4, KILN_A[0] + 4, KILN_A[1] + 4, G, 2)
     sites.level_box(t, KILN_B[0] - 4, KILN_B[1] - 4, KILN_B[0] + 4, KILN_B[1] + 4, G, 2)
 
@@ -41,7 +47,8 @@ def build(w, t):
     _ground(c, t)
     _kiln(c, *KILN_A)
     _kiln_half(c, *KILN_B)
-    _hut(c)
+    _tent(c)
+    _wagon(c)
     _shelter(c)
     _fire(c)
     _stores(c)
@@ -121,28 +128,22 @@ def _kiln_half(c, cx, cz):
     log_pile(c, cx + 5, G + 1, cz - 1, length=3, layers=2, axis="z", wood="oak")
 
 
-def _hut(c):
-    """The Koete: a roof standing on the ground, open to the fire."""
-    x1, x2 = 10, 14
-    z1, z2 = -66, -60
-    y = G + 1
+def _tent(c):
+    """Burr's tent: its own ground layer takes the place of the clearing's top layer."""
+    import builds
+    import library
+    builds.paste(c.w, library.get("tent"), TENT_X0, G, TENT_Z0, rot=0, air=False)
 
-    def gable(x, yy, z):
-        return "spruce_planks" if x == x1 else None
 
-    gable_roof(c, x1, z1, x2, z2, y, HUT_ROOF, ridge_axis="x", overhang=0, gable_fill=gable)
-    for x in range(x1, x2 + 1):
-        for z in range(z1 + 1, z2):
-            c.set(x, G, z, "coarse_dirt" if (x + z) % 3 else "podzol")
-    # the open east end: a frame of poles
-    mid = (z1 + z2) // 2
-    c.set(x2, y + 3, mid, "spruce_fence")
-    # inside: a straw bed, a chest, a lamp
-    c.set(x1 + 1, y, mid - 1, "hay_block[axis=x]")
-    c.set(x1 + 2, y, mid - 1, "hay_block[axis=x]")
-    c.set(x1 + 1, y, mid + 1, "barrel[facing=up]")
-    c.set(x1 + 1, y + 2, mid, "lantern[hanging=true]")
-    c.set(x1 + 1, y + 3, mid, "spruce_planks")
+def _wagon(c):
+    """The log wagon, loaded, its shafts to the east."""
+    import builds
+    import library
+    builds.paste(c.w, library.get("log_wagon"), WAGON_X0, G + 1, WAGON_Z0, rot=0, air=False)
+    for x in range(WAGON_X0, WAGON_X0 + 10):
+        for z in range(WAGON_Z0, WAGON_Z0 + 7):
+            if c.name(x, G, z) == "grass_block":
+                c.set(x, G, z, "coarse_dirt" if (x * 7 + z * 3) % 4 == 0 else "dirt_path")
 
 
 def _shelter(c):
@@ -184,7 +185,6 @@ def _stores(c):
     y = G + 1
     c.set(27, y, -58, "oak_log[axis=y]")                          # the chopping block
     log_pile(c, 30, y, -56, length=5, layers=2, axis="x", wood="oak")
-    log_pile(c, 11, y, -57, length=4, layers=2, axis="z", wood="birch")
     # finished charcoal: a dark heap, sacks and baskets
     for (x, z) in disc(36, -63, 1.7):
         c.set(x, y, z, "black_concrete_powder")

@@ -2,8 +2,10 @@
 
 Real stone lives only here (the server lets players break STONE and ores anywhere, and grows them back), so
 the quarry is where mining is learnt: fresh grey stone on every bench, a coal seam along the north face, a
-little copper, and an iron vein that the first pickaxe cannot bite. A treadwheel crane after the medieval
-Tretkran stands at the rim, the masons' lodge (Bauhuette) beside the way in.
+little copper, and an iron vein that the first pickaxe cannot bite. Itzz_Aspect's timber jib crane (library.py)
+stands in a notch cut into the north-east rim and reaches south out over the pit, seen side-on from the way in
+and from the falls stair; the masons' lodge (Bauhuette) stands beside the way in. (A self-made treadwheel crane
+stood on the floor until 2026-11-30.)
 """
 import math
 
@@ -16,12 +18,33 @@ from noise import hash01, value
 QX, QZ = L.QUARRY
 G = L.QUARRY_Y
 ROOF = RoofMat("spruce", "dark_oak", 0.25, ridge="dark_oak", seed=701)
+CRANE_ROT = 0                       # the jib reaches south, out over the pit
+CRANE_X0, CRANE_Z0 = -21, -42       # min corner: the base x -21..-17, z -39..-35, the mast at (-19, -37)
+CRANE_Y = 79                        # the rim: the base's lowest layer sits in its top layer
 
 
 def prepare(t):
     import sites
     sites.clear_disc(t, QX, QZ, 24)
     sites.level_box(t, -21, -9, -12, -4, G, 2)           # the lodge stands on the apron south-east of the floor
+    _crane_notch(t)
+
+
+def _crane_notch(t):
+    """The crane's pad: the rim cut back into the slope behind it (lowered only, never raised, so the benches
+    below keep their shape), its sides easing up two blocks a step; no tree in the crane's way."""
+    import sites
+    x1, z1, x2, z2 = CRANE_X0 - 1, CRANE_Z0 + 2, CRANE_X0 + 5, CRANE_Z0 + 7
+    for z in range(z1 - 3, z2 + 1):
+        for x in range(x1 - 3, x2 + 4):
+            if not t.inb(x, z):
+                continue
+            zi, xi = z - L.Z0, x - L.X0
+            d = max(x1 - x, 0, x - x2, z1 - z, 0)
+            top = CRANE_Y + 2 * d
+            if t.land[zi, xi] and int(t.H[zi, xi]) > top:
+                t.H[zi, xi] = top
+    sites.clear_box(t, CRANE_X0 - 2, CRANE_Z0 - 2, CRANE_X0 + 6, CRANE_Z0 + 17)
 
 
 def build(w, t):
@@ -113,37 +136,15 @@ def _seams(c, t):
 
 
 def _crane(c):
-    """Treadwheel crane: a man-high wheel between two trestles, a boom over the floor, a block on the rope."""
-    ax, az = -21, -13                        # the wheel's centre column, on the south-east of the floor
-    y0 = G + 1
-    cy = y0 + 2                              # axle height
-    # trestles either side of the wheel
-    for z in (az - 1, az + 1):
-        for yy in range(y0, cy + 2):
-            c.set(ax, yy, z, "stripped_spruce_log[axis=y]")
-        c.set(ax - 1, y0, z, stair("spruce", "east"))
-        c.set(ax + 1, y0, z, stair("spruce", "west"))
-    c.set(ax, cy, az - 1, "stripped_spruce_log[axis=z]")
-    c.set(ax, cy, az + 1, "stripped_spruce_log[axis=z]")
-    c.set(ax, cy + 2, az, "stripped_spruce_log[axis=z]")
-    # the wheel, in the x-y plane between the trestles
-    ring = [(-2, -1), (-2, 0), (-2, 1), (2, -1), (2, 0), (2, 1), (-1, -2), (0, -2), (1, -2), (-1, 2), (0, 2), (1, 2)]
-    for (dx, dy) in ring:
-        c.set(ax + dx, cy + dy, az, "spruce_planks")
-    for (dx, dy, st) in ((-1, -1, None), (1, -1, None), (-1, 1, None), (1, 1, None)):
-        c.set(ax + dx, cy + dy, az, "spruce_fence")
-    c.set(ax, cy, az, "stripped_spruce_log[axis=z]")
-    for (dx, dy) in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-        c.set(ax + dx, cy + dy, az, "spruce_fence")
-    # the boom: up and out over the floor to the north-west, a chain and a dressed block
-    bx, by = ax, cy + 2
-    for k in range(1, 6):
-        c.set(ax - k, by + (k + 1) // 2, az, "stripped_spruce_log[axis=x]")
-    tipx, tipy = ax - 5, by + 3
-    for yy in range(tipy - 1, tipy - 5, -1):
-        c.set(tipx, yy, az, "chain[axis=y]")
-    c.set(tipx, tipy - 5, az, "smooth_stone")
-    c.mark("crane_block", tipx, tipy - 5, az)
+    """Itzz_Aspect's jib crane on the west rim: the counterweight over the slope behind, the pallet out over the
+    benches."""
+    import builds
+    import library
+    b = library.get("crane")
+    box = builds.paste(c.w, b, CRANE_X0, CRANE_Y, CRANE_Z0, rot=CRANE_ROT, air=False)
+    builds.ground_under(c.w, box, fill="stone_bricks")
+    mx, mz = builds._local_to_world(b, CRANE_ROT, *library.CRANE_MAST)
+    c.mark("crane", CRANE_X0 + mx, CRANE_Y + 1, CRANE_Z0 + mz)
 
 
 def _lodge(c):

@@ -215,4 +215,4 @@ def _mill(c):
     dx, dy, dz = library.MILL_DOOR
     px, py, pz = library.MILL_PORCH
     c.mark("mill_door", MILL_X0 + dx, MILL_G + 1 + dy, MILL_Z0 + dz)
-    c.mark("miller", MILL_X0 + px, MILL_G + 1 + py, MILL_Z0 + pz, yaw=90)
+    c.mark("miller", MILL_X0 + px, MILL_G + 1 + py, MILL_Z0 + pz, yaw=180)       # looks down the steps (north)

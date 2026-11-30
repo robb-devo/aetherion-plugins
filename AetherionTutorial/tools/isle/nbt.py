@@ -156,10 +156,10 @@ def _read(buf, pos, t):
 
 
 def read(path):
-    """A whole NBT file (gzip, zlib or raw): (root name, root Tag)."""
+    """A whole NBT file (gzip, zlib or raw), or its bytes: (root name, root Tag)."""
     import gzip
     import zlib
-    raw = open(path, "rb").read()
+    raw = bytes(path) if isinstance(path, (bytes, bytearray)) else open(path, "rb").read()
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
     elif raw[:1] == b"\x78":
