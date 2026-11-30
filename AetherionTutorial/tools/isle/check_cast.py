@@ -24,7 +24,8 @@ CAST = ["tolly", "oda", "burr", "grett", "ansel", "hilde", "captain", "baker", "
 
 SEE_THROUGH = {"air", "short_grass", "tall_grass", "fern", "large_fern", "dandelion", "poppy", "cornflower",
                "oxeye_daisy", "azure_bluet", "allium", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
-               "lily_of_the_valley", "blue_orchid", "pink_petals", "moss_carpet", "torch", "wall_torch", "water"}
+               "lily_of_the_valley", "blue_orchid", "pink_petals", "moss_carpet", "torch", "wall_torch", "water",
+               "light"}
 LOW = {"dirt_path", "farmland"}
 NATURAL = {"grass_block", "dirt", "coarse_dirt", "podzol", "sand", "gravel", "dirt_path", "moss_block", "rooted_dirt",
            "stone", "cobblestone", "andesite", "mossy_cobblestone", "packed_mud", "mud"}
@@ -33,7 +34,7 @@ NATURAL = {"grass_block", "dirt", "coarse_dirt", "podzol", "sand", "gravel", "di
 WILD = [
     ("wild_rabbit_1", -6, 41, 4.5), ("wild_rabbit_2", -24, 36, 4.5),          # the Downs about the fold
     ("wild_farm_rabbit_1", -24, 62, 4.0),                                     # by the barn
-    ("wild_squirrel_1", 31, -56, 4.0), ("wild_squirrel_2", 14, -68, 4.0),     # Burr's wood
+    ("wild_squirrel_1", 31, -56, 4.0), ("wild_squirrel_2", 12, -79, 4.0),     # Burr's wood
     ("wild_frog_1", 18, 38, 2.5),                                             # the stream above the village
     ("wild_butterfly_1", 40, 49, 4.0),                                        # the village green
     ("wild_bee_1", -37, 60, 3.0),                                             # the hives at the farmhouse

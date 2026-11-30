@@ -1,42 +1,65 @@
-"""The fall: a plank bridge over the stream above it, the Overlook on the cliff edge (the first full view of the
-lower island: village, harbour, ferry), and a stone stair down the escarpment to the pool."""
+"""The fall: the Fall Bridge right above its lip, the Overlook beside it on the edge of the escarpment (the first full
+view of the lower island: village, harbour, ferry), and a stone stair from the Overlook down towards the quarry.
+
+The trail runs over all three in one go: over the bridge (the water drops away just south of its rail), straight on
+over the Overlook's deck while the view opens to the south, onto the stair's landing and down. The part of the deck
+that hangs over the edge stands on short posts on a spur of rock. (Until 2026-11-30 a
+slab bridge crossed the stream nine blocks upstream, a small deck hung over the edge off the way, and a narrow cut led
+down beside it.) The timber of the bridge and the deck, the stone of the stair: see bridges.py.
+"""
 import layout as L
-from build import Canvas, Mix, mix_set, stair, slab, lantern_post, bench
-from noise import hash01
+import bridges
+from build import Canvas, stair
 
-BRIDGE_Z = -38
-STAIR_X = (-9, -8)
-STAIR_TOP_Z = -32
-STAIR_TOP_Y = 78
+# the bridge spans the stream on the last cells before the lip (x 1..3); sills on the banks, steps beyond them
+BRIDGE = bridges.Timber("falls", "x", -30, (-1, 5), deck=80, lamps=("b-",), flush=("a",))   # a: onto the Overlook
+LOOK = (-6, -31, -2, -25)         # the Overlook's deck: x1, z1, x2, z2 (its south part hangs over the edge)
+LOOK_Y = 79                       # its blocks; the north part lies on the plateau, level with the ground round it
+LANDING = (-11, -31, -7, -30)     # the stone landing at the head of the stair, level with the deck
+STAIR = bridges.Frame("z", -9)    # the stair runs south down the slope, three wide (x -10..-8)
+STAIR_TOP_Z = -29
 STAIR_N = 8
-DECK_X = (-5, -2)
-
-STONE = Mix([("cobblestone", 4), ("andesite", 3), ("mossy_cobblestone", 1.5), ("stone_bricks", 1.5)], scale=2.5, seed=601)
-STAIRS = ["cobblestone", "andesite", "mossy_cobblestone", "cobblestone", "stone_brick"]
+VIEW = (30.0, 92.0)               # what the Overlook looks at: the harbour (and the ferry)
 
 
-def stair_y(z):
-    return STAIR_TOP_Y - (z - STAIR_TOP_Z)
+def stair_cells():
+    """[(z, y)] of the stair, from the top: the first stair is level with the landing, each next one a block lower."""
+    return [(STAIR_TOP_Z + i, LOOK_Y - i) for i in range(STAIR_N)]
 
 
 def prepare(t):
     import sites
-    for z in range(STAIR_TOP_Z - 1, STAIR_TOP_Z + STAIR_N + 3):
-        for x in range(STAIR_X[0] - 1, STAIR_X[1] + 2):
+    bridges.prepare_timber(t, BRIDGE)
+    H = t.H
+    # the Overlook: where the plateau reaches under the deck it lies one lower; over the edge the deck hangs free
+    x1, z1, x2, z2 = LOOK
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
             zi, xi = z - L.Z0, x - L.X0
-            if z < STAIR_TOP_Z:
-                lvl = STAIR_TOP_Y
-            elif z < STAIR_TOP_Z + STAIR_N:
-                lvl = stair_y(z) - 1
-            else:
-                lvl = stair_y(STAIR_TOP_Z + STAIR_N - 1) - 1
-            if STAIR_X[0] <= x <= STAIR_X[1]:
-                t.H[zi, xi] = lvl
-            else:
-                t.H[zi, xi] = max(int(t.H[zi, xi]), lvl + 1) if z >= STAIR_TOP_Z else int(t.H[zi, xi])
-    sites.clear_box(t, -12, -40, 12, -18, 2)
+            if H[zi, xi] >= LOOK_Y - 1:
+                H[zi, xi] = LOOK_Y - 1
+    # a rock spur under the part that hangs over the edge: the deck stands on short posts on it, not on stilts
+    # down the whole scarp
+    for x in range(x1 - 1, x2 + 2):
+        for z in range(z1, z2 + 2):
+            zi, xi = z - L.Z0, x - L.X0
+            if H[zi, xi] >= LOOK_Y - 3:
+                continue
+            top = LOOK_Y - 3 - 2 * max(0, z - z2) - (1 if x in (x1 - 1, x2 + 1) else 0)
+            H[zi, xi] = max(int(H[zi, xi]), top)
+    # the landing, and the ground one under every tread and cheek of the stair
+    lx1, lz1, lx2, lz2 = LANDING
+    for x in range(lx1, lx2 + 1):
+        for z in range(lz1, lz2 + 1):
+            H[z - L.Z0, x - L.X0] = LOOK_Y - 1
+    for (z, y) in stair_cells():
+        for v in range(-2, 3):
+            x, _ = STAIR.xz(z, v)
+            H[z - L.Z0, x - L.X0] = y - 1
+    sites.clear_box(t, -13, -35, 8, -19, 1)
     # the Overlook looks down the island to the harbour: no tree may stand in that line
-    ox, oz, hx, hz = -3.0, -26.0, 30.0, 92.0
+    ox, oz = (x1 + x2) / 2.0, float(z2)
+    hx, hz = VIEW
     for k in range(0, 75):
         f = k / 118.0
         sites.clear_disc(t, ox + (hx - ox) * f, oz + (hz - oz) * f, 4.5 + k * 0.03)
@@ -44,89 +67,77 @@ def prepare(t):
 
 def build(w, t):
     c = Canvas(w, 0, 0, 0)
-    _bridge(c, t)
-    _stair(c, t)
+    bridges.build_timber(c, t, BRIDGE)
     _overlook(c, t)
-
-
-def _bridge(c, t):
-    row = t.stream[BRIDGE_Z - L.Z0]
-    xs = [x for x in range(-4, 14) if row[x - L.X0]]
-    if not xs:
-        return
-    x1, x2 = min(xs) - 1, max(xs) + 1
-    lvl = int(t.water[BRIDGE_Z - L.Z0, xs[0] - L.X0])
-    y = lvl + 1
-    for x in range(x1, x2 + 1):
-        for z in (BRIDGE_Z, BRIDGE_Z + 1):
-            c.set(x, y, z, slab("spruce") if (x + z) % 4 else slab("dark_oak"))
-    for x in (x1, x2):
-        for z in (BRIDGE_Z - 1, BRIDGE_Z + 2):
-            c.set(x, y, z, "spruce_fence")
-            c.set(x, y + 1, z, "spruce_fence")
-    for x in range(x1 + 1, x2):
-        c.set(x, y + 1, BRIDGE_Z - 1, "spruce_fence")
-        c.set(x, y, BRIDGE_Z - 1, "spruce_fence")
-    c.set(x1, y + 2, BRIDGE_Z - 1, "lantern[hanging=false]")
-    c.mark("bridge_falls", (x1 + x2) // 2, y, BRIDGE_Z)
-
-
-def _stair(c, t):
-    for i in range(STAIR_N):
-        z = STAIR_TOP_Z + i
-        y = stair_y(z)
-        for x in range(STAIR_X[0], STAIR_X[1] + 1):
-            m = STAIRS[int(hash01(x, 2, z, 603) * 97) % len(STAIRS)]
-            c.set(x, y, z, stair(m, "north"))
-            mix_set(c, x, y - 1, z, STONE)
-            c.column_down(x, y - 2, z, "cobblestone", 10)
-            for yy in range(y + 1, y + 5):
-                c.set(x, yy, z, "air")
-        for x in (STAIR_X[0] - 1, STAIR_X[1] + 1):
-            # cheeks: only where the ground does not already stand higher
-            if c.is_air(x, y + 1, z):
-                if c.is_air(x, y, z):
-                    mix_set(c, x, y, z, STONE)
-                    c.column_down(x, y - 1, z, "cobblestone", 10)
-                if i % 3 == 1:
-                    c.set(x, y + 1, z, "cobblestone_wall")
-    top_y = STAIR_TOP_Y + 1
-    lantern_post(c, STAIR_X[1] + 2, top_y, STAIR_TOP_Z - 1, 3, "spruce")
-    foot_z = STAIR_TOP_Z + STAIR_N
-    lantern_post(c, STAIR_X[0] - 1, stair_y(foot_z - 1), foot_z + 1, 3, "spruce")
-    c.mark("falls_stair_top", STAIR_X[0], top_y, STAIR_TOP_Z - 1)
-    c.mark("falls_stair_foot", STAIR_X[0], stair_y(foot_z - 1), foot_z)
+    _stair(c, t)
 
 
 def _overlook(c, t):
-    """A timber deck that hangs out over the cliff beside the fall."""
-    x1, x2 = DECK_X
-    # find the edge: the first row south of which the ground has dropped
-    edge = None
-    for z in range(-34, -22):
-        if t.h((x1 + x2) // 2, z) < STAIR_TOP_Y - 3:
-            edge = z
-            break
-    if edge is None:
-        return
-    y = STAIR_TOP_Y
-    z1, z2 = edge - 3, edge + 1
+    """A timber deck on the edge: planks framed by stripped logs, posts with knee braces under the part that hangs
+    free, a rail round it except towards the way, a bench and a telescope turned to the harbour, a Harbour Lamp."""
+    import decor
+    x1, z1, x2, z2 = LOOK
+    y = LOOK_Y
+    free = [z for z in range(z1, z2 + 1) if any(t.h(x, z) < y - 1 for x in range(x1, x2 + 1))]
+    edge = min(free) if free else z2
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
-            c.set(x, y, z, "spruce_planks" if (x + z) % 3 else "dark_oak_planks")
+            if z == z2:
+                c.set(x, y, z, "stripped_spruce_log[axis=x]")
+            elif x in (x1, x2) and z >= edge:
+                c.set(x, y, z, "stripped_spruce_log[axis=z]")
+            else:
+                r = float(__import__("noise").hash01(x, 4, z, 611))
+                c.set(x, y, z, "dark_oak_planks" if r < 0.18 else "spruce_planks")
             for yy in range(y + 1, y + 4):
                 c.set(x, yy, z, "air")
-    # braces under the part that hangs free
-    for x in (x1, x2):
-        c.set(x, y - 1, edge, "spruce_fence")
-        c.set(x, y - 1, edge + 1, stair("spruce", "north", top=True))
-        c.set(x, y - 2, edge, "spruce_fence")
-    # rail on three sides, a seat, a lamp
-    for x in range(x1, x2 + 1):
-        c.set(x, y + 1, z2, "spruce_fence")
-    for z in range(edge - 1, z2 + 1):
-        c.set(x1, y + 1, z, "spruce_fence")
-        c.set(x2, y + 1, z, "spruce_fence")
-    bench(c, x1 + 1, y + 1, z1, facing="south", wood="spruce", length=2)
-    c.set(x2, y + 2, z2, "lantern[hanging=false]")
-    c.mark("overlook", (x1 + x2) // 2, y + 1, edge - 1, yaw=-20)
+    # the spur under it is bare rock: no cobble patch or pale band that would read as masonry next to the timber
+    for x in range(x1 - 1, x2 + 2):
+        for z in range(z2 - 3, z2 + 3):
+            for yy in range(y - 12, y):
+                if c.name(x, yy, z) in ("cobblestone", "diorite", "calcite"):
+                    r = float(__import__("noise").hash01(x, yy, z, 613))
+                    c.set(x, yy, z, "andesite" if r < 0.62 else ("tuff" if r < 0.86 else "mossy_cobblestone"))
+    # posts down to the ground under the outer edge, a knee brace either side of each
+    mid = (x1 + x2) // 2
+    for px in (x1, mid, x2):
+        c.column_down(px, y - 1, z2, "stripped_spruce_log[axis=y]", 12)
+        for dx, toward in ((1, "west"), (-1, "east")):
+            if x1 <= px + dx <= x2 and c.is_air(px + dx, y - 1, z2):
+                c.set(px + dx, y - 1, z2, stair("spruce", toward, top=True))
+        if c.is_air(px, y - 1, z2 - 1):
+            c.set(px, y - 1, z2 - 1, stair("spruce", "south", top=True))
+    # the rail: along the outer edge and down both sides as far as the deck hangs free; posts at its corners and ends
+    rail = [(x, z2) for x in range(x1, x2 + 1)] + [(x, z) for x in (x1, x2) for z in range(edge, z2)]
+    for (x, z) in rail:
+        corner = (x in (x1, x2) and z in (edge, z2))
+        c.set(x, y + 1, z, "stripped_spruce_log[axis=y]" if corner else "spruce_fence")
+    # a bench looking out, a telescope at the rail turned to the harbour, a lamp on the corner post by the stair
+    decor.add(c.w, "bench", mid - 0.5, y + 1, z2 - 2, yaw=0)
+    hx, hz = VIEW
+    tx, tz = x2 - 1, z2 - 1
+    decor.add(c.w, "telescope", tx, y + 1, tz, yaw=decor.yaw_toward(hx - tx, hz - tz, "front"))
+    decor.lamp(c.w, x1, y + 2, z2, toward=(1, -1))
+    c.mark("overlook", mid, y + 1, z2 - 2, yaw=decor.yaw_toward(hx - mid, hz - z2, "front"))
+
+
+def _stair(c, t):
+    """The stone landing at the Overlook's level and the stair down from it (bridges.flight), newels at its head."""
+    import bridges as B
+    lx1, lz1, lx2, lz2 = LANDING
+    for x in range(lx1, lx2 + 1):
+        for z in range(lz1, lz2 + 1):
+            B.mix_set(c, x, LOOK_Y, z, B.DECK)
+            for yy in range(LOOK_Y + 1, LOOK_Y + 4):
+                c.set(x, yy, z, "air")
+    cells = stair_cells()
+    B.flight(c, t, STAIR, cells, "north")
+    # newels where the cheeks start, so the head reads as a gate onto the stair
+    z0, y0 = cells[0]
+    for v in (-2, 2):
+        x, z = STAIR.xz(z0, v)
+        B.mix_set(c, x, y0 + 1, z, B.DRESSED)
+        c.set(x, y0 + 2, z, "stone_brick_slab[type=bottom]")
+    zf, yf = cells[-1]
+    c.mark("falls_stair_top", STAIR.c, LOOK_Y + 1, lz2)
+    c.mark("falls_stair_foot", STAIR.c, yf, zf + 1)

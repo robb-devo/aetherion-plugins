@@ -59,6 +59,10 @@ SITES = [site_bell, site_camp, site_falls, site_quarry, site_forge, site_village
 def prepare(t):
     for s in SITES:
         s.prepare(t)
+    # bridges last: they fit their stairs to the ground the other places have levelled round them
+    for s in SITES:
+        if hasattr(s, "prepare_late"):
+            s.prepare_late(t)
 
 
 def build(w, t):

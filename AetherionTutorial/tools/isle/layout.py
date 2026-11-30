@@ -54,10 +54,10 @@ SCARP_RISE = 8.0
 
 # Ways. kind: trail (earth, 3 wide), road (cobble, 3 wide), lane (earth, 2 wide). Points are centre lines.
 PATHS = [
-    ("bell_down", "trail", [(-28, -50), (-23, -51), (-17, -54), (-10, -58), (-1, -61), (9, -62)]),
-    ("to_falls", "trail", [(16, -52), (13, -46), (10, -41), (9, -38)]),
-    ("falls_west", "trail", [(1, -37), (-3, -36), (-7, -34), (-8, -33)]),
-    ("to_quarry", "trail", [(-8, -23), (-11, -20), (-14, -18), (-17, -17)]),
+    ("bell_down", "trail", [(-21, -50), (-18, -49), (-16, -49)]),         # the foot of the steps to the Spring Bridge
+    ("to_burr", "trail", [(-16, -62), (-12, -64), (-4, -64), (4, -63), (9, -62)]),
+    ("to_falls", "trail", [(16, -52), (13, -46), (10, -40), (8, -34), (6, -30)]),     # to the Fall Bridge
+    ("to_quarry", "trail", [(-9, -20), (-11, -19), (-14, -18), (-17, -17)]),           # from the foot of its stair
     ("to_forge", "trail", [(-15, -14), (-10, -7), (-5, 2), (-1, 11), (3, 18), (8, 22)]),
     ("forge_village", "road", [(18, 22), (24, 26), (29, 33), (33, 40)]),
     ("village_harbour", "road", [(33, 54), (31, 62), (28, 70), (26, 77)]),
@@ -67,21 +67,19 @@ PATHS = [
     ("to_light", "lane", [(60, 28), (66, 12), (78, 0), (92, -9), (106, -17), (114, -21)]),
     ("village_west", "lane", [(28, 47), (23, 47), (17, 47)]),
     ("to_farms", "lane", [(9, 47), (-4, 47), (-18, 46), (-28, 49), (-30, 54)]),
-    ("to_mill", "lane", [(-29, 49), (-35, 45), (-39, 41)]),
+    ("to_mill", "lane", [(-8, 46), (-9, 42), (-9, 36), (-8, 32), (-4, 30)]),      # round to the foot of its steps
 ]
 
-# The Bell Steps: a straight stone flight from the summit down east to the plateau (see sites.py).
+# The Bell Steps: three stone flights from the summit down east to the plateau (see site_bell.py).
 STEPS_Z = -50
-STEPS_X_TOP = -50       # first stair block (the summit pad ends at x = -51)
-STEPS_FLIGHTS = 3       # flights of seven steps with a two-block landing between them
 
 # The ways the lessons follow, in order. They get lantern posts; side ways (lighthouse, farm, mill) do not.
-ROUTE = ["bell_down", "to_falls", "falls_west", "to_quarry", "to_forge", "forge_village", "village_west", "to_farms",
+ROUTE = ["bell_down", "to_burr", "to_falls", "to_quarry", "to_forge", "forge_village", "village_west", "to_farms",
          "to_yard", "to_flat", "village_harbour", "shore"]
 
 # Hob's lesson field (the wheat by the lane), Wren's fold, and where the first wild pet waits.
 HOB = (-9, 49)
-WHEAT = (-9, 54)
+WHEAT = (-7, 57)                    # the middle of the lesson field (x -16..2, z 50..64 since 2026-11-30)
 WREN = (-15, 46)
 PET_BENCH = (-13, 45)
 PET_MEADOW = (-26, 43)
@@ -91,13 +89,15 @@ PET_MEADOW = (-26, 43)
 # places where a lesson happens, bridges, stairs). The plugin draws a glowing trail along it and points its arrow
 # along it, so nobody has to read a word to find the next teacher.
 TRAIL = [
-    (-50, -50), (-46, -50), (-29, -50),                 # the Landing, down the Bell Steps
+    (-50, -50), (-46, -50), (-22, -50),                 # the Landing, down the Bell Steps
     "bell_down",
+    (-16, -50), (-16, -57), (-16, -61),                 # up onto the Spring Bridge, over it and down its stair
+    "to_burr",
     (15, -61), (21, -61), (22, -57),                    # Burr's camp: Burr, his workbench
     "to_falls",
-    (6, -38), (4, -38),                                 # the bridge above the fall
-    "falls_west",
-    (-9, -33), (-9, -24),                               # the stair down the escarpment
+    (5, -30), (-1, -30),                                # over the Fall Bridge, right above the lip
+    (-6, -30), (-9, -30),                               # over the Overlook to the head of its stair
+    (-9, -21),                                          # down the stair
     "to_quarry",
     (-17, -13),                                         # Grett, at the mouth of the quarry
     "to_forge",

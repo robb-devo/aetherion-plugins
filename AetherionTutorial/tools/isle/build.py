@@ -368,16 +368,15 @@ def pyramid_roof(c, x1, z1, x2, z2, y, mat, overhang=1, steep=False):
 
 # ----------------------------------------------------------------------------------------------------- props
 def lantern_post(c, x, y, z, height=3, wood="spruce", arm=None):
-    """Slim lamp post on the ground block y-1: fence post, optional arm, hanging lantern."""
-    for i in range(height):
-        c.set(x, y + i, z, "%s_fence" % wood)
-    if arm:
-        dx, dz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[arm]
-        c.set(x, y + height, z, "%s_fence" % wood)
-        c.set(x + dx, y + height, z + dz, "%s_fence" % wood)
-        c.set(x + dx, y + height - 1, z + dz, "lantern[hanging=true]")
-    else:
-        c.set(x, y + height, z, "lantern[hanging=false]")
+    """A lamp on the ground block y-1: the network's Harbour Lamp (a model prop with a real light block, see
+    decor.py), its lantern hanging out to the `arm` side (the canvas's front when None). It replaced the fence posts
+    with a lantern on top (2026-11-30); `height` and `wood` belong to those and no longer matter."""
+    import decor
+    side = arm or "south"
+    if c.mirror and side in ("east", "west"):
+        side = "west" if side == "east" else "east"
+    wx, wy, wz = c.at(x, y, z)
+    decor.lamp(c.w, wx, wy, wz, toward=turn_dir(side, c.rot))
 
 
 def barrel(c, x, y, z, facing="up"):

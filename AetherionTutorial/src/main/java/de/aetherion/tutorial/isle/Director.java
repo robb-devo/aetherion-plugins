@@ -555,8 +555,8 @@ public final class Director {
         return switch (s.step) {
             case RING_BELL -> Txt.t(p, "The bell hangs right there, {player}. Right-click it.",
                     "Die Glocke hängt gleich da, {player}. Rechtsklick drauf.");
-            case TALK_ODA -> Txt.t(p, "I'm by the red tower. Come and talk to me (right-click).",
-                    "Ich stehe am roten Turm. Komm und sprich mich an (Rechtsklick).");
+            case TALK_ODA -> Txt.t(p, "I'm by the bell tower. Come and talk to me (right-click).",
+                    "Ich stehe am Glockenturm. Komm und sprich mich an (Rechtsklick).");
             case OPEN_JOURNAL -> Txt.t(p, "The book in your last slot: take it in your hand and right-click.",
                     "Das Buch in deinem letzten Platz: Nimm es in die Hand und mach Rechtsklick.");
             case TALK_BURR -> Txt.t(p, "Down the stone steps. The yellow arrows on the ground lead you to me.",
