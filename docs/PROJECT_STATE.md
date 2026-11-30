@@ -1,7 +1,9 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Onboarding fixes before the friends' playtest** (2026-11-30: films wait until their ground is
+Newest section: **NPC name badges and the talk field** (2026-11-30: every quest NPC and the Morningbell cast wear
+one badge right over the head, the quest coin is pinned to it, and the talk field grows out of it, three rows a
+page). Before it: **Onboarding fixes before the friends' playtest** (2026-11-30: films wait until their ground is
 on the client, a calmer capital camera, the boat in open water, the mount comes to you, the arrows follow
 the step you are at, back to Miss Ledger after the horse). Before it: **DEV wipe resets Morningbell** (2026-11-29
 evening: the Full Player Wipe and the new "Restart MY Morningbell" button send a wiped player back to the
@@ -73,7 +75,17 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-29 20:16 CET)
+## Live plugin builds (sha256 prefix, 2026-11-30 12:45 CET)
+
+**NPC name badges and the talk field, 2026-11-30 12:38-12:45 CET (`main` `607f99ef`, PR #207, section "NPC name
+badges and the talk field"):** 8 jar swaps, each server empty for a minute first, mmo-t first, boots clean (only the
+known Essentials, FancyNpcs, POI, Forgehand anvil, "Could not restore quest NPC" on mmo-i/mmo-m and "major version
+69" lines). Quests `13d9a557` (was `43346152`) on mmo-t/r/i/d/c/m; Tutorial `a5a23cae` (was `9e122716`) on mmo-t
+and mmo-r; live matched `main` before. Served pack `762e5261` (sha1, was `ba0fc3c8`) built from the live one with
+`build_served_pack.py`: 13 new files (font `aetherion:npc`), nothing else changed; swapped 12:38:55, the proxy sent
+it 12:39:33. Checked live with `probe4.mjs live QaTut01 --fresh`: 34 checks, no failure; no "NPC badge spawn
+failed", no "Talk UI spawn failed", no exception from Quests or Tutorial. Backup `backups/badges-20261130-1240`,
+`staging/badges-20261130-1240/rollback.sh --server <alias> | --all | --pack`.
 
 **Served pack without the old Catch Sphere CIT rules, 2026-11-29 20:16 CET (`main` `7e1d21d9`, PR #204):** pack
 `ba0fc3c8` (sha1) built from the live `d4a9efd2` with `build_served_pack.py`; only the eight
@@ -1137,6 +1149,38 @@ the progress bar) somewhere smarter; network-wide, "brutalst polishen, höchst p
 - **Live since 2026-11-29 17:09 CET** on all seven backends (main `468a1eb1`, pack `d4a9efd2`).
 - **Open / next**: vanilla toasts ("New Recipes Unlocked!") still slide in over the compass on the mainland; the
   scoreboard sidebar repeats area and coins the HUD already shows and limits the cards to two.
+
+## NPC name badges and the talk field (2026-11-30, cloud session, PR #207)
+
+Robb's call of 11-30 (decision 3 of the plan `audit/MMO-R_WELT_UND_FUEHRUNG_PLAN.md` in the project files, then
+"machs direkt für alle"): the name is a badge right over the NPC's head, and the talk field grows out of it. Quests,
+Tutorial and the served pack; no config change.
+
+- **Badge** (Quests `talk/NpcBadge`, `ui/QuestMarkerManager`): one per NPC at feet + 2.0 (`TalkChrome.BADGE_Y`),
+  scale 0.7, shared by every player: a capsule in the NPC's accent (grey glyphs tinted by the text colour: the rim in
+  the accent, the body a dark glass of the same hue), the emblem of what the NPC holds (`LivingNpcProfile.hand()`)
+  and the name in the accent lifted towards white. Editor-placed quest NPCs (any mob) wear it 0.2 over the body.
+  Capsule and label are two displays with the `quest_npc_name` key; one purge pass per refresh removes strays.
+- **Quest coin**: per player, pinned to the capsule's left end: gold "!" (offer), green "?" (hand in), grey "?"
+  (in progress, a bit smaller, still). Offers and hand-ins breathe (1.0 to 1.13 over a second, neighbours out of
+  phase), a change bumps once, the coin tucks into the badge while the player talks with that NPC or it says an
+  ambient line, and pops back after. Replaces the old floating marks and nameplate.
+- **Talk field** (`talk/TalkField`, used by `talk/TalkUx` for talks and ambient lines): grows out of the capsule
+  (from a slab hidden behind it, 4 ticks, the text 2 ticks later) and keeps the capsule on its bottom edge as the
+  name tab. Layers: soft shadow, rim in the accent, ink body (`BUBBLE_ALPHA` 232, ambient `BARK_ALPHA` 214), a faint
+  sheen under the top edge, the text. Three rows a page (`TalkUx.PAGE_ROWS`); the ▾ cue breathes while more is
+  coming, a click turns the page (paged talk; unpaged, the next page comes after the read gap plus a second). A page
+  turn: the text steps out, the field resizes in 3 ticks, the text comes back. At the end it folds back into the
+  capsule. The bubble, its tail and `talk-ux.show-previous-line` are gone.
+- **Guests** (`api/NpcBadges`): `claim(speakerId, hand)` gives a Core `TalkAccess` speaker the same badge (name and
+  colour from the speaker), `release` takes it off. The Morningbell cast claims one and its FancyNpcs name is
+  `<empty>` while Quests draws badges (`Tutorial isle/Cast`, soft hook: without Quests the old name stays).
+  Skill-isle guests (Foraging/Fishing/Farming/Mining desks, Guilds island guide) and NPC-editor NPCs keep their own
+  name holograms for now; their field brings its own capsule at feet + 2.6 (`TalkChrome.BADGE_Y_FREE`).
+- **Pack**: font `aetherion:npc` from `AetherionItems/tools/gen_npc_badges.py` (capsule caps and fills of 1 to 64
+  px, three coins, 67 emblems that use the vanilla item textures; code points mirrored in `NpcBadge`, append only),
+  copied into the served pack by `build_served_pack.py`. A tint never has red 76..79 (the HUD shader's codes,
+  `NpcBadge.safe`). Text widths come from Core `TextWidth` when present, so the field fits its text exactly.
 
 ## Onboarding fixes before the friends' playtest (2026-11-30, PC session, branch `claude/onboarding-fixes-1130`)
 
