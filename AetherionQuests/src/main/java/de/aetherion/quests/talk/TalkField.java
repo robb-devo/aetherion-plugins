@@ -18,17 +18,18 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The talk field: a dark panel that grows out of the NPC's badge ({@link NpcBadge}) and holds what the NPC says.
+ * The talk field: a dark panel with round corners that pops out of the NPC's badge ({@link NpcBadge}) and holds
+ * what the NPC says.
  * <p>
  * Everything shares the badge's anchor (the capsule's bottom edge) and is placed by its transformation, so the
  * pieces stay glued together as they face the viewer. The field's bottom edge runs through the middle of the
- * capsule, which sits on it like a name tab; the text starts right over the capsule. Layers, back to front: a soft
- * shadow, the rim in the NPC's colour, the ink body, a faint sheen under the top edge, then the text. The capsule
- * (shared, z 0) is in front of all of them.
+ * capsule, which sits on it like a name tab; the text starts right over the capsule. Layers, back to front: the rim
+ * in the NPC's colour, the ink body, the text; the capsule (shared, z 0) is in front of all of them. Rim and body are
+ * opaque, each a few overlapping rectangles that step the corners round (one colour each, so no overlap shows).
  * <p>
- * It opens collapsed behind the capsule and grows out of it once the first line is there, resizes between pages,
- * and folds back into the capsule at the end. A speaker without a badge of ours (a guest with its own nametag)
- * gets a capsule of its own as part of the field.
+ * It opens as a dot in the middle of the badge and pops out of it (fast, easing out, a hair past its size, then
+ * settling), resizes between pages, and shrinks back into the badge's middle at the end. A speaker without a badge
+ * of ours gets a capsule of its own as part of the field.
  */
 final class TalkField {
 
@@ -43,29 +44,31 @@ final class TalkField {
     private static final float RIM = 1f;
     /** A short line still leaves this much room beside the capsule (field px each side). */
     private static final float BADGE_ROOM = 10f;
-    /** Shadow offset (field px, down and to the right). */
-    private static final float SHADOW = 1.5f;
+
+    /**
+     * Round corners, as {row from the edge, inset of that row and every row after it} in field px: the rim's outer
+     * corner (radius 5) and, one px further in, the body's (radius 4).
+     */
+    private static final int[][] RIM_STEPS = {{0, 3}, {1, 1}, {3, 0}};
+    private static final int[][] BODY_STEPS = {{0, 2}, {1, 1}, {2, 0}};
 
     /** Behind the capsule (z 0); local +Z faces the viewer. */
-    private static final float Z_SHADOW = -0.034f;
     private static final float Z_RIM = -0.028f;
     private static final float Z_BODY = -0.022f;
-    private static final float Z_SHEEN = -0.018f;
     private static final float Z_TEXT = -0.012f;
 
-    /** Ticks: growing out of the capsule, resizing between pages, folding back. */
-    private static final int GROW = 4;
+    /** Size along the pop out of the badge's middle: a dot, then eased out a hair past full size, then settled. */
+    private static final float CLOSED = 0.02f;
+    private static final float[] POP = {0.62f, 0.9f, 1.03f, 1f};
+    private static final int[] POP_TICKS = {2, 2, 2, 3};
+    /** Ticks: resizing between pages. */
     private static final int RESIZE = 3;
-    private static final int FOLD = 3;
-    private static final float COLLAPSED = 0.01f;
 
     private final Plugin plugin;
     private final float scale;
     private final int badgePx;
-    private final TextDisplay shadow;
-    private final TextDisplay rim;
-    private final TextDisplay body;
-    private final TextDisplay sheen;
+    private final TextDisplay[] rim;
+    private final TextDisplay[] body;
     private final TextDisplay text;
     private final TextDisplay tabCapsule;
     private final TextDisplay tabLabel;
@@ -78,37 +81,40 @@ final class TalkField {
         this.plugin = plugin;
         this.scale = scale;
         this.badgePx = badgePx;
-        this.shadow = parts.get(0);
-        this.rim = parts.get(1);
-        this.body = parts.get(2);
-        this.sheen = parts.get(3);
-        this.text = parts.get(4);
-        this.tabCapsule = parts.size() > 5 ? parts.get(5) : null;
-        this.tabLabel = parts.size() > 6 ? parts.get(6) : null;
+        int n = RIM_STEPS.length;
+        int m = BODY_STEPS.length;
+        this.rim = parts.subList(0, n).toArray(new TextDisplay[0]);
+        this.body = parts.subList(n, n + m).toArray(new TextDisplay[0]);
+        this.text = parts.get(n + m);
+        this.tabCapsule = parts.size() > n + m + 1 ? parts.get(n + m + 1) : null;
+        this.tabLabel = parts.size() > n + m + 2 ? parts.get(n + m + 2) : null;
     }
 
     /**
-     * Spawn collapsed behind the badge at {@code anchor} (invisible to everyone until {@link #show}).
-     * {@code badgePx}: width of the shared capsule it grows out of; {@code tab} non-null = no shared badge,
-     * bring this one along. {@code alpha}: body strength. Null when a piece failed to spawn.
+     * Spawn as a dot in the middle of the badge at {@code anchor} (invisible to everyone until {@link #show}).
+     * {@code badgePx}: width of the shared capsule it grows out of; {@code tab} non-null = no shared badge, bring
+     * this one along. Null when a piece failed to spawn.
      */
     static TalkField open(Plugin plugin, Spawner spawner, Location anchor, float scale, TextColor accent,
-                          int badgePx, NpcBadge.Spec tab, int alpha) {
+                          int badgePx, NpcBadge.Spec tab) {
         TextColor tint = accent == null ? TalkChrome.QUEST : accent;
         int width = tab != null ? tab.widthPx() : Math.max(14, badgePx);
-        Transformation start = folded(width);
-        List<TextDisplay> parts = new ArrayList<>();
-        parts.add(rect(spawner, anchor, Color.fromARGB(56, 0, 0, 0), start));
         TextColor edge = TalkChrome.mix(tint, TalkChrome.INK, 0.22);
-        parts.add(rect(spawner, anchor, Color.fromARGB(232, edge.red(), edge.green(), edge.blue()), start));
-        parts.add(rect(spawner, anchor, TalkChrome.ink(alpha), start));
-        parts.add(rect(spawner, anchor, Color.fromARGB(70, tint.red(), tint.green(), tint.blue()), start));
+        Color edgeColor = Color.fromARGB(255, edge.red(), edge.green(), edge.blue());
+        Color inkColor = TalkChrome.ink(255);
+        List<TextDisplay> parts = new ArrayList<>();
+        for (int i = 0; i < RIM_STEPS.length; i++) {
+            parts.add(rect(spawner, anchor, edgeColor, dot(Z_RIM)));
+        }
+        for (int i = 0; i < BODY_STEPS.length; i++) {
+            parts.add(rect(spawner, anchor, inkColor, dot(Z_BODY)));
+        }
         parts.add(spawner.spawn(anchor, d -> {
             TalkChrome.base(d);
             d.setAlignment(TextDisplay.TextAlignment.LEFT);
             d.setLineWidth(1000);
             d.setBackgroundColor(TalkChrome.none());
-            d.setTransformation(textAt(scale, COLLAPSED));
+            d.setTransformation(textAt(scale, CLOSED));
         }));
         if (tab != null) {
             parts.add(spawner.spawn(anchor, d -> {
@@ -165,6 +171,11 @@ final class TalkField {
         return NpcBadge.MID_PX * u();
     }
 
+    /** The middle of the badge, where the field pops out of and shrinks back into. */
+    private static float popX() {
+        return 0.5f * u();
+    }
+
     /** Bottom of the text box: the capsule's top edge (the lowest descender clears it by 2 px). */
     private static float textY() {
         return NpcBadge.HEIGHT_PX * u();
@@ -197,37 +208,47 @@ final class TalkField {
                 new AxisAngle4f(), new Vector3f(sx, sy, 1f), new AxisAngle4f());
     }
 
-    /** Collapsed: a small slab hidden behind the middle of a capsule {@code capsulePx} wide. */
-    private static Transformation folded(int capsulePx) {
+    /** Closed: a dot in the middle of the badge, behind the capsule. */
+    private static Transformation dot(float z) {
         float u = u();
-        return rectAt(0.5f * u, NpcBadge.MID_PX * u, Math.max(2f, capsulePx - 6f) * u, 7f * u, Z_BODY);
+        return rectAt(popX(), bottom(), CLOSED * 20f * u, CLOSED * 10f * u, z);
     }
 
+    /** The text at {@code k} of its size, drawn towards the badge's middle as it shrinks. */
     private static Transformation textAt(float scale, float k) {
         float s = Math.max(1.0E-4f, scale * k);
-        return new Transformation(new Vector3f(0f, textY(), Z_TEXT), new AxisAngle4f(),
+        float x = popX() * (1f - k);
+        float y = bottom() + k * (textY() - bottom());
+        return new Transformation(new Vector3f(x, y, Z_TEXT), new AxisAngle4f(),
                 new Vector3f(s, s, s), new AxisAngle4f());
     }
 
-    /** Every layer at the current size. */
-    private void layout(int ticks) {
+    /**
+     * Rim and body at {@code k} of the current size, scaled about the badge's middle (so every step of a pop or a
+     * shrink is the same field, only smaller).
+     */
+    private void shape(float k, int ticks) {
         float f = f();
         float w = width();
         float h = height();
-        float cx = 0.5f * f;
-        float cy = bottom() + h / 2f;
-        float ring = 2f * RIM * f;
-        TalkChrome.animate(shadow, rectAt(cx + SHADOW * f, cy - SHADOW * f, w + ring, h + ring, Z_SHADOW), ticks);
-        TalkChrome.animate(rim, rectAt(cx, cy, w + ring, h + ring, Z_RIM), ticks);
-        TalkChrome.animate(body, rectAt(cx, cy, w, h, Z_BODY), ticks);
-        TalkChrome.animate(sheen, rectAt(cx, bottom() + h - 1.5f * f, w - 2f * f, f, Z_SHEEN), ticks);
+        float cx = popX() + k * (0.5f * f - popX());
+        float cy = bottom() + k * (h / 2f);
+        float ow = w + 2f * RIM * f;
+        float oh = h + 2f * RIM * f;
+        for (int i = 0; i < rim.length; i++) {
+            TalkChrome.animate(rim[i], rectAt(cx, cy,
+                    k * (ow - 2f * RIM_STEPS[i][1] * f), k * (oh - 2f * RIM_STEPS[i][0] * f), Z_RIM), ticks);
+        }
+        for (int i = 0; i < body.length; i++) {
+            TalkChrome.animate(body[i], rectAt(cx, cy,
+                    k * (w - 2f * BODY_STEPS[i][1] * f), k * (h - 2f * BODY_STEPS[i][0] * f), Z_BODY), ticks);
+        }
     }
 
-    private void fold(int ticks) {
-        Transformation start = folded(badgePx);
-        for (TextDisplay layer : new TextDisplay[] {shadow, rim, body, sheen}) {
-            TalkChrome.animate(layer, start, ticks);
-        }
+    /** The whole field, text included, at {@code k} of its size. */
+    private void pose(float k, int ticks) {
+        shape(k, ticks);
+        TalkChrome.animate(text, textAt(scale, k), ticks);
     }
 
     /* =====================================================================
@@ -235,7 +256,7 @@ final class TalkField {
      * ===================================================================== */
 
     boolean valid() {
-        return body != null && body.isValid();
+        return text != null && text.isValid();
     }
 
     void show(Player player) {
@@ -273,10 +294,10 @@ final class TalkField {
         text.text(page);
         if (open) {
             // A page turn: the text steps out, the field takes the new page's size, the text comes back in
-            // (it never pokes out of a field that is still growing).
+            // (it never pokes out of a field that is still resizing).
             final int g = ++gen;
-            TalkChrome.animate(text, textAt(scale, COLLAPSED), 0);
-            layout(RESIZE);
+            TalkChrome.animate(text, textAt(scale, CLOSED), 0);
+            shape(1f, RESIZE);
             later(RESIZE, () -> {
                 if (g == gen) {
                     TalkChrome.animate(text, textAt(scale, 1f), 2);
@@ -292,36 +313,41 @@ final class TalkField {
         }
     }
 
-    /** Grow out of the capsule; the text follows a moment later. */
+    /** Pop out of the badge's middle: fast at first, easing out a hair past full size, then settling. */
     void bloom() {
         if (open || !valid()) {
             return;
         }
         open = true;
         final int g = ++gen;
-        later(1, () -> {
-            if (g == gen) {
-                layout(GROW);
-            }
-        });
-        later(3, () -> {
-            if (g == gen) {
-                TalkChrome.animate(text, textAt(scale, 1f), 3);
-            }
-        });
+        long at = 1;
+        for (int i = 0; i < POP.length; i++) {
+            final float k = POP[i];
+            final int ticks = POP_TICKS[i];
+            later(at, () -> {
+                if (g == gen) {
+                    pose(k, ticks);
+                }
+            });
+            at += ticks;
+        }
     }
 
-    /** Fold back into the capsule, then go. */
+    /** Shrink back into the badge's middle (slow, then quick), then go. */
     void collapse() {
-        gen++;
+        final int g = ++gen;
         open = false;
         if (!valid()) {
             kill();
             return;
         }
-        TalkChrome.animate(text, textAt(scale, COLLAPSED), 2);
-        fold(FOLD);
-        later(FOLD + 1, this::kill);
+        pose(0.82f, 2);
+        later(2, () -> {
+            if (g == gen) {
+                pose(CLOSED, 2);
+            }
+        });
+        later(5, this::kill);
     }
 
     void teleport(Location anchor) {
@@ -336,7 +362,7 @@ final class TalkField {
     }
 
     Location location() {
-        return valid() ? body.getLocation() : null;
+        return valid() ? text.getLocation() : null;
     }
 
     void kill() {
@@ -347,8 +373,13 @@ final class TalkField {
         }
     }
 
-    private TextDisplay[] parts() {
-        return new TextDisplay[] {shadow, rim, body, sheen, text, tabCapsule, tabLabel};
+    private List<TextDisplay> parts() {
+        List<TextDisplay> all = new ArrayList<>(List.of(rim));
+        all.addAll(List.of(body));
+        all.add(text);
+        all.add(tabCapsule);
+        all.add(tabLabel);
+        return all;
     }
 
     private void later(long ticks, Runnable task) {

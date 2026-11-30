@@ -2,6 +2,7 @@ package de.aetherion.quests.editor;
 
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.quests.AetherionQuests;
+import de.aetherion.quests.api.NpcBadges;
 import de.aetherion.quests.npc.MojangSkinFetcher;
 import de.aetherion.quests.npc.NpcNametags;
 
@@ -205,6 +206,9 @@ public final class CustomNpcService {
 
     public boolean removeLive(String npcId) {
         boolean removed = false;
+        if (npcId != null) {
+            NpcBadges.release(badgeId(npcId));
+        }
         if (available() && npcId != null) {
             try {
                 Object existing = findFancy(npcId);
@@ -377,11 +381,20 @@ public final class CustomNpcService {
         }, 5L);
     }
 
+    private static String badgeId(String npcId) {
+        return "editor_" + npcId;
+    }
+
     private void ensureHologram(CustomNpc npc, Location at) {
         if (npc == null || at == null || at.getWorld() == null) {
             return;
         }
         removeHologram(npc.getId());
+        // The badge every NPC wears (capsule and name) right over the head; the old hologram only without Quests' badges.
+        Location feet = at.clone();
+        if (NpcBadges.claim(badgeId(npc.getId()), npc.getName(), "§b", null, () -> feet)) {
+            return;
+        }
         Location textAt = at.clone().add(0, 2.15, 0);
         float view = Math.max(0.4f, visibilityDistance() / 64.0f);
         TextDisplay holo = at.getWorld().spawn(textAt, TextDisplay.class, text -> {
