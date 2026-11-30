@@ -272,7 +272,16 @@ final class TalkField {
         this.lines = Math.max(1, lines);
         text.text(page);
         if (open) {
+            // A page turn: the text steps out, the field takes the new page's size, the text comes back in
+            // (it never pokes out of a field that is still growing).
+            final int g = ++gen;
+            TalkChrome.animate(text, textAt(scale, COLLAPSED), 0);
             layout(RESIZE);
+            later(RESIZE, () -> {
+                if (g == gen) {
+                    TalkChrome.animate(text, textAt(scale, 1f), 2);
+                }
+            });
         }
     }
 
