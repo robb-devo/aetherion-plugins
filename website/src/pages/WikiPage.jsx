@@ -3,7 +3,9 @@ import Blocks from '../components/wiki/Blocks.jsx'
 import { CopyButton, ItemSlot } from '../components/ui.jsx'
 import { SITE, WIKI_SECTIONS } from '../content.js'
 import { useLang } from '../i18n.jsx'
+import { asset } from '../lib/asset.js'
 import { Link } from '../router.jsx'
+import { shotSet, shotSrc } from '../shots.js'
 
 const DATA_PAGES = {
   island: lazy(() => import('../components/wiki/IslandData.jsx')),
@@ -40,6 +42,25 @@ function Neighbour({ section, label, title, align = 'left' }) {
       </span>
     </Link>
   )
+}
+
+/** A section's picture: a screenshot from the game, as wide as the text. */
+function SectionShot({ section }) {
+  if (section.shot) {
+    return (
+      <figure className="wiki-shot">
+        <img src={shotSrc(section.shot, 960)} srcSet={shotSet(section.shot)} sizes="(min-width: 1000px) 50rem, 100vw" width="1600" height="900" alt="" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+    )
+  }
+  if (section.image) {
+    return (
+      <figure className="wiki-shot">
+        <img src={asset(section.image)} alt="" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+    )
+  }
+  return null
 }
 
 /** A slim join line at the foot of every article: the archive is a side door, not a dead end. */
@@ -117,6 +138,7 @@ export default function WikiPage({ slug }) {
                     {section.item ? <ItemSlot item={section.item} size="h-12 w-12" /> : null}
                     <h2>{section.title}</h2>
                   </div>
+                  <SectionShot section={section} />
                   <div className="wiki-prose">
                     <Blocks blocks={section.blocks} />
                   </div>

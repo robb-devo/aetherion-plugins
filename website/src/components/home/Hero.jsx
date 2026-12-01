@@ -1,68 +1,33 @@
-import { useEffect, useRef, useState } from 'react'
 import { interpolate, SITE_VARS } from '../../copy.js'
 import { useLang } from '../../i18n.jsx'
-import { stage } from '../../world/stage.js'
+import { HERO, shotSet, shotSrc } from '../../shots.js'
 import { JoinLinks, ServerRow } from './Server.jsx'
 
-/** The first screen: the name, behind the world; under it the row you already know from your server list. */
+/** The first screen: a real morning in the game, the name over it, and the row you already know from your server list. */
 export default function Hero() {
-  const { copy } = useLang()
+  const { copy, lang } = useLang()
   const t = copy.home.hero
-  const ref = useRef(null)
-  const [load, setLoad] = useState({ progress: 0, mode: 'idle' })
-
-  useEffect(() => {
-    return stage.subscribe((state) => setLoad({ progress: state.progress ?? 0, mode: stage.mode }))
-  }, [])
-
-  useEffect(() => {
-    const el = ref.current
-    let last = null
-    const down = (e) => {
-      if (e.target.closest('a, button, input, .mp-list')) return
-      last = { x: e.clientX, y: e.clientY }
-      stage.setOrbitDrag(true)
-      el.setPointerCapture?.(e.pointerId)
-    }
-    const move = (e) => {
-      if (!last) return
-      stage.orbitBy(e.clientX - last.x, e.clientY - last.y)
-      last = { x: e.clientX, y: e.clientY }
-    }
-    const up = () => {
-      last = null
-      stage.setOrbitDrag(false)
-    }
-    el.addEventListener('pointerdown', down)
-    el.addEventListener('pointermove', move)
-    el.addEventListener('pointerup', up)
-    el.addEventListener('pointercancel', up)
-    return () => {
-      el.removeEventListener('pointerdown', down)
-      el.removeEventListener('pointermove', move)
-      el.removeEventListener('pointerup', up)
-      el.removeEventListener('pointercancel', up)
-    }
-  }, [])
-
-  const loading = load.mode === 'live' && load.progress < 1
   return (
-    <section id="hero" data-chapter="hero" className="hero" ref={ref}>
+    <section id="hero" className="hero">
+      <div className="hero-pic" aria-hidden="true">
+        <img src={shotSrc(HERO.name, 1600)} srcSet={shotSet(HERO.name, HERO.widths)} sizes="100vw" width="1920" height="1080" alt="" fetchPriority="high" decoding="async" draggable="false" />
+      </div>
       <h1 className="hero-title">Lullvane</h1>
       <div className="hero-foot">
         <p className="hero-pitch">{t.pitch}</p>
         <ServerRow className="hero-row" />
         <JoinLinks className="hero-links" />
-        <p className="hero-note">
-          {loading ? (
-            <span className="font-pixel">
-              {t.loading} {Math.round(load.progress * 100)}%
-            </span>
-          ) : (
-            interpolate(t.versionLine, SITE_VARS)
-          )}
-        </p>
+        <p className="hero-note">{interpolate(t.versionLine, SITE_VARS)}</p>
       </div>
+      <p className="hero-cap">
+        {copy.home.journey.shot} · {HERO.place[lang] ?? HERO.place.en}
+      </p>
+      <a href="#about" className="hero-scroll">
+        {t.scroll}
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square">
+          <path d="M2.5 5.5L8 11l5.5-5.5" />
+        </svg>
+      </a>
     </section>
   )
 }

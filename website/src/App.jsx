@@ -7,10 +7,9 @@ import { WIKI_SECTIONS } from './content.js'
 import { LanguageProvider } from './i18n.jsx'
 import Home from './pages/Home.jsx'
 import { matchPath, RouterProvider, useRouter } from './router.jsx'
-import WorldStage from './world/WorldStage.jsx'
 
 // The account pages are a separate application for a smaller audience: split off, so a first-time
-// visitor's download is the world and not a server dashboard.
+// visitor's download is the home page and not a server dashboard.
 const Wiki = lazy(() => import('./pages/Wiki.jsx'))
 const WikiPage = lazy(() => import('./pages/WikiPage.jsx'))
 const Playground = lazy(() => import('./pages/Playground.jsx'))
@@ -74,7 +73,6 @@ export default function App({ ssrPath = null, ssrLang = 'en' }) {
       <LanguageProvider>
         <AuthProvider>
           <ToastProvider>
-            <WorldStage />
             <Nav />
             <Routes />
             <Footer />
