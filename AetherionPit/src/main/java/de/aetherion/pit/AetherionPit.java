@@ -63,6 +63,8 @@ public final class AetherionPit extends JavaPlugin {
     private HubAmbient ambient;
     private HubEvents events;
     private de.aetherion.pit.hub.HubGreeter greeter;
+    private de.aetherion.pit.hub.HubWay way;
+    private de.aetherion.pit.hub.HubArrival arrival;
 
     @Override
     public void onEnable() {
@@ -90,6 +92,8 @@ public final class AetherionPit extends JavaPlugin {
         events = new HubEvents(this);
         greeter = new de.aetherion.pit.hub.HubGreeter(this);
         greeter.start();
+        way = new de.aetherion.pit.hub.HubWay(this);
+        arrival = new de.aetherion.pit.hub.HubArrival(this);
         xpHud = new PitXpBarHud(this);
         getServer().getPluginManager().registerEvents(new PitZoneListener(this), this);
         getServer().getPluginManager().registerEvents(new HubRulesListener(this), this);
@@ -292,6 +296,12 @@ public final class AetherionPit extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (arrival != null) {
+            arrival.shutdown();
+        }
+        if (way != null) {
+            way.stopAll();
+        }
         if (events != null) {
             events.shutdown();
         }
@@ -421,7 +431,11 @@ public final class AetherionPit extends JavaPlugin {
             default -> null;
         };
         if (code == null) {
-            de.aetherion.core.network.LanguagePicker.open(player);
+            if (arrival != null) {
+                arrival.openPicker(player);
+            } else {
+                de.aetherion.core.network.LanguagePicker.open(player);
+            }
             return;
         }
         de.aetherion.core.network.NetworkLang.set(player.getUniqueId(), code);
@@ -441,5 +455,15 @@ public final class AetherionPit extends JavaPlugin {
 
     public de.aetherion.pit.hub.HubGreeter greeter() {
         return greeter;
+    }
+
+    /** The arrows and the bar that lead somebody new to the moon gate. */
+    public de.aetherion.pit.hub.HubWay way() {
+        return way;
+    }
+
+    /** Pack, language, welcome: in that order. */
+    public de.aetherion.pit.hub.HubArrival arrival() {
+        return arrival;
     }
 }

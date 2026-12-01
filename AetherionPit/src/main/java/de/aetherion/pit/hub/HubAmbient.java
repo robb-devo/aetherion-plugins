@@ -25,8 +25,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Small life on the hub (round 5, 2026-11-28), all drawn with the network's display effects: butterflies over the
- * flower beds, fireflies over the meadows, warm motes around the lamps, a newcomer's thread of light from the spawn
- * to the moon gate.
+ * flower beds, fireflies over the meadows, warm motes around the lamps. (The newcomer's wisp of light to the moon gate
+ * gave way to the network's ground arrows on 2026-12-01: {@link HubWay}.)
  *
  * <pre>
  * butterflies:
@@ -35,7 +35,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * - {x: 2.5, y: 65.2, z: -46.5, r: 9.0, n: 5}     # a meadow: n little lights at a time within r
  * runes:
  * - {x: -26.5, y: 65.04, z: -38.5, r: 3.4}
- * guide-path: [[x, y, z], ...]          # from the spawn to the moon gate
  * </pre>
  */
 public final class HubAmbient {
@@ -47,7 +46,6 @@ public final class HubAmbient {
     private final AetherionPit plugin;
     private final List<Flock> flocks = new ArrayList<>();
     private final List<Location> lamps = new ArrayList<>();
-    private final List<Vector> guide = new ArrayList<>();
     /** rune circles on the ground: x, y, z, radius */
     private final List<double[]> runes = new ArrayList<>();
     /** meadows with fireflies: x, y, z, radius, how many at a time */
@@ -96,15 +94,6 @@ public final class HubAmbient {
         for (Map<?, ?> m : plugin.getConfig().getMapList("fireflies")) {
             meadows.add(new double[]{HubDecor.num(m, "x", 0), HubDecor.num(m, "y", 65.2), HubDecor.num(m, "z", 0),
                     HubDecor.num(m, "r", 6.0), HubDecor.num(m, "n", 4)});
-        }
-        List<?> path = plugin.getConfig().getList("guide-path");
-        if (path != null) {
-            for (Object o : path) {
-                if (o instanceof List<?> p && p.size() >= 3) {
-                    guide.add(new Vector(((Number) p.get(0)).doubleValue(), ((Number) p.get(1)).doubleValue(),
-                            ((Number) p.get(2)).doubleValue()));
-                }
-            }
         }
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 60L, 4L);
     }
@@ -217,48 +206,6 @@ public final class HubAmbient {
                 }
             }
         }
-    }
-
-    /**
-     * A newcomer's guide: for about a minute a wisp of light runs ahead of them along the way from the spawn to the
-     * moon gate, a few blocks at a time. It stops when they reach the gate or wander off.
-     */
-    public void lead(Player player) {
-        if (guide.size() < 2) {
-            return;
-        }
-        final int[] ticks = {0};
-        Bukkit.getScheduler().runTaskTimer(plugin, task -> {
-            ticks[0] += 12;
-            if (!player.isOnline() || player.getWorld() != world || ticks[0] > 20 * 70) {
-                task.cancel();
-                return;
-            }
-            Vector pos = player.getLocation().toVector();
-            // the nearest point of the way, then a stretch ahead of it
-            int best = 0;
-            double bestD = Double.MAX_VALUE;
-            for (int i = 0; i < guide.size(); i++) {
-                double d = guide.get(i).distanceSquared(pos);
-                if (d < bestD) {
-                    bestD = d;
-                    best = i;
-                }
-            }
-            if (best >= guide.size() - 1) {
-                task.cancel();              // at the gate
-                return;
-            }
-            if (bestD > 16 * 16) {
-                return;                     // off looking at something else: wait
-            }
-            Vector a = guide.get(best);
-            Vector b = guide.get(Math.min(guide.size() - 1, best + 1));
-            Location from = a.clone().add(new Vector(0, 0.9, 0)).toLocation(world);
-            Location to = b.clone().add(new Vector(0, 0.9, 0)).toLocation(world);
-            Vfx.orb(from, to, HubFx.AETHER_PINK, 0.34, 22);
-            Vfx.motes(from, HubFx.AETHER, 2, 0.2, to.toVector().subtract(from.toVector()).multiply(0.8), 24);
-        }, 30L, 12L);
     }
 
     public void removeAll() {
