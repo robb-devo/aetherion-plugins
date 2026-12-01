@@ -126,6 +126,9 @@ public final class HubMenu implements MenuKit.Menu {
             return;
         }
         structures.markDesk(player);
+        MenuCall.Want want = MenuKit.want(player, host);
+        int called = calledSlot(host, want);
+        boolean quiet = want.kind() != MenuCall.Kind.NONE; // one thing glows; the page's own "next" glints rest
         Inventory inventory = MenuKit.framed(this, host, 54, "§8✦ " + LogisticsService.hubName(hub.level()) + " · "
                 + hosts.title(host));
         List<String> head = new ArrayList<>();
@@ -152,17 +155,16 @@ public final class HubMenu implements MenuKit.Menu {
             head.add("§c⚠ " + problem);
         }
         head.add("");
-        StructureType tour = tourWants(host);
-        if (tour != null) {
-            PlacementService.Part tourPart = PlacementService.Part.of(tour);
-            head.add("§6◆ " + tourName + ": §funlock the " + (tourPart == null ? tour.display() : tourPart.label())
-                    + " §8(glowing)");
+        if (quiet) {
+            // also says TALK, which has no tile on this page
+            head.add("§6◆ §f" + want.why().replace("§7", "§8")
+                    + (called >= 0 ? de.aetherion.core.exile.Say.t(player, " §8(glowing)", " §8(leuchtet)") : ""));
         }
         head.add(staged(host) ? "§8Top row: your stage's parts to unlock." : "§8Top row: unlock new parts.");
         head.add("§8Build them anywhere with the Build Tool.");
         inventory.setItem(HEADER, MenuKit.glow(MenuKit.named(Material.LECTERN, "§6§l✦ " + LogisticsService.hubName(hub.level()), head)));
         if (progress != null) {
-            BuildCostsView.fill(this, inventory, player, host, hub.level());
+            BuildCostsView.fill(this, inventory, player, host, hub.level(), quiet);
         }
         boolean toolOut = placement.has(player);
         inventory.setItem(BUILD, MenuKit.tile(Material.NETHERITE_PICKAXE, "§6§lBuild Tool",
@@ -171,14 +173,14 @@ public final class HubMenu implements MenuKit.Menu {
                         "§7It never gets lost: it lives here, at",
                         "§7your Hub (this tile, or the rack outside).", "",
                         toolOut ? "§a✔ In your hotbar §8· §e▶ click for the next part" : "§e▶ Take it"),
-                !toolOut || goalWantsBuild(host)));
+                !quiet && !toolOut));
         inventory.setItem(MARKET, MenuKit.named(Material.GOLD_INGOT, "§6Coin Shortcuts",
                 "§7Quarries, machine parts, cores", "§7and materials, for coins.", "", "§e▶ Open"));
         inventory.setItem(PRODUCTION, MenuKit.named(Material.BLAST_FURNACE, "§aProduction",
                 "§7Every machine: its state,", "§7its stock, its upgrade.", "", "§e▶ Open Production"));
         inventory.setItem(LINES, linesTile(host));
         if (landMenu != null && land != null) {
-            inventory.setItem(LAND, landTile(player, host));
+            inventory.setItem(LAND, landTile(player, host, quiet));
         }
         if (staged(host)) {
             inventory.setItem(TIER, stageTile(player, host));
@@ -202,7 +204,7 @@ public final class HubMenu implements MenuKit.Menu {
                 lore.add("§7Reward §6" + GuildFormat.compact(next.reward()) + " " + hosts.fundsLabel(host));
             }
             inventory.setItem(GOAL, MenuKit.tile(Material.TARGET, next == null ? "§bAll goals done" : "§bNext goal", lore,
-                    next != null));
+                    next != null && !quiet));
         }
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, host.isGuild() ? "§eGuild menu" : "§eIsland menu"));
         if (hub != null && hosts.canPlace(player, host)) {
@@ -212,16 +214,36 @@ public final class HubMenu implements MenuKit.Menu {
                     "§8Mills, Forges and belt pieces need it,", "§8so it moves before those stand."));
         }
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
+        MenuKit.call(inventory, called, want.why());
         ChromePage.open(player, inventory, ChromePage.Theme.ISLAND);
+        MenuKit.pulse(player, inventory);
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1.0f);
     }
 
-    private boolean goalWantsBuild(IslandHost host) {
-        FactoryGoals.Goal next = goals == null ? null : goals.next(host);
-        return next != null && List.of("mill_line", "split", "sort", "forge_line").contains(next.id());
+    /** Where on this page the island's one wanted click sits (-1: not here; the header still names it). */
+    private int calledSlot(IslandHost host, MenuCall.Want want) {
+        return switch (want.kind()) {
+            case UNLOCK -> {
+                BuildCosts.Unlock unlock = BuildCosts.unlock(host, want.type());
+                int index = unlock == null || progress == null ? -1 : BuildCosts.unlocks(host).indexOf(unlock);
+                if (index < 0) {
+                    yield -1;
+                }
+                if (staged(host) && dock.stage(host) < unlock.stage()) {
+                    yield DOCK; // the stage opens it first: its phase contract is at the Dock
+                }
+                yield !staged(host) && structures.hubLevel(host) < unlock.hubLevel() ? TIER : UNLOCKS + index;
+            }
+            case BUILD -> BUILD;
+            case SHIP -> staged(host) ? DOCK : -1;
+            case LAND -> landMenu != null && land != null ? LAND : -1;
+            case UPGRADE -> PRODUCTION;
+            case TIER -> TIER;
+            default -> -1; // TALK: Corin is in the yard, not on the lectern
+        };
     }
 
-    private ItemStack landTile(Player player, IslandHost host) {
+    private ItemStack landTile(Player player, IslandHost host, boolean quiet) {
         boolean free = land.gift(host);
         String closed = land.gate(host);
         List<String> lore = new ArrayList<>();
@@ -240,7 +262,7 @@ public final class HubMenu implements MenuKit.Menu {
         }
         lore.add("");
         lore.add("§e▶ Open the land map");
-        return MenuKit.tile(Material.GRASS_BLOCK, "§b§lLand", lore, free);
+        return MenuKit.tile(Material.GRASS_BLOCK, "§b§lLand", lore, free && !quiet);
     }
 
     private ItemStack linesTile(IslandHost host) {
@@ -272,7 +294,7 @@ public final class HubMenu implements MenuKit.Menu {
                     }
                 }
             }
-            case BUILD -> placement.openTool(player, host, null);
+            case BUILD -> placement.openTool(player, host, MenuKit.wantedPart(player, host));
             case LAND -> {
                 if (landMenu != null) {
                     landMenu.open(player, host);
@@ -330,11 +352,12 @@ public final class HubMenu implements MenuKit.Menu {
 
     /** Fills the unlock row (kept in a tiny helper so the layout reads top to bottom above). */
     private static final class BuildCostsView {
-        static void fill(HubMenu menu, Inventory inventory, Player player, IslandHost host, int hubLevel) {
+        static void fill(HubMenu menu, Inventory inventory, Player player, IslandHost host, int hubLevel,
+                         boolean quiet) {
             StructureType tour = menu.tourWants(host);
-            // mid-tour only the tour's part glows; nothing else competes for the eye
+            // mid-tour only the tour's part glows, and nothing does while the page rings what is wanted
             BuildCosts.Unlock next = tour != null ? BuildCosts.unlock(host, tour)
-                    : menu.touring.test(host) ? null : menu.progress.next(host);
+                    : quiet || menu.touring.test(host) ? null : menu.progress.next(host);
             List<BuildCosts.Unlock> board = BuildCosts.unlocks(host);
             for (int i = 0; i < board.size(); i++) {
                 inventory.setItem(UNLOCKS + i, menu.unlockTile(player, host, board.get(i), hubLevel, board.get(i) == next));

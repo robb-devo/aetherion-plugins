@@ -98,7 +98,12 @@ public final class DockMenu implements MenuKit.Menu {
                 "§7decoration. Cosmetic only.", "", "§e▶ Open"));
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, "§eHub"));
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
+        MenuCall.Want want = MenuKit.want(player, host);
+        if (want.kind() == MenuCall.Kind.SHIP && contracts.get(0) != null && !dock.flying(host)) {
+            MenuKit.call(inventory, CONTRACTS[0], want.why()); // the phase contract: a click loads it from storage
+        }
         ChromePage.open(player, inventory, ChromePage.Theme.ISLAND);
+        MenuKit.pulse(player, inventory);
         player.playSound(player.getLocation(), Sound.BLOCK_WOODEN_TRAPDOOR_OPEN, 0.7f, 0.9f);
     }
 

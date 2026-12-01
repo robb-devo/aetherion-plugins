@@ -1,6 +1,7 @@
 package de.aetherion.guilds.menu;
 
 import de.aetherion.core.api.ChromePage;
+import de.aetherion.core.exile.Say;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandHost;
 import de.aetherion.guilds.island.LandService;
@@ -74,6 +75,9 @@ public final class LandMenu implements MenuKit.Menu {
         long price = land.price(host);
         boolean free = land.gift(host);
         String closed = land.gate(host);
+        MenuCall.Want want = MenuKit.want(player, host);
+        // land is wanted: one green square is suggested and only it glows
+        int[] pick = want.kind() == MenuCall.Kind.LAND && closed == null ? recommended(host, here, herePz) : null;
         StarterLayout starter = hosts.starter(host);
         for (int row = 0; row < 5; row++) {
             int pz = view.top + row;
@@ -81,7 +85,8 @@ public final class LandMenu implements MenuKit.Menu {
                 int px = col - 4;
                 LandService.Status status = land.status(host, px, pz);
                 boolean youAreHere = px == here && pz == herePz;
-                inventory.setItem(row * 9 + col, cell(host, px, pz, status, youAreHere, price, view.raise, starter, free, closed));
+                inventory.setItem(row * 9 + col, cell(host, px, pz, status, youAreHere, price, view.raise, starter, free, closed,
+                        pick == null || (pick[0] == px && pick[1] == pz)));
             }
         }
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, "§eBack"));
@@ -112,11 +117,43 @@ public final class LandMenu implements MenuKit.Menu {
         inventory.setItem(BORDER, MenuKit.named(Material.SPYGLASS, "§eShow build border",
                 "§7Gold particles trace your land."));
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
+        if (pick != null && pick[1] >= view.top && pick[1] <= view.top + 4) {
+            MenuKit.call(inventory, (pick[1] - view.top) * 9 + pick[0] + 4, here == -99
+                    ? Say.t(player, "Closest to your island's heart. Any green square works.",
+                    "Liegt dem Herzen deiner Insel am nächsten. Jedes grüne Feld geht auch.")
+                    : Say.t(player, "Closest to where you stand. Any green square works.",
+                    "Liegt dir am nächsten. Jedes grüne Feld geht auch."));
+        }
         ChromePage.open(player, inventory, ChromePage.Theme.ISLAND);
+        MenuKit.pulse(player, inventory);
+    }
+
+    /**
+     * The green square to suggest: the buyable parcel nearest the player (else the heart); ties go north, then west.
+     * It searches the whole ring, not just the view, so scrolling does not move it.
+     */
+    private int[] recommended(IslandHost host, int here, int herePz) {
+        int fromX = here == -99 ? 0 : here;
+        int fromZ = herePz == -99 ? 0 : herePz;
+        int[] best = null;
+        int bestDistance = Integer.MAX_VALUE;
+        for (int pz = -LandService.RING; pz <= LandService.RING; pz++) {
+            for (int px = -LandService.RING; px <= LandService.RING; px++) {
+                if (land.status(host, px, pz) != LandService.Status.BUYABLE) {
+                    continue;
+                }
+                int distance = Math.abs(px - fromX) + Math.abs(pz - fromZ);
+                if (distance < bestDistance) {
+                    best = new int[]{px, pz};
+                    bestDistance = distance;
+                }
+            }
+        }
+        return best;
     }
 
     private ItemStack cell(IslandHost host, int px, int pz, LandService.Status status, boolean youAreHere, long price,
-                           boolean raise, StarterLayout starter, boolean free, String closed) {
+                           boolean raise, StarterLayout starter, boolean free, String closed, boolean glowBuy) {
         String coords = "§8(" + px + ", " + pz + ")";
         List<String> lore = new ArrayList<>();
         if (youAreHere) {
@@ -150,8 +187,9 @@ public final class LandMenu implements MenuKit.Menu {
                 lore.add(raise ? "§7New ground rises here." : "§7Build rights only (no ground).");
                 lore.add("");
                 lore.add(free ? "§e▶ Click to take it" : "§e▶ Click to buy");
-                item = MenuKit.glow(MenuKit.named(Material.LIME_STAINED_GLASS_PANE,
-                        (free ? "§aTake this land " : "§eBuy this land ") + coords, lore));
+                ItemStack offer = MenuKit.named(Material.LIME_STAINED_GLASS_PANE,
+                        (free ? "§aTake this land " : "§eBuy this land ") + coords, lore);
+                item = glowBuy ? MenuKit.glow(offer) : offer; // the others stay lime, without the glint
             }
             case OUT_OF_REACH -> {
                 lore.add("§7Buy the land next to it first.");

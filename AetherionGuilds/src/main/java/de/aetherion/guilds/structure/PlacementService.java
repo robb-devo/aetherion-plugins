@@ -448,34 +448,25 @@ public final class PlacementService {
     }
 
     /**
-     * What a new pick defaults to: the next thing a fresh island needs, else the last pick. Personal islands go
-     * the way the stone flows, like the tour (quarry, Mill, hut); guild yards keep hut first.
+     * What a new pick defaults to: the next thing a fresh island needs, else the last pick. Every island goes the
+     * tour's way: the Hub, a Storage Hut, the quarry, the belt between them, then (personal islands) the Mill.
      */
     private Part suggested(Player player, IslandHost host) {
         if (!structures.hasWorkshop(host)) {
             return Part.HUB; // the Hub comes first, everything else hangs off it
         }
-        boolean noQuarry = structures.count(host, StructureType.QUARRY_HOUSING) == 0 && quarriesIn(player) > 0;
-        if (host.isGuild()) {
-            if (structures.count(host, StructureType.STORAGE_HUT) == 0) {
-                return Part.STORAGE_HUT;
-            }
-            if (noQuarry) {
-                return Part.QUARRY;
-            }
-        } else {
-            if (noQuarry) {
-                return Part.QUARRY;
-            }
-            if (structures.count(host, StructureType.MILL) == 0 && lockReason(host, Part.MILL) == null) {
-                return Part.MILL;
-            }
-            if (structures.count(host, StructureType.STORAGE_HUT) == 0) {
-                return Part.STORAGE_HUT;
-            }
+        if (structures.count(host, StructureType.STORAGE_HUT) == 0) {
+            return Part.STORAGE_HUT;
+        }
+        if (structures.count(host, StructureType.QUARRY_HOUSING) == 0 && quarriesIn(player) > 0) {
+            return Part.QUARRY;
         }
         if (logistics.count(host) == 0) {
             return Part.BELT;
+        }
+        // personal islands: then the Mill, in the order the tour teaches (hut → quarry → belt → Mill)
+        if (!host.isGuild() && structures.count(host, StructureType.MILL) == 0 && lockReason(host, Part.MILL) == null) {
+            return Part.MILL;
         }
         Part last = lastPart.get(player.getUniqueId());
         if (last != null && lockReason(host, last) == null) {

@@ -505,6 +505,16 @@ public final class IslandGuide implements Listener {
         };
     }
 
+    /** True while he still has the current step to explain: the island bar then says "Talk to Corin". */
+    public boolean waitsForTalk(UUID owner) {
+        return owner != null && available() && needsTalk(states.get(owner));
+    }
+
+    /** True while the Build Tool lesson waits for the owner's own switch to the Storage Hut (sneak + scroll). */
+    public boolean toolLesson(UUID owner) {
+        return owner != null && available() && lessonPending(states.get(owner));
+    }
+
     /**
      * A tour step just got done: a small screen card at the top ("✔ Mill set down", step n/12, what's next).
      * Steps with their own big moment (Hub, first chain, the ship) get none. False = no card (cards off).

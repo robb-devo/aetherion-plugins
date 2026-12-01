@@ -564,6 +564,7 @@ public final class HighlightListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         placement.cancel(event.getPlayer(), null);
+        MenuKit.stopPulse(event.getPlayer()); // the island screen's blinking tile
     }
 
     @EventHandler
