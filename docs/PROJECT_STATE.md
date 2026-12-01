@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -19,8 +19,8 @@ airship and the Dock Marks decorations, chat rank once, titles that fit, Wendell
 Morningbell routed like every backend). Before it: **Tutorial isle Morningbell** (2026-11-28, new backend mmo-t, new
 module AetherionTutorial) with its **polish round** of 2026-11-29 (farm and pet lessons, one booster, free visits) and
 **Pet bodies 2.0** (same day: all 75 pets as modelled creatures, tool `Aethermobs/tools/petforge`).
-Newest island state: "Robb's night list" (2026-11-29) on top of "Island round 4" under "Private island as its own
-game" (2026-11-28).
+Newest island state: "Private island round 5" (2026-12-01), on top of "Robb's night list" (2026-11-29) and "Island
+round 4" under "Private island as its own game" (2026-11-28).
 One page so a new session does not have to rescan the repo. Update the dated sections when they change.
 Open work: the **beta work list** A-01..A-72 (Claude Doc "Aetherion: Beta-Arbeitsliste", copy in the project files
 and in Robb's handoff folder, see "Where the truth lives"). Work it in A-number order, one item at a time.
@@ -663,9 +663,9 @@ the world. Its void world `aetherion_hush` is only created on the backend where 
 
 Plan: doc "Private Insel: Onboarding-Konzept", tab "Umsetzungsplan" (v2, four packages). P1 (PR #155) live on mmo-i
 since 2026-11-21 17:03 CET. PR #156 adds P2-P4, deployed to mmo-i with one restart (see LIVE_STATE).
-- Stages 0-3 on personal islands (`island/Stages.java`): First Shift, Werkhof, Foreman's Hall, Grand Hub. The Hub
+- Stages 0-3 on personal islands (`island/Stages.java`): First Shift, Werkhof (Workyard since 2026-12-01), Foreman's Hall, Grand Hub. The Hub
   tier and Island Tier follow the stage (no coin upgrades there); guild islands keep the Hub-tier ladder.
-- Hand press at the Hub (128 Cobble -> 1 Compressed), stage-0 ramp (`stages.ramp-multiplier`, default 10).
+- Hand press at the Hub (128 Cobble -> 1 Compressed), stage-0 ramp (`stages.ramp-multiplier`, default 10; gone since 2026-12-01, see "Private island round 5").
 - Dock (`island/DockService.java`, `menu/DockMenu.java`, Role.EXPORT): phase contract = stage gate, a daily, two
   regular contracts, a Guild Order when the owner's guild has its Guild Hall (coins to the guild bank), surplus
   sold for Dock Marks (1 per 512 raw-equivalent, stage 1+). Dock Marks buy cosmetics only. Airship is cosmetic;
@@ -1900,3 +1900,62 @@ world gets one data pack for the music).
 - Live since 2026-12-01 04:27 CET (see "Live plugin builds"). To see it: `/pit welcome` (a newcomer's whole
   welcome on yourself), `/pit event greet` (the greeting flight), the tab list, and the music in survival with the
   Music slider up (creative flyers hear the game's creative music, a vanilla rule).
+
+## Private island round 5: an island that explains itself (2026-12-01, cloud session, Guilds only)
+
+After the first island of the tester Zinogre (2026-11-30 evening; Robb's notes of 2026-12-01 02:33 CET): Corin's
+talk came out jumbled, spheres thrown on the island were gone, nobody told him how to switch the Build Tool's part,
+he thought everything had to stand tight and the Dock had to be belted to a hut, finishing the Dock's first stage
+gave no parts for the second quarry, the quarry made 60 a minute and then 6, the airship sank into the Dock.
+Branch `claude/island-intuitive`, AetherionGuilds only, mmo-i only.
+
+- **Spheres come back** (`island/SphereMercy`): on the island server every world asks AetherMobs to roll a Catch
+  Sphere that caught nothing back to its thrower (Core `PetAccess.returnMisses`, as on the tutorial isle). No wild
+  pets live there, so a throw could only ever lose the sphere.
+- **Workyard**: stage 1 is called "Workyard" (was "Werkhof"; the stages' names are names, so German keeps it, like
+  First Shift, Foreman's Hall and Grand Hub). Contract "Workyard Order".
+- **Clean starter islands** (`tools/clean_starters.py`): the three personal starters lose the hut or tent, the boat,
+  the pier and the house; natural ground, water and plants fill in. Names: Mossy Grove, Quarry Ridge, Tide Lagoon
+  (`StarterLayout`). `TemplateLibrary.RETIRED` lists the previous bundled hashes, so an extracted copy nobody touched
+  is replaced on the first start (a re-authored one stays). Islands already claimed keep their ground.
+- **Quarry pace without a cliff**: the stage-0 ramp is gone (`stages.ramp-multiplier` is no longer read; it made 60
+  a minute during the tour and 6 at the Workyard, which read as a bug). A quarry digs at its own pace from the start:
+  16, 24, 36, 60, 96, 288 and 768 a minute for levels 1 to 7 (`QuarryType.PER_STEP`, fractions carried over in
+  `QuarryMinion`). Level 1 to 2 costs 8 Compressed (about an hour at level 1); the Workyard Order (32 Compressed)
+  takes about four hours with one level-1 quarry (was about eleven at 6 a minute); the Foreman's Order stays a grind
+  of days, on purpose.
+- **The second quarry's parts can't be lost**: the First Shipment's kit (Quarry Core and 8 Compressed of the trade
+  good) waits at the broker when the bag is full (`dock.owed` in the island file) and comes once there is room
+  (`DockService.deliverOwed`); Corin can put the second quarry together on the spot; an island past the Workyard
+  with one quarry and no parts gets a spare set once.
+- **Airship**: hovers 6.5 blocks over the deck, clear of the mooring mast and the Dock's status tag.
+- **Corin's talk** (`IslandGuide`, Quests' paged talk through `IslandUi.pagingBusy` / `whenFree`): a step's reaction
+  waits until his lines are read and no big card is up (three minutes at most) instead of ending the talk; nothing
+  new opens under a card or over unread lines; one talk at a time; lines cut short (walked off, left the island,
+  quit) count as not explained, so the mark and the talk come back. Every bubble line is at most three rows in
+  English and German; the Dock's stage beats, the stage card, the ship's messages and the prizes are bilingual;
+  `resume()` writes no system chat.
+- **Shift + scroll**: (see below, filled in with the lesson's final form)
+- **Island screens ring what the tour wants**, like the Journal (`menu/MenuCall`, `MenuKit.call` / `pulse`, Core
+  `ChromePage.call`): the Hub screen, `/island`, the Build Tool's picker, Production, Storage, the Dock and the land
+  map show the one tile wanted now (Corin's objective, else the next factory goal) with the call ring, a glint that
+  blinks every 8 ticks and a gold ◆ line in the viewer's language; the page's own "next" glints rest meanwhile. The
+  land map suggests the green square nearest the player.
+- **Isle Dock previews** (`island/StarterPreview`): each gate shows a 1/24 model of its island in the arch instead of
+  the turning icon (167, 127 and 121 block displays for Grove, Quarry and Tide: 2-block voxels, the paste's own
+  plant rule, closed crowns, banded rock, a greedy box merge), leaning 30° toward the dock spawn and swaying ±6°
+  (eased by the client). Only while somebody is within 30 blocks of the dock spawn, grown in rock first, healed when
+  pieces go missing, gone a minute after the last person left; never loads a chunk. Config
+  `starter-gates.preview.{enabled, scale, tilt, sway}`; the icon stays as the fallback.
+- **Suggested spots for the first production line** (`island/YardPlan`, `structure/Spot`, `structure/GroundFrame`,
+  `GhostView.suggest`): while the tour is at a part and its owner holds it in the Build Tool, a faint frame on the
+  ground (only they see it) shows a clean spot: the Hub seven blocks ahead of the landing, the Storage Hut beside
+  it, the quarry out on the hut's pad row, the Mill on its other side, the Splitter's tile on the belt, the Dock on
+  the Hub's other side under open sky, the second quarry beside the first. With the Belt in hand it shows the run
+  the step asks for, exactly as the tool lays it. The frame turns gold when the hologram sits in it and its arrow
+  orange when only the turn is off; the board says so in English and German and warns when a chute would point into
+  something. Nothing is reserved: every part still builds anywhere it fits. `guide.suggest-spots` (default true).
+  The Dock needs no belt (it loads from the huts): its blurb, Corin and the objective say so.
+
+Superseded by this round: "Werkhof" and the stage-0 ramp under "Private island as its own game", "no marked spots"
+in the tour of 2026-11-22, the sneak + scroll coach on the tool's action bar of 2026-11-25.
