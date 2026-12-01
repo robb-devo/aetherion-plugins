@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "lullvane",
+  "version": "${version}",
+  "name": "Lullvane",
+  "description": "The Lullvane client: the hub as title screen, one-click join, Lullvane loading screens and a quick setup for performance, shaders and display.",
+  "authors": ["Lullvane"],
+  "contact": {
+    "homepage": "https://lullvane.com"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.lullvane.client.LullvaneClient"]
+  },
+  "mixins": ["lullvane.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "fabric-api": "*",
+    "java": ">=21"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "iris": "*"
+  }
+}
