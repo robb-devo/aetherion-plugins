@@ -104,7 +104,7 @@ public final class Stages {
                 case 2 -> List.of("§7Schaltet §fForge §7und §fSorter §7frei", "§7Steinbrüche bis §fLv5§7, Ausbau zum §fWarehouse",
                         "§7Island Tier §f3");
                 case 3 -> List.of("§7Jede Mühle und Forge läuft §fdoppelt §7so schnell",
-                        "§7Steinbrüche bis §fLv7§7, die §fBellows Forge", "§7Endlose Makler-Aufträge mit §dPreisen",
+                        "§7Steinbrüche bis §fLv7§7, die §fBellows Forge", "§7Endlose Makler-Aufträge mit §dPrämien",
                         "§7Island Tier §f5");
                 default -> List.of("§7Mühle, Splitter und Dock", "§7Die Tour bezahlt deine ersten Maschinen");
             };

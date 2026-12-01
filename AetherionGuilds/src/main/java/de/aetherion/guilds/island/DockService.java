@@ -842,7 +842,7 @@ public final class DockService implements Listener, LogisticsService.Export {
         }
         String extra = giveExtra(player, host, contract.extra());
         // the Grand Hub: the broker adds a prize to every order (the top stage has no phase contract left)
-        Prize prize = state.stage >= Stages.MAX ? rollPrize(host, contract) : null;
+        Prize prize = state.stage >= Stages.MAX ? rollPrize(player, host, contract) : null;
         if (prize != null) {
             payPrize(player, host, prize);
         }
@@ -861,14 +861,14 @@ public final class DockService implements Listener, LogisticsService.Export {
         if (extra != null) {
             rewards.add(extra);
         }
-        String next = prize != null ? prize.line() : t(player, "§8for " + contract.client() + " · the airship is on its way",
+        String next = prize != null ? prize.line(player) : t(player, "§8for " + contract.client() + " · the airship is on its way",
                 "§8für " + contract.client() + " · das Luftschiff ist unterwegs");
         // the contract's title is a name (as on the Dock board); only the word around it is the player's language
         String shipped = contract.title() + t(player, " shipped", " verschifft");
         if (!IslandUi.toast(player, shipped, String.join("§7, ", rewards), next)) {
             player.sendMessage("§a✦ " + shipped + " §8(" + contract.client() + ")§a: " + String.join("§7, ", rewards));
             if (prize != null && prize.rarity().ordinal() < Rarity.RARE.ordinal()) {
-                player.sendMessage(prize.line());
+                player.sendMessage(prize.line(player));
             }
         }
         int stageAfter = state.stage;
@@ -1151,19 +1151,21 @@ public final class DockService implements Listener, LogisticsService.Export {
     // ------------------------------------------------------------------------------------------------
 
     public enum Rarity {
-        COMMON("§f", "Common", org.bukkit.Color.fromRGB(230, 230, 230)),
-        UNCOMMON("§a", "Uncommon", org.bukkit.Color.fromRGB(110, 230, 120)),
-        RARE("§9", "Rare", org.bukkit.Color.fromRGB(90, 150, 255)),
-        EPIC("§d", "Epic", org.bukkit.Color.fromRGB(200, 110, 255)),
-        LEGENDARY("§6", "Legendary", org.bukkit.Color.fromRGB(255, 196, 64));
+        COMMON("§f", "Common", "Gewöhnliche", org.bukkit.Color.fromRGB(230, 230, 230)),
+        UNCOMMON("§a", "Uncommon", "Ungewöhnliche", org.bukkit.Color.fromRGB(110, 230, 120)),
+        RARE("§9", "Rare", "Seltene", org.bukkit.Color.fromRGB(90, 150, 255)),
+        EPIC("§d", "Epic", "Epische", org.bukkit.Color.fromRGB(200, 110, 255)),
+        LEGENDARY("§6", "Legendary", "Legendäre", org.bukkit.Color.fromRGB(255, 196, 64));
 
         private final String color;
         private final String label;
+        private final String german;
         private final org.bukkit.Color firework;
 
-        Rarity(String color, String label, org.bukkit.Color firework) {
+        Rarity(String color, String label, String german, org.bukkit.Color firework) {
             this.color = color;
             this.label = label;
+            this.german = german;
             this.firework = firework;
         }
 
@@ -1175,15 +1177,24 @@ public final class DockService implements Listener, LogisticsService.Export {
             return label;
         }
 
+        /** The German word in front of "Prämie" ("Seltene Prämie"): the rarity names Items uses, declined. */
+        public String german() {
+            return german;
+        }
+
         public org.bukkit.Color firework() {
             return firework;
         }
     }
 
-    /** What the broker added to a shipment: items for the bag, Dock Marks, coins or a paint for the airship. */
+    /**
+     * What the broker added to a shipment: items for the bag, Dock Marks, coins or a paint for the airship. Its
+     * label is in the language of the player who shipped it ({@link #rollPrize}).
+     */
     public record Prize(Rarity rarity, String label, List<ItemStack> items, int marks, long coins, String paint) {
-        String line() {
-            return rarity.color() + "✦ " + rarity.label() + " prize: §f" + label;
+        /** "✦ Rare prize: 2 Quarry Cores" / "✦ Seltene Prämie: 2 Quarry Cores". */
+        String line(Player player) {
+            return rarity.color() + "✦ " + t(player, rarity.label() + " prize: ", rarity.german() + " Prämie: ") + "§f" + label;
         }
     }
 
@@ -1216,7 +1227,8 @@ public final class DockService implements Listener, LogisticsService.Export {
         return personalStages(host) && stage(host) >= Stages.MAX;
     }
 
-    private Prize rollPrize(IslandHost host, Contract contract) {
+    /** The prize for this shipment, labelled in the shipping player's language (item and place names stay). */
+    private Prize rollPrize(Player player, IslandHost host, Contract contract) {
         int[] odds = lucky(contract) ? ODDS_LUCKY : ODDS;
         int roll = ThreadLocalRandom.current().nextInt(100);
         Rarity rarity = Rarity.COMMON;
@@ -1231,36 +1243,45 @@ public final class DockService implements Listener, LogisticsService.Export {
         int pick = ThreadLocalRandom.current().nextInt(4);
         Prize prize = switch (rarity) {
             case COMMON -> switch (pick) {
-                case 0 -> new Prize(rarity, "a purse of " + GuildFormat.compact(Math.max(500L, contract.coins() / 2))
-                        + " coins", List.of(), 0, Math.max(500L, Math.round(contract.coins() / 2.0 / 50.0) * 50L), null);
+                case 0 -> {
+                    String coins = GuildFormat.compact(Math.max(500L, contract.coins() / 2));
+                    yield new Prize(rarity, t(player, "a purse of " + coins + " coins", "ein Beutel mit " + coins + " Coins"),
+                            List.of(), 0, Math.max(500L, Math.round(contract.coins() / 2.0 / 50.0) * 50L), null);
+                }
                 case 1 -> new Prize(rarity, "8 Dock Marks", List.of(), 8, 0L, null);
                 case 2 -> goods(rarity, host, 16);
                 default -> treats(rarity, 1, 4);
             };
             case UNCOMMON -> switch (pick) {
-                case 0 -> items(rarity, "a Random Booster", item("random_booster", 1));
-                case 1 -> items(rarity, "a Quarry Core", item(QuarryType.CORE_ID, 1));
-                case 2 -> spheres(rarity, "rare", 2);
+                case 0 -> items(rarity, t(player, "a Random Booster", "ein Random Booster"), item("random_booster", 1));
+                case 1 -> items(rarity, t(player, "a Quarry Core", "ein Quarry Core"), item(QuarryType.CORE_ID, 1));
+                case 2 -> spheres(player, rarity, "rare", 2);
                 default -> treats(rarity, 2, 2);
             };
             case RARE -> switch (pick) {
-                case 0 -> items(rarity, "2 Random Boosters", item("random_booster", 1), item("random_booster", 1));
+                case 0 -> items(rarity, t(player, "2 Random Boosters", "2 Random Booster"), item("random_booster", 1),
+                        item("random_booster", 1));
                 case 1 -> items(rarity, "2 Quarry Cores", item(QuarryType.CORE_ID, 2));
-                case 2 -> spheres(rarity, "epic", 1);
-                default -> items(rarity, "the Brass Globe §7(decoration)", decorItems.apply("globe"));
+                case 2 -> spheres(player, rarity, "epic", 1);
+                default -> items(rarity, t(player, "the Brass Globe §7(decoration)", "der Brass Globe §7(Deko)"),
+                        decorItems.apply("globe"));
             };
             case EPIC -> switch (pick) {
-                case 0 -> spheres(rarity, "legendary", 1);
+                case 0 -> spheres(player, rarity, "legendary", 1);
                 case 1 -> treats(rarity, 3, 1);
                 case 2 -> {
-                    Prize cores = items(rarity, "3 Quarry Cores and 20 Dock Marks", item(QuarryType.CORE_ID, 3));
+                    Prize cores = items(rarity, t(player, "3 Quarry Cores and 20 Dock Marks", "3 Quarry Cores und 20 Dock Marks"),
+                            item(QuarryType.CORE_ID, 3));
                     yield cores == null ? null : new Prize(rarity, cores.label(), cores.items(), 20, 0L, null);
                 }
-                default -> items(rarity, "the Golden Anchor §7(decoration)", decorItems.apply("golden_anchor"));
+                default -> items(rarity, t(player, "the Golden Anchor §7(decoration)", "der Golden Anchor §7(Deko)"),
+                        decorItems.apply("golden_anchor"));
             };
             case LEGENDARY -> !state.paints.contains("gilded") && pick < 2
-                    ? new Prize(rarity, "the Gilded paint for your airship", List.of(), 0, 0L, "gilded")
-                    : items(rarity, "the Airship Model §7(decoration)", decorItems.apply("airship_model"));
+                    ? new Prize(rarity, t(player, "the Gilded paint for your airship", "der Gilded-Anstrich für dein Luftschiff"),
+                    List.of(), 0, 0L, "gilded")
+                    : items(rarity, t(player, "the Airship Model §7(decoration)", "das Airship Model §7(Deko)"),
+                    decorItems.apply("airship_model"));
         };
         if (prize == null) {
             // whatever could not be made here (no Items, no pets): Dock Marks by its weight instead
@@ -1296,16 +1317,17 @@ public final class DockService implements Listener, LogisticsService.Export {
         return list.isEmpty() ? null : new Prize(rarity, label, list, 0, 0L, null);
     }
 
-    private static Prize spheres(Rarity rarity, String tier, int amount) {
+    /** Catch Spheres of a tier; the label in the player's language ("an Epic Catch Sphere", "eine Epic Catch Sphere"). */
+    private static Prize spheres(Player player, Rarity rarity, String tier, int amount) {
         de.aetherion.core.api.PetAccess pets = de.aetherion.core.api.AetherServices.pets();
         ItemStack sphere = pets == null ? null : pets.catchSphere(tier);
         if (sphere == null || sphere.getType() == Material.SNOWBALL && !sphere.hasItemMeta()) {
             return null;
         }
         sphere.setAmount(amount);
-        String name = tier.substring(0, 1).toUpperCase(Locale.ROOT) + tier.substring(1);
-        return new Prize(rarity, (amount == 1 ? "a " : amount + " ") + name + " Catch Sphere" + (amount == 1 ? "" : "s"),
-                List.of(sphere), 0, 0L, null);
+        String name = tier.substring(0, 1).toUpperCase(Locale.ROOT) + tier.substring(1) + " Catch Sphere";
+        String one = t(player, ("AEIOU".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name, "eine " + name);
+        return new Prize(rarity, amount == 1 ? one : amount + " " + name + "s", List.of(sphere), 0, 0L, null);
     }
 
     private static Prize treats(Rarity rarity, int tier, int amount) {
@@ -1352,7 +1374,8 @@ public final class DockService implements Listener, LogisticsService.Export {
         state.prizes++;
         dirty = true;
         if (prize.rarity().ordinal() >= Rarity.RARE.ordinal()) {
-            player.sendMessage(prize.line() + (prize.paint() != null ? " §8(pick it in the Dock Marks shop)" : ""));
+            player.sendMessage(prize.line(player) + (prize.paint() != null
+                    ? t(player, " §8(pick it in the Dock Marks shop)", " §8(wähl ihn im Dock-Marks-Shop aus)") : ""));
             player.playSound(player.getLocation(), prize.rarity() == Rarity.LEGENDARY ? Sound.UI_TOAST_CHALLENGE_COMPLETE
                     : Sound.ENTITY_PLAYER_LEVELUP, 0.8f, prize.rarity() == Rarity.EPIC ? 1.3f : 1.0f);
         }

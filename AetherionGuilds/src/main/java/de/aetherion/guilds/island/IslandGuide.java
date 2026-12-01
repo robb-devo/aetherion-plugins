@@ -230,8 +230,12 @@ public final class IslandGuide implements Listener {
         boolean offered;
         /** A moment that is playing has the floor until then (the Hub going up, the first ship): he holds his tongue. */
         long quietUntil;
-        /** The step whose lines the owner has in his paged bubble and has not read to the end yet (null = none). */
+        /** The step whose brief (or welcome) is in the owner's paged bubble, not read to the end yet (null = none). */
         Step reading;
+        /** Set while {@link #brief} runs: what he says now explains this step (only those lines count for reading). */
+        Step briefing;
+        /** Talks of his to the owner that wait for a big card to close: a click on him doesn't start one more. */
+        int pendingTalks;
         /** His own skin was not signed yet when he was put up: he is put up again once it is. */
         boolean skinPending;
 
@@ -248,6 +252,8 @@ public final class IslandGuide implements Listener {
         final Deque<String> lines = new ArrayDeque<>();
         List<TalkAccess.Reply> replies = List.of();
         long nextAt;
+        /** The step these lines explain (a brief, the welcome), null for anything else he says. */
+        Step explains;
 
         Chat(Hand hand) {
             this.hand = hand;
@@ -374,6 +380,14 @@ public final class IslandGuide implements Listener {
     /** The guide can stand on islands (FancyNpcs is there and the guide is on). */
     public boolean available() {
         return enabled() && FancyNpcFacade.isAvailable();
+    }
+
+    /**
+     * He stands on this owner's island: {@link #available()}, and it is a starter island (a classic biome pad has
+     * the "first steps" instead).
+     */
+    public boolean available(UUID owner) {
+        return available() && owner != null && eligible(personal.byOwner(owner));
     }
 
     public String name() {
@@ -824,8 +838,19 @@ public final class IslandGuide implements Listener {
     /** From the island hub: resume (or restart) the tour. */
     public void resume(Player player) {
         PersonalIsland island = personal.byOwner(player.getUniqueId());
-        if (!available() || !eligible(island)) {
-            return; // no isle hand on this server or island: nothing to say (never a plugin message)
+        if (!available() || island == null) {
+            return; // no isle hand on this server, or no island: nothing to say (never a plugin message)
+        }
+        if (!eligible(island)) {
+            // a classic biome pad has no isle hand: its first steps instead (the Hub's tile shows the same)
+            String title = t(player, "First steps", "Erste Schritte");
+            List<String> steps = List.of(t(player, "§7Storage Hut on the marked pad", "§7Die Lagerhütte aufs markierte Feld"),
+                    t(player, "§7A quarry a few steps away", "§7Ein Steinbruch ein paar Schritte weiter"),
+                    t(player, "§7A belt from its chute into the hut", "§7Ein Band von seiner Rutsche in die Hütte"));
+            if (!IslandUi.note(player, "◆", title, steps, null)) {
+                player.sendMessage("§6" + title + ": " + String.join(" §8→ ", steps));
+            }
+            return;
         }
         IslandHost host = IslandHost.personal(island.ownerId());
         if (!host.equals(hosts.at(player.getLocation()))) {
@@ -1030,6 +1055,11 @@ public final class IslandGuide implements Listener {
                     "Visiting? Don't touch the belts, they bite.")), List.of());
             return;
         }
+        if (IslandUi.cardUp(player) || hand.pendingTalks > 0) {
+            // a big card is up (it says how it closes), or his words already wait for it: one talk at a time,
+            // never a "still open" queued behind his brief
+            return;
+        }
         talkTo(player, hand);
     }
 
@@ -1042,6 +1072,10 @@ public final class IslandGuide implements Listener {
         landOffered.remove(id);
         wrongIsland.remove(id);
         lastReplies.remove(id);
+        Hand own = hands.get(id);
+        if (own != null) {
+            own.pendingTalks = 0; // a talk waiting for a card never runs once they are gone (IslandUi.whenFree)
+        }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -1081,21 +1115,28 @@ public final class IslandGuide implements Listener {
             ring(player, hand, () -> brief(player, hand, reaction));
             return;
         }
-        switch (state.step) {
-            case WELCOME -> greet(player, hand);
-            case HUB -> hubBrief(player, hand, host, state);
-            case HUT -> hutBrief(player, hand, host, state, reaction);
-            case QUARRY -> quarryBrief(player, hand, host, state, reaction);
-            case BELT -> beltBrief(player, hand, host, state, reaction);
-            case MILL -> millBrief(player, hand, host, state, reaction);
-            case SPLIT -> splitBrief(player, hand, host, state, reaction);
-            case FEED -> feedBrief(player, hand, host, state);
-            case OUTPUT -> outputBrief(player, hand, host, state, reaction);
-            case DOCK -> dockBrief(player, hand, host, state, reaction);
-            case SHIP -> shipBrief(player, hand, host, state);
-            case CRAFT -> craftBrief(player, hand, host, state, reaction);
-            case LAND -> landBrief(player, hand, host, state, reaction);
-            default -> yardTalk(player, hand);
+        // what he says now explains the step: read only halfway, it counts as not explained (see cutShort); the
+        // welcome marks its own lines
+        hand.briefing = state.step.touring() ? state.step : null;
+        try {
+            switch (state.step) {
+                case WELCOME -> greet(player, hand);
+                case HUB -> hubBrief(player, hand, host, state);
+                case HUT -> hutBrief(player, hand, host, state, reaction);
+                case QUARRY -> quarryBrief(player, hand, host, state, reaction);
+                case BELT -> beltBrief(player, hand, host, state, reaction);
+                case MILL -> millBrief(player, hand, host, state, reaction);
+                case SPLIT -> splitBrief(player, hand, host, state, reaction);
+                case FEED -> feedBrief(player, hand, host, state);
+                case OUTPUT -> outputBrief(player, hand, host, state, reaction);
+                case DOCK -> dockBrief(player, hand, host, state, reaction);
+                case SHIP -> shipBrief(player, hand, host, state);
+                case CRAFT -> craftBrief(player, hand, host, state, reaction);
+                case LAND -> landBrief(player, hand, host, state, reaction);
+                default -> yardTalk(player, hand);
+            }
+        } finally {
+            hand.briefing = null;
         }
     }
 
@@ -1124,6 +1165,13 @@ public final class IslandGuide implements Listener {
                 return;
             }
             TalkAccess talk = AetherServices.talk();
+            if (chats.containsKey(owner.getUniqueId()) && talk != null && talk.bubbles(owner)
+                    && !inView(owner, hand, talk)) {
+                // an unpaged talk (it never counts as being read) still has lines to come: out of view it goes on,
+                // and the reaction waits until the owner comes over
+                ring(owner, hand, () -> brief(owner, hand, true));
+                return;
+            }
             if (talk != null && talk.talkingWith(owner, hand.speakerId)) {
                 talk.end(owner); // only his old replies or a read last line are left: his reaction takes their place
             }
@@ -1162,9 +1210,9 @@ public final class IslandGuide implements Listener {
     }
 
     /**
-     * The owner's bubble closed before they read his lines to the end (they walked off, left the island or the
-     * game). If those lines explained the step they are still on, the step counts as not explained: the gold mark
-     * and "Talk to him" come back, and he explains it again once they are by him (his whole welcome, too).
+     * The owner's bubble closed before they read his brief to the end (they walked off, left the island or the
+     * game). If they are still on the step it explained, the step counts as not explained: the gold mark and "Talk
+     * to him" come back, and he explains it again once they are by him (his whole welcome, too).
      */
     private void cutShort(Hand hand) {
         Step was = hand.reading;
@@ -1184,7 +1232,7 @@ public final class IslandGuide implements Listener {
         hand.offered = false;
     }
 
-    /** The owner clicks him again while a task is open: the task in one line, its part back in the tool, the ways out. */
+    /** The owner clicks him again while a task is open: the task in a line or two, its part back in the tool, the ways out. */
     private void remind(Player player, Hand hand) {
         State state = state(hand.owner);
         IslandHost host = IslandHost.personal(hand.owner);
@@ -1205,8 +1253,24 @@ public final class IslandGuide implements Listener {
                     () -> skipCraft(player, hand)));
         }
         replies.add(reply(t(player, "Skip tour", "Tour überspringen"), NamedTextColor.DARK_GRAY, () -> skip(player, hand)));
-        speak(player, hand, List.of(t(player, "Still open: ", "Noch offen: ")
-                + (task == null ? "" : task.replaceAll("§.", "")) + "."), replies);
+        // one bubble page per line: "Belt: right-click the chute, then the pad" is said as "Still open: Belt." and
+        // "Right-click the chute, then the pad."
+        String open = task == null ? "" : task.replaceAll("§.", "");
+        int colon = open.indexOf(": ");
+        List<String> lines = new ArrayList<>();
+        if (colon > 0 && colon + 2 < open.length()) {
+            String rest = open.substring(colon + 2);
+            lines.add(t(player, "Still open: ", "Noch offen: ") + open.substring(0, colon) + ".");
+            lines.add(sentence(Character.toUpperCase(rest.charAt(0)) + rest.substring(1)));
+        } else {
+            lines.add(sentence(t(player, "Still open: ", "Noch offen: ") + open));
+        }
+        speak(player, hand, lines, replies);
+    }
+
+    /** A line of his as a sentence: a full stop at its end, unless it ends on one or on an ellipsis. */
+    private static String sentence(String line) {
+        return line.endsWith(".") || line.endsWith("…") ? line : line + ".";
     }
 
     /** The current step's part back into the Build Tool (the owner put it away, rejoined, or switched to something else). */
@@ -1294,18 +1358,16 @@ public final class IslandGuide implements Listener {
                     "Bereit, wenn du es bist. Fangen wir an?")), replies);
             return;
         }
-        TalkAccess talk = AetherServices.talk();
-        if (talk == null || !talk.bubbles(player) || !tooFar(player, hand, talk)) {
-            // spoken only once the bubble takes it: a welcome he rings for stays the whole welcome until it is said
-            state.welcomeSpoken = true;
-        }
+        // this welcome replaces one he rang for earlier; it counts as said once it is said (speak marks it, never
+        // while it waits for a card or for the owner to come over)
+        hand.waiting = null;
         speak(player, hand, lines(player,
                 List.of("Oi, welcome! I'm " + name() + ", your isle hand. This isle is your factory now.",
                         "Quarries dig, belts carry, machines press.",
                         "I'll show you the loop, one step at a time."),
                 List.of("Moin, willkommen! Ich bin " + name() + ", dein Inselhelfer. Diese Insel ist jetzt deine Fabrik.",
                         "Steinbrüche graben, Bänder tragen, Maschinen pressen.",
-                        "Ich zeig dir den Kreislauf, Schritt für Schritt.")), replies);
+                        "Ich zeig dir den Kreislauf, Schritt für Schritt.")), replies, Step.WELCOME, false);
     }
 
     private void startTour(Player player, Hand hand) {
@@ -1500,15 +1562,17 @@ public final class IslandGuide implements Listener {
         placement.coach(player, null);
     }
 
-    /** "Switch it for me": he does it, and still says how it goes next time. */
+    /** "Switch it for me": he does it, and still says how it goes next time (unless they just did it themselves). */
     private void switchForThem(Player player, Hand hand) {
         IslandHost host = IslandHost.personal(hand.owner);
-        taught(player, state(hand.owner));
+        State state = state(hand.owner);
+        boolean byHand = (state.kits & TOOL_TAUGHT) != 0;
+        taught(player, state);
         placement.openTool(player, host, PlacementService.Part.STORAGE_HUT);
-        speak(player, hand, List.of(t(player,
+        String place = t(player, "Now set it down, with some room around it.", "Jetzt stell sie auf, mit etwas Platz drumherum.");
+        speak(player, hand, byHand ? List.of(place) : List.of(t(player,
                         "There. Next time it's yours: sneak and scroll, or F for every part.",
-                        "Bitte. Nächstes Mal machst du es: Schleichen und Mausrad, oder F für alle Teile."),
-                t(player, "Now set it down, with some room around it.", "Jetzt stell sie auf, mit etwas Platz drumherum.")),
+                        "Bitte. Nächstes Mal machst du es: Schleichen und Mausrad, oder F für alle Teile."), place),
                 List.of());
     }
 
@@ -1524,6 +1588,11 @@ public final class IslandGuide implements Listener {
         }
         taught(player, state);
         Runnable done = () -> {
+            Hand hand = hands.get(player.getUniqueId());
+            TalkAccess talk = AetherServices.talk();
+            if (hand != null && talk != null && talk.hasReplies(player, hand.speakerId)) {
+                talk.end(player); // his lines are read; "Switch it for me" is over now that they did it themselves
+            }
             if (!IslandUi.toast(player, t(player, "Switched to the Storage Hut", "Auf Storage Hut gestellt"),
                     t(player, "§7Sneak + scroll switches · §fF §7shows all · §fQ §7puts away",
                             "§7Schleichen + Mausrad wechselt · §fF §7zeigt alle · §fQ §7legt weg"),
@@ -2349,7 +2418,13 @@ public final class IslandGuide implements Listener {
         }
         FactoryGoals.Goal goal = goals == null ? null : goals.next(host);
         if (goal != null) {
-            speak(player, hand, List.of(goal.title() + ": " + goals.howNow(host, goal)),
+            // the goal, then how, one sentence per line (each line one page of his bubble)
+            List<String> lines = new ArrayList<>();
+            lines.add(goal.title() + ":");
+            for (String how : goals.howNow(host, goal).split("(?<=\\.) ")) {
+                lines.add(Character.toUpperCase(how.charAt(0)) + how.substring(1));
+            }
+            speak(player, hand, lines,
                     List.of(reply(t(player, "My Build Tool", "Mein Bauwerkzeug"), NamedTextColor.GOLD,
                                     () -> placement.openTool(player, host, null)),
                             reply(t(player, "Got it", "Verstanden"), NamedTextColor.GRAY, null)));
@@ -2488,36 +2563,69 @@ public final class IslandGuide implements Listener {
         return options[ThreadLocalRandom.current().nextInt(options.length)];
     }
 
-    /** Queue lines (paced) and then reply chips. Bubble first; chat when the player has no bubble. */
+    /**
+     * Queue lines (paced) and then reply chips. Bubble first; chat when the player has no bubble. Inside
+     * {@link #brief} the lines explain the step ({@link Hand#briefing}).
+     */
     private void speak(Player player, Hand hand, List<String> lines, List<TalkAccess.Reply> replies) {
-        speak(player, hand, lines, replies, false);
+        speak(player, hand, lines, replies, hand.briefing, false);
     }
 
     /**
      * The same; to the owner never under a big card and never into lines of his that are still being read: then
-     * the talk waits until the screen is theirs ({@link IslandUi#whenFree}). {@code deferred}: this is the talk
-     * coming back after that wait, and now it waits only for a card (lines still unread after three minutes don't
-     * hold it up any longer).
+     * the talk waits until the screen is theirs ({@link IslandUi#whenFree}), and only while the step it was meant
+     * for is still on. {@code explains}: the step these lines explain (a brief, the welcome; null = anything else).
+     * {@code deferred}: this is the talk coming back after that wait, and now it waits only for a card (lines still
+     * unread after three minutes don't hold it up any longer).
      */
-    private void speak(Player player, Hand hand, List<String> lines, List<TalkAccess.Reply> replies, boolean deferred) {
+    private void speak(Player player, Hand hand, List<String> lines, List<TalkAccess.Reply> replies, Step explains,
+                       boolean deferred) {
         boolean owner = player.getUniqueId().equals(hand.owner);
         if (owner) {
             hand.offered = true; // he has spoken up for this visit
         }
-        lastReplies.put(player.getUniqueId(), replies);
         TalkAccess talk = AetherServices.talk();
-        if (talk == null || !talk.bubbles(player)) {
+        boolean bubble = talk != null && talk.bubbles(player);
+        if (bubble && owner && !lines.isEmpty()
+                && (IslandUi.cardUp(player) || (!deferred && IslandUi.pagingBusy(player)))) {
+            // a card first, then his lines; and a new talk never piles onto lines of his that are still unread. A
+            // task done meanwhile has its own reaction: then these lines are over and never come after it
+            Step at = state(hand.owner).step;
+            hand.pendingTalks++;
+            IslandUi.whenFree(plugin, player, 5L, () -> {
+                hand.pendingTalks--;
+                if (state(hand.owner).step == at) {
+                    speak(player, hand, lines, replies, explains, true);
+                }
+            });
+            return;
+        }
+        if (bubble && owner && !lines.isEmpty() && tooFar(player, hand, talk)) {
+            // never a speech into chat: it waits until the owner stands by him. A brief that waited for a card and
+            // finds them gone off counts as not explained until it is said: the mark and "Talk to him" show, and
+            // the step is still explained after he went off shift
+            State now = state(hand.owner);
+            boolean unbriefed = explains != null && now.step == explains && now.briefed == explains;
+            if (unbriefed) {
+                now.briefed = null;
+                dirty = true;
+            }
+            ring(player, hand, () -> {
+                State then = state(hand.owner);
+                if (unbriefed && then.step == explains) {
+                    briefed(then);
+                }
+                speak(player, hand, lines, replies, explains, false);
+            });
+            return;
+        }
+        // said now: these are the answers on offer (the staff rig picks from them), and a welcome counts as heard
+        lastReplies.put(player.getUniqueId(), replies);
+        if (owner && explains == Step.WELCOME) {
+            state(hand.owner).welcomeSpoken = true;
+        }
+        if (!bubble) {
             chatFallback(player, lines, replies);
-            return;
-        }
-        if (owner && !lines.isEmpty() && (IslandUi.cardUp(player) || (!deferred && IslandUi.pagingBusy(player)))) {
-            // a card first, then his lines; and a new talk never piles onto lines of his that are still unread
-            IslandUi.whenFree(plugin, player, 5L, () -> speak(player, hand, lines, replies, true));
-            return;
-        }
-        if (owner && !lines.isEmpty() && tooFar(player, hand, talk)) {
-            // never a speech into chat: it waits until the owner stands by him
-            ring(player, hand, () -> speak(player, hand, lines, replies));
             return;
         }
         registerSpeaker(talk, hand);
@@ -2525,6 +2633,7 @@ public final class IslandGuide implements Listener {
 
         chat.lines.addAll(lines);
         chat.replies = replies;
+        chat.explains = explains;
         chat.nextAt = clock;
         chats.put(player.getUniqueId(), chat);
         hideHolo(player, hand);
@@ -2628,8 +2737,10 @@ public final class IslandGuide implements Listener {
         if (line != null && IslandUi.paged(player)) {
             // Paged talk: the bubble takes every line now and the player clicks from one to the next; the
             // replies wait in it until the last line is read. Nothing goes to chat but the log line.
-            if (player.getUniqueId().equals(hand.owner)) {
-                hand.reading = state(hand.owner).step; // until they have read it to the end (see ownerSecond)
+            if (chat.explains != null && player.getUniqueId().equals(hand.owner)) {
+                // what explains the step, until they have read it to the end (see followReading); a reminder
+                // or an answer left halfway never makes him explain the step again
+                hand.reading = chat.explains;
             }
             for (String next = line; next != null; next = chat.lines.poll()) {
                 if (!talk.say(player, hand.speakerId, next)) {
@@ -2858,7 +2969,7 @@ public final class IslandGuide implements Listener {
     // tick
     // ------------------------------------------------------------------------------------------------
 
-    /** Every 2 ticks: paced lines. Every second: presence, tour progress, his post. */
+    /** Every 2 ticks: paced lines, how far a brief was read. Every second: presence, tour progress, his post. */
     public void tick() {
         clock += 2;
         if (!chats.isEmpty()) {
@@ -2876,11 +2987,42 @@ public final class IslandGuide implements Listener {
                 pump(player, chat, talk);
             }
         }
+        followReading();
         if (clock % 20 == 0) {
             second();
         }
         if (clock % 1200 == 0) {
             saveIfDirty();
+        }
+    }
+
+    /**
+     * How the owner's reading of a brief ends: read to the end, or the bubble closed with lines unread because they
+     * walked out of its reach, or left for another world or the game (then the step counts as not explained, see
+     * {@link #cutShort}). Every two ticks, right after TalkUx closes a bubble (it looks every five): stepping
+     * straight back in, or clicking the last line away and walking off, is told apart.
+     */
+    private void followReading() {
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null || hands.isEmpty()) {
+            return;
+        }
+        double reach = talk.reach() * talk.reach();
+        for (Hand hand : hands.values()) {
+            if (hand.reading == null) {
+                continue;
+            }
+            Player owner = Bukkit.getPlayer(hand.owner);
+            if (owner != null && talk.talkingWith(owner, hand.speakerId)) {
+                if (!IslandUi.pagingBusy(owner)) {
+                    hand.reading = null; // read to the end: only his replies or the last line are left
+                }
+            } else if (owner == null || hand.at == null || !owner.getWorld().equals(hand.at.getWorld())
+                    || owner.getLocation().distanceSquared(hand.at) > reach) {
+                cutShort(hand);
+            } else {
+                hand.reading = null; // they clicked his last line away
+            }
         }
     }
 
@@ -2957,12 +3099,8 @@ public final class IslandGuide implements Listener {
             updateMark(hand, owner, owner != null && !talking && needsTalk(current)
                     && (current == null || !current.step.finished()));
         }
+        // nobody around for a minute: he goes off shift (no NPC, no packets)
         for (Hand hand : new ArrayList<>(hands.values())) {
-            if (hand.reading != null
-                    && !present.getOrDefault(hand.owner, List.of()).contains(Bukkit.getPlayer(hand.owner))) {
-                cutShort(hand); // the owner left the island (or the game) mid-talk: the bubble closed behind them
-            }
-            // nobody around for a minute: he goes off shift (no NPC, no packets)
             if (now - hand.lastSeen > 60_000L) {
                 despawn(hand);
                 hands.remove(hand.owner);
@@ -2999,17 +3137,6 @@ public final class IslandGuide implements Listener {
         double away = sameWorld ? owner.getLocation().distanceSquared(hand.at) : Double.MAX_VALUE;
         if (away > 14.0 * 14.0) {
             hand.offered = false; // they went off: when they come back to him, he speaks up once
-        }
-        if (hand.reading != null) {
-            if (busy) {
-                if (!IslandUi.pagingBusy(owner)) {
-                    hand.reading = null; // read to the end: only his replies or the last line are left
-                }
-            } else if (talk != null && away > talk.reach() * talk.reach()) {
-                cutShort(hand); // the bubble closed because they walked off mid-talk
-            } else {
-                hand.reading = null; // they clicked his last line away
-            }
         }
         boolean beatDue = state.step.actTwo() && (state.kits & CHAIN_BEAT) == 0; // the first chain's card comes first
         if (!busy && !hand.offered && !beatDue && System.currentTimeMillis() >= hand.quietUntil
