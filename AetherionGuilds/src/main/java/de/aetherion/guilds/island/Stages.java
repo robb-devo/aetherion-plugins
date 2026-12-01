@@ -11,8 +11,8 @@ import java.util.List;
  * own (no coin upgrade for either on a personal island).
  *
  * <ul>
- *   <li><b>0 First Shift</b>: Mill, Splitter, Dock. Quarries Lv1 (but the first quarry digs ten times as fast while you learn).</li>
- *   <li><b>1 Werkhof</b>: the parts of a second quarry (the owner crafts it), quarries up to Lv3, the Storage Loft.</li>
+ *   <li><b>0 First Shift</b>: Mill, Splitter, Dock. Quarries Lv1 (16 a minute; the tour pays the first machines).</li>
+ *   <li><b>1 Workyard</b>: the parts of a second quarry (the owner crafts it), quarries up to Lv3, the Storage Loft.</li>
  *   <li><b>2 Foreman's Hall</b>: Forge, Sorter, quarries up to Lv5, the Warehouse.</li>
  *   <li><b>3 Grand Hub</b>: every Mill and Forge twice as fast, quarries up to Lv7, the broker's endless orders pay
  *   prizes. Land is for sale on every stage.</li>
@@ -31,14 +31,14 @@ public final class Stages {
 
     public static String name(int stage) {
         return switch (clamp(stage)) {
-            case 1 -> "Werkhof";
+            case 1 -> "Workyard"; // was "Werkhof" until 2026-12-01: a German word that meant nothing to English players
             case 2 -> "Foreman's Hall";
             case 3 -> "Grand Hub";
             default -> "First Shift";
         };
     }
 
-    /** "Stage 1 · Werkhof" */
+    /** "Stage 1 · Workyard" */
     public static String label(int stage) {
         return "Stage " + clamp(stage) + " · " + name(stage);
     }
@@ -92,7 +92,7 @@ public final class Stages {
                     "§7Island Tier §f3");
             case 3 -> List.of("§7Every Mill and Forge runs §f2× §7as fast", "§7Quarries up to §fLv7§7, the §fBellows Forge",
                     "§7Endless broker orders with §dprizes", "§7Island Tier §f5");
-            default -> List.of("§7Mill, Splitter and Dock", "§7Your first quarry digs §f10× §7as fast");
+            default -> List.of("§7Mill, Splitter and Dock", "§7The tour pays your first machines");
         };
     }
 }

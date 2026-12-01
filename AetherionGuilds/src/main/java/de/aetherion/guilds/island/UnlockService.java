@@ -207,7 +207,7 @@ public final class UnlockService {
         player.sendMessage("§7A gull drops a salt-stained note at your feet:");
         player.sendMessage("§f“Past the reef there's a plot with no name on it yet.");
         player.sendMessage("§f Reach §eAetherion Level 20§f and it's yours.”");
-        player.sendMessage(button("§b[Peek at the starters]", "/island", "§7Grove Camp, Quarry Outpost, Tide Dock"));
+        player.sendMessage(button("§b[Peek at the starters]", "/island", "§7Mossy Grove, Quarry Ridge, Tide Lagoon"));
         player.sendMessage("");
         actionBar(player, "§6✦ §eYour own island · Aetherion Level 20 §6✦");
     }

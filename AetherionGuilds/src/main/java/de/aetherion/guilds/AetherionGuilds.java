@@ -156,6 +156,8 @@ public final class AetherionGuilds extends JavaPlugin {
         // runs the dock)
         starterGates = new de.aetherion.guilds.island.StarterGates(this, personal, starterMenu::claimGate);
         getServer().getScheduler().runTaskTimer(this, starterGates::tick, 80L, 4L);
+        // no wild pets live here: a Catch Sphere that catches nothing rolls back, as on the tutorial isle
+        new de.aetherion.guilds.island.SphereMercy(this).start();
         BuildMenu buildMenu = new BuildMenu(hosts, structures, logistics, placement, land);
         LandMenu landMenu = new LandMenu(hosts, land);
         StorageMenu storageMenu = new StorageMenu(hosts, structures, logistics);

@@ -70,8 +70,8 @@ public final class StarterGates {
                     new Particle.DustOptions(Color.fromRGB(0xFFA54A), 1.1f),
                     Material.WAXED_CUT_COPPER, Material.POLISHED_DEEPSLATE, "minecraft:waxed_copper_bulb[lit=true]"),
             "tide", new Look("minecraft:smooth_sandstone", "minecraft:prismarine_bricks",
-                    Material.LIGHT_BLUE_STAINED_GLASS, "§b", "§7Sand, a lagoon and a dock",
-                    "§7Sand, eine Lagune und ein Steg",
+                    Material.LIGHT_BLUE_STAINED_GLASS, "§b", "§7Sand, a quiet lagoon, sea air",
+                    "§7Sand, eine stille Lagune, Meeresluft",
                     new Particle.DustOptions(Color.fromRGB(0x6FD3FF), 1.1f),
                     Material.SEA_LANTERN, Material.PRISMARINE_BRICKS, "minecraft:sea_lantern"));
 

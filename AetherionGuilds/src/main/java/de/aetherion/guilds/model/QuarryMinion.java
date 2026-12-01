@@ -155,7 +155,7 @@ public final class QuarryMinion {
         this.visualId = visualId;
     }
 
-    /** Session-only speed factor (stage 0 of a personal island: the first quarry digs faster while you learn). */
+    /** Session-only speed factor (1; stage 0 used to set 10 here until 2026-12-01, see QuarryType.PER_STEP). */
     private transient int boost = 1;
 
     public int boost() {
@@ -166,14 +166,14 @@ public final class QuarryMinion {
         this.boost = Math.max(1, Math.min(50, boost));
     }
 
-    public int perTick() {
+    public double perTick() {
         return quarryType().perTick(level) * boost;
     }
 
     /** Session-only bonus in percent on top (the guild's Harbour Beacon: +10 % on members' own islands). */
     private transient int bonusPct;
-    /** The bonus's fractions, carried so small quarries get their share too. */
-    private transient double bonusCarry;
+    /** Fractions of a dig (the curve's and the bonus's), carried so 2.67 a step really is 16 a minute. */
+    private transient double carry;
 
     public int bonusPct() {
         return bonusPct;
@@ -188,16 +188,15 @@ public final class QuarryMinion {
         return perTick() * (1.0 + bonusPct / 100.0);
     }
 
-    /** What {@code steps} dig steps produce, bonus included (the bonus's fractions carry over). */
+    /** What {@code steps} dig steps produce, bonus included (fractions carry over to the next steps). */
     public long produced(long steps) {
-        long base = steps * (long) perTick();
-        if (bonusPct <= 0 || base <= 0L) {
-            return base;
+        if (steps <= 0L) {
+            return 0L;
         }
-        double extra = base * (bonusPct / 100.0) + bonusCarry;
-        long whole = (long) extra;
-        bonusCarry = extra - whole;
-        return base + whole;
+        double exact = steps * ratePerTick() + carry;
+        long whole = (long) Math.floor(exact);
+        carry = exact - whole;
+        return whole;
     }
 
     public int cap() {

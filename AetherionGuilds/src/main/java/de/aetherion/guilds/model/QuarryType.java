@@ -39,7 +39,15 @@ public enum QuarryType {
 
     public static final int MAX_LEVEL = 7;
     public static final String CORE_ID = "quarry_core";
-    private static final int[] CURVE = {0, 1, 2, 4, 8, 16, 48, 128};
+    /**
+     * Cobble per dig step (10 s) at each level: 16, 24, 36, 60, 96, 288 and 768 a minute. Since 2026-12-01; before,
+     * level 1 made 6 a minute and stage 0 dug ten times as fast, so a new island saw 60 a minute and then 6 once it
+     * reached the Workyard, which read as a bug. Now it starts at 16 and only ever goes up. Fractions carry over
+     * ({@link QuarryMinion#produced}), so 2.67 a step really is 16 a minute.
+     */
+    private static final double[] PER_STEP = {0, 16 / 6.0, 4, 6, 10, 16, 48, 128};
+    /** The old whole-number curve: no good digs slower than it used to (rare goods keep at least 1 a step). */
+    private static final int[] FLOOR = {0, 1, 2, 4, 8, 16, 48, 128};
 
     private final String id;
     private final String resourceKey;
@@ -141,7 +149,7 @@ public enum QuarryType {
 
     /**
      * The dig rate a player can count on: items per minute at this level, from the curve alone (no smoothing,
-     * no bursts). Cobble L5 with the default 10 s interval = 96/min.
+     * no bursts). Cobble with the default 10 s interval: L1 16/min, L3 36/min, L5 96/min.
      */
     public long perMinute(int level, int intervalSeconds) {
         return Math.round(perTick(level) * (60.0 / Math.max(1, intervalSeconds)));
@@ -160,9 +168,10 @@ public enum QuarryType {
         return "compacted_" + resourceKey;
     }
 
-    public int perTick(int level) {
+    /** Goods per dig step at this level (fractional; the quarry carries the rest to the next step). */
+    public double perTick(int level) {
         int index = Math.max(1, Math.min(MAX_LEVEL, level));
-        return Math.max(1, (int) Math.round(CURVE[index] * rate));
+        return Math.max(PER_STEP[index] * rate, Math.max(1L, Math.round(FLOOR[index] * rate)));
     }
 
     public int cap(int level) {

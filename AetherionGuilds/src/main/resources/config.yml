@@ -66,8 +66,6 @@ quiet-vanilla-toasts: true
 # The island's border, always shown: a slim rail of light with crystal posts along the land you may build on.
 island-border:
   enabled: true
-stages:
-  ramp-multiplier: 10             # stage 0 (the tour): every quarry of a personal island digs this many times as fast
 island-bar:
   enabled: true                   # calm island status bar; quest/hint bars step aside on island worlds either way
 

@@ -69,9 +69,11 @@ import java.util.function.BiConsumer;
  * Quarry Core and eight Compressed of the island's trade good: the owner crafts the quarry themselves, once) and
  * Quarry Cores later on.
  *
- * <p><b>Ramp-up.</b> On stage 0 every quarry of the island digs {@code stages.ramp-multiplier} times as fast, so
- * the tour never waits on stone. From stage 1 on the quarry digs at its own pace and keeps digging while the
- * owner is away; coming home prints what reached storage meanwhile.
+ * <p><b>No ramp-up any more</b> (2026-12-01): stage 0 used to dig ten times as fast, so a new island saw 60 a
+ * minute and then 6 at the Workyard. Quarries now dig at their own pace from the start (16 a minute at level 1,
+ * see {@code QuarryType}); the tour doesn't wait on stone because it pays the first machines and belt tiles and
+ * Corin tips the Mill's first two loads in. Quarries keep digging while the owner is away; coming home prints
+ * what reached storage meanwhile. {@code stages.ramp-multiplier} is no longer read.
  *
  * <p>Saved in the island's own file, section {@code dock}.
  */
@@ -194,6 +196,12 @@ public final class DockService implements Listener, LogisticsService.Export {
         /** The Guild Hall's order (only while the owner's guild has a Hall); coins go to the guild bank. */
         Contract guild;
         long nextGuildAt;
+        /**
+         * Paid rewards the owner's bag had no room for ("kit:COAL", "core:1", "quarry:COAL"): handed over as soon as
+         * there is room, never dropped (a full bag on the Dock at the island's edge used to drop the second quarry's
+         * parts on the ground, 2026-12-01).
+         */
+        final List<String> owed = new ArrayList<>();
     }
 
     /** What the Dock needs to know about the owner's guild (attached by the plugin; null = no guilds). */
@@ -365,8 +373,9 @@ public final class DockService implements Listener, LogisticsService.Export {
         }
     }
 
+    /** 1 on every stage since 2026-12-01 (the stage-0 ramp ended in a cliff at stage 1, see the class comment). */
     private int boostFor(int stage) {
-        return stage <= 0 ? Math.max(1, plugin.getConfig().getInt("stages.ramp-multiplier", 10)) : 1;
+        return 1;
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -553,7 +562,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             case 0 -> new Contract(Kind.PHASE, "First Shipment", "Quarry Broker, Southwood",
                     List.of(new Need(BuildCosts.COMPRESSED, 1L), new Need(Res.of(QuarryType.COBBLESTONE, Res.Form.RAW), 64L)),
                     2_000L, 5, "kit:" + trade.name());
-            case 1 -> new Contract(Kind.PHASE, "Werkhof Order", "Quarry Broker, Southwood",
+            case 1 -> new Contract(Kind.PHASE, "Workyard Order", "Quarry Broker, Southwood",
                     List.of(new Need(BuildCosts.COMPRESSED, 32L), new Need(Res.of(trade, Res.Form.RAW), 128L)),
                     10_000L, 15, "core:1");
             case 2 -> new Contract(Kind.PHASE, "Foreman's Order", "Quarry Broker, Southwood",
@@ -829,7 +838,7 @@ public final class DockService implements Listener, LogisticsService.Export {
         if (!toGuild) {
             hosts.refund(player, host, contract.coins());
         }
-        String extra = giveExtra(player, contract.extra());
+        String extra = giveExtra(player, host, contract.extra());
         // the Grand Hub: the broker adds a prize to every order (the top stage has no phase contract left)
         Prize prize = state.stage >= Stages.MAX ? rollPrize(host, contract) : null;
         if (prize != null) {
@@ -869,46 +878,65 @@ public final class DockService implements Listener, LogisticsService.Export {
         return true;
     }
 
-    private String giveExtra(Player player, String extra) {
+    /**
+     * Pays a contract's extra into the owner's bag: the second quarry's parts ("kit:COAL"), a quarry ("quarry:COAL")
+     * or Quarry Cores ("core:1"). What doesn't fit waits (see {@link State#owed}) and comes as soon as there is room.
+     * Returns the reward line for the toast, or null.
+     */
+    private String giveExtra(Player player, IslandHost host, String extra) {
         if (extra == null || extra.isBlank()) {
             return null;
         }
+        Paid paid = items(extra);
+        if (paid == null || paid.items().isEmpty()) {
+            return null;
+        }
+        if (paid.kit() != null) {
+            kitListener.accept(player, paid.kit());
+        }
+        if (host != null && freeSlots(player) < paid.items().size()) {
+            state(host.id()).owed.add(extra);
+            dirty = true;
+            return paid.line() + " §8(" + t(player, "waiting for room in your bag", "wartet auf Platz in deiner Tasche")
+                    + ")";
+        }
+        for (ItemStack item : paid.items()) {
+            hand(player, item);
+        }
+        if (paid.kit() != null) {
+            // the quarry's recipe opens once its good was "obtained": the broker's goods count
+            de.aetherion.guilds.util.AetherionItemsAccess.noteObtained(player, paid.items().get(paid.items().size() - 1));
+        }
+        return paid.line();
+    }
+
+    /** What an extra pays: the items, the reward line and, for a quarry's parts, the quarry they make. */
+    private record Paid(List<ItemStack> items, String line, QuarryType kit) {
+    }
+
+    private Paid items(String extra) {
         int colon = extra.indexOf(':');
         String kind = colon < 0 ? extra : extra.substring(0, colon);
         String value = colon < 0 ? "" : extra.substring(colon + 1);
         switch (kind) {
             case "kit" -> {
                 // the parts of a quarry, not the quarry: one Quarry Core and eight Compressed of its good, which
-                // is exactly the recipe. The owner builds it once and knows how every quarry is made.
-                QuarryType type;
-                try {
-                    type = QuarryType.valueOf(value.toUpperCase(Locale.ROOT));
-                } catch (IllegalArgumentException ignored) {
-                    type = QuarryType.COAL;
-                }
+                // is exactly the recipe. The owner builds it once (or Corin puts it together) and knows how every
+                // quarry is made.
+                QuarryType type = quarryType(value);
                 ItemStack core = de.aetherion.guilds.util.AetherionItemsAccess.create(QuarryType.CORE_ID);
                 ItemStack goods = Res.of(type, Res.Form.COMPRESSED).stack(QUARRY_KIT_GOODS);
                 if (core == null || goods == null) {
                     // no Items on this server: nothing could be crafted, so it is the quarry itself
-                    hand(player, minions.createQuarryItem(type));
-                    return "§e+1 " + type.display();
+                    return new Paid(List.of(minions.createQuarryItem(type)), "§e+1 " + type.display(), null);
                 }
                 goods.setAmount(QUARRY_KIT_GOODS);
-                hand(player, core);
-                hand(player, goods);
-                de.aetherion.guilds.util.AetherionItemsAccess.noteObtained(player, goods);
-                kitListener.accept(player, type);
-                return "§d+1 Quarry Core§7, §a+" + QUARRY_KIT_GOODS + " Compressed " + type.productName();
+                return new Paid(List.of(core, goods), "§d+1 Quarry Core§7, §a+" + QUARRY_KIT_GOODS + " Compressed "
+                        + type.productName() + " §8(= your " + type.display() + ")", type);
             }
             case "quarry" -> {
-                QuarryType type;
-                try {
-                    type = QuarryType.valueOf(value.toUpperCase(Locale.ROOT));
-                } catch (IllegalArgumentException ignored) {
-                    type = QuarryType.COAL;
-                }
-                hand(player, minions.createQuarryItem(type));
-                return "§e+1 " + type.display();
+                QuarryType type = quarryType(value);
+                return new Paid(List.of(minions.createQuarryItem(type)), "§e+1 " + type.display(), null);
             }
             case "core" -> {
                 int amount = 1;
@@ -921,13 +949,90 @@ public final class DockService implements Listener, LogisticsService.Export {
                     return null;
                 }
                 core.setAmount(amount);
-                hand(player, core);
-                return "§d+" + amount + " Quarry Core";
+                return new Paid(List.of(core), "§d+" + amount + " Quarry Core", null);
             }
             default -> {
                 return null;
             }
         }
+    }
+
+    private static QuarryType quarryType(String value) {
+        try {
+            return QuarryType.valueOf(value.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ignored) {
+            return QuarryType.COAL;
+        }
+    }
+
+    private static int freeSlots(Player player) {
+        int free = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item == null || item.getType().isAir()) {
+                free++;
+            }
+        }
+        return free;
+    }
+
+    /** Hands over what a full bag had to leave waiting, once there is room (owner online on their island). */
+    private void deliverOwed(Player player, IslandHost host) {
+        State state = state(host.id());
+        if (state.owed.isEmpty()) {
+            return;
+        }
+        for (String extra : new ArrayList<>(state.owed)) {
+            Paid paid = items(extra);
+            if (paid == null) {
+                state.owed.remove(extra);
+                dirty = true;
+                continue;
+            }
+            if (freeSlots(player) < paid.items().size()) {
+                return;
+            }
+            for (ItemStack item : paid.items()) {
+                hand(player, item);
+            }
+            if (paid.kit() != null) {
+                de.aetherion.guilds.util.AetherionItemsAccess.noteObtained(player, paid.items().get(paid.items().size() - 1));
+            }
+            state.owed.remove(extra);
+            dirty = true;
+            if (!IslandUi.toast(player, t(player, "From the broker", "Vom Makler"), paid.line(),
+                    t(player, "§8It waited for room in your bag", "§8Es hat auf Platz in deiner Tasche gewartet"))) {
+                player.sendMessage("§7From the broker: " + paid.line());
+            }
+            player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.7f, 1.1f);
+        }
+    }
+
+    /** True while the second quarry's parts wait for room in the owner's bag. */
+    public boolean kitWaiting(IslandHost host) {
+        if (host == null || host.isGuild()) {
+            return false;
+        }
+        for (String extra : state(host.id()).owed) {
+            if (extra.startsWith("kit:")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The isle hand's spare: the second quarry's parts once more (lost, or spent on something else). Same way as
+     * the broker's: into the bag, or waiting for room. Returns the reward line.
+     */
+    public String spareKit(Player player, IslandHost host) {
+        if (player == null || host == null || host.isGuild()) {
+            return null;
+        }
+        return giveExtra(player, host, "kit:" + trade(host).name());
+    }
+
+    private static String t(Player player, String en, String german) {
+        return de.aetherion.core.exile.Say.german(player) ? german : en;
     }
 
     /** Compressed goods in a quarry's kit: what the recipe takes around the core. */
@@ -1395,7 +1500,7 @@ public final class DockService implements Listener, LogisticsService.Export {
     }
 
     // ------------------------------------------------------------------------------------------------
-    // tick: quarry ramp-up, the ship comes on its own, "while you were away"
+    // tick: quarry speed (no ramp, the beacon bonus), the ship comes on its own, "while you were away"
     // ------------------------------------------------------------------------------------------------
 
     /** Every second. */
@@ -1425,6 +1530,9 @@ public final class DockService implements Listener, LogisticsService.Export {
             if (joined != null && now - joined > 10_000L) {
                 joinedAt.remove(player.getUniqueId());
                 welcomeBack(player, host);
+            }
+            if (clock % 5 == 2) {
+                deliverOwed(player, host);
             }
             if (clock % 3 == 0 && !flying.contains(host.id())) {
                 for (Contract contract : contracts(host)) {
@@ -1525,8 +1633,9 @@ public final class DockService implements Listener, LogisticsService.Export {
             // the compact Dock's deck stands a block up: the crates go up from the planks
             this.quay = new Location(world, dock.centerX(),
                     dock.y() + (de.aetherion.guilds.structure.Props.compact(dock.templateId()) ? 2.0 : 1.0), dock.centerZ());
-            // the keel four blocks over the deck
-            this.hover = quay.clone().add(0, 4.0 + KEEL, 0);
+            // the keel 6.5 blocks over the deck: clear of the mooring mast and its pennant (up to deck +4.9) and of
+            // the Dock's status tag (from deck +5.45, about 0.7 tall), so the gondola never dips into the Dock
+            this.hover = quay.clone().add(0, 6.5 + KEEL, 0);
             this.from = hover.clone().add(-44, 18, -12);
             this.to = hover.clone().add(46, 26, 14);
             this.paint = paintId;
@@ -1821,6 +1930,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             state.dailyDay = section.getLong("daily-day", 0L);
             state.dailyDone = section.getBoolean("daily-done", false);
             state.nextRegularAt = section.getLong("next-regular", 0L);
+            state.owed.addAll(section.getStringList("owed"));
             state.phase = phaseContract(host, state.stage);
             if (state.phase != null) {
                 readLoaded(section.getStringList("phase-loaded"), state.phase);
@@ -1935,6 +2045,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             section.set("daily-day", state.dailyDay);
             section.set("daily-done", state.dailyDone);
             section.set("next-regular", state.nextRegularAt);
+            section.set("owed", state.owed.isEmpty() ? null : new ArrayList<>(state.owed));
             if (state.phase != null) {
                 section.set("phase-loaded", lines(state.phase.loaded));
             }
