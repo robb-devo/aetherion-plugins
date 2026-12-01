@@ -261,6 +261,8 @@ def density(t, x, z):
     copse = n > 0.62
     if x < -20 and z > 20:
         return (0.5 if copse else 0.05), ("oak", "birch")         # the downs
+    if x < -30 and z > -40:
+        return (0.5 if n > 0.55 else 0.08), ("oak", "birch", "oak", "spruce")     # the west slope
     if x > 50 and z < 10:
         return (0.6 if copse else 0.16), ("oak", "birch", "spruce")
     return (0.42 if copse else 0.07), ("oak", "oak", "birch")
@@ -314,6 +316,8 @@ def ground_cover(w, t, forest):
     H = t.H
     seed = L.SEED
     flowers_meadow = ["dandelion", "poppy", "oxeye_daisy", "cornflower", "azure_bluet"]
+    flowers_west = ["dandelion", "poppy", "oxeye_daisy", "cornflower", "azure_bluet", "allium", "red_tulip",
+                    "white_tulip"]
     for zi in range(L.SZ):
         for xi in range(L.SX):
             x, z = xi + L.X0, zi + L.Z0
@@ -330,6 +334,17 @@ def ground_cover(w, t, forest):
                 wooded = bool(t.upper[zi, xi]) and not t.keep_clear[zi, xi]
                 shade = not w.is_air(x, y + 4, z) or not w.is_air(x, y + 6, z)
                 if t.keep_clear[zi, xi] and r > 0.03:
+                    continue
+                # shrubs: a few everywhere, many along the crowns and feet of cliffs, more on the open west
+                edge = t.drop[zi, xi] >= 3 or t.rise[zi, xi] >= 3
+                west = x < -2 and z > -40
+                bushy = 0.05 if edge else (0.014 if west else 0.006)
+                if not t.keep_clear[zi, xi] and not shade and (t.slope[zi, xi] <= 2 or edge) \
+                        and float(hash01(x, 4, z, seed + 92)) < bushy:
+                    forest.bush(x, y, z, Rng(x * 31 + z * 17))
+                    continue
+                if west and drift > 0.66 and r < 0.4:
+                    w.set(x, y + 1, z, flowers_west[kind % len(flowers_west)])
                     continue
                 floor = float(value(x, z, 6.0, seed + 101))
                 if shade:
@@ -353,11 +368,10 @@ def ground_cover(w, t, forest):
                     w.set(x, y + 1, z, "short_grass")
                 elif r < 0.10 and wooded:
                     w.set(x, y + 1, z, "fern")
-                elif r < 0.106 and not t.keep_clear[zi, xi] and t.slope[zi, xi] <= 1:
-                    forest.bush(x, y, z, Rng(x * 31 + z * 17))
             elif ground == "sand" and t.din[zi, xi] > 4 and r < 0.012 and y > L.SEA:
                 w.set(x, y + 1, z, "dead_bush")
     # reeds along the lower stream and lilies on the pool
+    still = w.id("water")
     for zi in range(1, L.SZ - 1):
         for xi in range(1, L.SX - 1):
             if not t.stream[zi, xi]:
@@ -368,6 +382,11 @@ def ground_cover(w, t, forest):
             px, pz, _ = L.STREAM[L.FALL_INDEX + 1]
             if math.hypot(x - px, z - pz) < 6 and r < 0.10 and w.is_air(x, lvl + 1, z):
                 w.set(x, lvl + 1, z, "lily_pad")
+            # seagrass on the bed in patches, where the water stands still
+            bed = int(H[zi, xi])
+            if r > 0.7 and float(value(x, z, 5.0, seed + 98)) > 0.55 and w.get_id(x, bed + 1, z) == still \
+                    and not t.keep_clear[zi, xi]:
+                w.set(x, bed + 1, z, "seagrass")
     for zi in range(1, L.SZ - 1):
         for xi in range(1, L.SX - 1):
             x, z = xi + L.X0, zi + L.Z0
@@ -383,11 +402,32 @@ def ground_cover(w, t, forest):
                     w.set(x, y + k, z, "sugar_cane")
 
 
+STONES = ["andesite", "cobblestone", "mossy_cobblestone", "tuff", "andesite"]
+
+
+def _boulder(w, t, x, z, size, kind, sink=0):
+    """A rough ball of rock on the ground at (x, z); sunk by `sink` blocks into the turf."""
+    y = int(t.H[z - L.Z0, x - L.X0])
+    soft = ("air", "water", "short_grass", "fern") + (("grass_block", "dirt", "coarse_dirt") if sink else ())
+    for dx in range(-size, size + 1):
+        for dz in range(-size, size + 1):
+            for dy in range(0, size + 1):
+                if dx * dx + dz * dz + dy * dy * 1.6 <= size * size * 0.8 + 0.4:
+                    if not t.inb(x + dx, z + dz):
+                        continue
+                    yy = int(t.H[z + dz - L.Z0, x + dx - L.X0]) + 1 + dy - sink
+                    if abs(yy - (y + 1 + dy - sink)) > 2:
+                        continue
+                    b = STONES[(kind + dx + dz + dy) % 5]
+                    if yy <= L.SEA + 1 and b in ("andesite", "cobblestone"):
+                        b = "mossy_cobblestone" if (dx + dz) % 2 else "tuff"
+                    if w.name(x + dx, yy, z + dz) in soft:
+                        w.set(x + dx, yy, z + dz, b)
+
+
 def boulders(w, t):
-    """Loose rocks on slopes, at cliff feet and along the shore."""
+    """Loose rocks on slopes, at cliff feet and along the shore; on the open west, rock breaking through the turf."""
     rng = Rng(L.SEED + 13)
-    H = t.H
-    stones = ["andesite", "cobblestone", "mossy_cobblestone", "tuff", "andesite"]
     for _ in range(520):
         x = rng.int(L.X0 + 8, L.X0 + L.SX - 9)
         z = rng.int(L.Z0 + 8, L.Z0 + L.SZ - 9)
@@ -402,21 +442,58 @@ def boulders(w, t):
             continue
         if not t.land[zi, xi] and not rng.chance(0.5):
             continue
-        y = int(H[zi, xi])
-        for dx in range(-size, size + 1):
-            for dz in range(-size, size + 1):
-                for dy in range(0, size + 1):
-                    if dx * dx + dz * dz + dy * dy * 1.6 <= size * size * 0.8 + 0.4:
-                        if not t.inb(x + dx, z + dz):
-                            continue
-                        yy = int(H[z + dz - L.Z0, x + dx - L.X0]) + 1 + dy
-                        if abs(yy - (y + 1 + dy)) > 2:
-                            continue
-                        b = stones[(kind + dx + dz + dy) % 5]
-                        if yy <= L.SEA + 1 and b in ("andesite", "cobblestone"):
-                            b = "mossy_cobblestone" if (dx + dz) % 2 else "tuff"
-                        if w.name(x + dx, yy, z + dz) in ("air", "water", "short_grass", "fern"):
-                            w.set(x + dx, yy, z + dz, b)
+        _boulder(w, t, x, z, size, kind)
+    # the west slope and the downs: a few stones together here and there, half sunk in the grass
+    rng = Rng(L.SEED + 15)
+    for _ in range(90):
+        x, z = rng.int(-92, -2), rng.int(-36, 84)
+        zi, xi = z - L.Z0, x - L.X0
+        n = rng.int(2, 4)
+        if not t.land[zi, xi] or t.din[zi, xi] < 4 or float(value(x, z, 18.0, L.SEED + 17)) < 0.42:
+            continue
+        for _k in range(n):
+            bx, bz = x + rng.int(-3, 3), z + rng.int(-3, 3)
+            bi, bj = bz - L.Z0, bx - L.X0
+            size = 2 if rng.chance(0.3) else 1
+            if t.path[bi, bj] or t.quarry[bi, bj] or t.stream[bi, bj] or t.keep_clear[bi, bj] or t.stream_dist[bi, bj] < 3:
+                continue
+            _boulder(w, t, bx, bz, size, rng.int(0, 4), sink=1)
+            if rng.chance(0.4):
+                top = int(t.H[bi, bj]) + size
+                if w.name(bx, top, bz) in STONES and w.is_air(bx, top + 1, bz):
+                    w.set(bx, top + 1, bz, "moss_carpet")
+
+
+def cliff_vines(w, t):
+    """Vines hanging down the faces of cliffs from their grown-over crowns, in patches."""
+    seed = L.SEED
+    H = t.H
+    n = 0
+    for zi in range(1, L.SZ - 1):
+        for xi in range(1, L.SX - 1):
+            if not t.land[zi, xi] or t.stream[zi, xi] or t.quarry[zi, xi] or t.keep_clear[zi, xi] or t.path[zi, xi]:
+                continue
+            if t.drop[zi, xi] < 4:
+                continue
+            x, z = xi + L.X0, zi + L.Z0
+            if float(value(x, z, 7.0, seed + 121)) < 0.58:
+                continue
+            top = int(H[zi, xi])
+            # (offset of the column below, the side the vine holds on to)
+            for dx, dz, side in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
+                a, b = zi + dz, xi + dx
+                if top - int(H[a, b]) < 4 or t.stream[a, b] or t.keep_clear[a, b] or t.path[a, b]:
+                    continue
+                r = float(hash01(x + dx, 8, z + dz, seed + 123))
+                if r > 0.6:
+                    continue
+                length = 1 + int(r * 7) % min(top - int(H[a, b]) - 1, 4)
+                for y in range(top, top - length, -1):
+                    if not w.is_air(x + dx, y, z + dz):
+                        break
+                    w.set(x + dx, y, z + dz, "vine[%s=true]" % side)
+                    n += 1
+    return n
 
 
 def sea_life(w, t):
@@ -497,5 +574,6 @@ def build(w, t):
     plant_trees(w, t, forest)
     boulders(w, t)
     ground_cover(w, t, forest)
+    cliff_vines(w, t)
     sea_life(w, t)
     return forest

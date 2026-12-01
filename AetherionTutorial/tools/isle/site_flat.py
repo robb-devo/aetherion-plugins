@@ -20,12 +20,13 @@ ARENA_R = 13
 WEIR_R = 15.2
 
 # The wreck (see _shipwreck). Keel along x, the stern on the beach, the bow out in the shallows.
-WRECK_XS, WRECK_XB = 89, 111
+WRECK_XS, WRECK_XB = 89, 116
 WRECK_Z = 101.5                    # the keel line
-WRECK_YK = (61.3, 57.9)            # keel bottom at the stern and at the bow: she lies bow down
+WRECK_YK = (61.2, 57.0)            # keel bottom at the stern and at the bow: she lies bow down
 WRECK_LIST = math.radians(24)      # heeled over to port (north), so her deck faces the Flat
-WRECK_BEAM = 4.4                   # half the beam amidships
-WRECK_DEPTH = 6.0                  # keel to deck amidships
+WRECK_BEAM = 5.3                   # half the beam amidships
+WRECK_DEPTH = 7.2                  # keel to deck amidships
+WRECK_K = (WRECK_XB - WRECK_XS) / 22.0     # her size against the first, smaller wreck (holes and breaks scale)
 # sea stacks and boulders: (x, z, radius, top y)
 STACKS = [(104, 88, 3.2, 66), (101, 93, 1.6, 63), (108, 96, 1.8, 64), (94, 83, 1.7, 65), (99, 108, 1.5, 64)]
 
@@ -160,8 +161,11 @@ def _shipwreck(c, t):
     sea (or the sand she lies in) stays, so no water is left with an open side."""
     length = WRECK_XB - WRECK_XS
     cs, sn = math.cos(WRECK_LIST), math.sin(WRECK_LIST)
-    hull = Mix([("dark_oak_planks", 5), ("spruce_planks", 2.2), ("stripped_dark_oak_wood", 0.8)], scale=1.7, seed=1231)
-    deck = Mix([("spruce_planks", 5), ("dark_oak_planks", 1.4), ("stripped_spruce_wood", 0.5)], scale=1.5, seed=1233)
+    # sun- and salt-bleached timber, so she reads from the Flat and from the lighthouse
+    hull = Mix([("oak_planks", 4), ("spruce_planks", 1.6), ("birch_planks", 1.0), ("stripped_oak_wood", 0.8)],
+               scale=1.7, seed=1231)
+    deck = Mix([("oak_planks", 4), ("birch_planks", 1.4), ("stripped_oak_wood", 0.6), ("spruce_planks", 0.8)],
+               scale=1.5, seed=1233)
     out = {}
 
     def put(x, y, z, state):
@@ -178,7 +182,7 @@ def _shipwreck(c, t):
         aft_front = f < 0.24 and s > 0.24 * length - 1.0
         fore_front = f > 0.84 and s < 0.84 * length + 1.0
         rib = int(s) % 3 == 0
-        for z in range(int(WRECK_Z) - 13, int(WRECK_Z) + 8):
+        for z in range(int(WRECK_Z) - 16, int(WRECK_Z) + 10):
             dz = z + 0.5 - WRECK_Z
             for y in range(int(yk) - 2, int(yk + top + castle) + 6):
                 dy = y + 0.5 - yk
@@ -201,27 +205,31 @@ def _shipwreck(c, t):
                         else:
                             put(x, y, z, hull.at(x, y, z))
                     elif side or floor:
-                        broken = (12.5 <= s <= 17.5 and 1.4 <= v <= 4.6 and u < 0
-                                  and ((s - 15.0) / 2.6) ** 2 + ((v - 3.0) / 1.7) ** 2 < 1.0 + (n - 0.5) * 0.5)
+                        sk = s / WRECK_K
+                        broken = (12.5 <= sk <= 17.5 and 1.4 <= v <= 4.6 * WRECK_K and u < 0
+                                  and ((sk - 15.0) / 2.6) ** 2 + ((v / WRECK_K - 3.0) / 1.7) ** 2
+                                  < 1.0 + (n - 0.5) * 0.5)
                         if broken and not rib:
                             continue
                         if floor and au < 1.0:
-                            put(x, y, z, "dark_oak_wood")                     # the keel
+                            put(x, y, z, "oak_wood")                          # the keel
                         elif rib:
-                            put(x, y, z, "stripped_dark_oak_wood")            # a frame
+                            put(x, y, z, "stripped_oak_wood")                 # a frame
                         elif top - 2.1 <= v <= top - 1.2:
                             put(x, y, z, "stripped_spruce_wood")              # the wale
                         else:
                             put(x, y, z, hull.at(x, y, z))
                     elif v >= top - 1.0:
-                        hole = (8.5 <= s <= 14.5 and ((s - 11.5) / 3.0) ** 2 + (u / 2.6) ** 2 < 1.0 + (n - 0.5) * 0.7)
+                        sk = s / WRECK_K
+                        hole = (8.5 <= sk <= 14.5 and ((sk - 11.5) / 3.0) ** 2 + (u / (2.6 * WRECK_K)) ** 2
+                                < 1.0 + (n - 0.5) * 0.7)
                         if not hole:
                             put(x, y, z, deck.at(x, y, z))
                     elif 0 < f < 0.5 and v <= bottom + 2.2 and n < 0.06:
                         put(x, y, z, "barrel[facing=up]")                     # cargo in the flooded hold
                 elif castle and v <= top + castle:
                     if side or s < 1.0:
-                        put(x, y, z, hull.at(x, y, z) if v < top + castle - 0.6 else "dark_oak_fence")
+                        put(x, y, z, hull.at(x, y, z) if v < top + castle - 0.6 else "oak_fence")
                     elif aft_front or fore_front:
                         door = au < 0.8 and v <= top + 2.0 and aft_front
                         put(x, y, z, "air" if door else hull.at(x, y, z))
@@ -230,7 +238,7 @@ def _shipwreck(c, t):
                     else:
                         put(x, y, z, "air")
                 elif v <= top + 1.0 and side and n > 0.22:
-                    put(x, y, z, "dark_oak_fence")                            # the bulwark rail, broken in places
+                    put(x, y, z, "oak_fence")                                 # the bulwark rail, broken in places
     # the rudder hanging off the stern
     top_s, _b, _bt = _hull_dims(0.5)
     for k in range(0, int((top_s - 2.0) * 4)):
@@ -239,7 +247,7 @@ def _shipwreck(c, t):
         z = int(WRECK_Z - v * sn)
         if t.is_land(WRECK_XS - 1, z) and y <= t.h(WRECK_XS - 1, z):
             continue
-        put(WRECK_XS - 1, y, z, "stripped_dark_oak_wood")
+        put(WRECK_XS - 1, y, z, "stripped_oak_wood")
     # the mast: a stump that snapped a man's height above the deck
     sm = 0.47 * length
     xm = WRECK_XS + int(sm)

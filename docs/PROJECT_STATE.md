@@ -1,7 +1,9 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **NPC name badges and the talk field** (2026-11-30: every quest NPC and the Morningbell cast wear
+Newest section: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
+Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
+first part is live on mmo-t, the rest waits in a PR). Before it: **NPC name badges and the talk field** (2026-11-30: every quest NPC and the Morningbell cast wear
 one badge right over the head, the quest coin is pinned to it, and the talk field grows out of it, three rows a
 page). Before it: **Onboarding fixes before the friends' playtest** (2026-11-30: films wait until their ground is
 on the client, a calmer capital camera, the boat in open water, the mount comes to you, the arrows follow
@@ -76,6 +78,12 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
   (newest on top); the table below is the summary.
 
 ## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
+
+**Morningbell look, first part, 2026-11-30 ~20:35 CET (`main` `23e19d1`, PR #216, mmo-t only, section "Morningbell
+look: library builds"):** the new island world on mmo-t (98 marks, 55 props in `decor.json`), Core `ac31ba75` and
+Tutorial `27833c61` on mmo-t only (the other backends keep their Core and Tutorial: WorldDecor does nothing in a world
+without `decor.json`), served pack `253ff86f` (was `762e5261`, adds the four market stall models 8322-8325). mmo-t
+empty for a minute first. Backup `backups/isle-interim-20261130-2030`.
 
 **Wendell click hint and update notices off, 2026-11-30 16:21-16:29 CET (PR #214, hub only):** Pit `223caa69` on the hub.
 Wendell shows only his name at first; an action-bar hint ("Right-click Wendell to talk") repeats every 80 ticks until the
@@ -1700,3 +1708,23 @@ Still open:
 - Impressum and Datenschutz: put aside by Robb on 11-19; a German site with accounts usually needs them.
 - The boss list on the page and in the wiki.
 - Real-device performance (tested on desktop GPU and a software renderer; phones fall back to stills when too slow).
+
+## Morningbell look: library builds (2026-11-30, cloud session)
+
+Robb's rule for the isle: its landmarks are professional builds (Planet Minecraft, free licences), not shapes the
+generator makes; own designs only where no build fits (Bell Steps, stone and timber bridges, the Overlook). Plan in
+the project files (`TUTORIAL_INSEL_POLISH.md`). Tutorial logic and texts stay as they were (one agreed exception: Oda
+points to the bell tower instead of the red tower).
+- Builds: TheHyperboloid's church on the summit (great bell added), Meowbeard's lighthouse at the harbour mouth,
+  MrBirdy's windmill by Hob's field, Itzz_Aspect's crane at the quarry, Dannypan's tents and log wagon at Burr's
+  camp, DieKalteHand's cog "Frieda" as the ferry (red bell on her sail), also in the arrival film on the mainland
+  (`ferry_cog.json`, written by `tools/isle/export_ferry.py`). Credits, licences and checksums:
+  `AetherionTutorial/tools/isle/BUILDS.md`; one recipe per build in `library.py`.
+- The downloads are not in the repo: Robb's PC `Desktop\Aetherion-Handoff\morningbell-builds`. Generate with
+  `python isle.py <out> --builds <that folder>`; without it the run stops.
+- Ground (PR after #216): the escarpment wanders east of the falls and below the church (rock noses and bays,
+  `layout.SCARP_NOSES`), cliff crowns are grass on rock with vines, fallen rock at the feet; the west slope rolls,
+  with copses, stones and flower drifts; six rock islets at sea (`layout.ISLETS`); the quarry's benches wander,
+  with spoil heaps, a timber scaffold and a cart track; the bakery and cloth stalls on the village square.
+- Deploying the rest: the mmo-t world (region + `decor.json` + `isle.json`) and the Tutorial jar (new
+  `ferry_cog.json`) on mmo-t and mmo-r; no Core or pack change after the first part.

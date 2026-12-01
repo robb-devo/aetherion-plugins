@@ -51,8 +51,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * town it spirals down onto the capital spawn, where the player stands when the film ends, Miss Ledger a few steps
  * ahead. Then the usual welcome card.
  * <p>
- * The ship is the generator's own cog ({@code tools/isle/export_ferry.py} writes {@code ferry_cog.json}): full cubes
- * merged into about two hundred boxes riding one anchor, which moves once a tick with a short teleport glide. The lane
+ * The ship is the isle's own cog, DieKalteHand's "Frieda" with the red bell on her sail
+ * ({@code tools/isle/export_ferry.py} writes {@code ferry_cog.json}): what can be seen of her, rows of equal blocks
+ * merged, some seven hundred boxes riding one anchor, which moves once a tick with a short teleport glide. The lane
  * runs north to south through the harbour mouth (checked open water from z -550). Everything here only looks: the
  * displays are hidden from everybody else, nothing is saved, any failure goes straight to the welcome.
  */

@@ -5,7 +5,8 @@ the quarry is where mining is learnt: fresh grey stone on every bench, a coal se
 little copper, and an iron vein that the first pickaxe cannot bite. Itzz_Aspect's timber jib crane (library.py)
 stands in a notch cut into the north-east rim and reaches south out over the pit, seen side-on from the way in
 and from the falls stair; the masons' lodge (Bauhuette) stands beside the way in. (A self-made treadwheel crane
-stood on the floor until 2026-11-30.)
+stood on the floor until 2026-11-30.) The benches wander (terrain.py); spoil heaps, a timber scaffold up the north
+wall and a cart track from the coal seam make it a place where work goes on.
 """
 import math
 
@@ -17,6 +18,11 @@ from noise import hash01, value
 
 QX, QZ = L.QUARRY
 G = L.QUARRY_Y
+# spoil heaps (x, z, half length x, half length z, height): one tipped against the south-west benches on the floor,
+# one outside, on the slope below the way out
+SPOIL = [(-36, -11, 3.5, 2.5, 3), (-29, -3, 4.5, 3.0, 3)]
+SPOIL_MIX = Mix([("gravel", 4), ("cobblestone", 2.5), ("andesite", 1.5), ("tuff", 1.2), ("stone", 1)], scale=2.2,
+                seed=709)
 ROOF = RoofMat("spruce", "dark_oak", 0.25, ridge="dark_oak", seed=701)
 CRANE_ROT = 0                       # the jib reaches south, out over the pit
 CRANE_X0, CRANE_Z0 = -21, -42       # min corner: the base x -21..-17, z -39..-35, the mast at (-19, -37)
@@ -54,6 +60,9 @@ def build(w, t):
     _crane(c)
     _lodge(c)
     _clutter(c, t)
+    _spoil(c, t)
+    _scaffold(c, t)
+    _track(c, t)
     # 2026-11-30 (Robb: "pack ihn mal eher paar blöcke weiter nach vorne. das er quasi wirklich am minen eingang ist"):
     # on the floor where the way comes down into the quarry, facing whoever comes down it (was 7 blocks south by
     # the lodge, behind the end of the bank, turned away)
@@ -191,3 +200,83 @@ def _clutter(c, t):
                 c.set(x - 1, yy, z, "ladder[facing=west]")
     lantern_post(c, QX + 9, y, QZ + 6, 3, "spruce")
     lantern_post(c, QX - 1, y, QZ + 7, 3, "spruce")
+
+
+def _spoil(c, t):
+    """Heaps of what the benches gave and nobody wanted: gravel, broken cobble, a few odd blocks."""
+    for (cx, cz, rx, rz, top) in SPOIL:
+        for dz in range(-int(rz) - 1, int(rz) + 2):
+            for dx in range(-int(rx) - 1, int(rx) + 2):
+                x, z = cx + dx, cz + dz
+                d = (dx / rx) ** 2 + (dz / rz) ** 2 + (float(hash01(x, 1, z, 707)) - 0.5) * 0.35
+                if d >= 1 or not t.inb(x, z):
+                    continue
+                zi, xi = z - L.Z0, x - L.X0
+                if t.path[zi, xi] or t.stream[zi, xi] or not t.land[zi, xi]:
+                    continue
+                g = int(t.H[zi, xi])
+                for y in range(g + 1, g + 1 + int(round(top * (1 - d) ** 0.7))):
+                    if not c.is_air(x, y, z) and c.name(x, y, z) not in ("short_grass", "fern", "dandelion", "poppy"):
+                        break
+                    c.set(x, y, z, SPOIL_MIX.at(x, y, z))
+
+
+def _scaffold(c, t):
+    """A timber scaffold against a wall of the cut: two posts, a plank stage with a railing, a lantern under it, a
+    ladder up beside it. Against the second bench's wall if one has room, else against the first."""
+    for level in (G + 3, G):
+        y = level + 1
+        cells = set(_face_cells(t, level))
+        for (fx, fz), facing in (((0, 1), "south"), ((1, 0), "east"), ((-1, 0), "west"), ((0, -1), "north")):
+            ax, az = (1, 0) if fx == 0 else (0, 1)
+            rail = "spruce_fence[east=true,west=true]" if ax else "spruce_fence[north=true,south=true]"
+            for (x0, z0) in sorted(cells):
+                run = [(x0 + ax * i, z0 + az * i) for i in range(3)]
+                if not all(p in cells for p in run):
+                    continue
+                near = [(x + fx, z + fz) for x, z in run]
+                far = [(x + 2 * fx, z + 2 * fz) for x, z in run]
+                wall = (x0 + ax * 3, z0 + az * 3)
+                ladder = (wall[0] + fx, wall[1] + fz)
+                if not all(t.h(x, z) == level and c.is_air(x, y, z) and c.is_air(x, y + 2, z)
+                           for x, z in near + far + [ladder]):
+                    continue
+                if t.h(*wall) != level + 3 or any(c.name(x, level + k, z) != "stone" for x, z in run + [wall]
+                                                  for k in (1, 2)):
+                    continue                          # the ladder needs its wall; keep clear of the seams
+                for x, z in (far[0], far[2]):
+                    for yy in range(y, y + 3):
+                        c.set(x, yy, z, "stripped_spruce_log[axis=y]")
+                for x, z in near:
+                    c.set(x, y + 1, z, "spruce_slab[type=top]")
+                c.set(far[1][0], y + 2, far[1][1], rail)
+                c.set(near[1][0], y, near[1][1], "lantern[hanging=true]")
+                c.set(far[1][0], y, far[1][1], "barrel[facing=up]")
+                for yy in range(y, y + 3):
+                    c.set(ladder[0], yy, ladder[1], "ladder[facing=%s]" % facing)
+                return (x0, z0, level)
+    return None
+
+
+def _track(c, t):
+    """A cart track from the foot of the coal seam out across the floor towards the way out, a buffer at its end."""
+    coal = sorted(p for p in _face_cells(t, G) if p[1] < QZ - 3)
+    if not coal:
+        return 0
+    mx, mz = coal[len(coal) // 2]
+    route = [(mx, mz + k, "north_south") for k in range(2, 7)] + [(mx, mz + 7, "north_east")] + \
+        [(mx + k, mz + 7, "east_west") for k in range(1, 7)]
+    laid = []
+    for (x, z, shape) in route:
+        if t.h(x, z) != G or not c.is_air(x, G + 1, z) or t.path[z - L.Z0, x - L.X0]:
+            break
+        laid.append((x, z, shape))
+    if len(laid) < 4:
+        return 0
+    for (x, z, shape) in laid:
+        c.set(x, G + 1, z, "rail[shape=%s]" % shape)
+    x, z, shape = laid[-1]
+    bx, bz = (x + 1, z) if shape == "east_west" else (x, z + 1)
+    if t.h(bx, bz) == G and c.is_air(bx, G + 1, bz):
+        c.set(bx, G + 1, bz, "stone_brick_wall")
+    return len(laid)

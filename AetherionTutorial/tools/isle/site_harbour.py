@@ -1,13 +1,13 @@
-"""The harbour: a stone quay, the pier, the ferry alongside it (a cog under sail, bow to the open sea, her
-sail square to the island so the red bell on it shows from the village and from the Overlook), the empty frame
-the harbour bell belongs in, the net loft and a fisher's hut.
+"""The harbour: a stone quay, the pier, the ferry alongside it (DieKalteHand's cog, see library.cog: moored bow to
+the quay, so the red bell on her sail faces the island and shows from the village and from the Overlook), the empty
+frame the harbour bell belongs in, the net loft and a fisher's hut.
 
-Everything stands two blocks over the water: quay, pier and the ferry's deck share one level, so the way from
-the village walks straight on board.
+Quay and pier stand two blocks over the water and the ferry's main deck half a block higher: the gangway at the pier
+head walks straight on board.
 """
-import math
-
+import builds
 import layout as L
+import library
 from build import Canvas, Mix, mix_set, stair, slab, lantern_post
 from houses import House, dress_front, lean_to
 from noise import hash01
@@ -20,8 +20,10 @@ PIER_X1, PIER_X2 = 25, 27               # three wide
 PIER_Z1, PIER_Z2 = 80, 99
 HEAD_X1 = 21                            # the pier's end widens to the west (z HEAD_Z1..PIER_Z2)
 HEAD_Z1 = 96
-SHIP = (32, 96)                         # the ferry's centre; she lies north-south on the pier's east side
-GANG_Z = (93, 94)                       # the gangway crosses the gap at x = 28
+# the cog lies north-south on the pier's east side, bow to the quay: turned a quarter, her box starts here (the bow
+# at its low z, her starboard side, the cog's z 15, at x 29), the sea level on her layer COG_WATER
+SHIP_AT = (25, SEA - library.COG_WATER, 81)
+GANG_Z = (96, 97)                       # the gangway crosses the gap at x = 28 to the opening in her bulwark
 BELL = (22, 77)                         # the bell frame on the quay
 
 APRON = Mix([("cobblestone", 5), ("andesite", 2.5), ("gravel", 1.5), ("stone_bricks", 1.2),
@@ -36,12 +38,16 @@ def prepare(t):
     sites.level_box(t, 18, 66, 46, QUAY_Z, G, 2)
     sites.clear_box(t, 14, 62, 50, QUAY_Z, 2)
     # a dredged berth where the ferry lies
-    sx, sz = SHIP
-    for z in range(sz - 15, sz + 18):
-        for x in range(sx - 5, sx + 6):
+    for z in range(SHIP_AT[2] + 4, SHIP_AT[2] + 36):
+        for x in range(SHIP_AT[0] + 2, SHIP_AT[0] + 17):
             zi, xi = z - L.Z0, x - L.X0
             if not t.land[zi, xi]:
                 t.H[zi, xi] = min(int(t.H[zi, xi]), SEA - 5)
+
+
+def on_ship(x, y, z):
+    """A cell of the cog (her own coordinates) in the world."""
+    return SHIP_AT[0] + library.get("cog").size[2] - 1 - z, SHIP_AT[1] + y, SHIP_AT[2] + x
 
 
 def build(w, t):
@@ -54,14 +60,14 @@ def build(w, t):
     _clutter(c, t)
     _skiff(Canvas(w, 18, SEA, 83, 0))
     _skiff(Canvas(w, 9, SEA, 86, 1))
-    _ship(Canvas(w, SHIP[0], SEA, SHIP[1], 1))
+    _ship(w, c)
     for z in GANG_Z:
         c.set(PIER_X2 + 1, G, z, slab("spruce", top=True))
     c.mark("harbour", 26, G + 1, 77)
     c.mark("pier_head", 24, G + 1, 97)
-    c.mark("captain", 26, G + 1, 91, yaw=180)
-    # the ferry hand at the far end of the pier, by the lines
-    c.mark("tolly_harbour", 26, G + 1, 96, yaw=170)
+    c.mark("captain", 26, G + 1, GANG_Z[0] - 2, yaw=180)
+    # the ferry hand at the far end of the pier
+    c.mark("tolly_harbour", 24, G + 1, PIER_Z2, yaw=-90)
     c.mark("gangway", PIER_X2 + 1, G + 1, GANG_Z[0])
     c.mark("bell_post", BELL[0], G + 2, BELL[1])
 
@@ -128,9 +134,6 @@ def _pier(c, t):
                       (21, 99, "hay_block[axis=x]"), (22, 99, "barrel[facing=up]"), (23, 99, "composter[level=2]")):
         c.set(x, G + 1, z, b)
     c.set(21, G + 2, 96, "barrel[facing=up]")
-    # mooring lines to the ferry
-    for z in (87, 98):
-        c.set(PIER_X2 + 1, G + 1, z, "chain[axis=x]")
 
 
 def _bell_frame(c):
@@ -217,143 +220,40 @@ def _skiff(c):
 
 
 # ------------------------------------------------------------------------------------------------ the ferry
-def _hw(x):
-    """Half the beam at this station (x from the stern at -12 to the stem at 12)."""
-    if x <= -12:
-        return 2
-    if x <= 8:
-        return 3
-    if x <= 10:
-        return 2
-    if x == 11:
-        return 1
-    return 0
+def _ship(w, c):
+    b = library.get("cog")
+    builds.paste(w, b, SHIP_AT[0], SHIP_AT[1], SHIP_AT[2], rot=1, air=False)
+    # the floor of the hold lies on the sea's layer: what the paste waterlogged there is dry inside her
+    sx, sy, sz = b.size
+    for x in range(sx):
+        for z in range(sz):
+            if builds.base_name(b.palette[b.ids[x, library.COG_WATER + 1, z]]) != "air":
+                continue
+            inside = any(builds.base_name(b.palette[b.ids[x, library.COG_WATER + 1, zz]]) != "air" for zz in range(z))
+            inside &= any(builds.base_name(b.palette[b.ids[x, library.COG_WATER + 1, zz]]) != "air"
+                          for zz in range(z + 1, sz))
+            wx, wy, wz = on_ship(x, library.COG_WATER, z)
+            st = w.get(wx, wy, wz)
+            if inside and "waterlogged=true" in st:
+                # straight into the array: World.set would let the sea that stood here waterlog it again
+                w.blocks[wy - w.y0, wz - w.z0, wx - w.x0] = w.id(st.replace("waterlogged=true", "waterlogged=false"))
+    # mooring lines from the pier's edge to her side: the bow line and a spring aft of it
+    for z in (SHIP_AT[2] + 9, SHIP_AT[2] + 13):
+        x = PIER_X2 + 1
+        while x < PIER_X2 + 7 and c.name(x, G + 1, z) == "air":
+            x += 1
+        for xx in range(PIER_X2 + 1, x):
+            c.set(xx, G + 1, z, "chain[axis=x]")
+    mx, mz = library.COG_MAST
+    deck = library.COG_DECK
+    # the films hang their keys off ferry_deck (Scenes.arrive and depart): on the port side of the waist the flight in
+    # passes clear of her sail (its course checked against the blocks)
+    c.mark("ferry_deck", *_feet(on_ship(mx + 2, deck, 6), 0.5))
+    c.mark("ferry_helm", *_feet(on_ship(28, 8, mz), 0.5))
+    c.mark("ferry_bow", *_feet(on_ship(7, 7, mz - 1), 0.5))
 
 
-def _ship(c):
-    """The ferry: a cog, 25 long and 7 in the beam. Local frame: +x the bow, y = 0 the row of blocks that lies in
-    the water, the main deck at y = 2 (level with pier and quay)."""
-    hull, wale, top, deck = "dark_oak_planks", "stripped_birch_log[axis=x]", "spruce_planks", "spruce_planks"
-    for x in range(-12, 12):
-        hw = _hw(x)
-        # the bottom and the turn of the bilge
-        for z in range(-max(hw - 1, 0), max(hw - 1, 0) + 1):
-            c.set(x, -2, z, hull)
-        for z in (-hw, hw):
-            c.set(x, -1, z, hull)
-            c.set(x, 0, z, hull)
-            c.set(x, 1, z, wale)
-            c.set(x, 2, z, top)
-            c.set(x, 3, z, hull)
-        for z in range(-hw + 1, hw):
-            for y in (-1, 0, 1):
-                c.set(x, y, z, "air")
-            c.set(x, 2, z, "stripped_spruce_log[axis=x]" if z == 0 and -5 <= x <= 6 else deck)
-            c.set(x, 3, z, "air")
-    # stern: a flat transom; stem: a post that rakes up, and the bowsprit
-    for z in range(-2, 3):
-        for y in range(-1, 6):
-            c.set(-12, y, z, hull if y in (-1, 0, 5) else (wale if y == 1 else top))
-    for y in range(-2, 7):
-        c.set(12, y, 0, "stripped_dark_oak_log[axis=y]")
-    c.set(11, 3, 0, hull)
-    c.set(13, 6, 0, "stripped_spruce_log[axis=x]")
-    c.set(14, 7, 0, "stripped_spruce_log[axis=x]")
-    c.set(15, 7, 0, "stripped_spruce_log[axis=x]")
-    for y in range(-2, 2):
-        c.set(-13, y, 0, "dark_oak_planks")          # the rudder
-    # --- the sterncastle: x -12..-6, its deck at y 5
-    for x in range(-12, -5):
-        hw = _hw(x)
-        for z in (-hw, hw):
-            c.set(x, 3, z, top)
-            c.set(x, 4, z, top)
-            c.set(x, 5, z, hull)
-        for z in range(-hw + 1, hw):
-            c.set(x, 5, z, deck)
-    for z in range(-2, 3):
-        for y in (3, 4):
-            c.set(-6, y, z, top)
-    c.set(-6, 3, 0, "spruce_door[facing=west,half=lower,hinge=left,open=false]")
-    c.set(-6, 4, 0, "spruce_door[facing=west,half=upper,hinge=left,open=false]")
-    c.set(-6, 4, -2, "glass_pane")                   # (the other side carries the ladder)
-    for z in (-1, 1):
-        c.set(-12, 4, z, "glass_pane")
-    for x in (-10, -8):
-        for z in (-3, 3):
-            c.set(x, 4, z, "glass_pane")
-    # the rail round the sterncastle, the ladder up, two stern lanterns
-    for x in range(-12, -5):
-        hw = _hw(x)
-        for z in (-hw, hw):
-            c.set(x, 6, z, "spruce_fence")
-    for z in range(-2, 3):
-        c.set(-12, 6, z, "spruce_fence")
-    for z in (-2, -1, 0, 1):
-        c.set(-6, 6, z, "spruce_fence")
-    for y in (3, 4, 5):
-        c.set(-5, y, 2, "ladder[facing=east]")
-    for z in (-2, 2):
-        c.set(-12, 7, z, "lantern[hanging=false]")
-    c.set(-12, 7, 0, "red_banner[rotation=12]")
-    # the captain's cabin
-    c.set(-11, 3, -2, "red_bed[facing=west,part=head]")
-    c.set(-10, 3, -2, "red_bed[facing=west,part=foot]")
-    c.set(-11, 3, 1, "cartography_table")
-    c.set(-11, 3, 2, "chest[facing=east,type=single]")
-    c.set(-8, 3, 2, "barrel[facing=up]")
-    c.set(-9, 4, 0, "lantern[hanging=true]")
-    # --- the forecastle: x 7..11, its deck at y 4
-    for x in range(7, 12):
-        hw = _hw(x)
-        for z in range(-hw, hw + 1):
-            c.set(x, 4, z, hull if abs(z) == hw else deck)
-            if abs(z) < hw:
-                c.set(x, 3, z, hull if x == 7 else "air")
-        for z in (-hw, hw):
-            c.set(x, 5, z, "spruce_fence")
-    for z in range(-2, 3):
-        c.set(7, 3, z, hull)
-    for z in (-2, 2):
-        c.set(7, 5, z, "spruce_fence")
-    c.set(11, 5, 0, "spruce_fence")
-    c.set(11, 6, 0, "lantern[hanging=false]")
-    # steps up to it on the starboard side
-    c.set(5, 3, -1, stair("spruce", "east"))
-    c.set(6, 3, -1, hull)
-    c.set(6, 4, -1, stair("spruce", "east"))
-    c.set(7, 5, -1, "air")
-    # --- the gangway port in the bulwark (the pier lies on the +z side)
-    for x in (-3, -2):
-        c.set(x, 3, 3, "air")
-    # --- mast, yard, top, sail
-    for y in range(-1, 24):
-        c.set(0, y, 0, "stripped_spruce_log[axis=y]")
-    for z in range(-5, 6):
-        c.set(1, 17, z, "stripped_spruce_log[axis=z]")       # the yard, slung before the mast
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
-            if (dx or dz) and (dx, dz) != (-1, 0):           # the top; the ladder comes up through the gap
-                c.set(dx, 20, dz, slab("spruce", top=True))
-                c.set(dx, 21, dz, "spruce_fence")
-    c.set(0, 24, 0, "red_banner[rotation=4]")
-    for y in range(3, 20):
-        c.set(-1, y, 0, "ladder[facing=west]")
-    bell = {(0, 15), (-1, 14), (0, 14), (1, 14), (-1, 13), (0, 13), (1, 13), (-1, 12), (0, 12), (1, 12),
-            (-2, 11), (-1, 11), (0, 11), (1, 11), (2, 11), (-2, 10), (-1, 10), (0, 10), (1, 10), (2, 10), (0, 8)}
-    for y in range(7, 17):
-        for z in range(-4, 5):
-            belly = 1.7 * (1.0 - (z / 4.8) ** 2) * math.sin(math.pi * (16.6 - y) / 10.4)
-            x = 1 + int(round(belly))
-            c.set(x, y, z, "red_wool" if (z, y) in bell else "white_wool")
-    # --- on deck
-    c.set(3, 3, 2, "barrel[facing=up]")
-    c.set(4, 3, 2, "barrel[facing=up]")
-    c.set(3, 4, 2, "barrel[facing=up]")
-    c.set(-4, 3, -2, "barrel[facing=up]")
-    c.set(2, 3, -2, "hay_block[axis=x]")
-    c.set(-3, 3, 0, "spruce_trapdoor[facing=north,open=false,half=bottom]")
-    c.set(1, 3, 0, "lantern[hanging=false]")
-    c.mark("ferry_deck", -2, 3, 1)
-    c.mark("ferry_helm", -9, 6, 0)
-    c.mark("ferry_bow", 9, 5, 0)
+def _feet(cell, top):
+    """Standing on the bottom slab in this cell."""
+    x, y, z = cell
+    return x, y + top, z
