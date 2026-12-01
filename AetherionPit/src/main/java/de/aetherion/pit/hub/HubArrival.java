@@ -68,6 +68,8 @@ public final class HubArrival implements Listener, PluginMessageListener {
     private static final long AFTER_CHOICE = 10;
     /** ticks between the welcome's title and the greeting's ring behind the newcomer */
     private static final long GREET_AFTER = 20;
+    /** ticks after the welcome in which nothing else on the hub asks for attention (its title, the greeting's start) */
+    private static final long SETTLE = 20L * 8;
 
     private enum Stage { WAIT, ASK, DONE }
 
@@ -94,6 +96,8 @@ public final class HubArrival implements Listener, PluginMessageListener {
     private final AetherionPit plugin;
     private final Map<UUID, Arrival> arrivals = new HashMap<>();
     private final Map<UUID, Word> words = new HashMap<>();
+    /** when each player on the hub was welcomed */
+    private final Map<UUID, Long> welcomedAt = new HashMap<>();
     private BukkitTask task;
     /** true while this class opens the language menu itself (its own open is never held back) */
     private boolean opening;
@@ -118,6 +122,20 @@ public final class HubArrival implements Listener, PluginMessageListener {
         }
         arrivals.clear();
         words.clear();
+        welcomedAt.clear();
+    }
+
+    /**
+     * False until the player has been welcomed and for {@link #SETTLE} ticks after it: hints that are not about the way
+     * (Wendell's) keep quiet while the pack, the language and the welcome are on screen.
+     */
+    public boolean settled(Player player) {
+        UUID id = player.getUniqueId();
+        if (arrivals.containsKey(id)) {
+            return false;
+        }
+        Long at = welcomedAt.get(id);
+        return at == null || Bukkit.getCurrentTick() - at >= SETTLE;
     }
 
     // ------------------------------------------------------------------ what the proxy says
@@ -164,6 +182,7 @@ public final class HubArrival implements Listener, PluginMessageListener {
         UUID id = event.getPlayer().getUniqueId();
         arrivals.remove(id);
         words.remove(id);
+        welcomedAt.remove(id);
     }
 
     /**
@@ -320,6 +339,7 @@ public final class HubArrival implements Listener, PluginMessageListener {
     }
 
     private void welcome(Player player, Arrival a) {
+        welcomedAt.put(player.getUniqueId(), (long) Bukkit.getCurrentTick());
         boolean newcomer = a.firstJoin || plugin.transfer().newcomer(player);
         plugin.guide().welcome(player, newcomer);
         if (!newcomer || plugin.portals() == null || !plugin.portals().enabled()) {

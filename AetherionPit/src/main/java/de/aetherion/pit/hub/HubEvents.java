@@ -106,8 +106,13 @@ public final class HubEvents implements Listener {
     private long greetUntil;
     /** how long a greeting waits for a dragon in the air: a round flight takes about 42 s, then 8 s of free sky */
     private static final long GREET_WAIT = 20L * 60;
-    /** after a newcomer's join the round dragon waits at least this long: their pack, language and welcome come first */
-    private static final long NEWCOMER_FREE = 20L * 150;
+    /**
+     * after a newcomer's join the round dragon waits at least this long: their pack, language and welcome come first
+     * (HubArrival welcomes within 180 s), then their greeting
+     */
+    private static final long NEWCOMER_FREE = 20L * 200;
+    /** no round dragon before this: a newcomer joined, and the sky is kept for their greeting */
+    private long newcomerFreeUntil;
     private final boolean greeting;
     private final Set<Long> tickets = new HashSet<>();
     private final Set<Long> shipTickets = new HashSet<>();
@@ -212,8 +217,9 @@ public final class HubEvents implements Listener {
 
     /**
      * Somebody arrives in an empty hub: the dragon comes in 45 seconds, not in five minutes, and not on the join
-     * either (after a quiet while it is overdue). For a newcomer the sky stays free for their greeting: the round
-     * dragon waits at least {@link #NEWCOMER_FREE} ticks, and after the greeting {@link #endDragon} sets its next time.
+     * either (after a quiet while it is overdue). For a newcomer the sky stays free for their greeting: no round
+     * dragon starts in the next {@link #NEWCOMER_FREE} ticks, also not after a dragon that is in the air now
+     * ({@link #endDragon} keeps to {@link #newcomerFreeUntil}).
      */
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -224,8 +230,10 @@ public final class HubEvents implements Listener {
         if (dragon == null && world != null && world.getPlayers().size() <= 1) {
             dragonAt = now + 20L * 45;
         }
-        if (greeting && (!player.hasPlayedBefore() || (plugin.transfer() != null && plugin.transfer().newcomer(player)))) {
-            dragonAt = Math.max(dragonAt, now + NEWCOMER_FREE);
+        if (greeting && greetingWay() != null
+                && (!player.hasPlayedBefore() || (plugin.transfer() != null && plugin.transfer().newcomer(player)))) {
+            newcomerFreeUntil = Math.max(newcomerFreeUntil, now + NEWCOMER_FREE);
+            dragonAt = Math.max(dragonAt, newcomerFreeUntil);
         }
         if (current == null && nextAt - now > 20L * 90) {
             nextAt = now + 20L * 90;
@@ -361,7 +369,7 @@ public final class HubEvents implements Listener {
             dragon = null;
         }
         int spread = dragonMax - dragonMin;
-        dragonAt = now + dragonMin + (spread > 0 ? ThreadLocalRandom.current().nextInt(spread + 1) : 0);
+        dragonAt = Math.max(newcomerFreeUntil, now + dragonMin + (spread > 0 ? ThreadLocalRandom.current().nextInt(spread + 1) : 0));
         dragonFreeAt = now + 20L * 8;
         release(dragonTickets);
     }
@@ -669,24 +677,33 @@ public final class HubEvents implements Listener {
         }
     }
 
-    /** a sound from the direction of something far away, for everybody on the hub */
+    /** a sound from the direction of something far away, for everybody on the hub (see {@link #cueAt}) */
     private void cue(Vector from, String key, float volume, float pitch) {
         for (Player p : world.getPlayers()) {
-            Vector dir = from.clone().subtract(p.getLocation().toVector());
-            double dist = dir.length();
-            Location at = dist < 20 ? from.toLocation(world) : p.getLocation().add(dir.normalize().multiply(18));
-            p.playSound(at, key, SoundCategory.AMBIENT, volume, pitch);
+            p.playSound(cueAt(p, from), key, SoundCategory.AMBIENT, volume, pitch);
         }
     }
 
     private void cue(Vector from, Sound sound, float volume, float pitch) {
         for (Player p : world.getPlayers()) {
-            Vector dir = from.clone().subtract(p.getLocation().toVector());
-            double dist = dir.length();
-            Location at = dist < 20 ? from.toLocation(world) : p.getLocation().add(dir.normalize().multiply(18));
-            p.playSound(at, sound, SoundCategory.AMBIENT, volume, pitch);
+            p.playSound(cueAt(p, from), sound, SoundCategory.AMBIENT, volume, pitch);
         }
     }
+
+    /**
+     * Where a cue is played for one player. The client hears a sound only within max(volume, 1) x its attenuation
+     * distance (16 blocks unless the sound says otherwise), fading in a straight line to nothing there; a far cue at 18
+     * blocks (as it was until 2026-12-01) was never heard. So something far away sounds {@link #CUE_FAR} blocks off in
+     * its direction, at about a third of its volume, and something nearer sounds where it is.
+     */
+    private Location cueAt(Player p, Vector from) {
+        Location ear = p.getEyeLocation();
+        Vector dir = from.clone().subtract(ear.toVector());
+        double dist = dir.length();
+        return dist <= CUE_FAR ? from.toLocation(world) : ear.add(dir.multiply(CUE_FAR / dist));
+    }
+
+    private static final double CUE_FAR = 10;
 
     // ------------------------------------------------------------------ the sky ship
 

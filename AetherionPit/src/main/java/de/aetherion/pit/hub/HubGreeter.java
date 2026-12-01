@@ -670,6 +670,10 @@ public final class HubGreeter implements Listener {
             if (greeted.contains(id) || talks.containsKey(id) || ticks - hinted.getOrDefault(id, -1000L) < 80) {
                 continue;
             }
+            // not over the pack's question, the language menu or the welcome (whose bar points to the moon gate)
+            if (plugin.arrival() != null && !plugin.arrival().settled(player)) {
+                continue;
+            }
             Location eye = player.getEyeLocation();
             if (eye.distanceSquared(seat) > GREET_REACH * GREET_REACH) {
                 continue;
