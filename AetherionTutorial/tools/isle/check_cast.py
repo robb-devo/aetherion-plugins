@@ -32,7 +32,8 @@ NATURAL = {"grass_block", "dirt", "coarse_dirt", "podzol", "sand", "gravel", "di
 
 # The island's own wild pets: (mark, x, z, how far it strays). Heights are read from the finished world.
 WILD = [
-    ("wild_rabbit_1", -6, 41, 4.5), ("wild_rabbit_2", -24, 36, 4.5),          # the Downs about the fold
+    ("wild_rabbit_1", 36, 8, 4.5), ("wild_rabbit_2", 60, 17, 4.0),            # the Tower Meadow about the fold
+    ("wild_rabbit_3", -24, 36, 4.5),                                          # the Downs
     ("wild_farm_rabbit_1", -24, 62, 4.0),                                     # by the barn
     ("wild_squirrel_1", 31, -56, 4.0), ("wild_squirrel_2", 12, -79, 4.0),     # Burr's wood
     ("wild_frog_1", 18, 38, 2.5),                                             # the stream above the village
@@ -40,6 +41,14 @@ WILD = [
     ("wild_bee_1", -37, 60, 3.0),                                             # the hives at the farmhouse
     ("wild_fox_1", 44, -70, 5.0),                                             # the edge of the north wood
     ("wild_owl_1", 70, 21, 3.0),                                              # the Old Watch
+    # 2026-12-01 (Robb: "die Anzahl von Pets ein kleines bisschen erhöhen"): a few more, five more kinds, so the
+    # Aetherlex already fills up a little on the island (every third new entry pays spheres, AetherMobs)
+    ("wild_cat_1", 30, 52, 3.5),                                              # the village, by the bakery
+    ("wild_pigeon_1", 38, 40, 3.0),                                           # the village square
+    ("wild_deer_1", 0, -66, 5.0),                                             # the wood between the falls and Burr
+    ("wild_hawk_1", -66, -40, 4.0),                                           # the slopes under the church
+    ("wild_turtle_1", 54, 88, 3.0),                                           # the beach on the way to the Flat
+    ("wild_rabbit_4", 70, 50, 4.0),                                           # the slope down to the Flat
 ]
 
 

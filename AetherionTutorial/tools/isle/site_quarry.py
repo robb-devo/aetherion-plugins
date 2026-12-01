@@ -6,7 +6,7 @@ little copper, and an iron vein that the first pickaxe cannot bite. Itzz_Aspect'
 stands in a notch cut into the north-east rim and reaches south out over the pit, seen side-on from the way in
 and from the falls stair; the masons' lodge (Bauhuette) stands beside the way in. (A self-made treadwheel crane
 stood on the floor until 2026-11-30.) The benches wander (terrain.py); spoil heaps, a timber scaffold up the north
-wall and a cart track from the coal seam make it a place where work goes on.
+wall and the cart track from the coal seam to the tip (see _track) make it a place where work goes on.
 """
 import math
 
@@ -63,6 +63,7 @@ def build(w, t):
     _spoil(c, t)
     _scaffold(c, t)
     _track(c, t)
+    _works(c, t)
     # 2026-11-30 (Robb: "pack ihn mal eher paar blöcke weiter nach vorne. das er quasi wirklich am minen eingang ist"):
     # on the floor where the way comes down into the quarry, facing whoever comes down it (was 7 blocks south by
     # the lodge, behind the end of the bank, turned away)
@@ -258,25 +259,179 @@ def _scaffold(c, t):
     return None
 
 
+# The cart track. 2026-12-01 morning: an L of vanilla rails from nowhere to a single wall stone ("sieht echt komisch
+# und falsch aus"); 2026-12-01 03:00: real rails and a minecart; since round 4 (Robb: "ein Custom-Prop-Modell fuer die
+# Mine, beziehungsweise fuer das Kart und die Schienen ... vielleicht mit einem NPC, der da ein bisschen Arbeit
+# vollbringt") a line of the island's own track props in a bed of gravel. It starts deep in an adit, a timber-framed
+# tunnel driven into the north face at the end of the seam's notch, runs south out of the notch, bends east in one
+# smooth curve and ends at a buffer, behind it the coal bunker under the crane. The plugin (QuarryWorks) runs the
+# cart along the same line, its load heaped in it, with Dobb the miner pushing it, and the line is in isle.json
+# ("lines": {"cart": [[x, y, z], ...]}).
+LINE_X = -30.5                      # the line's leg out of the adit and the notch (the middle of the cells x = -31)
+LINE_Z = -24.5                      # its leg across the floor (the middle of the cells z = -25)
+LINE_N = -37.5                      # where it starts, at the face inside the adit
+LINE_E = -21.0                      # where it ends, at the buffer
+BEND = 2.5                          # the radius of its curve
+ADIT_Z1, ADIT_Z2 = -38, -33         # the adit: from its face (north) to its mouth in the notch's end wall
+ADIT_X1, ADIT_X2 = -32, -30
+BED = Mix([("gravel", 5), ("coarse_dirt", 1.5), ("cobblestone", 1)], scale=1.8, seed=711)
+
+
+def line_points(step=0.25):
+    """The middle of the track from the face in the adit to the buffer, as (x, z) points `step` apart."""
+    pts = []
+    z = LINE_N
+    bend_z = LINE_Z - BEND
+    while z < bend_z:
+        pts.append((LINE_X, z))
+        z += step
+    cx, cz = LINE_X + BEND, bend_z
+    n = max(4, int(round(math.pi / 2 * BEND / step)))
+    for k in range(n + 1):
+        a = math.pi - (math.pi / 2) * k / n
+        pts.append((cx + BEND * math.cos(a), cz + BEND * math.sin(a)))
+    x = LINE_X + BEND + step
+    while x <= LINE_E + 1e-6:
+        pts.append((x, LINE_Z))
+        x += step
+    return pts
+
+
+def _along(pts, spacing):
+    """Points every `spacing` blocks along a polyline, each with the direction of travel there."""
+    out = []
+    want = 0.0
+    run = 0.0
+    for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+        seg = math.hypot(bx - ax, bz - az)
+        while run + seg >= want and seg > 0:
+            t = (want - run) / seg
+            out.append((ax + (bx - ax) * t, az + (bz - az) * t, (bx - ax) / seg, (bz - az) / seg))
+            want += spacing
+        run += seg
+    return out
+
+
+def _adit(c, t):
+    """The adit: three wide, three high, driven north into the face; timber sets every two blocks, a timber portal
+    with a little roof where it opens into the notch, lanterns on brackets inside, the coal face at its end."""
+    import decor
+    y = G + 1
+    for z in range(ADIT_Z1, ADIT_Z2 + 1):
+        for x in range(ADIT_X1, ADIT_X2 + 1):
+            for yy in range(y, y + 3):
+                c.set(x, yy, z, "air")
+            c.set(x, G, z, "stone")
+        for x in (ADIT_X1 - 1, ADIT_X2 + 1):
+            for yy in range(y, y + 3):
+                if c.is_air(x, yy, z):
+                    c.set(x, yy, z, "stone")
+        for x in range(ADIT_X1 - 1, ADIT_X2 + 2):
+            if c.is_air(x, y + 3, z):
+                c.set(x, y + 3, z, "stone" if z <= ADIT_Z2 - 2 else "spruce_planks")
+    # the face at its end: coal in the stone
+    for x in range(ADIT_X1, ADIT_X2 + 1):
+        for yy in range(y, y + 3):
+            c.set(x, yy, ADIT_Z1 - 1, "coal_ore" if (x + yy) % 3 else "deepslate_coal_ore")
+    # timber sets: two posts and a cap, every two blocks
+    for z in range(ADIT_Z2 - 1, ADIT_Z1, -2):
+        for x in (ADIT_X1, ADIT_X2):
+            for yy in (y, y + 1):
+                c.set(x, yy, z, "stripped_spruce_log[axis=y]")
+        for x in range(ADIT_X1, ADIT_X2 + 1):
+            c.set(x, y + 2, z, "stripped_spruce_log[axis=x]")
+    # the portal: posts beside the opening, a lintel, a little roof of planks and stairs over the mouth
+    z = ADIT_Z2
+    for x in (ADIT_X1 - 1, ADIT_X2 + 1):
+        for yy in range(y, y + 3):
+            c.set(x, yy, z, "stripped_dark_oak_log[axis=y]")
+    for x in range(ADIT_X1 - 1, ADIT_X2 + 2):
+        c.set(x, y + 3, z, "stripped_dark_oak_log[axis=x]")
+        c.set(x, y + 4, z + 1, stair("spruce", "north"))
+        c.set(x, y + 4, z, "spruce_planks")
+        c.set(x, y + 4, z - 1, stair("spruce", "south"))
+    for x in (ADIT_X1 - 2, ADIT_X2 + 2):
+        if c.is_air(x, y + 3, z + 1):
+            c.set(x, y + 3, z + 1, stair("spruce", "east" if x > ADIT_X2 else "west"))
+    # lanterns on brackets on the west wall between the sets
+    for zz in (ADIT_Z2 - 2, ADIT_Z1 + 1):
+        wx, wy, wz = c.at(ADIT_X1, y + 1, zz)
+        decor.lamp_wall(c.w, wx, wy, wz, back="west")
+    c.mark("adit", ADIT_X1 + 1, y, ADIT_Z2, yaw=0)
+    return True
+
+
 def _track(c, t):
-    """A cart track from the foot of the coal seam out across the floor towards the way out, a buffer at its end."""
-    coal = sorted(p for p in _face_cells(t, G) if p[1] < QZ - 3)
-    if not coal:
-        return 0
-    mx, mz = coal[len(coal) // 2]
-    route = [(mx, mz + k, "north_south") for k in range(2, 7)] + [(mx, mz + 7, "north_east")] + \
-        [(mx + k, mz + 7, "east_west") for k in range(1, 7)]
-    laid = []
-    for (x, z, shape) in route:
-        if t.h(x, z) != G or not c.is_air(x, G + 1, z) or t.path[z - L.Z0, x - L.X0]:
-            break
-        laid.append((x, z, shape))
-    if len(laid) < 4:
-        return 0
-    for (x, z, shape) in laid:
-        c.set(x, G + 1, z, "rail[shape=%s]" % shape)
-    x, z, shape = laid[-1]
-    bx, bz = (x + 1, z) if shape == "east_west" else (x, z + 1)
-    if t.h(bx, bz) == G and c.is_air(bx, G + 1, bz):
-        c.set(bx, G + 1, bz, "stone_brick_wall")
-    return len(laid)
+    """Lays the track, the buffer and the bunker if the floor is where it was planned (a changed quarry keeps its
+    floor free rather than get half a track). Returns the number of track props."""
+    import decor
+    pts = line_points()
+    for (x, z) in pts:
+        bx, bz = int(math.floor(x)), int(math.floor(z))
+        if not t.inb(bx, bz) or t.path[bz - L.Z0, bx - L.X0]:
+            return 0
+        if not (ADIT_Z1 <= bz <= ADIT_Z2 + 1) and t.h(bx, bz) != G:
+            return 0
+    _adit(c, t)
+    y = G + 1
+    on_line = {(int(math.floor(px)), int(math.floor(pz))) for (px, pz) in pts}
+    beds = set()
+    for (x, z) in on_line:
+        for (dx, dz) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            beds.add((x + dx, z + dz))
+    # clear what the old floor had on the line (the first track's rails, a barrel, a coal heap, the tip stage)
+    for (x, z) in beds:
+        if c.name(x, y, z) in ("rail", "barrel", "coal_block", "black_carpet", "composter", "spruce_slab",
+                               "spruce_fence", "stripped_spruce_log"):
+            c.set(x, y, z, "air")
+    for (x, z) in sorted(beds):
+        if c.name(x, G, z) in ("stone", "cobblestone", "gravel", "andesite") and c.is_air(x, y, z):
+            if (x, z) in on_line or hash01(x, 2, z, 713) < 0.45:
+                mix_set(c, x, G, z, BED)
+    n = 0
+    for (x, z, dx, dz) in _along(pts, 1.0):
+        decor.put(c.w, "rail", x, y, z, yaw=decor.yaw_toward(dx, dz, "front"))
+        n += 1
+    # the buffer just past the end of the line, its pads towards the line; the bunker behind it, open to the line
+    ex, ez = pts[-1]
+    decor.put(c.w, "rail_buffer", ex + 0.5, y, ez, yaw=decor.yaw_toward(1, 0, "front"))
+    decor.put(c.w, "ore_bin", ex + 1.05, y, ez, yaw=decor.yaw_toward(1, 0, "front"))
+    for bx in (int(math.floor(ex + 1.3)), int(math.floor(ex + 2.3))):
+        for bz in (int(math.floor(ez - 1.0)), int(math.floor(ez)), int(math.floor(ez + 1.0))):
+            if c.is_air(bx, y, bz):
+                c.set(bx, y, bz, "barrier")
+    c.w.lines = getattr(c.w, "lines", {})
+    c.w.lines["cart"] = [[round(px, 3), y, round(pz, 3)] for (px, pz) in pts]
+    # the lesson's coal: a stretch of the seam off the line (the adit took the cells at the end of the notch)
+    best = None
+    for x in range(QX - 20, QX + 10):
+        for z in range(QZ - 16, QZ):
+            if c.name(x, y, z) != "coal_ore" or t.h(x, z + 1) != G or not c.is_air(x, y, z + 1):
+                continue
+            if any(abs(x + 0.5 - px) < 3.0 and abs(z + 1.5 - pz) < 3.0 for (px, pz) in pts):
+                continue
+            d = (x + 36) ** 2 + (z + 27) ** 2
+            if best is None or d < best[0]:
+                best = (d, x, z)
+    if best:
+        c.mark("coal_seam", best[1], y, best[2] + 1)
+    c.mark("miner", int(math.floor(LINE_X)), y, ADIT_Z1 + 1, yaw=180)       # Dobb, at the face in the adit
+    c.mark("cart_a", int(math.floor(pts[0][0])), y, int(math.floor(pts[0][1])))
+    c.mark("cart_b", int(math.floor(ex)), y, int(math.floor(ez)))
+    return n
+
+
+def _works(c, t):
+    """What the miners leave about: the tool rack against the notch wall by the mouth of the adit, dressed stone on
+    pallets waiting for the crane, a wheelbarrow by the spoil heap."""
+    import decor
+    y = G + 1
+    decor.put(c.w, "tool_rack", ADIT_X2 + 0.5, y, ADIT_Z2 + 3.5, yaw=decor.yaw_toward(-1, 0, "front"))
+    for (x, z, yaw) in ((-24.5, -21.0, 12), (-23.0, -19.6, -20), (-14.6, -10.6, 35)):
+        bx, bz = int(math.floor(x)), int(math.floor(z))
+        if t.h(bx, bz) == G and c.is_air(bx, y, bz):
+            decor.put(c.w, "stone_pallet", x, y, z, yaw=yaw)
+            c.set(bx, y, bz, "barrier")
+    x, z = -32.2, -13.4
+    if t.h(int(math.floor(x)), int(math.floor(z))) == G:
+        decor.put(c.w, "wheelbarrow", x, y, z, yaw=-130)

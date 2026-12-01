@@ -1,22 +1,37 @@
-"""Model props on Morningbell (2026-11-30): the network's Harbour Lamp, the market stalls and the like.
+"""Model props on Morningbell: lamps, market stalls, benches, the quarry's track, finger posts, boats and the like.
 
-They are models from the one resource pack every server sends (AetherionItems/tools/gen_isle_props.py), shown as item
-displays by AetherionCore's WorldDecor, which reads the list this module keeps from <world>/decor.json. What a prop
-needs to work in the world is real blocks, placed here: a light block where it glows, barriers where it has a body
-to bump into. Nothing else about the island changes because of them.
+The props are models from the one resource pack every server sends, shown as item displays by AetherionCore's
+WorldDecor, which reads the list this module keeps from <world>/decor.json. Two families:
 
-Offsets below are in the model's own frame, in blocks: (right, up, front), where front is the model's +z (its south
-side when it is not turned) and right its +x. A prop's yaw turns that front like a player's yaw (0 south, 90 west).
+- the isle props (AetherionItems/tools/gen_isle_props.py, minecraft:armadillo_scute): the market stalls, the bench,
+  the telescope, crates, barrels and the like (KINDS, add());
+- the world props (gen_world_props.py, minecraft:turtle_scute, since 2026-12-01): the island's own lamps, the
+  quarry's track and bunker, finger posts, rowing boats, racks and sacks (put(), lamp(), lamp_wall(), signpost()).
+  Their codes, feet and the places where they glow come from AetherionItems/tools/world_props.json, which that
+  generator writes.
+
+What a prop needs to work in the world is real blocks, placed here: a light block where a lantern glows, a chain
+hidden in a post (a thin thing to bump into), barriers under a stall counter. Nothing else about the island changes
+because of them.
+
+The lamps (Robb, 2026-12-01: "Custom Props, nicht einfach nur diese normalen Blöcke ... was zu dieser Tutorial Map
+passt"): a street lamp three and a half blocks high in dark timber, black iron and stone, its lantern hanging out
+over the way; a twin one for squares; a lantern on a wrought bracket beside every front door; a low stone lantern on
+bridges and steps; a lantern on a mooring pile on the quay. Each has a light block at its lantern.
+
+Offsets below are in the model's own frame: (right, up, front), where front is the model's +z (its south side when
+it is not turned) and right its +x. A prop's yaw turns that front like a player's yaw (0 south, 90 west).
 """
+import json
 import math
+import os
 
 ITEM = "minecraft:armadillo_scute"
+WORLD_ITEM = "minecraft:turtle_scute"
 
 # cmd: the model's custom model data; lift: its centre above the floor of the foot cell (blocks, at scale 1);
 # glow: cells with a light block (right, up, front, level); body: cells with a barrier (right, up, front)
 KINDS = {
-    # the Harbour Lamp: a two-block post, its lantern hangs from an arm out to the model's right
-    "lamp": dict(cmd=8301, lift=0.5, glow=((0, 1, 0, 15),), body=((0, 0, 0),)),
     "bench": dict(cmd=8304, lift=0.5, glow=(), body=()),
     "telescope": dict(cmd=8305, lift=0.5, glow=(), body=((0, 0, 0),)),
     "crates": dict(cmd=8309, lift=0.5, glow=(), body=((0, 0, 0),)),
@@ -38,14 +53,32 @@ STALL_BODY = tuple((r, 0, f) for r in (-1, 0, 1) for f in (-1, 0, 1))
 SOFT = {"air", "short_grass", "tall_grass", "fern", "large_fern", "dandelion", "poppy", "oxeye_daisy", "cornflower",
         "azure_bluet", "allium", "red_tulip", "white_tulip", "pink_tulip", "orange_tulip", "lily_of_the_valley",
         "pink_petals", "dead_bush", "snow"}
+# what a lamp may stand in and reach through (leaves in its way are cut back)
+LAMP_SOFT = SOFT | {"oak_leaves", "birch_leaves", "spruce_leaves", "azalea_leaves", "flowering_azalea_leaves", "vine"}
+LEAVES = LAMP_SOFT - SOFT
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_META_PATH = os.path.normpath(os.path.join(_HERE, "..", "..", "..", "AetherionItems", "tools", "world_props.json"))
+with open(_META_PATH, encoding="utf-8") as _f:
+    WORLD = json.load(_f)
+BOARD_HEIGHTS = tuple(WORLD["_board_heights"])
+
+# the scale each world prop stands at, when the caller does not say
+SCALE = {"lamp": 1.2, "lamp_twin": 1.2, "lamp_quay": 1.1, "signpost": 1.15}
+# the hidden chain in a post (the cells a body can bump into): (right, up, front) at the prop's scale
+POSTS = {"lamp": ((0, 0, 0), (0, 1, 0)), "lamp_twin": ((0, 0, 0), (0, 1, 0)), "lamp_quay": ((0, 0, 0), (0, 1, 0)),
+         "lamp_low": ((0, 0, 0),), "signpost": ((0, 0, 0), (0, 1, 0))}
 
 
 def turn(r, f, yaw):
     """World (dx, dz) of a model-frame offset (right, front) for a prop turned by yaw."""
-    a = math.radians(-yaw)
-    dx = r * math.cos(a) + f * math.sin(a)
-    dz = -r * math.sin(a) + f * math.cos(a)
+    dx, dz = turnf(r, f, yaw)
     return int(round(dx)), int(round(dz))
+
+
+def turnf(r, f, yaw):
+    a = math.radians(-yaw)
+    return r * math.cos(a) + f * math.sin(a), -r * math.sin(a) + f * math.cos(a)
 
 
 def yaw_toward(dx, dz, side="right"):
@@ -55,12 +88,16 @@ def yaw_toward(dx, dz, side="right"):
     return math.degrees(math.atan2(-dx, dz))
 
 
+def _norm_yaw(yaw):
+    return round((float(yaw) + 180.0) % 360.0 - 180.0, 1)
+
+
 def add(w, kind, x, y, z, yaw=0.0, scale=1.0):
-    """A prop whose foot is the cell (x, y, z): the air cell over the ground it stands on. Returns the entry."""
+    """An isle prop (KINDS) whose foot is the cell (x, y, z): the air cell over the ground it stands on."""
     k = KINDS[kind]
-    yaw = (float(yaw) + 180.0) % 360.0 - 180.0
+    yaw = _norm_yaw(yaw)
     entry = {"kind": kind, "item": ITEM, "cmd": k["cmd"], "x": x + 0.5, "y": y, "z": z + 0.5,
-             "yaw": round(yaw, 1), "scale": round(scale, 3), "lift": round(k["lift"] * scale, 4)}
+             "yaw": yaw, "scale": round(scale, 3), "lift": round(k["lift"] * scale, 4)}
     w.props.append(entry)
     for (r, up, f, level) in k["glow"]:
         dx, dz = turn(r, f, yaw)
@@ -77,19 +114,129 @@ def _put(w, x, y, z, state):
         w.set(x, y, z, state)
 
 
-def lamp(w, x, y, z, toward=None, yaw=None, scale=1.0):
-    """A Harbour Lamp on the cell (x, y, z), its lantern hanging out towards `toward` (a world direction (dx, dz) or
-    a compass word)."""
+# ----------------------------------------------------------------------------------------------- world props
+
+def put(w, name, fx, y, fz, yaw=0.0, scale=None, raise_by=0.0, light=15, posts=True):
+    """A world prop standing on the floor of the cell row y at the point (fx, fz) (the middle of a cell is x + 0.5).
+    Light blocks go where its lanterns are, a chain into its post. Returns the entry."""
+    m = WORLD[name]
+    s = SCALE.get(name, 1.0) if scale is None else scale
+    yaw = _norm_yaw(yaw)
+    lift = (8.0 - m["foot"]) / 16.0 * s + raise_by
+    entry = {"kind": name, "item": WORLD_ITEM, "cmd": m["cmd"], "x": round(fx, 3), "y": y, "z": round(fz, 3),
+             "yaw": yaw, "scale": round(s, 3), "lift": round(lift, 4)}
+    w.props.append(entry)
+    if light:
+        for (cx, cy, cz) in m["lights"]:
+            r, f = (cx - 8.0) / 16.0 * s, (cz - 8.0) / 16.0 * s
+            up = (cy - m["foot"]) / 16.0 * s + raise_by
+            dx, dz = turnf(r, f, yaw)
+            lx, ly, lz = int(math.floor(fx + dx)), y + int(math.floor(up)), int(math.floor(fz + dz))
+            if w.name(lx, ly, lz) in LAMP_SOFT:
+                w.set(lx, ly, lz, "light[level=%d]" % light)
+    if posts:
+        bx, bz = int(math.floor(fx)), int(math.floor(fz))
+        for (r, up, f) in POSTS.get(name, ()):
+            dx, dz = turn(r, f, yaw)
+            if w.name(bx + dx, y + up, bz + dz) in LAMP_SOFT:
+                w.set(bx + dx, y + up, bz + dz, "chain[axis=y]")
+    return entry
+
+
+def _free(w, x, y, z):
+    return w.name(x, y, z) in LAMP_SOFT
+
+
+def _clear_leaves(w, cells):
+    for (x, y, z) in cells:
+        if w.name(x, y, z) in LEAVES:
+            w.set(x, y, z, "air")
+
+
+# what a lamp needs free: (right, up, front) cells at its scale
+NEEDS = {
+    "lamp": ((0, 0, 0), (0, 1, 0), (0, 2, 0), (0, 3, 0), (1, 1, 0), (1, 2, 0)),
+    "lamp_twin": ((0, 0, 0), (0, 1, 0), (0, 2, 0), (0, 3, 0), (1, 1, 0), (1, 2, 0), (-1, 1, 0), (-1, 2, 0)),
+    "lamp_low": ((0, 0, 0), (0, 1, 0)),
+    "lamp_quay": ((0, 0, 0), (0, 1, 0), (0, 2, 0)),
+    "lantern_top": ((0, 0, 0),),
+}
+
+
+def lamps(w):
+    out = getattr(w, "lamps", None)
+    if out is None:
+        out = w.lamps = []
+    return out
+
+
+def lamp(w, x, y, z, toward=None, yaw=None, scale=None, foot=None, kind="lamp"):
+    """A lamp on the cell (x, y, z), the air cell over the ground it stands on. The street lamp's arm (and its
+    lantern) reaches out towards `toward` (a world direction (dx, dz) or a compass word) or along `yaw` (the model's
+    right side, see yaw_toward); where it has no room on that side it turns to another; where there is no head room
+    for it, it is a low stone lantern. kind: lamp, lamp_twin, lamp_low or lamp_quay. Returns the lantern's cell (or
+    None when nothing fits). `foot` belonged to the block posts and no longer matters."""
+    if isinstance(toward, str):
+        toward = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[toward]
     if yaw is None:
-        if isinstance(toward, str):
-            toward = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[toward]
         dx, dz = toward or (0, 1)
         yaw = yaw_toward(dx, dz, "right")
-    return add(w, "lamp", x, y, z, yaw, scale)
+    tries = [yaw, yaw + 90.0, yaw - 90.0, yaw + 180.0] if kind in ("lamp", "lamp_twin") else [yaw]
+    kinds = [kind] if kind != "lamp" else ["lamp"]
+    for k in kinds + ([] if kind in ("lamp_low", "lantern_top") else ["lamp_low"]):
+        s = SCALE.get(k, 1.0) if scale is None or k != kind else scale
+        for yw in (tries if k == kind else [yaw]):
+            cells = []
+            for (r, up, f) in NEEDS[k]:
+                dx, dz = turn(r, f, yw)
+                cells.append((x + dx, y + up, z + dz))
+            if not all(_free(w, *c) for c in cells):
+                continue
+            _clear_leaves(w, cells)
+            entry = put(w, k, x + 0.5, y, z + 0.5, yaw=yw, scale=s)
+            lamps(w).append((x, y, z))
+            m = WORLD[k]
+            cx, cy, cz = m["lights"][0]
+            r, f = (cx - 8.0) / 16.0 * s, (cz - 8.0) / 16.0 * s
+            ddx, ddz = turnf(r, f, entry["yaw"])
+            return (int(math.floor(x + 0.5 + ddx)), y + int(math.floor((cy - m["foot"]) / 16.0 * s)),
+                    int(math.floor(z + 0.5 + ddz)))
+    return None
+
+
+def lamp_wall(w, x, y, z, back):
+    """A lantern on a wrought bracket in the air cell (x, y, z), its rose on the wall that is `back` of it (a world
+    direction (dx, dz) or a compass word). The lantern hangs a little into the cell below. False when the cell is not
+    free or there is no wall behind it."""
+    if isinstance(back, str):
+        back = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[back]
+    bx, bz = back
+    if not _free(w, x, y, z) or _free(w, x + bx, y, z + bz):
+        return False
+    put(w, "lamp_wall", x + 0.5, y, z + 0.5, yaw=yaw_toward(-bx, -bz, "front"))
+    lamps(w).append((x, y, z))
+    return True
+
+
+def signpost(w, x, y, z, boards, scale=None):
+    """A finger post on the cell (x, y, z) with a board for each (destination, dx, dz): the board points along
+    (dx, dz) and shows the destination's picture (gen_world_props.BOARDS). Up to three boards, top first."""
+    if not (_free(w, x, y, z) and _free(w, x, y + 1, z) and _free(w, x, y + 2, z)):
+        return False
+    s = SCALE["signpost"] if scale is None else scale
+    put(w, "signpost", x + 0.5, y, z + 0.5, yaw=0, scale=s)
+    for (dest, dx, dz), h in zip(boards, BOARD_HEIGHTS):
+        put(w, "board_" + dest, x + 0.5, y, z + 0.5, yaw=yaw_toward(dx, dz, "right"), scale=s,
+            raise_by=(h + 16.0) / 16.0 * s, light=0, posts=False)
+    return True
 
 
 def near(w, x, z, r, kinds=("lamp",)):
-    """Is a prop of one of these kinds within r blocks (in x and z) of (x, z)?"""
+    """Is a lamp (or a prop of one of these kinds) within r blocks (in x and z) of (x, z)?"""
+    if "lamp" in kinds:
+        for (lx, ly, lz) in getattr(w, "lamps", ()):
+            if abs(lx - x) <= r and abs(lz - z) <= r:
+                return True
     for p in w.props:
         if p["kind"] in kinds and abs(p["x"] - 0.5 - x) <= r and abs(p["z"] - 0.5 - z) <= r:
             return True
@@ -100,5 +247,5 @@ def listing(w):
     """What decor.json holds: the props in a stable order, without the generator's own notes."""
     keys = ("item", "cmd", "x", "y", "z", "yaw", "scale", "lift")
     out = [{k: p[k] for k in keys} for p in w.props]
-    out.sort(key=lambda p: (p["x"], p["z"], p["y"], p["cmd"]))
+    out.sort(key=lambda p: (p["x"], p["z"], p["y"], p["cmd"], p["yaw"]))
     return {"props": out}

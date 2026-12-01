@@ -63,7 +63,9 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * <p>The fight is the test of the drill, one lesson per third of his health (Robb, 2026-11-28: more of a test,
  * not hard). First he only jabs: the way in is a parry. Then he only jumps: the way in is a roll. In the last
- * third he does both, faster. While he is up the bell takes nearly all of a blow, and his health stops at the end
+ * third he does both, faster. What to do right now always stands under the crosshair ({@link #prompt}): the move
+ * the mark asks for, "now" when it turns white, "hit him" while he is open (2026-12-01: a tester needed the keys
+ * said to him in the chat; the line at the bottom of the screen was not where his eyes were). While he is up the bell takes nearly all of a blow, and his health stops at the end
  * of each third until he has shut himself in and come out again, so nobody gets past a lesson without doing it
  * once. Nobody loses to him either: knock a player down and he waits, bell shut, until they are on their feet
  * again; whoever keeps missing a move gets more time for it, and after a few misses he tires and leaves an
@@ -496,6 +498,68 @@ final class Boss implements Listener {
         if (f.bar != null) {
             f.bar.progress((float) Math.max(0.0, Math.min(1.0, f.hp / MAX_HP)));
         }
+        if (f.age % 4 == 0) {
+            prompt(f, dist);
+        }
+    }
+
+    /**
+     * What to do right now, under the crosshair: which move the mark asks for, NOW when it turns white, "hit him"
+     * while he is open (with the time that is left of the opening), and "step up to him" when the player hangs back.
+     */
+    private void prompt(Fight f, double dist) {
+        Player p = f.player;
+        int left = Math.max(0, f.length - f.t);
+        String label;
+        double fill = -1.0;
+        de.aetherion.core.api.HudFocus.Tint tint = de.aetherion.core.api.HudFocus.Tint.CALM;
+        switch (f.mode) {
+            case JAB_WINDUP -> {
+                boolean now = left <= 5;
+                label = now ? Txt.t(p, "§f§lNOW: {swap}", "§f§lJETZT: {swap}")
+                        : Txt.t(p, "§eYellow ! §7turns white: press §f{swap}", "§eGelbes ! §7wird weiß: drück §f{swap}");
+                fill = 1.0 - left / (double) Math.max(1, f.length);
+                tint = now ? de.aetherion.core.api.HudFocus.Tint.HOT : de.aetherion.core.api.HudFocus.Tint.READY;
+            }
+            case SLAM_UP -> {
+                boolean now = left <= 8;
+                label = now ? Txt.t(p, "§f§lNOW: {sneak} + {jump}", "§f§lJETZT: {sneak} + {jump}")
+                        : Txt.t(p, "§cRed !! §7turns white: §f{sneak} + {jump}", "§cRotes !! §7wird weiß: §f{sneak} + {jump}");
+                fill = 1.0 - left / (double) Math.max(1, f.length);
+                tint = now ? de.aetherion.core.api.HudFocus.Tint.HOT : de.aetherion.core.api.HudFocus.Tint.WARN;
+            }
+            case REELING, DIZZY -> {
+                label = Txt.t(p, "§a§lHe is open: hit him! §7Full swings", "§a§lEr ist offen: draufhauen! §7Volle Schläge");
+                fill = left / (double) Math.max(1, f.length);
+                tint = de.aetherion.core.api.HudFocus.Tint.GOOD;
+            }
+            case IDLE, JAB_RECOVER, GLOAT -> {
+                if (f.stage == 0 && dist > 5.0 && f.kite > 30) {
+                    label = Txt.t(p, "§7Step up to him: let him jab at you", "§7Geh an ihn ran: Lass ihn zustoßen");
+                } else {
+                    label = switch (f.stage) {
+                        case 0 -> Txt.t(p, "§eYellow ! §7turns white: press §f{swap}", "§eGelbes ! §7wird weiß: drück §f{swap}");
+                        case 1 -> Txt.t(p, "§cRed !! §7turns white: §f{sneak} + {jump}", "§cRotes !! §7wird weiß: §f{sneak} + {jump}");
+                        default -> Txt.t(p, "§eYellow ! §7= §f{swap} §8· §cRed !! §7= §f{sneak} + {jump}",
+                                "§eGelbes ! §7= §f{swap} §8· §cRotes !! §7= §f{sneak} + {jump}");
+                    };
+                }
+            }
+            case SHIFT -> label = f.stage == 1
+                    ? Txt.t(p, "§7Next: he jumps. §cRed !!§7: §f{sneak} + {jump}", "§7Jetzt springt er. §cRotes !!§7: §f{sneak} + {jump}")
+                    : Txt.t(p, "§7Next: claw and bell, both", "§7Jetzt beides: Schere und Glocke");
+            case BREATHER -> label = Txt.t(p, "§7Catch your breath. He waits in his bell", "§7Atme durch. Er wartet in seiner Glocke");
+            default -> {
+                return;
+            }
+        }
+        try {
+            de.aetherion.core.api.HudFocus.Focus focus = de.aetherion.core.api.HudFocus.Focus.bar("morningbell-boss",
+                    BarChrome.Icon.WARN, Txt.plainKeys(p, label), fill, tint);
+            de.aetherion.core.api.HudFocus.show(p, focus, 12);
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core without the focus element: the lines at the bottom say it
+        }
     }
 
     private void hideOthers(Fight f, Location centre, double arena) {
@@ -576,12 +640,12 @@ final class Boss implements Listener {
     /** The one line that says how this third is done. */
     private static String lesson(Player p, int stage) {
         return switch (stage) {
-            case 0 -> Txt.t(p, "§eYellow !§7: press §fF §7when it turns white. Then he is on his back",
-                    "§eGelbes !§7: drück §fF§7, wenn es weiß wird. Dann liegt er auf dem Rücken");
-            case 1 -> Txt.t(p, "§cRed !!§7: hold §fSneak§7, §fJump §7when it turns white. Then he is dizzy",
-                    "§cRotes !!§7: §fSchleichen §7halten, §fspringen§7, wenn es weiß wird. Dann ist er benommen");
-            default -> Txt.t(p, "§eYellow !§7 = §fF§8   ·   §cRed !!§7 = §fSneak + Jump",
-                    "§eGelbes !§7 = §fF§8   ·   §cRotes !!§7 = §fSchleichen + Springen");
+            case 0 -> Txt.t(p, "§eYellow !§7: press §f{swap} §7when it turns white. Then he is on his back",
+                    "§eGelbes !§7: drück §f{swap}§7, wenn es weiß wird. Dann liegt er auf dem Rücken");
+            case 1 -> Txt.t(p, "§cRed !!§7: hold §f{sneak}§7, press §f{jump} §7when it turns white. Then he is dizzy",
+                    "§cRotes !!§7: §f{sneak} §7halten, §f{jump} §7drücken, wenn es weiß wird. Dann ist er benommen");
+            default -> Txt.t(p, "§eYellow !§7 = §f{swap}§8   ·   §cRed !!§7 = §f{sneak} + {jump}",
+                    "§eGelbes !§7 = §f{swap}§8   ·   §cRotes !!§7 = §f{sneak} + {jump}");
         };
     }
 
@@ -598,7 +662,8 @@ final class Boss implements Listener {
         pose.eyes = 1.0;
         pose.dizzy = false;
         pose.yaw = turn(pose.yaw, toPlayer, 8f);
-        double speed = phase == 0 ? 0.10 : phase == 1 ? 0.125 : 0.145;
+        // kept at arm's length in the claw's third he comes after the player in earnest
+        double speed = phase == 0 ? (f.kite > 20 ? 0.17 : 0.10) : phase == 1 ? 0.125 : 0.145;
         boolean walking = dist > 3.1;
         if (walking) {
             double nx = pose.x - Math.sin(Math.toRadians(pose.yaw)) * speed;
@@ -623,8 +688,14 @@ final class Boss implements Listener {
         Move[] pattern = PATTERN[phase];
         Move next = pattern[f.moves % pattern.length];
         if (next == Move.JAB && dist > 3.9) {
+            f.kite++;
+            if (phase == 0) {
+                // the claw is this third's lesson: he never answers distance with a jump here (a red mark while the
+                // bar says "parry" is two lessons at once). He waits for the player to step up to him.
+                return;
+            }
             // kept at arm's length: after a while he stops chasing and jumps
-            if (++f.kite < 70) {
+            if (f.kite < 70) {
                 return;
             }
             next = Move.SLAM;
@@ -650,7 +721,7 @@ final class Boss implements Listener {
         p.playSound(spot(f), Sound.ITEM_CROSSBOW_LOADING_MIDDLE, SoundCategory.HOSTILE, 1.2f, 1.2f);
         if (!f.taughtParry) {
             f.taughtParry = true;
-            Txt.actionBar(p, Txt.t(p, "§eYellow !§7: press §fF §7when it turns white", "§eGelbes !§7: drück §fF§7, wenn es weiß wird"));
+            Txt.actionBar(p, Txt.t(p, "§eYellow !§7: press §f{swap} §7when it turns white", "§eGelbes !§7: drück §f{swap}§7, wenn es weiß wird"));
         }
     }
 
@@ -723,10 +794,10 @@ final class Boss implements Listener {
             f.mercy = Math.min(3, f.mercy + 1);
         }
         Txt.actionBar(p, move == Move.JAB
-                ? Txt.t(p, "§eYellow !§7: wait for it to turn §fwhite§7, then press §fF",
-                "§eGelbes !§7: warte, bis es §fweiß §7wird, dann drück §fF")
-                : Txt.t(p, "§cRed !!§7: hold §fSneak§7, then §fJump §7when it turns white. Roll §fthrough §7it",
-                "§cRotes !!§7: §fSchleichen §7halten, dann §fspringen§7, wenn es weiß wird. Roll §fhindurch"));
+                ? Txt.t(p, "§eYellow !§7: wait for it to turn §fwhite§7, then press §f{swap}",
+                "§eGelbes !§7: warte, bis es §fweiß §7wird, dann drück §f{swap}")
+                : Txt.t(p, "§cRed !!§7: hold §f{sneak}§7, then §f{jump} §7when it turns white. Roll §fthrough §7it",
+                "§cRotes !!§7: §f{sneak} §7halten, dann §f{jump}§7, wenn es weiß wird. Roll §fhindurch"));
         return f.fumbles >= TIRED_AFTER;
     }
 
@@ -738,8 +809,8 @@ final class Boss implements Listener {
         p.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 1.6f, 1.1f);
         p.playSound(spot(f), Sound.ENTITY_TURTLE_EGG_CRACK, SoundCategory.HOSTILE, 1.0f, 0.8f);
         f.pose.ring = 1.0;
-        Txt.actionBar(p, Txt.t(p, "§6He trips over his own claw: §fhit him now§7. Next time: §fF §7on the white !",
-                "§6Er stolpert über die eigene Schere: §fjetzt draufhauen§7. Nächstes Mal: §fF §7beim weißen !"));
+        Txt.actionBar(p, Txt.t(p, "§6He trips over his own claw: §fhit him now§7. Next time: §f{swap} §7on the white !",
+                "§6Er stolpert über die eigene Schere: §fjetzt draufhauen§7. Nächstes Mal: §f{swap} §7beim weißen !"));
     }
 
     private void jabRecover(Fight f) {
@@ -809,8 +880,8 @@ final class Boss implements Listener {
         screenGlyph(p, perilGlyph, 0, 10, 4);
         if (!f.taughtRoll) {
             f.taughtRoll = true;
-            Txt.actionBar(p, Txt.t(p, "§cRed !!§7: no parry. Hold §fSneak §7and §fJump§7: roll out of the ring",
-                    "§cRotes !!§7: kein Parieren. §fSchleichen §7halten und §fspringen§7: Roll aus dem Ring"));
+            Txt.actionBar(p, Txt.t(p, "§cRed !!§7: no parry. Hold §f{sneak} §7and press §f{jump}§7: roll through it",
+                    "§cRotes !!§7: kein Parieren. §f{sneak} §7halten und §f{jump} §7drücken: Roll hindurch"));
         }
     }
 
@@ -934,8 +1005,8 @@ final class Boss implements Listener {
         if (fumble(f, Move.SLAM)) {
             f.fumbles = Math.max(0, TIRED_AFTER - 2);
             f.mode(Mode.DIZZY, 40 + f.mercy * 6);
-            Txt.actionBar(p, Txt.t(p, "§6He rang his own head: §fhit him now§7. Next time: §fSneak + Jump §7on the white !!",
-                    "§6Er hat sich selbst geläutet: §fjetzt draufhauen§7. Nächstes Mal: §fSchleichen + Springen §7beim weißen !!"));
+            Txt.actionBar(p, Txt.t(p, "§6He rang his own head: §fhit him now§7. Next time: §f{sneak} + {jump} §7on the white !!",
+                    "§6Er hat sich selbst geläutet: §fjetzt draufhauen§7. Nächstes Mal: §f{sneak} + {jump} §7beim weißen !!"));
             return;
         }
         f.mode(Mode.GLOAT, 26);
@@ -1001,8 +1072,8 @@ final class Boss implements Listener {
         }
         if (t == 10) {
             String sub = f.stage == 1
-                    ? Txt.t(p, "§7Now he jumps: §croll!", "§7Jetzt springt er: §crollen!")
-                    : Txt.t(p, "§7Everything at once!", "§7Jetzt alles auf einmal!");
+                    ? Txt.t(p, "§7The claw is beaten. Now he jumps: §croll through it", "§7Die Schere ist geschlagen. Jetzt springt er: §croll hindurch")
+                    : Txt.t(p, "§7Now both: §eparry §7the claw, §croll §7the bell", "§7Jetzt beides: Schere §eparieren§7, Glocke §crollen");
             p.showTitle(Title.title(Component.empty(), Txt.legacy(sub),
                     Title.Times.times(Ticks.duration(4), Ticks.duration(38), Ticks.duration(10))));
             Txt.actionBar(p, lesson(p, f.stage));

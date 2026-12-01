@@ -1,7 +1,9 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
+Newest section: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
+Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
 whole isle is live on mmo-t since 2026-12-01 01:07 CET). Before it: **NPC name badges and the talk field** (2026-11-30: every quest NPC and the Morningbell cast wear
 one badge right over the head, the quest coin is pinned to it, and the talk field grows out of it, three rows a
@@ -78,6 +80,26 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
   (newest on top); the table below is the summary.
 
 ## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
+
+**Hub polish, 2026-12-01 04:25-04:27 CET (`main` `951741b0`, PR #219, section "Hub polish: a smooth sky and a guided
+first minute"):** Pit `d2f1ee51` on the hub (was `223caa69`); the hub's TAB sorted by `%aetherion_tab_sort%` with
+`%aetherion_tab_prefix%` for `_DEFAULT_`, `default` and `admin` (the two own prefixes in users.yml kept) and Core
+`network.language-picker: false` (`tools/skyisle/patch_hub_config.py`); the data pack
+`world/datapacks/aetherion_hub_music.zip` (54 overworld biomes, enabled); served pack sha1 `5c9c1ca5` (was
+`253ff86f`: adds `assets/aetherion/sounds/hub/hall_of_realms.ogg`, `sounds.json` gets `hub.music`); AetherionProxy
+`1d596d71` (was `d59f360e`, the `aetherion:pack` words). One hub restart and one proxy restart, the whole network
+empty for a minute first. Boots clean: no ERROR or SEVERE, nothing from Pit but its own lines; TAB warns about four
+missing optional config sections (refresh interval, date and time format, time offset) and uses its defaults. Before
+the restart two proxy java processes ran in the proxy folder; the restart stopped both and started one. No probe
+(hub-only round). Backup `backups/hubpolish-20261201-0421`; rollback
+`staging/hubpolish-20261201-0421/rollback.sh --hub | --pack | --proxy` (the scripts: branch `claude/hub-polish-deploy`).
+
+**Morningbell round 3, 2026-12-01 03:04-03:13 CET (`main` `1d0e7a26`, section "Morningbell round 3"):** Items
+`79c07f28` and Quests `146599c4` on the six mmo backends (were `118ff5f9` / `1c711d95`), Tutorial `173bfb75` on mmo-t
+and mmo-r (was `9f3b50d8`), the regenerated island world on mmo-t (109 marks, 16 props in `decor.json`, six hidden
+chests seeded). No Core, pack, hub or config change. Every server was empty for a minute first. Live probe
+(`probe6.mjs live QaTut01 --fresh`): 36 checks, 0 failures. Backup `backups/round3-20261201-0303` (old jars, old
+mmo-t world); rollback `staging/round3-20261201-0303/rollback.sh --server <alias> | --all`.
 
 **Morningbell look, complete, 2026-12-01 01:07-01:08 CET (`main` `fc1ba93`, PR #217, section "Morningbell look:
 library builds"):** the regenerated island world on mmo-t (98 marks, 62 props in `decor.json`; the 11 "Tile entity
@@ -394,7 +416,10 @@ Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
 ## Resource pack (2026-10-21)
 
-**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `783a601b` (2026-11-29 06:36 CET,
+**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `5c9c1ca5` (2026-12-01 04:26 CET,
+the hub's music: `assets/aetherion/sounds/hub/hall_of_realms.ogg` and the event `aetherion:hub.music`, 1 new file, 1
+changed; before: `253ff86f` of 2026-11-30 ~20:35 CET, the market stall models; the swaps between 2026-11-29 and
+then are logged under "Live plugin builds"; before them: `783a601b` of 2026-11-29 06:36 CET,
 Pet bodies 2.0: 1720 pet part models and atlases under `assets/aetherion/{models,textures}/item/pet`, their codes
 20001-21570 on `minecraft:phantom_membrane`, and the first-person transform of the five Catch Sphere models; 1722
 new files, 5 changed; before: `352a6102` of 2026-11-28 20:51 CET,
@@ -410,6 +435,8 @@ between hub, mmo-r, mmo-d, mmo-c and mmo-i never reloads resources. The hub has 
 hearts are hidden network-wide, and the Pit shows HP as text on the ActionBar.
 
 Pack swap: build with `AetherionItems/tools/build_served_pack.py <live.zip> <out.zip> <1.21.1 client jar>`
+(the client jar on Robb's PC: `IdeaProjects\_deploy\client-1.21.1.jar`, copied 2026-12-01 from the Modrinth App's
+`%APPDATA%\ModrinthApp\meta\versions\1.21.1-0.19.5\` jar, the official client; the old launcher's `.minecraft` is gone)
 (the live zip plus exactly the HUD/GUI paths the generators own; never copy the repo pack's item models or
 textures, they are stale) and upload it over the served zip. That is all: the proxy re-reads the zip's hash
 every minute and sends a changed pack to everyone online. No `server.properties` edits, no restarts.
@@ -1738,3 +1765,138 @@ points to the bell tower instead of the red tower).
   first part. Hashes and backup in the live entry above.
 - Not done: bunting, a clothesline and minecarts in the village and quarry. Plain blocks do not look right for them;
   they would need new prop models.
+
+## Morningbell round 3: calmer lessons, a real drill, the isle's own lamps and secrets (2026-12-01, PC session)
+
+Robb's list after the look rounds (thread "Polish the Morningbell tutorial island"), plus what a tester's visit on
+11-30 showed (Zinogre: cards vanish while mining, talk pages clicked away unread, iron mined on the isle and the
+mainland's horse three minutes after landing). Branch `claude/morningbell-round3`.
+- Quests (network-wide jar): a staying big card (`hud-cards.big-stay`, only mmo-t uses it) closes only on a calm
+  click or sneak, never on a held or repeated swing (`big-stay-calm-ticks` 20), and not before it was up for two
+  seconds (`big-stay-read-ticks` 40). Paged talk: a page ends at a sentence end where one fits (no stray "up." page;
+  `TalkUx.cutPage`), and a page that has just typed out cannot be clicked away in its first moment
+  (`paged-talk.min-read-ticks` 12 + its length / 5, at most 34 ticks).
+- Items (network-wide jar): `CombatSystem.drillGolem(player, at, mode)` / `drillMode`: the training golem can stand on
+  a given spot and do one thing only (`idle`, `jab`, `slam`); a dash is reported to a running drill
+  (`COMBAT_DASH`). Without a mode everything is as before.
+- Tutorial: every teacher says one thought per page (EN + DE). Steps: `CRAFT_BOOSTER` (the first booster is pressed
+  at Ansel's bench from nine oak logs: Burr's bundle tops the logs up to nine; Ansel's twelve-kinds page is now a
+  shelf to look at), `OPEN_LEX` (Wren shows the Aetherlex; the house rules see its page open), Hilde's drill in four
+  steps in the middle of the ring: three full swings at a golem that stands still, two parries (only jabs), two
+  rolls (only slams), a dash, with stamina explained and the move under the crosshair (HudFocus). Old Clanger: the
+  move to make (and NOW when the mark turns white, "hit him" while he is open) under the crosshair the whole fight,
+  no jump in the claw's third, the player's own key bindings in every prompt (`Txt.keys`, tokens `{swap}`
+  `{sneak}` `{jump}` `{sprint}`). The pet sits fights out (ring and Flat). Ore other than stone and coal stays in
+  the wall for lesson players (`IsleRules.onLessonOre`, priority HIGH: after Mining's own LOW handler, which lifts
+  earlier cancels). One log line per finished step: `[Morningbell] <name>: <STEP> <seconds> s, next <STEP>`.
+- World (`tools/isle`): lamps are block posts (stone foot, spruce post and arm, a real hanging lantern;
+  `decor.lamp`), no longer the small Harbour Lamp prop (`decor.json` keeps 16 props: stalls, benches, telescope).
+  Wren and her fold moved to the Tower Meadow under the Old Watch (`site_fold.py`, 66 blocks from Hob; the trail
+  goes Hob, back through the village, up to the fold, on to Hilde; the farm's paddock keeps two cows). The quarry
+  track runs from the coal face to a tip with a coal stage, and a real cart rolls it there and back, loaded one way
+  (`QuarryCart`, marks `cart_a` / `cart_b`). Six hidden chests (`site_secrets.py`: a cave beside the waterfall, the
+  top of the Old Watch, the wreck's lee, the castaway islet, the quarry's west bench, a ring of stones in the north
+  wood): marks `secret_*`, the plugin seeds an exploration chest on each (Quests `ExploreChestService.seed`), counts
+  the finds ("2 of 6", tutorial file flags `secret:<name>`) and pays 150 coins for all six.
+- Tests (staging `/root/tut-stage`, scripts in `aetherion-ops/tut-stage/round3/`): `round3.js` plays booster,
+  anvil, Aetherlex, the four drills and Old Clanger with real inputs (all green: drills 78 s / 15 s / 18 s / 3 s for
+  a bot, boss 96 s); `round3b.js` plays Wren at the new fold, the iron that stays in the wall, a hidden chest
+  (green; the bot's own view shows the cancelled ore as air, the server keeps it).
+
+## Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays (2026-12-01, PC session)
+
+Robb after round 3 (12-01 03:37): lamps as custom prop models, not blocks; a prop cart and track for the mine, ideally
+with a miner at work (maybe a small side quest); buildings at a top server's level, nothing that reads as generated;
+props that look great and cost little; a few more wild pets; the pet lesson says the Aetherlex pays off, maybe
+spheres every few catches. Branch `claude/morningbell-round4`.
+- Pack: world props (`AetherionItems/tools/gen_world_props.py`, `minecraft:turtle_scute` 8401..8440, models and
+  textures under `item/world`, copied by `build_served_pack.py`): street lamp, twin lamp, wall lantern, low stone
+  lantern, quay lamp on a mooring pile, post-top lantern (all with their lanterns' centres in `world_props.json`, so
+  the generator puts a light block there), rail, buffer, mine cart and its load, coal bunker, tool rack, stone
+  pallet, wheelbarrow, finger post with picture boards (bell, harbour, quarry, forge, village, farm, fold, watch,
+  light, flat, camp: vanilla item icons), rowboat, fish rack, creels, sacks, weapon rack. Element rotations only in
+  22.5-degree steps; a prop's own yaw is free (curved track = straight pieces turned a few degrees each).
+- World (`tools/isle`): `decor.put` / `lamp` / `lamp_wall` / `signpost`; every lamp is a prop with a light block and a
+  chain hidden in its post (a thin thing to bump into): 41 street lamps, a wall lantern by 11 front doors
+  (`houses.dress_front`), post-top lanterns on the arch bridges and the pier's piles. The quarry: an adit (timber
+  sets, a portal with a little roof) at the end of the seam's notch, the track as props on one smooth line from the
+  face to a buffer and the coal bunker (`isle.json` "lines": {"cart": [...]}, read by `Marks.line`), tool rack,
+  stone pallets, wheelbarrow; the coal lesson's mark moved off the line (`coal_seam` at the west stretch of the
+  seam). `site_props.py` (after the plants): six finger posts at the forks, rowboats (one on the beach, two on the
+  water), fish racks, creels, sacks at the mill, market and farm. The wreck in tarred dark planks with pale frames
+  and deck (it read as a heap), the Flat's clay only as a rim round the pools, the sparring ring of packed mud
+  (dirt paths sank into a pattern of pits), weapon racks at the Old Watch. Six more wild pet spots (cat, pigeon,
+  deer, hawk, turtle, a rabbit): thirteen kinds on the island. `decor.json`: 145 props.
+- Tutorial: `QuarryWorks` (replaces `QuarryCart`): Dobb (cast member `dobb`, own skin from Grett's, signed on
+  staging, in `skins-signed.yml` once the live server signs it) hacks at the face in the adit, heaps the load into
+  his tub, pushes it along the line, tips it into the bunker and pulls the empty tub back by its bar; the tub and
+  load are item displays moved every other tick with teleport interpolation, tipping is a transformation about the
+  front axle. Every third loop (`isle.dobb-stick-every`) with somebody near, the tub sticks at the bend and Dobb
+  calls for a shove; a right click on the tub (an Interaction box) rolls it on and pays `isle.dobb-thanks-coins`
+  (25) once (tutorial file flag `dobb:shove`, visitors once per server run). Nothing exists unless somebody is
+  within 64 blocks. Wren: filling the Aetherlex pays, thirteen kinds live on the island.
+- AetherMobs (network-wide jar): every third new Aetherlex entry pays `aetherlex.milestone-spheres` (2) Common Catch
+  Spheres (`aetherlex.milestone-every` 3), every tenth a Rare one on top; a bar under the crosshair says how far
+  the next reward is, the Aetherlex tab has the same line; `/pet lexreward` (dev) runs the reward for tests. A
+  failing reward never undoes the catch.
+- Tests (staging `/root/tut-stage`, `bot/round4.js`, scripts in `aetherion-ops/tut-stage/round4/`): props listed
+  (129 world props) and shown (41 displays round the quarry), the Aetherlex reward fills the bag, the shove pays 25
+  coins once, the new wild pets live; `round3.js` / `round3b.js` still green. A bot's click on an Interaction
+  must send interact-at before interact (Grim's PacketOrderC, watch-only, swallows the bare one); a real client
+  does that by itself.
+
+## Hub polish: a smooth sky and a guided first minute (2026-12-01, cloud session)
+
+Robb's ask: the hub should feel like no other hub, newcomers really well guided, the ship and above all the dragon
+smoother without costing performance. Hub, proxy and the served pack; no block of the world is touched (the hub
+world gets one data pack for the music).
+
+- **Smooth motion**: the client glides between the server's updates over a longer window than the gap between them
+  (dragon updates every 4 ticks, glides over 8; the ship 10 / 15, its wings 4 / 6; the gate's runes glide 14; the
+  lanterns 52), so a late packet no longer stops a part for a frame, with fewer packets than before. The dragon is a
+  chain of 25 shorter links that bend at the joints instead of boxes with kinks, banks into its turns (at most 28°),
+  and its sway dies down smoothly towards both ends of a flight.
+- **The dragon greets newcomers** (`HubEvents.greet`, `/pit event greet`): a second after a newcomer's welcome it comes
+  out of a ring behind the spawn, flies twelve blocks over the plaza, through the great arch, down the shrine bridge
+  and into the moon gate (the ring opens before the head, the body shrinks into the gate). Flown low and never
+  lifted, so it was measured against the island at a desk: `tools/skyisle/scan_axis.py` (the live island's columns and
+  the room over the path, scan of 2026-12-01 beside it) and `flightplan.py` (no block within the body's reach, 31
+  blocks from the ship's lap). After a newcomer's join no round dragon starts for 200 s, so the sky is theirs; a
+  dragon already in the air when they are welcomed is waited for (up to a minute). The sky's sounds (rings, growl,
+  wing beats, the gate, lanterns, shooting stars) now reach the whole island: a far one plays ten blocks off in its
+  direction. Before, they were put 18 blocks away, beyond the game's hearing range of 16 blocks, and nobody heard them.
+  `events.greeting: false` switches it off, `events.greeting-way` replaces the way when the island is rebuilt.
+- **Arrival in order** (`HubArrival`): the resource pack first, then the language question (only for somebody who
+  never answered it), then the welcome. Before, the welcome came two seconds after the join and the language menu half
+  a second later, whatever the client was doing: a first-time player still had the pack's question or its loading
+  screen up, missed the title, and the menu could take the place of the pack's question. The proxy now tells the
+  backend a player stands on how far the pack is (AetherionProxy `PackStatus`, plugin channel `aetherion:pack`, one
+  word: offered, accepted, downloaded, loaded, declined, failed; the last word again on every server switch). Without
+  a word (older proxy, lost word) the first look round counts; nobody waits longer than three minutes, and whoever may
+  still face the pack's question then gets the welcome without the menu. Core no longer asks by itself on the hub
+  (`network.language-picker: false` in the hub's Core config); Pit opens the menu once the pack is in. Wendell's
+  "right-click to talk" hint waits until eight seconds after the welcome.
+- **Arrows to the moon gate** (`HubWay`, replaces the wisp): newcomers get the network's own way-finding as on
+  Morningbell, Core `GroundArrows` painted a few steps ahead along `guide-path` (only they see them; none when more
+  than 24 blocks off the way or within 6 blocks of the gate) and a bar at the top (Core `HudTop` PROGRESS with the
+  quest frame): "Walk into the moon gate", an arrow that leads round the bends, the metres. It steps aside in the gate
+  and goes when the player leaves the hub.
+- **The tab list like on the game servers**: Pit answers `%aetherion_tab_sort%` (rank letter, then 9999 minus the
+  level, from the shared badge), and the hub's TAB sorts by it and shows `%aetherion_tab_prefix%` for every group
+  (`tools/skyisle/patch_hub_config.py`). Before, the hub's list showed no badges and sorted only admin before the
+  rest.
+- Staff: `/pit welcome` gives yourself a newcomer's whole welcome (title, card, arrows and bar, the dragon),
+  `/pit hubtest <player> welcome` from the console.
+- **The hub's own music** (Robb's track "Hall of Realms", 90 s, sent 2026-12-01): the game plays it by itself as
+  the music of the hub's biomes, the way vanilla plays biome music. The hub world's data pack
+  `aetherion_hub_music.zip` (`tools/skyisle/hub_music_datapack.py`) is every vanilla overworld biome with only
+  `effects.music` set to `aetherion:hub.music`, 5 to 15 s between two plays, replacing whatever music ran. So the
+  Music slider works, no vanilla track plays on top, the plugin times nothing, and the hub looks as before. The
+  sound is in the served pack (`AetherionItems/tools/gen_hub_sounds.py music`: stereo Vorbis q5, 1.8 MB, a 2 s
+  swell at the start, 3 dB down from the file's loud master, played at volume 0.7, about -17 LUFS); a client
+  without the pack simply hears nothing. Creative flyers get the game's creative music instead (vanilla rule).
+  Clients newer than 1.21.1 get the biomes in full through ViaVersion, which converts biome music for 1.21.4
+  (weighted list) and 1.21.11 (background music attribute). Undo: remove the zip, restart the hub.
+- Live since 2026-12-01 04:27 CET (see "Live plugin builds"). To see it: `/pit welcome` (a newcomer's whole
+  welcome on yourself), `/pit event greet` (the greeting flight), the tab list, and the music in survival with the
+  Music slider up (creative flyers hear the game's creative music, a vanilla rule).

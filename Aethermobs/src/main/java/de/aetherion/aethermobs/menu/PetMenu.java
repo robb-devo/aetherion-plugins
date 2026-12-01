@@ -1043,6 +1043,16 @@ public class PetMenu implements Listener {
         AETHERLEX_DUNGEON
     }
 
+    /** The Aetherlex pays Catch Spheres for every few new kinds: how far to the next (PetCatchListener). */
+    private String lexRewardLine(Player player, PlayerPetCollection collection) {
+        if (collection == null) {
+            return "";
+        }
+        String line = de.aetherion.aethermobs.listener.PetCatchListener.nextLexReward(plugin, player,
+                collection.getCatchXpClaimed().size());
+        return line == null ? "" : line;
+    }
+
     private void applyStorageTabs(
             Inventory inventory,
             Player player,
@@ -1102,7 +1112,8 @@ public class PetMenu implements Listener {
                         "§7See every known surface",
                         "§7and cave pet.",
                         "",
-                        progressLine(collection, StoragePage.AETHERLEX_LANDS)
+                        progressLine(collection, StoragePage.AETHERLEX_LANDS),
+                        lexRewardLine(player, collection)
                 )
         );
 

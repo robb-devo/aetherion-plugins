@@ -58,8 +58,11 @@ def build(w, t):
     _bell_frame(c)
     _buildings(w, c, t)
     _clutter(c, t)
-    _skiff(Canvas(w, 18, SEA, 83, 0))
-    _skiff(Canvas(w, 9, SEA, 86, 1))
+    # two rowing boats on the water (the island's own prop since round 4; slabs in trapdoors before): one moored at
+    # the landing steps, its bow to the quay, one off the beach
+    import decor
+    decor.put(w, "rowboat", 20.0, SEA, 83.5, yaw=decor.yaw_toward(1, 0, "front"), raise_by=0.72)
+    decor.put(w, "rowboat", 9.5, SEA, 87.5, yaw=decor.yaw_toward(0, 1, "front") + 12, raise_by=0.72)
     _ship(w, c)
     for z in GANG_Z:
         c.set(PIER_X2 + 1, G, z, slab("spruce", top=True))
@@ -124,11 +127,13 @@ def _pier(c, t):
         for x in range(west + 1, PIER_X2 + 1):
             c.set(x, G - 1, z, "stripped_spruce_log[axis=x]")
         if i % 2 == 0:
-            c.set(west, G + 2, z, "lantern[hanging=false]")
+            import decor
+            decor.put(c.w, "lantern_top", west + 0.5, G + 2, z + 0.5, yaw=90)
     for x in (HEAD_X1 - 1, HEAD_X1 + 2):
         pile(x, PIER_Z2 + 1, G)
     pile(PIER_X2, PIER_Z2 + 1, G + 1)
-    c.set(PIER_X2, G + 2, PIER_Z2 + 1, "lantern[hanging=false]")
+    import decor
+    decor.put(c.w, "lantern_top", PIER_X2 + 0.5, G + 2, PIER_Z2 + 1.5, yaw=0)
     # freight waiting at the head
     for (x, z, b) in ((21, 96, "barrel[facing=up]"), (22, 96, "barrel[facing=up]"), (21, 97, "barrel[facing=east]"),
                       (21, 99, "hay_block[axis=x]"), (22, 99, "barrel[facing=up]"), (23, 99, "composter[level=2]")):

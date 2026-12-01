@@ -56,3 +56,10 @@ read as the work of the same masons and carpenters:
 - the timber bridges: the Fall Bridge right above the lip of the fall and the footbridge on the lane to the farms
   (`bridges.Timber`);
 - the Overlook on its spur of rock beside the fall and the stone stair down to the quarry (`site_falls.py`).
+- the lamps: the island's own lamp props since round 4 (2026-12-01: street lamp, twin lamp, wall lantern, low
+  lantern, quay lamp, post-top lantern; `AetherionItems/tools/gen_world_props.py`, placed by `decor.lamp`), each
+  with a real light block; the other world props (the quarry's track, cart and bunker, finger posts, boats, racks)
+  are the same family;
+- Wren's fold on the Tower Meadow with the shepherd's camp (`site_fold.py`), the quarry's adit, track and bunker
+  (`site_quarry._adit`, `_track`, `_works`), the six hidden places of the island's chests (`site_secrets.py`) and the
+  island's dressing of props (`site_props.py`).

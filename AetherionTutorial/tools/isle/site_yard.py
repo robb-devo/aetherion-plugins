@@ -17,7 +17,8 @@ TOWER_H = 12
 
 WALL = Mix([("cobblestone", 4), ("andesite", 3), ("stone_bricks", 2.5), ("mossy_cobblestone", 1.5),
             ("cracked_stone_bricks", 1.0), ("mossy_stone_bricks", 1.0)], scale=2.2, seed=1001)
-EARTH = Mix([("coarse_dirt", 5), ("dirt_path", 2.2), ("gravel", 1.2), ("rooted_dirt", 1)], scale=2.6, seed=1003)
+# packed earth, trodden flat (round 4: dirt paths among it sank into a pattern of pits that read as generated)
+EARTH = Mix([("packed_mud", 4), ("coarse_dirt", 2.6), ("rooted_dirt", 1.0), ("gravel", 0.5)], scale=2.6, seed=1003)
 RUBBLE = ["cobblestone", "mossy_cobblestone", "andesite", "cobblestone_slab[type=bottom]",
           "stone_brick_slab[type=bottom]", "stone_bricks", "cracked_stone_bricks", "andesite_slab[type=bottom]"]
 
@@ -231,6 +232,13 @@ def _gear(c, t):
     c.set(76, y, 30, "stripped_spruce_log[axis=x]")
     c.set(77, y, 31, "stripped_spruce_log[axis=x]")
     c.set(79, y, 31, stair("spruce", "north"))
+    # the guards' weapon racks: one by the ring, one against the tower's foot
+    import decor
+    for (x, z, face) in ((73.0, 34.6, (0, -1)), (70.5, 22.6, (0, 1))):
+        bx, bz = int(x), int(z)
+        if c.is_air(bx, y, bz) and c.is_air(bx, y + 1, bz):
+            decor.put(c.w, "weapon_rack", x, y, z, yaw=decor.yaw_toward(face[0], face[1], "front"))
+            c.set(bx, y, bz, "barrier")
     lantern_post(c, 66, y, 26, 3, "spruce")
     lantern_post(c, 77, y, 25, 3, "spruce")
     lantern_post(c, 76, y, 34, 3, "spruce")

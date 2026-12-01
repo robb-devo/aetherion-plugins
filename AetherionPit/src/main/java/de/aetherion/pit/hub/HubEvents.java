@@ -44,8 +44,22 @@ import java.util.concurrent.ThreadLocalRandom;
  * measures it, the log says it once after the first arrival). They never touch the paths and print nothing: a sound
  * from their direction is the only cue.
  *
+ * <p>Since 2026-12-01 the dragon also greets: when somebody who has no character yet is welcomed ({@link #greet}),
+ * it comes out of a ring behind the spawn, flies low over the plaza, through the great arch, along the shrine bridge
+ * and into the moon gate, which swallows it link by link. It shows the way better than any sign ({@code Dragon},
+ * {@code Flight.GREETING}).
+ *
+ * <p><b>Beat and glide.</b> A display is moved every <i>beat</i> ticks and told to take <i>glide</i> ticks for the
+ * move, and the glide is always longer than the beat. A client that gets a new target before it reached the old
+ * one simply turns towards the new one, so what it shows runs at an even speed, glide ticks behind what the
+ * server set, and a packet that comes a few ticks late no longer makes anything stand still for a moment (with
+ * glide equal to beat, as it was until 2026-12-01, every late packet was a stutter: measured 43 percent speed
+ * ripple on the dragon, 7 percent now, with a third fewer packets). Whatever must match what players SEE (a link
+ * vanishing in a ring, a ring closing behind the tail, a puff behind the ship's stern) is therefore timed glide
+ * ticks later than the place the server holds.
+ *
  * <p>Everything is a display entity, never saved; chunks along the way are held with plugin tickets while something
- * flies there. {@code /pit event <ship|dragon|lanterns|stars|check|stop>} starts one by hand.
+ * flies there. {@code /pit event <ship|dragon|greet|lanterns|stars|check|stop>} starts one by hand.
  *
  * <pre>
  * events:
@@ -53,6 +67,8 @@ import java.util.concurrent.ThreadLocalRandom;
  *   gap-seconds: 150                  # between lanterns and stars
  *   dragon-seconds: [180, 300]        # between two dragons (optional, this is the default)
  *   centre: [-3.0, 66.0, -5.0]        # the middle of the island
+ *   greeting: true                    # the dragon greets newcomers (optional, this is the default)
+ *   greeting-way: [[x, y, z], ...]    # optional: the greeting's way up to the gate, instead of the measured one
  * </pre>
  */
 public final class HubEvents implements Listener {
@@ -84,6 +100,20 @@ public final class HubEvents implements Listener {
     private Dragon dragon;
     private int dragonAge;
     private long dragonAt;
+    /** no dragon starts before this: a few seconds of empty sky between two of them */
+    private long dragonFreeAt;
+    /** a newcomer was welcomed and the greeting has not flown yet: it may still start until then */
+    private long greetUntil;
+    /** how long a greeting waits for a dragon in the air: a round flight takes about 42 s, then 8 s of free sky */
+    private static final long GREET_WAIT = 20L * 60;
+    /**
+     * after a newcomer's join the round dragon waits at least this long: their pack, language and welcome come first
+     * (HubArrival welcomes within 180 s), then their greeting
+     */
+    private static final long NEWCOMER_FREE = 20L * 200;
+    /** no round dragon before this: a newcomer joined, and the sky is kept for their greeting */
+    private long newcomerFreeUntil;
+    private final boolean greeting;
     private final Set<Long> tickets = new HashSet<>();
     private final Set<Long> shipTickets = new HashSet<>();
     private final Set<Long> dragonTickets = new HashSet<>();
@@ -100,6 +130,7 @@ public final class HubEvents implements Listener {
         int hi = d.size() >= 2 ? d.get(1) : 300;
         this.dragonMin = Math.max(60, Math.min(lo, hi)) * 20;
         this.dragonMax = Math.max(this.dragonMin, Math.max(lo, hi) * 20);
+        this.greeting = plugin.getConfig().getBoolean("events.greeting", true);
         List<Double> c = plugin.getConfig().getDoubleList("events.centre");
         this.world = Bukkit.getWorld(plugin.getConfig().getString("safe-zone.world", "world"));
         this.centre = c.size() >= 3 ? new Vector(c.get(0), c.get(1), c.get(2)) : new Vector(-3, 66, -5);
@@ -156,8 +187,12 @@ public final class HubEvents implements Listener {
             if (!more || nobody) {
                 endDragon();
             }
-        } else if (enabled && !nobody && now >= dragonAt) {
-            startDragon();
+        } else if (enabled && !nobody && now >= dragonFreeAt && greetUntil > now) {
+            // somebody new was welcomed: this one is theirs
+            greetUntil = 0;
+            startDragon(Flight.GREETING);
+        } else if (enabled && !nobody && now >= dragonAt && now >= dragonFreeAt) {
+            startDragon(ThreadLocalRandom.current().nextBoolean() ? Flight.ROUND : Flight.ROUND_BACK);
         }
         // lanterns or shooting stars, one at a time
         if (current != null) {
@@ -180,14 +215,25 @@ public final class HubEvents implements Listener {
         }
     }
 
-    /** Somebody arrives in an empty hub: the dragon comes soon, not in five minutes. */
+    /**
+     * Somebody arrives in an empty hub: the dragon comes in 45 seconds, not in five minutes, and not on the join
+     * either (after a quiet while it is overdue). For a newcomer the sky stays free for their greeting: no round
+     * dragon starts in the next {@link #NEWCOMER_FREE} ticks, also not after a dragon that is in the air now
+     * ({@link #endDragon} keeps to {@link #newcomerFreeUntil}).
+     */
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         if (!enabled) {
             return;
         }
-        if (dragon == null && world != null && world.getPlayers().size() <= 1 && dragonAt - now > 20L * 45) {
+        Player player = event.getPlayer();
+        if (dragon == null && world != null && world.getPlayers().size() <= 1) {
             dragonAt = now + 20L * 45;
+        }
+        if (greeting && greetingWay() != null
+                && (!player.hasPlayedBefore() || (plugin.transfer() != null && plugin.transfer().newcomer(player)))) {
+            newcomerFreeUntil = Math.max(newcomerFreeUntil, now + NEWCOMER_FREE);
+            dragonAt = Math.max(dragonAt, newcomerFreeUntil);
         }
         if (current == null && nextAt - now > 20L * 90) {
             nextAt = now + 20L * 90;
@@ -204,7 +250,11 @@ public final class HubEvents implements Listener {
         }
         if (key.equals("dragon")) {
             endDragon();
-            return startDragon();
+            return startDragon(ThreadLocalRandom.current().nextBoolean() ? Flight.ROUND : Flight.ROUND_BACK);
+        }
+        if (key.equals("greet")) {
+            endDragon();
+            return startDragon(Flight.GREETING);
         }
         endCurrent();
         SkyEvent e = switch (key) {
@@ -220,15 +270,74 @@ public final class HubEvents implements Listener {
         return true;
     }
 
-    private boolean startDragon() {
+    /**
+     * A newcomer has just been welcomed (HubArrival): the dragon comes for them. It starts with the next tick when
+     * the sky is free; when another dragon is in the air it waits for its turn, up to {@link #GREET_WAIT} ticks (a
+     * whole round flight and the gap after it fit in). When a greeting is already on its way in, that one greets them
+     * too: no second greeting right behind it.
+     */
+    public void greet() {
+        if (!enabled || !greeting || world == null || greetingWay() == null) {
+            return;
+        }
+        if (dragon != null && dragon.flight == Flight.GREETING) {
+            return;
+        }
+        greetUntil = now + GREET_WAIT;
+    }
+
+    private boolean startDragon(Flight flight) {
+        if (flight == Flight.GREETING && greetingWay() == null) {
+            return false;
+        }
         into = dragonTickets;
         try {
-            dragon = new Dragon(ThreadLocalRandom.current().nextBoolean());
+            dragon = new Dragon(flight);
         } finally {
             into = tickets;
         }
         dragonAge = 0;
         return true;
+    }
+
+    /**
+     * The greeting's way: out of a ring behind the spawn, twelve blocks over the plaza, through the great arch
+     * seven blocks over the stairs, down along the shrine bridge and into the middle of the moon gate. Flown low on
+     * purpose, so it is not lifted over anything: it was measured against the island at a desk
+     * ({@code AetherionPit/tools/skyisle/flightplan.py} with the scan of 2026-12-01: no block within the body's
+     * reach, sway and head included; 31 blocks from the ship's lap). {@code events.greeting-way} replaces the points
+     * before the gate when the island is rebuilt. Null when the hub has no moon gate.
+     */
+    private List<Vector> greetingWay() {
+        HubPortals.Gate gate = plugin.portals() == null ? null : plugin.portals().gate("aetherion");
+        Location spawn = plugin.safeZone().spawn();
+        if (gate == null || spawn == null || gate.world() != world) {
+            return null;
+        }
+        List<Vector> way = new ArrayList<>();
+        for (Object o : plugin.getConfig().getList("events.greeting-way", List.of())) {
+            if (o instanceof List<?> l && l.size() >= 3 && l.get(0) instanceof Number x && l.get(1) instanceof Number y
+                    && l.get(2) instanceof Number z) {
+                way.add(new Vector(x.doubleValue(), y.doubleValue(), z.doubleValue()));
+            }
+        }
+        if (way.size() < 2) {
+            way.clear();
+            double[][] measured = {{37.0, 81.5, 0.5}, {25.5, 77.5, 0.5}, {10.0, 75.5, 0.3}, {-4.5, 75.0, 0.0}, {-12.0, 73.2, 0.0}};
+            for (double[] p : measured) {
+                way.add(new Vector(p[0], p[1], p[2]));
+            }
+        }
+        // the mouth of the gate: the middle of its opening, on the face the players walk into
+        Location c = gate.center();
+        boolean xAxis = gate.normalAxis() == 0;
+        double side = Math.signum(xAxis ? spawn.getX() - c.getX() : spawn.getZ() - c.getZ());
+        if (side == 0) {
+            side = 1;
+        }
+        double half = (xAxis ? gate.max()[0] - gate.min()[0] + 1 : gate.max()[2] - gate.min()[2] + 1) / 2.0;
+        way.add(new Vector(c.getX() + (xAxis ? side * half : 0), c.getY(), c.getZ() + (xAxis ? 0 : side * half)));
+        return way;
     }
 
     /** Stops whatever runs besides the ship: the dragon, the lanterns, the stars ({@code /pit event stop}). */
@@ -260,7 +369,8 @@ public final class HubEvents implements Listener {
             dragon = null;
         }
         int spread = dragonMax - dragonMin;
-        dragonAt = now + dragonMin + (spread > 0 ? ThreadLocalRandom.current().nextInt(spread + 1) : 0);
+        dragonAt = Math.max(newcomerFreeUntil, now + dragonMin + (spread > 0 ? ThreadLocalRandom.current().nextInt(spread + 1) : 0));
+        dragonFreeAt = now + 20L * 8;
         release(dragonTickets);
     }
 
@@ -447,14 +557,16 @@ public final class HubEvents implements Listener {
             return;
         }
         warming = true;
-        Runnable[] steps = {ShipLoop::new, () -> new Dragon(false), () -> new Dragon(true), () -> {
+        Runnable[] steps = {ShipLoop::new, () -> new Dragon(Flight.ROUND), () -> new Dragon(Flight.ROUND_BACK), () -> {
             if (!gapLogged) {
                 gapLogged = true;
                 ShipLoop s = new ShipLoop();
-                double g0 = new Dragon(false).gapTo(s), g1 = new Dragon(true).gapTo(s);
-                String line = String.format(Locale.ROOT, "Sky: the dragon keeps %.0f / %.0f blocks from the ship's way "
-                        + "(at least %.0f wanted)", g0, g1, SHIP_GAP);
-                if (Math.min(g0, g1) < SHIP_GAP) {
+                double g0 = new Dragon(Flight.ROUND).gapTo(s), g1 = new Dragon(Flight.ROUND_BACK).gapTo(s);
+                double g2 = greetingWay() == null ? Double.MAX_VALUE : new Dragon(Flight.GREETING).gapTo(s);
+                String line = String.format(Locale.ROOT, "Sky: the dragon keeps %.0f / %.0f blocks from the ship's way"
+                        + "%s (at least %.0f wanted)", g0, g1,
+                        g2 == Double.MAX_VALUE ? "" : String.format(Locale.ROOT, ", its greeting %.0f", g2), SHIP_GAP);
+                if (Math.min(g2, Math.min(g0, g1)) < SHIP_GAP) {
                     plugin.getLogger().warning(line + " - too close");
                 } else {
                     plugin.getLogger().info(line);
@@ -488,18 +600,26 @@ public final class HubEvents implements Listener {
         lifts.clear();
         long t0 = System.nanoTime();
         ShipLoop s = new ShipLoop();
-        Dragon d0 = new Dragon(false);
+        Dragon d0 = new Dragon(Flight.ROUND);
         String where0 = lastClimb;
-        Dragon d1 = new Dragon(true);
+        Dragon d1 = new Dragon(Flight.ROUND_BACK);
         String where1 = lastClimb;
         double g0 = d0.gapTo(s), g1 = d1.gapTo(s);
         double ms = (System.nanoTime() - t0) / 1e6;
         Location spawn = plugin.safeZone().spawn();
+        String greet = "no moon gate, no greeting";
+        double g2 = Double.MAX_VALUE;
+        if (greetingWay() != null) {
+            Dragon d2 = new Dragon(Flight.GREETING);
+            g2 = d2.gapTo(s);
+            greet = String.format(Locale.ROOT, "greeting %.0f blocks long, over the spawn at y %.0f, to the ship at least "
+                    + "%.0f blocks, not lifted (measured at a desk: tools/skyisle/flightplan.py)", d2.total, d2.overSpawn(spawn), g2);
+        }
         return String.format(Locale.ROOT, "ship lifts up to %.1f; dragon lifts %.1f (%s, over the spawn at y %.0f) / "
                         + "%.1f (%s, over the spawn at y %.0f) blocks; dragon to ship at least %.0f / %.0f blocks "
-                        + "(%.0f wanted%s) (%.1f ms for all three, then kept)",
+                        + "(%.0f wanted%s) (%.1f ms for all three, then kept); %s",
                 s.maxLift, d0.maxLift, where0, d0.overSpawn(spawn), d1.maxLift, where1, d1.overSpawn(spawn), g0, g1,
-                SHIP_GAP, Math.min(g0, g1) < SHIP_GAP ? ", TOO CLOSE" : "", ms);
+                SHIP_GAP, Math.min(g2, Math.min(g0, g1)) < SHIP_GAP ? ", TOO CLOSE" : "", ms, greet);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -529,12 +649,25 @@ public final class HubEvents implements Listener {
     }
 
     private static void pose(ItemDisplay d, Vector3f t, Quaternionf q, float s, int ticks) {
+        pose(d, t, q, new Vector3f(s, s, s), ticks);
+    }
+
+    /**
+     * {@code scale} along the model's own axes (the flip turns it half round about y, which leaves them where they are).
+     * A pose that equals the current one is not sent: the interpolation start alone makes the client play its last
+     * glide once more (a part held still would pulse back and forth).
+     */
+    private static void pose(ItemDisplay d, Vector3f t, Quaternionf q, Vector3f scale, int ticks) {
         if (d == null || !d.isValid()) {
+            return;
+        }
+        Transformation next = new Transformation(t, q, scale, HubModels.flip());
+        if (next.equals(d.getTransformation())) {
             return;
         }
         d.setInterpolationDelay(0);
         d.setInterpolationDuration(ticks);
-        d.setTransformation(new Transformation(t, q, new Vector3f(s, s, s), HubModels.flip()));
+        d.setTransformation(next);
     }
 
     private void move(Entity e, Location to) {
@@ -544,24 +677,33 @@ public final class HubEvents implements Listener {
         }
     }
 
-    /** a sound from the direction of something far away, for everybody on the hub */
+    /** a sound from the direction of something far away, for everybody on the hub (see {@link #cueAt}) */
     private void cue(Vector from, String key, float volume, float pitch) {
         for (Player p : world.getPlayers()) {
-            Vector dir = from.clone().subtract(p.getLocation().toVector());
-            double dist = dir.length();
-            Location at = dist < 20 ? from.toLocation(world) : p.getLocation().add(dir.normalize().multiply(18));
-            p.playSound(at, key, SoundCategory.AMBIENT, volume, pitch);
+            p.playSound(cueAt(p, from), key, SoundCategory.AMBIENT, volume, pitch);
         }
     }
 
     private void cue(Vector from, Sound sound, float volume, float pitch) {
         for (Player p : world.getPlayers()) {
-            Vector dir = from.clone().subtract(p.getLocation().toVector());
-            double dist = dir.length();
-            Location at = dist < 20 ? from.toLocation(world) : p.getLocation().add(dir.normalize().multiply(18));
-            p.playSound(at, sound, SoundCategory.AMBIENT, volume, pitch);
+            p.playSound(cueAt(p, from), sound, SoundCategory.AMBIENT, volume, pitch);
         }
     }
+
+    /**
+     * Where a cue is played for one player. The client hears a sound only within max(volume, 1) x its attenuation
+     * distance (16 blocks unless the sound says otherwise), fading in a straight line to nothing there; a far cue at 18
+     * blocks (as it was until 2026-12-01) was never heard. So something far away sounds {@link #CUE_FAR} blocks off in
+     * its direction, at about a third of its volume, and something nearer sounds where it is.
+     */
+    private Location cueAt(Player p, Vector from) {
+        Location ear = p.getEyeLocation();
+        Vector dir = from.clone().subtract(ear.toVector());
+        double dist = dir.length();
+        return dist <= CUE_FAR ? from.toLocation(world) : ear.add(dir.multiply(CUE_FAR / dist));
+    }
+
+    private static final double CUE_FAR = 10;
 
     // ------------------------------------------------------------------ the sky ship
 
@@ -573,6 +715,8 @@ public final class HubEvents implements Listener {
      * back finds it further on, not at a start. Models as before (2026-11-29 afternoon: a curved dark hull with a
      * cabin, a figurehead, lit windows and crystals under the keel, three sails and a jib, feathered wings): four
      * displays and at most ten cloud puffs in its wake, moved twice a second with interpolation; the horn now and then.
+     * Since 2026-12-01 each move glides for three quarters of a second (no more standing still when a packet is
+     * late) and the wings are set every four ticks, so a wing beat is a curve and not a see-saw.
      */
     private final class ShipLoop {
         private static final float S = 13.0f;
@@ -584,6 +728,11 @@ public final class HubEvents implements Listener {
         /** cloud puffs in the wake: one a second, each lives ten seconds, then it is used again */
         private static final int WAKE = 10;
         private static final int WAKE_LIFE = 20 * 10;
+        /** hull, sails and the ship's place: moved every BEAT ticks, each move takes GLIDE (see the class comment) */
+        private static final int BEAT = 10;
+        private static final int GLIDE = 15;
+        private static final int WING_BEAT = 4;
+        private static final int WING_GLIDE = 6;
         private final double[] lift = new double[N];
         private final double maxLift;
         private ItemDisplay hull;
@@ -639,48 +788,62 @@ public final class HubEvents implements Listener {
         }
 
         void tick(long clock) {
-            if (clock % 10 != 0) {
-                return;
+            if (clock % BEAT == 0) {
+                steer(clock);
             }
+            if (clock % WING_BEAT == 0 && hull != null && hull.isValid() && finL.isValid() && finR.isValid()) {
+                // the hull is seen GLIDE ticks behind where it is set, the wings only WING_GLIDE: they are set for
+                // the earlier moment, so they stay on the hull
+                wings(clock - (GLIDE - WING_GLIDE), clock);
+            }
+        }
+
+        /** how the ship is turned at {@code clock}: the bow is the model's +x, with a slow roll */
+        private Quaternionf turned(long clock) {
+            double u = Math.floorMod(clock, (long) LAP) / (double) LAP;
+            Vector ahead = at(u + 0.004).subtract(at(u));
+            float heading = (float) Math.atan2(-ahead.getZ(), ahead.getX());
+            float roll = (float) (0.05 * Math.sin((clock % 1_000_000L) * 0.05));
+            return new Quaternionf().rotateY(heading).rotateX(roll);
+        }
+
+        /** it sails in from nothing in two and a half seconds */
+        private float grown(long clock) {
+            return (float) Math.max(0.0, Math.min(1.0, (clock - born) / 50.0));
+        }
+
+        private void steer(long clock) {
             double u = (clock % LAP) / (double) LAP;
             Vector p = at(u);
-            Vector ahead = at(u + 0.004).subtract(p);
             Location loc = p.toLocation(world);
             if (hull == null || !hull.isValid() || !sail.isValid() || !finL.isValid() || !finR.isValid()) {
                 removeParts();
-                hull = part(loc, HubModels.SHIP_HULL, 10);
-                sail = part(loc, HubModels.SHIP_SAIL, 10);
-                finL = part(loc, HubModels.SHIP_FIN, 10);
-                finR = part(loc, HubModels.SHIP_FIN_R, 10);
+                hull = part(loc, HubModels.SHIP_HULL, GLIDE);
+                sail = part(loc, HubModels.SHIP_SAIL, GLIDE);
+                finL = part(loc, HubModels.SHIP_FIN, GLIDE);
+                finR = part(loc, HubModels.SHIP_FIN_R, GLIDE);
                 born = clock;
             }
             for (ItemDisplay d : new ItemDisplay[]{hull, sail, finL, finR}) {
                 move(d, loc);
             }
             int t = (int) (clock % 1_000_000L);
-            // the bow is the model's +x
-            float heading = (float) Math.atan2(-ahead.getZ(), ahead.getX());
-            float grow = (float) Math.min(1.0, (clock - born) / 50.0);
+            float grow = grown(clock);
             float s = Math.max(0.02f, S * grow);
-            float roll = (float) (0.05 * Math.sin(t * 0.05));
-            Quaternionf q = new Quaternionf().rotateY(heading).rotateX(roll);
-            pose(hull, new Vector3f(), q, s, 10);
+            Quaternionf q = turned(clock);
+            pose(hull, new Vector3f(), q, s, GLIDE);
             float belly = 1f + 0.03f * (float) Math.sin(t * 0.09);
-            sail.setInterpolationDelay(0);
-            sail.setInterpolationDuration(10);
-            sail.setTransformation(new Transformation(new Vector3f(), q, new Vector3f(s, s, s * belly), HubModels.flip()));
-            float flap = (float) Math.toRadians(16 * Math.sin(t * 0.12));
-            Vector3f side = new Vector3f(0, -0.12f * s, 0.26f * s);
-            pose(finL, new Vector3f(side).rotate(q), new Quaternionf(q).rotateX(-flap), s * 0.8f, 10);
-            Vector3f other = new Vector3f(0, -0.12f * s, -0.26f * s);
-            pose(finR, other.rotate(q), new Quaternionf(q).rotateY((float) Math.PI).rotateX(-flap), s * 0.8f, 10);
+            pose(sail, new Vector3f(), q, new Vector3f(s, s, s * belly), GLIDE);
             if (clock % 20 == 0 && grow > 0.6f) {
-                // a new puff right behind the stern (the oldest one, shrunk away by now, is used again)
-                Vector back = ahead.clone().setY(0);
+                // a new puff right behind the stern, where the ship is seen (the oldest one, shrunk away by now, is
+                // used again)
+                double seen = Math.floorMod(clock - GLIDE, (long) LAP) / (double) LAP;
+                Vector stern = at(seen);
+                Vector back = at(seen + 0.004).subtract(stern).setY(0);
                 if (back.lengthSquared() > 1e-6) {
                     back.normalize().multiply(-1.55 * s);
                 }
-                Location at = loc.clone().add(back).add(0, -0.1 * s, 0);
+                Location at = stern.toLocation(world).add(back).add(0, -0.1 * s, 0);
                 int i = wakeNext++ % WAKE;
                 if (wake[i] == null || !wake[i].isValid()) {
                     wake[i] = part(at, HubModels.CLOUD_PUFF, 0);
@@ -694,14 +857,27 @@ public final class HubEvents implements Listener {
                     continue;
                 }
                 int age = (int) (clock - wakeBorn[i]);
-                float k = age < 40 ? age / 40f : Math.max(0f, Math.min(1f, (WAKE_LIFE - age) / 50f));
+                // gone a glide and a beat before the puff is used again: the client shows it GLIDE ticks late
+                float k = age < 40 ? age / 40f : Math.max(0f, Math.min(1f, (WAKE_LIFE - GLIDE - BEAT - age) / 50f));
                 float size = 0.02f + 5.6f * k * (0.7f + 0.3f * Math.min(1f, age / 100f));
-                pose(wake[i], new Vector3f(0, 0.004f * age, 0), new Quaternionf().rotateY(i * 1.7f + age * 0.004f), size, 10);
+                pose(wake[i], new Vector3f(0, 0.004f * age, 0), new Quaternionf().rotateY(i * 1.7f + age * 0.004f), size,
+                        age == 0 ? 0 : GLIDE);
             }
             // the horn now and then, from where it is
             if (grow >= 1f && clock % (20 * 95) == 0) {
                 cue(p, HubFx.HORN, 1.0f, 0.94f + ThreadLocalRandom.current().nextFloat() * 0.08f);
             }
+        }
+
+        /** the wings, on the hull as it was at {@code then}, beating as the clock says now */
+        private void wings(long then, long clock) {
+            float s = Math.max(0.02f, S * grown(then));
+            Quaternionf q = turned(then);
+            float flap = (float) Math.toRadians(16 * Math.sin((clock % 1_000_000L) * 0.12));
+            Vector3f side = new Vector3f(0, -0.12f * s, 0.26f * s);
+            pose(finL, new Vector3f(side).rotate(q), new Quaternionf(q).rotateX(-flap), s * 0.8f, WING_GLIDE);
+            Vector3f other = new Vector3f(0, -0.12f * s, -0.26f * s);
+            pose(finR, other.rotate(q), new Quaternionf(q).rotateY((float) Math.PI).rotateX(-flap), s * 0.8f, WING_GLIDE);
         }
 
         private void removeParts() {
@@ -726,6 +902,16 @@ public final class HubEvents implements Listener {
 
     // ------------------------------------------------------------------ the dragon
 
+    /** the ways a dragon flies */
+    private enum Flight {
+        /** out of a ring in the south-west, its round over the island, into a ring in the north-west */
+        ROUND,
+        /** the same round the other way */
+        ROUND_BACK,
+        /** for a newcomer: out of a ring behind the spawn, through the great arch and into the moon gate */
+        GREETING
+    }
+
     /**
      * A long eastern dragon, every three to five minutes (2026-11-29 evening, Robb: "it comes through a kind of
      * portal, flies its round, and through a portal away again"): a ring of light opens far out in the south-west
@@ -733,22 +919,58 @@ public final class HubEvents implements Listener {
      * middle, dips over the plaza about sixteen blocks above the spawn, climbs steeply inside the ring again and flies
      * into a second ring in the north-west (mirrored: the other way round), which closes behind its tail. It does its
      * round inside the ship's ring and crosses it only far above the ship, so the two never meet ({@link #SHIP_GAP}).
-     * Models as before (an open jaw, horns, whiskers, a mane, clawed legs, a fanned tail and the pearl it chases):
-     * nineteen displays, each one only while it is out of the rings; each ring is three glyphs of the effect font.
+     * Models as before (an open jaw, horns, whiskers, a mane, clawed legs, a fanned tail and the pearl it chases).
+     *
+     * <p>Since 2026-12-01 (Robb: "make the animation smoother, the dragon above all, if that does not cost much"):
+     * <ul>
+     * <li><b>One unbroken body.</b> Twenty-five shorter links instead of eighteen. A link lies between two joints
+     * on the swaying way and looks from the rear joint to the front one (before, each looked at the link in front
+     * from its own middle, so its rear half pointed off the curve: a saw-tooth outline with kinks of up to 32
+     * degrees on a straight stretch; now 17), and it is drawn as long as its two joints are apart. Towards the
+     * tail the links get thinner, not shorter. No gaps open anywhere.</li>
+     * <li><b>It banks.</b> Every link leans into its bend like something that flies.</li>
+     * <li><b>Beat and glide</b> (see the class comment): moved every four ticks with a glide of eight, instead of
+     * every two with two. 13 packets a tick for each viewer instead of 19.</li>
+     * <li><b>The greeting.</b> {@link Flight#GREETING}: slower, calmer, low over the newcomer's head, and the moon
+     * gate takes the place of the second ring.</li>
+     * </ul>
      */
     private final class Dragon implements SkyEvent {
         private static final float S = 5.2f;
-        /** a little less than a segment is long: the segments overlap, so the body has no gaps in a bend */
-        private static final double SEG = 16.0 / 16.0 * S * 0.82;
-        private static final int SEGMENTS = 18;
-        private static final double SPEED = 0.62;         // blocks a tick
+        /** a link is drawn this much of the model's length: shorter links follow a bend more closely */
+        private static final float LINK = 0.72f;
+        /** from joint to joint, a little less than a link is long: the links overlap, so a bend opens no gap */
+        private static final double SEG = S * LINK * 0.82;
+        private static final int SEGMENTS = 25;
+        /** the links that carry the legs */
+        private static final int FORE = 4;
+        private static final int HIND = 17;
+        /** from this link on the body gets thinner */
+        private static final int SLIM = 13;
+        private static final int BEAT = 4;
+        private static final int GLIDE = 8;
         /** ticks the first ring opens before the head comes out of it */
         private static final int LEAD = 36;
-        /** blocks over which a segment grows out of a ring, and shrinks into the other */
+        /** blocks over which a link grows out of a ring, and shrinks into the other */
         private static final double EMERGE = 4.0;
-        /** the rings' radius: the head is about six blocks across, the rings stand far out in the sky */
-        private static final float RADIUS = 10f;
+        /** the head reaches six blocks in front of its neck: it shrinks over a little more than that, so its nose
+         * never sticks out behind a ring, or through the moon gate */
+        private static final double EMERGE_HEAD = 6.5;
         private static final double PEARL = 7.5;
+        /** one wave of the body, in blocks */
+        private static final double WAVE = 38.0;
+        /** how far a link leans into a bend: the tangent of its roll for one unit of curvature (a bend with a
+         * radius of ten blocks: about 22 degrees), and the most it ever leans */
+        private static final double BANK = 4.0;
+        private static final double BANK_MOST = Math.toRadians(28);
+        private final Flight flight;
+        /** blocks a tick */
+        private final double speed;
+        private final double swaySide;
+        private final double swayUp;
+        /** blocks before a ring over which the sway dies down */
+        private final double calmOver;
+        private final float ringRadius;
         private final List<Vector> samples = new ArrayList<>();
         private final List<Double> lengths = new ArrayList<>();
         private final double total;
@@ -756,22 +978,43 @@ public final class HubEvents implements Listener {
         private ItemDisplay pearl;
         private final double maxLift;
         private boolean roared;
+        private boolean arrived;
         private Portal entry;
         private Portal exit;
 
-        Dragon(boolean mirror) {
-            double cx = centre.getX(), cy = centre.getY(), cz = centre.getZ();
-            double m = mirror ? -1 : 1;
-            // x, height, z from the island's middle. Out of the ring in the south-west, over the ship's ring high
-            // above it (the ship flies 64 to 76 blocks out, 36 to 44 up), the round inside about 35 blocks out, the
-            // dip over the plaza, the steep climb inside the ring, over the ship's ring high again, into the ring
-            // in the north-west.
-            double[][] way = {
-                    {-96, 88, 72}, {-60, 86, 46}, {-30, 68, 22}, {0, 44, 32}, {26, 26, 18}, {32, 16, -4},
-                    {14, 22, -30}, {-16, 36, -32}, {-30, 70, -12}, {-58, 84, -36}, {-108, 92, -62}};
+        Dragon(Flight flight) {
+            this.flight = flight;
             List<Vector> pts = new ArrayList<>();
-            for (double[] p : way) {
-                pts.add(new Vector(cx + p[0], cy + p[1], cz + p[2] * m));
+            if (flight == Flight.GREETING) {
+                // close over people's heads: slower, a narrower sway, a smaller ring
+                speed = 0.5;
+                swaySide = 2.0;
+                swayUp = 1.0;
+                calmOver = 24.0;
+                ringRadius = 8f;
+                List<Vector> way = greetingWay();
+                if (way == null) {
+                    throw new IllegalStateException("no moon gate for the greeting");
+                }
+                pts.addAll(way);
+            } else {
+                speed = 0.62;
+                swaySide = 3.5;
+                swayUp = 1.8;
+                calmOver = 20.0;
+                ringRadius = 10f;
+                double cx = centre.getX(), cy = centre.getY(), cz = centre.getZ();
+                double m = flight == Flight.ROUND_BACK ? -1 : 1;
+                // x, height, z from the island's middle. Out of the ring in the south-west, over the ship's ring high
+                // above it (the ship flies 64 to 76 blocks out, 36 to 44 up), the round inside about 35 blocks out, the
+                // dip over the plaza, the steep climb inside the ring, over the ship's ring high again, into the ring
+                // in the north-west.
+                double[][] way = {
+                        {-96, 88, 72}, {-60, 86, 46}, {-30, 68, 22}, {0, 44, 32}, {26, 26, 18}, {32, 16, -4},
+                        {14, 22, -30}, {-16, 36, -32}, {-30, 70, -12}, {-58, 84, -36}, {-108, 92, -62}};
+                for (double[] p : way) {
+                    pts.add(new Vector(cx + p[0], cy + p[1], cz + p[2] * m));
+                }
             }
             int n = pts.size() - 1;
             List<Vector> path = new ArrayList<>();
@@ -781,26 +1024,29 @@ public final class HubEvents implements Listener {
                 }
             }
             path.add(pts.get(n).clone());
-            // it never flies through the island: where a tree, a roof or the arch reaches up into its way, the
-            // way climbs over it (the body sways about three blocks to the sides, the legs hang below)
-            double[] up = liftsFor("dragon-portal-" + mirror, path, 8.0, 6.5, 18);
             double most = 0;
-            int at = 0;
-            for (int i = 0; i < up.length; i++) {
-                Vector v = path.get(i);
-                v.setY(v.getY() + up[i]);
-                if (up[i] > most) {
-                    most = up[i];
-                    at = i;
+            if (flight != Flight.GREETING) {
+                // it never flies through the island: where a tree, a roof or the arch reaches up into its way, the
+                // way climbs over it (the body sways about three blocks to the sides, the legs hang below). The
+                // greeting is flown low on purpose and was measured instead (see greetingWay).
+                double[] up = liftsFor("dragon-portal-" + (flight == Flight.ROUND_BACK), path, 8.0, 6.5, 18);
+                int at = 0;
+                for (int i = 0; i < up.length; i++) {
+                    Vector v = path.get(i);
+                    v.setY(v.getY() + up[i]);
+                    if (up[i] > most) {
+                        most = up[i];
+                        at = i;
+                    }
+                }
+                if (most > 0) {
+                    Vector v = path.get(at);
+                    lastClimb = String.format(Locale.ROOT, "most at %.0f %.0f %.0f", v.getX(), v.getY(), v.getZ());
+                } else {
+                    lastClimb = "nowhere";
                 }
             }
             maxLift = most;
-            if (most > 0) {
-                Vector v = path.get(at);
-                lastClimb = String.format(Locale.ROOT, "most at %.0f %.0f %.0f", v.getX(), v.getY(), v.getZ());
-            } else {
-                lastClimb = "nowhere";
-            }
             double len = 0;
             Vector last = null;
             for (Vector v : path) {
@@ -889,44 +1135,71 @@ public final class HubEvents implements Listener {
             return samples.get(lo).clone().multiply(1 - f).add(samples.get(hi).clone().multiply(f));
         }
 
-        /** the body's middle at {@code dist}: the way plus a sway, calm where it goes in and out of the rings */
+        /** the body's line at {@code dist}: the way plus a sway, calm where it goes in and out of the rings */
         private Vector body(double dist, int t) {
             Vector p = along(dist);
-            Vector q = along(dist + 0.5);
-            Vector dir = q.subtract(p);
+            double c = Math.max(0.0, Math.min(1.0, Math.min(dist, total - dist) / calmOver));
+            if (c <= 0) {
+                return p;
+            }
+            double calm = c * c * (3 - 2 * c);
+            // the way's direction over four blocks: it does not twitch from one sample of the way to the next
+            Vector dir = along(dist + 2.0).subtract(along(dist - 2.0));
             Vector side = new Vector(-dir.getZ(), 0, dir.getX());
             if (side.lengthSquared() > 1e-6) {
                 side.normalize();
             }
-            double calm = Math.max(0.0, Math.min(1.0, Math.min(dist, total - dist) / 20.0));
-            double phase = dist / 34.0 * Math.PI * 2 - t * 0.07;
-            return p.add(side.multiply(3.4 * calm * Math.sin(phase))).add(new Vector(0, 1.8 * calm * Math.sin(phase * 0.5 + 1.3), 0));
+            // the wave runs down the body from head to tail, at the same pace at either speed
+            double phase = dist / WAVE * Math.PI * 2 - t * 0.07 * (speed / 0.62);
+            return p.add(side.multiply(swaySide * calm * Math.sin(phase)))
+                    .add(new Vector(0, swayUp * calm * Math.sin(phase * 0.5 + 1.3), 0));
         }
 
         /** how much of something {@code dist} blocks along the way is out of the rings (0 inside one, 1 out) */
-        private float out(double dist) {
-            return (float) (Math.max(0.0, Math.min(1.0, dist / EMERGE)) * Math.max(0.0, Math.min(1.0, (total - dist) / EMERGE)));
+        private float out(double dist, double shrinkOver) {
+            return (float) (Math.max(0.0, Math.min(1.0, dist / EMERGE)) * Math.max(0.0, Math.min(1.0, (total - dist) / shrinkOver)));
+        }
+
+        /**
+         * How far a link leans into its bend, from the links in front of and behind it ({@code ds} blocks apart):
+         * positive where the way turns right, and a positive turn about the model's own length (+z, the nose)
+         * tips its back to its right.
+         */
+        private float bank(Vector rear, Vector front, double ds) {
+            double rl = Math.hypot(rear.getX(), rear.getZ()), fl = Math.hypot(front.getX(), front.getZ());
+            if (rl < 1e-4 || fl < 1e-4 || ds <= 0) {
+                return 0f;
+            }
+            double sin = -(rear.getZ() * front.getX() - rear.getX() * front.getZ()) / (rl * fl);
+            double turn = Math.asin(Math.max(-1.0, Math.min(1.0, sin)));
+            return (float) Math.max(-BANK_MOST, Math.min(BANK_MOST, Math.atan(BANK * turn / ds)));
         }
 
         @Override
         public boolean tick(int t) {
             if (entry == null) {
-                entry = new Portal(samples.get(0), samples.get(1).clone().subtract(samples.get(0)), RADIUS);
+                entry = new Portal(samples.get(0), samples.get(1).clone().subtract(samples.get(0)), ringRadius);
                 entry.open(t);
             }
-            double head = (t - LEAD) * SPEED;
+            double head = (t - LEAD) * speed;
             double tail = head - (SEGMENTS - 1) * SEG;
-            if (exit == null && head + PEARL > total - SPEED * 40) {
+            // what the clients show is GLIDE ticks behind what is set here: this many blocks
+            double lag = speed * GLIDE;
+            boolean greets = flight == Flight.GREETING;
+            if (exit == null && !greets && head + PEARL > total - speed * 40) {
                 // its face turned back to the island, where everybody watches it from
                 int n = samples.size();
-                exit = new Portal(samples.get(n - 1), samples.get(n - 2).clone().subtract(samples.get(n - 1)), RADIUS);
+                exit = new Portal(samples.get(n - 1), samples.get(n - 2).clone().subtract(samples.get(n - 1)), ringRadius);
                 exit.open(t);
             }
-            if (tail > EMERGE + 2) {
+            if (tail - lag > EMERGE + 5) {
                 entry.close(t);
                 entry.shut(t);
             }
-            boolean gone = tail > total + EMERGE;
+            // Past the end a link is held on the end point and shrinks there: a client eases it into that point (it
+            // never shows it behind the ring, or behind the moon gate) and has it at nothing three beats later.
+            double late = lag + 3 * speed * BEAT;
+            boolean gone = tail > total + late;
             if (gone && exit != null) {
                 exit.close(t);
             }
@@ -934,76 +1207,155 @@ public final class HubEvents implements Listener {
             if (exit != null) {
                 exit.tick(t);
             }
+            if (greets) {
+                gate(t, head - lag, gone);
+            }
             if (gone) {
                 stopParts();
                 return !(entry.shut(t) && (exit == null || exit.shut(t)));
             }
-            Vector prev = null;
+            if (t % BEAT != 0) {
+                return true;
+            }
+            // The joints on the swaying line: a link lies between two of them and looks from the rear one to the
+            // front one, so the body is one unbroken line in every bend. The head sits on its neck joint.
+            Vector[] at = new Vector[SEGMENTS];
+            Vector[] look = new Vector[SEGMENTS];
+            at[0] = body(head, t);
+            look[0] = body(head + 1.5, t).subtract(body(head - 1.5, t));
+            Vector front = body(head - 0.5 * SEG, t);
+            for (int i = 1; i < SEGMENTS; i++) {
+                Vector rear = body(head - (i + 0.5) * SEG, t);
+                look[i] = front.clone().subtract(rear);
+                at[i] = front.clone().add(rear).multiply(0.5);
+                front = rear;
+            }
+            float[] roll = new float[SEGMENTS];
+            for (int i = 0; i < SEGMENTS; i++) {
+                int a = Math.max(0, i - 1), b = Math.min(SEGMENTS - 1, i + 1);
+                roll[i] = bank(look[b], look[a], (b - a) * SEG);
+            }
+            // a link is there from a little before it comes out of the first ring (it rides the way's line behind
+            // the ring, too small to see, so it already glides evenly when it comes out) until the clients, too,
+            // have seen it shrink away at the end
+            double early = lag + speed * BEAT;
+            Vector end = samples.get(samples.size() - 1);
             for (int i = 0; i < SEGMENTS; i++) {
                 double dist = head - i * SEG;
-                Vector p = body(dist, t);
-                Vector look = i == 0 ? body(dist + 1.0, t).subtract(p) : prev.clone().subtract(p);
-                prev = p;
-                float vis = out(dist);
-                if (vis <= 0f) {
-                    if (parts[i] != null && dist > total) {
+                if (dist < -early) {
+                    continue;
+                }
+                if (dist > total + late) {
+                    if (parts[i] != null) {
                         parts[i].remove();
                         parts[i] = null;
                     }
                     continue;
                 }
-                Location loc = p.toLocation(world);
-                if (parts[i] == null) {
-                    int code = i == 0 ? HubModels.DRAGON_HEAD : i == SEGMENTS - 1 ? HubModels.DRAGON_TAIL
-                            : (i == 3 || i == 12) ? HubModels.DRAGON_LEGS : HubModels.DRAGON_BODY;
-                    parts[i] = part(loc, code, 2);
-                }
-                move(parts[i], loc);
-                if (look.lengthSquared() < 1e-6) {
+                Vector dir = look[i];
+                double reach = dir.length();
+                if (reach < 1e-3) {
                     continue;
                 }
-                look.normalize();
-                float yaw = (float) Math.atan2(look.getX(), look.getZ());
-                float pitch = (float) -Math.asin(Math.max(-1, Math.min(1, look.getY())));
-                Quaternionf q = new Quaternionf().rotateY(yaw).rotateX(pitch);
-                // thinner towards the tail
-                float taper = i < 9 ? 1f : 1f - (i - 9) * 0.05f;
-                pose(parts[i], new Vector3f(), q, Math.max(0.02f, S * vis * (i == 0 ? 1.25f : taper)), 2);
+                dir.multiply(1.0 / reach);
+                boolean isHead = i == 0, isTail = i == SEGMENTS - 1;
+                float vis = out(dist, isHead ? EMERGE_HEAD : EMERGE);
+                // thinner towards the tail, never shorter: the links keep reaching each other
+                float slim = i < SLIM ? 1f : 1f - (i - SLIM) * 0.038f;
+                Vector3f scale;
+                Vector p = dist > total ? end : at[i];
+                if (isHead) {
+                    float k = Math.max(0.02f, S * vis * 1.25f);
+                    scale = new Vector3f(k, k, k);
+                } else if (isTail) {
+                    // the tail keeps its shape; it is pushed up so its front end meets the last joint like a link's
+                    float k = Math.max(0.02f, S * vis * slim);
+                    scale = new Vector3f(k, k, k);
+                    p = p.clone().add(dir.clone().multiply(0.5 * (S * LINK - S * slim) * vis));
+                } else {
+                    // as long as its two joints are apart (the sway and a tight turn pull them up to a block and
+                    // a half further apart than SEG): the links always reach each other
+                    float length = S * vis * LINK * (float) Math.max(1.0, reach / SEG);
+                    scale = new Vector3f(Math.max(0.02f, S * vis * slim), Math.max(0.02f, S * vis * slim), Math.max(0.02f, length));
+                }
+                Location loc = p.toLocation(world);
+                if (parts[i] == null) {
+                    int code = isHead ? HubModels.DRAGON_HEAD : isTail ? HubModels.DRAGON_TAIL
+                            : (i == FORE || i == HIND) ? HubModels.DRAGON_LEGS : HubModels.DRAGON_BODY;
+                    parts[i] = part(loc, code, GLIDE);
+                }
+                move(parts[i], loc);
+                float yaw = (float) Math.atan2(dir.getX(), dir.getZ());
+                float pitch = (float) -Math.asin(Math.max(-1, Math.min(1, dir.getY())));
+                pose(parts[i], new Vector3f(), new Quaternionf().rotateY(yaw).rotateX(pitch).rotateZ(roll[i]), scale, GLIDE);
             }
             // the pearl it chases, a few blocks ahead of its nose, bobbing and turning
             double pd = head + PEARL;
-            float pv = out(pd);
-            if (pv > 0f) {
-                Location pearlAt = along(pd).add(new Vector(0, 0.8 * Math.sin(t * 0.09) * pv, 0)).toLocation(world);
+            if (pd > total + late) {
+                if (pearl != null) {
+                    pearl.remove();
+                    pearl = null;
+                }
+            } else if (pd >= -early) {
+                float pv = out(pd, EMERGE);
+                Location pearlAt = along(Math.min(pd, total)).add(new Vector(0, 0.8 * Math.sin(t * 0.09) * pv, 0)).toLocation(world);
                 if (pearl == null) {
-                    pearl = part(pearlAt, HubModels.DRAGON_PEARL, 2);
+                    pearl = part(pearlAt, HubModels.DRAGON_PEARL, GLIDE);
                 }
                 move(pearl, pearlAt);
-                pose(pearl, new Vector3f(), new Quaternionf().rotateY(t * 0.11f).rotateX(0.35f), Math.max(0.02f, S * 0.85f * pv), 2);
-            } else if (pearl != null && pd > total) {
-                pearl.remove();
-                pearl = null;
+                pose(pearl, new Vector3f(), new Quaternionf().rotateY(t * 0.11f).rotateX(0.35f), Math.max(0.02f, S * 0.85f * pv), GLIDE);
             }
-            Vector hp = body(Math.max(0, Math.min(total, head)), t);
-            if (!roared && head > total * 0.5) {
+            // sounds and gold from where it is seen
+            double seen = head - lag;
+            Vector hp = body(Math.max(0, Math.min(total, seen)), t);
+            if (!roared && seen > (greets ? 3.0 : total * 0.5)) {
                 roared = true;
-                cue(hp, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.9f, 0.6f);
-                cue(hp, HubFx.CHIME, 0.7f, 0.7f);
+                cue(hp, Sound.ENTITY_ENDER_DRAGON_GROWL, greets ? 0.8f : 0.9f, 0.6f);
+                if (!greets) {
+                    cue(hp, HubFx.CHIME, 0.7f, 0.7f);
+                }
             }
-            if (t % 40 == 0 && head > 0 && tail < total) {
+            if (t % 40 == 0 && seen > 0 && tail - lag < total) {
                 cue(hp, Sound.ENTITY_ENDER_DRAGON_FLAP, 0.5f, 0.6f);
             }
-            if (t % 6 == 0 && out(head - 5 * SEG) > 0.5f) {
+            if (t % 8 == 0 && out(seen - 5 * SEG, EMERGE) > 0.5f) {
                 // a little gold falls from it where somebody is near enough to see it
-                Location at = body(head - 5 * SEG, t).toLocation(world);
+                Location gold = body(seen - 5 * SEG, t).toLocation(world);
                 for (Player pl : world.getPlayers()) {
-                    if (pl.getLocation().distanceSquared(at) < 60 * 60) {
-                        Vfx.motes(at, HubFx.GOLD, 2, 1.2, new Vector(0, -3.5, 0), 40);
+                    if (pl.getLocation().distanceSquared(gold) < 60 * 60) {
+                        Vfx.motes(gold, HubFx.GOLD, 2, 1.2, new Vector(0, -3.5, 0), 40);
                         break;
                     }
                 }
             }
             return true;
+        }
+
+        /**
+         * The greeting ends in the moon gate: it flares when the dragon's nose touches it, breathes while the body
+         * streams in, and flares once more behind the tail.
+         */
+        private void gate(int t, double seenHead, boolean gone) {
+            HubGate gateFx = plugin.gateFx();
+            Vector mouth = samples.get(samples.size() - 1);
+            if (!arrived && seenHead > total - EMERGE_HEAD) {
+                arrived = true;
+                if (gateFx != null) {
+                    gateFx.flash();
+                }
+                cue(mouth, Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 0.7f);
+                cue(mouth, HubFx.CHIME, 0.9f, 0.8f);
+            } else if (arrived && !gone && t % 16 == 0 && gateFx != null) {
+                gateFx.breathe();
+            }
+            if (gone && arrived) {
+                arrived = false;
+                if (gateFx != null) {
+                    gateFx.flash();
+                }
+                cue(mouth, Sound.BLOCK_BEACON_DEACTIVATE, 0.9f, 0.6f);
+                cue(mouth, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 0.6f);
+            }
         }
 
         private void stopParts() {
@@ -1116,7 +1468,7 @@ public final class HubEvents implements Listener {
                 recolor(glow, HubVfx.ORB, twin ? 0x6A2FB8 : 0x6A2FB9);
                 recolor(rim, HubVfx.RING, twin ? 0xFFC6F2 : 0xFFC6F3);
                 recolor(runes, HubVfx.RUNE, twin ? 0xF5E3A3 : 0xF5E3A4);
-                set(runes, spin, full * 1.22f, 10);
+                set(runes, spin, full * 1.22f, 14);
                 if (age % 20 == 0) {
                     Vfx.motes(at, HubFx.AETHER, 2, full * HubVfx.GLYPH * 0.35, new Vector(0, 0, 0), 20);
                 }
@@ -1167,7 +1519,8 @@ public final class HubEvents implements Listener {
 
     // ------------------------------------------------------------------ the lanterns
 
-    /** Paper lanterns rise from all over the island and drift off with the wind. */
+    /** Paper lanterns rise from all over the island and drift off with the wind (moved every two seconds, each move
+     * glides a little longer than that: see the class comment). */
     private final class Lanterns implements SkyEvent {
         private static final int COUNT = 90;
         private static final int RELEASE = 20 * 24;
@@ -1192,7 +1545,7 @@ public final class HubEvents implements Listener {
                         continue;
                     }
                     Location at = new Location(world, x, y + 1.4, z);
-                    ItemDisplay d = part(at, HubModels.PAPER_LANTERN, 40);
+                    ItemDisplay d = part(at, HubModels.PAPER_LANTERN, 52);
                     float s = 1.3f + r.nextFloat() * 1.0f;
                     pose(d, new Vector3f(), new Quaternionf().rotateY(r.nextFloat() * 6.28f), s, 12);
                     flying.add(d);
@@ -1221,7 +1574,7 @@ public final class HubEvents implements Listener {
                     move(d, at);
                     float sway = (float) Math.toRadians(8 * Math.sin(lived * 0.05 + i));
                     float s = (float) v[3] * (lived > RISE - 80 ? 0.05f : 1f);
-                    pose(d, new Vector3f(), new Quaternionf().rotateY(lived * 0.01f + i).rotateZ(sway), s, 40);
+                    pose(d, new Vector3f(), new Quaternionf().rotateY(lived * 0.01f + i).rotateZ(sway), s, 52);
                 }
             }
             return t < RELEASE + RISE + 20;

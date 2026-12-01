@@ -66,7 +66,8 @@ final class Guide {
             color = BossBar.Color.GREEN;
             fill = Math.max(0.02f, Math.min(1.0f, progress));
         }
-        Component title = Txt.legacy(BarChrome.legacy(BarChrome.Family.QUEST, icon == null ? BarChrome.Icon.QUEST : icon, text));
+        // key tokens become the player's own bindings (a parry is "F" only for those who never changed it)
+        Component title = Txt.keys(Txt.legacy(BarChrome.legacy(BarChrome.Family.QUEST, icon == null ? BarChrome.Icon.QUEST : icon, text)));
         BossBar bar = session.bar;
         if (bar == null) {
             bar = BossBar.bossBar(title, fill, color, BossBar.Overlay.PROGRESS);

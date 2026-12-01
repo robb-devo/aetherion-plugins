@@ -694,6 +694,12 @@ public class PetCatchListener implements Listener {
                     player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.5f, 1.25f);
                 }
             }, 10L);
+            try {
+                lexMilestone(player, collection);
+            } catch (RuntimeException | LinkageError ex) {
+                // a reward that fails must never undo the catch (the save and the PetCaughtEvent come after it)
+                plugin.getLogger().warning("Aetherlex reward for " + player.getName() + " failed: " + ex);
+            }
         }
 
         if (collection.getSize() == 1) {
@@ -885,6 +891,76 @@ public class PetCatchListener implements Listener {
     }
 
     /** Off-hand Catcher Gaff XP — rarer pets feed the tool harder. */
+    /**
+     * The Aetherlex pays its way (Robb, 2026-12-01: "dass man da alle paar Catches irgendwie ein paar Sphären
+     * bekommt ... dass sich da die Progression direkt lohnt"): every {@code aetherlex.milestone-every} (3) new
+     * entries give {@code aetherlex.milestone-spheres} (2) Common Catch Spheres, every tenth a Rare one on top. A bar
+     * under the crosshair shows how far it is to the next reward.
+     */
+    public void lexMilestone(Player player, PlayerPetCollection collection) {
+        int every = Math.max(1, plugin.getConfig().getInt("aetherlex.milestone-every", 3));
+        int spheres = Math.max(0, plugin.getConfig().getInt("aetherlex.milestone-spheres", 2));
+        int entries = collection.getCatchXpClaimed().size();
+        int into = entries % every;
+        if (into == 0 && spheres > 0 && plugin.getBetaSphereManager() != null) {
+            List<org.bukkit.inventory.ItemStack> gifts = new ArrayList<>();
+            org.bukkit.inventory.ItemStack common = plugin.getBetaSphereManager().createCatchSphere("common");
+            if (common != null) {
+                common.setAmount(spheres);
+                gifts.add(common);
+            }
+            boolean rare = entries % 10 == 0;
+            if (rare) {
+                org.bukkit.inventory.ItemStack r = plugin.getBetaSphereManager().createCatchSphere("rare");
+                if (r != null) {
+                    gifts.add(r);
+                }
+            }
+            for (org.bukkit.inventory.ItemStack gift : gifts) {
+                for (org.bukkit.inventory.ItemStack left : player.getInventory().addItem(gift).values()) {
+                    player.getWorld().dropItemNaturally(player.getLocation(), left);
+                }
+            }
+            player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                    "§d✦ Aetherlex: " + entries + " entries §8· §f+" + spheres + " Catch Spheres"
+                            + (rare ? " §8· §b+1 Rare Catch Sphere" : ""),
+                    "§d✦ Aetherlex: " + entries + " Einträge §8· §f+" + spheres + " Catch Spheres"
+                            + (rare ? " §8· §b+1 Rare Catch Sphere" : "")));
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.4f);
+                }
+            }, 18L);
+        }
+        int left = into == 0 ? every : every - into;
+        double fill = into == 0 ? 1.0 : into / (double) every;
+        String label = into == 0
+                ? de.aetherion.core.exile.Say.t(player, "§fAetherlex reward! §7Next in " + every + " new kinds",
+                "§fAetherlex-Belohnung! §7Nächste in " + every + " neuen Arten")
+                : de.aetherion.core.exile.Say.t(player, "§fAetherlex §7· " + left + " more new " + (left == 1 ? "kind" : "kinds")
+                + " to §f+" + spheres + " Spheres", "§fAetherlex §7· noch " + left + (left == 1 ? " neue Art" : " neue Arten")
+                + " bis §f+" + spheres + " Spheres");
+        try {
+            de.aetherion.core.api.HudFocus.show(player, de.aetherion.core.api.HudFocus.Focus.bar("aetherlex",
+                    de.aetherion.core.api.BarChrome.Icon.PAW, label, fill, de.aetherion.core.api.HudFocus.Tint.READY), 80);
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core: the chat line says it
+        }
+    }
+
+    /** How many new kinds to the next Aetherlex reward (for the menu). */
+    public static String nextLexReward(org.bukkit.plugin.Plugin plugin, Player player, int entries) {
+        int every = Math.max(1, plugin.getConfig().getInt("aetherlex.milestone-every", 3));
+        int spheres = Math.max(0, plugin.getConfig().getInt("aetherlex.milestone-spheres", 2));
+        if (spheres == 0) {
+            return null;
+        }
+        int left = every - entries % every;
+        return de.aetherion.core.exile.Say.t(player, "§7Next reward in §f" + left + " §7new " + (left == 1 ? "kind" : "kinds")
+                + "§7: §f" + spheres + " Catch Spheres", "§7Nächste Belohnung in §f" + left + (left == 1 ? " §7neuen Art" : " §7neuen Arten")
+                + "§7: §f" + spheres + " Catch Spheres");
+    }
+
     private void grantGaffCatchXp(Player player, Rarity rarity) {
         AetherionItems items = AetherionItems.getInstance();
         if (items == null || items.getItemManager() == null) {

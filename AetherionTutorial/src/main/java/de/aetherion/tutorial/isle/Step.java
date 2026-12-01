@@ -28,11 +28,12 @@ enum Step {
     TALK_GRETT("grett", Cast.GRETT, BarChrome.Icon.COMPASS),
     MINE("coal_seam", Cast.GRETT, BarChrome.Icon.PICK),
     TRY_IRON("iron_vein", Cast.GRETT, BarChrome.Icon.PICK),
-    /** Armour from what was mined; then the anvil and a booster. */
+    /** Armour from what was mined; then the first booster, made by hand (nine of one thing), and the anvil. */
     TALK_ANSEL("ansel", Cast.ANSEL, BarChrome.Icon.COMPASS),
     CRAFT_ARMOR("forge_bench", Cast.ANSEL, BarChrome.Icon.ANVIL),
     WEAR_ARMOR(null, Cast.ANSEL, BarChrome.Icon.ANVIL),
     TALK_ANSEL_AGAIN("ansel", Cast.ANSEL, BarChrome.Icon.QUEST_READY),
+    CRAFT_BOOSTER("forge_bench", Cast.ANSEL, BarChrome.Icon.ANVIL),
     SOCKET("anvil", Cast.ANSEL, BarChrome.Icon.ANVIL),
     /** The Downs: the hoe and the harvest (what the fields give, pets eat). */
     TALK_HOB("farmer", Cast.HOB, BarChrome.Icon.COMPASS),
@@ -44,12 +45,15 @@ enum Step {
     CATCH_PET("pet_meadow", Cast.WREN, BarChrome.Icon.PAW),
     EQUIP_PET(null, Cast.WREN, BarChrome.Icon.PAW),
     FEED_PET(null, Cast.WREN, BarChrome.Icon.PAW),
-    /** Talents, then how a fight works here. */
+    /** The Aetherlex: the book every pet the player meets is written into. */
+    OPEN_LEX(null, Cast.WREN, BarChrome.Icon.PAW),
+    /** Talents, then how a fight works here, one thing at a time: full swings, the parry, the roll, the dash. */
     TALK_HILDE("hilde", Cast.HILDE, BarChrome.Icon.COMPASS),
     TALENT(null, Cast.HILDE, BarChrome.Icon.STAR),
+    DRILL_FINISHER("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     DRILL_PARRY("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     DRILL_ROLL("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
-    DRILL_FINISHER("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
+    DRILL_DASH("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     /** Everything at once: Old Clanger. */
     GO_FLAT("arena_gate_north", Cast.HILDE, BarChrome.Icon.COMPASS),
     BOSS("clanger", null, BarChrome.Icon.WARN),
@@ -78,6 +82,11 @@ enum Step {
         return this == TALK_ODA || this == TALK_BURR || this == TRADE_BURR || this == TALK_GRETT || this == TALK_ANSEL
                 || this == TALK_ANSEL_AGAIN || this == TALK_HOB || this == TRADE_HOB || this == TALK_WREN
                 || this == TALK_HILDE || this == TALK_WIM;
+    }
+
+    /** One of Hilde's drills in the ring. */
+    boolean drill() {
+        return this == DRILL_FINISHER || this == DRILL_PARRY || this == DRILL_ROLL || this == DRILL_DASH;
     }
 
     static Step parse(String name) {

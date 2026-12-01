@@ -47,6 +47,11 @@ isle:
   wild-pets: true
   wild-pets-per-spot: 2
   wild-pet-return-seconds: 20
+  # The quarry at work (QuarryWorks): Dobb runs his cart along the track; every so many loops it sticks at the bend
+  # while somebody is near, and a shove pays the helper this many coins once.
+  quarry-works: true
+  dobb-stick-every: 3
+  dobb-thanks-coins: 25
   # Wren's present after the pet lesson: Catch Spheres to try the island's wild pets with (0 = none).
   sphere-gift: 15
 

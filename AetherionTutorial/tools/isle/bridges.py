@@ -288,7 +288,7 @@ def build(c, t, br):
             mix_set(c, x, D + 1, z, DRESSED)
             if end + sign in br.lamps:
                 cx, cz = br.xz(u, 0)
-                decor.lamp(c.w, x, D + 2, z, toward=(cx - x, cz - z))
+                decor.lamp(c.w, x, D + 2, z, toward=(cx - x, cz - z), kind="lantern_top")
             else:
                 c.set(x, D + 2, z, "stone_brick_slab[type=bottom]")
     # stairs down to a lower bank (a single step needs no cheeks: the posts at the end of the deck frame it)
