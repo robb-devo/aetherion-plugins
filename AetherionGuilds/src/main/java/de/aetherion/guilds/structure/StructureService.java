@@ -82,9 +82,14 @@ public final class StructureService {
         this.file = new File(plugin.getDataFolder(), "island_structures.yml");
     }
 
+    /**
+     * Adds a listener for "a structure on this island came, went or changed". Adds, never replaces: the belts
+     * re-route on it and the tour's suggested spots are worked out again on it.
+     */
     public void onChange(Consumer<IslandHost> listener) {
-        this.changeListener = listener == null ? host -> {
-        } : listener;
+        if (listener != null) {
+            this.changeListener = this.changeListener.andThen(listener);
+        }
     }
 
     /** Called when a quarry's housing changes (the quarry's look follows: housed quarries drop the tool). */

@@ -109,7 +109,7 @@ public final class PlacementService {
         SPLITTER(StructureType.SPLITTER, "Splitter", Material.WAXED_COPPER_GRATE, "Splits one belt into equal shares."),
         FORGE(StructureType.FORGE, "Forge", Material.BLAST_FURNACE, "Presses 128 Compressed into 1 Compacted."),
         SORTER(StructureType.SORTER, "Sorter", Material.WAXED_OXIDIZED_COPPER_GRATE, "One good out the front, the rest out the sides."),
-        DOCK(StructureType.DOCK, "Dock", Material.SPRUCE_BOAT, "Contracts and the airship. Belts end here."),
+        DOCK(StructureType.DOCK, "Dock", Material.SPRUCE_BOAT, "Contracts and the airship. Loads from your huts."),
         DISMANTLE(null, "Pick up", Material.CHEST, "Picks up belts, buildings and quarries. Everything it cost comes back.");
 
         private final StructureType type;
@@ -182,6 +182,12 @@ public final class PlacementService {
         String coach;
         UUID armed;
         long armedUntil;
+        /** The tour's suggested spot for the part in hand (a faint frame on the ground), or null. */
+        Spot spot;
+        /** How the hologram sits in that frame (the board's row and the frame's colour follow it). */
+        Spot.Fit spotFit = Spot.Fit.NONE;
+        /** The hologram's chute would come out against something: the board warns (the build still goes). */
+        boolean chuteBlocked;
 
         Session(IslandHost host, SiteConfirm onConfirm, GhostView ghost) {
             this.host = host;
@@ -682,6 +688,9 @@ public final class PlacementService {
         session.autoRot = true;
         session.armed = null;
         session.quietUntil = 0L;
+        session.spot = null;
+        session.spotFit = Spot.Fit.NONE;
+        session.chuteBlocked = false;
         session.ghost.clear();
         lastPart.put(player.getUniqueId(), part);
         return true;
@@ -693,6 +702,18 @@ public final class PlacementService {
     public void attachBoardHint(java.util.function.BiFunction<Player, Part, String> hint) {
         if (hint != null) {
             this.boardHint = hint;
+        }
+    }
+
+    private java.util.function.BiFunction<Player, Part, Spot> suggest = (player, part) -> null;
+
+    /**
+     * Where the island tour suggests the part in hand goes (null: nowhere in particular). Asked every preview
+     * round; the answer is drawn as a faint frame on the ground and never limits where the part can be built.
+     */
+    public void attachSuggest(java.util.function.BiFunction<Player, Part, Spot> suggest) {
+        if (suggest != null) {
+            this.suggest = suggest;
         }
     }
 
@@ -777,11 +798,48 @@ public final class PlacementService {
         } else {
             rows.add(PartBoard.Row.of("§7Cost " + (bill.isEmpty() ? "§ffree" : "§f" + BuildCosts.describe(bill))));
         }
-        String hint = boardHint.apply(player, part);
+        if (session.chuteBlocked) {
+            rows.add(PartBoard.Row.of(de.aetherion.core.exile.Say.t(player,
+                    "§6⚠ §fIts chute is blocked: leave the block in front of it free for a belt",
+                    "§6⚠ §fDie Rutsche ist zu: lass den Block davor frei für ein Band")));
+        }
+        addHint(player, session, rows);
+        return new PartBoard.Spec(title, rows);
+    }
+
+    /**
+     * The tour's rows at the foot of a board: where the suggested spot is (or that the hologram sits in it), the
+     * tour's hint, and that the spot is only a suggestion. Stable texts only: the board respawns its icons whenever
+     * a row changes, so nothing here changes from one round to the next unless the hologram enters or leaves the
+     * frame.
+     */
+    private void addHint(Player player, Session session, List<PartBoard.Row> rows) {
+        Spot spot = session.spot;
+        if (spot != null) {
+            rows.add(PartBoard.Row.of(spot.area() == null
+                    ? de.aetherion.core.exile.Say.t(player, "§7Suggested run: §fthe faint line",
+                    "§7Vorschlag: §fdie feine Linie")
+                    : switch (session.spotFit) {
+                case MATCH -> de.aetherion.core.exile.Say.t(player, "§a✔ §fRight on the suggested spot",
+                        "§a✔ §fGenau auf dem Vorschlag");
+                // auto-turn faces the hologram toward the player, so the Hub's lectern goes by the arrow, not by "you"
+                case TURN -> session.part == Part.HUB
+                        ? de.aetherion.core.exile.Say.t(player, "§6↻ §fLeft-click turns it: lectern toward the arrow",
+                        "§6↻ §fLinksklick dreht: Pult zum Pfeil")
+                        : de.aetherion.core.exile.Say.t(player, "§6↻ §fLeft-click turns it: chute toward your hut",
+                        "§6↻ §fLinksklick dreht: Rutsche zur Hütte");
+                case NONE -> de.aetherion.core.exile.Say.t(player, "§7Suggested spot: §fthe faint frame",
+                        "§7Vorschlag: §fder feine Rahmen");
+            }));
+        }
+        String hint = boardHint.apply(player, session.part);
         if (hint != null && !hint.isBlank()) {
             rows.add(PartBoard.Row.of("§e➜ §f" + hint));
         }
-        return new PartBoard.Spec(title, rows);
+        if (spot != null) {
+            rows.add(PartBoard.Row.of(de.aetherion.core.exile.Say.t(player, "§8Only a suggestion: build anywhere",
+                    "§8Nur ein Vorschlag: bau, wo du willst")));
+        }
     }
 
     /**
@@ -804,10 +862,7 @@ public final class PlacementService {
         int free = logistics.freeTiles(session.host);
         rows.add(PartBoard.Row.of("§7Cost §f" + (free > 0 ? free + " tiles free"
                 : GuildFormat.compact(BuildCosts.BELT_COBBLE) + " Cobble a tile")));
-        String hint = boardHint.apply(player, Part.BELT);
-        if (hint != null && !hint.isBlank()) {
-            rows.add(PartBoard.Row.of("§e➜ §f" + hint));
-        }
+        addHint(player, session, rows);
         return new PartBoard.Spec("Belt", rows);
     }
 
@@ -1664,30 +1719,10 @@ public final class PlacementService {
             aim.problem = "Your " + target.label() + " sits at another height — start a belt on its level";
             return true;
         }
-        List<Object[]> options = new ArrayList<>(); // {cell, xFirst, into}
-        int minX = target.minX();
-        int maxX = target.maxX();
-        int minZ = target.minZ();
-        int maxZ = target.maxZ();
-        if (start[0] < minX) {
-            addSide(options, minX - 1, true, minZ, maxZ, start[2], y, false, BlockFace.EAST);
-        }
-        if (start[0] > maxX) {
-            addSide(options, maxX + 1, true, minZ, maxZ, start[2], y, false, BlockFace.WEST);
-        }
-        if (start[2] < minZ) {
-            addSide(options, minZ - 1, false, minX, maxX, start[0], y, true, BlockFace.SOUTH);
-        }
-        if (start[2] > maxZ) {
-            addSide(options, maxZ + 1, false, minX, maxX, start[0], y, true, BlockFace.NORTH);
-        }
+        List<Object[]> options = sideOptions(start, target.minX(), target.minZ(), target.maxX(), target.maxZ());
         if (options.isEmpty()) {
             return false;
         }
-        options.sort(java.util.Comparator.comparingInt(o -> {
-            int[] c = (int[]) o[0];
-            return Math.abs(c[0] - start[0]) + Math.abs(c[2] - start[2]);
-        }));
         EndAim firstTry = null;
         int tried = 0;
         for (Object[] option : options) {
@@ -1731,6 +1766,56 @@ public final class PlacementService {
         aim.feeds = firstTry.feeds;
         aim.problem = firstTry.problem;
         return true;
+    }
+
+    /**
+     * The run the tool lays from {@code start} when the player then clicks a building with this footprint (block
+     * bounds, standing on {@code groundY}): the same sides, order and checks as a real click, so a suggested belt is
+     * always what the tool will lay. Each step is {cell, direction}; null when no side takes a clean run.
+     */
+    public List<Object[]> snapRun(IslandHost host, World world, int[] start, int minX, int minZ, int maxX, int maxZ,
+                                  int groundY) {
+        if (start[1] < groundY || start[1] > groundY + 3) {
+            return null;
+        }
+        int tried = 0;
+        for (Object[] option : sideOptions(start, minX, minZ, maxX, maxZ)) {
+            if (tried++ >= 8) {
+                break;
+            }
+            BlockFace into = (BlockFace) option[2];
+            List<Object[]> plan = LogisticsService.plan(start, (int[]) option[0], into, (Boolean) option[1], into);
+            if (plan != null && runProblem(host, world, plan) == null) {
+                return plan;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Where a run from {@code start} may end beside a footprint, best first: {cell, xFirst, into}. Up to three cells
+     * a side, nearest along the side first; then all by distance from the start, x-sides ahead on a tie.
+     */
+    private static List<Object[]> sideOptions(int[] start, int minX, int minZ, int maxX, int maxZ) {
+        int y = start[1];
+        List<Object[]> options = new ArrayList<>();
+        if (start[0] < minX) {
+            addSide(options, minX - 1, true, minZ, maxZ, start[2], y, false, BlockFace.EAST);
+        }
+        if (start[0] > maxX) {
+            addSide(options, maxX + 1, true, minZ, maxZ, start[2], y, false, BlockFace.WEST);
+        }
+        if (start[2] < minZ) {
+            addSide(options, minZ - 1, false, minX, maxX, start[0], y, true, BlockFace.SOUTH);
+        }
+        if (start[2] > maxZ) {
+            addSide(options, maxZ + 1, false, minX, maxX, start[0], y, true, BlockFace.NORTH);
+        }
+        options.sort(java.util.Comparator.comparingInt(o -> {
+            int[] c = (int[]) o[0];
+            return Math.abs(c[0] - start[0]) + Math.abs(c[2] - start[2]);
+        }));
+        return options;
     }
 
     /** Cells along one side of a footprint, nearest the start first (up to three per side). */
@@ -1862,10 +1947,14 @@ public final class PlacementService {
         if (target == null) {
             session.ghost.clearRun();
             session.ghost.clearBoard();
+            fit(session, Spot.Fit.NONE);
             bar(player, session, "§6⚒ §7Look at a belt to cut a " + session.label + " into it");
             return;
         }
         int[] cell = pieceCell(world, target);
+        // a piece stands on the ground block under its belt cell, as its suggested spot does
+        fit(session, session.spot == null ? Spot.Fit.NONE
+                : session.spot.fit(cell[1] - 1, cell[0], cell[2], cell[0], cell[2], 0));
         String problem = logistics.pieceProblem(session.host, world, cell[0], cell[1], cell[2]);
         session.ghost.cursor(world, cell[0], cell[1], cell[2], problem == null);
         List<BuildCosts.Line> bill = structures.buildCost(session.host, session.type);
@@ -1964,6 +2053,17 @@ public final class PlacementService {
                 continue;
             }
             session.veiled = false;
+            // the suggested spot is drawn here, not with the hologram: it stays while the player looks away or up
+            Spot spot = suggest.apply(player, session.part);
+            if (!java.util.Objects.equals(spot, session.spot)) {
+                session.spot = spot;
+                session.spotFit = Spot.Fit.NONE;
+            }
+            if (spot == null) {
+                session.ghost.clearSuggest();
+            } else {
+                session.ghost.suggest(player.getWorld(), spot);
+            }
             switch (session.kind) {
                 case BELTS -> renderBelts(player, session);
                 case PIECE -> renderPiece(player, session);
@@ -1973,6 +2073,35 @@ public final class PlacementService {
         }
     }
 
+    /** How the hologram sits in the suggested frame: the frame recolours, and it chimes once on the way in. */
+    private static void fit(Session session, Spot.Fit fit) {
+        session.ghost.suggestState(fit);
+        if (fit == Spot.Fit.MATCH && session.spotFit != Spot.Fit.MATCH) {
+            session.ghost.suggestPop();
+        }
+        session.spotFit = fit;
+    }
+
+    /**
+     * Would a part's chute come out against something (another building, a wall, the edge of the land)? A quarry
+     * or Mill built that tight delivers nothing and no belt can start at it, and placing never checks the chute:
+     * the board warns, the build still goes ahead.
+     */
+    private boolean chuteBlocked(IslandHost host, World world, int ax, int ay, int az, int rot, int[] portLocal) {
+        int[] r = StateRotator.rotateXZ(portLocal[0], portLocal[2], rot);
+        int x = ax + r[0];
+        int y = ay + portLocal[1];
+        int z = az + r[1];
+        if (logistics.isBelt(world, x, y, z)) {
+            return false; // a belt already waits there
+        }
+        PlacedStructure there = structures.atColumn(world, x, z);
+        if (there != null && there.type().router()) {
+            return false; // a belt piece on the port takes straight from the chute
+        }
+        return logistics.cellProblem(host, world, x, y, z, false) != null;
+    }
+
     private void renderGhost(Player player, Session session) {
         Block looked = player.getTargetBlockExact(24);
         if (looked != null && (session.kind == Kind.STRUCTURE || session.kind == Kind.QUARRY)) {
@@ -1980,6 +2109,7 @@ public final class PlacementService {
             if (mine != null && mine.host().equals(session.host)) {
                 session.ghost.clearStructure();
                 session.ghost.clearBoard();
+                fit(session, Spot.Fit.NONE);
                 bar(player, session, "§7Your §f" + mine.label() + " §8· §fright-click §7opens it");
                 return;
             }
@@ -1988,6 +2118,7 @@ public final class PlacementService {
         if (ground == null) {
             session.ghost.clearStructure();
             session.ghost.clearBoard();
+            fit(session, Spot.Fit.NONE);
             bar(player, session, "§6⚒ §e" + session.label + " §8· §7look at the ground §8· §fsneak + scroll §7other part");
             return;
         }
@@ -1998,6 +2129,9 @@ public final class PlacementService {
         int ax = anchor[0];
         int ay = ground.getY();
         int az = anchor[1];
+        int[] fp = session.template.rotatedFootprint(rot);
+        fit(session, session.spot == null ? Spot.Fit.NONE
+                : session.spot.fit(ay, ax + fp[0], az + fp[1], ax + fp[2], az + fp[3], rot));
         StructureService.Validation validation = structures.validate(session.host, session.template, world, ax, ay, az,
                 rot, logistics::isBelt);
         IslandHost here = hosts.at(ground.getLocation());
@@ -2011,12 +2145,12 @@ public final class PlacementService {
         boolean fits = validation.ok() && onIsland;
         boolean ok = fits && blocked == null && missing == null;
         int[] port = session.type != null && session.type.hasOutput() ? StructureService.portLocal(session.template) : null;
+        session.chuteBlocked = port != null && chuteBlocked(session.host, world, ax, ay, az, rot, port);
         if (session.kind == Kind.QUARRY && quarries != null) {
             ItemStack next = quarries.find(player);
             session.ghost.quarry(next == null ? null : quarries.type(next), next == null ? 1 : quarries.level(next));
         }
         session.ghost.structure(session.template, world, ax, ay, az, rot, ok, port);
-        int[] fp = session.template.rotatedFootprint(rot);
         showBoard(player, session, world, ay + 1, ax + fp[0], az + fp[1], ax + fp[2] + 1, az + fp[3] + 1, bill);
         if (!fits && session.clock % 2 == 0) {
             int shown = 0;
