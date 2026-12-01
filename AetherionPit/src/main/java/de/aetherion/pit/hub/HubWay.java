@@ -96,6 +96,11 @@ public final class HubWay implements Listener {
         }
         if (route.size() >= 2) {
             Bukkit.getPluginManager().registerEvents(this, plugin);
+            plugin.getLogger().info(String.format(java.util.Locale.ROOT,
+                    "Way to the moon gate: %d points, %.0f blocks; newcomers get the arrows and the bar.",
+                    route.size(), cumulative[route.size() - 1]));
+        } else {
+            plugin.getLogger().info("Way to the moon gate: no moon gate or no guide-path, newcomers get no arrows.");
         }
     }
 

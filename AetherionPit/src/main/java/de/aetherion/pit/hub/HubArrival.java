@@ -98,6 +98,7 @@ public final class HubArrival implements Listener, PluginMessageListener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         try {
             Bukkit.getMessenger().registerIncomingPluginChannel(plugin, CHANNEL, this);
+            plugin.getLogger().info("Arrival: the resource pack first (" + CHANNEL + "), then the language, then the welcome.");
         } catch (RuntimeException ex) {
             plugin.getLogger().warning("Arrival: could not listen on " + CHANNEL + " (" + ex.getMessage()
                     + "); the welcome waits for the first step instead.");
