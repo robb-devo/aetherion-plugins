@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -93,6 +93,8 @@ missing optional config sections (refresh interval, date and time format, time o
 the restart two proxy java processes ran in the proxy folder; the restart stopped both and started one. No probe
 (hub-only round). Backup `backups/hubpolish-20261201-0421`; rollback
 `staging/hubpolish-20261201-0421/rollback.sh --hub | --pack | --proxy` (the scripts: branch `claude/hub-polish-deploy`).
+
+**Morningbell round 4, 2026-12-01 05:07-05:16 CET (`main` `f4b3a776`, section "Morningbell round 4"):** the served pack `230f9cad` (was `5c9c1ca5`: + world props, `turtle_scute` 8401..8440), AetherMobs `084f2bbd` on the six mmo backends (was `2b6eebe4`), Tutorial `c68e8f33` on mmo-t and mmo-r (was `173bfb75`), the regenerated island world on mmo-t (117 marks, 145 props in `decor.json`). Live probe (`probe6.mjs live`) 35/35. Rollback `staging/round4-20261201-0506/rollback.sh --server <alias> | --pack | --all`.
 
 **Morningbell round 3, 2026-12-01 03:04-03:13 CET (`main` `1d0e7a26`, section "Morningbell round 3"):** Items
 `79c07f28` and Quests `146599c4` on the six mmo backends (were `118ff5f9` / `1c711d95`), Tutorial `173bfb75` on mmo-t
