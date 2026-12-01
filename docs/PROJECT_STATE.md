@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -1777,3 +1777,41 @@ mainland's horse three minutes after landing). Branch `claude/morningbell-round3
   anvil, Aetherlex, the four drills and Old Clanger with real inputs (all green: drills 78 s / 15 s / 18 s / 3 s for
   a bot, boss 96 s); `round3b.js` plays Wren at the new fold, the iron that stays in the wall, a hidden chest
   (green; the bot's own view shows the cancelled ore as air, the server keeps it).
+
+## Hub polish: a smooth sky and a guided first minute (2026-12-01, cloud session)
+
+Robb's ask: the hub should feel like no other hub, newcomers really well guided, the ship and above all the dragon
+smoother without costing performance. Hub and proxy only; the world is not touched.
+
+- **Smooth motion**: the client glides between the server's updates over a longer window than the gap between them
+  (dragon updates every 4 ticks, glides over 8; the ship 10 / 15, its wings 4 / 6; the gate's runes glide 14; the
+  lanterns 52), so a late packet no longer stops a part for a frame, with fewer packets than before. The dragon is a
+  chain of 25 shorter links that bend at the joints instead of boxes with kinks, banks into its turns (at most 28°),
+  and its sway dies down smoothly towards both ends of a flight.
+- **The dragon greets newcomers** (`HubEvents.greet`, `/pit event greet`): a second after a newcomer's welcome it comes
+  out of a ring behind the spawn, flies twelve blocks over the plaza, through the great arch, down the shrine bridge
+  and into the moon gate (the ring opens before the head, the body shrinks into the gate). Flown low and never
+  lifted, so it was measured against the island at a desk: `tools/skyisle/scan_axis.py` (the live island's columns and
+  the room over the path, scan of 2026-12-01 beside it) and `flightplan.py` (no block within the body's reach, 31
+  blocks from the ship's lap). When another dragon is in the air it waits up to half a minute for its turn.
+  `events.greeting: false` switches it off, `events.greeting-way` replaces the way when the island is rebuilt.
+- **Arrival in order** (`HubArrival`): the resource pack first, then the language question (only for somebody who
+  never answered it), then the welcome. Before, the welcome came two seconds after the join and the language menu half
+  a second later, whatever the client was doing: a first-time player still had the pack's question or its loading
+  screen up, missed the title, and the menu could take the place of the pack's question. The proxy now tells the
+  backend a player stands on how far the pack is (AetherionProxy `PackStatus`, plugin channel `aetherion:pack`, one
+  word: offered, accepted, downloaded, loaded, declined, failed; the last word again on every server switch). Without
+  a word (older proxy, lost word) the first look round or step counts; nobody waits longer than three minutes, and
+  whoever may still face the pack's question then gets the welcome without the menu. Core's own language menu is held
+  back until then and opened from Pit.
+- **Arrows to the moon gate** (`HubWay`, replaces the wisp): newcomers get the network's own way-finding as on
+  Morningbell, Core `GroundArrows` painted a few steps ahead along `guide-path` (only they see them; none when more
+  than 24 blocks off the way or within 6 blocks of the gate) and a bar at the top (Core `HudTop` PROGRESS with the
+  quest frame): "Walk into the moon gate", an arrow that leads round the bends, the metres. It steps aside in the gate
+  and goes when the player leaves the hub.
+- **The tab list like on the game servers**: Pit answers `%aetherion_tab_sort%` (rank letter, then 999 minus the
+  level, from the shared badge), and the hub's TAB sorts by it and shows `%aetherion_tab_prefix%` for every group
+  (`tools/skyisle/patch_hub_tab.py`). Before, the hub's list showed no badges and sorted only admin before the rest.
+- Staff: `/pit welcome` gives yourself a newcomer's whole welcome (title, card, arrows and bar, the dragon),
+  `/pit hubtest <player> welcome` from the console.
+- Not live yet; the deploy (hub jar and TAB, proxy jar) is logged under "Live plugin builds" once done.
