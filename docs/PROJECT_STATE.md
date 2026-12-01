@@ -81,6 +81,13 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 
 ## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
 
+**Morningbell round 3, 2026-12-01 03:04-03:13 CET (`main` `1d0e7a26`, section "Morningbell round 3"):** Items
+`79c07f28` and Quests `146599c4` on the six mmo backends (were `118ff5f9` / `1c711d95`), Tutorial `173bfb75` on mmo-t
+and mmo-r (was `9f3b50d8`), the regenerated island world on mmo-t (109 marks, 16 props in `decor.json`, six hidden
+chests seeded). No Core, pack, hub or config change. Every server was empty for a minute first. Live probe
+(`probe6.mjs live QaTut01 --fresh`): 36 checks, 0 failures. Backup `backups/round3-20261201-0303` (old jars, old
+mmo-t world); rollback `staging/round3-20261201-0303/rollback.sh --server <alias> | --all`.
+
 **Morningbell look, complete, 2026-12-01 01:07-01:08 CET (`main` `fc1ba93`, PR #217, section "Morningbell look:
 library builds"):** the regenerated island world on mmo-t (98 marks, 62 props in `decor.json`; the 11 "Tile entity
 outside of the chunk" warnings are gone) and Tutorial `9f3b50d8` on mmo-t (was `27833c61`) and mmo-r (was
