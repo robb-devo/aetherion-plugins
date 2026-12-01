@@ -22,6 +22,8 @@ pack_url() {
   [ -n "$f" ] && grep -E '^url=' "$f" | head -1 | cut -d= -f2- | sed 's/\\//g' | tr -d '\r'
 }
 sha1_of() { sha1sum < "$1" | cut -c1-40; }
+# the sha1 of the served zip the PC built served.zip from (live.sha1): a swap only over exactly that zip
+live_sha1() { [ -s "$ST/live.sha1" ] && head -1 "$ST/live.sha1" | tr -d '\r\n ' | tr 'A-F' 'a-f' | cut -c1-40; }
 url_sha1() { curl -sfL -m 40 "$1" 2>/dev/null | sha1sum | cut -c1-40; }
 
 # every java process whose working directory is $1

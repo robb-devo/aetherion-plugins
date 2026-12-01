@@ -7,6 +7,7 @@
 #          data pack (hub_music.zip into <world>/datapacks: Hall of Realms is the music of the hub's biomes).
 #   pack:  the served pack built on the PC from the live one (served.zip: the music file and its event); swapped only
 #          when the hub came up right. pack.path names the served zip; the proxy's url must serve exactly that file.
+#          live.sha1 is the sha1 of the zip the PC built from: no swap over any other (another thread's swap stays).
 #   proxy: AetherionProxy (tells the backend a player stands on how far their resource pack is: aetherion:pack).
 # The hub restarts once it has been empty for a minute (players still there after HUB_WAIT minutes: ae-stop's
 # countdown). The proxy restarts only when the whole network has been empty for a minute; otherwise its jar stays
@@ -99,8 +100,13 @@ if [ "$DO_HUB" = 1 ]; then
   elif [ -z "$U" ]; then
     echo "!! pack: no url in the proxy's pack.properties"; fail=1
   else
-    us=$(url_sha1 "$U"); fs=$(sha1_of "$PACK")
+    us=$(url_sha1 "$U"); fs=$(sha1_of "$PACK"); ls=$(live_sha1)
     [ "$us" = "$fs" ] || { echo "!! pack: the url serves ${us:0:8}, pack.path holds ${fs:0:8} - not the served file"; fail=1; }
+    if [ "${#ls}" != 40 ]; then
+      echo "!! pack: live.sha1 (the served zip the PC built from) is missing"; fail=1
+    elif [ "$ls" != "$fs" ]; then
+      echo "!! pack: the served zip is ${fs:0:8}, the PC built from ${ls:0:8} - swapped since? build again"; fail=1
+    fi
     python3 "$ST/pack_check.py" "$PACK" "$ST/served.zip" > "$ST/pack-check.txt" 2>&1 \
       || { echo "!! served pack:"; cat "$ST/pack-check.txt"; fail=1; }
   fi
@@ -230,6 +236,11 @@ fi
 pack_go() {
   local t want got i
   echo "=== pack swap $(date +%T)"
+  # another thread may have swapped the pack while the hub restarted: never put an older build over theirs
+  if [ "$(sha1_of "$PACK")" != "$(live_sha1)" ]; then
+    echo "!! the served zip changed since the PC built from it (another swap?) - not swapped"
+    PACK_RESULT="NOT SWAPPED (the served zip changed since the build)"; return 1
+  fi
   mkdir -p "$BK/pack"
   cp -p "$PACK" "$BK/pack/" || { echo "!! no backup of the served pack - not swapped"; PACK_RESULT="NOT SWAPPED (no backup)"; return 1; }
   t="$PACK.hubpolish-tmp"
