@@ -87,7 +87,8 @@ for the resource pack and the language (`HubArrival`, with the proxy's `aetherio
 - `flightplan.py <scan.txt> [--picture out.png]` flies the greeting way at a desk: through the arch, along the bridge,
   into the gate, and away from the sky ship's lap. Its way, sway and sizes mirror `HubEvents.Dragon`; change them
   together.
-- `patch_hub_tab.py <hub plugins/TAB folder> --check | --apply`: the hub's TAB sorted like the game servers
+- `patch_hub_config.py <hub plugins folder> --check | --apply`: the hub's TAB sorted like the game servers
   (`PLACEHOLDER_A_TO_Z:%aetherion_tab_sort%` instead of `GROUPS:admin,default`) and the badges in the tab list and
-  over the heads (`%aetherion_tab_prefix%` for `_DEFAULT_`, `default` and `admin`, as on mmo-r). Single-line edits,
-  keeps owner and mode, a second run changes nothing.
+  over the heads (`%aetherion_tab_prefix%` for `_DEFAULT_`, `default` and `admin`, as on mmo-r); Core's
+  `network.language-picker: false`, so that Core no longer opens the language menu by itself 50 ticks after the join
+  and `HubArrival` asks once the pack is in. Single-line edits, keeps owner and mode, a second run changes nothing.

@@ -1801,9 +1801,9 @@ smoother without costing performance. Hub and proxy only; the world is not touch
   screen up, missed the title, and the menu could take the place of the pack's question. The proxy now tells the
   backend a player stands on how far the pack is (AetherionProxy `PackStatus`, plugin channel `aetherion:pack`, one
   word: offered, accepted, downloaded, loaded, declined, failed; the last word again on every server switch). Without
-  a word (older proxy, lost word) the first look round or step counts; nobody waits longer than three minutes, and
-  whoever may still face the pack's question then gets the welcome without the menu. Core's own language menu is held
-  back until then and opened from Pit.
+  a word (older proxy, lost word) the first look round counts; nobody waits longer than three minutes, and whoever may
+  still face the pack's question then gets the welcome without the menu. Core no longer asks by itself on the hub
+  (`network.language-picker: false` in the hub's Core config); Pit opens the menu once the pack is in.
 - **Arrows to the moon gate** (`HubWay`, replaces the wisp): newcomers get the network's own way-finding as on
   Morningbell, Core `GroundArrows` painted a few steps ahead along `guide-path` (only they see them; none when more
   than 24 blocks off the way or within 6 blocks of the gate) and a bar at the top (Core `HudTop` PROGRESS with the
@@ -1811,7 +1811,8 @@ smoother without costing performance. Hub and proxy only; the world is not touch
   and goes when the player leaves the hub.
 - **The tab list like on the game servers**: Pit answers `%aetherion_tab_sort%` (rank letter, then 999 minus the
   level, from the shared badge), and the hub's TAB sorts by it and shows `%aetherion_tab_prefix%` for every group
-  (`tools/skyisle/patch_hub_tab.py`). Before, the hub's list showed no badges and sorted only admin before the rest.
+  (`tools/skyisle/patch_hub_config.py`). Before, the hub's list showed no badges and sorted only admin before the
+  rest.
 - Staff: `/pit welcome` gives yourself a newcomer's whole welcome (title, card, arrows and bar, the dragon),
   `/pit hubtest <player> welcome` from the console.
 - Not live yet; the deploy (hub jar and TAB, proxy jar) is logged under "Live plugin builds" once done.
