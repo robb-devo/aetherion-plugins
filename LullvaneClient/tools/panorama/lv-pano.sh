@@ -87,7 +87,9 @@ cube() {  # cube NAME x y z yaw0: warm every direction once, then take the six f
   for k in 0 1 2 3 4 5; do look "$x" "$y" "$z" "${yaws[$k]}" "${pitches[$k]}"; sleep 5; snap "${n}_${k}"; done
 }
 
-# ---- checks
+# ---- checks (and a way out: whatever ends this script - done, error, a dropped ssh - stops the copy and the client)
+trap 'cleanup' EXIT
+trap 'exit 1' HUP INT TERM
 [ -d "$H/world" ] || { say "FAILED: live hub not found"; exit 1; }
 [ -f "$LIB/classpath.txt" ] && [ -f "$LIB/launch.json" ] || { say "FAILED: client files missing in $LIB"; exit 1; }
 command -v Xvfb >/dev/null && command -v xdotool >/dev/null || { say "FAILED: Xvfb/xdotool missing"; exit 1; }
