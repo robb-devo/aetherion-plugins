@@ -790,16 +790,18 @@ public final class DockService implements Listener, LogisticsService.Export {
             return false;
         }
         if (!contract.full()) {
-            player.sendMessage("§7That contract isn't full yet.");
+            player.sendMessage(t(player, "§7That contract isn't full yet.", "§7Dieser Auftrag ist noch nicht voll."));
             return false;
         }
         PlacedStructure dock = dock(host);
         if (dock == null || dock.building()) {
-            player.sendMessage("§7Build a Dock first: the airship ties up there.");
+            player.sendMessage(t(player, "§7Build a Dock first: the airship ties up there.",
+                    "§7Bau zuerst ein Dock: Dort legt das Luftschiff an."));
             return false;
         }
         if (flying.contains(host.id())) {
-            player.sendMessage("§7The airship is still out. A moment.");
+            player.sendMessage(t(player, "§7The airship is still out. A moment.",
+                    "§7Das Luftschiff ist noch unterwegs. Einen Moment."));
             return false;
         }
         State state = state(host.id());
@@ -853,15 +855,18 @@ public final class DockService implements Listener, LogisticsService.Export {
             structures.milestone(host, "stage_" + state.stage);
         }
         List<String> rewards = new ArrayList<>();
-        rewards.add(toGuild ? "§6+" + GuildFormat.compact(contract.coins()) + " coins to the guild bank"
-                : "§6+" + GuildFormat.compact(contract.coins()) + " coins");
+        rewards.add("§6+" + GuildFormat.compact(contract.coins()) + (toGuild
+                ? t(player, " coins to the guild bank", " Coins für die Gildenbank") : t(player, " coins", " Coins")));
         rewards.add("§b+" + contract.marks() + " Dock Marks");
         if (extra != null) {
             rewards.add(extra);
         }
-        String next = prize != null ? prize.line() : "§8for " + contract.client() + " · the airship is on its way";
-        if (!IslandUi.toast(player, contract.title() + " shipped", String.join("§7, ", rewards), next)) {
-            player.sendMessage("§a✦ " + contract.title() + " shipped §8(" + contract.client() + ")§a: " + String.join("§7, ", rewards));
+        String next = prize != null ? prize.line() : t(player, "§8for " + contract.client() + " · the airship is on its way",
+                "§8für " + contract.client() + " · das Luftschiff ist unterwegs");
+        // the contract's title is a name (as on the Dock board); only the word around it is the player's language
+        String shipped = contract.title() + t(player, " shipped", " verschifft");
+        if (!IslandUi.toast(player, shipped, String.join("§7, ", rewards), next)) {
+            player.sendMessage("§a✦ " + shipped + " §8(" + contract.client() + ")§a: " + String.join("§7, ", rewards));
             if (prize != null && prize.rarity().ordinal() < Rarity.RARE.ordinal()) {
                 player.sendMessage(prize.line());
             }
@@ -887,7 +892,7 @@ public final class DockService implements Listener, LogisticsService.Export {
         if (extra == null || extra.isBlank()) {
             return null;
         }
-        Paid paid = items(extra);
+        Paid paid = items(player, extra);
         if (paid == null || paid.items().isEmpty()) {
             return null;
         }
@@ -914,7 +919,8 @@ public final class DockService implements Listener, LogisticsService.Export {
     private record Paid(List<ItemStack> items, String line, QuarryType kit) {
     }
 
-    private Paid items(String extra) {
+    /** What {@code extra} pays, with its reward line in the player's language. */
+    private Paid items(Player player, String extra) {
         int colon = extra.indexOf(':');
         String kind = colon < 0 ? extra : extra.substring(0, colon);
         String value = colon < 0 ? "" : extra.substring(colon + 1);
@@ -932,7 +938,7 @@ public final class DockService implements Listener, LogisticsService.Export {
                 }
                 goods.setAmount(QUARRY_KIT_GOODS);
                 return new Paid(List.of(core, goods), "§d+1 Quarry Core§7, §a+" + QUARRY_KIT_GOODS + " Compressed "
-                        + type.productName() + " §8(= your " + type.display() + ")", type);
+                        + type.productName() + " §8(= " + t(player, "your ", "dein ") + type.display() + ")", type);
             }
             case "quarry" -> {
                 QuarryType type = quarryType(value);
@@ -982,7 +988,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             return;
         }
         for (String extra : new ArrayList<>(state.owed)) {
-            Paid paid = items(extra);
+            Paid paid = items(player, extra);
             if (paid == null) {
                 state.owed.remove(extra);
                 dirty = true;
@@ -1001,7 +1007,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             dirty = true;
             if (!IslandUi.toast(player, t(player, "From the broker", "Vom Makler"), paid.line(),
                     t(player, "§8It waited for room in your bag", "§8Es hat auf Platz in deiner Tasche gewartet"))) {
-                player.sendMessage("§7From the broker: " + paid.line());
+                player.sendMessage(t(player, "§7From the broker: ", "§7Vom Makler: ") + paid.line());
             }
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.7f, 1.1f);
         }
@@ -1058,17 +1064,20 @@ public final class DockService implements Listener, LogisticsService.Export {
 
     /** The stage-up beat: a big screen card (or title + chat) with what it opened, then the isle hand's line. */
     private void stageBeat(Player player, IslandHost host, int stage) {
+        boolean german = de.aetherion.core.exile.Say.german(player);
         String hubName = de.aetherion.guilds.logistics.LogisticsService.hubName(Stages.hubLevel(stage));
-        List<String> perks = Stages.perks(stage);
+        List<String> perks = Stages.perks(stage, german);
         // the Hub only changes its name from stage 2 on ("Your Hub is the Hub now" said nothing at stage 1)
-        String footer = Stages.hubLevel(stage) > 1 ? "§7Your Hub is the §f" + hubName + " §7now."
-                : "§7Your next order hangs at the Dock.";
-        boolean card = IslandUi.big(player, "Island stage " + Stages.clamp(stage), stripColor(Stages.name(stage)),
+        String footer = Stages.hubLevel(stage) > 1
+                ? t(player, "§7Your Hub is the §f" + hubName + " §7now.", "§7Dein Hub heißt jetzt §f" + hubName + "§7.")
+                : t(player, "§7Your next order hangs at the Dock.", "§7Dein nächster Auftrag hängt am Dock.");
+        String header = t(player, "Island stage ", "Inselstufe ") + Stages.clamp(stage);
+        boolean card = IslandUi.big(player, header, stripColor(Stages.name(stage)),
                 perks, stageIcons(perks.size()), footer, "§6",
-                "§6✦ §e" + Stages.label(stage) + " §8· §7" + stripColor(perks.isEmpty() ? "" : perks.get(0)));
+                "§6✦ §e" + Stages.label(stage, german) + " §8· §7" + stripColor(perks.isEmpty() ? "" : perks.get(0)));
         if (!card) {
             // a title is drawn four times as large: the stage's name only, its number below, the perks in the chat
-            player.sendTitle("§6✦ " + Stages.name(stage), "§7Island stage " + Stages.clamp(stage), 10, 70, 20);
+            player.sendTitle("§6✦ " + Stages.name(stage), "§7" + header, 10, 70, 20);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -1078,8 +1087,9 @@ public final class DockService implements Listener, LogisticsService.Export {
             }
         }, 10L);
         if (!card) {
-            player.sendMessage("§6✦ " + Stages.label(stage) + "§7" + (Stages.hubLevel(stage) > 1
-                    ? ". Your Hub is the §f" + hubName + " §7now:" : ":"));
+            player.sendMessage("§6✦ " + Stages.label(stage, german) + "§7" + (Stages.hubLevel(stage) > 1
+                    ? t(player, ". Your Hub is the §f" + hubName + " §7now:", ". Dein Hub heißt jetzt §f" + hubName + "§7:")
+                    : ":"));
             for (String perk : perks) {
                 player.sendMessage(" §8• " + perk);
             }
@@ -1091,17 +1101,29 @@ public final class DockService implements Listener, LogisticsService.Export {
             de.aetherion.core.api.Vfx.puff(top, Particle.TOTEM_OF_UNDYING, 60, Math.max(1.0, 1.0), null);
             de.aetherion.core.api.Vfx.puff(top.clone().add(0, 1.5, 0), Particle.END_ROD, 24, Math.max(0.8, 0.8), null);
         }
+        // one page of his bubble per line (three rows at most, in English and in German)
         List<String> lines = switch (stage) {
-            case 1 -> List.of("There she goes! Your quarry calms down now, but it keeps digging while you're away.",
-                    "The broker paid in parts: a Quarry Core and eight Compressed goods. Craft your second quarry in the recipe book.");
-            case 2 -> List.of("The Foreman's Hall! The Forge presses 128 Compressed into one Compacted. Put it behind a Mill.",
-                    "And the Sorter: it picks one good off a belt and sends it its own way.");
-            case 3 -> List.of("The Grand Hub. Every Mill and Forge runs twice as fast, and your island can grow: Hub, Land.");
+            case 1 -> List.of(t(player, "There she goes! Your quarry keeps digging while you're away.",
+                            "Da fliegt es! Dein Steinbruch gräbt weiter, auch wenn du weg bist."),
+                    t(player, "The broker paid in parts: a Quarry Core and eight Compressed goods.",
+                            "Der Makler hat in Teilen bezahlt: ein Quarry Core und acht Compressed-Blöcke."),
+                    // he puts it together from the parts in the bag (IslandGuide), the recipe book is the other way
+                    t(player, "I can put your second quarry together. Or build it yourself in your recipe book.",
+                            "Deinen zweiten Steinbruch kann ich dir zusammenbauen. Oder bau ihn selbst in deinem Rezeptbuch."));
+            case 2 -> List.of(t(player, "The Foreman's Hall!", "Die Foreman's Hall!"),
+                    t(player, "The Forge presses 128 Compressed into one Compacted. Put it behind a Mill.",
+                            "Die Forge presst 128 Compressed zu einem Compacted. Stell sie hinter eine Mühle."),
+                    t(player, "And the Sorter: it picks one good off a belt and sends it its own way.",
+                            "Und der Sorter: Er nimmt eine Ware vom Band und schickt sie auf ihren eigenen Weg."));
+            case 3 -> List.of(t(player, "The Grand Hub.", "Der Grand Hub."),
+                    t(player, "Every Mill and Forge runs twice as fast, and your island can grow: Hub, Land.",
+                            "Jede Mühle und Forge läuft doppelt so schnell, und deine Insel kann wachsen: Hub, Land."));
             default -> List.of();
         };
         if (stage == 1 && guildLink != null && !guildLink.member(host.id())) {
             List<String> more = new ArrayList<>(lines);
-            more.add("Guilds take goods like yours too. Anyone with an island may join one: ask around.");
+            more.add(t(player, "Guilds take goods like yours too. Anyone with an island may join one: ask around.",
+                    "Gilden nehmen auch Waren wie deine. Wer eine Insel hat, darf einer beitreten: Hör dich um."));
             lines = more;
         }
         if (!lines.isEmpty()) {

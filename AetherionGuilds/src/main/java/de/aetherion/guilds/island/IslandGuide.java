@@ -230,6 +230,8 @@ public final class IslandGuide implements Listener {
         boolean offered;
         /** A moment that is playing has the floor until then (the Hub going up, the first ship): he holds his tongue. */
         long quietUntil;
+        /** The step whose lines the owner has in his paged bubble and has not read to the end yet (null = none). */
+        Step reading;
         /** His own skin was not signed yet when he was put up: he is put up again once it is. */
         boolean skinPending;
 
@@ -823,8 +825,7 @@ public final class IslandGuide implements Listener {
     public void resume(Player player) {
         PersonalIsland island = personal.byOwner(player.getUniqueId());
         if (!available() || !eligible(island)) {
-            player.sendMessage("§7" + name() + " only works starter islands (and needs FancyNpcs on the server).");
-            return;
+            return; // no isle hand on this server or island: nothing to say (never a plugin message)
         }
         IslandHost host = IslandHost.personal(island.ownerId());
         if (!host.equals(hosts.at(player.getLocation()))) {
@@ -844,7 +845,9 @@ public final class IslandGuide implements Listener {
         }
         Hand hand = ensureHand(island);
         if (hand == null) {
-            player.sendMessage("§7" + name() + " is on his way… try again in a second.");
+            // he isn't standing yet: a quiet card at the top, never a line in chat
+            IslandUi.note(player, "…", t(player, name() + " is on his way", name() + " ist unterwegs"),
+                    List.of(t(player, "§7Try again in a moment", "§7Versuch es gleich noch einmal")), null);
             return;
         }
         state.briefed = null; // asked for him by name: he explains the step again
@@ -1003,6 +1006,15 @@ public final class IslandGuide implements Listener {
                 return;
             }
             if (talk.hasReplies(player, hand.speakerId)) {
+                if (hand.waiting != null && hand.owner.equals(player.getUniqueId())) {
+                    // old choices are up, but he has something new to say (a task done further away): that comes first
+                    talk.end(player);
+                    Runnable then = hand.waiting;
+                    hand.waiting = null;
+                    hand.offered = true;
+                    then.run();
+                    return;
+                }
                 talk.pulse(player);
                 return;
             }
@@ -1089,10 +1101,14 @@ public final class IslandGuide implements Listener {
 
     /**
      * A step was just reached: he reacts. Standing by him, the owner hears it at once (after {@code delay} ticks, so
-     * the moment before has room); further away it waits, marked over his head, until they come over.
+     * the moment before has room); further away it waits, marked over his head, until they come over. Lines of his
+     * still being read, or a big card, come first: he waits until they are done (three minutes at most, see
+     * {@link IslandUi#whenFree}) instead of talking over them.
      */
     private void react(Player owner, Hand hand, Step step, long delay) {
-        Runnable go = () -> {
+        boolean[] waited = {false};
+        Runnable[] go = new Runnable[1];
+        go[0] = () -> {
             if (!owner.isOnline()) {
                 return;
             }
@@ -1100,25 +1116,33 @@ public final class IslandGuide implements Listener {
             if (state.step != step || !needsTalk(state)) {
                 return;
             }
-            TalkAccess talk = AetherServices.talk();
-            if (talk != null && talk.bubbles(owner) && !inView(owner, hand, talk)) {
-                ring(owner, hand, () -> brief(owner, hand, true));
+            if (!waited[0] && (IslandUi.pagingBusy(owner) || IslandUi.cardUp(owner))) {
+                // his last words, or a big card, are still being read: the reaction comes after them
+                waited[0] = true;
+                hand.offered = true; // the floor is his meanwhile: walking up to him doesn't start the step over it
+                IslandUi.whenFree(plugin, owner, 10L, go[0]);
                 return;
             }
+            TalkAccess talk = AetherServices.talk();
             if (talk != null && talk.talkingWith(owner, hand.speakerId)) {
-                talk.end(owner); // what he was saying about the step before is done: his reaction takes its place
+                talk.end(owner); // only his old replies or a read last line are left: his reaction takes their place
             }
             chats.remove(owner.getUniqueId());
+            settle(hand); // he reacts from his post (the Hub may have just gone up while he was still talking)
+            if (talk != null && talk.bubbles(owner) && !inView(owner, hand, talk)) {
+                ring(owner, hand, () -> brief(owner, hand, true)); // nothing of his is left on screen: the mark shows
+                return;
+            }
             hand.offered = true;
             brief(owner, hand, true);
         };
         if (delay <= 0L) {
-            go.run();
+            go[0].run();
         } else {
             // nothing else of his cuts in before that (the owner standing right by him would otherwise be briefed
             // at once, over the moment the delay was made for)
             hand.quietUntil = System.currentTimeMillis() + delay * 50L + 500L;
-            Bukkit.getScheduler().runTaskLater(plugin, go, delay);
+            Bukkit.getScheduler().runTaskLater(plugin, go[0], delay);
         }
     }
 
@@ -1135,6 +1159,29 @@ public final class IslandGuide implements Listener {
         }
         hand.rang = now;
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.6f, 1.5f);
+    }
+
+    /**
+     * The owner's bubble closed before they read his lines to the end (they walked off, left the island or the
+     * game). If those lines explained the step they are still on, the step counts as not explained: the gold mark
+     * and "Talk to him" come back, and he explains it again once they are by him (his whole welcome, too).
+     */
+    private void cutShort(Hand hand) {
+        Step was = hand.reading;
+        hand.reading = null;
+        State state = states.get(hand.owner);
+        if (was == null || state == null || state.step != was) {
+            return;
+        }
+        if (was == Step.WELCOME) {
+            state.welcomeSpoken = false;
+        } else if (state.briefed == was) {
+            state.briefed = null;
+            dirty = true;
+        } else {
+            return;
+        }
+        hand.offered = false;
     }
 
     /** The owner clicks him again while a task is open: the task in one line, its part back in the tool, the ways out. */
@@ -1165,10 +1212,10 @@ public final class IslandGuide implements Listener {
     /** The current step's part back into the Build Tool (the owner put it away, rejoined, or switched to something else). */
     private void retool(Player player, IslandHost host, State state) {
         if (state.step == Step.HUT && lessonPending(state)) {
+            // the lesson's "sneak + scroll" on the tool's bar comes from ownerSecond, once he has said his piece
             if (!placement.holdingTool(player) || placement.part(player) == null) {
                 placement.openToolQuiet(player, host, PlacementService.Part.BELT);
             }
-            placement.coach(player, coach(player));
             return;
         }
         PlacementService.Part want = switch (state.step) {
@@ -1217,10 +1264,9 @@ public final class IslandGuide implements Listener {
             state.step = Step.HUB;
             advance(host, state);
             if (state.step == Step.DONE) {
-                speak(player, hand, List.of(t(player,
-                                "Oi! I'm " + name() + ". Hub, quarry, Mill, the lot: you don't need me. Nice work.",
-                                "Moin! Ich bin " + name() + ". Hub, Steinbruch, Mühle, alles da: mich brauchst du nicht."
-                                        + " Saubere Arbeit.")),
+                speak(player, hand, List.of(t(player, "Oi! I'm " + name() + ".", "Moin! Ich bin " + name() + "."),
+                                t(player, "Hub, quarry, Mill, the lot: you don't need me. Nice work.",
+                                        "Hub, Steinbruch, Mühle, alles da: mich brauchst du nicht. Saubere Arbeit.")),
                         List.of(reply(t(player, "What's next?", "Was kommt als Nächstes?"), NamedTextColor.GREEN,
                                         () -> tip(player, hand)),
                                 reply(t(player, "Carry on", "Weiter so"), NamedTextColor.GRAY, null)));
@@ -1248,13 +1294,18 @@ public final class IslandGuide implements Listener {
                     "Bereit, wenn du es bist. Fangen wir an?")), replies);
             return;
         }
-        state.welcomeSpoken = true;
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null || !talk.bubbles(player) || !tooFar(player, hand, talk)) {
+            // spoken only once the bubble takes it: a welcome he rings for stays the whole welcome until it is said
+            state.welcomeSpoken = true;
+        }
         speak(player, hand, lines(player,
                 List.of("Oi, welcome! I'm " + name() + ", your isle hand. This isle is your factory now.",
-                        "Quarries dig, belts carry, machines press. I'll show you the loop, one step at a time."),
+                        "Quarries dig, belts carry, machines press.",
+                        "I'll show you the loop, one step at a time."),
                 List.of("Moin, willkommen! Ich bin " + name() + ", dein Inselhelfer. Diese Insel ist jetzt deine Fabrik.",
-                        "Steinbrüche graben, Bänder tragen, Maschinen pressen. Ich zeig dir den Kreislauf, Schritt für"
-                                + " Schritt.")), replies);
+                        "Steinbrüche graben, Bänder tragen, Maschinen pressen.",
+                        "Ich zeig dir den Kreislauf, Schritt für Schritt.")), replies);
     }
 
     private void startTour(Player player, Hand hand) {
@@ -1263,6 +1314,7 @@ public final class IslandGuide implements Listener {
         state.step = Step.HUB;
         state.briefed = null;
         dirty = true;
+        hand.waiting = null; // a welcome he rang for earlier is answered now
         advance(host, state);
         brief(player, hand, false);
     }
@@ -1331,9 +1383,9 @@ public final class IslandGuide implements Listener {
         }
         placement.openTool(player, host, null);
         speak(player, hand, List.of(t(player,
-                "Fair enough. Here's your Build Tool, and the bar up top shows what's next. Changed your mind? Talk to me.",
-                "Alles klar. Hier ist dein Bauwerkzeug, und die Leiste oben zeigt, was dran ist. Anders überlegt?"
-                        + " Sprich mich an.")), List.of());
+                        "Fair enough. Here's your Build Tool, and the bar up top shows what's next.",
+                        "Alles klar. Hier ist dein Bauwerkzeug, und die Leiste oben zeigt, was dran ist."),
+                t(player, "Changed your mind? Talk to me.", "Anders überlegt? Sprich mich an.")), List.of());
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -1357,13 +1409,14 @@ public final class IslandGuide implements Listener {
         placement.openTool(player, host, PlacementService.Part.HUB);
         speak(player, hand, first
                 ? lines(player,
-                List.of("That's your Build Tool. Everything on this isle is built with it, and right now it holds your Hub.",
-                        "Aim at flat ground and right-click to build. Left-click turns it. The Hub is where you run your"
-                                + " isle; nothing ever needs a belt to it."),
-                List.of("Das ist dein Bauwerkzeug (Build Tool). Alles auf dieser Insel baust du damit, gerade hält es"
-                                + " deinen Hub.",
-                        "Ziel auf ebenen Boden, Rechtsklick baut. Linksklick dreht. Am Hub steuerst du deine Insel; er braucht"
-                                + " nie ein Band."))
+                List.of("That's your Build Tool.",
+                        "Everything on this isle is built with it, and right now it holds your Hub.",
+                        "Aim at flat ground and right-click to build. Left-click turns it.",
+                        "The Hub is where you run your isle; nothing ever needs a belt to it."),
+                List.of("Das ist dein Bauwerkzeug (Build Tool).",
+                        "Alles auf dieser Insel baust du damit, gerade hält es deinen Hub.",
+                        "Ziel auf ebenen Boden, Rechtsklick baut. Linksklick dreht.",
+                        "Am Hub steuerst du deine Insel; er braucht nie ein Band."))
                 : List.of(t(player, "Your Hub: aim at flat ground and right-click. Left-click turns it.",
                 "Dein Hub: auf ebenen Boden zielen, Rechtsklick. Linksklick dreht.")), List.of());
     }
@@ -1408,22 +1461,22 @@ public final class IslandGuide implements Listener {
         }
         if (!lessonPending(state)) {
             placement.openTool(player, host, PlacementService.Part.STORAGE_HUT);
-            out.add(t(player, "Next: storage. Everything you make lands in a Storage Hut. Set it down anywhere with room"
-                            + " around it: belts will bring the goods there.",
-                    "Als Nächstes: Lager. Alles, was du herstellst, landet in einer Lagerhütte (Storage Hut). Stell sie"
-                            + " irgendwo mit Platz drumherum auf: Bänder bringen die Waren hin."));
+            out.add(t(player, "Next: storage. Everything you make lands in a Storage Hut.",
+                    "Als Nächstes: Lager. Alles, was du herstellst, landet in einer Lagerhütte (Storage Hut)."));
+            out.add(t(player, "Set it down anywhere with room around it: belts will bring the goods there.",
+                    "Stell sie irgendwo mit Platz drumherum auf: Bänder bringen die Waren hin."));
             speak(player, hand, out, List.of());
             return;
         }
         if (!placement.holdingTool(player) || placement.part(player) == null) {
             placement.openToolQuiet(player, host, PlacementService.Part.BELT);
         }
-        placement.coach(player, coach(player));
+        // the bar's "sneak + scroll" waits until these lines are read (ownerSecond puts it up)
         out.add(t(player, "Next: storage. Everything your isle makes lands in a Storage Hut.",
                 "Als Nächstes: Lager. Alles, was deine Insel herstellt, landet in einer Lagerhütte (Storage Hut)."));
-        out.add(t(player, "Your tool holds one part at a time. Hold sneak and scroll the mouse wheel: switch it to the"
-                        + " Storage Hut.",
-                "Dein Werkzeug hält immer ein Teil. Halte Schleichen und dreh das Mausrad: stell es auf Storage Hut."));
+        out.add(t(player, "Your tool holds one part at a time.", "Dein Werkzeug hält immer ein Teil."));
+        out.add(t(player, "Hold sneak and scroll the mouse wheel: switch it to the Storage Hut.",
+                "Halte Schleichen und dreh das Mausrad: stell es auf Storage Hut."));
         speak(player, hand, out, List.of(reply(t(player, "Switch it for me", "Stell es für mich um"),
                 NamedTextColor.GOLD, () -> switchForThem(player, hand))));
     }
@@ -1453,10 +1506,10 @@ public final class IslandGuide implements Listener {
         taught(player, state(hand.owner));
         placement.openTool(player, host, PlacementService.Part.STORAGE_HUT);
         speak(player, hand, List.of(t(player,
-                "There. Next time it's yours: sneak and scroll, or F for every part. Now set it down, with some room"
-                        + " around it.",
-                "Bitte. Nächstes Mal machst du es: Schleichen und Mausrad, oder F für alle Teile. Jetzt stell sie auf,"
-                        + " mit etwas Platz drumherum.")), List.of());
+                        "There. Next time it's yours: sneak and scroll, or F for every part.",
+                        "Bitte. Nächstes Mal machst du es: Schleichen und Mausrad, oder F für alle Teile."),
+                t(player, "Now set it down, with some room around it.", "Jetzt stell sie auf, mit etwas Platz drumherum.")),
+                List.of());
     }
 
     /** The player switched the tool's part by hand (sneak + scroll, the picker): the lesson's moment. */
@@ -1470,31 +1523,34 @@ public final class IslandGuide implements Listener {
             return;
         }
         taught(player, state);
-        Hand hand = hands.get(player.getUniqueId());
-        TalkAccess talk = AetherServices.talk();
-        if (talk != null && hand != null && talk.talkingWith(player, hand.speakerId)) {
-            talk.end(player); // "switch it to the Storage Hut" is done: the card says so
-        }
-        chats.remove(player.getUniqueId());
-        if (!IslandUi.toast(player, t(player, "Switched to the Storage Hut", "Auf Storage Hut gestellt"),
-                t(player, "§7Sneak + scroll switches · §fF §7shows all · §fQ §7puts away",
-                        "§7Schleichen + Mausrad wechselt · §fF §7zeigt alle · §fQ §7legt weg"),
-                t(player, "§8Next: §7set it down, room around it", "§8Weiter: §7aufstellen, Platz drumherum"))) {
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.6f);
-            player.sendMessage(t(player,
-                    "§a✔ §7That's it: §fsneak + scroll §7switches parts, §fF §7shows them all, §fQ §7puts the tool away.",
-                    "§a✔ §7Genau so: §fSchleichen + Mausrad §7wechselt Teile, §fF §7zeigt alle, §fQ §7legt das Werkzeug weg."));
+        Runnable done = () -> {
+            if (!IslandUi.toast(player, t(player, "Switched to the Storage Hut", "Auf Storage Hut gestellt"),
+                    t(player, "§7Sneak + scroll switches · §fF §7shows all · §fQ §7puts away",
+                            "§7Schleichen + Mausrad wechselt · §fF §7zeigt alle · §fQ §7legt weg"),
+                    t(player, "§8Next: §7set it down, room around it", "§8Weiter: §7aufstellen, Platz drumherum"))) {
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.6f);
+                player.sendMessage(t(player,
+                        "§a✔ §7That's it: §fsneak + scroll §7switches parts, §fF §7shows them all, §fQ §7puts the tool away.",
+                        "§a✔ §7Genau so: §fSchleichen + Mausrad §7wechselt Teile, §fF §7zeigt alle, §fQ §7legt das Werkzeug weg."));
+            }
+        };
+        if (IslandUi.pagingBusy(player)) {
+            // his talk is never cut for it: the card that says "well done" comes once his lines are read
+            IslandUi.whenFree(plugin, player, 0L, done);
+        } else {
+            done.run();
         }
     }
 
-    /** "How does it all work?": the whole game in two lines. */
+    /** "How does it all work?": the whole game in a few lines. */
     private void explain(Player player, Hand hand) {
         speak(player, hand, lines(player,
                         List.of("Quarries dig. Machines press 128 of a good into one block worth far more.",
-                                "Belts carry it from an orange chute to a green pad. Raw stone builds, pressed stone ships."),
+                                "Belts carry it from an orange chute to a green pad.",
+                                "Raw stone builds, pressed stone ships."),
                         List.of("Steinbrüche graben. Maschinen pressen 128 einer Ware zu einem Block, der viel mehr wert ist.",
-                                "Bänder tragen sie von einer orangen Rutsche zu einem grünen Feld. Roher Stein baut,"
-                                        + " gepresster wird verschifft.")),
+                                "Bänder tragen sie von einer orangen Rutsche zu einem grünen Feld.",
+                                "Roher Stein baut, gepresster wird verschifft.")),
                 List.of(reply(t(player, "Got it", "Verstanden"), NamedTextColor.GRAY, null)));
     }
 
@@ -1552,10 +1608,10 @@ public final class IslandGuide implements Listener {
             out.add(t(player, "It digs Cobblestone on its own, day and night, and the belts for it are on me.",
                     "Er gräbt von allein Bruchstein, Tag und Nacht, und die Bänder dazu gehen auf mich."));
         }
-        out.add(t(player, "Set it down a few blocks from the hut, with room for a belt in between. The orange mark on"
-                        + " its hologram is its chute: left-click turns it toward the hut.",
-                "Stell ihn ein paar Blöcke von der Hütte weg auf, mit Platz für ein Band dazwischen. Die orange"
-                        + " Marke am Hologramm ist seine Rutsche: Linksklick dreht sie zur Hütte."));
+        out.add(t(player, "Set it down a few blocks from the hut, with room for a belt in between.",
+                "Stell ihn ein paar Blöcke von der Hütte weg auf, mit Platz für ein Band dazwischen."));
+        out.add(t(player, "The orange mark on its hologram is its chute: left-click turns it toward the hut.",
+                "Die orange Marke am Hologramm ist seine Rutsche: Linksklick dreht sie zur Hütte."));
         speak(player, hand, out, List.of());
     }
 
@@ -1590,10 +1646,9 @@ public final class IslandGuide implements Listener {
         }
         out.add(t(player, "Two colours, that's all: orange is where goods come OUT, green is where they go IN.",
                 "Zwei Farben, mehr nicht: Orange heißt, hier kommen Waren RAUS. Grün heißt, hier gehen sie REIN."));
-        out.add(t(player, "Right-click the quarry's orange chute, then the hut's green pad. The belt lays itself in"
-                        + " between.",
-                "Rechtsklick auf die orange Rutsche am Steinbruch, dann aufs grüne Feld der Hütte. Das Band legt"
-                        + " sich dazwischen."));
+        out.add(t(player, "Right-click the quarry's orange chute, then the hut's green pad.",
+                "Rechtsklick auf die orange Rutsche am Steinbruch, dann aufs grüne Feld der Hütte."));
+        out.add(t(player, "The belt lays itself in between.", "Das Band legt sich dazwischen."));
         speak(player, hand, out, List.of(reply(t(player, "Show me", "Zeig's mir"), NamedTextColor.GOLD,
                 () -> outline(player, firstHousing(host), firstHut(host), 6))));
     }
@@ -1653,21 +1708,20 @@ public final class IslandGuide implements Listener {
         placement.openTool(player, host, PlacementService.Part.MILL);
         List<String> out = new ArrayList<>();
         if (reaction) {
-            out.add(t(player, "There it goes: stone on the belt, and your hut counts it. That Cobble pays for"
-                            + " everything you build.",
-                    "Läuft: Stein auf dem Band, und deine Hütte zählt mit. Mit dem Bruchstein bezahlst du alles, was"
-                            + " du baust."));
+            out.add(t(player, "There it goes: stone on the belt, and your hut counts it.",
+                    "Läuft: Stein auf dem Band, und deine Hütte zählt mit."));
+            out.add(t(player, "That Cobble pays for everything you build.",
+                    "Mit dem Bruchstein bezahlst du alles, was du baust."));
         }
         if (fresh) {
-            out.add(t(player, "Pressed, it's worth far more: a Mill turns 128 stones into one Compressed block. Mill"
-                            + " and Splitter, both on me.",
-                    "Gepresst ist er viel mehr wert: eine Mühle (Mill) macht aus 128 Steinen einen Compressed-Block."
-                            + " Mühle und Splitter, beides geschenkt."));
+            out.add(t(player, "Pressed, it's worth far more: a Mill turns 128 stones into one Compressed block.",
+                    "Gepresst ist er viel mehr wert: eine Mühle (Mill) macht aus 128 Steinen einen Compressed-Block."));
+            out.add(t(player, "Mill and Splitter, both on me.", "Mühle und Splitter, beides geschenkt."));
         }
-        out.add(t(player, "Set the Mill down a few blocks off your belt. Never mind the gap: a Splitter and a short belt"
-                        + " will feed it.",
-                "Stell die Mühle ein paar Blöcke von deinem Band weg auf. Der Abstand passt: ein Splitter und ein"
-                        + " kurzes Band versorgen sie."));
+        out.add(t(player, "Set the Mill down a few blocks off your belt.",
+                "Stell die Mühle ein paar Blöcke von deinem Band weg auf."));
+        out.add(t(player, "Never mind the gap: a Splitter and a short belt will feed it.",
+                "Der Abstand passt: ein Splitter und ein kurzes Band versorgen sie."));
         speak(player, hand, out, List.of());
     }
 
@@ -1696,10 +1750,10 @@ public final class IslandGuide implements Listener {
         placement.openTool(player, host, PlacementService.Part.SPLITTER);
         List<String> out = new ArrayList<>();
         if (reaction) {
-            out.add(t(player, "Now the Mill needs stone, and the hut needs stone too. One belt, two takers: that's the"
-                            + " Splitter's job.",
-                    "Jetzt braucht die Mühle Stein, die Hütte aber auch. Ein Band, zwei Abnehmer: dafür ist der"
-                            + " Splitter da."));
+            out.add(t(player, "Now the Mill needs stone, and the hut needs stone too.",
+                    "Jetzt braucht die Mühle Stein, die Hütte aber auch."));
+            out.add(t(player, "One belt, two takers: that's the Splitter's job.",
+                    "Ein Band, zwei Abnehmer: dafür ist der Splitter da."));
         }
         out.add(t(player, "Right-click your running belt and the Splitter cuts in. Nothing gets torn down.",
                 "Rechtsklick auf dein laufendes Band, und der Splitter setzt sich hinein. Nichts wird abgerissen."));
@@ -1712,10 +1766,9 @@ public final class IslandGuide implements Listener {
         briefed(state);
         PlacedStructure splitter = firstOf(host, StructureType.SPLITTER);
         placement.startBelts(player, host);
-        speak(player, hand, List.of(t(player,
-                        "Belt an orange side of your Splitter into the Mill's green pad. It shares the stone evenly.",
-                        "Leg ein Band von einer orangen Seite deines Splitters ins grüne Feld der Mühle. Er teilt den"
-                                + " Stein gleichmäßig.")),
+        speak(player, hand, List.of(t(player, "Belt an orange side of your Splitter into the Mill's green pad.",
+                                "Leg ein Band von einer orangen Seite deines Splitters ins grüne Feld der Mühle."),
+                        t(player, "It shares the stone evenly.", "Er teilt den Stein gleichmäßig.")),
                 List.of(reply(t(player, "Show me", "Zeig's mir"), NamedTextColor.GOLD,
                         () -> outline(player, splitter, lineMachine(host, StructureType.MILL), 6))));
     }
@@ -1730,9 +1783,9 @@ public final class IslandGuide implements Listener {
                     "Sie mahlt, und ich hab eine Startladung reingekippt, damit du nicht wartest.")
                     : t(player, "It's grinding!", "Sie mahlt!"));
         }
-        out.add(t(player, "Last belt: from the Mill's orange chute into your hut. Then the first Compressed block rolls in.",
-                "Letztes Band: von der orangen Rutsche der Mühle in deine Hütte. Dann rollt der erste Compressed-Block"
-                        + " ein."));
+        out.add(t(player, "Last belt: from the Mill's orange chute into your hut.",
+                "Letztes Band: von der orangen Rutsche der Mühle in deine Hütte."));
+        out.add(t(player, "Then the first Compressed block rolls in.", "Dann rollt der erste Compressed-Block ein."));
         speak(player, hand, out, List.of(reply(t(player, "Show me", "Zeig's mir"), NamedTextColor.GOLD,
                 () -> outline(player, lineMachine(host, StructureType.MILL), firstHut(host), 6))));
     }
@@ -1810,16 +1863,15 @@ public final class IslandGuide implements Listener {
                         "Da ist er: dein erster Compressed Cobble, 128 Steine in einem Block.")
                         : t(player, "There. The whole line runs.", "So. Die ganze Kette läuft."));
             }
-            out.add(t(player, "Raw stone builds, pressed stone ships. For shipping you need a Dock, and new parts come"
-                            + " from your Hub.",
-                    "Roher Stein baut, gepresster wird verschifft. Dafür brauchst du ein Dock, und neue Teile gibt es"
-                            + " an deinem Hub."));
+            out.add(t(player, "Raw stone builds, pressed stone ships.", "Roher Stein baut, gepresster wird verschifft."));
+            out.add(t(player, "For shipping you need a Dock, and new parts come from your Hub.",
+                    "Dafür brauchst du ein Dock, und neue Teile gibt es an deinem Hub."));
             String cost = price == 1L ? t(player, "one Compressed block", "einen Compressed-Block")
                     : price + t(player, " Compressed blocks", " Compressed-Blöcke");
-            out.add(t(player, "Open the lectern and unlock the Dock: it costs " + cost
-                            + (have >= price ? ", the one you just made" : ", your Mill is on it") + ". Building it is on me.",
-                    "Öffne das Lesepult und schalte das Dock frei: es kostet " + cost
-                            + (have >= price ? ", genau den von eben" : ", deine Mühle ist dran") + ". Das Bauen geht auf mich."));
+            out.add(t(player, "Open the lectern and unlock the Dock.", "Öffne das Lesepult und schalte das Dock frei."));
+            out.add(t(player, "It costs " + cost + (have >= price ? ", the one you just made." : ", your Mill is on it."),
+                    "Es kostet " + cost + (have >= price ? ", genau den von eben." : ", deine Mühle ist dran.")));
+            out.add(t(player, "Building it is on me.", "Das Bauen geht auf mich."));
             speak(player, hand, out, List.of(reply(t(player, "Open the lectern", "Lesepult öffnen"),
                     NamedTextColor.GREEN, () -> openLectern.accept(player, host))));
             return;
@@ -1841,12 +1893,14 @@ public final class IslandGuide implements Listener {
         String order = orderText(player, first);
         goalCard(player, hand);
         speak(player, hand, lines(player,
-                        List.of("Your Dock stands. On its board hangs your first order: " + order + ".",
-                                "Load it from your hut at the Dock. When it's full, the airship comes, and your isle"
-                                        + " becomes a Workyard."),
-                        List.of("Dein Dock steht. An seiner Tafel hängt dein erster Auftrag: " + order + ".",
-                                "Belade ihn am Dock aus deiner Hütte. Ist er voll, kommt das Luftschiff, und deine Insel"
-                                        + " wird zum Workyard.")),
+                        List.of("Your Dock stands.",
+                                "On its board hangs your first order: " + order + ".",
+                                "Load it from your hut at the Dock.",
+                                "When it's full, the airship comes, and your isle becomes a Workyard."),
+                        List.of("Dein Dock steht.",
+                                "An seiner Tafel hängt dein erster Auftrag: " + order + ".",
+                                "Belade ihn am Dock aus deiner Hütte.",
+                                "Ist er voll, kommt das Luftschiff, und deine Insel wird zum Workyard.")),
                 List.of(reply(t(player, "Open the Dock", "Dock öffnen"), NamedTextColor.GREEN,
                                 () -> openDock.accept(player, host)),
                         reply(t(player, "What comes later?", "Was kommt später?"), NamedTextColor.GOLD,
@@ -1900,12 +1954,15 @@ public final class IslandGuide implements Listener {
     private void later(Player player, Hand hand) {
         IslandHost host = IslandHost.personal(hand.owner);
         speak(player, hand, lines(player,
-                        List.of("Each stage, the broker sends a bigger order. Ship it and the Hub opens the next parts.",
-                                "Workyard: a second quarry and bigger machines. Foreman's Hall: the Forge and the Sorter.",
+                        List.of("Each stage, the broker sends a bigger order.",
+                                "Ship it and the Hub opens the next parts.",
+                                "Workyard: a second quarry and bigger machines.",
+                                "Foreman's Hall: the Forge and the Sorter.",
                                 "Grand Hub: every machine twice as fast, and land of your own."),
-                        List.of("Jede Stufe schickt der Makler einen größeren Auftrag. Verschiff ihn, und der Hub öffnet"
-                                        + " die nächsten Teile.",
-                                "Workyard: ein zweiter Steinbruch und größere Maschinen. Foreman's Hall: Forge und Sorter.",
+                        List.of("Jede Stufe schickt der Makler einen größeren Auftrag.",
+                                "Verschiff ihn, und der Hub öffnet die nächsten Teile.",
+                                "Workyard: ein zweiter Steinbruch und größere Maschinen.",
+                                "Foreman's Hall: Forge und Sorter.",
                                 "Grand Hub: jede Maschine doppelt so schnell, und eigenes Land.")),
                 List.of(reply(t(player, "Open the Dock", "Dock öffnen"), NamedTextColor.GREEN,
                                 () -> openDock.accept(player, host)),
@@ -1947,15 +2004,14 @@ public final class IslandGuide implements Listener {
         }
         List<String> out = new ArrayList<>();
         if (reaction) {
-            out.add(t(player, "There she goes! From now on your quarry digs at its own pace, and it keeps digging while"
-                            + " you're away.",
-                    "Da fliegt es! Ab jetzt gräbt dein Steinbruch in seinem eigenen Tempo, auch wenn du weg bist."));
+            out.add(t(player, "There she goes! Your quarry keeps digging while you're away.",
+                    "Da fliegt es! Dein Steinbruch gräbt weiter, auch wenn du weg bist."));
         }
         if (!hasParts(player, type) && dock != null && dock.kitWaiting(host)) {
-            out.add(t(player, "The broker paid in parts: a Quarry Core and eight Compressed " + type.productName()
-                            + ". Your bag is full, so they wait. Free two slots and they come to you.",
-                    "Der Makler hat in Teilen bezahlt: ein Quarry Core und acht Compressed " + type.productName()
-                            + ". Deine Tasche ist voll, also warten sie. Mach zwei Plätze frei, dann kommen sie zu dir."));
+            out.add(t(player, "The broker paid in parts: a Quarry Core and eight Compressed " + type.productName() + ".",
+                    "Der Makler hat in Teilen bezahlt: ein Quarry Core und acht Compressed " + type.productName() + "."));
+            out.add(t(player, "Your bag is full, so they wait. Free two slots and they come to you.",
+                    "Deine Tasche ist voll, also warten sie. Mach zwei Plätze frei, dann kommen sie zu dir."));
             speak(player, hand, out, List.of(reply(t(player, "Got it", "Verstanden"), NamedTextColor.GRAY, null)));
             return;
         }
@@ -1965,15 +2021,16 @@ public final class IslandGuide implements Listener {
                 state.kits |= SPARE_KIT;
                 dirty = true;
                 dock.spareKit(player, host);
-                out.add(t(player, "No parts in your bag? Here, the broker sent a spare set: a Quarry Core and eight"
-                                + " Compressed " + type.productName() + ".",
-                        "Keine Teile in der Tasche? Hier, der Makler hat einen Ersatz geschickt: ein Quarry Core und acht"
-                                + " Compressed " + type.productName() + "."));
+                out.add(t(player, "No parts in your bag?", "Keine Teile in der Tasche?"));
+                out.add(t(player, "Here, the broker sent a spare set: a Quarry Core and eight Compressed "
+                                + type.productName() + ".",
+                        "Hier, der Makler hat einen Ersatz geschickt: ein Quarry Core und acht Compressed "
+                                + type.productName() + "."));
             } else {
-                out.add(t(player, "A quarry takes a Quarry Core and eight Compressed " + type.productName()
-                                + ". Cores come from Dock orders. Once you have them, I'll put it together.",
-                        "Ein Steinbruch braucht ein Quarry Core und acht Compressed " + type.productName()
-                                + ". Cores gibt es für Dock-Aufträge. Sobald du sie hast, bau ich ihn dir zusammen."));
+                out.add(t(player, "A quarry takes a Quarry Core and eight Compressed " + type.productName() + ".",
+                        "Ein Steinbruch braucht ein Quarry Core und acht Compressed " + type.productName() + "."));
+                out.add(t(player, "Cores come from Dock orders. Once you have them, I'll put it together.",
+                        "Cores gibt es für Dock-Aufträge. Sobald du sie hast, bau ich ihn dir zusammen."));
                 speak(player, hand, out, List.of(
                         reply(t(player, "Skip this step", "Diesen Schritt überspringen"), NamedTextColor.GRAY,
                                 () -> skipCraft(player, hand)),
@@ -1981,13 +2038,13 @@ public final class IslandGuide implements Listener {
                 return;
             }
         } else {
-            out.add(t(player, "The broker paid in parts: a Quarry Core and eight Compressed " + type.productName()
-                            + ". That's a quarry, not built yet.",
-                    "Der Makler hat in Teilen bezahlt: ein Quarry Core und acht Compressed " + type.productName()
-                            + ". Das ist ein Steinbruch, nur noch nicht gebaut."));
+            out.add(t(player, "The broker paid in parts: a Quarry Core and eight Compressed " + type.productName() + ".",
+                    "Der Makler hat in Teilen bezahlt: ein Quarry Core und acht Compressed " + type.productName() + "."));
+            out.add(t(player, "That's a quarry, not built yet.", "Das ist ein Steinbruch, nur noch nicht gebaut."));
         }
-        out.add(t(player, "Every quarry is made like that: eight Compressed of what it should dig, around a Quarry Core.",
-                "So entsteht jeder Steinbruch: acht Compressed von dem, was er graben soll, um einen Quarry Core."));
+        out.add(t(player, "Every quarry is made like that.", "So entsteht jeder Steinbruch."));
+        out.add(t(player, "Eight Compressed of what it should dig, around a Quarry Core.",
+                "Acht Compressed von dem, was er graben soll, um einen Quarry Core."));
         out.add(t(player, "Shall I put your " + type.display() + " together? Or build it yourself in your recipe book.",
                 "Soll ich deinen " + type.display() + " zusammenbauen? Oder bau ihn selbst in deinem Rezeptbuch."));
         speak(player, hand, out, List.of(
@@ -2050,9 +2107,10 @@ public final class IslandGuide implements Listener {
             placement.openTool(player, host, PlacementService.Part.QUARRY);
         }
         speak(player, hand, List.of(t(player, "There: core in the middle, the Compressed around it. Your " + type.display()
-                        + ". Set it down with the Build Tool, then belt its chute in.",
-                "So: der Core in die Mitte, die Compressed drumherum. Dein " + type.display()
-                        + ". Stell ihn mit dem Bauwerkzeug auf und schließ seine Rutsche an.")), List.of());
+                                + ".",
+                        "So: der Core in die Mitte, die Compressed drumherum. Dein " + type.display() + "."),
+                t(player, "Set it down with the Build Tool, then belt its chute in.",
+                        "Stell ihn mit dem Bauwerkzeug auf und schließ seine Rutsche an.")), List.of());
     }
 
     private void skipCraft(Player player, Hand hand) {
@@ -2099,14 +2157,14 @@ public final class IslandGuide implements Listener {
         boolean first = landOffered.add(player.getUniqueId());
         List<String> out = new ArrayList<>();
         if (reaction && (state.kits & CRAFT_KIT) != 0) {
-            out.add(t(player, "That's how every quarry is made: eight Compressed of what it should dig, and a Quarry Core.",
-                    "So entsteht jeder Steinbruch: acht Compressed von dem, was er graben soll, und ein Quarry Core."));
+            out.add(t(player, "That's how every quarry is made.", "So entsteht jeder Steinbruch."));
+            out.add(t(player, "Eight Compressed of what it should dig, and a Quarry Core.",
+                    "Acht Compressed von dem, was er graben soll, und ein Quarry Core."));
             out.add(t(player, "Cores come from Dock orders and from world bosses. Belt this one in like the first.",
                     "Cores gibt es für Dock-Aufträge und von Weltbossen. Schließ ihn an wie den ersten."));
         } else if (reaction) {
-            out.add(t(player, "There she goes! From now on your quarry digs at its own pace, and it keeps digging while"
-                            + " you're away.",
-                    "Da fliegt es! Ab jetzt gräbt dein Steinbruch in seinem eigenen Tempo, auch wenn du weg bist."));
+            out.add(t(player, "There she goes! Your quarry keeps digging while you're away.",
+                    "Da fliegt es! Dein Steinbruch gräbt weiter, auch wenn du weg bist."));
         }
         if (first) {
             out.add(t(player, "One more thing, and it's the best bit: your island can grow. The first piece of land is"
@@ -2131,11 +2189,11 @@ public final class IslandGuide implements Listener {
                 return;
             }
             Runnable talk = () -> speak(player, hand, lines(player,
-                            List.of("There it rises, and your border moved out with it. More land is always for sale at your"
-                                            + " Hub, each piece a little dearer.",
+                            List.of("There it rises, and your border moved out with it.",
+                                    "More land is always for sale at your Hub, each piece a little dearer.",
                                     "That's the tour! The bar up top always shows what's next. I'm here if you need a hand."),
-                            List.of("Da steigt es auf, und deine Grenze ist mitgewandert. Mehr Land gibt es jederzeit an"
-                                            + " deinem Hub, jedes Stück etwas teurer.",
+                            List.of("Da steigt es auf, und deine Grenze ist mitgewandert.",
+                                    "Mehr Land gibt es jederzeit an deinem Hub, jedes Stück etwas teurer.",
                                     "Das war die Tour! Die Leiste oben zeigt immer, was dran ist. Ich bin hier, wenn du"
                                             + " Hilfe brauchst.")),
                     List.of(reply(t(player, "What's next?", "Was kommt als Nächstes?"), NamedTextColor.GREEN,
@@ -2152,10 +2210,9 @@ public final class IslandGuide implements Listener {
 
     /** The tour ended some other way than the ship (an admin stage, an old save): a short goodbye. */
     private void finishTalk(Player player, Hand hand) {
-        speak(player, hand, List.of(t(player,
-                        "You're set. Quarries dig, machines refine, the Dock ships. The bar up top shows what's next.",
-                        "Du bist startklar. Steinbrüche graben, Maschinen veredeln, das Dock verschifft. Die Leiste oben"
-                                + " zeigt, was dran ist.")),
+        speak(player, hand, List.of(t(player, "You're set. Quarries dig, machines refine, the Dock ships.",
+                                "Du bist startklar. Steinbrüche graben, Maschinen veredeln, das Dock verschifft."),
+                        t(player, "The bar up top shows what's next.", "Die Leiste oben zeigt, was dran ist.")),
                 List.of(reply(t(player, "What's next?", "Was kommt als Nächstes?"), NamedTextColor.GREEN,
                         () -> tip(player, hand))));
     }
@@ -2264,19 +2321,20 @@ public final class IslandGuide implements Listener {
             return;
         }
         if ((state.kits & SPARE_KIT) != 0 || dock == null) {
-            speak(player, hand, List.of(t(player, "A quarry takes a Quarry Core and eight Compressed of its good. Cores"
-                            + " come from Dock orders.",
-                    "Ein Steinbruch braucht ein Quarry Core und acht Compressed seines Guts. Cores gibt es für"
-                            + " Dock-Aufträge.")), List.of());
+            speak(player, hand, List.of(t(player, "A quarry takes a Quarry Core and eight Compressed of its good.",
+                            "Ein Steinbruch braucht ein Quarry Core und acht Compressed seines Guts."),
+                    t(player, "Cores come from Dock orders.", "Cores gibt es für Dock-Aufträge.")), List.of());
             return;
         }
         state.kits |= SPARE_KIT;
         dirty = true;
         dock.spareKit(player, host);
         speak(player, hand, List.of(t(player, "The broker sent a spare set: a Quarry Core and eight Compressed "
-                                + type.productName() + ". That's your " + type.display() + ", not built yet.",
+                                + type.productName() + ".",
                         "Der Makler hat einen Ersatz geschickt: ein Quarry Core und acht Compressed "
-                                + type.productName() + ". Das ist dein " + type.display() + ", nur noch nicht gebaut."),
+                                + type.productName() + "."),
+                t(player, "That's your " + type.display() + ", not built yet.",
+                        "Das ist dein " + type.display() + ", nur noch nicht gebaut."),
                 t(player, "Shall I put it together?", "Soll ich ihn zusammenbauen?")),
                 List.of(reply(t(player, "Build it here", "Hier zusammenbauen"), NamedTextColor.GREEN,
                                 () -> assemble(player, hand, type)),
@@ -2432,6 +2490,16 @@ public final class IslandGuide implements Listener {
 
     /** Queue lines (paced) and then reply chips. Bubble first; chat when the player has no bubble. */
     private void speak(Player player, Hand hand, List<String> lines, List<TalkAccess.Reply> replies) {
+        speak(player, hand, lines, replies, false);
+    }
+
+    /**
+     * The same; to the owner never under a big card and never into lines of his that are still being read: then
+     * the talk waits until the screen is theirs ({@link IslandUi#whenFree}). {@code deferred}: this is the talk
+     * coming back after that wait, and now it waits only for a card (lines still unread after three minutes don't
+     * hold it up any longer).
+     */
+    private void speak(Player player, Hand hand, List<String> lines, List<TalkAccess.Reply> replies, boolean deferred) {
         boolean owner = player.getUniqueId().equals(hand.owner);
         if (owner) {
             hand.offered = true; // he has spoken up for this visit
@@ -2440,6 +2508,11 @@ public final class IslandGuide implements Listener {
         TalkAccess talk = AetherServices.talk();
         if (talk == null || !talk.bubbles(player)) {
             chatFallback(player, lines, replies);
+            return;
+        }
+        if (owner && !lines.isEmpty() && (IslandUi.cardUp(player) || (!deferred && IslandUi.pagingBusy(player)))) {
+            // a card first, then his lines; and a new talk never piles onto lines of his that are still unread
+            IslandUi.whenFree(plugin, player, 5L, () -> speak(player, hand, lines, replies, true));
             return;
         }
         if (owner && !lines.isEmpty() && tooFar(player, hand, talk)) {
@@ -2555,6 +2628,9 @@ public final class IslandGuide implements Listener {
         if (line != null && IslandUi.paged(player)) {
             // Paged talk: the bubble takes every line now and the player clicks from one to the next; the
             // replies wait in it until the last line is read. Nothing goes to chat but the log line.
+            if (player.getUniqueId().equals(hand.owner)) {
+                hand.reading = state(hand.owner).step; // until they have read it to the end (see ownerSecond)
+            }
             for (String next = line; next != null; next = chat.lines.poll()) {
                 if (!talk.say(player, hand.speakerId, next)) {
                     player.sendMessage(LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + next));
@@ -2881,8 +2957,12 @@ public final class IslandGuide implements Listener {
             updateMark(hand, owner, owner != null && !talking && needsTalk(current)
                     && (current == null || !current.step.finished()));
         }
-        // nobody around for a minute: he goes off shift (no NPC, no packets)
         for (Hand hand : new ArrayList<>(hands.values())) {
+            if (hand.reading != null
+                    && !present.getOrDefault(hand.owner, List.of()).contains(Bukkit.getPlayer(hand.owner))) {
+                cutShort(hand); // the owner left the island (or the game) mid-talk: the bubble closed behind them
+            }
+            // nobody around for a minute: he goes off shift (no NPC, no packets)
             if (now - hand.lastSeen > 60_000L) {
                 despawn(hand);
                 hands.remove(hand.owner);
@@ -2893,8 +2973,10 @@ public final class IslandGuide implements Listener {
     private void ownerSecond(Player owner, Hand hand, PersonalIsland island) {
         IslandHost host = IslandHost.personal(island.ownerId());
         State state = state(island.ownerId());
-        if (state.step == Step.WELCOME && !state.introduced && !chats.containsKey(owner.getUniqueId())) {
-            // an island claimed before he existed: he says hello the first time the owner is home
+        if (state.step == Step.WELCOME && !state.introduced && !chats.containsKey(owner.getUniqueId())
+                && owner.getGameMode() != org.bukkit.GameMode.SPECTATOR) {
+            // an island claimed before he existed: he says hello the first time the owner is home (not while the
+            // landing film still flies them round the island: introduce() greets them once they stand on it)
             state.introduced = true;
             dirty = true;
             greet(owner, hand);
@@ -2903,12 +2985,13 @@ public final class IslandGuide implements Listener {
         TalkAccess talk = AetherServices.talk();
         boolean busy = chats.containsKey(owner.getUniqueId()) || (talk != null && talk.talkingWith(owner, hand.speakerId));
         if (lessonPending(state) && state.briefed == Step.HUT) {
-            // the Build Tool lesson: on the Storage Hut by any road counts; else the tool's bar keeps saying how
+            // the Build Tool lesson: on the Storage Hut by any road counts; else the tool's bar keeps saying how,
+            // once his lines are read and no card covers the screen (it never paints over what he is saying)
             if (placement.holdingTool(owner) && placement.part(owner) == PlacementService.Part.STORAGE_HUT) {
                 switched(owner, PlacementService.Part.STORAGE_HUT);
                 return;
             }
-            placement.coach(owner, coach(owner));
+            placement.coach(owner, IslandUi.pagingBusy(owner) || IslandUi.cardUp(owner) ? null : coach(owner));
         } else {
             placement.coach(owner, null);
         }
@@ -2916,6 +2999,17 @@ public final class IslandGuide implements Listener {
         double away = sameWorld ? owner.getLocation().distanceSquared(hand.at) : Double.MAX_VALUE;
         if (away > 14.0 * 14.0) {
             hand.offered = false; // they went off: when they come back to him, he speaks up once
+        }
+        if (hand.reading != null) {
+            if (busy) {
+                if (!IslandUi.pagingBusy(owner)) {
+                    hand.reading = null; // read to the end: only his replies or the last line are left
+                }
+            } else if (talk != null && away > talk.reach() * talk.reach()) {
+                cutShort(hand); // the bubble closed because they walked off mid-talk
+            } else {
+                hand.reading = null; // they clicked his last line away
+            }
         }
         boolean beatDue = state.step.actTwo() && (state.kits & CHAIN_BEAT) == 0; // the first chain's card comes first
         if (!busy && !hand.offered && !beatDue && System.currentTimeMillis() >= hand.quietUntil
@@ -2978,8 +3072,12 @@ public final class IslandGuide implements Listener {
             switch (reached) {
                 case HUT -> {
                     if (before == Step.HUB) {
-                        // the Hub ritual plays first (bells, beam, card); he takes his post by the Hub meanwhile
-                        settle(hand);
+                        // the Hub ritual plays first (bells, beam, card); he takes his post by the Hub meanwhile,
+                        // unless the owner is still reading him (never a bubble that jumps away mid-line: then he
+                        // moves once the talk is over, see second() and react())
+                        if (!busy) {
+                            settle(hand);
+                        }
                         react(owner, hand, reached, 110L);
                     } else {
                         react(owner, hand, reached, pause);
