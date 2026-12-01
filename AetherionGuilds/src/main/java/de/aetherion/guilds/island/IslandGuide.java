@@ -191,7 +191,8 @@ public final class IslandGuide implements Listener {
     private static final int SPARE_KIT = 1 << 14;
     /**
      * Kits bit: the owner switched the Build Tool's part by hand at least once (Shift + scroll or the picker). Until
-     * then the Mill is not handed over: they pick it themselves, one more go at the lesson.
+     * then the Mill is not handed over: they pick it themselves, one more go at the lesson (once he has explained
+     * that go, only the switch to the Mill sets it).
      */
     private static final int SWITCHED_SELF = 1 << 15;
 
@@ -544,8 +545,9 @@ public final class IslandGuide implements Listener {
 
     /**
      * True while he waits for the owner to switch the Build Tool by hand (Shift + scroll, or the picker): to the
-     * Storage Hut in his lesson, or to the Mill for an owner who never switched by hand. The Build Tool tiles hand
-     * over the Belt then, so the switch is still theirs to make.
+     * Storage Hut in his lesson, or to the Mill for an owner who never switched by hand. Whatever hands over the tool
+     * then (the Build Tool tiles, the tool rack, /island build, the Hub's Mill tile) gives the Belt, so the switch is
+     * still theirs to make.
      */
     public boolean toolLesson(UUID owner) {
         State state = owner == null ? null : states.get(owner);
@@ -701,8 +703,9 @@ public final class IslandGuide implements Listener {
             case HUT -> lessonPending(state) && state.briefed == Step.HUT ? PlacementService.Part.STORAGE_HUT : null;
             case MILL -> millReprise(host, state) && state.briefed == Step.MILL ? PlacementService.Part.MILL : null;
             case CRAFT -> state.briefed == Step.CRAFT && hasQuarryItem(owner) ? PlacementService.Part.QUARRY : null;
-            // a Splitter beside the belt is picked up first; then (or with anything else in hand) the Splitter again
-            case SPLIT -> state.briefed != Step.SPLIT ? null
+            // a Splitter beside the belt is picked up first; then (or with anything else in hand) the Splitter again.
+            // One cut into the line is done (advance's own test): nothing to switch until the step moves on
+            case SPLIT -> state.briefed != Step.SPLIT || splitterInLine(host) ? null
                     : structures.count(host, StructureType.SPLITTER) > 0 ? PlacementService.Part.DISMANTLE
                     : PlacementService.Part.SPLITTER;
             default -> null;
@@ -1732,7 +1735,8 @@ public final class IslandGuide implements Listener {
 
     /**
      * The player switched the tool's part by hand (Shift + scroll, the picker): they know how now, so the Mill is
-     * handed over again from here on. In his Storage Hut lesson it is the lesson's moment.
+     * handed over again from here on. In his Storage Hut lesson it is the lesson's moment; in the Mill step's second
+     * go only the Mill itself counts.
      */
     private void switched(Player player, PlacementService.Part part) {
         if (player == null || part == null || !available()) {
@@ -1743,13 +1747,24 @@ public final class IslandGuide implements Listener {
         if (state == null || host == null || host.isGuild() || !host.id().equals(player.getUniqueId())) {
             return;
         }
-        boolean reprise = part == PlacementService.Part.MILL && millReprise(host, state);
+        boolean reprise = millReprise(host, state);
+        if (reprise && part != PlacementService.Part.MILL && state.briefed == Step.MILL) {
+            return; // his second go runs: a notch on the way does not end it, the prompt walks them on to the Mill
+        }
         if ((state.kits & SWITCHED_SELF) == 0) {
             state.kits |= SWITCHED_SELF;
             dirty = true;
         }
-        if (reprise) {
-            endChips(player); // the Mill step's second go is done: the ✔ under the crosshair says the rest
+        if (reprise && part == PlacementService.Part.MILL) {
+            // the Mill step's second go is done: the ✔ under the crosshair says it, the bar's line goes now, and
+            // his "Show me all parts" chip once his lines are read (never cut while he is still saying one)
+            uncoach(player);
+            Runnable chips = () -> endChips(player);
+            if (IslandUi.pagingBusy(player)) {
+                IslandUi.whenFree(plugin, player, 0L, chips);
+            } else {
+                chips.run();
+            }
             return;
         }
         if (part != PlacementService.Part.STORAGE_HUT || !lessonPending(state)) {

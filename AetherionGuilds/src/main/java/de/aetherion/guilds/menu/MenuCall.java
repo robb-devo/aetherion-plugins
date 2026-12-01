@@ -72,18 +72,25 @@ public final class MenuCall {
     }
 
     /**
-     * What a "Build Tool" tile hands over (null: the tool picks, as before): the wanted part, but the Belt while
-     * Corin waits for the owner to switch the tool themselves (Shift + scroll, or the picker's ringed tile): to the
-     * Storage Hut in his lesson, even before he explained it, and to the Mill for an owner who never switched by
-     * hand. IslandGuide.retool does the same.
+     * What a "Build Tool" tile hands over (null: the tool picks, as before): the wanted part, but the Belt during a
+     * {@link #toolLesson}. IslandGuide.retool does the same.
      */
     public Part handOver(Player player, IslandHost host) {
-        if (guide != null && player != null && host != null && host.id().equals(player.getUniqueId())
-                && guide.toolLesson(host.id())) {
+        if (toolLesson(player, host)) {
             return Part.BELT;
         }
         Want want = want(player, host);
         return want.kind() == Kind.BUILD ? want.part() : null;
+    }
+
+    /**
+     * True while Corin waits for this owner to switch the Build Tool themselves (Shift + scroll, or the picker's
+     * ringed tile): to the Storage Hut in his lesson, even before he explained it, and to the Mill for an owner who
+     * never switched by hand. Whatever hands the tool over then gives the Belt, so the switch stays theirs.
+     */
+    public boolean toolLesson(Player player, IslandHost host) {
+        return guide != null && player != null && host != null && host.id().equals(player.getUniqueId())
+                && guide.toolLesson(host.id());
     }
 
     /** The building a grow goal means: the most grown one of {@code type} that can still grow. */

@@ -405,8 +405,11 @@ public final class HubMenu implements MenuKit.Menu {
         if (progress == null) {
             return;
         }
+        // the Mill Corin waits for the owner to pick by hand comes as the Belt, like from the Build Tool tile
+        PlacementService.Part part = type == StructureType.MILL && MenuKit.toolLesson(player, host)
+                ? PlacementService.Part.BELT : PlacementService.Part.of(type);
         if (progress.unlocked(host, type)) {
-            placement.openTool(player, host, PlacementService.Part.of(type));
+            placement.openTool(player, host, part);
             return;
         }
         if (!hosts.canPlace(player, host)) {
@@ -436,7 +439,7 @@ public final class HubMenu implements MenuKit.Menu {
         if (type == tourWants(host) || touring.test(host)) {
             // on the tour: straight into the Build Tool with it (no second menu)
             player.closeInventory();
-            placement.openTool(player, host, PlacementService.Part.of(type));
+            placement.openTool(player, host, part);
             return;
         }
         open(player, host);

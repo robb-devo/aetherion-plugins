@@ -297,6 +297,7 @@ public final class PlacementService {
             if (session.coachPart != null) {
                 session.coachPart = null;
                 HudFocus.clear(player, LESSON);
+                HudFocus.clear(player, NUDGE); // its "hold Shift" belongs to the prompt that just ended
             }
             return;
         }
@@ -307,12 +308,6 @@ public final class PlacementService {
         session.coachLabel = label;
         session.coachLate = late;
         session.coachFor = forMs;
-    }
-
-    /** The part the guide's prompt wants in the player's tool right now, or null. */
-    public Part coachPart(Player player) {
-        Session session = player == null ? null : sessions.get(player.getUniqueId());
-        return session == null ? null : session.coachPart;
     }
 
     /**
@@ -347,6 +342,12 @@ public final class PlacementService {
         if (session.coachPart == null) {
             return;
         }
+        if (de.aetherion.guilds.island.IslandUi.pagingBusy(player)) {
+            // he has started new lines: the prompt waits like it does for a card (the guide takes the target down
+            // within the second; until then it must not stand over what he is saying)
+            HudFocus.clear(player, LESSON);
+            return;
+        }
         long now = System.currentTimeMillis();
         List<Part> wheel = pickable(session.host);
         int zone = wheel.indexOf(session.coachPart);
@@ -366,11 +367,23 @@ public final class PlacementService {
     private void reached(Player player, Session session, List<Part> wheel) {
         session.coachPart = null; // the guide hears of it through the switch listener
         HudFocus.clear(player, LESSON);
+        HudFocus.clear(player, NUDGE); // a "hold Shift" still live would come back over the part once the ✔ is gone
         int at = wheel.indexOf(session.part);
         HudFocus.show(player, HudFocus.Focus.track(DONE, hudIcon(session.part),
                 de.aetherion.core.exile.Say.t(player, "§a✔ §f" + session.part.label() + " §7in hand",
                         "§a✔ §f" + session.part.label() + " §7in der Hand"),
                 Math.max(1, wheel.size()), Math.max(0, at), 1, at, HudFocus.Tint.GOOD).priority(6), 24);
+    }
+
+    /**
+     * A build with the tool went down: when it was the prompt's part, the prompt is done before the tool moves on
+     * (to Belt), or it would point back at the part just built until the guide's next round.
+     */
+    private static void builtCoached(Player player, Session session) {
+        if (session.coachPart != null && session.coachPart == session.part) {
+            session.coachPart = null;
+            HudFocus.clear(player, LESSON);
+        }
     }
 
     /** The icon a part's prompt and wheel show. */
@@ -1025,7 +1038,10 @@ public final class PlacementService {
 
     /** The picker and the guide's lesson: the part goes into the hand, and the player's own pick is reported. */
     public void pick(Player player, IslandHost host, Part part) {
-        openTool(player, host, part);
+        Session before = sessions.get(player.getUniqueId());
+        // the prompt's part: its ✔ under the crosshair says it, so no vanilla subtitle at the same spot
+        boolean coached = part != null && before != null && before.coachPart == part;
+        openTool(player, host, part, coached);
         if (part != null && part(player) == part) {
             Session session = sessions.get(player.getUniqueId());
             if (session != null && session.coachPart == part) {
@@ -1138,12 +1154,14 @@ public final class PlacementService {
         remember(player, next);
         int at = parts.indexOf(next);
         long now = System.currentTimeMillis();
+        boolean paging = de.aetherion.guilds.island.IslandUi.pagingBusy(player);
         if (session.coachPart == next) {
             reached(player, session, parts);
-        } else if (prompting(session, now)) {
+        } else if (prompting(session, now) && !paging) {
             lessonFocus(player, session); // the prompt is the wheel now: its marker moves on this very click
         } else {
-            // the parts on either side, under the crosshair (a vanilla subtitle would sit right where the prompt does)
+            // the parts on either side, under the crosshair (a vanilla subtitle would sit right where the prompt does);
+            // also while his lines are read, when the prompt waits
             String before = parts.get(((at - 1) % n + n) % n).label();
             String after = parts.get((at + 1) % n).label();
             HudFocus.show(player, HudFocus.Focus.track(WHEEL, hudIcon(next),
@@ -1151,7 +1169,7 @@ public final class PlacementService {
                     HudFocus.Tint.CALM).priority(3), 30);
         }
         session.quietUntil = now + 900L;
-        if (!de.aetherion.guilds.island.IslandUi.pagingBusy(player)) {
+        if (!paging) {
             actionBar(player, "§7" + next.line()); // never over Corin's "click to continue"
         }
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 1.2f + 0.08f * at);
@@ -1294,6 +1312,7 @@ public final class PlacementService {
                     anchor[1], rot, logistics::isBelt);
             if (placed != null) {
                 session.lastBuild = now;
+                builtCoached(player, session);
                 afterBuild(player, session);
             }
             return;
@@ -1333,6 +1352,7 @@ public final class PlacementService {
         }
         item.setAmount(item.getAmount() - 1);
         session.lastBuild = now;
+        builtCoached(player, session);
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.6f, 1.2f);
         if (quarriesIn(player) > 0) {
             refreshTool(player, session);
@@ -2000,6 +2020,7 @@ public final class PlacementService {
         PlacedStructure placed = logistics.placePiece(player, session.host, session.type, cell[0], cell[1], cell[2], facing);
         if (placed != null) {
             session.lastBuild = now;
+            builtCoached(player, session);
             if (logistics.liveExits(placed) < 2 && apply(player, session, Part.BELT)) {
                 // a piece only does something once a second belt leaves it: the tool turns to Belt and its free
                 // sides glow orange, so the next click is the right one
@@ -2177,6 +2198,7 @@ public final class PlacementService {
             if (!session.holding) {
                 session.holding = true;
                 session.coachSince = now; // back in the hand: the prompt gets its time again
+                HudFocus.clear(player, NUDGE); // "off the tool" is over
             }
             session.lastAction = Math.max(session.lastAction, now - IDLE_MS + 60_000L);
             session.clock++;

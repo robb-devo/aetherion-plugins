@@ -198,6 +198,14 @@ public final class MenuKit {
         return calls == null ? null : calls.handOver(player, host);
     }
 
+    /**
+     * True while Corin waits for this owner to switch the Build Tool by hand (MenuCall.toolLesson): the tool rack,
+     * /island build and the Hub's Mill tile hand over the Belt then, like the Build Tool tiles.
+     */
+    public static boolean toolLesson(Player player, IslandHost host) {
+        return calls != null && calls.toolLesson(player, host);
+    }
+
     /** The building a grow goal means (Loft, Warehouse), or null. */
     public static PlacedStructure growTarget(IslandHost host, StructureType type) {
         return calls == null ? null : calls.growTarget(host, type);
