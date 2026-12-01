@@ -1,0 +1,283 @@
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads/paper ***
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[20:22:09 INFO]: [bootstrap] Running Java 21 (OpenJDK 64-Bit Server VM 21.0.13.1+2-1-24.04.1-Ubuntu; Ubuntu null) on Linux 6.8.0-138-generic (amd64)
+[20:22:09 INFO]: [bootstrap] Loading Paper 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) for Minecraft 1.21.1
+[20:22:10 INFO]: [PluginInitializerManager] Initializing plugins...
+[20:22:11 INFO]: [ReobfServer] Remapping server...
+[20:22:13 INFO]: [ReobfServer] Done remapping server in 2652ms.
+[20:22:13 INFO]: [PluginRemapper] Remapping plugin 'plugins/worldguard-bukkit-7.0.12-dist.jar'...
+[20:22:13 INFO]: [PluginRemapper] Remapping plugin 'plugins/PlaceholderAPI-2.12.3.jar'...
+[20:22:13 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionPit.jar'...
+[20:22:13 INFO]: [PluginRemapper] Remapping plugin 'plugins/Vault.jar'...
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Vault.jar' in 159ms.
+[20:22:14 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionCore-1.0.0.jar'...
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionPit.jar' in 183ms.
+[20:22:14 INFO]: [PluginRemapper] Remapping plugin 'plugins/DeluxeMenus-1.14.1-Release.jar'...
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/PlaceholderAPI-2.12.3.jar' in 266ms.
+[20:22:14 INFO]: [PluginRemapper] Remapping plugin 'plugins/LPC-3.7.2.jar'...
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/worldguard-bukkit-7.0.12-dist.jar' in 268ms.
+[20:22:14 INFO]: [PluginRemapper] Remapping plugin 'plugins/DeluxeHub-3.8.5.jar'...
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionCore-1.0.0.jar' in 126ms.
+[20:22:14 INFO]: [PluginRemapper] Remapping plugin 'plugins/BossEngine.jar'...
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/LPC-3.7.2.jar' in 37ms.
+[20:22:14 INFO]: [PluginRemapper] Remapping plugin 'plugins/TAB v6.1.2 - Paper 1.20.5 - 1.21.4.jar'...
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/DeluxeHub-3.8.5.jar' in 371ms.
+[20:22:14 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionHub-1.0.0.jar'...
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/BossEngine.jar' in 374ms.
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionHub-1.0.0.jar' in 71ms.
+[20:22:14 INFO]: [PluginRemapper] Done remapping plugin 'plugins/DeluxeMenus-1.14.1-Release.jar' in 588ms.
+[20:22:15 INFO]: [PluginRemapper] Done remapping plugin 'plugins/TAB v6.1.2 - Paper 1.20.5 - 1.21.4.jar' in 988ms.
+[20:22:15 INFO]: [PluginInitializerManager] Initialized 14 plugins
+[20:22:15 INFO]: [PluginInitializerManager] Paper plugins (1):
+ - FancyNpcs (2.9.2)
+[20:22:15 INFO]: [PluginInitializerManager] Bukkit plugins (13):
+ - AetherionCore (1.0.0), AetherionHub (1.0.0), AetherionPit (1.0.0), BossEngine (1.0.0), DeluxeHub (3.8.5), DeluxeMenus (1.14.1-Release), FastAsyncWorldEdit (2.15.4+d8666b3), LPC (3.7.2), LuckPerms (5.5.71), PlaceholderAPI (2.12.3), TAB (6.1.2), Vault (1.7.3-b131), WorldGuard (7.0.12+829a4a4)
+[20:22:17 INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:22:18 INFO]: Loaded 1290 recipes
+[20:22:18 INFO]: Loaded 1399 advancements
+[20:22:18 INFO]: Starting minecraft server version 1.21.1
+[20:22:18 WARN]: ****************************
+[20:22:18 WARN]: YOU ARE RUNNING THIS SERVER AS AN ADMINISTRATIVE OR ROOT USER. THIS IS NOT ADVISED.
+[20:22:18 WARN]: YOU ARE OPENING YOURSELF UP TO POTENTIAL RISKS WHEN DOING THIS.
+[20:22:18 WARN]: FOR MORE INFORMATION, SEE https://madelinemiller.dev/blog/root-minecraft-server/
+[20:22:18 WARN]: ****************************
+[20:22:18 INFO]: Loading properties
+[20:22:18 INFO]: This server is running Paper version 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) (Implementing API version 1.21.1-R0.1-SNAPSHOT)
+[20:22:18 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[20:22:18 INFO]: Server Ping Player Sample Count: 12
+[20:22:18 INFO]: Using 4 threads for Netty based IO
+[20:22:18 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 5 worker threads, and population gen parallelism of 5 threads
+[20:22:18 INFO]: Default game type: SURVIVAL
+[20:22:18 INFO]: Generating keypair
+[20:22:18 INFO]: Starting Minecraft server on 127.0.0.1:25661
+[20:22:18 INFO]: Using epoll channel type
+[20:22:18 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[20:22:18 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[20:22:19 INFO]: [LuckPerms] Loading server plugin LuckPerms v5.5.71
+[20:22:19 INFO]: [LuckPerms] Loading configuration...
+[20:22:19 INFO]: [Vault] Loading server plugin Vault v1.7.3-b131
+[20:22:19 INFO]: [PlaceholderAPI] Loading server plugin PlaceholderAPI v2.12.3
+[20:22:19 INFO]: [FastAsyncWorldEdit] Loading server plugin FastAsyncWorldEdit v2.15.4+d8666b3
+[20:22:19 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@28561dca]
+[20:22:19 INFO]: [AetherionCore] Loading server plugin AetherionCore v1.0.0
+[20:22:19 INFO]: [FancyNpcs] Loading server plugin FancyNpcs v2.9.2
+[20:22:19 INFO]: [WorldGuard] Loading server plugin WorldGuard v7.0.12+829a4a4
+[20:22:19 INFO]: [DeluxeHub] Loading server plugin DeluxeHub v3.8.5
+[20:22:19 INFO]: [AetherionPit] Loading server plugin AetherionPit v1.0.0
+[20:22:19 INFO]: [DeluxeMenus] Loading server plugin DeluxeMenus v1.14.1-Release
+[20:22:19 WARN]: [DeluxeMenus] Could not setup a NMS hook for your server version! The following Item options will not work: nbt_int, nbt_ints, nbt_string and nbt_strings.
+[20:22:19 INFO]: [LPC] Loading server plugin LPC v3.7.2
+[20:22:19 INFO]: [BossEngine] Loading server plugin BossEngine v1.0.0
+[20:22:19 INFO]: [TAB] Loading server plugin TAB v6.1.2
+[20:22:19 INFO]: [AetherionHub] Loading server plugin AetherionHub v1.0.0
+[20:22:19 INFO]: Server permissions file permissions.yml is empty, ignoring it
+[20:22:19 INFO]: [LuckPerms] Enabling LuckPerms v5.5.71
+[20:22:19 INFO]:         __    
+[20:22:19 INFO]:   |    |__)   LuckPerms v5.5.71
+[20:22:19 INFO]:   |___ |      Running on Bukkit - Paper
+[20:22:19 INFO]: 
+[20:22:19 INFO]: [LuckPerms] Loading storage provider... [H2]
+[20:22:20 INFO]: [LuckPerms] Loading internal permission managers...
+[20:22:20 INFO]: [LuckPerms] Performing initial data load...
+[20:22:20 INFO]: [LuckPerms] Successfully enabled. (took 431ms)
+[20:22:20 INFO]: [Vault] Enabling Vault v1.7.3-b131
+[20:22:20 INFO]: [Vault] [Permission] SuperPermissions loaded as backup permission system.
+[20:22:20 INFO]: [Vault] Enabled Version 1.7.3-b131
+[20:22:20 INFO]: [LuckPerms] Registered Vault permission & chat hook.
+[20:22:20 INFO]: [FastAsyncWorldEdit] Enabling FastAsyncWorldEdit v2.15.4+d8666b3
+[20:22:20 INFO]: [com.fastasyncworldedit.core.Fawe] LZ4 Compression Binding loaded successfully
+[20:22:20 INFO]: [com.fastasyncworldedit.core.Fawe] ZSTD Compression Binding loaded successfully
+[20:22:20 INFO]: Registering commands with com.sk89q.worldedit.bukkit.BukkitServerInterface
+[20:22:20 INFO]: WEPIF: Vault detected! Using Vault for permissions
+[20:22:20 INFO]: Using com.sk89q.worldedit.bukkit.adapter.impl.fawe.v1_21_R1.PaperweightFaweAdapter as the Bukkit adapter
+[20:22:21 INFO]: [AetherionCore] Enabling AetherionCore v1.0.0
+[20:22:21 INFO]: [AetherionCore] Wipe paths: shared-root=/root/lv-site/shared servers=(all crafty/servers) dry-run=false
+[20:22:21 INFO]: [AetherionCore] Transfer snapshots: /root/lv-site/shared/transfer
+[20:22:21 INFO]: [AetherionCore] Network server=hub main=mmo-r port=25661 (warps connect to mmo-r)
+[20:22:21 INFO]: [AetherionCore] [Transfer] hub is not a character backend — Core host idle (hub: join + pit, gear never travels).
+[20:22:21 INFO]: [AetherionCore] [Route] command routing armed on hub (41 labels)
+[20:22:21 INFO]: [AetherionCore] ExileHost armed · world=aetherion_exile spawn=162.5,73.0,6.5 keep=[world_eater, aetherion_exile, helios_requiem, ashen_void]
+[20:22:21 INFO]: [AetherionCore] Shared keys and hit flags ready. Game plugins keep the loop.
+[20:22:21 INFO]: [AetherionCore] ShutdownCountdown armed (10→8→6→4→2). Bypass: stop now|force.
+[20:22:21 INFO]: [AetherionCore] Exile link → mmo-c
+[20:22:21 INFO]: [AetherionCore] Network here=hub transport=plugin/none
+[20:22:21 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:22:21 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[20:22:21 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:22:21 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:22:21 INFO]: Preparing level "world"
+[20:22:21 INFO]: Preparing start region for dimension minecraft:overworld
+[20:22:21 INFO]: Time elapsed: 208 ms
+[20:22:21 INFO]: Preparing start region for dimension minecraft:the_end
+[20:22:22 INFO]: Time elapsed: 378 ms
+[20:22:22 INFO]: [PlaceholderAPI] Enabling PlaceholderAPI v2.12.3
+[20:22:22 INFO]: [PlaceholderAPI] Fetching available expansion information...
+[20:22:22 INFO]: [FancyNpcs] Enabling FancyNpcs v2.9.2
+[20:22:22 WARN]: [org.mineskin.MineSkinClient] Creating MineSkinClient without API key
+[20:22:22 WARN]: [FancyNpcs] 
+-------------------------------------------------------
+You are not using the latest version of the FancyNpcs plugin.
+Please update to the newest version (2.12.1).
+https://modrinth.com/plugin/FancyNpcs
+-------------------------------------------------------
+
+[20:22:22 INFO]: [FancyNpcs] (ForkJoinPool.commonPool-worker-1) WARN: You are not using the latest version of the FancyNpcs plugin.
+[20:22:22 INFO]: [WorldGuard] Enabling WorldGuard v7.0.12+829a4a4
+[20:22:22 INFO]: [FancyNpcs] (Server thread) INFO: FancyNpcs (2.9.2) has been enabled.
+[20:22:22 INFO]: No TreeType mapping for TreeGenerator.TreeType.PALE_OAK
+The above message is displayed because your FAWE version is newer than 1.21.1-133-3cb8529 (MC: 1.21.1)
+and contains features of future Minecraft versions which do not exist in 1.21.1-133-3cb8529 (MC: 1.21.1) hence the tree type
+PALE_OAK is not available. This is not an error. This version of FAWE will work on your version of
+Minecraft. This is an informative message only.
+[20:22:22 INFO]: No TreeType mapping for TreeGenerator.TreeType.PALE_OAK_CREAKING
+The above message is displayed because your FAWE version is newer than 1.21.1-133-3cb8529 (MC: 1.21.1)
+and contains features of future Minecraft versions which do not exist in 1.21.1-133-3cb8529 (MC: 1.21.1) hence the tree type
+PALE_OAK_CREAKING is not available. This is not an error. This version of FAWE will work on your version of
+Minecraft. This is an informative message only.
+[20:22:22 INFO]: [WorldGuard] (world) TNT ignition is PERMITTED.
+[20:22:22 INFO]: [WorldGuard] (world) Lighters are PERMITTED.
+[20:22:22 INFO]: [WorldGuard] (world) Lava fire is PERMITTED.
+[20:22:22 INFO]: [WorldGuard] (world) Fire spread is UNRESTRICTED.
+[20:22:22 INFO]: [WorldGuard] Loaded configuration for world 'world'
+[20:22:22 INFO]: [WorldGuard] (world_the_end) TNT ignition is PERMITTED.
+[20:22:22 INFO]: [WorldGuard] (world_the_end) Lighters are PERMITTED.
+[20:22:22 INFO]: [WorldGuard] (world_the_end) Lava fire is PERMITTED.
+[20:22:22 INFO]: [WorldGuard] (world_the_end) Fire spread is UNRESTRICTED.
+[20:22:22 INFO]: [WorldGuard] Loaded configuration for world 'world_the_end'
+[20:22:22 INFO]: [WorldGuard] Loading region data...
+[20:22:22 INFO]: [DeluxeHub] Enabling DeluxeHub v3.8.5
+[20:22:22 INFO]: [DeluxeHub]  _   _            _          _    _ 
+[20:22:22 INFO]: [DeluxeHub] | \ |_ |  | | \/ |_ |_| | | |_)   _)
+[20:22:22 INFO]: [DeluxeHub] |_/ |_ |_ |_| /\ |_ | | |_| |_)   _)
+[20:22:22 INFO]: [DeluxeHub] 
+[20:22:22 INFO]: [DeluxeHub] Version: 3.8.5
+[20:22:22 INFO]: [DeluxeHub] Author: ItzSave & ItsLewizzz
+[20:22:22 INFO]: [DeluxeHub] 
+[20:22:22 INFO]: [DeluxeHub]  Hooked into PlaceholderAPI
+[20:22:23 INFO]: [DeluxeHub] Loaded custom menu 'serverselector'.
+[20:22:23 INFO]: [DeluxeHub] Loaded 11 plugin modules.
+[20:22:23 INFO]: [DeluxeHub] 
+[20:22:23 INFO]: [DeluxeHub] Successfully loaded in 227ms
+[20:22:23 INFO]: [AetherionPit] Enabling AetherionPit v1.0.0
+[20:22:23 INFO]: [AetherionPit] Tutorial gate on: newcomers start on mmo-t (store /root/lv-site/shared/tutorial).
+[20:22:23 INFO]: [AetherionPit] Way to the moon gate: 9 points, 46 blocks; newcomers get the arrows and the bar.
+[20:22:23 INFO]: [AetherionPit] Arrival: the resource pack first (aetherion:pack), then the language, then the welcome.
+[20:22:23 INFO]: [AetherionPit] Hub FancyNPC interact hooked.
+[20:22:23 INFO]: [PlaceholderAPI] Successfully registered internal expansion: aetherionpit [1.0.0]
+[20:22:23 INFO]: [AetherionPit] PlaceholderAPI: %aetherionpit_level% / %aetherionpit_gold% / %aetherionpit_area%
+[20:22:23 INFO]: [PlaceholderAPI] Successfully registered internal expansion: aetherion [1.0.0]
+[20:22:23 INFO]: [AetherionPit] PlaceholderAPI: %aetherion_chat_prefix% from the shared badges.
+[20:22:23 INFO]: [AetherionPit] AetherionPit enabled: the hub island, safe box x[-65..62] z[-69..58].
+[20:22:23 INFO]: [DeluxeMenus] Enabling DeluxeMenus v1.14.1-Release
+[20:22:23 INFO]: [DeluxeMenus] Successfully hooked into PlaceholderAPI!
+[20:22:23 WARN]: [DeluxeMenus] Could not hook into Vault!
+DeluxeMenus will continue to work but some features (such as the 'has money' requirement) may not be available.
+[20:22:23 WARN]: [DeluxeMenus] Found 'data' option for item: teststone in menu: basics_menu. This option is deprecated and will be removed soon. Please use 'damage' instead.
+[20:22:23 INFO]: [DeluxeMenus] 4 GUI menus loaded!
+[20:22:23 INFO]: [PlaceholderAPI] Successfully registered internal expansion: deluxemenus [1.14.1-Release]
+[20:22:23 INFO]: [LPC] Enabling LPC v3.7.2
+[20:22:23 INFO]: [BossEngine] Enabling BossEngine v1.0.0
+[20:22:23 INFO]: [BossEngine] Loaded boss template: pathwarden
+[20:22:23 INFO]: [BossEngine] Loaded boss template: helios_requiem
+[20:22:23 INFO]: [BossEngine] Loaded boss template: hollow_lurker
+[20:22:23 INFO]: [BossEngine] Loaded boss template: hanging_saint
+[20:22:23 INFO]: [BossEngine] Loaded boss template: dungeon_frostbound
+[20:22:23 INFO]: [BossEngine] Loaded boss template: skuldugery
+[20:22:23 INFO]: [BossEngine] Loaded boss template: dungeon_aetherion
+[20:22:23 INFO]: [BossEngine] Loaded boss template: the_hush
+[20:22:23 INFO]: [BossEngine] Loaded boss template: bridge_troll
+[20:22:23 INFO]: [BossEngine] Loaded boss template: dungeon_sentinel
+[20:22:23 INFO]: [BossEngine] Loaded boss template: cinder_herald
+[20:22:23 INFO]: [BossEngine] Loaded boss template: hollow_sun
+[20:22:23 INFO]: [BossEngine] Loaded boss template: ashen_chainwarden
+[20:22:23 INFO]: [BossEngine] Loaded boss template: world_eater
+[20:22:23 INFO]: [BossEngine] Loaded boss template: mcnugget
+[20:22:23 INFO]: [BossEngine] Loaded boss template: world_eater_unbroken
+[20:22:23 INFO]: [BossEngine] Loaded boss template: helios_herald
+[20:22:23 INFO]: [BossEngine] Loaded spawners: 2
+[20:22:23 INFO]: Preparing start region for dimension minecraft:helios_requiem
+[20:22:23 INFO]: Time elapsed: 529 ms
+[20:22:23 INFO]: [WorldGuard] (helios_requiem) TNT ignition is PERMITTED.
+[20:22:23 INFO]: [WorldGuard] (helios_requiem) Lighters are PERMITTED.
+[20:22:23 INFO]: [WorldGuard] (helios_requiem) Lava fire is PERMITTED.
+[20:22:23 INFO]: [WorldGuard] (helios_requiem) Fire spread is UNRESTRICTED.
+[20:22:23 INFO]: [WorldGuard] Loaded configuration for world 'helios_requiem'
+[20:22:23 INFO]: [BossEngine] [Helios] Created encounter world 'helios_requiem'.
+[20:22:23 INFO]: [BossEngine] [Helios] Ready: world 'helios_requiem', 3 instance slot(s).
+[20:22:23 INFO]: [BossEngine] [Hush] Ready: 3 belfry slot(s), world 'aetherion_hush' is created on first entry.
+[20:22:23 WARN]: [BossEngine] "BossEngine v1.0.0" has registered a listener for org.bukkit.event.entity.EntityRemoveEvent on method "public void de.aetherion.bossengine.listener.BossCombatListener.onBossBodyRemoved(org.bukkit.event.entity.EntityRemoveEvent)", but the event is Deprecated. "Server performance will be affected"; please notify the authors [Aetherion].
+[20:22:23 INFO]: [BossEngine] WorldGuard hook enabled – bosses and minions may spawn in protected regions.
+[20:22:23 INFO]: [BossEngine] BossEngine enabled. Templates: 17
+[20:22:23 INFO]: [TAB] Enabling TAB v6.1.2
+[20:22:23 INFO]: [TAB] Found NMS implementation: me.neznamy.tab.platforms.bukkit.paper_1_20_5.NMSImplementationProvider
+[20:22:24 INFO]: [TAB] [WARN] [config.yml] placeholder-refresh-intervals: Missing configuration section "placeholder-refresh-intervals.default-refresh-interval" of type Integer, using default value 500.
+[20:22:24 INFO]: [TAB] [WARN] [config.yml] placeholders: Missing configuration section "placeholders.date-format" of type String, using default value dd.MM.yyyy.
+[20:22:24 INFO]: [TAB] [WARN] [config.yml] placeholders: Missing configuration section "placeholders.time-format" of type String, using default value [HH:mm:ss / h:mm a].
+[20:22:24 INFO]: [TAB] [WARN] [config.yml] placeholders: Missing configuration section "placeholders.time-offset" of type Number, using default value 0.
+[20:22:24 INFO]: [TAB] [WARN] Found a total of 4 issues.
+[20:22:24 INFO]: [TAB] Enabled in 105ms
+[20:22:24 INFO]: [AetherionHub] Enabling AetherionHub v1.0.0
+[20:22:24 INFO]: [AetherionHub] Origin Isle: disabled in origin.yml (DEV and /origin dev still work).
+[20:22:24 INFO]: [AetherionHub] AetherionHub enabled. /spawn /hub /spawns, /aetherpaste islands, /propwand props, /origin journal.
+[20:22:24 INFO]: [spark] Starting background profiler...
+[20:22:24 INFO]: [AetherionCore] [Route] 23/23 teleport commands report success on hub
+[20:22:24 INFO]: [PlaceholderAPI] Placeholder expansion registration initializing...
+[20:22:24 INFO]: Done preparing level "world" (3.210s)
+[20:22:24 INFO]: Starting remote control listener
+[20:22:24 INFO]: Thread RCON Listener started
+[20:22:24 INFO]: RCON running on 127.0.0.1:25662
+[20:22:24 INFO]: Running delayed init tasks
+[20:22:24 INFO]: [com.fastasyncworldedit.bukkit.regions.WorldGuardFeature] Plugin 'WorldGuard' found. Using it now.
+[20:22:24 INFO]: [com.fastasyncworldedit.bukkit.FaweBukkit] Attempting to use plugin 'WorldGuard'
+[20:22:24 INFO]: Done (14.841s)! For help, type "help"
+[20:22:24 INFO]: Timings Reset
+[20:22:24 INFO]: [PlaceholderAPI] Successfully registered external expansion: vault [1.8.3]
+[20:22:24 INFO]: 1 placeholder hook(s) registered!
+[20:22:26 INFO]: [AetherionCore] ExileHost idle — this backend is hub, not mmo-c
+[20:22:27 INFO]: [AetherionCore] Veil Quay not placed (exile.quay.world / origin empty). /exile setquay after the paste.
+[20:22:27 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:27 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:28 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:28 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:29 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:29 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:30 INFO]: [AetherionPit] Greeter: Wendell sits at 16 65 -4.
+[20:22:30 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:30 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:31 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:31 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:32 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:32 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:33 INFO]: UUID of player SiteCam is 02ea74b2-dbe0-33f7-902e-9a98fbd67c18
+[20:22:33 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:33 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:34 INFO]: + SiteCam
+[20:22:34 INFO]: SiteCam[/127.0.0.1:49804] logged in with entity id 239 at ([world]25.5, 65.0, 0.5)
+[20:22:34 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:34 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:34 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:34 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:34 INFO]: Thread RCON Client /127.0.0.1 started
+[20:22:34 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:22:46 INFO]: [AetherionPit] Sky: the dragon keeps 34 / 33 blocks from the ship's way, its greeting 32 (at least 30 wanted)
+[20:23:01 INFO]: Thread RCON Client /127.0.0.1 started
+[20:23:01 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:23:48 INFO]: Thread RCON Client /127.0.0.1 started
+[20:23:48 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:24:09 INFO]: Thread RCON Client /127.0.0.1 started
+[20:24:09 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:24:40 INFO]: Thread RCON Client /127.0.0.1 started
+[20:24:40 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:24:40 WARN]: SiteCam moved too quickly! -50.0,4.0,69.5
+[20:25:12 INFO]: Thread RCON Client /127.0.0.1 started
+[20:25:12 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:25:44 INFO]: Thread RCON Client /127.0.0.1 started
+[20:25:44 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:26:05 INFO]: Thread RCON Client /127.0.0.1 started
+[20:26:05 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:26:05 INFO]: Thread RCON Client /127.0.0.1 started
+[20:26:05 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:26:22 INFO]: Thread RCON Client /127.0.0.1 started
+[20:26:22 INFO]: Thread RCON Client /127.0.0.1 shutting down

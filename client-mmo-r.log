@@ -1,0 +1,369 @@
+[20:32:41] [Datafixer Bootstrap/INFO]: 226 Datafixer optimizations took 199 milliseconds
+[20:32:43] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:32:43] [Render thread/INFO]: Setting user: SiteCam
+[20:32:43] [Render thread/INFO]: Backend library: LWJGL version 3.3.3+5
+[20:32:44] [Render thread/ERROR]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
+	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+	at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+	at fgg.<init>(SourceFile:19) [1.21.1.jar:?]
+	at fgo.<init>(SourceFile:675) [1.21.1.jar:?]
+	at net.minecraft.client.main.Main.main(SourceFile:239) [1.21.1.jar:?]
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (versions/1.21.1.jar:libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar)
+	at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar:5.14.0 (b0)]
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:5.14.0 (b0)]
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:5.14.0 (b0)]
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+	... 5 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at fgg.<init>(SourceFile:19) [1.21.1.jar:?]
+		at fgo.<init>(SourceFile:675) [1.21.1.jar:?]
+		at net.minecraft.client.main.Main.main(SourceFile:239) [1.21.1.jar:?]
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at fgg.<init>(SourceFile:19) [1.21.1.jar:?]
+		at fgo.<init>(SourceFile:675) [1.21.1.jar:?]
+		at net.minecraft.client.main.Main.main(SourceFile:239) [1.21.1.jar:?]
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (versions/1.21.1.jar:libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar)
+		at com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:5.14.0 (b0)]
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at fgg.<init>(SourceFile:19) [1.21.1.jar:?]
+		at fgo.<init>(SourceFile:675) [1.21.1.jar:?]
+		at net.minecraft.client.main.Main.main(SourceFile:239) [1.21.1.jar:?]
+[20:32:44] [Render thread/INFO]: Reloading ResourceManager: vanilla, file/lullvane.zip
+[20:32:44] [Worker-Main-18/INFO]: Found unifont_all_no_pua-15.1.05.hex, loading
+[20:32:44] [Worker-Main-4/INFO]: Found unifont_jp_patch-15.1.05.hex, loading
+[20:32:45] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
+[20:32:45] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[20:32:45] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at ezf.a(SourceFile:302) ~[1.21.1.jar:?]
+	at ezf.a(SourceFile:154) ~[1.21.1.jar:?]
+	at gvc.j(SourceFile:116) ~[1.21.1.jar:?]
+	at gvc.a(SourceFile:106) ~[1.21.1.jar:?]
+	at gvf.a(SourceFile:128) ~[1.21.1.jar:?]
+	at gvf.a(SourceFile:42) ~[1.21.1.jar:?]
+	at auj.a(SourceFile:13) ~[1.21.1.jar:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	at auk.a(SourceFile:69) ~[1.21.1.jar:?]
+	at bph.d(SourceFile:162) [1.21.1.jar:?]
+	at bpl.d(SourceFile:23) [1.21.1.jar:?]
+	at bph.B(SourceFile:136) [1.21.1.jar:?]
+	at bph.bB(SourceFile:121) [1.21.1.jar:?]
+	at fgo.c(SourceFile:1240) [1.21.1.jar:?]
+	at fgo.f(SourceFile:882) [1.21.1.jar:?]
+	at net.minecraft.client.main.Main.main(SourceFile:256) [1.21.1.jar:?]
+[20:32:45] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[20:32:45] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[20:32:45] [Render thread/WARN]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[20:32:46] [Render thread/INFO]: Connecting to 127.0.0.1, 25661
+[20:32:48] [Render thread/INFO]: Loaded 2 advancements
+[20:32:48] [Render thread/INFO]: Loaded 6 advancements
+[20:32:55] [Render thread/WARN]: Ignoring player info update for unknown player e7f1a6ef-a1ae-41dc-89d6-beb1f9fb40e4 ([UPDATE_DISPLAY_NAME])
+[20:32:59] [Render thread/WARN]: Ignoring player info update for unknown player e7f1a6ef-a1ae-41dc-89d6-beb1f9fb40e4 ([UPDATE_DISPLAY_NAME])
+[20:33:06] [Render thread/WARN]: Ignoring player info update for unknown player e7f1a6ef-a1ae-41dc-89d6-beb1f9fb40e4 ([UPDATE_DISPLAY_NAME])
+[20:33:15] [Render thread/WARN]: Ignoring player info update for unknown player e7f1a6ef-a1ae-41dc-89d6-beb1f9fb40e4 ([UPDATE_DISPLAY_NAME])
+[20:33:15] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:34:16] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.34.15.png
+[20:34:17] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:17] [Render thread/WARN]: Received passengers for unknown entity
+[20:34:42] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.34.42.png
+[20:34:43] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:34:43] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:00] [Render thread/WARN]: Ignoring player info update for unknown player 6c21eb11-a228-4e33-ab6b-82e611d38e98 ([UPDATE_DISPLAY_NAME])
+[20:35:08] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.35.08.png
+[20:35:09] [Render thread/WARN]: Ignoring player info update for unknown player 6c21eb11-a228-4e33-ab6b-82e611d38e98 ([UPDATE_DISPLAY_NAME])
+[20:35:09] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:35] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.35.34.png
+[20:35:36] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:35:36] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:56] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.35.56.png
+[20:35:57] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:35:57] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:57] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:57] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:57] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:57] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:57] [Render thread/WARN]: Received passengers for unknown entity
+[20:35:57] [Render thread/WARN]: Received passengers for unknown entity
+[20:36:17] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.36.17.png
+[20:36:18] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:36:18] [Render thread/WARN]: Received passengers for unknown entity
+[20:36:18] [Render thread/WARN]: Received passengers for unknown entity
+[20:36:18] [Render thread/WARN]: Received passengers for unknown entity
+[20:36:19] [Render thread/WARN]: Received passengers for unknown entity
+[20:36:19] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:08] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.37.08.png
+[20:37:10] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:37:10] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:10] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:10] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:55] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.37.55.png
+[20:37:56] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:37:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:37:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:21] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.38.21.png
+[20:38:22] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:38:22] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:22] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:22] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:22] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:22] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:22] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:22] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:48] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.38.47.png
+[20:38:50] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:38:50] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:20] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.39.19.png
+[20:39:22] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:39:52] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.39.52.png
+[20:39:53] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:39:53] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:28] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.40.28.png
+[20:40:29] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:29] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:55] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.40.55.png
+[20:40:56] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:40:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:40:56] [Render thread/WARN]: Received passengers for unknown entity
+[20:41:31] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.41.31.png
+[20:41:32] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:41:32] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:07] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.42.07.png
+[20:42:09] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:09] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:44] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.42.43.png
+[20:42:45] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:42:45] [Render thread/WARN]: Received passengers for unknown entity
+[20:42:45] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:25] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.43.25.png
+[20:43:26] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:43:26] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:07] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.44.06.png
+[20:44:08] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:08] [Render thread/WARN]: Received passengers for unknown entity
+[20:44:43] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.44.43.png
+[20:44:44] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:44:44] [Render thread/WARN]: Received passengers for unknown entity
+[20:45:29] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.45.29.png
+[20:45:30] [Render thread/INFO]: [System] [CHAT] Teleporting...
+[20:46:21] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-01_20.46.20.png

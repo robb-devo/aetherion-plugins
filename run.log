@@ -1,0 +1,72 @@
+[lv-site 20:22:05] memory available: 35 GB, cpus: 20, load: 0.85 0.93 1.01
+[lv-site 20:22:08] == hub
+[lv-site 20:22:08] hub: worlds 'world' 14 MB, 388656 MB free on /root
+[lv-site 20:22:09]   plugin left out: AetherionHelm.jar
+[lv-site 20:22:09]   plugins in the copy: AetherionCore-1.0.0.jar AetherionHub-1.0.0.jar AetherionPit.jar BossEngine.jar DeluxeHub-3.8.5.jar DeluxeMenus-1.14.1-Release.jar FancyNpcs-2.9.2.jar FastAsyncWorldEdit.jar LPC-3.7.2.jar LuckPerms-Bukkit-5.5.71.jar PlaceholderAPI-2.12.3.jar TAB v6.1.2 - Paper 1.20.5 - 1.21.4.jar Vault.jar worldguard-bukkit-7.0.12-dist.jar 
+  paths moved to the private folder in: plugins/AetherionCore/config.yml
+[lv-site 20:22:09]   starting the hub copy on 127.0.0.1:25661 (heap 3G)
+[lv-site 20:22:25]   [20:22:24 INFO]: Done (14.841s)! For help, type "help"
+[lv-site 20:22:34]   camera joined after 8s
+  hub_gate.png 1418016
+  hub_high.png 1828710
+  hub_wide.png 3188843
+  hub_south.png 3245992
+  hub_north.png 3045764
+  hub_dusk.png 1945799
+  hub_lanterns.png 1938442
+[lv-site 20:26:38]    load now: 4.43 3.11 1.91
+[lv-site 20:26:38] == mmo-t
+[lv-site 20:26:38] mmo-t: worlds 'morningbell' 16 MB, 388639 MB free on /root
+[lv-site 20:26:38]   plugin left out: AetherionTutorial-1.0.0.jar
+[lv-site 20:26:38]   plugins in the copy: AetherionCore-1.0.0.jar AetherionForaging-1.0.0.jar AetherionItems-1.0.0.jar AetherionMining-1.0.0.jar AetherionQuests-1.0.0.jar AetherionTutorial-1.0.0.jar AetherMobs-1.0.0.jar BossEngine-1.0.0.jar FancyNpcs-2.9.2.jar FastAsyncWorldEdit-Paper.jar grimac-bukkit-2.3.74.jar LuckPerms-Bukkit-5.5.71.jar PlaceholderAPI-2.12.3.jar ProtocolLib.jar TAB v6.1.2 - Paper 1.20.5 - 1.21.4.jar Vault.jar worldguard-bukkit-7.0.12-dist.jar 
+  paths moved to the private folder in: nothing
+[lv-site 20:26:38]   starting the mmo-t copy on 127.0.0.1:25661 (heap 3G)
+[lv-site 20:26:58]   [20:26:58 INFO]: Done (19.123s)! For help, type "help"
+[lv-site 20:27:09]   camera joined after 9s
+  mb_hero.png 2838526
+  mb_hero2.png 2980802
+  mb_top.png 2608010
+  mb_village.png 3786092
+  mb_church.png 2179173
+  mb_falls.png 3206603
+  mb_quarry.png 4289108
+  mb_mill.png 3225003
+  mb_harbour.png 2354079
+  mb_dusk.png 2841619
+[lv-site 20:32:16]    load now: 4.03 4.27 2.83
+[lv-site 20:32:16] == mmo-r
+[lv-site 20:32:16] mmo-r: worlds 'world' 565 MB, 388610 MB free on /root
+[lv-site 20:32:17]   plugin left out: AetherionHelm.jar
+[lv-site 20:32:17]   plugin left out: AetherionTutorial-1.0.0.jar
+[lv-site 20:32:17]   plugin left out: DiscordSRV-Build-1.30.5.jar
+[lv-site 20:32:17]   plugin left out: Multiverse-Core.jar
+[lv-site 20:32:17]   plugins in the copy: AetherionBeta-1.0.0.jar AetherionCore-1.0.0.jar AetherionDungeons-1.0.0.jar AetherionFarming-1.0.0.jar AetherionFishing-1.0.0.jar AetherionForaging-1.0.0.jar AetherionGnomon-1.0.0.jar AetherionHub-1.0.0.jar AetherionItems-1.0.0.jar AetherionMining-1.0.0.jar AetherionQuests-1.0.0.jar AetherMobs-1.0.0.jar BossEngine-1.0.0.jar Chunky-Bukkit-1.4.40.jar EssentialsX-2.21.0.jar FancyNpcs-2.9.2.jar FastAsyncWorldEdit-Paper.jar grimac-bukkit-2.3.74.jar ImageMaps.jar LPC-3.7.2.jar LuckPerms-Bukkit-5.5.71.jar PlaceholderAPI-2.12.3.jar ProtocolLib.jar SamuraiBoss-1.0.0.jar server_waypoint-2.8.4-paper-mc1.21-1.21.10.jar TAB v6.1.2 - Paper 1.20.5 - 1.21.4.jar Vault.jar WorldGuardBuildWhitelist-1.1-SNAPSHOT.jar worldguard-bukkit-7.0.12-dist.jar worldguard-extraflagsplus-4.4.5.jar 
+  paths moved to the private folder in: plugins/AetherionCore/config.yml, plugins/AetherionDungeons/config.yml
+[lv-site 20:32:17]   starting the mmo-r copy on 127.0.0.1:25661 (heap 5G)
+[lv-site 20:32:37]   [20:32:35 INFO]: Done (17.742s)! For help, type "help"
+[lv-site 20:32:48]   camera joined after 8s
+  r_harbour_a.png 2085188
+  r_harbour_b.png 2751579
+  r_harbour_c.png 3393023
+  r_harbour_d.png 3059763
+  r_harbour_sunset.png 3103431
+  r_harbour_dusk.png 2328741
+  r_summit.png 593532
+  r_capital_a.png 834759
+  r_capital_b.png 2690328
+  r_capital_c.png 2622008
+  r_mines.png 2303662
+  r_southwood.png 754618
+  r_fields_a.png 989245
+  r_fields_b.png 2384207
+  r_isle_farming.png 2713548
+  r_isle_mining.png 2918901
+  r_borderlands.png 2243432
+  r_colosseum.png 2753273
+  r_whisperwood.png 3354984
+  r_skyreach.png 2018922
+  r_isle_forage.png 1083499
+  r_isle_fishing.png 2211501
+[lv-site 20:46:37]    load now: 3.01 3.87 3.50
+[lv-site 20:46:39] pictures: 39, archive 94020293 bytes
+[lv-site 20:46:39] SITE SHOTS DONE

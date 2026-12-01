@@ -1,0 +1,682 @@
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads/paper ***
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[20:32:18 INFO]: [bootstrap] Running Java 21 (OpenJDK 64-Bit Server VM 21.0.13.1+2-1-24.04.1-Ubuntu; Ubuntu null) on Linux 6.8.0-138-generic (amd64)
+[20:32:18 INFO]: [bootstrap] Loading Paper 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) for Minecraft 1.21.1
+[20:32:19 INFO]: [PluginInitializerManager] Initializing plugins...
+[20:32:19 INFO]: [ReobfServer] Remapping server...
+[20:32:22 INFO]: [ReobfServer] Done remapping server in 2587ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionFarming-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/worldguard-bukkit-7.0.12-dist.jar'...
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/ImageMaps.jar'...
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/BossEngine-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/ImageMaps.jar' in 119ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionDungeons-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionFarming-1.0.0.jar' in 153ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionCore-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/worldguard-bukkit-7.0.12-dist.jar' in 244ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionGnomon-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionDungeons-1.0.0.jar' in 125ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/PlaceholderAPI-2.12.3.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionCore-1.0.0.jar' in 99ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/Vault.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Vault.jar' in 53ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionItems-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionGnomon-1.0.0.jar' in 66ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionBeta-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/BossEngine-1.0.0.jar' in 322ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/LPC-3.7.2.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/LPC-3.7.2.jar' in 25ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/SamuraiBoss-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionBeta-1.0.0.jar' in 38ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionForaging-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/PlaceholderAPI-2.12.3.jar' in 148ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherMobs-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/SamuraiBoss-1.0.0.jar' in 51ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionFishing-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionForaging-1.0.0.jar' in 72ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionMining-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionFishing-1.0.0.jar' in 34ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/worldguard-extraflagsplus-4.4.5.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherMobs-1.0.0.jar' in 59ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/TAB v6.1.2 - Paper 1.20.5 - 1.21.4.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionMining-1.0.0.jar' in 79ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionQuests-1.0.0.jar'...
+[20:32:22 INFO]: [PluginRemapper] Done remapping plugin 'plugins/worldguard-extraflagsplus-4.4.5.jar' in 112ms.
+[20:32:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/AetherionHub-1.0.0.jar'...
+[20:32:23 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionHub-1.0.0.jar' in 68ms.
+[20:32:23 INFO]: [PluginRemapper] Remapping plugin 'plugins/WorldGuardBuildWhitelist-1.1-SNAPSHOT.jar'...
+[20:32:23 INFO]: [PluginRemapper] Done remapping plugin 'plugins/WorldGuardBuildWhitelist-1.1-SNAPSHOT.jar' in 13ms.
+[20:32:23 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionItems-1.0.0.jar' in 350ms.
+[20:32:23 INFO]: [PluginRemapper] Done remapping plugin 'plugins/AetherionQuests-1.0.0.jar' in 202ms.
+[20:32:23 INFO]: [PluginRemapper] Done remapping plugin 'plugins/TAB v6.1.2 - Paper 1.20.5 - 1.21.4.jar' in 805ms.
+[20:32:24 INFO]: [PluginInitializerManager] Initialized 30 plugins
+[20:32:24 INFO]: [PluginInitializerManager] Paper plugins (2):
+ - FancyNpcs (2.9.2), ServerWaypoint (2.8.4)
+[20:32:24 INFO]: [PluginInitializerManager] Bukkit plugins (28):
+ - AetherMobs (1.0.0), AetherionBeta (1.0.0), AetherionCore (1.0.0), AetherionDungeons (1.0.0), AetherionFarming (1.0.0), AetherionFishing (1.0.0), AetherionForaging (1.0.0), AetherionGnomon (1.0.0), AetherionHub (1.0.0), AetherionItems (1.0.0), AetherionMining (1.0.0), AetherionQuests (1.0.0), BossEngine (1.0.0), Chunky (1.4.40), Essentials (2.21.0), FastAsyncWorldEdit (2.15.4+d8666b3), GrimAC (2.3.74), ImageMaps (1.0.11), LPC (3.7.2), LuckPerms (5.5.71), PlaceholderAPI (2.12.3), ProtocolLib (5.4.0), SamuraiBoss (1.0.0), TAB (6.1.2), Vault (1.7.3-b131), WorldGuard (7.0.12+829a4a4), WorldGuardBuildWhitelist (1.1-SNAPSHOT), WorldGuardExtraFlagsPlus (4.4.5)
+[20:32:25 INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:32:26 INFO]: Loaded 1290 recipes
+[20:32:26 INFO]: Loaded 1399 advancements
+[20:32:26 INFO]: Starting minecraft server version 1.21.1
+[20:32:26 WARN]: ****************************
+[20:32:26 WARN]: YOU ARE RUNNING THIS SERVER AS AN ADMINISTRATIVE OR ROOT USER. THIS IS NOT ADVISED.
+[20:32:26 WARN]: YOU ARE OPENING YOURSELF UP TO POTENTIAL RISKS WHEN DOING THIS.
+[20:32:26 WARN]: FOR MORE INFORMATION, SEE https://madelinemiller.dev/blog/root-minecraft-server/
+[20:32:26 WARN]: ****************************
+[20:32:26 INFO]: Loading properties
+[20:32:26 INFO]: This server is running Paper version 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) (Implementing API version 1.21.1-R0.1-SNAPSHOT)
+[20:32:27 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[20:32:27 INFO]: Server Ping Player Sample Count: 12
+[20:32:27 INFO]: Using 4 threads for Netty based IO
+[20:32:27 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 5 worker threads, and population gen parallelism of 5 threads
+[20:32:27 INFO]: Default game type: SURVIVAL
+[20:32:27 INFO]: Generating keypair
+[20:32:27 INFO]: Starting Minecraft server on 127.0.0.1:25661
+[20:32:27 INFO]: Using epoll channel type
+[20:32:27 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[20:32:27 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[20:32:27 INFO]: [LuckPerms] Loading server plugin LuckPerms v5.5.71
+[20:32:28 INFO]: [LuckPerms] Loading configuration...
+[20:32:28 INFO]: [Vault] Loading server plugin Vault v1.7.3-b131
+[20:32:28 INFO]: [ProtocolLib] Loading server plugin ProtocolLib v5.4.0
+[20:32:28 INFO]: [FastAsyncWorldEdit] Loading server plugin FastAsyncWorldEdit v2.15.4+d8666b3
+[20:32:28 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@2b30da96]
+[20:32:28 INFO]: [PlaceholderAPI] Loading server plugin PlaceholderAPI v2.12.3
+[20:32:28 INFO]: [AetherionCore] Loading server plugin AetherionCore v1.0.0
+[20:32:28 INFO]: [WorldGuard] Loading server plugin WorldGuard v7.0.12+829a4a4
+[20:32:28 INFO]: [TAB] Loading server plugin TAB v6.1.2
+[20:32:28 INFO]: [Essentials] Loading server plugin Essentials v2.21.0
+[20:32:28 INFO]: [AetherionHub] Loading server plugin AetherionHub v1.0.0
+[20:32:28 INFO]: [FancyNpcs] Loading server plugin FancyNpcs v2.9.2
+[20:32:28 INFO]: [WorldGuardExtraFlagsPlus] Loading server plugin WorldGuardExtraFlagsPlus v4.4.5
+[20:32:29 INFO]: [AetherMobs] Loading server plugin AetherMobs v1.0.0
+[20:32:29 INFO]: [AetherionItems] Loading server plugin AetherionItems v1.0.0
+[20:32:29 INFO]: [AetherionQuests] Loading server plugin AetherionQuests v1.0.0
+[20:32:29 INFO]: [BossEngine] Loading server plugin BossEngine v1.0.0
+[20:32:29 INFO]: [AetherionFarming] Loading server plugin AetherionFarming v1.0.0
+[20:32:29 INFO]: [ImageMaps] Loading server plugin ImageMaps v1.0.11
+[20:32:29 INFO]: [AetherionDungeons] Loading server plugin AetherionDungeons v1.0.0
+[20:32:29 INFO]: [Chunky] Loading server plugin Chunky v1.4.40
+[20:32:29 INFO]: [AetherionGnomon] Loading server plugin AetherionGnomon v1.0.0
+[20:32:29 INFO]: [GrimAC] Loading server plugin GrimAC v2.3.74
+[20:32:29 INFO]: [GrimAC] Loading PacketEvents...
+[20:32:29 INFO]: [packetevents] Loading packetevents...
+[20:32:29 INFO]: [packetevents] Loading block mappings for V_26_3/23...
+[20:32:30 INFO]: [packetevents] Finished loading block mappings for V_26_3/23 in 162.577166ms
+[20:32:30 INFO]: [packetevents] Loaded packetevents v2.14.1+addb80e-SNAPSHOT for GrimAC
+[20:32:30 INFO]: [packetevents] Loading block mappings for V_1_20_5/15...
+[20:32:30 INFO]: [AetherionBeta] Loading server plugin AetherionBeta v1.0.0
+[20:32:30 INFO]: [LPC] Loading server plugin LPC v3.7.2
+[20:32:30 INFO]: [SamuraiBoss] Loading server plugin SamuraiBoss v1.0.0
+[20:32:30 INFO]: [server_waypoint_plugin] Loading server plugin ServerWaypoint v2.8.4
+[20:32:30 INFO]: [AetherionForaging] Loading server plugin AetherionForaging v1.0.0
+[20:32:30 INFO]: [AetherionFishing] Loading server plugin AetherionFishing v1.0.0
+[20:32:30 INFO]: [AetherionMining] Loading server plugin AetherionMining v1.0.0
+[20:32:30 INFO]: [WorldGuardBuildWhitelist] Loading server plugin WorldGuardBuildWhitelist v1.1-SNAPSHOT
+[20:32:30 INFO]: Server permissions file permissions.yml is empty, ignoring it
+[20:32:30 INFO]: [LuckPerms] Enabling LuckPerms v5.5.71
+[20:32:30 INFO]: [packetevents] Finished loading block mappings for V_1_20_5/15 in 121.387527ms
+[20:32:30 INFO]:         __    
+[20:32:30 INFO]:   |    |__)   LuckPerms v5.5.71
+[20:32:30 INFO]:   |___ |      Running on Bukkit - Paper
+[20:32:30 INFO]: 
+[20:32:30 INFO]: [LuckPerms] Loading storage provider... [H2]
+[20:32:30 INFO]: [LuckPerms] Loading internal permission managers...
+[20:32:30 INFO]: [LuckPerms] Performing initial data load...
+[20:32:30 INFO]: [LuckPerms] Successfully enabled. (took 540ms)
+[20:32:30 INFO]: [Vault] Enabling Vault v1.7.3-b131
+[20:32:30 INFO]: [Vault] [Economy] Essentials Economy found: Waiting
+[20:32:30 INFO]: [Vault] [Permission] SuperPermissions loaded as backup permission system.
+[20:32:30 INFO]: [Vault] Enabled Version 1.7.3-b131
+[20:32:30 INFO]: [LuckPerms] Registered Vault permission & chat hook.
+[20:32:30 INFO]: [ProtocolLib] Enabling ProtocolLib v5.4.0
+[20:32:30 INFO]: [FastAsyncWorldEdit] Enabling FastAsyncWorldEdit v2.15.4+d8666b3
+[20:32:30 INFO]: [com.fastasyncworldedit.core.Fawe] LZ4 Compression Binding loaded successfully
+[20:32:30 INFO]: [com.fastasyncworldedit.core.Fawe] ZSTD Compression Binding loaded successfully
+[20:32:30 INFO]: Registering commands with com.sk89q.worldedit.bukkit.BukkitServerInterface
+[20:32:31 INFO]: WEPIF: Vault detected! Using Vault for permissions
+[20:32:31 INFO]: Using com.sk89q.worldedit.bukkit.adapter.impl.fawe.v1_21_R1.PaperweightFaweAdapter as the Bukkit adapter
+[20:32:31 INFO]: [AetherionCore] Enabling AetherionCore v1.0.0
+[20:32:31 INFO]: [AetherionCore] Wipe paths: shared-root=/root/lv-site/shared servers=(all crafty/servers) dry-run=false
+[20:32:31 INFO]: [AetherionCore] Transfer snapshots: /root/lv-site/shared/transfer
+[20:32:31 INFO]: [AetherionCore] Network server=unknown main=mmo-r port=25661 (warps connect to mmo-r)
+[20:32:31 INFO]: [AetherionCore] [Transfer] AetherionDungeons owns the character on unknown — Core host idle.
+[20:32:31 INFO]: [AetherionCore] [Route] command routing armed on unknown (41 labels)
+[20:32:31 INFO]: [AetherionCore] ExileHost armed · world=aetherion_exile spawn=162.5,73.0,6.5 keep=[world_eater, aetherion_exile, helios_requiem, ashen_void]
+[20:32:31 INFO]: [AetherionCore] Shared keys and hit flags ready. Game plugins keep the loop.
+[20:32:31 INFO]: [AetherionCore] ShutdownCountdown armed (10→8→6→4→2). Bypass: stop now|force.
+[20:32:31 INFO]: [AetherionCore] Exile link → mmo-c
+[20:32:31 INFO]: [AetherionCore] Network here=unknown transport=plugin/none
+[20:32:31 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:32:31 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[20:32:31 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:32:31 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:32:31 INFO]: Preparing level "world"
+[20:32:31 INFO]: Preparing start region for dimension minecraft:overworld
+[20:32:32 INFO]: Time elapsed: 340 ms
+[20:32:32 INFO]: [PlaceholderAPI] Enabling PlaceholderAPI v2.12.3
+[20:32:32 INFO]: [WorldGuard] Enabling WorldGuard v7.0.12+829a4a4
+[20:32:32 INFO]: No TreeType mapping for TreeGenerator.TreeType.PALE_OAK
+The above message is displayed because your FAWE version is newer than 1.21.1-133-3cb8529 (MC: 1.21.1)
+and contains features of future Minecraft versions which do not exist in 1.21.1-133-3cb8529 (MC: 1.21.1) hence the tree type
+PALE_OAK is not available. This is not an error. This version of FAWE will work on your version of
+Minecraft. This is an informative message only.
+[20:32:32 INFO]: No TreeType mapping for TreeGenerator.TreeType.PALE_OAK_CREAKING
+The above message is displayed because your FAWE version is newer than 1.21.1-133-3cb8529 (MC: 1.21.1)
+and contains features of future Minecraft versions which do not exist in 1.21.1-133-3cb8529 (MC: 1.21.1) hence the tree type
+PALE_OAK_CREAKING is not available. This is not an error. This version of FAWE will work on your version of
+Minecraft. This is an informative message only.
+[20:32:32 INFO]: [WorldGuard] (world) TNT ignition is PERMITTED.
+[20:32:32 INFO]: [WorldGuard] (world) Lighters are PERMITTED.
+[20:32:32 INFO]: [WorldGuard] (world) Lava fire is PERMITTED.
+[20:32:32 INFO]: [WorldGuard] (world) Fire spread is UNRESTRICTED.
+[20:32:32 INFO]: [WorldGuard] Loaded configuration for world 'world'
+[20:32:32 INFO]: [WorldGuard] Loading region data...
+[20:32:32 INFO]: [TAB] Enabling TAB v6.1.2
+[20:32:32 INFO]: [TAB] Found NMS implementation: me.neznamy.tab.platforms.bukkit.paper_1_20_5.NMSImplementationProvider
+[20:32:32 INFO]: [TAB] Enabled in 119ms
+[20:32:32 INFO]: [Essentials] Enabling Essentials v2.21.0
+[20:32:32 ERROR]: [Essentials] You are running an unsupported server version!
+[20:32:32 INFO]: [Essentials] Attempting to convert old kits in config.yml to new kits.yml
+[20:32:32 INFO]: [Essentials] No kits found to migrate.
+[20:32:32 INFO]: [Essentials] Selected 1.20.5+ Banner Data Provider as the provider for BannerDataProvider
+[20:32:32 INFO]: [Essentials] Selected Reflection Formatted Command Alias Provider as the provider for FormattedCommandAliasProvider
+[20:32:32 INFO]: [Essentials] Selected 1.13+ Spawn Egg Provider as the provider for SpawnEggProvider
+[20:32:32 INFO]: [Essentials] Selected 1.14+ Sign Data Provider as the provider for SignDataProvider
+[20:32:32 INFO]: [Essentials] Selected 1.11+ Item Unbreakable Provider as the provider for ItemUnbreakableProvider
+[20:32:32 INFO]: [Essentials] Selected 1.14.4+ Persistent Data Container Provider as the provider for PersistentDataProvider
+[20:32:32 INFO]: [Essentials] Selected 1.21+ InventoryView Interface ABI Provider as the provider for InventoryViewProvider
+[20:32:32 INFO]: [Essentials] Selected 1.8.3+ Spawner Item Provider as the provider for SpawnerItemProvider
+[20:32:32 INFO]: [Essentials] Selected 1.20.4+ Damage Event Provider as the provider for DamageEventProvider
+[20:32:32 INFO]: [Essentials] Selected 1.12+ Spawner Block Provider as the provider for SpawnerBlockProvider
+[20:32:32 INFO]: [Essentials] Selected Paper Biome Key Provider as the provider for BiomeKeyProvider
+[20:32:32 INFO]: [Essentials] Selected Paper Tick Count Provider as the provider for TickCountProvider
+[20:32:32 INFO]: [Essentials] Selected Paper Server State Provider as the provider for ServerStateProvider
+[20:32:32 INFO]: [Essentials] Selected 1.20.6+ Potion Meta Provider as the provider for PotionMetaProvider
+[20:32:32 INFO]: [Essentials] Selected Paper Material Tag Provider as the provider for MaterialTagProvider
+[20:32:32 INFO]: [Essentials] Selected Paper Container Provider as the provider for ContainerProvider
+[20:32:32 INFO]: [Essentials] Selected Paper Known Commands Provider as the provider for KnownCommandsProvider
+[20:32:32 INFO]: [Essentials] Selected 1.12.2+ Player Locale Provider as the provider for PlayerLocaleProvider
+[20:32:32 INFO]: [Essentials] Selected Reflection Sync Commands Provider as the provider for SyncCommandsProvider
+[20:32:32 INFO]: [Essentials] Selected 1.17.1+ World Info Provider as the provider for WorldInfoProvider
+[20:32:32 INFO]: [Essentials] Selected Reflection Online Mode Provider as the provider for OnlineModeProvider
+[20:32:32 INFO]: [Essentials] Selected Paper Serialization Provider as the provider for SerializationProvider
+[20:32:32 INFO]: [Essentials] Loaded 43465 items from items.json.
+[20:32:32 INFO]: [Essentials] Using locale en_US
+[20:32:32 INFO]: [Essentials] ServerListPingEvent: Spigot iterator API
+[20:32:33 INFO]: [Essentials] Starting Metrics. Opt-out using the global bStats config.
+[20:32:33 INFO]: [Vault] [Economy] Essentials Economy hooked.
+[20:32:33 INFO]: [Essentials] Using Vault based permissions (LuckPerms)
+[20:32:33 INFO]: [AetherionHub] Enabling AetherionHub v1.0.0
+[20:32:33 INFO]: [AetherionHub]   pad origin_to_mining @ 20,54,304 -> target 53.5,91.0,482.5 [locked]
+[20:32:33 INFO]: [AetherionHub]   pad mining_to_origin @ 52,89,481 -> target 22.5,56.0,305.5
+[20:32:33 INFO]: [AetherionHub]   pad origin_to_forage @ 435,54,-237 -> target 559.5,90.0,-208.0
+[20:32:33 INFO]: [AetherionHub]   pad forage_to_origin @ 558,89,-211 -> target 438.5,57.0,-233.5
+[20:32:33 INFO]: [AetherionHub]   pad origin_to_farming @ -296,54,339 -> target -303.5,107.0,483.0
+[20:32:33 INFO]: [AetherionHub]   pad farming_to_origin @ -305,106,482 -> target -294.5,55.0,339.5
+[20:32:33 INFO]: [AetherionHub]   pad origin_to_fishing @ -368,62,-489 -> target -380.0,90.0,-815.5
+[20:32:33 INFO]: [AetherionHub]   pad fishing_to_origin @ -382,89,-816 -> target -365.5,63.0,-488.5
+[20:32:33 INFO]: [AetherionHub] Island launch pads loaded: 8
+[20:32:33 INFO]: [AetherionHub] Origin Isle: 14 districts · 54 landmarks · 8 waystones · 10 vistas · 7 bells · 2 updrafts · 4 flights · 40 emitters · 20 curiosities · 22 tales · 22 prop spots · 300 life sources
+[20:32:33 INFO]: [AetherionHub] AetherionHub enabled. /spawn /hub /spawns, /aetherpaste islands, /propwand props, /origin journal.
+[20:32:33 INFO]: [FancyNpcs] Enabling FancyNpcs v2.9.2
+[20:32:33 WARN]: [org.mineskin.MineSkinClient] Creating MineSkinClient without API key
+[20:32:33 WARN]: [FancyNpcs] 
+-------------------------------------------------------
+You are not using the latest version of the FancyNpcs plugin.
+Please update to the newest version (2.12.1).
+https://modrinth.com/plugin/FancyNpcs
+-------------------------------------------------------
+
+[20:32:33 INFO]: [FancyNpcs] (ForkJoinPool.commonPool-worker-1) WARN: You are not using the latest version of the FancyNpcs plugin.
+[20:32:33 INFO]: [FancyNpcs] (Server thread) INFO: FancyNpcs (2.9.2) has been enabled.
+[20:32:33 INFO]: [WorldGuardExtraFlagsPlus] Enabling WorldGuardExtraFlagsPlus v4.4.5
+[20:32:33 INFO]: [WorldGuardExtraFlagsPlus] [STDOUT] 
+[20:32:33 WARN]: Nag author(s): '[tins, isokissa3]' of 'WorldGuardExtraFlagsPlus v4.4.5' about their usage of System.out/err.print. Please use your plugin's logger instead (JavaPlugin#getLogger).
+[20:32:33 INFO]: [WorldGuardExtraFlagsPlus] [STDOUT] [31mＴＩＮＳ  ＭＣ  （ｔｉｎｓｗａｒｅ）[0m
+[20:32:33 INFO]: [WorldGuardExtraFlagsPlus] [STDOUT] [38;5;208m┓ ┏┏┓┏┓┏┓┏┓[0m
+[20:32:33 INFO]: [WorldGuardExtraFlagsPlus] [STDOUT] [38;5;208m┃┃┃┃┓┣ ┣ ┃┃[0m
+[20:32:33 INFO]: [WorldGuardExtraFlagsPlus] [STDOUT] [38;5;208m┗┻┛┗┛┗┛┻ ┣┛[0m
+[20:32:33 INFO]: [WorldGuardExtraFlagsPlus] [STDOUT] 
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.TeleportOnEntryFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.TeleportOnExitFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.WalkSpeedFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.FlySpeedFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.FlyFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.GlideFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.GodmodeFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.PlaySoundsFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.BlockedEffectsFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.GiveEffectsFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.CommandOnEntryFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.CommandOnExitFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.ConsoleCommandOnEntryFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.ConsoleCommandOnExitFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.EntryLevelFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.EntryPermissionFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.PlayerCountLimitFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.CollisionFlagHandler
+[20:32:33 INFO]: [WorldGuard] Registering session handler dev.tins.worldguardextraflagsplus.wg.handlers.ChamberedEnderPearlFlagHandler
+[20:32:33 INFO]: [AetherMobs] Enabling AetherMobs v1.0.0
+[20:32:33 INFO]: [AetherMobs] Pet bodies: 75 modelled species.
+[20:32:33 INFO]: [AetherMobs] Registered pet: wolf
+[20:32:33 INFO]: [AetherMobs] Registered pet: pig
+[20:32:33 INFO]: [AetherMobs] Registered pet: cow
+[20:32:33 INFO]: [AetherMobs] Registered pet: farm_rabbit
+[20:32:33 INFO]: [AetherMobs] Registered pet: horse
+[20:32:33 INFO]: [AetherMobs] Registered pet: sack_of_potatoes
+[20:32:33 INFO]: [AetherMobs] Registered pet: bat
+[20:32:33 INFO]: [AetherMobs] Registered pet: cave_spider
+[20:32:33 INFO]: [AetherMobs] Registered pet: creeper
+[20:32:33 INFO]: [AetherMobs] Registered pet: mining_dragon
+[20:32:33 INFO]: [AetherMobs] Registered pet: forest_dragon
+[20:32:33 INFO]: [AetherMobs] Registered pet: zombie
+[20:32:33 INFO]: [AetherMobs] Registered pet: skeleton
+[20:32:33 INFO]: [AetherMobs] Registered pet: squid
+[20:32:33 INFO]: [AetherMobs] Registered pet: glow_squid
+[20:32:33 INFO]: [AetherMobs] Registered pet: axolotl
+[20:32:33 INFO]: [AetherMobs] Registered pet: guardian
+[20:32:33 INFO]: [AetherMobs] Registered pet: dolphin
+[20:32:33 INFO]: [AetherMobs] Registered pet: cod
+[20:32:33 INFO]: [AetherMobs] Registered pet: salmon
+[20:32:33 INFO]: [AetherMobs] Registered pet: pufferfish
+[20:32:33 INFO]: [AetherMobs] Registered pet: tropical_fish
+[20:32:33 INFO]: [AetherMobs] Registered pet: water_dragon
+[20:32:33 INFO]: [AetherMobs] Registered pet: nature_dragon
+[20:32:33 INFO]: [AetherMobs] Registered pet: wither
+[20:32:33 INFO]: [AetherMobs] Registered pet: fire_dragon
+[20:32:33 INFO]: [AetherMobs] Registered pet: blaze
+[20:32:33 INFO]: [AetherMobs] Registered pet: slime_minion
+[20:32:33 INFO]: [AetherMobs] Registered pet: ghast
+[20:32:33 INFO]: [AetherMobs] Registered pet: aetherion
+[20:32:33 INFO]: [AetherMobs] Registered pet: hacker
+[20:32:33 INFO]: [AetherMobs] Registered pet: hawk
+[20:32:33 INFO]: [AetherMobs] Registered pet: bee
+[20:32:33 INFO]: [AetherMobs] Registered pet: pigeon
+[20:32:33 INFO]: [AetherMobs] Registered pet: lightning_dragon
+[20:32:33 INFO]: [AetherMobs] Registered pet: ocelot
+[20:32:33 INFO]: [AetherMobs] Registered pet: parrot
+[20:32:33 INFO]: [AetherMobs] Registered pet: turtle
+[20:32:33 INFO]: [AetherMobs] Registered pet: panda
+[20:32:33 INFO]: [AetherMobs] Registered pet: goat
+[20:32:33 INFO]: [AetherMobs] Registered pet: llama
+[20:32:33 INFO]: [AetherMobs] Registered pet: fox
+[20:32:33 INFO]: [AetherMobs] Registered pet: rabbit
+[20:32:33 INFO]: [AetherMobs] Registered pet: polar_bear
+[20:32:33 INFO]: [AetherMobs] Registered pet: yeti
+[20:32:33 INFO]: [AetherMobs] Registered pet: snowflake
+[20:32:33 INFO]: [AetherMobs] Registered pet: ice_dragon
+[20:32:33 INFO]: [AetherMobs] Registered pet: camel
+[20:32:33 INFO]: [AetherMobs] Registered pet: armadillo
+[20:32:33 INFO]: [AetherMobs] Registered pet: dungeon_zombie
+[20:32:33 INFO]: [AetherMobs] Registered pet: dungeon_skeleton
+[20:32:33 INFO]: [AetherMobs] Registered pet: dungeon_dragon
+[20:32:33 INFO]: [AetherMobs] Registered pet: allay
+[20:32:33 INFO]: [AetherMobs] Registered pet: frog
+[20:32:33 INFO]: [AetherMobs] Registered pet: witch
+[20:32:33 INFO]: [AetherMobs] Registered pet: mudling
+[20:32:33 INFO]: [AetherMobs] Registered pet: deer
+[20:32:33 INFO]: [AetherMobs] Registered pet: squirrel
+[20:32:33 INFO]: [AetherMobs] Registered pet: boar
+[20:32:33 INFO]: [AetherMobs] Registered pet: owl
+[20:32:33 INFO]: [AetherMobs] Registered pet: sheep
+[20:32:33 INFO]: [AetherMobs] Registered pet: butterfly
+[20:32:33 INFO]: [AetherMobs] Registered pet: mooshroom
+[20:32:33 INFO]: [AetherMobs] Registered pet: shroomling
+[20:32:33 INFO]: [AetherMobs] Registered pet: cat
+[20:32:33 INFO]: [AetherMobs] Registered pet: iron_golem
+[20:32:33 INFO]: [AetherMobs] Registered pet: sniffer
+[20:32:33 INFO]: [AetherMobs] Registered pet: moss_sprite
+[20:32:33 INFO]: [AetherMobs] Registered pet: swamp_hag
+[20:32:33 INFO]: [AetherMobs] Registered pet: forest_spirit
+[20:32:33 INFO]: [AetherMobs] Registered pet: bloom_fairy
+[20:32:33 INFO]: [AetherMobs] Registered pet: sand_wraith
+[20:32:33 INFO]: [AetherMobs] Registered pet: mycelord
+[20:32:33 INFO]: [AetherMobs] Registered pet: lush_oracle
+[20:32:33 INFO]: [PlaceholderAPI] Successfully registered internal expansion: aethermobs [1.0.0]
+[20:32:33 WARN]: [AetherMobs] "AetherMobs v1.0.0" has registered a listener for org.bukkit.event.entity.EntityKnockbackEvent on method "public void de.aetherion.aethermobs.pet.skill.PetSkillManager.onKnockback(org.bukkit.event.entity.EntityKnockbackEvent)", but the event is Deprecated. "Server performance will be affected"; please notify the authors [].
+[20:32:33 INFO]: [AetherMobs] AetherMobs has been enabled!
+[20:32:33 WARN]: Plugin AetherionItems v1.0.0 tried to register permission 'aetherion.dev' but it's already registered
+[20:32:33 INFO]: [AetherionItems] Enabling AetherionItems v1.0.0
+[20:32:33 INFO]: [AetherionItems] Loaded 0 animal zone(s).
+[20:32:33 INFO]: [AetherionItems] Loaded 2 mob zone(s).
+[20:32:33 INFO]: [AetherionItems] Loaded 31 pet habitat zone(s).
+[20:32:33 INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:32:34 INFO]: [AetherionItems] Disabled 51 vanilla tool/armor recipes.
+[20:32:34 INFO]: [AetherionItems] Item tooltips: German ready (884 lines, 54 patterns, 450 names, 0 glossary gaps).
+[20:32:34 INFO]: [PlaceholderAPI] Successfully registered internal expansion: aetherion [1.0.0]
+[20:32:34 INFO]: [AetherionItems] PlaceholderAPI coin placeholders registered.
+[20:32:34 INFO]: [AetherionItems] AetherionItems enabled!
+[20:32:34 INFO]: [AetherionItems] Registered Aetherion recipes: 361
+[20:32:34 INFO]: [AetherionQuests] Enabling AetherionQuests v1.0.0
+[20:32:34 INFO]: [PlaceholderAPI] Successfully registered internal expansion: aetherionquests [1.0.0]
+[20:32:34 INFO]: [AetherionQuests] PlaceholderAPI compass placeholders registered.
+[20:32:34 INFO]: [AetherionQuests] Editor NPC FancyNpcs interact bridge enabled.
+[20:32:34 INFO]: [AetherionQuests] Opening orbit loaded: 301 ticks.
+[20:32:34 INFO]: [AetherionQuests] Talk UX: paged talk on.
+[20:32:34 INFO]: [AetherionQuests] Screen cards on.
+[20:32:34 INFO]: [AetherionQuests] Living NPC FancyNpcs interact bridge enabled.
+[20:32:34 INFO]: [AetherionQuests] AetherionQuests enabled!
+[20:32:34 INFO]: [BossEngine] Enabling BossEngine v1.0.0
+[20:32:34 INFO]: [BossEngine] Hooked AetherionItems loot bridge.
+[20:32:34 INFO]: [BossEngine] Loaded boss template: gnomon
+[20:32:34 INFO]: [BossEngine] Loaded boss template: pathwarden
+[20:32:34 INFO]: [BossEngine] Loaded boss template: helios_requiem
+[20:32:34 INFO]: [BossEngine] Loaded boss template: hollow_lurker
+[20:32:34 INFO]: [BossEngine] Loaded boss template: hanging_saint
+[20:32:34 INFO]: [BossEngine] Loaded boss template: dungeon_frostbound
+[20:32:34 INFO]: [BossEngine] Loaded boss template: skuldugery
+[20:32:34 INFO]: [BossEngine] Loaded boss template: dungeon_aetherion
+[20:32:34 INFO]: [BossEngine] Loaded boss template: the_hush
+[20:32:34 INFO]: [BossEngine] Loaded boss template: bridge_troll
+[20:32:34 INFO]: [BossEngine] Loaded boss template: dungeon_sentinel
+[20:32:34 INFO]: [BossEngine] Loaded boss template: cinder_herald
+[20:32:34 INFO]: [BossEngine] Loaded boss template: hollow_sun
+[20:32:34 INFO]: [BossEngine] Loaded boss template: ashen_chainwarden
+[20:32:34 INFO]: [BossEngine] Loaded boss template: world_eater
+[20:32:34 INFO]: [BossEngine] Loaded boss template: mcnugget
+[20:32:34 INFO]: [BossEngine] Loaded boss template: world_eater_unbroken
+[20:32:34 INFO]: [BossEngine] Loaded boss template: helios_herald
+[20:32:34 INFO]: [BossEngine] Loaded spawners: 16
+[20:32:34 INFO]: [BossEngine] [Helios] Disabled in helios.yml.
+[20:32:34 INFO]: [BossEngine] [Hush] Ready: 3 belfry slot(s), world 'aetherion_hush' is created on first entry.
+[20:32:34 WARN]: [BossEngine] "BossEngine v1.0.0" has registered a listener for org.bukkit.event.entity.EntityRemoveEvent on method "public void de.aetherion.bossengine.listener.BossCombatListener.onBossBodyRemoved(org.bukkit.event.entity.EntityRemoveEvent)", but the event is Deprecated. "Server performance will be affected"; please notify the authors [Aetherion].
+[20:32:34 INFO]: [BossEngine] WorldGuard hook enabled – bosses and minions may spawn in protected regions.
+[20:32:34 INFO]: [BossEngine] BossEngine enabled. Templates: 18
+[20:32:34 INFO]: [BossEngine] AetherionItems loot bridge ready.
+[20:32:34 INFO]: [BossEngine] AetherMobs detected – pet entities will not be treated as bosses.
+[20:32:34 INFO]: [AetherionFarming] Enabling AetherionFarming v1.0.0
+[20:32:34 INFO]: [AetherionFarming] Featured farm crop: Beetroot
+[20:32:34 INFO]: [AetherionFarming] Bird scare crop event enabled (hub farm + Farming Isle zones).
+[20:32:34 INFO]: [AetherionFarming] Eldervale Farming Isle: 15 plots, 8 NPCs placed.
+[20:32:34 INFO]: [ImageMaps] Enabling ImageMaps v1.0.11
+[20:32:35 INFO]: [AetherionDungeons] Enabling AetherionDungeons v1.0.0
+[20:32:35 INFO]: [AetherionDungeons] Dungeon role=hub remoteTransfer=true target=mmo-d here=mmo-r transfer=v6 character-sync=true dir=/root/lv-site/shared/transfer
+[20:32:35 INFO]: [AetherionDungeons] Skipping dungeon warm pools on hub (all floors remote → mmo-d).
+[20:32:35 INFO]: [AetherionDungeons] Hub portal → mmo-d at world -1.0,67.0,-204.0 r=12.0
+[20:32:35 INFO]: [AetherionDungeons] Dungeon Keeper FancyNPC interact hooked.
+[20:32:35 INFO]: [AetherionDungeons] AetherionDungeons enabled. Temporary instances only.
+[20:32:35 INFO]: [Chunky] Enabling Chunky v1.4.40
+[20:32:35 INFO]: [AetherionGnomon] Enabling AetherionGnomon v1.0.0
+[20:32:35 INFO]: [AetherionGnomon] [Gnomon] Ready. Arena: world 495 51 322
+[20:32:35 INFO]: [GrimAC] Enabling GrimAC v2.3.74
+[20:32:35 INFO]: [GrimAC] Registering packets...
+[20:32:35 INFO]: [GrimAC] Registering tick schedulers...
+[20:32:35 INFO]: [grim-datastore] [grim-datastore] SQLite engine 3.46.0 — using modern dialect
+[20:32:35 INFO]: [grim-datastore] [v2-bootstrap] grim:grim_settings (settings): 0 migration(s)
+[20:32:35 INFO]: [grim-datastore] [v2-bootstrap] grim:grim_violations (violations): 0 migration(s)
+[20:32:35 INFO]: [grim-datastore] [v2-bootstrap] grim:grim_checks (checks): 0 migration(s)
+[20:32:35 INFO]: [grim-datastore] [v2-bootstrap] grim:grim_sessions (sessions): 0 migration(s)
+[20:32:35 INFO]: [grim-datastore] [v2-bootstrap] grim:grim_players (players): 0 migration(s)
+[20:32:35 INFO]: [grim-datastore] [v2-bootstrap] grim:server_startups (server_startups): 0 migration(s)
+[20:32:35 INFO]: [grim-datastore] [grim-datastore] v2 cutover complete: 1 v2 backend(s), ac.grim.grimac.internal.storage.core.V2Routes@60a69754 routes installed, 0 legacy backends
+[20:32:35 INFO]: [grim-datastore] [grim-datastore] storage startup claimed: serverName='ChangeMe' instanceId=2e1e2526-0673-4a7d-9440-9102da93a425 startupId=710f55c1-da46-457f-9681-5aa0b6e992db fence=ff7f11f7-f3ba-48ad-b899-c7d4017469e1.
+[20:32:35 INFO]: [GrimAC] LuckPerms detected
+[20:32:35 INFO]: [PlaceholderAPI] Successfully registered internal expansion: grim [2.3.74]
+[20:32:35 INFO]: [AetherionBeta] Enabling AetherionBeta v1.0.0
+[20:32:35 INFO]: [AetherionBeta] AetherionBeta enabled — /checklist for players, /beta for analysis.
+[20:32:35 INFO]: [LPC] Enabling LPC v3.7.2
+[20:32:35 INFO]: [SamuraiBoss] Enabling SamuraiBoss v1.0.0
+[20:32:35 INFO]: [SamuraiBoss] 桜木 刃斎 erwacht – 0 Dojo(s) geladen (24 ms). Resource Pack: aus
+[20:32:35 INFO]: [server_waypoint_plugin] Enabling ServerWaypoint v2.8.4
+[20:32:35 INFO]: [server_waypoint_core] Loaded config {CommandPermission=CommandPermission{add=2, edit=2, remove=2, tp=2, reload=2}, Features={addWaypointFromChatSharing=false, sendXaerosWorldId=true}}
+[20:32:35 INFO]: [server_waypoint_core] Read EDITION from file: 0
+[20:32:35 INFO]: [server_waypoint_core] Loaded 2 lists and 13 waypoints from file: plugins/ServerWaypoint/waypoints/minecraft$overworld.json
+[20:32:35 INFO]: [server_waypoint_core] Loaded 0 languages: 
+[20:32:35 INFO]: [AetherionForaging] Enabling AetherionForaging v1.0.0
+[20:32:35 INFO]: [AetherionForaging] Forage habitat-sense defaults loaded (8 rules)
+[20:32:35 INFO]: [AetherionForaging] Forage habitat-sense defaults loaded (8 rules)
+[20:32:35 INFO]: [AetherionForaging] Forage habitats (boxes): 0 · sense=off
+[20:32:35 INFO]: [AetherionForaging] Isle weather: 8 habitats, enabled=true
+[20:32:35 INFO]: [AetherionForaging] Grove table registered at 587,91,-220 (DEV-placed, no auto-build)
+[20:32:35 INFO]: [AetherionForaging] Isle guide FancyNPC interact hooked.
+[20:32:35 INFO]: [AetherionForaging] Foraging Isle: 0 forager profiles, 0 records.
+[20:32:35 INFO]: [AetherionForaging] Foraging Isle: grid loaded 71×32×65 · 15 places · 8 updrafts · Items skills found
+[20:32:35 INFO]: [AetherionForaging] AetherionForaging enabled!
+[20:32:35 INFO]: [AetherionFishing] Enabling AetherionFishing v1.0.0
+[20:32:35 INFO]: [AetherionFishing] Fishing Isle: 12 waters, 24 shoal spots, 4 NPCs placed, footprint world §8x -572…-212 z -1056…-706
+[20:32:35 INFO]: [AetherionFishing] AetherionFishing ready. Minigame/lure + Fishing Isle here; loot/rod XP stays in AetherionItems.
+[20:32:35 INFO]: [AetherionMining] Enabling AetherionMining v1.0.0
+[20:32:35 INFO]: [AetherionMining] Mining Isle: 25 districts, 6 NPCs placed, Footprint: world x -104…198 z 410…710 y -64…200
+[20:32:35 INFO]: [AetherionMining] The Amethyst Mine runs on the mine server: /amethyst and the Foreman send players there.
+[20:32:35 INFO]: [WorldGuardBuildWhitelist] Enabling WorldGuardBuildWhitelist v1.1-SNAPSHOT
+[20:32:35 INFO]: [WorldGuardBuildWhitelist] WorldGuardBuildWhitelist enabled successfully.
+[20:32:35 INFO]: [spark] Starting background profiler...
+[20:32:35 INFO]: [AetherionCore] [Route] 41/41 teleport commands report success on unknown
+[20:32:35 INFO]: [PlaceholderAPI] Placeholder expansion registration initializing...
+[20:32:35 INFO]: Done preparing level "world" (4.128s)
+[20:32:35 INFO]: Starting remote control listener
+[20:32:35 INFO]: Thread RCON Listener started
+[20:32:35 INFO]: RCON running on 127.0.0.1:25662
+[20:32:35 INFO]: Running delayed init tasks
+[20:32:35 INFO]: [Essentials] Fetching version information...
+[20:32:35 INFO]: [com.fastasyncworldedit.bukkit.regions.WorldGuardFeature] Plugin 'WorldGuard' found. Using it now.
+[20:32:35 INFO]: [com.fastasyncworldedit.bukkit.FaweBukkit] Attempting to use plugin 'WorldGuard'
+[20:32:35 INFO]: [Essentials] Update checking disabled in config.
+[20:32:35 INFO]: [AetherionCore] Damage hearts capped at 3 a hit.
+[20:32:35 INFO]: [AetherionCore] Recipe toasts quiet: learnt recipes go into the book without the toast.
+[20:32:35 INFO]: [Essentials] Essentials found a compatible payment resolution method: Vault Compatibility Layer (v1.7.3-b131)!
+[20:32:35 INFO]: [BossEngine] Hooked AetherionItems loot bridge.
+[20:32:35 INFO]: Done (17.742s)! For help, type "help"
+[20:32:35 INFO]: Timings Reset
+[20:32:35 INFO]: [PlaceholderAPI] Successfully registered external expansion: luckperms [5.4-R2]
+[20:32:35 INFO]: 1 placeholder hook(s) registered!
+[20:32:36 INFO]: [WorldGuardExtraFlagsPlus] =================== [WorldGuard ExtraFlag Plus] ======================
+[20:32:36 INFO]: [WorldGuardExtraFlagsPlus] [Spigot] An update is available! Current: 4.4.5 - Latest: 4.4.6
+[20:32:36 INFO]: [WorldGuardExtraFlagsPlus] Download: https://www.spigotmc.org/resources/129946
+[20:32:36 INFO]: [WorldGuardExtraFlagsPlus] [GitHub] An update is available! Current: 4.4.5 - Latest: 4.4.6
+[20:32:36 INFO]: [WorldGuardExtraFlagsPlus] Download: https://github.com/tins-dev/WorldGuardExtraFlagsPlus/releases/latest
+[20:32:36 INFO]: [WorldGuardExtraFlagsPlus] =================== [WorldGuard ExtraFlag Plus] ======================
+[20:32:37 INFO]: [AetherionCore] ExileHost idle — this backend is unknown, not mmo-c
+[20:32:37 INFO]: [AetherionItems] Cleared leftover farm anchors: 0 animals, 0 markers.
+[20:32:37 INFO]: [AetherionItems] Blueprint forge station @ 51,90,499 hammerY=93.00
+[20:32:38 INFO]: [AetherionCore] Veil Quay placed at world 562 51 322
+[20:32:38 INFO]: [AetherionItems] Rebuilt 2 building banners (art v5).
+[20:32:39 INFO]: [AetherionItems] Cleared 3 leftover HP labels.
+[20:32:39 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:39 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:40 INFO]: [FancyNpcs] (Server thread) INFO: Could not load npc '8ccf999a-5b01-44df-9ace-91eb752e5b55', because the world 'aether_farm_island' is not loaded
+[20:32:40 INFO]: [AetherionItems] Culled 5 surplus animals.
+[20:32:40 INFO]: [AetherionItems] Borderlands light: no area zones marked.
+[20:32:40 INFO]: [AetherionQuests] Restored quest NPC: quartermaster
+[20:32:40 INFO]: [AetherionQuests] Restored quest NPC: egon
+[20:32:40 INFO]: [AetherionQuests] Restored quest NPC: lumberjack
+[20:32:40 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:40 INFO]: [AetherionQuests] Restored quest NPC: farmer
+[20:32:40 INFO]: [AetherionQuests] Restored quest NPC: fisher
+[20:32:40 INFO]: [AetherionQuests] Restored quest NPC: fishmonger
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: foreman
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: surveyor
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: merchant
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: lark
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: chicken_keeper
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: tollkeeper
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: dockhand
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: ash_scout
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: vex
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: booster_tutor
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: rite_keeper
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: arena_proctor
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: ledger
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: rook
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: bench_cynic
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: dust
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: fry_gossip
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: larder
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: pet_scout
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: ore_ledger
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: timber_clerk
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: canopy_clerk
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: dock_scaler
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: root_cellar
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: sphere_proctor
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: quarry_broker
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: slag_poet
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: farm_isle_guide
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: forage_pad_guide
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: eldervale_welcome
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: eldervale_upgrade
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: isle_clerk
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: rivet
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: vince
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: liquidator
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: amethyst_mines_guide
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: town_crier
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: street_sweeper
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: lamp_lighter
+[20:32:41 INFO]: [FancyNpcs] (FancyNpcs-Skins-2) WARN: Could not fetch skin: invalid_image_url: Failed to find image from url: Request failed with status code 404
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: ferryman
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: harbourmaster
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: crane_hand
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: lighthouse_keeper
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: shanty_busker
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: beekeeper
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: painter
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: hermit
+[20:32:41 INFO]: [AetherionQuests] Restored quest NPC: bookie
+[20:32:42 INFO]: [AetherionQuests] Restored quest NPC: mushroom_forager
+[20:32:42 INFO]: [AetherionQuests] Restored quest NPC: lost_tourist
+[20:32:42 INFO]: [AetherionQuests] Restored 11 editor FancyNPC(s).
+[20:32:42 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:42 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:43 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:43 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:43 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:43 INFO]: [FancyNpcs] (FancyNpcs-Skins-0) WARN: Could not fetch skin: invalid_image_url: Failed to find image from url: Request failed with status code 404
+[20:32:44 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:44 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:44 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:45 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:45 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:45 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:46 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:46 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:46 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:47 INFO]: UUID of player SiteCam is 02ea74b2-dbe0-33f7-902e-9a98fbd67c18
+[20:32:47 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:47 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:47 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:48 INFO]: SiteCam[/127.0.0.1:42606] logged in with entity id 1930 at ([world]298.5, 63.0, -402.5)
+[20:32:48 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:48 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:48 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:48 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:48 INFO]: [Essentials] Rcon issued server command: /list 
+[20:32:48 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:48 INFO]: Thread RCON Client /127.0.0.1 started
+[20:32:48 INFO]: [Rcon: Made SiteCam a server operator]
+[20:32:48 INFO]: [Rcon: Set SiteCam's game mode to Spectator Mode]
+[20:32:48 INFO]: [Rcon: Set the weather to clear]
+[20:32:48 INFO]: [Rcon: Gamerule doDaylightCycle is now set to: false]
+[20:32:48 INFO]: [Rcon: Gamerule doWeatherCycle is now set to: false]
+[20:32:48 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:32:49 INFO]: [AetherionQuests] Island cast: rook stays — dungeon_gate is not placed on this map.
+[20:32:49 INFO]: [AetherionQuests] Island cast: §aSeeding §f2§a NPC(s) over the next 1s…
+[20:32:49 INFO]: [AetherionQuests] Island cast: placed 0 · skipped [dock_whisper, bait_theory] (ground changed or occupied)
+[20:33:15 INFO]: Thread RCON Client /127.0.0.1 started
+[20:33:15 INFO]: [Rcon: Set the time to 1500]
+[20:33:15 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 460.00 110.38 -690.00 28.4 6.0
+[20:33:15 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:33:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.04/20.01/20.00
+[20:34:16 INFO]: Thread RCON Client /127.0.0.1 started
+[20:34:16 INFO]: [Rcon: Set the time to 1500]
+[20:34:16 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 430.00 93.38 -560.00 40.9 8.3
+[20:34:16 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:34:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.01/20.00
+[20:34:43 INFO]: Thread RCON Client /127.0.0.1 started
+[20:34:43 INFO]: [Rcon: Set the time to 1500]
+[20:34:43 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 380.00 78.38 -480.00 48.4 7.6
+[20:34:43 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:34:43 INFO]: [AetherionHub] Origin bay: sky pier stands east of the Halcyon's berth at 308 79 -464 (water 60, bed 52).
+[20:35:09 INFO]: Thread RCON Client /127.0.0.1 started
+[20:35:09 INFO]: [Rcon: Set the time to 1500]
+[20:35:09 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 250.00 88.38 -520.00 -22.6 11.3
+[20:35:09 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:35:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.01/20.00
+[20:35:36 INFO]: Thread RCON Client /127.0.0.1 started
+[20:35:36 INFO]: [Rcon: Set the time to 12400]
+[20:35:36 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 470.00 98.38 -470.00 70.6 9.4
+[20:35:36 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:35:36 WARN]: SiteCam moved too quickly! 220.0,10.0,50.0
+[20:35:57 INFO]: Thread RCON Client /127.0.0.1 started
+[20:35:57 INFO]: [Rcon: Set the time to 13600]
+[20:35:57 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 430.00 93.38 -560.00 40.9 8.3
+[20:35:57 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:36:18 INFO]: Thread RCON Client /127.0.0.1 started
+[20:36:18 INFO]: [Rcon: Set the time to 1500]
+[20:36:18 INFO]: [Essentials] Rcon issued server command: /tp SiteCam -5.00 210.38 -262.00 -1.2 32.1
+[20:36:18 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:36:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.01/20.00
+[20:37:10 INFO]: Thread RCON Client /127.0.0.1 started
+[20:37:10 INFO]: [Rcon: Set the time to 1500]
+[20:37:10 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 60.00 208.38 300.00 170.5 21.0
+[20:37:10 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:37:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.01/20.00
+[20:37:56 INFO]: Thread RCON Client /127.0.0.1 started
+[20:37:56 INFO]: [Rcon: Set the time to 1500]
+[20:37:56 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 90.00 118.38 120.00 145.3 20.1
+[20:37:56 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:38:22 INFO]: Thread RCON Client /127.0.0.1 started
+[20:38:22 INFO]: [Rcon: Set the time to 1500]
+[20:38:22 INFO]: [Essentials] Rcon issued server command: /tp SiteCam -80.00 108.38 80.00 -137.1 23.1
+[20:38:22 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:38:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.00/20.00
+[20:38:49 INFO]: Thread RCON Client /127.0.0.1 started
+[20:38:49 INFO]: [Rcon: Set the time to 1500]
+[20:38:49 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 80.00 108.38 250.00 144.5 27.9
+[20:38:49 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:39:22 INFO]: Thread RCON Client /127.0.0.1 started
+[20:39:22 INFO]: [Rcon: Set the time to 1500]
+[20:39:22 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 90.00 208.38 420.00 151.2 29.7
+[20:39:22 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:39:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.00/20.00
+[20:39:53 INFO]: Thread RCON Client /127.0.0.1 started
+[20:39:53 INFO]: [Rcon: Set the time to 1500]
+[20:39:53 INFO]: [Essentials] Rcon issued server command: /tp SiteCam -130.00 213.38 370.00 145.7 29.9
+[20:39:53 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:40:29 INFO]: Thread RCON Client /127.0.0.1 started
+[20:40:29 INFO]: [Rcon: Set the time to 1500]
+[20:40:29 INFO]: [Essentials] Rcon issued server command: /tp SiteCam -150.00 108.38 260.00 142.6 24.2
+[20:40:29 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:40:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.00/20.00
+[20:40:56 INFO]: Thread RCON Client /127.0.0.1 started
+[20:40:56 INFO]: [Rcon: Set the time to 1500]
+[20:40:56 INFO]: [Essentials] Rcon issued server command: /tp SiteCam -200.00 108.38 430.00 49.7 22.0
+[20:40:56 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:41:32 INFO]: Thread RCON Client /127.0.0.1 started
+[20:41:32 INFO]: [Rcon: Set the time to 1500]
+[20:41:32 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 130.00 108.38 420.00 48.6 23.7
+[20:41:32 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:41:32 INFO]: [AetherionItems] Crypt hologram: removed 1 saved display(s) in chunk 16,16 of world.
+[20:41:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.00/20.00
+[20:42:08 INFO]: Thread RCON Client /127.0.0.1 started
+[20:42:08 INFO]: [Rcon: Set the time to 1500]
+[20:42:08 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 230.00 108.38 140.00 139.1 27.1
+[20:42:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:42:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.00/20.00
+[20:42:45 INFO]: Thread RCON Client /127.0.0.1 started
+[20:42:45 INFO]: [Rcon: Set the time to 1500]
+[20:42:45 INFO]: [Essentials] Rcon issued server command: /tp SiteCam -220.00 108.38 -40.00 131.9 24.9
+[20:42:45 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:43:26 INFO]: Thread RCON Client /127.0.0.1 started
+[20:43:26 INFO]: [Rcon: Set the time to 1500]
+[20:43:26 INFO]: [Essentials] Rcon issued server command: /tp SiteCam -200.00 118.38 -420.00 132.5 23.7
+[20:43:26 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:43:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.00/20.00
+[20:44:07 INFO]: Thread RCON Client /127.0.0.1 started
+[20:44:07 INFO]: [Rcon: Set the time to 1500]
+[20:44:07 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 120.00 148.38 -150.00 133.3 -13.1
+[20:44:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:44:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.00/20.00
+[20:44:44 INFO]: Thread RCON Client /127.0.0.1 started
+[20:44:44 INFO]: [Rcon: Set the time to 1500]
+[20:44:44 INFO]: [Essentials] Rcon issued server command: /tp SiteCam 480.00 108.38 -140.00 -129.4 22.5
+[20:44:44 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:45:30 INFO]: Thread RCON Client /127.0.0.1 started
+[20:45:30 INFO]: [Rcon: Set the time to 1500]
+[20:45:30 INFO]: [Essentials] Rcon issued server command: /tp SiteCam -300.00 108.38 -740.00 133.2 22.3
+[20:45:30 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[20:45:35 INFO]: [AetherionDungeons] [DungeonTPS] role=hub players=1 worlds=1 tps=20.00/20.00/20.00
