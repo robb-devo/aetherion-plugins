@@ -106,6 +106,7 @@ final class Mobility {
         state.dashStrikeUntil = tick + cfg.strikeWindow;
         state.lastSprintTick = Long.MIN_VALUE / 4;
         system.feedback().dash(player);
+        system.drill(player, CombatSystem.DRILL_DASH);
     }
 
     /* =========================================================

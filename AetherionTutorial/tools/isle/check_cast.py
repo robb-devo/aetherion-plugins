@@ -32,7 +32,8 @@ NATURAL = {"grass_block", "dirt", "coarse_dirt", "podzol", "sand", "gravel", "di
 
 # The island's own wild pets: (mark, x, z, how far it strays). Heights are read from the finished world.
 WILD = [
-    ("wild_rabbit_1", -6, 41, 4.5), ("wild_rabbit_2", -24, 36, 4.5),          # the Downs about the fold
+    ("wild_rabbit_1", 36, 8, 4.5), ("wild_rabbit_2", 60, 17, 4.0),            # the Tower Meadow about the fold
+    ("wild_rabbit_3", -24, 36, 4.5),                                          # the Downs
     ("wild_farm_rabbit_1", -24, 62, 4.0),                                     # by the barn
     ("wild_squirrel_1", 31, -56, 4.0), ("wild_squirrel_2", 12, -79, 4.0),     # Burr's wood
     ("wild_frog_1", 18, 38, 2.5),                                             # the stream above the village
