@@ -3,6 +3,9 @@ the LULLVANE wordmark, the mod icon, and the small UI sprites.
 
     python3 make_art.py <out-dir>      (out-dir = src/main/resources/assets/lullvane/textures/gui)
 
+The static Cinzel Bold used for headings (assets/lullvane/font/cinzel_bold.ttf) is the variable font pinned to
+wght 700 with fontTools: instantiateVariableFont(TTFont("Cinzel-Variable.ttf"), {"wght": 700}).
+
 Fonts: Cinzel (SIL OFL 1.1, tools/art/OFL-Cinzel.txt). Colours follow lullvane.com: ink #10183a, arcane #8e6be0,
 gold #efbe4a, parchment #f7ecd2.
 """
@@ -150,6 +153,90 @@ def icon(path, size=256):
     img.resize((size, size), Image.LANCZOS).save(path, optimize=True)
 
 
+def _icon_canvas(S):
+    img = Image.new("L", (S, S), 0)
+    return img, ImageDraw.Draw(img)
+
+
+def icons(out, size=96):
+    """White UI icons on transparent, one strip: play, person, people, sliders, gear, cube, power, globe, chat, home,
+    check, back. Drawn at 4x and scaled down so the edges are smooth."""
+    import math
+    names = ["play", "person", "people", "sliders", "gear", "cube", "power", "globe", "chat", "home", "check", "back"]
+    S = size * 4
+    strip = Image.new("RGBA", (size * len(names), size), (255, 255, 255, 0))
+    w = int(S * 0.075)  # stroke width
+    for k, name in enumerate(names):
+        m, d = _icon_canvas(S)
+        c = S / 2
+        if name == "play":
+            d.polygon([(S * 0.32, S * 0.2), (S * 0.32, S * 0.8), (S * 0.8, S * 0.5)], fill=255)
+        elif name == "person":
+            d.ellipse([c - S * 0.15, S * 0.14, c + S * 0.15, S * 0.44], fill=255)
+            d.pieslice([c - S * 0.3, S * 0.52, c + S * 0.3, S * 1.12], 180, 360, fill=255)
+        elif name == "people":
+            for ox, r, top in ((-0.16, 0.12, 0.2), (0.16, 0.12, 0.2)):
+                d.ellipse([c + S * ox - S * r, S * top, c + S * ox + S * r, S * top + 2 * S * r], fill=255)
+                d.pieslice([c + S * ox - S * 0.22, S * 0.5, c + S * ox + S * 0.22, S * 0.98], 180, 360, fill=255)
+        elif name == "sliders":
+            for i, kx in enumerate((0.35, 0.65, 0.45)):
+                y = S * (0.27 + 0.23 * i)
+                d.rounded_rectangle([S * 0.16, y - w / 2, S * 0.84, y + w / 2], radius=w / 2, fill=255)
+                d.ellipse([S * kx - S * 0.075, y - S * 0.075, S * kx + S * 0.075, y + S * 0.075], fill=255)
+        elif name == "gear":
+            teeth = 8
+            pts = []
+            for i in range(teeth * 2):
+                a = math.pi * 2 * i / (teeth * 2)
+                r = S * (0.4 if i % 2 == 0 else 0.31)
+                for da in (-0.17, 0.17):
+                    pts.append((c + r * math.cos(a + da), c + r * math.sin(a + da)))
+            d.polygon(pts, fill=255)
+            d.ellipse([c - S * 0.12, c - S * 0.12, c + S * 0.12, c + S * 0.12], fill=0)
+        elif name == "cube":
+            top = [(c, S * 0.14), (S * 0.84, S * 0.32), (c, S * 0.5), (S * 0.16, S * 0.32)]
+            d.line(top + [top[0]], fill=255, width=w, joint="curve")
+            d.line([(S * 0.16, S * 0.32), (S * 0.16, S * 0.7), (c, S * 0.88), (S * 0.84, S * 0.7), (S * 0.84, S * 0.32)], fill=255, width=w, joint="curve")
+            d.line([(c, S * 0.5), (c, S * 0.88)], fill=255, width=w)
+        elif name == "power":
+            d.arc([S * 0.18, S * 0.2, S * 0.82, S * 0.84], 300, 240, fill=255, width=w)
+            d.rounded_rectangle([c - w / 2, S * 0.1, c + w / 2, S * 0.48], radius=w / 2, fill=255)
+        elif name == "globe":
+            d.ellipse([S * 0.14, S * 0.14, S * 0.86, S * 0.86], outline=255, width=w)
+            d.ellipse([c - S * 0.16, S * 0.14, c + S * 0.16, S * 0.86], outline=255, width=w)
+            d.line([(S * 0.16, c), (S * 0.84, c)], fill=255, width=w)
+        elif name == "chat":
+            d.rounded_rectangle([S * 0.12, S * 0.18, S * 0.88, S * 0.7], radius=S * 0.14, fill=255)
+            d.polygon([(S * 0.28, S * 0.66), (S * 0.26, S * 0.88), (S * 0.48, S * 0.68)], fill=255)
+            for x in (0.33, 0.5, 0.67):
+                d.ellipse([S * x - S * 0.05, S * 0.44 - S * 0.05, S * x + S * 0.05, S * 0.44 + S * 0.05], fill=0)
+        elif name == "home":
+            d.polygon([(c, S * 0.12), (S * 0.9, S * 0.5), (S * 0.78, S * 0.5), (S * 0.78, S * 0.86), (S * 0.22, S * 0.86),
+                       (S * 0.22, S * 0.5), (S * 0.1, S * 0.5)], fill=255)
+            d.rectangle([c - S * 0.09, S * 0.6, c + S * 0.09, S * 0.86], fill=0)
+        elif name == "check":
+            d.line([(S * 0.2, S * 0.52), (S * 0.42, S * 0.74), (S * 0.82, S * 0.28)], fill=255, width=int(w * 1.3), joint="curve")
+        elif name == "back":
+            d.line([(S * 0.6, S * 0.2), (S * 0.3, S * 0.5), (S * 0.6, S * 0.8)], fill=255, width=int(w * 1.2), joint="curve")
+        m = m.resize((size, size), Image.LANCZOS)
+        tile = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+        tile.putalpha(m)
+        strip.paste(tile, (k * size, 0))
+    strip.save(os.path.join(out, "icons.png"), optimize=True)
+    return names
+
+
+def round_mask(out, size=128):
+    """An anti-aliased white disc: its quarters are the corners of rounded panels, the whole of it a status dot."""
+    S = size * 4
+    m = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(m).ellipse([0, 0, S - 1, S - 1], fill=255)
+    m = m.resize((size, size), Image.LANCZOS)
+    img = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    img.putalpha(m)
+    img.save(os.path.join(out, "round.png"), optimize=True)
+
+
 def sprites(out):
     """Small UI pieces drawn at 4x and kept as textures the screens scale freely."""
     # soft round glow used for fireflies and the online dot
@@ -180,4 +267,6 @@ if __name__ == "__main__":
     print("wordmark", wordmark(out))
     icon(os.path.join(os.path.dirname(os.path.dirname(out)), "icon.png"))
     sprites(out)
+    print("icons", icons(out))
+    round_mask(out)
     print("done")

@@ -1,0 +1,75 @@
+#!/bin/bash
+# CI only: starts the real Minecraft 1.21.1 client with the Lullvane modpack and the freshly built mod under a virtual
+# display (software OpenGL), lets the mod's autoshots helper walk through its screens, and collects the screenshots and
+# logs in build/shots/. Run from LullvaneClient/ after `gradle build`.
+set -u
+ROOT=$PWD
+OUT=$ROOT/build/shots
+GAME=${RUNNER_TEMP:-/tmp}/lvgame
+MAIN=${LV_MC_DIR:-$HOME/.lvmc}
+mkdir -p "$OUT" "$GAME" "$MAIN"
+
+LOADER=$(python3 -c "import json;print(json.load(open('modpack/modrinth.index.json'))['dependencies']['fabric-loader'])")
+echo "fabric loader $LOADER"
+
+python3 -m pip install --quiet --user portablemc==4.4.1 || { echo "::error title=shots::portablemc install failed"; exit 1; }
+export PATH="$HOME/.local/bin:$PATH"
+
+python3 ci/fetch_pack.py modpack "$GAME" > "$OUT/fetch.log" 2>&1 || { cat "$OUT/fetch.log"; echo "::error title=shots::modpack download failed"; exit 1; }
+JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -1)
+cp "$JAR" "$GAME/mods/"
+ls -la "$GAME/mods" > "$OUT/mods.txt"
+
+# a fresh install as a new player would have it, minus the accessibility prompt and sound
+cat > "$GAME/options.txt" <<'EOF'
+version:3955
+onboardAccessibility:false
+lang:en_us
+guiScale:0
+fullscreen:false
+joinedFirstServer:true
+tutorialStep:none
+soundCategory_master:0.0
+EOF
+
+# something to connect to that accepts and then stays silent, so "Connecting" / "Logging in" stays on screen
+python3 - <<'PY' &
+import socket, threading, time
+s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("127.0.0.1", 25599)); s.listen(4)
+keep = []
+def run():
+    while True:
+        c, _ = s.accept(); keep.append(c)
+threading.Thread(target=run, daemon=True).start()
+time.sleep(1500)
+PY
+FAKE=$!
+
+Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp > "$OUT/xvfb.log" 2>&1 &
+XVFB=$!
+sleep 2
+export DISPLAY=:99
+export LIBGL_ALWAYS_SOFTWARE=1
+export MESA_GL_VERSION_OVERRIDE=4.5
+export MESA_GLSL_VERSION_OVERRIDE=450
+glxinfo -B > "$OUT/glxinfo.txt" 2>&1 || true
+
+START=$(date +%s)
+timeout 1500 portablemc --main-dir "$MAIN" --work-dir "$GAME" start "fabric:1.21.1:$LOADER" -u LvShots \
+  --resolution 1920x1080 --jvm "$JAVA_HOME/bin/java" \
+  --jvm-args "-Xms1G -Xmx3G -Dlullvane.autoshots=true" > "$OUT/game-stdout.log" 2>&1
+CODE=$?
+echo "game exited with $CODE after $(( $(date +%s) - START )) s" | tee "$OUT/exit.txt"
+
+kill $XVFB $FAKE 2>/dev/null || true
+cp -r "$GAME/screenshots" "$OUT/" 2>/dev/null || true
+cp "$GAME/logs/latest.log" "$OUT/" 2>/dev/null || true
+cp -r "$GAME/crash-reports" "$OUT/" 2>/dev/null || true
+cp "$GAME/config/lullvane.json" "$OUT/" 2>/dev/null || true
+N=$(ls "$OUT/screenshots" 2>/dev/null | wc -l)
+echo "::notice title=shots::$N screenshots, game exit $CODE"
+grep -E "\[autoshots\]|Lullvane|ERROR|Exception|Mixin" "$OUT/latest.log" 2>/dev/null | grep -v "DEBUG" | head -60 | while read -r l; do
+  echo "::notice title=log::${l:0:400}"
+done
+[ "$N" -gt 0 ]
