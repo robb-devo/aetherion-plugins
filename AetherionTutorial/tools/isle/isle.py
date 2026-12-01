@@ -126,7 +126,7 @@ if __name__ == "__main__":
                              "(--force writes it anyway)" % len(bad))
     w.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as f:
-        json.dump({"marks": w.marks, "sea": L.SEA, "trail": trail()}, f, indent=1)
+        json.dump({"marks": w.marks, "sea": L.SEA, "trail": trail(), "lines": getattr(w, "lines", {})}, f, indent=1)
     # the model props (lamps, stalls): AetherionCore's WorldDecor shows them from the world folder's decor.json
     import decor
     with open(os.path.join(out, "decor.json"), "w", encoding="utf-8") as f:

@@ -32,7 +32,7 @@ public final class Isle {
     private final Places places;
     private final Ambient ambient;
     private final Wildlife wildlife;
-    private final QuarryCart cart;
+    private final QuarryWorks cart;
     private final HiddenChests secrets;
     private Notes notes;
     private BukkitTask slow;
@@ -53,7 +53,7 @@ public final class Isle {
         this.places = new Places(this);
         this.ambient = new Ambient(plugin, this);
         this.wildlife = new Wildlife(plugin, this);
-        this.cart = new QuarryCart(plugin, this);
+        this.cart = new QuarryWorks(plugin, this);
         this.secrets = new HiddenChests(plugin, this);
     }
 

@@ -22,6 +22,7 @@ import site_light
 import site_farm
 import site_fold
 import site_secrets
+import site_props
 
 
 def clear_disc(t, cx, cz, r):
@@ -55,7 +56,7 @@ def level_box(t, x1, z1, x2, z2, y, blend=3):
 
 
 SITES = [site_bell, site_camp, site_falls, site_quarry, site_forge, site_village, site_yard, site_harbour, site_flat, site_light,
-         site_farm, site_fold, site_secrets]
+         site_farm, site_fold, site_secrets, site_props]
 
 
 def prepare(t):

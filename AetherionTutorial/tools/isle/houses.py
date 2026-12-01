@@ -339,16 +339,32 @@ def lean_to(c, house, side, z1, z2, depth=3, kind="stable", roof=("spruce", "dar
 
 def dress_front(c, w, d, house, seed=0, flowers=("potted_red_tulip", "potted_cornflower", "potted_oxeye_daisy",
                                                   "potted_allium", "potted_dandelion")):
-    """A lantern by the door, flower pots on little shelves under the ground-floor windows."""
+    """A lantern by the door (the island's wall lantern on its wrought bracket, decor.lamp_wall, since 2026-12-01; a
+    hanging lantern block before), flower pots on little shelves under the ground-floor windows."""
+    import decor
+    from build import turn_dir
     zf = house.zf
     out = zf + 1
     dx = house.door
     lamp_x = dx + 1 if dx + 1 < w - 1 else dx - 1
-    if house.jetty:
-        c.set(lamp_x, 3, out, "lantern[hanging=true]")
-    else:
-        c.set(lamp_x, 2, out, "%s_fence" % house.wood)
-        c.set(lamp_x, 1, out, "lantern[hanging=true]")
+    back = turn_dir("north", c.rot)
+    hung = False
+    # beside the door, the side with no shutter first; a shutter in the way on both sides gives way to the lantern
+    sides = [x for x in (dx + 1, dx - 1) if 0 < x < w - 1]
+    sides.sort(key=lambda x: "trapdoor" in c.name(x, 2, out))
+    for x in sides:
+        if "trapdoor" in c.name(x, 2, out) and x == sides[-1]:
+            c.set(x, 2, out, "air")
+        wx, wy, wz = c.at(x, 2, out)
+        if decor.lamp_wall(c.w, wx, wy, wz, back=back):
+            hung = True
+            break
+    if not hung:
+        if house.jetty:
+            c.set(lamp_x, 3, out, "lantern[hanging=true]")
+        else:
+            c.set(lamp_x, 2, out, "%s_fence" % house.wood)
+            c.set(lamp_x, 1, out, "lantern[hanging=true]")
     for x in range(1, w - 1):
         if c.name(x, 2, zf) == "glass_pane" and c.name(x, 1, out) == "air":
             c.set(x, 0, out, "%s_trapdoor[facing=south,open=false,half=top]" % house.wood)

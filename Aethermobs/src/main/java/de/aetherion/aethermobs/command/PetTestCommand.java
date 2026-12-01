@@ -55,6 +55,16 @@ public class PetTestCommand implements CommandExecutor {
             return true;
         }
 
+        if (args.length > 0 && args[0].equalsIgnoreCase("lexreward")) {
+            // the Aetherlex milestone as a new entry would pay it now (tests; the catch itself calls the same)
+            de.aetherion.aethermobs.pet.PlayerPetCollection collection = plugin.getPetCollection(player);
+            if (collection != null && plugin.getPetCatchListener() != null) {
+                plugin.getPetCatchListener().lexMilestone(player, collection);
+                player.sendMessage("§7Aetherlex entries: §f" + collection.getCatchXpClaimed().size());
+            }
+            return true;
+        }
+
         if (args.length > 0
                 && args[0].equalsIgnoreCase("collection")) {
 

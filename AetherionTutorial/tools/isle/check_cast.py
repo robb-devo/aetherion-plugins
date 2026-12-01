@@ -41,6 +41,14 @@ WILD = [
     ("wild_bee_1", -37, 60, 3.0),                                             # the hives at the farmhouse
     ("wild_fox_1", 44, -70, 5.0),                                             # the edge of the north wood
     ("wild_owl_1", 70, 21, 3.0),                                              # the Old Watch
+    # 2026-12-01 (Robb: "die Anzahl von Pets ein kleines bisschen erhöhen"): a few more, five more kinds, so the
+    # Aetherlex already fills up a little on the island (every third new entry pays spheres, AetherMobs)
+    ("wild_cat_1", 30, 52, 3.5),                                              # the village, by the bakery
+    ("wild_pigeon_1", 38, 40, 3.0),                                           # the village square
+    ("wild_deer_1", 0, -66, 5.0),                                             # the wood between the falls and Burr
+    ("wild_hawk_1", -66, -40, 4.0),                                           # the slopes under the church
+    ("wild_turtle_1", 54, 88, 3.0),                                           # the beach on the way to the Flat
+    ("wild_rabbit_4", 70, 50, 4.0),                                           # the slope down to the Flat
 ]
 
 
