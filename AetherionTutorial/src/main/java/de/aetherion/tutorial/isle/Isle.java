@@ -33,7 +33,7 @@ public final class Isle {
     private final Ambient ambient;
     private final Wildlife wildlife;
     private final QuarryCart cart;
-    private final Secrets secrets;
+    private final HiddenChests secrets;
     private Notes notes;
     private BukkitTask slow;
     private BukkitTask fast;
@@ -54,7 +54,7 @@ public final class Isle {
         this.ambient = new Ambient(plugin, this);
         this.wildlife = new Wildlife(plugin, this);
         this.cart = new QuarryCart(plugin, this);
-        this.secrets = new Secrets(plugin, this);
+        this.secrets = new HiddenChests(plugin, this);
     }
 
     /** Null when the world has no {@code isle.json} (the island was not built by tools/isle). */
