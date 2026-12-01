@@ -826,6 +826,10 @@ public final class PlacementService {
                 case TURN -> session.part == Part.HUB
                         ? de.aetherion.core.exile.Say.t(player, "§6↻ §fLeft-click turns it: lectern toward the arrow",
                         "§6↻ §fLinksklick dreht: Pult zum Pfeil")
+                        // a part without a chute (the Dock) only has to lie along its frame
+                        : spot.port() == null
+                        ? de.aetherion.core.exile.Say.t(player, "§6↻ §fLeft-click turns it to fit the frame",
+                        "§6↻ §fLinksklick dreht es passend zum Rahmen")
                         : de.aetherion.core.exile.Say.t(player, "§6↻ §fLeft-click turns it: chute toward your hut",
                         "§6↻ §fLinksklick dreht: Rutsche zur Hütte");
                 case NONE -> de.aetherion.core.exile.Say.t(player, "§7Suggested spot: §fthe faint frame",

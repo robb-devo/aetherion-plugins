@@ -232,9 +232,7 @@ public final class YardPlan {
             laneY = quarry.port()[1];
             if (hutArea != null) {
                 List<Tile> run = tiles(site.snap(quarry.port(), hutArea, hutY));
-                if (run != null) {
-                    plan.belt = Spot.run(laneY - 1, cells(run));
-                }
+                plan.belt = runSpot(laneY - 1, run);
                 lane = trace(site, quarry.port(), hutArea);
                 if (lane == null) {
                     lane = run; // not laid yet: the run the tool would lay
@@ -265,10 +263,7 @@ public final class YardPlan {
                 plan.feed = feedRun(site, splitter, mill);
             }
             if (mill.port() != null && hutArea != null) {
-                List<Tile> out = tiles(site.snap(mill.port(), hutArea, hutY));
-                if (out != null) {
-                    plan.output = Spot.run(mill.port()[1] - 1, cells(out));
-                }
+                plan.output = runSpot(mill.port()[1] - 1, tiles(site.snap(mill.port(), hutArea, hutY)));
             }
         } else if (lane != null) {
             MillPick pick = millSlot(site, millShape, lane, laneY, hutArea, hutY, ground, taken);
@@ -475,7 +470,7 @@ public final class YardPlan {
                 best = run;
             }
         }
-        return best == null ? null : Spot.run(splitter.y(), cells(best));
+        return runSpot(splitter.y(), best);
     }
 
     /** The Dock: on the Hub's other side, its rows near the Hub's, where nothing tall stands in the airship's way. */
@@ -646,6 +641,14 @@ public final class YardPlan {
         return run;
     }
 
+    /**
+     * A run the belt step asks for as a suggestion, or null. A single tile is only the run's start, which the Belt
+     * Layer already marks orange (a chute, a Splitter's free side): there is no line to draw.
+     */
+    private static Spot runSpot(int y, List<Tile> run) {
+        return run == null || run.size() < 2 ? null : Spot.run(y, cells(run));
+    }
+
     /** Just the cells of a run, in the order the goods go. */
     private static List<Spot.Cell> cells(List<Tile> run) {
         List<Spot.Cell> cells = new ArrayList<>(run.size());
@@ -694,7 +697,10 @@ public final class YardPlan {
         Spot splitter;
         Spot dock;
         Spot quarry2;
-        /** The runs the belt steps ask for, from the parts that stand: quarry to hut, Splitter to Mill, Mill to hut. */
+        /**
+         * The runs the belt steps ask for, from the parts that stand: quarry to hut, Splitter to Mill, Mill to hut
+         * (none for a single tile).
+         */
         Spot belt;
         Spot feed;
         Spot output;
@@ -868,7 +874,10 @@ public final class YardPlan {
         }
     }
 
-    /** The island itself: the Build Tool's own tests, the belts and the parts that stand. */
+    /**
+     * The island itself: the Build Tool's own tests, the belts and the parts that stand. It reads loaded chunks
+     * only (a block read would load one on the main thread): ground in an unloaded chunk counts as blocked.
+     */
     private final class Live implements Site {
 
         private final IslandHost host;
@@ -887,12 +896,13 @@ public final class YardPlan {
 
         @Override
         public boolean fits(Template shape, int ax, int ay, int az, int rot) {
-            return structures.validate(host, shape, world, ax, ay, az, rot, logistics::isBelt).ok();
+            return loaded(area(shape, ax, az, rot))
+                    && structures.validate(host, shape, world, ax, ay, az, rot, logistics::isBelt).ok();
         }
 
         @Override
         public boolean open(int x, int y, int z) {
-            return logistics.cellProblem(host, world, x, y, z, false) == null;
+            return world.isChunkLoaded(x >> 4, z >> 4) && logistics.cellProblem(host, world, x, y, z, false) == null;
         }
 
         @Override
@@ -903,12 +913,30 @@ public final class YardPlan {
 
         @Override
         public List<Object[]> snap(int[] start, Spot.Area into, int groundY) {
-            return placement.snapRun(host, world, start, into.minX(), into.minZ(), into.maxX(), into.maxZ(), groundY);
+            // the tool's run stays in the box from its start to the cells round the footprint
+            Spot.Area box = new Spot.Area(Math.min(start[0], into.minX() - 1), Math.min(start[2], into.minZ() - 1),
+                    Math.max(start[0], into.maxX() + 1), Math.max(start[2], into.maxZ() + 1));
+            return loaded(box) ? placement.snapRun(host, world, start, into.minX(), into.minZ(), into.maxX(),
+                    into.maxZ(), groundY) : null;
         }
 
+        /** An unloaded column counts as blocked: the sky check never loads a chunk. */
         @Override
         public int top(int x, int z) {
-            return world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
+            return world.isChunkLoaded(x >> 4, z >> 4) ? world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING)
+                    : Integer.MAX_VALUE;
+        }
+
+        /** Is every chunk under these blocks loaded? */
+        private boolean loaded(Spot.Area blocks) {
+            for (int cx = blocks.minX() >> 4; cx <= blocks.maxX() >> 4; cx++) {
+                for (int cz = blocks.minZ() >> 4; cz <= blocks.maxZ() >> 4; cz++) {
+                    if (!world.isChunkLoaded(cx, cz)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
         }
 
         @Override

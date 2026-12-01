@@ -22,7 +22,10 @@ import java.util.List;
 public record Spot(int y, Area area, int ax, int az, int rot, boolean rotMatters, BlockFace front, Cell port,
                    List<Cell> lane) {
 
-    /** How a hologram sits in the frame: elsewhere, on it but turned the wrong way, or exactly on it. */
+    /**
+     * How a hologram sits in the frame: elsewhere, on it but turned the wrong way (or a quarter turn off, lying
+     * across it), or exactly on it.
+     */
     public enum Fit {
         NONE,
         TURN,
@@ -46,12 +49,22 @@ public record Spot(int y, Area area, int ax, int az, int rot, boolean rotMatters
         return new Spot(y, null, 0, 0, 0, false, null, null, lane);
     }
 
-    /** How a part on ground {@code groundY} with this footprint (inclusive bounds), turned {@code turn}, sits here. */
+    /**
+     * How a part on ground {@code groundY} with this footprint (inclusive bounds), turned {@code turn}, sits here:
+     * on the frame, or a quarter turn off and centred on it (then a turn lays it along the frame).
+     */
     public Fit fit(int groundY, int minX, int minZ, int maxX, int maxZ, int turn) {
-        if (area == null || groundY != y || minX != area.minX || minZ != area.minZ || maxX != area.maxX
-                || maxZ != area.maxZ) {
+        if (area == null || groundY != y) {
             return Fit.NONE;
         }
-        return !rotMatters || Math.floorMod(turn, 4) == rot ? Fit.MATCH : Fit.TURN;
+        if (minX == area.minX && minZ == area.minZ && maxX == area.maxX && maxZ == area.maxZ) {
+            return !rotMatters || Math.floorMod(turn, 4) == rot ? Fit.MATCH : Fit.TURN;
+        }
+        // a quarter turn swaps width and depth (the 3x2 Dock auto-turned toward a player beside it lies 2x3), so it
+        // counts even where the turn doesn't; centred: doubled middles at most one apart (a 3x2 and a 2x3 can't match)
+        boolean across = maxX - minX == area.maxZ - area.minZ && maxZ - minZ == area.maxX - area.minX
+                && Math.abs(minX + maxX - area.minX - area.maxX) <= 1
+                && Math.abs(minZ + maxZ - area.minZ - area.maxZ) <= 1;
+        return across ? Fit.TURN : Fit.NONE;
     }
 }

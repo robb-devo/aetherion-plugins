@@ -535,6 +535,9 @@ final class GhostView {
             return;
         }
         clearSuggest();
+        if (!loaded(in, spot)) {
+            return; // a piece in an unloaded chunk is gone at once: the frame waits for its ground, no respawn loop
+        }
         suggested = spot;
         suggestedIn = in;
         double floor = spot.y() + 1.0;
@@ -562,6 +565,37 @@ final class GhostView {
             double skip = port != null && port.equals(spot.lane().get(0)) ? 0.5 : 0.0;
             suggestRest.addAll(GroundFrame.line(plugin, viewer, in, spot.lane(), floor, skip, FAINT, null));
         }
+    }
+
+    /** Is every chunk under the frame's pieces loaded? Each reaches at most a block past the cell it marks. */
+    private static boolean loaded(World in, Spot spot) {
+        List<Spot.Cell> marks = new ArrayList<>(spot.lane());
+        if (spot.port() != null) {
+            marks.add(spot.port());
+        }
+        Spot.Area area = spot.area();
+        if (area != null) {
+            marks.add(new Spot.Cell(area.minX(), area.minZ()));
+            marks.add(new Spot.Cell(area.maxX(), area.maxZ()));
+        }
+        int minX = Integer.MAX_VALUE;
+        int minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int maxZ = Integer.MIN_VALUE;
+        for (Spot.Cell mark : marks) {
+            minX = Math.min(minX, mark.x());
+            minZ = Math.min(minZ, mark.z());
+            maxX = Math.max(maxX, mark.x());
+            maxZ = Math.max(maxZ, mark.z());
+        }
+        for (int cx = (minX - 1) >> 4; cx <= (maxX + 1) >> 4; cx++) {
+            for (int cz = (minZ - 1) >> 4; cz <= (maxZ + 1) >> 4; cz++) {
+                if (!in.isChunkLoaded(cx, cz)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
