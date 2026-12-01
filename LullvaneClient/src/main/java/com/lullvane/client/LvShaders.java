@@ -13,9 +13,19 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -227,7 +237,10 @@ public final class LvShaders {
 
     // ------------------------------------------------------------------ AetherionLight profiles
 
-    /** The AetherionLight profile whose values are set in the pack's options file, or null. */
+    /**
+     * The AetherionLight profile the pack runs with, or null for own values. An option missing from the pack's options
+     * file has its default value: Iris keeps only changed values there, and a fresh install has no file at all.
+     */
     @Nullable
     public static AlProfile currentAlProfile() {
         long now = System.currentTimeMillis();
@@ -242,18 +255,19 @@ public final class LvShaders {
     @Nullable
     private static AlProfile readAlProfile() {
         String file = packFile(Pack.AETHERION);
-        if (file == null) {
+        PackInfo info = file == null ? null : packInfo(file);
+        if (info == null) {
             return null;
         }
         Properties set = readOptions(file);
         for (AlProfile p : AlProfile.values()) {
-            Properties want = profileValues(file, p);
+            Properties want = info.profiles.get(p);
             if (want == null || want.isEmpty()) {
                 continue;
             }
             boolean all = true;
             for (String k : want.stringPropertyNames()) {
-                String have = set.getProperty(k);
+                String have = set.getProperty(k, info.defaults.get(k));
                 if (have == null || !same(have, want.getProperty(k))) {
                     all = false;
                     break;
@@ -267,11 +281,11 @@ public final class LvShaders {
     }
 
     private static boolean same(String a, String b) {
-        if (a.equalsIgnoreCase(b)) {
+        if (a.trim().equalsIgnoreCase(b.trim())) {
             return true;
         }
         try {
-            return Double.parseDouble(a) == Double.parseDouble(b);
+            return Double.parseDouble(a.trim()) == Double.parseDouble(b.trim());
         } catch (NumberFormatException e) {
             return false;
         }
@@ -294,33 +308,134 @@ public final class LvShaders {
         return p;
     }
 
-    /** A profile line of the pack's shaders.properties as option values ("!X" is X=false, a bare "X" is X=true). */
+    /** What is read from a pack once (again only when the file changes): its profiles and their options' defaults. */
+    private record PackInfo(String file, long stamp, Map<AlProfile, Properties> profiles, Map<String, String> defaults) {
+    }
+
+    private static PackInfo packInfo;
+
+    private static final Pattern DEFINE = Pattern.compile("^(//)?\\s*#define\\s+([A-Za-z_]\\w*)(.*)$");
+    private static final Pattern CONST = Pattern.compile("^const\\s+\\w+\\s+([A-Za-z_]\\w*)\\s*=\\s*([^;]+);.*$");
+
     @Nullable
-    static Properties profileValues(String packFile, AlProfile profile) {
+    private static PackInfo packInfo(String packFile) {
         Path pack = packsDir().resolve(packFile);
-        String line = null;
+        long stamp;
+        try {
+            Path probe = Files.isDirectory(pack) ? pack.resolve("shaders/shaders.properties") : pack;
+            stamp = Files.getLastModifiedTime(probe).toMillis() * 31L + Files.size(probe);
+        } catch (IOException e) {
+            return null;
+        }
+        PackInfo cached = packInfo;
+        if (cached != null && cached.file.equals(packFile) && cached.stamp == stamp) {
+            return cached;
+        }
+        String properties = null;
+        List<String> sources = new ArrayList<>();
         try {
             if (Files.isDirectory(pack)) {
-                Path props = pack.resolve("shaders/shaders.properties");
+                Path shaders = pack.resolve("shaders");
+                Path props = shaders.resolve("shaders.properties");
                 if (Files.isRegularFile(props)) {
-                    line = findProfile(Files.readString(props, StandardCharsets.ISO_8859_1), profile.id);
+                    properties = Files.readString(props, StandardCharsets.ISO_8859_1);
+                }
+                try (Stream<Path> walk = Files.walk(shaders)) {
+                    for (Path f : (Iterable<Path>) walk::iterator) {
+                        if (Files.isRegularFile(f) && isShaderSource(f.getFileName().toString())) {
+                            sources.add(Files.readString(f, StandardCharsets.ISO_8859_1));
+                        }
+                    }
                 }
             } else if (Files.isRegularFile(pack)) {
                 try (ZipFile zip = new ZipFile(pack.toFile())) {
-                    ZipEntry e = zip.getEntry("shaders/shaders.properties");
-                    if (e != null) {
-                        try (InputStream in = zip.getInputStream(e)) {
-                            line = findProfile(new String(in.readAllBytes(), StandardCharsets.ISO_8859_1), profile.id);
+                    Enumeration<? extends ZipEntry> entries = zip.entries();
+                    while (entries.hasMoreElements()) {
+                        ZipEntry e = entries.nextElement();
+                        String name = e.getName();
+                        if (e.isDirectory() || !name.startsWith("shaders/")) {
+                            continue;
+                        }
+                        boolean props = name.equals("shaders/shaders.properties");
+                        if (props || isShaderSource(name)) {
+                            try (InputStream in = zip.getInputStream(e)) {
+                                String text = new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
+                                if (props) {
+                                    properties = text;
+                                } else {
+                                    sources.add(text);
+                                }
+                            }
                         }
                     }
                 }
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             LullvaneClient.LOG.warn("Could not read the profiles of {}", packFile, e);
-        }
-        if (line == null) {
             return null;
         }
+        Map<AlProfile, Properties> profiles = new EnumMap<>(AlProfile.class);
+        Set<String> keys = new HashSet<>();
+        if (properties != null) {
+            for (AlProfile p : AlProfile.values()) {
+                String line = findProfile(properties, p.id);
+                if (line != null) {
+                    Properties values = parseProfile(line);
+                    profiles.put(p, values);
+                    keys.addAll(values.stringPropertyNames());
+                }
+            }
+        }
+        Map<String, String> defaults = new HashMap<>();
+        for (String text : sources) {
+            for (String raw : text.split("\\r?\\n")) {
+                readDefault(raw.trim(), keys, defaults);
+            }
+        }
+        PackInfo info = new PackInfo(packFile, stamp, profiles, defaults);
+        packInfo = info;
+        return info;
+    }
+
+    private static boolean isShaderSource(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        return n.endsWith(".glsl") || n.endsWith(".fsh") || n.endsWith(".vsh") || n.endsWith(".gsh") || n.endsWith(".csh")
+            || n.endsWith(".tcs") || n.endsWith(".tes");
+    }
+
+    /**
+     * One source line, the way shader packs declare options: "#define X" is on by default, "//#define X" off,
+     * "#define X 2 // [..]" and "const float X = 2.0; // [..]" have the default 2. The first declaration counts.
+     */
+    private static void readDefault(String line, Set<String> keys, Map<String, String> out) {
+        Matcher d = DEFINE.matcher(line);
+        if (d.matches()) {
+            String name = d.group(2);
+            if (!keys.contains(name) || out.containsKey(name)) {
+                return;
+            }
+            String rest = d.group(3);
+            int comment = rest.indexOf("//");
+            String value = (comment >= 0 ? rest.substring(0, comment) : rest).trim();
+            boolean commented = d.group(1) != null;
+            if (value.isEmpty()) {
+                out.put(name, commented ? "false" : "true");
+            } else if (!commented) {
+                out.put(name, value.split("\\s+")[0]);
+            }
+            return;
+        }
+        Matcher c = CONST.matcher(line);
+        if (c.matches()) {
+            String name = c.group(1);
+            if (keys.contains(name) && !out.containsKey(name)) {
+                out.put(name, c.group(2).trim());
+            }
+        }
+    }
+
+    /** A profile line of the pack's shaders.properties as option values ("!X" is X=false, a bare "X" is X=true). */
+    private static Properties parseProfile(String line) {
         Properties out = new Properties();
         for (String tok : line.trim().split("\\s+")) {
             if (tok.isEmpty() || tok.startsWith("profile.")) {
@@ -364,7 +479,8 @@ public final class LvShaders {
     }
 
     private static void writeProfile(String packFile, AlProfile profile) throws IOException {
-        Properties want = profileValues(packFile, profile);
+        PackInfo info = packInfo(packFile);
+        Properties want = info == null ? null : info.profiles.get(profile);
         if (want == null) {
             throw new IOException("Profile " + profile.id + " not found in " + packFile);
         }

@@ -176,7 +176,7 @@ public class LvTitleScreen extends LvScreen {
         // bottom right: Mojang's copyright line, which opens the credits like the vanilla menu
         int cpx = LvUi.fs(14);
         String credits = I18n.get("title.credits");
-        float cw = LvText.width(LvText.Face.REGULAR, cpx, credits) + 20f * u;
+        float cw = LvText.width(LvText.Face.REGULAR, cpx, credits) + 20f * u + 2f;
         float ch = cpx * 2f;
         LvButton copy = add(new LvButton(LvButton.Style.GHOST, credits, () -> minecraft.setScreen(new CreditsAndAttributionScreen(this))));
         copy.font(14).center().bounds(pw - m - cw + 10f * u, ph - m * 0.7f - ch, cw, ch);

@@ -20,10 +20,10 @@ JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -1)
 cp "$JAR" "$GAME/mods/"
 ls -la "$GAME/mods" > "$OUT/mods.txt"
 
-# a fresh install as a new player would have it, minus the accessibility prompt and sound
+# a fresh install as a new player would have it (accessibility screen first), minus sound
 cat > "$GAME/options.txt" <<'EOF'
 version:3955
-onboardAccessibility:false
+onboardAccessibility:true
 lang:en_us
 guiScale:0
 fullscreen:false

@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import org.lwjgl.glfw.GLFW;
@@ -36,6 +37,9 @@ public final class LvAutoShots {
 
     static {
         if (ON) {
+            // a fresh install starts with Minecraft's accessibility screen, then the welcome screen
+            STEPS.add(new Step(60, mc -> shot(mc, "00_accessibility")));
+            STEPS.add(new Step(1, mc -> mc.setScreen(new TitleScreen(true))));
             STEPS.add(new Step(80, mc -> shot(mc, "01_first_screen")));
             STEPS.add(new Step(1, mc -> {
                 LvConfig.get().setupDone = true;

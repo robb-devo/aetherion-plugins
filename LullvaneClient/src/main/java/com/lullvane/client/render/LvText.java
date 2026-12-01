@@ -324,6 +324,8 @@ public final class LvText {
 
     /** Shortens the text with an ellipsis so it fits {@code max} pixels. */
     public static String fit(Face face, int px, String s, float max) {
+        // half a pixel of slack: a label laid out at exactly its own width must not lose its last letters to float error
+        max += 0.5f;
         if (width(face, px, s) <= max) {
             return s;
         }

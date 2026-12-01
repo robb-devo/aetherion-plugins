@@ -2,7 +2,8 @@ name: Lullvane Client
 
 # Builds the Lullvane client mod (Fabric, Minecraft 1.21.1) in LullvaneClient/ and, when asked, starts the real game
 # under a virtual display and takes screenshots of the mod's screens. The cloud sessions cannot reach Mojang or the
-# Fabric maven, so this is where the mod is compiled and checked.
+# Fabric maven, so this is where the mod is compiled and checked. Every successful build uploads the mod jar and a test
+# modpack (.mrpack with the mod inside, for the Modrinth App or Prism) as an artifact of the run.
 #   commit message contains [dump]  -> also writes the Minecraft API dump the mixins are checked against, and the
 #                                      compile classpath, so the session can type-check locally
 #   commit message contains [shots] -> also runs the game and uploads screenshots
@@ -49,6 +50,20 @@ jobs:
         run: |
           set -o pipefail
           gradle build --stacktrace --console=plain 2>&1 | tee gradle-build.log
+      - name: Test modpack with the mod inside (.mrpack)
+        if: steps.build.outcome == 'success'
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -1)
+          python3 ci/build_mrpack.py modpack "$JAR" "build/mrpack/Lullvane-test-${GITHUB_SHA:0:7}.mrpack"
+      - name: Upload the mod and the test modpack
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lullvane-client-${{ github.sha }}
+          path: |
+            LullvaneClient/build/libs/*.jar
+            LullvaneClient/build/mrpack/*.mrpack
+          retention-days: 30
       - name: Report compile errors as annotations
         if: failure() && steps.build.outcome == 'failure'
         run: |

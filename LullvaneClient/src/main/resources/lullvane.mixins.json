@@ -9,12 +9,13 @@
     "LoadingOverlayMixin",
     "MinecraftMixin",
     "NativeImageInvoker",
+    "PanoramaRendererMixin",
     "ReceivingLevelScreenAccessor",
     "ReceivingLevelScreenMixin",
+    "ScreenAccessor",
     "ScreenMixin",
     "ServerReconfigScreenMixin",
-    "TitleScreenAccessor",
-    "TitleScreenMixin"
+    "TitleScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

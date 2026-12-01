@@ -372,7 +372,7 @@ public class LvSettingsScreen extends LvScreen {
         y += gap;
         float sh2 = Math.round(LvSlider.rowHeight());
         addScrolled(new LvSlider(L.t("menu.spin"), 0, 100, 5, () -> (int) Math.round(o.panoramaSpeed().get() * 100.0),
-            v -> o.panoramaSpeed().set(v / 100.0), v -> v + "%").bounds(x, y, Math.min(w, 520f * u), sh2));
+            v -> o.panoramaSpeed().set(v / 100.0), v -> v + "%").bounds(x, y, segW, sh2));
     }
 
     private void setLanguage(String code) {
