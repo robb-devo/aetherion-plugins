@@ -73,8 +73,9 @@ public final class MenuCall {
 
     /**
      * What a "Build Tool" tile hands over (null: the tool picks, as before): the wanted part, but the Belt while
-     * Corin's lesson waits for the owner to switch to the Storage Hut themselves (sneak + scroll), even before he
-     * explained it. IslandGuide.retool does the same.
+     * Corin waits for the owner to switch the tool themselves (Shift + scroll, or the picker's ringed tile): to the
+     * Storage Hut in his lesson, even before he explained it, and to the Mill for an owner who never switched by
+     * hand. IslandGuide.retool does the same.
      */
     public Part handOver(Player player, IslandHost host) {
         if (guide != null && player != null && host != null && host.id().equals(player.getUniqueId())

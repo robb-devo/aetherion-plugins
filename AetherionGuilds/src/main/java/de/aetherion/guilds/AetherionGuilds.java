@@ -274,6 +274,7 @@ public final class AetherionGuilds extends JavaPlugin {
         yardPlan = new YardPlan(this, hosts, structures, logistics, placement, guide);
         placement.attachSuggest(yardPlan::spot);
         structures.onChange(yardPlan::invalidate);
+        guide.attachYard(yardPlan); // Corin names the frame only while one is really shown
         goals.attachTitleOwner(guide::ownsTitle);
         guide.register();
         guide.attachDock(dock, dockMenu::open);

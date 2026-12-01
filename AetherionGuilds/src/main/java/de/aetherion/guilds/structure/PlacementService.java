@@ -1,6 +1,8 @@
 package de.aetherion.guilds.structure;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudFocus;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandHost;
 import de.aetherion.guilds.logistics.Belt;
@@ -156,6 +158,14 @@ public final class PlacementService {
 
     private static final long IDLE_MS = 600_000L;
     private static final long CONFIRM_MS = 4_000L;
+    /** The HudFocus owners under the crosshair: the switch prompt, its ✔, the scroll nudge, the parts wheel. */
+    private static final String LESSON = "island-tool-lesson";
+    // the ✔ has its own owner, so the guide clearing the prompt right after never cuts it short
+    private static final String DONE = "island-tool-done";
+    private static final String NUDGE = "island-tool-nudge";
+    private static final String WHEEL = "island-tool-wheel";
+    /** After this long the switch prompt takes turns with its no-wheel line (F shows every part). */
+    private static final long LATE_MS = 15_000L;
 
     private static final class Session {
         final IslandHost host;
@@ -180,6 +190,18 @@ public final class PlacementService {
         long calmUntil;
         /** A line from the island guide that the action bar shows instead of the tool's own (null: none). */
         String coach;
+        /** The part the guide wants the player to switch to themselves (null: none): the crosshair prompt's target. */
+        Part coachPart;
+        /** The prompt's label ("Hold Shift + scroll → Storage Hut"). */
+        String coachLabel;
+        /** The no-wheel line that takes turns with the label once the prompt has stood for {@link #LATE_MS}. */
+        String coachLate;
+        /** When this target was set, or the tool last came back into the hand. */
+        long coachSince;
+        /** How long the prompt shows: 0 = until the part is in hand (the lessons). */
+        long coachFor;
+        /** The last "hold Shift while you scroll" nudge. */
+        long nudgedAt;
         UUID armed;
         long armedUntil;
         /** The tour's suggested spot for the part in hand (a faint frame on the ground), or null. */
@@ -247,8 +269,8 @@ public final class PlacementService {
     }
 
     /**
-     * A line the action bar shows instead of the tool's own while the tool is in hand (the guide's "sneak + scroll
-     * to the Quarry"); null puts the tool's own lines back. Lives as long as this tool session.
+     * A line the action bar shows instead of the tool's own while the tool is in hand (the guide's "Shift + scroll
+     * to the Storage Hut"); null puts the tool's own lines back. Lives as long as this tool session.
      */
     public void coach(Player player, String line) {
         Session session = player == null ? null : sessions.get(player.getUniqueId());
@@ -256,9 +278,109 @@ public final class PlacementService {
             return;
         }
         session.coach = line;
-        if (line != null && holdingTool(player)) {
+        if (line != null && holdingTool(player) && !de.aetherion.guilds.island.IslandUi.pagingBusy(player)) {
             actionBar(player, line);
         }
+    }
+
+    /**
+     * The guide wants {@code target} in the tool, picked by the player: a prompt under the crosshair shows while
+     * another part is in hand ({@code label}, taking turns with {@code late} after a while), for {@code forMs}
+     * (0 = until the part is in hand). A null target ends it. Lives as long as this tool session.
+     */
+    public void coachPart(Player player, Part target, String label, String late, long forMs) {
+        Session session = player == null ? null : sessions.get(player.getUniqueId());
+        if (session == null) {
+            return;
+        }
+        if (target == null) {
+            if (session.coachPart != null) {
+                session.coachPart = null;
+                HudFocus.clear(player, LESSON);
+            }
+            return;
+        }
+        if (session.coachPart != target) {
+            session.coachSince = System.currentTimeMillis();
+        }
+        session.coachPart = target;
+        session.coachLabel = label;
+        session.coachLate = late;
+        session.coachFor = forMs;
+    }
+
+    /** The part the guide's prompt wants in the player's tool right now, or null. */
+    public Part coachPart(Player player) {
+        Session session = player == null ? null : sessions.get(player.getUniqueId());
+        return session == null ? null : session.coachPart;
+    }
+
+    /**
+     * A scroll without Shift took the hand off the tool while a switch is wanted: say how, at most every 8 s
+     * (below the prompt, which wins again once the tool is back in hand). With the wanted part in hand there is
+     * nothing to switch: then the hand just moves on.
+     */
+    public void scrolledOff(Player player) {
+        Session session = player == null ? null : sessions.get(player.getUniqueId());
+        long now = System.currentTimeMillis();
+        if (session == null || !prompting(session, now) || session.part == session.coachPart
+                || now - session.nudgedAt < 8_000L) {
+            return;
+        }
+        session.nudgedAt = now;
+        HudFocus.show(player, HudFocus.Focus.bar(NUDGE, BarChrome.Icon.HINT,
+                de.aetherion.core.exile.Say.t(player, "§7Off the tool §8· §fhold Shift §7while you scroll",
+                        "§7Weg vom Werkzeug §8· §fShift §7halten beim Scrollen"), -1, HudFocus.Tint.WARN)
+                .priority(4), 70);
+    }
+
+    /** Is the switch prompt up (a target, and its time not run out)? */
+    private static boolean prompting(Session session, long now) {
+        return session.coachPart != null && (session.coachFor <= 0 || now - session.coachSince <= session.coachFor);
+    }
+
+    /**
+     * The switch prompt under the crosshair: a track with one cell per part on the tool's wheel, the wanted part
+     * lit and the part in hand as the marker, so scrolling visibly walks toward it. Gone once it is in hand.
+     */
+    private void lessonFocus(Player player, Session session) {
+        if (session.coachPart == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        List<Part> wheel = pickable(session.host);
+        int zone = wheel.indexOf(session.coachPart);
+        if (zone < 0 || session.part == session.coachPart || !prompting(session, now)) {
+            HudFocus.clear(player, LESSON);
+            return;
+        }
+        long age = now - session.coachSince;
+        boolean late = session.coachLate != null && age > LATE_MS && (age / 3_000L) % 2 == 1;
+        // refreshed every round for 12 ticks: HudFocus skips a repeat post that still has more than half its time
+        HudFocus.show(player, HudFocus.Focus.track(LESSON, hudIcon(session.coachPart),
+                late ? session.coachLate : session.coachLabel, wheel.size(), zone, 1, wheel.indexOf(session.part),
+                HudFocus.Tint.READY).priority(5), 12);
+    }
+
+    /** The wanted part is in hand: a short ✔ where the prompt stood, and the prompt is done. */
+    private void reached(Player player, Session session, List<Part> wheel) {
+        session.coachPart = null; // the guide hears of it through the switch listener
+        HudFocus.clear(player, LESSON);
+        int at = wheel.indexOf(session.part);
+        HudFocus.show(player, HudFocus.Focus.track(DONE, hudIcon(session.part),
+                de.aetherion.core.exile.Say.t(player, "§a✔ §f" + session.part.label() + " §7in hand",
+                        "§a✔ §f" + session.part.label() + " §7in der Hand"),
+                Math.max(1, wheel.size()), Math.max(0, at), 1, at, HudFocus.Tint.GOOD).priority(6), 24);
+    }
+
+    /** The icon a part's prompt and wheel show. */
+    private static BarChrome.Icon hudIcon(Part part) {
+        return switch (part) {
+            case STORAGE_HUT, DEPOT, HUB -> BarChrome.Icon.HOUSE;
+            case MILL, FORGE -> BarChrome.Icon.MILL;
+            case QUARRY, DISMANTLE -> BarChrome.Icon.PICK;
+            default -> BarChrome.Icon.ARROW;
+        };
     }
 
     /** The picker screen (F with the tool in hand). */
@@ -549,7 +671,7 @@ public final class PlacementService {
                         lore.add("§fLeft-click §7turn");
                     }
                 }
-                lore.add("§fSneak + scroll §7next part");
+                lore.add("§fShift + scroll §7next part");
                 lore.add("§fF §7all parts");
                 lore.add("§fQ §7put away");
             }
@@ -905,6 +1027,10 @@ public final class PlacementService {
     public void pick(Player player, IslandHost host, Part part) {
         openTool(player, host, part);
         if (part != null && part(player) == part) {
+            Session session = sessions.get(player.getUniqueId());
+            if (session != null && session.coachPart == part) {
+                reached(player, session, pickable(session.host));
+            }
             switched.accept(player, part);
         }
     }
@@ -975,7 +1101,7 @@ public final class PlacementService {
             return; // the tour's card and the board beside the hologram say how; no how-to line in chat
         }
         if (fresh) {
-            player.sendMessage("§6⚒ Build Tool §7in your hand. §fSneak + scroll §7picks a part, §fF §7shows all,"
+            player.sendMessage("§6⚒ Build Tool §7in your hand. §fShift + scroll §7picks a part, §fF §7shows all,"
                     + " §fQ §7puts it away.");
         }
         player.sendMessage(switch (part) {
@@ -1011,11 +1137,23 @@ public final class PlacementService {
         refreshTool(player, session);
         remember(player, next);
         int at = parts.indexOf(next);
-        String before = parts.get(((at - 1) % n + n) % n).label();
-        String after = parts.get((at + 1) % n).label();
-        player.sendTitle("", "§8" + before + "  §6« §e§l" + next.label() + " §6»  §8" + after, 0, 18, 6);
-        session.quietUntil = System.currentTimeMillis() + 900L;
-        actionBar(player, "§7" + next.line());
+        long now = System.currentTimeMillis();
+        if (session.coachPart == next) {
+            reached(player, session, parts);
+        } else if (prompting(session, now)) {
+            lessonFocus(player, session); // the prompt is the wheel now: its marker moves on this very click
+        } else {
+            // the parts on either side, under the crosshair (a vanilla subtitle would sit right where the prompt does)
+            String before = parts.get(((at - 1) % n + n) % n).label();
+            String after = parts.get((at + 1) % n).label();
+            HudFocus.show(player, HudFocus.Focus.track(WHEEL, hudIcon(next),
+                    "§8" + before + " §6« §e" + next.label() + " §6» §8" + after, n, at, 1, at,
+                    HudFocus.Tint.CALM).priority(3), 30);
+        }
+        session.quietUntil = now + 900L;
+        if (!de.aetherion.guilds.island.IslandUi.pagingBusy(player)) {
+            actionBar(player, "§7" + next.line()); // never over Corin's "click to continue"
+        }
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 1.2f + 0.08f * at);
         switched.accept(player, next);
     }
@@ -2031,18 +2169,23 @@ public final class PlacementService {
             if (!holding) {
                 if (session.holding) {
                     session.ghost.clear();
+                    HudFocus.clear(player, LESSON);
                     session.holding = false;
                 }
                 continue;
             }
-            session.holding = true;
+            if (!session.holding) {
+                session.holding = true;
+                session.coachSince = now; // back in the hand: the prompt gets its time again
+            }
             session.lastAction = Math.max(session.lastAction, now - IDLE_MS + 60_000L);
             session.clock++;
             if (de.aetherion.guilds.island.IslandUi.cardUp(player)) {
                 // a big card is being read: the tool's glowing markers would shine straight through it, so they
-                // step aside until it is closed (they are drawn again on the next round)
+                // step aside until it is closed (they are drawn again on the next round); the prompt waits too
                 if (!session.veiled) {
                     session.ghost.clear();
+                    HudFocus.clear(player, LESSON);
                     session.veiled = true;
                 }
                 continue;
@@ -2065,6 +2208,7 @@ public final class PlacementService {
                 case DISMANTLE -> renderDismantle(player, session);
                 default -> renderGhost(player, session);
             }
+            lessonFocus(player, session);
         }
     }
 
@@ -2114,7 +2258,7 @@ public final class PlacementService {
             session.ghost.clearStructure();
             session.ghost.clearBoard();
             fit(session, Spot.Fit.NONE);
-            bar(player, session, "§6⚒ §e" + session.label + " §8· §7look at the ground §8· §fsneak + scroll §7other part");
+            bar(player, session, "§6⚒ §e" + session.label + " §8· §7look at the ground §8· §fShift + scroll §7other part");
             return;
         }
         int rot = session.autoRot ? StateRotator.frontTowardViewer(player.getLocation().getYaw()) : session.rot;
@@ -2293,7 +2437,8 @@ public final class PlacementService {
     }
 
     private static void bar(Player player, Session session, String text) {
-        if (System.currentTimeMillis() >= session.quietUntil) {
+        // while Corin's lines are being read the action bar is his "click to continue": a post every round wiped it
+        if (System.currentTimeMillis() >= session.quietUntil && !de.aetherion.guilds.island.IslandUi.pagingBusy(player)) {
             actionBar(player, session.coach != null ? session.coach : text);
         }
     }

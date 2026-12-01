@@ -169,7 +169,7 @@ public final class HubMenu implements MenuKit.Menu {
         boolean toolOut = placement.has(player);
         inventory.setItem(BUILD, MenuKit.tile(Material.NETHERITE_PICKAXE, "§6§lBuild Tool",
                 List.of("§7Belts, huts, machines: pick a", "§7part, see it, right-click to build.", "",
-                        "§fSneak + scroll §7next part", "§fF §7all parts", "§fQ §7puts it away", "",
+                        "§fShift + scroll §7next part", "§fF §7all parts", "§fQ §7puts it away", "",
                         "§7It never gets lost: it lives here, at",
                         "§7your Hub (this tile, or the rack outside).", "",
                         toolOut ? "§a✔ In your hotbar §8· §e▶ click for the next part" : "§e▶ Take it"),
@@ -532,7 +532,7 @@ public final class HubMenu implements MenuKit.Menu {
         String name = part == null ? type.display() : part.label();
         player.sendTitle("§6✦ Unlocked §6✦", "§e" + name, 5, 40, 12);
         player.sendMessage("§a" + name + " unlocked §8(" + paid + ")§a. §7It's in your"
-                + " Build Tool now: sneak + scroll to it.");
+                + " Build Tool now: Shift + scroll to it.");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f);
         org.bukkit.World world = hosts.world(host);
         if (world != null) {
