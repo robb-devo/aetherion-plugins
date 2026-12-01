@@ -3,7 +3,7 @@
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
 Newest section: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
-first part is live on mmo-t, the rest waits in a PR). Before it: **NPC name badges and the talk field** (2026-11-30: every quest NPC and the Morningbell cast wear
+whole isle is live on mmo-t since 2026-12-01 01:07 CET). Before it: **NPC name badges and the talk field** (2026-11-30: every quest NPC and the Morningbell cast wear
 one badge right over the head, the quest coin is pinned to it, and the talk field grows out of it, three rows a
 page). Before it: **Onboarding fixes before the friends' playtest** (2026-11-30: films wait until their ground is
 on the client, a calmer capital camera, the boat in open water, the mount comes to you, the arrows follow
@@ -78,6 +78,13 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
   (newest on top); the table below is the summary.
 
 ## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
+
+**Morningbell look, complete, 2026-12-01 01:07-01:08 CET (`main` `fc1ba93`, PR #217, section "Morningbell look:
+library builds"):** the regenerated island world on mmo-t (98 marks, 62 props in `decor.json`; the 11 "Tile entity
+outside of the chunk" warnings are gone) and Tutorial `9f3b50d8` on mmo-t (was `27833c61`) and mmo-r (was
+`a5a23cae`; the arrival film's ship, `ferry_cog.json`, is the cog "Frieda" now). No Core, pack, hub or other
+backend change. Both servers were empty at the swap. Backup `backups/isle-part2-20261201-0110` (old mmo-t world and
+jar, old mmo-r jar).
 
 **Morningbell look, first part, 2026-11-30 ~20:35 CET (`main` `23e19d1`, PR #216, mmo-t only, section "Morningbell
 look: library builds"):** the new island world on mmo-t (98 marks, 55 props in `decor.json`), Core `ac31ba75` and
@@ -1726,5 +1733,8 @@ points to the bell tower instead of the red tower).
   `layout.SCARP_NOSES`), cliff crowns are grass on rock with vines, fallen rock at the feet; the west slope rolls,
   with copses, stones and flower drifts; six rock islets at sea (`layout.ISLETS`); the quarry's benches wander,
   with spoil heaps, a timber scaffold and a cart track; the bakery and cloth stalls on the village square.
-- Deploying the rest: the mmo-t world (region + `decor.json` + `isle.json`) and the Tutorial jar (new
-  `ferry_cog.json`) on mmo-t and mmo-r; no Core or pack change after the first part.
+- Live since 2026-12-01 01:07 CET (PR #217, `main` `fc1ba93`): the mmo-t world (region + `decor.json` +
+  `isle.json`) and the Tutorial jar (new `ferry_cog.json`) on mmo-t and mmo-r; no Core or pack change after the
+  first part. Hashes and backup in the live entry above.
+- Not done: bunting, a clothesline and minecarts in the village and quarry. Plain blocks do not look right for them;
+  they would need new prop models.
