@@ -1935,7 +1935,18 @@ Branch `claude/island-intuitive`, AetherionGuilds only, mmo-i only.
   quit) count as not explained, so the mark and the talk come back. Every bubble line is at most three rows in
   English and German; the Dock's stage beats, the stage card, the ship's messages and the prizes are bilingual;
   `resume()` writes no system chat.
-- **Shift + scroll**: (see below, filled in with the lesson's final form)
+- **Shift + scroll, taught where the eyes are** (`PlacementService.coachPart` / `lessonFocus`, `IslandGuide`
+  `wantedSwitch`): the Storage Hut is the part the owner picks himself. Corin's last line of that step says "hold
+  Shift (sneak) and turn the mouse wheel to the Storage Hut", with a gold "Show me all parts (F)" chip ("Switch it
+  for me" moved to the reminder's grey chips). Once his lines are read and no card is up, a HudFocus track under the
+  crosshair shows the parts with the wanted one lit and the held one as the marker (after 15 s it alternates with a
+  line for players without a wheel: F opens all parts); reaching it shows a ✔. Every scroll of the tool now shows a
+  short parts wheel "previous « current » next" in the same place (owner `island-tool-wheel`, 30 ticks) instead of
+  the game's subtitle, for everybody; a one-notch scroll without Shift while a switch is wanted gets "Off the tool ·
+  hold Shift while you scroll". An owner who never switched by hand meets the lesson once more at the Mill (kits
+  bit `SWITCHED_SELF`, 1<<15): the island screens' tiles, the tool rack and `/island build` hand over the Belt then,
+  so the Mill is reached with Shift + scroll or F. "Sneak" reads "Shift" in the tool's lore, the board and the menus.
+  The tool's own bar posts nothing while Corin's lines are being read, so Quests' "Click to continue" stays.
 - **Island screens ring what the tour wants**, like the Journal (`menu/MenuCall`, `MenuKit.call` / `pulse`, Core
   `ChromePage.call`): the Hub screen, `/island`, the Build Tool's picker, Production, Storage, the Dock and the land
   map show the one tile wanted now (Corin's objective, else the next factory goal) with the call ring, a glint that
