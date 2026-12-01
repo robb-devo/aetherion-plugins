@@ -3,6 +3,9 @@ package de.aetherion.proxy;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
+import com.velocitypowered.api.event.connection.DisconnectEvent;
+import com.velocitypowered.api.event.connection.PluginMessageEvent;
+import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent;
 import com.velocitypowered.api.event.player.ServerPostConnectEvent;
 import com.velocitypowered.api.event.player.ServerResourcePackSendEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
@@ -22,6 +25,9 @@ import java.util.concurrent.TimeUnit;
  * every server switch, even when it is the same pack; sent once from here, it stays applied while the
  * player moves between hub, mmo-r, mmo-d, mmo-c and mmo-i. The SHA-1 is read from the served zip and checked
  * every minute, so a pack swap is just: replace the zip. Players online get the new pack within a minute.
+ *
+ * <p>Since 2026-12-01 the backend a player stands on hears how far the pack is ({@link PackStatus}): the hub
+ * greets when the pack is in.
  */
 @Plugin(id = "aetherion-proxy", name = "AetherionProxy", version = "1.0.0",
         description = "Sends the Aetherion resource pack once per session.", authors = {"Robb"})
@@ -29,6 +35,7 @@ public final class AetherionProxy {
 
     private final ProxyServer proxy;
     private final ResourcePack pack;
+    private final PackStatus status = new PackStatus();
     private final Logger logger;
     /** The ops scripts touch this file ({@code ae-proxy-reload.sh}): there is no RCON on Velocity and no Crafty any more. */
     private final Path reloadRequest;
@@ -37,12 +44,14 @@ public final class AetherionProxy {
     public AetherionProxy(ProxyServer proxy, Logger logger, @DataDirectory Path dataDirectory) {
         this.proxy = proxy;
         this.logger = logger;
-        this.pack = new ResourcePack(this, proxy, logger, dataDirectory);
+        this.pack = new ResourcePack(this, proxy, logger, dataDirectory, status);
         this.reloadRequest = dataDirectory.resolve("reload.request");
     }
 
     @Subscribe
     public void onInitialize(ProxyInitializeEvent event) {
+        // registered so that PluginMessageEvent is raised for it: nobody but the proxy speaks on this channel
+        proxy.getChannelRegistrar().register(PackStatus.CHANNEL);
         pack.reload(null);
         proxy.getScheduler().buildTask(this, () -> pack.reload(null))
                 .delay(1, TimeUnit.MINUTES)
@@ -76,6 +85,33 @@ public final class AetherionProxy {
     public void onServerConnected(ServerPostConnectEvent event) {
         if (event.getPreviousServer() == null) {
             pack.offer(event.getPlayer());
+        } else {
+            status.repeat(event.getPlayer());
+        }
+    }
+
+    /** The client's answers to our pack go on to the backend the player stands on. */
+    @Subscribe
+    public void onPackStatus(PlayerResourcePackStatusEvent event) {
+        if (!pack.isOurs(event.getPackId())) {
+            return;
+        }
+        String word = PackStatus.word(event.getStatus().name());
+        if (word != null) {
+            status.say(event.getPlayer(), word);
+        }
+    }
+
+    @Subscribe
+    public void onDisconnect(DisconnectEvent event) {
+        status.forget(event.getPlayer());
+    }
+
+    /** A client (or a backend) that speaks on the pack channel is not passed on: only the proxy knows. */
+    @Subscribe
+    public void onPluginMessage(PluginMessageEvent event) {
+        if (PackStatus.CHANNEL.equals(event.getIdentifier())) {
+            event.setResult(PluginMessageEvent.ForwardResult.handled());
         }
     }
 
