@@ -46,3 +46,10 @@ java {
 jar {
     from('LICENSE-FONTS.txt')
 }
+
+// CI helper: copies the compile classpath (mapped Minecraft, Fabric API, libraries) so a cloud session that cannot reach
+// Mojang or the Fabric maven can type-check the sources locally. Never part of a normal build.
+tasks.register('exportCompileClasspath', Copy) {
+    from sourceSets.main.compileClasspath
+    into layout.buildDirectory.dir('compile-cp')
+}

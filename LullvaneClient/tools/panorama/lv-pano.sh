@@ -57,6 +57,12 @@ cleanup() {
     for i in $(seq 1 40); do kill -0 "$(cat "$T/test.pid")" 2>/dev/null || break; sleep 1; done
     kill -9 "$(cat "$T/test.pid")" 2>/dev/null
   fi
+  # belt and braces: any java still running inside the copy's folder (never a live server: those run elsewhere)
+  for p in $(pgrep -f 'paper.jar nogui'); do
+    case "$(readlink "/proc/$p/cwd" 2>/dev/null)" in
+      /root/lv-pano/server*) kill -9 "$p" 2>/dev/null ;;
+    esac
+  done
   rm -rf /root/lv-pano/server /root/lv-pano/game
 }
 
@@ -144,7 +150,9 @@ h[6] = h[6] & 0x0f | 0x30; h[8] = h[8] & 0x3f | 0x80
 open(ST + "/shared/lang/%s.txt" % uuid.UUID(bytes=bytes(h)), "w").write("en")
 PY
 say "starting the copy on 127.0.0.1:$PORT"
-(cd "$T" && setsid nohup "$JAVA" -Xms1G -Xmx3G -jar paper.jar nogui > "$T/console.log" 2>&1 < /dev/null & echo $! > "$T/test.pid")
+# exec: the subshell becomes setsid -> nohup -> java, so $! is the PID of java itself (not of a helper shell)
+(cd "$T" && exec setsid nohup "$JAVA" -Xms1G -Xmx3G -jar paper.jar nogui > "$T/console.log" 2>&1 < /dev/null) &
+echo $! > "$T/test.pid"
 for i in $(seq 1 150); do grep -q 'Done (' "$T/console.log" 2>/dev/null && break; sleep 2; done
 grep -q 'Done (' "$T/console.log" || die "test server did not start: $(tail -5 "$T/console.log")"
 say "$(grep 'Done (' "$T/console.log" | tail -1 | cut -c1-120)"

@@ -3,7 +3,8 @@ name: Lullvane Client
 # Builds the Lullvane client mod (Fabric, Minecraft 1.21.1) in LullvaneClient/ and, when asked, starts the real game
 # under a virtual display and takes screenshots of the mod's screens. The cloud sessions cannot reach Mojang or the
 # Fabric maven, so this is where the mod is compiled and checked.
-#   commit message contains [dump]  -> also writes the Minecraft API dump the mixins are checked against
+#   commit message contains [dump]  -> also writes the Minecraft API dump the mixins are checked against, and the
+#                                      compile classpath, so the session can type-check locally
 #   commit message contains [shots] -> also runs the game and uploads screenshots
 on:
   push:
@@ -68,9 +69,12 @@ jobs:
               print(f"::error title=gradle tail::{tail}")
           print(f"::notice title=errors::{len(errs)} compile errors")
           PY
-      - name: Minecraft API dump
+      - name: Minecraft API dump and compile classpath
         if: contains(github.event.head_commit.message, '[dump]')
-        run: bash ci/dump-api.sh
+        run: |
+          bash ci/dump-api.sh
+          gradle exportCompileClasspath --console=plain -q
+          du -sh build/compile-cp
       - name: Hand the output to the session (encrypted throwaway branch)
         if: always() && github.event_name == 'push'
         env:
@@ -78,6 +82,7 @@ jobs:
         run: |
           OUT=""
           [ -d build/api-dump ] && OUT="$OUT build/api-dump"
+          [ -d build/compile-cp ] && OUT="$OUT build/compile-cp"
           ls build/libs/*.jar >/dev/null 2>&1 && OUT="$OUT build/libs"
           [ -f gradle-build.log ] && OUT="$OUT gradle-build.log"
           bash ci/publish-out.sh $OUT
