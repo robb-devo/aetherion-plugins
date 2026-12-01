@@ -186,6 +186,17 @@ public final class Director {
         QuestBars.release(player, LEASE);
         clearGolem(player);
         dropLessonPet(session);
+        if (session.petBenched) {
+            session.petBenched = false;
+            PetAccess pets = AetherServices.pets();
+            if (pets != null) {
+                try {
+                    pets.hideEquipped(player, false);
+                } catch (RuntimeException ignored) {
+                    // nothing to bring back
+                }
+            }
+        }
         if (session.free) {
             // a visit leaves no trace in the tutorial files
             return;
@@ -313,6 +324,46 @@ public final class Director {
             }
         }
         return step.mark == null ? null : isle.marks().at(isle.world(), step.mark);
+    }
+
+    /**
+     * Where a player is put for this step (a rescue from the sea, a staff jump): the step's own spot, except in the
+     * ring, where that spot is the golem's. There it is the ring's edge on the gate side, looking at the middle.
+     */
+    private Location standSpot(Session s) {
+        Location target = targetOf(s);
+        if (target == null || !s.step.drill()) {
+            return target;
+        }
+        Location gate = isle.marks().at(isle.world(), "yard_gate");
+        double dx = gate == null ? -1.0 : gate.getX() - target.getX();
+        double dz = gate == null ? 0.0 : gate.getZ() - target.getZ();
+        double len = Math.max(0.001, Math.hypot(dx, dz));
+        double out = Math.max(3.0, isle.marks().radius("drill_center", 5.6) - 1.4);
+        Location spot = target.clone().add(dx / len * out, 0.0, dz / len * out);
+        spot.setYaw(Guide.yaw(spot, target));
+        return spot;
+    }
+
+    /**
+     * In the ring and on the Flat the pet sits the fight out: it would stand between the player and the golem, and
+     * its name hangs right in the view (seen on the test client, 2026-12-01). It comes back when the fighting is over.
+     */
+    private void benchPet(Player p, boolean away) {
+        PetAccess pets = AetherServices.pets();
+        if (pets == null) {
+            return;
+        }
+        Session s = of(p);
+        if (s == null || s.petBenched == away) {
+            return;
+        }
+        s.petBenched = away;
+        try {
+            pets.hideEquipped(p, away);
+        } catch (RuntimeException ignored) {
+            // a pet plugin without that call: the pet simply stays
+        }
     }
 
     /** What the bar says: eight words at most, a verb first. */
@@ -696,10 +747,11 @@ public final class Director {
         s.lastProgress = now();
         s.lastHint = now();
         s.lastCall = now();
-        Location rescue = targetOf(s);
+        Location rescue = standSpot(s);
         if (rescue != null) {
             s.rescue = rescue;
         }
+        benchPet(p, step.drill() || step == Step.BOSS);
         TutorialStore.Entry entry = plugin.store().get(p.getUniqueId());
         entry.step = step.name();
         entry.state = TutorialStore.State.IN_PROGRESS;
@@ -735,7 +787,7 @@ public final class Director {
     /** Back on the isle in the middle of the lessons: nothing is replayed, missing tools are put back. */
     private void restore(Player p, Session s) {
         kit(p, s);
-        Location rescue = targetOf(s);
+        Location rescue = standSpot(s);
         if (rescue != null) {
             s.rescue = rescue;
         }
@@ -1028,10 +1080,13 @@ public final class Director {
         }
         enter(p, s, step);
         kit(p, s);
-        Location target = targetOf(s);
+        Location target = standSpot(s);
         if (target != null) {
             Location spot = target.clone();
-            if (s.step.talk()) {
+            if (s.step.drill()) {
+                // already at the ring's edge, looking at the golem
+                spot.setPitch(-4f);
+            } else if (s.step.talk()) {
                 // three steps in front of whoever waits there, looking at them (and at the bubble over their head)
                 spot.add(target.getDirection().setY(0).normalize().multiply(3.2));
                 spot.setYaw(target.getYaw() + 180f);

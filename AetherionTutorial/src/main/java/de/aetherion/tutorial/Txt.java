@@ -76,7 +76,7 @@ public final class Txt {
 
     public static void actionBar(Player player, String text) {
         if (player != null) {
-            ActionBarLane.show(player, legacy(text));
+            ActionBarLane.show(player, keys(legacy(text)));
         }
     }
 
