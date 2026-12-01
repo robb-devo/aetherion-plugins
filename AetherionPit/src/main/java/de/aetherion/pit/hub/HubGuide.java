@@ -320,8 +320,12 @@ public final class HubGuide {
 
     // ------------------------------------------------------------------ join + chat
 
-    /** Title, a swirl of petals and a short card of clickable destinations. */
-    public void welcome(Player player, boolean firstJoin) {
+    /**
+     * Title, a swirl of petals and a short card of clickable destinations; somebody new also reads where to go
+     * ({@link HubArrival} decides when: once the resource pack is in and the language is chosen, and it starts the
+     * arrows to the moon gate and the dragon's greeting for them).
+     */
+    public void welcome(Player player, boolean newcomer) {
         boolean de = HubHolograms.german(player);
         player.showTitle(Title.title(
                 gradient("LULLVANE", PURPLE, PINK).decorate(TextDecoration.BOLD),
@@ -350,16 +354,12 @@ public final class HubGuide {
                 .append(Component.space())
                 .append(button("Discord", BLUE, "/pit discord",
                         de ? "News, Hilfe und Bug-Reports" : "News, help and bug reports")));
-        boolean newcomer = firstJoin || plugin.transfer().newcomer(player);
         if (newcomer) {
             player.sendMessage(Component.text(de
-                    ? (gates() ? " Neu hier? Folge dem Licht: Das Mondtor am Ende der Brücke bringt dich nach Lullvane."
+                    ? (gates() ? " Neu hier? Folge den Pfeilen am Boden: Das Mondtor am Ende der Brücke bringt dich nach Lullvane."
                             : " Neu hier? Geh zum lila NPC geradeaus, dort beginnt dein Abenteuer.")
-                    : (gates() ? " New here? Follow the light: the moon gate at the end of the bridge takes you to Lullvane."
+                    : (gates() ? " New here? Follow the arrows on the ground: the moon gate at the end of the bridge takes you to Lullvane."
                             : " New here? Walk to the purple NPC straight ahead, your adventure starts there."), SOFT));
-            if (gates() && plugin.ambient() != null) {
-                plugin.ambient().lead(player);
-            }
         }
         player.sendMessage(Component.empty());
     }

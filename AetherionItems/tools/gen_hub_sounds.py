@@ -3,9 +3,11 @@
 
     python gen_hub_sounds.py            # needs numpy + soundfile (pip install soundfile)
     python gen_hub_sounds.py duck       # only the duck's two sounds (and the events)
+    python gen_hub_sounds.py music      # only the hub music (and the events)
 
 Synthesized here, original audio, mono 44.1 kHz Ogg Vorbis (mono so the game places them in the world). The duck
 is the exception: Robb's own rubber-duck recording (sounds_src/rubber_duck.mp3, 2026-11-29), cut and levelled.
+The hub music is Robb's track "Hall of Realms" (sounds_src/hall_of_realms.mp3, 2026-12-01), stereo like all music.
 Writes ../resourcepack/assets/aetherion/sounds/hub/*.ogg and ../resourcepack/assets/aetherion/sounds_hub.json
 (the events; build_served_pack.py merges them into the pack's sounds.json). Deterministic input, but the Vorbis
 encoder may write different bytes on another machine: only re-run when a sound changes.
@@ -16,6 +18,8 @@ Events (namespace aetherion):
     hub.bell      the wind bell at the Sky Path finish
     hub.chime     a small glassy chime (checkpoints, scrolls)
     hub.horn      the sky ship's horn, far away
+    hub.music     the hub's music: Hall of Realms. The game plays it by itself as the music of the hub's biomes
+                  (AetherionPit/tools/skyisle/hub_music_datapack.py), on the Music slider, like its own music.
 """
 import json
 import math
@@ -222,6 +226,38 @@ def horn(f=146.8, dur=3.4):
     return y / np.abs(y).max() * 0.85
 
 
+MUSIC_FILE = 'hall_of_realms'
+# The file is mastered loud (-10.9 LUFS integrated, true peak -0.2 dBFS). 3 dB down gives the Vorbis encoder
+# headroom (no clipped overs when the client decodes it); the event's volume below sets the level in game.
+MUSIC_GAIN_DB = -3.0
+# It starts at full level on the first beat. The game starts music by itself, at any moment, so it swells in.
+MUSIC_FADE_IN = 2.0
+# sounds.json volume: about -17 LUFS in game, close to the game's own music and under the hub's sounds. Louder:
+# up to 1.0 (then about -14 LUFS), a pack rebuild only.
+MUSIC_VOLUME = 0.7
+# Vorbis quality 0.5 (q5, about 160 kbit/s stereo): a third of the served pack's size for 90 seconds of music.
+MUSIC_QUALITY = 0.5
+
+
+def music():
+    """Hall of Realms (2026-12-01): Robb's track, as he sent it, 3 dB down, a 2 s swell at the start and a 0.3 s
+    fade at the very end (it already rings out there). Stereo: music plays without a place in the world."""
+    y, sr = sf.read(os.path.join(SRC, MUSIC_FILE + '.mp3'), always_2d=True)
+    assert sr == SR, sr
+    y = y * 10 ** (MUSIC_GAIN_DB / 20)
+    n = int(SR * MUSIC_FADE_IN)
+    y[:n] *= (np.sin(np.linspace(0.0, math.pi / 2, n)) ** 2)[:, None]
+    n = int(SR * 0.3)
+    y[-n:] *= (np.cos(np.linspace(0.0, math.pi / 2, n)) ** 2)[:, None]
+    os.makedirs(OUT, exist_ok=True)
+    # in pieces: one write of 4 million frames crashes libsndfile's Vorbis encoder (it puts the block on the stack)
+    with sf.SoundFile(os.path.join(OUT, MUSIC_FILE + '.ogg'), 'w', SR, y.shape[1], format='OGG', subtype='VORBIS',
+                      compression_level=1.0 - MUSIC_QUALITY) as f:
+        for i in range(0, len(y), 8192):
+            f.write(y[i:i + 8192].astype(np.float32))
+    return len(y) / SR
+
+
 def write(name, y, level=True):
     os.makedirs(OUT, exist_ok=True)
     y = np.concatenate([y, silence(0.03)])
@@ -232,21 +268,26 @@ def write(name, y, level=True):
     return len(y) / SR
 
 
-def main(only_duck=False):
+def main(only=None):
     made = {}
-    squeeze, double = rubber_duck()
-    made['squeeze'] = write('squeeze', squeeze, level=False)
-    made['squeeze_double'] = write('squeeze_double', double, level=False)
-    if not only_duck:
+    if only in (None, 'duck'):
+        squeeze, double = rubber_duck()
+        made['squeeze'] = write('squeeze', squeeze, level=False)
+        made['squeeze_double'] = write('squeeze_double', double, level=False)
+    if only is None:
         made['bell'] = write('bell', bell())
         made['chime'] = write('chime', chime())
         made['horn'] = write('horn', horn())
+    if only in (None, 'music'):
+        made[MUSIC_FILE] = music()
     events = {
         'hub.quack': {'sounds': [{'name': 'aetherion:hub/squeeze'}]},
         'hub.quack2': {'sounds': [{'name': 'aetherion:hub/squeeze_double'}]},
         'hub.bell': {'sounds': [{'name': 'aetherion:hub/bell'}]},
         'hub.chime': {'sounds': [{'name': 'aetherion:hub/chime'}]},
         'hub.horn': {'sounds': [{'name': 'aetherion:hub/horn', 'attenuation_distance': 160}]},
+        # streamed: 90 seconds of stereo are 16 MB once decoded, the game reads it in pieces instead
+        'hub.music': {'sounds': [{'name': 'aetherion:hub/' + MUSIC_FILE, 'stream': True, 'volume': MUSIC_VOLUME}]},
     }
     with open(os.path.join(PACK, 'sounds_hub.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(events, f, indent=2)
@@ -256,4 +297,7 @@ def main(only_duck=False):
 
 if __name__ == '__main__':
     import sys
-    main(only_duck=sys.argv[1:] == ['duck'])
+    arg = sys.argv[1:]
+    if arg not in ([], ['duck'], ['music']):
+        raise SystemExit(__doc__)
+    main(only=arg[0] if arg else None)
