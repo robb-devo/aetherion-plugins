@@ -36,6 +36,8 @@ public final class LandMenu implements MenuKit.Menu {
         final IslandHost host;
         int top = -2;
         boolean raise = true;
+        /** The suggested square was scrolled into view once; from then on the player's own scrolling stands. */
+        boolean shown;
 
         View(IslandHost host) {
             this.host = host;
@@ -78,6 +80,16 @@ public final class LandMenu implements MenuKit.Menu {
         MenuCall.Want want = MenuKit.want(player, host);
         // land is wanted: one green square is suggested and only it glows
         int[] pick = want.kind() == MenuCall.Kind.LAND && closed == null ? recommended(host, here, herePz) : null;
+        if (pick != null && !view.shown) {
+            view.shown = true; // the map opens with it in view (it may lie north or south of the first rows)
+            if (pick[1] < view.top) {
+                view.top = pick[1];
+            } else if (pick[1] > view.top + 4) {
+                view.top = pick[1] - 4;
+            }
+        }
+        // scrolled away from it: every green square glows again, as without a suggestion
+        boolean inView = pick != null && pick[1] >= view.top && pick[1] <= view.top + 4;
         StarterLayout starter = hosts.starter(host);
         for (int row = 0; row < 5; row++) {
             int pz = view.top + row;
@@ -86,7 +98,7 @@ public final class LandMenu implements MenuKit.Menu {
                 LandService.Status status = land.status(host, px, pz);
                 boolean youAreHere = px == here && pz == herePz;
                 inventory.setItem(row * 9 + col, cell(host, px, pz, status, youAreHere, price, view.raise, starter, free, closed,
-                        pick == null || (pick[0] == px && pick[1] == pz)));
+                        !inView || (pick[0] == px && pick[1] == pz)));
             }
         }
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, "§eBack"));
@@ -117,7 +129,7 @@ public final class LandMenu implements MenuKit.Menu {
         inventory.setItem(BORDER, MenuKit.named(Material.SPYGLASS, "§eShow build border",
                 "§7Gold particles trace your land."));
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
-        if (pick != null && pick[1] >= view.top && pick[1] <= view.top + 4) {
+        if (inView) {
             MenuKit.call(inventory, (pick[1] - view.top) * 9 + pick[0] + 4, here == -99
                     ? Say.t(player, "Closest to your island's heart. Any green square works.",
                     "Liegt dem Herzen deiner Insel am nächsten. Jedes grüne Feld geht auch.")

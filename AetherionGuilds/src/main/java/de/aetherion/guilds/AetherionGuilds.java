@@ -291,7 +291,7 @@ public final class AetherionGuilds extends JavaPlugin {
         goals.attachGifted(guide::giftedParcels);
         // every island screen rings the one tile the tour (else the next goal) wants, like the Journal
         de.aetherion.guilds.menu.MenuKit.attachCalls(new de.aetherion.guilds.menu.MenuCall(hosts, structures,
-                placement, goals, dock, guide));
+                logistics, placement, goals, dock, guide));
         getServer().getPluginManager().registerEvents(islandBar, this);
         highlight = new Highlight(templates, paste, hosts, land, unlock, structures, logistics, placement, projects,
                 starterMenu, buildMenu, landMenu, projectMenu, productionMenu, guide, voidScrubber);

@@ -104,7 +104,6 @@ public final class BuildMenu implements MenuKit.Menu {
         Inventory inventory = MenuKit.framed(this, host, 36, "§8Build Tool · pick a part");
         PlacementService.Part current = placement.part(player);
         MenuCall.Want want = MenuKit.want(player, host);
-        boolean quiet = want.kind() != MenuCall.Kind.NONE; // one thing glows; the page's own glints rest
         long packCobble = BuildCosts.COBBLE.carried(player);
         long packCompressed = BuildCosts.COMPRESSED.carried(player);
         inventory.setItem(HEADER, MenuKit.glow(MenuKit.named(Material.NETHERITE_PICKAXE, "§6§lBuild Tool",
@@ -121,7 +120,7 @@ public final class BuildMenu implements MenuKit.Menu {
                 "§fF §7this screen · §fQ §7put away")));
         List<PlacementService.Part> parts = row(host);
         for (int i = 0; i < parts.size() && i < 9; i++) {
-            inventory.setItem(ROW + i, tile(player, host, parts.get(i), parts.get(i) == current, quiet));
+            inventory.setItem(ROW + i, tile(player, host, parts.get(i), parts.get(i) == current));
         }
         int carried = placement.quarriesIn(player);
         boolean quarryInHand = current == PlacementService.Part.QUARRY;
@@ -133,9 +132,9 @@ public final class BuildMenu implements MenuKit.Menu {
                 "",
                 carried > 0 ? (quarryInHand ? "§a◀ In your hand" : "§e▶ Click to pick")
                         : market != null && structures.hasWorkshop(host) ? "§7Buy more at your §6Hub§7." : "§7More come from your §6Hub§7.");
-        inventory.setItem(QUARRIES, quarryInHand && !quiet ? MenuKit.glow(quarryTile) : quarryTile);
+        inventory.setItem(QUARRIES, quarryInHand ? MenuKit.glow(quarryTile) : quarryTile);
         inventory.setItem(DISMANTLE, tile(player, host, PlacementService.Part.DISMANTLE,
-                current == PlacementService.Part.DISMANTLE, quiet));
+                current == PlacementService.Part.DISMANTLE));
         inventory.setItem(BORDER, MenuKit.named(Material.SPYGLASS, "§eShow my land",
                 "§7Gold sparks trace where you", "§7may build, for a few seconds."));
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, host.isGuild() ? "§eBack to the guild" : "§eBack to your island"));
@@ -173,7 +172,7 @@ public final class BuildMenu implements MenuKit.Menu {
         open(player, host);
     }
 
-    private ItemStack tile(Player player, IslandHost host, PlacementService.Part part, boolean selected, boolean quiet) {
+    private ItemStack tile(Player player, IslandHost host, PlacementService.Part part, boolean selected) {
         List<String> lore = new ArrayList<>();
         lore.add("§7" + part.line());
         StructureType type = part.type();
@@ -199,7 +198,7 @@ public final class BuildMenu implements MenuKit.Menu {
         }
         lore.add(selected ? "§a◀ In your hand" : "§e▶ Click to pick");
         ItemStack item = MenuKit.named(part.icon(), (selected ? "§a§l" : "§e") + part.label(), lore);
-        return selected && !quiet ? MenuKit.glow(item) : item;
+        return selected ? MenuKit.glow(item) : item; // a state glint: the ring and its blink set the wanted part apart
     }
 
     @Override

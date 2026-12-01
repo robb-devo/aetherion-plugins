@@ -148,7 +148,9 @@ public final class IslandMenu implements MenuKit.Menu {
             case SHIP -> dock != null && dockMenu != null ? TIER : -1; // the stage tile opens the Dock
             case LAND -> land != null ? LAND : -1;
             case UPGRADE -> production != null ? PRODUCTION : -1;
-            default -> -1; // UNLOCK, TIER: only the Hub's lectern has those; the Build tile's ◆ line names it
+            // unlocks are the lectern's; the Dock's alone comes before Corin's talk, and then the bar points at him
+            case UNLOCK -> guide != null && guide.waitsForTalk(host.id()) ? GUIDE : -1;
+            default -> -1; // TIER: only the Hub's lectern has that; the Build tile's ◆ line names it
         };
         boolean quiet = want.kind() != MenuCall.Kind.NONE; // one thing glows; the page's own "next" glints rest
 

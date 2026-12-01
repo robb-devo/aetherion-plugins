@@ -6,6 +6,7 @@ import de.aetherion.guilds.island.FactoryGoals;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandGuide;
 import de.aetherion.guilds.island.IslandHost;
+import de.aetherion.guilds.logistics.LogisticsService;
 import de.aetherion.guilds.structure.PlacedStructure;
 import de.aetherion.guilds.structure.PlacementService;
 import de.aetherion.guilds.structure.PlacementService.Part;
@@ -36,15 +37,17 @@ public final class MenuCall {
 
     private final HostService hosts;
     private final StructureService structures;
+    private final LogisticsService logistics;
     private final PlacementService placement;
     private final FactoryGoals goals;
     private final DockService dock;
     private final IslandGuide guide;
 
-    public MenuCall(HostService hosts, StructureService structures, PlacementService placement, FactoryGoals goals,
-                    DockService dock, IslandGuide guide) {
+    public MenuCall(HostService hosts, StructureService structures, LogisticsService logistics,
+                    PlacementService placement, FactoryGoals goals, DockService dock, IslandGuide guide) {
         this.hosts = hosts;
         this.structures = structures;
+        this.logistics = logistics;
         this.placement = placement;
         this.goals = goals;
         this.dock = dock;
@@ -100,7 +103,10 @@ public final class MenuCall {
     private Want tour(Player player, IslandHost host, IslandGuide.Step step, String why) {
         // the lectern has always glowed the Dock unlock from the step's first moment (IslandGuide.tourUnlock)
         if (step == IslandGuide.Step.DOCK && !structures.unlocked(host, StructureType.DOCK)) {
-            return new Want(Kind.UNLOCK, StructureType.DOCK, Part.DOCK, why);
+            // before his talk the bar says "Talk to Corin": the lectern names the unlock itself
+            return new Want(Kind.UNLOCK, StructureType.DOCK, Part.DOCK, guide.waitsForTalk(host.id())
+                    ? Say.t(player, "Unlock the Dock at the Hub lectern", "Schalte das Dock am Lesepult des Hubs frei")
+                    : why);
         }
         if (guide.waitsForTalk(host.id())) {
             return talk(why); // the bar says "Talk to Corin": so does every screen
@@ -147,7 +153,10 @@ public final class MenuCall {
         };
     }
 
-    /** The first chain in tour order: a hut, the quarry from the pack, (personal) the Mill, then belts. */
+    /**
+     * The first chain in tour order, the way PlacementService.suggested goes too: hut → quarry (from the pack) →
+     * belt → (personal islands) the Mill, then belts.
+     */
     private Want firstChain(Player player, IslandHost host, String why) {
         if (structures.count(host, StructureType.STORAGE_HUT) == 0) {
             return build(Part.STORAGE_HUT, why);
@@ -155,7 +164,8 @@ public final class MenuCall {
         if (hosts.minions(host).isEmpty() && placement.quarriesIn(player) > 0) {
             return build(Part.QUARRY, why);
         }
-        if (!host.isGuild() && structures.count(host, StructureType.MILL) == 0) {
+        // the belt first, then the Mill, as the tour teaches: the belt brings the stone the Mill needs
+        if (!host.isGuild() && logistics.count(host) > 0 && structures.count(host, StructureType.MILL) == 0) {
             return part(host, StructureType.MILL, why);
         }
         return build(Part.BELT, why);
