@@ -157,14 +157,20 @@ final class StarterPreview {
         }
         ticks++;
         if (occupied) {
-            boolean heal = ticks % HEAL == 0;
+            if (ticks % HEAL == 0) {
+                for (Gate gate : gates) {
+                    if (broken(gate)) {
+                        take(gate); // now it counts as missing: several broken models rise on consecutive ticks
+                    }
+                }
+            }
             for (Gate gate : gates) {
                 Plan plan = plan(gate.starter);
                 if (plan == null) {
                     take(gate);
                     continue;
                 }
-                if (!gate.shown.isEmpty() && gate.plan == plan && !(heal && broken(gate))) {
+                if (!gate.shown.isEmpty() && gate.plan == plan) {
                     continue;
                 }
                 take(gate);
