@@ -32,6 +32,8 @@ public final class Isle {
     private final Places places;
     private final Ambient ambient;
     private final Wildlife wildlife;
+    private final QuarryCart cart;
+    private final Secrets secrets;
     private Notes notes;
     private BukkitTask slow;
     private BukkitTask fast;
@@ -51,6 +53,8 @@ public final class Isle {
         this.places = new Places(this);
         this.ambient = new Ambient(plugin, this);
         this.wildlife = new Wildlife(plugin, this);
+        this.cart = new QuarryCart(plugin, this);
+        this.secrets = new Secrets(plugin, this);
     }
 
     /** Null when the world has no {@code isle.json} (the island was not built by tools/isle). */
@@ -124,6 +128,8 @@ public final class Isle {
         }
         Bukkit.getPluginManager().registerEvents(boss, plugin);
         Bukkit.getPluginManager().registerEvents(boosters, plugin);
+        Bukkit.getPluginManager().registerEvents(cart, plugin);
+        Bukkit.getPluginManager().registerEvents(secrets, plugin);
         // one tick later: Quests registers its progress service in its own onEnable, FancyNpcs loads its bodies late
         Bukkit.getScheduler().runTask(plugin, () -> {
             notes = Notes.install(director);
@@ -131,6 +137,7 @@ public final class Isle {
                 plugin.getLogger().warning("AetherionQuests is not here: the lessons cannot see what players do.");
             }
             cast.spawnAll();
+            secrets.seed();
             for (Player player : world.getPlayers()) {
                 rules.admit(player, false);
             }
@@ -150,6 +157,7 @@ public final class Isle {
         fast = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             scenes.tick();
             boss.tick();
+            cart.tick();
         }, 20L, 1L);
         plugin.getLogger().info("Morningbell is open: " + marks.keys().size() + " named spots, world '" + world.getName() + "'.");
     }
@@ -180,6 +188,7 @@ public final class Isle {
         }
         ambient.clear();
         wildlife.clear();
+        cart.clear();
         places.unregister();
         boss.shutdown();
         scenes.shutdown();

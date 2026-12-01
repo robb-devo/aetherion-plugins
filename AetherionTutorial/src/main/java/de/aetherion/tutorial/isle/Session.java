@@ -65,8 +65,8 @@ final class Session {
     Object lessonPet;
     /** Server tick of the last time somebody called this player back (the bell first, the field, the rabbit). */
     long lastCall;
-    /** Server tick the booster page was last opened by itself. */
-    long boosterNudge;
+    /** The pet was put away for a fight (the ring, the Flat) and comes back after it. */
+    boolean petBenched;
 
     Session(UUID id) {
         this.id = id;

@@ -82,9 +82,14 @@ import java.util.regex.Pattern;
  *
  * <p>{@code hud-cards.big-stay}: a big card stays until the player sends it away (left-click or sneak) and says so
  * in its last line; it only leaves by itself after three minutes, so a forgotten card never blocks a talk for good.
- * It can only be sent away once everything on it has come in, so no click that was already on its way takes it
- * off unread. {@code hud-cards.big-stay-close: sneak} leaves the sneak key as the only way to close it: where
- * players click all the time anyway (building on an island), a click is not a decision to close a card.
+ * It can only be sent away once everything on it has come in and it has been up for a moment
+ * ({@code hud-cards.big-stay-read-ticks}, 40), so no click that was already on its way takes it off unread. A click
+ * only counts when it is a calm one: whoever is holding the button down or striking away at something (mining a
+ * block, felling a tree) is working, not closing a card, so a swing within {@code hud-cards.big-stay-calm-ticks}
+ * (20) of the swing before it is ignored (2026-12-01, a tester: "you're holding the left click button to mine,
+ * which is the same as closing the window"). {@code hud-cards.big-stay-close: sneak} leaves the sneak key as the
+ * only way to close it: where players click all the time anyway (building on an island), a click is not a decision
+ * to close a card.
  */
 public final class HudCards implements Listener {
 
@@ -193,6 +198,12 @@ public final class HudCards implements Listener {
     private boolean bigStay;
     /** Stay mode: only the sneak key closes a big card (clicks belong to whatever the player is doing). */
     private boolean staySneakOnly;
+    /** Stay mode: how long a card that has fully come in stays before anything may close it. */
+    private int stayRead;
+    /** Stay mode: a swing this soon after the swing before it is work (mining, felling), not a click on the card. */
+    private int stayCalm;
+    /** When each player last swung their arm (stay mode: tells a calm click from a held button). */
+    private final Map<UUID, Long> lastSwing = new HashMap<>();
     /** A big card that nobody sends away still leaves after this long. */
     private static final int STAY_CAP = 20 * 180;
 
@@ -323,6 +334,8 @@ public final class HudCards implements Listener {
         toastHold = (int) clamp(cfg.getInt("hud-cards.toast-hold-ticks", 56), 20, 300);
         bigStay = cfg.getBoolean("hud-cards.big-stay", false);
         staySneakOnly = bigStay && "sneak".equalsIgnoreCase(cfg.getString("hud-cards.big-stay-close", "both"));
+        stayRead = (int) clamp(cfg.getInt("hud-cards.big-stay-read-ticks", 40), 6, 200);
+        stayCalm = (int) clamp(cfg.getInt("hud-cards.big-stay-calm-ticks", 20), 0, 100);
         plugin.getLogger().info("Screen cards " + (enabled ? "on" : "off")
                 + (bigStay ? ", big cards stay until closed" + (staySneakOnly ? " (sneak)" : "") : "") + ".");
     }
@@ -471,8 +484,9 @@ public final class HudCards implements Listener {
         if (sh == null || sh.card.kind() != Kind.BIG || sh.closeAt >= 0) {
             return false;
         }
-        // a staying card has to be read first: it goes only once everything on it has come in
-        long open = bigStay ? sh.revealEnd + 6L : 12L;
+        // a staying card has to be read first: it goes only once everything on it has come in and has been
+        // looked at for a moment
+        long open = bigStay ? sh.revealEnd + stayRead : 12L;
         if (tick - sh.born < open) {
             return false;
         }
@@ -1541,8 +1555,16 @@ public final class HudCards implements Listener {
         if (event.getAnimationType() != PlayerAnimationType.ARM_SWING) {
             return;
         }
+        UUID id = event.getPlayer().getUniqueId();
+        if (bigStay) {
+            // a held button (mining) and a run of strokes (felling) swing again and again: only a calm click closes
+            Long before = lastSwing.put(id, tick);
+            if (before != null && tick - before < stayCalm) {
+                return;
+            }
+        }
         if (dismiss(event.getPlayer())) {
-            clickUsed.put(event.getPlayer().getUniqueId(), tick);
+            clickUsed.put(id, tick);
         }
     }
 
@@ -1564,6 +1586,7 @@ public final class HudCards implements Listener {
         queues.remove(id);
         motion.remove(id);
         clickUsed.remove(id);
+        lastSwing.remove(id);
     }
 
     /** Another world: the pieces stay behind, so this card ends at once (its chat line still comes). */

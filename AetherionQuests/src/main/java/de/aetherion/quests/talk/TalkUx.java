@@ -134,6 +134,8 @@ public final class TalkUx implements Listener {
     private boolean paged;
     private int lastLineTicks;
     private int logMinLines;
+    /** Paged: a page that has just typed out cannot be clicked away before it was up for this long (plus its length). */
+    private int minReadTicks;
     /** Clicks-to-continue per player this uptime: the "click to continue" hint stops after a few. */
     private final Map<UUID, Integer> advances = new HashMap<>();
     /** Recent conversations per player (oldest first), for the log book. Memory only. */
@@ -283,6 +285,7 @@ public final class TalkUx implements Listener {
         paged = cfg.getBoolean("paged-talk.enabled", false);
         lastLineTicks = Math.max(60, cfg.getInt("paged-talk.last-line-seconds", 8) * 20);
         logMinLines = Math.max(1, cfg.getInt("paged-talk.log-min-lines", 2));
+        minReadTicks = Math.max(0, Math.min(60, cfg.getInt("paged-talk.min-read-ticks", 12)));
         plugin.getLogger().info("Talk UX: paged talk " + (paged ? "on" : "off") + ".");
         de.aetherion.quests.dialog.DialogPace.configure(
                 cfg.getDouble("talk-ux.chars-per-tick", 2.2),
@@ -545,8 +548,9 @@ public final class TalkUx implements Listener {
     private void showPage(Player player, Session s, String rows) {
         String[] all = rows.split("\n", -1);
         if (all.length > PAGE_ROWS) {
-            s.current = String.join("\n", java.util.Arrays.copyOfRange(all, 0, PAGE_ROWS));
-            s.pageRest = String.join("\n", java.util.Arrays.copyOfRange(all, PAGE_ROWS, all.length));
+            String[] cut = cutPage(all);
+            s.current = cut[0];
+            s.pageRest = cut[1];
         } else {
             s.current = rows;
             s.pageRest = null;
@@ -562,6 +566,69 @@ public final class TalkUx implements Listener {
         if (s.paged) {
             fitBubbleHit(player, s);
         }
+    }
+
+    /**
+     * Where a text of more than {@link #PAGE_ROWS} rows turns its page: after as many whole sentences as fit, so a
+     * page ends where a thought ends and no stray word is left over for a page of its own ("...as your skills level"
+     * / "up."). A sentence that is longer than a page is cut at a clause, or else by rows without a short last row.
+     *
+     * @return {this page's rows, the rows that wait}
+     */
+    static String[] cutPage(String[] all) {
+        String flat = String.join(" ", all);
+        int width = de.aetherion.quests.dialog.DialogPace.WRAP_PX;
+        for (String marks : new String[] {".!?\u2026", ":;", ","}) {
+            String page = null;
+            int cut = -1;
+            for (int i = 0; i < flat.length() - 2; i++) {
+                if (marks.indexOf(flat.charAt(i)) < 0 || flat.charAt(i + 1) != ' ') {
+                    continue;
+                }
+                String head = TalkText.wrap(flat.substring(0, i + 1), width);
+                if (head.split("\n", -1).length > PAGE_ROWS) {
+                    break;
+                }
+                // a clause cut must leave a real page on both sides
+                if (marks.charAt(0) != '.' && TalkText.visibleLength(head) < 40) {
+                    continue;
+                }
+                page = head;
+                cut = i + 2;
+            }
+            if (page != null && TalkText.visibleLength(flat.substring(cut)) > 0) {
+                return new String[] {page, TalkText.wrap(runningCodes(flat.substring(0, cut)) + flat.substring(cut), width)};
+            }
+        }
+        int take = PAGE_ROWS;
+        if (all.length == PAGE_ROWS + 1 && TalkText.visibleLength(all[PAGE_ROWS]) < 14) {
+            take = PAGE_ROWS - 1;
+        }
+        return new String[] {String.join("\n", java.util.Arrays.copyOfRange(all, 0, take)),
+                String.join("\n", java.util.Arrays.copyOfRange(all, take, all.length))};
+    }
+
+    /** The colour (and the formats set after it) still running at the end of {@code legacy}. */
+    private static String runningCodes(String legacy) {
+        String colour = "";
+        StringBuilder formats = new StringBuilder();
+        for (int i = 0; i < legacy.length() - 1; i++) {
+            if (legacy.charAt(i) != '\u00a7') {
+                continue;
+            }
+            char code = Character.toLowerCase(legacy.charAt(i + 1));
+            if (code == 'r') {
+                colour = "";
+                formats.setLength(0);
+            } else if ((code >= '0' && code <= '9') || (code >= 'a' && code <= 'f')) {
+                colour = "\u00a7" + code;
+                formats.setLength(0);
+            } else if (code >= 'k' && code <= 'o') {
+                formats.append('\u00a7').append(code);
+            }
+            i++;
+        }
+        return colour + formats;
     }
 
     /** The current line goes on with its next page. */
@@ -1384,6 +1451,11 @@ public final class TalkUx implements Listener {
             s.typedAt = tick;
             renderBubble(s, false);
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 0.16f, 1.75f);
+            return true;
+        }
+        if (s.paged && s.typedAt >= 0 && tick - s.typedAt < Math.min(34L, minReadTicks + s.total / 5L)) {
+            // the page has only just come in: a second click on the heels of the first does not turn it unread
+            // (2026-12-01, a tester never saw a teacher's page: "maybe i clicked too fast?")
             return true;
         }
         if (s.pageRest != null) {

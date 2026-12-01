@@ -16,7 +16,8 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * The animals of the island: sheep in Wren's fold, hens in the yard of Downs Farm, a cat by the well. They are
+ * The animals of the island: sheep in Wren's fold, cows in the paddock and hens in the yard of Downs Farm, a cat by
+ * the well. They are
  * scenery. Nothing spawns on Morningbell by itself (the lessons must never be interrupted by a zombie), so these
  * few are put there, cannot be hurt, and are put back when the server has cleared them with their chunk.
  */
@@ -28,7 +29,8 @@ final class Ambient {
     }
 
     private static final List<Herd> HERDS = List.of(
-            new Herd("sheep_fold", EntityType.SHEEP, 4, 1.6, 0.0),
+            new Herd("sheep_fold", EntityType.SHEEP, 5, 2.2, 0.0),
+            new Herd("farm_pen", EntityType.COW, 2, 1.6, 0.0),
             new Herd("farm_yard", EntityType.CHICKEN, 4, 2.5, 7.0),
             new Herd("well", EntityType.CAT, 1, 1.5, 6.0));
 

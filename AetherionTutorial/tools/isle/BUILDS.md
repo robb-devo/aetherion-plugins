@@ -56,3 +56,7 @@ read as the work of the same masons and carpenters:
 - the timber bridges: the Fall Bridge right above the lip of the fall and the footbridge on the lane to the farms
   (`bridges.Timber`);
 - the Overlook on its spur of rock beside the fall and the stone stair down to the quarry (`site_falls.py`).
+- the lamp posts along the lesson way (a stone foot, a spruce post and arm, a hanging lantern: `decor.lamp`, since
+  2026-12-01 instead of the network's Harbour Lamp prop);
+- Wren's fold on the Tower Meadow with the shepherd's camp (`site_fold.py`), the quarry's cart track and tip
+  (`site_quarry._track`), and the six hidden places of the island's chests (`site_secrets.py`).

@@ -1,7 +1,9 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
+Newest section: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
+Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
 whole isle is live on mmo-t since 2026-12-01 01:07 CET). Before it: **NPC name badges and the talk field** (2026-11-30: every quest NPC and the Morningbell cast wear
 one badge right over the head, the quest coin is pinned to it, and the talk field grows out of it, three rows a
@@ -1738,3 +1740,40 @@ points to the bell tower instead of the red tower).
   first part. Hashes and backup in the live entry above.
 - Not done: bunting, a clothesline and minecarts in the village and quarry. Plain blocks do not look right for them;
   they would need new prop models.
+
+## Morningbell round 3: calmer lessons, a real drill, the isle's own lamps and secrets (2026-12-01, PC session)
+
+Robb's list after the look rounds (thread "Polish the Morningbell tutorial island"), plus what a tester's visit on
+11-30 showed (Zinogre: cards vanish while mining, talk pages clicked away unread, iron mined on the isle and the
+mainland's horse three minutes after landing). Branch `claude/morningbell-round3`.
+- Quests (network-wide jar): a staying big card (`hud-cards.big-stay`, only mmo-t uses it) closes only on a calm
+  click or sneak, never on a held or repeated swing (`big-stay-calm-ticks` 20), and not before it was up for two
+  seconds (`big-stay-read-ticks` 40). Paged talk: a page ends at a sentence end where one fits (no stray "up." page;
+  `TalkUx.cutPage`), and a page that has just typed out cannot be clicked away in its first moment
+  (`paged-talk.min-read-ticks` 12 + its length / 5, at most 34 ticks).
+- Items (network-wide jar): `CombatSystem.drillGolem(player, at, mode)` / `drillMode`: the training golem can stand on
+  a given spot and do one thing only (`idle`, `jab`, `slam`); a dash is reported to a running drill
+  (`COMBAT_DASH`). Without a mode everything is as before.
+- Tutorial: every teacher says one thought per page (EN + DE). Steps: `CRAFT_BOOSTER` (the first booster is pressed
+  at Ansel's bench from nine oak logs: Burr's bundle tops the logs up to nine; Ansel's twelve-kinds page is now a
+  shelf to look at), `OPEN_LEX` (Wren shows the Aetherlex; the house rules see its page open), Hilde's drill in four
+  steps in the middle of the ring: three full swings at a golem that stands still, two parries (only jabs), two
+  rolls (only slams), a dash, with stamina explained and the move under the crosshair (HudFocus). Old Clanger: the
+  move to make (and NOW when the mark turns white, "hit him" while he is open) under the crosshair the whole fight,
+  no jump in the claw's third, the player's own key bindings in every prompt (`Txt.keys`, tokens `{swap}`
+  `{sneak}` `{jump}` `{sprint}`). The pet sits fights out (ring and Flat). Ore other than stone and coal stays in
+  the wall for lesson players (`IsleRules.onLessonOre`, priority HIGH: after Mining's own LOW handler, which lifts
+  earlier cancels). One log line per finished step: `[Morningbell] <name>: <STEP> <seconds> s, next <STEP>`.
+- World (`tools/isle`): lamps are block posts (stone foot, spruce post and arm, a real hanging lantern;
+  `decor.lamp`), no longer the small Harbour Lamp prop (`decor.json` keeps 16 props: stalls, benches, telescope).
+  Wren and her fold moved to the Tower Meadow under the Old Watch (`site_fold.py`, 66 blocks from Hob; the trail
+  goes Hob, back through the village, up to the fold, on to Hilde; the farm's paddock keeps two cows). The quarry
+  track runs from the coal face to a tip with a coal stage, and a real cart rolls it there and back, loaded one way
+  (`QuarryCart`, marks `cart_a` / `cart_b`). Six hidden chests (`site_secrets.py`: a cave beside the waterfall, the
+  top of the Old Watch, the wreck's lee, the castaway islet, the quarry's west bench, a ring of stones in the north
+  wood): marks `secret_*`, the plugin seeds an exploration chest on each (Quests `ExploreChestService.seed`), counts
+  the finds ("2 of 6", tutorial file flags `secret:<name>`) and pays 150 coins for all six.
+- Tests (staging `/root/tut-stage`, scripts in `aetherion-ops/tut-stage/round3/`): `round3.js` plays booster,
+  anvil, Aetherlex, the four drills and Old Clanger with real inputs (all green: drills 78 s / 15 s / 18 s / 3 s for
+  a bot, boss 96 s); `round3b.js` plays Wren at the new fold, the iron that stays in the wall, a hidden chest
+  (green; the bot's own view shows the cancelled ore as air, the server keeps it).
