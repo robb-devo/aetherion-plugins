@@ -555,12 +555,6 @@ final class IsleRules implements Listener {
         }
         Block block = event.getBlock();
         Material type = block.getType();
-        if (LESSON_ORE.contains(type) && !isle.director().free(player)) {
-            event.setCancelled(true);
-            Txt.actionBar(player, Txt.t(player, "§7Grett§8: §fThat vein stays in the wall. Iron is the mainland's work.",
-                    "§7Grett§8: §fDie Ader bleibt in der Wand. Eisen ist Arbeit fürs Festland."));
-            return;
-        }
         if (QUARRY.contains(type) || trunk(type)) {
             // Mining and Foraging own these: what breaks, what it pays, when it grows back
             return;
@@ -574,6 +568,24 @@ final class IsleRules implements Listener {
             Txt.actionBar(player, no);
         }
         event.setCancelled(true);
+    }
+
+    /**
+     * Ore that is the mainland's work stays in the wall for a lesson player (see {@link #LESSON_ORE}). After Mining's
+     * own handler, which lets every ore break in every world (it lifts any earlier cancel at LOW): so this one comes
+     * later and is not lifted again, and Mining's seal (MONITOR, ignoreCancelled) then leaves the block alone.
+     */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onLessonOre(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        if (player.getWorld() != isle.world() || player.getGameMode() == GameMode.CREATIVE
+                || !LESSON_ORE.contains(event.getBlock().getType()) || isle.director().free(player)) {
+            return;
+        }
+        event.setCancelled(true);
+        event.setDropItems(false);
+        Txt.actionBar(player, Txt.t(player, "§7Grett§8: §fThat vein stays in the wall. Iron is the mainland's work.",
+                "§7Grett§8: §fDie Ader bleibt in der Wand. Eisen ist Arbeit fürs Festland."));
     }
 
     /** Why this player may not cut this wheat right now (null = they may). */
