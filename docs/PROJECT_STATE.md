@@ -1803,6 +1803,48 @@ mainland's horse three minutes after landing). Branch `claude/morningbell-round3
   a bot, boss 96 s); `round3b.js` plays Wren at the new fold, the iron that stays in the wall, a hidden chest
   (green; the bot's own view shows the cancelled ore as air, the server keeps it).
 
+## Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays (2026-12-01, PC session)
+
+Robb after round 3 (12-01 03:37): lamps as custom prop models, not blocks; a prop cart and track for the mine, ideally
+with a miner at work (maybe a small side quest); buildings at a top server's level, nothing that reads as generated;
+props that look great and cost little; a few more wild pets; the pet lesson says the Aetherlex pays off, maybe
+spheres every few catches. Branch `claude/morningbell-round4`.
+- Pack: world props (`AetherionItems/tools/gen_world_props.py`, `minecraft:turtle_scute` 8401..8440, models and
+  textures under `item/world`, copied by `build_served_pack.py`): street lamp, twin lamp, wall lantern, low stone
+  lantern, quay lamp on a mooring pile, post-top lantern (all with their lanterns' centres in `world_props.json`, so
+  the generator puts a light block there), rail, buffer, mine cart and its load, coal bunker, tool rack, stone
+  pallet, wheelbarrow, finger post with picture boards (bell, harbour, quarry, forge, village, farm, fold, watch,
+  light, flat, camp: vanilla item icons), rowboat, fish rack, creels, sacks, weapon rack. Element rotations only in
+  22.5-degree steps; a prop's own yaw is free (curved track = straight pieces turned a few degrees each).
+- World (`tools/isle`): `decor.put` / `lamp` / `lamp_wall` / `signpost`; every lamp is a prop with a light block and a
+  chain hidden in its post (a thin thing to bump into): 41 street lamps, a wall lantern by 11 front doors
+  (`houses.dress_front`), post-top lanterns on the arch bridges and the pier's piles. The quarry: an adit (timber
+  sets, a portal with a little roof) at the end of the seam's notch, the track as props on one smooth line from the
+  face to a buffer and the coal bunker (`isle.json` "lines": {"cart": [...]}, read by `Marks.line`), tool rack,
+  stone pallets, wheelbarrow; the coal lesson's mark moved off the line (`coal_seam` at the west stretch of the
+  seam). `site_props.py` (after the plants): six finger posts at the forks, rowboats (one on the beach, two on the
+  water), fish racks, creels, sacks at the mill, market and farm. The wreck in tarred dark planks with pale frames
+  and deck (it read as a heap), the Flat's clay only as a rim round the pools, the sparring ring of packed mud
+  (dirt paths sank into a pattern of pits), weapon racks at the Old Watch. Six more wild pet spots (cat, pigeon,
+  deer, hawk, turtle, a rabbit): thirteen kinds on the island. `decor.json`: 145 props.
+- Tutorial: `QuarryWorks` (replaces `QuarryCart`): Dobb (cast member `dobb`, own skin from Grett's, signed on
+  staging, in `skins-signed.yml` once the live server signs it) hacks at the face in the adit, heaps the load into
+  his tub, pushes it along the line, tips it into the bunker and pulls the empty tub back by its bar; the tub and
+  load are item displays moved every other tick with teleport interpolation, tipping is a transformation about the
+  front axle. Every third loop (`isle.dobb-stick-every`) with somebody near, the tub sticks at the bend and Dobb
+  calls for a shove; a right click on the tub (an Interaction box) rolls it on and pays `isle.dobb-thanks-coins`
+  (25) once (tutorial file flag `dobb:shove`, visitors once per server run). Nothing exists unless somebody is
+  within 64 blocks. Wren: filling the Aetherlex pays, thirteen kinds live on the island.
+- AetherMobs (network-wide jar): every third new Aetherlex entry pays `aetherlex.milestone-spheres` (2) Common Catch
+  Spheres (`aetherlex.milestone-every` 3), every tenth a Rare one on top; a bar under the crosshair says how far
+  the next reward is, the Aetherlex tab has the same line; `/pet lexreward` (dev) runs the reward for tests. A
+  failing reward never undoes the catch.
+- Tests (staging `/root/tut-stage`, `bot/round4.js`, scripts in `aetherion-ops/tut-stage/round4/`): props listed
+  (129 world props) and shown (41 displays round the quarry), the Aetherlex reward fills the bag, the shove pays 25
+  coins once, the new wild pets live; `round3.js` / `round3b.js` still green. A bot's click on an Interaction
+  must send interact-at before interact (Grim's PacketOrderC, watch-only, swallows the bare one); a real client
+  does that by itself.
+
 ## Hub polish: a smooth sky and a guided first minute (2026-12-01, cloud session)
 
 Robb's ask: the hub should feel like no other hub, newcomers really well guided, the ship and above all the dragon
