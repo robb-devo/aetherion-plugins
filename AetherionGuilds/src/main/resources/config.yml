@@ -50,6 +50,7 @@ guide:
   skin: aetherion:isle_hand       # his own painted cast skin (aetherion:<cast id>), or a player account's name
   free-belt-tiles: 16             # the first belt the guide hands out: these tiles cost nothing
   factory-belt-tiles: 24          # act two (the Mill): free belt tiles topped up for its belts
+  suggest-spots: true             # faint frames on the ground for the first production line (a suggestion, never enforced)
 # The isle's quiet sound bed (wind, gulls, a hum near running machines), only for players on an island.
 ambience:
   enabled: true

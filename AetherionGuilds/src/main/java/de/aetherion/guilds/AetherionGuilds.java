@@ -10,6 +10,7 @@ import de.aetherion.guilds.island.IslandGuide;
 import de.aetherion.guilds.island.IslandHost;
 import de.aetherion.guilds.island.LandService;
 import de.aetherion.guilds.island.UnlockService;
+import de.aetherion.guilds.island.YardPlan;
 import de.aetherion.guilds.listener.GuildListener;
 import de.aetherion.guilds.listener.HighlightListener;
 import de.aetherion.guilds.logistics.LogisticsService;
@@ -85,6 +86,7 @@ public final class AetherionGuilds extends JavaPlugin {
     // final knackpunkt pass: real void, the isle hand, the island bar
     private VoidScrubber voidScrubber;
     private IslandGuide guide;
+    private YardPlan yardPlan;
     private IslandBar islandBar;
     private de.aetherion.guilds.island.FactoryGoals goals;
     private de.aetherion.guilds.island.IslandFiles islandFiles;
@@ -268,6 +270,10 @@ public final class AetherionGuilds extends JavaPlugin {
         structures.attachFreeFirst(guide::freeFirst);
         guide.attachUnlocker(progress::unlock);
         placement.attachBoardHint(guide::boardHint);
+        // the tour's suggested spots: a faint frame for the part in hand, worked out again when a part comes or goes
+        yardPlan = new YardPlan(this, hosts, structures, logistics, placement, guide);
+        placement.attachSuggest(yardPlan::spot);
+        structures.onChange(yardPlan::invalidate);
         goals.attachTitleOwner(guide::ownsTitle);
         guide.register();
         guide.attachDock(dock, dockMenu::open);
@@ -710,6 +716,11 @@ public final class AetherionGuilds extends JavaPlugin {
 
     public Highlight getHighlight() {
         return highlight;
+    }
+
+    /** The tour's suggested spots for the first production line (null before the plugin is enabled). */
+    public YardPlan getYardPlan() {
+        return yardPlan;
     }
 
     public Guild guildAt(Location location) {
