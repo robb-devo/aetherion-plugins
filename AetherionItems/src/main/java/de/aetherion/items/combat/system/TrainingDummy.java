@@ -110,6 +110,46 @@ final class TrainingDummy {
         return false;
     }
 
+    /** A lesson's golem on a spot of its own, turned toward the owner. False when the spawn was refused. */
+    boolean spawnAt(Player owner, Location at) {
+        clear(owner);
+        if (!canSpawn() || at == null || at.getWorld() != owner.getWorld()) {
+            return false;
+        }
+        Location spot = at.clone();
+        Location you = owner.getLocation();
+        spot.setYaw((float) Math.toDegrees(Math.atan2(-(you.getX() - spot.getX()), you.getZ() - spot.getZ())));
+        spot.setPitch(0.0f);
+        return stand(owner, spot);
+    }
+
+    /**
+     * What the owner's golem does from now on: "idle" (nothing), "jab" or "slam" (only that), else the configured
+     * pattern. A strike that is winding up right now is dropped. False when they have no golem.
+     */
+    boolean mode(Player owner, String mode) {
+        String only = mode == null ? null : mode.toLowerCase(Locale.ROOT);
+        if (only != null && !only.equals("idle") && !only.equals("jab") && !only.equals("slam")) {
+            only = null;
+        }
+        boolean any = false;
+        long tick = Bukkit.getCurrentTick();
+        for (Dummy dummy : dummies.values()) {
+            if (!dummy.owner.equals(owner.getUniqueId())) {
+                continue;
+            }
+            any = true;
+            if (java.util.Objects.equals(dummy.only, only)) {
+                continue;
+            }
+            dummy.only = only;
+            dummy.move = null;
+            dummy.clearMarker();
+            dummy.nextAt = tick + 40;
+        }
+        return any;
+    }
+
     /** True while the owner's golem stands within {@code range} blocks of them. */
     boolean hasNear(Player owner, double range) {
         for (Dummy dummy : dummies.values()) {
@@ -135,6 +175,10 @@ final class TrainingDummy {
         Location at = owner.getLocation().add(facing.clone().multiply(room));
         at.setYaw((float) Math.toDegrees(Math.atan2(facing.getX(), -facing.getZ())));
         at.setPitch(0.0f);
+        return stand(owner, at);
+    }
+
+    private boolean stand(Player owner, Location at) {
         String name = CombatSystem.t(owner, "Training Golem", "Übungsgolem");
         IronGolem golem = owner.getWorld().spawn(at, IronGolem.class, spawned -> {
             spawned.setAI(false);
@@ -261,7 +305,10 @@ final class TrainingDummy {
                 continue;
             }
             if (dummy.move == null) {
-                if (focus == null || horizontal(golem, focus) > cfg.dummyReach + 3.0) {
+                if ("idle".equals(dummy.only)) {
+                    // a lesson about hitting: it only stands there
+                    dummy.nextAt = tick + 20;
+                } else if (focus == null || horizontal(golem, focus) > cfg.dummyReach + 3.0) {
                     dummy.nextAt = Math.max(dummy.nextAt, tick + 10);
                 } else if (tick >= dummy.nextAt) {
                     windup(dummy, cfg, tick);
@@ -280,7 +327,7 @@ final class TrainingDummy {
 
     private void windup(Dummy dummy, CombatConfig cfg, long tick) {
         List<String> pattern = cfg.dummyPattern;
-        String raw = pattern.get(dummy.step % pattern.size());
+        String raw = dummy.only != null ? dummy.only : pattern.get(dummy.step % pattern.size());
         dummy.step++;
         dummy.move = "slam".equals(raw) ? Move.SLAM : Move.JAB;
         dummy.windupTicks = "slam".equals(raw) ? cfg.dummySlamWindup : cfg.dummyWindup;
@@ -630,6 +677,8 @@ final class TrainingDummy {
         final ArrayDeque<Long> hitTicks = new ArrayDeque<>();
         final ArrayDeque<Double> hitAmounts = new ArrayDeque<>();
         int step;
+        /** A lesson's golem does one thing only: "idle", "jab", "slam"; null = the configured pattern. */
+        String only;
         long nextAt;
         long strikeAt;
         long staggerUntil;

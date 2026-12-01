@@ -157,6 +157,7 @@ public final class CombatSystem {
     static final String DRILL_PARRY = "COMBAT_PARRY";
     static final String DRILL_DODGE = "COMBAT_DODGE";
     static final String DRILL_FINISHER = "COMBAT_FINISHER";
+    static final String DRILL_DASH = "COMBAT_DASH";
 
     /** True while the kit runs ({@code enabled} in combat-system.yml). Quests falls back to its gear check otherwise. */
     public static boolean running() {
@@ -171,6 +172,30 @@ public final class CombatSystem {
     public static boolean drillGolem(Player player) {
         CombatSystem system = instance;
         return system != null && player != null && player.isOnline() && system.dummies.spawnNear(player);
+    }
+
+    /**
+     * The training golem for a lesson that takes one thing at a time (the tutorial isle, 2026-12-01): it stands at
+     * {@code at} (null = beside the player, as in {@link #drillGolem(Player)}) and does only what {@code mode} says:
+     * {@code "idle"} = it stands still and takes hits, {@code "jab"} = only the jab that is parried, {@code "slam"} =
+     * only the slam that is rolled through, anything else = the pattern from combat-system.yml.
+     */
+    public static boolean drillGolem(Player player, org.bukkit.Location at, String mode) {
+        CombatSystem system = instance;
+        if (system == null || player == null || !player.isOnline()) {
+            return false;
+        }
+        boolean up = at == null ? system.dummies.spawnNear(player) : system.dummies.spawnAt(player, at);
+        if (up) {
+            system.dummies.mode(player, mode);
+        }
+        return up;
+    }
+
+    /** What this player's standing training golem does from now on (see {@link #drillGolem(Player, org.bukkit.Location, String)}). */
+    public static boolean drillMode(Player player, String mode) {
+        CombatSystem system = instance;
+        return system != null && player != null && system.dummies.mode(player, mode);
     }
 
     /** True while this player's training golem stands within {@code range} blocks of them. */

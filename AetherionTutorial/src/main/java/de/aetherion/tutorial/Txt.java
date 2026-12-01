@@ -4,6 +4,7 @@ import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Location;
@@ -34,6 +35,43 @@ public final class Txt {
 
     public static Component legacy(String text) {
         return LEGACY.deserialize(text == null ? "" : text);
+    }
+
+    /**
+     * Key tokens in a text: {@code {swap}} (swap hands, the parry), {@code {sneak}}, {@code {jump}}, {@code {sprint}}.
+     * Where a text is a component (the bar at the top, the chat) the client fills in the player's own binding
+     * ({@link #keys}); where it is plain text (a card, the Journal) the key's name with the default key stands
+     * there ({@link #plainKeys}).
+     */
+    private static final String[][] KEYS = {
+            // token, the client's binding, English, German
+            {"{swap}", "key.swapOffhand", "F", "F"},
+            {"{sneak}", "key.sneak", "Sneak (Shift)", "Schleichen (Umschalt)"},
+            {"{jump}", "key.jump", "Jump (Space)", "Springen (Leertaste)"},
+            {"{sprint}", "key.sprint", "Sprint (Ctrl)", "Sprinten (Strg)"},
+    };
+
+    /** The key tokens of {@code text} as the player's own bindings (the client shows the key they really use). */
+    public static Component keys(Component text) {
+        Component out = text;
+        for (String[] key : KEYS) {
+            out = out.replaceText(TextReplacementConfig.builder().matchLiteral(key[0])
+                    .replacement(Component.keybind(key[1])).build());
+        }
+        return out;
+    }
+
+    /** The key tokens of {@code text} in words, with the default key. */
+    public static String plainKeys(Player player, String text) {
+        if (text == null || text.indexOf('{') < 0) {
+            return text;
+        }
+        boolean de = german(player);
+        String out = text;
+        for (String[] key : KEYS) {
+            out = out.replace(key[0], de ? key[3] : key[2]);
+        }
+        return out;
     }
 
     public static void actionBar(Player player, String text) {

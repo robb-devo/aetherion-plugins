@@ -13,7 +13,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -26,13 +25,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Ansel's gift: ONE booster. All twelve kinds lie on the page with a line each on what they do and which piece of
- * the newcomer's gear takes them; the newcomer picks the one they want and that one is theirs (Robb, 2026-11-28:
- * one of all, not all of them). A first decision about a build, made with the explanation in front of them, and
- * the anvil lesson right after puts it to use.
+ * Ansel's shelf: all twelve kinds of booster, each with a line on what it does, what it is pressed from and which
+ * piece of the newcomer's gear would take it. It is there to look at. The newcomer's own first booster is the one
+ * they press themselves at Ansel's workbench (nine oak logs: Robb, 2026-12-01, "evt stellt man auf mmo-t sogar
+ * seinen ersten booster her, damit man das besser checkt"); this page answers "and what else is there?".
  *
- * <p>A kind that fits nothing the player carries yet (the hoe's booster, before there is a hoe) is shown and
- * explained but cannot be picked: whatever is picked here can go into gear at the anvil a moment later.
+ * <p>(Until 2026-12-01 this page handed out one booster of the newcomer's choice.)
  */
 final class BoosterGift implements Listener {
 
@@ -41,10 +39,6 @@ final class BoosterGift implements Listener {
 
     private static final class Holder implements InventoryHolder {
         private Inventory inventory;
-        private boolean picked;
-        private final ItemStack[] real = new ItemStack[54];
-        private final String[] fit = new String[54];
-        private final boolean[] shown = new boolean[54];
 
         @Override
         public Inventory getInventory() {
@@ -60,7 +54,7 @@ final class BoosterGift implements Listener {
         this.isle = isle;
     }
 
-    /** Opens the page. Nothing is handed over until a booster is clicked. False when there is nothing to pick. */
+    /** Opens the shelf. False when there is nothing to show (no Items on this server). */
     boolean open(Player player) {
         List<ItemStack> boosters = all();
         if (boosters.isEmpty()) {
@@ -68,10 +62,9 @@ final class BoosterGift implements Listener {
         }
         Holder holder = new Holder();
         Inventory inventory = Bukkit.createInventory(holder, 45, Component.text(
-                Txt.t(player, "Pick one booster", "Wähle einen Booster")));
+                Txt.t(player, "Ansel's boosters", "Ansels Booster")));
         holder.inventory = inventory;
         de.aetherion.items.model.BoosterType[] types = de.aetherion.items.model.BoosterType.values();
-        boolean any = false;
         for (int i = 0; i < types.length && i < SLOTS.length && i < boosters.size(); i++) {
             List<String> fits = fits(player, types[i]);
             ItemStack shown = boosters.get(i).clone();
@@ -80,32 +73,20 @@ final class BoosterGift implements Listener {
                 List<Component> lore = new ArrayList<>();
                 lore.add(Txt.legacy(what(player, types[i])));
                 lore.add(Component.empty());
+                lore.add(Txt.legacy(Txt.t(player, "§7Pressed from: §fnine ", "§7Gepresst aus: §fneun ") + from(player, types[i])));
                 if (fits.isEmpty()) {
                     lore.add(Txt.legacy(Txt.t(player, "§8Nothing you carry takes this one yet.",
                             "§8Noch passt er in nichts, was du dabeihast.")));
-                    lore.add(Txt.legacy(Txt.t(player, "§8You meet it again on the mainland.",
-                            "§8Auf dem Festland begegnet er dir wieder.")));
                 } else {
                     lore.add(Txt.legacy(Txt.t(player, "§7Fits: §f", "§7Passt in: §f") + String.join("§7, §f", fits)));
-                    lore.add(Txt.legacy(Txt.t(player, "§e▶ Click: this one is yours", "§e▶ Klick: Dieser gehört dir")));
-                    lore.add(Txt.legacy(Txt.t(player, "§8You pick one. More come on the mainland.",
-                            "§8Du wählst einen. Auf dem Festland gibt es mehr.")));
                 }
+                lore.add(Component.empty());
+                lore.add(Txt.legacy(Txt.t(player, "§8Any workbench presses it: all nine fields.",
+                        "§8Jede Werkbank presst ihn: alle neun Felder.")));
                 meta.lore(lore);
                 shown.setItemMeta(meta);
             }
             inventory.setItem(SLOTS[i], shown);
-            holder.shown[SLOTS[i]] = true;
-            if (!fits.isEmpty()) {
-                holder.real[SLOTS[i]] = boosters.get(i);
-                // every piece it fits: the player chooses which one gets it (Robb: it is not only for the axe)
-                holder.fit[SLOTS[i]] = String.join(", ", fits);
-                any = true;
-            }
-        }
-        if (!any) {
-            // nothing on the player takes a booster (staff with empty pockets): hand one over, nobody is stuck
-            return false;
         }
         try {
             ChromePage.open(player, inventory, ChromePage.Theme.FORGE);
@@ -116,7 +97,7 @@ final class BoosterGift implements Listener {
         return true;
     }
 
-    /** The short way (a returning player), staff jumps, a page that could not open: one plain booster. */
+    /** The short way (a returning player) and staff jumps: one plain booster. */
     void give(Player player) {
         List<ItemStack> boosters = all();
         if (!boosters.isEmpty()) {
@@ -153,10 +134,6 @@ final class BoosterGift implements Listener {
                 }
                 boolean takes = type.isCore() ? profile.allowsCoreBoosters() : profile.allowsSpecialBooster(type);
                 if (!takes) {
-                    continue;
-                }
-                de.aetherion.items.model.ItemStats stats = manager.getItemStats(stack);
-                if (stats != null && stats.getTotalBoosters() >= stats.boosterCapacity()) {
                     continue;
                 }
                 names.add(name(stack));
@@ -202,6 +179,24 @@ final class BoosterGift implements Listener {
         };
     }
 
+    /** What nine of make this kind (the plural, as it follows "nine"). */
+    private static String from(Player player, de.aetherion.items.model.BoosterType type) {
+        return switch (type) {
+            case COAL -> Txt.t(player, "blocks of coal", "Kohleblöcken");
+            case IRON -> Txt.t(player, "blocks of iron", "Eisenblöcken");
+            case GOLD -> Txt.t(player, "blocks of gold", "Goldblöcken");
+            case DIAMOND -> Txt.t(player, "blocks of diamond", "Diamantblöcken");
+            case EMERALD -> Txt.t(player, "blocks of emerald", "Smaragdblöcken");
+            case REDSTONE -> Txt.t(player, "blocks of redstone", "Redstoneblöcken");
+            case LAPIS -> Txt.t(player, "blocks of lapis", "Lapisblöcken");
+            case GLOWSTONE -> Txt.t(player, "glowstone", "Glowstone");
+            case WHEAT -> Txt.t(player, "hay bales", "Heuballen");
+            case CARROT -> Txt.t(player, "carrots (see the Recipe Book)", "Karotten (siehe Rezeptbuch)");
+            case OAK -> Txt.t(player, "oak logs", "Eichenstämmen");
+            case BIRCH -> Txt.t(player, "birch logs", "Birkenstämmen");
+        };
+    }
+
     private static List<ItemStack> all() {
         List<ItemStack> out = new ArrayList<>();
         try {
@@ -225,38 +220,17 @@ final class BoosterGift implements Listener {
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        if (!(event.getView().getTopInventory().getHolder(false) instanceof Holder holder)) {
+        if (!(event.getView().getTopInventory().getHolder(false) instanceof Holder)) {
             return;
         }
+        // a shelf to look at: nothing leaves it
         event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player player) || holder.picked
-                || event.getClickedInventory() != event.getView().getTopInventory()) {
-            return;
+        if (event.getWhoClicked() instanceof Player player && event.getClickedInventory() == event.getView().getTopInventory()
+                && event.getCurrentItem() != null && !event.getCurrentItem().getType().isAir()) {
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 1.3f);
+            Txt.actionBar(player, Txt.t(player, "§7You press boosters yourself: nine of the material at any workbench.",
+                    "§7Booster presst du selbst: neun Stück vom Material an jeder Werkbank."));
         }
-        int slot = event.getSlot();
-        ItemStack chosen = slot >= 0 && slot < holder.real.length ? holder.real[slot] : null;
-        if (chosen == null) {
-            if (slot >= 0 && slot < holder.shown.length && holder.shown[slot]) {
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.4f, 1.1f);
-                Txt.actionBar(player, Txt.t(player, "§7Nothing you carry takes that one yet. Pick one that fits.",
-                        "§7In nichts, was du dabeihast, passt der schon. Nimm einen, der passt."));
-            }
-            return;
-        }
-        holder.picked = true;
-        deliver(player, chosen.clone());
-        player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 0.7f, 1.2f);
-        String name = chosen.hasItemMeta() && chosen.getItemMeta().hasDisplayName()
-                ? LegacyComponentSerializer.legacySection().serialize(chosen.getItemMeta().displayName())
-                : "Booster";
-        String fit = holder.fit[slot];
-        player.closeInventory();
-        // one tick on: the page is really shut before Ansel speaks again
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (player.isOnline()) {
-                isle.director().boosterPicked(player, name, fit);
-            }
-        });
     }
 
     @EventHandler
@@ -264,19 +238,5 @@ final class BoosterGift implements Listener {
         if (event.getView().getTopInventory().getHolder(false) instanceof Holder) {
             event.setCancelled(true);
         }
-    }
-
-    @EventHandler
-    public void onClose(InventoryCloseEvent event) {
-        if (!(event.getInventory().getHolder(false) instanceof Holder holder) || holder.picked
-                || !(event.getPlayer() instanceof Player player)) {
-            return;
-        }
-        // shut without a pick: nothing is lost, Ansel offers it again
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (player.isOnline()) {
-                isle.director().boosterPageClosed(player);
-            }
-        });
     }
 }
