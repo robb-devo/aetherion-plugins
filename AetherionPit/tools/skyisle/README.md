@@ -76,10 +76,11 @@ The live world is edited, not rebuilt (its trees are vanilla features and would 
 
 ## Round 6: the hub polish (2026-12-01)
 
-No world change. The dragon and the sky ship move on beats with the client gliding between them (fewer packets,
+No block changes. The dragon and the sky ship move on beats with the client gliding between them (fewer packets,
 no stutter), the dragon greets a newcomer by flying through the big arch, along the shrine bridge and into the moon
 gate, newcomers follow arrows on the ground and a bar at the top to the moon gate (`HubWay`), and the welcome waits
-for the resource pack and the language (`HubArrival`, with the proxy's `aetherion:pack` words).
+for the resource pack and the language (`HubArrival`, with the proxy's `aetherion:pack` words). The hub has its own
+music: Robb's track "Hall of Realms", played by the game itself as the music of the hub's biomes.
 
 - `scan_axis.py <region dir | world dir | server dir>` prints, as plain text, the highest block of every column and
   the room between y 64 and 96 over the plaza, the bridge and the moon gate. The live hub's scan of 2026-12-01 is
@@ -92,3 +93,10 @@ for the resource pack and the language (`HubArrival`, with the proxy's `aetherio
   over the heads (`%aetherion_tab_prefix%` for `_DEFAULT_`, `default` and `admin`, as on mmo-r); Core's
   `network.language-picker: false`, so that Core no longer opens the language menu by itself 50 ticks after the join
   and `HubArrival` asks once the pack is in. Single-line edits, keeps owner and mode, a second run changes nothing.
+- `hub_music_datapack.py <vanilla 1.21.1 jar> <out.zip>` builds `aetherion_hub_music.zip` for
+  `<hub>/<level-name>/datapacks/`: every overworld biome exactly as vanilla, only `effects.music` set to
+  `aetherion:hub.music` (5 to 15 s between two plays, replaces any other music). The game then plays the track like
+  its own music: on the Music slider, no vanilla track on top, nothing for the plugin to time. `--check <zip>` checks
+  a built one. The sound itself is in the served pack (`AetherionItems/tools/gen_hub_sounds.py music`); a client
+  without the pack stays silent. Newer clients get the biomes through ViaVersion, which moves the music into their
+  format. Undo: remove the zip, restart the hub.

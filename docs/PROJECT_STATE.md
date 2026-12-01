@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -1781,7 +1781,8 @@ mainland's horse three minutes after landing). Branch `claude/morningbell-round3
 ## Hub polish: a smooth sky and a guided first minute (2026-12-01, cloud session)
 
 Robb's ask: the hub should feel like no other hub, newcomers really well guided, the ship and above all the dragon
-smoother without costing performance. Hub and proxy only; the world is not touched.
+smoother without costing performance. Hub, proxy and the served pack; no block of the world is touched (the hub
+world gets one data pack for the music).
 
 - **Smooth motion**: the client glides between the server's updates over a longer window than the gap between them
   (dragon updates every 4 ticks, glides over 8; the ship 10 / 15, its wings 4 / 6; the gate's runes glide 14; the
@@ -1815,4 +1816,15 @@ smoother without costing performance. Hub and proxy only; the world is not touch
   rest.
 - Staff: `/pit welcome` gives yourself a newcomer's whole welcome (title, card, arrows and bar, the dragon),
   `/pit hubtest <player> welcome` from the console.
-- Not live yet; the deploy (hub jar and TAB, proxy jar) is logged under "Live plugin builds" once done.
+- **The hub's own music** (Robb's track "Hall of Realms", 90 s, sent 2026-12-01): the game plays it by itself as
+  the music of the hub's biomes, the way vanilla plays biome music. The hub world's data pack
+  `aetherion_hub_music.zip` (`tools/skyisle/hub_music_datapack.py`) is every vanilla overworld biome with only
+  `effects.music` set to `aetherion:hub.music`, 5 to 15 s between two plays, replacing whatever music ran. So the
+  Music slider works, no vanilla track plays on top, the plugin times nothing, and the hub looks as before. The
+  sound is in the served pack (`AetherionItems/tools/gen_hub_sounds.py music`: stereo Vorbis q5, 1.8 MB, a 2 s
+  swell at the start, 3 dB down from the file's loud master, played at volume 0.7, about -17 LUFS); a client
+  without the pack simply hears nothing. Creative flyers get the game's creative music instead (vanilla rule).
+  Clients newer than 1.21.1 get the biomes in full through ViaVersion, which converts biome music for 1.21.4
+  (weighted list) and 1.21.11 (background music attribute). Undo: remove the zip, restart the hub.
+- Not live yet; the deploy (hub jar, TAB and Core config, the music data pack, the served pack, proxy jar) is
+  logged under "Live plugin builds" once done.
