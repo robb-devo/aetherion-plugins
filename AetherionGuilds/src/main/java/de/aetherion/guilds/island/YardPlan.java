@@ -115,7 +115,9 @@ public final class YardPlan {
                     : step == IslandGuide.Step.CRAFT && hosts.minions(host).size() < 2 ? plan -> plan.quarry2 : null;
             case MILL -> step == IslandGuide.Step.MILL && structures.count(host, StructureType.MILL) == 0
                     ? plan -> plan.mill : null;
-            case SPLITTER -> step == IslandGuide.Step.SPLIT ? plan -> plan.splitter : null;
+            // a Splitter that stands beside the belt is picked up first (the tour and the board say so): no frame then
+            case SPLITTER -> step == IslandGuide.Step.SPLIT && structures.count(host, StructureType.SPLITTER) == 0
+                    ? plan -> plan.splitter : null;
             case DOCK -> step == IslandGuide.Step.DOCK && structures.unlocked(host, StructureType.DOCK)
                     && structures.count(host, StructureType.DOCK) == 0 ? plan -> plan.dock : null;
             case BELT -> step == IslandGuide.Step.BELT ? plan -> plan.belt

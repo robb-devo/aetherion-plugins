@@ -115,7 +115,7 @@ public final class BuildMenu implements MenuKit.Menu {
                         + (packCompressed > 0 ? "§7, §f" + GuildFormat.compact(packCompressed) + " Compressed" : "")
                         : "§8Builds pay from storage and your pack",
                 "",
-                "§fSneak + scroll §7next part",
+                "§fShift + scroll §7next part",
                 "§fRight-click §7build · §fLeft-click §7turn",
                 "§fF §7this screen · §fQ §7put away")));
         List<PlacementService.Part> parts = row(host);

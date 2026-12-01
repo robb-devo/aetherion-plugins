@@ -2,6 +2,7 @@ package de.aetherion.guilds.island;
 
 import de.aetherion.core.exile.Say;
 import de.aetherion.guilds.logistics.LogisticsService;
+import de.aetherion.guilds.menu.MenuKit;
 import de.aetherion.guilds.structure.PlacedStructure;
 import de.aetherion.guilds.structure.PlacementService;
 import de.aetherion.guilds.structure.StructureService;
@@ -333,7 +334,8 @@ public final class ToolRack implements Listener {
         if (rack == null || !hosts.canPlace(player, rack.host) || placement.has(player)) {
             return;
         }
-        placement.openTool(player, rack.host, null);
+        // while Corin waits for the owner's own switch the tool comes with the Belt (else it would suggest that part)
+        placement.openTool(player, rack.host, MenuKit.toolLesson(player, rack.host) ? PlacementService.Part.BELT : null);
         if (placement.has(player)) {
             player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, 0.7f, 1.2f);
         }
