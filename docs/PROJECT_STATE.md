@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -80,6 +80,19 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
   (newest on top); the table below is the summary.
 
 ## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
+
+**Hub polish, 2026-12-01 04:25-04:27 CET (`main` `951741b0`, PR #219, section "Hub polish: a smooth sky and a guided
+first minute"):** Pit `d2f1ee51` on the hub (was `223caa69`); the hub's TAB sorted by `%aetherion_tab_sort%` with
+`%aetherion_tab_prefix%` for `_DEFAULT_`, `default` and `admin` (the two own prefixes in users.yml kept) and Core
+`network.language-picker: false` (`tools/skyisle/patch_hub_config.py`); the data pack
+`world/datapacks/aetherion_hub_music.zip` (54 overworld biomes, enabled); served pack sha1 `5c9c1ca5` (was
+`253ff86f`: adds `assets/aetherion/sounds/hub/hall_of_realms.ogg`, `sounds.json` gets `hub.music`); AetherionProxy
+`1d596d71` (was `d59f360e`, the `aetherion:pack` words). One hub restart and one proxy restart, the whole network
+empty for a minute first. Boots clean: no ERROR or SEVERE, nothing from Pit but its own lines; TAB warns about four
+missing optional config sections (refresh interval, date and time format, time offset) and uses its defaults. Before
+the restart two proxy java processes ran in the proxy folder; the restart stopped both and started one. No probe
+(hub-only round). Backup `backups/hubpolish-20261201-0421`; rollback
+`staging/hubpolish-20261201-0421/rollback.sh --hub | --pack | --proxy` (the scripts: branch `claude/hub-polish-deploy`).
 
 **Morningbell round 3, 2026-12-01 03:04-03:13 CET (`main` `1d0e7a26`, section "Morningbell round 3"):** Items
 `79c07f28` and Quests `146599c4` on the six mmo backends (were `118ff5f9` / `1c711d95`), Tutorial `173bfb75` on mmo-t
@@ -403,7 +416,10 @@ Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
 ## Resource pack (2026-10-21)
 
-**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `783a601b` (2026-11-29 06:36 CET,
+**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `5c9c1ca5` (2026-12-01 04:26 CET,
+the hub's music: `assets/aetherion/sounds/hub/hall_of_realms.ogg` and the event `aetherion:hub.music`, 1 new file, 1
+changed; before: `253ff86f` of 2026-11-30 ~20:35 CET, the market stall models; the swaps between 2026-11-29 and
+then are logged under "Live plugin builds"; before them: `783a601b` of 2026-11-29 06:36 CET,
 Pet bodies 2.0: 1720 pet part models and atlases under `assets/aetherion/{models,textures}/item/pet`, their codes
 20001-21570 on `minecraft:phantom_membrane`, and the first-person transform of the five Catch Sphere models; 1722
 new files, 5 changed; before: `352a6102` of 2026-11-28 20:51 CET,
@@ -419,6 +435,8 @@ between hub, mmo-r, mmo-d, mmo-c and mmo-i never reloads resources. The hub has 
 hearts are hidden network-wide, and the Pit shows HP as text on the ActionBar.
 
 Pack swap: build with `AetherionItems/tools/build_served_pack.py <live.zip> <out.zip> <1.21.1 client jar>`
+(the client jar on Robb's PC: `IdeaProjects\_deploy\client-1.21.1.jar`, copied 2026-12-01 from the Modrinth App's
+`%APPDATA%\ModrinthApp\meta\versions\1.21.1-0.19.5\` jar, the official client; the old launcher's `.minecraft` is gone)
 (the live zip plus exactly the HUD/GUI paths the generators own; never copy the repo pack's item models or
 textures, they are stale) and upload it over the served zip. That is all: the proxy re-reads the zip's hash
 every minute and sends a changed pack to everyone online. No `server.properties` edits, no restarts.
@@ -1837,5 +1855,6 @@ world gets one data pack for the music).
   without the pack simply hears nothing. Creative flyers get the game's creative music instead (vanilla rule).
   Clients newer than 1.21.1 get the biomes in full through ViaVersion, which converts biome music for 1.21.4
   (weighted list) and 1.21.11 (background music attribute). Undo: remove the zip, restart the hub.
-- Not live yet; the deploy (hub jar, TAB and Core config, the music data pack, the served pack, proxy jar) is
-  logged under "Live plugin builds" once done.
+- Live since 2026-12-01 04:27 CET (see "Live plugin builds"). To see it: `/pit welcome` (a newcomer's whole
+  welcome on yourself), `/pit event greet` (the greeting flight), the tab list, and the music in survival with the
+  Music slider up (creative flyers hear the game's creative music, a vanilla rule).
