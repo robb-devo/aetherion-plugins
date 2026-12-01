@@ -154,7 +154,7 @@ public final class AetherionGuilds extends JavaPlugin {
         StarterSelectMenu starterMenu = new StarterSelectMenu(personal, unlock);
         // the island choice on the Isle Dock: three gates, and walking through one is the choice (only where Core
         // runs the dock)
-        starterGates = new de.aetherion.guilds.island.StarterGates(this, personal, starterMenu::claimGate);
+        starterGates = new de.aetherion.guilds.island.StarterGates(this, personal, templates, starterMenu::claimGate);
         getServer().getScheduler().runTaskTimer(this, starterGates::tick, 80L, 4L);
         // no wild pets live here: a Catch Sphere that catches nothing rolls back, as on the tutorial isle
         new de.aetherion.guilds.island.SphereMercy(this).start();
