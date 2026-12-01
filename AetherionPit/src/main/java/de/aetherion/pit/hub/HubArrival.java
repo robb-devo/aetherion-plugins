@@ -5,6 +5,7 @@ import de.aetherion.core.network.NetworkLang;
 import de.aetherion.pit.AetherionPit;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -36,24 +37,29 @@ import java.util.UUID;
  * channel {@value #CHANNEL}, one plain word: offered, accepted, downloaded, loaded, declined, failed; the last word
  * again whenever the player lands on another server).
  *
- * <p>The pack counts as in {@link #AFTER_LOADED} ticks after "loaded" (the loading screen fades out), at once after
- * "declined" or "failed", and {@link #ANSWER_MOST} ticks after "accepted" without "loaded" (a download that hangs).
- * Without such a word (an older proxy, a word that got lost) the first time the player looks round or walks counts,
- * plus {@link #AFTER_MOVE} ticks: nobody can do either with a screen in front of them. Nothing happens earlier than
- * {@link #EARLIEST} ticks after the join, and nobody waits longer than {@link #MOST} ticks; whoever may still be looking
- * at the pack's question then gets the welcome without the language menu, so the menu never covers the question.
+ * <p>The pack counts as in {@link #AFTER_LOADED} ticks after "loaded" (the loading screen has faded out), at once
+ * after "declined" or "failed", and {@link #ANSWER_MOST} ticks after "accepted" without "loaded" (a download that
+ * hangs). After "offered" only an answer counts: the question is on the screen until the player answers it, and a
+ * language menu opened now would take its place for good. Without any word (an older proxy, a word that got lost) the
+ * first time the player turns their head counts, plus {@link #AFTER_LOOK} ticks: nobody can look round with a screen
+ * in front of them. Walking does not count, because another player can push somebody who sits behind the question.
+ * Nothing happens earlier than {@link #EARLIEST} ticks after the join, and nobody waits longer than {@link #MOST}
+ * ticks; whoever may still be looking at the pack's question then gets the welcome without the language menu, so the
+ * menu never covers the question.
  *
- * <p>Core asks the language by itself 50 ticks after the join ({@link LanguagePicker}); that menu is held back here
- * until the pack is in, and then opened from here. Whoever closes it without a choice is asked once more by Core, then
- * left alone and welcomed in the language of their client.
+ * <p>The language menu is opened from here. On the hub Core does not ask by itself ({@code network.language-picker:
+ * false}, tools/skyisle/patch_hub_config.py); where it still does, its menu is held back until the pack is in.
+ * Whoever closes the menu without a choice is asked once more by Core, then left alone and welcomed in the language
+ * of their client.
  */
 public final class HubArrival implements Listener, PluginMessageListener {
 
     public static final String CHANNEL = "aetherion:pack";
-    /** ticks after the join before anything happens (Core's own language menu comes at 50: held back, see above) */
+    /** ticks after the join before anything happens (where Core still asks by itself, its menu comes at 50) */
     private static final long EARLIEST = 52;
-    private static final long AFTER_LOADED = 14;
-    private static final long AFTER_MOVE = 30;
+    /** the client says "loaded" as its loading screen starts to go: opaque one more second, faded the next */
+    private static final long AFTER_LOADED = 40;
+    private static final long AFTER_LOOK = 30;
     private static final long ANSWER_MOST = 20L * 90;
     private static final long MOST = 20L * 180;
     /** ticks the language menu may stay shut before the welcome comes (Core opens it once more 10 ticks after a close) */
@@ -72,7 +78,7 @@ public final class HubArrival implements Listener, PluginMessageListener {
         final long joined;
         final boolean firstJoin;
         Stage stage = Stage.WAIT;
-        long movedAt = -1;
+        long lookedAt = -1;
         long chosenAt = -1;
         long menuGoneSince = -1;
 
@@ -160,22 +166,30 @@ public final class HubArrival implements Listener, PluginMessageListener {
         words.remove(id);
     }
 
-    /** The first look round or step: the player has the world in front of them, no screen. */
+    /**
+     * The first look round: the player has the world in front of them, no screen. Only the head counts: a push from
+     * another player, knockback or a fall moves somebody who sits behind the pack's question, but none turns a head.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         if (arrivals.isEmpty()) {
             return;
         }
+        Location from = event.getFrom();
+        Location to = event.getTo();
+        if (from.getYaw() == to.getYaw() && from.getPitch() == to.getPitch()) {
+            return;
+        }
         Arrival a = arrivals.get(event.getPlayer().getUniqueId());
-        if (a != null && a.stage == Stage.WAIT && a.movedAt < 0) {
-            a.movedAt = Bukkit.getCurrentTick();
+        if (a != null && a.stage == Stage.WAIT && a.lookedAt < 0) {
+            a.lookedAt = Bukkit.getCurrentTick();
         }
     }
 
     /**
-     * Core's own language menu, 50 ticks after the join, waits until the pack is in (it is opened from here then);
-     * a second one over a menu that is already open is dropped (it would close the first, and Core counts a close
-     * without a choice).
+     * Where Core still asks the language by itself (50 ticks after the join), its menu waits until the pack is in;
+     * it is opened from here then. On the hub Core leaves the question to this class, so this only guards against a
+     * Core config that was not patched.
      */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onOpen(InventoryOpenEvent event) {
@@ -184,7 +198,7 @@ public final class HubArrival implements Listener, PluginMessageListener {
             return;
         }
         Arrival a = arrivals.get(player.getUniqueId());
-        if ((a != null && a.stage == Stage.WAIT) || menuOpen(player)) {
+        if (a != null && a.stage == Stage.WAIT) {
             event.setCancelled(true);
         }
     }
@@ -274,12 +288,16 @@ public final class HubArrival implements Listener, PluginMessageListener {
             // the question is answered; the pack is on its way and its loading screen is still to come
             return now - w.at() >= ANSWER_MOST ? Ready.IN : Ready.NOT_YET;
         }
-        // "offered" (the question is up, or was), or no word at all
-        if (a.movedAt >= 0 && now - a.movedAt >= AFTER_MOVE) {
+        if ("offered".equals(word)) {
+            // the question is up until an answer comes; a menu now would take its place on the screen for good
+            return since >= MOST ? Ready.QUESTION_MAY_BE_UP : Ready.NOT_YET;
+        }
+        // no word for this player: an older proxy (it never spoke) or a word that got lost
+        if (a.lookedAt >= 0 && now - a.lookedAt >= AFTER_LOOK) {
             return Ready.IN;
         }
         if (since >= MOST) {
-            return "offered".equals(word) ? Ready.QUESTION_MAY_BE_UP : Ready.IN;
+            return heardAny ? Ready.QUESTION_MAY_BE_UP : Ready.IN;
         }
         return Ready.NOT_YET;
     }

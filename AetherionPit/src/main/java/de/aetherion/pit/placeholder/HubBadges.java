@@ -29,8 +29,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>{@code %aetherion_tab_sort%} (2026-12-01): the hub's tab list in the order of the game servers' (TAB sorts by
  * it, then by name): Owner, Co-Owner, Monkey, Citrus, MVP++, Beta, then everybody else by level, highest first, and
  * those without a badge last. The hub has no rank groups of its own, so the order is read off the badge: its rank
- * pill and the digits of its level pill (AetherionItems {@code RankGlyphs}). Four characters, e.g. {@code c947} for a
- * Monkey of level 52.
+ * pill and the digits of its level pill (AetherionItems {@code RankGlyphs}). Five characters, e.g. {@code c9947} for a
+ * Monkey of level 52 (levels go up to 5000, so four digits).
  */
 public final class HubBadges extends PlaceholderExpansion implements Listener {
 
@@ -144,7 +144,7 @@ public final class HubBadges extends PlaceholderExpansion implements Listener {
     /** the tab order of the rank pills, by their place in RankGlyphs: Owner, Co-Owner, MVP++, Monkey, Citrus, Beta */
     private static final String RANK_ORDER = "abecdf";
 
-    /** {@code <rank letter><999 - level>}: a to f for the special ranks, g for everybody else, g999 without a badge. */
+    /** {@code <rank letter><9999 - level>}: a to f for the special ranks, g for everybody else, g9999 without a badge. */
     static String sortKey(String badge) {
         char rank = 'g';
         int level = -1;
@@ -158,8 +158,8 @@ public final class HubBadges extends PlaceholderExpansion implements Listener {
                 }
             }
         }
-        int sortLevel = Math.max(0, Math.min(999, level < 0 ? 0 : level));
-        return rank + String.format(java.util.Locale.ROOT, "%03d", 999 - sortLevel);
+        int sortLevel = Math.max(0, Math.min(9999, level < 0 ? 0 : level));
+        return rank + String.format(java.util.Locale.ROOT, "%04d", 9999 - sortLevel);
     }
 
     /** The digits that follow a level pill's left cap {@code cap}, up to its right cap; 0 when there are none. */

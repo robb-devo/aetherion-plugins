@@ -1810,7 +1810,7 @@ world gets one data pack for the music).
   than 24 blocks off the way or within 6 blocks of the gate) and a bar at the top (Core `HudTop` PROGRESS with the
   quest frame): "Walk into the moon gate", an arrow that leads round the bends, the metres. It steps aside in the gate
   and goes when the player leaves the hub.
-- **The tab list like on the game servers**: Pit answers `%aetherion_tab_sort%` (rank letter, then 999 minus the
+- **The tab list like on the game servers**: Pit answers `%aetherion_tab_sort%` (rank letter, then 9999 minus the
   level, from the shared badge), and the hub's TAB sorts by it and shows `%aetherion_tab_prefix%` for every group
   (`tools/skyisle/patch_hub_config.py`). Before, the hub's list showed no badges and sorted only admin before the
   rest.

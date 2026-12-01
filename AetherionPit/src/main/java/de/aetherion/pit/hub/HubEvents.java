@@ -104,6 +104,10 @@ public final class HubEvents implements Listener {
     private long dragonFreeAt;
     /** a newcomer was welcomed and the greeting has not flown yet: it may still start until then */
     private long greetUntil;
+    /** how long a greeting waits for a dragon in the air: a round flight takes about 42 s, then 8 s of free sky */
+    private static final long GREET_WAIT = 20L * 60;
+    /** after a newcomer's join the round dragon waits at least this long: their pack, language and welcome come first */
+    private static final long NEWCOMER_FREE = 20L * 150;
     private final boolean greeting;
     private final Set<Long> tickets = new HashSet<>();
     private final Set<Long> shipTickets = new HashSet<>();
@@ -206,14 +210,22 @@ public final class HubEvents implements Listener {
         }
     }
 
-    /** Somebody arrives in an empty hub: the dragon comes soon, not in five minutes. */
+    /**
+     * Somebody arrives in an empty hub: the dragon comes in 45 seconds, not in five minutes, and not on the join
+     * either (after a quiet while it is overdue). For a newcomer the sky stays free for their greeting: the round
+     * dragon waits at least {@link #NEWCOMER_FREE} ticks, and after the greeting {@link #endDragon} sets its next time.
+     */
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         if (!enabled) {
             return;
         }
-        if (dragon == null && world != null && world.getPlayers().size() <= 1 && dragonAt - now > 20L * 45) {
+        Player player = event.getPlayer();
+        if (dragon == null && world != null && world.getPlayers().size() <= 1) {
             dragonAt = now + 20L * 45;
+        }
+        if (greeting && (!player.hasPlayedBefore() || (plugin.transfer() != null && plugin.transfer().newcomer(player)))) {
+            dragonAt = Math.max(dragonAt, now + NEWCOMER_FREE);
         }
         if (current == null && nextAt - now > 20L * 90) {
             nextAt = now + 20L * 90;
@@ -252,13 +264,18 @@ public final class HubEvents implements Listener {
 
     /**
      * A newcomer has just been welcomed (HubArrival): the dragon comes for them. It starts with the next tick when
-     * the sky is free; when another dragon is in the air it waits up to half a minute for its turn and then lets it
-     * be (the newcomer saw a dragon anyway).
+     * the sky is free; when another dragon is in the air it waits for its turn, up to {@link #GREET_WAIT} ticks (a
+     * whole round flight and the gap after it fit in). When a greeting is already on its way in, that one greets them
+     * too: no second greeting right behind it.
      */
     public void greet() {
-        if (enabled && greeting && world != null && greetingWay() != null) {
-            greetUntil = now + 20L * 30;
+        if (!enabled || !greeting || world == null || greetingWay() == null) {
+            return;
         }
+        if (dragon != null && dragon.flight == Flight.GREETING) {
+            return;
+        }
+        greetUntil = now + GREET_WAIT;
     }
 
     private boolean startDragon(Flight flight) {
@@ -627,14 +644,22 @@ public final class HubEvents implements Listener {
         pose(d, t, q, new Vector3f(s, s, s), ticks);
     }
 
-    /** {@code scale} along the model's own axes (the flip turns it half round about y, which leaves them where they are) */
+    /**
+     * {@code scale} along the model's own axes (the flip turns it half round about y, which leaves them where they are).
+     * A pose that equals the current one is not sent: the interpolation start alone makes the client play its last
+     * glide once more (a part held still would pulse back and forth).
+     */
     private static void pose(ItemDisplay d, Vector3f t, Quaternionf q, Vector3f scale, int ticks) {
         if (d == null || !d.isValid()) {
             return;
         }
+        Transformation next = new Transformation(t, q, scale, HubModels.flip());
+        if (next.equals(d.getTransformation())) {
+            return;
+        }
         d.setInterpolationDelay(0);
         d.setInterpolationDuration(ticks);
-        d.setTransformation(new Transformation(t, q, scale, HubModels.flip()));
+        d.setTransformation(next);
     }
 
     private void move(Entity e, Location to) {
@@ -815,7 +840,8 @@ public final class HubEvents implements Listener {
                     continue;
                 }
                 int age = (int) (clock - wakeBorn[i]);
-                float k = age < 40 ? age / 40f : Math.max(0f, Math.min(1f, (WAKE_LIFE - age) / 50f));
+                // gone a glide and a beat before the puff is used again: the client shows it GLIDE ticks late
+                float k = age < 40 ? age / 40f : Math.max(0f, Math.min(1f, (WAKE_LIFE - GLIDE - BEAT - age) / 50f));
                 float size = 0.02f + 5.6f * k * (0.7f + 0.3f * Math.min(1f, age / 100f));
                 pose(wake[i], new Vector3f(0, 0.004f * age, 0), new Quaternionf().rotateY(i * 1.7f + age * 0.004f), size,
                         age == 0 ? 0 : GLIDE);
