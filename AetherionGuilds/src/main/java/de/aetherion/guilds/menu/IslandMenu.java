@@ -143,7 +143,7 @@ public final class IslandMenu implements MenuKit.Menu {
         Next next = next(host, island);
         MenuCall.Want want = MenuKit.want(player, host);
         int called = switch (want.kind()) {
-            case TALK -> guide != null && guide.available() ? GUIDE : -1;
+            case TALK -> guide != null && guide.available(host.id()) ? GUIDE : -1;
             case BUILD -> build != null ? BUILD : -1;
             case SHIP -> dock != null && dockMenu != null ? TIER : -1; // the stage tile opens the Dock
             case LAND -> land != null ? LAND : -1;
@@ -354,7 +354,8 @@ public final class IslandMenu implements MenuKit.Menu {
     }
 
     private ItemStack guideTile(PersonalIsland island, boolean glow) {
-        if (guide == null || !guide.available()) {
+        // no isle hand on this server, or a classic biome pad (he only stands on starter islands): the first steps
+        if (guide == null || !guide.available(island.ownerId())) {
             return MenuKit.named(Material.BOOK, "§eFirst steps",
                     "§71. Storage Hut on the marked pad", "§72. A quarry a few steps away",
                     "§73. A belt from its chute into the hut");
