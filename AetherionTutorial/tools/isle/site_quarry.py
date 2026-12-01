@@ -6,7 +6,7 @@ little copper, and an iron vein that the first pickaxe cannot bite. Itzz_Aspect'
 stands in a notch cut into the north-east rim and reaches south out over the pit, seen side-on from the way in
 and from the falls stair; the masons' lodge (Bauhuette) stands beside the way in. (A self-made treadwheel crane
 stood on the floor until 2026-11-30.) The benches wander (terrain.py); spoil heaps, a timber scaffold up the north
-wall and a cart track from the coal seam make it a place where work goes on.
+wall and the cart track from the coal seam to the tip (see _track) make it a place where work goes on.
 """
 import math
 
@@ -258,25 +258,58 @@ def _scaffold(c, t):
     return None
 
 
+# The cart track (2026-12-01; the first one was an L of rails from nowhere to a single wall stone, Robb: "sieht echt
+# komisch und falsch aus"). Now it is a piece of the works: it starts at the coal face in the seam's notch, runs
+# south out of it, bends east and ends at the tip in the north-east corner of the floor, under the crane's reach,
+# where the coal is tipped onto a timber stage. The rails lie in a bed of gravel; a real cart with a load of coal
+# rolls along it, there and back (the plugin: QuarryCart, between the marks cart_a and cart_b).
+TRACK_X = -31                       # the leg out of the notch runs south along this x
+TRACK_Z = -25                       # the leg across the floor runs east along this z
+TRACK_N = -32                       # its north end, at the coal face
+TRACK_E = -21                       # its east end, at the tip
+BED = Mix([("gravel", 5), ("coarse_dirt", 1.5), ("cobblestone", 1)], scale=1.8, seed=711)
+
+
 def _track(c, t):
-    """A cart track from the foot of the coal seam out across the floor towards the way out, a buffer at its end."""
-    coal = sorted(p for p in _face_cells(t, G) if p[1] < QZ - 3)
-    if not coal:
-        return 0
-    mx, mz = coal[len(coal) // 2]
-    route = [(mx, mz + k, "north_south") for k in range(2, 7)] + [(mx, mz + 7, "north_east")] + \
-        [(mx + k, mz + 7, "east_west") for k in range(1, 7)]
-    laid = []
+    """Lays the track if the floor is where it was planned (a changed quarry keeps its floor free rather than get
+    half a track). Returns the number of rails."""
+    route = [(TRACK_X, z, "north_south") for z in range(TRACK_N, TRACK_Z)] + [(TRACK_X, TRACK_Z, "north_east")] + \
+        [(x, TRACK_Z, "east_west") for x in range(TRACK_X + 1, TRACK_E + 1)]
+    for (x, z, _shape) in route + [(TRACK_E + 1, TRACK_Z, "")]:
+        if not t.inb(x, z) or t.h(x, z) != G or not c.is_air(x, G + 1, z) or t.path[z - L.Z0, x - L.X0]:
+            return 0
+    y = G + 1
     for (x, z, shape) in route:
-        if t.h(x, z) != G or not c.is_air(x, G + 1, z) or t.path[z - L.Z0, x - L.X0]:
-            break
-        laid.append((x, z, shape))
-    if len(laid) < 4:
-        return 0
-    for (x, z, shape) in laid:
-        c.set(x, G + 1, z, "rail[shape=%s]" % shape)
-    x, z, shape = laid[-1]
-    bx, bz = (x + 1, z) if shape == "east_west" else (x, z + 1)
-    if t.h(bx, bz) == G and c.is_air(bx, G + 1, bz):
-        c.set(bx, G + 1, bz, "stone_brick_wall")
-    return len(laid)
+        c.set(x, G, z, "gravel")
+        c.set(x, y, z, "rail[shape=%s]" % shape)
+        # the bed spills a little to both sides
+        for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + dx, z + dz
+            if t.inb(nx, nz) and t.h(nx, nz) == G and c.name(nx, G, nz) == "stone" and c.is_air(nx, y, nz) \
+                    and hash01(nx, 2, nz, 713) < 0.45:
+                mix_set(c, nx, G, nz, BED)
+    # the buffer at the tip: a baulk across the rails between two posts
+    bx = TRACK_E + 1
+    c.set(bx, y, TRACK_Z, "stripped_spruce_log[axis=z]")
+    for dz in (-1, 1):
+        if t.h(bx, TRACK_Z + dz) == G and c.is_air(bx, y, TRACK_Z + dz):
+            c.set(bx, y, TRACK_Z + dz, "spruce_fence")
+    # the tip: a timber stage north of the rail's end, coal heaped on it, a barrel and a basket beside it
+    stage = [(x, z) for x in range(TRACK_E - 1, TRACK_E + 2) for z in (TRACK_Z - 2, TRACK_Z - 1)]
+    if all(t.h(x, z) == G and c.is_air(x, y, z) for (x, z) in stage):
+        for (x, z) in stage:
+            c.set(x, y, z, "spruce_slab[type=bottom]")
+        c.set(TRACK_E, y, TRACK_Z - 2, "coal_block")
+        c.set(TRACK_E + 1, y, TRACK_Z - 2, "coal_block")
+        c.set(TRACK_E + 1, y + 1, TRACK_Z - 2, "black_carpet")
+        c.set(TRACK_E - 1, y, TRACK_Z - 2, "barrel[facing=up]")
+        c.set(TRACK_E + 1, y, TRACK_Z - 1, "composter")
+    # the loading end, in the notch: a heap of coal waiting beside the rail, a shovel's worth spilled on the floor
+    for (x, z, block) in ((TRACK_X - 1, TRACK_N + 1, "coal_block"), (TRACK_X + 1, TRACK_N + 2, "barrel[facing=up]")):
+        if t.h(x, z) == G and c.is_air(x, y, z):
+            c.set(x, y, z, block)
+    if t.h(TRACK_X - 1, TRACK_N + 2) == G and c.is_air(TRACK_X - 1, y, TRACK_N + 2):
+        c.set(TRACK_X - 1, y, TRACK_N + 2, "black_carpet")
+    c.mark("cart_a", TRACK_X, y, TRACK_N)
+    c.mark("cart_b", TRACK_E, y, TRACK_Z)
+    return len(route)

@@ -68,7 +68,9 @@ PATHS = [
     ("to_forge", "trail", [(-15, -14), (-10, -7), (-5, 2), (-1, 11), (3, 18), (8, 22)]),
     ("forge_village", "road", [(18, 22), (24, 26), (29, 33), (33, 40)]),
     ("village_harbour", "road", [(33, 54), (31, 62), (28, 70), (26, 77)]),
-    ("to_yard", "trail", [(43, 42), (51, 36), (59, 31), (66, 28)]),
+    ("to_meadow", "trail", [(43, 42), (47, 39), (51, 36)]),              # out of the village, up to the fork
+    ("to_fold", "lane", [(51, 36), (52, 31), (52, 26), (51, 23)]),       # the spur up to Wren's fold
+    ("to_yard", "trail", [(51, 36), (59, 31), (66, 28)]),
     ("to_flat", "trail", [(77, 33), (82, 44), (85, 56), (84, 68), (80, 77), (75, 82)]),
     ("shore", "lane", [(60, 84), (52, 83), (44, 81), (36, 78), (29, 77)]),
     ("to_light", "lane", [(60, 28), (66, 12), (78, 0), (92, -9), (106, -17), (114, -21)]),
@@ -82,14 +84,15 @@ STEPS_Z = -50
 
 # The ways the lessons follow, in order. They get lantern posts; side ways (lighthouse, farm, mill) do not.
 ROUTE = ["bell_down", "to_burr", "to_falls", "to_quarry", "to_forge", "forge_village", "village_west", "to_farms",
-         "to_yard", "to_flat", "village_harbour", "shore"]
+         "to_meadow", "to_fold", "to_yard", "to_flat", "village_harbour", "shore"]
 
-# Hob's lesson field (the wheat by the lane), Wren's fold, and where the first wild pet waits.
+# Hob's lesson field (the wheat by the lane). Wren's fold and where the first wild pet waits: on the Tower Meadow
+# under the Old Watch since 2026-12-01 (site_fold.py), a walk through the village away from Hob.
 HOB = (-9, 49)
 WHEAT = (-7, 57)                    # the middle of the lesson field (x -16..2, z 50..64 since 2026-11-30)
-WREN = (-15, 46)
-PET_BENCH = (-13, 45)
-PET_MEADOW = (-26, 43)
+WREN = (51, 21)
+PET_BENCH = (53, 21)
+PET_MEADOW = (40, 16)
 
 # The lesson trail: one line from the Landing to the ferry, in the order the lessons are walked. Names are ways
 # from PATHS (walked start to end, or end to start with a leading '-'), pairs are single points in between (the
@@ -114,10 +117,12 @@ TRAIL = [
     "village_west", (13, 47),                           # out the west lane, over the plank bridge
     (9, 47), (-4, 47), (-8, 47),                        # the Downs lane
     (-9, 48),                                           # Hob, by the gate of his wheat field
-    (-13, 46), (-15, 46),                               # Wren, by the fold
-    (-13, 46), (-8, 47), (-4, 47), (9, 47), (13, 47),   # and back along the same lane
+    (-8, 47), (-4, 47), (9, 47), (13, 47),              # and back along the same lane
     "-village_west",
     (35, 43), (39, 43),                                 # across the village square
+    "to_meadow",                                        # out of the village, up to the fork
+    "to_fold", (51, 22),                                # the spur to Wren, by the gate of her fold
+    "-to_fold",
     "to_yard",
     (70, 28), (74, 30),                                 # the Old Watch: the yard gate, the ring
     "to_flat",

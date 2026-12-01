@@ -395,7 +395,7 @@ public final class Director {
             case HARVEST -> Txt.t(p, "Cut ripe wheat with the hoe §7", "Schneide reifen Weizen mit der Hacke §7")
                     + Math.min(s.a, WHEAT_GOAL) + "§8/§7" + WHEAT_GOAL;
             case TRADE_HOB -> Txt.t(p, "Bring §2Hob §fthe wheat", "Bring §2Hob §fden Weizen");
-            case TALK_WREN -> Txt.t(p, "Talk to §dWren §fat the fold", "Sprich mit §dWren §fam Pferch");
+            case TALK_WREN -> Txt.t(p, "Find §dWren §fat her fold above the village", "Geh zu §dWren §fan ihrem Pferch über dem Dorf");
             case CRAFT_SPHERE -> Txt.t(p, "Craft a §eCatch Sphere §fat Wren's workbench", "Bau an Wrens Werkbank eine §eCatch Sphere");
             case CATCH_PET -> Txt.t(p, "Throw the sphere at the rabbit §7(right-click)", "Wirf die Sphere auf das Kaninchen §7(Rechtsklick)");
             case EQUIP_PET -> Txt.t(p, "Journal, then §ePets§f: send your rabbit out", "Journal, dann §ePets§f: Schick dein Kaninchen raus");
@@ -669,10 +669,10 @@ public final class Director {
             case HARVEST -> Txt.t(p, "Hoe in your hand, then swing at the tall golden wheat. It grows back while you watch.",
                     "Hacke in die Hand, dann auf den hohen goldenen Weizen schlagen. Er wächst nach, während du zusiehst.");
             case TRADE_HOB -> Txt.t(p, "Bring the ears over here. Just talk to me.", "Bring die Ähren rüber. Sprich mich einfach an.");
-            case TALK_WREN -> Txt.t(p, "I'm up at the sheep fold. Follow the lane past Hob's farmhouse, the arrows know the way.",
-                    "Ich bin oben am Schafpferch. Folg dem Weg an Hobs Hof vorbei, die Pfeile kennen ihn.");
-            case CRAFT_SPHERE -> Txt.t(p, "My workbench by the fold. Coal in the four corners, planks on the four sides, the middle stays empty.",
-                    "Meine Werkbank am Pferch. Kohle in die vier Ecken, Bretter an die vier Seiten, die Mitte bleibt leer.");
+            case TALK_WREN -> Txt.t(p, "I'm at the sheep fold on the hillside above the village, under the old tower. Back along the lane and through the village: the arrows know the way.",
+                    "Ich bin am Schafpferch auf dem Hang über dem Dorf, unter dem alten Turm. Den Weg zurück und durchs Dorf: Die Pfeile kennen ihn.");
+            case CRAFT_SPHERE -> Txt.t(p, "My workbench, right beside me. Coal in the four corners, planks on the four sides, the middle stays empty.",
+                    "Meine Werkbank, gleich neben mir. Kohle in die vier Ecken, Bretter an die vier Seiten, die Mitte bleibt leer.");
             case CATCH_PET -> Txt.t(p, "Sphere in your hand, look at the rabbit, right-click. When the bar under your crosshair says Now, click once more.",
                     "Sphere in die Hand, schau das Kaninchen an, Rechtsklick. Wenn die Leiste unter deinem Fadenkreuz Now sagt, klick noch einmal.");
             case EQUIP_PET -> Txt.t(p, "Journal (right-click the book), then Pets. Click your rabbit, then Equip Pet.",
@@ -681,8 +681,8 @@ public final class Director {
                     "Hobs Pet-Leckerli: Nimm es in die Hand und mach Rechtsklick.");
             case OPEN_LEX -> Txt.t(p, "Journal (right-click the book), then Pets. The Aetherlex is in the bottom row.",
                     "Journal (Rechtsklick aufs Buch), dann Pets. Das Aetherlex ist in der untersten Reihe.");
-            case TALK_HILDE -> Txt.t(p, "The broken tower on the hill east of the village. Back along the lane, then up the path.",
-                    "Der zerbrochene Turm auf dem Hügel östlich vom Dorf. Den Weg zurück, dann den Pfad hinauf.");
+            case TALK_HILDE -> Txt.t(p, "The broken tower right above Wren's fold. Back down to the trail, then up the hill.",
+                    "Der zerbrochene Turm gleich über Wrens Pferch. Zurück hinunter auf den Weg, dann den Hügel hinauf.");
             case TALENT -> Txt.t(p, "Journal (right-click the book), then Skills. Three talents glow there: click one, it goes into your free slot.",
                     "Journal (Rechtsklick aufs Buch), dann Skills. Dort leuchten drei Talente: Klick eins an, es wandert in deinen freien Platz.");
             case DRILL_FINISHER -> Txt.t(p, "Don't hammer the button. Hit, wait until the small bar under your crosshair is full, hit again. Three times.",
@@ -1482,8 +1482,8 @@ public final class Director {
                                 "Für deine Mühe: ein Pet-Leckerli, aus demselben Feld gebacken. Pets fressen, was die Felder geben.")
                                 : Txt.t(p, "Keep the hoe. The mainland has whole farms waiting for it.",
                                 "Behalt die Hacke. Auf dem Festland warten ganze Farmen auf sie."),
-                        pets ? Txt.t(p, "No pet yet? Then go and see Wren at the sheep fold. The arrows lead you along the lane.",
-                                "Noch kein Pet? Dann geh zu Wren am Schafpferch. Die Pfeile führen dich den Weg entlang.")
+                        pets ? Txt.t(p, "No pet yet? Then go and see Wren. She keeps the sheep on the hillside above the village: back along the lane, the arrows lead you.",
+                                "Noch kein Pet? Dann geh zu Wren. Sie hütet die Schafe auf dem Hang über dem Dorf: den Weg zurück, die Pfeile führen dich.")
                                 : Txt.t(p, "Hilde at the Old Watch is next: back through the village and up the hill.",
                                 "Als Nächstes Hilde an der Alten Wacht: zurück durchs Dorf und den Hügel hinauf.")), List.of());
             }
@@ -1513,8 +1513,8 @@ public final class Director {
                 unlock(p, "PETS", Txt.t(p, "Pets", "Pets"), Txt.t(p, "A page in your Journal", "Eine Seite in deinem Journal"));
                 enter(p, s, Step.CRAFT_SPHERE);
                 say(p, Cast.WREN, List.of(
-                        Txt.t(p, "Oh, hello! I'm Wren. See the rabbits out on the Downs? They are wild pets.",
-                                "Oh, hallo! Ich bin Wren. Siehst du die Kaninchen draußen auf den Downs? Das sind wilde Pets."),
+                        Txt.t(p, "Oh, hello! I'm Wren. See the rabbits out in the meadow? They are wild pets.",
+                                "Oh, hallo! Ich bin Wren. Siehst du die Kaninchen draußen auf der Wiese? Das sind wilde Pets."),
                         Txt.t(p, "Catch one and it walks with you. It helps you, and it levels up with you.",
                                 "Fang eins, und es läuft mit dir. Es hilft dir, und es steigt mit dir im Level."),
                         Txt.t(p, "You catch them with a Catch Sphere. I have put coal and planks in your pockets.",
@@ -1736,8 +1736,8 @@ public final class Director {
                     {"The wheat field by the lane is yours to cut. Bring a hoe: it grows back while you watch.",
                             "Das Weizenfeld am Weg gehört dir. Bring eine Hacke mit: Es wächst nach, während du zusiehst."}},
             Cast.WREN, new String[][] {
-                    {"The wild ones are all over the island: rabbits on the Downs, squirrels in Burr's wood, a fox if you are quiet.",
-                            "Die Wilden sind auf der ganzen Insel: Kaninchen auf den Downs, Eichhörnchen in Burrs Wald, ein Fuchs, wenn du leise bist."},
+                    {"The wild ones are all over the island: rabbits in my meadow, squirrels in Burr's wood, a fox if you are quiet.",
+                            "Die Wilden sind auf der ganzen Insel: Kaninchen auf meiner Wiese, Eichhörnchen in Burrs Wald, ein Fuchs, wenn du leise bist."},
                     {"Out of spheres? Coal and planks at any workbench.",
                             "Keine Spheren mehr? Kohle und Bretter an jeder Werkbank."}});
 
@@ -2265,8 +2265,8 @@ public final class Director {
         if (s.step != Step.CATCH_PET) {
             return;
         }
-        react(p, Cast.WREN, Txt.t(p, "That is a sphere! Now look: a rabbit, right there in the grass.",
-                "Das ist eine Sphere! Jetzt schau: ein Kaninchen, gleich da im Gras."));
+        react(p, Cast.WREN, Txt.t(p, "That is a sphere! Now look: a rabbit, over there in the meadow west of my fold.",
+                "Das ist eine Sphere! Jetzt schau: ein Kaninchen, da drüben auf der Wiese westlich von meinem Pferch."));
         say(p, Cast.WREN, catchLines(p), List.of());
     }
 

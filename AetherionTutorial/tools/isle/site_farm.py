@@ -45,8 +45,6 @@ def prepare(t):
     # the mill's knoll: its plinth and the hay round its foot, eased into the downs
     sites.level_box(t, MILL_X0 - 1, MILL_Z0 - 1, MILL_X0 + 17, MILL_Z0 + 16, MILL_G, 5)
     sites.clear_box(t, MILL_X0 - 2, MILL_Z0 - 2, MILL_X0 + 25, MILL_Z0 + 20)
-    # the pet lesson: open grass by the fold for the first wild pet, room for Wren and her workbench
-    sites.clear_disc(t, L.PET_MEADOW[0], L.PET_MEADOW[1], 6)
     sites.clear_box(t, -19, 44, -7, 49, 1)
 
 
@@ -71,23 +69,14 @@ def build(w, t):
         _field(c, t, x1, z1, x2, z2, crop)
     _pen(c, t)
     _mill(c)
-    # Hob waits by the gate of the lesson field, Wren by the gate of her fold: both face the lane between them
+    # Hob waits by the gate of the lesson field (Wren and her fold are on the Tower Meadow: site_fold.py)
     hx, hz = L.HOB
     c.mark("farmer", hx, t.h(hx, hz) + 1, hz, yaw=180)
-    wx, wz = L.WREN
-    c.mark("shepherd", wx, t.h(wx, wz) + 1, wz, yaw=-60)
     # the lesson counts wheat within this radius of the mark: it reaches every corner of the field
     fx, fz = L.WHEAT
     x1, z1, x2, z2, _crop = LESSON
     reach = math.hypot((x2 - x1) / 2.0, (z2 - z1) / 2.0) + 0.5
     c.mark("wheat_field", fx, t.h(fx, fz) + 1, fz, radius=round(reach, 1))
-    bx, bz = L.PET_BENCH
-    by = t.h(bx, bz)
-    c.set(bx, by + 1, bz, "crafting_table")
-    c.set(bx + 1, by + 1, bz, "barrel[facing=up]")
-    c.mark("pet_bench", bx, by + 1, bz)
-    mx, mz = L.PET_MEADOW
-    c.mark("pet_meadow", mx, t.h(mx, mz) + 1, mz, radius=3.5)
     c.mark("farm_yard", -30, G + 1, 56)
 
 
@@ -177,7 +166,8 @@ def _field(c, t, x1, z1, x2, z2, crop):
 
 
 def _pen(c, t):
-    """The sheep fold north of the lane: a fenced paddock with a shelter."""
+    """The farm's paddock north of the lane: fenced, with a shelter. Hob's two cows stand in it (the sheep are
+    Wren's, up on the Tower Meadow)."""
     x1, z1, x2, z2 = -22, 38, -11, 44
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
@@ -202,7 +192,7 @@ def _pen(c, t):
         c.set(x, y + 3, z1 + 2, slab("spruce"))
     c.set(x2 - 2, y + 1, z1 + 1, "hay_block[axis=x]")
     c.set(x1 + 2, y + 1, z1 + 2, "water_cauldron[level=3]")
-    c.mark("sheep_fold", (x1 + x2) // 2, y + 1, (z1 + z2) // 2)
+    c.mark("farm_pen", (x1 + x2) // 2, y + 1, (z1 + z2) // 2)
 
 
 def _mill(c):
