@@ -41,6 +41,8 @@ final class Cast {
     static final String WIM = "wim";
     static final String HOB = "hob";
     static final String WREN = "wren";
+    /** The miner at the quarry: he works the adit and runs the cart (QuarryWorks moves him), no lesson. */
+    static final String DOBB = "dobb";
 
     /**
      * @param color legacy colour of the name in chat and bubble
@@ -107,6 +109,13 @@ final class Cast {
                         "Guter Wind heute. Die Flügel stehen seit der Glocke nicht still."},
                 {"Whatever you do over there trains a skill. Do it often and it gets easy.",
                         "Was immer du drüben tust, trainiert einen Skill. Mach es oft, dann wird es leicht."}});
+        villager(DOBB, "Dobb", "craftsman", "miner", Material.IRON_PICKAXE, "dobb", new String[][] {
+                {"Mind the cart! Coal for Ansel's forge, straight out of the hill.",
+                        "Achtung, die Lore! Kohle für Ansels Schmiede, frisch aus dem Berg."},
+                {"Every lump you dig trains your Mining. Keep at it and the pick gets lighter.",
+                        "Jeder Brocken, den du abbaust, trainiert dein Mining. Bleib dran, dann wird die Hacke leichter."},
+                {"Over on the mainland there is a whole isle of mines. Deeper than this, and darker.",
+                        "Drüben auf dem Festland gibt es eine ganze Insel voller Minen. Tiefer als hier, und dunkler."}});
         villager("brack", "Brack", "rite_keeper", "keeper", Material.LANTERN, "brack", new String[][] {
                 {"Forty years I have lit this lamp. Every ferry found its way home.",
                         "Vierzig Jahre zünde ich diese Lampe an. Jede Fähre hat heimgefunden."},
@@ -238,6 +247,50 @@ final class Cast {
         } catch (Throwable t) {
             plugin.getLogger().warning(member.name() + " could not be put up: " + t);
         }
+    }
+
+    /**
+     * A cast member at work (the miner with his cart): the body walks to {@code at} (the client sees it stride, it
+     * swings its arm when {@code swing}), and the talk bubble and the badge over it follow.
+     */
+    void move(String id, Location at, boolean swing) {
+        spots.put(id, at.clone());
+        Object npc = bodies.get(id);
+        if (npc == null) {
+            return;
+        }
+        try {
+            FancyNpcFacade.setLocation(FancyNpcFacade.data(npc), at.clone());
+            FancyNpcFacade.moveForAll(npc, swing);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // FancyNpcs went away: the body stays where it was
+        }
+    }
+
+    /** The badge over a moved member catches up (Quests redraws it where the speaker stands now). */
+    void rebadge(String id) {
+        Member member = ALL.get(id);
+        if (member != null && bodies.containsKey(id)) {
+            claimBadge(member);
+        }
+    }
+
+    /** Whether the body turns its head to whoever comes near (a worker looks at his work instead). */
+    void turnToPlayers(String id, boolean on) {
+        Object npc = bodies.get(id);
+        if (npc == null) {
+            return;
+        }
+        try {
+            FancyNpcFacade.invokeQuiet(FancyNpcFacade.data(npc), "setTurnToPlayer", boolean.class, on);
+            FancyNpcFacade.updateForAll(npc);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // stays as it was
+        }
+    }
+
+    boolean hasBody(String id) {
+        return bodies.containsKey(id);
     }
 
     /** A skin was signed after the bodies went up: dress everybody who wears it. */

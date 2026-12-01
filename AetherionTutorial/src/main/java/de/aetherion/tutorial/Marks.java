@@ -28,6 +28,8 @@ public final class Marks {
     private final Map<String, Spot> spots = new HashMap<>();
     /** The lesson trail from the Landing to the ferry: {x, z} points about two blocks apart (may be empty). */
     private final java.util.List<double[]> trail = new java.util.ArrayList<>();
+    /** Named lines (the quarry's cart track): {x, y, z} points a quarter block apart, in order. */
+    private final Map<String, java.util.List<double[]>> lines = new HashMap<>();
 
     private Marks() {
     }
@@ -42,6 +44,21 @@ public final class Marks {
                     marks.trail.add(new double[] {point.getAsJsonArray().get(0).getAsDouble(),
                             point.getAsJsonArray().get(1).getAsDouble()});
                 }
+            }
+        }
+        if (root.has("lines") && root.get("lines").isJsonObject()) {
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("lines").entrySet()) {
+                java.util.List<double[]> points = new java.util.ArrayList<>();
+                if (e.getValue().isJsonArray()) {
+                    for (JsonElement point : e.getValue().getAsJsonArray()) {
+                        if (point.isJsonArray() && point.getAsJsonArray().size() >= 3) {
+                            points.add(new double[] {point.getAsJsonArray().get(0).getAsDouble(),
+                                    point.getAsJsonArray().get(1).getAsDouble(),
+                                    point.getAsJsonArray().get(2).getAsDouble()});
+                        }
+                    }
+                }
+                marks.lines.put(e.getKey(), points);
             }
         }
         JsonObject all = root.getAsJsonObject("marks");
@@ -63,6 +80,11 @@ public final class Marks {
     /** The lesson trail, in walking order. Not to be changed. */
     public java.util.List<double[]> trail() {
         return trail;
+    }
+
+    /** A named line ({x, y, z} points in order), or an empty list. Not to be changed. */
+    public java.util.List<double[]> line(String name) {
+        return lines.getOrDefault(name, java.util.List.of());
     }
 
     public boolean has(String key) {

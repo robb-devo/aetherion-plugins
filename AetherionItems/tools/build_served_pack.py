@@ -76,6 +76,10 @@ COPY = (
     # shop's decorations; their codes on minecraft:armadillo_scute come from gui_icons.json.
     'assets/aetherion/models/item/isle',
     'assets/aetherion/textures/item/isle',
+    # World props (gen_world_props.py): lamps, the quarry's track and cart, finger posts, boats; item displays that
+    # WorldDecor shows from a world's decor.json (Morningbell first); their codes on minecraft:turtle_scute.
+    'assets/aetherion/models/item/world',
+    'assets/aetherion/textures/item/world',
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',

@@ -1,0 +1,835 @@
+#!/usr/bin/env python3
+"""World props (2026-12-01): item models for the props a world lists in its decor.json (AetherionCore's WorldDecor
+shows them as item displays) and for the ones a plugin moves (the Morningbell quarry cart and its load). Made for
+Morningbell, the tutorial isle, first; any world can list them.
+
+    python gen_world_props.py
+
+Writes assets/aetherion/models/item/world/*.json and assets/aetherion/textures/item/world/*.png under
+AetherionItems/resourcepack, and the CustomModelData entries for minecraft:turtle_scute into gui_icons.json
+(build_served_pack.py copies both folders and merges the codes into the served pack). The world generator that
+places them mirrors the codes (AetherionTutorial/tools/isle/decor.py), and so does the quarry cart
+(de.aetherion.tutorial.isle.QuarryWorks).
+
+Robb, 2026-12-01: "Custom Props, nicht einfach nur diese normalen Blöcke ... was zu dieser Tutorial Map passt" and
+"ein Custom-Prop-Modell für die Mine, beziehungsweise für das Kart und die Schienen". So: a family of lamps in the
+island's own timber, stone and black iron (a street lamp, a twin one for squares, a wall lantern for doors, a low
+one for bridges and steps, a quay lamp on a mooring pile), the quarry's track, its buffer, a mine tub with its load,
+the coal bunker it tips into, the miners' tool rack, a pallet of dressed stone, a wheelbarrow, and finger posts
+whose boards show where a way goes by a picture (the game's own item icons), not by a word.
+
+Model space: 16 px = 1 block, every coordinate inside -16..32, rotations of elements only by -45/-22.5/0/22.5/45
+(main() checks both). Tall props stand with their foot at y = -16 (lift 1.5 blocks), low ones at y = 0 (lift 0.5);
+FOOT below says which, and decor.py reads the same numbers. A prop faces +z (its front, the way it looks or
+points) and reaches out to +x (the lamps' arm, the boards' tip).
+"""
+import json
+import math
+import os
+import random
+
+from PIL import Image
+
+from gen_hub_props import box, face_box, tiled
+from gen_isle_props import display_for, check
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PACK = os.path.normpath(os.path.join(HERE, '..', 'resourcepack', 'assets', 'aetherion'))
+MODELS = os.path.join(PACK, 'models', 'item', 'world')
+TEX = os.path.join(PACK, 'textures', 'item', 'world')
+MATERIAL = 'turtle_scute'
+NS = 'aetherion:item/world/'
+
+CODES = {
+    # the lamps
+    'lamp': 8401,
+    'lamp_twin': 8402,
+    'lamp_wall': 8403,
+    'lamp_low': 8404,
+    'lamp_quay': 8405,
+    'lantern_top': 8406,
+    # the quarry
+    'rail': 8410,
+    'rail_buffer': 8411,
+    'cart': 8412,
+    'cart_load': 8413,
+    'ore_bin': 8414,
+    'tool_rack': 8415,
+    'stone_pallet': 8416,
+    'wheelbarrow': 8417,
+    # finger posts: the post, and one board per destination (the picture says where it goes)
+    'signpost': 8420,
+    'board_bell': 8421,
+    'board_harbour': 8422,
+    'board_quarry': 8423,
+    'board_forge': 8424,
+    'board_village': 8425,
+    'board_farm': 8426,
+    'board_fold': 8427,
+    'board_watch': 8428,
+    'board_light': 8429,
+    'board_flat': 8430,
+    'board_camp': 8431,
+    # by the water
+    'rowboat': 8435,
+    'fish_rack': 8436,
+    'creels': 8437,
+    'sacks': 8438,
+    # the Old Watch
+    'weapon_rack': 8440,
+}
+
+# Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
+# (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
+FOOT = {name: -16 for name in ('lamp', 'lamp_twin', 'lamp_quay', 'signpost')}
+
+WOOD = 'minecraft:block/stripped_dark_oak_log'
+SPRUCE = 'minecraft:block/stripped_spruce_log'
+PLANK = 'minecraft:block/spruce_planks'
+PLANK_D = 'minecraft:block/dark_oak_planks'
+IRON = 'minecraft:block/polished_blackstone'
+STONE = 'minecraft:block/stone_bricks'
+MOSSY = 'minecraft:block/mossy_stone_bricks'
+ROPE = NS + 'rope'
+GOLD = 'minecraft:block/gold_block'
+COAL = 'minecraft:block/coal_block'
+GLASS = NS + 'lantern_glass'
+
+
+# ----------------------------------------------------------------------------- textures
+
+def _save(img, name):
+    os.makedirs(TEX, exist_ok=True)
+    img.save(os.path.join(TEX, name + '.png'))
+
+
+def _paint(name, seed, vary, fn, size=16):
+    rng = random.Random(seed)
+    img = Image.new('RGBA', (size, size))
+    px = img.load()
+    for y in range(size):
+        for x in range(size):
+            c = fn(x, y)
+            if c is None:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+            n = rng.randint(-vary, vary)
+            px[x, y] = tuple(max(0, min(255, v + n)) for v in c[:3]) + (c[3] if len(c) > 3 else 255,)
+    _save(img, name)
+
+
+def _mix(a, b, t):
+    return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+
+def paint_textures():
+    def glass(x, y):
+        """a pane of lantern glass with the flame behind it: warm, brightest low in the middle, sooted at the top"""
+        dx = (x - 7.5) / 8.0
+        dy = (y - 9.5) / 9.0
+        glow = max(0.0, 1.0 - (dx * dx * 1.6 + dy * dy))
+        base = _mix((214, 120, 44), (255, 226, 140), glow)
+        if glow > 0.72:
+            base = _mix(base, (255, 248, 214), (glow - 0.72) / 0.28)
+        if y <= 1:
+            base = _mix(base, (70, 46, 30), 0.45 if y == 0 else 0.2)
+        if x in (0, 15):
+            base = _mix(base, (96, 62, 34), 0.25)
+        return base
+    _paint('lantern_glass', 811, 3, glass)
+
+    def rail_top(x, y):
+        """the running face of a rail: polished by the wheels, a little rust at the edges"""
+        if x in (0, 15):
+            return (122, 98, 84)
+        return (196, 196, 202) if (x + y * 3) % 7 else (176, 176, 184)
+    _paint('rail_top', 812, 6, rail_top)
+
+    def rail_side(x, y):
+        """the web of a rail: dark iron, streaks of rust running down"""
+        rust = (x * 5 + y) % 11 == 0 or (x * 3 + 2) % 13 == 0
+        return (120, 74, 48) if rust else (62, 60, 64)
+    _paint('rail_side', 813, 7, rail_side)
+
+    def burlap(x, y):
+        """sackcloth: a loose weave of pale jute"""
+        warp = (x % 2 == 0)
+        weft = (y % 2 == 0)
+        c = (196, 170, 120)
+        if warp and weft:
+            c = (214, 190, 140)
+        elif not warp and not weft:
+            c = (170, 144, 98)
+        return c
+    _paint('burlap', 814, 6, burlap)
+
+    def board(x, y):
+        """a finger board: weathered planks, a darker rim, the grain running along the board"""
+        if y in (0, 15) or x in (0, 15):
+            return (92, 62, 38)
+        c = (176, 132, 84) if (y // 5) % 2 == 0 else (164, 122, 76)
+        if (x * 7 + y * 3) % 17 == 0:
+            c = _mix(c, (90, 60, 36), 0.4)
+        return c
+    _paint('board', 815, 6, board)
+
+    def rope(x, y):
+        """hemp rope: three strands twisted, the lay running across the rope"""
+        k = (x + y) % 6
+        if k in (0, 1):
+            return (124, 94, 58)
+        if k in (2, 3):
+            return (178, 146, 98)
+        return (158, 126, 82)
+    _paint('rope', 817, 5, rope)
+
+    def wicker(x, y):
+        """a creel: willow wands woven round, the ribs showing through"""
+        if x % 4 == 0:
+            return (110, 84, 52)
+        if (x // 2 + y) % 2 == 0:
+            return (178, 146, 96)
+        return None
+    _paint('wicker', 816, 6, wicker)
+
+
+# ----------------------------------------------------------------------------- pieces
+
+def _face_full(e, faces, tex):
+    for f in faces:
+        e['faces'][f] = {'texture': tex, 'uv': [0, 0, 16, 16]}
+    return e
+
+
+def lantern(cx, cz, top, k=1.0, hang=True):
+    """A lantern of black iron and warm glass, centred on (cx, cz), its ring at `top` (hanging) or its foot at
+    `top` (hang=False: standing). k scales it. Returns (elements, centre of the glass)."""
+    I = '#i'
+    w = 7.0 * k
+    h = 6.2 * k
+    plate, band, roof, ring = 0.9 * k, 0.8 * k, 1.0 * k, 1.2 * k
+    total = plate + h + band + 2 * roof + 0.9 * k + ring
+    y0 = top - total if hang else top
+    els = []
+    if hang:
+        els.append(box([cx - 0.9 * k, y0 - 1.0 * k, cz - 0.9 * k], [cx + 0.9 * k, y0, cz + 0.9 * k], I))
+    a, b = w / 2.0, w / 2.0 + 0.4 * k
+    els.append(box([cx - b, y0, cz - b], [cx + b, y0 + plate, cz + b], I))
+    g0, g1 = y0 + plate, y0 + plate + h
+    g = face_box([cx - a + 0.3 * k, g0, cz - a + 0.3 * k], [cx + a - 0.3 * k, g1, cz + a - 0.3 * k], I)
+    _face_full(g, ('north', 'south', 'east', 'west'), '#g')
+    g['shade'] = False
+    els.append(g)
+    p = 0.55 * k
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = cx + sx * (a - p / 2), cz + sz * (a - p / 2)
+            els.append(box([x - p, g0, z - p], [x + p, g1, z + p], I))
+    if k >= 0.75:
+        # a mullion down the middle of each pane
+        m = 0.3 * k
+        for (x0, z0, x1, z1) in ((cx - m, cz + a - 0.35 * k, cx + m, cz + a - 0.05 * k),
+                                 (cx - m, cz - a + 0.05 * k, cx + m, cz - a + 0.35 * k),
+                                 (cx + a - 0.35 * k, cz - m, cx + a - 0.05 * k, cz + m),
+                                 (cx - a + 0.05 * k, cz - m, cx - a + 0.35 * k, cz + m)):
+            els.append(box([x0, g0, z0], [x1, g1, z1], I))
+    els.append(box([cx - b, g1, cz - b], [cx + b, g1 + band, cz + b], I))
+    r0 = g1 + band
+    els.append(box([cx - a, r0, cz - a], [cx + a, r0 + roof, cz + a], I))
+    c = a - 1.4 * k
+    els.append(box([cx - c, r0 + roof, cz - c], [cx + c, r0 + 2 * roof, cz + c], I))
+    d = 0.9 * k
+    els.append(box([cx - d, r0 + 2 * roof, cz - d], [cx + d, r0 + 2 * roof + 0.9 * k, cz + d], I))
+    t = r0 + 2 * roof + 0.9 * k
+    els.append(box([cx - 0.7 * k, t, cz - 0.25 * k], [cx + 0.7 * k, t + ring, cz + 0.25 * k], I))
+    return els, (cx, (g0 + g1) / 2.0, cz)
+
+
+def model(textures, elements, particle=None):
+    tx = dict(textures)
+    tx['particle'] = particle or next(iter(textures.values()))
+    return {'textures': tx, 'elements': elements, 'display': display_for(elements)}
+
+
+def child(parent_elements, parent_ref, textures=None):
+    out = {'parent': parent_ref, 'display': display_for(parent_elements)}
+    if textures:
+        out['textures'] = dict(textures)
+    return out
+
+
+# ----------------------------------------------------------------------------- the lamps
+
+def lamp(arms=(1,)):
+    """The Morningbell street lamp: a stepped stone plinth gone mossy at the foot, a dark timber post (thicker
+    below), black iron bands, a finial; an arm with an iron brace, and a lantern hanging from it on a short chain.
+    Drawn three blocks high (foot at y = -16); decor.py stands it a little bigger."""
+    S, M, W, I = '#s', '#m', '#w', '#i'
+    els = [
+        box([3.0, -16.0, 3.0], [13.0, -14.4, 13.0], M),
+        box([4.0, -14.4, 4.0], [12.0, -12.6, 12.0], S),
+        box([4.6, -12.6, 4.6], [11.4, -11.6, 11.4], I),
+    ]
+    els += tiled([5.0, -11.6, 5.0], [11.0, -4.0, 11.0], W)
+    els.append(box([4.6, -4.6, 4.6], [11.4, -3.6, 11.4], I))
+    els += tiled([6.0, -3.6, 6.0], [10.0, 25.0, 10.0], W)
+    els += [
+        box([5.6, 9.0, 5.6], [10.4, 10.0, 10.4], I),
+        box([5.2, 25.0, 5.2], [10.8, 26.4, 10.8], I),
+        box([6.2, 26.4, 6.2], [9.8, 27.6, 9.8], W),
+        box([6.8, 27.6, 6.8], [9.2, 29.4, 9.2], I),
+        box([7.4, 29.4, 7.4], [8.6, 30.8, 8.6], '#t'),
+    ]
+    lights = []
+    for d in arms:
+        if d > 0:
+            els += [
+                box([10.0, 21.4, 7.2], [27.4, 22.8, 8.8], W, uv=[0, 7, 16, 9]),
+                box([27.4, 21.0, 6.9], [28.6, 23.2, 9.1], I),
+                box([8.9, 16.8, 7.5], [18.3, 18.0, 8.5], I, rot={'angle': 45, 'axis': 'z', 'origin': [13.6, 17.4, 8.0]}),
+                box([24.5, 19.2, 7.5], [25.5, 21.4, 8.5], I),
+                box([10.0, 20.6, 6.9], [11.6, 23.6, 9.1], I),
+            ]
+            lx = 25.0
+        else:
+            els += [
+                box([-11.4, 21.4, 7.2], [6.0, 22.8, 8.8], W, uv=[0, 7, 16, 9]),
+                box([-12.6, 21.0, 6.9], [-11.4, 23.2, 9.1], I),
+                box([-2.3, 16.8, 7.5], [7.1, 18.0, 8.5], I, rot={'angle': -45, 'axis': 'z', 'origin': [2.4, 17.4, 8.0]}),
+                box([-9.5, 19.2, 7.5], [-8.5, 21.4, 8.5], I),
+                box([4.4, 20.6, 6.9], [6.0, 23.6, 9.1], I),
+            ]
+            lx = -9.0
+        lan, centre = lantern(lx, 8.0, 19.2)
+        els += lan
+        lights.append(centre)
+    tex = {'s': STONE, 'm': MOSSY, 'w': WOOD, 'i': IRON, 'g': GLASS, 't': GOLD}
+    return model(tex, els, particle=WOOD), lights
+
+
+def lamp_wall():
+    """A lantern on a wrought bracket for a house wall: the rose against the wall (the model's back, z = 0), the
+    arm out to the front, the lantern hanging below it. Its cell is the air in front of the wall, about head high
+    and a half; the lantern hangs into the cell below."""
+    I = '#i'
+    els = [
+        box([5.2, 2.0, 0.0], [10.8, 12.0, 1.0], I),
+        box([6.6, 0.6, 0.0], [9.4, 2.0, 1.0], I),
+        box([6.6, 12.0, 0.0], [9.4, 13.6, 1.0], I),
+        box([7.3, 9.4, 1.0], [8.7, 10.6, 12.0], I),
+        box([7.0, 10.0, 11.4], [9.0, 12.2, 12.6], I),
+        box([7.5, 5.7, -0.3], [8.5, 6.7, 8.7], I, rot={'angle': -45, 'axis': 'x', 'origin': [8.0, 6.2, 4.2]}),
+        box([7.5, 7.0, 9.4], [8.5, 9.4, 10.4], I),
+    ]
+    lan, centre = lantern(8.0, 9.9, 7.0, k=0.82)
+    els += lan
+    return model({'i': IRON, 'g': GLASS}, els, particle=IRON), [centre]
+
+
+def lamp_low():
+    """A low lantern for bridges, steps and quays: a stone pillar a block high and a lantern standing on it."""
+    S, M, I = '#s', '#m', '#i'
+    els = [
+        box([3.4, 0.0, 3.4], [12.6, 1.6, 12.6], M),
+        box([4.4, 1.6, 4.4], [11.6, 3.0, 11.6], S),
+        box([5.2, 3.0, 5.2], [10.8, 12.6, 10.8], S),
+        box([4.2, 12.6, 4.2], [11.8, 14.2, 11.8], S),
+        box([5.2, 14.2, 5.2], [10.8, 15.0, 10.8], I),
+    ]
+    lan, centre = lantern(8.0, 8.0, 15.0, k=0.9, hang=False)
+    els += lan
+    return model({'s': STONE, 'm': MOSSY, 'i': IRON, 'g': GLASS}, els, particle=STONE), [centre]
+
+
+def lantern_top():
+    """Just the lantern, standing on a black iron seat: for the head of a post, a pier or a parapet."""
+    I = '#i'
+    els = [box([4.0, 0.0, 4.0], [12.0, 0.8, 12.0], I), box([5.0, 0.8, 5.0], [11.0, 1.4, 11.0], I)]
+    lan, centre = lantern(8.0, 8.0, 1.4, k=1.0, hang=False)
+    els += lan
+    return model({'i': IRON, 'g': GLASS}, els, particle=IRON), [centre]
+
+
+def lamp_quay():
+    """A mooring pile with a ship's lantern on its head: weathered timber, iron bands, a coil of rope."""
+    P, I, R, D = '#p', '#i', '#r', '#d'
+    els = tiled([4.4, -16.0, 4.4], [11.6, 6.0, 11.6], P)
+    for y in (-8.6, 2.2):
+        els.append(box([4.0, y, 4.0], [12.0, y + 1.0, 12.0], I))
+    for (y0, r) in ((-13.6, 4.4), (-12.4, 4.3)):
+        els += [
+            box([8 - r, y0, 8 + r - 1.1], [8 + r, y0 + 1.1, 8 + r], R),
+            box([8 - r, y0, 8 - r], [8 + r, y0 + 1.1, 8 - r + 1.1], R),
+            box([8 - r, y0, 8 - r + 1.1], [8 - r + 1.1, y0 + 1.1, 8 + r - 1.1], R),
+            box([8 + r - 1.1, y0, 8 - r + 1.1], [8 + r, y0 + 1.1, 8 + r - 1.1], R),
+        ]
+    els.append(box([4.0, 6.0, 4.0], [12.0, 7.2, 12.0], D))
+    lan, centre = lantern(8.0, 8.0, 7.2, k=1.0, hang=False)
+    els += lan
+    # a carrying handle over the lantern
+    els += [
+        box([3.6, 14.4, 7.6], [4.4, 21.8, 8.4], I),
+        box([11.6, 14.4, 7.6], [12.4, 21.8, 8.4], I),
+        box([3.6, 21.8, 7.6], [12.4, 22.6, 8.4], I),
+    ]
+    tex = {'p': 'minecraft:block/stripped_oak_log', 'i': IRON, 'r': ROPE, 'd': PLANK_D, 'g': GLASS}
+    return model(tex, els, particle=tex['p']), [centre]
+
+
+# ----------------------------------------------------------------------------- the quarry
+
+RAIL_X = (3.0, 11.4)        # the rails' inner edges; each is 1.6 wide, their middles 8.4 apart
+RAIL_TOP = 3.0              # the cart's wheels run here
+
+
+def rail():
+    """A block of track: two sleepers, two rails on their flanges, the spikes; laid end to end (and turned a few
+    degrees a block through the bends) they make the line. Foot at y = 0."""
+    els = []
+    for z0 in (2.0, 10.0):
+        els.append(box([0.6, 0.0, z0], [15.4, 1.4, z0 + 3.6], '#t'))
+    for x0 in RAIL_X:
+        els.append(box([x0 - 0.5, 1.4, -0.2], [x0 + 2.1, 1.9, 16.2], '#rs'))
+        els.append(face_box([x0, 1.9, -0.2], [x0 + 1.6, RAIL_TOP, 16.2], '#rs', {'up': ('#rt', None)}))
+        for z0 in (2.0, 10.0):
+            els.append(box([x0 - 1.0, 1.4, z0 + 1.2], [x0 - 0.4, 2.1, z0 + 2.4], '#i'))
+            els.append(box([x0 + 2.0, 1.4, z0 + 1.2], [x0 + 2.6, 2.1, z0 + 2.4], '#i'))
+    return model({'t': PLANK, 'rs': NS + 'rail_side', 'rt': NS + 'rail_top', 'i': IRON}, els, particle=PLANK)
+
+
+def rail_buffer():
+    """The buffer at the end of the line: a baulk across the rails on two posts, struts behind, iron pads where a
+    cart strikes it (front = -z, towards the line; the line ends at the cell's middle)."""
+    W, I = '#w', '#i'
+    els = []
+    for x0 in (1.4, 11.4):
+        # a post on each side, and a strut from its head down to the ground behind it
+        els.append(box([x0, 0.0, 8.6], [x0 + 3.2, 11.0, 11.8], W))
+        els.append(box([x0 + 0.5, 3.4, 9.3], [x0 + 2.7, 5.0, 20.7], W,
+                       rot={'angle': 45, 'axis': 'x', 'origin': [x0 + 1.6, 4.2, 15.0]}))
+        els.append(box([x0 - 0.2, 0.0, 17.6], [x0 + 3.4, 1.0, 21.2], W))
+    els.append(tiled([-0.4, 5.4, 7.0], [16.4, 9.8, 10.6], W)[0])
+    els.append(box([-0.6, 9.8, 6.8], [16.6, 10.6, 10.8], I))
+    for x0 in RAIL_X:
+        # the buffers a cart strikes: round iron heads on short stems
+        xc = x0 + 0.8
+        els.append(box([xc - 0.6, 7.0, 5.4], [xc + 0.6, 8.2, 7.0], I))
+        els.append(box([xc - 1.6, 6.0, 4.4], [xc + 1.6, 9.2, 5.4], I))
+        els.append(box([xc - 1.6, 6.0, 4.4], [xc + 1.6, 9.2, 5.4], I,
+                       rot={'angle': 45, 'axis': 'z', 'origin': [xc, 7.6, 4.9]}))
+    return model({'w': WOOD, 'i': IRON}, els, particle=WOOD)
+
+
+AXLES = (3.6, 12.4)         # z of the cart's axles; the front one is the pivot it tips about
+AXLE_Y = 5.8
+
+
+def cart():
+    """The mine tub: a planked box with iron rim and straps on a dark chassis, four iron wheels on the rails (their
+    feet at RAIL_TOP), a push bar at the back (-z). Its load is a model of its own (cart_load) in the same space."""
+    P, D, I, H = '#p', '#d', '#i', '#h'
+    els = [
+        box([3.2, 6.2, 0.4], [4.6, 8.0, 15.6], D),
+        box([11.4, 6.2, 0.4], [12.8, 8.0, 15.6], D),
+        box([2.6, 6.2, 1.0], [13.4, 7.6, 2.4], D),
+        box([2.6, 6.2, 13.6], [13.4, 7.6, 15.0], D),
+    ]
+    body = face_box([1.6, 8.0, 0.8], [14.4, 15.2, 15.2], P, {'up': ('#in', [0, 0, 16, 16])})
+    els.append(body)
+    els += [
+        box([1.2, 14.6, 0.4], [14.8, 15.8, 1.0], I),
+        box([1.2, 14.6, 15.0], [14.8, 15.8, 15.6], I),
+        box([1.2, 14.6, 1.0], [1.8, 15.8, 15.0], I),
+        box([14.2, 14.6, 1.0], [14.8, 15.8, 15.0], I),
+        box([1.3, 10.6, 0.5], [14.7, 11.4, 15.5], I),
+    ]
+    for (x, z) in ((1.3, 0.5), (13.7, 0.5), (1.3, 14.5), (13.7, 14.5)):
+        els.append(box([x, 8.0, z], [x + 1.0, 14.6, z + 1.0], I))
+    for zc in AXLES:
+        els.append(box([2.4, AXLE_Y - 0.5, zc - 0.5], [13.6, AXLE_Y + 0.5, zc + 0.5], I))
+        for x0 in RAIL_X:
+            r = AXLE_Y - RAIL_TOP
+            els.append(box([x0, AXLE_Y - r, zc - r], [x0 + 1.6, AXLE_Y + r, zc + r], H))
+            els.append(box([x0, AXLE_Y - r, zc - r], [x0 + 1.6, AXLE_Y + r, zc + r], H,
+                           rot={'angle': 45, 'axis': 'x', 'origin': [x0 + 0.8, AXLE_Y, zc]}))
+            hub = x0 - 0.5 if x0 < 8 else x0 + 1.2
+            els.append(box([hub, AXLE_Y - 0.7, zc - 0.7], [hub + 0.9, AXLE_Y + 0.7, zc + 0.7], I))
+    els += [
+        box([3.0, 12.6, -2.6], [4.0, 13.6, 0.8], I),
+        box([12.0, 12.6, -2.6], [13.0, 13.6, 0.8], I),
+        box([2.6, 12.4, -3.8], [13.4, 13.8, -2.6], D),
+        box([7.2, 6.8, -1.2], [8.8, 8.0, 0.4], I),
+        box([7.2, 6.8, 15.6], [8.8, 8.0, 17.2], I),
+    ]
+    tex = {'p': PLANK, 'd': PLANK_D, 'i': IRON, 'h': 'minecraft:block/anvil', 'in': 'minecraft:block/dark_oak_planks'}
+    return model(tex, els, particle=PLANK)
+
+
+def _lumps(rng, x0, x1, z0, z1, base, peak, n, texes, size=(2.4, 4.0)):
+    """A heap of lumps: boxes a little turned, higher in the middle."""
+    out = []
+    cx, cz = (x0 + x1) / 2.0, (z0 + z1) / 2.0
+    hx, hz = (x1 - x0) / 2.0, (z1 - z0) / 2.0
+    for _ in range(n):
+        x = rng.uniform(x0 + 1.0, x1 - 1.0)
+        z = rng.uniform(z0 + 1.0, z1 - 1.0)
+        s = rng.uniform(*size)
+        d = min(1.0, ((x - cx) / hx) ** 2 + ((z - cz) / hz) ** 2)
+        top = base + (peak - base) * (1.0 - d) + rng.uniform(-0.4, 0.4)
+        y0 = max(base - 0.6, top - s)
+        rot = rng.choice((0, 22.5, -22.5, 45))
+        e = box([round(x - s / 2, 2), round(y0, 2), round(z - s / 2, 2)],
+                [round(x + s / 2, 2), round(y0 + s, 2), round(z + s / 2, 2)], rng.choice(texes))
+        if rot:
+            e['rotation'] = {'angle': rot, 'axis': 'y', 'origin': [round(x, 2), round(y0, 2), round(z, 2)]}
+        out.append(e)
+    return out
+
+
+def cart_load():
+    """A load of coal heaped in the tub, a lump of stone and one of iron ore in it; same model space as the cart."""
+    rng = random.Random(4113)
+    els = [box([2.2, 14.0, 1.4], [13.8, 15.4, 14.6], '#c')]
+    els += _lumps(rng, 2.2, 13.8, 1.4, 14.6, 15.2, 19.2, 16, ('#c', '#c', '#c', '#o', '#s'))
+    return model({'c': COAL, 'o': 'minecraft:block/coal_ore', 's': 'minecraft:block/stone'}, els, particle=COAL)
+
+
+def ore_bin():
+    """The coal bunker at the end of the line: a timber bin two blocks wide with a low lip towards the track (-z)
+    and a heap of coal inside. Foot at y = 0; it reaches from z = 0 to 30 and x = -8 to 24."""
+    P, W = '#p', '#w'
+    els = []
+    for (x, z) in ((-8.0, 0.0), (21.6, 0.0), (-8.0, 28.0), (21.6, 28.0), (-8.0, 14.0), (21.6, 14.0)):
+        els.append(box([x, 0.0, z], [x + 2.4, 14.0, z + 2.4], W))
+    els += tiled([-7.4, 0.0, 2.4], [-6.0, 12.0, 28.0], P)
+    els += tiled([22.0, 0.0, 2.4], [23.4, 12.0, 28.0], P)
+    els += tiled([-5.6, 0.0, 28.4], [21.6, 12.0, 29.8], P)
+    els += tiled([-5.6, 0.0, 0.4], [21.6, 4.6, 1.8], P)
+    els.append(box([-8.2, 12.0, 27.8], [24.2, 13.0, 30.6], W))
+    rng = random.Random(4114)
+    els += tiled([-6.0, 0.0, 1.8], [22.0, 6.0, 28.4], '#c')
+    els += _lumps(rng, -6.0, 22.0, 2.0, 28.0, 6.0, 13.0, 26, ('#c', '#c', '#c', '#o'), size=(2.8, 4.6))
+    return model({'p': PLANK, 'w': WOOD, 'c': COAL, 'o': 'minecraft:block/coal_ore'}, els, particle=PLANK)
+
+
+def _sprite(x0, y0, x1, y1, z, tex, rot=None, mirror=False):
+    """A flat picture (an item icon) facing both ways at depth z."""
+    e = face_box([x0, y0, z - 0.05], [x1, y1, z + 0.05], tex)
+    for f in ('east', 'west', 'up', 'down'):
+        del e['faces'][f]
+    e['faces']['south']['uv'] = [16, 0, 0, 16] if mirror else [0, 0, 16, 16]
+    e['faces']['north']['uv'] = [0, 0, 16, 16] if mirror else [16, 0, 0, 16]
+    if rot is not None:
+        e['rotation'] = {'angle': rot, 'axis': 'z', 'origin': [(x0 + x1) / 2.0, (y0 + y1) / 2.0, z]}
+    e['shade'] = False
+    return e
+
+
+def tool_rack():
+    """A rack against a wall (its back at z = 0): two posts and two rails, a pickaxe and a shovel hanging from pegs,
+    a coil of rope, a small lantern on a nail."""
+    W, I = '#w', '#i'
+    els = [
+        box([0.8, 0.0, 0.6], [2.8, 22.0, 2.6], W),
+        box([13.2, 0.0, 0.6], [15.2, 22.0, 2.6], W),
+        box([0.2, 17.6, 1.0], [15.8, 19.2, 2.6], W),
+        box([0.2, 6.6, 1.0], [15.8, 8.2, 2.6], W),
+    ]
+    for x in (5.0, 10.4):
+        els.append(box([x, 16.6, 2.6], [x + 1.0, 17.6, 4.4], I))
+    els.append(_sprite(1.6, 8.6, 10.6, 17.6, 3.6, '#pk', rot=22.5))
+    els.append(_sprite(6.4, 8.0, 15.4, 17.0, 4.1, '#sh', rot=-22.5, mirror=True))
+    # a coil of rope on a peg of the lower rail
+    for (cx, cy, cz, r) in ((12.0, 4.2, 3.4, 2.6), (12.4, 3.8, 3.9, 2.2)):
+        els += [
+            box([cx - r, cy + r - 0.8, cz - 0.4], [cx + r, cy + r, cz + 0.4], '#r'),
+            box([cx - r, cy - r, cz - 0.4], [cx + r, cy - r + 0.8, cz + 0.4], '#r'),
+            box([cx - r, cy - r + 0.8, cz - 0.4], [cx - r + 0.8, cy + r - 0.8, cz + 0.4], '#r'),
+            box([cx + r - 0.8, cy - r + 0.8, cz - 0.4], [cx + r, cy + r - 0.8, cz + 0.4], '#r'),
+        ]
+    els.append(box([11.6, 6.0, 2.6], [12.6, 7.0, 4.4], I))
+    lan, centre = lantern(14.2, 5.4, 21.0, k=0.55)
+    els += lan
+    els.append(box([13.8, 21.0, 2.6], [14.6, 21.8, 5.8], I))
+    tex = {'w': WOOD, 'i': IRON, 'pk': 'minecraft:item/iron_pickaxe', 'sh': 'minecraft:item/iron_shovel', 'r': ROPE,
+           'g': GLASS}
+    return model(tex, els, particle=WOOD), [centre]
+
+
+def stone_pallet():
+    """Dressed stone waiting to be fetched: four blocks on a pallet, the top one set askew, a rope round the lot."""
+    P, W = '#p', '#w'
+    els = [
+        box([1.0, 0.0, 1.0], [3.0, 1.6, 15.0], W),
+        box([7.0, 0.0, 1.0], [9.0, 1.6, 15.0], W),
+        box([13.0, 0.0, 1.0], [15.0, 1.6, 15.0], W),
+    ]
+    els += tiled([0.4, 1.6, 0.6], [15.6, 2.4, 15.4], P)
+    els += [
+        box([1.0, 2.4, 1.2], [8.0, 9.2, 8.0], '#a'),
+        box([8.2, 2.4, 1.2], [15.0, 9.2, 8.0], '#b'),
+        box([1.0, 2.4, 8.2], [8.0, 9.2, 15.0], '#b'),
+        box([8.2, 2.4, 8.2], [15.0, 9.2, 15.0], '#a'),
+        box([4.4, 9.2, 4.4], [11.6, 16.0, 11.6], '#c', rot={'angle': 22.5, 'axis': 'y', 'origin': [8, 9.2, 8]}),
+        box([7.4, 2.4, 0.8], [8.6, 9.6, 15.4], '#r'),
+        box([7.4, 9.2, 0.8], [8.6, 9.6, 15.4], '#r'),
+    ]
+    tex = {'p': PLANK, 'w': WOOD, 'a': 'minecraft:block/smooth_stone', 'b': STONE,
+           'c': 'minecraft:block/chiseled_stone_bricks', 'r': ROPE}
+    return model(tex, els, particle=STONE)
+
+
+def wheelbarrow():
+    """A wheelbarrow with a load of rubble: the wheel at the front (+z), handles and legs at the back."""
+    P, W, I = '#p', '#w', '#i'
+    els = [
+        box([3.4, 6.0, 1.0], [12.6, 7.0, 12.6], P),
+        box([2.6, 7.0, 1.0], [3.6, 11.0, 12.6], P),
+        box([12.4, 7.0, 1.0], [13.4, 11.0, 12.6], P),
+        box([3.4, 7.0, 0.4], [12.6, 10.0, 1.4], P),
+        box([3.4, 7.0, 12.2], [12.6, 11.4, 13.4], P, rot={'angle': 22.5, 'axis': 'x', 'origin': [8, 7, 12.8]}),
+        box([3.6, 0.0, 2.0], [4.8, 6.0, 3.2], W),
+        box([11.2, 0.0, 2.0], [12.4, 6.0, 3.2], W),
+        box([3.4, 7.2, -9.0], [4.6, 8.4, 14.4], W),
+        box([11.4, 7.2, -9.0], [12.6, 8.4, 14.4], W),
+        box([3.2, 7.0, -10.4], [4.8, 8.6, -9.0], I),
+        box([11.2, 7.0, -10.4], [12.8, 8.6, -9.0], I),
+    ]
+    r, zc, yc = 3.6, 16.2, 3.6
+    els.append(box([7.2, yc - r, zc - r], [8.8, yc + r, zc + r], W))
+    els.append(box([7.2, yc - r, zc - r], [8.8, yc + r, zc + r], W,
+                   rot={'angle': 45, 'axis': 'x', 'origin': [8.0, yc, zc]}))
+    els.append(box([6.6, yc - 0.8, zc - 0.8], [9.4, yc + 0.8, zc + 0.8], I))
+    els.append(box([4.6, yc - 0.5, 13.4], [11.4, yc + 0.5, zc], W))
+    rng = random.Random(4117)
+    els += _lumps(rng, 3.6, 12.4, 1.4, 12.2, 9.6, 12.8, 9, ('#g', '#c', '#s'), size=(2.2, 3.4))
+    tex = {'p': PLANK, 'w': WOOD, 'i': IRON, 'g': 'minecraft:block/gravel', 'c': 'minecraft:block/cobblestone',
+           's': 'minecraft:block/andesite'}
+    return model(tex, els, particle=PLANK)
+
+
+# ----------------------------------------------------------------------------- finger posts
+
+BOARDS = {
+    # destination: the picture on its board (a vanilla item icon)
+    'bell': 'minecraft:item/bell',
+    'harbour': 'minecraft:item/oak_boat',
+    'quarry': 'minecraft:item/iron_pickaxe',
+    'forge': 'minecraft:item/iron_chestplate',
+    'village': 'minecraft:item/oak_door',
+    'farm': 'minecraft:item/wheat',
+    'fold': 'minecraft:item/shears',
+    'watch': 'minecraft:item/iron_sword',
+    'light': 'minecraft:item/lantern',
+    'flat': 'minecraft:item/trident',
+    'camp': 'minecraft:item/iron_axe',
+}
+BOARD_HEIGHTS = (21.0, 14.0, 7.0)       # where the 1st, 2nd and 3rd board of a post sit (their lower edge, px)
+
+
+def signpost():
+    """The post of a finger post: a squared timber on a stone, a little roof over the top. Its boards are models of
+    their own (board_*), each turned towards where it points; decor.py hangs them at BOARD_HEIGHTS."""
+    W, S = '#w', '#s'
+    els = [
+        box([4.4, -16.0, 4.4], [11.6, -13.6, 11.6], S),
+        box([5.4, -13.6, 5.4], [10.6, -12.4, 10.6], S),
+    ]
+    els += tiled([6.6, -12.4, 6.6], [9.4, 29.0, 9.4], W)
+    els += [
+        box([5.2, 29.0, 5.2], [10.8, 30.0, 10.8], '#d'),
+        box([6.0, 30.0, 4.4], [10.0, 31.2, 11.6], '#d', rot={'angle': 22.5, 'axis': 'x', 'origin': [8, 30, 8]}),
+    ]
+    return model({'w': SPRUCE, 's': MOSSY, 'd': PLANK_D}, els, particle=SPRUCE)
+
+
+def board():
+    """A finger board pointing to +x: planks with a pointed end, the destination's picture on both faces. The board
+    sits at y 0..8 of its model; decor.py lifts each one to its height on the post."""
+    B = '#b'
+    els = [face_box([9.0, 0.0, 7.3], [26.0, 8.0, 8.7], B)]
+    tip = box([23.2, 1.2, 7.3], [28.8, 6.8, 8.7], B, rot={'angle': 45, 'axis': 'z', 'origin': [26.0, 4.0, 8.0]})
+    els.append(tip)
+    for e in els:
+        for f in ('north', 'south'):
+            e['faces'][f]['uv'] = [0, 0, 16, 16] if f == 'south' else [16, 0, 0, 16]
+    els.append(box([8.4, 0.6, 7.0], [9.6, 7.4, 9.0], '#i'))
+    for z, mirror in ((8.85, False), (7.15, True)):
+        els.append(_sprite(14.0, 0.8, 20.4, 7.2, z, '#icon', mirror=mirror))
+    return model({'b': NS + 'board', 'i': IRON, 'icon': BOARDS['bell']}, els, particle=NS + 'board')
+
+
+# ----------------------------------------------------------------------------- by the water
+
+def rowboat():
+    """A rowing boat drawn up on the shore: clinker planks, two thwarts, the oars laid inside, a painter rope at
+    the bow (+z). About two and a half blocks long, foot at y = 0."""
+    P, D, R = '#p', '#d', '#r'
+    els = [
+        box([3.0, 0.0, -9.0], [13.0, 1.4, 21.0], D),
+        box([0.6, 1.0, -8.0], [2.2, 7.0, 19.0], P),
+        box([13.8, 1.0, -8.0], [15.4, 7.0, 19.0], P),
+        box([0.4, 6.6, -8.0], [2.4, 7.6, 19.0], D),
+        box([13.6, 6.6, -8.0], [15.6, 7.6, 19.0], D),
+        box([1.2, 1.0, -10.4], [14.8, 7.4, -8.8], P),
+        box([0.8, 6.8, -10.8], [15.2, 7.8, -8.6], D),
+        # the bow: two sides closing to a stem
+        box([1.4, 1.0, 17.0], [3.0, 7.2, 28.0], P, rot={'angle': 22.5, 'axis': 'y', 'origin': [2.2, 4, 18.0]}),
+        box([13.0, 1.0, 17.0], [14.6, 7.2, 28.0], P, rot={'angle': -22.5, 'axis': 'y', 'origin': [13.8, 4, 18.0]}),
+        box([7.0, 0.4, 25.0], [9.0, 8.6, 27.6], D),
+        box([3.4, 0.4, 20.0], [12.6, 1.6, 25.2], D),
+        # thwarts
+        box([2.2, 4.8, 0.0], [13.8, 5.8, 3.0], D),
+        box([2.2, 4.8, 10.0], [13.8, 5.8, 13.0], D),
+        # oars
+        box([4.6, 1.6, -9.6], [5.6, 2.6, 22.0], '#o'),
+        box([3.8, 1.4, 16.0], [6.4, 2.0, 22.4], '#o'),
+        box([10.4, 1.6, -9.6], [11.4, 2.6, 22.0], '#o'),
+        box([9.6, 1.4, 16.0], [12.2, 2.0, 22.4], '#o'),
+        # the painter
+        box([7.4, 7.0, 27.4], [8.6, 7.8, 31.6], R),
+        box([6.0, 0.0, 29.6], [10.0, 0.8, 31.8], R),
+    ]
+    tex = {'p': 'minecraft:block/oak_planks', 'd': PLANK, 'r': ROPE, 'o': 'minecraft:block/stripped_oak_log'}
+    return model(tex, els, particle=tex['p'])
+
+
+def fish_rack():
+    """A drying rack for the catch: two A-frames, a pole between them, fish hung head down."""
+    W = '#w'
+    els = []
+    # an A-frame at each end (its legs spread front and back), the pole along x between their heads
+    for x in (-3.0, 17.6):
+        els.append(box([x, 0.0, 2.0], [x + 1.4, 16.4, 3.4], W, rot={'angle': 22.5, 'axis': 'x', 'origin': [x, 0, 2.7]}))
+        els.append(box([x, 0.0, 12.6], [x + 1.4, 16.4, 14.0], W, rot={'angle': -22.5, 'axis': 'x', 'origin': [x, 0, 13.3]}))
+    els.append(box([-4.2, 14.6, 7.2], [20.8, 16.2, 8.8], W))
+    fish = ('#c', '#s', '#c', '#s', '#c', '#s')
+    for i, t in enumerate(fish):
+        x = -1.4 + i * 3.6
+        els.append(box([x + 1.2, 12.4, 7.6], [x + 1.8, 14.6, 8.4], '#r'))
+        els.append(_sprite(x - 1.6, 4.4, x + 4.6, 12.6, 8.0, t, rot=45))
+    tex = {'w': WOOD, 'c': 'minecraft:item/cod', 's': 'minecraft:item/salmon', 'r': ROPE}
+    return model(tex, els, particle=WOOD)
+
+
+def creels():
+    """Lobster pots stacked by the quay: three wicker cages with wooden bases, a coil of rope, a red float."""
+    K, B = '#k', '#b'
+    els = []
+    for (x0, y0, z0, rot) in ((0.6, 0.0, 1.0, 0), (8.2, 0.0, 2.0, 22.5), (3.4, 7.0, 3.0, -22.5)):
+        frm, to = [x0, y0, z0], [x0 + 7.0, y0 + 6.6, z0 + 10.0]
+        base = box([x0, y0, z0], [x0 + 7.0, y0 + 1.0, z0 + 10.0], B)
+        cage = face_box([x0 + 0.3, y0 + 1.0, z0 + 0.3], [x0 + 6.7, y0 + 6.6, z0 + 9.7], K)
+        for f in cage['faces']:
+            cage['faces'][f]['uv'] = [0, 0, 16, 16]
+        for e in (base, cage):
+            if rot:
+                e['rotation'] = {'angle': rot, 'axis': 'y', 'origin': [x0 + 3.5, y0, z0 + 5.0]}
+        els += [base, cage]
+    els += [
+        box([10.6, 7.0, 10.2], [14.6, 10.6, 14.2], '#f'),
+        box([11.4, 10.6, 11.0], [13.8, 11.6, 13.4], '#w'),
+        box([12.2, 11.6, 11.8], [13.0, 14.0, 12.6], '#d'),
+    ]
+    tex = {'k': NS + 'wicker', 'b': PLANK, 'f': 'minecraft:block/red_concrete', 'w': 'minecraft:block/white_concrete',
+           'd': WOOD}
+    return model(tex, els, particle=PLANK)
+
+
+def sacks():
+    """Three sacks of grain: two standing, one lying across in front, their necks tied with cord."""
+    S, C = '#s', '#c'
+    els = []
+    for (x0, z0, rot) in ((0.8, 1.0, 0), (8.0, 1.6, 22.5)):
+        els += [
+            box([x0, 0.0, z0], [x0 + 7.0, 9.0, z0 + 6.6], S),
+            box([x0 + 0.6, 9.0, z0 + 0.6], [x0 + 6.4, 11.0, z0 + 6.0], S),
+            box([x0 + 2.2, 11.0, z0 + 2.0], [x0 + 4.8, 12.0, z0 + 4.6], C),
+            box([x0 + 2.6, 12.0, z0 + 2.4], [x0 + 4.4, 14.0, z0 + 4.2], S),
+        ]
+        if rot:
+            for e in els[-4:]:
+                e['rotation'] = {'angle': rot, 'axis': 'y', 'origin': [x0 + 3.5, 0, z0 + 3.3]}
+    els += [
+        box([1.0, 0.0, 9.0], [13.0, 5.6, 15.0], S),
+        box([13.0, 0.6, 10.0], [14.6, 4.8, 14.0], C),
+        box([14.6, 1.2, 10.6], [16.4, 4.2, 13.4], S),
+    ]
+    return model({'s': NS + 'burlap', 'c': ROPE}, els, particle=NS + 'burlap')
+
+
+def weapon_rack():
+    """The guards' rack at the Old Watch: a base beam and a rail on two posts, four practice weapons leaning in it
+    (blades up), a round wooden shield hung on the end post."""
+    W, D, I = '#w', '#d', '#i'
+    els = [
+        box([-6.0, 0.0, 5.0], [22.0, 2.0, 11.0], D),
+        box([-6.0, 0.0, 6.6], [-3.6, 20.0, 9.4], W),
+        box([19.6, 0.0, 6.6], [22.0, 20.0, 9.4], W),
+        box([-6.4, 13.0, 6.2], [22.4, 14.6, 9.8], W),
+        box([-6.4, 20.0, 6.2], [22.4, 21.2, 9.8], D),
+    ]
+    for i, (tex, x) in enumerate((('#s1', -1.6), ('#s2', 3.4), ('#s3', 8.4), ('#s4', 13.4))):
+        # an item icon draws its weapon corner to corner: turned 45 degrees it stands blade up
+        els.append(_sprite(x - 2.0, 3.0, x + 8.0, 13.0 + 3.0, 8.0, tex, rot=-45 if i % 2 == 0 else 45))
+    for x in (-1.0, 4.0, 9.0, 14.0, 19.0):
+        els.append(box([x, 13.4, 5.6], [x + 0.8, 14.2, 10.4], I))
+    # the shield: a disc (a square and its twin) on the end post, facing front
+    els.append(box([16.0, 6.0, 9.4], [26.0, 16.0, 10.6], '#sh'))
+    els.append(box([16.0, 6.0, 9.4], [26.0, 16.0, 10.6], '#sh', rot={'angle': 45, 'axis': 'z', 'origin': [21, 11, 10]}))
+    els.append(box([19.8, 9.8, 10.6], [22.2, 12.2, 11.4], I))
+    tex = {'w': SPRUCE, 'd': PLANK_D, 'i': IRON, 's1': 'minecraft:item/iron_sword', 's2': 'minecraft:item/wooden_sword',
+           's3': 'minecraft:item/stone_axe', 's4': 'minecraft:item/iron_sword', 'sh': 'minecraft:block/stripped_oak_log'}
+    return model(tex, els, particle=SPRUCE)
+
+
+# ----------------------------------------------------------------------------- main
+
+def main():
+    os.makedirs(MODELS, exist_ok=True)
+    paint_textures()
+    lights = {}
+    built = {}
+    for name, fn in (('lamp', lambda: lamp((1,))), ('lamp_twin', lambda: lamp((1, -1))), ('lamp_wall', lamp_wall),
+                     ('lamp_low', lamp_low), ('lamp_quay', lamp_quay), ('lantern_top', lantern_top),
+                     ('tool_rack', tool_rack)):
+        m, centres = fn()
+        built[name] = m
+        lights[name] = [[round(v, 2) for v in c] for c in centres]
+    built.update({
+        'rail': rail(), 'rail_buffer': rail_buffer(), 'cart': cart(), 'cart_load': cart_load(), 'ore_bin': ore_bin(),
+        'stone_pallet': stone_pallet(), 'wheelbarrow': wheelbarrow(), 'signpost': signpost(),
+        'rowboat': rowboat(), 'fish_rack': fish_rack(), 'creels': creels(), 'sacks': sacks(),
+        'weapon_rack': weapon_rack(),
+    })
+    bases = {'board': board()}
+    for dest, icon in BOARDS.items():
+        built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
+    for name, m in list(built.items()) + list(bases.items()):
+        check(name, m)
+    assert set(built) == set(CODES), sorted(set(built) ^ set(CODES))
+    out = dict(built)
+    out.update(bases)
+    for name, m in out.items():
+        with open(os.path.join(MODELS, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(m, f, indent=1)
+            f.write('\n')
+    icons_path = os.path.join(HERE, 'gui_icons.json')
+    with open(icons_path, encoding='utf-8') as f:
+        icons = json.load(f)
+    icons[MATERIAL] = [[code, NS + name] for name, code in sorted(CODES.items(), key=lambda kv: kv[1])]
+    with open(icons_path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(icons, f, indent=2, sort_keys=True)
+        f.write('\n')
+    # what the world generator needs to know about each model: its code, its foot, where it glows
+    meta = {name: {'cmd': CODES[name], 'foot': FOOT.get(name, 0), 'lights': lights.get(name, [])}
+            for name in sorted(CODES)}
+    meta['_board_heights'] = list(BOARD_HEIGHTS)
+    with open(os.path.join(HERE, 'world_props.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(meta, f, indent=1, sort_keys=True)
+        f.write('\n')
+    print('wrote %d models (%d bases), %d codes on %s' % (len(out), len(bases), len(CODES), MATERIAL))
+
+
+if __name__ == '__main__':
+    main()
