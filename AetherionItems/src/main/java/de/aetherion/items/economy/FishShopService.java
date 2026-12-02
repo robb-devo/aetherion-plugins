@@ -57,7 +57,7 @@ public final class FishShopService implements Listener {
                 "§7Balance: §e" + format(coins.get(player)) + " coins"));
         inventory.setItem(CLOSE_SLOT, button(Material.BARRIER, "§cClose"));
         ChromePage.open(player, inventory, ChromePage.Theme.FISH);
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_TRADE, 0.55f, 1.15f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.55f, 1.15f);
     }
 
     @EventHandler(priority = EventPriority.HIGH)

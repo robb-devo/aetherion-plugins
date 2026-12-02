@@ -101,7 +101,7 @@ public final class OriginFountain implements Listener {
         long cost = Math.max(0L, isle.config().raw().getLong("fountain.cost", 10L));
         if (!isle.takeCoins(player, cost)) {
             OriginText.bar(player, "§b≈ §7You need §6" + cost + " coins §7to toss.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, SoundCategory.PLAYERS, 0.5f, 1.2f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.5f, 1.2f);
             return;
         }
         cool.put(player.getUniqueId(), now + COOLDOWN_MS);

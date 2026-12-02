@@ -2,10 +2,6 @@ package de.aetherion.items.listener;
 
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.economy.FenceService;
-import de.aetherion.items.economy.GearTraderService;
-import de.aetherion.items.economy.MarketService;
-import de.aetherion.items.economy.TraderService;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.ArmorStand;
@@ -115,12 +111,6 @@ public final class WildlifeCombatListener implements Listener {
             return true;
         }
         if (target instanceof Tameable tameable && tameable.isTamed()) {
-            return true;
-        }
-        if (TraderService.isTrader(target)
-                || GearTraderService.isGearTrader(target)
-                || FenceService.isFence(target)
-                || MarketService.isMarketNpc(target)) {
             return true;
         }
         if (target.getScoreboardTags().contains("dungeon_keeper")) {

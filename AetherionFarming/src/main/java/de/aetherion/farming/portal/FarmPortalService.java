@@ -161,7 +161,7 @@ public final class FarmPortalService {
             int need = requiredFarmingLevel();
             int have = farmingLevel(player);
             player.sendMessage("§cFarm island needs Farming Lv. §f" + need + "§c. You have §f" + have + "§c.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
             markCooldown(player);
             return true;
         }

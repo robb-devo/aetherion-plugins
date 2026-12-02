@@ -155,7 +155,7 @@ public final class SpawnMenu {
 
         if (!hub.isUnlocked(player, clicked.id())) {
             player.sendMessage(hub.format("messages.locked", clicked));
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
             return;
         }
 

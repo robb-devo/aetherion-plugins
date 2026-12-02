@@ -29,11 +29,10 @@ public class NpcRemoverListener implements Listener {
                     "§7DEV · despawn an Aetherion NPC.",
                     "",
                     "§eRight-click a quest NPC",
-                    "§eor the Dungeon Keeper / Trader /",
-                    "§eGear Trader / Silas Markup /",
-                    "§eCrystal Liquidator /",
-                    "§eBazaar / Auction House /",
+                    "§eor the Dungeon Keeper /",
                     "§eLucky Vince.",
+                    "§7Service desks (Trader, Bazaar…):",
+                    "§7sneak-click their anchor.",
                     "§7Definition stays — place the",
                     "§7anchor again to move them."
             ));
@@ -65,30 +64,13 @@ public class NpcRemoverListener implements Listener {
             return;
         }
         Entity target = event.getRightClicked();
-        if (de.aetherion.items.economy.TraderService.isTrader(target)) {
+        // Service desks (Trader, Gear Trader, Silas, Liquidator, Bazaar, Auction House) are living NPCs now:
+        // sneak-click their anchor to despawn. An old villager body of one only goes away here.
+        String legacyDesk = de.aetherion.items.economy.ServiceNpcs.legacyId(target);
+        if (legacyDesk != null) {
             target.remove();
-            player.sendMessage("§eDespawned §fTrader§e. Place the emerald again to move him.");
-            return;
-        }
-        if (de.aetherion.items.economy.GearTraderService.isGearTrader(target)) {
-            target.remove();
-            player.sendMessage("§eDespawned §fGear Trader§e. Place the iron sword again to move him.");
-            return;
-        }
-        if (de.aetherion.items.economy.FenceService.isFence(target)) {
-            target.remove();
-            player.sendMessage("§eDespawned §fSilas Markup§e. Place the gold nugget again to move him.");
-            return;
-        }
-        if (de.aetherion.items.economy.LiquidatorService.isLiquidator(target)) {
-            target.remove();
-            player.sendMessage("§eDespawned §fCrystal Liquidator§e. Place the amethyst again to move him.");
-            return;
-        }
-        if (de.aetherion.items.economy.MarketService.isMarketNpc(target)) {
-            String name = target.getCustomName() == null ? "market NPC" : target.getCustomName();
-            target.remove();
-            player.sendMessage("§eDespawned " + name + "§e. Place the anchor again to move them.");
+            player.sendMessage("§eRemoved an old §f" + de.aetherion.items.economy.ServiceNpcs.label(legacyDesk)
+                    + "§e villager body.");
             return;
         }
         if (de.aetherion.items.casino.CasinoService.isCasinoNpc(target)) {

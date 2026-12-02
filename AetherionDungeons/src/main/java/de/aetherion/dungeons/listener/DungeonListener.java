@@ -1,6 +1,7 @@
 package de.aetherion.dungeons.listener;
 
 import de.aetherion.core.AetherKeys;
+import de.aetherion.core.npc.FancyBody;
 import de.aetherion.dungeons.AetherionDungeons;
 import de.aetherion.dungeons.bridge.BossEngineBridge;
 import de.aetherion.dungeons.instance.AshesEncounter;
@@ -29,7 +30,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -38,7 +38,6 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -46,11 +45,10 @@ import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.Merchant;
-import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Map;
@@ -77,6 +75,34 @@ public final class DungeonListener implements Listener {
         this.instances = instances;
         this.keeper = keeper;
         this.guide = guide;
+        routeNpcClicks();
+        // FancyNpcs may enable after this plugin: route again once every plugin is up.
+        plugin.getServer().getScheduler().runTask(plugin, this::routeNpcClicks);
+    }
+
+    /**
+     * Clicks on the Dungeons' FancyNpcs bodies (Keeper, Scribe, Gate Wardens). They are packet NPCs, so there is no
+     * villager or hitbox entity to click any more: FancyBody routes them here by name.
+     */
+    private void routeNpcClicks() {
+        FancyBody.onClick(plugin, DungeonKeeperService.FANCY_NAME, (player, name, left) -> {
+            if (!tryDespawnKeeper(player)) {
+                openKeeperMenu(player);
+            }
+        });
+        FancyBody.onClick(plugin, DungeonGuideService.FANCY_NAME, (player, name, left) -> {
+            if (guide == null || !player.isOnline()) {
+                return;
+            }
+            if (player.isSneaking() && player.hasPermission("aetherion.dungeon.admin")
+                    && DungeonGuideService.isAnchor(player.getInventory().getItemInMainHand())) {
+                guide.despawnAll();
+                player.sendMessage("§eDespawned §f" + DungeonGuideService.DISPLAY_NAME + "§e.");
+                return;
+            }
+            guide.openFor(player);
+        });
+        FancyBody.onClick(plugin, PrototypeDungeonBuilder.WARDEN_PREFIX, (player, name, left) -> markReady(player));
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -139,69 +165,6 @@ public final class DungeonListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onNpcClick(PlayerInteractEntityEvent event) {
-        if (guide != null && DungeonGuideService.isGuide(plugin, event.getRightClicked())) {
-            event.setCancelled(true);
-            if (event.getHand() != EquipmentSlot.HAND) {
-                return;
-            }
-            if (event.getPlayer().isSneaking() && event.getPlayer().hasPermission("aetherion.dungeon.admin")
-                    && DungeonGuideService.isAnchor(event.getPlayer().getInventory().getItemInMainHand())) {
-                guide.despawnAll();
-                event.getPlayer().sendMessage("§eDespawned §f" + DungeonGuideService.DISPLAY_NAME + "§e.");
-                return;
-            }
-            guide.openFor(event.getPlayer());
-            return;
-        }
-        if (!DungeonKeeperService.isKeeper(plugin, event.getRightClicked())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (tryDespawnKeeper(event.getPlayer())) {
-            return;
-        }
-        openKeeperMenu(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onNpcClickAt(PlayerInteractAtEntityEvent event) {
-        if (guide != null && DungeonGuideService.isGuide(plugin, event.getRightClicked())) {
-            event.setCancelled(true);
-            if (event.getHand() == EquipmentSlot.HAND) {
-                guide.openFor(event.getPlayer());
-            }
-            return;
-        }
-        if (!DungeonKeeperService.isKeeper(plugin, event.getRightClicked())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (tryDespawnKeeper(event.getPlayer())) {
-            return;
-        }
-        openKeeperMenu(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onReadyClick(PlayerInteractEntityEvent event) {
-        if (!PrototypeDungeonBuilder.isReadyNpc(plugin, event.getRightClicked())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        markReady(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onReliquaryClick(PlayerInteractEntityEvent event) {
         Block block = DungeonChestProps.blockOf(event.getRightClicked());
         if (block == null) {
@@ -212,38 +175,6 @@ public final class DungeonListener implements Listener {
             return;
         }
         instances.tryLootChest(event.getPlayer(), block);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onReadyClickAt(PlayerInteractAtEntityEvent event) {
-        if (!PrototypeDungeonBuilder.isReadyNpc(plugin, event.getRightClicked())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        markReady(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onNpcHit(EntityDamageByEntityEvent event) {
-        if (!(event.getDamager() instanceof Player player)) {
-            return;
-        }
-        if (PrototypeDungeonBuilder.isReadyNpc(plugin, event.getEntity())) {
-            event.setCancelled(true);
-            markReady(player);
-            return;
-        }
-        if (!DungeonKeeperService.isKeeper(plugin, event.getEntity())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (tryDespawnKeeper(player)) {
-            return;
-        }
-        openKeeperMenu(player);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
@@ -265,22 +196,7 @@ public final class DungeonListener implements Listener {
                 && DungeonLootFx.isLootChest(event.getClickedBlock())) {
             event.setCancelled(true);
             instances.tryLootChest(event.getPlayer(), event.getClickedBlock());
-            return;
         }
-        Entity target = event.getPlayer().getTargetEntity(5);
-        if (PrototypeDungeonBuilder.isReadyNpc(plugin, target)) {
-            event.setCancelled(true);
-            markReady(event.getPlayer());
-            return;
-        }
-        if (!DungeonKeeperService.isKeeper(plugin, target)) {
-            return;
-        }
-        event.setCancelled(true);
-        if (tryDespawnKeeper(event.getPlayer())) {
-            return;
-        }
-        openKeeperMenu(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
@@ -292,34 +208,7 @@ public final class DungeonListener implements Listener {
             if (event.getPlayer() instanceof Player player) {
                 instances.tryLootChest(player, chest.getBlock());
             }
-            return;
         }
-        if (event.getInventory().getType() != InventoryType.MERCHANT) {
-            return;
-        }
-        if (!(event.getPlayer() instanceof Player player)) {
-            return;
-        }
-        Entity trader = null;
-        if (event.getInventory().getHolder() instanceof Entity entity) {
-            trader = entity;
-        }
-        if (event.getInventory() instanceof MerchantInventory merchantInventory) {
-            Merchant merchant = merchantInventory.getMerchant();
-            if (merchant instanceof Entity entity) {
-                trader = entity;
-            }
-        }
-        if (PrototypeDungeonBuilder.isReadyNpc(plugin, trader)) {
-            event.setCancelled(true);
-            markReady(player);
-            return;
-        }
-        if (!DungeonKeeperService.isKeeper(plugin, trader)) {
-            return;
-        }
-        event.setCancelled(true);
-        openKeeperMenu(player);
     }
 
     private boolean tryDespawnKeeper(Player player) {
@@ -585,20 +474,21 @@ public final class DungeonListener implements Listener {
         }
     }
 
+    /** Keeper and Scribe are FancyNpcs bodies now: tagged entities a chunk brings along are old villagers/hitboxes. */
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        org.bukkit.Location saved = keeper.getSaved();
         for (Entity entity : event.getChunk().getEntities()) {
-            if (!DungeonKeeperService.isKeeper(plugin, entity)) {
-                continue;
-            }
-            if (saved == null || saved.getWorld() == null || !saved.getWorld().equals(entity.getWorld())) {
-                entity.remove();
-                continue;
-            }
-            if (entity.getLocation().distanceSquared(saved) > 16) {
+            if (DungeonKeeperService.isKeeper(plugin, entity) || DungeonGuideService.isGuide(plugin, entity)) {
                 entity.remove();
             }
+        }
+    }
+
+    /** An instance world goes away (run over, warm pool discard, shutdown): its Gate Warden body goes with it. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInstanceUnload(WorldUnloadEvent event) {
+        if (event.getWorld().getName().startsWith(InstanceManager.WORLD_PREFIX)) {
+            FancyBody.remove(PrototypeDungeonBuilder.wardenName(event.getWorld()));
         }
     }
 

@@ -644,6 +644,16 @@ dialogs:
   liquidator_intro:
     - "Kristall-Schalter. Kaufen, verkaufen oder Mats zu Aether Crystals schmelzen."
     - "Crystals gibt's im offiziellen Shop — oder als Level-Belohnung."
+  trader_intro:
+    - "Ressourcen rein, Münzen raus. Gear geht nebenan."
+  gear_trader_intro:
+    - "Starter-Gear zum ehrlichen Preis. Altes Gear kauf ich zurück."
+  fence_intro:
+    - "Boss-Uniques. Quittung zuerst. Dann reden wir über den Aufschlag."
+  bazaar_intro:
+    - "Bazaar. Stell deine Ressourcen ein, kauf die von anderen."
+  auction_house_intro:
+    - "Auktionshaus. Gear und Werkzeug, nur Sofortkauf."
   canopy_clerk_intro:
     - "Ich will Inselholz — komprimiert. Keine Hafenreste."
     - "Foraging §e5§f. Dann je ein Compressed Oak, Birch, Spruce."
@@ -1725,6 +1735,16 @@ talk:
   liquidator:
     desk: "Kristall-Schalter, {player}. Kaufen, verkaufen oder Mats zu Aether Crystals schmelzen."
     crystals: "Crystals gibt's im offiziellen Shop — oder als Level-Belohnung."
+  trader:
+    desk: "Ressourcen rein, Münzen raus, {player}."
+  gear_trader:
+    desk: "Frischer Stahl, {player}. Such dir was aus."
+  fence:
+    desk: "Quittung, {player}? Dann wird's teuer."
+  bazaar:
+    desk: "Bazaar ist offen, {player}. Ressourcen rein, Ressourcen raus."
+  auction_house:
+    desk: "Auktionshaus, {player}. Gear und Werkzeug, Sofortkauf."
   surveyor:
     got_page: "Eine Blaupause! Oh, die ist gut. Der Tisch gehört dir — stempel sie in ein Tool."
     trolls: "Trolle kriechen jetzt durch die Adern, {player}. Jag sie — sie droppen Blaupausen-Seiten."
@@ -2471,6 +2491,26 @@ cast:
     greet_new: ["{player}. Die Kristalle flüstern über dich. Meistens Zahlen."]
     greet: ["Kaufen oder schmelzen, {player}?"]
     idle: ["Amethyst kommt roh rein und geht als Münze raus. Das ist mein ganzer Job, und ich lieb ihn.", "Lila ist hier keine Farbe. Lila ist ein Preis.", "Schmelzen, prägen, zweimal zählen. Ich hab noch nie eine einzige Scherbe verloren."]
+  trader:
+    greet_new: ["Ressourcen dabei, {player}? Ich hab Münzen."]
+    greet: ["Verkaufen, {player}? Stapel's hin.", "Wieder mit vollem Beutel, {player}?"]
+    idle: ["Bruchstein, Weizen, Stämme. Ich kauf alles. Gear geht nebenan.", "Fairer Preis, schnelle Münzen. Nicht feilschen, das hält auf."]
+  gear_trader:
+    greet_new: ["Neue Klinge, {player}? Starter-Stahl, ehrlicher Preis."]
+    greet: ["Brauchst du 'ne Schneide, {player}?"]
+    idle: ["Jedes Schwert hier wurde einmal geschwungen. Von mir. Qualitätskontrolle.", "Altes Gear rein, neues Gear raus. Den Rost behalt ich."]
+  fence:
+    greet_new: ["{player}. Boss-Beute, erst die Quittung. Dann reden wir über den Aufschlag."]
+    greet: ["Wieder da für überteuerten Ruhm, {player}?"]
+    idle: ["Aufschlag ist eine Liebessprache. Meine.", "Ich stehle nicht. Ich verlange nur, als hätte ich.", "Quittung oder nichts. Ich bin Profi."]
+  bazaar:
+    greet_new: ["Bazaar ist offen, {player}. Stell deine Ressourcen ein, kauf die von anderen."]
+    greet: ["Die Preise haben sich bewegt, {player}. Tun sie immer."]
+    idle: ["Weizen steigt. Bruchstein fällt. Kies will keiner.", "Nur ganze Säcke. Einzelne Samen zähl ich nicht."]
+  auction_house:
+    greet_new: ["Auktionshaus, {player}. Gear und Werkzeug, nur Sofortkauf."]
+    greet: ["Was Glänzendes zum Einstellen, {player}?"]
+    idle: ["Zum Ersten. Zum Zweiten. Weg an den dicksten Geldbeutel.", "Jeder Helm hier hat eine Geschichte. Die meisten enden schlecht."]
   canopy_clerk:
     accept: "Proben kommen."
     decline: "Jetzt nicht."

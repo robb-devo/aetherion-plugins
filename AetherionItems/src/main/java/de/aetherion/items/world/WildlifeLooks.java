@@ -4,10 +4,6 @@ import de.aetherion.core.AetherEntities;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.economy.CompressedResource;
-import de.aetherion.items.economy.TraderService;
-import de.aetherion.items.economy.GearTraderService;
-import de.aetherion.items.economy.FenceService;
-import de.aetherion.items.economy.MarketService;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -1177,10 +1173,7 @@ public final class WildlifeLooks implements Listener {
         if (de.aetherion.items.mining.OreTrollListener.isOreTroll((org.bukkit.entity.Entity) entity)) {
             return entity.getPersistentDataContainer().has(ItemKeys.wildlifeTitle(), PersistentDataType.STRING);
         }
-        return !TraderService.isTrader(entity)
-                && !GearTraderService.isGearTrader(entity)
-                && !FenceService.isFence(entity)
-                && !MarketService.isMarketNpc(entity);
+        return de.aetherion.items.economy.ServiceNpcs.legacyId(entity) == null;
     }
 
     private void applySturdy(LivingEntity entity) {

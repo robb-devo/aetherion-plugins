@@ -187,7 +187,7 @@ public final class HarvestOrders {
         profile.slotReadyAt[slot] = System.currentTimeMillis() + RESTOCK_MS;
         profile.ordersDone++;
         isle.profiles().markDirty();
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.PLAYERS, 0.7f, 1.2f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.2f);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.6f);
         String bonus = coins > order.coins() ? " §8(Market Day +" + IsleText.coins(coins - order.coins()) + ")" : "";
         player.sendMessage("§6Hattie §8» §fDelivered to " + order.client() + ". §6+" + IsleText.coins(coins) + " coins"

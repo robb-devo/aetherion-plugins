@@ -1,22 +1,20 @@
 package de.aetherion.hub.origin;
 
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
-import org.bukkit.entity.Villager;
 
 import java.util.List;
 import java.util.Locale;
 
 /**
  * The Origin cast: five townsfolk who run the island's own loops (journal, skyways, bells, glowcaps, sky).
- * They are Hub-owned FancyNpcs (player model) when FancyNpcs is present, with villager fallback.
+ * They are Hub-owned FancyNpcs people, each in a painted cast skin ({@code skins/cast/origin_<id>.png}); no villagers:
+ * without FancyNpcs they are not placed.
  * Nobody here talks through the Quests LivingNpc / TalkUx stack — boards stay Hub GUIs, barks use a
  * Hub-owned bubble. None of them stand on a Quests NPC's spot. Spots come from {@code origin.yml → cast.presets}.
  */
 public enum OriginRole {
 
-    GUIDE("Orla Vane", "Origin Journal", "§6", "cartographer", "plains", Material.FILLED_MAP,
+    GUIDE("Orla Vane", "Origin Journal", "§6", "origin_guide", true, Material.FILLED_MAP,
             "Journal · tour · districts",
             List.of(
                     "Thirteen districts, one island, and every one of them thinks it's the capital. Only one's right.",
@@ -25,7 +23,7 @@ public enum OriginRole {
                     "Walk it once, then fly it. Origin looks different from the sky.",
                     "Keep the Journal close. I filled mine twice."
             )),
-    KEEPER("Cobb Kettleby", "Skyway Ledger", "§b", "fletcher", "taiga", Material.FEATHER,
+    KEEPER("Cobb Kettleby", "Skyway Ledger", "§b", "origin_keeper", false, Material.FEATHER,
             "Skyways · updrafts · glides",
             List.of(
                     "Updraft's behind me. Step in, keep your arms in, don't argue with the wind.",
@@ -34,7 +32,7 @@ public enum OriginRole {
                     "The Summit Glide lands you in the Capital. Mostly on your feet.",
                     "Sprinting on a glide? Brave. Pointless, but brave."
             )),
-    BELLKEEPER("Sister Aurel", "Keeper of the Seven Bells", "§e", "cleric", "snow", Material.BELL,
+    BELLKEEPER("Sister Aurel", "Keeper of the Seven Bells", "§e", "origin_bellkeeper", true, Material.BELL,
             "The Seven Bells · the old hymn",
             List.of(
                     "Seven bells, seven notes. Ring them all and the old hymn plays.",
@@ -43,7 +41,7 @@ public enum OriginRole {
                     "Every bell here was cast for someone. Most have forgotten who.",
                     "Hear that hum after dark? Starbells. They answer the big ones."
             )),
-    TENDER("Fen Glowmoor", "Glowcap Tender", "§9", "farmer", "swamp", Material.GLOW_BERRIES,
+    TENDER("Fen Glowmoor", "Glowcap Tender", "§9", "origin_tender", false, Material.GLOW_BERRIES,
             "Glowcap waystones · travel",
             List.of(
                     "Touch a glowcap once and it remembers you. Touch two and they gossip.",
@@ -52,7 +50,7 @@ public enum OriginRole {
                     "They glow brighter at night. So do I, frankly.",
                     "The Northwild cap is the loneliest. Go say hello."
             )),
-    STARGAZER("Stellan Voss", "Summit Stargazer", "§d", "librarian", "savanna", Material.SPYGLASS,
+    STARGAZER("Stellan Voss", "Summit Stargazer", "§d", "origin_stargazer", false, Material.SPYGLASS,
             "Vistas · the night sky · wishes",
             List.of(
                     "Stand somewhere high and the island names itself. Five spots. Find them.",
@@ -66,19 +64,19 @@ public enum OriginRole {
     private final String display;
     private final String title;
     private final String color;
-    private final String profession;
-    private final String type;
+    private final String castId;
+    private final boolean slim;
     private final Material icon;
     private final String role;
     private final List<String> barks;
 
-    OriginRole(String display, String title, String color, String profession, String type,
+    OriginRole(String display, String title, String color, String castId, boolean slim,
                Material icon, String role, List<String> barks) {
         this.display = display;
         this.title = title;
         this.color = color;
-        this.profession = profession;
-        this.type = type;
+        this.castId = castId;
+        this.slim = slim;
         this.icon = icon;
         this.role = role;
         this.barks = barks;
@@ -96,14 +94,14 @@ public enum OriginRole {
         return color;
     }
 
-    public Villager.Profession profession() {
-        Villager.Profession found = Registry.VILLAGER_PROFESSION.get(NamespacedKey.minecraft(profession));
-        return found != null ? found : Villager.Profession.NITWIT;
+    /** Painted cast skin {@code skins/cast/<castId>.png} in the Hub jar. */
+    public String castId() {
+        return castId;
     }
 
-    public Villager.Type villagerType() {
-        Villager.Type found = Registry.VILLAGER_TYPE.get(NamespacedKey.minecraft(type));
-        return found != null ? found : Villager.Type.PLAINS;
+    /** True for the slim (three-pixel arm) skin model. */
+    public boolean slim() {
+        return slim;
     }
 
     public Material icon() {

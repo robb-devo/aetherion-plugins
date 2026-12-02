@@ -971,6 +971,47 @@ public class QuestNPCRegistry {
                 "liquidator_intro",
                 ""
         ));
+        // Items service desks — living people instead of villagers; a click opens the Items shop at once.
+        registerNPC(new QuestNPC(
+                "trader",
+                "Trader",
+                NPCType.FLAVOR,
+                "",
+                "trader_intro",
+                ""
+        ));
+        registerNPC(new QuestNPC(
+                "gear_trader",
+                "Gear Trader",
+                NPCType.FLAVOR,
+                "",
+                "gear_trader_intro",
+                ""
+        ));
+        registerNPC(new QuestNPC(
+                "fence",
+                "Silas Markup",
+                NPCType.FLAVOR,
+                "",
+                "fence_intro",
+                ""
+        ));
+        registerNPC(new QuestNPC(
+                "bazaar",
+                "Bazaar Clerk",
+                NPCType.FLAVOR,
+                "",
+                "bazaar_intro",
+                ""
+        ));
+        registerNPC(new QuestNPC(
+                "auction_house",
+                "Auctioneer",
+                NPCType.FLAVOR,
+                "",
+                "auction_house_intro",
+                ""
+        ));
         registerNPC(new QuestNPC(
                 "amethyst_mines_guide",
                 "Crystal Guide",

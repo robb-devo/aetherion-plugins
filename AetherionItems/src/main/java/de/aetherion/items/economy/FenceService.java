@@ -10,15 +10,12 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -85,14 +82,6 @@ public final class FenceService implements Listener {
                 && item.getItemMeta().getPersistentDataContainer().has(ItemKeys.fenceAnchor(), PersistentDataType.BYTE);
     }
 
-    public static boolean isFence(org.bukkit.entity.Entity entity) {
-        if (entity == null) {
-            return false;
-        }
-        String id = entity.getPersistentDataContainer().get(ItemKeys.traderNpc(), PersistentDataType.STRING);
-        return NPC_ID.equals(id);
-    }
-
     public void open(Player player) {
         Inventory inventory = Bukkit.createInventory(new Holder(), 54, TITLE);
         fill(inventory);
@@ -131,29 +120,10 @@ public final class FenceService implements Listener {
         }
         Location location = event.getClickedBlock().getRelative(event.getBlockFace()).getLocation().add(0.5, 0, 0.5);
         location.setYaw(player.getLocation().getYaw() + 180F);
-        spawn(location);
-        player.sendMessage("§aSpawned Silas Markup.");
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onClickNpc(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (!isFence(event.getRightClicked())) {
-            return;
-        }
-        if (de.aetherion.items.world.NpcRemoverListener.isRemover(event.getPlayer().getInventory().getItemInMainHand())) {
-            return;
-        }
-        event.setCancelled(true);
-        open(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDamage(EntityDamageEvent event) {
-        if (isFence(event.getEntity())) {
-            event.setCancelled(true);
+        if (ServiceNpcs.place(plugin, ServiceNpcs.FENCE, location)) {
+            player.sendMessage("§aPlaced Silas Markup.");
+        } else {
+            player.sendMessage("§cFailed to place Silas Markup (FancyNPC / Quests missing?).");
         }
     }
 
@@ -180,7 +150,7 @@ public final class FenceService implements Listener {
         }
         if (!unlocked(player, offer.bossId)) {
             player.sendMessage("§6Silas Markup §8» §7Kill §f" + offer.bossName + " §7once. Then we overcharge you.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 0.8f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.8f);
             return;
         }
         buy(player, offer);
@@ -194,50 +164,12 @@ public final class FenceService implements Listener {
         }
     }
 
-    public boolean despawn(org.bukkit.entity.Entity entity) {
-        if (!isFence(entity)) {
-            return false;
-        }
-        entity.remove();
-        return true;
-    }
-
-    private void spawn(Location location) {
-        Villager villager = location.getWorld().spawn(location, Villager.class, spawned -> {
-            spawned.setCustomName("§6Silas Markup");
-            spawned.setCustomNameVisible(true);
-            spawned.setAI(false);
-            spawned.setInvulnerable(true);
-            spawned.setCollidable(false);
-            spawned.setSilent(true);
-            spawned.setPersistent(true);
-            spawned.setRemoveWhenFarAway(false);
-            spawned.setProfession(Villager.Profession.LIBRARIAN);
-            spawned.getPersistentDataContainer().set(ItemKeys.traderNpc(), PersistentDataType.STRING, NPC_ID);
-        });
-        villager.setProfession(Villager.Profession.LIBRARIAN);
-        villager.setRecipes(List.of());
-    }
-
     private void despawnNearest(Player player) {
-        org.bukkit.entity.Entity closest = null;
-        double best = 8.0;
-        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(8, 8, 8)) {
-            if (!isFence(entity)) {
-                continue;
-            }
-            double distance = entity.getLocation().distanceSquared(player.getLocation());
-            if (distance < best * best) {
-                best = Math.sqrt(distance);
-                closest = entity;
-            }
+        if (ServiceNpcs.forget(ServiceNpcs.FENCE)) {
+            player.sendMessage("§eDespawned Silas Markup.");
+        } else {
+            player.sendMessage("§cNo Silas placed.");
         }
-        if (closest == null) {
-            player.sendMessage("§cNo Silas nearby.");
-            return;
-        }
-        closest.remove();
-        player.sendMessage("§eDespawned Silas Markup.");
     }
 
     private void buy(Player player, Offer offer) {
@@ -248,7 +180,7 @@ public final class FenceService implements Listener {
         ItemStack bought = offer.create.get();
         player.getInventory().addItem(bought).values()
                 .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.8f, 0.7f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 0.7f);
         player.sendMessage("§6Silas Markup §8» §7" + offer.label + " §8· §c-" + format(offer.price)
                 + " coins§7. Pleasure doing predatory business.");
     }

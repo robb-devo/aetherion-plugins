@@ -12,17 +12,14 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerKickEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -117,10 +114,6 @@ public final class MarketService implements Listener {
         return hasByte(item, ItemKeys.auctionAnchor());
     }
 
-    public static boolean isMarketNpc(Entity entity) {
-        return channelOf(entity) != null;
-    }
-
     public void openBazaar(Player player) {
         if (blockDungeonMarket(player)) {
             return;
@@ -144,14 +137,6 @@ public final class MarketService implements Listener {
             return false;
         }
         player.sendMessage("§7Market's in the Capital — not here on the dungeon hub.");
-        return true;
-    }
-
-    public boolean despawn(Entity entity) {
-        if (!isMarketNpc(entity)) {
-            return false;
-        }
-        entity.remove();
         return true;
     }
 
@@ -185,33 +170,11 @@ public final class MarketService implements Listener {
         }
         Location location = event.getClickedBlock().getRelative(event.getBlockFace()).getLocation().add(0.5, 0, 0.5);
         location.setYaw(player.getLocation().getYaw() + 180F);
-        spawn(location, channel);
-        player.sendMessage("§aSpawned the " + label(channel) + ".");
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onClickNpc(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        MarketChannel channel = channelOf(event.getRightClicked());
-        if (channel == null) {
-            return;
-        }
-        if (de.aetherion.items.world.NpcRemoverListener.isRemover(event.getPlayer().getInventory().getItemInMainHand())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (blockDungeonMarket(event.getPlayer())) {
-            return;
-        }
-        openBrowse(event.getPlayer(), channel, 0);
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDamage(EntityDamageEvent event) {
-        if (isMarketNpc(event.getEntity())) {
-            event.setCancelled(true);
+        String npcId = npcId(channel);
+        if (ServiceNpcs.place(plugin, npcId, location)) {
+            player.sendMessage("§aPlaced the " + ServiceNpcs.label(npcId) + ".");
+        } else {
+            player.sendMessage("§cFailed to place the " + ServiceNpcs.label(npcId) + " (FancyNPC / Quests missing?).");
         }
     }
 
@@ -860,63 +823,18 @@ public final class MarketService implements Listener {
         return count;
     }
 
-    private void spawn(Location location, MarketChannel channel) {
-        String title = channel == MarketChannel.BAZAAR ? "§6Bazaar" : "§eAuction House";
-        Villager villager = location.getWorld().spawn(location, Villager.class, spawned -> {
-            spawned.setCustomName(title);
-            spawned.setCustomNameVisible(true);
-            spawned.setAI(false);
-            spawned.setInvulnerable(true);
-            spawned.setCollidable(false);
-            spawned.setSilent(true);
-            spawned.setPersistent(true);
-            spawned.setRemoveWhenFarAway(false);
-            spawned.setProfession(channel == MarketChannel.BAZAAR
-                    ? Villager.Profession.FARMER
-                    : Villager.Profession.WEAPONSMITH);
-            spawned.getPersistentDataContainer().set(
-                    channel == MarketChannel.BAZAAR ? ItemKeys.bazaarNpc() : ItemKeys.auctionNpc(),
-                    PersistentDataType.STRING,
-                    channel.name()
-            );
-        });
-        villager.setProfession(channel == MarketChannel.BAZAAR
-                ? Villager.Profession.FARMER
-                : Villager.Profession.WEAPONSMITH);
+    /** Quest NPC id of the clerk behind a counter (living NPC, see {@link ServiceNpcs}). */
+    private static String npcId(MarketChannel channel) {
+        return channel == MarketChannel.BAZAAR ? ServiceNpcs.BAZAAR : ServiceNpcs.AUCTION_HOUSE;
     }
 
     private void despawnNearest(Player player, MarketChannel channel) {
-        Entity closest = null;
-        double best = 8.0;
-        for (Entity entity : player.getNearbyEntities(8, 8, 8)) {
-            if (channelOf(entity) != channel) {
-                continue;
-            }
-            double distance = entity.getLocation().distanceSquared(player.getLocation());
-            if (distance < best * best) {
-                best = Math.sqrt(distance);
-                closest = entity;
-            }
+        String npcId = npcId(channel);
+        if (ServiceNpcs.forget(npcId)) {
+            player.sendMessage("§eDespawned the " + ServiceNpcs.label(npcId) + ".");
+        } else {
+            player.sendMessage("§cNo " + ServiceNpcs.label(npcId) + " placed.");
         }
-        if (closest == null) {
-            player.sendMessage("§cNo " + label(channel) + " nearby.");
-            return;
-        }
-        closest.remove();
-        player.sendMessage("§eDespawned the " + label(channel) + ".");
-    }
-
-    private static MarketChannel channelOf(Entity entity) {
-        if (entity == null) {
-            return null;
-        }
-        if (entity.getPersistentDataContainer().has(ItemKeys.bazaarNpc(), PersistentDataType.STRING)) {
-            return MarketChannel.BAZAAR;
-        }
-        if (entity.getPersistentDataContainer().has(ItemKeys.auctionNpc(), PersistentDataType.STRING)) {
-            return MarketChannel.AUCTION;
-        }
-        return null;
     }
 
     private UUID listingId(ItemStack item) {

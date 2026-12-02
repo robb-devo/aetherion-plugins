@@ -1,5 +1,6 @@
 package de.aetherion.pit.npc;
 
+import de.aetherion.core.npc.CastSkins;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.pit.AetherionPit;
 import de.aetherion.pit.hub.HubHolograms;
@@ -43,16 +44,20 @@ public final class HubNpcService implements PluginMessageListener {
     public static final String FANCY_MODPACK = "ae_hub_modpack";
     public static final String FANCY_PIT = "ae_hub_pit";
 
-    /** {@code profession} is a FancyNpcs villager attribute; {@code glow} a NamedTextColor name or null. */
-    public record Station(String key, String fancyName, EntityType type, String profession, String glow) {
+    /**
+     * {@code castId} is a painted cast skin bundled in this jar ({@code skins/cast/<castId>.png}, signed by
+     * {@link CastSkins}) or null; {@code glow} a NamedTextColor name or null. No station is a villager (Robb: no
+     * villagers on the network): Modpack and Shop are people in their own painted skins.
+     */
+    public record Station(String key, String fancyName, EntityType type, String castId, String glow) {
     }
 
     public static final List<Station> STATIONS = List.of(
             new Station("aetherion", FANCY_AETHERION, EntityType.PLAYER, null, "light_purple"),
-            new Station("modpack", FANCY_MODPACK, EntityType.VILLAGER, "librarian", null),
+            new Station("modpack", FANCY_MODPACK, EntityType.PLAYER, "hub_modpack", null),
             new Station("pit", FANCY_PIT, EntityType.VINDICATOR, null, "red"),
             new Station("discord", FANCY_DISCORD, EntityType.PLAYER, null, null),
-            new Station("shop", FANCY_SHOP, EntityType.VILLAGER, "weaponsmith", null)
+            new Station("shop", FANCY_SHOP, EntityType.PLAYER, "hub_shop", null)
     );
 
     private static final String DEFAULT_AETHERION_SKIN =
@@ -292,7 +297,7 @@ public final class HubNpcService implements PluginMessageListener {
             }
             Object existing = FancyNpcFacade.getNpc(manager, fancyName);
             if (existing != null && station.type() != typeOf(FancyNpcFacade.data(existing))) {
-                // Body type changed (the shop used to be a skinless player): rebuild it.
+                // Body type changed (Modpack and Shop used to be villagers): rebuild it once.
                 FancyNpcFacade.removeForAll(existing);
                 FancyNpcFacade.unregister(manager, existing);
                 existing = null;
@@ -303,6 +308,7 @@ public final class HubNpcService implements PluginMessageListener {
                 FancyNpcFacade.invoke(data, "setDisplayName", String.class, "<empty>");
                 applyGlowAndVisibility(data, station.glow(), visibility);
                 applySkin(data, skin);
+                applyCastSkin(station, data);
                 FancyNpcFacade.setSaveToFile(existing, true);
                 FancyNpcFacade.moveForAll(existing);
                 FancyNpcFacade.updateForAll(existing);
@@ -319,19 +325,11 @@ public final class HubNpcService implements PluginMessageListener {
             FancyNpcFacade.invoke(data, "setTurnToPlayer", boolean.class, true);
             applyGlowAndVisibility(data, station.glow(), visibility);
             applySkin(data, skin);
+            applyCastSkin(station, data);
             FancyNpcFacade.invokeQuiet(data, "setSpawnEntity", boolean.class, true);
-            Object attribute = station.profession() == null ? null : villagerAttribute("profession");
-            if (attribute != null) {
-                data.getClass().getMethod("addAttribute", Class.forName("de.oliver.fancynpcs.api.NpcAttribute"),
-                        String.class).invoke(data, attribute, station.profession());
-            }
             Object npc = FancyNpcFacade.adapt(data);
             FancyNpcFacade.setSaveToFile(npc, true);
             FancyNpcFacade.create(npc);
-            if (attribute != null) {
-                attribute.getClass().getMethod("apply", FancyNpcFacade.npcClass(), String.class)
-                        .invoke(attribute, npc, station.profession());
-            }
             FancyNpcFacade.register(manager, npc);
             FancyNpcFacade.spawnForAll(npc);
             FancyNpcFacade.saveNpcs(manager, true);
@@ -351,15 +349,25 @@ public final class HubNpcService implements PluginMessageListener {
         }
     }
 
-    private static Object villagerAttribute(String name) {
+    /** Painted cast skin of a station (Modpack, Shop); shows it once MineSkin has signed a fresh PNG. */
+    private void applyCastSkin(Station station, Object data) {
+        if (station.castId() == null || station.type() != EntityType.PLAYER) {
+            return;
+        }
+        CastSkins.apply(plugin, data, station.castId(), false, () -> refreshCastSkin(station));
+    }
+
+    private void refreshCastSkin(Station station) {
         try {
-            Object api = FancyNpcFacade.plugin();
-            Object attributes = api.getClass().getMethod("getAttributeManager").invoke(api);
-            return attributes.getClass()
-                    .getMethod("getAttributeByName", EntityType.class, String.class)
-                    .invoke(attributes, EntityType.VILLAGER, name);
-        } catch (ReflectiveOperationException | RuntimeException ex) {
-            return null;
+            Object npc = FancyNpcFacade.getNpc(FancyNpcFacade.manager(), station.fancyName());
+            if (npc == null) {
+                return;
+            }
+            CastSkins.apply(plugin, FancyNpcFacade.data(npc), station.castId(), false, null);
+            FancyNpcFacade.removeFromPlayersQuiet(npc);
+            FancyNpcFacade.spawnForAll(npc);
+            FancyNpcFacade.saveNpcs(FancyNpcFacade.manager(), true);
+        } catch (Throwable ignored) {
         }
     }
 

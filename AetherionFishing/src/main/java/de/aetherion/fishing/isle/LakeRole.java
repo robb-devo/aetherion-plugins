@@ -1,9 +1,6 @@
 package de.aetherion.fishing.isle;
 
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
-import org.bukkit.entity.Villager;
 
 import java.util.List;
 import java.util.Locale;
@@ -15,7 +12,7 @@ import java.util.Locale;
  */
 public enum LakeRole {
 
-    HARBOURMASTER("Maren Hollowtide", "Harbourmaster", "§b", "fisherman", "swamp", Material.FISHING_ROD,
+    HARBOURMASTER("Maren Hollowtide", "Harbourmaster", "§b", "lake_maren", true, Material.FISHING_ROD,
             "Angler card · waters · records",
             List.of(
                     "Welcome to the harbour. Every water on this isle has its own fish — go meet them.",
@@ -23,7 +20,7 @@ public enum LakeRole {
                     "The shoal moves. If you're not chasing it, someone else is.",
                     "When the bells ring, drop what you're doing and fish."
             )),
-    BAIT("Tilly Brinewater", "Bait Shack", "§e", "fisherman", "plains", Material.KELP,
+    BAIT("Tilly Brinewater", "Bait Shack", "§e", "lake_tilly", true, Material.KELP,
             "Turns your catch into bait",
             List.of(
                     "Bait's made of fish. Circle of life, love. Mostly the fish's.",
@@ -31,7 +28,7 @@ public enum LakeRole {
                     "Emperor's Feast is dear because emperors are dear.",
                     "A missed bite still eats the bait. That's not me, that's the fish."
             )),
-    TAXIDERMIST("Odile Marsh", "Taxidermist", "§d", "leatherworker", "taiga", Material.TROPICAL_FISH,
+    TAXIDERMIST("Odile Marsh", "Taxidermist", "§d", "lake_odile", true, Material.TROPICAL_FISH,
             "Angler's Log · buys trophies",
             List.of(
                     "Bring me the heavy ones. I pay by weight, not by excuses.",
@@ -39,7 +36,7 @@ public enum LakeRole {
                     "I've mounted a Reed Pike that bit me back. Twice.",
                     "Records are for breaking. Mine included."
             )),
-    LAKEWATCHER("Old Finn", "Lakewatcher", "§3", "cartographer", "swamp", Material.SPYGLASS,
+    LAKEWATCHER("Old Finn", "Lakewatcher", "§3", "lake_finn", false, Material.SPYGLASS,
             "Shoal · Silver Run · the Eldermaw",
             List.of(
                     "Watch the water. When it boils, that's the shoal.",
@@ -51,19 +48,19 @@ public enum LakeRole {
     private final String display;
     private final String title;
     private final String color;
-    private final String profession;
-    private final String type;
+    private final String castId;
+    private final boolean slim;
     private final Material icon;
     private final String role;
     private final List<String> barks;
 
-    LakeRole(String display, String title, String color, String profession, String type,
+    LakeRole(String display, String title, String color, String castId, boolean slim,
              Material icon, String role, List<String> barks) {
         this.display = display;
         this.title = title;
         this.color = color;
-        this.profession = profession;
-        this.type = type;
+        this.castId = castId;
+        this.slim = slim;
         this.icon = icon;
         this.role = role;
         this.barks = barks;
@@ -81,14 +78,14 @@ public enum LakeRole {
         return color;
     }
 
-    public Villager.Profession profession() {
-        Villager.Profession found = Registry.VILLAGER_PROFESSION.get(NamespacedKey.minecraft(profession));
-        return found != null ? found : Villager.Profession.NITWIT;
+    /** Painted skin of the FancyNpcs body: {@code skins/cast/<castId>.png} in this plugin's jar. */
+    public String castId() {
+        return castId;
     }
 
-    public Villager.Type villagerType() {
-        Villager.Type found = Registry.VILLAGER_TYPE.get(NamespacedKey.minecraft(type));
-        return found != null ? found : Villager.Type.PLAINS;
+    /** True when the skin uses the slim (3 px) arm model. */
+    public boolean slim() {
+        return slim;
     }
 
     public Material icon() {

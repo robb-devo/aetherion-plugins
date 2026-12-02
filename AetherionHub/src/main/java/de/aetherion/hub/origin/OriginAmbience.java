@@ -46,15 +46,15 @@ public final class OriginAmbience {
                 List.of(new Sample(Sound.ENTITY_PARROT_AMBIENT, 0.35f, 1.6f, 2.0f),
                         new Sample(Sound.ENTITY_BOAT_PADDLE_WATER, 0.4f, 0.8f, 1.0f),
                         new Sample(Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE, 0.25f, 0.6f, 0.8f),
-                        new Sample(Sound.ENTITY_VILLAGER_AMBIENT, 0.25f, 0.9f, 1.1f),
+                        new Sample(Sound.ITEM_BOOK_PAGE_TURN, 0.25f, 0.9f, 1.1f),
                         new Sample(Sound.BLOCK_CHAIN_PLACE, 0.2f, 0.5f, 0.7f)),
                 List.of(new Sample(Sound.BLOCK_WATER_AMBIENT, 0.45f, 0.7f, 0.9f),
                         new Sample(Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE, 0.2f, 0.5f, 0.6f),
                         new Sample(Sound.BLOCK_BELL_RESONATE, 0.15f, 1.4f, 1.6f)),
                 false, false, false));
         PALETTES.put("capital", new Palette(
-                List.of(new Sample(Sound.ENTITY_VILLAGER_AMBIENT, 0.3f, 0.85f, 1.15f),
-                        new Sample(Sound.ENTITY_VILLAGER_TRADE, 0.25f, 0.9f, 1.1f),
+                List.of(new Sample(Sound.ITEM_BOOK_PAGE_TURN, 0.3f, 0.85f, 1.15f),
+                        new Sample(Sound.BLOCK_NOTE_BLOCK_CHIME, 0.25f, 0.9f, 1.1f),
                         new Sample(Sound.ENTITY_PARROT_AMBIENT, 0.2f, 1.7f, 2.0f),
                         new Sample(Sound.BLOCK_WOOD_STEP, 0.3f, 0.8f, 1.0f),
                         new Sample(Sound.ITEM_BOOK_PAGE_TURN, 0.3f, 0.9f, 1.1f)),
@@ -90,7 +90,7 @@ public final class OriginAmbience {
                 List.of(new Sample(Sound.ENTITY_FROG_AMBIENT, 0.3f, 1.0f, 1.2f)),
                 true, true, false));
         PALETTES.put("arena", new Palette(
-                List.of(new Sample(Sound.ENTITY_VILLAGER_CELEBRATE, 0.2f, 0.8f, 1.0f),
+                List.of(new Sample(Sound.BLOCK_NOTE_BLOCK_CHIME, 0.2f, 0.8f, 1.0f),
                         new Sample(Sound.ITEM_ARMOR_EQUIP_IRON, 0.3f, 0.8f, 1.0f),
                         new Sample(Sound.BLOCK_ANVIL_LAND, 0.1f, 1.4f, 1.6f)),
                 List.of(new Sample(Sound.BLOCK_CAMPFIRE_CRACKLE, 0.3f, 0.8f, 1.0f)),
@@ -319,7 +319,7 @@ public final class OriginAmbience {
             }
             case "market" -> {
                 if (sound && rng.nextDouble() < 0.35d) {
-                    Sound pick = rng.nextBoolean() ? Sound.ENTITY_VILLAGER_TRADE : Sound.ENTITY_VILLAGER_AMBIENT;
+                    Sound pick = rng.nextBoolean() ? Sound.BLOCK_NOTE_BLOCK_CHIME : Sound.ITEM_BOOK_PAGE_TURN;
                     player.playSound(around(at, 1.0d, 7.0d, rng), pick, SoundCategory.AMBIENT, 0.35f, 0.9f + rng.nextFloat() * 0.3f);
                 }
                 if (sound && rng.nextDouble() < 0.15d) {

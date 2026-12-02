@@ -181,7 +181,6 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.core.api.AetherServices.registerItems(itemFactoryAccess);
         getServer().getPluginManager().registerEvents(new PersistenceFlushListener(this), this);
         gearTrader = new de.aetherion.items.economy.GearTraderService(this, itemValues, coins, customItem);
-        startSafely("Trader anchor", () -> new de.aetherion.items.economy.TraderAnchor(this));
         fishShop = new de.aetherion.items.economy.FishShopService(coins, customItem);
         fence = new de.aetherion.items.economy.FenceService(this, itemValues, coins, customItem);
         liquidator = new de.aetherion.items.economy.LiquidatorService(this, itemValues, coins, shards);
@@ -417,11 +416,8 @@ public class AetherionItems extends JavaPlugin {
         getServer().getPluginManager().registerEvents(fishShop, this);
         getServer().getPluginManager().registerEvents(fence, this);
         getServer().getPluginManager().registerEvents(liquidator, this);
-        getServer().getScheduler().runTaskLater(this, () -> {
-            if (liquidator != null) {
-                liquidator.migrateLegacyVillagers();
-            }
-        }, 120L);
+        // Service desks are living quest NPCs; villager bodies from older builds become people where they stood.
+        startSafely("Service NPCs", () -> new de.aetherion.items.economy.ServiceNpcs(this));
         getServer().getPluginManager().registerEvents(market, this);
         getServer().getPluginManager().registerEvents(casino, this);
         startSafely("Casino slot cabinets", () ->
@@ -959,6 +955,14 @@ public class AetherionItems extends JavaPlugin {
 
     public de.aetherion.items.economy.TraderService getTrader() {
         return trader;
+    }
+
+    public de.aetherion.items.economy.GearTraderService getGearTrader() {
+        return gearTrader;
+    }
+
+    public de.aetherion.items.economy.FenceService getFence() {
+        return fence;
     }
 
     public de.aetherion.items.economy.LiquidatorService getLiquidator() {

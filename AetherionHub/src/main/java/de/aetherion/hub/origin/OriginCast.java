@@ -2,15 +2,13 @@ package de.aetherion.hub.origin;
 
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.StoryAccess;
+import de.aetherion.core.npc.FancyBody;
 import de.aetherion.core.npc.FancyNpcFacade;
-
-import net.kyori.adventure.text.Component;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -22,38 +20,25 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.entity.Villager;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityTransformEvent;
-import com.destroystokyo.paper.event.entity.EntityZapEvent;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.EventExecutor;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -63,19 +48,21 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Runs the Origin cast (see {@link OriginRole}). Placements live in {@code plugins/AetherionHub/origin-cast.yml}.
- * Prefers FancyNpcs player models when available; falls back to AI-off villagers. Non-persistent either way —
- * rebuilt on chunk load so restarts never stack duplicates. Boards stay Hub GUIs (not Quests TalkUx).
+ * Every townsperson is a FancyNpcs person ({@link FancyBody}) in a painted cast skin; no villagers anywhere (without
+ * FancyNpcs nobody is placed). Non-persistent — rebuilt on chunk load so restarts never stack duplicates. Boards stay
+ * Hub GUIs (not Quests TalkUx).
  */
 public final class OriginCast implements Listener {
 
-    private static final double TURN_RANGE = 7.0d;
     private static final double BARK_RANGE = 4.5d;
     private static final long BARK_COOLDOWN_MS = 5L * 60_000L;
-    private static final String FANCY_PREFIX = "aetherion_origin_";
+    private static final String FANCY_PREFIX = "ae_origin_";
+    /** FancyNpcs names of older builds (removed on start). */
+    private static final String LEGACY_PREFIX = "aetherion_origin_";
     private static final long BARK_BUBBLE_TICKS = 90L;
 
-    /** hologram always; villager when FancyNpcs missing; fancyName when using FancyNpcs. */
-    private record Spawned(UUID hologram, UUID villager, String fancyName) {
+    /** The nameplate hologram and the FancyNpcs body of one townsperson. */
+    private record Spawned(UUID hologram, String fancyName) {
     }
 
     private final OriginIsle isle;
@@ -90,7 +77,8 @@ public final class OriginCast implements Listener {
     private final Map<UUID, UUID> barkBubble = new ConcurrentHashMap<>();
     private boolean seeded;
     private int ensureTick;
-    private boolean fancyBridge;
+    private boolean warnedNoFancy;
+    private boolean routed;
 
     OriginCast(OriginIsle isle) {
         this.isle = isle;
@@ -102,7 +90,7 @@ public final class OriginCast implements Listener {
 
     void start() {
         purgeStrays();
-        registerFancyBridge();
+        routeClicks();
         for (OriginRole role : List.copyOf(pending.keySet())) {
             Location at = fromSection(pending.get(role));
             if (at != null) {
@@ -264,7 +252,7 @@ public final class OriginCast implements Listener {
         Location at = clicked.getRelative(BlockFace.UP).getLocation().add(0.5, 0.0, 0.5);
         at.setYaw(player.getLocation().getYaw() + 180.0f);
         player.sendMessage(place(role, at));
-        player.playSound(at, Sound.ENTITY_VILLAGER_YES, SoundCategory.PLAYERS, 0.7f, 1.1f);
+        player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.1f);
     }
 
     // ------------------------------------------------------------------ entities
@@ -275,22 +263,19 @@ public final class OriginCast implements Listener {
 
     private boolean alive(OriginRole role) {
         Spawned spawned = live.get(role);
-        if (spawned == null) {
+        if (spawned == null || spawned.fancyName() == null) {
             return false;
         }
-        if (spawned.fancyName() != null) {
-            try {
-                Object manager = FancyNpcFacade.manager();
-                return FancyNpcFacade.getNpc(manager, spawned.fancyName()) != null;
-            } catch (ReflectiveOperationException | RuntimeException ex) {
-                return false;
-            }
+        if (FancyBody.exists(spawned.fancyName())) {
+            return true;
         }
-        if (spawned.villager() == null) {
+        // FancyBody queues the body while FancyNpcs is still loading its NPCs: that counts as standing
+        try {
+            Object manager = FancyNpcFacade.manager();
+            return manager == null || !FancyNpcFacade.isManagerLoaded(manager);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             return false;
         }
-        Entity villager = Bukkit.getEntity(spawned.villager());
-        return villager != null && villager.isValid();
     }
 
     private void ensure(OriginRole role) {
@@ -302,32 +287,28 @@ public final class OriginCast implements Listener {
             return;
         }
         despawn(role);
-        TextDisplay hologram = spawnHologram(role, at);
-        if (FancyNpcFacade.isAvailable() && spawnFancy(role, at, hologram.getUniqueId())) {
+        if (!FancyBody.available()) {
+            // no villager stand-ins: without FancyNpcs the townsfolk are simply not placed
+            if (!warnedNoFancy) {
+                warnedNoFancy = true;
+                isle.plugin().getLogger().warning("FancyNpcs missing: the Origin townsfolk are not placed (no villager stand-ins).");
+            }
             return;
         }
-        Villager villager = at.getWorld().spawn(at, Villager.class, spawned -> {
-            spawned.setPersistent(false);
-            spawned.setRemoveWhenFarAway(false);
-            spawned.setAI(false);
-            spawned.setInvulnerable(true);
-            spawned.setSilent(true);
-            spawned.setCollidable(false);
-            spawned.setGravity(false);
-            spawned.setAdult();
-            spawned.setAgeLock(true);
-            spawned.setProfession(role.profession());
-            spawned.setVillagerType(role.villagerType());
-            spawned.setVillagerLevel(5);
-            spawned.setRecipes(new ArrayList<MerchantRecipe>());
-            spawned.customName(Component.text(role.display()));
-            spawned.setCustomNameVisible(false);
-            spawned.getPersistentDataContainer().set(npcKey, PersistentDataType.STRING, role.id());
-            if (spawned.getEquipment() != null) {
-                spawned.getEquipment().setItemInMainHand(new ItemStack(role.icon()));
-            }
-        });
-        live.put(role, new Spawned(hologram.getUniqueId(), villager.getUniqueId(), null));
+        routeClicks();
+        TextDisplay hologram = spawnHologram(role, at);
+        String name = fancyName(role);
+        FancyBody.Spec spec = new FancyBody.Spec(isle.plugin(), name, at)
+                .skin(role.castId(), role.slim())
+                .hand(new ItemStack(role.icon()))
+                .turnToPlayer(true, 8)
+                .visibility(48)
+                .interactionCooldown(0.5f);
+        if (!FancyBody.spawn(spec)) {
+            hologram.remove();
+            return;
+        }
+        live.put(role, new Spawned(hologram.getUniqueId(), name));
     }
 
     private TextDisplay spawnHologram(OriginRole role, Location at) {
@@ -345,71 +326,6 @@ public final class OriginCast implements Listener {
         });
     }
 
-    private boolean spawnFancy(OriginRole role, Location at, UUID hologramId) {
-        String name = fancyName(role);
-        try {
-            Object existing = FancyNpcFacade.getNpc(FancyNpcFacade.manager(), name);
-            if (existing != null) {
-                FancyNpcFacade.removeFromPlayersQuiet(existing);
-                FancyNpcFacade.unregister(FancyNpcFacade.manager(), existing);
-            }
-            Object data = FancyNpcFacade.createNpcData(name, new UUID(0L, 0L), at.clone());
-            FancyNpcFacade.invoke(data, "setDisplayName", String.class, "<empty>");
-            FancyNpcFacade.invoke(data, "setType", EntityType.class, EntityType.PLAYER);
-            FancyNpcFacade.invoke(data, "setShowInTab", boolean.class, false);
-            FancyNpcFacade.invoke(data, "setCollidable", boolean.class, false);
-            FancyNpcFacade.invoke(data, "setGlowing", boolean.class, false);
-            FancyNpcFacade.invoke(data, "setTurnToPlayer", boolean.class, true);
-            FancyNpcFacade.invoke(data, "setTurnToPlayerDistance", int.class, 8);
-            FancyNpcFacade.applyVisibility(data, 48);
-            FancyNpcFacade.invoke(data, "setInteractionCooldown", float.class, 0.5f);
-            FancyNpcFacade.invoke(data, "setSpawnEntity", boolean.class, true);
-            applyOriginGear(data, role);
-
-            Object fancy = FancyNpcFacade.adapt(data);
-            FancyNpcFacade.setSaveToFile(fancy, false);
-            FancyNpcFacade.create(fancy);
-            FancyNpcFacade.register(FancyNpcFacade.manager(), fancy);
-            FancyNpcFacade.spawnForAll(fancy);
-            live.put(role, new Spawned(hologramId, null, name));
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException ex) {
-            isle.plugin().getLogger().warning("Origin FancyNPC spawn failed for " + role.id() + ": " + ex.getMessage());
-            return false;
-        }
-    }
-
-    private static void applyOriginGear(Object data, OriginRole role) throws ReflectiveOperationException {
-        Class<?> slotClass = FancyNpcFacade.equipmentSlotClass();
-        Method add = data.getClass().getMethod("addEquipment", slotClass, ItemStack.class);
-        add.invoke(data, FancyNpcFacade.equipmentSlot("MAINHAND"), new ItemStack(role.icon()));
-        Color dye = leatherColor(role);
-        add.invoke(data, FancyNpcFacade.equipmentSlot("CHEST"), dyed(Material.LEATHER_CHESTPLATE, dye));
-        add.invoke(data, FancyNpcFacade.equipmentSlot("LEGS"), dyed(Material.LEATHER_LEGGINGS, dye));
-        add.invoke(data, FancyNpcFacade.equipmentSlot("FEET"), dyed(Material.LEATHER_BOOTS, dye));
-    }
-
-    private static Color leatherColor(OriginRole role) {
-        return switch (role) {
-            case GUIDE -> Color.fromRGB(180, 120, 50);
-            case KEEPER -> Color.fromRGB(70, 140, 170);
-            case BELLKEEPER -> Color.fromRGB(200, 180, 90);
-            case TENDER -> Color.fromRGB(50, 100, 140);
-            case STARGAZER -> Color.fromRGB(140, 80, 160);
-        };
-    }
-
-    private static ItemStack dyed(Material material, Color color) {
-        ItemStack item = new ItemStack(material);
-        ItemMeta meta = item.getItemMeta();
-        if (meta instanceof LeatherArmorMeta leather) {
-            leather.setColor(color);
-            leather.addItemFlags(ItemFlag.HIDE_DYE, ItemFlag.HIDE_ATTRIBUTES);
-            item.setItemMeta(leather);
-        }
-        return item;
-    }
-
     private void despawn(OriginRole role) {
         Spawned spawned = live.remove(role);
         if (spawned == null) {
@@ -421,24 +337,12 @@ public final class OriginCast implements Listener {
                 hologram.remove();
             }
         }
-        if (spawned.villager() != null) {
-            Entity villager = Bukkit.getEntity(spawned.villager());
-            if (villager != null) {
-                villager.remove();
-            }
-        }
-        if (spawned.fancyName() != null && FancyNpcFacade.isAvailable()) {
-            try {
-                Object fancy = FancyNpcFacade.getNpc(FancyNpcFacade.manager(), spawned.fancyName());
-                if (fancy != null) {
-                    FancyNpcFacade.removeFromPlayersQuiet(fancy);
-                    FancyNpcFacade.unregister(FancyNpcFacade.manager(), fancy);
-                }
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-            }
+        if (spawned.fancyName() != null) {
+            FancyBody.remove(spawned.fancyName());
         }
     }
 
+    /** Tagged entities of an earlier run (nameplates; villager bodies of older builds) and leftover FancyNpcs bodies. */
     private void purgeStrays() {
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {
@@ -447,54 +351,18 @@ public final class OriginCast implements Listener {
                 }
             }
         }
-        if (FancyNpcFacade.isAvailable()) {
-            try {
-                Object manager = FancyNpcFacade.manager();
-                for (OriginRole role : OriginRole.values()) {
-                    Object fancy = FancyNpcFacade.getNpc(manager, fancyName(role));
-                    if (fancy != null) {
-                        FancyNpcFacade.removeFromPlayersQuiet(fancy);
-                        FancyNpcFacade.unregister(manager, fancy);
-                    }
-                }
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-            }
-        }
+        FancyBody.removeAll(LEGACY_PREFIX);
+        FancyBody.removeAll(FANCY_PREFIX);
         live.clear();
     }
 
-    private void registerFancyBridge() {
-        if (fancyBridge || !FancyNpcFacade.isAvailable()) {
+    /** Clicks on the townsfolk's bodies come here (once FancyNpcs is up; it may enable after the Hub). */
+    private void routeClicks() {
+        if (routed || !FancyBody.available()) {
             return;
         }
-        try {
-            Class<? extends Event> eventClass = FancyNpcFacade.interactEventClass();
-            Listener marker = new Listener() {
-            };
-            EventExecutor executor = (listener, event) -> {
-                if (!eventClass.isInstance(event)) {
-                    return;
-                }
-                try {
-                    FancyNpcFacade.Interact click = FancyNpcFacade.readInteract(event);
-                    OriginRole role = roleFromFancy(click.name());
-                    if (role == null || click.player() == null) {
-                        return;
-                    }
-                    FancyNpcFacade.cancel(event);
-                    Player player = click.player();
-                    Bukkit.getScheduler().runTask(isle.plugin(), () -> handleClick(player, role));
-                } catch (ReflectiveOperationException ex) {
-                    isle.plugin().getLogger().warning("Origin FancyNPC click failed: " + ex.getMessage());
-                }
-            };
-            Bukkit.getPluginManager().registerEvent(
-                    eventClass, marker, EventPriority.NORMAL, executor, isle.plugin(), true);
-            fancyBridge = true;
-            isle.plugin().getLogger().info("Origin FancyNpcs interact bridge enabled.");
-        } catch (ClassNotFoundException ex) {
-            isle.plugin().getLogger().warning("FancyNpcs API missing — Origin cast uses villager fallback.");
-        }
+        FancyBody.onClick(isle.plugin(), FANCY_PREFIX, (player, name, left) -> handleClick(player, roleFromFancy(name)));
+        routed = true;
     }
 
     private static OriginRole roleFromFancy(String fancyName) {
@@ -520,26 +388,6 @@ public final class OriginCast implements Listener {
         }
     }
 
-    public OriginRole roleOf(Entity entity) {
-        if (entity == null) {
-            return null;
-        }
-        return OriginRole.byId(entity.getPersistentDataContainer().get(npcKey, PersistentDataType.STRING));
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onClick(PlayerInteractEntityEvent event) {
-        OriginRole role = roleOf(event.getRightClicked());
-        if (role == null) {
-            return;
-        }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        handleClick(event.getPlayer(), role);
-    }
-
     private void handleClick(Player player, OriginRole role) {
         if (player == null || role == null) {
             return;
@@ -550,7 +398,7 @@ public final class OriginCast implements Listener {
             return;
         }
         clickCool.put(player.getUniqueId(), now + 400L);
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_AMBIENT, SoundCategory.NEUTRAL, 0.7f, 1.1f);
+        player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.NEUTRAL, 0.7f, 1.1f);
         boolean first = !isle.profiles().get(player).met.contains(role.id());
         // Main story (AetherionQuests): a running step can end here — Sister Aurel's bell count.
         List<String> story = storyTalk(player, role);
@@ -607,35 +455,6 @@ public final class OriginCast implements Listener {
                 }, delay);
             }
             delay += 50L;
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onClickAt(PlayerInteractAtEntityEvent event) {
-        if (roleOf(event.getRightClicked()) != null) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onDamage(EntityDamageEvent event) {
-        if (roleOf(event.getEntity()) != null) {
-            event.setCancelled(true);
-        }
-    }
-
-    /** Lightning would turn a townsperson into an untagged, persistent witch. */
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onZap(EntityZapEvent event) {
-        if (roleOf(event.getEntity()) != null) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onTransform(EntityTransformEvent event) {
-        if (roleOf(event.getEntity()) != null) {
-            event.setCancelled(true);
         }
     }
 
@@ -755,19 +574,12 @@ public final class OriginCast implements Listener {
         if (onIsle.isEmpty() || live.isEmpty()) {
             return;
         }
+        // FancyNpcs turns each townsperson to nearby players itself (turnToPlayer)
         Map<OriginRole, Location> spots = new EnumMap<>(OriginRole.class);
-        Map<OriginRole, Villager> villagers = new EnumMap<>(OriginRole.class);
         for (Map.Entry<OriginRole, Spawned> entry : live.entrySet()) {
             Location at = placed.get(entry.getKey());
-            if (at == null) {
-                continue;
-            }
-            spots.put(entry.getKey(), at);
-            if (entry.getValue().villager() != null) {
-                Entity entity = Bukkit.getEntity(entry.getValue().villager());
-                if (entity instanceof Villager villager && villager.isValid()) {
-                    villagers.put(entry.getKey(), villager);
-                }
+            if (at != null) {
+                spots.put(entry.getKey(), at);
             }
         }
         long now = System.currentTimeMillis();
@@ -779,10 +591,6 @@ public final class OriginCast implements Listener {
                     continue;
                 }
                 double distance = at.distance(player.getLocation());
-                Villager villager = villagers.get(entry.getKey());
-                if (villager != null && distance <= TURN_RANGE) {
-                    face(villager, player);
-                }
                 if (!quiet && distance <= BARK_RANGE) {
                     String key = player.getUniqueId() + ":" + entry.getKey().id();
                     Long last = barked.get(key);
@@ -808,16 +616,6 @@ public final class OriginCast implements Listener {
             if (fen != null && fen.getWorld() != null) {
                 de.aetherion.core.api.Vfx.puff(fen.clone().add(0, 1.0, 0), Particle.GLOW, 2, Math.max(0.4, 0.4), null);
             }
-        }
-    }
-
-    private static void face(Villager villager, Player player) {
-        Location from = villager.getLocation();
-        double dx = player.getX() - from.getX();
-        double dz = player.getZ() - from.getZ();
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        if (Math.abs(((yaw - from.getYaw()) % 360 + 540) % 360 - 180) > 4.0f) {
-            villager.setRotation(yaw, 0.0f);
         }
     }
 

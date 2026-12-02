@@ -318,7 +318,7 @@ public final class LumberBoard {
         profile.orders.set(slot, null);
         profile.restockAt.put(slot, System.currentTimeMillis() + RESTOCK_MS);
         profile.dirty = true;
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.8f, 1.1f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.1f);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.4f);
         return "§2✔ Order filled §8· §6+" + ForageText.coins(coins) + " coins" + (rates > 1.0d ? " §8(Board Rates)" : "")
                 + " §8· §2+" + order.standing + " Standing";

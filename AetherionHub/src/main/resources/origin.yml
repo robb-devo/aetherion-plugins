@@ -383,7 +383,8 @@ emitters:
   - {kind: coins,      at: "-5.5 61 74.5",     radius: 12, when: any}
 
 # -----------------------------------------------------------------------------------------------------
-# The Origin cast (Hub-owned townsfolk; not Quests NPCs). Non-persistent villagers, rebuilt on chunk load.
+# The Origin cast (Hub-owned townsfolk; not Quests NPCs). FancyNpcs people in painted skins (no villagers),
+# non-persistent, rebuilt on chunk load.
 # -----------------------------------------------------------------------------------------------------
 cast:
   auto-place: true

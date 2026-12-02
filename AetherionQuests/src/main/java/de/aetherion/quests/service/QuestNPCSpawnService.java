@@ -5,25 +5,18 @@ import de.aetherion.quests.data.NPCDataStorage;
 import de.aetherion.quests.npc.LivingNpcService;
 import de.aetherion.quests.npc.QuestNPC;
 import de.aetherion.quests.npc.QuestNPCRegistry;
-import de.aetherion.quests.npc.QuestNPCSpawner;
 import de.aetherion.quests.npc.QuestNpcAppearance;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.TextDisplay;
-import org.bukkit.entity.Villager;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.UUID;
 
 public class QuestNPCSpawnService {
 
@@ -37,13 +30,9 @@ public class QuestNPCSpawnService {
         if (LivingNpcService.isLiving(npcId)) {
             return spawnLiving(npcId, location);
         }
-        Entity keeper = ensureUnique(npcId, location);
-        if (keeper == null) {
-            return null;
-        }
-        persist(QuestNPCRegistry.getNPC(npcId), location);
-        refreshMarkers(npcId);
-        return QuestNPCRegistry.getNPC(npcId);
+        // Every quest NPC is a living FancyNpcs person: no profile means no body (never a villager).
+        ensureUnique(npcId, location);
+        return null;
     }
 
     private QuestNPC spawnLiving(String npcId, Location location) {
@@ -153,13 +142,8 @@ public class QuestNPCSpawnService {
         if (LivingNpcService.isLiving(npcId)) {
             return spawnLiving(npcId, location, false);
         }
-        Entity keeper = ensureUnique(npcId, location);
-        if (keeper == null) {
-            return null;
-        }
-        persist(npc, location);
-        refreshMarkers(npcId);
-        return npc;
+        ensureUnique(npcId, location);
+        return null;
     }
 
     public void restoreAllNPCs() {
@@ -224,75 +208,14 @@ public class QuestNPCSpawnService {
         if (npc == null) {
             return null;
         }
-
-        Location dest = target;
-        if (dest == null || dest.getWorld() == null) {
-            AetherionQuests plugin = AetherionQuests.getInstance();
-            if (plugin != null && plugin.getNpcDataStorage() != null) {
-                dest = plugin.getNpcDataStorage().getSavedLocation(npc.getId());
-            }
+        // No living profile: never spawn a villager host (zero villagers). Old tagged bodies of this NPC go away.
+        AetherionQuests plugin = AetherionQuests.getInstance();
+        if (removeAllTagged(npc.getId()) && plugin != null) {
+            plugin.getLogger().warning("Removed the old villager body of quest NPC " + npc.getId()
+                    + " (no living profile, so no person is placed).");
         }
-        if (dest != null && dest.getWorld() != null) {
-            loadChunksAround(dest);
-        }
-
-        List<Villager> hosts = new ArrayList<>();
-        List<Entity> extras = new ArrayList<>();
-        collectTagged(npc.getId(), hosts, extras);
-
-        Villager keep = pickHost(hosts, npc, dest);
-        Location spawnAt = dest;
-        if (spawnAt == null && keep != null) {
-            spawnAt = keep.getLocation();
-        }
-        if (spawnAt == null && !extras.isEmpty()) {
-            spawnAt = extras.get(0).getLocation();
-        }
-
-        if (keep == null) {
-            if (spawnAt == null || spawnAt.getWorld() == null) {
-                npc.setEntityId(null);
-                return null;
-            }
-            QuestNPC spawned = QuestNPCSpawner.spawnNPC(npc, spawnAt);
-            if (spawned == null || spawned.getEntityId() == null) {
-                return null;
-            }
-            Entity spawnedEntity = Bukkit.getEntity(spawned.getEntityId());
-            keep = spawnedEntity instanceof Villager villager ? villager : null;
-            if (keep == null) {
-                return null;
-            }
-        }
-
-        UUID keepId = keep.getUniqueId();
-        for (Villager extra : hosts) {
-            if (extra.getUniqueId().equals(keepId)) {
-                continue;
-            }
-            QuestNpcAppearance.removeTree(extra);
-        }
-        for (Entity extra : extras) {
-            if (extra.getUniqueId().equals(keepId)) {
-                continue;
-            }
-            QuestNpcAppearance.removeTree(extra);
-        }
-
-        if (dest != null && dest.getWorld() != null) {
-            if (keep.getWorld() != dest.getWorld()
-                    || keep.getLocation().distanceSquared(dest) > 0.25) {
-                keep.teleport(dest);
-            }
-        }
-
-        QuestNpcAppearance.apply(keep, npc);
-        cleanupNametaggedCopies(npc, keep.getLocation());
-
-        npc.setEntityId(keep.getUniqueId());
-        QuestNPCRegistry.registerNPC(npc);
-        refreshMarkers(npc.getId());
-        return keep;
+        npc.setEntityId(null);
+        return null;
     }
 
     /**
@@ -365,57 +288,6 @@ public class QuestNPCSpawnService {
         }
     }
 
-    private void collectTagged(String npcId, List<Villager> hosts, List<Entity> extras) {
-        String id = npcId.toLowerCase(Locale.ROOT);
-        for (World world : Bukkit.getWorlds()) {
-            for (Entity entity : List.copyOf(world.getEntities())) {
-                if (entity == null || entity.isDead() || entity instanceof Player) {
-                    continue;
-                }
-                String stored = QuestNpcAppearance.npcId(entity);
-                if (stored == null || !id.equalsIgnoreCase(stored)) {
-                    continue;
-                }
-                if (entity instanceof Villager villager && !QuestNpcAppearance.isVisual(villager)) {
-                    hosts.add(villager);
-                } else {
-                    extras.add(entity);
-                }
-            }
-        }
-    }
-
-    private Villager pickHost(List<Villager> hosts, QuestNPC npc, Location dest) {
-        if (hosts.isEmpty()) {
-            return null;
-        }
-        if (npc.getEntityId() != null) {
-            for (Villager host : hosts) {
-                if (host.getUniqueId().equals(npc.getEntityId())) {
-                    return host;
-                }
-            }
-        }
-        if (dest != null && dest.getWorld() != null) {
-            Villager closest = null;
-            double best = Double.MAX_VALUE;
-            for (Villager host : hosts) {
-                if (host.getWorld() != dest.getWorld()) {
-                    continue;
-                }
-                double distance = host.getLocation().distanceSquared(dest);
-                if (distance < best) {
-                    best = distance;
-                    closest = host;
-                }
-            }
-            if (closest != null) {
-                return closest;
-            }
-        }
-        return hosts.get(0);
-    }
-
     private boolean removeAllTagged(String npcId) {
         if (npcId == null || npcId.isEmpty()) {
             return false;
@@ -435,38 +307,6 @@ public class QuestNPCSpawnService {
             }
         }
         return removed;
-    }
-
-    private void cleanupNametaggedCopies(QuestNPC npc, Location location) {
-        if (npc == null || location == null || location.getWorld() == null) {
-            return;
-        }
-        String expected = ChatColor.stripColor(npc.getName());
-        if (expected == null || expected.isBlank()) {
-            return;
-        }
-        for (Entity entity : location.getWorld().getNearbyEntities(location, 8, 8, 8)) {
-            if (entity == null || entity.isDead() || entity instanceof Player) {
-                continue;
-            }
-            if (QuestNpcAppearance.npcId(entity) != null) {
-                continue;
-            }
-            if (entity instanceof TextDisplay) {
-                continue;
-            }
-            if (!(entity instanceof Villager) && !(entity instanceof ArmorStand)) {
-                continue;
-            }
-            String custom = entity.getCustomName();
-            if (custom == null) {
-                continue;
-            }
-            String name = ChatColor.stripColor(custom);
-            if (expected.equalsIgnoreCase(name)) {
-                QuestNpcAppearance.removeTree(entity);
-            }
-        }
     }
 
     private void loadChunksAround(Location location) {
