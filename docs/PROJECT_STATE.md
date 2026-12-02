@@ -79,7 +79,16 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-02 14:15 CET)
+## Live plugin builds (sha256 prefix, 2026-12-02 17:36 CET)
+
+**Copper in the Morningbell quarry, 2026-12-02 17:34-17:36 CET (`main` `e61ae671`, PR #233, section "Copper in the
+Morningbell quarry: the island's own way to iron"):** Tutorial `87c5f495` on mmo-t and mmo-r (was `a5b0c46b`). Nothing
+else changed (no Core, Items, Quests, pack or config). On mmo-t the quarry was patched in place: 9 cells set to copper
+ore, none changed by hand before. Both backends were empty for a minute first, mmo-t first; boots clean (no stack at
+`de.aetherion`; only the known Essentials "unsupported server version" and FancyNpcs' farm-island line on mmo-r).
+Backup `backups/mbcopper-20261202-1629`; rollback `staging/mbcopper-20261202-1629/rollback.sh --server <alias> | --all
+| --cells back` (the scripts: branch `claude/morningbell-copper-deploy`). An earlier, unused upload
+`staging/mbcopper-20261202-1513` lies beside it.
 
 **The summit bell and notes under the compass, 2026-12-02 14:07-14:15 CET (`main` `3fae8ec4`, PR #227, section "The
 summit bell and notes under the compass"):** served pack `c143a0f2` (sha1, was `b1f43dc6`: adds
@@ -1953,7 +1962,7 @@ Robb, 2026-12-02 14:25 CET: no hard wall at the iron on Morningbell ("man kann d
 soll ja auch auf dem Tutorial auf der Island ein bisschen rumexperimentieren können"). Iron stays at 24 Mining Power
 network-wide; the island now has the whole way there. Branch `claude/morningbell-copper`.
 
-- Not live yet.
+- Live since 2026-12-02 17:36 CET (see "Live plugin builds"), PR #233.
 - **The way**: the first pickaxe has 10 (copper 14, iron 24); eight coal round it make the Mining Pickaxe (14), which
   takes copper; copper ore pays a copper ingot; the Mining Chestplate from eight copper adds 10, so pickaxe and
   chestplate are 24 and take iron. Mining Armour I is vanilla copper shapes, no gate.
