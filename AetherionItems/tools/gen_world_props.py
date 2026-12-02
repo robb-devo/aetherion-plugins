@@ -760,24 +760,29 @@ def sacks():
 
 def weapon_rack():
     """The guards' rack at the Old Watch: a base beam and a rail on two posts, four practice weapons leaning in it
-    (blades up), a round wooden shield hung on the end post."""
+    (blades up), a round wooden shield hung on the end post.
+
+    2026-12-02 (Robb: "textures z-fight/clip"): no two faces share a plane any more. The weapons crossed each other
+    at one depth, the shield's square and its turned twin had the same front and back, the posts' sides ran on in
+    the base beam's ends. Now each weapon has its own depth, the twin sits a little inside the square, the posts
+    stand on the beam and the shield hangs clear of the post."""
     W, D, I = '#w', '#d', '#i'
     els = [
         box([-6.0, 0.0, 5.0], [22.0, 2.0, 11.0], D),
-        box([-6.0, 0.0, 6.6], [-3.6, 20.0, 9.4], W),
-        box([19.6, 0.0, 6.6], [22.0, 20.0, 9.4], W),
+        box([-5.8, 2.0, 6.6], [-3.6, 20.0, 9.4], W),
+        box([19.6, 2.0, 6.6], [21.8, 20.0, 9.4], W),
         box([-6.4, 13.0, 6.2], [22.4, 14.6, 9.8], W),
         box([-6.4, 20.0, 6.2], [22.4, 21.2, 9.8], D),
     ]
-    for i, (tex, x) in enumerate((('#s1', -1.6), ('#s2', 3.4), ('#s3', 8.4), ('#s4', 13.4))):
+    for i, (tex, x, z) in enumerate((('#s1', -1.6, 7.1), ('#s2', 3.4, 8.9), ('#s3', 8.4, 7.7), ('#s4', 13.4, 8.3))):
         # an item icon draws its weapon corner to corner: turned 45 degrees it stands blade up
-        els.append(_sprite(x - 2.0, 3.0, x + 8.0, 13.0 + 3.0, 8.0, tex, rot=-45 if i % 2 == 0 else 45))
+        els.append(_sprite(x - 2.0, 3.0, x + 8.0, 13.0 + 3.0, z, tex, rot=-45 if i % 2 == 0 else 45))
     for x in (-1.0, 4.0, 9.0, 14.0, 19.0):
         els.append(box([x, 13.4, 5.6], [x + 0.8, 14.2, 10.4], I))
-    # the shield: a disc (a square and its twin) on the end post, facing front
-    els.append(box([16.0, 6.0, 9.4], [26.0, 16.0, 10.6], '#sh'))
-    els.append(box([16.0, 6.0, 9.4], [26.0, 16.0, 10.6], '#sh', rot={'angle': 45, 'axis': 'z', 'origin': [21, 11, 10]}))
-    els.append(box([19.8, 9.8, 10.6], [22.2, 12.2, 11.4], I))
+    # the shield: a disc (a square and its twin, the twin a hair thinner) hung just clear of the end post
+    els.append(box([16.0, 6.0, 9.6], [26.0, 16.0, 10.8], '#sh'))
+    els.append(box([16.0, 6.0, 9.7], [26.0, 16.0, 10.7], '#sh', rot={'angle': 45, 'axis': 'z', 'origin': [21, 11, 10.2]}))
+    els.append(box([19.8, 9.8, 10.8], [22.2, 12.2, 11.6], I))
     tex = {'w': SPRUCE, 'd': PLANK_D, 'i': IRON, 's1': 'minecraft:item/iron_sword', 's2': 'minecraft:item/wooden_sword',
            's3': 'minecraft:item/stone_axe', 's4': 'minecraft:item/iron_sword', 'sh': 'minecraft:block/stripped_oak_log'}
     return model(tex, els, particle=SPRUCE)

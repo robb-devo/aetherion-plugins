@@ -48,6 +48,49 @@ public class RecipeBookGUI {
         this.recipeManager = recipeManager;
     }
 
+    // ------------------------------------------------------------------ the lesson's call ring
+
+    /**
+     * What the running lesson wants made here (recipe ids), from the quest service's journal call; empty when
+     * nothing. The call ring then leads all the way in (Robb, 2026-12-01: guidance must go on inside menus):
+     * the category, the entry (or the page button towards it), and the Insta Craft button.
+     */
+    static java.util.Set<String> focus(Player player) {
+        de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+        if (quests == null) {
+            return java.util.Set.of();
+        }
+        try {
+            de.aetherion.core.api.QuestProgressAccess.JournalCall call = quests.journalCall(player);
+            if (call == null || call.focus() == null || !"RECIPES".equalsIgnoreCase(call.tile())) {
+                return java.util.Set.of();
+            }
+            java.util.Set<String> out = new java.util.HashSet<>();
+            for (String id : call.focus().split(",")) {
+                if (!id.isBlank()) {
+                    out.add(id.trim().toLowerCase(Locale.ROOT));
+                }
+            }
+            return out;
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older quest service or Core: no ring inside the book
+            return java.util.Set.of();
+        }
+    }
+
+    private static boolean wanted(java.util.Set<String> focus, RecipeDefinition recipe, Player player) {
+        return !focus.isEmpty() && recipe != null && recipe.getId() != null
+                && focus.contains(recipe.getId().toLowerCase(Locale.ROOT)) && recipe.isUnlocked(player);
+    }
+
+    private static int[] slots(List<Integer> list) {
+        return list.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private static ItemStack ring(ItemStack item, boolean on) {
+        return on ? de.aetherion.core.api.ChromePage.call(item) : item;
+    }
+
     public void open(Player player) {
         openCategories(player);
     }
@@ -87,10 +130,25 @@ public class RecipeBookGUI {
                 de.aetherion.core.api.BookPage.State.OPEN));
         captions.add(new de.aetherion.core.api.BookPage.Caption(SOURCES_SLOT, german ? "Quellen" : "Sources",
                 de.aetherion.core.api.BookPage.State.OPEN));
+        java.util.Set<String> focus = focus(player);
+        List<Integer> called = new ArrayList<>();
+        for (int i = 0; i < categories.length && i < RecipeBookLayout.CATEGORY_SLOTS.length; i++) {
+            if (!focus.isEmpty() && isCategoryUnlocked(player, categories[i])) {
+                for (RecipeDefinition recipe : recipeManager.getRecipesByCategory(categories[i])) {
+                    if (wanted(focus, recipe, player)) {
+                        called.add(RecipeBookLayout.CATEGORY_SLOTS[i]);
+                        break;
+                    }
+                }
+            }
+        }
         Inventory inventory = Bukkit.createInventory(
                 new RecipeBookHolder(GUIType.CATEGORIES, null, null),
                 RecipeBookLayout.SIZE,
-                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES_INDEX, captions)
+                called.isEmpty()
+                        ? de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES_INDEX, captions)
+                        : de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES_INDEX,
+                        captions, null, null, slots(called))
         );
 
         fillBackground(inventory);
@@ -114,7 +172,8 @@ public class RecipeBookGUI {
 
             inventory.setItem(
                     RecipeBookLayout.CATEGORY_SLOTS[i],
-                    createCategoryItem(category, isCategoryUnlocked(player, category), known[i], total[i])
+                    ring(createCategoryItem(category, isCategoryUnlocked(player, category), known[i], total[i]),
+                            called.contains(RecipeBookLayout.CATEGORY_SLOTS[i]))
             );
         }
 
@@ -183,10 +242,24 @@ public class RecipeBookGUI {
         int totalPages = Math.max(1, (int) Math.ceil(recipes.size() / (double) pageSize));
         int currentPage = Math.max(1, Math.min(page, totalPages));
 
+        java.util.Set<String> focus = focus(player);
+        List<Integer> called = new ArrayList<>();
+        for (int i = 0; i < recipes.size(); i++) {
+            if (wanted(focus, recipes.get(i), player)) {
+                int on = i / pageSize + 1;
+                int slot = on == currentPage ? RecipeBookLayout.RECIPE_SLOTS[i % pageSize]
+                        : on < currentPage ? RecipeBookLayout.PREV_PAGE_SLOT : RecipeBookLayout.NEXT_PAGE_SLOT;
+                if (!called.contains(slot)) {
+                    called.add(slot);
+                }
+            }
+        }
+
         Inventory inventory = Bukkit.createInventory(
                 new RecipeBookHolder(GUIType.RECIPE_LIST, category, null, currentPage),
                 RecipeBookLayout.SIZE,
-                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES, null, "Recipes · " + category.getDisplayName())
+                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES, null,
+                        "Recipes · " + category.getDisplayName(), null, called.isEmpty() ? null : slots(called))
         );
 
         fillBackground(inventory);
@@ -224,7 +297,7 @@ public class RecipeBookGUI {
             RecipeDefinition recipe = recipes.get(i);
             inventory.setItem(
                     RecipeBookLayout.RECIPE_SLOTS[i - startIndex],
-                    createRecipeItem(recipe, recipe.isUnlocked(player))
+                    ring(createRecipeItem(recipe, recipe.isUnlocked(player)), wanted(focus, recipe, player))
             );
         }
 
@@ -236,14 +309,14 @@ public class RecipeBookGUI {
         if (totalPages > 1 && currentPage > 1) {
             inventory.setItem(
                     RecipeBookLayout.PREV_PAGE_SLOT,
-                    pageButton(false, currentPage - 1, totalPages)
+                    ring(pageButton(false, currentPage - 1, totalPages), called.contains(RecipeBookLayout.PREV_PAGE_SLOT))
             );
         }
 
         if (totalPages > 1 && currentPage < totalPages) {
             inventory.setItem(
                     RecipeBookLayout.NEXT_PAGE_SLOT,
-                    pageButton(true, currentPage + 1, totalPages)
+                    ring(pageButton(true, currentPage + 1, totalPages), called.contains(RecipeBookLayout.NEXT_PAGE_SLOT))
             );
         }
 
@@ -257,10 +330,28 @@ public class RecipeBookGUI {
         int totalPages = Math.max(1, (int) Math.ceil(sets.size() / (double) pageSize));
         int currentPage = Math.max(1, Math.min(page, totalPages));
 
+        java.util.Set<String> focus = focus(player);
+        List<Integer> called = new ArrayList<>();
+        for (int setIndex = 0; setIndex < sets.size(); setIndex++) {
+            List<RecipeDefinition> pieces = sets.get(setIndex);
+            for (int piece = 0; piece < pieces.size() && piece < RecipeBookLayout.ARMOR_PIECES; piece++) {
+                if (!wanted(focus, pieces.get(piece), player)) {
+                    continue;
+                }
+                int on = setIndex / pageSize + 1;
+                int slot = on == currentPage ? RecipeBookLayout.armorSlot(setIndex % pageSize, piece)
+                        : on < currentPage ? RecipeBookLayout.PREV_PAGE_SLOT : RecipeBookLayout.NEXT_PAGE_SLOT;
+                if (!called.contains(slot)) {
+                    called.add(slot);
+                }
+            }
+        }
+
         Inventory inventory = Bukkit.createInventory(
                 new RecipeBookHolder(GUIType.RECIPE_LIST, category, null, currentPage),
                 RecipeBookLayout.SIZE,
-                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES, null, "Recipes · " + category.getDisplayName())
+                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES, null,
+                        "Recipes · " + category.getDisplayName(), null, called.isEmpty() ? null : slots(called))
         );
 
         fillBackground(inventory);
@@ -299,7 +390,7 @@ public class RecipeBookGUI {
                 RecipeDefinition recipe = pieces.get(piece);
                 inventory.setItem(
                         RecipeBookLayout.armorSlot(column, piece),
-                        createRecipeItem(recipe, recipe.isUnlocked(player))
+                        ring(createRecipeItem(recipe, recipe.isUnlocked(player)), wanted(focus, recipe, player))
                 );
             }
         }
@@ -312,14 +403,14 @@ public class RecipeBookGUI {
         if (totalPages > 1 && currentPage > 1) {
             inventory.setItem(
                     RecipeBookLayout.PREV_PAGE_SLOT,
-                    pageButton(false, currentPage - 1, totalPages)
+                    ring(pageButton(false, currentPage - 1, totalPages), called.contains(RecipeBookLayout.PREV_PAGE_SLOT))
             );
         }
 
         if (totalPages > 1 && currentPage < totalPages) {
             inventory.setItem(
                     RecipeBookLayout.NEXT_PAGE_SLOT,
-                    pageButton(true, currentPage + 1, totalPages)
+                    ring(pageButton(true, currentPage + 1, totalPages), called.contains(RecipeBookLayout.NEXT_PAGE_SLOT))
             );
         }
 
@@ -378,11 +469,14 @@ public class RecipeBookGUI {
             return;
         }
 
+        ItemManager craftItems = AetherionItems.getInstance() == null ? null : AetherionItems.getInstance().getItemManager();
+        boolean callCraft = wanted(focus(player), recipe, player) && RecipeBookCrafter.canCraft(player, recipe, craftItems);
         Inventory inventory = Bukkit.createInventory(
                 new RecipeBookHolder(GUIType.RECIPE_DETAIL, recipe.getCategory(), recipe, page, fromReady),
                 RecipeBookLayout.SIZE,
                 de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES_CRAFT, null,
-                        "Recipe · " + getDisplayName(recipe.getResult()))
+                        "Recipe · " + getDisplayName(recipe.getResult()), null,
+                        callCraft ? new int[] {RecipeBookLayout.INFO_SLOT} : null)
         );
 
         fillBackground(inventory);
@@ -427,7 +521,7 @@ public class RecipeBookGUI {
 
         inventory.setItem(
                 RecipeBookLayout.INFO_SLOT,
-                createCraftButton(player, recipe)
+                ring(createCraftButton(player, recipe), callCraft)
         );
 
         inventory.setItem(
@@ -576,10 +670,23 @@ public class RecipeBookGUI {
         int totalPages = Math.max(1, (int) Math.ceil(ready.size() / (double) pageSize));
         int currentPage = Math.max(1, Math.min(page, totalPages));
 
+        java.util.Set<String> focus = focus(player);
+        List<Integer> called = new ArrayList<>();
+        for (int i = 0; i < ready.size(); i++) {
+            if (wanted(focus, ready.get(i), player)) {
+                int on = i / pageSize + 1;
+                int slot = on == currentPage ? RecipeBookLayout.RECIPE_SLOTS[i % pageSize]
+                        : on < currentPage ? RecipeBookLayout.PREV_PAGE_SLOT : RecipeBookLayout.NEXT_PAGE_SLOT;
+                if (!called.contains(slot)) {
+                    called.add(slot);
+                }
+            }
+        }
         Inventory inventory = Bukkit.createInventory(
                 new RecipeBookHolder(GUIType.READY, null, null, currentPage),
                 RecipeBookLayout.SIZE,
-                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES, null, "Recipes · Ready to craft")
+                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES, null,
+                        "Recipes · Ready to craft", null, called.isEmpty() ? null : slots(called))
         );
         fillBackground(inventory);
 
@@ -604,17 +711,20 @@ public class RecipeBookGUI {
             int start = (currentPage - 1) * pageSize;
             int end = Math.min(start + pageSize, ready.size());
             for (int i = start; i < end; i++) {
-                inventory.setItem(RecipeBookLayout.RECIPE_SLOTS[i - start], createRecipeItem(ready.get(i), true));
+                inventory.setItem(RecipeBookLayout.RECIPE_SLOTS[i - start],
+                        ring(createRecipeItem(ready.get(i), true), wanted(focus, ready.get(i), player)));
             }
         }
 
         inventory.setItem(RecipeBookLayout.BACK_SLOT,
                 backButton("§7Return to categories"));
         if (totalPages > 1 && currentPage > 1) {
-            inventory.setItem(RecipeBookLayout.PREV_PAGE_SLOT, pageButton(false, currentPage - 1, totalPages));
+            inventory.setItem(RecipeBookLayout.PREV_PAGE_SLOT, ring(pageButton(false, currentPage - 1, totalPages),
+                    called.contains(RecipeBookLayout.PREV_PAGE_SLOT)));
         }
         if (totalPages > 1 && currentPage < totalPages) {
-            inventory.setItem(RecipeBookLayout.NEXT_PAGE_SLOT, pageButton(true, currentPage + 1, totalPages));
+            inventory.setItem(RecipeBookLayout.NEXT_PAGE_SLOT, ring(pageButton(true, currentPage + 1, totalPages),
+                    called.contains(RecipeBookLayout.NEXT_PAGE_SLOT)));
         }
         player.openInventory(inventory);
         playBookSound(player);

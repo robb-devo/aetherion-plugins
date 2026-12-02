@@ -76,16 +76,6 @@ final class IsleRules implements Listener {
             Material.DEEPSLATE_COAL_ORE, Material.DEEPSLATE_IRON_ORE, Material.DEEPSLATE_COPPER_ORE,
             Material.REDSTONE_ORE, Material.LAPIS_ORE, Material.DIAMOND_ORE, Material.EMERALD_ORE);
 
-    /**
-     * Ore that stays in the wall for whoever is here for the lessons: the iron vein is there to be too hard (Mining
-     * Power), not to be mined with a pickaxe upgraded on the island. A tester did exactly that on 2026-11-30 and held
-     * the mainland's first horse three minutes after landing, with the whole first shift in the mine skipped.
-     */
-    private static final Set<Material> LESSON_ORE = Set.of(
-            Material.IRON_ORE, Material.COPPER_ORE, Material.GOLD_ORE, Material.DEEPSLATE_IRON_ORE,
-            Material.DEEPSLATE_COPPER_ORE, Material.REDSTONE_ORE, Material.LAPIS_ORE, Material.DIAMOND_ORE,
-            Material.EMERALD_ORE);
-
     /** What a player who steps onto the island is here for. */
     enum Plan {
         /** A newcomer (or a replay with empty pockets): the lessons. */
@@ -568,24 +558,6 @@ final class IsleRules implements Listener {
             Txt.actionBar(player, no);
         }
         event.setCancelled(true);
-    }
-
-    /**
-     * Ore that is the mainland's work stays in the wall for a lesson player (see {@link #LESSON_ORE}). After Mining's
-     * own handler, which lets every ore break in every world (it lifts any earlier cancel at LOW): so this one comes
-     * later and is not lifted again, and Mining's seal (MONITOR, ignoreCancelled) then leaves the block alone.
-     */
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onLessonOre(BlockBreakEvent event) {
-        Player player = event.getPlayer();
-        if (player.getWorld() != isle.world() || player.getGameMode() == GameMode.CREATIVE
-                || !LESSON_ORE.contains(event.getBlock().getType()) || isle.director().free(player)) {
-            return;
-        }
-        event.setCancelled(true);
-        event.setDropItems(false);
-        Txt.actionBar(player, Txt.t(player, "§7Grett§8: §fThat vein stays in the wall. Iron is the mainland's work.",
-                "§7Grett§8: §fDie Ader bleibt in der Wand. Eisen ist Arbeit fürs Festland."));
     }
 
     /** Why this player may not cut this wheat right now (null = they may). */

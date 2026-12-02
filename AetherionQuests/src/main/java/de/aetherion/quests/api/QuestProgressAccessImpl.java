@@ -69,6 +69,10 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
         if (ORIENTATION.equalsIgnoreCase(questId)) {
             return orientationFiled(player);
         }
+        if (questId != null && questId.startsWith(MARK)) {
+            // a milestone of the main world's threads (the horse, the hook) that is a mark, not a quest
+            return de.aetherion.quests.listener.MountChain.flag(player, questId.substring(MARK.length()));
+        }
         return QuestProgressBridge.isQuestCompleted(player, questId);
     }
 
@@ -78,6 +82,12 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
      * stay quiet while the harbour funnel owns the screen.
      */
     public static final String ORIENTATION = "orientation";
+
+    /**
+     * Prefix for a milestone mark instead of a quest id ({@code "mark:stable_first_mount"}): the threads of the
+     * main world (MountChain, HookChain) stamp marks, and the Journal's path reads them through this.
+     */
+    public static final String MARK = "mark:";
 
     private boolean orientationFiled(Player player) {
         if (player == null || plugin == null) {

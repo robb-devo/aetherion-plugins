@@ -1811,9 +1811,9 @@ mainland's horse three minutes after landing). Branch `claude/morningbell-round3
   rolls (only slams), a dash, with stamina explained and the move under the crosshair (HudFocus). Old Clanger: the
   move to make (and NOW when the mark turns white, "hit him" while he is open) under the crosshair the whole fight,
   no jump in the claw's third, the player's own key bindings in every prompt (`Txt.keys`, tokens `{swap}`
-  `{sneak}` `{jump}` `{sprint}`). The pet sits fights out (ring and Flat). Ore other than stone and coal stays in
-  the wall for lesson players (`IsleRules.onLessonOre`, priority HIGH: after Mining's own LOW handler, which lifts
-  earlier cancels). One log line per finished step: `[Morningbell] <name>: <STEP> <seconds> s, next <STEP>`.
+  `{sneak}` `{jump}` `{sprint}`). The pet sits fights out (ring and Flat). Ore other than stone and coal stayed in
+  the wall for lesson players (`IsleRules.onLessonOre`; gone in round 5: no artificial limits, the pickaxe's tier
+  decides). One log line per finished step: `[Morningbell] <name>: <STEP> <seconds> s, next <STEP>`.
 - World (`tools/isle`): lamps are block posts (stone foot, spruce post and arm, a real hanging lantern;
   `decor.lamp`), no longer the small Harbour Lamp prop (`decor.json` keeps 16 props: stalls, benches, telescope).
   Wren and her fold moved to the Tower Meadow under the Old Watch (`site_fold.py`, 66 blocks from Hob; the trail
@@ -1869,6 +1869,55 @@ spheres every few catches. Branch `claude/morningbell-round4`.
   coins once, the new wild pets live; `round3.js` / `round3b.js` still green. A bot's click on an Interaction
   must send interact-at before interact (Grim's PacketOrderC, watch-only, swallows the bare one); a real client
   does that by itself.
+
+## Morningbell round 5: a calmer crab, a quiet isle, guidance inside menus (2026-12-02, cloud session)
+
+Robb's tutorial notes of 2026-12-01 11:22-11:50 CET (`/mnt/project-files/audit/ROBB_FEEDBACK_2026-12-01_DAY.md`, mmo-t
+part) and the BBNecraft playtest (the Aetherlex tab never rang). Branch `claude/morningbell-round5`.
+
+- **Old Clanger** (`isle/Boss`): slower and readable. One prompt at a time under the crosshair, held 3-4 s
+  (`HOLD` 60 ticks), long windups, an opening after every attack (`OPEN` 1.6 s); the jump is one attack of three
+  patterns (`PATTERN`: jab; slam, jab, jab; jab, jab, slam), not the main one. No instruction lines in the action bar.
+- **A quiet isle** (`isle/Director.hint`): a helper nudges at most twice per step (the first after
+  `isle.hint-after`, default 45 s without progress, the second after at least 180 s), as a talk bubble over the
+  helper when the player is within 24 blocks, in chat only when not. Captain Wim's call after the fight, Wren's gift
+  line and Tolly's call-back go the same way (`react`). Dobb's coins, the sphere hit and breakout, "ran away" and the
+  Aetherlex reward go to the action bar; a catch is one chat line with a hover card.
+- **No artificial limits**: `IsleRules.onLessonOre` is gone (any ore the pickaxe can break drops; iron still needs
+  the tier-2 pickaxe, that is the tool's rule, not the isle's), Grett no longer says to save coal for the main
+  island. The Aetherion Level stays only where it is a real gate (private island 20, exile 75).
+- **Catch Spheres, network-wide** (Robb 2026-12-02 10:35 CET): a sphere that hits no pet rolls back onto the very
+  stack it was thrown from (`BetaSphereManager.returnToStack`: same slot if it is empty or holds the same sphere,
+  else the bag, else the ground; offhand is slot 40; "No pet hit: the sphere rolls back to you."); a sphere that
+  hits a pet is spent, caught or broke free. `ForgivingWorlds` / `PetAccess.returnMisses` (Guilds' `SphereMercy`)
+  still register but change nothing any more. The Aetherlex reward is worded as one ("Aetherlex reward · N kinds
+  found · +2 Catch Spheres") so it does not read as spheres coming back.
+- **Pets**: wild pets in areas, not single spots (`isle.json` marks `wilds_<name>` with `radius`, `count` and
+  `kinds`; `Wildlife` keeps the count alive on open ground inside the radius): Burr's wood (radius 22, nine:
+  squirrel, deer, fox) and the downs (radius 15, five: rabbit, butterfly); the single squirrel, fox, deer and one
+  rabbit spot are gone. Wild pets are calm until they broke out of a sphere (`PetEntity`: `wary` once
+  `catchAttempts > 0`). Own pets follow with eased speed (`followPace`, never faster than the owner's own pace
+  allows), no zooming up blocks.
+- **Guidance inside menus**: Core `QuestProgressAccess.JournalCall` has a third field `focus` (the old two-field
+  constructor stays). The Recipe Book rings the way to the wanted recipe (category, page buttons, the entry, the
+  craft button: `RecipeBookGUI.focus`/`wanted`); the Pets menu rings the Aetherlex tab (`PetMenu.guidesLex`, focus
+  `aetherlex`). The tutorial's recipe lessons focus their recipe (pickaxe, the armour pieces still missing, the
+  booster, the sphere); `MountChain` focuses `mining_pickaxe_2` until one is in the bag.
+- **Journal Path** (`PathLadder`) follows the real flow: Morningbell's lessons, the ferry, Miss Ledger, the horse,
+  the Borderlands and the hook, the first iron, the private island at Aetherion Level 20. Milestones read
+  `PlayerQuestStorage` starter-kit flags through `QuestProgressAccess.isQuestCompleted("mark:<flag>")`
+  (`tutorial_graduation`, `stable_first_mount`, `cinder_hook`). The Handbook's recipe line explains Insta Craft.
+- **Benches and telescope** (`isle/IsleProps`): every isle bench (cmd 8304) is a seat like the hub's (right click,
+  sneak to stand up); the telescope (8305) gives a spyglass view for 30 s for 1 coin (`isle_lens`), the click box
+  hides while looking.
+- **World** (`tools/isle`): the purple-yellow cloth stall and its crates are gone from the square; finger posts keep
+  2.5 blocks from every prop and lamp and 3 from the people (`site_props._post_keep`; Nell's post and the one in the
+  forge-bridge lamp moved); no "Wren's Fold" sign (Robb took it out live); the forge lamp hangs over the yard, not
+  into the bridge; Burr's workshop is a timber lean-to (log posts and back wall, pitched roof, the tool rack with
+  its lantern over the bench, crates and charcoal sacks; no grindstone or barrel); the burning kiln has a turf skin,
+  a charcoal-dust floor and sacks. `decor.json`: 147 props; 14 wild pet marks (12 spots, 2 areas).
+- **Pack**: the weapon rack model has no coplanar faces any more (weapons at their own depths, the shield's twin
+  inside the square, posts on the beam). Dobb's badge follows him every move (no stutter).
 
 ## Hub polish: a smooth sky and a guided first minute (2026-12-01, cloud session)
 

@@ -32,6 +32,7 @@ public final class Isle {
     private final Places places;
     private final Ambient ambient;
     private final Wildlife wildlife;
+    private final IsleProps props;
     private final QuarryWorks cart;
     private final HiddenChests secrets;
     private Notes notes;
@@ -53,6 +54,7 @@ public final class Isle {
         this.places = new Places(this);
         this.ambient = new Ambient(plugin, this);
         this.wildlife = new Wildlife(plugin, this);
+        this.props = new IsleProps(plugin, this);
         this.cart = new QuarryWorks(plugin, this);
         this.secrets = new HiddenChests(plugin, this);
     }
@@ -130,6 +132,7 @@ public final class Isle {
         Bukkit.getPluginManager().registerEvents(boosters, plugin);
         Bukkit.getPluginManager().registerEvents(cart, plugin);
         Bukkit.getPluginManager().registerEvents(secrets, plugin);
+        Bukkit.getPluginManager().registerEvents(props, plugin);
         // one tick later: Quests registers its progress service in its own onEnable, FancyNpcs loads its bodies late
         Bukkit.getScheduler().runTask(plugin, () -> {
             notes = Notes.install(director);
@@ -148,6 +151,7 @@ public final class Isle {
                 notes = Notes.install(director);
             }
             director.heartbeat();
+            props.tick();
         }, 20L, 10L);
         life = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             ambient.tend();
@@ -188,6 +192,7 @@ public final class Isle {
         }
         ambient.clear();
         wildlife.clear();
+        props.clear();
         cart.clear();
         places.unregister();
         boss.shutdown();

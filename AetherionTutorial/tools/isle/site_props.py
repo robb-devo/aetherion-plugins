@@ -20,8 +20,9 @@ GROUND = {"grass_block", "dirt", "coarse_dirt", "podzol", "sand", "gravel", "dir
           "smooth_stone", "cracked_stone_bricks", "tuff", "granite", "diorite", "red_sand", "farmland", "clay"}
 
 
-def _spot(w, t, x, z, high=2, reach=2, off_path=True):
-    """Open ground at or near (x, z): (x, y, z) with y the first free cell over it, or None."""
+def _spot(w, t, x, z, high=2, reach=2, off_path=True, keep=(), fits=None):
+    """Open ground at or near (x, z): (x, y, z) with y the first free cell over it, or None. keep: (x, z, r) points
+    the spot stays more than r blocks away from (the middle of a cell is x + 0.5); fits(x, y, z): one more test."""
     best = None
     for dx in range(-reach, reach + 1):
         for dz in range(-reach, reach + 1):
@@ -30,12 +31,16 @@ def _spot(w, t, x, z, high=2, reach=2, off_path=True):
                 continue
             if off_path and t.path[cz - L.Z0, cx - L.X0]:
                 continue
+            if any((cx + 0.5 - kx) ** 2 + (cz + 0.5 - kz) ** 2 < r * r for (kx, kz, r) in keep):
+                continue
             y = None
             for yy in range(t.h(cx, cz) + 4, t.h(cx, cz) - 3, -1):
                 if w.name(cx, yy - 1, cz) in GROUND and w.name(cx, yy, cz) in SOFTISH:
                     y = yy
                     break
             if y is None or not all(w.name(cx, y + k, cz) in SOFTISH for k in range(high)):
+                continue
+            if fits is not None and not fits(cx, y, cz):
                 continue
             d = dx * dx + dz * dz
             if best is None or d < best[0]:
@@ -73,11 +78,33 @@ def build(w, t):
     pass
 
 
+def _post_keep(w):
+    """Where a finger post must not stand (Robb 2026-12-01: Nell "steht direkt neben einem Schild", the post by the
+    forge bridge stood inside the bridge lamp): clear of every prop and lamp by 2.5 blocks, of the people by 3."""
+    keep = [(p["x"], p["z"], 2.5) for p in w.props]
+    keep += [(lx + 0.5, lz + 0.5, 2.5) for (lx, ly, lz) in decor.lamps(w)]
+    import check_cast
+    keep += [(m["x"] + 0.5, m["z"] + 0.5, 3.0) for key, m in w.marks.items() if key in check_cast.CAST]
+    return keep
+
+
+def _boards_clear(w, x, y, z):
+    """The boards reach a block out from the post at its upper two cells: those cells round it are open."""
+    return all(w.name(x + dx, y + up, z + dz) in SOFTISH
+               for up in (1, 2) for dx in (-1, 0, 1) for dz in (-1, 0, 1) if dx or dz)
+
+
 def after_flora(w, t, forest):
     n = 0
+    keep = _post_keep(w)
     for (x, z, boards) in POSTS:
-        at = _spot(w, t, x, z, high=3, reach=3)
+        at = None
+        for reach in (3, 4, 5):
+            at = _spot(w, t, x, z, high=3, reach=reach, keep=keep, fits=lambda cx, cy, cz: _boards_clear(w, cx, cy, cz))
+            if at:
+                break
         if at and decor.signpost(w, at[0], at[1], at[2], boards):
+            keep.append((at[0] + 0.5, at[2] + 0.5, 2.5))
             n += 1
     # the harbour: a boat drawn up on the beach (bow up the sand, the stern to the water)
     _put(w, t, "rowboat", 46, 85, 180, high=1, reach=3, solid=False, off_path=False)

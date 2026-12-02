@@ -138,6 +138,11 @@ public class PetEntity {
 
     private Location lastFollowFrom;
 
+    /** Smooth following (Robb, 2026-12-01: pets were too fast): the pet's own pace and the owner's, per beat. */
+    private double followPace;
+    private double ownerPace;
+    private Location ownerPaceFrom;
+
     private int wildDirectionStep;
 
     private boolean catching;
@@ -1259,13 +1264,29 @@ public class PetEntity {
                         + lastHoverBob
         );
 
+        // How fast the owner moves (smoothed): the pet may be a little quicker than that, never a rocket.
+        Location ownerNow = player.getLocation();
+        double ownerStep = 0.0;
+        if (ownerPaceFrom != null && ownerPaceFrom.getWorld() != null && ownerPaceFrom.getWorld().equals(ownerNow.getWorld())) {
+            double ox = ownerNow.getX() - ownerPaceFrom.getX();
+            double oz = ownerNow.getZ() - ownerPaceFrom.getZ();
+            ownerStep = Math.min(4.0, Math.sqrt(ox * ox + oz * oz));
+        }
+        ownerPaceFrom = ownerNow.clone();
+        ownerPace = ownerPace * 0.7 + ownerStep * 0.3;
+
         if (horizontal > 0.35) {
+
+            // the pace eases towards what the gap asks for: it speeds up and slows down, it does not jump
+            double want = Math.min(horizontal, FOLLOW_SPEED * 0.6 + (horizontal - 0.35) * 0.22);
+            want = Math.min(want, Math.max(0.55, ownerPace * 1.3 + 0.1));
+            followPace += Math.max(-0.12, Math.min(0.08, want - followPace));
+            followPace = Math.max(0.04, followPace);
 
             double step =
                     Math.min(
                             horizontal,
-                            FOLLOW_SPEED
-                                    + horizontal * 0.16
+                            followPace
                     );
 
             next.setX(
@@ -1277,6 +1298,8 @@ public class PetEntity {
                     current.getZ()
                             + dz / horizontal * step
             );
+        } else {
+            followPace *= 0.5;
         }
 
         applyLook(
@@ -1606,9 +1629,12 @@ public class PetEntity {
         // A pet put out for one player's lesson is tame enough to be met: it does not run from anybody, and it
         // only ambles about its patch.
         boolean calm = scripted && reservedCatcher != null;
+        // A wild pet is not shy by itself (Robb, 2026-12-01): it only runs from people once it has broken out of
+        // a sphere.
+        boolean wary = catchAttempts > 0;
 
         Player nearestPlayer =
-                calm ? null : getNearestPlayer(
+                calm || !wary ? null : getNearestPlayer(
                         WILD_FLEE_DISTANCE
                 );
 

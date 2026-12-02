@@ -268,9 +268,9 @@ final class QuarryWorks implements Listener {
         if (age % 2 == 0) {
             moveTub();
             isle.cast().move(Cast.DOBB, place(at - GAP, out), false);
-            if (age % 6 == 0) {
-                isle.cast().rebadge(Cast.DOBB);
-            }
+            // the badge follows on the same beat as the body (its glide is two ticks long): every sixth tick it
+            // jumped after him (Robb, 2026-12-01: Dobb's name tag stutters)
+            isle.cast().rebadge(Cast.DOBB);
         }
         // the clack of the wheels over the joints
         if ((int) (before * 1.0) != (int) (at * 1.0)) {
@@ -381,8 +381,8 @@ final class QuarryWorks implements Listener {
             } catch (RuntimeException ignored) {
                 // no coins on this server: the thanks stay words
             }
-            player.sendMessage(Txt.t(player, "§6+" + pay + " coins §7from Dobb, for the shove.",
-                    "§6+" + pay + " Coins §7von Dobb, fürs Anschieben."));
+            Txt.actionBar(player, Txt.t(player, "§6+" + pay + " coins §7from Dobb, for the shove",
+                    "§6+" + pay + " Coins §7von Dobb, fürs Anschieben"));
         }
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.1f);
     }

@@ -70,6 +70,15 @@ public class BetaSphereManager implements Listener {
 
     private final PetMenu petMenu;
 
+    /**
+     * Spheres in flight and where each one came from (Robb, 2026-12-02): a sphere that hits no pet goes back onto
+     * the very stack it was thrown from; a sphere that hits a pet is spent, caught or not.
+     */
+    private record Thrown(UUID player, int slot, ItemStack one) {
+    }
+
+    private final Map<UUID, Thrown> inFlight = new ConcurrentHashMap<>();
+
     public BetaSphereManager(
             CatchSphereRegistry sphereRegistry
     ) {
@@ -404,15 +413,27 @@ public class BetaSphereManager implements Listener {
                     (byte) 1
             );
         } else {
-            consumeSphere(player, event.getHand());
+            EquipmentSlot hand = event.getHand() == null ? EquipmentSlot.HAND : event.getHand();
+            ItemStack held = player.getInventory().getItem(hand);
+            if (isCatchSphere(held)) {
+                ItemStack one = held.clone();
+                one.setAmount(1);
+                int slot = hand == EquipmentSlot.OFF_HAND ? 40 : player.getInventory().getHeldItemSlot();
+                inFlight.put(projectile.getUniqueId(), new Thrown(player.getUniqueId(), slot, one));
+            }
+            consumeSphere(player, hand);
         }
 
         player.playSound(player.getLocation(), Sound.ENTITY_SNOWBALL_THROW, 0.8f, 1.15f);
         setCooldown(player);
     }
 
-    /** A sphere that misses lands with a small glass tink instead of vanishing silently. */
-    @EventHandler
+    /**
+     * A sphere comes down. Close enough to a wild pet it still counts as a hit (it can pass the tracker's reach in a
+     * single tick and land at the pet's feet or on its body): the catch starts and the sphere is spent. Otherwise it
+     * hit no pet: a small glass tink, and it goes back onto the stack it was thrown from.
+     */
+    @EventHandler(ignoreCancelled = true)
     public void onSphereLand(ProjectileHitEvent event) {
         if (!(event.getEntity() instanceof Snowball snowball)) {
             return;
@@ -424,17 +445,69 @@ public class BetaSphereManager implements Listener {
         if (at.getWorld() == null) {
             return;
         }
+        AetherMobs mobs = AetherMobs.getInstance();
+        if (mobs == null || !mobs.isEnabled()) {
+            return;
+        }
+        CatchSphere sphere = getThrownSphere(snowball);
+        if (sphere != null && snowball.getShooter() instanceof Player shooter && mobs.getPetCatchListener() != null
+                && mobs.getPetCatchListener().tryCatch(snowball, shooter, sphere)) {
+            return;
+        }
         at.getWorld().playSound(at, Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.45f, 1.7f);
         de.aetherion.core.api.Vfx.puff(at, Particle.WHITE_ASH, 4, Math.max(0.1, 0.1), null);
+        String id = snowball.getPersistentDataContainer().get(SPHERE_PROJECTILE_KEY, PersistentDataType.STRING);
+        de.aetherion.aethermobs.pet.body.CatchBall.miss(mobs, at, snowball.getVelocity(), id, event.getHitBlockFace());
+        returnToStack(snowball, 30L, null);
+    }
+
+    /** The sphere hit a pet: it is spent, caught or not. Nothing comes back. */
+    public void spent(Snowball snowball) {
+        if (snowball != null) {
+            inFlight.remove(snowball.getUniqueId());
+        }
+    }
+
+    /**
+     * The sphere hit no pet (it landed, bounced off a companion, or left the world): it goes back onto the stack
+     * it was thrown from after {@code delayTicks}. Once per throw; a sphere that was spent or already returned does
+     * nothing here. {@code note} replaces the usual line on the action bar (null = "rolls back to you").
+     */
+    public void returnToStack(Snowball snowball, long delayTicks, String note) {
+        Thrown thrown = snowball == null ? null : inFlight.remove(snowball.getUniqueId());
         AetherMobs mobs = AetherMobs.getInstance();
-        if (mobs != null && mobs.isEnabled() && event.getHitEntity() == null) {
-            String id = snowball.getPersistentDataContainer().get(SPHERE_PROJECTILE_KEY, PersistentDataType.STRING);
-            de.aetherion.aethermobs.pet.body.CatchBall.miss(mobs, at, snowball.getVelocity(), id, event.getHitBlockFace());
-            // where misses are forgiven (the tutorial isle) the sphere comes back
-            if (snowball.getShooter() instanceof Player shooter
-                    && !snowball.getPersistentDataContainer().has(BETA_PROJECTILE_KEY, PersistentDataType.BYTE)) {
-                ForgivingWorlds.giveBack(mobs, this, shooter, id, 30L);
+        if (thrown == null || mobs == null || !mobs.isEnabled()) {
+            return;
+        }
+        Runnable back = () -> {
+            Player player = Bukkit.getPlayer(thrown.player());
+            if (player == null || !player.isOnline()) {
+                return;
             }
+            org.bukkit.inventory.PlayerInventory inventory = player.getInventory();
+            ItemStack there = inventory.getItem(thrown.slot());
+            if (there == null || there.getType().isAir()) {
+                // it was the last one of that stack: it lies in the same slot again
+                inventory.setItem(thrown.slot(), thrown.one().clone());
+            } else if (there.isSimilar(thrown.one()) && there.getAmount() < there.getMaxStackSize()) {
+                there.setAmount(there.getAmount() + 1);
+            } else {
+                // the slot holds something else now: onto a stack of the same kind, or a free slot
+                inventory.addItem(thrown.one().clone()).values()
+                        .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+            }
+            player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.55f, 1.35f);
+            ActionBarLane.show(player, note != null
+                    ? net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(note)
+                    : net.kyori.adventure.text.Component.text(
+                    de.aetherion.core.exile.Say.t(player, "No pet hit: the sphere rolls back to you.",
+                            "Kein Pet getroffen: Die Sphere rollt zu dir zurück."),
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY));
+        };
+        if (delayTicks <= 0L) {
+            back.run();
+        } else {
+            Bukkit.getScheduler().runTaskLater(mobs, back, delayTicks);
         }
     }
 

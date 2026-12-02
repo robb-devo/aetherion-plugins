@@ -85,11 +85,11 @@ public final class HandbookBook implements TabExecutor {
             new Topic("recipes", "Recipes", "Rezepte", new String[] {
                     "Journal › Workshop › Recipes is the Recipe Book: every recipe with its ingredients.",
                     "Craft at a workbench in the world or with Journal › Workshop › Crafting.",
-                    "The Craftsman at the harbour market opens the Recipe Book for you."
+                    "Click a recipe whose ingredients you carry and it is built from your bag (Insta Craft)."
             }, new String[] {
                     "Journal › Werkstatt › Rezepte ist das Rezeptbuch: jedes Rezept mit seinen Zutaten.",
                     "Hergestellt wird an einer Werkbank in der Welt oder unter Journal › Werkstatt › Werkbank.",
-                    "Der Craftsman am Hafenmarkt schaltet dir das Rezeptbuch frei."
+                    "Klick ein Rezept an, dessen Zutaten du dabei hast, und es wird aus deinen Taschen gebaut (Insta Craft)."
             }),
             new Topic("felling", "Felling", "Baumfällen", new String[] {
                     "Hit a trunk with your axe until the notch is through. Better axes need fewer hits: T1 six, T5 two.",
