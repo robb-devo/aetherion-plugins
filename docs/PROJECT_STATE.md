@@ -79,7 +79,20 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-02 17:36 CET)
+## Live plugin builds (sha256 prefix, 2026-12-02 20:24 CET)
+
+**The first minutes on MMO-R, 2026-12-02 20:17-20:24 CET (`main` `7f00d643`, PR #234, section "The first minutes on
+MMO-R: arrival, Temper, camels, casino, quest offer"):** served pack `4adef661` (sha1, was `c143a0f2`: 56 new files,
+the three casino pages and the 19 casino items, and 25 changed, `font/default.json` with glyphs E02D-E02F plus the item
+models and item definitions of `gold_block` and eleven stained glass panes for CMD 8500-8522); Items `12e307ab`, Quests
+`1fe6fd13`, AetherMobs `953e5a65` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (were Items `3edb226b` of the console
+wipe round, PR #236, about 19:50 CET; Quests `67b5c010`, AetherMobs `781b8bcc`); Tutorial `e4fbfd1d` on mmo-t and
+mmo-r (was `87c5f495`). Core, the hub and the proxy unchanged. Pack first, then every backend once it was empty for a
+minute (all were), mmo-t first; boots clean (no stack at `de.aetherion`; only the known Essentials "unsupported server
+version" on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island lines on mmo-r; mmo-r says "role main", mmo-t still "role
+isle", 148 props and the summit bell). Backup `backups/mmorfix-20261202-2016`; rollback
+`staging/mmorfix-20261202-2016/rollback.sh --server <alias> | --pack | --all` (the scripts: branch
+`claude/mmor-first-minutes-deploy`).
 
 **Copper in the Morningbell quarry, 2026-12-02 17:34-17:36 CET (`main` `e61ae671`, PR #233, section "Copper in the
 Morningbell quarry: the island's own way to iron"):** Tutorial `87c5f495` on mmo-t and mmo-r (was `a5b0c46b`). Nothing
@@ -1970,6 +1983,36 @@ lasting objective). Branch `claude/morningbell-bell`.
 - **World**: only the summit changes (28 cells: the old frame, the bell, the pad, chains, barriers, one light block)
   and `decor.json` gains the frame (148 props). The live world is patched in place, cell by cell and only where a cell
   is still as round 5 left it, instead of swapping the world (Robb's hand edits stay).
+
+## The first minutes on MMO-R: arrival, Temper, camels, casino, quest offer (2026-12-02, cloud session)
+
+Robb's mmo-r list (`audit/ROBB_FEEDBACK_2026-12-01_DAY.md` in the project files, mmo-r part and the 14:27 addendum).
+Branch `claude/mmor-first-minutes-fixes`, PR #234; live since 2026-12-02 20:24 CET (see "Live plugin builds").
+
+- **Arrival** (Tutorial `FerryArrival`, `MainArrival`): a graduate used to stand on the Capital for a moment (the hub
+  join teleport), then the film started 30 ticks later and set them down again. Now the join spawn is the film's
+  opening shot, the film starts in the join, a guard keeps other teleports off the camera while it runs, and the white
+  holds until the character transport has delivered: one spawn. One or two frames of sea can still show before the
+  white sheets.
+- **Temper** (Tutorial `MountChain`, `lang/de.yml`): takes six iron from anyone who has them; no hidden Mining Pickaxe
+  2 gate. The pick-2 line only says where iron comes from. After paying, pick 2 still needs its own iron.
+- **Camels out** (Items `AnimalZoneService`, `NaturalSpawnGuard`, `WildlifeLooks`; AetherMobs `PetFactory`): no camels
+  in the desert pool or the animal-zone mix, the spawn guard cancels and culls strays (pets and protected mobs stay),
+  the camel pet's wild weight is 0 until there is a desert or beach. Caught camels stay.
+- **Casino** (Items `CasinoGames`, `CasinoService`; art `tools/gen_casino_art.py`, drawn through `gen_gui_chrome`):
+  the floor, Slots and Roulette each have their own page (THEMES `casino`, `casino_slots`, `casino_roulette`, glyphs
+  E02D-E02F): night velvet with gold inlay, brass sockets, a reel window, the roulette wheel drawn into the page. The
+  glass items are pack art on the same panes (`gui_icons.json`, CMD 8500-8522: bulbs that breathe out of step as
+  animated textures, payline lamps, WIN lamp, empty reel, gold felt after a win, a veil after a loss); without the pack
+  the old glass shows. The server still only moves colours every 1.5 s. Run `gen_casino_art.py` after
+  `gen_gui_icons.py`.
+- **Quest offer** (Quests `talk`: new `RoundPanel`, `TalkChrome`, `TalkUx`; `TalkPanel` is gone): replies and the
+  quest card are opaque round panels with a rim in the NPC's colour, popping in like the talk field, in the NPC's
+  plane (0.2 forward instead of 0.92). The lit reply is the one the crosshair ray meets on the drawn box (exact, the
+  panels face the camera; rows touch, no dead band), and every click takes what is under the crosshair at that moment.
+  Click boxes are rows of narrow Interaction tiles (a wide square box reached toward the player). Minecraft's limits:
+  an empty-hand right-click reaches entities only within 3 blocks (beyond that nothing is sent; left-click and scroll
+  work), and third person aims imprecisely.
 
 ## Copper in the Morningbell quarry: the island's own way to iron (2026-12-02, cloud session)
 
