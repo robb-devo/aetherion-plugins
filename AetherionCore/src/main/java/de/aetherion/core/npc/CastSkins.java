@@ -94,7 +94,7 @@ public final class CastSkins {
             npcData.getClass().getMethod("setSkinData", skinDataClass).invoke(npcData, skin);
             Object has = skin.getClass().getMethod("hasTexture").invoke(skin);
             return Boolean.TRUE.equals(has);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+        } catch (ReflectiveOperationException | IOException | RuntimeException | LinkageError ex) {
             Throwable root = ex;
             while (root.getCause() != null && root.getCause() != root) {
                 root = root.getCause();
