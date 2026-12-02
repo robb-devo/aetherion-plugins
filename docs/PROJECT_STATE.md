@@ -79,7 +79,20 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-02 03:39 CET)
+## Live plugin builds (sha256 prefix, 2026-12-02 11:21 CET)
+
+**Morningbell round 5, 2026-12-02 11:14-11:21 CET (`main` `61831b93`, PR #225, section "Morningbell round 5: a calmer
+crab, a quiet isle, guidance inside menus"):** served pack `b1f43dc6` (sha1, was `230f9cad`: only
+`models/item/world/weapon_rack.json` changed); Core `c4e3f8b5`, Items `2b7fde8c`, Quests `73480951`, AetherMobs
+`781b8bcc` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (were Core `ac31ba75` on mmo-t and `1a534949` elsewhere, Items
+`79c07f28`, Quests `146599c4`, AetherMobs `084f2bbd`); Tutorial `fa9b80ec` on mmo-t and mmo-r (was `c68e8f33`); the
+regenerated island world on mmo-t (147 props in `decor.json`, 114 named spots, six hidden chests). **The hub keeps
+Core `1a534949` on purpose** (nothing there asks the journal for a focus; the next hub round can take main's Core).
+Every backend was empty for a minute first, mmo-t first; boots clean (no stack at `de.aetherion`; only the known
+Essentials "unsupported server version" on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island NPC lines on mmo-r). No
+probe. Backup `backups/morningbell5-20261202-1112` (old jars, old mmo-t world, old pack); rollback
+`staging/morningbell5-20261202-1112/rollback.sh --server <alias> | --pack | --all` (the scripts: branch
+`claude/morningbell-round5-deploy`).
 
 **Private island round 5, 2026-12-02 03:38-03:39 CET (`main` `f19361c5`, PR #222, section "Private island round 5:
 an island that explains itself"):** Guilds `5b61dafa` on mmo-i (was `1bc89a5f`; parked on mmo-r and mmo-d,
@@ -1874,6 +1887,8 @@ spheres every few catches. Branch `claude/morningbell-round4`.
 
 Robb's tutorial notes of 2026-12-01 11:22-11:50 CET (`/mnt/project-files/audit/ROBB_FEEDBACK_2026-12-01_DAY.md`, mmo-t
 part) and the BBNecraft playtest (the Aetherlex tab never rang). Branch `claude/morningbell-round5`.
+
+- Live since 2026-12-02 11:21 CET (see "Live plugin builds"), PR #225.
 
 - **Old Clanger** (`isle/Boss`): slower and readable. One prompt at a time under the crosshair, held 3-4 s
   (`HOLD` 60 ticks), long windups, an opening after every attack (`OPEN` 1.6 s); the jump is one attack of three
