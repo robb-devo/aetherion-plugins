@@ -79,7 +79,14 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-02 11:21 CET)
+## Live plugin builds (sha256 prefix, 2026-12-02 12:08 CET)
+
+**Quiet hub sky, 2026-12-02 12:07-12:08 CET (`main` `b0333591`, PR #228, section "Hub polish: a smooth sky and a
+guided first minute"):** Pit `5c252c78` on the hub (was `d2f1ee51`): the shooting stars and the rising lanterns make
+no sound any more (Robb heard their chimes at random pitches as odd note-block music). Nothing else changed. The hub
+was empty for a minute first; boot clean (no ERROR or SEVERE, no stack or warning from Pit, the hub music data pack
+still enabled). Backup `backups/hubquiet-20261202-1206`; rollback `staging/hubquiet-20261202-1206/rollback.sh --hub`
+(the scripts: branch `claude/hub-quiet-deploy`).
 
 **Morningbell round 5, 2026-12-02 11:14-11:21 CET (`main` `61831b93`, PR #225, section "Morningbell round 5: a calmer
 crab, a quiet isle, guidance inside menus"):** served pack `b1f43dc6` (sha1, was `230f9cad`: only
