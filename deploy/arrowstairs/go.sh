@@ -13,8 +13,8 @@ set -u
 MODE=${1:-}
 WAIT_MINUTES=5
 # what runs now (sha256, first 8): no other build is replaced
-CORE_WAS_HUB=45e43203
-CORE_WAS_MMO=45e43203
+CORE_WAS_HUB=32676caa
+CORE_WAS_MMO=32676caa
 
 wait_empty() {
   local empty=0 i n
