@@ -53,6 +53,10 @@ export DISPLAY=:99
 export LIBGL_ALWAYS_SOFTWARE=1
 export MESA_GL_VERSION_OVERRIDE=4.5
 export MESA_GLSL_VERSION_OVERRIDE=450
+# llvmpipe reports a made-up "currently available video memory" of about 30 MB through these two extensions. Iris checks
+# shader storage buffers against it and refused Complementary's Cinematic quality (its world-space reflections ask for a
+# 194 MB buffer). Real graphics cards report their real memory there, so the two are hidden for the test.
+export MESA_EXTENSION_OVERRIDE="-GL_NVX_gpu_memory_info -GL_ATI_meminfo"
 glxinfo -B > "$OUT/glxinfo.txt" 2>&1 || true
 
 START=$(date +%s)
