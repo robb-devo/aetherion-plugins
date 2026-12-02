@@ -1492,6 +1492,22 @@ smooth film; nothing gifted on arrival.
 - **Next in the same plan**: the mount (horseshoes forged at Temper's anvil with a short scene, a stable, a whistle, a
   Rig body on an invisible horse, a load test with 5 to 10 riders), then the ship arrival film.
 
+## Console player wipe (2026-12-02 evening, live)
+
+Robb (12-02): "wenn ich sage wipe, dann wipe" - he and his friends replay Morningbell until it is solid, and Claude
+must be able to wipe one player on his word without the menu.
+- `devmenu wipe <name|uuid>` (console and rcon only; in-game `/adev` is unchanged) runs the same
+  `PlayerWipeService.wipe` as the DEV menu's Full Player Wipe. A name must be online on or known to that server
+  (`getOfflinePlayerIfCached`), else give the UUID. No backup, no confirm. Ranks stay.
+- Run it on all six mmo backends, mmo-t first (`deploy/playerwipe/wipe.sh <name|uuid>` on branch
+  `claude/console-player-wipe-deploy`): each backend empties what it holds of the player in RAM (the multi-player
+  YAMLs such as coins.yml), which closes the gap named under "Limit" below; the first run already deletes every
+  file named after the player. Never while another deploy restarts backends: one that is down keeps the rows.
+- Live since 2026-12-02 19:54 CET (PR #236, main `d2c6fdbc`, Items `3edb226b` on the six mmo backends; the MMO-R
+  first-minutes deploy at 20:24 CET carries it on in Items `12e307ab`). Robb (A3therion) wiped with it at 20:41 CET.
+- Not cleared for a player who is offline: the Eldervale, Angler and Mine isle profiles (multi-player YAMLs that
+  only reset through the online path) and the hub's Pit games.
+
 ## DEV wipe resets Morningbell (2026-11-29 evening, cloud session, Items only)
 
 Robb (11-29): wiped himself to test the tutorial again, but the lobby still sent him to the main world. Why: the
