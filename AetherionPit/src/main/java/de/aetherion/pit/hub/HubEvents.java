@@ -1520,7 +1520,9 @@ public final class HubEvents implements Listener {
     // ------------------------------------------------------------------ the lanterns
 
     /** Paper lanterns rise from all over the island and drift off with the wind (moved every two seconds, each move
-     * glides a little longer than that: see the class comment). */
+     * glides a little longer than that: see the class comment). One soft chime when they start, then they rise without a
+     * sound: until 2026-12-02 every sixth one rang an amethyst chime at a random pitch, which Robb heard as odd
+     * note-block music. */
     private final class Lanterns implements SkyEvent {
         private static final int COUNT = 90;
         private static final int RELEASE = 20 * 24;
@@ -1552,9 +1554,6 @@ public final class HubEvents implements Listener {
                     born.add(new int[]{t});
                     drift.add(new double[]{0.20 + r.nextDouble() * 0.2, 0.75 + r.nextDouble() * 0.45, r.nextDouble() * 0.3 - 0.15, s});
                     released++;
-                    if (released % 6 == 1) {
-                        world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.AMBIENT, 0.7f, 0.7f + r.nextFloat() * 0.6f);
-                    }
                     break;
                 }
             }
@@ -1592,7 +1591,9 @@ public final class HubEvents implements Listener {
 
     // ------------------------------------------------------------------ shooting stars
 
-    /** A shower of shooting stars high over the island. */
+    /** A silent shower of shooting stars high over the island. Until 2026-12-02 every streak chimed at a random pitch
+     * (about one a second for 26 s, heard all over the island since the cues of 2026-12-01), which Robb heard as odd
+     * note-block music. */
     private final class Stars implements SkyEvent {
         private static final int LIFE = 20 * 26;
         private int next = 4;
@@ -1618,7 +1619,6 @@ public final class HubEvents implements Listener {
             hold(a);
             hold(b);
             Vfx.streak(a, b, c, 0.9 + r.nextDouble() * 0.7, 14 + r.nextInt(8));
-            cue(from, HubFx.CHIME, 0.25f, 1.3f + r.nextFloat() * 0.6f);
             return t < LIFE;
         }
 

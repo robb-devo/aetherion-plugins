@@ -1952,9 +1952,11 @@ world gets one data pack for the music).
   the room over the path, scan of 2026-12-01 beside it) and `flightplan.py` (no block within the body's reach, 31
   blocks from the ship's lap). After a newcomer's join no round dragon starts for 200 s, so the sky is theirs; a
   dragon already in the air when they are welcomed is waited for (up to a minute). The sky's sounds (rings, growl,
-  wing beats, the gate, lanterns, shooting stars) now reach the whole island: a far one plays ten blocks off in its
+  wing beats, the gate, the lanterns' start) now reach the whole island: a far one plays ten blocks off in its
   direction. Before, they were put 18 blocks away, beyond the game's hearing range of 16 blocks, and nobody heard them.
-  `events.greeting: false` switches it off, `events.greeting-way` replaces the way when the island is rebuilt.
+  Since 2026-12-02 the shooting stars and the rising lanterns make no sound: their chimes at random pitches (one per
+  star, about one a second for 26 s, and one for every sixth lantern) then reached the whole island too and sounded
+  like odd note-block music (Robb). `events.greeting: false` switches it off, `events.greeting-way` replaces the way when the island is rebuilt.
 - **Arrival in order** (`HubArrival`): the resource pack first, then the language question (only for somebody who
   never answered it), then the welcome. Before, the welcome came two seconds after the join and the language menu half
   a second later, whatever the client was doing: a first-time player still had the pack's question or its loading
