@@ -115,6 +115,7 @@ public final class HudTop {
             @EventHandler(priority = EventPriority.MONITOR)
             public void onQuit(PlayerQuitEvent event) {
                 forget(event.getPlayer().getUniqueId());
+                HudNotes.forget(event.getPlayer().getUniqueId());
             }
         }, plugin);
         if (sweep != null) {

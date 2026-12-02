@@ -77,11 +77,14 @@ CODES = {
     'sacks': 8438,
     # the Old Watch
     'weapon_rack': 8440,
+    # the summit: the bell every newcomer rings (the frame stands in decor.json, the bell is the tutorial's display)
+    'bell_frame': 8445,
+    'morning_bell': 8446,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
-FOOT = {name: -16 for name in ('lamp', 'lamp_twin', 'lamp_quay', 'signpost')}
+FOOT = {name: -16 for name in ('lamp', 'lamp_twin', 'lamp_quay', 'signpost', 'bell_frame', 'morning_bell')}
 
 WOOD = 'minecraft:block/stripped_dark_oak_log'
 SPRUCE = 'minecraft:block/stripped_spruce_log'
@@ -788,6 +791,103 @@ def weapon_rack():
     return model(tex, els, particle=SPRUCE)
 
 
+# ----------------------------------------------------------------------------- the morning bell
+
+# Robb, 2026-12-02: his brother did not recognise the bell on the summit (a game bell in a block frame, half a block
+# small, in the dark before sunrise) - "ne eigene art prop bauen ... minimal markieren". So the summit has a bell of
+# its own: a sturdy timber frame with a little roof, and under its beam a gold bell three times the game's, with a
+# pull rope and a red grip hanging to hand height. Both share one model space (foot at y = -16) and stand at the same
+# point with the same scale (decor.py: 1.25, the posts then stand exactly one block either side of the bell); the
+# tutorial swings the bell about its hinge, the point where its yoke meets the beam.
+
+BELL_POST_DX = 12.8                     # the posts' centres from the middle (px): one block at scale 1.25
+BELL_HINGE = (8.0, 18.0, 8.0)           # where the bell hangs (the beam's underside); the tutorial mirrors it
+
+
+def bell_frame():
+    """The frame: two dark timber posts on mossy stone plinths with iron bands, a crossbeam with iron caps and knee
+    braces, and over it a little gabled roof of dark planks on a king post, its gable to the front (a small bell house,
+    not a gate). A lantern hangs from an iron arm on the east post, at head height, and lights the bell before
+    sunrise. Front +z, the beam along x."""
+    S, M, W, I, P = '#s', '#m', '#w', '#i', '#p'
+    els = []
+    for sx in (-1, 1):
+        cx = 8.0 + sx * BELL_POST_DX
+        els += [
+            box([cx - 4.0, -16.0, 4.0], [cx + 4.0, -14.4, 12.0], M),
+            box([cx - 3.4, -14.4, 4.6], [cx + 3.4, -11.6, 11.4], S),
+        ]
+        els += tiled([cx - 2.3, -11.6, 5.7], [cx + 2.3, 18.0, 10.3], W)
+        els += [
+            box([cx - 2.7, -11.6, 5.3], [cx + 2.7, -10.6, 10.7], I),
+            box([cx - 2.7, 15.6, 5.3], [cx + 2.7, 16.6, 10.7], I),
+        ]
+        # a knee brace from the post's inner face up to the beam
+        inner = cx - sx * 2.3
+        mx = inner - sx * 2.5
+        els.append(box([mx - 3.54, 14.7, 7.2], [mx + 3.54, 16.3, 8.8], W,
+                       rot={'angle': -45.0 * sx, 'axis': 'z', 'origin': [mx, 15.5, 8.0]}))
+    els += tiled([-9.5, 18.0, 5.4], [25.5, 23.0, 10.6], W)
+    els += [
+        box([-9.9, 17.6, 5.0], [-8.3, 23.4, 11.0], I),
+        box([24.3, 17.6, 5.0], [25.9, 23.4, 11.0], I),
+        box([6.4, 23.0, 6.6], [9.6, 30.0, 9.4], W),
+    ]
+    # the roof: two plank slopes falling to the sides from a ridge that runs front to back, a timber ridge piece
+    # over the seam; the eaves come down onto the beam's ends
+    ridge = [8.0, 30.6, 8.0]
+    els += tiled([8.0, 29.4, -1.0], [26.0, 30.6, 17.0], P, rot={'angle': -22.5, 'axis': 'z', 'origin': ridge})
+    els += tiled([-10.0, 29.4, -1.0], [8.0, 30.6, 17.0], P, rot={'angle': 22.5, 'axis': 'z', 'origin': ridge})
+    els.append(box([6.9, 30.0, -1.4], [9.1, 31.4, 17.4], W))
+    # barge boards along the gable's edges, front and back, so its outline reads from the Landing
+    for (z0, z1) in ((-1.6, -0.6), (16.6, 17.6)):
+        els.append(box([8.0, 28.4, z0], [26.4, 30.6, z1], W, rot={'angle': -22.5, 'axis': 'z', 'origin': ridge}))
+        els.append(box([-10.4, 28.4, z0], [8.0, 30.6, z1], W, rot={'angle': 22.5, 'axis': 'z', 'origin': ridge}))
+    # the lantern's arm out of the east post, with a stay under it
+    post = 8.0 + BELL_POST_DX + 2.3
+    els += [
+        box([post, 13.4, 7.4], [post + 6.4, 14.6, 8.6], I),
+        box([post - 0.2, 9.8, 7.55], [post + 4.6, 10.6, 8.45], I, rot={'angle': 45.0, 'axis': 'z', 'origin': [post, 10.2, 8.0]}),
+    ]
+    lan, centre = lantern(post + 4.3, 8.0, 13.4, k=0.7)
+    els += lan
+    tex = {'s': STONE, 'm': MOSSY, 'w': WOOD, 'i': IRON, 'p': PLANK_D, 'g': GLASS}
+    return model(tex, els, particle=WOOD), [centre]
+
+
+def morning_bell():
+    """The bell itself, in the frame's model space: a yoke under the beam, a gold bell with a rounded head, a tall
+    waist with two copper bands and a wide flaring lip, the dark mouth, the iron clapper, and a pull rope with a red
+    grip at hand height."""
+    G, C, W, I = '#b', '#c', '#w', '#i'
+
+    def tier(y0, y1, half, tex):
+        return box([8.0 - half, y0, 8.0 - half], [8.0 + half, y1, 8.0 + half], tex)
+    els = [
+        box([4.2, 16.2, 6.4], [11.8, 18.0, 9.6], W),             # yoke
+        box([3.8, 16.0, 6.1], [4.6, 18.0, 9.9], I),
+        box([11.4, 16.0, 6.1], [12.2, 18.0, 9.9], I),
+        tier(15.4, 16.2, 2.6, G),                                # head
+        tier(14.0, 15.4, 3.6, G),
+        tier(11.0, 14.0, 3.9, G),                                # waist
+        tier(12.6, 13.2, 4.2, C),
+        tier(7.6, 11.0, 4.3, G),
+        tier(8.4, 9.0, 4.6, C),
+        tier(5.6, 7.6, 5.2, G),                                  # flare
+        tier(4.0, 5.6, 6.1, G),                                  # sound bow
+        tier(3.0, 4.0, 6.6, G),                                  # lip
+        tier(2.75, 3.0, 5.5, '#d'),                              # the dark mouth, seen from below
+        box([7.5, 0.4, 7.5], [8.5, 3.0, 8.5], I),                # clapper
+        box([6.6, -1.6, 6.6], [9.4, 0.8, 9.4], I),
+        box([7.6, -8.0, 7.6], [8.4, -1.4, 8.4], '#r'),           # the pull rope
+        box([7.3, -8.0, 7.3], [8.7, -7.2, 8.7], '#t'),
+        box([7.0, -10.4, 7.0], [9.0, -8.0, 9.0], '#t'),          # its grip
+    ]
+    tex = {'b': GOLD, 'c': 'minecraft:block/copper_block', 'w': WOOD, 'i': IRON,
+           'd': 'minecraft:block/black_concrete', 'r': ROPE, 't': 'minecraft:block/red_wool'}
+    return model(tex, els, particle=GOLD)
+
+
 # ----------------------------------------------------------------------------- main
 
 def main():
@@ -797,7 +897,7 @@ def main():
     built = {}
     for name, fn in (('lamp', lambda: lamp((1,))), ('lamp_twin', lambda: lamp((1, -1))), ('lamp_wall', lamp_wall),
                      ('lamp_low', lamp_low), ('lamp_quay', lamp_quay), ('lantern_top', lantern_top),
-                     ('tool_rack', tool_rack)):
+                     ('tool_rack', tool_rack), ('bell_frame', bell_frame)):
         m, centres = fn()
         built[name] = m
         lights[name] = [[round(v, 2) for v in c] for c in centres]
@@ -805,7 +905,7 @@ def main():
         'rail': rail(), 'rail_buffer': rail_buffer(), 'cart': cart(), 'cart_load': cart_load(), 'ore_bin': ore_bin(),
         'stone_pallet': stone_pallet(), 'wheelbarrow': wheelbarrow(), 'signpost': signpost(),
         'rowboat': rowboat(), 'fish_rack': fish_rack(), 'creels': creels(), 'sacks': sacks(),
-        'weapon_rack': weapon_rack(),
+        'weapon_rack': weapon_rack(), 'morning_bell': morning_bell(),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():

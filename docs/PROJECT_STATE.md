@@ -1883,6 +1883,41 @@ spheres every few catches. Branch `claude/morningbell-round4`.
   must send interact-at before interact (Grim's PacketOrderC, watch-only, swallows the bare one); a real client
   does that by itself.
 
+## The summit bell and notes under the compass (2026-12-02, cloud session)
+
+Robb, 2026-12-02 11:30-11:36 CET: his brother did not recognise the bell on the mmo-t summit ("ne eigene art prop
+bauen ... minimal markieren"), and the small yellow popups in the middle of the screen ran into Tolly's talk ("nur so
+subtile kleine pop-up infos" under the compass, pulsing once; big things stay in the middle; the boss bar stays the one
+lasting objective). Branch `claude/morningbell-bell`.
+
+- Not live yet.
+- **The summit bell** (`isle/MorningBell`, `tools/isle/site_bell._ring_bell`): a bell house of its own instead of a
+  game bell in fences and stairs. The frame is a world prop (`turtle_scute` 8445 `bell_frame`, scale 1.25: two timber
+  posts on stone plinths one block either side, knee braces, a gabled roof with its gable to the Landing, a lantern on
+  the east post with a light block), listed in `decor.json`; chains hide in the posts, barriers under the bell and its
+  rope, a paved pad. The bell is the tutorial's own item display (8446 `morning_bell`, drawn in the frame's model space:
+  a gold bell three times the game's, copper bands, an iron clapper, a pull rope with a red grip at hand height); it
+  reads the frame's spot, turn, scale and lift from `decor.json`. A click box round bell and rope rings it (right or
+  left click; a click on its barriers too): three full swings about the hinge on the sunrise's beat (0, 44, 88 ticks),
+  then it dies away; others near hear the tolls from the bell, the ringer from the sunrise. The mark, only for whoever
+  still has to ring it: a soft gold outline (a second, outlined bell shown only to them, the plain one hidden from
+  them) and a slow sway of 3 degrees; the bell is lit at full brightness before sunrise. The sky arrow over it rises
+  higher (lift 1.8) so it clears the roof (the old roof slab swallowed its tip). Without a frame in `decor.json` the
+  old block bell still rings.
+- **Notes under the compass** (Core `api/HudNotes`, Items `hud/HudSlots.notes`, Quests `HudCards.underCompass`):
+  every small card (`Kind.TOAST`: `Cards.toast`/`Cards.note`, the quest step toasts, the isle's `Guide.note`, the
+  island's toasts) is drawn under the compass by the pack HUD instead of in front of the eyes, wherever the pack HUD
+  draws for that player (else the old card). A title plate (its mark, the bold title in the note's colour) over a body
+  plate (each row on its own line, up to three lines; too long: the last row, usually "Next: ...", goes, then it
+  flows together), newest first above the cards, at most two. It comes in with one pulse (bright, softer, its own
+  colour), a strip runs down while it stays (the old hold plus 26 ticks, plus 16 per extra row), it dims for the last
+  10 ticks. `hud-cards.toasts-under-compass: false` (Quests config) puts them back in front of the eyes. Big cards,
+  talk and the boss bar are unchanged.
+- **Pack**: `models/item/world/bell_frame.json`, `morning_bell.json` and their `turtle_scute` codes (8445, 8446).
+- **World**: only the summit changes (28 cells: the old frame, the bell, the pad, chains, barriers, one light block)
+  and `decor.json` gains the frame (148 props). The live world is patched in place, cell by cell and only where a cell
+  is still as round 5 left it, instead of swapping the world (Robb's hand edits stay).
+
 ## Morningbell round 5: a calmer crab, a quiet isle, guidance inside menus (2026-12-02, cloud session)
 
 Robb's tutorial notes of 2026-12-01 11:22-11:50 CET (`/mnt/project-files/audit/ROBB_FEEDBACK_2026-12-01_DAY.md`, mmo-t

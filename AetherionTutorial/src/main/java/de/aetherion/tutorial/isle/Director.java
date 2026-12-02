@@ -497,7 +497,9 @@ public final class Director {
                 // over a person's head, over the golem's, just over a small animal, just over a block
                 double lift = s.step.talk() || (s.step == Step.TRY_IRON && s.a > 0) ? 2.35
                         : s.step.drill() && s.step != Step.DRILL_DASH ? 3.25
-                        : s.step == Step.CATCH_PET ? 0.9 : 1.3;
+                        : s.step == Step.CATCH_PET ? 0.9
+                        // the bell's arrow clears its little roof (the bell hangs at eye height under it)
+                        : s.step == Step.RING_BELL ? 1.8 : 1.3;
                 Guide.glow(plugin, player, target, lift, tick);
             } else {
                 SkyArrow.clear(player);
@@ -1168,6 +1170,12 @@ public final class Director {
         } else if (s.step == Step.DEPART) {
             stranded(p, s);
         }
+    }
+
+    /** True while this player still has to ring the bell (the bell wears its mark for them). */
+    boolean waitsForBell(Player p) {
+        Session s = of(p);
+        return s != null && !s.scene && s.step == Step.RING_BELL;
     }
 
     /** The bell on the Landing was rung. */

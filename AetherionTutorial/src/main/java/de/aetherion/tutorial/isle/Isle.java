@@ -34,6 +34,7 @@ public final class Isle {
     private final Wildlife wildlife;
     private final IsleProps props;
     private final QuarryWorks cart;
+    private final MorningBell bell;
     private final HiddenChests secrets;
     private Notes notes;
     private BukkitTask slow;
@@ -56,6 +57,7 @@ public final class Isle {
         this.wildlife = new Wildlife(plugin, this);
         this.props = new IsleProps(plugin, this);
         this.cart = new QuarryWorks(plugin, this);
+        this.bell = new MorningBell(plugin, this);
         this.secrets = new HiddenChests(plugin, this);
     }
 
@@ -131,6 +133,7 @@ public final class Isle {
         Bukkit.getPluginManager().registerEvents(boss, plugin);
         Bukkit.getPluginManager().registerEvents(boosters, plugin);
         Bukkit.getPluginManager().registerEvents(cart, plugin);
+        Bukkit.getPluginManager().registerEvents(bell, plugin);
         Bukkit.getPluginManager().registerEvents(secrets, plugin);
         Bukkit.getPluginManager().registerEvents(props, plugin);
         // one tick later: Quests registers its progress service in its own onEnable, FancyNpcs loads its bodies late
@@ -162,6 +165,7 @@ public final class Isle {
             scenes.tick();
             boss.tick();
             cart.tick();
+            bell.tick();
         }, 20L, 1L);
         plugin.getLogger().info("Morningbell is open: " + marks.keys().size() + " named spots, world '" + world.getName() + "'.");
     }
@@ -194,6 +198,7 @@ public final class Isle {
         wildlife.clear();
         props.clear();
         cart.clear();
+        bell.clear();
         places.unregister();
         boss.shutdown();
         scenes.shutdown();
@@ -244,5 +249,9 @@ public final class Isle {
 
     BoosterGift boosters() {
         return boosters;
+    }
+
+    MorningBell bell() {
+        return bell;
     }
 }
