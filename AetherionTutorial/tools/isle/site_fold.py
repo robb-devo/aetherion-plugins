@@ -11,7 +11,7 @@ her bed roll, a fire with a pot, her workbench), and the open grass south-west o
 waits. The lesson's marks: shepherd, pet_bench, pet_meadow, sheep_fold.
 """
 import layout as L
-from build import Canvas, slab, stair, lantern_post, sign
+from build import Canvas, slab, stair, lantern_post
 from noise import hash01
 
 G = 69                               # the paddock's ground
@@ -43,12 +43,8 @@ def build(w, t):
     c.mark("pet_bench", bx, by + 1, bz)
     mx, mz = L.PET_MEADOW
     c.mark("pet_meadow", mx, t.h(mx, mz) + 1, mz, radius=3.5)
-    # the fork on the trail: which way is which
-    fx, fz = 49, 36
-    fy = t.h(fx, fz)
-    if c.is_air(fx, fy + 1, fz) and c.is_air(fx, fy + 2, fz):
-        c.set(fx, fy + 1, fz, "spruce_fence")
-        sign(c, fx, fy + 2, fz, ["", "Wren's Fold", "^", ""], facing="south", wall=False)
+    # no "Wren's Fold" sign at the fork any more: Robb took it out on the live isle (2026-12-01), the finger post on
+    # the Tower Meadow (site_props.POSTS) already has a board for the fold
     lantern_post(c, 53, t.h(53, 27) + 1, 27, 3, "spruce", arm="west")
 
 
