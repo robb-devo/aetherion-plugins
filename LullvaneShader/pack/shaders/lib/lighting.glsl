@@ -23,6 +23,7 @@ vec3 blockLight(vec2 lm, vec3 playerPos, vec3 nW, Scene s) {
             vec3 vol = sampleLightVolume(playerPos + nW * 0.55) * fade;
             float m = max3(vol);
             vec3 hue = vol / max(m, 1e-5);
+            hue = max(mix(vec3(luma(hue)), hue, CL_SATURATION), 0.0);  /* lamps keep their colour, not a pale tint */
             hue *= 1.0 / max(luma(hue), 0.25) * luma(torchWarm);   /* hue at torch-equivalent energy */
             float w = saturate(m * 24.0);
             light = vI * mix(torchWarm, hue, w);
@@ -60,14 +61,22 @@ vec3 surfaceLight(vec3 albedo, vec3 nW, vec3 viewDirW, vec2 lm, float ao, vec3 p
         float back = pow(saturate(dot(-viewDirW, L)), 6.0);
         sun += direct * shadow * sss * (0.25 + 1.6 * back) * 0.45;
     }
-    vec3 amb = ambientSky(s) * lmSkyCurve(lm.y) * (0.95 + 0.25 * nW.y);
+    float skyC = lmSkyCurve(lm.y);
+    vec3 amb = ambientSky(s) * skyC * (0.95 + 0.25 * nW.y);
+    /* light bouncing off the sunlit ground and walls: a warm fill on faces turned away from the sky, so shade is
+       soft and coloured instead of flat grey */
+    amb += direct * (0.045 + 0.035 * saturate(-nW.y)) * skyC * (0.6 + 0.4 * saturate(-NdotL));
     amb += caveAmbient(s, lm.y);
     vec3 blk = blockLight(lm, playerPos, nW, s);
     vec3 diffuse = albedo * (sun + (amb + blk) * ao) * (1.0 - metal * 0.85);
     if (smooth_ > 0.05) {
-        float spec = ggxSpec(nW, -viewDirW, L, 1.0 - smooth_);
+        /* sun / moon highlight with Fresnel: glancing light makes even stone and wood glint */
+        float rough = 1.0 - smooth_;
+        vec3 h = normalize(-viewDirW + L);
         vec3 f0 = mix(vec3(0.04), albedo, metal);
-        diffuse += direct * shadow * spec * f0 * 4.0;
+        vec3 F = f0 + (1.0 - f0) * pow(1.0 - saturate(dot(h, -viewDirW)), 5.0);
+        float spec = ggxSpec(nW, -viewDirW, L, max(rough, 0.08));
+        diffuse += direct * shadow * min(spec, 60.0) * F * PI * smooth_;
     }
     if (nightVision > 0.0) diffuse += albedo * nightVision * 0.35;
     return diffuse;

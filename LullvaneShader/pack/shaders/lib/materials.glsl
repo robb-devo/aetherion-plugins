@@ -53,6 +53,18 @@
 #define M_FURNACE       86
 #define M_ENCHANT       87
 #define M_SEA_PICKLE    88
+/* surface classes (integrated materials: generated normals + specular, no resource pack needed) */
+#define M_STONE        100   // natural and cut stone, deepslate, tuff, blackstone, end stone, purpur
+#define M_PLANKS       101   // planks, stripped logs
+#define M_LOG          102
+#define M_ORE          103   // ores: the gem / metal specks shine (and glow with GLOWING_ORES)
+#define M_GEM          104   // diamond, emerald, lapis, redstone blocks
+#define M_GLAZED       105
+#define M_CONCRETE     106
+#define M_TERRACOTTA   107
+#define M_BRICK        108
+#define M_DIRT         109   // dirt, grass, mud, gravel, sand-like soils
+#define M_WOOL         110
 /* runtime-only ids (never in block.properties) */
 #define M_DISPLAY_LIGHT 90   // full-bright BlockDisplay injected into the light grid
 #define M_HAND          91
@@ -82,6 +94,7 @@ bool isStainedGlass(int id) { return id >= M_GLASS_STAINED && id <= M_PANE_STAIN
 bool isGlass(int id)        { return (id >= M_GLASS_STAINED && id <= M_TINTED) || id == M_SLIME; }
 bool isEmitter(int id)      { return (id >= M_EMIT_FIRE && id <= M_SEA_PICKLE) || id == M_LAVA; }
 bool isFoliage(int id)      { return id >= M_LEAVES && id <= M_CHERRY_LEAVES; }
+bool isSolidClass(int id)   { return id >= M_STONE && id <= M_WOOL; }
 
 /* the 16 dyes, vivid sRGB — glass tint and glass light colour */
 vec3 dyeColor(int d) {
@@ -184,7 +197,7 @@ float emissionPower(int id) {
     return 4.5;
 }
 
-/* base surface response: x = smoothness, y = metalness, z = subsurface */
+/* base surface response: x = smoothness, y = metalness, z = subsurface (class only, no texture) */
 vec3 surfaceOf(int id) {
     if (id == M_LEAVES || id == M_CHERRY_LEAVES) return vec3(0.15, 0.0, 0.75);
     if (id == M_PLANT || id == M_PLANT_FREE || id == M_VINE) return vec3(0.10, 0.0, 0.55);
@@ -196,7 +209,44 @@ vec3 surfaceOf(int id) {
     if (id == M_POLISHED)   return vec3(0.50, 0.0, 0.0);
     if (id == M_AMETHYST || id == M_AMETHYST_BUD) return vec3(0.70, 0.0, 0.15);
     if (id == M_SEA_LANTERN || (id >= M_FROG_OCHRE && id <= M_FROG_PEARL)) return vec3(0.35, 0.0, 0.40);
+    if (id == M_STONE)      return vec3(0.22, 0.0, 0.0);
+    if (id == M_PLANKS)     return vec3(0.30, 0.0, 0.0);
+    if (id == M_LOG)        return vec3(0.10, 0.0, 0.0);
+    if (id == M_ORE)        return vec3(0.20, 0.0, 0.0);
+    if (id == M_GEM)        return vec3(0.86, 0.0, 0.0);
+    if (id == M_GLAZED)     return vec3(0.80, 0.0, 0.0);
+    if (id == M_CONCRETE)   return vec3(0.46, 0.0, 0.0);
+    if (id == M_TERRACOTTA) return vec3(0.28, 0.0, 0.0);
+    if (id == M_BRICK)      return vec3(0.26, 0.0, 0.0);
+    if (id == M_SAND)       return vec3(0.06, 0.0, 0.0);
+    if (id == M_SLIME)      return vec3(0.80, 0.0, 0.30);
     return vec3(0.0);
+}
+
+/* the same, refined per texel from the texture's own colour (srgb): bright specks of stone are glossier, the
+   gem pixels of an ore shine, oxidised copper loses its metal, grass and wool stay matte                       */
+vec3 surfaceAt(int id, vec3 srgb) {
+    vec3 r = surfaceOf(id);
+    float l = luma(srgb), sat = saturation(srgb);
+    if (id == M_STONE || id == M_BRICK || id == M_TERRACOTTA) r.x *= 0.55 + 0.9 * l;
+    else if (id == M_PLANKS) r.x *= 0.70 + 0.6 * l;
+    else if (id == M_POLISHED || id == M_VOIDSTONE) r.x *= 0.85 + 0.3 * l;
+    else if (id == M_METAL) { r.x *= 0.75 + 0.35 * l; r.y = smoothstep(0.08, 0.30, l); }
+    else if (id == M_COPPER) {
+        float patina = smoothstep(0.05, 0.25, srgb.g - srgb.r);      /* green-blue oxide is stone, not metal */
+        r.y *= 1.0 - patina;
+        r.x = mix(r.x * (0.8 + 0.4 * l), 0.25, patina);
+    } else if (id == M_ORE) {
+        float gem = smoothstep(0.18, 0.40, sat) * smoothstep(0.15, 0.45, l);
+        r.x = mix(r.x * (0.6 + 0.8 * l), 0.92, gem);
+        r.y = gem * smoothstep(0.10, 0.30, srgb.r - srgb.b) * 0.7;   /* gold / copper / iron specks are metal */
+    } else if (id == M_GEM) r.x *= 0.85 + 0.2 * l;
+    return vec3(saturate(r.x), saturate(r.y), r.z);
+}
+
+/* ore specks (texels) that may glow with GLOWING_ORES: saturated, bright pixels of an ore block */
+float oreGlow(vec3 srgb) {
+    return smoothstep(0.25, 0.55, saturation(srgb)) * smoothstep(0.25, 0.6, max3(srgb));
 }
 
 #endif

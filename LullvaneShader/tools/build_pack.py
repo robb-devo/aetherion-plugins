@@ -36,7 +36,7 @@ WORLDS = {
 # program -> (source file, flavour define)
 PROGRAMS = {
     "gbuffers_basic": ("gbuffers_forward", "FW_BASIC"),
-    "gbuffers_line": ("gbuffers_forward", "FW_BASIC"),
+    "gbuffers_line": ("gbuffers_line", None),
     "gbuffers_textured": ("gbuffers_forward", "FW_PARTICLES"),
     "gbuffers_textured_lit": ("gbuffers_forward", "FW_PARTICLES"),
     "gbuffers_particles": ("gbuffers_forward", "FW_PARTICLES"),
@@ -65,8 +65,9 @@ PROGRAMS = {
     "composite": ("composite_translucent", None),
     "composite1": ("composite_volumetric", None),
     "composite2": ("composite_atmosphere", None),
-    "composite3": ("composite_bloom", "BLOOM_SOURCE"),
-    "composite4": ("composite_bloom", "BLOOM_TILES"),
+    "composite3": ("composite_taa", None),
+    "composite4": ("composite_bloom", "BLOOM_SOURCE"),
+    "composite5": ("composite_bloom", "BLOOM_TILES"),
     "final": ("final", None),
 }
 
@@ -77,6 +78,8 @@ def stub(world_define, prog, stage, src, flavour):
     lines = []
     if stage == "csh":
         lines.append("#version 430")
+    elif prog == "gbuffers_line":
+        lines.append("#version 330")          # Iris takes lines through its core path: no compatibility profile
     else:
         lines.append("#version 330 compatibility")
         if prog == "shadow" and stage == "vsh":
@@ -101,8 +104,11 @@ def program_switches():
         out.append("#if VOLUMETRICS == 0")
         out.append("program.%s/composite1.enabled = false" % w)
         out.append("#endif")
-        out.append("program.%s/composite3.enabled = BLOOM" % w)
+        out.append("#if AA_MODE != 2")
+        out.append("program.%s/composite3.enabled = false" % w)
+        out.append("#endif")
         out.append("program.%s/composite4.enabled = BLOOM" % w)
+        out.append("program.%s/composite5.enabled = BLOOM" % w)
     return "\n".join(out)
 
 
@@ -113,6 +119,53 @@ WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "ma
 
 def mc(*names):
     return " ".join("minecraft:" + n for n in names)
+
+
+def family(base, *kinds):
+    """base + its slab / stairs / wall / fence variants ("s", "st", "w", "f")."""
+    return [base + {"s": "_slab", "st": "_stairs", "w": "_wall", "f": "_fence"}[k] for k in kinds]
+
+
+STONE = ["stone", "cobblestone", "mossy_cobblestone", "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks",
+         "chiseled_stone_bricks", "andesite", "diorite", "granite", "deepslate", "cobbled_deepslate", "deepslate_bricks",
+         "cracked_deepslate_bricks", "deepslate_tiles", "cracked_deepslate_tiles", "chiseled_deepslate", "reinforced_deepslate",
+         "tuff", "tuff_bricks", "chiseled_tuff", "chiseled_tuff_bricks", "blackstone", "chiseled_polished_blackstone",
+         "cracked_polished_blackstone_bricks", "gilded_blackstone", "basalt", "smooth_basalt", "polished_basalt", "end_stone",
+         "end_stone_bricks", "purpur_block", "purpur_pillar", "dripstone_block", "packed_mud", "netherrack",
+         *family("stone", "s", "st"), *family("cobblestone", "s", "st", "w"), *family("mossy_cobblestone", "s", "st", "w"),
+         *family("stone_brick", "s", "st", "w"), *family("mossy_stone_brick", "s", "st", "w"), *family("andesite", "s", "st", "w"),
+         *family("diorite", "s", "st", "w"), *family("granite", "s", "st", "w"), *family("cobbled_deepslate", "s", "st", "w"),
+         *family("deepslate_brick", "s", "st", "w"), *family("deepslate_tile", "s", "st", "w"), *family("tuff", "s", "st", "w"),
+         *family("tuff_brick", "s", "st", "w"), *family("blackstone", "s", "st", "w"), *family("end_stone_brick", "s", "st", "w"),
+         *family("purpur", "s", "st")]
+WOODS_ALL = WOODS + ["bamboo", "crimson", "warped"]
+PLANKS = ([w + "_planks" for w in WOODS_ALL] + [w + "_slab" for w in WOODS_ALL] + [w + "_stairs" for w in WOODS_ALL]
+          + [w + "_fence" for w in WOODS_ALL] + ["stripped_%s_log" % w for w in WOODS] + ["stripped_%s_wood" % w for w in WOODS]
+          + ["stripped_crimson_stem", "stripped_warped_stem", "stripped_crimson_hyphae", "stripped_warped_hyphae",
+             "stripped_bamboo_block", "bamboo_mosaic", "bamboo_mosaic_slab", "bamboo_mosaic_stairs"])
+LOGS = ([w + "_log" for w in WOODS] + [w + "_wood" for w in WOODS]
+        + ["crimson_stem", "warped_stem", "crimson_hyphae", "warped_hyphae", "bamboo_block"])
+ORES = ["coal_ore", "iron_ore", "copper_ore", "gold_ore", "emerald_ore", "lapis_ore", "diamond_ore",
+        "deepslate_coal_ore", "deepslate_iron_ore", "deepslate_copper_ore", "deepslate_gold_ore", "deepslate_emerald_ore",
+        "deepslate_lapis_ore", "deepslate_diamond_ore", "nether_gold_ore", "nether_quartz_ore", "ancient_debris"]
+BRICKS = ["bricks", "nether_bricks", "red_nether_bricks", "cracked_nether_bricks", "chiseled_nether_bricks", "mud_bricks",
+          *family("brick", "s", "st", "w"), *family("nether_brick", "s", "st", "w", "f"), *family("red_nether_brick", "s", "st", "w"),
+          *family("mud_brick", "s", "st", "w")]
+DIRT = ["dirt", "coarse_dirt", "rooted_dirt", "grass_block", "podzol", "mycelium", "mud", "gravel", "clay", "farmland",
+        "dirt_path", "soul_sand", "soul_soil", "moss_block", "crimson_nylium", "warped_nylium"]
+
+
+def check_unique(text):
+    """A block (or block state) may carry one id only; Iris would silently keep one of them."""
+    seen = {}
+    for line in text.splitlines():
+        if not line.startswith("block."):
+            continue
+        key, vals = line.split("=", 1)
+        for v in vals.split():
+            if v in seen:
+                raise SystemExit("%s is in %s and %s" % (v, seen[v], key.strip()))
+            seen[v] = key.strip()
 
 
 def block_properties():
@@ -158,11 +211,29 @@ def block_properties():
     A("block.14 = " + mc("iron_block", "gold_block", "netherite_block", "raw_iron_block", "raw_gold_block", "heavy_core", "chain", "iron_bars"))
     A("block.15 = " + mc(*copper))
     A("block.16 = " + mc("obsidian", "black_concrete", "black_glazed_terracotta", "polished_blackstone", "polished_blackstone_bricks",
-                          "black_terracotta", "coal_block"))
+                          "black_terracotta", "coal_block", *family("polished_blackstone", "s", "st", "w"),
+                          *family("polished_blackstone_brick", "s", "st", "w")))
     A("block.17 = " + mc("polished_andesite", "polished_diorite", "polished_granite", "quartz_block", "smooth_quartz",
-                          "quartz_pillar", "quartz_bricks", "calcite", "polished_deepslate", "polished_tuff", "smooth_stone",
-                          "prismarine", "prismarine_bricks", "dark_prismarine", "white_concrete", "light_gray_concrete"))
+                          "quartz_pillar", "quartz_bricks", "chiseled_quartz_block", "calcite", "polished_deepslate", "polished_tuff",
+                          "smooth_stone", "smooth_stone_slab", "prismarine", "prismarine_bricks", "dark_prismarine",
+                          *family("polished_andesite", "s", "st"), *family("polished_diorite", "s", "st"),
+                          *family("polished_granite", "s", "st"), *family("smooth_quartz", "s", "st"), *family("quartz", "s", "st"),
+                          *family("polished_deepslate", "s", "st", "w"), *family("polished_tuff", "s", "st", "w"),
+                          *family("prismarine", "s", "st", "w"), *family("prismarine_brick", "s", "st"),
+                          *family("dark_prismarine", "s", "st")))
     A("block.19 = " + mc("slime_block", "honey_block"))
+    A("# surface classes for the integrated materials (smoothness, metal, generated normals): 100..110")
+    A("block.100 = " + mc(*STONE))
+    A("block.101 = " + mc(*PLANKS))
+    A("block.102 = " + mc(*LOGS))
+    A("block.103 = " + mc(*ORES) + " minecraft:redstone_ore:lit=false minecraft:deepslate_redstone_ore:lit=false")
+    A("block.104 = " + mc("diamond_block", "emerald_block", "lapis_block", "redstone_block"))
+    A("block.105 = " + mc(*[d + "_glazed_terracotta" for d in DYES if d != "black"]))
+    A("block.106 = " + mc(*[d + "_concrete" for d in DYES if d != "black"]))
+    A("block.107 = " + mc("terracotta", *[d + "_terracotta" for d in DYES if d != "black"]))
+    A("block.108 = " + mc(*BRICKS))
+    A("block.109 = " + mc(*DIRT))
+    A("block.110 = " + mc(*[d + "_wool" for d in DYES], *[d + "_carpet" for d in DYES]))
     A("# glass: 20..35 blocks, 36..51 panes (dye order), 52 clear, 53 tinted, 54 nether portal")
     for i, d in enumerate(DYES):
         A("block.%d = minecraft:%s_stained_glass" % (20 + i, d))
@@ -269,7 +340,9 @@ def build(out_root):
     tpl = tpl.replace("@@PROGRAM_SWITCHES@@", program_switches())
     tpl = tpl.replace("@@ATMOSPHERE@@", gen_atmosphere.emit())
     open(os.path.join(shaders, "shaders.properties"), "w", encoding="utf-8").write(tpl)
-    open(os.path.join(shaders, "block.properties"), "w", encoding="utf-8").write(block_properties())
+    blocks = block_properties()
+    check_unique(blocks)
+    open(os.path.join(shaders, "block.properties"), "w", encoding="utf-8").write(blocks)
     open(os.path.join(shaders, "entity.properties"), "w", encoding="utf-8").write(entity_properties())
     open(os.path.join(shaders, "item.properties"), "w", encoding="utf-8").write(item_properties())
     open(os.path.join(shaders, "dimension.properties"), "w", encoding="utf-8").write(dimension_properties())

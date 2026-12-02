@@ -25,6 +25,7 @@ const float shadowIntervalSize   = 2.0;
 #define CL_VOLUME 1             // [0 1 2]
 #define CL_STRENGTH 1.0         // [0.5 0.75 1.0 1.25 1.5 2.0]
 #define CL_BOUNCE 1.0           // [0.0 0.5 1.0 1.5]
+#define CL_SATURATION 1.35      // [1.0 1.15 1.35 1.6 2.0]
 #define CL_DISPLAY_LIGHTS       // full-bright BlockDisplay / ItemDisplay props cast light
 #define CL_HAND_LIGHT           // held torches, lanterns, froglights, glass light your surroundings
 
@@ -62,6 +63,11 @@ const float shadowIntervalSize   = 2.0;
 #define WET_SURFACES            // rain and harbour spray make stone, wood and metal glossy
 #define SNOW_COVER              // Frostpine / Frostbound / snowy biomes dust upward faces white
 #define PBR_PACK 0              // [0 1]
+#define GENERATED_NORMALS       // stone, bricks, planks and ores get relief from their own texture
+#define NORMAL_STRENGTH 1.0     // [0.5 0.75 1.0 1.25 1.5 2.0]
+#define MATERIAL_SHINE 1.0      // [0.0 0.5 0.75 1.0 1.25 1.5]
+//#define GLOWING_ORES          // the gem and metal specks of ores glow softly
+#define ORE_GLOW 1.0            // [0.5 1.0 1.5 2.0]
 
 /* ---------------------------------------------------------------- bosses / events */
 #define EVENT_LOOK 0            // [0 1 2 3 4 5 6 7 8]
@@ -78,7 +84,8 @@ const float shadowIntervalSize   = 2.0;
 #define VIGNETTE 0              // [0 1 2]
 #define FILM_GRAIN 0            // [0 1 2]
 #define CHROMATIC 0             // [0 1]
-#define FXAA                    // cheap edge smoothing
+#define AA_MODE 2               // [0 1 2]
+#define SHARPEN 0.35            // [0.0 0.15 0.35 0.5 0.75]
 #define DEBUG_VIEW 0            // [0 1 2 3 4 5 6 7 8]
 
 /* ---------------------------------------------------------------- derived */
@@ -146,7 +153,9 @@ const float shadowIntervalSize   = 2.0;
 #endif
 #ifdef BLOOM
 #endif
-#ifdef FXAA
+#ifdef GENERATED_NORMALS
+#endif
+#ifdef GLOWING_ORES
 #endif
 #ifdef FANTASY_SKY
 #endif

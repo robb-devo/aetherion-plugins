@@ -290,7 +290,7 @@ float auroraAmount() {
     #endif
 }
 
-vec3 skyFull(vec3 dir, Scene s, bool bodies) {
+vec3 skyFullImpl(vec3 dir, Scene s, bool bodies, bool sun) {
     #if AE_WORLD == 1
         return skyGradient(dir, s);
     #else
@@ -329,7 +329,8 @@ vec3 skyFull(vec3 dir, Scene s, bool bodies) {
         if (s.look == LOOK_NATURAL) sky += nightBand(dir, clear * s.starVis);
         sky += aurora(dir, auroraAmount() * (s.look == LOOK_NATURAL ? 1.0 : 0.0));
         if (s.look == LOOK_NATURAL || s.look == LOOK_BOSSNIGHT) sky = fantasyPlanets(sky, dir);
-        sky += sunDisc(dir, s) + moonDisc(dir, s);
+        if (sun) sky += sunDisc(dir, s);
+        sky += moonDisc(dir, s);
     }
     #if CLOUDS == 1
     if (s.look != LOOK_LASTSKY) {
@@ -346,6 +347,10 @@ vec3 skyFull(vec3 dir, Scene s, bool bodies) {
     return sky;
     #endif
 }
+
+vec3 skyFull(vec3 dir, Scene s, bool bodies) { return skyFullImpl(dir, s, bodies, true); }
+/* what water and glass mirror: stars, planets, moon and clouds, but no sun disc (its glint is the specular term) */
+vec3 skyMirror(vec3 dir, Scene s) { return skyFullImpl(dir, s, true, false); }
 
 /* colour fog takes on when looking along dir: the horizon sky plus the sun's forward glow */
 vec3 fogLightColor(vec3 dir, Scene s) {

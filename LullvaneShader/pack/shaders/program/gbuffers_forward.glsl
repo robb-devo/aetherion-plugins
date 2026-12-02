@@ -16,6 +16,7 @@
 #include "/lib/lighting.glsl"
 #include "/lib/water.glsl"
 #include "/lib/post.glsl"
+#include "/lib/taa.glsl"
 
 uniform sampler2D gtexture;
 uniform int entityId;
@@ -59,6 +60,7 @@ void main() {
         }
     #endif
     gl_Position = gl_ProjectionMatrix * vec4(viewPos, 1.0);
+    gl_Position.xy += taaOffset() * gl_Position.w;
 }
 #endif
 

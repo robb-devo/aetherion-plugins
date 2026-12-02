@@ -6,6 +6,7 @@
 #include "/lib/materials.glsl"
 #include "/lib/scene.glsl"
 #include "/lib/wave.glsl"
+#include "/lib/taa.glsl"
 
 uniform sampler2D gtexture;
 #if PBR_PACK == 1
@@ -30,8 +31,10 @@ out vec2 lm;
 out vec4 vcolor;
 out vec3 nW;
 out vec4 tW;
+out vec3 viewP;
 flat out int matId;
 flat out int flags;
+flat out vec4 tile;          /* atlas tile of this face: min uv, size (generated normals wrap inside it) */
 
 void main() {
     uv = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
@@ -41,6 +44,10 @@ void main() {
     tW = vec4(normalize(mat3(gbufferModelViewInverse) * (gl_NormalMatrix * at_tangent.xyz)), at_tangent.w);
     flags = 0;
     matId = 0;
+
+    vec2 half_ = abs(uv - mc_midTexCoord);
+    tile = vec4(mc_midTexCoord - half_, half_ * 2.0);
+    viewP = vec3(0.0);
 
     #ifdef GB_SKY
         gl_Position = ftransform();
@@ -71,7 +78,9 @@ void main() {
         matId = currentRenderedItemId > 0 && currentRenderedItemId < 256 ? currentRenderedItemId : M_HAND;
     #endif
 
+    viewP = viewPos;
     gl_Position = gl_ProjectionMatrix * vec4(viewPos, 1.0);
+    gl_Position.xy += taaOffset() * gl_Position.w;
 }
 #endif
 
@@ -82,8 +91,33 @@ in vec2 lm;
 in vec4 vcolor;
 in vec3 nW;
 in vec4 tW;
+in vec3 viewP;
 flat in int matId;
 flat in int flags;
+flat in vec4 tile;
+
+#if defined GENERATED_NORMALS && defined GB_TERRAIN
+/* relief from the texture itself: brightness is height (mortar and cracks sit deeper, stone faces stand out) */
+float texHeight(vec2 q, vec2 dx, vec2 dy) {
+    q = tile.xy + mod(q - tile.xy, max(tile.zw, vec2(1e-6)));
+    vec4 c = textureGrad(gtexture, q, dx, dy);
+    return c.a < 0.1 ? -1.0 : luma(c.rgb);
+}
+vec3 generatedNormal(vec3 n, vec2 dx, vec2 dy, float strength) {
+    vec2 texel = 1.0 / vec2(atlasSize);
+    float h0 = texHeight(uv, dx, dy);
+    float hR = texHeight(uv + vec2(texel.x, 0.0), dx, dy);
+    float hL = texHeight(uv - vec2(texel.x, 0.0), dx, dy);
+    float hD = texHeight(uv + vec2(0.0, texel.y), dx, dy);
+    float hU = texHeight(uv - vec2(0.0, texel.y), dx, dy);
+    /* holes of cutout textures are no cliffs */
+    hR = hR < 0.0 ? h0 : hR; hL = hL < 0.0 ? h0 : hL; hD = hD < 0.0 ? h0 : hD; hU = hU < 0.0 ? h0 : hU;
+    vec2 g = vec2(hR - hL, hD - hU);
+    vec3 b = cross(n, tW.xyz) * sign(tW.w);
+    vec3 nt = normalize(vec3(-g * strength, 1.0));
+    return normalize(mat3(normalize(tW.xyz), b, n) * nt);
+}
+#endif
 
 #if defined GB_SKY
 void main() { discard; }
@@ -104,6 +138,7 @@ layout(location = 1) out vec4 outNormalLm;
 layout(location = 2) out vec4 outMaterial;
 
 void main() {
+    vec2 dUvX = dFdx(uv), dUvY = dFdy(uv);
     vec4 tex = texture(gtexture, uv);
     vec4 c = tex;
     float ao = 1.0;
@@ -121,9 +156,23 @@ void main() {
     int id = matId;
     int fl = flags;
     vec3 n = nW;
-    float smoothness = surfaceOf(id).x;
-    float metal = surfaceOf(id).y;
+    vec3 sfcT = surfaceAt(id, c.rgb);
+    float smoothness = sfcT.x * MATERIAL_SHINE;
+    float metal = sfcT.y;
     float emission = emissionMask(id, c.rgb);
+    #ifdef GLOWING_ORES
+        if (id == M_ORE) emission = max(emission, oreGlow(c.rgb) * 0.55 * ORE_GLOW);
+    #endif
+
+    #if defined GENERATED_NORMALS && defined GB_TERRAIN
+        float gnDist = length(viewP);
+        if (!isFoliage(id) && id != M_WATER && !isGlass(id) && gnDist < 40.0 && tile.z > 0.0) {
+            float k = NORMAL_STRENGTH * 1.6 * (1.0 - smoothstep(16.0, 40.0, gnDist));
+            if (id == M_DIRT || id == M_SAND || id == M_SNOW || id == M_WOOL) k *= 0.55;
+            if (id == M_GLAZED || id == M_CONCRETE || id == M_GEM) k *= 0.35;
+            if (k > 0.01) n = generatedNormal(nW, dUvX, dUvY, k);
+        }
+    #endif
 
     #if PBR_PACK == 1
         vec4 nm = texture(normals, uv);

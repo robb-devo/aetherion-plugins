@@ -26,6 +26,8 @@ const int colortex2Format = RGBA8;
 const int colortex3Format = RGBA16F;
 const int colortex4Format = RGBA16F;
 const int colortex5Format = RGBA16F;
+const int colortex6Format = RGBA16F;
+const bool colortex6Clear = false;
 const int colortex7Format = RGBA16;
 const int colortex8Format = RGBA16F;
 const bool colortex5Clear = false;
@@ -66,7 +68,7 @@ void main() {
     float exposure = sceneExposure(s);
     bool ui = abs(texture(colortex7, uv).a - 0.25) < 0.05;
 
-    #ifdef FXAA
+    #if AA_MODE == 1
     if (!ui) {
         vec2 px = 1.0 / vec2(viewWidth, viewHeight);
         float lC = luma(acesFit(color * exposure));
@@ -82,6 +84,21 @@ void main() {
             vec3 b = 0.5 * a + 0.25 * (fetchHdr(uv + dir * 1.8) + fetchHdr(uv - dir * 1.8));
             color = mix(a, b, 0.5);
         }
+    }
+    #endif
+
+    #if AA_MODE == 2
+    if (!ui && SHARPEN > 0.0) {
+        /* the temporal filter softens a little: give the texture detail back (contrast-adaptive) */
+        vec2 px = 1.0 / vec2(viewWidth, viewHeight);
+        vec3 n = fetchHdr(uv + vec2(0.0, px.y)), so = fetchHdr(uv - vec2(0.0, px.y));
+        vec3 e = fetchHdr(uv + vec2(px.x, 0.0)), w = fetchHdr(uv - vec2(px.x, 0.0));
+        vec3 blur = (n + so + e + w) * 0.25;
+        float lc = luma(color);
+        float mn = min(lc, min(min(luma(n), luma(so)), min(luma(e), luma(w))));
+        float mxv = max(lc, max(max(luma(n), luma(so)), max(luma(e), luma(w))));
+        float amt = SHARPEN * saturate(1.0 - (mxv - mn) / max(mxv, 1e-3));
+        color = max(color + (color - blur) * amt, color * 0.5);
     }
     #endif
 

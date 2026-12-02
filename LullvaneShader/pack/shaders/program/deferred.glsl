@@ -24,9 +24,10 @@ uniform sampler2D colortex1;
 uniform sampler2D colortex2;
 uniform sampler2D depthtex0;
 
-/* RENDERTARGETS: 0,1 */
+/* RENDERTARGETS: 0,1,2 */
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outNormal;
+layout(location = 2) out vec4 outSurface;   /* for composite: albedo (reflection tint of metals) + material id */
 
 float ssao(vec3 viewPos, vec3 nV, float dither) {
     #if SSAO == 0
@@ -66,6 +67,7 @@ void main() {
 
     if (depth >= 1.0) {
         outColor = vec4(skyFull(dirW, s, true), 1.0);
+        outSurface = vec4(0.0);
         return;
     }
 
@@ -154,6 +156,7 @@ void main() {
     #endif
 
     outColor = vec4(col, 1.0);
-    outNormal = vec4(nl.rg, nl.b, pack2x8(smoothness, metal));
+    outNormal = vec4(nl.rg, nl.b, pack2x8(hand ? 0.0 : smoothness, metal));
+    outSurface = vec4(sqrt(saturate(albedo)), float(id) / 255.0);
 }
 #endif
