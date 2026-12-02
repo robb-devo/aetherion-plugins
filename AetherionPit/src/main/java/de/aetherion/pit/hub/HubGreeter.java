@@ -143,6 +143,8 @@ public final class HubGreeter implements Listener {
     private final Set<UUID> greeted = new HashSet<>();
     /** when each player was last told to click him */
     private final Map<UUID, Long> hinted = new HashMap<>();
+    /** who sees the gold "!" on his badge now (everyone who has not clicked him yet, once their welcome is through) */
+    private final Set<UUID> coinFor = new HashSet<>();
     private Location seat;
     private Object npc;
     /** the badge over his head (capsule, bell, name): Quests draws it on the other servers, the hub does it itself */
@@ -603,11 +605,42 @@ public final class HubGreeter implements Listener {
         if (badge != null) {
             badge.remove();
         }
+        coinFor.clear();
         try {
             badge = HubBadge.spawn(badgeAnchor(), BADGE_NAME, NAME, HubBadge.EMBLEM_BELL);
         } catch (RuntimeException ex) {
             badge = null;
             plugin.getLogger().warning("Greeter: his badge could not be drawn: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * The gold "!" on his badge, the network's sign for "this one has something for you" (Robb 2026-12-02: Wendell
+     * needs a sign that he can be talked to): for everyone who has not clicked him yet, not during their welcome and
+     * not while his field is open for them. It breathes slowly.
+     */
+    private void coins(World world) {
+        if (badge == null || !badge.valid()) {
+            return;
+        }
+        Set<UUID> still = new HashSet<>();
+        for (Player player : world.getPlayers()) {
+            UUID id = player.getUniqueId();
+            boolean want = !greeted.contains(id) && !talks.containsKey(id)
+                    && (plugin.arrival() == null || plugin.arrival().settled(player));
+            if (want) {
+                still.add(id);
+                if (!coinFor.contains(id)) {
+                    badge.showCoin(plugin, player);
+                }
+            } else if (coinFor.contains(id)) {
+                badge.hideCoin(plugin, player);
+            }
+        }
+        coinFor.clear();
+        coinFor.addAll(still);
+        if (!still.isEmpty() && ticks % 20 == 0) {
+            badge.breathe();
         }
     }
 
@@ -665,6 +698,7 @@ public final class HubGreeter implements Listener {
         if (ticks % 10 != 0) {
             return;
         }
+        coins(world);
         for (Player player : world.getPlayers()) {
             UUID id = player.getUniqueId();
             if (greeted.contains(id) || talks.containsKey(id) || ticks - hinted.getOrDefault(id, -1000L) < 80) {

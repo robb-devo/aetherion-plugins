@@ -1979,6 +1979,14 @@ world gets one data pack for the music).
   than 24 blocks off the way or within 6 blocks of the gate) and a bar at the top (Core `HudTop` PROGRESS with the
   quest frame): "Walk into the moon gate", an arrow that leads round the bends, the metres. It steps aside in the gate
   and goes when the player leaves the hub.
+  Since 2026-12-02 (Robb: the arrows sat partly in the ground) every `GroundArrows` arrow, hub and Morningbell alike,
+  lies on even, open ground: the height clears the ground under its whole outline at the pulse's size (tip, arm ends,
+  arm middles), 0.035 over it; it slides up to 0.8 blocks along the route to find a spot without a step, a plant or
+  snow, bridges at most half a block, and is left out where a wall or a stair edge would cut it.
+- **Wendell's gold "!"** (2026-12-02, Robb: he needs a sign that he can be talked to): the network's quest coin
+  (`aetherion:npc` U+EC10, as Quests' `NpcBadge.coin` AVAILABLE) on the left end of his badge, breathing slowly, for
+  everyone who has not clicked him yet (not during their welcome, not while his field is open for them). The action
+  bar's "Right-click Wendell to talk" when looking at him stays.
 - **The tab list like on the game servers**: Pit answers `%aetherion_tab_sort%` (rank letter, then 9999 minus the
   level, from the shared badge), and the hub's TAB sorts by it and shows `%aetherion_tab_prefix%` for every group
   (`tools/skyisle/patch_hub_config.py`). Before, the hub's list showed no badges and sorted only admin before the
