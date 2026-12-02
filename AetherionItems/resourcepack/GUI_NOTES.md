@@ -77,6 +77,9 @@ container slots `(8+18c, 18+18r)`, player inventory `103+18r+(rows−4)·18`, ho
 | `` | gui_aetherion_collection_entry.png    | 6 | `CodexDetailGUI` (Collection cards) |
 | `` | gui_aetherion_bestiary_entry.png      | 6 | `CodexDetailGUI` (Bestiary cards) |
 | `` | gui_aetherion_anvil.png               | 6 | `BoosterSocketMenu` (Manager → Anvil) |
+| `` | gui_aetherion_casino.png              | 3 | `CasinoService` floor (gen_casino_art.py: velvet, sockets, medallions) |
+| `` | gui_aetherion_casino_slots.png        | 6 | `CasinoGames` Slots (reel window, payline rails, bulb sockets) |
+| `` | gui_aetherion_casino_roulette.png     | 6 | `CasinoGames` Roulette (the wheel drawn into the page) |
 
 `tools/build_served_pack.py` copies every page in `gen_gui_chrome.THEMES` and appends any page glyph the
 live `minecraft:default` fonts (base and overlays) do not have yet (`add_page_glyphs`).
