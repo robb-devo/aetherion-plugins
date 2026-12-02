@@ -64,7 +64,15 @@ public final class LvText {
 
     private static final Map<Face, FontData> FONTS = new EnumMap<>(Face.class);
     private static final LinkedHashMap<String, Entry> CACHE = new LinkedHashMap<>(256, 0.75f, true);
-    private static final int CACHE_MAX = 320;
+    /** Enough for every string of every menu tab plus the loading percentages, so switching never rasterizes again. */
+    private static final int CACHE_MAX = 1024;
+    /** Measured widths of texts that are only measured (wrapping and shortening try many), so a frame only looks them up. */
+    private static final LinkedHashMap<String, Float> WIDTHS = new LinkedHashMap<>(512, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Float> eldest) {
+            return size() > 4096;
+        }
+    };
     private static final LinkedHashMap<String, Boolean> COVERED = new LinkedHashMap<>(256, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
@@ -136,7 +144,13 @@ public final class LvText {
         if (!covered(face, s)) {
             return mcWidth(px, s);
         }
-        return layout(font(face), px, s, null, null);
+        Float known = WIDTHS.get(key);
+        if (known != null) {
+            return known;
+        }
+        float w = layout(font(face), px, s, null, null);
+        WIDTHS.put(key, w);
+        return w;
     }
 
     /** Characters that take no room and draw nothing (soft hyphen, joiners, direction marks, control characters). */
