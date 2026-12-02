@@ -183,6 +183,8 @@ public class PetCatchListener implements Listener {
             public void run() {
 
                 if (!snowball.isValid() || snowball.isDead()) {
+                    // gone without a catch and without landing (out of the world, unloaded): it hit no pet
+                    plugin.getBetaSphereManager().returnToStack(snowball, 20L, null);
                     cancel();
                     return;
                 }
@@ -198,53 +200,67 @@ public class PetCatchListener implements Listener {
                 String owner = companionNear(snowball);
                 if (owner != null) {
                     snowball.remove();
-                    deflect(player, sphere, streak, owner);
+                    deflect(player, snowball, streak, owner);
                     cancel();
                     return;
                 }
 
-                for (PetEntity pet : plugin.getPetSpawnManager().getActivePets()) {
-
-                    if (!pet.isSpawned() || pet.isCatching()) {
-                        continue;
-                    }
-
-                    if (!pet.getEntity().getWorld().equals(snowball.getWorld())) {
-                        continue;
-                    }
-
-                    Location aim = pet.getCatchCenter();
-                    if (aim == null) {
-                        continue;
-                    }
-
-                    double distanceSquared = aim.distanceSquared(snowball.getLocation());
-                    double radius = CATCH_RADIUS + pet.getCatchRadiusBonus();
-
-                    if (distanceSquared > radius * radius) {
-                        continue;
-                    }
-
-                    if (!pet.canBeCaughtBy(player)) {
-                        NamespacedKey denied = new NamespacedKey(plugin, "catch_denied");
-                        if (snowball.getPersistentDataContainer().get(denied, PersistentDataType.BYTE) == null) {
-                            snowball.getPersistentDataContainer().set(denied, PersistentDataType.BYTE, (byte) 1);
-                            ActionBarLane.show(player, legacy("§7This catch isn't yours."));
-                            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.45f, 0.55f);
-                        }
-                        continue;
-                    }
-
-                    Location hitAt = snowball.getLocation();
-                    Vector incoming = snowball.getVelocity();
-                    snowball.remove();
-                    startCatch(player, pet, sphere, hitAt, incoming);
+                if (tryCatch(snowball, player, sphere)) {
                     cancel();
-                    return;
                 }
             }
 
         }.runTaskTimer(plugin, 0L, 1L);
+    }
+
+    /**
+     * The sphere is within reach of a wild pet this player may catch: it hits, the catch starts and the sphere is
+     * spent (Robb, 2026-12-02: a sphere that hits a pet is used up, caught or not). False when no pet is in reach.
+     */
+    public boolean tryCatch(Snowball snowball, Player player, CatchSphere sphere) {
+        if (snowball == null || player == null || sphere == null) {
+            return false;
+        }
+        for (PetEntity pet : plugin.getPetSpawnManager().getActivePets()) {
+
+            if (!pet.isSpawned() || pet.isCatching()) {
+                continue;
+            }
+
+            if (!pet.getEntity().getWorld().equals(snowball.getWorld())) {
+                continue;
+            }
+
+            Location aim = pet.getCatchCenter();
+            if (aim == null) {
+                continue;
+            }
+
+            double distanceSquared = aim.distanceSquared(snowball.getLocation());
+            double radius = CATCH_RADIUS + pet.getCatchRadiusBonus();
+
+            if (distanceSquared > radius * radius) {
+                continue;
+            }
+
+            if (!pet.canBeCaughtBy(player)) {
+                NamespacedKey denied = new NamespacedKey(plugin, "catch_denied");
+                if (snowball.getPersistentDataContainer().get(denied, PersistentDataType.BYTE) == null) {
+                    snowball.getPersistentDataContainer().set(denied, PersistentDataType.BYTE, (byte) 1);
+                    ActionBarLane.show(player, legacy("§7This catch isn't yours."));
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.45f, 0.55f);
+                }
+                continue;
+            }
+
+            Location hitAt = snowball.getLocation();
+            Vector incoming = snowball.getVelocity();
+            plugin.getBetaSphereManager().spent(snowball);
+            snowball.remove();
+            startCatch(player, pet, sphere, hitAt, incoming);
+            return true;
+        }
+        return false;
     }
 
     /** Tag Quests puts on an NPC's companion pet ({@code ae_living_companion_<npc>}). */
@@ -285,10 +301,10 @@ public class PetCatchListener implements Listener {
         }
         event.setCancelled(true);
         snowball.remove();
-        deflect(player, sphere, snowball.getLocation(), owner);
+        deflect(player, snowball, snowball.getLocation(), owner);
     }
 
-    private void deflect(Player player, CatchSphere sphere, Location at, String owner) {
+    private void deflect(Player player, Snowball snowball, Location at, String owner) {
         NamespacedKey done = new NamespacedKey(plugin, "companion_deflected");
         if (player.getPersistentDataContainer().has(done, PersistentDataType.LONG)
                 && Bukkit.getCurrentTick() - player.getPersistentDataContainer().get(done, PersistentDataType.LONG) < 2) {
@@ -299,13 +315,8 @@ public class PetCatchListener implements Listener {
             at.getWorld().playSound(at, Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.6f, 1.4f);
         }
         de.aetherion.core.api.Vfx.puff(at, Particle.WHITE_ASH, 4, Math.max(0.1, 0.1), null);
-        if (!sphere.isInfinite()) {
-            var back = plugin.getBetaSphereManager().createCatchSphere(sphere.getId());
-            if (back != null) {
-                player.getInventory().addItem(back).values()
-                        .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
-            }
-        }
+        plugin.getBetaSphereManager().returnToStack(snowball, 0L, de.aetherion.core.exile.Say.t(player,
+                "§7Sphere returned · catch §fwild§7 pets", "§7Sphäre zurück · fang §fwilde§7 Pets"));
         String line = "lark".equals(owner)
                 ? de.aetherion.core.exile.Say.t(player,
                         "§8Lark §7· Oi, not him, he's mine! Your sphere's back. Throw it at a wild one.",
@@ -314,8 +325,6 @@ public class PetCatchListener implements Listener {
                         "§7That's someone's companion. Your sphere bounced back.",
                         "§7Das ist ein Begleiter. Deine Sphäre ist zurückgeprallt.");
         player.sendMessage(legacy(line));
-        ActionBarLane.show(player, legacy(de.aetherion.core.exile.Say.t(player,
-                "§7Sphere returned · catch §fwild§7 pets", "§7Sphäre zurück · fang §fwilde§7 Pets")));
     }
 
     /*
@@ -424,12 +433,12 @@ public class PetCatchListener implements Listener {
             String color = getRarityColor(instance.getRarity());
             String name = color + instance.getDefinition().getDisplayName();
             if (pet.isGuaranteedCatch()) {
-                player.sendMessage("§5✦ §fSphere hit §8· " + name + " §8· §5this one is yours");
+                ActionBarLane.show(player, legacy("§5✦ §fSphere hit §8· " + name + " §8· §5this one is yours"));
             } else {
-                player.sendMessage("§d✦ §fSphere hit §8· " + name
+                ActionBarLane.show(player, legacy("§d✦ §fSphere hit §8· " + name
                         + " §8· " + color + formatRarity(instance.getRarity())
                         + " §8· §d" + formatChance(session.baseChance)
-                        + " §8· §7click in the §agreen");
+                        + " §8· §7click in the §agreen"));
             }
         }
 
@@ -674,8 +683,7 @@ public class PetCatchListener implements Listener {
         if (perfect && !ritual.firstSphere && !pet.isGuaranteedCatch()) {
             header.append(" §8· §a✦ perfect");
         }
-        player.sendMessage(header.toString());
-        player.sendMessage(statLine(petInstance));
+        String stats = statLine(petInstance).replace("§8  ▸ ", "");
 
         String petId = petInstance.getDefinition() == null
                 ? ""
@@ -687,8 +695,11 @@ public class PetCatchListener implements Listener {
         grantGaffCatchXp(player, petInstance.getRarity());
 
         if (newEntry) {
-            player.sendMessage("§b✦ New Aetherlex entry"
-                    + (xp > 0 ? " §8· §b+" + xp + " Aetherion XP" : ""));
+            header.append(" §8· §b✦ new in the Aetherlex").append(xp > 0 ? " §8(§b+" + xp + " XP§8)" : "");
+        }
+        // one line in the chat (Robb, 2026-12-01: catching was too loud there); the stats on hover
+        player.sendMessage(legacy(header.toString()).hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(legacy(stats))));
+        if (newEntry) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
                     player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.5f, 1.25f);
@@ -703,9 +714,13 @@ public class PetCatchListener implements Listener {
         }
 
         if (collection.getSize() == 1) {
-            player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                    "§8  Open your §dJournal§8, then §dPets§8, to send it out.",
-                    "§8  Öffne dein §dJournal§8, dann §dPets§8, um es rauszuschicken."));
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    ActionBarLane.show(player, legacy(de.aetherion.core.exile.Say.t(player,
+                            "§7Open your §dJournal§7, then §dPets§7, to send it out",
+                            "§7Öffne dein §dJournal§7, dann §dPets§7, um es rauszuschicken")));
+                }
+            }, 50L);
         }
 
         // Catches were only saved on quit before — a crash lost them.
@@ -742,12 +757,11 @@ public class PetCatchListener implements Listener {
                 && Math.random() * 100.0 < FLEE_CHANCE;
 
         String name = getRarityColor(petInstance.getRarity()) + petInstance.getDefinition().getDisplayName();
-        ActionBarLane.show(player, legacy("§c✦ Broke free"));
-        // where misses are forgiven (the tutorial isle) the sphere comes back after the burst
-        if (ritual.sphere != null && !ritual.sphere.isInfinite()) {
-            de.aetherion.aethermobs.pet.ForgivingWorlds.giveBack(plugin, plugin.getBetaSphereManager(), player,
-                    ritual.sphere.getId(), 40L);
-        }
+        // the sphere hit the pet: it is spent, like a catch (Robb, 2026-12-02). No chat line, the bar says it.
+        String warning = !flees && pet.getCatchAttempts() >= FLEE_AFTER_ATTEMPTS - 1
+                ? " §8· §7it looks restless"
+                : "";
+        ActionBarLane.show(player, legacy("§c✦ " + name + " §7broke free §8(" + formatChance(ritual.finalChance) + ")" + warning));
 
         // The sphere cracks open and the pet bursts back out of it; a flee starts from there.
         Runnable out = () -> {
@@ -766,15 +780,6 @@ public class PetCatchListener implements Listener {
             out.run();
         }
 
-        if (flees) {
-            player.sendMessage("§c✦ " + name + " §7broke free §8(" + formatChance(ritual.finalChance) + ")");
-            return;
-        }
-
-        String warning = pet.getCatchAttempts() >= FLEE_AFTER_ATTEMPTS - 1
-                ? " §8· §7it looks restless"
-                : "";
-        player.sendMessage("§c✦ " + name + " §7broke free §8(" + formatChance(ritual.finalChance) + ")" + warning);
     }
 
     /** One ring in the pet's rarity colour, a few motes rising — then it's gone. */
@@ -848,8 +853,8 @@ public class PetCatchListener implements Listener {
                 last.getWorld().playSound(last, Sound.ENTITY_BAT_TAKEOFF, 0.6f, 1.4f);
 
                 String petName = pet.getPetInstance().getDefinition().getDisplayName();
-                player.sendMessage("§e✦ " + getRarityColor(pet.getPetInstance().getRarity())
-                        + petName + " §7ran away.");
+                ActionBarLane.show(player, legacy("§e✦ " + getRarityColor(pet.getPetInstance().getRarity())
+                        + petName + " §7ran away"));
 
                 pet.vanish(8);
             }
@@ -922,9 +927,9 @@ public class PetCatchListener implements Listener {
                 }
             }
             player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                    "§d✦ Aetherlex: " + entries + " entries §8· §f+" + spheres + " Catch Spheres"
+                    "§d✦ Aetherlex reward §8· §f" + entries + " kinds found §8· §f+" + spheres + " Catch Spheres"
                             + (rare ? " §8· §b+1 Rare Catch Sphere" : ""),
-                    "§d✦ Aetherlex: " + entries + " Einträge §8· §f+" + spheres + " Catch Spheres"
+                    "§d✦ Aetherlex-Belohnung §8· §f" + entries + " Arten gefunden §8· §f+" + spheres + " Catch Spheres"
                             + (rare ? " §8· §b+1 Rare Catch Sphere" : "")));
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {

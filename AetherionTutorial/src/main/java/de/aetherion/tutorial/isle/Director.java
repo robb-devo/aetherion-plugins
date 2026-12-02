@@ -280,16 +280,20 @@ public final class Director {
         return switch (s.step) {
             case CRAFT_PICKAXE -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Burr: the Recipe Book knows the pickaxe. Click it there and it is built from your pockets.",
-                    "Burr: Das Rezeptbuch kennt die Spitzhacke. Klick sie dort an, und sie wird aus deinen Taschen gebaut."));
+                    "Burr: Das Rezeptbuch kennt die Spitzhacke. Klick sie dort an, und sie wird aus deinen Taschen gebaut."),
+                    "simple_pickaxe");
             case CRAFT_ARMOR -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Ansel: the Recipe Book shows all four pieces. Click one and it is built from your stone.",
-                    "Ansel: Das Rezeptbuch zeigt alle vier Teile. Klick eins an, und es wird aus deinem Stein gebaut."));
+                    "Ansel: Das Rezeptbuch zeigt alle vier Teile. Klick eins an, und es wird aus deinem Stein gebaut."),
+                    missingArmour(s));
             case CRAFT_BOOSTER -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Ansel: the Oak Booster is in the Recipe Book too. Nine oak logs, one click.",
-                    "Ansel: Der Oak Booster steht auch im Rezeptbuch. Neun Eichenstämme, ein Klick."));
+                    "Ansel: Der Oak Booster steht auch im Rezeptbuch. Neun Eichenstämme, ein Klick."),
+                    FIRST_BOOSTER);
             case CRAFT_SPHERE -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Wren: the Recipe Book knows the Catch Sphere. Coal and planks, one click.",
-                    "Wren: Das Rezeptbuch kennt die Catch Sphere. Kohle und Bretter, ein Klick."));
+                    "Wren: Das Rezeptbuch kennt die Catch Sphere. Kohle und Bretter, ein Klick."),
+                    "catch_sphere_common");
             case TALENT -> new QuestProgressAccess.JournalCall("SKILLS", Txt.t(player,
                     "Hilde: open Skills and click one of the glowing talents. It goes into your free slot.",
                     "Hilde: Öffne Skills und klick eins der leuchtenden Talente an. Es wandert in deinen freien Platz."));
@@ -298,9 +302,21 @@ public final class Director {
                     "Wren: Öffne Pets, klick dein Kaninchen an, dann Equip Pet."));
             case OPEN_LEX -> new QuestProgressAccess.JournalCall("PETS", Txt.t(player,
                     "Wren: open Pets, then the Aetherlex in the bottom row. Your rabbit is its first entry.",
-                    "Wren: Öffne Pets, dann das Aetherlex in der untersten Reihe. Dein Kaninchen ist der erste Eintrag."));
+                    "Wren: Öffne Pets, dann das Aetherlex in der untersten Reihe. Dein Kaninchen ist der erste Eintrag."),
+                    "aetherlex");
             default -> null;
         };
+    }
+
+    /** The armour pieces still to be made, as recipe ids for the Recipe Book's call ring ("a,b"). */
+    private static String missingArmour(Session s) {
+        java.util.StringJoiner out = new java.util.StringJoiner(",");
+        for (int i = 0; i < ARMOUR.length; i++) {
+            if ((s.a & (1 << i)) == 0) {
+                out.add(ARMOUR[i]);
+            }
+        }
+        return out.length() == 0 ? null : out.toString();
     }
 
     // ------------------------------------------------------------------ where a step points
@@ -602,19 +618,30 @@ public final class Director {
         }
         if (away > 13.0 && tick - s.lastCall > 20L * 9L) {
             s.lastCall = tick;
-            boolean first = s.seen.add("called-back");
-            p.sendMessage("§bTolly§8: §f" + (first
-                    ? Txt.t(p, "{player}! Not that way yet. The bell first: back up here!",
-                    "{player}! Da lang noch nicht. Erst die Glocke: zurück hier hoch!")
-                    : Txt.t(p, "Psst! The bell, {player}. The arrows on the ground lead you back.",
-                    "Psst! Die Glocke, {player}. Die Pfeile am Boden führen dich zurück.")));
+            if (s.seen.add("called-back")) {
+                // said once; after that the action bar below and the arrows do the calling
+                react(p, Cast.TOLLY, Txt.t(p, "{player}! Not that way yet. The bell first: back up here!",
+                        "{player}! Da lang noch nicht. Erst die Glocke: zurück hier hoch!"));
+            }
             p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.2f);
             Txt.actionBar(p, Txt.t(p, "§eRing the bell first §7· follow the arrows back", "§eErst die Glocke läuten §7· folg den Pfeilen zurück"));
         }
     }
 
+    /**
+     * The step said once more when the player seems stuck: after {@code isle.hint-after} seconds without progress,
+     * and a second (last) time three minutes later. Close to the teacher it is said over their head, otherwise in
+     * the chat. Never more: the bar at the top and the arrows keep pointing (Robb, 2026-12-01: Captain Wim's pier
+     * line came every 45 s, also after the boss).
+     */
     private void hint(Player p, Session s, long tick) {
+        if (s.hints >= 2) {
+            return;
+        }
         long wait = 20L * Math.max(15, plugin.getConfig().getInt("isle.hint-after", 45));
+        if (s.hints == 1) {
+            wait = Math.max(wait, 20L * 180L);
+        }
         if (tick - s.lastProgress < wait || tick - s.lastHint < wait) {
             return;
         }
@@ -623,10 +650,15 @@ public final class Director {
         if (line == null) {
             return;
         }
-        Cast.Member who = s.step.teacher == null ? null : Cast.ALL.get(s.step.teacher);
+        s.hints++;
+        String teacher = s.step.teacher == null ? Cast.TOLLY : s.step.teacher;
+        p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.5f, 1.4f);
+        if (bark(p, teacher, Txt.plainKeys(p, line))) {
+            return;
+        }
+        Cast.Member who = Cast.ALL.get(teacher);
         String name = who == null ? "§bTolly" : who.color() + who.name();
         p.sendMessage(Txt.keys(Txt.legacy(name + "§8: §f" + line)));
-        p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.5f, 1.4f);
     }
 
     /** The step said once more, by the person who owns it, in plain words. */
@@ -746,6 +778,7 @@ public final class Director {
         s.stepStarted = now();
         s.lastProgress = now();
         s.lastHint = now();
+        s.hints = 0;
         s.lastCall = now();
         Location rescue = standSpot(s);
         if (rescue != null) {
@@ -1362,10 +1395,8 @@ public final class Director {
                                 "Zu hart, was? Jedes Erz braucht Mining Power."),
                         Txt.t(p, "Coal needs 8, iron needs 24. Your pickaxe has 14. It is written on the pickaxe itself.",
                                 "Kohle braucht 8, Eisen 24. Deine Spitzhacke hat 14. Das steht auf der Spitzhacke selbst."),
-                        Txt.t(p, "A better pickaxe has more. On the mainland you build one from this one and eight coal. So keep your coal.",
-                                "Eine bessere Spitzhacke hat mehr. Auf dem Festland baust du eine aus dieser hier und acht Kohle. Heb deine Kohle also auf."),
-                        Txt.t(p, "This vein stays in the wall. Iron is the mainland's work.",
-                                "Diese Ader bleibt in der Wand. Eisen ist Arbeit fürs Festland."),
+                        Txt.t(p, "A better pickaxe has more. The Recipe Book shows how each pickaxe is built from the one before. Try whatever you like.",
+                                "Eine bessere Spitzhacke hat mehr. Das Rezeptbuch zeigt, wie jede Spitzhacke aus der vorigen gebaut wird. Probier aus, was du willst."),
                         Txt.t(p, "I've filled your stone up to two dozen. Carry it to Ansel at the forge: he makes armour of it.",
                                 "Ich hab deinen Stein auf zwei Dutzend aufgefüllt. Bring ihn zu Ansel in die Schmiede: Der macht Rüstung daraus.")), List.of());
             }
@@ -2582,12 +2613,7 @@ public final class Director {
         if (!s.step.drill()) {
             return;
         }
-        List<String> lines = drillLines(p, s.step, true);
-        if (!say(p, Cast.HILDE, lines, List.of())) {
-            return;
-        }
-        // the chat keeps the heart of it for whoever clicks the pages away
-        p.sendMessage(Txt.keys(Txt.legacy("§aHilde§8: §f" + hintLine(p, s))));
+        say(p, Cast.HILDE, drillLines(p, s.step, true), List.of());
     }
 
     /** The drill's one instruction, under the crosshair where the eyes are while the golem winds up. */
@@ -2718,19 +2744,27 @@ public final class Director {
     /** A short reaction: one line over the head when the player stands close, in the chat otherwise. */
     void react(Player p, String castId, String line) {
         Cast.Member member = Cast.ALL.get(castId);
-        if (member == null || line == null) {
+        if (member == null || line == null || bark(p, castId, line)) {
             return;
         }
+        p.sendMessage(member.color() + member.name() + "§8: §f" + line);
+    }
+
+    /** {@code line} over the head of {@code castId}, for this player only, when they stand close. False otherwise. */
+    private boolean bark(Player p, String castId, String line) {
+        Cast.Member member = Cast.ALL.get(castId);
         Location spot = isle.cast().spot(castId);
         TalkAccess talk = AetherServices.talk();
-        if (talk != null && spot != null && spot.getWorld() == p.getWorld() && spot.distanceSquared(p.getLocation()) < 24.0 * 24.0) {
-            try {
-                talk.bark(member.speaker(), line, List.of(p), 110);
-            } catch (RuntimeException ignored) {
-                // the line still reaches the chat below
-            }
+        if (member == null || talk == null || spot == null || spot.getWorld() != p.getWorld()
+                || spot.distanceSquared(p.getLocation()) >= 24.0 * 24.0) {
+            return false;
         }
-        p.sendMessage(member.color() + member.name() + "§8: §f" + line);
+        try {
+            talk.bark(member.speaker(), line, List.of(p), 110);
+            return true;
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
 
     // ------------------------------------------------------------------ pockets
@@ -2778,8 +2812,8 @@ public final class Director {
             spheres.setAmount(count);
             present(p, Cast.WREN, List.of(spheres), Txt.t(p, "✔ " + count + " Catch Spheres · from Wren",
                     "✔ " + count + " Catch Spheres · von Wren"));
-            p.sendMessage(Txt.t(p, "§dWren§8: §fTake these for the Downs, there are more pets out there. And here a sphere that catches nothing rolls back to you.",
-                    "§dWren§8: §fNimm die für die Downs mit, da draußen gibt es noch mehr Pets. Und hier rollt eine Sphere, die nichts fängt, zu dir zurück."));
+            react(p, Cast.WREN, Txt.t(p, "Take these for the Downs, there are more pets out there. A sphere that catches nothing rolls back to you.",
+                    "Nimm die für die Downs mit, da draußen gibt es noch mehr Pets. Eine Sphere, die nichts fängt, rollt zu dir zurück."));
         } catch (RuntimeException ignored) {
             // no spheres on this server
         }

@@ -300,7 +300,8 @@ public final class MountChain {
         String tip = hasIronPick(player)
                 ? LangPack.ui(player, "thread.tip_gear", "Temper: mining armour from copper and a booster in your pick make the shaft quicker.")
                 : LangPack.ui(player, "thread.tip_pick", "Temper: the Mining Pickaxe 2 is your Mining Pickaxe with iron and coal. It breaks iron ore.");
-        return new de.aetherion.core.api.QuestProgressAccess.JournalCall("RECIPES", tip);
+        return new de.aetherion.core.api.QuestProgressAccess.JournalCall("RECIPES", tip,
+                hasIronPick(player) ? null : "mining_pickaxe_2");
     }
 
     /** The thread as one line in the Journal (Today): its step, where that is, Temper's advice. */

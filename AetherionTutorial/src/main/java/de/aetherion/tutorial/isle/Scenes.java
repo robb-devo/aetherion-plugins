@@ -308,13 +308,14 @@ final class Scenes {
                 player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.5f, 0.75f);
             });
         }
-        f.cue(8, () -> player.sendMessage(Txt.t(player, "§3Captain Wim§8: §fCast off! Next stop: Anker Harbour.",
-                "§3Kapitän Wim§8: §fLeinen los! Nächster Halt: Anker Harbour.")));
+        // the words of the farewell are captions of the film, not chat lines (Robb, 2026-12-01: less chat)
+        f.cue(6, () -> caption(player, Txt.t(player, "§3Captain Wim§7: §fCast off! Next stop: Anker Harbour.",
+                "§3Kapitän Wim§7: §fLeinen los! Nächster Halt: Anker Harbour."), 20));
         f.cue(12, () -> player.playSound(player.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.AMBIENT, 0.8f, 0.7f));
-        f.cue(30, () -> caption(player, Txt.t(player, "Nobody sails unprepared.", "Niemand segelt unvorbereitet."), 50));
+        f.cue(30, () -> caption(player, Txt.t(player, "Nobody sails unprepared.", "Niemand segelt unvorbereitet."), 24));
+        f.cue(56, () -> caption(player, Txt.t(player, "§eOda§7: §fGo well, {player}. The bell will ring for you again.",
+                "§eOda§7: §fGeh gut, {player}. Die Glocke läutet wieder für dich."), 26));
         f.cue(84, () -> caption(player, Txt.t(player, "§eYou are prepared, {player}.", "§eDu bist vorbereitet, {player}."), 50));
-        f.cue(56, () -> player.sendMessage(Txt.t(player, "§eOda§8: §fGo well, {player}. The bell will ring for you again.",
-                "§eOda§8: §fGeh gut, {player}. Die Glocke läutet wieder für dich.")));
         // the mist closes in
         for (int i = 0; i < 5; i++) {
             int alpha = 70 + i * 22;

@@ -26,6 +26,8 @@ public final class Marks {
     }
 
     private final Map<String, Spot> spots = new HashMap<>();
+    /** Further fields of a mark as written (a wild-pet area's "kinds" and "count"). */
+    private final Map<String, JsonObject> extra = new HashMap<>();
     /** The lesson trail from the Landing to the ferry: {x, z} points about two blocks apart (may be empty). */
     private final java.util.List<double[]> trail = new java.util.ArrayList<>();
     /** Named lines (the quarry's cart track): {x, y, z} points a quarter block apart, in order. */
@@ -73,6 +75,7 @@ public final class Marks {
             float yaw = o.has("yaw") ? o.get("yaw").getAsFloat() : Float.NaN;
             double radius = o.has("radius") ? o.get("radius").getAsDouble() : 0.0;
             marks.spots.put(e.getKey(), new Spot(x, y, z, yaw, radius));
+            marks.extra.put(e.getKey(), o);
         }
         return marks;
     }
@@ -111,6 +114,28 @@ public final class Marks {
             return null;
         }
         return new Location(world, s.x(), s.y(), s.z());
+    }
+
+    /** A further field of the mark as text ({@code "kinds"} of a wild-pet area), or null. */
+    public String text(String key, String field) {
+        JsonObject o = key == null ? null : extra.get(key);
+        if (o == null || field == null || !o.has(field) || !o.get(field).isJsonPrimitive()) {
+            return null;
+        }
+        return o.get(field).getAsString();
+    }
+
+    /** A further whole-number field of the mark ({@code "count"} of a wild-pet area), or {@code fallback}. */
+    public int number(String key, String field, int fallback) {
+        String value = text(key, field);
+        if (value == null) {
+            return fallback;
+        }
+        try {
+            return (int) Math.round(Double.parseDouble(value));
+        } catch (NumberFormatException ex) {
+            return fallback;
+        }
     }
 
     public double radius(String key, double fallback) {

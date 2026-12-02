@@ -216,7 +216,10 @@ public class PetMenu implements Listener {
         // (2026-11-29, Robb: what a lesson wants must really stand out).
         boolean calling = guidesEquip(player) && pets.stream().noneMatch(collection::isEquipped);
         int shownPets = Math.max(0, Math.min(page * PET_SLOTS + PET_SLOTS, pets.size()) - page * PET_SLOTS);
-        int[] called = calling ? java.util.stream.IntStream.range(0, shownPets).toArray() : new int[0];
+        // a lesson that wants the Aetherlex opened rings its tab (BBNecraft's playtest: 84 s looking for it)
+        boolean callLex = !calling && guidesLex(player);
+        int[] called = calling ? java.util.stream.IntStream.range(0, shownPets).toArray()
+                : callLex ? new int[] {AETHERLEX_LANDS_TAB_SLOT} : new int[0];
 
         Holder holder = new Holder(Holder.Kind.COLLECTION);
         Inventory inventory =
@@ -240,6 +243,9 @@ public class PetMenu implements Listener {
                 page,
                 totalPages
         );
+        if (callLex) {
+            inventory.setItem(AETHERLEX_LANDS_TAB_SLOT, ChromePage.call(inventory.getItem(AETHERLEX_LANDS_TAB_SLOT)));
+        }
 
         int startIndex =
                 page * PET_SLOTS;
@@ -289,6 +295,17 @@ public class PetMenu implements Listener {
         player.openInventory(
                 inventory
         );
+    }
+
+    /** A lesson (the isle's Wren) asks this player to open the Aetherlex (journal call focus "aetherlex"). */
+    private static boolean guidesLex(Player player) {
+        de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+        try {
+            de.aetherion.core.api.QuestProgressAccess.JournalCall call = quests == null ? null : quests.journalCall(player);
+            return call != null && "aetherlex".equalsIgnoreCase(call.focus());
+        } catch (LinkageError | RuntimeException ignored) {
+            return false;
+        }
     }
 
     /** A lesson (the isle's Wren, the harbour's Lark) asks this player to send a pet out. */

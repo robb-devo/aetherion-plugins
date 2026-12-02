@@ -20,6 +20,8 @@ final class Session {
     long stepStarted;
     long lastProgress;
     long lastHint;
+    /** Hints said for the running step (two at most). */
+    int hints;
     /** A scene owns the player (camera flight, boss intro, departure): no bar, no hints, no rescue teleports. */
     boolean scene;
     /** Heartbeats in a row the scene flag was up with no scene running (see Scenes.watch). */

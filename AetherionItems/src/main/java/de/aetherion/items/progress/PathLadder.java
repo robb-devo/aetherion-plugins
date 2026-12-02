@@ -4,7 +4,6 @@ import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.codex.CodexService;
-import de.aetherion.items.listener.AutoPickupListener;
 import de.aetherion.items.skill.AetherSkill;
 import de.aetherion.items.skill.SkillService;
 import org.bukkit.entity.Player;
@@ -13,9 +12,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The player's path (GRUNDLAGEN §7, 2026-11-27): nine milestones, each one only a gate the game already has
- * (quests, Aetherion level, boss kills, skill level). The Handbook shows it; Today points at it. Nothing here
- * unlocks anything: it reads what is there and says what comes next.
+ * The player's path (GRUNDLAGEN §7, 2026-11-27; reworked 2026-12-02 to the way the game really runs now, Robb:
+ * "Path is outdated, the booster is already done in Morningbell"): nine milestones, each one only a gate the game
+ * already has (the isle's graduation, the horse, the hook, boss kills, Aetherion Level, skill level). The Handbook
+ * shows it; Today points at it. Nothing here unlocks anything: it reads what is there and says what comes next.
+ * The Aetherion Level only appears where it is the real gate (the island at 20, the Exile at 75).
  */
 public final class PathLadder {
 
@@ -28,11 +29,16 @@ public final class PathLadder {
     /** The four Borderlands rite bosses (BorderlandsRiteService.T1). */
     private static final String[] RITE_BOSSES = {"hollow_lurker", "mcnugget", "bridge_troll", "skuldugery"};
 
+    /** Marks the main world's threads stamp (Quests: GraduateLanding, MountChain, HookChain), read as "mark:<key>". */
+    private static final String GRADUATED = "mark:tutorial_graduation";
+    private static final String MOUNTED = "mark:stable_first_mount";
+    private static final String HOOKED = "mark:cinder_hook";
+
     private PathLadder() {
     }
 
     /** What the gates read today. */
-    private record Facts(boolean wood, boolean pickaxe, boolean booster, boolean rite, boolean floorOne,
+    private record Facts(boolean arrived, boolean mounted, boolean hooked, boolean rite, boolean floorOne,
                          boolean pathwarden, boolean finale, int level, int bestSkill, String bestSkillName) {
     }
 
@@ -59,11 +65,11 @@ public final class PathLadder {
                 rite |= codex.bossKills(player, boss) > 0L;
             }
         }
-        return new Facts(
-                done(quests, player, "gather_wood"),
-                done(quests, player, "a_simple_craft"),
-                done(quests, player, "lesson_boost"),
-                rite,
+        boolean hooked = done(quests, player, HOOKED);
+        boolean mounted = hooked || done(quests, player, MOUNTED);
+        // whoever is past the harbour (orientation filed, or the horse) has arrived, also from before the isle
+        boolean arrived = mounted || done(quests, player, GRADUATED) || done(quests, player, "orientation");
+        return new Facts(arrived, mounted, hooked, rite,
                 codex != null && codex.bossKills(player, "dungeon_sentinel") > 0L,
                 codex != null && codex.bossKills(player, "pathwarden") > 0L,
                 codex != null && codex.bossKills(player, "aetherion") > 0L,
@@ -71,16 +77,20 @@ public final class PathLadder {
     }
 
     private static boolean done(QuestProgressAccess quests, Player player, String quest) {
-        return quests != null && quests.isQuestCompleted(player, quest);
+        try {
+            return quests != null && quests.isQuestCompleted(player, quest);
+        } catch (RuntimeException ignored) {
+            return false;
+        }
     }
 
     /** The nine milestones, the first one not done marked NOW. */
     public static List<Step> steps(Player player, boolean de) {
         Facts f = facts(player);
         boolean[] reached = {
-                f.wood(),
-                f.level() >= AutoPickupListener.UNLOCK_LEVEL && f.pickaxe(),
-                f.booster(),
+                f.arrived(),
+                f.mounted(),
+                f.hooked(),
                 f.rite(),
                 f.level() >= ProgressionService.ISLAND_LEVEL,
                 f.floorOne(),
@@ -120,32 +130,27 @@ public final class PathLadder {
     public static List<String> nextGoals(Player player, boolean de) {
         Facts f = facts(player);
         List<String> out = new ArrayList<>();
-        if (!f.wood()) {
-            out.add(de ? "Bring Egon zehn Eichenstämme (Hafenpier)." : "Bring Egon ten oak logs (harbour pier).");
+        if (!f.arrived()) {
+            out.add(de ? "Schließ Morningbell ab: Die Leiste oben zeigt deinen nächsten Schritt."
+                    : "Finish Morningbell: the bar at the top shows your next step.");
         }
-        if (f.level() < AutoPickupListener.UNLOCK_LEVEL) {
-            out.add(de ? "Erreiche Aetherion-Level " + AutoPickupListener.UNLOCK_LEVEL + " (jetzt " + f.level() + ")."
-                    : "Reach Aetherion Level " + AutoPickupListener.UNLOCK_LEVEL + " (now " + f.level() + ").");
+        if (!f.mounted()) {
+            out.add(de ? "Temper in der Schmiede will sechs Eisenbarren für Hufeisen. Dann gehört das Pferd dir."
+                    : "Temper at the forge wants six iron ingots for horseshoes. Then the horse is yours.");
         }
-        if (!f.pickaxe()) {
-            out.add(de ? "Bau eine Mining Pickaxe (Craftsman am Hafenmarkt)."
-                    : "Make a Mining Pickaxe (Craftsman, harbour market).");
-        }
-        if (!f.booster()) {
-            out.add(de ? "Setz einen Booster ein (Tempers Schmiede an der Minenstraße)."
-                    : "Socket a booster (Temper's forge on the Mines road).");
+        if (!f.hooked()) {
+            out.add(de ? "Hol dir bei Cinder in den Borderlands deinen Enterhaken."
+                    : "Get your grappling hook from Cinder in the Borderlands.");
         }
         if (!f.rite()) {
             out.add(de ? "Besiege einen Boss am Ritus-Kreis (Borderlands)."
                     : "Beat a boss at the Rite Circle (Borderlands).");
         }
-        if (f.level() < 10) {
-            out.add(de ? "Aetherion-Level 10 bringt Talent-Platz 3 (jetzt " + f.level() + ")."
-                    : "Aetherion Level 10 brings talent slot 3 (now " + f.level() + ").");
-        }
         if (f.level() < ProgressionService.ISLAND_LEVEL) {
-            out.add(de ? "Aetherion-Level " + ProgressionService.ISLAND_LEVEL + " bringt deine eigene Insel."
-                    : "Aetherion Level " + ProgressionService.ISLAND_LEVEL + " brings your own island.");
+            out.add(de ? "Aetherion-Level " + ProgressionService.ISLAND_LEVEL + " bringt deine eigene Insel (jetzt "
+                    + f.level() + "). Jedes Skill-Level zählt mit."
+                    : "Aetherion Level " + ProgressionService.ISLAND_LEVEL + " brings your own island (now "
+                    + f.level() + "). Every skill level counts.");
         }
         if (!f.floorOne()) {
             out.add(de ? "Schaff Dungeon-Ebene 1 (/dhub)." : "Clear Dungeon Floor 1 (/dhub).");
@@ -168,26 +173,26 @@ public final class PathLadder {
     }
 
     private static final String[][] EN = {
-            {"Arrived", "Finish Morningbell and take the ferry to Anker Harbour.", "Your first tools and the Journal."},
-            {"Toolmaker", "Reach Aetherion Level 5 and show the Craftsman at Temper's forge a Mining Pickaxe.", "Auto pickup, talent slot 2."},
-            {"Geared", "Socket your first booster at the Anvil.", "Borderlands and the Rite are open."},
-            {"Rite Victor", "Beat a Borderlands boss at the Rite Circle.", "Level 10: talent slot 3 and a second talent set."},
-            {"Islander", "Reach Aetherion Level 20.", "Your own island, guilds, Compacted recipes, talent slot 4."},
-            {"Delver", "Clear Dungeon Floor 1 (T2 gear recommended).", "Dungeon Cores; Level 25: a third talent set."},
-            {"Master", "Get one skill to level 50.", "Level 35 and 50: talent slots 5 and 6."},
-            {"Exile", "Reach Aetherion Level 75 and beat the Pathwarden.", "The Exile, founding a guild, talent slot 7."},
+            {"Arrived", "Finish Morningbell and take the ferry to Anker Harbour.", "Your first gear, a booster in your sword, the Journal."},
+            {"Mounted", "Bring Temper six iron ingots for horseshoes.", "Your own horse."},
+            {"Hooked", "Get the grappling hook from Cinder in the Borderlands.", "The grappling hook: the high ground opens."},
+            {"Rite Victor", "Beat a Borderlands boss at the Rite Circle.", "Your first boss and its loot."},
+            {"Islander", "Reach Aetherion Level 20 (all your skill levels together).", "Your own island, guilds, Compacted recipes."},
+            {"Delver", "Clear Dungeon Floor 1 (T2 gear recommended).", "Dungeon Cores."},
+            {"Master", "Get one skill to level 50.", "Mastery of one craft."},
+            {"Exile", "Reach Aetherion Level 75 and beat the Pathwarden.", "The Exile, founding a guild."},
             {"Bellbearer", "Craft the Aetherion Summons and beat Aetherion.", "The finale."},
     };
 
     private static final String[][] DE = {
-            {"Angekommen", "Schließ Morningbell ab und nimm die Fähre nach Anker Harbour.", "Dein erstes Werkzeug und das Journal."},
-            {"Werkzeugmacher", "Erreiche Aetherion-Level 5 und zeig dem Craftsman in Tempers Schmiede eine Mining Pickaxe.", "Auto-Pickup, Talent-Platz 2."},
-            {"Gerüstet", "Setz deinen ersten Booster am Amboss ein.", "Borderlands und Ritus sind offen."},
-            {"Ritus-Sieger", "Besiege einen Borderlands-Boss am Ritus-Kreis.", "Level 10: Talent-Platz 3 und ein zweites Talent-Set."},
-            {"Inselbesitzer", "Erreiche Aetherion-Level 20.", "Eigene Insel, Gilden, verdichtete Rezepte, Talent-Platz 4."},
-            {"Tiefgänger", "Schaff Dungeon-Ebene 1 (T2-Ausrüstung empfohlen).", "Dungeon-Cores; Level 25: ein drittes Talent-Set."},
-            {"Meister", "Bring einen Skill auf Level 50.", "Level 35 und 50: Talent-Plätze 5 und 6."},
-            {"Exilant", "Erreiche Aetherion-Level 75 und besiege den Pathwarden.", "Das Exil, eine Gilde gründen, Talent-Platz 7."},
+            {"Angekommen", "Schließ Morningbell ab und nimm die Fähre nach Anker Harbour.", "Erste Ausrüstung, ein Booster im Schwert, das Journal."},
+            {"Beritten", "Bring Temper sechs Eisenbarren für Hufeisen.", "Dein eigenes Pferd."},
+            {"Am Haken", "Hol dir bei Cinder in den Borderlands den Enterhaken.", "Der Enterhaken: Die Höhen stehen dir offen."},
+            {"Ritus-Sieger", "Besiege einen Borderlands-Boss am Ritus-Kreis.", "Dein erster Boss und seine Beute."},
+            {"Inselbesitzer", "Erreiche Aetherion-Level 20 (alle Skill-Level zusammen).", "Eigene Insel, Gilden, verdichtete Rezepte."},
+            {"Tiefgänger", "Schaff Dungeon-Ebene 1 (T2-Ausrüstung empfohlen).", "Dungeon-Cores."},
+            {"Meister", "Bring einen Skill auf Level 50.", "Meisterschaft in einem Handwerk."},
+            {"Exilant", "Erreiche Aetherion-Level 75 und besiege den Pathwarden.", "Das Exil, eine Gilde gründen."},
             {"Glockenträger", "Stell die Aetherion Summons her und besiege Aetherion.", "Das Finale."},
     };
 }
