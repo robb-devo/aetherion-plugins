@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -79,7 +79,18 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
+## Live plugin builds (sha256 prefix, 2026-12-02 03:39 CET)
+
+**Private island round 5, 2026-12-02 03:38-03:39 CET (`main` `f19361c5`, PR #222, section "Private island round 5:
+an island that explains itself"):** Guilds `5b61dafa` on mmo-i (was `1bc89a5f`; parked on mmo-r and mmo-d,
+untouched). The three extracted starter templates were still the old bundled ones and were replaced on the first
+start (grove `ecee620b`, quarry `a823bf62`, tide `3805b018`); the Isle Dock previews built 167, 127 and 121 boxes. No
+Core, Quests, pack or config change. mmo-i was empty for a minute first; boots clean (no ERROR or SEVERE, no warning
+from Guilds, all seven own plugins enabled, mspt 1.1-1.7 on average). Before the swap the live jar matched main's
+Guilds entry for entry (267 entries, `drift.py`). No probe (single-plugin round). Backup
+`backups/islandpolish-20261202-0319` (old jar, `plugins/AetherionGuilds` packed); rollback
+`staging/islandpolish-20261202-0319/rollback.sh [--data]` (the scripts: branch `claude/island-intuitive-deploy`;
+without `--data` it lists parts still waiting in `dock.owed` and puts the old starters back).
 
 **Hub polish, 2026-12-01 04:25-04:27 CET (`main` `951741b0`, PR #219, section "Hub polish: a smooth sky and a guided
 first minute"):** Pit `d2f1ee51` on the hub (was `223caa69`); the hub's TAB sorted by `%aetherion_tab_sort%` with
@@ -1922,6 +1933,8 @@ talk came out jumbled, spheres thrown on the island were gone, nobody told him h
 he thought everything had to stand tight and the Dock had to be belted to a hut, finishing the Dock's first stage
 gave no parts for the second quarry, the quarry made 60 a minute and then 6, the airship sank into the Dock.
 Branch `claude/island-intuitive`, AetherionGuilds only, mmo-i only.
+
+- Live since 2026-12-02 03:39 CET (see "Live plugin builds"), PR #222.
 
 - **Spheres come back** (`island/SphereMercy`): on the island server every world asks AetherMobs to roll a Catch
   Sphere that caught nothing back to its thrower (Core `PetAccess.returnMisses`, as on the tutorial isle). No wild
