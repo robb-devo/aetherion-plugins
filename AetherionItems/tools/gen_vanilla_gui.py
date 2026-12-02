@@ -25,8 +25,9 @@ PACK = os.path.normpath(os.path.join(HERE, '..', 'resourcepack', 'assets'))
 GUI = os.path.join(PACK, 'minecraft', 'textures', 'gui')
 RECIPES_ICON = os.path.join(PACK, 'aetherion', 'textures', 'item', 'gui', 'recipes.png')
 
+# inventory and crafting_table are drawn new by gen_container_skins.py (2026-12-02), not recoloured here
 CONTAINERS = (
-    'inventory', 'crafting_table', 'crafter', 'furnace', 'blast_furnace', 'smoker', 'anvil', 'enchanting_table',
+    'crafter', 'furnace', 'blast_furnace', 'smoker', 'anvil', 'enchanting_table',
     'brewing_stand', 'grindstone', 'smithing', 'stonecutter', 'loom', 'cartography_table', 'beacon', 'villager',
     'horse', 'generic_54', 'hopper', 'dispenser', 'shulker_box',
 )

@@ -14,7 +14,7 @@ import math
 import numpy as np
 
 import layout as L
-from build import Canvas, Mix, RoofMat, mix_set, stair, slab, lantern_post, disc
+from build import Canvas, Mix, RoofMat, mix_set, stair, slab, lantern_post, disc, gable_roof
 from noise import hash01, value
 
 QX, QZ = L.QUARRY
@@ -165,30 +165,72 @@ def _crane(c):
 
 
 def _lodge(c):
-    """The masons' lodge: an open shed with a workbench, a stonecutter and dressed blocks."""
+    """The masons' lodge (Bauhuette): a timber-framed open workshop under a gabled shingle roof.
+
+    2026-12-02 (Robb, the wooden thing next to the mine: "das geht sicherlich WESENTLICH besser"): it was four
+    orange posts under a lean-to of slabs with a low cobble wall, which read as a heap of beams. Now dark posts on the
+    corners and in the middle of the long sides carry spruce beams that run out past them, with knee braces that
+    make arches between the posts; a weathered gable roof with an overhang sits on them; the back and the east end
+    have a stone foot and a plank wall up to the braces; inside, on a dressed stone floor, a stonecutter, a
+    grindstone, a block being worked and a barrel; two lanterns hang under the ridge. Open towards the quarry (north)
+    and the way down (west), so whoever passes looks in. tools/isle/lodge_cells.py turns the change into cells for
+    the live isle."""
     x1, x2, z1, z2 = -20, -13, -8, -5
+    xm = -17                                          # the middle posts of the long sides
     y = G + 1
-    for (x, z) in ((x1, z1), (x2, z1), (x1, z2), (x2, z2), ((x1 + x2) // 2, z1)):
-        for yy in range(y, y + 3):
-            c.set(x, yy, z, "stripped_spruce_log[axis=y]")
-    for x in range(x1 - 1, x2 + 2):
-        c.set(x, y + 3, z1 - 1, stair(ROOF.pick(x, y + 3, z1 - 1), "south"))
-        c.set(x, y + 3, z1, "spruce_planks")
-        for i, z in enumerate(range(z1 + 1, z2 + 2)):
-            c.set(x, y + 3 - (i + 1) // 2, z, slab(ROOF.pick(x, y, z), top=(i % 2 == 0)))
-    for x in range(x1 + 1, x2):
-        c.set(x, y, z1, "cobblestone_wall" if x % 3 else "stone_brick_wall")
-    c.set(x1 + 1, y, z1 + 1, "stonecutter[facing=south]")
-    c.set(x1 + 2, y, z1 + 1, "barrel[facing=up]")
-    c.set(x2 - 1, y, z1 + 1, "stone_bricks")
-    c.set(x2 - 1, y + 1, z1 + 1, "stone_brick_slab[type=bottom]")
-    c.set(x2 - 2, y, z1 + 1, "chiseled_stone_bricks")
-    c.set(x2 - 1, y, z1 + 2, "stone_brick_stairs[facing=west,half=bottom]")
-    c.set((x1 + x2) // 2, y + 2, z1 + 1, "lantern[hanging=true]")
+    beam = y + 3
+    post = "stripped_dark_oak_log[axis=y]"
+    # the floor: dressed stone inside, a border of stone bricks
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
-            if c.name(x, G, z) in ("grass_block", "dirt"):
-                c.set(x, G, z, "gravel" if (x * 3 + z) % 4 else "coarse_dirt")
+            if c.name(x, G, z) in ("grass_block", "dirt", "gravel", "coarse_dirt"):
+                edge = x in (x1, x2) or z in (z1, z2)
+                c.set(x, G, z, "stone_bricks" if edge else "polished_andesite")
+    # posts
+    for (x, z) in ((x1, z1), (xm, z1), (x2, z1), (x1, z2), (xm, z2), (x2, z2)):
+        for yy in range(y, beam):
+            c.set(x, yy, z, post)
+    # beams: along the long sides past the end posts, across the ends between them
+    for z in (z1, z2):
+        for x in range(x1 - 1, x2 + 2):
+            c.set(x, beam, z, "stripped_spruce_log[axis=x]")
+    for x in (x1, x2):
+        for z in range(z1 + 1, z2):
+            c.set(x, beam, z, "stripped_spruce_log[axis=z]")
+    # knee braces under the beams: an arch in every bay
+    for z in (z1, z2):
+        for (x, facing) in ((x1 + 1, "west"), (xm - 1, "east"), (xm + 1, "west"), (x2 - 1, "east")):
+            c.set(x, beam - 1, z, stair("spruce", facing, top=True))
+    for x in (x1, x2):
+        c.set(x, beam - 1, z1 + 1, stair("spruce", "north", top=True))
+        c.set(x, beam - 1, z2 - 1, stair("spruce", "south", top=True))
+    # the back (south) and the east end: a stone foot, planks up to the braces
+    for x in range(x1 + 1, x2):
+        if x == xm:
+            continue
+        c.set(x, y, z2, "mossy_stone_bricks" if hash01(x, y, z2, 731) < 0.3 else "stone_bricks")
+        c.set(x, y + 1, z2, "spruce_planks")
+    for z in range(z1 + 1, z2):
+        c.set(x2, y, z, "mossy_stone_bricks" if hash01(x2, y, z, 731) < 0.3 else "stone_bricks")
+        c.set(x2, y + 1, z, "spruce_planks")
+    # the roof: weathered shingles, an overhang all round, the gable ends closed in planks
+    gable_roof(c, x1, z1, x2, z2, beam + 1, ROOF, "x", overhang=1, gable_fill=lambda gx, gy, gz: "spruce_planks")
+    # the work inside
+    c.set(x2 - 1, y, z2 - 1, "stonecutter[facing=west]")
+    c.set(x2 - 1, y, z1 + 1, "grindstone[face=floor,facing=north]")
+    c.set(xm, y, z2 - 1, "chiseled_stone_bricks")
+    c.set(xm + 1, y, z2 - 1, "stone_bricks")
+    c.set(xm + 1, y + 1, z2 - 1, "stone_brick_slab[type=bottom]")
+    c.set(xm + 2, y, z2 - 1, "stone_brick_stairs[facing=north,half=bottom]")
+    c.set(x1 + 1, y, z2 - 1, "barrel[facing=up]")
+    c.set(x1 + 2, y, z2 - 1, "smooth_stone_slab[type=bottom]")
+    # dressed blocks waiting under the west overhang
+    c.set(x1 - 1, y, z2, "stone_bricks")
+    c.set(x1 - 1, y + 1, z2, "stone_brick_slab[type=bottom]")
+    c.set(x1 - 1, y, z2 - 1, "stone_brick_slab[type=bottom]")
+    # two lanterns under the ridge
+    for x in (xm - 1, xm + 2):
+        c.set(x, beam + 1, z1 + 1, "lantern[hanging=true]")
 
 
 def _clutter(c, t):

@@ -56,6 +56,17 @@ final class HudSlots {
     static final int NOTE_TEXT = 220;
     /** The last ticks of a note: it dims, then goes. */
     private static final int NOTE_FADE = 10;
+    /**
+     * 2026-12-02 (Robb: "können die in ner kleinen nicen smoothen animation, so von der seite kommen ... smooth und
+     * clean"): a note glides in from the right edge over this many ticks, eased out with a soft two-pixel settle, and
+     * glides back out to the right while it dims in its last {@link #NOTE_FADE} ticks. The HUD repaints every tick
+     * while one moves ({@link #moving}).
+     */
+    private static final int NOTE_SLIDE = 10;
+    /** How far past its own width a note starts (and ends) outside the screen edge. */
+    private static final int NOTE_OFF = 8;
+    /** True after a paint in which a note was still gliding in or out: the caller asks for the next tick's paint. */
+    static boolean moving;
     /** The colours a note's mark and strip can take: done, new, warning, cold, rare, hot. */
     private static final int[] NOTE_ACCENTS = {PanelPalette.CD_READY, PanelPalette.ABSORB, PanelPalette.HP_FILL,
             PanelPalette.HP_FROZEN, PanelPalette.XP_FILL, PanelPalette.ST_LOW};
@@ -77,13 +88,16 @@ final class HudSlots {
         }
         int y = top;
         int drawn = 0;
+        moving = false;
         for (HudNotes.Note note : notes) {
             int room = CARD_FLOOR - y;
             long age = tick - note.born();
             boolean fading = note.until() - tick < NOTE_FADE;
             int accent = noteAccent(note.accent());
             int glow = fading ? PanelPalette.DIM
-                    : age < 4 ? PanelPalette.FOCUS_HOT : age < 8 ? PanelPalette.ST_PERFECT : accent;
+                    // the pulse of light comes as it lands, after its glide in
+                    : age >= 5 && age < 9 ? PanelPalette.FOCUS_HOT : age >= 9 && age < 13 ? PanelPalette.ST_PERFECT
+                    : accent;
             BarChrome.Icon icon = note.icon();
             int iconW = icon == null ? 0 : icon.size() + 3;
             List<HudText.Run> title = tinted(HudText.runs(note.title()), glow, true);
@@ -122,7 +136,7 @@ final class HudSlots {
                 textW = Math.max(textW, HudText.width(body.get(i)));
             }
             int width = 6 + textW + 5;
-            int x0 = HudPen.RADAR_W - width;
+            int x0 = HudPen.RADAR_W - width + slide(age, note.until() - tick, width);
             pen.at(x0).card(hn, width, PanelPalette.card(state, y, PanelPalette.WHITE));
             pen.at(x0 + 2).accent(hn, PanelPalette.card(state, y + 2, glow));
             if (icon != null) {
@@ -156,6 +170,27 @@ final class HudSlots {
             // an older Core: it shows every note it has
         }
         return y;
+    }
+
+    /**
+     * How far right of its place a note is drawn: coming in, an ease-out with a small overshoot (it glides past its
+     * place by a pixel or two and settles back); going, it speeds up out to the right while it dims.
+     */
+    private static int slide(long age, long left, int width) {
+        int span = width + NOTE_OFF;
+        if (age >= 0 && age < NOTE_SLIDE) {
+            moving = true;
+            double t = age / (double) NOTE_SLIDE;
+            double u = t - 1.0;
+            double back = 1.0 + 1.8 * u * u * u + 0.8 * u * u;       // ease-out-back, about 2% past the place
+            return (int) Math.round((1.0 - back) * span);
+        }
+        if (left >= 0 && left < NOTE_FADE) {
+            moving = true;
+            double t = 1.0 - left / (double) NOTE_FADE;
+            return (int) Math.round(t * t * t * span);
+        }
+        return 0;
     }
 
     /**

@@ -19,11 +19,17 @@ import java.util.concurrent.ThreadLocalRandom;
  * The animals of the island: sheep in Wren's fold, cows in the paddock and hens in the yard of Downs Farm, a cat by
  * the well. They are
  * scenery. Nothing spawns on Morningbell by itself (the lessons must never be interrupted by a zombie), so these
- * few are put there, cannot be hurt, and are put back when the server has cleared them with their chunk.
+ * few are put there and are put back when the server has cleared them with their chunk.
+ *
+ * <p>2026-12-02 (Robb: "ich kann hier keine tiere killen? also, die normalen tiere?"): they are normal animals now,
+ * not invulnerable. One that was killed is put back a minute later ({@link #BACK_TICKS}), not at the next round.
  */
-final class Ambient {
+final class Ambient implements org.bukkit.event.Listener {
 
     static final String TAG = "ae_morningbell_life";
+
+    /** A killed animal of a herd comes back after this long. */
+    private static final long BACK_TICKS = 20L * 60L;
 
     private record Herd(String mark, EntityType type, int count, double spread, double roam) {
     }
@@ -36,6 +42,8 @@ final class Ambient {
 
     private final TutorialPlugin plugin;
     private final Isle isle;
+    /** herd mark -> tick of its last animal killed */
+    private final java.util.Map<String, Long> killedAt = new java.util.HashMap<>();
 
     Ambient(TutorialPlugin plugin, Isle isle) {
         this.plugin = plugin;
@@ -55,6 +63,10 @@ final class Ambient {
         for (Herd herd : HERDS) {
             Location home = isle.marks().at(isle.world(), herd.mark());
             if (home == null || !home.isChunkLoaded()) {
+                continue;
+            }
+            Long killed = killedAt.get(herd.mark());
+            if (killed != null && org.bukkit.Bukkit.getCurrentTick() - killed < BACK_TICKS) {
                 continue;
             }
             int here = 0;
@@ -89,7 +101,6 @@ final class Ambient {
                 // Items dresses every wild animal with a health label and counts it as wildlife: "NPC" opts out
                 entity.addScoreboardTag("NPC");
                 entity.setPersistent(false);
-                entity.setInvulnerable(true);
                 if (entity instanceof LivingEntity living) {
                     living.setRemoveWhenFarAway(false);
                     living.setCanPickupItems(false);
@@ -111,6 +122,19 @@ final class Ambient {
             });
         } catch (RuntimeException ex) {
             plugin.getLogger().fine("Could not put a " + herd.type() + " at " + herd.mark() + ": " + ex);
+        }
+    }
+
+    @org.bukkit.event.EventHandler
+    public void onDeath(org.bukkit.event.entity.EntityDeathEvent event) {
+        Entity dead = event.getEntity();
+        if (!dead.getScoreboardTags().contains(TAG)) {
+            return;
+        }
+        for (Herd herd : HERDS) {
+            if (herd.type() == dead.getType()) {
+                killedAt.put(herd.mark(), (long) org.bukkit.Bukkit.getCurrentTick());
+            }
         }
     }
 

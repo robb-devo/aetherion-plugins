@@ -648,16 +648,20 @@ def signpost():
 
 def board():
     """A finger board pointing to +x: planks with a pointed end, the destination's picture on both faces. The board
-    sits at y 0..8 of its model; decor.py lifts each one to its height on the post."""
+    sits at y 0..8 of its model; decor.py lifts each one to its height on the post.
+
+    2026-12-02 (Robb: "das wegweiser in mmo-t teils auch noch dieses flakkern haben"): the pointed end had the board's
+    own front and back planes where it overlaps the board, and the pictures sat 0.15 px off the faces, so both
+    flickered from a few blocks away. Now the point is a little thinner than the board and the pictures stand clear."""
     B = '#b'
     els = [face_box([9.0, 0.0, 7.3], [26.0, 8.0, 8.7], B)]
-    tip = box([23.2, 1.2, 7.3], [28.8, 6.8, 8.7], B, rot={'angle': 45, 'axis': 'z', 'origin': [26.0, 4.0, 8.0]})
+    tip = box([23.2, 1.2, 7.45], [28.8, 6.8, 8.55], B, rot={'angle': 45, 'axis': 'z', 'origin': [26.0, 4.0, 8.0]})
     els.append(tip)
     for e in els:
         for f in ('north', 'south'):
             e['faces'][f]['uv'] = [0, 0, 16, 16] if f == 'south' else [16, 0, 0, 16]
     els.append(box([8.4, 0.6, 7.0], [9.6, 7.4, 9.0], '#i'))
-    for z, mirror in ((8.85, False), (7.15, True)):
+    for z, mirror in ((9.1, False), (6.9, True)):
         els.append(_sprite(14.0, 0.8, 20.4, 7.2, z, '#icon', mirror=mirror))
     return model({'b': NS + 'board', 'i': IRON, 'icon': BOARDS['bell']}, els, particle=NS + 'board')
 

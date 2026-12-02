@@ -118,6 +118,8 @@ public final class Isle {
         }
         skins.onSigned(cast::redress);
         Bukkit.getPluginManager().registerEvents(rules, plugin);
+        Bukkit.getPluginManager().registerEvents(ambient, plugin);
+        Bukkit.getPluginManager().registerEvents(new SignMend(plugin, world), plugin);
         // the isle is part of the network: a visitor travels by command and by the Journal like anywhere else;
         // somebody in the lessons stays until Captain Wim takes them over (the commands they type: IsleRules)
         try {
