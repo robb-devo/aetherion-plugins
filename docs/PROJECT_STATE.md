@@ -2107,7 +2107,9 @@ world gets one data pack for the music).
   direction. Before, they were put 18 blocks away, beyond the game's hearing range of 16 blocks, and nobody heard them.
   Since 2026-12-02 the shooting stars and the rising lanterns make no sound: their chimes at random pitches (one per
   star, about one a second for 26 s, and one for every sixth lantern) then reached the whole island too and sounded
-  like odd note-block music (Robb). `events.greeting: false` switches it off, `events.greeting-way` replaces the way when the island is rebuilt.
+  like odd note-block music (Robb). Since 2026-12-02 evening the rising lanterns are out of the sky's rotation (Robb:
+  with the ship and the dragon at once it was far too much); only the shooting stars come between the dragons, and
+  `/pit event lanterns` still starts the lanterns by hand. The lanterns on the ground stay. `events.greeting: false` switches it off, `events.greeting-way` replaces the way when the island is rebuilt.
 - **Arrival in order** (`HubArrival`): the resource pack first, then the language question (only for somebody who
   never answered it), then the welcome. Before, the welcome came two seconds after the join and the language menu half
   a second later, whatever the client was doing: a first-time player still had the pack's question or its loading

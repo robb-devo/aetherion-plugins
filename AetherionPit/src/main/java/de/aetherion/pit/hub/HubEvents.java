@@ -39,7 +39,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * round, and through a portal away again; and they must not collide"): the sky ship sails round the island the whole
  * time somebody is on the hub; every three to five minutes a ring of light opens far out in the sky, the dragon
  * comes out of it, winds round the middle of the island, dips over the plaza and flies into a second ring that
- * closes behind it; between them paper lanterns rise or shooting stars fall now and then. The dragon does its round
+ * closes behind it; between them shooting stars fall now and then (the rising paper lanterns left the rotation on
+ * 2026-12-02, Robb: with the ship and the dragon it was far too much; {@code /pit event lanterns} still starts them
+ * by hand). The dragon does its round
  * inside the ship's ring and crosses it only high above the ship ({@link #SHIP_GAP}; {@code /pit event check}
  * measures it, the log says it once after the first arrival). They never touch the paths and print nothing: a sound
  * from their direction is the only cue.
@@ -64,7 +66,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * <pre>
  * events:
  *   enabled: true
- *   gap-seconds: 150                  # between lanterns and stars
+ *   gap-seconds: 150                  # between two star showers
  *   dragon-seconds: [180, 300]        # between two dragons (optional, this is the default)
  *   centre: [-3.0, 66.0, -5.0]        # the middle of the island
  *   greeting: true                    # the dragon greets newcomers (optional, this is the default)
@@ -119,7 +121,7 @@ public final class HubEvents implements Listener {
     private final Set<Long> dragonTickets = new HashSet<>();
     /** the set {@link #hold} files a chunk ticket in: the ship's, the dragon's or that of the lanterns and stars */
     private Set<Long> into = tickets;
-    private static final String[] ORDER = {"stars", "lanterns"};
+    private static final String[] ORDER = {"stars"};
 
     public HubEvents(AetherionPit plugin) {
         this.plugin = plugin;
