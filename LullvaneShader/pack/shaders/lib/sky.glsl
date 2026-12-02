@@ -192,10 +192,20 @@ vec4 cloudPlane(vec3 dir, float altitude, float coverage, float thickness, Scene
     float d = saturate((n * 0.75 + n2 * 0.25 - (1.0 - coverage)) / thickness);
     if (d <= 0.0) return vec4(0.0);
     vec3 sd = lightDirWorld();
-    float light = saturate(fbm2(p + wind + sd.xz * 0.05, 3) - n * 0.6 + 0.6);
-    vec3 direct = directIrradiance(s) * 0.55;
-    vec3 amb = ambientSky(s) * 1.1;
-    vec3 col = amb * (0.7 + 0.3 * d) + direct * mix(0.35, 1.0, light) * (1.0 - d * 0.5);
+    /* the side of a cloud that faces the sun is where there is less cloud a little further toward the sun */
+    float lit = saturate(0.5 + (n - fbm2(p + wind + sd.xz * 0.07, 3)) * 3.0);
+    float thick = d * d * (3.0 - 2.0 * d);
+    vec3 direct = directIrradiance(s);
+    vec3 amb = ambientSky(s);
+    vec3 col;
+    if (dy > 0.0) {
+        /* seen from below: thick bellies grey, thin edges bright, silver linings around the sun */
+        float silver = pow(saturate(dot(dir, sd)), 6.0) * (1.0 - thick);
+        col = amb * mix(1.15, 0.75, thick) + direct * (0.22 + 0.48 * lit) * mix(1.0, 0.45, thick) + direct * silver * 0.8;
+    } else {
+        /* seen from above (the cloud sea): sunlit tops, the deeper the brighter */
+        col = amb * 0.9 + direct * (0.30 + 0.45 * lit) * mix(0.75, 1.0, thick);
+    }
     float fade = exp(-t * 0.00045) * smoothstep(0.0, 0.08, abs(dir.y));
     return vec4(col, d * fade);
 }
@@ -412,8 +422,8 @@ vec3 skyFullImpl(vec3 dir, Scene s, bool bodies, bool sun) {
     if (s.look == LOOK_NATURAL) sky += rainbowArc(dir, s);
     #if CLOUDS == 1
     if (s.look != LOOK_LASTSKY) {
-        float cov = mix(0.42, 0.78, max(rainStrength, s.rainSim)) + s.haze * 0.05;
-        vec4 cl = cloudPlane(dir, 320.0, cov, 0.35, s, 0.0028);
+        float cov = mix(0.46, 0.80, max(rainStrength, s.rainSim)) + s.haze * 0.05;
+        vec4 cl = cloudPlane(dir, 320.0, cov, 0.30, s, 0.0024);
         sky = mix(sky, cl.rgb, cl.a);
         /* a cloud sea far below the floating islands */
         vec4 sea = cloudPlane(dir, -40.0, 0.62, 0.45, s, 0.0035);

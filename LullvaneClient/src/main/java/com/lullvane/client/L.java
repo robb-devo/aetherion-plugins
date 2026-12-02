@@ -151,8 +151,8 @@ public final class L {
         put("shader.off.name", "Off", "Aus");
         put("shader.off.desc", "Plain Minecraft look and the most FPS.", "Normale Minecraft-Optik und die meisten FPS.");
         put("shader.al.name", "Lullvane Shader", "Lullvane Shader");
-        put("shader.al.desc", "Lullvane's own shader: coloured light from lamps and stained glass, fog in the harbour and the groves.",
-            "Lullvanes eigener Shader: farbiges Licht von Lampen und Buntglas, Nebel im Hafen und in den Hainen.");
+        put("shader.al.desc", "Lullvane's own shader: coloured light from lamps and stained glass, reflections, planets and shooting stars at night.",
+            "Lullvanes eigener Shader: farbiges Licht von Lampen und Buntglas, Spiegelungen, Planeten und Sternschnuppen bei Nacht.");
         put("shader.compl.name", "Complementary Reimagined", "Complementary Reimagined");
         put("shader.compl.desc", "A popular shader, as an alternative.", "Ein beliebter Shader als Alternative.");
         put("shader.missing", "Not installed", "Nicht installiert");

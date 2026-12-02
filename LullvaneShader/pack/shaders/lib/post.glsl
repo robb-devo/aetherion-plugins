@@ -9,9 +9,13 @@ float sceneExposure(Scene s) {
     #ifdef AE_NO_SUN
         float outdoor = 0.12;
     #else
-        float outdoor = mix(0.030 * NIGHT_BRIGHTNESS, 2.6, day) * mix(0.10, 1.0, pow(skyEye, 1.6)) * mix(1.0, 0.55, rainStrength);
-        /* a low sun gives less light: the eye opens up, so mornings and evenings stay bright and golden */
-        outdoor *= mix(1.0, mix(0.45, 1.0, smoothstep(0.05, 0.75, sunElevation())), day);
+        float e0 = sunElevation();
+        /* the twilight sky stays bright for a while after sunset: the eye follows it, not straight to night */
+        float skyL = max(mix(0.030 * NIGHT_BRIGHTNESS, 2.6, day), mix(0.030 * NIGHT_BRIGHTNESS, 0.35, smoothstep(-0.22, 0.0, e0)));
+        /* a sun that is up but low (mornings, afternoons) gives less light: the eye opens up a little so they stay
+           bright; right at sunrise and sunset the picture may get dark and golden */
+        skyL *= mix(1.0, mix(0.45, 1.0, smoothstep(0.05, 0.75, e0)), day * smoothstep(0.0, 0.15, e0));
+        float outdoor = skyL * mix(0.10, 1.0, pow(skyEye, 1.6)) * mix(1.0, 0.55, rainStrength);
     #endif
     #if AE_WORLD == 6
         outdoor = 0.05;

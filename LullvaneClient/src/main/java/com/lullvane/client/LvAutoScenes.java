@@ -179,9 +179,12 @@ public final class LvAutoScenes {
             new Scene("f_sunset_overview", 12700, false, 20.5, BY + 8, 0.5, 90f, 16f, 20),
             new Scene("g_night_sky", 18000, false, 7.5, BY + 6.5, 0.5, -102f, -25f, 20),
             new Scene("h_room_night", 18000, false, 4.5, BY + 1, 0.5, -90f, 12f, 45),
+            // high up to the south-west at midnight: the night band, stars and the moon's halo
+            new Scene("k_night_band", 18000, false, 0.5, BY + 6, 0.5, 36f, -58f, 20),
             new Scene("i_rain_noon", 6000, true, 0.5, BY + 9, 24.5, 180f, 22f, 90),
-            // straight after the long rain: morning sun in the east, the bow in the west
-            new Scene("j_rainbow_morning", 1300, false, 10.5, BY + 1.6, 0.5, 90f, -8f, 20));
+            // straight after the long rain: morning sun in the east, the bow in the west (from the west end of the
+            // platform, between the pool and the tree, so nothing stands in front of the low sky)
+            new Scene("j_rainbow_morning", 1300, false, -8.5, BY + 1.6, 5.5, 90f, -8f, 20));
 
         for (String pack : PACKS) {
             String p = pack.trim();
