@@ -64,7 +64,9 @@ final class HudSlots {
      * Notes under the radar (Core {@link HudNotes}): a step done, something new. Each is a title plate (its mark and
      * the bold title in the note's colour) with a body plate under it (up to three lines, each row on its own line),
      * as wide as each other. It comes in with one pulse (bright, softer, its own colour), a strip under it runs down
-     * while it stays, and it dims before it goes. Newest first, above the cards. Returns where the cards start.
+     * while it stays, and it dims before it goes. Newest first, above the cards, never past {@link #CARD_FLOOR}: the
+     * newest is always drawn (its body cut to the lines left, at least its title), an older one only whole; one that
+     * does not fit waits in Core's line with its whole time ({@link HudNotes#room}). Returns where the cards start.
      */
     static int notes(HudPen pen, Player player, int state, int top, long tick) {
         List<HudNotes.Note> notes;
@@ -74,7 +76,9 @@ final class HudSlots {
             return top;
         }
         int y = top;
+        int drawn = 0;
         for (HudNotes.Note note : notes) {
+            int room = CARD_FLOOR - y;
             long age = tick - note.born();
             boolean fading = note.until() - tick < NOTE_FADE;
             int accent = noteAccent(note.accent());
@@ -82,24 +86,42 @@ final class HudSlots {
                     : age < 4 ? PanelPalette.FOCUS_HOT : age < 8 ? PanelPalette.ST_PERFECT : accent;
             BarChrome.Icon icon = note.icon();
             int iconW = icon == null ? 0 : icon.size() + 3;
-            List<List<HudText.Run>> head = HudText.balanced(tinted(HudText.runs(note.title()), glow, true),
-                    NOTE_TEXT - iconW, 2);
-            List<List<HudText.Run>> body = noteBody(note.rows(), fading);
+            List<HudText.Run> title = tinted(HudText.runs(note.title()), glow, true);
+            List<List<HudText.Run>> head = HudText.balanced(title, NOTE_TEXT - iconW, 2);
+            int hn = Math.max(1, Math.min(2, head.size()));
+            List<List<HudText.Run>> body = noteBody(note.rows(), fading, CARD_LINES);
+            int bn = Math.min(CARD_LINES, body.size());
+            if (HudPen.CARD_H[hn - 1] + (bn == 0 ? 0 : 1 + HudPen.CARD_H[bn - 1]) > room) {
+                if (drawn > 0) {
+                    break; // an older note only whole: it waits for room
+                }
+                if (HudPen.CARD_H[hn - 1] > room) {
+                    head = HudText.balanced(title, NOTE_TEXT - iconW, 1);
+                    hn = 1;
+                }
+                if (HudPen.CARD_H[0] > room) {
+                    break;
+                }
+                int fit = 0;
+                for (int k = CARD_LINES; k >= 1; k--) {
+                    if (HudPen.CARD_H[hn - 1] + 1 + HudPen.CARD_H[k - 1] <= room) {
+                        fit = k;
+                        break;
+                    }
+                }
+                body = fit == 0 ? List.of() : noteBody(note.rows(), fading, fit);
+                bn = Math.min(fit, body.size());
+            }
+            int hh = HudPen.CARD_H[hn - 1];
+            int bh = bn == 0 ? 0 : HudPen.CARD_H[bn - 1];
             int textW = 0;
             for (List<HudText.Run> line : head) {
                 textW = Math.max(textW, iconW + HudText.width(line));
             }
-            for (List<HudText.Run> line : body) {
-                textW = Math.max(textW, HudText.width(line));
+            for (int i = 0; i < bn; i++) {
+                textW = Math.max(textW, HudText.width(body.get(i)));
             }
             int width = 6 + textW + 5;
-            int hn = Math.max(1, Math.min(2, head.size()));
-            int bn = Math.min(CARD_LINES, body.size());
-            int hh = HudPen.CARD_H[hn - 1];
-            int bh = bn == 0 ? 0 : HudPen.CARD_H[bn - 1];
-            if (y + hh + (bn == 0 ? 0 : 1 + bh) > CARD_FLOOR) {
-                break;
-            }
             int x0 = HudPen.RADAR_W - width;
             pen.at(x0).card(hn, width, PanelPalette.card(state, y, PanelPalette.WHITE));
             pen.at(x0 + 2).accent(hn, PanelPalette.card(state, y + 2, glow));
@@ -125,15 +147,23 @@ final class HudSlots {
                 pen.at(x0 + 2).fill(HudPen.Fill.XP, px, PanelPalette.card(state, last + lastH - 4, glow));
             }
             y = last + lastH + CARD_GAP;
+            drawn++;
+        }
+        try {
+            // room for one more whole note (two-line title, three-line body) under these?
+            HudNotes.room(player, drawn, CARD_FLOOR - y >= HudPen.CARD_H[1] + 1 + HudPen.CARD_H[CARD_LINES - 1]);
+        } catch (LinkageError ignored) {
+            // an older Core: it shows every note it has
         }
         return y;
     }
 
     /**
-     * A note's rows, each starting its own line (evened out when it wraps). More than three lines: without the last
-     * row ("Next: ...", the bar at the top says that too), then all of it flowed together, cut on an ellipsis.
+     * A note's rows in at most {@code max} lines: each row on its own line (evened out when it wraps); if that takes
+     * too many, all of them flowed together; then without the last row ("Next: ...", the bar at the top says that
+     * too), stacked or flowed; and last all of it flowed and cut on an ellipsis.
      */
-    private static List<List<HudText.Run>> noteBody(List<Component> rows, boolean fading) {
+    private static List<List<HudText.Run>> noteBody(List<Component> rows, boolean fading, int max) {
         List<List<HudText.Run>> parts = new ArrayList<>();
         for (Component row : rows) {
             List<HudText.Run> runs = HudText.runs(row);
@@ -141,14 +171,33 @@ final class HudSlots {
                 parts.add(fading ? tinted(runs, PanelPalette.DIM, null) : runs);
             }
         }
-        List<List<HudText.Run>> out = stacked(parts, parts.size());
-        if (out.size() <= CARD_LINES || parts.size() < 2) {
-            return out.size() <= CARD_LINES ? out : flowed(parts);
+        if (parts.isEmpty() || max <= 0) {
+            return List.of();
         }
-        List<List<HudText.Run>> shorter = stacked(parts, parts.size() - 1);
-        return shorter.size() <= CARD_LINES ? shorter : flowed(parts.subList(0, parts.size() - 1));
+        List<List<HudText.Run>> out = stacked(parts, parts.size());
+        if (out.size() <= max) {
+            return out;
+        }
+        out = flowed(parts, Integer.MAX_VALUE);
+        if (out.size() <= max) {
+            return out;
+        }
+        if (parts.size() >= 2) {
+            List<List<HudText.Run>> fewer = parts.subList(0, parts.size() - 1);
+            out = stacked(fewer, fewer.size());
+            if (out.size() <= max) {
+                return out;
+            }
+            out = flowed(fewer, Integer.MAX_VALUE);
+            if (out.size() <= max) {
+                return out;
+            }
+            return flowed(fewer, max);
+        }
+        return flowed(parts, max);
     }
 
+    /** The first {@code keep} parts, each from its own line (a part longer than three lines is cut). */
     private static List<List<HudText.Run>> stacked(List<List<HudText.Run>> parts, int keep) {
         List<List<HudText.Run>> out = new ArrayList<>();
         for (int i = 0; i < keep; i++) {
@@ -157,7 +206,8 @@ final class HudSlots {
         return out;
     }
 
-    private static List<List<HudText.Run>> flowed(List<List<HudText.Run>> parts) {
+    /** All parts as one text in at most {@code max} lines (cut on an ellipsis beyond that). */
+    private static List<List<HudText.Run>> flowed(List<List<HudText.Run>> parts, int max) {
         List<HudText.Run> all = new ArrayList<>();
         for (List<HudText.Run> part : parts) {
             if (!all.isEmpty()) {
@@ -165,7 +215,7 @@ final class HudSlots {
             }
             all.addAll(part);
         }
-        return all.isEmpty() ? List.of() : HudText.balanced(all, NOTE_TEXT, CARD_LINES);
+        return all.isEmpty() ? List.of() : HudText.balanced(all, NOTE_TEXT, max);
     }
 
     private static List<HudText.Run> tinted(List<HudText.Run> runs, int tint, Boolean bold) {

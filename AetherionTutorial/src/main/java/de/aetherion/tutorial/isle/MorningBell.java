@@ -33,7 +33,9 @@ import org.joml.Vector3f;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -87,11 +89,13 @@ final class MorningBell implements Listener {
     private Interaction rope;
     /** Ticks since the last pull, or -1 while the bell hangs still. */
     private int swing = -1;
-    /** The ringer whose sunrise plays the tolls (they get none from the bell), or null. */
-    private UUID quiet;
+    /** The ringers whose sunrise plays the tolls (they get none from the bell) while this swing lasts. */
+    private final Set<UUID> quiet = new HashSet<>();
     private int age;
     private boolean swaying;
     private boolean swayOut;
+    /** The outlined bell is tilted by the sway (the plain one never sways). */
+    private boolean tilted;
 
     MorningBell(TutorialPlugin plugin, Isle isle) {
         this.plugin = plugin;
@@ -215,14 +219,19 @@ final class MorningBell implements Listener {
         swaying = anyone;
     }
 
-    /** A bell that waits sways a little; one nobody waits for comes to rest. */
+    /**
+     * A bell that waits sways a little, only the outlined one (only who still has to ring it sees it move); one
+     * nobody waits for comes to rest.
+     */
     private void sway() {
         if (swaying) {
             swayOut = !swayOut;
-            pose(swayOut ? SWAY_ANGLE : -SWAY_ANGLE, SWAY);
-        } else if (swayOut) {
+            tilted = true;
+            pose(swayOut ? SWAY_ANGLE : -SWAY_ANGLE, SWAY, false);
+        } else if (tilted) {
             swayOut = false;
-            pose(0f, SWAY);
+            tilted = false;
+            pose(0f, SWAY, false);
         }
     }
 
@@ -240,17 +249,18 @@ final class MorningBell implements Listener {
         float angle = (float) (SWING * fade * Math.cos(2.0 * Math.PI * t / PERIOD));
         if (fade < 0.04) {
             swing = -1;
-            quiet = null;
+            quiet.clear();
             swayOut = false;
-            pose(0f, 10);
+            tilted = false;
+            pose(0f, 10, true);
             return;
         }
-        pose(angle, t == 0 ? 4 : STEP);
+        pose(angle, t == 0 ? 4 : STEP, true);
     }
 
     private void toll(float pitch) {
         for (Player player : isle.world().getPlayers()) {
-            if (player.getUniqueId().equals(quiet) || player.getLocation().distanceSquared(at) > 48.0 * 48.0) {
+            if (quiet.contains(player.getUniqueId()) || player.getLocation().distanceSquared(at) > 48.0 * 48.0) {
                 continue;
             }
             player.playSound(at, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 1.8f, pitch);
@@ -265,8 +275,14 @@ final class MorningBell implements Listener {
         boolean waiting = isle.director().waitsForBell(player);
         // a newcomer's pull always starts the swing (their sunrise tolls with it); anybody else only once it is still
         if (swing < 0 || swing > PERIOD * TOLLS || waiting) {
+            if (swing < 0 || swing > PERIOD * TOLLS) {
+                quiet.clear();
+            }
             swing = 0;
-            quiet = waiting ? player.getUniqueId() : null;
+            if (waiting) {
+                // an earlier ringer's sunrise still tolls for them: they stay quiet too
+                quiet.add(player.getUniqueId());
+            }
         }
         isle.director().onBell(player);
     }
@@ -324,6 +340,8 @@ final class MorningBell implements Listener {
             remove();
             return false;
         }
+        tilted = false;
+        swayOut = false;
         marks();
         return true;
     }
@@ -368,8 +386,9 @@ final class MorningBell implements Listener {
         return new Transformation(translation, new Quaternionf(face).mul(turn), new Vector3f(scale, scale, scale), flip);
     }
 
-    private void pose(float angle, int ticks) {
-        for (ItemDisplay d : new ItemDisplay[] {plain, lit}) {
+    /** Turns the bell on its hinge: both displays, or only the outlined one ({@code both} false: the sway). */
+    private void pose(float angle, int ticks, boolean both) {
+        for (ItemDisplay d : both ? new ItemDisplay[] {plain, lit} : new ItemDisplay[] {lit}) {
             if (d != null && d.isValid()) {
                 d.setInterpolationDelay(0);
                 d.setInterpolationDuration(ticks);

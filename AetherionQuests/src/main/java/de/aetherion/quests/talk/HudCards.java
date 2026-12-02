@@ -420,18 +420,13 @@ public final class HudCards implements Listener {
                 ? de.aetherion.core.api.BarChrome.Icon.QUEST_READY : de.aetherion.core.api.BarChrome.Icon.STAR;
         // a little longer than the old card: it waits in the corner, it does not stand in the way
         int ticks = toastHold + 26 + 16 * Math.max(0, rows.size() - 1);
-        boolean shown;
+        // its chime plays from Core once the note is on screen (it may wait its turn)
         try {
-            shown = de.aetherion.core.api.HudNotes.show(player, icon,
+            return de.aetherion.core.api.HudNotes.show(player, icon,
                     legacy.deserialize(c.title() == null ? "" : c.title()), c.accent(), rows, ticks);
         } catch (LinkageError ex) {
             return false;
         }
-        if (shown) {
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.MASTER, 0.45f, 1.55f);
-            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.MASTER, 0.5f, 1.3f);
-        }
-        return shown;
     }
 
     /** Stay mode: the card's last line says how it goes away. */

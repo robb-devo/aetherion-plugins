@@ -4,12 +4,17 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,12 +30,19 @@ import java.util.concurrent.ConcurrentHashMap;
  * pulse of light, a strip under it runs down while it stays, and it dims before it goes. The bar at the top stays the
  * one lasting display of what to do; big moments (dialogs, quest done, a fight) stay in the middle.
  *
+ * <p>Up to {@link #MAX} are up at once, fewer when the room under the compass is short (a place plate, the forage
+ * weather chip: the painter says how many it could draw, {@link #room}). The others wait their turn in order and get
+ * their whole time from the moment they show, as the old toast queue did: nothing is lost unseen. A soft chime
+ * plays when a note is first on screen, not when it is handed in.
+ *
  * <p>Without the pack-drawn HUD ({@link HudCanvas#draws} false) {@link #show} returns false: then say it the old way.
  */
 public final class HudNotes {
 
-    /** At most this many at once; a new one pushes the oldest out. */
+    /** At most this many at once. */
     public static final int MAX = 2;
+    /** At most this many waiting; a new one beyond that drops the oldest waiting one. */
+    public static final int WAITING = 4;
 
     /** One note as the HUD draws it. {@code icon} may be null; {@code rows} are body lines (colours inside). */
     public record Note(BarChrome.Icon icon, Component title, TextColor accent, List<Component> rows, long born,
@@ -43,60 +55,141 @@ public final class HudNotes {
         }
     }
 
-    private static final Map<UUID, Deque<Note>> NOTES = new ConcurrentHashMap<>();
+    /** A note's content and length; its clock starts when it shows. */
+    private record Waiting(BarChrome.Icon icon, Component title, TextColor accent, List<Component> rows, int ticks) {
+
+        Note start(long now) {
+            return new Note(icon, title, accent, rows, now, now + ticks);
+        }
+
+        static Waiting of(Note note) {
+            return new Waiting(note.icon(), note.title(), note.accent(), note.rows(),
+                    (int) Math.max(20L, note.until() - note.born()));
+        }
+    }
+
+    /**
+     * One player's notes: the ones up (newest first), the ones waiting (oldest first), the room last painted and the
+     * notes already heard (their chime played once they were drawn).
+     */
+    private static final class Line {
+        final Deque<Note> up = new ArrayDeque<>();
+        final Deque<Waiting> waiting = new ArrayDeque<>();
+        final Set<Note> heard = Collections.newSetFromMap(new IdentityHashMap<>());
+        int room = MAX;
+    }
+
+    private static final Map<UUID, Line> NOTES = new ConcurrentHashMap<>();
 
     private HudNotes() {
     }
 
     /**
-     * Shows a note under the compass for {@code ticks}. False when the HUD cannot draw it for this player (classic
-     * HUD, pack off): nothing was shown, say it the old way.
+     * Shows a note under the compass for {@code ticks} (from the moment it is on screen). False when the HUD cannot
+     * draw it for this player (classic HUD, pack off): nothing was shown, say it the old way.
      */
     public static boolean show(Player player, BarChrome.Icon icon, Component title, TextColor accent,
                                List<Component> rows, int ticks) {
         if (player == null || title == null || !HudCanvas.draws(player)) {
             return false;
         }
-        long now = Bukkit.getCurrentTick();
-        Note note = new Note(icon, title, accent, rows == null ? List.of() : List.copyOf(rows), now,
-                now + Math.max(20, ticks));
-        Deque<Note> list = NOTES.computeIfAbsent(player.getUniqueId(), id -> new ArrayDeque<>());
-        synchronized (list) {
-            list.addFirst(note);
-            while (list.size() > MAX) {
-                list.removeLast();
+        Waiting note = new Waiting(icon, title, accent, rows == null ? List.of() : List.copyOf(rows),
+                Math.max(20, ticks));
+        Line line = NOTES.computeIfAbsent(player.getUniqueId(), id -> new Line());
+        synchronized (line) {
+            line.waiting.addLast(note);
+            while (line.waiting.size() > WAITING) {
+                line.waiting.removeFirst();
             }
+            settle(line, Bukkit.getCurrentTick());
         }
         HudCanvas.repaint(player);
         return true;
     }
 
-    /** The notes still up for this player, newest first. */
+    /** The notes up for this player, newest first (the painter draws what fits, then tells {@link #room}). */
     public static List<Note> live(Player player) {
-        Deque<Note> list = player == null ? null : NOTES.get(player.getUniqueId());
-        if (list == null) {
+        Line line = player == null ? null : NOTES.get(player.getUniqueId());
+        if (line == null) {
             return List.of();
         }
-        long now = Bukkit.getCurrentTick();
-        synchronized (list) {
-            list.removeIf(n -> n.until() <= now);
-            if (list.isEmpty()) {
-                NOTES.remove(player.getUniqueId(), list);
+        synchronized (line) {
+            settle(line, Bukkit.getCurrentTick());
+            if (line.up.isEmpty() && line.waiting.isEmpty()) {
+                NOTES.remove(player.getUniqueId(), line);
                 return List.of();
             }
-            return new ArrayList<>(list);
+            return new ArrayList<>(line.up);
         }
     }
 
-    /** True while this player has a note up. */
+    /**
+     * What the painter could draw of the notes {@link #live} gave it: the newest {@code drawn} (it always makes room
+     * for the newest), and whether a whole note more would fit under them ({@code more}). The older ones it had to
+     * leave out go back to the head of the waiting line with their whole time; a waiting one comes up only when
+     * there is room for it.
+     */
+    public static void room(Player player, int drawn, boolean more) {
+        Line line = player == null ? null : NOTES.get(player.getUniqueId());
+        if (line == null) {
+            return;
+        }
+        boolean changed = false;
+        int chimes = 0;
+        synchronized (line) {
+            int keep = Math.max(1, drawn);
+            while (line.up.size() > keep) {
+                Note left = line.up.removeLast();
+                line.heard.remove(left);
+                line.waiting.addFirst(Waiting.of(left));
+                changed = true;
+            }
+            line.room = Math.min(MAX, more ? keep + 1 : keep);
+            changed |= !line.waiting.isEmpty() && line.up.size() < line.room;
+            int i = 0;
+            for (Note note : line.up) {
+                if (i++ >= drawn) {
+                    break;
+                }
+                if (line.heard.add(note)) {
+                    chimes++;
+                }
+            }
+        }
+        if (chimes > 0) {
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.MASTER, 0.45f, 1.55f);
+            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.MASTER, 0.5f, 1.3f);
+        }
+        if (changed) {
+            HudCanvas.repaint(player);
+        }
+    }
+
+    /** True while this player has a note up or waiting. */
     public static boolean any(Player player) {
-        return !live(player).isEmpty();
+        Line line = player == null ? null : NOTES.get(player.getUniqueId());
+        if (line == null) {
+            return false;
+        }
+        synchronized (line) {
+            settle(line, Bukkit.getCurrentTick());
+            return !line.up.isEmpty() || !line.waiting.isEmpty();
+        }
     }
 
     /** The player left: nothing of theirs stays. */
     public static void forget(UUID playerId) {
         if (playerId != null) {
             NOTES.remove(playerId);
+        }
+    }
+
+    /** Drops the notes whose time is up and brings waiting ones up while there is room. Holds the line's lock. */
+    private static void settle(Line line, long now) {
+        line.up.removeIf(n -> n.until() <= now);
+        line.heard.removeIf(n -> n.until() <= now);
+        while (line.up.size() < line.room && !line.waiting.isEmpty()) {
+            line.up.addFirst(line.waiting.removeFirst().start(now));
         }
     }
 }
