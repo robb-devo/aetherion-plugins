@@ -277,7 +277,8 @@ public final class LvAutoShots {
             throw new IllegalStateException("no Complementary installed");
         }
         Path options = LvShaders.optionsFile(file);
-        Path kept = options.resolveSibling(options.getFileName() + ".kept");
+        // a name that is no Complementary file (anything starting with its name would count as an installed pack)
+        Path kept = options.resolveSibling("lvshots-kept-options");
         List<String> wrong = new ArrayList<>();
         try {
             if (Files.exists(options)) {
