@@ -15,7 +15,7 @@ Until 1.x this pack was called *AetherionLight*. The Lullvane client mod finds b
 - **Temporal anti-aliasing** (default; FXAA in Perf): smooth edges and foliage, quiet soft shadows, with sharpening.
 - **Own sky effects**: lens flare (glare, streak and coloured ghosts toward the sun or a bright moon, hidden by blocks), shooting stars on clear nights, a rainbow after real rain while the sun is low (in front of the clouds; from the islands it reaches down over the cloud sea), a 22° halo around the moon on some clear nights and in cold biomes, a stronger night nebula, more and crisper stars. All switchable, with strength sliders.
 - **Runs on Mesa and macOS drivers**: the block outline now uses Iris' core-profile path; 1.x failed to load there.
-- **Sturdier on real graphics cards**: maths whose result the GLSL spec leaves to the driver is rewritten (13 reversed `smoothstep` edges, normalising a vector that can be zero), and a NaN or infinite pixel from any pass is caught before the anti-aliasing history and the bloom could spread it.
+- **Sturdier on real graphics cards**: maths whose result the GLSL spec leaves to the driver is rewritten (13 reversed `smoothstep` edges, normalising a vector that can be zero, `pow` of a value that rounding can push below zero), and a NaN or infinite pixel from any pass is caught before the anti-aliasing history and the bloom could spread it.
 
 ---
 

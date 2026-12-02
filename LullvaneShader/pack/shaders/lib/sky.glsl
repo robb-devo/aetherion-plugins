@@ -39,7 +39,7 @@ vec3 skyGradient(vec3 dir, Scene s) {
     #if AE_WORLD == 1
         return toLinear(fogColor) * 0.6;
     #elif AE_WORLD == 2
-        return vec3(0.012, 0.006, 0.020) + vec3(0.04, 0.02, 0.06) * pow(1.0 - abs(dir.y), 4.0);
+        return vec3(0.012, 0.006, 0.020) + vec3(0.04, 0.02, 0.06) * pow(saturate(1.0 - abs(dir.y)), 4.0);
     #else
     vec3 sd = sunDirWorld();
     float e = sd.y;

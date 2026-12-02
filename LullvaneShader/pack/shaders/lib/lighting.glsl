@@ -8,6 +8,7 @@ const vec3 torchWarm = vec3(1.0, 0.60, 0.30);
 float lmBlockCurve(float b) {
     /* vanilla-shaped, but falling off faster: pools of light around lamps with darker corners between them,
        and LIGHT floods and corridor lamps still don't turn into nukes */
+    b = max(b, 0.0);   /* interpolation can round a lightmap near 0 just below zero; pow() of that is undefined */
     return pow(b, 3.2) * 0.92 + pow(b, 12.0) * 0.30;
 }
 float lmSkyCurve(float s) { return s * s * (3.0 - 2.0 * s) * s; }
