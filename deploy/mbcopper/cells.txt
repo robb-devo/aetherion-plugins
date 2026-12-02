@@ -1,0 +1,10 @@
+# x y z before-this-round after-this-round (the Morningbell quarry on mmo-t, world morningbell): the east end of the north face, under the crane, becomes a copper seam two high
+-24 72 -28 minecraft:coal_ore minecraft:copper_ore
+-23 72 -28 minecraft:coal_ore minecraft:copper_ore
+-22 72 -28 minecraft:coal_ore minecraft:copper_ore
+-21 72 -29 minecraft:stone minecraft:copper_ore
+-19 72 -29 minecraft:stone minecraft:copper_ore
+-24 71 -28 minecraft:coal_ore minecraft:copper_ore
+-23 71 -28 minecraft:coal_ore minecraft:copper_ore
+-22 71 -28 minecraft:coal_ore minecraft:copper_ore
+-21 71 -29 minecraft:coal_ore minecraft:copper_ore
