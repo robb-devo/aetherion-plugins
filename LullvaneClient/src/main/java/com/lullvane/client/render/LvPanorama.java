@@ -139,9 +139,11 @@ public final class LvPanorama {
         }
         Minecraft mc = Minecraft.getInstance();
         long now = Util.getMillis();
-        // still on Minecraft's first-start accessibility screen, like vanilla: it comes before anyone could turn the
-        // panorama speed down
-        if (lastFrame >= 0L && !(mc.screen instanceof AccessibilityOnboardingScreen)) {
+        // still on Minecraft's first-start accessibility screen, like vanilla, and on the loading screen before it: both
+        // come before anyone could turn the panorama speed down
+        boolean still = mc.screen instanceof AccessibilityOnboardingScreen
+            || (mc.options.onboardAccessibility && !mc.isGameLoadFinished());
+        if (lastFrame >= 0L && !still) {
             float dt = Math.min(100L, Math.max(0L, now - lastFrame)) / 1000f;
             double speed = mc.options.panoramaSpeed().get();
             spin = (float) ((spin + dt * SPIN_PER_SECOND * speed) % 360.0);

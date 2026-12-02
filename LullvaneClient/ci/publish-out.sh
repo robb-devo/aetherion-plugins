@@ -34,6 +34,9 @@ git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bo
 URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 clean() { echo "$1" | tr '\n' ' ' | sed "s/${GITHUB_TOKEN}/***/g" | cut -c1-900; }
 REFUSED='rejected|refus|denied|forbidden|hidden|protected|not allowed'
+# server-side failures GitHub also reports as "[remote rejected]": worth another try, never a reason for a branch
+TRANSIENT='internal server error|unpacker error|unpack failed|failed to update ref|cannot lock ref|timed out|timeout'
+refused() { echo "$1" | grep -qiE "$REFUSED" && ! echo "$1" | grep -qiE "$TRANSIENT"; }
 OK=0
 for TRY in 1 2 3; do
   if ERR=$(git push -f "$URL" "HEAD:$REF" 2>&1); then
@@ -41,15 +44,15 @@ for TRY in 1 2 3; do
     break
   fi
   # a refusal of the ref itself will not change on a retry; a network or server error may
-  echo "$ERR" | grep -qiE "$REFUSED" && break
+  refused "$ERR" && break
   [ "$TRY" -lt 3 ] && sleep $((TRY * 15))
 done
 if [ "$OK" -ne 1 ]; then
-  if ! echo "$ERR" | grep -qiE "$REFUSED"; then
+  if ! refused "$ERR"; then
     echo "::error title=push $REF::$(clean "$ERR")"
     exit 1
   fi
-  echo "::warning title=push $REF refused, using a branch::$(clean "$ERR")"
+  echo "::warning title=push $REF refused - using a branch::$(clean "$ERR")"
   REF="refs/heads/ci/lv-out/${GITHUB_SHA:0:12}"
   if ! ERR=$(git push -f "$URL" "HEAD:$REF" 2>&1); then
     echo "::error title=push $REF::$(clean "$ERR")"

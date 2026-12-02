@@ -34,8 +34,8 @@ public abstract class LvScreen extends Screen {
     protected float time;
     private long lastNanos = -1L;
     private int focus = -1;
-    /** The focused widget is handling a key: a rebuild it starts keeps the focus on the same control. */
-    private boolean keepFocus;
+    /** A mouse click is being handled: a rebuild it starts does not bring back the keyboard focus. */
+    private boolean mouseAction;
     @Nullable
     private LvWidget pressed;
     // scrolling area, physical pixels
@@ -54,12 +54,13 @@ public abstract class LvScreen extends Screen {
 
     @Override
     protected final void init() {
-        // A control used with the keyboard that rebuilds the screen (a tab, a shader row, the language switch) keeps the
-        // focus, so the next key goes on from there and the narrator speaks its new state. Found again by its type and
-        // its place among the focusable widgets of that type: build() creates the widgets in the same order.
+        // Keyboard focus survives a rebuild (a tab, a shader row or the language switch used with the keyboard, a resize,
+        // the reload after a language change), so the next key goes on from there and the narrator speaks the new
+        // state. The control is found again by its type and its place among the focusable widgets of that type:
+        // build() creates the widgets in the same order. A click clears the focus, so it does not come back then.
         Class<?> keepType = null;
         int keepNth = 0;
-        if (keepFocus && focus >= 0) {
+        if (focus >= 0 && !mouseAction) {
             List<LvWidget> before = focusables();
             if (focus < before.size()) {
                 keepType = before.get(focus).getClass();
@@ -293,7 +294,14 @@ public abstract class LvScreen extends Screen {
             if (scrolled.containsKey(w) && !inClip(mx, my)) {
                 continue;
             }
-            if (w.mouseClicked(mx, my, button)) {
+            boolean hit;
+            mouseAction = true;
+            try {
+                hit = w.mouseClicked(mx, my, button);
+            } finally {
+                mouseAction = false;
+            }
+            if (hit) {
                 pressed = w;
                 setFocusTo(-1);
                 return true;
@@ -376,19 +384,10 @@ public abstract class LvScreen extends Screen {
         }
         if (focus >= 0) {
             List<LvWidget> list = focusables();
-            if (focus < list.size()) {
-                boolean used;
-                keepFocus = true;
-                try {
-                    used = list.get(focus).keyPressed(key);
-                } finally {
-                    keepFocus = false;
-                }
-                if (used) {
-                    return true;
-                }
+            if (focus < list.size() && list.get(focus).keyPressed(key)) {
+                return true;
             }
-            int n = focusables().size();
+            int n = focusables().size(); // the key may have rebuilt the screen
             if (n > 0 && key == GLFW.GLFW_KEY_DOWN) {
                 setFocusTo(Math.floorMod(focus + 1, n));
                 return true;
