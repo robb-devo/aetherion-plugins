@@ -79,7 +79,16 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-02 20:24 CET)
+## Live plugin builds (sha256 prefix, 2026-12-02 22:54 CET)
+
+**Denser ground arrows and a hub sky without lanterns, 2026-12-02 22:41-22:54 CET (`main` `a7eeffbb`, PR #240 +
+#241):** Pit `a9377cf2` on the hub (was `02032320`: the rising lanterns out of the sky's rotation), then Core
+`45e43203` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (was `502a20bb`) and on the hub (was `fe58197b`): ground arrows
+every 1.8 blocks, eight ahead, and with it the tilt on stairs on the hub too. **All seven servers run the same Core
+again.** Every server empty for a minute first; boots clean (no stack at `de.aetherion`; known Essentials line on
+mmo-r, mmo-d, mmo-c, FancyNpcs' farm-island lines on mmo-r, one vanilla "POI data mismatch" on mmo-d). Rollback
+`staging/hubnolant-20261202-2240/rollback.sh --hub`, `staging/arrows2-20261202-2243/rollback.sh <alias>` (scripts:
+branches `claude/hub-nolanterns-deploy`, `claude/arrows-denser-deploy`).
 
 **The first minutes on MMO-R, 2026-12-02 20:17-20:24 CET (`main` `7f00d643`, PR #234, section "The first minutes on
 MMO-R: arrival, Temper, camels, casino, quest offer"):** served pack `4adef661` (sha1, was `c143a0f2`: 56 new files,
