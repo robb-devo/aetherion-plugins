@@ -58,7 +58,7 @@ public class AnimalZoneService implements Runnable {
         MIX.put(EntityType.FOX, 3);
         MIX.put(EntityType.TURTLE, 2);
         MIX.put(EntityType.POLAR_BEAR, 1);
-        MIX.put(EntityType.CAMEL, 1);
+        // no camels (2026-12-02, Robb: "Kamele komplett raus")
     }
 
     private final JavaPlugin plugin;
