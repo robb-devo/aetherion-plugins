@@ -241,6 +241,27 @@ public class AetherionItems extends JavaPlugin {
         getCommand("aetherionitems").setExecutor(new AetherionCommand(customItem));
         if (getCommand("devmenu") != null) {
             getCommand("devmenu").setExecutor((sender, command, label, args) -> {
+                // Console / rcon only: "devmenu wipe <name|uuid>" = the DEV menu's Full Player Wipe, without the menu.
+                if (!(sender instanceof Player) && args.length == 2 && args[0].equalsIgnoreCase("wipe")) {
+                    org.bukkit.OfflinePlayer who = getServer().getPlayerExact(args[1]);
+                    if (who == null) {
+                        who = getServer().getOfflinePlayerIfCached(args[1]);
+                    }
+                    java.util.UUID id = who != null ? who.getUniqueId() : null;
+                    if (id == null) {
+                        try {
+                            id = java.util.UUID.fromString(args[1]);
+                        } catch (IllegalArgumentException notUuid) {
+                            sender.sendMessage("Wipe: " + args[1] + " never joined this server. Give the UUID instead.");
+                            return true;
+                        }
+                    }
+                    de.aetherion.items.menu.dev.PlayerWipeService.Result done =
+                            de.aetherion.items.menu.dev.PlayerWipeService.wipe(this, id, null);
+                    sender.sendMessage("Wiped " + done.name() + " (" + id + ")" + (done.kicked() ? ", kicked" : "")
+                            + ": " + String.join(", ", done.cleared()));
+                    return true;
+                }
                 if (sender instanceof Player player) {
                     if (devMenu == null || !de.aetherion.items.menu.dev.DevMenu.canUse(player)) {
                         sender.sendMessage("§cDEV only.");
