@@ -6,6 +6,7 @@ import de.aetherion.guilds.logistics.LogisticsService;
 import de.aetherion.guilds.logistics.Res;
 import de.aetherion.guilds.menu.BiomeSelectMenu;
 import de.aetherion.guilds.menu.IslandMenu;
+import de.aetherion.guilds.menu.MenuKit;
 import de.aetherion.guilds.model.PersonalIsland;
 import de.aetherion.guilds.service.PersonalIslandService;
 import de.aetherion.guilds.util.AetherionItemsAccess;
@@ -117,7 +118,9 @@ public final class IslandCommand implements CommandExecutor, TabCompleter {
                 if (needIsland(player, host)) {
                     // on your island: the Build Tool straight into your hand (F shows every part); elsewhere the picker
                     if (host.equals(highlight.hosts().at(player.getLocation()))) {
-                        highlight.placement().openTool(player, host, null);
+                        // with the Belt while Corin waits for the owner's own switch (else the part it would suggest)
+                        highlight.placement().openTool(player, host, MenuKit.toolLesson(player, host)
+                                ? de.aetherion.guilds.structure.PlacementService.Part.BELT : null);
                     } else {
                         highlight.buildMenu().open(player, host);
                     }

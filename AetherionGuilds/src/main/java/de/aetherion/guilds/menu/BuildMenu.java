@@ -1,7 +1,6 @@
 package de.aetherion.guilds.menu;
 
 import de.aetherion.core.api.ChromePage;
-import de.aetherion.guilds.island.FactoryGoals;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandHost;
 import de.aetherion.guilds.island.LandService;
@@ -49,7 +48,6 @@ public final class BuildMenu implements MenuKit.Menu {
     private StorageMenu storage;
     private MachineMenu machine;
     private ProductionMenu production;
-    private FactoryGoals goals;
     private MarketMenu market;
 
     public BuildMenu(HostService hosts, StructureService structures, LogisticsService logistics,
@@ -71,8 +69,8 @@ public final class BuildMenu implements MenuKit.Menu {
         this.production = production;
     }
 
-    public void attachElevation(FactoryGoals goals, MarketMenu market) {
-        this.goals = goals;
+    /** Coin Shortcuts, where a quarry is bought (what the goals want comes through MenuKit.want). */
+    public void attachElevation(MarketMenu market) {
         this.market = market;
     }
 
@@ -105,6 +103,7 @@ public final class BuildMenu implements MenuKit.Menu {
         }
         Inventory inventory = MenuKit.framed(this, host, 36, "§8Build Tool · pick a part");
         PlacementService.Part current = placement.part(player);
+        MenuCall.Want want = MenuKit.want(player, host);
         long packCobble = BuildCosts.COBBLE.carried(player);
         long packCompressed = BuildCosts.COMPRESSED.carried(player);
         inventory.setItem(HEADER, MenuKit.glow(MenuKit.named(Material.NETHERITE_PICKAXE, "§6§lBuild Tool",
@@ -116,7 +115,7 @@ public final class BuildMenu implements MenuKit.Menu {
                         + (packCompressed > 0 ? "§7, §f" + GuildFormat.compact(packCompressed) + " Compressed" : "")
                         : "§8Builds pay from storage and your pack",
                 "",
-                "§fSneak + scroll §7next part",
+                "§fShift + scroll §7next part",
                 "§fRight-click §7build · §fLeft-click §7turn",
                 "§fF §7this screen · §fQ §7put away")));
         List<PlacementService.Part> parts = row(host);
@@ -140,7 +139,28 @@ public final class BuildMenu implements MenuKit.Menu {
                 "§7Gold sparks trace where you", "§7may build, for a few seconds."));
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, host.isGuild() ? "§eBack to the guild" : "§eBack to your island"));
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
+        MenuKit.call(inventory, calledSlot(host, want, parts, carried), want.why());
         ChromePage.open(player, inventory, ChromePage.Theme.ISLAND);
+        MenuKit.pulse(player, inventory);
+    }
+
+    /**
+     * The picker's tile for the wanted part (-1: none here, or still locked). Picking it here counts as the
+     * player's own switch, so Corin's Build Tool lesson is fine with a ringed Storage Hut.
+     */
+    private int calledSlot(IslandHost host, MenuCall.Want want, List<PlacementService.Part> parts, int carried) {
+        PlacementService.Part wanted = want.kind() == MenuCall.Kind.BUILD ? want.part() : null;
+        if (wanted == null) {
+            return -1;
+        }
+        if (wanted == PlacementService.Part.QUARRY) {
+            return carried > 0 ? QUARRIES : -1;
+        }
+        if (wanted == PlacementService.Part.DISMANTLE) {
+            return DISMANTLE;
+        }
+        int index = parts.indexOf(wanted);
+        return index >= 0 && index < 9 && placement.lockReason(host, wanted) == null ? ROW + index : -1;
     }
 
     public PlacementService placement() {
@@ -177,31 +197,8 @@ public final class BuildMenu implements MenuKit.Menu {
             return MenuKit.named(part.icon(), "§7" + part.label(), lore);
         }
         lore.add(selected ? "§a◀ In your hand" : "§e▶ Click to pick");
-        boolean next = goalWants(host, type);
-        ItemStack item = MenuKit.named(part.icon(), (selected ? "§a§l" : "§e") + part.label() + (next ? " §6◆" : ""), lore);
-        return selected || next ? MenuKit.glow(item) : item;
-    }
-
-    /** Does the next factory goal want this part? (It gets the ◆.) */
-    private boolean goalWants(IslandHost host, StructureType type) {
-        FactoryGoals.Goal next = goals == null ? null : goals.next(host);
-        if (next == null || type == null) {
-            return false;
-        }
-        return switch (next.id()) {
-            case "hub" -> type == StructureType.WORKSHOP;
-            // personal first chain: the Mill first, then the hut behind it (the quarry comes from the pack)
-            case "first_chain" -> !host.isGuild() && (type == StructureType.MILL
-                    ? structures.count(host, StructureType.MILL) == 0
-                    : type == StructureType.STORAGE_HUT && structures.count(host, StructureType.MILL) > 0
-                    && structures.count(host, StructureType.STORAGE_HUT) == 0);
-            case "dock" -> type == StructureType.DOCK;
-            case "mill_line" -> type == StructureType.MILL;
-            case "split" -> type == StructureType.SPLITTER;
-            case "sort" -> type == StructureType.SORTER;
-            case "forge_line" -> type == StructureType.FORGE;
-            default -> false;
-        };
+        ItemStack item = MenuKit.named(part.icon(), (selected ? "§a§l" : "§e") + part.label(), lore);
+        return selected ? MenuKit.glow(item) : item; // a state glint: the ring and its blink set the wanted part apart
     }
 
     @Override

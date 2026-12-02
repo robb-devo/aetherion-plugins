@@ -50,6 +50,7 @@ guide:
   skin: aetherion:isle_hand       # his own painted cast skin (aetherion:<cast id>), or a player account's name
   free-belt-tiles: 16             # the first belt the guide hands out: these tiles cost nothing
   factory-belt-tiles: 24          # act two (the Mill): free belt tiles topped up for its belts
+  suggest-spots: true             # faint frames on the ground for the first production line (a suggestion, never enforced)
 # The isle's quiet sound bed (wind, gulls, a hum near running machines), only for players on an island.
 ambience:
   enabled: true
@@ -60,14 +61,17 @@ landing-camera:
 # The island choice on the Isle Dock: walking through a gate is the choice (no screen). Signs are fixed in place.
 starter-gates:
   enabled: true
+  preview:                        # a small model of each island in its gate's arch (block displays, no icon then)
+    enabled: true
+    scale: 0.0417                 # 1/24 of the island, about 1.8 blocks across (shrinks itself to fit the arch)
+    tilt: 30                      # degrees the model leans toward the dock spawn, so its top reads from there
+    sway: 6                       # degrees it slowly turns left and right (0 = still)
 # On the islands and the Isle Dock the game's own "Advancement Made!" / "New Recipes Unlocked!" pop-ups stay away
 # (the Build Tool turns into a lectern, a barrel, an iron pickaxe: each of those would be one). Restart to change.
 quiet-vanilla-toasts: true
 # The island's border, always shown: a slim rail of light with crystal posts along the land you may build on.
 island-border:
   enabled: true
-stages:
-  ramp-multiplier: 10             # stage 0 (the tour): every quarry of a personal island digs this many times as fast
 island-bar:
   enabled: true                   # calm island status bar; quest/hint bars step aside on island worlds either way
 

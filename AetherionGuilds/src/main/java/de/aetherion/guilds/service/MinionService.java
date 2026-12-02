@@ -1140,7 +1140,8 @@ public final class MinionService {
         respawnHostVisual(ref);
         saveHost(ref);
         player.sendMessage("§a" + type.display() + " upgraded to §fLv." + minion.level()
-                + "§a. It now makes §f" + minion.perTick() + " " + type.productName() + " §aper tick.");
+                + "§a. It now digs §f" + type.perMinute(minion.level(), Math.max(1, intervalMillis() / 1000))
+                + " " + type.productName() + " §aa minute.");
         player.sendMessage(QuarryType.upgradeLine(minion.level()));
         return true;
     }

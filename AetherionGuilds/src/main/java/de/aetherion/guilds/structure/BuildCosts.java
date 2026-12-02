@@ -10,7 +10,7 @@ import java.util.List;
  * copy you <b>build</b> costs goods from your island's storage — what your quarries and machines made. No
  * crafting of in-between items by hand: machines make the goods, the goods build more machines.
  *
- * <p>Numbers are deliberately small early (a level-1 cobble quarry makes 6 a minute) and climb with what the
+ * <p>Numbers are deliberately small early (a level-1 cobble quarry makes 16 a minute) and climb with what the
  * part does. Coins only show up on unlocks and Hub tiers, as a sink against the main economy.
  */
 public final class BuildCosts {

@@ -10,39 +10,42 @@ import java.util.Locale;
 /**
  * The authored island starters (about 41 across, each with an open, flat work yard). Numbers mirror the
  * template authoring ({@code aeg/starters.py}): spawn is relative to the island origin (surface = y 0), the hut
- * pad is the 5x5 Hut Site marked with a path ring. Spawns are unchanged from the first, smaller starters, so
- * islands pasted from those keep working.
+ * pad is the old 5x5 Hut Site (its path ring is gone since 2026-12-01; it still tells Corin which way to stand).
+ * Spawns are unchanged from the first, smaller starters, so islands pasted from those keep working.
+ *
+ * <p>Since 2026-12-01 the personal starters are plain nature, nothing built on them (no tent, shed, house, pier
+ * or boat: players build themselves), see {@code AetherionGuilds/tools/clean_starters.py}; names and texts say so.
  */
 public enum StarterLayout {
 
-    GROVE("grove", "Grove Camp", "starter_grove", Material.OAK_SAPLING, IslandBiome.FOREST,
+    GROVE("grove", "Mossy Grove", "starter_grove", Material.OAK_SAPLING, IslandBiome.FOREST,
             0, 1, 12, 180f, 7, 4,
             Land.GRASSY,
             List.of(
                     "§7A mossy woodland isle under a",
-                    "§7big old oak. Camp, tent and a",
-                    "§7lily pond. Quiet and green.",
+                    "§7big old oak, with a lily pond.",
+                    "§7Quiet, green, room to build.",
                     "",
                     "§8Best for: §7builders, foragers,",
                     "§7a slow first evening."
             )),
-    QUARRY("quarry", "Quarry Outpost", "starter_quarry", Material.IRON_PICKAXE, IslandBiome.PLAINS,
+    QUARRY("quarry", "Quarry Ridge", "starter_quarry", Material.IRON_PICKAXE, IslandBiome.PLAINS,
             0, 1, 12, 180f, 5, 7,
             Land.ROCKY,
             List.of(
                     "§7A rocky isle with an ore-veined",
-                    "§7outcrop, a timber mine mouth",
-                    "§7and a tool shed.",
+                    "§7ridge, wide stony flats and a",
+                    "§7bit of meadow.",
                     "",
                     "§8Best for: §7production chains."
             )),
-    TIDE("tide", "Tide Dock", "starter_tide", Material.OAK_BOAT, IslandBiome.DESERT,
+    TIDE("tide", "Tide Lagoon", "starter_tide", Material.OAK_BOAT, IslandBiome.DESERT,
             0, 1, -12, 0f, 7, -7,
             Land.SANDY,
             List.of(
                     "§7A sandy isle round a sheltered",
-                    "§7lagoon. Plank dock, net shack,",
-                    "§7a rowboat tied up and waiting.",
+                    "§7lagoon, with seagrass, birches",
+                    "§7and a warm, open beach.",
                     "",
                     "§8Best for: §7harbour folk,",
                     "§7fishers, sunsets."
