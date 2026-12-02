@@ -2,7 +2,8 @@
 
 Real stone lives only here (the server lets players break STONE and ores anywhere, and grows them back), so
 the quarry is where mining is learnt: fresh grey stone on every bench, a coal seam along the north face, a
-little copper, and an iron vein that the first pickaxe cannot bite. Itzz_Aspect's timber jib crane (library.py)
+copper seam at its east end under the crane, and an iron vein that the first pickaxe cannot bite (the Mining Pickaxe
+from eight coal takes the copper, and the copper's Mining Armour takes the iron). Itzz_Aspect's timber jib crane (library.py)
 stands in a notch cut into the north-east rim and reaches south out over the pit, seen side-on from the way in
 and from the falls stair; the masons' lodge (Bauhuette) stands beside the way in. (A self-made treadwheel crane
 stood on the floor until 2026-11-30.) The benches wander (terrain.py); spoil heaps, a timber scaffold up the north
@@ -21,6 +22,7 @@ G = L.QUARRY_Y
 # spoil heaps (x, z, half length x, half length z, height): one tipped against the south-west benches on the floor,
 # one outside, on the slope below the way out
 SPOIL = [(-36, -11, 3.5, 2.5, 3), (-29, -3, 4.5, 3.0, 3)]
+COPPER_CELLS = 6                    # the east end of the north face (see _seams)
 SPOIL_MIX = Mix([("gravel", 4), ("cobblestone", 2.5), ("andesite", 1.5), ("tuff", 1.2), ("stone", 1)], scale=2.2,
                 seed=709)
 ROOF = RoofMat("spruce", "dark_oak", 0.25, ridge="dark_oak", seed=701)
@@ -118,16 +120,21 @@ def _seams(c, t):
     face = _face_cells(t, G)                  # the first bench: its wall rises from the floor
     north = sorted([p for p in face if p[1] < QZ - 3], key=lambda p: p[0])
     west = sorted([p for p in face if p[0] < QX - 5 and p[1] >= QZ - 3], key=lambda p: p[1])
+    # 2026-12-02 (Robb: "mach doch meinetwegen auch noch ein bisschen Kupfer hin, dann kann man sich halt die erste
+    # Rüstung machen"): the east end of the north face, under the crane, is a copper seam two blocks high (was two
+    # cells and a half in the corner). Copper makes the Mining Armour, and its chestplate on top of the Mining Pickaxe
+    # reaches iron, so the island has its own way from coal to iron.
+    copper = north[-COPPER_CELLS:]
     coal = []
     for i, (x, z) in enumerate(north):
-        if 2 <= i < len(north) - 2:
+        if 2 <= i < len(north) - COPPER_CELLS:
             c.set(x, G + 1, z, "coal_ore")
             if i % 5 != 4:
                 c.set(x, G + 2, z, "coal_ore")
             coal.append((x, z))
-    for (x, z) in north[-2:]:
+    for (x, z) in copper:
         c.set(x, G + 1, z, "copper_ore")
-        c.set(x, G + 2, z, "copper_ore" if (x + z) % 2 else "stone")
+        c.set(x, G + 2, z, "copper_ore")
     iron = west[1:4] if len(west) >= 4 else west
     for (x, z) in iron:
         c.set(x, G + 1, z, "iron_ore")

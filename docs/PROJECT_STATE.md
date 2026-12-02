@@ -1946,6 +1946,26 @@ lasting objective). Branch `claude/morningbell-bell`.
   and `decor.json` gains the frame (148 props). The live world is patched in place, cell by cell and only where a cell
   is still as round 5 left it, instead of swapping the world (Robb's hand edits stay).
 
+## Copper in the Morningbell quarry: the island's own way to iron (2026-12-02, cloud session)
+
+Robb, 2026-12-02 14:25 CET: no hard wall at the iron on Morningbell ("man kann doch auch eine Mining-Rüstung machen
+... mach doch meinetwegen auch noch ein bisschen Kupfer hin, dann kann man sich halt die erste Rüstung machen ... man
+soll ja auch auf dem Tutorial auf der Island ein bisschen rumexperimentieren können"). Iron stays at 24 Mining Power
+network-wide; the island now has the whole way there. Branch `claude/morningbell-copper`.
+
+- Not live yet.
+- **The way**: the first pickaxe has 10 (copper 14, iron 24); eight coal round it make the Mining Pickaxe (14), which
+  takes copper; copper ore pays a copper ingot; the Mining Chestplate from eight copper adds 10, so pickaxe and
+  chestplate are 24 and take iron. Mining Armour I is vanilla copper shapes, no gate.
+- **World** (`tools/isle/site_quarry._seams`): the east end of the quarry's north face, under the crane, is a copper
+  seam two blocks high (`COPPER_CELLS` 6, 12 copper ore; was 3 in the corner); the coal seam keeps the rest of the face
+  (24 cells). Live it is patched in place: 9 cells (`deploy/mbcopper/cells.txt`), no world swap.
+- **Grett** (`Director.grett`, TRY_IRON): the real numbers (his line said the first pickaxe had 14; it has 10), the
+  way above, where the copper is, "Abbaukraft" in German like the item tooltips (also in the booster gift's line). A
+  player who breaks the iron at that step (`Director.onBroken`, fed by Mining's break note) gets "It gave way!" and
+  its own opening line instead of "Didn't budge"; only a swing Items refuses (`IsleRules.onSwing`) is the lesson's
+  "Didn't budge" (a swing it lets through only starts the dig).
+
 ## Morningbell round 5: a calmer crab, a quiet isle, guidance inside menus (2026-12-02, cloud session)
 
 Robb's tutorial notes of 2026-12-01 11:22-11:50 CET (`/mnt/project-files/audit/ROBB_FEEDBACK_2026-12-01_DAY.md`, mmo-t
