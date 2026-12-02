@@ -5,29 +5,31 @@
 float sceneExposure(Scene s) {
     float skyEye = float(eyeBrightnessSmooth.y) / 240.0;
     float blkEye = float(eyeBrightnessSmooth.x) / 240.0;
-    float day = dayFactor();
     #ifdef AE_NO_SUN
         float outdoor = 0.12;
     #else
         float e0 = sunElevation();
-        /* the twilight sky stays bright for a while after sunset: the eye follows it, not straight to night */
-        float skyL = max(mix(0.030 * NIGHT_BRIGHTNESS, 2.6, day), mix(0.030 * NIGHT_BRIGHTNESS, 0.35, smoothstep(-0.22, 0.0, e0)));
-        /* a sun that is up but low (mornings, afternoons) gives less light: the eye opens up a little so they stay
-           bright; right at sunrise and sunset the picture may get dark and golden */
-        skyL *= mix(1.0, mix(0.45, 1.0, smoothstep(0.05, 0.75, e0)), day * smoothstep(0.0, 0.15, e0));
+        /* the eye stays on daylight until the sun is down: golden hour and sunset keep their mood (darker and
+           warmer than noon), and only the blue hour after it opens the eye toward night */
+        float tw = smoothstep(-0.22, 0.02, e0);
+        float skyL = 0.030 * NIGHT_BRIGHTNESS * pow(2.6 / (0.030 * NIGHT_BRIGHTNESS), tw);   /* even steps for the eye */
+        /* a sun that is up but lower (mornings, afternoons) gives less light: the eye opens up a little so they
+           stay bright; not in the last minutes before sunset, which may get dark and golden */
+        skyL *= mix(1.0, mix(0.45, 1.0, smoothstep(0.05, 0.75, e0)), smoothstep(0.08, 0.30, e0));
         float outdoor = skyL * mix(0.10, 1.0, pow(skyEye, 1.6)) * mix(1.0, 0.55, rainStrength);
     #endif
     #if AE_WORLD == 6
         outdoor = 0.05;
     #endif
-    float indoor = 0.55 * pow(blkEye, 2.2) + 0.012 * s.cave;
+    /* lamp-lit rooms and caves keep their contrast: bright pools around the lights, darker corners */
+    float indoor = pow(blkEye, 2.2) + 0.012 * s.cave;
     float lum = outdoor + indoor + 0.004;
     /* partial adaptation: nights and caves stay darker than noon, but readable */
     /* out in the open by day the picture is keyed brighter (clear, sunny days); nights, caves and rooms keep theirs */
     #ifdef AE_NO_SUN
         float key = 0.62;
     #else
-        float key = mix(0.62, 0.98, day * pow(skyEye, 1.6));
+        float key = mix(0.62, 1.10, tw * pow(skyEye, 1.6));
     #endif
     float e = key * pow(2.6 / lum, 0.58) / 2.6;
     e = clamp(e, 0.18, 3.2);

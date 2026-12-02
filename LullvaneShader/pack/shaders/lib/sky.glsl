@@ -17,7 +17,7 @@ float moonBrightness() {
 
 vec3 sunIrradiance(Scene s) {
     float e = sunElevation();
-    vec3 c = vec3(1.0, 0.97, 0.92) * 2.7 * sunTransmittance(e) * smoothstep(-0.04, 0.06, e);
+    vec3 c = vec3(1.0, 0.95, 0.86) * 2.7 * sunTransmittance(e) * smoothstep(-0.04, 0.06, e);
     c *= mix(1.0, 0.35, rainStrength) * s.sunVis;
     return c;
 }
@@ -85,7 +85,7 @@ vec3 ambientSky(Scene s) {
         vec3 up = skyGradient(vec3(0.0, 1.0, 0.0), s);
         vec3 side = skyGradient(normalize(vec3(1.0, 0.25, 0.3)), s);
         vec3 a = (up * 0.55 + side * 0.45) * 0.9;
-        a = mix(vec3(luma(a)), a, 0.8);                                         /* skylight is bluish, not blue */
+        a = mix(vec3(luma(a)), a, 0.6);                                         /* skylight is bluish, not blue */
         a *= mix(vec3(1.0), vec3(1.22, 0.98, 0.80), duskFactor() * 0.8);         /* a low sun warms the whole sky */
         #if AE_WORLD == 6
             a = vec3(0.020, 0.012, 0.035);
@@ -334,7 +334,7 @@ vec3 rainbowArc(vec3 dir, Scene s) {
     #else
     if (biome_precipitation != 1) return vec3(0.0);           /* no rainbows in deserts or snow */
     float amt = saturate(aeRainbow * 1.6 - 0.25) * saturate(1.0 - max(rainStrength, s.rainSim) * 3.0)
-              * smoothstep(0.02, 0.15, sunElevation()) * s.sunVis * smoothstep(-0.02, 0.06, dir.y);
+              * smoothstep(0.02, 0.15, sunElevation()) * s.sunVis * smoothstep(-0.30, 0.0, dir.y);
     if (amt <= 0.001) return vec3(0.0);
     float ang = acos(clamp(dot(dir, -sunDirWorld()), -1.0, 1.0));
     float x1 = (ang - 0.7330) / 0.030;                       /* primary: red outside */
@@ -344,7 +344,7 @@ vec3 rainbowArc(vec3 dir, Scene s) {
     if (abs(x2) < 1.3) c += hueRGB((1.0 - saturate(x2 * 0.5 + 0.5)) * 0.78) * (1.0 - smoothstep(0.7, 1.3, abs(x2))) * 0.35;
     /* the sky inside the bow is a little brighter (Alexander's band outside it darker) */
     float inside = (1.0 - smoothstep(0.6, 0.76, ang)) * 0.05;
-    return (c * 0.16 + vec3(inside) * 0.4) * amt * luma(sunIrradiance(s) + 0.2) * RAINBOW_STRENGTH;
+    return (c * 0.32 + vec3(inside) * 0.5) * amt * luma(sunIrradiance(s) + 0.2) * RAINBOW_STRENGTH;
     #endif
 }
 
@@ -419,7 +419,6 @@ vec3 skyFullImpl(vec3 dir, Scene s, bool bodies, bool sun) {
         if (sun) sky += sunDisc(dir, s);
         sky += moonDisc(dir, s);
     }
-    if (s.look == LOOK_NATURAL) sky += rainbowArc(dir, s);
     #if CLOUDS == 1
     if (s.look != LOOK_LASTSKY) {
         float cov = mix(0.46, 0.80, max(rainStrength, s.rainSim)) + s.haze * 0.05;
@@ -430,6 +429,8 @@ vec3 skyFullImpl(vec3 dir, Scene s, bool bodies, bool sun) {
         sky = mix(sky, sea.rgb * 0.9, sea.a * 0.85);
     }
     #endif
+    /* the bow hangs in the rain in front of the clouds, and from the islands it reaches down over the cloud sea */
+    if (s.look == LOOK_NATURAL) sky += rainbowArc(dir, s);
     sky += riftOverlay(dir, s.rift, darken);
     sky *= 1.0 - darken * 0.92;
     return sky;

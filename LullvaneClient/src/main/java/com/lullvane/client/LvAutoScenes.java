@@ -12,8 +12,10 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -25,14 +27,30 @@ import java.util.function.Supplier;
  * the same screenshots with the Lullvane Shader and then with Complementary Reimagined, so the two can be compared side
  * by side. Logs the frame time of every scene (software rendering on CI: only the relation between the packs means
  * anything). Besides the two packs it can run debug views of the Lullvane Shader (dbg7 = sun and shadow, dbg2 = the
- * coloured light volume) and its Perf profile (lvperf) on a few scenes. Does nothing in normal play.
+ * coloured light volume), its Perf profile (lvperf), and Balanced with one effect switched off at a time (the "lv-"
+ * variants, to see what each effect costs) on a few scenes. Does nothing in normal play.
  */
 public final class LvAutoScenes {
     public static final boolean ON = Boolean.getBoolean("lullvane.scenes");
     private static final long SEED = Long.getLong("lullvane.scenes.seed", 7_321_904L);
     /** Packs to run, in order: lv = Lullvane Shader, cr = Complementary Reimagined, off = no shader, dbg7 / dbg2 =
-     *  Lullvane debug views, lvperf = Lullvane's Perf profile. */
-    private static final String[] PACKS = System.getProperty("lullvane.scenes.packs", "lv,dbg7,dbg2,lvperf,cr").split(",");
+     *  Lullvane debug views, lvperf = Lullvane's Perf profile, lv-* = Balanced with the options in VARIANTS. */
+    private static final String[] PACKS = System.getProperty("lullvane.scenes.packs",
+        "lv,dbg7,dbg2,lvperf,lv-novl,lv-nossr,lv-nocl,lv-fxaa,lv-nogn,lv-nossao,lv-sh1k,lv-noclouds,lv-bal,cr").split(",");
+    /** Balanced with one effect off (lv-bal = Balanced again, right before Complementary: does the order matter?). */
+    private static final Map<String, Map<String, String>> VARIANTS = new LinkedHashMap<>();
+
+    static {
+        VARIANTS.put("lv-bal", Map.of());
+        VARIANTS.put("lv-novl", Map.of("VOLUMETRICS", "0"));
+        VARIANTS.put("lv-nossr", Map.of("SSR", "0"));
+        VARIANTS.put("lv-nocl", Map.of("COLORED_LIGHT", "false"));
+        VARIANTS.put("lv-fxaa", Map.of("AA_MODE", "1"));
+        VARIANTS.put("lv-nogn", Map.of("GENERATED_NORMALS", "false"));
+        VARIANTS.put("lv-nossao", Map.of("SSAO", "0"));
+        VARIANTS.put("lv-sh1k", Map.of("shadowMapResolution", "1024", "SHADOW_QUALITY", "1"));
+        VARIANTS.put("lv-noclouds", Map.of("CLOUDS", "0"));
+    }
 
     private record Step(String what, int ticks, int frames, Predicate<Minecraft> ready, Consumer<Minecraft> action) {
     }
@@ -193,7 +211,7 @@ public final class LvAutoScenes {
             Set<String> only = switch (p) {
                 case "dbg7" -> Set.of("a_overview_noon", "c_materials_morning");
                 case "dbg2", "lvperf" -> Set.of("a_overview_noon", "h_room_night");
-                default -> null;
+                default -> VARIANTS.containsKey(p) ? Set.of("a_overview_noon", "h_room_night") : null;
             };
             for (Scene sc : scenes) {
                 if (only != null && !only.contains(sc.name)) {
@@ -234,7 +252,22 @@ public final class LvAutoScenes {
                 case "lv", "lvperf" -> LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, "DEBUG_VIEW", null);
                 case "dbg7" -> LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, "DEBUG_VIEW", "7");
                 case "dbg2" -> LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, "DEBUG_VIEW", "2");
-                default -> { }
+                default -> {
+                    Map<String, String> v = VARIANTS.get(p);
+                    if (v != null) {
+                        // back to plain Balanced first, then only this variant's changes
+                        LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, "DEBUG_VIEW", null);
+                        for (Map<String, String> other : VARIANTS.values()) {
+                            for (String k : other.keySet()) {
+                                LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, k, null);
+                            }
+                        }
+                        LvShaders.writeProfileForTests(LvShaders.Pack.LULLVANE, LvShaders.AlProfile.BALANCED);
+                        for (Map.Entry<String, String> e : v.entrySet()) {
+                            LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, e.getKey(), e.getValue());
+                        }
+                    }
+                }
             }
         } catch (java.io.IOException e) {
             throw new IllegalStateException("could not set the options for " + p, e);
@@ -244,7 +277,7 @@ public final class LvAutoScenes {
             case "lvperf" -> LvShaders.apply(LvShaders.Pack.LULLVANE, LvShaders.AlProfile.PERF);
             case "cr" -> LvShaders.apply(LvShaders.Pack.COMPLEMENTARY, null);
             case "off" -> LvShaders.apply(LvShaders.Pack.OFF, null);
-            default -> false;
+            default -> VARIANTS.containsKey(p) && LvShaders.apply(LvShaders.Pack.LULLVANE, null);
         };
         if (!ok) {
             throw new IllegalStateException("could not switch to " + p);

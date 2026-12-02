@@ -337,6 +337,15 @@ public final class LvShaders {
         }
     }
 
+    /** Test runs only (LvAutoScenes): writes a profile's values into the pack's options file without reloading. */
+    static void writeProfileForTests(Pack pack, AlProfile profile) throws IOException {
+        String file = packFile(pack);
+        if (file == null) {
+            throw new IOException("no " + pack + " pack installed");
+        }
+        writeProfile(file, profile);
+    }
+
     private static Path optionsFile(String packFile) {
         return packsDir().resolve(packFile + ".txt");
     }

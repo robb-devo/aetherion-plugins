@@ -6,8 +6,9 @@
 const vec3 torchWarm = vec3(1.0, 0.60, 0.30);
 
 float lmBlockCurve(float b) {
-    /* soft vanilla-shaped curve: LIGHT floods and corridor lamps don't turn into nukes */
-    return pow(b, 2.6) * 0.92 + pow(b, 12.0) * 0.25;
+    /* vanilla-shaped, but falling off faster: pools of light around lamps with darker corners between them,
+       and LIGHT floods and corridor lamps still don't turn into nukes */
+    return pow(b, 3.2) * 0.92 + pow(b, 12.0) * 0.30;
 }
 float lmSkyCurve(float s) { return s * s * (3.0 - 2.0 * s) * s; }
 
