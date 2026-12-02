@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -93,6 +93,8 @@ missing optional config sections (refresh interval, date and time format, time o
 the restart two proxy java processes ran in the proxy folder; the restart stopped both and started one. No probe
 (hub-only round). Backup `backups/hubpolish-20261201-0421`; rollback
 `staging/hubpolish-20261201-0421/rollback.sh --hub | --pack | --proxy` (the scripts: branch `claude/hub-polish-deploy`).
+
+**Morningbell round 4, 2026-12-01 05:07-05:16 CET (`main` `f4b3a776`, section "Morningbell round 4"):** the served pack `230f9cad` (was `5c9c1ca5`: + world props, `turtle_scute` 8401..8440), AetherMobs `084f2bbd` on the six mmo backends (was `2b6eebe4`), Tutorial `c68e8f33` on mmo-t and mmo-r (was `173bfb75`), the regenerated island world on mmo-t (117 marks, 145 props in `decor.json`). Live probe (`probe6.mjs live`) 35/35. Rollback `staging/round4-20261201-0506/rollback.sh --server <alias> | --pack | --all`.
 
 **Morningbell round 3, 2026-12-01 03:04-03:13 CET (`main` `1d0e7a26`, section "Morningbell round 3"):** Items
 `79c07f28` and Quests `146599c4` on the six mmo backends (were `118ff5f9` / `1c711d95`), Tutorial `173bfb75` on mmo-t
@@ -1727,21 +1729,33 @@ Known gaps:
 29 worktrees exist, 14 with uncommitted files. All branches were mirrored to
 `origin/backup/2026-10-02/*` on 10-02.
 
-## Website (live on donnernet.de since 2026-11-19, PR #148, main `55ebc808`)
+## Website (lullvane.com; rebuilt 2026-12-01 with real screenshots, cloud session)
 
-`website/` holds the new donnernet.de: one continuous 3D camera take over one in-game day, EN and DE. Start with `website/README.md`.
-The home page is a server page, not a game: hero, one statement, six frames with a line each, join. Depth lives in the wiki.
-The page opens on the main island (MMO-R world, `world/region`, baked 2026-11-19): Anker Harbour at dawn, the Capital, the fields
-and Southwood, the whole island from above, then the starter islands off the west coast, the prison under the clouds, the Exile city
-once at night (late game, never the face), and back to the harbour. `island.wasm` is not in git (purchased map, OriginBuilds); the
-deploy copies it in. Bake steps in `website/README.md`.
-Deployed 2026-11-19 21:04 from main: `dist/` plus `island.wasm` copied over `/var/www/donnernet.de` (launcher kept), backup of the
-old site in `/root/aetherion-ops/backups/www-donnernet-20261119-210454.tar.gz`. The build values live in the deploy clone's
-`website/.env.production.local`, never in this repo. Robb cleared the OriginBuilds licence for the site on 11-19.
-Still open:
+`website/` is lullvane.com (donnernet.de redirects to it), EN and DE. Start with `website/README.md`.
+Robb (12-01): the 3D take looked artificial ("nicht echt gerendert"), scrolling was too fast and too busy; he wants a calm
+small site about the server plus the wiki, and a friend missed the older feeling of exploring something. So:
+- **No more 3D.** `src/world/`, `public/world3d/`, `public/posters/` and the bake scripts in `forge/` are gone (they stay in
+  git history before this change; `island.wasm` was never in git). Normal native scrolling; the only motion is a short
+  fade as a section comes into view (`.reveal`, off with reduced motion). Inner pages sit on one still night sky
+  (`public/ui/stars.png`).
+- **Home = the way a new player goes**, six stops (`components/home/Journey.jsx`): lobby, Morningbell, Anker Harbour and
+  the Capital, skill isles, pets, your own island. Each stop is a postcard with a real screenshot that opens a small
+  gallery (arrow keys, swipe, Escape). Pets show three Aetherlex tooltips instead of a photo; your own island shows the
+  three starter islands (Grove Camp, Quarry Outpost, Tide Dock) rendered from `AetherionGuilds` templates. Then
+  "Further on" (dungeons, Exile) and the join steps over the lobby's moon gate at dusk.
+- **Screenshots** (`src/shots.js`, `public/shots/`): 26 real client shots (vanilla 1.21.1, served pack, HUD off, no
+  shaders) from private offline copies of hub, mmo-t and mmo-r on the box, taken 2026-12-01. The script and spot list are
+  private (`aetherion-ops/site-shots/`). Raw JPGs of that run: branch `claude/site-shots-20261201` (not for main). Four
+  mmo-r spots were inside the cloud layer (y 208) and need a lower camera if wanted: capital_a, fields_a, southwood,
+  summit. `forge/shots.py` makes the served widths.
+- **Wiki** brought up to date: FAQ (lobby, Morningbell, Journal Today page, `/language`), Skills (Morningbell, Journal,
+  Ansel's booster), World page now lobby → Morningbell (all nine teachers in order) → Anker Harbour and the Capital
+  (Miss Ledger, Temper, Cinder) → skill isles → Amethyst Mines → your own island → Throne of Ashes, with pictures.
+Deploy: build from a clean `main` with the deploy clone's `website/.env.production.local`, copy `dist/` over the web root
+(launcher kept); old `world3d/` and `posters/` folders can go from the web root. Still open:
 - Impressum and Datenschutz: put aside by Robb on 11-19; a German site with accounts usually needs them.
-- The boss list on the page and in the wiki.
-- Real-device performance (tested on desktop GPU and a software renderer; phones fall back to stills when too slow).
+- A live map (BlueMap or similar) was Robb's optional idea; it needs a plugin on a live server, so later.
+- Real pet screenshots for the pets stop, and the four cloud-layer spots.
 
 ## Morningbell look: library builds (2026-11-30, cloud session)
 

@@ -13,9 +13,10 @@
  *   { join: true }              server address + modpack (once published) + Discord
  *   { drops: true }             boss weapons row (content.js → BOSS_DROPS)
  *   { image, alt }              a screenshot from public/world
+ *   { starters: true }          the three starting islands (shots.js → STARTERS)
  *   { items: [...] }            a row of item icons from public/items
  *
- * Section `item` / `image` are optional. Placeholders: {ip} {version} {discord}.
+ * Section `item`, `image` (a file in public) and `shot` (a name in shots.js) are optional. Placeholders: {ip} {version} {discord}.
  */
 
 const en = {
@@ -34,7 +35,7 @@ const en = {
                 q: 'How do I join?',
                 a: [
                   { steps: ['Open Minecraft **Java Edition {version}**.', 'Multiplayer, then Add Server.', 'Enter `{ip}` and join.'] },
-                  'You arrive at Anker Harbour. Egon is waiting on the pier. Talk to him and the first hour takes care of itself.',
+                  'You land in the lobby, a small isle in the sky. Choose your language once, step through the moon gate, and your first morning on Morningbell begins.',
                 ],
               },
               {
@@ -69,17 +70,17 @@ const en = {
               {
                 q: 'I joined. Now what?',
                 a: [
-                  'Follow Egon. He sends you to chop, mine and fetch, then on to Miss Ledger, who unlocks your skills. After she stamps you, she offers you the roads: Forage Isle, Farm Isle, fishing with Tackle, or combat with Sergeant Vex.',
-                  'There is no wrong road. You can walk any of them later.',
+                  'Morningbell shows you one thing at a time: your Journal, wood, stone, armour and boosters, wheat, your first pet, a talent and a fighting drill. Old Clanger waits at the end, and then Captain Wim sails you to the main island. The whole order is on the [World](/wiki/world#morningbell) page.',
+                  'On the main island Miss Ledger welcomes you in the Capital and sends you to Temper’s forge. After that the roads are open: the skill isles, the mines, the Borderlands. There is no wrong road.',
                 ],
               },
               {
                 q: 'I lost track of what to do next.',
-                a: ['Type `/guide`. It shows exactly one next step. Miss Ledger’s desk also has a **Where next?** option that reopens the roads.'],
+                a: ['Open your Journal, the book in your last hotbar slot. Its **Today** page always shows your next step, and `/guide` shows it too. Miss Ledger’s desk in the Capital also has a **Where next?** option that reopens the roads.'],
               },
               {
                 q: 'Can I play in German?',
-                a: ['Yes. Type `/sprache de` in game. This website has its own EN / DE switch at the top.'],
+                a: ['Yes. The lobby asks you once, the first time you arrive, and your choice holds on every server. To change it, type `/sprache` (or `/language`) in the lobby. This website has its own EN / DE switch at the top.'],
               },
               {
                 q: 'What does pre-beta mean for me?',
@@ -173,7 +174,7 @@ const en = {
         id: 'how',
         title: 'How skills work',
         blocks: [
-          'Lullvane has dozens of skills in seven families: **Combat, Mining, Farming, Fishing, Foraging**, plus **Utility** and **Dungeon**. Miss Ledger unlocks them during the tutorial, and you manage them in the Aetherion Manager.',
+          'Lullvane has dozens of skills in seven families: **Combat, Mining, Farming, Fishing, Foraging**, plus **Utility** and **Dungeon**. You meet them on Morningbell: Burr’s tree gives you your first skill XP, and Hilde shows you how to pick a talent. You manage them in your Journal, on the Skills page.',
           { h3: 'Slots' },
           'You equip skills into slots. The first slot is free, and more open as your lifetime coin earnings grow. An equipped skill earns XP whenever you do its kind of work. Utility skills earn half from everything. Unequipped skills earn nothing, so choose what you slot.',
           { h3: 'Levels and rarity' },
@@ -189,7 +190,7 @@ const en = {
           { items: ['combat_sword_5', 'mining_pickaxe_5', 'farming_hoe_5', 'fishing_rod_5', 'foraging_axe_5'] },
           'Each path has its own tool and armour ladder, tier I to V. You craft the next tier from the one before it plus materials, so nothing is skipped.',
           'Hoes, axes and rods level up as you use them, and higher tiers can climb further. Each path also has a charm line: Token, then Charm, then Relic.',
-          'Boosters socket into gear for flat stat gains. Temper teaches them on the road to the Capital.',
+          'Boosters socket into gear for flat stat gains. Ansel shows you how on Morningbell: you pick one and set it at the anvil.',
         ],
       },
       {
@@ -197,7 +198,7 @@ const en = {
         title: 'Combat',
         item: 'combat_sword_5',
         blocks: [
-          'Combat XP comes from kills. The road starts with **Sergeant Vex** at the Borderlands gate, who checks your gear before he sends you anywhere. Armour on, blade in hand, food in the bag.',
+          'Combat XP comes from kills. The road starts with **Sergeant Vex** at the Borderlands gate. Armour on, blade in hand, food in the bag.',
           'After Vex come the Borderlands rites, then boss hunts. Bosses drop their own weapons, which is the only way to get them.',
           { note: 'Skills to look for: Heavy Hands, Boss Grudge, Last Word.' },
         ],
@@ -247,21 +248,52 @@ const en = {
 
   world: {
     title: 'World',
-    lead: 'Four places, in the order you will find them. The screenshots do most of the talking.',
+    lead: 'The places you will pass, in the order you will find them. The pictures are screenshots from the game.',
     sections: [
       {
-        id: 'harbour',
-        title: 'Anker Harbour',
-        image: '/world/harbour-spawn.jpg',
+        id: 'lobby',
+        title: 'The lobby',
+        shot: 'hub_gate',
         blocks: [
-          'Everyone arrives here. Egon waits on the pier, the Forager is chopping nearby, and the Quartermaster wants coal. The road climbs from the docks towards the Capital, where Miss Ledger keeps her desk and Temper works on the way up.',
-          'Slime pads at the harbour throw you out to the isles. The Borderlands lie at the other edge, past Sergeant Vex. Ships come and go. The bells are loudest on the water.',
+          'Every visit starts on a small isle in the sky. The first time, you choose your language: it holds on every server, and `/language` in the lobby changes it later.',
+          'A dragon circles, a ship sails past, and the moon gate in the middle takes you on. For a newcomer, that means Morningbell.',
+        ],
+      },
+      {
+        id: 'morningbell',
+        title: 'Morningbell',
+        shot: 'mb_hero2',
+        blocks: [
+          'Every new player starts on this little island, just before sunrise. Ring the bell and the sun comes up. Then the islanders show you one thing at a time, each one after the other:',
+          {
+            steps: [
+              '**Oda** gives you your Journal, the book in your last hotbar slot.',
+              '**Burr** has you fell a tree, trade the wood and craft a Simple Pickaxe.',
+              '**Grett** shows you stone and coal, and why iron is still too hard.',
+              '**Ansel** helps you make stone armour, hands you a sword, and lets you pick one booster to set at the anvil.',
+              '**Hob** lets you cut ripe wheat and trade it for a Pet Treat.',
+              '**Wren** helps you craft a Catch Sphere and catch your first pet.',
+              '**Hilde** shows you a talent and runs a short fighting drill.',
+              'On the Flat waits **Old Clanger**, a hermit crab wearing the harbour bell. Nobody dies: he just gives up.',
+              '**Captain Wim** takes you across to the main island on the cog Frieda.',
+            ],
+          },
+          'Want to see it again? `/tutorial` takes you back for a visit. Your character waits safely until you return.',
+        ],
+      },
+      {
+        id: 'harbour',
+        title: 'Anker Harbour and the Capital',
+        shot: 'r_harbour_d',
+        blocks: [
+          'Frieda brings you in past Anker Harbour, and you step off in the Capital. Miss Ledger welcomes you and sends you to Temper’s forge. Temper is the smith: he shoes your first horse, and Cinder ties your first grappling hook.',
+          'Below, the harbour stays busy. Ships come and go, slime pads throw you out to the isles, and the bells are loudest on the water. The Borderlands lie at the far edge, past Sergeant Vex.',
         ],
       },
       {
         id: 'eldervale',
-        title: 'Eldervale',
-        image: '/world/eldervale.jpg',
+        title: 'The skill isles',
+        shot: 'r_isle_farming',
         blocks: [
           'The outer isles, one for each gathering skill. Each has its own people, events and records.',
           {
@@ -281,6 +313,16 @@ const en = {
         blocks: [
           'The Veins: a dig world under the islands that resets every day. Geodes grow more common and bigger the deeper you go. Strike them to fill their Resonance, shatter them, and keep what is inside.',
           'Shardlings skitter through the tunnels. The Violet Deep opens at Mining 20. Bring a good pickaxe, and something to light the way.',
+        ],
+      },
+      {
+        id: 'your-island',
+        title: 'Your own island',
+        blocks: [
+          { starters: true },
+          'At **Aetherion level 20** the Isle Dock opens to you. Three gates stand there: **Grove Camp**, a mossy woodland isle under a big old oak; **Quarry Outpost**, a rocky isle with ore in its stone; and **Tide Dock**, a sandy isle round a lagoon. Walk through one, and that island is yours for good.',
+          'Then you build: quarries with a minion that dig on their own, mills and forges that press 128 blocks into one, and belts that carry it all to your hut. The goal bar always says what to do next on your island.',
+          'At **level 75** you can found a guild. A guild can raise a Guild Hall and a Harbour Beacon, and the beacon makes every member’s quarries a little faster.',
         ],
       },
       {
@@ -447,7 +489,7 @@ const de = {
                 q: 'Wie trete ich bei?',
                 a: [
                   { steps: ['Minecraft **Java Edition {version}** öffnen.', 'Mehrspieler, dann Server hinzufügen.', '`{ip}` eintragen und beitreten.'] },
-                  'Du landest in Anker Harbour. Egon wartet am Pier. Sprich ihn an, dann ergibt sich die erste Stunde von selbst.',
+                  'Du landest in der Lobby, einer kleinen Insel im Himmel. Wähl einmal deine Sprache, geh durch das Mondtor, und dein erster Morgen auf Morningbell beginnt.',
                 ],
               },
               {
@@ -482,17 +524,17 @@ const de = {
               {
                 q: 'Ich bin drin. Und jetzt?',
                 a: [
-                  'Folge Egon. Er schickt dich Holz hacken, Erz holen und Besorgungen machen, dann weiter zu Miss Ledger, die deine Skills freischaltet. Nach ihrem Stempel zeigt sie dir die Wege: Forage Isle, Farm Isle, Angeln bei Tackle oder Kampf bei Sergeant Vex.',
-                  'Es gibt keinen falschen Weg. Die anderen kannst du später immer noch gehen.',
+                  'Morningbell zeigt dir eins nach dem anderen: dein Journal, Holz, Stein, Rüstung und Booster, Weizen, dein erstes Pet, ein Talent und eine Kampfübung. Am Ende wartet Old Clanger, dann bringt dich Kapitän Wim zur Hauptinsel. Die ganze Reihenfolge steht auf der Seite [Welt](/wiki/world#morningbell).',
+                  'Auf der Hauptinsel begrüßt dich Miss Ledger in der Hauptstadt und schickt dich zu Tempers Schmiede. Danach stehen dir die Wege offen: die Skill-Inseln, die Minen, die Borderlands. Es gibt keinen falschen Weg.',
                 ],
               },
               {
                 q: 'Ich weiß nicht mehr, was als Nächstes kommt.',
-                a: ['Tipp `/guide`. Es zeigt genau einen nächsten Schritt. Am Schreibtisch von Miss Ledger gibt es außerdem **Wohin jetzt?**, das die Wege wieder öffnet.'],
+                a: ['Öffne dein Journal, das Buch im letzten Slot deiner Hotbar. Die Seite **Heute** zeigt immer deinen nächsten Schritt, `/guide` zeigt ihn auch. Am Schreibtisch von Miss Ledger in der Hauptstadt gibt es außerdem **Wohin jetzt?**, das die Wege wieder öffnet.'],
               },
               {
                 q: 'Kann ich auf Deutsch spielen?',
-                a: ['Ja. Tipp `/sprache de` im Spiel. Diese Website hat oben ihren eigenen EN-/DE-Schalter.'],
+                a: ['Ja. Die Lobby fragt dich einmal, wenn du zum ersten Mal ankommst, und deine Wahl gilt auf jedem Server. Ändern kannst du sie mit `/sprache` in der Lobby. Diese Website hat oben ihren eigenen EN-/DE-Schalter.'],
               },
               {
                 q: 'Was heißt Pre-Beta für mich?',
@@ -586,7 +628,7 @@ const de = {
         id: 'how',
         title: 'So funktionieren Skills',
         blocks: [
-          'Lullvane hat Dutzende Skills in sieben Familien: **Combat, Mining, Farming, Fishing, Foraging**, dazu **Utility** und **Dungeon**. Miss Ledger schaltet sie im Tutorial frei, verwaltet werden sie im Aetherion Manager.',
+          'Lullvane hat Dutzende Skills in sieben Familien: **Combat, Mining, Farming, Fishing, Foraging**, dazu **Utility** und **Dungeon**. Du lernst sie auf Morningbell kennen: Burrs Baum bringt dir die ersten Skill-XP, und Hilde zeigt dir, wie du ein Talent wählst. Verwaltet werden sie in deinem Journal, auf der Seite Skills.',
           { h3: 'Slots' },
           'Skills rüstest du in Slots aus. Der erste Slot ist frei, weitere öffnen sich mit deinen insgesamt verdienten Coins. Ein ausgerüsteter Skill bekommt XP, sobald du seine Art Arbeit machst. Utility-Skills bekommen von allem die Hälfte. Nicht ausgerüstete Skills bekommen nichts, also wähl gut, was du einsetzt.',
           { h3: 'Level und Seltenheit' },
@@ -602,7 +644,7 @@ const de = {
           { items: ['combat_sword_5', 'mining_pickaxe_5', 'farming_hoe_5', 'fishing_rod_5', 'foraging_axe_5'] },
           'Jeder Pfad hat seine eigene Werkzeug- und Rüstungsleiter, Stufe I bis V. Die nächste Stufe craftest du aus der vorherigen plus Material, übersprungen wird nichts.',
           'Hacken, Äxte und Angeln steigen im Level, während du sie benutzt, und höhere Stufen kommen weiter. Jeder Pfad hat außerdem eine Charm-Reihe: Token, dann Charm, dann Relic.',
-          'Booster setzt du in Ausrüstung ein, für feste Werte obendrauf. Temper zeigt dir das auf dem Weg zur Capital.',
+          'Booster setzt du in Ausrüstung ein, für feste Werte obendrauf. Ansel zeigt dir das auf Morningbell: Du suchst dir einen aus und setzt ihn am Amboss ein.',
         ],
       },
       {
@@ -610,7 +652,7 @@ const de = {
         title: 'Combat',
         item: 'combat_sword_5',
         blocks: [
-          'Combat-XP gibt es für Kills. Der Weg beginnt bei **Sergeant Vex** am Tor zu den Borderlands, der deine Ausrüstung prüft, bevor er dich irgendwohin schickt. Rüstung an, Klinge in der Hand, Essen in der Tasche.',
+          'Combat-XP gibt es für Kills. Der Weg beginnt bei **Sergeant Vex** am Tor zu den Borderlands. Rüstung an, Klinge in der Hand, Essen in der Tasche.',
           'Nach Vex kommen die Riten der Borderlands, dann Boss-Jagden. Bosse droppen ihre eigenen Waffen, und nur so bekommt man sie.',
           { note: 'Skills, nach denen du suchen solltest: Heavy Hands, Boss Grudge, Last Word.' },
         ],
@@ -660,21 +702,52 @@ const de = {
 
   world: {
     title: 'Welt',
-    lead: 'Vier Orte, in der Reihenfolge, in der du sie findest. Die Screenshots erzählen das meiste.',
+    lead: 'Die Orte auf deinem Weg, in der Reihenfolge, in der du sie findest. Die Bilder sind Screenshots aus dem Spiel.',
     sections: [
       {
-        id: 'harbour',
-        title: 'Anker Harbour',
-        image: '/world/harbour-spawn.jpg',
+        id: 'lobby',
+        title: 'Die Lobby',
+        shot: 'hub_gate',
         blocks: [
-          'Hier kommen alle an. Egon wartet am Pier, der Forager hackt in der Nähe Holz, und der Quartermaster will Kohle. Die Straße steigt von den Docks zur Capital hinauf, wo Miss Ledger ihren Schreibtisch hat und Temper auf halbem Weg arbeitet.',
-          'Schleimpads am Hafen werfen dich zu den Inseln hinaus. Am anderen Rand liegen die Borderlands, hinter Sergeant Vex. Schiffe kommen und gehen. Auf dem Wasser sind die Glocken am lautesten.',
+          'Jeder Besuch beginnt auf einer kleinen Insel im Himmel. Beim ersten Mal wählst du deine Sprache: Sie gilt auf jedem Server, und mit `/sprache` in der Lobby änderst du sie später.',
+          'Ein Drache zieht Kreise, ein Schiff segelt vorbei, und das Mondtor in der Mitte bringt dich weiter. Für Neue heißt das: nach Morningbell.',
+        ],
+      },
+      {
+        id: 'morningbell',
+        title: 'Morningbell',
+        shot: 'mb_hero2',
+        blocks: [
+          'Jeder neue Spieler fängt auf dieser kleinen Insel an, kurz vor Sonnenaufgang. Läute die Glocke, und die Sonne geht auf. Dann zeigen dir die Inselleute eins nach dem anderen:',
+          {
+            steps: [
+              '**Oda** gibt dir dein Journal, das Buch im letzten Slot deiner Hotbar.',
+              '**Burr** lässt dich einen Baum fällen, das Holz tauschen und eine Simple Pickaxe craften.',
+              '**Grett** zeigt dir Stein und Kohle, und warum Eisen noch zu hart ist.',
+              '**Ansel** hilft dir bei einer Steinrüstung, gibt dir ein Schwert und lässt dich einen Booster aussuchen, den du am Amboss einsetzt.',
+              '**Hob** lässt dich reifen Weizen schneiden und gegen ein Pet Treat tauschen.',
+              '**Wren** hilft dir, eine Catch Sphere zu craften und dein erstes Pet zu fangen.',
+              '**Hilde** zeigt dir ein Talent und macht eine kurze Kampfübung mit dir.',
+              'Auf dem Watt wartet **Old Clanger**, ein Einsiedlerkrebs, der die Hafenglocke als Haus trägt. Niemand stirbt: Er gibt einfach auf.',
+              '**Kapitän Wim** bringt dich mit der Kogge Frieda zur Hauptinsel.',
+            ],
+          },
+          'Du willst es nochmal sehen? `/tutorial` bringt dich zu Besuch zurück. Dein Charakter wartet sicher, bis du wiederkommst.',
+        ],
+      },
+      {
+        id: 'harbour',
+        title: 'Anker Harbour und die Hauptstadt',
+        shot: 'r_harbour_d',
+        blocks: [
+          'Frieda bringt dich an Anker Harbour vorbei, und du steigst in der Hauptstadt aus. Miss Ledger begrüßt dich und schickt dich zu Tempers Schmiede. Temper ist der Schmied: Er beschlägt dein erstes Pferd, und Cinder knüpft dir deinen ersten Enterhaken.',
+          'Unten bleibt der Hafen geschäftig. Schiffe kommen und gehen, Schleimpads werfen dich zu den Inseln hinaus, und auf dem Wasser sind die Glocken am lautesten. Am anderen Rand liegen die Borderlands, hinter Sergeant Vex.',
         ],
       },
       {
         id: 'eldervale',
-        title: 'Eldervale',
-        image: '/world/eldervale.jpg',
+        title: 'Die Skill-Inseln',
+        shot: 'r_isle_farming',
         blocks: [
           'Die äußeren Inseln, eine für jeden Sammel-Skill. Jede hat ihre eigenen Leute, Events und Rekorde.',
           {
@@ -694,6 +767,16 @@ const de = {
         blocks: [
           'The Veins: eine Grabwelt unter den Inseln, die sich jeden Tag zurücksetzt. Je tiefer du kommst, desto häufiger und größer werden die Geoden. Schlag sie an, bis ihre Resonanz voll ist, zerbrich sie und behalte, was drin ist.',
           'Shardlings huschen durch die Gänge. Der Violet Deep öffnet sich ab Mining 20. Nimm eine gute Spitzhacke mit, und etwas, das Licht macht.',
+        ],
+      },
+      {
+        id: 'your-island',
+        title: 'Deine eigene Insel',
+        blocks: [
+          { starters: true },
+          'Ab **Aetherion-Level 20** öffnet sich dir das Isle Dock. Dort stehen drei Tore: **Grove Camp**, eine moosige Waldinsel unter einer großen alten Eiche; **Quarry Outpost**, eine felsige Insel mit Erz im Stein; und **Tide Dock**, eine Sandinsel um eine Lagune. Geh durch eines, und die Insel gehört dir für immer.',
+          'Dann baust du: Steinbrüche mit einem Minion, die von selbst graben, Mühlen und Schmieden, die 128 Blöcke zu einem pressen, und Förderbänder, die alles zu deiner Hütte bringen. Die Zielleiste sagt dir immer, was als Nächstes auf deiner Insel dran ist.',
+          'Ab **Level 75** kannst du eine Gilde gründen. Eine Gilde kann eine Gildenhalle und ein Leuchtfeuer bauen, und das Leuchtfeuer macht die Steinbrüche aller Mitglieder ein bisschen schneller.',
         ],
       },
       {
