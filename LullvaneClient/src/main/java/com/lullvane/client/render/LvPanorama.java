@@ -140,9 +140,10 @@ public final class LvPanorama {
         Minecraft mc = Minecraft.getInstance();
         long now = Util.getMillis();
         // still on Minecraft's first-start accessibility screen, like vanilla, and on the loading screen before it: both
-        // come before anyone could turn the panorama speed down
+        // come before anyone could turn the panorama speed down. The overlay check keeps a start whose loading failed
+        // twice (vanilla then opens the menu without ever finishing the load) from leaving the hub still for good.
         boolean still = mc.screen instanceof AccessibilityOnboardingScreen
-            || (mc.options.onboardAccessibility && !mc.isGameLoadFinished());
+            || (mc.options.onboardAccessibility && !mc.isGameLoadFinished() && mc.getOverlay() != null);
         if (lastFrame >= 0L && !still) {
             float dt = Math.min(100L, Math.max(0L, now - lastFrame)) / 1000f;
             double speed = mc.options.panoramaSpeed().get();
