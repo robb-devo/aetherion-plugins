@@ -193,12 +193,21 @@ deploy_one() { # deploy_one <alias> <why>
     if python3 "$ST/decor_patch.py" check "$W/decor.json" "$ST/frame.json" > /dev/null; then
       echo "  decor.json: the frame is in already"
     else
-      [ -e "$BK/$a/decor.json" ] || cp -p "$W/decor.json" "$BK/$a/decor.json"
-      if [ -s "$BK/$a/decor.json" ] && cmp -s "$BK/$a/decor.json" "$W/decor.json"; then
-        echo "  $(python3 "$ST/decor_patch.py" add "$W/decor.json" "$ST/frame.json")"
-        chown --reference="$BK/$a/decor.json" "$W/decor.json"; chmod --reference="$BK/$a/decor.json" "$W/decor.json"
+      # a copy of the file as it is now (a second run whose old copy differs keeps both), then the frame goes in
+      b="$BK/$a/decor.json"
+      [ -e "$b" ] && ! cmp -s "$b" "$W/decor.json" && b="$BK/$a/decor.json.$(date +%H%M%S)"
+      [ -e "$b" ] || cp -p "$W/decor.json" "$b"
+      out="no backup"
+      if cmp -s "$b" "$W/decor.json" && out=$(python3 "$ST/decor_patch.py" add "$W/decor.json" "$ST/frame.json" 2>&1) \
+          && python3 "$ST/decor_patch.py" check "$W/decor.json" "$ST/frame.json" > /dev/null; then
+        echo "  $out (copy before: backups/$NAME/$a/$(basename "$b"))"
       else
-        echo "!! no backup of decor.json - the frame is not added"
+        echo "!! decor.json: $(echo "$out" | tail -1) - the frame is not in, the old jars go back (not started new)"
+        restore_server "$a" "$d"
+        s=$(snap "$d")
+        start_server "$a" "$d" || echo "!! no java for $a after the start"
+        if wait_boot "$d" $s 240; then RESULT[$a]="NOT SWAPPED (decor.json; the old jars run)"; else RESULT[$a]="DOWN - needs a hand"; fi
+        return 1
       fi
     fi
   fi
@@ -215,7 +224,7 @@ deploy_one() { # deploy_one <alias> <why>
     fi
     echo "$a OK $(date +%T)"; return 0
   fi
-  echo "!! $a did not come up right - its old jars$( [ "$a" = mmot ] && echo " and decor.json") go back"
+  echo "!! $a did not come up right - its old jars go back$( [ "$a" = mmot ] && echo ", the frame leaves decor.json")"
   stop_server "$a" "$d" || echo "!! $a java still running"
   restore_server "$a" "$d"
   s=$(snap "$d")

@@ -135,7 +135,7 @@ boot_check() {
   rm -f "$B"
 }
 
-# restore_server <alias> <dir>: the jars (and on mmo-t the island world) from the backup back in place (server down)
+# restore_server <alias> <dir>: the jars from the backup back in place, on mmo-t the frame out of decor.json (server down)
 restore_server() {
   local a=$1 d=$2 p="$2/plugins" f pl j
   [ -d "$BK/$a" ] || { echo "!! no backup $BK/$a"; return 1; }
@@ -147,9 +147,13 @@ restore_server() {
     rm -f "$p/.paper-remapped/$(basename "$f")"
     echo "  $a/$(basename "$f") back ($(short "$p/$(basename "$f")"))"
   done
-  if [ "$a" = mmot ] && [ -f "$BK/$a/decor.json" ]; then
-    cp -p "$BK/$a/decor.json" "$d/morningbell/decor.json" && echo "  mmo-t decor.json back ($(sha256sum < "$d/morningbell/decor.json" | cut -c1-8))" \
-      || { echo "!! the old decor.json could not be put back"; return 1; }
+  if [ "$a" = mmot ]; then
+    # only the frame comes out again; everything else in the file stays as it is now (the copy in the backup is for
+    # a hand, if ever needed)
+    local out
+    out=$(python3 "$ST/decor_patch.py" remove "$d/morningbell/decor.json" "$ST/frame.json" 2>&1) \
+      || { echo "!! the frame could not be taken out of decor.json: $(echo "$out" | tail -1)"; return 1; }
+    echo "  mmo-t $out"
   fi
 }
 # pack_restore: the served pack from before this round back over the served zip (the proxy notices within a minute)

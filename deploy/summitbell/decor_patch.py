@@ -6,10 +6,12 @@
   python3 decor_patch.py check <decor.json> <frame.json>    exit 0 when the frame is in, 3 when not
 
 Everything else in the file stays as it is (Robb's live edits included); the order and layout are the generator's
-(tools/isle/decor.listing: sorted by x, z, y, cmd, yaw; json indent 1). Prints the prop count and the new sha256.
+(tools/isle/decor.listing: sorted by x, z, y, cmd, yaw; json indent 1), the file keeps its owner and mode and is
+replaced in one step. Prints the prop count and the new sha256; exit 1 when it could not be read or written.
 """
 import hashlib
 import json
+import os
 import sys
 
 KEYS = ("item", "cmd", "x", "y", "z", "yaw", "scale", "lift")
@@ -50,7 +52,10 @@ def main(mode, path, frame_path):
     tmp = path + ".bell-tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(text)
-    import os
+    # the new file keeps the old one's owner and mode (the server runs as its own user)
+    st = os.stat(path)
+    os.chown(tmp, st.st_uid, st.st_gid)
+    os.chmod(tmp, st.st_mode & 0o7777)
     os.replace(tmp, path)
     print("decor.json: %d props, sha256 %s" % (len(props), hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]))
     return 0
