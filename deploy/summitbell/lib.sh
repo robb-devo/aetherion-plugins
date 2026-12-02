@@ -10,10 +10,11 @@ ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherionTutorial"
 # what each backend gets: Core, Items and Quests everywhere (the notes under the compass), the Tutorial where it runs
 # (mmo-t, mmo-r)
 plugins_of() { case "$1" in mmot|mmor) echo "$ALL_PLUGINS" ;; *) echo "AetherionCore AetherionItems AetherionQuests" ;; esac; }
-# the builds live before this round (sha256, first 8): round 5's (PROJECT_STATE "Live plugin builds", 2026-12-02 11:21)
+# the builds live before this round (sha256, first 8; PROJECT_STATE "Live plugin builds"): Core of the ground arrows
+# deploy (2026-12-02 12:59, main a4a87b0b; round 5's before that), Items, Quests and Tutorial of round 5 (11:21)
 before_of() {
   case "$1" in
-    AetherionCore) echo "c4e3f8b5" ;;
+    AetherionCore) echo "fe58197b c4e3f8b5" ;;
     AetherionItems) echo "2b7fde8c" ;;
     AetherionQuests) echo "73480951" ;;
     AetherionTutorial) echo "fa9b80ec" ;;
