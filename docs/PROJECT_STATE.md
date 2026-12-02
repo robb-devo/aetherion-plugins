@@ -2127,8 +2127,10 @@ world gets one data pack for the music).
   and goes when the player leaves the hub.
   Since 2026-12-02 (Robb: the arrows sat partly in the ground) every `GroundArrows` arrow, hub and Morningbell alike,
   lies on even, open ground: the height clears the ground under its whole outline at the pulse's size (tip, arm ends,
-  arm middles), 0.035 over it; it slides up to 0.8 blocks along the route to find a spot without a step, a plant or
+  arm middles), 0.035 over it; it slides up to 0.4 blocks (0.8 until the evening) along the route to find a spot without a step, a plant or
   snow, bridges at most half a block, and is left out where a wall or a stair edge would cut it.
+  Since 2026-12-02 night the arrows lie closer (Robb wanted the direction clearer): one every 1.8 blocks (was 2.4),
+  eight ahead (was six), so they read as one trail and still reach about 14 blocks.
 - **Wendell's gold "!"** (2026-12-02, Robb: he needs a sign that he can be talked to): the network's quest coin
   (`aetherion:npc` U+EC10, as Quests' `NpcBadge.coin` AVAILABLE) on the left end of his badge, breathing slowly, for
   everyone who has not clicked him yet (not during their welcome, not while his field is open for them). The action
