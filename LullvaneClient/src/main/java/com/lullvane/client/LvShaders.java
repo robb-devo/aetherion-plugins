@@ -36,8 +36,9 @@ import java.util.zip.ZipFile;
  * the same way Iris's own shader menu does.
  *
  * <p>The modpack ships no shader settings: launchers put a pack's files back on every update, which would undo the
- * player's choices. The welcome screen switches Complementary on instead, and this class writes the start values when
- * Complementary was never set up ({@link #LOOK} plus Balanced).
+ * player's choices. The profile picked on the welcome screen switches Complementary on instead (before that, or when a
+ * launcher's quick play skips it, {@link #firstStart} does), and this class writes the start values when Complementary
+ * was never set up: {@link #LOOK} plus the chosen quality, Balanced when none was chosen.
  */
 public final class LvShaders {
     /** OTHER: a pack the player picked in Iris's own shader menu (it is on, but not Complementary). */
@@ -46,7 +47,8 @@ public final class LvShaders {
     /**
      * Lullvane's quality levels for Complementary, lightest first: one of Complementary's own profiles (a
      * "profile.NAME" line of its shaders.properties) plus a few values on top. Balanced is Complementary's default (HIGH)
-     * with coloured light from lamps (COLORED_LIGHTING=256), the network's chosen look; the modpack starts with it.
+     * with coloured light from lamps (COLORED_LIGHTING=256), the network's chosen look, and the level a Complementary
+     * never set up starts in when it is switched on without one.
      */
     public enum Quality {
         LIGHT("LOW", Map.of(), "shader.quality.light"),
