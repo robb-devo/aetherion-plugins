@@ -1379,8 +1379,9 @@ talk:
     shoes_forge: "Halt still. Eisen hört auf den Hammer, nicht auf dich."
     # First fifteen minutes (listener/MountChain.java): Temper shoes the first horse himself
     horse_hello_1: "Ein Pferd? Gern. Bring mir sechs Eisen, dann beschlag ich sie."
-    horse_hello_2: "Für Eisen brauchst du die Mining Pickaxe 2. Der Shaft Foreman in der Mine zahlt deine erste Schicht in Eisenbarren, genug dafür."
+    horse_hello_2: "Für Eisenerz brauchst du die Mining Pickaxe 2. Der Shaft Foreman in der Mine zahlt deine erste Schicht in Eisenbarren: sechs davon reichen mir auch."
     horse_hello_3: "Bergbau-Rüstung aus Kupfer und ein Booster in der Spitzhacke machen den Schacht schneller. Steht alles in deinem Journal."
+    horse_iron_ready: "Ein Pferd? Sechs Eisen, dann beschlag ich sie. Die hast du ja schon dabei."
     horse_bars: "Aus deinen Barren wird im Rezeptbuch die Mining Pickaxe 2. Dann sechs Eisen, und sie ist beschlagen."
     horse_pick: "Erst die Mining Pickaxe 2. Der Foreman im Schacht zahlt dir das Eisen dafür."
     horse_iron: "Eisen {n} von sechs. Das Eisenerz im Schacht gehört jetzt dir."
