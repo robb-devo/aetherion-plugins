@@ -521,7 +521,8 @@ public final class WildlifeLooks implements Listener {
                     EntityType.POLAR_BEAR, EntityType.POLAR_BEAR, EntityType.POLAR_BEAR,
                     EntityType.FOX, EntityType.RABBIT, EntityType.GOAT
             );
-            case DESERT -> List.of(EntityType.RABBIT, EntityType.HORSE, EntityType.CAMEL, EntityType.RABBIT);
+            // no camels (2026-12-02, Robb: "Kamele komplett raus")
+            case DESERT -> List.of(EntityType.RABBIT, EntityType.HORSE, EntityType.RABBIT);
             default -> List.of(
                     EntityType.COW, EntityType.PIG, EntityType.SHEEP, EntityType.CHICKEN,
                     EntityType.RABBIT, EntityType.HORSE, EntityType.GOAT

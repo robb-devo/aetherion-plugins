@@ -16,6 +16,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -59,14 +60,64 @@ public final class MainArrival implements Listener {
         Bukkit.getMessenger().registerOutgoingPluginChannel(plugin, "BungeeCord");
     }
 
+    /**
+     * A graduate comes down where the ferry film begins, over the bay (2026-12-02, Robb: "man spawnt kurz auf der
+     * Capital, dann kommt die Cutscene, dann spawnt man erneut ... zuerst die Cutscene, dann ein einziger Spawn").
+     * The capital is where the film ends, the one landing.
+     */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onSpawnLocation(org.spigotmc.event.player.PlayerSpawnLocationEvent event) {
+        FerryArrival ferry = plugin.ferry();
+        if (ferry == null || !ferry.enabled()) {
+            return;
+        }
+        try {
+            if (plugin.store().load(event.getPlayer().getUniqueId()).state != TutorialStore.State.GRADUATING) {
+                return;
+            }
+            Location shot = ferry.openingShot(event.getSpawnLocation().getWorld());
+            if (shot != null) {
+                event.setSpawnLocation(shot);
+            }
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("[Ferry] could not put " + event.getPlayer().getName() + " down at the bay: " + ex);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         if (plugin.store().load(player.getUniqueId()).state == TutorialStore.State.GRADUATING) {
             // before the Hub's own first-join hint ("FIND EGON") goes out: Egon's welcome is behind this player
             quietHarbourHint(player);
+            FerryArrival ferry = plugin.ferry();
+            if (ferry != null && ferry.enabled()) {
+                // the film starts at once, inside its white, so the first picture is the bay and not the capital;
+                // it holds the white until the character from the isle is here, and ends on the capital spawn
+                arrive(player, ferry);
+                return;
+            }
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> look(player, 0), 30L);
+    }
+
+    /** The ferry film from the join on; the welcome once it has landed the player on the capital spawn. */
+    private void arrive(Player player, FerryArrival ferry) {
+        UUID id = player.getUniqueId();
+        ferry.play(player, () -> {
+            CharacterTransport transport = transport();
+            return transport == null || !(transport.isArriving(id) || transport.isHeld(id));
+        }, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            plugin.store().forget(id);
+            TutorialStore.Entry entry = plugin.store().load(id);
+            if (entry.state == TutorialStore.State.GRADUATING) {
+                welcome(player, entry);
+            }
+            plugin.store().forget(id);
+        });
     }
 
     /**

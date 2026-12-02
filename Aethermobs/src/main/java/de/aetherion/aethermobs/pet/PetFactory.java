@@ -1393,8 +1393,10 @@ public class PetFactory {
         );
 
         // A-41 (R-38): rarer, the camel was the most seen wild pet on the island.
+        // 2026-12-02 (Robb): off in the wild until there is a desert or a beach for it (weight 0 never spawns; caught
+        // camels stay in their owners' collections).
         camel.setSpawnWeight(
-                4.0
+                0.0
         );
 
         addRarity(camel, Rarity.COMMON, 6.3, 12.6, COMMON);

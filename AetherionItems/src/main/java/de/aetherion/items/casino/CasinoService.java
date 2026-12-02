@@ -41,7 +41,6 @@ public final class CasinoService implements Listener {
 
     public static final String NPC_NAME = "§6Lucky Vince";
     public static final String PREFIX = "§6Lucky Vince §8» §f";
-    public static final String LOBBY_TITLE = "§8✦ §6§lCASINO §8✦";
 
     static final int LOBBY_SLOTS_SLOT = 11;
     static final int LOBBY_INFO_SLOT = 13;
@@ -149,7 +148,7 @@ public final class CasinoService implements Listener {
     }
 
     void openLobby(Player player) {
-        Inventory inventory = Bukkit.createInventory(new LobbyHolder(), 27, LOBBY_TITLE);
+        Inventory inventory = Bukkit.createInventory(new LobbyHolder(), 27, CasinoGames.page(CasinoGames.PAGE_LOBBY));
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             inventory.setItem(slot, ChromePage.spacer());
         }
@@ -184,16 +183,8 @@ public final class CasinoService implements Listener {
         inventory.setItem(LOBBY_CLOSE_SLOT, ChromePage.icon(
                 GuiItems.named(Material.BARRIER, "§cLeave", "§7Walk away with dignity."), ChromePage.CLOSE));
         games.paintLobbyLights(inventory);
-        // Book page: the tables and the purse on seals, the bulbs and Leave in sockets round them.
-        Map<Integer, ChromePage.Mark> marks = new java.util.HashMap<>();
-        for (int slot : CasinoGames.LOBBY_LIGHTS) {
-            marks.put(slot, ChromePage.Mark.BUTTON);
-        }
-        marks.put(LOBBY_CLOSE_SLOT, ChromePage.Mark.BUTTON);
-        marks.put(LOBBY_SLOTS_SLOT, ChromePage.Mark.SEAL);
-        marks.put(LOBBY_INFO_SLOT, ChromePage.Mark.SEAL);
-        marks.put(LOBBY_ROULETTE_SLOT, ChromePage.Mark.SEAL);
-        ChromePage.open(player, inventory, ChromePage.Theme.CASINO, LOBBY_TITLE, marks, false);
+        // The floor's page draws the tables and the purse on medallions, the bulbs and Leave in sockets round them.
+        player.openInventory(inventory);
         player.playSound(player.getLocation(), Sound.BLOCK_CHEST_OPEN, 0.35f, 1.35f);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.3f, 1.7f);
     }

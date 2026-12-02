@@ -41,6 +41,13 @@ public final class NaturalSpawnGuard implements Listener, Runnable {
     public void onCreatureSpawn(CreatureSpawnEvent event) {
         Location at = event.getLocation();
         World world = at.getWorld();
+        if (event.getEntityType() == org.bukkit.entity.EntityType.CAMEL && !isPet(event.getEntity())
+                && !isProtectedEntity(event.getEntity())) {
+            // 2026-12-02, Robb: "Kamele komplett raus" (no desert or beach for them yet), in every world, however
+            // they come (natural, villages, the wildlife pools, eggs)
+            event.setCancelled(true);
+            return;
+        }
         if (world == null || !applies(world)) {
             return;
         }
@@ -108,6 +115,21 @@ public final class NaturalSpawnGuard implements Listener, Runnable {
         cullHostilesOutsideBorderlands(areas, mobs);
         cullTieredAnimalsOutsideBorderlands(areas, mobs);
         cullVanillaBats();
+        cullCamels();
+    }
+
+    /** Camels that were already out in the world before they were taken out (Robb, 2026-12-02): gone near players. */
+    private void cullCamels() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            for (Entity entity : player.getWorld().getNearbyEntities(player.getLocation(), 96, 64, 96,
+                    e -> e.getType() == org.bukkit.entity.EntityType.CAMEL)) {
+                if (!entity.isValid() || isPet(entity) || isProtectedEntity(entity)) {
+                    continue;
+                }
+                entity.eject();
+                entity.remove();
+            }
+        }
     }
 
     /** Remove lingering vanilla bats near players (pets are tagged and skipped). */
