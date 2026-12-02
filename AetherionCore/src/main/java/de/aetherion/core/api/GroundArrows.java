@@ -58,6 +58,10 @@ public final class GroundArrows {
     private static final double TILT_MAX = Math.toRadians(45.0);
     /** the most a tilted arrow may hover over the ground under a part of it (the inner corner of a stair) */
     private static final double HOVER_MAX = 0.6;
+    /** a flight of steps is read every this many blocks, two before and two after the arrow's middle */
+    private static final double FLIGHT_STEP = 0.5;
+    /** the most an arrow on a flight may hover over a step's inner corner */
+    private static final double FLIGHT_HOVER = 1.05;
     /** the arrow's outline in its own frame {across, forward}: the tip, both arm ends, both arm middles */
     private static final double[][] OUTLINE = {
             {0.0, 0.20}, {-0.30, -0.18}, {0.30, -0.18}, {-0.15, 0.01}, {0.15, 0.01}};
@@ -208,6 +212,10 @@ public final class GroundArrows {
             steps |= Math.abs(there[k] - ground) > 0.07;
             top = Math.max(top, there[k]);
         }
+        Spot flight = staircase(world, x, z, ground, heading, fx, fz, there);
+        if (flight != null) {
+            return flight;
+        }
         if (steps) {
             Spot tilted = tilted(world, x, z, ground, heading, fx, fz, there);
             if (tilted != null) {
@@ -245,6 +253,48 @@ public final class GroundArrows {
         }
         for (int k = 0; k < OUTLINE.length; k++) {
             if (base + OUTLINE[k][1] * PULSE_SCALE * slope - there[k] > HOVER_MAX) {
+                return null;
+            }
+        }
+        return new Spot(x, z, ground, base, heading, (float) pitch, 0);
+    }
+
+    /**
+     * The arrow laid on a flight of steps, whatever they are built of: stair blocks, slabs or full blocks (Robb,
+     * 2026-12-02 night, the hub's granite steps: "pfeile, immernoch nich schräg"). The ground is read every half block
+     * from one block behind the middle to one block ahead of it; it is a flight when it climbs (or falls) all the way,
+     * by at most a block at a time and by one and a half to two blocks in all. A lone ledge or a wall is not a flight.
+     * The arrow lies on the line through the steps' edges and may hover up to a block over a step's inner corner.
+     */
+    private static Spot staircase(World world, double x, double z, double ground, float heading, double fx, double fz,
+                                  double[] there) {
+        double[] h = new double[5];
+        for (int i = 0; i < h.length; i++) {
+            double d = (i - 2) * FLIGHT_STEP;
+            h[i] = i == 2 ? ground : groundTop(world, x + fx * d, z + fz * d, ground);
+            if (Double.isNaN(h[i])) {
+                return null;
+            }
+        }
+        double rise = h[4] - h[0];
+        if (Math.abs(rise) < 1.5 || Math.abs(rise) > 2.05) {
+            return null;
+        }
+        double sign = Math.signum(rise);
+        for (int i = 0; i < h.length - 1; i++) {
+            double up = (h[i + 1] - h[i]) * sign;
+            if (up < -0.01 || up > 1.01) {
+                return null;
+            }
+        }
+        double pitch = Math.max(-TILT_MAX, Math.min(TILT_MAX, Math.atan2(rise, 4 * FLIGHT_STEP)));
+        double slope = Math.tan(pitch);
+        double base = Double.NEGATIVE_INFINITY;
+        for (int k = 0; k < OUTLINE.length; k++) {
+            base = Math.max(base, there[k] - OUTLINE[k][1] * PULSE_SCALE * slope);
+        }
+        for (int k = 0; k < OUTLINE.length; k++) {
+            if (base + OUTLINE[k][1] * PULSE_SCALE * slope - there[k] > FLIGHT_HOVER) {
                 return null;
             }
         }
