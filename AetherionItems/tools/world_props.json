@@ -4,6 +4,17 @@
   14.0,
   7.0
  ],
+ "bell_frame": {
+  "cmd": 8445,
+  "foot": -16,
+  "lights": [
+   [
+    27.4,
+    7.8,
+    8.0
+   ]
+  ]
+ },
  "board_bell": {
   "cmd": 8421,
   "foot": 0,
@@ -149,6 +160,11 @@
     8.0
    ]
   ]
+ },
+ "morning_bell": {
+  "cmd": 8446,
+  "foot": -16,
+  "lights": []
  },
  "ore_bin": {
   "cmd": 8414,

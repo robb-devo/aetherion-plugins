@@ -76,7 +76,9 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
             below = place(pen, player, state);
         }
         // Core's HUD manager: bars that are not on top as cards under the radar, the timing moment under the crosshair
-        HudSlots.cards(pen, player, state, below + 3);
+        // short notes (a step done, something new) first, newest on top, then the cards
+        int cardsTop = HudSlots.notes(pen, player, state, below + 3, tick);
+        HudSlots.cards(pen, player, state, cardsTop);
         HudSlots.focus(pen, player);
         carrier.show(player, pen.build());
     }

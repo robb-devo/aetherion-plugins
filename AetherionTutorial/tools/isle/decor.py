@@ -64,10 +64,12 @@ with open(_META_PATH, encoding="utf-8") as _f:
 BOARD_HEIGHTS = tuple(WORLD["_board_heights"])
 
 # the scale each world prop stands at, when the caller does not say
-SCALE = {"lamp": 1.2, "lamp_twin": 1.2, "lamp_quay": 1.1, "signpost": 1.15}
+SCALE = {"lamp": 1.2, "lamp_twin": 1.2, "lamp_quay": 1.1, "signpost": 1.15, "bell_frame": 1.25}
 # the hidden chain in a post (the cells a body can bump into): (right, up, front) at the prop's scale
 POSTS = {"lamp": ((0, 0, 0), (0, 1, 0)), "lamp_twin": ((0, 0, 0), (0, 1, 0)), "lamp_quay": ((0, 0, 0), (0, 1, 0)),
-         "lamp_low": ((0, 0, 0),), "signpost": ((0, 0, 0), (0, 1, 0))}
+         "lamp_low": ((0, 0, 0),), "signpost": ((0, 0, 0), (0, 1, 0)),
+         # the summit bell's two posts, one block either side of the bell at scale 1.25
+         "bell_frame": tuple((r, up, 0) for r in (-1, 1) for up in (0, 1, 2))}
 
 
 def turn(r, f, yaw):

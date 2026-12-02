@@ -107,6 +107,7 @@ hud-cards:
   toast-scale: 0.24
   big-hold-ticks: 80          # after the rows are in; a left-click sends it away early
   toast-hold-ticks: 56
+  toasts-under-compass: true  # small cards as notes under the compass (pack HUD); false = in front of the eyes
 
 # Soft-hint waypoints (QuestHint "spot:<key>") — isle jump pads on the hub side.
 # Code defaults match the live pads; set a key here only if a pad moves.

@@ -189,6 +189,8 @@ public final class HudCards implements Listener {
     private double depth;
     private double bigY;
     private double toastY;
+    /** Small cards go under the compass (Core HudNotes) where the pack HUD draws them; off = in front of the eyes. */
+    private boolean toastsUnderCompass = true;
     private float bigScale;
     private float titleScale;
     private float toastScale;
@@ -332,6 +334,7 @@ public final class HudCards implements Listener {
         toastScale = (float) clamp(cfg.getDouble("hud-cards.toast-scale", 0.24), 0.08, 0.8);
         bigHold = (int) clamp(cfg.getInt("hud-cards.big-hold-ticks", 80), 30, 400);
         toastHold = (int) clamp(cfg.getInt("hud-cards.toast-hold-ticks", 56), 20, 300);
+        toastsUnderCompass = cfg.getBoolean("hud-cards.toasts-under-compass", true);
         bigStay = cfg.getBoolean("hud-cards.big-stay", false);
         staySneakOnly = bigStay && "sneak".equalsIgnoreCase(cfg.getString("hud-cards.big-stay-close", "both"));
         stayRead = (int) clamp(cfg.getInt("hud-cards.big-stay-read-ticks", 40), 6, 200);
@@ -373,7 +376,11 @@ public final class HudCards implements Listener {
         if (card == null || !enabledFor(player)) {
             return false;
         }
-        card = wrapped(journal(card));
+        card = journal(card);
+        if (card.kind() == Kind.TOAST && toastsUnderCompass && underCompass(player, card)) {
+            return true;
+        }
+        card = wrapped(card);
         if (bigStay && card.kind() == Kind.BIG) {
             card = withCloseHint(player, card, staySneakOnly);
         }
@@ -385,6 +392,41 @@ public final class HudCards implements Listener {
             now.endAt = Math.min(now.endAt, tick + 1);
         }
         return true;
+    }
+
+    /**
+     * A small card goes under the compass, top right (Core HudNotes, drawn by the pack HUD), not in front of the eyes:
+     * the middle stays for talk and big moments (Robb, 2026-12-02). False when that HUD is not drawing for this player;
+     * then the card shows the old way.
+     */
+    private boolean underCompass(Player player, Card c) {
+        LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+        List<Component> rows = new ArrayList<>();
+        if (c.rows() != null) {
+            for (Row row : c.rows()) {
+                if (row != null && row.text() != null && !row.text().isBlank()) {
+                    rows.add(legacy.deserialize(row.text()));
+                }
+            }
+        }
+        if (c.footer() != null && !c.footer().isBlank()) {
+            for (String line : c.footer().split("\n")) {
+                if (!line.isBlank()) {
+                    rows.add(legacy.deserialize(line));
+                }
+            }
+        }
+        de.aetherion.core.api.BarChrome.Icon icon = c.header() == null
+                ? de.aetherion.core.api.BarChrome.Icon.QUEST_READY : de.aetherion.core.api.BarChrome.Icon.STAR;
+        // a little longer than the old card: it waits in the corner, it does not stand in the way
+        int ticks = toastHold + 26 + 16 * Math.max(0, rows.size() - 1);
+        // its chime plays from Core once the note is on screen (it may wait its turn)
+        try {
+            return de.aetherion.core.api.HudNotes.show(player, icon,
+                    legacy.deserialize(c.title() == null ? "" : c.title()), c.accent(), rows, ticks);
+        } catch (LinkageError ex) {
+            return false;
+        }
     }
 
     /** Stay mode: the card's last line says how it goes away. */

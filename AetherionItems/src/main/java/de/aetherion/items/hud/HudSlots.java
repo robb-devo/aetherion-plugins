@@ -2,10 +2,15 @@ package de.aetherion.items.hud;
 
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudFocus;
+import de.aetherion.core.api.HudNotes;
 import de.aetherion.core.api.HudTop;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -43,6 +48,214 @@ final class HudSlots {
     private static final int LABEL_W = 230;
 
     private HudSlots() {
+    }
+
+    // ------------------------------------------------------------------ notes
+
+    /** Text width of a note (vanilla font px): one row of the first-morning note fits on a line. */
+    static final int NOTE_TEXT = 220;
+    /** The last ticks of a note: it dims, then goes. */
+    private static final int NOTE_FADE = 10;
+    /** The colours a note's mark and strip can take: done, new, warning, cold, rare, hot. */
+    private static final int[] NOTE_ACCENTS = {PanelPalette.CD_READY, PanelPalette.ABSORB, PanelPalette.HP_FILL,
+            PanelPalette.HP_FROZEN, PanelPalette.XP_FILL, PanelPalette.ST_LOW};
+
+    /**
+     * Notes under the radar (Core {@link HudNotes}): a step done, something new. Each is a title plate (its mark and
+     * the bold title in the note's colour) with a body plate under it (up to three lines, each row on its own line),
+     * as wide as each other. It comes in with one pulse (bright, softer, its own colour), a strip under it runs down
+     * while it stays, and it dims before it goes. Newest first, above the cards, never past {@link #CARD_FLOOR}: the
+     * newest is always drawn (its body cut to the lines left, at least its title), an older one only whole; one that
+     * does not fit waits in Core's line with its whole time ({@link HudNotes#room}). Returns where the cards start.
+     */
+    static int notes(HudPen pen, Player player, int state, int top, long tick) {
+        List<HudNotes.Note> notes;
+        try {
+            notes = HudNotes.live(player);
+        } catch (LinkageError ex) {
+            return top;
+        }
+        int y = top;
+        int drawn = 0;
+        for (HudNotes.Note note : notes) {
+            int room = CARD_FLOOR - y;
+            long age = tick - note.born();
+            boolean fading = note.until() - tick < NOTE_FADE;
+            int accent = noteAccent(note.accent());
+            int glow = fading ? PanelPalette.DIM
+                    : age < 4 ? PanelPalette.FOCUS_HOT : age < 8 ? PanelPalette.ST_PERFECT : accent;
+            BarChrome.Icon icon = note.icon();
+            int iconW = icon == null ? 0 : icon.size() + 3;
+            List<HudText.Run> title = tinted(HudText.runs(note.title()), glow, true);
+            List<List<HudText.Run>> head = HudText.balanced(title, NOTE_TEXT - iconW, 2);
+            int hn = Math.max(1, Math.min(2, head.size()));
+            List<List<HudText.Run>> body = noteBody(note.rows(), fading, CARD_LINES);
+            int bn = Math.min(CARD_LINES, body.size());
+            if (HudPen.CARD_H[hn - 1] + (bn == 0 ? 0 : 1 + HudPen.CARD_H[bn - 1]) > room) {
+                if (drawn > 0) {
+                    break; // an older note only whole: it waits for room
+                }
+                if (HudPen.CARD_H[hn - 1] > room) {
+                    head = HudText.balanced(title, NOTE_TEXT - iconW, 1);
+                    hn = 1;
+                }
+                if (HudPen.CARD_H[0] > room) {
+                    break;
+                }
+                int fit = 0;
+                for (int k = CARD_LINES; k >= 1; k--) {
+                    if (HudPen.CARD_H[hn - 1] + 1 + HudPen.CARD_H[k - 1] <= room) {
+                        fit = k;
+                        break;
+                    }
+                }
+                body = fit == 0 ? List.of() : noteBody(note.rows(), fading, fit);
+                bn = Math.min(fit, body.size());
+            }
+            int hh = HudPen.CARD_H[hn - 1];
+            int bh = bn == 0 ? 0 : HudPen.CARD_H[bn - 1];
+            int textW = 0;
+            for (List<HudText.Run> line : head) {
+                textW = Math.max(textW, iconW + HudText.width(line));
+            }
+            for (int i = 0; i < bn; i++) {
+                textW = Math.max(textW, HudText.width(body.get(i)));
+            }
+            int width = 6 + textW + 5;
+            int x0 = HudPen.RADAR_W - width;
+            pen.at(x0).card(hn, width, PanelPalette.card(state, y, PanelPalette.WHITE));
+            pen.at(x0 + 2).accent(hn, PanelPalette.card(state, y + 2, glow));
+            if (icon != null) {
+                int iy = y + 3 + (7 - icon.size()) / 2;
+                pen.at(x0 + 6).tiny(icon, PanelPalette.card(state, iy, glow));
+            }
+            lines(pen, head, x0 + 6 + iconW, y, state);
+            int last = y;
+            int lastH = hh;
+            if (bn > 0) {
+                int by = y + hh + 1;
+                pen.at(x0).card(bn, width, PanelPalette.card(state, by, PanelPalette.WHITE));
+                pen.at(x0 + 2).accent(bn, PanelPalette.card(state, by + 2, fading ? PanelPalette.DIM : accent));
+                lines(pen, body, x0 + 6, by, state);
+                last = by;
+                lastH = bh;
+            }
+            // the time it stays, running down along the bottom (bright while it pulses)
+            int stripW = width - 4;
+            int px = Math.round(note.left(tick) * stripW);
+            if (px > 0) {
+                pen.at(x0 + 2).fill(HudPen.Fill.XP, px, PanelPalette.card(state, last + lastH - 4, glow));
+            }
+            y = last + lastH + CARD_GAP;
+            drawn++;
+        }
+        try {
+            // room for one more whole note (two-line title, three-line body) under these?
+            HudNotes.room(player, drawn, CARD_FLOOR - y >= HudPen.CARD_H[1] + 1 + HudPen.CARD_H[CARD_LINES - 1]);
+        } catch (LinkageError ignored) {
+            // an older Core: it shows every note it has
+        }
+        return y;
+    }
+
+    /**
+     * A note's rows in at most {@code max} lines: each row on its own line (evened out when it wraps); if that takes
+     * too many, all of them flowed together; then without the last row ("Next: ...", the bar at the top says that
+     * too), stacked or flowed; and last all of it flowed and cut on an ellipsis.
+     */
+    private static List<List<HudText.Run>> noteBody(List<Component> rows, boolean fading, int max) {
+        List<List<HudText.Run>> parts = new ArrayList<>();
+        for (Component row : rows) {
+            List<HudText.Run> runs = HudText.runs(row);
+            if (!HudText.blank(runs)) {
+                parts.add(fading ? tinted(runs, PanelPalette.DIM, null) : runs);
+            }
+        }
+        if (parts.isEmpty() || max <= 0) {
+            return List.of();
+        }
+        List<List<HudText.Run>> out = stacked(parts, parts.size());
+        if (out.size() <= max) {
+            return out;
+        }
+        out = flowed(parts, Integer.MAX_VALUE);
+        if (out.size() <= max) {
+            return out;
+        }
+        if (parts.size() >= 2) {
+            List<List<HudText.Run>> fewer = parts.subList(0, parts.size() - 1);
+            out = stacked(fewer, fewer.size());
+            if (out.size() <= max) {
+                return out;
+            }
+            out = flowed(fewer, Integer.MAX_VALUE);
+            if (out.size() <= max) {
+                return out;
+            }
+            return flowed(fewer, max);
+        }
+        return flowed(parts, max);
+    }
+
+    /** The first {@code keep} parts, each from its own line (a part longer than three lines is cut). */
+    private static List<List<HudText.Run>> stacked(List<List<HudText.Run>> parts, int keep) {
+        List<List<HudText.Run>> out = new ArrayList<>();
+        for (int i = 0; i < keep; i++) {
+            out.addAll(HudText.balanced(parts.get(i), NOTE_TEXT, CARD_LINES));
+        }
+        return out;
+    }
+
+    /** All parts as one text in at most {@code max} lines (cut on an ellipsis beyond that). */
+    private static List<List<HudText.Run>> flowed(List<List<HudText.Run>> parts, int max) {
+        List<HudText.Run> all = new ArrayList<>();
+        for (List<HudText.Run> part : parts) {
+            if (!all.isEmpty()) {
+                all.add(new HudText.Run(" ", part.get(0).tint(), false));
+            }
+            all.addAll(part);
+        }
+        return all.isEmpty() ? List.of() : HudText.balanced(all, NOTE_TEXT, max);
+    }
+
+    private static List<HudText.Run> tinted(List<HudText.Run> runs, int tint, Boolean bold) {
+        List<HudText.Run> out = new ArrayList<>(runs.size());
+        for (HudText.Run run : runs) {
+            out.add(new HudText.Run(run.text(), tint, bold == null ? run.bold() : bold));
+        }
+        return out;
+    }
+
+    private static void lines(HudPen pen, List<List<HudText.Run>> lines, int tx, int y, int state) {
+        for (int i = 0; i < lines.size() && i < CARD_LINES; i++) {
+            pen.at(tx);
+            int row = y + 3 + HudPen.LINE * i + HudPen.TEXT_RISE;
+            for (HudText.Run run : lines.get(i)) {
+                pen.text(run.text(), PanelPalette.card(state, row, run.tint()), run.bold());
+            }
+        }
+    }
+
+    /** The palette colour nearest a note's own (green for done, gold for new, ...). */
+    private static int noteAccent(TextColor color) {
+        if (color == null) {
+            return PanelPalette.ABSORB;
+        }
+        int rgb = color.value();
+        int best = PanelPalette.ABSORB;
+        long bestD = Long.MAX_VALUE;
+        for (int index : NOTE_ACCENTS) {
+            int c = PanelPalette.PALETTE[index];
+            long dr = ((rgb >> 16) & 255) - ((c >> 16) & 255);
+            long dg = ((rgb >> 8) & 255) - ((c >> 8) & 255);
+            long db = (rgb & 255) - (c & 255);
+            long d = dr * dr * 3 + dg * dg * 4 + db * db * 2;
+            if (d < bestD) {
+                bestD = d;
+                best = index;
+            }
+        }
+        return best;
     }
 
     // ------------------------------------------------------------------ cards

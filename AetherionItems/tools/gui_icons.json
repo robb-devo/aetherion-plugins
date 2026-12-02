@@ -7323,6 +7323,14 @@
     [
       8440,
       "aetherion:item/world/weapon_rack"
+    ],
+    [
+      8445,
+      "aetherion:item/world/bell_frame"
+    ],
+    [
+      8446,
+      "aetherion:item/world/morning_bell"
     ]
   ],
   "white_stained_glass_pane": [

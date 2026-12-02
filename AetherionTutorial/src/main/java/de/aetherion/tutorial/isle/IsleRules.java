@@ -687,6 +687,14 @@ final class IsleRules implements Listener {
             if (bell != null && bell.distanceSquared(block.getLocation().add(0.5, 0.0, 0.5)) < 16.0) {
                 isle.director().onBell(player);
             }
+        } else if (block.getType() == Material.BARRIER && isle.bell().present()) {
+            // the bell prop stands in barriers (nobody walks into it): a click that lands on them rings it too
+            Location spot = isle.bell().spot();
+            Location centre = block.getLocation().add(0.5, 0.0, 0.5);
+            if (Math.hypot(centre.getX() - spot.getX(), centre.getZ() - spot.getZ()) < 0.8
+                    && centre.getY() >= spot.getY() - 0.5 && centre.getY() < spot.getY() + 3.0) {
+                isle.bell().ring(player);
+            }
         }
     }
 
