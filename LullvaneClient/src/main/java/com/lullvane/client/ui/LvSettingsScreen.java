@@ -6,6 +6,7 @@ import com.lullvane.client.LvProfile;
 import com.lullvane.client.LvShaders;
 import com.lullvane.client.render.LvAssets;
 import com.lullvane.client.render.LvDraw;
+import com.lullvane.client.render.LvPanorama;
 import com.lullvane.client.render.LvText;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.GraphicsStatus;
@@ -13,7 +14,6 @@ import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.resources.language.I18n;
@@ -227,12 +227,9 @@ public class LvSettingsScreen extends LvScreen {
         if (LvShaders.current() == pack) {
             return;
         }
-        LvShaders.AlProfile profile = null;
-        if (pack == LvShaders.Pack.AETHERION && LvShaders.currentAlProfile() == null) {
-            LvProfile active = LvProfile.active();
-            profile = active != null && active.shader != null ? active.shader : LvShaders.AlProfile.BALANCED;
-        }
-        if (!LvShaders.apply(pack, profile)) {
+        // no profile is written: Iris keeps the pack's options while shaders are off, so the quality the player had
+        // (and their own changes in the shader menu) come back
+        if (!LvShaders.apply(pack, null)) {
             showNotice(L.t("shader.failed"));
         }
         LvShaders.invalidate();
@@ -271,7 +268,14 @@ public class LvSettingsScreen extends LvScreen {
                 case FAST -> 0;
                 case FANCY -> 1;
                 default -> -1;
-            }, i -> o.graphicsMode().set(i == 0 ? GraphicsStatus.FAST : GraphicsStatus.FANCY));
+            }, i -> {
+                GraphicsStatus v = i == 0 ? GraphicsStatus.FAST : GraphicsStatus.FANCY;
+                if (o.graphicsMode().get() != v) {
+                    o.graphicsMode().set(v);
+                    // what Minecraft's own button does: chunks already built keep the old leaves otherwise
+                    minecraft.levelRenderer.allChanged();
+                }
+            });
         LvSegmented clouds = new LvSegmented(L.t("display.clouds"),
             List.of(L.t("display.clouds.off"), L.t("display.clouds.fast"), L.t("display.clouds.fancy")),
             () -> o.cloudStatus().get().ordinal(), i -> o.cloudStatus().set(CloudStatus.values()[i]));
@@ -355,6 +359,9 @@ public class LvSettingsScreen extends LvScreen {
                 });
                 case "menu.panorama" -> new LvToggle(L.t(row[0]), desc, () -> c.hubPanorama, v -> {
                     c.hubPanorama = v;
+                    if (!v) {
+                        LvPanorama.discard();
+                    }
                     c.save();
                 });
                 case "menu.loading" -> new LvToggle(L.t(row[0]), desc, () -> c.loadingScreen, v -> {
@@ -474,11 +481,7 @@ public class LvSettingsScreen extends LvScreen {
 
     @Override
     public void onClose() {
-        LvConfig c = LvConfig.get();
-        if (parent instanceof LvTitleScreen && !c.titleScreen) {
-            minecraft.setScreen(new TitleScreen());
-        } else {
-            minecraft.setScreen(parent);
-        }
+        // LvScreens.swap turns a Lullvane menu back into Minecraft's when the menu was switched off, on every way back
+        minecraft.setScreen(parent);
     }
 }

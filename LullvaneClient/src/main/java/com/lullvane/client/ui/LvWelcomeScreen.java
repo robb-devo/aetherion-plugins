@@ -24,6 +24,10 @@ public class LvWelcomeScreen extends LvScreen {
     private final boolean fading;
     private String language;
     private final String languageAtStart;
+    /** "More languages" is open (this screen comes back when it closes). */
+    private boolean inLanguageList;
+    /** "More languages" was left with Esc. */
+    private boolean languageListCancelled;
     private LvProfile profile;
     private float panelX;
     private float panelY;
@@ -139,7 +143,17 @@ public class LvWelcomeScreen extends LvScreen {
 
     private void moreLanguages() {
         L.force(null);
-        minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager()));
+        inLanguageList = true;
+        languageListCancelled = false;
+        minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager()) {
+            @Override
+            public void onClose() {
+                // Esc: nothing was picked, so the welcome screen keeps its choice. Done, Enter and a double-click go
+                // through the list's own onDone(), which never calls onClose().
+                languageListCancelled = true;
+                super.onClose();
+            }
+        });
     }
 
     private void finish() {
@@ -164,10 +178,15 @@ public class LvWelcomeScreen extends LvScreen {
     @Override
     public void added() {
         super.added();
-        // back from "More languages": take over what was picked (and already applied) there
-        String cur = Minecraft.getInstance().options.languageCode;
-        if (cur != null && !cur.equals(languageAtStart) && !cur.equals(language)) {
-            language = cur;
+        if (inLanguageList) {
+            // back from "More languages" with Done: the language picked there (the list applies it itself) is the
+            // player's choice, also when it is the one Minecraft started with
+            inLanguageList = false;
+            String cur = Minecraft.getInstance().options.languageCode;
+            if (cur != null && !languageListCancelled) {
+                language = cur;
+            }
+            languageListCancelled = false;
         }
         L.force(language);
     }

@@ -12,14 +12,21 @@ public final class LvScreens {
     }
 
     public static Screen swap(Screen screen) {
-        if (screen == null || screen.getClass() != TitleScreen.class) {
-            return screen;
+        if (screen == null) {
+            return null;
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.isDemo()) {
             return screen;
         }
         LvConfig c = LvConfig.get();
+        // the Lullvane menu was switched off while it waited under other screens (Mods > Lullvane > settings, Done)
+        if (screen instanceof LvTitleScreen && !c.titleScreen) {
+            return new TitleScreen();
+        }
+        if (screen.getClass() != TitleScreen.class) {
+            return screen;
+        }
         boolean fading = ((TitleScreenAccessor) screen).lullvane$fading();
         if (!c.setupDone) {
             return new LvWelcomeScreen(fading);

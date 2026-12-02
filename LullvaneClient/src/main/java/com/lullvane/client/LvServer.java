@@ -34,6 +34,8 @@ public final class LvServer {
     });
 
     private static volatile Status status = Status.UNKNOWN;
+    /** A ping is running. The status keeps the last result meanwhile, so the menu does not blink every 30 s. */
+    private static volatile boolean inFlight;
     private static volatile int online = -1;
     private static volatile int max = -1;
     private static volatile long pingMs = -1;
@@ -62,21 +64,30 @@ public final class LvServer {
     /** Client tick: drives the ping connection and gives up on a ping that hangs. */
     public static void tick() {
         PINGER.tick();
-        if (status == Status.PINGING) {
+        if (inFlight) {
             ServerData d = probe;
             if (d != null && isCannotConnect(d.motd)) {
-                status = Status.OFFLINE;
+                finish(d, Status.OFFLINE);
             } else if (Util.getMillis() - startedAt > TIMEOUT_MS) {
                 PINGER.removeAll();
-                status = Status.OFFLINE;
+                finish(d, Status.OFFLINE);
             }
         }
+    }
+
+    /** The result of the ping for {@code d}; ignored when a newer ping has started since. */
+    private static void finish(ServerData d, Status result) {
+        if (d != probe) {
+            return;
+        }
+        status = result;
+        inFlight = false;
     }
 
     /** Pings the server unless a ping is running or ran in the last 30 s. */
     public static void refresh(boolean force) {
         long now = Util.getMillis();
-        if (status == Status.PINGING) {
+        if (inFlight) {
             return;
         }
         if (!force && startedAt >= 0 && now - startedAt < REFRESH_MS) {
@@ -85,24 +96,30 @@ public final class LvServer {
         startedAt = now;
         ServerData d = new ServerData(NAME, ADDRESS, ServerData.Type.OTHER);
         probe = d;
-        status = Status.PINGING;
+        inFlight = true;
+        if (status == Status.UNKNOWN) {
+            status = Status.PINGING; // only the first time: later pings keep showing the last result
+        }
         EXEC.execute(() -> {
             try {
                 PINGER.pingServer(d, () -> {
                 }, () -> {
+                    if (d != probe) {
+                        return;
+                    }
                     if (d.players != null) {
                         online = d.players.online();
                         max = d.players.max();
                     }
                     pingMs = d.ping;
-                    status = Status.ONLINE;
+                    finish(d, Status.ONLINE);
                 });
                 if (isCannotConnect(d.motd)) {
-                    status = Status.OFFLINE;
+                    finish(d, Status.OFFLINE);
                 }
             } catch (Exception e) {
                 LullvaneClient.LOG.debug("Lullvane status ping failed", e);
-                status = Status.OFFLINE;
+                finish(d, Status.OFFLINE);
             }
         });
     }

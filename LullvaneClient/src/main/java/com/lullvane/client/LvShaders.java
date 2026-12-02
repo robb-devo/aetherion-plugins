@@ -36,7 +36,8 @@ import java.util.zip.ZipFile;
  * way Iris's own shader menu does.
  */
 public final class LvShaders {
-    public enum Pack { OFF, AETHERION, COMPLEMENTARY }
+    /** OTHER: a pack the player picked in Iris's own shader menu (it is on, but none of ours). */
+    public enum Pack { OFF, AETHERION, COMPLEMENTARY, OTHER }
 
     /** AetherionLight's profiles in its shaders.properties, lightest first. */
     public enum AlProfile {
@@ -179,6 +180,8 @@ public final class LvShaders {
                 state = Pack.AETHERION;
             } else if (n.startsWith("complementaryreimagined")) {
                 state = Pack.COMPLEMENTARY;
+            } else if (!n.isEmpty()) {
+                state = Pack.OTHER;
             }
         }
         return state;

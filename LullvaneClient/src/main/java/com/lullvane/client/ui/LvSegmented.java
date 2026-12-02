@@ -25,6 +25,13 @@ public class LvSegmented extends LvWidget {
         this.set = set;
     }
 
+    @Override
+    public String narration() {
+        int sel = get.getAsInt();
+        String value = sel >= 0 && sel < options.size() ? options.get(sel) : "";
+        return label == null ? value : label + ": " + value;
+    }
+
     public static float rowHeight(boolean withLabel) {
         float u = LvUi.unit();
         float seg = Math.max(LvUi.fs(16) * 2.3f, 40f * u);

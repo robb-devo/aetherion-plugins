@@ -72,4 +72,16 @@ echo "::notice title=shots::$N screenshots, game exit $CODE"
 grep -E "\[autoshots\]|Lullvane|ERROR|Exception|Mixin" "$OUT/latest.log" 2>/dev/null | grep -v "DEBUG" | head -60 | while read -r l; do
   echo "::notice title=log::${l:0:400}"
 done
-[ "$N" -gt 0 ]
+
+# The verdict. portablemc exits 0 even when the game crashed (only the timeout shows, as 124), so this goes by the
+# game's own log: the walk-through must reach its end ("[autoshots] done <n> shots"), every shot must be on disk, no
+# step may have failed and no crash report may exist.
+WANT=$(grep -oE '\[autoshots\] done [0-9]+' "$OUT/latest.log" 2>/dev/null | tail -1 | grep -oE '[0-9]+$')
+FAILED=$(grep -c '\[autoshots\] step .* failed' "$OUT/latest.log" 2>/dev/null)
+OK=1
+[ "$CODE" -eq 124 ] && { echo "::error title=shots::the game did not finish within 25 minutes"; OK=0; }
+[ -z "$WANT" ] && { echo "::error title=shots::the walk-through did not reach its end (no '[autoshots] done' in the log)"; OK=0; }
+[ -n "$WANT" ] && [ "$N" -lt "$WANT" ] && { echo "::error title=shots::only $N of $WANT screenshots saved"; OK=0; }
+[ "${FAILED:-0}" -gt 0 ] && { echo "::error title=shots::$FAILED steps failed (see latest.log)"; OK=0; }
+[ -d "$OUT/crash-reports" ] && { echo "::error title=shots::the game wrote a crash report"; OK=0; }
+[ "$OK" -eq 1 ]

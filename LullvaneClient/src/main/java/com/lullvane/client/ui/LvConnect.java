@@ -65,6 +65,18 @@ public final class LvConnect {
         return top;
     }
 
+    /** Bottom of the lowest visible button, in physical pixels, or 0 without buttons (the tip stays below it). */
+    private static float widgetsBottom(Screen s) {
+        float bottom = 0f;
+        double k = LvUi.height() / (double) Math.max(1, s.height);
+        for (GuiEventListener l : s.children()) {
+            if (l instanceof AbstractWidget w && w.visible && !(w instanceof StringWidget)) {
+                bottom = (float) Math.max(bottom, (w.getY() + w.getHeight()) * k);
+            }
+        }
+        return bottom;
+    }
+
     /** Draws the whole background with wordmark, spinner and status. GUI coordinates in, physical pixels inside. */
     public static void render(Screen s, GuiGraphics g, float partial) {
         LvBackdrop.loading(g, 1f);
@@ -106,7 +118,7 @@ public final class LvConnect {
         float lineTop = y - (LvText.ascent(LvText.Face.BOLD, tpx) - textH);
         LvText.shadow(g, LvText.Face.BOLD, tpx, shown, cx - LvText.width(LvText.Face.BOLD, tpx, shown) / 2f, lineTop + 1f, 0x8C000000);
         LvText.drawCentered(g, LvText.Face.BOLD, tpx, shown, cx, lineTop, LvUi.TEXT);
-        LvBackdrop.tip(g, 1f);
+        LvBackdrop.tip(g, 1f, widgetsBottom(s));
         LvDraw.end(g);
     }
 }

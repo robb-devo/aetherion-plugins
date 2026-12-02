@@ -53,6 +53,12 @@ public class LvButton extends LvWidget {
     }
 
     @Override
+    public String narration() {
+        String sub = subline != null ? subline.get() : null;
+        return sub == null || sub.isEmpty() ? label : label + ", " + sub;
+    }
+
+    @Override
     protected void onClick(double mx, double my) {
         LvUi.click();
         if (action != null) {

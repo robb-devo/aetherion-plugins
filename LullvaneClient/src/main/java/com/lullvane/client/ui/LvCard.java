@@ -3,6 +3,7 @@ package com.lullvane.client.ui;
 import com.lullvane.client.render.LvDraw;
 import com.lullvane.client.render.LvText;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,27 @@ public class LvCard extends LvWidget {
         this.recommended = recommended;
         this.recommendedBadge = recommendedBadge;
         this.action = action;
+    }
+
+    @Override
+    public String narration() {
+        boolean chosen = selected.getAsBoolean();
+        // without a badge (the welcome screen's cards) the narrator says "Selected: ..." like on other choices
+        StringBuilder s = new StringBuilder(chosen && selectedBadge == null
+            ? Component.translatable("narrator.select", title).getString() : title);
+        if (chosen && selectedBadge != null) {
+            s.append(", ").append(selectedBadge);
+        }
+        if (recommended.getAsBoolean() && recommendedBadge != null) {
+            s.append(", ").append(recommendedBadge);
+        }
+        if (desc != null && !desc.isEmpty()) {
+            s.append(". ").append(desc);
+        }
+        if (!specs.isEmpty()) {
+            s.append(". ").append(String.join(", ", specs));
+        }
+        return s.toString();
     }
 
     private static float pad() {

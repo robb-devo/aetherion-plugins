@@ -16,14 +16,13 @@ import java.util.Locale;
  * AetherionLight with the matching profile of its own), nothing else; everything stays adjustable afterwards.
  */
 public enum LvProfile {
-    MAX_FPS("maxfps", 6, 5, GraphicsStatus.FAST, CloudStatus.OFF, false, false, 0.75, null),
-    PERFORMANCE("performance", 8, 6, GraphicsStatus.FAST, CloudStatus.FAST, true, true, 1.0, LvShaders.AlProfile.PERF),
-    BALANCED("balanced", 12, 8, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.0, LvShaders.AlProfile.BALANCED),
-    CINEMATIC("cinematic", 16, 10, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.25, LvShaders.AlProfile.CINEMATIC);
+    MAX_FPS("maxfps", 6, GraphicsStatus.FAST, CloudStatus.OFF, false, false, 0.75, null),
+    PERFORMANCE("performance", 8, GraphicsStatus.FAST, CloudStatus.FAST, true, true, 1.0, LvShaders.AlProfile.PERF),
+    BALANCED("balanced", 12, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.0, LvShaders.AlProfile.BALANCED),
+    CINEMATIC("cinematic", 16, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.25, LvShaders.AlProfile.CINEMATIC);
 
     public final String id;
     public final int viewDistance;
-    public final int simulationDistance;
     public final GraphicsStatus graphics;
     public final CloudStatus clouds;
     public final boolean entityShadows;
@@ -33,11 +32,10 @@ public enum LvProfile {
     @Nullable
     public final LvShaders.AlProfile shader;
 
-    LvProfile(String id, int viewDistance, int simulationDistance, GraphicsStatus graphics, CloudStatus clouds,
+    LvProfile(String id, int viewDistance, GraphicsStatus graphics, CloudStatus clouds,
               boolean entityShadows, boolean smoothLighting, double entityDistance, @Nullable LvShaders.AlProfile shader) {
         this.id = id;
         this.viewDistance = viewDistance;
-        this.simulationDistance = simulationDistance;
         this.graphics = graphics;
         this.clouds = clouds;
         this.entityShadows = entityShadows;
@@ -58,7 +56,14 @@ public enum LvProfile {
     public List<String> specs() {
         List<String> s = new ArrayList<>();
         s.add(L.f("profile.spec.view", viewDistance));
-        s.add(shader == null || !shaderAvailable() ? L.t("profile.spec.shader.off") : L.f("profile.spec.shader.al", LvShaders.alProfileName(shader)));
+        if (shader == null || !LvShaders.irisLoaded()) {
+            s.add(L.t("profile.spec.shader.off"));
+        } else if (shaderAvailable()) {
+            s.add(L.f("profile.spec.shader.al", LvShaders.alProfileName(shader)));
+        } else {
+            // AetherionLight was removed from the shaderpacks folder: apply() leaves whatever shader runs alone
+            s.add(L.t("profile.spec.shader.keep"));
+        }
         s.add(switch (clouds) {
             case OFF -> L.t("profile.spec.clouds.off");
             case FAST -> L.t("profile.spec.clouds.fast");
@@ -72,22 +77,28 @@ public enum LvProfile {
         return LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.AETHERION) != null;
     }
 
-    /** Applies the profile (options are saved, shaders reloaded). Render thread. */
+    /**
+     * Applies the profile (options are saved, shaders reloaded). Render thread. Simulation distance is left alone: it
+     * does nothing on the network and in singleplayer it decides how far farms and mobs keep running, which is not a
+     * graphics choice.
+     */
     public void apply() {
         Minecraft mc = Minecraft.getInstance();
         Options o = mc.options;
         o.renderDistance().set(viewDistance);
-        o.simulationDistance().set(simulationDistance);
-        if (o.graphicsMode().get() != graphics) {
+        boolean graphicsChanged = o.graphicsMode().get() != graphics;
+        if (graphicsChanged) {
             o.graphicsMode().set(graphics);
         }
         o.cloudStatus().set(clouds);
         o.entityShadows().set(entityShadows);
         if (o.ambientOcclusion().get() != smoothLighting) {
+            // its own callback rebuilds the chunks, with the new graphics mode already set
             o.ambientOcclusion().set(smoothLighting);
-            if (mc.levelRenderer != null) {
-                mc.levelRenderer.allChanged();
-            }
+        } else if (graphicsChanged && mc.levelRenderer != null) {
+            // set() does not rebuild chunks for Fast/Fancy (vanilla's button does it itself), so leaves would keep the
+            // old look in chunks already built
+            mc.levelRenderer.allChanged();
         }
         o.entityDistanceScaling().set(entityDistance);
         o.save();
@@ -113,12 +124,19 @@ public enum LvProfile {
         }
         Options o = Minecraft.getInstance().options;
         if (o.renderDistance().get() != viewDistance || o.graphicsMode().get() != graphics || o.cloudStatus().get() != clouds
-            || o.entityShadows().get() != entityShadows) {
+            || o.entityShadows().get() != entityShadows || o.ambientOcclusion().get() != smoothLighting
+            || Math.abs(o.entityDistanceScaling().get() - entityDistance) > 1e-6) {
             return false;
         }
-        if (LvShaders.irisLoaded() && shaderAvailable()) {
-            boolean shaderOn = LvShaders.current() == LvShaders.Pack.AETHERION;
-            return shaderOn == (shader != null);
+        if (LvShaders.irisLoaded()) {
+            // the same rules as apply(): "shaders off" means no pack at all, not just "not AetherionLight", and
+            // AetherionLight counts only in this profile's quality (not after a change in the Shaders tab)
+            if (shader == null) {
+                return !LvShaders.enabled();
+            }
+            if (shaderAvailable()) {
+                return LvShaders.current() == LvShaders.Pack.AETHERION && LvShaders.currentAlProfile() == shader;
+            }
         }
         return true;
     }
@@ -175,7 +193,7 @@ public enum LvProfile {
             return MAX_FPS;
         }
         // current gaming cards
-        if (r.matches(".*\\brtx\\b.*") || r.matches(".*\\brx\\s?(6[6-9]|7[0-9]|9[0-9])\\d\\d.*") || r.matches(".*\\barc\\s?(a7|b5|b7).*")) {
+        if (r.matches(".*\\brtx\\b.*") || r.matches(".*\\brx\\s?(6[6-9]|7[0-9]|9[0-9])\\d\\d.*") || r.matches(".*\\barc(\\(tm\\))?\\s*(a7|b5|b7)\\d\\d.*")) {
             return BALANCED;
         }
         return PERFORMANCE;

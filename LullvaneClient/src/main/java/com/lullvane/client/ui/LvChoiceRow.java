@@ -3,6 +3,7 @@ package com.lullvane.client.ui;
 import com.lullvane.client.render.LvDraw;
 import com.lullvane.client.render.LvText;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -29,6 +30,15 @@ public class LvChoiceRow extends LvWidget {
         int dpx = LvUi.fs(15);
         int lines = desc == null ? 0 : LvText.wrap(LvText.Face.REGULAR, dpx, desc, w - 200f * u).size();
         return 22f * u + LvText.lineHeight(LvText.Face.BOLD, LvUi.fs(19)) + lines * LvText.lineHeight(LvText.Face.REGULAR, dpx) * 0.94f + 14f * u;
+    }
+
+    @Override
+    public String narration() {
+        String s = selected.getAsBoolean() ? Component.translatable("narrator.select", title).getString() : title;
+        if (desc != null && !desc.isEmpty()) {
+            s += ". " + desc;
+        }
+        return note == null || note.isEmpty() ? s : s + ". " + note;
     }
 
     @Override

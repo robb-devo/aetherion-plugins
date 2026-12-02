@@ -124,6 +124,7 @@ public final class L {
         put("profile.spec.view", "View distance %s chunks", "Sichtweite %s Chunks");
         put("profile.spec.shader.off", "Shaders off", "Shader aus");
         put("profile.spec.shader.al", "AetherionLight · %s", "AetherionLight · %s");
+        put("profile.spec.shader.keep", "Shader stays as it is", "Shader bleibt, wie er ist");
         put("profile.spec.clouds.off", "No clouds", "Keine Wolken");
         put("profile.spec.clouds.fast", "Simple clouds", "Einfache Wolken");
         put("profile.spec.clouds.fancy", "Detailed clouds", "Detaillierte Wolken");
@@ -133,8 +134,8 @@ public final class L {
         put("profile.recommended", "Recommended", "Empfohlen");
         put("profile.recommended.long", "Recommended for your PC", "Empfohlen für deinen PC");
         put("profile.custom", "You are using your own settings.", "Du nutzt gerade eigene Einstellungen.");
-        put("profile.note", "A profile sets view distance, graphics, clouds, shadows and the shader. Fine-tune single values under Display or in the Minecraft options.",
-            "Ein Profil stellt Sichtweite, Grafik, Wolken, Schatten und den Shader ein. Einzelne Werte stellst du unter Anzeige oder in den Minecraft-Optionen fein ein.");
+        put("profile.note", "A profile sets view distance, graphics, clouds, shadows, smooth lighting, entity distance and the shader. Fine-tune single values under Display or in the Minecraft options.",
+            "Ein Profil stellt Sichtweite, Grafik, Wolken, Schatten, weiche Beleuchtung, Objektentfernung und den Shader ein. Einzelne Werte stellst du unter Anzeige oder in den Minecraft-Optionen fein ein.");
 
         // settings
         put("settings.title", "Lullvane Settings", "Lullvane-Einstellungen");

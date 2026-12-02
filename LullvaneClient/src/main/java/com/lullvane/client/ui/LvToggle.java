@@ -36,6 +36,12 @@ public class LvToggle extends LvWidget {
     }
 
     @Override
+    public String narration() {
+        String s = label + ": " + onOff(get.getAsBoolean());
+        return desc == null || desc.isEmpty() ? s : s + ". " + desc;
+    }
+
+    @Override
     protected void onClick(double mx, double my) {
         LvUi.click();
         set.accept(!get.getAsBoolean());

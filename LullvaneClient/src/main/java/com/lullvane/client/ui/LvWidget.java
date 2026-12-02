@@ -1,6 +1,7 @@
 package com.lullvane.client.ui;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.CommonComponents;
 import org.lwjgl.glfw.GLFW;
 
 /** A control of a Lullvane screen, positioned in physical pixels. */
@@ -17,6 +18,8 @@ public abstract class LvWidget {
     /** Extra alpha and sideways offset, for the title screen's intro. */
     public float alpha = 1f;
     public float offsetX;
+    /** The pointer is over the widget (also when it is disabled). */
+    public boolean pointer;
     protected float hover;
     protected float press;
     protected float hoverTime;
@@ -40,10 +43,14 @@ public abstract class LvWidget {
 
     public final void render(GuiGraphics g, double mx, double my, float dt) {
         if (!visible || alpha <= 0.002f) {
+            pointer = false;
+            hoverTime = 0f;
             return;
         }
-        boolean over = active && isOver(mx, my);
-        hoverTime = over ? hoverTime + dt : 0f;
+        pointer = isOver(mx, my);
+        boolean over = active && pointer;
+        // a disabled widget still shows its tooltip (it says why it is disabled)
+        hoverTime = pointer ? hoverTime + dt : 0f;
         hover = LvUi.approach(hover, over || focused ? 1f : 0f, dt, 16f);
         press = LvUi.approach(press, 0f, dt, 7f);
         draw(g, mx, my, dt);
@@ -91,6 +98,15 @@ public abstract class LvWidget {
 
     public boolean focusable() {
         return visible && active;
+    }
+
+    /** What the narrator says for this widget: its label and state. */
+    public String narration() {
+        return tooltip == null ? "" : tooltip;
+    }
+
+    protected static String onOff(boolean on) {
+        return (on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF).getString();
     }
 
     /** Multiplies the alpha of an ARGB colour by this widget's alpha (and an extra factor). */

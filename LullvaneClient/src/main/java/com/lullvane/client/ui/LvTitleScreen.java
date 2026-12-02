@@ -11,7 +11,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
-import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
@@ -245,9 +244,9 @@ public class LvTitleScreen extends LvScreen {
         }
     }
 
-    /** While the loading screen glides its wordmark into place, this screen leaves its own out. */
+    /** While the Lullvane loading screen glides its wordmark into place, this screen leaves its own out. */
     private boolean wordmarkHandedOver() {
-        return minecraft.getOverlay() instanceof LoadingOverlay;
+        return LvLoading.wordmarkGliding;
     }
 
     @Override

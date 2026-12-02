@@ -57,8 +57,21 @@ public class LvSlider extends LvWidget {
     }
 
     @Override
+    public String narration() {
+        return label + ": " + format.apply(get.getAsInt());
+    }
+
+    @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (!visible || !active || button != 0 || !isOver(mx, my)) {
+            return false;
+        }
+        // only the band around the track: a click on the label or the value must not move the setting
+        float u = LvUi.unit();
+        float th = Math.max(4f, 6f * u);
+        float ty = y + h - 18f * u - th / 2f;
+        float band = Math.max(10f, 14f * u);
+        if (my < ty - band || my > ty + th + band) {
             return false;
         }
         dragging = true;

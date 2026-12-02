@@ -57,6 +57,14 @@ public final class LvBackdrop {
 
     /** The rotating tip at the bottom (when tips are on). Physical pixels, inside {@link LvDraw#begin}. */
     public static void tip(GuiGraphics g, float alpha) {
+        tip(g, alpha, 0f);
+    }
+
+    /**
+     * @param minTop nothing of the tip goes above this y (physical pixels), e.g. the bottom of a screen's buttons:
+     *               without room the "TIP" label row goes first, then the whole tip
+     */
+    public static void tip(GuiGraphics g, float alpha, float minTop) {
         if (!LvConfig.get().loadingTips || alpha <= 0.002f) {
             return;
         }
@@ -80,8 +88,18 @@ public final class LvBackdrop {
             lines = lines.subList(0, 2);
         }
         float lh = LvText.lineHeight(LvText.Face.REGULAR, tpx);
-        float blockH = lpx * 1.9f + lines.size() * lh;
-        float y = h - Math.max(48f * u, 28f) - blockH;
+        float margin = Math.max(48f * u, 28f);
+        float labelH = lpx * 1.9f;
+        float room = minTop > 0f ? minTop + 10f * u : 0f;
+        float y = h - margin - labelH - lines.size() * lh;
+        if (y < room) {
+            // too close to the buttons: the tip without its label, or none
+            float textTop = h - margin - lines.size() * lh;
+            if (textTop >= room) {
+                drawTipLines(g, lines, tpx, lh, w / 2f, textTop, a);
+            }
+            return;
+        }
         String label = L.t("loading.tip").toUpperCase(java.util.Locale.ROOT);
         float lw = LvText.width(LvText.Face.BOLD, lpx, label);
         float lineW = 34f * u;
@@ -90,7 +108,10 @@ public final class LvBackdrop {
         LvDraw.rect(g, cx - lw / 2f - 14f * u - lineW, ly, cx - lw / 2f - 14f * u, ly + Math.max(1f, u), LvDraw.alpha(LvUi.GOLD, 0.7f * a));
         LvDraw.rect(g, cx + lw / 2f + 14f * u, ly, cx + lw / 2f + 14f * u + lineW, ly + Math.max(1f, u), LvDraw.alpha(LvUi.GOLD, 0.7f * a));
         LvText.drawCentered(g, LvText.Face.BOLD, lpx, label, cx, y, LvDraw.alpha(LvUi.GOLD, a));
-        float ty = y + lpx * 1.9f;
+        drawTipLines(g, lines, tpx, lh, cx, y + labelH, a);
+    }
+
+    private static void drawTipLines(GuiGraphics g, List<String> lines, int tpx, float lh, float cx, float ty, float a) {
         for (String line : lines) {
             LvText.shadow(g, LvText.Face.REGULAR, tpx, line, cx - LvText.width(LvText.Face.REGULAR, tpx, line) / 2f, ty + 1f, LvDraw.alpha(0xFF000000, 0.55f * a));
             LvText.drawCentered(g, LvText.Face.REGULAR, tpx, line, cx, ty, LvDraw.alpha(LvUi.TEXT, 0.92f * a));

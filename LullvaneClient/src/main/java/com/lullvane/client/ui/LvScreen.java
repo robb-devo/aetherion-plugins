@@ -6,6 +6,8 @@ import com.lullvane.client.render.LvPanorama;
 import com.lullvane.client.render.LvText;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
@@ -32,6 +34,8 @@ public abstract class LvScreen extends Screen {
     protected float time;
     private long lastNanos = -1L;
     private int focus = -1;
+    /** The focused widget is handling a key: a rebuild it starts keeps the focus on the same control. */
+    private boolean keepFocus;
     @Nullable
     private LvWidget pressed;
     // scrolling area, physical pixels
@@ -50,6 +54,22 @@ public abstract class LvScreen extends Screen {
 
     @Override
     protected final void init() {
+        // A control used with the keyboard that rebuilds the screen (a tab, a shader row, the language switch) keeps the
+        // focus, so the next key goes on from there and the narrator speaks its new state. Found again by its type and
+        // its place among the focusable widgets of that type: build() creates the widgets in the same order.
+        Class<?> keepType = null;
+        int keepNth = 0;
+        if (keepFocus && focus >= 0) {
+            List<LvWidget> before = focusables();
+            if (focus < before.size()) {
+                keepType = before.get(focus).getClass();
+                for (int i = 0; i < focus; i++) {
+                    if (before.get(i).getClass() == keepType) {
+                        keepNth++;
+                    }
+                }
+            }
+        }
         pw = LvUi.width();
         ph = LvUi.height();
         u = LvUi.unit();
@@ -61,6 +81,15 @@ public abstract class LvScreen extends Screen {
         pressed = null;
         build();
         scrollTarget = scroll = Math.max(0f, Math.min(scrollTarget, maxScroll()));
+        if (keepType != null) {
+            List<LvWidget> after = focusables();
+            for (int i = 0, nth = 0; i < after.size(); i++) {
+                if (after.get(i).getClass() == keepType && nth++ == keepNth) {
+                    setFocusTo(i);
+                    break;
+                }
+            }
+        }
     }
 
     /** Creates the widgets for the current window size. */
@@ -96,8 +125,14 @@ public abstract class LvScreen extends Screen {
 
     // ------------------------------------------------------------------ drawing
 
-    /** The hub panorama (or Minecraft's, when the hub is turned off), then {@code shade} over it. */
+    /**
+     * The hub panorama (or Minecraft's, when the hub is turned off). Nothing in a world: there the world stays behind
+     * the screen, like behind every vanilla menu (and settings changes can be seen).
+     */
     protected void drawPanorama(GuiGraphics g, float partial, float alpha) {
+        if (this.minecraft != null && this.minecraft.level != null) {
+            return;
+        }
         if (LvPanorama.enabled()) {
             LvBackdrop.hub(g, alpha);
         } else {
@@ -153,8 +188,15 @@ public abstract class LvScreen extends Screen {
             scissor(g, clipX0, clipY0, clipX1, clipY1);
             double smx = clipMouse ? mx : -1e6;
             for (LvWidget w : widgets) {
-                if (scrolled.containsKey(w) && w.y + w.h > clipY0 - 40f * u && w.y < clipY1 + 40f * u) {
+                if (!scrolled.containsKey(w)) {
+                    continue;
+                }
+                if (w.y + w.h > clipY0 - 40f * u && w.y < clipY1 + 40f * u) {
                     w.render(g, smx, my, dt);
+                } else {
+                    // not drawn, so not under the pointer (the narrator and the tooltip go by these)
+                    w.pointer = false;
+                    w.hoverTime = 0f;
                 }
             }
             noScissor(g);
@@ -325,24 +367,79 @@ public abstract class LvScreen extends Screen {
     public boolean keyPressed(int key, int scancode, int modifiers) {
         if (key == GLFW.GLFW_KEY_TAB) {
             boolean back = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
-            setFocusTo(focus < 0 ? (back ? -1 : 0) : focus + (back ? -1 : 1));
+            int n = focusables().size();
+            if (n > 0) {
+                // wraps both ways; Shift+Tab with nothing focused starts at the last widget
+                setFocusTo(focus < 0 ? (back ? n - 1 : 0) : Math.floorMod(focus + (back ? -1 : 1), n));
+            }
             return true;
         }
         if (focus >= 0) {
             List<LvWidget> list = focusables();
-            if (focus < list.size() && list.get(focus).keyPressed(key)) {
+            if (focus < list.size()) {
+                boolean used;
+                keepFocus = true;
+                try {
+                    used = list.get(focus).keyPressed(key);
+                } finally {
+                    keepFocus = false;
+                }
+                if (used) {
+                    return true;
+                }
+            }
+            int n = focusables().size();
+            if (n > 0 && key == GLFW.GLFW_KEY_DOWN) {
+                setFocusTo(Math.floorMod(focus + 1, n));
                 return true;
             }
-            if (key == GLFW.GLFW_KEY_DOWN) {
-                setFocusTo(focus + 1);
-                return true;
-            }
-            if (key == GLFW.GLFW_KEY_UP) {
-                setFocusTo(focus - 1);
+            if (n > 0 && key == GLFW.GLFW_KEY_UP) {
+                setFocusTo(Math.floorMod(focus - 1, n));
                 return true;
             }
         }
         return super.keyPressed(key, scancode, modifiers);
+    }
+
+    // ------------------------------------------------------------------ narrator
+
+    /** The focused widget, else the one under the pointer (disabled ones too: their tooltip says why). */
+    @Nullable
+    private LvWidget narrated() {
+        List<LvWidget> list = focusables();
+        if (focus >= 0 && focus < list.size()) {
+            return list.get(focus);
+        }
+        for (int i = widgets.size() - 1; i >= 0; i--) {
+            LvWidget w = widgets.get(i);
+            if (w.visible && w.pointer && (w.focusable() || w.tooltip != null)) {
+                return w;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected void updateNarrationState(NarrationElementOutput out) {
+        super.updateNarrationState(out);
+        LvWidget w = narrated();
+        if (w == null) {
+            return;
+        }
+        String text = w.narration();
+        if (text == null || text.isEmpty()) {
+            return;
+        }
+        List<LvWidget> list = focusables();
+        int index = list.indexOf(w);
+        if (index >= 0 && list.size() > 1) {
+            out.add(NarratedElementType.POSITION, Component.translatable("narrator.position.screen", index + 1, list.size()));
+        }
+        NarrationElementOutput nested = out.nest();
+        nested.add(NarratedElementType.TITLE, Component.literal(text));
+        if (w.tooltip != null && !w.tooltip.isEmpty() && !text.contains(w.tooltip)) {
+            nested.add(NarratedElementType.HINT, Component.literal(w.tooltip));
+        }
     }
 
     @Override

@@ -34,6 +34,9 @@ public final class LvAutoShots {
     private static final List<Step> STEPS = new ArrayList<>();
     private static int step = -1;
     private static int wait;
+    private static int startupTicks;
+    private static int shots;
+    private static int failures;
 
     static {
         if (ON) {
@@ -59,9 +62,15 @@ public final class LvAutoShots {
                 mc.setScreen(new LvTitleScreen(false));
             }));
             STEPS.add(new Step(40, mc -> shot(mc, "07_title_de")));
-            STEPS.add(new Step(1, mc -> mc.setScreen(new LvWelcomeScreen(false))));
+            STEPS.add(new Step(1, mc -> {
+                // the welcome screen previews the game's language and would undo L.force, so set that instead (only
+                // the code: Minecraft's own texts stay English, the layout check is about ours)
+                mc.options.languageCode = "de_de";
+                mc.setScreen(new LvWelcomeScreen(false));
+            }));
             STEPS.add(new Step(40, mc -> shot(mc, "08_welcome_de")));
             STEPS.add(new Step(1, mc -> {
+                mc.options.languageCode = "en_us";
                 L.force(null);
                 mc.options.guiScale().set(1);
                 mc.setScreen(new LvTitleScreen(false));
@@ -90,7 +99,11 @@ public final class LvAutoShots {
                 ConnectScreen.startConnecting(mc.screen, mc, ServerAddress.parseString(CONNECT_TO), data, false, null);
             }));
             STEPS.add(new Step(40, mc -> shot(mc, "16_connecting")));
-            STEPS.add(new Step(40, Minecraft::stop));
+            STEPS.add(new Step(40, mc -> {
+                // ci/shots.sh checks this line: the walk-through got to the end, and how many files it must find
+                LullvaneClient.LOG.info("[autoshots] done {} shots, {} failed steps", shots, failures);
+                mc.stop();
+            }));
         }
     }
 
@@ -98,6 +111,7 @@ public final class LvAutoShots {
     }
 
     private static void shot(Minecraft mc, String name) {
+        shots++;
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), msg -> LullvaneClient.LOG.info("[autoshots] {}", msg.getString()));
         LullvaneClient.LOG.info("[autoshots] {} ({}x{}, gui scale {}, screen {})", name, mc.getWindow().getWidth(), mc.getWindow().getHeight(),
             mc.getWindow().getGuiScale(), mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());
@@ -108,6 +122,13 @@ public final class LvAutoShots {
             return;
         }
         if (step < 0) {
+            // one picture of the loading screen of the start itself
+            if (mc.getOverlay() != null && !mc.isGameLoadFinished()) {
+                if (++startupTicks == 30) {
+                    shot(mc, "00_startup_loading");
+                }
+                return;
+            }
             // start once the game has loaded and the first screen is up
             if (mc.getOverlay() != null || mc.screen == null || !mc.isGameLoadFinished()) {
                 return;
@@ -129,6 +150,7 @@ public final class LvAutoShots {
         try {
             s.action.accept(mc);
         } catch (Throwable e) {
+            failures++;
             LullvaneClient.LOG.error("[autoshots] step {} failed", step, e);
         }
         step++;

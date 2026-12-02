@@ -4,8 +4,10 @@ import com.lullvane.client.LullvaneClient;
 import com.lullvane.client.render.LvAssets;
 import com.lullvane.client.render.LvDraw;
 import com.lullvane.client.render.LvText;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import org.lwjgl.opengl.GL11;
 
 /**
  * What the loading screen draws instead of the Mojang logo: the hub at night, the LULLVANE wordmark, a gold progress
@@ -13,7 +15,19 @@ import net.minecraft.client.gui.GuiGraphics;
  * to its place in the menu.
  */
 public final class LvLoading {
+    /** True only while the main menu is drawn under the loading screen whose wordmark is gliding into the menu. */
+    public static boolean wordmarkGliding;
+
     private LvLoading() {
+    }
+
+    /**
+     * Everything drawn after this covers the screen below: its text and items wrote depth (shadowed text and items sit
+     * in front of z=0), and the loading screen's layers are depth-tested, so they would leave holes in their shape.
+     */
+    private static void coverScreenBelow(GuiGraphics g) {
+        g.flush();
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
     }
 
     /**
@@ -29,17 +43,25 @@ public final class LvLoading {
         float logo;
         boolean handover = false;
         if (out >= 1f) {
+            handover = mc.screen instanceof LvTitleScreen;
             if (mc.screen != null) {
-                mc.screen.render(g, 0, 0, partial);
+                // the main menu leaves its wordmark out while this one glides into its place
+                wordmarkGliding = handover;
+                try {
+                    mc.screen.render(g, 0, 0, partial);
+                } finally {
+                    wordmarkGliding = false;
+                }
+                coverScreenBelow(g);
             }
             float t = LvUi.clamp(out - 1f, 0f, 1f);
             bg = 1f - LvUi.easeInOut(t);
             content = 0f;
-            handover = mc.screen instanceof LvTitleScreen;
             logo = handover ? 1f : bg;
         } else if (fadeIn) {
             if (mc.screen != null && in < 1f) {
                 mc.screen.render(g, mouseX, mouseY, partial);
+                coverScreenBelow(g);
             }
             bg = LvUi.clamp(in, 0.15f, 1f);
             float shown = LvUi.clamp(in, 0f, 1f);

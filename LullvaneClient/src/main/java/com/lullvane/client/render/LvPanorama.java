@@ -7,7 +7,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.renderer.CubeMap;
+import net.minecraft.client.renderer.texture.TextureManager;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -93,6 +95,35 @@ public final class LvPanorama {
         return uploaded;
     }
 
+    /**
+     * Frees the faces, decoded or on the GPU, when the hub is switched off (about 54 MiB decoded, more on the GPU);
+     * ready() loads them again if it is switched back on. Render thread.
+     */
+    public static void discard() {
+        CompletableFuture<NativeImage[]> f;
+        synchronized (LvPanorama.class) {
+            f = decoding;
+            decoding = null;
+        }
+        if (uploaded) {
+            TextureManager tm = Minecraft.getInstance().getTextureManager();
+            for (int i = 0; i < FACES; i++) {
+                tm.release(LullvaneClient.id("panorama/hub_" + i + ".png"));
+            }
+            uploaded = false;
+            readyAt = -1L;
+        } else if (f != null) {
+            // decoded but never uploaded: close them now, or as soon as the decoder is done
+            f.thenAccept(faces -> {
+                for (NativeImage img : faces) {
+                    if (img != null) {
+                        img.close();
+                    }
+                }
+            });
+        }
+    }
+
     /** Whether menus should show the hub instead of Minecraft's panorama. */
     public static boolean enabled() {
         return LvConfig.get().hubPanorama && !failed;
@@ -108,7 +139,9 @@ public final class LvPanorama {
         }
         Minecraft mc = Minecraft.getInstance();
         long now = Util.getMillis();
-        if (lastFrame >= 0L) {
+        // still on Minecraft's first-start accessibility screen, like vanilla: it comes before anyone could turn the
+        // panorama speed down
+        if (lastFrame >= 0L && !(mc.screen instanceof AccessibilityOnboardingScreen)) {
             float dt = Math.min(100L, Math.max(0L, now - lastFrame)) / 1000f;
             double speed = mc.options.panoramaSpeed().get();
             spin = (float) ((spin + dt * SPIN_PER_SECOND * speed) % 360.0);

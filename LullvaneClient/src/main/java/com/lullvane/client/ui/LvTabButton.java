@@ -3,6 +3,7 @@ package com.lullvane.client.ui;
 import com.lullvane.client.render.LvDraw;
 import com.lullvane.client.render.LvText;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 import java.util.function.BooleanSupplier;
 
@@ -17,6 +18,11 @@ public class LvTabButton extends LvWidget {
         this.label = label;
         this.selected = selected;
         this.action = action;
+    }
+
+    @Override
+    public String narration() {
+        return selected.getAsBoolean() ? Component.translatable("narrator.select", label).getString() : label;
     }
 
     @Override

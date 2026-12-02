@@ -2,6 +2,8 @@ package com.lullvane.client.render;
 
 import com.lullvane.client.LullvaneClient;
 import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.stb.STBTTFontinfo;
@@ -63,6 +65,12 @@ public final class LvText {
     private static final Map<Face, FontData> FONTS = new EnumMap<>(Face.class);
     private static final LinkedHashMap<String, Entry> CACHE = new LinkedHashMap<>(256, 0.75f, true);
     private static final int CACHE_MAX = 320;
+    private static final LinkedHashMap<String, Boolean> COVERED = new LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+            return size() > 1024;
+        }
+    };
     private static int serial;
 
     private LvText() {
@@ -125,7 +133,44 @@ public final class LvText {
         if (e != null) {
             return e.width;
         }
+        if (!covered(face, s)) {
+            return mcWidth(px, s);
+        }
         return layout(font(face), px, s, null, null);
+    }
+
+    /** Characters that take no room and draw nothing (soft hyphen, joiners, direction marks, control characters). */
+    private static boolean invisible(int cp) {
+        return Character.getType(cp) == Character.FORMAT || Character.isISOControl(cp);
+    }
+
+    private static boolean space(int cp) {
+        return Character.isWhitespace(cp) || Character.isSpaceChar(cp);
+    }
+
+    /**
+     * Whether the face has a glyph for every visible character of the text. Our fonts cover Latin, Greek and (Alegreya)
+     * Cyrillic; a text in another script (a vanilla label in Chinese, Arabic, Hindi, ...) is drawn with Minecraft's own
+     * font instead, which has them all, so no language ends up with blank buttons. The answer is cached, so measuring
+     * and drawing always agree.
+     */
+    private static boolean covered(Face face, String s) {
+        String key = face.ordinal() + ":" + s;
+        Boolean known = COVERED.get(key);
+        if (known != null) {
+            return known;
+        }
+        FontData f = font(face);
+        boolean ok = true;
+        for (int i = 0; i < s.length() && ok; ) {
+            int cp = s.codePointAt(i);
+            i += Character.charCount(cp);
+            if (!space(cp) && !invisible(cp)) {
+                ok = STBTruetype.stbtt_FindGlyphIndex(f.info, cp) != 0;
+            }
+        }
+        COVERED.put(key, ok);
+        return ok;
     }
 
     private static float layout(FontData f, int px, String s, int[] glyphsOut, float[] xsOut) {
@@ -138,6 +183,18 @@ public final class LvText {
             int prev = -1;
             for (int i = 0; i < cps.length; i++) {
                 int gi = STBTruetype.stbtt_FindGlyphIndex(f.info, cps[i]);
+                if (gi == 0 && invisible(cps[i])) {
+                    // no room, no glyph (and no box for a missing one)
+                    if (glyphsOut != null) {
+                        glyphsOut[i] = -1;
+                        xsOut[i] = pen;
+                    }
+                    continue;
+                }
+                if (gi == 0 && space(cps[i])) {
+                    // a space the font lacks (the narrow no-break space of French numbers): a normal space
+                    gi = STBTruetype.stbtt_FindGlyphIndex(f.info, ' ');
+                }
                 if (prev >= 0) {
                     pen += STBTruetype.stbtt_GetGlyphKernAdvance(f.info, prev, gi) * scale;
                 }
@@ -151,6 +208,35 @@ public final class LvText {
             }
         }
         return pen;
+    }
+
+    // ------------------------------------------------------------------ Minecraft's font, for scripts ours lack
+
+    /** Minecraft's font is 9 units per line; this makes its line as tall as ours. */
+    private static float mcScale(int px) {
+        return px / 9f;
+    }
+
+    private static float mcWidth(int px, String s) {
+        // measured as drawn: in Arabic and Persian drawString shapes the text first, which changes the letters' widths
+        Font font = Minecraft.getInstance().font;
+        return font.width(font.isBidirectional() ? font.bidirectionalShaping(s) : s) * mcScale(px);
+    }
+
+    /** Draws with Minecraft's font, its baseline (7 units below its top) on our baseline. */
+    private static void mcDraw(GuiGraphics g, Face face, int px, String s, float x, float y, int argb) {
+        if ((argb >>> 24) < 4) {
+            return; // Minecraft's font draws an alpha below 4 as fully opaque
+        }
+        float sc = mcScale(px);
+        Font font = Minecraft.getInstance().font;
+        g.flush();
+        g.pose().pushPose();
+        g.pose().translate(Math.round(x), Math.round(y + ascent(face, px) - 7f * sc), 0f);
+        g.pose().scale(sc, sc, 1f);
+        g.drawString(font, s, 0, 0, argb, false);
+        g.flush();
+        g.pose().popPose();
     }
 
     private static String key(Face face, int px, String s, boolean blur) {
@@ -200,6 +286,9 @@ public final class LvText {
             IntBuffer y1 = st.mallocInt(1);
             for (int i = 0; i < n; i++) {
                 int gi = glyphs[i];
+                if (gi < 0) {
+                    continue;
+                }
                 float base = (float) Math.floor(xs[i]);
                 float sub = xs[i] - base;
                 STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(f.info, gi, scale, scale, sub, 0f, x0, y0, x1, y1);
@@ -292,6 +381,10 @@ public final class LvText {
         if (s == null || s.isEmpty() || (argb >>> 24) == 0) {
             return s == null ? 0f : width(face, px, s);
         }
+        if (!covered(face, s)) {
+            mcDraw(g, face, px, s, x, y, argb);
+            return mcWidth(px, s);
+        }
         Entry e = entry(face, px, s, false);
         float dx = Math.round(x) - e.pad;
         float dy = Math.round(y) - e.pad;
@@ -302,6 +395,12 @@ public final class LvText {
     /** A soft shadow of the text (for text over the panorama), drawn under {@link #draw}. */
     public static void shadow(GuiGraphics g, Face face, int px, String s, float x, float y, int argb) {
         if (s == null || s.isEmpty() || (argb >>> 24) == 0) {
+            return;
+        }
+        if (!covered(face, s)) {
+            // Minecraft's font: a plain drop shadow instead of the soft one
+            float off = Math.max(1f, Math.round(mcScale(px)));
+            mcDraw(g, face, px, s, x + off, y + off, argb);
             return;
         }
         Entry e = entry(face, px, s, true);
@@ -332,7 +431,7 @@ public final class LvText {
         String ell = "…";
         int end = s.length();
         while (end > 0 && width(face, px, s.substring(0, end) + ell) > max) {
-            end--;
+            end = s.offsetByCodePoints(end, -1); // never split a surrogate pair
         }
         return end <= 0 ? ell : s.substring(0, end).stripTrailing() + ell;
     }
@@ -350,9 +449,33 @@ public final class LvText {
                 } else {
                     line = new StringBuilder(trial);
                 }
+                if (line.length() == word.length()) {
+                    breakLongWord(face, px, line, max, lines);
+                }
             }
             lines.add(line.toString());
         }
         return lines;
+    }
+
+    /**
+     * A word wider than a whole line (text without spaces: Chinese, Japanese, Thai, a long link) breaks between
+     * characters; the rest stays in {@code line}.
+     */
+    private static void breakLongWord(Face face, int px, StringBuilder line, float max, List<String> lines) {
+        String cur = line.toString();
+        while (cur.codePointCount(0, cur.length()) > 1 && width(face, px, cur) > max) {
+            int end = cur.length();
+            while (end > 0 && width(face, px, cur.substring(0, end)) > max) {
+                end = cur.offsetByCodePoints(end, -1);
+            }
+            if (end <= 0) {
+                end = cur.offsetByCodePoints(0, 1); // not even one character fits: one per line
+            }
+            lines.add(cur.substring(0, end));
+            cur = cur.substring(end);
+        }
+        line.setLength(0);
+        line.append(cur);
     }
 }
