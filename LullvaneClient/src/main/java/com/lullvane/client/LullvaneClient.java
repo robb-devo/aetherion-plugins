@@ -32,15 +32,23 @@ public final class LullvaneClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (!loaded && mc.isGameLoadFinished()) {
                 loaded = true;
-                // on the first start the welcome screen sets the shader up; later starts only follow a new Complementary
-                if (LvConfig.get().setupDone) {
-                    LvShaders.followUpdate();
-                }
+                afterGameLoad();
             }
             LvServer.tick();
             LvAutoShots.tick(mc);
         });
         LOG.info("Lullvane client {} ready", version);
+    }
+
+    /** Once per start, when the game has loaded (the CI walk-through runs it again for its modpack-update test). */
+    public static void afterGameLoad() {
+        if (LvConfig.get().setupDone) {
+            // a modpack update may have brought a new Complementary
+            LvShaders.followUpdate();
+        } else {
+            // the welcome screen sets the shader up, but a launcher's quick play can skip it on the first start
+            LvShaders.firstStart(LvProfile.recommended().shader);
+        }
     }
 
     public static String version() {

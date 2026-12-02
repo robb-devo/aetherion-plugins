@@ -28,7 +28,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -36,8 +39,9 @@ import java.util.function.Predicate;
 /**
  * Test helper for CI only (-Dlullvane.autoshots=true): walks through the Lullvane screens in a real client and saves a
  * screenshot of each into screenshots/, then opens a singleplayer world and switches through the graphics profiles
- * (checking that each one really runs Complementary in its quality with the network's look, or no shader), plays a
- * modpack update that brings a new Complementary, then quits. Does nothing in normal play.
+ * (checking that each one really runs Complementary in its quality with the network's look, or no shader), makes a
+ * player's own changes in the shader settings, plays a modpack update that brings a new Complementary (the changes must
+ * come along), then quits. Does nothing in normal play.
  */
 public final class LvAutoShots {
     private static final boolean ON = Boolean.getBoolean("lullvane.autoshots");
@@ -59,6 +63,14 @@ public final class LvAutoShots {
 
     /** Ticks a world shot waits after a profile change: Iris rebuilds Complementary first, slowly on CI's software GL. */
     private static final int SETTLE = 300;
+
+    /**
+     * A player's own changes in Iris's shader menu on top of the network's look: one look value back at its default
+     * (Iris then keeps no line for it, so null) and one other option changed. Lullvane must never write over them.
+     */
+    private static final Map<String, String> OWN = ownSettings();
+    /** The Complementary version a pretend modpack update replaced. */
+    private static final String GONE = "ComplementaryReimagined_r0.0.1.zip";
 
     private static final List<Step> STEPS = new ArrayList<>();
     private static int step = -1;
@@ -148,7 +160,7 @@ public final class LvAutoShots {
                     LullvaneClient.LOG.info("[autoshots] in the world, shader {} ({}), quality {}", LvShaders.current(),
                         LvShaders.currentPackName(), LvShaders.currentQuality());
                 }));
-            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, "17_world_start", LvProfile.BALANCED)));
+            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, "17_world_start", LvProfile.BALANCED, LvShaders.LOOK)));
             int n = 18;
             for (LvProfile p : new LvProfile[] {LvProfile.PERFORMANCE, LvProfile.CINEMATIC, LvProfile.MAX_FPS, LvProfile.BALANCED}) {
                 String name = n++ + "_world_" + p.id;
@@ -157,13 +169,17 @@ public final class LvAutoShots {
                     p.apply();
                     LvShaders.invalidate();
                 }));
-                STEPS.add(new Step(SETTLE, mc -> worldShot(mc, name, p)));
+                STEPS.add(new Step(SETTLE, mc -> worldShot(mc, name, p, LvShaders.LOOK)));
             }
+            // the player's own changes, then a profile picked again: the look is not written over them
+            String own = n++ + "_world_own_settings";
+            STEPS.add(new Step(1, LvAutoShots::changeOwnSettings));
+            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, own, LvProfile.PERFORMANCE, OWN)));
             // a modpack update that brings a new Complementary: the old file is gone, but Iris still names it and the
-            // player's settings are in its options file. On the next start the mod switches over and takes them along.
+            // player's settings are in its options file. The next start switches over and takes them along.
             String afterUpdate = n + "_world_after_update";
             STEPS.add(new Step(1, LvAutoShots::fakeComplementaryUpdate));
-            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, afterUpdate, LvProfile.BALANCED)));
+            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, afterUpdate, LvProfile.PERFORMANCE, OWN)));
             STEPS.add(new Step(40, mc -> {
                 // ci/shots.sh checks this line: the walk-through got to the end, and how many files it must find
                 LullvaneClient.LOG.info("[autoshots] done {} shots, {} failed steps", shots, failures);
@@ -196,32 +212,80 @@ public final class LvAutoShots {
             WorldPresets::createNormalWorldDimensions, mc.screen);
     }
 
-    /**
-     * What happens on the first start after such an update, with Iris pointed at a Complementary file that is not
-     * installed. Its options file is the one the installed Complementary had, which is moved away for that.
-     */
-    private static void fakeComplementaryUpdate(Minecraft mc) {
+    private static Map<String, String> ownSettings() {
+        Map<String, String> own = new HashMap<>(LvShaders.LOOK);
+        own.put("NIGHT_STAR_AMOUNT", null);
+        own.put("SELECT_OUTLINE", "3");
+        return own;
+    }
+
+    /** Counted like a failed step, which fails the CI job (ci/shots.sh looks for this line). */
+    private static void fail(String name, String why) {
+        failures++;
+        LullvaneClient.LOG.error("[autoshots] step {} failed: {}", name, why);
+    }
+
+    /** As if the player changed {@link #OWN} in Iris's shader menu and then picked the profile Performance. */
+    private static void changeOwnSettings(Minecraft mc) {
         String file = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
         if (file == null) {
             throw new IllegalStateException("no Complementary installed");
         }
-        String gone = "ComplementaryReimagined_r0.0.1.zip";
+        Properties p = LvShaders.readOptions(file);
+        OWN.forEach((k, v) -> {
+            if (v == null) {
+                p.remove(k);
+            } else {
+                p.setProperty(k, v);
+            }
+        });
         try {
-            Files.move(LvShaders.optionsFile(file), LvShaders.optionsFile(gone), StandardCopyOption.REPLACE_EXISTING);
-            LvShaders.nameInIris(gone);
+            LvShaders.storeOptions(file, p);
+        } catch (IOException e) {
+            throw new IllegalStateException("could not write " + file + ".txt", e);
+        }
+        LullvaneClient.LOG.info("[autoshots] own settings in the shader options, then applying profile performance");
+        LvProfile.PERFORMANCE.apply();
+        LvShaders.invalidate();
+    }
+
+    /**
+     * The first start after such an update, as it really happens: Iris names a Complementary file that is not installed
+     * any more and renders without a shader, and the player's settings are in that file's options. Then the mod's own
+     * start code runs.
+     */
+    private static void fakeComplementaryUpdate(Minecraft mc) {
+        String name = "update";
+        String file = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
+        if (file == null) {
+            throw new IllegalStateException("no Complementary installed");
+        }
+        try {
+            Files.move(LvShaders.optionsFile(file), LvShaders.optionsFile(GONE), StandardCopyOption.REPLACE_EXISTING);
+            LvShaders.nameInIris(GONE);
+            LvShaders.reloadIris();
         } catch (IOException | ReflectiveOperationException e) {
             throw new IllegalStateException("could not set up the update", e);
         }
-        LullvaneClient.LOG.info("[autoshots] Iris now names {}, which is not installed; the settings of {} are in its options file",
-            gone, file);
-        LvShaders.followUpdate();
+        LvShaders.invalidate();
+        if (LvShaders.packInUse() || !GONE.equals(LvShaders.currentPackName())) {
+            fail(name, "after the pretend update Iris should name " + GONE + " and render without a pack, but names "
+                + LvShaders.currentPackName() + ", rendering with a pack " + LvShaders.packInUse());
+        }
+        LullvaneClient.LOG.info("[autoshots] Iris names {}, which is not installed, and renders without a pack; the settings of {} are"
+            + " in its options file. Running the start code.", GONE, file);
+        LullvaneClient.afterGameLoad();
+        if (Files.exists(LvShaders.optionsFile(GONE)) || !Files.exists(LvShaders.optionsFile(file))) {
+            fail(name, "the options of " + GONE + " should have moved to " + file);
+        }
     }
 
     /**
      * A screenshot in the world, after checking what the profile should have switched: Complementary on in the
-     * profile's quality with the network's look, from an installed file and really rendering, or no shader.
+     * profile's quality, from an installed file and really rendering, with these option values (null: no line, the
+     * default), or no shader.
      */
-    private static void worldShot(Minecraft mc, String name, LvProfile profile) {
+    private static void worldShot(Minecraft mc, String name, LvProfile profile, Map<String, String> expect) {
         LvShaders.invalidate();
         LvShaders.Quality want = profile.shader;
         LvShaders.Pack pack = LvShaders.current();
@@ -261,9 +325,10 @@ public final class LvAutoShots {
             }
             if (file != null) {
                 Properties options = LvShaders.readOptions(file);
-                LvShaders.LOOK.forEach((k, v) -> {
-                    if (!v.equals(options.getProperty(k))) {
-                        wrong.add(k + " should be " + v + ", not " + options.getProperty(k));
+                expect.forEach((k, v) -> {
+                    String have = options.getProperty(k);
+                    if (!Objects.equals(v, have)) {
+                        wrong.add(k + " should be " + (v == null ? "unset" : v) + ", not " + (have == null ? "unset" : have));
                     }
                 });
             }
@@ -273,9 +338,7 @@ public final class LvAutoShots {
         }
         shot(mc, name);
         if (!wrong.isEmpty()) {
-            // counted like a failed step, which fails the CI job
-            failures++;
-            LullvaneClient.LOG.error("[autoshots] step {} failed: {}", name, String.join("; ", wrong));
+            fail(name, String.join("; ", wrong));
         }
     }
 

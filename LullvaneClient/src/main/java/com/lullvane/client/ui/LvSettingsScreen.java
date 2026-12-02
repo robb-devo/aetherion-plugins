@@ -221,7 +221,7 @@ public class LvSettingsScreen extends LvScreen {
             return;
         }
         // no profile is written: Iris keeps the pack's options while shaders are off, so the quality the player had
-        // (and their own changes in the shader menu) come back
+        // (and their own changes in the shader menu) come back; a Complementary never set up gets the start values
         if (!LvShaders.apply(pack, null)) {
             showNotice(L.t("shader.failed"));
         }
