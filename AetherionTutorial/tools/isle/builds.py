@@ -415,13 +415,19 @@ def convert_be(bid, data, data_version):
         return d
     if bid in ("sign", "hanging_sign"):
         if "Text1" in d:
-            lines = [d.pop("Text%d" % i, nbt.String('""')) for i in (1, 2, 3, 4)]
+            lines = [_sign_line(d.pop("Text%d" % i, nbt.String('""'))) for i in (1, 2, 3, 4)]
             color = d.pop("Color", nbt.String("black"))
             glow = d.pop("GlowingText", nbt.Byte(0))
             side = nbt.Compound({"messages": nbt.List(8, lines), "color": color, "has_glowing_text": glow})
             d["front_text"] = side
             d["back_text"] = nbt.Compound({"messages": nbt.List(8, [nbt.String('""')] * 4),
                                             "color": nbt.String("black"), "has_glowing_text": nbt.Byte(0)})
+        # 2026-12-02: every line must be a text component the 1.21.1 server can read ("Failed to parse" in mmo-t's
+        # log on every join since the library builds came in): old plain strings and empty lines are wrapped
+        for side in ("front_text", "back_text"):
+            if side in d and "messages" in d[side].v:
+                msgs = d[side].v["messages"]
+                d[side].v["messages"] = nbt.List(8, [_sign_line(m) for m in msgs.v[1]])
         return d
     if bid in ("decorated_pot", "bed", "bell", "campfire", "chest", "trapped_chest", "barrel", "lectern",
                "beehive", "chiseled_bookshelf", "dispenser", "dropper", "furnace", "smoker", "blast_furnace",
@@ -524,3 +530,19 @@ def ground_under(w, box, fill="stone", top=None, skip=OPEN):
                 n += 1
                 yy -= 1
     return n
+
+
+def _sign_line(tag):
+    """One sign line as a JSON text component: kept when it already parses as one, else wrapped as plain text."""
+    import json
+    raw = tag.v if hasattr(tag, "v") else str(tag)
+    if not isinstance(raw, str):
+        raw = str(raw)
+    text = raw.strip()
+    if text:
+        try:
+            json.loads(text)
+            return nbt.String(text)
+        except ValueError:
+            pass
+    return nbt.String(json.dumps({"text": raw}) if text else '""')
