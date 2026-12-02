@@ -8,13 +8,14 @@ Until 1.x this pack was called *AetherionLight*. The Lullvane client mod finds b
 
 ## New in 2.0
 
-- **Clear, bright days**: brighter in the open by day, mornings and evenings no longer go dark, a clearer blue sky that pales toward the horizon, golden evenings toward the sun.
-- **Stronger coloured light**: lamps keep their colour instead of fading to a pale tint (*Light Colour Strength*), sunlight bounces off the ground into the shade, and under the open sky by day the sun outshines lamps (as in vanilla); at dusk, at night and indoors they glow at full colour.
+- **Clear, bright days**: warmer and brighter in the open by day, mornings stay bright, a clearer blue sky that pales toward the horizon. Sunsets keep their mood (darker and golden instead of lifted to noon brightness); after sunset the eye opens toward night in even steps.
+- **Stronger coloured light**: lamps keep their colour instead of fading to a pale tint (*Light Colour Strength*), and their light falls off faster, so rooms get pools of light with darker corners between them. Sunlight bounces off the ground into the shade, and under the open sky by day the sun outshines lamps (as in vanilla); at dusk, at night and indoors they glow at full colour.
 - **Materials from the textures**: stone, planks, logs, ores, gems, metal blocks, glazed terracotta, concrete, bricks, dirt and wool each get their own gloss and metal; bright specks in a texture shine more, ore gems glint (optional: *Glowing Ores*). Relief from the texture (*Surface Relief*) catches the light.
 - **Reflections**: sun highlights with Fresnel on every glossy surface, the sky in polished stone, metal and gems, screen-space reflections on the smooth ones and on water.
 - **Temporal anti-aliasing** (default; FXAA in Perf): smooth edges and foliage, quiet soft shadows, with sharpening.
-- **Own sky effects**: lens flare (glare, streak and coloured ghosts toward the sun or a bright moon, hidden by blocks), shooting stars on clear nights, a rainbow after real rain while the sun is low, a 22° halo around the moon on some clear nights and in cold biomes, a stronger night nebula, more and crisper stars. All switchable, with strength sliders.
+- **Own sky effects**: lens flare (glare, streak and coloured ghosts toward the sun or a bright moon, hidden by blocks), shooting stars on clear nights, a rainbow after real rain while the sun is low (in front of the clouds; from the islands it reaches down over the cloud sea), a 22° halo around the moon on some clear nights and in cold biomes, a stronger night nebula, more and crisper stars. All switchable, with strength sliders.
 - **Runs on Mesa and macOS drivers**: the block outline now uses Iris' core-profile path; 1.x failed to load there.
+- **Sturdier on real graphics cards**: maths whose result the GLSL spec leaves to the driver is rewritten (13 reversed `smoothstep` edges, normalising a vector that can be zero), and a NaN or infinite pixel from any pass is caught before the anti-aliasing history and the bloom could spread it.
 
 ---
 

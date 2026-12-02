@@ -170,7 +170,7 @@ vec3 moonDisc(vec3 dir, Scene s) {
     vec3 t = normalize(cross(md, vec3(0.0, 0.0, 1.0)));
     vec3 b = cross(t, md);
     vec2 uv = vec2(dot(dir, t), dot(dir, b)) / sqrt(1.0 - r * r);
-    float disc = smoothstep(1.02, 0.96, length(uv));
+    float disc = 1.0 - smoothstep(0.96, 1.02, length(uv));
     float ph = float(moonPhase);
     float k = cos(ph * PI / 4.0);                 /* 1 full ... -1 new */
     float lit = smoothstep(-0.05, 0.05, uv.x * (ph < 4.0 ? -1.0 : 1.0) * 1.0 + k);
@@ -232,8 +232,8 @@ vec3 riftOverlay(vec3 dir, float amount, inout float darken) {
     vec3 n = normalize(vec3(0.28, 0.32, 1.0));
     float w = 0.07 + 0.05 * fbm2(dir.xy * 6.0 + frameTimeCounter * 0.01, 3);
     float dist = abs(dot(dir, n));
-    float inside = smoothstep(w, w * 0.4, dist);
-    float rim = smoothstep(w * 1.6, w, dist) - inside;
+    float inside = 1.0 - smoothstep(w * 0.4, w, dist);
+    float rim = (1.0 - smoothstep(w, w * 1.6, dist)) - inside;
     darken = max(darken, inside * amount);
     float swirl = fbm2(vec2(dot(dir, cross(n, vec3(0, 1, 0))) * 9.0 + frameTimeCounter * 0.03, dist * 40.0), 3);
     return (vec3(0.55, 0.18, 1.0) * rim * 1.8 + vec3(0.30, 0.05, 0.55) * inside * swirl * 0.35) * amount;
@@ -252,7 +252,7 @@ vec4 planetDisc(vec3 dir, vec3 c, float radius, vec3 colA, vec3 colB, float band
     /* ring (drawn behind and in front of the body) */
     vec2 ru = rot2(ringTilt) * uv;
     float rr = length(vec2(ru.x, ru.y / 0.26));
-    float ringMask = ring * smoothstep(1.35, 1.42, rr) * smoothstep(2.25, 2.1, rr) * (0.55 + 0.45 * sin(rr * 38.0));
+    float ringMask = ring * smoothstep(1.35, 1.42, rr) * (1.0 - smoothstep(2.1, 2.25, rr)) * (0.55 + 0.45 * sin(rr * 38.0));
     bool ringFront = ru.y < 0.0;
     if (r < 1.0) {
         vec3 n = normalize(t * uv.x + b * uv.y + c * sqrt(max(1.0 - r * r, 0.0)) * -1.0);
@@ -263,7 +263,7 @@ vec4 planetDisc(vec3 dir, vec3 c, float radius, vec3 colA, vec3 colB, float band
         float lit = saturate(dot(-n, sd) * 0.9 + 0.25);
         float rim = pow(r, 6.0);
         vec3 col = surf * (0.10 + 1.1 * lit) + mix(colB, vec3(1.0), 0.4) * rim * 0.6;
-        o = vec4(col, smoothstep(1.0, 0.97, r));
+        o = vec4(col, 1.0 - smoothstep(0.97, 1.0, r));
         if (ringFront && ringMask > 0.0) o.rgb = mix(o.rgb, mix(colA, vec3(1.0), 0.5) * 0.9, ringMask * 0.8);
     } else if (ringMask > 0.0) {
         o = vec4(mix(colA, vec3(1.0), 0.5) * 0.9, ringMask * 0.8);

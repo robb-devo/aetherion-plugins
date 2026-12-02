@@ -50,7 +50,7 @@ float ssao(vec3 viewPos, vec3 nV, float dither) {
             float sd = texture(depthtex0, ss.xy).r;
             vec3 sv = screenToView(ss.xy, sd);
             float diff = sv.z - sp.z;
-            occ += step(0.03, diff) * smoothstep(1.2, 0.0, diff);
+            occ += step(0.03, diff) * (1.0 - smoothstep(0.0, 1.2, diff));
         }
         return 1.0 - occ / float(N) * 0.85;
     #endif

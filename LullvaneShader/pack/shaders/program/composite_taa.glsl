@@ -50,6 +50,9 @@ vec3 historyCatmull(vec2 uv) {
 void main() {
     vec2 uv = texcoord;
     vec3 cur = texture(colortex0, uv).rgb;
+    /* a single NaN or infinite pixel from any earlier pass would otherwise live on in the history and spread
+       through the neighbourhood and the bloom (black squares); llvmpipe never shows it, real drivers can */
+    if (any(isnan(cur)) || any(isinf(cur))) cur = vec3(0.0);
     #if AA_MODE != 2
         outColor = vec4(cur, 1.0);
         outHistory = vec4(compress(cur), 1.0);
@@ -87,6 +90,7 @@ void main() {
 
     vec3 c0 = toYCoCg(compress(cur));
     vec3 hist = toYCoCg(historyCatmull(prevUv));
+    if (any(isnan(hist)) || any(isinf(hist))) hist = c0;
     /* clip the history toward the neighbourhood mean instead of clamping per channel: no colour shift */
     vec3 center = 0.5 * (hi + lo), ext = 0.5 * (hi - lo) + 1e-4;
     vec3 off = hist - center;

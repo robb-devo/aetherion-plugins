@@ -44,7 +44,7 @@ vec3 caveAmbient(Scene s, float skyLm) {
 }
 
 float ggxSpec(vec3 n, vec3 v, vec3 l, float rough) {
-    vec3 h = normalize(v + l);
+    vec3 h = safeNormalize(v + l);
     float nh = saturate(dot(n, h)), nl = saturate(dot(n, l)), nv = saturate(dot(n, v));
     float a = max(rough * rough, 0.002), a2 = a * a;
     float d = a2 / (PI * sq(nh * nh * (a2 - 1.0) + 1.0));
@@ -77,7 +77,7 @@ vec3 surfaceLight(vec3 albedo, vec3 nW, vec3 viewDirW, vec2 lm, float ao, vec3 p
     if (smooth_ > 0.05) {
         /* sun / moon highlight with Fresnel: glancing light makes even stone and wood glint */
         float rough = 1.0 - smooth_;
-        vec3 h = normalize(-viewDirW + L);
+        vec3 h = safeNormalize(-viewDirW + L);
         vec3 f0 = mix(vec3(0.04), albedo, metal);
         vec3 F = f0 + (1.0 - f0) * pow(1.0 - saturate(dot(h, -viewDirW)), 5.0);
         float spec = ggxSpec(nW, -viewDirW, L, max(rough, 0.08));

@@ -51,7 +51,7 @@ vec4 traceSSR(vec3 viewPos, vec3 rV, float dither, int steps) {
             }
             vec3 sh = viewToScreen(b);
             if (texture(depthtex1, sh.xy).r >= 1.0) break;
-            vec2 edge = smoothstep(0.0, 0.07, sh.xy) * smoothstep(1.0, 0.93, sh.xy);
+            vec2 edge = smoothstep(0.0, 0.07, sh.xy) * (1.0 - smoothstep(0.93, 1.0, sh.xy));
             float facing = smoothstep(-0.05, 0.25, -rV.z + 0.3);     /* rays back at the camera have no data */
             return vec4(texture(colortex0, sh.xy).rgb, edge.x * edge.y * facing);
         }
@@ -113,7 +113,7 @@ void main() {
         vec3 inscatter = s.waterScatter / max(s.waterAbsorb + s.waterScatter, 1e-4) * (1.0 - exp(-(s.waterAbsorb + s.waterScatter) * wd)) * lightIn;
         scene = scene * T + inscatter;
         #ifdef WATER_FOAM
-            float foam = smoothstep(0.55, 0.0, wd) * smoothstep(0.35, 0.65, vnoise2(player0.xz + cameraPosition.xz + frameTimeCounter * 0.4) * 0.6 + vnoise2((player0.xz + cameraPosition.xz) * 3.1) * 0.6);
+            float foam = (1.0 - smoothstep(0.0, 0.55, wd)) * smoothstep(0.35, 0.65, vnoise2(player0.xz + cameraPosition.xz + frameTimeCounter * 0.4) * 0.6 + vnoise2((player0.xz + cameraPosition.xz) * 3.1) * 0.6);
             scene = mix(scene, lightIn * 1.1, foam * 0.6);
         #endif
     }

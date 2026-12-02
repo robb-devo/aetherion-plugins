@@ -113,6 +113,7 @@ vec3 generatedNormal(vec3 n, vec2 dx, vec2 dy, float strength) {
     /* holes of cutout textures are no cliffs */
     hR = hR < 0.0 ? h0 : hR; hL = hL < 0.0 ? h0 : hL; hD = hD < 0.0 ? h0 : hD; hU = hU < 0.0 ? h0 : hU;
     vec2 g = vec2(hR - hL, hD - hU);
+    if (dot(tW.xyz, tW.xyz) < 1e-8) return n;              /* no tangent from the renderer: keep the flat normal */
     vec3 b = cross(n, tW.xyz) * sign(tW.w);
     vec3 nt = normalize(vec3(-g * strength, 1.0));
     return normalize(mat3(normalize(tW.xyz), b, n) * nt);

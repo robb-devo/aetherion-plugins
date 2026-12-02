@@ -34,9 +34,10 @@ public final class LvAutoScenes {
     public static final boolean ON = Boolean.getBoolean("lullvane.scenes");
     private static final long SEED = Long.getLong("lullvane.scenes.seed", 7_321_904L);
     /** Packs to run, in order: lv = Lullvane Shader, cr = Complementary Reimagined, off = no shader, dbg7 / dbg2 =
-     *  Lullvane debug views, lvperf = Lullvane's Perf profile, lv-* = Balanced with the options in VARIANTS. */
-    private static final String[] PACKS = System.getProperty("lullvane.scenes.packs",
-        "lv,dbg7,dbg2,lvperf,lv-novl,lv-nossr,lv-nocl,lv-fxaa,lv-nogn,lv-nossao,lv-sh1k,lv-noclouds,lv-bal,cr").split(",");
+     *  Lullvane debug views, lvperf = Lullvane's Perf profile, lv-* = Balanced with the options in VARIANTS. The
+     *  variants add about 12 minutes, so they only run when asked for, e.g. (LV_SCENES_ARGS for ci/scenes.sh)
+     *  -Dlullvane.scenes.packs=lv,lvperf,lv-novl,lv-nossr,lv-nocl,lv-fxaa,lv-nogn,lv-nossao,lv-sh1k,lv-noclouds,lv-bal,cr */
+    private static final String[] PACKS = System.getProperty("lullvane.scenes.packs", "lv,dbg7,dbg2,lvperf,cr").split(",");
     /** Balanced with one effect off (lv-bal = Balanced again, right before Complementary: does the order matter?). */
     private static final Map<String, Map<String, String>> VARIANTS = new LinkedHashMap<>();
 

@@ -9,6 +9,8 @@ vec2  saturate(vec2 x)  { return clamp(x, 0.0, 1.0); }
 vec3  saturate(vec3 x)  { return clamp(x, 0.0, 1.0); }
 float sq(float x) { return x * x; }
 vec3  sq3(vec3 x)  { return x * x; }
+/* normalize that stays finite for a zero vector (normalize(0) is NaN on real GPUs) */
+vec3  safeNormalize(vec3 v) { float l2 = dot(v, v); return l2 > 1e-12 ? v * inversesqrt(l2) : vec3(0.0, 1.0, 0.0); }
 float max3(vec3 v) { return max(v.r, max(v.g, v.b)); }
 float min3(vec3 v) { return min(v.r, min(v.g, v.b)); }
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }

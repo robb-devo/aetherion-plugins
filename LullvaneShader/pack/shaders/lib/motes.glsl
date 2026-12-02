@@ -61,10 +61,10 @@ vec4 drawMotes(vec3 dirW, float sceneDist, Scene s, float lmSkyEye) {
             if (along <= 0.2 || along > sceneDist) continue;
             float r = length(rel - dirW * along);
             float size = m.size * (0.7 + 0.6 * h.y) * (1.0 + along * 0.015);
-            float f = smoothstep(size, size * 0.25, r);
+            float f = 1.0 - smoothstep(size * 0.25, size, r);
             if (f <= 0.0) continue;
             if (m.blink > 0.0) f *= mix(1.0, saturate(sin(t * (1.5 + h.z * 2.0) + h.y * 40.0) * 1.6 - 0.2), m.blink);
-            f *= smoothstep(sceneDist, sceneDist - 0.5, along) * smoothstep(0.8, 3.0, along);
+            f *= (1.0 - smoothstep(sceneDist - 0.5, sceneDist, along)) * smoothstep(0.8, 3.0, along);
             if (m.emissive > 0.0) add += m.color * m.emissive * f * s.glow;
             else { add += m.color * litAmb * f; cover += f; }
         }
@@ -82,7 +82,7 @@ vec4 drawMotes(vec3 dirW, float sceneDist, Scene s, float lmSkyEye) {
             if (h.x > rain * 0.6) continue;
             vec2 off = (fract(q.xz) - (0.2 + 0.6 * h.yz)) / 2.0;
             float r = length(off - dirW.xz * 0.0);
-            float f = smoothstep(0.012, 0.003, r) * smoothstep(0.0, 0.3, fract(q.y)) * 0.6;
+            float f = (1.0 - smoothstep(0.003, 0.012, r)) * smoothstep(0.0, 0.3, fract(q.y)) * 0.6;
             add += litAmb * 0.7 * f;
             cover += f * 0.35;
         }

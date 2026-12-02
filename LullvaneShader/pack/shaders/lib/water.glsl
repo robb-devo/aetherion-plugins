@@ -20,7 +20,7 @@ float rainRipples(vec2 p, float amount) {
         vec2 h = hash22(cell + float(i) * 13.1);
         float ph = fract(frameTimeCounter * 0.9 + h.x);
         float d = length(f - h);
-        r += sin(clamp((d - ph * 0.7) * 40.0, -PI, PI)) * (1.0 - ph) * smoothstep(0.7, 0.0, d);
+        r += sin(clamp((d - ph * 0.7) * 40.0, -PI, PI)) * (1.0 - ph) * (1.0 - smoothstep(0.0, 0.7, d));
     }
     return r * amount * 0.05;
 }

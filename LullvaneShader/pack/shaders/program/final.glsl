@@ -173,7 +173,7 @@ void main() {
     #if VIGNETTE > 0
     {
         float v = length((uv - 0.5) * vec2(aspectRatio, 1.0) * (VIGNETTE == 2 ? 1.05 : 0.8));
-        color *= mix(1.0, smoothstep(1.15, 0.25, v), 0.55);
+        color *= mix(1.0, 1.0 - smoothstep(0.25, 1.15, v), 0.55);
     }
     #endif
 

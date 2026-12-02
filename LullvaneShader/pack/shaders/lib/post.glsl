@@ -21,8 +21,9 @@ float sceneExposure(Scene s) {
     #if AE_WORLD == 6
         outdoor = 0.05;
     #endif
-    /* lamp-lit rooms and caves keep their contrast: bright pools around the lights, darker corners */
-    float indoor = pow(blkEye, 2.2) + 0.012 * s.cave;
+    /* lamp-lit rooms and caves keep their contrast: bright pools around the lights, darker corners; under the
+       open sky a lamp nearby does not darken the night sky as much */
+    float indoor = mix(1.0, 0.55, skyEye) * pow(blkEye, 2.2) + 0.012 * s.cave;
     float lum = outdoor + indoor + 0.004;
     /* partial adaptation: nights and caves stay darker than noon, but readable */
     /* out in the open by day the picture is keyed brighter (clear, sunny days); nights, caves and rooms keep theirs */
