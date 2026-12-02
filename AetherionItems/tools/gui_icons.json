@@ -191,6 +191,10 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8500,
+      "aetherion:item/gui/casino_bulb_off"
     ]
   ],
   "blue_stained_glass_pane": [
@@ -421,6 +425,10 @@
     [
       7705,
       "aetherion:item/gui/auction"
+    ],
+    [
+      8516,
+      "aetherion:item/gui/casino_lamp_win"
     ]
   ],
   "grass_block": [
@@ -499,6 +507,14 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8515,
+      "aetherion:item/gui/casino_lamp_off"
+    ],
+    [
+      8522,
+      "aetherion:item/gui/casino_veil"
     ]
   ],
   "green_stained_glass_pane": [
@@ -529,6 +545,14 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8508,
+      "aetherion:item/gui/casino_bulb_sky"
+    ],
+    [
+      8511,
+      "aetherion:item/gui/casino_lamp_aqua"
     ]
   ],
   "light_gray_stained_glass_pane": [
@@ -591,6 +615,10 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8520,
+      "aetherion:item/gui/casino_reel_blank"
     ]
   ],
   "lime_dye": [
@@ -655,12 +683,28 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8507,
+      "aetherion:item/gui/casino_bulb_lime"
+    ],
+    [
+      8513,
+      "aetherion:item/gui/casino_lamp_lime"
     ]
   ],
   "magenta_stained_glass_pane": [
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8505,
+      "aetherion:item/gui/casino_bulb_pink"
+    ],
+    [
+      8514,
+      "aetherion:item/gui/casino_lamp_magenta"
     ]
   ],
   "nether_star": [
@@ -679,6 +723,10 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8502,
+      "aetherion:item/gui/casino_bulb_amber"
     ]
   ],
   "paper": [
@@ -7191,12 +7239,24 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8506,
+      "aetherion:item/gui/casino_bulb_purple"
     ]
   ],
   "red_stained_glass_pane": [
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8503,
+      "aetherion:item/gui/casino_bulb_red"
+    ],
+    [
+      8512,
+      "aetherion:item/gui/casino_lamp_red"
     ]
   ],
   "turtle_scute": [
@@ -7337,6 +7397,10 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8504,
+      "aetherion:item/gui/casino_bulb_white"
     ]
   ],
   "writable_book": [
@@ -7355,6 +7419,18 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8501,
+      "aetherion:item/gui/casino_bulb_gold"
+    ],
+    [
+      8510,
+      "aetherion:item/gui/casino_lamp_yellow"
+    ],
+    [
+      8521,
+      "aetherion:item/gui/casino_felt_won"
     ]
   ]
 }

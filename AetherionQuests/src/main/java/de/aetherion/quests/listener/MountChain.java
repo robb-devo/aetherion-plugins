@@ -101,6 +101,17 @@ public final class MountChain {
         }
         boolean ironPick = hasIronPick(player);
         pickPay(player, quests, ironPick);
+        int iron = count(player, Material.IRON_INGOT);
+        if (iron >= IRON_NEEDED) {
+            // 2026-12-02 (Robb): six iron is the price, however it was got (the Foreman's pay, the island, the mine).
+            // Before, Temper first wanted a Mining Pickaxe 2 he never named as the price.
+            if (FirstSteps.once(player, TEMPER_HELLO)) {
+                say(player, npc, "booster_tutor.horse_iron_ready",
+                        "A horse? Six iron and I shoe her. You've got them on you already.");
+            }
+            forge(player, npc, plugin);
+            return true;
+        }
         if (!ironPick) {
             if (FirstSteps.once(player, TEMPER_HELLO)) {
                 // 2026-11-30 (Robb): Temper says in short what he wants (iron) and what helps to get it (pick, mining
@@ -108,7 +119,7 @@ public final class MountChain {
                 say(player, npc, "booster_tutor.horse_hello_1",
                         "A horse? Gladly. Bring me six iron and I shoe her.");
                 say(player, npc, "booster_tutor.horse_hello_2",
-                        "Iron wants the Mining Pickaxe 2. The Shaft Foreman in the mine pays your first shift in iron bars, enough for it.");
+                        "Iron ore wants the Mining Pickaxe 2. The Shaft Foreman in the mine pays your first shift in iron bars: six of those do for me too.");
                 say(player, npc, "booster_tutor.horse_hello_3",
                         "Mining armour from copper and a booster in your pick make the shaft quicker. It's all marked in your Journal.");
             } else if (QuestStoryGate.questCompleted(player, quests, "first_shift")) {
@@ -124,14 +135,16 @@ public final class MountChain {
             }
             return true;
         }
-        int iron = count(player, Material.IRON_INGOT);
-        if (iron < IRON_NEEDED) {
-            LivingNpcProfile.say(player, npc, LangPack.say(player, "booster_tutor.horse_iron",
-                    "Iron {n} of six. The iron ore in the mine is yours now.").replace("{n}", Integer.toString(iron)));
-            // the arrow goes to the ore, not to him (it pointed at Temper the whole time before)
-            QuestHint.clearPending(player);
-            return true;
-        }
+        LivingNpcProfile.say(player, npc, LangPack.say(player, "booster_tutor.horse_iron",
+                "Iron {n} of six. The iron ore in the mine is yours now.").replace("{n}", Integer.toString(iron)));
+        // the arrow goes to the ore, not to him (it pointed at Temper the whole time before)
+        QuestHint.clearPending(player);
+        return true;
+    }
+
+    /** Six iron off the player, then the shoes at the anvil (a short scene) and the horse. */
+    private static void forge(Player player, QuestNPC npc, AetherionQuests plugin) {
+        UUID id = player.getUniqueId();
         take(player, Material.IRON_INGOT, IRON_NEEDED);
         mark(player, SHOES);
         FORGING.add(id);
@@ -140,7 +153,7 @@ public final class MountChain {
         if (anvil == null) {
             FORGING.remove(id);
             handOverHorse(player, npc);
-            return true;
+            return;
         }
         ForgeScene.play(plugin, player, anvil, horseshoes(player), () -> {
             FORGING.remove(id);
@@ -148,7 +161,6 @@ public final class MountChain {
                 handOverHorse(player, npc);
             }
         });
-        return true;
     }
 
     private static boolean hasIronPick(Player player) {
@@ -259,6 +271,12 @@ public final class MountChain {
         if (!flag(player, TEMPER_HELLO)) {
             return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_horse", "Temper · a horse"),
                     LangPack.ui(player, "thread.horse_temper", "Talk to Temper at the forge down south"),
+                    LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
+        }
+        if (count(player, Material.IRON_INGOT) >= IRON_NEEDED) {
+            // six iron in the bag, from wherever (the Foreman's pay, the island): straight to Temper, no pick step
+            return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_iron", "Temper · six iron"),
+                    LangPack.ui(player, "thread.horse_bring", "Bring the six iron to Temper"),
                     LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
         }
         if (!hasIronPick(player)) {

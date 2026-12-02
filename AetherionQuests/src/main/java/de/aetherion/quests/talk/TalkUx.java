@@ -25,6 +25,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -52,7 +53,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
@@ -74,9 +74,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * In-world talk UX for living NPCs.
  * <p>
  * The talk field ({@link TalkField}) grows out of the NPC's badge right over the head and types
- * out what the NPC says, three rows a page, with a per-NPC voice; reply chips (TextDisplay +
- * Interaction hitbox) float beside the NPC. Look at a chip and click, scroll the hotbar to pick
- * one, or use the mirrored chat buttons. Everything is visible only to the player in the
+ * out what the NPC says, three rows a page, with a per-NPC voice; reply chips and the quest card
+ * ({@link RoundPanel}, the talk field's look) stand beside the NPC in its plane. Look at a chip and
+ * click (the chip under the crosshair is worked out from the drawn box itself, see
+ * {@code aimedChip}), scroll the hotbar to pick one, or use the mirrored chat buttons. Everything is visible only to the player in the
  * conversation and never saved to disk.
  * <p>
  * Presentation follows {@link TalkChrome}: one ink, the NPC's name colour as the only accent
@@ -106,8 +107,14 @@ public final class TalkUx implements Listener {
 
     /** Re-lay the composition once the listener has walked ~25° around the NPC. */
     private static final double ORBIT_DOT = 0.9;
-    /** Reply hitbox height — a little under the reply pitch so neighbours never overlap. */
-    private static final float CHIP_HIT_HEIGHT = 0.17f;
+    /**
+     * A reply's click boxes: a row of narrow boxes (a wide one is a wide square that reaches far toward the player
+     * and catches clicks meant for its neighbours), each a little under the reply pitch so rows never overlap.
+     */
+    private static final double HIT_TILE = 0.45;
+    private static final double HIT_HEIGHT = TalkChrome.CHIP_STEP - 0.01;
+    /** Crosshair test: this much past a reply's side edges still counts (blocks). */
+    private static final double AIM_SLACK = 0.02;
 
     private static TalkUx instance;
 
@@ -178,8 +185,8 @@ public final class TalkUx implements Listener {
     private static final class ChipView {
         Choice choice;
         int index;
-        TalkPanel panel;
-        Interaction hitbox;
+        RoundPanel panel;
+        final List<Interaction> hitboxes = new ArrayList<>();
         boolean armed;
     }
 
@@ -198,7 +205,7 @@ public final class TalkUx implements Listener {
         boolean bloomed;
         Vector facing = new Vector(0, 0, 1);
         TalkField field;
-        TalkPanel card;
+        RoundPanel card;
         int cardWidthPx;
         int cardLines;
         String current = "";
@@ -1012,32 +1019,35 @@ public final class TalkUx implements Listener {
                 widest = Math.max(widest, chipContentWidth(key, armedLabel, true));
             }
         }
-        s.chipWidthPx = widest + 6;
+        // The panel pads the column itself: just the leading space's worth on the right as well.
+        s.chipWidthPx = widest + 4;
         Vector back = right(s.facing).multiply(-TalkChrome.DEAL);
-        float hitWidth = (float) Math.max(0.5, s.chipWidthPx * TalkChrome.PX * TalkChrome.CHIP_SCALE);
         for (int i = 0; i < n; i++) {
             ChipView chip = new ChipView();
             chip.choice = choices.get(i);
             chip.index = i;
             Location home = chipHome(s, npcAt, i);
-            chip.panel = TalkPanel.open(plugin, this::spawnText, home.clone().add(back),
-                    TalkChrome.CHIP_SCALE,
-                    d -> stylePanel(d, TextDisplay.TextAlignment.LEFT, TalkChrome.CHIP_ALPHA),
-                    frame ? TalkChrome.none() : null);
+            chip.panel = RoundPanel.open(plugin, this::spawnText, home.clone().add(back), TalkChrome.CHIP_SCALE,
+                    chipEdge(s, false, false), chipInk(s, false, false));
             if (chip.panel == null) {
                 continue;
             }
             ChipLabel label = chipLabel(player, s, chip, false, false);
-            chip.panel.content(label.text(), label.width(), 1);
-            chip.hitbox = spawn(home.clone().add(0, -0.025, 0), Interaction.class, it -> {
-                it.setInteractionWidth(hitWidth);
-                it.setInteractionHeight(CHIP_HIT_HEIGHT);
-                it.setResponsive(false);
-            });
-            chip.panel.show(player);
-            if (chip.hitbox != null) {
-                player.showEntity(plugin, chip.hitbox);
+            chip.panel.content(label.text(), label.width(), s.chipWidthPx, 1);
+            List<Location> spots = hitSpots(s, home);
+            float tile = (float) hitTile(s);
+            for (Location spot : spots) {
+                Interaction hit = spawn(spot, Interaction.class, it -> {
+                    it.setInteractionWidth(tile);
+                    it.setInteractionHeight((float) HIT_HEIGHT);
+                    it.setResponsive(false);
+                });
+                if (hit != null) {
+                    chip.hitboxes.add(hit);
+                    player.showEntity(plugin, hit);
+                }
             }
+            chip.panel.show(player);
             final Session session = s;
             // Deal out of the NPC, one after another.
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -1045,7 +1055,7 @@ public final class TalkUx implements Listener {
                     return;
                 }
                 chip.panel.teleport(chipHome(session, session.npcAt, chip.index));
-                chip.panel.popIn(0, false);
+                chip.panel.bloom(0);
             }, 1L + i * 2L);
             s.chips.add(chip);
         }
@@ -1089,7 +1099,7 @@ public final class TalkUx implements Listener {
     }
 
     /**
-     * " 1  Label     " — key column, label, padded to the column width. Rest: faint key,
+     * " 1  Label" — key column, label (the panel lays it left in the column's box). Rest: faint key,
      * label in its (softened) meaning colour. Focus: key in the NPC's accent, label lifted
      * and bold. Armed: amber "Sure? Click again".
      */
@@ -1101,13 +1111,11 @@ public final class TalkUx implements Listener {
         TextColor labelColor = armed ? TalkChrome.AMBER
                 : focus ? TalkChrome.bright(chip.choice.color()) : TalkChrome.soft(chip.choice.color());
         int used = chipContentWidth(key, label, strong);
-        int spaces = Math.max(1, Math.round((s.chipWidthPx - used) / 4f));
         Component text = Component.text(" ")
                 .append(Component.text(key, keyColor).decoration(TextDecoration.BOLD, strong))
                 .append(Component.text("  "))
-                .append(Component.text(label, labelColor).decoration(TextDecoration.BOLD, strong))
-                .append(Component.text(" ".repeat(spaces)));
-        return new ChipLabel(text, used + spaces * 4);
+                .append(Component.text(label, labelColor).decoration(TextDecoration.BOLD, strong));
+        return new ChipLabel(text, used);
     }
 
     private static int chipContentWidth(String key, String label, boolean strong) {
@@ -1120,13 +1128,55 @@ public final class TalkUx implements Listener {
         }
         boolean armed = focus && chip.armed;
         ChipLabel label = chipLabel(player, s, chip, focus, armed);
-        chip.panel.content(label.text(), label.width(), 1);
+        chip.panel.content(label.text(), label.width(), s.chipWidthPx, 1);
+        chip.panel.tone(chipEdge(s, focus, armed), chipInk(s, focus, armed), 2);
+        chip.panel.zoom(focus ? TalkChrome.CHIP_FOCUS_ZOOM : 1f, 2);
+    }
+
+    /**
+     * A reply's rim: the NPC's colour, quiet at rest and full under the crosshair (amber once armed). With
+     * {@code talk-ux.bubble-frame} off, replies at rest have no coloured edge.
+     */
+    private Color chipEdge(Session s, boolean focus, boolean armed) {
+        if (!focus && !armed && !frame) {
+            return TalkChrome.ink(255);
+        }
         TextColor tone = armed ? TalkChrome.AMBER : s.accent;
-        chip.panel.background(focus
-                ? TalkChrome.inkTint(tone, 0.2, TalkChrome.CHIP_FOCUS_ALPHA)
-                : TalkChrome.ink(TalkChrome.CHIP_ALPHA));
-        chip.panel.rimColor(focus ? TalkChrome.rim(tone) : TalkChrome.none(), 2);
-        chip.panel.scaleTo(focus ? TalkChrome.CHIP_FOCUS_SCALE : TalkChrome.CHIP_SCALE, 2);
+        return RoundPanel.solid(TalkChrome.mix(tone, TalkChrome.INK, focus || armed ? 0.08 : 0.55));
+    }
+
+    /** A reply's body: ink, with a breath of the rim's colour under the crosshair. */
+    private static Color chipInk(Session s, boolean focus, boolean armed) {
+        if (!focus && !armed) {
+            return TalkChrome.ink(255);
+        }
+        return TalkChrome.inkTint(armed ? TalkChrome.AMBER : s.accent, 0.16, 255);
+    }
+
+    /** Click boxes per reply: as many narrow tiles as it takes to cover its width. */
+    private static int hitTiles(Session s) {
+        double width = RoundPanel.widthOf(s.chipWidthPx, TalkChrome.CHIP_SCALE);
+        return Math.max(1, (int) Math.ceil(width / HIT_TILE - 1.0E-6));
+    }
+
+    private static double hitTile(Session s) {
+        return RoundPanel.widthOf(s.chipWidthPx, TalkChrome.CHIP_SCALE) / hitTiles(s);
+    }
+
+    /** Where a reply's click tiles stand (their bottom centres), in a row across the reply at {@code home}. */
+    private static List<Location> hitSpots(Session s, Location home) {
+        int n = hitTiles(s);
+        double tile = hitTile(s);
+        double width = tile * n;
+        double mid = RoundPanel.midOver(1, TalkChrome.CHIP_SCALE);
+        Vector side = right(s.facing);
+        List<Location> spots = new ArrayList<>(n);
+        for (int j = 0; j < n; j++) {
+            spots.add(home.clone()
+                    .add(side.clone().multiply((j + 0.5) * tile - width / 2.0))
+                    .add(0, mid - HIT_HEIGHT / 2.0, 0));
+        }
+        return spots;
     }
 
     /**
@@ -1210,22 +1260,22 @@ public final class TalkUx implements Listener {
         s.cardLines = lines.size();
         Location home = cardHome(s, npcAt);
         Location from = home.clone().add(right(s.facing).multiply(TalkChrome.DEAL));
-        s.card = TalkPanel.open(plugin, this::spawnText, from, TalkChrome.CARD_SCALE,
-                d -> stylePanel(d, TextDisplay.TextAlignment.LEFT, TalkChrome.CARD_ALPHA),
-                frame ? TalkChrome.rim(s.accent) : null);
+        // The talk field's look: an ink body in a rim of the NPC's colour.
+        Color edge = frame ? RoundPanel.solid(TalkChrome.mix(s.accent, TalkChrome.INK, 0.22)) : TalkChrome.ink(255);
+        s.card = RoundPanel.open(plugin, this::spawnText, from, TalkChrome.CARD_SCALE, edge, TalkChrome.ink(255));
         if (s.card == null) {
             return;
         }
-        s.card.content(body, s.cardWidthPx, s.cardLines);
+        s.card.content(body, s.cardWidthPx, s.cardWidthPx, s.cardLines);
         s.card.show(player);
-        final TalkPanel card = s.card;
+        final RoundPanel card = s.card;
         final Session session = s;
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (session.card != card || session.npcAt == null) {
                 return;
             }
             card.teleport(cardHome(session, session.npcAt));
-            card.popIn(0, false);
+            card.bloom(0);
         }, 2L);
     }
 
@@ -1254,7 +1304,10 @@ public final class TalkUx implements Listener {
                     chip.panel.kill();
                 }
             }
-            kill(chip.hitbox);
+            for (Interaction hit : chip.hitboxes) {
+                kill(hit);
+            }
+            chip.hitboxes.clear();
         }
         s.chips.clear();
         s.hover = -1;
@@ -1373,9 +1426,8 @@ public final class TalkUx implements Listener {
         // Chips: hover + timeout
         if (!s.chips.isEmpty()) {
             clickTargets.remove(s.playerId);
-            if (tick % 2 == 0) {
-                updateHover(player, s);
-            }
+            // Every tick (a few dot products): the lit reply follows the crosshair without lag.
+            updateHover(player, s);
             if (tick - s.chipsAt > (s.timeoutTicks > 0 ? s.timeoutTicks : chipTimeoutTicks)) {
                 if (s.questOffer && s.onTimeout != null) {
                     s.onTimeout.run();
@@ -1696,7 +1748,10 @@ public final class TalkUx implements Listener {
             if (chip.panel != null) {
                 chip.panel.teleport(home);
             }
-            teleportSmooth(chip.hitbox, home.clone().add(0, -0.025, 0));
+            List<Location> spots = hitSpots(s, home);
+            for (int i = 0; i < chip.hitboxes.size() && i < spots.size(); i++) {
+                teleportSmooth(chip.hitboxes.get(i), spots.get(i));
+            }
         }
         if (s.card != null && s.card.valid()) {
             s.card.teleport(cardHome(s, s.npcAt));
@@ -1704,26 +1759,7 @@ public final class TalkUx implements Listener {
     }
 
     private void updateHover(Player player, Session s) {
-        Location eye = player.getEyeLocation();
-        Vector origin = eye.toVector();
-        Vector dir = eye.getDirection();
-        int best = -1;
-        double bestDist = Double.MAX_VALUE;
-        for (int i = 0; i < s.chips.size(); i++) {
-            ChipView chip = s.chips.get(i);
-            if (chip.hitbox == null || !chip.hitbox.isValid()) {
-                continue;
-            }
-            BoundingBox box = chip.hitbox.getBoundingBox().clone().expand(0.04, 0.005, 0.04);
-            RayTraceResult hit = box.rayTrace(origin, dir, 8.0);
-            if (hit != null) {
-                double d = hit.getHitPosition().distanceSquared(origin);
-                if (d < bestDist) {
-                    bestDist = d;
-                    best = i;
-                }
-            }
-        }
+        int best = aimedChip(player, s);
         if (best >= 0 && best != s.hover) {
             s.hoverByScroll = false;
             setHover(player, s, best);
@@ -1735,6 +1771,64 @@ public final class TalkUx implements Listener {
             chip.armed = false;
             focusChip(player, s, chip, false);
         }
+    }
+
+    /**
+     * The reply under the crosshair. Replies face the camera, so the eye's ray meets each one's plane square on, and
+     * where it meets it (in the panel's own axes) is simply where the eye sits beside the panel's anchor. That is the
+     * drawn box itself, not a hitbox around it; the rows of a column touch, so there is no dead band between two
+     * replies. Exact in first person (in third person the camera is not where the eye is). -1 = none.
+     */
+    private int aimedChip(Player player, Session s) {
+        Location eye = player.getEyeLocation();
+        Vector d = eye.getDirection();
+        Vector right = d.clone().crossProduct(new Vector(0, 1, 0));
+        if (right.lengthSquared() < 1.0E-6) {
+            return -1;
+        }
+        right.normalize();
+        Vector up = right.clone().crossProduct(d).normalize();
+        double halfGap = Math.max(0.0, TalkChrome.CHIP_STEP - RoundPanel.heightOf(1, TalkChrome.CHIP_SCALE)) / 2.0 + 0.002;
+        Vector at = eye.toVector();
+        int best = -1;
+        double bestT = Double.MAX_VALUE;
+        for (int i = 0; i < s.chips.size(); i++) {
+            ChipView chip = s.chips.get(i);
+            Location anchor = chip.panel == null ? null : chip.panel.location();
+            if (anchor == null || anchor.getWorld() != eye.getWorld()) {
+                continue;
+            }
+            Vector rel = at.clone().subtract(anchor.toVector());
+            double t = -rel.dot(d);
+            if (t < 0.3 || t > maxDistance + 4.0) {
+                continue;
+            }
+            double u = rel.dot(right);
+            double v = rel.dot(up);
+            double[] box = chip.panel.rect();
+            if (u >= box[0] - AIM_SLACK && u <= box[2] + AIM_SLACK
+                    && v >= box[1] - halfGap && v <= box[3] + halfGap && t < bestT) {
+                bestT = t;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * What a click picks, worked out when the click comes (not from the last hover tick): the reply under the
+     * crosshair; else the reply whose click box was hit ({@code boxIndex}, -1 = none); else the one picked by
+     * scrolling.
+     */
+    private int clickTarget(Player player, Session s, int boxIndex) {
+        int aimed = aimedChip(player, s);
+        if (aimed >= 0) {
+            return aimed;
+        }
+        if (boxIndex >= 0) {
+            return boxIndex;
+        }
+        return s.hoverByScroll ? s.hover : -1;
     }
 
     private void setHover(Player player, Session s, int index) {
@@ -1818,9 +1912,10 @@ public final class TalkUx implements Listener {
             return -1;
         }
         for (int i = 0; i < s.chips.size(); i++) {
-            ChipView chip = s.chips.get(i);
-            if (chip.hitbox != null && chip.hitbox.getUniqueId().equals(entity.getUniqueId())) {
-                return i;
+            for (Interaction hit : s.chips.get(i).hitboxes) {
+                if (hit.getUniqueId().equals(entity.getUniqueId())) {
+                    return i;
+                }
             }
         }
         return -1;
@@ -1848,7 +1943,7 @@ public final class TalkUx implements Listener {
         }
         event.setCancelled(true);
         if (event.getHand() == EquipmentSlot.HAND && !(event instanceof PlayerInteractAtEntityEvent)) {
-            pick(event.getPlayer(), s, index);
+            pick(event.getPlayer(), s, clickTarget(event.getPlayer(), s, index));
         }
     }
 
@@ -1867,7 +1962,7 @@ public final class TalkUx implements Listener {
             event.setCancelled(true);
         }
         if (index >= 0 && event.getHand() == EquipmentSlot.HAND) {
-            pick(event.getPlayer(), s, index);
+            pick(event.getPlayer(), s, clickTarget(event.getPlayer(), s, index));
         }
     }
 
@@ -1886,7 +1981,7 @@ public final class TalkUx implements Listener {
             event.setCancelled(true);
         }
         if (index >= 0) {
-            pick(event.getPlayer(), s, index);
+            pick(event.getPlayer(), s, clickTarget(event.getPlayer(), s, index));
         }
     }
 
@@ -1900,8 +1995,9 @@ public final class TalkUx implements Listener {
             return;
         }
         if (!s.chips.isEmpty()) {
-            if (s.hover >= 0) {
-                pick(event.getPlayer(), s, s.hover);
+            int target = clickTarget(event.getPlayer(), s, -1);
+            if (target >= 0) {
+                pick(event.getPlayer(), s, target);
             }
             return;
         }
@@ -1929,9 +2025,10 @@ public final class TalkUx implements Listener {
             return;
         }
         if (!s.chips.isEmpty()) {
-            if (s.hover >= 0) {
+            int target = clickTarget(event.getPlayer(), s, -1);
+            if (target >= 0) {
                 event.setCancelled(true);
-                pick(event.getPlayer(), s, s.hover);
+                pick(event.getPlayer(), s, target);
             }
             return;
         }
@@ -2040,22 +2137,23 @@ public final class TalkUx implements Listener {
         return npcFeet.clone().add(0, plate ? TalkChrome.BADGE_Y : TalkChrome.BADGE_Y_FREE, 0);
     }
 
+    /** A reply's anchor (its text box's bottom centre): the column hangs from SIDE_TOP, right of the NPC. */
     private static Location chipHome(Session s, Location npcAt, int index) {
-        double half = s.chipWidthPx * TalkChrome.PX * TalkChrome.CHIP_SCALE / 2.0;
-        double y = TalkChrome.SIDE_TOP - TalkChrome.LINE_PX * TalkChrome.PX * TalkChrome.CHIP_SCALE - index * TalkChrome.CHIP_STEP;
+        double half = RoundPanel.widthOf(s.chipWidthPx, TalkChrome.CHIP_SCALE) / 2.0;
+        double y = TalkChrome.SIDE_TOP - RoundPanel.topOver(1, TalkChrome.CHIP_SCALE) - index * TalkChrome.CHIP_STEP;
         return npcAt.clone()
                 .add(s.facing.clone().multiply(TalkChrome.SIDE_FORWARD))
                 .add(right(s.facing).multiply(TalkChrome.SIDE_GAP + half))
                 .add(0, y, 0);
     }
 
+    /** The quest card's anchor: left of the NPC, its top level with the replies' top. */
     private static Location cardHome(Session s, Location npcAt) {
-        double half = s.cardWidthPx * TalkChrome.PX * TalkChrome.CARD_SCALE / 2.0;
-        double height = s.cardLines * TalkChrome.LINE_PX * TalkChrome.PX * TalkChrome.CARD_SCALE;
+        double half = RoundPanel.widthOf(s.cardWidthPx, TalkChrome.CARD_SCALE) / 2.0;
         return npcAt.clone()
                 .add(s.facing.clone().multiply(TalkChrome.SIDE_FORWARD))
                 .add(right(s.facing).multiply(-(TalkChrome.SIDE_GAP + half)))
-                .add(0, TalkChrome.SIDE_TOP - height, 0);
+                .add(0, TalkChrome.SIDE_TOP - RoundPanel.topOver(s.cardLines, TalkChrome.CARD_SCALE), 0);
     }
 
     /** The listener's right-hand side, seen while facing the NPC. */
@@ -2080,13 +2178,6 @@ public final class TalkUx implements Listener {
     /* =====================================================================
      * Entity helpers
      * ===================================================================== */
-
-    private static void stylePanel(TextDisplay d, TextDisplay.TextAlignment alignment, int alpha) {
-        TalkChrome.base(d);
-        d.setAlignment(alignment);
-        d.setLineWidth(400);
-        d.setBackgroundColor(TalkChrome.ink(alpha));
-    }
 
     private TextDisplay spawnText(Location at, java.util.function.Consumer<TextDisplay> setup) {
         return spawn(at, TextDisplay.class, setup);
