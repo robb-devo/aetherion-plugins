@@ -30,8 +30,8 @@ import java.util.UUID;
 public final class GroundArrows {
 
     public static final String TAG = "ae_trail_chevron";
-    private static final int COUNT = 6;
-    private static final double GAP = 2.4;
+    private static final int COUNT = 8;
+    private static final double GAP = 1.8;
     private static final double LEAD = 1.4;
     private static final double END_MARGIN = 1.6;
     private static final float ARM_W = 0.09f;
@@ -47,7 +47,7 @@ public final class GroundArrows {
     /** the most an arrow bridges: half a block (a slab, a path's edge); more and it would hang in the air */
     private static final double STEP_MAX = 0.55;
     /** how far an arrow may slide along the route to find even ground, tried in this order */
-    private static final double[] SHIFTS = {0.0, 0.5, -0.5, 0.8, -0.8};
+    private static final double[] SHIFTS = {0.0, 0.4, -0.4};
     /**
      * 2026-12-02 (Robb: "wenns ne art treppe is, oder slab, dann lass uns die evt auch in ner art winkel aufstellen"):
      * where the ground under an arrow steps, the arrow lies on the slope instead of bridging it flat: the slope is
