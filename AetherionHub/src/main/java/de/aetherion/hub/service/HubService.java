@@ -456,7 +456,7 @@ public final class HubService {
 
         if (!isUnlocked(player, spawn.id()) && !player.hasPermission("aetherionhub.admin")) {
             player.sendMessage(format("messages.locked", spawn));
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
             return false;
         }
 

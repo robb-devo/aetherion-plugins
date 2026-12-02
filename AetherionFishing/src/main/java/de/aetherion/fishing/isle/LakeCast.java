@@ -1,5 +1,8 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.npc.FancyBody;
+import de.aetherion.core.npc.FancyNpcFacade;
+
 import net.kyori.adventure.text.Component;
 
 import org.bukkit.Bukkit;
@@ -18,29 +21,22 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -48,17 +44,22 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Spawns and runs the Fishing Eldervale cast. Placements live in {@code isle-cast.yml}; the entities
- * are NOT persistent — they are rebuilt whenever their chunk loads, so restarts and reloads never
- * stack duplicate villagers. Right-click opens the NPC's board; walking past gets you a line.
+ * Spawns and runs the Fishing Eldervale cast. Placements live in {@code isle-cast.yml}. Every NPC is a
+ * person-shaped FancyNpcs body ({@link FancyBody}, {@code ae_lake_<role>}) in its own painted skin; no
+ * villagers (without FancyNpcs nobody is placed). Bodies are packet NPCs placed again on every start;
+ * the nameplates are NOT persistent — they come back whenever their chunk loads, so restarts and
+ * reloads never stack duplicates. Right-click opens the NPC's board; walking past gets you a line.
  */
 public final class LakeCast implements Listener {
 
-    private static final double TURN_RANGE = 7.0d;
+    /** FancyNpcs name prefix of the cast's bodies: {@code ae_lake_<role id>}. */
+    private static final String BODY_PREFIX = "ae_lake_";
+    private static final int TURN_RANGE = 7;
     private static final double BARK_RANGE = 4.5d;
     private static final long BARK_COOLDOWN_MS = 5L * 60_000L;
 
-    private record Spawned(UUID villager, UUID hologram) {
+    /** A standing NPC: its FancyNpcs body, the nameplate over it (null while its chunk is unloaded), Quests badge or not. */
+    private record Spawned(String body, UUID hologram, boolean badge) {
     }
 
     private final FishIsle isle;
@@ -70,6 +71,8 @@ public final class LakeCast implements Listener {
     private final Map<String, Long> barked = new ConcurrentHashMap<>();
     private final Map<UUID, Long> clickCool = new ConcurrentHashMap<>();
     private final TalkDesk harbourDesk;
+    private boolean routed;
+    private boolean warnedNoFancy;
     private BukkitTask task;
 
     LakeCast(FishIsle isle) {
@@ -126,19 +129,16 @@ public final class LakeCast implements Listener {
                 .german("Karte…", "Petri Heil, Schatz.");
     }
 
-    /** Where the NPC actually stands right now (spawned villager), else its placed spot. */
+    /** Where the NPC actually stands right now (its FancyNpcs body), else its placed spot. */
     private Location liveLocation(LakeRole role) {
         Spawned spawned = live.get(role);
-        Entity villager = spawned == null ? null : Bukkit.getEntity(spawned.villager());
-        if (villager != null && villager.isValid()) {
-            return villager.getLocation();
-        }
-        return location(role);
+        Location body = spawned == null ? null : FancyBody.location(spawned.body());
+        return body != null ? body : location(role);
     }
 
     private Entity liveHologram(LakeRole role) {
         Spawned spawned = live.get(role);
-        return spawned == null ? null : Bukkit.getEntity(spawned.hologram());
+        return spawned == null || spawned.hologram() == null ? null : Bukkit.getEntity(spawned.hologram());
     }
 
     void start() {
@@ -261,10 +261,21 @@ public final class LakeCast implements Listener {
         Location at = clicked.getRelative(BlockFace.UP).getLocation().add(0.5, 0.0, 0.5);
         at.setYaw(player.getLocation().getYaw() + 180.0f);
         player.sendMessage(place(role, at));
-        player.playSound(at, Sound.ENTITY_VILLAGER_YES, SoundCategory.PLAYERS, 0.7f, 1.1f);
+        player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.1f);
     }
 
-    // ------------------------------------------------------------------ entities
+    // ------------------------------------------------------------------ bodies
+
+    private static String bodyName(LakeRole role) {
+        return BODY_PREFIX + role.id();
+    }
+
+    private static LakeRole roleOfBody(String name) {
+        if (name == null || !name.startsWith(BODY_PREFIX)) {
+            return null;
+        }
+        return LakeRole.byId(name.substring(BODY_PREFIX.length()));
+    }
 
     private void ensureAll() {
         for (LakeRole role : placed.keySet()) {
@@ -277,40 +288,65 @@ public final class LakeCast implements Listener {
         if (spawned == null) {
             return false;
         }
-        Entity villager = Bukkit.getEntity(spawned.villager());
-        return villager != null && villager.isValid();
+        if (FancyBody.exists(spawned.body())) {
+            return true;
+        }
+        // FancyBody queues the body while FancyNpcs is still loading its NPCs: that counts as standing
+        try {
+            Object manager = FancyNpcFacade.manager();
+            return manager == null || !FancyNpcFacade.isManagerLoaded(manager);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            return false;
+        }
     }
 
+    /**
+     * Puts the NPC's body up wherever its spot is known (a packet NPC needs no loaded chunk) and its nameplate
+     * once the chunk is loaded.
+     */
     private void ensure(LakeRole role) {
         Location at = placed.get(role);
-        if (at == null || at.getWorld() == null || alive(role)) {
+        if (at == null || at.getWorld() == null) {
+            return;
+        }
+        if (!FancyBody.available()) {
+            // no villager stand-ins: without FancyNpcs the cast is simply not placed
+            // (start() runs before FancyNpcs may have enabled: warn from the tick on)
+            if (!warnedNoFancy && task != null) {
+                warnedNoFancy = true;
+                isle.plugin().getLogger().warning("FancyNpcs missing: the Fishing Isle cast is not placed (no villager stand-ins).");
+            }
+            return;
+        }
+        routeClicks();
+        if (!alive(role)) {
+            despawn(role);
+            String name = bodyName(role);
+            FancyBody.Spec spec = new FancyBody.Spec(isle.plugin(), name, at)
+                    .skin(role.castId(), role.slim())
+                    .hand(new ItemStack(role.icon()))
+                    .turnToPlayer(true, TURN_RANGE)
+                    .visibility(48);
+            if (!FancyBody.spawn(spec)) {
+                return;
+            }
+            // Quests draws the badge every NPC wears (capsule, icon, name) right over the head: the hologram stays empty.
+            boolean badge = QuestBadge.claim("fish_isle_" + role.id(), role.display(), role.color(), role.icon(),
+                    () -> liveLocation(role));
+            live.put(role, new Spawned(name, null, badge));
+        }
+        plate(role, at);
+    }
+
+    /** The nameplate over the body; non-persistent, so it comes back on chunk load. */
+    private void plate(LakeRole role, Location at) {
+        Spawned spawned = live.get(role);
+        if (spawned == null || liveHologram(role) instanceof TextDisplay standing && standing.isValid()) {
             return;
         }
         if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
             return;
         }
-        despawn(role);
-        Villager villager = at.getWorld().spawn(at, Villager.class, spawned -> {
-            spawned.setPersistent(false);
-            spawned.setRemoveWhenFarAway(false);
-            spawned.setAI(false);
-            spawned.setInvulnerable(true);
-            spawned.setSilent(true);
-            spawned.setCollidable(false);
-            spawned.setGravity(false);
-            spawned.setAdult();
-            spawned.setAgeLock(true);
-            spawned.setProfession(role.profession());
-            spawned.setVillagerType(role.villagerType());
-            spawned.setVillagerLevel(5);
-            spawned.setRecipes(new ArrayList<MerchantRecipe>());
-            spawned.customName(Component.text(role.display()));
-            spawned.setCustomNameVisible(false);
-            spawned.getPersistentDataContainer().set(npcKey, PersistentDataType.STRING, role.id());
-            if (spawned.getEquipment() != null) {
-                spawned.getEquipment().setItemInMainHand(new ItemStack(role.icon()));
-            }
-        });
         TextDisplay hologram = at.getWorld().spawn(at.clone().add(0, 2.35, 0), TextDisplay.class, text -> {
             text.text(LakeText.legacy(role.color() + "§l" + role.display() + "\n§7" + role.title()
                     + "\n§e▸ §7" + role.role()));
@@ -324,11 +360,10 @@ public final class LakeCast implements Listener {
             text.setPersistent(false);
             text.getPersistentDataContainer().set(npcKey, PersistentDataType.STRING, role.id());
         });
-        live.put(role, new Spawned(villager.getUniqueId(), hologram.getUniqueId()));
-        // Quests draws the badge every NPC wears (capsule, icon, name) right over the head: the hologram stays empty.
-        if (QuestBadge.claim("fish_isle_" + role.id(), role.display(), role.color(), role.icon(), () -> liveLocation(role))) {
+        if (spawned.badge()) {
             hologram.text(Component.empty());
         }
+        live.put(role, new Spawned(spawned.body(), hologram.getUniqueId(), spawned.badge()));
     }
 
     private void despawn(LakeRole role) {
@@ -337,16 +372,18 @@ public final class LakeCast implements Listener {
             return;
         }
         QuestBadge.release("fish_isle_" + role.id());
-        for (UUID id : List.of(spawned.villager(), spawned.hologram())) {
-            Entity entity = Bukkit.getEntity(id);
-            if (entity != null) {
-                entity.remove();
+        if (spawned.hologram() != null) {
+            Entity hologram = Bukkit.getEntity(spawned.hologram());
+            if (hologram != null) {
+                hologram.remove();
             }
         }
+        FancyBody.remove(spawned.body());
     }
 
-    /** Leftover tagged entities (older builds, crashes) in loaded chunks. */
+    /** Leftover tagged entities (nameplates; villager bodies of older builds) and leftover FancyNpcs bodies. */
     private void purgeStrays() {
+        FancyBody.removeAll(BODY_PREFIX);
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {
                 if (entity.getPersistentDataContainer().has(npcKey, PersistentDataType.STRING)) {
@@ -370,31 +407,31 @@ public final class LakeCast implements Listener {
         }
     }
 
-    private LakeRole roleOf(Entity entity) {
-        if (entity == null) {
-            return null;
+    /** Clicks on the cast's bodies come here (once FancyNpcs is up; it may enable after Fishing). */
+    private void routeClicks() {
+        if (routed || !FancyBody.available()) {
+            return;
         }
-        return LakeRole.byId(entity.getPersistentDataContainer().get(npcKey, PersistentDataType.STRING));
+        FancyBody.onClick(isle.plugin(), BODY_PREFIX, (player, name, left) -> {
+            // right-click talks, as before; a punch does nothing
+            if (!left) {
+                handleClick(player, roleOfBody(name));
+            }
+        });
+        routed = true;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onClick(PlayerInteractEntityEvent event) {
-        LakeRole role = roleOf(event.getRightClicked());
-        if (role == null) {
+    private void handleClick(Player player, LakeRole role) {
+        if (player == null || role == null) {
             return;
         }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        Player player = event.getPlayer();
         long now = System.currentTimeMillis();
         Long cool = clickCool.get(player.getUniqueId());
         if (cool != null && cool > now) {
             return;
         }
         clickCool.put(player.getUniqueId(), now + 400L);
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_AMBIENT, SoundCategory.NEUTRAL, 0.7f, 1.1f);
+        player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.NEUTRAL, 0.7f, 1.1f);
         // First visit: Maren runs the isle lesson; the rest of the cast send you back to her.
         if (role == LakeRole.HARBOURMASTER && isle.lesson().onTeacher(player)) {
             return;
@@ -422,20 +459,6 @@ public final class LakeCast implements Listener {
         return harbourDesk.script(player, lines, replies);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onClickAt(PlayerInteractAtEntityEvent event) {
-        if (roleOf(event.getRightClicked()) != null) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onDamage(EntityDamageEvent event) {
-        if (roleOf(event.getEntity()) != null) {
-            event.setCancelled(true);
-        }
-    }
-
     void say(Player player, LakeRole role, String line) {
         player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
     }
@@ -445,14 +468,15 @@ public final class LakeCast implements Listener {
         if (Bukkit.getCurrentTick() % 100 < 10) {
             ensureAll();
         }
-        Map<LakeRole, Villager> villagers = new HashMap<>();
-        for (Map.Entry<LakeRole, Spawned> entry : live.entrySet()) {
-            Entity entity = Bukkit.getEntity(entry.getValue().villager());
-            if (entity instanceof Villager villager && villager.isValid()) {
-                villagers.put(entry.getKey(), villager);
+        // FancyNpcs turns the bodies to nearby players itself; here they only bark.
+        Map<LakeRole, Location> standing = new EnumMap<>(LakeRole.class);
+        for (LakeRole role : live.keySet()) {
+            Location at = liveLocation(role);
+            if (at != null && at.getWorld() != null) {
+                standing.put(role, at);
             }
         }
-        if (villagers.isEmpty()) {
+        if (standing.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -460,15 +484,12 @@ public final class LakeCast implements Listener {
             if (!LakeWorld.onIsle(player)) {
                 continue;
             }
-            for (Map.Entry<LakeRole, Villager> entry : villagers.entrySet()) {
-                Villager villager = entry.getValue();
-                if (!villager.getWorld().equals(player.getWorld())) {
+            for (Map.Entry<LakeRole, Location> entry : standing.entrySet()) {
+                Location at = entry.getValue();
+                if (!at.getWorld().equals(player.getWorld())) {
                     continue;
                 }
-                double distance = villager.getLocation().distance(player.getLocation());
-                if (distance <= TURN_RANGE) {
-                    face(villager, player);
-                }
+                double distance = at.distance(player.getLocation());
                 if (distance <= BARK_RANGE && !isle.casting(player)) {
                     String key = player.getUniqueId() + ":" + entry.getKey().id();
                     Long last = barked.get(key);
@@ -479,16 +500,6 @@ public final class LakeCast implements Listener {
                     }
                 }
             }
-        }
-    }
-
-    private static void face(Villager villager, Player player) {
-        Location from = villager.getLocation();
-        double dx = player.getX() - from.getX();
-        double dz = player.getZ() - from.getZ();
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        if (Math.abs(((yaw - from.getYaw()) % 360 + 540) % 360 - 180) > 4.0f) {
-            villager.setRotation(yaw, 0.0f);
         }
     }
 

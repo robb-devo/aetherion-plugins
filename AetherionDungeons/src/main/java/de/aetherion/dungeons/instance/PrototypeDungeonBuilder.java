@@ -1,9 +1,14 @@
 package de.aetherion.dungeons.instance;
 
 import de.aetherion.core.AetherKeys;
+import de.aetherion.core.npc.FancyBody;
 import de.aetherion.dungeons.AetherionDungeons;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+
 import org.bukkit.Axis;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -25,13 +30,13 @@ import org.bukkit.block.data.type.WallSign;
 import org.bukkit.block.sign.Side;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Husk;
-import org.bukkit.entity.Interaction;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Skeleton;
 import org.bukkit.entity.Snowman;
-import org.bukkit.entity.Villager;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Zombie;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
@@ -43,7 +48,12 @@ public final class PrototypeDungeonBuilder {
     public static final String FLOOR_ID = "prototype_1";
     public static final String FLOOR_2_ID = "prototype_2";
     public static final String FLOOR_3_ID = "prototype_3";
-    public static final String READY_NPC = "ready_steward";
+    /** FancyNpcs name prefix of the Gate Warden bodies (one per instance world). */
+    public static final String WARDEN_PREFIX = "ae_dgn_warden_";
+    /** Painted cast skin of the Gate Warden ({@code skins/cast/dungeon_gate_warden.png}). */
+    public static final String WARDEN_CAST = "dungeon_gate_warden";
+    /** Scoreboard tag of the Gate Warden's name label. */
+    public static final String READY_LABEL_TAG = "ready_steward_label";
     public static final int GATE_Z = DungeonLayout.GATE_Z;
     public static final int FLOOR_Y = DungeonLayout.FLOOR_Y;
 
@@ -355,18 +365,6 @@ public final class PrototypeDungeonBuilder {
 
     public static boolean isPortal(Block block) {
         return block != null && block.getType() == Material.NETHER_PORTAL;
-    }
-
-    public static boolean isReadyNpc(Plugin plugin, Entity entity) {
-        if (entity == null || plugin == null) {
-            return false;
-        }
-        String id = entity.getPersistentDataContainer().get(npcKey(plugin), PersistentDataType.STRING);
-        return READY_NPC.equals(id) || entity.getScoreboardTags().contains(READY_NPC);
-    }
-
-    public static NamespacedKey npcKey(Plugin plugin) {
-        return new NamespacedKey(plugin, "dungeon_ready_npc");
     }
 
     public static NamespacedKey roomKey(Plugin plugin) {
@@ -763,32 +761,62 @@ public final class PrototypeDungeonBuilder {
         wallSign(world, x + 3, y + 2, z - 1, BlockFace.WEST, "§5Exit", "Walk in to", "return home", "");
     }
 
+    /**
+     * The Gate Warden of an instance: a FancyNpcs person in a painted skin (no villager), named by a TextDisplay above
+     * the head. Clicks route by {@link #WARDEN_PREFIX}; the body goes when the instance world unloads.
+     */
     static void spawnReadyNpc(Plugin plugin, World world, Location location) {
-        Villager villager = world.spawn(location, Villager.class);
-        villager.setCustomName("§eGate Warden");
-        villager.setCustomNameVisible(true);
-        villager.setAI(false);
-        villager.setInvulnerable(true);
-        villager.setCollidable(true);
-        villager.setSilent(true);
-        villager.setGravity(false);
-        villager.setRemoveWhenFarAway(false);
-        villager.setPersistent(true);
-        villager.setAdult();
-        villager.setAgeLock(true);
-        villager.setProfession(Villager.Profession.NITWIT);
-        villager.setRecipes(java.util.List.of());
-        villager.addScoreboardTag(READY_NPC);
-        villager.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_SWORD));
-        villager.getPersistentDataContainer().set(npcKey(plugin), PersistentDataType.STRING, READY_NPC);
+        if (plugin == null || world == null || location == null) {
+            return;
+        }
+        removeReadyNpc(world);
+        TextDisplay label = world.spawn(location.clone().add(0, 2.3, 0), TextDisplay.class, text -> {
+            text.text(Component.text("Gate Warden", NamedTextColor.YELLOW));
+            text.setBillboard(Display.Billboard.CENTER);
+            text.setAlignment(TextDisplay.TextAlignment.CENTER);
+            text.setSeeThrough(false);
+            text.setShadowed(true);
+            text.setDefaultBackground(false);
+            text.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            text.setPersistent(true);
+            text.setGravity(false);
+            text.addScoreboardTag(READY_LABEL_TAG);
+        });
+        FancyBody.Spec spec = new FancyBody.Spec(plugin, wardenName(world), location)
+                .skin(WARDEN_CAST, false)
+                .hand(new ItemStack(Material.IRON_SWORD))
+                .turnToPlayer(true, 8)
+                .visibility(48)
+                .interactionCooldown(0.5f);
+        if (!FancyBody.spawn(spec)) {
+            label.remove();
+        }
+    }
 
-        Interaction hitbox = world.spawn(location, Interaction.class);
-        hitbox.setInteractionWidth(1.1f);
-        hitbox.setInteractionHeight(2.1f);
-        hitbox.setResponsive(true);
-        hitbox.setPersistent(true);
-        hitbox.addScoreboardTag(READY_NPC);
-        hitbox.getPersistentDataContainer().set(npcKey(plugin), PersistentDataType.STRING, READY_NPC);
+    /** FancyNpcs name of the Gate Warden in {@code world}: one body per instance world. */
+    public static String wardenName(World world) {
+        return wardenName(world == null ? "" : world.getName());
+    }
+
+    public static String wardenName(String worldName) {
+        String suffix = (worldName == null ? "" : worldName).toLowerCase(java.util.Locale.ROOT);
+        if (suffix.startsWith(InstanceManager.WORLD_PREFIX)) {
+            suffix = suffix.substring(InstanceManager.WORLD_PREFIX.length());
+        }
+        return WARDEN_PREFIX + suffix.replaceAll("[^a-z0-9_]", "_");
+    }
+
+    /** Takes the Gate Warden's body and name label out of {@code world} (instance teardown, rebuild). */
+    public static void removeReadyNpc(World world) {
+        if (world == null) {
+            return;
+        }
+        FancyBody.remove(wardenName(world));
+        for (TextDisplay label : world.getEntitiesByClass(TextDisplay.class)) {
+            if (label.getScoreboardTags().contains(READY_LABEL_TAG)) {
+                label.remove();
+            }
+        }
     }
 
     private static void spawnWalker(Plugin plugin, World world, double x, double y, double z, int room) {

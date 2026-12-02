@@ -2291,6 +2291,23 @@ public class DialogManager implements Listener {
             };
         }
 
+        // Items service desks: the click opens the shop (NpcListener); these only show if a dialog is asked for.
+        if (dialogId.equalsIgnoreCase("trader_intro")) {
+            return new String[] {"Resources in, coins out. Gear goes next door."};
+        }
+        if (dialogId.equalsIgnoreCase("gear_trader_intro")) {
+            return new String[] {"Starter gear at an honest price. I buy old gear back."};
+        }
+        if (dialogId.equalsIgnoreCase("fence_intro")) {
+            return new String[] {"Boss uniques. Receipts first. Then we talk markup."};
+        }
+        if (dialogId.equalsIgnoreCase("bazaar_intro")) {
+            return new String[] {"Bazaar. List your resources, buy someone else's."};
+        }
+        if (dialogId.equalsIgnoreCase("auction_house_intro")) {
+            return new String[] {"Auction House. Gear and tools, buyout only."};
+        }
+
         if (dialogId.equalsIgnoreCase("amethyst_mines_guide_intro")) {
             return new String[] {
                     "Crystal Guide. The Amethyst Mine is through me — geodes, Resonance, Heartstones.",
@@ -2389,7 +2406,7 @@ public class DialogManager implements Listener {
             }
             final String spawnBoss = bossId;
             LivingNpcProfile.say(player, "arena_proctor", "Proctor", "Let's look at the ring. I'll check the vial on the way.");
-            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_VILLAGER_YES, 0.7f, 1.1f);
+            player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.1f);
             // Walk pace + stay at pad through spill + 10s summon before walking home.
             boolean ok = living.scriptWalk(
                     "arena_proctor",

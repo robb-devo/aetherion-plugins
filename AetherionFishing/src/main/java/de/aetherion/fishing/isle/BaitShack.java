@@ -118,7 +118,7 @@ public final class BaitShack {
         List<String> missing = missing(player, bait);
         if (!missing.isEmpty()) {
             player.sendMessage("§eTilly §8» §fNeed " + String.join(", ", missing) + " for " + bait.display() + ", love.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.7f, 1.0f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.NEUTRAL, 0.7f, 1.0f);
             return false;
         }
         if (bait.coins() > 0L && !FishingSkills.takeCoins(player, bait.coins())) {

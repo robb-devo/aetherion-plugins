@@ -139,7 +139,7 @@ public final class Heartforge implements Listener {
                 || TitanItems.count(player, TitanItems.Kind.EMBER) < embers
                 || wallet == null || wallet.get(player) < coins) {
             player.sendMessage("§6The Grafter§f: Not enough. Bring what the forge asks for.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, SoundCategory.PLAYERS, 0.6f, 0.8f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.8f);
             return false;
         }
         if (!wallet.take(player, coins)) {

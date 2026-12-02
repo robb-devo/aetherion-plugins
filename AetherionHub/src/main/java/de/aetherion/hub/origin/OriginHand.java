@@ -1,5 +1,6 @@
 package de.aetherion.hub.origin;
 
+import de.aetherion.core.npc.CastSkins;
 import de.aetherion.core.npc.FancyNpcFacade;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -8,31 +9,42 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
 import java.util.UUID;
-import java.util.logging.Logger;
 
 /**
  * A FancyNpcs person that code moves around: the boatmen of the bay, the hand in the crane's lighter, the pier
- * hand on the sky pier. Never saved to FancyNpcs' file; without FancyNpcs nothing spawns and every call is a no-op.
+ * hand on the sky pier. Never saved to FancyNpcs' file; without FancyNpcs nothing spawns and every call is a no-op
+ * (no villager stand-in: the network has no villagers). With a cast id the person wears that painted skin
+ * ({@code skins/cast/<castId>.png} in the Hub jar) instead of the dyed leather outfit.
  */
 final class OriginHand {
 
     private final String name;
+    private final String castId;
     private Object npc;
     private boolean warned;
 
     OriginHand(String name) {
+        this(name, null);
+    }
+
+    OriginHand(String name, String castId) {
         this.name = name;
+        this.castId = castId;
     }
 
     boolean alive() {
         return npc != null;
     }
 
-    /** Spawns (or re-spawns) the person at {@code at}, dressed in {@code coat} with {@code hand} in the main hand. */
-    boolean spawn(Location at, Color coat, ItemStack hand, Logger log) {
+    /**
+     * Spawns (or re-spawns) the person at {@code at} with {@code hand} in the main hand: in the painted cast skin when
+     * this hand has one, else dressed in {@code coat}.
+     */
+    boolean spawn(Location at, Color coat, ItemStack hand, Plugin owner) {
         despawn();
         if (at == null || at.getWorld() == null || !FancyNpcFacade.isAvailable()) {
             return false;
@@ -58,11 +70,17 @@ final class OriginHand {
             FancyNpcFacade.applyVisibility(data, 96);
             Class<?> slots = FancyNpcFacade.equipmentSlotClass();
             Method add = data.getClass().getMethod("addEquipment", slots, ItemStack.class);
-            add.invoke(data, FancyNpcFacade.equipmentSlot("HEAD"), dyed(Material.LEATHER_HELMET, coat));
-            add.invoke(data, FancyNpcFacade.equipmentSlot("CHEST"), dyed(Material.LEATHER_CHESTPLATE, coat));
-            add.invoke(data, FancyNpcFacade.equipmentSlot("LEGS"), dyed(Material.LEATHER_LEGGINGS, Color.fromRGB(70, 58, 44)));
-            add.invoke(data, FancyNpcFacade.equipmentSlot("FEET"), dyed(Material.LEATHER_BOOTS, Color.fromRGB(52, 40, 30)));
+            if (castId == null) {
+                add.invoke(data, FancyNpcFacade.equipmentSlot("HEAD"), dyed(Material.LEATHER_HELMET, coat));
+                add.invoke(data, FancyNpcFacade.equipmentSlot("CHEST"), dyed(Material.LEATHER_CHESTPLATE, coat));
+                add.invoke(data, FancyNpcFacade.equipmentSlot("LEGS"), dyed(Material.LEATHER_LEGGINGS, Color.fromRGB(70, 58, 44)));
+                add.invoke(data, FancyNpcFacade.equipmentSlot("FEET"), dyed(Material.LEATHER_BOOTS, Color.fromRGB(52, 40, 30)));
+            }
             add.invoke(data, FancyNpcFacade.equipmentSlot("MAINHAND"), hand == null ? new ItemStack(Material.AIR) : hand);
+            if (castId != null) {
+                // the painted clothes are the outfit; a skin signed later goes on the person standing then
+                CastSkins.apply(owner, data, castId, false, () -> refreshSkin(owner));
+            }
             Object made = FancyNpcFacade.adapt(data);
             FancyNpcFacade.setSaveToFile(made, false);
             FancyNpcFacade.create(made);
@@ -71,9 +89,9 @@ final class OriginHand {
             npc = made;
             return true;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
-            if (!warned && log != null) {
+            if (!warned && owner != null) {
                 warned = true;
-                log.warning("Origin bay: FancyNpcs person '" + name + "' failed: " + ex);
+                owner.getLogger().warning("Origin bay: FancyNpcs person '" + name + "' failed: " + ex);
             }
             return false;
         }
@@ -103,6 +121,19 @@ final class OriginHand {
             add.invoke(data, FancyNpcFacade.equipmentSlot("MAINHAND"), item == null ? new ItemStack(Material.AIR) : item);
             FancyNpcFacade.updateForAll(npc);
         } catch (ReflectiveOperationException | RuntimeException ignored) {
+        }
+    }
+
+    /** The cast skin finished signing after the person went up: put it on and show the person again. */
+    private void refreshSkin(Plugin owner) {
+        if (npc == null || castId == null) {
+            return;
+        }
+        try {
+            CastSkins.apply(owner, FancyNpcFacade.data(npc), castId, false, null);
+            FancyNpcFacade.removeFromPlayersQuiet(npc);
+            FancyNpcFacade.spawnForAll(npc);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
         }
     }
 

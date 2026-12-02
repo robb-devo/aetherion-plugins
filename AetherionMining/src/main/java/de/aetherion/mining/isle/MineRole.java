@@ -1,9 +1,6 @@
 package de.aetherion.mining.isle;
 
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
-import org.bukkit.entity.Villager;
 
 import java.util.List;
 import java.util.Locale;
@@ -18,7 +15,7 @@ import java.util.Locale;
  */
 public enum MineRole {
 
-    LAMPWARDEN("Old Wick", "Lampwarden", "§e", "cartographer", "taiga", Material.LANTERN,
+    LAMPWARDEN("Old Wick", "Lampwarden", "§e", "mine_wick", false, Material.LANTERN,
             "Mine Compass · districts · depth card",
             List.of(
                     "Every lamp on this rock is mine. Every dark bit is yours.",
@@ -27,7 +24,7 @@ public enum MineRole {
                     "Heard a bell? That's the mountain. Heard two? Run.",
                     "They call it Glimmerwater because nobody could spell the old name."
             )),
-    CLERK("Otto Brassbuckle", "Contract Office", "§6", "librarian", "plains", Material.WRITABLE_BOOK,
+    CLERK("Otto Brassbuckle", "Contract Office", "§6", "mine_otto", false, Material.WRITABLE_BOOK,
             "Foreman Contracts · shifts · rerolls",
             List.of(
                     "Three jobs, one stamp, no refunds. Sign here.",
@@ -36,7 +33,7 @@ public enum MineRole {
                     "Hand it in with me. The Foreman doesn't do paperwork. The Foreman does shouting.",
                     "Your Union Card is the only thing in this office that's worth more than the desk."
             )),
-    COOK("Nan Coalbright", "The Hearth", "§c", "butcher", "snow", Material.BAKED_POTATO,
+    COOK("Nan Coalbright", "The Hearth", "§c", "mine_nan", true, Material.BAKED_POTATO,
             "Miner's rations · mining-only buffs",
             List.of(
                     "Eat before you go down. Nobody's ever mined well on an empty stomach and a full head.",
@@ -45,7 +42,7 @@ public enum MineRole {
                     "One ration at a time, love. Your stomach's not a sack.",
                     "Bring me a specimen and I'll make you something you'll tell your grandchildren about."
             )),
-    ASSAYER("Ilse Veyne", "Assay Office", "§d", "librarian", "savanna", Material.AMETHYST_SHARD,
+    ASSAYER("Ilse Veyne", "Assay Office", "§d", "mine_ilse", true, Material.AMETHYST_SHARD,
             "Specimen Cabinet · collections · records",
             List.of(
                     "Carats don't lie. Miners do. Put it on the scale.",
@@ -54,7 +51,7 @@ public enum MineRole {
                     "Fill a row and the whole seam starts paying you respect.",
                     "The record board's up there. Your name isn't. Yet."
             )),
-    FORGEMASTER("Brann Emberlock", "The Deep Forge", "§6", "weaponsmith", "desert", Material.ANVIL,
+    FORGEMASTER("Brann Emberlock", "The Deep Forge", "§6", "mine_brann", false, Material.ANVIL,
             "Forge Works · marks · reputation",
             List.of(
                     "Ore's just rock that hasn't met me yet.",
@@ -63,7 +60,7 @@ public enum MineRole {
                     "Every Forge Mark stays with you. The steel forgets, the smith doesn't.",
                     "Heat Ward before the Emberseam. I'm not scraping you off the walls again."
             )),
-    HERMIT("Hollis Underhill", "Last Lamp", "§3", "mason", "swamp", Material.SOUL_LANTERN,
+    HERMIT("Hollis Underhill", "Last Lamp", "§3", "mine_hollis", false, Material.SOUL_LANTERN,
             "Depth records · deep trade · Stonejaw bounty",
             List.of(
                     "You made it down. Most turn back at the Fangs.",
@@ -76,19 +73,19 @@ public enum MineRole {
     private final String display;
     private final String title;
     private final String color;
-    private final String profession;
-    private final String type;
+    private final String castId;
+    private final boolean slim;
     private final Material icon;
     private final String role;
     private final List<String> barks;
 
-    MineRole(String display, String title, String color, String profession, String type,
+    MineRole(String display, String title, String color, String castId, boolean slim,
              Material icon, String role, List<String> barks) {
         this.display = display;
         this.title = title;
         this.color = color;
-        this.profession = profession;
-        this.type = type;
+        this.castId = castId;
+        this.slim = slim;
         this.icon = icon;
         this.role = role;
         this.barks = barks;
@@ -106,14 +103,14 @@ public enum MineRole {
         return color;
     }
 
-    public Villager.Profession profession() {
-        Villager.Profession found = Registry.VILLAGER_PROFESSION.get(NamespacedKey.minecraft(profession));
-        return found != null ? found : Villager.Profession.NITWIT;
+    /** Painted skin of the FancyNpcs body: {@code skins/cast/<castId>.png} in this plugin's jar. */
+    public String castId() {
+        return castId;
     }
 
-    public Villager.Type villagerType() {
-        Villager.Type found = Registry.VILLAGER_TYPE.get(NamespacedKey.minecraft(type));
-        return found != null ? found : Villager.Type.PLAINS;
+    /** True when the skin uses the slim (3 px) arm model. */
+    public boolean slim() {
+        return slim;
     }
 
     public Material icon() {

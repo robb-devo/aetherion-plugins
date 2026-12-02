@@ -40,7 +40,7 @@ public final class MarketStallListener implements Listener {
                 return;
             }
             player.sendMessage("§a✦ §f+" + MarketStallGUI.HOE_XP_PER_TRADE + " Hoe XP§a.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.6f, 1.2f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, 1.2f);
             MarketStallGUI.open(player);
             return;
         }
@@ -54,7 +54,7 @@ public final class MarketStallListener implements Listener {
             return;
         }
         player.sendMessage("§a✦ §fBought " + offer.title() + "§a.");
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.6f, 1.2f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, 1.2f);
         MarketStallGUI.open(player);
     }
 

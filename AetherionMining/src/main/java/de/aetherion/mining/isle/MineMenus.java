@@ -523,7 +523,7 @@ public final class MineMenus implements Listener {
             MineSkills.coins(viewer, 2_500L * handed);
             isle.forge().addRep(viewer, 60L * handed, "Stonejaw bounty");
             isle.cast().say(viewer, MineRole.HERMIT, "That's the one. Heavy as a sin. §6+" + MineText.coins(2_500L * handed) + " coins");
-            viewer.playSound(viewer.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.PLAYERS, 0.7f, 0.8f);
+            viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 0.8f);
             openLastLamp(viewer);
         });
         if (jawCount > 0) {
@@ -550,7 +550,7 @@ public final class MineMenus implements Listener {
                 }
                 tool.cost().forEach((material, amount) -> MineItems.takePlain(bag, material, amount));
                 MineSkills.give(viewer, isle.forge().tool(tool, 1));
-                viewer.playSound(viewer.getLocation(), Sound.ENTITY_VILLAGER_TRADE, SoundCategory.PLAYERS, 0.7f, 1.0f);
+                viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.0f);
             });
         }
         set(holder, 36, Material.LANTERN, "§8« Old Wick", lines("§7Map, depth and the crew."), (viewer, click) -> openWick(viewer));

@@ -255,7 +255,7 @@ public final class OriginMenus implements Listener {
         put(h, 39, item(Material.BELL, "§e§lThe Seven Bells", List.of("§7" + count(c.bells().keySet(), p.bells) + "/" + c.bells().size() + " rung", "§e▸ Open"), false), "page:bells");
         put(h, 40, item(Material.SPYGLASS, "§d§lVistas", List.of("§7" + count(c.vistas().keySet(), p.vistas) + "/" + c.vistas().size() + " seen", "§e▸ Open"), false), "page:vistas");
         put(h, 41, item(Material.FEATHER, "§b§lSkyways", List.of("§7" + isle.pads().ridden(p) + "/" + isle.pads().allRides().size() + " ridden", "§e▸ Open"), false), "page:rides");
-        put(h, 42, item(Material.VILLAGER_SPAWN_EGG, "§6§lTownsfolk", List.of("§7" + count(roleIds(), p.met) + "/" + OriginRole.values().length + " met", "§e▸ Open"), false), "page:cast");
+        put(h, 42, item(Material.PLAYER_HEAD, "§6§lTownsfolk", List.of("§7" + count(roleIds(), p.met) + "/" + OriginRole.values().length + " met", "§e▸ Open"), false), "page:cast");
         if (isle.compass().touring(player)) {
             put(h, 43, item(Material.COMPASS, "§6§lTour §8(" + (p.tourStep + 1) + "/" + OriginCompass.TOUR.size() + ")",
                     List.of(OriginCompass.TOUR.get(p.tourStep).line(), "", "§e▸ Click §7to point the way again", "§8Right-click: stop the tour"), true), "tour:start");

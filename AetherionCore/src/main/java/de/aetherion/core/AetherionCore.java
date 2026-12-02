@@ -182,6 +182,8 @@ public final class AetherionCore extends JavaPlugin {
             worldDecor.start();
         }
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileVials(), this);
+        // no villagers anywhere on the network: every NPC is a FancyNpcs person (Robb 2026-12-02)
+        de.aetherion.core.npc.NoVillagers.install(this);
         getLogger().info("Shared keys and hit flags ready. Game plugins keep the loop.");
         getLogger().info("ShutdownCountdown armed (10→8→6→4→2). Bypass: stop now|force.");
         getLogger().info("Exile link → " + exile.exileServer()

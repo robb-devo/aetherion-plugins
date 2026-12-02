@@ -29,7 +29,7 @@ import java.util.function.Supplier;
 
 /**
  * Lark: bind a real AetherMobs parrot companion (same follow/bob as equipped pets).
- * Liquidator: enchant-table rune motes around the desk.
+ * Liquidator: a rare, small enchant glyph beside or behind his shoulder (never over his body).
  * Fisher: no atmosphere — rod in hand only.
  * <p>
  * First-hour spine (Egon, Forager, Foreman, Miss Ledger): one shared slow loop.
@@ -42,7 +42,10 @@ public final class LivingNpcAtmosphere {
     private static final Map<String, Location> fallbackHost = new ConcurrentHashMap<>();
     private static volatile BukkitTask keepAlive;
     private static volatile BukkitTask liquidatorFx;
+    /** Feet of the Crystal Liquidator (yaw = where he faces). */
     private static volatile Location liquidatorAt;
+    /** One rare mote every two seconds: he must stay clearly visible. */
+    private static final long LIQUIDATOR_FX_PERIOD = 40L;
 
     /** Spine NPCs with an ambient loop (Egon → Forager → Foreman → Ledger). */
     private static final Set<String> SPINE = Set.of("egon", "lumberjack", "foreman", "ledger");
@@ -65,7 +68,7 @@ public final class LivingNpcAtmosphere {
             return;
         }
         if ("liquidator".equalsIgnoreCase(npcId)) {
-            liquidatorAt = at.clone().add(0.0, 1.1, 0.0);
+            liquidatorAt = at.clone();
             ensureLiquidatorFx();
             return;
         }
@@ -138,8 +141,8 @@ public final class LivingNpcAtmosphere {
         liquidatorFx = plugin.getServer().getScheduler().runTaskTimer(
                 plugin,
                 LivingNpcAtmosphere::tickLiquidatorRunes,
-                10L,
-                12L
+                20L,
+                LIQUIDATOR_FX_PERIOD
         );
     }
 
@@ -160,7 +163,7 @@ public final class LivingNpcAtmosphere {
         if (living != null && living.isSpawned("liquidator")) {
             Location live = living.locationOf("liquidator");
             if (live != null && live.getWorld() != null) {
-                at = live.clone().add(0.0, 1.1, 0.0);
+                at = live.clone();
                 liquidatorAt = at.clone();
             }
         }
@@ -170,11 +173,17 @@ public final class LivingNpcAtmosphere {
         if (at == null || at.getWorld() == null) {
             return;
         }
-        World world = at.getWorld();
-        // Enchant-table glyph motes drifting upward around him.
-        de.aetherion.core.api.Vfx.puff(at, Particle.ENCHANT, 18, Math.max(0.45, 0.45), null);
-        // Soft amethyst shimmer — mysterious without being loud.
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0.0, 0.35, 0.0), Particle.WITCH, 2, Math.max(0.25, 0.25), null);
+        // One small enchant glyph beside or behind him at shoulder height, never in front of his face or body
+        // (Robb: the old puff and orb only showed a blob and hid the NPC).
+        double yaw = Math.toRadians(at.getYaw());
+        double frontX = -Math.sin(yaw);
+        double frontZ = Math.cos(yaw);
+        double side = ThreadLocalRandom.current().nextBoolean() ? 1.0 : -1.0;
+        // side vector is the front turned 90 degrees; a little behind keeps it out of the face
+        double x = frontZ * -side * 0.6 - frontX * 0.25;
+        double z = frontX * side * 0.6 - frontZ * 0.25;
+        Location mote = at.clone().add(x, 1.4, z);
+        de.aetherion.core.api.Vfx.puff(mote, Particle.ENCHANT, 2, 0.1, null);
     }
 
     /* =========================================================

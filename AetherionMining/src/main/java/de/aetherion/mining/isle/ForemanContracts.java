@@ -236,7 +236,7 @@ public final class ForemanContracts {
         profile.contractsDone++;
         isle.profiles().markDirty();
         isle.forge().addRep(player, contract.form().shift() ? 12L : 8L, "Contract for " + contract.client());
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.PLAYERS, 0.7f, 1.0f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.0f);
         player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.8f, 1.2f);
         String bonus = coins > contract.coins() ? " §8(Union Card +" + MineText.coins(coins - contract.coins()) + ")" : "";
         isle.cast().say(player, MineRole.CLERK, "Stamped and filed for " + contract.client() + ". §6+"

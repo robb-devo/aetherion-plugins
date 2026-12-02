@@ -555,6 +555,8 @@ public final class InstanceManager {
             owner.sendMessage(message);
         }
 
+        // The Gate Warden is a FancyNpcs body, not part of the world: take it down with the run.
+        PrototypeDungeonBuilder.removeReadyNpc(world);
         session.setWorld(null);
         // Tickets off before the base is parked or the world is unloaded.
         DungeonChunks.release(plugin, world);

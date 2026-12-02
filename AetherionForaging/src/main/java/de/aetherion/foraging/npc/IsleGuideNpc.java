@@ -226,7 +226,7 @@ public final class IsleGuideNpc implements Listener {
         spawnFancy(at);
         if (player != null) {
             player.sendMessage("§a" + DISPLAY + " §7placed here.");
-            player.playSound(at, Sound.ENTITY_VILLAGER_YES, 0.6f, 1.2f);
+            player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, 1.2f);
         }
     }
 
@@ -277,13 +277,13 @@ public final class IsleGuideNpc implements Listener {
         de.aetherion.foraging.isle.ForageIsle isle = de.aetherion.foraging.isle.ForageIsle.get();
         if (isle != null && isle.lesson().onTeacher(player)) {
             if (fresh) {
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.55f, 1.25f);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.55f, 1.25f);
             }
             return;
         }
         if (desk.click(player)) {
             if (fresh) {
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.55f, 1.25f);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.55f, 1.25f);
             }
             return;
         }
@@ -291,7 +291,7 @@ public final class IsleGuideNpc implements Listener {
             return;
         }
         // Classic chat: one useful line instead of a chest of tooltips.
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.55f, 1.25f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.55f, 1.25f);
         player.sendMessage("§a" + DISPLAY + " §8» §f" + (de.aetherion.core.api.AetherServices.german(player)
                 ? "Schlag den Stamm, bis er fällt: Die goldene Stelle zählt doppelt, saubere Schnitte bauen Serien. §ePell§f kauft Holz auf Bestellung, §f/grove§f zeigt deinen Stand."
                 : "Hit the trunk until it falls: the gold spot counts double, clean cuts build streaks. §ePell§f buys wood by order, §f/grove§f shows where you stand."));

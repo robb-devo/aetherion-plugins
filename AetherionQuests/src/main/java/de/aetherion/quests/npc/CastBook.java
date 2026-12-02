@@ -500,6 +500,48 @@ public final class CastBook {
                 "Melt it, mint it, count it twice. I've never lost a single shard."
         };
 
+        // Items service desks: a click opens the shop, so these only greet and mutter.
+        v = voice("trader");
+        v.greetNew = new String[] {"Got resources, {player}? I've got coins."};
+        v.greet = new String[] {"Selling, {player}? Pile it up.", "Back with a full bag, {player}?"};
+        v.idle = new String[] {
+                "Cobble, wheat, logs. I buy it all. Gear goes next door.",
+                "Fair price, fast coins. Don't haggle, it slows me down."
+        };
+
+        v = voice("gear_trader");
+        v.greetNew = new String[] {"New blade, {player}? Starter steel, honest price."};
+        v.greet = new String[] {"Need an edge, {player}?"};
+        v.idle = new String[] {
+                "Every sword here has been swung once. By me. Quality check.",
+                "Old gear in, new gear out. I keep the rust."
+        };
+
+        v = voice("fence");
+        v.greetNew = new String[] {"{player}. Boss loot, receipts first. Then we talk markup."};
+        v.greet = new String[] {"Back for more overpriced glory, {player}?"};
+        v.idle = new String[] {
+                "Markup is a love language. Mine.",
+                "I don't steal. I just charge like I did.",
+                "Receipts or nothing. I'm a professional."
+        };
+
+        v = voice("bazaar");
+        v.greetNew = new String[] {"Bazaar's open, {player}. List your resources, buy someone else's."};
+        v.greet = new String[] {"Prices moved, {player}. They always do."};
+        v.idle = new String[] {
+                "Wheat's up. Cobble's down. Nobody wants gravel.",
+                "Bulk sacks only. I'm not counting single seeds."
+        };
+
+        v = voice("auction_house");
+        v.greetNew = new String[] {"Auction House, {player}. Gear and tools, buyout only."};
+        v.greet = new String[] {"Something shiny to list, {player}?"};
+        v.idle = new String[] {
+                "Going once. Going twice. Gone to the highest wallet.",
+                "Every helmet here has a story. Most of them end badly."
+        };
+
         v = voice("amethyst_mines_guide");
         v.greetNew = new String[] {"I'm the crystal guide. Talk to me or use §e/amethyst§f to get to the Amethyst Mine."};
         v.greet = new String[] {"Welcome back, {player}! The Amethyst Mine is ready. Click me or use §e/amethyst§f."};

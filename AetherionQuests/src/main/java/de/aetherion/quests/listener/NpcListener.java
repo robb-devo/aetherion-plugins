@@ -228,9 +228,8 @@ public class NpcListener implements Listener {
             return;
         }
 
-        // Crystal Liquidator — short intro, then open crystal desk.
-        if ("liquidator".equalsIgnoreCase(npc.getId())) {
-            handleLiquidatorVisit(player, npc);
+        // Items service desks (Crystal Liquidator, Trader, Gear Trader, Silas, Bazaar, Auctioneer): the shop opens at once.
+        if (handleServiceDesk(player, npc)) {
             return;
         }
 
@@ -845,27 +844,6 @@ public class NpcListener implements Listener {
         }
     }
 
-    private void handleLiquidatorVisit(Player player, QuestNPC npc) {
-        if (dialogManager.isSpeakingWith(player, npc)) {
-            return;
-        }
-        LivingNpcProfile.say(player, npc,
-                de.aetherion.quests.lang.LangPack.say(player, "liquidator.desk", "Crystal desk, {player}. Buy, sell, or melt mats into Aether Crystals."));
-        LivingNpcProfile.say(player, npc,
-                de.aetherion.quests.lang.LangPack.say(player, "liquidator.crystals", "Crystals come from the official shop — or as level rewards."));
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        if (plugin == null) {
-            openLiquidatorGui(player);
-            return;
-        }
-        // Two queued lines @ 30 ticks each, then open the desk.
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
-                openLiquidatorGui(player);
-            }
-        }, 65L);
-    }
-
     private void handleAmethystGuideVisit(Player player, QuestNPC npc) {
         if (dialogManager.isSpeakingWith(player, npc)) {
             return;
@@ -893,7 +871,73 @@ public class NpcListener implements Listener {
         plugin.getServer().getScheduler().runTaskLater(plugin, send, 55L);
     }
 
-    private static void openLiquidatorGui(Player player) {
+    /**
+     * Items service desks are living NPCs whose click opens an AetherionItems shop (reflection: no compile link).
+     * A shop opens immediately; the desk says at most one short line in its bubble.
+     *
+     * @return false when {@code npc} is no service desk
+     */
+    private boolean handleServiceDesk(Player player, QuestNPC npc) {
+        String getter;
+        String open;
+        String line;
+        String id = npc.getId() == null ? "" : npc.getId().toLowerCase(java.util.Locale.ROOT);
+        switch (id) {
+            case "liquidator" -> {
+                getter = "getLiquidator";
+                open = "open";
+                line = de.aetherion.quests.lang.LangPack.say(player, "liquidator.desk",
+                        "Crystal desk, {player}. Buy, sell, or melt mats into Aether Crystals.");
+            }
+            case "trader" -> {
+                getter = "getTrader";
+                open = "open";
+                line = de.aetherion.quests.lang.LangPack.say(player, "trader.desk", "Resources in, coins out, {player}.");
+            }
+            case "gear_trader" -> {
+                getter = "getGearTrader";
+                open = "open";
+                line = de.aetherion.quests.lang.LangPack.say(player, "gear_trader.desk", "Fresh steel, {player}. Take your pick.");
+            }
+            case "fence" -> {
+                getter = "getFence";
+                open = "open";
+                line = de.aetherion.quests.lang.LangPack.say(player, "fence.desk", "Receipts, {player}? Then it gets expensive.");
+            }
+            case "bazaar" -> {
+                getter = "getMarket";
+                open = "openBazaar";
+                line = de.aetherion.quests.lang.LangPack.say(player, "bazaar.desk", "Bazaar's open, {player}. Resources in, resources out.");
+            }
+            case "auction_house" -> {
+                getter = "getMarket";
+                open = "openAuction";
+                line = de.aetherion.quests.lang.LangPack.say(player, "auction_house.desk", "Auction House, {player}. Gear and tools, buyout only.");
+            }
+            default -> {
+                return false;
+            }
+        }
+        if (dialogManager.isSpeakingWith(player, npc)) {
+            return true;
+        }
+        String filled = de.aetherion.quests.talk.TalkText.fill(player, line);
+        de.aetherion.quests.talk.TalkUx talk = de.aetherion.quests.talk.TalkUx.get();
+        if (talk != null && talk.enabledFor(player)) {
+            // Ambient bubble, not a paged line: the next click opens the shop again instead of paging.
+            talk.bark(npc.getId(), npc.getName(), filled, java.util.List.of(player), 50);
+        } else {
+            LivingNpcProfile profile = LivingNpcProfile.of(npc.getId());
+            if (profile != null) {
+                player.sendMessage(profile.formatChatLine(npc.getName(), filled));
+            }
+        }
+        de.aetherion.quests.npc.NpcPresence.cue(player, npc.getId());
+        openItemsGui(player, getter, open);
+        return true;
+    }
+
+    private static void openItemsGui(Player player, String getter, String open) {
         try {
             Object items = Class.forName("de.aetherion.items.AetherionItems")
                     .getMethod("getInstance")
@@ -901,9 +945,9 @@ public class NpcListener implements Listener {
             if (items == null) {
                 return;
             }
-            Object liquidator = items.getClass().getMethod("getLiquidator").invoke(items);
-            if (liquidator != null) {
-                liquidator.getClass().getMethod("open", Player.class).invoke(liquidator, player);
+            Object service = items.getClass().getMethod(getter).invoke(items);
+            if (service != null) {
+                service.getClass().getMethod(open, Player.class).invoke(service, player);
             }
         } catch (ReflectiveOperationException | NoClassDefFoundError ignored) {
         }

@@ -10,36 +10,53 @@ import de.aetherion.beta.menu.ChecklistMenu;
 import de.aetherion.beta.menu.LanguageMenu;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.TalkAccess;
+import de.aetherion.core.npc.FancyBody;
+import de.aetherion.core.npc.FancyNpcFacade;
 
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Villager;
-import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.permissions.PermissionAttachment;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * One shared anchor; each online player gets a personal villager only they can see.
+ * One shared anchor; each online player gets a personal Patch Courier only they can see: a FancyNpcs person in the
+ * painted {@code beta_courier} skin (no villager), named by a TextDisplay above the head.
  */
 public final class BetaNpcService {
+
+    /** FancyNpcs name prefix of the couriers; the rest is the owner's short uuid. */
+    public static final String FANCY_PREFIX = "ae_beta_courier_";
+    /** Painted cast skin {@code skins/cast/beta_courier.png} (slim). */
+    public static final String CAST_ID = "beta_courier";
 
     private final AetherionBeta plugin;
     private final BetaStore store;
     private final BetaBook book;
-    private final Map<UUID, UUID> npcByPlayer = new ConcurrentHashMap<>();
+    private final Map<UUID, Courier> npcByPlayer = new ConcurrentHashMap<>();
+    private boolean routed;
+
+    /** A player's courier: FancyNpcs body name, name label entity, and the grant that lets only them see the body. */
+    private record Courier(String fancyName, UUID label, PermissionAttachment sight) {
+    }
 
     public BetaNpcService(AetherionBeta plugin, BetaStore store, BetaBook book) {
         this.plugin = plugin;
@@ -128,17 +145,20 @@ public final class BetaNpcService {
         if (anchor == null) {
             return;
         }
-        UUID existing = npcByPlayer.get(player.getUniqueId());
+        Courier existing = npcByPlayer.get(player.getUniqueId());
         if (existing != null) {
-            Entity entity = Bukkit.getEntity(existing);
-            if (entity != null && !entity.isDead()) {
-                if (entity.getWorld().equals(anchor.getWorld())
-                        && entity.getLocation().distanceSquared(anchor) > 0.01) {
-                    entity.teleport(anchor);
+            Location at = FancyBody.location(existing.fancyName());
+            if (at != null) {
+                if (!anchor.getWorld().equals(at.getWorld()) || at.distanceSquared(anchor) > 0.01) {
+                    FancyBody.move(existing.fancyName(), anchor);
+                    Entity label = Bukkit.getEntity(existing.label());
+                    if (label != null) {
+                        label.teleport(labelSpot(anchor));
+                    }
                 }
                 return;
             }
-            npcByPlayer.remove(player.getUniqueId());
+            despawnFor(player);
         }
         spawnPersonal(player, anchor);
     }
@@ -147,13 +167,24 @@ public final class BetaNpcService {
         if (player == null) {
             return;
         }
-        UUID entityId = npcByPlayer.remove(player.getUniqueId());
-        if (entityId == null) {
+        remove(npcByPlayer.remove(player.getUniqueId()));
+    }
+
+    private void remove(Courier courier) {
+        if (courier == null) {
             return;
         }
-        Entity entity = Bukkit.getEntity(entityId);
-        if (entity != null) {
-            entity.remove();
+        FancyBody.remove(courier.fancyName());
+        Entity label = Bukkit.getEntity(courier.label());
+        if (label != null) {
+            label.remove();
+        }
+        if (courier.sight() != null) {
+            try {
+                courier.sight().remove();
+            } catch (IllegalArgumentException ignored) {
+                // already gone with the player's quit
+            }
         }
     }
 
@@ -169,15 +200,11 @@ public final class BetaNpcService {
 
     public void despawnAll() {
         for (UUID playerId : npcByPlayer.keySet()) {
-            UUID entityId = npcByPlayer.remove(playerId);
-            if (entityId != null) {
-                Entity entity = Bukkit.getEntity(entityId);
-                if (entity != null) {
-                    entity.remove();
-                }
-            }
+            remove(npcByPlayer.remove(playerId));
         }
         npcByPlayer.clear();
+        // Bodies of an earlier run (reload) and tagged entities: name labels, villager couriers of older builds.
+        FancyBody.removeAll(FANCY_PREFIX);
         Location anchor = anchor();
         if (anchor != null && anchor.getWorld() != null) {
             for (Entity entity : anchor.getWorld().getEntities()) {
@@ -195,28 +222,39 @@ public final class BetaNpcService {
         return entity.getPersistentDataContainer().has(plugin.npcKey(), PersistentDataType.STRING);
     }
 
-    public UUID ownerOf(Entity entity) {
-        if (!isBetaNpc(entity)) {
+    /** Whose courier the FancyNpcs body {@code fancyName} is (null when it is none of ours). */
+    public UUID ownerOf(String fancyName) {
+        if (fancyName == null) {
             return null;
         }
-        String raw = entity.getPersistentDataContainer().get(plugin.npcKey(), PersistentDataType.STRING);
-        if (raw == null || raw.isBlank()) {
-            return null;
+        for (Map.Entry<UUID, Courier> entry : npcByPlayer.entrySet()) {
+            if (entry.getValue().fancyName().equalsIgnoreCase(fancyName)) {
+                return entry.getKey();
+            }
         }
-        try {
-            return UUID.fromString(raw);
-        } catch (IllegalArgumentException ignored) {
-            return null;
-        }
+        return null;
+    }
+
+    private static String fancyName(UUID owner) {
+        return FANCY_PREFIX + owner.toString().substring(0, 8).toLowerCase(Locale.ROOT);
+    }
+
+    private static Location labelSpot(Location anchor) {
+        return anchor.clone().add(0, 2.3, 0);
     }
 
     private static final String SPEAKER_ID = "beta_courier";
 
-    public void interact(Player player, Entity entity) {
-        UUID owner = ownerOf(entity);
+    public void interact(Player player, String fancyName) {
+        UUID owner = ownerOf(fancyName);
         if (owner == null || !owner.equals(player.getUniqueId())) {
             return;
         }
+        Location at = FancyBody.location(fancyName);
+        if (at == null) {
+            at = player.getLocation();
+        }
+        final Location spot = at;
         BetaPlayerData data = store.get(player.getUniqueId());
         data.setName(player.getName());
         BetaLang lang = data.langOr(BetaLang.EN);
@@ -225,7 +263,10 @@ public final class BetaNpcService {
         if (talk != null && talk.bubbles(player)) {
             String display = lang == BetaLang.DE ? "Patch-Kurier" : "Patch Courier";
             talk.registerSpeaker(new TalkAccess.Speaker(
-                    SPEAKER_ID, display, "§d", "isle_hand", entity::getLocation));
+                    SPEAKER_ID, display, "§d", "isle_hand", () -> {
+                        Location live = FancyBody.location(fancyName);
+                        return live != null ? live : spot.clone();
+                    }));
             if (talk.recentlyPicked(player)) {
                 return;
             }
@@ -237,9 +278,9 @@ public final class BetaNpcService {
                 offerDoneChip(player, lang, data);
                 return;
             }
-            player.playSound(entity.getLocation(), Sound.ENTITY_VILLAGER_CELEBRATE, 0.55f, 1.2f);
+            player.playSound(spot, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.55f, 1.2f);
             if (!talk.say(player, SPEAKER_ID, Texts.bubbleThanks(lang, player.getName()))) {
-                chatFallback(player, entity, data, lang);
+                chatFallback(player, spot, data, lang);
                 return;
             }
             talk.say(player, SPEAKER_ID, Texts.bubbleBook(lang));
@@ -249,7 +290,7 @@ public final class BetaNpcService {
             return;
         }
 
-        chatFallback(player, entity, data, lang);
+        chatFallback(player, spot, data, lang);
     }
 
     private void offerDoneChip(Player player, BetaLang lang, BetaPlayerData data) {
@@ -285,9 +326,9 @@ public final class BetaNpcService {
         }, 12L);
     }
 
-    private void chatFallback(Player player, Entity entity, BetaPlayerData data, BetaLang lang) {
+    private void chatFallback(Player player, Location spot, BetaPlayerData data, BetaLang lang) {
         player.sendMessage(Texts.npcGreeting(lang, player.getName()));
-        player.playSound(entity.getLocation(), Sound.ENTITY_VILLAGER_CELEBRATE, 0.7f, 1.2f);
+        player.playSound(spot, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.2f);
         giveBook(player, data, lang, true);
         de.aetherion.beta.BetaJournal.progress(plugin, player, de.aetherion.beta.Milestone.MEET_GUIDE);
         player.sendMessage(Texts.npcFarewell(lang));
@@ -349,55 +390,99 @@ public final class BetaNpcService {
                 ? plugin.getConfig().getString("npc.name-de", "§d✦ Patch-Kurier")
                 : plugin.getConfig().getString("npc.name-en", "§d✦ Patch Courier");
 
-        Villager villager = anchor.getWorld().spawn(anchor, Villager.class, spawned -> {
-            spawned.setCustomName(display + " §8· §f" + owner.getName());
-            spawned.setCustomNameVisible(true);
-            spawned.setAI(false);
-            spawned.setAware(false);
-            spawned.setGravity(true);
-            spawned.setInvulnerable(true);
-            spawned.setCollidable(false);
-            spawned.setSilent(true);
-            spawned.setPersistent(false);
-            spawned.setRemoveWhenFarAway(false);
-            spawned.setCanPickupItems(false);
-            spawned.setAdult();
-            spawned.setAgeLock(true);
-            spawned.setRecipes(java.util.List.of());
-            spawned.setProfession(Villager.Profession.LIBRARIAN);
-            spawned.setVillagerType(Villager.Type.PLAINS);
-            spawned.setVillagerLevel(5);
-            spawned.getPersistentDataContainer().set(
+        if (!FancyBody.available()) {
+            // no villager stand-ins: without FancyNpcs the courier is simply not placed
+            plugin.getLogger().warning("FancyNpcs missing: Patch Courier for " + owner.getName()
+                    + " is not placed (no villager stand-ins).");
+            return;
+        }
+        routeClicks();
+        String name = fancyName(owner.getUniqueId());
+        TextDisplay label = anchor.getWorld().spawn(labelSpot(anchor), TextDisplay.class, text -> {
+            text.text(LegacyComponentSerializer.legacySection().deserialize(display + " §8· §f" + owner.getName()));
+            text.setBillboard(Display.Billboard.CENTER);
+            text.setAlignment(TextDisplay.TextAlignment.CENTER);
+            text.setShadowed(true);
+            text.setSeeThrough(false);
+            text.setDefaultBackground(false);
+            text.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            text.setPersistent(false);
+            text.getPersistentDataContainer().set(
                     plugin.npcKey(),
                     PersistentDataType.STRING,
                     owner.getUniqueId().toString()
             );
-            EntityEquipment gear = spawned.getEquipment();
-            if (gear != null) {
-                gear.clear();
-                gear.setItemInMainHand(new ItemStack(Material.WRITTEN_BOOK));
-                gear.setItemInMainHandDropChance(0.0f);
-            }
         });
-
-        npcByPlayer.put(owner.getUniqueId(), villager.getUniqueId());
+        FancyBody.Spec spec = new FancyBody.Spec(plugin, name, anchor)
+                .skin(CAST_ID, true)
+                .hand(new ItemStack(Material.WRITTEN_BOOK))
+                .turnToPlayer(true, 8)
+                .visibility(48)
+                .interactionCooldown(0.5f);
+        if (!FancyBody.spawn(spec)) {
+            label.remove();
+            return;
+        }
+        // Only the owner may see their courier: FancyNpcs shows a PERMISSION_REQUIRED body to holders of
+        // fancynpcs.npc.<name>.see, and this grant lives exactly as long as the courier.
+        PermissionAttachment sight = owner.addAttachment(plugin);
+        sight.setPermission("fancynpcs.npc." + name + ".see", true);
+        npcByPlayer.put(owner.getUniqueId(), new Courier(name, label.getUniqueId(), sight));
+        keepPrivate(name, 0);
 
         for (Player other : Bukkit.getOnlinePlayers()) {
             if (!other.getUniqueId().equals(owner.getUniqueId())) {
-                other.hideEntity(plugin, villager);
+                other.hideEntity(plugin, label);
             }
         }
-        owner.showEntity(plugin, villager);
+        owner.showEntity(plugin, label);
     }
 
+    /** Clicks on courier bodies come here (once FancyNpcs is up). */
+    private void routeClicks() {
+        if (routed || !FancyBody.available()) {
+            return;
+        }
+        FancyBody.onClick(plugin, FANCY_PREFIX, (player, name, left) -> interact(player, name));
+        routed = true;
+    }
+
+    /**
+     * Switches the body to PERMISSION_REQUIRED visibility. FancyBody may still queue the body while FancyNpcs loads,
+     * so this retries for a few seconds until it stands.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void keepPrivate(String name, int attempt) {
+        if (ownerOf(name) == null) {
+            return;
+        }
+        try {
+            Object npc = FancyNpcFacade.getNpc(FancyNpcFacade.manager(), name);
+            if (npc != null) {
+                Class<?> visibility = Class.forName("de.oliver.fancynpcs.api.data.property.NpcVisibility");
+                Object required = Enum.valueOf((Class<? extends Enum>) visibility.asSubclass(Enum.class), "PERMISSION_REQUIRED");
+                FancyNpcFacade.invoke(FancyNpcFacade.data(npc), "setVisibility", visibility, required);
+                FancyNpcFacade.invokeQuiet(npc, "checkAndUpdateVisibilityForAll");
+                return;
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            plugin.getLogger().fine("Patch Courier " + name + " stays visible to all: " + ex.getMessage());
+            return;
+        }
+        if (attempt < 10) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> keepPrivate(name, attempt + 1), 20L);
+        }
+    }
+
+    /** Name labels of other players' couriers stay hidden from a joiner (the bodies hide by permission). */
     public void hideNewNpcFromOthers(Player joiner) {
-        for (Map.Entry<UUID, UUID> entry : npcByPlayer.entrySet()) {
+        for (Map.Entry<UUID, Courier> entry : npcByPlayer.entrySet()) {
             if (entry.getKey().equals(joiner.getUniqueId())) {
                 continue;
             }
-            Entity entity = Bukkit.getEntity(entry.getValue());
-            if (entity != null) {
-                joiner.hideEntity(plugin, entity);
+            Entity label = Bukkit.getEntity(entry.getValue().label());
+            if (label != null) {
+                joiner.hideEntity(plugin, label);
             }
         }
     }
