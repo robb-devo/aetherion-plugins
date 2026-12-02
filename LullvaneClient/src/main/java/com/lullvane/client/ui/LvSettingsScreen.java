@@ -149,84 +149,28 @@ public class LvSettingsScreen extends LvScreen {
 
     private void applyProfile(LvProfile p) {
         p.apply();
-        LvShaders.invalidate();
-        if (p.shader != null && LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY) != null
-            && LvShaders.current() != LvShaders.Pack.COMPLEMENTARY) {
-            showNotice(L.t("shader.failed"));
-        }
     }
 
+    /** Complementary is set only in its own menu (through Iris); Lullvane changes no shader setting. */
     private void buildShader(float x, float y, float w) {
-        boolean iris = LvShaders.irisLoaded();
-        if (!iris) {
-            y = label(L.t("shader.noiris"), LvText.Face.REGULAR, 16, LvUi.GOLD_HI, x, y, w) + Math.round(16f * u);
-        }
-        String complFile = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
-        float gap = Math.round(12f * u);
-
-        float h = Math.round(LvChoiceRow.heightFor(L.t("shader.off.desc"), w));
-        LvChoiceRow off = new LvChoiceRow(L.t("shader.off.name"), L.t("shader.off.desc"), null,
-            () -> LvShaders.current() == LvShaders.Pack.OFF, () -> setPack(LvShaders.Pack.OFF));
-        off.active = iris;
-        addScrolled(off.bounds(x, y, w, h));
-        y += h + gap;
-
-        h = Math.round(LvChoiceRow.heightFor(L.t("shader.compl.desc"), w));
-        LvChoiceRow compl = new LvChoiceRow(L.t("shader.compl.name"), L.t("shader.compl.desc"), complFile == null ? L.t("shader.missing") : null,
-            () -> LvShaders.current() == LvShaders.Pack.COMPLEMENTARY, () -> setPack(LvShaders.Pack.COMPLEMENTARY));
-        compl.active = iris && complFile != null;
-        addScrolled(compl.bounds(x, y, w, h));
-        y += h + gap;
-
-        if (iris && complFile != null && LvShaders.current() == LvShaders.Pack.COMPLEMENTARY) {
-            List<String> names = new ArrayList<>();
-            for (LvShaders.Quality q : LvShaders.Quality.values()) {
-                names.add(LvShaders.qualityName(q));
-            }
-            float sh = Math.round(LvSegmented.rowHeight(true));
-            float inset = Math.round(40f * u);
-            addScrolled(new LvSegmented(L.t("shader.quality"), names, () -> {
-                LvShaders.Quality cur = LvShaders.currentQuality();
-                return cur == null ? -1 : cur.ordinal();
-            }, i -> {
-                LvShaders.Quality q = LvShaders.Quality.values()[i];
-                if (!LvShaders.apply(LvShaders.Pack.COMPLEMENTARY, q)) {
-                    showNotice(L.t("shader.failed"));
-                }
-                LvShaders.invalidate();
-            }).bounds(x + inset, y, w - inset, sh));
-            y += sh + gap * 1.5f;
-        }
-        y += Math.round(10f * u);
-
-        if (iris) {
-            float bh = Math.round(Math.max(LvUi.fs(18) * 2.3f, 48f * u));
-            String label = L.t("shader.openmenu");
-            float bw = Math.round(LvText.width(LvText.Face.BOLD, LvUi.fs(18), label) + LvUi.fs(18) * 1.2f + 70f * u);
-            LvButton menu = new LvButton(LvButton.Style.SECONDARY, label, () -> {
-                Screen s = LvShaders.irisScreen(this);
-                if (s != null) {
-                    minecraft.setScreen(s);
-                }
-            });
-            menu.icon(LvAssets.Icon.SLIDERS).font(18);
-            addScrolled(menu.bounds(x, y, bw, bh));
-            y += bh + Math.round(14f * u);
-            label(L.t("shader.keys"), LvText.Face.REGULAR, 15, LvUi.TEXT_FAINT, x, y, w);
-        }
-    }
-
-    private void setPack(LvShaders.Pack pack) {
-        if (LvShaders.current() == pack) {
+        if (!LvShaders.irisLoaded()) {
+            label(L.t("shader.noiris"), LvText.Face.REGULAR, 16, LvUi.GOLD_HI, x, y, w);
             return;
         }
-        // no profile is written: Iris keeps the pack's options while shaders are off, so the quality the player had
-        // (and their own changes in the shader menu) come back; a Complementary never set up gets the start values
-        if (!LvShaders.apply(pack, null)) {
-            showNotice(L.t("shader.failed"));
-        }
-        LvShaders.invalidate();
-        rebuildWidgets();
+        y = label(L.t("shader.compl.desc"), LvText.Face.REGULAR, 16, LvUi.TEXT_DIM, x, y, w) + Math.round(20f * u);
+        float bh = Math.round(Math.max(LvUi.fs(18) * 2.3f, 48f * u));
+        String label = L.t("shader.openmenu");
+        float bw = Math.round(LvText.width(LvText.Face.BOLD, LvUi.fs(18), label) + LvUi.fs(18) * 1.2f + 70f * u);
+        LvButton menu = new LvButton(LvButton.Style.SECONDARY, label, () -> {
+            Screen s = LvShaders.irisScreen(this);
+            if (s != null) {
+                minecraft.setScreen(s);
+            }
+        });
+        menu.icon(LvAssets.Icon.SLIDERS).font(18);
+        addScrolled(menu.bounds(x, y, bw, bh));
+        y += bh + Math.round(14f * u);
+        label(L.t("shader.keys"), LvText.Face.REGULAR, 15, LvUi.TEXT_FAINT, x, y, w);
     }
 
     private void buildDisplay(float x, float y, float w) {

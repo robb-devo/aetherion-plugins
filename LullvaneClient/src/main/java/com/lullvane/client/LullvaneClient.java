@@ -17,7 +17,6 @@ public final class LullvaneClient implements ClientModInitializer {
     public static final String MOD_ID = "lullvane";
     public static final Logger LOG = LoggerFactory.getLogger("Lullvane");
     private static String version = "?";
-    private static boolean loaded;
 
     @Override
     public void onInitializeClient() {
@@ -30,29 +29,12 @@ public final class LullvaneClient implements ClientModInitializer {
             LvPanorama.preload();
         }
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (!loaded && mc.isGameLoadFinished()) {
-                loaded = true;
-                afterGameLoad();
-            }
             LvServer.tick();
             LvAutoShots.tick(mc);
         });
         LOG.info("Lullvane client {} ready", version);
     }
 
-    /** Once per start, when the game has loaded (the CI walk-through runs it again for its modpack-update test). */
-    public static void afterGameLoad() {
-        LvConfig c = LvConfig.get();
-        if (!c.complementarySetUp) {
-            // Lullvane has not set Complementary up yet. The welcome screen does that, but it comes with the title
-            // screen, which a launcher's quick play skips; and an install can lose Iris's settings. Complementary then
-            // starts as the welcome screen preselects it, or as the profile picked there.
-            LvProfile p = c.setupDone ? LvProfile.byId(c.profile) : LvProfile.recommended();
-            LvShaders.firstStart(p == null ? null : p.shader);
-        }
-        // a modpack update may have brought a new Complementary (also for players who never saw the welcome screen)
-        LvShaders.followUpdate();
-    }
 
     public static String version() {
         return version;

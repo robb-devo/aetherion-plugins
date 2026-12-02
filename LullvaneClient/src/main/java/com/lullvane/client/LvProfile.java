@@ -12,14 +12,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The four graphics profiles of the Lullvane settings. Each sets a handful of Minecraft options and the shader (off, or
- * Complementary Reimagined in the matching quality level), nothing else; everything stays adjustable afterwards.
+ * The four graphics profiles of the Lullvane settings. Each sets a handful of Minecraft options, nothing else; shaders
+ * are never touched (Complementary is set in its own menu), and everything stays adjustable afterwards.
  */
 public enum LvProfile {
-    MAX_FPS("maxfps", 6, GraphicsStatus.FAST, CloudStatus.OFF, false, false, 0.75, null),
-    PERFORMANCE("performance", 8, GraphicsStatus.FAST, CloudStatus.FAST, true, true, 1.0, LvShaders.Quality.LIGHT),
-    BALANCED("balanced", 12, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.0, LvShaders.Quality.BALANCED),
-    CINEMATIC("cinematic", 16, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.25, LvShaders.Quality.CINEMATIC);
+    MAX_FPS("maxfps", 6, GraphicsStatus.FAST, CloudStatus.OFF, false, false, 0.75),
+    PERFORMANCE("performance", 8, GraphicsStatus.FAST, CloudStatus.FAST, true, true, 1.0),
+    BALANCED("balanced", 12, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.0),
+    CINEMATIC("cinematic", 16, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.25);
 
     public final String id;
     public final int viewDistance;
@@ -28,12 +28,9 @@ public enum LvProfile {
     public final boolean entityShadows;
     public final boolean smoothLighting;
     public final double entityDistance;
-    /** Complementary's quality level, or null for shaders off. */
-    @Nullable
-    public final LvShaders.Quality shader;
 
     LvProfile(String id, int viewDistance, GraphicsStatus graphics, CloudStatus clouds,
-              boolean entityShadows, boolean smoothLighting, double entityDistance, @Nullable LvShaders.Quality shader) {
+              boolean entityShadows, boolean smoothLighting, double entityDistance) {
         this.id = id;
         this.viewDistance = viewDistance;
         this.graphics = graphics;
@@ -41,7 +38,6 @@ public enum LvProfile {
         this.entityShadows = entityShadows;
         this.smoothLighting = smoothLighting;
         this.entityDistance = entityDistance;
-        this.shader = shader;
     }
 
     public String displayName() {
@@ -56,14 +52,6 @@ public enum LvProfile {
     public List<String> specs() {
         List<String> s = new ArrayList<>();
         s.add(L.f("profile.spec.view", viewDistance));
-        if (shader == null || !LvShaders.irisLoaded()) {
-            s.add(L.t("profile.spec.shader.off"));
-        } else if (shaderAvailable()) {
-            s.add(L.f("profile.spec.shader.cr", LvShaders.qualityName(shader)));
-        } else {
-            // Complementary was removed from the shaderpacks folder: apply() leaves whatever shader runs alone
-            s.add(L.t("profile.spec.shader.keep"));
-        }
         s.add(switch (clouds) {
             case OFF -> L.t("profile.spec.clouds.off");
             case FAST -> L.t("profile.spec.clouds.fast");
@@ -73,12 +61,8 @@ public enum LvProfile {
         return s;
     }
 
-    private static boolean shaderAvailable() {
-        return LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY) != null;
-    }
-
     /**
-     * Applies the profile (options are saved, shaders reloaded). Render thread. Simulation distance is left alone: it
+     * Applies the profile (options are saved). Render thread. Simulation distance is left alone: it
      * does nothing on the network and in singleplayer it decides how far farms and mobs keep running, which is not a
      * graphics choice.
      */
@@ -102,15 +86,6 @@ public enum LvProfile {
         }
         o.entityDistanceScaling().set(entityDistance);
         o.save();
-        if (LvShaders.irisLoaded()) {
-            if (shader == null) {
-                if (LvShaders.enabled()) {
-                    LvShaders.apply(LvShaders.Pack.OFF, null);
-                }
-            } else if (shaderAvailable()) {
-                LvShaders.apply(LvShaders.Pack.COMPLEMENTARY, shader);
-            }
-        }
         LvConfig c = LvConfig.get();
         c.profile = id;
         c.save();
@@ -127,16 +102,6 @@ public enum LvProfile {
             || o.entityShadows().get() != entityShadows || o.ambientOcclusion().get() != smoothLighting
             || Math.abs(o.entityDistanceScaling().get() - entityDistance) > 1e-6) {
             return false;
-        }
-        if (LvShaders.irisLoaded()) {
-            // the same rules as apply(): "shaders off" means no pack at all, not just "not Complementary", and
-            // Complementary counts only in this profile's quality (not after a change in the Shaders tab)
-            if (shader == null) {
-                return !LvShaders.enabled();
-            }
-            if (shaderAvailable()) {
-                return LvShaders.current() == LvShaders.Pack.COMPLEMENTARY && LvShaders.currentQuality() == shader;
-            }
         }
         return true;
     }

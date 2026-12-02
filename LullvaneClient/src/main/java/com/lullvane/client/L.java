@@ -65,7 +65,7 @@ public final class L {
     // Only facts from the Lullvane modpack page and the network itself.
     private static final List<String> TIPS_EN = List.of(
         "“Join Lullvane” in the main menu takes you straight to play.lullvane.com.",
-        "Lullvane's shader is Complementary Reimagined by EminGT, set up for the network's look.",
+        "Lullvane's shader is Complementary Reimagined by EminGT, unchanged.",
         "Press O in game for the shader menu. K turns shaders on and off.",
         "Low FPS? Pick “Performance” or “Max FPS” in Lullvane Settings.",
         "You don't need any mods to play Lullvane. This pack adds FPS and the network's look.",
@@ -76,7 +76,7 @@ public final class L {
     );
     private static final List<String> TIPS_DE = List.of(
         "„Lullvane beitreten“ im Hauptmenü bringt dich direkt auf play.lullvane.com.",
-        "Der Shader von Lullvane ist Complementary Reimagined von EminGT, eingestellt auf den Look des Netzwerks.",
+        "Der Shader von Lullvane ist Complementary Reimagined von EminGT, unverändert.",
         "Im Spiel öffnet O das Shader-Menü. K schaltet Shader an und aus.",
         "Zu wenig FPS? Wähle „Leistung“ oder „Max FPS“ in den Lullvane-Einstellungen.",
         "Für Lullvane brauchst du keine Mods. Dieses Pack bringt mehr FPS und den Look des Netzwerks.",
@@ -110,22 +110,18 @@ public final class L {
 
         // profiles
         put("profile.maxfps.name", "Max FPS", "Max FPS");
-        put("profile.maxfps.desc", "For older PCs and laptops. No shaders, short view distance.",
-            "Für ältere PCs und Laptops. Ohne Shader, kurze Sichtweite.");
+        put("profile.maxfps.desc", "For older PCs and laptops. Simple graphics, short view distance.",
+            "Für ältere PCs und Laptops. Einfache Grafik, kurze Sichtweite.");
         put("profile.performance.name", "Performance", "Leistung");
-        put("profile.performance.desc", "Complementary in its light setting. Smooth on most PCs.",
-            "Complementary in der leichten Stufe. Läuft auf den meisten PCs flüssig.");
+        put("profile.performance.desc", "Simple graphics, medium view distance. Smooth on most PCs.",
+            "Einfache Grafik, mittlere Sichtweite. Läuft auf den meisten PCs flüssig.");
         put("profile.balanced.name", "Balanced", "Ausgewogen");
-        // Complementary has no coloured light on macOS
-        put("profile.balanced.desc", "The Lullvane look as intended: Complementary with coloured light from lamps (not on Mac).",
-            "Der Lullvane-Look wie gedacht: Complementary mit farbigem Licht von Lampen (nicht auf dem Mac).");
+        put("profile.balanced.desc", "Detailed graphics and a good view distance. The Lullvane look as intended.",
+            "Detaillierte Grafik und gute Sichtweite. Der Lullvane-Look wie gedacht.");
         put("profile.cinematic.name", "Cinematic", "Kino");
         put("profile.cinematic.desc", "Everything on and a far view. For strong graphics cards.",
             "Alles an und weite Sicht. Für starke Grafikkarten.");
         put("profile.spec.view", "View distance %s chunks", "Sichtweite %s Chunks");
-        put("profile.spec.shader.off", "Shaders off", "Shader aus");
-        put("profile.spec.shader.cr", "Complementary · %s", "Complementary · %s");
-        put("profile.spec.shader.keep", "Shader stays as it is", "Shader bleibt, wie er ist");
         put("profile.spec.clouds.off", "No clouds", "Keine Wolken");
         put("profile.spec.clouds.fast", "Simple clouds", "Einfache Wolken");
         put("profile.spec.clouds.fancy", "Detailed clouds", "Detaillierte Wolken");
@@ -135,8 +131,8 @@ public final class L {
         put("profile.recommended", "Recommended", "Empfohlen");
         put("profile.recommended.long", "Recommended for your PC", "Empfohlen für deinen PC");
         put("profile.custom", "You are using your own settings.", "Du nutzt gerade eigene Einstellungen.");
-        put("profile.note", "A profile sets view distance, graphics, clouds, shadows, smooth lighting, entity distance and the shader. Fine-tune single values under Display or in the Minecraft options.",
-            "Ein Profil stellt Sichtweite, Grafik, Wolken, Schatten, weiche Beleuchtung, Objektentfernung und den Shader ein. Einzelne Werte stellst du unter Anzeige oder in den Minecraft-Optionen fein ein.");
+        put("profile.note", "A profile sets view distance, graphics, clouds, shadows, smooth lighting and entity distance. Shaders stay as you set them. Fine-tune single values under Display or in the Minecraft options.",
+            "Ein Profil stellt Sichtweite, Grafik, Wolken, Schatten, weiche Beleuchtung und Objektentfernung ein. Shader bleiben, wie du sie eingestellt hast. Einzelne Werte stellst du unter Anzeige oder in den Minecraft-Optionen fein ein.");
 
         // settings
         put("settings.title", "Lullvane Settings", "Lullvane-Einstellungen");
@@ -149,20 +145,12 @@ public final class L {
         put("settings.mcoptions", "Minecraft options …", "Minecraft-Optionen …");
         put("settings.done", "Done", "Fertig");
 
-        put("shader.off.name", "Off", "Aus");
-        put("shader.off.desc", "Plain Minecraft look and the most FPS.", "Normale Minecraft-Optik und die meisten FPS.");
-        put("shader.compl.name", "Complementary Reimagined", "Complementary Reimagined");
-        put("shader.compl.desc", "Lullvane's shader, made by EminGT and set up for the network's look.",
-            "Der Shader von Lullvane, gemacht von EminGT und auf den Look des Netzwerks eingestellt.");
-        put("shader.missing", "Not installed", "Nicht installiert");
+        put("shader.compl.desc", "Lullvane's shader is Complementary Reimagined by EminGT, unchanged. Turn it on or off and change"
+            + " its settings in the shader menu.",
+            "Der Shader von Lullvane ist Complementary Reimagined von EminGT, unverändert. An- und ausschalten und alle"
+            + " Einstellungen gibt es im Shader-Menü.");
         put("shader.noiris", "Shaders need Iris, which comes with the Lullvane modpack.",
             "Shader brauchen Iris, das im Lullvane-Modpack enthalten ist.");
-        put("shader.quality", "Complementary quality", "Qualität von Complementary");
-        put("shader.quality.light", "Light", "Leicht");
-        put("shader.quality.balanced", "Balanced", "Ausgewogen");
-        put("shader.quality.cinematic", "Cinematic", "Kino");
-        put("shader.failed", "Iris could not switch the shader. Try the shader menu.",
-            "Iris konnte den Shader nicht umschalten. Versuch es über das Shader-Menü.");
         put("shader.openmenu", "Shader menu", "Shader-Menü");
         put("shader.keys", "In game: O opens the shader menu, K turns shaders on and off.",
             "Im Spiel: O öffnet das Shader-Menü, K schaltet Shader an und aus.");
