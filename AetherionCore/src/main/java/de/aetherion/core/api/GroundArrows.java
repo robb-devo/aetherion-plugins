@@ -9,6 +9,7 @@ import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.BoundingBox;
 import org.joml.Matrix4f;
 
 import java.util.HashMap;
@@ -278,10 +279,29 @@ public final class GroundArrows {
             if (!world.getBlockAt(bx, y, bz).isPassable()) {
                 continue;
             }
-            double top = below.getBoundingBox().getMaxY();
+            double top = topAt(below, x, z);
             return top > below.getY() ? top : y;
         }
         return Double.NaN;
+    }
+
+    /**
+     * The top of {@code block} right at (x, z). A stair's bounding box is the whole block, so the box alone reads a
+     * staircase as full-block steps and the arrow could never lie on its slope (Robb, 2026-12-02 night: "die pfeile
+     * sind nicht schräg auf treppen"); its collision boxes give the half step under the point. The bounding box when
+     * no collision box is under the point (a fence's gap, a thin block).
+     */
+    private static double topAt(Block block, double x, double z) {
+        double lx = x - block.getX();
+        double lz = z - block.getZ();
+        double top = Double.NaN;
+        for (BoundingBox box : block.getCollisionShape().getBoundingBoxes()) {
+            if (lx >= box.getMinX() - 1.0e-6 && lx <= box.getMaxX() + 1.0e-6
+                    && lz >= box.getMinZ() - 1.0e-6 && lz <= box.getMaxZ() + 1.0e-6) {
+                top = Double.isNaN(top) ? box.getMaxY() : Math.max(top, box.getMaxY());
+            }
+        }
+        return Double.isNaN(top) ? block.getBoundingBox().getMaxY() : block.getY() + top;
     }
 
     /** One arm of a flat chevron pointing along {@code heading}: matrix only, no decomposition. */
