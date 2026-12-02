@@ -1926,8 +1926,11 @@ Branch `claude/island-intuitive`, AetherionGuilds only, mmo-i only.
   of days, on purpose.
 - **The second quarry's parts can't be lost**: the First Shipment's kit (Quarry Core and 8 Compressed of the trade
   good) waits at the broker when the bag is full (`dock.owed` in the island file) and comes once there is room
-  (`DockService.deliverOwed`); Corin can put the second quarry together on the spot; an island past the Workyard
-  with one quarry and no parts gets a spare set once.
+  (`DockService.deliverOwed`); Corin can put the second quarry together on the spot (always a new quarry from the
+  parts); an island past the Workyard with one quarry and no parts gets a spare set once (`spare:` in `dock.owed`
+  while it waits; kits bit `SPARE_KIT` only once it reached the bag, `DockService.onSpare`). The kit listener gets
+  the shipping island, so shipping from the Dock screen off the island keeps the CRAFT step. Islands without Corin
+  (classic, restored) get no tour objective or "talk to Corin" anywhere; their screens show the factory goals.
 - **Airship**: hovers 6.5 blocks over the deck, clear of the mooring mast and the Dock's status tag.
 - **Corin's talk** (`IslandGuide`, Quests' paged talk through `IslandUi.pagingBusy` / `whenFree`): a step's reaction
   waits until his lines are read and no big card is up (three minutes at most) instead of ending the talk; nothing
@@ -1967,6 +1970,11 @@ Branch `claude/island-intuitive`, AetherionGuilds only, mmo-i only.
   orange when only the turn is off; the board says so in English and German and warns when a chute would point into
   something. Nothing is reserved: every part still builds anywhere it fits. `guide.suggest-spots` (default true).
   The Dock needs no belt (it loads from the huts): its blurb, Corin and the objective say so.
+
+Rolling back by hand (deploy bundle `deploy/islandpolish/rollback.sh` on `claude/island-intuitive-deploy`): without
+`--data`, parts still waiting in `dock.owed` would be dropped by the old jar's first save, so the script lists them
+in the backup (`owed-at-rollback.txt`) to hand out by hand, and it removes the untouched cleared starters so the old
+jar extracts its own (its texts describe the hut, tent and boat). `--data` puts the whole data folder back instead.
 
 Superseded by this round: "Werkhof" and the stage-0 ramp under "Private island as its own game", "no marked spots"
 in the tour of 2026-11-22, the sneak + scroll coach on the tool's action bar of 2026-11-25.
