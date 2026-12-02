@@ -1,5 +1,7 @@
 #!/bin/bash
-# Lullvane title panorama (2026-12-01). Run on the game server box: ssh <alias> bash -s < lv-pano.sh
+# Lullvane title panorama (2026-12-01). Run on the game server box:
+#   ssh <alias> LV_PANO_PACK_DIR=<folder of the served pack zips> bash -s < lv-pano.sh
+# (the folder is an ops detail, see aetherion-ops; without it the tutorial rig's copy of the pack is used)
 #
 # Makes a private copy of the live hub (own folder /root/lv-pano, own ports 25641/25642, own display :93; it never
 # touches the live hub or the hub5/tutorial rigs), starts a real vanilla 1.21.1 client (the tutorial rig's client
@@ -158,7 +160,8 @@ grep -q 'Done (' "$T/console.log" || die "test server did not start: $(tail -5 "
 say "$(grep 'Done (' "$T/console.log" | tail -1 | cut -c1-120)"
 
 # ---- the client
-PACK=$(ls -t /var/www/aetherion-pack/*.zip 2>/dev/null | grep -v -i -E 'bak|pre-' | head -1)
+PACK=""
+[ -n "${LV_PANO_PACK_DIR:-}" ] && PACK=$(ls -t "$LV_PANO_PACK_DIR"/*.zip 2>/dev/null | grep -v -i -E 'bak|pre-' | head -1)
 [ -z "$PACK" ] && PACK="$LIB/game/resourcepacks/aetherion.zip"
 cp "$PACK" "$GAME/resourcepacks/lullvane.zip" || die "no resource pack"
 say "pack: $(basename "$PACK") $(sha1sum "$PACK" | cut -c1-8)"
