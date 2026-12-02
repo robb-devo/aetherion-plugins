@@ -32,34 +32,38 @@ import java.util.zip.ZipFile;
 
 /**
  * Shaders through Iris (shipped with the Lullvane modpack), by reflection so the mod also runs without it: which pack
- * is on, switching packs, and the Lullvane Shader's quality profiles, which are written to the pack's options file the
- * same way Iris's own shader menu does. The Lullvane Shader was called AetherionLight before 2.0; an old copy is still
- * recognised.
+ * is on, switching packs, and the quality levels of Complementary Reimagined, Lullvane's shader. Complementary is used
+ * unchanged (its licence allows nothing else): a quality level only writes option values into the pack's options file,
+ * the same way Iris's own shader menu does.
  */
 public final class LvShaders {
-    /** OTHER: a pack the player picked in Iris's own shader menu (it is on, but none of ours). */
-    public enum Pack { OFF, LULLVANE, COMPLEMENTARY, OTHER }
+    /** OTHER: a pack the player picked in Iris's own shader menu (it is on, but not Complementary). */
+    public enum Pack { OFF, COMPLEMENTARY, OTHER }
 
-    /** The Lullvane Shader's profiles in its shaders.properties, lightest first (legacyId: the AetherionLight name). */
-    public enum AlProfile {
-        PERF("Lullvane_Perf", "Aetherion_Perf", "shader.alprofile.perf"),
-        BALANCED("Lullvane_Balanced", "Aetherion_Balanced", "shader.alprofile.balanced"),
-        CINEMATIC("Lullvane_Cinematic", "Aetherion_Cinematic", "shader.alprofile.cinematic"),
-        BOSS("Lullvane_Boss", "Aetherion_Boss", "shader.alprofile.boss");
+    /**
+     * Lullvane's quality levels for Complementary, lightest first: one of Complementary's own profiles (a
+     * "profile.NAME" line of its shaders.properties) plus a few values on top. Balanced is Complementary's default (HIGH)
+     * with coloured light from lamps (COLORED_LIGHTING=256), the network's chosen look; the modpack starts with it.
+     */
+    public enum Quality {
+        LIGHT("LOW", Map.of(), "shader.quality.light"),
+        BALANCED("HIGH", Map.of("COLORED_LIGHTING", "256"), "shader.quality.balanced"),
+        CINEMATIC("ULTRA", Map.of(), "shader.quality.cinematic");
 
-        public final String id;
-        public final String legacyId;
+        /** Complementary's profile the level starts from. */
+        public final String base;
+        /** Values on top of that profile. */
+        public final Map<String, String> extra;
         public final String key;
 
-        AlProfile(String id, String legacyId, String key) {
-            this.id = id;
-            this.legacyId = legacyId;
+        Quality(String base, Map<String, String> extra, String key) {
+            this.base = base;
+            this.extra = extra;
             this.key = key;
         }
     }
 
-    /** File name starts of the Lullvane Shader, current name first. */
-    private static final String[] LULLVANE_PREFIXES = {"lullvaneshader", "aetherionlight"};
+    private static final String COMPLEMENTARY_PREFIX = "complementaryreimagined";
 
     private static final long LIST_CACHE_MS = 2000L;
     private static final long STATE_CACHE_MS = 500L;
@@ -67,8 +71,8 @@ public final class LvShaders {
     private static String[] listed = new String[0];
     private static long stateAt = -1L;
     private static Pack state = Pack.OFF;
-    private static long alAt = -1L;
-    private static AlProfile alState;
+    private static long qualityAt = -1L;
+    private static Quality qualityState;
 
     private LvShaders() {
     }
@@ -77,7 +81,7 @@ public final class LvShaders {
     public static void invalidate() {
         listedAt = -1L;
         stateAt = -1L;
-        alAt = -1L;
+        qualityAt = -1L;
     }
 
     private static String[] listPacks() {
@@ -107,51 +111,28 @@ public final class LvShaders {
         return FabricLoader.getInstance().getGameDir().resolve("shaderpacks");
     }
 
-    /**
-     * The installed pack file for a choice, or null. The one Iris runs wins; otherwise the newest Lullvane Shader (an old
-     * AetherionLight copy only when no Lullvane Shader is installed).
-     */
+    /** The installed pack file for a choice, or null. The one Iris runs wins; otherwise the newest Complementary. */
     @Nullable
     public static String packFile(Pack pack) {
-        String[] prefixes = switch (pack) {
-            case LULLVANE -> LULLVANE_PREFIXES;
-            case COMPLEMENTARY -> new String[] {"complementaryreimagined"};
-            default -> null;
-        };
-        if (prefixes == null) {
+        if (pack != Pack.COMPLEMENTARY) {
             return null;
         }
         String[] files = listPacks();
         String current = currentPackName();
-        if (current != null && startsWithAny(current, prefixes)) {
+        if (current != null && current.toLowerCase(Locale.ROOT).startsWith(COMPLEMENTARY_PREFIX)) {
             for (String f : files) {
                 if (f.equals(current)) {
                     return current;
                 }
             }
         }
-        for (String prefix : prefixes) {
-            String best = null;
-            for (String f : files) {
-                if (f.toLowerCase(Locale.ROOT).startsWith(prefix) && (best == null || f.compareToIgnoreCase(best) > 0)) {
-                    best = f;
-                }
-            }
-            if (best != null) {
-                return best;
+        String best = null;
+        for (String f : files) {
+            if (f.toLowerCase(Locale.ROOT).startsWith(COMPLEMENTARY_PREFIX) && (best == null || f.compareToIgnoreCase(best) > 0)) {
+                best = f;
             }
         }
-        return null;
-    }
-
-    private static boolean startsWithAny(String name, String[] prefixes) {
-        String n = name.toLowerCase(Locale.ROOT);
-        for (String p : prefixes) {
-            if (n.startsWith(p)) {
-                return true;
-            }
-        }
-        return false;
+        return best;
     }
 
     // ------------------------------------------------------------------ Iris state
@@ -168,6 +149,23 @@ public final class LvShaders {
         try {
             Object cfg = irisConfig();
             return (Boolean) cfg.getClass().getMethod("areShadersEnabled").invoke(cfg);
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /**
+     * True while Iris really renders with a pack: false with shaders off, and also when the pack failed to compile and
+     * Iris fell back to plain rendering.
+     */
+    public static boolean packInUse() {
+        if (!irisLoaded()) {
+            return false;
+        }
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object inst = api.getMethod("getInstance").invoke(null);
+            return (Boolean) api.getMethod("isShaderPackInUse").invoke(inst);
         } catch (Throwable e) {
             return false;
         }
@@ -200,9 +198,7 @@ public final class LvShaders {
         if (enabled()) {
             String name = currentPackName();
             String n = name == null ? "" : name.toLowerCase(Locale.ROOT);
-            if (startsWithAny(n, LULLVANE_PREFIXES)) {
-                state = Pack.LULLVANE;
-            } else if (n.startsWith("complementaryreimagined")) {
+            if (n.startsWith(COMPLEMENTARY_PREFIX)) {
                 state = Pack.COMPLEMENTARY;
             } else if (!n.isEmpty()) {
                 state = Pack.OTHER;
@@ -212,10 +208,10 @@ public final class LvShaders {
     }
 
     /**
-     * Turns shaders off or switches to a pack, optionally with a Lullvane Shader profile, then reloads Iris. Returns
+     * Turns shaders off or switches to a pack, optionally with a Complementary quality level, then reloads Iris. Returns
      * false when Iris is missing or refused; the caller keeps its old state then.
      */
-    public static boolean apply(Pack pack, @Nullable AlProfile profile) {
+    public static boolean apply(Pack pack, @Nullable Quality quality) {
         if (!irisLoaded()) {
             return false;
         }
@@ -224,8 +220,8 @@ public final class LvShaders {
             if (pack != Pack.OFF && file == null) {
                 return false;
             }
-            if (file != null && pack == Pack.LULLVANE && profile != null) {
-                writeProfile(file, profile);
+            if (file != null && pack == Pack.COMPLEMENTARY && quality != null) {
+                writeQuality(file, quality);
             }
             Object cfg = irisConfig();
             Class<?> c = cfg.getClass();
@@ -262,33 +258,33 @@ public final class LvShaders {
         }
     }
 
-    // ------------------------------------------------------------------ Lullvane Shader profiles
+    // ------------------------------------------------------------------ Complementary quality levels
 
     /**
-     * The Lullvane Shader profile the pack runs with, or null for own values. An option missing from the pack's options
-     * file has its default value: Iris keeps only changed values there, and a fresh install has no file at all.
+     * The quality level Complementary runs with, or null for own values. An option missing from the pack's options file
+     * has its default value: Iris keeps only changed values there, and a fresh install has no file at all.
      */
     @Nullable
-    public static AlProfile currentAlProfile() {
+    public static Quality currentQuality() {
         long now = System.currentTimeMillis();
-        if (alAt >= 0L && now - alAt < LIST_CACHE_MS) {
-            return alState;
+        if (qualityAt >= 0L && now - qualityAt < LIST_CACHE_MS) {
+            return qualityState;
         }
-        alAt = now;
-        alState = readAlProfile();
-        return alState;
+        qualityAt = now;
+        qualityState = readQuality();
+        return qualityState;
     }
 
     @Nullable
-    private static AlProfile readAlProfile() {
-        String file = packFile(Pack.LULLVANE);
+    private static Quality readQuality() {
+        String file = packFile(Pack.COMPLEMENTARY);
         PackInfo info = file == null ? null : packInfo(file);
         if (info == null) {
             return null;
         }
         Properties set = readOptions(file);
-        for (AlProfile p : AlProfile.values()) {
-            Properties want = info.profiles.get(p);
+        for (Quality q : Quality.values()) {
+            Properties want = info.levels.get(q);
             if (want == null || want.isEmpty()) {
                 continue;
             }
@@ -301,7 +297,7 @@ public final class LvShaders {
                 }
             }
             if (all) {
-                return p;
+                return q;
             }
         }
         return null;
@@ -316,34 +312,6 @@ public final class LvShaders {
         } catch (NumberFormatException e) {
             return false;
         }
-    }
-
-    /** Test runs only (LvAutoScenes): sets one option in a pack's options file, or removes it with null. */
-    static void setOptionForTests(Pack pack, String key, @Nullable String value) throws IOException {
-        String file = packFile(pack);
-        if (file == null) {
-            throw new IOException("no " + pack + " pack installed");
-        }
-        Properties p = readOptions(file);
-        if (value == null) {
-            p.remove(key);
-        } else {
-            p.setProperty(key, value);
-        }
-        Path f = optionsFile(file);
-        Files.createDirectories(f.getParent());
-        try (Writer w = Files.newBufferedWriter(f, StandardCharsets.UTF_8)) {
-            p.store(w, null);
-        }
-    }
-
-    /** Test runs only (LvAutoScenes): writes a profile's values into the pack's options file without reloading. */
-    static void writeProfileForTests(Pack pack, AlProfile profile) throws IOException {
-        String file = packFile(pack);
-        if (file == null) {
-            throw new IOException("no " + pack + " pack installed");
-        }
-        writeProfile(file, profile);
     }
 
     private static Path optionsFile(String packFile) {
@@ -363,8 +331,11 @@ public final class LvShaders {
         return p;
     }
 
-    /** What is read from a pack once (again only when the file changes): its profiles and their options' defaults. */
-    private record PackInfo(String file, long stamp, Map<AlProfile, Properties> profiles, Map<String, String> defaults) {
+    /**
+     * What is read from a pack once (again only when the file changes): the values of each quality level (from the
+     * pack's own profiles) and those options' defaults.
+     */
+    private record PackInfo(String file, long stamp, Map<Quality, Properties> levels, Map<String, String> defaults) {
     }
 
     private static PackInfo packInfo;
@@ -429,17 +400,15 @@ public final class LvShaders {
             LullvaneClient.LOG.warn("Could not read the profiles of {}", packFile, e);
             return null;
         }
-        Map<AlProfile, Properties> profiles = new EnumMap<>(AlProfile.class);
+        Map<Quality, Properties> levels = new EnumMap<>(Quality.class);
         Set<String> keys = new HashSet<>();
         if (properties != null) {
-            for (AlProfile p : AlProfile.values()) {
-                String line = findProfile(properties, p.id);
-                if (line == null) {
-                    line = findProfile(properties, p.legacyId);
-                }
+            for (Quality q : Quality.values()) {
+                String line = findProfile(properties, q.base);
                 if (line != null) {
                     Properties values = parseProfile(line);
-                    profiles.put(p, values);
+                    q.extra.forEach(values::setProperty);
+                    levels.put(q, values);
                     keys.addAll(values.stringPropertyNames());
                 }
             }
@@ -450,7 +419,7 @@ public final class LvShaders {
                 readDefault(raw.trim(), keys, defaults);
             }
         }
-        PackInfo info = new PackInfo(packFile, stamp, profiles, defaults);
+        PackInfo info = new PackInfo(packFile, stamp, levels, defaults);
         packInfo = info;
         return info;
     }
@@ -536,11 +505,11 @@ public final class LvShaders {
         return null;
     }
 
-    private static void writeProfile(String packFile, AlProfile profile) throws IOException {
+    private static void writeQuality(String packFile, Quality quality) throws IOException {
         PackInfo info = packInfo(packFile);
-        Properties want = info == null ? null : info.profiles.get(profile);
+        Properties want = info == null ? null : info.levels.get(quality);
         if (want == null) {
-            throw new IOException("Profile " + profile.id + " not found in " + packFile);
+            throw new IOException("Profile " + quality.base + " not found in " + packFile);
         }
         Properties p = readOptions(packFile);
         for (String k : want.stringPropertyNames()) {
@@ -553,9 +522,9 @@ public final class LvShaders {
         }
     }
 
-    /** Short name of the active choice for the profile cards. */
-    public static String alProfileName(AlProfile p) {
-        return L.t(p.key);
+    /** Short name of a quality level for the profile cards and the Shaders tab. */
+    public static String qualityName(Quality q) {
+        return L.t(q.key);
     }
 
     /** True while Minecraft has a world loaded (shader reloads then take a few seconds). */

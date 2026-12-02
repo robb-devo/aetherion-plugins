@@ -5,31 +5,58 @@ import com.lullvane.client.ui.LvTitleScreen;
 import com.lullvane.client.ui.LvWelcomeScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Test helper for CI only (-Dlullvane.autoshots=true): walks through the Lullvane screens in a real client and saves a
- * screenshot of each into screenshots/, then quits. Does nothing in normal play.
+ * screenshot of each into screenshots/, then opens a singleplayer world and switches through the graphics profiles
+ * (checking that each one really runs Complementary in its quality, or no shader), then quits. Does nothing in normal
+ * play.
  */
 public final class LvAutoShots {
     private static final boolean ON = Boolean.getBoolean("lullvane.autoshots");
     private static final String CONNECT_TO = System.getProperty("lullvane.autoshots.connect", "127.0.0.1:25599");
 
-    /** {@code overlay}: the step may run while the loading screen is up (all others wait for it to end). */
-    private record Step(int waitTicks, boolean overlay, Consumer<Minecraft> action) {
+    /**
+     * {@code overlay}: the step may run while the loading screen is up (all others wait for it to end). {@code until}:
+     * after the wait the step also waits for this, at most {@code maxTicks} more (then it counts as failed).
+     */
+    private record Step(int waitTicks, boolean overlay, @Nullable Predicate<Minecraft> until, int maxTicks, Consumer<Minecraft> action) {
         Step(int waitTicks, Consumer<Minecraft> action) {
-            this(waitTicks, false, action);
+            this(waitTicks, false, null, 0, action);
+        }
+
+        Step(int waitTicks, boolean overlay, Consumer<Minecraft> action) {
+            this(waitTicks, overlay, null, 0, action);
         }
     }
+
+    /** Ticks a world shot waits after a profile change: Iris rebuilds Complementary first, slowly on CI's software GL. */
+    private static final int SETTLE = 300;
 
     private static final List<Step> STEPS = new ArrayList<>();
     private static int step = -1;
@@ -37,6 +64,7 @@ public final class LvAutoShots {
     private static int startupTicks;
     private static int shots;
     private static int failures;
+    private static int waited;
 
     static {
         if (ON) {
@@ -99,6 +127,31 @@ public final class LvAutoShots {
                 ConnectScreen.startConnecting(mc.screen, mc, ServerAddress.parseString(CONNECT_TO), data, false, null);
             }));
             STEPS.add(new Step(40, mc -> shot(mc, "16_connecting")));
+            // the shader in a real world: first the modpack's start values, then every profile as the mod switches it
+            STEPS.add(new Step(1, LvAutoShots::cancelConnecting));
+            STEPS.add(new Step(20, LvAutoShots::createWorld));
+            STEPS.add(new Step(20, false, mc -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null,
+                6000, mc -> {
+                    mc.options.hideGui = true;
+                    mc.player.connection.sendCommand("gamerule doDaylightCycle false");
+                    mc.player.connection.sendCommand("gamerule doWeatherCycle false");
+                    mc.player.connection.sendCommand("weather clear");
+                    mc.player.connection.sendCommand("time set 2000");
+                    mc.player.setXRot(12f);
+                    LullvaneClient.LOG.info("[autoshots] in the world, shader {} ({}), quality {}", LvShaders.current(),
+                        LvShaders.currentPackName(), LvShaders.currentQuality());
+                }));
+            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, "17_world_start", null)));
+            int n = 18;
+            for (LvProfile p : new LvProfile[] {LvProfile.PERFORMANCE, LvProfile.CINEMATIC, LvProfile.MAX_FPS, LvProfile.BALANCED}) {
+                String name = n++ + "_world_" + p.id;
+                STEPS.add(new Step(1, mc -> {
+                    LullvaneClient.LOG.info("[autoshots] applying profile {}", p.id);
+                    p.apply();
+                    LvShaders.invalidate();
+                }));
+                STEPS.add(new Step(SETTLE, mc -> worldShot(mc, name, p)));
+            }
             STEPS.add(new Step(40, mc -> {
                 // ci/shots.sh checks this line: the walk-through got to the end, and how many files it must find
                 LullvaneClient.LOG.info("[autoshots] done {} shots, {} failed steps", shots, failures);
@@ -108,6 +161,76 @@ public final class LvAutoShots {
     }
 
     private LvAutoShots() {
+    }
+
+    /** Leaves "Connecting" the way its Cancel button does (the test server never answers). */
+    private static void cancelConnecting(Minecraft mc) {
+        if (!(mc.screen instanceof ConnectScreen screen)) {
+            throw new IllegalStateException("not on the connect screen but " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()));
+        }
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof Button b) {
+                b.onPress();
+                return;
+            }
+        }
+        throw new IllegalStateException("the connect screen has no cancel button");
+    }
+
+    private static void createWorld(Minecraft mc) {
+        LevelSettings settings = new LevelSettings("lvshots", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),
+            WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel("lvshots", settings, new WorldOptions(7_321_904L, false, false),
+            WorldPresets::createNormalWorldDimensions, mc.screen);
+    }
+
+    /**
+     * A screenshot in the world, after checking what the profile (null: the modpack's start values, which are
+     * Balanced) should have switched: Complementary on in the profile's quality and really rendering, or no shader.
+     */
+    private static void worldShot(Minecraft mc, String name, @Nullable LvProfile profile) {
+        LvShaders.invalidate();
+        LvShaders.Quality want = profile == null ? LvShaders.Quality.BALANCED : profile.shader;
+        LvShaders.Pack pack = LvShaders.current();
+        LvShaders.Quality quality = LvShaders.currentQuality();
+        boolean inUse = LvShaders.packInUse();
+        LullvaneClient.LOG.info("[autoshots] {}: shader {} ({}), quality {}, rendering with a pack {}, profile active {}", name, pack,
+            LvShaders.currentPackName(), quality, inUse, profile == null ? "-" : profile.isActive());
+        String file = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
+        if (file != null) {
+            Path options = LvShaders.packsDir().resolve(file + ".txt");
+            try {
+                String text = Files.isRegularFile(options) ? Files.readString(options, StandardCharsets.UTF_8) : "(no file)";
+                LullvaneClient.LOG.info("[autoshots] {}: options file {}", name, text.replace('\n', ' ').replace('\r', ' ').trim());
+            } catch (IOException e) {
+                LullvaneClient.LOG.warn("[autoshots] could not read {}", options, e);
+            }
+        }
+        List<String> wrong = new ArrayList<>();
+        if (want == null) {
+            if (LvShaders.enabled() || inUse) {
+                wrong.add("shaders should be off");
+            }
+        } else {
+            if (pack != LvShaders.Pack.COMPLEMENTARY) {
+                wrong.add("Complementary should be on, not " + pack);
+            }
+            if (quality != want) {
+                wrong.add("quality should be " + want + ", not " + quality);
+            }
+            if (!inUse) {
+                wrong.add("Iris renders without a pack (did Complementary fail to compile?)");
+            }
+        }
+        if (profile != null && !profile.isActive()) {
+            wrong.add("profile " + profile.id + " is not shown as active");
+        }
+        shot(mc, name);
+        if (!wrong.isEmpty()) {
+            // counted like a failed step, which fails the CI job
+            failures++;
+            LullvaneClient.LOG.error("[autoshots] step {} failed: {}", name, String.join("; ", wrong));
+        }
     }
 
     private static void shot(Minecraft mc, String name) {
@@ -147,6 +270,14 @@ public final class LvAutoShots {
         if (--wait > 0) {
             return;
         }
+        if (s.until != null && !s.until.test(mc)) {
+            if (++waited < s.maxTicks) {
+                return;
+            }
+            failures++;
+            LullvaneClient.LOG.error("[autoshots] step {} failed: still waiting after {} ticks", step, waited);
+        }
+        waited = 0;
         try {
             s.action.accept(mc);
         } catch (Throwable e) {

@@ -13,13 +13,13 @@ import java.util.Locale;
 
 /**
  * The four graphics profiles of the Lullvane settings. Each sets a handful of Minecraft options and the shader (off, or
- * Lullvane Shader with the matching profile of its own), nothing else; everything stays adjustable afterwards.
+ * Complementary Reimagined in the matching quality level), nothing else; everything stays adjustable afterwards.
  */
 public enum LvProfile {
     MAX_FPS("maxfps", 6, GraphicsStatus.FAST, CloudStatus.OFF, false, false, 0.75, null),
-    PERFORMANCE("performance", 8, GraphicsStatus.FAST, CloudStatus.FAST, true, true, 1.0, LvShaders.AlProfile.PERF),
-    BALANCED("balanced", 12, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.0, LvShaders.AlProfile.BALANCED),
-    CINEMATIC("cinematic", 16, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.25, LvShaders.AlProfile.CINEMATIC);
+    PERFORMANCE("performance", 8, GraphicsStatus.FAST, CloudStatus.FAST, true, true, 1.0, LvShaders.Quality.LIGHT),
+    BALANCED("balanced", 12, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.0, LvShaders.Quality.BALANCED),
+    CINEMATIC("cinematic", 16, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.25, LvShaders.Quality.CINEMATIC);
 
     public final String id;
     public final int viewDistance;
@@ -28,12 +28,12 @@ public enum LvProfile {
     public final boolean entityShadows;
     public final boolean smoothLighting;
     public final double entityDistance;
-    /** Lullvane Shader's profile, or null for shaders off. */
+    /** Complementary's quality level, or null for shaders off. */
     @Nullable
-    public final LvShaders.AlProfile shader;
+    public final LvShaders.Quality shader;
 
     LvProfile(String id, int viewDistance, GraphicsStatus graphics, CloudStatus clouds,
-              boolean entityShadows, boolean smoothLighting, double entityDistance, @Nullable LvShaders.AlProfile shader) {
+              boolean entityShadows, boolean smoothLighting, double entityDistance, @Nullable LvShaders.Quality shader) {
         this.id = id;
         this.viewDistance = viewDistance;
         this.graphics = graphics;
@@ -59,9 +59,9 @@ public enum LvProfile {
         if (shader == null || !LvShaders.irisLoaded()) {
             s.add(L.t("profile.spec.shader.off"));
         } else if (shaderAvailable()) {
-            s.add(L.f("profile.spec.shader.al", LvShaders.alProfileName(shader)));
+            s.add(L.f("profile.spec.shader.cr", LvShaders.qualityName(shader)));
         } else {
-            // Lullvane Shader was removed from the shaderpacks folder: apply() leaves whatever shader runs alone
+            // Complementary was removed from the shaderpacks folder: apply() leaves whatever shader runs alone
             s.add(L.t("profile.spec.shader.keep"));
         }
         s.add(switch (clouds) {
@@ -74,7 +74,7 @@ public enum LvProfile {
     }
 
     private static boolean shaderAvailable() {
-        return LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.LULLVANE) != null;
+        return LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY) != null;
     }
 
     /**
@@ -108,7 +108,7 @@ public enum LvProfile {
                     LvShaders.apply(LvShaders.Pack.OFF, null);
                 }
             } else if (shaderAvailable()) {
-                LvShaders.apply(LvShaders.Pack.LULLVANE, shader);
+                LvShaders.apply(LvShaders.Pack.COMPLEMENTARY, shader);
             }
         }
         LvConfig c = LvConfig.get();
@@ -129,13 +129,13 @@ public enum LvProfile {
             return false;
         }
         if (LvShaders.irisLoaded()) {
-            // the same rules as apply(): "shaders off" means no pack at all, not just "not Lullvane Shader", and
-            // Lullvane Shader counts only in this profile's quality (not after a change in the Shaders tab)
+            // the same rules as apply(): "shaders off" means no pack at all, not just "not Complementary", and
+            // Complementary counts only in this profile's quality (not after a change in the Shaders tab)
             if (shader == null) {
                 return !LvShaders.enabled();
             }
             if (shaderAvailable()) {
-                return LvShaders.current() == LvShaders.Pack.LULLVANE && LvShaders.currentAlProfile() == shader;
+                return LvShaders.current() == LvShaders.Pack.COMPLEMENTARY && LvShaders.currentQuality() == shader;
             }
         }
         return true;
@@ -182,7 +182,7 @@ public enum LvProfile {
         if (r.contains("llvmpipe") || r.contains("softpipe") || r.contains("swiftshader") || r.contains("microsoft basic")) {
             return MAX_FPS;
         }
-        // newer integrated graphics and Apple chips manage Lullvane Shader's light profile
+        // newer integrated graphics and Apple chips manage Complementary's light quality
         if (r.contains("iris") || r.contains("xe graphics") || r.contains("radeon(tm) graphics") || r.contains("radeon graphics")
             || r.contains("vega 8") || r.contains("vega 6") || r.contains("vega 3") || r.contains("apple m")) {
             return PERFORMANCE;
