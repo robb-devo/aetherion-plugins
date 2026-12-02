@@ -38,7 +38,7 @@ public final class PathLadder {
     }
 
     /** What the gates read today. */
-    private record Facts(boolean arrived, boolean mounted, boolean hooked, boolean rite, boolean floorOne,
+    private record Facts(QuestProgressAccess.JournalQuest lesson, boolean arrived, boolean mounted, boolean hooked, boolean rite, boolean floorOne,
                          boolean pathwarden, boolean finale, int level, int bestSkill, String bestSkillName) {
     }
 
@@ -69,11 +69,33 @@ public final class PathLadder {
         boolean mounted = hooked || done(quests, player, MOUNTED);
         // whoever is past the harbour (orientation filed, or the horse) has arrived, also from before the isle
         boolean arrived = mounted || done(quests, player, GRADUATED) || done(quests, player, "orientation");
-        return new Facts(arrived, mounted, hooked, rite,
+        QuestProgressAccess.JournalQuest lesson = lesson(quests, player);
+        return new Facts(lesson, arrived && lesson == null, mounted, hooked, rite,
                 codex != null && codex.bossKills(player, "dungeon_sentinel") > 0L,
                 codex != null && codex.bossKills(player, "pathwarden") > 0L,
                 codex != null && codex.bossKills(player, "aetherion") > 0L,
                 level, best, bestName);
+    }
+
+    /**
+     * The Morningbell lesson this player is in right now (the tutorial's Journal entry, id "morningbell"), or null.
+     * 2026-12-02 (Robb: "ich spawne, schaue rein, und nächster schritt is direkt temper"): while it runs, the path
+     * stands on "Arrived" and its goals are the island's, whatever an older run of this character stamped.
+     */
+    private static QuestProgressAccess.JournalQuest lesson(QuestProgressAccess quests, Player player) {
+        if (quests == null) {
+            return null;
+        }
+        try {
+            for (QuestProgressAccess.JournalQuest quest : quests.journalQuests(player)) {
+                if (quest != null && "morningbell".equals(quest.id())) {
+                    return quest;
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // no lesson to read
+        }
+        return null;
     }
 
     private static boolean done(QuestProgressAccess quests, Player player, String quest) {
@@ -130,6 +152,18 @@ public final class PathLadder {
     public static List<String> nextGoals(Player player, boolean de) {
         Facts f = facts(player);
         List<String> out = new ArrayList<>();
+        if (f.lesson() != null) {
+            String now = f.lesson().step() == null ? "" : org.bukkit.ChatColor.stripColor(f.lesson().step()).trim();
+            String who = f.lesson().where() == null || f.lesson().where().isBlank() ? null : f.lesson().where();
+            if (!now.isEmpty()) {
+                out.add((de ? "Jetzt: " : "Now: ") + now + (who == null ? "" : " (" + who + ")"));
+            }
+            out.add(de ? "Lern auf Morningbell alles, was du brauchst: Die Leiste oben zeigt immer den nächsten Schritt."
+                    : "Learn everything you need on Morningbell: the bar at the top always shows the next step.");
+            out.add(de ? "Danach bringt dich die Fähre nach Anker Harbour."
+                    : "Then the ferry takes you to Anker Harbour.");
+            return out;
+        }
         if (!f.arrived()) {
             out.add(de ? "Schließ Morningbell ab: Die Leiste oben zeigt deinen nächsten Schritt."
                     : "Finish Morningbell: the bar at the top shows your next step.");

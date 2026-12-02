@@ -48,6 +48,15 @@ public final class GroundArrows {
     private static final double STEP_MAX = 0.55;
     /** how far an arrow may slide along the route to find even ground, tried in this order */
     private static final double[] SHIFTS = {0.0, 0.5, -0.5, 0.8, -0.8};
+    /**
+     * 2026-12-02 (Robb: "wenns ne art treppe is, oder slab, dann lass uns die evt auch in ner art winkel aufstellen"):
+     * where the ground under an arrow steps, the arrow lies on the slope instead of bridging it flat: the slope is
+     * read this far before and after its middle, and it is never steeper than {@link #TILT_MAX}.
+     */
+    private static final double TILT_REACH = 0.5;
+    private static final double TILT_MAX = Math.toRadians(45.0);
+    /** the most a tilted arrow may hover over the ground under a part of it (the inner corner of a stair) */
+    private static final double HOVER_MAX = 0.6;
     /** the arrow's outline in its own frame {across, forward}: the tip, both arm ends, both arm middles */
     private static final double[][] OUTLINE = {
             {0.0, 0.20}, {-0.30, -0.18}, {0.30, -0.18}, {-0.15, 0.01}, {0.15, 0.01}};
@@ -113,7 +122,7 @@ public final class GroundArrows {
                 }
                 near = best.ground;
                 Location point = new Location(world, best.x, best.top + LIFT, best.z);
-                set.place(plugin, player, i, point, best.heading);
+                set.place(plugin, player, i, point, best.heading, best.pitch);
             }
         }
         int active = Math.floorMod(pulse, COUNT + 2);
@@ -185,17 +194,60 @@ public final class GroundArrows {
         double fx = Math.sin(heading);
         double fz = Math.cos(heading);
         double top = ground;
-        for (double[] o : OUTLINE) {
+        double[] there = new double[OUTLINE.length];
+        boolean steps = false;
+        for (int k = 0; k < OUTLINE.length; k++) {
+            double[] o = OUTLINE[k];
             double ox = x + o[0] * fz * PULSE_SCALE + o[1] * fx * PULSE_SCALE;
             double oz = z - o[0] * fx * PULSE_SCALE + o[1] * fz * PULSE_SCALE;
-            double there = groundTop(world, ox, oz, ground);
-            if (Double.isNaN(there) || there - ground > STEP_MAX) {
+            there[k] = groundTop(world, ox, oz, ground);
+            if (Double.isNaN(there[k])) {
                 return null;
             }
-            top = Math.max(top, there);
+            steps |= Math.abs(there[k] - ground) > 0.07;
+            top = Math.max(top, there[k]);
+        }
+        if (steps) {
+            Spot tilted = tilted(world, x, z, ground, heading, fx, fz, there);
+            if (tilted != null) {
+                return tilted;
+            }
+        }
+        if (top - ground > STEP_MAX) {
+            return null;
         }
         int score = top - ground > 0.07 ? 2 : covered(world, x, z, ground) ? 1 : 0;
-        return new Spot(x, z, ground, top, heading, score);
+        return new Spot(x, z, ground, top, heading, 0f, score);
+    }
+
+    /**
+     * The arrow laid on the slope of a stair or a slab step: the slope from the ground {@link #TILT_REACH} before and
+     * after the middle, the arrow's middle as high as the slope needs to clear the ground under its whole outline.
+     * Null when there is no clean slope (a wall, a single step the arrow does not cross, a drop).
+     */
+    private static Spot tilted(World world, double x, double z, double ground, float heading, double fx, double fz,
+                               double[] there) {
+        double back = groundTop(world, x - fx * TILT_REACH, z - fz * TILT_REACH, ground);
+        double ahead = groundTop(world, x + fx * TILT_REACH, z + fz * TILT_REACH, ground);
+        if (Double.isNaN(back) || Double.isNaN(ahead)) {
+            return null;
+        }
+        double rise = ahead - back;
+        if (Math.abs(rise) < 0.2 || Math.abs(rise) > 1.01) {
+            return null;
+        }
+        double pitch = Math.max(-TILT_MAX, Math.min(TILT_MAX, Math.atan2(rise, 2 * TILT_REACH)));
+        double slope = Math.tan(pitch);
+        double base = Double.NEGATIVE_INFINITY;
+        for (int k = 0; k < OUTLINE.length; k++) {
+            base = Math.max(base, there[k] - OUTLINE[k][1] * PULSE_SCALE * slope);
+        }
+        for (int k = 0; k < OUTLINE.length; k++) {
+            if (base + OUTLINE[k][1] * PULSE_SCALE * slope - there[k] > HOVER_MAX) {
+                return null;
+            }
+        }
+        return new Spot(x, z, ground, base, heading, (float) pitch, 0);
     }
 
     /** a plant, snow or the like stands on the ground at (x, z): an arrow there would lie under it */
@@ -204,7 +256,7 @@ public final class GroundArrows {
         return !over.getType().isAir() && over.isPassable() && !over.isLiquid();
     }
 
-    private record Spot(double x, double z, double ground, double top, float heading, int score) {
+    private record Spot(double x, double z, double ground, double top, float heading, float pitch, int score) {
     }
 
     /**
@@ -233,10 +285,11 @@ public final class GroundArrows {
     }
 
     /** One arm of a flat chevron pointing along {@code heading}: matrix only, no decomposition. */
-    private static Matrix4f armMatrix(float heading, int side, float scale) {
+    private static Matrix4f armMatrix(float heading, float pitch, int side, float scale) {
         float sweep = (float) Math.PI + side * ARM_SPREAD;
         return new Matrix4f()
                 .rotateY(heading)
+                .rotateX(-pitch)
                 .scale(scale, 1.0f, scale)
                 .translate(0.0f, 0.0f, TIP_Z)
                 .rotateY(sweep)
@@ -248,6 +301,7 @@ public final class GroundArrows {
     private static final class Crumbs {
         private final BlockDisplay[][] arms = new BlockDisplay[COUNT][];
         private final float[] headings = new float[COUNT];
+        private final float[] pitches = new float[COUNT];
         private String key;
         private long firstSlot = Long.MIN_VALUE;
 
@@ -278,20 +332,21 @@ public final class GroundArrows {
             return false;
         }
 
-        void place(Plugin plugin, Player viewer, int i, Location at, float heading) {
+        void place(Plugin plugin, Player viewer, int i, Location at, float heading, float pitch) {
             headings[i] = heading;
+            pitches[i] = pitch;
             BlockDisplay[] pair = arms[i];
             if (pair == null || pair[0] == null || !pair[0].isValid() || pair[1] == null || !pair[1].isValid()
                     || pair[0].getWorld() != at.getWorld()) {
                 clear(i);
-                arms[i] = new BlockDisplay[] {spawnArm(plugin, viewer, at, heading, -1), spawnArm(plugin, viewer, at, heading, 1)};
+                arms[i] = new BlockDisplay[] {spawnArm(plugin, viewer, at, heading, pitch, -1), spawnArm(plugin, viewer, at, heading, pitch, 1)};
                 return;
             }
             for (int side = 0; side < 2; side++) {
                 BlockDisplay arm = pair[side];
                 arm.teleport(at);
                 arm.setInterpolationDuration(0);
-                arm.setTransformationMatrix(armMatrix(heading, side == 0 ? -1 : 1, 1.0f));
+                arm.setTransformationMatrix(armMatrix(heading, pitch, side == 0 ? -1 : 1, 1.0f));
             }
         }
 
@@ -307,7 +362,7 @@ public final class GroundArrows {
                 }
                 arm.setInterpolationDelay(0);
                 arm.setInterpolationDuration(PULSE_TICKS);
-                arm.setTransformationMatrix(armMatrix(headings[i], side == 0 ? -1 : 1, scale));
+                arm.setTransformationMatrix(armMatrix(headings[i], pitches[i], side == 0 ? -1 : 1, scale));
             }
         }
 
@@ -329,7 +384,8 @@ public final class GroundArrows {
             }
         }
 
-        private static BlockDisplay spawnArm(Plugin plugin, Player viewer, Location at, float heading, int side) {
+        private static BlockDisplay spawnArm(Plugin plugin, Player viewer, Location at, float heading, float pitch,
+                                             int side) {
             World world = at.getWorld();
             if (world == null) {
                 return null;
@@ -342,7 +398,7 @@ public final class GroundArrows {
                 display.setBlock(PAINT);
                 display.setBrightness(new Display.Brightness(12, 15));
                 display.setShadowRadius(0f);
-                display.setTransformationMatrix(armMatrix(heading, side, 1.0f));
+                display.setTransformationMatrix(armMatrix(heading, pitch, side, 1.0f));
                 display.addScoreboardTag(TAG);
             });
             viewer.showEntity(plugin, arm);
