@@ -79,7 +79,15 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-02 12:08 CET)
+## Live plugin builds (sha256 prefix, 2026-12-02 12:59 CET)
+
+**Cleaner ground arrows and Wendell's "!", 2026-12-02 12:50-12:59 CET (`main` `a4a87b0b`, PR #230, section "Hub polish:
+a smooth sky and a guided first minute"):** Core `fe58197b` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (was
+`c4e3f8b5`) and on the hub (was `1a534949`: **the hub now runs main's Core like the game servers**); Pit `02032320` on
+the hub (was `5c252c78`). One restart per server, each empty for a minute first; boots clean (no stack at
+`de.aetherion`; only the known Essentials "unsupported server version" on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island
+lines on mmo-r); the hub music data pack still enabled. Backup `backups/arrows-20261202-1248`; rollback
+`staging/arrows-20261202-1248/rollback.sh <alias>` (the scripts: branch `claude/arrows-deploy`).
 
 **Quiet hub sky, 2026-12-02 12:07-12:08 CET (`main` `b0333591`, PR #228, section "Hub polish: a smooth sky and a
 guided first minute"):** Pit `5c252c78` on the hub (was `d2f1ee51`): the shooting stars and the rising lanterns make
