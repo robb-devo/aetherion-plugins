@@ -65,7 +65,7 @@ public final class L {
     // Only facts from the Lullvane modpack page and the network itself.
     private static final List<String> TIPS_EN = List.of(
         "“Join Lullvane” in the main menu takes you straight to play.lullvane.com.",
-        "AetherionLight is Lullvane's own shader: coloured light from lamps and stained glass.",
+        "The Lullvane Shader is the network's own: coloured light from lamps and stained glass, planets in the night sky.",
         "Press O in game for the shader menu. K turns shaders on and off.",
         "Low FPS? Pick “Performance” or “Max FPS” in Lullvane Settings.",
         "You don't need any mods to play Lullvane. This pack adds FPS and the network's look.",
@@ -76,7 +76,7 @@ public final class L {
     );
     private static final List<String> TIPS_DE = List.of(
         "„Lullvane beitreten“ im Hauptmenü bringt dich direkt auf play.lullvane.com.",
-        "AetherionLight ist Lullvanes eigener Shader: farbiges Licht von Lampen und Buntglas.",
+        "Der Lullvane Shader ist der eigene Shader des Netzwerks: farbiges Licht von Lampen und Buntglas, Planeten am Nachthimmel.",
         "Im Spiel öffnet O das Shader-Menü. K schaltet Shader an und aus.",
         "Zu wenig FPS? Wähle „Leistung“ oder „Max FPS“ in den Lullvane-Einstellungen.",
         "Für Lullvane brauchst du keine Mods. Dieses Pack bringt mehr FPS und den Look des Netzwerks.",
@@ -113,8 +113,8 @@ public final class L {
         put("profile.maxfps.desc", "For older PCs and laptops. No shaders, short view distance.",
             "Für ältere PCs und Laptops. Ohne Shader, kurze Sichtweite.");
         put("profile.performance.name", "Performance", "Leistung");
-        put("profile.performance.desc", "AetherionLight in its light setting. Smooth on most PCs.",
-            "AetherionLight in der leichten Stufe. Läuft auf den meisten PCs flüssig.");
+        put("profile.performance.desc", "Lullvane Shader in its light setting. Smooth on most PCs.",
+            "Lullvane Shader in der leichten Stufe. Läuft auf den meisten PCs flüssig.");
         put("profile.balanced.name", "Balanced", "Ausgewogen");
         put("profile.balanced.desc", "The Lullvane look as intended: coloured light, fog and water.",
             "Der Lullvane-Look wie gedacht: farbiges Licht, Nebel und Wasser.");
@@ -123,7 +123,7 @@ public final class L {
             "Alles an und weite Sicht. Für starke Grafikkarten.");
         put("profile.spec.view", "View distance %s chunks", "Sichtweite %s Chunks");
         put("profile.spec.shader.off", "Shaders off", "Shader aus");
-        put("profile.spec.shader.al", "AetherionLight · %s", "AetherionLight · %s");
+        put("profile.spec.shader.al", "Lullvane Shader · %s", "Lullvane Shader · %s");
         put("profile.spec.shader.keep", "Shader stays as it is", "Shader bleibt, wie er ist");
         put("profile.spec.clouds.off", "No clouds", "Keine Wolken");
         put("profile.spec.clouds.fast", "Simple clouds", "Einfache Wolken");
@@ -150,7 +150,7 @@ public final class L {
 
         put("shader.off.name", "Off", "Aus");
         put("shader.off.desc", "Plain Minecraft look and the most FPS.", "Normale Minecraft-Optik und die meisten FPS.");
-        put("shader.al.name", "AetherionLight", "AetherionLight");
+        put("shader.al.name", "Lullvane Shader", "Lullvane Shader");
         put("shader.al.desc", "Lullvane's own shader: coloured light from lamps and stained glass, fog in the harbour and the groves.",
             "Lullvanes eigener Shader: farbiges Licht von Lampen und Buntglas, Nebel im Hafen und in den Hainen.");
         put("shader.compl.name", "Complementary Reimagined", "Complementary Reimagined");
@@ -158,7 +158,7 @@ public final class L {
         put("shader.missing", "Not installed", "Nicht installiert");
         put("shader.noiris", "Shaders need Iris, which comes with the Lullvane modpack.",
             "Shader brauchen Iris, das im Lullvane-Modpack enthalten ist.");
-        put("shader.alprofile", "AetherionLight quality", "AetherionLight-Qualität");
+        put("shader.alprofile", "Lullvane Shader quality", "Qualität des Lullvane Shaders");
         put("shader.alprofile.perf", "Light", "Leicht");
         put("shader.alprofile.balanced", "Balanced", "Ausgewogen");
         put("shader.alprofile.cinematic", "Cinematic", "Kino");

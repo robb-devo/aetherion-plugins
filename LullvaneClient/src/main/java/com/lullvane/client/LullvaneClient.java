@@ -23,6 +23,7 @@ public final class LullvaneClient implements ClientModInitializer {
         version = FabricLoader.getInstance().getModContainer(MOD_ID)
             .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
         LvConfig.get();
+        LvAutoScenes.init();
         // decode the hub panorama now, so the loading screen can show it as early as possible (not when it is switched
         // off: ready() loads it later if it is switched on)
         if (LvConfig.get().hubPanorama) {
@@ -31,6 +32,7 @@ public final class LullvaneClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             LvServer.tick();
             LvAutoShots.tick(mc);
+            LvAutoScenes.tick(mc);
         });
         LOG.info("Lullvane client {} ready", version);
     }

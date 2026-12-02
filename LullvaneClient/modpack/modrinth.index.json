@@ -3,7 +3,7 @@
   "game": "minecraft",
   "versionId": "1.0.0",
   "name": "Lullvane",
-  "summary": "Optional client pack for the Lullvane network (play.lullvane.com): more FPS, the network's own AetherionLight shader and nicer tooltips. Lullvane needs no mods, plain Minecraft 1.21.1 works too.",
+  "summary": "Optional client pack for the Lullvane network (play.lullvane.com): more FPS, the network's own Lullvane Shader and nicer tooltips. Lullvane needs no mods, plain Minecraft 1.21.1 works too.",
   "files": [
     {
       "path": "mods/fabric-api-0.116.17+1.21.1.jar",

@@ -1,0 +1,85 @@
+#ifndef AE_LIGHTING
+#define AE_LIGHTING 1
+/*  Shared surface lighting (deferred opaque + forward translucents). Needs sky, shadow, lightvol.  */
+
+#define BLOCK_LIGHT_POWER 2.2
+const vec3 torchWarm = vec3(1.0, 0.60, 0.30);
+
+float lmBlockCurve(float b) {
+    /* soft vanilla-shaped curve: LIGHT floods and corridor lamps don't turn into nukes */
+    return pow(b, 2.6) * 0.92 + pow(b, 12.0) * 0.25;
+}
+float lmSkyCurve(float s) { return s * s * (3.0 - 2.0 * s) * s; }
+
+
+/* coloured block light: vanilla light level for intensity + occlusion, the voxel flood for hue,
+   plus any light vanilla doesn't know about (BlockDisplay props, held items, glowing glass)      */
+vec3 blockLight(vec2 lm, vec3 playerPos, vec3 nW, Scene s) {
+    float vI = lmBlockCurve(lm.x);
+    vec3 light = vI * torchWarm;
+    #if defined COLORED_LIGHT && defined LIGHTVOL_SAMPLERS
+        float fade = voxelEdgeFade(playerPos);
+        if (fade > 0.0) {
+            vec3 vol = sampleLightVolume(playerPos + nW * 0.55) * fade;
+            float m = max3(vol);
+            vec3 hue = vol / max(m, 1e-5);
+            hue *= 1.0 / max(luma(hue), 0.25) * luma(torchWarm);   /* hue at torch-equivalent energy */
+            float w = saturate(m * 24.0);
+            light = vI * mix(torchWarm, hue, w);
+            float extra = max(m - lm.x * 0.92, 0.0);
+            light += hue * lmBlockCurve(saturate(extra * 1.15)) * 1.25;
+        }
+    #endif
+    return light * BLOCK_LIGHT_POWER * CL_STRENGTH * mix(1.0, 1.15, nightFactor());
+}
+
+vec3 caveAmbient(Scene s, float skyLm) {
+    return vec3(0.010, 0.012, 0.018) * s.cave * (1.0 - skyLm) * NIGHT_BRIGHTNESS;
+}
+
+float ggxSpec(vec3 n, vec3 v, vec3 l, float rough) {
+    vec3 h = normalize(v + l);
+    float nh = saturate(dot(n, h)), nl = saturate(dot(n, l)), nv = saturate(dot(n, v));
+    float a = max(rough * rough, 0.002), a2 = a * a;
+    float d = a2 / (PI * sq(nh * nh * (a2 - 1.0) + 1.0));
+    float k = a * 0.5;
+    float g = 1.0 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k));
+    return d * g * nl * 0.25;
+}
+float fresnelSchlick(float cosT, float f0) { return f0 + (1.0 - f0) * pow(1.0 - saturate(cosT), 5.0); }
+
+/* everything except emission and reflections */
+vec3 surfaceLight(vec3 albedo, vec3 nW, vec3 viewDirW, vec2 lm, float ao, vec3 playerPos, Scene s,
+                  vec3 shadow, float sss, float smooth_, float metal) {
+    vec3 L = lightDirWorld();
+    float NdotL = dot(nW, L);
+    vec3 direct = directIrradiance(s);
+    vec3 sun = direct * shadow * saturate(NdotL);
+    /* thin foliage lets light through */
+    if (sss > 0.0) {
+        float back = pow(saturate(dot(-viewDirW, L)), 6.0);
+        sun += direct * shadow * sss * (0.25 + 1.6 * back) * 0.45;
+    }
+    vec3 amb = ambientSky(s) * lmSkyCurve(lm.y) * (0.95 + 0.25 * nW.y);
+    amb += caveAmbient(s, lm.y);
+    vec3 blk = blockLight(lm, playerPos, nW, s);
+    vec3 diffuse = albedo * (sun + (amb + blk) * ao) * (1.0 - metal * 0.85);
+    if (smooth_ > 0.05) {
+        float spec = ggxSpec(nW, -viewDirW, L, 1.0 - smooth_);
+        vec3 f0 = mix(vec3(0.04), albedo, metal);
+        diffuse += direct * shadow * spec * f0 * 4.0;
+    }
+    if (nightVision > 0.0) diffuse += albedo * nightVision * 0.35;
+    return diffuse;
+}
+
+vec3 emissive(vec3 albedo, float e, int id, Scene s) {
+    if (e <= 0.0) return vec3(0.0);
+    float night = nightFactor();
+    float boost = s.glow * (1.0 + 0.55 * night);
+    vec3 c = albedo * e * emissionPower(id) * EMISSION_STRENGTH * boost;
+    /* keep warm emitters warm, saturated emitters saturated (no bleaching to white) */
+    return c;
+}
+
+#endif

@@ -1,20 +1,25 @@
 name: Lullvane Client
 
-# Builds the Lullvane client mod (Fabric, Minecraft 1.21.1) in LullvaneClient/ and, when asked, starts the real game
-# under a virtual display and takes screenshots of the mod's screens. The cloud sessions cannot reach Mojang or the
-# Fabric maven, so this is where the mod is compiled and checked. Every successful build uploads the mod jar and a test
-# modpack (.mrpack with the mod inside, for the Modrinth App or Prism) as an artifact of the run.
-#   commit message contains [dump]  -> also writes the Minecraft API dump the mixins are checked against, and the
-#                                      compile classpath, so the session can type-check locally
-#   commit message contains [shots] -> also runs the game and uploads screenshots
+# Builds the Lullvane client mod (Fabric, Minecraft 1.21.1) in LullvaneClient/ and the Lullvane Shader in
+# LullvaneShader/, and, when asked, starts the real game under a virtual display and takes screenshots. The cloud
+# sessions cannot reach Mojang or the Fabric maven, so this is where both are built and checked. Every successful build
+# uploads the mod jar, the shader zip and a test modpack (.mrpack with both inside, for the Modrinth App or Prism) as an
+# artifact of the run.
+#   commit message contains [dump]   -> also writes the Minecraft API dump the mixins are checked against, and the
+#                                       compile classpath, so the session can type-check locally
+#   commit message contains [shots]  -> also runs the game and takes screenshots of the mod's screens
+#   commit message contains [scenes] -> also runs the game in a new world and photographs a test site with the Lullvane
+#                                       Shader and with Complementary Reimagined (LvAutoScenes, ci/scenes.sh)
 on:
   push:
     paths:
       - LullvaneClient/**
+      - LullvaneShader/**
       - .github/workflows/lullvane-client.yml
   pull_request:
     paths:
       - LullvaneClient/**
+      - LullvaneShader/**
       - .github/workflows/lullvane-client.yml
 
 concurrency:
@@ -50,18 +55,26 @@ jobs:
         run: |
           set -o pipefail
           gradle build --stacktrace --console=plain 2>&1 | tee gradle-build.log
-      - name: Test modpack with the mod inside (.mrpack)
-        if: steps.build.outcome == 'success'
+      - name: Build the Lullvane Shader
+        id: shader
+        run: |
+          python3 ../LullvaneShader/tools/build_pack.py
+          mkdir -p build/shader && cp ../LullvaneShader/dist/LullvaneShader_v*.zip build/shader/
+          ls -la build/shader
+      - name: Test modpack with the mod and the shader inside (.mrpack)
+        if: steps.build.outcome == 'success' && steps.shader.outcome == 'success'
         run: |
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -1)
-          python3 ci/build_mrpack.py modpack "$JAR" "build/mrpack/Lullvane-test-${GITHUB_SHA:0:7}.mrpack"
-      - name: Upload the mod and the test modpack
+          SHADER=$(ls build/shader/LullvaneShader_v*.zip | head -1)
+          python3 ci/build_mrpack.py modpack "$JAR" "build/mrpack/Lullvane-test-${GITHUB_SHA:0:7}.mrpack" --shader "$SHADER"
+      - name: Upload the mod, the shader and the test modpack
         if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: lullvane-client-${{ github.sha }}
           path: |
             LullvaneClient/build/libs/*.jar
+            LullvaneClient/build/shader/*.zip
             LullvaneClient/build/mrpack/*.mrpack
           retention-days: 30
       - name: Report compile errors as annotations
@@ -91,7 +104,7 @@ jobs:
           gradle exportCompileClasspath --console=plain -q
           du -sh build/compile-cp
       - name: Cache Minecraft for the screenshot run
-        if: contains(github.event.head_commit.message, '[shots]')
+        if: contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[scenes]')
         uses: actions/cache@v4
         with:
           path: ~/.lvmc
@@ -104,6 +117,13 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null
           bash ci/shots.sh
+      - name: Test scenes in a world, Lullvane Shader and Complementary (virtual display)
+        if: contains(github.event.head_commit.message, '[scenes]')
+        timeout-minutes: 50
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null
+          bash ci/scenes.sh
       - name: Hand the output to the session (encrypted throwaway ref)
         # not for main: main is live, and no session is waiting for its output
         if: always() && github.event_name == 'push' && github.ref != 'refs/heads/main'
@@ -114,6 +134,8 @@ jobs:
           [ -d build/api-dump ] && OUT="$OUT build/api-dump"
           [ -d build/compile-cp ] && OUT="$OUT build/compile-cp"
           [ -d build/shots ] && OUT="$OUT build/shots"
+          [ -d build/scenes ] && OUT="$OUT build/scenes"
+          [ -d build/shader ] && OUT="$OUT build/shader"
           ls build/libs/*.jar >/dev/null 2>&1 && OUT="$OUT build/libs"
           [ -f gradle-build.log ] && OUT="$OUT gradle-build.log"
           bash ci/publish-out.sh $OUT

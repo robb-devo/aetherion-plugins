@@ -13,7 +13,7 @@ import java.util.Locale;
 
 /**
  * The four graphics profiles of the Lullvane settings. Each sets a handful of Minecraft options and the shader (off, or
- * AetherionLight with the matching profile of its own), nothing else; everything stays adjustable afterwards.
+ * Lullvane Shader with the matching profile of its own), nothing else; everything stays adjustable afterwards.
  */
 public enum LvProfile {
     MAX_FPS("maxfps", 6, GraphicsStatus.FAST, CloudStatus.OFF, false, false, 0.75, null),
@@ -28,7 +28,7 @@ public enum LvProfile {
     public final boolean entityShadows;
     public final boolean smoothLighting;
     public final double entityDistance;
-    /** AetherionLight's profile, or null for shaders off. */
+    /** Lullvane Shader's profile, or null for shaders off. */
     @Nullable
     public final LvShaders.AlProfile shader;
 
@@ -61,7 +61,7 @@ public enum LvProfile {
         } else if (shaderAvailable()) {
             s.add(L.f("profile.spec.shader.al", LvShaders.alProfileName(shader)));
         } else {
-            // AetherionLight was removed from the shaderpacks folder: apply() leaves whatever shader runs alone
+            // Lullvane Shader was removed from the shaderpacks folder: apply() leaves whatever shader runs alone
             s.add(L.t("profile.spec.shader.keep"));
         }
         s.add(switch (clouds) {
@@ -74,7 +74,7 @@ public enum LvProfile {
     }
 
     private static boolean shaderAvailable() {
-        return LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.AETHERION) != null;
+        return LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.LULLVANE) != null;
     }
 
     /**
@@ -108,7 +108,7 @@ public enum LvProfile {
                     LvShaders.apply(LvShaders.Pack.OFF, null);
                 }
             } else if (shaderAvailable()) {
-                LvShaders.apply(LvShaders.Pack.AETHERION, shader);
+                LvShaders.apply(LvShaders.Pack.LULLVANE, shader);
             }
         }
         LvConfig c = LvConfig.get();
@@ -129,13 +129,13 @@ public enum LvProfile {
             return false;
         }
         if (LvShaders.irisLoaded()) {
-            // the same rules as apply(): "shaders off" means no pack at all, not just "not AetherionLight", and
-            // AetherionLight counts only in this profile's quality (not after a change in the Shaders tab)
+            // the same rules as apply(): "shaders off" means no pack at all, not just "not Lullvane Shader", and
+            // Lullvane Shader counts only in this profile's quality (not after a change in the Shaders tab)
             if (shader == null) {
                 return !LvShaders.enabled();
             }
             if (shaderAvailable()) {
-                return LvShaders.current() == LvShaders.Pack.AETHERION && LvShaders.currentAlProfile() == shader;
+                return LvShaders.current() == LvShaders.Pack.LULLVANE && LvShaders.currentAlProfile() == shader;
             }
         }
         return true;
@@ -182,7 +182,7 @@ public enum LvProfile {
         if (r.contains("llvmpipe") || r.contains("softpipe") || r.contains("swiftshader") || r.contains("microsoft basic")) {
             return MAX_FPS;
         }
-        // newer integrated graphics and Apple chips manage AetherionLight's light profile
+        // newer integrated graphics and Apple chips manage Lullvane Shader's light profile
         if (r.contains("iris") || r.contains("xe graphics") || r.contains("radeon(tm) graphics") || r.contains("radeon graphics")
             || r.contains("vega 8") || r.contains("vega 6") || r.contains("vega 3") || r.contains("apple m")) {
             return PERFORMANCE;

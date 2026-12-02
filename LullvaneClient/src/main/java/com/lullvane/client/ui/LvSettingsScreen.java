@@ -150,8 +150,8 @@ public class LvSettingsScreen extends LvScreen {
     private void applyProfile(LvProfile p) {
         p.apply();
         LvShaders.invalidate();
-        if (p.shader != null && LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.AETHERION) != null
-            && LvShaders.current() != LvShaders.Pack.AETHERION) {
+        if (p.shader != null && LvShaders.irisLoaded() && LvShaders.packFile(LvShaders.Pack.LULLVANE) != null
+            && LvShaders.current() != LvShaders.Pack.LULLVANE) {
             showNotice(L.t("shader.failed"));
         }
     }
@@ -161,7 +161,7 @@ public class LvSettingsScreen extends LvScreen {
         if (!iris) {
             y = label(L.t("shader.noiris"), LvText.Face.REGULAR, 16, LvUi.GOLD_HI, x, y, w) + Math.round(16f * u);
         }
-        String alFile = LvShaders.packFile(LvShaders.Pack.AETHERION);
+        String alFile = LvShaders.packFile(LvShaders.Pack.LULLVANE);
         String complFile = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
         float gap = Math.round(12f * u);
 
@@ -174,12 +174,12 @@ public class LvSettingsScreen extends LvScreen {
 
         h = Math.round(LvChoiceRow.heightFor(L.t("shader.al.desc"), w));
         LvChoiceRow al = new LvChoiceRow(L.t("shader.al.name"), L.t("shader.al.desc"), alFile == null ? L.t("shader.missing") : null,
-            () -> LvShaders.current() == LvShaders.Pack.AETHERION, () -> setPack(LvShaders.Pack.AETHERION));
+            () -> LvShaders.current() == LvShaders.Pack.LULLVANE, () -> setPack(LvShaders.Pack.LULLVANE));
         al.active = iris && alFile != null;
         addScrolled(al.bounds(x, y, w, h));
         y += h + gap;
 
-        if (iris && alFile != null && LvShaders.current() == LvShaders.Pack.AETHERION) {
+        if (iris && alFile != null && LvShaders.current() == LvShaders.Pack.LULLVANE) {
             List<String> names = new ArrayList<>();
             for (LvShaders.AlProfile p : LvShaders.AlProfile.values()) {
                 names.add(LvShaders.alProfileName(p));
@@ -191,7 +191,7 @@ public class LvSettingsScreen extends LvScreen {
                 return cur == null ? -1 : cur.ordinal();
             }, i -> {
                 LvShaders.AlProfile p = LvShaders.AlProfile.values()[i];
-                if (!LvShaders.apply(LvShaders.Pack.AETHERION, p)) {
+                if (!LvShaders.apply(LvShaders.Pack.LULLVANE, p)) {
                     showNotice(L.t("shader.failed"));
                 }
                 LvShaders.invalidate();

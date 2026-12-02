@@ -32,28 +32,34 @@ import java.util.zip.ZipFile;
 
 /**
  * Shaders through Iris (shipped with the Lullvane modpack), by reflection so the mod also runs without it: which pack
- * is on, switching packs, and AetherionLight's quality profiles, which are written to the pack's options file the same
- * way Iris's own shader menu does.
+ * is on, switching packs, and the Lullvane Shader's quality profiles, which are written to the pack's options file the
+ * same way Iris's own shader menu does. The Lullvane Shader was called AetherionLight before 2.0; an old copy is still
+ * recognised.
  */
 public final class LvShaders {
     /** OTHER: a pack the player picked in Iris's own shader menu (it is on, but none of ours). */
-    public enum Pack { OFF, AETHERION, COMPLEMENTARY, OTHER }
+    public enum Pack { OFF, LULLVANE, COMPLEMENTARY, OTHER }
 
-    /** AetherionLight's profiles in its shaders.properties, lightest first. */
+    /** The Lullvane Shader's profiles in its shaders.properties, lightest first (legacyId: the AetherionLight name). */
     public enum AlProfile {
-        PERF("Aetherion_Perf", "shader.alprofile.perf"),
-        BALANCED("Aetherion_Balanced", "shader.alprofile.balanced"),
-        CINEMATIC("Aetherion_Cinematic", "shader.alprofile.cinematic"),
-        BOSS("Aetherion_Boss", "shader.alprofile.boss");
+        PERF("Lullvane_Perf", "Aetherion_Perf", "shader.alprofile.perf"),
+        BALANCED("Lullvane_Balanced", "Aetherion_Balanced", "shader.alprofile.balanced"),
+        CINEMATIC("Lullvane_Cinematic", "Aetherion_Cinematic", "shader.alprofile.cinematic"),
+        BOSS("Lullvane_Boss", "Aetherion_Boss", "shader.alprofile.boss");
 
         public final String id;
+        public final String legacyId;
         public final String key;
 
-        AlProfile(String id, String key) {
+        AlProfile(String id, String legacyId, String key) {
             this.id = id;
+            this.legacyId = legacyId;
             this.key = key;
         }
     }
+
+    /** File name starts of the Lullvane Shader, current name first. */
+    private static final String[] LULLVANE_PREFIXES = {"lullvaneshader", "aetherionlight"};
 
     private static final long LIST_CACHE_MS = 2000L;
     private static final long STATE_CACHE_MS = 500L;
@@ -101,33 +107,51 @@ public final class LvShaders {
         return FabricLoader.getInstance().getGameDir().resolve("shaderpacks");
     }
 
-    /** The installed pack file for a choice, or null. The newest AetherionLight wins when there are several. */
+    /**
+     * The installed pack file for a choice, or null. The one Iris runs wins; otherwise the newest Lullvane Shader (an old
+     * AetherionLight copy only when no Lullvane Shader is installed).
+     */
     @Nullable
     public static String packFile(Pack pack) {
-        String prefix = switch (pack) {
-            case AETHERION -> "aetherionlight";
-            case COMPLEMENTARY -> "complementaryreimagined";
+        String[] prefixes = switch (pack) {
+            case LULLVANE -> LULLVANE_PREFIXES;
+            case COMPLEMENTARY -> new String[] {"complementaryreimagined"};
             default -> null;
         };
-        if (prefix == null) {
+        if (prefixes == null) {
             return null;
         }
         String[] files = listPacks();
         String current = currentPackName();
-        if (current != null && current.toLowerCase(Locale.ROOT).startsWith(prefix)) {
+        if (current != null && startsWithAny(current, prefixes)) {
             for (String f : files) {
                 if (f.equals(current)) {
                     return current;
                 }
             }
         }
-        String best = null;
-        for (String f : files) {
-            if (f.toLowerCase(Locale.ROOT).startsWith(prefix) && (best == null || f.compareToIgnoreCase(best) > 0)) {
-                best = f;
+        for (String prefix : prefixes) {
+            String best = null;
+            for (String f : files) {
+                if (f.toLowerCase(Locale.ROOT).startsWith(prefix) && (best == null || f.compareToIgnoreCase(best) > 0)) {
+                    best = f;
+                }
+            }
+            if (best != null) {
+                return best;
             }
         }
-        return best;
+        return null;
+    }
+
+    private static boolean startsWithAny(String name, String[] prefixes) {
+        String n = name.toLowerCase(Locale.ROOT);
+        for (String p : prefixes) {
+            if (n.startsWith(p)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ Iris state
@@ -176,8 +200,8 @@ public final class LvShaders {
         if (enabled()) {
             String name = currentPackName();
             String n = name == null ? "" : name.toLowerCase(Locale.ROOT);
-            if (n.startsWith("aetherionlight")) {
-                state = Pack.AETHERION;
+            if (startsWithAny(n, LULLVANE_PREFIXES)) {
+                state = Pack.LULLVANE;
             } else if (n.startsWith("complementaryreimagined")) {
                 state = Pack.COMPLEMENTARY;
             } else if (!n.isEmpty()) {
@@ -188,7 +212,7 @@ public final class LvShaders {
     }
 
     /**
-     * Turns shaders off or switches to a pack, optionally with an AetherionLight profile, then reloads Iris. Returns
+     * Turns shaders off or switches to a pack, optionally with a Lullvane Shader profile, then reloads Iris. Returns
      * false when Iris is missing or refused; the caller keeps its old state then.
      */
     public static boolean apply(Pack pack, @Nullable AlProfile profile) {
@@ -200,7 +224,7 @@ public final class LvShaders {
             if (pack != Pack.OFF && file == null) {
                 return false;
             }
-            if (file != null && pack == Pack.AETHERION && profile != null) {
+            if (file != null && pack == Pack.LULLVANE && profile != null) {
                 writeProfile(file, profile);
             }
             Object cfg = irisConfig();
@@ -238,10 +262,10 @@ public final class LvShaders {
         }
     }
 
-    // ------------------------------------------------------------------ AetherionLight profiles
+    // ------------------------------------------------------------------ Lullvane Shader profiles
 
     /**
-     * The AetherionLight profile the pack runs with, or null for own values. An option missing from the pack's options
+     * The Lullvane Shader profile the pack runs with, or null for own values. An option missing from the pack's options
      * file has its default value: Iris keeps only changed values there, and a fresh install has no file at all.
      */
     @Nullable
@@ -257,7 +281,7 @@ public final class LvShaders {
 
     @Nullable
     private static AlProfile readAlProfile() {
-        String file = packFile(Pack.AETHERION);
+        String file = packFile(Pack.LULLVANE);
         PackInfo info = file == null ? null : packInfo(file);
         if (info == null) {
             return null;
@@ -382,6 +406,9 @@ public final class LvShaders {
         if (properties != null) {
             for (AlProfile p : AlProfile.values()) {
                 String line = findProfile(properties, p.id);
+                if (line == null) {
+                    line = findProfile(properties, p.legacyId);
+                }
                 if (line != null) {
                     Properties values = parseProfile(line);
                     profiles.put(p, values);

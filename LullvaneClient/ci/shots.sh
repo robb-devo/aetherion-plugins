@@ -18,7 +18,12 @@ export PATH="$HOME/.local/bin:$PATH"
 python3 ci/fetch_pack.py modpack "$GAME" > "$OUT/fetch.log" 2>&1 || { cat "$OUT/fetch.log"; echo "::error title=shots::modpack download failed"; exit 1; }
 JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -1)
 cp "$JAR" "$GAME/mods/"
-ls -la "$GAME/mods" > "$OUT/mods.txt"
+SHADER=$(ls ../LullvaneShader/dist/LullvaneShader_v*.zip 2>/dev/null | head -1)
+if [ -n "$SHADER" ]; then
+  cp "$SHADER" "$GAME/shaderpacks/"
+  printf 'shaderPack=%s\nenableShaders=true\n' "$(basename "$SHADER")" > "$GAME/config/iris.properties"
+fi
+ls -la "$GAME/mods" "$GAME/shaderpacks" > "$OUT/mods.txt"
 
 # a fresh install as a new player would have it (accessibility screen first), minus sound
 cat > "$GAME/options.txt" <<'EOF'
