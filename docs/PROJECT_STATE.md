@@ -79,7 +79,20 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-02 12:59 CET)
+## Live plugin builds (sha256 prefix, 2026-12-02 14:15 CET)
+
+**The summit bell and notes under the compass, 2026-12-02 14:07-14:15 CET (`main` `3fae8ec4`, PR #227, section "The
+summit bell and notes under the compass"):** served pack `c143a0f2` (sha1, was `b1f43dc6`: adds
+`models/item/world/bell_frame.json` and `morning_bell.json`, changes the two `turtle_scute` files for 8445/8446);
+Core `ab34d567`, Items `dc617471`, Quests `67b5c010` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (were Core
+`fe58197b`, Items `2b7fde8c`, Quests `73480951`); Tutorial `a5b0c46b` on mmo-t and mmo-r (was `fa9b80ec`). **The hub
+keeps Core `fe58197b`** (nothing there draws notes). On mmo-t `decor.json` gains the bell frame (148 props) and the
+summit was patched in place, cell by cell (28 cells set, none changed by hand before); the boot says "The summit bell
+hangs at -50 102 -54". Every backend was empty for a minute first, mmo-t first; boots clean (no stack at
+`de.aetherion`; only the known Essentials "unsupported server version" and FancyNpcs' farm-island line on mmo-r).
+Backup `backups/summitbell-20261202-1305` (old jars, old `decor.json`, old pack); rollback
+`staging/summitbell-20261202-1305/rollback.sh --server <alias> | --pack | --all | --cells back` (the scripts: branch
+`claude/morningbell-bell-deploy`).
 
 **Cleaner ground arrows and Wendell's "!", 2026-12-02 12:50-12:59 CET (`main` `a4a87b0b`, PR #230, section "Hub polish:
 a smooth sky and a guided first minute"):** Core `fe58197b` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (was
@@ -1905,7 +1918,7 @@ bauen ... minimal markieren"), and the small yellow popups in the middle of the 
 subtile kleine pop-up infos" under the compass, pulsing once; big things stay in the middle; the boss bar stays the one
 lasting objective). Branch `claude/morningbell-bell`.
 
-- Not live yet.
+- Live since 2026-12-02 14:15 CET (see "Live plugin builds"), PR #227.
 - **The summit bell** (`isle/MorningBell`, `tools/isle/site_bell._ring_bell`): a bell house of its own instead of a
   game bell in fences and stairs. The frame is a world prop (`turtle_scute` 8445 `bell_frame`, scale 1.25: two timber
   posts on stone plinths one block either side, knee braces, a gabled roof with its gable to the Landing, a lantern on
