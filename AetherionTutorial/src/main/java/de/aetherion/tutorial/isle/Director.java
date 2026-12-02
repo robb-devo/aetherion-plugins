@@ -2133,6 +2133,11 @@ public final class Director {
             }
             return;
         }
+        if (s.step == Step.TRY_IRON && (material == Material.IRON_ORE || material == Material.DEEPSLATE_IRON_ORE)) {
+            // the iron gave way: this player already has the Mining Power (Mining Pickaxe and copper armour)
+            onIron(p, true);
+            return;
+        }
         if (s.step == Step.MINE) {
             if (material == Material.STONE) {
                 s.a += Math.max(1, amount);
@@ -2176,9 +2181,10 @@ public final class Director {
     }
 
     /**
-     * The player swung at iron ore. The first pickaxe is too weak for it: that is the lesson ({@code bites} false,
-     * {@code s.a} 1). Whoever already has the Mining Power (the Mining Pickaxe and copper armour, made on the island
-     * before this step) breaks it ({@code bites} true, {@code s.a} 2), and Grett says how that worked.
+     * The player tried the iron. The first pickaxe is too weak for it: that is the lesson ({@code bites} false, a
+     * refused swing, {@code s.a} 1). Whoever already has the Mining Power (the Mining Pickaxe and copper armour, made
+     * on the island before this step) breaks it ({@code bites} true, from {@link #onBroken}, {@code s.a} 2), and
+     * Grett says how that worked.
      */
     void onIron(Player p, boolean bites) {
         Session s = of(p);

@@ -1949,8 +1949,9 @@ network-wide; the island now has the whole way there. Branch `claude/morningbell
   (24 cells). Live it is patched in place: 9 cells (`deploy/mbcopper/cells.txt`), no world swap.
 - **Grett** (`Director.grett`, TRY_IRON): the real numbers (his line said the first pickaxe had 14; it has 10), the
   way above, where the copper is, "Abbaukraft" in German like the item tooltips (also in the booster gift's line). A
-  swing at the iron that breaks it (`IsleRules.onSwing` reads whether Items let it through) gets "It gave way!" and
-  its own opening line instead of "Didn't budge".
+  player who breaks the iron at that step (`Director.onBroken`, fed by Mining's break note) gets "It gave way!" and
+  its own opening line instead of "Didn't budge"; only a swing Items refuses (`IsleRules.onSwing`) is the lesson's
+  "Didn't budge" (a swing it lets through only starts the dig).
 
 ## Morningbell round 5: a calmer crab, a quiet isle, guidance inside menus (2026-12-02, cloud session)
 
