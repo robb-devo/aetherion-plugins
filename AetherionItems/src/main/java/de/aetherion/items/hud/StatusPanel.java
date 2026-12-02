@@ -81,6 +81,14 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         HudSlots.cards(pen, player, state, cardsTop);
         HudSlots.focus(pen, player);
         carrier.show(player, pen.build());
+        if (HudSlots.moving) {
+            // a note glides in or out: the HUD's own round is every second tick, this one fills the tick between
+            org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline() && plugin.getHealthListener() != null) {
+                    plugin.getHealthListener().hud().repaint(player);
+                }
+            });
+        }
     }
 
     @Override
