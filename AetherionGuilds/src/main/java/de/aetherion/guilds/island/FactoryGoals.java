@@ -101,7 +101,8 @@ public final class FactoryGoals {
             new Goal("first_ship", "Send your first ship", "Dock → First Shipment: 1 Compressed Cobble and 64 Cobble, then the airship",
                     1_000L, (g, h) -> g.stage(h) >= 1, Scope.PERSONAL),
             // stage 1, the Workyard
-            new Goal("two_quarries", "Run two quarries into your line", "Your second quarry: Corin puts it together from the Quarry Core and 8 Compressed the broker paid. Set it down, belt its chute into a hut or a machine.",
+            // guild islands see it too (no isle hand, no broker's parts there): it stays true for everyone
+            new Goal("two_quarries", "Run two quarries into your line", "Belt your second quarry's chute into a hut or a machine.",
                     8_000L, (g, h) -> g.sourceLines(h) >= 2),
             new Goal("split", "Split a line with a Splitter", "Unlock it at the Hub. Build Tool → Splitter onto a belt, then a second belt away from its side.",
                     10_000L, (g, h) -> g.pieceExits(h, StructureType.SPLITTER) >= 2),

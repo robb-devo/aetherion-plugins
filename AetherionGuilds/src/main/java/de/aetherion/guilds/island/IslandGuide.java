@@ -471,8 +471,8 @@ public final class IslandGuide implements Listener {
 
     /** The same in the reader's language: "Talk to Corin" while he still has the step to explain, else the task. */
     public String objective(UUID owner, Player viewer) {
-        if (!available()) {
-            return null;
+        if (!available(owner)) {
+            return null; // no isle hand on this island (a classic biome pad, a restored island): no tour to point at
         }
         State state = states.get(owner);
         Step step = state == null ? Step.WELCOME : state.step;
@@ -529,8 +529,8 @@ public final class IslandGuide implements Listener {
                     yield t(viewer, "Free two slots in your bag: your " + quarry + "'s parts are waiting",
                             "Mach zwei Plätze in deiner Tasche frei: die Teile deines " + quarry + " warten");
                 }
-                yield t(viewer, "Build your " + quarry + " §7(talk to Corin, or Journal › Recipes)",
-                        "Bau deinen " + quarry + " §7(sprich mit Corin, oder Journal › Rezepte)");
+                yield t(viewer, "Build your " + quarry + " §7(talk to " + name() + " or Journal › Workshop › Recipes)",
+                        "Bau deinen " + quarry + " §7(sprich mit " + name() + " oder Journal › Werkstatt › Rezepte)");
             }
             case LAND -> t(viewer, "Take your first land, a gift §7(Hub › Land)",
                     "Hol dir dein erstes Land, geschenkt §7(Hub › Land)");
@@ -540,7 +540,7 @@ public final class IslandGuide implements Listener {
 
     /** True while he still has the current step to explain: the island bar then says "Talk to Corin". */
     public boolean waitsForTalk(UUID owner) {
-        return owner != null && available() && needsTalk(states.get(owner));
+        return owner != null && available(owner) && needsTalk(states.get(owner));
     }
 
     /**
@@ -967,6 +967,9 @@ public final class IslandGuide implements Listener {
                     List.of(t(player, "§7Try again in a moment", "§7Versuch es gleich noch einmal")), null);
             return;
         }
+        if (hand.pendingTalks > 0) {
+            return; // his brief already waits behind a card and comes once it is gone: never twice
+        }
         state.briefed = null; // asked for him by name: he explains the step again
         talkTo(player, hand);
     }
@@ -1345,6 +1348,10 @@ public final class IslandGuide implements Listener {
             if (!hasQuarryItem(player) && hasParts(player, type)) {
                 replies.add(0, reply(t(player, "Build it here", "Hier zusammenbauen"), NamedTextColor.GREEN,
                         () -> assemble(player, hand, type)));
+            } else if (secondQuarryMissing(player, host) && !dock.kitWaiting(host)) {
+                // no parts and nothing waiting: his spare, without going through "Explain it again"
+                replies.add(0, reply(t(player, "Where's my second quarry?", "Wo ist mein zweiter Steinbruch?"),
+                        NamedTextColor.GREEN, () -> spareTalk(player, hand)));
             }
             replies.add(reply(t(player, "Skip this step", "Diesen Schritt überspringen"), NamedTextColor.GRAY,
                     () -> skipCraft(player, hand)));
@@ -1353,6 +1360,10 @@ public final class IslandGuide implements Listener {
         // one bubble page per line: "Belt: right-click the chute, then the pad" is said as "Still open: Belt." and
         // "Right-click the chute, then the pad."
         String open = task == null ? "" : task.replaceAll("§.", "");
+        int aside = open.indexOf(" (");
+        if (state.step == Step.CRAFT && aside > 0 && !hasQuarryItem(player)) {
+            open = open.substring(0, aside); // "(talk to Corin or …)" is the bar's: here he is, and his chips offer it
+        }
         int colon = open.indexOf(": ");
         List<String> lines = new ArrayList<>();
         if (colon > 0 && colon + 2 < open.length()) {
@@ -2281,6 +2292,18 @@ public final class IslandGuide implements Listener {
         }
     }
 
+    /** His spare set reached the owner's bag (DockService.onSpare): his one spare is used up now. */
+    public void spareGiven(IslandHost host) {
+        if (host == null || host.isGuild()) {
+            return;
+        }
+        State state = state(host.id());
+        if ((state.kits & SPARE_KIT) == 0) {
+            state.kits |= SPARE_KIT;
+            dirty = true;
+        }
+    }
+
     private void craftBrief(Player player, Hand hand, IslandHost host, State state, boolean reaction) {
         briefed(state);
         QuarryType type = craftType(host);
@@ -2290,11 +2313,12 @@ public final class IslandGuide implements Listener {
             placement.openTool(player, host, PlacementService.Part.QUARRY);
             List<String> frame = secondQuarryFrame(player);
             List<String> out = new ArrayList<>();
+            // built in the recipe book or put together by him: the same words for both
             if (frame.isEmpty()) {
-                out.add(t(player, "There it is, built by your own hands. Set it down like the first one, then belt it in.",
-                        "Da ist er, mit eigenen Händen gebaut. Stell ihn auf wie den ersten und schließ ihn an."));
+                out.add(t(player, "There it is: your second quarry. Set it down like the first one, then belt it in.",
+                        "Da ist er, dein zweiter Steinbruch. Stell ihn auf wie den ersten und schließ ihn an."));
             } else {
-                out.add(t(player, "There it is, built by your own hands.", "Da ist er, mit eigenen Händen gebaut."));
+                out.add(t(player, "There it is: your second quarry.", "Da ist er, dein zweiter Steinbruch."));
                 out.addAll(frame);
             }
             speak(player, hand, out, List.of());
@@ -2314,11 +2338,18 @@ public final class IslandGuide implements Listener {
             return;
         }
         if (!hasParts(player, type)) {
-            // the parts went missing (dropped, sold, spent): one spare set, so the tour never dead-ends here
-            if ((state.kits & SPARE_KIT) == 0 && dock != null) {
-                state.kits |= SPARE_KIT;
-                dirty = true;
-                dock.spareKit(player, host);
+            // the parts went missing (dropped, sold, spent): one spare set, so the tour never dead-ends here. It
+            // counts as used once it reaches the bag (spareGiven); a full bag keeps it waiting, and he says so
+            if ((state.kits & SPARE_KIT) == 0 && dock != null && dock.spareKit(player, host) != null) {
+                if (dock.kitWaiting(host)) {
+                    out.add(t(player, "No parts in your bag? The broker sent spare parts.",
+                            "Keine Teile in der Tasche? Der Makler hat Ersatzteile geschickt."));
+                    out.add(t(player, "Your bag is full, so they wait. Free two slots and they come to you.",
+                            "Deine Tasche ist voll, also warten sie. Mach zwei Plätze frei, dann kommen sie zu dir."));
+                    speak(player, hand, out, List.of(reply(t(player, "Got it", "Verstanden"), NamedTextColor.GRAY,
+                            null)));
+                    return;
+                }
                 out.add(t(player, "No parts in your bag?", "Keine Teile in der Tasche?"));
                 out.add(t(player, "Here, the broker sent a spare set: a Quarry Core and eight Compressed "
                                 + type.productName() + ".",
@@ -2326,7 +2357,7 @@ public final class IslandGuide implements Listener {
                                 + type.productName() + "."));
             } else {
                 out.add(t(player, "A quarry takes a Quarry Core and eight Compressed " + type.productName() + ".",
-                        "Ein Steinbruch braucht ein Quarry Core und acht Compressed " + type.productName() + "."));
+                        "Ein Steinbruch braucht einen Quarry Core und acht Compressed " + type.productName() + "."));
                 out.add(t(player, "Cores come from Dock orders. Once you have them, I'll put it together.",
                         "Cores gibt es für Dock-Aufträge. Sobald du sie hast, bau ich ihn dir zusammen."));
                 speak(player, hand, out, List.of(
@@ -2396,12 +2427,13 @@ public final class IslandGuide implements Listener {
         }
         AetherionItemsAccess.take(player, QuarryType.CORE_ID, 1);
         Res.of(type, Res.Form.COMPRESSED).takeCarried(player, DockService.QUARRY_KIT_GOODS);
-        handQuarry(player, type, true);
+        handNewQuarry(player, type); // always a new one: a quarry of that kind already in the bag is not this one
         player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 0.8f, 1.1f);
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.7f, 1.0f);
         IslandHost host = IslandHost.personal(hand.owner);
         State state = state(hand.owner);
         if (state.step == Step.CRAFT) {
+            state.craftSub = 1; // he built it: no "built by your own hands" toast (ownerSecond)
             placement.openTool(player, host, PlacementService.Part.QUARRY);
         }
         List<String> out = new ArrayList<>();
@@ -2651,15 +2683,21 @@ public final class IslandGuide implements Listener {
                     List.of());
             return;
         }
-        if ((state.kits & SPARE_KIT) != 0 || dock == null) {
+        // his one spare is used up, or there is nothing to give on this server (no Items): the way to a quarry
+        if ((state.kits & SPARE_KIT) != 0 || dock == null || dock.spareKit(player, host) == null) {
             speak(player, hand, List.of(t(player, "A quarry takes a Quarry Core and eight Compressed of its good.",
-                            "Ein Steinbruch braucht ein Quarry Core und acht Compressed seines Guts."),
+                            "Ein Steinbruch braucht einen Quarry Core und acht Compressed seines Guts."),
                     t(player, "Cores come from Dock orders.", "Cores gibt es für Dock-Aufträge.")), List.of());
             return;
         }
-        state.kits |= SPARE_KIT;
-        dirty = true;
-        dock.spareKit(player, host);
+        if (dock.kitWaiting(host)) {
+            // a full bag: the set waits and counts as used once it arrives (spareGiven)
+            speak(player, hand, List.of(t(player, "The broker sent spare parts.", "Der Makler hat Ersatzteile geschickt."),
+                    t(player, "Your bag is full, so they wait. Free two slots and they come to you.",
+                            "Deine Tasche ist voll, also warten sie. Mach zwei Plätze frei, dann kommen sie zu dir.")),
+                    List.of());
+            return;
+        }
         speak(player, hand, List.of(t(player, "The broker sent a spare set: a Quarry Core and eight Compressed "
                                 + type.productName() + ".",
                         "Der Makler hat einen Ersatz geschickt: ein Quarry Core und acht Compressed "
@@ -2789,10 +2827,16 @@ public final class IslandGuide implements Listener {
             }
             return;
         }
-        if (!create) {
-            return;
+        if (create) {
+            handNewQuarry(player, want == null ? QuarryType.COBBLESTONE : want);
         }
-        ItemStack quarry = minions.createQuarryItem(want == null ? QuarryType.COBBLESTONE : want);
+    }
+
+    /** A new quarry of this type into the main hand; the held item moves to a free slot (or the quarry drops). */
+    private void handNewQuarry(Player player, QuarryType type) {
+        org.bukkit.inventory.PlayerInventory inventory = player.getInventory();
+        int held = inventory.getHeldItemSlot();
+        ItemStack quarry = minions.createQuarryItem(type);
         ItemStack current = inventory.getItem(held);
         if (current == null || current.getType().isAir()) {
             inventory.setItem(held, quarry);

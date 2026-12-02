@@ -301,7 +301,7 @@ public final class MenuKit {
      * {@code text} in lines of about {@code width} visible characters (colour codes don't count); a line goes on in
      * the colour the one before it ended in.
      */
-    private static List<String> wrap(String text, int width) {
+    public static List<String> wrap(String text, int width) {
         List<String> out = new ArrayList<>();
         StringBuilder line = new StringBuilder();
         String colour = "";

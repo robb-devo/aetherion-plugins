@@ -884,9 +884,9 @@ public final class DockService implements Listener, LogisticsService.Export {
     }
 
     /**
-     * Pays a contract's extra into the owner's bag: the second quarry's parts ("kit:COAL"), a quarry ("quarry:COAL")
-     * or Quarry Cores ("core:1"). What doesn't fit waits (see {@link State#owed}) and comes as soon as there is room.
-     * Returns the reward line for the toast, or null.
+     * Pays a contract's extra into the owner's bag: the second quarry's parts ("kit:COAL"), the isle hand's spare set
+     * of them ("spare:COAL"), a quarry ("quarry:COAL") or Quarry Cores ("core:1"). What doesn't fit waits (see
+     * {@link State#owed}) and comes as soon as there is room. Returns the reward line for the toast, or null.
      */
     private String giveExtra(Player player, IslandHost host, String extra) {
         if (extra == null || extra.isBlank()) {
@@ -896,8 +896,9 @@ public final class DockService implements Listener, LogisticsService.Export {
         if (paid == null || paid.items().isEmpty()) {
             return null;
         }
-        if (paid.kit() != null) {
-            kitListener.accept(player, paid.kit());
+        boolean spare = extra.startsWith("spare:");
+        if (paid.kit() != null && !spare) {
+            kitListener.accept(player, host);
         }
         if (host != null && freeSlots(player) < paid.items().size()) {
             state(host.id()).owed.add(extra);
@@ -912,6 +913,9 @@ public final class DockService implements Listener, LogisticsService.Export {
             // the quarry's recipe opens once its good was "obtained": the broker's goods count
             de.aetherion.guilds.util.AetherionItemsAccess.noteObtained(player, paid.items().get(paid.items().size() - 1));
         }
+        if (spare && host != null) {
+            spareListener.accept(host);
+        }
         return paid.line();
     }
 
@@ -925,7 +929,7 @@ public final class DockService implements Listener, LogisticsService.Export {
         String kind = colon < 0 ? extra : extra.substring(0, colon);
         String value = colon < 0 ? "" : extra.substring(colon + 1);
         switch (kind) {
-            case "kit" -> {
+            case "kit", "spare" -> {
                 // the parts of a quarry, not the quarry: one Quarry Core and eight Compressed of its good, which
                 // is exactly the recipe. The owner builds it once (or Corin puts it together) and knows how every
                 // quarry is made.
@@ -1005,6 +1009,9 @@ public final class DockService implements Listener, LogisticsService.Export {
             }
             state.owed.remove(extra);
             dirty = true;
+            if (extra.startsWith("spare:")) {
+                spareListener.accept(host);
+            }
             if (!IslandUi.toast(player, t(player, "From the broker", "Vom Makler"), paid.line(),
                     t(player, "§8It waited for room in your bag", "§8Es hat auf Platz in deiner Tasche gewartet"))) {
                 player.sendMessage(t(player, "§7From the broker: ", "§7Vom Makler: ") + paid.line());
@@ -1019,7 +1026,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             return false;
         }
         for (String extra : state(host.id()).owed) {
-            if (extra.startsWith("kit:")) {
+            if (extra.startsWith("kit:") || extra.startsWith("spare:")) {
                 return true;
             }
         }
@@ -1028,13 +1035,15 @@ public final class DockService implements Listener, LogisticsService.Export {
 
     /**
      * The isle hand's spare: the second quarry's parts once more (lost, or spent on something else). Same way as
-     * the broker's: into the bag, or waiting for room. Returns the reward line.
+     * the broker's: into the bag, or waiting for room ({@link #kitWaiting}). It counts as used once it reaches the
+     * bag ({@link #onSpare}), so a set a rollback dropped while it waited can be asked for again. Returns the reward
+     * line, or null when there was nothing to give.
      */
     public String spareKit(Player player, IslandHost host) {
         if (player == null || host == null || host.isGuild()) {
             return null;
         }
-        return giveExtra(player, host, "kit:" + trade(host).name());
+        return giveExtra(player, host, "spare:" + trade(host).name());
     }
 
     private static String t(Player player, String en, String german) {
@@ -1044,13 +1053,35 @@ public final class DockService implements Listener, LogisticsService.Export {
     /** Compressed goods in a quarry's kit: what the recipe takes around the core. */
     public static final int QUARRY_KIT_GOODS = 8;
 
-    private BiConsumer<Player, QuarryType> kitListener = (player, type) -> {
+    private BiConsumer<Player, IslandHost> kitListener = (player, host) -> {
     };
 
-    /** Told when a contract paid a quarry's parts (the tour then teaches how a quarry is made). */
-    public void onKit(BiConsumer<Player, QuarryType> listener) {
+    /**
+     * Told when a contract paid a quarry's parts, with the island that shipped it (the tour then teaches how a quarry
+     * is made). The shipping island, not where the player stands: the Dock screen ships from anywhere.
+     */
+    public void onKit(BiConsumer<Player, IslandHost> listener) {
         if (listener != null) {
             this.kitListener = listener;
+        }
+    }
+
+    private java.util.function.Consumer<IslandHost> spareListener = host -> {
+    };
+
+    /** Told when the isle hand's spare set reached the owner's bag: only then is his one spare used up. */
+    public void onSpare(java.util.function.Consumer<IslandHost> listener) {
+        if (listener != null) {
+            this.spareListener = listener;
+        }
+    }
+
+    private java.util.function.Predicate<UUID> handOn = owner -> false;
+
+    /** Whether the isle hand stands on an owner's island (only then does he offer to put a quarry together). */
+    public void attachHand(java.util.function.Predicate<UUID> handOn) {
+        if (handOn != null) {
+            this.handOn = handOn;
         }
     }
 
@@ -1107,9 +1138,16 @@ public final class DockService implements Listener, LogisticsService.Export {
                             "Da fliegt es! Dein Steinbruch gräbt weiter, auch wenn du weg bist."),
                     t(player, "The broker paid in parts: a Quarry Core and eight Compressed goods.",
                             "Der Makler hat in Teilen bezahlt: ein Quarry Core und acht Compressed-Blöcke."),
-                    // he puts it together from the parts in the bag (IslandGuide), the recipe book is the other way
-                    t(player, "I can put your second quarry together. Or build it yourself in your recipe book.",
-                            "Deinen zweiten Steinbruch kann ich dir zusammenbauen. Oder bau ihn selbst in deinem Rezeptbuch."));
+                    // the parts may still wait for room; he puts the quarry together only where he stands
+                    // (IslandGuide), the recipe book is the other way
+                    kitWaiting(host)
+                            ? t(player, "Your bag is full, so the parts wait. Free two slots and they come to you.",
+                            "Deine Tasche ist voll, also warten die Teile. Mach zwei Plätze frei, dann kommen sie zu dir.")
+                            : handOn.test(host.id())
+                            ? t(player, "I can put your second quarry together. Or build it yourself in your recipe book.",
+                            "Deinen zweiten Steinbruch kann ich dir zusammenbauen. Oder bau ihn selbst in deinem Rezeptbuch.")
+                            : t(player, "Craft your second quarry in your recipe book.",
+                            "Bau deinen zweiten Steinbruch in deinem Rezeptbuch."));
             case 2 -> List.of(t(player, "The Foreman's Hall!", "Die Foreman's Hall!"),
                     t(player, "The Forge presses 128 Compressed into one Compacted. Put it behind a Mill.",
                             "Die Forge presst 128 Compressed zu einem Compacted. Stell sie hinter eine Mühle."),

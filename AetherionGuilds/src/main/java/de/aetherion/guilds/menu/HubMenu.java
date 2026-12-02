@@ -156,9 +156,11 @@ public final class HubMenu implements MenuKit.Menu {
         }
         head.add("");
         if (quiet) {
-            // also says TALK, which has no tile on this page
-            head.add("§6◆ §f" + want.why().replace("§7", "§8")
-                    + (called >= 0 ? de.aetherion.core.exile.Say.t(player, " §8(glowing)", " §8(leuchtet)") : ""));
+            // also says TALK, which has no tile on this page; wrapped like MenuKit.call, so no GUI scale cuts it off
+            List<String> why = MenuKit.wrap("§f" + want.why().replace("§7", "§8")
+                    + (called >= 0 ? de.aetherion.core.exile.Say.t(player, " §8(glowing)", " §8(leuchtet)") : ""), 34);
+            head.add("§6◆ " + why.get(0));
+            head.addAll(why.subList(1, why.size()));
         }
         head.add(staged(host) ? "§8Top row: your stage's parts to unlock." : "§8Top row: unlock new parts.");
         head.add("§8Build them anywhere with the Build Tool.");
@@ -199,7 +201,7 @@ public final class HubMenu implements MenuKit.Menu {
                 lore.add("§7Every factory goal is done.");
             } else {
                 lore.add("§f" + next.title());
-                lore.add("§7" + goals.howNow(host, next));
+                lore.addAll(MenuKit.wrap("§7" + goals.howNow(host, next), 34));
                 lore.add("");
                 lore.add("§7Reward §6" + GuildFormat.compact(next.reward()) + " " + hosts.fundsLabel(host));
             }

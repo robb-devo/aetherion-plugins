@@ -278,11 +278,14 @@ public final class AetherionGuilds extends JavaPlugin {
         goals.attachTitleOwner(guide::ownsTitle);
         guide.register();
         guide.attachDock(dock, dockMenu::open);
-        dock.onKit((player, type) -> guide.craftKitGiven(hosts.at(player.getLocation())));
+        // the island that shipped, not where the player stands: the Dock screen ships from anywhere
+        dock.onKit((player, host) -> guide.craftKitGiven(host != null ? host : hosts.at(player.getLocation())));
+        dock.onSpare(guide::spareGiven);
         // land at the Hub (where it's looked for) and as the tour's last step: the first parcel is the tour's gift
         hubMenu.attachLand(landMenu, land);
         guide.attachLand(land, landMenu::open);
         dock.attachVoice(guide::say);
+        dock.attachHand(guide::available);
         unlock.attachGuide(guide);
         landingCamera = new de.aetherion.guilds.island.LandingCamera(this);
         landingCamera.setEnabled(getConfig().getBoolean("landing-camera.enabled", true));
