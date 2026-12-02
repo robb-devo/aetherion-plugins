@@ -42,6 +42,15 @@ public final class GroundArrows {
     private static final float PULSE_SCALE = 1.3f;
     private static final int PULSE_TICKS = 6;
     private static final BlockData PAINT = Material.YELLOW_CONCRETE.createBlockData();
+    /** over the ground under the arrow's outline (a little more than its thickness, so no face meets the ground) */
+    private static final double LIFT = 0.035;
+    /** the most an arrow bridges: half a block (a slab, a path's edge); more and it would hang in the air */
+    private static final double STEP_MAX = 0.55;
+    /** how far an arrow may slide along the route to find even ground, tried in this order */
+    private static final double[] SHIFTS = {0.0, 0.5, -0.5, 0.8, -0.8};
+    /** the arrow's outline in its own frame {across, forward}: the tip, both arm ends, both arm middles */
+    private static final double[][] OUTLINE = {
+            {0.0, 0.20}, {-0.30, -0.18}, {0.30, -0.18}, {-0.15, 0.01}, {0.15, 0.01}};
 
     private static final Map<UUID, Crumbs> CRUMBS = new HashMap<>();
 
@@ -82,21 +91,29 @@ public final class GroundArrows {
                     set.clear(i);
                     continue;
                 }
-                int seg = segmentAt(cumulative, s);
-                double[] a = route.get(seg);
-                double[] b = route.get(seg + 1);
-                double span = cumulative[seg + 1] - cumulative[seg];
-                double t = span < 1.0e-6 ? 0.0 : Math.max(0.0, Math.min(1.0, (s - cumulative[seg]) / span));
-                double x = a[0] + (b[0] - a[0]) * t;
-                double z = a[1] + (b[1] - a[1]) * t;
-                double top = groundTop(world, x, z, near);
-                if (Double.isNaN(top)) {
+                // the arrow's own spot first, then a little before or after it on the route: the first one where
+                // the whole arrow lies on even, open ground wins; a step under it is bridged, a wall skips it
+                Spot best = null;
+                for (double shift : SHIFTS) {
+                    double at = s + shift;
+                    if (at < 0 || at > maxS + 0.5) {
+                        continue;
+                    }
+                    Spot spot = spot(world, route, cumulative, at, near);
+                    if (spot != null && (best == null || spot.score() < best.score())) {
+                        best = spot;
+                    }
+                    if (best != null && best.score() == 0) {
+                        break;
+                    }
+                }
+                if (best == null) {
                     set.clear(i);
                     continue;
                 }
-                near = top;
-                Location point = new Location(world, x, top + 0.02, z);
-                set.place(plugin, player, i, point, heading(route, seg));
+                near = best.ground;
+                Location point = new Location(world, best.x, best.top + LIFT, best.z);
+                set.place(plugin, player, i, point, best.heading);
             }
         }
         int active = Math.floorMod(pulse, COUNT + 2);
@@ -144,6 +161,50 @@ public final class GroundArrows {
             }
         }
         return 0f;
+    }
+
+    /**
+     * Where an arrow at {@code s} along the route lies: the ground under its middle, the height that clears the
+     * ground under its whole outline (tip, arm ends, arm middles, at the pulse's size) and how clean that is (0: even
+     * and open; 1: a plant or snow over the middle; 2: a step of up to half a block bridged). Null when the middle
+     * has no ground or a part of the arrow would sink more than half a block into the ground (a wall, a stair edge).
+     */
+    private static Spot spot(World world, List<double[]> route, double[] cumulative, double s, double near) {
+        int seg = segmentAt(cumulative, s);
+        double[] a = route.get(seg);
+        double[] b = route.get(seg + 1);
+        double span = cumulative[seg + 1] - cumulative[seg];
+        double t = span < 1.0e-6 ? 0.0 : Math.max(0.0, Math.min(1.0, (s - cumulative[seg]) / span));
+        double x = a[0] + (b[0] - a[0]) * t;
+        double z = a[1] + (b[1] - a[1]) * t;
+        double ground = groundTop(world, x, z, near);
+        if (Double.isNaN(ground)) {
+            return null;
+        }
+        float heading = heading(route, seg);
+        double fx = Math.sin(heading);
+        double fz = Math.cos(heading);
+        double top = ground;
+        for (double[] o : OUTLINE) {
+            double ox = x + o[0] * fz * PULSE_SCALE + o[1] * fx * PULSE_SCALE;
+            double oz = z - o[0] * fx * PULSE_SCALE + o[1] * fz * PULSE_SCALE;
+            double there = groundTop(world, ox, oz, ground);
+            if (Double.isNaN(there) || there - ground > STEP_MAX) {
+                return null;
+            }
+            top = Math.max(top, there);
+        }
+        int score = top - ground > 0.07 ? 2 : covered(world, x, z, ground) ? 1 : 0;
+        return new Spot(x, z, ground, top, heading, score);
+    }
+
+    /** a plant, snow or the like stands on the ground at (x, z): an arrow there would lie under it */
+    private static boolean covered(World world, double x, double z, double ground) {
+        Block over = world.getBlockAt((int) Math.floor(x), (int) Math.floor(ground + 0.01), (int) Math.floor(z));
+        return !over.getType().isAir() && over.isPassable() && !over.isLiquid();
+    }
+
+    private record Spot(double x, double z, double ground, double top, float heading, int score) {
     }
 
     /**
