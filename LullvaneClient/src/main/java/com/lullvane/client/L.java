@@ -116,8 +116,9 @@ public final class L {
         put("profile.performance.desc", "Complementary in its light setting. Smooth on most PCs.",
             "Complementary in der leichten Stufe. Läuft auf den meisten PCs flüssig.");
         put("profile.balanced.name", "Balanced", "Ausgewogen");
-        put("profile.balanced.desc", "The Lullvane look as intended: Complementary with coloured light from lamps.",
-            "Der Lullvane-Look wie gedacht: Complementary mit farbigem Licht von Lampen.");
+        // Complementary has no coloured light on macOS
+        put("profile.balanced.desc", "The Lullvane look as intended: Complementary with coloured light from lamps (not on Mac).",
+            "Der Lullvane-Look wie gedacht: Complementary mit farbigem Licht von Lampen (nicht auf dem Mac).");
         put("profile.cinematic.name", "Cinematic", "Kino");
         put("profile.cinematic.desc", "Everything on and a far view. For strong graphics cards.",
             "Alles an und weite Sicht. Für starke Grafikkarten.");

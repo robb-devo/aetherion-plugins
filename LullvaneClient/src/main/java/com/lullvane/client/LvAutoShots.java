@@ -26,16 +26,18 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
  * Test helper for CI only (-Dlullvane.autoshots=true): walks through the Lullvane screens in a real client and saves a
  * screenshot of each into screenshots/, then opens a singleplayer world and switches through the graphics profiles
- * (checking that each one really runs Complementary in its quality, or no shader), then quits. Does nothing in normal
- * play.
+ * (checking that each one really runs Complementary in its quality with the network's look, or no shader), plays a
+ * modpack update that brings a new Complementary, then quits. Does nothing in normal play.
  */
 public final class LvAutoShots {
     private static final boolean ON = Boolean.getBoolean("lullvane.autoshots");
@@ -73,8 +75,13 @@ public final class LvAutoShots {
             STEPS.add(new Step(1, mc -> mc.setScreen(new TitleScreen(true))));
             STEPS.add(new Step(80, mc -> shot(mc, "01_first_screen")));
             STEPS.add(new Step(1, mc -> {
-                LvConfig.get().setupDone = true;
-                mc.setScreen(new LvTitleScreen(false));
+                // the first start finished as a player does it: Balanced picked, "Let's go". The modpack ships no shader
+                // settings, so this is what switches Complementary on with the network's start values.
+                if (!(mc.screen instanceof LvWelcomeScreen welcome)) {
+                    throw new IllegalStateException("the first start shows "
+                        + (mc.screen == null ? "no screen" : mc.screen.getClass().getSimpleName()) + ", not the welcome screen");
+                }
+                welcome.finishWith(LvProfile.BALANCED);
             }));
             STEPS.add(new Step(60, mc -> shot(mc, "02_title")));
             STEPS.add(new Step(1, mc -> mc.setScreen(new LvSettingsScreen(mc.screen, LvSettingsScreen.Tab.PROFILE))));
@@ -127,7 +134,7 @@ public final class LvAutoShots {
                 ConnectScreen.startConnecting(mc.screen, mc, ServerAddress.parseString(CONNECT_TO), data, false, null);
             }));
             STEPS.add(new Step(40, mc -> shot(mc, "16_connecting")));
-            // the shader in a real world: first the modpack's start values, then every profile as the mod switches it
+            // the shader in a real world: first as the welcome screen set it up, then every profile as the mod switches it
             STEPS.add(new Step(1, LvAutoShots::cancelConnecting));
             STEPS.add(new Step(20, LvAutoShots::createWorld));
             STEPS.add(new Step(20, false, mc -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null,
@@ -141,7 +148,7 @@ public final class LvAutoShots {
                     LullvaneClient.LOG.info("[autoshots] in the world, shader {} ({}), quality {}", LvShaders.current(),
                         LvShaders.currentPackName(), LvShaders.currentQuality());
                 }));
-            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, "17_world_start", null)));
+            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, "17_world_start", LvProfile.BALANCED)));
             int n = 18;
             for (LvProfile p : new LvProfile[] {LvProfile.PERFORMANCE, LvProfile.CINEMATIC, LvProfile.MAX_FPS, LvProfile.BALANCED}) {
                 String name = n++ + "_world_" + p.id;
@@ -152,6 +159,11 @@ public final class LvAutoShots {
                 }));
                 STEPS.add(new Step(SETTLE, mc -> worldShot(mc, name, p)));
             }
+            // a modpack update that brings a new Complementary: the old file is gone, but Iris still names it and the
+            // player's settings are in its options file. On the next start the mod switches over and takes them along.
+            String afterUpdate = n + "_world_after_update";
+            STEPS.add(new Step(1, LvAutoShots::fakeComplementaryUpdate));
+            STEPS.add(new Step(SETTLE, mc -> worldShot(mc, afterUpdate, LvProfile.BALANCED)));
             STEPS.add(new Step(40, mc -> {
                 // ci/shots.sh checks this line: the walk-through got to the end, and how many files it must find
                 LullvaneClient.LOG.info("[autoshots] done {} shots, {} failed steps", shots, failures);
@@ -185,20 +197,42 @@ public final class LvAutoShots {
     }
 
     /**
-     * A screenshot in the world, after checking what the profile (null: the modpack's start values, which are
-     * Balanced) should have switched: Complementary on in the profile's quality and really rendering, or no shader.
+     * What happens on the first start after such an update, with Iris pointed at a Complementary file that is not
+     * installed. Its options file is the one the installed Complementary had, which is moved away for that.
      */
-    private static void worldShot(Minecraft mc, String name, @Nullable LvProfile profile) {
+    private static void fakeComplementaryUpdate(Minecraft mc) {
+        String file = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
+        if (file == null) {
+            throw new IllegalStateException("no Complementary installed");
+        }
+        String gone = "ComplementaryReimagined_r0.0.1.zip";
+        try {
+            Files.move(LvShaders.optionsFile(file), LvShaders.optionsFile(gone), StandardCopyOption.REPLACE_EXISTING);
+            LvShaders.nameInIris(gone);
+        } catch (IOException | ReflectiveOperationException e) {
+            throw new IllegalStateException("could not set up the update", e);
+        }
+        LullvaneClient.LOG.info("[autoshots] Iris now names {}, which is not installed; the settings of {} are in its options file",
+            gone, file);
+        LvShaders.followUpdate();
+    }
+
+    /**
+     * A screenshot in the world, after checking what the profile should have switched: Complementary on in the
+     * profile's quality with the network's look, from an installed file and really rendering, or no shader.
+     */
+    private static void worldShot(Minecraft mc, String name, LvProfile profile) {
         LvShaders.invalidate();
-        LvShaders.Quality want = profile == null ? LvShaders.Quality.BALANCED : profile.shader;
+        LvShaders.Quality want = profile.shader;
         LvShaders.Pack pack = LvShaders.current();
         LvShaders.Quality quality = LvShaders.currentQuality();
         boolean inUse = LvShaders.packInUse();
-        LullvaneClient.LOG.info("[autoshots] {}: shader {} ({}), quality {}, rendering with a pack {}, profile active {}", name, pack,
-            LvShaders.currentPackName(), quality, inUse, profile == null ? "-" : profile.isActive());
+        boolean active = profile.isActive();
+        LullvaneClient.LOG.info("[autoshots] {}: shader {} ({}), quality {}, rendering with a pack {}, profile {} active {}", name, pack,
+            LvShaders.currentPackName(), quality, inUse, profile.id, active);
         String file = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
         if (file != null) {
-            Path options = LvShaders.packsDir().resolve(file + ".txt");
+            Path options = LvShaders.optionsFile(file);
             try {
                 String text = Files.isRegularFile(options) ? Files.readString(options, StandardCharsets.UTF_8) : "(no file)";
                 LullvaneClient.LOG.info("[autoshots] {}: options file {}", name, text.replace('\n', ' ').replace('\r', ' ').trim());
@@ -219,10 +253,22 @@ public final class LvAutoShots {
                 wrong.add("quality should be " + want + ", not " + quality);
             }
             if (!inUse) {
-                wrong.add("Iris renders without a pack (did Complementary fail to compile?)");
+                wrong.add("Iris renders without a pack (Complementary did not load, see Iris's lines above)");
+            }
+            String named = LvShaders.currentPackName();
+            if (named == null || !Files.exists(LvShaders.packsDir().resolve(named))) {
+                wrong.add("Iris names " + named + ", which is not installed");
+            }
+            if (file != null) {
+                Properties options = LvShaders.readOptions(file);
+                LvShaders.LOOK.forEach((k, v) -> {
+                    if (!v.equals(options.getProperty(k))) {
+                        wrong.add(k + " should be " + v + ", not " + options.getProperty(k));
+                    }
+                });
             }
         }
-        if (profile != null && !profile.isActive()) {
+        if (!active) {
             wrong.add("profile " + profile.id + " is not shown as active");
         }
         shot(mc, name);

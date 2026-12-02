@@ -29,6 +29,11 @@ public final class LvConfig {
     public boolean loadingTips = true;
     /** Last graphics profile applied from the Lullvane settings ("" = none yet). */
     public String profile = "";
+    /**
+     * The network's look went into Complementary's options once (the first time Lullvane switched it on). Never again
+     * after that, so the player's own changes in the shader menu stay.
+     */
+    public boolean complementaryLook = false;
 
     public static LvConfig get() {
         if (instance == null) {

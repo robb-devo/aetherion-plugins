@@ -7,8 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.Reader;
-import java.io.Writer;
+import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,6 +34,10 @@ import java.util.zip.ZipFile;
  * is on, switching packs, and the quality levels of Complementary Reimagined, Lullvane's shader. Complementary is used
  * unchanged (its licence allows nothing else): a quality level only writes option values into the pack's options file,
  * the same way Iris's own shader menu does.
+ *
+ * <p>The modpack ships no shader settings: launchers put a pack's files back on every update, which would undo the
+ * player's choices. The welcome screen switches Complementary on instead, and this class writes the start values the
+ * first time ({@link #LOOK} plus Balanced).
  */
 public final class LvShaders {
     /** OTHER: a pack the player picked in Iris's own shader menu (it is on, but not Complementary). */
@@ -62,6 +65,20 @@ public final class LvShaders {
             this.key = key;
         }
     }
+
+    /**
+     * The network's look in Complementary, on top of any quality level: colour saturation of lamp light, the night sky
+     * (nebulae, stars, aurora), overall saturation and glowing ores. Written once, for every option the player has not
+     * set themselves ({@link LvConfig#complementaryLook}).
+     */
+    static final Map<String, String> LOOK = Map.of(
+        "COLORED_LIGHT_SATURATION", "125",
+        "NIGHT_NEBULAE", "1",
+        "NIGHT_NEBULA_I", "180",
+        "NIGHT_STAR_AMOUNT", "3",
+        "AURORA_STYLE_DEFINE", "2",
+        "T_SATURATION", "1.10",
+        "GLOWING_ORE_MULT", "1.30");
 
     private static final String COMPLEMENTARY_PREFIX = "complementaryreimagined";
 
@@ -209,7 +226,8 @@ public final class LvShaders {
 
     /**
      * Turns shaders off or switches to a pack, optionally with a Complementary quality level, then reloads Iris. Returns
-     * false when Iris is missing or refused; the caller keeps its old state then.
+     * false when Iris is missing or refused; the caller keeps its old state then. Complementary without a quality level
+     * keeps the values it has, and starts in Balanced when it has none yet.
      */
     public static boolean apply(Pack pack, @Nullable Quality quality) {
         if (!irisLoaded()) {
@@ -220,8 +238,14 @@ public final class LvShaders {
             if (pack != Pack.OFF && file == null) {
                 return false;
             }
-            if (file != null && pack == Pack.COMPLEMENTARY && quality != null) {
-                writeQuality(file, quality);
+            if (file != null && pack == Pack.COMPLEMENTARY) {
+                Quality level = quality;
+                if (prepareOptions(file) && level == null) {
+                    level = Quality.BALANCED;
+                }
+                if (level != null) {
+                    writeQuality(file, level);
+                }
             }
             Object cfg = irisConfig();
             Class<?> c = cfg.getClass();
@@ -237,6 +261,43 @@ public final class LvShaders {
             invalidate();
             LullvaneClient.LOG.warn("Could not change shaders through Iris", e);
             return false;
+        }
+    }
+
+    /** Sets the pack Iris names in its settings, without loading it (the CI walk-through's Complementary update). */
+    static void nameInIris(String file) throws ReflectiveOperationException {
+        Object cfg = irisConfig();
+        cfg.getClass().getMethod("setShaderPackName", String.class).invoke(cfg, file);
+        cfg.getClass().getMethod("save").invoke(cfg);
+        invalidate();
+    }
+
+    /**
+     * Once per start, after the game has loaded. When a modpack update brought a new Complementary, the old file is gone
+     * but Iris still names it and renders without a shader: this switches Iris to the installed Complementary, with the
+     * player's settings carried over to it ({@link #prepareOptions}).
+     */
+    public static void followUpdate() {
+        if (!irisLoaded() || !enabled()) {
+            return;
+        }
+        String named = currentPackName();
+        if (named == null || !named.toLowerCase(Locale.ROOT).startsWith(COMPLEMENTARY_PREFIX)) {
+            return;
+        }
+        try {
+            if (Files.exists(packsDir().resolve(named))) {
+                return;
+            }
+        } catch (RuntimeException e) {
+            // a name Iris could not use either (invalid path)
+            return;
+        }
+        invalidate();
+        String file = packFile(Pack.COMPLEMENTARY);
+        if (file != null) {
+            LullvaneClient.LOG.info("Complementary {} is gone, switching to {}", named, file);
+            apply(Pack.COMPLEMENTARY, null);
         }
     }
 
@@ -314,21 +375,85 @@ public final class LvShaders {
         }
     }
 
-    private static Path optionsFile(String packFile) {
+    /** The pack's options file, where Iris keeps the values changed from the pack's defaults. */
+    static Path optionsFile(String packFile) {
         return packsDir().resolve(packFile + ".txt");
     }
 
-    private static Properties readOptions(String packFile) {
+    /** Read and written the way Iris does (properties in ISO-8859-1), so both always agree on the file. */
+    static Properties readOptions(String packFile) {
         Properties p = new Properties();
         Path f = optionsFile(packFile);
         if (Files.isRegularFile(f)) {
-            try (Reader r = Files.newBufferedReader(f, StandardCharsets.UTF_8)) {
-                p.load(r);
-            } catch (IOException e) {
+            try (InputStream in = Files.newInputStream(f)) {
+                p.load(in);
+            } catch (IOException | IllegalArgumentException e) {
                 LullvaneClient.LOG.warn("Could not read {}", f, e);
             }
         }
         return p;
+    }
+
+    private static void storeOptions(String packFile, Properties p) throws IOException {
+        Path f = optionsFile(packFile);
+        Files.createDirectories(f.getParent());
+        try (OutputStream out = Files.newOutputStream(f)) {
+            p.store(out, null);
+        }
+    }
+
+    /**
+     * Before Lullvane switches Complementary on. A Complementary that has no options file yet (the modpack brought a new
+     * version) takes over the file of the one Iris wrote last, so the player's settings move along. The very first time,
+     * the network's look goes in for every option the player has not set. Returns true when Complementary had no values
+     * at all before that: it then also gets Balanced. A failure here is logged and the switch goes ahead.
+     */
+    private static boolean prepareOptions(String packFile) {
+        Path f = optionsFile(packFile);
+        try {
+            if (!Files.exists(f)) {
+                Path older = lastOtherOptions(packFile);
+                if (older != null) {
+                    Files.copy(older, f);
+                    LullvaneClient.LOG.info("Complementary settings of {} carried over to {}", older.getFileName(), f.getFileName());
+                }
+            }
+            LvConfig c = LvConfig.get();
+            if (c.complementaryLook) {
+                return false;
+            }
+            boolean none = !Files.exists(f);
+            Properties p = readOptions(packFile);
+            LOOK.forEach(p::putIfAbsent);
+            storeOptions(packFile, p);
+            c.complementaryLook = true;
+            c.save();
+            return none;
+        } catch (IOException | RuntimeException e) {
+            LullvaneClient.LOG.warn("Could not prepare {}", f, e);
+            return false;
+        }
+    }
+
+    /** The options file of another Complementary version that was changed last, or null. */
+    @Nullable
+    private static Path lastOtherOptions(String packFile) throws IOException {
+        String own = (packFile + ".txt").toLowerCase(Locale.ROOT);
+        Path best = null;
+        long bestTime = Long.MIN_VALUE;
+        try (Stream<Path> files = Files.list(packsDir())) {
+            for (Path p : (Iterable<Path>) files::iterator) {
+                String n = p.getFileName().toString().toLowerCase(Locale.ROOT);
+                if (n.startsWith(COMPLEMENTARY_PREFIX) && n.endsWith(".txt") && !n.equals(own) && Files.isRegularFile(p)) {
+                    long t = Files.getLastModifiedTime(p).toMillis();
+                    if (t > bestTime) {
+                        best = p;
+                        bestTime = t;
+                    }
+                }
+            }
+        }
+        return best;
     }
 
     /**
@@ -515,11 +640,7 @@ public final class LvShaders {
         for (String k : want.stringPropertyNames()) {
             p.setProperty(k, want.getProperty(k));
         }
-        Path f = optionsFile(packFile);
-        Files.createDirectories(f.getParent());
-        try (Writer w = Files.newBufferedWriter(f, StandardCharsets.UTF_8)) {
-            p.store(w, null);
-        }
+        storeOptions(packFile, p);
     }
 
     /** Short name of a quality level for the profile cards and the Shaders tab. */

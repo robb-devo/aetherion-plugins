@@ -17,6 +17,7 @@ public final class LullvaneClient implements ClientModInitializer {
     public static final String MOD_ID = "lullvane";
     public static final Logger LOG = LoggerFactory.getLogger("Lullvane");
     private static String version = "?";
+    private static boolean loaded;
 
     @Override
     public void onInitializeClient() {
@@ -29,6 +30,13 @@ public final class LullvaneClient implements ClientModInitializer {
             LvPanorama.preload();
         }
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (!loaded && mc.isGameLoadFinished()) {
+                loaded = true;
+                // on the first start the welcome screen sets the shader up; later starts only follow a new Complementary
+                if (LvConfig.get().setupDone) {
+                    LvShaders.followUpdate();
+                }
+            }
             LvServer.tick();
             LvAutoShots.tick(mc);
         });

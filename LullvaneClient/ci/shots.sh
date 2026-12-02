@@ -71,21 +71,32 @@ cp -r "$GAME/screenshots" "$OUT/" 2>/dev/null || true
 cp "$GAME/logs/latest.log" "$OUT/" 2>/dev/null || true
 cp -r "$GAME/crash-reports" "$OUT/" 2>/dev/null || true
 cp "$GAME/config/lullvane.json" "$OUT/" 2>/dev/null || true
+# the shader settings as the mod and Iris left them
+mkdir -p "$OUT/shader-settings"
+cp "$GAME/config/iris.properties" "$GAME"/shaderpacks/*.txt "$OUT/shader-settings/" 2>/dev/null || true
 N=$(ls "$OUT/screenshots" 2>/dev/null | wc -l)
 echo "::notice title=shots::$N screenshots, game exit $CODE"
-grep -E "\[autoshots\]|Lullvane|ERROR|Exception|Mixin" "$OUT/latest.log" 2>/dev/null | grep -v "DEBUG" | head -60 | while read -r l; do
+
+# The game's log lines as portablemc printed them: every line of the run is there, while logs/latest.log starts over
+# at midnight (UTC on the runner) and would lose what came before.
+LOG="$OUT/game-stdout.log"
+grep -q '\[autoshots\] done' "$LOG" 2>/dev/null || LOG="$OUT/latest.log"
+grep -E "\[autoshots\]|Lullvane|ERROR|Exception|Mixin" "$LOG" 2>/dev/null | grep -v "DEBUG" | head -60 | while read -r l; do
   echo "::notice title=log::${l:0:400}"
 done
 
 # The verdict. portablemc exits 0 even when the game crashed (only the timeout shows, as 124), so this goes by the
-# game's own log: the walk-through must reach its end ("[autoshots] done <n> shots"), every shot must be on disk, no
-# step may have failed and no crash report may exist.
-WANT=$(grep -oE '\[autoshots\] done [0-9]+' "$OUT/latest.log" 2>/dev/null | tail -1 | grep -oE '[0-9]+$')
-FAILED=$(grep -c '\[autoshots\] step .* failed' "$OUT/latest.log" 2>/dev/null)
+# game's own log: the walk-through must reach its end ("[autoshots] done <n> shots, <m> failed steps"), every shot must
+# be on disk, no step may have failed (counted by the done line and by the failure lines) and no crash report may exist.
+DONE=$(grep -oE '\[autoshots\] done [0-9]+ shots, [0-9]+ failed' "$LOG" 2>/dev/null | tail -1)
+WANT=$(echo "$DONE" | grep -oE 'done [0-9]+' | grep -oE '[0-9]+')
+FAILED=$(grep -c '\[autoshots\] step .* failed' "$LOG" 2>/dev/null)
+DONE_FAILED=$(echo "$DONE" | grep -oE '[0-9]+ failed' | grep -oE '[0-9]+')
+[ "${DONE_FAILED:-0}" -gt "${FAILED:-0}" ] && FAILED=$DONE_FAILED
 OK=1
 [ "$CODE" -eq 124 ] && { echo "::error title=shots::the game did not finish within 25 minutes"; OK=0; }
 [ -z "$WANT" ] && { echo "::error title=shots::the walk-through did not reach its end (no '[autoshots] done' in the log)"; OK=0; }
 [ -n "$WANT" ] && [ "$N" -lt "$WANT" ] && { echo "::error title=shots::only $N of $WANT screenshots saved"; OK=0; }
-[ "${FAILED:-0}" -gt 0 ] && { echo "::error title=shots::$FAILED steps failed (see latest.log)"; OK=0; }
+[ "${FAILED:-0}" -gt 0 ] && { echo "::error title=shots::$FAILED steps failed (see $(basename "$LOG"))"; OK=0; }
 [ -d "$OUT/crash-reports" ] && { echo "::error title=shots::the game wrote a crash report"; OK=0; }
 [ "$OK" -eq 1 ]

@@ -156,6 +156,12 @@ public class LvWelcomeScreen extends LvScreen {
         });
     }
 
+    /** Picks a profile and finishes, as a click on its card and on "Let's go" would (the CI walk-through). */
+    public void finishWith(LvProfile picked) {
+        profile = picked;
+        finish();
+    }
+
     private void finish() {
         L.force(null);
         LvConfig c = LvConfig.get();
