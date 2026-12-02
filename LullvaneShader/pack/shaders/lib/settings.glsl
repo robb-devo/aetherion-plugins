@@ -52,6 +52,11 @@ const float shadowIntervalSize   = 2.0;
 #define STARS_AMOUNT 1.0        // [0.0 0.5 1.0 1.5 2.0]
 #define PLANET_SIZE 1.8         // [1.0 1.4 1.8 2.2 2.6]
 #define NIGHT_NEBULA            // the coloured band across the night sky
+#define NEBULA_STRENGTH 1.6     // [0.5 1.0 1.3 1.6 2.0 2.5 3.0]
+#define SHOOTING_STARS          // now and then a shooting star on clear nights
+#define RAINBOW                 // a rainbow opposite the sun after rain
+#define RAINBOW_STRENGTH 1.0    // [0.5 1.0 1.5 2.0]
+#define MOON_HALO               // the 22-degree ice halo around the moon on some cold, clear nights
 
 /* ---------------------------------------------------------------- surfaces */
 #define SSAO 1                  // [0 1 2]
@@ -84,6 +89,8 @@ const float shadowIntervalSize   = 2.0;
 #define VIGNETTE 0              // [0 1 2]
 #define FILM_GRAIN 0            // [0 1 2]
 #define CHROMATIC 0             // [0 1]
+#define LENS_FLARE              // glare and ghosts when the sun or a bright moon is in view
+#define LENS_FLARE_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0]
 #define AA_MODE 2               // [0 1 2]
 #define SHARPEN 0.35            // [0.0 0.15 0.35 0.5 0.75]
 #define DEBUG_VIEW 0            // [0 1 2 3 4 5 6 7 8]
@@ -156,6 +163,14 @@ const float shadowIntervalSize   = 2.0;
 #ifdef GENERATED_NORMALS
 #endif
 #ifdef GLOWING_ORES
+#endif
+#ifdef SHOOTING_STARS
+#endif
+#ifdef RAINBOW
+#endif
+#ifdef MOON_HALO
+#endif
+#ifdef LENS_FLARE
 #endif
 #ifdef FANTASY_SKY
 #endif

@@ -158,6 +158,10 @@ void main() {
             if (dot(r, nW) < 0.02) r = reflect(dirW, nW);
             float skyLm = unpack2x8b(nl.b);
             vec3 refl = skyForSurface(r, s, sm) * sq(smoothstep(0.25, 1.0, skyLm));
+            /* rays that dive below the horizon would see the ground nearby, not the open sky */
+            refl = mix(refl, (ambientSky(s) * 0.30 + directIrradiance(s) * 0.05) * skyLm, smoothstep(0.0, 0.30, -r.y));
+            /* metals take the hue of their own colour, not the blue of the sky (gold stays gold) */
+            refl = mix(refl, vec3(luma(refl)), 0.55 * metal);
             float ssrFrom = SSR == 2 ? 0.40 : (SSR == 1 ? 0.62 : 2.0);
             if (sm > ssrFrom) {
                 vec4 hit = traceSSR(screenToView(uv, z1), normalize(mat3(gbufferModelView) * r), dither, SSR == 2 ? 28 : 18);

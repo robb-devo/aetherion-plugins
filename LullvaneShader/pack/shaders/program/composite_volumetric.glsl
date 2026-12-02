@@ -72,7 +72,7 @@ void main() {
         #endif
         vec3 light = sunC * sh * phase * 2.2 + ambC * mix(0.35, 1.0, skyEye);
         #if defined COLORED_LIGHT && defined VL_LIGHT_GLOW
-            light += sampleLightVolume(p) * 0.35 * s.glow;
+            light += sampleLightVolume(p) * 0.35 * s.glow * mix(1.0, 0.25, dayFactor() * skyEye);
         #endif
         light *= s.fogTint;
         float a = exp(-dens * stepLen);

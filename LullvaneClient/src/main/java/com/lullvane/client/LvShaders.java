@@ -318,6 +318,25 @@ public final class LvShaders {
         }
     }
 
+    /** Test runs only (LvAutoScenes): sets one option in a pack's options file, or removes it with null. */
+    static void setOptionForTests(Pack pack, String key, @Nullable String value) throws IOException {
+        String file = packFile(pack);
+        if (file == null) {
+            throw new IOException("no " + pack + " pack installed");
+        }
+        Properties p = readOptions(file);
+        if (value == null) {
+            p.remove(key);
+        } else {
+            p.setProperty(key, value);
+        }
+        Path f = optionsFile(file);
+        Files.createDirectories(f.getParent());
+        try (Writer w = Files.newBufferedWriter(f, StandardCharsets.UTF_8)) {
+            p.store(w, null);
+        }
+    }
+
     private static Path optionsFile(String packFile) {
         return packsDir().resolve(packFile + ".txt");
     }

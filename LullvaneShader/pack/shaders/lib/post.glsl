@@ -10,6 +10,8 @@ float sceneExposure(Scene s) {
         float outdoor = 0.12;
     #else
         float outdoor = mix(0.030 * NIGHT_BRIGHTNESS, 2.6, day) * mix(0.10, 1.0, pow(skyEye, 1.6)) * mix(1.0, 0.55, rainStrength);
+        /* a low sun gives less light: the eye opens up, so mornings and evenings stay bright and golden */
+        outdoor *= mix(1.0, mix(0.45, 1.0, smoothstep(0.05, 0.75, sunElevation())), day);
     #endif
     #if AE_WORLD == 6
         outdoor = 0.05;
@@ -17,7 +19,13 @@ float sceneExposure(Scene s) {
     float indoor = 0.55 * pow(blkEye, 2.2) + 0.012 * s.cave;
     float lum = outdoor + indoor + 0.004;
     /* partial adaptation: nights and caves stay darker than noon, but readable */
-    float e = 0.62 * pow(2.6 / lum, 0.58) / 2.6;
+    /* out in the open by day the picture is keyed brighter (clear, sunny days); nights, caves and rooms keep theirs */
+    #ifdef AE_NO_SUN
+        float key = 0.62;
+    #else
+        float key = mix(0.62, 0.98, day * pow(skyEye, 1.6));
+    #endif
+    float e = key * pow(2.6 / lum, 0.58) / 2.6;
     e = clamp(e, 0.18, 3.2);
     return e * exp2(EXPOSURE);
 }

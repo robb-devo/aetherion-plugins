@@ -47,13 +47,14 @@ vec3 skyGradient(vec3 dir, Scene s) {
     float duskF = exp(-sq((e - 0.02) * 6.0));
     float y = dir.y;
 
-    vec3 zen = mix(vec3(0.0035, 0.0060, 0.0150) * NIGHT_BRIGHTNESS, vec3(0.22, 0.42, 0.95), dayF);
-    vec3 hor = mix(vec3(0.0110, 0.0160, 0.0300) * NIGHT_BRIGHTNESS, vec3(0.78, 0.90, 1.10), dayF);
-    zen = mix(zen, vec3(0.16, 0.18, 0.38), duskF * 0.55);
+    /* a clear, slightly cyan blue overhead that pales toward the horizon */
+    vec3 zen = mix(vec3(0.0035, 0.0060, 0.0150) * NIGHT_BRIGHTNESS, vec3(0.24, 0.52, 1.00), dayF);
+    vec3 hor = mix(vec3(0.0110, 0.0160, 0.0300) * NIGHT_BRIGHTNESS, vec3(0.68, 0.86, 1.12), dayF);
+    zen = mix(zen, vec3(0.20, 0.19, 0.40), duskF * 0.55);
     vec2 dh = dir.xz / max(length(dir.xz), 1e-4);
     vec2 sh = sd.xz / max(length(sd.xz), 1e-4);
     float towardSun = saturate(dot(dh, sh) * 0.5 + 0.5);
-    hor = mix(hor, vec3(1.25, 0.52, 0.20), duskF * (0.25 + 0.75 * towardSun * towardSun));
+    hor = mix(hor, vec3(1.32, 0.62, 0.24), duskF * (0.35 + 0.65 * towardSun * towardSun));   /* golden toward the sun */
 
     float h = saturate(y);
     vec3 sky = mix(zen, hor, pow(1.0 - h, 3.2));
@@ -84,6 +85,8 @@ vec3 ambientSky(Scene s) {
         vec3 up = skyGradient(vec3(0.0, 1.0, 0.0), s);
         vec3 side = skyGradient(normalize(vec3(1.0, 0.25, 0.3)), s);
         vec3 a = (up * 0.55 + side * 0.45) * 0.9;
+        a = mix(vec3(luma(a)), a, 0.8);                                         /* skylight is bluish, not blue */
+        a *= mix(vec3(1.0), vec3(1.22, 0.98, 0.80), duskFactor() * 0.8);         /* a low sun warms the whole sky */
         #if AE_WORLD == 6
             a = vec3(0.020, 0.012, 0.035);
         #endif
@@ -100,12 +103,15 @@ vec3 starField(vec3 dir, float vis) {
     vec3 p = d * 260.0;
     vec3 cell = floor(p);
     float h = hash13(cell);
-    float thr = 1.0 - 0.012 * vis;
+    float thr = 1.0 - 0.026 * vis;
     if (h < thr) return vec3(0.0);
     vec3 c = cell + 0.25 + 0.5 * hash33(cell + 7.0);
     float dist = length(p - c);
-    float size = 0.10 + 0.14 * hash13(cell + 3.1);
-    float b = smoothstep(size, 0.0, dist);
+    /* at least about one screen pixel wide, so stars stay crisp points instead of flickering specks */
+    float pxCells = 520.0 / (viewHeight * gbufferProjection[1][1]);
+    float size0 = 0.10 + 0.14 * hash13(cell + 3.1);
+    float size = max(size0, 0.7 * pxCells);
+    float b = (1.0 - smoothstep(0.0, size, dist)) * sqrt(size0 / size);
     float tw = 0.65 + 0.35 * sin(frameTimeCounter * (2.0 + 5.0 * h) + h * 50.0);
     vec3 tint = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.85, 0.65), hash13(cell + 11.0));
     return tint * b * tw * 0.9 * (0.4 + 2.0 * (h - thr) / (1.0 - thr));
@@ -135,7 +141,7 @@ vec3 nightBand(vec3 dir, float vis) {
     float dust = fbm2(q * 5.5 - 3.0, 3);
     vec3 c = mix(vec3(0.10, 0.22, 0.55), vec3(0.50, 0.20, 0.62), cloud) + vec3(0.12, 0.42, 0.46) * cloud * cloud * cloud;
     float lanes = 1.0 - 0.65 * smoothstep(0.52, 0.72, dust);   /* dark dust lanes down the middle */
-    return c * core * (0.30 + 0.70 * cloud) * lanes * vis * 0.030;
+    return c * core * (0.30 + 0.70 * cloud) * lanes * vis * 0.030 * NEBULA_STRENGTH;
     #endif
 }
 
@@ -279,6 +285,73 @@ vec3 fantasyPlanets(vec3 sky, vec3 dir) {
     #endif
 }
 
+/* ---------------------------------------------------------------- Lullvane sky effects */
+vec3 hueRGB(float h) { return saturate(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0); }
+
+/* a shooting star now and then on clear nights: about one every 15 seconds, each a different path */
+vec3 shootingStar(vec3 dir, float vis) {
+    #ifndef SHOOTING_STARS
+        return vec3(0.0);
+    #else
+    if (vis <= 0.0) return vec3(0.0);
+    const float SLOT = 5.0;
+    float slot = floor(frameTimeCounter / SLOT);
+    if (hash11(slot * 1.731 + 0.37) > 0.34) return vec3(0.0);
+    float dur = 0.65 + 0.55 * hash11(slot + 6.6);
+    float p = (frameTimeCounter - slot * SLOT) / dur;
+    if (p >= 1.0) return vec3(0.0);
+    vec3 a = normalize(vec3(hash11(slot + 1.1) * 2.0 - 1.0, 0.30 + 0.55 * hash11(slot + 2.2), hash11(slot + 3.3) * 2.0 - 1.0));
+    vec3 travel = normalize(cross(a, normalize(vec3(hash11(slot + 4.4) - 0.5, 1.0, hash11(slot + 5.5) - 0.5))));
+    if (travel.y > 0.0) travel = -travel;                    /* they fall, they don't climb */
+    vec3 head = normalize(a + travel * p * 0.45);
+    vec3 side = normalize(cross(head, travel));
+    vec3 d = dir - head;
+    float u = dot(d, travel), v = dot(d, side);
+    if (dot(dir, head) < 0.97) return vec3(0.0);
+    float len = 0.11;
+    float trail = smoothstep(-len, 0.0, u) * step(u, 0.0015);
+    float width = exp(-v * v * 5.0e5) * trail + exp(-dot(d, d) * 1.5e5) * 1.5;   /* about 1.5 px line, 3 px head at 1080p */
+    float life = sin(p * PI);
+    vec3 col = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.85, 0.55), hash11(slot + 7.7));
+    return col * width * life * vis * 2.4 * mix(0.3, 1.0, smoothstep(-len, 0.0, u));
+    #endif
+}
+
+/* a rainbow opposite the sun while the air is still wet after rain (42 degrees, faint second bow at 51) */
+vec3 rainbowArc(vec3 dir, Scene s) {
+    #ifndef RAINBOW
+        return vec3(0.0);
+    #else
+    if (biome_precipitation != 1) return vec3(0.0);           /* no rainbows in deserts or snow */
+    float amt = saturate(aeRainbow * 1.6 - 0.25) * saturate(1.0 - max(rainStrength, s.rainSim) * 3.0)
+              * smoothstep(0.02, 0.15, sunElevation()) * s.sunVis * smoothstep(-0.02, 0.06, dir.y);
+    if (amt <= 0.001) return vec3(0.0);
+    float ang = acos(clamp(dot(dir, -sunDirWorld()), -1.0, 1.0));
+    float x1 = (ang - 0.7330) / 0.030;                       /* primary: red outside */
+    float x2 = (0.8900 - ang) / 0.042;                       /* secondary: colours reversed */
+    vec3 c = vec3(0.0);
+    if (abs(x1) < 1.3) c += hueRGB((1.0 - saturate(x1 * 0.5 + 0.5)) * 0.78) * (1.0 - smoothstep(0.7, 1.3, abs(x1)));
+    if (abs(x2) < 1.3) c += hueRGB((1.0 - saturate(x2 * 0.5 + 0.5)) * 0.78) * (1.0 - smoothstep(0.7, 1.3, abs(x2))) * 0.35;
+    /* the sky inside the bow is a little brighter (Alexander's band outside it darker) */
+    float inside = (1.0 - smoothstep(0.6, 0.76, ang)) * 0.05;
+    return (c * 0.16 + vec3(inside) * 0.4) * amt * luma(sunIrradiance(s) + 0.2) * RAINBOW_STRENGTH;
+    #endif
+}
+
+/* the 22-degree ice halo around the moon on some cold, clear nights */
+vec3 moonHalo(vec3 dir, Scene s, float clear) {
+    #ifndef MOON_HALO
+        return vec3(0.0);
+    #else
+    float nights = step(hash11(float(worldDay) * 3.17 + 0.9), 0.4) + step(temperature, 0.25);
+    if (nights <= 0.0 || clear <= 0.0) return vec3(0.0);
+    float ang = acos(clamp(dot(dir, moonDirWorld()), -1.0, 1.0));
+    float ring = exp(-sq((ang - 0.384) / 0.012)) + 0.35 * exp(-sq((ang - 0.384) / 0.035));
+    vec3 tint = mix(vec3(1.0, 0.75, 0.6), vec3(0.75, 0.85, 1.0), smoothstep(0.37, 0.40, ang));
+    return tint * ring * 0.012 * clear * moonBrightness() * s.moonVis * NIGHT_BRIGHTNESS;
+    #endif
+}
+
 /* ---------------------------------------------------------------- full sky */
 float auroraAmount() {
     #if AURORA == 0
@@ -326,12 +399,17 @@ vec3 skyFullImpl(vec3 dir, Scene s, bool bodies, bool sun) {
             band = bandCore(sd);
         #endif
         sky += starField(dir, STARS_AMOUNT * s.starVis * (1.0 + 1.6 * band)) * clear;
-        if (s.look == LOOK_NATURAL) sky += nightBand(dir, clear * s.starVis);
+        if (s.look == LOOK_NATURAL) {
+            sky += nightBand(dir, clear * s.starVis);
+            sky += shootingStar(dir, clear * s.starVis * smoothstep(0.02, 0.15, dir.y));
+            sky += moonHalo(dir, s, clear);
+        }
         sky += aurora(dir, auroraAmount() * (s.look == LOOK_NATURAL ? 1.0 : 0.0));
         if (s.look == LOOK_NATURAL || s.look == LOOK_BOSSNIGHT) sky = fantasyPlanets(sky, dir);
         if (sun) sky += sunDisc(dir, s);
         sky += moonDisc(dir, s);
     }
+    if (s.look == LOOK_NATURAL) sky += rainbowArc(dir, s);
     #if CLOUDS == 1
     if (s.look != LOOK_LASTSKY) {
         float cov = mix(0.42, 0.78, max(rainStrength, s.rainSim)) + s.haze * 0.05;

@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -22,14 +23,16 @@ import java.util.function.Supplier;
  * Test helper for CI only (-Dlullvane.scenes=true): creates a singleplayer world with a fixed seed, builds a small test
  * site in the sky (water pool, dark room with coloured lights and stained glass, a row of materials, a tree), and takes
  * the same screenshots with the Lullvane Shader and then with Complementary Reimagined, so the two can be compared side
- * by side. Logs the frame rate of every scene (software rendering on CI: only the relation between the packs means
- * anything). Does nothing in normal play.
+ * by side. Logs the frame time of every scene (software rendering on CI: only the relation between the packs means
+ * anything). Besides the two packs it can run debug views of the Lullvane Shader (dbg7 = sun and shadow, dbg2 = the
+ * coloured light volume) and its Perf profile (lvperf) on a few scenes. Does nothing in normal play.
  */
 public final class LvAutoScenes {
     public static final boolean ON = Boolean.getBoolean("lullvane.scenes");
     private static final long SEED = Long.getLong("lullvane.scenes.seed", 7_321_904L);
-    /** Packs to run, in order: lv = Lullvane Shader, cr = Complementary Reimagined, off = no shader. */
-    private static final String[] PACKS = System.getProperty("lullvane.scenes.packs", "lv,cr").split(",");
+    /** Packs to run, in order: lv = Lullvane Shader, cr = Complementary Reimagined, off = no shader, dbg7 / dbg2 =
+     *  Lullvane debug views, lvperf = Lullvane's Perf profile. */
+    private static final String[] PACKS = System.getProperty("lullvane.scenes.packs", "lv,dbg7,dbg2,lvperf,cr").split(",");
 
     private record Step(String what, int ticks, int frames, Predicate<Minecraft> ready, Consumer<Minecraft> action) {
     }
@@ -52,6 +55,10 @@ public final class LvAutoScenes {
     private static int waited;
     private static int sceneFps;
     private static long sceneFrames;
+    private static long lastFrameNs;
+    private static double frameMsSum;
+    private static int frameMsCount;
+    private static double sceneMs;
 
     private LvAutoScenes() {
     }
@@ -61,7 +68,15 @@ public final class LvAutoScenes {
             return;
         }
         LvConfig.get().setupDone = true;
-        WorldRenderEvents.END.register(ctx -> frames++);
+        WorldRenderEvents.END.register(ctx -> {
+            frames++;
+            long now = System.nanoTime();
+            if (lastFrameNs != 0L) {
+                frameMsSum += (now - lastFrameNs) / 1.0e6;
+                frameMsCount++;
+            }
+            lastFrameNs = now;
+        });
         build();
     }
 
@@ -100,7 +115,9 @@ public final class LvAutoScenes {
                 mc.options.hideGui = true;
                 LullvaneClient.LOG.info("[scenes] in the world, test site above {} {} {}", bx, BY, bz);
             }));
-        cmd("rules", () -> f("gamerule doDaylightCycle false"));
+        // the clock keeps running: a frozen clock at night is how the Lullvane server marks a boss stage, and the
+        // shader then shows its boss night instead of the natural one
+        cmd("rules", () -> f("gamerule doDaylightCycle true"));
         cmd("rules", () -> f("gamerule doWeatherCycle false"));
         cmd("rules", () -> f("gamerule doMobSpawning false"));
         cmd("rules", () -> f("gamerule randomTickSpeed 0"));
@@ -149,6 +166,8 @@ public final class LvAutoScenes {
         cmd("tree", () -> f("fill %d %d %d %d %d %d minecraft:short_grass replace minecraft:air", bx(-3), BY, bz(7), bx(3), BY, bz(11)));
         cmd("tree", () -> f("setblock %d %d %d minecraft:poppy", bx(-2), BY, bz(8)));
         cmd("tree", () -> f("setblock %d %d %d minecraft:cornflower", bx(2), BY, bz(10)));
+        // plains: rain falls here (and a rainbow may follow it), whatever biome the seed put at the spawn
+        cmd("biome", () -> f("fillbiome %d %d %d %d %d %d minecraft:plains", bx(-16), BY - 4, bz(-16), bx(16), BY + 12, bz(16)));
         add("let the chunks settle", 200, 20, mc -> { });
 
         List<Scene> scenes = List.of(
@@ -160,13 +179,23 @@ public final class LvAutoScenes {
             new Scene("f_sunset_overview", 12700, false, 20.5, BY + 8, 0.5, 90f, 16f, 20),
             new Scene("g_night_sky", 18000, false, 7.5, BY + 6.5, 0.5, -102f, -25f, 20),
             new Scene("h_room_night", 18000, false, 4.5, BY + 1, 0.5, -90f, 12f, 45),
-            new Scene("i_rain_noon", 6000, true, 0.5, BY + 9, 24.5, 180f, 22f, 25));
+            new Scene("i_rain_noon", 6000, true, 0.5, BY + 9, 24.5, 180f, 22f, 90),
+            // straight after the long rain: morning sun in the east, the bow in the west
+            new Scene("j_rainbow_morning", 1300, false, 10.5, BY + 1.6, 0.5, 90f, -8f, 20));
 
         for (String pack : PACKS) {
             String p = pack.trim();
             add("shader " + p, 20, 0, mc -> switchPack(p));
             add("shader " + p + " compiles", 300, 20, mc -> LullvaneClient.LOG.info("[scenes] {} running ({})", p, LvShaders.currentPackName()));
+            Set<String> only = switch (p) {
+                case "dbg7" -> Set.of("a_overview_noon", "c_materials_morning");
+                case "dbg2", "lvperf" -> Set.of("a_overview_noon", "h_room_night");
+                default -> null;
+            };
             for (Scene sc : scenes) {
+                if (only != null && !only.contains(sc.name)) {
+                    continue;
+                }
                 add(p + " " + sc.name + " set up", 2, 0, mc -> {
                     mc.player.connection.sendCommand(String.format(Locale.ROOT, "time set %d", sc.time));
                 });
@@ -176,6 +205,7 @@ public final class LvAutoScenes {
                 add(p + " " + sc.name + " settle", 60, sc.frames, mc -> {
                     sceneFps = fpsCount == 0 ? mc.getFps() : Math.round((float) fpsSum / fpsCount);
                     sceneFrames = frames - stepStartFrames;
+                    sceneMs = frameMsCount == 0 ? 0.0 : frameMsSum / frameMsCount;
                 });
                 add(p + " " + sc.name + " shot", 1, 0, mc -> shot(mc, p + "_" + sc.name));
             }
@@ -196,8 +226,19 @@ public final class LvAutoScenes {
     }
 
     private static void switchPack(String p) {
+        try {
+            switch (p) {
+                case "lv", "lvperf" -> LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, "DEBUG_VIEW", null);
+                case "dbg7" -> LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, "DEBUG_VIEW", "7");
+                case "dbg2" -> LvShaders.setOptionForTests(LvShaders.Pack.LULLVANE, "DEBUG_VIEW", "2");
+                default -> { }
+            }
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("could not set the options for " + p, e);
+        }
         boolean ok = switch (p) {
-            case "lv" -> LvShaders.apply(LvShaders.Pack.LULLVANE, null);
+            case "lv", "dbg7", "dbg2" -> LvShaders.apply(LvShaders.Pack.LULLVANE, null);
+            case "lvperf" -> LvShaders.apply(LvShaders.Pack.LULLVANE, LvShaders.AlProfile.PERF);
             case "cr" -> LvShaders.apply(LvShaders.Pack.COMPLEMENTARY, null);
             case "off" -> LvShaders.apply(LvShaders.Pack.OFF, null);
             default -> false;
@@ -210,8 +251,8 @@ public final class LvAutoScenes {
     private static void shot(Minecraft mc, String name) {
         shots++;
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), msg -> { });
-        LullvaneClient.LOG.info("[scenes] shot {} fps {} ({}x{}, {} frames settled)", name, sceneFps, mc.getWindow().getWidth(),
-            mc.getWindow().getHeight(), sceneFrames);
+        LullvaneClient.LOG.info(String.format(Locale.ROOT, "[scenes] shot %s fps %d ms %.1f (%dx%d, %d frames settled)", name,
+            sceneFps, sceneMs, mc.getWindow().getWidth(), mc.getWindow().getHeight(), sceneFrames));
     }
 
     public static void tick(Minecraft mc) {
@@ -262,5 +303,7 @@ public final class LvAutoScenes {
         stepStartFrames = frames;
         fpsSum = 0;
         fpsCount = 0;
+        frameMsSum = 0.0;
+        frameMsCount = 0;
     }
 }

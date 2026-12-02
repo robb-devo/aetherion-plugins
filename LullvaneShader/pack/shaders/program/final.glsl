@@ -6,6 +6,7 @@
 #include "/lib/materials.glsl"
 #include "/lib/scene.glsl"
 #include "/lib/post.glsl"
+#include "/lib/sky.glsl"
 
 #ifdef STAGE_VERTEX
 out vec2 texcoord;
@@ -17,6 +18,7 @@ in vec2 texcoord;
 uniform sampler2D colortex0;
 uniform sampler2D colortex7;
 uniform sampler2D colortex8;
+uniform sampler2D depthtex0;
 
 /* buffer formats (Iris reads these from any program) */
 /*
@@ -60,6 +62,53 @@ vec3 bloomAt(vec2 uv, Scene s) {
 }
 
 vec3 fetchHdr(vec2 uv) { return texture(colortex0, uv).rgb; }
+
+/* Lullvane lens flare: when the sun (or a bright moon) is in view and not hidden, a soft glare, a faint horizontal
+   streak and a few tinted ghosts on the line through the centre of the screen. Display-referred, after exposure. */
+vec3 lensFlare(vec2 uv, Scene s) {
+    #ifndef LENS_FLARE
+        return vec3(0.0);
+    #else
+    bool sunUp = sunElevation() > -0.02;
+    vec3 lightV = sunUp ? sunPosition : moonPosition;
+    if (lightV.z > 0.0) return vec3(0.0);
+    vec3 sp = viewToScreen(normalize(lightV) * far);
+    vec2 lp = sp.xy;
+    if (lp.x < -0.3 || lp.x > 1.3 || lp.y < -0.3 || lp.y > 1.3) return vec3(0.0);
+    /* how much of the disc is free sky (9 depth taps) */
+    float vis = 0.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+        vec2 q = lp + vec2(x, y) * vec2(0.006 / aspectRatio, 0.006);
+        if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) continue;
+        vis += step(1.0, texture(depthtex0, q).r);
+    }
+    vis /= 9.0;
+    float power = sunUp ? s.sunVis * smoothstep(-0.02, 0.10, sunElevation()) * (1.0 - rainStrength)
+                        : s.moonVis * 0.25 * moonBrightness() * smoothstep(0.0, 0.1, moonDirWorld().y) * (1.0 - rainStrength);
+    power *= vis * LENS_FLARE_STRENGTH;
+    if (power <= 0.001) return vec3(0.0);
+    vec3 tint = sunUp ? mix(vec3(1.0, 0.62, 0.32), vec3(1.0, 0.92, 0.80), smoothstep(0.0, 0.4, sunElevation())) : vec3(0.70, 0.80, 1.0);
+    vec2 asp = vec2(aspectRatio, 1.0);
+    vec2 d = (uv - lp) * asp;
+    float r = length(d);
+    vec3 f = tint * (exp(-r * 9.0) * 0.10 + exp(-r * 40.0) * 0.18);                  /* glare */
+    f += tint * exp(-abs(d.y) * 260.0) * exp(-abs(d.x) * 3.2) * 0.06;               /* streak */
+    vec2 axis = vec2(0.5) - lp;
+    const float GT[5] = float[5](0.35, 0.62, 1.05, 1.38, 1.85);
+    const float GR[5] = float[5](0.035, 0.012, 0.06, 0.022, 0.09);
+    const vec3 GC[5] = vec3[5](vec3(0.9, 0.5, 1.0), vec3(1.0, 0.85, 0.5), vec3(0.4, 0.8, 1.0), vec3(1.0, 0.55, 0.4), vec3(0.55, 1.0, 0.75));
+    for (int i = 0; i < 5; i++) {
+        vec2 gp = lp + axis * GT[i];
+        float gd = length((uv - gp) * asp);
+        float disc = (1.0 - smoothstep(GR[i] * 0.75, GR[i], gd)) * (0.55 + 0.45 * smoothstep(GR[i] * 0.4, GR[i], gd));
+        f += GC[i] * tint * disc * 0.028;
+    }
+    /* a faint ring at the screen centre */
+    float halo = length((uv - 0.5 + axis * 0.15) * asp);
+    f += vec3(0.55, 0.75, 1.0) * exp(-sq((halo - 0.42) * 28.0)) * 0.012;
+    return f * power;
+    #endif
+}
 
 void main() {
     Scene s = getScene();
@@ -127,6 +176,8 @@ void main() {
         color *= mix(1.0, smoothstep(1.15, 0.25, v), 0.55);
     }
     #endif
+
+    if (!ui) color += lensFlare(uv, s);
 
     color = tonemap(color, s.telegraphSafe);
     if (!ui) color = grade(color, s);

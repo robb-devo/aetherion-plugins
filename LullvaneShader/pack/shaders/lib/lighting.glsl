@@ -31,6 +31,10 @@ vec3 blockLight(vec2 lm, vec3 playerPos, vec3 nW, Scene s) {
             light += hue * lmBlockCurve(saturate(extra * 1.15)) * 1.25;
         }
     #endif
+    /* under the open sky by day the sun outshines every lamp (vanilla lets the sky light level win): lamps tint
+       their surroundings at dusk, at night and indoors, not the sunny square around them */
+    float daySky = lmSkyCurve(lm.y) * dayFactor() * (1.0 - 0.5 * rainStrength);
+    light *= mix(1.0, 0.25, daySky);
     return light * BLOCK_LIGHT_POWER * CL_STRENGTH * mix(1.0, 1.15, nightFactor());
 }
 

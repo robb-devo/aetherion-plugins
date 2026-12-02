@@ -87,6 +87,7 @@ uniform vec3  aeSkyTint;
 uniform float aePerf;         // 0.5 = dense district, volumetrics are cheaper here
 uniform float aeRainSim;      // shader-side grove weather
 uniform float aeSnowSim;
+uniform float aeRainbow;      // 1 shortly after real rain, fades over a few minutes
 uniform float aeTimeFrozen;   // 1 = server froze this player's clock (boss skies, mines, exile)
 uniform float aeLookCode;     // optional server look code (worldDay 900000+8k), -1 = none
 uniform float aeExileVeil;    // exile: thick veil at sea, clearing at the shore

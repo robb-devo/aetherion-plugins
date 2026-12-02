@@ -329,6 +329,8 @@ def emit():
     A("uniform.float.aePerf = " + sm("p_perf"))
     A("uniform.float.aeRainSim = smooth(ae_wRain, 60, 60)")
     A("uniform.float.aeSnowSim = smooth(ae_wSnow, 60, 60)")
+    # after real rain (world or grove weather) a rainbow may show: builds while it rains, fades over minutes after
+    A("uniform.float.aeRainbow = smooth(if(max(rainStrength, ae_wRain) > 0.5, 1.0, 0.0), 25, 70)")
     # the server froze this player's clock (setPlayerTime(t, false)): boss stages, mines, exile
     A("variable.float.ae_tSm = smooth(worldTime * 1.0, 10, 10)")
     A("uniform.float.aeTimeFrozen = smooth(if(abs(worldTime * 1.0 - ae_tSm) < 3.0, 1.0, 0.0), 20, 5)")
