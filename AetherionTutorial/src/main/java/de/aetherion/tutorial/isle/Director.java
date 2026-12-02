@@ -683,7 +683,9 @@ public final class Director {
                     "Über die Brücke am Wasserfall, dann die Steintreppe hinab. Die Pfeile kennen den Weg.");
             case MINE -> Txt.t(p, "Pickaxe in hand. Grey stone anywhere in the pit, coal has black spots (north wall).",
                     "Spitzhacke in die Hand. Grauer Stein überall in der Grube, Kohle hat schwarze Flecken (Nordwand).");
-            case TRY_IRON -> s.a > 0
+            case TRY_IRON -> s.a > 1
+                    ? Txt.t(p, "Come over here, I'll tell you how that worked.", "Komm her, ich sag dir, warum das geklappt hat.")
+                    : s.a > 0
                     ? Txt.t(p, "Come over here, I'll tell you why it didn't break.", "Komm her, ich sag dir, warum es nicht gebrochen ist.")
                     : Txt.t(p, "The brown-spotted stone on the west wall. Just hit it once.",
                     "Der Stein mit den braunen Flecken an der Westwand. Schlag einfach einmal drauf.");
@@ -976,7 +978,7 @@ public final class Director {
         PetAccess pets = AetherServices.pets();
         switch (key) {
             case "bell" -> onBell(p);
-            case "iron" -> onIron(p);
+            case "iron" -> onIron(p, false);
             case "boosters", "booster" -> {
                 if (!hasBooster(p)) {
                     giveFirstBooster(p);
@@ -1396,15 +1398,27 @@ public final class Director {
                             "Der Stein mit den braunen Flecken an der Westwand. Versuch es.")), List.of());
                     return;
                 }
+                boolean bit = s.a > 1;
                 topUp(p, Material.COBBLESTONE, COBBLE_FOR_ARMOUR);
                 enter(p, s, Step.TALK_ANSEL);
+                // 2026-12-02 (Robb: no wall at the iron, "man soll ja auch auf dem Tutorial auf der Island ein bisschen
+                // rumexperimentieren können"): the real numbers (the first pickaxe has 10), and the island's own way
+                // to iron: eight coal make the Mining Pickaxe (14) for the copper seam under the crane, and the copper's
+                // Mining Chestplate (+10) on top of it is 24
                 say(p, Cast.GRETT, List.of(
-                        Txt.t(p, "Too hard, eh? Every ore needs Mining Power.",
-                                "Zu hart, was? Jedes Erz braucht Mining Power."),
-                        Txt.t(p, "Coal needs 8, iron needs 24. Your pickaxe has 14. It is written on the pickaxe itself.",
-                                "Kohle braucht 8, Eisen 24. Deine Spitzhacke hat 14. Das steht auf der Spitzhacke selbst."),
-                        Txt.t(p, "A better pickaxe has more. The Recipe Book shows how each pickaxe is built from the one before. Try whatever you like.",
-                                "Eine bessere Spitzhacke hat mehr. Das Rezeptbuch zeigt, wie jede Spitzhacke aus der vorigen gebaut wird. Probier aus, was du willst."),
+                        bit
+                                ? Txt.t(p, "It gave way? Then you've worked it out already: every ore needs Mining Power.",
+                                "Es hat nachgegeben? Dann hast du's schon raus: Jedes Erz braucht Abbaukraft.")
+                                : Txt.t(p, "Too hard, eh? Every ore needs Mining Power.",
+                                "Zu hart, was? Jedes Erz braucht Abbaukraft."),
+                        Txt.t(p, "Coal needs 8, copper 14, iron 24. Your first pickaxe has 10. It is written on the pickaxe itself.",
+                                "Kohle braucht 8, Kupfer 14, Eisen 24. Deine erste Spitzhacke hat 10. Das steht auf der Spitzhacke selbst."),
+                        Txt.t(p, "Mining Power adds up: the pickaxe and every piece of Mining Armour. Eight coal round your pickaxe make a Mining Pickaxe with 14. That takes copper.",
+                                "Abbaukraft zählt zusammen: die Spitzhacke und jedes Teil Bergbau-Rüstung. Acht Kohle um deine Spitzhacke ergeben eine Bergbau-Spitzhacke mit 14. Die schafft Kupfer."),
+                        Txt.t(p, "The orange-green stone on the north wall, under the crane, is copper. Copper makes Mining Armour, and with the chestplate on you have 24: iron.",
+                                "Der orange-grüne Stein an der Nordwand, unterm Kran, ist Kupfer. Aus Kupfer wird Bergbau-Rüstung, und mit der Brustplatte hast du 24: Eisen."),
+                        Txt.t(p, "The Recipe Book shows every shape. Try whatever you like, the pit grows back.",
+                                "Das Rezeptbuch zeigt jede Form. Probier aus, was du willst, die Grube wächst nach."),
                         Txt.t(p, "I've filled your stone up to two dozen. Carry it to Ansel at the forge: he makes armour of it.",
                                 "Ich hab deinen Stein auf zwei Dutzend aufgefüllt. Bring ihn zu Ansel in die Schmiede: Der macht Rüstung daraus.")), List.of());
             }
@@ -2161,14 +2175,23 @@ public final class Director {
         return s != null && (s.free || s.step.ordinal() >= Step.HARVEST.ordinal());
     }
 
-    /** The player swung at iron ore (the first pickaxe is too weak for it: that is the lesson). */
-    void onIron(Player p) {
+    /**
+     * The player swung at iron ore. The first pickaxe is too weak for it: that is the lesson ({@code bites} false,
+     * {@code s.a} 1). Whoever already has the Mining Power (the Mining Pickaxe and copper armour, made on the island
+     * before this step) breaks it ({@code bites} true, {@code s.a} 2), and Grett says how that worked.
+     */
+    void onIron(Player p, boolean bites) {
         Session s = of(p);
         if (s == null || s.step != Step.TRY_IRON || s.a > 0) {
             return;
         }
-        s.a = 1;
+        s.a = bites ? 2 : 1;
         s.progress(now());
+        if (bites) {
+            react(p, Cast.GRETT, Txt.t(p, "Well, look at that! It gave way. Come here a moment.",
+                    "Na sieh mal an! Es hat nachgegeben. Komm mal kurz her."));
+            return;
+        }
         p.playSound(p.getLocation(), Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.4f, 0.7f);
         react(p, Cast.GRETT, Txt.t(p, "Ha! Didn't budge, did it? Come here, I'll tell you why.",
                 "Ha! Hat sich nicht gerührt, was? Komm her, ich sag dir, warum."));

@@ -162,7 +162,7 @@ final class BoosterGift implements Listener {
             case COAL, IRON, GOLD, DIAMOND -> Txt.t(player,
                     "§fMore of what the piece does §7(Damage on a sword, Defense on armour, Mining Power on a pickaxe). "
                             + "§8Coal < Iron < Gold < Diamond.",
-                    "§fMehr von dem, was das Teil kann §7(Schaden am Schwert, Verteidigung an Rüstung, Mining Power an der "
+                    "§fMehr von dem, was das Teil kann §7(Schaden am Schwert, Verteidigung an Rüstung, Abbaukraft an der "
                             + "Spitzhacke). §8Kohle < Eisen < Gold < Diamant.");
             case EMERALD -> Txt.t(player, "§fSpread: §7mining or chopping also breaks the blocks next to it.",
                     "§fSpread: §7Abbauen oder Hacken bricht auch die Blöcke daneben.");

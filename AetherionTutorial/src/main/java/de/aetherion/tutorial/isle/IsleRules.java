@@ -706,10 +706,12 @@ final class IsleRules implements Listener {
         }
         Material type = event.getBlock().getType();
         if (type == Material.IRON_ORE || type == Material.DEEPSLATE_IRON_ORE) {
+            // Items cancels the swing when the Mining Power is short; a swing it lets through will break the ore
+            boolean bites = !event.isCancelled();
             // a moment later, so Mining's own "too soft" line is read first
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
-                    isle.director().onIron(player);
+                    isle.director().onIron(player, bites);
                 }
             }, 12L);
         }
