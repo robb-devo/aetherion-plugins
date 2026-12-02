@@ -4,8 +4,12 @@
   "package": "com.lullvane.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BiomePrecipitationMixin",
     "ConnectScreenAccessor",
     "ConnectScreenMixin",
+    "FogRendererMixin",
+    "LevelRainMixin",
+    "LevelRendererSkyMixin",
     "LoadingOverlayMixin",
     "MinecraftMixin",
     "NativeImageInvoker",

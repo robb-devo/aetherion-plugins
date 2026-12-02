@@ -7,6 +7,7 @@ name: Lullvane Client
 #   commit message contains [dump]  -> also writes the Minecraft API dump the mixins are checked against, and the
 #                                      compile classpath, so the session can type-check locally
 #   commit message contains [shots] -> also runs the game and uploads screenshots
+#   commit message contains [sky]   -> only the sky walk-through: Lullvane's sky bodies, mist and snow under Complementary
 on:
   push:
     paths:
@@ -91,15 +92,17 @@ jobs:
           gradle exportCompileClasspath --console=plain -q
           du -sh build/compile-cp
       - name: Cache Minecraft for the screenshot run
-        if: contains(github.event.head_commit.message, '[shots]')
+        if: contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[sky]')
         uses: actions/cache@v4
         with:
           path: ~/.lvmc
           key: lvmc-1.21.1-${{ hashFiles('LullvaneClient/modpack/modrinth.index.json') }}
           restore-keys: lvmc-1.21.1-
       - name: Screenshots in the real game (modpack, virtual display)
-        if: contains(github.event.head_commit.message, '[shots]')
+        if: contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[sky]')
         timeout-minutes: 35
+        env:
+          LV_SHOTS_ONLY: ${{ contains(github.event.head_commit.message, '[sky]') && 'sky' || '' }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null

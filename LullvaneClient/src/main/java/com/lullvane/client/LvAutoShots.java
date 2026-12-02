@@ -51,6 +51,8 @@ public final class LvAutoShots {
     /** CI's software rendering would always be recommended Max FPS; the walk-through picks the recommendation instead. */
     private static final String RECOMMEND = System.getProperty("lullvane.autoshots.recommend", "");
     private static final String CONNECT_TO = System.getProperty("lullvane.autoshots.connect", "127.0.0.1:25599");
+    /** {@code sky}: only the sky walk-through (LvSky's bodies and LvWeather's mist and snow under Complementary). */
+    private static final String ONLY = System.getProperty("lullvane.autoshots.only", "");
 
     /**
      * {@code overlay}: the step may run while the loading screen is up (all others wait for it to end). {@code until}:
@@ -94,7 +96,9 @@ public final class LvAutoShots {
     private static boolean maxFpsChecked;
 
     static {
-        if (ON) {
+        if (ON && "sky".equals(ONLY)) {
+            skySteps();
+        } else if (ON) {
             // a fresh install starts with Minecraft's accessibility screen, then the welcome screen
             STEPS.add(new Step(60, mc -> shot(mc, "00_accessibility")));
             STEPS.add(new Step(1, mc -> mc.setScreen(new TitleScreen(true))));
@@ -206,6 +210,101 @@ public final class LvAutoShots {
     }
 
     private LvAutoShots() {
+    }
+
+    /**
+     * The sky under Complementary (Balanced, as a player's first start sets it up): each Lullvane body at night, the giant
+     * by day and at dusk, then the same view of the land clear, in mist and in snow. Fails if Complementary is not
+     * rendering or the bodies did not load.
+     */
+    private static void skySteps() {
+        STEPS.add(new Step(60, mc -> mc.setScreen(new TitleScreen(true))));
+        STEPS.add(new Step(80, mc -> {
+            if (!(mc.screen instanceof LvWelcomeScreen welcome)) {
+                throw new IllegalStateException("the first start shows "
+                    + (mc.screen == null ? "no screen" : mc.screen.getClass().getSimpleName()) + ", not the welcome screen");
+            }
+            welcome.finishWith(LvProfile.BALANCED);
+        }));
+        STEPS.add(new Step(60, LvAutoShots::createWorld));
+        STEPS.add(new Step(20, false, mc -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null,
+            6000, mc -> {
+                mc.options.hideGui = true;
+                mc.player.connection.sendCommand("gamerule doDaylightCycle false");
+                mc.player.connection.sendCommand("gamerule doWeatherCycle false");
+                mc.player.connection.sendCommand("weather clear");
+                mc.player.connection.sendCommand("time set 18000");
+                LullvaneClient.LOG.info("[autoshots] sky: in the world, shader {} ({}), quality {}, {} sky bodies", LvShaders.current(),
+                    LvShaders.currentPackName(), LvShaders.currentQuality(), com.lullvane.client.render.LvSky.count());
+            }));
+        STEPS.add(new Step(SETTLE, mc -> {
+            if (!LvShaders.packInUse()) {
+                fail("sky_shader", "Complementary is not rendering (Iris uses no pack)");
+            }
+            if (com.lullvane.client.render.LvSky.count() != 3) {
+                fail("sky_bodies", com.lullvane.client.render.LvSky.count() + " sky bodies loaded, not 3");
+            }
+            lookAtBody(mc, 2, 0f);
+        }));
+        STEPS.add(new Step(40, mc -> shot(mc, "sky_01_night_giant")));
+        STEPS.add(new Step(1, mc -> lookAtBody(mc, 1, 0f)));
+        STEPS.add(new Step(40, mc -> shot(mc, "sky_02_night_ember")));
+        STEPS.add(new Step(1, mc -> lookAtBody(mc, 0, 0f)));
+        STEPS.add(new Step(40, mc -> shot(mc, "sky_03_night_pale")));
+        STEPS.add(new Step(1, mc -> mc.player.connection.sendCommand("time set 6000")));
+        STEPS.add(new Step(100, mc -> lookAtBody(mc, 2, 0f)));
+        STEPS.add(new Step(40, mc -> shot(mc, "sky_04_day_giant")));
+        STEPS.add(new Step(1, mc -> mc.player.connection.sendCommand("time set 12600")));
+        STEPS.add(new Step(100, mc -> lookAtBody(mc, 2, 0f)));
+        STEPS.add(new Step(40, mc -> shot(mc, "sky_05_dusk_giant")));
+        // the land: clear, then Lullvane mist, then snow (the same view each time)
+        STEPS.add(new Step(1, mc -> {
+            mc.player.connection.sendCommand("time set 3000");
+            lookAtBody(mc, 2, 8f);
+        }));
+        STEPS.add(new Step(100, mc -> {
+            lookAtBody(mc, 2, 8f);
+            shot(mc, "sky_06_land_clear");
+        }));
+        STEPS.add(new Step(1, mc -> LvWeather.set(LvWeather.Kind.MIST, 1f, 2f)));
+        STEPS.add(new Step(200, mc -> {
+            LullvaneClient.LOG.info("[autoshots] sky: mist, rain level {}, biome counts as {}", mc.level.getRainLevel(1f), LvWeather.precipitation());
+            shot(mc, "sky_07_land_mist");
+        }));
+        STEPS.add(new Step(1, mc -> LvWeather.set(LvWeather.Kind.MIST, 0.5f, 1f)));
+        STEPS.add(new Step(160, mc -> shot(mc, "sky_08_land_mist_half")));
+        STEPS.add(new Step(1, mc -> LvWeather.set(LvWeather.Kind.SNOW, 1f, 1f)));
+        STEPS.add(new Step(220, mc -> shot(mc, "sky_09_land_snow")));
+        STEPS.add(new Step(1, mc -> {
+            LvWeather.set(LvWeather.Kind.MIST, 1f, 1f);
+            mc.player.connection.sendCommand("time set 18000");
+        }));
+        STEPS.add(new Step(220, mc -> shot(mc, "sky_10_night_mist")));
+        STEPS.add(new Step(40, mc -> {
+            LullvaneClient.LOG.info("[autoshots] done {} shots, {} failed steps", shots, failures);
+            mc.stop();
+        }));
+    }
+
+    /**
+     * Turns the camera toward sky body {@code i} (LvSky), {@code below} degrees lower (positive looks down toward the land
+     * under it).
+     */
+    private static void lookAtBody(Minecraft mc, int i, float below) {
+        float[] d = com.lullvane.client.render.LvSky.direction(i);
+        if (d == null || mc.player == null) {
+            throw new IllegalStateException("no sky body " + i);
+        }
+        float yaw = (float) Math.toDegrees(Math.atan2(-d[0], d[2]));
+        float pitch = (float) -Math.toDegrees(Math.asin(Math.max(-1f, Math.min(1f, d[1])))) + below;
+        if (below > 0f) {
+            pitch = below;
+        }
+        mc.player.setYRot(yaw);
+        mc.player.yRotO = yaw;
+        mc.player.setYHeadRot(yaw);
+        mc.player.setXRot(pitch);
+        mc.player.xRotO = pitch;
     }
 
     /** The recommended profile the walk-through asks for (-Dlullvane.autoshots.recommend), or null. */

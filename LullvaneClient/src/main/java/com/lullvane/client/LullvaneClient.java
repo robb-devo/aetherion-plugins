@@ -1,6 +1,7 @@
 package com.lullvane.client;
 
 import com.lullvane.client.render.LvPanorama;
+import com.lullvane.client.render.LvSky;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -24,6 +25,8 @@ public final class LullvaneClient implements ClientModInitializer {
         version = FabricLoader.getInstance().getModContainer(MOD_ID)
             .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
         LvConfig.get();
+        LvSky.init();
+        LvWeather.init();
         // decode the hub panorama now, so the loading screen can show it as early as possible (not when it is switched
         // off: ready() loads it later if it is switched on)
         if (LvConfig.get().hubPanorama) {
@@ -35,6 +38,7 @@ public final class LullvaneClient implements ClientModInitializer {
                 afterGameLoad();
             }
             LvServer.tick();
+            LvWeather.tick(mc);
             LvAutoShots.tick(mc);
         });
         LOG.info("Lullvane client {} ready", version);

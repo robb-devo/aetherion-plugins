@@ -1,0 +1,9 @@
+{
+  "_comment": "Lullvane sky bodies (LvSky). dir: where the body's centre is (x east, y up, z south) before the drift; radius: the body's angular radius in radians; extent: the texture's half-size in body radii (tools/sky/gen_sky_art.py); day/night: opacity. drift: turns around the zenith per Minecraft day. The served resource pack may replace this file and the textures.",
+  "drift": 0.15,
+  "bodies": [
+    { "texture": "lullvane:textures/sky/pale.png",  "dir": [-0.15, 0.62, 0.78],  "radius": 0.047, "extent": 1.40, "day": 0.45, "night": 1.0 },
+    { "texture": "lullvane:textures/sky/ember.png", "dir": [-0.62, 0.30, -0.45], "radius": 0.090, "extent": 1.40, "day": 0.45, "night": 1.0 },
+    { "texture": "lullvane:textures/sky/giant.png", "dir": [0.55, 0.55, -0.72],  "radius": 0.189, "extent": 2.30, "day": 0.45, "night": 1.0 }
+  ]
+}
