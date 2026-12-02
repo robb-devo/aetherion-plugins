@@ -168,7 +168,8 @@ public enum LvProfile {
      */
     public static LvProfile recommended() {
         if (recommended == null) {
-            recommended = guess(GlUtil.getRenderer());
+            LvProfile ci = LvAutoShots.recommendation();
+            recommended = ci != null ? ci : guess(GlUtil.getRenderer());
         }
         return recommended;
     }

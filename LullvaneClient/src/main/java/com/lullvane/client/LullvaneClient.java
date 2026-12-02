@@ -42,13 +42,16 @@ public final class LullvaneClient implements ClientModInitializer {
 
     /** Once per start, when the game has loaded (the CI walk-through runs it again for its modpack-update test). */
     public static void afterGameLoad() {
-        if (LvConfig.get().setupDone) {
-            // a modpack update may have brought a new Complementary
-            LvShaders.followUpdate();
-        } else {
-            // the welcome screen sets the shader up, but a launcher's quick play can skip it on the first start
-            LvShaders.firstStart(LvProfile.recommended().shader);
+        LvConfig c = LvConfig.get();
+        if (!c.complementarySetUp) {
+            // Lullvane has not set Complementary up yet. The welcome screen does that, but it comes with the title
+            // screen, which a launcher's quick play skips; and an install can lose Iris's settings. Complementary then
+            // starts as the welcome screen preselects it, or as the profile picked there.
+            LvProfile p = c.setupDone ? LvProfile.byId(c.profile) : LvProfile.recommended();
+            LvShaders.firstStart(p == null ? null : p.shader);
         }
+        // a modpack update may have brought a new Complementary (also for players who never saw the welcome screen)
+        LvShaders.followUpdate();
     }
 
     public static String version() {

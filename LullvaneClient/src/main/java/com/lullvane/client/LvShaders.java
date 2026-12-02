@@ -279,10 +279,10 @@ public final class LvShaders {
     }
 
     /**
-     * Once per start after the game has loaded, once the welcome screen is done. When a modpack update brought a new
-     * Complementary, the old file is gone but Iris still names it and renders without a shader: this switches Iris to
-     * the installed Complementary, and the player's settings move along ({@link #prepareOptions}). With shaders off
-     * nothing happens; the settings move when Lullvane switches Complementary on.
+     * Once per start after the game has loaded. When a modpack update brought a new Complementary, the old file is gone
+     * but Iris still names it and renders without a shader: this switches Iris to the installed Complementary, and the
+     * player's settings move along ({@link #prepareOptions}). With shaders off nothing happens; the settings move when
+     * Lullvane switches Complementary on.
      */
     public static void followUpdate() {
         if (!irisLoaded() || !enabled()) {
@@ -301,16 +301,20 @@ public final class LvShaders {
     }
 
     /**
-     * Once per start after the game has loaded, until the welcome screen is done. The welcome screen comes with the
-     * title screen, which a launcher's quick play skips: on a fresh install (Iris names no pack yet) Complementary then
-     * starts in the quality the welcome screen preselects, with the start values. Null: shaders stay off.
+     * At the start, until Lullvane has set Complementary up ({@link LullvaneClient#afterGameLoad}): when Iris names no
+     * pack at all, Complementary starts in this quality with the start values. Values Complementary already has (a
+     * shaderpacks folder kept from another install) stay as they are. Null: shaders stay off.
      */
     public static void firstStart(@Nullable Quality quality) {
         if (!irisLoaded() || quality == null || currentPackName() != null) {
             return;
         }
-        LullvaneClient.LOG.info("First start: Complementary on in {} until the welcome screen is done", quality);
-        apply(Pack.COMPLEMENTARY, quality);
+        String file = packFile(Pack.COMPLEMENTARY);
+        if (file == null) {
+            return;
+        }
+        LullvaneClient.LOG.info("Iris has no shader pack yet: Complementary on ({})", quality);
+        apply(Pack.COMPLEMENTARY, Files.exists(optionsFile(file)) ? null : quality);
     }
 
     private static boolean isComplementary(@Nullable String file) {

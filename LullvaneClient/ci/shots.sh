@@ -59,10 +59,12 @@ export MESA_GLSL_VERSION_OVERRIDE=450
 export MESA_EXTENSION_OVERRIDE="-GL_NVX_gpu_memory_info -GL_ATI_meminfo"
 glxinfo -B > "$OUT/glxinfo.txt" 2>&1 || true
 
+# software rendering would always be recommended Max FPS (no shader); Performance lets the first start switch
+# Complementary on before the welcome screen, as on a player's graphics card
 START=$(date +%s)
 timeout 1500 portablemc --main-dir "$MAIN" --work-dir "$GAME" start "fabric:1.21.1:$LOADER" -u LvShots \
   --resolution 1920x1080 --jvm "$JAVA_HOME/bin/java" \
-  --jvm-args "-Xms1G -Xmx3G -Dlullvane.autoshots=true" > "$OUT/game-stdout.log" 2>&1
+  --jvm-args "-Xms1G -Xmx3G -Dlullvane.autoshots=true -Dlullvane.autoshots.recommend=performance" > "$OUT/game-stdout.log" 2>&1
 CODE=$?
 echo "game exited with $CODE after $(( $(date +%s) - START )) s" | tee "$OUT/exit.txt"
 

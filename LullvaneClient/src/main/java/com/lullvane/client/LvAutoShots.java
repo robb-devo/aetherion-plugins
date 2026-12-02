@@ -33,18 +33,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
- * Test helper for CI only (-Dlullvane.autoshots=true): walks through the Lullvane screens in a real client and saves a
- * screenshot of each into screenshots/, then opens a singleplayer world and switches through the graphics profiles
+ * Test helper for CI only (-Dlullvane.autoshots=true): checks the start code (a Max FPS PC keeps shaders off, the
+ * recommended profile switches Complementary on before the welcome screen, a pack the player picked stays), walks
+ * through the Lullvane screens in a real client and saves a screenshot of each into screenshots/, then opens a
+ * singleplayer world and switches through the graphics profiles
  * (checking that each one really runs Complementary in its quality with the network's look, or no shader), makes a
  * player's own changes in the shader settings, plays a modpack update that brings a new Complementary (the changes must
  * come along), then quits. Does nothing in normal play.
  */
 public final class LvAutoShots {
     private static final boolean ON = Boolean.getBoolean("lullvane.autoshots");
+    /** CI's software rendering would always be recommended Max FPS; the walk-through picks the recommendation instead. */
+    private static final String RECOMMEND = System.getProperty("lullvane.autoshots.recommend", "");
     private static final String CONNECT_TO = System.getProperty("lullvane.autoshots.connect", "127.0.0.1:25599");
 
     /**
@@ -71,6 +76,13 @@ public final class LvAutoShots {
     private static final Map<String, String> OWN = ownSettings();
     /** The Complementary version a pretend modpack update replaced. */
     private static final String GONE = "ComplementaryReimagined_r0.0.1.zip";
+    /** A pack a player picked in Iris's own menu (only its name matters here, it is never loaded). */
+    private static final String OTHER = "SomeOtherPack.zip";
+    /**
+     * An option that Complementary's quality levels set (Light: -1). The player turns it back to its default before the
+     * update; writing the quality again would undo that.
+     */
+    private static final String QUALITY_KEY = "ENTITY_SHADOW";
 
     private static final List<Step> STEPS = new ArrayList<>();
     private static int step = -1;
@@ -79,6 +91,7 @@ public final class LvAutoShots {
     private static int shots;
     private static int failures;
     private static int waited;
+    private static boolean maxFpsChecked;
 
     static {
         if (ON) {
@@ -86,6 +99,10 @@ public final class LvAutoShots {
             STEPS.add(new Step(60, mc -> shot(mc, "00_accessibility")));
             STEPS.add(new Step(1, mc -> mc.setScreen(new TitleScreen(true))));
             STEPS.add(new Step(80, mc -> shot(mc, "01_first_screen")));
+            // the start code already ran: with Performance recommended, Complementary is on in Light with the start values
+            STEPS.add(new Step(1, LvAutoShots::checkFirstStart));
+            // a pack the player picked stays; Complementary switched on in the Shaders tab before it was set up
+            STEPS.add(new Step(1, LvAutoShots::checkPickedPack));
             STEPS.add(new Step(1, mc -> {
                 // the first start finished as a player does it: Balanced picked, "Let's go". The modpack ships no shader
                 // settings, so this is what switches Complementary on with the network's start values.
@@ -191,6 +208,131 @@ public final class LvAutoShots {
     private LvAutoShots() {
     }
 
+    /** The recommended profile the walk-through asks for (-Dlullvane.autoshots.recommend), or null. */
+    @Nullable
+    static LvProfile recommendation() {
+        return ON ? LvProfile.byId(RECOMMEND) : null;
+    }
+
+    private static void checkFirstStart(Minecraft mc) {
+        LvShaders.invalidate();
+        LvProfile rec = LvProfile.recommended();
+        LvShaders.Quality quality = LvShaders.currentQuality();
+        LullvaneClient.LOG.info("[autoshots] first start, recommended {}: shader {} ({}), quality {}, set up {}", rec.id, LvShaders.current(),
+            LvShaders.currentPackName(), quality, LvConfig.get().complementarySetUp);
+        List<String> wrong = new ArrayList<>();
+        if (rec.shader == null) {
+            wrong.add("the walk-through needs a recommended profile with a shader (-Dlullvane.autoshots.recommend)");
+        } else {
+            if (LvShaders.current() != LvShaders.Pack.COMPLEMENTARY) {
+                wrong.add("Complementary should be on before the welcome screen is done, not " + LvShaders.current());
+            }
+            if (quality != rec.shader) {
+                wrong.add("quality should be " + rec.shader + ", not " + quality);
+            }
+            if (!LvConfig.get().complementarySetUp) {
+                wrong.add("Complementary should count as set up");
+            }
+            String file = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
+            if (file != null) {
+                Properties options = LvShaders.readOptions(file);
+                LvShaders.LOOK.forEach((k, v) -> {
+                    if (!v.equals(options.getProperty(k))) {
+                        wrong.add(k + " should be " + v + ", not " + options.getProperty(k));
+                    }
+                });
+            }
+        }
+        if (!wrong.isEmpty()) {
+            fail("first_start", String.join("; ", wrong));
+        }
+    }
+
+    /**
+     * While the game still loads, before the start code: a fresh install names no shader pack, and a PC recommended Max
+     * FPS (no shader) keeps it that way.
+     */
+    private static void checkMaxFpsStart() {
+        String before = LvShaders.currentPackName();
+        LvShaders.firstStart(LvProfile.MAX_FPS.shader);
+        LvShaders.invalidate();
+        String after = LvShaders.currentPackName();
+        LullvaneClient.LOG.info("[autoshots] fresh install: Iris names {}; after the start code for Max FPS {}", before, after);
+        if (before != null || after != null || LvConfig.get().complementarySetUp) {
+            fail("max_fps_start", "a fresh install should name no shader pack and keep it so for Max FPS, but Iris named " + before
+                + ", then " + after + " (set up " + LvConfig.get().complementarySetUp + ")");
+        }
+    }
+
+    /**
+     * A player who picked another pack in Iris's own menu before Lullvane ever set up Complementary: the start code leaves
+     * that pack alone. When they then switch Complementary on in Lullvane's Shaders tab, it starts with the network's
+     * start values in Balanced. Afterwards the state is the first start's again.
+     */
+    private static void checkPickedPack(Minecraft mc) {
+        String name = "picked_pack";
+        LvConfig c = LvConfig.get();
+        String file = LvShaders.packFile(LvShaders.Pack.COMPLEMENTARY);
+        if (file == null) {
+            throw new IllegalStateException("no Complementary installed");
+        }
+        Path options = LvShaders.optionsFile(file);
+        Path kept = options.resolveSibling(options.getFileName() + ".kept");
+        List<String> wrong = new ArrayList<>();
+        try {
+            if (Files.exists(options)) {
+                Files.move(options, kept, StandardCopyOption.REPLACE_EXISTING);
+            }
+            LvShaders.nameInIris(OTHER);
+            c.complementarySetUp = false;
+            LullvaneClient.afterGameLoad();
+            LvShaders.invalidate();
+            if (!OTHER.equals(LvShaders.currentPackName())) {
+                wrong.add("the start code replaced the pack the player picked (" + OTHER + ") with " + LvShaders.currentPackName());
+            }
+            if (Files.exists(options)) {
+                wrong.add("the start code wrote Complementary options although another pack was picked");
+            }
+            // what the Shaders tab's Complementary button does
+            LvShaders.apply(LvShaders.Pack.COMPLEMENTARY, null);
+            LvShaders.invalidate();
+            LvShaders.Quality quality = LvShaders.currentQuality();
+            LullvaneClient.LOG.info("[autoshots] another pack picked, then Complementary in the Shaders tab: shader {} ({}), quality {}, set up {}",
+                LvShaders.current(), LvShaders.currentPackName(), quality, c.complementarySetUp);
+            if (LvShaders.current() != LvShaders.Pack.COMPLEMENTARY) {
+                wrong.add("the Shaders tab should switch Complementary on, not " + LvShaders.current());
+            }
+            if (quality != LvShaders.Quality.BALANCED) {
+                wrong.add("a Complementary never set up should start in Balanced, not " + quality);
+            }
+            Properties set = LvShaders.readOptions(file);
+            LvShaders.LOOK.forEach((k, v) -> {
+                if (!v.equals(set.getProperty(k))) {
+                    wrong.add(k + " should be " + v + ", not " + set.getProperty(k));
+                }
+            });
+            if (!c.complementarySetUp) {
+                wrong.add("Complementary should count as set up");
+            }
+        } catch (IOException | ReflectiveOperationException e) {
+            throw new IllegalStateException("could not set up the picked pack", e);
+        } finally {
+            c.complementarySetUp = true;
+            try {
+                if (Files.exists(kept)) {
+                    Files.move(kept, options, StandardCopyOption.REPLACE_EXISTING);
+                }
+                LvShaders.nameInIris(file);
+            } catch (IOException | ReflectiveOperationException e) {
+                LullvaneClient.LOG.error("[autoshots] could not restore the first start's shader state", e);
+            }
+            LvShaders.invalidate();
+        }
+        if (!wrong.isEmpty()) {
+            fail(name, String.join("; ", wrong));
+        }
+    }
+
     /** Leaves "Connecting" the way its Cancel button does (the test server never answers). */
     private static void cancelConnecting(Minecraft mc) {
         if (!(mc.screen instanceof ConnectScreen screen)) {
@@ -260,7 +402,18 @@ public final class LvAutoShots {
         if (file == null) {
             throw new IllegalStateException("no Complementary installed");
         }
+        Properties before;
+        String light;
         try {
+            // the player also turned one of the quality options back to its default (Iris then keeps no line for it)
+            Properties own = LvShaders.readOptions(file);
+            light = own.getProperty(QUALITY_KEY);
+            if (light == null) {
+                throw new IllegalStateException(QUALITY_KEY + " should be set by Performance");
+            }
+            own.remove(QUALITY_KEY);
+            LvShaders.storeOptions(file, own);
+            before = LvShaders.readOptions(file);
             Files.move(LvShaders.optionsFile(file), LvShaders.optionsFile(GONE), StandardCopyOption.REPLACE_EXISTING);
             LvShaders.nameInIris(GONE);
             LvShaders.reloadIris();
@@ -273,11 +426,31 @@ public final class LvAutoShots {
                 + LvShaders.currentPackName() + ", rendering with a pack " + LvShaders.packInUse());
         }
         LullvaneClient.LOG.info("[autoshots] Iris names {}, which is not installed, and renders without a pack; the settings of {} are"
-            + " in its options file. Running the start code.", GONE, file);
+            + " in its options file. Running the start code as for a player who never finished the welcome screen.", GONE, file);
+        // quick play can keep a player from ever seeing the welcome screen; the update must be followed all the same
+        LvConfig.get().setupDone = false;
         LullvaneClient.afterGameLoad();
+        LvConfig.get().setupDone = true;
         if (Files.exists(LvShaders.optionsFile(GONE)) || !Files.exists(LvShaders.optionsFile(file))) {
             fail(name, "the options of " + GONE + " should have moved to " + file);
+        } else {
+            // moved as they were: no start values, no quality written over the player's own changes
+            Map<Object, Object> was = new TreeMap<>(before);
+            Map<Object, Object> now = new TreeMap<>(LvShaders.readOptions(file));
+            if (!was.equals(now)) {
+                fail(name, "the options should arrive exactly as they were: before " + was + ", after " + now);
+            }
         }
+        // Performance's value back, so the picture below checks the profile as before
+        try {
+            Properties p = LvShaders.readOptions(file);
+            p.setProperty(QUALITY_KEY, light);
+            LvShaders.storeOptions(file, p);
+            LvShaders.reloadIris();
+        } catch (IOException | ReflectiveOperationException e) {
+            throw new IllegalStateException("could not put " + QUALITY_KEY + " back", e);
+        }
+        LvShaders.invalidate();
     }
 
     /**
@@ -356,6 +529,10 @@ public final class LvAutoShots {
         if (step < 0) {
             // one picture of the loading screen of the start itself
             if (mc.getOverlay() != null && !mc.isGameLoadFinished()) {
+                if (!maxFpsChecked) {
+                    maxFpsChecked = true;
+                    checkMaxFpsStart();
+                }
                 if (++startupTicks == 30) {
                     shot(mc, "00_startup_loading");
                 }
@@ -364,6 +541,10 @@ public final class LvAutoShots {
             // start once the game has loaded and the first screen is up
             if (mc.getOverlay() != null || mc.screen == null || !mc.isGameLoadFinished()) {
                 return;
+            }
+            if (!maxFpsChecked) {
+                maxFpsChecked = true;
+                fail("max_fps_start", "never ran: the game had loaded before the walk-through's first tick");
             }
             step = 0;
             wait = STEPS.get(0).waitTicks;
