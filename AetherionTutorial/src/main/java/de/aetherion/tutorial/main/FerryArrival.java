@@ -25,6 +25,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -42,6 +43,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 
 /**
  * The mainland side of the ferry (2026-11-29, Robb: "the same boat you leave with, a smooth camera ride, so one gets
@@ -101,12 +103,22 @@ public final class FerryArrival implements Listener {
 
     /** The film, then {@code then} (straight away when the film cannot play). */
     public void play(Player player, Runnable then) {
+        play(player, () -> true, then);
+    }
+
+    /**
+     * The film, then {@code then}. The first white holds until {@code ready} says yes (the character still on its
+     * way in from the isle) or {@code main.ferry.arrival-wait-ticks} have passed. Straight to {@code then} when the
+     * film cannot play; a newcomer who was put down over the sea for it ({@link #openingShot}) lands on the capital
+     * spawn first.
+     */
+    public void play(Player player, BooleanSupplier ready, Runnable then) {
         if (player == null || !player.isOnline() || !enabled() || running.containsKey(player.getUniqueId())) {
             then.run();
             return;
         }
         try {
-            Run run = new Run(player, then);
+            Run run = new Run(player, ready, then);
             running.put(player.getUniqueId(), run);
             run.start();
         } catch (Throwable ex) {
@@ -115,8 +127,58 @@ public final class FerryArrival implements Listener {
             if (run != null) {
                 run.cleanup();
             }
+            try {
+                if (player.getGameMode() == GameMode.SPECTATOR) {
+                    player.setGameMode(run != null ? run.mode : GameMode.SURVIVAL);
+                }
+                player.teleport(capitalFeet(player.getWorld()));
+            } catch (Throwable ignored) {
+                // the welcome below still runs
+            }
             then.run();
         }
+    }
+
+    /**
+     * Where a graduate is put down when they join (2026-12-02, Robb: "man spawnt kurz auf der Capital, dann kommt die
+     * Cutscene, dann spawnt man erneut"): the film's first lens over the sea, so the first thing the client loads and
+     * shows is the white over the bay, never the capital square. The film starts on the join itself and keeps the
+     * player there inside the white; its end is the one and only landing on the capital spawn.
+     */
+    public Location openingShot(World fallback) {
+        World world = capitalWorld(fallback);
+        if (world == null) {
+            return null;
+        }
+        Location boat = new Location(world, cfg("lane-x", 310.0), cfg("sea-y", 60.0), cfg("from-z", -516.0));
+        return aimAt(world, followPos(boat), followLook(boat));
+    }
+
+    /** True while {@code player}'s arrival film runs (it owns where the player is). */
+    public boolean playing(Player player) {
+        Run run = player == null ? null : running.get(player.getUniqueId());
+        return run != null && !run.done;
+    }
+
+    /**
+     * While the film runs, nobody else moves the player: the Hub puts every joiner on their spawn one tick after the
+     * join, and that hop to the capital under the white is exactly the first landing Robb saw. The lens's own moves
+     * (onto the lens, or back to it) and the spectator's camera pass; the film's end puts the body down itself.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        Run run = running.get(event.getPlayer().getUniqueId());
+        if (run == null || run.done || run.cam == null || !run.cam.valid()
+                || event.getCause() == PlayerTeleportEvent.TeleportCause.SPECTATE) {
+            return;
+        }
+        Location to = event.getTo();
+        Location lens = run.cam.entity().getLocation();
+        if (to != null && to.getWorld() != null && to.getWorld().equals(lens.getWorld())
+                && to.distanceSquared(lens) <= 16.0 * 16.0) {
+            return;
+        }
+        event.setCancelled(true);
     }
 
     /** Leaving during the film: the body goes onto the capital spawn first, so the next join does not begin over the sea. */
@@ -143,6 +205,38 @@ public final class FerryArrival implements Listener {
         return plugin.getConfig().getInt("main.ferry." + key, fallback);
     }
 
+    /** The world of the Hub's capital spawn, else {@code fallback}. */
+    private static World capitalWorld(World fallback) {
+        try {
+            de.aetherion.core.api.HubAccess hub = de.aetherion.core.api.AetherServices.hub();
+            Location at = hub == null ? null : hub.location("capital");
+            if (at != null && at.getWorld() != null) {
+                return at.getWorld();
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // no Hub here
+        }
+        return fallback;
+    }
+
+    /** The first shot's lens: far enough off the cog's starboard quarter that the whole ship is in the picture. */
+    private static Vector followPos(Location boat) {
+        return new Vector(boat.getX() + 13.0, boat.getY() + 11.0, boat.getZ() - 27.0);
+    }
+
+    private static Vector followLook(Location boat) {
+        return new Vector(boat.getX() - 1.0, boat.getY() + 6.0, boat.getZ() + 18.0);
+    }
+
+    private static Location aimAt(World world, Vector pos, Vector look) {
+        Location at = pos.toLocation(world);
+        Vector dir = look.clone().subtract(pos);
+        if (dir.lengthSquared() > 1.0e-6) {
+            at.setDirection(dir);
+        }
+        return at;
+    }
+
     /** Where the film ends: the Hub's capital spawn (main.ferry.capital-* when the Hub has none in this world). */
     private Location capitalFeet(World world) {
         try {
@@ -164,9 +258,11 @@ public final class FerryArrival implements Listener {
 
     private final class Run implements Runnable {
         final Player player;
+        final BooleanSupplier ready;
         final Runnable then;
         final World world;
-        final GameMode mode;
+        /** The game mode the player gets back; follows the character arriving from the isle (it sets its own). */
+        GameMode mode;
         final double laneX = cfg("lane-x", 310.0);
         /*
          * 2026-11-30 (Robb: "lass das boot erstmal etwas weiter auf dem wasser sein ... aktuell is es teils noch kurz
@@ -208,8 +304,9 @@ public final class FerryArrival implements Listener {
         int capitalWait;
         boolean done;
 
-        Run(Player player, Runnable then) {
+        Run(Player player, BooleanSupplier ready, Runnable then) {
             this.player = player;
+            this.ready = ready;
             this.then = then;
             this.world = player.getWorld();
             this.mode = player.getGameMode() == GameMode.SPECTATOR ? GameMode.SURVIVAL : player.getGameMode();
@@ -273,6 +370,10 @@ public final class FerryArrival implements Listener {
                 finish(false);
                 return;
             }
+            if (player.getGameMode() != GameMode.SPECTATOR) {
+                // the character from the isle was applied under the white (it brings its own game mode)
+                mode = player.getGameMode();
+            }
             cam.hold();
             if (inCapital) {
                 capital();
@@ -282,6 +383,10 @@ public final class FerryArrival implements Listener {
                 // inside the mist until the lens is on the client and the bay with it (2026-11-30: before, only the
                 // lens's own chunk was waited for, and the harbour streamed in while the ship already sailed)
                 if (!cam.attached() && t < 40) {
+                    return;
+                }
+                if (!arrived() && t < cfgInt("arrival-wait-ticks", 400)) {
+                    // the film started on the join: the character is still on its way in from the isle
                     return;
                 }
                 if (ground == null) {
@@ -309,6 +414,14 @@ public final class FerryArrival implements Listener {
             cues(f);
             if (f >= boatTicks) {
                 toCapital();
+            }
+        }
+
+        boolean arrived() {
+            try {
+                return ready.getAsBoolean();
+            } catch (RuntimeException ex) {
+                return true;
             }
         }
 
@@ -343,8 +456,8 @@ public final class FerryArrival implements Listener {
             double p = ease(Math.min(1.0, f / (double) ticks));
             Location boat = ship(p, f);
             // far enough off her starboard quarter that the whole ship, sail and bell are in the picture
-            Vector follow = new Vector(boat.getX() + 13.0, boat.getY() + 11.0, boat.getZ() - 27.0);
-            Vector followLook = new Vector(boat.getX() - 1.0, boat.getY() + 6.0, boat.getZ() + 18.0);
+            Vector follow = followPos(boat);
+            Vector followLook = followLook(boat);
             // high behind her: the ship in the foreground, the bay, the moored ships and the town ahead
             Vector high = new Vector(laneX - 9.0, 84.0, boat.getZ() - 22.0);
             Vector highLook = harbour.toVector().add(new Vector(-6.0, 0.0, 10.0));
@@ -453,12 +566,7 @@ public final class FerryArrival implements Listener {
         }
 
         Location aim(Vector pos, Vector look) {
-            Location at = pos.toLocation(world);
-            Vector dir = look.clone().subtract(pos);
-            if (dir.lengthSquared() > 1.0e-6) {
-                at.setDirection(dir);
-            }
-            return at;
+            return aimAt(world, pos, look);
         }
 
         void ticket(int x0, int x1, int z0, int z1) {
