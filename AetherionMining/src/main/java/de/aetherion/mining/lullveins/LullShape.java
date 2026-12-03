@@ -22,8 +22,11 @@ public final class LullShape {
 
     // ── Frame ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /** Bumped whenever the generated blocks change, so an existing world is generated anew (1 = 1.0, 2 = the Stollen). */
-    public static final int VERSION = 2;
+    /**
+     * Bumped whenever the generated blocks change, so an existing world is generated anew (1 = 1.0, 2 = the Stollen,
+     * 3 = ore gathered into bigger veins).
+     */
+    public static final int VERSION = 3;
 
     /** Centre of the sphere and of the Heart. */
     public static final int CX = 0;
@@ -978,6 +981,17 @@ public final class LullShape {
 
     // ── Ore and light ──────────────────────────────────────────────────────────────────────────────────────────
 
+    /**
+     * How ore gathers into veins: the cluster noise's grain, the share of ore left between veins, how steeply it
+     * rises inside one, and the ceiling. Measured over the whole sphere against shape 2 (grain 4.5, 1.0 + 2.2 x):
+     * the same amount of ore (56,312 against 55,949 blocks), 63% of it in veins of four or more (before 36%), the
+     * average vein 3.0 blocks (before 1.9).
+     */
+    private static final double VEIN_SCALE = 6.0;
+    private static final double VEIN_BASE = 0.3;
+    private static final double VEIN_GAIN = 9.0;
+    private static final double VEIN_CAP = 3.4;
+
     /** Ore on exposed rock: richer in ravines and caves, prize ore only deep. Clustered by noise. */
     private static short ore(int x, int y, int z, Column c, short rock) {
         boolean heaven = y >= CY;
@@ -989,8 +1003,10 @@ public final class LullShape {
             return rock;
         }
         boolean deep = ly < c.surf - 1;
-        double cluster = Noise.n3(x / 4.5, y / 4.5, z / 4.5, heaven ? 51 : 52);
-        double boost = 1.0 + 2.2 * Math.max(0.0, cluster);
+        // Veins: ore gathers where the cluster noise runs high and thins out between (2026-12-03, Robb's playtest
+        // plan: "Adern etwas größer", a run should be more mining and less searching). Before, most ore stood alone.
+        double cluster = Noise.n3(x / VEIN_SCALE, y / VEIN_SCALE, z / VEIN_SCALE, heaven ? 51 : 52);
+        double boost = Math.min(VEIN_CAP, VEIN_BASE + VEIN_GAIN * Math.max(0.0, cluster));
         // Along the Stollen the walls stay rock with veins in them, not a wall of ore.
         if (c.mine != null && LullMines.lines(ly, c.mine)) {
             boost *= 0.5;

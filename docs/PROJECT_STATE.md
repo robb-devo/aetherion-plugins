@@ -2514,3 +2514,32 @@ forge house as a building is not in this round (it needs a look at the isle map 
   forge. The Vein Siphon's old recipe (built from a Mining Pickaxe) is gone as well (PR #271, same deploy).
 - Open, noted for Robb: several Forge Marks still ask Compressed Diamond although the isle has no diamond ore.
 - Deploy: Items + Quests on the six MMO backends and Mining on mmo-t, mmo-r, mmo-c, mmo-m, together, on Robb's go.
+
+## Lullveins package 1: understand it, and what things are for (2026-12-04 night, cloud session, branch `claude/lullveins-understand`, NOT live)
+
+Robb and David stood on the Core Ring and did not know where to start (playtest 2026-12-03). Plan package 1 of 3.
+Items + Mining, compiled, German overlay check green, nothing tested in-game.
+
+- **Kalle says the loop once** (`LullCast#welcome`, flag `lull_intro` on the player): on the first arrival, three
+  sentences in his bubble (chat without bubbles): ore gives voices, six pillars, Ysolde rings the Heart, splinters go
+  to Gorm. Then one small note under the compass that points at the Journal. He repeats it on the chip "What do I do
+  down here?". Admin test: `/lullveins admin intro`. Whoever has rung the Heart before is not greeted.
+- **Lullveins page of the Journal** (`LullJournal`, `/lullveins journal`, listed under Atlas once the player has stood
+  in Lullveins: Mining sets `aetherionmining:lull_seen`, Items' `JournalMenu` reads it): the three steps with where the
+  player stands on each, the finds (n of 16, by half), what the ore is for, the ways around.
+- **One small line top right, only in Lullveins** (Items `hud/PlaceChip`, set by Mining's `LullChip` once a second):
+  splinters carried and finds n/16, on the chip under the place plate (the forage weather's chip). Cleared on leaving.
+  Any plugin may use `PlaceChip` for a place's two numbers; the forage weather wins where both would show.
+- **Every item says its use** (`LullItems`): the splinter and the modules lead with what they are for and where; the
+  drill names Gorm. The wording has a version (`lull_lang` = "en2"/"de2"), so items players already carry are rewritten
+  on join and stack with new ones. The first find explains what the sixteen are for. Checked: every ore drop in
+  Lullveins is something Gorm takes (debris pays netherite ingots directly), so nothing had to go.
+- **Gorm's forge is a book page** (`LullForge`, `ChromePage` theme FORGE): drill on top, head / motor / tank in one
+  row with what each does now, what the next stage brings (the head names the ore it opens) and the cost with what is
+  missing, module slots that list the modules in the bag, a how-it-works tile, the splinter count. Gorm works on the
+  drill wherever it sits in the bag (it had to be in the hand). An upgrade keeps the stored Resonance (it was reset).
+- **Bigger veins** (`LullShape#ore`, `VERSION` 3): the same amount of ore (56,312 against 55,949 blocks over the whole
+  sphere), 63% of it in veins of four or more (before 36%), the average vein 3.0 blocks (before 1.9). **The Lullveins
+  world is generated anew on the host's next start** (`rebuild-on-shape-change`), as with shape 2.
+- Not in this package: the drill's own texture. It needs a pack swap and comes with package 2 (look), which changes
+  the pack anyway (lift model).

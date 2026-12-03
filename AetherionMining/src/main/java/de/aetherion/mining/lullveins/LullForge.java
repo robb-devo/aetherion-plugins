@@ -1,5 +1,7 @@
 package de.aetherion.mining.lullveins;
 
+import de.aetherion.core.api.ChromePage;
+
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 
@@ -19,6 +21,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
@@ -60,13 +63,15 @@ final class LullForge implements Listener {
             new Cost(48, Material.NETHERITE_INGOT, 8, Material.EMERALD, 64),
     };
 
-    private static final int SLOT_DRILL = 13;
-    private static final int SLOT_HEAD = 29;
-    private static final int SLOT_MOTOR = 31;
-    private static final int SLOT_TANK = 33;
-    private static final int SLOT_MOD1 = 39;
-    private static final int SLOT_MOD2 = 41;
-    private static final int SLOT_CLOSE = 49;
+    private static final int SLOT_DRILL = 4;
+    private static final int SLOT_HEAD = 20;
+    private static final int SLOT_MOTOR = 22;
+    private static final int SLOT_TANK = 24;
+    private static final int SLOT_MOD1 = 30;
+    private static final int SLOT_MOD2 = 32;
+    private static final int SLOT_HELP = 45;
+    private static final int SLOT_SPLINTERS = 49;
+    private static final int SLOT_CLOSE = 53;
 
     private final Lullveins lv;
     /** Last forge click per player: one double-click must not buy two stages. */
@@ -85,124 +90,272 @@ final class LullForge implements Listener {
         }
     }
 
+    private static String label(boolean german) {
+        return german ? "KERNSCHMIEDE" : "CORE FORGE";
+    }
+
+    /**
+     * The forge as a book page like the other menus of our own (2026-12-03, Robb's playtest plan): the drill on top,
+     * its three parts in one row with what each does now, what the next stage brings and what it costs, the two
+     * module slots under them, and along the bottom how the drill works, the splinters on the player and Close.
+     * Gorm works on the drill wherever it sits in the bag; it no longer has to be in the hand.
+     */
     void open(Player player) {
-        boolean de = LullText.de(player);
+        boolean german = LullText.de(player);
         Holder holder = new Holder();
-        Inventory inv = Bukkit.createInventory(holder, 54, LullText.c(de ? "§8Kernschmiede §7· Meister Gorm" : "§8Core Forge §7· Master Gorm"));
+        Inventory inv = Bukkit.createInventory(holder, 54, LullText.c(german ? "§8Kernschmiede" : "§8Core Forge"));
         holder.inventory = inv;
         draw(player, inv);
-        player.openInventory(inv);
+        ChromePage.open(player, inv, ChromePage.Theme.FORGE, label(german));
         player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, SoundCategory.PLAYERS, 0.6f, 0.8f);
     }
 
-    private void draw(Player player, Inventory inv) {
-        boolean de = LullText.de(player);
-        ItemStack pane = icon(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
-        ItemStack trim = icon(Material.PURPLE_STAINED_GLASS_PANE, " ", List.of());
-        for (int i = 0; i < inv.getSize(); i++) {
-            inv.setItem(i, i < 9 || i >= 45 ? trim : pane);
+    /** Where the player's drill sits: the hand first, else the first one in the bag; -1 without a drill. */
+    private int drillSlot(Player player) {
+        PlayerInventory bag = player.getInventory();
+        int hand = bag.getHeldItemSlot();
+        if (lv.items().isDrill(bag.getItem(hand))) {
+            return hand;
         }
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        LullItems.Drill d = lv.items().read(hand);
+        ItemStack[] contents = bag.getStorageContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (lv.items().isDrill(contents[i])) {
+                return i;
+            }
+        }
+        // The off hand (slot 40) is no storage slot, but a drill held there is still the player's one drill.
+        return lv.items().isDrill(bag.getItemInOffHand()) ? 40 : -1;
+    }
+
+    private void draw(Player player, Inventory inv) {
+        boolean german = LullText.de(player);
+        ItemStack pane = ChromePage.spacer();
+        for (int i = 0; i < inv.getSize(); i++) {
+            inv.setItem(i, pane);
+        }
+        int at = drillSlot(player);
+        ItemStack tool = at < 0 ? null : player.getInventory().getItem(at);
+        LullItems.Drill d = lv.items().read(tool);
         int splinters = LullItems.count(player, lv.items()::isSplinter);
-        inv.setItem(4, icon(Material.AMETHYST_SHARD, (de ? "§dLullsplitter: §f" : "§dLull Splinters: §f") + splinters,
-                List.of(de ? "§7Aus dem Finale eines Resonanzlaufs." : "§7From the finale of a Resonance Run.")));
-        inv.setItem(SLOT_CLOSE, icon(Material.BARRIER, de ? "§cSchließen" : "§cClose", List.of()));
+        inv.setItem(SLOT_SPLINTERS, icon(Material.AMETHYST_SHARD, (german ? "§dLullsplitter dabei: §f" : "§dLull Splinters on you: §f") + splinters,
+                german
+                        ? List.of("§7Bezahlen jedes Teil des Bohrers.", "",
+                        "§7Woher: §dYsolde §7läutet nach einem",
+                        "§7Resonanzlauf das Herz (" + range() + "),",
+                        "§7und jedes Fundstück in den Stollen.")
+                        : List.of("§7They pay for every part of the drill.", "",
+                        "§7From: §dYsolde §7rings the Heart after",
+                        "§7a Resonance Run (" + range() + "),",
+                        "§7and every find in the mines.")));
+        inv.setItem(SLOT_HELP, icon(Material.BOOK, german ? "§eSo funktioniert der Bohrer" : "§eHow the drill works", german
+                ? List.of("§7Ein Bohrer, der mit dir wächst. Er ist",
+                "§7ein Werkzeug wie deine Spitzhacke.",
+                "",
+                "§bKopf §7bestimmt, welches Erz bricht,",
+                "§7und wie viel herausfällt.",
+                "§bMotor §7macht das Abbauen schneller.",
+                "§bTank §7sammelt hier unten Resonanz.",
+                "§7Schleichen + Rechtsklick auf Erz:",
+                "§dAderstoß§7, die ganze Ader auf einmal.",
+                "§bModule §7fallen manchmal aus dem Herz",
+                "§7und geben dem Bohrer einen Kniff.")
+                : List.of("§7One drill that grows with you. It is",
+                "§7a tool like your pickaxe.",
+                "",
+                "§bHead §7decides which ore breaks, and",
+                "§7how much drops.",
+                "§bMotor §7makes mining faster.",
+                "§bTank §7gathers Resonance down here.",
+                "§7Sneak + right-click an ore:",
+                "§dVein Burst§7, the whole vein at once.",
+                "§bModules §7sometimes fall from the Heart",
+                "§7and give the drill a twist.")));
+        inv.setItem(SLOT_CLOSE, icon(Material.BARRIER, german ? "§cSchließen" : "§cClose", List.of()));
         if (d == null) {
-            boolean hasOne = false;
-            for (ItemStack item : player.getInventory().getStorageContents()) {
-                if (lv.items().isDrill(item)) {
-                    hasOne = true;
-                    break;
-                }
-            }
-            if (hasOne) {
-                inv.setItem(SLOT_DRILL, icon(Material.NETHERITE_PICKAXE, de ? "§bNimm deinen Lullbohrer in die Hand" : "§bHold your Lull Drill",
-                        List.of(de ? "§7Gorm arbeitet an dem Bohrer in deiner Hand." : "§7Gorm works on the drill in your hand.")));
-                return;
-            }
             List<String> lore = new ArrayList<>();
-            lore.add(de ? "§7Ein Bohrer, der mit dir wächst." : "§7One drill that grows with you.");
-            lore.add(de ? "§7Kopf I: §b110 §7Kraft, §6+20 §7Glück" : "§7Head I: §b110 §7power, §6+20 §7fortune");
+            lore.add(german ? "§7Ein Bohrer, der mit dir wächst." : "§7One drill that grows with you.");
+            lore.add((german ? "§7Kopf I: Kraft §b" : "§7Head I: power §b") + (int) LullItems.HEAD_POWER[1]
+                    + (german ? "§7, Glück §6+" : "§7, fortune §6+") + (int) LullItems.HEAD_FORTUNE[1]);
+            lore.add("§8" + opens(1, german));
             lore.add("");
-            costLines(player, HEAD[1], lore, de);
+            costLines(player, HEAD[1], lore, german);
             lore.add("");
-            lore.add(de ? "§eKlick: schmieden" : "§eClick: forge it");
-            inv.setItem(SLOT_DRILL, icon(Material.NETHERITE_PICKAXE, de ? "§b§lLullbohrer schmieden" : "§b§lForge a Lull Drill", lore));
+            lore.add(affords(player, HEAD[1]) ? (german ? "§eKlick: schmieden" : "§eClick: forge it")
+                    : (german ? "§cDir fehlt noch etwas." : "§cYou are missing something."));
+            ItemStack build = icon(Material.NETHERITE_PICKAXE, german ? "§b§lLullbohrer schmieden" : "§b§lForge a Lull Drill", lore);
+            if (affords(player, HEAD[1])) {
+                glint(build);
+            }
+            inv.setItem(SLOT_DRILL, build);
+            String need = german ? "§7Erst den Bohrer schmieden (oben)." : "§7Forge the drill first (above).";
+            inv.setItem(SLOT_HEAD, icon(Material.GRAY_DYE, german ? "§8Kopf" : "§8Head", List.of(
+                    german ? "§7Kraft und Glück." : "§7Power and fortune.", need)));
+            inv.setItem(SLOT_MOTOR, icon(Material.GRAY_DYE, "§8Motor", List.of(
+                    german ? "§7Abbau-Tempo." : "§7Break speed.", need)));
+            inv.setItem(SLOT_TANK, icon(Material.GRAY_DYE, "§8Tank", List.of(
+                    german ? "§7Resonanz und Aderstoß." : "§7Resonance and Vein Burst.", need)));
             return;
         }
-        inv.setItem(SLOT_DRILL, hand.clone());
-        inv.setItem(SLOT_HEAD, part(player, de ? "Kopf" : "Head", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, d.head(), 5, HEAD,
-                level -> (de ? "§7Kraft §b" : "§7Power §b") + (int) LullItems.HEAD_POWER[level] + (de ? " §7· Glück §6+" : " §7· Fortune §6+")
-                        + (int) LullItems.HEAD_FORTUNE[level]
-                        + (level == 3 ? (de ? " §7· 1. Modulplatz" : " §7· 1st module slot") : "")
-                        + (level == 5 ? (de ? " §7· 2. Modulplatz" : " §7· 2nd module slot") : "")));
-        inv.setItem(SLOT_MOTOR, part(player, "Motor", Material.PISTON, d.motor(), 4, MOTOR,
-                level -> (de ? "§7Abbau-Tempo §a+" : "§7Break speed §a+") + Math.round(LullItems.MOTOR_SPEED[level] * 100) + "%"));
-        inv.setItem(SLOT_TANK, part(player, "Tank", Material.RESPAWN_ANCHOR, d.tank(), 3, TANK,
-                level -> (de ? "§7Resonanz §d" : "§7Resonance §d") + LullItems.TANK_CAPACITY[level]
-                        + (de ? " §7· Aderstoß bis §f" : " §7· Vein Burst up to §f") + LullItems.TANK_BURST[level] + (de ? " §7Erze" : " §7ores")));
+        inv.setItem(SLOT_DRILL, tool.clone());
+        inv.setItem(SLOT_HEAD, part(player, german ? "Kopf" : "Head", german ? "Kraft und Glück" : "Power and fortune",
+                Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, d.head(), 5, HEAD,
+                level -> (german ? "Kraft §b" : "Power §b") + (int) LullItems.HEAD_POWER[level] + (german ? " §7· Glück §6+" : " §7· Fortune §6+")
+                        + (int) LullItems.HEAD_FORTUNE[level],
+                level -> opens(level, german)));
+        inv.setItem(SLOT_MOTOR, part(player, "Motor", german ? "Abbau-Tempo" : "Break speed", Material.PISTON, d.motor(), 4, MOTOR,
+                level -> (german ? "Abbau-Tempo §a+" : "Break speed §a+") + Math.round(LullItems.MOTOR_SPEED[level] * 100) + "%",
+                level -> null));
+        inv.setItem(SLOT_TANK, part(player, "Tank", german ? "Resonanz und Aderstoß" : "Resonance and Vein Burst",
+                Material.RESPAWN_ANCHOR, d.tank(), 3, TANK,
+                level -> (german ? "Resonanz §d" : "Resonance §d") + LullItems.TANK_CAPACITY[level],
+                level -> (german ? "Aderstoß nimmt bis zu " : "Vein Burst takes up to ") + LullItems.TANK_BURST[level]
+                        + (german ? " Erze" : " ores")));
         inv.setItem(SLOT_MOD1, moduleSlot(player, d, 1));
         inv.setItem(SLOT_MOD2, moduleSlot(player, d, 2));
     }
 
-    private ItemStack part(Player player, String name, Material material, int level, int max, Cost[] costs,
-                           java.util.function.IntFunction<String> effect) {
-        boolean de = LullText.de(player);
+    private String range() {
+        int min = Math.max(1, lv.cfg().getInt("run.splinters-min", 8));
+        int max = Math.max(min, lv.cfg().getInt("run.splinters-max", 12));
+        return min == max ? String.valueOf(min) : min + "–" + max;
+    }
+
+    /** What a head of this stage opens, in one line (the Mining Power gates of the Lullveins ore). */
+    private static String opens(int level, boolean german) {
+        return switch (level) {
+            case 1 -> german ? "Bricht Lapis, Diamant, Gold und Quarz." : "Breaks lapis, diamond, gold and quartz.";
+            case 2 -> german ? "Bricht jetzt auch Smaragd." : "Now breaks emerald too.";
+            case 3 -> german ? "Bricht Diamantblöcke · 1. Modulplatz." : "Breaks diamond blocks · 1st module slot.";
+            case 4 -> german ? "Bricht Netherit (Antiken Schrott)." : "Breaks netherite (ancient debris).";
+            default -> german ? "Bricht Netheritblöcke · 2. Modulplatz." : "Breaks netherite blocks · 2nd module slot.";
+        };
+    }
+
+    private static String pips(int level, int max) {
+        return "§b" + "▮".repeat(Math.max(0, level)) + "§8" + "▯".repeat(Math.max(0, max - level));
+    }
+
+    private ItemStack part(Player player, String name, String what, Material material, int level, int max, Cost[] costs,
+                           java.util.function.IntFunction<String> effect, java.util.function.IntFunction<String> extra) {
+        boolean german = LullText.de(player);
         List<String> lore = new ArrayList<>();
-        lore.add((de ? "§7Stufe: §f" : "§7Stage: §f") + (level > 0 ? LullItems.ROMAN[level] : "–") + "§8/" + LullItems.ROMAN[max]);
+        lore.add("§8" + what);
+        lore.add("");
         if (level > 0) {
-            lore.add(effect.apply(level));
+            lore.add((german ? "§fJetzt: §7" : "§fNow: §7") + effect.apply(level));
+            String more = extra.apply(level);
+            if (more != null) {
+                lore.add("§8" + more);
+            }
+        } else {
+            lore.add(german ? "§8Noch nicht eingebaut." : "§8Not fitted yet.");
         }
         lore.add("");
+        boolean can = false;
         if (level >= max) {
-            lore.add(de ? "§aFertig ausgebaut." : "§aFully built.");
+            lore.add(german ? "§a✔ Fertig ausgebaut." : "§a✔ Fully built.");
         } else {
-            lore.add((de ? "§7Nächste Stufe §f" : "§7Next stage §f") + LullItems.ROMAN[level + 1] + "§7:");
-            lore.add(effect.apply(level + 1));
+            lore.add((german ? "§fStufe " : "§fStage ") + LullItems.ROMAN[level + 1] + ": §7" + effect.apply(level + 1));
+            String more = extra.apply(level + 1);
+            if (more != null) {
+                lore.add("§8" + more);
+            }
             lore.add("");
-            costLines(player, costs[level + 1], lore, de);
+            costLines(player, costs[level + 1], lore, german);
             lore.add("");
-            lore.add(de ? "§eKlick: ausbauen" : "§eClick: upgrade");
+            can = affords(player, costs[level + 1]);
+            lore.add(can ? (german ? "§eKlick: ausbauen" : "§eClick: upgrade") : (german ? "§cDir fehlt noch etwas." : "§cYou are missing something."));
         }
-        return icon(material, "§b§l" + name + (level > 0 ? " " + LullItems.ROMAN[level] : ""), lore);
+        ItemStack item = icon(material, "§b§l" + name + (level > 0 ? " §f" + LullItems.ROMAN[level] : "") + "  " + pips(level, max), lore);
+        if (can) {
+            glint(item);
+        }
+        return item;
     }
 
     private ItemStack moduleSlot(Player player, LullItems.Drill d, int slot) {
-        boolean de = LullText.de(player);
+        boolean german = LullText.de(player);
         int unlock = slot == 1 ? 3 : 5;
         if (d.head() < unlock) {
-            return icon(Material.BLACK_STAINED_GLASS_PANE, de ? "§8Modulplatz " + slot + " (gesperrt)" : "§8Module slot " + slot + " (locked)",
-                    List.of(de ? "§7Öffnet mit Kopf " + LullItems.ROMAN[unlock] + "." : "§7Opens with Head " + LullItems.ROMAN[unlock] + "."));
+            return icon(Material.IRON_BARS, german ? "§8Modulplatz " + slot + " (gesperrt)" : "§8Module slot " + slot + " (locked)",
+                    List.of(german ? "§7Öffnet mit Kopf " + LullItems.ROMAN[unlock] + "." : "§7Opens with Head " + LullItems.ROMAN[unlock] + "."));
         }
         LullItems.Module m = LullItems.Module.byId(slot == 1 ? d.mod1() : d.mod2());
         if (m == null) {
             List<String> lore = new ArrayList<>();
-            lore.add(de ? "§7Module fallen manchmal aus dem Herz." : "§7Modules sometimes fall from the Heart.");
+            lore.add(german ? "§7Module fallen manchmal aus dem Herz," : "§7Modules sometimes fall from the Heart,");
+            lore.add(german ? "§7eins gibt es für alle 16 Fundstücke." : "§7and one is the prize for all 16 finds.");
             lore.add("");
-            lore.add(de ? "§eKlick: erstes Modul aus deinem Inventar einbauen" : "§eClick: fit the first module from your inventory");
-            return icon(Material.LIGHT_GRAY_STAINED_GLASS_PANE, de ? "§7Freier Modulplatz " + slot : "§7Empty module slot " + slot, lore);
+            List<String> carried = new ArrayList<>();
+            for (ItemStack item : player.getInventory().getStorageContents()) {
+                LullItems.Module have = lv.items().moduleOf(item);
+                if (have != null && !d.has(have)) {
+                    String line = have.color + "◆ " + have.name(german) + " §8· §7" + have.effect(german);
+                    if (!carried.contains(line)) {
+                        carried.add(line);
+                    }
+                }
+            }
+            if (carried.isEmpty()) {
+                lore.add(german ? "§8Du hast gerade kein passendes Modul dabei." : "§8You carry no module that fits right now.");
+            } else {
+                lore.add(german ? "§fIn deiner Tasche:" : "§fIn your bag:");
+                lore.addAll(carried);
+                lore.add("");
+                lore.add(german ? "§eKlick: das erste davon einbauen" : "§eClick: fit the first of them");
+            }
+            ItemStack empty = icon(Material.ITEM_FRAME, german ? "§7Freier Modulplatz " + slot : "§7Empty module slot " + slot, lore);
+            if (!carried.isEmpty()) {
+                glint(empty);
+            }
+            return empty;
         }
-        return icon(m.icon, m.color + "§l" + m.name(de), List.of("§a" + m.effect(de), "",
-                de ? "§eKlick: ausbauen (zurück ins Inventar)" : "§eClick: take it out (back to your inventory)"));
+        return icon(m.icon, m.color + "§l" + m.name(german), List.of(
+                (german ? "§8Modulplatz " : "§8Module slot ") + slot, "",
+                "§a" + m.effect(german), "",
+                german ? "§eKlick: ausbauen (zurück in die Tasche)" : "§eClick: take it out (back to your bag)"));
     }
 
-    private void costLines(Player player, Cost cost, List<String> lore, boolean de) {
-        lore.add(de ? "§7Kosten:" : "§7Cost:");
+    private void costLines(Player player, Cost cost, List<String> lore, boolean german) {
+        lore.add(german ? "§7Kosten:" : "§7Cost:");
         int splinters = LullItems.count(player, lv.items()::isSplinter);
-        lore.add(mark(splinters >= cost.splinters()) + "§d" + cost.splinters() + (de ? " Lullsplitter" : " Lull Splinters"));
+        lore.add(costLine(splinters, cost.splinters(), "§d", german ? "Lullsplitter" : "Lull Splinters", german));
+        if (cost.m1() != null) {
+            lore.add(costLine(LullItems.count(player, LullItems.plain(cost.m1())), cost.n1(), "§f", LullItems.pretty(cost.m1(), german), german));
+        }
+        if (cost.m2() != null) {
+            lore.add(costLine(LullItems.count(player, LullItems.plain(cost.m2())), cost.n2(), "§f", LullItems.pretty(cost.m2(), german), german));
+        }
+    }
+
+    /** "✔ 32 Diamond" when it is there, "✘ 32 Diamond (you have 12)" when it is not. */
+    private static String costLine(int have, int need, String color, String what, boolean german) {
+        if (have >= need) {
+            return "§a✔ " + color + need + " " + what;
+        }
+        return "§c✘ " + color + need + " " + what + " §8(" + (german ? "du hast " : "you have ") + have + ")";
+    }
+
+    /** What is still missing for {@code cost}, as "12 Lull Splinters, 20 Diamond". */
+    private String missing(Player player, Cost cost, boolean german) {
+        List<String> out = new ArrayList<>();
+        int splinters = LullItems.count(player, lv.items()::isSplinter);
+        if (splinters < cost.splinters()) {
+            out.add((cost.splinters() - splinters) + (german ? " Lullsplitter" : " Lull Splinters"));
+        }
         if (cost.m1() != null) {
             int have = LullItems.count(player, LullItems.plain(cost.m1()));
-            lore.add(mark(have >= cost.n1()) + "§f" + cost.n1() + " " + LullItems.pretty(cost.m1(), de));
+            if (have < cost.n1()) {
+                out.add((cost.n1() - have) + " " + LullItems.pretty(cost.m1(), german));
+            }
         }
         if (cost.m2() != null) {
             int have = LullItems.count(player, LullItems.plain(cost.m2()));
-            lore.add(mark(have >= cost.n2()) + "§f" + cost.n2() + " " + LullItems.pretty(cost.m2(), de));
+            if (have < cost.n2()) {
+                out.add((cost.n2() - have) + " " + LullItems.pretty(cost.m2(), german));
+            }
         }
-    }
-
-    private static String mark(boolean ok) {
-        return ok ? "§a✔ " : "§c✘ ";
+        return String.join(", ", out);
     }
 
     private boolean affords(Player player, Cost cost) {
@@ -246,25 +399,20 @@ final class LullForge implements Listener {
         if (before != null && now - before < 300L) {
             return;
         }
-        boolean de = LullText.de(player);
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        LullItems.Drill d = lv.items().read(hand);
+        boolean german = LullText.de(player);
+        int at = drillSlot(player);
+        LullItems.Drill d = at < 0 ? null : lv.items().read(player.getInventory().getItem(at));
         if (slot == SLOT_DRILL && d == null) {
-            for (ItemStack item : player.getInventory().getStorageContents()) {
-                if (lv.items().isDrill(item)) {
-                    return;
-                }
-            }
             if (!affords(player, HEAD[1])) {
-                deny(player);
+                deny(player, HEAD[1]);
                 return;
             }
             pay(player, HEAD[1]);
-            ItemStack drill = lv.items().newDrill(de);
+            ItemStack drill = lv.items().newDrill(german);
             Map<Integer, ItemStack> left = player.getInventory().addItem(drill);
             left.values().forEach(rest -> player.getWorld().dropItem(player.getLocation(), rest));
-            forged(player, de ? "§bDein Lullbohrer ist fertig." : "§bYour Lull Drill is ready.");
-            lv.cast().gormBark(player, de ? "Da. Halt ihn fest, er zieht nach links." : "There. Hold it tight, it pulls to the left.");
+            forged(player, german ? "§bDein Lullbohrer ist fertig." : "§bYour Lull Drill is ready.");
+            lv.cast().gormBark(player, german ? "Da. Halt ihn fest, er zieht nach links." : "There. Hold it tight, it pulls to the left.");
             redraw(player, event.getInventory());
             return;
         }
@@ -275,29 +423,29 @@ final class LullForge implements Listener {
         if (slot == SLOT_HEAD && d.head() < 5) {
             Cost cost = HEAD[d.head() + 1];
             if (!affords(player, cost)) {
-                deny(player);
+                deny(player, cost);
                 return;
             }
             pay(player, cost);
-            next = new LullItems.Drill(d.head() + 1, d.motor(), d.tank(), d.mod1(), d.mod2(), 0);
+            next = new LullItems.Drill(d.head() + 1, d.motor(), d.tank(), d.mod1(), d.mod2(), d.resonance());
         } else if (slot == SLOT_MOTOR && d.motor() < 4) {
             Cost cost = MOTOR[d.motor() + 1];
             if (!affords(player, cost)) {
-                deny(player);
+                deny(player, cost);
                 return;
             }
             pay(player, cost);
-            next = new LullItems.Drill(d.head(), d.motor() + 1, d.tank(), d.mod1(), d.mod2(), 0);
+            next = new LullItems.Drill(d.head(), d.motor() + 1, d.tank(), d.mod1(), d.mod2(), d.resonance());
         } else if (slot == SLOT_TANK && d.tank() < 3) {
             Cost cost = TANK[d.tank() + 1];
             if (!affords(player, cost)) {
-                deny(player);
+                deny(player, cost);
                 return;
             }
             pay(player, cost);
-            next = new LullItems.Drill(d.head(), d.motor(), d.tank() + 1, d.mod1(), d.mod2(), 0);
+            next = new LullItems.Drill(d.head(), d.motor(), d.tank() + 1, d.mod1(), d.mod2(), d.resonance());
         } else if ((slot == SLOT_MOD1 || slot == SLOT_MOD2) && d.slots() >= (slot == SLOT_MOD1 ? 1 : 2)) {
-            next = swapModule(player, d, slot == SLOT_MOD1 ? 1 : 2, de);
+            next = swapModule(player, d, slot == SLOT_MOD1 ? 1 : 2, german);
             if (next == null) {
                 return;
             }
@@ -305,22 +453,23 @@ final class LullForge implements Listener {
         if (next == null) {
             return;
         }
-        // The hand may have changed since the click began: write onto the item that is there now.
-        ItemStack inHand = player.getInventory().getItemInMainHand();
-        if (!lv.items().isDrill(inHand)) {
+        // Paying may have moved things: write onto the drill where it sits now.
+        int now2 = drillSlot(player);
+        ItemStack tool = now2 < 0 ? null : player.getInventory().getItem(now2);
+        if (!lv.items().isDrill(tool)) {
             return;
         }
-        lv.items().write(inHand, next, de);
-        player.getInventory().setItemInMainHand(inHand);
-        forged(player, de ? "§bGorm hämmert. §7Der Bohrer summt tiefer." : "§bGorm hammers. §7The drill hums lower.");
+        lv.items().write(tool, next, german);
+        player.getInventory().setItem(now2, tool);
+        forged(player, german ? "§bGorm hämmert. §7Der Bohrer summt tiefer." : "§bGorm hammers. §7The drill hums lower.");
         redraw(player, event.getInventory());
     }
 
-    private LullItems.Drill swapModule(Player player, LullItems.Drill d, int slot, boolean de) {
+    private LullItems.Drill swapModule(Player player, LullItems.Drill d, int slot, boolean german) {
         String current = slot == 1 ? d.mod1() : d.mod2();
         LullItems.Module fitted = LullItems.Module.byId(current);
         if (fitted != null) {
-            Map<Integer, ItemStack> left = player.getInventory().addItem(lv.items().module(fitted, de));
+            Map<Integer, ItemStack> left = player.getInventory().addItem(lv.items().module(fitted, german));
             left.values().forEach(rest -> player.getWorld().dropItem(player.getLocation(), rest));
             return slot == 1
                     ? new LullItems.Drill(d.head(), d.motor(), d.tank(), "", d.mod2(), 0)
@@ -342,7 +491,7 @@ final class LullForge implements Listener {
                     : new LullItems.Drill(d.head(), d.motor(), d.tank(), d.mod1(), m.id, 0);
         }
         LullText.say(player, "§7No module in your inventory (or it's already fitted).", "§7Kein Modul im Inventar (oder es steckt schon drin).");
-        deny(player);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.7f, 0.6f);
         return null;
     }
 
@@ -352,14 +501,22 @@ final class LullForge implements Listener {
         player.sendMessage(LullText.c(line));
     }
 
-    private void deny(Player player) {
+    /** Not enough: a low note, and Gorm's word on what is missing (the tile lists it too). */
+    private void deny(Player player, Cost cost) {
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.7f, 0.6f);
+        boolean german = LullText.de(player);
+        String missing = missing(player, cost, german);
+        if (!missing.isEmpty()) {
+            LullText.say(player, "§6Master Gorm §8» §7Not yet. Still missing: §f" + missing + "§7.",
+                    "§6Meister Gorm §8» §7Noch nicht. Es fehlen: §f" + missing + "§7.");
+        }
     }
 
     private void redraw(Player player, Inventory inv) {
         Bukkit.getScheduler().runTask(lv.plugin(), () -> {
             if (player.isOnline() && player.getOpenInventory().getTopInventory() == inv) {
                 draw(player, inv);
+                ChromePage.retitle(player, ChromePage.Theme.FORGE, label(LullText.de(player)));
             }
         });
     }
@@ -404,5 +561,11 @@ final class LullForge implements Listener {
         meta.addItemFlags(ItemFlag.values());
         item.setItemMeta(meta);
         return item;
+    }
+
+    private static void glint(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        meta.setEnchantmentGlintOverride(true);
+        item.setItemMeta(meta);
     }
 }

@@ -1,6 +1,8 @@
 package de.aetherion.mining.lullveins;
 
 import de.aetherion.core.api.AetherServices;
+import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudNotes;
 import de.aetherion.core.api.TalkAccess;
 import de.aetherion.core.npc.FancyBody;
 
@@ -113,6 +115,8 @@ final class LullCast implements Listener {
 
     private final Lullveins lv;
     private final NamespacedKey propKey;
+    /** Set once Kalle has told this player what to do down here. */
+    private final NamespacedKey introKey;
     private final Map<Npc, Boolean> badges = new HashMap<>();
     /** Prop groups by place ("ring", "heaven", "hell", "pillar0".."pillar5"), each respawned on its own. */
     private final Map<String, List<Entity>> groups = new HashMap<>();
@@ -129,6 +133,7 @@ final class LullCast implements Listener {
     LullCast(Lullveins lv) {
         this.lv = lv;
         this.propKey = new NamespacedKey(lv.plugin(), "lull_prop");
+        this.introKey = new NamespacedKey(lv.plugin(), "lull_intro");
     }
 
     // ── Upkeep ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -673,10 +678,59 @@ final class LullCast implements Listener {
 
     // ── Kalle: the lift ──────────────────────────────────────────────────────────────────────────────────────
 
+    /**
+     * What to do in Lullveins, in three sentences (2026-12-03, Robb and David stood on the Core Ring and did not know
+     * where to start): pillars, Heart, splinters to Gorm. Kalle says it on the first arrival, and again when asked;
+     * the same three steps are the Lullveins page of the Journal ({@link LullJournal}).
+     */
+    private static List<String> loop(boolean german, boolean first) {
+        return german
+                ? List.of((first ? "Neues Gesicht! " : "") + "Kurzfassung: Bau Erz ab. Die Stimmen daraus bringen die sechs Säulen zum Klingen, drei oben im Himmel, drei unten in der Hölle.",
+                "Singen alle sechs, läutet Ysolde das Herz, und es wirft Lullsplitter ab.",
+                "Die Splitter bringst du zu Meister Gorm. Er baut dir einen Bohrer und macht ihn Stück für Stück stärker. Fang bei Ysolde an, im Osten auf dem Ring.")
+                : List.of((first ? "New face! " : "") + "Short version: mine ore. The voices in it make the six pillars sing, three up in Heaven, three down in Hell.",
+                "When all six sing, Ysolde rings the Heart, and it sheds Lull Splinters.",
+                "Take the splinters to Master Gorm. He builds you one drill and makes it stronger piece by piece. Start with Ysolde, east on the ring.");
+    }
+
+    /** The first arrival: Kalle, who stands right behind the landing, says the loop once. */
+    void welcome(Player player) {
+        if (player.getPersistentDataContainer().has(introKey, PersistentDataType.BYTE)) {
+            return;
+        }
+        if (lv.run().done(player) > 0) {
+            // Rang the Heart before this lesson existed: they know.
+            player.getPersistentDataContainer().set(introKey, PersistentDataType.BYTE, (byte) 1);
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
+            if (player.isConnected() && lv.isLull(player.getWorld())
+                    && !player.getPersistentDataContainer().has(introKey, PersistentDataType.BYTE)) {
+                greet(player);
+            }
+        }, 70L);
+    }
+
+    /** Kalle's three sentences and the note that points at the Journal page (also the admin's "intro" test). */
+    void greet(Player player) {
+        player.getPersistentDataContainer().set(introKey, PersistentDataType.BYTE, (byte) 1);
+        boolean german = LullText.de(player);
+        sayAll(player, Npc.KALLE, loop(german, true));
+        try {
+            HudNotes.show(player, BarChrome.Icon.CRYSTAL, LullText.c("§dLullveins"), NamedTextColor.LIGHT_PURPLE,
+                    List.of(LullText.c(german ? "§7Steht auch im Journal:" : "§7It is in your Journal too:"),
+                            LullText.c("§fAtlas §8› §fLullveins")), 240);
+        } catch (RuntimeException | LinkageError ignored) {
+            // no note without the pack-drawn HUD: Kalle answers the question any time
+        }
+    }
+
     private Menu kalle(Player player) {
         boolean de = LullText.de(player);
         String opener = de ? "Kalle, Kurbel, Kette. In der Reihenfolge." : "Kalle, crank, chain. In that order.";
         List<Topic> topics = List.of(
+                new Topic("todo", "What do I do down here?", "Was mach ich hier unten?", NamedTextColor.YELLOW, true,
+                        loop(false, false), loop(true, false)),
                 new Topic("ride", "How do I ride?", "Wie fahr ich?", NamedTextColor.YELLOW, false,
                         List.of("Click a board at the rail: up to Heaven, down to Hell. The crank does the rest. And me."),
                         List.of("Tafel am Geländer anklicken: hoch zum Himmel, runter zur Hölle. Den Rest macht die Kurbel. Und ich.")),

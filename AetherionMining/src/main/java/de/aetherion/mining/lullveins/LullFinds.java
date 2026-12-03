@@ -355,6 +355,16 @@ final class LullFinds implements Listener {
         String where = heaven ? LullText.t(player, "Heaven", "Himmel") : LullText.t(player, "Hell", "Hölle");
         ActionBarLane.show(player, LullText.c((german ? "§dFundstück" : "§dFind") + " §8· §f" + district + "/8 §7" + where
                 + (each > 0 ? " §8· §d+" + each + (german ? " Lullsplitter" : " Lull Splinters") : "")), 80);
+        if (all == 1) {
+            // The first one says what finds are for; after that the line top right keeps count.
+            int bundle = Math.max(0, lv.cfg().getInt("finds.splinters-set", 12));
+            LullText.say(player,
+                    "§d✦ §7A find. There are §f16 §7in the mines, eight in Heaven and eight in Hell. Each gives Lull Splinters, all eight of one half §d"
+                            + bundle + " §7more, all sixteen a §fdrill module§7. The count is top right.",
+                    "§d✦ §7Ein Fundstück. In den Stollen liegen §f16§7, acht im Himmel und acht in der Hölle. Jedes gibt Lullsplitter, alle acht einer Hälfte §d"
+                            + bundle + " §7dazu, alle sechzehn ein §fBohrer-Modul§7. Der Zähler steht oben rechts.");
+        }
+        LullChip.show(lv, player);
 
         if (district == 8) {
             int bundle = Math.max(0, lv.cfg().getInt("finds.splinters-set", 12));
