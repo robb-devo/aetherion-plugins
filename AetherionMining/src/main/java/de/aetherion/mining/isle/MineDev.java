@@ -106,6 +106,7 @@ public final class MineDev {
             }
             case "prop" -> isle.props().placeHere(verb, player);
             case "landing" -> setLanding(player);
+            case "scene" -> isle.scenes().dev(player, verb, arg);
             case "lesson" -> {
                 if ("done".equals(verb)) {
                     isle.lesson().skip(player);

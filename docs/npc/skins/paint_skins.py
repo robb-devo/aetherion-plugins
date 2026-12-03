@@ -1199,6 +1199,34 @@ CAST = {
                         torso=dict(shirt="4a4a44", over="coat", over_color="3a4248", coat_tail=6, strap="2a2a26",
                                    necklace="5a5a54", pendant="6af0f0", coat_cuff="2e363a"),
                         legs=dict(pants="3a3a36", boots="22201c", boot_h=4, patch="4a4a44")),
+    # Mining Eldervale scenes (MineScenes): Kip the haulier on the ore line, the crew at the faces.
+    # Kip Rattlecart: ginger, freckled, brass hardhat with lamp, blue shirt, brown overalls, red neckerchief.
+    "mine_kip": dict(skin="light", eyes="blue", hair="c8642a", hair_style="messy", freckles=True, rosy=True,
+                     mouth="grin", soot=True,
+                     hat=dict(kind="hardhat", color="d8a030", rows=3, lamp=True),
+                     torso=dict(shirt="5a7a9a", sleeve="5a7a9a", sleeve_len=5, over="overalls", over_color="6a4e34",
+                                scarf="c83a2a", gloves="6a4a2e"),
+                     legs=dict(pants="6a4e34", boots="2a2016", boot_h=4, patch="7a5e44")),
+    # Bors Hammerlane: big and calm, black beard, steel-grey hardhat, rust shirt with rolled sleeves, dark vest.
+    "mine_bors": dict(skin="brown", eyes="dark", hair="1e1a18", hair_style="short", beard="full", beard_color="2a221c",
+                      mouth="flat", soot=True,
+                      hat=dict(kind="hardhat", color="8a8a84", rows=3, lamp=True),
+                      torso=dict(shirt="9a3e2a", sleeve="9a3e2a", sleeve_len=3, over="vest", over_color="3a3632",
+                                 gloves="4a3424", belt="2a1e14", belt_row=9, buckle="b8a060"),
+                      legs=dict(pants="3a3a44", boots="1e1a16", boot_h=4)),
+    # Edda Quickpick: blonde braid, red hardhat with lamp, sharp smirk, canvas shirt, leather vest, tally on a strap.
+    "mine_edda": dict(slim=True, skin="light", eyes="green", hair="d8b860", hair_style="braid", mouth="smirk",
+                      soot=True,
+                      hat=dict(kind="hardhat", color="c8442a", rows=3, lamp=True),
+                      torso=dict(shirt="d8cfb8", sleeve="d8cfb8", sleeve_len=7, over="vest", over_color="7a5634",
+                                 strap="3a2a1c", gloves="5a3e28", belt="2a1e14", belt_row=9),
+                      legs=dict(pants="4a4438", boots="2a2016", boot_h=4)),
+    # Jory, the apprentice: messy brown hair, a hardhat a size too big (pale), green shirt, patched overalls.
+    "mine_jory": dict(skin="warm", eyes="brown", hair="6a4a2a", hair_style="messy", fringe=2, rosy=True, mouth="grin",
+                      hat=dict(kind="hardhat", color="e0d8b8", rows=3),
+                      torso=dict(shirt="5a8a4a", sleeve="5a8a4a", sleeve_len=6, over="overalls", over_color="8a7a5a",
+                                 suspenders="5a4a34"),
+                      legs=dict(pants="8a7a5a", boots="3a2a1c", boot_h=3, patch="a08a62")),
     # Foreman Brann at Jawcamp: bone-white hardhat with lamp, rust vest, black beard.
     "jaw_brann": dict(skin="brown", eyes="dark", hair="2a1e14", hair_style="short", beard="full", beard_color="2a1e14",
                       frown=True, mouth="flat",
@@ -1377,7 +1405,7 @@ MODULE_OUT = {
     "origin_stargazer": _HUB, "bay_rower": _HUB, "bay_lighterman": _HUB,
     "mine_wick": _MINING, "mine_otto": _MINING, "mine_nan": _MINING, "mine_ilse": _MINING, "mine_brann": _MINING,
     "mine_hollis": _MINING, "jaw_brann": _MINING, "jaw_keeper": _MINING, "jaw_grafter": _MINING,
-    "veins_foreman": _MINING,
+    "veins_foreman": _MINING, "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
     "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,
     "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
     "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,
