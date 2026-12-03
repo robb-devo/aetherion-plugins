@@ -2314,6 +2314,23 @@ lesson), E3 (signature quests at 20) and E5 (the few new story lines), plus the 
 - **Not in this round**: the classic chest-desk entries at Ledger, a card line on Cinder's hook card without a
   spirit (V16 covers it), the Mining Isle ore thinning (own thread: no diamond or netherite there).
 
+## Strand 1 cross-check fixes (2026-12-03, PR #259, LIVE 17:11 CET)
+
+A code-reading cross-check of tutorial end, strand 1, Mining Isle, Lullveins and hub before the first friend playtest.
+Three fixes, all in AetherionQuests, merged as PR #259 (main `e68929f9`) and live on the six MMO backends since
+2026-12-03 17:11 CET (Quests jar `cac5629e`, was `2fada94f`; staging and backup `strand1fix-20261203-1701`, bundle
+branch `claude/strand1fix-deploy`, undo: `rollback.sh --all` there). Not tested in-game.
+
+- **Iron Combat Sword before the first boss** (`Strands.b3`): Cinder ties the hook at 3 silk + barb + 6 iron, which
+  finished B2 before the blade was made. B3 now leads to bones (16), iron (32) and the craft while the blade is open.
+- **Coal block step** (`Strands`, M1C): the Coal Booster recipe takes nine coal blocks; with 81 loose coal the arrow now
+  says "Coal blocks n/9 · Crafting" and opens the Journal's Crafting tile before the Recipe Book step.
+- **Vex's care pack once per player** (`VexDeathHintListener`, mark `vex_care_pack`): was once per 90 seconds.
+
+Open, not changed: later Borderlands Spirits are a 5 % drop per T1 kill (the first is the Warden's gift; a boss that is
+not killed stays at the altar and heals, only a restart removes it); Ilse's sell button sells every specimen including
+the one Wick says to keep; a few English-only lines at the rite altar.
+
 ## Lullveins 1.0: the mining endgame sphere (2026-12-03 night, cloud session, branch `claude/lullveins-v1`, NOT live)
 
 Robb's concept (cockpit "Lullveins"): a sphere split into Heaven (top) and Hell (bottom), a huge turning crystal in the
