@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Skill strand 1: Mining first, combat attached** (2026-12-03, not live yet; see its section at the end). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Skill strand 1: Mining first, combat attached** (2026-12-03, live since 02:30 CET; see its section at the end). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -2244,7 +2244,15 @@ jar extracts its own (its texts describe the hut, tent and boat). `--data` puts 
 Superseded by this round: "Werkhof" and the stage-0 ramp under "Private island as its own game", "no marked spots"
 in the tour of 2026-11-22, the sneak + scroll coach on the tool's action bar of 2026-11-25.
 
-## Skill strand 1: Mining first, combat attached (2026-12-03, cloud session, NOT live)
+## Skill strand 1: Mining first, combat attached (2026-12-03, cloud session, live since 02:30 CET)
+
+**Live** 2026-12-03 02:21-02:30 CET from main `b6cf1088` (PRs #247 + #248) on the six mmo backends, each jar only
+where that backend already loads it (mmo-r all eight; the hub untouched; no pack, world or config change): Core
+`e54575cd`, Items `ab7ddee6`, Quests `d14fb054`, Hub `58fa16c3` (mmo-r), Mining `9058a4ce`, Farming `46c4cff6`,
+Fishing `2fe25865`, Foraging `7da402dd`. Before: Core `105b0c2e`, Items `72fc1368`, Quests `dc9e12ac`, Hub `160162ae`,
+Mining `592c7be6`, Farming `5714eacf`, Fishing `b664b373`, Foraging `1faba540`. All six boots OK, no stack in this
+round's code. Rollback: `staging/strand1-20261203-0219/rollback.sh --server <alias> | --all` (scripts: branch
+`claude/strand1-deploy`, never merged).
 
 Design: `/mnt/project-files/audit/MMO-R_SKILL_STRAENGE.md` (owner) and `MMO-R_SKILL_STRAENGE_BAU.md` (builder; its
 "Vorrang" section on top overrides older text). Robb approved E2 (strand 1 fully, the other three up to their island
