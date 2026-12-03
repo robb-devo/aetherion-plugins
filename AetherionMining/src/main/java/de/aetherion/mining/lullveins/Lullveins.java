@@ -263,6 +263,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (finds != null) {
             finds.shutdown();
         }
+        LullLabels.clear();
         if (drill != null) {
             drill.shutdown();
         }
@@ -425,6 +426,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         lift.tick();
         cast.tick();
         finds.tick();
+        if (ticks % 20 == 0) {
+            LullLabels.sweep(plugin);
+        }
         if (ticks % 5 == 0) {
             int after = Math.max(4, cfg.getInt("safety.slow-fall-after", 12));
             for (Player player : world.getPlayers()) {
@@ -513,7 +517,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             player.playSound(to, Sound.BLOCK_BEACON_AMBIENT, SoundCategory.AMBIENT, 1.0f, 0.6f);
             player.playSound(to, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, 1.2f, 0.55f);
             if (run.done(player) == 0 && !run.active(player)) {
-                LullText.say(player, "§7Ysolde waits at the §dHeart's console §7(east on the Kernring). Master Gorm's forge is south, Kalle's lift right behind you.",
+                LullText.say(player, "§7Ysolde waits at the §dHeart's console §7(east on the Core Ring). Master Gorm's forge is south, Kalle's lift right behind you.",
                         "§7Ysolde wartet am §dHerz-Pult §7(Osten auf dem Kernring). Meister Gorms Schmiede liegt im Süden, Kalles Aufzug direkt hinter dir.");
             }
         });
@@ -562,9 +566,27 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
     }
 
+    /** A Lullveins item on the ground reads in the language of whoever picks it up. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onPickup(org.bukkit.event.entity.EntityPickupItemEvent event) {
+        if (items == null || !(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        org.bukkit.inventory.ItemStack fresh = items.inLanguage(event.getItem().getItemStack(), LullText.de(player));
+        if (fresh != null) {
+            event.getItem().setItemStack(fresh);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        // a little after the character has arrived: what they carry reads in their language
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline() && items != null) {
+                items.speak(player);
+            }
+        }, 60L);
         if (world == null || !isLull(player.getWorld())) {
             return;
         }
@@ -600,6 +622,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             run.left(player);
         } else if (isLull(player.getWorld())) {
             run.hud(player);
+            if (items != null) {
+                items.speak(player);
+            }
         }
     }
 
@@ -739,7 +764,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                     return;
                 }
                 target.getInventory().addItem(items.newDrill(LullText.de(target)));
-                sender.sendMessage("§7Gave a Lullbohrer I to §f" + target.getName() + "§7.");
+                sender.sendMessage("§7Gave a Lull Drill I to §f" + target.getName() + "§7.");
             }
             case "splinters" -> {
                 if (player == null) {

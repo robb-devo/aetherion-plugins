@@ -81,6 +81,9 @@ public final class InventoryDrops {
                 dropOwned(player, left, at);
             }
         }
+        if (kept < amount) {
+            FullBagNote.full(player);
+        }
         if (kept > 0) {
             QuestProgressHook.noteCollected(player, type, kept);
             if (plugin != null && plugin.recipeUnlocks() != null) {

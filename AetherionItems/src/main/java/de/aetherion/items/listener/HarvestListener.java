@@ -224,7 +224,7 @@ public class HarvestListener implements Listener {
             if (de.aetherion.items.mining.OreTrollListener.canSpawnFrom(material, block.getLocation())) {
                 var items = de.aetherion.items.AetherionItems.getInstance();
                 if (items != null && items.getOreTrollListener() != null) {
-                    items.getOreTrollListener().maybeSpawn(player, block.getLocation());
+                    items.getOreTrollListener().maybeSpawn(player, block.getLocation(), true);
                 }
             }
         } finally {

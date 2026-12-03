@@ -231,51 +231,57 @@ final class LullFinds implements Listener {
             int top = heaven ? LullShape.HEAVEN_TOP : LullShape.HELL_TOP;
             for (int g = 0; g < gates.length; g++) {
                 Location at = new Location(world, gates[g][0], top + gates[g][1], gates[g][2]);
-                sign(world, (heaven ? "h" : "l") + "gate" + g, at, "§6§lStollen\n§7Mine", 0.5f);
+                sign(world, (heaven ? "h" : "l") + "gate" + g, at, "§6§lMine", "§6§lStollen", 0.5f);
             }
             for (int s = 0; s < shafts.length; s++) {
                 int[] sh = shafts[s];
                 // Over the ladder's top on the upper level, and at its foot on the lower one.
                 Location up = new Location(world, sh[0] + 0.5, top + LullMines.FLOOR[sh[2]] + 3.6, sh[1] + 0.5);
                 Location down = new Location(world, sh[0] + 0.5, top + LullMines.FLOOR[sh[3]] + 3.6, sh[1] + 0.5);
-                sign(world, (heaven ? "h" : "l") + "shaft" + s + "u", up, "§7▼ " + level(sh[3]), 0.3f);
-                sign(world, (heaven ? "h" : "l") + "shaft" + s + "d", down, "§7▲ " + level(sh[2]), 0.3f);
+                sign(world, (heaven ? "h" : "l") + "shaft" + s + "u", up, "§7▼ " + level(sh[3], false), "§7▼ " + level(sh[3], true), 0.3f);
+                sign(world, (heaven ? "h" : "l") + "shaft" + s + "d", down, "§7▲ " + level(sh[2], false), "§7▲ " + level(sh[2], true), 0.3f);
             }
         }
     }
 
-    private static String level(int level) {
+    private static String level(int level, boolean german) {
         return switch (level) {
-            case 0 -> "§fObere Sohle §8· §7Upper Level";
-            case 1 -> "§fHallensohle §8· §7Hall Level";
-            default -> "§fTiefe Sohle §8· §7Deep Level";
+            case 0 -> german ? "§fObere Sohle" : "§fUpper Level";
+            case 1 -> german ? "§fHallensohle" : "§fHall Level";
+            default -> german ? "§fTiefe Sohle" : "§fDeep Level";
         };
     }
 
-    private void sign(World world, String id, Location at, String text, float range) {
-        TextDisplay live = signs.get(id);
+    /** A sign in both languages (one copy each, see {@link LullLabels}), up while somebody is near. */
+    private void sign(World world, String id, Location at, String en, String de, float range) {
         boolean near = world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) && anyone(world, at, 48.0);
-        if (!near) {
-            if (live != null) {
-                live.remove();
-                signs.remove(id);
+        for (boolean german : new boolean[]{false, true}) {
+            String key = german ? id + "#de" : id;
+            TextDisplay live = signs.get(key);
+            if (!near) {
+                if (live != null) {
+                    live.remove();
+                    signs.remove(key);
+                }
+                continue;
             }
-            return;
+            if (live != null && live.isValid()) {
+                continue;
+            }
+            TextDisplay label = world.spawn(at, TextDisplay.class, t -> {
+                mark(t, "sign");
+                t.setVisibleByDefault(false);
+                t.text(LullText.c(german ? de : en));
+                t.setBillboard(Display.Billboard.CENTER);
+                t.setAlignment(TextDisplay.TextAlignment.CENTER);
+                t.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                t.setShadowed(true);
+                t.setSeeThrough(false);
+                t.setViewRange(range);
+            });
+            LullLabels.add(lv.plugin(), label, german);
+            signs.put(key, label);
         }
-        if (live != null && live.isValid()) {
-            return;
-        }
-        TextDisplay label = world.spawn(at, TextDisplay.class, t -> {
-            mark(t, "sign");
-            t.text(LullText.c(text));
-            t.setBillboard(Display.Billboard.CENTER);
-            t.setAlignment(TextDisplay.TextAlignment.CENTER);
-            t.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-            t.setShadowed(true);
-            t.setSeeThrough(false);
-            t.setViewRange(range);
-        });
-        signs.put(id, label);
     }
 
     void shutdown() {
@@ -347,7 +353,7 @@ final class LullFinds implements Listener {
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 0.9f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.2f);
         String where = heaven ? LullText.t(player, "Heaven", "Himmel") : LullText.t(player, "Hell", "Hölle");
-        ActionBarLane.show(player, LullText.c("§dFundstück §8· §f" + district + "/8 §7" + where
+        ActionBarLane.show(player, LullText.c((german ? "§dFundstück" : "§dFind") + " §8· §f" + district + "/8 §7" + where
                 + (each > 0 ? " §8· §d+" + each + (german ? " Lullsplitter" : " Lull Splinters") : "")), 80);
 
         if (district == 8) {
@@ -358,12 +364,12 @@ final class LullFinds implements Listener {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.6f, 1.3f);
             player.sendMessage(LullText.c(heaven
                     ? LullText.t(player,
-                    "§e[Kurbel-Kalle] §fAll eight up there? Then you know more about my old crew than anyone alive. Mira would have liked you."
+                    "§e[Crank Kalle] §fAll eight up there? Then you know more about my old crew than anyone alive. Mira would have liked you."
                             + (bundle > 0 ? " §d+" + bundle + " Lull Splinters" : ""),
                     "§e[Kurbel-Kalle] §fAlle acht da oben? Dann weißt du mehr über meine alte Truppe als sonst wer. Mira hätte dich gemocht."
                             + (bundle > 0 ? " §d+" + bundle + " Lullsplitter" : ""))
                     : LullText.t(player,
-                    "§e[Kurbel-Kalle] §fAnd all eight down below too. Jost always said the deep ones keep the best stories."
+                    "§e[Crank Kalle] §fAnd all eight down below too. Jost always said the deep ones keep the best stories."
                             + (bundle > 0 ? " §d+" + bundle + " Lull Splinters" : ""),
                     "§e[Kurbel-Kalle] §fUnd unten auch alle acht. Jost hat immer gesagt, die Tiefe hat die besten Geschichten."
                             + (bundle > 0 ? " §d+" + bundle + " Lullsplitter" : ""))));
@@ -373,7 +379,7 @@ final class LullFinds implements Listener {
             LullItems.Module module = modules[Math.floorMod(player.getUniqueId().hashCode(), modules.length)];
             give(player, lv.items().module(module, german));
             player.sendMessage(LullText.c(LullText.t(player,
-                    "§e[Kurbel-Kalle] §fSixteen. That's all of them. Here, this was Bolle's. He'd want it to keep working. §8· "
+                    "§e[Crank Kalle] §fSixteen. That's all of them. Here, this was Bolle's. He'd want it to keep working. §8· "
                             + module.color + "§l" + module.name(false),
                     "§e[Kurbel-Kalle] §fSechzehn. Das sind alle. Hier, das war von Bolle. Er würde wollen, dass es weiterarbeitet. §8· "
                             + module.color + "§l" + module.name(true))));

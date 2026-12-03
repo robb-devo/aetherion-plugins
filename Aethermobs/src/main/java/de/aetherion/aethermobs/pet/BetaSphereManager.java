@@ -489,12 +489,25 @@ public class BetaSphereManager implements Listener {
             if (there == null || there.getType().isAir()) {
                 // it was the last one of that stack: it lies in the same slot again
                 inventory.setItem(thrown.slot(), thrown.one().clone());
-            } else if (there.isSimilar(thrown.one()) && there.getAmount() < there.getMaxStackSize()) {
+            } else if (sameSphere(there, thrown.one()) && there.getAmount() < there.getMaxStackSize()) {
+                // the same kind of sphere still lies there: one more on that stack. Compared by the sphere's kind,
+                // not by every line of the item: a stack whose text was redrawn meanwhile (language, lore refresh)
+                // no longer counted as "the same" and the sphere landed in another slot.
                 there.setAmount(there.getAmount() + 1);
             } else {
                 // the slot holds something else now: onto a stack of the same kind, or a free slot
-                inventory.addItem(thrown.one().clone()).values()
-                        .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+                ItemStack back1 = thrown.one().clone();
+                for (ItemStack other : inventory.getStorageContents()) {
+                    if (other != null && sameSphere(other, back1) && other.getAmount() < other.getMaxStackSize()) {
+                        other.setAmount(other.getAmount() + 1);
+                        back1 = null;
+                        break;
+                    }
+                }
+                if (back1 != null) {
+                    inventory.addItem(back1).values()
+                            .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+                }
             }
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.55f, 1.35f);
             ActionBarLane.show(player, note != null
@@ -509,6 +522,16 @@ public class BetaSphereManager implements Listener {
         } else {
             Bukkit.getScheduler().runTaskLater(mobs, back, delayTicks);
         }
+    }
+
+    /** Two stacks of the same kind of Catch Sphere, whatever their text looks like right now. */
+    private boolean sameSphere(ItemStack a, ItemStack b) {
+        if (a == null || b == null || a.getType() != b.getType()) {
+            return false;
+        }
+        CatchSphere first = getSphere(a);
+        CatchSphere second = getSphere(b);
+        return first != null && second != null && first.getId().equals(second.getId());
     }
 
     private void consumeSphere(Player player, EquipmentSlot hand) {

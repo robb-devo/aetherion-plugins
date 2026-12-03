@@ -40,7 +40,7 @@ final class LullLift implements Listener {
 
     enum Stop {
         HELL(LullShape.HELL_TOP + 1, LullShape.GATE_Z_DISTRICT - 1.5, 180f, "Hell", "Hölle", "§6"),
-        RING(LullShape.RING_Y + 1, LullShape.GATE_Z_RING + 1.5, 0f, "Kernring", "Kernring", "§d"),
+        RING(LullShape.RING_Y + 1, LullShape.GATE_Z_RING + 1.5, 0f, "Core Ring", "Kernring", "§d"),
         HEAVEN(LullShape.HEAVEN_TOP + 1, LullShape.GATE_Z_DISTRICT - 1.5, 180f, "Heaven", "Himmel", "§b");
 
         /** Feet height at this stop. */

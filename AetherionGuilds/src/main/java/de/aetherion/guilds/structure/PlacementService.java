@@ -2243,6 +2243,52 @@ public final class PlacementService {
         session.spotFit = fit;
     }
 
+
+    /**
+     * Where goods go into the piece the hologram shows: the middle cell beside each side of its footprint, as on
+     * the standing building (LogisticsService.inputSides), without the side its chute leaves from. A belt piece
+     * takes goods in at its back.
+     */
+    private static List<int[]> hologramInputs(StructureType type, int ax, int ay, int az, int[] fp, int rot, int[] port) {
+        List<int[]> pads = new ArrayList<>();
+        if (type == null || !type.acceptsInput()) {
+            return pads;
+        }
+        int y = ay + 1;
+        int minX = ax + fp[0];
+        int minZ = az + fp[1];
+        int maxX = ax + fp[2];
+        int maxZ = az + fp[3];
+        if (type.router()) {
+            int[] f = de.aetherion.guilds.template.StateRotator.rotateXZ(0, 1, rot);
+            pads.add(new int[]{minX - f[0], y, minZ - f[1]});
+            return pads;
+        }
+        int midX = Math.floorDiv(minX + maxX, 2);
+        int midZ = Math.floorDiv(minZ + maxZ, 2);
+        int px = Integer.MIN_VALUE;
+        int pz = Integer.MIN_VALUE;
+        if (port != null) {
+            int[] r = de.aetherion.guilds.template.StateRotator.rotateXZ(port[0], port[2], rot);
+            px = ax + r[0];
+            pz = az + r[1];
+        }
+        boolean has = port != null;
+        if (!(has && pz < minZ)) {
+            pads.add(new int[]{midX, y, minZ - 1});
+        }
+        if (!(has && pz > maxZ)) {
+            pads.add(new int[]{midX, y, maxZ + 1});
+        }
+        if (!(has && px < minX)) {
+            pads.add(new int[]{minX - 1, y, midZ});
+        }
+        if (!(has && px > maxX)) {
+            pads.add(new int[]{maxX + 1, y, midZ});
+        }
+        return pads;
+    }
+
     /**
      * Would a part's chute come out against something (another building, a wall, the edge of the land)? A quarry
      * or Mill built that tight delivers nothing and no belt can start at it, and placing never checks the chute:
@@ -2312,6 +2358,7 @@ public final class PlacementService {
             session.ghost.quarry(next == null ? null : quarries.type(next), next == null ? 1 : quarries.level(next));
         }
         session.ghost.structure(session.template, world, ax, ay, az, rot, ok, port);
+        session.ghost.ownInputs(world, hologramInputs(session.type, ax, ay, az, fp, rot, port));
         showBoard(player, session, world, ay + 1, ax + fp[0], az + fp[1], ax + fp[2] + 1, az + fp[3] + 1, bill);
         if (!fits && session.clock % 2 == 0) {
             int shown = 0;

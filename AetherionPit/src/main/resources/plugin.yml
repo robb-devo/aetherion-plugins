@@ -17,8 +17,8 @@ commands:
     aliases: [play, mmor, lullvane]
     usage: /aetherion
   tutorial:
-    description: Visit Morningbell, the tutorial isle (your character stays where it is)
-    usage: /tutorial
+    description: Visit Morningbell, the tutorial isle (replay = the lessons once more, with empty pockets)
+    usage: /tutorial [replay]
   hub:
     description: Teleport to hub spawn (0, 64, 0)
     aliases: [lobby, spawn]

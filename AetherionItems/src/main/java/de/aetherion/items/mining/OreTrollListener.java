@@ -112,6 +112,15 @@ public final class OreTrollListener implements Listener {
     }
 
     public void maybeSpawn(Player player, Location at) {
+        maybeSpawn(player, at, false);
+    }
+
+    /**
+     * @param vacuumed the ore was pulled in by Vein Siphon, not struck by hand. Such ore rolls the plain chance only:
+     *                 with the quick first-page chance on every pulled ore, the first troll stood there at the very
+     *                 first strike (playtest 2026-12-03).
+     */
+    public void maybeSpawn(Player player, Location at, boolean vacuumed) {
         if (player == null || at == null || at.getWorld() == null) {
             return;
         }
@@ -121,7 +130,8 @@ public final class OreTrollListener implements Listener {
         if (!trollsOpen(player)) {
             return;
         }
-        if (ThreadLocalRandom.current().nextDouble() >= (firstPage(player) ? FIRST_SPAWN_CHANCE : SPAWN_CHANCE)) {
+        double chance = !vacuumed && firstPage(player) ? FIRST_SPAWN_CHANCE : SPAWN_CHANCE;
+        if (ThreadLocalRandom.current().nextDouble() >= chance) {
             return;
         }
         Location ore = at.clone();

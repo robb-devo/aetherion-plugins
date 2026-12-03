@@ -65,6 +65,9 @@ final class GhostView {
     /** "OUT" over the hologram's chute. */
     private TextDisplay portLabel;
     private int[] portCell;
+    /** Green "IN" pads beside the hologram: where a belt may end at the piece once it stands. */
+    private final List<BlockDisplay> ownInputs = new ArrayList<>();
+    private final List<TextDisplay> ownInputLabels = new ArrayList<>();
 
     // belt preview
     private final List<BlockDisplay> legs = new ArrayList<>();
@@ -198,6 +201,15 @@ final class GhostView {
         }
     }
 
+    /**
+     * Green pads beside the hologram where goods go IN, so a machine shows both ends before it is set
+     * ({x, y, z} world cells; an empty list takes them away).
+     */
+    void ownInputs(World in, List<int[]> cells) {
+        markers(ownInputs, in, cells, Material.LIME_STAINED_GLASS, OK, 0.36f);
+        labels(ownInputLabels, in, cells, IN, 0.5);
+    }
+
     /** The label stands over the hologram's chute, wherever the hologram is and however it is turned. */
     private void placePortLabel() {
         if (portLabel == null || !portLabel.isValid() || portCell == null || world == null) {
@@ -284,6 +296,14 @@ final class GhostView {
             portLabel = null;
         }
         portCell = null;
+        for (BlockDisplay marker : ownInputs) {
+            marker.remove();
+        }
+        ownInputs.clear();
+        for (TextDisplay label : ownInputLabels) {
+            label.remove();
+        }
+        ownInputLabels.clear();
         shown = null;
         rot = -1;
         ok = null;

@@ -127,6 +127,8 @@ final class LullItems {
     private final NamespacedKey mod1;
     private final NamespacedKey mod2;
     private final NamespacedKey resonance;
+    /** The language an item's name and lore were written in ("de" / "en"), see {@link #inLanguage}. */
+    private final NamespacedKey lang;
 
     LullItems(Plugin plugin) {
         this.kind = new NamespacedKey(plugin, "lull_item");
@@ -136,6 +138,45 @@ final class LullItems {
         this.mod1 = new NamespacedKey(plugin, "lull_drill_mod1");
         this.mod2 = new NamespacedKey(plugin, "lull_drill_mod2");
         this.resonance = new NamespacedKey(plugin, "lull_drill_resonance");
+        this.lang = new NamespacedKey(plugin, "lull_lang");
+    }
+
+    /**
+     * The same item written in the reader's language, or null when it is not a Lullveins item or already reads
+     * right. Names and lore are written once, in the language of whoever earned the item; a splinter a German
+     * player dropped must not read German in an English player's hand (2026-12-03, David's playtest).
+     */
+    ItemStack inLanguage(ItemStack item, boolean de) {
+        String k = kindOf(item);
+        if (k == null) {
+            return null;
+        }
+        String has = item.getItemMeta().getPersistentDataContainer().get(lang, PersistentDataType.STRING);
+        if ((de ? "de" : "en").equals(has)) {
+            return null;
+        }
+        if (k.equals("splinter")) {
+            return splinters(item.getAmount(), de);
+        }
+        if (k.equals("drill")) {
+            ItemStack copy = item.clone();
+            refresh(copy, de);
+            return copy;
+        }
+        Module m = moduleOf(item);
+        return m == null ? null : module(m, de);
+    }
+
+    /** Rewrites every Lullveins item this player carries into their language. */
+    void speak(Player player) {
+        boolean de = LullText.de(player);
+        PlayerInventory inv = player.getInventory();
+        for (int slot = 0; slot < inv.getSize(); slot++) {
+            ItemStack fresh = inLanguage(inv.getItem(slot), de);
+            if (fresh != null) {
+                inv.setItem(slot, fresh);
+            }
+        }
     }
 
     // ── Lullsplitter ─────────────────────────────────────────────────────────────────────────────────────────
@@ -149,9 +190,10 @@ final class LullItems {
                 ? List.of("§7Ein Splitter des Lullherzens.", "§7Noch warm. Er summt leise.", "",
                 "§8Für die Kernschmiede auf dem Kernring.")
                 : List.of("§7A splinter of the Lullheart.", "§7Still warm. It hums softly.", "",
-                "§8For the Core Forge on the Kernring.")));
+                "§8For the Core Forge on the Core Ring.")));
         meta.setEnchantmentGlintOverride(true);
         meta.getPersistentDataContainer().set(kind, PersistentDataType.STRING, "splinter");
+        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, de ? "de" : "en");
         item.setItemMeta(meta);
         return item;
     }
@@ -176,6 +218,7 @@ final class LullItems {
         meta.setEnchantmentGlintOverride(true);
         meta.setMaxStackSize(1);
         meta.getPersistentDataContainer().set(kind, PersistentDataType.STRING, "module:" + module.id);
+        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, de ? "de" : "en");
         item.setItemMeta(meta);
         return item;
     }
@@ -248,7 +291,7 @@ final class LullItems {
         }
         ItemMeta meta = item.getItemMeta();
         String stage = ROMAN[Math.max(1, Math.min(5, d.head()))];
-        meta.displayName(LullText.c("§b§lLullbohrer §7" + stage).decoration(
+        meta.displayName(LullText.c((de ? "§b§lLullbohrer §7" : "§b§lLull Drill §7") + stage).decoration(
                 net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
         List<String> lines = new ArrayList<>();
         lines.add(de ? "§8Gebaut in der Kernschmiede" : "§8Built at the Core Forge");
@@ -279,6 +322,7 @@ final class LullItems {
         lines.add("");
         lines.add(de ? "§8Resonanz lädt nur in Lullveins." : "§8Resonance only charges in Lullveins.");
         meta.lore(lore(lines));
+        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, de ? "de" : "en");
         item.setItemMeta(meta);
     }
 

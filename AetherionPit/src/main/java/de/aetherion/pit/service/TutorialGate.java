@@ -29,8 +29,9 @@ import java.util.logging.Level;
  * ledger. "Has a character" means: the transfer ledger knows them, or the main world's Quests has a file for
  * them. A veteran is never sent to the isle as a newcomer: their character would be taken there.
  *
- * <p>{@code /tutorial} in the lobby is the other way in: a visit, for players who do have a character. The isle
- * lets a visitor in without it (Core guest pass), nothing of it is touched.
+ * <p>{@code /tutorial} in the lobby is the other way in, for players who do have a character: a plain visit with
+ * that character, exactly as from the mainland. {@code /tutorial replay} is the lessons once more; the isle lets
+ * such a visitor in without the character (Core guest pass), nothing of it is touched.
  */
 public final class TutorialGate {
 
@@ -105,20 +106,44 @@ public final class TutorialGate {
         return true;
     }
 
+    /** What {@code /tutorial} in the lobby turns out to be for a player. */
+    public enum Way {
+        /** A first morning (or one that was left half-way): the lessons. */
+        LESSON,
+        /** Somebody with a character: the island is simply open, the character crosses with them. */
+        VISIT,
+        /** The lessons once more, without the character (a visitor's ticket). */
+        REPLAY
+    }
+
     /**
-     * {@code /tutorial}: a newcomer simply goes (as with "play"); somebody with a character gets a visitor's
-     * ticket. False when the isle is switched off here.
+     * {@code /tutorial} in the lobby. A newcomer simply goes (as with "play"). Somebody with a character gets what
+     * the same command gives on the mainland: a plain visit, no ticket, nothing starts over (2026-12-03, Robb: "mein
+     * Tutorial hat sich resetet? jedes Mal neu betreten resetet es?" - the lobby used to write a fresh replay
+     * ticket on every call). {@code replay} asks for the lessons once more: a replay that is already running goes
+     * on where it stopped, otherwise a new ticket is written. Null when the isle is switched off here.
      */
-    public boolean visit(Player player) {
+    public Way enter(Player player, boolean replay) {
         if (!enabled || player == null) {
-            return false;
+            return null;
         }
         UUID id = player.getUniqueId();
         failed.remove(id);
-        if (toIsle(player)) {
-            return true;
-        }
         YamlConfiguration entry = read(id);
+        String step = entry.getString("step", "");
+        boolean running = entry.getString("state", "new").equalsIgnoreCase("in_progress")
+                && entry.getBoolean("guest", false) && step != null && !step.isBlank();
+        if (replay && running) {
+            return Way.REPLAY;
+        }
+        if (toIsle(player)) {
+            return Way.LESSON;
+        }
+        if (!replay) {
+            // toIsle has closed a replay that was left half-way; the isle reads the rest from the ledger
+            return Way.VISIT;
+        }
+        entry = read(id);
         entry.set("state", "in_progress");
         entry.set("guest", true);
         entry.set("step", "");
@@ -127,7 +152,7 @@ public final class TutorialGate {
         entry.set("seconds", 0L);
         entry.set("flags", new ArrayList<String>());
         write(id, entry);
-        return true;
+        return Way.REPLAY;
     }
 
     /**

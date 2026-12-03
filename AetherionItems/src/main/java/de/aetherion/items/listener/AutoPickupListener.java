@@ -160,6 +160,7 @@ public final class AutoPickupListener implements Listener {
                 return true;
             }
             ItemStack left = leftover.values().iterator().next();
+            de.aetherion.items.util.FullBagNote.full(player);
             int kept = Math.max(0, before - left.getAmount());
             if (kept > 0) {
                 de.aetherion.items.util.QuestProgressHook.noteCollected(player, stack.getType(), kept);
