@@ -50,6 +50,8 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
     private final AetherionItems plugin;
     private final RadarHud radar;
     private final HudCarrier carrier;
+    /** Players whose next-tick glide repaint is already booked (one per player, however often the HUD paints). */
+    private final java.util.Set<UUID> gliding = new java.util.HashSet<>();
 
     public StatusPanel(AetherionItems plugin, RadarHud radar, HudCarrier carrier) {
         this.plugin = plugin;
@@ -81,13 +83,16 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         HudSlots.cards(pen, player, state, cardsTop);
         HudSlots.focus(pen, player);
         carrier.show(player, pen.build());
-        if (HudSlots.moving) {
-            // a note glides in or out: the HUD's own round is every second tick, this one fills the tick between
-            org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+        if (HudSlots.moving && gliding.add(player.getUniqueId())) {
+            // a note glides in or out: the HUD's own round is every second tick, this one fills the tick between.
+            // It must wait a tick: a task booked without delay from a scheduler task runs in that same tick, the
+            // note's age stands still and the paint books itself forever (froze mmo-t, 2026-12-03).
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                gliding.remove(player.getUniqueId());
                 if (player.isOnline() && plugin.getHealthListener() != null) {
                     plugin.getHealthListener().hud().repaint(player);
                 }
-            });
+            }, 1L);
         }
     }
 
