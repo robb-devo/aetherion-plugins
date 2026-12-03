@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import Blocks from '../components/wiki/Blocks.jsx'
 import { CopyButton, ItemSlot } from '../components/ui.jsx'
-import { SITE, WIKI_SECTIONS } from '../content.js'
+import { PLAYGROUND_ENABLED, SITE, WIKI_SECTIONS } from '../content.js'
 import { useLang } from '../i18n.jsx'
 import { asset } from '../lib/asset.js'
 import { Link } from '../router.jsx'
@@ -85,7 +85,7 @@ export default function WikiPage({ slug }) {
   const meta = WIKI_SECTIONS[index]
   const prev = WIKI_SECTIONS[index - 1]
   const next = WIKI_SECTIONS[index + 1]
-  const sections = useMemo(() => page.sections ?? [], [page])
+  const sections = useMemo(() => (page.sections ?? []).filter((section) => PLAYGROUND_ENABLED || section.id !== 'sandbox'), [page])
   const ids = useMemo(() => sections.map((section) => section.id), [sections])
   const active = useActiveSection(ids)
   const Data = DATA_PAGES[slug]
