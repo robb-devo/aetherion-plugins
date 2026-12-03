@@ -79,6 +79,7 @@ public final class MineCast implements Listener {
     private boolean warnedNoFancy;
     private BukkitTask task;
     private final TalkDesk wickDesk;
+    private final CastIdle idle;
 
     MineCast(MineIsle isle) {
         this.isle = isle;
@@ -86,6 +87,7 @@ public final class MineCast implements Listener {
         this.anchorKey = new NamespacedKey(isle.plugin(), "mine_npc_anchor");
         this.file = new File(isle.plugin().getDataFolder(), "mine-cast.yml");
         this.wickDesk = wickDesk();
+        this.idle = new CastIdle(isle);
         load();
     }
 
@@ -543,6 +545,7 @@ public final class MineCast implements Listener {
         if (standing.isEmpty()) {
             return;
         }
+        idle.tick(standing);
         long now = System.currentTimeMillis();
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (!MineWorld.onIsle(isle.plugin(), player)) {

@@ -67,6 +67,7 @@ public final class MineIsle implements Listener, StatProvider {
     private final AmethystMine amethyst;
     private final MineDev dev;
     private final MineLesson lesson;
+    private final MineScenes scenes;
     private boolean itemsHooked;
     /** Ore / crystal blocks a player placed: breaking them again feeds no loop (no place-break farming). */
     private final java.util.Map<UUID, java.util.Set<Long>> placedBlocks = new java.util.concurrent.ConcurrentHashMap<>();
@@ -94,6 +95,7 @@ public final class MineIsle implements Listener, StatProvider {
         this.amethyst = new AmethystMine(this);
         this.dev = new MineDev(this);
         this.lesson = new MineLesson(this);
+        this.scenes = new MineScenes(this);
     }
 
     /**
@@ -113,6 +115,7 @@ public final class MineIsle implements Listener, StatProvider {
         pm.registerEvents(critters, plugin);
         pm.registerEvents(hazards, plugin);
         pm.registerEvents(amethyst, plugin);
+        pm.registerEvents(scenes, plugin);
         crystals.purgeStrays();
         forge.purgeStrays();
         rhythm.start();
@@ -124,6 +127,7 @@ public final class MineIsle implements Listener, StatProvider {
         hazards.start();
         amethyst.start();
         lesson.start();
+        scenes.start();
         try {
             ActiveEquipmentStats.registerProvider(this);
             itemsHooked = true;
@@ -136,6 +140,7 @@ public final class MineIsle implements Listener, StatProvider {
 
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        scenes.shutdown();
         lesson.shutdown();
         if (itemsHooked) {
             try {
@@ -162,6 +167,7 @@ public final class MineIsle implements Listener, StatProvider {
         MineWorld.refresh(plugin);
         districts.reload();
         props.rebuild();
+        scenes.reload();
         return "§aMining Isle reloaded §8· §7" + districts.size() + " districts · " + MineWorld.describe(plugin);
     }
 
@@ -586,6 +592,10 @@ public final class MineIsle implements Listener, StatProvider {
 
     public MineDev dev() {
         return dev;
+    }
+
+    MineScenes scenes() {
+        return scenes;
     }
 
     MineLesson lesson() {

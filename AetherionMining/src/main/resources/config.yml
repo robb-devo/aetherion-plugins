@@ -361,3 +361,52 @@ forge-prop:
   deep: "39.5 38 478.5"
 props:
   records-board: "12.5 124.3 661.7 180"
+
+# The isle at work (MineScenes): Kip's ore line below the Landing cliff, the crew at the faces, the sounds of the
+# place. Spots are "x y z [yaw]" in the isle world; move a body in-game with /mineisle dev scene:<id>:here.
+mine-scenes:
+  enabled: true
+  kip:
+    enabled: true
+    # where Kip hacks at the cliff foot (yaw: the way he faces)
+    dig: "66.6 72 535.5 90"
+    # the track: the run to the switch, then straight on to the ore bin's buffer, or round the bend to the heap's
+    main: ["69.0 73 535.5", "76.5 73 535.5"]
+    ore: ["86.5 73 535.5"]
+    spoil: ["77.5 73 535.45", "78.5 73 535.2", "79.4 73 534.75", "80.25 73 534.15", "81.0 73 533.45",
+            "81.75 73 532.75", "82.6 73 532.15", "83.55 73 531.7", "84.5 73 531.5", "85.5 73 531.5"]
+    # the points lever (block cell), the spoil heap, a tool rack at the face, a wheelbarrow by the track
+    lever: "75 73 537"
+    heap: "86.8 73 532.0"
+    rack: "65.5 72 537.5 -90"
+    barrow: "70.3 73 533.2 200"
+    thanks-coins: 25
+    job-coins: 40
+  crew:
+    bors: "67.5 72 531.5 90"
+    edda: "68.5 75 523.5 90"
+    jory: "111.5 77 547.5 -90"
+  # "x y z sound volume radius every-seconds [pitch]": played now and then near the spot for whoever is close
+  ambience:
+    - "39.5 40 478.5 minecraft:block.furnace.fire_crackle 0.8 14 4"
+    - "39.5 40 478.5 minecraft:block.lava.pop 0.5 14 7"
+    - "-46.5 52 551.5 minecraft:block.pointed_dripstone.drip_water 0.6 22 2"
+    - "64.5 80 637.5 minecraft:block.water.ambient 0.5 26 7"
+    - "55.5 2 500.5 minecraft:block.lava.ambient 0.6 20 6"
+    - "102.5 0 552.5 minecraft:ambient.cave 0.6 30 30"
+    - "13.5 6 539.5 minecraft:ambient.cave 0.6 34 30"
+    - "42.5 40 541.5 minecraft:block.stone.hit 0.25 34 4 0.6"
+  # Old Wick's lost lamps: seven lanterns lying about in quiet corners ("x y z" cells); all seven pay reward-coins.
+  # Move one with /mineisle dev scene:lamp:<n>:here
+  lamps:
+    reward-coins: 150
+    spots:
+      - "20 35 454"
+      - "18 146 521"
+      - "136 94 592"
+      - "159 46 547"
+      - "-84 52 579"
+      - "-65 98 622"
+      - "100 2 577"
+  # the cast at their own work while watched from a few steps off (Brann hammers, Nan stirs, ...)
+  cast-idle: true

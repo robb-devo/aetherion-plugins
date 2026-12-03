@@ -99,6 +99,11 @@ public class AetherionMining extends JavaPlugin {
         }
 
         getServer().getScheduler().runTask(this, () -> {
+            // Ore a stop or crash left sealed as bedrock turns back into rock (isle server only for the old list).
+            SealLedger.start(this);
+            if (isle != null && !veins.mineServer()) {
+                SealLedger.sweepStuck(this, getConfig().getString("mine-isle-footprint.world", "world"));
+            }
             veins.ensureLoaded();
             npcs.loadEntrance();
             if (titan != null) {
@@ -134,6 +139,7 @@ public class AetherionMining extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        SealLedger.stop(this);
         if (titan != null) {
             titan.shutdown();
             camp.shutdown();

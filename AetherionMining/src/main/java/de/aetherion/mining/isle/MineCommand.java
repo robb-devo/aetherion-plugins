@@ -130,7 +130,8 @@ public final class MineCommand implements TabExecutor {
                     "critter:gloam_moth", "critter:shardling", "hazard:cavein", "forge:rep:1000", "forge:max", "forge:reset",
                     "forge:tool:flare", "forge:burst", "mastery:4", "cabinet:fill", "contracts:reset", "contracts:fill",
                     "districts:all", "depth:all", "streak:1", "npc:preset-all", "props:rebuild", "prop:records", "prop:deep_forge",
-                    "landing:set", "give:rations", "give:tools", "give:specimens", "profile:reset", "config:reload", "where")) {
+                    "landing:set", "scene:status", "scene:reload", "scene:kip:here", "scene:bors:here", "scene:edda:here",
+                    "scene:jory:here", "scene:lamp:1:here", "give:rations", "give:tools", "give:specimens", "profile:reset", "config:reload", "where")) {
                 if (option.startsWith(args[1].toLowerCase(Locale.ROOT))) {
                     out.add(option);
                 }
