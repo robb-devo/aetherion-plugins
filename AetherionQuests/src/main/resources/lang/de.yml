@@ -38,6 +38,7 @@ ui:
   quest_complete_title: "QUEST ERLEDIGT"
   objectives_complete: "§a§lZIELE ERFÜLLT"
   quest_ready: "Quest bereit! Zurück zu {0}"
+  gift_landed: "✔ Erhalten · schau ins Inventar"
   quest_offer_hint: "Quest-Angebot — Annehmen oder Ablehnen"
   tutorial_name: "Tutorial"
   accept: "§a§lAnnehmen"
@@ -567,6 +568,9 @@ dialogs:
       - "§eLark§f macht Pets auf denselben Feldern, der Pfeil sagt dir wann."
     lark_done:
       - "Farmer. Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
+  # farmer_flavor speaks completed.farmer (DialogManager#farmerCompletedLines); this entry only keeps the validator whole
+  farmer_flavor:
+    - "Die Vögel sind zurück. Du auch. Gut, {player}."
   lark_intro:
     - "Lark. Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
     - "Wilde Pets leben in ihren Lebensräumen auf der Insel. Ein paar laufen direkt hier über die Felder."
