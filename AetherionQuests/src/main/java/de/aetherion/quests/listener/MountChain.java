@@ -31,8 +31,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The first mount, earned in the world (2026-11-29, round "first fifteen minutes"): Miss Ledger sends a graduate to
- * Temper; the Shaft Foreman pays the first shift in iron bars for the Mining Pickaxe 2; with it the player mines six
- * iron, and Temper shoes the horse at his anvil (a short scene) and hands it over himself. The Craftsman's old part
+ * Temper; he wants six iron and says what it takes; the player mines them at the front of the Shabby Mine, and Temper
+ * shoes the horse at his anvil (a short scene) and hands it over himself. Since 2026-12-03 (Robb, after the playtest
+ * with David: one clean progression) nothing stands in between: a player whose own gear breaks iron ore goes
+ * straight to the ore, everybody else gets Temper's own pick on loan ({@link LoanPick}). The Shaft Foreman and the
+ * Mining Pickaxe 2 come after Miss Ledger's stamp, as the start of Mining ({@link Strands}). The Craftsman's old part
  * (the Mining Pickaxe check, {@code a_simple_craft}, his coins) is Temper's now: one smith in the forge. The mount
  * itself lives in AetherMobs ({@code /aemount grant}).
  * <p>
@@ -47,6 +50,8 @@ public final class MountChain {
     public static final String MOUNT = "stable_first_mount";
     private static final String PICK_GIFT = "craftsman_mining_pick_gift";
     private static final String TEMPER_HELLO = "fs_temper_hello";
+    /** Temper lent his pick once (a second time he asks where it went). */
+    private static final String LOANED = "fs_temper_loaned";
     private static final int IRON_NEEDED = 6;
     private static final List<String> IRON_PICKS = List.of("mining_pickaxe_2", "mining_pickaxe_3", "mining_pickaxe_4",
             "mining_pickaxe_5");
@@ -112,40 +117,65 @@ public final class MountChain {
             forge(player, npc, plugin);
             return true;
         }
-        if (!ironPick) {
-            if (FirstSteps.once(player, TEMPER_HELLO)) {
-                // 2026-11-30 (Robb): Temper says in short what he wants (iron) and what helps to get it (pick, mining
-                // gear, boosters); the Journal shows the same as the thread's own line (QuestProgressAccessImpl)
-                say(player, npc, "booster_tutor.horse_hello_1",
-                        "A horse? Gladly. Bring me six iron and I shoe her.");
-                say(player, npc, "booster_tutor.horse_hello_2",
-                        "Iron ore wants the Mining Pickaxe 2. The Shaft Foreman in the mine pays your first shift in iron bars: six of those do for me too.");
-                say(player, npc, "booster_tutor.horse_hello_3",
-                        "Mining armour from copper and a booster in your pick make the shaft quicker. It's all marked in your Journal.");
-            } else if (QuestStoryGate.questCompleted(player, quests, "first_shift")) {
-                say(player, npc, "booster_tutor.horse_bars",
-                        "Your bars make a Mining Pickaxe 2 in the Recipe Book. Then six iron, and she's shod.");
-            } else {
-                say(player, npc, "booster_tutor.horse_pick",
-                        "Mining Pickaxe 2 first. The Foreman in the mine pays you the iron for it.");
-            }
-            if (!QuestStoryGate.questCompleted(player, quests, "first_shift")) {
-                QuestHint.clearPending(player);
-                QuestHint.show(player, "foreman", LangPack.ui(player, "hint_label.foreman", "Shaft Foreman"));
-            }
-            return true;
+        // 2026-12-03 (Robb): first see whether the player's own gear breaks iron ore; only if not, his pick on loan
+        boolean own = LoanPick.ownGearBreaksIron(player);
+        LoanPick.Lend lend = own ? LoanPick.Lend.FAILED : LoanPick.lend(player);
+        boolean first = FirstSteps.once(player, TEMPER_HELLO);
+        if (first) {
+            say(player, npc, "booster_tutor.horse_hello_1", "A horse? Gladly. Bring me six iron and I shoe her.");
         }
-        LivingNpcProfile.say(player, npc, LangPack.say(player, "booster_tutor.horse_iron",
-                "Iron {n} of six. The iron ore in the mine is yours now.").replace("{n}", Integer.toString(iron)));
+        switch (lend) {
+            case GIVEN -> {
+                if (FirstSteps.once(player, LOANED)) {
+                    say(player, npc, "booster_tutor.horse_hello_loan",
+                            "Your pick is too weak for iron ore. Take mine. It comes back to me with the six iron.");
+                } else {
+                    say(player, npc, "booster_tutor.loan_again",
+                            "Lost my pick? Here, once more. Six iron, then it comes back to me.");
+                }
+                loanNote(player);
+            }
+            case FULL -> say(player, npc, "booster_tutor.loan_full",
+                    "Iron ore wants my pick, and your bag is full. Make room, then talk to me again.");
+            case HAS -> LivingNpcProfile.say(player, npc, LangPack.say(player, "booster_tutor.horse_iron_loan",
+                    "Iron {n} of six. My pick breaks the iron ore at the front of the Shabby Mine.")
+                    .replace("{n}", Integer.toString(iron)));
+            default -> {
+                if (first) {
+                    say(player, npc, "booster_tutor.horse_hello_own",
+                            "Your pick breaks iron ore already. It sits at the front of the Shabby Mine.");
+                } else {
+                    LivingNpcProfile.say(player, npc, LangPack.say(player, "booster_tutor.horse_iron",
+                            "Iron {n} of six. The iron ore in the mine is yours now.").replace("{n}", Integer.toString(iron)));
+                }
+            }
+        }
         // the arrow goes to the ore, not to him (it pointed at Temper the whole time before)
         QuestHint.clearPending(player);
         return true;
+    }
+
+    /** The small popup under the compass: what the pick in the hand is. */
+    private static void loanNote(Player player) {
+        boolean german = LangPack.german(player);
+        try {
+            var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
+            de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.PICK,
+                    legacy.deserialize(german ? "Tempers Spitzhacke" : "Temper's Pickaxe"),
+                    net.kyori.adventure.text.format.NamedTextColor.GOLD,
+                    List.of(legacy.deserialize(german ? "§7Geliehen. Sie bricht Eisenerz." : "§7On loan. It breaks iron ore."),
+                            legacy.deserialize(german ? "§7Sechs Eisen, dann zurück zu Temper." : "§7Six iron, then back to Temper.")),
+                    200);
+        } catch (LinkageError | RuntimeException ignored) {
+            // his line already said it
+        }
     }
 
     /** Six iron off the player, then the shoes at the anvil (a short scene) and the horse. */
     private static void forge(Player player, QuestNPC npc, AetherionQuests plugin) {
         UUID id = player.getUniqueId();
         take(player, Material.IRON_INGOT, IRON_NEEDED);
+        LoanPick.takeBack(player);
         mark(player, SHOES);
         FORGING.add(id);
         say(player, npc, "booster_tutor.shoes_forge", "Hold still. Iron listens to the hammer, not to you.");
@@ -170,6 +200,13 @@ public final class MountChain {
             }
         }
         return false;
+    }
+
+    /** The Mining Pickaxe 2 was made on the Mining road, after the horse: the pay for it, once ({@link Strands}). */
+    static void pickMade(Player player, QuestManager quests) {
+        if (player != null && quests != null) {
+            pickPay(player, quests, true);
+        }
     }
 
     /** The Craftsman's old pay, now at Temper: the first pick closes {@code a_simple_craft}, the iron pick pays more. */
@@ -211,6 +248,7 @@ public final class MountChain {
      */
     private static void handOverHorse(Player player, QuestNPC npc) {
         mark(player, MOUNT);
+        LoanPick.takeBack(player);
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "aemount grant " + player.getName() + " steppe_horse");
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.9f, 1.0f);
         say(player, npc, "booster_tutor.horse_done",
@@ -255,9 +293,9 @@ public final class MountChain {
     /**
      * Where the thread stands while the first horse is next, as a soft arrow (2026-11-30, Robb: "der hint an der
      * seite, zeigt iwie fast die ganze zeit zu ihm. auch, wenn man eigentlich recourcen minen soll. das muss
-     * sauber sein"): Temper until he has spoken, the Foreman for the first shift, the Recipe Book for the iron
-     * pick, the ore in the mine until six iron are in the bag, then Temper again. Null while a quest owns the bar
-     * (the first shift itself) or when the horse is out.
+     * sauber sein"): Temper until he has spoken, the ore in the mine until six iron are in the bag, then Temper
+     * again. Back to Temper too when the ore is out of reach: the own gear does not break it and his pick is gone.
+     * Null when the horse is out.
      */
     public static ThreadHint horseHint(Player player, QuestManager quests) {
         if (player == null || quests == null || flag(player, MOUNT) || !QuestStoryGate.tutorialDone(player, quests)) {
@@ -273,53 +311,28 @@ public final class MountChain {
                     LangPack.ui(player, "thread.horse_temper", "Talk to Temper at the forge down south"),
                     LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
         }
-        if (count(player, Material.IRON_INGOT) >= IRON_NEEDED) {
-            // six iron in the bag, from wherever (the Foreman's pay, the island): straight to Temper, no pick step
+        int iron = count(player, Material.IRON_INGOT);
+        if (iron >= IRON_NEEDED) {
+            // six iron in the bag, from wherever (the mine, the island): straight to Temper
             return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_iron", "Temper · six iron"),
                     LangPack.ui(player, "thread.horse_bring", "Bring the six iron to Temper"),
                     LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
         }
-        if (!hasIronPick(player)) {
-            Quest shift = quests.getQuest("first_shift");
-            QuestState state = shift == null ? null : quests.getQuestState(player, shift);
-            if (state == QuestState.ACTIVE || state == QuestState.READY) {
-                return null;
-            }
-            if (state != QuestState.COMPLETED) {
-                return new ThreadHint("foreman", LangPack.ui(player, "hint_label.foreman_shift", "Shaft Foreman · first shift"),
-                        LangPack.ui(player, "thread.horse_foreman", "The Shaft Foreman pays your first shift in iron bars"),
-                        LangPack.ui(player, "thread.place_foreman", "Shaft Foreman · the mine"));
-            }
-            return new ThreadHint(QuestHint.SPOT_PREFIX + "recipe_book",
-                    LangPack.ui(player, "hint_label.craft_pick2", "Craft: Mining Pickaxe 2 · Recipe Book"),
-                    LangPack.ui(player, "thread.horse_pick", "Craft the Mining Pickaxe 2 in the Recipe Book (Journal)"),
-                    null);
+        if (!LoanPick.has(player) && !LoanPick.ownGearBreaksIron(player)) {
+            return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_loan", "Temper · his pickaxe"),
+                    LangPack.ui(player, "thread.horse_loan", "Temper lends you his pickaxe for the iron ore"),
+                    LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
         }
-        int iron = count(player, Material.IRON_INGOT);
-        if (iron < IRON_NEEDED) {
-            String n = Math.min(iron, IRON_NEEDED) + "/" + IRON_NEEDED;
-            return new ThreadHint(QuestHint.SPOT_PREFIX + MineWay.ORE,
-                    LangPack.ui(player, "hint_label.iron_ore", "Iron ore {n} · Shabby Mine").replace("{n}", n),
-                    LangPack.ui(player, "thread.horse_iron", "Mine iron ore in the Shabby Mine: {n}").replace("{n}", n),
-                    LangPack.ui(player, "thread.place_mine", "Shabby Mine"));
-        }
-        return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_iron", "Temper · six iron"),
-                LangPack.ui(player, "thread.horse_bring", "Bring the six iron to Temper"),
-                LangPack.ui(player, "thread.place_temper", "Temper · the forge"));
+        String n = Math.min(iron, IRON_NEEDED) + "/" + IRON_NEEDED;
+        return new ThreadHint(QuestHint.SPOT_PREFIX + MineWay.ORE,
+                LangPack.ui(player, "hint_label.iron_ore", "Iron ore {n} · Shabby Mine").replace("{n}", n),
+                LangPack.ui(player, "thread.horse_iron", "Mine iron ore in the Shabby Mine: {n}").replace("{n}", n),
+                LangPack.ui(player, "thread.place_mine", "Shabby Mine"));
     }
 
-    /** The Journal tile Temper's advice lives in while the iron is being got (the Recipe Book), with his tip. */
+    /** The first horse has no Journal tile of its own any more (the Recipe Book step went with the Foreman's detour). */
     public static de.aetherion.core.api.QuestProgressAccess.JournalCall journalCall(Player player, QuestManager quests) {
-        ThreadHint hint = horseHint(player, quests);
-        if (hint == null || hint.target().equals("foreman") || !flag(player, TEMPER_HELLO) || flag(player, SHOES)
-                || count(player, Material.IRON_INGOT) >= IRON_NEEDED) {
-            return null;
-        }
-        String tip = hasIronPick(player)
-                ? LangPack.ui(player, "thread.tip_gear", "Temper: mining armour from copper and a booster in your pick make the shaft quicker.")
-                : LangPack.ui(player, "thread.tip_pick", "Temper: the Mining Pickaxe 2 is your Mining Pickaxe with iron and coal. It breaks iron ore.");
-        return new de.aetherion.core.api.QuestProgressAccess.JournalCall("RECIPES", tip,
-                hasIronPick(player) ? null : "mining_pickaxe_2");
+        return null;
     }
 
     /** The thread as one line in the Journal (Today): its step, where that is, Temper's advice. */
@@ -332,8 +345,8 @@ public final class MountChain {
         boolean german = LangPack.german(player);
         Location target = QuestHint.locate(player, hint.target());
         String detail = german
-                ? "Temper beschlägt dir ein Pferd aus sechs Eisen. Seine Tipps: die Mining Pickaxe 2 (Rezeptbuch), Bergbau-Rüstung aus Kupfer, ein Booster in der Spitzhacke (Amboss)."
-                : "Temper shoes you a horse from six iron. His tips: the Mining Pickaxe 2 (Recipe Book), mining armour from copper, a booster in your pick (anvil).";
+                ? "Temper beschlägt dir ein Pferd aus sechs Eisen. Das Eisenerz liegt vorne in der Shabby Mine. Reicht deine Spitzhacke nicht, leiht er dir seine."
+                : "Temper shoes you a horse from six iron. The iron ore sits at the front of the Shabby Mine. If your pick is too weak, he lends you his.";
         return new de.aetherion.core.api.QuestProgressAccess.JournalQuest("first_horse",
                 german ? "Ein Pferd von Temper" : "A horse from Temper", detail, false, tracked, hint.questLine(),
                 target == null ? null : hint.place(), target);

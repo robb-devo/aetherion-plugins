@@ -2444,3 +2444,30 @@ servers since 2026-12-03 22:59 CET, see the live builds on top). Nothing tested 
 - **Open (plan before building)**: one clean mining progression (Ledger, Temper, horse, stamp; then Shaft Foreman,
   gear, boosters, trolls, blueprints, Mining Isle, Lullveins), the second forge on the Mining Isle, Lullveins look
   and progression, the jump pad between Mining Isle and mainland, combat feel.
+
+## Mining progression, one road front to back (2026-12-03 late evening, cloud session, branch `claude/mining-progression`, NOT live)
+
+Robb's order after the playtest with David: arrival (Miss Ledger, Temper's six iron, the horse, Ledger's stamp), then
+Mining as one road, combat as the second chapter. Items + Quests, compiled, German overlay check green, nothing
+tested in-game.
+
+- **Temper and the iron** (`MountChain`, new `LoanPick`): Temper first checks whether the player's own gear breaks
+  iron ore (Mining Power 24: best own pickaxe plus everything worn). If it does, straight to the ore. If not, he
+  lends `temper_pickaxe` (Items `CustomItem#createTemperPickaxe`, Mining Power 26, no profile, so no boosters and no
+  recipe): first free hotbar slot and into the hand, with a full hotbar the held item moves into the bag, with a full
+  bag he asks for room. The pick cannot be dropped, stored, framed or put into a menu, stays through a death, and
+  goes back when Temper takes the six iron. The Foreman and the Recipe Book are no longer part of the way to the horse.
+- **Strand 1 order** (`Strands`): M1A the Foreman's first shift, M1P the Mining Pickaxe 2 from his iron, M1B copper
+  Mining Armour + Survey Token, M1C an own booster in the pick, M1T ore trolls, the first page and the Surveyor's
+  stamp (builds the blueprint tool, opens the Mining pad), M2 Old Wick on the Mining Isle, M3 the Diamond Mining
+  Pickaxe. Then steel: M1D 38 iron, B1 Vex, B2 Cinder's hook, B3 the first rite boss. Then M4, M5, M7. The stamp and
+  the crossing are never skipped, the three kit steps go one by one, mining and steel never skip each other.
+- **Trolls only for a kitted miner**: Items `OreTrollListener` asks Quests `Strands#trollsReady` (reflection): on the
+  Mining road trolls start at M1T, never before Ledger's closing; off the road the old rule (from the first shift).
+  Players the Surveyor already sent hunting stay open. The Surveyor tells an unkitted miner what is missing instead of
+  opening the hunt. The first troll and the first page get a small popup, and the arrow points at the living troll
+  (`spot:ore_troll`).
+- The Surveyor's first stamp now always opens the pad and points to it (`Strands#mineBeforeBoss` is false and only
+  kept for an older Items jar). Blueprint tools stay items of their own (Robb 2026-12-03); nothing is built from the
+  player's pickaxe.
+- Deploy: Items + Quests on the six MMO backends, together, on Robb's go.

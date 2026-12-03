@@ -99,6 +99,20 @@ public final class PathLadder {
         return null;
     }
 
+    /** The Mining pad is open for this player: a blueprint tool was stamped, or the Mining Isle is known. */
+    private static boolean mineRoadOpen(Player player) {
+        try {
+            AetherionItems plugin = AetherionItems.getInstance();
+            if (plugin != null && plugin.blueprintUnlocks() != null && plugin.blueprintUnlocks().hasStampedAny(player)) {
+                return true;
+            }
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining != null && mining.knowsIsle(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
     private static boolean done(QuestProgressAccess quests, Player player, String quest) {
         try {
             return quests != null && quests.isQuestCompleted(player, quest);
@@ -172,6 +186,11 @@ public final class PathLadder {
         if (!f.mounted()) {
             out.add(de ? "Temper in der Schmiede will sechs Eisenbarren für Hufeisen. Dann gehört das Pferd dir."
                     : "Temper at the forge wants six iron ingots for horseshoes. Then the horse is yours.");
+        }
+        if (f.mounted() && !f.hooked() && !mineRoadOpen(player)) {
+            // 2026-12-03 (Robb): Mining comes first, steel (hook and boss) is the second chapter
+            out.add(de ? "Erst Mining: der Shaft Foreman in der Shabby Mine. Ausrüstung, dein erstes Blaupausen-Werkzeug, dann die Mining-Insel."
+                    : "Mining first: the Shaft Foreman in the Shabby Mine. Your kit, your first blueprint tool, then the Mining Isle.");
         }
         if (!f.hooked()) {
             out.add(de ? "Hol dir bei Cinder in den Borderlands deinen Enterhaken."

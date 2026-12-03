@@ -1063,6 +1063,16 @@ public class NpcListener implements Listener {
             return;
         }
 
+        if (!hasStampedAnyBlueprint(player) && !playerHasSurveyorBlueprint(player) && !blueprintHuntOpen(player)
+                && !de.aetherion.quests.listener.Strands.trollsReady(player)) {
+            // 2026-12-03 (Robb): trolls and pages only for a kitted miner; before that he says what is missing
+            LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "surveyor.kit_first_1",
+                    "No pages for you yet. Ore trolls only crawl out for a kitted miner."));
+            LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "surveyor.kit_first_2",
+                    "Mining Pickaxe 2, copper armour, a booster in the pick. Then dig, and bring me the page."));
+            return;
+        }
+
         // Hunt unlocks on first talk. Desk stays quiet until the first blueprint is stamped.
         enableBlueprintHunt(player);
 
@@ -1152,6 +1162,18 @@ public class NpcListener implements Listener {
 
 
     /** @return true if hunt was newly enabled this click. */
+    /** The hunt was opened for this player before (an earlier talk with the Surveyor). */
+    private static boolean blueprintHuntOpen(Player player) {
+        try {
+            Object result = Class.forName("de.aetherion.items.mining.BlueprintHunt")
+                    .getMethod("unlocked", org.bukkit.entity.Player.class)
+                    .invoke(null, player);
+            return result instanceof Boolean && (Boolean) result;
+        } catch (ReflectiveOperationException | NoClassDefFoundError ignored) {
+            return false;
+        }
+    }
+
     private static boolean enableBlueprintHunt(Player player) {
         try {
             Object result = Class.forName("de.aetherion.items.mining.BlueprintHunt")
@@ -1300,11 +1322,11 @@ public class NpcListener implements Listener {
     private void briefIronPay(Player player, QuestNPC npc) {
         npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_pay",
                 "Good shift. In the Recipe Book coal turns your pick into a Mining Pickaxe, the bars make it a Mining Pickaxe 2."));
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_next",
-                "With that you break the iron ore in here. Temper needs six, Cinder six more."));
+        // 2026-12-03 (Robb): the Foreman is the start of Mining now, after the horse; what comes next is the kit
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.kit_next",
+                "Then copper armour and a booster in it. Kitted like that, the ore trolls come out for you."));
+        // the thread's own arrow takes over (the horse first if it is still open, then the Mining Pickaxe 2)
         de.aetherion.quests.ui.QuestHint.clearPending(player);
-        de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.temper_shoes", "Temper · horseshoes"));
     }
 
     private void briefSurveyorNext(Player player, QuestNPC npc) {

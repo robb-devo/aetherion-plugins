@@ -246,7 +246,21 @@ public final class QuestHint {
         if (id != null && id.equals(SPOT_PREFIX + "altar")) {
             return altarLocation();
         }
+        if (id != null && id.equals(de.aetherion.quests.listener.Strands.TROLL)) {
+            return trollLocation(player);
+        }
         return npcLocation(id);
+    }
+
+    /** The ore troll that crawled out for this player (Items {@code OreTrollListener}), or null. */
+    private static Location trollLocation(Player player) {
+        try {
+            de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+            return items == null || items.getOreTrollListener() == null ? null
+                    : items.getOreTrollListener().trollOf(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return null;
+        }
     }
 
     /** The Borderlands powder altar (Items {@code BorderlandsRiteService}), or null. */

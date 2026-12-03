@@ -460,6 +460,7 @@ names:
   - {en: "Tide Latch", de: "Gezeitenhaken"}
   - {en: "Mining Pickaxe", de: "Bergbau-Spitzhacke"}
   - {en: "Iron Mining Pickaxe", de: "Eisen-Bergbau-Spitzhacke"}
+  - {en: "Temper's Pickaxe", de: "Tempers Spitzhacke"}
   - {en: "GOD Pickaxe", de: "GOTT-Spitzhacke"}
   - {en: "GOD Axe", de: "GOTT-Axt"}
   - {en: "GOD Sword", de: "GOTT-Schwert"}
@@ -1173,6 +1174,8 @@ text:
   - {en: "§7Cable never yanks you — gas is look-only.", de: "§7Das Seil reißt dich nie — Gas folgt nur deinem Blick."}
   - {en: "§8Hang · boost · swing · chain.", de: "§8Hängen · boosten · schwingen · verketten."}
   - {en: "§7It mines. That is the entire personality.", de: "§7Sie baut ab. Das ist die ganze Persönlichkeit."}
+  - {en: "§7On loan from Temper. It breaks iron ore.", de: "§7Von Temper geliehen. Sie bricht Eisenerz."}
+  - {en: "§8Goes back to him with the six iron.", de: "§8Geht mit den sechs Eisen an ihn zurück."}
   - {en: "§7The rocks are not impressed. Yet.", de: "§7Die Felsen sind unbeeindruckt. Noch."}
   - {en: "§7Trees have started taking it personally.", de: "§7Die Bäume nehmen es langsam persönlich."}
   - {en: "§7Farming, but make it an insult.", de: "§7Ackerbau, aber als Schimpfwort."}

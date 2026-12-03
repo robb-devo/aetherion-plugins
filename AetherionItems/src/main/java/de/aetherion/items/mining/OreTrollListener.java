@@ -157,19 +157,72 @@ public final class OreTrollListener implements Listener {
     }
 
     /**
-     * Trolls crawl for everyone from the Shaft Foreman on (R-24): First Shift handed out, running or done.
-     * Players the Surveyor already sent hunting stay open too.
+     * Trolls crawl once the player is kitted (Robb 2026-12-03: full gear and a few boosters first, then the trolls):
+     * Quests decides ({@code Strands#trollsReady}: on the Mining road the pick carries its first booster). Players the
+     * Surveyor already sent hunting stay open too.
      */
     private boolean trollsOpen(Player player) {
         UUID id = player.getUniqueId();
         if (trollsOpen.contains(id)) {
             return true;
         }
-        if (BlueprintHunt.unlocked(player) || foremanShiftStarted(player)) {
+        if (BlueprintHunt.unlocked(player) || questsSayReady(player)) {
             trollsOpen.add(id);
             return true;
         }
         return false;
+    }
+
+    /** Quests' answer; an older Quests jar without it keeps the old rule (First Shift handed out, R-24). */
+    private static boolean questsSayReady(Player player) {
+        try {
+            Object result = Class.forName("de.aetherion.quests.listener.Strands")
+                    .getMethod("trollsReady", Player.class)
+                    .invoke(null, player);
+            return Boolean.TRUE.equals(result);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
+            return foremanShiftStarted(player);
+        }
+    }
+
+    /** A living troll that crawled out for this player (the Mining road's arrow points at it), or null. */
+    public Location trollOf(Player player) {
+        if (player == null) {
+            return null;
+        }
+        for (Map.Entry<UUID, UUID> entry : liveTrolls.entrySet()) {
+            if (!player.getUniqueId().equals(entry.getValue())) {
+                continue;
+            }
+            Entity troll = plugin.getServer().getEntity(entry.getKey());
+            if (troll != null && troll.isValid() && !troll.isDead() && troll.getWorld().equals(player.getWorld())) {
+                return troll.getLocation();
+            }
+        }
+        return null;
+    }
+
+    private static boolean german(Player player) {
+        try {
+            return de.aetherion.core.api.AetherServices.german(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    /** The small popup under the compass; false where the pack-drawn HUD is off. */
+    private static boolean note(Player player, String title, String... rows) {
+        try {
+            var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
+            java.util.List<net.kyori.adventure.text.Component> lines = new java.util.ArrayList<>();
+            for (String row : rows) {
+                lines.add(legacy.deserialize("§7" + row));
+            }
+            return de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.PICK,
+                    legacy.deserialize(title), net.kyori.adventure.text.format.NamedTextColor.GOLD, lines, 200);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
     }
 
     /** First Shift is ACTIVE, READY or COMPLETED. Uses only long-standing Quests API, so old Quests jars still answer. */
@@ -246,11 +299,19 @@ public final class OreTrollListener implements Listener {
         world.playSound(spot, Sound.ENTITY_ZOMBIE_VILLAGER_CURE, 0.55f, 1.6f);
         world.playSound(spot, Sound.BLOCK_STONE_BREAK, 0.45f, 0.7f);
         if (aggro != null) {
-            aggro.sendMessage("§6✦ §eTiny Ore Troll §7crawls out of the vein!");
+            boolean de = german(aggro);
+            aggro.sendMessage(de ? "§6✦ §eEin kleiner Erz-Troll §7kriecht aus der Ader!"
+                    : "§6✦ §eTiny Ore Troll §7crawls out of the vein!");
             ActionBarLane.show(aggro, net.kyori.adventure.text.Component.text(
-                    "Pickaxe only · rarity = damage",
+                    de ? "Nur mit der Spitzhacke · Seltenheit = Schaden" : "Pickaxe only · rarity = damage",
                     net.kyori.adventure.text.format.NamedTextColor.YELLOW
             ));
+            if (firstPage(aggro)) {
+                // the first one is announced (playtest 2026-12-03: "nichts reagiert darauf")
+                note(aggro, de ? "Erz-Troll!" : "Ore Troll!",
+                        de ? "Er trägt eine Blaupausen-Seite." : "It carries a blueprint page.",
+                        de ? "Schlag ihn mit der Spitzhacke." : "Strike it with your pickaxe.");
+            }
         }
         return troll;
     }
@@ -454,8 +515,11 @@ public final class OreTrollListener implements Listener {
             return;
         }
         killer.playSound(killer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 0.8f);
-        if (!firstPage(killer) && ThreadLocalRandom.current().nextDouble() >= BLUEPRINT_CHANCE) {
-            killer.sendMessage("§6Tiny Ore Troll §7crumbles — no schematic this time.");
+        boolean de = german(killer);
+        boolean first = firstPage(killer);
+        if (!first && ThreadLocalRandom.current().nextDouble() >= BLUEPRINT_CHANCE) {
+            killer.sendMessage(de ? "§6Der Erz-Troll §7zerbröselt. Diesmal ohne Seite."
+                    : "§6Tiny Ore Troll §7crumbles. No page this time.");
             return;
         }
         AetherionItems items = AetherionItems.getInstance();
@@ -475,7 +539,13 @@ public final class OreTrollListener implements Listener {
         if (items.blueprintUnlocks() != null) {
             items.blueprintUnlocks().markCollected(killer, kind.id());
         }
-        killer.sendMessage("§b✦ §fBlueprint: " + kind.display() + " §7— take it to the §eSurveyor§7.");
+        killer.sendMessage(de ? "§b✦ §fBlaupause: " + kind.display() + " §7· bring sie zum §eSurveyor§7."
+                : "§b✦ §fBlueprint: " + kind.display() + " §7· take it to the §eSurveyor§7.");
+        if (first) {
+            note(killer, de ? "Blaupausen-Seite" : "Blueprint page",
+                    de ? "Der Surveyor stempelt sie," : "The Surveyor stamps it",
+                    de ? "tiefer in der Shabby Mine." : "deeper in the Shabby Mine.");
+        }
         killer.playSound(killer.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.75f, 1.35f);
     }
 
