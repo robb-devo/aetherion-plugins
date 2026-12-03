@@ -41,6 +41,11 @@ commands:
     aliases: [minejournal]
     permission: aetherion.mines.use
 
+  lullveins:
+    description: "Lullveins, the mining endgame (leave: /lullveins leave)"
+    usage: "/lullveins [leave]"
+    permission: aetherion.mines.use
+
 permissions:
   aetherion.mines.use:
     default: true

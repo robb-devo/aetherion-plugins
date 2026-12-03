@@ -1359,6 +1359,24 @@ CAST = {
                                 apron_top=2, bracers="a8acb4", gloves="3a2a1e", belt="c83a2a", belt_row=10,
                                 belt_overlay=True, buckle="a8acb4"),
                      legs=dict(pants="3a3030", boots="1a1414", boot_h=4)),
+    # ── Lullveins (mining endgame, Kernring) ──
+    # Ysolde, the Heart's keeper: silver hair, violet eyes, deep violet robe, lilac sash and a crystal pendant.
+    "lull_ysolde": dict(slim=True, skin="pale", eyes="violet", hair="e8e4f4", hair_style="long", fringe=2, mouth="flat",
+                        torso=dict(shirt="2a2440", over="robe", over_color="3e2e6a", sash="b88ae8", necklace="c8a0f0"),
+                        legs=dict(pants="2a2440", boots="1a1624", boot_h=3)),
+    # Master Gorm, Core Forge: bald, big white beard, soot, dark apron, amethyst bracers and boot cuffs.
+    "lull_gorm": dict(skin="deep", eyes="amber", hair="d8d4cc", hair_style="bald", beard="full", beard_color="e0dcd4",
+                      wrinkles=True, soot=True, mouth="grin",
+                      torso=dict(shirt="3a2a24", sleeve="3a2a24", sleeve_len=3, over="apron", over_color="2a2a30",
+                                 apron_top=2, bracers="9a5ae0", gloves="1e1a16", stains="4a3a5a"),
+                      legs=dict(pants="2e2a28", boots="16120e", boot_h=4, boot_cuff="9a5ae0")),
+    # Kurbel-Kalle, the lift's crank man: grey moustache, flat cap, red scarf, blue overalls, work gloves.
+    "lull_kalle": dict(skin="warm", eyes="brown", hair="8a8a88", hair_style="short", beard="moustache",
+                       beard_color="b0b0aa", rosy=True, wrinkles=True, mouth="grin",
+                       hat=dict(kind="flatcap", color="4a3a2a", rows=2),
+                       torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=5, over="overalls", over_color="2e4a6a",
+                                  scarf="c83a3a", gloves="6a4a2e"),
+                       legs=dict(pants="2e4a6a", boots="2a1e16", boot_h=3)),
 }
 
 # Ids that belong to another module: --modules writes each to <repo>/<folder>/<id>.png.
@@ -1385,6 +1403,8 @@ MODULE_OUT = {
     "beta_courier": _BETA,
     "hub_modpack": _PIT, "hub_shop": _PIT,
 }
+# Lullveins cast (AetherionMining).
+MODULE_OUT.update({"lull_ysolde": _MINING, "lull_gorm": _MINING, "lull_kalle": _MINING})
 
 
 def front_preview(skin, slim=False, scale=6):

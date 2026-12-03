@@ -1,0 +1,29 @@
+# Lullveins: the mining endgame. A hollow sphere with Heaven above, Hell below and the Lullheart in the middle.
+# Players: /lullveins (and /lullveins leave). Admins: /lullveins admin status|open|close|tp|drill|splinters|fill|...
+enabled: true
+# auto = only on the main server; here = this server; off = nowhere
+host: auto
+world: lullveins
+# false = only admins (aetherion.mines.admin) may go in. Open it with /lullveins admin open.
+open: false
+min-mining-level: 30
+
+run:
+  # Voices each pillar takes (3 pillars in Heaven, 3 in Hell).
+  voices-per-pillar: 4
+  # Chance that a mined ore drops a voice, by ore tier (Heaven / Hell):
+  # common = lapis / nether gold, mid = diamond / quartz, rare = emerald / debris, prize = diamond block / netherite block
+  voice-chance:
+    common: 0.10
+    mid: 0.22
+    rare: 0.5
+    prize: 1.0
+  splinters-min: 8
+  splinters-max: 12
+  coins: 2500
+  mining-xp: 1500
+  module-chance: 0.12
+
+safety:
+  # Falls longer than this (blocks) turn into slow falling. There is no fall damage in Lullveins.
+  slow-fall-after: 12
