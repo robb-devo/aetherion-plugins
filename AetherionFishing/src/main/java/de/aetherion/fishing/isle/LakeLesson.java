@@ -63,6 +63,8 @@ public final class LakeLesson {
 
     private final FishIsle isle;
     private final Map<UUID, BossBar> bars = new HashMap<>();
+    /** Finished lessons already reported this server session (veterans and earlier finishers too). */
+    private final Set<UUID> reported = new HashSet<>();
     private final Map<UUID, Integer> streak = new HashMap<>();
     private final Map<UUID, Long> brokeUntil = new HashMap<>();
     /** The rare each lesson angler is hunting (forced again after every loss). */
@@ -87,6 +89,20 @@ public final class LakeLesson {
         }
     }
 
+    /**
+     * The strand's crossing step waits for this note. Veterans skip the lesson and players who finished it before
+     * the strands never sent it, so a finished profile on the isle reports once per server session.
+     */
+    private void reportDone(Player player) {
+        if (!reported.add(player.getUniqueId())) {
+            return;
+        }
+        QuestProgressAccess quests = AetherServices.quests();
+        if (quests != null) {
+            quests.noteUsed(player, DONE_NOTE);
+        }
+    }
+
     // ------------------------------------------------------------------ heartbeat (every 10 ticks)
 
     private void tick() {
@@ -99,6 +115,9 @@ public final class LakeLesson {
             AnglerProfiles.Profile profile = isle.profiles().of(player);
             if (profile.lesson == NEW) {
                 begin(player, profile);
+            }
+            if (profile.lesson >= DONE) {
+                reportDone(player);
             }
             if (profile.lesson == FIND && !isle.line().forced(player.getUniqueId())) {
                 // After a relog / restart: the hunted rare is on the next bite again.
@@ -284,11 +303,17 @@ public final class LakeLesson {
         if (quests != null) {
             quests.noteUsed(player, DONE_NOTE);
         }
+        reported.add(player.getUniqueId());
+        // the two closing lines, then the keep line (signature find) and the way back (strand design 4.6, E5)
         List<String> lines = List.of(
                 t(player, "That's fishing here, {player}: patience, then one honest pull. Keep it clean and the water warms.",
                         "So geht Angeln hier, {player}: Geduld, dann ein ehrlicher Zug. Bleib sauber, und das Wasser wird warm."),
                 t(player, "Odile keeps the Angler's Log — every species, every weight. Tilly's bait changes what bites. The pad home's where you landed.",
-                        "Odile führt das Anglerbuch — jede Art, jedes Gewicht. Tillys Köder ändern, was beißt. Das Pad nach Hause ist, wo du gelandet bist."));
+                        "Odile führt das Anglerbuch — jede Art, jedes Gewicht. Tillys Köder ändern, was beißt. Das Pad nach Hause ist, wo du gelandet bist."),
+                t(player, "Keep that Trophy Fish, whatever Odile offers: at Fishing 20 the Dock Scaler at Anker Harbour asks for one.",
+                        "Den Trophy Fish behältst du, egal was Odile bietet: Bei Fishing 20 will der Dock Scaler am Anker Harbour einen."),
+                t(player, "Salmon and cod from these waters make the Ripple Rod, and Odile keeps the Angler's Log. Back on the mainland, the Dock Scaler at Anker Harbour takes Compressed Cod from Fishing 10.",
+                        "Lachs und Kabeljau aus diesen Gewässern ergeben die Ripple Rod, und Odile führt das Anglerbuch. Zurück auf dem Festland nimmt der Dock Scaler am Anker Harbour ab Fishing 10 Komprimierten Kabeljau."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
         chips.add(new TalkAccess.Reply(t(player, "Odile's Log", "Odiles Buch"), NamedTextColor.LIGHT_PURPLE,
                 () -> pointRole(player, LakeRole.TAXIDERMIST), t(player, "Where's Odile?", "Wo ist Odile?")));

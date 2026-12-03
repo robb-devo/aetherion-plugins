@@ -60,6 +60,8 @@ public final class MineLesson {
 
     private final MineIsle isle;
     private final Map<UUID, BossBar> bars = new HashMap<>();
+    /** Finished lessons already reported this server session (veterans and earlier finishers too). */
+    private final Set<UUID> reported = new HashSet<>();
     private final Set<UUID> armed = new HashSet<>();
     private BukkitTask task;
 
@@ -81,6 +83,20 @@ public final class MineLesson {
         }
     }
 
+    /**
+     * The strand's crossing step waits for this note. Veterans skip the lesson and players who finished it before
+     * the strands never sent it, so a finished profile on the isle reports once per server session.
+     */
+    private void reportDone(Player player) {
+        if (!reported.add(player.getUniqueId())) {
+            return;
+        }
+        QuestProgressAccess quests = AetherServices.quests();
+        if (quests != null) {
+            quests.noteUsed(player, DONE_NOTE);
+        }
+    }
+
     // ------------------------------------------------------------------ heartbeat (every 10 ticks)
 
     private void tick() {
@@ -93,6 +109,9 @@ public final class MineLesson {
             MineProfiles.Profile profile = isle.profiles().of(player);
             if (profile.lesson == NEW) {
                 begin(player, profile);
+            }
+            if (profile.lesson >= DONE) {
+                reportDone(player);
             }
             if (profile.lesson == FIND && !isle.crystals().hasGeode(player.getUniqueId())) {
                 // After a relog / restart (or a lost geode): the next strike grows one.
@@ -297,11 +316,17 @@ public final class MineLesson {
         if (quests != null) {
             quests.noteUsed(player, DONE_NOTE);
         }
+        reported.add(player.getUniqueId());
+        // the two closing lines, then the keep line (signature find) and the way back (strand design 4.6, E5)
         List<String> lines = List.of(
                 t(player, "That's mining here, {player}: read the rock, keep the beat. Power opens the rock — rhythm empties it.",
                         "So geht Bergbau hier, {player}: Fels lesen, Takt halten. Kraft öffnet den Fels — Rhythmus leert ihn."),
                 t(player, "Otto hands out contracts — that's the steady money. Brann's Deep Forge turns ore into marks for keeps. The pad home's by my lamp.",
-                        "Otto vergibt Aufträge — das ist das sichere Geld. Branns Tiefe Schmiede macht aus Erz bleibende Marken. Das Pad nach Hause ist an meiner Lampe."));
+                        "Otto vergibt Aufträge — das ist das sichere Geld. Branns Tiefe Schmiede macht aus Erz bleibende Marken. Das Pad nach Hause ist an meiner Lampe."),
+                t(player, "Keep this one, whatever Ilse or Otto offer: at Mining twenty the Assayer on Ore Ridge asks for exactly this find.",
+                        "Den hier behältst du, egal was Ilse oder Otto bieten: Bei Mining 20 will der Assayer auf dem Ore Ridge genau diesen Fund."),
+                t(player, "Otto Brassbuckle's contracts pay for ore; copper and iron make your next pick. Back on the mainland, the Assayer on Ore Ridge takes Compressed Coal from Mining 8.",
+                        "Otto Brassbuckles Aufträge zahlen für Erz; aus Kupfer und Eisen wird deine nächste Spitzhacke. Zurück auf dem Festland nimmt der Assayer auf dem Ore Ridge ab Mining 8 Komprimierte Kohle."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
         chips.add(new TalkAccess.Reply(t(player, "Otto's contracts", "Ottos Aufträge"), NamedTextColor.GOLD,
                 () -> pointRole(player, MineRole.CLERK), t(player, "Where's Otto?", "Wo ist Otto?")));
