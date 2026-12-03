@@ -208,8 +208,9 @@ final class KipLine {
         return out;
     }
 
+    /** Kip's spot at the face, or null while the line is off (then he isn't put up at all). */
     Location home() {
-        return digSpot == null ? null : digSpot.clone();
+        return !ready || digSpot == null ? null : digSpot.clone();
     }
 
     /** Where to look from far away (compass, "is anybody near"). */

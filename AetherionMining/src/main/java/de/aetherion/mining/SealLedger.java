@@ -180,7 +180,8 @@ public final class SealLedger {
         } catch (IOException error) {
             return;
         }
-        int fixed = 0;
+        List<Block> stuck = new ArrayList<>();
+        List<Material> rocks = new ArrayList<>();
         for (String line : lines) {
             String[] part = line.trim().split("\\s+");
             if (part.length < 4 || line.startsWith("#")) {
@@ -191,12 +192,22 @@ public final class SealLedger {
                         Integer.parseInt(part[2]));
                 Material rock = Material.matchMaterial(part[3]);
                 if (rock != null && block.getType() == Material.BEDROCK) {
-                    block.setType(rock, false);
-                    fixed++;
+                    stuck.add(block);
+                    rocks.add(rock);
                 }
             } catch (IllegalArgumentException ignored) {
                 // skip a bad line
             }
+        }
+        // Fingerprint: bedrock at a good few of exactly these spots only happens on Mining Eldervale itself
+        // (any other server's "world" leaves untouched).
+        if (stuck.size() < Math.min(10, lines.size())) {
+            return;
+        }
+        int fixed = 0;
+        for (int i = 0; i < stuck.size(); i++) {
+            stuck.get(i).setType(rocks.get(i), false);
+            fixed++;
         }
         if (fixed > 0) {
             Logger log = plugin.getLogger();
