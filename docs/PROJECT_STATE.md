@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Playtest fixes after the first run with a friend** (2026-12-03 evening, not live yet; at the end). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET; at the end). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -79,7 +79,18 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-02 22:54 CET)
+## Live plugin builds (sha256 prefix, 2026-12-03 22:59 CET)
+
+**Playtest fixes, 2026-12-03 22:50-22:59 CET (`main` `c6ef6acb`, PR #263, section "Playtest fixes after the first run
+with a friend"):** Items `214f4232`, Quests `718c7f5d`, AetherMobs `1a416f6e` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c,
+mmo-m (were Items `9856d6fa`, Quests `cac5629e`, AetherMobs `953e5a65`); Mining `e4387fff` on mmo-t, mmo-r, mmo-c,
+mmo-m (was `2d540f4b`); Guilds `134b45af` on mmo-i (was `5b61dafa`); Pit `b725c299` on the hub (was `348e4bad`). Core
+`ccfea32f` on all seven, unchanged; no pack, no config. Every server empty for a minute first, mmo-t first; boots
+clean (no stack at `de.aetherion`; the known Essentials line on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island line on
+mmo-r). Nothing tested in-game. Rollback `staging/playtestfix-20261203-224430/rollback.sh --all` (scripts: branch
+`claude/playtest-fixes-deploy`, `deploy/playtestfix`). **Found at the check: `plugins/AetherionItems/player-ranks.yml`
+is one own file per backend, not shared** (mmo-t and the hub hold no rank rows), so the join overlay of this round
+does not bring a rank given on another backend; ranks on the hub and mmo-t still need a shared file.
 
 **Denser ground arrows and a hub sky without lanterns, 2026-12-02 22:41-22:54 CET (`main` `a7eeffbb`, PR #240 +
 #241):** Pit `a9377cf2` on the hub (was `02032320`: the rising lanterns out of the sky's rotation), then Core
@@ -2393,11 +2404,11 @@ Hell: crimson timber; nothing walkable upside down). Compiled and checked offlin
 - **Open**: never run; walk it and judge the size of the halls and the light. Lullveins 1.0's four open decisions
   stand unchanged.
 
-## Playtest fixes after the first run with a friend (2026-12-03 evening, not live yet)
+## Playtest fixes after the first run with a friend (2026-12-03 evening, live since 22:59 CET)
 
 Robb and a friend (an experienced Hypixel player) played hub, Morningbell, the Mining Isle, the Lullveins and a
-private island. Their list and the evening's logs gave these fixes (branch `claude/playtest-bugs-1203`). Compiled
-only, nothing tested in-game.
+private island. Their list and the evening's logs gave these fixes (PR #263, `main` `c6ef6acb`; live on all seven
+servers since 2026-12-03 22:59 CET, see the live builds on top). Nothing tested in-game.
 
 - **Tutorial no longer restarts on re-entry** (AetherionPit `TutorialGate`, `TransferBridge`): the lobby's
   `/tutorial` wrote a fresh replay ticket on every call, so the lessons began at the first bell each time. Now
@@ -2421,8 +2432,9 @@ only, nothing tested in-game.
 - **Catch Sphere back onto its stack** (AetherMobs `BetaSphereManager`): the returned sphere is matched by its kind,
   not by `isSimilar` (a stack whose text was redrawn no longer matched and the sphere went to another slot).
 - **Special ranks on the tutorial isle and the hub** (Items `RankBadgeService`): the join overlays the player's
-  rank from the shared `player-ranks.yml` (before, only a transfer import did), so a rank given elsewhere while
-  the server ran is known, and the badge file the hub reads is right.
+  rank from `player-ranks.yml` on disk (before, only a transfer import did). **This does not fix the hub and mmo-t
+  yet:** the deploy check showed the file is one per backend, not shared; the rank rows have to move to the
+  network's shared folder first.
 - **Insta Craft with Shift** (Items `RecipeBookListener`): Shift-click crafts as many as the ingredients allow
   (cap 576; things that do not stack stop when the bag is full).
 - **Inventory full** (Items `FullBagNote`): one small note under the compass that the Storage holds more (at most

@@ -27,6 +27,8 @@ public final class Config {
     public String cockpitUrl = "https://raw.githubusercontent.com/robb-devo/aetherion-plugins/main/AetherionHelm/cockpit/cockpit.sealed";
     public boolean trustCloudflare = true;
     public boolean secureCookies = true;
+    /** No login: every visitor acts as the owner account. Set "openAccess": false in helm.json to bring the login back. */
+    public boolean openAccess = true;
     public final List<ServerDef> servers = new ArrayList<>();
 
     private Config(Path file) {
@@ -46,6 +48,7 @@ public final class Config {
         c.timezone = Json.text(n, "timezone", c.timezone);
         c.cockpitUrl = Json.text(n, "cockpitUrl", c.cockpitUrl);
         if (n.has("trustCloudflare")) c.trustCloudflare = n.get("trustCloudflare").asBoolean();
+        if (n.has("openAccess")) c.openAccess = n.get("openAccess").asBoolean();
         if (n.has("secureCookies")) c.secureCookies = n.get("secureCookies").asBoolean();
         if (n.has("ctl") && n.get("ctl").isArray()) {
             List<String> ctl = new ArrayList<>();

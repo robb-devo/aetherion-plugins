@@ -50,6 +50,7 @@ public final class LiveHub {
                 return;
             }
             Auth.Session s = h.auth.session(ctx.cookie(Auth.COOKIE), h.api.clientIp(ctx.header("CF-Connecting-IP"), ctx.session.getRemoteAddress().toString()));
+            if (s == null && h.cfg.openAccess) s = h.auth.openSession();
             if (s == null || s.enrolling()) {
                 ctx.closeSession(4401, "login");
                 return;

@@ -183,6 +183,12 @@ public final class Auth {
         return new Session(r.id(), u, r.state());
     }
 
+    /** Login-free access: a session of the owner account, never stored. Null when there is no owner. */
+    public Session openSession() {
+        User u = db.one("SELECT * FROM users WHERE role='owner' AND disabled=0 ORDER BY id LIMIT 1", this::user);
+        return u == null ? null : new Session(-1, u, "ok");
+    }
+
     public void logout(long sessionId) {
         db.exec("DELETE FROM sessions WHERE id=?", sessionId);
     }
