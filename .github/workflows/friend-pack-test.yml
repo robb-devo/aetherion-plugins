@@ -43,6 +43,9 @@ jobs:
         run: |
           bash friend-pack-test/run_game.sh server /tmp/t/game /tmp/t/out/server
           python3 friend-pack-test/verdict.py server /tmp/t/out/server
+      - name: Log excerpts
+        if: always()
+        run: bash friend-pack-test/dump_log.sh /tmp/t/out/title /tmp/t/out/server
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,6 +80,9 @@ jobs:
         run: |
           bash friend-pack-test/run_game.sh world /tmp/t/game /tmp/t/out/world
           python3 friend-pack-test/verdict.py world /tmp/t/out/world
+      - name: Log excerpts
+        if: always()
+        run: bash friend-pack-test/dump_log.sh /tmp/t/out/world
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
