@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Skill strand 1: Mining first, combat attached** (2026-12-03, not live yet; see its section at the end). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -2243,3 +2243,37 @@ jar extracts its own (its texts describe the hut, tent and boat). `--data` puts 
 
 Superseded by this round: "Werkhof" and the stage-0 ramp under "Private island as its own game", "no marked spots"
 in the tour of 2026-11-22, the sneak + scroll coach on the tool's action bar of 2026-11-25.
+
+## Skill strand 1: Mining first, combat attached (2026-12-03, cloud session, NOT live)
+
+Design: `/mnt/project-files/audit/MMO-R_SKILL_STRAENGE.md` (owner) and `MMO-R_SKILL_STRAENGE_BAU.md` (builder; its
+"Vorrang" section on top overrides older text). Robb approved E2 (strand 1 fully, the other three up to their island
+lesson), E3 (signature quests at 20) and E5 (the few new story lines), plus the round-5 amounts.
+
+- **One road holds the arrow** after Miss Ledger's stamp (`quests/listener/Strands`): Mining (recommended), Farming,
+  Foraging, Fishing or none. Ledger closes the intro once (stamp film, card "THE ROADS ARE OPEN", the step, four
+  chips); players who passed her before the closing existed get it on their next visit. Switch at Ledger, in the
+  Journal (row 4 is the road tile while a road runs; the Path entry steps aside) or `/aquest strand [pick <road>|menu]`.
+  Config `strands.enabled` (default true; false gives the arrow back to the old desk roads).
+- **Strand 1 stages**: M1A Foreman/Surveyor/ore trolls → M1B copper Mining Armour + Survey Token → M1C Mining
+  Pickaxe 2, then an own Coal Booster socketed at the anvil → M1D iron for hook and blade (38, or 6 once the iron
+  sword exists) → B1 Vex (lesson_steel, Combat Sword) → B2 Cinder's hook (field near Vex's gate: 3 silk, barb,
+  16 bones; iron; Iron Combat Sword) → B3 first rite boss (done when a T1 rite boss is in the Codex) → M2 Mining
+  pad and Old Wick → M3 Diamond Mining Pickaxe → M4 coal_audit (3 Compressed Coal) → M5 signature_crystal at
+  Mining 20 → M7 Mining 30. Farming FA1/FA2, Foraging FO1/FO2, Fishing FI1/FI2 end at their island lesson.
+- **Arrow layers**: on a skill isle whose lesson is not done the strand is silent; a held quest keeps the compass
+  (no quest target → the strand's); otherwise the strand. QuestHint shows the strand only while no quest is tracked.
+  SurveyorMineHintListener only keeps its craft backup; the harbour forage tip is for the Foraging road only.
+- **Amounts and luck**: Cinder takes 3 silk and pays in one visit when everything is there; the first raider barb is
+  sure once per player (Items `BorderlandsSalvage`, player PDC `barb_sure`, not after `cinder_hook_paid`); the Iron
+  Combat Sword takes 16 bones; coal_audit 3 Compressed Coal; the Rite Warden hands the first spirit once (V16).
+- **Altar (V13)**: one waiting boss per caller and no second copy of a living boss; the spirit stays in hand
+  (`BorderlandsRiteService.callerBossAlive`). The ignition shows "Yellow ! parry, red !! roll."
+- **Surveyor**: the first stamp of a strand-1 player before B3 sends them to the ore hall first; every stamp names
+  the tool's best place (V4).
+- **Crossings (PR B)**: a rider on a pad hears "Off the horse first" instead of a fake launch; a launched player
+  steps off the landing pad once before any pad lifts them again; the sealed Mining pad names the Surveyor's stamp.
+  The four isle lessons report ISLE_LESSON_* for veterans and earlier finishers once per server session, and their
+  teachers add the keep line (signature find) and the way back.
+- **Not in this round**: the classic chest-desk entries at Ledger, a card line on Cinder's hook card without a
+  spirit (V16 covers it), the Mining Isle ore thinning (own thread: no diamond or netherite there).

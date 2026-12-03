@@ -73,7 +73,8 @@ public final class PathLadder {
         return new Facts(lesson, arrived && lesson == null, mounted, hooked, rite,
                 codex != null && codex.bossKills(player, "dungeon_sentinel") > 0L,
                 codex != null && codex.bossKills(player, "pathwarden") > 0L,
-                codex != null && codex.bossKills(player, "aetherion") > 0L,
+                codex != null && (codex.bossKills(player, "dungeon_aetherion") > 0L
+                        || codex.bossKills(player, "aetherion") > 0L), // the Codex stores dungeon_aetherion (V2)
                 level, best, bestName);
     }
 

@@ -481,7 +481,7 @@ public class RecipeRegistry {
 
         registerLadderMix(
                 "combat_sword_2", RecipeCategory.COMBAT, customItem.createCombatSword2(), Rarity.RARE,
-                customItem.createCombatSword(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE));
+                customItem.createCombatSword(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE, 8)); // 16 bones (strand r5, A3)
         registerLadderMix(
                 "combat_sword_3", RecipeCategory.COMBAT, customItem.createCombatSword3(), Rarity.EPIC,
                 customItem.createCombatSword2(),

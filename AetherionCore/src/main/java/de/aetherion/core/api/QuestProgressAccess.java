@@ -103,6 +103,27 @@ public interface QuestProgressAccess {
         return null;
     }
 
+    /**
+     * The skill road on the Journal's Today page (2026-12-03, skill strands): {@code label} names the road that has the
+     * arrow ("★ Mining", "No arrow"), {@code lore} its step and that a click switches. Null while no road runs yet.
+     */
+    record StrandTile(String label, List<String> lore) {
+    }
+
+    /** The road tile for this player, or null (no strands, or Miss Ledger has not closed the intro yet). */
+    default StrandTile strandTile(Player player) {
+        return null;
+    }
+
+    /** Lets the player switch roads or turn the road's arrow off (clickable lines in chat). */
+    default void openStrandChooser(Player player) {
+    }
+
+    /** A one-off mark in the player's quest file (for example {@code cinder_hook_paid}); false without Quests. */
+    default boolean hasMark(Player player, String key) {
+        return false;
+    }
+
     /** Active and ready-to-turn-in quests for the Aether Journal, tracked quest first (empty without Quests). */
     default List<JournalQuest> journalQuests(Player player) {
         return List.of();

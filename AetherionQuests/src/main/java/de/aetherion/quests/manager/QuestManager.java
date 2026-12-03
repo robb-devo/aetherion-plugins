@@ -711,6 +711,11 @@ public class QuestManager {
             }
         }
         // Fishing rod / coin rewards wait until turn-in (see completeQuest).
+        try {
+            // skill strands: Vex's line for players without a blade, the Rite Warden's first spirit (V16)
+            de.aetherion.quests.listener.Strands.onAccepted(player, quest);
+        } catch (RuntimeException | LinkageError ignored) {
+        }
 
         return true;
     }
@@ -2534,7 +2539,10 @@ public class QuestManager {
         return null;
     }
 
-    /** Active quests other than {@code keep} with at least one counted objective step. */
+    /**
+     * Active quests other than {@code keep} with at least one counted objective step, and a held story step (the
+     * Lullaby, {@code lullaby_*}) even without one: a rite boss kill would be lost for it (design 3.4, A-15 a).
+     */
     private List<Quest> activeWithProgress(Player player, Quest keep) {
         List<Quest> out = new ArrayList<>();
         for (Quest quest : quests.values()) {
@@ -2542,6 +2550,10 @@ public class QuestManager {
                 continue;
             }
             if (getQuestState(player, quest) != QuestState.ACTIVE) {
+                continue;
+            }
+            if (quest.getId().startsWith("lullaby_")) {
+                out.add(quest);
                 continue;
             }
             PlayerQuestData data = getOrLoadPlayerData(player, quest.getId());
@@ -2580,9 +2592,19 @@ public class QuestManager {
             titles.add(titleFor(player, old));
         }
         String dropped = String.join("§7, §f", titles);
-        player.sendMessage(de.aetherion.quests.lang.LangPack.format(player, "msg.quest_switch.warn",
-                "§e⚠ §7Taking §f{0}§7 drops §f{1}§7, and its progress is lost.",
-                titleFor(player, quest), dropped));
+        boolean storyOnly = true;
+        for (Quest old : atRisk) {
+            storyOnly &= old.getId().startsWith("lullaby_");
+        }
+        if (storyOnly) {
+            player.sendMessage(de.aetherion.quests.lang.LangPack.format(player, "msg.quest_switch.warn_story",
+                    "§e⚠ §7Taking §f{0}§7 drops your story step §f{1}§7.",
+                    titleFor(player, quest), dropped));
+        } else {
+            player.sendMessage(de.aetherion.quests.lang.LangPack.format(player, "msg.quest_switch.warn",
+                    "§e⚠ §7Taking §f{0}§7 drops §f{1}§7, and its progress is lost.",
+                    titleFor(player, quest), dropped));
+        }
         player.sendMessage(de.aetherion.quests.lang.LangPack.msg(player, "quest_switch.confirm",
                 "§7Accept it again within a minute to switch. Finished quests always stay."));
         player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.8f);

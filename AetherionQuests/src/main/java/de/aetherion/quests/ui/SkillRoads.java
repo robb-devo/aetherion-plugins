@@ -96,7 +96,7 @@ public final class SkillRoads {
      * The door: orientation is filed, the four roads open. One title card + a low gate sound + a chime,
      * listener only. Plays once, on the first stamp (the desk's "Where next?" doesn't repeat it).
      */
-    private static void doorOpens(Player player) {
+    public static void doorOpens(Player player) {
         player.showTitle(net.kyori.adventure.title.Title.title(
                 Component.text(LangPack.ui(player, "roads_open_title", "THE ROADS ARE OPEN"), NamedTextColor.LIGHT_PURPLE),
                 net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(

@@ -825,11 +825,11 @@ openUp.addReward(
         Quest coalAudit = new Quest(
                 "coal_audit",
                 "Coal Audit",
-                "The Assayer wants five Compressed Coal. Bring receipts, not excuses."
+                "The Assayer wants three Compressed Coal. Bring receipts, not excuses."
         );
         coalAudit.setServiceId("ore_ledger");
         coalAudit.requireCategory(AetherSkill.Category.MINING, 8);
-        coalAudit.addObjective(new Objective(ObjectiveType.DELIVER, "compressed_coal", 5));
+        coalAudit.addObjective(new Objective(ObjectiveType.DELIVER, "compressed_coal", 3)); // five until the strand round (r5, A3)
         coalAudit.addReward(new Reward("Random Booster", 1));
         coalAudit.addReward(new Reward("Coins", 160));
         coalAudit.addReward(new Reward("XP", 120));

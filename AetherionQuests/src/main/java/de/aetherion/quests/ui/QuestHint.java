@@ -58,7 +58,11 @@ public final class QuestHint {
             "mine_pad", new double[] {22.5, 55.0, 305.5},
             // the Shabby Mine (2026-11-30, region files): the tunnel's mouth, and the hall floor in front of the ore
             "mine_mouth", new double[] {34.5, 57.0, 200.5},
-            "ore_hall", new double[] {46.5, 54.0, 226.5}
+            "ore_hall", new double[] {46.5, 54.0, 226.5},
+            // skill strand 1 (2026-12-03): the T1 field a few steps from Vex's gate toward the altar (silk, barbs,
+            // bones, the first spirit), and Otto Brassbuckle's desk on the Mining Isle (Mining config mine-cast.clerk)
+            "steel_field", new double[] {179.5, 60.0, 109.5},
+            "mine_isle_otto", new double[] {-53.5, 99.0, 519.5}
     );
 
     private QuestHint() {
@@ -235,7 +239,27 @@ public final class QuestHint {
         if (id != null && id.equals(SPOT_PREFIX + de.aetherion.quests.listener.MineWay.ORE)) {
             return de.aetherion.quests.listener.MineWay.target(player);
         }
+        if (id != null && id.equals(SPOT_PREFIX + "altar")) {
+            return altarLocation();
+        }
         return npcLocation(id);
+    }
+
+    /** The Borderlands powder altar (Items {@code BorderlandsRiteService}), or null. */
+    private static Location altarLocation() {
+        try {
+            org.bukkit.World world = Bukkit.getWorld(de.aetherion.items.world.BorderlandsRiteService.ALTAR_WORLD);
+            return world == null ? null : new Location(world, de.aetherion.items.world.BorderlandsRiteService.ALTAR_X,
+                    de.aetherion.items.world.BorderlandsRiteService.ALTAR_Y + 1.0,
+                    de.aetherion.items.world.BorderlandsRiteService.ALTAR_Z);
+        } catch (LinkageError ex) {
+            return null;
+        }
+    }
+
+    /** Hint ids without a place: done wherever the player stands (the Recipe Book, a skill level). */
+    private static boolean placeless(String id) {
+        return (SPOT_PREFIX + "recipe_book").equals(id) || (SPOT_PREFIX + "anywhere").equals(id);
     }
 
     public static void tickAll(QuestManager questManager) {
@@ -243,6 +267,11 @@ public final class QuestHint {
             return;
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
+            try {
+                de.aetherion.quests.listener.Strands.tick(player, questManager);
+            } catch (RuntimeException | LinkageError ignored) {
+                // the strand's moments are extras
+            }
             if (hiddenFor(player)) {
                 BossBar bar = BARS.get(player.getUniqueId());
                 if (bar != null) {
@@ -281,17 +310,32 @@ public final class QuestHint {
      */
     private static void followThread(QuestManager questManager, Player player) {
         de.aetherion.quests.listener.MountChain.ThreadHint thread;
+        boolean strand = false;
         try {
             thread = de.aetherion.quests.listener.MountChain.horseHint(player, questManager);
-        } catch (RuntimeException ex) {
-            return;
-        }
-        if (thread == null) {
+            if (thread == null) {
+                // after the horse: the skill strand the player follows (2026-12-03), or Ledger's closing before it
+                thread = de.aetherion.quests.listener.Strands.hint(player, questManager);
+                strand = true;
+            }
+        } catch (RuntimeException | LinkageError ex) {
             return;
         }
         UUID id = player.getUniqueId();
         Hint pending = PENDING.get(id);
-        if (pending != null && !de.aetherion.quests.listener.MountChain.ownsHint(pending.npcId())) {
+        if (thread == null) {
+            // the strand is silent (an isle's lesson leads, or no arrow picked): its own leftover arrow goes too
+            if (pending != null && de.aetherion.quests.listener.Strands.active(player, questManager)
+                    && de.aetherion.quests.listener.Strands.owns(player, pending.npcId())) {
+                PENDING.remove(id);
+                clear(player);
+            }
+            return;
+        }
+        boolean owned = strand
+                ? de.aetherion.quests.listener.Strands.owns(player, pending == null ? null : pending.npcId())
+                : de.aetherion.quests.listener.MountChain.ownsHint(pending == null ? null : pending.npcId());
+        if (pending != null && !owned) {
             return;
         }
         String label = de.aetherion.core.api.JournalText.t(thread.label());
@@ -310,6 +354,17 @@ public final class QuestHint {
             return false;
         }
         String npc = pending.npcId().toLowerCase(Locale.ROOT);
+        try {
+            if (de.aetherion.quests.listener.Strands.isCurrent(player, questManager, npc)) {
+                // the skill strand points here right now (its pins hold until the strand moves on)
+                return true;
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+        }
+        if (npc.equals(SPOT_PREFIX + "anywhere")) {
+            // a strand step without a place (a skill level): only while the strand stands on it
+            return false;
+        }
         if (de.aetherion.quests.listener.MountChain.ownsHint(npc) && npc.startsWith(SPOT_PREFIX)) {
             // the first horse's steps (the Recipe Book, the ore): as long as the thread stands there
             return de.aetherion.quests.listener.MountChain.horseHint(player, questManager) != null;
@@ -433,7 +488,7 @@ public final class QuestHint {
             note += " §8· §7" + de.aetherion.quests.lang.LangPack.ui(player, "via_lift", "via the King's Lift");
         }
 
-        if (target == null && (SPOT_PREFIX + "recipe_book").equals(hint.npcId())) {
+        if (target == null && placeless(hint.npcId())) {
             // a step without a place (craft it in the Journal's Recipe Book): done wherever you stand
             BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
                     "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint") + " §8• §f" + hint.label() + note));
