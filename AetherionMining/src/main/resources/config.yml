@@ -377,7 +377,7 @@ mine-scenes:
             "81.75 73 532.75", "82.6 73 532.15", "83.55 73 531.7", "84.5 73 531.5", "85.5 73 531.5"]
     # the points lever (block cell), the spoil heap, a tool rack at the face, a wheelbarrow by the track
     lever: "75 73 537"
-    heap: "87.0 73 531.6"
+    heap: "86.8 73 532.0"
     rack: "65.5 72 537.5 -90"
     barrow: "70.3 73 533.2 200"
     thanks-coins: 25
@@ -396,3 +396,17 @@ mine-scenes:
     - "102.5 0 552.5 minecraft:ambient.cave 0.6 30 30"
     - "13.5 6 539.5 minecraft:ambient.cave 0.6 34 30"
     - "42.5 40 541.5 minecraft:block.stone.hit 0.25 34 4 0.6"
+  # Old Wick's lost lamps: seven lanterns lying about in quiet corners ("x y z" cells); all seven pay reward-coins.
+  # Move one with /mineisle dev scene:lamp:<n>:here
+  lamps:
+    reward-coins: 150
+    spots:
+      - "20 35 454"
+      - "18 146 521"
+      - "136 94 592"
+      - "159 46 547"
+      - "-84 52 579"
+      - "-65 98 622"
+      - "100 2 577"
+  # the cast at their own work while watched from a few steps off (Brann hammers, Nan stirs, ...)
+  cast-idle: true

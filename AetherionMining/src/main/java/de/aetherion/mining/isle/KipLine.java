@@ -246,7 +246,7 @@ final class KipLine {
         }
         age++;
         if (age % 20 == 1 || tub == null) {
-            if (!watched()) {
+            if (!watched(tub == null ? SEE : SEE + 8.0)) {
                 if (tub != null) {
                     removeAll();
                     reset();
@@ -272,13 +272,13 @@ final class KipLine {
         }
     }
 
-    private boolean watched() {
+    private boolean watched(double see) {
         Location middle = middle();
         if (middle == null || !middle.isChunkLoaded()) {
             return false;
         }
         for (Player player : middle.getWorld().getPlayers()) {
-            if (player.getLocation().distanceSquared(middle) <= SEE * SEE) {
+            if (player.getLocation().distanceSquared(middle) <= see * see) {
                 return true;
             }
         }
@@ -345,7 +345,11 @@ final class KipLine {
         double k = Math.min(1.0, walkTicks / (double) walkTotal);
         double x = walkFrom.getX() + (walkTo.getX() - walkFrom.getX()) * k;
         double z = walkFrom.getZ() + (walkTo.getZ() - walkFrom.getZ()) * k;
-        double y = k < 0.5 ? walkFrom.getY() : walkTo.getY();
+        // on the higher floor wherever there is one underfoot (the trench at the face is a step down)
+        double hi = Math.max(walkFrom.getY(), walkTo.getY());
+        double lo = Math.min(walkFrom.getY(), walkTo.getY());
+        double y = hi == lo || digSpot.getWorld().getBlockAt((int) Math.floor(x), (int) Math.floor(hi) - 1,
+                (int) Math.floor(z)).getType().isSolid() ? hi : lo;
         if (age % 2 == 0 || k >= 1.0) {
             Location step = new Location(digSpot.getWorld(), x, y, z, walkFrom.getYaw(), 0f);
             kip.move(step, false);

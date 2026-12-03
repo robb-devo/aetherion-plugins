@@ -22,7 +22,8 @@ public enum MineRole {
                     "Seven quarries, four depths, one old man with a ladder. Ask me where.",
                     "The Undercroft's lit by nothing. Take a lantern in your off-hand or learn the walls by feel.",
                     "Heard a bell? That's the mountain. Heard two? Run.",
-                    "They call it Glimmerwater because nobody could spell the old name."
+                    "They call it Glimmerwater because nobody could spell the old name.",
+                    "Lost seven of my old lamps in the last rockfall. If you find one lying about, it's mine."
             )),
     CLERK("Otto Brassbuckle", "Contract Office", "§6", "mine_otto", false, Material.WRITABLE_BOOK,
             "Foreman Contracts · shifts · rerolls",

@@ -38,6 +38,7 @@ final class MineScenes implements Listener {
     private final SceneBody kipBody;
     private final KipLine kip;
     private final MineCrew crew;
+    private final LostLamps lamps;
     private final List<Emitter> emitters = new ArrayList<>();
     private final List<Integer> nextSound = new ArrayList<>();
     private boolean routed;
@@ -50,10 +51,11 @@ final class MineScenes implements Listener {
         this.kipBody = new SceneBody(isle, "kip", "Kip", "§6", "mine_kip", false, Material.MINECART, "root_cellar");
         this.kip = new KipLine(isle, kipBody);
         this.crew = new MineCrew(isle);
+        this.lamps = new LostLamps(isle);
     }
 
     void start() {
-        KipLine.sweep(MineWorld.world(isle.plugin()));
+        sweep();
         FancyBody.removeAll(SceneBody.PREFIX);
         load();
         task = Bukkit.getScheduler().runTaskTimer(isle.plugin(), this::tick, 60L, 1L);
@@ -67,10 +69,12 @@ final class MineScenes implements Listener {
             kipBody.remove();
         }
         crew.load();
+        lamps.load();
         emitters.clear();
         nextSound.clear();
         if (!on) {
             crew.shutdown();
+            lamps.removeAll();
             return;
         }
         for (String raw : isle.plugin().getConfig().getStringList("mine-scenes.ambience")) {
@@ -101,9 +105,23 @@ final class MineScenes implements Listener {
             task = null;
         }
         kip.removeAll();
-        KipLine.sweep(MineWorld.world(isle.plugin()));
+        lamps.removeAll();
+        sweep();
         kipBody.remove();
         crew.shutdown();
+    }
+
+    /** Leftovers of a crash or a reload: nothing of ours stands about ownerless. */
+    private void sweep() {
+        World world = MineWorld.world(isle.plugin());
+        if (world == null) {
+            return;
+        }
+        for (org.bukkit.entity.Entity entity : world.getEntities()) {
+            if (entity.getScoreboardTags().contains(KipLine.TAG) || entity.getScoreboardTags().contains(LostLamps.TAG)) {
+                entity.remove();
+            }
+        }
     }
 
     private void tick() {
@@ -120,6 +138,9 @@ final class MineScenes implements Listener {
         }
         if (age % 20 == 0) {
             ambience();
+        }
+        if (age % 20 == 10) {
+            lamps.tick();
         }
     }
 
@@ -146,11 +167,6 @@ final class MineScenes implements Listener {
         if (player == null || body == null) {
             return;
         }
-        if (isle.lesson().deferring(player)) {
-            player.sendMessage("§7" + MineLesson.t(player, "Old Wick's lesson first — the bar up top shows the way.",
-                    "Erst Old Wicks Lektion — die Leiste oben zeigt den Weg."));
-            return;
-        }
         if (kipBody.body().equalsIgnoreCase(body)) {
             kip.talk(player);
             return;
@@ -160,12 +176,23 @@ final class MineScenes implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
     public void onInteract(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof Interaction clicked)
-                || !clicked.getScoreboardTags().contains(KipLine.TAG)) {
+        if (!(event.getRightClicked() instanceof Interaction clicked)) {
+            return;
+        }
+        boolean line = clicked.getScoreboardTags().contains(KipLine.TAG);
+        boolean lamp = clicked.getScoreboardTags().contains(LostLamps.TAG);
+        if (!line && !lamp) {
             return;
         }
         event.setCancelled(true);
-        kip.click(event.getPlayer(), clicked);
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (line) {
+            kip.click(event.getPlayer(), clicked);
+        } else {
+            lamps.click(event.getPlayer(), clicked);
+        }
     }
 
     @EventHandler
@@ -209,7 +236,15 @@ final class MineScenes implements Listener {
     String dev(Player player, String verb, String arg) {
         if (verb == null || verb.isBlank() || verb.equals("status")) {
             return "§7Scenes: " + (on ? "§aon" : "§coff") + "\n" + kip.status() + "\n" + crew.status()
-                    + "\n§7Sounds: §f" + emitters.size();
+                    + "\n§7Sounds: §f" + emitters.size() + "\n" + lamps.status(player);
+        }
+        if (verb.equals("lamp")) {
+            String[] part = arg.split(":");
+            try {
+                return lamps.place(player, Integer.parseInt(part[0]));
+            } catch (NumberFormatException ex) {
+                return "§7/mineisle dev scene:lamp:<n>:here §8(puts lost lamp n where you stand)";
+            }
         }
         if (verb.equals("reload")) {
             isle.plugin().reloadConfig();
