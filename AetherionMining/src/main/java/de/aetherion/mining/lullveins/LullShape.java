@@ -22,6 +22,9 @@ public final class LullShape {
 
     // ── Frame ──────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /** Bumped whenever the generated blocks change, so an existing world is generated anew (1 = 1.0, 2 = the Stollen). */
+    public static final int VERSION = 2;
+
     /** Centre of the sphere and of the Heart. */
     public static final int CX = 0;
     public static final int CY = 128;
@@ -36,9 +39,9 @@ public final class LullShape {
     /** Heaven = Hell's layout lifted by this many blocks. */
     public static final int SHIFT = 2 * DISTRICT_DROP;               // 104
     public static final int HEAVEN_TOP = HELL_TOP + SHIFT;          // 180
-    /** Heaven's slab is this thick under its base surface; under it the core space opens. */
-    public static final int SLAB = 14;
-    public static final int HEAVEN_BOTTOM = HEAVEN_TOP - SLAB;      // 166
+    /** Heaven's slab is this thick under its base surface (three mine levels fit); under it the core space opens. */
+    public static final int SLAB = 30;
+    public static final int HEAVEN_BOTTOM = HEAVEN_TOP - SLAB;      // 150
 
     /** Radius of Heaven's hole and of Hell's crater. */
     public static final double HOLE_R = 24.0;
@@ -113,7 +116,33 @@ public final class LullShape {
         public static final short RING_PARAPET = 41;
         public static final short CRATER = 42;
         public static final short LIGHT13 = 43;
-        public static final int COUNT = 44;
+        // The Stollen (1.1).
+        public static final short MINE_FLOOR = 44;
+        public static final short MINE_POST = 45;
+        public static final short MINE_BEAM_X = 46;
+        public static final short MINE_BEAM_Z = 47;
+        public static final short RAIL_NS = 48;
+        public static final short RAIL_EW = 49;
+        public static final short RAIL_NE = 50;
+        public static final short RAIL_NW = 51;
+        public static final short RAIL_SE = 52;
+        public static final short RAIL_SW = 53;
+        public static final short LADDER_S = 54;
+        public static final short STAIR_N = 55;
+        public static final short STAIR_E = 56;
+        public static final short STAIR_S = 57;
+        public static final short STAIR_W = 58;
+        public static final short ZONE0 = 59;
+        public static final short ZONE1 = 60;
+        public static final short ZONE2 = 61;
+        public static final short ZONE0_GLOW = 62;
+        public static final short ZONE1_GLOW = 63;
+        public static final short ZONE2_GLOW = 64;
+        public static final short SHELF = 65;
+        public static final short TABLE = 66;
+        public static final short HAY = 67;
+        public static final short FLETCH = 68;
+        public static final int COUNT = 69;
 
         private Code() {
         }
@@ -139,7 +168,48 @@ public final class LullShape {
             p[Code.CHAIN] = "minecraft:chain[axis=y]";
             p[Code.LANTERN] = "minecraft:lantern[hanging=true]";
             p[Code.JETTY] = "minecraft:polished_tuff";
+            p[Code.RAIL_NS] = "minecraft:rail[shape=north_south]";
+            p[Code.RAIL_EW] = "minecraft:rail[shape=east_west]";
+            p[Code.RAIL_NE] = "minecraft:rail[shape=north_east]";
+            p[Code.RAIL_NW] = "minecraft:rail[shape=north_west]";
+            p[Code.RAIL_SE] = "minecraft:rail[shape=south_east]";
+            p[Code.RAIL_SW] = "minecraft:rail[shape=south_west]";
+            p[Code.LADDER_S] = "minecraft:ladder[facing=south]";
+            p[Code.SHELF] = "minecraft:bookshelf";
+            p[Code.HAY] = "minecraft:hay_block[axis=y]";
+            p[Code.FLETCH] = "minecraft:fletching_table";
         }
+        // The Stollen: birch timber under Heaven, crimson under Hell; each pillar's sector has its own rock.
+        HEAVEN[Code.MINE_FLOOR] = "minecraft:birch_planks";
+        HEAVEN[Code.MINE_POST] = "minecraft:stripped_birch_log[axis=y]";
+        HEAVEN[Code.MINE_BEAM_X] = "minecraft:stripped_birch_log[axis=x]";
+        HEAVEN[Code.MINE_BEAM_Z] = "minecraft:stripped_birch_log[axis=z]";
+        HEAVEN[Code.STAIR_N] = "minecraft:birch_stairs[facing=north]";
+        HEAVEN[Code.STAIR_E] = "minecraft:birch_stairs[facing=east]";
+        HEAVEN[Code.STAIR_S] = "minecraft:birch_stairs[facing=south]";
+        HEAVEN[Code.STAIR_W] = "minecraft:birch_stairs[facing=west]";
+        HEAVEN[Code.TABLE] = "minecraft:birch_slab[type=top]";
+        HEAVEN[Code.ZONE0] = "minecraft:amethyst_block";
+        HEAVEN[Code.ZONE1] = "minecraft:packed_ice";
+        HEAVEN[Code.ZONE2] = "minecraft:raw_gold_block";
+        HEAVEN[Code.ZONE0_GLOW] = "minecraft:pearlescent_froglight";
+        HEAVEN[Code.ZONE1_GLOW] = "minecraft:sea_lantern";
+        HEAVEN[Code.ZONE2_GLOW] = "minecraft:ochre_froglight";
+        HELL[Code.MINE_FLOOR] = "minecraft:crimson_planks";
+        HELL[Code.MINE_POST] = "minecraft:stripped_crimson_stem[axis=y]";
+        HELL[Code.MINE_BEAM_X] = "minecraft:stripped_crimson_stem[axis=x]";
+        HELL[Code.MINE_BEAM_Z] = "minecraft:stripped_crimson_stem[axis=z]";
+        HELL[Code.STAIR_N] = "minecraft:crimson_stairs[facing=north]";
+        HELL[Code.STAIR_E] = "minecraft:crimson_stairs[facing=east]";
+        HELL[Code.STAIR_S] = "minecraft:crimson_stairs[facing=south]";
+        HELL[Code.STAIR_W] = "minecraft:crimson_stairs[facing=west]";
+        HELL[Code.TABLE] = "minecraft:crimson_slab[type=top]";
+        HELL[Code.ZONE0] = "minecraft:magma_block";
+        HELL[Code.ZONE1] = "minecraft:warped_wart_block";
+        HELL[Code.ZONE2] = "minecraft:gilded_blackstone";
+        HELL[Code.ZONE0_GLOW] = "minecraft:shroomlight";
+        HELL[Code.ZONE1_GLOW] = "minecraft:verdant_froglight";
+        HELL[Code.ZONE2_GLOW] = "minecraft:ochre_froglight";
         HEAVEN[Code.SHELL] = "minecraft:calcite";
         HEAVEN[Code.SHELL_VEIN] = "minecraft:amethyst_block";
         HEAVEN[Code.ROCK] = "minecraft:calcite";
@@ -293,7 +363,8 @@ public final class LullShape {
                         }
                         continue;
                     }
-                    if (code == Code.ROCK || code == Code.ROCK2 || code == Code.TOPSOIL) {
+                    if (code == Code.ROCK || code == Code.ROCK2 || code == Code.TOPSOIL
+                            || code == Code.ZONE0 || code == Code.ZONE1 || code == Code.ZONE2) {
                         boolean exposed = isAir(cells, i + 1) || isAir(cells, i - 1)
                                 || isAir(grid[idx + 18], i) || isAir(grid[idx - 18], i)
                                 || isAir(grid[idx + 1], i) || isAir(grid[idx - 1], i);
@@ -348,6 +419,8 @@ public final class LullShape {
         int underChain;
         boolean liftChain;
         boolean jetty;
+        /** The Stollen in this column (null = none). */
+        LullMines.Info mine;
     }
 
     static Column column(int x, int z) {
@@ -368,6 +441,8 @@ public final class LullShape {
             angle += 360.0;
         }
         c.angle = angle;
+        c.mine = LullMines.column(x, z);
+        boolean ramp = c.mine != null && c.mine.ramp;
 
         // Plaza by the lift.
         c.plaza = r >= HOLE_R - 0.5 && r <= PLAZA_R_OUT && angleDiff(angle, PLAZA_ANGLE) <= PLAZA_HALF_DEG;
@@ -397,6 +472,9 @@ public final class LullShape {
             double flat = c.pad ? Math.max(0.0, (c.pillarDist - 4.0) / 2.0) : 0.0;
             s = s * flat;
         }
+        if (c.mine != null && c.mine.flat < 1.0) {
+            s = s * c.mine.flat;
+        }
         c.surf = (int) Math.round(s);
 
         // Ravines: five radial cuts through the outer district.
@@ -425,8 +503,8 @@ public final class LullShape {
             }
         }
 
-        // Pools (water in Heaven, molten glass in Hell): one per 22-block cell, not everywhere.
-        if (!c.plaza && !c.pad && c.ravine == Integer.MIN_VALUE && r > HOLE_R + 7 && r < 84) {
+        // Pools (water in Heaven, molten glass in Hell): one per 22-block cell, not everywhere. None by a ramp.
+        if (!c.plaza && !c.pad && !ramp && c.ravine == Integer.MIN_VALUE && r > HOLE_R + 7 && r < 84) {
             int cell = 22;
             int gx = Math.floorDiv(x, cell);
             int gz = Math.floorDiv(z, cell);
@@ -438,6 +516,9 @@ public final class LullShape {
                     }
                     double px = (gx + ox) * cell + 4 + ((hsh >>> 8) & 0xff) / 255.0 * (cell - 8);
                     double pz = (gz + oz) * cell + 4 + ((hsh >>> 16) & 0xff) / 255.0 * (cell - 8);
+                    if (LullMines.nearRamp(px, pz, 14.0)) {
+                        continue;
+                    }
                     double pr = 3.0 + ((hsh >>> 24) & 0xff) / 255.0 * 2.5;
                     double d = Math.hypot(x + 0.5 - px, (z + 0.5 - pz) * 1.25);
                     if (d < pr) {
@@ -451,8 +532,8 @@ public final class LullShape {
             }
         }
 
-        // Spikes on the surface.
-        if (!c.plaza && !c.pad && c.pool == 0 && c.ravine == Integer.MIN_VALUE && r > HOLE_R + 5 && r < 92) {
+        // Spikes on the surface (none by a ramp).
+        if (!c.plaza && !c.pad && !ramp && c.pool == 0 && c.ravine == Integer.MIN_VALUE && r > HOLE_R + 5 && r < 92) {
             int cell = 11;
             int gx = Math.floorDiv(x, cell);
             int gz = Math.floorDiv(z, cell);
@@ -464,6 +545,9 @@ public final class LullShape {
                     }
                     double px = (gx + ox) * cell + 2 + ((hsh >>> 8) & 0xff) / 255.0 * (cell - 4);
                     double pz = (gz + oz) * cell + 2 + ((hsh >>> 16) & 0xff) / 255.0 * (cell - 4);
+                    if (LullMines.nearRamp(px, pz, 6.0)) {
+                        continue;
+                    }
                     double pr = 1.3 + ((hsh >>> 24) & 0xff) / 255.0 * 1.4;
                     int ph = 4 + (int) (((hsh >>> 32) & 0xff) / 255.0 * 8.0);
                     double d = Math.hypot(x + 0.5 - px, z + 0.5 - pz);
@@ -668,8 +752,16 @@ public final class LullShape {
         }
 
         if (ly > surf) {
+            // A ramp's curb and the top of its portal stand on the ground.
+            if (c.mine != null) {
+                short m = LullMines.above(ly, c.mine, surf);
+                if (m >= 0) {
+                    return m;
+                }
+            }
             // Amethyst clusters / fungi on open ground, sparse.
-            if (ly == surf + 1 && !c.plaza && !c.pad && c.pool == 0 && c.ravine == Integer.MIN_VALUE) {
+            if (ly == surf + 1 && !c.plaza && !c.pad && c.pool == 0 && c.ravine == Integer.MIN_VALUE
+                    && (c.mine == null || !c.mine.ramp)) {
                 long hsh = Noise.hash(x, z, 151);
                 if ((hsh & 0x7f) == 0) {
                     return Code.CLUSTER;
@@ -680,6 +772,13 @@ public final class LullShape {
 
         // Below the surface.
         if (c.ravine != Integer.MIN_VALUE && ly > c.ravine) {
+            // Where a gallery runs through a ravine, its planks and rails carry on as a boardwalk.
+            if (c.mine != null) {
+                short m = LullMines.inRavine(ly, c.mine);
+                if (m >= 0) {
+                    return m;
+                }
+            }
             return Code.AIR;
         }
         if (c.pool > 0) {
@@ -695,8 +794,15 @@ public final class LullShape {
             }
         }
 
+        // The Stollen: galleries, halls, rooms, shafts and ramps.
+        if (c.mine != null) {
+            short m = LullMines.cell(ly, c.mine, c.r);
+            if (m >= 0) {
+                return m;
+            }
+        }
         // Caves inside the slab (and in the same band of Hell), never right under a pool.
-        if (c.pool == 0 && ly <= -4 && ly >= -12) {
+        if (c.pool == 0 && ly <= -4 && ly >= -SLAB + 3) {
             if (cave(x, ly, z)) {
                 return Code.AIR;
             }
@@ -715,6 +821,11 @@ public final class LullShape {
         if (ly == surf && c.ravine == Integer.MIN_VALUE) {
             return Code.TOPSOIL;
         }
+        // Each pillar's sector has its own rock underground, thickest round its hall.
+        short zone = LullMines.zoneRock(x, ly, z, c.angle);
+        if (zone >= 0) {
+            return zone;
+        }
         double strata = Noise.n3(x / 9.0, (ly + (heaven ? 0 : 7)) / 3.5, z / 9.0, 31);
         if (strata > 0.52) {
             return Code.ACCENT;
@@ -729,8 +840,11 @@ public final class LullShape {
         if (Math.abs(a) < 0.075 && Math.abs(b) < 0.11) {
             return true;
         }
-        double chamber = Noise.n3(x / 31.0, ly / 9.0, z / 31.0, 43);
-        return chamber > 0.5;
+        // Chambers: warped and in two octaves, so they come out round instead of following the noise lattice.
+        double wx = x + 9.0 * Noise.n3(x / 17.0, ly / 9.0, z / 17.0, 45);
+        double wz = z + 9.0 * Noise.n3(x / 17.0, ly / 9.0, z / 17.0, 46);
+        double chamber = 0.72 * Noise.n3(wx / 26.0, ly / 8.0, wz / 26.0, 43) + 0.28 * Noise.n3(wx / 9.0, ly / 4.0, wz / 9.0, 44);
+        return chamber > 0.44;
     }
 
     /** Kernring, its balconies, and the bridge to the lift. */
@@ -868,23 +982,27 @@ public final class LullShape {
     private static short ore(int x, int y, int z, Column c, short rock) {
         boolean heaven = y >= CY;
         int ly = y - (heaven ? HEAVEN_TOP : HELL_TOP);
-        if (ly > c.surf + 1 || c.plaza || c.pad) {
+        if (ly > c.surf + 1 || (c.plaza || c.pad) && ly > -5) {
             return rock;
         }
-        if (heaven && ly < -SLAB) {
-            return rock;
-        }
-        if (!heaven && ly < -14) {
+        if (ly < -SLAB) {
             return rock;
         }
         boolean deep = ly < c.surf - 1;
         double cluster = Noise.n3(x / 4.5, y / 4.5, z / 4.5, heaven ? 51 : 52);
         double boost = 1.0 + 2.2 * Math.max(0.0, cluster);
+        // Along the Stollen the walls stay rock with veins in them, not a wall of ore.
+        if (c.mine != null && LullMines.lines(ly, c.mine)) {
+            boost *= 0.5;
+        }
         double roll = (Noise.hash(x, y * 31 + 7, z) & 0xffff) / 65536.0;
         double common = (deep ? 0.15 : 0.045) * boost;
         double mid = (deep ? 0.07 : 0.016) * boost;
         double rare = (deep ? 0.016 : 0.003) * boost;
-        double prize = ly < -6 ? 0.0035 * boost : 0.0;
+        double prize = ly < -6 ? 0.0035 * boost * (ly < -20 ? 1.6 : 1.0) : 0.0;
+        if (LullMines.vault(x, ly, z)) {
+            prize = 0.09;
+        }
         if (roll < prize) {
             return Code.ORE_PRIZE;
         }
@@ -903,6 +1021,10 @@ public final class LullShape {
         roll -= common;
         if (deep && roll < 0.006) {
             return Code.GLOW;
+        }
+        roll -= 0.006;
+        if (rock >= Code.ZONE0 && rock <= Code.ZONE2 && roll < 0.03) {
+            return (short) (Code.ZONE0_GLOW + (rock - Code.ZONE0));
         }
         return rock;
     }
@@ -937,7 +1059,7 @@ public final class LullShape {
         boolean heaven = y >= CY;
         int ly = y - (heaven ? HEAVEN_TOP : HELL_TOP);
         // Ground light on a loose grid (every block of open ground within ~4 blocks of a light).
-        if (ly >= -14 && ly <= 16) {
+        if (ly >= -SLAB && ly <= 16) {
             long hsh = Noise.hash(x, z, heaven ? 171 : 172);
             if (Math.floorMod(x, 5) == (int) (hsh & 1) && Math.floorMod(z, 5) == (int) ((hsh >>> 1) & 1)) {
                 return ly <= c.surf - 3 ? Code.LIGHT11 : (heaven ? Code.LIGHT15 : Code.LIGHT13);

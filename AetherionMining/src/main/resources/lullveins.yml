@@ -7,6 +7,9 @@ world: lullveins
 # false = only admins (aetherion.mines.admin) may go in. Open it with /lullveins admin open.
 open: false
 min-mining-level: 30
+# When a new plugin version changes the sphere's shape (1.1 dug the Stollen), the old world is generated anew on the
+# next start (only its chunks go; players inside come back on the Kernring). false keeps the old world.
+rebuild-on-shape-change: true
 
 run:
   # Voices each pillar takes (3 pillars in Heaven, 3 in Hell).
@@ -23,6 +26,15 @@ run:
   coins: 2500
   mining-xp: 1500
   module-chance: 0.12
+
+finds:
+  # The Lullknappen's things in the Stollen: 8 in Heaven, 8 in Hell (right-click, once each).
+  enabled: true
+  splinters-each: 2
+  # Extra for all eight of one district.
+  splinters-set: 12
+  # A drill module for all sixteen.
+  module-for-all: true
 
 safety:
   # Falls longer than this (blocks) turn into slow falling. There is no fall damage in Lullveins.
