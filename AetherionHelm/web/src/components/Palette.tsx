@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Ban, LogOut, Megaphone, MicOff, Moon, Search, Server, Sun, Terminal } from "lucide-react";
+import { Ban, Megaphone, MicOff, Moon, Search, Server, Sun, Terminal } from "lucide-react";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { go } from "../lib/router";
-import { can, logout, session } from "../lib/session";
+import { can, session } from "../lib/session";
 import { useStore } from "../lib/store";
 import { resolved, setTheme } from "../lib/theme";
 import { live } from "../lib/live";
@@ -120,7 +120,6 @@ function PaletteBody() {
       run: () => setTheme(resolved() === "dark" ? "light" : "dark"),
       keywords: "theme appearance design light dark hell dunkel",
     });
-    out.push({ id: "a:logout", group: t("Actions"), label: t("Sign out"), icon: <LogOut />, run: () => logout(), keywords: "logout sign out abmelden" });
 
     const online = new Set((snap?.players ?? []).map((p) => p.uuid));
     const onlineMatches = ql.length >= 1 ? (snap?.players ?? []).filter((p) => p.name.toLowerCase().includes(ql)).slice(0, 6) : [];

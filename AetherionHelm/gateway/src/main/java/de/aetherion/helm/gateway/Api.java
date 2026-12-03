@@ -174,6 +174,7 @@ public final class Api {
                 if (!originAllowed(ctx.header("Origin"))) throw new Fail(403, "Fremde Herkunft");
             }
             Auth.Session s = h.auth.session(ctx.cookie(Auth.COOKIE), ip(ctx));
+            if (s == null && h.cfg.openAccess) s = h.auth.openSession();
             if (s != null) ctx.attribute("session", s);
             String path = ctx.path();
             if (OPEN.contains(path)) return;

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronRight, Compass, type LucideIcon, LayoutGrid, LogOut, Menu as MenuIcon, Search, Server, Terminal } from "lucide-react";
+import { Bell, ChevronRight, Compass, type LucideIcon, LayoutGrid, Menu as MenuIcon, Search, Server, Terminal } from "lucide-react";
 import { api } from "./lib/api";
 import { t } from "./lib/i18n";
 import { live, seedEvents } from "./lib/live";
 import { useRoute, go, href } from "./lib/router";
-import { can, logout, refreshMe, session } from "./lib/session";
+import { can, refreshMe, session } from "./lib/session";
 import { createStore, useStore } from "./lib/store";
 import type { HelmEvent } from "./lib/types";
 import { tap } from "./lib/native";
@@ -336,9 +336,6 @@ function MoreSheet() {
             <div className="title">{me.user.display}</div>
             <div className="sub">{me.user.roleLabel}</div>
           </div>
-          <button className="btn sm tinted red" onClick={() => logout()}>
-            <LogOut /> {t("Sign out")}
-          </button>
         </div>
       </div>
     </Sheet>
