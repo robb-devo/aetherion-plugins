@@ -11,6 +11,7 @@ import org.bukkit.util.Vector;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.logging.Level;
 
 /**
  * The cast at their own work while you watch from a little way off: Brann hammers at the Deep Forge (sparks, the
@@ -25,16 +26,28 @@ final class CastIdle {
 
     private final MineIsle isle;
     private final Map<MineRole, Integer> beat = new EnumMap<>(MineRole.class);
+    private boolean warned;
 
     CastIdle(MineIsle isle) {
         this.isle = isle;
     }
 
-    /** {@code standing}: where each placed body is now. */
+    /** {@code standing}: where each placed body is now. Never throws: the cast's own barks run after this. */
     void tick(Map<MineRole, Location> standing) {
         if (!isle.plugin().getConfig().getBoolean("mine-scenes.cast-idle", true)) {
             return;
         }
+        try {
+            work(standing);
+        } catch (RuntimeException | LinkageError error) {
+            if (!warned) {
+                warned = true;
+                isle.plugin().getLogger().log(Level.WARNING, "Mine cast idle work failed (logged once)", error);
+            }
+        }
+    }
+
+    private void work(Map<MineRole, Location> standing) {
         for (Map.Entry<MineRole, Location> entry : standing.entrySet()) {
             MineRole role = entry.getKey();
             Location at = entry.getValue();

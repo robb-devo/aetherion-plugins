@@ -18,9 +18,12 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.logging.Level;
 
 /**
  * The isle at work (Robb, 2026-12-03: the Mining Isle should be as nice as the tutorial, "gern, noch besser", with
@@ -41,6 +44,7 @@ final class MineScenes implements Listener {
     private final LostLamps lamps;
     private final List<Emitter> emitters = new ArrayList<>();
     private final List<Integer> nextSound = new ArrayList<>();
+    private final Set<String> failed = new HashSet<>();
     private boolean routed;
     private boolean on;
     private BukkitTask task;
@@ -63,6 +67,7 @@ final class MineScenes implements Listener {
 
     private void load() {
         on = isle.plugin().getConfig().getBoolean("mine-scenes.enabled", true) && MineWorld.world(isle.plugin()) != null;
+        failed.clear();
         kip.removeAll();
         boolean line = on && kip.load();
         if (!line) {
@@ -130,17 +135,28 @@ final class MineScenes implements Listener {
         }
         age++;
         if (age % 100 == 1) {
-            ensureBodies();
+            safely("bodies", this::ensureBodies);
         }
-        kip.tick();
+        safely("kip", kip::tick);
         if (age % 2 == 0) {
-            crew.tick();
+            safely("crew", crew::tick);
         }
         if (age % 20 == 0) {
-            ambience();
+            safely("ambience", this::ambience);
         }
         if (age % 20 == 10) {
-            lamps.tick();
+            safely("lamps", lamps::tick);
+        }
+    }
+
+    /** One scene that throws never stops the others, and the log hears about it once, not every tick. */
+    private void safely(String step, Runnable run) {
+        try {
+            run.run();
+        } catch (RuntimeException | LinkageError error) {
+            if (failed.add(step)) {
+                isle.plugin().getLogger().log(Level.WARNING, "Mine scenes: " + step + " failed (logged once until reload)", error);
+            }
         }
     }
 
