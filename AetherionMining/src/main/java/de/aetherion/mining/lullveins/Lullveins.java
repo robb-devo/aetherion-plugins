@@ -12,6 +12,7 @@ import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
 import org.bukkit.GameRule;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -83,6 +84,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private LullLift lift;
     private LullCast cast;
     private LullFinds finds;
+    private LullJournal journal;
+    /** Set on a player who has stood in Lullveins: the Journal (AetherionItems) lists the Lullveins page for them. */
+    private NamespacedKey seenKey;
     private final Map<UUID, Location> exits = new ConcurrentHashMap<>();
     private BukkitTask task;
     private boolean running;
@@ -161,6 +165,21 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         return cast;
     }
 
+    LullFinds finds() {
+        return finds;
+    }
+
+    /** Marks the player as someone who knows the place (the Journal's Atlas then lists the Lullveins page). */
+    private void seen(Player player) {
+        if (seenKey != null) {
+            player.getPersistentDataContainer().set(seenKey, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
+    private boolean knows(Player player) {
+        return seenKey != null && player.getPersistentDataContainer().has(seenKey, org.bukkit.persistence.PersistentDataType.BYTE);
+    }
+
     public String worldName() {
         return cfg.getString("world", "lullveins");
     }
@@ -225,7 +244,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         lift = new LullLift(this);
         cast = new LullCast(this);
         finds = new LullFinds(this);
+        journal = new LullJournal(this);
+        seenKey = new NamespacedKey(plugin, "lull_seen");
         pm.registerEvents(this, plugin);
+        pm.registerEvents(journal, plugin);
         pm.registerEvents(finds, plugin);
         pm.registerEvents(run, plugin);
         pm.registerEvents(forge, plugin);
@@ -269,6 +291,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
         if (forge != null) {
             forge.closeAll();
+            if (journal != null) {
+                journal.closeAll();
+            }
         }
         if (world != null) {
             for (Entity e : world.getEntities()) {
@@ -428,6 +453,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         finds.tick();
         if (ticks % 20 == 0) {
             LullLabels.sweep(plugin);
+            // The one small line top right: splinters and finds, only down here.
+            for (Player player : world.getPlayers()) {
+                LullChip.show(this, player);
+            }
         }
         if (ticks % 5 == 0) {
             int after = Math.max(4, cfg.getInt("safety.slow-fall-after", 12));
@@ -516,10 +545,6 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                     Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(3200), Duration.ofMillis(900))));
             player.playSound(to, Sound.BLOCK_BEACON_AMBIENT, SoundCategory.AMBIENT, 1.0f, 0.6f);
             player.playSound(to, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, 1.2f, 0.55f);
-            if (run.done(player) == 0 && !run.active(player)) {
-                LullText.say(player, "§7Ysolde waits at the §dHeart's console §7(east on the Core Ring). Master Gorm's forge is south, Kalle's lift right behind you.",
-                        "§7Ysolde wartet am §dHerz-Pult §7(Osten auf dem Kernring). Meister Gorms Schmiede liegt im Süden, Kalles Aufzug direkt hinter dir.");
-            }
         });
     }
 
@@ -605,6 +630,8 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 player.teleportAsync(spawnPoint(world));
             }
             run.hud(player);
+            seen(player);
+            cast.welcome(player);
         }, 10L);
     }
 
@@ -613,6 +640,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (run != null) {
             run.left(event.getPlayer());
         }
+        LullChip.clear(event.getPlayer());
     }
 
     @EventHandler
@@ -620,11 +648,16 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         Player player = event.getPlayer();
         if (isLull(event.getFrom())) {
             run.left(player);
+            LullChip.clear(player);
         } else if (isLull(player.getWorld())) {
             run.hud(player);
             if (items != null) {
                 items.speak(player);
             }
+            LullChip.show(this, player);
+            seen(player);
+            // The first time, Kalle (right behind the landing) says what to do here in three sentences.
+            cast.welcome(player);
         }
     }
 
@@ -696,6 +729,15 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
         if (sub.equals("leave") || sub.equals("verlassen") || sub.equals("exit")) {
             leave(player);
+            return true;
+        }
+        if (sub.equals("journal") || sub.equals("page") || sub.equals("seite")) {
+            // The Lullveins page of the Journal (Atlas): for everyone who has been down here.
+            if (!running || journal == null) {
+                LullText.say(player, "§dLullveins §7isn't here right now.", "§dLullveins §7ist gerade nicht da.");
+            } else if (knows(player) || mayEnter(player, true)) {
+                journal.open(player);
+            }
             return true;
         }
         enter(player);
@@ -800,6 +842,14 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                     sender.sendMessage("§7Your run is reset.");
                 }
             }
+            case "intro" -> {
+                // Test: Kalle's first-arrival explanation again, right now.
+                if (player != null && isLull(player.getWorld())) {
+                    cast.greet(player);
+                } else {
+                    sender.sendMessage("§7Stand in Lullveins for this.");
+                }
+            }
             case "finds" -> {
                 if (player == null) {
                     return;
@@ -823,7 +873,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 reload();
                 sender.sendMessage("§7lullveins.yml reloaded.");
             }
-            default -> sender.sendMessage("§7/lullveins admin status|open|close|tp [ring|heaven|hell|city|stollen|hallen|tiefe]|drill [player]|splinters [n]|module <id>|fill|reset|finds [reset]|respawn|reload");
+            default -> sender.sendMessage("§7/lullveins admin status|open|close|tp [ring|heaven|hell|city|stollen|hallen|tiefe]|drill [player]|splinters [n]|module <id>|fill|reset|intro|finds [reset]|respawn|reload");
         }
     }
 
@@ -840,11 +890,12 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
             out.add("leave");
+            out.add("journal");
             if (sender.hasPermission(ADMIN)) {
                 out.add("admin");
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("admin") && sender.hasPermission(ADMIN)) {
-            out.addAll(List.of("status", "open", "close", "tp", "drill", "splinters", "module", "fill", "reset", "finds", "respawn", "reload"));
+            out.addAll(List.of("status", "open", "close", "tp", "drill", "splinters", "module", "fill", "reset", "intro", "finds", "respawn", "reload"));
         } else if (args.length == 3 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("tp")) {
             out.addAll(List.of("ring", "heaven", "hell", "city", "stollen", "hallen", "tiefe"));
         } else if (args.length == 3 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("module")) {

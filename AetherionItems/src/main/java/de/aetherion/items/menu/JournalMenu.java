@@ -579,6 +579,10 @@ public final class JournalMenu {
         }
     }
 
+    /** The Lullveins page shows once the player has been down there (AetherionMining marks them). */
+    private static final String LULLVEINS = "Lullveins";
+    private static final NamespacedKey LULL_SEEN = NamespacedKey.fromString("aetherionmining:lull_seen");
+
     private static final List<Cmd> ATLAS_LINES = List.of(
             new Cmd("Dungeons", "dhub", JournalIcon.DUNGEONS, "The dungeon hub, from anywhere."),
             new Cmd("Exile", "exile", JournalIcon.EXILE, "Cross to the exile island, or come back."),
@@ -586,7 +590,14 @@ public final class JournalMenu {
     private static final List<Cmd> ISLE_JOURNALS = List.of(
             new Cmd("Grove", "grove", JournalIcon.GROVE, "Foraging Isle: journal, tour and wayfinder."),
             new Cmd("Mine Isle", "mineisle", JournalIcon.MINE_ISLE, "Mining Isle: journal, compass and crew tour."),
-            new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."));
+            new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."),
+            new Cmd(LULLVEINS, "lullveins journal", null, Material.AMETHYST_SHARD,
+                    "The Lullveins: what to do down there in three steps, your finds and your drill."));
+
+    private static boolean hidden(Player player, Cmd cmd) {
+        return LULLVEINS.equals(cmd.label()) && (LULL_SEEN == null
+                || !player.getPersistentDataContainer().has(LULL_SEEN, PersistentDataType.BYTE));
+    }
 
     /** The road tile from Quests (skill strands), or null before Ledger's stamp or without Quests. */
     private static QuestProgressAccess.StrandTile strandTile(Player player) {
@@ -1027,7 +1038,7 @@ public final class JournalMenu {
             if (row > 4) {
                 return;
             }
-            if (!available(player, cmd.command())) {
+            if (!available(player, cmd.command()) || hidden(player, cmd)) {
                 continue;
             }
             out.add(new Entry(row++, right, cmd.label(), Ink.INK,

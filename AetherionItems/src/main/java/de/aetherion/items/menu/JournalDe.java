@@ -63,6 +63,8 @@ final class JournalDe {
             {"Back to the Capital, once you have been there.", "Zurück in die Hauptstadt, sobald du dort warst."},
             {"Foraging Isle: journal, tour and wayfinder.", "Foraging-Insel: Buch, Führung und Wegweiser."},
             {"Mining Isle: journal, compass and crew tour.", "Mining-Insel: Buch, Kompass und Führung."},
+            {"The Lullveins: what to do down there in three steps, your finds and your drill.",
+                    "Die Lullveins: was du dort unten tust, in drei Schritten, deine Fundstücke und dein Bohrer."},
             {"Origin Journal: districts, glowcaps, bells, skyways.", "Atlas der Hauptinsel: Bezirke, Glowcaps, Glocken, Skyways."},
             {"Make or manage a party.", "Eine Party gründen oder verwalten."},
             {"Friends list, visits and guild invites.", "Freundesliste, Besuche und Gildeneinladungen."},

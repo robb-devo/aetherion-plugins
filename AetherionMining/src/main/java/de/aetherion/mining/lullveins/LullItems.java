@@ -142,6 +142,14 @@ final class LullItems {
     }
 
     /**
+     * The mark of an item's wording: the language and the wording's version. A new version makes {@link #speak}
+     * rewrite what players already carry, so old and new splinters read (and stack) the same.
+     */
+    private static String written(boolean de) {
+        return (de ? "de" : "en") + "2";
+    }
+
+    /**
      * The same item written in the reader's language, or null when it is not a Lullveins item or already reads
      * right. Names and lore are written once, in the language of whoever earned the item; a splinter a German
      * player dropped must not read German in an English player's hand (2026-12-03, David's playtest).
@@ -152,7 +160,7 @@ final class LullItems {
             return null;
         }
         String has = item.getItemMeta().getPersistentDataContainer().get(lang, PersistentDataType.STRING);
-        if ((de ? "de" : "en").equals(has)) {
+        if (written(de).equals(has)) {
             return null;
         }
         if (k.equals("splinter")) {
@@ -186,14 +194,21 @@ final class LullItems {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(LullText.c(de ? "§d§lLullsplitter" : "§d§lLull Splinter").decoration(
                 net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
+        // What it is for comes first (2026-12-03, Robb: every item says its use on the item).
         meta.lore(lore(de
-                ? List.of("§7Ein Splitter des Lullherzens.", "§7Noch warm. Er summt leise.", "",
-                "§8Für die Kernschmiede auf dem Kernring.")
-                : List.of("§7A splinter of the Lullheart.", "§7Still warm. It hums softly.", "",
-                "§8For the Core Forge on the Core Ring.")));
+                ? List.of("§8Lullveins · Währung der Kernschmiede", "",
+                "§7Bezahlt jedes Teil deines §bLullbohrers§7:",
+                "§7Kopf, Motor und Tank bei §6Meister Gorm",
+                "§7(Kernring, Süden).", "",
+                "§8Woher: das Herz läuten, Fundstücke.")
+                : List.of("§8Lullveins · the Core Forge's currency", "",
+                "§7Pays for every part of your §bLull Drill§7:",
+                "§7head, motor and tank at §6Master Gorm's",
+                "§7(Core Ring, south).", "",
+                "§8From: ringing the Heart, finds.")));
         meta.setEnchantmentGlintOverride(true);
         meta.getPersistentDataContainer().set(kind, PersistentDataType.STRING, "splinter");
-        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, de ? "de" : "en");
+        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, written(de));
         item.setItemMeta(meta);
         return item;
     }
@@ -209,16 +224,23 @@ final class LullItems {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(LullText.c(module.color + "§l" + module.name(de)).decoration(
                 net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
-        meta.lore(lore(List.of(
-                de ? "§8Lullbohrer-Modul" : "§8Lull Drill module",
-                "",
-                "§a" + module.effect(de),
-                "",
-                de ? "§7Einbauen: Meister Gorm, Kernschmiede." : "§7Fit it: Master Gorm, Core Forge.")));
+        meta.lore(lore(de
+                ? List.of("§8Lullveins · Bohrer-Modul", "",
+                "§a" + module.effect(true), "",
+                "§7Kommt in einen Modulplatz deines",
+                "§bLullbohrers §7(frei ab Kopf III und V).",
+                "§7Einbauen und wieder ausbauen:",
+                "§6Meister Gorm§7, Kernring, Süden.")
+                : List.of("§8Lullveins · drill module", "",
+                "§a" + module.effect(false), "",
+                "§7Goes into a module slot of your",
+                "§bLull Drill §7(open from Head III and V).",
+                "§7Fit it and take it out again:",
+                "§6Master Gorm§7, Core Ring, south.")));
         meta.setEnchantmentGlintOverride(true);
         meta.setMaxStackSize(1);
         meta.getPersistentDataContainer().set(kind, PersistentDataType.STRING, "module:" + module.id);
-        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, de ? "de" : "en");
+        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, written(de));
         item.setItemMeta(meta);
         return item;
     }
@@ -321,8 +343,9 @@ final class LullItems {
         }
         lines.add("");
         lines.add(de ? "§8Resonanz lädt nur in Lullveins." : "§8Resonance only charges in Lullveins.");
+        lines.add(de ? "§8Ausbauen: Meister Gorm, mit Lullsplittern." : "§8Upgrade: Master Gorm, with Lull Splinters.");
         meta.lore(lore(lines));
-        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, de ? "de" : "en");
+        meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, written(de));
         item.setItemMeta(meta);
     }
 

@@ -114,6 +114,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
     @Override
     public void forget(UUID playerId) {
         carrier.forget(playerId);
+        PlaceChip.forget(playerId);
         if (radar != null) {
             radar.forget(playerId);
         }
@@ -292,6 +293,19 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
             pen.at(x0 + HudPen.CHIP_CAP + HudPen.ICON_W + 2).small(weather, 0,
                     PanelPalette.radar(state, PanelPalette.PART_LABEL + 5, PanelPalette.WEATHER));
             below = 96;
+        } else {
+            // A place's own two numbers (the Lullveins: splinters and finds) on the same chip.
+            String line = PlaceChip.of(player);
+            if (!line.isEmpty()) {
+                int width = HudPen.CHIP_CAP + HudPen.ICON_W + 2 + HudGlyphs.width(line) + 2 + HudPen.CHIP_CAP;
+                int x0 = right(width);
+                pen.at(x0).chip(width, PanelPalette.radar(state, PanelPalette.PART_LABEL + 4, PanelPalette.WHITE));
+                TextColor row = PanelPalette.radar(state, PanelPalette.PART_LABEL + 5, PanelPalette.WHITE);
+                pen.at(x0 + HudPen.CHIP_CAP).icon(HudPen.Icon.SHARD, 0, row);
+                pen.at(x0 + HudPen.CHIP_CAP + HudPen.ICON_W + 2).small(line, 0,
+                        PanelPalette.radar(state, PanelPalette.PART_LABEL + 5, PanelPalette.WEATHER));
+                below = 96;
+            }
         }
         return below;
     }
