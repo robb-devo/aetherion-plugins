@@ -72,7 +72,7 @@ public final class GraduationStamp implements Listener {
     private static final BlockData RUBBER = Material.RED_TERRACOTTA.createBlockData();
     private static final BlockData BASE = Material.POLISHED_BLACKSTONE.createBlockData();
     private static final BlockData HANDLE = Material.STRIPPED_DARK_OAK_LOG.createBlockData();
-    private static final Color INK = Color.fromRGB(92, 48, 64);
+    private static final Color INK_MOTE = Color.fromRGB(92, 48, 64);
 
     private static volatile GraduationStamp instance;
 
@@ -239,7 +239,7 @@ public final class GraduationStamp implements Listener {
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.PLAYERS, 0.9f, 0.55f);
         player.playSound(at, Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.PLAYERS, 0.55f, 0.72f);
         // ink motes through our own renderer, for this player only (no vanilla particles)
-        de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.motes(at, INK, 10, 0.16,
+        de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.motes(at, INK_MOTE, 10, 0.16,
                 new org.bukkit.util.Vector(0, 0, 0), 12));
         // Ink shows once the stamp comes up — seal grows in under it.
         animateSlip(run, 0.0f, 1.0f, 0f, 1, true);
