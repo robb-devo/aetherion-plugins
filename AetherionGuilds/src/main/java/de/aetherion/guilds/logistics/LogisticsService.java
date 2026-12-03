@@ -864,6 +864,8 @@ public final class LogisticsService {
         }
         List<PlacedStructure> all = new ArrayList<>(structures.of(host));
         BlockFace[] sides = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
+        // flush handovers wait until every belt is known: only then is it clear who feeds whom
+        List<Object[]> flush = new ArrayList<>();
         for (PlacedStructure structure : all) {
             if (!structure.type().hasOutput() || structure.building()) {
                 continue;
@@ -885,7 +887,7 @@ public final class LogisticsService {
                     PlacedStructure next = structures.atColumn(world, fx, fz);
                     if (next != null && next != structure && structures.acceptsAt(next, fx, structure.y() + 1, fz)
                             && !feedsCell(next, structure.x(), structure.z())) {
-                        directRoute(net, structure, next, face);
+                        flush.add(new Object[]{structure, next, face});
                     }
                 }
                 continue;
@@ -921,6 +923,14 @@ public final class LogisticsService {
                 if (next != null && next.type().router() && structures.acceptsAt(next, port[0], port[1], port[2])) {
                     directRoute(net, structure, next, null);
                 }
+            }
+        }
+        for (Object[] pending : flush) {
+            PlacedStructure piece = (PlacedStructure) pending[0];
+            PlacedStructure next = (PlacedStructure) pending[1];
+            BlockFace face = (BlockFace) pending[2];
+            if (flushAllowed(net, piece, next, face)) {
+                directRoute(net, piece, next, face);
             }
         }
         // processors and belt pieces in chain order (sources feed first, then what they feed, ...)
@@ -1005,6 +1015,27 @@ public final class LogisticsService {
             }
         }
         return live;
+    }
+
+    /**
+     * May a belt piece hand its goods straight to the neighbour it stands flush against? Never to one that feeds it
+     * (its belt or chute ends in this piece: the goods would only go round). Two belt pieces side by side pass goods
+     * one way only, along the way they face: into the neighbour's back or out of the own front, never both ways
+     * (that was a ping-pong on tight builds) and never between two pieces that run side by side.
+     */
+    private static boolean flushAllowed(Net net, PlacedStructure piece, PlacedStructure next, BlockFace face) {
+        for (Route route : net.routes) {
+            if (route.from() == next && route.to() == piece) {
+                return false;
+            }
+        }
+        if (!next.type().router()) {
+            return true;
+        }
+        BlockFace back = face.getOppositeFace();
+        boolean forward = frontOf(piece) == face || frontOf(next) == face;
+        boolean backward = frontOf(piece) == back || frontOf(next) == back;
+        return forward && !backward;
     }
 
     /** Does this structure's own chute (or exit) point at that cell? (Then handing back would loop.) */

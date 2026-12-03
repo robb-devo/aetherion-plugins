@@ -122,7 +122,8 @@ public final class AetherionPit extends JavaPlugin {
         if (tutorial != null) {
             tutorial.setExecutor((sender, c, l, a) -> {
                 if (sender instanceof Player player) {
-                    transfer.toTutorial(player);
+                    boolean replay = a.length > 0 && (a[0].equalsIgnoreCase("replay") || a[0].equalsIgnoreCase("nochmal"));
+                    transfer.toTutorial(player, replay);
                 }
                 return true;
             });

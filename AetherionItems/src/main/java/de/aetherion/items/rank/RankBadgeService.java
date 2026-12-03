@@ -453,7 +453,18 @@ public final class RankBadgeService implements Listener {
         if (coOwner == null && COOWNER_NAME.equalsIgnoreCase(player.getName())) {
             bind(player.getUniqueId());
         }
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> applyTo(player), 40L);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            // A rank given on another server while this one was running (a special rank from the Dev Menu, a new XP
+            // rank) is only in the shared file, not in this JVM's memory. Without this the tutorial isle showed
+            // the old rank and left that badge for the hub too (playtest 2026-12-03). Arrivals with a transfer get
+            // the same overlay from the import; a join without one (first join, a guest visit) got none.
+            try {
+                overlayPlayerFromDisk(player.getUniqueId());
+            } catch (RuntimeException ex) {
+                plugin.getLogger().warning("Rank overlay at join failed for " + player.getName() + ": " + ex.getMessage());
+            }
+            applyTo(player);
+        }, 40L);
     }
 
     /** {@code ranks.coowner.uuid} wins; otherwise the stored binding; otherwise this server's user cache. */

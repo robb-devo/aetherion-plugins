@@ -1248,6 +1248,7 @@ public class RecipeBookGUI {
         if (ready) {
             lore.add("§7You have all ingredients.");
             lore.add("§aClick §7to craft now.");
+            lore.add("§aShift-click §7to craft as many as you can.");
             return createSimpleItem(Material.CRAFTING_TABLE, "§a§lInsta Craft", lore);
         }
 

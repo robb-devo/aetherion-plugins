@@ -239,7 +239,7 @@ final class LullRun implements Listener {
     void tune(Player player, int p) {
         boolean heaven = p < 3;
         if (!active(player)) {
-            LullText.say(player, "§dResonance Pillar §8· §7Start a Resonance Run with §dYsolde §7at the Heart's console (Kernring, east).",
+            LullText.say(player, "§dResonance Pillar §8· §7Start a Resonance Run with §dYsolde §7at the Heart's console (Core Ring, east).",
                     "§dResonanzsäule §8· §7Starte zuerst einen Resonanzlauf bei §dYsolde §7am Herz-Pult (Kernring, Osten).");
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.8f, 0.6f);
             return;
@@ -324,8 +324,8 @@ final class LullRun implements Listener {
             d.addScoreboardTag(Lullveins.PROP_TAG);
             d.setBlock((heaven ? Material.LIGHT_BLUE_STAINED_GLASS : Material.ORANGE_STAINED_GLASS).createBlockData());
             d.setBrightness(new Display.Brightness(15, 15));
-            d.setGlowing(true);
-            d.setGlowColorOverride(heaven ? Color.fromRGB(0x8FE8FF) : Color.fromRGB(0xFF9A3C));
+            // No glow outline: the client draws that through rock, and a beam must not be seen through walls
+            // (2026-12-03, Robb). Full brightness keeps it bright where it really is in sight.
             d.setViewRange(5.0f);
             d.setShadowRadius(0f);
             d.setTransformation(new Transformation(t, q, new Vector3f(w, w, grow ? 0.01f : length), new Quaternionf()));
@@ -511,7 +511,7 @@ final class LullRun implements Listener {
                 return;
             }
             text = LullText.c(de ? "§7Lullveins §8· §dYsolde §7wartet am Herz-Pult (Kernring, Osten)"
-                    : "§7Lullveins §8· §dYsolde §7waits at the Heart's console (Kernring, east)");
+                    : "§7Lullveins §8· §dYsolde §7waits at the Heart's console (Core Ring, east)");
             progress = 0f;
             tier = HudTop.Tier.HINT;
         } else if (complete(player)) {

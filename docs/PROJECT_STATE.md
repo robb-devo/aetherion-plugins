@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Skill strand 1: Mining first, combat attached** (2026-12-03, not live yet; see its section at the end). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Playtest fixes after the first run with a friend** (2026-12-03 evening, not live yet; at the end). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -2392,3 +2392,43 @@ Hell: crimson timber; nothing walkable upside down). Compiled and checked offlin
   cancelled (Hell's magma hall).
 - **Open**: never run; walk it and judge the size of the halls and the light. Lullveins 1.0's four open decisions
   stand unchanged.
+
+## Playtest fixes after the first run with a friend (2026-12-03 evening, not live yet)
+
+Robb and a friend (an experienced Hypixel player) played hub, Morningbell, the Mining Isle, the Lullveins and a
+private island. Their list and the evening's logs gave these fixes (branch `claude/playtest-bugs-1203`). Compiled
+only, nothing tested in-game.
+
+- **Tutorial no longer restarts on re-entry** (AetherionPit `TutorialGate`, `TransferBridge`): the lobby's
+  `/tutorial` wrote a fresh replay ticket on every call, so the lessons began at the first bell each time. Now
+  `/tutorial` from the lobby is a plain visit with the own character (as from the mainland), `/tutorial replay`
+  plays the lessons again and goes on where a running replay stopped. Newcomers are sent to their lesson as before.
+- **World pace says so** (Items `SkillService`): the +36 % walking speed from Aetherion Level 3 was silent, so it
+  felt random. It applies at the level-up as before and now shows a small note under the compass (`HudNotes`).
+- **Hints stay in their world** (Quests `QuestHint`): a soft hint whose target is in another world is hidden
+  (Temper's hint stood in the Lullveins).
+- **Lullveins speak one language per player** (Mining `lullveins`): signs are two text displays, each shown only to
+  readers of its language (`LullLabels`); splinters, modules and the drill are rewritten to the holder's language
+  (`LullItems.speak`, PDC `lull_lang`); shared NPC names are English with German per reader. The pillar beams no
+  longer glow (the glow outline showed through walls).
+- **Private island belts on tight ground** (Guilds `LogisticsService.computeRoutes`): flush handovers of belt
+  pieces are decided after all belts are known. A piece never hands back to the building that feeds it, and two
+  pieces side by side pass goods one way only (along their fronts), never back and forth.
+- **The hologram shows IN as well** (Guilds `GhostView.ownInputs`, `PlacementService.hologramInputs`): green IN pads
+  beside a machine's hologram (the same cells as on the standing building), a belt piece shows its back.
+- **Ore trolls** (Items `OreTrollListener`): ore pulled in by Vein Siphon rolls the plain chance only. The quick
+  first-page chance (12 % per ore) ran for every pulled ore, so the first troll stood there at the first strike.
+- **Catch Sphere back onto its stack** (AetherMobs `BetaSphereManager`): the returned sphere is matched by its kind,
+  not by `isSimilar` (a stack whose text was redrawn no longer matched and the sphere went to another slot).
+- **Special ranks on the tutorial isle and the hub** (Items `RankBadgeService`): the join overlays the player's
+  rank from the shared `player-ranks.yml` (before, only a transfer import did), so a rank given elsewhere while
+  the server ran is known, and the badge file the hub reads is right.
+- **Insta Craft with Shift** (Items `RecipeBookListener`): Shift-click crafts as many as the ingredients allow
+  (cap 576; things that do not stack stop when the bag is full).
+- **Inventory full** (Items `FullBagNote`): one small note under the compass that the Storage holds more (at most
+  once a minute), and the Journal marks its Storage tile while the bag stays full.
+- **`/report` in English** (AetherionHelm paper agent): its four lines were German only; they follow the client's
+  language now (the agent has no Core). Ships with the next Helm agent build.
+- **Open (plan before building)**: one clean mining progression (Ledger, Temper, horse, stamp; then Shaft Foreman,
+  gear, boosters, trolls, blueprints, Mining Isle, Lullveins), the second forge on the Mining Isle, Lullveins look
+  and progression, the jump pad between Mining Isle and mainland, combat feel.

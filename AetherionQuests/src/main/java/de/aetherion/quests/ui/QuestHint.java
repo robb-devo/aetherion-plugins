@@ -228,7 +228,11 @@ public final class QuestHint {
     /** The visible soft hint's target (null while no hint card shows): the radar draws it like a quest's. */
     public static Location shownTarget(Player player) {
         Hint hint = player == null ? null : HINTS.get(player.getUniqueId());
-        return hint == null || hiddenFor(player) ? null : viaLift(player, locate(player, hint.npcId()));
+        if (hint == null || hiddenFor(player)) {
+            return null;
+        }
+        Location target = viaLift(player, locate(player, hint.npcId()));
+        return elsewhere(player, hint, target) ? null : target;
     }
 
     /**
@@ -473,6 +477,15 @@ public final class QuestHint {
         Location real = locate(player, hint.npcId());
         Location target = viaLift(player, real);
         boolean viaLift = target != real;
+        if (elsewhere(player, hint, target)) {
+            // 2026-12-03 (Robb, the Temper hint down in the Lullveins: "hat in den Veins nichts zu suchen ... das
+            // Feld oben rechts soll nicht zugemüllt werden"): a hint whose place is in another world waits there
+            BossBar away = BARS.get(player.getUniqueId());
+            if (away != null) {
+                HudTop.hide(player, away);
+            }
+            return;
+        }
         BossBar bar = BARS.computeIfAbsent(player.getUniqueId(), id -> {
             BossBar created = Bukkit.createBossBar("", BarColor.PINK, BarStyle.SOLID);
             created.setProgress(1.0);
@@ -494,11 +507,7 @@ public final class QuestHint {
                     "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint") + " §8• §f" + hint.label() + note));
             return;
         }
-        if (target == null || target.getWorld() == null
-                || player.getWorld() == null
-                || !player.getWorld().equals(target.getWorld())) {
-            BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_AWAY,
-                    "§7Hint §8• §7" + hint.label() + note));
+        if (target == null) {
             return;
         }
 
@@ -524,6 +533,17 @@ public final class QuestHint {
         BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT,
                 "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint")
                         + " §8• §f" + hint.label() + note + " §8• §e" + arrow + " §7" + distText));
+    }
+
+    /**
+     * True when this hint has a place and that place is not in the world the player stands in (the Lullveins, a
+     * dungeon, another backend's world): the card stays away until they are back where it points.
+     */
+    private static boolean elsewhere(Player player, Hint hint, Location target) {
+        if (target == null) {
+            return !placeless(hint.npcId());
+        }
+        return target.getWorld() == null || player.getWorld() == null || !player.getWorld().equals(target.getWorld());
     }
 
     private static String arrowToward(float yaw, double dx, double dz) {

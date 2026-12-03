@@ -329,6 +329,9 @@ public final class JournalMenu {
                     }
                 }
             }
+            if (state(Tile.STORAGE) == State.OPEN && de.aetherion.items.util.FullBagNote.marked(player)) {
+                return new Guide(Tile.STORAGE, de.aetherion.items.util.FullBagNote.tip(player));
+            }
             if (state(Tile.SKILLS) == State.OPEN
                     && QuestProgressHook.isQuestActive(player, AetherionManagerGUI.SKILLS_QUEST_ID)) {
                 return new Guide(Tile.SKILLS, "Miss Ledger wants one talent in a slot: pick any talent and drop it in a free slot.");

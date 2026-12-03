@@ -1351,6 +1351,27 @@ public final class SkillService implements StatProvider, Listener {
         }
     }
 
+    /**
+     * The small popup under the compass for the world pace (Robb: "mit kleinem Pop-up rechts oben, so im Sinne von,
+     * ey, hast du jetzt Speedboost"); one chat line where the pack-drawn HUD is off.
+     */
+    private void worldPaceNote(Player player) {
+        String title = t(player, "World pace", "Weltschritt");
+        String row = t(player, "You walk faster from now on. For good.", "Du läufst ab jetzt schneller. Dauerhaft.");
+        boolean shown = false;
+        try {
+            var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
+            shown = de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.ARROW,
+                    legacy.deserialize(title), net.kyori.adventure.text.format.NamedTextColor.AQUA,
+                    List.of(legacy.deserialize("§7" + row)), 160);
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core without the notes: the chat line below says it
+        }
+        if (!shown) {
+            player.sendMessage("§b✦ " + title + " §8· §7" + row);
+        }
+    }
+
     private void announceAccountLevel(Player player, int previous) {
         int current = accountLevel(player);
         if (current <= previous) {
@@ -1394,9 +1415,12 @@ public final class SkillService implements StatProvider, Listener {
                     "§a+" + gain + " Schaden §8· §c+" + gain + " Leben"));
             refresh(player);
         }
-        // World pace (silent move/jump) kicks in at Lv.3 — refresh attributes, no announcement.
+        // World pace (faster walk, a slightly higher jump) kicks in at Lv.3. It used to arrive without a word
+        // (2026-12-03, David's playtest: "manchmal bekommt man irgendwie einfach moving speed, das ist ominös"):
+        // the card now says so.
         if (previous < 3 && current >= 3) {
             refresh(player);
+            worldPaceNote(player);
         }
         claimLevelShards(player, rows);
         String title = "§6Aetherion Level " + AetherionLevel.coloredLevel(current);

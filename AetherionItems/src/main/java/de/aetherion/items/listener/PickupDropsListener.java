@@ -60,6 +60,14 @@ public final class PickupDropsListener implements Listener {
         ValueLore.apply(event.getItem().getItemStack(), values);
     }
 
+    /** Something lies at the player's feet and nothing of it fits: say once that the Storage holds more. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onNoRoom(org.bukkit.event.player.PlayerAttemptPickupItemEvent event) {
+        if (event.getRemaining() > 0 && event.getPlayer().getInventory().firstEmpty() < 0) {
+            de.aetherion.items.util.FullBagNote.full(event.getPlayer());
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onOpen(InventoryOpenEvent event) {
         if (!(event.getPlayer() instanceof Player)) {

@@ -71,8 +71,11 @@ public final class TransferBridge implements PluginMessageListener {
         return player != null && gate.newcomer(player.getUniqueId());
     }
 
-    /** {@code /tutorial} in the lobby: to the isle, as a newcomer or as a visitor. */
-    public void toTutorial(Player player) {
+    /**
+     * {@code /tutorial} in the lobby: to the isle. A newcomer gets the lessons, anybody else a plain visit with
+     * their character; {@code replay} asks for the lessons once more, with empty pockets.
+     */
+    public void toTutorial(Player player, boolean replay) {
         if (player == null || !player.isOnline()) {
             return;
         }
@@ -84,20 +87,30 @@ public final class TransferBridge implements PluginMessageListener {
         if (debounced(player)) {
             return;
         }
-        boolean ok;
+        TutorialGate.Way way;
         try {
-            ok = gate.visit(player);
+            way = gate.enter(player, replay);
         } catch (RuntimeException ex) {
             plugin.getLogger().warning("Tutorial visit failed for " + player.getName() + ": " + ex);
-            ok = false;
+            way = null;
         }
-        if (!ok) {
+        if (way == null) {
             player.sendMessage(de ? "§7Morningbell ist gerade geschlossen." : "§7Morningbell is closed right now.");
             return;
         }
-        player.sendMessage(de
-                ? "§e✦ §7Auf nach §fMorningbell§7. Dein Charakter bleibt unangetastet, wo er ist: Auf der Insel startest du mit leeren Taschen."
-                : "§e✦ §7Off to §fMorningbell§7. Your character stays where it is, untouched: on the island you start with empty pockets.");
+        switch (way) {
+            case LESSON -> player.sendMessage(de
+                    ? "§e✦ §7Erster Halt: §fMorningbell§7, die Insel, auf der alle anfangen…"
+                    : "§e✦ §7First stop: §fMorningbell§7, the island where everyone starts…");
+            case VISIT -> {
+                player.sendMessage(de ? "§e✦ §7Die Fähre nach §fMorningbell§7…" : "§e✦ §7The ferry to §fMorningbell§7…");
+                player.sendMessage(de ? "§8Die Lektionen noch einmal, mit leeren Taschen: §7/tutorial replay"
+                        : "§8The lessons once more, with empty pockets: §7/tutorial replay");
+            }
+            case REPLAY -> player.sendMessage(de
+                    ? "§e✦ §7Die Lektionen von §fMorningbell§7, noch einmal. Dein Charakter bleibt unangetastet, wo er ist: Auf der Insel startest du mit leeren Taschen."
+                    : "§e✦ §7The lessons of §fMorningbell§7, once more. Your character stays where it is, untouched: on the island you start with empty pockets.");
+        }
         if (connect(player, gate.isleServer())) {
             watchIsle(player);
         }

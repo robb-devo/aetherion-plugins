@@ -53,9 +53,9 @@ final class LullCast implements Listener {
     enum Npc {
         YSOLDE("ysolde", "Ysolde", "§d", "lull_ysolde", true, Material.AMETHYST_SHARD, "liquidator",
                 21.5, 0.5, 90f),
-        GORM("gorm", "Meister Gorm", "§6", "lull_gorm", false, Material.NETHERITE_PICKAXE, "eldervale_upgrade",
+        GORM("gorm", "Master Gorm", "§6", "lull_gorm", false, Material.NETHERITE_PICKAXE, "eldervale_upgrade",
                 0.5, 21.5, 180f),
-        KALLE("kalle", "Kurbel-Kalle", "§e", "lull_kalle", false, Material.CHAIN, "isle_hand",
+        KALLE("kalle", "Crank Kalle", "§e", "lull_kalle", false, Material.CHAIN, "isle_hand",
                 -2.5, -16.5, 0f);
 
         final String id;
@@ -85,6 +85,21 @@ final class LullCast implements Listener {
 
         String body() {
             return BODY_PREFIX + id;
+        }
+
+        /**
+         * The name in a line written for one player. {@link #display} is the English one everybody sees over the
+         * head (the badge and the talk field are shared), so an English reader never meets "Meister" or "Kurbel".
+         */
+        String name(Player player) {
+            if (!LullText.de(player)) {
+                return display;
+            }
+            return switch (this) {
+                case GORM -> "Meister Gorm";
+                case KALLE -> "Kurbel-Kalle";
+                default -> display;
+            };
         }
 
         String speaker() {
@@ -252,12 +267,12 @@ final class LullCast implements Listener {
             case "heaven" -> {
                 board(world, LullLift.Stop.HEAVEN, LullLift.Stop.RING, -0.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HEAVEN_TOP + 2);
                 board(world, LullLift.Stop.HEAVEN, LullLift.Stop.HELL, 1.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HEAVEN_TOP + 2);
-                label(new Location(world, 0.5, LullShape.HEAVEN_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalles Aufzug\n§7Kalle's Lift", 0.4f);
+                label(new Location(world, 0.5, LullShape.HEAVEN_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalle's Lift", "§e§lKalles Aufzug", 0.4f);
             }
             case "hell" -> {
                 board(world, LullLift.Stop.HELL, LullLift.Stop.RING, -0.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HELL_TOP + 2);
                 board(world, LullLift.Stop.HELL, LullLift.Stop.HEAVEN, 1.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HELL_TOP + 2);
-                label(new Location(world, 0.5, LullShape.HELL_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalles Aufzug\n§7Kalle's Lift", 0.4f);
+                label(new Location(world, 0.5, LullShape.HELL_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalle's Lift", "§e§lKalles Aufzug", 0.4f);
             }
             case "ring" -> spawnRing(world);
             default -> {
@@ -269,7 +284,8 @@ final class LullCast implements Listener {
                 double len = Math.hypot(at.getX() - LullShape.CX, at.getZ() - LullShape.CZ);
                 double ox = len < 0.01 ? 0 : (LullShape.CX - at.getX()) / len * 3.4;
                 double oz = len < 0.01 ? 0 : (LullShape.CZ - at.getZ()) / len * 3.4;
-                label(at.clone().add(ox, 2.4, oz), (heaven ? "§b" : "§6") + "§lResonanzsäule\n§7Resonance Pillar\n§8[Klick · click]", 0.45f);
+                label(at.clone().add(ox, 2.4, oz), (heaven ? "§b" : "§6") + "§lResonance Pillar\n§8[click]",
+                        (heaven ? "§b" : "§6") + "§lResonanzsäule\n§8[Klick]", 0.45f);
             }
         }
     }
@@ -278,17 +294,17 @@ final class LullCast implements Listener {
         // Lift boards on the Kernring rail.
         board(world, LullLift.Stop.RING, LullLift.Stop.HEAVEN, -0.5, LullShape.GATE_Z_RING + 0.5, LullShape.RING_Y + 2);
         board(world, LullLift.Stop.RING, LullLift.Stop.HELL, 1.5, LullShape.GATE_Z_RING + 0.5, LullShape.RING_Y + 2);
-        label(new Location(world, 0.5, LullShape.RING_Y + 3.3, LullShape.GATE_Z_RING + 0.5), "§e§lKalles Aufzug\n§7Kalle's Lift", 0.4f);
+        label(new Location(world, 0.5, LullShape.RING_Y + 3.3, LullShape.GATE_Z_RING + 0.5), "§e§lKalle's Lift", "§e§lKalles Aufzug", 0.4f);
         // Gorm's forge: anvil, a lit blast furnace, a smithing table and a crucible of glow.
         prop(world, Material.ANVIL.createBlockData(), 2.0, LullShape.RING_Y + 1, 23.0, 1f);
         prop(world, Bukkit.createBlockData("minecraft:blast_furnace[lit=true,facing=north]"), -2.0, LullShape.RING_Y + 1, 24.0, 1f);
         prop(world, Material.SMITHING_TABLE.createBlockData(), -1.0, LullShape.RING_Y + 1, 24.0, 1f);
         prop(world, Material.SHROOMLIGHT.createBlockData(), 1.0, LullShape.RING_Y + 1, 24.5, 0.8f);
-        label(new Location(world, 0.5, LullShape.RING_Y + 3.4, 25.0), "§6§lKernschmiede\n§7Core Forge", 0.4f);
+        label(new Location(world, 0.5, LullShape.RING_Y + 3.4, 25.0), "§6§lCore Forge", "§6§lKernschmiede", 0.4f);
         // Ysolde's console: a lodestone plinth with a crystal on top, facing the Heart.
         prop(world, Material.LODESTONE.createBlockData(), 19.0, LullShape.RING_Y + 1, 0.0, 1f);
         prop(world, Bukkit.createBlockData("minecraft:amethyst_cluster[facing=up]"), 19.0, LullShape.RING_Y + 2, 0.0, 1f);
-        label(new Location(world, 19.5, LullShape.RING_Y + 3.6, 0.5), "§d§lHerz-Pult\n§7Heart's Console", 0.4f);
+        label(new Location(world, 19.5, LullShape.RING_Y + 3.6, 0.5), "§d§lHeart's Console", "§d§lHerz-Pult", 0.4f);
         // Kalle's winch: a drum on its side and a crank that turns while the cage runs.
         BlockDisplay drum = prop(world, Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]"), 2.0, LullShape.RING_Y + 1, -18.0, 1f);
         if (drum != null) {
@@ -313,18 +329,22 @@ final class LullCast implements Listener {
         }
         interaction(at, 0.95f, 1.1f, "lift:" + from.name() + ":" + to.name());
         String arrow = to.y > from.y ? "▲ " : "▼ ";
-        TextDisplay text = world.spawn(at.clone().add(0, 0.12, 0), TextDisplay.class, t -> {
-            mark(t, "board");
-            t.text(LullText.c(to.color + "§l" + arrow + to.de + "\n§7" + to.en + "\n§8[Klick]"));
-            t.setBillboard(Display.Billboard.VERTICAL);
-            t.setAlignment(TextDisplay.TextAlignment.CENTER);
-            t.setBackgroundColor(Color.fromARGB(170, 20, 16, 28));
-            t.setShadowed(false);
-            t.setSeeThrough(false);
-            t.setViewRange(0.4f);
-            t.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.7f), new Quaternionf()));
-        });
-        props.add(text);
+        for (boolean german : new boolean[]{false, true}) {
+            TextDisplay text = world.spawn(at.clone().add(0, 0.12, 0), TextDisplay.class, t -> {
+                mark(t, "board");
+                t.setVisibleByDefault(false);
+                t.text(LullText.c(to.color + "§l" + arrow + (german ? to.de + "\n§8[Klick]" : to.en + "\n§8[click]")));
+                t.setBillboard(Display.Billboard.VERTICAL);
+                t.setAlignment(TextDisplay.TextAlignment.CENTER);
+                t.setBackgroundColor(Color.fromARGB(170, 20, 16, 28));
+                t.setShadowed(false);
+                t.setSeeThrough(false);
+                t.setViewRange(0.4f);
+                t.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.7f), new Quaternionf()));
+            });
+            LullLabels.add(lv.plugin(), text, german);
+            props.add(text);
+        }
     }
 
     private void interaction(Location at, float width, float height, String id) {
@@ -337,22 +357,27 @@ final class LullCast implements Listener {
         props.add(hit);
     }
 
-    private void label(Location at, String text, float range) {
+    /** A sign in both languages: two copies, each shown only to the players who read it ({@link LullLabels}). */
+    private void label(Location at, String en, String de, float range) {
         if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
             partial = true;
             return;
         }
-        TextDisplay label = at.getWorld().spawn(at, TextDisplay.class, t -> {
-            mark(t, "label");
-            t.text(LullText.c(text));
-            t.setBillboard(Display.Billboard.CENTER);
-            t.setAlignment(TextDisplay.TextAlignment.CENTER);
-            t.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-            t.setShadowed(true);
-            t.setSeeThrough(false);
-            t.setViewRange(range);
-        });
-        props.add(label);
+        for (boolean german : new boolean[]{false, true}) {
+            TextDisplay label = at.getWorld().spawn(at, TextDisplay.class, t -> {
+                mark(t, "label");
+                t.setVisibleByDefault(false);
+                t.text(LullText.c(german ? de : en));
+                t.setBillboard(Display.Billboard.CENTER);
+                t.setAlignment(TextDisplay.TextAlignment.CENTER);
+                t.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                t.setShadowed(true);
+                t.setSeeThrough(false);
+                t.setViewRange(range);
+            });
+            LullLabels.add(lv.plugin(), label, german);
+            props.add(label);
+        }
     }
 
     private BlockDisplay prop(World world, BlockData data, double x, double y, double z, float scale) {
@@ -454,11 +479,11 @@ final class LullCast implements Listener {
                 } else if (!run.active(player)) {
                     startRun(player);
                 } else {
-                    player.sendMessage(LullText.c(npc.color + npc.display + " §8» §7" + menu.opener()));
+                    player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7" + menu.opener()));
                 }
             }
             case GORM -> lv.forge().open(player);
-            case KALLE -> player.sendMessage(LullText.c(npc.color + npc.display + " §8» §7"
+            case KALLE -> player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7"
                     + (LullText.de(player) ? LullLift.kalleLineDe() : LullLift.kalleLineEn())));
         }
     }
@@ -734,7 +759,7 @@ final class LullCast implements Listener {
             // fall back to chat
         }
         for (String line : lines) {
-            player.sendMessage(LullText.c(npc.color + npc.display + " §8» §7" + line));
+            player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7" + line));
         }
     }
 
