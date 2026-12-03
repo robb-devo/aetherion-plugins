@@ -414,7 +414,7 @@ public final class Api {
         app.get("/api/cockpit/lists", ctx -> {
             need(ctx, "team.manage"); // owner only: personal list and friends' feedback
             String body = h.cockpit.lists();
-            if (body == null) throw new Fail(404, h.cockpit.configured() ? "Die Listen konnten noch nicht geladen werden." : "Die Listen sind auf dem Server noch nicht eingerichtet.");
+            if (body == null) throw new Fail(404, h.cockpit.configured() ? "Die Listen sind noch nicht veröffentlicht oder konnten nicht geladen werden." : "Die Listen sind auf dem Server noch nicht eingerichtet.");
             ctx.contentType("application/json; charset=utf-8").result(body);
         });
 

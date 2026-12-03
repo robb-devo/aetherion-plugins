@@ -4,7 +4,6 @@
   Run it from any folder:
       powershell -ExecutionPolicy Bypass -File .\deploy-helm.ps1
       powershell -ExecutionPolicy Bypass -File .\deploy-helm.ps1 -CloudflareToken <token>
-      powershell -ExecutionPolicy Bypass -File .\deploy-helm.ps1 -CockpitRepo <owner/name> -CockpitToken <token>   (private cockpit lists, once)
       powershell -ExecutionPolicy Bypass -File .\deploy-helm.ps1 -Yes -PasswordFile <file>    (unattended)
 
   What it does, in order. It asks before anything that players would notice.
@@ -24,8 +23,6 @@
 #>
 param(
     [string]$CloudflareToken = '',
-    [string]$CockpitRepo = '',     # private repo with the cockpit lists, e.g. robb-devo/lullvane-cockpit-data
-    [string]$CockpitToken = '',    # read-only token for that repo (kept only in helm.json on the host)
     [string]$AssetsDir = '',
     [string]$PanelHost = 'panel.donnernet.de',
     [switch]$NoRestart,
@@ -186,10 +183,6 @@ WriteLf $accountsFile $lines
 Write-Host "robb (Owner) and shuminite (Co-Owner); existing accounts keep their password"
 
 $installArgs = "--host $PanelHost"
-if ($CockpitRepo -and $CockpitToken) {
-    WriteLf (Join-Path $Files 'cockpit.token') @($CockpitToken.Trim())
-    $installArgs += " --cockpit-repo $CockpitRepo --cockpit-token-file $Stage/cockpit.token"
-}
 $certLocal = Join-Path $env:USERPROFILE '.cloudflared\cert.pem'
 $certUpload = $false
 if ($CloudflareToken) {
@@ -221,7 +214,6 @@ $scpExit = $LASTEXITCODE
 # local copies of secrets go right away, uploaded or not
 Remove-Item $accountsFile -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $Files 'cf.token') -Force -ErrorAction SilentlyContinue
-Remove-Item (Join-Path $Files 'cockpit.token') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $Files 'cert.pem') -Force -ErrorAction SilentlyContinue
 if ($scpExit -ne 0) { Die "upload failed (exit $scpExit)" }
 
@@ -231,7 +223,7 @@ if ($certUpload) { $prep += " && { [ -f /root/.cloudflared/cert.pem ] || install
 $tty = if ($Yes) { '-T' } else { '-t' }
 & ssh $tty $Ssh "$prep && bash $Stage/install.sh $installArgs"
 $installExit = $LASTEXITCODE
-$result = NoStderrStop { & ssh $Ssh "cat $Stage/result.txt 2>/dev/null; rm -f $Stage/accounts.txt $Stage/cf.token $Stage/cockpit.token $Stage/cert.pem" }
+$result = NoStderrStop { & ssh $Ssh "cat $Stage/result.txt 2>/dev/null; rm -f $Stage/accounts.txt $Stage/cf.token $Stage/cert.pem" }
 if ($installExit -ne 0) { Die "install.sh failed (exit $installExit), see the output above" }
 if (-not ($result -match '^HEALTH ok')) { Die 'the panel service did not answer after the install' }
 
