@@ -59,12 +59,28 @@ public final class GroveLesson {
 
     private final ForageIsle isle;
     private final Map<UUID, BossBar> bars = new HashMap<>();
+    /** Finished lessons already reported this server session (veterans and earlier finishers too). */
+    private final Set<UUID> reported = new HashSet<>();
     private final Map<UUID, Integer> streak = new HashMap<>();
     private final Map<UUID, Long> brokeUntil = new HashMap<>();
     private final Set<UUID> armed = new HashSet<>();
 
     GroveLesson(ForageIsle isle) {
         this.isle = isle;
+    }
+
+    /**
+     * The strand's crossing step waits for this note. Veterans skip the lesson and players who finished it before
+     * the strands never sent it, so a finished profile on the isle reports once per server session.
+     */
+    private void reportDone(Player player) {
+        if (!reported.add(player.getUniqueId())) {
+            return;
+        }
+        QuestProgressAccess quests = AetherServices.quests();
+        if (quests != null) {
+            quests.noteUsed(player, DONE_NOTE);
+        }
     }
 
     // ------------------------------------------------------------------ heartbeat (every 10 ticks)
@@ -79,6 +95,9 @@ public final class GroveLesson {
             ForageProfile profile = isle.profiles().get(player);
             if (profile.lesson == NEW) {
                 begin(player, profile);
+            }
+            if (profile.lesson >= DONE) {
+                reportDone(player);
             }
             if (profile.lesson == FIND) {
                 keepArmed(player, profile);
@@ -250,11 +269,15 @@ public final class GroveLesson {
         if (quests != null) {
             quests.noteUsed(player, DONE_NOTE);
         }
+        reported.add(player.getUniqueId());
+        // the two closing lines, then the keep line (signature find) and the way back (strand design 4.6, E5)
         List<String> lines = List.of(
                 t(player, "That's foraging here, {player}: hit, notch, timber. Catch the glowing spot, and the forest pays the streak.",
                         "So geht Holzsammeln hier, {player}: schlagen, Kerbe, Baum fällt. Triff die leuchtende Stelle, und der Wald zahlt die Serie."),
                 t(player, "Pell at the Landing buys wood by order — that's the daily money. The pad you landed on takes you home.",
-                        "Pell am Anleger kauft Holz auf Bestellung — das ist das tägliche Geld. Das Sprungpad, auf dem du gelandet bist, bringt dich heim."));
+                        "Pell am Anleger kauft Holz auf Bestellung — das ist das tägliche Geld. Das Sprungpad, auf dem du gelandet bist, bringt dich heim."),
+                t(player, "The Canopy Clerk here at the Landing takes one Compressed oak, birch and spruce log from Foraging 5. At Foraging 20 the Timber Clerk at the Lumber Camp wants an Elderbark Heartwood, and only the oaks on this isle drop it.",
+                        "Der Canopy Clerk hier an der Landung nimmt ab Foraging 5 je einen Komprimierten Eichen-, Birken- und Fichtenstamm. Bei Foraging 20 will der Timber Clerk am Lumber Camp ein Elderbark Heartwood, und das fällt nur von den Eichen hier auf der Insel."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
         chips.add(new TalkAccess.Reply(t(player, "Pell's orders", "Pells Aufträge"), NamedTextColor.GOLD,
                 () -> pointPell(player), t(player, "Where's Pell?", "Wo ist Pell?")));

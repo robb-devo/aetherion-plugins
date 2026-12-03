@@ -130,7 +130,9 @@ public final class OriginPads {
         if (m.islandPad()) {
             IslandLaunchPads pads = isle.plugin().getLaunchPads();
             if (pads != null && !pads.openFor(player, m.id())) {
-                state = " §8· §csealed §7— Miss Ledger's stamp opens it";
+                state = de.aetherion.core.exile.Say.t(player,
+                        " §8· §csealed §7— the Surveyor's stamp opens it",
+                        " §8· §czu §7— der Stempel des Surveyors öffnet es");
             }
         }
         boolean known = isle.profiles().get(player).rides.contains(rideKey(m.id()));
@@ -168,7 +170,9 @@ public final class OriginPads {
             return;
         }
         sealedCool.put(player.getUniqueId(), now + 30_000L);
-        player.sendMessage("§7Cobb Kettleby at the §fMountain Gate §7keeps the skyway ledger — §e/origin go cast:keeper§7.");
+        player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                "§7Cobb Kettleby's skyway ledger writes you in once the §bSurveyor§7 has stamped your first blueprint tool.",
+                "§7Cobb Kettlebys Skyway-Buch trägt dich ein, sobald der §bSurveyor§7 dein erstes Blueprint-Werkzeug gestempelt hat."));
     }
 
     void rodeFlight(Player player, OriginConfig.Flight flight) {

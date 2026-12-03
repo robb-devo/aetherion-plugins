@@ -59,6 +59,13 @@ public final class IslandLaunchPads implements Listener {
     /** Players mid-pad-flight — no WASD air-steer. */
     private final Set<UUID> flightLocked = new HashSet<>();
     private final Map<UUID, Float> savedWalkSpeed = new HashMap<>();
+    /**
+     * Launched players: no pad lifts them again until they stood on plain ground. Both ends of the Mining and Forage
+     * skyways are pads, so without this a player who lingers on the landing pad flies back once the cooldown ends.
+     */
+    private final Set<UUID> mustLeave = new HashSet<>();
+    /** Epoch ms: the "off the horse first" line again after this (riders on a pad). */
+    private final Map<UUID, Long> riderNoteUntil = new HashMap<>();
     private static final long LANDING_GRACE_MS = 3000L;
     private static final String PAD_LOCK_MOD = "pad_flight_lock";
 
@@ -446,20 +453,24 @@ public final class IslandLaunchPads implements Listener {
         if (player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
-        Block below = to.clone().subtract(0, 0.2, 0).getBlock();
-        if (below.getType() != Material.SLIME_BLOCK) {
-            below = to.getBlock().getRelative(0, -1, 0);
-            if (below.getType() != Material.SLIME_BLOCK) {
-                Block atFeet = to.getBlock();
-                if (atFeet.getType() != Material.SLIME_BLOCK) {
-                    return;
-                }
-                below = atFeet;
-            }
-        }
-        Pad pad = find(below.getLocation());
+        // A rider's feet hang above the mount: read the slime under the mount instead.
+        org.bukkit.entity.Entity mount = player.getVehicle();
+        Location feet = mount != null ? mount.getLocation() : to;
+        Block below = slimeUnder(feet);
+        Pad pad = below == null ? null : find(below.getLocation());
         if (pad == null) {
+            if (!mustLeave.isEmpty() && mount == null && onPlainGround(to)) {
+                mustLeave.remove(player.getUniqueId());
+            }
             return;
+        }
+        if (mount != null) {
+            // The pad can't lift a rider; without this it played the launch (cooldown, sounds, card) and nobody flew.
+            riderNote(player);
+            return;
+        }
+        if (mustLeave.contains(player.getUniqueId())) {
+            return; // just landed here: step off once, then the pad is live again
         }
         if (!mayUsePad(player, pad)) {
             return;
@@ -474,8 +485,66 @@ public final class IslandLaunchPads implements Listener {
         if (player.isFlying()) {
             player.setFlying(false);
         }
+        mustLeave.add(player.getUniqueId());
         launch(player, pad, below.getLocation().add(0.5, 1.0, 0.5));
         de.aetherion.hub.origin.OriginHooks.padLaunched(player, pad.id());
+    }
+
+    /** A mount stepping onto a pad: its riders hear why nothing happens (the client may send no player move). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onVehicleMove(org.bukkit.event.vehicle.VehicleMoveEvent event) {
+        if (pads.isEmpty()) {
+            return;
+        }
+        Location from = event.getFrom();
+        Location to = event.getTo();
+        if (from.getBlockX() == to.getBlockX() && from.getBlockY() == to.getBlockY() && from.getBlockZ() == to.getBlockZ()) {
+            return;
+        }
+        Block below = slimeUnder(to);
+        if (below == null || find(below.getLocation()) == null) {
+            return;
+        }
+        for (org.bukkit.entity.Entity passenger : event.getVehicle().getPassengers()) {
+            if (passenger instanceof Player rider) {
+                riderNote(rider);
+            }
+        }
+    }
+
+    /** "Off the horse first", at most every four seconds. */
+    private void riderNote(Player player) {
+        long now = System.currentTimeMillis();
+        Long note = riderNoteUntil.get(player.getUniqueId());
+        if (note != null && note > now) {
+            return;
+        }
+        riderNoteUntil.put(player.getUniqueId(), now + 4000L);
+        boolean german = de.aetherion.core.exile.Say.german(player);
+        de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
+                german ? "Erst absteigen: Mit Reittier hebt das Pad nicht ab."
+                        : "Off the horse first: the pad won't lift a rider.",
+                net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+    }
+
+    /** The slime block a pad reads under these feet, or null. */
+    private static Block slimeUnder(Location feet) {
+        Block below = feet.clone().subtract(0, 0.2, 0).getBlock();
+        if (below.getType() == Material.SLIME_BLOCK) {
+            return below;
+        }
+        below = feet.getBlock().getRelative(0, -1, 0);
+        if (below.getType() == Material.SLIME_BLOCK) {
+            return below;
+        }
+        Block atFeet = feet.getBlock();
+        return atFeet.getType() == Material.SLIME_BLOCK ? atFeet : null;
+    }
+
+    /** Standing on solid ground that is not slime (a launched player has walked off the landing pad). */
+    private static boolean onPlainGround(Location feet) {
+        Block below = feet.clone().subtract(0, 0.2, 0).getBlock();
+        return below.getType().isSolid() && below.getType() != Material.SLIME_BLOCK;
     }
 
     private boolean mayUsePad(Player player, Pad pad) {
@@ -775,6 +844,8 @@ public final class IslandLaunchPads implements Listener {
         endFlightLock(player);
         noFallUntil.remove(id);
         cooldownUntil.remove(id);
+        mustLeave.remove(id);
+        riderNoteUntil.remove(id);
     }
 
     private Pad find(Location loc) {
