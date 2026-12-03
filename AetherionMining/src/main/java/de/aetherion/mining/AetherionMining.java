@@ -99,15 +99,6 @@ public class AetherionMining extends JavaPlugin {
             deepmines.setTabCompleter(command);
         }
 
-        // Lullveins (mining endgame sphere): its own lullveins.yml, its own world on the main server.
-        lullveins = new de.aetherion.mining.lullveins.Lullveins(this);
-        PluginCommand lull = getCommand("lullveins");
-        if (lull != null) {
-            lull.setExecutor(lullveins);
-            lull.setTabCompleter(lullveins);
-        }
-        lullveins.start();
-
         getServer().getScheduler().runTask(this, () -> {
             veins.ensureLoaded();
             npcs.loadEntrance();
@@ -128,6 +119,15 @@ public class AetherionMining extends JavaPlugin {
                 : "The Amethyst Mine runs on the mine server: /amethyst and the Foreman send players there.");
         miningAccess = new de.aetherion.mining.api.MiningAccessImpl();
         de.aetherion.core.api.AetherServices.registerMining(miningAccess);
+
+        // Lullveins (mining endgame sphere): its own lullveins.yml, its own world on the main server.
+        lullveins = new de.aetherion.mining.lullveins.Lullveins(this);
+        PluginCommand lull = getCommand("lullveins");
+        if (lull != null) {
+            lull.setExecutor(lullveins);
+            lull.setTabCompleter(lullveins);
+        }
+        lullveins.start();
     }
 
     @Override
@@ -147,10 +147,6 @@ public class AetherionMining extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (lullveins != null) {
-            lullveins.shutdown();
-            lullveins = null;
-        }
         if (titan != null) {
             titan.shutdown();
             camp.shutdown();
@@ -158,6 +154,10 @@ public class AetherionMining extends JavaPlugin {
         if (isle != null) {
             isle.shutdown();
             isle = null;
+        }
+        if (lullveins != null) {
+            lullveins.shutdown();
+            lullveins = null;
         }
         if (veins != null) {
             veins.saveData();
