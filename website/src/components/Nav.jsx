@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth.jsx'
-import { SITE } from '../content.js'
+import { PLAYGROUND_ENABLED, SITE } from '../content.js'
 import { useLang } from '../i18n.jsx'
 import { Link, useRouter } from '../router.jsx'
 import { BrandImg } from './Brand.jsx'
@@ -9,9 +9,9 @@ import { CopyButton, useToast } from './ui.jsx'
 
 const LINKS = [
   { to: '/wiki', key: 'wiki' },
-  { to: '/playground', key: 'playground' },
+  { to: '/playground', key: 'playground', playground: true },
   { to: '/support', key: 'support' },
-]
+].filter((item) => PLAYGROUND_ENABLED || !item.playground)
 
 function AccountMenu() {
   const { user, logout } = useAuth()
@@ -114,7 +114,7 @@ export default function Nav() {
 
           <div className="flex items-center gap-2">
             <LangToggle className="hidden sm:inline-flex" />
-            {status === 'signed-in' && user ? (
+            {!PLAYGROUND_ENABLED ? null : status === 'signed-in' && user ? (
               <div className="hidden md:block">
                 <AccountMenu />
               </div>
@@ -157,7 +157,7 @@ export default function Nav() {
               <span>{copy.nav.copyIp}</span>
             </CopyButton>
             <div className="mt-2">
-              {status === 'signed-in' && user ? (
+              {!PLAYGROUND_ENABLED ? null : status === 'signed-in' && user ? (
                 <div className="flex flex-col gap-2">
                   <Link to="/servers" className="btn btn-secondary notch w-full" onClick={() => setOpen(false)}>
                     {copy.nav.myServers}

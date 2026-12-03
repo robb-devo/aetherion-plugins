@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SITE, VANILLA_SERVER, modpackUrl } from '../../content.js'
+import { PLAYGROUND_ENABLED, SITE, VANILLA_SERVER, modpackUrl } from '../../content.js'
 import { interpolate, SITE_VARS } from '../../copy.js'
 import { useLang } from '../../i18n.jsx'
 import { JOIN_SHOT, shotSet, shotSrc } from '../../shots.js'
@@ -48,10 +48,12 @@ export default function Join() {
             <Link to="/wiki">{copy.nav.wiki}</Link>
             <span>{t.wiki}</span>
           </li>
-          <li>
-            <Link to="/playground">{copy.nav.playground}</Link>
-            <span>{t.playground}</span>
-          </li>
+          {PLAYGROUND_ENABLED ? (
+            <li>
+              <Link to="/playground">{copy.nav.playground}</Link>
+              <span>{t.playground}</span>
+            </li>
+          ) : null}
           <li>
             <a href={SITE.discord} target="_blank" rel="noreferrer">
               Discord

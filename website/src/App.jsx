@@ -3,7 +3,7 @@ import { AuthProvider } from './auth.jsx'
 import Footer from './components/Footer.jsx'
 import Nav from './components/Nav.jsx'
 import { ToastProvider } from './components/ui.jsx'
-import { WIKI_SECTIONS } from './content.js'
+import { PLAYGROUND_ENABLED, WIKI_SECTIONS } from './content.js'
 import { LanguageProvider } from './i18n.jsx'
 import Home from './pages/Home.jsx'
 import { matchPath, RouterProvider, useRouter } from './router.jsx'
@@ -26,8 +26,10 @@ function Page({ clean }) {
   if (clean === '/wiki') return <Wiki />
   const wiki = matchPath('/wiki/:slug', clean)
   if (wiki && WIKI_SECTIONS.some((section) => section.id === wiki.slug)) return <WikiPage key={wiki.slug} slug={wiki.slug} />
-  if (clean === '/playground') return <Playground />
   if (clean === '/support') return <Support />
+  // The Playground and its account pages are switched off (PLAYGROUND_ENABLED in content.js): those paths are plain 404s.
+  if (!PLAYGROUND_ENABLED) return <NotFound />
+  if (clean === '/playground') return <Playground />
   if (clean === '/login') return <AuthPage mode="login" />
   if (clean === '/register') return <AuthPage mode="register" />
   if (clean === '/servers') {

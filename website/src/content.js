@@ -1,6 +1,12 @@
 /** Where the modpack button leads: Modrinth first, CurseForge second, nothing while neither is set. */
 export const modpackUrl = () => SITE.modrinth || SITE.curseforge || ''
 
+/**
+ * The Playground (free sandbox servers: accounts, /servers, console) is switched off: the site only explains Lullvane.
+ * The code stays. Set to true to bring back the nav entry, sign-in, the Playground page, the account pages and the wiki section.
+ */
+export const PLAYGROUND_ENABLED = false
+
 export const SITE = {
   name: 'Lullvane',
   /** Public website. www is an alias; canonical is the apex. */
