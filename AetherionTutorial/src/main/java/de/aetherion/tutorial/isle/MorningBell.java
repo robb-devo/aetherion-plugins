@@ -67,7 +67,7 @@ final class MorningBell implements Listener {
     /** Where the bell hangs, from the model's middle (model blocks before scale): px (8, 18, 8). */
     private static final Vector3f HINGE = new Vector3f(0f, (18f - 8f) / 16f, 0f);
     private static final double SEE = 64.0;
-    private static final Color OUTLINE = Color.fromRGB(0xF2C94C);
+    private static final Color OUTLINE = de.aetherion.core.api.GroundArrows.MARK_COLOR;
     /** One swing there and back (ticks): a toll every swing, at the sunrise's own beat (0, 44, 88). */
     private static final int PERIOD = 44;
     private static final int TOLLS = 3;

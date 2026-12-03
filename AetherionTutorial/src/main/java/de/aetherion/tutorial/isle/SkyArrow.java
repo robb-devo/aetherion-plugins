@@ -19,13 +19,13 @@ import java.util.UUID;
 /**
  * One arrow in the air over what the step is about (2026-11-30, Robb: the marks in the air are a great idea, "aber,
  * können wir das iwie in eine art pfeil verwandeln? das aktuelle, sieht teils etwas komisch aus"). It replaces the
- * flashing pillar of light and the glint over the head: a painted arrow pointing down, in the same yellow as the
- * way-finder's chevrons on the ground, turned towards the player, bobbing slowly, larger from further away. Three
+ * flashing pillar of light and the glint over the head: a painted arrow pointing down, in the same colour as the
+ * way-finder's chevrons on the ground (magenta since 2026-12-03, was yellow), turned towards the player, bobbing slowly, larger from further away. Three
  * block displays per player, only that player sees them, nothing is saved.
  */
 final class SkyArrow {
 
-    private static final BlockData PAINT = Material.YELLOW_CONCRETE.createBlockData();
+    private static final BlockData PAINT = de.aetherion.core.api.GroundArrows.MARK_BLOCK.createBlockData();
     private static final float W = 0.15f;
     private static final float SHAFT = 0.78f;
     private static final float ARM = 0.5f;

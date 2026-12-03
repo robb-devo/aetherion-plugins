@@ -22,6 +22,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -52,8 +53,12 @@ public final class Director {
 
     private static final String LEASE = "morningbell";
     private static final int LOGS_GOAL = 4;
-    private static final int STONE_GOAL = 12;
-    private static final int COAL_GOAL = 5;
+    /** Every stone of Ansel's armour is mined by the player (helmet 5, chestplate 8, leggings 7, boots 4). */
+    private static final int STONE_GOAL = 24;
+    /** Eight coal round the first pickaxe make the Mining Pickaxe. */
+    private static final int COAL_GOAL = 8;
+    /** Eight copper make the Mining Chestplate (copper ore drops its ingot, the furnaces are off). */
+    private static final int COPPER_GOAL = 8;
     private static final int WHEAT_GOAL = 10;
     private static final int COBBLE_FOR_ARMOUR = 24;
     /** Nine of one thing make a booster: the first one is pressed from the oak logs of Burr's bundle. */
@@ -72,6 +77,8 @@ public final class Director {
     private final TutorialPlugin plugin;
     private final Isle isle;
     private final Map<UUID, Session> sessions = new HashMap<>();
+    /** Where the copper seam is (found once, see copperSpot). */
+    private Location copper;
 
     Director(TutorialPlugin plugin, Isle isle) {
         this.plugin = plugin;
@@ -282,6 +289,14 @@ public final class Director {
                     "Burr: the Recipe Book knows the pickaxe. Click it there and it is built from your pockets.",
                     "Burr: Das Rezeptbuch kennt die Spitzhacke. Klick sie dort an, und sie wird aus deinen Taschen gebaut."),
                     "simple_pickaxe");
+            case CRAFT_MINING_PICK -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
+                    "Grett: the Mining Pickaxe is in the Recipe Book. Eight coal and your pickaxe, one click.",
+                    "Grett: Die Bergbau-Spitzhacke steht im Rezeptbuch. Acht Kohle und deine Spitzhacke, ein Klick."),
+                    "mining_pickaxe");
+            case CRAFT_MINING_CHEST -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
+                    "Grett: the Mining Chestplate is in the Recipe Book. Eight copper, one click.",
+                    "Grett: Die Bergbau-Brustplatte steht im Rezeptbuch. Acht Kupfer, ein Klick."),
+                    "mining_chestplate");
             case CRAFT_ARMOR -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Ansel: the Recipe Book shows all four pieces. Click one and it is built from your stone.",
                     "Ansel: Das Rezeptbuch zeigt alle vier Teile. Klick eins an, und es wird aus deinem Stein gebaut."),
@@ -325,6 +340,9 @@ public final class Director {
         Step step = s.step;
         if (step == Step.TRY_IRON && s.a > 0) {
             return isle.cast().spot(Cast.GRETT);
+        }
+        if (step == Step.MINE_COPPER) {
+            return copperSpot();
         }
         if (step == Step.CATCH_PET && s.lessonPet != null) {
             PetAccess pets = AetherServices.pets();
@@ -400,6 +418,13 @@ public final class Director {
             case TRY_IRON -> s.a > 0
                     ? Txt.t(p, "Talk to §7Grett", "Sprich mit §7Grett")
                     : Txt.t(p, "Try the iron vein", "Versuch dich an der Eisenader");
+            case CRAFT_MINING_PICK -> Txt.t(p, "Journal: craft a §eMining Pickaxe §7(8 coal)", "Journal: Bau eine §eBergbau-Spitzhacke §7(8 Kohle)");
+            case MINE_COPPER -> Txt.t(p, "Mine copper under the crane §7", "Bau Kupfer unterm Kran ab §7")
+                    + Math.min(s.a, COPPER_GOAL) + "§8/§7" + COPPER_GOAL;
+            case CRAFT_MINING_CHEST -> Txt.t(p, "Journal: craft a §eMining Chestplate §7(8 copper)", "Journal: Bau eine §eBergbau-Brustplatte §7(8 Kupfer)");
+            case BREAK_IRON -> wearsMiningChest(p)
+                    ? Txt.t(p, "Now break the iron", "Jetzt brich das Eisen")
+                    : Txt.t(p, "Put the §eMining Chestplate §fon §7(E)", "Zieh die §eBergbau-Brustplatte §fan §7(E)");
             case TALK_ANSEL -> Txt.t(p, "Carry the stone to §cAnsel's §fforge", "Bring den Stein zu §cAnsels §fSchmiede");
             case CRAFT_ARMOR -> Txt.t(p, "Craft the stone armour §7", "Bau die Steinrüstung §7")
                     + Integer.bitCount(s.a) + "§8/§74";
@@ -438,6 +463,7 @@ public final class Director {
         return switch (s.step) {
             case FELL_TREE -> Math.min(1f, s.a / (float) LOGS_GOAL);
             case MINE -> Math.min(1f, (Math.min(s.a, STONE_GOAL) + Math.min(s.b, COAL_GOAL)) / (float) (STONE_GOAL + COAL_GOAL));
+            case MINE_COPPER -> Math.min(1f, s.a / (float) COPPER_GOAL);
             case CRAFT_ARMOR -> Integer.bitCount(s.a) / 4f;
             case HARVEST -> Math.min(1f, s.a / (float) WHEAT_GOAL);
             case DRILL_FINISHER -> 0.05f;
@@ -504,6 +530,7 @@ public final class Director {
             } else {
                 SkyArrow.clear(player);
             }
+            Outline.show(plugin, player, outlined(s, target));
             if (s.step.drill()) {
                 drillFocus(player, s);
             }
@@ -672,8 +699,8 @@ public final class Director {
                     "Ich stehe am Glockenturm. Komm und sprich mich an (Rechtsklick).");
             case OPEN_JOURNAL -> Txt.t(p, "The book in your last slot: take it in your hand and right-click.",
                     "Das Buch in deinem letzten Platz: Nimm es in die Hand und mach Rechtsklick.");
-            case TALK_BURR -> Txt.t(p, "Down the stone steps. The yellow arrows on the ground lead you to me.",
-                    "Die Steintreppe hinunter. Die gelben Pfeile am Boden führen dich zu mir.");
+            case TALK_BURR -> Txt.t(p, "Down the stone steps. The arrows on the ground lead you to me.",
+                    "Die Steintreppe hinunter. Die Pfeile am Boden führen dich zu mir.");
             case FELL_TREE -> Txt.t(p, "Axe in your hand, then hit a trunk until it falls. The gold spot is a double hit.",
                     "Axt in die Hand, dann auf einen Stamm schlagen, bis er fällt. Die goldene Stelle zählt doppelt.");
             case TRADE_BURR -> Txt.t(p, "Bring me the wood. Just talk to me.", "Bring mir das Holz. Sprich mich einfach an.");
@@ -689,6 +716,17 @@ public final class Director {
                     ? Txt.t(p, "Come over here, I'll tell you why it didn't break.", "Komm her, ich sag dir, warum es nicht gebrochen ist.")
                     : Txt.t(p, "The brown-spotted stone on the west wall. Just hit it once.",
                     "Der Stein mit den braunen Flecken an der Westwand. Schlag einfach einmal drauf.");
+            case CRAFT_MINING_PICK -> Txt.t(p, "Journal, then the Crafting Table or the Recipe Book. Eight coal round your pickaxe.",
+                    "Journal, dann die Werkbank oder das Rezeptbuch. Acht Kohle um deine Spitzhacke.");
+            case MINE_COPPER -> Txt.t(p, "The orange-green stone on the north wall, right under the crane. Your Mining Pickaxe takes it.",
+                    "Der orange-grüne Stein an der Nordwand, direkt unterm Kran. Deine Bergbau-Spitzhacke schafft ihn.");
+            case CRAFT_MINING_CHEST -> Txt.t(p, "Journal again: the Mining Chestplate, eight copper. The Recipe Book builds it.",
+                    "Noch mal das Journal: die Bergbau-Brustplatte, acht Kupfer. Das Rezeptbuch baut sie.");
+            case BREAK_IRON -> wearsMiningChest(p)
+                    ? Txt.t(p, "Chestplate on, Mining Pickaxe in hand. Now the iron on the west wall.",
+                    "Brustplatte an, Bergbau-Spitzhacke in der Hand. Jetzt das Eisen an der Westwand.")
+                    : Txt.t(p, "Put the chestplate on first (E). Fourteen and ten make twenty-four.",
+                    "Zieh erst die Brustplatte an (E). Vierzehn und zehn macht vierundzwanzig.");
             case TALK_ANSEL -> Txt.t(p, "The house with the big water wheel. You can see it from the quarry.",
                     "Das Haus mit dem großen Wasserrad. Du siehst es vom Steinbruch aus.");
             case CRAFT_ARMOR -> Txt.t(p, "My workbench, right-click. Not sure about a shape? Journal, Recipe Book.",
@@ -855,8 +893,20 @@ public final class Director {
             topUp(p, Material.STICK, 2);
             topUp(p, Material.COAL, 3);
         }
-        if (step.ordinal() > Step.CRAFT_PICKAXE.ordinal()) {
+        if (step.ordinal() > Step.CRAFT_MINING_PICK.ordinal()) {
+            // the Mining Pickaxe was made from the first one (it went into the recipe)
+            ensure(p, "mining_pickaxe");
+        } else if (step.ordinal() > Step.CRAFT_PICKAXE.ordinal()) {
             ensure(p, "simple_pickaxe");
+        }
+        if (step == Step.CRAFT_MINING_PICK) {
+            topUp(p, Material.COAL, COAL_GOAL);
+        }
+        if (step == Step.CRAFT_MINING_CHEST) {
+            topUp(p, Material.COPPER_INGOT, COPPER_GOAL);
+        }
+        if (step == Step.BREAK_IRON) {
+            ensure(p, "mining_chestplate");
         }
         if (step == Step.TALK_ANSEL || step == Step.CRAFT_ARMOR) {
             topUp(p, Material.COBBLESTONE, cobbleStillNeeded(p));
@@ -1377,20 +1427,17 @@ public final class Director {
                 ensure(p, "simple_pickaxe");
                 enter(p, s, Step.MINE);
                 say(p, Cast.GRETT, List.of(
-                        Txt.t(p, "A brand-new pickaxe! Let's see what it can do. I'm Grett.",
-                                "Eine nagelneue Spitzhacke! Mal sehen, was sie kann. Ich bin Grett."),
-                        Txt.t(p, "The grey stone in this pit breaks anywhere. It grows back. Don't ask me how.",
-                                "Der graue Stein in dieser Grube bricht überall. Er wächst nach. Frag mich nicht, wie."),
-                        Txt.t(p, "The stone with black spots is coal. Your pickaxe is strong enough for it.",
-                                "Der Stein mit den schwarzen Flecken ist Kohle. Dafür ist deine Spitzhacke stark genug."),
-                        Txt.t(p, "Pickaxe in your hand, then hold the button down on a block until it breaks.",
-                                "Spitzhacke in die Hand, dann halt die Taste auf einem Block gedrückt, bis er bricht."),
-                        Txt.t(p, "Get twelve stone and five coal.", "Hol zwölf Stein und fünf Kohle.")), List.of());
+                        Txt.t(p, "A brand-new pickaxe! I'm Grett. Let's put it to work.",
+                                "Eine nagelneue Spitzhacke! Ich bin Grett. Dann geben wir ihr mal Arbeit."),
+                        Txt.t(p, "Grey stone breaks anywhere and grows back. The stone with black spots is coal.",
+                                "Grauer Stein bricht überall und wächst nach. Der Stein mit den schwarzen Flecken ist Kohle."),
+                        Txt.t(p, "Twenty-four stone, that is Ansel's armour. And eight coal: I'll show you what for.",
+                                "Vierundzwanzig Stein, daraus wird Ansels Rüstung. Und acht Kohle: Wofür, zeig ich dir.")), List.of());
             }
             case MINE -> {
                 ensure(p, "simple_pickaxe");
-                say(p, Cast.GRETT, List.of(Txt.t(p, "Twelve stone, five coal. Coal is the black-spotted stone on the north wall.",
-                        "Zwölf Stein, fünf Kohle. Kohle ist der Stein mit den schwarzen Flecken an der Nordwand.")), List.of());
+                say(p, Cast.GRETT, List.of(Txt.t(p, "Twenty-four stone, eight coal. Coal is the black-spotted stone on the north wall.",
+                        "Vierundzwanzig Stein, acht Kohle. Kohle ist der Stein mit den schwarzen Flecken an der Nordwand.")), List.of());
             }
             case TRY_IRON -> {
                 if (s.a == 0) {
@@ -1398,30 +1445,39 @@ public final class Director {
                             "Der Stein mit den braunen Flecken an der Westwand. Versuch es.")), List.of());
                     return;
                 }
-                boolean bit = s.a > 1;
-                topUp(p, Material.COBBLESTONE, COBBLE_FOR_ARMOUR);
-                enter(p, s, Step.TALK_ANSEL);
-                // 2026-12-02 (Robb: no wall at the iron, "man soll ja auch auf dem Tutorial auf der Island ein bisschen
-                // rumexperimentieren können"): the real numbers (the first pickaxe has 10), and the island's own way
-                // to iron: eight coal make the Mining Pickaxe (14) for the copper seam under the crane, and the copper's
-                // Mining Chestplate (+10) on top of it is 24
+                if (s.a > 1) {
+                    // it gave way at once: this player brought the Mining Power along, nothing left to make here
+                    enter(p, s, Step.TALK_ANSEL);
+                    say(p, Cast.GRETT, List.of(
+                            Txt.t(p, "It gave way? Then you know it already: every ore needs Mining Power, and yours is enough for iron.",
+                                    "Es hat nachgegeben? Dann weißt du's schon: Jedes Erz braucht Abbaukraft, und deine reicht für Eisen."),
+                            Txt.t(p, "Carry your stone to Ansel at the forge. He makes armour of it.",
+                                    "Bring deinen Stein zu Ansel in die Schmiede. Der macht Rüstung daraus.")), List.of());
+                    return;
+                }
+                enter(p, s, Step.CRAFT_MINING_PICK);
                 say(p, Cast.GRETT, List.of(
-                        bit
-                                ? Txt.t(p, "It gave way? Then you've worked it out already: every ore needs Mining Power.",
-                                "Es hat nachgegeben? Dann hast du's schon raus: Jedes Erz braucht Abbaukraft.")
-                                : Txt.t(p, "Too hard, eh? Every ore needs Mining Power.",
-                                "Zu hart, was? Jedes Erz braucht Abbaukraft."),
-                        Txt.t(p, "Coal needs 8, copper 14, iron 24. Your first pickaxe has 10. It is written on the pickaxe itself.",
-                                "Kohle braucht 8, Kupfer 14, Eisen 24. Deine erste Spitzhacke hat 10. Das steht auf der Spitzhacke selbst."),
-                        Txt.t(p, "Mining Power adds up: the pickaxe and every piece of Mining Armour. Eight coal round your pickaxe make a Mining Pickaxe with 14. That takes copper.",
-                                "Abbaukraft zählt zusammen: die Spitzhacke und jedes Teil Bergbau-Rüstung. Acht Kohle um deine Spitzhacke ergeben eine Bergbau-Spitzhacke mit 14. Die schafft Kupfer."),
-                        Txt.t(p, "The orange-green stone on the north wall, under the crane, is copper. Copper makes Mining Armour, and with the chestplate on you have 24: iron.",
-                                "Der orange-grüne Stein an der Nordwand, unterm Kran, ist Kupfer. Aus Kupfer wird Bergbau-Rüstung, und mit der Brustplatte hast du 24: Eisen."),
-                        Txt.t(p, "The Recipe Book shows every shape. Try whatever you like, the pit grows back.",
-                                "Das Rezeptbuch zeigt jede Form. Probier aus, was du willst, die Grube wächst nach."),
-                        Txt.t(p, "I've filled your stone up to two dozen. Carry it to Ansel at the forge: he makes armour of it.",
-                                "Ich hab deinen Stein auf zwei Dutzend aufgefüllt. Bring ihn zu Ansel in die Schmiede: Der macht Rüstung daraus.")), List.of());
+                        Txt.t(p, "Didn't budge. Every ore needs Mining Power: coal 8, copper 14, iron 24. Your pickaxe has 10, it says so on it.",
+                                "Hat sich nicht gerührt. Jedes Erz braucht Abbaukraft: Kohle 8, Kupfer 14, Eisen 24. Deine Spitzhacke hat 10, das steht drauf."),
+                        Txt.t(p, "So we make it stronger. Your eight coal round the pickaxe: a Mining Pickaxe with 14.",
+                                "Also machen wir sie stärker. Deine acht Kohle um die Spitzhacke: eine Bergbau-Spitzhacke mit 14."),
+                        Txt.t(p, "No workbench down here? Your Journal has one. Or the Recipe Book builds it with one click.",
+                                "Keine Werkbank hier unten? Dein Journal hat eine. Oder das Rezeptbuch baut sie mit einem Klick.")), List.of());
             }
+            case CRAFT_MINING_PICK -> say(p, Cast.GRETT, List.of(Txt.t(p, "Journal, then the Crafting Table or the Recipe Book. Eight coal round your pickaxe.",
+                    "Journal, dann die Werkbank oder das Rezeptbuch. Acht Kohle um deine Spitzhacke.")), List.of());
+            case MINE_COPPER -> {
+                ensure(p, "mining_pickaxe");
+                say(p, Cast.GRETT, List.of(Txt.t(p, "The orange-green stone under the crane is copper. Eight of it.",
+                        "Der orange-grüne Stein unterm Kran ist Kupfer. Acht Stück davon.")), List.of());
+            }
+            case CRAFT_MINING_CHEST -> say(p, Cast.GRETT, List.of(Txt.t(p, "Copper makes Mining Armour. Journal: the Mining Chestplate, eight copper.",
+                    "Aus Kupfer wird Bergbau-Rüstung. Journal: die Bergbau-Brustplatte, acht Kupfer.")), List.of());
+            case BREAK_IRON -> say(p, Cast.GRETT, List.of(wearsMiningChest(p)
+                    ? Txt.t(p, "Pickaxe 14, chestplate 10: that is 24. Go on, the iron.",
+                    "Spitzhacke 14, Brustplatte 10: Das macht 24. Na los, das Eisen.")
+                    : Txt.t(p, "Mining Power adds up, but only what you wear. Chestplate on, then the iron.",
+                    "Abbaukraft zählt zusammen, aber nur, was du trägst. Brustplatte an, dann das Eisen.")), List.of());
             default -> say(p, Cast.GRETT, List.of(Txt.t(p, "The pit is yours whenever you like. Stone grows back.",
                     "Die Grube gehört dir, wann immer du willst. Stein wächst nach.")), List.of());
         }
@@ -2080,6 +2136,25 @@ public final class Director {
                     null, Txt.t(p, "Next: Grett at the quarry", "Als Nächstes: Grett im Steinbruch"), "§6");
             return;
         }
+        if (s.step == Step.CRAFT_MINING_PICK && id.equals("mining_pickaxe")) {
+            s.progress(now());
+            taskDone(p, s, Step.MINE_COPPER);
+            react(p, Cast.GRETT, Txt.t(p, "Fourteen! That takes copper: the orange-green stone under the crane.",
+                    "Vierzehn! Die schafft Kupfer: der orange-grüne Stein unterm Kran."));
+            Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Mining Power", "Abbaukraft"),
+                    List.of(Txt.t(p, "§7Every ore needs it: coal §f8§7, copper §f14§7, iron §f24§7.", "§7Jedes Erz braucht sie: Kohle §f8§7, Kupfer §f14§7, Eisen §f24§7."),
+                            Txt.t(p, "§7Your pickaxe and your Mining Armour add up.", "§7Spitzhacke und Bergbau-Rüstung zählen zusammen."),
+                            Txt.t(p, "§7The Journal has a workbench of its own.", "§7Das Journal hat eine eigene Werkbank.")),
+                    null, Txt.t(p, "Next: copper under the crane", "Als Nächstes: Kupfer unterm Kran"), "§7");
+            return;
+        }
+        if (s.step == Step.CRAFT_MINING_CHEST && id.equals("mining_chestplate")) {
+            s.progress(now());
+            taskDone(p, s, Step.BREAK_IRON);
+            react(p, Cast.GRETT, Txt.t(p, "Put it on, then back to the iron. Fourteen and ten make twenty-four.",
+                    "Zieh sie an, dann zurück ans Eisen. Vierzehn und zehn macht vierundzwanzig."));
+            return;
+        }
         if (s.step == Step.CRAFT_SPHERE && id.startsWith("catch_sphere")) {
             sphereMade(p, s);
             return;
@@ -2098,7 +2173,8 @@ public final class Director {
             }
             if (Integer.bitCount(s.a) >= 4) {
                 taskDone(p, s, Step.WEAR_ARMOR);
-                react(p, Cast.ANSEL, Txt.t(p, "A full set! Don't just carry it: put it on.", "Ein ganzer Satz! Trag ihn nicht nur herum: Zieh ihn an."));
+                react(p, Cast.ANSEL, Txt.t(p, "A full set! Put it on, the stone chestplate instead of the copper one: Mining Armour is for the pit.",
+                        "Ein ganzer Satz! Zieh ihn an, die Steinbrustplatte statt der aus Kupfer: Bergbau-Rüstung ist für die Grube."));
             }
         }
     }
@@ -2133,9 +2209,31 @@ public final class Director {
             }
             return;
         }
-        if (s.step == Step.TRY_IRON && (material == Material.IRON_ORE || material == Material.DEEPSLATE_IRON_ORE)) {
-            // the iron gave way: this player already has the Mining Power (Mining Pickaxe and copper armour)
+        boolean iron = material == Material.IRON_ORE || material == Material.DEEPSLATE_IRON_ORE;
+        if (s.step == Step.TRY_IRON && iron) {
+            // the iron gave way at once: this player already has the Mining Power
             onIron(p, true);
+            return;
+        }
+        if (s.step == Step.BREAK_IRON && iron) {
+            s.progress(now());
+            taskDone(p, s, Step.TALK_ANSEL);
+            react(p, Cast.GRETT, Txt.t(p, "There it goes! Better ore, better gear: that is mining, here and on the mainland. Now your stone to Ansel.",
+                    "Da bricht es! Besseres Erz, bessere Ausrüstung: So geht Bergbau, hier und auf dem Festland. Jetzt deinen Stein zu Ansel."));
+            Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Mining", "Bergbau"),
+                    List.of(Txt.t(p, "§7Coal → Mining Pickaxe → copper → Mining Armour → iron.", "§7Kohle → Bergbau-Spitzhacke → Kupfer → Bergbau-Rüstung → Eisen."),
+                            Txt.t(p, "§7Every better ore makes the gear for the next one.", "§7Jedes bessere Erz macht die Ausrüstung fürs nächste.")),
+                    null, Txt.t(p, "Next: Ansel at the forge", "Als Nächstes: Ansel in der Schmiede"), "§7");
+            return;
+        }
+        if (s.step == Step.MINE_COPPER && (material == Material.COPPER_ORE || material == Material.DEEPSLATE_COPPER_ORE)) {
+            s.a += Math.max(1, amount);
+            s.progress(now());
+            if (s.a >= COPPER_GOAL) {
+                taskDone(p, s, Step.CRAFT_MINING_CHEST);
+                react(p, Cast.GRETT, Txt.t(p, "Eight copper! Journal again: a Mining Chestplate.",
+                        "Acht Kupfer! Noch mal ins Journal: eine Bergbau-Brustplatte."));
+            }
             return;
         }
         if (s.step == Step.MINE) {
@@ -2148,8 +2246,8 @@ public final class Director {
             }
             if (s.a >= STONE_GOAL && s.b >= COAL_GOAL) {
                 taskDone(p, s, Step.TRY_IRON);
-                react(p, Cast.GRETT, Txt.t(p, "A good haul! Now try the brown-spotted stone on the west wall. That's iron.",
-                        "Ordentliche Ausbeute! Jetzt versuch den Stein mit den braunen Flecken an der Westwand. Das ist Eisen."));
+                react(p, Cast.GRETT, Txt.t(p, "A good haul! Now hit the brown-spotted stone on the west wall. That's iron.",
+                        "Ordentliche Ausbeute! Jetzt schlag auf den Stein mit den braunen Flecken an der Westwand. Das ist Eisen."));
             }
         }
     }
@@ -2188,6 +2286,13 @@ public final class Director {
      */
     void onIron(Player p, boolean bites) {
         Session s = of(p);
+        if (s != null && s.step == Step.BREAK_IRON && !bites && now() - s.lastCall > 20L * 4L) {
+            s.lastCall = now();
+            Txt.actionBar(p, wearsMiningChest(p)
+                    ? Txt.t(p, "§7Not enough yet: §fMining Pickaxe §7in hand, §fMining Chestplate §7on", "§7Noch zu wenig: §fBergbau-Spitzhacke §7in die Hand, §fBergbau-Brustplatte §7an")
+                    : Txt.t(p, "§7Put the §fMining Chestplate §7on first: 14 + 10 = 24", "§7Zieh erst die §fBergbau-Brustplatte §7an: 14 + 10 = 24"));
+            return;
+        }
         if (s == null || s.step != Step.TRY_IRON || s.a > 0) {
             return;
         }
@@ -2965,6 +3070,101 @@ public final class Director {
         if (progress != null) {
             progress.unlock(p, flag, title, subtitle);
         }
+    }
+
+    /** The player wears the Mining Chestplate (copper): with the Mining Pickaxe that is the 24 iron needs. */
+    private static boolean wearsMiningChest(Player p) {
+        ItemFactoryAccess items = AetherServices.items();
+        ItemStack chest = p.getInventory().getChestplate();
+        return items != null && chest != null && !chest.getType().isAir() && "mining_chestplate".equals(items.itemId(chest));
+    }
+
+    /**
+     * The copper seam under the crane. The island file has no mark of its own for it (it came in 2026-12-02 without a
+     * world swap), so the quarry floor is searched once for copper ore; the crane's foot when none is found.
+     */
+    private Location copperSpot() {
+        if (copper != null) {
+            return copper.clone();
+        }
+        Location floor = isle.marks().at(isle.world(), "quarry_floor");
+        if (floor == null || !floor.isChunkLoaded()) {
+            return null;
+        }
+        World world = floor.getWorld();
+        int fx = floor.getBlockX();
+        int fy = floor.getBlockY();
+        int fz = floor.getBlockZ();
+        double sx = 0;
+        double sz = 0;
+        int lowest = Integer.MAX_VALUE;
+        int n = 0;
+        for (int x = fx - 28; x <= fx + 28; x++) {
+            for (int z = fz - 28; z <= fz + 28; z++) {
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                    continue;
+                }
+                for (int y = fy - 3; y <= fy + 4; y++) {
+                    Material type = world.getBlockAt(x, y, z).getType();
+                    if (type == Material.COPPER_ORE || type == Material.DEEPSLATE_COPPER_ORE) {
+                        sx += x + 0.5;
+                        sz += z + 0.5;
+                        lowest = Math.min(lowest, y);
+                        n++;
+                    }
+                }
+            }
+        }
+        if (n > 0) {
+            copper = new Location(world, sx / n, lowest, sz / n);
+            return copper.clone();
+        }
+        Location crane = isle.marks().at(isle.world(), "crane");
+        return crane == null ? null : new Location(world, crane.getX(), fy, crane.getZ());
+    }
+
+    /**
+     * The blocks the running step is about, outlined for the player (see {@link Outline}): the workbench or anvil to
+     * use, the copper seam, the iron vein. Empty when the step is about a person or a place.
+     */
+    private List<org.bukkit.block.Block> outlined(Session s, Location target) {
+        if (target == null) {
+            return List.of();
+        }
+        return switch (s.step) {
+            case CRAFT_PICKAXE, CRAFT_ARMOR, CRAFT_BOOSTER, CRAFT_SPHERE ->
+                    blocksNear(target, 1, 1, java.util.EnumSet.of(Material.CRAFTING_TABLE), 1);
+            case SOCKET -> blocksNear(target, 1, 1,
+                    java.util.EnumSet.of(Material.ANVIL, Material.CHIPPED_ANVIL, Material.DAMAGED_ANVIL), 1);
+            case TRY_IRON, BREAK_IRON -> s.step == Step.TRY_IRON && s.a > 0 ? List.of()
+                    : blocksNear(target, 3, 3, java.util.EnumSet.of(Material.IRON_ORE, Material.DEEPSLATE_IRON_ORE), 16);
+            case MINE_COPPER -> blocksNear(target, 5, 3,
+                    java.util.EnumSet.of(Material.COPPER_ORE, Material.DEEPSLATE_COPPER_ORE), 16);
+            default -> List.of();
+        };
+    }
+
+    private static List<org.bukkit.block.Block> blocksNear(Location at, int reach, int up, java.util.Set<Material> kinds,
+                                                           int max) {
+        List<org.bukkit.block.Block> out = new ArrayList<>();
+        World world = at.getWorld();
+        int bx = at.getBlockX();
+        int by = at.getBlockY();
+        int bz = at.getBlockZ();
+        for (int y = by - 1; y <= by + up && out.size() < max; y++) {
+            for (int x = bx - reach; x <= bx + reach && out.size() < max; x++) {
+                for (int z = bz - reach; z <= bz + reach && out.size() < max; z++) {
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                        continue;
+                    }
+                    org.bukkit.block.Block block = world.getBlockAt(x, y, z);
+                    if (kinds.contains(block.getType())) {
+                        out.add(block);
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /** Makes sure the four stone pieces exist; puts them on (free slots only) when {@code wear}. */

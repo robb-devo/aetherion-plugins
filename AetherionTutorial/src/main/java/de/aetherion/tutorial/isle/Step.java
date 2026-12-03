@@ -28,6 +28,16 @@ enum Step {
     TALK_GRETT("grett", Cast.GRETT, BarChrome.Icon.COMPASS),
     MINE("coal_seam", Cast.GRETT, BarChrome.Icon.PICK),
     TRY_IRON("iron_vein", Cast.GRETT, BarChrome.Icon.PICK),
+    /**
+     * 2026-12-03 (Robb: "wir sagen hol stein und kohle. erwähnen, man kann daraus besseres machen. gehen aber nie
+     * drauf ein ... man soll hier LERNEN"): the iron refused, so the player makes the way to it themselves: the coal
+     * becomes a Mining Pickaxe (Journal workbench), it takes the copper, the copper becomes a Mining Chestplate, and
+     * with it on the iron gives way.
+     */
+    CRAFT_MINING_PICK(null, Cast.GRETT, BarChrome.Icon.PICK),
+    MINE_COPPER(null, Cast.GRETT, BarChrome.Icon.PICK),
+    CRAFT_MINING_CHEST(null, Cast.GRETT, BarChrome.Icon.ANVIL),
+    BREAK_IRON("iron_vein", Cast.GRETT, BarChrome.Icon.PICK),
     /** Armour from what was mined; then the first booster, made by hand (nine of one thing), and the anvil. */
     TALK_ANSEL("ansel", Cast.ANSEL, BarChrome.Icon.COMPASS),
     CRAFT_ARMOR("forge_bench", Cast.ANSEL, BarChrome.Icon.ANVIL),

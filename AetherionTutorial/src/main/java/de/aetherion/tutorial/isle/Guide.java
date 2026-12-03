@@ -34,6 +34,8 @@ final class Guide {
 
     static final Color GOLD = Color.fromRGB(255, 205, 96);
     static final Color GOLD_SOFT = Color.fromRGB(255, 232, 170);
+    /** What marks the step's goal: the network's marker colour (Core GroundArrows), not gold any more. */
+    static final Color MARK = GroundArrows.MARK_COLOR;
 
     private Guide() {
     }
@@ -89,6 +91,7 @@ final class Guide {
         }
         GroundArrows.clear(player);
         SkyArrow.clear(player);
+        Outline.clear(player);
     }
 
     // ------------------------------------------------------------------ light on the goal
@@ -110,7 +113,7 @@ final class Guide {
         // close to a person the talk bubble needs the room; close to a spot the ring says enough
         SkyArrow.show(plugin, player, at, lift, lift > 2.0 ? 4.5 : 3.0);
         if (Vfx.active() && d2 < 44.0 * 44.0 && beat) {
-            Vfx.only(player, () -> Vfx.ring(at.clone().add(0.0, 0.06, 0.0), GOLD, lift > 2.0 ? 1.15 : 0.85, 18));
+            Vfx.only(player, () -> Vfx.ring(at.clone().add(0.0, 0.06, 0.0), MARK, lift > 2.0 ? 1.15 : 0.85, 18));
         }
     }
 
@@ -160,9 +163,28 @@ final class Guide {
             }
             hereOnRoute = trail.size() - 1 - here;
         }
-        double along = 0.0;
-        for (int i = 1; i <= hereOnRoute && i < route.size(); i++) {
-            along += Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
+        double[] cumulative = new double[route.size()];
+        for (int i = 1; i < route.size(); i++) {
+            cumulative[i] = cumulative[i - 1] + Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
+        }
+        // 2026-12-03 (Robb: the arrows went about three blocks before he reached them): the trail point found above
+        // may lie up to four blocks ahead (the slack that keeps the way's double passes apart), so the player's own
+        // spot is read off the segments around it: the arrows now go only once the player stands on them
+        double along = cumulative[Math.min(hereOnRoute, route.size() - 1)];
+        double bestD = Double.MAX_VALUE;
+        for (int i = Math.max(0, hereOnRoute - 4); i < Math.min(route.size() - 1, hereOnRoute + 4); i++) {
+            double[] a = route.get(i);
+            double[] b = route.get(i + 1);
+            double dx = b[0] - a[0];
+            double dz = b[1] - a[1];
+            double len2 = dx * dx + dz * dz;
+            double u = len2 < 1.0e-9 ? 0.0
+                    : Math.max(0.0, Math.min(1.0, ((at.getX() - a[0]) * dx + (at.getZ() - a[1]) * dz) / len2));
+            double d = Math.hypot(a[0] + dx * u - at.getX(), a[1] + dz * u - at.getZ());
+            if (d < bestD - 0.01) {
+                bestD = d;
+                along = cumulative[i] + u * Math.sqrt(len2);
+            }
         }
         if (astray > 24.0) {
             // far off the way: no arrows where nobody walks; the bar's arrow and the pillar bring them back
@@ -171,10 +193,8 @@ final class Guide {
         }
         GroundArrows.lead(plugin, player, "mb:" + goal + (forward ? "+" : "-"), route, along, session.arrowPulse++);
         // the bar's arrow: a point about nine blocks further along the way
-        double walked = 0.0;
-        for (int i = hereOnRoute + 1; i < route.size(); i++) {
-            walked += Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
-            if (walked >= 9.0) {
+        for (int i = 1; i < route.size(); i++) {
+            if (cumulative[i] >= along + 9.0) {
                 return new Location(player.getWorld(), route.get(i)[0], at.getY(), route.get(i)[1]);
             }
         }
