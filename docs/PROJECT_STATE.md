@@ -79,7 +79,16 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-03 22:59 CET)
+## Live plugin builds (sha256 prefix, 2026-12-03 23:44 CET)
+
+**Mining road, shared special ranks, Bonegraft carry, 2026-12-03 23:36-23:44 CET (`main` `0b1c0673`, PR #264 + #267 +
+#268, section "Mining progression, one road front to back"):** Items `5e06fc25`, Quests `94fe0e9c` on mmo-t, mmo-r,
+mmo-i, mmo-d, mmo-c, mmo-m (were Items `214f4232`, Quests `718c7f5d`). Core `ccfea32f` unchanged; no pack, no config.
+Every server empty before its restart; boots clean (no stack at `de.aetherion`; the known Essentials line on mmo-r,
+mmo-d, mmo-c and FancyNpcs' farm-island line on mmo-r). Shared rank records after the round: four (admin, coowner,
+citrus, mvpplusplus). Nothing tested in-game. Open to look at: mmo-t's whole log counts 3709 ERROR/SEVERE lines, none
+of them from this start; origin not checked. Rollback `staging/miningroad-20261203-232823/rollback.sh --all` (scripts:
+branch `claude/miningroad-deploy`, `deploy/miningroad`).
 
 **Playtest fixes, 2026-12-03 22:50-22:59 CET (`main` `c6ef6acb`, PR #263, section "Playtest fixes after the first run
 with a friend"):** Items `214f4232`, Quests `718c7f5d`, AetherMobs `1a416f6e` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c,
@@ -2433,23 +2442,26 @@ servers since 2026-12-03 22:59 CET, see the live builds on top). Nothing tested 
   not by `isSimilar` (a stack whose text was redrawn no longer matched and the sphere went to another slot).
 - **Special ranks on the tutorial isle and the hub** (Items `RankBadgeService`): the join overlays the player's
   rank from `player-ranks.yml` on disk (before, only a transfer import did). **This does not fix the hub and mmo-t
-  yet:** the deploy check showed the file is one per backend, not shared; the rank rows have to move to the
-  network's shared folder first.
+  yet:** the deploy check showed the file is one per backend, not shared. **Fixed with PR #267 (live 2026-12-03
+  23:44 CET):** every special rank has one small record per player in the network's shared folder (`ranks/<uuid>.txt`
+  next to `badges/`). Giving or clearing a special rank writes it, each backend seeds it once from its own file, and
+  the join reads it, so the hub and mmo-t see a rank given anywhere. A wipe keeps the record.
+- **Empty Bonegraft socket kept on a craft upgrade** (Items `ItemManager.carryBoneGrafts`, PR #264, live 2026-12-03
+  23:44 CET): boosters and sockets stay on the item through every upgrade (Robb's rule).
 - **Insta Craft with Shift** (Items `RecipeBookListener`): Shift-click crafts as many as the ingredients allow
   (cap 576; things that do not stack stop when the bag is full).
 - **Inventory full** (Items `FullBagNote`): one small note under the compass that the Storage holds more (at most
   once a minute), and the Journal marks its Storage tile while the bag stays full.
 - **`/report` in English** (AetherionHelm paper agent): its four lines were German only; they follow the client's
   language now (the agent has no Core). Ships with the next Helm agent build.
-- **Open (plan before building)**: one clean mining progression (Ledger, Temper, horse, stamp; then Shaft Foreman,
-  gear, boosters, trolls, blueprints, Mining Isle, Lullveins), the second forge on the Mining Isle, Lullveins look
-  and progression, the jump pad between Mining Isle and mainland, combat feel.
+- **Open (plan before building)**: the second forge on the Mining Isle, Lullveins look and progression, the jump
+  pad between Mining Isle and mainland, combat feel (Hilde's lesson on Morningbell). The one clean mining progression
+  is built and live, see the next section.
 
-## Mining progression, one road front to back (2026-12-03 late evening, cloud session, branch `claude/mining-progression`, NOT live)
+## Mining progression, one road front to back (2026-12-03 late evening, PR #268, LIVE 2026-12-03 23:44 CET)
 
 Robb's order after the playtest with David: arrival (Miss Ledger, Temper's six iron, the horse, Ledger's stamp), then
-Mining as one road, combat as the second chapter. Items + Quests, compiled, German overlay check green, nothing
-tested in-game.
+Mining as one road, combat as the second chapter. Items + Quests on the six MMO backends, nothing tested in-game.
 
 - **Temper and the iron** (`MountChain`, new `LoanPick`): Temper first checks whether the player's own gear breaks
   iron ore (Mining Power 24: best own pickaxe plus everything worn). If it does, straight to the ore. If not, he
@@ -2470,4 +2482,6 @@ tested in-game.
 - The Surveyor's first stamp now always opens the pad and points to it (`Strands#mineBeforeBoss` is false and only
   kept for an older Items jar). Blueprint tools stay items of their own (Robb 2026-12-03); nothing is built from the
   player's pickaxe.
-- Deploy: Items + Quests on the six MMO backends, together, on Robb's go.
+- Leftover found the same evening: the Recipe Book still holds a September recipe `vein_siphon` (4 iron, 4 redstone,
+  a Mining Pickaxe in the middle) that shows after the stamp. It contradicts the rule above and goes with the next
+  Items round.
