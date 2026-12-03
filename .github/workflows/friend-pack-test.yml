@@ -1,0 +1,89 @@
+name: Friend pack test
+
+# Throwaway test of the .mrpack that goes to a friend (friend-pack-test/Lullvane-Client-Pack.mrpack), on a clean runner
+# that has never seen Robb's PC: every file is downloaded from its URL and checked against sha1, sha512 and size, the pack
+# is installed into an empty folder like the Modrinth App does it, and the real Minecraft 1.21.1 client is started under a
+# virtual display (software OpenGL). Nothing is uploaded anywhere.
+on:
+  push:
+    paths:
+      - friend-pack-test/**
+      - .github/workflows/friend-pack-test.yml
+  workflow_dispatch:
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri imagemagick x11-utils > /dev/null
+          python3 -m pip install --quiet --user portablemc==4.4.1
+      - name: Download every file and check the hashes, install
+        run: |
+          mkdir -p /tmp/t/out
+          python3 friend-pack-test/install_pack.py friend-pack-test/Lullvane-Client-Pack.mrpack /tmp/t/game
+          unzip -p friend-pack-test/Lullvane-Client-Pack.mrpack modrinth.index.json > /tmp/t/index.json
+      - name: Is the server reachable from outside (no login)
+        continue-on-error: true
+        run: python3 friend-pack-test/ping.py play.lullvane.com 25565
+      - name: Start the client like a friend does (title screen)
+        run: |
+          cp -r /tmp/t/game /tmp/t/game-title
+          bash friend-pack-test/run_game.sh title /tmp/t/game-title /tmp/t/out/title
+          python3 friend-pack-test/verdict.py title /tmp/t/out/title
+      - name: Connect to play.lullvane.com (offline test name)
+        run: |
+          bash friend-pack-test/run_game.sh server /tmp/t/game /tmp/t/out/server
+          python3 friend-pack-test/verdict.py server /tmp/t/out/server
+      - name: Keep screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: friend-pack-test-${{ github.sha }}
+          path: |
+            /tmp/t/out/**/*.png
+            /tmp/t/out/**/*.log
+            /tmp/t/out/**/result.txt
+          retention-days: 7
+
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri imagemagick x11-utils > /dev/null
+          python3 -m pip install --quiet --user portablemc==4.4.1
+      - name: Install the pack into an empty folder
+        run: |
+          mkdir -p /tmp/t/out
+          python3 friend-pack-test/install_pack.py friend-pack-test/Lullvane-Client-Pack.mrpack /tmp/t/game
+          unzip -p friend-pack-test/Lullvane-Client-Pack.mrpack modrinth.index.json > /tmp/t/index.json
+      - name: Singleplayer world with Complementary, every graphics profile (the mod's own walk-through)
+        run: |
+          bash friend-pack-test/run_game.sh world /tmp/t/game /tmp/t/out/world
+          python3 friend-pack-test/verdict.py world /tmp/t/out/world
+      - name: Keep screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: friend-pack-world-${{ github.sha }}
+          path: |
+            /tmp/t/out/**/*.png
+            /tmp/t/out/**/*.log
+            /tmp/t/out/world/screenshots/**
+          retention-days: 7
