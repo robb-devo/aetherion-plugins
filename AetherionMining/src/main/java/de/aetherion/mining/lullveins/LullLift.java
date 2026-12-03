@@ -35,6 +35,12 @@ import java.util.concurrent.ThreadLocalRandom;
  * Kalle's chain lift: one shaft beside the Heart, three stops (Hell's jetty, the Kernring, Heaven's jetty). A ride is
  * a cage of display blocks around an invisible seat that glides along the chains; the player rides the seat, so the
  * client moves them smoothly. Every ride has its own cage. Sneaking off mid-ride is not allowed (the shaft is long).
+ *
+ * <p>Two cages hang side by side (package 2, 2026-12-04; Robb after David's playtest: a nicer cage, and two so two
+ * people can ride): one west and one east of the middle chain. Whoever boards takes the freer side, so two players
+ * who board together ride next to each other instead of inside one another's cage. The cage itself is a miner's
+ * cage: a plank deck with a copper rim, four timbers, a stepped copper roof, thin rails and a yoke that runs on the
+ * two chains beside it.
  */
 final class LullLift implements Listener {
 
@@ -73,6 +79,10 @@ final class LullLift implements Listener {
     /** Blocks per tick (about 6 blocks a second). */
     private static final double SPEED = 0.3;
     private static final double CAGE_X = LullShape.CX + 0.5;
+    /** The two cages: this far west and east of the middle chain (their own middles). */
+    private static final double LANE_OFF = 1.25;
+    /** From the middle chain to the outer ones. */
+    private static final double CHAIN_OFF = LullShape.LIFT_WIDE + 1.0;
     private static final double CAGE_Z = LullShape.LIFT_Z + 0.5;
     /** A rider sits lower than the seat: lift the seat so their feet land on the cage floor. */
     private static final double SEAT_UP = 0.55;
@@ -89,15 +99,17 @@ final class LullLift implements Listener {
         final ItemDisplay seat;
         final List<Display> parts = new ArrayList<>();
         final Stop to;
+        final int lane;
         double y;
         final double targetY;
         boolean arriving;
         int age;
 
-        Ride(Player player, ItemDisplay seat, Stop from, Stop to) {
+        Ride(Player player, ItemDisplay seat, Stop from, Stop to, int lane) {
             this.player = player;
             this.seat = seat;
             this.to = to;
+            this.lane = lane;
             this.y = from.y;
             this.targetY = to.y;
         }
@@ -121,16 +133,18 @@ final class LullLift implements Listener {
             LullText.say(player, "§7Step up to the lift first.", "§7Stell dich erst an den Aufzug.");
             return;
         }
-        Location at = new Location(world, CAGE_X, from.y + SEAT_UP, CAGE_Z, 0f, 0f);
+        int lane = lane(player);
+        double x = CAGE_X + (lane == 0 ? -LANE_OFF : LANE_OFF);
+        Location at = new Location(world, x, from.y + SEAT_UP, CAGE_Z, 0f, 0f);
         ItemDisplay seat = world.spawn(at, ItemDisplay.class, d -> {
             d.setPersistent(false);
             d.addScoreboardTag(Lullveins.PROP_TAG);
             d.setTeleportDuration(2);
             d.setViewRange(4.0f);
         });
-        Ride ride = new Ride(player, seat, from, to);
+        Ride ride = new Ride(player, seat, from, to, lane);
         cage(ride, world, at);
-        player.teleport(new Location(world, CAGE_X, from.y + 0.05, CAGE_Z, 0f, 0f));
+        player.teleport(new Location(world, x, from.y + 0.05, CAGE_Z, player.getLocation().getYaw(), 0f));
         seat.addPassenger(player);
         rides.put(player.getUniqueId(), ride);
         player.playSound(at, Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 1.0f, 0.6f);
@@ -140,26 +154,78 @@ final class LullLift implements Listener {
         lv.cast().crank(true);
     }
 
-    private void cage(Ride ride, World world, Location at) {
-        BlockData floor = Material.POLISHED_TUFF.createBlockData();
-        BlockData post = Material.TUFF_BRICK_WALL.createBlockData();
-        BlockData roof = Material.TUFF_BRICK_SLAB.createBlockData();
-        BlockData bar = Material.IRON_BARS.createBlockData();
-        BlockData lamp = Bukkit.createBlockData("minecraft:lantern[hanging=true]");
-        // Floor under the feet, roof three blocks up, a post on each corner, bars on the sides, a lantern.
-        part(ride, world, at, floor, new Vector3f(-1.5f, -0.25f, -1.5f), new Vector3f(3f, 0.25f, 3f));
-        part(ride, world, at, roof, new Vector3f(-1.5f, 3.0f, -1.5f), new Vector3f(3f, 1f, 3f));
-        for (int sx = -1; sx <= 1; sx += 2) {
-            for (int sz = -1; sz <= 1; sz += 2) {
-                part(ride, world, at, post, new Vector3f(sx * 1.5f - 0.5f + (sx < 0 ? 0.25f : -0.25f), 0f,
-                        sz * 1.5f - 0.5f + (sz < 0 ? 0.25f : -0.25f)), new Vector3f(1f, 3f, 1f));
+    /** The freer of the two cages; when both are as busy, the one on the side the player stands on. */
+    private int lane(Player player) {
+        int west = 0;
+        int east = 0;
+        for (Ride ride : rides.values()) {
+            if (ride.lane == 0) {
+                west++;
+            } else {
+                east++;
             }
         }
-        part(ride, world, at, bar, new Vector3f(-1.5f, 0f, -1.75f), new Vector3f(3f, 1.2f, 0.5f));
-        part(ride, world, at, bar, new Vector3f(-1.5f, 0f, 1.25f), new Vector3f(3f, 1.2f, 0.5f));
-        part(ride, world, at, bar, new Vector3f(-1.75f, 0f, -1.5f), new Vector3f(0.5f, 1.2f, 3f));
-        part(ride, world, at, bar, new Vector3f(1.25f, 0f, -1.5f), new Vector3f(0.5f, 1.2f, 3f));
-        part(ride, world, at, lamp, new Vector3f(-0.5f, 2.2f, -0.5f), new Vector3f(1f, 1f, 1f));
+        if (west != east) {
+            return west < east ? 0 : 1;
+        }
+        return player.getLocation().getX() < CAGE_X ? 0 : 1;
+    }
+
+    private void cage(Ride ride, World world, Location at) {
+        BlockData deck = Material.DARK_OAK_PLANKS.createBlockData();
+        BlockData copper = Material.WAXED_CUT_COPPER.createBlockData();
+        BlockData metal = Material.WAXED_COPPER_BLOCK.createBlockData();
+        BlockData iron = Material.IRON_BLOCK.createBlockData();
+        BlockData post = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=y]");
+        BlockData beamX = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]");
+        BlockData beamZ = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=z]");
+        BlockData lamp = Bukkit.createBlockData("minecraft:lantern[hanging=true]");
+        float hx = 1.0f;    // half the cage's width (x)
+        float hz = 1.4f;    // half its depth (z)
+        // The deck under the feet, a copper rim round it.
+        box(ride, world, at, deck, -hx, -0.2f, -hz, 2 * hx, 0.2f, 2 * hz);
+        box(ride, world, at, copper, -hx - 0.06f, -0.27f, -hz - 0.06f, 2 * hx + 0.12f, 0.15f, 0.12f);
+        box(ride, world, at, copper, -hx - 0.06f, -0.27f, hz - 0.06f, 2 * hx + 0.12f, 0.15f, 0.12f);
+        box(ride, world, at, copper, -hx - 0.06f, -0.27f, -hz + 0.06f, 0.12f, 0.15f, 2 * hz - 0.12f);
+        box(ride, world, at, copper, hx - 0.06f, -0.27f, -hz + 0.06f, 0.12f, 0.15f, 2 * hz - 0.12f);
+        // A timber on each corner, a frame on top of them.
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                box(ride, world, at, post, sx > 0 ? hx - 0.2f : -hx, 0f, sz > 0 ? hz - 0.2f : -hz, 0.2f, 2.5f, 0.2f);
+            }
+        }
+        box(ride, world, at, beamX, -hx, 2.5f, -hz, 2 * hx, 0.18f, 0.2f);
+        box(ride, world, at, beamX, -hx, 2.5f, hz - 0.2f, 2 * hx, 0.18f, 0.2f);
+        box(ride, world, at, beamZ, -hx, 2.5f, -hz + 0.2f, 0.2f, 0.18f, 2 * hz - 0.4f);
+        box(ride, world, at, beamZ, hx - 0.2f, 2.5f, -hz + 0.2f, 0.2f, 0.18f, 2 * hz - 0.4f);
+        // The roof: two steps of copper and a ridge.
+        box(ride, world, at, copper, -hx - 0.2f, 2.68f, -hz - 0.2f, 2 * hx + 0.4f, 0.1f, 2 * hz + 0.4f);
+        box(ride, world, at, copper, -hx + 0.25f, 2.78f, -hz + 0.15f, 2 * hx - 0.5f, 0.1f, 2 * hz - 0.3f);
+        box(ride, world, at, metal, -0.14f, 2.88f, -hz + 0.35f, 0.28f, 0.1f, 2 * hz - 0.7f);
+        // Thin rails: two on each long side, one across each end.
+        for (int sx = -1; sx <= 1; sx += 2) {
+            float rx = sx > 0 ? hx - 0.13f : -hx + 0.06f;
+            box(ride, world, at, metal, rx, 0.55f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f);
+            box(ride, world, at, metal, rx, 1.0f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f);
+        }
+        box(ride, world, at, metal, -hx + 0.2f, 1.0f, -hz + 0.06f, 2 * hx - 0.4f, 0.07f, 0.07f);
+        box(ride, world, at, metal, -hx + 0.2f, 1.0f, hz - 0.13f, 2 * hx - 0.4f, 0.07f, 0.07f);
+        // A lantern under the roof.
+        box(ride, world, at, lamp, -0.3f, 2.08f, -0.3f, 0.6f, 0.6f, 0.6f);
+        // The yoke: a beam over the roof from one chain to the other, an iron shoe round each chain. The two cages
+        // share the middle chain, so each keeps to its own side of it (north or south) and they never overlap.
+        float west = (float) ((ride.lane == 0 ? -CHAIN_OFF : 0.0) - (ride.lane == 0 ? -LANE_OFF : LANE_OFF));
+        float east = (float) ((ride.lane == 0 ? 0.0 : CHAIN_OFF) - (ride.lane == 0 ? -LANE_OFF : LANE_OFF));
+        float zo = ride.lane == 0 ? -0.26f : 0.02f;
+        box(ride, world, at, beamX, west - 0.2f, 3.0f, zo, east - west + 0.4f, 0.2f, 0.24f);
+        box(ride, world, at, post, -0.1f, 2.9f, zo, 0.2f, 0.12f, 0.24f);
+        box(ride, world, at, iron, west - 0.2f, 2.92f, zo, 0.4f, 0.36f, 0.24f);
+        box(ride, world, at, iron, east - 0.2f, 2.92f, zo, 0.4f, 0.36f, 0.24f);
+    }
+
+    /** One box of the cage: its low corner (relative to the cage's middle at floor height) and its size. */
+    private void box(Ride ride, World world, Location at, BlockData data, float x, float y, float z, float w, float h, float d) {
+        part(ride, world, at, data, new Vector3f(x, y, z), new Vector3f(w, h, d));
     }
 
     private void part(Ride ride, World world, Location at, BlockData data, Vector3f translation, Vector3f scale) {
@@ -258,7 +324,7 @@ final class LullLift implements Listener {
 
     /** True when {@code at} is inside the open shaft (a player who logged out mid-ride lands there). */
     static boolean inShaft(Location at) {
-        return Math.abs(at.getX() - CAGE_X) < 2.2 && Math.abs(at.getZ() - CAGE_Z) < 2.2;
+        return Math.abs(at.getX() - CAGE_X) < LullShape.LIFT_WIDE + 1.2 && Math.abs(at.getZ() - CAGE_Z) < 2.2;
     }
 
     private static final String[] KALLE_EN = {

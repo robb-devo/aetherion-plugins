@@ -58,7 +58,7 @@ final class LullCast implements Listener {
         GORM("gorm", "Master Gorm", "§6", "lull_gorm", false, Material.NETHERITE_PICKAXE, "eldervale_upgrade",
                 0.5, 21.5, 180f),
         KALLE("kalle", "Crank Kalle", "§e", "lull_kalle", false, Material.CHAIN, "isle_hand",
-                -2.5, -16.5, 0f);
+                -3.5, -16.5, 0f);
 
         final String id;
         final String display;
@@ -311,11 +311,11 @@ final class LullCast implements Listener {
         prop(world, Bukkit.createBlockData("minecraft:amethyst_cluster[facing=up]"), 19.0, LullShape.RING_Y + 2, 0.0, 1f);
         label(new Location(world, 19.5, LullShape.RING_Y + 3.6, 0.5), "§d§lHeart's Console", "§d§lHerz-Pult", 0.4f);
         // Kalle's winch: a drum on its side and a crank that turns while the cage runs.
-        BlockDisplay drum = prop(world, Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]"), 2.0, LullShape.RING_Y + 1, -18.0, 1f);
+        BlockDisplay drum = prop(world, Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]"), 3.0, LullShape.RING_Y + 1, -18.0, 1f);
         if (drum != null) {
             drum.setTransformation(new Transformation(new Vector3f(0f, 0.1f, 0.1f), new Quaternionf(), new Vector3f(1f, 0.8f, 0.8f), new Quaternionf()));
         }
-        crank = world.spawn(new Location(world, 3.25, LullShape.RING_Y + 1.5, -17.5), ItemDisplay.class, d -> {
+        crank = world.spawn(new Location(world, 4.25, LullShape.RING_Y + 1.5, -17.5), ItemDisplay.class, d -> {
             mark(d, "crank");
             d.setItemStack(new ItemStack(Material.LEVER));
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
