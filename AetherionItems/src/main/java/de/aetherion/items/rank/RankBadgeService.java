@@ -14,6 +14,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -91,10 +94,18 @@ public final class RankBadgeService implements Listener {
     private final Set<UUID> forced = ConcurrentHashMap.newKeySet();
     /** Extras intentionally cleared on this JVM — must be deleted from shared disk on save. */
     private final Set<UUID> clearedExtras = ConcurrentHashMap.newKeySet();
+    /**
+     * Special ranks as the whole network knows them: one tiny file per player in the shared folder,
+     * {@code ranks/<uuid>.txt} (the group, or empty once it was taken away). {@code player-ranks.yml} is a file of
+     * its own on every backend and only learns a rank from a character that arrives with it, so the tutorial isle,
+     * reached from the hub without one, never showed special ranks. Null where no shared folder exists.
+     */
+    private final File sharedDir;
 
     public RankBadgeService(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "player-ranks.yml");
+        this.sharedDir = sharedRanksDir();
         RankGlyphs.enabled(plugin.getConfig().getBoolean("ranks.badges", true));
         load();
         bindCoOwner();
@@ -107,6 +118,7 @@ public final class RankBadgeService implements Listener {
         RankBadgeService service = new RankBadgeService(plugin);
         plugin.getServer().getPluginManager().registerEvents(service, plugin);
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            service.seedShared();
             service.syncGroups();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 service.applyTo(player);
@@ -408,6 +420,7 @@ public final class RankBadgeService implements Listener {
             extras.put(playerId, rank.group());
             clearedExtras.remove(playerId);
             save();
+            shareExtra(playerId, rank.group());
             applyLuckPerms(playerId, aetherionGroup(playerId), rank);
             Player online = Bukkit.getPlayer(playerId);
             if (online != null && online.isOnline()) {
@@ -583,6 +596,7 @@ public final class RankBadgeService implements Listener {
         extras.remove(playerId);
         clearedExtras.add(playerId);
         save();
+        shareExtra(playerId, "");
         LuckPermsSilent.removeGroup(playerId, key);
         applyLuckPerms(playerId, aetherionGroup(playerId), extraFor(playerId));
         Player online = Bukkit.getPlayer(playerId);
@@ -665,7 +679,111 @@ public final class RankBadgeService implements Listener {
     }
 
     public void overlayPlayerFromDisk(UUID playerId) {
-        if (playerId == null || !file.isFile()) {
+        if (playerId == null) {
+            return;
+        }
+        overlayOwnFile(playerId);
+        overlayShared(playerId);
+    }
+
+    /**
+     * The network's word on the player's special rank wins over this backend's own file. Nothing recorded yet:
+     * a rank this backend knows is put on record, so the others learn it.
+     */
+    private void overlayShared(UUID playerId) {
+        String shared = sharedExtra(playerId);
+        String mine = extras.get(playerId);
+        if (shared == null) {
+            if (mine != null && isDisplayableExtra(playerId, mine)) {
+                shareExtra(playerId, mine);
+            }
+            return;
+        }
+        if (shared.isEmpty()) {
+            if (mine != null) {
+                extras.remove(playerId);
+                clearedExtras.add(playerId);
+                LuckPermsSilent.removeGroup(playerId, mine);
+            }
+            return;
+        }
+        if (!isPermanentExtra(shared)) {
+            return;
+        }
+        String group = rankByGroup(shared).group();
+        if (!isDisplayableExtra(playerId, group) || group.equalsIgnoreCase(mine)) {
+            return;
+        }
+        if (mine != null) {
+            LuckPermsSilent.removeGroup(playerId, mine);
+        }
+        extras.put(playerId, group);
+        clearedExtras.remove(playerId);
+    }
+
+    /** Puts every special rank this backend knows on record, where the network has none for that player yet. */
+    private void seedShared() {
+        if (sharedDir == null || extras.isEmpty()) {
+            return;
+        }
+        java.util.Map<UUID, String> known = new java.util.HashMap<>(extras);
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> known.forEach((id, group) -> {
+            if (sharedExtra(id) == null && isDisplayableExtra(id, group)) {
+                shareExtra(id, group);
+            }
+        }));
+    }
+
+    private File sharedRanksDir() {
+        try {
+            File transfer = de.aetherion.core.network.ServerNames.snapshotDir(
+                    Bukkit.getPluginManager().getPlugin("AetherionCore"));
+            File shared = transfer == null ? null : transfer.getParentFile();
+            if (shared != null && shared.isDirectory()) {
+                return new File(shared, "ranks");
+            }
+        } catch (Throwable ignored) {
+            // no Core or no shared folder: ranks stay per backend, as before
+        }
+        plugin.getLogger().info("Special ranks stay per server: no shared folder.");
+        return null;
+    }
+
+    /** The group on record, empty when the rank was taken away, null when nothing is recorded (or readable). */
+    private String sharedExtra(UUID playerId) {
+        if (sharedDir == null) {
+            return null;
+        }
+        File record = new File(sharedDir, playerId + ".txt");
+        if (!record.isFile()) {
+            return null;
+        }
+        try {
+            return Files.readString(record.toPath(), StandardCharsets.UTF_8).trim().toLowerCase(Locale.ROOT);
+        } catch (IOException | RuntimeException ex) {
+            return null;
+        }
+    }
+
+    private void shareExtra(UUID playerId, String group) {
+        if (sharedDir == null) {
+            return;
+        }
+        try {
+            if (!sharedDir.isDirectory() && !sharedDir.mkdirs() && !sharedDir.isDirectory()) {
+                return;
+            }
+            File target = new File(sharedDir, playerId + ".txt");
+            File temp = new File(sharedDir, playerId + "." + Long.toHexString(System.nanoTime()) + ".tmp");
+            Files.writeString(temp.toPath(), group == null ? "" : group.toLowerCase(Locale.ROOT), StandardCharsets.UTF_8);
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException | RuntimeException ex) {
+            plugin.getLogger().warning("Could not share the special rank of " + playerId + ": " + ex.getMessage());
+        }
+    }
+
+    private void overlayOwnFile(UUID playerId) {
+        if (!file.isFile()) {
             return;
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);

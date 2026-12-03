@@ -47,7 +47,8 @@ import java.util.stream.Stream;
  * quest file and the ticket the lobby sees a newcomer, writes a fresh ticket and Morningbell clears its own
  * leftovers ({@code Sandbox}).
  *
- * <p>Never touched: ranks (player-ranks.yml, LuckPerms, TAB; special ranks such as Admin stay), other players,
+ * <p>Never touched: ranks (player-ranks.yml, the shared {@code ranks/} records, LuckPerms, TAB; special ranks
+ * such as Admin stay), other players,
  * configs. What other running backends hold in RAM inside shared multi-player files (coins.yml and the like on a
  * server the player is not on) stays until that server's next wipe; a new character arriving there overwrites
  * what it carries.
