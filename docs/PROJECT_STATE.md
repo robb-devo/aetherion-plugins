@@ -2277,3 +2277,36 @@ lesson), E3 (signature quests at 20) and E5 (the few new story lines), plus the 
   teachers add the keep line (signature find) and the way back.
 - **Not in this round**: the classic chest-desk entries at Ledger, a card line on Cinder's hook card without a
   spirit (V16 covers it), the Mining Isle ore thinning (own thread: no diamond or netherite there).
+
+## Lullveins 1.0: the mining endgame sphere (2026-12-03 night, cloud session, branch `claude/lullveins-v1`, NOT live)
+
+Robb's concept (cockpit "Lullveins"): a sphere split into Heaven (top) and Hell (bottom), a huge turning crystal in the
+middle, a run whose finale beams the crystal until shards fall off as loot, one drill built step by step at one forge.
+First playable version, compiled but **never run on a server** (cloud sessions cannot start Paper).
+
+- **World**: own world `lullveins` on the main server (`host: auto`), made by `LullGenerator` from `LullShape`
+  (pure Java, no Bukkit, renders offline). Sphere centre y 128, inner radius 112. Hell: bowl surface y 76, crater
+  under the Heart, basalt spikes, shroomlight veins. Heaven: floating slab y 166-180 with a hole (r 24) over the
+  Heart, stalactites under it, the upside-down city hanging from the dome over it. Kernring (walk y 127) round
+  the Heart with balconies: east = Ysolde's Heart console, south = Gorm's Core Forge, west = free (shard vault later).
+  Same layout for both halves, different palette. Biomes The End / Nether Wastes (no ambient particles).
+  Only ores break (MiningBlocks allowlist + seal regen as everywhere): Heaven lapis 48, diamond 80, emerald 140,
+  diamond block 160; Hell nether gold 30, quartz 42, debris 250, netherite block 320.
+- **Way in**: `/lullveins` (+ `leave`). `lullveins.yml`: `open: false` = admins only (default, for Robb's look);
+  `open: true` needs Mining 30. No fall damage, slow falling after 12 blocks, keepInventory, no buckets, peaceful.
+- **Resonance Run** (`LullRun`): start at Ysolde. Ore drops Sky Voices (Heaven) / Ember Voices (Hell) by tier
+  (10/22/50/100%). Six pillars (3 per half) take 4 voices each and beam into the Heart (only the runner sees their
+  beams). All six: Ysolde lets the Heart ring (it races, shards fly to the player): 8-12 Lull Splinters, 2500 coins,
+  1500 Mining XP, 12% a drill module. State on the player (PDC), survives logout. HUD: HudTop PROGRESS bar.
+- **Lullbohrer + Kernschmiede** (`LullDrill`, `LullForge`, `LullItems`): one netherite-pick item with its parts in PDC.
+  Head I-V power 110/150/200/260/330 + fortune 20-90 (Items stat provider), Motor I-IV +15..75% break speed (own
+  modifier added after Items' speed), Tank I-III Resonance 100/200/400 for the Vein Burst (sneak + right-click ore:
+  6/10/16 connected ores, 50 Resonance), module slots at Head III and V (Glutkern, Himmelslinse, Kompressor,
+  Funkenfänger). Costs: splinters + Heaven/Hell drops (table in `LullForge`).
+- **Cast** (`LullCast`): Ysolde, Meister Gorm, Kurbel-Kalle (FancyNpcs, skins `lull_*` painted by paint_skins.py,
+  Quests badges, talk bubble with chat fallback). Kalle's chain lift (`LullLift`): Hell jetty, Kernring, Heaven
+  jetty, boards at each rail, ride on a display seat with a cage, ~6 blocks/s, winch turns while it runs.
+- **Admin**: `/lullveins admin status|open|close|tp ring|heaven|hell|city|drill|splinters|module|fill|reset|respawn|reload`.
+- **Open / not done**: no entry from the Mining Isle or the capital yet (only the command); no forge merge yet
+  (Deep Forge marks + Heartforge stay as they are); balance untested; the Heart needs the display tracking range
+  (spigot.yml `entity-tracking-range.display`, default 128) to be seen from both districts.
