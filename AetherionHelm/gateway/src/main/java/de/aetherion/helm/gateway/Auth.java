@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Auth {
     public static final String COOKIE = "helm_sid";
-    public static final long SESSION_TTL = 30L * 24 * 3600 * 1000;
+    public static final long SESSION_TTL = 365L * 24 * 3600 * 1000; // stay signed in: one login (with 2FA) per device per year
     private static final long TICKET_TTL = 5 * 60 * 1000;
     private static final int MAX_FAILS = 6;
     private static final long FAIL_WINDOW = 15 * 60 * 1000;
