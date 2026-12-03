@@ -2244,7 +2244,9 @@ jar extracts its own (its texts describe the hut, tent and boat). `--data` puts 
 Superseded by this round: "Werkhof" and the stage-0 ramp under "Private island as its own game", "no marked spots"
 in the tour of 2026-11-22, the sneak + scroll coach on the tool's action bar of 2026-11-25.
 
-## Mining Isle at work: Kip's ore line, the crew, Wick's lost lamps (2026-12-03 night, cloud session, NOT live)
+## Mining Isle at work: Kip's ore line, the crew, Wick's lost lamps (2026-12-03 night, cloud session, LIVE 2026-12-03 12:50 CET)
+
+**LIVE 2026-12-03 12:50-12:59 CET** on mmo-r/c/m/t (AetherionMining from main cf3741d6, jar 2d540f4b, staging mining-lullveins-20261203-1233, bundle branch `claude/mining-lullveins-deploy`; mmo-i/d and the hub have no Mining jar). Boot: mmo-r "Repaired 74 stuck bedrock block(s) on Mining Eldervale" and "Lullveins ready in world 'lullveins' (admins only)"; mmo-c/m/t "Lullveins is hosted on the main server". No stack trace in the round's code. Rollback: staging folder's rollback.sh --all.
 
 Robb (2026-12-03 ~01:30 CET): the Mining Isle should be as nice as the tutorial or better, with characters like
 Dobb. Branch `claude/mining-isle-polish`, AetherionMining only (no pack change: every prop is a Morningbell world prop
@@ -2314,7 +2316,9 @@ lesson), E3 (signature quests at 20) and E5 (the few new story lines), plus the 
 - **Not in this round**: the classic chest-desk entries at Ledger, a card line on Cinder's hook card without a
   spirit (V16 covers it), the Mining Isle ore thinning (own thread: no diamond or netherite there).
 
-## Lullveins 1.0: the mining endgame sphere (2026-12-03 night, cloud session, branch `claude/lullveins-v1`, NOT live)
+## Lullveins 1.0: the mining endgame sphere (2026-12-03 night, cloud session, PR #251, LIVE 2026-12-03 12:50 CET)
+
+**LIVE 2026-12-03 12:50-12:59 CET** on mmo-r/c/m/t (AetherionMining from main cf3741d6, jar 2d540f4b, staging mining-lullveins-20261203-1233, bundle branch `claude/mining-lullveins-deploy`; mmo-i/d and the hub have no Mining jar). Boot: mmo-r "Repaired 74 stuck bedrock block(s) on Mining Eldervale" and "Lullveins ready in world 'lullveins' (admins only)"; mmo-c/m/t "Lullveins is hosted on the main server". No stack trace in the round's code. Rollback: staging folder's rollback.sh --all. `open: false` (admins only) as shipped.
 
 Robb's concept (cockpit "Lullveins"): a sphere split into Heaven (top) and Hell (bottom), a huge turning crystal in the
 middle, a run whose finale beams the crystal until shards fall off as loot, one drill built step by step at one forge.
@@ -2353,16 +2357,17 @@ First playable version, compiled but **never run on a server** (cloud sessions c
 - **Review (2026-12-03 night)**: four independent reviewers (API, gameplay, exploits, lifecycle), each finding checked
   by a skeptic: 19 distinct bugs confirmed (one crash, a repeatable finale payout, forge double-buys, Vein Burst
   past the power gate, bone meal, Items resetting the world's rules, ...), all fixed on the branch; a second check of
-  the fixes found nothing new. Still compiled only, never run.
+  the fixes found nothing new. Live since 2026-12-03 12:50 CET together with 1.1; not yet played.
 - **Open / not done**: no entry from the Mining Isle or the capital yet (only the command); no forge merge yet
   (Deep Forge marks + Heartforge stay as they are); balance untested; the Heart needs the display tracking range
   (spigot.yml `entity-tracking-range.display`, default 128) to be seen from both districts.
 
-## Lullveins 1.1: the Stollen, mines to walk through (2026-12-03, cloud session, branch `claude/lullveins-mines`, NOT live)
+## Lullveins 1.1: the Stollen, mines to walk through (2026-12-03, cloud session, PR #252, LIVE 2026-12-03 12:50 CET)
 
 Robb (2026-12-03): Lullveins was "just a circle"; it should be like the Crystal Hollows, mines and tunnels to walk
 through with small things to discover. 1.1 digs the same mine layout under both districts (Heaven: birch timber,
-Hell: crimson timber; nothing walkable upside down). Compiled and checked offline only, never run on a server.
+Hell: crimson timber; nothing walkable upside down). Live with 1.0 in the same round (see above); the world was generated
+fresh as shape 2 (it never existed as 1.0), so no rebuild ran.
 
 - **Shape** (`LullMines`, pure Java like `LullShape`): `LullShape.VERSION` 2, the district slab is 30 deep
   (Heaven y 150-180). Three levels (Sohlen) under each surface, floors at surface -9 / -17 / -25:
@@ -2390,5 +2395,5 @@ Hell: crimson timber; nothing walkable upside down). Compiled and checked offlin
   inside and stand in rock on join are put on the Kernring. A world another plugin loaded first is left alone (warning).
 - **Admin**: `/lullveins admin tp stollen|hallen|tiefe` (the three levels), `finds [reset]`; HOT_FLOOR damage is
   cancelled (Hell's magma hall).
-- **Open**: never run; walk it and judge the size of the halls and the light. Lullveins 1.0's four open decisions
+- **Open**: Robb's first walk; judge the size of the halls and the light. Lullveins 1.0's four open decisions
   stand unchanged.
