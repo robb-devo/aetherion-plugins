@@ -114,9 +114,11 @@ public class MiningListener implements Listener {
                 block.setBlockData(bedrock, false);
             }
         });
+        SealLedger.note(block, original);
         Bukkit.getScheduler().runTaskLater(
                 AetherionMining.getInstance(),
                 () -> {
+                    SealLedger.done(block);
                     if (block.getType() == Material.BEDROCK) {
                         block.setBlockData(original, false);
                     }
