@@ -11,7 +11,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -73,8 +72,7 @@ public final class GraduationStamp implements Listener {
     private static final BlockData RUBBER = Material.RED_TERRACOTTA.createBlockData();
     private static final BlockData BASE = Material.POLISHED_BLACKSTONE.createBlockData();
     private static final BlockData HANDLE = Material.STRIPPED_DARK_OAK_LOG.createBlockData();
-    private static final Particle.DustOptions INK_MOTE =
-            new Particle.DustOptions(Color.fromRGB(92, 48, 64), 0.7f);
+    private static final Color INK = Color.fromRGB(92, 48, 64);
 
     private static volatile GraduationStamp instance;
 
@@ -240,11 +238,9 @@ public final class GraduationStamp implements Listener {
         Location at = run.desk.clone().add(0.0, 0.03, 0.0);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.PLAYERS, 0.9f, 0.55f);
         player.playSound(at, Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.PLAYERS, 0.55f, 0.72f);
-        for (int i = 0; i < 10; i++) {
-            double a = i * (Math.PI * 2.0 / 10.0);
-            player.spawnParticle(Particle.DUST, at.clone().add(Math.cos(a) * 0.16, 0.0, Math.sin(a) * 0.16),
-                    1, 0.0, 0.0, 0.0, 0.0, INK_MOTE);
-        }
+        // ink motes through our own renderer, for this player only (no vanilla particles)
+        de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.motes(at, INK, 10, 0.16,
+                new org.bukkit.util.Vector(0, 0, 0), 12));
         // Ink shows once the stamp comes up — seal grows in under it.
         animateSlip(run, 0.0f, 1.0f, 0f, 1, true);
         fire(run);

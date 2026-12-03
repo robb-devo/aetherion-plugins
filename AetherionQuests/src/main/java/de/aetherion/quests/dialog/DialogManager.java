@@ -2069,7 +2069,7 @@ public class DialogManager implements Listener {
             return new String[] {
                     "Hello. I don't mine myself. I keep the records of everything that comes out of this ridge.",
                     "If your Mining skill is level eight or higher, I have work for you.",
-                    "Bring me five Compressed Coal, the real thing, and I'll pay you well and close this month's books."
+                    "Bring me three Compressed Coal, the real thing, and I'll pay you well and close this month's books."
             };
         }
 

@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * The first Grappling Hook, earned in the Borderlands (mmo-r plan, chapter 3, 2026-11-29; Robb: the hook needs
  * materials you find in the Borderlands, woven into a quest). Temper sends you to Cinder with the first horse (since the
  * first-fifteen-minutes round; Vex's steel lesson comes after), the Ash Range scout, who climbs with a hook of her own.
- * She ties you one from six Borderland Silk (Borderlands spiders), one Raider's Barb (Borderlands pillagers and
+ * She ties you one from three Borderland Silk (Borderlands spiders; six until the strand round, 2026-12-03), one Raider's Barb (Borderlands pillagers and
  * vindicators; both drop through Items {@code BorderlandsSalvage}) and six plain iron, in a short scene in front of her.
  * More hooks come from the Recipe Book (its own amounts).
  * <p>
@@ -39,7 +39,8 @@ public final class HookChain {
     public static final String ASKED = "cinder_hook_asked";
     public static final String PAID = "cinder_hook_paid";
     public static final String DONE = "cinder_hook";
-    static final int SILK = 6;
+    /** Three since the strand round (Robb 2026-12-02 23:06, "passende Mengen"). */
+    static final int SILK = 3;
     static final int BARB = 1;
     /** Six since the first-fifteen-minutes round (Temper takes six, Cinder six: one trip into the mine). */
     static final int IRON = 6;
@@ -84,16 +85,20 @@ public final class HookChain {
         int silk = countId(player, items, "borderland_silk");
         int barb = countId(player, items, "raider_barb");
         int iron = countPlain(player, Material.IRON_INGOT);
+        boolean enough = silk >= SILK && barb >= BARB && iron >= IRON;
         if (!MountChain.flag(player, ASKED)) {
             mark(player, ASKED);
             say(player, npc, "ash_scout.hook_offer",
-                    "The spiders and raiders out here carry §fsilk§f and §6barbs§f. Six silk, one barb and six iron, and I tie you a grappling hook.");
-            say(player, npc, "ash_scout.hook_where", "Only out here they give it up. Anywhere else it's just string.");
-            status(player, silk, barb, iron);
-            pointHere(player);
-            return true;
+                    "The spiders and raiders out here carry §fsilk§f and §6barbs§f. Three silk, one barb and six iron, and I tie you a grappling hook.");
+            if (!enough) {
+                say(player, npc, "ash_scout.hook_where", "Only out here they give it up. Anywhere else it's just string.");
+                status(player, silk, barb, iron);
+                pointHere(player);
+                return true;
+            }
+            // one visit is enough: whoever already carries it all gets the knot right away (strand B2)
         }
-        if (silk < SILK || barb < BARB || iron < IRON) {
+        if (!enough) {
             say(player, npc, "ash_scout.hook_missing", "Not yet. Bring the rest and I tie it while you watch.");
             status(player, silk, barb, iron);
             pointHere(player);

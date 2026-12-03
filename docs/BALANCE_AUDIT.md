@@ -378,8 +378,8 @@ Oak-Booster ist 9× billiger als Wheat/Coal-Muster. Carrot-Booster ist 3,5× teu
 | Tier | Stats | Rezept (Kern) | Gelistet |
 |------|-------|---------------|----------|
 | T1 | 14 / 3 / 5 / 42 | 2 Cobble + Stick | 4 |
-| T2 | 22 / 5 / 6 / 40 | 8 Iron + T1 | 36 |
-| T3 | 40 / 9 / 9 / 58 | 4 Comp. Bone + 4 Comp. Flesh + T2 | 2 129 |
+| T2 | 22 / 5 / 6 / 40 | 32 Iron + 16 Bone + T1 (16 Bone seit Strang r5, 2026-12-03) | 36 |
+| T3 | 40 / 9 / 9 / 58 | 2 Comp. Bone + 2 Comp. Flesh + T2 | 2 129 |
 | T4 | 72 / 14 / 13 / 82 | 4 Compac. Gold + 4 Compac. Bone + T3 | 1 138 924 |
 | T5 | 130 / 22 / 18 / 110 | 4 Compac. Diamond + 4 Compac. Emerald + T4 | 5 825 088 |
 

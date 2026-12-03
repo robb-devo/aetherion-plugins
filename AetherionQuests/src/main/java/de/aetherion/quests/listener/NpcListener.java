@@ -533,6 +533,13 @@ public class NpcListener implements Listener {
                 de.aetherion.quests.tutorial.OrientationWatch.actCard(player, 3);
             }
 
+            // Skill 20 at a skill desk: its signature quest, offered in one line instead of the delivery intro (E3)
+            if (quest.getId().startsWith("signature_")) {
+                npcSay(player, npc, signatureOfferLine(player, quest.getId()));
+                dialogManager.reshowQuestOptions(player, npc);
+                return;
+            }
+
             dialogManager.startDialog(
                     player,
                     npc
@@ -562,6 +569,12 @@ public class NpcListener implements Listener {
 
         if (state == QuestState.ACTIVE
                 || state == QuestState.READY) {
+
+            // V16 (skill strands): the Rite Warden hands the first Borderlands Spirit to whoever runs his job without one
+            if (state == QuestState.ACTIVE && "border_rites".equalsIgnoreCase(quest.getId())
+                    && "rite_keeper".equalsIgnoreCase(npc.getId()) && Strands.firstSpirit(player, npc)) {
+                return;
+            }
 
             if ("lark".equalsIgnoreCase(npc.getId())
                     && "pocket_zoo".equalsIgnoreCase(quest.getId())
@@ -1353,6 +1366,19 @@ public class NpcListener implements Listener {
                 de.aetherion.quests.util.QuestStoryGate.nextStop(player, questManager)));
     }
 
+    private static String signatureOfferLine(Player player, String questId) {
+        return switch (questId) {
+            case "signature_heartwood" -> de.aetherion.quests.lang.LangPack.say(player, "strand.signature_timber",
+                    "Foraging twenty, {player}. Bring me one Elderbark Heartwood; only the oaks on the Foraging Isle drop it.");
+            case "signature_prize" -> de.aetherion.quests.lang.LangPack.say(player, "strand.signature_larder",
+                    "Farming twenty, {player}. One Prize Crop for my shelf, and I pay better than the market.");
+            case "signature_trophy" -> de.aetherion.quests.lang.LangPack.say(player, "strand.signature_scaler",
+                    "Fishing twenty, {player}. One Trophy Fish on my scale, and I pay better than Odile.");
+            default -> de.aetherion.quests.lang.LangPack.say(player, "strand.signature_assayer",
+                    "Mining twenty, {player}. Now I want one Crystal Find, cracked by your own hand.");
+        };
+    }
+
     private void briefVexNext(Player player, QuestNPC npc) {
         AetherionQuests plugin = AetherionQuests.getInstance();
         String name = npc.getName();
@@ -1683,6 +1709,12 @@ public class NpcListener implements Listener {
                     de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_gear",
                             "Not in this gear, though. Get better armour first. The Crypt hits a lot harder.")
             };
+            if (Strands.active(player, questManager) && Strands.pick(player) == Strands.Pick.MINE
+                    && Strands.riteBossKilled(player)) {
+                // skill strand 1 after its first boss (E5): the Mining pad and Old Wick instead of the Crypt
+                next = new String[] {next[0], de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_mine",
+                        "Next for you: the Mining pad by the Shabby Mine. Old Wick waits on the Mining Isle.")};
+            }
             npcSay(player, npc, next[0]);
             AetherionQuests plugin = AetherionQuests.getInstance();
             for (int i = 1; i < next.length; i++) {
@@ -2982,7 +3014,12 @@ public class NpcListener implements Listener {
         choices.add(new de.aetherion.quests.talk.TalkUx.Choice(
                 de.aetherion.quests.lang.LangPack.say(player, "ledger.desk.where_next.label", "Where next?"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD,
-                () -> de.aetherion.quests.ui.SkillRoads.deskPrompt(player, npc),
+                () -> {
+                    // once the skill strands run, "Where next?" is her status line and the four roads (2026-12-03)
+                    if (!Strands.deskPrompt(player, npc, questManager)) {
+                        de.aetherion.quests.ui.SkillRoads.deskPrompt(player, npc);
+                    }
+                },
                 false,
                 de.aetherion.quests.lang.LangPack.say(player, "ledger.desk.where_next.echo", "Where to now?")
         ));

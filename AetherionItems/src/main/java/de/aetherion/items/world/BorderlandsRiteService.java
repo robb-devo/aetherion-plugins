@@ -106,6 +106,29 @@ public final class BorderlandsRiteService implements Listener {
 
     private static volatile BorderlandsRiteService instance;
 
+    /**
+     * Caller → the boss entity their rite raised (V13, strand design B3). BossInstance keeps no caller, so the
+     * rite remembers it here; a dead or vanished boss drops out on the next look.
+     */
+    private static final Map<UUID, UUID> CALLER_BOSS = new ConcurrentHashMap<>();
+
+    /** True while the boss this player called at the altar still stands (it heals while they're away). */
+    public static boolean callerBossAlive(UUID caller) {
+        if (caller == null) {
+            return false;
+        }
+        UUID bossId = CALLER_BOSS.get(caller);
+        if (bossId == null) {
+            return false;
+        }
+        Entity boss = Bukkit.getEntity(bossId);
+        if (boss == null || boss.isDead() || !boss.isValid()) {
+            CALLER_BOSS.remove(caller, bossId);
+            return false;
+        }
+        return true;
+    }
+
     public BorderlandsRiteService(JavaPlugin plugin, MobZoneService mobZones) {
         this.plugin = plugin;
         this.mobZones = mobZones;
@@ -508,6 +531,20 @@ public final class BorderlandsRiteService implements Listener {
             player.sendMessage("§cThis vial is empty of meaning.");
             return;
         }
+        // V13: one waiting boss per caller, and never a second copy of a boss that already stands; the spirit stays.
+        if (callerBossAlive(player.getUniqueId())) {
+            ActionBarLane.show(player, Component.text(t(player,
+                    "Your boss is still waiting here. Keep the spirit for later.",
+                    "Dein Boss wartet hier noch. Heb dir den Spirit für später auf."), NamedTextColor.GOLD));
+            return;
+        }
+        BossSpawnAccess bosses = AetherServices.bosses();
+        if (bosses != null && bosses.alive(boss.id())) {
+            ActionBarLane.show(player, Component.text(t(player,
+                    "That one is already out here. Keep the spirit for later.",
+                    "Der ist schon hier draußen. Heb dir den Spirit für später auf."), NamedTextColor.GOLD));
+            return;
+        }
         hand.setAmount(hand.getAmount() - 1);
         startRitual(player, boss, block.getLocation().add(0.5, 1.0, 0.5));
     }
@@ -522,6 +559,9 @@ public final class BorderlandsRiteService implements Listener {
         QuestProgressHook.noteUsed(player, "BORDERLANDS_RITE");
 
         player.sendMessage("§cRite §8» §fCalling §c" + boss.display() + "§f… stand ready.");
+        ActionBarLane.show(player, Component.text(t(player,
+                "Yellow ! parry, red !! roll.",
+                "Gelbes ! parieren, rotes !! ausweichen."), NamedTextColor.YELLOW));
 
         BossBar bar = BossBar.bossBar(
                 BarChrome.component(BarChrome.Family.BOSS, BarChrome.Icon.SIGIL,
@@ -628,7 +668,12 @@ public final class BorderlandsRiteService implements Listener {
             // the boss's own arrival takes it from here
             player.sendMessage("§cRite §8» §f§c" + boss.display() + " §frises. It can walk. Make it stop.");
             // Next tick: latch onto the spawned boss entity and hold the clear bubble.
-            plugin.getServer().getScheduler().runTask(plugin, () -> openBossBubble(at));
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                UUID raised = openBossBubble(at);
+                if (raised != null) {
+                    CALLER_BOSS.put(player.getUniqueId(), raised);
+                }
+            });
         } else {
             player.sendMessage("§cRite failed — too many bosses active, or template missing.");
             player.getInventory().addItem(createSpirit(boss));
@@ -636,9 +681,9 @@ public final class BorderlandsRiteService implements Listener {
         ritualBusyUntil.remove(player.getUniqueId());
     }
 
-    private void openBossBubble(Location at) {
+    private UUID openBossBubble(Location at) {
         if (at == null || at.getWorld() == null) {
-            return;
+            return null;
         }
         clearTrashMobs(at, BOSS_CLEAR_RADIUS);
         UUID bossId = findNearbyBossId(at);
@@ -647,6 +692,7 @@ public final class BorderlandsRiteService implements Listener {
                 bossId,
                 System.currentTimeMillis() + 20_000L
         ));
+        return bossId;
     }
 
     private static UUID findNearbyBossId(Location at) {

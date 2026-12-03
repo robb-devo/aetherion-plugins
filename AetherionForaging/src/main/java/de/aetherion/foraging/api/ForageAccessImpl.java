@@ -91,4 +91,13 @@ public final class ForageAccessImpl implements ForageAccess {
     public boolean preferFogLoot(Player player) {
         return FishingWeatherHook.preferFogLoot(player);
     }
+
+    @Override
+    public boolean onForageIsle(Location at) {
+        de.aetherion.foraging.isle.ForageIsle isle = de.aetherion.foraging.isle.ForageIsle.get();
+        if (isle != null) {
+            return isle.onIsle(at);
+        }
+        return de.aetherion.foraging.habitat.ForageHabitatService.inIsleFootprint(at);
+    }
 }

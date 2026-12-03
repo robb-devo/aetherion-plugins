@@ -109,6 +109,11 @@ public final class FirstSteps {
                 return true;
             }
             case LEDGER -> {
+                if (Strands.enabled()) {
+                    // back with the first horse: she closes the intro, stamp film, card and the four roads (2026-12-03)
+                    Strands.ledgerClosing(player, npc, questManager);
+                    return true;
+                }
                 // back with the first horse (2026-11-30): the island is open, her desk is next
                 once(player, LEDGER_HORSE);
                 say(player, "ledger", "first_steps.ledger_horse",
@@ -119,6 +124,11 @@ public final class FirstSteps {
                 return true;
             }
             default -> {
+                if (Strands.needsClosing(player, questManager)) {
+                    // past her before the closing existed (the playtest friends): it plays once
+                    Strands.ledgerClosing(player, npc, questManager);
+                    return true;
+                }
                 if (MountChain.flag(player, HookChain.DONE) && once(player, LEDGER_OPEN)) {
                     say(player, "ledger", "first_steps.ledger_open",
                             "Horse and hook: now the whole island is yours. Talk to me when you want a road, I send you anywhere.");

@@ -585,6 +585,16 @@ public final class JournalMenu {
             new Cmd("Mine Isle", "mineisle", JournalIcon.MINE_ISLE, "Mining Isle: journal, compass and crew tour."),
             new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."));
 
+    /** The road tile from Quests (skill strands), or null before Ledger's stamp or without Quests. */
+    private static QuestProgressAccess.StrandTile strandTile(Player player) {
+        QuestProgressAccess quests = AetherServices.quests();
+        try {
+            return quests == null ? null : quests.strandTile(player);
+        } catch (LinkageError | RuntimeException ignored) {
+            return null;
+        }
+    }
+
     /** The Handbook (a written book): how every system works, and the player's path. */
     private static final Cmd HANDBOOK = new Cmd("Handbook", "handbook", JournalIcon.GUIDE,
             "How everything works, and your path.");
@@ -711,8 +721,29 @@ public final class JournalMenu {
                 icon(Material.EXPERIENCE_BOTTLE, "§b" + player.getName(), profile, true),
                 () -> AetherionManagerListener.runTile(player, AetherionManagerGUI.STATS_SLOT), false, false));
 
+        // After Ledger's stamp the road (skill strand) takes row 4: its name, its step, and a click to switch it.
+        QuestProgressAccess.StrandTile strand = strandTile(player);
         Tile nextTile = read.next == null ? null : Tile.bySlot(read.next.slot());
-        if (nextTile != null) {
+        if (strand != null) {
+            List<String> lore = new ArrayList<>();
+            for (String line : strand.lore()) {
+                if (line == null || line.isEmpty()) {
+                    lore.add("");
+                } else {
+                    String colour = line.length() > 1 && line.charAt(0) == '§' ? line.substring(0, 2) : "§7";
+                    lore.addAll(wrap(line, colour));
+                }
+            }
+            out.add(new Entry(4, false, org.bukkit.ChatColor.stripColor(strand.label()), Ink.AMBER,
+                    icon(Material.COMPASS, "§6" + strand.label(), lore, true),
+                    () -> {
+                        player.closeInventory();
+                        QuestProgressAccess quests = AetherServices.quests();
+                        if (quests != null) {
+                            quests.openStrandChooser(player);
+                        }
+                    }, false, false));
+        } else if (nextTile != null) {
             List<String> next = new ArrayList<>();
             next.add("§e➜ Opens next");
             next.add("");
@@ -727,7 +758,7 @@ public final class JournalMenu {
 
         // Right page: the path (GRUNDLAGEN §7) first, then the essentials that are open, most used first.
         int row = 1;
-        if (available(player, "handbook")) {
+        if (strand == null && available(player, "handbook")) {
             boolean german = AetherServices.german(player);
             List<de.aetherion.items.progress.PathLadder.Step> steps =
                     de.aetherion.items.progress.PathLadder.steps(player, german);

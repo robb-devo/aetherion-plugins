@@ -312,7 +312,61 @@ public final class QuestStoryGate {
                 && !tutorialDone(player, qm)) {
             return qm.getQuest(CombatTeach.QUEST_ID);
         }
-        return null;
+        return signatureOffer(player, npc, qm);
+    }
+
+    /**
+     * The four skill desks offer their signature quest at skill 20 (skill strands, E3, 2026-12-03): the Assayer on Ore
+     * Ridge "Edge Work", the Timber Clerk "Grain of Truth", Larder "Blue Ribbon", the Dock Scaler "Wall Mount". Only
+     * while the desk's own delivery is neither running nor waiting; a running signature quest is handed in here too.
+     */
+    public static Quest signatureOffer(Player player, QuestNPC npc, QuestManager qm) {
+        String questId;
+        de.aetherion.items.skill.AetherSkill.Category category;
+        switch (npc.getId().toLowerCase(Locale.ROOT)) {
+            case "ore_ledger" -> {
+                questId = "signature_crystal";
+                category = de.aetherion.items.skill.AetherSkill.Category.MINING;
+            }
+            case "timber_clerk" -> {
+                questId = "signature_heartwood";
+                category = de.aetherion.items.skill.AetherSkill.Category.FORAGING;
+            }
+            case "larder" -> {
+                questId = "signature_prize";
+                category = de.aetherion.items.skill.AetherSkill.Category.FARMING;
+            }
+            case "dock_scaler" -> {
+                questId = "signature_trophy";
+                category = de.aetherion.items.skill.AetherSkill.Category.FISHING;
+            }
+            default -> {
+                return null;
+            }
+        }
+        Quest signature = qm.getQuest(questId);
+        if (signature == null) {
+            return null;
+        }
+        QuestState state = qm.getQuestState(player, signature);
+        if (state == QuestState.ACTIVE || state == QuestState.READY) {
+            return signature;
+        }
+        if (state == QuestState.COMPLETED) {
+            return null;
+        }
+        Quest own = qm.getQuestForNpc(npc);
+        QuestState ownState = own == null ? null : qm.getQuestState(player, own);
+        if (ownState == QuestState.ACTIVE || ownState == QuestState.READY) {
+            return null;
+        }
+        try {
+            de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+            int level = items == null || items.getSkills() == null ? 0 : items.getSkills().skillLevel(player, category);
+            return level >= 20 ? signature : null;
+        } catch (LinkageError | RuntimeException ex) {
+            return null;
+        }
     }
 
     /**
@@ -355,6 +409,16 @@ public final class QuestStoryGate {
         }
         Stop stop = nextStop(player, qm);
         if (stop == null) {
+            // orientation filed: the skill strand the player follows names the next step (old tips stay quiet, V11)
+            try {
+                if (de.aetherion.quests.listener.Strands.active(player, qm)
+                        && de.aetherion.quests.listener.Strands.pick(player) != de.aetherion.quests.listener.Strands.Pick.NONE) {
+                    tips.add("§6" + de.aetherion.quests.listener.Strands.name(player, de.aetherion.quests.listener.Strands.pick(player))
+                            + " §8· §7" + de.aetherion.quests.listener.Strands.statusLine(player, qm));
+                    tips.add(guide(player, "strand_switch", "Switch road: §fMiss Ledger§7, the Journal, or §f/aquest strand§7."));
+                }
+            } catch (RuntimeException | LinkageError ignored) {
+            }
             return tips;
         }
         int act = act(player, qm);

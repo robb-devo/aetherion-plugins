@@ -292,6 +292,10 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
         try {
             boolean anyTracked = !out.isEmpty() && out.get(0).tracked();
             JournalQuest thread = de.aetherion.quests.listener.MountChain.journalLine(player, manager, !anyTracked);
+            if (thread == null) {
+                // after the horse: the skill strand's step (2026-12-03), under a tracked quest so its tips stay seen
+                thread = de.aetherion.quests.listener.Strands.journalLine(player, manager, !anyTracked);
+            }
             if (thread != null) {
                 if (anyTracked) {
                     out.add(1, thread);
@@ -312,10 +316,36 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
             return null;
         }
         try {
-            return de.aetherion.quests.listener.MountChain.journalCall(player, manager);
-        } catch (RuntimeException ex) {
+            JournalCall horse = de.aetherion.quests.listener.MountChain.journalCall(player, manager);
+            return horse != null ? horse : de.aetherion.quests.listener.Strands.journalCall(player, manager);
+        } catch (RuntimeException | LinkageError ex) {
             return null;
         }
+    }
+
+    @Override
+    public StrandTile strandTile(Player player) {
+        de.aetherion.quests.manager.QuestManager manager = plugin == null ? null : plugin.getQuestManager();
+        if (manager == null || player == null) {
+            return null;
+        }
+        try {
+            return de.aetherion.quests.listener.Strands.strandTile(player, manager);
+        } catch (RuntimeException | LinkageError ex) {
+            return null;
+        }
+    }
+
+    @Override
+    public void openStrandChooser(Player player) {
+        if (player != null) {
+            de.aetherion.quests.listener.Strands.sendChooser(player, true);
+        }
+    }
+
+    @Override
+    public boolean hasMark(Player player, String key) {
+        return key != null && de.aetherion.quests.listener.MountChain.flag(player, key);
     }
 
     /**

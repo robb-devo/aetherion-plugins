@@ -137,3 +137,10 @@ npc-life:
 exile-loop:
   vial-finds: 2
   vial-coins: 5000
+
+# ============================================================
+# Skill strands (2026-12-03): after Ledger's stamp one road holds the arrow (Mining first, combat attached).
+# false gives the arrow back to the old desk roads. Missing in a live config = true.
+# ============================================================
+strands:
+  enabled: true

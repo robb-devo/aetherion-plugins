@@ -245,17 +245,50 @@ public final class SurveyorGui implements Listener {
         refreshPreview(top, player);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.25f);
         player.sendMessage("§bSurveyor §8» §f" + kind.display() + " §7stamped. Tool's yours.");
+        String[] best = bestPlace(kind);
+        player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                "§bSurveyor §8» §7Its best place: §f" + best[0] + "§7.",
+                "§bSurveyor §8» §7Sein bester Ort: §f" + best[1] + "§7."));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 kind.display() + " crafted",
                 net.kyori.adventure.text.format.NamedTextColor.AQUA
         ));
         clearSurveyorHint(player);
-        if (first) {
+        if (first && mineBeforeBoss(player)) {
+            // strand 1 before its first boss: the pad opens, but the ore hall comes first (strand design, M1A)
+            player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                    "§bSurveyor §8» §7That's your first tool, and the §6Mining pad§7 is open whenever you like. First, though, the ore hall: copper armour, your own booster, and iron for Cinder's grappling hook.",
+                    "§bSurveyor §8» §7Dein erstes Werkzeug, und das §6Mining-Pad§7 ist offen, wann du willst. Erst aber die Erzhalle: Kupfer-Rüstung, dein eigener Booster und Eisen für Cinders Enterhaken."));
+        } else if (first) {
             // the mining road's last step: the pad on Origin opens with this first tool
             player.sendMessage(de.aetherion.core.exile.Say.t(player,
                     "§bSurveyor §8» §7That's your first tool. The §6Mining pad§7 is open now: §6Old Wick§7 waits on the isle.",
                     "§bSurveyor §8» §7Dein erstes Werkzeug. Das §6Mining-Pad§7 ist jetzt offen: §6Old Wick§7 wartet auf der Insel."));
             pointMinePad(player);
+        }
+    }
+
+    /** V4 (strand design): where each blueprint tool pays most, {English, German}. */
+    private static String[] bestPlace(BlueprintKind kind) {
+        return switch (kind) {
+            case VEIN_SIPHON -> new String[] {"the Mining Isle", "die Mining-Insel"};
+            case CANOPY_CLEAVER -> new String[] {"the Foraging Isle", "die Foraging-Insel"};
+            case BOUNTY_HOE -> new String[] {"the Farming Isle", "die Farming-Insel"};
+            case TIDE_LATCH -> new String[] {"the Fishing Isle", "die Fishing-Insel"};
+            case WILD_SIGHT -> new String[] {"wherever wild pets roam", "überall, wo wilde Pets streifen"};
+            case RESONANCE_SCYTHE -> new String[] {"the Borderlands", "die Borderlands"};
+        };
+    }
+
+    /** Strand 1 before its first boss (Quests Strands#mineBeforeBoss); false without Quests. */
+    private static boolean mineBeforeBoss(Player player) {
+        try {
+            Object result = Class.forName("de.aetherion.quests.listener.Strands")
+                    .getMethod("mineBeforeBoss", Player.class)
+                    .invoke(null, player);
+            return Boolean.TRUE.equals(result);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+            return false;
         }
     }
 
