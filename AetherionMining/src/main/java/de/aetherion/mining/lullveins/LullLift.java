@@ -192,7 +192,10 @@ final class LullLift implements Listener {
             }
             double dir = Math.signum(ride.targetY - ride.y);
             double left = Math.abs(ride.targetY - ride.y);
-            double step = Math.min(left, SPEED * (left < 4 ? Math.max(0.35, left / 4.0) : 1.0));
+            // Ease in over the first second, ease out over the last four blocks.
+            double easeIn = Math.min(1.0, 0.2 + (ride.age - 12) / 20.0);
+            double easeOut = left < 4 ? Math.max(0.35, left / 4.0) : 1.0;
+            double step = Math.min(left, SPEED * Math.min(easeIn, easeOut));
             ride.y += dir * step;
             Location next = ride.seat.getLocation();
             next.setY(ride.y + SEAT_UP);

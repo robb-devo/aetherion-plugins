@@ -251,6 +251,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (drill != null) {
             drill.shutdown();
         }
+        if (forge != null) {
+            forge.closeAll();
+        }
         if (world != null) {
             for (Entity e : world.getEntities()) {
                 if (e.getScoreboardTags().contains(PROP_TAG)) {

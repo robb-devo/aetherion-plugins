@@ -35,16 +35,18 @@ final class LullHeart {
     private static final float CORE_SCALE = 7.0f;
     private static final float MANTLE_SCALE = 10.0f;
     private static final float ORBIT_R = 10.6f;
-    /** Tilts a cube onto a corner, so it reads as a gem from everywhere. */
+    /** Stands a cube on its corner (its long diagonal upright), so it reads as a gem from everywhere. */
     private static final Quaternionf GEM = new Quaternionf()
-            .rotateZ((float) Math.toRadians(45.0))
-            .rotateX((float) Math.atan(1.0 / Math.sqrt(2.0)));
+            .rotationTo(new Vector3f(1f, 1f, 1f).normalize(), new Vector3f(0f, 1f, 0f));
+    /** The same gem turned a sixth about the upright: with the first it makes a two-cube star crystal. */
+    private static final Quaternionf GEM_TWIN = new Quaternionf()
+            .rotateY((float) Math.toRadians(60.0)).mul(new Quaternionf(GEM));
 
     private final Lullveins lv;
     private final NamespacedKey key;
     private ItemDisplay core;
+    private ItemDisplay twin;
     private ItemDisplay mantle;
-    private ItemDisplay ember;
     private final List<ItemDisplay> orbit = new ArrayList<>();
     private final ItemDisplay[] pillars = new ItemDisplay[6];
     private final ItemDisplay[] pillarShells = new ItemDisplay[6];
@@ -108,8 +110,8 @@ final class LullHeart {
         remove();
         Location at = centre(world);
         core = part(world, at, Material.AMETHYST_BLOCK);
+        twin = part(world, at, Material.BUDDING_AMETHYST);
         mantle = part(world, at, Material.PURPLE_STAINED_GLASS);
-        ember = part(world, at, Material.PEARLESCENT_FROGLIGHT);
         for (int i = 0; i < 8; i++) {
             orbit.add(part(world, at, i < 4 ? Material.SEA_LANTERN : Material.SHROOMLIGHT));
         }
@@ -168,8 +170,8 @@ final class LullHeart {
         }
         if (core != null && core.isValid()) {
             turn(core, spin, CORE_SCALE * pulse, GEM);
+            turn(twin, spin, CORE_SCALE * 0.94f * pulse, GEM_TWIN);
             turn(mantle, mantleSpin, MANTLE_SCALE * (surge > 0 ? 1.08f : 1.0f), GEM);
-            turn(ember, -spin * 1.5f, 3.2f * pulse * (surge > 0 ? 1.4f : 1.0f), GEM);
             for (int i = 0; i < orbit.size(); i++) {
                 ItemDisplay stone = orbit.get(i);
                 if (stone == null || !stone.isValid()) {
@@ -272,14 +274,14 @@ final class LullHeart {
     }
 
     void remove() {
-        for (ItemDisplay d : new ItemDisplay[]{core, mantle, ember}) {
+        for (ItemDisplay d : new ItemDisplay[]{core, twin, mantle}) {
             if (d != null) {
                 d.remove();
             }
         }
         core = null;
+        twin = null;
         mantle = null;
-        ember = null;
         for (ItemDisplay d : orbit) {
             if (d != null) {
                 d.remove();

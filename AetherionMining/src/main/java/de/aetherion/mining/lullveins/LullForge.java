@@ -346,6 +346,15 @@ final class LullForge implements Listener {
         });
     }
 
+    /** Closes every open forge window (on shutdown the click guard goes away with the listener). */
+    void closeAll() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof Holder) {
+                player.closeInventory();
+            }
+        }
+    }
+
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
         if (event.getInventory().getHolder() instanceof Holder) {

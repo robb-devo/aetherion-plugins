@@ -36,6 +36,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
@@ -408,63 +411,156 @@ final class LullCast implements Listener {
         }
     }
 
+    /** What an NPC says first and the chips under it, for this player right now. */
+    private record Menu(String opener, List<TalkAccess.Reply> replies) {
+    }
+
+    /** One question chip: answers in a line or three, then the menu comes back without it. */
+    private record Topic(String key, String en, String de, NamedTextColor color, boolean again,
+                         List<String> linesEn, List<String> linesDe) {
+    }
+
+    /** Topics a player already asked in the current talk, as "npc:key". */
+    private final Map<UUID, Set<String>> asked = new ConcurrentHashMap<>();
+
     private void click(Player player, Npc npc) {
+        if (npc == Npc.YSOLDE && lv.run().ringing(player)) {
+            return;
+        }
+        Menu menu = menu(player, npc);
+        if (open(player, npc, menu.opener(), menu.replies())) {
+            return;
+        }
+        // No bubble (classic chat, too far, talk off): the NPC still does its job.
         switch (npc) {
+            case YSOLDE -> {
+                LullRun run = lv.run();
+                if (run.complete(player)) {
+                    ring(player);
+                } else if (!run.active(player)) {
+                    startRun(player);
+                } else {
+                    player.sendMessage(LullText.c(npc.color + npc.display + " §8» §7" + menu.opener()));
+                }
+            }
+            case GORM -> lv.forge().open(player);
+            case KALLE -> player.sendMessage(LullText.c(npc.color + npc.display + " §8» §7"
+                    + (LullText.de(player) ? LullLift.kalleLineDe() : LullLift.kalleLineEn())));
+        }
+    }
+
+    private Menu menu(Player player, Npc npc) {
+        return switch (npc) {
             case YSOLDE -> ysolde(player);
             case GORM -> gorm(player);
             case KALLE -> kalle(player);
+        };
+    }
+
+    /** Builds the chips: actions first, then the topics not asked yet, then goodbye. At most five. */
+    private List<TalkAccess.Reply> chips(Player player, Npc npc, List<TalkAccess.Reply> actions, List<Topic> topics,
+                                         String byeEn, String byeDe) {
+        boolean de = LullText.de(player);
+        Set<String> done = asked.computeIfAbsent(player.getUniqueId(), k -> ConcurrentHashMap.newKeySet());
+        List<TalkAccess.Reply> out = new ArrayList<>(actions);
+        for (Topic topic : topics) {
+            if (out.size() >= 4) {
+                break;
+            }
+            if (done.contains(npc.id + ":" + topic.key())) {
+                continue;
+            }
+            String label = de ? topic.de() : topic.en();
+            out.add(new TalkAccess.Reply(label, topic.color(), () -> {
+                if (!topic.again()) {
+                    done.add(npc.id + ":" + topic.key());
+                }
+                sayAll(player, npc, de ? topic.linesDe() : topic.linesEn());
+                reoffer(player, npc);
+            }, label));
+        }
+        if (byeEn != null) {
+            String bye = de ? "Tschüss." : "Bye.";
+            out.add(new TalkAccess.Reply(bye, NamedTextColor.DARK_GRAY, () -> say(player, npc, de ? byeDe : byeEn), bye));
+        }
+        return out;
+    }
+
+    /** After an answer: the same NPC's chips again (they may have changed). */
+    private void reoffer(Player player, Npc npc) {
+        try {
+            TalkAccess talk = AetherServices.talk();
+            if (talk != null && player.isOnline()) {
+                List<TalkAccess.Reply> replies = menu(player, npc).replies();
+                if (!replies.isEmpty()) {
+                    talk.replies(player, npc.speaker(), replies);
+                }
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // the talk simply ends
         }
     }
 
     // ── Ysolde: the Resonance Run ────────────────────────────────────────────────────────────────────────────
 
-    private void ysolde(Player player) {
+    private Menu ysolde(Player player) {
         LullRun run = lv.run();
         boolean de = LullText.de(player);
-        if (run.ringing(player)) {
-            return;
-        }
-        List<TalkAccess.Reply> replies = new ArrayList<>();
-        String opener;
+        int need = run.perPillar();
+        Topic how = new Topic("how", "How does the run work?", "Wie geht der Lauf?", NamedTextColor.AQUA, false,
+                List.of("Mine ore, collect voices. Up in Heaven: lapis, diamond, emerald. Down in Hell: gold, quartz, debris.",
+                        "The rarer the ore, the louder the voice. Diamond and netherite blocks always sing.",
+                        "Each pillar takes " + need + " voices from its half. Kalle's lift takes you up and down."),
+                List.of("Erz abbauen, Stimmen sammeln. Oben im Himmel Lapis, Diamant, Smaragd. Unten Gold, Quarz, Schrott.",
+                        "Je seltener das Erz, desto lauter die Stimme. Diamant- und Netheritblöcke singen immer.",
+                        "Jede Säule nimmt " + need + " Stimmen aus ihrer Hälfte. Kalles Aufzug bringt dich hoch und runter."));
+        Topic what = new Topic("what", "What is Lullveins?", "Was ist Lullveins?", NamedTextColor.AQUA, false,
+                List.of("A sphere under the world. Heaven above, Hell below, and in the middle the Lullheart.",
+                        "It sleeps and dreams in crystal. Sing to it, and it sheds splinters.",
+                        "Gorm turns the splinters into drills. I make sure the Heart keeps beating."),
+                List.of("Eine Kugel unter der Welt. Oben der Himmel, unten die Hölle, und in der Mitte das Lullherz.",
+                        "Es schläft und träumt in Kristall. Wenn man ihm vorsingt, wirft es Splitter ab.",
+                        "Gorm macht aus den Splittern Bohrer. Ich sorge dafür, dass das Herz weiterschlägt."));
+        TalkAccess.Reply leave = new TalkAccess.Reply(de ? "Zurück nach oben" : "Back to the surface", NamedTextColor.GRAY,
+                () -> lv.leave(player), null);
         if (run.complete(player)) {
-            opener = de ? "Alle sechs. Ich spür's bis in die Zähne. Bereit?" : "All six. I can feel it in my teeth. Ready?";
-            replies.add(new TalkAccess.Reply(de ? "Das Herz anstimmen!" : "Let the Heart ring!", NamedTextColor.LIGHT_PURPLE,
-                    () -> ring(player), de ? "Lass es klingen." : "Let it ring."));
-            replies.add(TalkAccess.Reply.of(de ? "Gleich." : "In a moment.", NamedTextColor.GRAY, () -> { }));
-        } else if (run.active(player)) {
+            String opener = de ? "Alle sechs. Ich spür's bis in die Zähne. Bereit?" : "All six. I can feel it in my teeth. Ready?";
+            List<TalkAccess.Reply> actions = List.of(
+                    new TalkAccess.Reply(de ? "Das Herz anstimmen!" : "Let the Heart ring!", NamedTextColor.LIGHT_PURPLE,
+                            () -> ring(player), de ? "Lass es klingen." : "Let it ring."),
+                    TalkAccess.Reply.of(de ? "Gleich." : "In a moment.", NamedTextColor.GRAY,
+                            () -> say(player, Npc.YSOLDE, de ? "Ich warte. Das Herz auch." : "I'll wait. So will the Heart.")));
+            return new Menu(opener, actions);
+        }
+        if (run.active(player)) {
             int count = Integer.bitCount(run.pillars(player) & 0b111111);
-            opener = de ? count + " von 6 Säulen singen. Das Herz hört zu." : count + " of 6 pillars sing. The Heart is listening.";
-            replies.add(TalkAccess.Reply.of(de ? "Wie geht der Lauf?" : "How does the run work?", NamedTextColor.AQUA, () -> explain(player)));
-            replies.add(TalkAccess.Reply.of(de ? "Lauf abbrechen" : "Cancel the run", NamedTextColor.RED, () -> {
+            String opener = de ? count + " von 6 Säulen singen. Das Herz hört zu." : count + " of 6 pillars sing. The Heart is listening.";
+            List<TalkAccess.Reply> actions = new ArrayList<>();
+            actions.add(TalkAccess.Reply.of(de ? "Lauf abbrechen" : "Cancel the run", NamedTextColor.RED, () -> {
                 run.reset(player);
                 say(player, Npc.YSOLDE, de ? "Schon gut. Das Herz wartet. Es hat Zeit." : "That's fine. The Heart waits. It has time.");
             }));
-            replies.add(TalkAccess.Reply.of(de ? "Zurück an die Oberfläche" : "Back to the surface", NamedTextColor.GRAY, () -> lv.leave(player)));
-            replies.add(TalkAccess.Reply.of(de ? "Tschüss." : "Bye.", NamedTextColor.DARK_GRAY,
-                    () -> say(player, Npc.YSOLDE, de ? "Sing ihnen was vor." : "Sing them something.")));
-        } else {
-            opener = run.done(player) == 0
-                    ? (de ? "Hörst du es? Das Herz schlägt langsamer, wenn keiner singt." : "Hear that? The Heart beats slower when nobody sings.")
-                    : (de ? "Du schon wieder. Das Herz erinnert sich an dich." : "You again. The Heart remembers you.");
-            replies.add(new TalkAccess.Reply(de ? "Resonanzlauf beginnen" : "Start a Resonance Run", NamedTextColor.LIGHT_PURPLE,
-                    () -> startRun(player), de ? "Ich bin bereit." : "I'm ready."));
-            replies.add(TalkAccess.Reply.of(de ? "Was ist Lullveins?" : "What is Lullveins?", NamedTextColor.AQUA, () -> lore(player)));
-            replies.add(TalkAccess.Reply.of(de ? "Wie geht der Lauf?" : "How does the run work?", NamedTextColor.AQUA, () -> explain(player)));
-            replies.add(TalkAccess.Reply.of(de ? "Zurück an die Oberfläche" : "Back to the surface", NamedTextColor.GRAY, () -> lv.leave(player)));
-            replies.add(TalkAccess.Reply.of(de ? "Tschüss." : "Bye.", NamedTextColor.DARK_GRAY,
-                    () -> say(player, Npc.YSOLDE, de ? "Lausch dem Herz. Es lügt nie." : "Listen to the Heart. It never lies.")));
+            actions.add(leave);
+            List<TalkAccess.Reply> replies = chips(player, Npc.YSOLDE, actions, List.of(how),
+                    "Sing them something.", "Sing ihnen was vor.");
+            return new Menu(opener, replies);
         }
-        if (open(player, Npc.YSOLDE, opener, replies)) {
-            return;
+        String opener = run.done(player) == 0
+                ? (de ? "Hörst du es? Das Herz schlägt langsamer, wenn keiner singt." : "Hear that? The Heart beats slower when nobody sings.")
+                : (de ? "Du schon wieder. Das Herz erinnert sich an dich." : "You again. The Heart remembers you.");
+        List<TalkAccess.Reply> actions = new ArrayList<>();
+        actions.add(new TalkAccess.Reply(de ? "Resonanzlauf beginnen" : "Start a Resonance Run", NamedTextColor.LIGHT_PURPLE,
+                () -> startRun(player), de ? "Ich bin bereit." : "I'm ready."));
+        List<TalkAccess.Reply> replies = chips(player, Npc.YSOLDE, actions, List.of(what, how), null, null);
+        if (replies.size() < 5) {
+            replies.add(leave);
         }
-        // No bubble (classic chat): the console still does its job.
-        if (run.complete(player)) {
-            ring(player);
-        } else if (!run.active(player)) {
-            startRun(player);
-        } else {
-            player.sendMessage(LullText.c("§dYsolde §8» §7" + opener));
+        if (replies.size() < 5) {
+            String bye = de ? "Tschüss." : "Bye.";
+            replies.add(new TalkAccess.Reply(bye, NamedTextColor.DARK_GRAY,
+                    () -> say(player, Npc.YSOLDE, de ? "Lausch dem Herz. Es lügt nie." : "Listen to the Heart. It never lies."), bye));
         }
+        return new Menu(opener, replies);
     }
 
     private void startRun(Player player) {
@@ -480,29 +576,6 @@ final class LullCast implements Listener {
                 "Mine ore. Now and then a voice jumps out: Sky Voices up top, Ember Voices down below.",
                 "Each pillar wants " + need + " voices from its half. Three up, three down. Click them.",
                 "When all six sing, come back. Then we let the Heart ring."));
-    }
-
-    private void explain(Player player) {
-        boolean de = LullText.de(player);
-        int need = lv.run().perPillar();
-        sayAll(player, Npc.YSOLDE, de
-                ? List.of("Erz abbauen, Stimmen sammeln. Oben im Himmel Lapis, Diamant, Smaragd. Unten Gold, Quarz, Schrott.",
-                "Je seltener das Erz, desto lauter die Stimme. Diamantblöcke und Netheritblöcke singen immer.",
-                "Jede Säule nimmt " + need + " Stimmen. Kalles Aufzug bringt dich hoch und runter.")
-                : List.of("Mine ore, collect voices. Up in Heaven: lapis, diamond, emerald. Down in Hell: gold, quartz, debris.",
-                "The rarer the ore, the louder the voice. Diamond and netherite blocks always sing.",
-                "Each pillar takes " + need + " voices. Kalle's lift takes you up and down."));
-    }
-
-    private void lore(Player player) {
-        boolean de = LullText.de(player);
-        sayAll(player, Npc.YSOLDE, de
-                ? List.of("Eine Kugel unter der Welt. Oben der Himmel, unten die Hölle, und in der Mitte das Lullherz.",
-                "Es schläft und träumt in Kristall. Wenn man ihm vorsingt, wirft es Splitter ab.",
-                "Gorm macht aus den Splittern Bohrer. Ich sorge dafür, dass das Herz nicht aufhört zu schlagen.")
-                : List.of("A sphere under the world. Heaven above, Hell below, and in the middle the Lullheart.",
-                "It sleeps and dreams in crystal. Sing to it, and it sheds splinters.",
-                "Gorm turns the splinters into drills. I make sure the Heart keeps beating."));
     }
 
     private void ring(Player player) {
@@ -522,7 +595,7 @@ final class LullCast implements Listener {
 
     // ── Gorm: the Core Forge ─────────────────────────────────────────────────────────────────────────────────
 
-    private void gorm(Player player) {
+    private Menu gorm(Player player) {
         boolean de = LullText.de(player);
         boolean hasDrill = false;
         for (ItemStack item : player.getInventory().getStorageContents()) {
@@ -534,24 +607,25 @@ final class LullCast implements Listener {
         String opener = hasDrill
                 ? (de ? "Zeig her. Der Kopf ist noch zu stumpf, aber das ändern wir." : "Let's see it. The head's still dull, but we'll fix that.")
                 : (de ? "Ein Bohrer. Einer. Der wächst mit dir, oder er taugt nichts." : "One drill. Just one. It grows with you, or it's worthless.");
-        List<TalkAccess.Reply> replies = new ArrayList<>();
-        replies.add(new TalkAccess.Reply(de ? "Kernschmiede öffnen" : "Open the Core Forge", NamedTextColor.GOLD,
-                () -> lv.forge().open(player), null));
-        replies.add(TalkAccess.Reply.of(de ? "Was kann der Bohrer?" : "What can the drill do?", NamedTextColor.AQUA, () -> sayAll(player, Npc.GORM, de
-                ? List.of("Der Kopf gibt Kraft. Ohne Kopf V kriegst du keinen Netheritblock klein.",
-                "Der Motor macht ihn schneller. Der Tank sammelt Resonanz, wenn du hier unten Erz abbaust.",
-                "Schleichen und Rechtsklick auf Erz: Aderstoß. Dann singt die ganze Ader auf einmal.")
-                : List.of("The head gives power. Without Head V no netherite block will crack.",
-                "The motor makes it faster. The tank gathers Resonance when you mine ore down here.",
-                "Sneak and right-click an ore: Vein Burst. Then the whole vein sings at once."))));
-        replies.add(TalkAccess.Reply.of(de ? "Woher krieg ich Splitter?" : "Where do I get splinters?", NamedTextColor.AQUA,
-                () -> say(player, Npc.GORM, de ? "Vom Herz. Frag Ysolde nach dem Resonanzlauf. Ich schmiede nur."
-                        : "From the Heart. Ask Ysolde about the Resonance Run. I just forge.")));
-        replies.add(TalkAccess.Reply.of(de ? "Tschüss." : "Bye.", NamedTextColor.DARK_GRAY,
-                () -> say(player, Npc.GORM, de ? "Und lass den Bohrer nicht fallen." : "And don't drop the drill.")));
-        if (!open(player, Npc.GORM, opener, replies)) {
-            lv.forge().open(player);
-        }
+        List<Topic> topics = List.of(
+                new Topic("drill", "What can the drill do?", "Was kann der Bohrer?", NamedTextColor.AQUA, false,
+                        List.of("The head gives power. Without Head V no netherite block will crack.",
+                                "The motor makes it faster. The tank gathers Resonance when you mine ore down here.",
+                                "Sneak and right-click an ore: Vein Burst. Then the whole vein sings at once."),
+                        List.of("Der Kopf gibt Kraft. Ohne Kopf V kriegst du keinen Netheritblock klein.",
+                                "Der Motor macht ihn schneller. Der Tank sammelt Resonanz, wenn du hier unten Erz abbaust.",
+                                "Schleichen und Rechtsklick auf Erz: Aderstoß. Dann singt die ganze Ader auf einmal.")),
+                new Topic("splinters", "Where do I get splinters?", "Woher krieg ich Splitter?", NamedTextColor.AQUA, false,
+                        List.of("From the Heart. Ask Ysolde about the Resonance Run. I just forge."),
+                        List.of("Vom Herz. Frag Ysolde nach dem Resonanzlauf. Ich schmiede nur.")),
+                new Topic("cost", "What does it cost?", "Was kostet das?", NamedTextColor.AQUA, false,
+                        List.of("The first head: 24 splinters and 32 diamonds. After that lapis, emeralds, and at the end netherite.",
+                                "Motor and tank want what Hell gives: quartz, gold, netherite."),
+                        List.of("Der erste Kopf: 24 Splitter und 32 Diamanten. Danach Lapis, Smaragde und am Ende Netherit.",
+                                "Motor und Tank wollen, was die Hölle hergibt: Quarz, Gold, Netherit.")));
+        List<TalkAccess.Reply> actions = List.of(new TalkAccess.Reply(de ? "Kernschmiede öffnen" : "Open the Core Forge",
+                NamedTextColor.GOLD, () -> lv.forge().open(player), null));
+        return new Menu(opener, chips(player, Npc.GORM, actions, topics, "And don't drop the drill.", "Und lass den Bohrer nicht fallen."));
     }
 
     void gormBark(Player player, String line) {
@@ -560,23 +634,19 @@ final class LullCast implements Listener {
 
     // ── Kalle: the lift ──────────────────────────────────────────────────────────────────────────────────────
 
-    private void kalle(Player player) {
+    private Menu kalle(Player player) {
         boolean de = LullText.de(player);
         String opener = de ? "Kalle, Kurbel, Kette. In der Reihenfolge." : "Kalle, crank, chain. In that order.";
-        List<TalkAccess.Reply> replies = new ArrayList<>();
-        replies.add(TalkAccess.Reply.of(de ? "Wie fahr ich?" : "How do I ride?", NamedTextColor.YELLOW, () -> say(player, Npc.KALLE, de
-                ? "Tafel am Geländer anklicken: hoch zum Himmel, runter zur Hölle. Den Rest macht die Kurbel. Und ich."
-                : "Click a board at the rail: up to Heaven, down to Hell. The crank does the rest. And me.")));
-        replies.add(TalkAccess.Reply.of(de ? "Erzähl was." : "Tell me something.", NamedTextColor.YELLOW,
-                () -> say(player, Npc.KALLE, de ? LullLift.kalleLineDe() : LullLift.kalleLineEn())));
-        replies.add(TalkAccess.Reply.of(de ? "Und wenn ich falle?" : "And if I fall?", NamedTextColor.YELLOW, () -> say(player, Npc.KALLE, de
-                ? "Dann fällst du langsam. Das Herz fängt hier jeden auf. Nur die Würde nicht."
-                : "Then you fall slowly. The Heart catches everyone down here. Just not your dignity.")));
-        replies.add(TalkAccess.Reply.of(de ? "Tschüss." : "Bye.", NamedTextColor.DARK_GRAY,
-                () -> say(player, Npc.KALLE, de ? "Festhalten nicht vergessen!" : "Don't forget to hold on!")));
-        if (!open(player, Npc.KALLE, opener, replies)) {
-            player.sendMessage(LullText.c("§eKalle §8» §7" + (de ? LullLift.kalleLineDe() : LullLift.kalleLineEn())));
-        }
+        List<Topic> topics = List.of(
+                new Topic("ride", "How do I ride?", "Wie fahr ich?", NamedTextColor.YELLOW, false,
+                        List.of("Click a board at the rail: up to Heaven, down to Hell. The crank does the rest. And me."),
+                        List.of("Tafel am Geländer anklicken: hoch zum Himmel, runter zur Hölle. Den Rest macht die Kurbel. Und ich.")),
+                new Topic("story", "Tell me something.", "Erzähl was.", NamedTextColor.YELLOW, true,
+                        List.of(LullLift.kalleLineEn()), List.of(LullLift.kalleLineDe())),
+                new Topic("fall", "And if I fall?", "Und wenn ich falle?", NamedTextColor.YELLOW, false,
+                        List.of("Then you fall slowly. The Heart catches everyone down here. Just not your dignity."),
+                        List.of("Dann fällst du langsam. Das Herz fängt hier jeden auf. Nur die Würde nicht.")));
+        return new Menu(opener, chips(player, Npc.KALLE, List.of(), topics, "Don't forget to hold on!", "Festhalten nicht vergessen!"));
     }
 
     // ── Talk helpers ─────────────────────────────────────────────────────────────────────────────────────────
@@ -600,6 +670,13 @@ final class LullCast implements Listener {
             if (talk.hasReplies(player, npc.speaker())) {
                 talk.pulse(player);
                 return true;
+            }
+            if (!talk.talkingWith(player, npc.speaker())) {
+                // A fresh talk: every topic may be asked again.
+                Set<String> done = asked.get(player.getUniqueId());
+                if (done != null) {
+                    done.removeIf(k -> k.startsWith(npc.id + ":"));
+                }
             }
             if (!talk.say(player, npc.speaker(), line)) {
                 return false;

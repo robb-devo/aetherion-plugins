@@ -21,7 +21,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayDeque;
@@ -57,9 +56,8 @@ final class LullDrill implements Listener {
     /** Hooks the Head into Items' Mining Power and Fortune. False without (a new enough) AetherionItems. */
     boolean hookStats() {
         try {
-            Stats provider = new Stats(this);
-            de.aetherion.items.manager.ActiveEquipmentStats.registerProvider(provider);
-            stats = provider;
+            // All Items types live in LullDrillStats, so this class loads (and the drill works) even without Items.
+            stats = LullDrillStats.hook(this);
             return true;
         } catch (RuntimeException | LinkageError ex) {
             lv.plugin().getLogger().warning("Lullbohrer stats off: AetherionItems missing or too old (" + ex.getClass().getSimpleName() + ").");
@@ -70,7 +68,7 @@ final class LullDrill implements Listener {
     void shutdown() {
         if (stats != null) {
             try {
-                de.aetherion.items.manager.ActiveEquipmentStats.unregisterProvider((Stats) stats);
+                LullDrillStats.unhook(stats);
             } catch (RuntimeException | LinkageError ignored) {
                 // Items already gone
             }
@@ -121,6 +119,7 @@ final class LullDrill implements Listener {
         if (attribute == null) {
             return;
         }
+        clearMotor(player);
         attribute.addModifier(new AttributeModifier(motorKey, d.speed(), AttributeModifier.Operation.MULTIPLY_SCALAR_1));
     }
 
@@ -273,28 +272,5 @@ final class LullDrill implements Listener {
             }
         }
         return out;
-    }
-
-    /** Items' stat hook: the Head's power and fortune while the drill is in the main hand. */
-    static final class Stats implements de.aetherion.items.manager.StatProvider {
-        private final LullDrill drill;
-
-        Stats(LullDrill drill) {
-            this.drill = drill;
-        }
-
-        @Override
-        public double getStat(Player player, de.aetherion.items.model.ItemCapability capability) {
-            if (capability != de.aetherion.items.model.ItemCapability.MINING_POWER
-                    && capability != de.aetherion.items.model.ItemCapability.FORTUNE) {
-                return 0.0;
-            }
-            ItemStack hand = player.getInventory().getItemInMainHand();
-            LullItems.Drill d = drill.lv.items().read(hand);
-            if (d == null) {
-                return 0.0;
-            }
-            return capability == de.aetherion.items.model.ItemCapability.MINING_POWER ? d.power() : d.fortune();
-        }
     }
 }

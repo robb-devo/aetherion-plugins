@@ -296,6 +296,11 @@ final class LullRun implements Listener {
             if ((mask & (1 << p)) == 0 || (mine[p] != null && mine[p].isValid())) {
                 continue;
             }
+            Location crystal = LullHeart.pillarCrystal(world, p);
+            if (!world.isChunkLoaded(crystal.getBlockX() >> 4, crystal.getBlockZ() >> 4)) {
+                // Never load a chunk for a beam: it comes back once the pillar's chunk is loaded.
+                continue;
+            }
             mine[p] = beam(world, player, p, p == grow);
         }
     }
@@ -492,6 +497,11 @@ final class LullRun implements Listener {
         BossBar.Color color = BossBar.Color.PURPLE;
         HudTop.Tier tier = HudTop.Tier.PROGRESS;
         if (!active(player)) {
+            if (done(player) > 0) {
+                // Veterans know the way: no standing hint.
+                hideBar(player);
+                return;
+            }
             text = LullText.c(de ? "§7Lullveins §8· §dYsolde §7wartet am Herz-Pult (Kernring, Osten)"
                     : "§7Lullveins §8· §dYsolde §7waits at the Heart's console (Kernring, east)");
             progress = 0f;
