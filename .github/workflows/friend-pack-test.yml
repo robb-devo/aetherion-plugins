@@ -24,7 +24,7 @@ jobs:
       - name: Packages
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri imagemagick x11-utils > /dev/null
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri imagemagick x11-utils xdotool tesseract-ocr > /dev/null
           python3 -m pip install --quiet --user portablemc==4.4.1
       - name: Download every file and check the hashes, install
         run: |
@@ -69,7 +69,7 @@ jobs:
       - name: Packages
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri imagemagick x11-utils > /dev/null
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri imagemagick x11-utils xdotool tesseract-ocr > /dev/null
           python3 -m pip install --quiet --user portablemc==4.4.1
       - name: Install the pack into an empty folder
         run: |

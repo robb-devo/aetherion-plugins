@@ -41,7 +41,9 @@ if mode == "title":
 elif mode == "server":
     m = re.search(r"Connecting to play\.lullvane\.com, 25565", both)
     if not m:
-        fails.append("the client never started connecting to play.lullvane.com")
+        fails.append("the client never started connecting to play.lullvane.com (no click on Join Lullvane, or the button did nothing)")
+    if re.search(r"Connection refused|timed out|Connection reset|UnknownHost|No route", both):
+        fails.append("the connection to play.lullvane.com failed at network level")
     print("---- connection outcome")
     show("connection", r"Connecting to|Disconnected|disconnect|Failed to log in|Invalid session|Loaded \d+ (advancements|recipes)|Authentication|Unverified|logged in|Received|resource ?pack|Resource Pack", 14)
 elif mode == "world":

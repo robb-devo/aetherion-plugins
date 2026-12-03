@@ -19,11 +19,35 @@ glxinfo -B > "$OUT/glxinfo.txt" 2>&1 || true
 LOG="$OUT/game.log"; : > "$LOG"
 EXTRA=(); JVMX=""
 case "$MODE" in
-  server) EXTRA=(-s play.lullvane.com -p 25565); NAME=LvPackTest ;;
-  world)  JVMX="-Dlullvane.autoshots=true -Dlullvane.autoshots.recommend=performance"; NAME=LvPackTest ;;
+  server) NAME=LvPackTest
+    # a friend after the first-start screens: accessibility onboarding done, the mod's setup done
+    mkdir -p "$GAME/config"
+    printf 'onboardAccessibility:false\njoinedFirstServer:true\ntutorialStep:none\nlang:en_us\nsoundCategory_master:0.0\n' > "$GAME/options.txt"
+    printf '{\n  "version": 1,\n  "setupDone": true,\n  "titleScreen": true,\n  "hubPanorama": true,\n  "loadingScreen": true,\n  "loadingTips": true,\n  "profile": "balanced"\n}\n' > "$GAME/config/lullvane.json" ;;
+  world)  # something to connect to that accepts and then stays silent, as the mod's walk-through expects (port 25599)
+    python3 - <<'PY' &
+import socket, threading, time
+s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("127.0.0.1", 25599)); s.listen(4)
+keep = []
+threading.Thread(target=lambda: [keep.append(s.accept()[0]) for _ in iter(int, 1)], daemon=True).start()
+time.sleep(1500)
+PY
+    JVMX="-Dlullvane.autoshots=true -Dlullvane.autoshots.recommend=performance"; NAME=LvPackTest ;;
   *)      NAME=LvPackTest ;;
 esac
-shot() { import -window root "$OUT/$1.png" 2>/dev/null && echo "screenshot $1 taken"; }
+shot() { # screenshot, its text (OCR) and a small copy in the job log so the screen can be looked at afterwards
+  import -window root "$OUT/$1.png" 2>/dev/null || { echo "screenshot $1 FAILED"; return; }
+  echo "::group::screen $1 (text on screen)"; tesseract "$OUT/$1.png" - --psm 11 2>/dev/null | grep -v '^\s*$' | head -40; echo "::endgroup::"
+  convert "$OUT/$1.png" -resize 800x450 -quality 45 "$OUT/$1.jpg" 2>/dev/null
+  echo "::group::screen $1 (jpg base64)"; base64 -w0 "$OUT/$1.jpg"; echo; echo "::endgroup::"
+}
+clicktext() { # clicktext "Join" -> clicks the middle of the first word on screen that matches (OCR positions)
+  import -window root "$OUT/click.png" 2>/dev/null
+  local xy; xy=$(tesseract "$OUT/click.png" - --psm 11 tsv 2>/dev/null | awk -F'\t' -v w="$1" 'NR>1 && tolower($12)==tolower(w) {printf "%d %d\n", $7+$9/2, $8+$10/2; exit}')
+  [ -n "$xy" ] || { echo "no '$1' on screen"; return 1; }
+  echo "clicking '$1' at $xy"; xdotool mousemove $xy; sleep 1; xdotool click 1
+}
 waitfor() { # waitfor <regex> <seconds>
   local i=0
   while [ $i -lt "$2" ]; do grep -qE "$1" "$LOG" && return 0; kill -0 "$PID" 2>/dev/null || return 2; sleep 2; i=$((i + 2)); done
@@ -43,8 +67,11 @@ case "$MODE" in
     kill -0 "$PID" 2>/dev/null && RESULT="alive" || RESULT="exited early"
     ;;
   server)
-    waitfor 'Connecting to play\.lullvane\.com' 480; echo "connect wait: $?"
-    sleep 25; shot server-1; sleep 20; shot server-2
+    waitfor 'Created: .*atlas' 420; echo "atlas wait: $?"
+    sleep 75; shot server-title
+    clicktext "Join" || clicktext "Lullvane"
+    waitfor 'Connecting to play\.lullvane\.com' 60; echo "connect wait: $?"
+    sleep 20; shot server-after-click; sleep 25; shot server-later
     kill -0 "$PID" 2>/dev/null && RESULT="alive" || RESULT="exited early"
     ;;
   world)
