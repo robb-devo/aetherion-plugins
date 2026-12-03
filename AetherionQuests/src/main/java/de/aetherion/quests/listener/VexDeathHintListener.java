@@ -30,6 +30,8 @@ public final class VexDeathHintListener implements Listener {
     private static final String QUEST_ID = "lesson_steel";
     private static final long COOLDOWN_MS = 90_000L;
     private static final int CARE_COAL = 4;
+    /** The care package is a one-off per player: dying again must not hand out more boosters. */
+    private static final String CARE_GIVEN = "vex_care_pack";
 
     private final JavaPlugin plugin;
     private final QuestManager questManager;
@@ -97,9 +99,14 @@ public final class VexDeathHintListener implements Listener {
         player.sendMessage("");
     }
 
-    /** Once per death-cooldown: 4 coal boosters into inventory (or drop at feet). */
+    /** Once per player, kept across relogs: 4 coal boosters into inventory (or drop at feet). */
     private boolean giftCoalBoosters(Player player) {
         try {
+            de.aetherion.quests.AetherionQuests quests = de.aetherion.quests.AetherionQuests.getInstance();
+            if (quests == null || quests.getPlayerQuestStorage() == null
+                    || quests.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), CARE_GIVEN)) {
+                return false;
+            }
             AetherionItems items = AetherionItems.getInstance();
             if (items == null || items.getItemManager() == null) {
                 return false;
@@ -116,6 +123,7 @@ public final class VexDeathHintListener implements Listener {
                     player.getWorld().dropItemNaturally(player.getLocation(), spill);
                 }
             }
+            quests.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), CARE_GIVEN);
             return true;
         } catch (Throwable ignored) {
             return false;
