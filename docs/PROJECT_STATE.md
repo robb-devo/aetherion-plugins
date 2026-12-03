@@ -2357,3 +2357,38 @@ First playable version, compiled but **never run on a server** (cloud sessions c
 - **Open / not done**: no entry from the Mining Isle or the capital yet (only the command); no forge merge yet
   (Deep Forge marks + Heartforge stay as they are); balance untested; the Heart needs the display tracking range
   (spigot.yml `entity-tracking-range.display`, default 128) to be seen from both districts.
+
+## Lullveins 1.1: the Stollen, mines to walk through (2026-12-03, cloud session, branch `claude/lullveins-mines`, NOT live)
+
+Robb (2026-12-03): Lullveins was "just a circle"; it should be like the Crystal Hollows, mines and tunnels to walk
+through with small things to discover. 1.1 digs the same mine layout under both districts (Heaven: birch timber,
+Hell: crimson timber; nothing walkable upside down). Compiled and checked offline only, never run on a server.
+
+- **Shape** (`LullMines`, pure Java like `LullShape`): `LullShape.VERSION` 2, the district slab is 30 deep
+  (Heaven y 150-180). Three levels (Sohlen) under each surface, floors at surface -9 / -17 / -25:
+  - Upper level: a rail loop at ±48 with four drifts running outward (each ends at a find).
+  - Hall level: three domed halls (radius 9) under the three pillars, each with its own rock and glow
+    (Heaven amethyst / packed ice / raw gold, Hell magma / warped wart / gilded blackstone), joined by galleries.
+  - Deep level: the Herzblick galleries along z 0 that open onto the hole over the Heart (parapet), a U of railed
+    galleries, the Lullknappen's old camp (table, benches, shelves, hay), a low crawl (2 high) into a small vault with a
+    2x2 prize ore.
+  - Ways in: four ramps from the surface (one from the plaza, one by each pillar) with a timber gate and a lantern;
+    ladder shafts between the levels. Only ore breaks, as before; timber, rails, ladders and lanterns are scenery.
+  - Ore: the mine walls carry ore like the caves (boost halved right on a walkway), prize ore 1.6x below -20,
+    0.09 in the vault. The old cave band reaches the deeper slab; its chambers use warped noise (no boxy rooms).
+  - Offline check (`walk.py` on the dumped shape): every mine floor cell of all three levels is reachable from the
+    plaza on foot in both districts, and every find stands on a walkable cell.
+- **Finds** (`LullFinds`): 8 per district (16), the Lullknappen's lost things (Mira, Jost, Fenna, Bolle, Ute; lines
+  EN/DE that tie into Kalle and Gorm). An item lying on the floor, seen only by players who have not found it,
+  a soft chime within 7 blocks. Right-click: a line, 2 Lull Splinters, "Fundstück n/8" on the action bar. All 8 of a
+  district: +12 splinters and a Kalle line; all 16: one drill module. State: player PDC `lull_finds` (bit mask).
+  `lullveins.yml` `finds.*` (enabled, splinters-each, splinters-set, module-for-all). Text signs over the gates
+  ("Stollen") and at each ladder (level name), up while someone is near.
+- **Rebuild**: the world folder gets `lullveins-shape.txt` with the shape version. On the first start of a jar with
+  another version (and `rebuild-on-shape-change: true`, the default), everything in the world folder except
+  `uid.dat` is deleted before the world loads, so 1.0's world is generated anew as 1.1. Players who logged out
+  inside and stand in rock on join are put on the Kernring. A world another plugin loaded first is left alone (warning).
+- **Admin**: `/lullveins admin tp stollen|hallen|tiefe` (the three levels), `finds [reset]`; HOT_FLOOR damage is
+  cancelled (Hell's magma hall).
+- **Open**: never run; walk it and judge the size of the halls and the light. Lullveins 1.0's four open decisions
+  stand unchanged.

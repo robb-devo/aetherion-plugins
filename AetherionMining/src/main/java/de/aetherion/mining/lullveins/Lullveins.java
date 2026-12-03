@@ -67,6 +67,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Lullveins implements Listener, CommandExecutor, TabCompleter {
 
     static final String PROP_TAG = "lullveins_prop";
+    /** In the world folder: the {@link LullShape#VERSION} the world was generated with. */
+    private static final String SHAPE_MARK = "lullveins-shape.txt";
     private static final String ADMIN = "aetherion.mines.admin";
 
     private final JavaPlugin plugin;
@@ -80,6 +82,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private LullForge forge;
     private LullLift lift;
     private LullCast cast;
+    private LullFinds finds;
     private final Map<UUID, Location> exits = new ConcurrentHashMap<>();
     private BukkitTask task;
     private boolean running;
@@ -221,7 +224,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         forge = new LullForge(this);
         lift = new LullLift(this);
         cast = new LullCast(this);
+        finds = new LullFinds(this);
         pm.registerEvents(this, plugin);
+        pm.registerEvents(finds, plugin);
         pm.registerEvents(run, plugin);
         pm.registerEvents(forge, plugin);
         pm.registerEvents(lift, plugin);
@@ -255,6 +260,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (cast != null) {
             cast.shutdown();
         }
+        if (finds != null) {
+            finds.shutdown();
+        }
         if (drill != null) {
             drill.shutdown();
         }
@@ -286,6 +294,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         World existing = Bukkit.getWorld(worldName());
         World w = existing;
         if (w == null) {
+            rebuildIfReshaped();
             WorldCreator creator = new WorldCreator(worldName());
             creator.generator(new LullGenerator());
             creator.environment(World.Environment.NORMAL);
@@ -296,6 +305,14 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (w == null) {
             plugin.getLogger().warning("Lullveins: the world could not be created.");
             return null;
+        }
+        if (existing == null) {
+            // Only a world this plugin loaded itself is known to match the shape; one another plugin loaded first
+            // keeps its old mark, so the next start without it still rebuilds.
+            writeShapeMark(w.getWorldFolder());
+        } else if (!String.valueOf(LullShape.VERSION).equals(readShapeMark(w.getWorldFolder()))) {
+            plugin.getLogger().warning("Lullveins: '" + worldName() + "' was loaded by another plugin before Lullveins; its shape is "
+                    + readShapeMark(w.getWorldFolder()) + ", the code is " + LullShape.VERSION + ". Unload it there to rebuild.");
         }
         w.setGameRule(GameRule.SPAWN_CHUNK_RADIUS, 0);
         w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
@@ -333,6 +350,71 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         return w;
     }
 
+    /**
+     * The world is generated once and kept; when the shape changes (1.1 added the Stollen) the old world no longer
+     * matches the code. Then its chunks are thrown away before the world loads, so it is generated anew. uid.dat
+     * stays, so players who logged out inside come back into the same world (onJoin lifts anyone stuck in rock).
+     * {@code rebuild-on-shape-change: false} keeps the old world.
+     */
+    private void rebuildIfReshaped() {
+        File dir = new File(Bukkit.getWorldContainer(), worldName());
+        if (!dir.isDirectory() || !cfg.getBoolean("rebuild-on-shape-change", true)) {
+            return;
+        }
+        String had = readShapeMark(dir);
+        if (had == null) {
+            plugin.getLogger().warning("Lullveins: " + SHAPE_MARK + " unreadable, keeping the world.");
+            return;
+        }
+        if (had.equals(String.valueOf(LullShape.VERSION))) {
+            return;
+        }
+        File[] parts = dir.listFiles();
+        int gone = 0;
+        if (parts != null) {
+            for (File f : parts) {
+                if (f.getName().equals("uid.dat")) {
+                    continue;
+                }
+                gone += wipe(f);
+            }
+        }
+        plugin.getLogger().info("Lullveins: the shape changed (" + had + " -> " + LullShape.VERSION + "), the world is generated anew ("
+                + gone + " old files removed).");
+    }
+
+    private static int wipe(File f) {
+        int n = 0;
+        File[] kids = f.isDirectory() ? f.listFiles() : null;
+        if (kids != null) {
+            for (File k : kids) {
+                n += wipe(k);
+            }
+        }
+        return f.delete() ? n + 1 : n;
+    }
+
+    /** The shape version a world folder was generated with: "1" when there is no mark (1.0 wrote none), null when unreadable. */
+    private static String readShapeMark(File dir) {
+        File mark = new File(dir, SHAPE_MARK);
+        if (!mark.isFile()) {
+            return "1";
+        }
+        try {
+            return java.nio.file.Files.readString(mark.toPath(), StandardCharsets.UTF_8).trim();
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+
+    private void writeShapeMark(File dir) {
+        try {
+            java.nio.file.Files.writeString(new File(dir, SHAPE_MARK).toPath(), String.valueOf(LullShape.VERSION), StandardCharsets.UTF_8);
+        } catch (IOException ex) {
+            plugin.getLogger().warning("Lullveins: " + SHAPE_MARK + " not written: " + ex.getMessage());
+        }
+    }
+
     private void tick() {
         if (!running || world == null) {
             return;
@@ -342,6 +424,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         run.tick();
         lift.tick();
         cast.tick();
+        finds.tick();
         if (ticks % 5 == 0) {
             int after = Math.max(4, cfg.getInt("safety.slow-fall-after", 12));
             for (Player player : world.getPlayers()) {
@@ -463,8 +546,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             return;
         }
         EntityDamageEvent.DamageCause cause = event.getCause();
+        // HOT_FLOOR: the magma in Hell's south sector of the Stollen.
         if (cause == EntityDamageEvent.DamageCause.FALL || cause == EntityDamageEvent.DamageCause.SUFFOCATION
-                || cause == EntityDamageEvent.DamageCause.FLY_INTO_WALL || cause == EntityDamageEvent.DamageCause.DROWNING) {
+                || cause == EntityDamageEvent.DamageCause.FLY_INTO_WALL || cause == EntityDamageEvent.DamageCause.DROWNING
+                || cause == EntityDamageEvent.DamageCause.HOT_FLOOR) {
             event.setCancelled(true);
         }
     }
@@ -492,7 +577,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 player.teleportAsync(main.getSpawnLocation());
                 return;
             }
-            if (LullLift.inShaft(player.getLocation())) {
+            org.bukkit.block.Block feet = player.getLocation().getBlock();
+            if (LullLift.inShaft(player.getLocation()) || !feet.isPassable() || !feet.getRelative(0, 1, 0).isPassable()) {
+                // In the lift shaft, or in rock (the world was generated anew while they were away).
                 player.teleportAsync(spawnPoint(world));
             }
             run.hud(player);
@@ -635,6 +722,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                     case "heaven", "himmel" -> LullLift.Stop.HEAVEN.landing(world);
                     case "hell", "hoelle", "hölle" -> LullLift.Stop.HELL.landing(world);
                     case "city", "stadt" -> new Location(world, 0.5, LullShape.HEAVEN_TOP + 1, -40.5, 0f, -35f);
+                    case "stollen", "mines" -> new Location(world, 0.5, LullShape.HEAVEN_TOP + LullMines.FLOOR[0] + 1, -47.5, -90f, 0f);
+                    case "hallen", "halls" -> new Location(world, 0.5, LullShape.HEAVEN_TOP + LullMines.FLOOR[1] + 1, 37.5, 180f, 10f);
+                    case "tiefe", "deep" -> new Location(world, 0.5, LullShape.HEAVEN_TOP + LullMines.FLOOR[2] + 1, 40.5, 0f, 0f);
                     default -> spawnPoint(world);
                 };
                 if (!isLull(player.getWorld())) {
@@ -685,16 +775,30 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                     sender.sendMessage("§7Your run is reset.");
                 }
             }
+            case "finds" -> {
+                if (player == null) {
+                    return;
+                }
+                if (args.length >= 3 && args[2].equalsIgnoreCase("reset")) {
+                    finds.reset(player);
+                    sender.sendMessage("§7Your finds are reset.");
+                    return;
+                }
+                int mask = finds.mask(player);
+                sender.sendMessage("§7Finds: Heaven §f" + Integer.bitCount(mask & 0xff) + "/8 §7· Hell §f"
+                        + Integer.bitCount((mask >>> 8) & 0xff) + "/8 §8(/lullveins admin finds reset)");
+            }
             case "respawn" -> {
                 heart.remove();
                 cast.shutdown();
+                finds.respawn();
                 sender.sendMessage("§7Heart, NPCs and props respawn within two seconds.");
             }
             case "reload" -> {
                 reload();
                 sender.sendMessage("§7lullveins.yml reloaded.");
             }
-            default -> sender.sendMessage("§7/lullveins admin status|open|close|tp [ring|heaven|hell|city]|drill [player]|splinters [n]|module <id>|fill|reset|respawn|reload");
+            default -> sender.sendMessage("§7/lullveins admin status|open|close|tp [ring|heaven|hell|city|stollen|hallen|tiefe]|drill [player]|splinters [n]|module <id>|fill|reset|finds [reset]|respawn|reload");
         }
     }
 
@@ -715,9 +819,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 out.add("admin");
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("admin") && sender.hasPermission(ADMIN)) {
-            out.addAll(List.of("status", "open", "close", "tp", "drill", "splinters", "module", "fill", "reset", "respawn", "reload"));
+            out.addAll(List.of("status", "open", "close", "tp", "drill", "splinters", "module", "fill", "reset", "finds", "respawn", "reload"));
         } else if (args.length == 3 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("tp")) {
-            out.addAll(List.of("ring", "heaven", "hell", "city"));
+            out.addAll(List.of("ring", "heaven", "hell", "city", "stollen", "hallen", "tiefe"));
         } else if (args.length == 3 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("module")) {
             for (LullItems.Module m : LullItems.Module.values()) {
                 out.add(m.id);
