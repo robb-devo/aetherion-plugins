@@ -1,0 +1,773 @@
+package de.aetherion.mining.lullveins;
+
+import de.aetherion.core.api.AetherServices;
+import de.aetherion.core.api.TalkAccess;
+import de.aetherion.core.npc.FancyBody;
+
+import net.kyori.adventure.text.format.NamedTextColor;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+
+/**
+ * Who and what you click in Lullveins. Three NPCs on the Kernring (FancyNpcs bodies with their own skins, Quests
+ * badges, the talk bubble): Ysolde at the Heart's console runs the Resonance Run, Master Gorm keeps the Core Forge,
+ * Kurbel-Kalle cranks the chain lift. Plus the clickable props: two lift boards at each stop and the six pillars.
+ */
+final class LullCast implements Listener {
+
+    static final String BODY_PREFIX = "lull_";
+
+    enum Npc {
+        YSOLDE("ysolde", "Ysolde", "§d", "lull_ysolde", true, Material.AMETHYST_SHARD, "liquidator",
+                21.5, 0.5, 90f),
+        GORM("gorm", "Meister Gorm", "§6", "lull_gorm", false, Material.NETHERITE_PICKAXE, "eldervale_upgrade",
+                0.5, 21.5, 180f),
+        KALLE("kalle", "Kurbel-Kalle", "§e", "lull_kalle", false, Material.CHAIN, "isle_hand",
+                -2.5, -16.5, 0f);
+
+        final String id;
+        final String display;
+        final String color;
+        final String castId;
+        final boolean slim;
+        final Material hand;
+        final String voice;
+        final double x;
+        final double z;
+        final float yaw;
+
+        Npc(String id, String display, String color, String castId, boolean slim, Material hand, String voice,
+            double x, double z, float yaw) {
+            this.id = id;
+            this.display = display;
+            this.color = color;
+            this.castId = castId;
+            this.slim = slim;
+            this.hand = hand;
+            this.voice = voice;
+            this.x = x;
+            this.z = z;
+            this.yaw = yaw;
+        }
+
+        String body() {
+            return BODY_PREFIX + id;
+        }
+
+        String speaker() {
+            return "lullveins_" + id;
+        }
+
+        Location at(World world) {
+            return new Location(world, x, LullShape.RING_Y + 1, z, yaw, 0f);
+        }
+    }
+
+    private final Lullveins lv;
+    private final NamespacedKey propKey;
+    private final Map<Npc, Boolean> badges = new HashMap<>();
+    /** Prop groups by place ("ring", "heaven", "hell", "pillar0".."pillar5"), each respawned on its own. */
+    private final Map<String, List<Entity>> groups = new HashMap<>();
+    private List<Entity> props = new ArrayList<>();
+    /** Set while a group spawns when one of its parts sat in an unloaded chunk: the group is taken down and retried. */
+    private boolean partial;
+    private boolean routed;
+    private boolean warned;
+    private ItemDisplay crank;
+    private boolean cranking;
+    private float crankAngle;
+    private long ticks;
+
+    LullCast(Lullveins lv) {
+        this.lv = lv;
+        this.propKey = new NamespacedKey(lv.plugin(), "lull_prop");
+    }
+
+    // ── Upkeep ───────────────────────────────────────────────────────────────────────────────────────────────
+
+    void tick() {
+        ticks++;
+        World world = lv.world();
+        if (world == null) {
+            return;
+        }
+        if (cranking && ticks % 3 == 0) {
+            turnCrank();
+        }
+        if (ticks % 40 != 0) {
+            return;
+        }
+        if (world.getPlayers().isEmpty()) {
+            return;
+        }
+        for (Npc npc : Npc.values()) {
+            ensure(world, npc);
+        }
+        for (String group : GROUPS) {
+            List<Entity> live = groups.get(group);
+            if (live != null && !live.isEmpty() && live.stream().allMatch(Entity::isValid)) {
+                continue;
+            }
+            Location anchor = anchor(world, group);
+            if (!world.isChunkLoaded(anchor.getBlockX() >> 4, anchor.getBlockZ() >> 4)) {
+                continue;
+            }
+            if (live != null) {
+                live.forEach(Entity::remove);
+            }
+            partial = false;
+            props = new ArrayList<>();
+            spawnGroup(world, group);
+            if (partial) {
+                // A board or label would be missing for good: take the group down and try again in two seconds.
+                props.forEach(Entity::remove);
+                groups.remove(group);
+                continue;
+            }
+            groups.put(group, props);
+        }
+        if (cranking && ticks % 200 == 0) {
+            bark(Npc.KALLE, world, "Zieh, Kette, zieh!", "Pull, chain, pull!");
+        }
+    }
+
+    private void ensure(World world, Npc npc) {
+        if (!FancyBody.available()) {
+            if (!warned) {
+                warned = true;
+                lv.plugin().getLogger().warning("FancyNpcs missing: the Lullveins cast is not placed (no villager stand-ins).");
+            }
+            return;
+        }
+        route();
+        if (FancyBody.exists(npc.body())) {
+            return;
+        }
+        FancyBody.Spec spec = new FancyBody.Spec(lv.plugin(), npc.body(), npc.at(world))
+                .skin(npc.castId, npc.slim)
+                .hand(new ItemStack(npc.hand))
+                .turnToPlayer(true, 7)
+                .visibility(48);
+        if (!FancyBody.spawn(spec)) {
+            return;
+        }
+        badges.put(npc, LullBadge.claim(npc.speaker(), npc.display, npc.color, npc.hand, () -> FancyBody.location(npc.body())));
+    }
+
+    private void route() {
+        if (routed) {
+            return;
+        }
+        routed = true;
+        FancyBody.onClick(lv.plugin(), BODY_PREFIX, (player, name, left) -> {
+            if (left) {
+                return;
+            }
+            for (Npc npc : Npc.values()) {
+                if (npc.body().equalsIgnoreCase(name)) {
+                    click(player, npc);
+                    return;
+                }
+            }
+        });
+    }
+
+    void shutdown() {
+        for (Npc npc : Npc.values()) {
+            LullBadge.release(npc.speaker());
+            try {
+                TalkAccess talk = AetherServices.talk();
+                if (talk != null) {
+                    talk.unregisterSpeaker(npc.speaker());
+                }
+            } catch (RuntimeException | LinkageError ignored) {
+                // Core gone first
+            }
+        }
+        FancyBody.removeAll(BODY_PREFIX);
+        removeProps();
+    }
+
+    private static final String[] GROUPS = {"ring", "heaven", "hell", "pillar0", "pillar1", "pillar2", "pillar3", "pillar4", "pillar5"};
+
+    private void removeProps() {
+        for (List<Entity> list : groups.values()) {
+            list.forEach(Entity::remove);
+        }
+        groups.clear();
+        props = new ArrayList<>();
+        crank = null;
+    }
+
+    private static Location anchor(World world, String group) {
+        return switch (group) {
+            case "ring" -> new Location(world, 0.5, LullShape.RING_Y + 1, LullShape.GATE_Z_RING + 0.5);
+            case "heaven" -> new Location(world, 0.5, LullShape.HEAVEN_TOP + 1, LullShape.GATE_Z_DISTRICT + 0.5);
+            case "hell" -> new Location(world, 0.5, LullShape.HELL_TOP + 1, LullShape.GATE_Z_DISTRICT + 0.5);
+            default -> {
+                int p = group.charAt(group.length() - 1) - '0';
+                double[] foot = LullShape.pillarFoot(p % 3, p < 3);
+                yield new Location(world, foot[0], foot[1], foot[2]);
+            }
+        };
+    }
+
+    // ── Props: lift boards, pillars, the forge and console dressing, Kalle's winch ────────────────────────────
+
+    private void spawnGroup(World world, String group) {
+        switch (group) {
+            case "heaven" -> {
+                board(world, LullLift.Stop.HEAVEN, LullLift.Stop.RING, -0.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HEAVEN_TOP + 2);
+                board(world, LullLift.Stop.HEAVEN, LullLift.Stop.HELL, 1.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HEAVEN_TOP + 2);
+                label(new Location(world, 0.5, LullShape.HEAVEN_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalles Aufzug\n§7Kalle's Lift", 0.4f);
+            }
+            case "hell" -> {
+                board(world, LullLift.Stop.HELL, LullLift.Stop.RING, -0.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HELL_TOP + 2);
+                board(world, LullLift.Stop.HELL, LullLift.Stop.HEAVEN, 1.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HELL_TOP + 2);
+                label(new Location(world, 0.5, LullShape.HELL_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalles Aufzug\n§7Kalle's Lift", 0.4f);
+            }
+            case "ring" -> spawnRing(world);
+            default -> {
+                int p = group.charAt(group.length() - 1) - '0';
+                boolean heaven = p < 3;
+                Location at = anchor(world, group);
+                interaction(at, 4.6f, 3.2f, "pillar:" + p);
+                // The label stands in front of the pillar (towards the Heart), not inside it.
+                double len = Math.hypot(at.getX() - LullShape.CX, at.getZ() - LullShape.CZ);
+                double ox = len < 0.01 ? 0 : (LullShape.CX - at.getX()) / len * 3.4;
+                double oz = len < 0.01 ? 0 : (LullShape.CZ - at.getZ()) / len * 3.4;
+                label(at.clone().add(ox, 2.4, oz), (heaven ? "§b" : "§6") + "§lResonanzsäule\n§7Resonance Pillar\n§8[Klick · click]", 0.45f);
+            }
+        }
+    }
+
+    private void spawnRing(World world) {
+        // Lift boards on the Kernring rail.
+        board(world, LullLift.Stop.RING, LullLift.Stop.HEAVEN, -0.5, LullShape.GATE_Z_RING + 0.5, LullShape.RING_Y + 2);
+        board(world, LullLift.Stop.RING, LullLift.Stop.HELL, 1.5, LullShape.GATE_Z_RING + 0.5, LullShape.RING_Y + 2);
+        label(new Location(world, 0.5, LullShape.RING_Y + 3.3, LullShape.GATE_Z_RING + 0.5), "§e§lKalles Aufzug\n§7Kalle's Lift", 0.4f);
+        // Gorm's forge: anvil, a lit blast furnace, a smithing table and a crucible of glow.
+        prop(world, Material.ANVIL.createBlockData(), 2.0, LullShape.RING_Y + 1, 23.0, 1f);
+        prop(world, Bukkit.createBlockData("minecraft:blast_furnace[lit=true,facing=north]"), -2.0, LullShape.RING_Y + 1, 24.0, 1f);
+        prop(world, Material.SMITHING_TABLE.createBlockData(), -1.0, LullShape.RING_Y + 1, 24.0, 1f);
+        prop(world, Material.SHROOMLIGHT.createBlockData(), 1.0, LullShape.RING_Y + 1, 24.5, 0.8f);
+        label(new Location(world, 0.5, LullShape.RING_Y + 3.4, 25.0), "§6§lKernschmiede\n§7Core Forge", 0.4f);
+        // Ysolde's console: a lodestone plinth with a crystal on top, facing the Heart.
+        prop(world, Material.LODESTONE.createBlockData(), 19.0, LullShape.RING_Y + 1, 0.0, 1f);
+        prop(world, Bukkit.createBlockData("minecraft:amethyst_cluster[facing=up]"), 19.0, LullShape.RING_Y + 2, 0.0, 1f);
+        label(new Location(world, 19.5, LullShape.RING_Y + 3.6, 0.5), "§d§lHerz-Pult\n§7Heart's Console", 0.4f);
+        // Kalle's winch: a drum on its side and a crank that turns while the cage runs.
+        BlockDisplay drum = prop(world, Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]"), 2.0, LullShape.RING_Y + 1, -18.0, 1f);
+        if (drum != null) {
+            drum.setTransformation(new Transformation(new Vector3f(0f, 0.1f, 0.1f), new Quaternionf(), new Vector3f(1f, 0.8f, 0.8f), new Quaternionf()));
+        }
+        crank = world.spawn(new Location(world, 3.25, LullShape.RING_Y + 1.5, -17.5), ItemDisplay.class, d -> {
+            mark(d, "crank");
+            d.setItemStack(new ItemStack(Material.LEVER));
+            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            d.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateY((float) Math.toRadians(90)),
+                    new Vector3f(0.9f), new Quaternionf()));
+        });
+        props.add(crank);
+    }
+
+    private void board(World world, LullLift.Stop from, LullLift.Stop to, double x, double z, double y) {
+        // y is the top of the rail: the board floats on it.
+        Location at = new Location(world, x, y, z);
+        if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            partial = true;
+            return;
+        }
+        interaction(at, 0.95f, 1.1f, "lift:" + from.name() + ":" + to.name());
+        String arrow = to.y > from.y ? "▲ " : "▼ ";
+        TextDisplay text = world.spawn(at.clone().add(0, 0.12, 0), TextDisplay.class, t -> {
+            mark(t, "board");
+            t.text(LullText.c(to.color + "§l" + arrow + to.de + "\n§7" + to.en + "\n§8[Klick]"));
+            t.setBillboard(Display.Billboard.VERTICAL);
+            t.setAlignment(TextDisplay.TextAlignment.CENTER);
+            t.setBackgroundColor(Color.fromARGB(170, 20, 16, 28));
+            t.setShadowed(false);
+            t.setSeeThrough(false);
+            t.setViewRange(0.4f);
+            t.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.7f), new Quaternionf()));
+        });
+        props.add(text);
+    }
+
+    private void interaction(Location at, float width, float height, String id) {
+        Interaction hit = at.getWorld().spawn(at, Interaction.class, i -> {
+            mark(i, id);
+            i.setInteractionWidth(width);
+            i.setInteractionHeight(height);
+            i.setResponsive(true);
+        });
+        props.add(hit);
+    }
+
+    private void label(Location at, String text, float range) {
+        if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            partial = true;
+            return;
+        }
+        TextDisplay label = at.getWorld().spawn(at, TextDisplay.class, t -> {
+            mark(t, "label");
+            t.text(LullText.c(text));
+            t.setBillboard(Display.Billboard.CENTER);
+            t.setAlignment(TextDisplay.TextAlignment.CENTER);
+            t.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            t.setShadowed(true);
+            t.setSeeThrough(false);
+            t.setViewRange(range);
+        });
+        props.add(label);
+    }
+
+    private BlockDisplay prop(World world, BlockData data, double x, double y, double z, float scale) {
+        Location at = new Location(world, x, y, z);
+        if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            partial = true;
+            return null;
+        }
+        BlockDisplay d = world.spawn(at, BlockDisplay.class, b -> {
+            mark(b, "prop");
+            b.setBlock(data);
+            b.setViewRange(1.5f);
+            float off = (1f - scale) / 2f;
+            b.setTransformation(new Transformation(new Vector3f(off, 0f, off), new Quaternionf(), new Vector3f(scale), new Quaternionf()));
+        });
+        props.add(d);
+        return d;
+    }
+
+    private void mark(Entity e, String id) {
+        e.setPersistent(false);
+        e.addScoreboardTag(Lullveins.PROP_TAG);
+        e.getPersistentDataContainer().set(propKey, PersistentDataType.STRING, id);
+    }
+
+    /** The winch turns while any cage is on the chains. */
+    void crank(boolean on) {
+        cranking = on;
+    }
+
+    private void turnCrank() {
+        if (crank == null || !crank.isValid()) {
+            return;
+        }
+        crankAngle += 40f;
+        crank.setInterpolationDelay(0);
+        crank.setInterpolationDuration(3);
+        crank.setTransformation(new Transformation(new Vector3f(),
+                new Quaternionf().rotateY((float) Math.toRadians(90)).rotateZ((float) Math.toRadians(crankAngle)),
+                new Vector3f(0.9f), new Quaternionf()));
+        if (ticks % 12 == 0) {
+            World world = lv.world();
+            if (world != null) {
+                world.playSound(crank.getLocation(), Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.4f, 0.6f);
+            }
+        }
+    }
+
+    // ── Clicks ───────────────────────────────────────────────────────────────────────────────────────────────
+
+    @EventHandler
+    public void onInteractEntity(PlayerInteractEntityEvent event) {
+        Entity clicked = event.getRightClicked();
+        String id = clicked.getPersistentDataContainer().get(propKey, PersistentDataType.STRING);
+        if (id == null) {
+            return;
+        }
+        event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (id.startsWith("pillar:")) {
+            lv.run().tune(player, Integer.parseInt(id.substring(7)));
+        } else if (id.startsWith("lift:")) {
+            String[] parts = id.split(":");
+            lv.lift().ride(player, LullLift.Stop.valueOf(parts[1]), LullLift.Stop.valueOf(parts[2]));
+        }
+    }
+
+    /** What an NPC says first and the chips under it, for this player right now. */
+    private record Menu(String opener, List<TalkAccess.Reply> replies) {
+    }
+
+    /** One question chip: answers in a line or three, then the menu comes back without it. */
+    private record Topic(String key, String en, String de, NamedTextColor color, boolean again,
+                         List<String> linesEn, List<String> linesDe) {
+    }
+
+    /** Topics a player already asked in the current talk, as "npc:key". */
+    private final Map<UUID, Set<String>> asked = new ConcurrentHashMap<>();
+
+    private void click(Player player, Npc npc) {
+        if (npc == Npc.YSOLDE && lv.run().ringing(player)) {
+            return;
+        }
+        // Before the menu is built, so a fresh talk offers every topic again.
+        freshTalk(player, npc);
+        Menu menu = menu(player, npc);
+        if (open(player, npc, menu.opener(), menu.replies())) {
+            return;
+        }
+        // No bubble (classic chat, too far, talk off): the NPC still does its job.
+        switch (npc) {
+            case YSOLDE -> {
+                LullRun run = lv.run();
+                if (run.complete(player)) {
+                    ring(player);
+                } else if (!run.active(player)) {
+                    startRun(player);
+                } else {
+                    player.sendMessage(LullText.c(npc.color + npc.display + " §8» §7" + menu.opener()));
+                }
+            }
+            case GORM -> lv.forge().open(player);
+            case KALLE -> player.sendMessage(LullText.c(npc.color + npc.display + " §8» §7"
+                    + (LullText.de(player) ? LullLift.kalleLineDe() : LullLift.kalleLineEn())));
+        }
+    }
+
+    private Menu menu(Player player, Npc npc) {
+        return switch (npc) {
+            case YSOLDE -> ysolde(player);
+            case GORM -> gorm(player);
+            case KALLE -> kalle(player);
+        };
+    }
+
+    /** Builds the chips: actions first, then the topics not asked yet, then goodbye. At most five. */
+    private List<TalkAccess.Reply> chips(Player player, Npc npc, List<TalkAccess.Reply> actions, List<Topic> topics,
+                                         String byeEn, String byeDe) {
+        boolean de = LullText.de(player);
+        Set<String> done = asked.computeIfAbsent(player.getUniqueId(), k -> ConcurrentHashMap.newKeySet());
+        List<TalkAccess.Reply> out = new ArrayList<>(actions);
+        for (Topic topic : topics) {
+            if (out.size() >= 4) {
+                break;
+            }
+            if (done.contains(npc.id + ":" + topic.key())) {
+                continue;
+            }
+            String label = de ? topic.de() : topic.en();
+            out.add(new TalkAccess.Reply(label, topic.color(), () -> {
+                if (!topic.again()) {
+                    done.add(npc.id + ":" + topic.key());
+                }
+                sayAll(player, npc, de ? topic.linesDe() : topic.linesEn());
+                reoffer(player, npc);
+            }, label));
+        }
+        if (byeEn != null) {
+            String bye = de ? "Tschüss." : "Bye.";
+            out.add(new TalkAccess.Reply(bye, NamedTextColor.DARK_GRAY, () -> say(player, npc, de ? byeDe : byeEn), bye));
+        }
+        return out;
+    }
+
+    /** After an answer: the same NPC's chips again (they may have changed). */
+    private void reoffer(Player player, Npc npc) {
+        try {
+            TalkAccess talk = AetherServices.talk();
+            if (talk != null && player.isOnline()) {
+                List<TalkAccess.Reply> replies = menu(player, npc).replies();
+                if (!replies.isEmpty()) {
+                    talk.replies(player, npc.speaker(), replies);
+                }
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // the talk simply ends
+        }
+    }
+
+    // ── Ysolde: the Resonance Run ────────────────────────────────────────────────────────────────────────────
+
+    private Menu ysolde(Player player) {
+        LullRun run = lv.run();
+        boolean de = LullText.de(player);
+        int need = run.perPillar();
+        Topic how = new Topic("how", "How does the run work?", "Wie geht der Lauf?", NamedTextColor.AQUA, false,
+                List.of("Mine ore, collect voices. Up in Heaven: lapis, diamond, emerald. Down in Hell: gold, quartz, debris.",
+                        "The rarer the ore, the louder the voice. Diamond and netherite blocks always sing.",
+                        "Each pillar takes " + need + " voices from its half. Kalle's lift takes you up and down."),
+                List.of("Erz abbauen, Stimmen sammeln. Oben im Himmel Lapis, Diamant, Smaragd. Unten Gold, Quarz, Schrott.",
+                        "Je seltener das Erz, desto lauter die Stimme. Diamant- und Netheritblöcke singen immer.",
+                        "Jede Säule nimmt " + need + " Stimmen aus ihrer Hälfte. Kalles Aufzug bringt dich hoch und runter."));
+        Topic what = new Topic("what", "What is Lullveins?", "Was ist Lullveins?", NamedTextColor.AQUA, false,
+                List.of("A sphere under the world. Heaven above, Hell below, and in the middle the Lullheart.",
+                        "It sleeps and dreams in crystal. Sing to it, and it sheds splinters.",
+                        "Gorm turns the splinters into drills. I make sure the Heart keeps beating."),
+                List.of("Eine Kugel unter der Welt. Oben der Himmel, unten die Hölle, und in der Mitte das Lullherz.",
+                        "Es schläft und träumt in Kristall. Wenn man ihm vorsingt, wirft es Splitter ab.",
+                        "Gorm macht aus den Splittern Bohrer. Ich sorge dafür, dass das Herz weiterschlägt."));
+        TalkAccess.Reply leave = new TalkAccess.Reply(de ? "Zurück nach oben" : "Back to the surface", NamedTextColor.GRAY,
+                () -> lv.leave(player), null);
+        if (run.complete(player)) {
+            String opener = de ? "Alle sechs. Ich spür's bis in die Zähne. Bereit?" : "All six. I can feel it in my teeth. Ready?";
+            List<TalkAccess.Reply> actions = List.of(
+                    new TalkAccess.Reply(de ? "Das Herz anstimmen!" : "Let the Heart ring!", NamedTextColor.LIGHT_PURPLE,
+                            () -> ring(player), de ? "Lass es klingen." : "Let it ring."),
+                    TalkAccess.Reply.of(de ? "Gleich." : "In a moment.", NamedTextColor.GRAY,
+                            () -> say(player, Npc.YSOLDE, de ? "Ich warte. Das Herz auch." : "I'll wait. So will the Heart.")));
+            return new Menu(opener, actions);
+        }
+        if (run.active(player)) {
+            int count = Integer.bitCount(run.pillars(player) & 0b111111);
+            String opener = de ? count + " von 6 Säulen singen. Das Herz hört zu." : count + " of 6 pillars sing. The Heart is listening.";
+            List<TalkAccess.Reply> actions = new ArrayList<>();
+            actions.add(TalkAccess.Reply.of(de ? "Lauf abbrechen" : "Cancel the run", NamedTextColor.RED, () -> {
+                run.reset(player);
+                say(player, Npc.YSOLDE, de ? "Schon gut. Das Herz wartet. Es hat Zeit." : "That's fine. The Heart waits. It has time.");
+            }));
+            actions.add(leave);
+            List<TalkAccess.Reply> replies = chips(player, Npc.YSOLDE, actions, List.of(how),
+                    "Sing them something.", "Sing ihnen was vor.");
+            return new Menu(opener, replies);
+        }
+        String opener = run.done(player) == 0
+                ? (de ? "Hörst du es? Das Herz schlägt langsamer, wenn keiner singt." : "Hear that? The Heart beats slower when nobody sings.")
+                : (de ? "Du schon wieder. Das Herz erinnert sich an dich." : "You again. The Heart remembers you.");
+        List<TalkAccess.Reply> actions = new ArrayList<>();
+        actions.add(new TalkAccess.Reply(de ? "Resonanzlauf beginnen" : "Start a Resonance Run", NamedTextColor.LIGHT_PURPLE,
+                () -> startRun(player), de ? "Ich bin bereit." : "I'm ready."));
+        List<TalkAccess.Reply> replies = chips(player, Npc.YSOLDE, actions, List.of(what, how), null, null);
+        if (replies.size() < 5) {
+            replies.add(leave);
+        }
+        if (replies.size() < 5) {
+            String bye = de ? "Tschüss." : "Bye.";
+            replies.add(new TalkAccess.Reply(bye, NamedTextColor.DARK_GRAY,
+                    () -> say(player, Npc.YSOLDE, de ? "Lausch dem Herz. Es lügt nie." : "Listen to the Heart. It never lies."), bye));
+        }
+        return new Menu(opener, replies);
+    }
+
+    private void startRun(Player player) {
+        boolean de = LullText.de(player);
+        lv.run().start(player);
+        int need = lv.run().perPillar();
+        sayAll(player, Npc.YSOLDE, de
+                ? List.of("Gut. Ab jetzt hört das Erz dir zu.",
+                "Bau Erz ab. Manchmal springt eine Stimme heraus: oben Himmelsstimmen, unten Glutstimmen.",
+                "Jede Säule will " + need + " Stimmen aus ihrer Hälfte. Drei oben, drei unten. Klick sie an.",
+                "Wenn alle sechs singen, komm zurück. Dann lassen wir das Herz klingen.")
+                : List.of("Good. From now on the ore listens to you.",
+                "Mine ore. Now and then a voice jumps out: Sky Voices up top, Ember Voices down below.",
+                "Each pillar wants " + need + " voices from its half. Three up, three down. Click them.",
+                "When all six sing, come back. Then we let the Heart ring."));
+    }
+
+    private void ring(Player player) {
+        if (!lv.run().ring(player)) {
+            return;
+        }
+        boolean de = LullText.de(player);
+        try {
+            TalkAccess talk = AetherServices.talk();
+            if (talk != null && talk.talkingWith(player, Npc.YSOLDE.speaker())) {
+                talk.say(player, Npc.YSOLDE.speaker(), de ? "Hör hin..." : "Listen...");
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // the show goes on without the bubble
+        }
+    }
+
+    // ── Gorm: the Core Forge ─────────────────────────────────────────────────────────────────────────────────
+
+    private Menu gorm(Player player) {
+        boolean de = LullText.de(player);
+        boolean hasDrill = false;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (lv.items().isDrill(item)) {
+                hasDrill = true;
+                break;
+            }
+        }
+        String opener = hasDrill
+                ? (de ? "Zeig her. Der Kopf ist noch zu stumpf, aber das ändern wir." : "Let's see it. The head's still dull, but we'll fix that.")
+                : (de ? "Ein Bohrer. Einer. Der wächst mit dir, oder er taugt nichts." : "One drill. Just one. It grows with you, or it's worthless.");
+        List<Topic> topics = List.of(
+                new Topic("drill", "What can the drill do?", "Was kann der Bohrer?", NamedTextColor.AQUA, false,
+                        List.of("The head gives power. Without Head V no netherite block will crack.",
+                                "The motor makes it faster. The tank gathers Resonance when you mine ore down here.",
+                                "Sneak and right-click an ore: Vein Burst. Then the whole vein sings at once."),
+                        List.of("Der Kopf gibt Kraft. Ohne Kopf V kriegst du keinen Netheritblock klein.",
+                                "Der Motor macht ihn schneller. Der Tank sammelt Resonanz, wenn du hier unten Erz abbaust.",
+                                "Schleichen und Rechtsklick auf Erz: Aderstoß. Dann singt die ganze Ader auf einmal.")),
+                new Topic("splinters", "Where do I get splinters?", "Woher krieg ich Splitter?", NamedTextColor.AQUA, false,
+                        List.of("From the Heart. Ask Ysolde about the Resonance Run. I just forge."),
+                        List.of("Vom Herz. Frag Ysolde nach dem Resonanzlauf. Ich schmiede nur.")),
+                new Topic("cost", "What does it cost?", "Was kostet das?", NamedTextColor.AQUA, false,
+                        List.of("The first head: 24 splinters and 32 diamonds. After that lapis, emeralds, and at the end netherite.",
+                                "Motor and tank want what Hell gives: quartz, gold, netherite."),
+                        List.of("Der erste Kopf: 24 Splitter und 32 Diamanten. Danach Lapis, Smaragde und am Ende Netherit.",
+                                "Motor und Tank wollen, was die Hölle hergibt: Quarz, Gold, Netherit.")));
+        List<TalkAccess.Reply> actions = List.of(new TalkAccess.Reply(de ? "Kernschmiede öffnen" : "Open the Core Forge",
+                NamedTextColor.GOLD, () -> lv.forge().open(player), null));
+        return new Menu(opener, chips(player, Npc.GORM, actions, topics, "And don't drop the drill.", "Und lass den Bohrer nicht fallen."));
+    }
+
+    void gormBark(Player player, String line) {
+        say(player, Npc.GORM, line);
+    }
+
+    // ── Kalle: the lift ──────────────────────────────────────────────────────────────────────────────────────
+
+    private Menu kalle(Player player) {
+        boolean de = LullText.de(player);
+        String opener = de ? "Kalle, Kurbel, Kette. In der Reihenfolge." : "Kalle, crank, chain. In that order.";
+        List<Topic> topics = List.of(
+                new Topic("ride", "How do I ride?", "Wie fahr ich?", NamedTextColor.YELLOW, false,
+                        List.of("Click a board at the rail: up to Heaven, down to Hell. The crank does the rest. And me."),
+                        List.of("Tafel am Geländer anklicken: hoch zum Himmel, runter zur Hölle. Den Rest macht die Kurbel. Und ich.")),
+                new Topic("story", "Tell me something.", "Erzähl was.", NamedTextColor.YELLOW, true,
+                        List.of(LullLift.kalleLineEn()), List.of(LullLift.kalleLineDe())),
+                new Topic("fall", "And if I fall?", "Und wenn ich falle?", NamedTextColor.YELLOW, false,
+                        List.of("Then you fall slowly. The Heart catches everyone down here. Just not your dignity."),
+                        List.of("Dann fällst du langsam. Das Herz fängt hier jeden auf. Nur die Würde nicht.")));
+        return new Menu(opener, chips(player, Npc.KALLE, List.of(), topics, "Don't forget to hold on!", "Festhalten nicht vergessen!"));
+    }
+
+    // ── Talk helpers ─────────────────────────────────────────────────────────────────────────────────────────
+
+    private TalkAccess.Speaker speaker(Npc npc) {
+        Supplier<Location> anchor = () -> FancyBody.location(npc.body());
+        return new TalkAccess.Speaker(npc.speaker(), npc.display, npc.color, npc.voice, anchor);
+    }
+
+    /** No talk running with this NPC: every topic may be asked again. */
+    private void freshTalk(Player player, Npc npc) {
+        try {
+            TalkAccess talk = AetherServices.talk();
+            if (talk != null && talk.talkingWith(player, npc.speaker())) {
+                return;
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // no talk: nothing to remember either
+        }
+        Set<String> done = asked.get(player.getUniqueId());
+        if (done != null) {
+            done.removeIf(k -> k.startsWith(npc.id + ":"));
+        }
+    }
+
+    /** Opens the bubble with a line and chips. False when there is no bubble for this player. */
+    private boolean open(Player player, Npc npc, String line, List<TalkAccess.Reply> replies) {
+        try {
+            TalkAccess talk = AetherServices.talk();
+            if (talk == null || !talk.bubbles(player)) {
+                return false;
+            }
+            talk.registerSpeaker(speaker(npc));
+            if (talk.recentlyPicked(player)) {
+                return true;
+            }
+            if (talk.hasReplies(player, npc.speaker())) {
+                talk.pulse(player);
+                return true;
+            }
+            if (!talk.say(player, npc.speaker(), line)) {
+                return false;
+            }
+            if (!replies.isEmpty()) {
+                talk.replies(player, npc.speaker(), replies);
+            }
+            return true;
+        } catch (RuntimeException | LinkageError ex) {
+            return false;
+        }
+    }
+
+    private void say(Player player, Npc npc, String line) {
+        sayAll(player, npc, List.of(line));
+    }
+
+    private void sayAll(Player player, Npc npc, List<String> lines) {
+        try {
+            TalkAccess talk = AetherServices.talk();
+            if (talk != null && talk.bubbles(player)) {
+                talk.registerSpeaker(speaker(npc));
+                boolean ok = true;
+                for (String line : lines) {
+                    ok &= talk.say(player, npc.speaker(), line);
+                }
+                if (ok) {
+                    return;
+                }
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // fall back to chat
+        }
+        for (String line : lines) {
+            player.sendMessage(LullText.c(npc.color + npc.display + " §8» §7" + line));
+        }
+    }
+
+    private void bark(Npc npc, World world, String de, String en) {
+        Location at = FancyBody.location(npc.body());
+        if (at == null) {
+            return;
+        }
+        List<Player> near = new ArrayList<>();
+        for (Player p : world.getPlayers()) {
+            if (p.getLocation().distanceSquared(at) < 24 * 24) {
+                near.add(p);
+            }
+        }
+        if (near.isEmpty()) {
+            return;
+        }
+        try {
+            TalkAccess talk = AetherServices.talk();
+            if (talk != null) {
+                talk.registerSpeaker(speaker(npc));
+                List<Player> german = near.stream().filter(LullText::de).toList();
+                List<Player> english = near.stream().filter(p -> !LullText.de(p)).toList();
+                if (!german.isEmpty()) {
+                    talk.bark(npc.speaker(), de, german, 60);
+                }
+                if (!english.isEmpty()) {
+                    talk.bark(npc.speaker(), en, english, 60);
+                }
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // no bark without Core talk
+        }
+    }
+
+}

@@ -18,6 +18,7 @@ public class AetherionMining extends JavaPlugin {
     private de.aetherion.mining.isle.MineIsle isle;
     private de.aetherion.mining.titan.TitanWorld titan;
     private de.aetherion.mining.titan.Jawcamp camp;
+    private de.aetherion.mining.lullveins.Lullveins lullveins;
 
     @Override
     public void onEnable() {
@@ -123,10 +124,22 @@ public class AetherionMining extends JavaPlugin {
                 : "The Amethyst Mine runs on the mine server: /amethyst and the Foreman send players there.");
         miningAccess = new de.aetherion.mining.api.MiningAccessImpl();
         de.aetherion.core.api.AetherServices.registerMining(miningAccess);
+
+        // Lullveins (mining endgame sphere): its own lullveins.yml, its own world on the main server.
+        lullveins = new de.aetherion.mining.lullveins.Lullveins(this);
+        PluginCommand lull = getCommand("lullveins");
+        if (lull != null) {
+            lull.setExecutor(lullveins);
+            lull.setTabCompleter(lullveins);
+        }
+        lullveins.start();
     }
 
     @Override
     public org.bukkit.generator.ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
+        if (worldName != null && worldName.equalsIgnoreCase("lullveins")) {
+            return new de.aetherion.mining.lullveins.LullGenerator();
+        }
         String name = getConfig().getString("veins.world", "aether_veins");
         if (worldName != null && worldName.equalsIgnoreCase(name)) {
             return new de.aetherion.mining.veins.VeinsChunkGenerator(
@@ -147,6 +160,10 @@ public class AetherionMining extends JavaPlugin {
         if (isle != null) {
             isle.shutdown();
             isle = null;
+        }
+        if (lullveins != null) {
+            lullveins.shutdown();
+            lullveins = null;
         }
         if (veins != null) {
             veins.saveData();
