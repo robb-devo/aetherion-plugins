@@ -726,25 +726,8 @@ public class RecipeRegistry {
                 de.aetherion.items.economy.Signatures.display("prize_crop"), customItem.createDungeonCore(),
                 new CraftedPredecessorRequirement("mining_pickaxe_3"));
 
-        registerSimple(
-                "vein_siphon",
-                RecipeCategory.MINING,
-                customItem.createVeinSiphon(),
-                Rarity.RARE,
-                List.of("IRI", "RPR", "IRI"),
-                createMixedIngredients(
-                        'I',
-                        new ItemStack(Material.IRON_INGOT),
-                        'R',
-                        new ItemStack(Material.REDSTONE),
-                        'P',
-                        customItem.createMiningPickaxe()
-                ),
-                new BlueprintUnlockRequirement(
-                        de.aetherion.items.blueprint.BlueprintUnlockService.VEIN_SIPHON,
-                        "Turn in Blueprint: Vein Siphon at the Surveyor"
-                )
-        );
+        // No recipe for the Vein Siphon: the Surveyor's stamp hands the tool over, as an item of its own.
+        // The September recipe took a Mining Pickaxe for it; blueprint tools are never built from the pick.
 
         FarmingItems farming = customItem.farming();
         registerSimple(
