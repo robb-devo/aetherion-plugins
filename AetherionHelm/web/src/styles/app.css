@@ -249,14 +249,14 @@ a {
   border-radius: 11px;
   display: grid;
   place-items: center;
-  background: var(--accent-grad);
-  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(145deg, #1c1240, #07040f);
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 0 0 1px rgba(157, 123, 255, 0.35);
   flex: none;
 }
-.brand-mark svg {
-  width: 20px;
-  height: 20px;
-  color: white;
+.brand-mark img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
 }
 .brand-name {
   font-weight: 650;
@@ -2244,13 +2244,13 @@ button.list-item {
   margin: 0 auto 18px;
   display: grid;
   place-items: center;
-  background: var(--accent-grad);
-  box-shadow: 0 18px 50px -14px color-mix(in srgb, var(--accent) 90%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: linear-gradient(145deg, #1c1240, #07040f);
+  box-shadow: 0 18px 50px -14px color-mix(in srgb, var(--accent) 90%, transparent), inset 0 0 0 1px rgba(157, 123, 255, 0.35);
 }
-.auth-logo svg {
-  width: 34px;
-  height: 34px;
-  color: white;
+.auth-logo img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
 }
 .auth h1 {
   text-align: center;

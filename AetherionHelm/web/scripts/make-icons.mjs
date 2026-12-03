@@ -1,26 +1,39 @@
-// Renders the Lullvane Bridge icons (web, Android launcher + splash, Windows) from one glyph.
+// Renders the Lullvane Bridge icons (web, Android launcher + splash, Windows). The mark is the Lullvane L from the brand
+// folder of the website (same as the Minecraft server icon); around it sits a control-dial ring and a console prompt.
 // Needs playwright (not a project dependency): NODE_PATH=$(npm root -g) node scripts/make-icons.mjs
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const res = join(root, "android/app/src/main/res");
 
-// The mark: an L with a small star where a lantern would hang. Coordinates in a 64 box, centred on 32/32.
-const glyph = (c = "#fff") => `<g fill="none" stroke="${c}" stroke-linecap="round" stroke-linejoin="round">
-<path d="M23 13.5V46.5H43.5" stroke-width="7.2"/></g>
-<path fill="${c}" d="M43.5 12.5 45.7 19.3 52.5 21.5 45.7 23.7 43.5 30.5 41.3 23.7 34.5 21.5 41.3 19.3Z"/>`;
-const defs = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a996ff"/><stop offset=".48" stop-color="#7461ff"/><stop offset="1" stop-color="#3fc4ff"/></linearGradient>
-<radialGradient id="hl" cx=".28" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<radialGradient id="lo" cx=".75" cy="1" r=".8"><stop offset="0" stop-color="#0b1440" stop-opacity=".45"/><stop offset="1" stop-color="#0b1440" stop-opacity="0"/></radialGradient>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0.8" stdDeviation="1.3" flood-color="#1a1060" flood-opacity=".45"/></filter></defs>`;
-const bg = (rx) => `<rect width="64" height="64" rx="${rx}" fill="url(#g)"/><rect width="64" height="64" rx="${rx}" fill="url(#lo)"/><rect width="64" height="64" rx="${rx}" fill="url(#hl)"/>`;
-// scale the glyph around the centre (safe zones for maskable / adaptive icons)
-const g = (s = 1) => `<g filter="url(#sh)" transform="translate(32 32) scale(${s}) translate(-32 -32)">${glyph()}</g>`;
-const tile = (rx = 14.4, s = 1) => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${defs}${bg(rx)}${g(s)}</svg>`;
-writeFileSync(join(root, "public/favicon.svg"), tile());
+const brand = join(root, "../../website/public/brand");
+const uri = (f) => "data:image/png;base64," + readFileSync(join(brand, f)).toString("base64");
+const markBig = uri("lullvane-mark-512.png");
+const markSmall = uri("lullvane-mark-128.png");
+
+const defs = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1240"/><stop offset=".55" stop-color="#0d0722"/><stop offset="1" stop-color="#05030f"/></linearGradient>
+<radialGradient id="hl" cx=".3" cy=".15" r=".8"><stop offset="0" stop-color="#9d7bff" stop-opacity=".38"/><stop offset=".6" stop-color="#9d7bff" stop-opacity="0"/></radialGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0.6" stdDeviation="1.1" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
+const bg = (rx) => `<rect width="64" height="64" rx="${rx}" fill="url(#g)"/><rect width="64" height="64" rx="${rx}" fill="url(#hl)"/>`;
+// control dial: tick marks around the mark, longer ones at the quarter points
+const ticks = Array.from({ length: 36 }, (_, i) => {
+  const a = (i * 10 * Math.PI) / 180;
+  const long = i % 9 === 0;
+  const r1 = 30.2, r0 = long ? 26.6 : 28.4;
+  const f = (r) => `${(32 + r * Math.sin(a)).toFixed(2)} ${(32 - r * Math.cos(a)).toFixed(2)}`;
+  return `<path d="M${f(r0)}L${f(r1)}" stroke="${long ? "#d9c8ff" : "#8d6bff"}" stroke-opacity="${long ? 0.95 : 0.6}" stroke-width="${long ? 1.5 : 0.9}" stroke-linecap="round"/>`;
+}).join("");
+const content = (mark) => `<g filter="url(#sh)">${ticks}<image href="${mark}" x="12" y="12" width="40" height="40"/>
+<rect x="38.5" y="40" width="21" height="16.5" rx="4.2" fill="#0b0618" stroke="#e8c97a" stroke-width="1.3"/>
+<path d="M43.4 44.3 47.2 47.6 43.4 50.9" fill="none" stroke="#e8c97a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49.6 51.2H54.6" stroke="#e8c97a" stroke-width="1.8" stroke-linecap="round"/></g>`;
+const g = (s = 1, mark = markBig) => `<g transform="translate(32 32) scale(${s}) translate(-32 -32)">${content(mark)}</g>`;
+const tile = (rx = 14.4, s = 1, mark = markBig) => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${defs}${bg(rx)}${g(s, mark)}</svg>`;
+writeFileSync(join(root, "public/favicon.svg"), tile(14.4, 1, markSmall));
+writeFileSync(join(root, "public/brand-mark.png"), readFileSync(join(brand, "lullvane-mark-256.png")));
 
 const jobs = [];
 const png = (file, size, svg, transparent = false) => jobs.push({ file, size, svg, transparent });
@@ -34,7 +47,7 @@ for (const [d, px] of [["mdpi", 48], ["hdpi", 72], ["xhdpi", 96], ["xxhdpi", 144
   png(`${res}/mipmap-${d}/ic_launcher.png`, px, tile(14.4), true);
   png(`${res}/mipmap-${d}/ic_launcher_round.png`, px, tile(32), true);
   png(`${res}/mipmap-${d}/ic_launcher_background.png`, ad, `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${defs}${bg(0)}</svg>`);
-  png(`${res}/mipmap-${d}/ic_launcher_foreground.png`, ad, `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${defs}${g(0.62)}</svg>`, true);
+  png(`${res}/mipmap-${d}/ic_launcher_foreground.png`, ad, `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${defs}${g(0.64)}</svg>`, true);
 }
 const splash = (w, h) => {
   const s = Math.min(w, h) * 0.2;
