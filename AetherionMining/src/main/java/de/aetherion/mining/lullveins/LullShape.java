@@ -169,7 +169,8 @@ public final class LullShape {
         HEAVEN[Code.DRIP_TIP] = "minecraft:pearlescent_froglight";
         HEAVEN[Code.POOL] = "minecraft:water";
         HEAVEN[Code.POOL_GLOW] = "minecraft:sea_lantern";
-        HEAVEN[Code.CLUSTER] = "minecraft:amethyst_cluster[facing=up]";
+        // A bud, not a cluster: clusters are on the shared mining allowlist (and the Vein Siphon takes them).
+        HEAVEN[Code.CLUSTER] = "minecraft:large_amethyst_bud[facing=up]";
         HEAVEN[Code.ACCENT] = "minecraft:amethyst_block";
         HEAVEN[Code.CRATER] = "minecraft:calcite";
 

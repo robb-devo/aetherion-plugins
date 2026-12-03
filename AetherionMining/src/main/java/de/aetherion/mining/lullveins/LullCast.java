@@ -102,6 +102,8 @@ final class LullCast implements Listener {
     /** Prop groups by place ("ring", "heaven", "hell", "pillar0".."pillar5"), each respawned on its own. */
     private final Map<String, List<Entity>> groups = new HashMap<>();
     private List<Entity> props = new ArrayList<>();
+    /** Set while a group spawns when one of its parts sat in an unloaded chunk: the group is taken down and retried. */
+    private boolean partial;
     private boolean routed;
     private boolean warned;
     private ItemDisplay crank;
@@ -146,8 +148,15 @@ final class LullCast implements Listener {
             if (live != null) {
                 live.forEach(Entity::remove);
             }
+            partial = false;
             props = new ArrayList<>();
             spawnGroup(world, group);
+            if (partial) {
+                // A board or label would be missing for good: take the group down and try again in two seconds.
+                props.forEach(Entity::remove);
+                groups.remove(group);
+                continue;
+            }
             groups.put(group, props);
         }
         if (cranking && ticks % 200 == 0) {
@@ -299,6 +308,7 @@ final class LullCast implements Listener {
         // y is the top of the rail: the board floats on it.
         Location at = new Location(world, x, y, z);
         if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            partial = true;
             return;
         }
         interaction(at, 0.95f, 1.1f, "lift:" + from.name() + ":" + to.name());
@@ -329,6 +339,7 @@ final class LullCast implements Listener {
 
     private void label(Location at, String text, float range) {
         if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            partial = true;
             return;
         }
         TextDisplay label = at.getWorld().spawn(at, TextDisplay.class, t -> {
@@ -347,6 +358,7 @@ final class LullCast implements Listener {
     private BlockDisplay prop(World world, BlockData data, double x, double y, double z, float scale) {
         Location at = new Location(world, x, y, z);
         if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            partial = true;
             return null;
         }
         BlockDisplay d = world.spawn(at, BlockDisplay.class, b -> {
@@ -427,6 +439,8 @@ final class LullCast implements Listener {
         if (npc == Npc.YSOLDE && lv.run().ringing(player)) {
             return;
         }
+        // Before the menu is built, so a fresh talk offers every topic again.
+        freshTalk(player, npc);
         Menu menu = menu(player, npc);
         if (open(player, npc, menu.opener(), menu.replies())) {
             return;
@@ -656,6 +670,22 @@ final class LullCast implements Listener {
         return new TalkAccess.Speaker(npc.speaker(), npc.display, npc.color, npc.voice, anchor);
     }
 
+    /** No talk running with this NPC: every topic may be asked again. */
+    private void freshTalk(Player player, Npc npc) {
+        try {
+            TalkAccess talk = AetherServices.talk();
+            if (talk != null && talk.talkingWith(player, npc.speaker())) {
+                return;
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // no talk: nothing to remember either
+        }
+        Set<String> done = asked.get(player.getUniqueId());
+        if (done != null) {
+            done.removeIf(k -> k.startsWith(npc.id + ":"));
+        }
+    }
+
     /** Opens the bubble with a line and chips. False when there is no bubble for this player. */
     private boolean open(Player player, Npc npc, String line, List<TalkAccess.Reply> replies) {
         try {
@@ -670,13 +700,6 @@ final class LullCast implements Listener {
             if (talk.hasReplies(player, npc.speaker())) {
                 talk.pulse(player);
                 return true;
-            }
-            if (!talk.talkingWith(player, npc.speaker())) {
-                // A fresh talk: every topic may be asked again.
-                Set<String> done = asked.get(player.getUniqueId());
-                if (done != null) {
-                    done.removeIf(k -> k.startsWith(npc.id + ":"));
-                }
             }
             if (!talk.say(player, npc.speaker(), line)) {
                 return false;

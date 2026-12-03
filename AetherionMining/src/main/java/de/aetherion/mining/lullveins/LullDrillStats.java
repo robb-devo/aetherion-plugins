@@ -1,9 +1,13 @@
 package de.aetherion.mining.lullveins;
 
+import de.aetherion.items.AetherionItems;
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.StatProvider;
+import de.aetherion.items.mining.HarvestRules;
+import de.aetherion.items.mining.MineIsleHook;
 import de.aetherion.items.model.ItemCapability;
 
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /**
@@ -29,6 +33,25 @@ final class LullDrillStats implements StatProvider {
         if (provider instanceof LullDrillStats stats) {
             ActiveEquipmentStats.unregisterProvider(stats);
         }
+    }
+
+    /**
+     * Items' own gate for {@code ore}: the gear's Mining Power plus the player's mastery of that ore, against what the
+     * ore needs (the same sum HarvestListener checks on every break). True without Items: then nothing gates.
+     */
+    static boolean canMine(Player player, Material ore) {
+        AetherionItems items = AetherionItems.getInstance();
+        if (items == null || items.getItemManager() == null) {
+            return true;
+        }
+        double power = new ActiveEquipmentStats(items.getItemManager()).getStat(player, ItemCapability.MINING_POWER)
+                + MineIsleHook.orePower(player, ore);
+        return HarvestRules.canHarvest(ore, power);
+    }
+
+    /** What {@code ore} needs, rounded up (0 when nothing gates it). */
+    static int needs(Material ore) {
+        return (int) Math.ceil(HarvestRules.requiredPower(ore));
     }
 
     @Override

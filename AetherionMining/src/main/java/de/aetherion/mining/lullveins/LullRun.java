@@ -394,17 +394,19 @@ final class LullRun implements Listener {
                         "§dDas Lullherz klingt §8· §7" + player.getName() + " hat einen Resonanzlauf beendet.");
             }
         }
+        // isConnected, not isOnline: after a quick relog this Player is a stale copy. A quit cancels the finale and
+        // the run, still complete, can be rung again.
         Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
-            if (!player.isOnline()) {
+            if (!player.isConnected() || !lv.isLull(player.getWorld())) {
                 return;
             }
             player.playSound(centre, Sound.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.PLAYERS, 2.0f, 0.5f);
-            player.playSound(centre, Sound.ENTITY_ZOMBIE_VILLAGER_CURE, SoundCategory.PLAYERS, 0.5f, 1.8f);
+            player.playSound(player.getLocation(), Sound.ENTITY_ZOMBIE_VILLAGER_CURE, SoundCategory.PLAYERS, 0.5f, 1.8f);
             heart.shed(player.getLocation(), 14);
         }, 70L);
         Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
             ringing.remove(player.getUniqueId());
-            if (player.isOnline()) {
+            if (player.isConnected()) {
                 payout(player);
             }
         }, 108L);
@@ -417,12 +419,15 @@ final class LullRun implements Listener {
         int max = Math.max(min, lv.cfg().getInt("run.splinters-max", 12));
         int splinters = ThreadLocalRandom.current().nextInt(min, max + 1);
         give(player, lv.items().splinters(splinters, german));
+        // Only what was really paid is announced.
         long coins = Math.max(0, lv.cfg().getLong("run.coins", 2500));
         if (coins > 0) {
             try {
                 CoinAccess access = AetherServices.coins();
                 if (access != null) {
                     access.add(player, coins);
+                } else {
+                    coins = 0;
                 }
             } catch (RuntimeException | LinkageError ignored) {
                 coins = 0;
@@ -441,15 +446,18 @@ final class LullRun implements Listener {
                 var items = de.aetherion.items.AetherionItems.getInstance();
                 if (items != null && items.getSkills() != null) {
                     items.getSkills().grantGatherBonus(player, de.aetherion.items.skill.AetherSkill.Category.MINING, xp);
+                } else {
+                    xp = 0;
                 }
             } catch (RuntimeException | LinkageError ignored) {
                 // Items missing: the splinters are the reward then
+                xp = 0;
             }
         }
         PersistentDataContainer pdc = player.getPersistentDataContainer();
         pdc.set(runs, PersistentDataType.INTEGER, done(player) + 1);
         reset(player);
-        player.showTitle(Title.title(LullText.c(german ? "§d§lDas Lullherz singt" : "§d§lThe Lullheart sings"),
+        player.showTitle(Title.title(LullText.c(german ? "§d§lDas Herz singt" : "§d§lThe Heart sings"),
                 LullText.c("§d+" + splinters + (german ? " Lullsplitter" : " Lull Splinters") + (moduleLine != null ? " §8· " + moduleLine : "")),
                 Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(3000), Duration.ofMillis(800))));
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.2f);

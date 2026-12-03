@@ -186,6 +186,12 @@ final class LullLift implements Listener {
                 end(ride, false);
                 continue;
             }
+            // Off the seat some other way (a teleport, a dash, a staff /tp): the ride ends where they are, so the
+            // empty cage never pulls them back to the landing on arrival.
+            if (!ride.seat.equals(ride.player.getVehicle())) {
+                end(ride, false);
+                continue;
+            }
             if (ride.age < 12) {
                 // A short jolt while the brake lets go.
                 continue;

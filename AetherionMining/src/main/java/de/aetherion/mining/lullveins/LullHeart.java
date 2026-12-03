@@ -215,14 +215,18 @@ final class LullHeart {
         Location at = centre(world);
         float pitch = surge > 0 ? 1.0f : 0.55f;
         for (Player player : world.getPlayers()) {
-            double d = player.getLocation().distance(at);
+            Location ear = player.getEyeLocation();
+            double d = ear.distance(at);
             if (d > 70) {
                 continue;
             }
-            float volume = (float) Math.max(0.15, 1.6 * (1.0 - d / 70.0));
-            player.playSound(at, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, volume * 2.0f, pitch);
+            // The client fades a sound out within 16 blocks of where it plays, so it plays close to the listener, a
+            // few blocks towards the Heart (it still comes from there), and this falloff sets the loudness.
+            float volume = (float) Math.max(0.15, Math.min(0.9, 1.0 - d / 70.0));
+            Location from = d <= 3 ? at : ear.clone().add(at.toVector().subtract(ear.toVector()).multiply(3.0 / d));
+            player.playSound(from, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, volume, pitch);
             if (ThreadLocalRandom.current().nextInt(4) == 0) {
-                player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, volume, 0.5f + ThreadLocalRandom.current().nextFloat() * 0.3f);
+                player.playSound(from, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, volume, 0.5f + ThreadLocalRandom.current().nextFloat() * 0.3f);
             }
         }
     }
@@ -235,7 +239,7 @@ final class LullHeart {
      */
     void shed(Location to, int count) {
         World world = lv.world();
-        if (world == null || to == null) {
+        if (world == null || to == null || !world.equals(to.getWorld())) {
             return;
         }
         Location from = centre(world);

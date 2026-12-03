@@ -3,6 +3,7 @@ package de.aetherion.mining.lullveins;
 import de.aetherion.core.api.ActionBarLane;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -25,12 +26,14 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * The Lullbohrer at work: its Head gives Mining Power and Fortune (a stat provider for Items), its Motor a break
@@ -44,7 +47,8 @@ final class LullDrill implements Listener {
     private final NamespacedKey motorKey;
     private final NamespacedKey resonanceKey;
     private final Map<UUID, Long> burstCooldown = new ConcurrentHashMap<>();
-    private final Set<UUID> bursting = ConcurrentHashMap.newKeySet();
+    /** The burst running for a player (its token: a burst that was stopped never resumes). */
+    private final Map<UUID, Object> bursting = new ConcurrentHashMap<>();
     private Object stats;
 
     LullDrill(Lullveins lv) {
@@ -126,6 +130,8 @@ final class LullDrill implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onHeld(PlayerItemHeldEvent event) {
         clearMotor(event.getPlayer());
+        // Another slot: a running Vein Burst stops here.
+        bursting.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler
@@ -151,7 +157,7 @@ final class LullDrill implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (!lv.isLull(event.getBlock().getWorld()) || bursting.contains(player.getUniqueId())) {
+        if (!lv.isLull(event.getBlock().getWorld()) || bursting.containsKey(player.getUniqueId())) {
             return;
         }
         int tier = LullRun.tier(event.getBlock().getType());
@@ -206,7 +212,7 @@ final class LullDrill implements Listener {
         }
         long now = System.currentTimeMillis();
         Long until = burstCooldown.get(player.getUniqueId());
-        if (until != null && until > now || bursting.contains(player.getUniqueId())) {
+        if (until != null && until > now || bursting.containsKey(player.getUniqueId())) {
             return;
         }
         int have = resonance(player);
@@ -217,31 +223,67 @@ final class LullDrill implements Listener {
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.PLAYERS, 0.7f, 0.5f);
             return;
         }
-        List<Block> vein = vein(target, d.burst());
+        // Items refuses ore the gear is too weak for: that ore is left out, and no Resonance goes into a vein
+        // that would not break.
+        Map<Material, Boolean> gate = new EnumMap<>(Material.class);
+        Predicate<Block> breaks = b -> gate.computeIfAbsent(b.getType(), m -> mayMine(player, m));
+        if (!breaks.test(target)) {
+            int need = needs(target.getType());
+            ActionBarLane.show(player, LullText.c(LullText.t(player,
+                    "§7Too hard for your Mining Power" + (need > 0 ? " §8· §7needs §b" + need : ""),
+                    "§7Zu hart für deine Bergbau-Kraft" + (need > 0 ? " §8· §7braucht §b" + need : ""))), 50);
+            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.PLAYERS, 0.7f, 0.5f);
+            return;
+        }
+        List<Block> vein = vein(target, d.burst(), breaks);
         if (vein.isEmpty()) {
             return;
         }
+        UUID id = player.getUniqueId();
+        Object burst = new Object();
         setResonance(player, have - cost);
-        burstCooldown.put(player.getUniqueId(), now + 1500L);
-        bursting.add(player.getUniqueId());
+        burstCooldown.put(id, now + 1500L);
+        bursting.put(id, burst);
         player.playSound(target.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.4f, 0.7f);
         player.playSound(target.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.6f, 1.8f);
         for (int i = 0; i < vein.size(); i++) {
             Block block = vein.get(i);
             float pitch = 0.7f + 0.08f * i;
             Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
-                if (!player.isOnline() || LullRun.tier(block.getType()) <= 0 || !lv.isLull(player.getWorld())) {
+                // The burst stops when the drill leaves the hand (another slot, a swap, a drop) or the player goes.
+                if (bursting.get(id) != burst || !player.isConnected() || held(player) == null
+                        || LullRun.tier(block.getType()) <= 0 || !lv.isLull(player.getWorld())) {
                     return;
                 }
                 player.breakBlock(block);
                 player.playSound(block.getLocation(), Sound.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.PLAYERS, 0.8f, Math.min(2f, pitch));
             }, 2L + 2L * i);
         }
-        Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> bursting.remove(player.getUniqueId()), 3L + 2L * vein.size());
+        Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> bursting.remove(id, burst), 3L + 2L * vein.size());
     }
 
-    /** Connected Lullveins ore around {@code start} (start first, nearest next), at most {@code max} blocks. */
-    static List<Block> vein(Block start, int max) {
+    /** Items' Mining Power gate for {@code ore}; open when Items is missing or too old. */
+    private static boolean mayMine(Player player, Material ore) {
+        try {
+            return LullDrillStats.canMine(player, ore);
+        } catch (RuntimeException | LinkageError ex) {
+            return true;
+        }
+    }
+
+    private static int needs(Material ore) {
+        try {
+            return LullDrillStats.needs(ore);
+        } catch (RuntimeException | LinkageError ex) {
+            return 0;
+        }
+    }
+
+    /**
+     * Connected Lullveins ore around {@code start} (start first, nearest next) that {@code breaks} lets through, at
+     * most {@code max} blocks. Ore it refuses is neither taken nor walked through.
+     */
+    static List<Block> vein(Block start, int max, Predicate<Block> breaks) {
         List<Block> out = new ArrayList<>();
         Set<Block> seen = new HashSet<>();
         ArrayDeque<Block> queue = new ArrayDeque<>();
@@ -249,7 +291,7 @@ final class LullDrill implements Listener {
         seen.add(start);
         while (!queue.isEmpty() && out.size() < max) {
             Block b = queue.poll();
-            if (LullRun.tier(b.getType()) <= 0) {
+            if (LullRun.tier(b.getType()) <= 0 || !breaks.test(b)) {
                 continue;
             }
             out.add(b);
@@ -264,7 +306,7 @@ final class LullDrill implements Listener {
                                 || Math.abs(n.getZ() - start.getZ()) > 5 || !seen.add(n)) {
                             continue;
                         }
-                        if (LullRun.tier(n.getType()) > 0) {
+                        if (LullRun.tier(n.getType()) > 0 && breaks.test(n)) {
                             queue.add(n);
                         }
                     }

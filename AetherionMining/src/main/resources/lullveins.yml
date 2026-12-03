@@ -1,7 +1,7 @@
 # Lullveins: the mining endgame. A hollow sphere with Heaven above, Hell below and the Lullheart in the middle.
 # Players: /lullveins (and /lullveins leave). Admins: /lullveins admin status|open|close|tp|drill|splinters|fill|...
 enabled: true
-# auto = only on the main server; here = this server; off = nowhere
+# auto = only on the main server; here = this server; 'off' = nowhere (write it in quotes: plain off is read as false)
 host: auto
 world: lullveins
 # false = only admins (aetherion.mines.admin) may go in. Open it with /lullveins admin open.

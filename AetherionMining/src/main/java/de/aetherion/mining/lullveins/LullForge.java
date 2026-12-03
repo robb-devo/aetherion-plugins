@@ -10,8 +10,11 @@ import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
@@ -19,8 +22,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The Kernschmiede (Core Forge), Master Gorm's anvil on the Kernring: the one place the Lullbohrer is built and
@@ -64,6 +69,8 @@ final class LullForge implements Listener {
     private static final int SLOT_CLOSE = 49;
 
     private final Lullveins lv;
+    /** Last forge click per player: one double-click must not buy two stages. */
+    private final Map<UUID, Long> lastClick = new HashMap<>();
 
     LullForge(Lullveins lv) {
         this.lv = lv;
@@ -223,9 +230,20 @@ final class LullForge implements Listener {
         if (event.getClickedInventory() != event.getInventory()) {
             return;
         }
+        // Plain left or right clicks only: shift, number keys, drop and the double-click's extra event buy nothing.
+        ClickType click = event.getClick();
+        if (click != ClickType.LEFT && click != ClickType.RIGHT) {
+            return;
+        }
         int slot = event.getRawSlot();
         if (slot == SLOT_CLOSE) {
             player.closeInventory();
+            return;
+        }
+        // The second press of a double-click also arrives as a LEFT: 300 ms between two forge clicks.
+        long now = System.currentTimeMillis();
+        Long before = lastClick.put(player.getUniqueId(), now);
+        if (before != null && now - before < 300L) {
             return;
         }
         boolean de = LullText.de(player);
@@ -288,12 +306,12 @@ final class LullForge implements Listener {
             return;
         }
         // The hand may have changed since the click began: write onto the item that is there now.
-        ItemStack now = player.getInventory().getItemInMainHand();
-        if (!lv.items().isDrill(now)) {
+        ItemStack inHand = player.getInventory().getItemInMainHand();
+        if (!lv.items().isDrill(inHand)) {
             return;
         }
-        lv.items().write(now, next, de);
-        player.getInventory().setItemInMainHand(now);
+        lv.items().write(inHand, next, de);
+        player.getInventory().setItemInMainHand(inHand);
         forged(player, de ? "§bGorm hämmert. §7Der Bohrer summt tiefer." : "§bGorm hammers. §7The drill hums lower.");
         redraw(player, event.getInventory());
     }
@@ -360,6 +378,18 @@ final class LullForge implements Listener {
         if (event.getInventory().getHolder() instanceof Holder) {
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler
+    public void onClose(InventoryCloseEvent event) {
+        if (event.getInventory().getHolder() instanceof Holder) {
+            lastClick.remove(event.getPlayer().getUniqueId());
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        lastClick.remove(event.getPlayer().getUniqueId());
     }
 
     private static ItemStack icon(Material material, String name, List<String> lore) {

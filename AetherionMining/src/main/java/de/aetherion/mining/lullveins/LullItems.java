@@ -344,10 +344,26 @@ final class LullItems {
         return true;
     }
 
+    /**
+     * Tags Items puts on ordinary drops (where it was mined; the value line's English lore cache and, for German
+     * players, its language): they don't make an item special.
+     */
+    private static final java.util.Set<String> HARMLESS = java.util.Set.of(
+            "aetherion:nether_mined", "aetherion:lore_cache", "aetherion:lore_lang");
+
     /** A plain vanilla material (not a renamed or custom item), so forge costs can't eat a special item. */
     static Predicate<ItemStack> plain(Material material) {
-        return item -> item.getType() == material && (!item.hasItemMeta() || !item.getItemMeta().hasDisplayName()
-                && item.getItemMeta().getPersistentDataContainer().isEmpty());
+        return item -> {
+            if (item.getType() != material) {
+                return false;
+            }
+            if (!item.hasItemMeta()) {
+                return true;
+            }
+            ItemMeta meta = item.getItemMeta();
+            return !meta.hasDisplayName()
+                    && meta.getPersistentDataContainer().getKeys().stream().allMatch(k -> HARMLESS.contains(k.toString()));
+        };
     }
 
     static String pretty(Material material, boolean de) {

@@ -26,6 +26,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDamageEvent;
+import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
@@ -33,6 +36,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -188,7 +192,8 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             return false;
         }
         String host = cfg.getString("host", "auto").toLowerCase(Locale.ROOT);
-        if (host.equals("off")) {
+        // An unquoted off (or no) is a YAML boolean and reads back as "false".
+        if (host.equals("off") || host.equals("false") || host.equals("no")) {
             return false;
         }
         if (host.equals("here")) {
@@ -200,22 +205,24 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
 
     /** Called from onEnable. The command always answers; the world only lives on its host. */
     public void start() {
+        // The drill is an item and travels: its Head (Mining Power, Fortune) and Motor work on every server.
+        // Resonance and the Vein Burst stay in Lullveins (LullDrill checks the world).
+        var pm = plugin.getServer().getPluginManager();
+        items = new LullItems(plugin);
+        drill = new LullDrill(this);
+        drill.hookStats();
+        pm.registerEvents(drill, plugin);
         if (!hostedHere()) {
             plugin.getLogger().info("Lullveins is hosted on the main server; /lullveins sends players there.");
             return;
         }
-        items = new LullItems(plugin);
         heart = new LullHeart(this);
         run = new LullRun(this);
-        drill = new LullDrill(this);
         forge = new LullForge(this);
         lift = new LullLift(this);
         cast = new LullCast(this);
-        drill.hookStats();
-        var pm = plugin.getServer().getPluginManager();
         pm.registerEvents(this, plugin);
         pm.registerEvents(run, plugin);
-        pm.registerEvents(drill, plugin);
         pm.registerEvents(forge, plugin);
         pm.registerEvents(lift, plugin);
         pm.registerEvents(cast, plugin);
@@ -264,6 +271,18 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     }
 
     private World loadWorld() {
+        try {
+            // Items puts ambient wildlife around players in every overworld: nothing lives down here.
+            de.aetherion.items.world.WildlifeLooks.quietWorld(worldName());
+        } catch (LinkageError ignored) {
+            // an Items build without the switch
+        }
+        try {
+            // Items turns the daylight cycle and mob spawning back on in every overworld each minute: not here.
+            de.aetherion.items.world.WorldRulesListener.exempt(worldName());
+        } catch (LinkageError ignored) {
+            // an Items build without the switch
+        }
         World existing = Bukkit.getWorld(worldName());
         World w = existing;
         if (w == null) {
@@ -372,10 +391,12 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     public void enter(Player player) {
         if (!running || world == null) {
             NetworkRouter router = router();
-            if (!hostedHere() && router != null && router.canTravel()) {
-                // This server cannot see the host's switch: its own lullveins.yml "open" decides who is sent over.
-                if (!player.hasPermission(ADMIN) && !open()) {
-                    LullText.say(player, "§dLullveins §7is still being tuned. Not yet.", "§dLullveins §7wird noch gestimmt. Noch nicht.");
+            // Only hop to another server: when main is this server, travel() would run /lullveins here again.
+            if (!hostedHere() && router != null && router.canTravel()
+                    && !router.serverFor("main").equalsIgnoreCase(router.here())) {
+                // This server cannot see the host's switch: its own lullveins.yml (open, min-mining-level) decides
+                // who is sent over, so nobody is carried across only to be turned away.
+                if (!mayEnter(player, true)) {
                     return;
                 }
                 if (!router.travel(player, router.serverFor("main"), RouteBook.Kind.COMMAND, "lullveins",
@@ -404,7 +425,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             player.setFallDistance(0f);
             boolean de = LullText.de(player);
             player.showTitle(Title.title(LullText.c("§d§lLullveins"),
-                    LullText.c(de ? "§7Himmel oben. Hölle unten. Das Herz dazwischen." : "§7Heaven above. Hell below. The Heart between."),
+                    LullText.c(de ? "§7Himmel. Hölle. Das Herz dazwischen." : "§7Heaven. Hell. The Heart between."),
                     Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(3200), Duration.ofMillis(900))));
             player.playSound(to, Sound.BLOCK_BEACON_AMBIENT, SoundCategory.AMBIENT, 1.0f, 0.6f);
             player.playSound(to, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, 1.2f, 0.55f);
@@ -505,6 +526,41 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     @EventHandler(ignoreCancelled = true)
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
         if (isLull(event.getBlock().getWorld()) && event.getPlayer().getGameMode() != GameMode.CREATIVE) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Only Lullveins ore breaks here. The scenery stays, even where a shared allowlist would let it go. */
+    private boolean scenery(Player player, org.bukkit.block.Block block) {
+        return isLull(block.getWorld()) && player.getGameMode() != GameMode.CREATIVE && LullRun.tier(block.getType()) <= 0;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onSceneryDamage(BlockDamageEvent event) {
+        if (scenery(event.getPlayer(), event.getBlock())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onSceneryBreak(BlockBreakEvent event) {
+        if (scenery(event.getPlayer(), event.getBlock())) {
+            event.setCancelled(true);
+            event.setDropItems(false);
+        }
+    }
+
+    /** Bone meal is building too: Hell's fungus would grow into huge fungi on the nylium. */
+    @EventHandler(ignoreCancelled = true)
+    public void onFertilize(BlockFertilizeEvent event) {
+        if (isLull(event.getBlock().getWorld()) && (event.getPlayer() == null || event.getPlayer().getGameMode() != GameMode.CREATIVE)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onGrow(StructureGrowEvent event) {
+        if (isLull(event.getWorld()) && (event.getPlayer() == null || event.getPlayer().getGameMode() != GameMode.CREATIVE)) {
             event.setCancelled(true);
         }
     }
