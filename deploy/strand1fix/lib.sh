@@ -1,13 +1,13 @@
-# Morningbell teach round (2026-12-03, PR #257 + #258): what go.sh, rollback.sh, stage.sh and waitdone.sh share.
+# Strand 1 fix round (2026-12-03, PR #259): what go.sh, rollback.sh, stage.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
 ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 NAME=$(basename "$ST")
 BK=/root/aetherion-ops/backups/$NAME
 OPS=/root/aetherion-ops
-ORDER="${ORDER:-mmot mmor mmoi mmod mmoc mmom hub}"
+ORDER="${ORDER:-mmot mmoi mmod mmoc mmom mmor}"
 # every jar of this round; a backend gets exactly those it already loads (never a plugin it does not run)
-ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherionTutorial"
+ALL_PLUGINS="AetherionQuests"
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
@@ -102,7 +102,7 @@ boot_check() {
   sleep 8
   B=$(mktemp)
   boot_log "$d" "$3" "$4" > "$B"
-  grep -E "Done \(|Morningbell|Error occurred while enabling|Could not load" "$B" \
+  grep -E "Done \(|Enabling AetherionQuests|Error occurred while enabling|Could not load" "$B" \
     | sed 's/^\[[0-9:]* //' | san | cut -c1-160 | head -10
   echo "  ERROR/SEVERE: $(grep -cE '(ERROR|SEVERE)\]:' "$B"), stack at de.aetherion: $(grep -cE 'at de\.aetherion\.' "$B")"
   grep -E '(ERROR|SEVERE)\]:' "$B" | sed 's/^\[[0-9:]* //' | san | cut -c1-200 | head -6

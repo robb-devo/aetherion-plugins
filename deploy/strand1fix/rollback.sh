@@ -1,5 +1,5 @@
 #!/bin/bash
-# Undo the Morningbell teach round by hand (go.sh undoes a backend that does not come up right on its own).
+# Undo the strand 1 fix round by hand (go.sh undoes a backend that does not come up right on its own).
 #   bash rollback.sh --server <alias>   that backend's old jars, one restart
 #   bash rollback.sh --all              every backend this round touched
 # A restart waits for the backend to be empty for a minute; after WAIT minutes it goes ahead with ae-stop's countdown.

@@ -1,9 +1,8 @@
 #!/bin/bash
-# Morningbell teach round (2026-12-03, PR #257 + #258): arrows go underfoot, magenta markers + outlines, the quarry
-# taught by doing; staff never sent back to Morningbell, dev menu "Tutorial Done" finishes it.
-#   jars:  AetherionCore on all seven backends (ground arrows, marker colour), Items + Quests where a backend already
-#          loads them (dev menu, harbour trail colour), AetherionTutorial where loaded (mmo-t, mmo-r). No pack, no
-#          world edit, no config change. Each jar keeps the live file name.
+# Strand 1 fix round (2026-12-03, PR #259): the iron blade comes before the first boss, a coal block step before the
+# Coal Booster, Vex's care pack once per player.
+#   jars:  AetherionQuests on every MMO backend that already loads it. No pack, no world edit, no config change.
+#          The jar keeps the live file name.
 # A backend restarts once it has been empty for a minute; one with players goes last, after LAST_WAIT minutes with
 # ae-stop's countdown. A backend that does not come up right gets its old jars back on its own and the run stops
 # (rollback.sh does the same by hand). Backups: backups/<this folder's name>.
@@ -50,8 +49,8 @@ for a in $ORDER; do
   n=$(java_all "$d" | grep -c .)
   [ "$n" = 1 ] || { echo "!! $a: $n java processes (expected 1)"; fail=1; }
   PLS[$a]=$(plugins_of "$a")
-  echo "${PLS[$a]}" | grep -qw AetherionCore || { echo "!! $a loads no AetherionCore"; fail=1; }
   TODO[$a]=0
+  [ -n "${PLS[$a]}" ] || echo "   $a loads no AetherionQuests - left alone"
   for pl in ${PLS[$a]}; do
     js=$(jars_named "$d" "$pl")
     c=$(printf '%s' "$js" | grep -c .)
@@ -85,8 +84,8 @@ deploy_one() {
     live=${LIVE[$a.$pl]}
     if [ "$(short "$p/$live")" = "${NEW[$pl]}" ]; then echo "  $pl already ${NEW[$pl]}"; continue; fi
     [ -e "$BK/$a/$live" ] || cp -p "$p/$live" "$BK/$a/$live"
-    cp "$(new_jar "$pl")" "$p/$live.mbt-tmp" && chown --reference="$BK/$a/$live" "$p/$live.mbt-tmp" \
-      && chmod --reference="$BK/$a/$live" "$p/$live.mbt-tmp" && mv -f "$p/$live.mbt-tmp" "$p/$live"
+    cp "$(new_jar "$pl")" "$p/$live.s1f-tmp" && chown --reference="$BK/$a/$live" "$p/$live.s1f-tmp" \
+      && chmod --reference="$BK/$a/$live" "$p/$live.s1f-tmp" && mv -f "$p/$live.s1f-tmp" "$p/$live"
     rm -f "$p/.paper-remapped/$live"
     echo "  $pl $(short "$BK/$a/$live") -> $(short "$p/$live")"
   done
@@ -125,12 +124,12 @@ for a in $LATER; do
   fi
 done
 
-echo "=== Morningbell lines $(date +%T)"
+echo "=== Quests lines $(date +%T)"
 for a in $ORDER; do
   d=$(dir_of "$a"); L="$d/logs/latest.log"
   [ -f "$L" ] || continue
   echo "--- $a: $(grep -cE '(ERROR|SEVERE)\]:' "$L") ERROR/SEVERE"
-  grep -E "Morningbell|AetherionTutorial" "$L" | sed 's/^\[[0-9:]* //' | san | cut -c1-200 | tail -6
+  grep -E "AetherionQuests" "$L" | sed 's/^\[[0-9:]* //' | san | cut -c1-200 | tail -3
 done
 
 echo "=== summary $(date +%T)"
