@@ -533,6 +533,15 @@ public final class Strands {
                             LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), null, "ANVIL", null);
                 }
                 if (inv.coal >= 81) {
+                    if (inv.coalBlocks < 9) {
+                        // the recipe takes nine coal BLOCKS: loose coal has to go through the workbench first
+                        yield new View(Pick.MINE, stage.name(), ANYWHERE,
+                                LangPack.ui(player, "strand.label.m1c_blocks", "Coal blocks {n}/9 · Crafting")
+                                        .replace("{n}", Integer.toString(inv.coalBlocks)),
+                                LangPack.ui(player, "strand.status.m1c_blocks",
+                                        "Next: press your coal into coal blocks. Nine coal make one block in Crafting; nine blocks make the Coal Booster in the Recipe Book."),
+                                LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), null, "CRAFTING", null);
+                    }
                     yield craft(stage, LangPack.ui(player, "strand.label.m1c_booster_craft", "Craft: Coal Booster · Recipe Book"),
                             status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), "coal_booster");
                 }
@@ -575,7 +584,7 @@ public final class Strands {
                         LangPack.say(player, "strand.goal.vex", "Sergeant Vex at the Borderlands gate, east of Temper's forge"), borderlands);
             }
             case B2 -> b2(player, inv, borderlands, mine);
-            case B3 -> b3(player, quests, inv, borderlands);
+            case B3 -> b3(player, quests, inv, borderlands, mine);
             case M2 -> view(stage, MINE_PAD, LangPack.ui(player, "hint_label.mine_pad", "Mining Isle Pad"),
                     LangPack.ui(player, "strand.status.m2",
                             "Next: the Mining pad, then Old Wick on the Mining Isle, with the gold and lapis the Shabby Mine doesn't have."),
@@ -696,13 +705,29 @@ public final class Strands {
                 goal, borderlands);
     }
 
-    /** The first rite boss: the Warden's job, a spirit, the altar, and the boss that may still wait there. */
-    private static View b3(Player player, QuestManager quests, Inv inv, String borderlands) {
+    /** The first rite boss: the iron blade if it is still open, the Warden's job, a spirit, the altar, and the boss that may still wait there. */
+    private static View b3(Player player, QuestManager quests, Inv inv, String borderlands, String mine) {
         String goal = LangPack.say(player, "strand.goal.warden", "the Rite Warden in the Borderlands");
         if (callerBossAlive(player)) {
             return view(Stage.B3, ALTAR, LangPack.ui(player, "strand.label.altar", "Powder altar · your boss"),
                     LangPack.ui(player, "strand.status.b3_alive", "Your boss is still at the altar. It heals while you're away."),
                     goal, borderlands);
+        }
+        // Cinder ties the hook as soon as silk, barb and six iron are there, so the iron blade can still be open here.
+        // It comes before the boss: the stone Combat Sword is no match for the altar.
+        if (inv.sword && !remember(player, SEEN_SWORD2, inv.sword2)) {
+            String status = LangPack.ui(player, "strand.status.b3_sword2",
+                    "Next: the Iron Combat Sword before your first boss: your Combat Sword, 32 iron and 16 bones, in the Recipe Book.");
+            if (inv.bones < BONES) {
+                return view(Stage.B3, FIELD, LangPack.ui(player, "strand.label.b3_bones", "Bones {o} · near Vex's gate")
+                        .replace("{o}", inv.bones + "/" + BONES), status, goal, borderlands);
+            }
+            if (inv.ironPlain < IRON_FOR_BLADE) {
+                return view(Stage.B3, ORE, LangPack.ui(player, "strand.label.iron", "Iron {n} · ore hall")
+                        .replace("{n}", inv.ironPlain + "/" + IRON_FOR_BLADE), status, goal, mine);
+            }
+            return craft(Stage.B3, LangPack.ui(player, "strand.label.sword2", "Craft: Iron Combat Sword · Recipe Book"),
+                    status, goal, "combat_sword_2");
         }
         String extra = armourNote(player, inv);
         if (extra.isEmpty() && inv.weakArmour()) {
@@ -1295,6 +1320,7 @@ public final class Strands {
         int iron;
         int ironPlain;
         int coal;
+        int coalBlocks;
         int copper;
         int bones;
         int silk;
@@ -1390,7 +1416,10 @@ public final class Strands {
                             }
                             case IRON_BLOCK -> inv.iron += 9 * n;
                             case COAL -> inv.coal += n;
-                            case COAL_BLOCK -> inv.coal += 9 * n;
+                            case COAL_BLOCK -> {
+                                inv.coal += 9 * n;
+                                inv.coalBlocks += n;
+                            }
                             case COPPER_INGOT -> inv.copper += n;
                             case COPPER_BLOCK -> inv.copper += 9 * n;
                             case BONE -> inv.bones += n;
