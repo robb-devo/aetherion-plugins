@@ -75,7 +75,7 @@ export function Settings() {
         <AppCard />
         {can(me, "settings.manage") && <AlertSettings />}
       </div>
-      <p className="tiny faint" style={{ textAlign: "center", marginTop: 32 }}>Aetherion Helm {me.version}</p>
+      <p className="tiny faint" style={{ textAlign: "center", marginTop: 32 }}>Lullvane Bridge {me.version}</p>
     </div>
   );
 }

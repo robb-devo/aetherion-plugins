@@ -1,19 +1,20 @@
-name: Aetherion Helm
+name: Lullvane Bridge (Helm)
 
-# Builds the staff panel (gateway, both server agents, web app) and the Android app, and publishes everything as
+# Builds the staff panel (gateway, both server agents, web app), the Android app and the Windows app, and publishes everything as
 # the GitHub release "aetherion-helm". deploy-helm.ps1 installs that release on the server.
 on:
   push:
     branches:
       - main
       - claude/aetherion-helm
+      - claude/lullvane-bridge
     paths:
       - AetherionHelm/**
       - .github/workflows/aetherion-helm.yml
   workflow_dispatch:
     inputs:
       panel_url:
-        description: Address the Android app opens
+        description: Address the Android and Windows apps open
         default: https://panel.donnernet.de
 
 concurrency:
@@ -93,7 +94,7 @@ jobs:
             pw=$(openssl rand -hex 16)
             echo "::add-mask::$pw"
             keytool -genkeypair -v -keystore "$ks" -storepass "$pw" -keypass "$pw" -alias helm \
-              -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Aetherion Helm" >/dev/null 2>&1
+              -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Lullvane Bridge" >/dev/null 2>&1
             echo "HELM_SIGNING=provisional" >> "$GITHUB_ENV"
             echo "HELM_KEYSTORE_PASSWORD=$pw" >> "$GITHUB_ENV"
             echo "HELM_KEY_ALIAS=helm" >> "$GITHUB_ENV"
@@ -107,7 +108,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew -q assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../aetherion-helm.apk
+          cp app/build/outputs/apk/release/app-release.apk ../lullvane-bridge.apk
           rm -f "$HELM_KEYSTORE_FILE"
           echo "$HELM_SIGNING" > ../signing.txt
       - uses: actions/upload-artifact@v4
@@ -115,13 +116,35 @@ jobs:
           name: helm-app
           path: |
             AetherionHelm/web/helm-web.zip
-            AetherionHelm/web/aetherion-helm.apk
+            AetherionHelm/web/lullvane-bridge.apk
             AetherionHelm/web/signing.txt
           if-no-files-found: error
           retention-days: 7
 
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: AetherionHelm/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the installer
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bridge-windows
+          path: AetherionHelm/desktop/out/Lullvane-Bridge-Setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
   release:
-    needs: [jars, app]
+    needs: [jars, app, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -145,11 +168,13 @@ jobs:
           fi
           short=$(git rev-parse --short HEAD)
           cat > notes.md <<EOF
-          **Aetherion Helm**, Build $BUILD ($short, Branch \`${GITHUB_REF_NAME}\`)
+          **Lullvane Bridge** (Cockpit und Helm), Build $BUILD ($short, Branch \`${GITHUB_REF_NAME}\`)
 
-          Die Staff-Konsole für das Netzwerk: Live-Status aller Server und des Hetzner-Hosts, Spieler mit Inventar und Enderchest, Konsole, Strafen, Meldungen, Protokoll. Login mit Passwort und Pflicht-2FA.
+          Cockpit (Weg zur Beta, Listen, Befehlssuche) und Staff-Konsole in einer App: Live-Status aller Server und des Hetzner-Hosts, Spieler mit Inventar und Enderchest, Konsole, Strafen, Meldungen, Protokoll. Login mit Passwort und Pflicht-2FA.
 
-          **Android:** \`aetherion-helm.apk\` aufs Handy laden und öffnen (einmal „Installation aus dieser Quelle erlauben“). Die App öffnet ${HELM_URL}; neue Funktionen kommen über den Server, die APK muss dafür nicht neu installiert werden. ${sig}
+          **Windows:** \`Lullvane-Bridge-Setup.exe\` starten, fertig (Windows warnt einmal vor einer unbekannten App: „Weitere Informationen“, dann „Trotzdem ausführen“). Die App öffnet ${HELM_URL}.
+
+          **Android:** \`lullvane-bridge.apk\` aufs Handy laden und öffnen (einmal „Installation aus dieser Quelle erlauben“). Die App öffnet ${HELM_URL}; neue Funktionen kommen über den Server, die APK muss dafür nicht neu installiert werden. ${sig}
 
           **iPhone und PC:** ${HELM_URL} im Browser öffnen. Auf dem iPhone über Teilen → „Zum Home-Bildschirm“ wird daraus eine App.
 
@@ -163,7 +188,7 @@ jobs:
           | install.sh, helm-ctl, aetherion-helm.service | Installer und Steuerung, nutzt deploy-helm.ps1 |
           EOF
           gh release delete aetherion-helm --cleanup-tag -y 2>/dev/null || true
-          gh release create aetherion-helm --target "$GITHUB_SHA" --title "Aetherion Helm · Build $BUILD" \
+          gh release create aetherion-helm --target "$GITHUB_SHA" --title "Lullvane Bridge · Build $BUILD" \
             --notes-file notes.md --latest=false \
             dl/helm-gateway.jar dl/AetherionHelm.jar dl/AetherionHelmProxy.jar dl/helm-web.zip \
-            dl/aetherion-helm.apk dl/install.sh dl/helm-ctl dl/aetherion-helm.service dl/deploy-helm.ps1
+            dl/lullvane-bridge.apk dl/Lullvane-Bridge-Setup.exe dl/install.sh dl/helm-ctl dl/aetherion-helm.service dl/deploy-helm.ps1

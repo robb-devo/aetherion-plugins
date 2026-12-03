@@ -411,6 +411,13 @@ public final class Api {
             ctx.json(await(agent(s).request("entities", Json.obj(), 20000)));
         });
 
+        app.get("/api/cockpit/lists", ctx -> {
+            need(ctx, "team.manage"); // owner only: personal list and friends' feedback
+            String body = h.cockpit.lists();
+            if (body == null) throw new Fail(404, h.cockpit.configured() ? "Die Listen konnten noch nicht geladen werden." : "Die Listen sind auf dem Server noch nicht eingerichtet.");
+            ctx.contentType("application/json; charset=utf-8").result(body);
+        });
+
         app.get("/api/host", ctx -> {
             need(ctx, "host.view");
             ObjectNode o = h.host.detail();

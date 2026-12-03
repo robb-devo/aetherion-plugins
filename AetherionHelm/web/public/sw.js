@@ -1,5 +1,5 @@
-// Aetherion Helm service worker: keeps the app shell available, never caches the API.
-const CACHE = "helm-v1";
+// Lullvane Bridge service worker: keeps the app shell available, never caches the API.
+const CACHE = "helm-v2";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/favicon.svg"])).then(() => self.skipWaiting()));

@@ -23,6 +23,9 @@ public final class Config {
     public String webDir = "/opt/aetherion-helm/web";
     public List<String> ctl = List.of("sudo", "-n", "/opt/aetherion-helm/bin/helm-ctl");
     public String timezone = "Europe/Berlin";
+    public String cockpitRepo = "";   // private repo with the cockpit lists, e.g. "owner/name"
+    public String cockpitPath = "cockpit.json";
+    public String cockpitToken = "";  // read-only token for that repo, only ever in helm.json
     public boolean trustCloudflare = true;
     public boolean secureCookies = true;
     public final List<ServerDef> servers = new ArrayList<>();
@@ -42,6 +45,9 @@ public final class Config {
         c.dataDir = Json.text(n, "dataDir", c.dataDir);
         c.webDir = Json.text(n, "webDir", c.webDir);
         c.timezone = Json.text(n, "timezone", c.timezone);
+        c.cockpitRepo = Json.text(n, "cockpitRepo", c.cockpitRepo);
+        c.cockpitPath = Json.text(n, "cockpitPath", c.cockpitPath);
+        c.cockpitToken = Json.text(n, "cockpitToken", c.cockpitToken);
         if (n.has("trustCloudflare")) c.trustCloudflare = n.get("trustCloudflare").asBoolean();
         if (n.has("secureCookies")) c.secureCookies = n.get("secureCookies").asBoolean();
         if (n.has("ctl") && n.get("ctl").isArray()) {

@@ -1,4 +1,13 @@
-# Aetherion Helm
+# Lullvane Bridge (Helm + Cockpit)
+
+One app for the Lullvane network: the **cockpit** (roadmap "Weg zur Beta", Robb's list, feedback, findings, ideas, and the typo-tolerant command search) on top of the **Helm** staff console. The folder keeps its old name.
+
+- Commands ship with the web app (`web/public/cockpit/commands.json`, public, derived from the code).
+- The lists are private: they live in a separate private GitHub repo (`cockpitRepo` / `cockpitToken` in `helm.json`, set once with `deploy-helm.ps1 -CockpitRepo <owner/name> -CockpitToken <read-only token>`). The gateway serves them to the owner at `/api/cockpit/lists`. Never commit `cockpit.json` here (it is git-ignored).
+- `desktop/` is the Windows app (Electron shell around the panel, NSIS installer); `web/android/` the Android app. Both are built by the workflow.
+- `web/scripts/make-icons.mjs` regenerates all icons from one glyph.
+
+# Helm (staff console)
 
 Staff panel for the network: live state of every server and the host, players with inventory and ender chest,
 console, punishments, reports, chat, audit log. Web app (PWA) plus an Android app; German UI.

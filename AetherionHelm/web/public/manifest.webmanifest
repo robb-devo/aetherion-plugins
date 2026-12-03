@@ -1,7 +1,7 @@
 {
-  "name": "Aetherion Helm",
-  "short_name": "Helm",
-  "description": "Staff console for the Aetherion network",
+  "name": "Lullvane Bridge",
+  "short_name": "Bridge",
+  "description": "Cockpit and staff console for the Lullvane network",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

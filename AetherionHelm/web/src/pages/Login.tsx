@@ -172,7 +172,7 @@ function SignIn() {
       <div className="auth-logo">
         <HelmMark size={34} />
       </div>
-      <h1>Aetherion Helm</h1>
+      <h1>Lullvane Bridge</h1>
       <p className="lead">{t("Sign in with your staff account.")}</p>
       <div className="col" style={{ gap: 12 }} ref={shakeRef}>
         <div className="input-icon">

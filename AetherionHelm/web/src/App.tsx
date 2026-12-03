@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronRight, LayoutGrid, LogOut, Menu as MenuIcon, MessagesSquare, Search, Server, Users } from "lucide-react";
+import { Bell, ChevronRight, Compass, type LucideIcon, LayoutGrid, LogOut, Menu as MenuIcon, Search, Server, Terminal } from "lucide-react";
 import { api } from "./lib/api";
 import { t } from "./lib/i18n";
 import { live, seedEvents } from "./lib/live";
@@ -28,6 +28,7 @@ import { Audit } from "./pages/Audit";
 import { Alerts } from "./pages/Alerts";
 import { Team } from "./pages/Team";
 import { Settings } from "./pages/Settings";
+import { Cockpit, type CockpitTab } from "./pages/Cockpit";
 
 /** Detail pages name themselves here, so the top bar can show "Players › Notch". */
 export const crumb = createStore<{ page: string; label: string } | null>(null);
@@ -79,6 +80,13 @@ function Splash() {
 function Page() {
   const r = useRoute();
   switch (r.page) {
+    case "beta":
+    case "befehle":
+    case "robb":
+    case "feedback":
+    case "befunde":
+    case "ideen":
+      return <Cockpit tab={r.page as CockpitTab} />;
     case "overview":
       return <Overview />;
     case "servers":
@@ -102,7 +110,7 @@ function Page() {
     case "settings":
       return <Settings />;
     default:
-      return <Overview />;
+      return <Cockpit tab="beta" />;
   }
 }
 
@@ -117,7 +125,7 @@ function Shell() {
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
-    document.title = `${navLabel(route.page)} · Aetherion Helm`;
+    document.title = `${navLabel(route.page)} · Lullvane Bridge`;
   }, [route.page, route.parts[0]]);
 
   return (
@@ -150,13 +158,13 @@ function Sidebar() {
   const conn = useStore(live, (s) => s.conn);
   return (
     <aside className="glass sidebar">
-      <a className="brand" href={href("overview")}>
+      <a className="brand" href={href("beta")}>
         <span className="brand-mark">
           <HelmMark />
         </span>
         <div>
-          <div className="brand-name">Aetherion Helm</div>
-          <div className="brand-sub">{t("Staff console")}</div>
+          <div className="brand-name">Lullvane Bridge</div>
+          <div className="brand-sub">Cockpit &amp; Helm</div>
         </div>
       </a>
       <nav className="nav">
@@ -241,11 +249,11 @@ function Topbar({ scrolled }: { scrolled: boolean }) {
   );
 }
 
-const TABS = [
-  { id: "overview", label: t("Overview"), icon: LayoutGrid },
+const TABS: { id: string; label: string; icon: LucideIcon; perm?: string }[] = [
+  { id: "beta", label: "Beta", icon: Compass },
+  { id: "befehle", label: "Befehle", icon: Terminal },
+  { id: "overview", label: t("Live"), icon: LayoutGrid },
   { id: "servers", label: t("Servers"), icon: Server },
-  { id: "players", label: t("Players"), icon: Users, perm: "players.view" },
-  { id: "activity", label: "Chat", icon: MessagesSquare },
 ];
 
 function TabBar() {
