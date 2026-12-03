@@ -373,6 +373,11 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (!running || world == null) {
             NetworkRouter router = router();
             if (!hostedHere() && router != null && router.canTravel()) {
+                // This server cannot see the host's switch: its own lullveins.yml "open" decides who is sent over.
+                if (!player.hasPermission(ADMIN) && !open()) {
+                    LullText.say(player, "§dLullveins §7is still being tuned. Not yet.", "§dLullveins §7wird noch gestimmt. Noch nicht.");
+                    return;
+                }
                 if (!router.travel(player, router.serverFor("main"), RouteBook.Kind.COMMAND, "lullveins",
                         "§d✦ §7The Lullheart pulls you down…", "lullveins")) {
                     LullText.say(player, "§7The way down is stuck. Try again in a moment.", "§7Der Weg nach unten klemmt. Versuch es gleich nochmal.");
@@ -533,7 +538,21 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         String what = args.length < 2 ? "status" : args[1].toLowerCase(Locale.ROOT);
         Player player = sender instanceof Player p ? p : null;
         if (!running) {
-            sender.sendMessage("§dLullveins §7is not hosted on this server (host: " + cfg.getString("host", "auto") + ").");
+            // Not the host: only this server's own switch (who /lullveins sends over) can be changed here.
+            switch (what) {
+                case "open", "close" -> {
+                    cfg.set("open", what.equals("open"));
+                    saveCfg();
+                    sender.sendMessage("§dLullveins §7is hosted elsewhere. This server now sends " + (open() ? "§aeveryone" : "§conly admins") + " §7over.");
+                }
+                case "reload" -> {
+                    reload();
+                    sender.sendMessage("§7lullveins.yml reloaded.");
+                }
+                default -> sender.sendMessage("§dLullveins §7is not hosted on this server (host: " + cfg.getString("host", "auto")
+                        + "). Here only §fopen§7, §fclose §7and §freload §7work; they decide who §f/lullveins §7sends over (now "
+                        + (open() ? "§aeveryone" : "§conly admins") + "§7).");
+            }
             return;
         }
         switch (what) {
