@@ -2293,7 +2293,8 @@ First playable version, compiled but **never run on a server** (cloud sessions c
   Only ores break (MiningBlocks allowlist + seal regen as everywhere): Heaven lapis 48, diamond 80, emerald 140,
   diamond block 160; Hell nether gold 30, quartz 42, debris 250, netherite block 320.
 - **Way in**: `/lullveins` (+ `leave`). `lullveins.yml`: `open: false` = admins only (default, for Robb's look);
-  `open: true` needs Mining 30. No fall damage, slow falling after 12 blocks, keepInventory, no buckets, peaceful.
+  `open: true` needs Mining 30. The switch is per server: on the host it opens the world, on every other server
+  with the Mining jar it decides whether `/lullveins` sends non-admins over (closed = admins only). No fall damage, slow falling after 12 blocks, keepInventory, no buckets, peaceful.
 - **Resonance Run** (`LullRun`): start at Ysolde. Ore drops Sky Voices (Heaven) / Ember Voices (Hell) by tier
   (10/22/50/100%). Six pillars (3 per half) take 4 voices each and beam into the Heart (only the runner sees their
   beams). All six: Ysolde lets the Heart ring (it races, shards fly to the player): 8-12 Lull Splinters, 2500 coins,
