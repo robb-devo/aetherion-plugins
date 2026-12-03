@@ -79,10 +79,13 @@ final class CastIdle {
     private void work(MineRole role, Location at) {
         Location spot = at.clone();
         if (role == MineRole.FORGEMASTER) {
-            // Brann's anvil is the Deep Forge behind his counter: he turns to it to work
-            Location forge = MineWorld.point(isle.plugin(), isle.plugin().getConfig().getString("forge-prop.deep"));
-            if (forge != null && forge.getWorld() == at.getWorld() && forge.distanceSquared(at) < 64) {
-                spot.setYaw((float) Math.toDegrees(Math.atan2(-(forge.getX() - at.getX()), forge.getZ() - at.getZ())));
+            // Brann turns to his anvil to work: the one up top since he moved, the Deep Forge where he still stands below
+            for (String key : new String[] {"forge-prop.forgehand", "forge-prop.deep"}) {
+                Location forge = MineWorld.point(isle.plugin(), isle.plugin().getConfig().getString(key));
+                if (forge != null && forge.getWorld() == at.getWorld() && forge.distanceSquared(at) < 64) {
+                    spot.setYaw((float) Math.toDegrees(Math.atan2(-(forge.getX() - at.getX()), forge.getZ() - at.getZ())));
+                    break;
+                }
             }
         }
         swing(role, spot);

@@ -75,6 +75,8 @@ public final class MineCast implements Listener {
     private final Map<String, Long> barked = new ConcurrentHashMap<>();
     private final Map<UUID, Long> clickCool = new ConcurrentHashMap<>();
     private boolean seeded;
+    /** Brann already moved up to the one forge (see {@link #moveBrannUp()}). */
+    private boolean forgeUp;
     private boolean routed;
     private boolean warnedNoFancy;
     private BukkitTask task;
@@ -119,10 +121,10 @@ public final class MineCast implements Listener {
                         TalkDesk.Topic.of("Who's who?", net.kyori.adventure.text.format.NamedTextColor.AQUA,
                                 "Who runs this rock?",
                                 "§6Otto§f hands out contracts. §6Nan§f at the Hearth feeds you — in ore.",
-                                "§dIlse§f buys specimens up at the Assay Office. §6Brann§f runs the Deep Forge on the pit floor.")
+                                "§dIlse§f buys specimens up at the Assay Office. §6Brann§f runs the forge up here: tools, marks, wares.")
                                 .de("Wer ist wer?", "Wer hat hier das Sagen?",
                                         "§6Otto§f verteilt Aufträge. §6Nan§f am Herd füttert dich — mit Erz.",
-                                        "§dIlse§f kauft Fundstücke oben im Assay Office. §6Brann§f führt die Deep Forge in der Grube."),
+                                        "§dIlse§f kauft Fundstücke oben im Assay Office. §6Brann§f führt die Schmiede hier oben: Werkzeuge, Marken, Waren."),
                         TalkDesk.Topic.of("Anything bite?", net.kyori.adventure.text.format.NamedTextColor.RED,
                                 "What should I watch for?",
                                 "Strain the rock and it caves in. You'll hear it first — move.",
@@ -176,8 +178,58 @@ public final class MineCast implements Listener {
             seeded = true;
             save();
         }
+        moveBrannUp();
+        if (!forgeUp) {
+            // Quests may write the Forgehand's spot a moment after us
+            Bukkit.getScheduler().runTaskLater(isle.plugin(), this::moveBrannUp, 200L);
+        }
         ensureAll();
         task = Bukkit.getScheduler().runTaskTimer(isle.plugin(), this::tick, 40L, 10L);
+    }
+
+    /**
+     * One forge on the isle (Robb 2026-12-03): Brann leaves the pit floor and works at the anvil up top, on the spot
+     * where the Forgehand stood. Once per server. The spot comes from Quests: its hand-over file, or the Forgehand's
+     * row while it is still there. A server that never had a Forgehand keeps Brann where he is.
+     */
+    private void moveBrannUp() {
+        if (forgeUp) {
+            return;
+        }
+        Location site = forgehandSpot();
+        if (site == null || site.getWorld() == null) {
+            return;
+        }
+        forgeUp = true;
+        isle.plugin().getLogger().info("One forge: Brann moves up to the anvil at "
+                + site.getBlockX() + " " + site.getBlockY() + " " + site.getBlockZ() + ".");
+        place(MineRole.FORGEMASTER, site);
+    }
+
+    private static Location forgehandSpot() {
+        File quests = new File(Bukkit.getPluginsFolder(), "AetherionQuests");
+        Location handed = spot(new File(quests, "forge-site.yml"), "site");
+        return handed != null ? handed : spot(new File(quests, "npcs.yml"), "npcs.eldervale_upgrade");
+    }
+
+    private static Location spot(File file, String path) {
+        try {
+            if (!file.isFile()) {
+                return null;
+            }
+            YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+            if (!config.contains(path + ".x")) {
+                return null;
+            }
+            org.bukkit.World world = Bukkit.getWorld(config.getString(path + ".world", "world"));
+            if (world == null) {
+                return null;
+            }
+            return new Location(world, config.getDouble(path + ".x"), config.getDouble(path + ".y"), config.getDouble(path + ".z"),
+                    (float) config.getDouble(path + ".yaw", 0.0d), 0.0f);
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
     }
 
     void shutdown() {
@@ -578,6 +630,7 @@ public final class MineCast implements Listener {
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         seeded = config.getBoolean("seeded", false);
+        forgeUp = config.getBoolean("forge-up", false);
         ConfigurationSection roles = config.getConfigurationSection("roles");
         if (roles == null) {
             return;
@@ -600,6 +653,7 @@ public final class MineCast implements Listener {
     private void save() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("seeded", seeded);
+        config.set("forge-up", forgeUp);
         pending.forEach((role, section) -> {
             if (!placed.containsKey(role)) {
                 config.createSection("roles." + role.id(), section.getValues(false));

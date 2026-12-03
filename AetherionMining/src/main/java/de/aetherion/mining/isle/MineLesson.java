@@ -321,8 +321,8 @@ public final class MineLesson {
         List<String> lines = List.of(
                 t(player, "That's mining here, {player}: read the rock, keep the beat. Power opens the rock — rhythm empties it.",
                         "So geht Bergbau hier, {player}: Fels lesen, Takt halten. Kraft öffnet den Fels — Rhythmus leert ihn."),
-                t(player, "Otto hands out contracts — that's the steady money. Brann's Deep Forge turns ore into marks for keeps. The pad home's by my lamp.",
-                        "Otto vergibt Aufträge — das ist das sichere Geld. Branns Tiefe Schmiede macht aus Erz bleibende Marken. Das Pad nach Hause ist an meiner Lampe."),
+                t(player, "Otto hands out contracts — that's the steady money. Brann at the forge raises your blueprint tool and stamps marks for keeps. The pad home's by my lamp.",
+                        "Otto vergibt Aufträge — das ist das sichere Geld. Brann an der Schmiede hebt dein Bauplan-Werkzeug eine Stufe und schlägt bleibende Marken. Das Pad nach Hause ist an meiner Lampe."),
                 t(player, "Keep this one, whatever Ilse or Otto offer: at Mining twenty the Assayer on Ore Ridge asks for exactly this find.",
                         "Den hier behältst du, egal was Ilse oder Otto bieten: Bei Mining 20 will der Assayer auf dem Ore Ridge genau diesen Fund."),
                 t(player, "Otto Brassbuckle's contracts pay for ore; copper and iron make your next pick. Back on the mainland, the Assayer on Ore Ridge takes Compressed Coal from Mining 8.",
@@ -330,6 +330,8 @@ public final class MineLesson {
         List<TalkAccess.Reply> chips = new ArrayList<>();
         chips.add(new TalkAccess.Reply(t(player, "Otto's contracts", "Ottos Aufträge"), NamedTextColor.GOLD,
                 () -> pointRole(player, MineRole.CLERK), t(player, "Where's Otto?", "Wo ist Otto?")));
+        chips.add(new TalkAccess.Reply(t(player, "Brann's forge", "Branns Schmiede"), NamedTextColor.YELLOW,
+                () -> pointRole(player, MineRole.FORGEMASTER), t(player, "Where's the forge?", "Wo ist die Schmiede?")));
         chips.add(new TalkAccess.Reply(t(player, "Way home?", "Weg nach Hause?"), NamedTextColor.AQUA,
                 () -> pointHome(player), t(player, "How do I get home?", "Wie komm ich heim?")));
         chips.add(new TalkAccess.Reply(t(player, "Bye.", "Tschüss."), NamedTextColor.DARK_GRAY,
@@ -339,6 +341,32 @@ public final class MineLesson {
                 chat(player, line);
             }
             pointRole(player, MineRole.CLERK);
+        }
+        forgeNote(player);
+    }
+
+    /**
+     * Once, for a miner who carries a blueprint tool (Robb 2026-12-03: whoever gets such a tool must be pointed to the
+     * smith who raises it): a small note under the compass that Brann's forge does that.
+     */
+    void forgeNote(Player player) {
+        if (isle.forge().blueprints(player).isEmpty() || !isle.cast().isPlaced(MineRole.FORGEMASTER)) {
+            return;
+        }
+        MineProfiles.Profile profile = isle.profiles().of(player);
+        if (!profile.claimMark("note_forge_tools")) {
+            return;
+        }
+        isle.profiles().markDirty();
+        try {
+            de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.ANVIL,
+                    MineText.legacy(t(player, "§6Brann's forge", "§6Branns Schmiede")), NamedTextColor.GOLD,
+                    List.of(MineText.legacy(t(player, "§7He raises your blueprint tool,", "§7Er hebt dein Bauplan-Werkzeug,")),
+                            MineText.legacy(t(player, "§7Tier I to IV. Boosters stay on it.", "§7Stufe I bis IV. Booster bleiben drauf."))),
+                    240);
+        } catch (LinkageError | RuntimeException older) {
+            chat(player, t(player, "Brann's forge raises your blueprint tool, Tier I to IV.",
+                    "Branns Schmiede hebt dein Bauplan-Werkzeug, Stufe I bis IV."));
         }
     }
 

@@ -120,6 +120,15 @@ public final class MineDistricts {
      */
     static final Set<String> MAJOR_PLACES = Set.of("landing", "north_pit", "great_works", "rootdeep");
 
+    /**
+     * A live config keeps the line it was written with. The Deep Forge's old line named it Brann's forge; he works
+     * up top since the isle has one forge (2026-12-04), so that one line is read as the new one.
+     */
+    private static String blurb(String configured) {
+        return "Brann's forge at the bottom of the North Pit.".equals(configured)
+                ? "The old fires at the bottom of the North Pit. Brann forges up top now." : configured;
+    }
+
     public record District(String id, String name, Kind kind, String blurb, List<Circle> circles,
                            double minY, double maxY, Location anchor, boolean major) {
 
@@ -236,7 +245,7 @@ public final class MineDistricts {
                         key,
                         section.getString("name", id),
                         kind,
-                        section.getString("blurb", ""),
+                        blurb(section.getString("blurb", "")),
                         List.copyOf(circles),
                         section.getDouble("min-y", -64.0d),
                         section.getDouble("max-y", 320.0d),

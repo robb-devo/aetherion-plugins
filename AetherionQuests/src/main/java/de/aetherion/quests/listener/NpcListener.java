@@ -1156,7 +1156,7 @@ public class NpcListener implements Listener {
                             Class.forName("de.aetherion.items.manager.ItemManager"))
                     .invoke(null, player, itemManager);
         } catch (Throwable ignored) {
-            player.sendMessage("§cForge unavailable — talk to Forgehand with tool + Upgrade Stone.");
+            player.sendMessage("§cForge unavailable. Brann on the Mining Isle raises blueprint tools.");
         }
     }
 
@@ -2841,12 +2841,12 @@ public class NpcListener implements Listener {
                                 "Galleries, Deep Works, then the Undercroft. Deeper rock, more Fortune.",
                                 "First time in a band you get a card and some XP. Mind the heat in the Emberseam."
                         }))
-                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.label", "The forges?"),
+                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.label", "The forge?"),
                         net.kyori.adventure.text.format.NamedTextColor.GOLD,
-                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.echo", "Tell me about the forges."),
+                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.echo", "Tell me about the forge."),
                         de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.forge.lines", new String[] {
-                                "§6Brann§f runs the Deep Forge on the North Pit floor. Ore in, Forge Marks out — for keeps.",
-                                "The §6Forgehand§f up here stamps blueprints into tools. Bring an Upgrade Stone."
+                                "§6Brann§f runs the forge up here. One anvil for everything.",
+                                "He raises blueprint tools with an Upgrade Stone, and his Forge Marks stay on you for keeps."
                         }))
                 .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.warn.label", "Anything bite?"),
                         net.kyori.adventure.text.format.NamedTextColor.RED,

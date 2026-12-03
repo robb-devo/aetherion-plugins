@@ -2208,54 +2208,8 @@ public class RecipeRegistry {
             );
         }
 
-        /*
-         * Blueprint Upgrade Stones — steep Eldervale progression (II/III/IV).
-         * Stone II unlocks on Eldervale discover (no fake T1). III/IV chain off prior craft.
-         */
-        {
-            Map<Character, ItemStack> stone2 = new LinkedHashMap<>();
-            stone2.put('I', CompressedResource.RAW_IRON.compacted());
-            stone2.put('D', CompressedResource.DIAMOND.compressed());
-            registerSimple(
-                    "blueprint_upgrade_stone_2",
-                    RecipeCategory.MINING,
-                    customItem.createBlueprintUpgradeStone2(),
-                    Rarity.EPIC,
-                    List.of("III", "IDI", "III"),
-                    stone2,
-                    new HubSpawnUnlockRequirement("eldervale", "Discover Eldervale")
-            );
-        }
-        {
-            Map<Character, ItemStack> stone3 = new LinkedHashMap<>();
-            stone3.put('D', CompressedResource.DIAMOND.compacted());
-            stone3.put('N', new ItemStack(Material.NETHERITE_SCRAP));
-            stone3.put('G', CompressedResource.RAW_GOLD.compacted());
-            registerSimple(
-                    "blueprint_upgrade_stone_3",
-                    RecipeCategory.MINING,
-                    customItem.createBlueprintUpgradeStone3(),
-                    Rarity.LEGENDARY,
-                    List.of("DDD", "GNG", "DDD"),
-                    stone3,
-                    new CraftedPredecessorRequirement("blueprint_upgrade_stone_2")
-            );
-        }
-        {
-            Map<Character, ItemStack> stone4 = new LinkedHashMap<>();
-            stone4.put('D', CompressedResource.DIAMOND.compacted());
-            stone4.put('A', new ItemStack(Material.ANCIENT_DEBRIS));
-            stone4.put('B', new ItemStack(Material.NETHERITE_BLOCK));
-            registerSimple(
-                    "blueprint_upgrade_stone_4",
-                    RecipeCategory.MINING,
-                    customItem.createBlueprintUpgradeStone4(),
-                    Rarity.MYTHIC,
-                    List.of("DDD", "ABA", "DDD"),
-                    stone4,
-                    new CraftedPredecessorRequirement("blueprint_upgrade_stone_3")
-            );
-        }
+        // Upgrade Stones II to IV have no recipe here any more: Brann forges them at the one forge on the Mining Isle
+        // (Mining ForgeWorks#stoneCost). The old recipes asked 131,072 iron for the first stone.
     }
 
 

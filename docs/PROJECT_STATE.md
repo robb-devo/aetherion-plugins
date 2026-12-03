@@ -2471,3 +2471,32 @@ tested in-game.
   kept for an older Items jar). Blueprint tools stay items of their own (Robb 2026-12-03); nothing is built from the
   player's pickaxe.
 - Deploy: Items + Quests on the six MMO backends, together, on Robb's go.
+
+## One forge on the Mining Isle (2026-12-04 night, cloud session, branch `claude/isle-forge`, NOT live)
+
+Robb after the playtest: two forges on the isle are one too many, merge them, and whoever gets a blueprint tool must
+be pointed to the smith. Items + Quests + Mining, compiled, German overlay check green, nothing tested in-game. The
+forge house as a building is not in this round (it needs a look at the isle map first).
+
+- **Brann does all three jobs** (Mining `MineMenus#openForge`, `ForgeWorks`): one menu, three pages. Tools: every
+  blueprint tool in the bag, one click puts it on the anvil with the matching Upgrade Stone (Items ritual, 10 to 30
+  seconds, boosters stay). Marks: the five lines as before. Wares: Upgrade Stones II to IV, flare, canary. Opens on
+  Tools when the miner carries a blueprint tool.
+- **Brann moves up, the Forgehand goes** (Mining `MineCast#moveBrannUp`, Quests `ForgeMerge`): once per server Brann
+  is placed on the Forgehand's saved spot (flag `forge-up` in `mine-cast.yml`). Only after that Quests keeps the spot
+  in `plugins/AetherionQuests/forge-site.yml` (Items finds the anvil by it) and removes the Forgehand's row and body.
+  A server without the isle or with an older Mining jar keeps its Forgehand. The Deep Forge in the pit stays as
+  scenery (props and district), its plate and district line say so.
+- **Upgrade Stones are forged, not crafted** (Items `RecipeRegistry`, Mining `ForgeWorks#stoneCost`): the three
+  Recipe Book recipes are gone (Stone II asked 131,072 iron and 128 diamond; the isle has no diamond ore). New prices,
+  isle ore only: II = 8 Compressed Iron, 4 Compressed Copper, 4 Compressed Redstone, 5,000 coins, no rank. III = 24
+  Compressed Iron, 12 Compressed Gold, 8 Compressed Lapis, one Flawless specimen, 25,000 coins, Journeyman. IV = 2
+  Compacted Iron, 1 Compacted Gold, 16 Compressed Emerald, one Perfect specimen, 100,000 coins, Smith.
+- **Listed values follow** (Items `economy.yml` version 5, `ItemValueService`): the stones list at 16,641 / 76,539 /
+  715,257 instead of 1.28 to 3.18 million (a cheap stone with the old value would print coins at the buyback). A live
+  file gets only these three values patched in, the old file is kept as `economy.yml.v4.bak`.
+- **Pointed to the smith**: Old Wick's closing lines name Brann's forge and offer an arrow to him, a miner with a
+  blueprint tool gets one small note under the compass (`MineLesson#forgeNote`), Maren and Wick's desk speak of one
+  forge. The Vein Siphon's old recipe (built from a Mining Pickaxe) is gone as well (PR #271, same deploy).
+- Open, noted for Robb: several Forge Marks still ask Compressed Diamond although the isle has no diamond ore.
+- Deploy: Items + Quests on the six MMO backends and Mining on mmo-t, mmo-r, mmo-c, mmo-m, together, on Robb's go.
