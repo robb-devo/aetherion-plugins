@@ -170,7 +170,7 @@ function SignIn() {
   return (
     <form className="glass strong auth-card" onSubmit={submit}>
       <div className="auth-logo">
-        <HelmMark size={34} />
+        <HelmMark size={46} />
       </div>
       <h1>Lullvane Bridge</h1>
       <p className="lead">{t("Sign in with your staff account.")}</p>

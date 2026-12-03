@@ -71,7 +71,7 @@ function Splash() {
   return (
     <div className="auth">
       <div className="auth-logo" style={{ animation: "pulse-soft 1.6s ease-in-out infinite" }}>
-        <HelmMark size={34} />
+        <HelmMark size={46} />
       </div>
     </div>
   );
