@@ -45,6 +45,17 @@ def band_of(y):
 
 # target share of each band's ore (blocks), after thinning. Order = ore tier (HarvestRules mining power:
 # coal 8, copper 14, iron 24, redstone 30, gold 42, lapis 48, emerald 140).
+# The isle's ore is cut into five depth layers of equal ore volume (top 20 % of the ore by height ... bottom 20 %),
+# so every tier gets its share wherever the rock actually is (3/4 of the isle's ore lies below y 26).
+# Overall: coal 13, copper 13, iron 26, redstone 15, gold 17, lapis 12, emerald ~3.6 (bottom layer only).
+LAYERS = [
+    {'coal': 45, 'copper': 40, 'iron': 15},
+    {'coal': 15, 'copper': 20, 'iron': 50, 'redstone': 15},
+    {'coal': 5, 'copper': 5, 'iron': 45, 'redstone': 25, 'gold': 20},
+    {'iron': 20, 'redstone': 20, 'gold': 35, 'lapis': 25},
+    {'gold': 30, 'lapis': 35, 'redstone': 17, 'emerald': 18},
+]
+LAYER_NO_EMERALD = {'gold': 36, 'lapis': 44, 'redstone': 20}
 MIX = {
     'surface': {'coal': 55, 'copper': 35, 'iron': 10},
     'galleries': {'iron': 40, 'copper': 25, 'coal': 15, 'redstone': 20},
@@ -443,8 +454,31 @@ def run(args):
 
     rng = random.Random(args.seed)
     plan = {}   # pos -> new block name (or None for 'leave')
+    # diamond / debris outside the rock but underground (in a mine build, by a cave) is mineable and regrows: it is
+    # treated like rock ore. Above y 82 (the town, offices) it stays and is listed.
+    for v in veins:
+        if not v['rock'] and v['kind'] in ('diamond', 'ancient_debris') and max(q[1] for q in v['blocks']) < 82:
+            v['rock'] = True
+            v['was_decor'] = True
     decor = [v for v in veins if not v['rock']]
     rockv = [v for v in veins if v['rock']]
+    layers = [dict(m) for m in LAYERS]
+    if not args.keep_emerald:
+        layers[-1] = dict(LAYER_NO_EMERALD)
+    # depth layers of equal ore volume, by each vein's mean height (top first)
+    for v in rockv:
+        v['my'] = sum(q[1] for q in v['blocks']) / float(len(v['blocks']))
+    by_height = sorted(rockv, key=lambda v: (-v['my'], v['blocks'][0]))
+    all_blocks = sum(len(v['blocks']) for v in rockv)
+    acc = 0
+    layer_y = [[None, None] for _ in layers]
+    for v in by_height:
+        li = min(len(layers) - 1, int(acc * len(layers) / max(1, all_blocks)))
+        v['layer'] = li
+        acc += len(v['blocks'])
+        lo, hi = layer_y[li]
+        layer_y[li] = [v['my'] if lo is None else min(lo, v['my']), v['my'] if hi is None else max(hi, v['my'])]
+    allowed_everywhere = set(k for m in layers for k in m)
 
     def host_of(x, y, z, deep):
         cnt = collections.Counter()
@@ -476,12 +510,12 @@ def run(args):
         return cnt['d'] > cnt['s']
 
     stats = {'removed': collections.Counter(), 'changed': collections.Counter(), 'kept': collections.Counter()}
-    for band in BANDS:
-        bv = [v for v in rockv if v['band'] == band]
+    for li in range(len(layers)):
+        bv = [v for v in rockv if v['layer'] == li]
         total = sum(len(v['blocks']) for v in bv)
         if not total:
             continue
-        allowed = mix[band]
+        allowed = layers[li]
         # thinning: veins whose ore does not belong here go first, then any, until the share is reached
         order = list(bv)
         rng.shuffle(order)
@@ -579,6 +613,19 @@ def run(args):
         ta.update(after[band])
     pr('  total       %6d -> %6d' % (sum(tb.values()), sum(ta.values())))
     pr('  by kind: ' + '  '.join('%s %d->%d' % (k, tb[k], ta[k]) for k in sorted(set(tb) | set(ta))))
+    for li, (lo, hi) in enumerate(layer_y):
+        if lo is None:
+            continue
+        lt = collections.Counter()
+        for v in rockv:
+            if v['layer'] == li:
+                for p in v['blocks']:
+                    n = after_name(p, ores[p])
+                    if n in ORE:
+                        lt[ORE[n][0]] += 1
+        pr('  layer %d  y %5.1f..%5.1f  after: %s' % (li + 1, hi, lo, '  '.join('%s %d' % kv for kv in lt.most_common())))
+    pr('underground diamond/debris outside the rock, reworked too: %d blocks' % sum(
+        len(v['blocks']) for v in rockv if v.get('was_decor')))
     pr('veins: %d in the rock, %d not in the rock (left alone)' % (len(rockv), len(decor)))
     pr('blocks: removed %d, ore changed %d, kept %d' % (
         sum(stats['removed'].values()), sum(stats['changed'].values()), sum(stats['kept'].values())))
