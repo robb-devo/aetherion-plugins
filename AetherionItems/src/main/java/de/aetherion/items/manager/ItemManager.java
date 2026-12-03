@@ -610,6 +610,8 @@ public class ItemManager {
 
         if (oldActual.getTotalBoosters() <= 0 && socketed <= 0
                 && !hoeProgress && !rodProgress && !axeProgress && !gaffProgress) {
+            // Empty sockets still count: a Bonegraft (extra socket) stays on the piece through the upgrade.
+            carryBoneGrafts(result, oldActual.getBoneGrafts());
             return result;
         }
 
@@ -641,6 +643,30 @@ public class ItemManager {
         de.aetherion.items.item.ForagingAxeProgress.copy(previousItem, result);
         de.aetherion.items.item.CatcherGaffProgress.copy(previousItem, result);
         return result;
+    }
+
+    /** The previous piece had no booster socketed, only extra sockets: those go onto the upgraded piece. */
+    private void carryBoneGrafts(ItemStack result, int grafts) {
+        if (grafts <= 0) {
+            return;
+        }
+        ItemStats stats = getItemStats(result);
+        if (stats.getBoneGrafts() >= grafts) {
+            return;
+        }
+        ItemMeta meta = result.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        stats.setBoneGrafts(grafts);
+        saveItemStats(meta, stats);
+        java.util.List<String> lore = meta.hasLore()
+                ? new java.util.ArrayList<>(meta.getLore())
+                : new java.util.ArrayList<>();
+        de.aetherion.items.item.ItemLore.updateDisplayedStats(lore, stats, getProfile(result));
+        meta.setLore(lore);
+        de.aetherion.items.item.ItemPresentation.polish(meta);
+        result.setItemMeta(meta);
     }
 
     private ItemMeta metaOf(ItemStack item) {
