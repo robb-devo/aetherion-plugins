@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Bell, Download, KeyRound, LogOut, Monitor, Moon, Palette as PaletteIcon, Send, ShieldCheck, Smartphone, SlidersHorizontal, Sun, User } from "lucide-react";
+import { Bell, Download, KeyRound, Monitor, Moon, Palette as PaletteIcon, Send, ShieldCheck, Smartphone, SlidersHorizontal, Sun, User } from "lucide-react";
 import { del, post, put, useApi } from "../lib/api";
 import { useStore } from "../lib/store";
-import { can, logout, session } from "../lib/session";
+import { can, session } from "../lib/session";
 import { theme, setTheme, type ThemePref } from "../lib/theme";
 import { ago, maskIp } from "../lib/format";
 import { attempt } from "../lib/toast";
@@ -43,7 +43,6 @@ export function Settings() {
               <div className="small faint">@{me.user.username}{me.user.mcName ? ` · ${me.user.mcName}` : ""}</div>
               <div className="mt-s"><Badge tone="accent">{me.user.roleLabel}</Badge></div>
             </div>
-            <Button variant="tinted" tone="red" icon={<LogOut />} onClick={() => logout()}>{t("Sign out")}</Button>
           </div>
         </Card>
         <Card>
