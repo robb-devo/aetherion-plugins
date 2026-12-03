@@ -231,49 +231,126 @@ final class LullHeart {
         }
     }
 
-    // ── Finale shards ────────────────────────────────────────────────────────────────────────────────────────
+    // ── The finale ───────────────────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Shards break off the Heart and fly to {@code to} (the player on the Kernring). Everyone sees them; they vanish
-     * on arrival. Returns at once; the caller pays out on its own timer.
+     * The Heart flashes (package 2): for half a second its crystal turns to light, a shell of white swells out of it
+     * and is gone, and a flat wave runs out over the Kernring. Display entities only; everyone in the sphere sees it.
      */
-    void shed(Location to, int count) {
+    void flash() {
+        World world = lv.world();
+        if (world == null || core == null || !core.isValid()) {
+            return;
+        }
+        Location at = centre(world);
+        ItemDisplay shell = part(world, at, Material.WHITE_STAINED_GLASS);
+        ItemDisplay wave = part(world, at, Material.WHITE_STAINED_GLASS);
+        core.setItemStack(new ItemStack(Material.SEA_LANTERN));
+        twin.setItemStack(new ItemStack(Material.PEARLESCENT_FROGLIGHT));
+        var scheduler = lv.plugin().getServer().getScheduler();
+        scheduler.runTaskLater(lv.plugin(), () -> {
+            grow(shell, new Vector3f(17f), GEM, 7);
+            grow(wave, new Vector3f(64f, 0.3f, 64f), new Quaternionf(), 16);
+        }, 1L);
+        scheduler.runTaskLater(lv.plugin(), () -> grow(shell, new Vector3f(0.01f), GEM, 5), 9L);
+        scheduler.runTaskLater(lv.plugin(), () -> grow(wave, new Vector3f(70f, 0.01f, 70f), new Quaternionf(), 4), 17L);
+        scheduler.runTaskLater(lv.plugin(), () -> {
+            shell.remove();
+            wave.remove();
+            if (core != null && core.isValid()) {
+                core.setItemStack(new ItemStack(Material.AMETHYST_BLOCK));
+            }
+            if (twin != null && twin.isValid()) {
+                twin.setItemStack(new ItemStack(Material.BUDDING_AMETHYST));
+            }
+        }, 22L);
+    }
+
+    private static void grow(ItemDisplay d, Vector3f scale, Quaternionf rotation, int over) {
+        if (d == null || !d.isValid()) {
+            return;
+        }
+        // The flat wave runs just over the Kernring's floor, not through the eyes of whoever stands on it.
+        float y = scale.y < 1f && scale.x > 1f ? (float) (LullShape.RING_Y + 1.15 - HY) : 0f;
+        d.setInterpolationDelay(0);
+        d.setInterpolationDuration(over);
+        d.setTransformation(new Transformation(new Vector3f(0f, y, 0f), new Quaternionf(rotation), scale, new Quaternionf()));
+    }
+
+    /** The first shard leaves for the player this long after it broke off; the next ones this much later each. */
+    static final int SHED_FIRST = 16;
+    static final int SHED_STEP = 3;
+    /** A shard's flight from the Heart to the player. */
+    static final int SHED_FLIGHT = 22;
+
+    /**
+     * Shards break off the Heart: they burst out of the crystal, hang round it for a moment, and then fly one by one
+     * to {@code to} (wherever the player stands by then). Everyone sees them; each vanishes on arrival and
+     * {@code landed} hears its number (1 = the first). Returns at once; the caller pays out on its own timer.
+     */
+    void shed(Player to, int count, java.util.function.IntConsumer landed) {
         World world = lv.world();
         if (world == null || to == null || !world.equals(to.getWorld())) {
             return;
         }
         Location from = centre(world);
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        var scheduler = lv.plugin().getServer().getScheduler();
+        // They break off on the player's side of the Heart, so the player sees every one of them.
+        Vector3f toward = new Vector3f((float) (to.getX() - from.getX()), 0f, (float) (to.getZ() - from.getZ()));
+        if (toward.lengthSquared() < 0.01f) {
+            toward.set(0f, 0f, -1f);
+        }
+        toward.normalize();
         for (int n = 0; n < count; n++) {
             final int i = n;
-            Vector3f dir = new Vector3f((float) rnd.nextGaussian(), (float) rnd.nextGaussian() * 0.6f, (float) rnd.nextGaussian()).normalize();
-            Location start = from.clone().add(dir.x * 6.5, dir.y * 6.5, dir.z * 6.5);
+            Vector3f dir = new Vector3f((float) rnd.nextGaussian(), (float) rnd.nextGaussian() * 0.7f, (float) rnd.nextGaussian())
+                    .normalize().add(new Vector3f(toward).mul(0.9f)).normalize();
+            Location start = from.clone().add(dir.x * 5.0, dir.y * 5.0, dir.z * 5.0);
+            Location hang = from.clone().add(dir.x * (9.0 + rnd.nextDouble(2.5)), dir.y * 8.0, dir.z * (9.0 + rnd.nextDouble(2.5)));
+            Quaternionf tumble = new Quaternionf().rotateXYZ(rnd.nextFloat() * 6.28f, rnd.nextFloat() * 6.28f, rnd.nextFloat() * 6.28f);
             ItemDisplay shard = world.spawn(start, ItemDisplay.class, d -> {
                 d.setPersistent(false);
                 d.addScoreboardTag(Lullveins.PROP_TAG);
                 d.setItemStack(new ItemStack(i % 3 == 0 ? Material.AMETHYST_CLUSTER : Material.AMETHYST_SHARD));
                 d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-                d.setBillboard(Display.Billboard.CENTER);
                 d.setBrightness(new Display.Brightness(15, 15));
                 d.setGlowing(true);
                 d.setGlowColorOverride(Color.fromRGB(0xC89BFF));
                 d.setViewRange(3.0f);
-                d.setTeleportDuration(28);
-                d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.1f), new Quaternionf()));
+                d.setTeleportDuration(7);
+                d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.4f), new Quaternionf()));
             });
-            int delay = 4 + i * 2;
-            Location land = to.clone().add(rnd.nextDouble(-1.6, 1.6), 0.6 + rnd.nextDouble(0, 1.0), rnd.nextDouble(-1.6, 1.6));
-            lv.plugin().getServer().getScheduler().runTaskLater(lv.plugin(), () -> {
+            // Out of the crystal, growing and tumbling as it goes.
+            scheduler.runTaskLater(lv.plugin(), () -> {
                 if (shard.isValid()) {
-                    shard.teleport(land);
+                    shard.teleport(hang);
+                    shard.setInterpolationDelay(0);
+                    shard.setInterpolationDuration(SHED_FIRST + i * SHED_STEP);
+                    shard.setTransformation(new Transformation(new Vector3f(), tumble, new Vector3f(1.8f), new Quaternionf()));
                 }
-            }, delay);
-            lv.plugin().getServer().getScheduler().runTaskLater(lv.plugin(), () -> {
+            }, 2L);
+            if (i % 4 == 0) {
+                scheduler.runTaskLater(lv.plugin(), () -> world.playSound(start, Sound.BLOCK_AMETHYST_CLUSTER_BREAK,
+                        SoundCategory.PLAYERS, 1.6f, 0.6f + rnd.nextFloat() * 0.3f), 2L);
+            }
+            // Then to the player, one after the other.
+            int leave = SHED_FIRST + i * SHED_STEP;
+            scheduler.runTaskLater(lv.plugin(), () -> {
+                if (shard.isValid() && to.isConnected() && world.equals(to.getWorld())) {
+                    shard.setTeleportDuration(SHED_FLIGHT);
+                    shard.teleport(to.getLocation().add(0, 1.0, 0));
+                    shard.setInterpolationDelay(0);
+                    shard.setInterpolationDuration(SHED_FLIGHT);
+                    shard.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.7f), new Quaternionf()));
+                }
+            }, leave);
+            scheduler.runTaskLater(lv.plugin(), () -> {
                 if (shard.isValid()) {
-                    world.playSound(land, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.PLAYERS, 0.7f, 1.4f + rnd.nextFloat() * 0.4f);
                     shard.remove();
+                    landed.accept(i + 1);
                 }
-            }, delay + 32L);
+            }, leave + SHED_FLIGHT);
         }
     }
 

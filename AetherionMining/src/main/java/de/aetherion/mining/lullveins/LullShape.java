@@ -24,9 +24,10 @@ public final class LullShape {
 
     /**
      * Bumped whenever the generated blocks change, so an existing world is generated anew (1 = 1.0, 2 = the Stollen,
-     * 3 = ore gathered into bigger veins).
+     * 3 = ore gathered into bigger veins, 4 = the look: two hanging cities of houses, rune bands, the Kernring's ribs,
+     * gateways and braced galleries, the wider lift shaft).
      */
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
 
     /** Centre of the sphere and of the Heart. */
     public static final int CX = 0;
@@ -57,6 +58,11 @@ public final class LullShape {
     /** The lift runs on chains at x = 0, z = LIFT_Z (north of the Heart). Stops at both districts and the ring. */
     public static final int LIFT_Z = -22;
     public static final int LIFT_HALF = 1;
+    /**
+     * The shaft is this wide to each side of x = 0 (package 2: two cages side by side, a chain between them and one
+     * outside each), and so are the jetties and the bridge that lead to it.
+     */
+    public static final int LIFT_WIDE = 2;
     /** The rails between the stops and the open shaft: the last bridge row (Kernring) and the first jetty row. */
     public static final int GATE_Z_RING = LIFT_Z + LIFT_HALF + 1;          // -20
     public static final int GATE_Z_DISTRICT = LIFT_Z - LIFT_HALF - 1;      // -24
@@ -145,7 +151,21 @@ public final class LullShape {
         public static final short TABLE = 66;
         public static final short HAY = 67;
         public static final short FLETCH = 68;
-        public static final int COUNT = 69;
+        // The look (package 2). Each hanging city has its own block of house parts, in LullCity's part order.
+        public static final short CITY_H = 69;
+        public static final short CITY_U = CITY_H + LullCity.PARTS;          // 88
+        /** The rune bands round the shell: their frame, their ground and the runes themselves. */
+        public static final short BAND_FRAME = CITY_U + LullCity.PARTS;      // 107
+        public static final short BAND_BACK = 108;
+        public static final short RUNE = 109;
+        /** Braces under the beams of the Stollen (stairs upside down, the full side towards the wall). */
+        public static final short BRACE_N = 110;
+        public static final short BRACE_E = 111;
+        public static final short BRACE_S = 112;
+        public static final short BRACE_W = 113;
+        /** The Stollen's own lamp: cold in Heaven, warm in Hell. */
+        public static final short MINE_LAMP = 114;
+        public static final int COUNT = 115;
 
         private Code() {
         }
@@ -181,7 +201,20 @@ public final class LullShape {
             p[Code.SHELF] = "minecraft:bookshelf";
             p[Code.HAY] = "minecraft:hay_block[axis=y]";
             p[Code.FLETCH] = "minecraft:fletching_table";
+            // Hell's city hangs from Heaven's slab, across the line where the palettes change: the same in both.
+            city(p, Code.CITY_U, "minecraft:smooth_basalt", "minecraft:polished_blackstone_bricks",
+                    "minecraft:orange_stained_glass", "minecraft:shroomlight", "minecraft:stripped_crimson_stem",
+                    "minecraft:crimson_planks", "minecraft:nether_brick_stairs", "minecraft:nether_bricks",
+                    "minecraft:red_nether_brick_stairs", "minecraft:red_nether_bricks", "minecraft:chiseled_polished_blackstone");
         }
+        city(HEAVEN, Code.CITY_H, "minecraft:smooth_quartz", "minecraft:polished_diorite",
+                "minecraft:light_blue_stained_glass", "minecraft:sea_lantern", "minecraft:stripped_birch_log",
+                "minecraft:birch_planks", "minecraft:waxed_oxidized_cut_copper_stairs", "minecraft:waxed_oxidized_cut_copper",
+                "minecraft:purpur_stairs", "minecraft:purpur_block", "minecraft:quartz_bricks");
+        city(HELL, Code.CITY_H, "minecraft:smooth_quartz", "minecraft:polished_diorite",
+                "minecraft:light_blue_stained_glass", "minecraft:sea_lantern", "minecraft:stripped_birch_log",
+                "minecraft:birch_planks", "minecraft:waxed_oxidized_cut_copper_stairs", "minecraft:waxed_oxidized_cut_copper",
+                "minecraft:purpur_stairs", "minecraft:purpur_block", "minecraft:quartz_bricks");
         // The Stollen: birch timber under Heaven, crimson under Hell; each pillar's sector has its own rock.
         HEAVEN[Code.MINE_FLOOR] = "minecraft:birch_planks";
         HEAVEN[Code.MINE_POST] = "minecraft:stripped_birch_log[axis=y]";
@@ -213,6 +246,19 @@ public final class LullShape {
         HELL[Code.ZONE0_GLOW] = "minecraft:shroomlight";
         HELL[Code.ZONE1_GLOW] = "minecraft:verdant_froglight";
         HELL[Code.ZONE2_GLOW] = "minecraft:ochre_froglight";
+        String[] facing = {"north", "east", "south", "west"};
+        for (int i = 0; i < 4; i++) {
+            HEAVEN[Code.BRACE_N + i] = "minecraft:birch_stairs[facing=" + facing[i] + ",half=top]";
+            HELL[Code.BRACE_N + i] = "minecraft:crimson_stairs[facing=" + facing[i] + ",half=top]";
+        }
+        HEAVEN[Code.MINE_LAMP] = "minecraft:soul_lantern[hanging=true]";
+        HELL[Code.MINE_LAMP] = "minecraft:lantern[hanging=true]";
+        HEAVEN[Code.BAND_FRAME] = "minecraft:quartz_bricks";
+        HEAVEN[Code.BAND_BACK] = "minecraft:amethyst_block";
+        HEAVEN[Code.RUNE] = "minecraft:pearlescent_froglight";
+        HELL[Code.BAND_FRAME] = "minecraft:chiseled_polished_blackstone";
+        HELL[Code.BAND_BACK] = "minecraft:polished_blackstone";
+        HELL[Code.RUNE] = "minecraft:shroomlight";
         HEAVEN[Code.SHELL] = "minecraft:calcite";
         HEAVEN[Code.SHELL_VEIN] = "minecraft:amethyst_block";
         HEAVEN[Code.ROCK] = "minecraft:calcite";
@@ -279,6 +325,27 @@ public final class LullShape {
         HELL[Code.CLUSTER] = "minecraft:crimson_fungus";
         HELL[Code.ACCENT] = "minecraft:netherrack";
         HELL[Code.CRATER] = "minecraft:polished_blackstone_bricks";
+    }
+
+    /** Fills one city's block of codes: walls, stone, glass, light, timber, door, the two roofs, the second stone. */
+    private static void city(String[] p, int base, String wall, String stone, String window, String glow, String log,
+                             String door, String roofA, String ridgeA, String roofB, String ridgeB, String wall2) {
+        p[base + LullCity.WALL] = wall;
+        p[base + LullCity.STONE] = stone;
+        p[base + LullCity.WINDOW] = window;
+        p[base + LullCity.GLOW] = glow;
+        p[base + LullCity.POST] = log + "[axis=y]";
+        p[base + LullCity.BEAM_X] = log + "[axis=x]";
+        p[base + LullCity.BEAM_Z] = log + "[axis=z]";
+        p[base + LullCity.DOOR] = door;
+        String[] facing = {"north", "east", "south", "west"};
+        for (int i = 0; i < 4; i++) {
+            p[base + LullCity.ROOF_A + i] = roofA + "[facing=" + facing[i] + ",half=top]";
+            p[base + LullCity.ROOF_B + i] = roofB + "[facing=" + facing[i] + ",half=top]";
+        }
+        p[base + LullCity.ROOF_A + 4] = ridgeA;
+        p[base + LullCity.ROOF_B + 4] = ridgeB;
+        p[base + LullCity.WALL2] = wall2;
     }
 
     /** The palette for cells at world height {@code y}: Heaven above the centre, Hell below. */
@@ -414,9 +481,9 @@ public final class LullShape {
         double dripR;
         /** Crater floor offset under the Heart (Hell). */
         int crater;
-        /** Hanging city building, or null. */
-        City.Building building;
-        int cityLowest;
+        /** The hanging house over this column: Heaven's city (from the dome) and Hell's (from Heaven's slab). */
+        LullCity.House house;
+        LullCity.House under;
         /** Chain from the dome (or Heaven's underside) with a lantern at its end: length, 0 = none. */
         int domeChain;
         int underChain;
@@ -563,8 +630,11 @@ public final class LullShape {
             }
         }
 
-        // Stalactites under Heaven's slab, all over the underside.
-        if (r > HOLE_R + 1.5) {
+        // Hell's city hangs from the underside of Heaven's slab.
+        c.under = LullCity.at(x, z, true);
+
+        // Stalactites under Heaven's slab, all over the underside (none where a house hangs).
+        if (r > HOLE_R + 1.5 && c.under == null) {
             int cell = 9;
             int gx = Math.floorDiv(x, cell);
             int gz = Math.floorDiv(z, cell);
@@ -600,17 +670,14 @@ public final class LullShape {
         }
 
         // The lift: two chains beside the cage path; a jetty from the rim to the cage at each district.
-        c.liftChain = (x == -LIFT_HALF - 1 || x == LIFT_HALF + 1) && z == LIFT_Z;
+        c.liftChain = (Math.abs(x) == LIFT_WIDE + 1 || x == 0) && z == LIFT_Z;
         // The cage runs at z LIFT_Z-1..LIFT_Z+1; the jetty ends right beside it on the rim side.
-        c.jetty = Math.abs(x) <= LIFT_HALF && z <= LIFT_Z - LIFT_HALF - 1 && z >= -(int) HOLE_R - 3;
+        c.jetty = Math.abs(x) <= LIFT_WIDE && z <= LIFT_Z - LIFT_HALF - 1 && z >= -(int) HOLE_R - 3;
 
         // The upside-down city over Heaven.
-        c.building = City.at(x, z);
-        if (c.building != null) {
-            c.cityLowest = c.building.bottom;
-        }
+        c.house = LullCity.at(x, z, false);
         long dc = Noise.hash(x, z, 131);
-        if (c.building == null && (dc & 0x3ff) == 0 && r < 80) {
+        if (c.house == null && (dc & 0x3ff) == 0 && r < 80) {
             c.domeChain = 6 + (int) ((dc >>> 9) & 0x1f);
         }
         return c;
@@ -640,7 +707,7 @@ public final class LullShape {
             return ring;
         }
 
-        if (y >= HEAVEN_BOTTOM - 20 && y < HEAVEN_TOP + 40) {
+        if (y >= HEAVEN_BOTTOM - 34 && y < HEAVEN_TOP + 40) {
             short heaven = district(x, y - HEAVEN_TOP, z, c, true);
             if (heaven != Code.AIR) {
                 return heaven;
@@ -664,15 +731,87 @@ public final class LullShape {
         return Code.AIR;
     }
 
+    /**
+     * The rune bands (package 2; Robb: the glowing sides of the sphere become rune bands): three belts round the
+     * inside of the shell, each a framed strip with a row of runes in light. One on Hell's wall, one on Heaven's dome,
+     * and the widest at the equator, where the upper half of every rune is Heaven's and the lower half Hell's.
+     */
+    private static final int[] BAND_Y = {CY - 28, CY, CY + 69};
+    /** Rows from a band's middle to its frame. */
+    private static final int BAND_HALF = 5;
+    /** One rune every this many blocks along the belt (five for the rune, three between). */
+    private static final int RUNE_PITCH = 8;
+    /** Fourteen runes, seven rows of five bits each (top row first, the high bit on the left). */
+    private static final int[][] RUNES = runes(
+            "#..#.|#.#..|##..#|#..#.|#.#..|##...|#....",
+            "#....|##...|#.#..|#..#.|#...#|#...#|#...#",
+            ".#...|.#...|.##..|.#.#.|.##..|.#...|.#...",
+            "###..|#..#.|#..#.|###..|#.#..|#..#.|#...#",
+            "...#.|..#..|.#...|#....|.#...|..#..|...#.",
+            "#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#",
+            "#...#|#...#|##..#|#.#.#|#..##|#...#|#...#",
+            "..#..|.###.|#.#.#|..#..|..#..|..#..|..#..",
+            "..#..|.#.#.|#...#|.#.#.|..#..|.#.#.|#...#",
+            "#...#|##.##|#.#.#|#...#|#...#|#...#|#...#",
+            "...#.|..#..|.#...|..#..|...#.|..#..|.#...",
+            ".....|..#..|.#.#.|#...#|.#.#.|..#..|.....",
+            "#.#.#|#.#.#|.###.|..#..|..#..|..#..|..#..",
+            "##...|#.#..|#..#.|###..|#..#.|#.#..|##...");
+
+    private static int[][] runes(String... drawn) {
+        int[][] out = new int[drawn.length][7];
+        for (int i = 0; i < drawn.length; i++) {
+            String[] rows = drawn[i].split("\\|");
+            for (int r = 0; r < 7; r++) {
+                int bits = 0;
+                for (int c = 0; c < 5; c++) {
+                    bits = bits << 1 | (rows[r].charAt(c) == '#' ? 1 : 0);
+                }
+                out[i][r] = bits;
+            }
+        }
+        return out;
+    }
+
     private static short shell(int x, int y, int z, double d) {
+        // The rune bands, on the inner face of the shell.
+        if (d < R_IN + 2.0) {
+            for (int band = 0; band < BAND_Y.length; band++) {
+                int o = y - BAND_Y[band];
+                if (Math.abs(o) > BAND_HALF) {
+                    continue;
+                }
+                if (Math.abs(o) == BAND_HALF) {
+                    return Code.BAND_FRAME;
+                }
+                if (Math.abs(o) > 3) {
+                    return Code.BAND_BACK;
+                }
+                // A whole number of runes round the belt, so there is no seam.
+                int up = BAND_Y[band] - CY;
+                double belt = 2.0 * Math.PI * Math.sqrt((double) R_IN * R_IN - (double) up * up);
+                int count = Math.max(1, (int) (belt / RUNE_PITCH));
+                double angle = Math.atan2(z + 0.5 - CZ, x + 0.5 - CX);
+                if (angle < 0) {
+                    angle += 2.0 * Math.PI;
+                }
+                double along = angle / (2.0 * Math.PI) * count * RUNE_PITCH;
+                int col = (int) Math.floor(along);
+                int rune = Math.floorMod(col / RUNE_PITCH, count);
+                int cx = col % RUNE_PITCH;
+                if (cx < 5) {
+                    int[] rows = RUNES[(int) (Noise.hash(rune, band, 181) % RUNES.length)];
+                    if ((rows[3 - o] >> (4 - cx) & 1) != 0) {
+                        return Code.RUNE;
+                    }
+                }
+                return Code.BAND_BACK;
+            }
+        }
         // Glowing veins in the shell: thin bands where a 3D noise crosses zero.
         double v = Noise.n3(x / 17.0, y / 17.0, z / 17.0, 21);
         if (Math.abs(v) < 0.045 && d < R_IN + 2.0) {
             return Code.SHELL_VEIN;
-        }
-        // The equator: one bright band round the whole sphere where Heaven meets Hell.
-        if (Math.abs(y - CY) <= 0 && d < R_IN + 1.0) {
-            return Code.GLOW;
         }
         return Code.SHELL;
     }
@@ -683,6 +822,9 @@ public final class LullShape {
         // Heaven's underside: everything under the slab is open, but stalactites and chains hang into it.
         if (heaven && ly < -SLAB) {
             int below = -SLAB - ly; // 1 = first air row under the slab
+            if (c.under != null) {
+                return LullCity.cell(c.under, x, ly + HEAVEN_TOP, z, Code.CITY_U);
+            }
             if (r >= HOLE_R + 1.5 && c.dripL > 0) {
                 double reach = c.dripL * (1.0 - c.dripDist / c.dripR);
                 if (below <= reach) {
@@ -850,18 +992,68 @@ public final class LullShape {
         return chamber > 0.44;
     }
 
-    /** Kernring, its balconies, and the bridge to the lift. */
+    /** The ribs of the Kernring stand every 30 degrees, between the balconies; the two beside the lift are left out. */
+    private static final double RIB_STEP = 30.0;
+    private static final double RIB_FIRST = 15.0;
+
+    /** True when this column lies on one of the Kernring's ribs (a line one block wide from rim to rim). */
+    private static boolean rib(Column c) {
+        double off = ((c.angle - RIB_FIRST) % RIB_STEP + RIB_STEP) % RIB_STEP;
+        off = Math.min(off, RIB_STEP - off);
+        if (Math.toRadians(off) * c.r >= 0.5) {
+            return false;
+        }
+        return angleDiff(c.angle, 270.0) > 20.0;
+    }
+
+    /** Kernring, its balconies, its ribs (arches over the walk, fins under it), and the bridge to the lift. */
     private static short ring(int x, int y, int z, Column c) {
-        if (y < RING_Y - 3 || y > RING_Y + 1) {
+        if (y < RING_Y - 9 || y > RING_Y + 5) {
             return Code.AIR;
         }
         double r = c.r;
         boolean balcony = balcony(c);
         double out = balcony ? RING_OUT + 7.0 : RING_OUT;
-        boolean bridge = Math.abs(x) <= LIFT_HALF && z >= LIFT_Z + LIFT_HALF + 1 && z < 0 && r >= RING_OUT - 1.0;
+        boolean bridge = Math.abs(x) <= LIFT_WIDE && z >= LIFT_Z + LIFT_HALF + 1 && z < 0 && r >= RING_OUT - 1.0;
         boolean onRing = r >= RING_IN && r <= out;
+        double mid = (RING_IN + out) / 2.0;
+        double half = (out - RING_IN) / 2.0;
+        double t = Math.abs(r - mid) / half;
+        boolean rib = onRing && !balcony && !bridge && rib(c);
+        if (y > RING_Y + 1) {
+            // An arch over the walk: a post on each parapet with a light on top, haunches, a lintel, a lantern.
+            if (!rib) {
+                return Code.AIR;
+            }
+            boolean post = r < RING_IN + 0.9 || r > out - 0.9;
+            if (post) {
+                return y == RING_Y + 5 ? Code.RING_GLOW : Code.RING_PARAPET;
+            }
+            if (y == RING_Y + 5) {
+                return Code.RING_UNDER;
+            }
+            if (y == RING_Y + 4) {
+                if (r < RING_IN + 1.9 || r > out - 1.9) {
+                    return Code.RING_UNDER;
+                }
+                return t < 0.16 ? Code.LANTERN : Code.AIR;
+            }
+            return Code.AIR;
+        }
+        if (y < RING_Y - 3) {
+            // A fin under the walk: deepest under the middle, a light at its tip.
+            if (!rib) {
+                return Code.AIR;
+            }
+            int depth = (int) Math.round(5.0 * (1.0 - t * t));
+            int below = RING_Y - 3 - y;
+            if (below > depth) {
+                return Code.AIR;
+            }
+            return below == depth && t < 0.3 ? Code.RING_GLOW : Code.RING_UNDER;
+        }
         // Side rails along the short bridge to the lift (on a floor block where the ring has none).
-        boolean bridgeSide = Math.abs(x) == LIFT_HALF + 1 && z >= GATE_Z_RING && z <= GATE_Z_RING + 1;
+        boolean bridgeSide = Math.abs(x) == LIFT_WIDE + 1 && z >= GATE_Z_RING && z <= GATE_Z_RING + 1;
         if (bridgeSide && y == RING_Y + 1) {
             return Code.RING_PARAPET;
         }
@@ -892,7 +1084,7 @@ public final class LullShape {
                 // A rail where the bridge meets the open lift shaft: the cage is boarded with the lift signs.
                 return Code.RING_PARAPET;
             }
-            if (bridge || (Math.abs(x) <= LIFT_HALF + 1 && z < 0 && outer && !balcony)) {
+            if (bridge || (Math.abs(x) <= LIFT_WIDE + 1 && z < 0 && outer && !balcony)) {
                 return Code.AIR;
             }
             if (inner) {
@@ -907,12 +1099,9 @@ public final class LullShape {
             return y == RING_Y - 1 ? Code.RING_UNDER : Code.AIR;
         }
         // Underside: thick near the middle of the ring, a keel hanging lower.
-        double mid = (RING_IN + out) / 2.0;
-        double half = (out - RING_IN) / 2.0;
-        double t = Math.abs(r - mid) / half;
         int depth = (int) Math.round(3.0 * (1.0 - t * t));
-        if (y >= RING_Y - depth) {
-            return y == RING_Y - 3 && t < 0.16 ? Code.RING_GLOW : Code.RING_UNDER;
+        if (y >= RING_Y - depth || rib) {
+            return y == RING_Y - 3 && t < 0.16 && !rib ? Code.RING_GLOW : Code.RING_UNDER;
         }
         return Code.AIR;
     }
@@ -959,9 +1148,8 @@ public final class LullShape {
         if (y >= spireTip - 3 && y < spireTip && c.r < 0.8) {
             return y == spireTip - 3 ? Code.LANTERN : Code.CHAIN;
         }
-        City.Building b = c.building;
-        if (b != null) {
-            short s = b.cell(x, y, z, dome);
+        if (c.house != null) {
+            short s = LullCity.cell(c.house, x, y, z, Code.CITY_H);
             if (s != Code.AIR) {
                 return s;
             }
@@ -1111,116 +1299,6 @@ public final class LullShape {
         double pz = Math.sin(a) * PILLAR_R;
         int y = (heaven ? HEAVEN_TOP : HELL_TOP) + 1;
         return new double[]{px, y, pz};
-    }
-
-    /** The upside-down city: a jittered grid of towers hanging from the dome over Heaven. */
-    static final class City {
-        private static final int CELL = 15;
-
-        record Building(int x0, int z0, int x1, int z1, int bottom, int roofSteps, long seed) {
-            short cell(int x, int y, int z, double dome) {
-                if (x < x0 || x > x1 || z < z0 || z > z1) {
-                    return Code.AIR;
-                }
-                if (y > dome + 3) {
-                    return Code.AIR;
-                }
-                boolean edgeX = x == x0 || x == x1;
-                boolean edgeZ = z == z0 || z == z1;
-                if (y >= bottom) {
-                    // Hanging body: walls with window rows; floors every five blocks are trim bands.
-                    int fromBottom = y - bottom;
-                    if (!edgeX && !edgeZ) {
-                        return Code.CITY_GLOW;
-                    }
-                    if (fromBottom % 5 == 0) {
-                        return Code.CITY_TRIM;
-                    }
-                    boolean corner = edgeX && edgeZ;
-                    if (!corner && fromBottom % 5 == 2 && ((edgeX ? z : x) % 2 == 0)) {
-                        return Code.CITY_WINDOW;
-                    }
-                    return Code.CITY_WALL;
-                }
-                // Inverted roof: a pyramid of upside-down stairs pointing down.
-                int k = bottom - 1 - y; // 0 = first row under the body
-                if (k >= roofSteps) {
-                    // Lantern under the tip.
-                    int cx = (x0 + x1) / 2;
-                    int cz = (z0 + z1) / 2;
-                    if (k == roofSteps && x == cx && z == cz) {
-                        return Code.LANTERN;
-                    }
-                    return Code.AIR;
-                }
-                int ix0 = x0 + k;
-                int ix1 = x1 - k;
-                int iz0 = z0 + k;
-                int iz1 = z1 - k;
-                if (x < ix0 || x > ix1 || z < iz0 || z > iz1) {
-                    return Code.AIR;
-                }
-                if (ix0 >= ix1 || iz0 >= iz1) {
-                    return Code.CITY_TRIM;
-                }
-                if (x == ix0) {
-                    return Code.ROOF_W;
-                }
-                if (x == ix1) {
-                    return Code.ROOF_E;
-                }
-                if (z == iz0) {
-                    return Code.ROOF_N;
-                }
-                if (z == iz1) {
-                    return Code.ROOF_S;
-                }
-                return Code.CITY_TRIM;
-            }
-        }
-
-        static Building at(int x, int z) {
-            int gx = Math.floorDiv(x, CELL);
-            int gz = Math.floorDiv(z, CELL);
-            for (int ox = -1; ox <= 1; ox++) {
-                for (int oz = -1; oz <= 1; oz++) {
-                    Building b = building(gx + ox, gz + oz);
-                    if (b != null && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1) {
-                        return b;
-                    }
-                }
-            }
-            return null;
-        }
-
-        private static Building building(int gx, int gz) {
-            long h = Noise.hash(gx, gz, 211);
-            if ((h & 0xff) > 185) {
-                return null;
-            }
-            int half = 2 + (int) ((h >>> 8) % 3);       // 2..4
-            int halfZ = 2 + (int) ((h >>> 12) % 3);
-            int cx = gx * CELL + half + 1 + (int) (((h >>> 16) & 0xff) / 255.0 * (CELL - 2 * half - 2));
-            int cz = gz * CELL + halfZ + 1 + (int) (((h >>> 24) & 0xff) / 255.0 * (CELL - 2 * halfZ - 2));
-            double rc = Math.hypot(cx + 0.5 - CX, cz + 0.5 - CZ);
-            // Keep clear of the spire and of the low dome edge.
-            if (rc < 16.0 || rc > 74.0) {
-                return null;
-            }
-            double far = rc + Math.max(half, halfZ) * 1.42;
-            double domeLow = CY + Math.sqrt(Math.max(0.0, (double) R_IN * R_IN - far * far));
-            int room = (int) Math.floor(domeLow) - (HEAVEN_TOP + 16);
-            if (room < 8) {
-                return null;
-            }
-            int height = 6 + (int) ((h >>> 32) % Math.max(1, Math.min(22, room - 6)));
-            int bottom = (int) Math.floor(domeLow) - height;
-            int roof = Math.min(half, halfZ) + 1;
-            if (bottom - roof < HEAVEN_TOP + 14) {
-                return null;
-            }
-            return new Building(cx - half, cz - halfZ, cx + half, cz + halfZ, bottom, roof, h);
-        }
     }
 
     /** Small deterministic value noise. Values in [-1, 1]. */

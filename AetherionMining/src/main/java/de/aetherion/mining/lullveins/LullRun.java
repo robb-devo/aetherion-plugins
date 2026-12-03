@@ -36,7 +36,9 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -63,7 +65,7 @@ final class LullRun implements Listener {
     private final NamespacedKey tuned;
     private final NamespacedKey runs;
     private final Map<UUID, BossBar> bars = new ConcurrentHashMap<>();
-    private final Map<UUID, BlockDisplay[]> beams = new ConcurrentHashMap<>();
+    private final Map<UUID, Beam[]> beams = new ConcurrentHashMap<>();
     private final Set<UUID> ringing = ConcurrentHashMap.newKeySet();
     private long ticks;
 
@@ -284,90 +286,180 @@ final class LullRun implements Listener {
 
     // ── Beams ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /** Shows the beams of every pillar this player has tuned; {@code grow} is the one that just lit (animated). */
+    /** Rest width of a beam's glass sheath and of the bright core inside it. */
+    private static final float SHEATH = 0.3f;
+    private static final float CORE = 0.13f;
+    /** A beam's breath: this many ticks from one swell to the next, each pillar a little after the one before. */
+    private static final int BREATH = 60;
+    private static final int STAGGER = 10;
+
+    /**
+     * One pillar's beam for one player (package 2, 2026-12-04): a bright core in a sheath of coloured glass, and a
+     * bead of light that runs along it into the Heart. No glow outline anywhere (the client draws that through
+     * rock); the core at full brightness is what keeps the beam strong without it.
+     */
+    private static final class Beam {
+        BlockDisplay sheath;
+        BlockDisplay core;
+        BlockDisplay bead;
+        Quaternionf q;
+        float length;
+        /** Tick this beam was lit: its breath keeps time from here. */
+        long born;
+
+        boolean valid() {
+            return sheath != null && sheath.isValid() && core != null && core.isValid() && bead != null && bead.isValid();
+        }
+
+        void remove() {
+            for (BlockDisplay d : new BlockDisplay[]{sheath, core, bead}) {
+                if (d != null) {
+                    d.remove();
+                }
+            }
+        }
+    }
+
+    /**
+     * Shows the beams of every pillar this player has tuned; {@code grow} is the one that just lit (animated). When
+     * several come up at once (a return to the sphere, the admin fill) they light one after another.
+     */
     void showBeams(Player player, int grow) {
         World world = lv.world();
         if (world == null || !lv.isLull(player.getWorld())) {
             return;
         }
-        BlockDisplay[] mine = beams.computeIfAbsent(player.getUniqueId(), id -> new BlockDisplay[PILLARS]);
+        Beam[] mine = beams.computeIfAbsent(player.getUniqueId(), id -> new Beam[PILLARS]);
         int mask = pillars(player);
+        int order = 0;
         for (int p = 0; p < PILLARS; p++) {
-            if ((mask & (1 << p)) == 0 || (mine[p] != null && mine[p].isValid())) {
+            if ((mask & (1 << p)) == 0 || (mine[p] != null && mine[p].valid())) {
                 continue;
+            }
+            if (mine[p] != null) {
+                mine[p].remove();
+                mine[p] = null;
             }
             Location crystal = LullHeart.pillarCrystal(world, p);
             if (!world.isChunkLoaded(crystal.getBlockX() >> 4, crystal.getBlockZ() >> 4)) {
                 // Never load a chunk for a beam: it comes back once the pillar's chunk is loaded.
                 continue;
             }
-            mine[p] = beam(world, player, p, p == grow);
+            mine[p] = beam(world, player, p, 2 + (p == grow ? 0 : order++ * 8));
         }
     }
 
-    private BlockDisplay beam(World world, Player player, int p, boolean grow) {
+    private Transformation shaft(Quaternionf q, float width, float length) {
+        Vector3f t = q.transform(new Vector3f(-width / 2f, -width / 2f, 0f));
+        return new Transformation(t, q, new Vector3f(width, width, length), new Quaternionf());
+    }
+
+    private Transformation bead(Quaternionf q, float size, float along) {
+        Vector3f t = q.transform(new Vector3f(-size / 2f, -size / 2f, along));
+        return new Transformation(t, q, new Vector3f(size), new Quaternionf());
+    }
+
+    private BlockDisplay beamPart(World world, Player player, Location at, Material material, Transformation start) {
+        BlockDisplay part = world.spawn(at, BlockDisplay.class, d -> {
+            d.setPersistent(false);
+            d.setVisibleByDefault(false);
+            d.addScoreboardTag(Lullveins.PROP_TAG);
+            d.setBlock(material.createBlockData());
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setViewRange(5.0f);
+            d.setShadowRadius(0f);
+            d.setTransformation(start);
+        });
+        player.showEntity(lv.plugin(), part);
+        return part;
+    }
+
+    /** Spawns a beam at no length and lets it shoot into the Heart after {@code delay} ticks. */
+    private Beam beam(World world, Player player, int p, int delay) {
         boolean heaven = p < 3;
         Location from = LullHeart.pillarCrystal(world, p);
         Vector3f dir = new Vector3f((float) (LullHeart.HX - from.getX()), (float) (LullHeart.HY - from.getY()),
                 (float) (LullHeart.HZ - from.getZ()));
-        float length = Math.max(1f, dir.length() - 5.5f);
+        Beam beam = new Beam();
+        beam.length = Math.max(1f, dir.length() - 5.5f);
         dir.normalize();
-        Quaternionf q = new Quaternionf().rotationTo(new Vector3f(0, 0, 1), dir);
-        float w = 0.24f;
-        Vector3f t = q.transform(new Vector3f(-w / 2f, -w / 2f, 0f));
+        beam.q = new Quaternionf().rotationTo(new Vector3f(0, 0, 1), dir);
+        beam.born = ticks + delay;
         Location at = from.clone();
         at.setYaw(0f);
         at.setPitch(0f);
-        BlockDisplay beam = world.spawn(at, BlockDisplay.class, d -> {
-            d.setPersistent(false);
-            d.setVisibleByDefault(false);
-            d.addScoreboardTag(Lullveins.PROP_TAG);
-            d.setBlock((heaven ? Material.LIGHT_BLUE_STAINED_GLASS : Material.ORANGE_STAINED_GLASS).createBlockData());
-            d.setBrightness(new Display.Brightness(15, 15));
-            // No glow outline: the client draws that through rock, and a beam must not be seen through walls
-            // (2026-12-03, Robb). Full brightness keeps it bright where it really is in sight.
-            d.setViewRange(5.0f);
-            d.setShadowRadius(0f);
-            d.setTransformation(new Transformation(t, q, new Vector3f(w, w, grow ? 0.01f : length), new Quaternionf()));
-        });
-        player.showEntity(lv.plugin(), beam);
-        if (grow) {
-            Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
-                if (beam.isValid()) {
-                    beam.setInterpolationDelay(0);
-                    beam.setInterpolationDuration(20);
-                    beam.setTransformation(new Transformation(t, q, new Vector3f(w, w, length), new Quaternionf()));
-                }
-            }, 2L);
-        }
+        beam.sheath = beamPart(world, player, at, heaven ? Material.LIGHT_BLUE_STAINED_GLASS : Material.ORANGE_STAINED_GLASS,
+                shaft(beam.q, SHEATH, 0.01f));
+        beam.core = beamPart(world, player, at, heaven ? Material.SEA_LANTERN : Material.SHROOMLIGHT,
+                shaft(beam.q, CORE, 0.01f));
+        beam.bead = beamPart(world, player, at, heaven ? Material.PEARLESCENT_FROGLIGHT : Material.OCHRE_FROGLIGHT,
+                bead(beam.q, 0.01f, 0f));
+        Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
+            if (!beam.valid()) {
+                return;
+            }
+            for (BlockDisplay d : new BlockDisplay[]{beam.sheath, beam.core}) {
+                d.setInterpolationDelay(0);
+                d.setInterpolationDuration(16);
+            }
+            beam.sheath.setTransformation(shaft(beam.q, SHEATH, beam.length));
+            beam.core.setTransformation(shaft(beam.q, CORE, beam.length));
+            player.playSound(from, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.7f, heaven ? 1.5f : 1.0f);
+        }, Math.max(1, delay));
         return beam;
     }
 
-    /** Swells (or shrinks) this player's beams over {@code ticks}. */
-    private void swell(Player player, float width, int ticks) {
-        BlockDisplay[] mine = beams.get(player.getUniqueId());
-        if (mine == null) {
-            return;
-        }
-        for (BlockDisplay beam : mine) {
-            if (beam == null || !beam.isValid()) {
+    /**
+     * The beams breathe: every few seconds the sheath swells and a bead of light runs down the beam into the Heart,
+     * one pillar after the other. Called every five ticks.
+     */
+    private void breathe(Player player, Beam[] mine) {
+        boolean finale = ringing(player);
+        for (int p = 0; p < PILLARS; p++) {
+            Beam beam = mine[p];
+            if (beam == null || !beam.valid() || ticks < beam.born + 20) {
                 continue;
             }
-            Transformation now = beam.getTransformation();
-            Quaternionf q = new Quaternionf(now.getLeftRotation());
-            Vector3f t = q.transform(new Vector3f(-width / 2f, -width / 2f, 0f));
-            beam.setInterpolationDelay(0);
-            beam.setInterpolationDuration(ticks);
-            beam.setTransformation(new Transformation(t, q, new Vector3f(width, width, now.getScale().z), new Quaternionf()));
+            int period = finale ? 20 : BREATH;
+            long phase = Math.floorMod(ticks - (long) p * (finale ? 5 : STAGGER), period);
+            float rest = finale ? 0.6f : SHEATH;
+            float core = finale ? 0.3f : CORE;
+            if (phase == 0) {
+                // The bead leaves the pillar and the sheath swells.
+                beam.bead.setInterpolationDelay(0);
+                beam.bead.setInterpolationDuration(0);
+                beam.bead.setTransformation(bead(beam.q, finale ? 0.9f : 0.6f, 0f));
+                width(beam.sheath, beam, rest * 1.5f, 10);
+                width(beam.core, beam, core * 1.5f, 10);
+            } else if (phase == 5) {
+                int run = finale ? 12 : 30;
+                beam.bead.setInterpolationDelay(0);
+                beam.bead.setInterpolationDuration(run);
+                beam.bead.setTransformation(bead(beam.q, finale ? 0.7f : 0.45f, beam.length));
+            } else if (phase == 10) {
+                width(beam.sheath, beam, rest, finale ? 8 : 30);
+                width(beam.core, beam, core, finale ? 8 : 30);
+            } else if (phase == (finale ? 15 : 35)) {
+                // In the Heart: the bead is gone until its next run.
+                beam.bead.setInterpolationDelay(0);
+                beam.bead.setInterpolationDuration(3);
+                beam.bead.setTransformation(bead(beam.q, 0.01f, beam.length));
+            }
         }
     }
 
+    private void width(BlockDisplay part, Beam beam, float width, int over) {
+        part.setInterpolationDelay(0);
+        part.setInterpolationDuration(over);
+        part.setTransformation(shaft(beam.q, width, beam.length));
+    }
+
     void clearBeams(Player player) {
-        BlockDisplay[] mine = beams.remove(player.getUniqueId());
+        Beam[] mine = beams.remove(player.getUniqueId());
         if (mine == null) {
             return;
         }
-        for (BlockDisplay beam : mine) {
+        for (Beam beam : mine) {
             if (beam != null) {
                 beam.remove();
             }
@@ -376,14 +468,25 @@ final class LullRun implements Listener {
 
     // ── The finale ───────────────────────────────────────────────────────────────────────────────────────────
 
-    /** Ysolde lets the Heart ring. False when the run isn't complete. */
+    /**
+     * Ysolde lets the Heart ring. False when the run isn't complete.
+     *
+     * <p>The finale (package 2, 2026-12-04; Robb: "wenn man den run beendet, gern etwas heftiger animieren"): the
+     * beams race and the Heart winds up with a rising chime, then it flashes, a wave of light runs out over the
+     * Kernring, and one shard for every splinter of the reward breaks off, hangs in the air and flies to the player,
+     * counted as it lands. After the last one the rest of the reward is shown line by line.
+     */
     boolean ring(Player player) {
         if (!complete(player) || !ringing.add(player.getUniqueId())) {
             return false;
         }
         LullHeart heart = lv.heart();
-        heart.surge(150);
-        swell(player, 0.55f, 30);
+        int min = Math.max(1, lv.cfg().getInt("run.splinters-min", 8));
+        int max = Math.max(min, lv.cfg().getInt("run.splinters-max", 12));
+        int splinters = ThreadLocalRandom.current().nextInt(min, max + 1);
+        int shards = Math.min(splinters, 16);
+        int landing = LullHeart.SHED_FIRST + (shards - 1) * LullHeart.SHED_STEP + LullHeart.SHED_FLIGHT;
+        heart.surge(FLASH_AT + landing + 20);
         World world = player.getWorld();
         Location centre = heart.centre(world);
         player.playSound(centre, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 2.0f, 0.6f);
@@ -396,28 +499,49 @@ final class LullRun implements Listener {
         }
         // isConnected, not isOnline: after a quick relog this Player is a stale copy. A quit cancels the finale and
         // the run, still complete, can be rung again.
-        Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
-            if (!player.isConnected() || !lv.isLull(player.getWorld())) {
-                return;
-            }
-            player.playSound(centre, Sound.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.PLAYERS, 2.0f, 0.5f);
-            player.playSound(player.getLocation(), Sound.ENTITY_ZOMBIE_VILLAGER_CURE, SoundCategory.PLAYERS, 0.5f, 1.8f);
-            heart.shed(player.getLocation(), 14);
-        }, 70L);
+        for (int step = 1; step <= 5; step++) {
+            float pitch = 0.6f + step * 0.2f;
+            later(player, step * 11L, () -> player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE,
+                    SoundCategory.PLAYERS, 1.0f, pitch));
+        }
+        later(player, FLASH_AT, () -> {
+            heart.flash();
+            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.PLAYERS, 1.6f, 0.5f);
+            player.playSound(player.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, 0.35f, 1.7f);
+            player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 0.9f, 1.4f);
+            boolean german = LullText.de(player);
+            heart.shed(player, shards, n -> {
+                if (!player.isConnected()) {
+                    return;
+                }
+                player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.6f,
+                        Math.min(2.0f, 0.9f + n * 0.08f));
+                int shown = n == shards ? splinters : n;
+                ActionBarLane.show(player, LullText.c("§d+" + shown + (german ? " Lullsplitter" : " Lull Splinters")), 40);
+            });
+        });
         Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
             ringing.remove(player.getUniqueId());
             if (player.isConnected()) {
-                payout(player);
+                payout(player, splinters);
             }
-        }, 108L);
+        }, FLASH_AT + landing + 12L);
         return true;
     }
 
-    private void payout(Player player) {
+    /** The Heart flashes this many ticks after Ysolde rings it. */
+    private static final int FLASH_AT = 64;
+
+    private void later(Player player, long delay, Runnable what) {
+        Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
+            if (player.isConnected() && lv.isLull(player.getWorld())) {
+                what.run();
+            }
+        }, delay);
+    }
+
+    private void payout(Player player, int splinters) {
         boolean german = LullText.de(player);
-        int min = Math.max(1, lv.cfg().getInt("run.splinters-min", 8));
-        int max = Math.max(min, lv.cfg().getInt("run.splinters-max", 12));
-        int splinters = ThreadLocalRandom.current().nextInt(min, max + 1);
         give(player, lv.items().splinters(splinters, german));
         // Only what was really paid is announced.
         long coins = Math.max(0, lv.cfg().getLong("run.coins", 2500));
@@ -457,10 +581,37 @@ final class LullRun implements Listener {
         PersistentDataContainer pdc = player.getPersistentDataContainer();
         pdc.set(runs, PersistentDataType.INTEGER, done(player) + 1);
         reset(player);
-        player.showTitle(Title.title(LullText.c(german ? "§d§lDas Herz singt" : "§d§lThe Heart sings"),
-                LullText.c("§d+" + splinters + (german ? " Lullsplitter" : " Lull Splinters") + (moduleLine != null ? " §8· " + moduleLine : "")),
-                Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(3000), Duration.ofMillis(800))));
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.2f);
+        // The reward, one line at a time under the title; the chat keeps the whole of it.
+        List<String> lines = new ArrayList<>();
+        lines.add("§d+" + splinters + (german ? " Lullsplitter" : " Lull Splinters"));
+        if (coins > 0) {
+            lines.add("§6+" + coins + (german ? " Münzen" : " coins"));
+        }
+        if (xp > 0) {
+            lines.add("§b+" + xp + (german ? " Bergbau-EP" : " Mining XP"));
+        }
+        if (moduleLine != null) {
+            lines.add((german ? "§fModul: " : "§fModule: ") + moduleLine);
+        }
+        String title = german ? "§d§lDas Herz singt" : "§d§lThe Heart sings";
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            boolean first = i == 0;
+            boolean last = i == lines.size() - 1;
+            boolean prize = moduleLine != null && last;
+            float pitch = 1.0f + i * 0.2f;
+            Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
+                if (!player.isConnected()) {
+                    return;
+                }
+                player.showTitle(Title.title(LullText.c(title), LullText.c(line),
+                        Title.Times.times(Duration.ofMillis(first ? 200 : 0), Duration.ofMillis(last ? 2400 : 1500),
+                                Duration.ofMillis(last ? 800 : 0))));
+                player.playSound(player.getLocation(), prize ? Sound.UI_TOAST_CHALLENGE_COMPLETE : Sound.BLOCK_NOTE_BLOCK_CHIME,
+                        SoundCategory.PLAYERS, prize ? 0.7f : 0.9f, prize ? 1.2f : pitch);
+            }, i * 24L);
+        }
+        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f, 0.8f);
         player.sendMessage(LullText.c(german
                 ? "§dResonanzlauf geschafft §8· §f+" + splinters + " Lullsplitter" + (coins > 0 ? " §8· §6+" + coins + " Münzen" : "")
                 + (xp > 0 ? " §8· §b+" + xp + " Bergbau-EP" : "") + (moduleLine != null ? " §8· " + moduleLine : "")
@@ -479,6 +630,14 @@ final class LullRun implements Listener {
 
     void tick() {
         ticks++;
+        if (ticks % 5 == 0 && !beams.isEmpty()) {
+            for (Map.Entry<UUID, Beam[]> e : beams.entrySet()) {
+                Player player = Bukkit.getPlayer(e.getKey());
+                if (player != null) {
+                    breathe(player, e.getValue());
+                }
+            }
+        }
         if (ticks % 20 != 0) {
             return;
         }
@@ -553,9 +712,9 @@ final class LullRun implements Listener {
 
     void shutdown() {
         for (UUID id : Set.copyOf(beams.keySet())) {
-            BlockDisplay[] mine = beams.remove(id);
+            Beam[] mine = beams.remove(id);
             if (mine != null) {
-                for (BlockDisplay beam : mine) {
+                for (Beam beam : mine) {
                     if (beam != null) {
                         beam.remove();
                     }

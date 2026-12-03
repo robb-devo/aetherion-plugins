@@ -2543,3 +2543,38 @@ Items + Mining, compiled, German overlay check green, nothing tested in-game.
   world is generated anew on the host's next start** (`rebuild-on-shape-change`), as with shape 2.
 - Not in this package: the drill's own texture. It needs a pack swap and comes with package 2 (look), which changes
   the pack anyway (lift model).
+
+## Lullveins package 2: the look (2026-12-04 night, cloud session, branch `claude/lullveins-look`, NOT live)
+
+Robb after the playtest: the design "noch etwas krasser", the shafts too, a nicer lift, two lifts so two can ride, the
+run's end animated harder, the beams not visible through walls. Plan package 2 of 3. Mining only, compiled, German
+overlay check green, looked at in the offline renderer only, nothing tested in-game.
+
+- **Two hanging cities of real houses** (`LullCity`, new): cottages, houses, towers and halls with walls, a timber
+  storey, gable roofs with eaves, chimneys, windows and a lantern on a chain under the ridge, all upside down and
+  without an interior (backdrop). Heaven's hang from the dome (quartz, birch, copper and purpur roofs), Hell's hang
+  from the underside of Heaven's slab (basalt, blackstone, crimson, nether brick roofs). One lot per 15-block cell; the
+  cubes are gone. Hell's city uses its own block codes (`CITY_U`) that are the same in both palettes, because it hangs
+  across the middle.
+- **Rune bands in the shell** (`LullShape#shell`): three belts (below, equator, high) of framed 5x7 rune glyphs, 14
+  signs, the count per belt fitted so the band closes without a seam. The equator band replaces the single glow row.
+  The organic glow veins stay.
+- **The Kernring has ribs** (`LullShape#ring`): every 30 degrees an arch over the walk (posts on both parapets, lintel,
+  lantern) and a fin under it with a glowing tip. None within 20 degrees of the lift, Kalle and the winch.
+- **Shafts and ways into them** (`LullMines`): each shaft mouth is a gateway (bases, four-high piers, corbels, lintel,
+  keystone, lantern), the trench has lamps, shaft corners are posts with a glow every fourth row, stations and portals
+  have braces where the wall is rock. Heaven's galleries hang soul lanterns, Hell's plain lanterns.
+- **The lift carries two** (`LullLift`): the shaft is one block wider (`LIFT_WIDE`), three chains, and each player gets
+  an own cage on an own side of the middle chain (the freer side; on a tie the side the player stands on). The cage is
+  new: dark oak deck, copper rim and stepped roof, posts, thin rails, a lantern, a yoke with iron shoes on the chains.
+  Built from block displays, so no pack swap. Kalle and the winch moved one block out of the way.
+- **Beams** (`LullRun`): a glass sheath with a bright core and a bead that runs to the Heart, lit one after another,
+  breathing slowly (faster and wider in the finale). No glow outline any more, so nothing shows through walls; the core
+  makes up for the paleness.
+- **The run's end** (`LullRun#ring`, `LullHeart#flash`, `#shed`): rising chimes, the Heart flashes white and throws a
+  flat wave over the ring floor, shards break off on the player's side, tumble, and fly to the player one by one while
+  the action bar counts the splinters; then the reward appears line by line under the title, with a chat summary.
+- **Ore** after the changes: 55,707 blocks (56,312 before), 62% in veins of four or more.
+- `LullShape.VERSION` 4: **the Lullveins world is generated anew on the host's next start.**
+- Not in this package: the drill's own texture (a drawn texture plus a pack swap, a small follow-up).
+- **Open**: walk it and judge the size of the houses from the ring, the light in the galleries and the finale's timing.

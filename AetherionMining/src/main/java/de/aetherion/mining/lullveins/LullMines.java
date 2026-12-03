@@ -145,7 +145,7 @@ final class LullMines {
             Ramp r = RAMPS.get(i);
             // Just in front of the gate, on the side the ramp is entered from.
             double along = r.start - r.dir * 0.6 + 0.5;
-            out[i] = r.alongX ? new double[]{along, 5.35, r.c + 0.5} : new double[]{r.c + 0.5, 5.35, along};
+            out[i] = r.alongX ? new double[]{along, 7.3, r.c + 0.5} : new double[]{r.c + 0.5, 7.3, along};
         }
         return out;
     }
@@ -176,6 +176,10 @@ final class LullMines {
         boolean lantern;
         boolean ladder;
         boolean ladderBack;
+        /** A corner of a ladder shaft: its timber frame. */
+        boolean shaftPost;
+        /** A brace under a station's beam, beside the wall (-1 = none). */
+        short brace = -1;
         /** Rock right beside the walkway (thinner ore there). */
         boolean wall;
         /** Hall: distance from its centre (-1 = not a hall), its zone, its dome. */
@@ -203,9 +207,14 @@ final class LullMines {
         boolean ramp;
         /** How much of the natural hills the ground keeps here (0 = flat round a ramp's top, 1 = untouched). */
         double flat = 1.0;
-        /** The gate over the top of a ramp: its posts and its lintel. */
+        /** The gate over the top of a ramp: its piers, their lit bases, and the lintel row. */
         boolean gatePost;
+        boolean gateBase;
         boolean gateBeam;
+        /** A lamp on the curb, half way down the open trench. */
+        boolean trenchLamp;
+        /** The ramp here runs along x (its gate then spans z). */
+        boolean rampAlongX;
         boolean any;
     }
 
@@ -257,6 +266,15 @@ final class LullMines {
                     if (off == 0 && Math.floorMod(along, 8) == 0) {
                         l.lantern = true;
                     }
+                    // A brace under the beam on both sides, where the wall really is rock.
+                    if (Math.abs(off) == g.half) {
+                        int side = off > 0 ? 1 : -1;
+                        boolean rock = g.alongX ? !open(x, z + side, g.level) : !open(x + side, z, g.level);
+                        if (rock) {
+                            l.brace = g.alongX ? (side > 0 ? LullShape.Code.BRACE_S : LullShape.Code.BRACE_N)
+                                    : (side > 0 ? LullShape.Code.BRACE_E : LullShape.Code.BRACE_W);
+                        }
+                    }
                 }
             } else {
                 l.wall = true;
@@ -273,6 +291,7 @@ final class LullMines {
                 Lvl up = info.lv[s.upper];
                 up.holeFrom = FLOOR[s.lower] + 1;
                 up.ladder = dx == 0 && dz == -1;
+                up.shaftPost = dx != 0 && dz != 0;
                 // A lantern over the opening marks the shaft.
                 if (dx == 0 && dz == 0) {
                     up.lantern = true;
@@ -288,20 +307,24 @@ final class LullMines {
             int along = r.alongX ? x : z;
             int off = (r.alongX ? z : x) - r.c;
             int k = (along - r.start) * r.dir + 1;
-            if (k < 1 || k > r.steps || Math.abs(off) > 2) {
+            if (k < 1 || k > r.steps || Math.abs(off) > 3 || Math.abs(off) == 3 && k != 1) {
                 continue;
             }
             info.any = true;
             info.ramp = true;
             info.step = k;
             info.rampOff = off;
+            info.rampAlongX = r.alongX;
             info.beamCode = r.alongX ? LullShape.Code.MINE_BEAM_Z : LullShape.Code.MINE_BEAM_X;
             if (Math.abs(off) <= 1) {
                 info.stair = stair(r);
+            } else if (Math.abs(off) == 3) {
+                info.gateBase = true;
             } else if (k == 1) {
                 info.gatePost = true;
             } else if (k <= OPEN) {
                 info.curb = true;
+                info.trenchLamp = k == 3;
             } else if (k == OPEN + 1) {
                 info.portalPost = true;
             }
@@ -339,6 +362,31 @@ final class LullMines {
             }
         }
         return info;
+    }
+
+    /** True when a gallery, hall or room of this level is open at (x, z). */
+    private static boolean open(int x, int z, int level) {
+        for (Gallery g : GALLERIES) {
+            if (g.level != level) {
+                continue;
+            }
+            int along = g.alongX ? x : z;
+            int off = (g.alongX ? z : x) - g.c;
+            if (along >= g.a && along <= g.b && Math.abs(off) <= g.half) {
+                return true;
+            }
+        }
+        for (Hall h : HALLS) {
+            if (h.level == level && Math.hypot(x + 0.5 - h.cx, z + 0.5 - h.cz) < h.radius) {
+                return true;
+            }
+        }
+        for (Room r : ROOMS) {
+            if (r.level == level && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** True when (x, z) is within {@code margin} blocks of a ramp's footprint (pools and spikes keep away). */
@@ -433,6 +481,9 @@ final class LullMines {
                 if (info.portalBeam && ly == stairY + HEAD + 1) {
                     return info.beamCode;
                 }
+                if (info.portalBeam && info.rampOff != 0 && ly == stairY + HEAD) {
+                    return corbel(info, false);
+                }
             } else {
                 if (info.portalPost && ly > stairY && ly <= stairY + HEAD) {
                     return LullShape.Code.MINE_POST;
@@ -454,6 +505,10 @@ final class LullMines {
     private static short level(int ly, Lvl l, int floor, double r) {
         // Shaft: open from the lower level up through this floor; the ladder on its north side.
         if (l.holeFrom != Integer.MIN_VALUE && ly >= l.holeFrom && ly <= floor) {
+            if (l.shaftPost) {
+                // The shaft's frame: a timber in each corner with a light let into it every fourth row.
+                return Math.floorMod(ly, 4) == 0 ? LullShape.Code.GLOW : LullShape.Code.MINE_POST;
+            }
             return l.ladder ? LullShape.Code.LADDER_S : LullShape.Code.AIR;
         }
         if (l.ladderBack && ly >= floor - 9 && ly <= floor + HEAD) {
@@ -497,9 +552,22 @@ final class LullMines {
             return LullShape.Code.PAVE_EDGE;
         }
         if (ly == l.top && l.lantern) {
-            return LullShape.Code.LANTERN;
+            return LullShape.Code.MINE_LAMP;
+        }
+        if (ly == l.top && l.brace >= 0) {
+            return l.brace;
         }
         return LullShape.Code.AIR;
+    }
+
+    /**
+     * The corbel beside a gate's pier or a portal's post: a stair upside down, its full side towards the wood or
+     * stone it carries. A gate takes the district's roof stair, a portal the timber's.
+     */
+    private static short corbel(Info info, boolean gate) {
+        boolean plus = info.rampOff > 0;
+        int facing = info.rampAlongX ? (plus ? 2 : 0) : (plus ? 1 : 3);
+        return (short) ((gate ? LullShape.Code.ROOF_N : LullShape.Code.BRACE_N) + facing);
     }
 
     private static short hall(int ly, Lvl l, int floor, double r) {
@@ -544,7 +612,7 @@ final class LullMines {
                 return LullShape.Code.FLETCH;
             }
             if ((x == 3 || x == 9) && (z == 3 || z == 8) && up == l.roomH) {
-                return LullShape.Code.LANTERN;
+                return LullShape.Code.MINE_LAMP;
             }
             return LullShape.Code.AIR;
         }
@@ -567,17 +635,36 @@ final class LullMines {
         if (info.step <= 0) {
             return -1;
         }
-        if (info.gatePost && ly > surf && ly <= surf + 3) {
-            return LullShape.Code.MINE_POST;
+        // The gate (package 2: a real gateway in the district's own stone): two piers on lit bases, corbels, a
+        // lintel with a keystone, and a lantern in the arch.
+        if (info.gateBase) {
+            return ly == surf + 1 ? LullShape.Code.CURB : ly == surf + 2 ? LullShape.Code.SPIKE_TIP : -1;
         }
-        if (info.gateBeam && ly == surf + 4) {
-            return info.beamCode;
+        if (info.gatePost && ly > surf && ly <= surf + 4) {
+            return LullShape.Code.PILLAR;
         }
-        if (info.gateBeam && info.stair >= 0 && info.rampOff == 0 && ly == surf + 3) {
-            return LullShape.Code.LANTERN;
+        if (info.gateBeam) {
+            if (ly == surf + 5) {
+                return LullShape.Code.PAVE_EDGE;
+            }
+            if (info.stair >= 0) {
+                if (info.rampOff == 0) {
+                    if (ly == surf + 6) {
+                        return LullShape.Code.PILLAR_CORE;
+                    }
+                    if (ly == surf + 4) {
+                        return LullShape.Code.LANTERN;
+                    }
+                } else if (ly == surf + 4) {
+                    return corbel(info, true);
+                }
+            }
         }
         if (info.curb && ly == surf + 1) {
             return LullShape.Code.CURB;
+        }
+        if (info.trenchLamp && ly == surf + 2) {
+            return LullShape.Code.SPIKE_TIP;
         }
         int stairY = -info.step;
         if (info.portalPost && ly > stairY && ly <= stairY + HEAD) {
