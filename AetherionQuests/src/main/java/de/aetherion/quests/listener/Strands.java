@@ -45,13 +45,17 @@ import java.util.concurrent.ThreadLocalRandom;
  * from the player's state, like the first horse ({@link MountChain}); it never holds the one quest slot. After Miss
  * Ledger's closing exactly one strand has the soft arrow: the one picked at her desk (default ★ Mining), or none.
  * <p>
- * Strand 1, ★ Mining, in this order: M1 in the Shabby Mine (the Surveyor's stamp, the copper Mining Armour and Survey
- * Token, the Mining Pickaxe 2 with an own core booster in it, 38 iron), then B1 Vex's steel lesson, B2 Cinder's hook,
- * B3 the first rite boss, then M2 the Mining Isle (Old Wick's lesson), M3 the Diamond Mining Pickaxe, M4 the Assayer's
- * coal, M5 his signature quest, M7 Mining 30. Strands 2 to 4 (Farming, Foraging, Fishing) run up to their isle lesson.
- * A stage counts as done when its own condition holds or a later stage of the same strand is done (nobody is sent
- * back), except: the crossing (M2) is never skipped, the boss stages do not skip the stamp (the Mining pad stays shut
- * without it), and the four M1 steps go one by one. Items a stage needs are remembered once seen.
+ * Strand 1, ★ Mining, in this order (Robb 2026-12-03, after the playtest with David: "erst shaft foreman. dann
+ * blueprint bekommen. blueprint herstellen, dann mining island"; being well kitted comes first, combat is the second
+ * chapter): the Shaft Foreman's first shift (M1A), the Mining Pickaxe 2 from his iron (M1P), the copper Mining Armour
+ * and Survey Token (M1B), an own core booster in the pick (M1C), then the ore trolls, their first page and the
+ * Surveyor's stamp, which builds the first blueprint tool and opens the Mining pad (M1T), the Mining Isle with Old
+ * Wick's lesson (M2) and the Diamond Mining Pickaxe (M3). The second chapter is steel: 38 iron (M1D), Vex's lesson
+ * (B1), Cinder's hook (B2), the first rite boss (B3). After it the isle's long road: the Assayer's coal (M4), his
+ * signature quest (M5), Mining 30 (M7). Strands 2 to 4 (Farming, Foraging, Fishing) run up to their isle lesson.
+ * A stage counts as done when its own condition holds or a later stage of the same chapter is done (nobody is sent
+ * back), except: the stamp (M1T) and the crossing (M2) are never skipped, and the three kit steps go one by one and
+ * are not skipped by the stamp. Mining and steel never skip each other. Items a stage needs are remembered once seen.
  * <p>
  * The arrow rule: on a skill isle whose lesson runs, the strand is silent; a held quest keeps the arrow (and lends it
  * to the strand when it has no target of its own, {@code QuestCompass}); otherwise the strand points.
@@ -66,6 +70,7 @@ public final class Strands {
     private static final String ALTAR_WARNED = "strand_altar_warned";
     private static final String BONES_TOLD = "strand_bones_told";
     private static final String FIRST_BOSS_CARD = "strand_first_boss_card";
+    private static final String SEEN_M1P = "strand_seen_m1p";
     private static final String SEEN_M1B = "strand_seen_m1b";
     private static final String SEEN_M1C = "strand_seen_m1c";
     private static final String SEEN_M1D = "strand_seen_m1d";
@@ -79,6 +84,8 @@ public final class Strands {
     static final String ANYWHERE = QuestHint.SPOT_PREFIX + "anywhere";
     private static final String RECIPES = QuestHint.SPOT_PREFIX + "recipe_book";
     private static final String ORE = QuestHint.SPOT_PREFIX + MineWay.ORE;
+    /** The ore troll that crawled out for this player (QuestHint resolves it to where the troll is). */
+    public static final String TROLL = QuestHint.SPOT_PREFIX + "ore_troll";
     private static final String FIELD = QuestHint.SPOT_PREFIX + "steel_field";
     private static final String ALTAR = QuestHint.SPOT_PREFIX + "altar";
     private static final String OTTO = QuestHint.SPOT_PREFIX + "mine_isle_otto";
@@ -95,7 +102,7 @@ public final class Strands {
 
     /** Arrows each strand takes over on its way (Vex's pin on Cinder, the Warden's, the pad pins, ...). */
     private static final Set<String> COMMON = Set.of("ledger", RECIPES, ANYWHERE);
-    private static final Set<String> OWNED_MINE = Set.of("surveyor", "foreman", ORE, MINE_PAD, "vex", "ash_scout",
+    private static final Set<String> OWNED_MINE = Set.of("surveyor", "foreman", ORE, TROLL, MINE_PAD, "vex", "ash_scout",
             "rite_keeper", FIELD, ALTAR, OTTO, "ore_ledger", "booster_tutor", "craftsman");
     private static final Set<String> OWNED_FARM = Set.of("farmer", "farm_isle_guide", FARM_PAD);
     private static final Set<String> OWNED_FORAGE = Set.of("lumberjack", "forage_pad_guide", FORAGE_PAD);
@@ -242,14 +249,43 @@ public final class Strands {
     }
 
     /**
-     * Strand 1 before its first boss (B3). The Surveyor's first stamp then sends the player to the ore hall instead
-     * of straight onto the Mining Isle (called by reflection from Items SurveyorGui).
+     * Always false since 2026-12-03: the Surveyor's first stamp opens the Mining Isle straight away, steel comes
+     * after it. Kept for an older Items jar, whose SurveyorGui still asks by reflection.
      */
     public static boolean mineBeforeBoss(Player player) {
+        return false;
+    }
+
+    /**
+     * Ore trolls crawl out for this player (asked by Items {@code OreTrollListener}, by reflection). On the Mining
+     * road they wait until the player is kitted: the Foreman's shift, the Mining Pickaxe 2, the copper set and a
+     * booster in the pick are behind them (Robb 2026-12-03: full gear and a few boosters first, then the trolls).
+     * Not before Miss Ledger's closing. Off the Mining road the old rule holds: from the Foreman's first shift on.
+     */
+    public static boolean trollsReady(Player player) {
         AetherionQuests plugin = AetherionQuests.getInstance();
         QuestManager quests = plugin == null ? null : plugin.getQuestManager();
-        return player != null && quests != null && active(player, quests) && pick(player) == Pick.MINE
-                && !riteBossKilled(player);
+        if (player == null || quests == null) {
+            return false;
+        }
+        try {
+            if (!enabled() || (active(player, quests) && pick(player) != Pick.MINE)) {
+                Quest shift = quests.getQuest("first_shift");
+                QuestState state = shift == null ? null : quests.getQuestState(player, shift);
+                return state == QuestState.ACTIVE || state == QuestState.READY || state == QuestState.COMPLETED;
+            }
+            if (!active(player, quests)) {
+                return false;
+            }
+            Stage stage = currentMine(player, quests, Inv.of(player));
+            return stage == null || !beforeTrolls(stage);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private static boolean beforeTrolls(Stage stage) {
+        return stage == Stage.M1A || kit(stage);
     }
 
     /** Layer 1: the player stands on a skill isle whose lesson has not reported back; the isle leads there. */
@@ -339,7 +375,7 @@ public final class Strands {
 
     // ------------------------------------------------------------------ strand 1: ★ Mining
 
-    private enum Stage { M1A, M1B, M1C, M1D, B1, B2, B3, M2, M3, M4, M5, M7 }
+    private enum Stage { M1A, M1P, M1B, M1C, M1T, M2, M3, M1D, B1, B2, B3, M4, M5, M7 }
 
     private static Stage currentMine(Player player, QuestManager quests, Inv inv) {
         Stage[] all = Stage.values();
@@ -370,34 +406,54 @@ public final class Strands {
     }
 
     private static boolean overtakes(Stage later, Stage earlier) {
-        if (earlier == Stage.M2) {
+        if (earlier == Stage.M2 || earlier == Stage.M1T) {
             return false;
         }
-        boolean boss = later == Stage.B1 || later == Stage.B2 || later == Stage.B3;
-        if (earlier == Stage.M1A && boss) {
+        if (steel(later) != steel(earlier)) {
+            // the second chapter and the mining road never skip each other
             return false;
         }
-        boolean m1 = earlier == Stage.M1B || earlier == Stage.M1C || earlier == Stage.M1D;
-        boolean m1Later = later == Stage.M1B || later == Stage.M1C || later == Stage.M1D;
-        return !(m1 && m1Later);
+        return !(kit(earlier) && (kit(later) || later == Stage.M1T));
+    }
+
+    /** The kit steps before the trolls: pick, armour, booster. */
+    private static boolean kit(Stage stage) {
+        return stage == Stage.M1P || stage == Stage.M1B || stage == Stage.M1C;
+    }
+
+    /** The second chapter: the iron for hook and blade, Vex, Cinder, the first boss. */
+    private static boolean steel(Stage stage) {
+        return stage == Stage.M1D || stage == Stage.B1 || stage == Stage.B2 || stage == Stage.B3;
     }
 
     private static boolean achieved(Player player, QuestManager quests, Inv inv, Stage stage) {
         return switch (stage) {
-            case M1A -> SkillRoads.mineOpen(player);
+            case M1A -> QuestStoryGate.questCompleted(player, quests, "first_shift");
+            case M1P -> pick2Seen(player, quests, inv);
             case M1B -> remember(player, SEEN_M1B, inv.armourPieces >= 4 && inv.charm);
             case M1C -> remember(player, SEEN_M1C, inv.pick2 && inv.coreBoosted);
+            case M1T -> SkillRoads.mineOpen(player);
+            case M2 -> SkillRoads.done(player, SkillRoads.Road.MINE) || knowsMineIsle(player);
+            case M3 -> remember(player, SEEN_M3, inv.pick3);
             case M1D -> remember(player, SEEN_M1D, inv.iron >= ironNeed(player, inv));
             case B1 -> QuestStoryGate.questCompleted(player, quests, "lesson_steel") && swordSeen(player, inv);
             case B2 -> MountChain.flag(player, HookChain.DONE) || remember(player, SEEN_HOOK, inv.hook);
             case B3 -> riteBossKilled(player);
-            case M2 -> SkillRoads.done(player, SkillRoads.Road.MINE) || knowsMineIsle(player);
-            case M3 -> remember(player, SEEN_M3, inv.pick3);
             case M4 -> QuestStoryGate.questCompleted(player, quests, "coal_audit") && quests.getQuest("coal_audit") != null;
             case M5 -> QuestStoryGate.questCompleted(player, quests, "signature_crystal")
                     && quests.getQuest("signature_crystal") != null;
             case M7 -> miningLevel(player) >= 30;
         };
+    }
+
+    /** The Mining Pickaxe 2 (or better) was seen; the first time Temper's old pay for it goes out, once. */
+    private static boolean pick2Seen(Player player, QuestManager quests, Inv inv) {
+        boolean before = flag(player, SEEN_M1P);
+        boolean now = remember(player, SEEN_M1P, inv.pick2);
+        if (now && !before) {
+            MountChain.pickMade(player, quests);
+        }
+        return now;
     }
 
     private static boolean remember(Player player, String key, boolean now) {
@@ -480,24 +536,21 @@ public final class Strands {
         String mine = LangPack.ui(player, "strand.place.mine", "Shabby Mine");
         String borderlands = LangPack.ui(player, "strand.place.borderlands", "Borderlands");
         return switch (stage) {
-            case M1A -> {
-                boolean page = hasPage(player);
-                if (!page && !QuestStoryGate.questCompleted(player, quests, "first_shift")) {
-                    yield view(stage, "foreman", LangPack.ui(player, "hint_label.foreman_shift", "Shaft Foreman · first shift"),
-                            LangPack.ui(player, "strand.status.m1a_foreman",
-                                    "Next: the Shaft Foreman in the Shabby Mine. His first shift pays iron, and from then on ore trolls carry blueprint pages."),
-                            LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), mine);
+            case M1A -> view(stage, "foreman", LangPack.ui(player, "hint_label.foreman_shift", "Shaft Foreman · first shift"),
+                    LangPack.ui(player, "strand.status.m1a_shift",
+                            "Next: the Shaft Foreman in the Shabby Mine. His first shift pays 32 iron, the iron for your Mining Pickaxe 2."),
+                    LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), mine);
+            case M1P -> {
+                String status = LangPack.ui(player, "strand.status.m1c_pick",
+                        "Next: the Mining Pickaxe 2, your pick with 32 iron and 32 coal, in the Recipe Book. Your own booster goes into it after.");
+                if (inv.iron >= 32 && inv.coal >= 32) {
+                    yield craft(stage, LangPack.ui(player, "hint_label.craft_pick2", "Craft: Mining Pickaxe 2 · Recipe Book"),
+                            status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), "mining_pickaxe_2");
                 }
-                if (page) {
-                    yield view(stage, "surveyor", LangPack.ui(player, "strand.label.surveyor", "Surveyor · stamp your page"),
-                            LangPack.ui(player, "strand.status.m1a_page",
-                                    "Next: the Surveyor, deeper in the Shabby Mine. His stamp opens the Mining Isle, and the iron down there makes your grappling hook."),
-                            LangPack.say(player, "strand.goal.surveyor", "the Surveyor, deeper in the Shabby Mine"), mine);
-                }
-                yield view(stage, ORE, LangPack.ui(player, "strand.label.trolls", "Ore trolls · Shabby Mine"),
-                        LangPack.ui(player, "strand.status.m1a_trolls",
-                                "Next: ore trolls in the Shabby Mine. Their pages go to the Surveyor, and his stamp opens the Mining Isle."),
-                        LangPack.say(player, "strand.goal.trolls", "the ore trolls in the Shabby Mine"), mine);
+                yield view(stage, ORE, LangPack.ui(player, "strand.label.m1c_pick", "Iron {i}/32 · Coal {c}/32 · ore hall")
+                                .replace("{i}", Integer.toString(Math.min(32, inv.iron)))
+                                .replace("{c}", Integer.toString(Math.min(32, inv.coal))),
+                        status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
             }
             case M1B -> {
                 String status = LangPack.ui(player, "strand.status.m1b",
@@ -549,6 +602,25 @@ public final class Strands {
                                 .replace("{c}", Integer.toString(Math.min(81, inv.coal))),
                         status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
             }
+            case M1T -> {
+                String goal = LangPack.say(player, "strand.goal.trolls", "the ore trolls in the Shabby Mine");
+                if (hasPage(player)) {
+                    yield view(stage, "surveyor", LangPack.ui(player, "strand.label.surveyor", "Surveyor · stamp your page"),
+                            LangPack.ui(player, "strand.status.m1t_page",
+                                    "Next: the Surveyor, deeper in the Shabby Mine. He stamps your page into a tool of its own, and that opens the Mining Isle."),
+                            LangPack.say(player, "strand.goal.surveyor", "the Surveyor, deeper in the Shabby Mine"), mine);
+                }
+                if (trollOut(player)) {
+                    yield view(stage, TROLL, LangPack.ui(player, "strand.label.troll", "Ore Troll · strike it"),
+                            LangPack.ui(player, "strand.status.m1t_troll",
+                                    "An ore troll is out. Strike it with your pickaxe: it carries a blueprint page."),
+                            goal, mine);
+                }
+                yield view(stage, ORE, LangPack.ui(player, "strand.label.trolls", "Ore trolls · Shabby Mine"),
+                        LangPack.ui(player, "strand.status.m1t_trolls",
+                                "Next: keep mining in the Shabby Mine. Ore trolls crawl out of the veins now, and the first one carries a blueprint page for the Surveyor."),
+                        goal, mine);
+            }
             case M1D -> {
                 int need = ironNeed(player, inv);
                 String n = Math.min(need, inv.iron) + "/" + need;
@@ -556,8 +628,8 @@ public final class Strands {
                 String status = inHall
                         ? LangPack.ui(player, "strand.status.m1d_hall", "Iron for hook and blade: {n}, here in the ore hall.")
                         .replace("{n}", n)
-                        : LangPack.ui(player, "strand.status.m1d",
-                        "Next: 38 iron in the ore hall, for Cinder's hook and your iron blade. Then Sergeant Vex, and after your first boss the Mining Isle.");
+                        : LangPack.ui(player, "strand.status.m1d_steel",
+                        "Next, the second chapter: steel. 38 iron for Cinder's hook and your iron blade, then Sergeant Vex at the Borderlands gate.");
                 yield view(stage, ORE, LangPack.ui(player, "strand.label.iron", "Iron {n} · ore hall").replace("{n}", n), status,
                         LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
             }
@@ -781,6 +853,17 @@ public final class Strands {
         Location hall = QuestHint.spotLocation(MineWay.ORE);
         return hall != null && hall.getWorld() != null && hall.getWorld().equals(player.getWorld())
                 && hall.distanceSquared(player.getLocation()) < 40.0 * 40.0;
+    }
+
+    /** A living ore troll crawled out for this player (Items {@code OreTrollListener}). */
+    private static boolean trollOut(Player player) {
+        try {
+            AetherionItems items = AetherionItems.getInstance();
+            return items != null && items.getOreTrollListener() != null
+                    && items.getOreTrollListener().trollOf(player) != null;
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
     }
 
     private static boolean hasPage(Player player) {

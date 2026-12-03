@@ -157,7 +157,7 @@ public final class OreTrollListener implements Listener {
     }
 
     /**
-     * Trolls crawl once the player is kitted (Robb 2026-12-03: "komplettes Gear, ein paar Booster, DANN die Trolle"):
+     * Trolls crawl once the player is kitted (Robb 2026-12-03: full gear and a few boosters first, then the trolls):
      * Quests decides ({@code Strands#trollsReady}: on the Mining road the pick carries its first booster). Players the
      * Surveyor already sent hunting stay open too.
      */
