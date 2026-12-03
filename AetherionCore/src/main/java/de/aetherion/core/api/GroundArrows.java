@@ -1,5 +1,6 @@
 package de.aetherion.core.api;
 
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -31,9 +32,23 @@ import java.util.UUID;
 public final class GroundArrows {
 
     public static final String TAG = "ae_trail_chevron";
+    /**
+     * The network's one colour for "this way / this thing" (2026-12-03, Robb: "gelbe markierungen sind doch so absolut
+     * übersehbar ... gelb auf hellbraunem hintergrund (werkbank textur) is halt einfach kacke"): a strong magenta. It
+     * stands out on grass, wood, sand, stone and against the sky alike; yellow vanished on planks, paths and sand.
+     * The ground arrows, the tutorial's arrow in the air, its rings and its outlines all use it.
+     */
+    public static final Material MARK_BLOCK = Material.MAGENTA_CONCRETE;
+    /** {@link #MARK_BLOCK} as a colour: glow outlines and drawn rings. */
+    public static final Color MARK_COLOR = Color.fromRGB(0xFF3DDC);
     private static final int COUNT = 8;
     private static final double GAP = 1.8;
-    private static final double LEAD = 1.4;
+    /**
+     * How far past an arrow's middle the player is when it goes. 2026-12-03 (Robb: "die sollen erst weggehen, wenn man
+     * quasi auf denen steht. aktuell verschwinden die so 3 blöcke vor einem"): it was 1.4 blocks AHEAD of the player;
+     * now an arrow stays until the player stands on it.
+     */
+    private static final double LEAD = -0.25;
     private static final double END_MARGIN = 1.6;
     private static final float ARM_W = 0.09f;
     private static final float ARM_H = 0.02f;
@@ -42,7 +57,7 @@ public final class GroundArrows {
     private static final float TIP_Z = (float) (ARM_L * Math.cos(Math.toRadians(40.0)) * 0.5);
     private static final float PULSE_SCALE = 1.3f;
     private static final int PULSE_TICKS = 6;
-    private static final BlockData PAINT = Material.YELLOW_CONCRETE.createBlockData();
+    private static final BlockData PAINT = MARK_BLOCK.createBlockData();
     /** over the ground under the arrow's outline (a little more than its thickness, so no face meets the ground) */
     private static final double LIFT = 0.035;
     /** the most an arrow bridges: half a block (a slab, a path's edge); more and it would hang in the air */

@@ -206,6 +206,7 @@ public final class Isle {
         scenes.shutdown();
         director.shutdown();
         SkyArrow.clearAll();
+        Outline.clearAll();
         if (notes != null) {
             notes.uninstall();
             notes = null;
