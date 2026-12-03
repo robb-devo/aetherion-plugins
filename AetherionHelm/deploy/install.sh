@@ -3,10 +3,9 @@
 # deploy-helm.ps1 uploads (release files + this script). Safe to run again: it updates in place and keeps
 # helm.json, the database, accounts and the agent token.
 #
-#   bash install.sh [--host panel.donnernet.de] [--cf-token-file FILE] [--tunnel] [--cockpit-repo OWNER/NAME --cockpit-token-file FILE]
+#   bash install.sh [--host panel.donnernet.de] [--cf-token-file FILE] [--tunnel]
 #
 #   --cf-token-file  token of a tunnel created in the Cloudflare dashboard (service points at http://127.0.0.1:8787)
-#   --cockpit-*      private repo with the cockpit lists and a read-only token for it; both go into helm.json only
 #   --tunnel         set the tunnel up from here instead: prints a Cloudflare login link, then creates the tunnel
 #                    and the DNS record for --host. Only the panel subdomain is touched, nothing else on the domain.
 #
@@ -19,8 +18,6 @@ OPS=/root/aetherion-ops
 APP=/opt/aetherion-helm
 HOST=panel.donnernet.de
 CF_TOKEN_FILE=""
-COCKPIT_REPO=""
-COCKPIT_TOKEN_FILE=""
 TUNNEL=0
 IDS=(proxy hub mmor mmod mmoc mmoi mmom)
 
@@ -29,8 +26,6 @@ while [[ $# -gt 0 ]]; do
     --host) HOST="$2"; shift 2 ;;
     --cf-token-file) CF_TOKEN_FILE="$2"; shift 2 ;;
     --tunnel) TUNNEL=1; shift ;;
-    --cockpit-repo) COCKPIT_REPO="$2"; shift 2 ;;
-    --cockpit-token-file) COCKPIT_TOKEN_FILE="$2"; shift 2 ;;
     *) echo "unbekannte Option: $1"; exit 2 ;;
   esac
 done
@@ -133,22 +128,14 @@ with open(tmp, "w") as f:
     json.dump(cfg, f, indent=2, ensure_ascii=False)
 os.replace(tmp, path)
 PY
-if [[ -n $COCKPIT_REPO && -f $COCKPIT_TOKEN_FILE ]]; then
-  python3 - "$APP/helm.json" "$COCKPIT_REPO" "$COCKPIT_TOKEN_FILE" <<'PY'
-import json, os, sys
-path, repo, tokfile = sys.argv[1:4]
-cfg = json.load(open(path))
-cfg["cockpitRepo"] = repo
-cfg["cockpitToken"] = open(tokfile).read().strip()
-cfg.setdefault("cockpitPath", "cockpit.json")
-tmp = path + ".tmp"
-with open(tmp, "w") as f:
-    json.dump(cfg, f, indent=2, ensure_ascii=False)
-os.replace(tmp, path)
-PY
-  shred -u "$COCKPIT_TOKEN_FILE" 2>/dev/null || rm -f "$COCKPIT_TOKEN_FILE"
-  echo "Cockpit-Listen: $COCKPIT_REPO"
+# Key pair for the sealed cockpit lists: the private key never leaves this server, the public key is printed for the repo.
+if [[ ! -f $APP/data/cockpit-key.pem ]]; then
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$APP/data/cockpit-key.pem" 2>/dev/null
+  chown helm:helm "$APP/data/cockpit-key.pem"; chmod 600 "$APP/data/cockpit-key.pem"
+  echo "Cockpit: neuer Schlüssel für die privaten Listen erzeugt"
 fi
+openssl pkey -in "$APP/data/cockpit-key.pem" -pubout -out "$APP/data/cockpit-pub.pem" 2>/dev/null && chmod 644 "$APP/data/cockpit-pub.pem"
+echo "COCKPIT_PUBKEY_BEGIN"; cat "$APP/data/cockpit-pub.pem"; echo "COCKPIT_PUBKEY_END"
 chown root:helm "$APP/helm.json"
 chmod 640 "$APP/helm.json"
 TOKEN=$(python3 -c "import json; print(json.load(open('$APP/helm.json'))['agentToken'])")
