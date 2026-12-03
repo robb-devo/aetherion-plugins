@@ -2244,6 +2244,42 @@ jar extracts its own (its texts describe the hut, tent and boat). `--data` puts 
 Superseded by this round: "Werkhof" and the stage-0 ramp under "Private island as its own game", "no marked spots"
 in the tour of 2026-11-22, the sneak + scroll coach on the tool's action bar of 2026-11-25.
 
+## Mining Isle at work: Kip's ore line, the crew, Wick's lost lamps (2026-12-03 night, cloud session, NOT live)
+
+Robb (2026-12-03 ~01:30 CET): the Mining Isle should be as nice as the tutorial or better, with characters like
+Dobb. Branch `claude/mining-isle-polish`, AetherionMining only (no pack change: every prop is a Morningbell world prop
+already in the pack). Everything is config under `mine-scenes` (merged into the live config on start), off with
+`mine-scenes.enabled: false`, and placed in-game with `/mineisle dev scene:<kip|bors|edda|jory>:here`,
+`scene:lamp:<n>:here`, `scene:status`, `scene:reload`.
+
+- **Kip's ore line** (`isle/KipLine`): below the Landing cliff (dig face 66.6 72 535.5, track z 535.5 east). Kip
+  Rattlecart digs, loads Grumble (his tub) and pushes her to a switch: straight on to the ore bin, round the bend to
+  the spoil heap. He calls the load (ore 60 %, rubble 40 %); the points lever (block display, 75 73 537, icon over it:
+  raw iron = bin, gravel = heap) can be thrown by any player before she gets there. Right: thanks, 25 coins once
+  (`scene_kip_points`), 40 coins once for five in a row (`scene_kip_job`, mine profile marks). Wrong: Kip groans.
+  Nobody within 16 blocks and the points wrong: he walks over and throws them. A player on the rails ahead stops
+  her. Rails, buffers, bin, heap, rack, wheelbarrow, tub and lever exist only while somebody is within 72 blocks.
+- **The crew** (`isle/MineCrew`): Bors (67.5 72 531.5, slow heavy swings, hums a work song), Edda (68.5 75 523.5,
+  quick threes, counts), Jory (111.5 77 547.5, the apprentice, misses every fifth swing). Greet within 5 blocks
+  (4 min cooldown), a true tip on right-click. Work only while somebody is within 40 blocks.
+- **Cast idle** (`isle/CastIdle`, from MineCast's tick): between 7.5 and 20 blocks away the cast works (Brann turns
+  to the Deep Forge and hammers, Nan stirs, Otto stamps, Ilse taps a specimen, Wick trims his lamp, Hollis rattles
+  his chain); closer they turn to you. `mine-scenes.cast-idle`.
+- **Sounds of the place** (`mine-scenes.ambience`): forge crackle and lava pops at the Deep Forge, drips in the
+  Weeping Cistern, Glimmerwater, the Emberseam, cave sounds at the Fangs and Rootdeep, a far pick in the Great Works.
+- **Old Wick's lost lamps** (`isle/LostLamps`): seven lanterns on their side (North Pit 20 35 454, Crown Lookout
+  18 146 521, Tinker's End 136 94 592, Sunder Cut 159 46 547, West Hollow -84 52 579, Hearth -65 98 622, Last Lamp
+  100 2 577; spots picked by a walkability search from each district anchor, not walked in-game yet). Within 12
+  blocks one you haven't found glints for you alone; right-click counts it (`lamp_1..7`), all seven pay 150 coins
+  and a line from Wick. Wick's barks mention the lamps.
+- **Skins**: `mine_kip`, `mine_bors`, `mine_edda` (slim), `mine_jory` (paint_skins.py, signed on first start).
+- **Bedrock fix** (`SealLedger`): every ore sealed as bedrock is kept in `plugins/AetherionMining/pending-seals.txt`;
+  a clean stop restores them at once, a crash on the next start. The 74 blocks already stuck on Eldervale (17 of
+  them on the Landing at 51-58 89 494-501) are listed in the jar (`stuck-bedrock.txt`) and become stone or
+  deepslate on the next start, only where at least 10 of the listed spots are bedrock (fingerprint).
+- **Not checked in-game**: positions come from the 2026-12-03 world backup and a voxel renderer, not a walk. First
+  look: the line from the Landing cliff edge, the lever reach, the heap on the rising floor, Edda's ledge.
+
 ## Skill strand 1: Mining first, combat attached (2026-12-03, cloud session, NOT live)
 
 Design: `/mnt/project-files/audit/MMO-R_SKILL_STRAENGE.md` (owner) and `MMO-R_SKILL_STRAENGE_BAU.md` (builder; its
