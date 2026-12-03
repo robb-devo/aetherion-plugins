@@ -2670,6 +2670,13 @@ public final class Director {
         entry.state = TutorialStore.State.GRADUATING;
         entry.completedOnce = true;
         plugin.store().save(id, entry);
+        fileLessons(plugin, id, p.getName());
+        plugin.getLogger().info("[Morningbell] " + p.getName() + " sails after " + (entry.seconds / 60L) + " min "
+                + (entry.seconds % 60L) + " s" + (entry.skipped ? " (the short way)" : "") + ", stumbles: " + entry.deaths);
+    }
+
+    /** The island's lessons filed as done in Quests (the harbour's old orientation spine), for a graduate. */
+    public static void fileLessons(TutorialPlugin plugin, UUID id, String name) {
         try {
             de.aetherion.quests.AetherionQuests quests = de.aetherion.quests.AetherionQuests.getInstance();
             if (quests != null && quests.getPlayerQuestStorage() != null) {
@@ -2683,10 +2690,30 @@ public final class Director {
                 }
             }
         } catch (LinkageError | RuntimeException ex) {
-            plugin.getLogger().warning("Could not file the island as done for " + p.getName() + ": " + ex);
+            plugin.getLogger().warning("Could not file the island as done for " + name + ": " + ex);
         }
-        plugin.getLogger().info("[Morningbell] " + p.getName() + " sails after " + (entry.seconds / 60L) + " min "
-                + (entry.seconds % 60L) + " s" + (entry.skipped ? " (the short way)" : "") + ", stumbles: " + entry.deaths);
+    }
+
+    /**
+     * Staff (the dev menu's "Tutorial Done", {@code /morningbell done}): this player's Morningbell is over now. The
+     * short way's kit and unlocks, filed as done, and the ferry to the main world (which plays the arrival as for
+     * any graduate). Null when no lesson runs for them here (the caller then files the store entry itself).
+     */
+    public String finishNow(Player p) {
+        Session s = of(p);
+        if (s == null || s.free) {
+            return null;
+        }
+        isle.scenes().abort(p, s);
+        isle.boss().abort(p);
+        clearGolem(p);
+        skip(p, s);
+        graduate(p, s);
+        if (!plugin.toMain(p, Txt.t(p, "§e✦ §7Morningbell done. To the mainland…", "§e✦ §7Morningbell erledigt. Aufs Festland…"))) {
+            stranded(p, s);
+            return "filed as done, but the main world did not take them: they wait on the pier";
+        }
+        return "finished: kit packed, lessons filed, on the ferry to the main world";
     }
 
     /** The crossing never happened (the main world is closed): the player is back on the pier, Wim waits. */
