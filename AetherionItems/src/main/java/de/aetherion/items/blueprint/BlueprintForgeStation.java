@@ -141,6 +141,11 @@ public final class BlueprintForgeStation {
         if (fromNpc != null) {
             return fromNpc;
         }
+        // one forge since 2026-12-04: the Forgehand's row is gone, Quests keeps his spot in forge-site.yml
+        Location handed = readSpot("AetherionQuests/forge-site.yml", "site.");
+        if (handed != null) {
+            return handed;
+        }
         World world = Bukkit.getWorld("world");
         if (world == null && !Bukkit.getWorlds().isEmpty()) {
             world = Bukkit.getWorlds().get(0);
@@ -152,13 +157,16 @@ public final class BlueprintForgeStation {
     }
 
     private Location readNpcLocation() {
+        return readSpot("AetherionQuests/npcs.yml", "npcs.eldervale_upgrade.");
+    }
+
+    private static Location readSpot(String relative, String base) {
         try {
-            File file = new File(Bukkit.getPluginsFolder(), "AetherionQuests/npcs.yml");
+            File file = new File(Bukkit.getPluginsFolder(), relative);
             if (!file.exists()) {
                 return null;
             }
             YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-            String base = "npcs.eldervale_upgrade.";
             if (!config.contains(base + "x")) {
                 return null;
             }

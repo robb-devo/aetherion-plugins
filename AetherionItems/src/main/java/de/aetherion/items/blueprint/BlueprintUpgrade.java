@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Blueprint tool tiers T1–T4 via Upgrade Stones II/III/IV (Eldervale Forgehand only).
+ * Blueprint tool tiers T1–T4 via Upgrade Stones II/III/IV (only at Brann's forge on the Mining Isle).
  */
 public final class BlueprintUpgrade {
 
@@ -112,7 +112,7 @@ public final class BlueprintUpgrade {
             // Short, complete lines (≤46 visible). The pipeline adds type, flavor and the rarity footer.
             meta.setLore(List.of(
                     "§eUse: §7Raise a §bBlueprint tool §7to §fTier " + roman(use) + "§7.",
-                    "§7Apply it at the §6Eldervale Forgehand§7.",
+                    "§7Brann raises the tool at his §6forge§7 on the Mining Isle.",
                     "§8Needs Tier " + roman(use - 1) + " first."
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);

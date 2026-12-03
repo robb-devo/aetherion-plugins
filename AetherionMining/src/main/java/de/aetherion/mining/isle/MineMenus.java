@@ -154,7 +154,7 @@ public final class MineMenus implements Listener {
                 "§6Otto §8· §7Contract Office",
                 "§cNan §8· §7The Hearth · rations",
                 "§dIlse §8· §7Assay Office · collections & cabinet",
-                "§6Brann §8· §7The Deep Forge · marks",
+                "§6Brann §8· §7The Forge · tools, marks, wares",
                 "§3Hollis §8· §7Last Lamp · the deep",
                 "",
                 "§eLeft-click §7cycles the compass through them."), (viewer, click) -> {
@@ -376,25 +376,143 @@ public final class MineMenus implements Listener {
 
     // ------------------------------------------------------------------ The Deep Forge
 
+    /** The three pages of the one forge on the isle (Robb 2026-12-03: two forges are one too many). */
+    public enum ForgePage {
+        TOOLS("Tools", Material.SMITHING_TABLE, "§b", "Raise your blueprint tools, Tier I to IV."),
+        MARKS("Marks", Material.ANVIL, "§6", "Forge Marks: they stay on you, not on a tool."),
+        WARES("Wares", Material.BLAST_FURNACE, "§e", "Upgrade Stones, flares and the canary.");
+
+        final String label;
+        final Material icon;
+        final String color;
+        final String blurb;
+
+        ForgePage(String label, Material icon, String color, String blurb) {
+            this.label = label;
+            this.icon = icon;
+            this.color = color;
+            this.blurb = blurb;
+        }
+    }
+
+    /** Opens on the tools when the miner carries a blueprint tool, else on the marks. */
     public void openForge(Player player) {
+        openForge(player, isle.forge().blueprints(player).isEmpty() ? ForgePage.MARKS : ForgePage.TOOLS);
+    }
+
+    public void openForge(Player player, ForgePage page) {
         ForgeWorks forge = isle.forge();
         Holder holder = new Holder();
-        Inventory inventory = create(holder, 54, "§8The Deep Forge §7· Brann Emberlock");
+        Inventory inventory = create(holder, 54, "§8Brann's Forge §7· " + page.label);
+        int[] tabSlots = {2, 4, 6};
+        ForgePage[] pages = ForgePage.values();
+        for (int i = 0; i < pages.length; i++) {
+            ForgePage tab = pages[i];
+            boolean here = tab == page;
+            ItemStack icon = set(holder, tabSlots[i], tab.icon, tab.color + "§l" + tab.label, lines(
+                    "§7" + tab.blurb,
+                    "",
+                    here ? "§a▸ You are here" : "§e▶ Click to open"), here ? null : (viewer, click) -> openForge(viewer, tab));
+            if (here) {
+                glow(icon);
+                holder.inventory.setItem(tabSlots[i], icon);
+            }
+        }
+        switch (page) {
+            case TOOLS -> forgeTools(player, holder, forge);
+            case MARKS -> forgeMarks(player, holder, forge);
+            case WARES -> forgeWares(player, holder, forge);
+        }
         MineProfiles.Profile profile = isle.profiles().of(player);
         ForgeWorks.Rank rank = forge.rank(player);
         ForgeWorks.Rank next = rank.ordinal() + 1 < ForgeWorks.Rank.values().length ? ForgeWorks.Rank.values()[rank.ordinal() + 1] : null;
         long rep = forge.rep(player);
         double fill = next == null ? 1.0d : (rep - rank.from()) / (double) Math.max(1L, next.from() - rank.from());
-        set(holder, 4, Material.ANVIL, "§6Forge Reputation §8· " + rank.colored(), lines(
+        set(holder, 49, Material.NETHER_STAR, "§6Forge Reputation §8· " + rank.colored(), lines(
                 MineText.cells(fill, "§6") + " §7" + MineText.coins(rep) + (next == null ? " §6MAX" : " §8/ " + MineText.coins(next.from())
                         + " for " + next.colored()),
                 "",
                 "§7Earn it by forging Marks, stamping contracts,",
-                "§7breaking Stonejaws and upgrading blueprint",
-                "§7tools at the §6Forgehand §7upstairs.",
+                "§7breaking Stonejaws and raising blueprint",
+                "§7tools on this anvil.",
                 "",
                 "§7Blueprint upgrades here: §f" + profile.forged()), null);
-        int[] slots = {19, 20, 21, 22, 23};
+        set(holder, 45, Material.LANTERN, "§8« Old Wick", lines("§7Map, depth and the crew."), (viewer, click) -> openWick(viewer));
+        ChromePage.open(player, inventory, ChromePage.Theme.MINE);
+    }
+
+    /** Page one: every blueprint tool in the bag, one click raises it with the matching Upgrade Stone. */
+    private void forgeTools(Player player, Holder holder, ForgeWorks forge) {
+        List<ForgeWorks.Blueprint> tools = forge.blueprints(player);
+        if (tools.isEmpty()) {
+            set(holder, 22, Material.PAPER, "§bNo blueprint tool on you", lines(
+                    "§7Blueprint tools are tools of their own",
+                    "§7next to your pickaxe: the §fVein Siphon",
+                    "§7and its five cousins.",
+                    "",
+                    "§7Ore trolls drop the pages, the §bSurveyor",
+                    "§7on the mainland stamps a page into a tool.",
+                    "§7Bring it here and I raise it, Tier I to IV."), null);
+            return;
+        }
+        int[] slots = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
+        for (int i = 0; i < tools.size() && i < slots.length; i++) {
+            ForgeWorks.Blueprint tool = tools.get(i);
+            ItemStack icon = tool.stack().clone();
+            icon.setAmount(1);
+            ItemMeta meta = icon.getItemMeta();
+            List<String> lore = new ArrayList<>(meta == null || meta.getLore() == null ? List.of() : meta.getLore());
+            lore.add("");
+            int nextTier = tool.tier() + 1;
+            if (tool.tier() >= 4) {
+                lore.add("§6✦ Tier IV. Nothing left to raise.");
+            } else {
+                int have = forge.stones(player, nextTier);
+                int seconds = nextTier == 3 ? 20 : nextTier == 4 ? 30 : 10;
+                lore.add("§7Raise to §fTier " + MineText.roman(nextTier) + " §8· §7on the anvil for §f" + seconds + "s");
+                lore.add("§7Boosters stay on the tool.");
+                lore.add((have > 0 ? "§a✔ " : "§c✘ ") + "§f1× Upgrade Stone " + MineText.roman(nextTier) + " §8(" + have + ")");
+                lore.add("");
+                lore.add(have > 0 ? "§e▶ Click to put it on the anvil" : "§e▶ Click: I make the stone, see Wares");
+            }
+            if (meta != null) {
+                meta.setLore(lore);
+                icon.setItemMeta(meta);
+            }
+            holder.inventory.setItem(slots[i], icon);
+            int bagSlot = tool.slot();
+            holder.actions.put(slots[i], (viewer, click) -> {
+                switch (forge.upgrade(viewer, bagSlot)) {
+                    case STARTED -> {
+                    }
+                    case NO_STONE -> {
+                        viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.7f);
+                        isle.cast().say(viewer, MineRole.FORGEMASTER, MineLesson.t(viewer,
+                                "No stone, no tier. I make them, here's the list.",
+                                "Ohne Stein keine Stufe. Ich mache sie, hier ist die Liste."));
+                        openForge(viewer, ForgePage.WARES);
+                    }
+                    case BUSY -> isle.cast().say(viewer, MineRole.FORGEMASTER, MineLesson.t(viewer,
+                            "Anvil's busy. Give the hammer a moment.",
+                            "Der Amboss ist besetzt. Gib dem Hammer einen Moment."));
+                    case FINISHED -> isle.cast().say(viewer, MineRole.FORGEMASTER, MineLesson.t(viewer,
+                            "That one's finished. Tier IV is as far as steel goes.",
+                            "Das ist fertig. Stufe IV, weiter geht Stahl nicht."));
+                    default -> openForge(viewer, ForgePage.TOOLS);
+                }
+            });
+        }
+        set(holder, 40, Material.BOOK, "§bTiers", lines(
+                "§7Every blueprint tool starts at Tier I.",
+                "§7Each step up needs one §fUpgrade Stone",
+                "§7(II, III, IV) and a turn on the anvil.",
+                "",
+                "§7Each finished tier: §6+40 Forge Reputation§7 per tier."), null);
+    }
+
+    /** Page two: the five lines of Forge Marks. */
+    private void forgeMarks(Player player, Holder holder, ForgeWorks forge) {
+        int[] slots = {20, 21, 22, 23, 24};
         ForgeWorks.Mark[] marks = ForgeWorks.Mark.values();
         for (int i = 0; i < marks.length; i++) {
             ForgeWorks.Mark mark = marks[i];
@@ -415,14 +533,45 @@ public final class MineMenus implements Listener {
             ItemStack icon = set(holder, slots[i], mark.icon(), mark.colored() + " " + MineText.roman(Math.max(level, 0)), lore,
                     (viewer, click) -> {
                         if (forge.forge(viewer, mark)) {
-                            openForge(viewer);
+                            openForge(viewer, ForgePage.MARKS);
                         }
                     });
             if (level > 0) {
                 glow(icon);
+                holder.inventory.setItem(slots[i], icon);
             }
         }
-        int[] toolSlots = {30, 32};
+    }
+
+    /** Page three: Upgrade Stones for the blueprint tools, the flare and the canary. */
+    private void forgeWares(Player player, Holder holder, ForgeWorks forge) {
+        long rep = forge.rep(player);
+        int[] stoneSlots = {20, 21, 22};
+        for (int tier = 2; tier <= 4; tier++) {
+            int stoneTier = tier;
+            ItemStack stone = forge.stone(tier);
+            if (stone == null) {
+                continue;
+            }
+            ItemMeta meta = stone.getItemMeta();
+            List<String> lore = new ArrayList<>(meta == null || meta.getLore() == null ? List.of() : meta.getLore());
+            lore.add("");
+            lore.add("§7Brann needs:");
+            lore.addAll(forge.costLines(player, forge.stoneCost(tier)));
+            lore.add("");
+            lore.add("§e▶ Click to forge one");
+            if (meta != null) {
+                meta.setLore(lore);
+                stone.setItemMeta(meta);
+            }
+            holder.inventory.setItem(stoneSlots[tier - 2], stone);
+            holder.actions.put(stoneSlots[tier - 2], (viewer, click) -> {
+                if (forge.craftStone(viewer, stoneTier)) {
+                    openForge(viewer, ForgePage.WARES);
+                }
+            });
+        }
+        int[] toolSlots = {24, 25};
         ForgeWorks.Tool[] tools = ForgeWorks.Tool.values();
         for (int i = 0; i < tools.length; i++) {
             ForgeWorks.Tool tool = tools[i];
@@ -441,25 +590,10 @@ public final class MineMenus implements Listener {
             lore.add("§e▶ Click to forge one");
             set(holder, toolSlots[i], tool.material(), tool.colored(), lore, (viewer, click) -> {
                 if (forge.craft(viewer, tool)) {
-                    openForge(viewer);
+                    openForge(viewer, ForgePage.WARES);
                 }
             });
         }
-        set(holder, 40, Material.SMITHING_TABLE, "§6The Forgehand §8(upstairs)", lines(
-                "§7Blueprint tools (Vein Siphon and friends)",
-                "§7climb Tier I → IV at the Eldervale Forgehand",
-                "§7with Upgrade Stones II, III and IV.",
-                "",
-                "§7Each finished ritual: §6+40 rep per tier§7.",
-                "§eClick §7to point your compass at the Landing."), (viewer, click) -> {
-            viewer.closeInventory();
-            MineDistricts.District landing = isle.districts().byId("landing");
-            if (landing != null) {
-                isle.compass().guide(viewer, landing);
-            }
-        });
-        set(holder, 45, Material.LANTERN, "§8« Old Wick", lines("§7Map, depth and the crew."), (viewer, click) -> openWick(viewer));
-        ChromePage.open(player, inventory, ChromePage.Theme.MINE);
     }
 
     // ------------------------------------------------------------------ The Last Lamp
@@ -620,8 +754,9 @@ public final class MineMenus implements Listener {
                 "§cEmber Hour §8· §7Crystal Finds ×4",
                 "§fTremor §8· §7rubble to clear, shore it up",
                 "§aTroll Run §8· §7Ore Trolls crawl out"), null);
-        set(holder, 23, Material.ANVIL, "§6The Deep Forge", lines(
-                "§7Forge Marks: permanent upgrades on you.",
+        set(holder, 23, Material.ANVIL, "§6Brann's Forge", lines(
+                "§7Blueprint tools up a tier, Forge Marks",
+                "§7that stay on you, Upgrade Stones and flares.",
                 "§7Rank: " + isle.forge().rank(player).colored(),
                 "",
                 "§eClick §7to open Brann's board."), (viewer, click) -> openForge(viewer));

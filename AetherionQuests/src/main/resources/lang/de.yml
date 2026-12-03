@@ -1748,11 +1748,11 @@ talk:
           - "Galerien, Deep Works, dann das Undercroft. Tieferer Fels, mehr Fortune."
           - "Beim ersten Mal in einer Tiefe gibt's eine Karte und etwas XP. Pass auf die Hitze im Emberseam auf."
       forge:
-        label: "Die Schmieden?"
-        echo: "Erzähl mir von den Schmieden."
+        label: "Die Schmiede?"
+        echo: "Erzähl mir von der Schmiede."
         lines:
-          - "§6Brann§f führt die Deep Forge unten im North Pit. Erz rein, Forge Marks raus — für immer."
-          - "Der §6Forgehand§f hier oben stempelt Blaupausen in Tools. Bring einen Upgrade Stone mit."
+          - "§6Brann§f führt die Schmiede hier oben. Ein Amboss für alles."
+          - "Er hebt Bauplan-Werkzeuge mit einem Upgrade Stone, und seine Forge Marks bleiben für immer bei dir."
       warn:
         label: "Was beißt hier?"
         echo: "Worauf muss ich aufpassen?"

@@ -78,7 +78,7 @@ Depth Gauge scales all of it. Reaching a band for the first time pays a title ca
 | FORGEMASTER | Brann Emberlock | 37.5 39 475.5 | Forge Works (marks, reputation, flares and canaries) |
 | HERMIT | Hollis Underhill | 105.5 -5 566.5 | Last Lamp (depth board, Stonejaw bounty, deep trade) |
 
-The cast is auto-placed on first start (`mine-cast.auto-place`). None of them replace the Quests NPCs already on the isle (Forgehand, Surveyor, Ore Ledger, the Eldervale welcome).
+The cast is auto-placed on first start (`mine-cast.auto-place`). None of them replace the Quests NPCs already on the isle (Surveyor, Ore Ledger, the Eldervale welcome). **One forge since 2026-12-04:** Brann stands at the anvil up top (the Forgehand's old spot, moved once per server by `MineCast#moveBrannUp`), the Forgehand is gone, and Brann's menu has three pages (blueprint tools, marks, wares with the Upgrade Stones). The Deep Forge in the pit is scenery. Lines below that still name the Forgehand describe the time before.
 
 ---
 

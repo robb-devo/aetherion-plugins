@@ -10,7 +10,8 @@
 
 # 3 = P2 progression (T4/T5 Signature recipes, diving craft, spectacle_star, Signatures)
 # 4 = A-60: T4/T5 ladder slots take 16 Compressed instead of one Compacted; only those 50 values changed
-economy-version: 4
+# 5 = one forge on the Mining Isle: Upgrade Stones II to IV are forged by Brann from isle ore; only those 3 values changed
+economy-version: 5
 
 vanilla:
   COBBLESTONE: 1
@@ -165,9 +166,9 @@ resources:
 crafted:
   ashen_cleaver: 45000
   birch_booster: 12
-  blueprint_upgrade_stone_2: 1283093
-  blueprint_upgrade_stone_3: 3180058
-  blueprint_upgrade_stone_4: 2973983
+  blueprint_upgrade_stone_2: 16641
+  blueprint_upgrade_stone_3: 76539
+  blueprint_upgrade_stone_4: 715257
   bone_boots: 931
   bone_chestplate: 1862
   bone_helmet: 1164

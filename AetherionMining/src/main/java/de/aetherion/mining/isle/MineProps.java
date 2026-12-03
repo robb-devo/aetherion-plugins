@@ -42,8 +42,9 @@ import java.util.concurrent.ThreadLocalRandom;
  *   <li><b>The Deep Forge</b> at the bottom of the North Pit: a molten crucible that breathes, a
  *       leather bellows that pumps, a six-block chimney that smokes, a quench trough, a rack of
  *       picks from iron to netherite, and a banner. It roars when anyone forges a Mark here or
- *       upgrades a blueprint at the Forgehand upstairs.</li>
- *   <li><b>The Forgehand's anvil</b>: four braziers and a name plate around the Items forge frame.
+ *       upgrades a blueprint at the anvil up top. Scenery since Brann moved up (2026-12-04).</li>
+ *   <li><b>Brann's anvil</b> (piece {@code FORGEHAND}, the Forgehand stood here before): four braziers and a name
+ *       plate around the Items forge frame.
  *       They flare for the whole length of a blueprint ritual.</li>
  *   <li><b>The Record Board</b> at the Assay Office: the heaviest specimen per ore family, live.</li>
  * </ul>
@@ -224,7 +225,8 @@ public final class MineProps implements Listener {
         }
         // Banner plate.
         TextDisplay plate = world.spawn(base.clone().add(0.0, 5.0, -3.2), TextDisplay.class, text -> {
-            text.text(MineText.legacy("§6§l⚒ THE DEEP FORGE ⚒\n§7Brann Emberlock §8· §eForge Works\n§8Marks · Reputation · Flares"));
+            // the old fires keep burning as scenery; Brann works the one forge up top since 2026-12-04
+            text.text(MineText.legacy("§6§l⚒ THE DEEP FORGE ⚒\n§7The old fires of the North Pit\n§8Brann forges up top now"));
             text.setBillboard(Display.Billboard.VERTICAL);
             text.setAlignment(TextDisplay.TextAlignment.CENTER);
             text.setShadowed(true);
@@ -248,7 +250,7 @@ public final class MineProps implements Listener {
             braziers.add(lamp);
         }
         TextDisplay plate = world.spawn(anvil.clone().add(0, 2.6, 0), TextDisplay.class, text -> {
-            text.text(MineText.legacy("§6⚒ The Eldervale Forge\n§7Blueprint upgrades §8· §fUpgrade Stones II–IV"));
+            text.text(MineText.legacy("§6⚒ The Eldervale Forge\n§7Brann Emberlock §8· §fTools · Marks · Wares"));
             text.setBillboard(Display.Billboard.CENTER);
             text.setAlignment(TextDisplay.TextAlignment.CENTER);
             text.setShadowed(true);

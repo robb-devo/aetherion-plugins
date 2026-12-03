@@ -189,7 +189,7 @@ mine-isle-districts:
     deep_forge:
       name: The Deep Forge
       kind: hall
-      blurb: "Brann's forge at the bottom of the North Pit."
+      blurb: "The old fires at the bottom of the North Pit. Brann forges up top now."
       circles: ["38 476 9"]
       min-y: 30
       max-y: 62
@@ -321,7 +321,9 @@ mine-cast:
     clerk: "-53.5 99 519.5 0"
     cook: "-56.5 98 614.5 180"
     assayer: "15.5 122 660.5 0"
-    forgemaster: "37.5 39 475.5 180"
+    # One forge since 2026-12-04: Brann stands at the anvil up top (the Forgehand's old spot), not on the pit floor.
+    # A live server moves him once by itself (MineCast#moveBrannUp, flag forge-up in mine-cast.yml).
+    forgemaster: "53.5 90 500.5 180"
     hermit: "105.5 -5 566.5 0"
 
 strike-rhythm:

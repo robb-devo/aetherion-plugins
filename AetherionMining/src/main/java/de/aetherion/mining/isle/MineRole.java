@@ -10,8 +10,9 @@ import java.util.Locale;
  * so learning the isle means walking it top to bottom. Preset spots were measured from the schematic
  * (config {@code mine-cast.presets}). Each NPC can also be moved with its DEV anchor.
  *
- * <p>None of them replace the Quests NPCs already on the isle (Forgehand, Surveyor, Ore Ledger,
- * the Eldervale welcome). Those keep their dialogue. This cast only runs the Mining loops.
+ * <p>None of them replace the Quests NPCs already on the isle (Surveyor, Ore Ledger, the Eldervale
+ * welcome). Those keep their dialogue. This cast only runs the Mining loops. The one exception since
+ * 2026-12-04: Brann took over the Forgehand's anvil up top, so the isle has one forge.
  */
 public enum MineRole {
 
@@ -52,11 +53,11 @@ public enum MineRole {
                     "Fill a row and the whole seam starts paying you respect.",
                     "The record board's up there. Your name isn't. Yet."
             )),
-    FORGEMASTER("Brann Emberlock", "The Deep Forge", "§6", "mine_brann", false, Material.ANVIL,
-            "Forge Works · marks · reputation",
+    FORGEMASTER("Brann Emberlock", "The Forge", "§6", "mine_brann", false, Material.ANVIL,
+            "Blueprint tools · marks · wares",
             List.of(
                     "Ore's just rock that hasn't met me yet.",
-                    "Temper the head, trust the swing. The Forgehand upstairs does the fancy tools, I do the honest ones.",
+                    "Temper the head, trust the swing. Blueprint tool or plain pick, it all crosses this anvil.",
                     "Reputation here isn't bought. It's hammered.",
                     "Every Forge Mark stays with you. The steel forgets, the smith doesn't.",
                     "Heat Ward before the Emberseam. I'm not scraping you off the walls again."

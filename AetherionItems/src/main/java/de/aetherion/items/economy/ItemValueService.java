@@ -48,12 +48,16 @@ public final class ItemValueService {
     /**
      * Bundled economy.yml version. 3 = P2 progression (Signature recipes, diving craft, Trophies).
      * 4 = A-60: T4/T5 ladder slots take 16 Compressed instead of one Compacted, so those 50 pieces list lower.
+     * 5 = one forge on the Mining Isle: Brann forges the Upgrade Stones from isle ore, so the three stones list far
+     * lower (a stone listed at 1.28 million that costs 5,000 coins and some iron would print coins at the buyback).
      */
-    public static final int ECONOMY_VERSION = 4;
+    public static final int ECONOMY_VERSION = 5;
 
     /** The pieces economy v4 re-prices (A-60). A v3 live file gets only these patched in. */
     private static final java.util.regex.Pattern V4_LADDER = java.util.regex.Pattern.compile(
             "(combat|mining|farming|foraging|fishing)_(helmet|chestplate|leggings|boots|sword|pickaxe|hoe|axe|rod)_[45]");
+    /** The pieces economy v5 re-prices. A v3 or v4 live file gets only these patched in. */
+    private static final java.util.regex.Pattern V5_STONES = java.util.regex.Pattern.compile("blueprint_upgrade_stone_[234]");
 
     private static void ensureEconomyFile(JavaPlugin plugin, File file) {
         final int expectedVersion = ECONOMY_VERSION;
@@ -63,8 +67,12 @@ public final class ItemValueService {
         }
         YamlConfiguration existing = YamlConfiguration.loadConfiguration(file);
         int version = existing.getInt("economy-version", 1);
-        if (version == 3 && expectedVersion == 4) {
-            patchV4(plugin, file, existing);
+        if (version == 3 || version == 4) {
+            // never replace a live file for a handful of values: patch them in
+            if (version == 3) {
+                patch(plugin, file, existing, 3, 4, V4_LADDER, "T4/T5 ladder values (A-60)");
+            }
+            patch(plugin, file, existing, 4, 5, V5_STONES, "Upgrade Stone values (one forge)");
             return;
         }
         if (version < expectedVersion) {
@@ -83,10 +91,11 @@ public final class ItemValueService {
     }
 
     /**
-     * v3 → v4 without touching anything else in the live file: only the T4/T5 ladder values come from the bundled
-     * file (the old file is kept as economy.yml.v3.bak).
+     * One version step without touching anything else in the live file: only the crafted values that match
+     * {@code keys} come from the bundled file (the old file is kept as economy.yml.v&lt;from&gt;.bak).
      */
-    private static void patchV4(JavaPlugin plugin, File file, YamlConfiguration existing) {
+    private static void patch(JavaPlugin plugin, File file, YamlConfiguration existing, int from, int to,
+                              java.util.regex.Pattern keys, String what) {
         java.io.InputStream bundledStream = plugin.getResource("economy.yml");
         if (bundledStream == null) {
             return;
@@ -102,26 +111,26 @@ public final class ItemValueService {
         if (crafted == null) {
             return;
         }
-        File backup = new File(file.getParentFile(), "economy.yml.v3.bak");
+        File backup = new File(file.getParentFile(), "economy.yml.v" + from + ".bak");
         try {
             java.nio.file.Files.copy(file.toPath(), backup.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (java.io.IOException exception) {
-            plugin.getLogger().warning("Could not back up economy.yml before the v4 patch: " + exception.getMessage());
+            plugin.getLogger().warning("Could not back up economy.yml before the v" + to + " patch: " + exception.getMessage());
         }
         int patched = 0;
         for (String key : crafted.getKeys(false)) {
-            if (V4_LADDER.matcher(key).matches()) {
+            if (keys.matcher(key).matches()) {
                 existing.set("crafted." + key, crafted.getLong(key));
                 patched++;
             }
         }
-        existing.set("economy-version", 4);
+        existing.set("economy-version", to);
         try {
             existing.save(file);
-            plugin.getLogger().info("economy.yml patched to version 4: " + patched + " T4/T5 ladder values (A-60); old file kept as "
-                    + backup.getName() + ".");
+            plugin.getLogger().info("economy.yml patched to version " + to + ": " + patched + " " + what
+                    + "; old file kept as " + backup.getName() + ".");
         } catch (java.io.IOException exception) {
-            plugin.getLogger().warning("Could not save the economy.yml v4 patch: " + exception.getMessage());
+            plugin.getLogger().warning("Could not save the economy.yml v" + to + " patch: " + exception.getMessage());
         }
     }
 

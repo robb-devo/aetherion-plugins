@@ -436,6 +436,8 @@ public final class AetherionQuests extends JavaPlugin {
                 getLogger().info("Dungeon backend detected — skipping quest NPC restore.");
                 return;
             }
+            // one forge on the Mining Isle: the Forgehand's row goes before the cast is restored
+            de.aetherion.quests.npc.ForgeMerge.retireForgehand(this);
             restoreQuestNpcs();
             if (npcEditor != null) {
                 npcEditor.restore();
@@ -450,6 +452,8 @@ public final class AetherionQuests extends JavaPlugin {
                 markerManager.refreshAll();
             }
         }, 200L);
+        // again a little later: Mining moves Brann up in its own first seconds
+        Bukkit.getScheduler().runTaskLater(this, () -> de.aetherion.quests.npc.ForgeMerge.retireForgehand(this), 400L);
         // Origin island cast: seed the unplaced registry NPCs once, after restore + uniqueness sweep.
         islandCast = new de.aetherion.quests.isle.IsleCast(this);
         Bukkit.getScheduler().runTaskLater(this, () -> {
