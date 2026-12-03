@@ -57,3 +57,4 @@ SamuraiBoss/*-ResourcePack.sha1
 /plugin.yml
 /de/
 __pycache__/
+!AetherionHelm/cockpit/cockpit-pub.pem
