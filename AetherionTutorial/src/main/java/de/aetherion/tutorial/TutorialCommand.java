@@ -20,7 +20,7 @@ import java.util.UUID;
  */
 final class TutorialCommand implements TabExecutor {
 
-    private static final List<String> STAFF = List.of("status", "step", "next", "reset", "skip", "tp", "marks", "boss", "visit", "poke", "free", "ferry");
+    private static final List<String> STAFF = List.of("status", "done", "step", "next", "reset", "skip", "tp", "marks", "boss", "visit", "poke", "free", "ferry");
 
     private final TutorialPlugin plugin;
 
@@ -97,6 +97,9 @@ final class TutorialCommand implements TabExecutor {
         }
         if (sub.equals("ferry")) {
             return ferry(sender, args);
+        }
+        if (sub.equals("done")) {
+            return done(sender, args);
         }
         if (isle == null) {
             sender.sendMessage("§eMorningbell: role §f" + plugin.role() + "§e on §f" + plugin.here()
@@ -177,6 +180,38 @@ final class TutorialCommand implements TabExecutor {
             }
             default -> sender.sendMessage("§e/morningbell §7<" + String.join("|", STAFF) + ">");
         }
+        return true;
+    }
+
+    /**
+     * {@code /morningbell done [player]} (the dev menu's "Tutorial Done"): the player's Morningbell is finished. On the
+     * isle in the middle of the lessons: the kit, the unlocks and the ferry. Anywhere else: their tutorial file says
+     * done, so no backend sends them back to the island.
+     */
+    private boolean done(CommandSender sender, String[] args) {
+        Player target = target(sender, args, 1);
+        if (target == null) {
+            sender.sendMessage("§c/morningbell done [player] (online on this server)");
+            return true;
+        }
+        Isle isle = plugin.isle();
+        String result = isle == null ? null : isle.director().finishNow(target);
+        if (result == null) {
+            UUID id = target.getUniqueId();
+            TutorialStore.Entry entry = plugin.store().load(id);
+            entry.state = TutorialStore.State.DONE;
+            entry.step = "DONE";
+            entry.guest = false;
+            entry.completedOnce = true;
+            entry.finished = System.currentTimeMillis();
+            plugin.store().save(id, entry);
+            de.aetherion.tutorial.isle.Director.fileLessons(plugin, id, target.getName());
+            if (isle == null) {
+                plugin.store().forget(id);
+            }
+            result = "Morningbell filed as done: no backend sends them to the island any more";
+        }
+        sender.sendMessage("§e" + target.getName() + "§7: " + result);
         return true;
     }
 

@@ -173,6 +173,11 @@ public final class MainArrival implements Listener {
                     entry.state = TutorialStore.State.DONE;
                     entry.guest = false;
                     plugin.store().save(id, entry);
+                } else if (player.isOp() || player.hasPermission(de.aetherion.tutorial.TutorialPlugin.ADMIN)) {
+                    // 2026-12-03 (Robb, wiped, testing Lullveins: "wenn ICH einen command eingebe, dann soll der mich
+                    // machen lassen"): staff are never sent back to the island; their lesson waits until they go
+                    player.sendMessage(Txt.t(player, "§8✦ §7Your Morningbell is unfinished, but staff are never sent back. §f/morningbell done §7files it.",
+                            "§8✦ §7Dein Morningbell ist offen, aber Staff wird nie zurückgeschickt. §f/morningbell done §7trägt es als erledigt ein."));
                 } else if (!givenUp(id)) {
                     // every time, as long as the island takes them: only a crossing that did not happen counts
                     player.sendMessage(Txt.t(player, "§e✦ §7Your first morning on §fMorningbell §7is not over yet. Taking you back to the island…",

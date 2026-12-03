@@ -353,7 +353,8 @@ final class DevHubs {
         inventory.setItem(10, tile(Material.EXPERIENCE_BOTTLE, "§aMax All Skills", "skills:max",
                 "§7Every skill → Lv. " + de.aetherion.items.skill.SkillProgression.MAX_LEVEL + " + every slot.", "§8You only."));
         inventory.setItem(11, tile(Material.BOOK, "§aTutorial Done", "quests:tutorial-done",
-                "§7Complete orientation quests.", "§7Unlocks Workbench · Skills · Anvil · Pets."));
+                "§7Finishes YOUR Morningbell: kit, lessons filed,", "§7Workbench · Skills · Anvil · Pets unlocked.",
+                "§8On the isle: straight onto the ferry."));
         inventory.setItem(12, tile(Material.KNOWLEDGE_BOOK, "§aUnlock All Recipes", "unlock:recipes-all",
                 "§7Every recipe crafted, every resource", "§7obtained. Gates ignored while on."));
         inventory.setItem(13, tile(Material.FILLED_MAP, "§bUnlock All Blueprints", "unlock:blueprint-all",
