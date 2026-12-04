@@ -101,8 +101,51 @@ public final class BlueprintForgeStation {
         resolved = true;
         save();
         ensureProps();
+        writeFrameSurvey(anvil);
         plugin.getLogger().info("Blueprint forge station @ "
                 + anvilX + "," + anvilY + "," + anvilZ + " hammerY=" + String.format(Locale.ROOT, "%.2f", hammerTopY));
+    }
+
+    /**
+     * Read only: every block round the anvil, layer by layer, into blueprint-forge-frame.txt (2026-12-04: the old stone
+     * frame round Brann's anvil is to become a prop like the forge house; this is what stands there now). Nothing in
+     * the world changes.
+     */
+    private void writeFrameSurvey(Block anvil) {
+        try {
+            World world = anvil.getWorld();
+            StringBuilder out = new StringBuilder();
+            out.append("anvil ").append(anvil.getX()).append(' ').append(anvil.getY()).append(' ').append(anvil.getZ())
+                    .append(" in ").append(world.getName()).append(", box +-4 x/z, y -1..+7; rows = z (north first), columns = x (west first)\n");
+            java.util.Map<String, Character> legend = new java.util.LinkedHashMap<>();
+            String codes = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            for (int y = anvil.getY() + 7; y >= anvil.getY() - 1; y--) {
+                out.append("y ").append(y).append('\n');
+                for (int z = anvil.getZ() - 4; z <= anvil.getZ() + 4; z++) {
+                    StringBuilder row = new StringBuilder("  ");
+                    for (int x = anvil.getX() - 4; x <= anvil.getX() + 4; x++) {
+                        Block block = world.getBlockAt(x, y, z);
+                        if (block.getType().isAir()) {
+                            row.append('.');
+                            continue;
+                        }
+                        String key = block.getBlockData().getAsString();
+                        Character code = legend.get(key);
+                        if (code == null) {
+                            code = legend.size() < codes.length() ? codes.charAt(legend.size()) : '?';
+                            legend.put(key, code);
+                        }
+                        row.append(x == anvil.getX() && y == anvil.getY() && z == anvil.getZ() ? '@' : code);
+                    }
+                    out.append(row).append('\n');
+                }
+            }
+            out.append("legend (@ = the anvil)\n");
+            legend.forEach((key, code) -> out.append("  ").append(code).append(" = ").append(key).append('\n'));
+            java.nio.file.Files.writeString(new File(plugin.getDataFolder(), "blueprint-forge-frame.txt").toPath(), out.toString());
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Blueprint forge frame survey not written: " + ex.getMessage());
+        }
     }
 
     public void ensureProps() {
