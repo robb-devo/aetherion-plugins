@@ -80,6 +80,67 @@ public final class Marks {
         return marks;
     }
 
+    /**
+     * Spots and a side way the plugin carries itself, for an island whose {@code isle.json} was written before the
+     * place existed (the old graveyard, 2026-12-04; {@code tools/isle/graves_cells.py} writes the file): marks that
+     * are missing are added, and {@code spur} (the way to the place) is walked out and back from the trail point
+     * nearest to {@code after}, as the generator's own trail does. Nothing happens when {@code key} is already known.
+     *
+     * @return true when the place was added
+     */
+    public boolean adopt(String key, java.io.Reader json) {
+        if (has(key)) {
+            return false;
+        }
+        JsonObject root = JsonParser.parseReader(json).getAsJsonObject();
+        JsonObject all = root.getAsJsonObject("marks");
+        if (all == null || !all.has(key)) {
+            return false;
+        }
+        for (Map.Entry<String, JsonElement> e : all.entrySet()) {
+            if (spots.containsKey(e.getKey())) {
+                continue;
+            }
+            JsonObject o = e.getValue().getAsJsonObject();
+            spots.put(e.getKey(), new Spot(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(),
+                    o.has("yaw") ? o.get("yaw").getAsFloat() : Float.NaN, o.has("radius") ? o.get("radius").getAsDouble() : 0.0));
+            extra.put(e.getKey(), o);
+        }
+        java.util.List<double[]> spur = new java.util.ArrayList<>();
+        if (root.has("spur") && root.get("spur").isJsonArray()) {
+            for (JsonElement point : root.getAsJsonArray("spur")) {
+                if (point.isJsonArray() && point.getAsJsonArray().size() >= 2) {
+                    spur.add(new double[] {point.getAsJsonArray().get(0).getAsDouble(),
+                            point.getAsJsonArray().get(1).getAsDouble()});
+                }
+            }
+        }
+        if (spur.size() < 2 || trail.size() < 2 || !root.has("after") || !root.get("after").isJsonArray()) {
+            return true;
+        }
+        double ax = root.getAsJsonArray("after").get(0).getAsDouble();
+        double az = root.getAsJsonArray("after").get(1).getAsDouble();
+        int at = 0;
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i < trail.size(); i++) {
+            double d = Math.hypot(trail.get(i)[0] - ax, trail.get(i)[1] - az);
+            if (d < best) {
+                best = d;
+                at = i;
+            }
+        }
+        if (best > 8.0) {
+            return true;
+        }
+        java.util.List<double[]> loop = new java.util.ArrayList<>(spur);
+        for (int i = spur.size() - 1; i >= 0; i--) {
+            loop.add(spur.get(i));
+        }
+        loop.add(trail.get(at));
+        trail.addAll(at + 1, loop);
+        return true;
+    }
+
     /** The lesson trail, in walking order. Not to be changed. */
     public java.util.List<double[]> trail() {
         return trail;

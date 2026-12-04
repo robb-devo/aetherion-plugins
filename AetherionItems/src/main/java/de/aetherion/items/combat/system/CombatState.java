@@ -63,6 +63,16 @@ final class CombatState {
     long swingTick = Long.MIN_VALUE / 4;
     UUID swingTarget;
     boolean swingAerial;
+    /** The swing ring: red until this tick (a swing that came too early), gold until this tick (a clean one). */
+    long ringEarlyUntil;
+    long ringCleanUntil;
+    /** The tick the charge last crossed into "counts in full" (the ring lights for a moment). */
+    long ringReadyTick = Long.MIN_VALUE / 4;
+    boolean ringReady;
+    /** Shown until this tick even out of a fight (a lesson asked for it). */
+    long ringShowUntil;
+    /** "Too early" is said in words until this tick. */
+    long ringWordsUntil;
     /** Outgoing hit scaled at HIGH, waiting for MONITOR to confirm it landed. */
     MeleeCadence.Commit strike;
 

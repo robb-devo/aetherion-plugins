@@ -36,6 +36,7 @@ public final class Isle {
     private final QuarryWorks cart;
     private final MorningBell bell;
     private final HiddenChests secrets;
+    private final Graveyard graveyard;
     private Notes notes;
     private BukkitTask slow;
     private BukkitTask fast;
@@ -59,6 +60,7 @@ public final class Isle {
         this.cart = new QuarryWorks(plugin, this);
         this.bell = new MorningBell(plugin, this);
         this.secrets = new HiddenChests(plugin, this);
+        this.graveyard = new Graveyard(plugin, this);
     }
 
     /** Null when the world has no {@code isle.json} (the island was not built by tools/isle). */
@@ -75,6 +77,15 @@ public final class Isle {
         } catch (IOException | RuntimeException ex) {
             plugin.getLogger().severe("Could not read " + file.getPath() + ": " + ex);
             return null;
+        }
+        // places the plugin carries itself, for an island that was built before they were (see Marks.adopt)
+        try (java.io.InputStream in = plugin.getResource("isle/graveyard.json")) {
+            if (in != null && marks.adopt("graveyard", new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+                plugin.getLogger().info("[Morningbell] isle.json does not know the old graveyard yet: its marks and the "
+                        + "way to it come from the plugin.");
+            }
+        } catch (IOException | RuntimeException ex) {
+            plugin.getLogger().warning("Could not read the graveyard's marks: " + ex);
         }
         Isle isle = new Isle(plugin, world, marks);
         isle.start();
@@ -138,6 +149,7 @@ public final class Isle {
         Bukkit.getPluginManager().registerEvents(bell, plugin);
         Bukkit.getPluginManager().registerEvents(secrets, plugin);
         Bukkit.getPluginManager().registerEvents(props, plugin);
+        Bukkit.getPluginManager().registerEvents(graveyard, plugin);
         // one tick later: Quests registers its progress service in its own onEnable, FancyNpcs loads its bodies late
         Bukkit.getScheduler().runTask(plugin, () -> {
             notes = Notes.install(director);
@@ -168,6 +180,7 @@ public final class Isle {
             boss.tick();
             cart.tick();
             bell.tick();
+            graveyard.tick(Bukkit.getCurrentTick());
         }, 20L, 1L);
         plugin.getLogger().info("Morningbell is open: " + marks.keys().size() + " named spots, world '" + world.getName() + "'.");
     }
@@ -198,6 +211,7 @@ public final class Isle {
         }
         ambient.clear();
         wildlife.clear();
+        graveyard.close();
         props.clear();
         cart.clear();
         bell.clear();
@@ -244,6 +258,10 @@ public final class Isle {
 
     Scenes scenes() {
         return scenes;
+    }
+
+    Graveyard graveyard() {
+        return graveyard;
     }
 
     Boss boss() {

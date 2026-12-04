@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET; at the end). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Hilde's combat lesson, and the swing made visible** (2026-12-04 night, NOT live; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -2583,3 +2583,51 @@ overlay check green, looked at in the offline renderer only, nothing tested in-g
   before are redrawn on join; Gorm holds one, the forge's and the Journal's drill tiles show it. **Needs the Mining
   jar and a pack swap**; with the jar alone the drill shows the pack's highest pickaxe model below 8601.
 - **Open**: walk it and judge the size of the houses from the ring, the light in the galleries and the finale's timing.
+
+## Hilde's combat lesson, and the swing made visible (2026-12-04 night, cloud session, branch `claude/hilde-combat-lesson`, NOT live)
+
+Robb after the playtest (2026-12-03): "man lernt alles im tutorial ... dann mach doch einfach das combat tutorial bei
+hilde neu bzw besser? evt erst ne art puppe. Evt kann ja auch neben ihm ne art kleiner friedhof sein ... das man
+erstmal alles grob an nem dummy durch geht. und dann sagt er, man solle bei echten monstern testen. DANN is man echt
+für den boss gewappnet." Plan step 4 (proposals 1 and 2, no rule changes). Items and Tutorial, compiled, German
+overlay check green, nothing tested in-game.
+
+- **The swing ring** (Items, network-wide; `CombatSystem#swing`, `hud.HudSlots#swing`, `HudPen#swing`): a ring round
+  the crosshair that fills with the attack charge and closes white once a swing counts in full (`melee.timed-charge`).
+  A clean hit flashes it gold with one fixed ping (`HitFeedback#clean`), a swing that came too early on a stamped
+  weapon flashes it red, with "Too early" under it the first six times (PDC `combat_early_words`). Shown only in a
+  fight (ten seconds after a hit dealt or taken) or while a lesson asks (`CombatSystem.showSwingRing`), and only with
+  a melee weapon in hand. Ten new glyphs in the carrier font (`gen_carrier.py`: `swing_0..8`, `swing_flash`,
+  U+E9C0..E9C9), so **it needs a pack swap**; without the new pack the ring is simply not drawn. Switch:
+  `melee.swing-ring` in combat-system.yml (default on, no YAML patch needed). The rules of the cadence are untouched.
+- **The straw dummy** (Items, `DummyPuppet`): Hilde's drill golem is now a quintain: a post in a stone foot, a hay
+  body with a target, a pumpkin head, a shield arm and a padded lance, twelve block displays on an unseen, silent
+  golem that still takes the hits and deals the jab and the slam. The lance draws back and thrusts for the jab, the
+  body winds back and swings round once for the slam, a hit rocks it. `CombatSystem.drillGolem(player, at, mode,
+  true)`; `/combat dummy` and Vex's drill keep the plain golem.
+- **Real monsters** (Tutorial, new step `FIGHT_RESTLESS` between `DRILL_DASH` and `GO_FLAT`, class `Graveyard`): after
+  the dash Hilde sends the recruit to the old graveyard under the Old Watch. Four of the dead have to be put back;
+  they rise out of the graves two at a time (no particles: the earth is heard and they come up through it). They are
+  the mainland's plain T1 zombies (`WildlifeLooks.lessonMob`: same plate, health and blows, no sun burn, never culled
+  by `NaturalSpawnGuard` or claimed by a mob zone), each belongs to one player (hunts only them, only they can hurt
+  it), they drop nothing and leave with the player. A near-death sends them back into the ground for eight seconds.
+  The ring is up during the drills and in the graveyard; parry, roll and full swings are confirmed in the action bar.
+  Then the old "LEARNT: How you fight here" card and the line about the bell. Staff: `/morningbell step
+  FIGHT_RESTLESS`, `/morningbell poke restless` counts one.
+- **The graveyard** (`tools/isle/site_graves.py`, marks `graveyard`, `graveyard_gate`, `grave_1..4`): a walled yard of
+  8 by 8 on the lawn at x 81..90, z -1..8, y 66, where the lane to the lighthouse passes below the tower: a lychgate
+  onto the lane, four graves, a tomb chest under the spruce, a low retaining wall towards the shore. Built in
+  `after_flora` on the finished ground, so no tree of the island moves. The lesson trail walks the lane out and back
+  from the ring (`layout.GRAVES_SPUR`).
+- **A live isle is patched, not swapped**: `tools/isle/graves_cells.py` prints the 222 cells as
+  `x y z before after` for a deploy bundle's `cells.txt` (same way as the masons' lodge, round "mbevening": each cell
+  is set only while it still holds what stood there before) and writes `isle/graveyard.json` into the Tutorial jar:
+  the marks and the way, which `Marks.adopt` adds while the world's `isle.json` does not know them. Until the lychgate
+  stands (`Graveyard#open`, looked for every half minute), the lessons go from the dash straight to the Flat as before.
+- **Texts**: the "golem" of the drill is the "dummy" / "Puppe" everywhere, the hints name the ring instead of the
+  attack bar. Old Clanger already speaks the drill's language (yellow "!", red "!!", full swings); nothing of his
+  changed.
+- **Deploy** (needs Robb's typed go): the served pack first (carrier glyphs; together with the Lull Drill's sprite),
+  Items on the six MMO backends, Tutorial on mmo-t and mmo-r, then the cells on mmo-t.
+- **Open**: walk it. How hard a T1 zombie hits a recruit in stone armour, whether four are the right number, the
+  ring's size against the vanilla attack indicator at other GUI scales, the dummy's look in motion.

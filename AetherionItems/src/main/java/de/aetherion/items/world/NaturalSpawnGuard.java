@@ -263,8 +263,11 @@ public final class NaturalSpawnGuard implements Listener, Runnable {
         }
     }
 
-    /** Never culled anywhere: bosses, system-owned (rites, NPC hosts), fishing encounters, ore trolls. */
+    /** Never culled anywhere: bosses, system-owned (rites, NPC hosts), fishing encounters, ore trolls, lesson mobs. */
     private static boolean isHardProtected(Entity entity) {
+        if (WildlifeLooks.isLessonMob(entity)) {
+            return true;
+        }
         try {
             if (de.aetherion.core.AetherEntities.isSystemOwned(entity)
                     || de.aetherion.core.AetherEntities.isBoss(entity)) {

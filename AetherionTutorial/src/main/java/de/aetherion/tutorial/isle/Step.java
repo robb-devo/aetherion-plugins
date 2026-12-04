@@ -57,13 +57,21 @@ enum Step {
     FEED_PET(null, Cast.WREN, BarChrome.Icon.PAW),
     /** The Aetherlex: the book every pet the player meets is written into. */
     OPEN_LEX(null, Cast.WREN, BarChrome.Icon.PAW),
-    /** Talents, then how a fight works here, one thing at a time: full swings, the parry, the roll, the dash. */
+    /**
+     * Talents, then how a fight works here, one thing at a time on Hilde's straw dummy: full swings, the parry, the
+     * roll, the dash.
+     */
     TALK_HILDE("hilde", Cast.HILDE, BarChrome.Icon.COMPASS),
     TALENT(null, Cast.HILDE, BarChrome.Icon.STAR),
     DRILL_FINISHER("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     DRILL_PARRY("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     DRILL_ROLL("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     DRILL_DASH("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
+    /**
+     * 2026-12-04 (Robb: "das man erstmal alles grob an nem dummy durch geht. und dann sagt er, man solle bei echten
+     * monstern testen"): after the straw dummy, the real thing. The dead of the old graveyard under the Old Watch.
+     */
+    FIGHT_RESTLESS("graveyard", Cast.HILDE, BarChrome.Icon.FLAG),
     /** Everything at once: Old Clanger. */
     GO_FLAT("arena_gate_north", Cast.HILDE, BarChrome.Icon.COMPASS),
     BOSS("clanger", null, BarChrome.Icon.WARN),

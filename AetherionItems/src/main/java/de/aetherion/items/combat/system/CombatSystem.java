@@ -148,6 +148,116 @@ public final class CombatSystem {
     }
 
     /* =========================================================
+     * SWING RING (read by the HUD: hud.HudSlots#swing)
+     * ========================================================= */
+
+    /** What the ring round the crosshair looks like right now. */
+    public enum SwingLook {
+        /** The arc fills with the charge. */
+        CHARGING,
+        /** The swing counts in full. */
+        READY,
+        /** It has just turned ready: the ring is thick for a moment. */
+        LIT,
+        /** A clean hit just landed. */
+        CLEAN,
+        /** A swing came too early. */
+        EARLY
+    }
+
+    /** {@code eighths} 0..8 of the arc; {@code words} a short line under the ring, or null. */
+    public record Swing(int eighths, SwingLook look, String words) {
+    }
+
+    private static final int EARLY_WORDS = 6;
+
+    /**
+     * The swing ring for the HUD, or null while it is not shown: only in a fight (ten seconds after the last hit
+     * dealt or taken) or while a lesson asked for it ({@link #showSwingRing}), and only with a melee weapon in hand.
+     * Nothing about the rules changes; the ring only shows the charge the cadence already reads.
+     */
+    public static Swing swing(Player player) {
+        CombatSystem system = instance;
+        if (system == null || player == null) {
+            return null;
+        }
+        CombatConfig cfg = system.config;
+        if (!cfg.melee || !cfg.swingRing || !system.active(player)) {
+            return null;
+        }
+        CombatState state = system.states.get(player.getUniqueId());
+        if (state == null) {
+            return null;
+        }
+        long tick = Bukkit.getCurrentTick();
+        if ((!state.inCombat(tick, COMBAT_WINDOW) && tick >= state.ringShowUntil) || !system.meleeInHand(player)) {
+            state.ringReady = false;
+            return null;
+        }
+        float charge = player.getAttackCooldown();
+        boolean ready = charge >= cfg.timedCharge;
+        if (ready && !state.ringReady) {
+            state.ringReadyTick = tick;
+        }
+        state.ringReady = ready;
+        String words = tick < state.ringWordsUntil ? t(player, "§cToo early", "§cZu früh") : null;
+        if (tick < state.ringEarlyUntil) {
+            return new Swing(8, SwingLook.EARLY, words);
+        }
+        if (tick < state.ringCleanUntil) {
+            return new Swing(8, SwingLook.CLEAN, null);
+        }
+        if (ready) {
+            return new Swing(8, tick - state.ringReadyTick < 4 ? SwingLook.LIT : SwingLook.READY, words);
+        }
+        int eighths = (int) Math.floor(charge / cfg.timedCharge * 8.0);
+        return new Swing(Math.max(0, Math.min(7, eighths)), SwingLook.CHARGING, words);
+    }
+
+    /** A lesson wants the ring up for {@code ticks} although nobody has been hit yet (Hilde's drill on Morningbell). */
+    public static void showSwingRing(Player player, int ticks) {
+        CombatSystem system = instance;
+        if (system != null && player != null && system.active(player)) {
+            system.state(player).ringShowUntil = Bukkit.getCurrentTick() + Math.max(1, ticks);
+        }
+    }
+
+    /** A melee weapon the cadence drives is in the main hand. */
+    boolean meleeInHand(Player player) {
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        if (!isWeapon(hand) || isRangedOrWand(hand)) {
+            return false;
+        }
+        Material type = hand.getType();
+        return type != Material.BOW && type != Material.CROSSBOW && !config.exempt(items.getItemId(hand));
+    }
+
+    /** A hit stood (MeleeCadence#commit): the ring answers, red for a swing that came too early, gold for a clean one. */
+    void ringHit(Player player, CombatState state, boolean timed, long tick) {
+        if (!config.swingRing) {
+            return;
+        }
+        if (timed) {
+            state.ringCleanUntil = tick + 4;
+            state.ringEarlyUntil = 0L;
+            feedback.clean(player);
+            return;
+        }
+        if (!stamped(player)) {
+            return;
+        }
+        state.ringEarlyUntil = tick + 8;
+        // the words only the first few times; after that the red ring says it
+        NamespacedKey key = new NamespacedKey(plugin, "combat_early_words");
+        Integer said = player.getPersistentDataContainer().get(key, PersistentDataType.INTEGER);
+        int count = said == null ? 0 : said;
+        if (count < EARLY_WORDS) {
+            player.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, count + 1);
+            state.ringWordsUntil = tick + 30;
+        }
+    }
+
+    /* =========================================================
      * ONBOARDING DRILL (Quests lesson_combat, Sergeant Vex)
      * ========================================================= */
 
@@ -186,6 +296,22 @@ public final class CombatSystem {
             return false;
         }
         boolean up = at == null ? system.dummies.spawnNear(player) : system.dummies.spawnAt(player, at);
+        if (up) {
+            system.dummies.mode(player, mode);
+        }
+        return up;
+    }
+
+    /**
+     * As {@link #drillGolem(Player, org.bukkit.Location, String)}, drawn as a straw dummy on a post when
+     * {@code puppet} (Hilde's lesson, 2026-12-04): the same jab and slam, the same rules, another look.
+     */
+    public static boolean drillGolem(Player player, org.bukkit.Location at, String mode, boolean puppet) {
+        CombatSystem system = instance;
+        if (system == null || player == null || !player.isOnline()) {
+            return false;
+        }
+        boolean up = at == null ? system.dummies.spawnNear(player) : system.dummies.spawnAt(player, at, puppet);
         if (up) {
             system.dummies.mode(player, mode);
         }
