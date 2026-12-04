@@ -86,7 +86,7 @@ public class LoadoutListener implements Listener {
     };
     private static final String[] PIECE_EN = {"Helmet", "Chestplate", "Leggings", "Boots"};
     private static final String[] PIECE_DE = {"Helm", "Brustplatte", "Hose", "Stiefel"};
-    private static final int MODEL = 2;
+    private static final int MODEL = 3;
 
     private final LoadoutManager store;
     /** The set the player last put something into: where a shift-clicked piece goes first. */
@@ -492,40 +492,49 @@ public class LoadoutListener implements Listener {
     // ------------------------------------------------------------------ the old model, once
 
     /**
-     * Moves an old file over: the old loadouts stored the worn set as a copy as well. When that copy matches what is
-     * worn, the copy goes (the worn pieces are the real ones); when it does not, nothing counts as worn and the
-     * stored set stays as it is.
+     * Files from before the wardrobe (model 2 or older) are wiped, not moved over (Robb 2026-12-04: "wipe uns doch
+     * einfach ... wir sind noch nichmal in der beta"): the whole file goes, then a fresh one with model 3. What is on the body
+     * stays on the body. The first build's move-over could leave the old copy of a worn set beside it (two sets);
+     * a wipe leaves nothing to double.
+     * <p>
+     * And every join: pieces lying in the worn set's slots (a death off keep-inventory and a restart before the
+     * respawn) go back on the body, or into the pockets where the body already wears that slot.
      */
     private void migrate(Player player) {
         if (player == null || migrated.contains(player.getUniqueId())) {
             return;
         }
         migrated.add(player.getUniqueId());
-        if (store.getModel(player) >= MODEL) {
+        if (store.getModel(player) < MODEL) {
+            store.wipePlayer(player.getUniqueId());
+            store.setModel(player, MODEL);
             return;
         }
-        int active = store.getActiveLoadout(player);
-        if (active >= 1 && active <= SETS) {
-            ItemStack[] stored = store.getLoadout(player, 1, active);
-            ItemStack[] body = bodyInLoadoutOrder(player);
-            if (hasAny(body) && sameSet(stored, body)) {
-                store.saveLoadout(player, 1, active, new ItemStack[4]);
-            } else {
-                store.setActiveLoadout(player, 0);
-            }
-        }
-        store.setModel(player, MODEL);
+        rewearStranded(player);
     }
 
-    private static boolean sameSet(ItemStack[] a, ItemStack[] b) {
+    private void rewearStranded(Player player) {
+        int active = active(player);
+        if (active == 0) {
+            return;
+        }
+        ItemStack[] stored = store.getLoadout(player, 1, active);
+        if (!hasAny(stored)) {
+            return;
+        }
+        ItemStack[] body = bodyInLoadoutOrder(player);
         for (int i = 0; i < 4; i++) {
-            boolean pa = present(a[i]);
-            boolean pb = present(b[i]);
-            if (pa != pb || (pa && !(a[i].isSimilar(b[i]) && a[i].getAmount() == b[i].getAmount()))) {
-                return false;
+            if (!present(stored[i])) {
+                continue;
+            }
+            if (present(body[i])) {
+                give(player, stored[i]);
+            } else {
+                body[i] = stored[i];
             }
         }
-        return true;
+        store.saveLoadout(player, 1, active, new ItemStack[4]);
+        setBody(player, body);
     }
 
     // ------------------------------------------------------------------ lifecycle
