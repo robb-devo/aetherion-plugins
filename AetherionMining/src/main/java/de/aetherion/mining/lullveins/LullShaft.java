@@ -2,6 +2,8 @@ package de.aetherion.mining.lullveins;
 
 import de.aetherion.core.api.ActionBarLane;
 
+import de.aetherion.mining.AetherionMining;
+import de.aetherion.mining.isle.MineWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -46,7 +48,8 @@ import java.util.UUID;
  *
  * <p>Everything is a display entity (like the isle's other set pieces): no block is placed, so the spot can be moved
  * with {@code /lullveins admin shaft} without leaving anything behind. The spot is {@code shaft} in lullveins.yml
- * (world, x, y, z, yaw; the yaw is the way out of the cage). No spot, or its world is not on this server: no shaft.
+ * (world, x, y, z, yaw; the yaw is the way out of the cage) once an admin placed it; until then {@code shaft-isle},
+ * the default on Lantern Row's square on the Mining Isle. No spot, or its world is not on this server: no shaft.
  *
  * <p>All parts stand on the spot and share its yaw; where a part sits is in its translation (x to the left of
  * someone walking out, z out of the cage).
@@ -110,17 +113,25 @@ final class LullShaft implements Listener {
         clear();
     }
 
-    /** The spot from lullveins.yml, or null (none set, or its world is not loaded here). */
+    /**
+     * The spot: the {@code shaft} section an admin placed (any server), else {@code shaft-isle}, the default on the
+     * Mining Isle, which counts only on the server that hosts the Lullveins and carries the isle. Null: no shaft here.
+     */
     Location spot() {
         ConfigurationSection s = lv.config().getConfigurationSection("shaft");
-        if (s == null || !s.contains("x")) {
+        if (s != null && s.contains("x")) {
+            World world = Bukkit.getWorld(s.getString("world", ""));
+            if (world == null) {
+                return null;
+            }
+            return new Location(world, s.getDouble("x"), s.getDouble("y"), s.getDouble("z"), (float) s.getDouble("yaw", 0.0), 0f);
+        }
+        String isle = lv.config().getString("shaft-isle", "");
+        if (isle == null || isle.isBlank() || !lv.hostedHere() || !(lv.plugin() instanceof AetherionMining mining)) {
             return null;
         }
-        World world = Bukkit.getWorld(s.getString("world", ""));
-        if (world == null) {
-            return null;
-        }
-        return new Location(world, s.getDouble("x"), s.getDouble("y"), s.getDouble("z"), (float) s.getDouble("yaw", 0.0), 0f);
+        Location onIsle = MineWorld.point(mining, isle);
+        return onIsle != null && MineWorld.onIsle(mining, onIsle) ? onIsle : null;
     }
 
     /** Where someone stands who has just come up: two steps out of the cage, back to it. */
@@ -149,6 +160,8 @@ final class LullShaft implements Listener {
 
     String remove() {
         lv.config().set("shaft", null);
+        // an empty default stays empty: copyDefaults only fills keys that are missing
+        lv.config().set("shaft-isle", "");
         lv.saveConfig();
         rebuild();
         return "§dKalle's chain shaft §7is gone.";
@@ -484,11 +497,13 @@ final class LullShaft implements Listener {
 
     /** For the admin's status line. */
     String describe() {
-        ConfigurationSection s = lv.config().getConfigurationSection("shaft");
-        if (s == null || !s.contains("x")) {
+        Location spot = spot();
+        if (spot == null) {
             return "§7chain shaft §cnot placed §8(/lullveins admin shaft)";
         }
-        return "§7chain shaft §f" + s.getString("world", "?") + String.format(Locale.US, " %.1f %.0f %.1f", s.getDouble("x"), s.getDouble("y"),
-                s.getDouble("z")) + (at == null ? " §8(not drawn: world or chunk not loaded)" : " §a(stands)");
+        ConfigurationSection s = lv.config().getConfigurationSection("shaft");
+        return "§7chain shaft §f" + spot.getWorld().getName() + String.format(Locale.US, " %.1f %.0f %.1f", spot.getX(), spot.getY(), spot.getZ())
+                + (s != null && s.contains("x") ? " §8(placed by hand)" : " §8(isle default)")
+                + (at == null ? " §8(not drawn: chunk not loaded)" : " §a(stands)");
     }
 }
