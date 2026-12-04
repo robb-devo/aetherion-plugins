@@ -256,8 +256,6 @@ def build():
             air |= (lift_line < 5.2) | (fall_line < 1.6)
             if y < shelf_bottom.min() + 30:
                 air |= (lift_line < 4.0) | (fall_line < 2.5)
-        if FLOOR - 36 <= y <= FLOOR:           # Kalle's pit in the floor
-            air |= (np.abs(DX) < 2.6) & (np.abs(DZ) < 2.6)
 
         for f, depth in ((F1, 35), (F2, 80), (F3, 125), (F4, 170)):   # station rings
             if f < y <= f + 7:
@@ -452,17 +450,17 @@ def haul_road(w):
 
 
 def lift(w):
-    """The lift's line below the rim: the chain down the whole shaft, a stage at every stop, its lamps in the dark.
-    The Headframe, the deck and the cage at the top are part of the town (town.py)."""
-    w.fill(53, FLOOR + 6, 540, 53, RIM - 1, 540, "chain[axis=y]")
+    """The lift's line below the rim: two guide chains down the whole shaft (the cage, a prop of the plugin, runs
+    between them), a stage at every stop, its lamps in the dark. The Headframe and the deck at the top are part of
+    the town (town.py)."""
+    for x in (51, 55):
+        w.fill(x, FLOOR + 5, 540, x, RIM - 1, 540, "chain[axis=y]")
     for name, f in (("s1", F1), ("s2", F2), ("s3", F3), ("s4", F4)):
         w.fill(51, f, 537, 55, f, 538, "spruce_planks")
-        for x in (51, 55):
-            w.set(x, f + 1, 538, "spruce_fence")
         w.mark(name + "_lift", 53, f + 1, 537)
     for y in range(FLOOR + 8, F4 - 14, 7):                                  # the lift's own lamps, as light on its line
-        w.set(54, y, 540, "light[level=11]")
-    w.mark("floor_lift", 53, FLOOR + 1, 540)
+        w.set(53, y, 542, "light[level=11]")
+    w.mark("floor_lift", 53, FLOOR + 1, 543)
 
 
 def water(w):
@@ -720,6 +718,9 @@ def floor(w):
 
 
 def dress(w):
+    # exact spots for the plugin's config (see places.py); the lift's stops from the top down
+    w.places = {"lift": {"x": 53.5, "z": 540.5, "stops": [
+        {"id": "top", "y": RIM + 1, "exit": "53.5 %d 537.5 180" % (RIM + 1), "bell": None}]}}
     stations(w)
     town(w)
     arrive = haul_road(w)
@@ -754,5 +755,6 @@ if __name__ == "__main__":
     world.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump({"axis": [CX, CZ], "rim": RIM, "stations": [F1, F2, F3, F4], "floor": FLOOR,
-                   "road_arrives_at_angle": arrive, "ore": world.ore, "marks": world.marks}, fh, indent=1)
+                   "road_arrives_at_angle": arrive, "ore": world.ore, "places": world.places,
+                   "marks": world.marks}, fh, indent=1)
     print("dumped", world.blocks.shape, "palette", len(world.palette), "road arrives at", arrive)

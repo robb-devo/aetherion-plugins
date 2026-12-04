@@ -234,7 +234,7 @@ def tour_shots(marks):
         look("Erzhof", toward("ore_yard", 5), P("ore_line_top"), lift=2),
         ("Die Stadt von oben", -30, 150, 610, -135, 40, 80),
         ("Am Korb: Blick in den Schacht", 53.5, 96, 536.5, 0, 48, 100),
-        look("Station 1 · The Terraces: Kips Erzlinie", P("kip_track_south"), P("kip_track_north"), raise_cam=1.5),
+        look("Station 1 · The Terraces: Kips Erzlinie", P("kips_siding"), P("kip_dig"), raise_cam=1.5),
         look("Station 1: Lift-Halt mit Glocke", toward("s1_bell", -4), P("s1_lift"), lift=1),
         look("Station 2 · Upper Galleries: Ring und Wasserfall", toward("s2_bell", -3), P("bors"), fov=95),
         look("Station 2: Tor in den Long Cut", toward("long_cut_door_88", 4), P("long_cut"), fov=90),

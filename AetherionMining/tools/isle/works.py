@@ -166,10 +166,14 @@ def lift_stop(w, f, r0, name, deep, plaza=False):
         w.set(x, f + 4, 538, log("x"))
     for x in (52, 54):
         w.set(x, f + 3, 538, "lantern[hanging=true]")
+        w.set(x, f + 1, 538, "dark_oak_fence")               # the mouth is railed: the cage hangs beyond the gate
+    w.set(53, f + 1, 538, "dark_oak_fence_gate[facing=south,open=false]")
     for x in (51, 55):                                       # short rails back from the posts
         if w.is_air(x, f + 1, 537):
             w.set(x, f + 1, 537, "dark_oak_fence")
     w.mark(name + "_lift", 53, f + 1, 537)
+    w.places["lift"]["stops"].append({"id": name, "y": f + 1, "exit": "53.5 %d 537.5 180" % (f + 1),
+                                      "bell": name + "_bell"})
     if not plaza:
         zm = AZ - int(r0 + 1)                                # the ring end of the doorway through the rib
         for z in range(zm - 2, 537):                         # nothing may stand in the doorway
@@ -200,25 +204,55 @@ def portals(w, geo):
 
 
 def kip_line(w, f):
-    """Kip's ore line on the west bench of The Terraces: a straight track, the points in its middle, the ore bin
-    at its south end, the spoil tip where the bend leads to the edge. The tub and the points are the plugin's."""
-    x = 23
-    for z in range(547, 568):
-        if w.name(x, f, z) == "air":
-            continue
-        w.set(x, f, z, "gravel" if z % 2 else "cobblestone")
-        w.set(x, f + 1, z, "rail[shape=north_south]")
-    for z in (547, 567):                                     # buffers
-        w.set(x, f + 1, z, "air")
-        w.set(x, f + 1, z, log("x"))
-    w.set(x, f + 1, 557, "rail[shape=north_south]")
-    w.set(x + 1, f + 1, 558, "rail[shape=east_west]") if w.name(x + 1, f + 1, 558) == "air" else None
-    w.mark("kip_dig", x - 2, f + 1, 549)
-    w.mark("kip_points", x - 1, f + 1, 557)
-    w.mark("kip_bin", x, f + 1, 566)
-    w.mark("kip_spoil", x + 1, f + 1, 558)
-    w.mark("kip_track_north", x, f + 1, 548)
-    w.mark("kip_track_south", x, f + 1, 566)
+    """Kip's Siding: a bay cut into the west wall of the S1 ring, north of his hut, so his line runs clear of the
+    ring walk. He digs at the bay's north face; the track runs south to the ore bin, the points in its middle send
+    the tub round a bend to the spoil heap at the back wall. Rails, tub, bin, heap and lever are the plugin's props
+    (KipLine draws them along the points below), so the generator only makes the room and the bed."""
+    x1, z1, z2 = 9, 538, 555
+    tx = 13
+    for z in range(z1, z2 + 1):
+        for x in range(x1, AX):
+            if math.hypot(x + 0.5 - AX - 0.5, z + 0.5 - AZ - 0.5) < 35.2:
+                break                                        # the ring's ledge begins here
+            high = 4 + (1 if hash01(x // 2, 7, z // 2, 417) < 0.45 and z < 551 and x > x1 else 0)
+            for y in range(f + 1, f + 1 + high):
+                w.set(x, y, z, "air")
+            h = hash01(x, f, z, 419)
+            if x == tx:
+                w.set(x, f, z, "gravel" if h < 0.7 else "coarse_dirt")       # the bed under the rails
+            else:
+                w.set(x, f, z, "cobblestone" if h < 0.3 else ("gravel" if h < 0.5 else ("tuff" if h < 0.62 else "andesite")))
+    for z in range(z1 + 1, z2, 4):                           # props along the open side
+        for x in range(x1, AX):
+            if math.hypot(x - AX, z - AZ) < 36.6:
+                top = f + 1
+                while w.is_air(x, top, z) and top < f + 7:
+                    top += 1
+                if 4 <= top - f - 1 <= 6:
+                    for y in range(f + 1, top):
+                        w.set(x, y, z, log("y"))
+                break
+    pit_lamp(w, tx + 3, f + 1, 543, toward=(-1, 0), glow=3)
+    pit_lamp(w, tx - 3, f + 1, 550, toward=(1, 0), glow=3)
+    cx = tx + 0.5
+    bend = [(cx - 0.1, 548.5), (cx - 0.4, 549.4), (cx - 0.9, 550.2), (cx - 1.5, 550.9), (cx - 2.1, 551.5),
+            (cx - 2.5, 552.2), (cx - 2.7, 553.0)]
+    y = f + 1
+    w.places["kip"] = {
+        "dig": "%.1f %d 539.6 180" % (cx, y),
+        "main": ["%.1f %d 541.8" % (cx, y), "%.1f %d 547.5" % (cx, y)],
+        "ore": ["%.1f %d 554.0" % (cx, y)],
+        "spoil": ["%.2f %d %.2f" % (px, y, pz) for px, pz in bend],
+        "lever": "%d %d 546" % (tx + 2, y),
+        "heap": "%.1f %d 554.2" % (cx - 2.9, y),
+        "rack": "%.1f %d 539.5 0" % (cx - 2.0, y),
+        "barrow": "%.1f %d 544.3 160" % (cx + 1.8, y),
+    }
+    w.mark("kip_dig", tx, y, 539)
+    w.mark("kip_points", tx + 2, y, 546)
+    w.mark("kip_bin", tx, y, 554)
+    w.mark("kip_spoil", tx - 3, y, 553)
+    w.mark("kips_siding", tx + 3, y, 547)
 
 
 def flume_bridge(w, f):
@@ -387,59 +421,40 @@ def crystals(w, geo):
 
 
 def floor(w, geo):
-    """The floor of the cavern: the gantry of Kalle's Chain Shaft, the Last Lamp, the lift's landing."""
+    """The floor of the cavern: the place of Kalle's Chain Shaft, the Last Lamp, the lift's landing. The shaft's
+    headframe, wheel and cage are the plugin's (LullShaft builds them from display blocks on the spot it is given),
+    so the generator only lays the pad they stand on and lights the way to it."""
     FLOOR = geo["FLOOR"]
     y = FLOOR + 1
-    # the gantry: four raked legs meeting over the pit, a winch drum under the cap, the chain down the middle
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            for i in range(0, 9):
-                px = 53 + sx * (5 - i // 2)
-                pz = 560 + sz * (5 - i // 2)
-                w.set(px, y + i, pz, log("y"))
-            w.set(53 + sx * 5, FLOOR, 560 + sz * 5, "polished_deepslate")
-    for i in range(-1, 2):
-        for k in range(-1, 2):
-            w.set(53 + i, y + 9, 560 + k, log("x") if k else "dark_oak_planks")
-    for x in range(51, 56):                                 # the drum
-        for dy in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                if abs(dy) + abs(dz) < 2:
-                    w.set(x, y + 6 + dy, 560 + dz, "stripped_dark_oak_wood" if (dy or dz) else log("x"))
-    for yy in range(FLOOR - 34, y + 5):
-        w.set(53, yy, 560, "chain[axis=y]")
-    for x, z in ((50, 557), (56, 557), (50, 563), (56, 563)):
-        if w.name(x, y, z) in ("polished_deepslate_wall",):
-            for yy in range(y, y + 4):
-                w.set(x, yy, z, "air")
-    for x in range(50, 57):                                 # a rail round the pit, open to the south
-        for z in range(557, 564):
-            if (x in (50, 56) or z in (557, 563)) and not (z == 563 and 52 <= x <= 54):
-                w.set(x, y, z, "polished_deepslate_wall")
-    for x, z in ((50, 557), (56, 557), (50, 563), (56, 563)):
+    for x in range(49, 58):                                 # the pad: dressed stone, a ring of darker tiles
+        for z in range(556, 565):
+            edge = x in (49, 57) or z in (556, 564)
+            w.set(x, FLOOR, z, "deepslate_tiles" if edge else "polished_deepslate")
+            for yy in range(y, y + 8):
+                if not w.is_air(x, yy, z) and "water" not in w.name(x, yy, z):
+                    w.set(x, yy, z, "air")
+    for x, z in ((49, 556), (57, 556), (49, 564), (57, 564)):
+        w.set(x, y, z, "polished_deepslate_wall")
         w.set(x, y + 1, z, "soul_lantern[hanging=false]")
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            w.set(53 + sx * 2, y + 7, 560 + sz * 2, "lantern[hanging=true]") if w.is_air(53 + sx * 2, y + 7, 560 + sz * 2) \
-                else None
     for z in (546, 550, 554):                               # the way from the lift to the shaft
         for x in (50, 56):
             if w.name(x, FLOOR, z) != "air" and w.is_air(x, y, z):
                 w.set(x, y, z, "polished_deepslate_wall")
                 w.set(x, y + 1, z, "soul_lantern[hanging=false]")
-    w.mark("kalle_shaft", 53, y, 564)
-    w.mark("kalle", 57, y, 566)
-    w.mark("marta", 48, y, 556)
+    w.mark("kalle_shaft", 53, y, 560)
+    w.mark("marta", 48, y, 558, facing="east")
+    w.places["kalle_shaft"] = "53.5 %d 560.5 180" % y       # yaw: the way out of the cage, towards the lift
     # the lift's landing: boards, two pit lamps
     for x in range(51, 56):
-        for z in range(538, 543):
+        for z in range(538, 546):
             if w.name(x, FLOOR, z) != "air":
                 w.set(x, FLOOR, z, "dark_oak_planks" if (x + z) % 3 else "spruce_planks")
     for x in (49, 57):
         for yy in range(y, y + 5):
-            if w.name(x, yy, 543) != "air":
-                w.set(x, yy, 543, "air")
-        pit_lamp(w, x, y, 543, (1, 0) if x == 49 else (-1, 0), glow=3)
+            if w.name(x, yy, 545) != "air":
+                w.set(x, yy, 545, "air")
+        pit_lamp(w, x, y, 545, (1, 0) if x == 49 else (-1, 0), glow=3)
+    w.places["lift"]["stops"].append({"id": "floor", "y": y, "exit": "53.5 %d 543.5 0" % y, "bell": "s4_bell"})
 
 
 def benches(w, geo):

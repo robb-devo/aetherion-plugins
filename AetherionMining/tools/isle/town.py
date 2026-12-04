@@ -195,26 +195,26 @@ def lift_deck(w):
     for x in range(48, 59):
         for z in range(537, 543):
             w.set(x, RIM, z, "spruce_planks" if (x + z) % 4 else "dark_oak_planks")
-    for x in (48, 53, 58):
+    for x in (48, 50, 56, 58):
         line(w, x, RIM - 1, 536, x, RIM - 1, 542)
-        if x != 53:
+        if x in (48, 58):
             line(w, x, RIM - 7, 536, x, RIM - 2, 541)
     for z in range(537, 543):
         for x in (48, 58):
             w.set(x, G, z, "dark_oak_fence")
     for x in range(48, 59):
-        if not 52 <= x <= 54:
-            w.set(x, G, 542, "dark_oak_fence")
+        w.set(x, G, 542, "dark_oak_fence")
     for x in (48, 58):
         w.set(x, G + 1, 542, "lantern[hanging=false]")
-    # the cage: a floor, four posts, a roof
-    w.fill(52, RIM, 539, 54, RIM, 541, "dark_oak_planks")
-    for x in (52, 54):
-        for z in (539, 541):
-            w.fill(x, G, z, x, G + 2, z, "iron_bars")
-    w.fill(52, G + 3, 539, 54, G + 3, 541, "dark_oak_slab[type=bottom]")
-    w.set(53, G + 3, 540, "dark_oak_planks")
-    w.mark("lift_top", 53, G, 538)
+    # the mouth of the shaft in the deck: a hole the size of the cage (the plugin hangs it there), a rail round
+    # it, a gate towards the winding house
+    w.fill(52, RIM, 539, 54, RIM, 541, "air")
+    for x in range(51, 56):
+        for z in range(538, 543):
+            if x in (51, 55) or z in (538, 542):
+                w.set(x, G, z, "dark_oak_fence")
+    w.set(53, G, 538, "dark_oak_fence_gate[facing=south,open=false]")
+    w.mark("lift_top", 53, G, 537)
     w.mark("lift_call", 56, G, 538)
 
 
@@ -588,6 +588,23 @@ def assay_office(w, c):
     kit.heap(c, W + 7, 0, 8, IRON_HEAP, r=1.8, h=2, seed=5)
     c.mark("hanne", W + 6, 0, 5, facing="south")
     kit.chimney(c, W - 4, 1, 4, top + 1)
+    # the record board in the yard before the lean-to: a timber frame with a dark back; the plugin writes the
+    # heaviest specimen of every ore on it (a text display, MineProps RECORDS)
+    bz = zf + 2
+    for x in (W - 1, W + 3):
+        for y in range(0, 5):
+            c.set(x, y, bz, log("y"))
+    for x in range(W - 1, W + 4):
+        c.set(x, 5, bz, log("x"))
+        mix_set(c, x, -1, bz, YARD)
+        mix_set(c, x, -1, bz + 1, YARD)
+    for x in range(W, W + 3):
+        for y in range(1, 5):
+            c.set(x, y, bz, "dark_oak_planks")
+        c.set(x, 0, bz, "spruce_planks")
+    kit.wall_lamp(c, W - 1, 3, bz + 1, "north")
+    kit.wall_lamp(c, W + 3, 3, bz + 1, "north")
+    c.mark("records_board", W + 1, 0, bz + 1, facing="south")
     return h
 
 
