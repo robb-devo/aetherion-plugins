@@ -138,6 +138,8 @@ public final class HudFocus {
     }
 
     private static final Map<UUID, Map<String, Entry>> ENTRIES = new ConcurrentHashMap<>();
+    /** Owners whose element is drawn slim: a thin short strip and one short line, no frame. */
+    private static final java.util.Set<String> SLIM = ConcurrentHashMap.newKeySet();
     /** Boss bars standing in for the element where the pack HUD is not up. */
     private static final Map<UUID, BossBar> FALLBACK = new ConcurrentHashMap<>();
     private static long seq;
@@ -224,6 +226,21 @@ public final class HudFocus {
         Map<String, Entry> mine = ENTRIES.get(player.getUniqueId());
         Entry entry = mine == null ? null : mine.get(owner);
         return entry != null && entry.until() > Bukkit.getCurrentTick();
+    }
+
+    /**
+     * From now on {@code owner}'s element is drawn slim (Robb 2026-12-04 on the Strike Rhythm: "mach es kleiner,
+     * nicht löschen"): a thin strip half as wide, one short line under it, no frame and no icon. For meters that run
+     * the whole time something is done, where the full element is too much in the middle of the screen.
+     */
+    public static void slim(String owner) {
+        if (owner != null) {
+            SLIM.add(owner);
+        }
+    }
+
+    public static boolean slim(Focus focus) {
+        return focus != null && focus.owner() != null && SLIM.contains(focus.owner());
     }
 
     /** The element to draw for {@code player} right now, or null. */
@@ -332,7 +349,7 @@ public final class HudFocus {
         float progress = focus.time() >= 0f ? focus.time() : Math.max(0f, focus.fill());
         BossBar.Color color = switch (focus.tint()) {
             case IDLE -> BossBar.Color.WHITE;
-            case CALM -> BossBar.Color.BLUE;
+            case CALM -> BossBar.Color.WHITE; // BLUE is the HUD carrier's: its background is clear in the pack
             case READY, HOT -> BossBar.Color.YELLOW;
             case GOOD -> BossBar.Color.GREEN;
             case WARN, BAD -> BossBar.Color.RED;

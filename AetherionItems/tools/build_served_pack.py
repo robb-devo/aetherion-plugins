@@ -30,8 +30,6 @@ COPY = (
     'assets/aetherion/textures/font/carrier',
     'assets/minecraft/shaders/core/rendertype_text.vsh',
     'assets/minecraft/shaders/core/rendertype_text.json',
-    'assets/minecraft/shaders/core/position_tex.vsh',
-    'assets/minecraft/shaders/core/position_tex.fsh',
     'assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png',
     'assets/aetherion/textures/item/gui',
     'assets/aetherion/models/item/gui',
@@ -120,6 +118,12 @@ REFERENCES = (
 DROP = (
     'assets/aetherion/font/panel.json',
     'assets/aetherion/textures/font/panel',
+    # The carrier's bar is hidden by a clear BLUE background alone since 2026-12-04; the shader that dropped it
+    # at the top slot is gone (it stopped working after a pack push in the middle of a session).
+    'assets/minecraft/shaders/core/position_tex.vsh',
+    'assets/minecraft/shaders/core/position_tex.fsh',
+    'v1_21_1/assets/minecraft/shaders/core/position_tex.vsh',
+    'v1_21_1/assets/minecraft/shaders/core/position_tex.fsh',
     # Old CIT rules from the first pack: clients with CIT Resewn / OptiFine (Robb's modpack) matched the name
     # "... Catch Sphere" and drew the old flat sprite over the whole-sphere model (snowball CMD 3601..3605) in the
     # hand and the bag. The models decide alone now (2026-11-29).

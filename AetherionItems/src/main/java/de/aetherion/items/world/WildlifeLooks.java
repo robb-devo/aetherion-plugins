@@ -1111,7 +1111,11 @@ public final class WildlifeLooks implements Listener {
             entity.remove();
             return;
         }
-        entity.setInvisible(false);
+        // Hilde's straw dummy is an unseen golem under block displays: showing it put the golem inside the dummy
+        // (Robb 2026-12-04, twice).
+        if (!entity.getScoreboardTags().contains("aetherion_training_dummy")) {
+            entity.setInvisible(false);
+        }
         if (hasTier(entity)
                 || entity.getPersistentDataContainer().has(ItemKeys.zoneSpawn(), PersistentDataType.STRING)) {
             disableSunBurn(entity);
