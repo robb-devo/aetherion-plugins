@@ -13,7 +13,8 @@ What it does, and nothing else:
   datapacks/            the data pack that lowers the world's floor is copied in (--datapack <folder>)
 
 Every file it changes is copied to the backup folder first; --rollback copies them back and removes what was
-new. Standard library only, so it runs on any python3. It refuses to work while the world's session.lock is held
+new. Files it writes keep the owner and mode of the file they replace (new ones take the world folder's); run it
+as the server's own user all the same. Standard library only, so it runs on any python3. It refuses to work while the world's session.lock is held
 by a running server (best effort: it checks for a server process that names the world's folder).
 """
 import argparse
@@ -50,6 +51,29 @@ def read_region(path):
     return out
 
 
+def like(path, ref):
+    """Give path the owner and mode of ref (a file it replaces, or the folder it is new in). The server runs as
+    its own user: a file left as root with mode 644 is a file the server cannot save. Best effort on the owner
+    (only root may give files away); run the swap as the server's user and there is nothing to give."""
+    try:
+        st = os.stat(ref)
+    except OSError:
+        return
+    if os.path.isdir(ref) and not os.path.isdir(path):
+        mode = st.st_mode & 0o666                       # a new file in a folder: the folder's bits without x
+    else:
+        mode = st.st_mode & 0o7777
+    try:
+        os.chmod(path, mode)
+    except OSError:
+        pass
+    if hasattr(os, "chown"):
+        try:
+            os.chown(path, st.st_uid, st.st_gid)
+        except OSError:
+            pass
+
+
 def write_region(path, chunks):
     locations = bytearray(SECTOR)
     stamps = bytearray(SECTOR)
@@ -69,6 +93,7 @@ def write_region(path, chunks):
         fh.write(locations)
         fh.write(stamps)
         fh.write(body)
+    like(tmp, path if os.path.isfile(path) else os.path.dirname(path))
     os.replace(tmp, path)
 
 
@@ -125,7 +150,11 @@ def rollback(world, backup):
     for rel, how in known["files"].items():
         dst = os.path.join(world, rel)
         if how == "copied":
-            shutil.copy2(os.path.join(backup, rel), dst)
+            ref = dst if os.path.isfile(dst) else os.path.dirname(dst)
+            tmp = dst + ".swap-tmp"
+            shutil.copy2(os.path.join(backup, rel), tmp)
+            like(tmp, ref)
+            os.replace(tmp, dst)
             print("restored", rel)
         elif how == "new" and os.path.isfile(dst):
             os.remove(dst)
@@ -199,8 +228,11 @@ def main():
     log.append("decor.json: %d props kept, %d of the old isle dropped, %d new" % (len(outside), len(old) - len(outside), len(fresh)))
     if a.apply:
         keep(a.backup, a.world, "decor.json", log)
-        with open(decor_path, "w", encoding="utf-8") as fh:
+        tmp = decor_path + ".swap-tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
             json.dump({"props": outside + fresh}, fh, indent=1)
+        like(tmp, decor_path if os.path.isfile(decor_path) else a.world)
+        os.replace(tmp, decor_path)
     if a.datapack:
         name = os.path.basename(os.path.normpath(a.datapack))
         rel = os.path.join("datapacks", name)
@@ -208,6 +240,11 @@ def main():
         if a.apply and not os.path.isdir(os.path.join(a.world, rel)):
             keep(a.backup, a.world, rel, log, new_dir=True)
             shutil.copytree(a.datapack, os.path.join(a.world, rel))
+            packs = os.path.join(a.world, "datapacks")
+            for root, dirs, files in os.walk(os.path.join(a.world, rel)):
+                like(root, packs)
+                for f in files:
+                    like(os.path.join(root, f), a.world)
     print("\n".join(log))
     print("APPLIED" if a.apply else "dry run: nothing was changed (add --apply)")
 

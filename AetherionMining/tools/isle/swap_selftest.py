@@ -87,6 +87,8 @@ def main():
     (bx1, bx2), (bz1, bz2) = manifest["blocks"]["x"], manifest["blocks"]["z"]
     old_props = [{"x": bx1 + 5.5, "y": 70.0, "z": bz1 + 5.5, "cmd": 1}, {"x": bx2 + 400.5, "y": 70.0, "z": 0.5, "cmd": 2}]
     json.dump({"props": old_props}, open(os.path.join(world, "decor.json"), "w"))
+    odd = os.path.join(world, "region", names[0])
+    os.chmod(odd, 0o666)                                 # as on the host: the swap must leave a file's mode alone
     before = digest(world)
 
     def run(*extra):
@@ -118,6 +120,8 @@ def main():
                 bad.append("%s/%s: a chunk outside the isle changed" % (side, name))
             if side != "region" and len(now) != len(keepers):
                 bad.append("%s/%s: %d entries left, %d expected" % (side, name, len(now), len(keepers)))
+    if os.stat(odd).st_mode & 0o777 != 0o666:
+        bad.append("the swap changed a region file's mode to %o" % (os.stat(odd).st_mode & 0o777))
     if total != (cx2 - cx1 + 1) * (cz2 - cz1 + 1):
         bad.append("the stage holds %d chunks" % total)
     props = json.load(open(os.path.join(world, "decor.json")))["props"]
@@ -138,6 +142,8 @@ def main():
             bad.append("%s reads %s" % (what, got))
     run("--rollback")
     after = digest(world)
+    if os.stat(odd).st_mode & 0o777 != 0o666:
+        bad.append("the rollback changed a region file's mode")
     if after != before:
         diff = sorted(set(before.items()) ^ set(after.items()))
         bad.append("the rollback left a difference: %s" % sorted({k for k, _ in diff})[:6])
