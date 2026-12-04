@@ -79,7 +79,21 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-03 23:44 CET)
+## Live plugin builds (sha256 prefix, 2026-12-04 01:54 CET)
+
+**One forge, Lullveins packages 1 and 2, 2026-12-04 01:54 CET (`main` `582e25a6`, PR #272 with #271, #273, #275,
+sections "One forge on the Mining Isle", "Lullveins package 1", "Lullveins package 2"):** Items `2c0e4c4a`, Quests
+`c6bd26e2` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (were Items `5e06fc25`, Quests `94fe0e9c`); Mining `9949393e`
+on mmo-t, mmo-r, mmo-c, mmo-m. Core `ccfea32f` unchanged; no pack. No player online during the round; boots clean
+(no stack at `de.aetherion`; the known Essentials line on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island line on
+mmo-r). What the jars did on their own at the first start: on **mmo-r** (the Mining Isle's host) Brann moved up to
+the Forgehand's anvil (`forge-up: true` in `mine-cast.yml`, `forge-site.yml` written by Quests, the Forgehand's row
+gone from `npcs.yml`); the other backends have no forge to merge (mmo-i and mmo-m still carry a Forgehand row for a
+world they do not load, which is harmless). `economy.yml` is version 5 on all six (old file kept as `.v4.bak`). The
+Lullveins world on mmo-r was generated anew (shape 2 -> 4, 16 old files removed) and is open to admins only, as
+before. The drill's own look (PR #276) is NOT in this round. Nothing tested in-game. Rollback
+`staging/forgelull-20261204-005959/rollback.sh --all` (jars only; scripts: branch `claude/forgelull-deploy`,
+`deploy/forgelull`).
 
 **Mining road, shared special ranks, Bonegraft carry, 2026-12-03 23:36-23:44 CET (`main` `0b1c0673`, PR #264 + #267 +
 #268, section "Mining progression, one road front to back"):** Items `5e06fc25`, Quests `94fe0e9c` on mmo-t, mmo-r,
@@ -2486,7 +2500,7 @@ Mining as one road, combat as the second chapter. Items + Quests on the six MMO 
   a Mining Pickaxe in the middle) that shows after the stamp. It contradicts the rule above and goes with the next
   Items round.
 
-## One forge on the Mining Isle (2026-12-04 night, cloud session, branch `claude/isle-forge`, NOT live)
+## One forge on the Mining Isle (2026-12-04 night, cloud session, live since 2026-12-04 01:54 CET)
 
 Robb after the playtest: two forges on the isle are one too many, merge them, and whoever gets a blueprint tool must
 be pointed to the smith. Items + Quests + Mining, compiled, German overlay check green, nothing tested in-game. The
@@ -2515,7 +2529,7 @@ forge house as a building is not in this round (it needs a look at the isle map 
 - Open, noted for Robb: several Forge Marks still ask Compressed Diamond although the isle has no diamond ore.
 - Deploy: Items + Quests on the six MMO backends and Mining on mmo-t, mmo-r, mmo-c, mmo-m, together, on Robb's go.
 
-## Lullveins package 1: understand it, and what things are for (2026-12-04 night, cloud session, branch `claude/lullveins-understand`, NOT live)
+## Lullveins package 1: understand it, and what things are for (2026-12-04 night, cloud session, live since 2026-12-04 01:54 CET)
 
 Robb and David stood on the Core Ring and did not know where to start (playtest 2026-12-03). Plan package 1 of 3.
 Items + Mining, compiled, German overlay check green, nothing tested in-game.
@@ -2544,7 +2558,7 @@ Items + Mining, compiled, German overlay check green, nothing tested in-game.
 - Not in this package: the drill's own texture. It needs a pack swap and comes with package 2 (look), which changes
   the pack anyway (lift model).
 
-## Lullveins package 2: the look (2026-12-04 night, cloud session, branch `claude/lullveins-look`, NOT live)
+## Lullveins package 2: the look (2026-12-04 night, cloud session, live since 2026-12-04 01:54 CET; the drill's look not yet)
 
 Robb after the playtest: the design "noch etwas krasser", the shafts too, a nicer lift, two lifts so two can ride, the
 run's end animated harder, the beams not visible through walls. Plan package 2 of 3. Mining only, compiled, German
