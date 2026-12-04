@@ -67,7 +67,7 @@ public class RecipeDefinition {
     ) {
 
         this.id = id;
-        this.category = category;
+        this.category = RecipeCategory.shelf(id, category);
         this.result = result.clone();
         this.rarity = rarity;
 

@@ -139,6 +139,32 @@ public enum RecipeCategory {
 
     /*
      * =========================================================
+     * SHELF
+     * =========================================================
+     *
+     * Where the book files a recipe. Every armour piece of the
+     * five skill sets and the diving set stands under ARMOR,
+     * one shelf per skill (a playtester's idea, 2026-12-03:
+     * armour as one category, sorted by skill); the skill
+     * categories keep the tools. The catcher set stays with the
+     * Aethermobs, whose category has its own lock.
+     * =========================================================
+     */
+
+    private static final java.util.regex.Pattern SKILL_ARMOR = java.util.regex.Pattern.compile(
+            "^(?:(?:combat|mining|farming|foraging|fishing)_(?:helmet|chestplate|leggings|boots)(?:_\\d)?"
+                    + "|diving_(?:helmet|chestplate|leggings|boots))$");
+
+    public static RecipeCategory shelf(String id, RecipeCategory registered) {
+        if (id != null && SKILL_ARMOR.matcher(id.toLowerCase(java.util.Locale.ROOT)).matches()) {
+            return ARMOR;
+        }
+        return registered;
+    }
+
+
+    /*
+     * =========================================================
      * DISPLAY NAME
      * =========================================================
      */

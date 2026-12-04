@@ -172,6 +172,17 @@ public class RecipeBookListener implements Listener {
             return;
         }
 
+        // Armor: the shelves are tabs in the top row
+        if (category == RecipeCategory.ARMOR) {
+            int shelfPage = recipeBookGUI.shelfPageAt(player, slot);
+            if (shelfPage > 0) {
+                if (shelfPage != holder.getPage()) {
+                    recipeBookGUI.openCategory(player, category, shelfPage);
+                }
+                return;
+            }
+        }
+
         if (recipeBookGUI.isGearSetCategory(category)) {
             RecipeDefinition armorRecipe = recipeBookGUI.getGearRecipe(player, category, holder.getPage(), slot);
             if (armorRecipe == null) {
