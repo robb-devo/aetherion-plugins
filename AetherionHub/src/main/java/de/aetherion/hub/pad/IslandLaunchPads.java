@@ -489,7 +489,7 @@ public final class IslandLaunchPads implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (player.isSneaking() || player.isGliding()) {
+        if (player.isSneaking() || player.isGliding() || rides.containsKey(player.getUniqueId())) {
             return;
         }
         if (player.getGameMode() == GameMode.SPECTATOR) {
@@ -895,6 +895,14 @@ public final class IslandLaunchPads implements Listener {
 
         Ride ride = new Ride(pad, seat, to);
         rides.put(player.getUniqueId(), ride);
+        // the client's own "press sneak to dismount" line would be wrong here: where the ride goes takes its place
+        String goal = de.aetherion.hub.origin.OriginPads.destination(pad.id());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline() && rides.get(player.getUniqueId()) == ride) {
+                de.aetherion.core.api.ActionBarLane.show(player,
+                        Component.text("⇗ " + goal, NamedTextColor.AQUA));
+            }
+        }, 2L);
         ride.task = new BukkitRunnable() {
             int tick = 0;
 
