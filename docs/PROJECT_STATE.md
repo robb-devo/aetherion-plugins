@@ -2662,7 +2662,7 @@ overlay check green, nothing tested in-game.
 - **Open**: walk it. How hard a T1 zombie hits a recruit in stone armour, whether four are the right number, the
   ring's size against the vanilla attack indicator at other GUI scales, the dummy's look in motion.
 
-## Lullveins package 3: Kalle's chain shaft (2026-12-04, live since 13:10 CET, the shaft stands since 13:40 CET)
+## Lullveins package 3: Kalle's chain shaft (2026-12-04, live since 13:10 CET, the shaft stands since about 13:17 CET)
 
 The plan's third package (Robb 2026-12-03): the way down belongs on the Mining Isle, not behind a command. Mining
 only, compiled, German overlay check green, nothing tested in-game.
