@@ -90,12 +90,32 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         } catch (LinkageError error) {
             plugin.getLogger().warning("Fishing Isle: AetherionItems stat hook unavailable — Angler Rank bonuses off.");
         }
+        nameplaces(true);
         plugin.getLogger().info("Fishing Isle: " + waters.size() + " waters, " + shoals.spots().size()
                 + " shoal spots, " + cast.placedCount() + " NPCs placed, footprint " + LakeWorld.describe());
     }
 
+    /**
+     * The place plate top right (Items' AreaService): the named water under the player (Mirror Reach, Lantern Cove ...),
+     * else "Fishing Isle" anywhere in the footprint (2026-12-04 zone check: mmo-r draws no Area Tool disk here).
+     */
+    private void nameplaces(boolean on) {
+        try {
+            de.aetherion.items.world.AreaService.placeNamer("fishing", on ? at -> {
+                if (!LakeWorld.onIsle(at)) {
+                    return null;
+                }
+                Waters.Water water = waters.at(at);
+                return water != null ? water.name() : "Fishing Isle";
+            } : null);
+        } catch (LinkageError | RuntimeException ex) {
+            // an older Items jar: the plate keeps the Area Tool names
+        }
+    }
+
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        nameplaces(false);
         lesson.shutdown();
         if (itemsHooked) {
             ActiveEquipmentStats.unregisterProvider(this);

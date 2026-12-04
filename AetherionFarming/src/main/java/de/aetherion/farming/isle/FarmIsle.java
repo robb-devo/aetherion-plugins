@@ -88,11 +88,26 @@ public final class FarmIsle implements Listener, StatProvider {
         } catch (LinkageError error) {
             plugin.getLogger().warning("Eldervale: AetherionItems stat hook unavailable — Harvest bonuses off.");
         }
+        nameplaces(true);
         plugin.getLogger().info("Eldervale Farming Isle: " + plots.size() + " plots, " + cast.placedCount() + " NPCs placed.");
+    }
+
+    /**
+     * The place plate top right (Items' AreaService): "Farming Isle" anywhere in the isle's footprint (2026-12-04 zone
+     * check: mmo-r draws no Area Tool disk here, so the plate said Wilderness).
+     */
+    private void nameplaces(boolean on) {
+        try {
+            de.aetherion.items.world.AreaService.placeNamer("farming",
+                    on ? at -> IsleWorld.onIsle(plugin, at) ? "Farming Isle" : null : null);
+        } catch (LinkageError | RuntimeException ex) {
+            // an older Items jar: the plate keeps the Area Tool names
+        }
     }
 
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        nameplaces(false);
         if (itemsHooked) {
             ActiveEquipmentStats.unregisterProvider(this);
             itemsHooked = false;
