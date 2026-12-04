@@ -1,0 +1,32 @@
+name: M2 cache (throwaway)
+
+on:
+  push:
+    branches: [claude/m2-cache]
+
+jobs:
+  m2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build everything once
+        run: |
+          mvn -B -Dmaven.test.skip=true install
+          mvn -B -f SamuraiBoss/pom.xml -Dmaven.test.skip=true package || true
+      - name: Pack the repository
+        run: |
+          cd ~/.m2/repository
+          rm -rf de/aetherion
+          find . -name '_remote.repositories' -delete
+          find . -name '*.lastUpdated' -delete
+          tar czf $GITHUB_WORKSPACE/m2.tgz .
+          ls -la $GITHUB_WORKSPACE/m2.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m2
+          path: m2.tgz
+          retention-days: 3
