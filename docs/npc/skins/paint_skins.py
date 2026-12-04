@@ -1227,6 +1227,26 @@ CAST = {
                       torso=dict(shirt="5a8a4a", sleeve="5a8a4a", sleeve_len=6, over="overalls", over_color="8a7a5a",
                                  suspenders="5a4a34"),
                       legs=dict(pants="8a7a5a", boots="3a2a1c", boot_h=3, patch="a08a62")),
+    # Three more hands at work on the isle (MineCrew, 2026-12-04).
+    # Pip, Brann's bellows boy: sooty, dark messy hair under a red bandana, rolled sleeves, a leather apron.
+    "mine_pip": dict(skin="warm", eyes="brown", hair="3a2a1e", hair_style="messy", fringe=2, rosy=True, mouth="grin",
+                     soot=True,
+                     hat=dict(kind="bandana", color="b83a2a", rows=2),
+                     torso=dict(shirt="b8a888", sleeve="b8a888", sleeve_len=3, over="apron", over_color="5a3e28",
+                                gloves="4a3424"),
+                     legs=dict(pants="4a4438", boots="2a2016", boot_h=3, patch="5a5446")),
+    # Marta Windlass keeps the chain of Kalle's shaft: greying braid under a blue headscarf, dark vest, oily gloves.
+    "mine_marta": dict(slim=True, skin="light", eyes="grey", hair="6a625a", hair_style="braid", mouth="flat",
+                       hat=dict(kind="headscarf", color="3a5a7a", rows=2),
+                       torso=dict(shirt="8a7a66", sleeve="8a7a66", sleeve_len=7, over="vest", over_color="2e363a",
+                                  gloves="2a2420", belt="2a1e14", belt_row=9, buckle="9a8a60"),
+                       legs=dict(pants="3a3a36", boots="22201c", boot_h=4)),
+    # Hanne washes ore at the basin in Lantern Row: straw hat, teal shirt with rolled sleeves, a pale apron, high boots.
+    "mine_hanne": dict(slim=True, skin="tan", eyes="green", hair="8a4a2a", hair_style="ponytail", freckles=True,
+                       mouth="smirk",
+                       hat=dict(kind="wide", color="d8c078", band="3a6a6a", rows=2),
+                       torso=dict(shirt="4a8a8a", sleeve="4a8a8a", sleeve_len=3, over="apron", over_color="d8cfb8"),
+                       legs=dict(pants="5a4a3a", boots="2e3a3a", boot_h=5)),
     # Foreman Brann at Jawcamp: bone-white hardhat with lamp, rust vest, black beard.
     "jaw_brann": dict(skin="brown", eyes="dark", hair="2a1e14", hair_style="short", beard="full", beard_color="2a1e14",
                       frown=True, mouth="flat",
@@ -1424,6 +1444,7 @@ MODULE_OUT = {
     "mine_wick": _MINING, "mine_otto": _MINING, "mine_nan": _MINING, "mine_ilse": _MINING, "mine_brann": _MINING,
     "mine_hollis": _MINING, "jaw_brann": _MINING, "jaw_keeper": _MINING, "jaw_grafter": _MINING,
     "veins_foreman": _MINING, "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
+    "mine_pip": _MINING, "mine_marta": _MINING, "mine_hanne": _MINING,
     "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,
     "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
     "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,

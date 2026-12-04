@@ -21,7 +21,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * The crew at the faces: three miners who are simply at work when you come by. Bors swings slow and heavy and hums
  * his father's work song, Edda strikes in quick threes and counts, Jory (the apprentice, sent to the far wall "for
  * practice") misses now and then. Walk up and they say something; right-click and they stop for a word (a tip that is
- * true on this isle). They work only while somebody is near enough to see it. Spots: {@code mine-scenes.crew.<id>}.
+ * true on this isle). Since 2026-12-04 three more hands up top: Pip pumps the bellows in Brann's forge house, Marta
+ * keeps the chain of Kalle's shaft greased, Hanne washes ore at the basin in Lantern Row. They work only while
+ * somebody is near enough to see it. Spots: {@code mine-scenes.crew.<id>}.
  */
 final class MineCrew {
 
@@ -29,11 +31,23 @@ final class MineCrew {
     private static final double GREET = 5.0;
     private static final long GREET_COOLDOWN_MS = 4L * 60_000L;
 
-    enum Style { HEAVY, BURST, CLUMSY }
+    enum Style { HEAVY, BURST, CLUMSY, PUMP, GREASE, WASH }
 
-    /** One crew member: who, how they swing, what they say walking by and when asked. */
+    /**
+     * One crew member: who, how they work, what they say walking by and when asked. {@code tool} is the badge's icon
+     * and what they hold, unless {@code bare} (empty hands).
+     */
     record Member(String id, String name, String color, String skin, boolean slim, String voice, Material tool,
-                  Style style, String[][] greets, String[][] talks) {
+                  boolean bare, Style style, String[][] greets, String[][] talks) {
+
+        Member(String id, String name, String color, String skin, boolean slim, String voice, Material tool,
+               Style style, String[][] greets, String[][] talks) {
+            this(id, name, color, skin, slim, voice, tool, false, style, greets, talks);
+        }
+
+        ItemStack held() {
+            return bare ? null : new ItemStack(tool);
+        }
     }
 
     static final Member BORS = new Member("bors", "Bors", "§6", "mine_bors", false, "eldervale_upgrade",
@@ -90,7 +104,79 @@ final class MineCrew {
                     {"Don't tell Edda, but I lost count at four.", "Sag's nicht Edda, aber ich hab bei vier aufgehört zu zählen."}
             });
 
-    static final Member[] ALL = {BORS, EDDA, JORY};
+    static final Member PIP = new Member("pip", "Pip", "§c", "mine_pip", false, "lark",
+            Material.LEATHER, true, Style.PUMP,
+            new String[][] {
+                    {"Brann says the fire eats air. So I feed it.", "Brann sagt, das Feuer frisst Luft. Also füttere ich es."},
+                    {"Mind the sparks. They bite.", "Pass auf die Funken auf. Die beißen."},
+                    {"Eight pumps, then a breather. That's the deal.", "Acht Züge, dann kurz verschnaufen. So ist es abgemacht."}
+            },
+            new String[][] {
+                    {"Got a blueprint tool? Brann puts it on the anvil. Bring the Upgrade Stone that fits.",
+                            "Hast du ein Blueprint-Werkzeug? Brann legt es auf den Amboss. Bring den passenden Upgrade Stone mit."},
+                    {"A Mark stays on you, not on your pick. Brann has five kinds.",
+                            "Eine Marke bleibt auf dir, nicht auf deiner Spitzhacke. Brann hat fünf Sorten."},
+                    {"Upgrade Stones, flares, the canary cage: all on Brann's wares page.",
+                            "Upgrade Stones, Fackeln, der Kanarienkäfig: alles auf Branns Seite mit den Schmiedewaren."},
+                    {"One day I'll hold the hammer. Today I hold the bellows.",
+                            "Eines Tages halte ich den Hammer. Heute halte ich den Blasebalg."}
+            });
+
+    static final Member MARTA = new Member("marta", "Marta", "§b", "mine_marta", true, "canopy_clerk",
+            Material.BRUSH, Style.GREASE,
+            new String[][] {
+                    {"Mind the cage, it swings.", "Vorsicht am Korb, der schwingt."},
+                    {"A dry chain sings. A greased one works.", "Eine trockene Kette singt. Eine geschmierte arbeitet."},
+                    {"Looking down? Everybody does.", "Du schaust nach unten? Das macht jeder."}
+            },
+            new String[][] {
+                    {"This shaft goes down to the Lullveins. Kalle runs the bottom, I keep the top.",
+                            "Der Schacht führt hinunter in die Lullveins. Kalle hat unten das Sagen, ich halte oben alles in Schuss."},
+                    {"Stand in the cage and hold still. The wheel does the rest.",
+                            "Stell dich in den Korb und halt still. Den Rest macht das Rad."},
+                    {"Kalle decides who rides. If the cage stays put, come back with more mining in your arms.",
+                            "Kalle entscheidet, wer fährt. Bleibt der Korb stehen, komm wieder, wenn du mehr Bergbau in den Armen hast."},
+                    {"Coming back up, you step out right here by the frame.",
+                            "Wenn du wieder hochkommst, steigst du genau hier am Gerüst aus."}
+            });
+
+    static final Member HANNE = new Member("hanne", "Hanne", "§3", "mine_hanne", true, "eldervale_welcome",
+            Material.BOWL, Style.WASH,
+            new String[][] {
+                    {"Careful, that's my clean pile.", "Vorsicht, das ist mein sauberer Haufen."},
+                    {"Mud on the outside, money on the inside.", "Außen Dreck, innen Geld."},
+                    {"Wet hands, good eyes.", "Nasse Hände, gute Augen."}
+            },
+            new String[][] {
+                    {"Deeper down the ore gets better. I see it in what the crew brings up.",
+                            "Weiter unten wird das Erz besser. Ich sehe es an dem, was die Leute hochbringen."},
+                    {"Found a crystal? Ilse buys them.", "Einen Kristall gefunden? Ilse kauft sie."},
+                    {"Otto's contracts count ore by the piece. Read the slip before you dig.",
+                            "Ottos Aufträge zählen Erz nach Stück. Lies den Zettel, bevor du gräbst."},
+                    {"No diamonds on this isle, whatever Jory tells you. Emerald sits deepest.",
+                            "Auf dieser Insel gibt es keine Diamanten, egal was Jory erzählt. Smaragd liegt am tiefsten."}
+            });
+
+    static final Member[] ALL = {BORS, EDDA, JORY, PIP, MARTA, HANNE};
+
+    /** True for a crew member's id (the {@code scene:<id>:here} command). */
+    static boolean isMember(String id) {
+        for (Member member : ALL) {
+            if (member.id().equalsIgnoreCase(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** "bors|edda|...": the ids for a usage line. */
+    static String ids() {
+        StringBuilder out = new StringBuilder();
+        for (Member member : ALL) {
+            out.append(out.length() == 0 ? "" : "|").append(member.id());
+        }
+        return out.toString();
+    }
 
     /** A member at work: their body, their spot and where they are in their rhythm. */
     private static final class Hand {
@@ -149,7 +235,7 @@ final class MineCrew {
     void ensure() {
         for (Hand hand : hands) {
             if (hand.spot != null) {
-                hand.body.ensure(hand.spot, new ItemStack(hand.who.tool()));
+                hand.body.ensure(hand.spot, hand.who.held());
             }
         }
     }
@@ -240,7 +326,45 @@ final class MineCrew {
                     }
                 }
             }
+            case PUMP -> {
+                // the bellows: a pull every second, a breather after eight
+                if (hand.beat % 10 == 0) {
+                    reach(hand, Sound.ENTITY_PHANTOM_FLAP, 0.45f, 0.55f);
+                    if (++hand.swings % 8 == 0) {
+                        hand.pause = 30;
+                    }
+                }
+            }
+            case GREASE -> {
+                // the chain: two strokes with the brush, then a tug to hear whether it runs
+                int at = hand.beat % 40;
+                if (at == 6 || at == 12) {
+                    reach(hand, Sound.BLOCK_CHAIN_HIT, 0.5f, at == 6 ? 1.1f : 1.3f);
+                } else if (at == 26) {
+                    reach(hand, Sound.BLOCK_CHAIN_PLACE, 0.6f, 0.8f);
+                    if (++hand.swings % 5 == 0) {
+                        hand.pause = 30;
+                    }
+                }
+            }
+            case WASH -> {
+                // the pan: three swirls in the water, then a look at what came clean
+                int at = hand.beat % 45;
+                if (at == 5 || at == 10 || at == 15) {
+                    reach(hand, Sound.ENTITY_GENERIC_SWIM, 0.3f, 1.4f);
+                } else if (at == 28 && ThreadLocalRandom.current().nextInt(2) == 0) {
+                    de.aetherion.core.api.Vfx.spark(face(hand).add(0, -0.3, 0), de.aetherion.core.api.Vfx.SPARK, 0.5);
+                }
+            }
         }
+    }
+
+    /** A working reach without a rock face: the arm swings, the work makes its sound. */
+    private void reach(Hand hand, Sound sound, float volume, float pitch) {
+        hand.body.move(hand.spot, true);
+        Location face = face(hand);
+        face.getWorld().playSound(face, sound, SoundCategory.NEUTRAL, volume,
+                pitch + (float) ThreadLocalRandom.current().nextDouble(-0.04, 0.04));
     }
 
     private Location face(Hand hand) {

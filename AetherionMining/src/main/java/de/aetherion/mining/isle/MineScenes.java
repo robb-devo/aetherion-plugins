@@ -248,7 +248,7 @@ final class MineScenes implements Listener {
 
     // ------------------------------------------------------------------ DEV
 
-    /** {@code scene:status}, {@code scene:reload}, {@code scene:<kip|bors|edda|jory>:here} (where you stand). */
+    /** {@code scene:status}, {@code scene:reload}, {@code scene:<kip|bors|edda|jory|pip|marta|hanne>:here} (where you stand). */
     String dev(Player player, String verb, String arg) {
         if (verb == null || verb.isBlank() || verb.equals("status")) {
             return "§7Scenes: " + (on ? "§aon" : "§coff") + "\n" + kip.status() + "\n" + crew.status()
@@ -269,7 +269,7 @@ final class MineScenes implements Listener {
         }
         String id = verb.toLowerCase(Locale.ROOT);
         if (!"here".equals(arg)) {
-            return "§7/mineisle dev scene:<kip|bors|edda|jory>:here §8(sets their spot where you stand, facing your way)";
+            return "§7/mineisle dev scene:<kip|" + MineCrew.ids() + ">:here §8(sets their spot where you stand, facing your way)";
         }
         Location at = player.getLocation();
         String spot = MineText.num(Math.round(at.getX() * 10) / 10.0) + " " + MineText.num(Math.round(at.getY() * 10) / 10.0)
@@ -277,7 +277,7 @@ final class MineScenes implements Listener {
         String path;
         if (id.equals("kip")) {
             path = "mine-scenes.kip.dig";
-        } else if (id.equals("bors") || id.equals("edda") || id.equals("jory")) {
+        } else if (MineCrew.isMember(id)) {
             path = "mine-scenes.crew." + id;
         } else {
             return "§cNo scene NPC called " + verb + ".";

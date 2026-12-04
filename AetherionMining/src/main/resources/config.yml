@@ -390,6 +390,12 @@ mine-scenes:
     bors: "67.5 72 531.5 90"
     edda: "68.5 75 523.5 90"
     jory: "111.5 77 547.5 -90"
+    # up top since 2026-12-04: Pip at the bellows of Brann's forge house (he faces west, to the bellows), Marta at
+    # Kalle's chain shaft on Lantern Row's square (east of the frame, facing it), Hanne at the rim of the basin east
+    # of the square (facing the water). Move one with /mineisle dev scene:<pip|marta|hanne>:here
+    pip: "51.5 90 496.9 90"
+    marta: "21.6 90 590.5 90"
+    hanne: "27.5 90 585.5 -90"
   # "x y z sound volume radius every-seconds [pitch]": played now and then near the spot for whoever is close
   ambience:
     - "39.5 40 478.5 minecraft:block.furnace.fire_crackle 0.8 14 4"
