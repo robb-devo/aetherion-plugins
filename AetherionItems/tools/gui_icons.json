@@ -523,6 +523,12 @@
       "aetherion:item/gui/empty"
     ]
   ],
+  "iron_nugget": [
+    [
+      8611,
+      "aetherion:item/quest/horseshoes"
+    ]
+  ],
   "iron_pickaxe": [
     [
       7707,
