@@ -198,7 +198,7 @@ final class LullCast implements Listener {
         }
         FancyBody.Spec spec = new FancyBody.Spec(lv.plugin(), npc.body(), npc.at(world))
                 .skin(npc.castId, npc.slim)
-                .hand(new ItemStack(npc.hand))
+                .hand(npc == Npc.GORM ? LullItems.drillLook(new ItemStack(npc.hand)) : new ItemStack(npc.hand))
                 .turnToPlayer(true, 7)
                 .visibility(48);
         if (!FancyBody.spawn(spec)) {

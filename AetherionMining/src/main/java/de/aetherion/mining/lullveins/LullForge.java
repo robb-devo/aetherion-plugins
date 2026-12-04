@@ -182,7 +182,8 @@ final class LullForge implements Listener {
             lore.add("");
             lore.add(affords(player, HEAD[1]) ? (german ? "§eKlick: schmieden" : "§eClick: forge it")
                     : (german ? "§cDir fehlt noch etwas." : "§cYou are missing something."));
-            ItemStack build = icon(Material.NETHERITE_PICKAXE, german ? "§b§lLullbohrer schmieden" : "§b§lForge a Lull Drill", lore);
+            ItemStack build = LullItems.drillLook(
+                    icon(Material.NETHERITE_PICKAXE, german ? "§b§lLullbohrer schmieden" : "§b§lForge a Lull Drill", lore));
             if (affords(player, HEAD[1])) {
                 glint(build);
             }

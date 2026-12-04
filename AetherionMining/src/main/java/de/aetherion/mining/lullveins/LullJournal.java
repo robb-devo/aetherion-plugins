@@ -142,8 +142,8 @@ final class LullJournal implements Listener {
                     + " §7Motor §b" + (drill.motor() > 0 ? LullItems.ROMAN[drill.motor()] : "–")
                     + " §7Tank §b" + (drill.tank() > 0 ? LullItems.ROMAN[drill.tank()] : "–"));
         }
-        inv.setItem(SLOT_STEP3, icon(Material.NETHERITE_PICKAXE,
-                german ? "§d§l3 §8· §dSplitter zu Gorm" : "§d§l3 §8· §dSplinters to Gorm", three, false));
+        inv.setItem(SLOT_STEP3, LullItems.drillLook(icon(Material.NETHERITE_PICKAXE,
+                german ? "§d§l3 §8· §dSplitter zu Gorm" : "§d§l3 §8· §dSplinters to Gorm", three, false)));
 
         // finds
         int mask = lv.finds().mask(player);

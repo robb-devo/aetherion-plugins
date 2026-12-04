@@ -2576,5 +2576,10 @@ overlay check green, looked at in the offline renderer only, nothing tested in-g
   the action bar counts the splinters; then the reward appears line by line under the title, with a chat summary.
 - **Ore** after the changes: 55,707 blocks (56,312 before), 62% in veins of four or more.
 - `LullShape.VERSION` 4: **the Lullveins world is generated anew on the host's next start.**
-- Not in this package: the drill's own texture (a drawn texture plus a pack swap, a small follow-up).
+- **The drill has its own look** (follow-up, branch `claude/lull-drill-look`, NOT live): a 32 px handheld sprite
+  (grip, copper collars, steel motor housing with a violet resonance window, the tank, a spiral bit), drawn by
+  `AetherionItems/tools/gen_lull_items.py`, CustomModelData 8601 on `minecraft:netherite_pickaxe`
+  (`LullItems.CMD_DRILL`; registered in `gui_icons.json`, paths in `build_served_pack.py`'s COPY). Drills forged
+  before are redrawn on join; Gorm holds one, the forge's and the Journal's drill tiles show it. **Needs the Mining
+  jar and a pack swap**; with the jar alone the drill shows the pack's highest pickaxe model below 8601.
 - **Open**: walk it and judge the size of the houses from the ring, the light in the galleries and the finale's timing.

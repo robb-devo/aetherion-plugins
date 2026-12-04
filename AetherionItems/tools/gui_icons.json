@@ -713,6 +713,12 @@
       "aetherion:item/gui/manager"
     ]
   ],
+  "netherite_pickaxe": [
+    [
+      8601,
+      "aetherion:item/lull/drill"
+    ]
+  ],
   "netherite_scrap": [
     [
       7704,
