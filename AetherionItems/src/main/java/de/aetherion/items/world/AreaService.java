@@ -53,6 +53,30 @@ public final class AreaService {
         }
     }
 
+    /**
+     * Last word before "Wilderness": a server's own map of its places (AetherionHub on mmo-r names Origin's mainland
+     * from where its NPCs and spawns stand, 2026-12-04). Every owner name and every Area Tool disk comes first, so a
+     * disk drawn in-game always wins over it.
+     */
+    private static volatile java.util.function.Function<Location, String> fallbackNamer;
+
+    public static void fallbackNamer(java.util.function.Function<Location, String> namer) {
+        fallbackNamer = namer;
+    }
+
+    private static String namedByFallback(Location location) {
+        java.util.function.Function<Location, String> namer = fallbackNamer;
+        if (namer == null || location == null || location.getWorld() == null) {
+            return null;
+        }
+        try {
+            String name = namer.apply(location);
+            return name == null || name.isBlank() ? null : name;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
     private static String namedByOwner(Location location) {
         if (location == null || location.getWorld() == null) {
             return null;
@@ -296,7 +320,8 @@ public final class AreaService {
             String named = namedGuildIsland(location);
             return named == null || named.isBlank() ? "Personal Island" : named;
         }
-        return "Wilderness";
+        String mapped = namedByFallback(location);
+        return mapped != null ? mapped : "Wilderness";
     }
 
     /** Soft-depend AetherionForaging habitat labels for TAB. */
