@@ -307,39 +307,69 @@ def fmt_hits(hits, n=3):
     return "; ".join("%s at %d %d %d (%.1f along)" % (h[1], h[2], h[3], h[4], h[0]) for h in hits[:n])
 
 
+def pick(world, a, b):
+    """The plugin's rule: the gentle arc first, then the nearest ones under and over it, flatter first."""
+    way = math.hypot(b[0] - a[0], b[2] - a[2])
+    gentle = max(6.0, min(30.0, way * 0.16))
+    best, least = gentle, None
+    for i in range(0, 65):
+        h = gentle + (-3.0 if i % 2 == 1 else 3.0) * ((i + 1) // 2)
+        if h < 6.0:
+            continue
+        hits = blocked(world, a, b, h, 1.0, 0.5)
+        if not hits:
+            return h, []
+        if least is None or len(hits) < len(least):
+            best, least = h, hits
+    return best, least
+
+
+def gap(world, a, b, h):
+    """How close the arc comes to anything solid: free cells under the feet and over the head, at the worst spot."""
+    way = math.hypot(b[0] - a[0], b[2] - a[2])
+    steps = max(8, math.ceil(way / 0.7))
+    under, over = 99, 99
+    for i in range(1, steps):
+        u = i / steps
+        if u * way < 2.5 or (1.0 - u) * way < 2.0:
+            continue
+        x, y, z = point(a, b, h, 1.0, 0.5, u)
+        n = 0
+        while n < 12 and passable(world.block(math.floor(x), math.floor(y) - 1 - n, math.floor(z))):
+            n += 1
+        under = min(under, n)
+        n = 0
+        while n < 12 and passable(world.block(math.floor(x), math.floor(y) + 2 + n, math.floor(z))):
+            n += 1
+        over = min(over, n)
+    return under, over
+
+
 def main():
     world = World(sys.argv[1])
-    shapes = [(1.0, 0.5), (1.5, 0.5), (2.0, 0.5), (3.0, 0.5),
-              (1.0, 0.35), (1.5, 0.35), (2.0, 0.35), (1.0, 0.65), (1.5, 0.65), (2.0, 0.65)]
     for pid, lo, hi, target in PADS:
         a, b = top_of(lo, hi), target
         way = math.hypot(b[0] - a[0], b[2] - a[2])
-        base = max(6.0, min(30.0, way * 0.16))
-        print("pad %s: from %.1f %.1f %.1f to %.1f %.1f %.1f, %d along the ground, first height %d"
-              % ((pid,) + a + b + (round(way), round(base))))
-        if pid in DETAIL:
-            if pid == "origin_to_mining":
-                side_view(world, a, b, "the Origin end")
-                side_view(world, b, a, "the Mining Isle end")
-                top_view(world, a, "the Origin end")
-                top_view(world, b, "the Mining Isle end")
-                profile(world, a, b)
-            low = max(6.0, base - 18.0)
+        gentle = max(6.0, min(30.0, way * 0.16))
+        clear = []
+        h = gentle
+        while h - 3.0 >= 6.0:
+            h -= 3.0
+        while h <= gentle + 96.0:
+            if not blocked(world, a, b, h, 1.0, 0.5):
+                clear.append("%d" % round(h))
+            h += 3.0
+        ph, hits = pick(world, a, b)
+        dy = b[1] - a[1]
+        print("pad %s: %d along the ground, gentle arc %d" % (pid, round(way), round(gentle)))
+        print("  clear heights: " + (" ".join(clear) if clear else "none"))
+        if hits:
+            print("  PICK %d, touches %d: %s" % (round(ph), len(hits), fmt_hits(hits, 4)))
         else:
-            low = base
-        for k, apex in shapes:
-            if pid not in DETAIL and (k, apex) not in ((1.0, 0.5), (2.0, 0.5)):
-                continue
-            h, hits = lowest(world, a, b, k, apex, low, top=96.0 + (base - low))
-            if hits:
-                print("  shape k=%.1f apex=%.2f: nothing clear; best height %d touches %d: %s"
-                      % (k, apex, round(h), len(hits), fmt_hits(hits)))
-            else:
-                print("  shape k=%.1f apex=%.2f: clear from height %d" % (k, apex, round(h)))
-        if pid in DETAIL:
-            for h in (base, base + 30.0):
-                hits = blocked(world, a, b, h, 1.0, 0.5)
-                print("  plain arc at height %d touches %d: %s" % (round(h), len(hits), fmt_hits(hits, 6)))
+            under, over = gap(world, a, b, ph)
+            print("  PICK %d, clear; leaves at %.2f up per block, lands at %.2f down per block; least room under the"
+                  " feet %d, over the head %d (12 = 12 or more)"
+                  % (round(ph), (dy + 4.0 * ph) / way, -(dy - 4.0 * ph) / way, under, over))
     for note in sorted(world.notes):
         print("note: " + note)
     print("chunks read: %d, missing: %d" % (len(world.chunks) - len(world.missing), len(world.missing)))
