@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, NOT live; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -79,7 +79,18 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-04 19:11 CET)
+## Live plugin builds (sha256 prefix, 2026-12-04 19:55 CET)
+
+**Round 5, 2026-12-04 19:45-19:55 CET (round `brannforge2`, `main` `79456b57`, PR #298, #299, #300, sections "Brann's
+anvil" and "Round 5"):** pack unchanged `8360091e`. Core `018aa7a8`, Items `d102c9bc`, Quests `ec486d67`, AetherMobs
+`cb1bbd20` on all six MMO backends; Mining `e8df2f97` (mmo-t, mmo-r, mmo-c, mmo-m); Hub `64085653` (mmo-r); Tutorial
+`e1b4cae8` (mmo-t, mmo-r); Farming `8f553e9b`, Fishing `ddc676f3` (mmo-r, mmo-c); Foraging `57487a30` (mmo-t, mmo-r,
+mmo-i, mmo-c); Guilds `2a029b4b` (mmo-i). Clean boot, only the known Essentials line on mmo-r, mmo-d, mmo-c. On mmo-r
+Items took out exactly the 22 frame blocks round Brann's anvil (list in `plugins/AetherionItems/blueprint-forge-frame-removed.yml`;
+log "the old stone frame round the anvil is gone (22 blocks...)", station hammerY 92.30); forge displays 108 -> 110,
+texts 7 -> 6, shaft 53 unchanged, Lullveins `open: false`. Not tested in-game. Rollback: `rollback.sh --all` in the
+brannforge2 staging folder (the frame blocks and wiped loadout files do not come back with it). The earlier staged
+`brannforge` round (from `5173fc65`) was never run.
 
 **Mining test rounds 3 and 4, 2026-12-04 19:02-19:11 CET (round `minetest3`, `main` `9115c738`, PR #295, #296 and
 #297, sections "Mining test round 3" and "Mining test round 4"):** served pack `8360091e` (was `98133411`; the Pocket
@@ -3056,7 +3067,7 @@ loadout and guessed which set was on (worn capture, strip to empty, enforce/recl
   Transfers write nothing back any more (`flushWornLoadout` is empty): the worn pieces travel with the inventory.
 - Messages over the hotbar (`ActionBarLane`), no chat. Needs Items on the six MMO backends. Not tested in-game.
 
-## Brann's anvil: a drop hammer instead of the stone frame (2026-12-04 evening, cloud session, branch `claude/brann-forge-prop`, NOT live)
+## Brann's anvil: a drop hammer instead of the stone frame (2026-12-04 evening, cloud session, PR #298, live since 19:55 CET)
 
 Robb's Mining test: "diese ursprünglichen blöcke mit dem amboss ... ersetze das, durch custom prop schmiede / amboss".
 Round 3's survey showed what stood round the anvil at 51 90 499 on mmo-r: two stone-brick pillars a block north and
@@ -3076,3 +3087,23 @@ anvil hanging in it on chains as the hammer (Items' display).
 - The rite (`BlueprintForgeRitual`) is unchanged apart from the wording when no anvil is found.
 - Mining: the floating name plate "The Eldervale Forge" over the anvil (piece `FORGEHAND`) is gone; the forge
   house's gable sign names the forge. The four lanterns on chain poles round the anvil stay.
+
+## Round 5: Brann's anvil, old loadouts wiped, the last isle chat (2026-12-04 evening, cloud session, PR #299 + #300, live since 19:55 CET)
+
+From the second code check after the fix rounds (`/mnt/project-files/audit/mining-done/CHECK2_NACH_FIXRUNDEN_2026-12-04.md`).
+
+- **Old loadouts are wiped, not moved over** (`LoadoutListener.migrate`, model 3). The first wardrobe build kept the
+  old copy of a worn set whenever its lore differed from the worn pieces (lore is refreshed 20 ticks after join), so
+  the set existed twice. Robb 2026-12-04 19:23: "wipe uns doch einfach ... wir sind noch nichmal in der beta". Any
+  file older than model 3 is deleted on join (`LoadoutManager.wipePlayer`) and starts fresh; the body keeps what it
+  wears. Every join also puts pieces stranded in the worn set's slots (a death off keep-inventory and a restart before
+  the respawn) back on the body. Rule from here on: no data migrations before the beta; wipe instead.
+- **No "Tour · Next" chat line** after each new face on the Mining Isle (`MineCompass.met`); the whole-crew line goes to
+  the action bar. `/mineisle tour` still points the compass.
+- **Brann in the forge rite speaks in his bubble** (`BlueprintForgeRitual.brannSay` -> `MiningAccess.forgeSay` ->
+  `MineCast.say` for the Forgemaster): bubble near him, else over the hotbar; chat only for classic chat or off the isle.
+- **Otto's contracts on the strand card** (`Strands` M3, `MiningAccess.contractsReady`): on the isle, after meeting Otto,
+  the card points at Otto as soon as a contract can be handed in ("Otto · 2 contracts ready to hand in", German keys
+  `strand.label.m3_ready*`, `strand.status.m3_ready`). Otherwise it stays on the Diamond Mining Pickaxe.
+- Already fine on main before this round: the "Isle record!" line for other visitors goes over the hotbar, not chat.
+- Still open from the check: the top-right zone names on mmo-r were not checked place by place.
