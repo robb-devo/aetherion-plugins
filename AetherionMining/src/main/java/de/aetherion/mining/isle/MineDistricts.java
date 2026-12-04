@@ -120,6 +120,9 @@ public final class MineDistricts {
      */
     static final Set<String> MAJOR_PLACES = Set.of("landing", "north_pit", "great_works", "rootdeep");
 
+    /** Places that are gone but still stand in a live config: the Deep Forge (2026-12-04, Robb: "kann weg"). */
+    static final Set<String> RETIRED = Set.of("deep_forge");
+
     /**
      * A live config keeps the line it was written with. The Deep Forge's old line named it Brann's forge; he works
      * up top since the isle has one forge (2026-12-04), so that one line is read as the new one.
@@ -241,6 +244,9 @@ public final class MineDistricts {
                     }
                 }
                 String key = id.toLowerCase(Locale.ROOT);
+                if (RETIRED.contains(key)) {
+                    continue;
+                }
                 loaded.add(new District(
                         key,
                         section.getString("name", id),
