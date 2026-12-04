@@ -86,7 +86,7 @@ def wall_lamps(w, f, r_from, r_to, angles, y_up=3):
         best = sorted(CARD.items(), key=lambda kv: -(kv[1][0] * math.cos(a) + kv[1][1] * math.sin(a)))
         for name, (dx, dz) in best[:2]:
             if solid(w, x + dx, f + y_up, z + dz) and w.is_air(x, f + y_up - 1, z):
-                if decor.lamp_wall(w, x, f + y_up, z, back=name):
+                if decor.lamp_wall(w, x, f + y_up, z, back=name, kind="pit_lamp_wall"):
                     n += 1
                 break
     return n
@@ -102,8 +102,8 @@ def bell_post(w, x, y, z, arm="west", name=None):
     w.set(x, y - 1, z, "polished_andesite" if y > 20 else "polished_deepslate")
     if name:
         w.mark(name, x + dx, y, z + dz)
-        w.props.append({"kind": "station_bell", "item": decor.WORLD_ITEM, "cmd": decor.WORLD["morning_bell"]["cmd"],
-                        "x": x + dx + 0.5, "y": y + 1, "z": z + dz + 0.5, "yaw": 0.0, "scale": 0.5, "lift": 0.5})
+        w.props.append({"kind": "station_bell", "item": decor.WORLD_ITEM, "cmd": decor.WORLD["station_bell"]["cmd"],
+                        "x": x + dx + 0.5, "y": y + 1, "z": z + dz + 0.5, "yaw": 0.0, "scale": 1.0, "lift": 0.5})
 
 
 def hut(w, f, facing, ox, oz, deep, who, mark):
@@ -338,7 +338,7 @@ def stations(w, geo):
         if w.name(x, F4, z) != "air" and w.is_air(x, F4 + 1, z):
             a = math.radians(k * 45 + 22.5)
             decor.lamp(w, x, F4 + 1, z, toward=(-1 if math.sin(a) > 0 else 1, 0) if abs(math.cos(a)) < abs(math.sin(a))
-                       else (0, -1 if math.cos(a) > 0 else 1), kind="lamp_twin")
+                       else (0, -1 if math.cos(a) > 0 else 1), kind="pit_lamp_twin")
     portals(w, geo)
     # the hole of the lift in the plaza: a kerb and a rail round it, open where the stage is
     for dx in range(-7, 8):

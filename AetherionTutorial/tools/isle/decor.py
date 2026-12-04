@@ -64,9 +64,12 @@ with open(_META_PATH, encoding="utf-8") as _f:
 BOARD_HEIGHTS = tuple(WORLD["_board_heights"])
 
 # the scale each world prop stands at, when the caller does not say
-SCALE = {"lamp": 1.2, "lamp_twin": 1.2, "lamp_quay": 1.1, "signpost": 1.15, "bell_frame": 1.25}
+SCALE = {"lamp": 1.2, "lamp_twin": 1.2, "lamp_quay": 1.1, "signpost": 1.15, "bell_frame": 1.25,
+         # the Mining Isle's pit lamps: drawn to stand on the same spots as the street lamps and reach as far
+         "pit_lamp": 1.2, "pit_lamp_twin": 1.2}
 # the hidden chain in a post (the cells a body can bump into): (right, up, front) at the prop's scale
 POSTS = {"lamp": ((0, 0, 0), (0, 1, 0)), "lamp_twin": ((0, 0, 0), (0, 1, 0)), "lamp_quay": ((0, 0, 0), (0, 1, 0)),
+         "pit_lamp": ((0, 0, 0), (0, 1, 0)), "pit_lamp_twin": ((0, 0, 0), (0, 1, 0)),
          "lamp_low": ((0, 0, 0),), "signpost": ((0, 0, 0), (0, 1, 0)),
          # the summit bell's two posts, one block either side of the bell at scale 1.25
          "bell_frame": tuple((r, up, 0) for r in (-1, 1) for up in (0, 1, 2))}
@@ -163,6 +166,9 @@ NEEDS = {
     "lamp_quay": ((0, 0, 0), (0, 1, 0), (0, 2, 0)),
     "lantern_top": ((0, 0, 0),),
 }
+NEEDS["pit_lamp"] = NEEDS["lamp"]
+NEEDS["pit_lamp_twin"] = NEEDS["lamp_twin"]
+ARMED = ("lamp", "lamp_twin", "pit_lamp", "pit_lamp_twin")      # lamps with an arm: they may turn to find room
 
 
 def lamps(w):
@@ -176,14 +182,14 @@ def lamp(w, x, y, z, toward=None, yaw=None, scale=None, foot=None, kind="lamp"):
     """A lamp on the cell (x, y, z), the air cell over the ground it stands on. The street lamp's arm (and its
     lantern) reaches out towards `toward` (a world direction (dx, dz) or a compass word) or along `yaw` (the model's
     right side, see yaw_toward); where it has no room on that side it turns to another; where there is no head room
-    for it, it is a low stone lantern. kind: lamp, lamp_twin, lamp_low or lamp_quay. Returns the lantern's cell (or
+    for it, it is a low stone lantern. kind: lamp, lamp_twin, lamp_low, lamp_quay, pit_lamp or pit_lamp_twin. Returns the lantern's cell (or
     None when nothing fits). `foot` belonged to the block posts and no longer matters."""
     if isinstance(toward, str):
         toward = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[toward]
     if yaw is None:
         dx, dz = toward or (0, 1)
         yaw = yaw_toward(dx, dz, "right")
-    tries = [yaw, yaw + 90.0, yaw - 90.0, yaw + 180.0] if kind in ("lamp", "lamp_twin") else [yaw]
+    tries = [yaw, yaw + 90.0, yaw - 90.0, yaw + 180.0] if kind in ARMED else [yaw]
     kinds = [kind] if kind != "lamp" else ["lamp"]
     for k in kinds + ([] if kind in ("lamp_low", "lantern_top") else ["lamp_low"]):
         s = SCALE.get(k, 1.0) if scale is None or k != kind else scale
@@ -206,16 +212,16 @@ def lamp(w, x, y, z, toward=None, yaw=None, scale=None, foot=None, kind="lamp"):
     return None
 
 
-def lamp_wall(w, x, y, z, back):
+def lamp_wall(w, x, y, z, back, kind="lamp_wall"):
     """A lantern on a wrought bracket in the air cell (x, y, z), its rose on the wall that is `back` of it (a world
     direction (dx, dz) or a compass word). The lantern hangs a little into the cell below. False when the cell is not
-    free or there is no wall behind it."""
+    free or there is no wall behind it. kind: lamp_wall, or pit_lamp_wall (a miner's lamp on a spike, underground)."""
     if isinstance(back, str):
         back = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[back]
     bx, bz = back
     if not _free(w, x, y, z) or _free(w, x + bx, y, z + bz):
         return False
-    put(w, "lamp_wall", x + 0.5, y, z + 0.5, yaw=yaw_toward(-bx, -bz, "front"))
+    put(w, kind, x + 0.5, y, z + 0.5, yaw=yaw_toward(-bx, -bz, "front"))
     lamps(w).append((x, y, z))
     return True
 

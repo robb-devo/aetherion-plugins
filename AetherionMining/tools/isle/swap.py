@@ -3,6 +3,8 @@
   python3 swap.py --world <world folder> --stage <stage folder> --backup <backup folder>            (dry run)
   python3 swap.py --world <world folder> --stage <stage folder> --backup <backup folder> --apply
   python3 swap.py --world <world folder> --backup <backup folder> --rollback
+  python3 swap.py --world <world folder> --stage <stage folder> --backup <backup folder> --decor-only [--apply]
+                                                   (only the props: when the isle's blocks did not change)
 
 What it does, and nothing else:
   region/r.X.Z.mca      the isle's chunks replace the chunks at the same place; every other chunk of the file is
@@ -174,6 +176,7 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--rollback", action="store_true")
     ap.add_argument("--even-if-running", action="store_true")
+    ap.add_argument("--decor-only", action="store_true")
     a = ap.parse_args()
     if not os.path.isfile(os.path.join(a.world, "level.dat")):
         sys.exit("not a world folder (no level.dat): " + a.world)
@@ -189,7 +192,7 @@ def main():
     mine = {(cx, cz) for cx in range(cx1, cx2 + 1) for cz in range(cz1, cz2 + 1)}
     log = []
     now = int(time.time())
-    for name in manifest["regions"]:
+    for name in ([] if a.decor_only else manifest["regions"]):
         rx, rz = region_of(name)
         staged = read_region(os.path.join(a.stage, "region", name))
         here = {(rx * 32 + lx, rz * 32 + lz) for (lx, lz) in staged}
@@ -233,7 +236,7 @@ def main():
             json.dump({"props": outside + fresh}, fh, indent=1)
         like(tmp, decor_path if os.path.isfile(decor_path) else a.world)
         os.replace(tmp, decor_path)
-    if a.datapack:
+    if a.datapack and not a.decor_only:
         name = os.path.basename(os.path.normpath(a.datapack))
         rel = os.path.join("datapacks", name)
         log.append("datapacks/%s: %s" % (name, "already there" if os.path.isdir(os.path.join(a.world, rel)) else "to copy in"))
