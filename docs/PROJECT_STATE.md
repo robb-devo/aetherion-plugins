@@ -2709,7 +2709,7 @@ Landing"). Mining only, compiled, German overlay check green, nothing tested in-
   eave and tie beams, a slate roof of stair displays (four courses a side, ridge north to south over the anvil, eaves
   at 3.2, ridge at 5.4), a hearth with glowing coals and a chimney through the roof on the bank in the north-west
   corner, bellows that breathe, a quench trough and a smithing bench with ingots on the bank at the back, two lanterns
-  and the sign "Brann's Forge" on the gable that faces the Landing. About 115 display entities. Open to the north (the
+  and the sign "Brann's Forge" on the gable that faces the Landing. About 100 display entities. Open to the north (the
   Landing) and the east (the path); the bank is its back and side wall, so it is built for this one corner and does
   not turn.
 - **Where it shows**: with no `forge-prop.house` line the default counts only where an anvil block stands at that
