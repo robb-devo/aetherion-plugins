@@ -48,6 +48,7 @@ public final class AetherionHub extends JavaPlugin {
         SpawnCommand spawnCommand = new SpawnCommand(hub, menu);
         SpawnGotoCommand gotoCommand = new SpawnGotoCommand(hub);
         launchPads = new IslandLaunchPads(this);
+        de.aetherion.hub.place.MainlandNames.register(this);
 
         bind("spawn", spawnCommand);
         bind("spawns", spawnCommand);
@@ -97,6 +98,7 @@ public final class AetherionHub extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        de.aetherion.hub.place.MainlandNames.unregister();
         if (origin != null) {
             origin.stop();
             origin = null;
