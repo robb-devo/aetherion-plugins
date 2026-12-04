@@ -316,8 +316,13 @@ public final class BlueprintForgeRitual implements Listener {
     }
 
     /** Brann works the anvil since the isle has one forge (2026-12-04); before, the Forgehand spoke here. */
+    /** Brann's rite lines go through the isle cast (his bubble, Robb: no NPC chat); chat only off the isle. */
     private static void brannSay(Player player, String english, String german) {
-        player.sendMessage("§6Brann §8» §f" + de.aetherion.core.exile.Say.t(player, english, german));
+        String line = de.aetherion.core.exile.Say.t(player, english, german);
+        if (de.aetherion.items.mining.MineIsleHook.forgeSay(player, line)) {
+            return;
+        }
+        player.sendMessage("§6Brann §8» §f" + line);
     }
 
     private void savePending(UUID id, ItemStack item) {
