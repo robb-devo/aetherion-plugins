@@ -361,7 +361,7 @@ final class LullCast implements Listener {
         removeProps();
     }
 
-    private static final String[] GROUPS = {"ring", "heaven", "hell", "pillar0", "pillar1", "pillar2", "pillar3", "pillar4", "pillar5"};
+    private static final String[] GROUPS = {"ring", "scaffold", "heaven", "hell", "pillar0", "pillar1", "pillar2", "pillar3", "pillar4", "pillar5"};
 
     private void removeProps() {
         for (List<Entity> list : groups.values()) {
@@ -375,6 +375,7 @@ final class LullCast implements Listener {
     private static Location anchor(World world, String group) {
         return switch (group) {
             case "ring" -> new Location(world, 0.5, LullShape.RING_Y + 1, LullShape.GATE_Z_RING + 0.5);
+            case "scaffold" -> new Location(world, 0.5, LullShape.RING_Y + 1, LullShape.LIFT_Z + 0.5);
             case "heaven" -> new Location(world, 0.5, LullShape.HEAVEN_TOP + 1, LullShape.GATE_Z_DISTRICT + 0.5);
             case "hell" -> new Location(world, 0.5, LullShape.HELL_TOP + 1, LullShape.GATE_Z_DISTRICT + 0.5);
             default -> {
@@ -400,6 +401,7 @@ final class LullCast implements Listener {
                 label(new Location(world, 0.5, LullShape.HELL_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalle's Lift", "§e§lKalles Aufzug", 0.4f);
             }
             case "ring" -> spawnRing(world);
+            case "scaffold" -> spawnScaffold(world);
             default -> {
                 int p = group.charAt(group.length() - 1) - '0';
                 boolean heaven = p < 3;
@@ -443,6 +445,109 @@ final class LullCast implements Listener {
                     new Vector3f(0.9f), new Quaternionf()));
         });
         props.add(crank);
+    }
+
+    /**
+     * Kalle's shaft gets a timber frame of its own from Hell to Heaven (Robb 2026-12-04: "ne art eigenes custom
+     * gerüst ... nich nur stumpf, ne art kette"): a post on each corner round both cages, a frame every six blocks,
+     * a brace across each side panel in a zigzag, and a lantern now and then. Display blocks like every set piece
+     * down here, so the generated world stays as it is. Nothing crosses a way in: the front (Kernring) and back
+     * (jetties) panels leave every stop open, and nothing is drawn where the rock is solid.
+     */
+    private void spawnScaffold(World world) {
+        BlockData post = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=y]");
+        BlockData beamX = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]");
+        BlockData beamZ = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=z]");
+        BlockData brace = Bukkit.createBlockData("minecraft:stripped_spruce_log[axis=y]");
+        BlockData plate = Material.WAXED_CUT_COPPER.createBlockData();
+        BlockData lamp = Bukkit.createBlockData("minecraft:lantern[hanging=true]");
+        double west = LullShape.CX + 0.5 - (LullShape.LIFT_WIDE + 1.6);
+        double east = LullShape.CX + 0.5 + (LullShape.LIFT_WIDE + 1.6);
+        double north = LullShape.LIFT_Z + 0.5 - 2.1;
+        double south = LullShape.LIFT_Z + 0.5 + 2.1;
+        int bottom = LullShape.HELL_TOP + 1;
+        int top = LullShape.HEAVEN_TOP + 4;
+        int[] stops = {LullShape.HELL_TOP + 1, LullShape.RING_Y + 1, LullShape.HEAVEN_TOP + 1};
+        float t = 0.3f;
+        // the corner posts, in lengths of four
+        for (int y = bottom; y < top; y += 4) {
+            for (double x : new double[] {west, east}) {
+                for (double z : new double[] {north, south}) {
+                    piece(world, post, x, y + 2.0, z, -t / 2, -2.0f, -t / 2, t, 4.0f, t, null);
+                }
+            }
+        }
+        int level = 0;
+        for (int y = bottom + 3; y < top; y += 6, level++) {
+            boolean clearOfStops = true;
+            for (int stop : stops) {
+                if (y >= stop - 1 && y <= stop + 4) {
+                    clearOfStops = false;
+                }
+            }
+            float b = 0.22f;
+            // the side panels (west, east) are never a way in: a frame beam at every level
+            piece(world, beamZ, west, y, (north + south) / 2, -b / 2, -b / 2, (float) (north - (north + south) / 2), b, b, (float) (south - north), null);
+            piece(world, beamZ, east, y, (north + south) / 2, -b / 2, -b / 2, (float) (north - (north + south) / 2), b, b, (float) (south - north), null);
+            if (clearOfStops) {
+                piece(world, beamX, (west + east) / 2, y, north, (float) (west - (west + east) / 2), -b / 2, -b / 2, (float) (east - west), b, b, null);
+                piece(world, beamX, (west + east) / 2, y, south, (float) (west - (west + east) / 2), -b / 2, -b / 2, (float) (east - west), b, b, null);
+            }
+            // copper shoes where the beams meet the posts, every other frame
+            for (double x : level % 2 == 0 ? new double[] {west, east} : new double[0]) {
+                for (double z : new double[] {north, south}) {
+                    piece(world, plate, x, y, z, -0.21f, -0.16f, -0.21f, 0.42f, 0.32f, 0.42f, null);
+                }
+            }
+            // a brace across each side panel, up to the next frame, leaning the other way each level
+            if (y + 6 < top) {
+                double rise = 6.0;
+                double run = south - north;
+                float length = (float) Math.hypot(rise, run);
+                float angle = (float) Math.atan2(run, rise) * (level % 2 == 0 ? 1f : -1f);
+                double startZ = level % 2 == 0 ? north : south;
+                for (double x : new double[] {west, east}) {
+                    piece(world, brace, x, y + 3.0, (north + south) / 2, -0.08f, 0f, -0.08f, 0.16f, length, 0.16f,
+                            new Quaternionf().rotateX(angle), (float) (startZ - (north + south) / 2), -3.0f);
+                }
+            }
+            if (level % 2 == 1) {
+                piece(world, lamp, west + 0.35, y - 0.75, south - 0.35, -0.3f, 0f, -0.3f, 0.6f, 0.6f, 0.6f, null);
+                piece(world, lamp, east - 0.35, y - 0.75, north + 0.35, -0.3f, 0f, -0.3f, 0.6f, 0.6f, 0.6f, null);
+            }
+        }
+    }
+
+    /** One scaffold part at (x, y, z) (where it is checked for rock), its box from {@code (ox, oy, oz)}, size w h d. */
+    private void piece(World world, BlockData data, double x, double y, double z, float ox, float oy, float oz,
+                       float w, float h, float d, Quaternionf turn) {
+        piece(world, data, x, y, z, ox, oy, oz, w, h, d, turn, 0f, 0f);
+    }
+
+    /**
+     * As above; a turned part ({@code turn} round its own low corner) starts {@code (0, startY, startZ)} from the
+     * spot instead, so a brace can run from one corner of a panel to the other.
+     */
+    private void piece(World world, BlockData data, double x, double y, double z, float ox, float oy, float oz,
+                       float w, float h, float d, Quaternionf turn, float startZ, float startY) {
+        Location at = new Location(world, x, y, z);
+        if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            partial = true;
+            return;
+        }
+        if (!at.getBlock().isPassable()) {
+            return;
+        }
+        Vector3f translation = turn == null ? new Vector3f(ox, oy, oz) : new Vector3f(ox, startY, startZ + oz);
+        Quaternionf rotation = turn == null ? new Quaternionf() : turn;
+        BlockDisplay piece = world.spawn(at, BlockDisplay.class, b -> {
+            mark(b, "scaffold");
+            b.setBlock(data);
+            b.setViewRange(2.0f);
+            b.setBrightness(new Display.Brightness(11, 15));
+            b.setTransformation(new Transformation(translation, rotation, new Vector3f(w, h, d), new Quaternionf()));
+        });
+        props.add(piece);
     }
 
     private void board(World world, LullLift.Stop from, LullLift.Stop to, double x, double z, double y) {
