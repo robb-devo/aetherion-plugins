@@ -1,0 +1,300 @@
+# Mining Eldervale, the new isle: every place of the plugin on it.
+# Written by AetherionMining/tools/isle/places.py from the generated isle. Do not edit by hand: change the
+# isle (or places.py) and write it again. These sections replace the ones of the same name in config.yml.
+mine-isle:
+  enabled: true
+  shift-blocks: 250
+  landing:
+    world: world
+    x: 53.5
+    y: 90.0
+    z: 486.5
+    yaw: 0
+  # Depth bands: the open pit is the surface, each station begins a band (rim 90, floor -210).
+  depth:
+    galleries-below-y: 62
+    deep-works-below-y: 8
+    undercroft-below-y: -50
+
+mine-isle-footprint:
+  enabled: true
+  world: world
+  min-x: -104
+  max-x: 198
+  min-z: 410
+  max-z: 710
+  min-y: -256
+  max-y: 200
+
+mine-isle-districts:
+  enabled: true
+  districts:
+    landing:
+      name: "The Landing"
+      kind: hall
+      blurb: "Where the pad drops you. Old Wick keeps the lamps."
+      circles: ["53 484 14"]
+      min-y: 84
+      max-y: 120
+      major: true
+      anchor: {world: world, x: 53.5, y: 90, z: 482.5}
+    wicks_bench:
+      name: "Wick's Bench"
+      kind: quarry
+      blurb: "A lump of rock by the landing. First coal, first copper."
+      circles: ["77 486 10"]
+      min-y: 88
+      max-y: 102
+      major: false
+      anchor: {world: world, x: 69.5, y: 90, z: 486.5}
+    headframe:
+      name: "The Headframe"
+      kind: hall
+      blurb: "The winding house and the lift. Every way down starts here."
+      circles: ["53 524 17"]
+      min-y: 84
+      max-y: 125
+      major: true
+      anchor: {world: world, x: 53.5, y: 90, z: 537.5}
+    contract_office:
+      name: "The Contract Office"
+      kind: hall
+      blurb: "Otto stamps. The Foreman shouts."
+      circles: ["101 516 13"]
+      min-y: 84
+      max-y: 120
+      major: false
+      anchor: {world: world, x: 101.5, y: 90, z: 516.5}
+    the_forge:
+      name: "The Forge"
+      kind: hall
+      blurb: "Brann's fire and the drop hammer. Pip keeps it breathing."
+      circles: ["103 603 14"]
+      min-y: 84
+      max-y: 120
+      major: false
+      anchor: {world: world, x: 103.5, y: 90, z: 603.5}
+    assay_office:
+      name: "The Assay Office"
+      kind: hall
+      blurb: "Ilse's scales, the Specimen Cabinet, the record board."
+      circles: ["54 622 14"]
+      min-y: 84
+      max-y: 125
+      major: false
+      anchor: {world: world, x: 54.5, y: 90, z: 622.5}
+    the_hearth:
+      name: "The Hearth"
+      kind: hall
+      blurb: "Nan's kitchen. Payment in ore."
+      circles: ["5 607 14"]
+      min-y: 84
+      max-y: 120
+      major: false
+      anchor: {world: world, x: 5.5, y: 90, z: 607.5}
+    ore_yard:
+      name: "The Ore Yard"
+      kind: hall
+      blurb: "Where the day's ore is tipped, sorted and weighed."
+      circles: ["-5 550 14"]
+      min-y: 84
+      max-y: 120
+      major: false
+      anchor: {world: world, x: -4.5, y: 90, z: 550.5}
+    lantern_row:
+      name: "Lantern Row"
+      kind: hall
+      blurb: "The ring street round the pit. Every house looks down the shaft."
+      circles: ["54 560 100"]
+      min-y: 84
+      max-y: 140
+      major: false
+      anchor: {world: world, x: 53.5, y: 90, z: 496.5}
+    terraces:
+      name: "The Terraces"
+      kind: quarry
+      blurb: "The open pit. Three benches of coal and copper under the sky."
+      circles: ["54 560 53"]
+      min-y: 62
+      max-y: 88
+      major: true
+      anchor: {world: world, x: 64.5, y: 81, z: 513.5}
+    kips_siding:
+      name: "Kip's Siding"
+      kind: hall
+      blurb: "Kip, his tub Grumble and the points. Mind the rails."
+      circles: ["14 547 11"]
+      min-y: 54
+      max-y: 61
+      major: false
+      anchor: {world: world, x: 16.5, y: 55, z: 547.5}
+    terrace_station:
+      name: "Terrace Station"
+      kind: hall
+      blurb: "First stop of the lift. Ring the bell and the cage knows you."
+      circles: ["54 560 38"]
+      min-y: 54
+      max-y: 61
+      major: false
+      anchor: {world: world, x: 53.5, y: 55, z: 537.5}
+    galleries_station:
+      name: "Galleries Station"
+      kind: hall
+      blurb: "Second stop. Two halls open off the ring."
+      circles: ["54 560 37"]
+      min-y: 9
+      max-y: 16
+      major: false
+      anchor: {world: world, x: 53.5, y: 10, z: 537.5}
+    long_cut:
+      name: "The Long Cut"
+      kind: quarry
+      blurb: "A broad cut somebody started and nobody finished."
+      circles: ["103 579 13", "98 589 13", "91 598 13", "81 606 13", "70 611 13", "59 613 13", "47 613 13", "35 610 13"]
+      min-y: 9
+      max-y: 25
+      major: false
+      anchor: {world: world, x: 75.5, y: 10, z: 608.5}
+    needle_gallery:
+      name: "Needle Gallery"
+      kind: shaft
+      blurb: "Stone needles from floor to roof. Iron and redstone between them."
+      circles: ["1 579 16", "-2 565 16", "-1 550 16", "3 537 16", "11 525 16", "22 515 16"]
+      min-y: 9
+      max-y: 35
+      major: false
+      anchor: {world: world, x: 0.5, y: 10, z: 543.5}
+    deep_works_station:
+      name: "Deep Works Station"
+      kind: hall
+      blurb: "Third stop. The big hall and the cut to daylight."
+      circles: ["54 560 36"]
+      min-y: -36
+      max-y: -29
+      major: false
+      anchor: {world: world, x: 53.5, y: -35, z: 537.5}
+    great_works:
+      name: "The Great Works"
+      kind: shaft
+      blurb: "The old central hall. Columns as thick as houses."
+      circles: ["47 619 22", "30 615 22", "15 605 22", "3 592 22", "-4 575 22", "-5 558 22", "-2 540 22"]
+      min-y: -36
+      max-y: -4
+      major: true
+      anchor: {world: world, x: 3.5, y: -35, z: 591.5}
+    sunder_cut:
+      name: "Sunder Cut"
+      kind: quarry
+      blurb: "A slot through the whole wall. Daylight at the far end."
+      circles: ["53 520 9", "53 508 9", "53 496 9", "53 484 9", "53 472 9", "53 460 9", "53 448 9"]
+      min-y: -36
+      max-y: 6
+      major: false
+      anchor: {world: world, x: 53.5, y: -35, z: 505.5}
+    undercroft:
+      name: "The Undercroft"
+      kind: hall
+      blurb: "The plaza at the bottom of the walk. Below it only the lift goes on."
+      circles: ["54 560 37"]
+      min-y: -81
+      max-y: -73
+      major: true
+      anchor: {world: world, x: 53.5, y: -80, z: 537.5}
+    rootdeep:
+      name: "Rootdeep Grotto"
+      kind: shaft
+      blurb: "A wide low grotto. Gold, lapis and the first emeralds."
+      circles: ["4 587 20", "-1 569 20", "-1 551 20", "5 534 20", "16 519 20"]
+      min-y: -81
+      max-y: -61
+      major: true
+      anchor: {world: world, x: -0.5, y: -80, z: 550.5}
+    emberseam:
+      name: "The Emberseam"
+      kind: shaft
+      blurb: "Lava runs in the floor here. It gets hot. Fast."
+      circles: ["105 542 20", "108 557 20", "107 572 20", "102 586 20", "93 598 20", "81 608 20"]
+      min-y: -81
+      max-y: -69
+      major: false
+      anchor: {world: world, x: 104.5, y: -80, z: 579.5}
+    last_lamp:
+      name: "Last Lamp"
+      kind: hall
+      blurb: "Hollis's camp on the floor of the cavern. Kalle's chain shaft goes on from here."
+      circles: ["54 560 50"]
+      min-y: -213
+      max-y: -151
+      major: true
+      anchor: {world: world, x: 39.5, y: -210, z: 576.5}
+
+mine-cast:
+  auto-place: true
+  presets:
+    lampwarden: "56.5 90 488.5 90"
+    clerk: "105.5 90 516.5 90"
+    cook: "-4.5 90 603.5 -90"
+    assayer: "54.5 90 627.5 180"
+    forgemaster: "110.5 90 602.5 90"
+    hermit: "41.5 -210 574.5 180"
+
+# No display forge any more: Brann's forge is built in blocks, the Deep Forge is gone with the old isle.
+forge-prop: {}
+props:
+  records-board: "45.50 91.10 623.92 180"
+
+mine-scenes:
+  enabled: true
+  kip:
+    enabled: true
+    dig: "13.5 55 539.6 180"
+    main: ["13.5 55 541.8", "13.5 55 547.5"]
+    ore: ["13.5 55 554.0"]
+    spoil: ["13.40 55 548.50", "13.10 55 549.40", "12.60 55 550.20", "12.00 55 550.90", "11.40 55 551.50", "11.00 55 552.20", "10.80 55 553.00"]
+    lever: "15 55 546"
+    heap: "10.6 55 554.2"
+    rack: "11.5 55 539.5 0"
+    barrow: "15.3 55 544.3 160"
+    thanks-coins: 25
+    job-coins: 40
+  crew:
+    bors: "87.5 10 563.5 -90"
+    edda: "56.5 -80 593.5 0"
+    jory: "86.5 -35 557.5 -90"
+    pip: "103.5 90 612.5 90"
+    marta: "48.5 -210 558.5 -90"
+    hanne: "40.5 90 630.5 180"
+  ambience:
+    - "110.5 91 605.5 minecraft:block.furnace.fire_crackle 0.8 14 4"
+    - "104.5 -79 579.5 minecraft:block.lava.pop 0.5 18 7"
+    - "104.5 -79 579.5 minecraft:block.lava.ambient 0.6 22 6"
+    - "0.5 13 543.5 minecraft:block.pointed_dripstone.drip_water 0.6 24 2"
+    - "80.5 56 560.5 minecraft:block.water.ambient 0.5 26 7"
+    - "-0.5 -77 550.5 minecraft:ambient.cave 0.6 34 30"
+    - "39.5 -207 576.5 minecraft:ambient.cave 0.6 40 30"
+    - "3.5 -32 591.5 minecraft:block.stone.hit 0.25 34 4 0.6"
+  lamps:
+    reward-coins: 150
+    spots:
+      - "83 90 482"   # behind Wick's Bench
+      - "32 72 596"   # far side of the second bench
+      - "42 10 616"   # back of the Long Cut
+      - "-8 10 573"   # among the needles
+      - "-17 -35 548"   # behind a column of the Great Works
+      - "53 -35 443"   # at Sunder Cut's window
+      - "-9 -80 583"   # the far end of Rootdeep
+  cast-idle: true
+
+# The lift: one cage line, the stops from the top down. A stop below the top opens for a player once they
+# have rung that station's bell (the floor opens with the Undercroft's bell).
+mine-lift:
+  enabled: true
+  x: 53.5
+  z: 540.5
+  stops:
+    top: {name: "The Headframe", y: 90, exit: "53.5 90 537.5 180"}
+    s1: {name: "Terrace Station", y: 55, exit: "53.5 55 537.5 180", bell: "57.5 55 531.5"}
+    s2: {name: "Galleries Station", y: 10, exit: "53.5 10 537.5 180", bell: "57.5 10 532.5"}
+    s3: {name: "Deep Works Station", y: -35, exit: "53.5 -35 537.5 180", bell: "57.5 -35 533.5"}
+    s4: {name: "The Undercroft", y: -80, exit: "53.5 -80 537.5 180", bell: "58.5 -80 532.5"}
+    floor: {name: "Last Lamp", y: -210, exit: "53.5 -210 543.5 0", opens-with: s4}
