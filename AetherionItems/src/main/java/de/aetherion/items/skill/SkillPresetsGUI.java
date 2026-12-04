@@ -45,7 +45,7 @@ public final class SkillPresetsGUI {
         SkillService.PresetResult result = skills.loadPreset(player, index);
         switch (result) {
             case LOCKED -> {
-                player.sendMessage("§cPreset " + (index + 1) + " opens at Aetherion Lv. "
+                player.sendMessage("§cPreset " + (index + 1) + " opens at Lv. "
                         + SkillService.PRESET_UNLOCK[Math.max(0, Math.min(index, SkillService.PRESET_COUNT - 1))] + ".");
                 CodexChrome.deny(player);
             }
@@ -115,7 +115,7 @@ public final class SkillPresetsGUI {
         private ItemStack presetIcon(Player player, SkillService skills, int index) {
             if (!skills.presetUnlocked(player, index)) {
                 return GuiItems.named(Material.GRAY_DYE, "§8Preset " + (index + 1) + " §7· Locked",
-                        "§7Opens at Aetherion Lv. §f" + SkillService.PRESET_UNLOCK[index] + "§7.");
+                        "§7Opens at Lv. §f" + SkillService.PRESET_UNLOCK[index] + "§7.");
             }
             List<AetherSkill> saved = skills.preset(player, index);
             if (saved.isEmpty()) {
@@ -204,7 +204,7 @@ public final class SkillPresetsGUI {
                     } else {
                         player.sendMessage(skills.presetUnlocked(player, i)
                                 ? "§7Equip something first — an empty loadout isn't worth saving."
-                                : "§cPreset " + (i + 1) + " opens at Aetherion Lv. " + SkillService.PRESET_UNLOCK[i] + ".");
+                                : "§cPreset " + (i + 1) + " opens at Lv. " + SkillService.PRESET_UNLOCK[i] + ".");
                         CodexChrome.deny(player);
                     }
                 } else {

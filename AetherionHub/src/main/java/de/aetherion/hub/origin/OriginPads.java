@@ -192,8 +192,8 @@ public final class OriginPads {
         }
         profile.dirty = true;
         long paid = isle.pay(player, key.startsWith("updraft:") ? "updraft" : "skyway", 80L);
-        player.sendMessage("§b⇗ New skyway §8· §f" + name + (paid > 0 ? " §8· §6+" + paid + " coins" : "")
-                + " §8· §7" + ridden(profile) + "/" + allRides().size());
+        de.aetherion.core.api.ActionBarLane.show(player, "§b⇗ New skyway §8· §f" + name + (paid > 0 ? " §8· §6+" + paid + " coins" : "")
+                + " §8· §7" + ridden(profile) + "/" + allRides().size(), 70);
         Set<String> all = allRides();
         if (profile.rides.containsAll(all) && profile.mark("skyrider")) {
             OriginText.card(player, "§b§lSkyrider", "§7Every skyway, glide and updraft on Origin", 60);

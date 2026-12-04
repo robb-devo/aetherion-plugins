@@ -97,7 +97,7 @@ public final class StoryLines {
         en("story_ysolde.after_toll",
                 "Four strokes at dusk, she says? I've written it down. Twice.",
                 "Bring me anything older than the Registry. Seals. Letters. Scraps.",
-                "Your island deed comes at Aetherion Level §e20§f. Read the corner.");
+                "Your island deed comes at Level §e20§f. Read the corner.");
         en("story_ysolde.old_seal_done",
                 "Eldervale. That was this kingdom's name. The Registry swears it never was.",
                 "One page survived. A king named §fCorvin§f. Scholar, not soldier.",
@@ -112,7 +112,7 @@ public final class StoryLines {
         en("story_ysolde.musing_seal",
                 "Eldervale. Corvin. I keep saying them to see if they get lighter.");
         en("story_ysolde.letters_gate",
-                "Next lead takes a stronger traveller. Aetherion Level §e30§f.");
+                "Next lead takes a stronger traveller. Level §e30§f.");
         en("story_ysolde.remind_letters",
                 "Three letters, {player}. World chests. Open everything you pass.",
                 "Sealed, signed 'M'. Don't read them on the road. …You'll read them.");
@@ -129,7 +129,7 @@ public final class StoryLines {
         en("story_ysolde.musing_letters",
                 "A wife. A daughter. The storybook forgot both. I doubt that was an accident.");
         en("story_ysolde.anchor_gate",
-                "Next lead is rough country. Come back at Aetherion Level §e40§f.");
+                "Next lead is rough country. Come back at Level §e40§f.");
         en("story_ysolde.remind_third_anchor",
                 "§eHesper Kael§f. The camp under the §eFallen Anchor§f, out west.",
                 "Ask about the third anchor. Then let him talk.");
@@ -144,7 +144,7 @@ public final class StoryLines {
         en("story_ysolde.musing_fading",
                 "People forgetting their own doors. The old books had a word for it.");
         en("story_ysolde.road_gate",
-                "Get stronger, {player}. Aetherion Level §e60§f. Then we open the road.");
+                "Get stronger, {player}. Level §e60§f. Then we open the road.");
         en("story_ysolde.remind_silent_road",
                 "The §cPathwarden§f, {player}. A Crypt vial, then the §6Proctor§f at the Colosseum.",
                 "Bring the writ. Don't break the wax. I want to.");
@@ -214,11 +214,11 @@ public final class StoryLines {
         en("story_ferryman.default",
                 "Ferry! Ferry to the — hm. Where does it go again?",
                 "No passengers today. The fog says no. Not while the §cPathwarden§f still stands for you.",
-                "Beat him once, come back at Aetherion Level §e75§f. The fog likes round numbers.");
+                "Beat him once, come back at Level §e75§f. The fog likes round numbers.");
         en("story_ferryman.waiting",
                 "A passenger? First in… a while. A long while.",
                 "The fog isn't ready for you. Neither is the boat, frankly.",
-                "Come back at Aetherion Level §e75§f. The fog likes round numbers.");
+                "Come back at Level §e75§f. The fog likes round numbers.");
         en("story_ferryman.soon",
                 "Fog's thin enough today. For you, anyway.",
                 "Ask me, or ring the bell by the gangway. Once. It counts.");

@@ -41,7 +41,7 @@ public final class QuestSkillGate {
             int have = skills.accountLevel(player);
             int need = quest.getRequiredAccountLevel();
             if (have < need) {
-                return "§cNeed Aetherion Level §f" + need
+                return "§cNeed Level §f" + need
                         + "§c. Yours: §f" + have + "§c.";
             }
         }
@@ -81,7 +81,7 @@ public final class QuestSkillGate {
         StringBuilder sb = new StringBuilder("§8Requires: ");
         boolean first = true;
         if (quest.getRequiredAccountLevel() > 0) {
-            sb.append("§7Aetherion Lv §f").append(quest.getRequiredAccountLevel());
+            sb.append("§7Lv §f").append(quest.getRequiredAccountLevel());
             first = false;
         }
         if (quest.getRequiredCategory() != null && quest.getRequiredCategoryLevel() > 0) {

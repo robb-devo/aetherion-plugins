@@ -194,6 +194,10 @@ public class AetherionMining extends JavaPlugin {
     }
 
     /** Mining Eldervale router, or {@code null} when disabled. */
+    public de.aetherion.mining.lullveins.Lullveins getLullveins() {
+        return lullveins;
+    }
+
     public de.aetherion.mining.isle.MineIsle getIsle() {
         return isle;
     }

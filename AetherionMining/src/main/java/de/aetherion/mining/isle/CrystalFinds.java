@@ -239,9 +239,11 @@ public final class CrystalFinds implements Listener {
         int extra = (series.tier().ordinal() >= StrikeRhythm.Tier.SEAM.ordinal() ? 1 : 0)
                 + (series.tier() == StrikeRhythm.Tier.CHORUS ? 1 : 0)
                 + Math.min(2, series.oreStrikes() / 150);
-        Grade grade = rollGrade(player, false);
+        // Heartstones grow in the Undercroft now (the Amethyst Mine that grew them is gone)
+        boolean deep = isle.districts().band(series.at()) == MineDistricts.Band.UNDERCROFT;
+        Grade grade = rollGrade(player, deep);
         for (int i = 0; i < extra; i++) {
-            Grade again = rollGrade(player, false);
+            Grade again = rollGrade(player, deep);
             if (again.ordinal() > grade.ordinal()) {
                 grade = again;
             }
@@ -398,10 +400,9 @@ public final class CrystalFinds implements Listener {
         world.playSound(at, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.5f, 1.9f);
         de.aetherion.core.api.Vfx.puff(at, Particle.BLOCK, 40, Math.max(0.4, 0.4), Material.DEEPSLATE.createBlockData());
         de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.4, 0), Particle.DUST, 24, Math.max(0.45, 0.45), new Particle.DustOptions(ore.glow(), 1.6f));
-        String where = veins ? " §8(The Veins)" : "";
-        finder.sendMessage("§d✦ Crystal Find! §fA " + grade.colored() + " " + ore.color() + ore.crystalName()
-                + " §7(" + MineText.carats(carats) + ")" + where + " §eStrike it open §7— " + cracks + " cracks.");
-        MineText.bar(finder, "§d§l✦ " + ore.crystalName() + " §f" + MineText.carats(carats) + " §7— mine it open!");
+        // one action bar line, no chat (Robb 2026-12-04: the find was four chat lines)
+        MineText.bar(finder, "§d§l✦ " + grade.colored() + " " + ore.crystalName() + " §f" + MineText.carats(carats)
+                + " §7· strike it open §8(" + cracks + ")");
         if (grade == Grade.HEARTSTONE) {
             world.playSound(at, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.0f, 0.6f);
             de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.6, 0), Particle.END_ROD, 30, Math.max(0.3, 0.3), null);
@@ -595,31 +596,53 @@ public final class CrystalFinds implements Listener {
         }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.6f, 1.4f);
         String steal = finder ? "" : " §8(claim-jumped!)";
-        player.sendMessage("§d✦ " + geode.grade.colored() + " " + geode.ore.color() + geode.ore.crystalName()
-                + " §7(" + MineText.carats(geode.carats) + ")" + steal + " §8· §7worth ~§6"
-                + MineText.coins(value(geode.ore, geode.grade, geode.carats)) + " coins §7at the Assayer. §a+" + xp + " Mining XP");
         if (!finder) {
             Player original = Bukkit.getPlayer(geode.finder);
             if (original != null) {
-                original.sendMessage("§7" + player.getName() + " cracked your " + geode.ore.crystalName()
+                MineText.bar(original, "§7" + player.getName() + " cracked your " + geode.ore.crystalName()
                         + " open first. §8Mining is a contact sport.");
             }
             isle.lesson().onLost(geode.finder);
         }
         isle.lesson().onGeode(player);
-        isle.ledger().onSpecimen(player, geode.ore, geode.grade);
-        if (isle.profiles().offerRecord(geode.ore, player, geode.carats, geode.grade)) {
+        boolean fresh = isle.ledger().onSpecimen(player, geode.ore, geode.grade);
+        boolean record = isle.profiles().offerRecord(geode.ore, player, geode.carats, geode.grade);
+        // One card instead of three chat lines (Robb 2026-12-04): what it is, its worth, new in the cabinet, a record.
+        List<Component> lines = new ArrayList<>();
+        lines.add(MineText.legacy("§f" + MineText.carats(geode.carats) + steal + " §8· §6~" + MineText.coins(value(geode.ore, geode.grade, geode.carats))
+                + " coins §8· §a+" + xp + " XP"));
+        if (fresh) {
+            lines.add(MineText.legacy("§dNew in your Cabinet §8(" + profile.cabinet.size() + "/" + AssayLedger.cabinetSize() + ")"));
+        }
+        if (record) {
+            lines.add(MineText.legacy("§6Isle record §7· heaviest on Eldervale"));
+        }
+        boolean carded = false;
+        try {
+            carded = de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.CRYSTAL,
+                    MineText.legacy(geode.grade.colored() + " " + geode.ore.color() + geode.ore.crystalName()),
+                    net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE, lines, 160);
+        } catch (LinkageError | RuntimeException older) {
+            carded = false;
+        }
+        if (!carded) {
+            MineText.bar(player, "§d✦ " + geode.grade.colored() + " " + geode.ore.crystalName() + " §f"
+                    + MineText.carats(geode.carats) + " §8· §a+" + xp + " XP");
+        }
+        if (record) {
             String line = "§d✦ Isle record! §f" + player.getName() + " §7cracked a §d" + MineText.carats(geode.carats)
-                    + " " + geode.ore.crystalName() + "§7 — the heaviest on Eldervale.";
+                    + " " + geode.ore.crystalName() + "§7.";
             for (Player visitor : MineWorld.visitors(isle.plugin())) {
-                visitor.sendMessage(line);
+                if (!visitor.equals(player)) {
+                    MineText.bar(visitor, line);
+                }
             }
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.8f, 0.9f);
             isle.props().refresh();
         }
         if (geode.grade == Grade.HEARTSTONE) {
             Component shout = MineText.legacy("§6✦ " + player.getName() + " §7pulled a §6Heartstone §7"
-                    + geode.ore.crystalName() + " out of The Veins. §8The mountain is going to want that back.");
+                    + geode.ore.crystalName() + " out of the Undercroft. §8The mountain is going to want that back.");
             for (Player online : Bukkit.getOnlinePlayers()) {
                 online.sendMessage(shout);
             }
@@ -644,7 +667,7 @@ public final class CrystalFinds implements Listener {
         lore.add("§7Fills specimen Contracts · brews Geode Broth.");
         lore.add("§7Registers in your §dSpecimen Cabinet§7.");
         lore.add("");
-        lore.add(grade == Grade.HEARTSTONE ? "§6Heartstone §8· only The Veins grow these" : "§8Crystal Find · " + grade.display());
+        lore.add(grade == Grade.HEARTSTONE ? "§6Heartstone §8· only the Undercroft grows these" : "§8Crystal Find · " + grade.display());
         lore.add(grade == Grade.HEARTSTONE
                 ? "§8Can't be placed, crafted or burned."
                 : "§8Signature §7· §8T4/T5 gear takes one. Never placed or burned.");

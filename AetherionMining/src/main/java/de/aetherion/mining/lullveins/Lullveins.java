@@ -210,6 +210,16 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         return cfg.getBoolean("open", false);
     }
 
+    /** Open for everyone, or this player is an admin (no level check: the strand asks for Mining 30 itself). */
+    public boolean openFor(Player player) {
+        return player.hasPermission(ADMIN) || open();
+    }
+
+    /** The player has been down here before. */
+    public boolean knowsPlace(Player player) {
+        return knows(player);
+    }
+
     // ── Where it runs ────────────────────────────────────────────────────────────────────────────────────────
 
     private static NetworkRouter router() {

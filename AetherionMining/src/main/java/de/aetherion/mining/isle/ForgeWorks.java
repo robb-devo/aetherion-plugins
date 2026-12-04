@@ -106,7 +106,7 @@ public final class ForgeWorks implements Listener {
 
     public enum Mark {
         TEMPERED_HEAD("Tempered Head", Material.IRON_PICKAXE, "§f", "break speed on ore (never opens a gate)", 5),
-        ASSAY_PLATE("Assay Plate", Material.GOLD_INGOT, "§6", "ore Fortune on Eldervale and in the Amethyst Mine", 5),
+        ASSAY_PLATE("Assay Plate", Material.GOLD_INGOT, "§6", "ore Fortune on the Mining Isle", 5),
         LAMP_CORE("Lamp Core", Material.REDSTONE_LAMP, "§c", "Crystal Find chance", 3),
         SEAM_HOOK("Seam Hook", Material.CHAIN, "§a", "shorter Seam Chain (bursts sooner)", 3),
         HEAT_WARD("Heat Ward", Material.MAGMA_CREAM, "§e", "less hazard damage: heat, cave-ins, Shardling zaps", 3);
@@ -178,7 +178,7 @@ public final class ForgeWorks implements Listener {
     public enum Tool {
         FLARE("Prospector's Flare", Material.GLOWSTONE_DUST, "§e", Rank.APPRENTICE, Map.of(Material.COAL, 32, Material.REDSTONE, 8),
                 List.of("§7Snap it and every ore within §f10 blocks", "§7glows through the rock for §f15s§7.",
-                        "§8Only you see the glow. Works on Eldervale", "§8and in the Amethyst Mine.")),
+                        "§8Only you see the glow. Works on the Mining", "§8Isle and in the Lullveins.")),
         CANARY("Canary Cage", Material.YELLOW_DYE, "§6", Rank.VISITOR, Map.of(Material.COPPER_INGOT, 16, Material.GOLD_INGOT, 4),
                 List.of("§7For §f10 minutes§7: early cave-in warnings,", "§7§f−50% §7hazard damage and no Undercroft dark.",
                         "§8He sings when the rock is about to go."));
@@ -283,7 +283,7 @@ public final class ForgeWorks implements Listener {
                     case 4 -> { items.put("compacted_lapis", 1); items.put("compressed_raw_gold", 16); items.put("compressed_emerald", 4);
                         coins = 50_000L; specimen = Grade.PERFECT; specimens = 1; }
                     default -> { items.put("compacted_raw_gold", 1); items.put("compressed_emerald", 16);
-                        coins = 150_000L; specimen = Grade.HEARTSTONE; specimens = 1; }
+                        coins = 150_000L; specimen = Grade.PERFECT; specimens = 2; }
                 }
             }
             case LAMP_CORE -> {
@@ -747,8 +747,9 @@ public final class ForgeWorks implements Listener {
     private boolean flare(Player player) {
         Location center = player.getLocation();
         boolean veins = isle.plugin().getVeins() != null && isle.plugin().getVeins().isVeins(center.getWorld());
-        if (!veins && !MineWorld.onIsle(isle.plugin(), center)) {
-            MineText.bar(player, "§7The flare fizzles. §8Only works on the Mining Isle and in the Amethyst Mine.");
+        boolean lull = isle.plugin().getLullveins() != null && isle.plugin().getLullveins().isLull(center.getWorld());
+        if (!veins && !lull && !MineWorld.onIsle(isle.plugin(), center)) {
+            MineText.bar(player, "§7The flare fizzles. §8Only works on the Mining Isle and in the Lullveins.");
             return false;
         }
         Long cool = flareCool.get(player.getUniqueId());

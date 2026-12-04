@@ -342,7 +342,8 @@ public final class MineEvents implements Listener {
             case TROLL_RUN -> Sound.ENTITY_SILVERFISH_AMBIENT;
         };
         for (Player visitor : MineWorld.visitors(isle.plugin())) {
-            visitor.sendMessage(tease);
+            // the event bar up top carries it from here: the tease is an action bar line, not chat
+            de.aetherion.core.api.ActionBarLane.show(visitor, tease, 80);
             visitor.playSound(visitor.getLocation(), sound, SoundCategory.AMBIENT, 0.9f, 0.7f);
         }
         return "§a" + next.display + " §7starting" + (district != null ? " in " + district.colored() : "") + "§7.";
@@ -375,7 +376,9 @@ public final class MineEvents implements Listener {
                     case TREMOR -> "§fThe mountain goes quiet." + (count == null ? "" : " §7You cleared §f" + count + " §7rubble.");
                     case TROLL_RUN -> "§aThe scratching stops." + (count == null ? "" : " §7You felled §f" + count + " §7troll" + (count == 1 ? "" : "s") + ".");
                 };
-                visitor.sendMessage(line);
+                if (count != null) {
+                    de.aetherion.core.api.ActionBarLane.show(visitor, line, 80);
+                }
             }
         }
         tally.clear();

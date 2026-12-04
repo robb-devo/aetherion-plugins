@@ -206,10 +206,10 @@ public final class UnlockService {
         player.sendMessage("");
         player.sendMessage("§7A gull drops a salt-stained note at your feet:");
         player.sendMessage("§f“Past the reef there's a plot with no name on it yet.");
-        player.sendMessage("§f Reach §eAetherion Level 20§f and it's yours.”");
+        player.sendMessage("§f Reach §eLevel 20§f and it's yours.”");
         player.sendMessage(button("§b[Peek at the starters]", "/island", "§7Mossy Grove, Quarry Ridge, Tide Lagoon"));
         player.sendMessage("");
-        actionBar(player, "§6✦ §eYour own island · Aetherion Level 20 §6✦");
+        actionBar(player, "§6✦ §eYour own island · Level 20 §6✦");
     }
 
     public void foreshadowGuild(Player player) {
@@ -218,7 +218,7 @@ public final class UnlockService {
         player.sendMessage("§7Banners snap above the harbour. A clerk looks up from his papers:");
         player.sendMessage("§f“Guild charters open at §eLevel 75§f. Find your people first.”");
         player.sendMessage("");
-        actionBar(player, "§6⚑ §eGuilds · Aetherion Level 75");
+        actionBar(player, "§6⚑ §eGuilds · Level 75");
     }
 
     public void announceIsland(Player player) {

@@ -71,6 +71,7 @@ public final class IsleCast implements Listener {
     private final Map<String, Long> barked = new ConcurrentHashMap<>();
     private final Map<UUID, Long> clickCool = new ConcurrentHashMap<>();
     private final TalkDesk wardenDesk;
+    private final Map<IsleRole, TalkDesk> desks = new EnumMap<>(IsleRole.class);
     private boolean routed;
     private boolean warnedNoFancy;
     private BukkitTask task;
@@ -161,6 +162,9 @@ public final class IsleCast implements Listener {
             task = null;
         }
         wardenDesk.shutdown();
+        for (TalkDesk desk : desks.values()) {
+            desk.shutdown();
+        }
         for (IsleRole role : IsleRole.values()) {
             despawn(role);
         }
@@ -454,8 +458,10 @@ public final class IsleCast implements Listener {
     private void talk(Player player, IsleRole role) {
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.NEUTRAL, 0.7f, 1.1f);
         if (role.flavorOnly()) {
-            List<String> barks = role.barks();
-            say(player, role, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+            if (!deskFor(role).click(player)) {
+                List<String> barks = role.barks();
+                say(player, role, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+            }
             return;
         }
         // First visit: Elsie runs the isle lesson; the rest of the cast send you back to her.
@@ -469,7 +475,7 @@ public final class IsleCast implements Listener {
             return;
         }
         // The Warden talks first (bubble + chips); her board sits behind "Board…".
-        if (role == IsleRole.WARDEN && wardenDesk.click(player)) {
+        if (deskFor(role).click(player)) {
             return;
         }
         isle.menus().open(player, role);
@@ -485,12 +491,41 @@ public final class IsleCast implements Listener {
         return wardenDesk.script(player, lines, replies);
     }
 
+
+    /**
+     * Every other NPC talks in the bubble too (Robb 2026-12-04: no chat dialog, never straight into a menu): one of their
+     * own lines, then their board one chip away and goodbye.
+     */
+    private TalkDesk deskFor(IsleRole role) {
+        if (role == IsleRole.WARDEN) {
+            return wardenDesk;
+        }
+        return desks.computeIfAbsent(role, r -> new TalkDesk(isle.plugin(), "farm_isle_" + r.id(), r.display(), r.color(), "isle_hand",
+                () -> liveLocation(r), () -> liveHologram(r),
+                player -> r.barks().get(ThreadLocalRandom.current().nextInt(r.barks().size())),
+                List.of(), (r.flavorOnly() ? null : "Board…"), (r.flavorOnly() ? null : player -> isle.menus().open(player, r)),
+                "See you around.").german("Brett…", "Bis dann."));
+    }
+
+    /** A line from this NPC: in their bubble when the player stands near, else one chat line. */
     void say(Player player, IsleRole role, String line) {
+        if (player == null) {
+            return;
+        }
+        Location at = liveLocation(role);
+        boolean near = at != null && at.getWorld() != null && at.getWorld().equals(player.getWorld())
+                && at.distanceSquared(player.getLocation()) < 8.0d * 8.0d;
+        if (near && deskFor(role).sayLine(player, line)) {
+            return;
+        }
         player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
     }
 
     private void tick() {
         wardenDesk.tick();
+        for (TalkDesk desk : desks.values()) {
+            desk.tick();
+        }
         if (Bukkit.getCurrentTick() % 100 < 10) {
             ensureAll();
         }
@@ -522,7 +557,10 @@ public final class IsleCast implements Listener {
                     if (last == null || now - last > BARK_COOLDOWN_MS) {
                         barked.put(key, now);
                         List<String> barks = entry.getKey().barks();
-                        say(player, entry.getKey(), barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+                        if (!isle.lesson().deferring(player)) {
+                            // a bubble over their head, never chat
+                            deskFor(entry.getKey()).bark(player, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+                        }
                     }
                 }
             }

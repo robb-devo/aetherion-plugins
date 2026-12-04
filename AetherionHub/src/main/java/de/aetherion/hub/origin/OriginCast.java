@@ -407,11 +407,63 @@ public final class OriginCast implements Listener {
             isle.compass().talked(player, role);
             return;
         }
-        if (first) {
-            say(player, role, role.barks().get(0));
-        }
         isle.compass().talked(player, role);
+        // Robb 2026-12-04: everyone talks in the bubble first, the board one chip away (no chat, no straight menu).
+        String opener = first ? role.barks().get(0) : role.barks().get(ThreadLocalRandom.current().nextInt(role.barks().size()));
+        if (desk(player, role, opener)) {
+            return;
+        }
         isle.menus().openBoard(player, role);
+    }
+
+    private de.aetherion.core.api.TalkAccess talk(Player player) {
+        try {
+            de.aetherion.core.api.TalkAccess talk = AetherServices.talk();
+            return talk != null && player != null && talk.bubbles(player) ? talk : null;
+        } catch (LinkageError | RuntimeException ex) {
+            return null;
+        }
+    }
+
+    private String speaker(de.aetherion.core.api.TalkAccess talk, OriginRole role) {
+        String id = "origin_cast_" + role.id();
+        talk.registerSpeaker(new de.aetherion.core.api.TalkAccess.Speaker(id, role.display(), role.color(), "isle_hand",
+                () -> location(role)));
+        return id;
+    }
+
+    /** Opener in the talk bubble, then "Board…" and "Bye." as chips. False without a bubble. */
+    private boolean desk(Player player, OriginRole role, String opener) {
+        de.aetherion.core.api.TalkAccess talk = talk(player);
+        if (talk == null) {
+            return false;
+        }
+        try {
+            String id = speaker(talk, role);
+            if (talk.recentlyPicked(player)) {
+                return true;
+            }
+            if (talk.hasReplies(player, id)) {
+                talk.pulse(player);
+                return true;
+            }
+            if (talk.talkingWith(player, id)) {
+                return true;
+            }
+            if (!talk.say(player, id, opener)) {
+                return false;
+            }
+            boolean german = AetherServices.german(player);
+            String bye = german ? "Tschüss." : "Bye.";
+            talk.replies(player, id, List.of(
+                    new de.aetherion.core.api.TalkAccess.Reply(german ? "Brett…" : "Board…",
+                            net.kyori.adventure.text.format.NamedTextColor.GOLD, () -> isle.menus().openBoard(player, role), null),
+                    new de.aetherion.core.api.TalkAccess.Reply(bye, net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY,
+                            () -> talk.say(player, id, german ? "Bis dann." : "See you around."), bye)));
+            return true;
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
     }
 
     /** Story lines for this click (reader's language), empty when no story step ends here. */
@@ -462,9 +514,29 @@ public final class OriginCast implements Listener {
         if (player == null || role == null || line == null || line.isBlank()) {
             return;
         }
-        player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
+        de.aetherion.core.api.TalkAccess talk = talk(player);
         Location at = location(role);
+        boolean near = at != null && at.getWorld() != null && at.getWorld().equals(player.getWorld())
+                && at.distanceSquared(player.getLocation()) < 8.0d * 8.0d;
+        try {
+            if (talk != null && near && talk.say(player, speaker(talk, role), line)) {
+                return;
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // the Hub's own bubble then
+        }
+        if (!near) {
+            player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
+        }
         if (at != null) {
+            showBarkBubble(player, at, role, line);
+        }
+    }
+
+    /** Ambient line: only the Hub's bubble over the NPC, never chat. */
+    private void bark(Player player, OriginRole role, String line) {
+        Location at = location(role);
+        if (player != null && at != null && line != null && !line.isBlank()) {
             showBarkBubble(player, at, role, line);
         }
     }
@@ -601,7 +673,7 @@ public final class OriginCast implements Listener {
                             List<String> barks = entry.getKey().barks();
                             line = barks.get(ThreadLocalRandom.current().nextInt(barks.size()));
                         }
-                        say(player, entry.getKey(), line);
+                        bark(player, entry.getKey(), line);
                     }
                 }
             }

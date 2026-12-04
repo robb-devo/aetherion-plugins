@@ -272,17 +272,17 @@ public final class StoryFlow {
     private static void pointNext(Player player, LullabyQuests.Step done) {
         switch (done.id()) {
             case LullabyQuests.SHORT_TOLL -> tip(player, "story_next.deed",
-                    "Next · Deed, the Isle Clerk · at Aetherion Level 20", NamedTextColor.GOLD);
+                    "Next · Deed, the Isle Clerk · at Level 20", NamedTextColor.GOLD);
             case LullabyQuests.THIRD_ANCHOR -> {
                 QuestHint.show(player, "nell", "Nell");
-                tip(player, "story_next.nell", "Next · Nell · harbour lanes · Aetherion Level 50", NamedTextColor.GOLD);
+                tip(player, "story_next.nell", "Next · Nell · harbour lanes · Level 50", NamedTextColor.GOLD);
             }
             case LullabyQuests.FORGOTTEN -> {
                 QuestHint.show(player, "ysolde", "Ysolde Thorne");
-                tip(player, "story_next.ysolde_road", "Tell Ysolde · Archive · Aetherion Level 60", NamedTextColor.GOLD);
+                tip(player, "story_next.ysolde_road", "Tell Ysolde · Archive · Level 60", NamedTextColor.GOLD);
             }
             case LullabyQuests.SILENT_ROAD -> {
-                tip(player, "story_next.veil", "The Veil Quay · the ferry takes you at Aetherion Level 75", NamedTextColor.AQUA);
+                tip(player, "story_next.veil", "The Veil Quay · the ferry takes you at Level 75", NamedTextColor.AQUA);
                 if (de.aetherion.core.api.ExilePlaces.quayBoard() != null) {
                     QuestHint.showSpot(player, "veil_quay", LangPack.say(player, "exile.door.veil_quay", "The Veil Quay"));
                 }

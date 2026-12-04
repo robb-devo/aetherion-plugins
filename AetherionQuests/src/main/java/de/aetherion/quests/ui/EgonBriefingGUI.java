@@ -266,7 +266,7 @@ public final class EgonBriefingGUI implements Listener {
             case SLOT_SKILLS -> new String[]{
                     "Skills are what you do: Mining, Farming, Foraging, Fishing, Combat. They level by themselves.",
                     "Talents go into a free talent slot: Journal › Character › Skills. Miss Ledger will check.",
-                    "One slot is free at the start. More open with your Aetherion Level: 5, 10, 20 and later."
+                    "One slot is free at the start. More open with your Level: 5, 10, 20 and later."
             };
             case SLOT_RECIPES -> new String[]{
                     "The Craftsman at the market opens the Recipe Book for you.",

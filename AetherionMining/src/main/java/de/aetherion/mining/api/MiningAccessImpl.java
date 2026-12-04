@@ -82,6 +82,29 @@ public final class MiningAccessImpl implements MiningAccess {
         return isle.profiles().knows(player);
     }
 
+    @Override
+    public boolean lullveinsOpenFor(Player player) {
+        AetherionMining plugin = AetherionMining.getInstance();
+        return plugin != null && player != null && plugin.getLullveins() != null
+                && plugin.getLullveins().openFor(player);
+    }
+
+    @Override
+    public boolean knowsLullveins(Player player) {
+        AetherionMining plugin = AetherionMining.getInstance();
+        return plugin != null && player != null && plugin.getLullveins() != null
+                && plugin.getLullveins().knowsPlace(player);
+    }
+
+    @Override
+    public boolean metIsleNpc(Player player, String npcId) {
+        MineIsle isle = isle();
+        if (isle == null || player == null || npcId == null) {
+            return false;
+        }
+        return isle.profiles().of(player).met(npcId);
+    }
+
     // ------------------------------------------------------------------ Mining Eldervale
 
     @Override

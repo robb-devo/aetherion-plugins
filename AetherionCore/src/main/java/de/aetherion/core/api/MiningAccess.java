@@ -53,6 +53,21 @@ public interface MiningAccess {
         return false;
     }
 
+    /** The player has talked to this isle NPC once (ids like {@code mine_otto}, {@code mine_wick}). */
+    default boolean metIsleNpc(Player player, String npcId) {
+        return false;
+    }
+
+    /** Lullveins would let this player in right now if they rode the shaft (open, or admin). */
+    default boolean lullveinsOpenFor(Player player) {
+        return false;
+    }
+
+    /** The player has been down in the Lullveins at least once. */
+    default boolean knowsLullveins(Player player) {
+        return false;
+    }
+
     /**
      * Ore-only Fortune from Mining loops (ore mastery, Strike Rhythm, Hearth rations, depth,
      * specimen cabinet). Added by the Items harvest listener to ore / mineral payouts only —

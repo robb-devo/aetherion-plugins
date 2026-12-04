@@ -51,14 +51,14 @@ public final class HandbookBook implements TabExecutor {
             }),
             new Topic("skills", "Skills & Talents", "Skills & Talente", new String[] {
                     "Everything you do trains a skill: Mining, Farming, Foraging, Fishing, Combat and Dungeon.",
-                    "All skills together raise your Aetherion Level.",
+                    "All skills together raise your Level.",
                     "Skills open talents. Put them into talent slots: Journal › Character › Skills. A talent grows with its skill.",
-                    "Talent slots open at Aetherion Level 1, 5, 10, 20, 35, 50 and 75. Talent sets save a whole selection (Level 1, 10, 25)."
+                    "Talent slots open at Level 1, 5, 10, 20, 35, 50 and 75. Talent sets save a whole selection (Level 1, 10, 25)."
             }, new String[] {
                     "Alles, was du tust, trainiert einen Skill: Mining, Farming, Foraging, Fishing, Combat und Dungeon.",
-                    "Alle Skills zusammen heben dein Aetherion-Level.",
+                    "Alle Skills zusammen heben dein Level.",
                     "Skills schalten Talente frei. Die kommen in Talent-Plätze: Journal › Charakter › Skills. Ein Talent wächst mit seinem Skill.",
-                    "Talent-Plätze gibt es ab Aetherion-Level 1, 5, 10, 20, 35, 50 und 75. Talent-Sets speichern eine ganze Auswahl (Level 1, 10, 25)."
+                    "Talent-Plätze gibt es ab Level 1, 5, 10, 20, 35, 50 und 75. Talent-Sets speichern eine ganze Auswahl (Level 1, 10, 25)."
             }),
             new Topic("gear", "Gear", "Ausrüstung", new String[] {
                     "Gear comes in tiers, T1 to T5.",
@@ -123,18 +123,18 @@ public final class HandbookBook implements TabExecutor {
             new Topic("travel", "Getting around", "Unterwegs", new String[] {
                     "Walk into a camp once and it becomes a teleport: Journal › Atlas › Teleports.",
                     "/capital takes you back to town. Slime pads at the island's edge carry you to the four skill isles.",
-                    "Dungeons: /dhub. The Exile opens at Aetherion Level 75."
+                    "Dungeons: /dhub. The Exile opens at Level 75."
             }, new String[] {
                     "Lauf einmal in ein Lager hinein, dann wird es ein Teleport: Journal › Atlas › Teleports.",
                     "/capital bringt dich zurück in die Stadt. Schleim-Pads am Inselrand bringen dich zu den vier Skill-Inseln.",
-                    "Dungeons: /dhub. Das Exil öffnet sich ab Aetherion-Level 75."
+                    "Dungeons: /dhub. Das Exil öffnet sich ab Level 75."
             }),
             new Topic("island", "Island & Guild", "Insel & Gilde", new String[] {
-                    "At Aetherion Level 20 you get your own island: Journal › Company › Island.",
+                    "At Level 20 you get your own island: Journal › Company › Island.",
                     "Your island has its own goals. Journal › Today shows the next one.",
                     "With an island you can join a guild. Founding one opens at Level 75."
             }, new String[] {
-                    "Ab Aetherion-Level 20 bekommst du deine eigene Insel: Journal › Gemeinschaft › Insel.",
+                    "Ab Level 20 bekommst du deine eigene Insel: Journal › Gemeinschaft › Insel.",
                     "Deine Insel hat eigene Ziele. Journal › Heute zeigt das nächste.",
                     "Mit einer Insel kannst du einer Gilde beitreten. Eine gründen geht ab Level 75."
             }),

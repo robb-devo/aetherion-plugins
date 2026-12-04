@@ -60,7 +60,7 @@ public final class StarterSelectMenu implements MenuKit.Menu {
             StarterLayout starter = choices.get(i);
             List<String> lore = new ArrayList<>(starter.lore());
             lore.add("");
-            lore.add(open ? "§a▶ Click to claim" : "§cUnlocks at Aetherion Level 20");
+            lore.add(open ? "§a▶ Click to claim" : "§cUnlocks at Level 20");
             inventory.setItem(SLOTS[i], open
                     ? MenuKit.glow(MenuKit.named(starter.icon(), "§e" + starter.display(), lore))
                     : MenuKit.named(starter.icon(), "§7" + starter.display(), lore));

@@ -485,7 +485,7 @@ public final class ExileStory implements Listener {
                             boolean warden = StoryState.pathwardenDown(p);
                             return new String[] {
                                     l(p, "ferryman.desk.how.intro", "Two things, and the fog lets you through."),
-                                    tick(level) + l(p, "ferryman.desk.how.level", "Aetherion Level §e75§7.")
+                                    tick(level) + l(p, "ferryman.desk.how.level", "Level §e75§7.")
                                             + (level ? "" : " §8(" + QuestSkillGate.accountLevel(p) + ")"),
                                     tick(warden) + l(p, "ferryman.desk.how.warden",
                                             "Beat the §cPathwarden§7 once. A Crypt vial, then the Proctor at the Colosseum."),

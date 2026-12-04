@@ -38,8 +38,8 @@ final class JournalDe {
             {"Language, talk mode, reports, the Handbook.", "Sprache, Gespräche, Meldungen, das Handbuch."},
             // Tile texts
             {"Your level, gear and active stats.", "Dein Level, deine Ausrüstung und aktive Werte."},
-            {"Your skills and talents. Talents go into slots; more slots come with your Aetherion Level.",
-                    "Deine Skills und Talente. Talente kommen in Plätze; mehr Plätze gibt es mit dem Aetherion-Level."},
+            {"Your skills and talents. Talents go into slots; more slots come with your Level.",
+                    "Deine Skills und Talente. Talente kommen in Plätze; mehr Plätze gibt es mit dem Level."},
             {"Your caught pets. Equip one: they add stats, quietly.", "Deine gefangenen Pets. Rüste eins aus: Es gibt dir Werte, ganz leise."},
             {"Your personal storage. Extra pages for the pack rat.", "Dein persönliches Lager. Extra Seiten für Sammler."},
             {"Save and swap armour sets.", "Rüstungs-Sets speichern und wechseln."},

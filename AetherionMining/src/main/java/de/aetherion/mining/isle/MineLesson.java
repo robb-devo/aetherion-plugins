@@ -148,15 +148,12 @@ public final class MineLesson {
             if (!player.isOnline()) {
                 return;
             }
-            player.showTitle(Title.title(MineText.legacy("§6§lMINING ELDERVALE"),
-                    MineText.legacy(t(player, "§7Deep rock: it wants power and rhythm.",
-                            "§7Tiefer Fels: er will Kraft und Takt.")),
-                    Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
-            player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.4f, 0.7f);
+            // Robb 2026-12-04: arriving was a wall of chat. Now: the area card on landing, then Old Wick calls you
+            // over in a bubble over his head, and the lesson bar up top points at him. No chat.
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.0f);
-            player.sendMessage(t(player,
-                    "§6⚒ §fIsle lesson §8· §eOld Wick §7keeps the lamp by the landing — follow the bar up top.",
-                    "§6⚒ §fInsel-Lektion §8· §eOld Wick §7hütet die Lampe am Anleger — folg der Leiste oben."));
+            isle.cast().call(player, MineRole.LAMPWARDEN, t(player,
+                    "Over here, {player}! By the lamp. New on the rock?",
+                    "Hier rüber, {player}! An der Lampe. Neu auf dem Fels?"));
         }, 50L);
         if (teacher() == null) {
             Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
@@ -259,8 +256,8 @@ public final class MineLesson {
             ItemStack spare = sparePick();
             if (spare != null) {
                 MineSkills.give(player, spare);
-                player.sendMessage(t(player, "§eOld Wick §7handed you a §aMining Pickaxe §8(⛏ 14)§7. Hold it to dig.",
-                        "§eOld Wick §7gibt dir eine §aBergbau-Spitzhacke §8(⛏ 14)§7. Halt sie zum Graben."));
+                de.aetherion.core.api.ActionBarLane.show(player, t(player, "§eOld Wick §7handed you a §aMining Pickaxe §8(⛏ 14)§7. Hold it to dig.",
+                        "§eOld Wick §7gibt dir eine §aBergbau-Spitzhacke §8(⛏ 14)§7. Halt sie zum Graben."), 100);
             }
         }
         profile.lesson = STRIKE;
@@ -337,8 +334,13 @@ public final class MineLesson {
         chips.add(new TalkAccess.Reply(t(player, "Bye.", "Tschüss."), NamedTextColor.DARK_GRAY,
                 () -> say(player, t(player, "Mind your lamp.", "Pass auf deine Lampe auf.")), t(player, "Bye.", "Tschüss.")));
         if (!speak(player, lines, chips)) {
-            for (String line : lines) {
-                chat(player, line);
+            if (bubbles(player)) {
+                // the bubble is busy or out of reach: one line over the hotbar, the arrow does the rest
+                chat(player, lines.get(1));
+            } else {
+                for (String line : lines) {
+                    chat(player, line);
+                }
             }
             pointRole(player, MineRole.CLERK);
         }
@@ -439,8 +441,8 @@ public final class MineLesson {
             return;
         }
         armed.add(finder);
-        player.sendMessage(t(player, "§7Gone. §fStrike a new series and stop — another one grows. Crack it this time.",
-                "§7Weg. §fSchlag eine neue Serie und hör auf — dann wächst noch einer. Diesmal knacken."));
+        de.aetherion.core.api.ActionBarLane.show(player, t(player, "§7Gone. §fStrike a new series and stop — another one grows. Crack it this time.",
+                "§7Weg. §fSchlag eine neue Serie und hör auf — dann wächst noch einer. Diesmal knacken."), 120);
     }
 
     /** The rest of the cast send lesson players back to Wick first. */
@@ -558,9 +560,18 @@ public final class MineLesson {
         }
     }
 
-    private static void chat(Player player, String line) {
-        player.sendMessage(MineRole.LAMPWARDEN.color() + MineRole.LAMPWARDEN.shortName() + " §8» §f"
-                + line.replace("{player}", player.getName()));
+    private static boolean bubbles(Player player) {
+        try {
+            TalkAccess talk = AetherServices.talk();
+            return talk != null && talk.bubbles(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private void chat(Player player, String line) {
+        // Robb 2026-12-04: Wick never talks in chat for bubble players (the bar over the hotbar carries it)
+        isle.cast().far(player, MineRole.LAMPWARDEN, line);
     }
 
     /** The best ⛏ Mining Power printed on any pickaxe this player carries (what the tooltip shows). */
