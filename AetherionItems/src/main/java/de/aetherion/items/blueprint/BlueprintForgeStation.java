@@ -22,7 +22,14 @@ import java.io.IOException;
 import java.util.Locale;
 
 /**
- * Eldervale forge frame — bottom anvil is the world block; hammer + chains are displays.
+ * Brann's anvil. The anvil is the world block; the drop hammer over it is display entities: an iron ram with a dark
+ * cap on a chain that hangs from a spruce purlin under the forge house's ridge (Mining's {@code FORGE_HOUSE} prop).
+ * The chain stretches and shortens with the ram, so the hammer falls onto the anvil and is pulled back up.
+ * <p>
+ * 2026-12-04 (Robb: "diese ursprünglichen blöcke mit dem amboss ... ersetze das, durch custom prop schmiede / amboss"):
+ * the old stone-brick frame round the anvil (two pillars, a beam, a wall cap and a plinth of stairs and slabs, with a
+ * whole anvil hanging in it as the hammer) is taken out once, block for block as surveyed on mmo-r, and only where
+ * that exact frame still stands. What was taken out is written to blueprint-forge-frame-removed.yml.
  */
 public final class BlueprintForgeStation {
 
@@ -31,6 +38,17 @@ public final class BlueprintForgeStation {
     private static final double DEFAULT_NPC_X = 53.5;
     private static final double DEFAULT_NPC_Y = 90.0;
     private static final double DEFAULT_NPC_Z = 500.5;
+    /** The ram's bottom at rest, and on the strike, above the anvil block's feet. */
+    private static final double REST_UP = 2.3;
+    private static final double SLAM_UP = 1.2;
+    private static final float RAM_W = 0.56f;
+    private static final float RAM_H = 0.5f;
+    private static final float CAP_W = 0.36f;
+    private static final float CAP_H = 0.12f;
+    /** The purlin's underside, where the chain hangs, when no block hangs lower over the anvil. */
+    private static final double PURLIN_UP = 4.2;
+    /** Half the purlin's length: it rests on the forge house's two gable collars (posts 3.35 out). */
+    private static final float PURLIN_HALF = 3.35f;
 
     private final AetherionItems plugin;
     private String worldName = "world";
@@ -72,7 +90,7 @@ public final class BlueprintForgeStation {
             return null;
         }
         // Just above the real anvil top.
-        return new Location(world, anvilX + 0.5, anvilY + 1.2, anvilZ + 0.5);
+        return new Location(world, anvilX + 0.5, anvilY + SLAM_UP, anvilZ + 0.5);
     }
 
     public World world() {
@@ -96,10 +114,10 @@ public final class BlueprintForgeStation {
         anvilX = anvil.getX();
         anvilY = anvil.getY();
         anvilZ = anvil.getZ();
-        // Always refresh height from the free column above the anvil.
-        hammerTopY = detectHammerTopY(anvil);
+        hammerTopY = anvilY + REST_UP;
         resolved = true;
         save();
+        clearOldFrame(anvil);
         ensureProps();
         writeFrameSurvey(anvil);
         plugin.getLogger().info("Blueprint forge station @ "
@@ -261,25 +279,67 @@ public final class BlueprintForgeStation {
         return best;
     }
 
+    /** The frame's blocks, as offsets from the anvil (x, y, z) with what must stand there. */
+    private static final int[][] FRAME_CORE = {
+            {0, 0, -1}, {0, 1, -1}, {0, 2, -1}, {0, 3, -1}, {0, 4, -1},
+            {0, 0, 1}, {0, 1, 1}, {0, 2, 1}, {0, 3, 1}, {0, 4, 1},
+            {0, 4, 0}};
+    private static final int[][] FRAME_TRIM = {
+            {0, 5, -1}, {0, 5, 0}, {0, 5, 1},
+            {0, 0, -2}, {0, 0, 2}, {-1, 0, -1}, {1, 0, -1}, {-1, 0, 1}, {1, 0, 1}, {-1, 0, 0}, {1, 0, 0}};
+
     /**
-     * Hammer sits at the top of the free air column above the anvil
-     * (typically 3 empty blocks inside the frame).
+     * Takes the old stone-brick frame out, once: only where all eleven stone bricks of its pillars and beam still stand
+     * round the anvil (so nothing else is ever touched), and only with Mining's forge house there to take its place.
+     * The trim (wall cap, stairs, slabs) goes only where it is still stone-brick trim.
      */
-    private double detectHammerTopY(Block anvil) {
+    private void clearOldFrame(Block anvil) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("AetherionMining")) {
+            return;
+        }
         World world = anvil.getWorld();
-        int air = 0;
-        for (int y = anvil.getY() + 1; y <= anvil.getY() + 8; y++) {
-            Material type = world.getBlockAt(anvil.getX(), y, anvil.getZ()).getType();
-            if (!type.isAir() && type != Material.LIGHT && type != Material.CAVE_AIR && type != Material.VOID_AIR) {
-                break;
+        for (int[] at : FRAME_CORE) {
+            if (world.getBlockAt(anvil.getX() + at[0], anvil.getY() + at[1], anvil.getZ() + at[2]).getType() != Material.STONE_BRICKS) {
+                return;
             }
-            air++;
         }
-        if (air < 1) {
-            return anvil.getY() + 3.0;
+        YamlConfiguration removed = new YamlConfiguration();
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (int[][] set : new int[][][] {FRAME_CORE, FRAME_TRIM}) {
+            for (int[] at : set) {
+                Block block = world.getBlockAt(anvil.getX() + at[0], anvil.getY() + at[1], anvil.getZ() + at[2]);
+                Material type = block.getType();
+                boolean frame = set == FRAME_CORE || type == Material.STONE_BRICK_STAIRS || type == Material.STONE_BRICK_SLAB
+                        || type == Material.STONE_BRICK_WALL;
+                if (!frame) {
+                    continue;
+                }
+                lines.add(block.getX() + " " + block.getY() + " " + block.getZ() + " " + block.getBlockData().getAsString());
+                block.setType(Material.AIR, false);
+            }
         }
-        // Entity Y = top of the free column (e.g. 3 air → anvilY+3).
-        return anvil.getY() + air;
+        removed.set("world", world.getName());
+        removed.set("removed", lines);
+        try {
+            de.aetherion.core.persist.AtomicYaml.save(removed, new File(plugin.getDataFolder(), "blueprint-forge-frame-removed.yml"));
+        } catch (IOException ex) {
+            plugin.getLogger().warning("Could not save blueprint-forge-frame-removed.yml: " + ex.getMessage());
+        }
+        plugin.getLogger().info("Blueprint forge: the old stone frame round the anvil is gone (" + lines.size()
+                + " blocks, listed in blueprint-forge-frame-removed.yml).");
+    }
+
+    /**
+     * Where the chain hangs from: the underside of the first solid block over the anvil (an old frame's beam, two to
+     * four blocks up), else the purlin under the forge house's ridge.
+     */
+    private double chainAnchorY(World world) {
+        for (int up = 2; up <= 4; up++) {
+            if (world.getBlockAt(anvilX, anvilY + up, anvilZ).getType().isSolid()) {
+                return anvilY + up;
+            }
+        }
+        return anvilY + PURLIN_UP;
     }
 
     private void spawnHammer(World world) {
@@ -287,70 +347,63 @@ public final class BlueprintForgeStation {
         if (at == null) {
             return;
         }
-        world.spawn(at, BlockDisplay.class, display -> {
-            display.setBlock(Material.ANVIL.createBlockData());
+        double anchorY = chainAnchorY(world);
+        if (anchorY >= anvilY + PURLIN_UP) {
+            prop(world, new Location(world, anvilX + 0.5, anchorY, anvilZ + 0.5),
+                    Bukkit.createBlockData("minecraft:stripped_spruce_log[axis=z]"),
+                    new Vector3f(-0.14f, 0f, -PURLIN_HALF), new Vector3f(0.28f, 0.28f, 2 * PURLIN_HALF), 15);
+            // a pulley block under the purlin, where the chain runs
+            prop(world, new Location(world, anvilX + 0.5, anchorY, anvilZ + 0.5), Material.SMOOTH_STONE.createBlockData(),
+                    new Vector3f(-0.12f, -0.22f, -0.12f), new Vector3f(0.24f, 0.22f, 0.24f), 13);
+            anchorY -= 0.22;
+        }
+        prop(world, at, Material.IRON_BLOCK.createBlockData(),
+                new Vector3f(-RAM_W / 2, 0f, -RAM_W / 2), new Vector3f(RAM_W, RAM_H, RAM_W), 15);
+        prop(world, at.clone().add(0, RAM_H, 0), Material.SMOOTH_BASALT.createBlockData(),
+                new Vector3f(-CAP_W / 2, 0f, -CAP_W / 2), new Vector3f(CAP_W, CAP_H, CAP_W), 13);
+        double length = anchorY - (at.getY() + RAM_H + CAP_H);
+        prop(world, new Location(world, anvilX + 0.5, anchorY, anvilZ + 0.5), Material.CHAIN.createBlockData(),
+                chainShift(length), chainScale(length), 12);
+    }
+
+    private static Vector3f chainShift(double length) {
+        return new Vector3f(-0.125f, (float) -Math.max(0.05, length), -0.125f);
+    }
+
+    private static Vector3f chainScale(double length) {
+        return new Vector3f(0.25f, (float) Math.max(0.05, length), 0.25f);
+    }
+
+    private BlockDisplay prop(World world, Location at, org.bukkit.block.data.BlockData data, Vector3f shift, Vector3f scale,
+                              int light) {
+        return world.spawn(at, BlockDisplay.class, display -> {
+            display.setBlock(data);
             display.setGravity(false);
             display.setPersistent(true);
             display.setInvulnerable(true);
             display.setBillboard(Display.Billboard.FIXED);
-            display.setBrightness(new Display.Brightness(15, 15));
-            // Upright anvil, centered on the column.
-            display.setTransformation(new Transformation(
-                    new Vector3f(-0.5f, 0f, -0.5f),
-                    new AxisAngle4f(0f, 0f, 1f, 0f),
-                    new Vector3f(1f, 1f, 1f),
-                    new AxisAngle4f(0f, 0f, 1f, 0f)
-            ));
-            display.setTeleportDuration(10);
-            display.setInterpolationDuration(10);
-            display.getPersistentDataContainer().set(ItemKeys.blueprintForgeProp(), PersistentDataType.BYTE, (byte) 1);
-        });
-        spawnChain(world, at.clone().add(0, 0.85, 0));
-        spawnChain(world, at.clone().add(0, 1.75, 0));
-    }
-
-    private void spawnChain(World world, Location at) {
-        world.spawn(at, BlockDisplay.class, display -> {
-            display.setBlock(Material.CHAIN.createBlockData());
-            display.setGravity(false);
-            display.setPersistent(true);
-            display.setInvulnerable(true);
-            display.setBillboard(Display.Billboard.FIXED);
-            display.setBrightness(new Display.Brightness(12, 12));
-            // Two slim vertical chain segments stacked above the hammer.
-            display.setTransformation(new Transformation(
-                    new Vector3f(-0.125f, 0f, -0.125f),
-                    new AxisAngle4f(0f, 0f, 1f, 0f),
-                    new Vector3f(0.25f, 0.9f, 0.25f),
-                    new AxisAngle4f(0f, 0f, 1f, 0f)
-            ));
+            display.setBrightness(new Display.Brightness(light, light));
+            display.setTransformation(new Transformation(shift, new AxisAngle4f(0f, 0f, 1f, 0f), scale,
+                    new AxisAngle4f(0f, 0f, 1f, 0f)));
             display.setTeleportDuration(10);
             display.setInterpolationDuration(10);
             display.getPersistentDataContainer().set(ItemKeys.blueprintForgeProp(), PersistentDataType.BYTE, (byte) 1);
         });
     }
 
-    /** Active hammer display for rituals. */
+    /** The ram (the display the rite moves). */
     public BlockDisplay hammerEntity() {
-        return findProp(Material.ANVIL, hammerRest(), 2.5, 6.0);
+        return findProp(Material.IRON_BLOCK, hammerRest(), 2.5, 6.0);
     }
 
-    /** Lower chain that rides with the hammer. */
+    /** The chain: it stays at the purlin and stretches down to the ram. */
     public BlockDisplay chainEntity() {
-        Location rest = hammerRest();
-        if (rest == null) {
-            return null;
-        }
-        return findProp(Material.CHAIN, rest.clone().add(0, 0.85, 0), 2.5, 6.0);
+        return findProp(Material.CHAIN, hammerRest(), 2.5, 6.0);
     }
 
-    /** Upper chain stacked on the lower one. */
+    /** The cap on the ram, where the chain is fixed; it rides with the ram. */
     public BlockDisplay chainTopEntity() {
-        Location rest = hammerRest();
-        if (rest == null) {
-            return null;
-        }
-        return findProp(Material.CHAIN, rest.clone().add(0, 1.75, 0), 2.5, 6.0);
+        return findProp(Material.SMOOTH_BASALT, hammerRest(), 2.5, 6.0);
     }
 
     private BlockDisplay findProp(Material material, Location near, double hx, double hy) {
@@ -379,19 +432,23 @@ public final class BlueprintForgeStation {
         return best;
     }
 
-    public void moveHammer(BlockDisplay hammer, BlockDisplay chain, BlockDisplay chainTop, Location hammerAt) {
+    /** Moves the ram and its cap to {@code hammerAt} (the ram's bottom) and lets the chain follow, all over 10 ticks. */
+    public void moveHammer(BlockDisplay hammer, BlockDisplay chain, BlockDisplay cap, Location hammerAt) {
         if (hammer == null || !hammer.isValid() || hammerAt == null) {
             return;
         }
         hammer.setTeleportDuration(10);
         hammer.teleport(hammerAt);
-        if (chain != null && chain.isValid()) {
-            chain.setTeleportDuration(10);
-            chain.teleport(hammerAt.clone().add(0, 0.85, 0));
+        if (cap != null && cap.isValid()) {
+            cap.setTeleportDuration(10);
+            cap.teleport(hammerAt.clone().add(0, RAM_H, 0));
         }
-        if (chainTop != null && chainTop.isValid()) {
-            chainTop.setTeleportDuration(10);
-            chainTop.teleport(hammerAt.clone().add(0, 1.75, 0));
+        if (chain != null && chain.isValid()) {
+            double length = chain.getLocation().getY() - (hammerAt.getY() + RAM_H + CAP_H);
+            chain.setInterpolationDelay(0);
+            chain.setInterpolationDuration(10);
+            chain.setTransformation(new Transformation(chainShift(length), new AxisAngle4f(0f, 0f, 1f, 0f), chainScale(length),
+                    new AxisAngle4f(0f, 0f, 1f, 0f)));
         }
     }
 
@@ -412,7 +469,7 @@ public final class BlueprintForgeStation {
         anvilX = config.getInt("station.x");
         anvilY = config.getInt("station.y");
         anvilZ = config.getInt("station.z");
-        hammerTopY = config.getDouble("station.hammer-top-y", anvilY + 4.0);
+        hammerTopY = anvilY + REST_UP;
         resolved = true;
     }
 

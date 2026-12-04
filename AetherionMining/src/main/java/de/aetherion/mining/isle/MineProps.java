@@ -43,8 +43,8 @@ import java.util.concurrent.ThreadLocalRandom;
  *       leather bellows that pumps, a six-block chimney that smokes, a quench trough, a rack of
  *       picks from iron to netherite, and a banner. It roars when anyone forges a Mark here or
  *       upgrades a blueprint at the anvil up top. Scenery since Brann moved up (2026-12-04).</li>
- *   <li><b>Brann's anvil</b> (piece {@code FORGEHAND}, the Forgehand stood here before): four braziers and a name
- *       plate around the Items forge frame.
+ *   <li><b>Brann's anvil</b> (piece {@code FORGEHAND}, the Forgehand stood here before): four braziers round the
+ *       anvil (the drop hammer over it is Items' {@code BlueprintForgeStation}).
  *       They flare for the whole length of a blueprint ritual.</li>
  *   <li><b>Brann's forge house</b> (piece {@code FORGE_HOUSE}, 2026-12-04): an open smithy over that anvil, up top by
  *       the path and in sight of the Landing: four posts, a slate roof with its ridge over the anvil, a hearth with a
@@ -269,17 +269,7 @@ public final class MineProps implements Listener {
                     0.5f, 0.5f, 0.5f, false, null);
             braziers.add(lamp);
         }
-        TextDisplay plate = world.spawn(anvil.clone().add(0, 2.6, 0), TextDisplay.class, text -> {
-            text.text(MineText.legacy("§6⚒ The Eldervale Forge\n§7Brann Emberlock §8· §fTools · Marks · Wares"));
-            text.setBillboard(Display.Billboard.CENTER);
-            text.setAlignment(TextDisplay.TextAlignment.CENTER);
-            text.setShadowed(true);
-            text.setDefaultBackground(false);
-            text.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-            text.setViewRange(0.4f);
-            tag(text);
-        });
-        ids.add(plate.getUniqueId());
+        // no name plate over the anvil any more: the drop hammer hangs there (2026-12-04), the house's gable names the forge
     }
 
     /** The default spot counts only where the forge's anvil really stands (the isle's server, not a copy of its config). */

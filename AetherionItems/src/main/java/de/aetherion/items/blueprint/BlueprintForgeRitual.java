@@ -38,7 +38,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Blueprint upgrade ritual: a timer under the crosshair + hammer animation on the Eldervale forge frame.
+ * Blueprint upgrade ritual: a timer under the crosshair + the drop hammer striking Brann's anvil.
  */
 public final class BlueprintForgeRitual implements Listener {
 
@@ -85,7 +85,7 @@ public final class BlueprintForgeRitual implements Listener {
         }
         station.ensureResolved();
         if (!station.isResolved()) {
-            player.sendMessage("§cForge frame not found — place a stone-brick frame with an anvil.");
+            player.sendMessage("§cBrann's anvil is not set up here.");
             return false;
         }
         Location itemAt = station.anvilCenter();
