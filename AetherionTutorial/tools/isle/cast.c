@@ -1,6 +1,11 @@
 /* Preview ray caster for the Morningbell generator.
  *
  *   cast blocks.u16 sx sy sz table.bin atlas.bin out.rgb W H mode cx cy cz yaw pitch fov sunyaw sunpitch ss
+ *        [light.u8 day]
+ *
+ * light.u8 (optional): one byte per cell, sky light in the high nibble, block light in the low one, as the
+ * game would compute them. With it, places without sky light are dark and lamps light their surroundings.
+ * day: 1 = full daylight, towards 0 = night (sky light and sun fade, lamps stay).
  *
  * blocks.u16: uint16 [y][z][x]; table.bin: one Entry per palette id; atlas.bin: n * 16*16*4 RGBA.
  * mode 0 = perspective (fov in degrees), mode 1 = orthographic (fov = blocks across the image width).
@@ -39,6 +44,22 @@ static uint8_t *A;
 static int NA;
 static float SUN[3];
 static int MODE;
+static uint8_t *LGT;      /* optional light volume */
+static float DAY = 1.0f;
+
+static inline int light_at(int x, int y, int z) {
+    if (x < 0 || z < 0 || x >= SX || z >= SZ || y >= SY) return 0xF0;
+    if (y < 0) return 0;
+    return LGT[((size_t)y * SZ + z) * SX + x];
+}
+
+/* the game's brightness for a light level at the default brightness setting (50%) */
+static inline float bright(int level) {
+    float f = level / 15.0f;
+    float v = f / (4.0f - 3.0f * f);
+    float w = 1.0f - v;
+    return 0.5f * v + 0.5f * (1.0f - w * w * w * w);
+}
 
 static inline int cell(int x, int y, int z) {
     if (x < 0 || y < 0 || z < 0 || x >= SX || y >= SY || z >= SZ) return 0;
@@ -234,6 +255,10 @@ static void sky(const float *d, float *rgb) {
         float glow = powf(sd, 24.0f) * 0.55f + powf(sd, 900.0f) * 2.0f;
         rgb[0] += glow * 1.0f; rgb[1] += glow * 0.85f; rgb[2] += glow * 0.55f;
     }
+    if (DAY < 1.0f) {
+        float night[3] = {0.035f, 0.05f, 0.10f};
+        for (int i = 0; i < 3; i++) rgb[i] = night[i] + (rgb[i] - night[i]) * DAY;
+    }
 }
 
 static float ao_at(const Hit *h) {
@@ -265,6 +290,7 @@ static void shade(const float *o, const float *d, float *rgb) {
     if (!h.hit && h.water_t < 0) { rgb[0] = skyc[0]; rgb[1] = skyc[1]; rgb[2] = skyc[2]; return; }
     float col[3] = {skyc[0], skyc[1], skyc[2]};
     float dist = 1e30f;
+    float skyl = 1.0f, blkl = 0.0f; /* sky and block light at the hit, 0..1 */
     if (h.hit) {
         const Entry *e = &T[h.id];
         float local[3] = {h.p[0] - h.x, h.p[1] - h.y, h.p[2] - h.z};
@@ -273,6 +299,13 @@ static void shade(const float *o, const float *d, float *rgb) {
         sample(e, h.n, local, rgba);
         float face = h.n[1] > 0.5f ? 1.0f : (h.n[1] < -0.5f ? 0.5f : (fabsf(h.n[2]) > 0.5f ? 0.8f : 0.66f));
         float light = 1.0f;
+        if (LGT) {
+            int a = light_at(h.x + (int)lroundf(h.n[0]), h.y + (int)lroundf(h.n[1]), h.z + (int)lroundf(h.n[2]));
+            int b = light_at(h.x, h.y, h.z);
+            int sl = (a >> 4) > (b >> 4) ? (a >> 4) : (b >> 4), bl = (a & 15) > (b & 15) ? (a & 15) : (b & 15);
+            skyl = bright(sl);
+            blkl = bright(bl);
+        }
         if (!(e->flags & F_EMISSIVE)) {
             float ndl = h.n[0] * SUN[0] + h.n[1] * SUN[1] + h.n[2] * SUN[2];
             float sun = 0;
@@ -284,11 +317,14 @@ static void shade(const float *o, const float *d, float *rgb) {
                 sun = s.t * ((e->flags & F_CUTOUT) ? fmaxf(0.55f, ndl) : ndl);
             }
             float ao = (e->nboxes == 1 && !(e->flags & F_CUTOUT)) ? ao_at(&h) : 0.92f;
-            float amb = 0.50f * face * ao;
-            /* warm low sun, cool ambient */
-            col[0] = rgba[0] * (amb * 0.92f + sun * 0.80f);
-            col[1] = rgba[1] * (amb * 0.97f + sun * 0.68f);
-            col[2] = rgba[2] * (amb * 1.10f + sun * 0.50f);
+            float amb = 0.50f * face * ao * skyl * (0.12f + 0.88f * DAY);
+            float lamp = 0.95f * (0.55f + 0.45f * face) * ao * blkl;
+            float base = LGT ? 0.035f : 0.0f; /* the game is never pitch black either */
+            sun *= DAY;
+            /* warm low sun, cool ambient, warm lamps */
+            col[0] = rgba[0] * (amb * 0.92f + sun * 0.80f + lamp * 1.00f + base);
+            col[1] = rgba[1] * (amb * 0.97f + sun * 0.68f + lamp * 0.80f + base);
+            col[2] = rgba[2] * (amb * 1.10f + sun * 0.50f + lamp * 0.52f + base);
         } else {
             col[0] = rgba[0] * 1.2f; col[1] = rgba[1] * 1.1f; col[2] = rgba[2] * 0.95f;
         }
@@ -315,6 +351,7 @@ static void shade(const float *o, const float *d, float *rgb) {
     float fog = 1.0f - expf(-dist * 0.0038f);
     if (fog > 0.85f) fog = 0.85f;
     if (MODE == 1) fog = 0;
+    if (LGT) fog *= 0.08f + 0.92f * skyl; /* no bright haze over places the sky does not reach */
     float hz[3];
     float hd[3] = {d[0], 0.04f, d[2]};
     float len = sqrtf(hd[0] * hd[0] + hd[1] * hd[1] + hd[2] * hd[2]);
@@ -352,6 +389,11 @@ int main(int argc, char **argv) {
     float syaw = (float)atof(argv[17]) * (float)M_PI / 180.0f, spitch = (float)atof(argv[18]) * (float)M_PI / 180.0f;
     int ss = atoi(argv[19]);
     if (ss < 1) ss = 1;
+    if (argc >= 22) {
+        LGT = slurp(argv[20], &n);
+        if (n != (size_t)SX * SY * SZ) { fprintf(stderr, "light size mismatch\n"); return 2; }
+        DAY = (float)atof(argv[21]);
+    }
     /* sun direction: where the light comes FROM is -forward of (syaw, spitch) looking at the sun */
     SUN[0] = -sinf(syaw) * cosf(spitch); SUN[1] = -sinf(spitch); SUN[2] = cosf(syaw) * cosf(spitch);
     float fwd[3] = {-sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch)};
