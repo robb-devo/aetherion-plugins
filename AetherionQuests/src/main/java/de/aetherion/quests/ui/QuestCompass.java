@@ -377,11 +377,13 @@ public class QuestCompass {
 
     private void tick() {
         boolean debug = plugin.getConfig().getBoolean("debug.targets", false);
+        HintTrail.begin();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Location target = targetLocation(player);
 
             if (target != null) {
                 player.setCompassTarget(target);
+                HintTrail.lead(player, target, "quest");
             }
             if (debug) {
                 // staging: what the radar would draw, logged when it changes (TargetDebug)
@@ -395,6 +397,7 @@ public class QuestCompass {
         }
 
         QuestHint.tickAll(questManager);
+        HintTrail.end();
     }
 
 

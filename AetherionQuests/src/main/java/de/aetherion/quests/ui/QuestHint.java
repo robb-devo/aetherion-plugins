@@ -542,6 +542,7 @@ public final class QuestHint {
             return;
         }
 
+        HintTrail.lead(player, target, hint.npcId());
         String arrow = arrowToward(player.getLocation().getYaw(), dx, dz);
         String distText = dist >= 1000
                 ? String.format(Locale.US, "%.1fkm", dist / 1000.0)

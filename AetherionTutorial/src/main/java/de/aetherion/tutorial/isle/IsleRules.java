@@ -59,7 +59,7 @@ final class IsleRules implements Listener {
     /** What a newcomer may type. Everything else belongs to the mainland. */
     private static final Set<String> ALLOWED = Set.of(
             "language", "lang", "sprache", "sprachewahl",
-            "npctalk", "talkui",
+            "npctalk", "talkui", "arrows", "pfeile",
             "handbook", "handbuch",
             "aetherion", "amanager", "aethermanager", "journal",
             "skills", "skill", "aetherskills", "aetherskill",

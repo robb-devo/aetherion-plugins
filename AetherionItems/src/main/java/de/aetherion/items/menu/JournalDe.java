@@ -71,6 +71,7 @@ final class JournalDe {
             {"Your island's menu: quarries, friends, land and biome.", "Das Menü deiner Insel: Steinbrüche, Freunde, Land und Biom."},
             {"Quest and hint language.", "Sprache für Quests und Hinweise."},
             {"Bubbles and reply chips, or classic chat.", "Sprechblasen mit Antwort-Knöpfen oder klassischer Chat."},
+            {"The magenta arrows on the way to your hint: on or off.", "Die magenta Pfeile auf dem Weg zu deinem Hinweis: an oder aus."},
             {"Send a bug report to the team.", "Einen Fehler ans Team melden."},
             {"The beta checklist.", "Die Beta-Checkliste."},
             {"Next steps, and where to find a recipe.", "Nächste Schritte und wo du ein Rezept findest."},
@@ -120,7 +121,7 @@ final class JournalDe {
             {"Auction", "Auktion"}, {"Crafting", "Werkbank"}, {"Recipes", "Rezepte"}, {"Anvil", "Amboss"},
             {"Island", "Insel"}, {"Guild", "Gilde"}, {"Exile", "Exil"}, {"Capital", "Hauptstadt"},
             {"Mine Isle", "Mining-Insel"}, {"Origin", "Hauptinsel"}, {"Friends", "Freunde"}, {"Isle menu", "Insel-Menü"},
-            {"Language", "Sprache"}, {"Talk mode", "Gespräche"}, {"Report", "Melden"}, {"Checklist", "Checkliste"},
+            {"Language", "Sprache"}, {"Talk mode", "Gespräche"}, {"Ground arrows", "Bodenpfeile"}, {"Report", "Melden"}, {"Checklist", "Checkliste"},
             {"Guide", "Wegweiser"}, {"Collection", "Sammlungen"}, {"Bestiary", "Bestiarium"}, {"Bosses", "Bosse"},
             {"Milestones", "Meilensteine"},
     };
