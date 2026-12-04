@@ -131,6 +131,12 @@ public class LoadoutGUI {
             LoadoutManager loadoutManager,
             Integer activeLoadout
     ) {
+        // the Wardrobe (LoadoutListener) draws and runs the menu since 2026-12-04
+        de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+        if (items != null && items.getLoadoutListener() != null) {
+            items.getLoadoutListener().openLoadoutMenu(player);
+            return;
+        }
 
         LoadoutHolder holder = new LoadoutHolder();
         Inventory inventory =

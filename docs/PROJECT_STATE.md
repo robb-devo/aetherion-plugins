@@ -3018,3 +3018,24 @@ Robb's Mining-strand report of 2026-12-04 16:07 UTC, third batch. Round 2 waits 
   read-only survey first (`survey.py ... box 46 88 494 56 97 504` on the isle schematic); the swap follows with round 4.
 
 Needs a pack swap (Pocket Press) and Items, Tutorial (mmo-t, mmo-r), Mining (mmo-t/r/c/m). Not tested in-game.
+
+## Mining test round 4: loadouts rebuilt as a wardrobe (2026-12-04 evening, cloud session, branch `claude/wardrobe`, NOT live)
+
+Robb 2026-12-04: "ich will doch nur geil, clean, professionell und zuverlässig das man sets zuweisen und swappen
+kann ... wie machts hypixel". `LoadoutListener` is rewritten on Hypixel's wardrobe rule: **every armour piece has one
+home** (a set's slots, the body, or the inventory; never two). The old loadouts kept the worn set as a copy in its
+loadout and guessed which set was on (worn capture, strip to empty, enforce/reclaim, restore on join).
+
+- Same six columns and button row (chrome `LOADOUTS` unchanged). Button: wear the set (what is worn goes back into its
+  set, or into the inventory when it is in no set: needs room); on the worn set: take it off (pieces back into its
+  slots); on an empty set while wearing loose armour: that armour becomes the set. The worn set's column shows the
+  body's pieces and is locked.
+- Slots work like a chest: a piece on the cursor goes in (the stored one comes to the cursor), click picks up,
+  shift-click moves to the inventory, number keys swap with the hotbar; shift-click armour in the own inventory puts
+  it into the last filled set or the first set with that slot free; shift-click a set's number empties it.
+- `loadouts/<uuid>.yml`: `active` names the worn set, whose slots stay empty while it is on; `model: 2`. An old file
+  moves over once on join or when the menu opens: the worn set's copy is dropped when it matches the body, else
+  nothing counts as worn.
+- Death: the worn set is kept like before (back on after the respawn); loose armour follows the server's rules.
+  Transfers write nothing back any more (`flushWornLoadout` is empty): the worn pieces travel with the inventory.
+- Messages over the hotbar (`ActionBarLane`), no chat. Needs Items on the six MMO backends. Not tested in-game.
