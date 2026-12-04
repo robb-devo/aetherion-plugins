@@ -57,8 +57,11 @@ Rules the shape follows:
 - One way down on foot (Haul Road, half a block per block, level on every ring), one lift. Every hall hangs on a
   ring by a doorway.
 - The houses are our own designs, drawn in code from one kit; nothing is pasted from a download.
-- Lamps are the network's lamp props (`decor.py` of the Morningbell toolkit keeps the list and sets their light
-  blocks). `light[level=..]` blocks also stand where a hall's pit lamps and the crystal veins give light.
+- Lamps are model props (`decor.py` of the Morningbell toolkit keeps the list and sets their light blocks): the
+  town has Morningbell's street lamps and house lanterns, the mine its own pit lamps (a miner's lamp on a raw
+  timber prop or on a spike in the rock), and each lift station its bronze bell
+  (`AetherionItems/tools/gen_world_props.py`). They stand on the same spots with the same light blocks, so a change
+  of props is `decor.json` alone (`swap.py --decor-only`) plus the pack. `light[level=..]` blocks also stand where a hall's pit lamps and the crystal veins give light.
 - From Robb's test of 2026-12-04: no vanilla work blocks as scenery (no anvils, furnaces, barrels, chests), every
   talking person has a free stage and twelve blocks to the next, every place hangs on a path (`check.py`).
 - People and scenes are marks in `isle.json` (otto, brann, pip, ilse, hanne, nan, old_wick, banksman, kip, bors,

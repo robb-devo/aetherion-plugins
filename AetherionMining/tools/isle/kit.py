@@ -90,7 +90,9 @@ def lamp(c, x, y, z, toward="south", kind="lamp"):
 def wall_lamp(c, x, y, z, back):
     """The wall lantern on its bracket in the air cell (x, y, z); `back` is the local direction of the wall."""
     wx, wy, wz = c.at(x, y, z)
-    return decor.lamp_wall(c.w, wx, wy, wz, back=turn_dir(back, c.rot))
+    # in the town a house lantern on its wrought bracket, down the mine a miner's lamp on a spike
+    kind = "lamp_wall" if wy >= 85 else "pit_lamp_wall"
+    return decor.lamp_wall(c.w, wx, wy, wz, back=turn_dir(back, c.rot), kind=kind)
 
 
 def hang(c, x, y, z, soul=False):
@@ -361,7 +363,7 @@ def standins(w):
     for p in list(w.props):
         kind = p["kind"]
         x, y, z = int(math.floor(p["x"])), int(p["y"]), int(math.floor(p["z"]))
-        if kind in ("lamp", "lamp_twin", "lamp_quay"):
+        if kind in ("lamp", "lamp_twin", "lamp_quay", "pit_lamp", "pit_lamp_twin"):
             for yy in range(y, y + 3):
                 w.set(x, yy, z, "cobblestone_wall" if yy < y + 2 else "dark_oak_fence")
             if w.is_air(x, y + 3, z) or w.name(x, y + 3, z) == "light":
@@ -373,7 +375,7 @@ def standins(w):
         elif kind == "station_bell":
             if w.is_air(x, y, z):
                 w.set(x, y, z, "bell[attachment=ceiling,facing=north]")
-        elif kind == "lamp_wall":
+        elif kind in ("lamp_wall", "pit_lamp_wall"):
             if w.is_air(x, y, z) or w.name(x, y, z) == "light":
                 w.set(x, y, z, "lantern[hanging=true]")
 

@@ -80,11 +80,17 @@ CODES = {
     # the summit: the bell every newcomer rings (the frame stands in decor.json, the bell is the tutorial's display)
     'bell_frame': 8445,
     'morning_bell': 8446,
+    # the Mining Isle (2026-12-04): pit lamps for the mine and the station bell of the lift
+    'pit_lamp': 8450,
+    'pit_lamp_twin': 8451,
+    'pit_lamp_wall': 8452,
+    'station_bell': 8453,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
-FOOT = {name: -16 for name in ('lamp', 'lamp_twin', 'lamp_quay', 'signpost', 'bell_frame', 'morning_bell')}
+FOOT = {name: -16 for name in ('lamp', 'lamp_twin', 'lamp_quay', 'signpost', 'bell_frame', 'morning_bell',
+                                'pit_lamp', 'pit_lamp_twin')}
 
 WOOD = 'minecraft:block/stripped_dark_oak_log'
 SPRUCE = 'minecraft:block/stripped_spruce_log'
@@ -97,6 +103,8 @@ ROPE = NS + 'rope'
 GOLD = 'minecraft:block/gold_block'
 COAL = 'minecraft:block/coal_block'
 GLASS = NS + 'lantern_glass'
+BRASS = NS + 'brass'
+BRONZE = NS + 'bronze'
 
 
 # ----------------------------------------------------------------------------- textures
@@ -194,6 +202,32 @@ def paint_textures():
             return (178, 146, 96)
         return None
     _paint('wicker', 816, 6, wicker)
+
+    def brass(x, y):
+        """a miner's lamp: worn brass, a bright streak where hands polish it, dull in the seams"""
+        c = (186, 142, 58)
+        if x in (5, 6):
+            c = (232, 196, 104)
+        elif x in (4, 7):
+            c = (208, 166, 78)
+        if y % 5 == 4:
+            c = _mix(c, (104, 74, 30), 0.45)
+        if x in (0, 15):
+            c = _mix(c, (104, 74, 30), 0.3)
+        return c
+    _paint('brass', 818, 5, brass)
+
+    def bronze(x, y):
+        """a bell cast in bronze: brown and warm, green where the damp of the shaft got at it"""
+        c = (138, 96, 54)
+        if x in (4, 5):
+            c = (172, 126, 74)
+        if (x * 5 + y * 3) % 13 == 0 and y > 8:
+            c = _mix(c, (84, 132, 110), 0.55)
+        if y in (0, 15):
+            c = _mix(c, (70, 46, 26), 0.4)
+        return c
+    _paint('bronze', 819, 5, bronze)
 
 
 # ----------------------------------------------------------------------------- pieces
@@ -892,6 +926,137 @@ def morning_bell():
     return model(tex, els, particle=GOLD)
 
 
+# ----------------------------------------------------------------------------- the mine
+
+def pit_lantern(cx, cz, top, k=1.0):
+    """A miner's safety lamp hanging by its ring at `top`: a brass bonnet, the dark gauze chimney, a brass band,
+    the glass behind four guard rods, the oil font. Not a street lantern: narrow, tall, made to be carried.
+    Returns (elements, centre of the glass)."""
+    B, I = '#b', '#i'
+    els = [box([cx - 0.9 * k, top - 1.6 * k, cz - 0.3 * k], [cx + 0.9 * k, top, cz + 0.3 * k], I)]
+    y = top - 1.6 * k
+
+    def tier(h, half, tex):
+        nonlocal y
+        e = box([cx - half * k, y - h * k, cz - half * k], [cx + half * k, y, cz + half * k], tex)
+        y -= h * k
+        return e
+    els.append(tier(0.7, 1.2, B))
+    els.append(tier(0.8, 2.2, B))
+    els.append(tier(3.0, 1.8, I))
+    els.append(tier(0.7, 2.4, B))
+    g1 = y
+    g0 = y - 3.4 * k
+    g = face_box([cx - 1.7 * k, g0, cz - 1.7 * k], [cx + 1.7 * k, g1, cz + 1.7 * k], I)
+    _face_full(g, ('north', 'south', 'east', 'west'), '#g')
+    g['shade'] = False
+    els.append(g)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = cx + sx * 2.1 * k, cz + sz * 2.1 * k
+            els.append(box([x - 0.25 * k, g0, z - 0.25 * k], [x + 0.25 * k, g1, z + 0.25 * k], I))
+    y = g0
+    els.append(tier(0.6, 2.4, B))
+    els.append(tier(1.6, 2.8, B))
+    els.append(tier(0.5, 2.2, I))
+    return els, (cx, (g0 + g1) / 2.0, cz)
+
+
+def pit_lamp(arms=(1,)):
+    """The pit lamp of the Mining Isle: a raw spruce prop on two crossed sleepers, wedged, lashed with rope, an
+    iron band under the cap; an arm with a strut, and a miner's lamp hanging from its hook. A tally board is nailed
+    to the front, a coil of rope hangs at the back. Same size and reach as the Morningbell street lamp, so the two
+    stand on the same spots (foot at y = -16)."""
+    S, W, I, R, P = '#s', '#w', '#i', '#r', '#p'
+    els = [
+        box([1.5, -16.0, 5.5], [14.5, -13.6, 10.5], W),
+        box([5.5, -16.0, 1.5], [10.5, -13.6, 14.5], W),
+        box([10.0, -13.6, 6.8], [11.8, -11.0, 9.2], W),
+        box([4.2, -13.6, 6.8], [6.0, -11.0, 9.2], W),
+    ]
+    els += tiled([6.0, -13.6, 6.0], [10.0, 29.0, 10.0], S)
+    els += [
+        box([5.6, 6.0, 5.6], [10.4, 8.4, 10.4], R),
+        box([5.6, 26.0, 5.6], [10.4, 27.0, 10.4], I),
+        box([5.2, 29.0, 5.2], [10.8, 30.4, 10.8], W),
+        box([5.4, -2.0, 10.0], [10.6, 3.0, 10.8], P),
+        box([7.4, 1.6, 4.6], [8.6, 2.6, 6.0], I),
+        box([6.2, -3.6, 4.2], [9.8, 1.6, 5.0], R),
+    ]
+    lights = []
+    for d in arms:
+        if d > 0:
+            els += [
+                box([10.0, 24.4, 7.1], [23.6, 26.2, 8.9], S, uv=[0, 7, 16, 9]),
+                box([23.6, 24.0, 6.8], [24.6, 26.6, 9.2], I),
+                box([8.9, 19.8, 7.5], [18.3, 21.0, 8.5], W, rot={'angle': 45, 'axis': 'z', 'origin': [13.6, 20.4, 8.0]}),
+                box([20.7, 23.6, 7.5], [21.7, 24.4, 8.5], I),
+            ]
+            lx = 21.2
+        else:
+            els += [
+                box([-7.6, 24.4, 7.1], [6.0, 26.2, 8.9], S, uv=[0, 7, 16, 9]),
+                box([-8.6, 24.0, 6.8], [-7.6, 26.6, 9.2], I),
+                box([-2.3, 19.8, 7.5], [7.1, 21.0, 8.5], W, rot={'angle': -45, 'axis': 'z', 'origin': [2.4, 20.4, 8.0]}),
+                box([-5.7, 23.6, 7.5], [-4.7, 24.4, 8.5], I),
+            ]
+            lx = -5.2
+        lan, centre = pit_lantern(lx, 8.0, 23.6, k=1.3)
+        els += lan
+        lights.append(centre)
+    tex = {'s': SPRUCE, 'w': WOOD, 'i': IRON, 'r': ROPE, 'p': PLANK, 'b': BRASS, 'g': GLASS}
+    return model(tex, els, particle=SPRUCE), lights
+
+
+def pit_lamp_wall():
+    """A miner's lamp on the rock: a timber plug driven into the face, an iron spike with a stay, the lamp on its
+    hook. The model's back (z = 0) is the rock; the lamp hangs a little into the cell below, like the house lantern
+    it replaces underground."""
+    W, I = '#w', '#i'
+    els = [
+        box([5.4, 7.4, 0.0], [10.6, 12.6, 1.6], W),
+        box([6.4, 8.4, 1.6], [9.6, 11.6, 2.2], I),
+        box([7.3, 9.4, 2.2], [8.7, 10.6, 11.4], I),
+        box([7.3, 10.6, 10.2], [8.7, 11.6, 11.4], I),
+        box([7.5, 5.7, -0.3], [8.5, 6.7, 8.7], I, rot={'angle': -45, 'axis': 'x', 'origin': [8.0, 6.2, 4.2]}),
+        box([7.6, 8.6, 9.6], [8.4, 9.4, 10.4], I),
+    ]
+    lan, centre = pit_lantern(8.0, 10.0, 8.6, k=0.95)
+    els += lan
+    return model({'w': WOOD, 'i': IRON, 'b': BRASS, 'g': GLASS}, els, particle=IRON), [centre]
+
+
+def station_bell():
+    """The bell of a lift station: cast bronze under a timber yoke with iron straps, an iron band round the waist,
+    the clapper, and a short rope with a red grip. It hangs in the cell under the arm of its post (the shackle
+    reaches the chain above); the grip is at waist height."""
+    B, W, I = '#b', '#w', '#i'
+
+    def tier(y0, y1, half, tex):
+        return box([8.0 - half, y0, 8.0 - half], [8.0 + half, y1, 8.0 + half], tex)
+    els = [
+        box([7.2, 13.6, 7.2], [8.8, 16.0, 8.8], I),
+        box([4.6, 12.4, 6.6], [11.4, 13.6, 9.4], W),
+        box([4.2, 12.2, 6.3], [5.0, 13.8, 9.7], I),
+        box([11.0, 12.2, 6.3], [11.8, 13.8, 9.7], I),
+        tier(11.6, 12.4, 2.2, B),
+        tier(10.6, 11.6, 3.0, B),
+        tier(7.2, 10.6, 3.3, B),
+        tier(9.2, 9.7, 3.5, I),
+        tier(5.6, 7.2, 4.0, B),
+        tier(4.4, 5.6, 4.8, B),
+        tier(3.6, 4.4, 5.3, B),
+        tier(3.4, 3.6, 4.4, '#d'),
+        box([7.5, 1.8, 7.5], [8.5, 3.6, 8.5], I),
+        box([7.0, 0.6, 7.0], [9.0, 2.2, 9.0], I),
+        box([7.6, -1.6, 7.6], [8.4, 0.6, 8.4], '#r'),
+        box([7.1, -4.2, 7.1], [8.9, -1.6, 8.9], '#t'),
+    ]
+    tex = {'b': BRONZE, 'w': WOOD, 'i': IRON, 'd': 'minecraft:block/black_concrete', 'r': ROPE,
+           't': 'minecraft:block/red_wool'}
+    return model(tex, els, particle=BRONZE)
+
+
 # ----------------------------------------------------------------------------- main
 
 def main():
@@ -901,7 +1066,9 @@ def main():
     built = {}
     for name, fn in (('lamp', lambda: lamp((1,))), ('lamp_twin', lambda: lamp((1, -1))), ('lamp_wall', lamp_wall),
                      ('lamp_low', lamp_low), ('lamp_quay', lamp_quay), ('lantern_top', lantern_top),
-                     ('tool_rack', tool_rack), ('bell_frame', bell_frame)):
+                     ('tool_rack', tool_rack), ('bell_frame', bell_frame),
+                     ('pit_lamp', lambda: pit_lamp((1,))), ('pit_lamp_twin', lambda: pit_lamp((1, -1))),
+                     ('pit_lamp_wall', pit_lamp_wall)):
         m, centres = fn()
         built[name] = m
         lights[name] = [[round(v, 2) for v in c] for c in centres]
@@ -909,7 +1076,7 @@ def main():
         'rail': rail(), 'rail_buffer': rail_buffer(), 'cart': cart(), 'cart_load': cart_load(), 'ore_bin': ore_bin(),
         'stone_pallet': stone_pallet(), 'wheelbarrow': wheelbarrow(), 'signpost': signpost(),
         'rowboat': rowboat(), 'fish_rack': fish_rack(), 'creels': creels(), 'sacks': sacks(),
-        'weapon_rack': weapon_rack(), 'morning_bell': morning_bell(),
+        'weapon_rack': weapon_rack(), 'morning_bell': morning_bell(), 'station_bell': station_bell(),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():

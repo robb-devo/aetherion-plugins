@@ -7415,6 +7415,22 @@
     [
       8446,
       "aetherion:item/world/morning_bell"
+    ],
+    [
+      8450,
+      "aetherion:item/world/pit_lamp"
+    ],
+    [
+      8451,
+      "aetherion:item/world/pit_lamp_twin"
+    ],
+    [
+      8452,
+      "aetherion:item/world/pit_lamp_wall"
+    ],
+    [
+      8453,
+      "aetherion:item/world/station_bell"
     ]
   ],
   "white_stained_glass_pane": [

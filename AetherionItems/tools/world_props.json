@@ -171,6 +171,44 @@
   "foot": 0,
   "lights": []
  },
+ "pit_lamp": {
+  "cmd": 8450,
+  "foot": -16,
+  "lights": [
+   [
+    21.2,
+    12.55,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_twin": {
+  "cmd": 8451,
+  "foot": -16,
+  "lights": [
+   [
+    21.2,
+    12.55,
+    8.0
+   ],
+   [
+    -5.2,
+    12.55,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_wall": {
+  "cmd": 8452,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    0.53,
+    10.0
+   ]
+  ]
+ },
  "rail": {
   "cmd": 8410,
   "foot": 0,
@@ -194,6 +232,11 @@
  "signpost": {
   "cmd": 8420,
   "foot": -16,
+  "lights": []
+ },
+ "station_bell": {
+  "cmd": 8453,
+  "foot": 0,
   "lights": []
  },
  "stone_pallet": {
