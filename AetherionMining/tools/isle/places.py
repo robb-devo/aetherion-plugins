@@ -35,6 +35,7 @@ CAST = {"lampwarden": "old_wick", "clerk": "otto", "cook": "nan", "assayer": "il
 DISTRICTS = [
     # id, name, kind, blurb, anchor mark, major
     ("landing", "The Landing", "hall", "Where the pad drops you. Old Wick keeps the lamps.", "landing", True),
+    ("wicks_bench", "Wick's Bench", "quarry", "A lump of rock by the landing. First coal, first copper.", "wicks_bench", False),
     ("headframe", "The Headframe", "hall", "The winding house and the lift. Every way down starts here.", "lift_top", True),
     ("contract_office", "The Contract Office", "hall", "Otto stamps. The Foreman shouts.", "contract_office", False),
     ("the_forge", "The Forge", "hall", "Brann's fire and the drop hammer. Pip keeps it breathing.", "forge", False),
@@ -160,6 +161,7 @@ def districts(isle):
     ring = lambda depth: round(P.funnel(depth) + P.LEDGE_W + 2)    # noqa: E731
     shape = {
         "landing": (["53 484 14"], 84, 120),
+        "wicks_bench": (["%d %d 10" % (isle.mark("wicks_bench")[0] + 8, isle.mark("wicks_bench")[2])], 88, 102),
         "headframe": (["53 524 17"], 84, 125),
         "contract_office": (["%d %d 13" % isle.mark("contract_office")[::2]], 84, 120),
         "the_forge": (["%d %d 14" % isle.mark("forge")[::2]], 84, 120),
@@ -369,6 +371,8 @@ def build(out):
         if s["bell"]:
             bx, by, bz = isle.mark(s["bell"])
             bell = ", bell: %s" % json.dumps("%.1f %d %.1f" % (bx + 0.5, by, bz + 0.5))
+        if s.get("opens_with"):
+            bell = ", opens-with: %s" % s["opens_with"]
         w("    %s: {name: %s, y: %d, exit: %s%s}" % (s["id"], json.dumps(names[s["id"]]), s["y"], json.dumps(s["exit"]), bell))
         rows.append(("lift stop " + s["id"], "y %d, off at %s" % (s["y"], s["exit"])))
 
@@ -377,7 +381,11 @@ def build(out):
     with open(os.path.join(cfg, "mining-config.yml"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     with open(os.path.join(cfg, "lullveins.yml"), "w", encoding="utf-8") as fh:
-        fh.write("# Kalle's chain shaft on the floor of the new isle (replaces shaft-isle; a placed `shaft:` section must go).\n")
+        fh.write("# Kalle's chain shaft, the way down from the Mining Isle: \"x y z yaw\" in the isle's world (yaw = the way out of the\n"
+                 "# cage, 180 = north). The default stands on the floor of the isle's cavern, twenty blocks from where the lift\n"
+                 "# lands (written by tools/isle/places.py). It counts only on the server that hosts the Lullveins and carries the\n"
+                 "# isle. /lullveins admin shaft moves it (that writes a shaft: section, which wins); /lullveins admin shaft remove\n"
+                 "# empties this line.\n")
         fh.write("shaft-isle: %s\n" % json.dumps(pl["kalle_shaft"]))
     rows.append(("Kalle's chain shaft", pl["kalle_shaft"]))
     with open(os.path.join(cfg, "places.md"), "w", encoding="utf-8") as fh:

@@ -1,7 +1,6 @@
 package de.aetherion.mining.veins;
 
 import de.aetherion.mining.AetherionMining;
-import de.aetherion.mining.island.EldervalePaste;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -134,22 +133,9 @@ public final class VeinsCommand implements CommandExecutor, TabCompleter {
             veins.runSoftLight(sender, world, spawn.getBlockX(), spawn.getBlockZ(), radius);
             return true;
         }
-        if (sub.equals("eldervale")) {
-            if (!sender.hasPermission("aetherion.mines.admin")) {
-                sender.sendMessage("§cAdmin only.");
-                return true;
-            }
-            String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "paste";
-            if (action.equals("paste")) {
-                EldervalePaste.paste(plugin, sender);
-                return true;
-            }
-            sender.sendMessage("§7/deepmines eldervale paste");
-            return true;
-        }
         sender.sendMessage("§7/amethyst §8· §7/deepmines leave|time");
         if (sender.hasPermission("aetherion.mines.admin")) {
-            sender.sendMessage("§8Admin: /deepmines npc|reset|schem|zones|softlight|eldervale");
+            sender.sendMessage("§8Admin: /deepmines npc|reset|schem|zones|softlight");
         }
         return true;
     }
@@ -159,7 +145,7 @@ public final class VeinsCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             List<String> out = new ArrayList<>(List.of("leave", "time"));
             if (sender.hasPermission("aetherion.mines.admin")) {
-                out.addAll(List.of("npc", "reset", "schem", "paste", "zones", "softlight", "eldervale"));
+                out.addAll(List.of("npc", "reset", "schem", "paste", "zones", "softlight"));
             }
             return out;
         }
@@ -167,11 +153,6 @@ public final class VeinsCommand implements CommandExecutor, TabCompleter {
                 && args[0].equalsIgnoreCase("zones")
                 && sender.hasPermission("aetherion.mines.admin")) {
             return List.of("force");
-        }
-        if (args.length == 2
-                && args[0].equalsIgnoreCase("eldervale")
-                && sender.hasPermission("aetherion.mines.admin")) {
-            return List.of("paste");
         }
         return List.of();
     }

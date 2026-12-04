@@ -1,0 +1,717 @@
+package de.aetherion.mining.isle;
+
+import io.papermc.paper.entity.TeleportFlag;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * The lift of Mining Eldervale: one cage line from the Headframe on the rim down the whole shaft, a stop at every
+ * station and one on the floor of the cavern. The isle goes 300 blocks down; the Haul Road is the walk, the lift is
+ * the way back and the way to where one has been before.
+ *
+ * <p>How it plays: stand at the gate of a stop for a moment and the stop board opens (a small chest menu, one lamp
+ * per stop). Pick a stop and the cage takes you: a cage of display blocks around an invisible seat that glides between
+ * the two guide chains, like Kalle's lift in the Lullveins ({@code LullLift}). Every rider has their own cage, so
+ * nobody waits. The top is open to everybody; a stop further down opens for a player once they have rung that
+ * station's bell, which means they walked there once. The floor of the cavern has no bell of its own: it opens with
+ * the bell named in {@code opens-with}.
+ *
+ * <p>An idle cage hangs at every stop while somebody is near, so the shaft never looks empty. Nothing here places a
+ * block or leaves an entity behind: cages, seats and the bells' click boxes are never saved with the world.
+ *
+ * <p>The shaft is deep and open. A fall on the isle hurts but never kills: whoever goes over an edge ends up on the
+ * next ledge with half a heart and a line about the lift.
+ *
+ * <p>Config {@code mine-lift}: {@code x}, {@code z} (the middle of the cage), and {@code stops}, each with
+ * {@code name}, {@code y} (feet), {@code exit} ("x y z yaw": where one stands at the gate and gets off) and either
+ * {@code bell} ("x y z") or {@code opens-with} (another stop's id). The numbers are written by
+ * {@code tools/isle/places.py} from the generated isle.
+ */
+final class MineLift implements Listener {
+
+    static final String TAG = "ae_mine_lift";
+    private static final String TAG_BELL = "ae_mine_lift_bell_";
+    /** Blocks per tick at full speed (18 blocks a second: top to floor in about twenty seconds). */
+    private static final double SPEED = 0.9;
+    /** A rider sits lower than the seat: lift the seat so their feet land on the cage floor (as in LullLift). */
+    private static final double SEAT_UP = 0.55;
+    /** From the middle of the cage to each guide chain. */
+    private static final float CHAIN_OFF = 2.0f;
+    private static final int DWELL = 16;
+    private static final double GATE = 1.4;
+    private static final double SEE = 64.0;
+
+    private record Stop(String id, String name, int y, Location exit, Location bell, String opensWith) {
+    }
+
+    private static final class Ride {
+        final Player player;
+        final ItemDisplay seat;
+        final List<Entity> parts = new ArrayList<>();
+        final Stop to;
+        double y;
+        int age;
+        boolean leaving;
+
+        Ride(Player player, ItemDisplay seat, Stop from, Stop to) {
+            this.player = player;
+            this.seat = seat;
+            this.to = to;
+            this.y = from.y();
+        }
+    }
+
+    private static final class Board implements InventoryHolder {
+        final int from;
+        Inventory inventory;
+
+        Board(int from) {
+            this.from = from;
+        }
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
+    }
+
+    private final MineIsle isle;
+    private final List<Stop> stops = new ArrayList<>();
+    private final Map<UUID, Ride> rides = new HashMap<>();
+    private final Map<UUID, Integer> waiting = new HashMap<>();
+    /** Just got off, or closed the board: nothing opens again until they have stepped away from the gate. */
+    private final Set<UUID> hold = new HashSet<>();
+    private final Set<UUID> told = new HashSet<>();
+    private final List<List<Entity>> idle = new ArrayList<>();
+    private final List<Interaction> bells = new ArrayList<>();
+    private double x;
+    private double z;
+    private boolean on;
+    private BukkitTask task;
+    private int age;
+
+    MineLift(MineIsle isle) {
+        this.isle = isle;
+    }
+
+    void start() {
+        load();
+        task = Bukkit.getScheduler().runTaskTimer(isle.plugin(), this::tick, 60L, 1L);
+    }
+
+    void reload() {
+        clear();
+        load();
+    }
+
+    void shutdown() {
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
+        clear();
+    }
+
+    private void clear() {
+        for (Ride ride : List.copyOf(rides.values())) {
+            end(ride, true);
+        }
+        rides.clear();
+        for (int i = 0; i < idle.size(); i++) {
+            hideIdle(i);
+        }
+        for (Interaction bell : bells) {
+            if (bell != null) {
+                bell.remove();
+            }
+        }
+        waiting.clear();
+        hold.clear();
+        World world = MineWorld.world(isle.plugin());
+        if (world != null) {
+            for (Entity entity : world.getEntities()) {
+                if (entity.getScoreboardTags().contains(TAG)) {
+                    entity.remove();
+                }
+            }
+        }
+    }
+
+    private void load() {
+        stops.clear();
+        idle.clear();
+        bells.clear();
+        on = false;
+        ConfigurationSection root = isle.plugin().getConfig().getConfigurationSection("mine-lift");
+        if (root == null || !root.getBoolean("enabled", true) || MineWorld.world(isle.plugin()) == null) {
+            return;
+        }
+        x = root.getDouble("x");
+        z = root.getDouble("z");
+        ConfigurationSection list = root.getConfigurationSection("stops");
+        if (list == null) {
+            return;
+        }
+        for (String id : list.getKeys(false)) {
+            ConfigurationSection s = list.getConfigurationSection(id);
+            if (s == null) {
+                continue;
+            }
+            Location exit = MineWorld.point(isle.plugin(), s.getString("exit"));
+            if (exit == null) {
+                isle.plugin().getLogger().warning("Mine lift: stop '" + id + "' has no exit, left out.");
+                continue;
+            }
+            String bellRaw = s.getString("bell");
+            Location bell = bellRaw == null || bellRaw.isBlank() ? null : MineWorld.point(isle.plugin(), bellRaw);
+            stops.add(new Stop(id, s.getString("name", id), s.getInt("y"), exit, bell, s.getString("opens-with")));
+        }
+        stops.sort(Comparator.comparingInt((Stop stop) -> stop.y()).reversed());
+        for (int i = 0; i < stops.size(); i++) {
+            idle.add(null);
+            bells.add(null);
+        }
+        on = stops.size() >= 2;
+    }
+
+    // ------------------------------------------------------------------ who may go where
+
+    /** The mark that opens a stop: its own bell, or the bell of the stop it opens with. The top needs none. */
+    private String markOf(Stop stop) {
+        if (stop.bell() != null) {
+            return "lift_" + stop.id();
+        }
+        if (stop.opensWith() != null && !stop.opensWith().isBlank()) {
+            return "lift_" + stop.opensWith();
+        }
+        return null;
+    }
+
+    private boolean open(Player player, Stop stop) {
+        String mark = markOf(stop);
+        return mark == null || isle.profiles().of(player).mark(mark) > 0;
+    }
+
+    boolean riding(Player player) {
+        return player != null && rides.containsKey(player.getUniqueId());
+    }
+
+    // ------------------------------------------------------------------ every tick
+
+    private void tick() {
+        if (!on) {
+            return;
+        }
+        age++;
+        try {
+            moveRides();
+            if (age % 2 == 0) {
+                gates();
+            }
+            if (age % 10 == 0) {
+                scenery();
+            }
+        } catch (RuntimeException | LinkageError error) {
+            on = false;
+            isle.plugin().getLogger().log(java.util.logging.Level.WARNING, "Mine lift stopped (until reload)", error);
+            clear();
+        }
+    }
+
+    private void moveRides() {
+        for (Ride ride : List.copyOf(rides.values())) {
+            ride.age++;
+            if (!ride.player.isOnline() || !ride.seat.isValid()) {
+                end(ride, true);
+                continue;
+            }
+            // Off the seat some other way (a staff /tp, a dash): the ride ends where they are.
+            if (!ride.seat.equals(ride.player.getVehicle())) {
+                end(ride, false);
+                continue;
+            }
+            if (ride.age < 10) {
+                continue;                               // a short jolt while the brake lets go
+            }
+            double left = Math.abs(ride.to.y() - ride.y);
+            double dir = Math.signum(ride.to.y() - ride.y);
+            double easeIn = Math.min(1.0, 0.15 + (ride.age - 10) / 40.0);
+            double easeOut = left < 14 ? Math.max(0.12, left / 14.0) : 1.0;
+            double step = Math.min(left, SPEED * Math.min(easeIn, easeOut));
+            ride.y += dir * step;
+            Location next = ride.seat.getLocation();
+            next.setY(ride.y + SEAT_UP);
+            ride.seat.teleport(next, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            ride.player.setFallDistance(0f);
+            if (ride.age % 12 == 0) {
+                ride.player.playSound(next, Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.6f,
+                        0.6f + ThreadLocalRandom.current().nextFloat() * 0.2f);
+                MineText.bar(ride.player, (dir < 0 ? "§7▼ " : "§7▲ ") + "§e" + ride.to.name() + " §8· §f" + (int) Math.ceil(left)
+                        + MineLesson.t(ride.player, " §7blocks", " §7Blöcke"));
+            }
+            if (left <= 0.001) {
+                end(ride, true);
+            }
+        }
+    }
+
+    /** Whoever stands still at a gate gets the stop board. */
+    private void gates() {
+        World world = MineWorld.world(isle.plugin());
+        if (world == null) {
+            return;
+        }
+        Set<UUID> atGate = new HashSet<>();
+        for (Player player : world.getPlayers()) {
+            if (riding(player) || !player.isOnline() || player.isDead()) {
+                continue;
+            }
+            Location at = player.getLocation();
+            if (Math.abs(at.getX() - x) > 8 || Math.abs(at.getZ() - z) > 8) {
+                continue;
+            }
+            int index = stopAt(at);
+            if (index < 0) {
+                continue;
+            }
+            UUID id = player.getUniqueId();
+            atGate.add(id);
+            if (hold.contains(id) || player.getOpenInventory().getTopInventory().getHolder() instanceof Board) {
+                continue;
+            }
+            int stood = waiting.merge(id, 1, Integer::sum);
+            if (stood >= DWELL / 2) {
+                waiting.remove(id);
+                hold.add(id);
+                board(player, index);
+            }
+        }
+        waiting.keySet().retainAll(atGate);
+        hold.retainAll(atGate);
+    }
+
+    private int stopAt(Location at) {
+        for (int i = 0; i < stops.size(); i++) {
+            Location exit = stops.get(i).exit();
+            if (Math.abs(at.getY() - exit.getY()) < 1.2 && Math.abs(at.getX() - exit.getX()) < GATE
+                    && Math.abs(at.getZ() - exit.getZ()) < GATE) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** The idle cage of every stop somebody can see, and the click box of every bell somebody stands near. */
+    private void scenery() {
+        World world = MineWorld.world(isle.plugin());
+        if (world == null) {
+            return;
+        }
+        List<Player> players = world.getPlayers();
+        for (int i = 0; i < stops.size(); i++) {
+            Stop stop = stops.get(i);
+            Location cage = new Location(world, x, stop.y(), z);
+            boolean seen = false;
+            for (Player player : players) {
+                if (player.getLocation().distanceSquared(cage) < SEE * SEE) {
+                    seen = true;
+                    break;
+                }
+            }
+            boolean taken = false;
+            for (Ride ride : rides.values()) {
+                if (Math.abs(ride.y - stop.y()) < 4.5) {
+                    taken = true;
+                    break;
+                }
+            }
+            boolean loaded = world.isChunkLoaded(cage.getBlockX() >> 4, cage.getBlockZ() >> 4);
+            if (seen && !taken && loaded) {
+                showIdle(i, cage);
+            } else {
+                hideIdle(i);
+            }
+            Location bell = stop.bell();
+            if (bell == null) {
+                continue;
+            }
+            boolean near = false;
+            for (Player player : players) {
+                double d = player.getLocation().distanceSquared(bell);
+                if (d < 32 * 32) {
+                    near = true;
+                    if (d < 7 * 7 && !open(player, stop) && told.add(player.getUniqueId())) {
+                        MineText.bar(player, MineLesson.t(player,
+                                "§eRing the bell §8· §7then the lift stops here for you",
+                                "§eLäute die Glocke §8· §7dann hält der Lift hier für dich"));
+                    }
+                }
+            }
+            Interaction box = bells.get(i);
+            if (near && (box == null || !box.isValid()) && bell.isChunkLoaded()) {
+                final int index = i;
+                bells.set(i, world.spawn(bell.clone().add(0, -0.2, 0), Interaction.class, e -> {
+                    e.setPersistent(false);
+                    e.addScoreboardTag(TAG);
+                    e.addScoreboardTag(TAG_BELL + index);
+                    e.setInteractionWidth(1.3f);
+                    e.setInteractionHeight(1.6f);
+                    e.setResponsive(true);
+                }));
+            } else if (!near && box != null) {
+                box.remove();
+                bells.set(i, null);
+            }
+        }
+        if (age % 200 == 0) {
+            told.clear();
+        }
+    }
+
+    // ------------------------------------------------------------------ the stop board
+
+    private void board(Player player, int from) {
+        Board holder = new Board(from);
+        Inventory inventory = Bukkit.createInventory(holder, 9,
+                MineText.legacy(MineLesson.t(player, "§8The Lift §7· pick a stop", "§8Der Lift §7· wähle einen Halt")));
+        holder.inventory = inventory;
+        int first = Math.max(0, (9 - stops.size()) / 2);
+        for (int i = 0; i < stops.size() && first + i < 9; i++) {
+            Stop stop = stops.get(i);
+            boolean here = i == from;
+            boolean free = open(player, stop);
+            ItemStack item = new ItemStack(here ? Material.SOUL_LANTERN : free ? Material.LANTERN : Material.IRON_BARS);
+            ItemMeta meta = item.getItemMeta();
+            if (meta != null) {
+                meta.displayName(MineText.legacy((here ? "§b" : free ? "§e" : "§8") + stop.name()));
+                List<String> lore = new ArrayList<>();
+                int way = Math.abs(stop.y() - stops.get(from).y());
+                if (here) {
+                    lore.add(MineLesson.t(player, "§7You are here.", "§7Hier stehst du."));
+                } else if (free) {
+                    lore.add((stop.y() < stops.get(from).y() ? "§7▼ " : "§7▲ ") + way + MineLesson.t(player, " blocks", " Blöcke"));
+                    lore.add(MineLesson.t(player, "§eClick to ride", "§eKlick zum Fahren"));
+                } else {
+                    lore.add(MineLesson.t(player, "§7The cage does not know you there yet.", "§7Dort kennt dich der Korb noch nicht."));
+                    lore.add(MineLesson.t(player, "§7Walk down once and ring the bell.", "§7Geh einmal hinunter und läute die Glocke."));
+                }
+                List<net.kyori.adventure.text.Component> lines = new ArrayList<>();
+                for (String line : lore) {
+                    lines.add(MineText.legacy(line));
+                }
+                meta.lore(lines);
+                item.setItemMeta(meta);
+            }
+            inventory.setItem(first + i, item);
+        }
+        player.openInventory(inventory);
+        player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.7f, 0.8f);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onBoardClick(InventoryClickEvent event) {
+        if (!(event.getInventory().getHolder() instanceof Board holder)) {
+            return;
+        }
+        event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player) || event.getClickedInventory() != event.getInventory()) {
+            return;
+        }
+        int first = Math.max(0, (9 - stops.size()) / 2);
+        int index = event.getSlot() - first;
+        if (!on || index < 0 || index >= stops.size() || holder.from >= stops.size()) {
+            return;
+        }
+        Stop to = stops.get(index);
+        if (index == holder.from) {
+            return;
+        }
+        if (!open(player, to)) {
+            player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_HIT, SoundCategory.PLAYERS, 0.7f, 0.6f);
+            return;
+        }
+        player.closeInventory();
+        ride(player, stops.get(holder.from), to);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onBoardDrag(InventoryDragEvent event) {
+        if (event.getInventory().getHolder() instanceof Board) {
+            event.setCancelled(true);
+        }
+    }
+
+    // ------------------------------------------------------------------ the ride
+
+    private void ride(Player player, Stop from, Stop to) {
+        World world = MineWorld.world(isle.plugin());
+        if (world == null || riding(player) || player.getWorld() != world
+                || player.getLocation().distanceSquared(from.exit()) > 36) {
+            return;
+        }
+        Location at = new Location(world, x, from.y() + SEAT_UP, z, 0f, 0f);
+        ItemDisplay seat = world.spawn(at, ItemDisplay.class, d -> {
+            d.setPersistent(false);
+            d.addScoreboardTag(TAG);
+            d.setTeleportDuration(2);
+            d.setViewRange(4.0f);
+        });
+        Ride ride = new Ride(player, seat, from, to);
+        cage(world, at, (float) -SEAT_UP, part -> {
+            seat.addPassenger(part);
+            ride.parts.add(part);
+        });
+        player.teleport(new Location(world, x, from.y() + 0.05, z, from.exit().getYaw() + 180f, 0f));
+        seat.addPassenger(player);
+        rides.put(player.getUniqueId(), ride);
+        player.playSound(at, Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 1.0f, 0.6f);
+        player.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.PLAYERS, 0.7f, 0.8f);
+    }
+
+    private void end(Ride ride, boolean arrived) {
+        rides.remove(ride.player.getUniqueId());
+        ride.leaving = true;
+        if (ride.seat.isValid()) {
+            ride.seat.removePassenger(ride.player);
+        }
+        if (arrived) {
+            // also when they log off on the way: nobody comes back hanging in the open shaft
+            ride.player.teleport(ride.to.exit());
+            ride.player.setFallDistance(0f);
+            hold.add(ride.player.getUniqueId());
+            if (ride.player.isOnline()) {
+                ride.player.playSound(ride.to.exit(), Sound.BLOCK_IRON_DOOR_OPEN, SoundCategory.PLAYERS, 0.7f, 0.9f);
+                MineText.bar(ride.player, "§e" + ride.to.name());
+            }
+        }
+        for (Entity part : ride.parts) {
+            part.remove();
+        }
+        ride.seat.remove();
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDismount(EntityDismountEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        Ride ride = rides.get(player.getUniqueId());
+        if (ride != null && !ride.leaving && event.getDismounted().equals(ride.seat) && player.isOnline()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        Ride ride = rides.get(id);
+        if (ride != null) {
+            end(ride, true);
+        }
+        waiting.remove(id);
+        hold.remove(id);
+        told.remove(id);
+    }
+
+    // ------------------------------------------------------------------ the bells
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onBell(PlayerInteractEntityEvent event) {
+        if (!(event.getRightClicked() instanceof Interaction clicked) || !clicked.getScoreboardTags().contains(TAG)) {
+            return;
+        }
+        event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        int index = -1;
+        for (String tag : clicked.getScoreboardTags()) {
+            if (tag.startsWith(TAG_BELL)) {
+                try {
+                    index = Integer.parseInt(tag.substring(TAG_BELL.length()));
+                } catch (NumberFormatException ignored) {
+                    // not a bell
+                }
+            }
+        }
+        if (index < 0 || index >= stops.size()) {
+            return;
+        }
+        Player player = event.getPlayer();
+        Stop stop = stops.get(index);
+        Location at = clicked.getLocation().add(0, 0.8, 0);
+        at.getWorld().playSound(at, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 1.6f, 0.9f);
+        at.getWorld().playSound(at, Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.5f, 1.0f);
+        String mark = markOf(stop);
+        if (mark == null || !isle.profiles().of(player).claimMark(mark)) {
+            MineText.bar(player, MineLesson.t(player, "§7The cage knows you here already.", "§7Hier kennt dich der Korb schon."));
+            return;
+        }
+        isle.profiles().markDirty();
+        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.6f, 1.0f);
+        StringBuilder also = new StringBuilder();
+        for (Stop other : stops) {
+            if (other != stop && mark.equals(markOf(other))) {
+                also.append(MineLesson.t(player, " §7and §e", " §7und §e")).append(other.name());
+            }
+        }
+        MineText.bar(player, "§e" + stop.name() + also + MineLesson.t(player, " §7is on your lift now", " §7liegt jetzt an deinem Lift"));
+    }
+
+    // ------------------------------------------------------------------ the fall
+
+    /** A fall on the isle hurts, but the shaft kills nobody. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onFall(EntityDamageEvent event) {
+        if (event.getCause() != EntityDamageEvent.DamageCause.FALL || !(event.getEntity() instanceof Player player)
+                || !MineWorld.onIsle(isle.plugin(), player)) {
+            return;
+        }
+        if (riding(player)) {
+            event.setCancelled(true);
+            return;
+        }
+        if (event.getFinalDamage() < player.getHealth()) {
+            return;
+        }
+        // the raw damage is cut to what leaves half a heart; armour can only make it less
+        double spare = Math.max(0.0, player.getHealth() - 1.0);
+        if (spare <= 0.0) {
+            event.setCancelled(true);
+        } else {
+            event.setDamage(spare);
+        }
+        MineText.bar(player, MineLesson.t(player, "§7That was the long way down. §8The lift is kinder.",
+                "§7Das war der lange Weg nach unten. §8Der Lift ist freundlicher."));
+    }
+
+    // ------------------------------------------------------------------ the cage
+
+    private void showIdle(int index, Location cage) {
+        List<Entity> parts = idle.get(index);
+        if (parts != null && !parts.isEmpty() && parts.get(0).isValid()) {
+            return;
+        }
+        hideIdle(index);
+        List<Entity> fresh = new ArrayList<>();
+        cage(cage.getWorld(), cage, 0f, fresh::add);
+        idle.set(index, fresh);
+    }
+
+    private void hideIdle(int index) {
+        List<Entity> parts = idle.get(index);
+        if (parts != null) {
+            for (Entity part : parts) {
+                part.remove();
+            }
+            idle.set(index, null);
+        }
+    }
+
+    /**
+     * A miner's cage at {@code at} (the middle of its floor): a plank deck with a copper rim, four timbers, a stepped
+     * copper roof, thin rails on the sides, a lantern, and a yoke that runs on the two guide chains. Open to the
+     * north and the south, where the gates are. {@code lift} shifts every part (a rider's seat sits above the floor).
+     */
+    private void cage(World world, Location at, float lift, java.util.function.Consumer<Entity> each) {
+        BlockData deck = Material.DARK_OAK_PLANKS.createBlockData();
+        BlockData copper = Material.WAXED_CUT_COPPER.createBlockData();
+        BlockData metal = Material.WAXED_COPPER_BLOCK.createBlockData();
+        BlockData iron = Material.IRON_BLOCK.createBlockData();
+        BlockData post = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=y]");
+        BlockData beamX = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]");
+        BlockData beamZ = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=z]");
+        BlockData lamp = Bukkit.createBlockData("minecraft:lantern[hanging=true]");
+        float hx = 1.3f;
+        float hz = 1.3f;
+        List<float[]> boxes = new ArrayList<>();
+        List<BlockData> data = new ArrayList<>();
+        java.util.function.BiConsumer<BlockData, float[]> box = (block, b) -> {
+            data.add(block);
+            boxes.add(b);
+        };
+        box.accept(deck, new float[] {-hx, -0.2f, -hz, 2 * hx, 0.2f, 2 * hz});
+        box.accept(copper, new float[] {-hx - 0.06f, -0.27f, -hz - 0.06f, 2 * hx + 0.12f, 0.15f, 0.12f});
+        box.accept(copper, new float[] {-hx - 0.06f, -0.27f, hz - 0.06f, 2 * hx + 0.12f, 0.15f, 0.12f});
+        box.accept(copper, new float[] {-hx - 0.06f, -0.27f, -hz + 0.06f, 0.12f, 0.15f, 2 * hz - 0.12f});
+        box.accept(copper, new float[] {hx - 0.06f, -0.27f, -hz + 0.06f, 0.12f, 0.15f, 2 * hz - 0.12f});
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                box.accept(post, new float[] {sx > 0 ? hx - 0.2f : -hx, 0f, sz > 0 ? hz - 0.2f : -hz, 0.2f, 2.5f, 0.2f});
+            }
+        }
+        box.accept(beamX, new float[] {-hx, 2.5f, -hz, 2 * hx, 0.18f, 0.2f});
+        box.accept(beamX, new float[] {-hx, 2.5f, hz - 0.2f, 2 * hx, 0.18f, 0.2f});
+        box.accept(beamZ, new float[] {-hx, 2.5f, -hz + 0.2f, 0.2f, 0.18f, 2 * hz - 0.4f});
+        box.accept(beamZ, new float[] {hx - 0.2f, 2.5f, -hz + 0.2f, 0.2f, 0.18f, 2 * hz - 0.4f});
+        box.accept(copper, new float[] {-hx - 0.2f, 2.68f, -hz - 0.2f, 2 * hx + 0.4f, 0.1f, 2 * hz + 0.4f});
+        box.accept(copper, new float[] {-hx + 0.25f, 2.78f, -hz + 0.25f, 2 * hx - 0.5f, 0.1f, 2 * hz - 0.5f});
+        box.accept(metal, new float[] {-0.14f, 2.88f, -0.14f, 0.28f, 0.14f, 0.28f});
+        for (int sx = -1; sx <= 1; sx += 2) {
+            float rx = sx > 0 ? hx - 0.13f : -hx + 0.06f;
+            box.accept(metal, new float[] {rx, 0.55f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f});
+            box.accept(metal, new float[] {rx, 1.0f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f});
+        }
+        box.accept(lamp, new float[] {-0.3f, 2.08f, -0.3f, 0.6f, 0.6f, 0.6f});
+        // the yoke: a beam over the roof from one guide chain to the other, an iron shoe round each chain
+        box.accept(beamX, new float[] {-CHAIN_OFF - 0.2f, 3.0f, -0.12f, 2 * CHAIN_OFF + 0.4f, 0.2f, 0.24f});
+        box.accept(iron, new float[] {-CHAIN_OFF - 0.2f, 2.92f, -0.2f, 0.4f, 0.36f, 0.4f});
+        box.accept(iron, new float[] {CHAIN_OFF - 0.2f, 2.92f, -0.2f, 0.4f, 0.36f, 0.4f});
+        for (int i = 0; i < boxes.size(); i++) {
+            float[] b = boxes.get(i);
+            BlockData block = data.get(i);
+            Vector3f translation = new Vector3f(b[0], b[1] + lift, b[2]);
+            Vector3f scale = new Vector3f(b[3], b[4], b[5]);
+            BlockDisplay part = world.spawn(at, BlockDisplay.class, d -> {
+                d.setPersistent(false);
+                d.addScoreboardTag(TAG);
+                d.setBlock(block);
+                d.setViewRange(4.0f);
+                d.setBrightness(new Display.Brightness(13, 15));
+                d.setTransformation(new Transformation(translation, new Quaternionf(), scale, new Quaternionf()));
+            });
+            each.accept(part);
+        }
+    }
+}

@@ -454,7 +454,8 @@ def floor(w, geo):
             if w.name(x, yy, 545) != "air":
                 w.set(x, yy, 545, "air")
         pit_lamp(w, x, y, 545, (1, 0) if x == 49 else (-1, 0), glow=3)
-    w.places["lift"]["stops"].append({"id": "floor", "y": y, "exit": "53.5 %d 543.5 0" % y, "bell": "s4_bell"})
+    w.places["lift"]["stops"].append({"id": "floor", "y": y, "exit": "53.5 %d 543.5 0" % y, "bell": None,
+                                      "opens_with": "s4"})
 
 
 def benches(w, geo):

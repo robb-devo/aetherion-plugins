@@ -129,12 +129,6 @@ public class AetherionMining extends JavaPlugin {
                 camp.start();
                 titan.start();
             }
-            if (getConfig().getBoolean("eldervale.auto-paste-once", false)) {
-                getConfig().set("eldervale.auto-paste-once", false);
-                saveConfig();
-                getLogger().warning("eldervale.auto-paste-once triggered — pasting Mining Isle Island…");
-                de.aetherion.mining.island.EldervalePaste.paste(this, getServer().getConsoleSender());
-            }
         });
         getServer().getScheduler().runTaskTimer(this, veins::tickReset, 20L * 60L, 20L * 60L * 5L);
         getLogger().info(veins.hostedHere()
