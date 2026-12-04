@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Brann's forge house** (2026-12-04, NOT live; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Brann's forge house** (2026-12-04, NOT live; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -2662,7 +2662,7 @@ overlay check green, nothing tested in-game.
 - **Open**: walk it. How hard a T1 zombie hits a recruit in stone armour, whether four are the right number, the
   ring's size against the vanilla attack indicator at other GUI scales, the dummy's look in motion.
 
-## Lullveins package 3: Kalle's chain shaft (2026-12-04 night, cloud session, branch `claude/lullveins-chain-shaft`, NOT live)
+## Lullveins package 3: Kalle's chain shaft (2026-12-04, live since 13:10 CET, the shaft stands since 13:40 CET)
 
 The plan's third package (Robb 2026-12-03): the way down belongs on the Mining Isle, not behind a command. Mining
 only, compiled, German overlay check green, nothing tested in-game.
@@ -2692,6 +2692,14 @@ only, compiled, German overlay check green, nothing tested in-game.
   `claude/shaftspot-survey` (`deploy/shaftspot/survey.py`: free flat spots, top-view windows and block boxes of the
   schematic as text; the schematic itself lies only in the FAWE folder on mmo-r).
 - **Still closed**: `open: false` stays; `/lullveins admin open` lets everyone with Mining 30 in.
+- **Live** (round `chainshaft`, 2026-12-04): Mining `6f70772c` on mmo-t, mmo-r, mmo-c and mmo-m since 13:10 CET
+  (from main `fb73d5b5`; rollback bundle on the never-merged branch `claude/chainshaft-deploy`, `deploy/chainshaft/`).
+  The shaft stands on mmo-r at `18.5 90 590.5` (53 display entities counted over rcon); nobody has seen it in-game yet.
+- **The lesson of that round**: after the restart the shaft was not there. `getString("shaft-isle", "")` returned the
+  empty fallback, because Bukkit skips a configuration's defaults when a fallback argument is passed, and the key
+  existed only as the jar's default: `copyDefaults` had written it to the file, but the loaded configuration did not
+  hold it as a set value. `/lullveins admin reload` (a second read of the file) drew the shaft. Fixed in the code
+  (branch `claude/shaft-default-read`): a key that relies on the jar's default is read without a fallback argument.
 - **Open**: whether the square is the right place (one command moves it); the ride's timing and the headframe's size
   seen in-game.
 

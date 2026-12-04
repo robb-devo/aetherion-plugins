@@ -126,7 +126,9 @@ final class LullShaft implements Listener {
             }
             return new Location(world, s.getDouble("x"), s.getDouble("y"), s.getDouble("z"), (float) s.getDouble("yaw", 0.0), 0f);
         }
-        String isle = lv.config().getString("shaft-isle", "");
+        // no fallback argument: with one, Bukkit skips the jar's default and a file that has just been given the
+        // key by copyDefaults reads as empty until it is loaded again
+        String isle = lv.config().getString("shaft-isle");
         if (isle == null || isle.isBlank() || !lv.hostedHere() || !(lv.plugin() instanceof AetherionMining mining)) {
             return null;
         }
