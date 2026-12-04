@@ -1,6 +1,8 @@
 package de.aetherion.mining.isle;
 
+import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -10,6 +12,7 @@ import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Powerable;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -19,6 +22,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -41,6 +45,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * heap, or rubble in Otto's bin, and Kip groans. Nobody about and the points wrong: he walks over and throws them
  * himself. Stand on the rails in front of her and she stops ("Oi! Mind the rails!").
  *
+ * <p>The line is a ride as well (playtest plan, 2026-12-04): right-click Grumble while she stands empty at the face
+ * and you sit in her instead of a load. Kip pushes you out, the points decide whether you are tipped out at the ore
+ * bin or on the spoil heap, and sneaking climbs out anywhere on the way.
+ *
  * <p>Rails, buffers, bin, heap, tub and lever are display entities (world props of the pack: minecraft:turtle_scute
  * 8410/8411/8412/8413/8414/8415/8417, the lever a block display), spawned only while somebody is near enough to see
  * them, never saved with the world, and nothing here changes a block. The track and every spot sit in
@@ -51,6 +59,10 @@ final class KipLine {
     static final String TAG = "ae_mine_kipline";
     private static final String TAG_LEVER = "ae_mine_kipline_lever";
     private static final String TAG_CART = "ae_mine_kipline_cart";
+    /** The rider sits a little behind the tub's middle, sunk into the box, so the legs stay inside the planks. */
+    private static final double SEAT_BACK = 0.22;
+    private static final double SEAT_UP = 0.56;
+    private static final int BOARD_TICKS = 30;
     private static final int CMD_RAIL = 8410;
     private static final int CMD_BUFFER = 8411;
     private static final int CMD_CART = 8412;
@@ -134,6 +146,11 @@ final class KipLine {
     private BlockDisplay lever;
     private ItemDisplay sign;
     private Interaction leverHandle;
+    private ArmorStand seat;
+    private UUID rider;
+    /** This trip carries (or carried) a rider instead of a load: no cargo call, no thanks, no spill. */
+    private boolean fare;
+    private int cartTurn;
 
     private Phase phase = Phase.DIG;
     private int timer = DIG_TICKS;
@@ -263,6 +280,9 @@ final class KipLine {
         if (age % 20 == 7) {
             teach();
         }
+        if (rider != null && (seat == null || !seat.isValid() || seat.getPassengers().isEmpty())) {
+            dropRider();
+        }
         switch (phase) {
             case DIG -> dig();
             case WALK_UP, WALK_DOWN, POINTS_GO, POINTS_BACK -> walk();
@@ -293,6 +313,7 @@ final class KipLine {
         route = null;
         loaded = false;
         helper = null;
+        fare = false;
         kip.move(digSpot, false);
     }
 
@@ -362,7 +383,7 @@ final class KipLine {
         switch (phase) {
             case WALK_UP -> {
                 phase = Phase.LOAD;
-                timer = LOAD_TICKS;
+                timer = rider != null ? BOARD_TICKS : LOAD_TICKS;
                 kip.move(place(at - GAP, true), false);
             }
             case POINTS_GO -> {
@@ -391,6 +412,13 @@ final class KipLine {
     }
 
     private void loadUp() {
+        if (rider != null) {
+            // a rider instead of a load: a breath to settle, then off
+            if (--timer <= 0) {
+                phase = Phase.PUSH;
+            }
+            return;
+        }
         if (timer % 20 == 0) {
             kip.move(place(at - GAP, true), true);
             Location in = tub.getLocation().add(0, 0.9, 0);
@@ -493,7 +521,7 @@ final class KipLine {
         Location ahead = place(at + (out ? 0.95 : -0.95), true);
         long now = System.currentTimeMillis();
         for (Player player : near(ahead, 0.75)) {
-            if (Math.abs(player.getLocation().getY() - ahead.getY()) > 1.2) {
+            if (player.getUniqueId().equals(rider) || Math.abs(player.getLocation().getY() - ahead.getY()) > 1.2) {
                 continue;
             }
             Long last = railsBark.get(player.getUniqueId());
@@ -512,6 +540,18 @@ final class KipLine {
         route = toBin ? ore : spoil;
         boolean right = toBin == oreCargo;
         tub.getWorld().playSound(tub.getLocation(), Sound.BLOCK_CHAIN_HIT, SoundCategory.BLOCKS, 0.7f, 0.8f);
+        if (fare) {
+            Player riding = rider == null ? null : Bukkit.getPlayer(rider);
+            if (riding != null) {
+                if (toBin) {
+                    kip.bark(List.of(riding), "The bin it is. Hold on, {player}!", "Also in den Bunker. Festhalten, {player}!");
+                } else {
+                    kip.bark(List.of(riding), "The heap? Somebody on the points doesn't like you.",
+                            "Auf die Halde? An der Weiche mag dich wohl einer nicht.");
+                }
+            }
+            return;
+        }
         if (right) {
             return;
         }
@@ -531,6 +571,21 @@ final class KipLine {
     }
 
     private void tip() {
+        if (fare) {
+            if (timer == TIP_TICKS) {
+                tilt(TIP_ANGLE, 10);
+            } else if (timer == TIP_TICKS - 6) {
+                tipOut();
+            } else if (timer == TIP_TICKS - 22) {
+                tilt(0f, 10);
+            }
+            if (--timer <= 0) {
+                fare = false;
+                helper = null;
+                phase = Phase.PULL;
+            }
+            return;
+        }
         if (timer == TIP_TICKS) {
             tilt(TIP_ANGLE, 10);
         } else if (timer == TIP_TICKS - 12) {
@@ -643,6 +698,146 @@ final class KipLine {
         }
     }
 
+    // ------------------------------------------------------------------ the ride
+
+    /** Grumble stands empty at the face and Kip has not started heaping her full. */
+    private boolean boardable() {
+        if (rider != null || loaded || route != null || at > LOAD_AT + 0.01 || tub == null || !tub.isValid()) {
+            return false;
+        }
+        return phase == Phase.DIG || phase == Phase.WALK_UP || phase == Phase.WALK_DOWN
+                || phase == Phase.LOAD && timer > LOAD_TICKS - 30;
+    }
+
+    private Location seatSpot(Location tubAt) {
+        Vector back = tubAt.getDirection().setY(0);
+        if (back.lengthSquared() > 1e-6) {
+            back.normalize().multiply(-SEAT_BACK);
+        }
+        return tubAt.clone().add(back).add(0, SEAT_UP, 0);
+    }
+
+    /** The player sits in the tub; Kip leaves the face (or turns round on his way back to it) and pushes. */
+    private void board(Player player) {
+        Location at0 = seatSpot(place(at, true));
+        ArmorStand s = at0.getWorld().spawn(at0, ArmorStand.class, e -> {
+            e.setPersistent(false);
+            e.addScoreboardTag(TAG);
+            e.setInvisible(true);
+            e.setMarker(true);
+            e.setSmall(true);
+            e.setGravity(false);
+            e.setInvulnerable(true);
+            e.setSilent(true);
+        });
+        if (!s.addPassenger(player)) {
+            s.remove();
+            return;
+        }
+        seat = s;
+        rider = player.getUniqueId();
+        grip(false);
+        fare = true;
+        helper = null;
+        groaned = false;
+        chatted = false;
+        player.playSound(at0, Sound.BLOCK_WOOD_STEP, 0.6f, 0.8f);
+        kip.bark(List.of(player), "Oi, you're not ore! ...Fine. Sit still, {player}. The points decide where you land.",
+                "Hey, du bist kein Erz! ...Na gut. Sitz still, {player}. Die Weiche entscheidet, wo du landest.");
+        MineText.bar(player, MineLesson.t(player, "§7Sneak to climb out", "§7Schleichen zum Aussteigen"));
+        Location behind = place(LOAD_AT - GAP, true);
+        switch (phase) {
+            case DIG -> {
+                kip.hand(new ItemStack(Material.AIR));
+                startWalk(Phase.WALK_UP, digSpot, behind);
+            }
+            case WALK_DOWN -> {
+                Location from = kip.at();
+                startWalk(Phase.WALK_UP, from != null && from.getWorld() == behind.getWorld() ? from : digSpot, behind);
+            }
+            case LOAD -> timer = BOARD_TICKS;
+            default -> {
+            }
+        }
+    }
+
+    /** The tub's click box: gone while somebody sits in her, so the rider's own clicks reach the points lever. */
+    private void grip(boolean on) {
+        if (handle != null && handle.isValid()) {
+            handle.setInteractionWidth(on ? 1.1f : 0f);
+            handle.setInteractionHeight(on ? 1.0f : 0f);
+        }
+    }
+
+    /** The tub tips and the rider goes where a load would: a short hop forward, out of the seat. */
+    private void tipOut() {
+        Player who = rider == null ? null : Bukkit.getPlayer(rider);
+        rider = null;
+        grip(true);
+        Location tubAt = tub.getLocation();
+        if (seat != null) {
+            seat.remove();
+            seat = null;
+        }
+        tubAt.getWorld().playSound(tubAt, Sound.BLOCK_GRAVEL_FALL, SoundCategory.BLOCKS, 0.7f, 0.7f);
+        if (who == null || !who.isOnline()) {
+            return;
+        }
+        Vector fling = tubAt.getDirection().setY(0);
+        if (fling.lengthSquared() > 1e-6) {
+            fling.normalize().multiply(0.26);
+        }
+        fling.setY(0.3);
+        Bukkit.getScheduler().runTask(isle.plugin(), () -> {
+            if (who.isOnline() && !who.isInsideVehicle()) {
+                who.setVelocity(fling);
+            }
+        });
+        if (route == ore) {
+            kip.bark(List.of(who), "Finest ore I've carted all week. Mind the bin!",
+                    "Das feinste Erz der ganzen Woche. Pass auf den Bunker auf!");
+        } else {
+            kip.bark(List.of(who), "Rubble goes on the heap. Nothing personal, {player}.",
+                    "Schutt kommt auf die Halde. Nichts Persönliches, {player}.");
+        }
+    }
+
+    /** The rider climbed out (sneak), logged off or was taken away: Grumble goes home empty. */
+    private void dropRider() {
+        rider = null;
+        grip(true);
+        ArmorStand s = seat;
+        seat = null;
+        if (s != null) {
+            Bukkit.getScheduler().runTask(isle.plugin(), s::remove);
+        }
+        switch (phase) {
+            case PUSH -> {
+                fare = false;
+                phase = Phase.PULL;
+            }
+            case TIP -> {
+                fare = false;
+                tilt(0f, 6);
+                phase = Phase.PULL;
+            }
+            case LOAD -> {
+                fare = false;
+                timer = LOAD_TICKS;
+            }
+            default -> fare = false;
+        }
+    }
+
+    /** A player left a seat of the line (from the dismount event). */
+    void leftSeat(Player player) {
+        if (rider == null || !rider.equals(player.getUniqueId())) {
+            return;
+        }
+        dropRider();
+        kip.bark(List.of(player), "Had enough? She does that to people.", "Schon genug? Das macht sie mit Leuten.");
+    }
+
     // ------------------------------------------------------------------ clicks
 
     /** Right-click on one of the line's interaction boxes. True when it was ours. */
@@ -658,8 +853,27 @@ final class KipLine {
             return true;
         }
         if (clicked.getScoreboardTags().contains(TAG_CART)) {
-            kip.bark(List.of(player), "That's Grumble. She's older than me and twice as stubborn.",
-                    "Das ist Grumble. Älter als ich und doppelt so stur.");
+            long now = System.currentTimeMillis();
+            Long cool = clickCool.get(player.getUniqueId());
+            if (cool != null && now - cool < 350L) {
+                return true;
+            }
+            clickCool.put(player.getUniqueId(), now);
+            if (rider != null) {
+                return true;
+            }
+            if (boardable() && !player.isInsideVehicle() && !player.isSneaking()
+                    && player.getGameMode() != GameMode.SPECTATOR) {
+                board(player);
+                return true;
+            }
+            if (cartTurn++ % 2 == 0) {
+                kip.bark(List.of(player), "That's Grumble. She's older than me and twice as stubborn.",
+                        "Das ist Grumble. Älter als ich und doppelt so stur.");
+            } else {
+                kip.bark(List.of(player), "Want a ride? Catch her empty at the face and hop in.",
+                        "Willst du mitfahren? Erwisch sie leer am Stoß und steig ein.");
+            }
             return true;
         }
         return false;
@@ -683,7 +897,9 @@ final class KipLine {
                 {"Bors says I talk to the cart too much. The cart's never complained.",
                         "Bors sagt, ich red zu viel mit der Lore. Die Lore hat sich noch nie beschwert."},
                 {"Deeper rock, better ore. That's what Wick says. Wick's been down there. I've been here.",
-                        "Tieferer Fels, besseres Erz. Sagt Wick. Wick war da unten. Ich war hier."}
+                        "Tieferer Fels, besseres Erz. Sagt Wick. Wick war da unten. Ich war hier."},
+                {"Fancy a ride? Hop into Grumble while she's empty at the face. Whoever's on the points picks where you land.",
+                        "Lust auf eine Fahrt? Steig in Grumble, solange sie leer am Stoß steht. Wer an der Weiche steht, bestimmt, wo du landest."}
         };
         String[] line = lines[Math.floorMod(talkTurn++, lines.length)];
         kip.say(player, line[0], line[1]);
@@ -922,6 +1138,9 @@ final class KipLine {
         if (handle != null && handle.isValid()) {
             handle.teleport(to.clone().add(0, 0.05, 0));
         }
+        if (seat != null && seat.isValid()) {
+            seat.teleport(seatSpot(to), TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        }
     }
 
     private void tilt(float angle, int ticks) {
@@ -949,11 +1168,14 @@ final class KipLine {
         props.clear();
         rubble.forEach(Entity::remove);
         rubble.clear();
-        for (Entity e : new Entity[] {tub, load, handle}) {
+        rider = null;
+        fare = false;
+        for (Entity e : new Entity[] {tub, load, handle, seat}) {
             if (e != null) {
                 e.remove();
             }
         }
+        seat = null;
         tub = null;
         load = null;
         handle = null;
@@ -975,6 +1197,9 @@ final class KipLine {
     }
 
     void forget(UUID id) {
+        if (id.equals(rider)) {
+            dropRider();
+        }
         streak.remove(id);
         told.remove(id);
         railsBark.remove(id);
@@ -983,6 +1208,6 @@ final class KipLine {
 
     String status() {
         return "§7Kip: §f" + (ready ? phase.name().toLowerCase() + " §8s=" + MineText.num(at) + " points="
-                + (toBin ? "bin" : "heap") + " props=" + props.size() : "§coff (mine-scenes.kip incomplete)");
+                + (toBin ? "bin" : "heap") + " props=" + props.size() + (rider != null ? " rider" : "") : "§coff (mine-scenes.kip incomplete)");
     }
 }
