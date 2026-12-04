@@ -376,6 +376,39 @@ final class HudSlots {
                 && card.family() != BarChrome.Family.HINT;
     }
 
+    // ------------------------------------------------------------------ swing ring
+
+    /**
+     * The swing ring round the crosshair (2026-12-04, after the playtest: the charge was only readable from the
+     * vanilla attack indicator, which says how full a swing is but not from when it counts). A dark track, the arc
+     * that fills with the charge, and the whole ring lit once a swing counts in full; red for a moment after a
+     * swing that came too early, with the words the first few times.
+     */
+    static void swing(HudPen pen, Player player) {
+        de.aetherion.items.combat.system.CombatSystem.Swing swing =
+                de.aetherion.items.combat.system.CombatSystem.swing(player);
+        if (swing == null) {
+            return;
+        }
+        int x = -HudPen.SWING_SIZE / 2;
+        int y = -HudPen.SWING_SIZE / 2;
+        switch (swing.look()) {
+            case EARLY -> pen.at(x).swing(HudPen.SWING_FLASH, PanelPalette.focus(y, PanelPalette.DENY));
+            case CLEAN -> pen.at(x).swing(HudPen.SWING_FLASH, PanelPalette.focus(y, PanelPalette.FOCUS_HOT));
+            case LIT -> pen.at(x).swing(HudPen.SWING_FLASH, PanelPalette.focus(y, PanelPalette.WHITE));
+            case READY -> pen.at(x).swing(8, PanelPalette.focus(y, PanelPalette.WHITE));
+            default -> {
+                pen.at(x).swing(8, PanelPalette.focus(y, PanelPalette.STRIP_TRACK));
+                if (swing.eighths() > 0) {
+                    pen.at(x).swing(swing.eighths(), PanelPalette.focus(y, PanelPalette.FOCUS_IDLE));
+                }
+            }
+        }
+        if (swing.words() != null && HudFocus.current(player) == null) {
+            label(pen, swing.words(), HudPen.SWING_SIZE / 2 + 5);
+        }
+    }
+
     // ------------------------------------------------------------------ focus
 
     /** Draws this player's focus element, if one is up. */

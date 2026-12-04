@@ -41,6 +41,10 @@ final class HudPen {
     private static final int FOCUS_FRAME = 0xE994;
     private static final int MARKER = 0xE995;
     private static final int TINY = 0xE9A0;
+    /** The swing ring round the crosshair: arcs of 0..8 eighths, then the flash ring (gen_carrier.py CP_SWING). */
+    private static final int SWING = 0xE9C0;
+    static final int SWING_SIZE = 18;
+    static final int SWING_FLASH = 9;
 
     static final int CARD_CAP = 4;
     static final int[] CARD_H = {14, 23, 32};
@@ -176,6 +180,11 @@ final class HudPen {
 
     HudPen focusFrame(TextColor place) {
         return glyph(FOCUS_FRAME, FOCUS_W + 1, place);
+    }
+
+    /** One frame of the swing ring: 0..8 = that many eighths of the arc, {@link #SWING_FLASH} = the thick ring. */
+    HudPen swing(int frame, TextColor place) {
+        return glyph(SWING + Math.max(0, Math.min(SWING_FLASH, frame)), SWING_SIZE + 1, place);
     }
 
     HudPen marker(TextColor place) {

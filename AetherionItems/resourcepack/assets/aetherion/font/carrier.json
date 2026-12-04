@@ -1148,6 +1148,96 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_0.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_1.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_2.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_3.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_4.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_5.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_6.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_7.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_8.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_flash.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c9"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/carrier/tiny7_quest.png",
    "ascent": 0,
    "height": 7,

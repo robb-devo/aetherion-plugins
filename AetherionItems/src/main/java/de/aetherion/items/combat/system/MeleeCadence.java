@@ -221,6 +221,7 @@ final class MeleeCadence {
         }
         system.feedback().strike(player, hit.victim(), hit.kind(), hit.boss());
         system.markCombat(player, tick);
+        system.ringHit(player, state, hit.timed(), tick);
         if (hit.finisher()) {
             system.drill(player, CombatSystem.DRILL_FINISHER);
         }

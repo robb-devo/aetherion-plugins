@@ -99,6 +99,9 @@ CP_ACCENT = (0xE992, 0xE993, 0xE99F)  # family accent bar inside the left cap, 1
 CP_FOCUS = 0xE994                # focus frame: icon socket + well
 CP_MARKER = 0xE995               # focus marker: a lit tick one pixel taller than the frame both ways
 CP_TINY = 0xE9A0                 # boss-bar icons at ascent 0: ICONS7, then ICONS9, then ICONS5
+CP_SWING = 0xE9C0                # the swing ring round the crosshair: arcs of 0..8 eighths, then the flash ring
+SWING = 18                       # its box; the ring's middle is the crosshair's. Inside the vanilla attack
+                                 # indicator (9 GUI px under the crosshair), outside the crosshair's arms.
 FOCUS_W, FOCUS_H = 120, 11
 FOCUS_SOCKET = 11                # icon socket x 1..10, divider at x 11, well x 12..118 (rows 2..8)
 
@@ -602,6 +605,30 @@ def focus_marker():
     return p.image()
 
 
+# ----------------------------------------------------------------------------- swing ring
+
+def swing_ring(eighths, flash=False):
+    """The ring round the crosshair that fills while the swing charges (2026-12-04): an arc of ``eighths`` / 8,
+    clockwise from the top; ``flash`` is the thicker ring of the moment it turns ready. White with an ink edge,
+    tinted by the shader like the focus marker."""
+    p = canvas(SWING, SWING)
+    c = SWING / 2.0
+    r_in, r_out = (5.4, 8.2) if flash else (6.6, 8.0)
+    sweep = 2.0 * math.pi * eighths / 8.0
+    for y in range(SWING):
+        for x in range(SWING):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            d = math.hypot(dx, dy)
+            if eighths < 8 and math.atan2(dx, -dy) % (2.0 * math.pi) >= sweep:
+                continue
+            if r_in <= d < r_out:
+                p.at(x, y, (255, 255, 255))
+            elif r_in - 1.0 <= d < r_out + 0.9:
+                p.at(x, y, INK, 150)
+    pin(p)
+    return p.image()
+
+
 # ----------------------------------------------------------------------------- shader
 
 def palette():
@@ -865,6 +892,9 @@ def main():
         bitmap('card%d_accent' % lines, card_accent(lines), CP_ACCENT[lines - 1])
     bitmap('focus_frame', focus_frame(), CP_FOCUS)
     bitmap('focus_marker', focus_marker(), CP_MARKER)
+    for k in range(9):
+        bitmap('swing_%d' % k, swing_ring(k), CP_SWING + k)
+    bitmap('swing_flash', swing_ring(8, flash=True), CP_SWING + 9)
     tiny = tiny_icons()
     assert len(tiny) <= 32, 'tiny icons overflow their block'
     for i, (name, im) in enumerate(tiny):

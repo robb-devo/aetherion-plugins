@@ -112,6 +112,11 @@ final class TrainingDummy {
 
     /** A lesson's golem on a spot of its own, turned toward the owner. False when the spawn was refused. */
     boolean spawnAt(Player owner, Location at) {
+        return spawnAt(owner, at, false);
+    }
+
+    /** As {@link #spawnAt(Player, Location)}; {@code puppet} = it wears the straw dummy ({@link DummyPuppet}). */
+    boolean spawnAt(Player owner, Location at, boolean puppet) {
         clear(owner);
         if (!canSpawn() || at == null || at.getWorld() != owner.getWorld()) {
             return false;
@@ -120,7 +125,7 @@ final class TrainingDummy {
         Location you = owner.getLocation();
         spot.setYaw((float) Math.toDegrees(Math.atan2(-(you.getX() - spot.getX()), you.getZ() - spot.getZ())));
         spot.setPitch(0.0f);
-        return stand(owner, spot);
+        return stand(owner, spot, puppet);
     }
 
     /**
@@ -146,6 +151,9 @@ final class TrainingDummy {
             dummy.move = null;
             dummy.clearMarker();
             dummy.nextAt = tick + 40;
+            if (dummy.puppet != null) {
+                dummy.puppet.rest(tick);
+            }
         }
         return any;
     }
@@ -175,11 +183,12 @@ final class TrainingDummy {
         Location at = owner.getLocation().add(facing.clone().multiply(room));
         at.setYaw((float) Math.toDegrees(Math.atan2(facing.getX(), -facing.getZ())));
         at.setPitch(0.0f);
-        return stand(owner, at);
+        return stand(owner, at, false);
     }
 
-    private boolean stand(Player owner, Location at) {
-        String name = CombatSystem.t(owner, "Training Golem", "Übungsgolem");
+    private boolean stand(Player owner, Location at, boolean puppet) {
+        String name = puppet ? CombatSystem.t(owner, "Training Dummy", "Übungspuppe")
+                : CombatSystem.t(owner, "Training Golem", "Übungsgolem");
         IronGolem golem = owner.getWorld().spawn(at, IronGolem.class, spawned -> {
             spawned.setAI(false);
             spawned.setPersistent(false);
@@ -195,6 +204,11 @@ final class TrainingDummy {
                 health.setBaseValue(MAX_HP);
             }
             spawned.setHealth(MAX_HP);
+            if (puppet) {
+                // the golem only takes the hits; what is seen and heard is the straw dummy
+                spawned.setInvisible(true);
+                spawned.setSilent(true);
+            }
         });
         if (!golem.isValid()) {
             // A protection plugin cancelled the spawn: nothing stands there.
@@ -202,10 +216,13 @@ final class TrainingDummy {
             return false;
         }
         World world = golem.getWorld();
-        world.playSound(at, Sound.ENTITY_IRON_GOLEM_REPAIR, 0.8f, 0.8f);
+        world.playSound(at, puppet ? Sound.BLOCK_WOOD_PLACE : Sound.ENTITY_IRON_GOLEM_REPAIR, 0.8f, 0.8f);
         de.aetherion.core.api.Vfx.wave(at.clone().add(0, 0.05, 0), Color.fromRGB(0xE7E2D8), 1.8, 10);
         long tick = Bukkit.getCurrentTick();
         Dummy dummy = new Dummy(golem, owner.getUniqueId(), name, tick);
+        if (puppet) {
+            dummy.puppet = new DummyPuppet(golem.getLocation());
+        }
         dummy.nextAt = tick + 30;
         dummies.put(golem.getUniqueId(), dummy);
         return true;
@@ -234,6 +251,10 @@ final class TrainingDummy {
 
     private static void discard(Dummy dummy) {
         dummy.clearMarker();
+        if (dummy.puppet != null) {
+            dummy.puppet.remove();
+            dummy.puppet = null;
+        }
         if (dummy.golem.isValid()) {
             dummy.golem.remove();
         }
@@ -261,10 +282,15 @@ final class TrainingDummy {
         IronGolem golem = dummy.golem;
         World world = golem.getWorld();
         Location head = golem.getLocation().add(0, golem.getHeight() + 0.2, 0);
+        de.aetherion.core.api.Vfx.burst(head, Color.fromRGB(0xFFD24A), 1.2, 8);
+        if (dummy.puppet != null) {
+            // it stands on a post: it reels on its foot and stays where it is
+            dummy.puppet.hit(true, tick);
+            return;
+        }
         golem.playEffect(EntityEffect.HURT);
         world.playSound(head, Sound.ENTITY_IRON_GOLEM_DAMAGE, 1.0f, 0.7f);
         world.playSound(head, Sound.ENTITY_IRON_GOLEM_REPAIR, 0.6f, 0.6f);
-        de.aetherion.core.api.Vfx.burst(head, Color.fromRGB(0xFFD24A), 1.2, 8);
         Vector back = forward(golem).multiply(-0.35).setY(0.15);
         golem.setVelocity(back);
     }
@@ -298,6 +324,10 @@ final class TrainingDummy {
             if (focus != null) {
                 face(golem, focus);
             }
+            if (dummy.puppet != null) {
+                dummy.puppet.follow(golem.getLocation());
+                dummy.puppet.tick(tick);
+            }
             if (tick % 10 == 0) {
                 rename(dummy, tick);
             }
@@ -316,7 +346,7 @@ final class TrainingDummy {
                 continue;
             }
             telegraph(dummy, cfg, tick);
-            if (tick == dummy.strikeAt - 3) {
+            if (tick == dummy.strikeAt - 3 && dummy.puppet == null) {
                 golem.playEffect(EntityEffect.IRON_GOLEN_ATTACK);
             }
             if (tick >= dummy.strikeAt) {
@@ -332,6 +362,9 @@ final class TrainingDummy {
         dummy.move = "slam".equals(raw) ? Move.SLAM : Move.JAB;
         dummy.windupTicks = "slam".equals(raw) ? cfg.dummySlamWindup : cfg.dummyWindup;
         dummy.strikeAt = tick + dummy.windupTicks;
+        if (dummy.puppet != null) {
+            dummy.puppet.windup(dummy.move == Move.SLAM, dummy.windupTicks, tick);
+        }
         IronGolem golem = dummy.golem;
         Player owner = Bukkit.getPlayer(dummy.owner);
         boolean slam = dummy.move == Move.SLAM;
@@ -431,6 +464,9 @@ final class TrainingDummy {
         dummy.move = null;
         dummy.nextAt = tick + cfg.dummyGap;
         dummy.clearMarker();
+        if (dummy.puppet != null) {
+            dummy.puppet.strike(move == Move.SLAM, tick);
+        }
         IronGolem golem = dummy.golem;
         World world = golem.getWorld();
         Location base = golem.getLocation();
@@ -466,7 +502,8 @@ final class TrainingDummy {
                 }
             }
         } else {
-            world.playSound(base, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.0f, 1.1f);
+            world.playSound(base, dummy.puppet != null ? Sound.ENTITY_PLAYER_ATTACK_SWEEP : Sound.ENTITY_IRON_GOLEM_ATTACK,
+                    1.0f, 1.1f);
             Location fist = base.clone().add(forward(golem).multiply(1.4)).add(0, 1.3, 0);
             de.aetherion.core.api.Vfx.slash(fist, Color.fromRGB(0xFFD24A), 1.6, 0f);
         }
@@ -563,6 +600,9 @@ final class TrainingDummy {
             return;
         }
         long tick = Bukkit.getCurrentTick();
+        if (dummy.puppet != null) {
+            dummy.puppet.hit(false, tick);
+        }
         dummy.hitTicks.addLast(tick);
         dummy.hitAmounts.addLast(fin);
         if (!dummy.healQueued) {
@@ -685,6 +725,8 @@ final class TrainingDummy {
         Move move;
         int windupTicks;
         TextDisplay marker;
+        /** The straw dummy drawn in the golem's place, or null for the plain golem. */
+        DummyPuppet puppet;
         String lastLabel;
         boolean healQueued;
 
