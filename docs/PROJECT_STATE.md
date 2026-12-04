@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Hilde's combat lesson, and the swing made visible** (2026-12-04 night, NOT live; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, NOT live; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -79,7 +79,23 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-04 01:54 CET)
+## Live plugin builds (sha256 prefix, 2026-12-04 12:31 CET)
+
+**Hilde's combat lesson, the swing ring, the Lull Drill's look, 2026-12-04 12:22-12:31 CET (`main` `442d4ba5`, PR #277
+with #276, sections "Hilde's combat lesson, and the swing made visible" and "Lullveins package 2"):** served pack
+sha1 `300b1a0c` (was `34c35fd0`; 12 new files: ten swing glyphs, the drill's model and sprite; 10 changed: the
+carrier fonts of the base pack and its overlays, the netherite pickaxe's item model and definition; none removed).
+Items `5d6e5072` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (was `2c0e4c4a`); Mining `82cf51bc` on mmo-t, mmo-r,
+mmo-c, mmo-m (was `9949393e`); Tutorial `47e1485c` on mmo-t and mmo-r (was `951c03c1`). Core `ccfea32f` and Quests
+`c6bd26e2` unchanged. Then the old graveyard on mmo-t's Morningbell, cell by cell over rcon: 220 set, 2 already
+there, none differing (the spot was untouched on the live isle; the world's `isle.json` does not know the graveyard,
+its marks and way come from the jar). No player online; boots clean (no stack at `de.aetherion`; the known
+Essentials line on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island line on mmo-r; on mmo-d one vanilla "POI data
+mismatch" line while Dungeons pre-built a floor world, origin not checked). Nothing tested in-game. The PC slept
+through the first try in the night; the round ran once, at noon. The round's closing ERROR/SEVERE count reads the
+whole latest.log, which also held the night's start: count per start instead. Rollback
+`staging/hildering-20261204-015759/rollback.sh` (`--all`, `--pack`, `--cells back`; scripts: branch
+`claude/hildering-deploy`, `deploy/hildering`).
 
 **One forge, Lullveins packages 1 and 2, 2026-12-04 01:54 CET (`main` `582e25a6`, PR #272 with #271, #273, #275,
 sections "One forge on the Mining Isle", "Lullveins package 1", "Lullveins package 2"):** Items `2c0e4c4a`, Quests
@@ -2558,7 +2574,7 @@ Items + Mining, compiled, German overlay check green, nothing tested in-game.
 - Not in this package: the drill's own texture. It needs a pack swap and comes with package 2 (look), which changes
   the pack anyway (lift model).
 
-## Lullveins package 2: the look (2026-12-04 night, cloud session, live since 2026-12-04 01:54 CET; the drill's look not yet)
+## Lullveins package 2: the look (2026-12-04 night, cloud session, live since 2026-12-04 01:54 CET; the drill's look since 12:31 CET)
 
 Robb after the playtest: the design "noch etwas krasser", the shafts too, a nicer lift, two lifts so two can ride, the
 run's end animated harder, the beams not visible through walls. Plan package 2 of 3. Mining only, compiled, German
@@ -2590,7 +2606,7 @@ overlay check green, looked at in the offline renderer only, nothing tested in-g
   the action bar counts the splinters; then the reward appears line by line under the title, with a chat summary.
 - **Ore** after the changes: 55,707 blocks (56,312 before), 62% in veins of four or more.
 - `LullShape.VERSION` 4: **the Lullveins world is generated anew on the host's next start.**
-- **The drill has its own look** (follow-up, branch `claude/lull-drill-look`, NOT live): a 32 px handheld sprite
+- **The drill has its own look** (follow-up, PR #276, live since 2026-12-04 12:31 CET): a 32 px handheld sprite
   (grip, copper collars, steel motor housing with a violet resonance window, the tank, a spiral bit), drawn by
   `AetherionItems/tools/gen_lull_items.py`, CustomModelData 8601 on `minecraft:netherite_pickaxe`
   (`LullItems.CMD_DRILL`; registered in `gui_icons.json`, paths in `build_served_pack.py`'s COPY). Drills forged
@@ -2598,7 +2614,7 @@ overlay check green, looked at in the offline renderer only, nothing tested in-g
   jar and a pack swap**; with the jar alone the drill shows the pack's highest pickaxe model below 8601.
 - **Open**: walk it and judge the size of the houses from the ring, the light in the galleries and the finale's timing.
 
-## Hilde's combat lesson, and the swing made visible (2026-12-04 night, cloud session, branch `claude/hilde-combat-lesson`, NOT live)
+## Hilde's combat lesson, and the swing made visible (2026-12-04 night, cloud session, live since 2026-12-04 12:31 CET)
 
 Robb after the playtest (2026-12-03): "man lernt alles im tutorial ... dann mach doch einfach das combat tutorial bei
 hilde neu bzw besser? evt erst ne art puppe. Evt kann ja auch neben ihm ne art kleiner friedhof sein ... das man
