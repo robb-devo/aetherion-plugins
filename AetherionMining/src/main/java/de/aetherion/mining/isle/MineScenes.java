@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -208,6 +209,14 @@ final class MineScenes implements Listener {
             kip.click(event.getPlayer(), clicked);
         } else {
             lamps.click(event.getPlayer(), clicked);
+        }
+    }
+
+    @EventHandler
+    public void onDismount(EntityDismountEvent event) {
+        if (event.getEntity() instanceof Player player
+                && event.getDismounted().getScoreboardTags().contains(KipLine.TAG)) {
+            kip.leftSeat(player);
         }
     }
 
