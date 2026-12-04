@@ -1,5 +1,7 @@
 package de.aetherion.hub.pad;
 
+import io.papermc.paper.entity.TeleportFlag;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Color;
@@ -13,6 +15,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -21,12 +24,14 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSprintEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 
 import net.kyori.adventure.text.Component;
@@ -44,8 +49,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Hypixel-style directional slime pads: high arc toward a target, with short
- * multi-tick horizontal boost so air-drag does not kill the jump mid-flight.
+ * Hypixel-style directional slime pads. A pad with a target carries the player there on one fixed, smooth arc: the
+ * player sits on an unseen seat that the server moves along a parabola, so nothing can be steered and everybody
+ * lands on the same spot (Robb, 2026-12-04: the old launch shot you far up, moved oddly forward and could be walked
+ * off course, e.g. onto the hill above the mine instead of down at it). A pad without a target still gives a plain
+ * push.
  */
 public final class IslandLaunchPads implements Listener {
 
@@ -69,6 +77,36 @@ public final class IslandLaunchPads implements Listener {
     private static final long LANDING_GRACE_MS = 3000L;
     private static final String PAD_LOCK_MOD = "pad_flight_lock";
 
+    private static final String SEAT_TAG = "aetherion_pad_seat";
+    /**
+     * Blocks a tick along the ground: a short hop is slow enough to be seen, a long skyway no faster than the old
+     * pads were (the client still has to load what it flies over).
+     */
+    private static final double RIDE_SLOW = 1.4;
+    private static final double RIDE_FAST = 3.2;
+    /** A way of this many ticks' worth of blocks or less flies at RIDE_SLOW..RIDE_FAST in about that many ticks. */
+    private static final double RIDE_TICKS = 95.0;
+    /** A player's feet sit this far under the seat they ride. */
+    private static final double SEAT_UP = 0.6;
+
+    /** One player on the way from a pad to its target. */
+    private static final class Ride {
+        final Pad pad;
+        final ArmorStand seat;
+        final Location end;
+        BukkitTask task;
+
+        Ride(Pad pad, ArmorStand seat, Location end) {
+            this.pad = pad;
+            this.seat = seat;
+            this.end = end;
+        }
+    }
+
+    private final Map<UUID, Ride> rides = new HashMap<>();
+    /** Per pad: how far the arc rises over the straight line, measured once against the terrain. */
+    private final Map<String, Double> rideHeight = new HashMap<>();
+
     public IslandLaunchPads(JavaPlugin plugin) {
         this.plugin = plugin;
         reload();
@@ -79,6 +117,8 @@ public final class IslandLaunchPads implements Listener {
         // Wipe old pad zones BEFORE clearing the list (orphans live in those chunks).
         clearLabels();
         pads.clear();
+        endRides();
+        rideHeight.clear();
         ConfigurationSection root = plugin.getConfig().getConfigurationSection("island-pads");
         if (root == null || !root.getBoolean("enabled", true)) {
             return;
@@ -140,6 +180,8 @@ public final class IslandLaunchPads implements Listener {
                     + (pad.requireStamped() ? " [locked]" : ""));
         }
         plugin.getLogger().info("Island launch pads loaded: " + pads.size());
+        // the arcs are measured against the terrain once the worlds stand, not while the first player waits on a pad
+        Bukkit.getScheduler().runTaskLater(plugin, this::measureRides, 100L);
     }
 
     public int padCount() {
@@ -447,7 +489,7 @@ public final class IslandLaunchPads implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (player.isSneaking() || player.isGliding()) {
+        if (player.isSneaking() || player.isGliding() || rides.containsKey(player.getUniqueId())) {
             return;
         }
         if (player.getGameMode() == GameMode.SPECTATOR) {
@@ -617,6 +659,21 @@ public final class IslandLaunchPads implements Listener {
     }
 
     private void launch(Player player, Pad pad, Location from) {
+        if (pad.targetX == null || pad.targetY == null || pad.targetZ == null) {
+            fling(player, pad, from);
+            return;
+        }
+        // a tick later: the seat is not taken in the middle of the move that reached the pad
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && !player.isDead() && !rides.containsKey(player.getUniqueId())
+                    && !ride(player, pad)) {
+                fling(player, pad, from);
+            }
+        });
+    }
+
+    /** The plain push: for a pad without a target, or when the seat could not be taken. */
+    private void fling(Player player, Pad pad, Location from) {
         Vector impulse = computeImpulse(from, pad);
         player.setFallDistance(0f);
         beginFlightLock(player);
@@ -689,6 +746,251 @@ public final class IslandLaunchPads implements Listener {
                 player.setVelocity(new Vector(hx, y, hz));
             }
         }.runTaskTimer(plugin, 1L, 1L);
+    }
+
+    // ------------------------------------------------------------------ the ride: one fixed arc to the target
+
+    private static Location targetOf(World world, Pad pad) {
+        return new Location(world, pad.targetX, pad.targetY, pad.targetZ);
+    }
+
+    /** The middle of the pad's top: where its arc is measured from. */
+    private static Location topOf(World world, Pad pad) {
+        return new Location(world, (pad.minX + pad.maxX) / 2.0 + 0.5, Math.max(pad.minY, pad.maxY) + 1.0,
+                (pad.minZ + pad.maxZ) / 2.0 + 0.5);
+    }
+
+    /** The point {@code u} (0..1) of the way: straight over the ground, a parabola {@code height} over the line. */
+    private static Location arc(Location from, Location to, double height, double u) {
+        return new Location(from.getWorld(),
+                from.getX() + (to.getX() - from.getX()) * u,
+                from.getY() + (to.getY() - from.getY()) * u + 4.0 * height * u * (1.0 - u),
+                from.getZ() + (to.getZ() - from.getZ()) * u);
+    }
+
+    private static double ground(Location a, Location b) {
+        return Math.hypot(b.getX() - a.getX(), b.getZ() - a.getZ());
+    }
+
+    /** True when a player fits through at {@code at} (feet): the cells round the feet and the head are passable. */
+    private static boolean fits(Location at) {
+        World world = at.getWorld();
+        for (double dy : new double[] {0.2, 1.5}) {
+            for (double[] d : new double[][] {{0, 0}, {0.45, 0}, {-0.45, 0}, {0, 0.45}, {0, -0.45}}) {
+                Block block = world.getBlockAt((int) Math.floor(at.getX() + d[0]), (int) Math.floor(at.getY() + dy),
+                        (int) Math.floor(at.getZ() + d[1]));
+                if (!block.isPassable()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** How many sample points of this arc sit in something solid (take-off and landing left out). */
+    private static int blocked(Location from, Location to, double height) {
+        double way = ground(from, to);
+        int steps = Math.max(8, (int) Math.ceil(way / 0.7));
+        int hits = 0;
+        for (int i = 1; i < steps; i++) {
+            double u = i / (double) steps;
+            if (u * way < 2.5 || (1.0 - u) * way < 2.0) {
+                continue;
+            }
+            if (!fits(arc(from, to, height, u))) {
+                hits++;
+            }
+        }
+        return hits;
+    }
+
+    /**
+     * The lowest arc that clears the terrain between the pad and its target: a gentle one first, steeper while
+     * something stands in the way. With nothing clear, the one that touches least.
+     */
+    private double measure(Pad pad, World world) {
+        Location from = topOf(world, pad);
+        Location to = targetOf(world, pad);
+        double base = Math.max(6.0, Math.min(30.0, ground(from, to) * 0.16));
+        double best = base;
+        int least = Integer.MAX_VALUE;
+        for (double h = base; h <= base + 96.0; h += 6.0) {
+            int hits = blocked(from, to, h);
+            if (hits == 0) {
+                return h;
+            }
+            if (hits < least) {
+                least = hits;
+                best = h;
+            }
+        }
+        plugin.getLogger().warning("pad " + pad.id() + ": no arc clears the terrain, the best one touches it at "
+                + least + " points");
+        return best;
+    }
+
+    private void measureRides() {
+        for (Pad pad : pads) {
+            if (pad.targetX == null || pad.targetY == null || pad.targetZ == null || rideHeight.containsKey(pad.id())) {
+                continue;
+            }
+            World world = Bukkit.getWorld(pad.world());
+            if (world != null) {
+                double h = measure(pad, world);
+                rideHeight.put(pad.id(), h);
+                plugin.getLogger().info("  pad " + pad.id() + ": arc " + Math.round(h) + " blocks over the line, "
+                        + Math.round(ground(topOf(world, pad), targetOf(world, pad))) + " blocks along the ground");
+            }
+        }
+    }
+
+    private static Location seatAt(Location feet, float yaw) {
+        return new Location(feet.getWorld(), feet.getX(), feet.getY() + SEAT_UP, feet.getZ(), yaw, 0f);
+    }
+
+    /** Seats the player and carries them to the pad's target. False when the seat could not be taken. */
+    private boolean ride(Player player, Pad pad) {
+        if (player.isInsideVehicle() || player.getGameMode() == GameMode.SPECTATOR) {
+            return false;
+        }
+        World world = player.getWorld();
+        Location from = player.getLocation();
+        Location to = targetOf(world, pad);
+        double way = ground(from, to);
+        if (way < 1.0) {
+            return false;
+        }
+        float yaw = (float) Math.toDegrees(Math.atan2(-(to.getX() - from.getX()), to.getZ() - from.getZ()));
+        to.setYaw(yaw);
+        Double known = rideHeight.get(pad.id());
+        if (known == null) {
+            known = measure(pad, world);
+            rideHeight.put(pad.id(), known);
+        }
+        double height = known;
+        double speed = Math.max(RIDE_SLOW, Math.min(RIDE_FAST, way / RIDE_TICKS));
+        int ticks = Math.max(12, (int) Math.round(way / speed));
+
+        player.setSprinting(false);
+        player.setFallDistance(0f);
+        player.setVelocity(new Vector(0, 0, 0));
+        player.setRotation(yaw, 0f);
+        ArmorStand seat = world.spawn(seatAt(from, yaw), ArmorStand.class, s -> {
+            s.setPersistent(false);
+            s.addScoreboardTag(SEAT_TAG);
+            s.setInvisible(true);
+            s.setMarker(true);
+            s.setSmall(true);
+            s.setGravity(false);
+            s.setInvulnerable(true);
+            s.setSilent(true);
+        });
+        if (!seat.addPassenger(player)) {
+            seat.remove();
+            return false;
+        }
+        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_SLIME_JUMP_SMALL, 1f, 0.55f);
+        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 0.45f, 1.15f);
+        grantNoFall(player, (ticks + 100L) * 50L);
+
+        Ride ride = new Ride(pad, seat, to);
+        rides.put(player.getUniqueId(), ride);
+        // the client's own "press sneak to dismount" line would be wrong here: where the ride goes takes its place
+        String goal = de.aetherion.hub.origin.OriginPads.destination(pad.id());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline() && rides.get(player.getUniqueId()) == ride) {
+                de.aetherion.core.api.ActionBarLane.show(player,
+                        Component.text("⇗ " + goal, NamedTextColor.AQUA));
+            }
+        }, 2L);
+        ride.task = new BukkitRunnable() {
+            int tick = 0;
+
+            @Override
+            public void run() {
+                if (!player.isOnline() || player.isDead() || !seat.isValid() || !seat.equals(player.getVehicle())) {
+                    endRide(player, false);
+                    return;
+                }
+                tick++;
+                if (tick >= ticks) {
+                    endRide(player, true);
+                    return;
+                }
+                player.setFallDistance(0f);
+                seat.teleport(seatAt(arc(from, to, height, tick / (double) ticks), yaw),
+                        TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
+        return true;
+    }
+
+    /** The ride is over: at the target ({@code landed}) the player is set down on it, otherwise just let go. */
+    private void endRide(Player player, boolean landed) {
+        Ride ride = rides.remove(player.getUniqueId());
+        if (ride == null) {
+            return;
+        }
+        if (ride.task != null) {
+            ride.task.cancel();
+        }
+        boolean here = player.isOnline() && !player.isDead();
+        if (here && ride.seat.equals(player.getVehicle())) {
+            player.leaveVehicle();
+        }
+        ride.seat.remove();
+        if (!here) {
+            return;
+        }
+        player.setFallDistance(0f);
+        if (!landed) {
+            grantNoFall(player, 8000L);
+            return;
+        }
+        Location down = ride.end.clone();
+        down.setYaw(player.getLocation().getYaw());
+        down.setPitch(player.getLocation().getPitch());
+        player.teleport(down);
+        player.setVelocity(new Vector(0, 0, 0));
+        grantNoFall(player, LANDING_GRACE_MS);
+        de.aetherion.hub.origin.OriginHooks.padLanded(player, ride.pad.id());
+    }
+
+    private void endRides() {
+        for (UUID id : new ArrayList<>(rides.keySet())) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null) {
+                endRide(player, false);
+            } else {
+                Ride ride = rides.remove(id);
+                if (ride != null) {
+                    if (ride.task != null) {
+                        ride.task.cancel();
+                    }
+                    ride.seat.remove();
+                }
+            }
+        }
+    }
+
+    /** Nobody climbs out halfway: sneaking does nothing until the seat sets the player down. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDismount(EntityDismountEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.isDead()) {
+            return;
+        }
+        Ride ride = rides.get(player.getUniqueId());
+        if (ride != null && ride.seat.equals(event.getDismounted())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Something else moves the player (a command, a portal): the seat lets go first. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onTeleport(org.bukkit.event.player.PlayerTeleportEvent event) {
+        if (rides.containsKey(event.getPlayer().getUniqueId())) {
+            endRide(event.getPlayer(), false);
+        }
     }
 
     private void beginFlightLock(Player player) {
@@ -841,6 +1143,13 @@ public final class IslandLaunchPads implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
+        Ride ride = rides.remove(id);
+        if (ride != null) {
+            if (ride.task != null) {
+                ride.task.cancel();
+            }
+            ride.seat.remove();
+        }
         endFlightLock(player);
         noFallUntil.remove(id);
         cooldownUntil.remove(id);

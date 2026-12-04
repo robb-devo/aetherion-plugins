@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Temper's horseshoes have their own look** (2026-12-04, NOT live, needs a pack swap; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, NOT live; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Jump pads: one fixed arc** (2026-12-04, NOT live; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -79,7 +79,17 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-04 14:59 CET)
+## Live plugin builds (sha256 prefix, 2026-12-04 15:37 CET)
+
+**Kip's ride and the horseshoes' look, 2026-12-04 15:28-15:37 CET (round `ridehoof`, `main` `79b909a9`, PR #288 and
+#289, sections "Kip's ore line is a ride" and "Temper's horseshoes have their own look"):** served pack sha1
+`659b7fd6` (was `300b1a0c`; 4 new files: the horseshoes' model and sprite, the item model and item definition of
+`minecraft:iron_nugget`; none changed, none removed). Quests `491a0a1d` (was `308e95ef`) on mmo-t, mmo-r, mmo-i,
+mmo-d, mmo-c, mmo-m; Mining `ab9e5a39` (was `5862d7a0`) on mmo-t, mmo-r, mmo-c, mmo-m. Items `50b9594f` and Core
+`ccfea32f` unchanged. No world, no YAML by hand. No player online, no stack line at `de.aetherion`, only the known
+Essentials version line on mmo-r, mmo-d and mmo-c. On mmo-r the forge house kept its 108 block displays and the
+shaft its 53 parts. Not tested in-game. Rollback: `rollback.sh --all` in the staging folder
+`ridehoof-20261204-1517` (backup of the same name; `--pack` puts the old pack back).
 
 **Small points of the playtest plan, 2026-12-04 14:50-14:59 CET (round `smallpoints`, `main` `2c96a868`, PR #285 and
 #286, sections "Recipe Book: all armour under Armor" and "Three more hands at work on the Mining Isle"):** Items
@@ -2810,7 +2820,7 @@ same day, so those places are not empty.
 - **Live** (round `smallpoints`, 2026-12-04 14:50 to 14:59 CET): Mining `5862d7a0` on mmo-t, mmo-r, mmo-c and mmo-m.
   Before the round the three spots were probed on mmo-r: ground solid, body space free (a plant at Hanne's feet).
 
-## Kip's ore line is a ride (2026-12-04 afternoon, cloud session, branch `claude/kip-ride`, NOT live)
+## Kip's ore line is a ride (2026-12-04 afternoon, cloud session, live since 15:37 CET)
 
 A small point of the playtest plan ("Kips Lorenstrecke als Fahrt, die man selbst nehmen kann"). Mining only
 (`isle/KipLine`, a dismount listener in `MineScenes`), compiled, nothing tested in-game. No pack change, no config
@@ -2828,10 +2838,10 @@ key, no block touched.
 - **Climbing out**: sneak anywhere on the way; Grumble goes home empty. The same when the rider logs off or is
   taken away. One rider at a time.
 - **Finding it**: every second click on Grumble while she cannot be boarded, and one of Kip's own lines, say how.
-- **Open**: seen in-game by nobody (how the player sits in the box, the hop at both ends, the lever from the seat);
-  needs a Mining deploy on mmo-t, mmo-r, mmo-c and mmo-m.
+- **Open**: seen in-game by nobody (how the player sits in the box, the hop at both ends, the lever from the seat).
+- **Live** (round `ridehoof`, 2026-12-04 15:28 to 15:37 CET): Mining `ab9e5a39` on mmo-t, mmo-r, mmo-c and mmo-m.
 
-## Temper's horseshoes have their own look (2026-12-04 afternoon, cloud session, branch `claude/horseshoe-look`, NOT live)
+## Temper's horseshoes have their own look (2026-12-04 afternoon, cloud session, live since 15:37 CET)
 
 A small point of the playtest plan (the horseshoe scene: until now the Iron Horseshoes were an iron nugget with a
 name). Pack + Quests, compiled, nothing tested in-game.
@@ -2843,4 +2853,33 @@ name). Pack + Quests, compiled, nothing tested in-game.
 - **The item**: `MountChain#horseshoes` sets the code (`CMD_SHOES`), so the shoe on Temper's anvil, in the bag and
   at the stable shows the sprite. Horseshoes forged before stay a nugget and still count (the stable checks the
   item's mark, not its look). Without the pack the item is an iron nugget as before.
-- **Open**: seen in-game by nobody; needs a pack swap and a Quests deploy on the six MMO backends.
+- **Open**: seen in-game by nobody.
+- **Live** (round `ridehoof`, 2026-12-04 15:28 to 15:37 CET): served pack `659b7fd6`, Quests `491a0a1d` on the six MMO
+  backends.
+
+## Jump pads: one fixed arc (2026-12-04 afternoon, cloud session, branch `claude/smooth-jump-pads`, NOT live)
+
+Robb after the playtest (2026-12-04 15:27 CET): the pads should work like Hypixel's, step on and be sent to the next
+island in one smooth arc. Ours shot the player far up, moved oddly forward and could be steered the whole way, so
+coming back from the Mining Isle one could walk onto the hill above the mine instead of landing down at it.
+AetherionHub only (`pad/IslandLaunchPads`), compiled, nothing tested in-game. No config key changes.
+
+- **The ride**: a pad with a `target` seats the player on an unseen marker stand (tag `aetherion_pad_seat`, never
+  saved) and the server moves that seat along a parabola from where the player stood to the target, one step a
+  tick. Nothing can be steered, sneaking does not climb out, and at the end the player is set down exactly on the
+  target, looking the way they looked. The player is turned to face the target at take-off.
+- **The arc**: straight over the ground, `4 * h * u * (1 - u)` over the line between pad and target. `h` starts
+  gentle (16 % of the way, between 6 and 30 blocks) and is measured once per pad against the terrain five seconds
+  after the plugin starts (or at the first launch): while a sample of the way sits in something solid, the arc gets
+  6 blocks steeper, up to 96 more; the log names each pad's arc, and warns when none clears.
+- **The speed**: 1.4 to 3.2 blocks a tick along the ground, about 95 ticks for a way between 133 and 304 blocks
+  (Origin to the Mining Isle, 180 blocks: under five seconds); longer ways take longer at 3.2.
+- **What the old keys do now**: `arc-height`, `boost-ticks`, `horiz-speed` and `velocity` only shape the plain push
+  that is left for a pad without a target, or when the seat cannot be taken. Live configs need no patch.
+- **Kept**: the stamp lock, the cooldown, "step off the landing pad first", no pad for riders, no fall damage
+  after landing, Origin's skyway card and discovery.
+- **Not changed**: Origin's scripted flights (`origin/OriginFlight`: the two long skyways and the glide rings) still
+  push the player with a velocity every tick. If they feel as rough, they can ride the same seat.
+- **Open**: seen in-game by nobody (how it looks to others that the rider sits, the arcs the terrain check picks,
+  GrimAC on mmo-r with a seated flight); needs a Hub deploy on mmo-r only (the hub runs its own Hub build with the
+  island pads off).
