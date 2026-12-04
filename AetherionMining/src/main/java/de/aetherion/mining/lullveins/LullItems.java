@@ -120,6 +120,20 @@ final class LullItems {
 
     static final String[] ROMAN = {"0", "I", "II", "III", "IV", "V"};
 
+    /**
+     * The drill's own look: CustomModelData on minecraft:netherite_pickaxe, drawn by
+     * AetherionItems/tools/gen_lull_items.py. Without the pack it stays a netherite pickaxe.
+     */
+    static final int CMD_DRILL = 8601;
+
+    /** Gives a menu icon (or the drill itself) the drill's look. */
+    static ItemStack drillLook(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        meta.setCustomModelData(CMD_DRILL);
+        item.setItemMeta(meta);
+        return item;
+    }
+
     private final NamespacedKey kind;
     private final NamespacedKey head;
     private final NamespacedKey motor;
@@ -159,8 +173,11 @@ final class LullItems {
         if (k == null) {
             return null;
         }
-        String has = item.getItemMeta().getPersistentDataContainer().get(lang, PersistentDataType.STRING);
-        if (written(de).equals(has)) {
+        ItemMeta carried = item.getItemMeta();
+        String has = carried.getPersistentDataContainer().get(lang, PersistentDataType.STRING);
+        // a drill forged before it had its own look is redrawn too
+        boolean plain = k.equals("drill") && !(carried.hasCustomModelData() && carried.getCustomModelData() == CMD_DRILL);
+        if (written(de).equals(has) && !plain) {
             return null;
         }
         if (k.equals("splinter")) {
@@ -345,6 +362,7 @@ final class LullItems {
         lines.add(de ? "§8Resonanz lädt nur in Lullveins." : "§8Resonance only charges in Lullveins.");
         lines.add(de ? "§8Ausbauen: Meister Gorm, mit Lullsplittern." : "§8Upgrade: Master Gorm, with Lull Splinters.");
         meta.lore(lore(lines));
+        meta.setCustomModelData(CMD_DRILL);
         meta.getPersistentDataContainer().set(lang, PersistentDataType.STRING, written(de));
         item.setItemMeta(meta);
     }

@@ -80,6 +80,10 @@ COPY = (
     # WorldDecor shows from a world's decor.json (Morningbell first); their codes on minecraft:turtle_scute.
     'assets/aetherion/models/item/world',
     'assets/aetherion/textures/item/world',
+    # Lullveins items with their own look (gen_lull_items.py): the Lull Drill, a flat handheld sprite; its code on
+    # minecraft:netherite_pickaxe comes from gui_icons.json.
+    'assets/aetherion/models/item/lull',
+    'assets/aetherion/textures/item/lull',
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',
