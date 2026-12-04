@@ -86,7 +86,7 @@ public class LoadoutListener implements Listener {
     };
     private static final String[] PIECE_EN = {"Helmet", "Chestplate", "Leggings", "Boots"};
     private static final String[] PIECE_DE = {"Helm", "Brustplatte", "Hose", "Stiefel"};
-    private static final int MODEL = 2;
+    private static final int MODEL = 3;
 
     private final LoadoutManager store;
     /** The set the player last put something into: where a shift-clicked piece goes first. */
@@ -492,40 +492,105 @@ public class LoadoutListener implements Listener {
     // ------------------------------------------------------------------ the old model, once
 
     /**
-     * Moves an old file over: the old loadouts stored the worn set as a copy as well. When that copy matches what is
-     * worn, the copy goes (the worn pieces are the real ones); when it does not, nothing counts as worn and the
-     * stored set stays as it is.
+     * Moves an old file over: the old loadouts stored the worn set as a copy as well. Whatever is worn is the real set,
+     * so the copy goes whenever anything is worn (2026-12-04 check: comparing the copy item for item failed as soon as
+     * the worn pieces' lore had been refreshed on join, and the copy stayed beside the worn set: two sets). With
+     * nothing worn, nothing counts as worn and the stored set stays.
+     * <p>
+     * Files already moved over by the first build (model 2) are repaired once (model 3): with no set worn, a set whose
+     * pieces carry the same item ids as the worn armour, slot for slot, with at least one of them unrefreshed (lore not
+     * the same), is that left-over copy: it is emptied and counts as worn again.
+     * <p>
+     * And every join: pieces lying in the worn set's slots (a death off keep-inventory and a restart before the
+     * respawn) go back on the body, or into the pockets where the body already wears that slot.
      */
     private void migrate(Player player) {
         if (player == null || migrated.contains(player.getUniqueId())) {
             return;
         }
         migrated.add(player.getUniqueId());
-        if (store.getModel(player) >= MODEL) {
-            return;
-        }
-        int active = store.getActiveLoadout(player);
-        if (active >= 1 && active <= SETS) {
-            ItemStack[] stored = store.getLoadout(player, 1, active);
+        int model = store.getModel(player);
+        if (model < 2) {
+            int active = store.getActiveLoadout(player);
+            if (active >= 1 && active <= SETS) {
+                if (hasAny(bodyInLoadoutOrder(player))) {
+                    store.saveLoadout(player, 1, active, new ItemStack[4]);
+                } else {
+                    store.setActiveLoadout(player, 0);
+                }
+            }
+        } else if (model == 2 && active(player) == 0) {
             ItemStack[] body = bodyInLoadoutOrder(player);
-            if (hasAny(body) && sameSet(stored, body)) {
-                store.saveLoadout(player, 1, active, new ItemStack[4]);
-            } else {
-                store.setActiveLoadout(player, 0);
+            if (hasAny(body)) {
+                for (int set = 1; set <= SETS; set++) {
+                    ItemStack[] stored = store.getLoadout(player, 1, set);
+                    if (staleCopyOf(stored, body)) {
+                        store.saveLoadout(player, 1, set, new ItemStack[4]);
+                        store.setActiveLoadout(player, set);
+                        AetherionItems.getInstance().getLogger().info("Wardrobe: " + player.getName()
+                                + "'s set " + set + " was a left-over copy of the worn armour; emptied, worn again.");
+                        break;
+                    }
+                }
             }
         }
-        store.setModel(player, MODEL);
+        if (model < MODEL) {
+            store.setModel(player, MODEL);
+        }
+        rewearStranded(player);
     }
 
-    private static boolean sameSet(ItemStack[] a, ItemStack[] b) {
+    /** Same item id in every slot, nothing more or less, and not the very same item in at least one slot. */
+    private static boolean staleCopyOf(ItemStack[] stored, ItemStack[] body) {
+        de.aetherion.items.manager.ItemManager items = AetherionItems.getInstance() == null ? null
+                : AetherionItems.getInstance().getItemManager();
+        if (items == null || !hasAny(stored)) {
+            return false;
+        }
+        boolean stale = false;
         for (int i = 0; i < 4; i++) {
-            boolean pa = present(a[i]);
-            boolean pb = present(b[i]);
-            if (pa != pb || (pa && !(a[i].isSimilar(b[i]) && a[i].getAmount() == b[i].getAmount()))) {
+            boolean ps = present(stored[i]);
+            boolean pb = present(body[i]);
+            if (ps != pb) {
                 return false;
             }
+            if (!ps) {
+                continue;
+            }
+            String a = items.getItemId(stored[i]);
+            String b = items.getItemId(body[i]);
+            if (a == null || !a.equals(b) || stored[i].getType() != body[i].getType()) {
+                return false;
+            }
+            if (!stored[i].isSimilar(body[i])) {
+                stale = true;
+            }
         }
-        return true;
+        return stale;
+    }
+
+    private void rewearStranded(Player player) {
+        int active = active(player);
+        if (active == 0) {
+            return;
+        }
+        ItemStack[] stored = store.getLoadout(player, 1, active);
+        if (!hasAny(stored)) {
+            return;
+        }
+        ItemStack[] body = bodyInLoadoutOrder(player);
+        for (int i = 0; i < 4; i++) {
+            if (!present(stored[i])) {
+                continue;
+            }
+            if (present(body[i])) {
+                give(player, stored[i]);
+            } else {
+                body[i] = stored[i];
+            }
+        }
+        store.saveLoadout(player, 1, active, new ItemStack[4]);
+        setBody(player, body);
     }
 
     // ------------------------------------------------------------------ lifecycle
