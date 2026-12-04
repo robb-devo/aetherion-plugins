@@ -111,6 +111,19 @@ public interface MiningAccess {
     default void onForgeStart(Player player, int tier, Location anvil) {
     }
 
+    /** How many of Otto's contracts this player could hand in right now (0 without an isle). */
+    default int contractsReady(Player player) {
+        return 0;
+    }
+
+    /**
+     * Brann speaks a line of the blueprint rite: in his bubble when the player stands near, else over the hotbar
+     * (chat only for classic chat). False = no Mining Isle here, the caller says it itself.
+     */
+    default boolean forgeSay(Player player, String line) {
+        return false;
+    }
+
     /** Items blueprint forge ritual finished (Forge Reputation, props, isle shout for Tier IV). */
     default void onForged(Player player, int tier, Location anvil) {
     }

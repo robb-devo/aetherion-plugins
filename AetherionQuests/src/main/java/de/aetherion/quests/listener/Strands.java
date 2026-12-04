@@ -512,6 +512,15 @@ public final class Strands {
         }
     }
 
+    private static int contractsReady(Player player) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining == null ? 0 : mining.contractsReady(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return 0;
+        }
+    }
+
     private static boolean knowsMineIsle(Player player) {
         try {
             de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
@@ -713,6 +722,16 @@ public final class Strands {
                     yield view(stage, OTTO, LangPack.ui(player, "strand.label.m3_otto", "Otto Brassbuckle · Contract Office"),
                             LangPack.ui(player, "strand.status.m3_otto",
                                     "Next: Otto Brassbuckle at the Contract Office. Talk to him: his contracts pay your way to the Diamond Mining Pickaxe."),
+                            goal, LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
+                }
+                int ready = onIsle ? contractsReady(player) : 0;
+                if (ready > 0) {
+                    // Robb 2026-12-04: after Otto, the card shows his contracts when there is one to hand in
+                    yield view(stage, OTTO, LangPack.ui(player, ready == 1 ? "strand.label.m3_ready_one" : "strand.label.m3_ready",
+                                    ready == 1 ? "Otto · a contract ready to hand in" : "Otto · {n} contracts ready to hand in")
+                                    .replace("{n}", Integer.toString(ready)),
+                            LangPack.ui(player, "strand.status.m3_ready",
+                                    "Next: hand Otto what his contracts ask for at the Contract Office; the coins go towards the Diamond Mining Pickaxe."),
                             goal, LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
                 }
                 String status = LangPack.ui(player, "strand.status.m3b",

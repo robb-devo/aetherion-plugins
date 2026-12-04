@@ -592,6 +592,16 @@ public final class MineIsle implements Listener, StatProvider {
         return events;
     }
 
+    /** Otto's contracts this player could hand in now. */
+    public int contractsReady(Player player) {
+        return contracts().readyCount(player);
+    }
+
+    /** Brann says a line of Items' blueprint rite (his bubble, else over the hotbar). */
+    public void forgeSay(Player player, String line) {
+        cast().say(player, MineRole.FORGEMASTER, line);
+    }
+
     MineCast cast() {
         return cast;
     }

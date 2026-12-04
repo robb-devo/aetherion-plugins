@@ -114,6 +114,22 @@ public final class MiningAccessImpl implements MiningAccess {
     }
 
     @Override
+    public int contractsReady(Player player) {
+        MineIsle isle = isle();
+        return isle == null || player == null ? 0 : isle.contractsReady(player);
+    }
+
+    @Override
+    public boolean forgeSay(Player player, String line) {
+        MineIsle isle = isle();
+        if (isle == null || player == null || line == null) {
+            return false;
+        }
+        isle.forgeSay(player, line);
+        return true;
+    }
+
+    @Override
     public double oreFortuneBonus(Player player, Material ore, Location at) {
         MineIsle isle = isle();
         return isle == null ? 0.0d : isle.oreFortune(player, ore, at);

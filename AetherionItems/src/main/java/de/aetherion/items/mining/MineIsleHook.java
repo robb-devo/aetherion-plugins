@@ -116,6 +116,20 @@ public final class MineIsleHook {
     }
 
     /** Blueprint forge ritual started at the Forgehand (Mining lights its forge props). */
+    /** Brann says a rite line through the isle cast; false = no isle here (say it yourself). */
+    public static boolean forgeSay(Player player, String line) {
+        MiningAccess mining = mining();
+        if (mining == null || player == null) {
+            return false;
+        }
+        try {
+            return mining.forgeSay(player, line);
+        } catch (LinkageError error) {
+            off(error);
+            return false;
+        }
+    }
+
     public static void forgeStart(Player player, int tier, Location anvil) {
         MiningAccess mining = mining();
         if (mining == null || player == null) {
