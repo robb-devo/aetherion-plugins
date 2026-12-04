@@ -86,6 +86,9 @@ public final class IslandLaunchPads implements Listener {
     private static final double RIDE_FAST = 3.2;
     /** A way of this many ticks' worth of blocks or less flies at RIDE_SLOW..RIDE_FAST in about that many ticks. */
     private static final double RIDE_TICKS = 95.0;
+    /** The flattest arc a pad may fly, and the step between the arcs it tries against the terrain. */
+    private static final double ARC_LOWEST = 6.0;
+    private static final double ARC_STEP = 3.0;
     /** A player's feet sit this far under the seat they ride. */
     private static final double SEAT_UP = 0.6;
 
@@ -805,16 +808,21 @@ public final class IslandLaunchPads implements Listener {
     }
 
     /**
-     * The lowest arc that clears the terrain between the pad and its target: a gentle one first, steeper while
-     * something stands in the way. With nothing clear, the one that touches least.
+     * The arc that clears the terrain between the pad and its target: the gentle one first, then the nearest ones
+     * under and over it, a flatter one before a taller one. A landing under an arch or a rim of trees on the way is
+     * flown under rather than over, so no pad shoots its rider high. With nothing clear, the one that touches least.
      */
     private double measure(Pad pad, World world) {
         Location from = topOf(world, pad);
         Location to = targetOf(world, pad);
-        double base = Math.max(6.0, Math.min(30.0, ground(from, to) * 0.16));
-        double best = base;
+        double gentle = Math.max(ARC_LOWEST, Math.min(30.0, ground(from, to) * 0.16));
+        double best = gentle;
         int least = Integer.MAX_VALUE;
-        for (double h = base; h <= base + 96.0; h += 6.0) {
+        for (int i = 0; i <= 64; i++) {
+            double h = gentle + (i % 2 == 1 ? -ARC_STEP : ARC_STEP) * ((i + 1) / 2);
+            if (h < ARC_LOWEST) {
+                continue;
+            }
             int hits = blocked(from, to, h);
             if (hits == 0) {
                 return h;
