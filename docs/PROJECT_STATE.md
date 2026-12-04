@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, NOT live; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Three more hands at work on the Mining Isle** (2026-12-04, NOT live; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, NOT live; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -2767,3 +2767,30 @@ pages shorter). Items only, compiled, nothing tested in-game.
   iron nugget with a name; their own texture needs a pack swap and is not in this branch.
 - **Open**: seen in-game by nobody; whether "Everyday" should come first (it holds the Simple set a newcomer makes
   first); needs an Items and Quests deploy on the six MMO backends.
+
+## Three more hands at work on the Mining Isle (2026-12-04 afternoon, cloud session, branch `claude/isle-hands`, NOT live)
+
+A small point of the playtest plan (Robb, 2026-12-03: more working NPCs on the isle, in the style of the crew and
+the cart driver). Mining only, compiled, nothing tested in-game. They stand at the three things that went live the
+same day, so those places are not empty.
+
+- **`MineCrew`** got three members and three ways of working (`Style.PUMP`, `GREASE`, `WASH`; a `reach` is an arm
+  swing with the work's sound, no rock face needed). Like Bors, Edda and Jory they work only while somebody is
+  within 40 blocks, greet within 5 blocks (4 min cooldown) and give a tip on right-click, English and German.
+  - **Pip**, Brann's bellows boy, in the forge house (`mine-scenes.crew.pip: "51.5 90 496.9 90"`, facing the bellows):
+    a pull every second, a breather after eight. Empty hands (`Member.bare`). Tips: blueprint tools and Upgrade
+    Stones at the anvil, the five Marks, Brann's wares page.
+  - **Marta**, who keeps the chain of Kalle's shaft, east of the headframe on Lantern Row's square
+    (`marta: "21.6 90 590.5 90"`): two strokes with the brush, a tug at the chain. Tips: the shaft leads to the
+    Lullveins, stand in the cage and hold still, Kalle decides who rides (true while the sphere is closed and
+    after), where you step out coming back up.
+  - **Hanne**, who washes ore at the basin east of the square (`hanne: "27.5 90 585.5 -90"`, on the ground at the
+    west rim, facing the water; the rim there is stone bricks with a slab on top, so her pan sits on the coping):
+    three swirls of the pan, now and then a glint. Tips: deeper is better, Ilse buys crystals, Otto's contracts, no diamonds on
+    the isle and emerald deepest.
+- **Skins**: `mine_pip`, `mine_marta` (slim), `mine_hanne` (slim), painted by `docs/npc/skins/paint_skins.py
+  --modules` (the other skins come out byte for byte as before), signed on first start like the rest.
+- **Moving them**: `/mineisle dev scene:<pip|marta|hanne>:here` (the command now takes every crew id from
+  `MineCrew.ALL`).
+- **Open**: the three spots come from the schematic's survey and the forge house's plan, nobody has stood there
+  in-game; Pip's pulls are not tied to the bellows' own breathing; needs a Mining deploy.
