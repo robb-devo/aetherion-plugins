@@ -270,6 +270,34 @@ public class BetaSphereManager implements Listener {
         return sphereRegistry.get("beta");
     }
 
+    /**
+     * Robb 2026-12-04: spheres from the Aetherlex did not stack onto the ones in the bag (older stacks carry older lore
+     * or no model). Every finite sphere of this id in the player's inventory gets today's look first, so a new one
+     * stacks onto it.
+     */
+    public void freshen(org.bukkit.entity.Player player, String id) {
+        if (player == null || id == null) {
+            return;
+        }
+        ItemStack fresh = createCatchSphere(id);
+        if (fresh == null || fresh.getItemMeta() == null || fresh.getItemMeta().getPersistentDataContainer()
+                .has(BETA_SPHERE_KEY, PersistentDataType.BYTE)) {
+            return;
+        }
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        for (ItemStack item : contents) {
+            if (item == null || !id.equals(getSphereId(item)) || item.isSimilar(fresh)) {
+                continue;
+            }
+            if (item.getItemMeta() != null && item.getItemMeta().getPersistentDataContainer()
+                    .has(BETA_SPHERE_KEY, PersistentDataType.BYTE)) {
+                continue;
+            }
+            item.setItemMeta(fresh.getItemMeta());
+        }
+        player.getInventory().setStorageContents(contents);
+    }
+
     public String getSphereId(ItemStack item) {
         if (item == null || item.getType() != Material.SNOWBALL || !item.hasItemMeta()) {
             return null;
