@@ -3,8 +3,8 @@
 # out once by Items on start (only where it still stands exactly as surveyed; every block is listed in
 # plugins/AetherionItems/blueprint-forge-frame-removed.yml), and a drop hammer hangs there instead (purlin under the
 # forge house's ridge, chain, iron ram). The floating name plate over the anvil is gone (Mining).
-# With it (PR #299): the wardrobe's move-over no longer doubles a worn set (files already moved over are repaired
-# once, model 3), and the Mining Isle drops the "Tour · Next" chat line.
+# With it (PR #299): loadout files from before model 3 are wiped on join (Robb: no migration before the beta; nothing
+# can double), and the Mining Isle drops the "Tour · Next" chat line.
 #   pack:  no change this round: served.zip is the live zip itself, so the pack part reports "already this round's".
 #   jars:  Core, Items, Quests, Mining, Hub, AetherMobs, Tutorial, Farming, Fishing, Foraging, Guilds: each backend gets exactly those it
 #          already loads, each keeps its live file name. The hub is not touched (it keeps its own Core and Hub).
@@ -93,7 +93,7 @@ unzip -p "$HJ" 'de/aetherion/hub/menu/SpawnMenu.class' 2>/dev/null | grep -aq 'l
 unzip -p "$IJ" 'de/aetherion/items/blueprint/BlueprintForgeStation.class' 2>/dev/null | grep -aq 'clearOldFrame' || { echo "!! the Items jar has no frame removal"; fail=1; }
 unzip -p "$IJ" 'de/aetherion/items/blueprint/BlueprintForgeStation.class' 2>/dev/null | grep -aq 'chainAnchorY' || { echo "!! the Items jar has the old hanging anvil"; fail=1; }
 unzip -p "$MJ" 'de/aetherion/mining/isle/MineProps.class' 2>/dev/null | grep -aq 'The Eldervale Forge' && { echo "!! the Mining jar still floats the name plate over the anvil"; fail=1; }
-unzip -p "$IJ" 'de/aetherion/items/listener/LoadoutListener.class' 2>/dev/null | grep -aq 'staleCopyOf' || { echo "!! the Items jar has the wardrobe move-over that can double a set"; fail=1; }
+unzip -p "$IJ" 'de/aetherion/items/listener/LoadoutListener.class' 2>/dev/null | grep -aq 'wipePlayer' || { echo "!! the Items jar moves old loadouts over instead of wiping them"; fail=1; }
 unzip -p "$MJ" 'de/aetherion/mining/isle/MineCompass.class' 2>/dev/null | grep -aq 'Tour · ' && { echo "!! the Mining jar still sends the Tour line"; fail=1; }
 # the served pack: pack.path must be the file the proxy's url serves, and the PC built from exactly that zip
 PACK=$(pack_file); U=$(pack_url); PACK_TODO=1
@@ -290,10 +290,6 @@ case "${RESULT[mmor]:-}" in
       echo "  !! no blueprint-forge-frame-removed.yml on mmo-r: the old frame was not taken out"
     fi
     grep -h "Blueprint forge" "$RD/logs/latest.log" 2>/dev/null | tail -3 | sed 's/^/    log: /'
-    for a in $ORDER; do
-      d=$(dir_of "$a"); w=$(grep -h "Wardrobe:" "$d/logs/latest.log" 2>/dev/null | grep -c .)
-      [ "$w" = 0 ] || echo "  $a: $w wardrobe repair line(s) so far"
-    done
     if [ -f "$RD/plugins/AetherionItems/blueprint-forge-frame.txt" ]; then
       echo "  blocks round Brann's anvil now (blueprint-forge-frame.txt):"
       sed 's/^/    /' "$RD/plugins/AetherionItems/blueprint-forge-frame.txt" | head -120
