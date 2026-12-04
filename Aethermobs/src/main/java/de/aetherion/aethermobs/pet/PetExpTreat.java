@@ -26,6 +26,13 @@ public final class PetExpTreat implements Listener {
     public static final String ID_T1 = "pet_exp_treat_1";
     public static final String ID_T2 = "pet_exp_treat_2";
     public static final String ID_T3 = "pet_exp_treat_3";
+    /**
+     * 2026-12-04 (Robb: "erfinde ne art pet item, was wir aus weizen craften. pack das in die aethermobs kategorie,
+     * und man soll das einmal herstellen"): the treat a player bakes himself from four ears of wheat. Hob's lesson
+     * has it crafted once; it feeds like a small Treat I.
+     */
+    public static final String ID_BISCUIT = "pet_biscuit";
+    public static final long BISCUIT_XP = 120L;
 
     private static final NamespacedKey XP_KEY = new NamespacedKey("aethermobs", "pet_exp_amount");
 
@@ -72,6 +79,29 @@ public final class PetExpTreat implements Listener {
         return item;
     }
 
+    /** Four ears of wheat, pressed and baked: the Pet Biscuit (AetherMobs recipes). */
+    public static ItemStack biscuit() {
+        ItemStack item = new ItemStack(Material.COOKIE);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName("§aPet Biscuit");
+            meta.setLore(List.of(
+                    "§7✦ §aUNCOMMON",
+                    "",
+                    "§7Feed your active pet §f+" + BISCUIT_XP + " EXP§7.",
+                    "§8Four ears of wheat, baked hard.",
+                    "",
+                    "§eRight-click to use"
+            ));
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            meta.getPersistentDataContainer().set(ItemKeys.item(), PersistentDataType.STRING, ID_BISCUIT);
+            meta.getPersistentDataContainer().set(ItemKeys.rarity(), PersistentDataType.STRING, Rarity.UNCOMMON.name());
+            meta.getPersistentDataContainer().set(XP_KEY, PersistentDataType.LONG, BISCUIT_XP);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     public static int tierOf(ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
             return 0;
@@ -81,7 +111,7 @@ public final class PetExpTreat implements Listener {
             return 0;
         }
         return switch (id.toLowerCase()) {
-            case ID_T1 -> 1;
+            case ID_T1, ID_BISCUIT -> 1;
             case ID_T2 -> 2;
             case ID_T3 -> 3;
             default -> 0;
