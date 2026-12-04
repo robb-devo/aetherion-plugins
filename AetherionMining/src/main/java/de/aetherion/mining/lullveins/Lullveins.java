@@ -540,6 +540,14 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
 
     /** {@code exit}: where {@code /lullveins leave} brings them back to (null = where they stand now). */
     void enter(Player player, Location exit) {
+        enter(player, exit, false);
+    }
+
+    /**
+     * {@code byShaft}: they rode Kalle's chain shaft down from the isle, so they come in the way it looks: in a cage
+     * over the Kernring that glides down and lets them out in front of the lift (Robb 2026-12-04).
+     */
+    void enter(Player player, Location exit, boolean byShaft) {
         if (!running || world == null) {
             NetworkRouter router = router();
             // Only hop to another server: when main is this server, travel() would run /lullveins here again.
@@ -568,12 +576,16 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             return;
         }
         exits.put(player.getUniqueId(), exit != null ? exit.clone() : player.getLocation().clone());
-        Location to = spawnPoint(world);
+        boolean cage = byShaft && lift != null;
+        Location to = cage ? lift.arrivalStart(world) : spawnPoint(world);
         player.teleportAsync(to).thenAccept(ok -> {
             if (!ok) {
                 return;
             }
             player.setFallDistance(0f);
+            if (cage) {
+                lift.arrive(player);
+            }
             boolean de = LullText.de(player);
             player.showTitle(Title.title(LullText.c("§d§lLullveins"),
                     LullText.c(de ? "§7Himmel. Hölle. Das Herz dazwischen." : "§7Heaven. Hell. The Heart between."),

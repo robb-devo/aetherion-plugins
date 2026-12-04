@@ -28,16 +28,24 @@ import java.util.List;
 
 /**
  * Surveyor desk — blueprint collection + craft (blueprint → tool).
+ *
+ * <p>Layout (Robb 2026-12-04: "logischer aufbauen, das wirkt nich so clean"): the collection along the top, and
+ * one line that reads left to right underneath: the blueprint goes in, the stamp, the tool comes out, each with
+ * its label above it.
  */
 public final class SurveyorGui implements Listener {
 
     public static final String TITLE = "§8Surveyor Desk";
-    private static final int ANVIL_SLOT = 38;
+    private static final int CRAFT_LABEL = 20;
     private static final int CRAFT_SLOT = 29;
-    private static final int RESULT_SLOT = 31;
-    private static final int CRAFT_BUTTON = 40;
+    private static final int ARROW_IN = 30;
+    private static final int CRAFT_BUTTON = 31;
+    private static final int ARROW_OUT = 32;
+    private static final int RESULT_SLOT = 33;
+    private static final int RESULT_LABEL = 24;
     private static final int CLOSE_SLOT = 49;
-    private static final int[] COLLECTION_SLOTS = {10, 11, 12, 13, 14, 15, 16};
+    /** Six blueprints, three each side of the middle. */
+    private static final int[] COLLECTION_SLOTS = {10, 11, 12, 14, 15, 16};
 
     private final AetherionItems plugin;
 
@@ -61,21 +69,38 @@ public final class SurveyorGui implements Listener {
         Inventory inventory = Bukkit.createInventory(new Holder(), 54, TITLE);
         fill(inventory);
         drawCollection(inventory, player);
-        inventory.setItem(4, button(Material.FILLED_MAP, "§bBlueprint Collection",
-                "§7Known schematics. Locked = not found yet.",
-                "§7Ore trolls drop pages — any vein in the Shabby Mine."));
-        inventory.setItem(ANVIL_SLOT, button(Material.ANVIL, "§eCraft",
-                "§7Put a blueprint in the slot above.",
-                "§7Stamp it into the tool."));
+        inventory.setItem(4, header(player));
+        inventory.setItem(CRAFT_LABEL, button(Material.PAPER, "§e① Blueprint",
+                "§7Put a blueprint in the slot below",
+                "§7(or shift-click it from your inventory)."));
         inventory.setItem(CRAFT_SLOT, null);
+        inventory.setItem(ARROW_IN, button(Material.ARROW, "§7→"));
+        inventory.setItem(CRAFT_BUTTON, button(Material.EMERALD, "§a② Stamp",
+                "§7Stamps the blueprint into its tool.",
+                "§7The blueprint is used up."));
+        inventory.setItem(ARROW_OUT, button(Material.ARROW, "§7→"));
+        inventory.setItem(RESULT_LABEL, button(Material.PAPER, "§b③ Your tool",
+                "§7Shows here as soon as a blueprint",
+                "§7is in the slot."));
         inventory.setItem(RESULT_SLOT, button(Material.GRAY_STAINED_GLASS_PANE, "§8Result",
-                "§7Appears after a valid stamp."));
-        inventory.setItem(CRAFT_BUTTON, button(Material.EMERALD, "§aStamp Blueprint",
-                "§7Converts the blueprint into its tool.",
-                "§7Adds it to your collection."));
+                "§7Place a blueprint to preview."));
         inventory.setItem(CLOSE_SLOT, button(Material.BARRIER, "§cClose"));
         ChromePage.open(player, inventory, ChromePage.Theme.FORGE);
         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.45f, 1.35f);
+    }
+
+    private ItemStack header(Player player) {
+        BlueprintUnlockService unlocks = plugin.blueprintUnlocks();
+        int found = 0;
+        for (BlueprintKind kind : BlueprintKind.values()) {
+            if (unlocks != null && unlocks.hasCollected(player, kind.id())) {
+                found++;
+            }
+        }
+        return button(Material.FILLED_MAP, "§bBlueprint Collection §8(" + found + "/" + BlueprintKind.values().length + ")",
+                "§7The row below: every blueprint there is.",
+                "§7Grey = not found yet.",
+                "§7Ore Trolls drop the pages.");
     }
 
     private void drawCollection(Inventory inventory, Player player) {
@@ -219,7 +244,9 @@ public final class SurveyorGui implements Listener {
         ItemStack in = top.getItem(CRAFT_SLOT);
         BlueprintKind kind = kindOf(in);
         if (kind == null) {
-            player.sendMessage("§cPut a blueprint in the craft slot.");
+            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(de.aetherion.core.exile.Say.t(player,
+                    "Put a blueprint in the slot first", "Leg erst eine Blaupause in das Feld"),
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.7f);
             return;
         }
@@ -242,19 +269,16 @@ public final class SurveyorGui implements Listener {
         }
         noteQuestProgress(player);
         drawCollection(top, player);
+        top.setItem(4, header(player));
         refreshPreview(top, player);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.25f);
-        player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                "§bSurveyor §8» §f" + kind.display() + " §7stamped. Tool's yours.",
-                "§bSurveyor §8» §f" + kind.display() + " §7gestempelt. Das Werkzeug gehört dir."));
+        // one line over the hotbar instead of two in chat (no chat spam)
         String[] best = bestPlace(kind);
-        player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                "§bSurveyor §8» §7Its best place: §f" + best[0] + "§7.",
-                "§bSurveyor §8» §7Sein bester Ort: §f" + best[1] + "§7."));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                kind.display() + de.aetherion.core.exile.Say.t(player, " crafted", " hergestellt"),
+                kind.display() + de.aetherion.core.exile.Say.t(player, " stamped · best on " + best[0],
+                        " gestempelt · am besten: " + best[1]),
                 net.kyori.adventure.text.format.NamedTextColor.AQUA
-        ));
+        ), 80);
         clearSurveyorHint(player);
         if (first) {
             // the Shabby Mine's last step: the pad on Origin opens with this first tool (2026-12-03: straight away,

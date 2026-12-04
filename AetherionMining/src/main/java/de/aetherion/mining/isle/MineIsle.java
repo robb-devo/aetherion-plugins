@@ -68,6 +68,7 @@ public final class MineIsle implements Listener, StatProvider {
     private final MineDev dev;
     private final MineLesson lesson;
     private final MineScenes scenes;
+    private final SpecimenSatchel satchel;
     private boolean itemsHooked;
     /** Ore / crystal blocks a player placed: breaking them again feeds no loop (no place-break farming). */
     private final java.util.Map<UUID, java.util.Set<Long>> placedBlocks = new java.util.concurrent.ConcurrentHashMap<>();
@@ -96,6 +97,7 @@ public final class MineIsle implements Listener, StatProvider {
         this.dev = new MineDev(this);
         this.lesson = new MineLesson(this);
         this.scenes = new MineScenes(this);
+        this.satchel = new SpecimenSatchel(this);
     }
 
     /**
@@ -116,6 +118,7 @@ public final class MineIsle implements Listener, StatProvider {
         pm.registerEvents(hazards, plugin);
         pm.registerEvents(amethyst, plugin);
         pm.registerEvents(scenes, plugin);
+        pm.registerEvents(satchel, plugin);
         crystals.purgeStrays();
         forge.purgeStrays();
         nameplaces();
@@ -599,6 +602,10 @@ public final class MineIsle implements Listener, StatProvider {
 
     MineMenus menus() {
         return menus;
+    }
+
+    public SpecimenSatchel satchel() {
+        return satchel;
     }
 
     ForgeWorks forge() {

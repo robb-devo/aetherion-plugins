@@ -47,6 +47,12 @@ commands:
     aliases: [gotootto, gotobrann, gotoilse, gotonan, gotowick, gotohollis]
     permission: aetherion.mines.use
 
+  satchel:
+    description: "Your Specimen Satchel: Crystal Finds kept off the inventory"
+    usage: "/satchel"
+    aliases: [specimens]
+    permission: aetherion.mines.use
+
   lullveins:
     description: "Lullveins, the mining endgame (leave: /lullveins leave)"
     usage: "/lullveins [leave]"

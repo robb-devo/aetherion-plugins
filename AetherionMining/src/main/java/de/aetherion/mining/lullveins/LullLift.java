@@ -98,6 +98,7 @@ final class LullLift implements Listener {
         final Player player;
         final ItemDisplay seat;
         final List<Display> parts = new ArrayList<>();
+        final Stop from;
         final Stop to;
         final int lane;
         double y;
@@ -108,6 +109,7 @@ final class LullLift implements Listener {
         Ride(Player player, ItemDisplay seat, Stop from, Stop to, int lane) {
             this.player = player;
             this.seat = seat;
+            this.from = from;
             this.to = to;
             this.lane = lane;
             this.y = from.y;
@@ -151,6 +153,57 @@ final class LullLift implements Listener {
         player.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.PLAYERS, 0.7f, 0.8f);
         boolean de = LullText.de(player);
         ActionBarLane.show(player, LullText.c("§eKalle §8» §7" + (de ? kalleLineDe() : kalleLineEn())), 80);
+        lv.cast().crank(true);
+    }
+
+    /** How far over the Kernring a rider from Kalle's chain shaft on the isle starts the last stretch down. */
+    private static final double ARRIVE_DROP = 9.0;
+
+    /**
+     * Where someone who rode Kalle's chain shaft down from the isle comes in (Robb 2026-12-04: "vor dem fahrstuhl
+     * ankommen"): in a cage over the Kernring, on the freer side. {@link #arrive(Player)} takes it from there.
+     */
+    Location arrivalStart(World world) {
+        int west = 0;
+        int east = 0;
+        for (Ride ride : rides.values()) {
+            if (ride.lane == 0) {
+                west++;
+            } else {
+                east++;
+            }
+        }
+        double x = CAGE_X + (east < west ? LANE_OFF : -LANE_OFF);
+        return new Location(world, x, Stop.RING.y + ARRIVE_DROP + 0.05, CAGE_Z, 0f, 0f);
+    }
+
+    /** The last stretch of the shaft: the cage glides down to the Kernring and lets them out in front of the lift. */
+    void arrive(Player player) {
+        World world = lv.world();
+        if (world == null || player == null || riding(player) || !lv.isLull(player.getWorld())) {
+            return;
+        }
+        int lane = player.getLocation().getX() < CAGE_X ? 0 : 1;
+        double x = CAGE_X + (lane == 0 ? -LANE_OFF : LANE_OFF);
+        double feet = player.getLocation().getY();
+        Location at = new Location(world, x, feet + SEAT_UP, CAGE_Z, 0f, 0f);
+        ItemDisplay seat = world.spawn(at, ItemDisplay.class, d -> {
+            d.setPersistent(false);
+            d.addScoreboardTag(Lullveins.PROP_TAG);
+            d.setTeleportDuration(2);
+            d.setViewRange(4.0f);
+        });
+        Ride ride = new Ride(player, seat, Stop.RING, Stop.RING, lane);
+        ride.y = feet;
+        // no brake jolt: they come in moving
+        ride.age = 12;
+        cage(ride, world, at);
+        player.setFallDistance(0f);
+        // the dark of the shaft above lifts as the cage comes into the light of the ring
+        player.removePotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS);
+        seat.addPassenger(player);
+        rides.put(player.getUniqueId(), ride);
+        player.playSound(at, Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.8f, 0.6f);
         lv.cast().crank(true);
     }
 
@@ -265,7 +318,7 @@ final class LullLift implements Listener {
             double dir = Math.signum(ride.targetY - ride.y);
             double left = Math.abs(ride.targetY - ride.y);
             // Ease in over the first second, ease out over the last four blocks.
-            double easeIn = Math.min(1.0, 0.2 + (ride.age - 12) / 20.0);
+            double easeIn = ride.from == ride.to ? 1.0 : Math.min(1.0, 0.2 + (ride.age - 12) / 20.0);
             double easeOut = left < 4 ? Math.max(0.35, left / 4.0) : 1.0;
             double step = Math.min(left, SPEED * Math.min(easeIn, easeOut));
             ride.y += dir * step;

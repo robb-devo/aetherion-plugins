@@ -16,9 +16,11 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -69,6 +71,13 @@ final class LullShaft implements Listener {
     private static final int DWELL = 16;
     private static final int DOWN = 26;
     private static final int UP = 36;
+    /**
+     * With a rider the cage really goes down (Robb 2026-12-04: "man soll wirklich kurz nen stück runter fahren"):
+     * they sit on a seat that sinks with it, this far, before the dark takes them. Their eyes stay over the ground.
+     */
+    private static final float RIDE_DROP = 1.45f;
+    /** A rider sits lower than the seat (as in {@link LullLift}): the seat is lifted so their feet stay on the deck. */
+    private static final double SEAT_UP = 0.55;
 
     private record Box(BlockDisplay display, Vector3f corner, Vector3f size) {
     }
@@ -85,6 +94,9 @@ final class LullShaft implements Listener {
     /** Came up here, or was turned away: the cage waits until they have stepped off. */
     private final Set<UUID> hold = new HashSet<>();
     private UUID rider;
+    private ItemDisplay seat;
+    /** Set while the shaft itself lets a rider off (arrival, shutdown), so that dismount is not taken back. */
+    private boolean releasing;
     private int age;
     private boolean sunk;
     private float turned;
@@ -177,6 +189,7 @@ final class LullShaft implements Listener {
     // ── Building ─────────────────────────────────────────────────────────────────────────────────────────────
 
     private void clear() {
+        unseat(rider == null ? null : Bukkit.getPlayer(rider));
         for (Entity e : parts) {
             if (e.isValid()) {
                 e.remove();
@@ -283,7 +296,8 @@ final class LullShaft implements Listener {
             t.setPersistent(false);
             t.addScoreboardTag(TAG);
             t.text(LullText.c("§d✦ Kalle's Chain Shaft ✦\n§7Down to the §dLullveins" + (need > 0 ? "\n§8Mining " + need : "")));
-            t.setBillboard(Display.Billboard.VERTICAL);
+            // locked to the headframe, facing the way in (Robb 2026-12-04: "das soll sich nich mit dem spieler drehen")
+            t.setBillboard(Display.Billboard.FIXED);
             t.setAlignment(TextDisplay.TextAlignment.CENTER);
             t.setShadowed(true);
             t.setDefaultBackground(false);
@@ -428,7 +442,8 @@ final class LullShaft implements Listener {
             rider = id;
             age = 0;
             sunk = true;
-            lower(DROP, DOWN);
+            seat(player);
+            lower(RIDE_DROP, DOWN);
             Location here = at.clone().add(0, 1.0, 0);
             at.getWorld().playSound(here, Sound.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 1.0f, 0.6f);
             at.getWorld().playSound(here, Sound.BLOCK_WOODEN_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.8f, 0.6f);
@@ -448,22 +463,30 @@ final class LullShaft implements Listener {
             at.getWorld().playSound(at.clone().add(0, WHEEL_Y, 0), Sound.BLOCK_CHAIN_STEP, SoundCategory.BLOCKS, 0.7f, down ? 0.7f : 0.8f);
         }
         if (down) {
-            if (player == null || !player.isOnline() || !inCage(player)) {
-                // stepped out while it was going: it comes back up empty
+            if (player == null || !player.isOnline() || seat == null || !seat.isValid() || !seat.equals(player.getVehicle())) {
+                // off the seat while it was going: it comes back up empty
                 if (player != null) {
                     player.removePotionEffect(PotionEffectType.BLINDNESS);
                 }
+                unseat(player);
                 back();
                 return;
             }
-            if (age == 6) {
+            // the seat sinks with the deck: the client glides between the steps (teleport duration 2)
+            float done = Math.min(1f, age / (float) DOWN);
+            float eased = done * done * (3f - 2f * done);
+            Location next = local(at, 0.0, SEAT_UP - RIDE_DROP * eased, 0.0);
+            next.setYaw(seat.getLocation().getYaw());
+            seat.teleport(next, io.papermc.paper.entity.TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            if (age == 14) {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0, false, false, false));
             }
             if (age >= DOWN) {
                 hold.add(rider);
                 Location exit = landing();
+                unseat(player);
                 back();
-                lv.enter(player, exit);
+                lv.enter(player, exit, true);
             }
             return;
         }
@@ -476,6 +499,48 @@ final class LullShaft implements Listener {
         rider = null;
         age = 0;
         lower(0f, UP - 4);
+    }
+
+    /** The rider sits down in the middle of the cage, on a seat that goes down with it. */
+    private void seat(Player player) {
+        unseat(null);
+        Location place = local(at, 0.0, SEAT_UP, 0.0);
+        place.setYaw(player.getLocation().getYaw());
+        seat = at.getWorld().spawn(place, ItemDisplay.class, d -> {
+            d.setPersistent(false);
+            d.addScoreboardTag(TAG);
+            d.setTeleportDuration(2);
+        });
+        Location feet = local(at, 0.0, 0.1, 0.0);
+        feet.setYaw(player.getLocation().getYaw());
+        feet.setPitch(player.getLocation().getPitch());
+        player.teleport(feet);
+        seat.addPassenger(player);
+    }
+
+    private void unseat(Player player) {
+        if (seat == null) {
+            return;
+        }
+        releasing = true;
+        try {
+            if (player != null && seat.equals(player.getVehicle())) {
+                seat.removePassenger(player);
+            }
+            seat.eject();
+        } finally {
+            releasing = false;
+        }
+        seat.remove();
+        seat = null;
+    }
+
+    /** No hopping off on the way down: sneaking does not end the ride (it takes under two seconds). */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDismount(org.bukkit.event.entity.EntityDismountEvent event) {
+        if (!releasing && seat != null && event.getDismounted().equals(seat) && event.getEntity() instanceof Player) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler

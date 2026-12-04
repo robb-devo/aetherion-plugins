@@ -102,6 +102,9 @@ COPY = (
     # with the axe on it like the other five blueprints (Robb 2026-12-04).
     'assets/minecraft/textures/item/blueprint_canopy_cleaver.png',
     'assets/minecraft/models/item/blueprint_canopy_cleaver.json',
+    # The Pocket Press charm (gen_charm_press.py); press_charm() hangs it on the piston at CMD 3203.
+    'assets/minecraft/textures/item/charm_press.png',
+    'assets/minecraft/models/item/charm_press.json',
 )
 # Every menu page of gen_gui_chrome.THEMES: copied, and registered in minecraft:default by add_page_glyphs.
 PAGE_TEXTURES = tuple(
@@ -146,6 +149,7 @@ def main(live, out, vanilla):
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copyfile(src, dst)
         sphere_in_hand(work)
+        press_charm(work, vanilla)
         charms_in_hand(work)
         add_font_references(work)
         add_page_glyphs(work)
@@ -198,6 +202,26 @@ def sphere_in_hand(work):
 # (the left hand mirrors the right); the inventory and the ground keep their look.
 CHARM_FIRST = {'rotation': [0, -90, 25], 'translation': [1.13, 2.6, 1.13], 'scale': [0.4, 0.4, 0.4]}
 CHARM_THIRD = {'rotation': [0, 0, 0], 'translation': [0, 2.2, 0.8], 'scale': [0.34, 0.34, 0.34]}
+
+
+PRESS_CMD = 3203
+
+
+def press_charm(work, vanilla):
+    """The Pocket Press (AccessoryItems#pressCharm: piston, CMD 3203) shows its own medallion."""
+    path = os.path.join(work, 'assets', 'minecraft', 'models', 'item', 'piston.json')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8-sig') as f:
+            model = json.load(f)
+    else:
+        model = merge_gui_overrides.vanilla_model(vanilla, 'piston')
+    kept = [o for o in model.get('overrides', []) if o.get('predicate', {}).get('custom_model_data') != PRESS_CMD]
+    kept.append({'predicate': {'custom_model_data': PRESS_CMD}, 'model': 'minecraft:item/charm_press'})
+    kept.sort(key=lambda o: o.get('predicate', {}).get('custom_model_data', 0))
+    model['overrides'] = kept
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(model, f, separators=(',', ':'))
 
 
 def charms_in_hand(work):

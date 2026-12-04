@@ -2989,3 +2989,32 @@ Robb's Mining-strand report of 2026-12-04 16:07 UTC, second batch. Round 1 is li
 
 Needs a pack swap (call covers, ring glyphs, `jrn_line_0`, charm hand transforms) and Core, Items, Quests, Mining,
 Hub, Aethermobs, Tutorial on the MMO backends. Not tested in-game.
+
+## Mining test round 3: the isle's set pieces and the specimen clutter (2026-12-04 evening, cloud session, branch `claude/mining-test-round3`, NOT live)
+
+Robb's Mining-strand report of 2026-12-04 16:07 UTC, third batch. Round 2 waits for Robb's typed go.
+
+- **Deep Forge gone:** the old set piece and its place name (`MineDistricts.RETIRED`); the forge burst comes from
+  Brann's forge house. Forge coals and Pip's lava light by brightness only, no glowing outline through walls.
+- **Strike Rhythm** is a small HudTop card (`StrikeRhythm.paint`): "⚒ Strike Rhythm N" or the tier with its Fortune,
+  and the chain as "Copper in a row 3/8" (DE "am Stück"). The lesson bar takes its place while it is up.
+- **Specimen Satchel** (`isle/SpecimenSatchel`): every Crystal Find goes into a satchel on the Mining profile while it
+  has room (135; YAML key `satchel`, base64 item bytes, travels with the character). `/satchel` (`/specimens`), the
+  Mining Journal and Ilse's Specimen Cabinet page open it; click takes one out, shift-click stores one, "Store all".
+  Ilse's sale, Otto's specimen contracts, Nan's broth and Brann's costs count and take from pockets and satchel
+  (`MineItems` helpers, `ForemanContracts.sellSpecimens`). T4/T5 crafting still wants the specimen in the inventory.
+- **Pocket Press look:** own copper medallion (`tools/gen_charm_press.py`, `minecraft:item/charm_press`; piston CMD
+  3203 added by `build_served_pack.press_charm`).
+- **Hilde's ring:** a visitor's round with Hilde uses the straw dummy in the middle with the whole pattern (was a
+  plain iron golem beside the player); two players' dummies never stand inside each other (`TrainingDummy.clearOf`).
+- **Kalle's chain shaft:** the plate is FIXED to the headframe; the rider sits on a seat and sinks 1.45 blocks with
+  the cage before the dark (no hopping off); below, `Lullveins.enter(player, exit, true)` puts them in a lift cage 9
+  blocks over the Kernring that glides down and lets them out in front of the lift (`LullLift.arrivalStart/arrive`).
+  The lift shaft in the Lullveins has a timber scaffold from Hell to Heaven (LullCast group `scaffold`, display
+  blocks; skipped where rock is solid; front and back panels leave every stop open).
+- **Surveyor desk** reads left to right (blueprint ① → stamp ② → tool ③ with labels), collection centred with a found
+  count, the stamp reports over the hotbar instead of two chat lines.
+- **Not in this round:** Brann's old stone frame and the hanging anvil round his anvil (51 90 499). The blocks need a
+  read-only survey first (`survey.py ... box 46 88 494 56 97 504` on the isle schematic); the swap follows with round 4.
+
+Needs a pack swap (Pocket Press) and Items, Tutorial (mmo-t, mmo-r), Mining (mmo-t/r/c/m). Not tested in-game.

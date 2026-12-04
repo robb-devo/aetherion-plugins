@@ -165,6 +165,10 @@ public final class MineProps implements Listener {
         if (piece == Piece.FORGE_HOUSE && isle.plugin().getConfig().getString(piece.path) == null && !anvilAt(at)) {
             return;
         }
+        if (piece == Piece.DEEP_FORGE) {
+            // 2026-12-04 (Robb: "die alte deep forge, kann weg"): the North Pit's old set piece is not built any more
+            return;
+        }
         List<UUID> ids = new ArrayList<>();
         switch (piece) {
             case DEEP_FORGE -> buildDeepForge(at, ids);
@@ -414,10 +418,8 @@ public final class MineProps implements Listener {
             spawned.setBlock(data);
             spawned.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(sx, sy, sz), new AxisAngle4f()));
             if (glow) {
-                spawned.setGlowing(true);
-                if (glowColor != null) {
-                    spawned.setGlowColorOverride(glowColor);
-                }
+                // full light only: a glowing outline shows through every wall (2026-12-04, Robb on the coals by Pip:
+                // "nich machen, das man sie durch blöcke sieht")
                 spawned.setBrightness(new Display.Brightness(15, 15));
             }
             tag(spawned);
@@ -469,7 +471,7 @@ public final class MineProps implements Listener {
             }
         }
         int now = Bukkit.getCurrentTick();
-        Location forge = anchor(Piece.DEEP_FORGE);
+        Location forge = live.containsKey(Piece.DEEP_FORGE) ? anchor(Piece.DEEP_FORGE) : null;
         boolean roaring = now < roarUntil;
         if (forge != null && forge.getWorld() != null && watched(forge)) {
             World world = forge.getWorld();
@@ -508,7 +510,7 @@ public final class MineProps implements Listener {
                         new Vector3f(1.1f, houseBreath ? 0.45f : 0.2f, 0.8f), new AxisAngle4f()));
             }
             if (houseCoals != null && houseCoals.isValid()) {
-                houseCoals.setGlowColorOverride(houseBreath ? Color.fromRGB(255, 150, 30) : Color.fromRGB(230, 70, 10));
+                houseCoals.setBrightness(new Display.Brightness(houseBreath ? 15 : 11, 15));
             }
             world.spawnParticle(Particle.SMALL_FLAME, house.clone().add(-2.2, 2.05, -2.5), roaring ? 6 : 1, 0.2, 0.03, 0.3, 0.004);
             world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, house.clone().add(-3.0, 7.5, -2.5), roaring ? 3 : 1, 0.1, 0.15, 0.1, 0.015);
@@ -553,13 +555,14 @@ public final class MineProps implements Listener {
 
     /** A Mark was forged: sparks, lava and (for the big ones) a bell. */
     void forgeBurst(boolean big) {
-        Location forge = anchor(Piece.DEEP_FORGE);
+        // Brann's hearth in the forge house (the Deep Forge is gone)
+        Location forge = anchor(Piece.FORGE_HOUSE);
         roarUntil = Bukkit.getCurrentTick() + (big ? 20 * 10 : 20 * 5);
-        if (forge == null || forge.getWorld() == null) {
+        if (forge == null || forge.getWorld() == null || !live.containsKey(Piece.FORGE_HOUSE)) {
             return;
         }
         World world = forge.getWorld();
-        Location crucible = forge.clone().add(2.8, 2.1, -3.2);
+        Location crucible = forge.clone().add(-2.2, 2.1, -2.5);
         world.spawnParticle(Particle.LAVA, crucible, big ? 30 : 12, 0.4, 0.3, 0.4, 0.0);
         world.spawnParticle(Particle.FLAME, crucible, big ? 60 : 25, 0.5, 0.6, 0.5, 0.05);
         world.spawnParticle(Particle.ELECTRIC_SPARK, crucible, 30, 0.6, 0.6, 0.6, 0.2);

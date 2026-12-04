@@ -1956,7 +1956,9 @@ public final class Director {
                     "§e✦ §7Im Kreativmodus ist das Kampf-Kit (Parieren, Rollen) aus. Erst §f/gamemode survival§7."));
             return;
         }
-        if (!spawnGolem(p)) {
+        // the same straw dummy as in the lesson, in the middle of the ring, with the whole pattern (Robb 2026-12-04:
+        // a plain iron golem beside the player stood inside the straw dummy)
+        if (!sparDummy(p, ring)) {
             Txt.actionBar(p, Txt.t(p, "§7Step into the ring: the dummy needs open ground",
                     "§7Tritt in den Ring: Die Puppe braucht freien Boden"));
             return;
@@ -2810,6 +2812,17 @@ public final class Director {
     }
 
     // ------------------------------------------------------------------ the golem
+
+    private boolean sparDummy(Player p, Location ring) {
+        if (ring == null) {
+            return spawnGolem(p);
+        }
+        try {
+            return de.aetherion.items.combat.system.CombatSystem.drillGolem(p, ring, "pattern", true);
+        } catch (LinkageError | RuntimeException older) {
+            return spawnGolem(p);
+        }
+    }
 
     private boolean spawnGolem(Player p) {
         try {

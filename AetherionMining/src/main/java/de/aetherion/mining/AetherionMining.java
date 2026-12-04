@@ -69,6 +69,18 @@ public class AetherionMining extends JavaPlugin {
                     mineisle.setExecutor(isleCommand);
                     mineisle.setTabCompleter(isleCommand);
                 }
+                PluginCommand satchel = getCommand("satchel");
+                if (satchel != null) {
+                    de.aetherion.mining.isle.MineIsle bag = isle;
+                    satchel.setExecutor((sender, cmd, label, args) -> {
+                        if (sender instanceof org.bukkit.entity.Player player) {
+                            bag.satchel().open(player, 0);
+                        } else {
+                            sender.sendMessage("Players only.");
+                        }
+                        return true;
+                    });
+                }
                 PluginCommand go = getCommand("goto");
                 if (go != null) {
                     de.aetherion.mining.isle.GotoCommand gotoCommand = new de.aetherion.mining.isle.GotoCommand(isle);
