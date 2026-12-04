@@ -69,6 +69,12 @@ public class AetherionMining extends JavaPlugin {
                     mineisle.setExecutor(isleCommand);
                     mineisle.setTabCompleter(isleCommand);
                 }
+                PluginCommand go = getCommand("goto");
+                if (go != null) {
+                    de.aetherion.mining.isle.GotoCommand gotoCommand = new de.aetherion.mining.isle.GotoCommand(isle);
+                    go.setExecutor(gotoCommand);
+                    go.setTabCompleter(gotoCommand);
+                }
             } catch (LinkageError error) {
                 isle = null;
                 getLogger().warning("Mining Isle off: AetherionItems missing or too old (" + error.getClass().getSimpleName() + ").");

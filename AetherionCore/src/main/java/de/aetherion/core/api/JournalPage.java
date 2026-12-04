@@ -158,6 +158,18 @@ public final class JournalPage {
             Key.key("aetherion", "mgr_caption_2"),
             Key.key("aetherion", "mgr_caption_3"),
     };
+    /** Leaf lines: text two pixels right of the icon in column 0 or 5, up to the paper's edge (86, 171). */
+    private static final int LEAF_LEFT_TEXT = 26;
+    private static final int LEAF_RIGHT_TEXT = 116;
+    private static final int LEAF_LEFT_MAX = 63;
+    private static final int LEAF_RIGHT_MAX = 56;
+    private static final Key[] LEAF_LINE_FONTS = {
+            Key.key("aetherion", "jrn_line_0"),
+            Key.key("aetherion", "jrn_line_1"),
+            Key.key("aetherion", "jrn_line_2"),
+            Key.key("aetherion", "jrn_line_3"),
+            Key.key("aetherion", "jrn_line_4"),
+    };
     /** Captions stay on the paper (inside the leather). */
     private static final int CAPTION_MIN_X = 6;
     private static final int CAPTION_MAX_X = 169;
@@ -237,6 +249,7 @@ public final class JournalPage {
         private final java.util.Set<Integer> arrows = new java.util.HashSet<>();
         private final java.util.SortedSet<Integer> calls = new java.util.TreeSet<>();
         private final List<BookPage.Caption> captions = new java.util.ArrayList<>();
+        private final List<Line> lines = new java.util.ArrayList<>();
 
         private Leaf(ChromePage.Theme theme, int rows, Chapter chapter, String label) {
             this.theme = theme == null ? ChromePage.Theme.AETHER : theme;
@@ -296,6 +309,18 @@ public final class JournalPage {
             return this;
         }
 
+        /**
+         * A name beside the icon in column 0 (left page) or 5 (right page) of {@code row} 0..4, like the journal's
+         * own lines: a list page instead of captions under tiles (2026-12-04, Robb on the Teleports page: "absolut
+         * unübersichtlich ... bitte mal wirklich clean machen").
+         */
+        public Leaf line(int row, boolean right, String text, Ink ink) {
+            if (row >= 0 && row <= 4 && text != null) {
+                lines.add(new Line(row, right, text, ink));
+            }
+            return this;
+        }
+
         public Leaf captions(List<BookPage.Caption> list) {
             if (list != null) {
                 captions.addAll(list);
@@ -346,6 +371,18 @@ public final class JournalPage {
                 out.append(Component.text(BookPage.space(left - cursor[0]), NamedTextColor.WHITE));
                 out.append(Component.text(text, captionInk(caption.state())).font(CAPTION_FONTS[row / 2]));
                 cursor[0] = left + width;
+            }
+            for (Line line : lines) {
+                String text = fit(line.text(), line.right() ? LEAF_RIGHT_MAX : LEAF_LEFT_MAX);
+                int width = TextWidth.legacy(text);
+                if (text.isEmpty() || width == TextWidth.UNKNOWN || line.row() >= rows) {
+                    continue;
+                }
+                int x = line.right() ? LEAF_RIGHT_TEXT : LEAF_LEFT_TEXT;
+                out.append(Component.text(BookPage.space(x - cursor[0]), NamedTextColor.WHITE));
+                Ink ink = line.ink() == null ? Ink.INK : line.ink();
+                out.append(Component.text(text, ink.colour).font(LEAF_LINE_FONTS[line.row()]));
+                cursor[0] = x + width;
             }
             return out.build();
         }

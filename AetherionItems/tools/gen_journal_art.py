@@ -443,7 +443,8 @@ def write_line_fonts(root):
     font_dir = os.path.join(root, 'assets/aetherion/font')
     with open(os.path.join(font_dir, 'mgr_caption_1.json'), encoding='utf-8') as f:
         caption = json.load(f)
-    for n, top in enumerate(LINE_TOPS, start=1):
+    # row 0 (text top at GUI y 22) for the sub-pages' line lists (JournalPage.Leaf.line, the Teleports page)
+    for n, top in [(0, 22)] + list(enumerate(LINE_TOPS, start=1)):
         providers = []
         for p in caption['providers']:
             q = dict(p)

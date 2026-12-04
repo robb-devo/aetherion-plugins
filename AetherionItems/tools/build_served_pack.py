@@ -58,6 +58,7 @@ COPY = (
     'assets/aetherion/textures/font/kit',
     # The Aether Journal's line texts (gen_journal_art.write_line_fonts): vanilla letters moved onto rows 1..4,
     # named by JournalPage. Its spread, ribbons and strong line are kit glyphs (0xE400..0xE443) above.
+    'assets/aetherion/font/jrn_line_0.json',
     'assets/aetherion/font/jrn_line_1.json',
     'assets/aetherion/font/jrn_line_2.json',
     'assets/aetherion/font/jrn_line_3.json',
