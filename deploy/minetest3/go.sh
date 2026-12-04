@@ -2,7 +2,8 @@
 # Mining test round 3 goes live (2026-12-04, PR #295; carries round 2, PR #294, if that is not live yet): the
 # Specimen Satchel (/satchel), the Pocket Press medallion, the Deep Forge gone, Strike Rhythm as a small card, Hilde's
 # straw dummy for visitors, Kalle's chain shaft (fixed plate, a real ride down, arrival by lift cage in front of the
-# lift, a scaffold along the lift shaft in the Lullveins), the Surveyor desk left to right.
+# lift, a scaffold along the lift shaft in the Lullveins), the Surveyor desk left to right, and the loadouts rebuilt
+# as a wardrobe (PR #297: one home per armour piece; old files move over once on join).
 #   pack:  the served pack built on the PC from the live one (served.zip): calling covers, the call ring glyphs
 #          under a chest, jrn_line_0, smaller charms in the hand. pack.path names the served zip, the proxy's url
 #          must serve exactly that file,
@@ -86,6 +87,7 @@ unzip -p "$MJ" 'de/aetherion/mining/lullveins/LullLift.class' 2>/dev/null | grep
 unzip -p "$MJ" 'de/aetherion/mining/isle/MineDistricts.class' 2>/dev/null | grep -aq 'deep_forge' || { echo "!! the Mining jar does not retire the Deep Forge"; fail=1; }
 unzip -p "$TJ" 'de/aetherion/tutorial/isle/Director.class' 2>/dev/null | grep -aq 'sparDummy' || { echo "!! the Tutorial jar still gives visitors an iron golem"; fail=1; }
 unzip -p "$IJ" 'de/aetherion/items/combat/system/TrainingDummy.class' 2>/dev/null | grep -aq 'clearOf' || { echo "!! the Items jar lets dummies overlap"; fail=1; }
+unzip -p "$IJ" 'de/aetherion/items/listener/LoadoutListener.class' 2>/dev/null | grep -aq 'mergeInto' || { echo "!! the Items jar has the old loadouts, not the wardrobe"; fail=1; }
 unzip -p "$IJ" 'de/aetherion/items/blueprint/BlueprintForgeStation.class' 2>/dev/null | grep -aq 'writeFrameSurvey' || { echo "!! the Items jar writes no forge frame survey"; fail=1; }
 unzip -p "$IJ" 'de/aetherion/items/blueprint/SurveyorGui.class' 2>/dev/null | grep -aq 'header' || { echo "!! the Items jar has the old Surveyor desk"; fail=1; }
 unzip -p "$HJ" 'de/aetherion/hub/menu/SpawnMenu.class' 2>/dev/null | grep -aq 'lineName' || { echo "!! the Hub jar has the old Teleports page"; fail=1; }
