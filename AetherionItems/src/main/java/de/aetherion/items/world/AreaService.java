@@ -95,12 +95,14 @@ public final class AreaService {
     }
 
     private final JavaPlugin plugin;
+    private final PlaceMap placeMap;
     private final File file;
     private final Map<UUID, AreaZone> zones = new ConcurrentHashMap<>();
 
     public AreaService(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "areas.yml");
+        this.placeMap = new PlaceMap(plugin);
         load();
         consolidateBorderlandsAreas();
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::ensureMarkers, 80L, 200L);
@@ -276,7 +278,38 @@ public final class AreaService {
         return true;
     }
 
+    /** Places drawn in-game with /place. */
+    public PlaceMap places() {
+        return placeMap;
+    }
+
+    /** Where the plate's name comes from here, for /place here. */
+    public String sourceAt(Location location) {
+        PlaceMap.Place drawn = placeMap.at(location);
+        if (drawn != null) {
+            return "drawn place " + drawn.id() + " (" + drawn.shape() + ")";
+        }
+        if (namedByOwner(location) != null) {
+            return "the isle's own plugin";
+        }
+        if (typeAt(location) != null) {
+            return "Area Tool disk (" + typeAt(location).id() + ")";
+        }
+        if (namedByFallback(location) != null) {
+            return "built-in mainland names";
+        }
+        return "nothing (Wilderness)";
+    }
+
+    /**
+     * The place plate's name: a place drawn with /place first (the smallest that holds the spot), then the isle
+     * plugins' own names, then the Area Tool disks, then the built-in fallback, else Wilderness.
+     */
     public String nameAt(Location location) {
+        PlaceMap.Place drawn = placeMap.at(location);
+        if (drawn != null) {
+            return drawn.name();
+        }
         String own = namedByOwner(location);
         if (own != null) {
             return own;

@@ -194,6 +194,11 @@ public class AetherionItems extends JavaPlugin {
                 new de.aetherion.items.world.PetHabitatZoneService(this);
         areas = new de.aetherion.items.world.AreaService(this);
         de.aetherion.items.world.ColosseumArena.ensureArea(this, areas);
+        if (getCommand("place") != null) {
+            de.aetherion.items.command.PlaceCommand placeCommand = new de.aetherion.items.command.PlaceCommand(areas);
+            getCommand("place").setExecutor(placeCommand);
+            getCommand("place").setTabCompleter(placeCommand);
+        }
         worldMaps = new de.aetherion.items.world.WorldMapService(this);
         cryptHolograms = new de.aetherion.items.world.CryptHologramService(this);
         buildingBanners = new de.aetherion.items.world.BuildingBannerService(this);
