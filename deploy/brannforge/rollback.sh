@@ -1,11 +1,11 @@
 #!/bin/bash
-# Undo Mining test round 3 by hand (go.sh undoes a backend that does not come up right on its own).
+# Undo the Brann's anvil round by hand (go.sh undoes a backend that does not come up right on its own).
 #   bash rollback.sh --server <alias>   that backend's old jars, one restart
-#   bash rollback.sh --pack             the old served pack (only while the served zip is still this round's)
+#   bash rollback.sh --pack             the old served pack (this round does not change it)
 #   bash rollback.sh --all              every backend this round touched, then the pack
 # A restart waits for the backend to be empty for a minute; after WAIT minutes it goes ahead with ae-stop's countdown.
-# The old jars with the new pack never use the calling covers or the new glyphs; the new jars with the old pack show
-# the plain cover instead of the call and no ring under a chest (missing glyphs draw as nothing).
+# The old frame's blocks do not come back with the old jars: they are listed (x y z blockdata) in mmo-r's
+# plugins/AetherionItems/blueprint-forge-frame-removed.yml and go back by hand with /setblock.
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 WAIT=${WAIT:-5}

@@ -1,17 +1,13 @@
 #!/bin/bash
-# Mining test round 3 goes live (2026-12-04, PR #295; carries round 2, PR #294, if that is not live yet): the
-# Specimen Satchel (/satchel), the Pocket Press medallion, the Deep Forge gone, Strike Rhythm as a small card, Hilde's
-# straw dummy for visitors, Kalle's chain shaft (fixed plate, a real ride down, arrival by lift cage in front of the
-# lift, a scaffold along the lift shaft in the Lullveins), the Surveyor desk left to right, and the loadouts rebuilt
-# as a wardrobe (PR #297: one home per armour piece; old files move over once on join).
-#   pack:  the served pack built on the PC from the live one (served.zip): calling covers, the call ring glyphs
-#          under a chest, jrn_line_0, smaller charms in the hand. pack.path names the served zip, the proxy's url
-#          must serve exactly that file,
-#          live.sha1 is the sha1 of the zip the PC built from (no swap over any other).
+# Brann's anvil goes live (2026-12-04, PR #298): the old stone-brick frame round the anvil on the Mining Isle is taken
+# out once by Items on start (only where it still stands exactly as surveyed; every block is listed in
+# plugins/AetherionItems/blueprint-forge-frame-removed.yml), and a drop hammer hangs there instead (purlin under the
+# forge house's ridge, chain, iron ram). The floating name plate over the anvil is gone (Mining).
+#   pack:  no change this round: served.zip is the live zip itself, so the pack part reports "already this round's".
 #   jars:  Core, Items, Quests, Mining, Hub, AetherMobs, Tutorial, Farming, Fishing, Foraging, Guilds: each backend gets exactly those it
 #          already loads, each keeps its live file name. The hub is not touched (it keeps its own Core and Hub).
-#          No world, no YAML by hand.
-#   isle:  read only. On mmo-r the forge house's parts and the chain shaft's parts are counted before and after.
+#          No YAML by hand. The world changes only through Items' one frame removal round the anvil.
+#   isle:  on mmo-r the forge house's parts and the chain shaft's parts are counted before and after.
 # The Lullveins stay closed (open: false is not touched).
 # A backend restarts once it has been empty for a minute; one with players goes last, after LAST_WAIT minutes with
 # ae-stop's countdown. A backend that does not come up right gets its old jars back on its own and the run stops
@@ -91,6 +87,10 @@ unzip -p "$IJ" 'de/aetherion/items/listener/LoadoutListener.class' 2>/dev/null |
 unzip -p "$IJ" 'de/aetherion/items/blueprint/BlueprintForgeStation.class' 2>/dev/null | grep -aq 'writeFrameSurvey' || { echo "!! the Items jar writes no forge frame survey"; fail=1; }
 unzip -p "$IJ" 'de/aetherion/items/blueprint/SurveyorGui.class' 2>/dev/null | grep -aq 'header' || { echo "!! the Items jar has the old Surveyor desk"; fail=1; }
 unzip -p "$HJ" 'de/aetherion/hub/menu/SpawnMenu.class' 2>/dev/null | grep -aq 'lineName' || { echo "!! the Hub jar has the old Teleports page"; fail=1; }
+# Brann's anvil
+unzip -p "$IJ" 'de/aetherion/items/blueprint/BlueprintForgeStation.class' 2>/dev/null | grep -aq 'clearOldFrame' || { echo "!! the Items jar has no frame removal"; fail=1; }
+unzip -p "$IJ" 'de/aetherion/items/blueprint/BlueprintForgeStation.class' 2>/dev/null | grep -aq 'chainAnchorY' || { echo "!! the Items jar has the old hanging anvil"; fail=1; }
+unzip -p "$MJ" 'de/aetherion/mining/isle/MineProps.class' 2>/dev/null | grep -aq 'The Eldervale Forge' && { echo "!! the Mining jar still floats the name plate over the anvil"; fail=1; }
 # the served pack: pack.path must be the file the proxy's url serves, and the PC built from exactly that zip
 PACK=$(pack_file); U=$(pack_url); PACK_TODO=1
 if [ -z "$PACK" ] || [ ! -f "$PACK" ]; then
@@ -192,7 +192,7 @@ if [ "$PACK_TODO" = 1 ]; then
     mkdir -p "$BK/pack"
     PACK_OLD=$(sha1_of "$PACK")
     if cp -p "$PACK" "$BK/pack/"; then
-      t="$PACK.minetest3-tmp"
+      t="$PACK.brannforge-tmp"
       if cp "$ST/served.zip" "$t" && chown --reference="$PACK" "$t" && chmod --reference="$PACK" "$t" && mv -f "$t" "$PACK"; then
         want=$(sha1_of "$ST/served.zip")
         for i in 1 2 3 4 5; do got=$(url_sha1 "$(pack_url)"); [ "$got" = "$want" ] && break; sleep 3; done
@@ -220,8 +220,8 @@ deploy_one() { # deploy_one <alias> <why>
     live=${LIVE[$a.$pl]}
     if [ "$(short "$p/$live")" = "${NEW[$pl]}" ]; then echo "  $pl already ${NEW[$pl]}"; continue; fi
     [ -e "$BK/$a/$live" ] || cp -p "$p/$live" "$BK/$a/$live"
-    cp "$(new_jar "$pl")" "$p/$live.minetest3-tmp" && chown --reference="$BK/$a/$live" "$p/$live.minetest3-tmp" \
-      && chmod --reference="$BK/$a/$live" "$p/$live.minetest3-tmp" && mv -f "$p/$live.minetest3-tmp" "$p/$live"
+    cp "$(new_jar "$pl")" "$p/$live.brannforge-tmp" && chown --reference="$BK/$a/$live" "$p/$live.brannforge-tmp" \
+      && chmod --reference="$BK/$a/$live" "$p/$live.brannforge-tmp" && mv -f "$p/$live.brannforge-tmp" "$p/$live"
     rm -f "$p/.paper-remapped/$live"
     echo "  $pl $(short "$BK/$a/$live") -> $(short "$p/$live")"
   done
@@ -278,12 +278,17 @@ case "${RESULT[mmor]:-}" in
     shaft_parts "$RD" 12
     echo "  chain shaft parts on Lantern Row: $SHAFT_BEFORE -> $SHAFT_PARTS"
     echo "  mmo-r lullveins.yml: $(grep -E '^(open|host|shaft-isle|shaft):' "$LV" 2>/dev/null | tr '\n' ';' | cut -c1-200)"
-    # read only: what stands round Brann's anvil (Items writes it on start), for the prop that replaces the frame
-    if [ -f "$RD/plugins/AetherionItems/blueprint-forge-frame.txt" ]; then
-      echo "  blocks round Brann's anvil (blueprint-forge-frame.txt):"
-      sed 's/^/    /' "$RD/plugins/AetherionItems/blueprint-forge-frame.txt" | head -120
+    # what Items took out round Brann's anvil, and what stands there now (both written on start)
+    if [ -f "$RD/plugins/AetherionItems/blueprint-forge-frame-removed.yml" ]; then
+      echo "  frame blocks taken out (blueprint-forge-frame-removed.yml):"
+      sed 's/^/    /' "$RD/plugins/AetherionItems/blueprint-forge-frame-removed.yml" | head -40
     else
-      echo "  blueprint-forge-frame.txt not written on mmo-r"
+      echo "  !! no blueprint-forge-frame-removed.yml on mmo-r: the old frame was not taken out"
+    fi
+    grep -h "Blueprint forge" "$RD/logs/latest.log" 2>/dev/null | tail -3 | sed 's/^/    log: /'
+    if [ -f "$RD/plugins/AetherionItems/blueprint-forge-frame.txt" ]; then
+      echo "  blocks round Brann's anvil now (blueprint-forge-frame.txt):"
+      sed 's/^/    /' "$RD/plugins/AetherionItems/blueprint-forge-frame.txt" | head -120
     fi
     ;;
 esac

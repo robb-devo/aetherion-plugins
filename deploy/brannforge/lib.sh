@@ -153,7 +153,7 @@ pack_restore() {
   live=$(pack_file)
   f=$(cd "$BK/pack" 2>/dev/null && ls *.zip 2>/dev/null | head -1)
   [ -n "$f" ] && [ -n "$live" ] || { echo "!! no pack backup in $BK/pack or no pack.path"; return 1; }
-  t="$live.minetest3-tmp"
+  t="$live.brannforge-tmp"
   cp -p "$BK/pack/$f" "$t" && mv -f "$t" "$live" || { echo "!! the old pack could not be put back"; return 1; }
   echo "  served pack back: sha1 $(sha1_of "$live" | cut -c1-8)"
 }
