@@ -8,8 +8,9 @@ its floor at y -256 (see docs). Everything a player walks is in the upper 170 bl
 (The Terraces), three stations on ring ledges and the Undercroft plaza. Below the plaza the lift drops
 through The Throat into a dark raw cavern down to the floor with the Last Lamp and Kalle's Chain Shaft.
 
-This file only makes rock, paths and placeholders. Houses come from the build library, small things from
-our own prop models (same pipeline as Morningbell: AetherionTutorial/tools/isle).
+This file makes the rock, the Haul Road, the water and the floors. The town on the rim is town.py, what stands
+at the stations and on the floor is works.py; both draw from kit.py. Small things are our own prop models (same
+pipeline as Morningbell: AetherionTutorial/tools/isle). check.py walks the result: every place hangs on a path.
 
 Angles: degrees, 0 = east (+x), 90 = south (+z), 180 = west, -90 = north. "d" is depth below the rim.
 """
@@ -451,48 +452,8 @@ def haul_road(w):
 
 
 def lift(w):
-    """Placeholder headframe on the pier, the cage, its chain down the whole shaft, a stage at every stop."""
-    log = "spruce_log"
-    top = RIM + 18
-    for x in (48, 58):
-        for z in (529, 536):
-            w.fill(x, RIM + 1, z, x, top, z, log + "[axis=y]")
-        w.fill(x, top, 529, x, top, 543, log + "[axis=z]")                    # the arm over the shaft
-        for y in (RIM + 6, RIM + 12):
-            w.fill(x, y, 529, x, y, 536, log + "[axis=z]")
-        for i in range(1, 7):                                                 # braces under the arm
-            w.set(x, RIM + 12 + i - 1, 536 + i, log + "[axis=z]")
-        for i in range(1, 18):                                                # back stays down to the pier
-            w.set(x, top - i, 529 - int(i * 0.9), log + "[axis=z]")
-    for z in (529, 536):
-        for y in (RIM + 6, RIM + 12, top):
-            w.fill(48, y, z, 58, y, z, log + "[axis=x]")
-    for z in (540, 543):
-        w.fill(48, top, z, 58, top, z, log + "[axis=x]")
-    for dz in range(-3, 4):                                                   # the sheave wheel
-        for dy in range(-3, 4):
-            if round(math.hypot(dz, dy)) == 3 or (dz == 0 and dy == 0):
-                w.set(53, top + 3 + dy, 540 + dz, "dark_oak_planks")
-    w.fill(52, top + 1, 540, 52, top + 3, 540, log + "[axis=y]")
-    w.fill(54, top + 1, 540, 54, top + 3, 540, log + "[axis=y]")
-    # deck at rim level, standing out from the pier tip over the shaft
-    w.fill(49, RIM, 537, 57, RIM, 542, "spruce_planks")
-    for x in (49, 57):
-        w.fill(x, RIM - 1, 537, x, RIM - 1, 542, log + "[axis=z]")
-        for i in range(1, 6):
-            w.set(x, RIM - 1 - i, 542 - i, log + "[axis=z]")
-        for z in range(538, 543):
-            w.set(x, RIM + 1, z, "spruce_fence")
-    for x in range(49, 58):
-        if not 52 <= x <= 54:
-            w.set(x, RIM + 1, 542, "spruce_fence")
-    # cage and chain
-    w.fill(52, RIM, 539, 54, RIM, 541, "dark_oak_planks")
-    for x in (52, 54):
-        for z in (539, 541):
-            w.fill(x, RIM + 1, z, x, RIM + 3, z, "dark_oak_fence")
-    w.fill(52, RIM + 4, 539, 54, RIM + 4, 541, "dark_oak_slab[type=bottom]")
-    w.fill(53, RIM + 5, 540, 53, top + 2, 540, "chain[axis=y]")
+    """The lift's line below the rim: the chain down the whole shaft, a stage at every stop, its lamps in the dark.
+    The Headframe, the deck and the cage at the top are part of the town (town.py)."""
     w.fill(53, FLOOR + 6, 540, 53, RIM - 1, 540, "chain[axis=y]")
     for name, f in (("s1", F1), ("s2", F2), ("s3", F3), ("s4", F4)):
         w.fill(51, f, 537, 55, f, 538, "spruce_planks")
@@ -501,8 +462,6 @@ def lift(w):
         w.mark(name + "_lift", 53, f + 1, 537)
     for y in range(FLOOR + 8, F4 - 14, 7):                                  # the lift's own lamps, as light on its line
         w.set(54, y, 540, "light[level=11]")
-    w.mark("headframe", 53, RIM + 1, 532)
-    w.mark("lift_top", 53, RIM + 1, 538)
     w.mark("floor_lift", 53, FLOOR + 1, 540)
 
 
@@ -608,7 +567,8 @@ def lamp_post(w, x, y, z, wall, lamp="lantern[hanging=false]", height=2, glow=0)
 
 
 def town(w):
-    """Rim town as a building site: ring street, landing, gate, plots, Wick's Bench."""
+    """The ground of the rim: grass, gravel and rock, the paving of the ring street, the pier and the landing,
+    and the small rock of Wick's Bench. What stands on it is town.py."""
     b = w.blocks
     top = b[RIM - Y0]
     flat = (top != 0) & (b[RIM + 1 - Y0] == 0)
@@ -618,10 +578,10 @@ def town(w):
     ring = (R < 58.6)
     g = noise.fbm(XI, ZI, 18, 3, SEED + 61)
     ground = flat & ~ring & ~pier & ~spoke & ~plaza
-    mixed(w, RIM, ground & (g > -0.05), [("grass_block", 1)], 62)
-    mixed(w, RIM, ground & (g <= -0.05) & (g > -0.2), [("coarse_dirt", 80), ("gravel", 20)], 63)
-    mixed(w, RIM, ground & (g <= -0.2), [("gravel", 55), ("stone", 25), ("andesite", 20)], 64)
-    soft = ground & (g > -0.2)
+    mixed(w, RIM, ground & (g > -0.14), [("grass_block", 1)], 62)
+    mixed(w, RIM, ground & (g <= -0.14) & (g > -0.24), [("grass_block", 45), ("gravel", 35), ("coarse_dirt", 20)], 63)
+    mixed(w, RIM, ground & (g <= -0.24), [("gravel", 55), ("stone", 25), ("andesite", 20)], 64)
+    soft = ground & (g > -0.24)
     for y in (RIM - 1, RIM - 2):
         b[y - Y0][soft & (b[y - Y0] != 0)] = w.id("dirt")
     mixed(w, RIM, flat & ring & ~pier, PAVE_TOWN, 65)
@@ -632,68 +592,26 @@ def town(w):
     sel = b[hh[zi, xi], zi, xi] != 0
     b[hh[zi, xi][sel], zi[sel], xi[sel]] = w.id("grass_block")
 
-    # landing: the pad where the Origin pad sets you down, Old Wick beside it, the gate towards the pit
+    # the pad where the Origin pad sets you down (the pad plugin knows this block)
     w.fill(52, RIM, 481, 55, RIM, 483, "slime_block")
-    w.mark("landing", LANDING[0], RIM + 1, LANDING[1])
-    w.mark("old_wick", 59, RIM + 1, 486)
-    lamp_post(w, 61, RIM + 1, 487, "cobblestone_wall", height=3)
-    for x in (47, 48, 58, 59):
-        w.fill(x, RIM + 1, 495, x, RIM + 7, 496, "stone_bricks")
-    w.fill(47, RIM + 8, 495, 59, RIM + 9, 496, "stone_bricks")
-    for x in (49, 57):
-        w.fill(x, RIM + 7, 495, x, RIM + 7, 496, "stone_bricks")
-    w.mark("gate", 53, RIM + 1, 496)
 
-    # Wick's Bench: a small rock with the lesson ore, twenty blocks from Old Wick
+    # Wick's Bench: an outcrop with the lesson ore in its face, twenty blocks from Old Wick
     bx, bz = 77, 486
-    dist = np.hypot(XI - bx, (ZI - bz) * 1.2)
-    knob = np.floor(6.5 * (1 - (dist / 7.0) ** 2) * (0.7 + 0.5 * noise.value(XI, ZI, 5, SEED + 67)))
-    for (z_, x_) in zip(*np.nonzero((dist < 7) & (knob > 0))):
+    lump = noise.fbm(XI, ZI, 5, 2, SEED + 67)
+    dist = np.hypot((XI - bx) / 7.5, (ZI - bz) / 6.0)
+    knob = np.round(6.0 * np.clip(1.0 - dist ** 2.4, 0, 1) * (0.75 + 0.9 * lump) + 0.2)
+    for (z_, x_) in zip(*np.nonzero(knob > 0)):
         for y in range(RIM + 1, RIM + 1 + int(knob[z_, x_])):
-            b[y - Y0, z_, x_] = w.id("stone" if noise.hash01(int(x_), y, int(z_), SEED) < 0.7 else "andesite")
+            r = noise.hash01(int(x_), y, int(z_), SEED)
+            b[y - Y0, z_, x_] = w.id("stone" if r < 0.62 else ("andesite" if r < 0.9 else "cobblestone"))
     ore = 0
-    for (z_, x_) in zip(*np.nonzero((dist < 6.5) & (dist > 3.5) & (XI < bx))):
-        y = RIM + 1 + (int(x_) + int(z_)) % 3
-        if b[y - Y0, z_, x_] != 0 and b[y - Y0, z_, x_ - 1] == 0 and ore < 12:
-            b[y - Y0, z_, x_] = w.id("coal_ore" if ore % 3 else "copper_ore")
-            ore += 1
+    for (z_, x_) in zip(*np.nonzero((knob > 0) & (XI < bx - 1))):
+        for y in (RIM + 1, RIM + 2, RIM + 3):
+            if b[y - Y0, z_, x_] != 0 and b[y - Y0, z_, x_ - 1] == 0 and ore < 12 \
+                    and noise.hash01(int(x_), y, int(z_), SEED + 5) < 0.55:
+                b[y - Y0, z_, x_] = w.id("coal_ore" if ore % 3 else "copper_ore")
+                ore += 1
     w.mark("wicks_bench", bx - 8, RIM + 1, bz)
-
-    # plots: a paved pad, corner posts and a top frame mark where a library build will stand
-    for name, (ang, who) in PLOTS.items():
-        px = int(round(CX + PLOT_R * math.cos(math.radians(ang))))
-        pz = int(round(CZ + PLOT_R * math.sin(math.radians(ang))))
-        x1, x2, z1, z2 = px - PLOT_HALF, px + PLOT_HALF, pz - PLOT_HALF, pz + PLOT_HALF
-        w.fill(x1, RIM + 1, z1, x2, RIM + 12, z2, "air")
-        w.fill(x1, RIM - 3, z1, x2, RIM - 1, z2, "stone")
-        w.fill(x1, RIM, z1, x2, RIM, z2, "coarse_dirt")
-        for x in range(x1, x2 + 1):
-            for z in range(z1, z2 + 1):
-                if x in (x1, x2) or z in (z1, z2):
-                    w.set(x, RIM, z, "stone_bricks")
-                elif noise.hash01(x, 1, z, SEED + 68) < 0.3:
-                    w.set(x, RIM, z, "gravel")
-        for x in (x1, x2):
-            for z in (z1, z2):
-                w.fill(x, RIM + 1, z, x, RIM + 7, z, "spruce_log[axis=y]")
-        for x in (x1, x2):
-            w.fill(x, RIM + 7, z1, x, RIM + 7, z2, "spruce_log[axis=z]")
-        for z in (z1, z2):
-            w.fill(x1, RIM + 7, z, x2, RIM + 7, z, "spruce_log[axis=x]")
-        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-        for i in range(57, PLOT_R - PLOT_HALF + 2):                           # spur from the ring street
-            for k in (-1, 0, 1):
-                x, z = int(math.floor(CX + i * ca - k * sa)), int(math.floor(CZ + i * sa + k * ca))
-                if not (x1 < x < x2 and z1 < z < z2) and w.get_id(x, RIM, z) != 0 and w.is_air(x, RIM + 1, z):
-                    w.set(x, RIM, z, "stone_bricks" if noise.hash01(x, 2, z, SEED) < 0.6 else "cobblestone")
-        w.mark(name, px, RIM + 1, pz, who=who)
-
-    # lamps along the ring street
-    for k in range(18):
-        a = math.radians(k * 20)
-        x, z = int(math.floor(CX + 57.5 * math.cos(a))), int(math.floor(CZ + 57.5 * math.sin(a)))
-        if w.get_id(x, RIM, z) != 0 and w.is_air(x, RIM + 1, z):
-            lamp_post(w, x, RIM + 1, z, "cobblestone_wall", height=3, glow=3)
 
 
 def stations(w):
@@ -724,14 +642,9 @@ def stations(w):
     # the Undercroft plaza: the shaft seems to end here, the lift goes on through the hole
     ring = (np.floor(R).astype(int) % 6 == 0) | (R > 23.0) & (R < 24.5)
     plaza = floor_mask(F4) & (R < 34.5)
-    mixed(w, F4, plaza & ~ring, [("deepslate_tiles", 55), ("deepslate_bricks", 30), ("cracked_deepslate_tiles", 15)], 91)
+    mixed(w, F4, plaza & ~ring, [("tuff_bricks", 50), ("polished_tuff", 28), ("deepslate_bricks", 14), ("tuff", 8)], 91)
     mixed(w, F4, plaza & ring, [("polished_deepslate", 1)], 92)
     rails(w, F4, R < 27, "cobbled_deepslate_wall")
-    for k in range(8):
-        a = math.radians(k * 45 + 22.5)
-        x, z = int(math.floor(CX + 22.5 * math.cos(a))), int(math.floor(CZ + 22.5 * math.sin(a)))
-        if w.get_id(x, F4, z) != 0 and w.is_air(x, F4 + 1, z):
-            lamp_post(w, x, F4 + 1, z, "cobbled_deepslate_wall", height=3, glow=3)
     w.mark("s4_bell", 53, F4 + 1, 566)
     w.mark("throat", 53, F4 + 1, 546)
     # rim: railing around the pit and along the pier
@@ -760,25 +673,26 @@ def halls(w):
         rr = h["r1"] + 6
         n = 0
         while rr < h["r2"] - 3:
-            steps = max(1, int(math.radians(2 * h["hw"]) * rr / 13))
+            steps = max(1, int(math.radians(2 * h["hw"]) * rr / 10))
             for i in range(steps):
                 a = math.radians(h["th"] - h["hw"] + (i + 0.5) * 2 * h["hw"] / steps)
                 x, z = int(math.floor(CX + rr * math.cos(a))), int(math.floor(CZ + rr * math.sin(a)))
                 if w.get_id(x, f, z) != 0 and all(w.is_air(x, f + j, z) for j in (1, 2, 3, 4)) \
                         and "lava" not in w.get(x, f, z):
-                    lamp_post(w, x, f + 1, z, "cobbled_deepslate_wall" if f < 20 else "cobblestone_wall",
-                              height=3, glow=4)
+                    import works
+                    works.pit_lamp(w, x, f + 1, z, (1, 0) if n % 2 else (0, 1), glow=4)
                     n += 1
-            rr += 11
+            rr += 9
         a = math.radians(h["th"])
         rm = (h["r1"] + h["r2"]) / 2
         w.mark(name, int(CX + rm * math.cos(a)), f + 1, int(CZ + rm * math.sin(a)))
-    for un in range(40, 90, 11):                                              # Sunder Cut
+    for k, un in enumerate(range(38, 104, 6)):                                # Sunder Cut: lamps on both walls in turn
         x = int(math.floor(CX - 2.2 * math.sin(un / 15.0)))
         z = int(math.floor(CZ - un))
-        for ox in (2, -2, 1, -1, 0):
-            if w.get_id(x + ox, F3, z) != 0 and w.is_air(x + ox, F3 + 1, z):
-                w.set(x + ox, F3 + 1, z, "lantern[hanging=false]")
+        for ox in ((3, 2, 1, 0) if k % 2 else (-3, -2, -1, 0)):
+            if w.get_id(x + ox, F3, z) != 0 and w.is_air(x + ox, F3 + 1, z) and w.is_air(x + ox, F3 + 2, z):
+                w.set(x + ox, F3 + 1, z, "cobbled_deepslate_wall")
+                w.set(x + ox, F3 + 2, z, "lantern[hanging=false]")
                 break
     w.mark("sunder_cut", 53, F3 + 1, int(CZ - 55))
     for un in range(120, 60, -1):
@@ -792,18 +706,6 @@ def floor(w):
     b = w.blocks
     fl = (b[FLOOR - Y0] != 0) & (b[FLOOR + 1 - Y0] == 0) & (R < 44)
     mixed(w, FLOOR, fl, [("cobbled_deepslate", 34), ("deepslate", 30), ("gravel", 16), ("tuff", 12), ("smooth_basalt", 8)], 95)
-    # Kalle's pit: a curb, four soul lamps, the chain going down
-    for x in range(50, 57):
-        for z in range(557, 564):
-            if x in (50, 56) or z in (557, 563):
-                w.set(x, FLOOR, z, "polished_deepslate")
-    for x, z in ((50, 557), (56, 557), (50, 563), (56, 563)):
-        lamp_post(w, x, FLOOR + 1, z, "polished_deepslate_wall", "soul_lantern[hanging=false]")
-    w.fill(53, FLOOR - 34, 560, 53, FLOOR + 9, 560, "chain[axis=y]")
-    w.fill(51, FLOOR + 10, 560, 55, FLOOR + 10, 560, "dark_oak_log[axis=x]")
-    for x in (51, 55):
-        w.fill(x, FLOOR + 1, 560, x, FLOOR + 9, 560, "dark_oak_log[axis=y]")
-    w.mark("kalle_shaft", 53, FLOOR + 1, 564)
     # the Last Lamp: one tall lamp, the only warm light down here
     lx, lz = 39, 574
     w.fill(lx, FLOOR + 1, lz, lx, FLOOR + 6, lz, "polished_deepslate_wall")
@@ -815,8 +717,6 @@ def floor(w):
         if w.is_air(lx + ox, FLOOR + 4, lz + oz):
             w.set(lx + ox, FLOOR + 4, lz + oz, "light[level=14]")
     w.mark("last_lamp", lx, FLOOR + 1, lz + 2)
-    for x in (50, 56):
-        lamp_post(w, x, FLOOR + 1, 543, "cobbled_deepslate_wall", height=3, glow=3)
 
 
 def dress(w):
@@ -827,6 +727,11 @@ def dress(w):
     water(w)
     halls(w)
     floor(w)
+    import works
+    works.build(w, {"RIM": RIM, "F": (F1, F2, F3, F4), "FLOOR": FLOOR, "funnel": funnel, "HALLS": HALLS,
+                    "PORTALS": PORTALS, "LEDGE_W": LEDGE_W})
+    import town as rim_town
+    rim_town.build(w)
     return arrive
 
 
@@ -836,6 +741,10 @@ if __name__ == "__main__":
     world = build()
     arrive = dress(world)
     world.finalize()
+    if "--export" not in sys.argv:
+        import kit
+        kit.standins(world)                    # the lamp props, as blocks the preview can draw
+        world.finalize()
     world.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump({"axis": [CX, CZ], "rim": RIM, "stations": [F1, F2, F3, F4], "floor": FLOOR,

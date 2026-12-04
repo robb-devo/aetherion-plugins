@@ -6,6 +6,7 @@ Needs MC_CLIENT_JAR (a 1.21.1 client jar or a zip with assets/minecraft) and the
 ISLE_CAST points at the binary (default: the toolkit's own cast / cast.exe).
 """
 import json
+import math
 import os
 import shutil
 import sys
@@ -161,7 +162,7 @@ def plan(out, name="oben"):
     marks = json.load(open(os.path.join(dump, "meta.json"), encoding="utf-8"))["marks"]
     names = {
         "landing": "The Landing (Pad von Origin)", "old_wick": "Old Wick", "wicks_bench": "Wick's Bench",
-        "gate": "Tor", "headframe": "The Headframe: Lift", "haul_road_top": "Haul Road: Weg nach unten",
+        "gate": "Tor", "lift_top": "The Headframe: Lift", "haul_road_top": "Haul Road: Weg nach unten",
         "contract_office": "Contract Office · Otto", "forge": "The Forge · Brann, Pip",
         "assay_office": "Assay Office · Ilse, Hanne", "hearth": "The Hearth · Nan", "ore_yard": "Erzhof · Kips Linie",
         "pond": "Teich und Bach", "outer_fall": "Wasserfall nach außen",
@@ -182,6 +183,12 @@ def plan(out, name="oben"):
             tx, ty = x + 12, y - 12
         if key == "old_wick":
             tx, ty = x - wdt - 14, y + 4
+        if key == "gate":
+            tx, ty = x + 14, y - 10
+        if key == "haul_road_top":
+            tx, ty = x - wdt - 14, y - 10
+        if key == "lift_top":
+            tx, ty = x + 14, y - 10
         dr.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(255, 214, 64), outline=(0, 0, 0))
         dr.rectangle([tx - 5, ty - 2, tx + wdt + 5, ty + 22], fill=(255, 250, 240), outline=(60, 50, 40))
         dr.text((tx, ty), text, font=f, fill=(40, 30, 24))
@@ -190,38 +197,75 @@ def plan(out, name="oben"):
     return path
 
 
-TOUR = [
-    ("Anflug vom Origin-Pad", 30, 118, 400, -8, 20, 75),
-    ("Von Origin aus gesehen", 22, 58, 330, -7, 8, 75),
-    ("Landing: durch das Tor zum Förderturm", 53.5, 91.7, 484, 0, 8, 80),
-    ("Vom Förderturm in den Schacht", 53.5, 93, 544.5, 0, 80, 95),
-    ("The Terraces: Tagebau und Förderturm", 20, 96, 520, -50, 22, 85),
-    ("Station 2: Ring, Lift-Halt, Wasserfall", CX + 22, 11.7, CZ + 18, 150, -2, 85),
-    ("Sunder Cut: Spalt bis nach draußen", CX, -33.3, CZ - 36, 180, -12, 80),
-    ("The Great Works", CX - 48, -33.3, CZ + 22, -20, -8, 90),
-    ("The Emberseam", CX + 44, -79.3, CZ + 2, -60, 0, 90),
-    ("The Undercroft: Platz mit Lift-Loch", CX - 20, -40, CZ + 8, -75, 55, 95),
-    ("Unter dem Platz: die Fahrt ins Dunkle", CX + 3, -100, CZ - 17, 10, 60, 100),
-    ("Sohle: Kalles Schacht", CX, -207, CZ - 21, 0, 2, 100),
-]
+def _aim(x, y, z, tx, ty, tz):
+    dx, dy, dz = tx - x, ty - y, tz - z
+    yaw = math.degrees(math.atan2(-dx, dz))
+    pitch = -math.degrees(math.atan2(dy, math.hypot(dx, dz)))
+    return yaw, pitch
 
 
-def tour(out, name="rundgang", cols=3, w=960, h=540):
+def tour_shots(marks):
+    """The walk from the landing to the floor: (caption, x, y, z, yaw, pitch, fov). Cameras stand on marks, so
+    they are in the open wherever the isle changes."""
+    def P(name, up=1.7):
+        m = marks[name]
+        return m["x"] + 0.5, m["y"] + up, m["z"] + 0.5
+
+    def toward(name, dist):
+        """A point `dist` blocks from the mark towards the pillar axis (negative: away from it)."""
+        x, y, z = P(name)
+        d = math.hypot(x - CX, z - CZ) or 1.0
+        return x - (x - CX) / d * dist, y, z - (z - CZ) / d * dist
+
+    def look(text, cam, target, fov=88, lift=0.0, raise_cam=0.0):
+        x, y, z = cam
+        tx, ty, tz = target
+        yaw, pitch = _aim(x, y + raise_cam, z, tx, ty + lift, tz)
+        return (text, x, y + raise_cam, z, yaw, pitch, fov)
+
+    shots = [
+        ("Anflug vom Origin-Pad", 30, 118, 400, -8, 20, 75),
+        ("Landing: Old Wick, das Tor", 53.5, 91.7, 485.6, 0, 0, 85),
+        ("Hinter dem Tor: Maschinenhaus und Förderturm", 53.5, 91.7, 500, 0, -14, 90),
+        look("Ringstraße: Ottos Contract Office", toward("contract_office", 13), P("otto"), lift=3),
+        look("The Forge: Brann und Pip", toward("forge", 12), P("brann"), lift=2),
+        look("Assay Office: Ilse am Schalter, Hanne am Waschtrog", toward("assay_office", 13), P("ilse"), lift=4),
+        look("The Hearth: Nans Küche", toward("hearth", 12), P("nan"), lift=3),
+        look("Erzhof", toward("ore_yard", 5), P("ore_line_top"), lift=2),
+        ("Die Stadt von oben", -30, 150, 610, -135, 40, 80),
+        ("Am Korb: Blick in den Schacht", 53.5, 96, 536.5, 0, 48, 100),
+        look("Station 1 · The Terraces: Kips Erzlinie", P("kip_track_south"), P("kip_track_north"), raise_cam=1.5),
+        look("Station 1: Lift-Halt mit Glocke", toward("s1_bell", -4), P("s1_lift"), lift=1),
+        look("Station 2 · Upper Galleries: Ring und Wasserfall", toward("s2_bell", -3), P("bors"), fov=95),
+        look("Station 2: Tor in den Long Cut", toward("long_cut_door_88", 4), P("long_cut"), fov=90),
+        look("Station 3 · The Great Works", P("great_works"), P("great_works_door_185"), fov=95, lift=4),
+        look("Station 3: Sunder Cut, der Spalt nach draußen", P("sunder_cut"), P("sunder_window"), lift=6),
+        look("Station 4 · The Undercroft: Platz mit Lift-Loch", P("edda"), P("s4_lift"), fov=95, lift=3),
+        look("Station 4: The Emberseam", P("emberseam_door_38"), P("emberseam"), fov=95),
+        look("Sohle: Kalles Kettenschacht", P("floor_lift"), P("kalle_shaft"), fov=95, lift=3),
+        look("Sohle: Last Lamp", toward("last_lamp", 8), P("last_lamp"), fov=90, lift=3),
+    ]
+    return shots
+
+
+def tour(out, name="rundgang", cols=4, w=880, h=495):
     """Contact sheet of the walk from the landing to the floor, in the game's light."""
     from PIL import Image, ImageDraw
     dump = os.path.join(out, "dump")
     path = os.path.join(out, "shots", name + ".png")
-    rows = (len(TOUR) + cols - 1) // cols
+    marks = json.load(open(os.path.join(dump, "meta.json"), encoding="utf-8"))["marks"]
+    shots = tour_shots(marks)
+    rows = (len(shots) + cols - 1) // cols
     img = Image.new("RGB", (cols * w, rows * h), (20, 20, 20))
     dr = ImageDraw.Draw(img)
-    for i, (text, x, y, z, yaw, pitch, fov) in enumerate(TOUR):
+    for i, (text, x, y, z, yaw, pitch, fov) in enumerate(shots):
         tmp = path + ".%d.png" % i
         shot(dump, tmp, x, y, z, yaw, pitch, fov, w, h)
         tile = Image.open(tmp)
         img.paste(tile, ((i % cols) * w, (i // cols) * h))
         tile.close()
         os.remove(tmp)
-        dr.text(((i % cols) * w + 14, (i // cols) * h + 10), "%d · %s" % (i + 1, text), font=font(24, True),
+        dr.text(((i % cols) * w + 12, (i // cols) * h + 8), "%d · %s" % (i + 1, text), font=font(20, True),
                 fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0))
     img.save(path)
     return path
