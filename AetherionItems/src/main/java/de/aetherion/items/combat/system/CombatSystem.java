@@ -190,7 +190,8 @@ public final class CombatSystem {
             return null;
         }
         long tick = Bukkit.getCurrentTick();
-        if ((!state.inCombat(tick, COMBAT_WINDOW) && tick >= state.ringShowUntil) || !system.meleeInHand(player)) {
+        if (!system.meleeInHand(player)
+                || (!state.inCombat(tick, COMBAT_WINDOW) && tick >= state.ringShowUntil && !system.foeNear(player, state, tick))) {
             state.ringReady = false;
             return null;
         }
@@ -212,6 +213,27 @@ public final class CombatSystem {
         }
         int eighths = (int) Math.floor(charge / cfg.timedCharge * 8.0);
         return new Swing(Math.max(0, Math.min(7, eighths)), SwingLook.CHARGING, words);
+    }
+
+    /**
+     * A monster stands within nine blocks: the ring comes up before the first blow, on every server (Robb 2026-12-04:
+     * "den combat kreis gibts scheinbar nur auf mmo-t?" The ring only came up ten seconds after a hit, so outside the
+     * lesson it was rarely seen when it matters, at the first swing). Looked up every ten ticks per player.
+     */
+    private boolean foeNear(Player player, CombatState state, long tick) {
+        if (tick - state.foeCheckedTick >= 10 || tick < state.foeCheckedTick) {
+            state.foeCheckedTick = tick;
+            boolean near = false;
+            for (org.bukkit.entity.Entity entity : player.getNearbyEntities(9.0, 5.0, 9.0)) {
+                if (entity instanceof org.bukkit.entity.Monster monster && !monster.isDead() && monster.hasAI()
+                        && !monster.isInvisible()) {
+                    near = true;
+                    break;
+                }
+            }
+            state.foeNear = near;
+        }
+        return state.foeNear;
     }
 
     /** A lesson wants the ring up for {@code ticks} although nobody has been hit yet (Hilde's drill on Morningbell). */

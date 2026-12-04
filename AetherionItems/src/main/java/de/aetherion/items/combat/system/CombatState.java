@@ -17,6 +17,9 @@ final class CombatState {
     long exhaustedUntil;
     long fullSinceTick;
     long lastCombatTick = Long.MIN_VALUE / 4;
+    /** The swing ring's look-out for a monster close by (CombatSystem#foeNear). */
+    long foeCheckedTick = Long.MIN_VALUE / 4;
+    boolean foeNear;
     long denyUntil;
 
     long lastSprintTick = Long.MIN_VALUE / 4;

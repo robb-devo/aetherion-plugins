@@ -1076,15 +1076,22 @@ public class NpcListener implements Listener {
         // Hunt unlocks on first talk. Desk stays quiet until the first blueprint is stamped.
         enableBlueprintHunt(player);
 
+        // Robb 2026-12-04 (again): "surveyor öffnet direkt das menü ... dialog, dann menü öffnen. nich beides
+        // gleichzeitig". He speaks first; the desk is one chip under his line.
+        String deskChip = de.aetherion.quests.lang.LangPack.ui(player, "chip.surveyor_desk", "Stamping desk");
         if (hasStampedAnyBlueprint(player)) {
-            openSurveyorDesk(player);
+            LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player,
+                    playerHasSurveyorBlueprint(player) ? "surveyor.back_page" : "surveyor.back",
+                    playerHasSurveyorBlueprint(player) ? "Another page! Lay it on the desk, {player}."
+                            : "No new page today? The desk is yours all the same."));
+            thenOpen(player, npc, deskChip, () -> openSurveyorDesk(player));
             return;
         }
 
         if (playerHasSurveyorBlueprint(player)) {
             markSurveyorDeskReady(player);
             LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "surveyor.got_page", "A blueprint! Oh, that's a good one. Desk's yours — stamp it into a tool."));
-            openSurveyorDesk(player);
+            thenOpen(player, npc, deskChip, () -> openSurveyorDesk(player));
             return;
         }
 
@@ -1094,19 +1101,29 @@ public class NpcListener implements Listener {
                 de.aetherion.quests.lang.LangPack.say(player, "surveyor.bring_page_pad", "Bring the page, I stamp it into a tool. That opens the §6Mining pad§f."));
     }
 
+    /**
+     * A menu after a line, never with it: the menu is one chip under what the NPC just said (the bubble model), and
+     * for a chat reader it opens after a beat long enough to read the line.
+     */
+    private void thenOpen(Player player, QuestNPC npc, String chip, Runnable open) {
+        Runnable guarded = () -> {
+            if (player.isOnline()) {
+                open.run();
+            }
+        };
+        de.aetherion.quests.talk.TalkUx paged = de.aetherion.quests.talk.TalkUx.get();
+        if (paged != null && paged.choices(player, npc.getId(), npc.getName(), java.util.List.of(
+                de.aetherion.quests.talk.TalkUx.Choice.of(chip, net.kyori.adventure.text.format.NamedTextColor.GOLD, guarded)))) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(AetherionQuests.getInstance(), guarded, 60L);
+    }
+
     private void handleEldervaleUpgradeVisit(Player player, QuestNPC npc) {
         LivingNpcProfile.say(player, npc,
                 de.aetherion.quests.lang.LangPack.say(player, "eldervale_upgrade.open", "Forge is hot, {player}. Blueprinted tool + Upgrade Stone. I'll open the desk."));
-        // Dialog first, short beat, then forge GUI.
-        Bukkit.getScheduler().runTaskLater(
-                AetherionQuests.getInstance(),
-                () -> {
-                    if (player.isOnline()) {
-                        openBlueprintForge(player);
-                    }
-                },
-                40L
-        );
+        thenOpen(player, npc, de.aetherion.quests.lang.LangPack.ui(player, "chip.forge_desk", "Forge desk"),
+                () -> openBlueprintForge(player));
     }
 
     private void handleRootCellarVisit(Player player, QuestNPC npc) {
@@ -1435,7 +1452,7 @@ public class NpcListener implements Listener {
             if (HookChain.cinderNext(player)) {
                 // the hook first (Cinder, a few steps from here), the bosses after
                 de.aetherion.quests.ui.QuestHint.show(player, "ash_scout",
-                        de.aetherion.quests.lang.LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
+                        de.aetherion.quests.lang.LangPack.ui(player, "hint_label.cinder", "Talk to Cinder · Borderlands"));
                 return;
             }
             npcSay(player, npc,
@@ -2762,7 +2779,7 @@ public class NpcListener implements Listener {
     private static void pointFarmPad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "farm_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.farm_pad", "Farming Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.farm_pad", "Take the jump pad to the Farming Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.farm_pad", "→ Farming Isle pad · down the road from the barn"),
                 net.kyori.adventure.text.format.NamedTextColor.YELLOW));
@@ -2771,7 +2788,7 @@ public class NpcListener implements Listener {
     private static void pointForagePad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "forage_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.forage_pad", "Foraging Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.forage_pad", "Take the jump pad to the Foraging Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.forage_pad", "→ Foraging Isle pad · jump · Miss Canopy teaches the isle"),
                 net.kyori.adventure.text.format.NamedTextColor.GREEN));
@@ -2780,7 +2797,7 @@ public class NpcListener implements Listener {
     private static void pointFishPad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "fish_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.fish_pad", "Fishing Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.fish_pad", "→ Fishing Isle pad · out west"),
                 net.kyori.adventure.text.format.NamedTextColor.AQUA));

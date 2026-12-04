@@ -166,7 +166,7 @@ public final class HookChain {
     }
 
     private static void pointHere(Player player) {
-        QuestHint.show(player, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
+        QuestHint.show(player, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Talk to Cinder · Borderlands"));
     }
 
     /** In front of Cinder, between her and the player, at hand height. */
