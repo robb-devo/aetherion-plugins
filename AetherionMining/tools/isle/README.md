@@ -3,13 +3,18 @@
 The new Mining Isle is a rock pillar with one shaft, made from code like Morningbell. It replaces the purchased
 Mining Eldervale schematic in place (main world of mmo-r, same footprint, same landing spot of the Origin pad).
 
-State 2026-12-04: the isle is **built out in the generator** (town, stations, halls, floor). Nothing is on a
-server; the plugin's places and the swap come next. Concept and decisions: the doc "Neue Mining-Insel: Konzept",
-https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs (not yet in `docs/PROJECT_STATE.md`; that entry comes with the
-swap).
+State 2026-12-04: the isle is **built out in the generator** and the **plugin's places are moved to it** on the
+branch `claude/mining-isle-systems` (ore fields, config sections, the lift ride). Nothing is on a server. That
+branch must not be merged before the swap round: its default config describes the new isle, and `main` is live.
+Concept and decisions: the doc "Neue Mining-Insel: Konzept", https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs
+(not yet in `docs/PROJECT_STATE.md`; that entry comes with the swap).
 
-    python pillar.py <out>      # <out>/dump (blocks + palette + marks) and <out>/isle.json (named spots)
+    python pillar.py <out>      # <out>/dump (blocks + palette + marks) and <out>/isle.json (named spots, ore, places)
     python check.py <out>       # walks the dump: every place and person must hang on a path (exit 1 if not)
+    python places.py <out>      # <out>/config: the config sections of the Mining plugin, written from the isle
+    python apply_config.py ...  # puts those sections into a config.yml / lullveins.yml (the jar's, later the live ones)
+    python export.py <out>      # <out>/stage: the isle as chunks down to y -256, its props, a manifest
+    python swap_selftest.py <out>   # rehearses swap.py on a made-up world: apply, read back, roll back
     python light.py <out>/dump  # sky and block light as the game computes them, for the pictures
     python views.py <out>       # <out>/shots: aussen, schnitt, oben, rundgang
 
@@ -18,8 +23,13 @@ swap).
 | `pillar.py` | the rock, the pit and the shaft, the halls, the Haul Road, the water, the floors |
 | `kit.py` | the town's materials and pieces (masonry storey, timber storey, slate roof, lamps, cases, heaps) |
 | `town.py` | the rim: landing and gate, winding house and Headframe, five houses on the ring street, cottages, yard, trees |
-| `works.py` | below: lift stops with their bells, station huts, timber sets, Kip's ore line, the gantry on the floor |
+| `works.py` | below: lift stops with their bells, station huts, timber sets, the bench adits, Kip's Siding, the pad of Kalle's shaft on the floor |
+| `ores.py` | the ore: veins in the reachable rock faces, better the deeper (and the guard against scenery the plugin would pay for) |
 | `check.py` | the path check |
+| `places.py`, `apply_config.py` | the plugin's places: every spot of the config comes from a mark of the isle |
+| `export.py` | the stage: region files with only the isle's chunks, `decor.json`, `manifest.json` |
+| `swap.py`, `survey.py` | for the server host (standard library only): put the stage into the live world with a backup and a rollback; look at the server first without changing anything |
+| `datapack/lullvane-deep-world` | the data pack that lowers the overworld's floor to y -256 |
 | `light.py`, `views.py` | the preview pictures in the game's light |
 
 `pillar.py` puts a post and a lantern into the dump wherever a lamp prop stands, because the preview cannot draw
@@ -36,7 +46,7 @@ Shape, top to bottom (depth in blocks below the rim; the rim's ground block is y
 | 35, 80, 125 | Stations 1 to 3: a ring ledge each, a lift stage on the north side, the halls open off the ring |
 | 170 | The Undercroft: a plaza across the whole shaft. The lift goes on through a hole in it |
 | 170 to 300 | The Throat and the raw cavern: dark, only the lift and the waterfall pass through |
-| 300 | Floor: Last Lamp, Kalle's Chain Shaft (pit in the middle), pool of the waterfall |
+| 300 | Floor: Last Lamp, Kalle's Chain Shaft (a solid pad; the plugin draws the headframe and the cage), pool of the waterfall |
 
 Rules the shape follows:
 
@@ -54,3 +64,36 @@ Rules the shape follows:
 - People and scenes are marks in `isle.json` (otto, brann, pip, ilse, hanne, nan, old_wick, banksman, kip, bors,
   jory, edda, kalle, marta, the bells `s1_bell`..`s4_bell`, the lift stops, Kip's line): the plugin's places move
   to them in the systems round.
+
+## The systems on the new isle
+
+- **Ore.** Every ore, dense mineral block and plain stone / deepslate block in the main world is minable and grows
+  back (`MiningBlocks.TYPES`), and a broken block never opens the rock behind it. So `ores.py` puts ore only into
+  faces a player can reach from a path, and the scenery uses none of those blocks (`pillar.py` stops with
+  "MINABLE DECORATION" if it does; only Old Wick's lesson face is exempt).
+- **Places.** `places.py` writes `mine-isle`, the footprint, the districts, the cast, the props, Kip's line, the
+  lost lamps, the ambience and `mine-lift` from the marks, and `shaft-isle` for Lullveins. The district ids the
+  code names (`landing`, `great_works`, `rootdeep`, `emberseam`) are kept. No two people stand closer than twelve
+  blocks. The purchased schematic's paste command is gone (it would paste the old isle into the new one).
+- **Lift.** `MineLift` (plugin): step onto a stage, pick a stop, ride in a cage of display entities. A stop opens
+  for a player once they rang that station's bell on foot; the floor opens with the Undercroft's bell. Falling on
+  the isle never kills.
+
+## The swap round (not done; needs Robb's word)
+
+What cannot be seen from the repository and has to be read on the server first: `python3 survey.py --server
+<server folder> --stage <stage>` lists the worlds, the isle's region files, the saved entities in the old isle's
+chunks and every plugin file line that names a spot inside the isle's box (Quests `npcs.yml` and
+`forge-site.yml`, placed cast roles in `mine-cast.yml`, the live `shaft:` of `lullveins.yml`, regions).
+
+1. **Rehearse the deeper floor on a copy of mmo-r.** The data pack changes every normal overworld on the server
+   (main world, Lullveins, Veins, islands), not only the isle. Start the copy with the pack and all plugins, walk
+   the worlds, read the log. Then run `swap.py --apply` on the copy and walk the isle. Nothing below goes ahead
+   before this was clean.
+2. Merge the systems branch, build the Mining jar from the clean clone of `main`.
+3. Stop mmo-r. `swap.py` dry run, then `--apply` with `--datapack` (it backs up every file it touches).
+4. Patch the live YAMLs, never overwrite them: `apply_config.py` on the live `config.yml` (`--remove eldervale`)
+   and `lullveins.yml`; move the spots the survey listed (the forge site goes to the mark `forge_hammer`).
+5. One jar per plugin, start mmo-r, read the log, walk: pad from the Origin, Old Wick, lift and bells, Kip's
+   Siding, each hall's ore, Kalle's shaft on the floor.
+6. Back out: stop, `swap.py --rollback`, the old jar, the YAML copies.
