@@ -65,7 +65,7 @@ final class WeaponTempo {
 
     /**
      * After a hotbar switch: an old copy of the held weapon gets its {@code ⚡ Tempo} line (items from before the
-     * tempo only got it on the next join), and the action bar names the tempo whenever the weapon class changes.
+     * tempo only got it on the next join). The action bar stays quiet: the tempo is on the item.
      */
     void announce(Player player) {
         if (!player.isOnline()) {
@@ -84,13 +84,7 @@ final class WeaponTempo {
             system.items().refreshPlayerItems(player);
             player.updateInventory();
         }
-        double speed = speedOf(hand, id);
-        Double last = named.put(player.getUniqueId(), speed);
-        if (last == null || Math.abs(last - speed) > 1.0E-4) {
-            String plain = ChatColor.stripColor(line);
-            system.feedback().plain(player, plain + " · strike when the crosshair is full",
-                    plain + " · zuschlagen, wenn das Fadenkreuz voll ist", 50);
-        }
+        // Robb 2026-12-04: no tempo line over the hotbar on a switch any more; the tempo is an item stat.
     }
 
     /** The tooltip puts the tempo under the damage line; without one it never shows, so there is nothing to fix. */

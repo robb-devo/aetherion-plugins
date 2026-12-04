@@ -438,6 +438,7 @@ public final class AetherionQuests extends JavaPlugin {
             }
             // one forge on the Mining Isle: the Forgehand's row goes before the cast is restored
             de.aetherion.quests.npc.ForgeMerge.retireForgehand(this);
+            de.aetherion.quests.npc.RetiredNpcs.sweep(this);
             restoreQuestNpcs();
             if (npcEditor != null) {
                 npcEditor.restore();

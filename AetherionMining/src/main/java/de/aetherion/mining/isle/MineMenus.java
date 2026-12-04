@@ -49,6 +49,8 @@ public final class MineMenus implements Listener {
     }
 
     private final MineIsle isle;
+    /** Ilse: a first shift-click on "Sell" arms selling ALL specimens for a few seconds. */
+    private final Map<java.util.UUID, Long> sellAllArmed = new java.util.concurrent.ConcurrentHashMap<>();
 
     MineMenus(MineIsle isle) {
         this.isle = isle;
@@ -177,8 +179,8 @@ public final class MineMenus implements Listener {
         set(holder, 4, Material.WRITABLE_BOOK, "§6Foreman Contracts", lines(
                 "§7Three jobs, pinned up for you alone.",
                 "§7Hand-ins take goods from your bag.",
-                "§7Shifts count what you mine: deep ones",
-                "§7below the Deep Works line, Amethyst ones in /amethyst.",
+                "§7Shifts count what you mine below",
+                "§7the Deep Works line.",
                 "",
                 "§7Contracts stamped: §f" + profile.contractsDone(),
                 union > 0 ? "§7Union Card: §a+" + Math.round(union * 100) + "% pay" : "§8Union Card skill adds pay.",
@@ -346,7 +348,7 @@ public final class MineMenus implements Listener {
                 List<String> lore = new ArrayList<>();
                 for (Grade grade : Grade.values()) {
                     lore.add((profile.hasSpecimen(ore, grade) ? "§a✔ " : "§8✘ ") + grade.colored()
-                            + (grade == Grade.HEARTSTONE ? " §8(Amethyst Mine only)" : ""));
+                            + (grade == Grade.HEARTSTONE ? " §8(Undercroft only)" : ""));
                 }
                 lore.add("");
                 lore.add(ledger.rowComplete(player, ore) ? "§a✔ Row complete §7(+5 " + ore.display() + " Fortune)"
@@ -362,10 +364,26 @@ public final class MineMenus implements Listener {
             }
             set(holder, 48, Material.ARROW, "§7« Collections", lines(), (viewer, click) -> openAssay(viewer, 0));
             int count = MineItems.countSpecimens(player.getInventory(), isle.crystals(), null);
-            set(holder, 50, Material.GOLD_INGOT, count > 0 ? "§6Sell " + count + " Specimen" + (count == 1 ? "" : "s") : "§8No specimens to sell",
-                    lines("§7The cabinet keeps its record either way.", "§8Contracts may want one — check Otto first."),
+            int better = MineItems.countSpecimensAtLeast(player.getInventory(), isle.crystals(), Grade.FLAWLESS);
+            int rough = count - better;
+            boolean armed = sellAllArmed.getOrDefault(player.getUniqueId(), 0L) > System.currentTimeMillis();
+            set(holder, 50, Material.GOLD_INGOT, rough > 0 ? "§6Sell " + rough + " Rough Specimen" + (rough == 1 ? "" : "s")
+                            : "§8No Rough specimens to sell",
+                    lines("§7Click: sells §fRough §7ones only.",
+                            better > 0 ? "§7Keeps your §f" + better + " §7Flawless or better:" : "§7Flawless and better are kept:",
+                            "§8Brann's stones and marks want them,",
+                            "§8and the Assayer on Ore Ridge at Mining 20.",
+                            "",
+                            armed ? "§c§lShift-click again §cto sell ALL " + count + "." : "§8Shift-click twice: sell all " + count + "."),
                     (viewer, click) -> {
-                        if (isle.contracts().sellSpecimens(viewer) > 0) {
+                        boolean all = click != null && click.isShiftClick();
+                        if (all && sellAllArmed.getOrDefault(viewer.getUniqueId(), 0L) <= System.currentTimeMillis()) {
+                            sellAllArmed.put(viewer.getUniqueId(), System.currentTimeMillis() + 6_000L);
+                            openAssay(viewer, 1);
+                            return;
+                        }
+                        sellAllArmed.remove(viewer.getUniqueId());
+                        if (isle.contracts().sellSpecimens(viewer, all) > 0) {
                             openAssay(viewer, 1);
                         }
                     });
@@ -623,12 +641,14 @@ public final class MineMenus implements Listener {
         set(holder, 4, Material.SOUL_LANTERN, "§3The Last Lamp", board, null);
         List<String> critters = new ArrayList<>();
         for (MineCritters.Kind kind : MineCritters.Kind.values()) {
+            if ("shardling".equalsIgnoreCase(kind.id())) {
+                continue; // lived in the Amethyst Mine, which is gone
+            }
             critters.add(kind.colored() + " §8· §f" + profile.felled(kind.id()));
         }
         critters.add("");
         critters.add("§8Mites like heat. Moths like the grotto.");
         critters.add("§8Stonejaws wake after deep Seam Bursts.");
-        critters.add("§8Shardlings live in the Amethyst Mine.");
         set(holder, 20, Material.SPIDER_EYE, "§7What lives down here", critters, null);
         int jaws = 0;
         for (ItemStack stack : player.getInventory().getStorageContents()) {
@@ -712,7 +732,6 @@ public final class MineMenus implements Listener {
                 + "/" + AssayLedger.cabinetSize());
         card.add("§7Forge: " + isle.forge().rank(player).colored() + " §8(" + MineText.coins(profile.forgeRep()) + " rep)");
         card.add("§7Critters felled: §f" + profile.felledTotal());
-        card.add("§7Amethyst Mine: §dbest Resonance " + (int) profile.resonanceBest() + " §8· §7Geode Hearts " + profile.geodeHearts());
         card.add("");
         card.add("§eClick §7for your Mining skills.");
         set(holder, 4, Material.PLAYER_HEAD, "§6" + player.getName() + " §7· Miner's Card", card, (viewer, click) -> {
@@ -734,7 +753,6 @@ public final class MineMenus implements Listener {
                 "§7On Eldervale a geode forms when your",
                 "§7Strike Rhythm ends. Higher and longer runs",
                 "§7find more often and find better.",
-                "§7In the Amethyst Mine any ore strike can.",
                 "§7Hit it with a pickaxe to crack it.",
                 "§7Rough · Flawless · Perfect · §6Heartstone",
                 "",
@@ -745,7 +763,7 @@ public final class MineMenus implements Listener {
                 "§7Each tier adds permanent Fortune for that ore.",
                 "§7IV and VII add Mining Power for that ore.",
                 "",
-                "§7Eldervale and the Amethyst Mine count double.",
+                "§7Ore mined on Eldervale counts double.",
                 "§eClick §7for the Assay Office ledger."), (viewer, click) -> openAssay(viewer, 0));
         set(holder, 22, Material.BELL, "§eMine Events", lines(
                 isle.events().statusLine(),
@@ -773,14 +791,14 @@ public final class MineMenus implements Listener {
                 "§7Down there: cave-ins (spread your digging),",
                 "§7heat in the Emberseam, the dark in the Undercroft."), (viewer, click) -> openWick(viewer));
         set(holder, 30, Material.SPIDER_EYE, "§7Critters", lines(
-                "§6Cinder Mites §8· §bGloam Moths §8· §4Stonejaw §8· §dShardlings",
+                "§6Cinder Mites §8· §bGloam Moths §8· §4Stonejaw",
                 "§8Hollis keeps the tally at the Last Lamp."), (viewer, click) -> openLastLamp(viewer));
-        set(holder, 31, Material.AMETHYST_SHARD, "§d◆ The Amethyst Mine", lines(
-                "§7/amethyst · resets daily · geodes grow deeper",
-                "§7Build §dResonance §7for Fortune and finds.",
-                "§7Let it hit 100 and the geode shatters,",
-                "§7sometimes leaving a §dGeode Heart§7.",
-                "§6Heartstones §7grow only here."), null);
+        set(holder, 31, Material.CHAIN, "§d◆ The Lullveins", lines(
+                "§7Below the isle, from §fMining 30§7:",
+                "§7Kalle's Chain Shaft on Lantern Row's square.",
+                "§7Pillars, the Heart, Lull Splinters and",
+                "§7the one drill Master Gorm builds you.",
+                "§6Diamonds §7only grow down there."), null);
         set(holder, 32, Material.CLOCK, "§6Shift Streak", lines(
                 "§7Mine §f" + isle.plugin().getConfig().getInt("mine-isle.shift-blocks", 250) + " §7blocks on the isle in a day",
                 "§7to log a shift. Consecutive days stack",

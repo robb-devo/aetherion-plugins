@@ -235,8 +235,9 @@ public final class MineCritters implements Listener {
         de.aetherion.core.api.Vfx.puff(spot, Particle.BLOCK, 80, Math.max(1.0, 1.0), Material.DEEPSLATE.createBlockData());
         for (Player visitor : MineWorld.visitors(isle.plugin())) {
             if (visitor.getWorld().equals(world) && visitor.getLocation().distanceSquared(spot) < 64.0d * 64.0d) {
-                visitor.sendMessage("§4☠ The rock opens its mouth. §cA Stonejaw §7has woken up near §f" + player.getName()
-                        + "§7. §8Break its jaw, keep what it guards.");
+                de.aetherion.core.api.ActionBarLane.show(visitor, visitor.equals(player)
+                        ? "§4☠ §cA Stonejaw §7woke up! §8Break its jaw, keep what it guards."
+                        : "§4☠ §cA Stonejaw §7woke up near §f" + player.getName() + "§7.", 80);
             }
         }
         Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> spawn(Kind.STONEJAW, spot, player), 30L);
@@ -760,10 +761,7 @@ public final class MineCritters implements Listener {
                 isle.crystals().spawn(killer, crystal, grade, carats, at.getBlock().getLocation(), false);
             }
         }, 20L);
-        var line = MineText.legacy("§4☠ §f" + killer.getName() + " §7broke a §4Stonejaw§7's jaw. §8Something glitters where it fell.");
-        for (Player visitor : MineWorld.visitors(isle.plugin())) {
-            visitor.sendMessage(line);
-        }
+        MineText.bar(killer, "§4☠ §7Jaw broken. §dSomething glitters where it fell.");
     }
 
     /** The Stonejaw trophy; Hollis at the Last Lamp pays for it. */

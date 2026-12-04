@@ -124,7 +124,7 @@ public final class OrientationWatch implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {
                 ledger(player, LangPack.say(player, "ledger.autopickup_on",
-                        "That chime? Aetherion Level §e5§f, {player}. Drops fly to you now — auto pickup."));
+                        "That chime? Level §e5§f, {player}. Drops fly to you now — auto pickup."));
             }
         }, 50L);
     }

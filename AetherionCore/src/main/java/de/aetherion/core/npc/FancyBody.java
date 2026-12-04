@@ -42,6 +42,8 @@ public final class FancyBody {
     private static final Map<String, Spec> QUEUED = new LinkedHashMap<>();
     private static final Map<String, Route> ROUTES = new ConcurrentHashMap<>();
     private static final Map<String, Long> CLICK_COOL = new ConcurrentHashMap<>();
+    /** Players whose current NPC click already went on in a paged talk (Quests), with the time it did. */
+    private static final Map<UUID, Long> CONSUMED = new ConcurrentHashMap<>();
     private static boolean clickBridge;
     private static BukkitTask queueTask;
 
@@ -332,6 +334,22 @@ public final class FancyBody {
     }
 
     /**
+     * The click this player is making right now already turned a page of a paged talk (Quests calls this from its
+     * LOW click bridge). The body's own route then skips it: one click is one step, never "next page" AND "start
+     * the talk again" (2026-12-04, Robb: Old Wick's lesson looped, Kalle got stuck after one chip).
+     */
+    public static void consumeClick(UUID player) {
+        if (player != null) {
+            CONSUMED.put(player, System.currentTimeMillis());
+        }
+    }
+
+    private static boolean consumed(UUID player) {
+        Long at = CONSUMED.remove(player);
+        return at != null && System.currentTimeMillis() - at < 250L;
+    }
+
+    /**
      * Routes clicks on bodies whose name starts with {@code prefix} to {@code handler} (main thread, the click itself is
      * cancelled so FancyNpcs runs no actions of its own). One route per prefix; the longest matching prefix wins.
      */
@@ -367,6 +385,9 @@ public final class FancyBody {
                     FancyNpcFacade.cancel(event);
                     boolean left = isLeft(event);
                     Player player = click.player();
+                    if (consumed(player.getUniqueId())) {
+                        return; // the paged talk took this click
+                    }
                     String coolKey = player.getUniqueId() + "|" + name + "|" + left;
                     long now = System.currentTimeMillis();
                     Long until = CLICK_COOL.get(coolKey);

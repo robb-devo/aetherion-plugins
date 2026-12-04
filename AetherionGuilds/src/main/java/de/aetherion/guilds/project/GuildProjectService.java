@@ -269,7 +269,7 @@ public final class GuildProjectService {
     /** "From my island": what the stage needs, straight out of the player's own island storage. */
     public void contributeIsland(Player player, Guild guild) {
         if (hosts.personalService().byOwner(player.getUniqueId()) == null) {
-            player.sendMessage("§7You have no island of your own yet. §8(Aetherion Level 20)");
+            player.sendMessage("§7You have no island of your own yet. §8(Level 20)");
             return;
         }
         contributeFrom(player, guild, IslandHost.personal(player.getUniqueId()), "your island");

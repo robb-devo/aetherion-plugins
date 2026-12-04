@@ -201,9 +201,9 @@ public final class PathLadder {
                     : "Beat a boss at the Rite Circle (Borderlands).");
         }
         if (f.level() < ProgressionService.ISLAND_LEVEL) {
-            out.add(de ? "Aetherion-Level " + ProgressionService.ISLAND_LEVEL + " bringt deine eigene Insel (jetzt "
+            out.add(de ? "Level " + ProgressionService.ISLAND_LEVEL + " bringt deine eigene Insel (jetzt "
                     + f.level() + "). Jedes Skill-Level zählt mit."
-                    : "Aetherion Level " + ProgressionService.ISLAND_LEVEL + " brings your own island (now "
+                    : "Level " + ProgressionService.ISLAND_LEVEL + " brings your own island (now "
                     + f.level() + "). Every skill level counts.");
         }
         if (!f.floorOne()) {
@@ -214,7 +214,7 @@ public final class PathLadder {
             out.add(de ? "Bring einen Skill auf Level 50" + best + "." : "Get one skill to level 50" + best + ".");
         }
         if (f.level() < 75) {
-            out.add(de ? "Erreiche Aetherion-Level 75 (jetzt " + f.level() + ")." : "Reach Aetherion Level 75 (now " + f.level() + ").");
+            out.add(de ? "Erreiche Level 75 (jetzt " + f.level() + ")." : "Reach Level 75 (now " + f.level() + ").");
         }
         if (!f.pathwarden()) {
             out.add(de ? "Besiege den Pathwarden (Kolosseum)." : "Beat the Pathwarden (Colosseum).");
@@ -231,10 +231,10 @@ public final class PathLadder {
             {"Mounted", "Bring Temper six iron ingots for horseshoes.", "Your own horse."},
             {"Hooked", "Get the grappling hook from Cinder in the Borderlands.", "The grappling hook: the high ground opens."},
             {"Rite Victor", "Beat a Borderlands boss at the Rite Circle.", "Your first boss and its loot."},
-            {"Islander", "Reach Aetherion Level 20 (all your skill levels together).", "Your own island, guilds, Compacted recipes."},
+            {"Islander", "Reach Level 20 (all your skill levels together).", "Your own island, guilds, Compacted recipes."},
             {"Delver", "Clear Dungeon Floor 1 (T2 gear recommended).", "Dungeon Cores."},
             {"Master", "Get one skill to level 50.", "Mastery of one craft."},
-            {"Exile", "Reach Aetherion Level 75 and beat the Pathwarden.", "The Exile, founding a guild."},
+            {"Exile", "Reach Level 75 and beat the Pathwarden.", "The Exile, founding a guild."},
             {"Bellbearer", "Craft the Aetherion Summons and beat Aetherion.", "The finale."},
     };
 
@@ -243,10 +243,10 @@ public final class PathLadder {
             {"Beritten", "Bring Temper sechs Eisenbarren für Hufeisen.", "Dein eigenes Pferd."},
             {"Am Haken", "Hol dir bei Cinder in den Borderlands den Enterhaken.", "Der Enterhaken: Die Höhen stehen dir offen."},
             {"Ritus-Sieger", "Besiege einen Borderlands-Boss am Ritus-Kreis.", "Dein erster Boss und seine Beute."},
-            {"Inselbesitzer", "Erreiche Aetherion-Level 20 (alle Skill-Level zusammen).", "Eigene Insel, Gilden, verdichtete Rezepte."},
+            {"Inselbesitzer", "Erreiche Level 20 (alle Skill-Level zusammen).", "Eigene Insel, Gilden, verdichtete Rezepte."},
             {"Tiefgänger", "Schaff Dungeon-Ebene 1 (T2-Ausrüstung empfohlen).", "Dungeon-Cores."},
             {"Meister", "Bring einen Skill auf Level 50.", "Meisterschaft in einem Handwerk."},
-            {"Exilant", "Erreiche Aetherion-Level 75 und besiege den Pathwarden.", "Das Exil, eine Gilde gründen."},
+            {"Exilant", "Erreiche Level 75 und besiege den Pathwarden.", "Das Exil, eine Gilde gründen."},
             {"Glockenträger", "Stell die Aetherion Summons her und besiege Aetherion.", "Das Finale."},
     };
 }

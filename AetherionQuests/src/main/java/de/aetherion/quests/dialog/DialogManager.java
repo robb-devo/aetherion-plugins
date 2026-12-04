@@ -1953,9 +1953,9 @@ public class DialogManager implements Listener {
             return new String[] {
                     "Miss Ledger, Capital records. Let me show you how you grow here.",
                     "Everything you do trains a skill: chopping trains Foraging, digging Mining, fighting Combat.",
-                    "All your skills together raise your §eAetherion Level§f. And skills open §dtalents§f.",
+                    "All your skills together raise your §eLevel§f. And skills open §dtalents§f.",
                     "Open Journal › Character › §dSkills§f and put one talent into a free slot.",
-                    "Talents grow with their skill. More slots open at Aetherion Level 5, 10, 20 and beyond.",
+                    "Talents grow with their skill. More slots open at Level 5, 10, 20 and beyond.",
                     "Then look at your §eCodex§f, top-left. It counts trees, ores and kills, and pays coins.",
                     "Do both, {player}, and you get my stamp."
             };
@@ -2100,7 +2100,7 @@ public class DialogManager implements Listener {
         if (dialogId.equalsIgnoreCase("sphere_proctor_intro")) {
             return new String[] {
                     "Hello! Pigs are for beginners. I test the next step: cows.",
-                    "You need Aetherion level five, and then you catch me one cow in a sphere. Alive, please.",
+                    "You need level five, and then you catch me one cow in a sphere. Alive, please.",
                     "Do that, and you're officially a proper catcher. I'll even write it down."
             };
         }
@@ -2108,7 +2108,7 @@ public class DialogManager implements Listener {
         if (dialogId.equalsIgnoreCase("quarry_broker_intro")) {
             return new String[] {
                     "Hello. I decide who gets into the Builders' Guild, and I'm very picky.",
-                    "You'll need Aetherion level twenty before I even look at you.",
+                    "You'll need level twenty before I even look at you.",
                     "Then bring me one Compacted Cobblestone. Not compressed, compacted. That brick proves you're serious about building."
             };
         }
@@ -2192,7 +2192,7 @@ public class DialogManager implements Listener {
                 });
             }
             return de.aetherion.quests.lang.LangPack.dialogs(player, "isle_clerk_intro.default", new String[] {
-                    "Personal island unlocks at Aetherion Level §e20§f.",
+                    "Personal island unlocks at Level §e20§f.",
                     "Journal › Company › Island. Claim it there. I don't do paperwork.",
                     "A clerk who doesn't do paperwork. Yes. I know."
             });
@@ -2221,7 +2221,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("bar_whisper_intro")) {
             return new String[] {
-                    "Psst. {player}. Bottom of your screen — that bar. Your §bAetherion Level§f.",
+                    "Psst. {player}. Bottom of your screen — that bar. Your §bLevel§f.",
                     "Stats, unlocks, new places… most of this world opens through it.",
                     "Keep playing. The bar notices."
             };

@@ -736,9 +736,9 @@ public class HarvestListener implements Listener {
         }
         lastPowerHint.put(player.getUniqueId(), now);
         if (HarvestRules.requiresPickaxe(block)) {
-            player.sendMessage("§cNeed a pickaxe for this ore.");
+            de.aetherion.core.api.ActionBarLane.show(player, "§cNeeds a pickaxe.");
             return;
         }
-        player.sendMessage("§cWrong tool. Pickaxe→stone/ore, axe→wood, hoe→crops.");
+        de.aetherion.core.api.ActionBarLane.show(player, "§cWrong tool §8· §7pickaxe: stone/ore · axe: wood · hoe: crops");
     }
 }

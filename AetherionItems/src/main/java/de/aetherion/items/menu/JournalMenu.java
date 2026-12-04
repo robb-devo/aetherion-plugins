@@ -122,7 +122,7 @@ public final class JournalMenu {
         STATS(AetherionManagerGUI.STATS_SLOT, "Stats", Material.EXPERIENCE_BOTTLE, Chapter.CHARACTER,
                 "Your level, gear and active stats."),
         SKILLS(AetherionManagerGUI.SKILLS_SLOT, "Skills", Material.NETHERITE_SCRAP, Chapter.CHARACTER,
-                "Your skills and talents. Talents go into slots; more slots come with your Aetherion Level."),
+                "Your skills and talents. Talents go into slots; more slots come with your Level."),
         PETS(AetherionManagerGUI.PETS_SLOT, "Pets", Material.LEAD, Chapter.CHARACTER,
                 "Your caught pets. Equip one: they add stats, quietly."),
         STORAGE(AetherionManagerGUI.STORAGE_SLOT, "Storage", Material.ENDER_CHEST, Chapter.CHARACTER,

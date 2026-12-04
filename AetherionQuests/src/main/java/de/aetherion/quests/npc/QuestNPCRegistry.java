@@ -1012,14 +1012,7 @@ public class QuestNPCRegistry {
                 "auction_house_intro",
                 ""
         ));
-        registerNPC(new QuestNPC(
-                "amethyst_mines_guide",
-                "Crystal Guide",
-                NPCType.FLAVOR,
-                "",
-                "amethyst_mines_guide_intro",
-                ""
-        ));
+        // amethyst_mines_guide (Crystal Guide) retired with the Amethyst Mine: RetiredNpcs removes any left standing
 
         // Idea NPCs — not placed. /questnpc extras hands out anchors; place one to try it.
         registerNPC(new QuestNPC(

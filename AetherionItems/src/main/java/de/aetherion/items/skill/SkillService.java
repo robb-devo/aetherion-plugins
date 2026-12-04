@@ -153,8 +153,8 @@ public final class SkillService implements StatProvider, Listener {
             return "";
         }
         return de.aetherion.core.exile.Say.t(player,
-                "§7Opens at §fAetherion Level " + SLOT_LEVELS[slotIndex] + "§7.",
-                "§7Öffnet bei §fAetherion-Level " + SLOT_LEVELS[slotIndex] + "§7.");
+                "§7Opens at §fLevel " + SLOT_LEVELS[slotIndex] + "§7.",
+                "§7Öffnet bei §fLevel " + SLOT_LEVELS[slotIndex] + "§7.");
     }
 
     public String tabSlotLine(Player player, int slotIndex) {
@@ -1423,7 +1423,7 @@ public final class SkillService implements StatProvider, Listener {
             worldPaceNote(player);
         }
         claimLevelShards(player, rows);
-        String title = "§6Aetherion Level " + AetherionLevel.coloredLevel(current);
+        String title = "§6Level " + AetherionLevel.coloredLevel(current);
         String next = nextGateLine(player, current);
         boolean shown = big
                 ? de.aetherion.items.util.CardsBridge.big(player, t(player, "Level up", "Level-Up"), title, rows, null, next, "§6", null)
@@ -1436,7 +1436,7 @@ public final class SkillService implements StatProvider, Listener {
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.2f);
         }
         if (!shown) {
-            player.sendMessage("§6Aetherion Level §f" + previous + " §7→ " + AetherionLevel.coloredLevel(current));
+            player.sendMessage("§6Level §f" + previous + " §7→ " + AetherionLevel.coloredLevel(current));
             for (String row : rows) {
                 player.sendMessage("§8   " + row);
             }

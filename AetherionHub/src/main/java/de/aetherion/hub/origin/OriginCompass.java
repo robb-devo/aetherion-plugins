@@ -358,6 +358,11 @@ public final class OriginCompass {
     // ------------------------------------------------------------------ tour
 
     private void offerTour(Player player, OriginProfile profile) {
+        // Robb 2026-12-04: "New to Origin? do /origin" in chat confused everyone (the menu behind it too). The strands
+        // and the Journal lead new players now; the tour stays reachable for whoever types /origin tour.
+        if (true) {
+            return;
+        }
         if (profile.tourStep >= 0 || !profile.mark("tour_offered")) {
             return;
         }

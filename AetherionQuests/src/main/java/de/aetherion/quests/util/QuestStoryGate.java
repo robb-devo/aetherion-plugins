@@ -455,7 +455,7 @@ public final class QuestStoryGate {
         }
         int level = QuestSkillGate.accountLevel(player);
         if (level > 0 && level < AUTO_PICKUP_LEVEL) {
-            tips.add(guide(player, "autopickup", "Auto pickup turns on at Aetherion Level §f5§7 — you're Level §f{0}§7.")
+            tips.add(guide(player, "autopickup", "Auto pickup turns on at Level §f5§7 — you're Level §f{0}§7.")
                     .replace("{0}", String.valueOf(level)));
         }
         return tips;

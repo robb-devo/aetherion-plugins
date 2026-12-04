@@ -213,15 +213,13 @@ public final class AssayLedger {
     }
 
     /** A specimen was just claimed — register it and pay any row / crown / column it completes. */
-    void onSpecimen(Player player, IsleOre ore, Grade grade) {
+    boolean onSpecimen(Player player, IsleOre ore, Grade grade) {
         MineProfiles.Profile profile = isle.profiles().of(player);
         if (!profile.cabinet.add(ore.id() + ":" + grade.id())) {
-            return;
+            return false;
         }
         isle.profiles().markDirty();
-        int filled = profile.cabinet.size();
-        player.sendMessage("§d✦ New for your Specimen Cabinet: " + grade.colored() + " " + ore.color() + ore.crystalName()
-                + " §8(" + filled + "/" + cabinetSize() + ")");
+        // the find's card says "new in your Cabinet" (no chat line any more)
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 1.2f);
         if (grade != Grade.HEARTSTONE && rowComplete(player, ore) && profile.cabinetRewards.add("row:" + ore.id())) {
             isle.profiles().markDirty();
@@ -253,6 +251,7 @@ public final class AssayLedger {
                 }
             }
         }
+        return true;
     }
 
     /** DEV: fill or clear the cabinet (rewards not paid). */

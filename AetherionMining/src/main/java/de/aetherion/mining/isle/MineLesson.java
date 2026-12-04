@@ -148,15 +148,12 @@ public final class MineLesson {
             if (!player.isOnline()) {
                 return;
             }
-            player.showTitle(Title.title(MineText.legacy("§6§lMINING ELDERVALE"),
-                    MineText.legacy(t(player, "§7Deep rock: it wants power and rhythm.",
-                            "§7Tiefer Fels: er will Kraft und Takt.")),
-                    Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
-            player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.4f, 0.7f);
+            // Robb 2026-12-04: arriving was a wall of chat. Now: the area card on landing, then Old Wick calls you
+            // over in a bubble over his head, and the lesson bar up top points at him. No chat.
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.0f);
-            player.sendMessage(t(player,
-                    "§6⚒ §fIsle lesson §8· §eOld Wick §7keeps the lamp by the landing — follow the bar up top.",
-                    "§6⚒ §fInsel-Lektion §8· §eOld Wick §7hütet die Lampe am Anleger — folg der Leiste oben."));
+            isle.cast().call(player, MineRole.LAMPWARDEN, t(player,
+                    "Over here, {player}! By the lamp. New on the rock?",
+                    "Hier rüber, {player}! An der Lampe. Neu auf dem Fels?"));
         }, 50L);
         if (teacher() == null) {
             Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {

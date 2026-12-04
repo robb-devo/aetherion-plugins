@@ -136,21 +136,21 @@ ui:
     tutorial_forager: "Akt I · der Forager · Eiche fällen, wohin du schaust"
     tutorial_egon_pier: "Akt I · Egon · am Pier"
     story_next:
-      deed: "Weiter · Deed, der Isle Clerk · ab Aetherion Level 20"
-      nell: "Weiter · Nell · Hafengassen · Aetherion Level 50"
-      ysolde_road: "Erzähl's Ysolde · Archiv · Aetherion Level 60"
-      veil: "Der Schleierkai · die Fähre nimmt dich ab Aetherion Level 75 mit"
+      deed: "Weiter · Deed, der Isle Clerk · ab Level 20"
+      nell: "Weiter · Nell · Hafengassen · Level 50"
+      ysolde_road: "Erzähl's Ysolde · Archiv · Level 60"
+      veil: "Der Schleierkai · die Fähre nimmt dich ab Level 75 mit"
       orrin: "Weiter · Orrin · das Observatorium, weit im Westen der Hofstadt"
       gardener: "Weiter · der Gärtnerjunge · am Tor zum Wurzelgrund"
       doors: "Die Großen Tore des Schlosses · vielleicht hören sie jetzt zu"
     ferry:
       harbour: "Keine Fahrgäste, die mit dem Hafen noch nicht fertig sind. Erst das, dann der Nebel."
-      both: "Erst zwei Dinge: Aetherion Level §e75§7, und den §cPathwarden§7 einmal besiegt."
+      both: "Erst zwei Dinge: Level §e75§7, und den §cPathwarden§7 einmal besiegt."
       warden: "Besieg erst einmal den §cPathwarden§7. Eine Crypt-Phiole, dann der Proctor im Kolosseum."
       # unused since A-52; kept, the overlay is additive
       road: "Die Straße des Rats ist für dich noch versiegelt. Ysolde im Archiv weiß davon."
-      warden_down: "§8Fähre §8» §7Der §cPathwarden§7 liegt. Der Fährmann am Schleierkai bringt dich ab Aetherion Level §e75§7 rüber."
-      level: "Der Nebel ist nicht bereit für dich. Komm mit Aetherion Level §e75§7 wieder."
+      warden_down: "§8Fähre §8» §7Der §cPathwarden§7 liegt. Der Fährmann am Schleierkai bringt dich ab Level §e75§7 rüber."
+      level: "Der Nebel ist nicht bereit für dich. Komm mit Level §e75§7 wieder."
     exile:
       ferryman: "Runter von der Fähre · sprich mit dem Fährmann"
     egon_wood_first: "Hinweis · Egon · erst Holz"
@@ -242,7 +242,7 @@ ui:
     tip_pick: "Temper: Die Mining Pickaxe 2 ist deine Mining Pickaxe mit Eisen und Kohle. Sie bricht Eisenerz."
   # /guide + Discord tips (QuestStoryGate#guideTips) — one "next" at a time
   guide:
-    autopickup: "Auto-Pickup schaltet sich bei Aetherion-Level §f5§7 ein — du bist Level §f{0}§7."
+    autopickup: "Auto-Pickup schaltet sich bei Level §f5§7 ein — du bist Level §f{0}§7."
     vex_gate: "Als Nächstes: §cSergeant Vex §7am Tor zu den Borderlands — ein kurzer Kampf-Drill an seinem Golem."
     temper_south: "Als Nächstes: §eTemper §7an der Südstraße Richtung Minen — verschmilz einen Booster."
     ledger_capital: "Als Nächstes: §dMiss Ledger §7in der Capital — Journal › Atlas › Teleports › Hauptstadt, oder §f/capital§7."
@@ -671,9 +671,9 @@ dialogs:
   ledger_intro:
     - "Miss Ledger, Archiv der Capital. Ich zeig dir, wie du hier stärker wirst."
     - "Alles, was du tust, trainiert einen Skill: Hacken Foraging, Graben Mining, Kämpfen Combat."
-    - "Alle Skills zusammen heben dein §eAetherion-Level§f. Und Skills schalten §dTalente§f frei."
+    - "Alle Skills zusammen heben dein §eLevel§f. Und Skills schalten §dTalente§f frei."
     - "Öffne Journal › Charakter › §dSkills§f und setz ein Talent in einen freien Platz."
-    - "Talente wachsen mit ihrem Skill. Mehr Plätze gibt es ab Aetherion-Level 5, 10, 20 und später."
+    - "Talente wachsen mit ihrem Skill. Mehr Plätze gibt es ab Level 5, 10, 20 und später."
     - "Dann schau in deinen §eCodex§f, oben links. Er zählt Bäume, Erze und Kills und zahlt Coins."
     - "Mach beides, {player}, dann kriegst du meinen Stempel."
   farmer_intro:
@@ -745,7 +745,7 @@ dialogs:
     - "Tier II, III, IV — die Steine werden fies teuer. Schnell."
   isle_clerk_intro:
     default:
-      - "Die eigene Insel gibt's ab Aetherion Level §e20§f."
+      - "Die eigene Insel gibt's ab Level §e20§f."
       - "Journal › Gemeinschaft › Insel. Dort beanspruchen. Ich mach keinen Papierkram."
       - "Ein Beamter ohne Papierkram. Ja. Ich weiß."
     after_seal:
@@ -777,7 +777,7 @@ dialogs:
     - "Foraging §e5§f. Dann je ein Compressed Oak, Birch, Spruce."
     - "Drei Proben. Fette Auszahlung. Dann ab zum Hacken, {player}."
   bar_whisper_intro:
-    - "Psst. {player}. Unten am Bildschirm — die Leiste. Dein §bAetherion Level§f."
+    - "Psst. {player}. Unten am Bildschirm — die Leiste. Dein §bLevel§f."
     - "Stats, Unlocks, neue Orte… das meiste hier öffnet sich darüber."
     - "Spiel weiter. Die Leiste merkt sich das."
   vince_intro:
@@ -934,11 +934,11 @@ dialogs:
     - "Bring mir drei Verdichtete Kabeljaue für meine Proben. Ich zahl anständig, und mein Klemmbrett ist endlich glücklich."
   sphere_proctor_intro:
     - "Hallo! Schweine sind was für Anfänger. Ich prüfe den nächsten Schritt: Kühe."
-    - "Du brauchst Aetherion-Level fünf, und dann fängst du mir eine Kuh in einer Sphäre. Bitte lebendig."
+    - "Du brauchst Level fünf, und dann fängst du mir eine Kuh in einer Sphäre. Bitte lebendig."
     - "Schaffst du das, bist du offiziell ein richtiger Fänger. Ich schreib's sogar auf."
   quarry_broker_intro:
     - "Hallo. Ich entscheide, wer in die Baugilde kommt, und ich bin sehr wählerisch."
-    - "Du brauchst Aetherion-Level zwanzig, bevor ich dich überhaupt anschaue."
+    - "Du brauchst Level zwanzig, bevor ich dich überhaupt anschaue."
     - "Dann bring mir einen Verdichteten Bruchstein. Nicht gepresst, verdichtet. Der Ziegel beweist, dass du es mit dem Bauen ernst meinst."
   slag_poet_intro:
     - "Hallo! Ich grab am Ore Ridge, und in meiner Freizeit schreib ich Gedichte darüber."
@@ -1034,7 +1034,7 @@ dialogs:
     after_toll:
       - "Vier Schläge zur Dämmerung, sagt sie? Hab's aufgeschrieben. Zweimal."
       - "Bring mir alles, was älter ist als die Registry. Siegel. Briefe. Fetzen."
-      - "Deine Inselurkunde kommt mit Aetherion Level §e20§f. Lies die Ecke."
+      - "Deine Inselurkunde kommt mit Level §e20§f. Lies die Ecke."
     old_seal_done:
       - "Eldervale. So hieß dieses Königreich. Die Registry schwört, das gab's nie."
       - "Eine Seite hat überlebt. Ein König namens §fCorvin§f. Gelehrter, kein Soldat."
@@ -1049,7 +1049,7 @@ dialogs:
     musing_seal:
       - "Eldervale. Corvin. Ich sag sie immer wieder. Vielleicht werden sie leichter."
     letters_gate:
-      - "Die nächste Spur braucht jemand Stärkeren. Aetherion Level §e30§f."
+      - "Die nächste Spur braucht jemand Stärkeren. Level §e30§f."
     remind_letters:
       - "Drei Briefe, {player}. Welt-Kisten. Mach alles auf, woran du vorbeikommst."
       - "Versiegelt, gezeichnet 'M'. Lies sie nicht unterwegs. …Du wirst sie lesen."
@@ -1066,7 +1066,7 @@ dialogs:
     musing_letters:
       - "Eine Frau. Eine Tochter. Das Märchenbuch hat beide vergessen. Kaum ein Zufall."
     anchor_gate:
-      - "Die nächste Spur führt durch raues Land. Komm mit Aetherion Level §e40§f wieder."
+      - "Die nächste Spur führt durch raues Land. Komm mit Level §e40§f wieder."
     remind_third_anchor:
       - "§eHesper Kael§f. Das Lager unter dem §eFallen Anchor§f, draußen im Westen."
       - "Frag nach dem dritten Anker. Dann lass ihn reden."
@@ -1081,7 +1081,7 @@ dialogs:
     musing_fading:
       - "Leute, die ihre eigene Haustür vergessen. Die alten Bücher hatten ein Wort dafür."
     road_gate:
-      - "Werd stärker, {player}. Aetherion Level §e60§f. Dann öffnen wir die Straße."
+      - "Werd stärker, {player}. Level §e60§f. Dann öffnen wir die Straße."
     remind_silent_road:
       - "Der §cPathwarden§f, {player}. Eine Crypt-Phiole, dann der §6Proctor§f im Kolosseum."
       - "Bring das Schreiben. Brich das Wachs nicht. Das will ich selbst."
@@ -1146,11 +1146,11 @@ dialogs:
     default:
       - "Fähre! Fähre zum — hm. Wohin ging die noch gleich?"
       - "Heute keine Fahrgäste. Der Nebel sagt nein. Nicht, solange der §cPathwarden§f für dich noch steht."
-      - "Besieg ihn einmal, komm mit Aetherion Level §e75§f wieder. Der Nebel mag runde Zahlen."
+      - "Besieg ihn einmal, komm mit Level §e75§f wieder. Der Nebel mag runde Zahlen."
     waiting:
       - "Ein Fahrgast? Der erste seit… einer Weile. Einer langen Weile."
       - "Der Nebel ist nicht bereit für dich. Das Boot, ehrlich gesagt, auch nicht."
-      - "Komm mit Aetherion Level §e75§f wieder. Der Nebel mag runde Zahlen."
+      - "Komm mit Level §e75§f wieder. Der Nebel mag runde Zahlen."
     soon:
       - "Der Nebel ist heute dünn genug. Für dich jedenfalls."
       - "Frag mich, oder läute die Glocke am Steg. Einmal. Das zählt."
@@ -1540,7 +1540,7 @@ talk:
     codex_seen: "Dein Kontobuch. Jeder Baum, jedes Erz, jeder Kill landet da drin — Stufen zahlen Münzen."
     codex_next: "Jetzt dein §eCodex§f — oben links auf derselben Seite, oder §e/codex§f."
     loadout_set: "Da, dein erstes Talent. Es wird stärker, während sein Skill levelt."
-    autopickup_on: "Hörst du das? Aetherion-Level §e5§f, {player}. Drops fliegen jetzt zu dir — Auto-Pickup."
+    autopickup_on: "Hörst du das? Level §e5§f, {player}. Drops fliegen jetzt zu dir — Auto-Pickup."
     early_egon: "§aEgon§f, Hafenpier. Zehn Eiche. Dann komm zurück."
     early_kit: "Zu früh, {player}. Erst das Kit, dann Talente."
     skill_ok: "Skill sitzt. Gut. Gestempelt."
@@ -1633,7 +1633,7 @@ talk:
         lines:
           - "Skills sind das, was du tust. Sie leveln von allein, während du arbeitest."
           - "Talente kommen in einen freien Talent-Platz: Journal › Charakter › Skills. Sie wachsen mit ihrem Skill."
-          - "Ein Platz ist zum Start frei. Mehr gibt es mit dem Aetherion-Level: 5, 10, 20 und später."
+          - "Ein Platz ist zum Start frei. Mehr gibt es mit dem Level: 5, 10, 20 und später."
       travel:
         label: "Rumkommen"
         echo: "Wie komm ich hier überhaupt rum?"
@@ -1955,7 +1955,7 @@ talk:
         label: "Wie komm ich rüber?"
         echo: "Wie komme ich hinüber?"
         intro: "Zwei Dinge, dann lässt dich der Nebel durch."
-        level: "Aetherion Level §e75§7."
+        level: "Level §e75§7."
         warden: "Besieg den §cPathwarden§7 einmal. Eine Crypt-Phiole, dann der Proctor im Kolosseum."
         then: "Dann frag mich, oder läute die Glocke am Steg."
         # unused since A-52; kept, the overlay is additive

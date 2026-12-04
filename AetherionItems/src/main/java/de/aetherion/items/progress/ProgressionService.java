@@ -198,15 +198,15 @@ public final class ProgressionService {
     }
 
     public String islandHint() {
-        return "§7Reach Aetherion Level §f" + ISLAND_LEVEL + "§7 to claim your island.";
+        return "§7Reach Level §f" + ISLAND_LEVEL + "§7 to claim your island.";
     }
 
     public String guildHint() {
-        return "§7Found your own guild at Aetherion Level §f" + GUILD_LEVEL + "§7.";
+        return "§7Found your own guild at Level §f" + GUILD_LEVEL + "§7.";
     }
 
     public String guildJoinHint() {
-        return "§7Reach Aetherion Level §f" + GUILD_JOIN_LEVEL + "§7 to join a guild. Founding one opens at §f"
+        return "§7Reach Level §f" + GUILD_JOIN_LEVEL + "§7 to join a guild. Founding one opens at §f"
                 + GUILD_LEVEL + "§7.";
     }
 

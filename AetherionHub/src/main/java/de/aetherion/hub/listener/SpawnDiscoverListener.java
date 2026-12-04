@@ -197,8 +197,7 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
         ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
                 "§b✦ §f" + name + " §7· teleport unlocked"
         ));
-        player.sendMessage("§b✦ §eNew area: §f" + name + "§e.");
-        player.sendMessage(de.aetherion.core.api.JournalText.t("§7Teleport unlocked — Manager → Teleports."));
+        // Robb 2026-12-04: no chat lines on arrival; title + action bar say it once.
         de.aetherion.core.api.ProgressAccess progress = de.aetherion.core.api.AetherServices.progress();
         if (progress != null) {
             progress.unlock(player, "SPAWN_UNLOCKER", "Teleports", "Manager → Teleports");

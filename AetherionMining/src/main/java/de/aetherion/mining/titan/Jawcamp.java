@@ -387,7 +387,6 @@ public final class Jawcamp implements Listener {
         placePeople();
         placed.add(label(new Location(world, -13.0, OY + 3.4, -10.0), "§6§lThe Heartforge\n§7Bonegrafts · Titan Runes"));
         placed.add(label(new Location(world, GX + 0.5, OY + 4.5, 0.5), "§4§lThe Gullet\n§7Mining 40 · step onto the throat"));
-        placed.add(label(new Location(world, 8.5, OY + 6.6, -11.5), "§d§lThe Veins\n§7Amethyst Mine · Mining 30"));
         board = label(new Location(world, 34.5, OY + 3.4, 10.0), boardText());
         placed.add(board);
         Bukkit.getScheduler().runTaskTimer(plugin, this::ambience, 40L, 10L);

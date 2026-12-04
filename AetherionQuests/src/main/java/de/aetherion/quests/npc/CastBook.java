@@ -227,7 +227,7 @@ public final class CastBook {
         v.doubtStage = 3;
         topic(v, "Skills or talents?",
                 "Skills are what you do: Mining, Farming, Foraging, Fishing, Combat. They level by themselves while you work.",
-                "Talents go into a talent slot and grow with their skill. More slots come with your Aetherion Level.");
+                "Talents go into a talent slot and grow with their skill. More slots come with your Level.");
         topic(v, "What's left for me?",
                 "Fields first. Then my stamp.",
                 "After that, every skill has an isle. I'll point.");

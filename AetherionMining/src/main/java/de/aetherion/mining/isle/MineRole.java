@@ -49,7 +49,7 @@ public enum MineRole {
             List.of(
                     "Carats don't lie. Miners do. Put it on the scale.",
                     "A Perfect grade is rarer than an honest foreman.",
-                    "Heartstones only grow in the Amethyst Mine. The mountain keeps the best in the basement.",
+                    "Heartstones only grow in the Undercroft. The mountain keeps the best in the basement.",
                     "Fill a row and the whole seam starts paying you respect.",
                     "The record board's up there. Your name isn't. Yet."
             )),

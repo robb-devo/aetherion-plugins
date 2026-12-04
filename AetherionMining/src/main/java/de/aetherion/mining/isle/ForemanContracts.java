@@ -78,8 +78,8 @@ public final class ForemanContracts {
             } catch (IllegalArgumentException ignored) {
                 return null;
             }
-            if (ore == null) {
-                return null;
+            if (ore == null || form == Form.VEINS || ore == IsleOre.AMETHYST) {
+                return null; // Amethyst Mine leftovers: the slot restocks with a job that can be done
             }
             return new Contract(ore, form, Math.max(1, section.getInt("amount", 1)), Math.max(0L, section.getLong("coins")),
                     Math.max(0, section.getInt("xp")), section.getString("client", "The Foreman"));
@@ -291,8 +291,12 @@ public final class ForemanContracts {
         isle.profiles().markDirty();
     }
 
-    /** Sells every specimen in the inventory at the Assayer's price. */
-    public long sellSpecimens(Player player) {
+    /**
+     * Sells specimens at the Assayer's price. {@code everything} false sells Rough ones only: Flawless and better are
+     * what Brann's stones and marks and the Mining-20 Assayer ask for, so one careless click never sells those
+     * (2026-12-04 code check). Selling those too needs the confirmed shift-click in the menu.
+     */
+    public long sellSpecimens(Player player, boolean everything) {
         PlayerInventory inventory = player.getInventory();
         ItemStack[] contents = inventory.getStorageContents();
         long total = 0L;
@@ -302,12 +306,16 @@ public final class ForemanContracts {
             if (value <= 0L) {
                 continue;
             }
+            Grade grade = isle.crystals().gradeOf(contents[slot]);
+            if (!everything && grade != null && grade.ordinal() > Grade.ROUGH.ordinal()) {
+                continue;
+            }
             total += value;
             sold += contents[slot].getAmount();
             contents[slot] = null;
         }
         if (sold == 0) {
-            MineText.bar(player, "§7No specimens to sell.");
+            MineText.bar(player, everything ? "§7No specimens to sell." : "§7No Rough specimens to sell.");
             return 0L;
         }
         inventory.setStorageContents(contents);
@@ -331,7 +339,7 @@ public final class ForemanContracts {
             pool.add(IsleOre.GOLD);
         }
         if (level >= 40) {
-            pool.addAll(List.of(IsleOre.DIAMOND, IsleOre.AMETHYST));
+            pool.add(IsleOre.DIAMOND);
         }
         if (level >= 60) {
             pool.add(IsleOre.EMERALD);
@@ -342,9 +350,8 @@ public final class ForemanContracts {
         Form form;
         if (roll < 0.10d && level >= 15) {
             form = Form.SPECIMEN;
-        } else if (roll < 0.25d && level >= 30) {
-            form = Form.VEINS;
-        } else if (roll < 0.43d) {
+        } else if (roll < 0.40d) {
+            // no Veins shifts: the Amethyst Mine is gone (Robb 2026-12-04)
             form = Form.DEEP;
         } else if (roll < 0.63d && compressedId(ore) != null) {
             form = Form.COMPRESSED;

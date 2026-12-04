@@ -35,8 +35,13 @@ public final class VeinsCommand implements CommandExecutor, TabCompleter {
             }
             if (veins.isVeins(player.getWorld())) {
                 veins.leave(player);
-            } else {
+            } else if (player.hasPermission("aetherion.mines.admin")) {
                 veins.enter(player);
+            } else {
+                // Robb 2026-12-04: the Amethyst Mine is gone. Deep mining is the Lullveins now.
+                player.sendMessage(de.aetherion.core.api.AetherServices.german(player)
+                        ? "§7Die Amethystmine ist geschlossen. §8Tiefer geht's über §fKalles Kettenschacht§8 auf der Mining Isle (ab Mining 30)."
+                        : "§7The Amethyst Mine is closed. §8Deeper mining is §fKalle's Chain Shaft§8 on the Mining Isle (from Mining 30).");
             }
             return true;
         }

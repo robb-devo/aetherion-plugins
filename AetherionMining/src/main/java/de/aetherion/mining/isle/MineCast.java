@@ -81,6 +81,8 @@ public final class MineCast implements Listener {
     private boolean warnedNoFancy;
     private BukkitTask task;
     private final TalkDesk wickDesk;
+    /** Every NPC of the cast talks in the bubble (Robb 2026-12-04: no chat dialog anywhere, no straight-to-menu). */
+    private final Map<MineRole, TalkDesk> desks = new EnumMap<>(MineRole.class);
     private final CastIdle idle;
 
     MineCast(MineIsle isle) {
@@ -89,6 +91,12 @@ public final class MineCast implements Listener {
         this.anchorKey = new NamespacedKey(isle.plugin(), "mine_npc_anchor");
         this.file = new File(isle.plugin().getDataFolder(), "mine-cast.yml");
         this.wickDesk = wickDesk();
+        desks.put(MineRole.LAMPWARDEN, wickDesk);
+        for (MineRole role : MineRole.values()) {
+            if (role != MineRole.LAMPWARDEN) {
+                desks.put(role, desk(role));
+            }
+        }
         this.idle = new CastIdle(isle);
         load();
     }
@@ -136,6 +144,125 @@ public final class MineCast implements Listener {
                 "Map…", player -> isle.menus().open(player, MineRole.LAMPWARDEN),
                 "Mind your lamp.")
                 .german("Karte…", "Pass auf deine Lampe auf.");
+    }
+
+    private static TalkDesk.Topic topic(String label, net.kyori.adventure.text.format.NamedTextColor color, String echo,
+                                        String labelDe, String echoDe, List<String> en, List<String> de) {
+        return TalkDesk.Topic.of(label, color, echo, en.toArray(String[]::new))
+                .de(labelDe, echoDe, de.toArray(String[]::new));
+    }
+
+    /** The rest of the cast: an opener, two questions, their board one chip away, goodbye. */
+    private TalkDesk desk(MineRole role) {
+        var gold = net.kyori.adventure.text.format.NamedTextColor.GOLD;
+        var yellow = net.kyori.adventure.text.format.NamedTextColor.YELLOW;
+        String en;
+        String de;
+        List<TalkDesk.Topic> topics;
+        String board;
+        String boardDe;
+        String bye;
+        String byeDe;
+        switch (role) {
+            case CLERK -> {
+                en = "Contract Office. Three jobs, one stamp, no refunds, {player}.";
+                de = "Auftragsbüro. Drei Jobs, ein Stempel, kein Umtausch, {player}.";
+                topics = List.of(
+                        topic("How does it work?", gold, "How do contracts work?", "Wie läuft das?", "Wie funktionieren Aufträge?",
+                                List.of("I pin three jobs up for you: hand-ins from your bag, or shifts that count what you mine below the Deep Works line.",
+                                        "Done one? Come back and I stamp it: coins, Mining XP and Forge Reputation for Brann's board."),
+                                List.of("Ich häng dir drei Jobs an: Abgaben aus deiner Tasche, oder Schichten, die zählen, was du unter der Deep-Works-Linie abbaust.",
+                                        "Einen erledigt? Komm zurück, ich stempel ihn ab: Münzen, Mining-XP und Ruf für Branns Schmiede.")),
+                        topic("What pays best?", yellow, "What pays best?", "Was zahlt am besten?", "Was zahlt am besten?",
+                                List.of("Compressed ore, far above trader price. Press 128 into one in the Recipe Book, or let a Pocket Forge do it while you dig.",
+                                        "Deep shifts pay better. Deep shifts also have fewer ceilings."),
+                                List.of("Komprimiertes Erz, weit über Händlerpreis. 128 werden im Rezeptbuch zu einem, oder eine Pocket Forge macht das beim Graben.",
+                                        "Tiefe Schichten zahlen besser. Tiefe Schichten haben auch weniger Decke.")));
+                board = "Contracts…";
+                boardDe = "Aufträge…";
+                bye = "Sign here. Next!";
+                byeDe = "Hier unterschreiben. Der Nächste!";
+            }
+            case FORGEMASTER -> {
+                en = "Ore's just rock that hasn't met me yet. What'll it be, {player}?";
+                de = "Erz ist nur Fels, der mich noch nicht kennt. Was darf's sein, {player}?";
+                topics = List.of(
+                        topic("Blueprint tools?", gold, "Can you raise my blueprint tool?", "Bauplan-Werkzeuge?", "Kannst du mein Bauplan-Werkzeug verbessern?",
+                                List.of("Bring the tool and the matching Upgrade Stone. I raise it a tier, I to IV. Boosters stay on it.",
+                                        "Stones are on my Wares page: compressed ore and coins, higher up a good specimen."),
+                                List.of("Bring das Werkzeug und den passenden Upgrade Stone. Ich heb es eine Stufe, I bis IV. Booster bleiben drauf.",
+                                        "Steine gibt's auf meiner Waren-Seite: komprimiertes Erz und Münzen, weiter oben ein gutes Fundstück.")),
+                        topic("Forge Marks?", yellow, "What's a Forge Mark?", "Schmiedemarken?", "Was ist eine Schmiedemarke?",
+                                List.of("A Mark is hammered into you, not the steel. It stays with you for every pick you swing.",
+                                        "The top ones want Compressed Diamond. Diamonds only grow down in the Lullveins: Kalle's shaft on Lantern Row."),
+                                List.of("Eine Marke schlag ich in dich, nicht in den Stahl. Sie bleibt bei dir, egal welche Hacke du schwingst.",
+                                        "Die obersten wollen Komprimierten Diamant. Diamanten wachsen nur unten in den Lullveins: Kalles Schacht am Lantern Row.")));
+                board = "Forge…";
+                boardDe = "Schmiede…";
+                bye = "Temper the head, trust the swing.";
+                byeDe = "Härte den Kopf, vertrau dem Schwung.";
+            }
+            case COOK -> {
+                en = "Eat before you go down, {player}. Nobody mines well hungry.";
+                de = "Iss, bevor du runtergehst, {player}. Hungrig gräbt keiner gut.";
+                topics = List.of(
+                        topic("What do you cook?", gold, "What do you cook?", "Was kochst du?", "Was kochst du?",
+                                List.of("Rations that only work on the rock: a pasty for the long haul, coffee for the rhythm, broth for bragging.",
+                                        "One at a time, love. Your stomach's not a sack."),
+                                List.of("Rationen, die nur am Fels wirken: Pastete für lange Schichten, Kaffee für den Takt, Brühe zum Angeben.",
+                                        "Eine nach der anderen, Liebes. Dein Magen ist kein Sack.")),
+                        topic("How do I pay?", yellow, "How do I pay?", "Wie bezahl ich?", "Wie bezahl ich?",
+                                List.of("In ore. Coins taste of pockets."),
+                                List.of("Mit Erz. Münzen schmecken nach Hosentasche.")));
+                board = "Kitchen…";
+                boardDe = "Küche…";
+                bye = "Mind you eat, love.";
+                byeDe = "Und denk ans Essen, Liebes.";
+            }
+            case ASSAYER -> {
+                en = "Carats don't lie, {player}. Put it on the scale.";
+                de = "Karat lügen nicht, {player}. Leg's auf die Waage.";
+                topics = List.of(
+                        topic("Specimens?", gold, "What are specimens?", "Fundstücke?", "Was sind Fundstücke?",
+                                List.of("When your Strike Rhythm ends, the rock sometimes grows a geode. Crack it: that's a specimen, Rough to Perfect.",
+                                        "Every new one fills a slot in your Specimen Cabinet. A full row makes the whole seam pay you respect."),
+                                List.of("Wenn dein Schlagrhythmus endet, wächst manchmal eine Geode aus dem Fels. Knack sie: das ist ein Fundstück, Rough bis Perfect.",
+                                        "Jedes neue füllt einen Platz in deinem Fundstück-Kabinett. Eine volle Reihe bringt der ganzen Ader Respekt bei.")),
+                        topic("Should I sell?", yellow, "Should I sell mine?", "Soll ich verkaufen?", "Soll ich meine verkaufen?",
+                                List.of("Rough ones, gladly. Keep your Flawless and Perfect: Brann's stones and marks ask for them.",
+                                        "And at Mining twenty the Assayer on Ore Ridge wants one Crystal Find. Keep that one too."),
+                                List.of("Rough-Stücke, gern. Flawless und Perfect behältst du: Branns Steine und Marken wollen die.",
+                                        "Und bei Mining 20 will der Assayer auf dem Ore Ridge einen Kristallfund. Den behältst du auch.")));
+                board = "Cabinet…";
+                boardDe = "Kabinett…";
+                bye = "Mind the carats.";
+                byeDe = "Achte auf die Karat.";
+            }
+            default -> { // HERMIT
+                en = "You made it down, {player}. Most turn back at the Fangs.";
+                de = "Du hast es runter geschafft, {player}. Die meisten drehen an den Fangs um.";
+                topics = List.of(
+                        topic("What's down here?", gold, "What's down here?", "Was gibt's hier unten?", "Was gibt's hier unten?",
+                                List.of("The Undercroft. Lit by nothing, pays best. Heartstones only grow this deep.",
+                                        "Stonejaws wake after deep seam bursts. Bring me a jaw and I pay."),
+                                List.of("Die Undercroft. Kein Licht, beste Bezahlung. Heartstones wachsen nur so tief.",
+                                        "Stonejaws wachen nach tiefen Aderstößen auf. Bring mir einen Kiefer, ich zahl.")),
+                        topic("What do you trade?", yellow, "What do you trade?", "Was handelst du?", "Was handelst du?",
+                                List.of("Flares and canaries, fair price, paid in ore. Nobody down here takes coins seriously."),
+                                List.of("Leuchtfeuer und Kanarienvögel, fairer Preis, bezahlt in Erz. Hier unten nimmt keiner Münzen ernst.")));
+                board = "Last Lamp…";
+                boardDe = "Letzte Lampe…";
+                bye = "Keep a light on.";
+                byeDe = "Lass ein Licht an.";
+            }
+        }
+        String opener = en;
+        String openerDe = de;
+        return new TalkDesk(isle.plugin(), "mine_isle_" + role.id(), role.display(), role.color(), "isle_hand",
+                () -> liveLocation(role), () -> liveHologram(role),
+                player -> MineLesson.t(player, opener, openerDe), topics,
+                board, player -> isle.menus().open(player, role), bye)
+                .german(boardDe, byeDe);
     }
 
     /** Where the NPC actually stands right now (its FancyNpcs body), else its placed spot. */
@@ -237,7 +364,9 @@ public final class MineCast implements Listener {
             task.cancel();
             task = null;
         }
-        wickDesk.shutdown();
+        for (TalkDesk desk : desks.values()) {
+            desk.shutdown();
+        }
         for (MineRole role : MineRole.values()) {
             despawn(role);
         }
@@ -548,13 +677,14 @@ public final class MineCast implements Listener {
         }
         if (role != MineRole.LAMPWARDEN && isle.lesson().deferring(player)) {
             say(player, role, MineLesson.t(player,
-                    "Old Wick's lesson first — the bar up top shows the way. Then come see me.",
-                    "Erst Old Wicks Lektion — die Leiste oben zeigt den Weg. Dann komm zu mir."));
+                    "Old Wick's lesson first. The bar up top shows the way. Then come see me.",
+                    "Erst Old Wicks Lektion. Die Leiste oben zeigt den Weg. Dann komm zu mir."));
             return;
         }
         isle.compass().met(player, role);
-        // Wick talks first (bubble + chips); his map sits behind "Map…".
-        if (role == MineRole.LAMPWARDEN && wickDesk.click(player)) {
+        // Everyone talks first (bubble + chips); the board sits one chip away. Classic chat players get the board.
+        TalkDesk desk = desks.get(role);
+        if (desk != null && desk.click(player)) {
             return;
         }
         isle.menus().open(player, role);
@@ -566,10 +696,28 @@ public final class MineCast implements Listener {
         barked.keySet().removeIf(key -> key.startsWith(prefix));
     }
 
-    public void say(Player player, MineRole role, String line) {
-        if (player != null) {
-            player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
+    /** Calls the player over: a bubble over this NPC's head, for this player only (no chat). */
+    void call(Player player, MineRole role, String line) {
+        TalkDesk desk = desks.get(role);
+        if (desk != null && player != null) {
+            barked.put(player.getUniqueId() + ":" + role.id(), System.currentTimeMillis());
+            desk.bark(player, line);
         }
+    }
+
+    /** A line from this NPC: in their bubble when the player stands near, else one chat line. */
+    public void say(Player player, MineRole role, String line) {
+        if (player == null) {
+            return;
+        }
+        TalkDesk desk = desks.get(role);
+        Location at = liveLocation(role);
+        boolean near = at != null && at.getWorld() != null && at.getWorld().equals(player.getWorld())
+                && at.distanceSquared(player.getLocation()) < 8.0d * 8.0d;
+        if (near && desk != null && desk.sayLine(player, line)) {
+            return;
+        }
+        player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
     }
 
     /** Little flourish at an NPC (forge sparks, hearth smoke) for menu moments. */
@@ -582,7 +730,9 @@ public final class MineCast implements Listener {
     }
 
     private void tick() {
-        wickDesk.tick();
+        for (TalkDesk desk : desks.values()) {
+            desk.tick();
+        }
         if (Bukkit.getCurrentTick() % 100 < 10) {
             ensureAll();
         }
@@ -615,7 +765,11 @@ public final class MineCast implements Listener {
                     if (last == null || now - last > BARK_COOLDOWN_MS) {
                         barked.put(key, now);
                         List<String> barks = entry.getKey().barks();
-                        say(player, entry.getKey(), barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+                        TalkDesk desk = desks.get(entry.getKey());
+                        // a bubble over their head, never chat (Robb 2026-12-04: "warum hat Brann Chat-Dialog")
+                        if (desk != null && !isle.lesson().deferring(player)) {
+                            desk.bark(player, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+                        }
                     }
                 }
             }

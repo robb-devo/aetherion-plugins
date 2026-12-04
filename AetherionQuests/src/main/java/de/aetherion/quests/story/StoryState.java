@@ -255,7 +255,7 @@ public final class StoryState implements StoryAccess {
             if (!hasPlayerFlag(player, PATHWARDEN_DOWN)) {
                 setPlayerFlag(player, PATHWARDEN_DOWN);
                 player.sendMessage(de.aetherion.quests.lang.LangPack.ui(player, "tip.ferry.warden_down",
-                        "§8Ferry §8» §7The §cPathwarden§7 is down. The Ferryman at the Veil Quay takes you across at Aetherion Level §e75§7."));
+                        "§8Ferry §8» §7The §cPathwarden§7 is down. The Ferryman at the Veil Quay takes you across at Level §e75§7."));
             }
             return;
         }
@@ -317,7 +317,7 @@ public final class StoryState implements StoryAccess {
         boolean level = StoryFlow.meetsLevel(player, 75);
         if (!warden && !level) {
             return de.aetherion.quests.lang.LangPack.ui(player, "tip.ferry.both",
-                    "Two things first: Aetherion Level §e75§7, and the §cPathwarden§7 beaten once.");
+                    "Two things first: Level §e75§7, and the §cPathwarden§7 beaten once.");
         }
         if (!warden) {
             return de.aetherion.quests.lang.LangPack.ui(player, "tip.ferry.warden",
@@ -325,7 +325,7 @@ public final class StoryState implements StoryAccess {
         }
         if (!level) {
             return de.aetherion.quests.lang.LangPack.ui(player, "tip.ferry.level",
-                    "The fog isn't ready for you. Come back at Aetherion Level §e75§7.");
+                    "The fog isn't ready for you. Come back at Level §e75§7.");
         }
         return null;
     }

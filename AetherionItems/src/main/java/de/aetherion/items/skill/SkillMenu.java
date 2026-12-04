@@ -393,7 +393,7 @@ public final class SkillMenu implements Listener {
     private ItemStack profileIcon(Player player) {
         int account = skills.accountLevel(player);
         List<String> lore = new ArrayList<>();
-        lore.add("§7Aetherion Level " + AetherionLevel.coloredLevel(account)
+        lore.add("§7Level " + AetherionLevel.coloredLevel(account)
                 + "§8/§7" + AetherionLevel.MAX_LEVEL);
         lore.add(AetherionLevel.bar(skills.accountXp(player)));
         lore.add("§7Rank: " + displayRank(player, account));
@@ -478,7 +478,7 @@ public final class SkillMenu implements Listener {
         return named(
                 Material.TRIPWIRE_HOOK,
                 t(player, "§eNext: Slot ", "§eAls Nächstes: Platz ") + (unlocked + 1),
-                t(player, "§7Opens at §fAetherion Level " + at + "§7.", "§7Öffnet bei §fAetherion-Level " + at + "§7."),
+                t(player, "§7Opens at §fLevel " + at + "§7.", "§7Öffnet bei §fLevel " + at + "§7."),
                 SkillProgression.miniBar(fill, "§e") + " §7" + level + "§8/§7" + at,
                 "",
                 t(player, "§8Every skill, quest and find counts.", "§8Jeder Skill, jede Quest, jeder Fund zählt.")
@@ -503,16 +503,16 @@ public final class SkillMenu implements Listener {
                 t(player, "§7New talents open as a skill levels up.", "§7Neue Talente öffnen sich mit dem Skill-Level."),
                 t(player, "§7Utility talents follow your best skill.", "§7Utility-Talente folgen deinem besten Skill."),
                 "",
-                t(player, "§7Slots open at Aetherion Level:", "§7Plätze öffnen bei Aetherion-Level:"),
+                t(player, "§7Slots open at Level:", "§7Plätze öffnen bei Level:"),
                 slots.toString(),
                 "",
                 t(player, "§7New rarity every §f" + SkillProgression.RARITY_EVERY + " §7skill levels:",
                         "§7Neue Seltenheit alle §f" + SkillProgression.RARITY_EVERY + " §7Skill-Level:"),
                 "§f Common §aUncommon §bRare §5Epic §6Legendary §dMythic",
                 "",
-                t(player, "§7Every §f" + AetherionLevel.STAT_EVERY + " §7Aetherion Levels: §a+1 Damage §7& §c+1 Health§7.",
-                        "§7Alle §f" + AetherionLevel.STAT_EVERY + " §7Aetherion-Level: §a+1 Schaden §7& §c+1 Leben§7."),
-                t(player, "§7Auto pickup at Aetherion Level §f", "§7Auto-Pickup ab Aetherion-Level §f")
+                t(player, "§7Every §f" + AetherionLevel.STAT_EVERY + " §7Levels: §a+1 Damage §7& §c+1 Health§7.",
+                        "§7Alle §f" + AetherionLevel.STAT_EVERY + " §7Level: §a+1 Schaden §7& §c+1 Leben§7."),
+                t(player, "§7Auto pickup at Level §f", "§7Auto-Pickup ab Level §f")
                         + de.aetherion.items.listener.AutoPickupListener.UNLOCK_LEVEL + "§7."
         );
     }
@@ -657,14 +657,14 @@ public final class SkillMenu implements Listener {
                 return named(
                         Material.IRON_TRAPDOOR,
                         t(player, "§eSlot ", "§ePlatz ") + (index + 1) + t(player, " §8· §eNext", " §8· §eAls Nächstes"),
-                        t(player, "§7Opens at §fAetherion Level " + at + "§7.", "§7Öffnet bei §fAetherion-Level " + at + "§7."),
+                        t(player, "§7Opens at §fLevel " + at + "§7.", "§7Öffnet bei §fLevel " + at + "§7."),
                         SkillProgression.miniBar(fill, "§e") + " §7" + level + "§8/§7" + at
                 );
             }
             return named(
                     Material.GRAY_DYE,
                     t(player, "§8Slot ", "§8Platz ") + (index + 1) + t(player, " §7· Locked", " §7· Zu"),
-                    t(player, "§7Opens at §fAetherion Level " + at + "§7.", "§7Öffnet bei §fAetherion-Level " + at + "§7.")
+                    t(player, "§7Opens at §fLevel " + at + "§7.", "§7Öffnet bei §fLevel " + at + "§7.")
             );
         }
         AetherSkill skill = skills.inSlot(player, index);
