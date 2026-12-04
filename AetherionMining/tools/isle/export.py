@@ -10,6 +10,7 @@ The stage is not a world. swap.py puts it into the live world's region files on 
 keeps a copy of everything it touches and can take it back. The chunks reach down to y -256, so the world must
 run with the data pack in datapack/lullvane-deep-world (min_y -256, height 576) before they are loaded.
 """
+import hashlib
 import json
 import os
 import shutil
@@ -50,6 +51,18 @@ def block_entities(w):
     return by_chunk
 
 
+def content_hash(w):
+    """One hash over every block of the isle (by state name, so palette order does not matter) and its props."""
+    h = hashlib.sha256()
+    names = sorted(set(w.palette))
+    order = {n: i for i, n in enumerate(names)}
+    remap = np.array([order[n] for n in w.palette], dtype=np.uint16)
+    h.update("\n".join(names).encode())
+    h.update(np.ascontiguousarray(remap[w.blocks]).astype("<u2").tobytes())
+    h.update(json.dumps(decor.listing(w), sort_keys=True).encode())
+    return h.hexdigest()
+
+
 def export(w, out):
     stage = os.path.join(out, "stage")
     if os.path.isdir(stage):
@@ -83,6 +96,8 @@ def export(w, out):
         "needs": {"min_y": MIN_SECTION * 16, "height": (MAX_SECTION - MIN_SECTION + 1) * 16,
                   "datapack": "lullvane-deep-world"},
         "solid_blocks": int(np.count_nonzero(w.blocks)),
+        # the isle itself, independent of how the region files were compressed: an export made elsewhere must match
+        "blocks_sha256": content_hash(w),
         "props": len(w.props),
         "ore": getattr(w, "ore", {}),
     }

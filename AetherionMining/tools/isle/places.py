@@ -10,6 +10,8 @@ change to the isle never leaves an NPC standing in a wall.
 
   config/mining-config.yml     the sections for AetherionMining/config.yml (replace them whole)
   config/lullveins.yml         shaft-isle for AetherionMining/lullveins.yml
+  config/quests-forge-site.yml, config/mine-cast.yml
+                               what two state files on the server have to hold after the swap (they are not config)
   config/places.md             the same as a table to read
 
 Yaw as in the game: 0 = south (+z), 90 = west, 180 = north, -90 = east.
@@ -388,6 +390,18 @@ def build(out):
                  "# empties this line.\n")
         fh.write("shaft-isle: %s\n" % json.dumps(pl["kalle_shaft"]))
     rows.append(("Kalle's chain shaft", pl["kalle_shaft"]))
+    # State files a server keeps outside its config: what they have to say once the isle is swapped.
+    fh_mark = isle.marks["forge_hammer"]
+    with open(os.path.join(cfg, "quests-forge-site.yml"), "w", encoding="utf-8") as fh:
+        fh.write("# plugins/AetherionQuests/forge-site.yml: where the forge's anvil stands (Items finds the anvil near it)\n"
+                 "site:\n  world: world\n  x: %.1f\n  y: %.1f\n  z: %.1f\n  yaw: 0.0\n" % (
+                     fh_mark["x"] + 0.5, fh_mark["y"], fh_mark["z"] + 0.5))
+    with open(os.path.join(cfg, "mine-cast.yml"), "w", encoding="utf-8") as fh:
+        fh.write("# plugins/AetherionMining/mine-cast.yml: nobody placed by hand, so every role stands on its preset of the\n"
+                 "# new isle on the next start. The two moves of the old isle (Brann up to the anvil, Wick to the landing)\n"
+                 "# count as done: the presets already are those places.\n"
+                 "seeded: false\nforge-up: true\nwick-landing: true\n")
+    rows.append(("forge anvil (Quests forge-site.yml)", "%d %d %d" % (fh_mark["x"], fh_mark["y"], fh_mark["z"])))
     with open(os.path.join(cfg, "places.md"), "w", encoding="utf-8") as fh:
         fh.write("| what | where |\n|---|---|\n")
         for a, b in rows:

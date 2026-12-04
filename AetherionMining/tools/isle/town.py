@@ -464,6 +464,15 @@ def forge(w, c):
     for x in range(7, 10):                                               # the hammer's bed
         for z in range(5, 8):
             c.set(x, -1, z, "polished_andesite" if (x, z) != (8, 6) else "chiseled_stone_bricks")
+    # The anvil is not scenery: Items' blueprint forge finds it (BlueprintForgeStation looks for an anvil near the
+    # forge site) and its drop hammer strikes on it. The chain hangs from the first solid block two to four over
+    # the anvil, so the hammer gets a timber gallows of its own: two posts and a beam.
+    c.set(8, 0, 6, "anvil[facing=east]")
+    for z in (5, 7):
+        for y in range(0, 4):
+            c.set(8, y, z, log("y"))
+    for z in (5, 6, 7):
+        c.set(8, 4, z, log("z"))
     c.mark("forge_hammer", 8, 0, 6, facing="south")
     c.mark("brann", 5, 0, 6, facing="south")
     for z in (2, 8):
