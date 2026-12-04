@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
-"""The served pack of the ride and horseshoe round (2026-12-04, PR #289) against the live one, before the swap.
+"""The served pack of Mining test round 1 (2026-12-04, PR #292) against the live one, before the swap.
 
   python3 pack_check.py <live.zip> <new.zip>
 
-The new pack is built on the PC with build_served_pack.py from the live zip. This round brings the Iron Horseshoes'
-own model and sprite and their code 8611 on minecraft:iron_nugget. Those must be in the new pack and differ from
-the live one, and no file of the live pack may be missing: exit 1 otherwise. Everything else that differs is
-listed, not judged (the generators own more than this round's files): read the list before the go.
-
-The code sits in the item model of minecraft:iron_nugget: models/item/iron_nugget.json for 1.21.1, in the base pack
-or its v1_21_1 overlay. At least one such file must be new or changed and name the code and the horseshoe's model.
+The new pack is built on the PC with build_served_pack.py from the live zip. This round brings the Canopy Cleaver
+blueprint's own parchment: its texture is new and its model points at it (it pointed at the axe's sprite). Both must
+be in the new pack and differ from the live one, and no file of the live pack may be missing: exit 1 otherwise.
+Everything else that differs is listed, not judged (the generators own more than this round's files).
 """
 import hashlib
 import sys
 import zipfile
 
-SHOE = ("assets/aetherion/models/item/quest/horseshoes.json", "assets/aetherion/textures/item/quest/horseshoes.png")
-NUGGET = "assets/minecraft/models/item/iron_nugget.json"
-CODE = "8611"
-MODEL = "aetherion:item/quest/horseshoes"
+SHOE = ("assets/minecraft/models/item/blueprint_canopy_cleaver.json",
+        "assets/minecraft/textures/item/blueprint_canopy_cleaver.png")
+NUGGET = "assets/minecraft/models/item/blueprint_canopy_cleaver.json"
+CODE = "blueprint_canopy_cleaver"
+MODEL = "minecraft:item/blueprint_canopy_cleaver"
 
 
 def sha1(path):
@@ -60,17 +58,17 @@ def main(live, new):
         if CODE in text and MODEL in text:
             good.append(n)
     if not nuggets:
-        problems.append("no item model for minecraft:iron_nugget")
+        problems.append("no model for the blueprint")
     elif not good:
-        problems.append("no iron_nugget model names %s and %s" % (CODE, MODEL))
+        problems.append("the blueprint model does not name its own texture %s" % MODEL)
     elif not [n for n in good if n in differ]:
-        problems.append("the iron_nugget model with the code is the live pack's (nothing new in it)")
+        problems.append("the blueprint model is the live pack's (nothing new in it)")
     if removed:
         problems.append("%d files of the live pack are missing, e.g. %s" % (len(removed), ", ".join(removed[:5])))
     print("pack: live %s (%d files) -> new %s (%d files): %d new, %d changed, %d removed"
           % (sha1(live)[:8], len(old), sha1(new)[:8], len(now), len(added), len(changed), len(removed)))
     for n in good:
-        print("   the code %s is in %s" % (CODE, n))
+        print("   %s names its own parchment" % n)
     shown = added + changed
     for n in shown[:60]:
         print("   %s %s" % ("new" if n in added else "changed", n))

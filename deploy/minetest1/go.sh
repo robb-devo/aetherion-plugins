@@ -1,14 +1,13 @@
 #!/bin/bash
-# Two small points of the playtest plan go live (2026-12-04): PR #288 (Kip's ore line on the Mining Isle is a ride
-# players can take) and PR #289 (Temper's Iron Horseshoes get their own look).
-#   pack:  the served pack built on the PC from the live one (served.zip): the horseshoe's model and sprite and its
-#          code on minecraft:iron_nugget. pack.path names the served zip, the proxy's url must serve exactly that
-#          file, live.sha1 is the sha1 of the zip the PC built from (no swap over any other).
-#   jars:  AetherionQuests (the horseshoes carry the code) on the six MMO backends, AetherionMining (the ride) on the
-#          four that load it. Each keeps its live file name; a backend only gets a jar it already loads. No world,
-#          no YAML by hand.
-#   isle:  read only. On mmo-r the forge house's parts and the chain shaft's parts are counted before the round and
-#          after mmo-r's restart.
+# Mining test round 1 goes live (2026-12-04, PR #292): quiet chat, every isle NPC in the bubble, Maren retires and
+# Old Wick takes her spot, amethyst leftovers out, the strand hint (Otto first, Kalle's shaft after Mining 30), Level.
+#   pack:  the served pack built on the PC from the live one (served.zip): the Canopy Cleaver blueprint's own parchment
+#          (texture + model). pack.path names the served zip, the proxy's url must serve exactly that file,
+#          live.sha1 is the sha1 of the zip the PC built from (no swap over any other).
+#   jars:  Core, Items, Quests, Mining, Hub, Farming, Fishing, Foraging, Guilds: each backend gets exactly those it
+#          already loads, each keeps its live file name. The hub is not touched (it keeps its own Core and Hub).
+#          No world, no YAML by hand (Mining writes wick-landing into its own mine-cast.yml on the first start).
+#   isle:  read only. On mmo-r the forge house's parts and the chain shaft's parts are counted before and after.
 # The Lullveins stay closed (open: false is not touched).
 # A backend restarts once it has been empty for a minute; one with players goes last, after LAST_WAIT minutes with
 # ae-stop's countdown. A backend that does not come up right gets its old jars back on its own and the run stops
@@ -52,15 +51,18 @@ for pl in $ALL_PLUGINS; do
   NEW[$pl]=$(short "$j")
 done
 # the jars must carry what this round is about, and what went live before
-MJ=$(new_jar AetherionMining); QJ=$(new_jar AetherionQuests)
+MJ=$(new_jar AetherionMining); QJ=$(new_jar AetherionQuests); CJ=$(new_jar AetherionCore); IJ=$(new_jar AetherionItems)
 unzip -p "$MJ" 'de/aetherion/mining/isle/KipLine.class' 2>/dev/null | grep -aq 'leftSeat' || { echo "!! the Mining jar has no ride on Kip's line"; fail=1; }
-unzip -l "$MJ" 2>/dev/null | grep -q 'skins/cast/mine_hanne.png' || { echo "!! the Mining jar has no skin for Hanne"; fail=1; }
 unzip -p "$MJ" 'de/aetherion/mining/isle/MineProps$Piece.class' 2>/dev/null | grep -aq 'FORGE_HOUSE' || { echo "!! the Mining jar has no forge house"; fail=1; }
 unzip -l "$MJ" 2>/dev/null | grep -q 'lullveins/LullShaft' || { echo "!! the Mining jar has no LullShaft"; fail=1; }
+unzip -p "$MJ" 'de/aetherion/mining/isle/MineCast.class' 2>/dev/null | grep -aq 'wick-landing' || { echo "!! the Mining jar has no Wick at the landing"; fail=1; }
 unzip -p "$MJ" lullveins.yml 2>/dev/null | grep -qE '^open: false' \
   || { echo "!! the Mining jar's lullveins.yml does not default to open: false"; fail=1; }
 unzip -p "$QJ" 'de/aetherion/quests/listener/MountChain.class' 2>/dev/null | grep -aq 'CMD_SHOES' || { echo "!! the Quests jar has no look for the horseshoes"; fail=1; }
-unzip -p "$QJ" 'de/aetherion/quests/npc/LivingNpcLife.class' 2>/dev/null | grep -aq 'strike' || { echo "!! the Quests jar has no strike for Temper"; fail=1; }
+unzip -l "$QJ" 2>/dev/null | grep -q 'quests/npc/LandingMerge' || { echo "!! the Quests jar has no LandingMerge"; fail=1; }
+unzip -p "$QJ" 'de/aetherion/quests/listener/Strands.class' 2>/dev/null | grep -aq 'chain_shaft' || { echo "!! the Quests jar has no M8 step"; fail=1; }
+unzip -p "$CJ" 'de/aetherion/core/npc/FancyBody.class' 2>/dev/null | grep -aq 'consumeClick' || { echo "!! the Core jar has no consumeClick"; fail=1; }
+unzip -p "$IJ" 'de/aetherion/items/combat/system/WeaponTempo.class' 2>/dev/null | grep -aq 'announce' || { echo "!! the Items jar looks wrong (WeaponTempo)"; fail=1; }
 # the served pack: pack.path must be the file the proxy's url serves, and the PC built from exactly that zip
 PACK=$(pack_file); U=$(pack_url); PACK_TODO=1
 if [ -z "$PACK" ] || [ ! -f "$PACK" ]; then
@@ -107,6 +109,7 @@ done
 d=$(dir_of hub)
 if [ -n "$d" ]; then
   for pl in $ALL_PLUGINS; do
+    case "$pl" in AetherionCore|AetherionHub) continue ;; esac  # the hub keeps its own builds of these two
     [ -z "$(jars_named "$d" "$pl")" ] || { echo "!! hub loads $pl too, but is not in this round"; fail=1; }
   done
 fi
@@ -161,7 +164,7 @@ if [ "$PACK_TODO" = 1 ]; then
     mkdir -p "$BK/pack"
     PACK_OLD=$(sha1_of "$PACK")
     if cp -p "$PACK" "$BK/pack/"; then
-      t="$PACK.ridehoof-tmp"
+      t="$PACK.minetest1-tmp"
       if cp "$ST/served.zip" "$t" && chown --reference="$PACK" "$t" && chmod --reference="$PACK" "$t" && mv -f "$t" "$PACK"; then
         want=$(sha1_of "$ST/served.zip")
         for i in 1 2 3 4 5; do got=$(url_sha1 "$(pack_url)"); [ "$got" = "$want" ] && break; sleep 3; done
@@ -189,8 +192,8 @@ deploy_one() { # deploy_one <alias> <why>
     live=${LIVE[$a.$pl]}
     if [ "$(short "$p/$live")" = "${NEW[$pl]}" ]; then echo "  $pl already ${NEW[$pl]}"; continue; fi
     [ -e "$BK/$a/$live" ] || cp -p "$p/$live" "$BK/$a/$live"
-    cp "$(new_jar "$pl")" "$p/$live.ridehoof-tmp" && chown --reference="$BK/$a/$live" "$p/$live.ridehoof-tmp" \
-      && chmod --reference="$BK/$a/$live" "$p/$live.ridehoof-tmp" && mv -f "$p/$live.ridehoof-tmp" "$p/$live"
+    cp "$(new_jar "$pl")" "$p/$live.minetest1-tmp" && chown --reference="$BK/$a/$live" "$p/$live.minetest1-tmp" \
+      && chmod --reference="$BK/$a/$live" "$p/$live.minetest1-tmp" && mv -f "$p/$live.minetest1-tmp" "$p/$live"
     rm -f "$p/.paper-remapped/$live"
     echo "  $pl $(short "$BK/$a/$live") -> $(short "$p/$live")"
   done

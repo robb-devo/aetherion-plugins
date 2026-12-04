@@ -1,14 +1,14 @@
-# Ride and horseshoe round (2026-12-04, PR #288 and #289): what go.sh, rollback.sh, stage.sh and waitdone.sh share.
+# Mining test round 1 (2026-12-04, PR #292): what go.sh, rollback.sh, stage.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
 ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 NAME=$(basename "$ST")
 BK=/root/aetherion-ops/backups/$NAME
 OPS=/root/aetherion-ops
-# the six MMO backends (the hub loads none of this round's plugins)
+# the six MMO backends (the hub keeps its own Core and Hub; it is not part of this round)
 ORDER="${ORDER:-mmot mmor mmoi mmod mmoc mmom}"
 # every jar of this round; a backend gets exactly those it already loads (never a plugin it does not run)
-ALL_PLUGINS="AetherionQuests AetherionMining"
+ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherionMining AetherionHub AetherionFarming AetherionFishing AetherionForaging AetherionGuilds"
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
@@ -153,7 +153,7 @@ pack_restore() {
   live=$(pack_file)
   f=$(cd "$BK/pack" 2>/dev/null && ls *.zip 2>/dev/null | head -1)
   [ -n "$f" ] && [ -n "$live" ] || { echo "!! no pack backup in $BK/pack or no pack.path"; return 1; }
-  t="$live.ridehoof-tmp"
+  t="$live.minetest1-tmp"
   cp -p "$BK/pack/$f" "$t" && mv -f "$t" "$live" || { echo "!! the old pack could not be put back"; return 1; }
   echo "  served pack back: sha1 $(sha1_of "$live" | cut -c1-8)"
 }
