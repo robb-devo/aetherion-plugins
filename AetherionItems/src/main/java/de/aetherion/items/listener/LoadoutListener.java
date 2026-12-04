@@ -492,14 +492,10 @@ public class LoadoutListener implements Listener {
     // ------------------------------------------------------------------ the old model, once
 
     /**
-     * Moves an old file over: the old loadouts stored the worn set as a copy as well. Whatever is worn is the real set,
-     * so the copy goes whenever anything is worn (2026-12-04 check: comparing the copy item for item failed as soon as
-     * the worn pieces' lore had been refreshed on join, and the copy stayed beside the worn set: two sets). With
-     * nothing worn, nothing counts as worn and the stored set stays.
-     * <p>
-     * Files already moved over by the first build (model 2) are repaired once (model 3): with no set worn, a set whose
-     * pieces carry the same item ids as the worn armour, slot for slot, with at least one of them unrefreshed (lore not
-     * the same), is that left-over copy: it is emptied and counts as worn again.
+     * Files from before the wardrobe (model 2 or older) are wiped, not moved over (Robb 2026-12-04: "wipe uns doch
+     * einfach ... wir sind noch nichmal in der beta"): the whole file goes, then a fresh one with model 3. What is on the body
+     * stays on the body. The first build's move-over could leave the old copy of a worn set beside it (two sets);
+     * a wipe leaves nothing to double.
      * <p>
      * And every join: pieces lying in the worn set's slots (a death off keep-inventory and a restart before the
      * respawn) go back on the body, or into the pockets where the body already wears that slot.
@@ -509,64 +505,12 @@ public class LoadoutListener implements Listener {
             return;
         }
         migrated.add(player.getUniqueId());
-        int model = store.getModel(player);
-        if (model < 2) {
-            int active = store.getActiveLoadout(player);
-            if (active >= 1 && active <= SETS) {
-                if (hasAny(bodyInLoadoutOrder(player))) {
-                    store.saveLoadout(player, 1, active, new ItemStack[4]);
-                } else {
-                    store.setActiveLoadout(player, 0);
-                }
-            }
-        } else if (model == 2 && active(player) == 0) {
-            ItemStack[] body = bodyInLoadoutOrder(player);
-            if (hasAny(body)) {
-                for (int set = 1; set <= SETS; set++) {
-                    ItemStack[] stored = store.getLoadout(player, 1, set);
-                    if (staleCopyOf(stored, body)) {
-                        store.saveLoadout(player, 1, set, new ItemStack[4]);
-                        store.setActiveLoadout(player, set);
-                        AetherionItems.getInstance().getLogger().info("Wardrobe: " + player.getName()
-                                + "'s set " + set + " was a left-over copy of the worn armour; emptied, worn again.");
-                        break;
-                    }
-                }
-            }
-        }
-        if (model < MODEL) {
+        if (store.getModel(player) < MODEL) {
+            store.wipePlayer(player.getUniqueId());
             store.setModel(player, MODEL);
+            return;
         }
         rewearStranded(player);
-    }
-
-    /** Same item id in every slot, nothing more or less, and not the very same item in at least one slot. */
-    private static boolean staleCopyOf(ItemStack[] stored, ItemStack[] body) {
-        de.aetherion.items.manager.ItemManager items = AetherionItems.getInstance() == null ? null
-                : AetherionItems.getInstance().getItemManager();
-        if (items == null || !hasAny(stored)) {
-            return false;
-        }
-        boolean stale = false;
-        for (int i = 0; i < 4; i++) {
-            boolean ps = present(stored[i]);
-            boolean pb = present(body[i]);
-            if (ps != pb) {
-                return false;
-            }
-            if (!ps) {
-                continue;
-            }
-            String a = items.getItemId(stored[i]);
-            String b = items.getItemId(body[i]);
-            if (a == null || !a.equals(b) || stored[i].getType() != body[i].getType()) {
-                return false;
-            }
-            if (!stored[i].isSimilar(body[i])) {
-                stale = true;
-            }
-        }
-        return stale;
     }
 
     private void rewearStranded(Player player) {
