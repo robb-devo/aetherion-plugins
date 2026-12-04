@@ -103,6 +103,11 @@ unzip -l "$HJ" 2>/dev/null | grep -q 'hub/place/MainlandNames' || { echo "!! the
 FIJ=$(new_jar AetherionFishing); FAJ=$(new_jar AetherionFarming)
 unzip -p "$FIJ" 'de/aetherion/fishing/isle/FishIsle.class' 2>/dev/null | grep -aq 'nameplaces' || { echo "!! the Fishing jar does not name its isle"; fail=1; }
 unzip -p "$FAJ" 'de/aetherion/farming/isle/FarmIsle.class' 2>/dev/null | grep -aq 'nameplaces' || { echo "!! the Farming jar does not name its isle"; fail=1; }
+# drawn places (/place)
+unzip -l "$IJ" 2>/dev/null | grep -q 'items/world/PlaceMap' || { echo "!! the Items jar has no PlaceMap"; fail=1; }
+unzip -l "$IJ" 2>/dev/null | grep -q 'items/command/PlaceCommand' || { echo "!! the Items jar has no /place"; fail=1; }
+unzip -p "$IJ" plugin.yml 2>/dev/null | grep -q '^  place:' || { echo "!! the Items plugin.yml has no place command"; fail=1; }
+unzip -p "$IJ" 'de/aetherion/items/world/AreaService.class' 2>/dev/null | grep -aq 'sourceAt' || { echo "!! the Items jar has no place source lookup"; fail=1; }
 # the served pack: pack.path must be the file the proxy's url serves, and the PC built from exactly that zip
 PACK=$(pack_file); U=$(pack_url); PACK_TODO=1
 if [ -z "$PACK" ] || [ ! -f "$PACK" ]; then
@@ -204,7 +209,7 @@ if [ "$PACK_TODO" = 1 ]; then
     mkdir -p "$BK/pack"
     PACK_OLD=$(sha1_of "$PACK")
     if cp -p "$PACK" "$BK/pack/"; then
-      t="$PACK.placenames-tmp"
+      t="$PACK.placetool-tmp"
       if cp "$ST/served.zip" "$t" && chown --reference="$PACK" "$t" && chmod --reference="$PACK" "$t" && mv -f "$t" "$PACK"; then
         want=$(sha1_of "$ST/served.zip")
         for i in 1 2 3 4 5; do got=$(url_sha1 "$(pack_url)"); [ "$got" = "$want" ] && break; sleep 3; done
@@ -232,8 +237,8 @@ deploy_one() { # deploy_one <alias> <why>
     live=${LIVE[$a.$pl]}
     if [ "$(short "$p/$live")" = "${NEW[$pl]}" ]; then echo "  $pl already ${NEW[$pl]}"; continue; fi
     [ -e "$BK/$a/$live" ] || cp -p "$p/$live" "$BK/$a/$live"
-    cp "$(new_jar "$pl")" "$p/$live.placenames-tmp" && chown --reference="$BK/$a/$live" "$p/$live.placenames-tmp" \
-      && chmod --reference="$BK/$a/$live" "$p/$live.placenames-tmp" && mv -f "$p/$live.placenames-tmp" "$p/$live"
+    cp "$(new_jar "$pl")" "$p/$live.placetool-tmp" && chown --reference="$BK/$a/$live" "$p/$live.placetool-tmp" \
+      && chmod --reference="$BK/$a/$live" "$p/$live.placetool-tmp" && mv -f "$p/$live.placetool-tmp" "$p/$live"
     rm -f "$p/.paper-remapped/$live"
     echo "  $pl $(short "$BK/$a/$live") -> $(short "$p/$live")"
   done
@@ -290,7 +295,7 @@ case "${RESULT[mmor]:-}" in
     shaft_parts "$RD" 12
     echo "  chain shaft parts on Lantern Row: $SHAFT_BEFORE -> $SHAFT_PARTS"
     echo "  mmo-r lullveins.yml: $(grep -E '^(open|host|shaft-isle|shaft):' "$LV" 2>/dev/null | tr '\n' ';' | cut -c1-200)"
-    grep -h "Mainland place names\|Items has no fallback place names" "$RD/logs/latest.log" 2>/dev/null | tail -2 | sed 's/^/    log: /'
+    grep -h "Mainland place names\|Items has no fallback place names\|places.yml" "$RD/logs/latest.log" 2>/dev/null | tail -2 | sed 's/^/    log: /'
     ;;
 esac
 
