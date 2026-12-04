@@ -2645,3 +2645,26 @@ overlay check green, nothing tested in-game.
   Items on the six MMO backends, Tutorial on mmo-t and mmo-r, then the cells on mmo-t.
 - **Open**: walk it. How hard a T1 zombie hits a recruit in stone armour, whether four are the right number, the
   ring's size against the vanilla attack indicator at other GUI scales, the dummy's look in motion.
+
+## Lullveins package 3: Kalle's chain shaft (2026-12-04 night, cloud session, branch `claude/lullveins-chain-shaft`, NOT live)
+
+The plan's third package (Robb 2026-12-03): the way down belongs on the Mining Isle, not behind a command. Mining
+only, compiled, German overlay check green, nothing tested in-game.
+
+- **`LullShaft`** (package `lullveins`): a timber headframe over a shaft mouth, a winding wheel on top, a cage on a
+  chain, two lanterns, amethyst at its feet and a plate ("Kalle's Chain Shaft / Down to the Lullveins / Mining 30").
+  All display entities like the isle's other set pieces (`MineProps`), no block is placed. Footprint about 4 x 4
+  blocks, 6.5 high.
+- **The ride**: whoever stands in the cage for under a second is wound down: Kalle calls up (action bar), the wheel
+  turns, the cage sinks into the mouth, the view goes dark, and they arrive on the Kernring exactly like with
+  `/lullveins` (`Lullveins#enter(Player, Location)`; the same gate: `open` and `min-mining-level`). One rider at a
+  time; stepping out while it goes sends the cage back up empty. Someone who is turned away is told why once and
+  not asked again until they have stepped off.
+- **Back up**: `/lullveins leave` and Kalle's "Back to the surface" bring a rider to the foot of the headframe
+  (two steps out of the cage), not into the cage.
+- **Where it stands**: `shaft` in `lullveins.yml` (world, x, y, z, yaw = the way out of the cage). Admin:
+  `/lullveins admin shaft` (stand on the spot, look the way people walk out; quarter turns), `shaft remove`,
+  `shaft status`; `/lullveins admin status` names it too. Works on every server that has the spot's world, whether
+  or not the sphere is hosted there (a server that does not host it sends the rider over). No spot: no shaft.
+- **Still closed**: `open: false` stays; `/lullveins admin open` lets everyone with Mining 30 in.
+- **Open**: the spot on the live isle; the ride's timing and the headframe's size seen in-game.
