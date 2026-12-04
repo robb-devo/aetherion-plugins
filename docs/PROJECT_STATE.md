@@ -2682,5 +2682,15 @@ only, compiled, German overlay check green, nothing tested in-game.
   `/lullveins admin shaft` (stand on the spot, look the way people walk out; quarter turns), `shaft remove`,
   `shaft status`; `/lullveins admin status` names it too. Works on every server that has the spot's world, whether
   or not the sphere is hosted there (a server that does not host it sends the rider over). No spot: no shaft.
+- **The default spot** (2026-12-04 afternoon, branch `claude/chain-shaft-spot`): `shaft-isle: "18.5 90 590.5 180"` in
+  `lullveins.yml`, the middle of Lantern Row's square on the Mining Isle (on the tuff inlay at the end of the street
+  from the north, way out to the north, the big house behind it). Chosen from a read-only survey of
+  `Mining-Eldervale-Island.schem`: a 7 x 7 field (x 15..21, z 587..593) that is level at y 89, paved, with open sky and
+  nothing of ours on it; lanes of five and six blocks stay free to the west (the porch door) and the east. The default
+  counts only where the Lullveins are hosted and the isle is (mmo-r); a hand-placed `shaft:` section wins, and
+  `shaft remove` empties the default too. The survey script is on the never-merged branch
+  `claude/shaftspot-survey` (`deploy/shaftspot/survey.py`: free flat spots, top-view windows and block boxes of the
+  schematic as text; the schematic itself lies only in the FAWE folder on mmo-r).
 - **Still closed**: `open: false` stays; `/lullveins admin open` lets everyone with Mining 30 in.
-- **Open**: the spot on the live isle; the ride's timing and the headframe's size seen in-game.
+- **Open**: whether the square is the right place (one command moves it); the ride's timing and the headframe's size
+  seen in-game.
