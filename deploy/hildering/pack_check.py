@@ -7,6 +7,9 @@ The new pack is built on the PC with build_served_pack.py from the live zip. Thi
 glyphs and the carrier font that names them) and the Lull Drill's own model and sprite. Those must be in the new
 pack and differ from the live one, and no file of the live pack may be missing: exit 1 otherwise. Everything else
 that differs is listed, not judged (the generators own more than this round's files): read the list before the go.
+
+The real carrier font lies in the overlay v1_21_1 and in the ae_hud_* overlays for newer clients (newer_clients.py);
+the base pack keeps a blank one. Each real one must name the ten glyphs.
 """
 import hashlib
 import sys
@@ -49,12 +52,19 @@ def main(live, new):
             problems.append("%s is missing" % m)
         elif m not in differ:
             problems.append("%s is the live pack's (nothing new in it)" % m)
-    if CARRIER in now:
-        font = z.read(CARRIER).decode("utf-8", "replace")
-        for g in GLYPHS:
-            name = g.rsplit("/", 1)[1]
-            if name not in font:
-                problems.append("carrier.json does not name %s" % name)
+    # the fonts that really draw the HUD: the overlays' (a pack without overlays: the base one)
+    real = sorted(n for n in now if n.endswith("/" + CARRIER))
+    if not real:
+        real = [CARRIER] if CARRIER in now else []
+    elif "v1_21_1/" + CARRIER not in real:
+        problems.append("no v1_21_1 overlay with the carrier font")
+    for r in real:
+        if r not in differ:
+            problems.append("%s is the live pack's (nothing new in it)" % r)
+        font = z.read(r).decode("utf-8", "replace")
+        missing = [g.rsplit("/", 1)[1] for g in GLYPHS if g.rsplit("/", 1)[1] not in font]
+        if missing:
+            problems.append("%s does not name %s" % (r, ", ".join(missing)))
     if removed:
         problems.append("%d files of the live pack are missing, e.g. %s" % (len(removed), ", ".join(removed[:5])))
     print("pack: live %s (%d files) -> new %s (%d files): %d new, %d changed, %d removed"
