@@ -134,6 +134,123 @@ final class LullCast implements Listener {
         this.lv = lv;
         this.propKey = new NamespacedKey(lv.plugin(), "lull_prop");
         this.introKey = new NamespacedKey(lv.plugin(), "lull_intro");
+        this.metYsoldeKey = new NamespacedKey(lv.plugin(), "lull_met_ysolde");
+    }
+
+    // ── The way to Ysolde (Robb 2026-12-04: "in den veins, auf ysolde zeigen ... mit pfeilen oder und oben rechts") ──
+
+    /** Set once the player has talked to Ysolde (or rung the Heart): no more arrows to her. */
+    private final NamespacedKey metYsoldeKey;
+    private final Map<UUID, org.bukkit.boss.BossBar> ysoldeBars = new ConcurrentHashMap<>();
+    private final Map<UUID, double[]> ysoldeRoutes = new ConcurrentHashMap<>();
+    private int ysoldePulse;
+    private static final String[] COMPASS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+
+    private boolean needsYsolde(Player player) {
+        return !player.getPersistentDataContainer().has(metYsoldeKey, PersistentDataType.BYTE)
+                && lv.run().done(player) == 0;
+    }
+
+    /** Every half second while players are down here: arrows on the ground and the card top right, toward her. */
+    private void guideToYsolde(World world) {
+        ysoldePulse++;
+        Location her = Npc.YSOLDE.at(world);
+        for (Player player : world.getPlayers()) {
+            if (!needsYsolde(player)) {
+                dropYsoldeGuide(player);
+                continue;
+            }
+            Location at = player.getLocation();
+            double dx = her.getX() - at.getX();
+            double dz = her.getZ() - at.getZ();
+            double dist = Math.hypot(dx, dz);
+            boolean ringLevel = Math.abs(at.getY() - her.getY()) < 6.0;
+            org.bukkit.boss.BossBar bar = ysoldeBars.computeIfAbsent(player.getUniqueId(), id -> {
+                org.bukkit.boss.BossBar made = Bukkit.createBossBar("", org.bukkit.boss.BarColor.PINK,
+                        org.bukkit.boss.BarStyle.SOLID);
+                made.setProgress(1.0);
+                return made;
+            });
+            boolean german = LullText.de(player);
+            String label = german ? "Ysolde · an der Konsole des Herzens" : "Ysolde · at the Heart's console";
+            String title;
+            if (dist <= 4.0) {
+                title = BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
+                        "§7" + (german ? "Hinweis" : "Hint") + " §8• §a" + label);
+            } else {
+                double targetYaw = Math.toDegrees(Math.atan2(-dx, dz));
+                double diff = targetYaw - at.getYaw();
+                diff = ((diff % 360.0) + 540.0) % 360.0 - 180.0;
+                int index = Math.floorMod((int) Math.round(diff / 45.0), 8);
+                title = BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT,
+                        "§7" + (german ? "Hinweis" : "Hint") + " §8• §f" + label + " §8• §e" + COMPASS[index] + " §7"
+                                + Math.round(dist) + "m");
+            }
+            bar.setTitle(title);
+            try {
+                de.aetherion.core.api.HudTop.show(player, bar, de.aetherion.core.api.HudTop.Tier.HINT);
+            } catch (LinkageError | RuntimeException older) {
+                bar.addPlayer(player);
+            }
+            try {
+                String current = de.aetherion.core.api.GroundArrows.current(player);
+                boolean ours = current == null || current.startsWith("lull:ysolde");
+                if (ours && ringLevel && dist > 5.0 && !player.isInsideVehicle()) {
+                    // the route stays put while the player walks it; laid anew when they stray 5 blocks off it
+                    double[] start = ysoldeRoutes.get(player.getUniqueId());
+                    double along = 0.0;
+                    if (start != null) {
+                        double len = Math.hypot(her.getX() - start[0], her.getZ() - start[1]);
+                        double ux = (her.getX() - start[0]) / len;
+                        double uz = (her.getZ() - start[1]) / len;
+                        along = (at.getX() - start[0]) * ux + (at.getZ() - start[1]) * uz;
+                        double off = Math.abs((at.getX() - start[0]) * uz - (at.getZ() - start[1]) * ux);
+                        if (off > 5.0 || along < -3.0) {
+                            start = null;
+                        }
+                    }
+                    if (start == null) {
+                        start = new double[] {at.getX(), at.getZ()};
+                        ysoldeRoutes.put(player.getUniqueId(), start);
+                        along = 0.0;
+                    }
+                    de.aetherion.core.api.GroundArrows.lead(lv.plugin(), player,
+                            "lull:ysolde@" + Math.round(start[0]) + "," + Math.round(start[1]),
+                            List.of(start, new double[] {her.getX(), her.getZ()}), Math.max(0.0, along), ysoldePulse);
+                } else if (ours && current != null) {
+                    de.aetherion.core.api.GroundArrows.clear(player);
+                }
+            } catch (LinkageError older) {
+                // an older Core: the card alone
+            }
+        }
+    }
+
+    private void dropYsoldeGuide(Player player) {
+        ysoldeRoutes.remove(player.getUniqueId());
+        org.bukkit.boss.BossBar bar = ysoldeBars.remove(player.getUniqueId());
+        if (bar == null) {
+            return;
+        }
+        try {
+            de.aetherion.core.api.HudTop.hideAll(bar);
+        } catch (LinkageError | RuntimeException older) {
+            // nothing more to take down
+        }
+        bar.removeAll();
+        try {
+            String current = de.aetherion.core.api.GroundArrows.current(player);
+            if (current != null && current.startsWith("lull:ysolde")) {
+                de.aetherion.core.api.GroundArrows.clear(player);
+            }
+        } catch (LinkageError older) {
+            // none drawn
+        }
+    }
+
+    /** The player left the Lullveins: the card and the arrows go. */
+    void leftWorld(Player player) {
+        dropYsoldeGuide(player);
     }
 
     // ── Upkeep ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -146,6 +263,9 @@ final class LullCast implements Listener {
         }
         if (cranking && ticks % 3 == 0) {
             turnCrank();
+        }
+        if (ticks % 10 == 0 && !world.getPlayers().isEmpty()) {
+            guideToYsolde(world);
         }
         if (ticks % 40 != 0) {
             return;
@@ -466,6 +586,10 @@ final class LullCast implements Listener {
     private final Map<UUID, Set<String>> asked = new ConcurrentHashMap<>();
 
     private void click(Player player, Npc npc) {
+        if (npc == Npc.YSOLDE) {
+            player.getPersistentDataContainer().set(metYsoldeKey, PersistentDataType.BYTE, (byte) 1);
+            dropYsoldeGuide(player);
+        }
         if (npc == Npc.YSOLDE && lv.run().ringing(player)) {
             return;
         }
