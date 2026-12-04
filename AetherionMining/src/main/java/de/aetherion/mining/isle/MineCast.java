@@ -77,6 +77,8 @@ public final class MineCast implements Listener {
     private boolean seeded;
     /** Brann already moved up to the one forge (see {@link #moveBrannUp()}). */
     private boolean forgeUp;
+    /** Old Wick already took Maren's spot at the landing (see {@link #moveWickToLanding()}). */
+    private boolean wickLanding;
     private boolean routed;
     private boolean warnedNoFancy;
     private BukkitTask task;
@@ -306,6 +308,10 @@ public final class MineCast implements Listener {
             save();
         }
         moveBrannUp();
+        moveWickToLanding();
+        if (!wickLanding) {
+            Bukkit.getScheduler().runTaskLater(isle.plugin(), this::moveWickToLanding, 200L);
+        }
         if (!forgeUp) {
             // Quests may write the Forgehand's spot a moment after us
             Bukkit.getScheduler().runTaskLater(isle.plugin(), this::moveBrannUp, 200L);
@@ -331,6 +337,25 @@ public final class MineCast implements Listener {
         isle.plugin().getLogger().info("One forge: Brann moves up to the anvil at "
                 + site.getBlockX() + " " + site.getBlockY() + " " + site.getBlockZ() + ".");
         place(MineRole.FORGEMASTER, site);
+    }
+
+    /**
+     * One front desk at the landing (Robb 2026-12-04): Maren (Quests {@code eldervale_welcome}) said the same as Old
+     * Wick a few steps away, and Wick stood behind a pillar next to the jump pad that cut his bubble. Wick takes
+     * Maren's spot once per server; Quests then lets Maren go (it waits for {@code wick-landing: true} here).
+     */
+    private void moveWickToLanding() {
+        if (wickLanding) {
+            return;
+        }
+        Location site = spot(new File(new File(Bukkit.getPluginsFolder(), "AetherionQuests"), "npcs.yml"), "npcs.eldervale_welcome");
+        if (site == null || site.getWorld() == null) {
+            return;
+        }
+        wickLanding = true;
+        isle.plugin().getLogger().info("One front desk: Old Wick moves to Maren's spot at the landing, "
+                + site.getBlockX() + " " + site.getBlockY() + " " + site.getBlockZ() + ".");
+        place(MineRole.LAMPWARDEN, site);
     }
 
     private static Location forgehandSpot() {
@@ -785,6 +810,7 @@ public final class MineCast implements Listener {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         seeded = config.getBoolean("seeded", false);
         forgeUp = config.getBoolean("forge-up", false);
+        wickLanding = config.getBoolean("wick-landing", false);
         ConfigurationSection roles = config.getConfigurationSection("roles");
         if (roles == null) {
             return;
@@ -808,6 +834,7 @@ public final class MineCast implements Listener {
         YamlConfiguration config = new YamlConfiguration();
         config.set("seeded", seeded);
         config.set("forge-up", forgeUp);
+        config.set("wick-landing", wickLanding);
         pending.forEach((role, section) -> {
             if (!placed.containsKey(role)) {
                 config.createSection("roles." + role.id(), section.getValues(false));

@@ -71,6 +71,7 @@ public final class LakeCast implements Listener {
     private final Map<String, Long> barked = new ConcurrentHashMap<>();
     private final Map<UUID, Long> clickCool = new ConcurrentHashMap<>();
     private final TalkDesk harbourDesk;
+    private final Map<LakeRole, TalkDesk> desks = new EnumMap<>(LakeRole.class);
     private boolean routed;
     private boolean warnedNoFancy;
     private BukkitTask task;
@@ -153,6 +154,9 @@ public final class LakeCast implements Listener {
             task = null;
         }
         harbourDesk.shutdown();
+        for (TalkDesk desk : desks.values()) {
+            desk.shutdown();
+        }
         for (LakeRole role : LakeRole.values()) {
             despawn(role);
         }
@@ -443,7 +447,7 @@ public final class LakeCast implements Listener {
             return;
         }
         // Maren talks first (bubble + chips); her angler card sits behind "Card…".
-        if (role == LakeRole.HARBOURMASTER && harbourDesk.click(player)) {
+        if (deskFor(role).click(player)) {
             return;
         }
         isle.menus().open(player, role);
@@ -459,12 +463,41 @@ public final class LakeCast implements Listener {
         return harbourDesk.script(player, lines, replies);
     }
 
+
+    /**
+     * Every other NPC talks in the bubble too (Robb 2026-12-04: no chat dialog, never straight into a menu): one of their
+     * own lines, then their board one chip away and goodbye.
+     */
+    private TalkDesk deskFor(LakeRole role) {
+        if (role == LakeRole.HARBOURMASTER) {
+            return harbourDesk;
+        }
+        return desks.computeIfAbsent(role, r -> new TalkDesk(isle.plugin(), "fish_isle_" + r.id(), r.display(), r.color(), "isle_hand",
+                () -> liveLocation(r), () -> liveHologram(r),
+                player -> r.barks().get(ThreadLocalRandom.current().nextInt(r.barks().size())),
+                List.of(), "Board…", (player -> isle.menus().open(player, r)),
+                "See you around.").german("Brett…", "Bis dann."));
+    }
+
+    /** A line from this NPC: in their bubble when the player stands near, else one chat line. */
     void say(Player player, LakeRole role, String line) {
+        if (player == null) {
+            return;
+        }
+        Location at = liveLocation(role);
+        boolean near = at != null && at.getWorld() != null && at.getWorld().equals(player.getWorld())
+                && at.distanceSquared(player.getLocation()) < 8.0d * 8.0d;
+        if (near && deskFor(role).sayLine(player, line)) {
+            return;
+        }
         player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
     }
 
     private void tick() {
         harbourDesk.tick();
+        for (TalkDesk desk : desks.values()) {
+            desk.tick();
+        }
         if (Bukkit.getCurrentTick() % 100 < 10) {
             ensureAll();
         }
@@ -496,7 +529,10 @@ public final class LakeCast implements Listener {
                     if (last == null || now - last > BARK_COOLDOWN_MS) {
                         barked.put(key, now);
                         List<String> barks = entry.getKey().barks();
-                        say(player, entry.getKey(), barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+                        if (!isle.lesson().deferring(player)) {
+                            // a bubble over their head, never chat
+                            deskFor(entry.getKey()).bark(player, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+                        }
                     }
                 }
             }
