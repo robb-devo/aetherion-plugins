@@ -223,6 +223,11 @@ public final class ItemKeys {
         return key("wildlife_tier");
     }
 
+    /** A hostile a lesson put out for one player (Hilde's graveyard): a plain T1 mob that no spawn guard culls. */
+    public static NamespacedKey lessonMob() {
+        return key("lesson_mob");
+    }
+
     public static NamespacedKey wildlifeLabel() {
         return key("wildlife_label");
     }

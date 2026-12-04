@@ -94,6 +94,13 @@ WREN = (51, 21)
 PET_BENCH = (53, 21)
 PET_MEADOW = (40, 16)
 
+# From the ring to the old graveyard under the Old Watch (site_graves.py): out the yard gate, down the lane to the
+# lighthouse as far as the lychgate, and in. The lesson trail walks it out and back from the ring (GRAVES_AFTER).
+GRAVES_AFTER = (74, 30)
+GRAVES_SPUR = [(70, 28), (66, 28), (60.2, 27.5), (61.3, 24.5), (62.4, 21.5), (63.6, 18.5), (64.9, 15.7),
+               (66.5, 12.9), (68.2, 10.3), (70.2, 7.9), (72.4, 5.6), (74.7, 3.4), (77.0, 1.4), (79.5, -0.6),
+               (82.0, -2.5), (83.5, -2.0), (83.5, 0.0), (84.0, 2.5)]
+
 # The lesson trail: one line from the Landing to the ferry, in the order the lessons are walked. Names are ways
 # from PATHS (walked start to end, or end to start with a leading '-'), pairs are single points in between (the
 # places where a lesson happens, bridges, stairs). The plugin draws a glowing trail along it and points its arrow
@@ -124,7 +131,8 @@ TRAIL = [
     "to_fold", (51, 22),                                # the spur to Wren, by the gate of her fold
     "-to_fold",
     "to_yard",
-    (70, 28), (74, 30),                                 # the Old Watch: the yard gate, the ring
+    (70, 28), GRAVES_AFTER,                             # the Old Watch: the yard gate, the ring
+    *GRAVES_SPUR, *reversed(GRAVES_SPUR), GRAVES_AFTER, # down to the old graveyard and back up to the ring
     "to_flat",
     (74, 85), (72, 91), (66, 88),                       # the Flat: the gate, the bell, the west gate
     "shore",

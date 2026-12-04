@@ -473,6 +473,23 @@ public final class WildlifeLooks implements Listener {
         }
     }
 
+    /**
+     * A hostile that a lesson puts out (Morningbell, Hilde's graveyard, 2026-12-04): dressed as the plain T1 mob of
+     * the mainland (same title, same health label, no sun burn), and marked so that {@link NaturalSpawnGuard} leaves
+     * it alone in a world that otherwise keeps no hostiles. Whoever puts it out also takes it away again.
+     */
+    public static void lessonMob(LivingEntity entity) {
+        if (entity == null || !entity.isValid()) {
+            return;
+        }
+        entity.getPersistentDataContainer().set(ItemKeys.lessonMob(), PersistentDataType.BYTE, (byte) 1);
+        applyTier(entity, TIER_NORMAL);
+    }
+
+    public static boolean isLessonMob(Entity entity) {
+        return entity != null && entity.getPersistentDataContainer().has(ItemKeys.lessonMob(), PersistentDataType.BYTE);
+    }
+
     /** No sun-fire on Borderlands hostiles (Zombie/Skeleton/etc.). */
     public static void disableSunBurn(LivingEntity entity) {
         if (entity == null) {

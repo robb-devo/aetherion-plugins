@@ -941,8 +941,8 @@ public class MobZoneService implements Runnable {
         if (!MIX.containsKey(type) && !BORDERLANDS_MIX.containsKey(type) && !ELDERVALE_MIX.containsKey(type)) {
             return false;
         }
-        // Never claim or cull BossEngine / pets / dungeon mobs / ore trolls.
-        if (de.aetherion.core.AetherEntities.isSystemOwned(entity)) {
+        // Never claim or cull BossEngine / pets / dungeon mobs / ore trolls / a lesson's own mobs.
+        if (de.aetherion.core.AetherEntities.isSystemOwned(entity) || WildlifeLooks.isLessonMob(entity)) {
             return false;
         }
         if (de.aetherion.items.mining.OreTrollListener.isOreTroll(entity)) {
