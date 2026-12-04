@@ -2863,7 +2863,7 @@ name). Pack + Quests, compiled, nothing tested in-game.
 - **Live** (round `ridehoof`, 2026-12-04 15:28 to 15:37 CET): served pack `659b7fd6`, Quests `491a0a1d` on the six MMO
   backends.
 
-## Jump pads: one fixed arc (2026-12-04 afternoon, cloud session, live on mmo-r since 17:17 CET; the flatter-arc fix NOT live)
+## Jump pads: one fixed arc (2026-12-04 afternoon, cloud session, live on mmo-r since 17:17 CET; the flatter arcs since 17:40 CET)
 
 Robb after the playtest (2026-12-04 15:27 CET): the pads should work like Hypixel's, step on and be sent to the next
 island in one smooth arc. Ours shot the player far up, moved oddly forward and could be steered the whole way, so
@@ -2899,11 +2899,15 @@ AetherionHub only (`pad/IslandLaunchPads`), compiled, nothing tested in-game. No
   trees on the Mining Isle (leaves from y 94 to 107, some 20 to 50 blocks before the pad) stands in the gentle arc,
   and a stone-brick arch stands over the Origin pad (y 61 to 63, six blocks of room under it), so every arc tall
   enough to clear the trees comes down too steeply for the arch. Under the trees the way is free.
-- **The fix** (branch `claude/pad-flat-arcs`, NOT live): the search order above. Against the same region files it
-  picks 11 for `origin_to_mining` (clear: 11, 59, 62) and 17 for `mining_to_origin` (clear: 14, 17): the rider
-  leaves the Mining Isle almost level under the trees and comes down into the arch at about 30 degrees. The other
-  six keep their arcs (forage 20, farming 29 and 26, fishing 30). The survey guesses which blocks let a player
-  through by name; the plugin's own log at start is what counts.
+- **The fix** (PR #291, live on mmo-r since 2026-12-04 17:40 CET): the search order above. Against the same region
+  files it picks 11 for `origin_to_mining` (clear: 11, 59, 62) and 17 for `mining_to_origin` (clear: 14, 17): the
+  rider leaves the Mining Isle almost level under the trees and comes down into the arch at about 30 degrees. The
+  other six keep their arcs. The survey guesses which blocks let a player through by name; the plugin's own log at
+  start is what counts, and it agrees: the Hub jar `8abe2e91` came to mmo-r with round `minetest1` of the mining
+  test fixes (built from `main` `ae5829bb`), and the log at 17:40:11 CET reads `origin_to_mining` 11,
+  `mining_to_origin` 17, forage 20 and 20, farming 29 and 26, fishing 30 and 30, with no "no arc clears" line. The
+  staging folder `padflat-20261204-1729` on the server holds an older build of the same fix and was never run;
+  leave it unused.
 - **Open**: seen in-game by nobody (how it looks to others that the rider sits, how the low flight under the trees
   feels, GrimAC on mmo-r with a seated flight). If the flight to the Mining Isle should rise more, the trees on
   its rim have to go; that is Robb's call.
