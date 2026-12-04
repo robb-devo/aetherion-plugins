@@ -103,6 +103,9 @@ public final class ManagerChrome {
                 "....B.... .S.S.S.S. B...B...."),
         RECIPES('', 6, Chapter.WORKSHOP, "Workshop · Recipes",
                 "....B.... .PPPPPPP. .PPPPPPP. .PPPPPPP. .PPPPPPP. B...B..BB"),
+        /** The Armor category: its shelves (one per skill) are tabs in the top row, round the header. */
+        RECIPES_SHELVES('', 6, Chapter.WORKSHOP, "Workshop · Recipes",
+                ".BBBBBBB. .PPPPPPP. .PPPPPPP. .PPPPPPP. .PPPPPPP. B...B..BB"),
         RECIPES_INDEX('', 6, Chapter.WORKSHOP, "Workshop · Recipes",
                 "S.S.S.S.S ......... S.S.S.S.S ......... ..S.S.S.. B........"),
         RECIPES_CRAFT('', 6, Chapter.WORKSHOP, "Recipes · Recipe",

@@ -19,7 +19,7 @@ import org.joml.Vector3f;
 /**
  * A short forging moment at a real anvil, for one player (about four seconds): the iron lies glowing on the anvil,
  * four hammer strikes throw sparks, the piece turns into what was forged, rises and flies to the player. Only that
- * player sees the display and the sparks; the anvil and the smith stay as they are for everybody else.
+ * player sees the display and the sparks. A caller may let the smith swing his arm on every blow ({@code strike}).
  */
 public final class ForgeScene {
 
@@ -35,6 +35,12 @@ public final class ForgeScene {
      * @param done   runs at the end (give the item, speak, point onwards); also runs if the player left
      */
     public static void play(Plugin plugin, Player player, Location anvil, ItemStack result, Runnable done) {
+        play(plugin, player, anvil, result, null, done);
+    }
+
+    /** {@link #play(Plugin, Player, Location, ItemStack, Runnable)} with {@code strike} run on each of the four blows. */
+    public static void play(Plugin plugin, Player player, Location anvil, ItemStack result, Runnable strike,
+                            Runnable done) {
         Location top = anvil.clone().add(0.5, 1.02, 0.5);
         ItemDisplay piece;
         try {
@@ -71,6 +77,9 @@ public final class ForgeScene {
             }
             if (now == 8 || now == 22 || now == 36 || now == 50) {
                 // a strike: the anvil rings, sparks fly, the iron jumps a little
+                if (strike != null) {
+                    strike.run();
+                }
                 player.playSound(top, Sound.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 0.65f, 0.9f + now / 100f);
                 Vfx.only(player, () -> {
                     Vfx.spark(top.clone().add(0, 0.12, 0), HOT, 0.45);

@@ -2038,6 +2038,24 @@ public final class LivingNpcLife {
         }
     }
 
+    /**
+     * A scripted blow (the smith's hammer on the anvil): the arm swings even mid-conversation and without the
+     * greeting's gap, because the scene that calls it sets the pace itself.
+     */
+    public void strike(String npcId) {
+        if (npcId == null) {
+            return;
+        }
+        State s = states.get(npcId.toLowerCase(Locale.ROOT));
+        if (s != null) {
+            s.lastSwing = Bukkit.getCurrentTick();
+        }
+        Object npc = living().fancy(npcId);
+        if (npc != null) {
+            FancyNpcFacade.updateForAll(npc, true);
+        }
+    }
+
     /** Beat swing: limited to one per {@link #SWING_GAP} ticks per NPC. */
     private void swingNow(State s) {
         int tick = Bukkit.getCurrentTick();
