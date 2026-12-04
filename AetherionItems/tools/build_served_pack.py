@@ -97,6 +97,10 @@ COPY = (
     'assets/minecraft/textures/gui/sprites/recipe_book',
     # The live Oak (Crit Damage) Booster texture is fully transparent; this is the repo's art without its frame.
     'assets/minecraft/textures/item/oak_booster.png',
+    # The Canopy Cleaver's blueprint drew the axe itself (its model pointed at canopy_cleaver.png); now a parchment
+    # with the axe on it like the other five blueprints (Robb 2026-12-04).
+    'assets/minecraft/textures/item/blueprint_canopy_cleaver.png',
+    'assets/minecraft/models/item/blueprint_canopy_cleaver.json',
 )
 # Every menu page of gen_gui_chrome.THEMES: copied, and registered in minecraft:default by add_page_glyphs.
 PAGE_TEXTURES = tuple(

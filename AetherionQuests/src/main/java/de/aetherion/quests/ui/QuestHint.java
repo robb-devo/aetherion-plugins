@@ -62,7 +62,9 @@ public final class QuestHint {
             // skill strand 1 (2026-12-03): the T1 field a few steps from Vex's gate toward the altar (silk, barbs,
             // bones, the first spirit), and Otto Brassbuckle's desk on the Mining Isle (Mining config mine-cast.clerk)
             "steel_field", new double[] {179.5, 60.0, 109.5},
-            "mine_isle_otto", new double[] {-53.5, 99.0, 519.5}
+            "mine_isle_otto", new double[] {-53.5, 99.0, 519.5},
+            // Kalle's Chain Shaft on Lantern Row's square, Mining Isle (2026-12-04, /lullveins admin shaft moves it)
+            "chain_shaft", new double[] {18.5, 90.0, 590.5}
     );
 
     private QuestHint() {

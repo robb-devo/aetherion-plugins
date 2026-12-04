@@ -89,6 +89,7 @@ public final class Strands {
     private static final String FIELD = QuestHint.SPOT_PREFIX + "steel_field";
     private static final String ALTAR = QuestHint.SPOT_PREFIX + "altar";
     private static final String OTTO = QuestHint.SPOT_PREFIX + "mine_isle_otto";
+    private static final String CHAIN_SHAFT = QuestHint.SPOT_PREFIX + "chain_shaft";
     private static final String MINE_PAD = QuestHint.SPOT_PREFIX + "mine_pad";
     private static final String FARM_PAD = QuestHint.SPOT_PREFIX + "farm_pad";
     private static final String FORAGE_PAD = QuestHint.SPOT_PREFIX + "forage_pad";
@@ -103,7 +104,7 @@ public final class Strands {
     /** Arrows each strand takes over on its way (Vex's pin on Cinder, the Warden's, the pad pins, ...). */
     private static final Set<String> COMMON = Set.of("ledger", RECIPES, ANYWHERE);
     private static final Set<String> OWNED_MINE = Set.of("surveyor", "foreman", ORE, TROLL, MINE_PAD, "vex", "ash_scout",
-            "rite_keeper", FIELD, ALTAR, OTTO, "ore_ledger", "booster_tutor", "craftsman");
+            "rite_keeper", FIELD, ALTAR, OTTO, CHAIN_SHAFT, "ore_ledger", "booster_tutor", "craftsman");
     private static final Set<String> OWNED_FARM = Set.of("farmer", "farm_isle_guide", FARM_PAD);
     private static final Set<String> OWNED_FORAGE = Set.of("lumberjack", "forage_pad_guide", FORAGE_PAD);
     private static final Set<String> OWNED_FISH = Set.of("fishmonger", "fisher", FISH_PAD);
@@ -375,7 +376,7 @@ public final class Strands {
 
     // ------------------------------------------------------------------ strand 1: ★ Mining
 
-    private enum Stage { M1A, M1P, M1B, M1C, M1T, M2, M3, M1D, B1, B2, B3, M4, M5, M7 }
+    private enum Stage { M1A, M1P, M1B, M1C, M1T, M2, M3, M1D, B1, B2, B3, M4, M5, M7, M8 }
 
     private static Stage currentMine(Player player, QuestManager quests, Inv inv) {
         Stage[] all = Stage.values();
@@ -443,6 +444,8 @@ public final class Strands {
             case M5 -> QuestStoryGate.questCompleted(player, quests, "signature_crystal")
                     && quests.getQuest("signature_crystal") != null;
             case M7 -> miningLevel(player) >= 30;
+            // the way on: Kalle's Chain Shaft into the Lullveins (done once down there, or while they are closed)
+            case M8 -> miningLevel(player) >= 30 && (lullKnown(player) || !lullOpen(player));
         };
     }
 
@@ -474,6 +477,39 @@ public final class Strands {
     /** Six for Cinder, and 32 more for the iron blade unless it was made already. */
     private static int ironNeed(Player player, Inv inv) {
         return IRON_FOR_HOOK + (remember(player, SEEN_SWORD2, inv.sword2) ? 0 : IRON_FOR_BLADE);
+    }
+
+    /** Robb 2026-12-04: players never learned the teleport commands; off the isle the hint names it. */
+    private static String quickWay(Player player) {
+        return " " + LangPack.ui(player, "strand.status.quick_mining", "Quick way there: /mining.");
+    }
+
+    private static boolean lullOpen(Player player) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining != null && mining.lullveinsOpenFor(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private static boolean lullKnown(Player player) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining != null && mining.knowsLullveins(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    /** Talked to this Mining Isle NPC once ({@code mine_otto} …); an older Mining jar answers true (no detour). */
+    private static boolean metIsleNpc(Player player, String id) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining == null || mining.metIsleNpc(player, id) || !mining.onMineIsle(player.getLocation());
+        } catch (LinkageError | RuntimeException ex) {
+            return true;
+        }
     }
 
     private static boolean knowsMineIsle(Player player) {
@@ -624,6 +660,14 @@ public final class Strands {
             case M1D -> {
                 int need = ironNeed(player, inv);
                 String n = Math.min(need, inv.iron) + "/" + need;
+                if (onMineIsle(player)) {
+                    // the isle has iron too: no arrow back to the Shabby Mine
+                    yield new View(Pick.MINE, stage.name(), ANYWHERE,
+                            LangPack.ui(player, "strand.label.iron_any", "Iron {n} · anywhere").replace("{n}", n),
+                            LangPack.ui(player, "strand.status.m1d_any", "Iron for hook and blade: {n}. Any iron counts, the isle's too.")
+                                    .replace("{n}", n),
+                            LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
+                }
                 boolean inHall = nearOreHall(player);
                 String status = inHall
                         ? LangPack.ui(player, "strand.status.m1d_hall", "Iron for hook and blade: {n}, here in the ore hall.")
@@ -662,18 +706,28 @@ public final class Strands {
                             "Next: the Mining pad, then Old Wick on the Mining Isle, with the gold and lapis the Shabby Mine doesn't have."),
                     LangPack.say(player, "strand.goal.mine_isle", "the Mining Isle and Old Wick"), mine);
             case M3 -> {
-                String status = LangPack.ui(player, "strand.status.m3",
-                        "Next: the Diamond Mining Pickaxe: your Mining Pickaxe 2 with 2 Compressed Copper and 2 Compressed Iron. 128 ingots press into one in the Recipe Book; Otto Brassbuckle's contracts pay along the way.");
+                boolean onIsle = onMineIsle(player);
+                String goal = LangPack.say(player, "strand.goal.otto", "Otto Brassbuckle on the Mining Isle");
+                if (onIsle && !metIsleNpc(player, "mine_otto")) {
+                    // Robb 2026-12-04: first Otto himself, then what the pickaxe needs
+                    yield view(stage, OTTO, LangPack.ui(player, "strand.label.m3_otto", "Otto Brassbuckle · Contract Office"),
+                            LangPack.ui(player, "strand.status.m3_otto",
+                                    "Next: Otto Brassbuckle at the Contract Office. Talk to him: his contracts pay your way to the Diamond Mining Pickaxe."),
+                            goal, LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
+                }
+                String status = LangPack.ui(player, "strand.status.m3b",
+                        "Next: the Diamond Mining Pickaxe in the Recipe Book: your Mining Pickaxe 2, 2 Compressed Copper and 2 Compressed Iron. Otto's contracts are separate jobs; they pay coins on the way.");
                 if (inv.compCopper >= 2 && inv.compIron >= 2 && inv.pick2) {
                     yield craft(stage, LangPack.ui(player, "strand.label.m3_craft", "Craft: Diamond Mining Pickaxe · Recipe Book"),
-                            status, LangPack.say(player, "strand.goal.otto", "Otto Brassbuckle on the Mining Isle"), "mining_pickaxe_3");
+                            status, goal, "mining_pickaxe_3");
                 }
-                String label = LangPack.ui(player, "strand.label.m3", "Comp. Copper {c}/2 · Comp. Iron {i}/2")
+                String label = LangPack.ui(player, "strand.label.m3b", "Pickaxe 3: Comp. Copper {c}/2 · Comp. Iron {i}/2")
                         .replace("{c}", Integer.toString(Math.min(2, inv.compCopper)))
                         .replace("{i}", Integer.toString(Math.min(2, inv.compIron)));
-                boolean onIsle = onMineIsle(player);
-                yield view(stage, onIsle ? OTTO : MINE_PAD, label, status,
-                        LangPack.say(player, "strand.goal.otto", "Otto Brassbuckle on the Mining Isle"),
+                if (onIsle) {
+                    yield new View(Pick.MINE, stage.name(), ANYWHERE, label, status, goal, null, "RECIPES", null);
+                }
+                yield view(stage, MINE_PAD, label, status + quickWay(player), goal,
                         LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
             }
             case M4 -> {
@@ -712,7 +766,8 @@ public final class Strands {
                     yield view(stage, onMineIsle(player) ? ANYWHERE : MINE_PAD,
                             LangPack.ui(player, "strand.label.crystal", "Crystal Find · Mining Isle geodes"),
                             LangPack.ui(player, "strand.status.m5_find",
-                                    "Next: a Crystal Find for the Assayer. Geodes grow out of the Mining Isle's rock; crack one with your pick."),
+                                    "Next: a Crystal Find for the Assayer. Geodes grow out of the Mining Isle's rock; crack one with your pick.")
+                                    + (onMineIsle(player) ? "" : quickWay(player)),
                             LangPack.say(player, "strand.goal.mine_isle", "the Mining Isle and Old Wick"),
                             LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
                 }
@@ -727,6 +782,13 @@ public final class Strands {
                             .replace("{n}", Integer.toString(miningLevel(player))).replace("{goal}", "30"),
                     LangPack.ui(player, "strand.status.m7", "Next: Mining 30, wherever you dig. It brings your first rarity seal."),
                     LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
+            case M8 -> view(stage, onMineIsle(player) ? CHAIN_SHAFT : MINE_PAD,
+                    LangPack.ui(player, "strand.label.m8", "Kalle's Chain Shaft · Lantern Row"),
+                    LangPack.ui(player, "strand.status.m8",
+                            "Mining 30: the Lullveins are yours. Kalle's Chain Shaft on Lantern Row's square takes you down; only there do diamonds grow.")
+                            + (onMineIsle(player) ? "" : quickWay(player)),
+                    LangPack.say(player, "strand.goal.kalle", "Kalle's Chain Shaft on the Mining Isle"),
+                    LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
         };
     }
 

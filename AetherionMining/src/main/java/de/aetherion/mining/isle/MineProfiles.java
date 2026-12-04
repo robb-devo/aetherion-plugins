@@ -201,6 +201,10 @@ public final class MineProfiles {
         public boolean met(MineRole role) {
             return met.contains(role.id());
         }
+
+        public boolean met(String roleId) {
+            return met.contains(roleId);
+        }
     }
 
     /** Heaviest specimen ever grabbed per ore family — the Assay Hall's bragging board. */

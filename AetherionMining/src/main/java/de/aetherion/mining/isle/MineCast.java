@@ -742,7 +742,24 @@ public final class MineCast implements Listener {
         if (near && desk != null && desk.sayLine(player, line)) {
             return;
         }
-        player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
+        far(player, role, line);
+    }
+
+    /** A line the bubble could not carry: over the hotbar for bubble players (Robb: no chat), chat for classic chat. */
+    void far(Player player, MineRole role, String line) {
+        String text = role.color() + role.shortName() + " §8» §f" + line.replace("{player}", player.getName());
+        de.aetherion.core.api.TalkAccess talk = de.aetherion.core.api.AetherServices.talk();
+        boolean bubbles;
+        try {
+            bubbles = talk != null && talk.bubbles(player);
+        } catch (LinkageError | RuntimeException ex) {
+            bubbles = false;
+        }
+        if (bubbles) {
+            de.aetherion.core.api.ActionBarLane.show(player, text, 100);
+        } else {
+            player.sendMessage(text);
+        }
     }
 
     /** Little flourish at an NPC (forge sparks, hearth smoke) for menu moments. */
