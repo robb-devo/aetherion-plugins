@@ -659,6 +659,8 @@ public final class JournalMenu {
                         new Cmd("Report", "report", JournalIcon.REPORT, "Send a bug report to the team."),
                         new Cmd("Checklist", "checklist", JournalIcon.CHECKLIST, "The beta checklist."), HANDBOOK), 1);
                 commands(read, out, true, List.of(
+                        new Cmd("Ground arrows", "arrows", null, Material.MAGENTA_DYE,
+                                "The magenta arrows on the way to your hint: on or off."),
                         new Cmd("Dev menu", "devmenu", null, Material.COMMAND_BLOCK, "Staff: the Aetherion DEV chest."),
                         new Cmd("Raid ban", "raidban", JournalIcon.RAID_BAN, "Staff: the anti bot-raid menu.")), 1);
             }

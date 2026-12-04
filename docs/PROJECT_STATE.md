@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, NOT live; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter-arc fix NOT live; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Mining test round 2: guidance you can see** (2026-12-04, NOT live; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -79,7 +79,16 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-04 17:17 CET)
+## Live plugin builds (sha256 prefix, 2026-12-04 17:46 CET)
+
+**Mining test round 1, 2026-12-04 17:37-17:46 CET (round `minetest1`, `main` `ae5829bb`, PR #292 with the flatter pad
+arcs of PR #291, section "Mining test round 1"):** served pack `be9a825f` (was `659b7fd6`; the Canopy Cleaver
+blueprint's parchment). Core, Items, Quests, Mining, Hub, Farming, Fishing, Foraging and Guilds built from that main on
+mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m wherever each loads (AetherionHub `8abe2e91` on mmo-r replaces `949aa401`;
+its boot log names the pad arcs 11, 17, 20, 20, 29, 26, 30, 30). One Java process per server, no player online, no
+stack line at `de.aetherion`, only the known Essentials version line on mmo-r, mmo-d and mmo-c. Forge house 108 block
+displays and shaft 53 parts unchanged, Lullveins `open: false`. Not tested in-game. Rollback: `rollback.sh --all` in
+the minetest1 staging folder on the PC.
 
 **Jump pads, 2026-12-04 17:08-17:17 CET (round `padarc`, `main` `039c36a0`, PR #290, section "Jump pads: one fixed
 arc"):** AetherionHub `949aa401` (was `58fa16c3`) on mmo-r only. One player was online and got the countdown. Boot
@@ -2943,3 +2952,40 @@ Robb's in-game run of the Mining strand (2026-12-04 17:07 CET, long list with fo
   parchment (`build_served_pack.py` copies the png and model, needs a pack swap).
 - **Needs**: Core, Items, Quests on the six MMO backends (the hub keeps its Core), Mining on mmo-t/r/c/m, Hub on
   mmo-r, Farming/Fishing/Foraging where they run, Guilds on mmo-i (Level text only), and the pack swap.
+
+## Mining test round 2: guidance you can see (2026-12-04 evening, cloud session, branch `claude/mining-test-round2`, NOT live)
+
+Robb's Mining-strand report of 2026-12-04 16:07 UTC, second batch. Round 1 is live (see "Live plugin builds").
+
+- **Recipe Book, Mining:** one family per row (pickaxe ladder; compressed then compacted tools; other set tools; the
+  rest), columns read top to bottom (`RecipeBookGUI.miningRows`).
+- **The Journal calls from the hotbar:** while a lesson or a quest tip wants the Journal, the book in slot 8 wears a
+  breathing gold ring (pack: `journal_call_{worn,bound,aether}`, CMD 7910 + cover stage; `AetherionManagerListener.syncCalls`).
+- **Magenta ground arrows to every hint** (`Quests ui/HintTrail`): on by default, `/arrows` (`/pfeile`) or Journal
+  Settings › Ground arrows switches them per player (PDC `aetherionquests:hint_arrows_off`). A feature's own route
+  (key without `hint:`) always wins. Lullveins: arrows and a top-right card lead to Ysolde until the player talked to her.
+- **Lex spheres stack** onto the spheres already in the bag (`BetaSphereManager.freshen`).
+- **Horse item = Temper's horseshoes** (IRON_NUGGET CMD 8611, old saddles convert on use); the horse fades in over 14
+  ticks instead of growing out of the ground.
+- **Smaller charms in the hand** (`build_served_pack.charms_in_hand`).
+- **Pet Biscuit:** four wheat in a square (AetherMobs recipe `pet_biscuit`, COOKIE, +120 pet EXP). Hob keeps six ears,
+  the player keeps four and bakes it once before feeding the pet (Recipe Book call + ghost recipe). Breaking the
+  village gardens on Morningbell says why it is refused.
+- **Booster sockets:** the call ring sits on the gear in the player's own inventory that takes a carried booster;
+  with a piece on the seal it moves to the fitting boosters and the first free socket (kit glyphs `0xE4C6..0xE4C9`,
+  only under six-row chests; `ChromePage.playerSlot`).
+- **Teleports page** is a list (icon and name per line; left page Harbour, Ore Ridge, Mines, Clucksworth,
+  Borderlands; right page Capital, Colosseum, Foraging, Farming, Mining Isle; font `aetherion:jrn_line_0` for row 0,
+  `JournalPage.Leaf.line`). Each place names its shortcut; a newly unlocked teleport names its command over the hotbar.
+- **`/goto <name>`**, aliases `/gotootto`, `/gotobrann`, `/gotoilse`, `/gotonan`, `/gotowick`, `/gotohollis`: in front
+  of an isle person the player has met (Mining).
+- **Pocket Press** (`charm_press`, compressed cobble + coal + copper): compresses only; the Pocket Forge is made round
+  it (no vanilla blast furnace any more). Full pockets of raw resources point to the Press, at most every 12 minutes.
+- **Place plate top right:** owners name their places first (`AreaService.placeNamer(owner, fn)`); Mining Eldervale
+  shows its district, the depth band below the surface, else "Mining Eldervale"; the Lullveins world "Lullveins".
+- **Crafting table:** a lesson's wanted recipe appears see-through in the grid (`Core GhostRecipe` via ProtocolLib's
+  place-ghost-recipe packet); the vanilla recipe book shows our recipes only (vanilla ones are un-learnt on join and
+  not learnt again, except planks, sticks, crafting table, torch, chest, ladder).
+
+Needs a pack swap (call covers, ring glyphs, `jrn_line_0`, charm hand transforms) and Core, Items, Quests, Mining,
+Hub, Aethermobs, Tutorial on the MMO backends. Not tested in-game.

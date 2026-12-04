@@ -41,6 +41,12 @@ commands:
     aliases: [minejournal]
     permission: aetherion.mines.use
 
+  goto:
+    description: "Straight to someone on Mining Eldervale you have met (/gotootto, /gotobrann ...)"
+    usage: "/goto <name>"
+    aliases: [gotootto, gotobrann, gotoilse, gotonan, gotowick, gotohollis]
+    permission: aetherion.mines.use
+
   lullveins:
     description: "Lullveins, the mining endgame (leave: /lullveins leave)"
     usage: "/lullveins [leave]"

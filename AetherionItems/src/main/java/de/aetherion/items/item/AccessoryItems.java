@@ -26,6 +26,8 @@ public final class AccessoryItems {
     public static final int STAT_REV = 3;
     public static final String SHINY_ID = "charm_shiny";
     public static final String FORGE_ID = "charm_forge";
+    /** 2026-12-04 (Robb: "ne simplere vorstufe ... für compressed items. und dann, quasi ne stufe 2"): presses only. */
+    public static final String PRESS_ID = "charm_press";
     public static final String ESTATE_ID = "charm_estate";
     public static final double BASE_SHINY_CHANCE = 1.0d / 4096.0d;
     public static final double CHARM_SHINY_CHANCE = 1.0d / 256.0d;
@@ -168,6 +170,9 @@ public final class AccessoryItems {
         if (FORGE_ID.equals(key)) {
             return forgeCharm();
         }
+        if (PRESS_ID.equals(key)) {
+            return pressCharm();
+        }
         if (ESTATE_ID.equals(key)) {
             return estateCharm();
         }
@@ -284,6 +289,24 @@ public final class AccessoryItems {
         );
     }
 
+    /** The first stage: presses raw resources into Compressed while held; the Pocket Forge also compacts. */
+    public ItemStack pressCharm() {
+        return special(
+                PRESS_ID,
+                Material.PISTON,
+                Rarity.UNCOMMON,
+                "Pocket Press",
+                List.of(
+                        "§7A tin press with a crank.",
+                        "§7Your pockets stay tidy while you dig."
+                ),
+                "§7Charm §8· §7hold in the off hand",
+                "§7Presses 128 raw into 1 Compressed while held.",
+                new ItemStats(),
+                3203
+        );
+    }
+
     public ItemStack forgeCharm() {
         return special(
                 FORGE_ID,
@@ -295,7 +318,7 @@ public final class AccessoryItems {
                         "§7Inventory clutter, meet the shredder."
                 ),
                 "§7Charm §8· §7hold in the off hand",
-                "§7Auto-compresses and compacts resources while held.",
+                "§7Presses raw into Compressed and 128 Compressed into 1 Compacted while held.",
                 new ItemStats(),
                 3201
         );

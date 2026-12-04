@@ -684,6 +684,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (isLull(event.getFrom())) {
             run.left(player);
             LullChip.clear(player);
+            cast.leftWorld(player);
         } else if (isLull(player.getWorld())) {
             run.hud(player);
             if (items != null) {

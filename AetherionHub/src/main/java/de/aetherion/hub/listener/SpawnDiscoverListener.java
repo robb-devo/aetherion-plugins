@@ -183,20 +183,26 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
 
     private void announce(Player player, HubSpawn spawn) {
         String name = spawn.displayName();
+        String quick = de.aetherion.hub.menu.SpawnMenu.command(spawn.id());
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.15f);
         worldNoticed(player);
         player.showTitle(Title.title(
                 LegacyComponentSerializer.legacySection().deserialize(
                         "§b§lNEW AREA · " + name.toUpperCase(Locale.ROOT)
                 ),
-                LegacyComponentSerializer.legacySection().deserialize(
-                        "§7teleport unlocked · " + name
+                LegacyComponentSerializer.legacySection().deserialize(quick == null
+                        ? "§7teleport unlocked · " + name
+                        : "§7teleport unlocked · §f" + quick
                 ),
                 Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2400), Duration.ofMillis(500))
         ));
-        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
-                "§b✦ §f" + name + " §7· teleport unlocked"
-        ));
+        // 2026-12-04 (Robb: "bisher, wird man 0 an teleport commands ran geführt"): the way back is named right here
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(quick == null
+                ? "§b✦ §f" + name + " §7· teleport unlocked"
+                : german ? "§b✦ §fZurück jederzeit: §e" + quick + " §7oder Journal › Teleports"
+                : "§b✦ §fBack any time: §e" + quick + " §7or Journal › Teleports"
+        ), 120);
         // Robb 2026-12-04: no chat lines on arrival; title + action bar say it once.
         de.aetherion.core.api.ProgressAccess progress = de.aetherion.core.api.AetherServices.progress();
         if (progress != null) {

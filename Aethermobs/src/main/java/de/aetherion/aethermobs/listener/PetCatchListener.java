@@ -921,16 +921,20 @@ public class PetCatchListener implements Listener {
                     gifts.add(r);
                 }
             }
+            plugin.getBetaSphereManager().freshen(player, "common");
+            if (rare) {
+                plugin.getBetaSphereManager().freshen(player, "rare");
+            }
             for (org.bukkit.inventory.ItemStack gift : gifts) {
                 for (org.bukkit.inventory.ItemStack left : player.getInventory().addItem(gift).values()) {
                     player.getWorld().dropItemNaturally(player.getLocation(), left);
                 }
             }
-            player.sendMessage(de.aetherion.core.exile.Say.t(player,
+            de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.exile.Say.t(player,
                     "§d✦ Aetherlex reward §8· §f" + entries + " kinds found §8· §f+" + spheres + " Catch Spheres"
                             + (rare ? " §8· §b+1 Rare Catch Sphere" : ""),
                     "§d✦ Aetherlex-Belohnung §8· §f" + entries + " Arten gefunden §8· §f+" + spheres + " Catch Spheres"
-                            + (rare ? " §8· §b+1 Rare Catch Sphere" : "")));
+                            + (rare ? " §8· §b+1 Rare Catch Sphere" : "")), 100);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
                     player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.4f);

@@ -72,7 +72,9 @@ public final class BoosterSocketMenu implements Listener {
 
     private void openMenu(Player player) {
         Holder holder = new Holder();
-        Inventory inventory = Bukkit.createInventory(holder, SIZE, de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.ANVIL));
+        int[] calls = calls(player, null);
+        holder.calls = java.util.Arrays.toString(calls);
+        Inventory inventory = Bukkit.createInventory(holder, SIZE, title(calls));
         holder.inventory = inventory;
         paint(holder);
         player.openInventory(inventory);
@@ -180,6 +182,7 @@ public final class BoosterSocketMenu implements Listener {
             } else {
                 clickSocket(player, holder, socketIndex(slot), cursor);
             }
+            recall(player);
             player.updateInventory();
         });
     }
@@ -190,10 +193,96 @@ public final class BoosterSocketMenu implements Listener {
         if (plugin != null) {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (player.isOnline()) {
+                    if (instance != null) {
+                        instance.recall(player);
+                    }
                     player.updateInventory();
                 }
             });
         }
+    }
+
+    // ------------------------------------------------------------------ the call ring in the player's pockets
+
+    /*
+     * 2026-12-04 (Robb: "wenn man booster in ein item legen soll, das irgendwie markieren ... das geforderte item
+     * markiert wird, im inventar. dann legt man das rein, dann wird der booster markiert, auf die gleiche art und
+     * weise ... egal, wo der spieler es nun hat"): with a booster in the pockets, the gear that takes it wears the
+     * call ring where it lies; once a piece is on the seal, the boosters that fit it wear the ring, and so does the
+     * first free socket. Nothing to put in, no ring.
+     */
+    private static final int MAX_CALLS = 3;
+
+    private static net.kyori.adventure.text.Component title(int[] calls) {
+        de.aetherion.items.util.ManagerChrome.Page page = de.aetherion.items.util.ManagerChrome.Page.ANVIL;
+        return calls.length == 0 ? de.aetherion.items.util.ManagerChrome.title(page)
+                : de.aetherion.items.util.ManagerChrome.title(page, null, null, null, calls);
+    }
+
+    /** The ring moved (gear went on or off the seal, a booster went in): the title carries it, so it is re-sent. */
+    private void recall(Player player) {
+        org.bukkit.inventory.InventoryView view = player.getOpenInventory();
+        if (!(view.getTopInventory().getHolder() instanceof Holder holder)) {
+            return;
+        }
+        int[] calls = calls(player, gear(holder));
+        String key = java.util.Arrays.toString(calls);
+        if (key.equals(holder.calls)) {
+            return;
+        }
+        holder.calls = key;
+        view.setTitle(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                .serialize(title(calls)));
+    }
+
+    private int[] calls(Player player, ItemStack gear) {
+        org.bukkit.inventory.PlayerInventory pockets = player.getInventory();
+        java.util.List<Integer> boosters = new java.util.ArrayList<>();
+        for (int i = 0; i < 36; i++) {
+            ItemStack stack = pockets.getItem(i);
+            if (stack != null && !stack.getType().isAir() && items.getBoosterType(stack) != null) {
+                boosters.add(i);
+            }
+        }
+        if (boosters.isEmpty()) {
+            return new int[0];
+        }
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        if (gear == null) {
+            java.util.Set<BoosterType> carried = java.util.EnumSet.noneOf(BoosterType.class);
+            for (int i : boosters) {
+                carried.add(items.getBoosterType(pockets.getItem(i)));
+            }
+            for (int i = 0; i < 36 && out.size() < MAX_CALLS; i++) {
+                ItemStack stack = pockets.getItem(i);
+                if (stack == null || stack.getType().isAir() || stack.getAmount() != 1 || items.getBoosterType(stack) != null) {
+                    continue;
+                }
+                for (BoosterType type : carried) {
+                    if (de.aetherion.items.model.BoosterApplier.fits(items, stack, type)) {
+                        out.add(de.aetherion.core.api.ChromePage.playerSlot(SIZE / 9, i));
+                        break;
+                    }
+                }
+            }
+        } else {
+            boosters.sort(java.util.Comparator.comparingInt(i -> i < 9 ? i : i + 100));
+            for (int i : boosters) {
+                if (out.size() >= MAX_CALLS) {
+                    break;
+                }
+                if (de.aetherion.items.model.BoosterApplier.fits(items, gear, items.getBoosterType(pockets.getItem(i)))) {
+                    out.add(de.aetherion.core.api.ChromePage.playerSlot(SIZE / 9, i));
+                }
+            }
+            if (!out.isEmpty()) {
+                int free = BoosterSockets.firstEmpty(BoosterSockets.read(items, gear));
+                if (free >= 0 && free < capacity(gear) && free < SOCKET_SLOTS.length) {
+                    out.add(SOCKET_SLOTS[free]);
+                }
+            }
+        }
+        return out.stream().filter(slot -> slot >= 0).mapToInt(Integer::intValue).toArray();
     }
 
     /** Shift-click on the seal: the item goes back into the inventory (not onto the cursor). */
@@ -661,6 +750,8 @@ public final class BoosterSocketMenu implements Listener {
 
     private static final class Holder implements InventoryHolder {
         private Inventory inventory;
+        /** The call ring the title carries now (slots as text). */
+        private String calls = "";
 
         @Override
         public Inventory getInventory() {

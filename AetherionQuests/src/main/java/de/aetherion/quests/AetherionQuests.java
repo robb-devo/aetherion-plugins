@@ -308,6 +308,20 @@ public final class AetherionQuests extends JavaPlugin {
         }
         de.aetherion.quests.npc.LivingNpcLife.start(this);
         de.aetherion.quests.npc.LivingNpcAtmosphere.startSocial(this);
+        if (getCommand("arrows") != null) {
+            // Robb 2026-12-04: the magenta ground arrows to the hint are on by default, this switches them
+            getCommand("arrows").setExecutor((sender, command, label, args) -> {
+                if (!(sender instanceof org.bukkit.entity.Player player)) {
+                    return true;
+                }
+                boolean on = de.aetherion.quests.ui.HintTrail.toggle(player);
+                boolean german = de.aetherion.quests.lang.LangPack.german(player);
+                de.aetherion.core.api.ActionBarLane.show(player, on
+                        ? (german ? "§dBodenpfeile §aan §8· §7/arrows schaltet sie aus" : "§dGround arrows §aon §8· §7/arrows turns them off")
+                        : (german ? "§dBodenpfeile §caus §8· §7/arrows schaltet sie an" : "§dGround arrows §coff §8· §7/arrows turns them on"), 80);
+                return true;
+            });
+        }
         if (getCommand("npctalk") != null) {
             de.aetherion.quests.command.TalkCommand talkCommand = new de.aetherion.quests.command.TalkCommand(this);
             getCommand("npctalk").setExecutor(talkCommand);

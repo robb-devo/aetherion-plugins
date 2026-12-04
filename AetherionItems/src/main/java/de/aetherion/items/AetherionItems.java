@@ -159,6 +159,8 @@ public class AetherionItems extends JavaPlugin {
         shardShop = new de.aetherion.items.shop.ShardShopMenu(shards);
         getServer().getPluginManager().registerEvents(shardShop, this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.shop.AetherBloodVial(), this);
+        getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.LessonGhostListener(this), this);
+        getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.VanillaBookListener(this), this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.world.NetherRealm(), this);
         new de.aetherion.items.world.WorldRulesListener(this);
         new de.aetherion.items.world.VanillaBlockListener(this);

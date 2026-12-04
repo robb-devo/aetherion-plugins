@@ -103,7 +103,7 @@ public final class MountService implements Listener, Runnable {
     private static final int WAIT_TICKS = 45 * 20;
     /** A waiting mount trots off when its rider walks further than this. */
     private static final double WAIT_LEASH = 24.0;
-    private static final int APPEAR_TICKS = 12;
+    private static final int APPEAR_TICKS = 14;
 
     public MountService(AetherMobs plugin) {
         this.plugin = plugin;
@@ -147,12 +147,22 @@ public final class MountService implements Listener, Runnable {
 
     // ------------------------------------------------------------------ items + ownership
 
+    /** Temper's Iron Horseshoes' look (AetherionQuests MountChain, pack model on minecraft:iron_nugget). */
+    private static final int HORSESHOES_CMD = 8611;
+
     /** The saddle that calls one mount for its owner. */
     public ItemStack saddle(MountType type, Player owner) {
         boolean de = owner != null && AetherServices.german(owner);
-        ItemStack item = new ItemStack(Material.SADDLE);
+        // Robb 2026-12-04: the horse's item looks like Temper's horseshoes in the bag and in the hand
+        // (Quests' CustomModelData 8611 on minecraft:iron_nugget); other mounts keep the saddle.
+        boolean shoes = type == MountType.STEPPE_HORSE;
+        ItemStack item = new ItemStack(shoes ? Material.IRON_NUGGET : Material.SADDLE);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            if (shoes) {
+                meta.setCustomModelData(HORSESHOES_CMD);
+                meta.setMaxStackSize(1);
+            }
             meta.displayName(Component.text("✦ " + type.name(de), NamedTextColor.GOLD)
                     .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
             List<Component> lore = new ArrayList<>();
@@ -180,7 +190,8 @@ public final class MountService implements Listener, Runnable {
     }
 
     public MountType typeOf(ItemStack item) {
-        if (item == null || item.getType() != Material.SADDLE || !item.hasItemMeta()) {
+        if (item == null || (item.getType() != Material.SADDLE && item.getType() != Material.IRON_NUGGET)
+                || !item.hasItemMeta()) {
             return null;
         }
         String id = item.getItemMeta().getPersistentDataContainer().get(typeKey, PersistentDataType.STRING);
@@ -333,8 +344,9 @@ public final class MountService implements Listener, Runnable {
             body = PetBody.mount(new PetInstance(def, type.bodyRarity(), PetVariant.NORMAL), type.height());
             body.attach(plugin, anchor);
             if (waits) {
-                // it grows out of a breath of mist, as the pets arrive
-                body.presence(0.001f, 1f, APPEAR_TICKS);
+                // Robb 2026-12-04: growing out of nothing looked like a mud pile rising. It now arrives as a horse,
+                // a little small, and settles to full size over a soft moment.
+                body.presence(0.62f, 1f, APPEAR_TICKS);
             }
         } catch (Throwable ex) {
             plugin.getLogger().warning("[Mounts] body failed for " + type.id() + ": " + ex);
@@ -612,6 +624,13 @@ public final class MountService implements Listener, Runnable {
         }
         event.setCancelled(true);
         Player player = event.getPlayer();
+        if (type == MountType.STEPPE_HORSE && event.getItem().getType() == Material.SADDLE) {
+            // an old saddle in the hand: it becomes the horseshoes (same mount, same owner)
+            UUID was = ownerOf(event.getItem());
+            if (was == null || was.equals(player.getUniqueId())) {
+                player.getInventory().setItemInMainHand(saddle(type, player));
+            }
+        }
         boolean de = AetherServices.german(player);
         if (isRiding(player)) {
             leave(player.getUniqueId(), de ? "Dein Reittier läuft zurück in den Stall." : "Your mount trots back to the stable.");

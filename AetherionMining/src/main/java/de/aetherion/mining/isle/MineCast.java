@@ -176,9 +176,9 @@ public final class MineCast implements Listener {
                                 List.of("Ich häng dir drei Jobs an: Abgaben aus deiner Tasche, oder Schichten, die zählen, was du unter der Deep-Works-Linie abbaust.",
                                         "Einen erledigt? Komm zurück, ich stempel ihn ab: Münzen, Mining-XP und Ruf für Branns Schmiede.")),
                         topic("What pays best?", yellow, "What pays best?", "Was zahlt am besten?", "Was zahlt am besten?",
-                                List.of("Compressed ore, far above trader price. Press 128 into one in the Recipe Book, or let a Pocket Forge do it while you dig.",
+                                List.of("Compressed ore, far above trader price. Press 128 into one in the Recipe Book, or hold a Pocket Press in your off hand and it presses while you dig.",
                                         "Deep shifts pay better. Deep shifts also have fewer ceilings."),
-                                List.of("Komprimiertes Erz, weit über Händlerpreis. 128 werden im Rezeptbuch zu einem, oder eine Pocket Forge macht das beim Graben.",
+                                List.of("Komprimiertes Erz, weit über Händlerpreis. 128 werden im Rezeptbuch zu einem, oder eine Pocket Press in der Nebenhand presst beim Graben.",
                                         "Tiefe Schichten zahlen besser. Tiefe Schichten haben auch weniger Decke.")));
                 board = "Contracts…";
                 boardDe = "Aufträge…";

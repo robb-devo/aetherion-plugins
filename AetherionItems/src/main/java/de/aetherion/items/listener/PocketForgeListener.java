@@ -34,14 +34,61 @@ public final class PocketForgeListener implements Listener {
             if (player.getGameMode() != GameMode.SURVIVAL) {
                 continue;
             }
-            if (!AccessoryItems.holdingOffhand(player, AccessoryItems.FORGE_ID)) {
+            boolean forge = AccessoryItems.holdingOffhand(player, AccessoryItems.FORGE_ID);
+            if (!forge && !AccessoryItems.holdingOffhand(player, AccessoryItems.PRESS_ID)) {
+                hint(player);
                 continue;
             }
-            forge(player);
+            forge(player, forge);
         }
     }
 
-    private void forge(Player player) {
+    /*
+     * 2026-12-04 (Robb: "wir müssen eher auf die pocket forge hinweisen"): a player whose pockets fill up with raw
+     * ore and wood is told once in a while, over the hotbar, that a charm does the pressing while they dig.
+     */
+    private static final long HINT_EVERY_MS = 12L * 60L * 1000L;
+    private final java.util.Map<java.util.UUID, Long> hinted = new java.util.HashMap<>();
+
+    private void hint(Player player) {
+        long now = System.currentTimeMillis();
+        Long last = hinted.get(player.getUniqueId());
+        if (last != null && now - last < HINT_EVERY_MS) {
+            return;
+        }
+        PlayerInventory inventory = player.getInventory();
+        if (inventory.firstEmpty() >= 0 && countFree(inventory) > 4) {
+            return;
+        }
+        CompressedResource heavy = null;
+        for (CompressedResource resource : CompressedResource.values()) {
+            if (countVanilla(inventory, resource) >= VANILLA_PER_COMPRESSED) {
+                heavy = resource;
+                break;
+            }
+        }
+        if (heavy == null) {
+            return;
+        }
+        hinted.put(player.getUniqueId(), now);
+        boolean german = de.aetherion.core.exile.Say.german(player);
+        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(german
+                ? "§6Taschen voll? §7Eine §fPocket Press §7in der Nebenhand presst beim Graben §8(Rezeptbuch › Charms)"
+                : "§6Pockets full? §7A §fPocket Press §7in your off hand presses while you dig §8(Recipe Book › Charms)"), 140);
+    }
+
+    private static int countFree(PlayerInventory inventory) {
+        int free = 0;
+        for (int slot = 0; slot < 36; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack == null || stack.getType().isAir()) {
+                free++;
+            }
+        }
+        return free;
+    }
+
+    private void forge(Player player, boolean compact) {
         PlayerInventory inventory = player.getInventory();
         int compressedMade = 0;
         int compactedMade = 0;
@@ -51,8 +98,8 @@ public final class PocketForgeListener implements Listener {
             int newCompressed = vanilla / VANILLA_PER_COMPRESSED;
             int vanillaLeft = vanilla % VANILLA_PER_COMPRESSED;
             int compressedAfter = compressed + newCompressed;
-            int newCompacted = compressedAfter / COMPRESSED_PER_COMPACTED;
-            int compressedLeft = compressedAfter % COMPRESSED_PER_COMPACTED;
+            int newCompacted = compact ? compressedAfter / COMPRESSED_PER_COMPACTED : 0;
+            int compressedLeft = compact ? compressedAfter % COMPRESSED_PER_COMPACTED : compressedAfter;
             if (newCompressed == 0 && newCompacted == 0) {
                 continue;
             }
@@ -75,7 +122,7 @@ public final class PocketForgeListener implements Listener {
             parts.add("§b" + compactedMade + " §7compacted");
         }
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                "§6Pocket Forge §8· " + String.join(" §8· ", parts)
+                (compact ? "§6Pocket Forge §8· " : "§6Pocket Press §8· ") + String.join(" §8· ", parts)
         ));
         player.playSound(player.getLocation(), Sound.BLOCK_BLASTFURNACE_FIRE_CRACKLE, 0.35f, 1.35f);
     }

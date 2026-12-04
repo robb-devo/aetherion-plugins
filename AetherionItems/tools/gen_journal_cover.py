@@ -200,6 +200,49 @@ def covers():
 
 ANIMATION = {'animation': {'frametime': 5, 'interpolate': True}}
 
+# The "open me" cover (Robb 2026-12-04: when a lesson wants the Journal, mark it in the hotbar itself, not only with
+# the glint): the same cover with a gold glow round its silhouette that breathes, CMD 7910 + stage on BOOK.
+CALL_GOLD = (0xff, 0xd6, 0x5a)
+CALL_FRAMES = 8
+CALL_ANIMATION = {'animation': {'frametime': 2, 'interpolate': True}}
+
+
+def _ring(alpha_img, width):
+    """Pixels within `width` (chessboard distance) of the silhouette, outside it."""
+    a = alpha_img.load()
+    solid = {(x, y) for y in range(SIZE) for x in range(SIZE) if a[x, y][3] > 0}
+    out = {}
+    for (x, y) in solid:
+        for dy in range(-width, width + 1):
+            for dx in range(-width, width + 1):
+                p = (x + dx, y + dy)
+                if 0 <= p[0] < SIZE and 0 <= p[1] < SIZE and p not in solid:
+                    d = max(abs(dx), abs(dy))
+                    out[p] = min(out.get(p, 9), d)
+    return out
+
+
+def call(cover):
+    """An 8-frame vertical strip: `cover` (32x32, its first frame if animated) with a breathing gold glow."""
+    base = cover.crop((0, 0, SIZE, SIZE))
+    ring = _ring(base, 2)
+    strip = Image.new('RGBA', (SIZE, SIZE * CALL_FRAMES), (0, 0, 0, 0))
+    for f in range(CALL_FRAMES):
+        k = 0.5 + 0.5 * math.sin(2 * math.pi * f / CALL_FRAMES)
+        frame = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+        px = frame.load()
+        for (x, y), d in ring.items():
+            alpha = (150 + 105 * k) if d == 1 else (40 + 120 * k)
+            px[x, y] = CALL_GOLD + (int(alpha),)
+        frame.alpha_composite(base)
+        strip.alpha_composite(frame, (0, SIZE * f))
+    return strip
+
+
+def calls():
+    """(name, strip) per stage, in the order of covers()."""
+    return [(name.replace('journal_cover_', 'journal_call_'), call(im)) for name, im, _animated in covers()]
+
 
 def preview(path, scale=8):
     items = covers()

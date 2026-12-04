@@ -40,6 +40,50 @@ public class AetherionManagerListener implements Listener {
     public AetherionManagerListener(AetherionManager manager) {
         this.manager = manager;
         instance = this;
+        AetherionItems plugin = AetherionItems.getInstance();
+        if (plugin != null) {
+            // Robb 2026-12-04: when a lesson wants the Journal, the book in the hotbar itself calls (a gold glow
+            // round the cover, from the pack), not only the glint. Kept in step every two seconds.
+            Bukkit.getScheduler().runTaskTimer(plugin, this::syncCalls, 60L, 40L);
+        }
+    }
+
+    /** CustomModelData of the calling cover: {@code CALL_CMD + coverStage} on BOOK (gen_journal_cover.calls). */
+    static final int CALL_CMD = 7910;
+
+    /** True when something in the Journal waits for this player (a tip, or a lesson that names its tile). */
+    static boolean calling(Player player) {
+        if (player == null) {
+            return false;
+        }
+        if (JournalMenu.itemTip(player) != null) {
+            return true;
+        }
+        try {
+            de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+            return quests != null && quests.journalCall(player) != null;
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private void syncCalls() {
+        if (!de.aetherion.core.api.JournalText.enabled()) {
+            return;
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            ItemStack item = player.getInventory().getItem(HOTBAR_SLOT);
+            if (item == null || item.getType() != Material.BOOK || !isManagerItem(item)) {
+                continue;
+            }
+            ItemMeta meta = item.getItemMeta();
+            int stage = JournalMenu.coverStage(player);
+            int want = (calling(player) ? CALL_CMD : JournalMenu.COVER_CMD) + stage;
+            if (meta == null || (meta.hasCustomModelData() && meta.getCustomModelData() == want)) {
+                continue;
+            }
+            player.getInventory().setItem(HOTBAR_SLOT, createJournalItem(player));
+        }
     }
 
     /** Soft refresh from Quests (e.g. lesson_manager accepted → glow star). */
@@ -178,7 +222,8 @@ public class AetherionManagerListener implements Listener {
             meta.setLore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             meta.setMaxStackSize(1);
-            meta.setCustomModelData(JournalMenu.COVER_CMD + JournalMenu.coverStage(player));
+            meta.setCustomModelData((player != null && calling(player) ? CALL_CMD : JournalMenu.COVER_CMD)
+                    + JournalMenu.coverStage(player));
             meta.getPersistentDataContainer().set(ItemKeys.manager(), PersistentDataType.BYTE, (byte) 1);
             item.setItemMeta(meta);
         }

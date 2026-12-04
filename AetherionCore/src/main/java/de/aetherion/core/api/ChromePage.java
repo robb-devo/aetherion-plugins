@@ -182,12 +182,38 @@ public final class ChromePage {
 
     /** The call ring round {@code slot} of a title being built (cursor in GUI x, like the marks). */
     static void appendCall(StringBuilder out, int[] cursor, int slot, int rows) {
-        if (slot < 0 || slot >= rows * 9) {
+        if (slot < 0) {
+            return;
+        }
+        if (slot >= rows * 9) {
+            // a raw view slot in the player's own inventory (three rows, then the hotbar): only under a six-row
+            // chest, where the pack has the glyphs (gen_journal_art: call_inv_0..3)
+            int below = slot - rows * 9;
+            if (rows != 6 || below >= 36) {
+                return;
+            }
+            moveTo(out, cursor, 2 + 18 * (below % 9));
+            out.append((char) (CALL + 6 + below / 9));
+            cursor[0] += CALL_ADVANCE;
             return;
         }
         moveTo(out, cursor, 2 + 18 * (slot % 9));
         out.append((char) (CALL + slot / 9));
         cursor[0] += CALL_ADVANCE;
+    }
+
+    /**
+     * The raw view slot of player inventory index {@code index} (0..8 hotbar, 9..35 the three rows) under a chest of
+     * {@code rows} rows, for the call ring; -1 for armour and the off hand.
+     */
+    public static int playerSlot(int rows, int index) {
+        if (index >= 9 && index < 36) {
+            return rows * 9 + index - 9;
+        }
+        if (index >= 0 && index < 9) {
+            return rows * 9 + 27 + index;
+        }
+        return -1;
     }
 
     private static boolean chest(Inventory inventory) {

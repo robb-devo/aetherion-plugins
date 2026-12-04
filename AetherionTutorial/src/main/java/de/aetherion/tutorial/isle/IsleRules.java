@@ -59,7 +59,7 @@ final class IsleRules implements Listener {
     /** What a newcomer may type. Everything else belongs to the mainland. */
     private static final Set<String> ALLOWED = Set.of(
             "language", "lang", "sprache", "sprachewahl",
-            "npctalk", "talkui",
+            "npctalk", "talkui", "arrows", "pfeile",
             "handbook", "handbuch",
             "aetherion", "amanager", "aethermanager", "journal",
             "skills", "skill", "aetherskills", "aetherskill",
@@ -560,6 +560,13 @@ final class IsleRules implements Listener {
                 return;
             }
             Txt.actionBar(player, no);
+        } else if (Tag.CROPS.isTagged(type) || type == Material.SWEET_BERRY_BUSH || type == Material.MELON
+                || type == Material.PUMPKIN) {
+            // 2026-12-04 (Robb: "alle anderen crops, außer weizen, gehen auch nich zu brechen ... ominös"): the
+            // village gardens are scenery; say so instead of a silent refusal
+            Txt.actionBar(player, Txt.t(player,
+                    "§7The village gardens are not yours. Only §fHob's wheat §7is cut here; the mainland farms grow the rest.",
+                    "§7Die Dorfgärten gehören nicht dir. Hier wird nur §fHobs Weizen §7geschnitten; den Rest bauen die Farmen auf dem Festland an."));
         }
         event.setCancelled(true);
     }

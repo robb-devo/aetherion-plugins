@@ -33,6 +33,7 @@ public class CatchSphereRecipes {
         items.registerRecipe(commonRecipe());
         items.registerRecipe(rareRecipe());
         items.registerRecipe(epicRecipe());
+        items.registerRecipe(biscuitRecipe());
         // Legendary + pet EXP treats live in Root Cellar pantry GUI only.
 
         if (items.getRecipeService() == null) {
@@ -71,6 +72,22 @@ public class CatchSphereRecipes {
                 sphereManager.createCatchSphere("rare"),
                 Rarity.RARE,
                 List.of("GWG", "W W", "GWG"),
+                ingredients,
+                UnlockRequirement.ALWAYS_UNLOCKED
+        );
+    }
+
+    /** Four ears of wheat in a square (three in a row is the vanilla bread). */
+    private RecipeDefinition biscuitRecipe() {
+        Map<Character, ItemStack> ingredients = new LinkedHashMap<>();
+        ingredients.put('W', new ItemStack(Material.WHEAT));
+
+        return new RecipeDefinition(
+                PetExpTreat.ID_BISCUIT,
+                RecipeCategory.AETHER_MOBS,
+                PetExpTreat.biscuit(),
+                Rarity.UNCOMMON,
+                List.of("WW", "WW"),
                 ingredients,
                 UnlockRequirement.ALWAYS_UNLOCKED
         );

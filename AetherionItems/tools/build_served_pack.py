@@ -58,6 +58,7 @@ COPY = (
     'assets/aetherion/textures/font/kit',
     # The Aether Journal's line texts (gen_journal_art.write_line_fonts): vanilla letters moved onto rows 1..4,
     # named by JournalPage. Its spread, ribbons and strong line are kit glyphs (0xE400..0xE443) above.
+    'assets/aetherion/font/jrn_line_0.json',
     'assets/aetherion/font/jrn_line_1.json',
     'assets/aetherion/font/jrn_line_2.json',
     'assets/aetherion/font/jrn_line_3.json',
@@ -145,6 +146,7 @@ def main(live, out, vanilla):
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copyfile(src, dst)
         sphere_in_hand(work)
+        charms_in_hand(work)
         add_font_references(work)
         add_page_glyphs(work)
         merge_sounds(work)
@@ -187,6 +189,33 @@ def sphere_in_hand(work):
         display = model.setdefault('display', {})
         display['firstperson_righthand'] = dict(SPHERE_HAND)
         display.pop('firstperson_lefthand', None)
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(model, f, separators=(',', ':'))
+
+
+# Off-hand charms (AccessoryItems: charm_* models) were held at the full size of item/generated and covered a big
+# piece of the screen. Robb 2026-12-04: "die talismane, für die offhand, einfach kleiner". Both hands use these
+# (the left hand mirrors the right); the inventory and the ground keep their look.
+CHARM_FIRST = {'rotation': [0, -90, 25], 'translation': [1.13, 2.6, 1.13], 'scale': [0.4, 0.4, 0.4]}
+CHARM_THIRD = {'rotation': [0, 0, 0], 'translation': [0, 2.2, 0.8], 'scale': [0.34, 0.34, 0.34]}
+
+
+def charms_in_hand(work):
+    """Smaller hand transforms for every charm model (models/item/charm_*.json and the Void Vacuum charm)."""
+    folder = os.path.join(work, 'assets', 'minecraft', 'models', 'item')
+    if not os.path.isdir(folder):
+        return
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith('.json') or not (name.startswith('charm_') or name == 'void_vacuum_charm.json'):
+            continue
+        path = os.path.join(folder, name)
+        with open(path, encoding='utf-8-sig') as f:
+            model = json.load(f)
+        display = model.setdefault('display', {})
+        display['firstperson_righthand'] = dict(CHARM_FIRST)
+        display['thirdperson_righthand'] = dict(CHARM_THIRD)
+        display.pop('firstperson_lefthand', None)
+        display.pop('thirdperson_lefthand', None)
         with open(path, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(model, f, separators=(',', ':'))
 

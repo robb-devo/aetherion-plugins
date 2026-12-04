@@ -859,6 +859,7 @@ JOURNAL_OPEN = 7800
 JOURNAL_LOCKED = 7850
 # BOOK: the journal's hotbar cover per stage (Worn, Bound, Aether), see JournalMenu.coverStage.
 JOURNAL_COVER = 7900
+JOURNAL_CALL = 7910
 
 
 def empty():
@@ -999,6 +1000,13 @@ def main(root, preview=None):
             with open(os.path.join(tex, name + '.png.mcmeta'), 'w', encoding='utf-8', newline='\n') as f:
                 json.dump(gen_journal_cover.ANIMATION, f, indent=2)
                 f.write('\n')
+    # The same covers calling to be opened (a breathing gold glow), CMD 7910 + stage.
+    for stage, (name, strip) in enumerate(gen_journal_cover.calls()):
+        write(name, strip, JOURNAL_CALL + stage, 'book')
+        images[name] = strip.crop((0, 0, strip.width, strip.width))
+        with open(os.path.join(tex, name + '.png.mcmeta'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(gen_journal_cover.CALL_ANIMATION, f, indent=2)
+            f.write('\n')
     empty().save(os.path.join(tex, 'empty.png'), optimize=True)
     with open(os.path.join(mdl, 'empty.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'aetherion:item/gui/empty'}}, f, indent=2)

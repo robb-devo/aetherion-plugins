@@ -440,6 +440,9 @@ public class RecipeBookGUI {
             List<RecipeDefinition> pieces = sets.get(setIndex);
             for (int piece = 0; piece < pieces.size() && piece < RecipeBookLayout.ARMOR_PIECES; piece++) {
                 RecipeDefinition recipe = pieces.get(piece);
+                if (recipe == null) {
+                    continue;
+                }
                 inventory.setItem(
                         RecipeBookLayout.armorSlot(column, piece),
                         ring(createRecipeItem(recipe, recipe.isUnlocked(player)), wanted(focus, recipe, player))
@@ -910,6 +913,15 @@ public class RecipeBookGUI {
                     "§7Tiers left to right, helmet → boots top to bottom."
             );
         }
+        if (category == RecipeCategory.MINING) {
+            return List.of(
+                    "",
+                    "§7Top row: the pickaxe ladder, left to right.",
+                    "§7Row 2: compressed and compacted tools.",
+                    "§7Row 3: specials · Row 4: sacks and the rest.",
+                    "§8The armor stands under Armor, on the Mining shelf."
+            );
+        }
         if (category == RecipeCategory.MINING || category == RecipeCategory.COMBAT) {
             return List.of(
                     "",
@@ -1074,7 +1086,10 @@ public class RecipeBookGUI {
         }
         keys.sort(Comparator.comparingInt(this::setKeyRank));
 
-        if (category == RecipeCategory.MINING || category == RecipeCategory.COMBAT) {
+        if (category == RecipeCategory.MINING) {
+            return miningRows(recipes);
+        }
+        if (category == RecipeCategory.COMBAT) {
             return groupedTierPairsThenSpecials(grouped, toolsBySet, orphanTools, keys);
         }
 
@@ -1161,6 +1176,66 @@ public class RecipeBookGUI {
         List<RecipeDefinition> loose = new ArrayList<>(looseTools);
         loose.addAll(specials);
         columns.addAll(pack(loose, rows));
+        return columns;
+    }
+
+    /**
+     * Mining (Robb 2026-12-04: "spitzhacken ... mal bitte clean sortieren"): one family per row, read left to right.
+     * Row 1 the pickaxe ladder (Simple, Mining Pickaxe, 2 to 5), row 2 the compressed and compacted tools, row 3 the
+     * other specials, row 4 the sacks and anything else (armour pieces never reach here, they stand under Armor).
+     * A row longer than a page goes on on the next page, in the same row. Empty cells are null.
+     */
+    private List<List<RecipeDefinition>> miningRows(List<RecipeDefinition> recipes) {
+        List<List<RecipeDefinition>> rows = new ArrayList<>();
+        for (int i = 0; i < RecipeBookLayout.ARMOR_PIECES; i++) {
+            rows.add(new ArrayList<>());
+        }
+        List<String> pressed = List.of("compressed_stone", "compacted_cobble", "compacted_iron", "compacted_gold",
+                "compacted_diamond");
+        for (RecipeDefinition recipe : recipes) {
+            if (recipe == null || recipe.getId() == null || isArmorPiece(recipe)) {
+                continue;
+            }
+            String id = recipe.getId().toLowerCase(java.util.Locale.ROOT);
+            int row;
+            if (id.equals("simple_pickaxe") || id.matches("^mining_pickaxe(_\\d)?$")) {
+                row = 0;
+            } else if (id.startsWith("compressed_") || id.startsWith("compacted_")) {
+                row = 1;
+            } else if (isSetTool(recipe)) {
+                row = 2;
+            } else {
+                row = 3;
+            }
+            rows.get(row).add(recipe);
+        }
+        rows.get(0).sort(Comparator.comparingInt(r -> r.getId().equals("simple_pickaxe") ? 0 : armorTier(r)));
+        rows.get(1).sort(Comparator.comparingInt(r -> {
+            String id = r.getId().toLowerCase(java.util.Locale.ROOT);
+            for (int i = 0; i < pressed.size(); i++) {
+                if (id.startsWith(pressed.get(i))) {
+                    return i;
+                }
+            }
+            return pressed.size();
+        }));
+        rows.get(2).sort(this::compareArmor);
+        rows.get(3).sort(this::compareArmor);
+        int width = 0;
+        for (List<RecipeDefinition> row : rows) {
+            width = Math.max(width, row.size());
+        }
+        List<List<RecipeDefinition>> columns = new ArrayList<>();
+        for (int c = 0; c < width; c++) {
+            List<RecipeDefinition> column = new ArrayList<>();
+            for (List<RecipeDefinition> row : rows) {
+                column.add(c < row.size() ? row.get(c) : null);
+            }
+            while (!column.isEmpty() && column.get(column.size() - 1) == null) {
+                column.remove(column.size() - 1);
+            }
+            columns.add(column);
+        }
         return columns;
     }
 

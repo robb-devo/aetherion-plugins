@@ -118,6 +118,7 @@ public final class MineIsle implements Listener, StatProvider {
         pm.registerEvents(scenes, plugin);
         crystals.purgeStrays();
         forge.purgeStrays();
+        nameplaces();
         rhythm.start();
         events.start();
         cast.start();
@@ -524,6 +525,36 @@ public final class MineIsle implements Listener, StatProvider {
 
     public MineProfiles profiles() {
         return profiles;
+    }
+
+    /**
+     * The place plate top right (Items' AreaService): the district under the player, the depth band below the
+     * surface, "Mining Eldervale" between places, "Lullveins" down in the veins (2026-12-04, Robb: the zones top right
+     * must be accurate on mmo-r too).
+     */
+    private void nameplaces() {
+        try {
+            de.aetherion.items.world.AreaService.placeNamer("mining", at -> {
+                if (at == null || at.getWorld() == null) {
+                    return null;
+                }
+                var lull = plugin.getLullveins();
+                if (lull != null && lull.isLull(at.getWorld())) {
+                    return "Lullveins";
+                }
+                if (!MineWorld.onIsle(plugin, at)) {
+                    return null;
+                }
+                MineDistricts.District district = districts.at(at);
+                if (district != null) {
+                    return district.name();
+                }
+                MineDistricts.Band band = districts.band(at);
+                return band != null && band != MineDistricts.Band.SURFACE ? band.display() : "Mining Eldervale";
+            });
+        } catch (LinkageError | RuntimeException ex) {
+            plugin.getLogger().info("Items has no per-owner place names yet: the plate keeps the Area Tool names.");
+        }
     }
 
     public MineDistricts districts() {

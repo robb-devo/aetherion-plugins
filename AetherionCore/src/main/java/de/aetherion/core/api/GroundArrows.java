@@ -152,6 +152,12 @@ public final class GroundArrows {
         return set.any();
     }
 
+    /** The key of the route this player's arrows show now, or null when none are out. */
+    public static String current(Player player) {
+        Crumbs set = player == null ? null : CRUMBS.get(player.getUniqueId());
+        return set == null || !set.any() ? null : set.key;
+    }
+
     /** Takes this player's arrows away. */
     public static void clear(Player player) {
         if (player == null) {

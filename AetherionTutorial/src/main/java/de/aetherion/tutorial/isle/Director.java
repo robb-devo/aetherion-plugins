@@ -60,6 +60,12 @@ public final class Director {
     /** Eight copper make the Mining Chestplate (copper ore drops its ingot, the furnaces are off). */
     private static final int COPPER_GOAL = 8;
     private static final int WHEAT_GOAL = 10;
+    /**
+     * 2026-12-04 (Robb: an apple for wheat was confusing; "erfinde ne art pet item, was wir aus weizen craften ...
+     * man soll das einmal herstellen"): Hob keeps six ears, the player keeps four and bakes the Pet Biscuit from
+     * them, four in a square.
+     */
+    private static final int BISCUIT_WHEAT = 4;
     private static final int COBBLE_FOR_ARMOUR = 24;
     /** Nine of one thing make a booster: the first one is pressed from the oak logs of Burr's bundle. */
     private static final int BOOSTER_LOGS = 9;
@@ -312,6 +318,10 @@ public final class Director {
             case TALENT -> new QuestProgressAccess.JournalCall("SKILLS", Txt.t(player,
                     "Hilde: open Skills and click one of the glowing talents. It goes into your free slot.",
                     "Hilde: Öffne Skills und klick eins der leuchtenden Talente an. Es wandert in deinen freien Platz."));
+            case FEED_PET -> hasTreat(player) ? null : new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
+                    "Hob: the Pet Biscuit is in the Recipe Book, under AetherMobs. Four ears of wheat, one click.",
+                    "Hob: Der Pet Biscuit steht im Rezeptbuch, unter AetherMobs. Vier Ähren Weizen, ein Klick."),
+                    biscuitRecipe());
             case EQUIP_PET -> new QuestProgressAccess.JournalCall("PETS", Txt.t(player,
                     "Wren: open Pets, click your rabbit, then Equip Pet.",
                     "Wren: Öffne Pets, klick dein Kaninchen an, dann Equip Pet."));
@@ -440,7 +450,9 @@ public final class Director {
             case CRAFT_SPHERE -> Txt.t(p, "Craft a §eCatch Sphere §fat Wren's workbench", "Bau an Wrens Werkbank eine §eCatch Sphere");
             case CATCH_PET -> Txt.t(p, "Throw the sphere at the rabbit §7(right-click)", "Wirf die Sphere auf das Kaninchen §7(Rechtsklick)");
             case EQUIP_PET -> Txt.t(p, "Journal, then §ePets§f: send your rabbit out", "Journal, dann §ePets§f: Schick dein Kaninchen raus");
-            case FEED_PET -> Txt.t(p, "Feed it Hob's §ePet Treat §7(right-click)", "Gib ihm Hobs §ePet-Leckerli §7(Rechtsklick)");
+            case FEED_PET -> hasTreat(p)
+                    ? Txt.t(p, "Feed it the §ePet Biscuit §7(right-click)", "Gib ihm den §ePet Biscuit §7(Rechtsklick)")
+                    : Txt.t(p, "Bake a §ePet Biscuit §7(4 wheat, Recipe Book)", "Back einen §ePet Biscuit §7(4 Weizen, Rezeptbuch)");
             case OPEN_LEX -> Txt.t(p, "Journal, then §ePets§f: open the §eAetherlex", "Journal, dann §ePets§f: Öffne das §eAetherlex");
             case TALK_HILDE -> Txt.t(p, "Climb to §aHilde §fat the Old Watch", "Steig zu §aHilde §fan der Alten Wacht");
             case TALENT -> Txt.t(p, "Journal, then §eSkills§f: click a talent", "Journal, dann §eSkills§f: Klick ein Talent an");
@@ -758,8 +770,11 @@ public final class Director {
                     "Sphere in die Hand, schau das Kaninchen an, Rechtsklick. Wenn die Leiste unter deinem Fadenkreuz Now sagt, klick noch einmal.");
             case EQUIP_PET -> Txt.t(p, "Journal (right-click the book), then Pets. Click your rabbit, then Equip Pet.",
                     "Journal (Rechtsklick aufs Buch), dann Pets. Klick dein Kaninchen an, dann Equip Pet.");
-            case FEED_PET -> Txt.t(p, "Hob's Pet Treat: take it in your hand and right-click.",
-                    "Hobs Pet-Leckerli: Nimm es in die Hand und mach Rechtsklick.");
+            case FEED_PET -> hasTreat(p)
+                    ? Txt.t(p, "The Pet Biscuit: take it in your hand and right-click.",
+                    "Der Pet Biscuit: Nimm ihn in die Hand und mach Rechtsklick.")
+                    : Txt.t(p, "Hob's four ears, in a square: Journal, Recipe Book, AetherMobs. One click bakes the Pet Biscuit.",
+                    "Hobs vier Ähren, im Quadrat: Journal, Rezeptbuch, AetherMobs. Ein Klick backt den Pet Biscuit.");
             case OPEN_LEX -> Txt.t(p, "Journal (right-click the book), then Pets. The Aetherlex is in the bottom row.",
                     "Journal (Rechtsklick aufs Buch), dann Pets. Das Aetherlex ist in der untersten Reihe.");
             case TALK_HILDE -> Txt.t(p, "The broken tower right above Wren's fold. Back down to the trail, then up the hill.",
@@ -964,7 +979,7 @@ public final class Director {
                 }
             }
             if (step.ordinal() > Step.TRADE_HOB.ordinal() && step.ordinal() <= Step.FEED_PET.ordinal()) {
-                giveTreat(p, s);
+                biscuitMakings(p);
             }
         }
         if (step == Step.CRAFT_ARMOR) {
@@ -1595,15 +1610,17 @@ public final class Director {
                         "Hacke in die Hand, dann auf den hohen goldenen Weizen hinter mir schlagen. Zehn Ähren.")), List.of());
             }
             case TRADE_HOB -> {
-                take(p, Material.WHEAT, WHEAT_GOAL);
-                giveTreat(p, s, Cast.HOB);
+                boolean petsHere = AetherServices.pets() != null;
+                take(p, Material.WHEAT, petsHere ? WHEAT_GOAL - BISCUIT_WHEAT : WHEAT_GOAL);
                 enter(p, s, Step.TALK_WREN);
                 boolean pets = s.step == Step.TALK_WREN;
                 say(p, Cast.HOB, List.of(
-                        Txt.t(p, "Fine ears. Marla bakes with these tonight.",
+                        pets ? Txt.t(p, "Fine ears. Six for Marla's oven, four stay with you.",
+                                "Schöne Ähren. Sechs für Marlas Ofen, vier bleiben bei dir.")
+                                : Txt.t(p, "Fine ears. Marla bakes with these tonight.",
                                 "Schöne Ähren. Daraus backt Marla heute Abend."),
-                        pets ? Txt.t(p, "For your trouble: a Pet Treat, baked from the same field. Pets eat what the fields give.",
-                                "Für deine Mühe: ein Pet-Leckerli, aus demselben Feld gebacken. Pets fressen, was die Felder geben.")
+                        pets ? Txt.t(p, "Four ears in a square make a Pet Biscuit: the Recipe Book has it under AetherMobs. Pets eat what the fields give.",
+                                "Vier Ähren im Quadrat ergeben einen Pet Biscuit: Das Rezeptbuch hat ihn unter AetherMobs. Pets fressen, was die Felder geben.")
                                 : Txt.t(p, "Keep the hoe. The mainland has whole farms waiting for it.",
                                 "Behalt die Hacke. Auf dem Festland warten ganze Farmen auf sie."),
                         pets ? Txt.t(p, "No pet yet? Then go and see Wren. She keeps the sheep on the hillside above the village: back along the lane, the arrows lead you.",
@@ -1665,9 +1682,12 @@ public final class Director {
             case EQUIP_PET -> say(p, Cast.WREN, List.of(Txt.t(p, "Open your Journal, then Pets. Click your rabbit, then Equip Pet: it comes out and walks with you.",
                     "Öffne dein Journal, dann Pets. Klick dein Kaninchen an, dann Equip Pet: Es kommt raus und läuft mit dir.")), List.of());
             case FEED_PET -> {
-                giveTreat(p, s);
-                say(p, Cast.WREN, List.of(Txt.t(p, "Hob's treat: take it in your hand and right-click. Your rabbit has to be out for it.",
-                        "Hobs Leckerli: Nimm es in die Hand und mach Rechtsklick. Dein Kaninchen muss dafür draußen sein.")), List.of());
+                biscuitMakings(p);
+                say(p, Cast.WREN, List.of(hasTreat(p)
+                        ? Txt.t(p, "The Pet Biscuit: take it in your hand and right-click. Your rabbit has to be out for it.",
+                        "Der Pet Biscuit: Nimm ihn in die Hand und mach Rechtsklick. Dein Kaninchen muss dafür draußen sein.")
+                        : Txt.t(p, "Bake Hob's Pet Biscuit first: four ears in a square, Recipe Book, AetherMobs. Then in your hand, right-click.",
+                        "Back erst Hobs Pet Biscuit: vier Ähren im Quadrat, Rezeptbuch, AetherMobs. Dann in die Hand, Rechtsklick.")), List.of());
             }
             case OPEN_LEX -> say(p, Cast.WREN, lexLines(p), List.of());
             default -> {
@@ -2590,10 +2610,13 @@ public final class Director {
             return;
         }
         s.progress(now());
-        giveTreat(p, s);
+        biscuitMakings(p);
         taskDone(p, s, Step.FEED_PET);
-        react(p, Cast.WREN, Txt.t(p, "There it is! Now give it Hob's treat: take it in your hand and right-click.",
-                "Da ist es! Jetzt gib ihm Hobs Leckerli: Nimm es in die Hand und mach Rechtsklick."));
+        react(p, Cast.WREN, hasTreat(p)
+                ? Txt.t(p, "There it is! Now give it the Pet Biscuit: take it in your hand and right-click.",
+                "Da ist es! Jetzt gib ihm den Pet Biscuit: Nimm ihn in die Hand und mach Rechtsklick.")
+                : Txt.t(p, "There it is! Now bake it a Pet Biscuit from Hob's four ears: Recipe Book, AetherMobs.",
+                "Da ist es! Jetzt back ihm einen Pet Biscuit aus Hobs vier Ähren: Rezeptbuch, AetherMobs."));
     }
 
     private void fed(Player p, Session s) {
@@ -2656,39 +2679,31 @@ public final class Director {
         }
     }
 
-    /** Hob's Pet Treat, once per run (and again only when it went missing before the pet was fed). */
-    private void giveTreat(Player p, Session s) {
-        giveTreat(p, s, null);
-    }
-
-    private void giveTreat(Player p, Session s, String fromCast) {
+    /** Any pet treat in the pockets (the baked Pet Biscuit counts). */
+    private static boolean hasTreat(Player p) {
         PetAccess pets = AetherServices.pets();
         if (pets == null) {
-            return;
+            return false;
         }
         for (ItemStack stack : p.getInventory().getContents()) {
             if (stack != null && !stack.getType().isAir() && pets.isPetTreat(stack)) {
-                s.seen.add("treat");
-                return;
+                return true;
             }
         }
-        if (s.seen.contains("treat") && s.step != Step.FEED_PET) {
+        return false;
+    }
+
+    private static String biscuitRecipe() {
+        PetAccess pets = AetherServices.pets();
+        return pets == null ? "pet_biscuit" : pets.petBiscuitRecipe();
+    }
+
+    /** Hob's four ears stay in the pockets until the Pet Biscuit is baked (topped up when they went missing). */
+    private void biscuitMakings(Player p) {
+        if (AetherServices.pets() == null || hasTreat(p)) {
             return;
         }
-        try {
-            ItemStack treat = pets.petExpTreat(1);
-            if (treat != null && !treat.getType().isAir()) {
-                treat.setAmount(1);
-                if (fromCast != null) {
-                    present(p, fromCast, List.of(treat), Txt.t(p, "✔ Pet Treat · from Hob", "✔ Pet-Leckerli · von Hob"));
-                } else {
-                    give(p, treat);
-                }
-                s.seen.add("treat");
-            }
-        } catch (RuntimeException ignored) {
-            // no treats on this server
-        }
+        topUp(p, Material.WHEAT, BISCUIT_WHEAT);
     }
 
     private static boolean holdsHoe(Player p) {
