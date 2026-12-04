@@ -121,11 +121,43 @@ final class TrainingDummy {
         if (!canSpawn() || at == null || at.getWorld() != owner.getWorld()) {
             return false;
         }
-        Location spot = at.clone();
+        Location spot = clearOf(at.clone(), owner);
         Location you = owner.getLocation();
         spot.setYaw((float) Math.toDegrees(Math.atan2(-(you.getX() - spot.getX()), you.getZ() - spot.getZ())));
         spot.setPitch(0.0f);
         return stand(owner, spot, puppet);
+    }
+
+    /**
+     * Two players' dummies on one spot stood inside each other (Robb 2026-12-04, Hilde's ring). The spot is kept
+     * when it is free, else the first free place on a ring round it.
+     */
+    private Location clearOf(Location spot, Player owner) {
+        if (free(spot, owner)) {
+            return spot;
+        }
+        for (double radius : new double[] {2.2, 3.4}) {
+            for (int i = 0; i < 8; i++) {
+                double angle = Math.PI * 2.0 * i / 8.0;
+                Location ring = spot.clone().add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
+                ring.setY(spot.getY());
+                if (ring.getBlock().isPassable() && ring.clone().add(0, 1, 0).getBlock().isPassable()
+                        && !ring.clone().add(0, -1, 0).getBlock().isPassable() && free(ring, owner)) {
+                    return ring;
+                }
+            }
+        }
+        return spot;
+    }
+
+    private boolean free(Location spot, Player owner) {
+        for (Dummy dummy : dummies.values()) {
+            if (!dummy.owner.equals(owner.getUniqueId()) && dummy.golem.isValid() && dummy.golem.getWorld() == spot.getWorld()
+                    && dummy.golem.getLocation().distanceSquared(spot) < 1.8 * 1.8) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
