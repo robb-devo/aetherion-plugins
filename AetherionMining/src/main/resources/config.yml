@@ -359,6 +359,8 @@ amethyst-mine:
 
 # Display-entity set pieces ("x y z [yaw]"). forge-prop.forgehand is adopted from the Items forge
 # anvil on the first blueprint ritual; set it by hand with /mineisle dev prop:forgehand.
+# forge-prop.house is Brann's forge house (the middle of the anvil's block, at the feet). Without a line here it
+# stands at 51.5 90 499.5, and only where an anvil really is; /mineisle dev prop:forge_house moves it (it does not turn).
 forge-prop:
   deep: "39.5 38 478.5"
 props:

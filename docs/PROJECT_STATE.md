@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, NOT live; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Brann's forge house** (2026-12-04, NOT live; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -2694,3 +2694,28 @@ only, compiled, German overlay check green, nothing tested in-game.
 - **Still closed**: `open: false` stays; `/lullveins admin open` lets everyone with Mining 30 in.
 - **Open**: whether the square is the right place (one command moves it); the ride's timing and the headframe's size
   seen in-game.
+
+## Brann's forge house (2026-12-04 afternoon, cloud session, branch `claude/forge-house`, NOT live)
+
+The open point of the isle forge (Robb's plan, 2026-12-03: "its own building up top by the path, in sight of the
+Landing"). Mining only, compiled, German overlay check green, nothing tested in-game.
+
+- **Where the forge really stands** (read from mmo-r, 2026-12-04): the anvil block at `51 90 499` (Items
+  `blueprint-forge.yml`), a small frame of blocks round it, Brann at `53.5 90 500.5` looking west at it
+  (`forge-site.yml`, `mine-cast.yml`). The plaza south of the Landing is level at y 89; the bank rises one block to
+  the west (x 49 and less) and the south (z 502 and more), a tree stands at `46 499`, the cliff edge runs at x 59.
+- **`MineProps.Piece.FORGE_HOUSE`** (`forge-prop.house`, default `51.5 90 499.5` = the anvil's block at the feet): an
+  open smithy of display entities like the isle's other set pieces, no block is placed. Four spruce posts 6.7 apart,
+  eave and tie beams, a slate roof of stair displays (four courses a side, ridge north to south over the anvil, eaves
+  at 3.2, ridge at 5.4), a hearth with glowing coals and a chimney through the roof on the bank in the north-west
+  corner, bellows that breathe, a quench trough and a smithing bench with ingots on the bank at the back, two lanterns
+  and the sign "Brann's Forge" on the gable that faces the Landing. About 115 display entities. Open to the north (the
+  Landing) and the east (the path); the bank is its back and side wall, so it is built for this one corner and does
+  not turn.
+- **Where it shows**: with no `forge-prop.house` line the default counts only where an anvil block stands at that
+  spot (the isle's server; a server that carries a copy of the config draws nothing). `/mineisle dev
+  prop:forge_house` moves it to where one stands, `props:rebuild` redraws it.
+- **Life**: while someone is within 48 blocks the bellows pump, the coals flicker, a small flame and chimney smoke
+  rise; faster while a blueprint ritual or a Mark roars.
+- **Open**: seen in-game by nobody yet (proportions were checked in a block preview against the schematic's
+  terrain only); whether the roof sits well under the tree's crown; needs a Mining deploy.
