@@ -207,7 +207,7 @@ public final class Hearth implements Listener {
                 out.add(ore.display() + " " + have + "/" + amount);
             }
         });
-        if (ration.needsSpecimen() && MineItems.firstSpecimen(inventory, isle.crystals(), null) < 0) {
+        if (ration.needsSpecimen() && MineItems.countSpecimens(inventory, isle.crystals(), null) <= 0) {
             out.add("any Crystal Find specimen");
         }
         return out;

@@ -566,7 +566,10 @@ public final class CrystalFinds implements Listener {
     private void claim(Player player, Geode geode, boolean finder) {
         remove(geode);
         ItemStack specimen = item(geode.ore, geode.grade, geode.carats);
-        MineSkills.give(player, specimen);
+        boolean bagged = isle.satchel().store(player, specimen);
+        if (!bagged) {
+            MineSkills.give(player, specimen);
+        }
         de.aetherion.core.api.ItemFactoryAccess signatures = de.aetherion.core.api.AetherServices.items();
         if (signatures != null) {
             signatures.noteSignature(player, "crystal_find");
@@ -617,6 +620,8 @@ public final class CrystalFinds implements Listener {
         if (record) {
             lines.add(MineText.legacy("§6Isle record §7· heaviest on Eldervale"));
         }
+        lines.add(MineText.legacy(bagged ? "§7Into your Satchel §8(" + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY + ") §8· §f/satchel"
+                : "§7Satchel full, it went to your pockets §8· §f/satchel"));
         boolean carded = false;
         try {
             carded = de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.CRYSTAL,
@@ -709,6 +714,18 @@ public final class CrystalFinds implements Listener {
         }
         Double carats = item.getItemMeta().getPersistentDataContainer().get(caratKey, PersistentDataType.DOUBLE);
         return carats == null ? 0.0d : carats;
+    }
+
+    /** The Specimen Satchel of the inventory's owner (live list), or an empty list. */
+    List<ItemStack> satchelOf(org.bukkit.inventory.PlayerInventory inventory) {
+        if (inventory != null && inventory.getHolder() instanceof Player player) {
+            return isle.satchel().of(player);
+        }
+        return new ArrayList<>();
+    }
+
+    void satchelChanged() {
+        isle.profiles().markDirty();
     }
 
     public boolean isSpecimen(ItemStack item) {

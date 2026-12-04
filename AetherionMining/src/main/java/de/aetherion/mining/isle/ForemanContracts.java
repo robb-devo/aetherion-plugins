@@ -314,6 +314,23 @@ public final class ForemanContracts {
             sold += contents[slot].getAmount();
             contents[slot] = null;
         }
+        // The Specimen Satchel sells the same way (Robb 2026-12-04).
+        java.util.List<ItemStack> satchel = isle.satchel().of(player);
+        for (java.util.Iterator<ItemStack> it = satchel.iterator(); it.hasNext(); ) {
+            ItemStack stack = it.next();
+            long value = isle.crystals().valueOf(stack);
+            if (value <= 0L) {
+                continue;
+            }
+            Grade grade = isle.crystals().gradeOf(stack);
+            if (!everything && grade != null && grade.ordinal() > Grade.ROUGH.ordinal()) {
+                continue;
+            }
+            total += value;
+            sold += stack.getAmount();
+            it.remove();
+            isle.profiles().markDirty();
+        }
         if (sold == 0) {
             MineText.bar(player, everything ? "§7No specimens to sell." : "§7No Rough specimens to sell.");
             return 0L;

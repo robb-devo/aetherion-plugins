@@ -363,6 +363,10 @@ public final class MineMenus implements Listener {
                 }
             }
             set(holder, 48, Material.ARROW, "§7« Collections", lines(), (viewer, click) -> openAssay(viewer, 0));
+            set(holder, 52, Material.BUNDLE, "§dSpecimen Satchel", lines(
+                    "§7" + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY + " specimens inside.",
+                    "§7Selling here takes from it too.",
+                    "§eClick §7to open it."), (viewer, click) -> isle.satchel().open(viewer, 0));
             int count = MineItems.countSpecimens(player.getInventory(), isle.crystals(), null);
             int better = MineItems.countSpecimensAtLeast(player.getInventory(), isle.crystals(), Grade.FLAWLESS);
             int rough = count - better;
@@ -806,6 +810,10 @@ public final class MineMenus implements Listener {
                 "",
                 "§7Current: §f" + profile.streak() + " §8· §e+" + isle.streakFortune(player) + " Fortune"), null);
         set(holder, 33, Material.LANTERN, "§eOld Wick", lines("§7Map, compass and the crew tour."), (viewer, click) -> openWick(viewer));
+        set(holder, 34, Material.BUNDLE, "§dSpecimen Satchel", lines(
+                "§7Crystal Finds land here, not in your pockets.",
+                "§7" + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY + " inside §8· §f/satchel",
+                "§eClick §7to open it."), (viewer, click) -> isle.satchel().open(viewer, 0));
         set(holder, 49, Material.COMPASS, profile.compassOff() ? "§7Compass hints: §cOFF" : "§7Compass hints: §aON",
                 lines("§7First-visit tour hints and depth cards."), (viewer, click) -> {
                     profile.compassOff = !profile.compassOff;
