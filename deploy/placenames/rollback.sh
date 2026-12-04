@@ -1,11 +1,10 @@
 #!/bin/bash
-# Undo the Brann's anvil round by hand (go.sh undoes a backend that does not come up right on its own).
+# Undo the place-names round by hand (go.sh undoes a backend that does not come up right on its own).
 #   bash rollback.sh --server <alias>   that backend's old jars, one restart
 #   bash rollback.sh --pack             the old served pack (this round does not change it)
 #   bash rollback.sh --all              every backend this round touched, then the pack
 # A restart waits for the backend to be empty for a minute; after WAIT minutes it goes ahead with ae-stop's countdown.
-# The old frame's blocks do not come back with the old jars: they are listed (x y z blockdata) in mmo-r's
-# plugins/AetherionItems/blueprint-forge-frame-removed.yml and go back by hand with /setblock.
+# Nothing in the world or in any YAML changes this round.
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 WAIT=${WAIT:-5}
