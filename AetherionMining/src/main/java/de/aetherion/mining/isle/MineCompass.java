@@ -126,20 +126,12 @@ public final class MineCompass {
                 break;
             }
         }
-        if (next == null) {
-            if (profile.met.size() >= TOUR.size()) {
-                player.sendMessage("§6⚒ You've met the whole Eldervale crew. §7Now go make them rich.");
-                MineSkills.bonus(player, 150);
-            }
-            return;
+        // no "Tour · Next" chat line any more (2026-12-04 check): the strand hint top right already guides, and
+        // /mineisle tour still points the compass at whoever is left
+        if (next == null && profile.met.size() >= TOUR.size()) {
+            MineText.bar(player, "§6⚒ You've met the whole Eldervale crew. §7Now go make them rich.");
+            MineSkills.bonus(player, 150);
         }
-        MineRole target = next;
-        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
-            if (player.isOnline()) {
-                player.sendMessage("§8Tour · §7Next: " + target.color() + target.display() + " §7(" + target.title()
-                        + ") §8— §eclick for the compass arrow §8(/mineisle tour)");
-            }
-        }, 60L);
     }
 
     /** Point at the next NPC on the tour. */
