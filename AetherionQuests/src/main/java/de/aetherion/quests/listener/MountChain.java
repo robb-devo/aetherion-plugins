@@ -56,6 +56,11 @@ public final class MountChain {
     private static final List<String> IRON_PICKS = List.of("mining_pickaxe_2", "mining_pickaxe_3", "mining_pickaxe_4",
             "mining_pickaxe_5");
     private static final NamespacedKey SHOE_KEY = new NamespacedKey("aetherionquests", "horseshoes");
+    /**
+     * The horseshoes' own look: CustomModelData on minecraft:iron_nugget, drawn by
+     * AetherionItems/tools/gen_quest_items.py. Without the pack they stay an iron nugget.
+     */
+    private static final int CMD_SHOES = 8611;
     private static final Set<UUID> FORGING = ConcurrentHashMap.newKeySet();
 
     private MountChain() {
@@ -419,6 +424,7 @@ public final class MountChain {
                     de ? "§7Von Temper geschmiedet, aus deinem eigenen Eisen." : "§7Forged by Temper from your own iron.",
                     de ? "§7Bring sie zum Stall in Clucksworth." : "§7Bring them to the stable at Clucksworth."));
             meta.setEnchantmentGlintOverride(true);
+            meta.setCustomModelData(CMD_SHOES);
             meta.getPersistentDataContainer().set(SHOE_KEY, PersistentDataType.BYTE, (byte) 1);
             item.setItemMeta(meta);
         }

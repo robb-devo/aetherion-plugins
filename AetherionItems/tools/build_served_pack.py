@@ -84,6 +84,10 @@ COPY = (
     # minecraft:netherite_pickaxe comes from gui_icons.json.
     'assets/aetherion/models/item/lull',
     'assets/aetherion/textures/item/lull',
+    # Quest items with their own look (gen_quest_items.py): Temper's Iron Horseshoes; the code on
+    # minecraft:iron_nugget comes from gui_icons.json.
+    'assets/aetherion/models/item/quest',
+    'assets/aetherion/textures/item/quest',
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',
