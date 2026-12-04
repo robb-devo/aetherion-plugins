@@ -83,6 +83,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private LullForge forge;
     private LullLift lift;
     private LullCast cast;
+    private LullShaft shaft;
     private LullFinds finds;
     private LullJournal journal;
     /** Set on a player who has stood in Lullveins: the Journal (AetherionItems) lists the Lullveins page for them. */
@@ -165,6 +166,18 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         return cast;
     }
 
+    LullShaft shaft() {
+        return shaft;
+    }
+
+    YamlConfiguration config() {
+        return cfg;
+    }
+
+    void saveConfig() {
+        saveCfg();
+    }
+
     LullFinds finds() {
         return finds;
     }
@@ -234,6 +247,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         drill = new LullDrill(this);
         drill.hookStats();
         pm.registerEvents(drill, plugin);
+        // Kalle's chain shaft stands in the world above (the Mining Isle), whether or not the sphere is hosted here.
+        shaft = new LullShaft(this);
+        pm.registerEvents(shaft, plugin);
+        Bukkit.getScheduler().runTask(plugin, shaft::start);
         if (!hostedHere()) {
             plugin.getLogger().info("Lullveins is hosted on the main server; /lullveins sends players there.");
             return;
@@ -266,6 +283,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
 
     public void shutdown() {
         running = false;
+        if (shaft != null) {
+            shaft.shutdown();
+        }
         if (task != null) {
             task.cancel();
             task = null;
@@ -471,7 +491,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     // ── In and out ───────────────────────────────────────────────────────────────────────────────────────────
 
     /** True when the player may be in Lullveins now (admins always; others when it is open and they are ready). */
-    private boolean mayEnter(Player player, boolean tell) {
+    boolean mayEnter(Player player, boolean tell) {
         if (player.hasPermission(ADMIN)) {
             return true;
         }
@@ -505,6 +525,11 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     }
 
     public void enter(Player player) {
+        enter(player, null);
+    }
+
+    /** {@code exit}: where {@code /lullveins leave} brings them back to (null = where they stand now). */
+    void enter(Player player, Location exit) {
         if (!running || world == null) {
             NetworkRouter router = router();
             // Only hop to another server: when main is this server, travel() would run /lullveins here again.
@@ -532,7 +557,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (!mayEnter(player, true)) {
             return;
         }
-        exits.put(player.getUniqueId(), player.getLocation().clone());
+        exits.put(player.getUniqueId(), exit != null ? exit.clone() : player.getLocation().clone());
         Location to = spawnPoint(world);
         player.teleportAsync(to).thenAccept(ok -> {
             if (!ok) {
@@ -747,6 +772,18 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private void admin(CommandSender sender, String[] args) {
         String what = args.length < 2 ? "status" : args[1].toLowerCase(Locale.ROOT);
         Player player = sender instanceof Player p ? p : null;
+        if (what.equals("shaft") && shaft != null) {
+            // Kalle's chain shaft in the world above: works on every server, the sphere need not be hosted here.
+            String how = args.length < 3 ? "here" : args[2].toLowerCase(Locale.ROOT);
+            if (how.equals("remove") || how.equals("weg")) {
+                sender.sendMessage(shaft.remove());
+            } else if (how.equals("status")) {
+                sender.sendMessage(shaft.describe());
+            } else if (player != null) {
+                sender.sendMessage(shaft.placeHere(player));
+            }
+            return;
+        }
         if (!running) {
             // Not the host: only this server's own switch (who /lullveins sends over) can be changed here.
             switch (what) {
@@ -757,6 +794,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 }
                 case "reload" -> {
                     reload();
+                    if (shaft != null) {
+                        shaft.rebuild();
+                    }
                     sender.sendMessage("§7lullveins.yml reloaded.");
                 }
                 default -> sender.sendMessage("§dLullveins §7is not hosted on this server (host: " + cfg.getString("host", "auto")
@@ -774,6 +814,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             case "status" -> {
                 sender.sendMessage("§dLullveins §7world §f" + worldName() + " §7· " + (world == null ? "§cnot loaded" : "§aloaded")
                         + " §7· " + (open() ? "§aopen" : "§cadmins only") + " §7· players §f" + (world == null ? 0 : world.getPlayers().size()));
+                if (shaft != null) {
+                    sender.sendMessage(shaft.describe());
+                }
                 if (player != null && run != null) {
                     sender.sendMessage("§7Your run: active §f" + run.active(player) + " §7· pillars §f"
                             + Integer.bitCount(run.pillars(player)) + "/6 §7· sky §f" + run.voices(player, true)
@@ -871,9 +914,12 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             }
             case "reload" -> {
                 reload();
+                if (shaft != null) {
+                    shaft.rebuild();
+                }
                 sender.sendMessage("§7lullveins.yml reloaded.");
             }
-            default -> sender.sendMessage("§7/lullveins admin status|open|close|tp [ring|heaven|hell|city|stollen|hallen|tiefe]|drill [player]|splinters [n]|module <id>|fill|reset|intro|finds [reset]|respawn|reload");
+            default -> sender.sendMessage("§7/lullveins admin status|open|close|tp [ring|heaven|hell|city|stollen|hallen|tiefe]|drill [player]|splinters [n]|module <id>|fill|reset|intro|finds [reset]|respawn|shaft [remove|status]|reload");
         }
     }
 
