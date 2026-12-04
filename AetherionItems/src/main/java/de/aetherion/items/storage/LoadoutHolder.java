@@ -8,7 +8,7 @@ public final class LoadoutHolder implements InventoryHolder {
 
     private Inventory inventory;
 
-    void bind(Inventory inventory) {
+    public void bind(Inventory inventory) {
         this.inventory = inventory;
     }
 
