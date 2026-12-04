@@ -2449,6 +2449,7 @@ public class DevMenu {
                     }
                 }
                 items.add(itemButton(customItem.accessories().shinyCharm(), de.aetherion.items.item.AccessoryItems.SHINY_ID));
+                items.add(itemButton(customItem.accessories().pressCharm(), de.aetherion.items.item.AccessoryItems.PRESS_ID));
                 items.add(itemButton(customItem.accessories().forgeCharm(), de.aetherion.items.item.AccessoryItems.FORGE_ID));
                 items.add(itemButton(customItem.accessories().estateCharm(), de.aetherion.items.item.AccessoryItems.ESTATE_ID));
             }

@@ -1878,9 +1878,24 @@ public class RecipeRegistry {
                 shiny
         );
 
+        // 2026-12-04 (Robb: "nur server eigene items, keinen blast furnance ... ne simplere vorstufe"): the Pocket
+        // Press from early isle ore first, then the Pocket Forge is pressed round it; no vanilla furnace anywhere.
+        Map<Character, ItemStack> press = new LinkedHashMap<>();
+        press.put('C', CompressedResource.COBBLESTONE.compressed());
+        press.put('O', CompressedResource.COAL.compressed());
+        press.put('U', CompressedResource.RAW_COPPER.compressed());
+        registerSimple(
+                AccessoryItems.PRESS_ID,
+                RecipeCategory.CHARMS,
+                charms.pressCharm(),
+                Rarity.UNCOMMON,
+                List.of("CO", "UC"),
+                press
+        );
+
         Map<Character, ItemStack> forge = new LinkedHashMap<>();
         forge.put('C', CompressedResource.COBBLESTONE.compacted());
-        forge.put('F', new ItemStack(Material.BLAST_FURNACE));
+        forge.put('F', charms.pressCharm());
         forge.put('I', CompressedResource.RAW_IRON.compressed());
         forge.put('O', CompressedResource.OAK_LOG.compressed());
         registerSimple(
