@@ -8,10 +8,12 @@ world: lullveins
 open: false
 min-mining-level: 30
 # Kalle's chain shaft, the way down from the Mining Isle: "x y z yaw" in the isle's world (yaw = the way out of the
-# cage, 180 = north). The default stands on Lantern Row's square, at the end of the street. It counts only on the
-# server that hosts the Lullveins and carries the isle. /lullveins admin shaft moves it (that writes a shaft: section,
-# which wins); /lullveins admin shaft remove empties this line.
-shaft-isle: "18.5 90 590.5 180"
+# cage, 180 = north). The default stands on the floor of the isle's cavern, twenty blocks from where the lift
+# lands (written by tools/isle/places.py). It counts only on the server that hosts the Lullveins and carries the
+# isle. /lullveins admin shaft moves it (that writes a shaft: section, which wins); /lullveins admin shaft remove
+# empties this line.
+shaft-isle: "53.5 -210 560.5 180"
+
 # When a new plugin version changes the sphere's shape (1.1 dug the Stollen), the old world is generated anew on the
 # next start (only its chunks go; players inside come back on the Kernring). false keeps the old world.
 rebuild-on-shape-change: true

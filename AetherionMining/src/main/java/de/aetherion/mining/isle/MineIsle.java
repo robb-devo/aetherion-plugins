@@ -69,6 +69,7 @@ public final class MineIsle implements Listener, StatProvider {
     private final MineLesson lesson;
     private final MineScenes scenes;
     private final SpecimenSatchel satchel;
+    private final MineLift lift;
     private boolean itemsHooked;
     /** Ore / crystal blocks a player placed: breaking them again feeds no loop (no place-break farming). */
     private final java.util.Map<UUID, java.util.Set<Long>> placedBlocks = new java.util.concurrent.ConcurrentHashMap<>();
@@ -98,6 +99,7 @@ public final class MineIsle implements Listener, StatProvider {
         this.lesson = new MineLesson(this);
         this.scenes = new MineScenes(this);
         this.satchel = new SpecimenSatchel(this);
+        this.lift = new MineLift(this);
     }
 
     /**
@@ -119,6 +121,7 @@ public final class MineIsle implements Listener, StatProvider {
         pm.registerEvents(amethyst, plugin);
         pm.registerEvents(scenes, plugin);
         pm.registerEvents(satchel, plugin);
+        pm.registerEvents(lift, plugin);
         crystals.purgeStrays();
         forge.purgeStrays();
         nameplaces();
@@ -132,6 +135,7 @@ public final class MineIsle implements Listener, StatProvider {
         amethyst.start();
         lesson.start();
         scenes.start();
+        lift.start();
         try {
             ActiveEquipmentStats.registerProvider(this);
             itemsHooked = true;
@@ -144,6 +148,7 @@ public final class MineIsle implements Listener, StatProvider {
 
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        lift.shutdown();
         scenes.shutdown();
         lesson.shutdown();
         if (itemsHooked) {
@@ -172,6 +177,7 @@ public final class MineIsle implements Listener, StatProvider {
         districts.reload();
         props.rebuild();
         scenes.reload();
+        lift.reload();
         return "§aMining Isle reloaded §8· §7" + districts.size() + " districts · " + MineWorld.describe(plugin);
     }
 

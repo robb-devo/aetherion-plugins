@@ -23,7 +23,7 @@ commands:
     permission: aetherion.mines.use
   deepmines:
     description: Admin tools for the Amethyst Area dig world (player entry is /amethyst)
-    usage: /deepmines [leave|time|npc|reset|zones|softlight|eldervale]
+    usage: /deepmines [leave|time|npc|reset|zones|softlight]
     permission: aetherion.mines.admin
     permission-message: "Use /amethyst or the Crystal Guide."
   jawcamp:
