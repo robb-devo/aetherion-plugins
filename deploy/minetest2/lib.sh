@@ -8,7 +8,7 @@ OPS=/root/aetherion-ops
 # the six MMO backends (the hub keeps its own Core and Hub; it is not part of this round)
 ORDER="${ORDER:-mmot mmor mmoi mmod mmoc mmom}"
 # every jar of this round; a backend gets exactly those it already loads (never a plugin it does not run)
-ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherionMining AetherionHub AetherionFarming AetherionFishing AetherionForaging AetherionGuilds"
+ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherionMining AetherionHub AetherMobs AetherionTutorial AetherionFarming AetherionFishing AetherionForaging AetherionGuilds"
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
@@ -153,7 +153,7 @@ pack_restore() {
   live=$(pack_file)
   f=$(cd "$BK/pack" 2>/dev/null && ls *.zip 2>/dev/null | head -1)
   [ -n "$f" ] && [ -n "$live" ] || { echo "!! no pack backup in $BK/pack or no pack.path"; return 1; }
-  t="$live.minetest1-tmp"
+  t="$live.minetest2-tmp"
   cp -p "$BK/pack/$f" "$t" && mv -f "$t" "$live" || { echo "!! the old pack could not be put back"; return 1; }
   echo "  served pack back: sha1 $(sha1_of "$live" | cut -c1-8)"
 }

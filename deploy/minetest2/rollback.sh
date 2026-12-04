@@ -1,11 +1,11 @@
 #!/bin/bash
-# Undo Mining test round 1 by hand (go.sh undoes a backend that does not come up right on its own).
+# Undo Mining test round 2 by hand (go.sh undoes a backend that does not come up right on its own).
 #   bash rollback.sh --server <alias>   that backend's old jars, one restart
 #   bash rollback.sh --pack             the old served pack (only while the served zip is still this round's)
 #   bash rollback.sh --all              every backend this round touched, then the pack
 # A restart waits for the backend to be empty for a minute; after WAIT minutes it goes ahead with ae-stop's countdown.
-# The old jars with the new pack only show the Canopy Cleaver's blueprint as a parchment; the new jars with the old
-# pack show it as the axe again.
+# The old jars with the new pack never use the calling covers or the new glyphs; the new jars with the old pack show
+# the plain cover instead of the call and no ring under a chest (missing glyphs draw as nothing).
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 WAIT=${WAIT:-5}

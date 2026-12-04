@@ -1,12 +1,15 @@
 #!/bin/bash
-# Mining test round 1 goes live (2026-12-04, PR #292): quiet chat, every isle NPC in the bubble, Maren retires and
-# Old Wick takes her spot, amethyst leftovers out, the strand hint (Otto first, Kalle's shaft after Mining 30), Level.
-#   pack:  the served pack built on the PC from the live one (served.zip): the Canopy Cleaver blueprint's own parchment
-#          (texture + model). pack.path names the served zip, the proxy's url must serve exactly that file,
+# Mining test round 2 goes live (2026-12-04, PR #294): the Journal calls from the hotbar, magenta ground arrows to
+# every hint (/arrows), Ysolde's guide in the Lullveins, Mining recipe rows, Lex spheres stack, horseshoe horse item,
+# the Pet Biscuit, the booster call ring in the inventory, the Teleports list, /goto, the Pocket Press, isle place
+# names top right, the lesson's ghost recipe and our vanilla recipe book.
+#   pack:  the served pack built on the PC from the live one (served.zip): calling covers, the call ring glyphs
+#          under a chest, jrn_line_0, smaller charms in the hand. pack.path names the served zip, the proxy's url
+#          must serve exactly that file,
 #          live.sha1 is the sha1 of the zip the PC built from (no swap over any other).
-#   jars:  Core, Items, Quests, Mining, Hub, Farming, Fishing, Foraging, Guilds: each backend gets exactly those it
+#   jars:  Core, Items, Quests, Mining, Hub, AetherMobs, Tutorial, Farming, Fishing, Foraging, Guilds: each backend gets exactly those it
 #          already loads, each keeps its live file name. The hub is not touched (it keeps its own Core and Hub).
-#          No world, no YAML by hand (Mining writes wick-landing into its own mine-cast.yml on the first start).
+#          No world, no YAML by hand.
 #   isle:  read only. On mmo-r the forge house's parts and the chain shaft's parts are counted before and after.
 # The Lullveins stay closed (open: false is not touched).
 # A backend restarts once it has been empty for a minute; one with players goes last, after LAST_WAIT minutes with
@@ -63,6 +66,19 @@ unzip -l "$QJ" 2>/dev/null | grep -q 'quests/npc/LandingMerge' || { echo "!! the
 unzip -p "$QJ" 'de/aetherion/quests/listener/Strands.class' 2>/dev/null | grep -aq 'chain_shaft' || { echo "!! the Quests jar has no M8 step"; fail=1; }
 unzip -p "$CJ" 'de/aetherion/core/npc/FancyBody.class' 2>/dev/null | grep -aq 'consumeClick' || { echo "!! the Core jar has no consumeClick"; fail=1; }
 unzip -p "$IJ" 'de/aetherion/items/combat/system/WeaponTempo.class' 2>/dev/null | grep -aq 'announce' || { echo "!! the Items jar looks wrong (WeaponTempo)"; fail=1; }
+AJ=$(new_jar AetherMobs); TJ=$(new_jar AetherionTutorial); HJ=$(new_jar AetherionHub)
+unzip -l "$MJ" 2>/dev/null | grep -q 'mining/isle/GotoCommand' || { echo "!! the Mining jar has no /goto"; fail=1; }
+unzip -p "$MJ" 'de/aetherion/mining/isle/MineIsle.class' 2>/dev/null | grep -aq 'nameplaces' || { echo "!! the Mining jar names no isle places"; fail=1; }
+unzip -p "$MJ" 'de/aetherion/mining/lullveins/LullCast.class' 2>/dev/null | grep -aq 'guideToYsolde' || { echo "!! the Mining jar has no guide to Ysolde"; fail=1; }
+unzip -p "$MJ" plugin.yml 2>/dev/null | grep -q 'gotootto' || { echo "!! the Mining plugin.yml has no /gotootto"; fail=1; }
+unzip -l "$QJ" 2>/dev/null | grep -q 'quests/ui/HintTrail' || { echo "!! the Quests jar has no hint arrows"; fail=1; }
+unzip -l "$CJ" 2>/dev/null | grep -q 'core/api/GhostRecipe' || { echo "!! the Core jar has no ghost recipe"; fail=1; }
+unzip -p "$CJ" 'de/aetherion/core/api/ChromePage.class' 2>/dev/null | grep -aq 'playerSlot' || { echo "!! the Core jar has no ring under the chest"; fail=1; }
+unzip -l "$IJ" 2>/dev/null | grep -q 'listener/VanillaBookListener' || { echo "!! the Items jar has no recipe book rule"; fail=1; }
+unzip -p "$IJ" 'de/aetherion/items/item/AccessoryItems.class' 2>/dev/null | grep -aq 'charm_press' || { echo "!! the Items jar has no Pocket Press"; fail=1; }
+unzip -p "$AJ" 'de/aetherion/aethermobs/pet/PetExpTreat.class' 2>/dev/null | grep -aq 'pet_biscuit' || { echo "!! the AetherMobs jar has no Pet Biscuit"; fail=1; }
+unzip -p "$TJ" 'de/aetherion/tutorial/isle/Director.class' 2>/dev/null | grep -aq 'biscuitMakings' || { echo "!! the Tutorial jar still gives Hob's apple"; fail=1; }
+unzip -p "$HJ" 'de/aetherion/hub/menu/SpawnMenu.class' 2>/dev/null | grep -aq 'lineName' || { echo "!! the Hub jar has the old Teleports page"; fail=1; }
 # the served pack: pack.path must be the file the proxy's url serves, and the PC built from exactly that zip
 PACK=$(pack_file); U=$(pack_url); PACK_TODO=1
 if [ -z "$PACK" ] || [ ! -f "$PACK" ]; then
@@ -164,7 +180,7 @@ if [ "$PACK_TODO" = 1 ]; then
     mkdir -p "$BK/pack"
     PACK_OLD=$(sha1_of "$PACK")
     if cp -p "$PACK" "$BK/pack/"; then
-      t="$PACK.minetest1-tmp"
+      t="$PACK.minetest2-tmp"
       if cp "$ST/served.zip" "$t" && chown --reference="$PACK" "$t" && chmod --reference="$PACK" "$t" && mv -f "$t" "$PACK"; then
         want=$(sha1_of "$ST/served.zip")
         for i in 1 2 3 4 5; do got=$(url_sha1 "$(pack_url)"); [ "$got" = "$want" ] && break; sleep 3; done
@@ -192,8 +208,8 @@ deploy_one() { # deploy_one <alias> <why>
     live=${LIVE[$a.$pl]}
     if [ "$(short "$p/$live")" = "${NEW[$pl]}" ]; then echo "  $pl already ${NEW[$pl]}"; continue; fi
     [ -e "$BK/$a/$live" ] || cp -p "$p/$live" "$BK/$a/$live"
-    cp "$(new_jar "$pl")" "$p/$live.minetest1-tmp" && chown --reference="$BK/$a/$live" "$p/$live.minetest1-tmp" \
-      && chmod --reference="$BK/$a/$live" "$p/$live.minetest1-tmp" && mv -f "$p/$live.minetest1-tmp" "$p/$live"
+    cp "$(new_jar "$pl")" "$p/$live.minetest2-tmp" && chown --reference="$BK/$a/$live" "$p/$live.minetest2-tmp" \
+      && chmod --reference="$BK/$a/$live" "$p/$live.minetest2-tmp" && mv -f "$p/$live.minetest2-tmp" "$p/$live"
     rm -f "$p/.paper-remapped/$live"
     echo "  $pl $(short "$BK/$a/$live") -> $(short "$p/$live")"
   done
