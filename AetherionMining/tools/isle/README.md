@@ -3,11 +3,9 @@
 The new Mining Isle is a rock pillar with one shaft, made from code like Morningbell. It replaces the purchased
 Mining Eldervale schematic in place (main world of mmo-r, same footprint, same landing spot of the Origin pad).
 
-State 2026-12-04: the isle is **built out in the generator** and the **plugin's places are moved to it** on the
-branch `claude/mining-isle-systems` (ore fields, config sections, the lift ride). Nothing is on a server. That
-branch must not be merged before the swap round: its default config describes the new isle, and `main` is live.
-Concept and decisions: the doc "Neue Mining-Insel: Konzept", https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs
-(not yet in `docs/PROJECT_STATE.md`; that entry comes with the swap).
+State 2026-12-04: **live on mmo-r since 22:17 CET** (round `isleswap`, PR #304; `docs/PROJECT_STATE.md`, section
+"The new Mining Isle"). The plugin's places come from the isle's marks; the jar's default config describes this isle.
+Concept and decisions: the doc "Neue Mining-Insel: Konzept", https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs.
 
     python pillar.py <out>      # <out>/dump (blocks + palette + marks) and <out>/isle.json (named spots, ore, places)
     python check.py <out>       # walks the dump: every place and person must hang on a path (exit 1 if not)
@@ -79,7 +77,7 @@ Rules the shape follows:
   for a player once they rang that station's bell on foot; the floor opens with the Undercroft's bell. Falling on
   the isle never kills.
 
-## The swap round (not done; needs Robb's word)
+## The swap round (done once, 2026-12-04; the same steps put a changed isle in again)
 
 What cannot be seen from the repository and has to be read on the server first: `python3 survey.py --server
 <server folder> --stage <stage>` lists the worlds, the isle's region files, the saved entities in the old isle's
@@ -90,10 +88,17 @@ chunks and every plugin file line that names a spot inside the isle's box (Quest
    (main world, Lullveins, Veins, islands), not only the isle. Start the copy with the pack and all plugins, walk
    the worlds, read the log. Then run `swap.py --apply` on the copy and walk the isle. Nothing below goes ahead
    before this was clean.
-2. Merge the systems branch, build the Mining jar from the clean clone of `main`.
-3. Stop mmo-r. `swap.py` dry run, then `--apply` with `--datapack` (it backs up every file it touches).
+2. Merge the branch, build the Mining jar from the clean clone of `main`.
+3. Stop mmo-r. `swap.py` dry run, then `--apply` with `--datapack` (it backs up every file it touches). Run it as
+   the server's own user and compare owner and mode of the region files before and after: a root-owned file is one
+   the server cannot save.
 4. Patch the live YAMLs, never overwrite them: `apply_config.py` on the live `config.yml` (`--remove eldervale`)
    and `lullveins.yml`; move the spots the survey listed (the forge site goes to the mark `forge_hammer`).
 5. One jar per plugin, start mmo-r, read the log, walk: pad from the Origin, Old Wick, lift and bells, Kip's
    Siding, each hall's ore, Kalle's shaft on the floor.
 6. Back out: stop, `swap.py --rollback`, the old jar, the YAML copies.
+
+A copy of a backend must have Core's `network.shared-dir` and Dungeons' `remote-transfer.shared-dir` set to its own
+folder, or it writes into the live shared data. A re-swap of a changed isle replaces the same 400 chunks: whatever
+players changed inside the box since is gone, and the regrow timers start anew.
+

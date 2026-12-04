@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -79,7 +79,22 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-04 21:36 CET)
+## Live plugin builds (sha256 prefix, 2026-12-04 22:22 CET)
+
+**Round 8, 2026-12-04 22:17-22:22 CET (round `isleswap-20261204-2220`, `main` `3330cbda`, PR #304, section "The new
+Mining Isle"):** Mining only: `5f22d0d6` (was `3f700554`) on mmo-t, mmo-r, mmo-c, mmo-m; every other jar and the pack
+as in round 7. On **mmo-r** also the world: the new isle's 400 chunks swapped into the main world's four region files
+(`tools/isle/swap.py`, every other chunk untouched), the data pack `lullvane-deep-world` (overworld floor at y -256
+for `world` and `lullveins`), `decor.json` (162 props), and the live YAMLs patched (Mining `config.yml` isle sections
+and `mine-lift`, `lullveins.yml` `shaft-isle`, `mine-cast.yml` reseeded, Quests `forge-site.yml` at the new anvil).
+mmo-t, mmo-c, mmo-m got `mine-lift.enabled: false` in their live Mining config. Rehearsed first on an isolated copy
+of mmo-r (deeper floor, swap, jar, rollback byte for byte, a boot after the rollback). Boots clean: no stack line at
+`de.aetherion`, no new ERROR; about 2,000 "Ignoring heightmap data" warnings on mmo-r are the chunks' first load under
+the new height and do not repeat. Checked by console: blocks at the landing pad, the forge anvil and the shaft floor,
+22 districts, 6 NPCs placed, forge station at 110,90,605, all four reachable through the proxy. Not tested: anything
+that needs a player (lift ride, bells, Kip's line, mining, a walk). Rollback `staging/isleswap-20261204-2220/rollback.sh
+--server mmor` (or `--all`): region files, YAMLs, `level.dat` and jar back; sensible only soon after the round, since
+it also takes back whatever else changed in those four region files.
 
 **Round 7, 2026-12-04 21:26-21:36 CET (round `placetool`, `main` `b4e19906`, PR #303, section "Place names"):** pack
 unchanged `8360091e`. Core `7969f56d`, Items `fe47c70e`, Quests `ea8c78c4`, AetherMobs `af91cee5` (all six MMO
@@ -3132,3 +3147,44 @@ The place plate top right (`AreaService.nameAt`, Items) asks in this order; the 
 `/place` (permission `aetherion.dev`): `here` (name + source), `circle <radius> <name>`, `start <name>` -> `point` at
 each corner -> `finish`, `undo`, `height <min|-> <max|->`, `cancel`, `list`, `remove <id>`. No deploy needed for new
 names. Open: other servers have almost nothing named yet; Farming and Foraging isles have no sub-areas yet.
+
+## The new Mining Isle: a pillar, 300 blocks down (2026-12-04, PR #304, live on mmo-r since 22:17 CET)
+
+Robb 2026-12-04 after his test of the bought Mining Eldervale schematic: our own isle, above Morningbell's quality,
+going down. It replaces the old isle **in place** in mmo-r's main world (same footprint x -104..198, z 410..710, same
+landing, the Origin's pad unchanged); the old isle is gone. Concept doc: "Neue Mining-Insel: Konzept",
+https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs.
+
+- **Made from code** (`AetherionMining/tools/isle`, on the Morningbell toolkit; its README has the file table, the
+  commands and the swap runbook). `pillar.py` builds it, `check.py` proves every place and person hangs on a path,
+  `places.py` writes the plugin's config sections from the isle's marks, `export.py` writes the chunks, `swap.py`
+  puts them into a live world with a backup and a rollback, `survey.py` reads a server first.
+- **Shape:** rim town at y 90 (landing, gate, winding house and Headframe, ring street with Otto's Contract Office,
+  the Forge, the Assay Office, the Hearth, the ore yard, cottages), the Terraces (open pit), stations at y 55, 10,
+  -35 and -80 (Terrace Station, Galleries, Deep Works, the Undercroft) with the halls Long Cut, Needle Gallery, Great
+  Works, Sunder Cut, Rootdeep, Emberseam, then the dark cavern and the floor at y -210 (Last Lamp, Kalle's Chain
+  Shaft, Marta). On foot down to the Undercroft (Haul Road), the floor by lift only.
+- **World height:** the isle needs the overworld's floor at y -256. The data pack `lullvane-deep-world` in mmo-r's
+  main world overrides the overworld dimension type (min_y -256, height 576); it applies to **every** normal
+  overworld on that server (`world`, `lullveins`). Other servers are unchanged.
+- **Ore:** only in rock faces a player can reach, better the deeper (Terraces coal/copper/iron; S2 halls iron, copper,
+  coal, redstone; S3 gold, lapis, redstone, iron; S4 gold, lapis, redstone, a little emerald; no diamond, no
+  netherite). Scenery uses no block the plugin pays for (`ores.py` guards it).
+- **Lift** (`MineLift`, config `mine-lift`): step onto a stage, pick a stop in a small menu, ride a cage of display
+  entities. A stop opens for a player once they rang that station's bell on foot (profile mark `lift_<stop>`); the
+  floor opens with the Undercroft's bell. A fall on the isle never kills.
+- **Forge:** one real anvil at 110 90 605 under a timber gallows (Items' blueprint forge finds the anvil near Quests'
+  `forge-site.yml` and hangs its drop hammer from the first solid block over it). No display forge house on this isle
+  (`forge-prop: {}`).
+- **Gone:** the schematic paste (`EldervalePaste`, `/veins eldervale`, the auto-paste on start, the `eldervale:`
+  config section).
+- **Unchanged on purpose:** Items' mob zone and pet habitat "eldervale" (centre 47.5 89.5 563.5, radius 200): hostiles
+  only below y 24, which is now the Galleries and the Deep Works.
+- **Known and open:** nothing was walked in-game yet (lift, bells, Kip's Siding, mining, the cast). The lamps and the
+  station bells are Morningbell's props (the bell is a stand-in); own mine props are the next round and need a pack.
+  On mmo-t and mmo-c the isle's district and footprint code runs although they carry no isle (it did before this
+  round too; no NPCs, lift off): the isle should be tied to the server that hosts it. A player who logged out on the
+  old isle wakes up wherever that spot is now. `AetherionStressBots` default spots still name old-isle places.
+- **Trap found in the rehearsal:** a copy of a backend writes into live shared data unless Core's
+  `network.shared-dir` and Dungeons' `remote-transfer.shared-dir` are set to the copy's own folder.
+
