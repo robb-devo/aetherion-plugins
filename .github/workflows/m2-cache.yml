@@ -4,6 +4,9 @@ on:
   push:
     branches: [claude/m2-cache]
 
+permissions:
+  contents: write
+
 jobs:
   m2:
     runs-on: ubuntu-latest
@@ -17,16 +20,26 @@ jobs:
         run: |
           mvn -B -Dmaven.test.skip=true install
           mvn -B -f SamuraiBoss/pom.xml -Dmaven.test.skip=true package || true
-      - name: Pack the repository
+      - name: Push what Maven Central does not have to an orphan branch
         run: |
+          set -e
+          mkdir -p /tmp/out/repository
           cd ~/.m2/repository
           rm -rf de/aetherion
+          find . -name '_remote.repositories' | while read f; do
+            d=$(dirname "$f")
+            if ! grep -q '>central=' "$f"; then
+              mkdir -p "/tmp/out/repository/$d"
+              cp -r "$d"/. "/tmp/out/repository/$d/"
+            fi
+          done
+          cd /tmp/out
           find . -name '_remote.repositories' -delete
           find . -name '*.lastUpdated' -delete
-          tar czf $GITHUB_WORKSPACE/m2.tgz .
-          ls -la $GITHUB_WORKSPACE/m2.tgz
-      - uses: actions/upload-artifact@v4
-        with:
-          name: m2
-          path: m2.tgz
-          retention-days: 3
+          du -sh .
+          git init -q -b claude/m2-jars
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "Throwaway: non-Central Maven artifacts for cloud builds"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" claude/m2-jars
