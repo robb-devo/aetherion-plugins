@@ -27,7 +27,8 @@ import decor  # noqa: E402
 
 STONE = Mix([("stone_bricks", 5), ("andesite", 2.2), ("cobblestone", 2.4), ("cracked_stone_bricks", 0.8),
              ("mossy_stone_bricks", 0.5)], scale=2.6, seed=501)
-ROUGH = Mix([("cobblestone", 4), ("andesite", 2.5), ("stone", 1.5), ("mossy_cobblestone", 0.9)], scale=2.4, seed=503)
+# no plain stone in masonry: the Mining plugin treats stone as minable rock
+ROUGH = Mix([("cobblestone", 4), ("andesite", 3.4), ("stone_bricks", 0.6), ("mossy_cobblestone", 0.9)], scale=2.4, seed=503)
 BRICK = Mix([("bricks", 5), ("granite", 1.0), ("mud_bricks", 1.4)], scale=2.0, seed=505)
 PLASTER = Mix([("calcite", 1)], seed=507)
 BOARDS = Mix([("spruce_planks", 1)], seed=509)

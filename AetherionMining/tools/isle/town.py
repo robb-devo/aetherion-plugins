@@ -484,8 +484,8 @@ def forge(w, c):
         kit.crate(sc, x, 1, 1, seed=9)
     kit.hang(sc, 3, 3, 4)
     # coal and iron in the yard beside the store
-    kit.heap(c, 21, 0, 4, ["coal_block", "coal_block", "blackstone"], r=2.6, h=2, seed=1)
-    kit.heap(c, 21, 0, 9, ["raw_iron_block", "raw_iron_block", "tuff"], r=2.0, h=2, seed=2)
+    kit.heap(c, 21, 0, 4, COAL_HEAP, r=2.6, h=2, seed=1)
+    kit.heap(c, 21, 0, 9, IRON_HEAP, r=2.0, h=2, seed=2)
     c.mark("pip", 15, 0, 13, facing="south")
     c.mark("forge", 6, 0, 13)
 
@@ -584,8 +584,8 @@ def assay_office(w, c):
     for z in (2, 6):
         c.set(W + 1, 2, z, "flower_pot")
     kit.hang(c, W + 2, 2, 4)
-    kit.heap(c, W + 7, 0, 3, ["raw_copper_block", "andesite", "tuff"], r=1.8, h=2, seed=4)
-    kit.heap(c, W + 7, 0, 8, ["raw_iron_block", "cobblestone", "stone"], r=1.8, h=2, seed=5)
+    kit.heap(c, W + 7, 0, 3, COPPER_HEAP, r=1.8, h=2, seed=4)
+    kit.heap(c, W + 7, 0, 8, IRON_HEAP, r=1.8, h=2, seed=5)
     c.mark("hanne", W + 6, 0, 5, facing="south")
     kit.chimney(c, W - 4, 1, 4, top + 1)
     return h
@@ -703,12 +703,12 @@ def ore_yard(w, c):
             if x not in (1, 8, 15):
                 c.set(x, y, 1, "spruce_planks" if (x + y) % 5 else "dark_oak_planks")
     gable_roof(c, 1, 1, 15, 6, 5, SHINGLE, ridge_axis="x", overhang=1, steep=False)
-    kit.heap(c, 4, 0, 4, ["raw_iron_block", "raw_iron_block", "tuff"], r=2.4, h=3, seed=11)
-    kit.heap(c, 11, 0, 4, ["raw_copper_block", "raw_copper_block", "andesite"], r=2.4, h=3, seed=12)
+    kit.heap(c, 4, 0, 4, IRON_HEAP, r=2.4, h=3, seed=11)
+    kit.heap(c, 11, 0, 4, COPPER_HEAP, r=2.4, h=3, seed=12)
     for x in (5, 12):
         kit.hang(c, x, 3, 6)
     # the open yard: coal, spoil, the crane, sawn props
-    kit.heap(c, 19, 0, 4, ["coal_block", "coal_block", "blackstone"], r=2.8, h=3, seed=13)
+    kit.heap(c, 19, 0, 4, COAL_HEAP, r=2.8, h=3, seed=13)
     kit.heap(c, 19, 0, 12, ["gravel", "cobblestone", "andesite", "tuff"], r=3.0, h=3, seed=14)
     derrick(c, 9, 9)
     for i in range(0, 5):                                               # a stack of pit props
@@ -880,7 +880,12 @@ def greens(w):
             w.set(x, G, z, ("dandelion", "oxeye_daisy", "cornflower", "azure_bluet")[int(r * 4000) % 4])
 
 
-RING_R = 58.6                                 # outer edge of the ring street
+RING_R = 58.6
+# Heaps of ore in the town are scenery, so they are built from blocks the Mining plugin does not treat as ore
+# (raw ore and coal blocks would be minable and pay out in the middle of the ore yard).
+COAL_HEAP = ["blackstone", "smooth_basalt", "blackstone", "polished_blackstone"]
+IRON_HEAP = ["dripstone_block", "dripstone_block", "tuff", "granite"]
+COPPER_HEAP = ["granite", "terracotta", "granite", "andesite"]                                 # outer edge of the ring street
 _taken = []                                   # world boxes (x1, z1, x2, z2) of what stands already
 
 

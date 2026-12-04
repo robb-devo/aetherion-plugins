@@ -360,7 +360,8 @@ def crystals(w, geo):
     b = w.blocks
     y0 = w.y0
     frog = w.id("pearlescent_froglight")
-    ame, bud = w.id("amethyst_block"), w.id("budding_amethyst")
+    # no budding amethyst and no clusters: buds would grow clusters, and a cluster is minable ore for the plugin
+    ame, bud = w.id("amethyst_block"), w.id("amethyst_block")
     FLOOR, F4 = geo["FLOOR"], geo["F"][3]
     air = 0
     lit = w.id("light[level=11]")
@@ -377,9 +378,9 @@ def crystals(w, geo):
             for dx, dz, face in ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north")):
                 if 0 <= z_ + dz < layer.shape[0] and 0 <= x_ + dx < layer.shape[1] and layer[z_ + dz, x_ + dx] == air:
                     if hv < 0.16:
-                        layer[z_ + dz, x_ + dx] = w.id("amethyst_cluster[facing=%s]" % face)
-                    elif hv < 0.24:
                         layer[z_ + dz, x_ + dx] = w.id("large_amethyst_bud[facing=%s]" % face)
+                    elif hv < 0.24:
+                        layer[z_ + dz, x_ + dx] = w.id("medium_amethyst_bud[facing=%s]" % face)
                     elif 0.45 < hv < 0.7:
                         layer[z_ + dz, x_ + dx] = lit
                     break
@@ -441,8 +442,55 @@ def floor(w, geo):
         pit_lamp(w, x, y, 543, (1, 0) if x == 49 else (-1, 0), glow=3)
 
 
+def benches(w, geo):
+    """The working benches of The Terraces become one walk: an adit through the lift's rib joins each bench to the
+    Haul Road where the road passes its level, and a plank bridge carries it over the stream."""
+    RIM = geo["RIM"]
+
+    def standable(x, f, z):
+        return (not w.is_air(x, f, z)) and w.is_air(x, f + 1, z) and w.is_air(x, f + 2, z) \
+            and "water" not in w.name(x, f, z)
+
+    for n, d in enumerate((9, 18, 27), 1):
+        f = RIM - d
+        west = [z for z in range(AZ - 60, AZ - 20) if standable(AX - 9, f, z)]
+        east = [z for z in range(AZ - 60, AZ - 20) if standable(AX + 9, f, z)]
+        both = sorted(set(west) & set(east))
+        if len(both) < 3:
+            print("bench", n, "has no straight way through the rib", west, east)
+            continue
+        c = both[len(both) // 2]
+        for x in range(AX - 8, AX + 9):
+            for z in range(c - 2, c + 3):
+                h = noise_hash(x, f, z)
+                w.set(x, f, z, "stone_bricks" if h < 0.5 else ("cobblestone" if h < 0.8 else "gravel"))
+                for y in range(f + 1, f + 5):
+                    w.set(x, y, z, "air")
+            for z in (c - 2, c + 2):                           # the top corners stay rock: a low arch
+                w.set(x, f + 4, z, "andesite" if noise_hash(x, f + 4, z) < 0.5 else "cobblestone")
+        for i, x in enumerate(range(AX - 8, AX + 9, 4)):
+            timber_set(w, x, c, f, (0, 1), half=2, height=4, lamp=(i % 2 == 1))
+            if i % 2 == 1:
+                for ox in (-1, 1):
+                    if w.is_air(x + ox, f + 3, c):
+                        w.set(x + ox, f + 3, c, "light[level=13]")
+        w.mark("bench_%d" % n, AX + 11, f + 1, c)
+        w.mark("bench_%d_adit" % n, AX - 10, f + 1, c)
+        # the stream runs in a cut across the bench on the east side: planks over it, flush with the floor
+        xs = [x for x in range(AX + 20, AX + 60) if standable(x, f, AZ - 3)]
+        for x in xs:
+            for z in range(AZ - 2, AZ + 3):
+                if "water" in w.name(x, f, z):
+                    w.set(x, f, z, "dark_oak_slab[type=top]")
+
+
+def noise_hash(x, y, z):
+    return float(hash01(x, y, z, 733))
+
+
 def build(w, geo):
     stations(w, geo)
+    benches(w, geo)
     hall_dress(w, geo)
     crystals(w, geo)
     floor(w, geo)

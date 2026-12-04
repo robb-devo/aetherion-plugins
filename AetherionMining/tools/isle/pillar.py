@@ -534,7 +534,7 @@ def water(w):
         while rr < 158 and not free(run_at(rr), level, 2):          # run outwards in a channel until the edge
             for x, z in run_at(rr):
                 if b[level - 1 - Y0, z - Z0, x - X0] == 0:
-                    put(x, level - 1, z, "stone" if level > 20 else "deepslate")
+                    put(x, level - 1, z, "andesite" if level > 20 else "cobbled_deepslate")
                 put(x, level, z, src)
                 b[level + 1 - Y0:level + 4 - Y0, z - Z0, x - X0] = air
             rr += 0.5
@@ -732,6 +732,12 @@ def dress(w):
                     "PORTALS": PORTALS, "LEDGE_W": LEDGE_W})
     import town as rim_town
     rim_town.build(w)
+    import ores
+    for zone, counts in ores.build(w, sys.modules[__name__]).items():
+        print("ore %-15s %5d  %s" % (zone, sum(counts.values()), counts))
+    if w.ore_stray:
+        print("MINABLE DECORATION (the plugin would pay for these):", w.ore_stray[:20], len(w.ore_stray))
+        sys.exit(1)
     return arrive
 
 
@@ -748,5 +754,5 @@ if __name__ == "__main__":
     world.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump({"axis": [CX, CZ], "rim": RIM, "stations": [F1, F2, F3, F4], "floor": FLOOR,
-                   "road_arrives_at_angle": arrive, "marks": world.marks}, fh, indent=1)
+                   "road_arrives_at_angle": arrive, "ore": world.ore, "marks": world.marks}, fh, indent=1)
     print("dumped", world.blocks.shape, "palette", len(world.palette), "road arrives at", arrive)
