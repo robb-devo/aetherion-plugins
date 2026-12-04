@@ -2761,5 +2761,9 @@ pages shorter). Items only, compiled, nothing tested in-game.
 - **The skill pages** keep tools, sacks and specials. Mining and Combat pack them four to a column by tier; Farming,
   Foraging and Fishing show their set tools in a row with the sacks after them. Their header says where the armour
   went.
+- **Temper swings** (Quests, same branch; the plan's point "he visibly works the anvil"): `ForgeScene.play` takes a
+  `strike` callback, and `MountChain#forge` lets Temper's arm come down on each of the four blows
+  (`LivingNpcLife#strike`, a swing that ignores the talk lock and the greeting's gap). The horseshoes are still an
+  iron nugget with a name; their own texture needs a pack swap and is not in this branch.
 - **Open**: seen in-game by nobody; whether "Everyday" should come first (it holds the Simple set a newcomer makes
-  first); needs an Items deploy on the six MMO backends.
+  first); needs an Items and Quests deploy on the six MMO backends.

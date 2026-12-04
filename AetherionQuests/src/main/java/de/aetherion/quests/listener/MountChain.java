@@ -186,6 +186,12 @@ public final class MountChain {
             return;
         }
         ForgeScene.play(plugin, player, anvil, horseshoes(player), () -> {
+            // Temper's arm comes down with every blow (Robb after the playtest: he should visibly work the anvil)
+            de.aetherion.quests.npc.LivingNpcLife life = de.aetherion.quests.npc.LivingNpcLife.get();
+            if (life != null) {
+                life.strike(npc.getId());
+            }
+        }, () -> {
             FORGING.remove(id);
             if (player.isOnline()) {
                 handOverHorse(player, npc);
