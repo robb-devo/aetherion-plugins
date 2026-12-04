@@ -31,26 +31,43 @@ public final class AreaService {
     public static final int RADIUS = 50;
 
     /**
-     * Names for places no Area Tool marks: a plugin that owns a whole world (the tutorial isle) names its own
-     * spots. Asked only where this service would say "Wilderness"; null = no name here.
+     * Names from the plugin that owns a place: the tutorial isle's spots, Mining Eldervale's districts and depths,
+     * the Lullveins. One namer per owner; null = no name here. 2026-12-04 (Robb: "oben rechts, die zonen ... müssen
+     * ... in allen orten, ebenfalls wirklich akkurat sein"): asked first, so an owner's own name beats a broad Area
+     * Tool disk drawn over its island.
      */
-    private static volatile java.util.function.Function<Location, String> placeNamer;
+    private static final Map<String, java.util.function.Function<Location, String>> placeNamers = new ConcurrentHashMap<>();
 
     public static void placeNamer(java.util.function.Function<Location, String> namer) {
-        placeNamer = namer;
+        placeNamer("tutorial", namer);
+    }
+
+    public static void placeNamer(String owner, java.util.function.Function<Location, String> namer) {
+        if (owner == null) {
+            return;
+        }
+        if (namer == null) {
+            placeNamers.remove(owner);
+        } else {
+            placeNamers.put(owner, namer);
+        }
     }
 
     private static String namedByOwner(Location location) {
-        java.util.function.Function<Location, String> namer = placeNamer;
-        if (namer == null || location == null || location.getWorld() == null) {
+        if (location == null || location.getWorld() == null) {
             return null;
         }
-        try {
-            String name = namer.apply(location);
-            return name == null || name.isBlank() ? null : name;
-        } catch (RuntimeException ex) {
-            return null;
+        for (java.util.function.Function<Location, String> namer : placeNamers.values()) {
+            try {
+                String name = namer.apply(location);
+                if (name != null && !name.isBlank()) {
+                    return name;
+                }
+            } catch (RuntimeException ignored) {
+                // that owner has nothing to say here
+            }
         }
+        return null;
     }
 
     private final JavaPlugin plugin;
@@ -236,6 +253,10 @@ public final class AreaService {
     }
 
     public String nameAt(Location location) {
+        String own = namedByOwner(location);
+        if (own != null) {
+            return own;
+        }
         AreaType type = typeAt(location);
         // Crypt is the Y≤55 band inside Borderlands — show as its own area on TAB.
         if (type == AreaType.BORDERLANDS
@@ -262,10 +283,6 @@ public final class AreaService {
         }
         if (location == null || location.getWorld() == null) {
             return "Wilderness";
-        }
-        String owned = namedByOwner(location);
-        if (owned != null) {
-            return owned;
         }
         String world = location.getWorld().getName();
         if (world.startsWith("aedun_")) {
