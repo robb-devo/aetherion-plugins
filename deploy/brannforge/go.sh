@@ -5,6 +5,8 @@
 # forge house's ridge, chain, iron ram). The floating name plate over the anvil is gone (Mining).
 # With it (PR #299): loadout files from before model 3 are wiped on join (Robb: no migration before the beta; nothing
 # can double), and the Mining Isle drops the "Tour · Next" chat line.
+# And PR #300: Brann's lines in the blueprint rite go into his bubble (no chat), and on the Mining Isle the strand card
+# points at Otto when one of his contracts can be handed in.
 #   pack:  no change this round: served.zip is the live zip itself, so the pack part reports "already this round's".
 #   jars:  Core, Items, Quests, Mining, Hub, AetherMobs, Tutorial, Farming, Fishing, Foraging, Guilds: each backend gets exactly those it
 #          already loads, each keeps its live file name. The hub is not touched (it keeps its own Core and Hub).
@@ -95,6 +97,10 @@ unzip -p "$IJ" 'de/aetherion/items/blueprint/BlueprintForgeStation.class' 2>/dev
 unzip -p "$MJ" 'de/aetherion/mining/isle/MineProps.class' 2>/dev/null | grep -aq 'The Eldervale Forge' && { echo "!! the Mining jar still floats the name plate over the anvil"; fail=1; }
 unzip -p "$IJ" 'de/aetherion/items/listener/LoadoutListener.class' 2>/dev/null | grep -aq 'wipePlayer' || { echo "!! the Items jar moves old loadouts over instead of wiping them"; fail=1; }
 unzip -p "$MJ" 'de/aetherion/mining/isle/MineCompass.class' 2>/dev/null | grep -aq 'Tour · ' && { echo "!! the Mining jar still sends the Tour line"; fail=1; }
+unzip -p "$CJ" 'de/aetherion/core/api/MiningAccess.class' 2>/dev/null | grep -aq 'forgeSay' || { echo "!! the Core jar has no forgeSay"; fail=1; }
+unzip -p "$MJ" 'de/aetherion/mining/api/MiningAccessImpl.class' 2>/dev/null | grep -aq 'contractsReady' || { echo "!! the Mining jar does not count Otto's ready contracts"; fail=1; }
+unzip -p "$IJ" 'de/aetherion/items/blueprint/BlueprintForgeRitual.class' 2>/dev/null | grep -aq 'forgeSay' || { echo "!! the Items jar still has Brann in chat"; fail=1; }
+unzip -p "$QJ" 'de/aetherion/quests/listener/Strands.class' 2>/dev/null | grep -aq 'm3_ready' || { echo "!! the Quests jar has no Otto card"; fail=1; }
 # the served pack: pack.path must be the file the proxy's url serves, and the PC built from exactly that zip
 PACK=$(pack_file); U=$(pack_url); PACK_TODO=1
 if [ -z "$PACK" ] || [ ! -f "$PACK" ]; then
