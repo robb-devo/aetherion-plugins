@@ -1307,6 +1307,42 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/kit/call_inv_0.png",
+   "ascent": -120,
+   "height": 28,
+   "chars": [
+    "\ue4c6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/call_inv_1.png",
+   "ascent": -138,
+   "height": 28,
+   "chars": [
+    "\ue4c7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/call_inv_2.png",
+   "ascent": -156,
+   "height": 28,
+   "chars": [
+    "\ue4c8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/call_inv_3.png",
+   "ascent": -178,
+   "height": 28,
+   "chars": [
+    "\ue4c9"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/kit/journal_leaf_1.png",
    "ascent": 23,
    "height": 256,

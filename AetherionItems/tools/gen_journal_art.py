@@ -29,7 +29,8 @@ from gen_gui_chrome import INK, INK_SOFT, PAGE, PAGE_DARK, Canvas, hx, mix
 SPREAD = 0xE400
 RIBBON = 0xE410   # + 4 * chapter + look
 HIGHLIGHT = 0xE440  # + row - 1
-CALL = 0xE4C0       # + row 0..5: 28x28, texel (0, 0) = GUI (2 + 18 col, 12 + 18 row), advance 29
+CALL = 0xE4C0       # + row 0..5: 28x28, texel (0, 0) = GUI (2 + 18 col, 12 + 18 row), advance 29;
+                    # + 6..9: the player's inventory rows and hotbar under a six-row chest
 
 # key, silk, sigil. Order = JournalPage.Chapter.
 CHAPTERS = [
@@ -430,6 +431,10 @@ def add_glyphs(add):
     call = call_ring()
     for r in range(6):
         add('call_%d' % r, call, 13 - (12 + 18 * r), 28, [chr(CALL + r)])
+    # Under a six-row chest: the player's own inventory (rows at GUI y 139, 157, 175) and the hotbar (y 197), so a
+    # menu can ring the item in the player's pockets it wants (2026-12-04, the booster sockets).
+    for r, top in enumerate((139, 157, 175, 197)):
+        add('call_inv_%d' % r, call, 13 - (top - 6), 28, [chr(CALL + 6 + r)])
     add_leaf_glyphs(add)
 
 
