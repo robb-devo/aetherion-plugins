@@ -3,6 +3,7 @@ package de.aetherion.items.hud;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.ForageAccess;
 import de.aetherion.core.api.ForageWeatherView;
+import de.aetherion.core.api.HudStage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.combat.AbilityCooldownHud;
 import de.aetherion.items.combat.HudGlyphs;
@@ -52,6 +53,23 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
     private final HudCarrier carrier;
     /** Players whose next-tick glide repaint is already booked (one per player, however often the HUD paints). */
     private final java.util.Set<UUID> gliding = new java.util.HashSet<>();
+    /** Where each player is, for the place banner. */
+    private final java.util.Map<UUID, PlaceWatch> places = new java.util.HashMap<>();
+
+    /**
+     * Which place a player is in and which they seem to be walking into. A new name must hold for
+     * {@link #PLACE_SETTLE} ticks before it counts (a border walked along does not flicker), and the same place
+     * raises its banner again only after {@link #PLACE_AGAIN} ticks.
+     */
+    private static final class PlaceWatch {
+        String here = "";
+        String next = "";
+        long nextSince;
+        final java.util.Map<String, Long> raised = new java.util.HashMap<>();
+    }
+
+    private static final int PLACE_SETTLE = 16;
+    private static final int PLACE_AGAIN = 20 * 120;
 
     public StatusPanel(AetherionItems plugin, RadarHud radar, HudCarrier carrier) {
         this.plugin = plugin;
@@ -83,8 +101,25 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         HudSlots.cards(pen, player, state, cardsTop);
         HudSlots.swing(pen, player);
         HudSlots.focus(pen, player);
+        boolean moving = HudSlots.moving;
+        if (HudStage.filmAge(player) >= 0) {
+            // the player has their body back: a film that never said it closed is over all the same
+            HudStage.filmCloses(player);
+        }
+        // over the whole picture: the place banner, and a film's frame on its way out
+        watchPlace(player, tick);
+        HudStage.Banner banner = HudStage.banner(player);
+        if (banner != null && ScreenArt.banner(pen, banner.title(), banner.subtitle(),
+                (int) (tick - banner.since()))) {
+            moving = true;
+        }
+        int gone = HudStage.filmGone(player);
+        if (gone >= 0) {
+            ScreenArt.film(pen, -1, gone);
+            moving = true;
+        }
         carrier.show(player, pen.build());
-        if (HudSlots.moving && gliding.add(player.getUniqueId())) {
+        if (moving && gliding.add(player.getUniqueId())) {
             // a note glides in or out: the HUD's own round is every second tick, this one fills the tick between.
             // It must wait a tick: a task booked without delay from a scheduler task runs in that same tick, the
             // note's age stands still and the paint books itself forever (froze mmo-t, 2026-12-03).
@@ -109,12 +144,59 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
 
     @Override
     public void blank(Player player) {
-        carrier.show(player, Component.empty());
+        // a spectator sees no HUD; on a film camera the film's frame stands round the picture
+        int film = HudStage.filmAge(player);
+        if (film < 0) {
+            carrier.show(player, Component.empty());
+            return;
+        }
+        HudPen pen = new HudPen();
+        ScreenArt.film(pen, film, -1);
+        carrier.show(player, pen.build());
+    }
+
+    /**
+     * Raises the place banner when the player has arrived somewhere new: the place plate's name, once it has held
+     * for a moment, never for the open country, and not again for a place they were in two minutes ago.
+     */
+    private void watchPlace(Player player, long tick) {
+        if (plugin.getAreas() == null || !plugin.getConfig().getBoolean("hud.place-banner", true)) {
+            return;
+        }
+        String name = plugin.getAreas().nameAt(player.getLocation());
+        if (name == null) {
+            name = "";
+        }
+        PlaceWatch watch = places.computeIfAbsent(player.getUniqueId(), id -> new PlaceWatch());
+        if (name.equals(watch.here)) {
+            watch.next = name;
+            return;
+        }
+        if (!name.equals(watch.next)) {
+            watch.next = name;
+            watch.nextSince = tick;
+            return;
+        }
+        if (tick - watch.nextSince < PLACE_SETTLE) {
+            return;
+        }
+        watch.here = name;
+        if (name.isBlank() || name.equalsIgnoreCase("Wilderness") || HudPen.bigLabel(name).isEmpty()) {
+            return;
+        }
+        Long last = watch.raised.get(name);
+        if (last != null && tick - last < PLACE_AGAIN) {
+            return;
+        }
+        watch.raised.put(name, tick);
+        HudStage.banner(player, name, null);
     }
 
     @Override
     public void forget(UUID playerId) {
         carrier.forget(playerId);
+        places.remove(playerId);
+        HudStage.forget(playerId);
         PlaceChip.forget(playerId);
         if (radar != null) {
             radar.forget(playerId);

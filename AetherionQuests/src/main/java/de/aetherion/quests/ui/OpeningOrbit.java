@@ -247,6 +247,7 @@ public final class OpeningOrbit implements Listener {
         player.setPlayerTime(1000L, false);
         player.setGameMode(GameMode.SPECTATOR);
         player.setSpectatorTarget(rig);
+        de.aetherion.core.api.HudStage.filmOpens(player);
         player.teleport(feetAt(world, START_X, START_Y, START_Z, 90f, 0f));
 
         fireCues(player, session, 0);
@@ -381,6 +382,7 @@ public final class OpeningOrbit implements Listener {
         } catch (Throwable ignored) {
         }
         player.resetPlayerTime();
+        de.aetherion.core.api.HudStage.filmCloses(player);
         GameMode mode = session.priorMode == GameMode.SPECTATOR ? GameMode.SURVIVAL : session.priorMode;
         try {
             player.setGameMode(mode);

@@ -87,6 +87,24 @@ public final class PanelPalette {
     private static final int MARK = 76;
     private static final int CARD = 77;
     private static final int FOCUS = 78;
+    private static final int SCREEN = 79;
+    /** Modes of the screen art (the shader's comment has the list). */
+    static final int AT_TOP_LEFT = 0;
+    static final int AT_TOP_RIGHT = 1;
+    static final int AT_BOTTOM_LEFT = 2;
+    static final int AT_BOTTOM_RIGHT = 3;
+    static final int EDGE_TOP = 4;
+    static final int EDGE_BOTTOM = 5;
+    static final int EDGE_LEFT = 6;
+    static final int EDGE_RIGHT = 7;
+    static final int MID_TOP = 8;
+    static final int MID_BOTTOM = 9;
+    static final int BANNER = 10;
+    static final int BANNER_BIG = 11;
+    static final int BANNER_WIDE = 12;
+    static final int SHADE_TOP = 13;
+    static final int SHADE_BOTTOM = 14;
+    static final int BANNER_CLOUD = 15;
     /** Codes of the radar block: 40 + 8 * state + part. */
     static final int RADAR_BASE = 40;
     static final int PART_DISC = 0;
@@ -114,6 +132,16 @@ public final class PanelPalette {
     static TextColor card(int state, int y, int tint) {
         int s = Math.max(0, Math.min(2, state));
         return TextColor.color(CARD, 64 * s + Math.max(0, Math.min(63, tint)), Math.max(0, Math.min(255, y)));
+    }
+
+    /**
+     * Screen art glyph (the film frame, the place banner): {@code mode} says where on the screen it goes, {@code p}
+     * (0..15) is the mode's own number (4 px steps inwards, or a stretch in sixteenths), {@code fade} 0..3 draws it
+     * at 100 / 75 / 50 / 25 %.
+     */
+    static TextColor screen(int mode, int p, int fade, int tint) {
+        return TextColor.color(SCREEN, 16 * Math.max(0, Math.min(15, mode)) + Math.max(0, Math.min(15, p)),
+                64 * Math.max(0, Math.min(3, fade)) + Math.max(0, Math.min(63, tint)));
     }
 
     /** Focus glyph: {@code y} px below the middle of the screen (-128..127), centred on it like the crosshair. */
