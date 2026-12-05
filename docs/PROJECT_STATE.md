@@ -79,7 +79,17 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-05 02:00 CET)
+## Live plugin builds (sha256 prefix, 2026-12-05 02:27 CET)
+
+**Round 11, 2026-12-05 02:16-02:27 CET (round `fullrun2`, `main` `3284d381`, PR #310, section "Robb's second full
+run, round 1"):** all seven servers (six MMO backends and the hub), every jar that changed, each server restarted
+once: Core `8b56deee`, Items `0d76e862`, Quests `f9e599dc`, Mining `f51f3c96` (holds round 10), Hub `7baa3efd`,
+AetherMobs `6a5ed64e`, Tutorial `a552f3db`, Farming `fbd53c82`, Fishing `f2161949`, Foraging `97807d4e`, Guilds
+`b80df212`, BossEngine `c1e03d04`, Dungeons `cb4e5d00`, Beta `f058a99e`. Served pack `84c78ae8` (was `715a9d1f`;
+5472 to 5483 files, the isle's models kept). No rollback. After boot the only ERROR line is the known Essentials
+"unsupported server version". Not seen in the game. Backups `backups/fullrun2`, rollback
+`staging/fullrun2/rollback.sh` (`--all`, `--server <alias>`, `--pack`); the bundle is the never-merged branch
+`claude/fullrun2-deploy`, folder `deploy/fullrun2`.
 
 **Round 10, 2026-12-05 01:53-01:59 CET (round `islepolish-20261205`, `main` `d681d5e5`, PR #309, section "The new
 Mining Isle"):** Mining only: `484e2a7b` (was `5f22d0d6`) on mmo-t, mmo-r, mmo-c, mmo-m. Served pack `715a9d1f` (was
@@ -660,7 +670,7 @@ lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanu
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
-## Robb's second full run, round 1 (2026-12-05, cloud session, branch `claude/fullrun2-fixes`, NOT live yet)
+## Robb's second full run, round 1 (2026-12-05, cloud session, PR #310, live since 02:27 CET, round 11)
 
 Robb's list from a fresh run through hub, Morningbell, mainland, the new Mining Isle and the Lullveins. Not in here
 (round 2, larger builds): the cutscene frame, the place banner, the Lullveins lifts that run by themselves, shaft
@@ -721,6 +731,48 @@ cloud. Needs a pack swap (blue bar, Pet Biscuit, Journal covers).
   keys; the Lullvane client mod can lock them (a film flag over a plugin channel), the server cannot.
 - Cloud leftovers: branches `claude/m2-cache` and `claude/m2-jars` (Maven artifacts for cloud builds) cannot be
   deleted from the cloud; they are never merged.
+
+## Robb's second full run, round 2 (2026-12-05, cloud session, branch `claude/fullrun2-round2`, NOT live yet)
+
+The bigger builds from the same list (Robb's message of 2026-12-04 23:16 UTC). Nothing of it has been seen in a
+client: the cloud cannot run one. What could be checked without one is named per point.
+
+- **Lullveins shape 5** (`LullShape.VERSION` 5: the Lullveins world on mmo-r is generated anew at the next start).
+  The six beams run free (notches where rock stood in the way; an offline walk finds 0 cells in a beam). The mines
+  are larger, with stope rooms and ramps between the pillars; every level is reachable from the plaza. The lift is
+  a paternoster in two lanes (up on the left, down on the right, a short stop at every level, riders are set down
+  before a cage leaves through the roof or the floor), with a pit under it in Hell and a timber winding house over
+  it in Heaven (`LullShape.liftEnd`, `LullLift`). The resonance pillars are set pieces (plinth, banded shaft with
+  rune lights, capital, crown round the crystal). **Every lantern is a light block with a lamp prop on it**
+  (`LullLamps`, 683 of them, spawned per loaded chunk; the cage lamp and the two lamp finds are props too): Robb's
+  rule that all lamps are custom props holds in this world as well.
+- **The finds are Kalle's task** (`LullFinds`, PDC `lull_crew`): a find before the task only shows its note card.
+  With a drill Kalle waves the player over, his dialogue reacts to what was already found, and from then on a hint
+  bar inside the galleries names the level and the direction of the nearest missing find, roughly. Nothing of it in
+  the chat.
+- **The Surveyor's table**: a prop of his own in front of him (`gen_quest_items.py`, iron nugget 8612; Quests
+  `NpcProps` places it where three cells are free, with one barrier block, switch `npc-props.surveyor.enabled`).
+- **The island pads on the mainland** carry names on the place plate instead of "Wilderness" (Hub
+  `MainlandNames`: Miner's, Forager's, Farmer's, Angler's Leap, read from `island-pads.pads.origin_to_*`).
+- **The Tiny Ore Troll has its own body and voice.** Still the baby zombie underneath (walking, hits, hit box),
+  unseen and silent; six item displays ride it and `OreTrollLook` poses them every tick (waddle by speed, head
+  towards its target, fists on a hit, a flinch when struck, climbing out of the ground, falling to rubble; the
+  zombie is removed a tick after death, so no vanilla puff). Models `gen_mob_models.py` (codes 8701 to 8707 on
+  `popped_chorus_fruit`, folder `item/mob`), voice `gen_mob_sounds.py` (synthesized; events `mob.troll.*` in
+  `sounds_mob.json`, merged by `build_served_pack.py`). Its lines left the chat (notes, action bar).
+- **The film frame and the place banner** (Core `HudStage`, Items `ScreenArt`, `gen_carrier.py`). The text shader
+  decodes a fourth colour, `(79, 16 * mode + p, 64 * fade + palette)`: glyphs set to a corner, an edge or the middle
+  of the screen, stretched between the corners or out of the middle, at four fade steps. The frame (thin gilded
+  line, corner ornaments, two pendants, a soft letterbox shade) stands while a film runs: `CineCam` raises it by
+  itself, the guild landing and the opening orbit say so too. The banner writes a place's name under the top bar
+  when a player arrives somewhere new (the place plate's name once it held 16 ticks; never "Wilderness"; the same
+  place again after two minutes at the earliest; switch `hud.place-banner`); `HudStage.banner` lets a plugin raise
+  one with a second line. Checked without a client: the real pen output, laid out like a boss bar title and drawn
+  through the shader (ported to GLSL ES) in headless WebGL at 720p, 1080p and 1440p and three GUI scales.
+
+Told Robb as limits: keys cannot be locked during a film from the server (inventory, F5, chat); only the client mod
+could, by a film flag. A pack generator run on another machine rewrites the bytes of unchanged PNGs: check the
+pixels and revert those.
 
 ## Resource pack (2026-10-21)
 
