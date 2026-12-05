@@ -313,6 +313,7 @@ ui:
       m1b: "Bau Kupfer ab, dann herstellen: Bergbau-Rüstung {a}/4 · Survey Token {t}/1"
       m1c_pick: "Bau Eisen {i}/32 und Kohle {c}/32 ab · Erzhalle"
       m1a_talent: "Mining-Talent setzen · Journal › Charakter › Skills"
+      m1l: "Öffne deine Loadouts · Journal › Charakter › Loadouts"
       m1c_socket: "Setz den Booster in deine Spitzhacke · Amboss"
       m1c_booster_craft: "Herstellen: Coal Booster · Rezeptbuch"
       m1c_coal: "Bau Kohle {c}/81 für deinen Booster ab · Erzhalle"
@@ -372,6 +373,7 @@ ui:
       m1d: "Als Nächstes: 38 Eisen in der Erzhalle, für Cinders Haken und deine Eisenklinge. Dann Sergeant Vex, und nach deinem ersten Boss die Mining-Insel."
       m1a_shift: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt 32 Eisen, das Eisen für deine Mining Pickaxe 2."
       m1a_talent: "Als Nächstes: Setz ein Mining-Talent in einen Talent-Platz (Journal › Charakter › Skills). Dann schickt dich der Shaft Foreman runter."
+      m1l: "Als Nächstes: Dein Mining-Set hat ein Zuhause in den Loadouts (Journal › Charakter › Loadouts). Ein Klick dort wechselt das ganze Set, dein Kampf-Set wartet so lange in der Garderobe."
       m1t_trolls: "Als Nächstes: weiter abbauen in der Shabby Mine. Jetzt kriechen Erz-Trolle aus den Adern, und der erste trägt eine Blaupausen-Seite für den Surveyor."
       m1t_troll: "Ein Erz-Troll ist draußen. Schlag ihn mit der Spitzhacke: Er trägt eine Blaupausen-Seite."
       m1t_page: "Als Nächstes: der Surveyor, tiefer in der Shabby Mine. Er stempelt deine Seite zu einem eigenen Werkzeug, und das öffnet die Mining-Insel."
@@ -636,8 +638,8 @@ dialogs:
     - "Rüstung an — Egons ganzes Kit — und eine Klinge in die Hand. Dann sieh mich an."
   vex_combat_drill:
     - "Sergeant Vex. Dauerklicken bringt dich da draußen um. Also drillen wir an meinem Golem."
-    - "Gelbes §e!§f: parieren, wenn es weiß blitzt. Rotes §c!!§f: rausrollen, wenn es weiß wird."
-    - "Dann drei volle Schläge am Stück: ein §6Finisher§f. Deine Tasten stehen im Chat. Bereit?"
+    - "Gelbes §e!§f heißt parieren, rotes §c!!§f heißt rollen. Beide erst, wenn das Zeichen §agrün§f wird."
+    - "Dann drei volle Schläge am Stück: ein §6Finisher§f. Deine Tasten stehen über deiner Hotbar. Bereit?"
   # ---------------------------------------------------------------- gates
   fishing_before_egon:
     - "Moment. Erst Egon fertig machen — dann reden wir übers Angeln."
@@ -1522,6 +1524,8 @@ talk:
     iron_pay: "Gute Schicht. Im Rezeptbuch wird deine Hacke mit Kohle zur Mining Pickaxe und mit den Barren zur Mining Pickaxe 2."
     iron_next: "Damit brichst du das Eisenerz hier drin. Sechs braucht Temper, sechs Cinder."
     kit_next: "Dann Kupfer-Rüstung und ein Booster hinein. So ausgerüstet kommen die Erz-Trolle zu dir heraus."
+    pay_armour: "Gute Schicht. Behalt die Barren. Zuerst das Kupfer da hinten: Bergbau-Rüstung und ein Survey Token, beides im Rezeptbuch."
+    pay_then: "Danach machen die Barren deine Mining Pickaxe 2, und ein Booster kommt hinein. So ausgerüstet kommen die Erz-Trolle zu dir heraus."
     talent_first: "Moment, {player}. Mit dem falschen Kopf geht mir keiner in den Schacht. Setz erst ein Mining-Talent in einen Platz."
     talent_where: "Journal, Charakter, Skills. Tausch eins rein, dann sprich mich wieder an und die Schicht gehört dir."
     talent_again: "Erst das Mining-Talent: Journal, Charakter, Skills. Dann die Schicht."
@@ -1856,8 +1860,8 @@ talk:
     drill_no_room: "Kein Platz für den Golem. Freier Boden, dann sprich mich an — oder jeder Feind hinterm Tor."
     drill_rearm: "Frischer Golem, neben dir. Nochmal."
     drill_off: "Der Drill fällt heute aus. Kit an zählt — melde dich."
-    drill_hint_parry: "Gelbes §e!§f über dem Kopf: tipp §eF§f, sobald die Faust weiß blitzt. Nicht vorher."
-    drill_hint_dodge: "Rotes §c!!§f: §eSchleichen§f halten, §eSpringen§f, sobald es weiß wird."
+    drill_hint_parry: "Gelbes §e!§f über dem Kopf: tipp §eF§f, sobald das Zeichen §agrün§f wird. Nicht vorher."
+    drill_hint_dodge: "Rotes §c!!§f: §eSchleichen§f halten, §eSpringen§f, sobald es §agrün§f wird."
     drill_hint_finisher: "Drei Treffer aufs selbe Ziel, jeder voll aufgeladen. Spam setzt zurück."
     drill_parried: "Saubere Parade. Er taumelt — das ist deine Lücke."
     drill_rolled: "Raus aus dem Schlag. Gut."
@@ -1885,8 +1889,8 @@ talk:
     gear_ok: "Klug. Ich bin hier. Am Brüllen."
     check_again: "Sprich mich an, wenn du so weit bist. Oder wenn du dich mutig fühlst."
     drill_blade: "Klinge in die Haupthand, {player}. Zum Parieren brauchst du eine."
-    drill_hint_parry2: "Gelbes §e!§f: drück deine Parieren-Taste, sobald die Faust weiß blitzt. Nicht vorher."
-    drill_hint_dodge2: "Rotes §c!!§f: Schleichen halten, springen, sobald es weiß wird."
+    drill_hint_parry2: "Gelbes §e!§f: drück deine Parieren-Taste, sobald das Zeichen §agrün§f wird. Nicht vorher."
+    drill_hint_dodge2: "Rotes §c!!§f: Schleichen halten, springen, sobald es §agrün§f wird."
   vince:
     visit:
       - "Casino ist hinter mir. Such dir 'ne Maschine. Nicht auf den Filz heulen."

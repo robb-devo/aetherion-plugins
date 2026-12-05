@@ -1,5 +1,7 @@
 package de.aetherion.dungeons.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.dungeons.instance.DungeonLootFx.ChestTier;
 import de.aetherion.dungeons.instance.DungeonLootFx.Kind;
 
@@ -979,7 +981,7 @@ public final class DungeonChestProps {
                 world.playSound(star, Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 1.2f);
                 for (Player player : world.getPlayers()) {
                     if (player.getLocation().distanceSquared(star) <= 48 * 48) {
-                        player.sendTitle("§d✦ Reliquary ✦", "§7The Sovereign's hoard answers.", 6, 44, 14);
+                        HudStage.title(player, "§d✦ Reliquary ✦", "§7The Sovereign's hoard answers.", 6, 44, 14);
                     }
                 }
             }

@@ -1,5 +1,7 @@
 package de.aetherion.mining.titan;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.mining.AetherionMining;
 
 import net.kyori.adventure.text.Component;
@@ -333,7 +335,7 @@ public final class TitanWorld {
         player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 30, 0, false, false, false));
         player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, SoundCategory.PLAYERS, 1f, 0.4f);
         player.playSound(player.getLocation(), Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.PLAYERS, 1f, 0.6f);
-        player.showTitle(Title.title(Component.text("§4Swallowed whole"), Component.text("§7…into Ossarath's gullet"),
+        HudStage.title(player, Title.title(Component.text("§4Swallowed whole"), Component.text("§7…into Ossarath's gullet"),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1600), Duration.ofMillis(500))));
         markFallSafe(player, 20_000L);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -367,7 +369,7 @@ public final class TitanWorld {
         player.setFallDistance(0f);
         player.playSound(spawn, Sound.ENTITY_PLAYER_BREATH, SoundCategory.PLAYERS, 1f, 0.7f);
         if (title) {
-            player.showTitle(Title.title(Component.text("§2Coughed up"), Component.text("§7Back in Jawcamp"),
+            HudStage.title(player, Title.title(Component.text("§2Coughed up"), Component.text("§7Back in Jawcamp"),
                     Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1200), Duration.ofMillis(400))));
         }
     }

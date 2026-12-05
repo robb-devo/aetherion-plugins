@@ -76,7 +76,7 @@ opening-orbit:
 talk-ux:
   enabled: true
   voice-blips: true           # tiny per-NPC voice while text types out
-  chat-replies: true          # mirror reply chips as clickable chat
+  replies-in-chat: false      # mirror reply chips as clickable chat (off: chat is for people, 2026-12-05)
   show-previous-line: true    # keep the last line (grey) above the new one
   max-distance: 10            # walk further away and the bubble closes
   reply-timeout-seconds: 40
@@ -94,11 +94,15 @@ paged-talk:
   enabled: false
   last-line-seconds: 8        # the last line folds away on its own after this
   log-min-lines: 2            # shorter talks leave no chat line (unless the player walked off mid-talk)
+  log-in-chat: false          # the grey "» Name · N lines [Read]" row after a talk (off: chat is for people)
 
 # Screen cards: a small toast at the top for a step done, a big animated card above the middle for a quest done or
 # an island milestone (rewards as rows, "+250" counts up), then one summary line in chat. Only the player sees them.
 hud-cards:
   enabled: false
+  summary-in-chat: false      # the one summary line in chat after a big card (off: chat is for people)
+  big-stay: true              # a big card stays until the player closes it (a mining click never does)
+  big-stay-close: sneak       # how: sneak
   depth: 2.0                  # blocks in front of the eye (pulled closer by itself in front of walls / NPCs)
   big-y: 0.30                 # big card height above the middle of the view
   toast-y: 0.98               # toast height above the middle of the view

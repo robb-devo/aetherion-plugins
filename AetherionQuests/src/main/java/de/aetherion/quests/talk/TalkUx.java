@@ -130,6 +130,7 @@ public final class TalkUx implements Listener {
     private boolean enabled;
     private boolean voiceBlips;
     private boolean chatReplies;
+    private boolean chatLog;
     private boolean frame;
     private double maxDistance;
     private int chipTimeoutTicks;
@@ -297,7 +298,11 @@ public final class TalkUx implements Listener {
         var cfg = plugin.getConfig();
         enabled = cfg.getBoolean("talk-ux.enabled", true);
         voiceBlips = cfg.getBoolean("talk-ux.voice-blips", true);
-        chatReplies = cfg.getBoolean("talk-ux.chat-replies", true);
+        // 2026-12-05 (Robb): nothing of a conversation goes to the chat any more. The mirror of the reply chips and
+        // the grey log row are off unless a config asks for them by their new names (the old keys are ignored on
+        // purpose: live configs must not bring the chat lines back).
+        chatReplies = cfg.getBoolean("talk-ux.replies-in-chat", false);
+        chatLog = cfg.getBoolean("paged-talk.log-in-chat", false);
         frame = cfg.getBoolean("talk-ux.bubble-frame", true);
         maxDistance = Math.max(4.0, cfg.getDouble("talk-ux.max-distance", 10.0));
         chipTimeoutTicks = Math.max(200, cfg.getInt("talk-ux.reply-timeout-seconds", 40) * 20);
@@ -726,13 +731,9 @@ public final class TalkUx implements Listener {
                     CastBook.declineLabel(id, player), declineCmd));
             choices.add(new Choice(ui(player, "details", "Details…"), NamedTextColor.GRAY, details, false, null, detailsCmd));
         }
-        Runnable stands = gateFail != null ? null : () -> player.sendMessage(Component.text("  » ", NamedTextColor.DARK_GRAY)
-                .append(Component.text(ui(player, "offer_stands", "{0}'s offer stands. ").replace("{0}", npc.getName()), NamedTextColor.GRAY))
-                .append(chatButton(ui(player, "accept_button", "[Accept]"), NamedTextColor.GREEN, "/aetherionquest accept " + quest.getId(),
-                        ui(player, "accept_hover", "Take {0}").replace("{0}", title)))
-                .append(Component.text(" ", NamedTextColor.GRAY))
-                .append(chatButton(ui(player, "decline_button", "[Decline]"), NamedTextColor.RED, "/aetherionquest decline " + quest.getId(),
-                        ui(player, "decline_hover", "Maybe another time"))));
+        // an offer left open is said over the hotbar, not in the chat: the NPC keeps it, a click on them brings it back
+        Runnable stands = gateFail != null ? null : () -> ActionBarLane.show(player, Component.text(
+                ui(player, "offer_stands", "{0}'s offer stands. ").replace("{0}", npc.getName()).trim(), NamedTextColor.GRAY));
         final Session session = s;
         presentWhenRead(session, () -> {
             session.questOffer = true;
@@ -1768,7 +1769,8 @@ public final class TalkUx implements Listener {
         while (history.size() > 12) {
             history.removeFirst();
         }
-        if (said < logMinLines && unheard == 0) {
+        if (!chatLog || (said < logMinLines && unheard == 0)) {
+            // the talk is kept for /aetalk log; no row in the chat
             return;
         }
         String tail = unheard > 0
@@ -2004,9 +2006,7 @@ public final class TalkUx implements Listener {
             if (s.paged) {
                 s.transcript.add(new LogLine(true, chip.choice.echo()));
             } else {
-                player.sendMessage(Component.text("  » ", s.accent)
-                        .append(Component.text(ui(player, "you", "You: "), NamedTextColor.GRAY))
-                        .append(Component.text(chip.choice.echo(), NamedTextColor.WHITE, TextDecoration.ITALIC)));
+                s.transcript.add(new LogLine(true, chip.choice.echo()));
             }
         }
         clearChips(s, true);
@@ -2221,7 +2221,7 @@ public final class TalkUx implements Listener {
             return;
         }
         if (s == null || s.token != token || s.chips.isEmpty()) {
-            player.sendMessage(Component.text(ui(player, "moved_on", "That conversation moved on. Right-click them again."), NamedTextColor.GRAY));
+            ActionBarLane.show(player, Component.text(ui(player, "moved_on", "That conversation moved on. Right-click them again."), NamedTextColor.GRAY));
             return;
         }
         pick(player, s, index);

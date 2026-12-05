@@ -1,5 +1,7 @@
 package de.aetherion.items.economy;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.items.util.GuiIcons;
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.items.AetherionItems;
@@ -627,7 +629,7 @@ public final class MarketService implements Listener {
                 + " §afor §6" + format(held.price()) + " coins§a.");
         Player seller = Bukkit.getPlayer(held.seller());
         if (seller != null && seller.isOnline()) {
-            seller.sendMessage("§6" + label(held.channel()) + " §8» §a+" + format(held.price())
+            Spoken.line(seller, "§6" + label(held.channel()) + " §8» §a+" + format(held.price())
                     + " coins §7· §f" + player.getName() + " §7bought your §f" + held.item().getAmount() + "× "
                     + displayName(held.item()));
             seller.playSound(seller.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.5f);

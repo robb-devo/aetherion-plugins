@@ -1,5 +1,7 @@
 package de.aetherion.guilds.menu;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.guilds.island.FactoryGoals;
 import de.aetherion.guilds.island.HostService;
@@ -535,7 +537,7 @@ public final class HubMenu implements MenuKit.Menu {
     private void celebrateUnlock(Player player, IslandHost host, PlacedStructure hub, StructureType type, String paid) {
         PlacementService.Part part = PlacementService.Part.of(type);
         String name = part == null ? type.display() : part.label();
-        player.sendTitle("§6✦ Unlocked §6✦", "§e" + name, 5, 40, 12);
+        HudStage.title(player, "§6✦ Unlocked §6✦", "§e" + name, 5, 40, 12);
         player.sendMessage("§a" + name + " unlocked §8(" + paid + ")§a. §7It's in your"
                 + " Build Tool now: Shift + scroll to it.");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f);

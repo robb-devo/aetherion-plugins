@@ -95,9 +95,10 @@ public final class SkillMenu implements Listener {
         if (player == null) {
             return;
         }
+        AetherSkill.Category wanted = wantedCategory(player);
         AetherSkill.Category shown = category != null && categoryUnlocked(player, category)
                 ? category
-                : defaultCategory(player);
+                : wanted != null ? wanted : defaultCategory(player);
         if (overview) {
             fromOverview.add(player.getUniqueId());
         } else {
@@ -135,7 +136,13 @@ public final class SkillMenu implements Listener {
 
         // Categories always stay put — only the bottom pool swaps.
         for (int i = 0; i < CATEGORIES.length && i < CATEGORY_SLOTS.length; i++) {
-            inventory.setItem(CATEGORY_SLOTS[i], categoryIcon(player, CATEGORIES[i], category));
+            ItemStack icon = categoryIcon(player, CATEGORIES[i], category);
+            for (int slot : called(player, category)) {
+                if (slot == CATEGORY_SLOTS[i]) {
+                    icon = de.aetherion.core.api.ChromePage.call(icon);
+                }
+            }
+            inventory.setItem(CATEGORY_SLOTS[i], icon);
         }
 
         if (category != null && categoryUnlocked(player, category)) {
@@ -265,6 +272,16 @@ public final class SkillMenu implements Listener {
             refresh(top, player, holder);
             return;
         }
+        AetherSkill.Category wanted = wantedCategory(player);
+        if (wanted == skill.category() && firstFreeSlot(player, skills.unlockedSlots(player)) < 0) {
+            // every slot is taken and the lesson wants this skill: the last talent of another skill makes room
+            for (int i = skills.unlockedSlots(player) - 1; i >= 0; i--) {
+                AetherSkill leaving = skills.inSlot(player, i);
+                if (leaving != null && leaving.category() != wanted && skills.unequipSlot(player, i)) {
+                    break;
+                }
+            }
+        }
         if (skills.equip(player, skill)) {
             announceEquip(player, skill);
         } else {
@@ -305,8 +322,15 @@ public final class SkillMenu implements Listener {
      * the shown category that is not in a slot yet wears the call ring.
      */
     private int[] called(Player player, AetherSkill.Category category) {
-        if (category == null || !categoryUnlocked(player, category) || !lessonWantsTalent(player)
-                || firstFreeSlot(player, skills.unlockedSlots(player)) < 0) {
+        if (category == null || !categoryUnlocked(player, category) || !lessonWantsTalent(player)) {
+            return new int[0];
+        }
+        AetherSkill.Category wanted = wantedCategory(player);
+        if (wanted != null && wanted != category) {
+            // the lesson names its skill (the Shaft Foreman: Mining): the ring sits on that category alone
+            return new int[] {CATEGORY_SLOTS[wanted.ordinal() < CATEGORY_SLOTS.length ? wanted.ordinal() : 0]};
+        }
+        if (wanted == null && firstFreeSlot(player, skills.unlockedSlots(player)) < 0) {
             return new int[0];
         }
         List<AetherSkill> pool = skillsOf(category);
@@ -318,6 +342,32 @@ public final class SkillMenu implements Listener {
             }
         }
         return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /**
+     * The one skill a lesson asks a talent of (Robb 2026-12-05, the Shaft Foreman's step: "es werden auch combat
+     * skills bzw alle skills auf den ersten 3 slots markiert. deutlich auf mining hinweisen. und dann ausschließlich
+     * auf die mining skills"): the lesson's Journal call names it as its focus ("MINING"). Null = any talent.
+     */
+    private static AetherSkill.Category wantedCategory(Player player) {
+        de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+        if (quests == null) {
+            return null;
+        }
+        try {
+            de.aetherion.core.api.QuestProgressAccess.JournalCall call = quests.journalCall(player);
+            if (call == null || call.focus() == null || !"SKILLS".equalsIgnoreCase(call.tile())) {
+                return null;
+            }
+            for (AetherSkill.Category category : CATEGORIES) {
+                if (category.name().equalsIgnoreCase(call.focus())) {
+                    return category;
+                }
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older quest service
+        }
+        return null;
     }
 
     private static boolean lessonWantsTalent(Player player) {
@@ -701,7 +751,9 @@ public final class SkillMenu implements Listener {
                 "§7Slot " + (index + 1) + " §8· " + rarity.getChatColor() + skill.displayName(),
                 lore
         );
-        return glint(item);
+        AetherSkill.Category wanted = wantedCategory(player);
+        // while a lesson asks for one skill, nothing else may look marked (Robb 2026-12-05)
+        return wanted == null || wanted == skill.category() ? glint(item) : item;
     }
 
     private ItemStack stripPane(Player player, int index, int unlocked) {

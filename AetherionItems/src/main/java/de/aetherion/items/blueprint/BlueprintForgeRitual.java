@@ -1,5 +1,7 @@
 package de.aetherion.items.blueprint;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudFocus;
 import de.aetherion.items.AetherionItems;
@@ -320,7 +322,7 @@ public final class BlueprintForgeRitual implements Listener {
         if (de.aetherion.items.mining.MineIsleHook.forgeSay(player, line)) {
             return;
         }
-        player.sendMessage("§6Brann §8» §f" + line);
+        Spoken.line(player, "§6Brann §8» §f" + line);
     }
 
     private void savePending(UUID id, ItemStack item) {

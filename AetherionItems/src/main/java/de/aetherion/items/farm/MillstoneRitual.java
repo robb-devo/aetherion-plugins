@@ -1,5 +1,7 @@
 package de.aetherion.items.farm;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudFocus;
 import de.aetherion.items.AetherionItems;
@@ -197,7 +199,7 @@ public final class MillstoneRitual {
                     .getMethod("say", Player.class, String.class, String.class, String.class)
                     .invoke(null, player, "root_cellar", "Root Cellar", line);
         } catch (Throwable ignored) {
-            player.sendMessage("§aRoot Cellar §8⟫ §f" + line);
+            Spoken.line(player, "§aRoot Cellar §8⟫ §f" + line);
         }
     }
 

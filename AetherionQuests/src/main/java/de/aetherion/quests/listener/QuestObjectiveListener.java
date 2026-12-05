@@ -1,5 +1,7 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.Spoken;
+
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
@@ -120,7 +122,7 @@ public class QuestObjectiveListener implements Listener {
                 if (!player.isOnline()) {
                     return;
                 }
-                player.sendMessage("§6Lark §8» §fNice throw. Come talk to me — equip lesson is next.");
+                Spoken.line(player, "§6Lark §8» §fNice throw. Come talk to me — equip lesson is next.");
                 ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                         "→ Lark · equip lesson",
                         net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE

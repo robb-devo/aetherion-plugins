@@ -177,6 +177,7 @@ public class CraftingListener implements Listener {
                 boolean first = recipeUnlocks.markCrafted(player, matched.getId());
                 recipeUnlocks.noteObtained(player, result);
                 if (first) {
+                    de.aetherion.items.recipe.FirstCraft.reward(player, result);
                     showNextTier(player);
                 }
             }
@@ -224,6 +225,7 @@ public class CraftingListener implements Listener {
             boolean first = recipeUnlocks.markCrafted(player, recipe.getId());
             recipeUnlocks.noteObtained(player, result);
             if (first) {
+                de.aetherion.items.recipe.FirstCraft.reward(player, result);
                 showNextTier(player);
             }
         }

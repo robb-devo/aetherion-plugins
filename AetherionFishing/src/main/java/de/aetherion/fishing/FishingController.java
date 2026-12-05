@@ -1,5 +1,7 @@
 package de.aetherion.fishing;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 
 import net.kyori.adventure.text.Component;
@@ -437,14 +439,14 @@ public final class FishingController implements Listener {
             }
         }
         if (cue == null) {
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     Component.text("Bite!", NamedTextColor.AQUA),
                     LEGACY.deserialize("§7Reel on green §8· §6gold is perfect"),
                     BITE_TIMES
             ));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.4f, 1.6f);
         } else {
-            player.showTitle(Title.title(LEGACY.deserialize(cue.title()), LEGACY.deserialize(cue.subtitle()), BITE_TIMES));
+            HudStage.title(player, Title.title(LEGACY.deserialize(cue.title()), LEGACY.deserialize(cue.subtitle()), BITE_TIMES));
             if (cue.sound() != null) {
                 player.playSound(player.getLocation(), cue.sound(), 0.6f, cue.pitch());
             }

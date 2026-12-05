@@ -1,5 +1,7 @@
 package de.aetherion.quests.manager;
 
+import de.aetherion.core.api.Spoken;
+
 
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.item.CustomItem;
@@ -1556,7 +1558,7 @@ public class QuestManager {
                     sendReward(player, amount + " " + name);
                 }
             } else {
-                player.sendMessage("§6Lark §8» §7" + amount + " common spheres. Don't eat them.");
+                Spoken.line(player, "§6Lark §8» §7" + amount + " common spheres. Don't eat them.");
             }
         } catch (ReflectiveOperationException exception) {
             Bukkit.getLogger().warning("[AetherionQuests] Could not give catch spheres.");

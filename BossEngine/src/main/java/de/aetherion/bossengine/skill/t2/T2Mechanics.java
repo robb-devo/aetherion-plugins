@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.skill.t2;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.bossengine.combat.BossHits;
@@ -623,7 +625,7 @@ public final class T2Mechanics {
         }
         for (Player player : nearby(boss, Math.max(16, radius + 8))) {
             if (title != null && !title.isBlank()) {
-                player.showTitle(net.kyori.adventure.title.Title.title(
+                HudStage.title(player, net.kyori.adventure.title.Title.title(
                         de.aetherion.bossengine.util.TextUtil.component(title),
                         de.aetherion.bossengine.util.TextUtil.component(subtitle == null ? "" : subtitle),
                         net.kyori.adventure.title.Title.Times.times(

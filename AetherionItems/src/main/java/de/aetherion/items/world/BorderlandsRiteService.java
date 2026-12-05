@@ -1,5 +1,7 @@
 package de.aetherion.items.world;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.AetherEntities;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
@@ -433,7 +435,7 @@ public final class BorderlandsRiteService implements Listener {
             at.getWorld().dropItemNaturally(at, vial);
         }
         if (crypt) {
-            killer.sendMessage("§5Crypt §8» §fA stronger spirit vial — §6" + pick.display() + "§f.");
+            Spoken.line(killer, "§5Crypt §8» §fA stronger spirit vial — §6" + pick.display() + "§f.");
             killer.playSound(killer.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, 0.75f, 0.55f);
             de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 22, Math.max(0.4, 0.4), null);
             // Soft hint toward the Colosseum Proctor.
@@ -448,7 +450,7 @@ public final class BorderlandsRiteService implements Listener {
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
             ));
         } else {
-            killer.sendMessage("§cBorderlands §8» §fA spirit vial coagulates — §c" + pick.display() + "§f.");
+            Spoken.line(killer, "§cBorderlands §8» §fA spirit vial coagulates — §c" + pick.display() + "§f.");
             killer.playSound(killer.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, 0.7f, 0.7f);
             de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1, 0), Particle.SOUL, 18, Math.max(0.4, 0.4), null);
         }
@@ -558,7 +560,7 @@ public final class BorderlandsRiteService implements Listener {
         player.playSound(player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 0.7f, 0.6f);
         QuestProgressHook.noteUsed(player, "BORDERLANDS_RITE");
 
-        player.sendMessage("§cRite §8» §fCalling §c" + boss.display() + "§f… stand ready.");
+        Spoken.line(player, "§cRite §8» §fCalling §c" + boss.display() + "§f… stand ready.");
         ActionBarLane.show(player, Component.text(t(player,
                 "Yellow ! parry, red !! roll.",
                 "Gelbes ! parieren, rotes !! ausweichen."), NamedTextColor.YELLOW));
@@ -666,7 +668,7 @@ public final class BorderlandsRiteService implements Listener {
         }
         if (ok) {
             // the boss's own arrival takes it from here
-            player.sendMessage("§cRite §8» §f§c" + boss.display() + " §frises. It can walk. Make it stop.");
+            Spoken.line(player, "§cRite §8» §f§c" + boss.display() + " §frises. It can walk. Make it stop.");
             // Next tick: latch onto the spawned boss entity and hold the clear bubble.
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 UUID raised = openBossBubble(at);

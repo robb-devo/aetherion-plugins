@@ -664,8 +664,15 @@ public class AetherionManagerListener implements Listener {
         }
     }
 
+    /**
+     * Puts the Journal back on its slot after a cancelled click. Only a Journal on the cursor is cleared: until
+     * 2026-12-05 this wiped whatever the cursor held, so an item dragged onto the Journal's slot was deleted
+     * (Vlad lost a blueprint that way). The click is cancelled, so the dragged item simply stays on the cursor.
+     */
     private void restore(Player player) {
-        player.setItemOnCursor(null);
+        if (isManagerItem(player.getItemOnCursor())) {
+            player.setItemOnCursor(null);
+        }
         giveManager(player);
         player.updateInventory();
     }

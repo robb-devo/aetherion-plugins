@@ -1,5 +1,9 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
@@ -944,10 +948,7 @@ public class NpcListener implements Listener {
             // Ambient bubble, not a paged line: the next click opens the shop again instead of paging.
             talk.bark(npc.getId(), npc.getName(), filled, java.util.List.of(player), 50);
         } else {
-            LivingNpcProfile profile = LivingNpcProfile.of(npc.getId());
-            if (profile != null) {
-                player.sendMessage(profile.formatChatLine(npc.getName(), filled));
-            }
+            de.aetherion.core.api.Spoken.line(player, npc.getName(), filled);
         }
         de.aetherion.quests.npc.NpcPresence.cue(player, npc.getId());
         openItemsGui(player, getter, open);
@@ -1341,11 +1342,11 @@ public class NpcListener implements Listener {
     /** Shift done after orientation: the mining road goes on to the Surveyor's first blueprint, then the pad. */
     /** First shift after orientation: the pay is iron, and the Craftsman turns it into a pick that mines iron. */
     private void briefIronPay(Player player, QuestNPC npc) {
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_pay",
-                "Good shift. In the Recipe Book coal turns your pick into a Mining Pickaxe, the bars make it a Mining Pickaxe 2."));
-        // 2026-12-03 (Robb): the Foreman is the start of Mining now, after the horse; what comes next is the kit
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.kit_next",
-                "Then copper armour and a booster in it. Kitted like that, the ore trolls come out for you."));
+        // 2026-12-05 (Robb): armour first, then the loadouts, then the better pick and its booster
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.pay_armour",
+                "Good shift. Keep the bars. First the copper back there: Mining Armour and a Survey Token, both in the Recipe Book."));
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.pay_then",
+                "Then the bars make your Mining Pickaxe 2, and a booster goes into it. Kitted like that, the ore trolls come out for you."));
         // the thread's own arrow takes over (the horse first if it is still open, then the Mining Pickaxe 2)
         de.aetherion.quests.ui.QuestHint.clearPending(player);
     }
@@ -1565,7 +1566,7 @@ public class NpcListener implements Listener {
             }
             npcSay(player, npc,
                     de.aetherion.quests.lang.LangPack.say(player, "fields.done_ledger", "§aFields done. §f§dMiss Ledger§f stamps the tutorial shut. Questions go to her."));
-            player.showTitle(net.kyori.adventure.title.Title.title(
+            HudStage.title(player, net.kyori.adventure.title.Title.title(
                     net.kyori.adventure.text.Component.text(
                             de.aetherion.quests.lang.LangPack.ui(player, "fields_to_ledger_title", "ORIENTATION"),
                             net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
@@ -2352,7 +2353,8 @@ public class NpcListener implements Listener {
             deliveredAny = true;
 
 
-            player.sendMessage(
+            // over the hotbar, not in the chat
+            ActionBarLane.show(player,
                     "§aDelivered §f"
                             + amountToDeliver
                             + "x "
@@ -2611,42 +2613,50 @@ public class NpcListener implements Listener {
      * =========================================================
      */
 
+    /**
+     * Where a running quest stands, asked of its NPC. 2026-12-05 (Robb: "wenn man foremans quest angenommen hat,
+     * und mit ihm spricht, sagt er den stand der quest im chat"): it was a block of chat lines. Now it is a small
+     * card (the quest, one row per objective), and without cards one line over the hotbar. Never the chat.
+     */
     private void showQuestProgress(
             Player player,
             Quest quest
     ) {
 
-
-        player.sendMessage(
-                "§6"
-                        + quest.getTitle()
-                        + ":"
-        );
-
+        String title = de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle());
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        StringBuilder bar = new StringBuilder();
 
         for (Objective objective :
                 quest.getObjectives()) {
 
-
             int progress =
-                    questManager.getProgress(
-                            player,
-                            quest.getId(),
-                            objective.getTarget()
+                    Math.min(
+                            objective.getAmount(),
+                            questManager.getProgress(
+                                    player,
+                                    quest.getId(),
+                                    objective.getTarget()
+                            )
                     );
+            boolean done = progress >= objective.getAmount();
+            String name = objective.getDisplayName() != null && !objective.getDisplayName().isBlank()
+                    ? objective.getDisplayName()
+                    : formatObjectiveName(objective.getTarget());
 
+            rows.add((done ? "§a✔ §7" : "§7") + name + " §f" + progress + "§8/§f" + objective.getAmount());
+            if (bar.length() > 0) {
+                bar.append(" §8· ");
+            }
+            bar.append("§7").append(name).append(" §f").append(progress).append("§8/§f").append(objective.getAmount());
 
-            player.sendMessage(
-                    "§7"
-                            + formatObjectiveName(
-                            objective.getTarget()
-                    )
-                            + ": §f"
-                            + progress
-                            + "§7/§f"
-                            + objective.getAmount()
-            );
+        }
 
+        if (rows.size() > 4) {
+            rows = new java.util.ArrayList<>(rows.subList(0, 4));
+        }
+        if (!de.aetherion.quests.api.Cards.note(player, "➤", title, rows, null)) {
+            ActionBarLane.show(player, "§6" + title + " §8· " + bar, 100);
         }
 
     }

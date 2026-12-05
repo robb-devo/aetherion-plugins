@@ -1,5 +1,7 @@
 package de.aetherion.items.economy;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -228,7 +230,7 @@ public final class LiquidatorService implements Listener {
             return;
         }
         crystals.add(player, amount);
-        player.sendMessage("§bLiquidator §8» §7Bought §b" + amount + " crystal" + (amount == 1L ? "" : "s")
+        Spoken.line(player, "§bLiquidator §8» §7Bought §b" + amount + " crystal" + (amount == 1L ? "" : "s")
                 + " §8· §c-" + format(cost) + " coins");
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.35f);
     }
@@ -241,7 +243,7 @@ public final class LiquidatorService implements Listener {
         }
         long payout = Math.multiplyExact(SELL_COINS, amount);
         coins.add(player, payout);
-        player.sendMessage("§bLiquidator §8» §7Cashed §b" + amount + " crystal" + (amount == 1L ? "" : "s")
+        Spoken.line(player, "§bLiquidator §8» §7Cashed §b" + amount + " crystal" + (amount == 1L ? "" : "s")
                 + " §8· §a+" + format(payout) + " coins");
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.1f);
     }
@@ -277,7 +279,7 @@ public final class LiquidatorService implements Listener {
             inventory.setItem(slot, null);
         }
         crystals.add(player, gained);
-        player.sendMessage("§bLiquidator §8» §7Liquidated §f" + stacks + " §7stack"
+        Spoken.line(player, "§bLiquidator §8» §7Liquidated §f" + stacks + " §7stack"
                 + (stacks == 1 ? "" : "s") + " §8· §b+" + gained + " crystal" + (gained == 1L ? "" : "s")
                 + " §8(§7" + format(totalValue) + " value§8)");
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, 0.85f, 1.4f);

@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
@@ -113,7 +115,7 @@ public final class AssayLedger {
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.4f);
         int rankAfter = rank(player);
         if (rankAfter > rankBefore) {
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     MineText.legacy("§dCollector Rank " + MineText.roman(Math.min(10, rankAfter))),
                     MineText.legacy("§7+" + (int) Math.round((crystalMultiplier(player) - 1.0d) * 100) + "% Crystal Finds §8· §7+"
                             + (int) collectorFortune(player) + " ore Fortune"),
@@ -223,7 +225,7 @@ public final class AssayLedger {
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 1.2f);
         if (grade != Grade.HEARTSTONE && rowComplete(player, ore) && profile.cabinetRewards.add("row:" + ore.id())) {
             isle.profiles().markDirty();
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     MineText.legacy(ore.color() + ore.display() + " Row Complete"),
                     MineText.legacy("§a+" + (int) ROW_FORTUNE + " " + ore.display() + " Fortune §8· §7permanent"),
                     Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))

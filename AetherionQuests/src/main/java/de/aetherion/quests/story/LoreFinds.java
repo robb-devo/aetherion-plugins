@@ -1,5 +1,7 @@
 package de.aetherion.quests.story;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.items.lore.StoryLore;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
@@ -40,7 +42,7 @@ public final class LoreFinds {
     public static ItemStack announce(Player player, StoryLore lore) {
         ItemStack stack = lore.create();
         StoryState.unlockPage(player, lore.findId());
-        player.sendMessage(LangPack.msg(player, "story.find", "§6✦ Story find §8» §f{0} §8· §7Chronicle page added.")
+        Spoken.line(player, LangPack.msg(player, "story.find", "§6✦ Story find §8» §f{0} §8· §7Chronicle page added.")
                 .replace("{0}", lore.displayName()));
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 0.9f);
         return stack;

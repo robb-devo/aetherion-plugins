@@ -72,7 +72,7 @@ public final class RootCellarListener implements Listener {
                 player.sendMessage("§cCraft failed.");
                 return;
             }
-            player.sendMessage("§a✦ §fCrafted " + offer.title() + "§a.");
+            de.aetherion.core.api.ActionBarLane.show(player, "§a✦ §fCrafted " + offer.title() + "§a.", 50);
             player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.45f, 1.35f);
             RootCellarCraftGUI.open(player, gui.category());
         }
@@ -106,7 +106,7 @@ public final class RootCellarListener implements Listener {
             player.sendMessage("§cCraft failed.");
             return;
         }
-        player.sendMessage("§a✦ §fCrafted " + offer.title() + "§a.");
+        de.aetherion.core.api.ActionBarLane.show(player, "§a✦ §fCrafted " + offer.title() + "§a.", 50);
         player.playSound(player.getLocation(), Sound.BLOCK_GRINDSTONE_USE, 0.7f, 1.2f);
         RootCellarCraftGUI.open(player, RootCellarCrafts.Category.CELLAR);
     }

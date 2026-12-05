@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
@@ -221,7 +223,7 @@ public final class MineCompass {
             int found = countKnown(profile);
             int total = isle.districts().size();
             if (district.major()) {
-                player.showTitle(Title.title(
+                HudStage.title(player, Title.title(
                         MineText.legacy(district.colored()),
                         MineText.legacy("§7Discovered §8· §f" + found + "§7/§f" + total
                                 + (district.blurb().isBlank() ? "" : " §8· §7" + district.blurb())),

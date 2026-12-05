@@ -1,5 +1,7 @@
 package de.aetherion.quests.tutorial;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.bridge.QuestProgressBridge;
 import de.aetherion.quests.lang.LangPack;
@@ -78,6 +80,10 @@ public final class OrientationWatch implements Listener {
         try {
             if (event.getInventory().getHolder(false) instanceof de.aetherion.items.codex.CodexView) {
                 QuestProgressBridge.noteUsed(player, CODEX);
+            }
+            if (event.getInventory().getHolder(false) instanceof de.aetherion.items.storage.LoadoutHolder) {
+                // the Mining strand's loadout step (after the armour): the page was opened
+                de.aetherion.quests.listener.Strands.loadoutsOpened(player);
             }
         } catch (NoClassDefFoundError ignored) {
         }
@@ -181,7 +187,7 @@ public final class OrientationWatch implements Listener {
         String subtitle = act == 2
                 ? LangPack.ui(player, "act2_subtitle", "your first talent · your Codex · boosters")
                 : LangPack.ui(player, "act3_subtitle", "the drill · the stamp · the roads");
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 // not bold: a title is drawn four times as large and "ACT II · THE CAPITAL" would run off a small screen
                 Component.text(title, act == 2 ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.RED),
                 Component.text(subtitle, NamedTextColor.GRAY),

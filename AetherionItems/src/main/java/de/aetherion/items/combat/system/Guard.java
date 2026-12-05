@@ -211,7 +211,7 @@ final class Guard {
     private void catchHit(EntityDamageEvent event, Player player, CombatState state, Entity damager, Entity source,
                           boolean raw, long tick) {
         CombatConfig cfg = system.config();
-        boolean perfect = state.perfectParry(tick);
+        boolean perfect = state.perfectParry(tick) || system.dummies().lessonJab();
         boolean boss = system.bossTier(source) || system.bossTier(damager);
         boolean first = !state.parryCaught;
         system.markCombat(player, tick);

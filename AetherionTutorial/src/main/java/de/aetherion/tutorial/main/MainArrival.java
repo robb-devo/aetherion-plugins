@@ -1,5 +1,9 @@
 package de.aetherion.tutorial.main;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.AetherionCore;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.CharacterTransport;
@@ -176,11 +180,11 @@ public final class MainArrival implements Listener {
                 } else if (player.isOp() || player.hasPermission(de.aetherion.tutorial.TutorialPlugin.ADMIN)) {
                     // 2026-12-03 (Robb, wiped, testing Lullveins: "wenn ICH einen command eingebe, dann soll der mich
                     // machen lassen"): staff are never sent back to the island; their lesson waits until they go
-                    player.sendMessage(Txt.t(player, "§8✦ §7Your Morningbell is unfinished, but staff are never sent back. §f/morningbell done §7files it.",
+                    Spoken.line(player, Txt.t(player, "§8✦ §7Your Morningbell is unfinished, but staff are never sent back. §f/morningbell done §7files it.",
                             "§8✦ §7Dein Morningbell ist offen, aber Staff wird nie zurückgeschickt. §f/morningbell done §7trägt es als erledigt ein."));
                 } else if (!givenUp(id)) {
                     // every time, as long as the island takes them: only a crossing that did not happen counts
-                    player.sendMessage(Txt.t(player, "§e✦ §7Your first morning on §fMorningbell §7is not over yet. Taking you back to the island…",
+                    Spoken.line(player, Txt.t(player, "§e✦ §7Your first morning on §fMorningbell §7is not over yet. Taking you back to the island…",
                             "§e✦ §7Dein erster Morgen auf §fMorningbell §7ist noch nicht vorbei. Es geht zurück auf die Insel…"));
                     plugin.toIsle(player, "");
                     // still here a while later: the island is closed. They may look around; the lobby takes
@@ -190,7 +194,7 @@ public final class MainArrival implements Listener {
                             long now = System.currentTimeMillis();
                             missed.compute(id, (k, old) -> old == null || now - old[1] > 600_000L
                                     ? new long[] {1L, now} : new long[] {old[0] + 1L, now});
-                            player.sendMessage(Txt.t(player, "§e✦ §7The island is closed for the moment. Look around here if you like: §fPlay §7in the lobby takes you back to finish your first morning once it is open again.",
+                            Spoken.line(player, Txt.t(player, "§e✦ §7The island is closed for the moment. Look around here if you like: §fPlay §7in the lobby takes you back to finish your first morning once it is open again.",
                                     "§e✦ §7Die Insel ist gerade geschlossen. Schau dich hier ruhig um: §fSpielen §7in der Lobby bringt dich zurück zu deinem ersten Morgen, sobald sie wieder offen ist."));
                             plugin.store().forget(id);
                         }
@@ -284,11 +288,11 @@ public final class MainArrival implements Listener {
             // Quests is not here: the title below says it
         }
         if (!shown) {
-            player.showTitle(Title.title(Component.text("LULLVANE", NamedTextColor.GOLD, TextDecoration.BOLD),
+            HudStage.title(player, Title.title(Component.text("LULLVANE", NamedTextColor.GOLD, TextDecoration.BOLD),
                     Txt.legacy(Txt.t(player, "§7the mainland", "§7das Festland")),
                     Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(2600), Duration.ofMillis(700))));
-            player.sendMessage(summary);
-            player.sendMessage("§7" + next);
+            Spoken.line(player, summary);
+            Spoken.line(player, "§7" + next);
         }
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.6f, 1.1f);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.35f, 1.2f);
@@ -328,11 +332,11 @@ public final class MainArrival implements Listener {
         }
         plugin.store().forget(id);
         if (!plugin.toIsle(player, Txt.t(player, "§e✦ §7The ferry to §fMorningbell§7…", "§e✦ §7Die Fähre nach §fMorningbell§7…"))) {
-            player.sendMessage(Txt.t(player, "§7The ferry to Morningbell is not sailing right now. Try again later.",
+            Spoken.line(player, Txt.t(player, "§7The ferry to Morningbell is not sailing right now. Try again later.",
                     "§7Die Fähre nach Morningbell fährt gerade nicht. Versuch es später noch mal."));
             return;
         }
-        player.sendMessage(Txt.t(player, "§8The lessons once more, with empty pockets: §7/tutorial replay",
+        Spoken.line(player, Txt.t(player, "§8The lessons once more, with empty pockets: §7/tutorial replay",
                 "§8Die Lektionen noch einmal, mit leeren Taschen: §7/tutorial replay"));
     }
 
@@ -362,7 +366,7 @@ public final class MainArrival implements Listener {
         entry.seconds = 0L;
         entry.flags.clear();
         plugin.store().save(id, entry);
-        player.sendMessage(Txt.t(player, "§e✦ §7The lessons of §fMorningbell§7, once more. Your character stays here, untouched: on the island you start with empty pockets.",
+        Spoken.line(player, Txt.t(player, "§e✦ §7The lessons of §fMorningbell§7, once more. Your character stays here, untouched: on the island you start with empty pockets.",
                 "§e✦ §7Die Lektionen von §fMorningbell§7, noch einmal. Dein Charakter bleibt unangetastet hier: Auf der Insel startest du mit leeren Taschen."));
         if (!connect(player, plugin.isleServer())) {
             revoke(player, id);
@@ -382,7 +386,7 @@ public final class MainArrival implements Listener {
             entry.state = TutorialStore.State.DONE;
             entry.guest = false;
             plugin.store().save(id, entry);
-            player.sendMessage(Txt.t(player, "§7The ferry to Morningbell is not sailing right now. Try again later.",
+            Spoken.line(player, Txt.t(player, "§7The ferry to Morningbell is not sailing right now. Try again later.",
                     "§7Die Fähre nach Morningbell fährt gerade nicht. Versuch es später noch mal."));
         }
         plugin.store().forget(id);

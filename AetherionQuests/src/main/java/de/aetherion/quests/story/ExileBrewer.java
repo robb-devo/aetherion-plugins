@@ -1,5 +1,7 @@
 package de.aetherion.quests.story;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.exile.ExileVials;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.CoinService;
@@ -221,7 +223,7 @@ public final class ExileBrewer {
             boolean de = LangPack.german(player);
             give(player, ExileVials.createEcho(vial, 1, de));
             String name = vial.color() + (de ? vial.nameDe() : vial.nameEn());
-            player.sendMessage(LangPack.ui(player, "exile_loop.echo", "§8Exile §8» §7An Echo of")
+            Spoken.line(player, LangPack.ui(player, "exile_loop.echo", "§8Exile §8» §7An Echo of")
                     + " " + name + " §7" + LangPack.ui(player, "exile_loop.echo_tail",
                     "stays with you. Four different ones: the Keeper of The Last Bell brews the Great Doors' vial."));
             player.playSound(player.getLocation(), Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.35f, 1.6f);

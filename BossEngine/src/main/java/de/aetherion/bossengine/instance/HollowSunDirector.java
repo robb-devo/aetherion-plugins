@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.BossTells;
@@ -2675,7 +2677,7 @@ final class HollowSunDirector {
                 out = new Vector(0.01, 0, 0);
             }
             player.setVelocity(out.normalize().multiply(0.9).setY(0.5));
-            player.showTitle(de.aetherion.bossengine.util.BossTitlesDe.title(player, "&f&lNOVA", "&7Crack the core faster next time.", titleTimes()));
+            HudStage.title(player, de.aetherion.bossengine.util.BossTitlesDe.title(player, "&f&lNOVA", "&7Crack the core faster next time.", titleTimes()));
         }
         coreBoost = -0.3;
     }
@@ -3150,7 +3152,7 @@ final class HollowSunDirector {
             if (r <= impactR && Math.abs(pl.getY() - floorY) < 6.0) {
                 BossHits.crush(player, entity, 90);
                 player.setVelocity(out.normalize().multiply(0.9).setY(1.05));
-                player.showTitle(de.aetherion.bossengine.util.BossTitlesDe.title(player, "&4CRUSHED", "&7Starfall: leave the red disc.", titleTimes()));
+                HudStage.title(player, de.aetherion.bossengine.util.BossTitlesDe.title(player, "&4CRUSHED", "&7Starfall: leave the red disc.", titleTimes()));
             } else {
                 player.setVelocity(player.getVelocity().add(new Vector(0, 0.28, 0)));
             }
@@ -4870,7 +4872,7 @@ final class HollowSunDirector {
         for (Player player : origin.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(origin) <= 56 * 56) {
                 // German clients read the German line (BossTitlesDe).
-                player.showTitle(de.aetherion.bossengine.util.BossTitlesDe.title(player, main, sub, times));
+                HudStage.title(player, de.aetherion.bossengine.util.BossTitlesDe.title(player, main, sub, times));
             }
         }
     }

@@ -151,7 +151,7 @@ public final class FerryArrival implements Listener {
             return null;
         }
         Location boat = new Location(world, cfg("lane-x", 310.0), cfg("sea-y", 60.0), cfg("from-z", -516.0));
-        return lens(world, followPos(boat), boat);
+        return lens(world, rig(boat), boat);
     }
 
     /** True while {@code player}'s arrival film runs (it owns where the player is). */
@@ -222,6 +222,11 @@ public final class FerryArrival implements Listener {
     /** The first shot's lens: far enough off the cog's starboard quarter that the whole ship is in the picture. */
     private static Vector followPos(Location boat) {
         return new Vector(boat.getX() + 13.0, boat.getY() + 11.0, boat.getZ() - 27.0);
+    }
+
+    /** The boat shot's one place relative to the ship: half way between the old near and far lens. */
+    private static Vector rig(Location boat) {
+        return lerp(followPos(boat), highPos(boat), 0.5);
     }
 
     private static Vector followLook(Location boat) {
@@ -444,7 +449,9 @@ public final class FerryArrival implements Listener {
             if (film < 0) {
                 // inside the mist until the lens is on the client and the bay with it (2026-11-30: before, only the
                 // lens's own chunk was waited for, and the harbour streamed in while the ship already sailed)
-                if (!cam.attached() && t < 40) {
+                // 2026-12-05: 40 ticks of patience were too few for a client fresh from the crossing; a film that
+                // opens on a client that is not on the lens is the hopping camera Robb saw
+                if (!cam.attached() && t < 200) {
                     return;
                 }
                 if (!arrived() && t < cfgInt("arrival-wait-ticks", 400)) {
@@ -504,27 +511,21 @@ public final class FerryArrival implements Listener {
                 player.playSound(harbour, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 4.0f, 0.82f);
                 player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.4f, 0.82f);
             }
-            // the white takes the harbour in three breaths, then the camera is over the capital
-            if (f == boatTicks - 24) {
-                cam.addWhite(1, 110);
-            }
-            if (f == boatTicks - 14) {
-                cam.addWhite(1, 170);
-            }
-            if (f == boatTicks - 6) {
-                cam.addWhite(2, 235);
+            // the white takes the harbour in one soft fade, then the camera is over the capital
+            if (f == boatTicks - 30) {
+                cam.fadeWhite(26);
             }
         }
 
         /**
-         * The camera with the ship: off her starboard quarter, then in one unbroken move higher and further astern,
-         * for the bay and the town ahead. It never turns ({@link FerryArrival#heading}): only its place changes, and
-         * that travels finely enough for one smooth line.
+         * The camera with the ship: one fixed place off her starboard quarter, high enough for the bay ahead, from
+         * the first frame to the white. 2026-12-05 (Robb, fourth time: "nicht einfach nur smooth dem schiff
+         * folgend"): the lens used to climb and fall astern during the shot; now it rides with her like a second
+         * mast, she stands still in the picture and only the bay moves. It never turns either
+         * ({@link FerryArrival#heading}).
          */
         Location camera(double f) {
-            Location boat = ship(f);
-            double a = smooth(f, boatTicks * 0.10, boatTicks * 1.0);   // beside her -> high astern, the whole shot long
-            Location at = lerp(followPos(boat), highPos(boat), a).toLocation(world);
+            Location at = rig(ship(f)).toLocation(world);
             at.setYaw(yaw);
             at.setPitch(pitch);
             return at;
@@ -537,6 +538,8 @@ public final class FerryArrival implements Listener {
          */
         void toCapital() {
             inCapital = true;
+            // the fade runs on server ticks, the film on the clock: the jump never happens under a thin white
+            cam.addWhite(2, 235);
             for (Display d : parts) {
                 try {
                     d.remove();

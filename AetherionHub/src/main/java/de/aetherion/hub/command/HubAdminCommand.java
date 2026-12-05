@@ -1,5 +1,7 @@
 package de.aetherion.hub.command;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.hub.AetherionHub;
 import de.aetherion.hub.item.HomesteadMarker;
@@ -280,7 +282,7 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
                 german ? "§aSuch das grüne Leuchten — Egon hilft Rookies" : "§aLook for the green glow — Egon kits rookies"
         );
 
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                         .deserialize(title == null ? (german ? "§6§lFINDE EGON" : "§6§lFIND EGON") : title),
                 net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()

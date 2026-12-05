@@ -247,6 +247,10 @@ public class QuestCompass {
                 if (ore != null) {
                     return ore;
                 }
+                if (de.aetherion.quests.listener.MineWay.inMine(player)) {
+                    // in the mine the ore is theirs to find: no arrow at all (Robb 2026-12-05)
+                    return null;
+                }
             }
             Location foreman = npcLocation(QuestNPCRegistry.getNPC("foreman"));
             if (foreman != null) {

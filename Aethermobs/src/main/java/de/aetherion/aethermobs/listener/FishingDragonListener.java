@@ -1,5 +1,7 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.pet.PetDefinition;
@@ -84,7 +86,7 @@ public final class FishingDragonListener implements Listener {
         TextColor color = Rarity.RARE.textColor();
         player.sendMessage("§3✦ §bTide Latch §7reeled an aquatic pet: §f" + name
                 + (deep ? " §8(deep sea)" : ""));
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text(name, color),
                 Component.text(deep ? "Deep-sea catch — yours to claim." : "Aquatic catch — yours to claim.", NamedTextColor.GRAY),
                 Title.Times.times(Duration.ofMillis(60), Duration.ofMillis(2200), Duration.ofMillis(350))
@@ -137,7 +139,7 @@ public final class FishingDragonListener implements Listener {
         TextColor mythic = Rarity.MYTHIC.textColor();
         player.sendMessage("§5✦ §5The line went heavy. A §5Mythic Water Dragon§5.");
         player.sendMessage("§8Only you can catch it — and the catch is guaranteed.");
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text("Mythic Water Dragon", mythic),
                 Component.text("Yours alone. Any sphere works.", NamedTextColor.GRAY),
                 Title.Times.times(Duration.ofMillis(80), Duration.ofMillis(2800), Duration.ofMillis(400))

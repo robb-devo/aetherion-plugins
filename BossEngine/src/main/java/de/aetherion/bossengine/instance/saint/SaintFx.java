@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.instance.saint;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.util.TextUtil;
@@ -287,7 +289,7 @@ final class SaintFx {
                 Duration.ofMillis(fadeOut * 50L));
         for (Player p : audience()) {
             // German clients read the German line (BossTitlesDe).
-            p.showTitle(de.aetherion.bossengine.util.BossTitlesDe.title(p, main, sub, times));
+            HudStage.title(p, de.aetherion.bossengine.util.BossTitlesDe.title(p, main, sub, times));
         }
     }
 

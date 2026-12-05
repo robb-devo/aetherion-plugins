@@ -1,5 +1,7 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.fishing.FishingSkills;
 
 import net.kyori.adventure.title.Title;
@@ -141,7 +143,7 @@ public final class LakeCompass {
             int found = countKnown(profile);
             int total = isle.waters().size();
             if (water.major()) {
-                player.showTitle(Title.title(
+                HudStage.title(player, Title.title(
                         LakeText.legacy(water.colored()),
                         LakeText.legacy("§7Discovered §8· §f" + found + "§7/§f" + total
                                 + (water.blurb().isBlank() ? "" : " §8· §7" + water.blurb())),

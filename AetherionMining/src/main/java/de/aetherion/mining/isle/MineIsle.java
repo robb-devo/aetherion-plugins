@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.StatProvider;
 import de.aetherion.items.model.ItemCapability;
@@ -314,7 +316,7 @@ public final class MineIsle implements Listener, StatProvider {
             profiles.markDirty();
             int xp = 50 * (band.ordinal() + 1);
             MineSkills.bonus(player, xp);
-            player.showTitle(net.kyori.adventure.title.Title.title(
+            HudStage.title(player, net.kyori.adventure.title.Title.title(
                     MineText.legacy(band.colored()),
                     MineText.legacy("§a+" + xp + " Mining XP §8· §e+" + MineText.num(band.fortune()) + " ore Fortune here"),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(200),

@@ -1,5 +1,7 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.logistics.LogisticsService;
 import de.aetherion.guilds.logistics.Res;
@@ -240,7 +242,7 @@ public final class FactoryGoals {
             }
             if (!goal.id().equals("first_chain") && !goal.id().equals("hub") && !titleOwned.test(host, goal.id())) {
                 // (the first chain gets Hollis' own title, the Hub its ritual, the tour's finale its own)
-                player.sendTitle("§b✦ " + goal.title() + " §b✦", next == null ? "§7Every factory goal done."
+                HudStage.title(player, "§b✦ " + goal.title() + " §b✦", next == null ? "§7Every factory goal done."
                         : "§7Next: §f" + next.title(), 8, 60, 16);
             }
             player.sendMessage("§b✦ Goal done: §f" + goal.title() + " §8(§6+" + GuildFormat.compact(goal.reward())

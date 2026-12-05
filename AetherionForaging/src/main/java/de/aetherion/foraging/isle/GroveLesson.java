@@ -1,5 +1,7 @@
 package de.aetherion.foraging.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
@@ -539,7 +541,7 @@ public final class GroveLesson {
     }
 
     private static void chat(Player player, String line) {
-        player.sendMessage("§a" + IsleGuideNpc.DISPLAY + " §8» §f" + line.replace("{player}", player.getName()));
+        Spoken.line(player, "§a" + IsleGuideNpc.DISPLAY + " §8» §f" + line.replace("{player}", player.getName()));
     }
 
     private static boolean hasAxe(Player player) {

@@ -1,5 +1,7 @@
 package de.aetherion.items.casino;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.CoinService;
 import de.aetherion.items.util.GuiItems;
@@ -590,7 +592,7 @@ final class CasinoGames {
                 NamedTextColor.LIGHT_PURPLE,
                 TextDecoration.BOLD
         ));
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text("FREE SPINS", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD),
                 Component.text(books + " books  ·  +" + awarded, NamedTextColor.YELLOW),
                 Title.Times.times(Duration.ofMillis(80), Duration.ofMillis(1600), Duration.ofMillis(280))
@@ -802,7 +804,7 @@ final class CasinoGames {
         } else {
             CasinoService.say(player, hit.loseLine(number));
             ActionBarLane.show(player, Component.text(number + "  ·  HOUSE", NamedTextColor.DARK_GRAY, TextDecoration.BOLD));
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     Component.empty(),
                     Component.text(hit.word + " " + number, hit.title, TextDecoration.BOLD)
                             .append(Component.text("  ·  no win", NamedTextColor.DARK_GRAY)),
@@ -937,7 +939,7 @@ final class CasinoGames {
                         : Component.text(word, headColor, TextDecoration.BOLD);
                 Component sub = Component.text("+" + format(shown) + " coins",
                         last ? NamedTextColor.GOLD : NamedTextColor.YELLOW, TextDecoration.BOLD);
-                player.showTitle(Title.title(head, sub, Title.Times.times(
+                HudStage.title(player, Title.title(head, sub, Title.Times.times(
                         Duration.ZERO,
                         Duration.ofMillis(last ? 1500 : 400),
                         Duration.ofMillis(last ? 350 : 0)

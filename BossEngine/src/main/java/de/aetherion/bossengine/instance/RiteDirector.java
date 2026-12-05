@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.bossengine.api.SpawnCause;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.fx.ShapeFx;
@@ -161,7 +163,7 @@ final class RiteDirector {
         Title.Times times = Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(2400), Duration.ofMillis(900));
         for (Player p : near) {
             String epithet = AetherServices.german(p) ? kind.epithetDe : kind.epithetEn;
-            p.showTitle(Title.title(TextUtil.component(kind.name), TextUtil.component("&7" + epithet), times));
+            HudStage.title(p, Title.title(TextUtil.component(kind.name), TextUtil.component("&7" + epithet), times));
             if (kind == Kind.WARDEN) {
                 p.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.HOSTILE, 1.4f, 0.5f);
                 p.playSound(at, Sound.BLOCK_CHAIN_PLACE, SoundCategory.HOSTILE, 1.2f, 0.5f);

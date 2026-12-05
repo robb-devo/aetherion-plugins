@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -166,7 +168,7 @@ public final class MineHazards implements Listener {
         world.playSound(state.collapseSpot, Sound.BLOCK_GRAVEL_BREAK, SoundCategory.BLOCKS, 1.2f, 0.4f);
         world.playSound(state.collapseSpot, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.BLOCKS, 0.8f, 0.6f);
         MineText.bar(player, "§c§l⚠ CAVE-IN! §7Get out from under the dust!");
-        player.showTitle(net.kyori.adventure.title.Title.title(MineText.legacy("§c⚠"), MineText.legacy("§7The ceiling is coming down"),
+        HudStage.title(player, net.kyori.adventure.title.Title.title(MineText.legacy("§c⚠"), MineText.legacy("§7The ceiling is coming down"),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofMillis(1200),
                         java.time.Duration.ofMillis(300))));
     }

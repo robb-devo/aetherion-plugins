@@ -335,8 +335,12 @@ public final class HudCards implements Listener {
         bigHold = (int) clamp(cfg.getInt("hud-cards.big-hold-ticks", 80), 30, 400);
         toastHold = (int) clamp(cfg.getInt("hud-cards.toast-hold-ticks", 56), 20, 300);
         toastsUnderCompass = cfg.getBoolean("hud-cards.toasts-under-compass", true);
-        bigStay = cfg.getBoolean("hud-cards.big-stay", false);
-        staySneakOnly = bigStay && "sneak".equalsIgnoreCase(cfg.getString("hud-cards.big-stay-close", "both"));
+        // 2026-12-05 (Robb: "mining 10 ist nicht gesaved, wird während des minings sofort weg geklickt"): staying
+        // was a switch that only two live configs had set, so on the mainland a big card still went with the next
+        // swing of the pickaxe. Now it is how big cards are everywhere: they stay until the player sneaks, and a
+        // click never closes one. Both keys can still be set otherwise.
+        bigStay = cfg.getBoolean("hud-cards.big-stay", true);
+        staySneakOnly = bigStay && "sneak".equalsIgnoreCase(cfg.getString("hud-cards.big-stay-close", "sneak"));
         stayRead = (int) clamp(cfg.getInt("hud-cards.big-stay-read-ticks", 40), 6, 200);
         stayCalm = (int) clamp(cfg.getInt("hud-cards.big-stay-calm-ticks", 20), 0, 100);
         plugin.getLogger().info("Screen cards " + (enabled ? "on" : "off")
@@ -1568,6 +1572,11 @@ public final class HudCards implements Listener {
 
     /** The one chat line a big card leaves behind, its hover the whole card. */
     private void summary(Player player, Card c) {
+        // 2026-12-05 (Robb: "ebenfalls spamt der foreman das man ne quest erledigt hat im chat"): a card used to
+        // leave one line in the chat. The card is the message; the chat line only comes back by config.
+        if (!plugin.getConfig().getBoolean("hud-cards.summary-in-chat", false)) {
+            return;
+        }
         if (c.summary() == null || c.summary().isBlank()) {
             return;
         }

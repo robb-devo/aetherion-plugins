@@ -1,5 +1,7 @@
 package de.aetherion.core.network;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.AetherionCore;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.DungeonAccess;
@@ -58,7 +60,7 @@ public final class ExileLink {
             return false;
         }
         if (isExileServer()) {
-            player.sendMessage(de.aetherion.core.exile.Say.t(player, "§8Exile §8» §7You're already on the exile shore.",
+            Spoken.line(player, de.aetherion.core.exile.Say.t(player, "§8Exile §8» §7You're already on the exile shore.",
                     "§8Exil §8» §7Du bist schon am Ufer des Exils."));
             return true;
         }
@@ -106,7 +108,7 @@ public final class ExileLink {
             return false;
         }
         if (link.isMainWorld()) {
-            player.sendMessage(de.aetherion.core.exile.Say.t(player, "§8Exile §8» §7You're already on Lullvane.",
+            Spoken.line(player, de.aetherion.core.exile.Say.t(player, "§8Exile §8» §7You're already on Lullvane.",
                     "§8Exil §8» §7Du bist schon auf Lullvane."));
             return true;
         }

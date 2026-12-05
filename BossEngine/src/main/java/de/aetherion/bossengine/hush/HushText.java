@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.hush;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.BossTitlesDe;
 import de.aetherion.bossengine.util.TextUtil;
@@ -143,7 +145,7 @@ final class HushText {
         for (Player p : to) {
             Component m = TextUtil.component(main == null ? "" : main.of(p));
             Component s = TextUtil.component(sub == null ? "" : sub.of(p));
-            p.showTitle(Title.title(m, s, Title.Times.times(
+            HudStage.title(p, Title.title(m, s, Title.Times.times(
                     Duration.ofMillis(in * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(out * 50L))));
         }
     }

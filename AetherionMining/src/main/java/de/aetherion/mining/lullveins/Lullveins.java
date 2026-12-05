@@ -1,5 +1,7 @@
 package de.aetherion.mining.lullveins;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.AetherionCore;
 import de.aetherion.core.network.NetworkRouter;
 import de.aetherion.core.network.RouteBook;
@@ -616,7 +618,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 lift.arrive(player);
             }
             boolean de = LullText.de(player);
-            player.showTitle(Title.title(LullText.c("§d§lLullveins"),
+            HudStage.title(player, Title.title(LullText.c("§d§lLullveins"),
                     LullText.c(de ? "§7Himmel. Hölle. Das Herz dazwischen." : "§7Heaven. Hell. The Heart between."),
                     Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(3200), Duration.ofMillis(900))));
             player.playSound(to, Sound.BLOCK_BEACON_AMBIENT, SoundCategory.AMBIENT, 1.0f, 0.6f);

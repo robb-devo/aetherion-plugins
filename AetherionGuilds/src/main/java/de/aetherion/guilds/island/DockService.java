@@ -1,5 +1,7 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.guilds.logistics.LogisticsService;
@@ -1107,7 +1109,7 @@ public final class DockService implements Listener, LogisticsService.Export {
                 "§6✦ §e" + Stages.label(stage, german) + " §8· §7" + stripColor(perks.isEmpty() ? "" : perks.get(0)));
         if (!card) {
             // a title is drawn four times as large: the stage's name only, its number below, the perks in the chat
-            player.sendTitle("§6✦ " + Stages.name(stage), "§7" + header, 10, 70, 20);
+            HudStage.title(player, "§6✦ " + Stages.name(stage), "§7" + header, 10, 70, 20);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {

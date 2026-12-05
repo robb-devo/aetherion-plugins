@@ -1,5 +1,7 @@
 package de.aetherion.guilds.structure;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudFocus;
@@ -1112,7 +1114,7 @@ public final class PlacementService {
 
     private void announce(Player player, Session session, boolean fresh) {
         Part part = session.part;
-        player.sendTitle("", "§6⚒ §e" + part.label(), 0, 22, 8);
+        HudStage.title(player, "", "§6⚒ §e" + part.label(), 0, 22, 8);
         if (calm.test(player)) {
             return; // the tour's card and the board beside the hologram say how; no how-to line in chat
         }
@@ -2025,7 +2027,7 @@ public final class PlacementService {
                 // a piece only does something once a second belt leaves it: the tool turns to Belt and its free
                 // sides glow orange, so the next click is the right one
                 refreshTool(player, session);
-                player.sendTitle("", "§6⚒ §eBelt §8· §7from an §6orange side §7of the " + placed.type().display(), 0, 40, 10);
+                HudStage.title(player, "", "§6⚒ §eBelt §8· §7from an §6orange side §7of the " + placed.type().display(), 0, 40, 10);
                 actionBar(player, "§6⚒ §eBelt §8· §fright-click §7an §6orange side §7of your " + placed.type().display()
                         + "§7, then the hut or machine");
                 session.quietUntil = System.currentTimeMillis() + 3500L;

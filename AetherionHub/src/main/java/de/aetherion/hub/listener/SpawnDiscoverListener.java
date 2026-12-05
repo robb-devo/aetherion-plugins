@@ -1,5 +1,7 @@
 package de.aetherion.hub.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.hub.AetherionHub;
 import de.aetherion.hub.model.HubSpawn;
@@ -186,7 +188,7 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
         String quick = de.aetherion.hub.menu.SpawnMenu.command(spawn.id());
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.15f);
         worldNoticed(player);
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 LegacyComponentSerializer.legacySection().deserialize(
                         "§b§lNEW AREA · " + name.toUpperCase(Locale.ROOT)
                 ),

@@ -1,5 +1,7 @@
 package de.aetherion.gnomon.fx;
 
+import de.aetherion.core.api.HudStage;
+
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
@@ -156,7 +158,7 @@ public final class Fx {
         if (p == null || !p.isOnline()) {
             return;
         }
-        p.showTitle(Title.title(Component.empty(), LEGACY.deserialize(legacy),
+        HudStage.title(p, Title.title(Component.empty(), LEGACY.deserialize(legacy),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(stayTicks * 50L), Duration.ofMillis(500))));
     }
 
@@ -164,7 +166,7 @@ public final class Fx {
         if (p == null || !p.isOnline()) {
             return;
         }
-        p.showTitle(Title.title(LEGACY.deserialize(title), LEGACY.deserialize(subtitle),
+        HudStage.title(p, Title.title(LEGACY.deserialize(title), LEGACY.deserialize(subtitle),
                 Title.Times.times(Duration.ofMillis(fadeIn * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(fadeOut * 50L))));
     }
 

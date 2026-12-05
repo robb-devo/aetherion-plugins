@@ -95,6 +95,9 @@ public final class NpcProps {
             if (spot == null && !warned) {
                 warned = true;
                 plugin.getLogger().info("Surveyor's table: no free spot in front of or beside him at " + key + ".");
+            } else if (spot != null) {
+                plugin.getLogger().info("[Proof] Surveyor's table stands at " + spot.getBlockX() + " " + spot.getBlockY()
+                        + " " + spot.getBlockZ() + " (he stands at " + key + ").");
             }
         }
         if (spot == null || (table != null && table.isValid())) {
@@ -129,7 +132,12 @@ public final class NpcProps {
         });
     }
 
-    /** The table's spot for an NPC standing at {@code home}: in front, else at his right, else at his left. */
+    /**
+     * The table's spot for an NPC standing at {@code home}: in front, else at his right, else at his left, a little
+     * nearer or further, a step up or down. First with room for the whole table, then (live 2026-12-05: "no free
+     * spot" in his niche of the Shabby Mine, so there was no table at all) with room for its middle alone: a table
+     * whose end touches the rock is better than none.
+     */
     private static Location place(Location home) {
         double rad = Math.toRadians(home.getYaw());
         double fx = -Math.sin(rad);
@@ -137,23 +145,39 @@ public final class NpcProps {
         // his right hand
         double rx = -Math.cos(rad);
         double rz = -Math.sin(rad);
-        double[][] tries = {{1.15, 0.0}, {0.25, 1.45}, {0.25, -1.45}};
-        for (double[] t : tries) {
-            double x = home.getX() + fx * t[0] + rx * t[1];
-            double z = home.getZ() + fz * t[0] + rz * t[1];
-            if (free(home.getWorld(), x, home.getBlockY(), z, rx, rz)) {
-                return new Location(home.getWorld(), x, home.getBlockY(), z, home.getYaw(), 0f);
+        double[][] tries = {{1.15, 0.0}, {1.6, 0.0}, {0.9, 0.0}, {0.25, 1.45}, {0.25, -1.45}, {0.0, 1.2}, {0.0, -1.2},
+                {1.0, 1.0}, {1.0, -1.0}, {2.0, 0.0}};
+        for (boolean whole : new boolean[] {true, false}) {
+            for (int dy : new int[] {0, -1, 1}) {
+                for (double[] t : tries) {
+                    double x = home.getX() + fx * t[0] + rx * t[1];
+                    double z = home.getZ() + fz * t[0] + rz * t[1];
+                    int y = home.getBlockY() + dy;
+                    if (free(home.getWorld(), x, y, z, rx, rz, whole)) {
+                        return new Location(home.getWorld(), x, y, z, home.getYaw(), 0f);
+                    }
+                }
             }
         }
         return null;
     }
 
-    /** Room for the table: its middle and both ends (it runs along {@code (rx, rz)}) on solid ground, two high. */
-    private static boolean free(World world, double x, int y, double z, double rx, double rz) {
-        for (double along : new double[] {-0.7, 0.0, 0.7}) {
-            Block feet = world.getBlockAt((int) Math.floor(x + rx * along), y, (int) Math.floor(z + rz * along));
-            if (!feet.getChunk().isLoaded() || !open(feet) || !open(feet.getRelative(0, 1, 0))
-                    || !feet.getRelative(0, -1, 0).getType().isSolid()) {
+    /**
+     * Room for the table: its middle on solid ground, two high; with {@code whole} also both ends (it runs along
+     * {@code (rx, rz)}) free at table height.
+     */
+    private static boolean free(World world, double x, int y, double z, double rx, double rz, boolean whole) {
+        Block middle = world.getBlockAt((int) Math.floor(x), y, (int) Math.floor(z));
+        if (!middle.getChunk().isLoaded() || !open(middle) || !open(middle.getRelative(0, 1, 0))
+                || !middle.getRelative(0, -1, 0).getType().isSolid()) {
+            return false;
+        }
+        if (!whole) {
+            return true;
+        }
+        for (double along : new double[] {-0.7, 0.7}) {
+            Block end = world.getBlockAt((int) Math.floor(x + rx * along), y, (int) Math.floor(z + rz * along));
+            if (!end.getChunk().isLoaded() || !open(end)) {
                 return false;
             }
         }

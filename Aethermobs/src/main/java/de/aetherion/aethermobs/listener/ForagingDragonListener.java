@@ -1,5 +1,7 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.items.model.Rarity;
@@ -93,7 +95,7 @@ public final class ForagingDragonListener implements Listener {
         TextColor mythic = Rarity.MYTHIC.textColor();
         player.sendMessage("§5✦ §5The canopy parted. A §5Mythic Forest Dragon§5.");
         player.sendMessage("§8Only you can catch it — and the catch is guaranteed.");
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text("Forest Dragon", mythic),
                 Component.text("Mythic · yours alone. Any sphere works.", NamedTextColor.GRAY),
                 Title.Times.times(Duration.ofMillis(80), Duration.ofMillis(2800), Duration.ofMillis(400))

@@ -1,5 +1,7 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.items.farming.Crops;
@@ -69,7 +71,7 @@ public final class FarmingDragonListener implements Listener {
         TextColor mythic = Rarity.MYTHIC.textColor();
         player.sendMessage("§5✦ §5The furrow sighed. A §5Mythic Nature Dragon§5.");
         player.sendMessage("§8Only you can catch it — and the catch is guaranteed.");
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text("Nature Dragon", mythic),
                 Component.text("Mythic · yours alone. Any sphere works.", NamedTextColor.GRAY),
                 Title.Times.times(Duration.ofMillis(80), Duration.ofMillis(2800), Duration.ofMillis(400))

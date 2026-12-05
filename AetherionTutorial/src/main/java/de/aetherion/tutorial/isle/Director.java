@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.ItemFactoryAccess;
 import de.aetherion.core.api.PetAccess;
@@ -183,7 +185,7 @@ public final class Director {
             Guide.place(player, "MORNINGBELL", Txt.t(player, "§7where everyone starts", "§7wo alle anfangen"));
             Location post = isle.marks().at(isle.world(), "bell_post");
             player.playSound(post != null ? post : player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 2.5f, 0.8f);
-            player.sendMessage(Txt.t(player,
+            Spoken.line(player, Txt.t(player,
                     "§e✦ §fWelcome back to Morningbell. §7The island is open to you: its people, its wood, its pit, its field, Hilde's ring. "
                             + "§fCaptain Wim §7at the pier (or §f/tutorial leave§7) takes you back to the mainland.",
                     "§e✦ §fWillkommen zurück auf Morningbell. §7Die Insel steht dir offen: ihre Leute, ihr Wald, ihre Grube, ihr Feld, Hildes Ring. "
@@ -292,6 +294,11 @@ public final class Director {
             return null;
         }
         return switch (s.step) {
+            // Oda's step (Robb 2026-12-05: no arrow over the hotbar, "wir haben doch bereits ne journal highlight"):
+            // the book itself wears its call look; the name is no tile, so nothing inside the book is ringed
+            case OPEN_JOURNAL -> new QuestProgressAccess.JournalCall("JOURNAL", Txt.t(player,
+                    "Oda: this is your Journal. Everything you learn is written here.",
+                    "Oda: Das ist dein Journal. Alles, was du lernst, steht hier."));
             case CRAFT_PICKAXE -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Burr: the Recipe Book knows the pickaxe. Click it there and it is built from your pockets.",
                     "Burr: Das Rezeptbuch kennt die Spitzhacke. Klick sie dort an, und sie wird aus deinen Taschen gebaut."),
@@ -552,32 +559,14 @@ public final class Director {
                 SkyArrow.clear(player);
             }
             Outline.show(plugin, player, outlined(s, target));
-            if (s.step == Step.OPEN_JOURNAL) {
-                // Oda's step has nothing in the world to mark: the mark sits over the book's slot instead
-                slotArrow(player, 8, tick);
-            }
-            if (s.step.drill()) {
-                drillFocus(player, s);
-            }
+            // no instruction bar under the crosshair while a drill runs (Robb 2026-12-05: "wieso hat man hier so nen
+            // mega balken im screen? Wir haben doch bereits den mc vanilla cooldown. unseren eigenen auch noch"):
+            // the mark over the dummy names the keys on its "now" beat, the objective on top says the rest
             if (s.step.drill() || s.step == Step.FIGHT_RESTLESS) {
                 swingRing(player);
             }
             hint(player, s, tick);
         }
-    }
-
-    /**
-     * A step whose target is a hotbar slot (Robb 2026-12-05: "das auch markieren, wie alles andere"): the marker's
-     * magenta arrow on the line above the hotbar, over that slot. The ActionBar is centred, so blanks on one side
-     * of the arrow move it: a slot is 20 px wide, a blank 4 px, and the arrow moves by half the padding.
-     */
-    private static void slotArrow(Player p, int slot, long tick) {
-        int shift = (slot - 4) * 20;
-        String pad = " ".repeat(Math.abs(shift) / 2);
-        net.kyori.adventure.text.Component arrow = net.kyori.adventure.text.Component.text("▼",
-                (tick / 10L) % 2L == 0L ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.WHITE);
-        net.kyori.adventure.text.Component pads = net.kyori.adventure.text.Component.text(pad);
-        de.aetherion.core.api.ActionBarLane.show(p, shift >= 0 ? pads.append(arrow) : arrow.append(pads), 16, 5);
     }
 
     /** Things a step notices by looking, not by being told. */
@@ -741,7 +730,7 @@ public final class Director {
         }
         Cast.Member who = Cast.ALL.get(teacher);
         String name = who == null ? "§bTolly" : who.color() + who.name();
-        p.sendMessage(Txt.keys(Txt.legacy(name + "§8: §f" + line)));
+        Spoken.line(p, Txt.keys(Txt.legacy(name + "§8: §f" + line)));
     }
 
     /** The step said once more, by the person who owns it, in plain words. */
@@ -820,10 +809,10 @@ public final class Director {
                     "Journal (Rechtsklick aufs Buch), dann Skills. Dort leuchten drei Talente: Klick eins an, es wandert in deinen freien Platz.");
             case DRILL_FINISHER -> Txt.t(p, "Don't hammer the button. Hit, wait until the ring around your crosshair has closed, hit again. Three times.",
                     "Nicht auf die Taste hämmern. Schlag, warte, bis sich der Ring um dein Fadenkreuz geschlossen hat, schlag wieder. Dreimal.");
-            case DRILL_PARRY -> Txt.t(p, "Stand close to the dummy. Wait for the yellow '!' to turn white, then press {swap} (swap hands).",
-                    "Stell dich nah an die Puppe. Warte, bis das gelbe '!' weiß wird, dann drück {swap} (Hand wechseln).");
-            case DRILL_ROLL -> Txt.t(p, "Stand close to the dummy. Red '!!': hold {sneak} and press {jump} when it turns white.",
-                    "Stell dich nah an die Puppe. Rotes '!!': {sneak} halten und {jump} drücken, wenn es weiß wird.");
+            case DRILL_PARRY -> Txt.t(p, "Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap} (swap hands).",
+                    "Stell dich nah an die Puppe. Gelb heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap} (Hand wechseln).");
+            case DRILL_ROLL -> Txt.t(p, "Stand close to the dummy. Red means get ready. When the mark turns green and says NOW, hold {sneak} and press {jump}.",
+                    "Stell dich nah an die Puppe. Rot heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, {sneak} halten und {jump} drücken.");
             case DRILL_DASH -> Txt.t(p, "Run with {sprint} held, then tap {sneak} once. Your stamina (the gold bar top left) must not be empty.",
                     "Lauf mit gehaltenem {sprint}, dann tipp einmal {sneak}. Deine Ausdauer (die goldene Leiste oben links) darf nicht leer sein.");
             case FIGHT_RESTLESS -> Txt.t(p, "Out my yard gate, then right, down the lane to the lighthouse. The walled graveyard with the wooden gate lies right beside it.",
@@ -859,6 +848,28 @@ public final class Director {
         return step.ordinal() >= Step.TALK_WREN.ordinal() && step.ordinal() <= Step.OPEN_LEX.ordinal();
     }
 
+    /**
+     * Every lesson step done pays Aetherion EXP, once (2026-12-05, Robb: "man sollte auch schon in mmo-t für die
+     * einzelnen quests und abschnitte exp erhalten. man is aktuell bei ainsel, und hat praktisch gar nichts"). A
+     * talk with a teacher closes a part of the island and pays more. The whole island comes to about nine levels.
+     */
+    private void stepExp(Player p, Session s, Step done) {
+        if (!s.seen.add("exp-" + done.name())) {
+            return;
+        }
+        int amount = done.name().startsWith("TALK_") ? 40 : 20;
+        try {
+            de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+            if (items != null && items.getSkills() != null) {
+                items.getSkills().addBonusXp(p, amount);
+                de.aetherion.core.api.ActionBarLane.show(p, "§b+" + amount + " §fEXP", 40);
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // no skills here: nothing to pay into
+        }
+        saveFacts(p, s);
+    }
+
     /** Moves the player on to {@code step}: counters fresh, the store knows, the bar follows on the next beat. */
     void enter(Player p, Session s, Step wanted) {
         Step step = wanted;
@@ -875,6 +886,7 @@ public final class Director {
             // one line per step and how long it took: where a newcomer's minutes go is read from the log
             plugin.getLogger().info("[Morningbell] " + p.getName() + ": " + before.name() + " "
                     + Math.max(0L, (now() - s.stepStarted) / 20L) + " s, next " + step.name());
+            stepExp(p, s, before);
         }
         if (before == Step.CATCH_PET && step != Step.CATCH_PET) {
             dropLessonPet(s);
@@ -937,7 +949,7 @@ public final class Director {
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline() && of(p) == s) {
-                p.sendMessage(Txt.t(p, "§e✦ §fBack on Morningbell. §7The bar at the top shows where you stopped.",
+                Spoken.line(p, Txt.t(p, "§e✦ §fBack on Morningbell. §7The bar at the top shows where you stopped.",
                         "§e✦ §fZurück auf Morningbell. §7Die Leiste oben zeigt, wo du aufgehört hast."));
             }
         }, 40L);
@@ -1069,7 +1081,7 @@ public final class Director {
         s.rematch = false;
         if (s.free) {
             if (!plugin.toMain(p, Txt.t(p, "§e✦ §7Back to the mainland…", "§e✦ §7Zurück aufs Festland…"))) {
-                p.sendMessage(Txt.t(p, "§3Captain Wim§8: §fFog on the crossing. Try again in a moment.",
+                Spoken.line(p, Txt.t(p, "§3Captain Wim§8: §fFog on the crossing. Try again in a moment.",
                         "§3Kapitän Wim§8: §fNebel auf der Überfahrt. Versuch es gleich noch mal."));
             }
             return;
@@ -1855,8 +1867,8 @@ public final class Director {
                     lines.add(Txt.t(p, "That is how you hit here. Now it hits back, so stay close to it.",
                             "So schlägt man hier zu. Jetzt schlägt sie zurück, also bleib nah an ihr dran."));
                 }
-                lines.add(Txt.t(p, "A yellow '!' over the dummy means a jab. Wait until it turns white, then press F.",
-                        "Ein gelbes '!' über der Puppe heißt Stoß. Warte, bis es weiß wird, dann drück F."));
+                lines.add(Txt.t(p, "Yellow over the dummy means a jab is coming: get ready. When the mark turns green and says NOW, press F.",
+                        "Gelb über der Puppe heißt: Ein Stoß kommt, mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück F."));
                 lines.add(Txt.t(p, "F is your swap-hands key. A parry turns the blow aside, and your next hit lands harder.",
                         "F ist deine Taste zum Händetauschen. Eine Parade lenkt den Schlag ab, und dein nächster Treffer sitzt härter."));
                 lines.add(Txt.t(p, "Parry two jabs.", "Pariere zwei Stöße."));
@@ -1868,8 +1880,8 @@ public final class Director {
                 }
                 lines.add(Txt.t(p, "The red ring on the ground shows where it lands.",
                         "Der rote Ring am Boden zeigt, wo es einschlägt."));
-                lines.add(Txt.t(p, "Hold Sneak (Shift) and press Jump (Space) when the mark turns white: you roll.",
-                        "Halte Schleichen (Umschalt) und drück Springen (Leertaste), wenn das Zeichen weiß wird: Du rollst."));
+                lines.add(Txt.t(p, "When the mark turns green and says NOW: hold Sneak (Shift) and press Jump (Space). You roll.",
+                        "Wird das Zeichen grün und sagt JETZT: Schleichen (Umschalt) halten und Springen (Leertaste) drücken. Du rollst."));
                 lines.add(Txt.t(p, "Nothing hits you while you roll. Roll through two of them.",
                         "Beim Rollen trifft dich nichts. Rolle durch zwei davon."));
             }
@@ -2578,7 +2590,7 @@ public final class Director {
             return;
         }
         saveFacts(p, s);
-        p.sendMessage(Txt.t(p,
+        Spoken.line(p, Txt.t(p,
                 "§8Tip: §7Does the book fill your whole screen? §fOptions §7› §fVideo Settings §7› §fGUI Scale§7: 2 or 3 makes every menu smaller.",
                 "§8Tipp: §7Füllt das Buch deinen ganzen Bildschirm? §fOptionen §7› §fGrafikeinstellungen §7› §fGUI-Größe§7: 2 oder 3 macht alle Menüs kleiner."));
     }
@@ -2906,7 +2918,7 @@ public final class Director {
         plugin.store().save(id, entry);
         s.step = Step.TALK_WIM;
         enter(p, s, Step.TALK_WIM);
-        p.sendMessage(Txt.t(p, "§3Captain Wim§8: §fFog on the crossing. We wait a moment, then try again: talk to me when you are ready.",
+        Spoken.line(p, Txt.t(p, "§3Captain Wim§8: §fFog on the crossing. We wait a moment, then try again: talk to me when you are ready.",
                 "§3Kapitän Wim§8: §fNebel auf der Überfahrt. Wir warten kurz und versuchen es dann noch mal: Sprich mich an, wenn du so weit bist."));
     }
 
@@ -2980,37 +2992,6 @@ public final class Director {
         say(p, Cast.HILDE, drillLines(p, s.step, true), List.of());
     }
 
-    /** The drill's one instruction, under the crosshair where the eyes are while the golem winds up. */
-    private void drillFocus(Player p, Session s) {
-        String label;
-        double fill;
-        switch (s.step) {
-            case DRILL_PARRY -> {
-                label = Txt.t(p, "§eYellow ! §7turns white: press §f{swap}", "§eGelbes ! §7wird weiß: drück §f{swap}");
-                fill = Math.min(1.0, s.a / (double) PARRY_GOAL);
-            }
-            case DRILL_ROLL -> {
-                label = Txt.t(p, "§cRed !! §7turns white: §f{sneak} + {jump}", "§cRotes !! §7wird weiß: §f{sneak} + {jump}");
-                fill = Math.min(1.0, s.a / (double) ROLL_GOAL);
-            }
-            case DRILL_DASH -> {
-                label = Txt.t(p, "§7Sprint, then tap §f{sneak}", "§7Sprinten, dann §f{sneak} §7tippen");
-                fill = 0.0;
-            }
-            default -> {
-                // the swings: the eyes belong to the attack bar under the crosshair, nothing is put over it
-                return;
-            }
-        }
-        try {
-            de.aetherion.core.api.HudFocus.show(p, de.aetherion.core.api.HudFocus.Focus.bar("morningbell-drill",
-                    de.aetherion.core.api.BarChrome.Icon.FLAG, Txt.plainKeys(p, label), fill,
-                    de.aetherion.core.api.HudFocus.Tint.READY), 30);
-        } catch (LinkageError | RuntimeException ignored) {
-            // an older Core without the focus element: the bar at the top says it
-        }
-    }
-
     private boolean hasGolem(Player p) {
         try {
             return de.aetherion.items.combat.system.CombatSystem.hasGolem(p, 16.0);
@@ -3058,7 +3039,7 @@ public final class Director {
             }
         }
         for (String line : lines) {
-            p.sendMessage(member.color() + member.name() + "§8: §f" + line);
+            Spoken.line(p, member.color() + member.name() + "§8: §f" + line);
         }
         if (chips.size() == 1 && chips.get(0).action() != null) {
             Bukkit.getScheduler().runTaskLater(plugin, chips.get(0).action(), 30L);
@@ -3099,7 +3080,7 @@ public final class Director {
         TalkAccess.Reply chip = s.choices.get(number - 1);
         s.choices = null;
         if (chip.echo() != null && !chip.echo().isBlank()) {
-            p.sendMessage("§8» §7" + chip.echo());
+            Spoken.line(p, "§8» §7" + chip.echo());
         }
         if (chip.action() != null) {
             chip.action().run();
@@ -3113,7 +3094,7 @@ public final class Director {
         if (member == null || line == null || bark(p, castId, line)) {
             return;
         }
-        p.sendMessage(member.color() + member.name() + "§8: §f" + line);
+        Spoken.line(p, member.color() + member.name() + "§8: §f" + line);
     }
 
     /** {@code line} over the head of {@code castId}, for this player only, when they stand close. False otherwise. */

@@ -1,5 +1,7 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.exile.Say;
 import de.aetherion.guilds.service.PersonalIslandService;
@@ -236,7 +238,7 @@ public final class StarterGates {
             }
             boolean owner = personal.byOwner(id) != null;
             if (!owner && greeted.add(id)) {
-                player.sendTitle(Say.t(player, "§6✦ Pick an island", "§6✦ Wähle eine Insel"),
+                HudStage.title(player, Say.t(player, "§6✦ Pick an island", "§6✦ Wähle eine Insel"),
                         Say.t(player, "§7Walk through a gate: yours for good",
                                 "§7Geh durch ein Tor: für immer deins"), 10, 80, 20);
                 player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f);

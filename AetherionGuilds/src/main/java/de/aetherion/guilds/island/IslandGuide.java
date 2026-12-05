@@ -1,5 +1,9 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.TalkAccess;
 import de.aetherion.core.exile.Say;
@@ -1523,7 +1527,7 @@ public final class IslandGuide implements Listener {
         placement.release(player);
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline() && personal.wipe(id, true)) {
-                player.sendTitle(t(player, "§6✦ Back at the gates", "§6✦ Zurück am Tor"),
+                HudStage.title(player, t(player, "§6✦ Back at the gates", "§6✦ Zurück am Tor"),
                         t(player, "§7Walk through the one you want", "§7Geh durch das, das du willst"), 10, 60, 20);
                 player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f);
             }
@@ -2117,7 +2121,7 @@ public final class IslandGuide implements Listener {
                 t(player, "§b✦ §fFirst chain running §8· §7quarry → Splitter → Mill → hut",
                         "§b✦ §fDie erste Kette läuft §8· §7Steinbruch → Splitter → Mühle → Hütte"), null);
         if (!card) {
-            player.sendTitle("§b✦ Chain running", "§7quarry §8→ §7Splitter §8→ §7Mill §8→ §7hut", 10, 70, 20);
+            HudStage.title(player, "§b✦ Chain running", "§7quarry §8→ §7Splitter §8→ §7Mill §8→ §7hut", 10, 70, 20);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -3050,7 +3054,7 @@ public final class IslandGuide implements Listener {
             }
             for (String next = line; next != null; next = chat.lines.poll()) {
                 if (!talk.say(player, hand.speakerId, next)) {
-                    player.sendMessage(LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + next));
+                    Spoken.line(player, LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + next));
                 }
             }
             chats.remove(player.getUniqueId());
@@ -3061,7 +3065,7 @@ public final class IslandGuide implements Listener {
         }
         if (line != null) {
             if (!talk.say(player, hand.speakerId, line)) {
-                player.sendMessage(LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + line));
+                Spoken.line(player, LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + line));
             }
             chat.nextAt = clock + Math.max(46, Math.min(110, 34 + line.length()));
             if (chat.lines.isEmpty() && !chat.replies.isEmpty()) {
@@ -3077,7 +3081,7 @@ public final class IslandGuide implements Listener {
 
     private void chatFallback(Player player, List<String> lines, List<TalkAccess.Reply> replies) {
         for (String line : lines) {
-            player.sendMessage(LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + line));
+            Spoken.line(player, LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + line));
         }
         if (replies.isEmpty()) {
             return;

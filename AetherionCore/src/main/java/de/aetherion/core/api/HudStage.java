@@ -122,7 +122,7 @@ public final class HudStage {
     }
 
     /**
-     * A place's name, said once: the banner where the pack draws the HUD, the old big title where it does not.
+     * A place's name, said once: the banner where the pack draws the HUD, one line over the hotbar where it does not.
      * {@code subtitle} may be null; colour codes are dropped.
      */
     public static void place(Player player, String title, String subtitle) {
@@ -136,11 +136,108 @@ public final class HudStage {
             banner(player, name, sub);
             return;
         }
-        player.showTitle(Title.title(
-                Component.text(name, net.kyori.adventure.text.format.NamedTextColor.GOLD,
-                        net.kyori.adventure.text.format.TextDecoration.BOLD),
-                Component.text(sub, net.kyori.adventure.text.format.NamedTextColor.GRAY),
-                Title.Times.times(Duration.ofMillis(700), Duration.ofMillis(3000), Duration.ofMillis(800))));
+        // no pack-drawn HUD for this player (the pack is still loading): one quiet line over the hotbar, never the
+        // big vanilla title (Robb 2026-12-05: "keine scheiss hässliche große schrift aufm screen")
+        ActionBarLane.show(player, "§6" + name + (sub.isEmpty() ? "" : " §8· §7" + sub), 70);
+    }
+
+    // ------------------------------------------------------------------ the one door for titles
+
+    /**
+     * Anything a plugin used to send as a vanilla title goes through here (Robb 2026-12-05, standing rule: no
+     * vanilla title or subtitle anywhere, one display language). A headline becomes the place card on top (its
+     * subtitle the line under it); a subtitle alone becomes the caption plate at the bottom. Colours are dropped,
+     * the card and the plate have one hand each.
+     *
+     * <p>The one thing that still goes out as a title is picture, not text: a component in one of the pack's own
+     * fonts or made of its private glyphs (a vignette, a flash). Those are drawn by the pack already.
+     */
+    public static void title(net.kyori.adventure.audience.Audience audience, Title title) {
+        if (audience == null || title == null) {
+            return;
+        }
+        if (art(title.title()) || art(title.subtitle())) {
+            // the pack's own picture: as it was meant, with its own times
+            audience.showTitle(title);
+            return;
+        }
+        Title.Times times = title.times();
+        int stay = times == null ? 60 : (int) Math.max(20L, times.stay().toMillis() / 50L);
+        title(audience, title.title(), title.subtitle(), stay);
+    }
+
+    /** The same from the two parts; {@code stayTicks} is how long a caption stays (a card has its own time). */
+    public static void title(net.kyori.adventure.audience.Audience audience, Component title, Component subtitle,
+                             int stayTicks) {
+        if (audience == null) {
+            return;
+        }
+        if (!(audience instanceof Player player)) {
+            audience.forEachAudience(one -> {
+                if (one instanceof Player each) {
+                    title(each, title, subtitle, stayTicks);
+                }
+            });
+            return;
+        }
+        if (art(title) || art(subtitle)) {
+            player.showTitle(Title.title(title == null ? Component.empty() : title,
+                    subtitle == null ? Component.empty() : subtitle,
+                    Title.Times.times(Duration.ZERO, Duration.ofMillis(Math.max(1, stayTicks) * 50L), Duration.ofMillis(200))));
+            return;
+        }
+        String head = title == null ? "" : plain(PLAIN.serialize(title));
+        String sub = subtitle == null ? "" : plain(PLAIN.serialize(subtitle));
+        if (!head.isEmpty()) {
+            place(player, head, sub);
+        } else if (!sub.isEmpty()) {
+            caption(player, sub, Math.max(40, stayTicks));
+        }
+    }
+
+    /** The legacy call ({@code sendTitle(title, subtitle, in, stay, out)}), section-sign colours and all. */
+    public static void title(Player player, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
+        if (player == null) {
+            return;
+        }
+        title(player, title == null ? null : LegacyComponentSerializer.legacySection().deserialize(title),
+                subtitle == null ? null : LegacyComponentSerializer.legacySection().deserialize(subtitle),
+                Math.max(20, stay));
+    }
+
+    /** The legacy two-string call. */
+    public static void title(Player player, String title, String subtitle) {
+        title(player, title, subtitle, 10, 70, 20);
+    }
+
+    private static final net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer PLAIN =
+            net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+    private static final net.kyori.adventure.key.Key DEFAULT_FONT = net.kyori.adventure.key.Key.key("minecraft", "default");
+
+    /** True for a component that is the pack's picture rather than words: another font, or private-use glyphs. */
+    private static boolean art(Component component) {
+        if (component == null) {
+            return false;
+        }
+        net.kyori.adventure.key.Key font = component.style().font();
+        if (font != null && !font.equals(DEFAULT_FONT)) {
+            return true;
+        }
+        if (component instanceof net.kyori.adventure.text.TextComponent text) {
+            String content = text.content();
+            for (int i = 0; i < content.length(); i++) {
+                char c = content.charAt(i);
+                if (c >= '\uE000' && c <= '\uF8FF') {
+                    return true;
+                }
+            }
+        }
+        for (Component child : component.children()) {
+            if (art(child)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The banner this player should see now, or null. */
@@ -160,7 +257,7 @@ public final class HudStage {
     /**
      * A told line low on the screen for {@code stayTicks} (plus the time it takes to come and go). Colour codes in
      * {@code text} are dropped: the caption has one hand. Where the pack does not draw the HUD for this player the
-     * line falls back to the old subtitle, so nothing told is ever lost.
+     * line goes over the hotbar instead (never the vanilla subtitle), so nothing told is lost.
      */
     public static void caption(Player player, String text, int stayTicks) {
         caption(player, null, text, stayTicks);
@@ -178,9 +275,8 @@ public final class HudStage {
         }
         int stay = Math.max(20, stayTicks);
         if (!HudCanvas.draws(player)) {
-            String legacy = (who.isEmpty() ? "" : "§6" + who + " §8· ") + "§f" + line;
-            player.showTitle(Title.title(Component.empty(), LegacyComponentSerializer.legacySection().deserialize(legacy),
-                    Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(stay * 50L), Duration.ofMillis(600))));
+            // no pack-drawn HUD for this player: the line over the hotbar, never a vanilla subtitle
+            ActionBarLane.show(player, (who.isEmpty() ? "" : "§6" + who + " §8· ") + "§f" + line, Math.min(200, stay + 20));
             return;
         }
         // a vanilla subtitle still on screen from before would stand over it

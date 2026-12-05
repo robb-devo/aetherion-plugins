@@ -1,5 +1,7 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.pet.DungeonWorlds;
@@ -194,7 +196,7 @@ public final class HabitatDiscovery implements Listener, Runnable {
             }
         }, 8L);
 
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 legacy(HabitatPresentation.color(habitat) + "§l" + HabitatPresentation.placeName(habitat)),
                 legacy("§7Biotope discovered §8· §f" + count + "§8/§7" + total),
                 Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(2400), Duration.ofMillis(900))

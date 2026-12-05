@@ -1,5 +1,7 @@
 package de.aetherion.guilds.project;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandHost;
@@ -464,7 +466,7 @@ public final class GuildProjectService {
         String title = "§6⚑ " + type.display();
         String subtitle = finished ? "§fFinished. Built together." : "§fStage " + stage + ": " + stageName + " done";
         for (Player member : hosts.onlineMembers(IslandHost.guild(guild.id()))) {
-            member.sendTitle(title, subtitle, 10, 70, 20);
+            HudStage.title(member, title, subtitle, 10, 70, 20);
             member.playSound(member.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, finished ? 0.9f : 1.2f);
         }
         guilds.broadcast(guild, finished

@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.Vfx;
 import de.aetherion.tutorial.TutorialPlugin;
 import de.aetherion.tutorial.TutorialStore;
@@ -271,13 +273,9 @@ final class IsleRules implements Listener {
                 boolean german = locale != null && "de".equalsIgnoreCase(locale.getLanguage());
                 de.aetherion.quests.lang.PlayerLang.set(player,
                         german ? de.aetherion.quests.lang.LangCode.DE : de.aetherion.quests.lang.LangCode.EN);
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    if (player.isOnline()) {
-                        player.sendMessage(german
-                                ? "§8Sprache: §7Deutsch§8. Ändern: §7/sprache"
-                                : "§8Language: §7English§8. Change it: §7/language");
-                    }
-                }, 100L);
+                // told once the arrival film is over, on the caption plate (2026-12-05: it ran through the film's
+                // chat five seconds after the join)
+                languageNote(player, german, 0);
             }
             // The harbour's own welcome (Egon, the orientation desk) must not fire here: the island is the welcome.
             de.aetherion.quests.AetherionQuests quests = de.aetherion.quests.AetherionQuests.getInstance();
@@ -321,6 +319,21 @@ final class IsleRules implements Listener {
         if (event.getNewGameMode() == GameMode.CREATIVE && event.getPlayer().getWorld() == isle.world()) {
             creativeNote(event.getPlayer());
         }
+    }
+
+    private void languageNote(Player player, boolean german, int tries) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            if (de.aetherion.core.api.HudStage.filmAge(player) >= 0 && tries < 20) {
+                languageNote(player, german, tries + 1);
+                return;
+            }
+            Spoken.line(player, null, german
+                    ? "Sprache: Deutsch. Ändern mit /sprache"
+                    : "Language: English. Change it with /language");
+        }, tries == 0 ? 160L : 60L);
     }
 
     private void creativeNote(Player player) {
@@ -443,7 +456,7 @@ final class IsleRules implements Listener {
                 entry.deaths++;
                 plugin.store().save(player.getUniqueId(), entry);
             }
-            player.sendMessage(Txt.t(player, "§e✦ §7That was close. §fBack on your feet§7: nothing is lost on Morningbell.",
+            Spoken.line(player, Txt.t(player, "§e✦ §7That was close. §fBack on your feet§7: nothing is lost on Morningbell.",
                     "§e✦ §7Das war knapp. §fWieder auf den Beinen§7: Auf Morningbell geht nichts verloren."));
         }
     }
@@ -490,7 +503,7 @@ final class IsleRules implements Listener {
         double dz = at.getZ() - centre.getZ();
         if (dx * dx + dz * dz > seaLimit * seaLimit) {
             rescue(player, session, false);
-            player.sendMessage(session.free
+            Spoken.line(player, session.free
                     ? Txt.t(player, "§3Captain Wim§8: §fNot by swimming, {player}! Talk to me at the pier when you want to go back.",
                     "§3Kapitän Wim§8: §fNicht schwimmend, {player}! Sprich mich am Steg an, wenn du zurück willst.")
                     : Txt.t(player, "§3Captain Wim§8: §fNot by swimming, {player}! The ferry leaves from the pier, once you are ready.",
@@ -753,7 +766,7 @@ final class IsleRules implements Listener {
             return;
         }
         event.setCancelled(true);
-        player.sendMessage(Txt.t(player, "§e✦ §7That works on the mainland. §fThe island first§7: the bar at the top shows your next step.",
+        Spoken.line(player, Txt.t(player, "§e✦ §7That works on the mainland. §fThe island first§7: the bar at the top shows your next step.",
                 "§e✦ §7Das geht auf dem Festland. §fErst die Insel§7: Die Leiste oben zeigt deinen nächsten Schritt."));
     }
 

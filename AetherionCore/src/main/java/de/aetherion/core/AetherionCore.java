@@ -187,6 +187,10 @@ public final class AetherionCore extends JavaPlugin {
                 if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
                     de.aetherion.core.api.FilmQuiet.install(this);
                 }
+                // the chat is for people: every other plugin line goes to the caption plate (Robb 2026-12-05)
+                if (getConfig().getBoolean("hud.chat-gate", true)) {
+                    de.aetherion.core.api.ChatGate.install(this);
+                }
                 // a rider's steering keys, for a mount's gallop (Robb 2026-12-05)
                 de.aetherion.core.api.RideInput.install(this);
             }
@@ -194,6 +198,8 @@ public final class AetherionCore extends JavaPlugin {
         if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
             Bukkit.getPluginManager().registerEvents(new de.aetherion.core.api.FilmQuietChat(), this);
         }
+        // a film holds its viewer on the lens: sneak does not drop the camera (all films, not only the Exile's)
+        Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.CineCamGuard(), this);
         Bukkit.getPluginManager().registerEvents(new ShutdownCountdown(this), this);
         // model props a world brings along in its decor.json (Morningbell's lamps and stalls); none, no cost
         if (getConfig().getBoolean("decor.enabled", true)) {

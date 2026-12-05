@@ -46,8 +46,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * {@code /combat dummy}: an iron training golem that fights back on a loop from {@code dummy.pattern}.
  * <ul>
- *   <li>jab: yellow "!" over its head, single target. Parry it (F).</li>
- *   <li>slam: red "!!" and a ring on the ground at its reach. Cannot be parried; roll through it.</li>
+ *   <li>jab: yellow "! PARRY" over its head, single target. Parry it (F) when the mark turns green ("NOW!").</li>
+ *   <li>slam: red "!! ROLL" and a ring on the ground at its reach. Cannot be parried; roll when it turns green.</li>
  * </ul>
  * It never moves (no AI), never dies, never kills (its hits stop at 1 HP and never trigger set death
  * saves), drops nothing, and is not saved with the chunk. The name shows the damage dealt to it over the
@@ -63,12 +63,21 @@ final class TrainingDummy {
     private static final Particle.DustOptions SLAM_DUST = new Particle.DustOptions(Color.fromRGB(0xFF5A4A), 1.6f);
     private static final Particle.DustOptions SLAM_CORE = new Particle.DustOptions(Color.fromRGB(0xB0201A), 1.1f);
     private static final Color SLAM_COLOR = Color.fromRGB(0xFF5A4A);
-    /** The slam marker turns white this many ticks before it lands: "roll now". */
-    private static final int SLAM_BEAT = 8;
+    /**
+     * The "now" beat (Robb 2026-12-05: the mark was white "gefühlt ne millisekunde", four ticks, less than anyone's
+     * reaction time; and yellow to white was no contrast). The mark now flips this many ticks before the blow, long
+     * enough to see it and then press: it turns {@link #NOW} green on a dark plate, grows, and names the keys.
+     * One signal for both moves and for everything that uses these marks (the crab on Morningbell too):
+     * the answer's colour means "get ready", green means "now".
+     */
+    private static final int SLAM_BEAT = 12;
+    private static final int JAB_BEAT = 10;
+    static final TextColor NOW = TextColor.color(0x3DFF7A);
+    static final Color NOW_PLATE = Color.fromARGB(200, 8, 20, 10);
     /** Extra windup of the straw dummy (ticks): its phases are to be read, not survived. */
     private static final int PUPPET_HOLD = 10;
     /** A roll started this recently when the slam lands counts, through it or out of it (it's a drill). */
-    private static final int SLAM_ROLL_GRACE = 12;
+    private static final int SLAM_ROLL_GRACE = 14;
 
     enum Move { JAB, SLAM }
 
@@ -77,6 +86,7 @@ final class TrainingDummy {
     private final Map<UUID, Dummy> dummies = new ConcurrentHashMap<>();
     /** Set while a dummy's own hit is being dealt, so the guard can tell a slam from a jab. */
     private Move striking;
+    private boolean strikingPuppet;
 
     TrainingDummy(CombatSystem system) {
         this.system = system;
@@ -303,6 +313,14 @@ final class TrainingDummy {
         return striking == Move.SLAM;
     }
 
+    /**
+     * The straw dummy's jab is landing right now: on the lesson's dummy a guard raised anywhere in the "now" beat
+     * counts as the clean parry (a real foe keeps the narrow window).
+     */
+    boolean lessonJab() {
+        return striking == Move.JAB && strikingPuppet;
+    }
+
     /** A perfect parry on a jab: the golem reels, skips its sequence and stays open for a riposte. */
     void parried(Entity entity, long tick) {
         Dummy dummy = dummies.get(entity.getUniqueId());
@@ -464,10 +482,8 @@ final class TrainingDummy {
                 ring(world, base, cfg.dummyReach, 20, SLAM_DUST);
                 ring(world, base, cfg.dummyReach * (1.0 - share * 0.85), 10, SLAM_CORE);
             }
-            if (left == SLAM_BEAT) {
-                if (dummy.marker != null && dummy.marker.isValid()) {
-                    dummy.marker.text(dummy.marker.text().color(NamedTextColor.WHITE));
-                }
+            if (left == Math.min(SLAM_BEAT, dummy.windupTicks - 4)) {
+                now(dummy, true);
                 if (dummy.puppet != null) {
                     dummy.puppet.beat(tick);
                 }
@@ -488,13 +504,11 @@ final class TrainingDummy {
                 // (Robb 2026-12-05: "sieht aus wie ein licht klumpen"): its pose and its outline say it.
                 de.aetherion.core.api.Vfx.orb(fist, null, Color.fromRGB(0xFFD24A), 0.45, dummy.windupTicks);
             }
-            if (tick % 4 == 0 && left > 4) {
+            if (tick % 4 == 0 && left > JAB_BEAT) {
                 world.playSound(base, Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f, (float) (1.0 + (1.0 - share) * 0.9));
             }
-            if (left == 4) {
-                if (dummy.marker != null && dummy.marker.isValid()) {
-                    dummy.marker.text(dummy.marker.text().color(NamedTextColor.WHITE));
-                }
+            if (left == Math.min(JAB_BEAT, dummy.windupTicks - 4)) {
+                now(dummy, false);
                 if (dummy.puppet != null) {
                     dummy.puppet.beat(tick);
                 }
@@ -502,12 +516,32 @@ final class TrainingDummy {
                 world.playSound(base, Sound.BLOCK_NOTE_BLOCK_PLING, 0.9f, 2.0f);
             }
         }
-        if (dummy.marker != null && dummy.marker.isValid() && left <= 6 && tick % 2 == 0) {
-            float s = dummy.move == Move.SLAM ? 2.1f : 1.7f;
-            float pop = (left % 4 < 2) ? s * 1.25f : s;
-            dummy.marker.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
-                    new Vector3f(pop, pop, pop), new Quaternionf()));
+    }
+
+    /** The "now" beat on the mark over the head: green on a dark plate, bigger, with the keys to press. */
+    private void now(Dummy dummy, boolean slam) {
+        if (dummy.marker == null || !dummy.marker.isValid()) {
+            return;
         }
+        Player owner = Bukkit.getPlayer(dummy.owner);
+        dummy.marker.text(nowText(owner, slam));
+        dummy.marker.setBackgroundColor(NOW_PLATE);
+        float s = slam ? 2.5f : 2.2f;
+        dummy.marker.setInterpolationDelay(0);
+        dummy.marker.setInterpolationDuration(2);
+        dummy.marker.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
+                new Vector3f(s, s, s), new Quaternionf()));
+    }
+
+    /** "NOW! F" or "NOW! Shift + Space" (the player's own keys), green and bold. */
+    static Component nowText(Player viewer, boolean roll) {
+        Component word = Component.text(viewer == null ? "NOW! " : CombatSystem.t(viewer, "NOW! ", "JETZT! "), NOW)
+                .decorate(TextDecoration.BOLD);
+        Component keys = roll
+                ? Component.keybind("key.sneak", NamedTextColor.WHITE).append(Component.text(" + ", NOW))
+                        .append(Component.keybind("key.jump", NamedTextColor.WHITE))
+                : Component.keybind("key.swapOffhand", NamedTextColor.WHITE);
+        return Component.text(" ").append(word).append(keys.decorate(TextDecoration.BOLD)).append(Component.text(" "));
     }
 
     private void strike(Dummy dummy, CombatConfig cfg, long tick) {
@@ -581,10 +615,12 @@ final class TrainingDummy {
                 data.set(AetherKeys.NO_SET_SAVE, PersistentDataType.BYTE, (byte) 1);
             }
             striking = move;
+            strikingPuppet = dummy.puppet != null;
             try {
                 target.damage(amount, golem);
             } finally {
                 striking = null;
+                strikingPuppet = false;
                 if (!flagged) {
                     data.remove(AetherKeys.NO_SET_SAVE);
                 }
@@ -599,7 +635,7 @@ final class TrainingDummy {
         }
     }
 
-    /** Rolled since the white beat: the dodge counts (refund, glyph, drill) and the slam skips them. */
+    /** Rolled since the "now" beat: the dodge counts (refund, glyph, drill) and the slam skips them. */
     private boolean rolledClear(Player player, long tick) {
         CombatState state = system.peek(player);
         if (state == null || tick - state.rollStartTick > SLAM_ROLL_GRACE) {

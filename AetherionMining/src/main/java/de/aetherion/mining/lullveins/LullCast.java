@@ -1,5 +1,7 @@
 package de.aetherion.mining.lullveins;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudNotes;
@@ -756,7 +758,7 @@ final class LullCast implements Listener {
                 } else if (!run.active(player)) {
                     startRun(player);
                 } else {
-                    player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7" + menu.opener()));
+                    Spoken.line(player, LullText.c(npc.color + npc.name(player) + " §8» §7" + menu.opener()));
                 }
             }
             case GORM -> lv.forge().open(player);
@@ -765,10 +767,10 @@ final class LullCast implements Listener {
                 LullFinds finds = lv.finds();
                 if (finds != null && finds.kalleCares(player) && finds.crew(player) < LullFinds.CREW_ACTIVE) {
                     for (String line : finds.kalle(player)) {
-                        player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7" + line));
+                        Spoken.line(player, LullText.c(npc.color + npc.name(player) + " §8» §7" + line));
                     }
                 } else {
-                    player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7"
+                    Spoken.line(player, LullText.c(npc.color + npc.name(player) + " §8» §7"
                             + (LullText.de(player) ? LullLift.kalleLineDe() : LullLift.kalleLineEn())));
                 }
             }
@@ -1121,7 +1123,7 @@ final class LullCast implements Listener {
             // fall back to chat
         }
         for (String line : lines) {
-            player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7" + line));
+            Spoken.line(player, LullText.c(npc.color + npc.name(player) + " §8» §7" + line));
         }
     }
 

@@ -1,5 +1,7 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
@@ -395,7 +397,7 @@ public final class LakeEvents implements Listener {
         bar = BossBar.bossBar(LakeText.legacy(BarChrome.legacy(BarChrome.Family.EVENT, BarChrome.Icon.FISH,
                 barTitle())), 1.0f, kind.color, BossBar.Overlay.NOTCHED_10);
         for (Player visitor : LakeWorld.visitors()) {
-            visitor.showTitle(Title.title(
+            HudStage.title(visitor, Title.title(
                     LakeText.legacy((kind == Kind.ELDERMAW ? "§5§l" : "§f§l") + kind.display),
                     LakeText.legacy(sub),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2800), Duration.ofMillis(600))
@@ -583,7 +585,7 @@ public final class LakeEvents implements Listener {
                     + " coins §8· §a+" + xp + " Fishing XP" + (best ? " §8· §5Eldermaw Scale §7(strongest arm)" : ""));
         }
         for (Player visitor : LakeWorld.visitors()) {
-            visitor.showTitle(Title.title(
+            HudStage.title(visitor, Title.title(
                     LakeText.legacy("§5§lHAULED"),
                     LakeText.legacy("§7The whole lake pulled the Eldermaw up"),
                     Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2400), Duration.ofMillis(700))

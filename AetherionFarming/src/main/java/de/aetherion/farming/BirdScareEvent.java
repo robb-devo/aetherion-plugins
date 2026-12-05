@@ -1,5 +1,7 @@
 package de.aetherion.farming;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
@@ -552,7 +554,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         player.sendMessage((sweep ? "§6Golden Hour · Clean sweep! " : "§6Golden Hour! ")
                 + "§7" + boost + " for §f" + seconds + "s§7."
                 + (sweep ? " §8(+" + CLEAN_SWEEP_BONUS_SECONDS + "s for speed)" : ""));
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 // a title is drawn four times as large: "Clean sweep" lives in the chat line above
                 Component.text(sweep ? "Clean Sweep!" : "Golden Hour", NamedTextColor.GOLD),
                 LEGACY.deserialize("§e" + boost + " §8· §f" + seconds + "s"),

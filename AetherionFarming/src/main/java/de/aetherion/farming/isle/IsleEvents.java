@@ -1,5 +1,7 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
 import de.aetherion.farming.FarmingSkills;
@@ -329,7 +331,7 @@ public final class IsleEvents {
                 ? "§6" + plot.name() + " §7· +1 crop (50%) and +" + BLOOM_XP + " XP per harvest"
                 : "§7Prize Crops ×" + (int) MOON_PRIZE_MULT + " for two minutes";
         for (Player visitor : IsleWorld.visitors(isle.plugin())) {
-            visitor.showTitle(Title.title(
+            HudStage.title(visitor, Title.title(
                     IsleText.legacy((kind == Kind.BEE_BLOOM ? "§e" : "§b") + kind.display),
                     IsleText.legacy(sub),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2400), Duration.ofMillis(500))

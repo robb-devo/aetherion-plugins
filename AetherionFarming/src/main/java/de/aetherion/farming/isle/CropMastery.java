@@ -1,5 +1,7 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.farming.FarmingSkills;
 
 import net.kyori.adventure.title.Title;
@@ -111,7 +113,7 @@ public final class CropMastery {
         FarmingSkills.coins(player, coins);
         FarmingSkills.bonus(player, xp);
         String perk = "+" + (int) fortuneAt(tier) + " " + crop.display() + " Fortune";
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 IsleText.legacy("§6" + crop.display() + " Mastery " + IsleText.roman(tier)),
                 IsleText.legacy("§e" + perk + " §8· §6+" + IsleText.coins(coins) + " coins"),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))

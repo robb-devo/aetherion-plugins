@@ -1,5 +1,9 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
@@ -149,7 +153,7 @@ public final class LakeLesson {
             if (!player.isOnline()) {
                 return;
             }
-            player.showTitle(Title.title(LakeText.legacy("§b§lFISHING ISLE"),
+            HudStage.title(player, Title.title(LakeText.legacy("§b§lFISHING ISLE"),
                     LakeText.legacy(t(player, "§7Every water keeps its own fish.",
                             "§7Jedes Gewässer hat eigene Fische.")),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
@@ -294,7 +298,7 @@ public final class LakeLesson {
         forget(player.getUniqueId());
         FishingSkills.coins(player, REWARD_COINS);
         FishingSkills.bonus(player, REWARD_XP);
-        player.showTitle(Title.title(LakeText.legacy("§b§l" + t(player, "LESSON DONE", "LEKTION GESCHAFFT")),
+        HudStage.title(player, Title.title(LakeText.legacy("§b§l" + t(player, "LESSON DONE", "LEKTION GESCHAFFT")),
                 LakeText.legacy(t(player, "§7Fishing §8· §6+" + LakeText.coins(REWARD_COINS) + " coins §8· §a+" + REWARD_XP + " XP",
                         "§7Angeln §8· §6+" + LakeText.coins(REWARD_COINS) + " Münzen §8· §a+" + REWARD_XP + " XP")),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
@@ -370,7 +374,7 @@ public final class LakeLesson {
                 if (!player.isOnline()) {
                     return;
                 }
-                player.showTitle(Title.title(LakeText.legacy("§e§l" + t(player, "WARM WATER", "WARMES WASSER")),
+                HudStage.title(player, Title.title(LakeText.legacy("§e§l" + t(player, "WARM WATER", "WARMES WASSER")),
                         LakeText.legacy(t(player, "§7Three clean §8· §fsomething big noticed",
                                 "§7Drei saubere §8· §fetwas Großes merkt es")),
                         Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2400), Duration.ofMillis(600))));
@@ -383,7 +387,7 @@ public final class LakeLesson {
             quarry.remove(id);
             profile.lesson = RETURN;
             isle.profiles().markDirty();
-            player.showTitle(Title.title(LakeText.legacy("§9§l" + t(player, "LANDED IT", "GELANDET")),
+            HudStage.title(player, Title.title(LakeText.legacy("§9§l" + t(player, "LANDED IT", "GELANDET")),
                     LakeText.legacy(species.colored() + t(player, " §8· §7in your Angler's Log §8· §fback to Maren",
                             " §8· §7im Anglerbuch §8· §fzurück zu Maren")),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2600), Duration.ofMillis(600))));
@@ -544,7 +548,7 @@ public final class LakeLesson {
     }
 
     private static void chat(Player player, String line) {
-        player.sendMessage(LakeRole.HARBOURMASTER.color() + LakeRole.HARBOURMASTER.shortName() + " §8» §f"
+        Spoken.line(player, LakeRole.HARBOURMASTER.color() + LakeRole.HARBOURMASTER.shortName() + " §8» §f"
                 + line.replace("{player}", player.getName()));
     }
 

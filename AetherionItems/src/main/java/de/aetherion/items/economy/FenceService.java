@@ -1,5 +1,7 @@
 package de.aetherion.items.economy;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -149,7 +151,7 @@ public final class FenceService implements Listener {
             return;
         }
         if (!unlocked(player, offer.bossId)) {
-            player.sendMessage("§6Silas Markup §8» §7Kill §f" + offer.bossName + " §7once. Then we overcharge you.");
+            Spoken.line(player, "§6Silas Markup §8» §7Kill §f" + offer.bossName + " §7once. Then we overcharge you.");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.8f);
             return;
         }
@@ -180,7 +182,7 @@ public final class FenceService implements Listener {
         ItemStack bought = offer.create.get();
         de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(bought).values());
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 0.7f);
-        player.sendMessage("§6Silas Markup §8» §7" + offer.label + " §8· §c-" + format(offer.price)
+        Spoken.line(player, "§6Silas Markup §8» §7" + offer.label + " §8· §c-" + format(offer.price)
                 + " coins§7. Pleasure doing predatory business.");
     }
 

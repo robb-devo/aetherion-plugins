@@ -1,5 +1,7 @@
 package de.aetherion.quests.editor;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.quests.AetherionQuests;
@@ -618,7 +620,7 @@ public final class NpcEditor {
         }
         row = row.append(chip("✖ Cancel", NamedTextColor.RED, ClickEvent.runCommand("/npc cancel"), "Go back without changes"));
         player.sendMessage(row);
-        player.showTitle(Title.title(Component.empty(), legacy("§e✎ Type in chat"),
+        HudStage.title(player, Title.title(Component.empty(), legacy("§e✎ Type in chat"),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1500), Duration.ofMillis(300))));
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.7f, 1.2f);
     }

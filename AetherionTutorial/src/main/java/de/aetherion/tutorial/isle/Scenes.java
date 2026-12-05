@@ -312,15 +312,12 @@ final class Scenes {
         // nachrichten von npcs ... wie spam und war voll schnell. das brauch es nicht")
         f.cue(12, () -> player.playSound(player.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.AMBIENT, 0.8f, 0.7f));
         f.cue(40, () -> caption(player, Txt.t(player, "§eYou are prepared, {player}.", "§eDu bist vorbereitet, {player}."), 80));
-        // the mist closes in
-        for (int i = 0; i < 5; i++) {
-            int alpha = 70 + i * 22;
-            f.cue(98 + i * 8, () -> {
-                if (f.cam != null) {
-                    f.cam.addWhite(1, alpha);
-                }
-            });
-        }
+        // the mist closes in, one soft fade (it was five whole sheets, each a visible step)
+        f.cue(98, () -> {
+            if (f.cam != null) {
+                f.cam.fadeWhite(38);
+            }
+        });
         f.done = () -> {
             isle.director().graduate(player, session);
             sailing.put(player.getUniqueId(), (long) org.bukkit.Bukkit.getCurrentTick());

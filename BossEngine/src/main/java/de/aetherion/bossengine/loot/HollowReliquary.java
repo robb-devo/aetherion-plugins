@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.loot;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.bossengine.util.TextUtil;
 
 import net.kyori.adventure.text.Component;
@@ -824,7 +826,7 @@ public final class HollowReliquary {
                 world.playSound(star, Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 1.3f);
                 world.playSound(star, Sound.ITEM_TOTEM_USE, 0.6f, 1.4f);
                 for (Player player : viewers(world, 48.0)) {
-                    player.showTitle(Title.title(
+                    HudStage.title(player, Title.title(
                             TextUtil.component("&6&l✦ Reliquary ✦"),
                             TextUtil.component("&7Remnant of the Hollow Sun"),
                             Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2200), Duration.ofMillis(700))));

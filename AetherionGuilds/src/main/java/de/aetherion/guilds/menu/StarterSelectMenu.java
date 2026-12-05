@@ -1,5 +1,7 @@
 package de.aetherion.guilds.menu;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.guilds.island.StarterGates;
 import de.aetherion.guilds.island.StarterLayout;
@@ -81,7 +83,7 @@ public final class StarterSelectMenu implements MenuKit.Menu {
         }
         if (!AetherionItemsAccess.islandUnlocked(player)) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1f);
-            player.sendTitle(de.aetherion.core.exile.Say.t(player, "§7Not yet", "§7Noch nicht"),
+            HudStage.title(player, de.aetherion.core.exile.Say.t(player, "§7Not yet", "§7Noch nicht"),
                     AetherionItemsAccess.islandHint(), 5, 60, 15);
             return;
         }

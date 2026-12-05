@@ -26,7 +26,7 @@ import java.util.List;
  * und eindeutiger"): every attack now reads as three plain phases, and the dummy says them with its whole body
  * and one colour, no light effects. <b>Ready</b>: it snaps into a held pose within a few ticks (lance far back and
  * the body leaning away for the jab; wound right round for the slam) and its outline glows in the colour of the
- * answer, yellow for "parry", red for "roll". <b>Now</b>: the outline turns white and the pose tightens once.
+ * answer, yellow for "parry", red for "roll". <b>Now</b>: the outline turns green (as the mark over its head) and the pose tightens once.
  * <b>Blow</b>: the thrust or the swing, the glow goes out, it stands straight again.
  *
  * <p>All parts stand on the golem's feet and share its yaw, so turning the dummy is one rotation per part; what a
@@ -55,7 +55,7 @@ final class DummyPuppet {
     /** Outline colours of the phases: the answer the player owes (as the word over its head), then "now". */
     private static final org.bukkit.Color PARRY_GLOW = org.bukkit.Color.fromRGB(0xFFD24A);
     private static final org.bukkit.Color ROLL_GLOW = org.bukkit.Color.fromRGB(0xFF4A3A);
-    private static final org.bukkit.Color NOW_GLOW = org.bukkit.Color.fromRGB(0xFFFFFF);
+    private static final org.bukkit.Color NOW_GLOW = org.bukkit.Color.fromRGB(0x3DFF7A);
     private boolean slamming;
 
     DummyPuppet(Location at) {
@@ -127,7 +127,7 @@ final class DummyPuppet {
         glow(slam ? ROLL_GLOW : PARRY_GLOW);
     }
 
-    /** Now: the beat on which the answer is due. The outline turns white and the pose tightens once. */
+    /** Now: the beat on which the answer is due. The outline turns green and the pose tightens once. */
     void beat(long now) {
         if (slamming) {
             steps.add(new Step(now, (float) Math.toRadians(-140), -0.2f, 0f, 2));

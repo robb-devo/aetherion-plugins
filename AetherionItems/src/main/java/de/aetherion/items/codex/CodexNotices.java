@@ -1,5 +1,7 @@
 package de.aetherion.items.codex;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.items.AetherionItems;
 
 import net.kyori.adventure.text.Component;
@@ -120,7 +122,7 @@ public final class CodexNotices {
     }
 
     private static void title(Player player, String title, String subtitle) {
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 LEGACY.deserialize(title),
                 LEGACY.deserialize(subtitle),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(450))

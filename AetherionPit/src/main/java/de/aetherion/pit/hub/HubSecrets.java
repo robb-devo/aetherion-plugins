@@ -1,5 +1,7 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.pit.AetherionPit;
 
 import net.kyori.adventure.text.Component;
@@ -207,14 +209,14 @@ public final class HubSecrets implements Listener {
         int n = found.size();
         int all = spots.size();
         if (n < all) {
-            player.showTitle(Title.title(Component.empty(),
+            HudStage.title(player, Title.title(Component.empty(),
                     Component.text((de ? "Küken gefunden! " : "Duckling found! ") + n + "/" + all, DUCK),
                     Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1400), Duration.ofMillis(400))));
             player.sendMessage(Component.text(" ✦ ", DUCK).append(Component.text(de
                     ? "Ein Küken ist wieder bei Mama. Noch " + (all - n) + " fehlen."
                     : "A duckling is back with mum. " + (all - n) + " still missing.", SOFT)));
         } else {
-            player.showTitle(Title.title(Component.text(de ? "ENTENRETTER" : "DUCK RESCUER", DUCK, TextDecoration.BOLD),
+            HudStage.title(player, Title.title(Component.text(de ? "ENTENRETTER" : "DUCK RESCUER", DUCK, TextDecoration.BOLD),
                     Component.text(de ? "Alle Küken sind wieder zu Hause!" : "Every duckling is home again!", SOFT),
                     Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(3000), Duration.ofMillis(700))));
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.1f);

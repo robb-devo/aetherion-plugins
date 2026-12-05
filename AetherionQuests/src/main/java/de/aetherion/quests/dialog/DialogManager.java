@@ -703,16 +703,15 @@ public class DialogManager implements Listener {
             }
             String line = de.aetherion.quests.talk.TalkText.fill(player, lines[index++]);
             if ("__BLANK__".equals(line)) {
-                player.sendMessage("");
                 DialogPace.mark(player, null);
                 schedule(DialogPace.quietBeat());
                 return;
             }
-            player.sendMessage(formatNpcLine(npc, line));
             playLivingChatCue(player, npc);
+            // the bubble, else the caption plate; never the chat (2026-12-05)
             de.aetherion.quests.talk.TalkUx talk = de.aetherion.quests.talk.TalkUx.get();
-            if (talk != null && npc != null) {
-                talk.line(player, npc.getId(), npc.getName(), line);
+            if (talk == null || npc == null || !talk.line(player, npc.getId(), npc.getName(), line)) {
+                de.aetherion.core.api.Spoken.line(player, npc == null ? null : npc.getName(), line);
             }
             DialogPace.mark(player, line);
             // Last line: the offer / topics land as it finishes typing; otherwise the full beat.
@@ -1370,9 +1369,7 @@ public class DialogManager implements Listener {
             gateFail = QuestStoryGate.riteKeeperFailReason(player, questManager);
         }
         if (gateFail != null) {
-            player.sendMessage("");
-            player.sendMessage(gateFail);
-            player.sendMessage("");
+            de.aetherion.core.api.Spoken.line(player, null, gateFail);
             if ("lesson_manager".equalsIgnoreCase(quest.getId())
                     && !QuestStoryGate.ledgerUnlocked(player, questManager)) {
                 String speaking = activeDialogNpc.get(player.getUniqueId());
@@ -1463,18 +1460,14 @@ public class DialogManager implements Listener {
             });
         }
 
-        player.sendMessage("");
-
-        player.sendMessage(
-                de.aetherion.quests.lang.LangPack.ui(player, "quest_accepted_banner", "§a§lQUEST ACCEPTED")
-        );
-
-        player.sendMessage(
-                "§7"
-                        + de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle())
-        );
-
-        player.sendMessage("");
+        // a small card, not a chat block (2026-12-05: the chat is for players)
+        String acceptedTitle = de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle());
+        String acceptedHead = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(
+                net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(
+                        de.aetherion.quests.lang.LangPack.ui(player, "quest_accepted_banner", "§a§lQUEST ACCEPTED")));
+        if (!de.aetherion.quests.api.Cards.note(player, "✦", acceptedHead, java.util.List.of("§7" + acceptedTitle), null)) {
+            ActionBarLane.show(player, "§a" + acceptedHead + " §8· §7" + acceptedTitle, 80);
+        }
 
     }
 
@@ -1492,14 +1485,7 @@ public class DialogManager implements Listener {
     ) {
 
 
-        player.sendMessage("");
-
-        player.sendMessage(
-                de.aetherion.quests.lang.LangPack.ui(player, "decline_chat", "§7Maybe another time.")
-        );
-
-        player.sendMessage("");
-
+        // no chat line: the NPC's own reaction below says it
         reactToOffer(player, quest, false);
 
     }

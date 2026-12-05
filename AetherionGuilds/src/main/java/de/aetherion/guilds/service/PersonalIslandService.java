@@ -1,5 +1,7 @@
 package de.aetherion.guilds.service;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.island.IslandFiles;
 import de.aetherion.guilds.island.IslandHost;
@@ -581,7 +583,7 @@ public final class PersonalIslandService {
             IslandBuilder.upgrade(world, originX(island), originZ(island), from, island.islandLevel(), island.biome());
         }
         save();
-        player.sendTitle("§6✦ Island Tier " + island.islandLevel() + " ✦", "§7Radius §f" + buildRadius(island)
+        HudStage.title(player, "§6✦ Island Tier " + island.islandLevel() + " ✦", "§7Radius §f" + buildRadius(island)
                 + " §8· §7more belts & machines", 5, 50, 15);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.2f);
         de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 40, Math.max(0.5, 0.5), null);

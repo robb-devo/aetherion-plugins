@@ -161,6 +161,13 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         HudStage.Caption caption = HudStage.caption(player);
         boolean moving = caption != null && ScreenArt.caption(pen, caption.speaker(), caption.text(),
                 org.bukkit.Bukkit.getCurrentTick() - caption.since(), caption.ticks());
+        // a place named during a film (2026-12-05: the card was only drawn outside films, so "Anker Harbour" over
+        // the boat and "Morningbell" over the flight in never showed as a card at all)
+        HudStage.Banner banner = HudStage.banner(player);
+        if (banner != null && ScreenArt.banner(pen, banner.title(), banner.subtitle(),
+                org.bukkit.Bukkit.getCurrentTick() - banner.since())) {
+            moving = true;
+        }
         carrier.show(player, pen.build());
         if (moving && gliding.add(player.getUniqueId())) {
             org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
