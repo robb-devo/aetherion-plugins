@@ -4,7 +4,7 @@
 const { app, BrowserWindow, Menu, shell, nativeTheme } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
-const assistant = require("./ai");
+const aiVault = require("./ai/ipc");
 
 const cfg = (() => {
   try {
@@ -37,7 +37,7 @@ if (!app.requestSingleInstanceLock()) {
       title: "Lullvane Bridge",
       autoHideMenuBar: true,
       icon: path.join(__dirname, "build", "icon.png"),
-      webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+      webPreferences: { preload: path.join(__dirname, "ai", "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     Menu.setApplicationMenu(null);
     win.loadURL(cfg.url);
@@ -64,17 +64,32 @@ if (!app.requestSingleInstanceLock()) {
     win.webContents.on("did-fail-load", (_e, code, _desc, _url, isMainFrame) => {
       if (isMainFrame && code !== -3) win.loadFile(path.join(__dirname, "offline.html"));
     });
-    // F2 or Ctrl+Shift+A opens the KI-Aufgaben window (own key, calls go straight from this PC to Anthropic).
+    // No menu bar means no Ctrl+V on Windows either. Put the edit shortcuts and a right-click menu back (key field, search, chat).
     win.webContents.on("before-input-event", (e, input) => {
-      if (input.type !== "keyDown") return;
-      if (input.key === "F2" || (input.control && input.shift && input.key.toLowerCase() === "a")) {
+      if (input.type !== "keyDown" || !(input.control || input.meta) || input.alt || input.shift) return;
+      const wc = win.webContents;
+      const act = { v: () => wc.paste(), c: () => wc.copy(), x: () => wc.cut(), a: () => wc.selectAll(), z: () => wc.undo() }[input.key.toLowerCase()];
+      if (act) {
         e.preventDefault();
-        assistant.open();
+        act();
       }
+    });
+    win.webContents.on("context-menu", (_e, p) => {
+      if (!p.isEditable && !p.selectionText) return;
+      Menu.buildFromTemplate([
+        { label: "Ausschneiden", role: "cut", enabled: p.editFlags.canCut },
+        { label: "Kopieren", role: "copy", enabled: p.editFlags.canCopy },
+        { label: "Einfügen", role: "paste", enabled: p.editFlags.canPaste },
+        { type: "separator" },
+        { label: "Alles auswählen", role: "selectAll" },
+      ]).popup({ window: win });
     });
     win.on("closed", () => (win = null));
   }
 
-  app.whenReady().then(create);
+  app.whenReady().then(() => {
+    aiVault.register(origin); // key vault for the panel's KI-Aufgaben page
+    create();
+  });
   app.on("window-all-closed", () => app.quit());
 }

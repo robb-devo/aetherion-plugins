@@ -2812,3 +2812,20 @@ button.list-item {
     display: none;
   }
 }
+
+/* KI-Aufgaben */
+.ai { display: grid; gap: 12px; }
+.ai-hint { margin: 0; }
+.ai-out { min-height: 220px; max-height: 52vh; overflow: auto; padding: 14px 16px; border-radius: var(--r-md); white-space: pre-wrap; word-break: break-word; }
+.ai-user { color: var(--text-2); border-left: 3px solid var(--accent); padding-left: 10px; margin: 10px 0; }
+.ai-bot { margin: 8px 0; }
+.ai-bot code { background: var(--well-2); border-radius: 6px; padding: 1px 5px; font-family: var(--mono); font-size: 13px; }
+.ai-pre { background: var(--well-2); border-radius: 10px; padding: 10px 12px; overflow: auto; margin: 8px 0; white-space: pre; font-family: var(--mono); font-size: 13px; }
+.ai-row { display: flex; gap: 8px; align-items: flex-end; }
+.ai-row .textarea { flex: 1; min-height: 48px; max-height: 200px; resize: none; }
+.ai-file { justify-self: start; cursor: pointer; }
+.ai-note { font-size: 12.5px; color: var(--text-3); }
+.ai-err { color: var(--red, #ff7a8a); font-size: 13px; }
+.ai-key { display: grid; gap: 12px; padding: 18px; max-width: 520px; }
+.ai-key h3 { margin: 0; }
+.ai-key p { margin: 0; }
