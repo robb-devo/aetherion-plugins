@@ -1,6 +1,6 @@
 // "KI-Aufgaben" window of the Bridge (F2 or Ctrl+Shift+A). Local page, local key, calls go from this process straight to
 // api.anthropic.com. The panel page in the main window has no access to any of this.
-const { BrowserWindow, ipcMain, dialog } = require("electron");
+const { BrowserWindow, ipcMain, dialog, Menu } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 const key = require("./key");
@@ -104,6 +104,25 @@ function open() {
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e, url) => {
     if (url !== win.webContents.getURL()) e.preventDefault(); // stay on our own page (a reload is fine)
+  });
+  // The window has no menu bar, which on Windows also removes copy/paste. Put the shortcuts and a right-click menu back.
+  win.webContents.on("before-input-event", (e, input) => {
+    if (input.type !== "keyDown" || !(input.control || input.meta) || input.alt || input.shift) return;
+    const wc = win.webContents;
+    const act = { v: () => wc.paste(), c: () => wc.copy(), x: () => wc.cut(), a: () => wc.selectAll(), z: () => wc.undo() }[input.key.toLowerCase()];
+    if (act) {
+      e.preventDefault();
+      act();
+    }
+  });
+  win.webContents.on("context-menu", (_e, p) => {
+    Menu.buildFromTemplate([
+      { label: "Ausschneiden", role: "cut", enabled: p.editFlags.canCut },
+      { label: "Kopieren", role: "copy", enabled: p.editFlags.canCopy },
+      { label: "Einfügen", role: "paste", enabled: p.editFlags.canPaste },
+      { type: "separator" },
+      { label: "Alles auswählen", role: "selectAll" },
+    ]).popup({ window: win });
   });
   win.loadFile(path.join(__dirname, "ui.html"));
   win.on("closed", () => {
