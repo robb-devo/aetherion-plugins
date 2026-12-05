@@ -180,7 +180,7 @@ mine-isle-districts:
       min-y: 62
       max-y: 88
       major: true
-      anchor: {world: world, x: 64.5, y: 81, z: 513.5}
+      anchor: {world: world, x: 64.5, y: 81, z: 520.5}
     kips_siding:
       name: "Kip's Siding"
       kind: hall
@@ -365,6 +365,7 @@ mine-scenes:
     pip: "103.5 90 612.5 90"
     marta: "48.5 -210 558.5 -90"
     hanne: "40.5 90 630.5 180"
+    hale: "50.5 90 534.5 -90"
   ambience:
     - "110.5 91 605.5 minecraft:block.furnace.fire_crackle 0.8 14 4"
     - "104.5 -79 579.5 minecraft:block.lava.pop 0.5 18 7"

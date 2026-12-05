@@ -7443,6 +7443,26 @@
     [
       8453,
       "aetherion:item/world/station_bell"
+    ],
+    [
+      8454,
+      "aetherion:item/world/pit_lamp_hang"
+    ],
+    [
+      8455,
+      "aetherion:item/world/pit_lamp_stand"
+    ],
+    [
+      8456,
+      "aetherion:item/world/pit_lamp_stand_soul"
+    ],
+    [
+      8457,
+      "aetherion:item/world/sheave_wheel"
+    ],
+    [
+      8458,
+      "aetherion:item/world/hoist_rope"
     ]
   ],
   "white_stained_glass_pane": [

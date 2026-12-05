@@ -420,6 +420,62 @@ def crystals(w, geo):
                     break
 
 
+SHAFT_DEPTH = 38                                           # free blocks under Kalle's pad
+
+
+def kalle_shaft(w, FLOOR):
+    """The shaft under Kalle's cage, for real (Robb 2026-12-05: "das man wirklich checkt, man geht gewaltig tief nach
+    unten"): three by three, 38 blocks down under the pad, which stays whole (the plugin opens it for the rider
+    alone and rides them down; it finds the depth by itself). What passes the cage on the way: twelve blocks of
+    lined shaft with lamps in niches and a timber ring every four, then raw rock in bands with older rings and two
+    blue lamps, then the shell of a geode: basalt, calcite, amethyst. Dim light all the way, so the wall is seen
+    to move."""
+    top = FLOOR - 1
+    lined = kit.Mix([("deepslate_bricks", 5), ("polished_deepslate", 2), ("cracked_deepslate_bricks", 1.2),
+                 ("cobbled_deepslate", 1.5)], scale=2.0, seed=541)
+    bands = ("cobbled_deepslate", "tuff", "blackstone", "smooth_basalt", "tuff", "cobbled_deepslate")
+    for i in range(SHAFT_DEPTH + 1):
+        y = top - i
+        last = i == SHAFT_DEPTH
+        for x in range(51, 56):
+            for z in range(558, 563):
+                inner = 52 <= x <= 54 and 559 <= z <= 561
+                corner = x in (51, 55) and z in (558, 562)
+                r = hash01(x, y, z, 547)
+                if inner and not last:
+                    w.set(x, y, z, "air")
+                    continue
+                if i < 12:
+                    if i % 4 == 3:
+                        state = log("y") if corner else log("x" if z in (558, 562) else "z")
+                    else:
+                        state = lined.at(x, y, z)
+                elif i < 26:
+                    if i % 6 == 1 and r < 0.8:
+                        state = "stripped_spruce_log[axis=%s]" % ("y" if corner else ("x" if z in (558, 562) else "z"))
+                    else:
+                        state = bands[(i + int(2 * hash01(x, 0, z, 549))) // 3 % len(bands)]
+                    if r < (i - 14) * 0.03:
+                        state = "amethyst_block"
+                elif i < 29:
+                    state = "smooth_basalt" if r > 0.25 else "amethyst_block"
+                elif i < 32:
+                    state = "calcite" if r > 0.4 else "amethyst_block"
+                else:
+                    state = "amethyst_block" if r > 0.12 else "calcite"
+                w.set(x, y, z, state)
+        if last:
+            break
+        # lamps in niches of the wall (the cage fills the shaft): three warm ones in the lined part, two blue below
+        niche = {2: 55, 6: 51, 10: 55, 16: 51, 22: 55}.get(i)
+        if niche:
+            w.set(niche, y, 560, "air")
+            w.set(niche, y - 1, 560, "polished_deepslate")
+            w.set(niche, y, 560, "lantern[hanging=false]" if i < 12 else "soul_lantern[hanging=false]")
+        elif i >= 12 and i % 3 == 0:
+            w.set(53, y, 560, "light[level=%d]" % (6 if i < 26 else 10))
+
+
 def floor(w, geo):
     """The floor of the cavern: the place of Kalle's Chain Shaft, the Last Lamp, the lift's landing. The shaft's
     headframe, wheel and cage are the plugin's (LullShaft builds them from display blocks on the spot it is given),
@@ -441,6 +497,7 @@ def floor(w, geo):
             if w.name(x, FLOOR, z) != "air" and w.is_air(x, y, z):
                 w.set(x, y, z, "polished_deepslate_wall")
                 w.set(x, y + 1, z, "soul_lantern[hanging=false]")
+    kalle_shaft(w, FLOOR)
     w.mark("kalle_shaft", 53, y, 560)
     w.mark("marta", 48, y, 558, facing="east")
     w.places["kalle_shaft"] = "53.5 %d 560.5 180" % y       # yaw: the way out of the cage, towards the lift
@@ -469,14 +526,26 @@ def benches(w, geo):
 
     for n, d in enumerate((9, 18, 27), 1):
         f = RIM - d
-        west = [z for z in range(AZ - 60, AZ - 20) if standable(AX - 9, f, z)]
-        east = [z for z in range(AZ - 60, AZ - 20) if standable(AX + 9, f, z)]
-        both = sorted(set(west) & set(east))
-        if len(both) < 3:
-            print("bench", n, "has no straight way through the rib", west, east)
+        # the rib's flanks are rough: on every row find the first standable cell either side of it
+        def flank(z, sign):
+            for k in range(9, 24):
+                if standable(AX + sign * k, f, z):
+                    return AX + sign * k
+            return None
+        rows = {}
+        for z in range(AZ - 58, AZ - 24):
+            xw, xe = flank(z, -1), flank(z, 1)
+            if xw is not None and xe is not None:
+                rows[z] = (xw, xe)
+        good = [z for z in rows if all(k in rows for k in (z - 2, z - 1, z + 1, z + 2))]
+        if not good:
+            print("bench", n, "has no straight way through the rib")
             continue
-        c = both[len(both) // 2]
-        for x in range(AX - 8, AX + 9):
+        c = min(good, key=lambda z: (max(rows[k][1] for k in range(z - 2, z + 3))
+                                     - min(rows[k][0] for k in range(z - 2, z + 3)), abs(z - (AZ - 40))))
+        xw = min(rows[k][0] for k in range(c - 2, c + 3))
+        xe = max(rows[k][1] for k in range(c - 2, c + 3))
+        for x in range(xw, xe + 1):
             for z in range(c - 2, c + 3):
                 h = noise_hash(x, f, z)
                 w.set(x, f, z, "stone_bricks" if h < 0.5 else ("cobblestone" if h < 0.8 else "gravel"))
@@ -484,14 +553,14 @@ def benches(w, geo):
                     w.set(x, y, z, "air")
             for z in (c - 2, c + 2):                           # the top corners stay rock: a low arch
                 w.set(x, f + 4, z, "andesite" if noise_hash(x, f + 4, z) < 0.5 else "cobblestone")
-        for i, x in enumerate(range(AX - 8, AX + 9, 4)):
+        for i, x in enumerate(range(xw + 1, xe, 4)):
             timber_set(w, x, c, f, (0, 1), half=2, height=4, lamp=(i % 2 == 1))
             if i % 2 == 1:
                 for ox in (-1, 1):
                     if w.is_air(x + ox, f + 3, c):
                         w.set(x + ox, f + 3, c, "light[level=13]")
-        w.mark("bench_%d" % n, AX + 11, f + 1, c)
-        w.mark("bench_%d_adit" % n, AX - 10, f + 1, c)
+        w.mark("bench_%d" % n, xe + 2, f + 1, c)
+        w.mark("bench_%d_adit" % n, xw - 1, f + 1, c)
         # the stream runs in a cut across the bench on the east side: planks over it, flush with the floor
         xs = [x for x in range(AX + 20, AX + 60) if standable(x, f, AZ - 3)]
         for x in xs:

@@ -4,7 +4,9 @@ The new Mining Isle is a rock pillar with one shaft, made from code like Morning
 Mining Eldervale schematic in place (main world of mmo-r, same footprint, same landing spot of the Origin pad).
 
 State 2026-12-04: **live on mmo-r since 22:17 CET** (round `isleswap`, PR #304; `docs/PROJECT_STATE.md`, section
-"The new Mining Isle"). The plugin's places come from the isle's marks; the jar's default config describes this isle.
+"The new Mining Isle"). The polish after Robb's first walk (2026-12-05: Headframe, rough pit walls, the Haul Road
+built all the way down, every lantern a prop, Kalle's real shaft, Hale at the lift) is in the code and goes live
+with the next swap round. The plugin's places come from the isle's marks; the jar's default config describes this isle.
 Concept and decisions: the doc "Neue Mining-Insel: Konzept", https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs.
 
     python pillar.py <out>      # <out>/dump (blocks + palette + marks) and <out>/isle.json (named spots, ore, places)
@@ -53,13 +55,26 @@ Rules the shape follows:
 - The depth needs the main world's floor at y -256 (today -64): a datapack overriding the overworld dimension
   type, in the same round as the swap, with a backup.
 - One way down on foot (Haul Road, half a block per block, level on every ring), one lift. Every hall hangs on a
-  ring by a doorway.
+  ring by a doorway. The road winds round the shaft more than twice, so it runs under itself: `haul_road` builds
+  every lap (until 2026-12-05 it built the first only and the road ended in the rock at depth 104), hangs a lamp
+  under the gallery roof every ten blocks, and sets a mark `road_NNN` every five blocks of depth, which `check.py`
+  walks to.
+- The pit is not turned on a lathe: each step has its own outline, crest and toe, rockfall scars with rubble at
+  their foot, a soil band under the rim, three old adits. The rib of the lift is raw rock in relief below a
+  masonry head (`town.pier_head`); only the lane behind the cage is flat, for the buntons that hold the guides.
+- The Headframe (`town.tower`): four legs square over the cage, three bays of girts and raking braces, two
+  backstays towards the winding house, the sheave (prop `sheave_wheel`) under a copper hood, the hoist rope (prop
+  `hoist_rope`) at 45 degrees into a dormer on the winding house's ridge.
 - The houses are our own designs, drawn in code from one kit; nothing is pasted from a download.
 - Lamps are model props (`decor.py` of the Morningbell toolkit keeps the list and sets their light blocks): the
   town has Morningbell's street lamps and house lanterns, the mine its own pit lamps (a miner's lamp on a raw
   timber prop or on a spike in the rock), and each lift station its bronze bell
   (`AetherionItems/tools/gen_world_props.py`). They stand on the same spots with the same light blocks, so a change
   of props is `decor.json` alone (`swap.py --decor-only`) plus the pack. `light[level=..]` blocks also stand where a hall's pit lamps and the crystal veins give light.
+- No vanilla lantern anywhere (Robb 2026-12-05: "alles soll custom props haben"): the pieces write a lantern block
+  where a lamp belongs, and `pillar.own_lamps` turns every one into a prop at the end (`pit_lamp_hang`,
+  `pit_lamp_stand`, the blue `pit_lamp_stand_soul`) with a light block in its cell. The cages' lamps in the plugin
+  are the same model.
 - From Robb's test of 2026-12-04: no vanilla work blocks as scenery (no anvils, furnaces, barrels, chests), every
   talking person has a free stage and twelve blocks to the next, every place hangs on a path (`check.py`).
 - People and scenes are marks in `isle.json` (otto, brann, pip, ilse, hanne, nan, old_wick, banksman, kip, bors,
@@ -78,7 +93,10 @@ Rules the shape follows:
   blocks. The purchased schematic's paste command is gone (it would paste the old isle into the new one).
 - **Lift.** `MineLift` (plugin): step onto a stage, pick a stop, ride in a cage of display entities. A stop opens
   for a player once they rang that station's bell on foot; the floor opens with the Undercroft's bell. Falling on
-  the isle never kills.
+  the isle never kills. Hale, the banksman (`MineCrew`, mark `hale` beside the gate at the top), says so.
+- **Kalle's shaft.** `works.kalle_shaft` digs a real shaft under the pad on the floor (three by three, 38 blocks:
+  lined, then rock, then a geode; lamps in niches). The pad stays whole. `LullShaft` probes for the shaft and, where
+  it finds one, rides the player down it in a cage of their own before the dark takes them to the Lullveins.
 
 ## The swap round (done once, 2026-12-04; the same steps put a changed isle in again)
 

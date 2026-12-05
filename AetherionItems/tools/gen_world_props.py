@@ -85,6 +85,13 @@ CODES = {
     'pit_lamp_twin': 8451,
     'pit_lamp_wall': 8452,
     'station_bell': 8453,
+    # second round (2026-12-05): the miner's lamp on a hook and standing (every lantern on the isle is one of
+    # ours), the sheave of the Headframe and its hoist rope
+    'pit_lamp_hang': 8454,
+    'pit_lamp_stand': 8455,
+    'pit_lamp_stand_soul': 8456,
+    'sheave_wheel': 8457,
+    'hoist_rope': 8458,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -103,6 +110,7 @@ ROPE = NS + 'rope'
 GOLD = 'minecraft:block/gold_block'
 COAL = 'minecraft:block/coal_block'
 GLASS = NS + 'lantern_glass'
+GLASS_SOUL = NS + 'lantern_glass_soul'
 BRASS = NS + 'brass'
 BRONZE = NS + 'bronze'
 
@@ -148,6 +156,21 @@ def paint_textures():
             base = _mix(base, (96, 62, 34), 0.25)
         return base
     _paint('lantern_glass', 811, 3, glass)
+
+    def glass_soul(x, y):
+        """the same pane over a soul flame: the cold blue of the lamps on the cavern floor"""
+        dx = (x - 7.5) / 8.0
+        dy = (y - 9.5) / 9.0
+        glow = max(0.0, 1.0 - (dx * dx * 1.6 + dy * dy))
+        base = _mix((28, 110, 132), (120, 226, 236), glow)
+        if glow > 0.72:
+            base = _mix(base, (222, 252, 255), (glow - 0.72) / 0.28)
+        if y <= 1:
+            base = _mix(base, (24, 40, 52), 0.45 if y == 0 else 0.2)
+        if x in (0, 15):
+            base = _mix(base, (30, 62, 78), 0.25)
+        return base
+    _paint('lantern_glass_soul', 820, 3, glass_soul)
 
     def rail_top(x, y):
         """the running face of a rail: polished by the wheels, a little rust at the edges"""
@@ -1026,6 +1049,60 @@ def pit_lamp_wall():
     return model({'w': WOOD, 'i': IRON, 'b': BRASS, 'g': GLASS}, els, particle=IRON), [centre]
 
 
+def pit_lamp_hang():
+    """A miner's lamp on a hook: it hangs in its cell from the beam, the chain or the roof above it."""
+    I = '#i'
+    els = [box([7.6, 13.3, 7.6], [8.4, 16.0, 8.4], I),
+           box([6.9, 12.8, 7.7], [9.1, 13.4, 8.3], I)]
+    lan, centre = pit_lantern(8.0, 8.0, 13.3, k=1.0)
+    return model({'i': IRON, 'b': BRASS, 'g': GLASS}, els + lan, particle=BRASS), [centre]
+
+
+def pit_lamp_stand(soul=False):
+    """A miner's lamp set down on a wall head, a post or a shelf: it stands on the floor of its cell. The soul
+    one burns blue (the cavern floor, by Kalle's shaft)."""
+    k = 1.1
+    lan, centre = pit_lantern(8.0, 8.0, 12.9 * k, k=k)
+    return model({'i': IRON, 'b': BRASS, 'g': GLASS_SOUL if soul else GLASS}, lan, particle=BRASS), [centre]
+
+
+def sheave_wheel():
+    """The sheave of the Headframe: an iron rim on eight timber spokes, a brass hub on an iron axle. It stands in
+    the plane of the rope (the model's y and z), its middle at the model's middle, 2.75 blocks across at scale 1."""
+    I, W, B = '#i', '#w', '#b'
+    c = 8.0
+    r, t, x0, x1 = 21.0, 2.2, 6.8, 9.2
+    seg = 2.0 * r * math.tan(math.pi / 16.0) + 0.5
+    els = []
+    for i in range(16):
+        phi = i * 22.5
+        cy, cz = c + r * math.sin(math.radians(phi)), c + r * math.cos(math.radians(phi))
+        a = ((90.0 - phi + 90.0) % 180.0) - 90.0
+        if -45.0 <= a <= 45.0:                  # a piece lying along z, turned
+            els.append(box([x0, round(cy - t / 2, 3), round(cz - seg / 2, 3)], [x1, round(cy + t / 2, 3), round(cz + seg / 2, 3)],
+                           I, rot={'angle': a, 'axis': 'x', 'origin': [8.0, round(cy, 3), round(cz, 3)]}))
+        else:                                   # a piece standing along y, turned
+            b_ = a - 90.0 if a > 45.0 else a + 90.0
+            els.append(box([x0, round(cy - seg / 2, 3), round(cz - t / 2, 3)], [x1, round(cy + seg / 2, 3), round(cz + t / 2, 3)],
+                           I, rot={'angle': b_, 'axis': 'x', 'origin': [8.0, round(cy, 3), round(cz, 3)]}))
+    for a in (0, 45, -45):
+        els.append(box([7.3, 7.2, c - 20.0], [8.7, 8.8, c + 20.0], W, rot={'angle': a, 'axis': 'x', 'origin': [8.0, 8.0, 8.0]}))
+    els.append(box([7.3, c - 20.0, 7.2], [8.7, c + 20.0, 8.8], W))
+    els += [
+        box([6.2, 5.4, 5.4], [9.8, 10.6, 10.6], B),
+        box([5.9, 6.2, 6.2], [10.1, 9.8, 9.8], B, rot={'angle': 45, 'axis': 'x', 'origin': [8.0, 8.0, 8.0]}),
+        box([2.0, 7.0, 7.0], [14.0, 9.0, 9.0], I),
+    ]
+    return model({'i': IRON, 'w': WOOD, 'b': BRASS}, els, particle=IRON)
+
+
+def hoist_rope():
+    """A length of the hoist rope, running up at 45 degrees towards the model's front (+z): from the winding house
+    up to the sheave. 2.12 blocks along and up at scale 1; the lengths are set end to end."""
+    els = [box([7.3, 7.3, -16.0], [8.7, 8.7, 32.0], '#r', rot={'angle': -45, 'axis': 'x', 'origin': [8.0, 8.0, 8.0]})]
+    return model({'r': ROPE}, els, particle=ROPE)
+
+
 def station_bell():
     """The bell of a lift station: cast bronze under a timber yoke with iron straps, an iron band round the waist,
     the clapper, and a short rope with a red grip. It hangs in the cell under the arm of its post (the shackle
@@ -1068,7 +1145,8 @@ def main():
                      ('lamp_low', lamp_low), ('lamp_quay', lamp_quay), ('lantern_top', lantern_top),
                      ('tool_rack', tool_rack), ('bell_frame', bell_frame),
                      ('pit_lamp', lambda: pit_lamp((1,))), ('pit_lamp_twin', lambda: pit_lamp((1, -1))),
-                     ('pit_lamp_wall', pit_lamp_wall)):
+                     ('pit_lamp_wall', pit_lamp_wall), ('pit_lamp_hang', pit_lamp_hang),
+                     ('pit_lamp_stand', pit_lamp_stand), ('pit_lamp_stand_soul', lambda: pit_lamp_stand(True))):
         m, centres = fn()
         built[name] = m
         lights[name] = [[round(v, 2) for v in c] for c in centres]
@@ -1077,6 +1155,7 @@ def main():
         'stone_pallet': stone_pallet(), 'wheelbarrow': wheelbarrow(), 'signpost': signpost(),
         'rowboat': rowboat(), 'fish_rack': fish_rack(), 'creels': creels(), 'sacks': sacks(),
         'weapon_rack': weapon_rack(), 'morning_bell': morning_bell(), 'station_bell': station_bell(),
+        'sheave_wheel': sheave_wheel(), 'hoist_rope': hoist_rope(),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():

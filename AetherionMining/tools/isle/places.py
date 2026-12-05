@@ -252,7 +252,8 @@ def build(out):
     crew = {}
     for who in ("bors", "edda", "jory"):
         crew[who], _ = work_spot(isle, who)
-    for who, toward in (("pip", "forge_hammer"), ("marta", "kalle_shaft"), ("hanne", "assay_office")):
+    for who, toward in (("pip", "forge_hammer"), ("marta", "kalle_shaft"), ("hanne", "assay_office"),
+                        ("hale", "lift_top")):
         x, y, z = isle.mark(who)
         if (x, y, z) not in isle.stand:
             x, y, z = isle.nearest_stand(x, y, z, reach=2, dy=1)

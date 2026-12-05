@@ -375,9 +375,30 @@ def standins(w):
         elif kind == "station_bell":
             if w.is_air(x, y, z):
                 w.set(x, y, z, "bell[attachment=ceiling,facing=north]")
-        elif kind in ("lamp_wall", "pit_lamp_wall"):
+        elif kind in ("lamp_wall", "pit_lamp_wall", "pit_lamp_hang"):
             if w.is_air(x, y, z) or w.name(x, y, z) == "light":
                 w.set(x, y, z, "lantern[hanging=true]")
+        elif kind in ("pit_lamp_stand", "pit_lamp_stand_soul"):
+            if w.is_air(x, y, z) or w.name(x, y, z) == "light":
+                w.set(x, y, z, "%slantern[hanging=false]" % ("soul_" if kind.endswith("soul") else ""))
+        elif kind == "sheave_wheel":
+            r = 1.375 * p["scale"]
+            cy, cz = p["y"] + p.get("lift", 0.0), p["z"]
+            for dy in range(-4, 5):
+                for dz in range(-4, 5):
+                    yy, zz = int(math.floor(cy)) + dy, int(math.floor(cz)) + dz
+                    d = math.hypot(yy + 0.5 - cy, zz + 0.5 - cz)
+                    if abs(d - r + 0.4) <= 0.55 and w.is_air(x, yy, zz):
+                        w.set(x, yy, zz, "polished_blackstone")
+                    elif d < r - 0.9 and (abs(yy + 0.5 - cy) < 0.6 or abs(zz + 0.5 - cz) < 0.6) and w.is_air(x, yy, zz):
+                        w.set(x, yy, zz, "dark_oak_fence")
+        elif kind == "hoist_rope":
+            n = int(round(2.1213 * p["scale"]))
+            cy, cz = p["y"] + p.get("lift", 0.0), p["z"]
+            for k in range(-n // 2, n // 2 + 1):
+                yy, zz = int(math.floor(cy + k)), int(math.floor(cz + k))
+                if w.is_air(x, yy, zz):
+                    w.set(x, yy, zz, "chain[axis=z]")
 
 
 class OnlyAir:
