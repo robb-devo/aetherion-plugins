@@ -8,6 +8,7 @@ const path = require("node:path");
 const key = require("./key");
 
 const MODELS = new Set(["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
+const REPO_CWD = "C:\\Users\\Robbi\\IdeaProjects\\_deploy\\aetherion-plugins";
 const DEFAULT_CWD = "C:\\Users\\Robbi\\IdeaProjects";
 const BUDGETS = new Set([2, 5, 10, 25, 50]);
 
@@ -38,7 +39,7 @@ const APPEND =
   "Du läufst in der Lullvane Bridge auf Robbs PC, mit seinem eigenen API-Key. Robb spricht Deutsch und ist kein Programmierer: " +
   "Berichte kurz in einfachem Deutsch, zuerst das Ergebnis. Frag nicht nach, wenn der nächste Schritt klar ist, mach ihn. " +
   "Die Bridge fragt Robb selbst, bevor etwas Riskantes passiert (Deploy, Neustart, Löschen, Force-Push, Merge). " +
-  "Das Repo robb-devo/aetherion-plugins liegt in IdeaProjects; dort stehen die Regeln in CLAUDE.md und docs/PROJECT_STATE.md.";
+  "Das Repo robb-devo/aetherion-plugins liegt in C:\\Users\\Robbi\\IdeaProjects\\_deploy\\aetherion-plugins (nicht direkt in IdeaProjects). Mach dort zuerst git pull --ff-only; die Regeln stehen in CLAUDE.md und docs/PROJECT_STATE.md.";
 
 function summarize(name, input) {
   const i = input || {};
@@ -64,7 +65,8 @@ function register(panelOrigin) {
     if (!req || typeof req.prompt !== "string" || !req.prompt.trim()) return { ok: false, error: "Leere Aufgabe." };
     const model = MODELS.has(req.model) ? req.model : "claude-opus-5-5";
     const budget = BUDGETS.has(req.budget) ? req.budget : 5;
-    const cwd = req.cwd && fs.existsSync(req.cwd) ? req.cwd : fs.existsSync(DEFAULT_CWD) ? DEFAULT_CWD : app.getPath("home");
+    const asked = req.cwd && req.cwd.replace(/[\\/]+$/, "") !== DEFAULT_CWD ? req.cwd : "";
+    const cwd = asked && fs.existsSync(asked) ? asked : fs.existsSync(REPO_CWD) ? REPO_CWD : fs.existsSync(DEFAULT_CWD) ? DEFAULT_CWD : app.getPath("home");
     const send = (ev) => !e.sender.isDestroyed() && e.sender.send("agent:event", ev);
     const ac = new AbortController();
     const asks = new Map();
