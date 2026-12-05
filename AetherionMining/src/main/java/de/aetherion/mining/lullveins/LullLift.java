@@ -15,16 +15,19 @@ import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,15 +35,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Kalle's chain lift: one shaft beside the Heart, three stops (Hell's jetty, the Kernring, Heaven's jetty). A ride is
- * a cage of display blocks around an invisible seat that glides along the chains; the player rides the seat, so the
- * client moves them smoothly. Every ride has its own cage. Sneaking off mid-ride is not allowed (the shaft is long).
+ * Kalle's chain lift: one shaft beside the Heart, three stops (Hell's jetty, the Kernring, Heaven's jetty), and
+ * since shape 5 a paternoster (Robb, second full run: "die ganze zeit ... links hoch und rechts runter fahren ...
+ * spieler quasi drauf springen ... hält kurz auf jeder etage ... wirft er den spieler smart raus"): the west lane
+ * only goes up, the east lane only goes down, two cages on each, half a round apart. A cage rises out of Hell's
+ * floor (or comes down out of the winding house over Heaven), waits a moment at every stop and is gone again at the
+ * far end. Nobody calls it: the rail is open in front of each lane, and whoever steps off the landing into a
+ * waiting cage rides it. Sneak at a stop to get off; at the last stop the cage sets everybody down.
  *
- * <p>Two cages hang side by side (package 2, 2026-12-04; Robb after David's playtest: a nicer cage, and two so two
- * people can ride): one west and one east of the middle chain. Whoever boards takes the freer side, so two players
- * who board together ride next to each other instead of inside one another's cage. The cage itself is a miner's
- * cage: a plank deck with a copper rim, four timbers, a stepped copper roof, thin rails and a yoke that runs on the
- * two chains beside it.
+ * <p>A cage is display blocks on an invisible carrier; a rider sits on a seat of their own that keeps pace with it,
+ * so the client moves them smoothly. Stepping into the open shaft where no cage waits is harmless: a nudge back to
+ * the landing, and whoever is in the shaft between two stops without a cage stands on the landing above again.
  */
 final class LullLift implements Listener {
 
@@ -76,285 +81,439 @@ final class LullLift implements Listener {
         }
     }
 
-    /** Blocks per tick (about 6 blocks a second). */
-    private static final double SPEED = 0.3;
+    /** Blocks per tick (seven blocks a second). */
+    private static final double SPEED = 0.35;
+    /** Ticks a cage waits at a stop. */
+    private static final int DWELL = 70;
     private static final double CAGE_X = LullShape.CX + 0.5;
-    /** The two cages: this far west and east of the middle chain (their own middles). */
+    /** The two lanes: this far west (up) and east (down) of the middle chain (their own middles). */
     private static final double LANE_OFF = 1.25;
     /** From the middle chain to the outer ones. */
     private static final double CHAIN_OFF = LullShape.LIFT_WIDE + 1.0;
     private static final double CAGE_Z = LullShape.LIFT_Z + 0.5;
     /** A rider sits lower than the seat: lift the seat so their feet land on the cage floor. */
     private static final double SEAT_UP = 0.55;
+    /**
+     * A cage starts this far under Hell's stop (under the dark at the bottom of the pit) and ends this far over
+     * Heaven's (in the dark inside the winding house): at both ends it is out of sight before it is taken off.
+     */
+    static final double UNDER = LullShape.PIT_DEEP + 3.5;
+    static final double OVER = LullShape.HOUSE_UP + 0.4;
+    /** Our own lamp (the miner's lamp on a hook of the world props): no vanilla lantern in the cage. */
+    private static final int LAMP_MODEL = 8454;
+    /** The open shaft between the landings (a player's middle): the jetties end at z -23, the ring's bridge at -20. */
+    private static final double VOID_NORTH = LullShape.LIFT_Z - LullShape.LIFT_HALF;
+    private static final double VOID_SOUTH = LullShape.LIFT_Z + LullShape.LIFT_HALF + 1.0;
+    /** How far over the Kernring a rider from Kalle's chain shaft on the isle starts the last stretch down. */
+    private static final double ARRIVE_DROP = 9.0;
+
+    private static final Stop[] UP = {Stop.HELL, Stop.RING, Stop.HEAVEN};
+    private static final Stop[] DOWN = {Stop.HEAVEN, Stop.RING, Stop.HELL};
 
     private final Lullveins lv;
-    private final Map<UUID, Ride> rides = new ConcurrentHashMap<>();
+    private final List<Cage> cages = new ArrayList<>();
+    private final Map<UUID, Cage> riding = new ConcurrentHashMap<>();
+    /** Tick of the last hint or nudge per player, so neither comes every tick. */
+    private final Map<UUID, Long> nudged = new HashMap<>();
+    private boolean running;
+    private long ticks;
 
     LullLift(Lullveins lv) {
         this.lv = lv;
     }
 
-    private final class Ride {
+    private static final class Rider {
         final Player player;
         final ItemDisplay seat;
-        final List<Display> parts = new ArrayList<>();
-        final Stop from;
-        final Stop to;
-        final int lane;
-        double y;
-        final double targetY;
-        boolean arriving;
-        int age;
+        final double dz;
+        /** Set down here without asking (someone who came down Kalle's shaft from the isle); null = their choice. */
+        final Stop exitAt;
+        boolean leaving;
 
-        Ride(Player player, ItemDisplay seat, Stop from, Stop to, int lane) {
+        Rider(Player player, ItemDisplay seat, double dz, Stop exitAt) {
             this.player = player;
             this.seat = seat;
-            this.from = from;
-            this.to = to;
+            this.dz = dz;
+            this.exitAt = exitAt;
+        }
+    }
+
+    private final class Cage {
+        /** 0 = west, up; 1 = east, down. */
+        final int lane;
+        /** A cage for one arrival from the isle: it is not sent round again. */
+        final boolean extra;
+        ItemDisplay carrier;
+        final List<Display> parts = new ArrayList<>();
+        final Map<UUID, Rider> riders = new HashMap<>();
+        double y;
+        /** The stop it heads for (index into its lane's stops); 3 = on its way out. */
+        int next;
+        /** Ticks left at the stop it stands at (0 = moving). */
+        int dwell;
+        /** Ticks until it starts its first round. */
+        int wait;
+        /** Ticks since it last left a stop (or started). */
+        int age;
+
+        Cage(int lane, boolean extra) {
             this.lane = lane;
-            this.y = from.y;
-            this.targetY = to.y;
+            this.extra = extra;
+        }
+
+        Stop[] stops() {
+            return lane == 0 ? UP : DOWN;
+        }
+
+        double x() {
+            return CAGE_X + (lane == 0 ? -LANE_OFF : LANE_OFF);
+        }
+
+        double startY() {
+            return lane == 0 ? Stop.HELL.y - UNDER : Stop.HEAVEN.y + OVER;
+        }
+
+        double endY() {
+            return lane == 0 ? Stop.HEAVEN.y + OVER : Stop.HELL.y - UNDER;
+        }
+
+        /** The stop it stands at, or null while it moves. */
+        Stop docked() {
+            return dwell > 0 && next < 3 ? stops()[next] : null;
+        }
+
+        boolean live() {
+            return carrier != null && carrier.isValid();
         }
     }
 
     boolean riding(Player player) {
-        return player != null && rides.containsKey(player.getUniqueId());
+        return player != null && riding.containsKey(player.getUniqueId());
     }
 
     boolean anyRide() {
-        return !rides.isEmpty();
+        return !riding.isEmpty();
     }
 
-    /** Boards {@code player} at {@code from} for {@code to}. */
-    void ride(Player player, Stop from, Stop to) {
-        World world = lv.world();
-        if (world == null || player == null || from == to || riding(player) || !lv.isLull(player.getWorld())) {
-            return;
+    // ── The round ────────────────────────────────────────────────────────────────────────────────────────────
+
+    /** Ticks one cage takes for a whole round (the same sums as {@link #move}, without a cage). */
+    private static int roundTicks() {
+        double y = Stop.HELL.y - UNDER;
+        int ticks = 0;
+        int age = 0;
+        for (int next = 0; next <= 3; next++) {
+            double target = next < 3 ? UP[next].y : Stop.HEAVEN.y + OVER;
+            while (target - y > 0.001) {
+                y += step(target - y, age++, next < 3);
+                ticks++;
+            }
+            if (next < 3) {
+                ticks += DWELL;
+                age = 0;
+            }
         }
-        if (player.getLocation().distanceSquared(from.landing(world)) > 36) {
-            LullText.say(player, "§7Step up to the lift first.", "§7Stell dich erst an den Aufzug.");
-            return;
+        return ticks;
+    }
+
+    /** How far a cage goes this tick: easing in after a stop, easing out over the last four blocks before one. */
+    private static double step(double left, int age, boolean toStop) {
+        double easeIn = Math.min(1.0, 0.2 + age / 20.0);
+        double easeOut = toStop && left < 4 ? Math.max(0.3, left / 4.0) : 1.0;
+        return Math.min(left, SPEED * Math.min(easeIn, easeOut));
+    }
+
+    /** The two lanes lie in two chunks (the border runs along the middle chain): each cage minds its own. */
+    private static boolean loaded(World world, Cage cage) {
+        return world.isChunkLoaded((int) Math.floor(cage.x()) >> 4, LullShape.LIFT_Z >> 4);
+    }
+
+    private void start() {
+        int half = roundTicks() / 2;
+        for (int lane = 0; lane < 2; lane++) {
+            for (int k = 0; k < 2; k++) {
+                Cage cage = new Cage(lane, false);
+                // the two lanes a quarter round apart, so the stops are served in turn
+                cage.wait = k * half + lane * (half / 2);
+                cage.y = cage.startY();
+                cages.add(cage);
+            }
         }
-        int lane = lane(player);
-        double x = CAGE_X + (lane == 0 ? -LANE_OFF : LANE_OFF);
-        Location at = new Location(world, x, from.y + SEAT_UP, CAGE_Z, 0f, 0f);
-        ItemDisplay seat = world.spawn(at, ItemDisplay.class, d -> {
-            d.setPersistent(false);
-            d.addScoreboardTag(Lullveins.PROP_TAG);
-            d.setTeleportDuration(2);
-            d.setViewRange(4.0f);
-        });
-        Ride ride = new Ride(player, seat, from, to, lane);
-        cage(ride, world, at);
-        player.teleport(new Location(world, x, from.y + 0.05, CAGE_Z, player.getLocation().getYaw(), 0f));
-        seat.addPassenger(player);
-        rides.put(player.getUniqueId(), ride);
-        player.playSound(at, Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 1.0f, 0.6f);
-        player.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.PLAYERS, 0.7f, 0.8f);
-        boolean de = LullText.de(player);
-        ActionBarLane.show(player, LullText.c("§eKalle §8» §7" + (de ? kalleLineDe() : kalleLineEn())), 80);
+        running = true;
         lv.cast().crank(true);
     }
 
-    /** How far over the Kernring a rider from Kalle's chain shaft on the isle starts the last stretch down. */
-    private static final double ARRIVE_DROP = 9.0;
-
-    /**
-     * Where someone who rode Kalle's chain shaft down from the isle comes in (Robb 2026-12-04: "vor dem fahrstuhl
-     * ankommen"): in a cage over the Kernring, on the freer side. {@link #arrive(Player)} takes it from there.
-     */
-    Location arrivalStart(World world) {
-        int west = 0;
-        int east = 0;
-        for (Ride ride : rides.values()) {
-            if (ride.lane == 0) {
-                west++;
-            } else {
-                east++;
-            }
-        }
-        double x = CAGE_X + (east < west ? LANE_OFF : -LANE_OFF);
-        return new Location(world, x, Stop.RING.y + ARRIVE_DROP + 0.05, CAGE_Z, 0f, 0f);
-    }
-
-    /** The last stretch of the shaft: the cage glides down to the Kernring and lets them out in front of the lift. */
-    void arrive(Player player) {
+    /** Takes every cage off the chains (nobody is here, or the shaft's chunks are not loaded). */
+    private void stop() {
         World world = lv.world();
-        if (world == null || player == null || riding(player) || !lv.isLull(player.getWorld())) {
-            return;
-        }
-        int lane = player.getLocation().getX() < CAGE_X ? 0 : 1;
-        double x = CAGE_X + (lane == 0 ? -LANE_OFF : LANE_OFF);
-        double feet = player.getLocation().getY();
-        Location at = new Location(world, x, feet + SEAT_UP, CAGE_Z, 0f, 0f);
-        ItemDisplay seat = world.spawn(at, ItemDisplay.class, d -> {
-            d.setPersistent(false);
-            d.addScoreboardTag(Lullveins.PROP_TAG);
-            d.setTeleportDuration(2);
-            d.setViewRange(4.0f);
-        });
-        Ride ride = new Ride(player, seat, Stop.RING, Stop.RING, lane);
-        ride.y = feet;
-        // no brake jolt: they come in moving
-        ride.age = 12;
-        cage(ride, world, at);
-        player.setFallDistance(0f);
-        // the dark of the shaft above lifts as the cage comes into the light of the ring
-        player.removePotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS);
-        seat.addPassenger(player);
-        rides.put(player.getUniqueId(), ride);
-        player.playSound(at, Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.8f, 0.6f);
-        lv.cast().crank(true);
-    }
-
-    /** The freer of the two cages; when both are as busy, the one on the side the player stands on. */
-    private int lane(Player player) {
-        int west = 0;
-        int east = 0;
-        for (Ride ride : rides.values()) {
-            if (ride.lane == 0) {
-                west++;
-            } else {
-                east++;
+        for (Cage cage : cages) {
+            for (Rider rider : List.copyOf(cage.riders.values())) {
+                Stop near = nearestStop(cage.y);
+                setDown(cage, rider, world != null && rider.player.isOnline() && lv.isLull(rider.player.getWorld()) ? near : null);
             }
+            strike(cage);
         }
-        if (west != east) {
-            return west < east ? 0 : 1;
-        }
-        return player.getLocation().getX() < CAGE_X ? 0 : 1;
-    }
-
-    private void cage(Ride ride, World world, Location at) {
-        BlockData deck = Material.DARK_OAK_PLANKS.createBlockData();
-        BlockData copper = Material.WAXED_CUT_COPPER.createBlockData();
-        BlockData metal = Material.WAXED_COPPER_BLOCK.createBlockData();
-        BlockData iron = Material.IRON_BLOCK.createBlockData();
-        BlockData post = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=y]");
-        BlockData beamX = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]");
-        BlockData beamZ = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=z]");
-        BlockData lamp = Bukkit.createBlockData("minecraft:lantern[hanging=true]");
-        float hx = 1.0f;    // half the cage's width (x)
-        float hz = 1.4f;    // half its depth (z)
-        // The deck under the feet, a copper rim round it.
-        box(ride, world, at, deck, -hx, -0.2f, -hz, 2 * hx, 0.2f, 2 * hz);
-        box(ride, world, at, copper, -hx - 0.06f, -0.27f, -hz - 0.06f, 2 * hx + 0.12f, 0.15f, 0.12f);
-        box(ride, world, at, copper, -hx - 0.06f, -0.27f, hz - 0.06f, 2 * hx + 0.12f, 0.15f, 0.12f);
-        box(ride, world, at, copper, -hx - 0.06f, -0.27f, -hz + 0.06f, 0.12f, 0.15f, 2 * hz - 0.12f);
-        box(ride, world, at, copper, hx - 0.06f, -0.27f, -hz + 0.06f, 0.12f, 0.15f, 2 * hz - 0.12f);
-        // A timber on each corner, a frame on top of them.
-        for (int sx = -1; sx <= 1; sx += 2) {
-            for (int sz = -1; sz <= 1; sz += 2) {
-                box(ride, world, at, post, sx > 0 ? hx - 0.2f : -hx, 0f, sz > 0 ? hz - 0.2f : -hz, 0.2f, 2.5f, 0.2f);
-            }
-        }
-        box(ride, world, at, beamX, -hx, 2.5f, -hz, 2 * hx, 0.18f, 0.2f);
-        box(ride, world, at, beamX, -hx, 2.5f, hz - 0.2f, 2 * hx, 0.18f, 0.2f);
-        box(ride, world, at, beamZ, -hx, 2.5f, -hz + 0.2f, 0.2f, 0.18f, 2 * hz - 0.4f);
-        box(ride, world, at, beamZ, hx - 0.2f, 2.5f, -hz + 0.2f, 0.2f, 0.18f, 2 * hz - 0.4f);
-        // The roof: two steps of copper and a ridge.
-        box(ride, world, at, copper, -hx - 0.2f, 2.68f, -hz - 0.2f, 2 * hx + 0.4f, 0.1f, 2 * hz + 0.4f);
-        box(ride, world, at, copper, -hx + 0.25f, 2.78f, -hz + 0.15f, 2 * hx - 0.5f, 0.1f, 2 * hz - 0.3f);
-        box(ride, world, at, metal, -0.14f, 2.88f, -hz + 0.35f, 0.28f, 0.1f, 2 * hz - 0.7f);
-        // Thin rails: two on each long side, one across each end.
-        for (int sx = -1; sx <= 1; sx += 2) {
-            float rx = sx > 0 ? hx - 0.13f : -hx + 0.06f;
-            box(ride, world, at, metal, rx, 0.55f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f);
-            box(ride, world, at, metal, rx, 1.0f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f);
-        }
-        box(ride, world, at, metal, -hx + 0.2f, 1.0f, -hz + 0.06f, 2 * hx - 0.4f, 0.07f, 0.07f);
-        box(ride, world, at, metal, -hx + 0.2f, 1.0f, hz - 0.13f, 2 * hx - 0.4f, 0.07f, 0.07f);
-        // A lantern under the roof.
-        box(ride, world, at, lamp, -0.3f, 2.08f, -0.3f, 0.6f, 0.6f, 0.6f);
-        // The yoke: a beam over the roof from one chain to the other, an iron shoe round each chain. The two cages
-        // share the middle chain, so each keeps to its own side of it (north or south) and they never overlap.
-        float west = (float) ((ride.lane == 0 ? -CHAIN_OFF : 0.0) - (ride.lane == 0 ? -LANE_OFF : LANE_OFF));
-        float east = (float) ((ride.lane == 0 ? 0.0 : CHAIN_OFF) - (ride.lane == 0 ? -LANE_OFF : LANE_OFF));
-        float zo = ride.lane == 0 ? -0.26f : 0.02f;
-        box(ride, world, at, beamX, west - 0.2f, 3.0f, zo, east - west + 0.4f, 0.2f, 0.24f);
-        box(ride, world, at, post, -0.1f, 2.9f, zo, 0.2f, 0.12f, 0.24f);
-        box(ride, world, at, iron, west - 0.2f, 2.92f, zo, 0.4f, 0.36f, 0.24f);
-        box(ride, world, at, iron, east - 0.2f, 2.92f, zo, 0.4f, 0.36f, 0.24f);
-    }
-
-    /** One box of the cage: its low corner (relative to the cage's middle at floor height) and its size. */
-    private void box(Ride ride, World world, Location at, BlockData data, float x, float y, float z, float w, float h, float d) {
-        part(ride, world, at, data, new Vector3f(x, y, z), new Vector3f(w, h, d));
-    }
-
-    private void part(Ride ride, World world, Location at, BlockData data, Vector3f translation, Vector3f scale) {
-        translation.y -= (float) SEAT_UP;
-        BlockDisplay d = world.spawn(at, BlockDisplay.class, b -> {
-            b.setPersistent(false);
-            b.addScoreboardTag(Lullveins.PROP_TAG);
-            b.setBlock(data);
-            b.setViewRange(4.0f);
-            b.setBrightness(new Display.Brightness(13, 15));
-            b.setTransformation(new Transformation(translation, new Quaternionf(), scale, new Quaternionf()));
-        });
-        ride.seat.addPassenger(d);
-        ride.parts.add(d);
-    }
-
-    void tick() {
-        if (rides.isEmpty()) {
-            return;
-        }
-        for (Ride ride : List.copyOf(rides.values())) {
-            ride.age++;
-            if (!ride.player.isOnline() || !ride.seat.isValid() || !lv.isLull(ride.player.getWorld())) {
-                end(ride, false);
-                continue;
-            }
-            // Off the seat some other way (a teleport, a dash, a staff /tp): the ride ends where they are, so the
-            // empty cage never pulls them back to the landing on arrival.
-            if (!ride.seat.equals(ride.player.getVehicle())) {
-                end(ride, false);
-                continue;
-            }
-            if (ride.age < 12) {
-                // A short jolt while the brake lets go.
-                continue;
-            }
-            double dir = Math.signum(ride.targetY - ride.y);
-            double left = Math.abs(ride.targetY - ride.y);
-            // Ease in over the first second, ease out over the last four blocks.
-            double easeIn = ride.from == ride.to ? 1.0 : Math.min(1.0, 0.2 + (ride.age - 12) / 20.0);
-            double easeOut = left < 4 ? Math.max(0.35, left / 4.0) : 1.0;
-            double step = Math.min(left, SPEED * Math.min(easeIn, easeOut));
-            ride.y += dir * step;
-            Location next = ride.seat.getLocation();
-            next.setY(ride.y + SEAT_UP);
-            ride.seat.teleport(next, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-            if (ride.age % 14 == 0) {
-                ride.player.playSound(next, Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.6f, 0.6f + ThreadLocalRandom.current().nextFloat() * 0.2f);
-            }
-            if (left <= 0.001) {
-                end(ride, true);
-            }
-        }
-        if (rides.isEmpty()) {
+        cages.clear();
+        riding.clear();
+        running = false;
+        if (lv.cast() != null) {
             lv.cast().crank(false);
         }
     }
 
-    private void end(Ride ride, boolean arrived) {
-        rides.remove(ride.player.getUniqueId());
-        ride.arriving = true;
+    void tick() {
+        ticks++;
         World world = lv.world();
-        if (ride.player.isOnline()) {
-            ride.seat.removePassenger(ride.player);
-            if (arrived && world != null) {
-                ride.player.teleport(ride.to.landing(world));
-                ride.player.setFallDistance(0f);
-                ride.player.playSound(ride.player.getLocation(), Sound.BLOCK_IRON_DOOR_OPEN, SoundCategory.PLAYERS, 0.7f, 0.9f);
-                boolean de = LullText.de(ride.player);
-                ActionBarLane.show(ride.player, LullText.c("§eKalle §8» §7" + (de ? "Endstation " : "Last stop, ") + ride.to.label(de) + "§7!"), 50);
+        if (world == null) {
+            return;
+        }
+        if (world.getPlayers().isEmpty()) {
+            if (running) {
+                stop();
+            }
+            return;
+        }
+        if (!running) {
+            start();
+        }
+        for (Cage cage : List.copyOf(cages)) {
+            move(cage, world);
+        }
+        for (Player player : world.getPlayers()) {
+            if (!riding(player)) {
+                shaft(player, world);
             }
         }
-        for (Entity part : ride.parts) {
-            part.remove();
+    }
+
+    private void move(Cage cage, World world) {
+        if (cage.wait > 0) {
+            cage.wait--;
+            return;
         }
-        ride.seat.remove();
+        if (!loaded(world, cage)) {
+            // nobody near enough to see it: it stands still until its chunk is back
+            return;
+        }
+        if (!cage.live()) {
+            cage.riders.clear();
+            build(cage, world);
+        }
+        riders(cage, world);
+        if (cage.dwell > 0) {
+            cage.dwell--;
+            if (cage.dwell == 0) {
+                Stop here = cage.stops()[cage.next];
+                if (cage.next == 2) {
+                    // The end of the line: nobody rides on into the rock or the winding house.
+                    for (Rider rider : List.copyOf(cage.riders.values())) {
+                        setDown(cage, rider, here);
+                        boolean de = LullText.de(rider.player);
+                        ActionBarLane.show(rider.player, LullText.c("§eKalle §8» §7" + (de ? "Endstation " : "Last stop, ") + here.label(de) + "§7!"), 50);
+                    }
+                }
+                cage.next++;
+                cage.age = 0;
+                sound(cage, world, Sound.BLOCK_CHAIN_PLACE, 0.8f, 0.6f);
+            }
+            return;
+        }
+        boolean toStop = cage.next < 3;
+        double target = toStop ? cage.stops()[cage.next].y : cage.endY();
+        double left = Math.abs(target - cage.y);
+        double step = step(left, cage.age++, toStop);
+        cage.y += Math.signum(target - cage.y) * step;
+        place(cage);
+        if (cage.age % 14 == 0) {
+            for (Rider rider : cage.riders.values()) {
+                rider.player.playSound(rider.player.getLocation(), Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.6f,
+                        0.6f + ThreadLocalRandom.current().nextFloat() * 0.2f);
+            }
+        }
+        if (Math.abs(target - cage.y) > 0.001) {
+            return;
+        }
+        if (toStop) {
+            Stop here = cage.stops()[cage.next];
+            cage.dwell = DWELL;
+            sound(cage, world, Sound.BLOCK_IRON_DOOR_OPEN, 0.7f, 0.9f);
+            for (Rider rider : List.copyOf(cage.riders.values())) {
+                boolean de = LullText.de(rider.player);
+                if (rider.exitAt == here) {
+                    setDown(cage, rider, here);
+                } else if (cage.next < 2) {
+                    ActionBarLane.show(rider.player, LullText.c(here.label(de) + " §8· §7"
+                            + (de ? "Schleichen zum Aussteigen" : "sneak to get off")), DWELL);
+                }
+            }
+            return;
+        }
+        // Out of sight at the far end: an extra cage is done, the others start their round again.
+        strike(cage);
+        if (cage.extra) {
+            cages.remove(cage);
+            return;
+        }
+        cage.y = cage.startY();
+        cage.next = 0;
+        cage.age = 0;
+    }
+
+    /** Moves the cage's carrier and every rider's seat to its height. */
+    private void place(Cage cage) {
+        Location at = cage.carrier.getLocation();
+        at.setY(cage.y + SEAT_UP);
+        cage.carrier.teleport(at, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        for (Rider rider : cage.riders.values()) {
+            if (rider.seat.isValid()) {
+                Location seat = rider.seat.getLocation();
+                seat.setY(cage.y + SEAT_UP);
+                rider.seat.teleport(seat, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            }
+        }
+    }
+
+    /** Riders who are gone some other way (logged out, a teleport, a staff /tp) leave the list; nobody is pulled back. */
+    private void riders(Cage cage, World world) {
+        for (Rider rider : List.copyOf(cage.riders.values())) {
+            Player player = rider.player;
+            if (rider.leaving) {
+                // getting off at this stop: set down on the landing a tick after the dismount
+                continue;
+            }
+            if (!player.isOnline() || !rider.seat.isValid() || !lv.isLull(player.getWorld())
+                    || !rider.seat.equals(player.getVehicle())) {
+                setDown(cage, rider, null);
+            }
+        }
+    }
+
+    private void sound(Cage cage, World world, Sound sound, float volume, float pitch) {
+        Location at = new Location(world, cage.x(), cage.y, CAGE_Z);
+        for (Player player : world.getPlayers()) {
+            if (player.getLocation().distanceSquared(at) < 14 * 14) {
+                player.playSound(at, sound, SoundCategory.PLAYERS, volume, pitch);
+            }
+        }
+    }
+
+    // ── On and off ───────────────────────────────────────────────────────────────────────────────────────────
+
+    /** A player near the shaft who rides nothing: into a waiting cage, or back out of the open shaft. */
+    private void shaft(Player player, World world) {
+        Location at = player.getLocation();
+        if (Math.abs(at.getX() - CAGE_X) > LullShape.LIFT_WIDE + 1.9 || at.getZ() < VOID_NORTH - 1.5 || at.getZ() > VOID_SOUTH + 1.5) {
+            return;
+        }
+        if (player.getGameMode() == GameMode.SPECTATOR || player.isFlying() || player.isDead()) {
+            return;
+        }
+        boolean inVoid = at.getZ() > VOID_NORTH && at.getZ() < VOID_SOUTH;
+        if (!inVoid) {
+            return;
+        }
+        for (Cage cage : cages) {
+            Stop here = cage.docked();
+            if (here == null || !cage.live() || Math.abs(at.getX() - cage.x()) > 1.3 || Math.abs(at.getY() - cage.y) > 1.3) {
+                continue;
+            }
+            if (cage.next == 2 || cage.dwell < 6) {
+                // It only sets down here (or is about to leave): the next one, or the other lane.
+                break;
+            }
+            board(cage, player, world, null);
+            boolean de = LullText.de(player);
+            Stop[] stops = cage.stops();
+            ActionBarLane.show(player, LullText.c("§eKalle §8» §7" + (de ? kalleLineDe() : kalleLineEn())), 60);
+            Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
+                if (player.isOnline() && riding(player)) {
+                    ActionBarLane.show(player, LullText.c((cage.lane == 0 ? "§a▲ " : "§c▼ ") + stops[2].label(de) + " §8· §7"
+                            + (de ? "an jeder Station: Schleichen zum Aussteigen" : "at every stop: sneak to get off")), 70);
+                }
+            }, 62L);
+            return;
+        }
+        // No cage to take them. By a stop: a nudge back onto the landing. Between two stops: the landing above.
+        Stop near = nearestStop(at.getY());
+        if (at.getY() >= near.y - 1.5 && at.getY() <= near.y + 3.5) {
+            double back = near.landZ < CAGE_Z ? -0.45 : 0.45;
+            player.setVelocity(new Vector(0.0, 0.3, back));
+            player.setFallDistance(0f);
+        } else {
+            Stop above = near;
+            for (Stop stop : UP) {
+                if (stop.y >= at.getY()) {
+                    above = stop;
+                    break;
+                }
+            }
+            player.teleport(above.landing(world));
+            player.setFallDistance(0f);
+        }
+        long last = nudged.getOrDefault(player.getUniqueId(), -100L);
+        if (ticks - last > 50) {
+            nudged.put(player.getUniqueId(), ticks);
+            boolean de = LullText.de(player);
+            ActionBarLane.show(player, LullText.c("§eKalle §8» §7" + (de
+                    ? "Wart auf den Korb! Links geht's rauf, rechts runter."
+                    : "Wait for the cage! Left goes up, right goes down.")), 50);
+            player.playSound(at, Sound.BLOCK_CHAIN_HIT, SoundCategory.PLAYERS, 0.8f, 0.7f);
+        }
+    }
+
+    private static Stop nearestStop(double y) {
+        Stop near = Stop.RING;
+        for (Stop stop : UP) {
+            if (Math.abs(stop.y - y) < Math.abs(near.y - y)) {
+                near = stop;
+            }
+        }
+        return near;
+    }
+
+    /** Seats {@code player} in the cage: the freer half of its deck. */
+    private void board(Cage cage, Player player, World world, Stop exitAt) {
+        int north = 0;
+        int south = 0;
+        for (Rider rider : cage.riders.values()) {
+            if (rider.dz < 0) {
+                north++;
+            } else {
+                south++;
+            }
+        }
+        double dz = north <= south ? -0.55 : 0.55;
+        Location at = new Location(world, cage.x(), cage.y + SEAT_UP, CAGE_Z + dz, 0f, 0f);
+        ItemDisplay seat = world.spawn(at, ItemDisplay.class, d -> {
+            d.setPersistent(false);
+            d.addScoreboardTag(Lullveins.PROP_TAG);
+            d.setTeleportDuration(2);
+            d.setViewRange(4.0f);
+        });
+        Rider rider = new Rider(player, seat, dz, exitAt);
+        player.setFallDistance(0f);
+        seat.addPassenger(player);
+        cage.riders.put(player.getUniqueId(), rider);
+        riding.put(player.getUniqueId(), cage);
+        player.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.PLAYERS, 0.7f, 0.8f);
+    }
+
+    /** Takes the rider off the cage; with a stop they stand on its landing, without one they stay where they are. */
+    private void setDown(Cage cage, Rider rider, Stop at) {
+        cage.riders.remove(rider.player.getUniqueId(), rider);
+        riding.remove(rider.player.getUniqueId(), cage);
+        rider.leaving = true;
+        World world = lv.world();
+        Player player = rider.player;
+        if (player.isOnline() && rider.seat.isValid() && rider.seat.equals(player.getVehicle())) {
+            rider.seat.removePassenger(player);
+        }
+        rider.seat.remove();
+        if (at != null && world != null && player.isOnline() && lv.isLull(player.getWorld())) {
+            player.teleport(at.landing(world));
+            player.setFallDistance(0f);
+            player.playSound(player.getLocation(), Sound.BLOCK_IRON_DOOR_OPEN, SoundCategory.PLAYERS, 0.7f, 0.9f);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -362,17 +521,209 @@ final class LullLift implements Listener {
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-        Ride ride = rides.get(player.getUniqueId());
-        if (ride != null && !ride.arriving && event.getDismounted().equals(ride.seat) && player.isOnline()) {
+        Cage cage = riding.get(player.getUniqueId());
+        Rider rider = cage == null ? null : cage.riders.get(player.getUniqueId());
+        if (rider == null || rider.leaving || !event.getDismounted().equals(rider.seat) || !player.isOnline()) {
+            return;
+        }
+        Stop here = cage.docked();
+        if (here == null) {
+            // Between two stops nobody gets off (the shaft is long).
             event.setCancelled(true);
+            return;
+        }
+        // At a stop: off the seat and onto the landing, a tick later (the dismount itself puts them beside the seat).
+        rider.leaving = true;
+        Bukkit.getScheduler().runTask(lv.plugin(), () -> setDown(cage, rider, here));
+    }
+
+    // ── Arriving down Kalle's chain shaft from the isle ──────────────────────────────────────────────────────
+
+    /** The cage on its way from Heaven to the Kernring that an arrival can ride the rest of the way, or null. */
+    private Cage comingDown() {
+        for (Cage cage : cages) {
+            if (cage.lane == 1 && cage.live() && cage.wait == 0 && cage.next == 1 && cage.dwell == 0
+                    && cage.y > Stop.RING.y + 4 && cage.y < Stop.HEAVEN.y - 1) {
+                return cage;
+            }
+        }
+        return null;
+    }
+
+    /** True when a cage of the down lane is at the Kernring or close to it (no room for an extra one). */
+    private boolean ringBusy() {
+        for (Cage cage : cages) {
+            if (cage.lane == 1 && cage.wait == 0 && Math.abs(cage.y - Stop.RING.y) < ARRIVE_DROP + 6) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Where someone who rode Kalle's chain shaft down from the isle comes in (Robb 2026-12-04: "vor dem fahrstuhl
+     * ankommen"): in the cage that is coming down to the Kernring, else in a cage of their own over the Kernring,
+     * and when a cage stands at the ring already, on the landing in front of it. {@link #arrive(Player)} takes it
+     * from there.
+     */
+    Location arrivalStart(World world) {
+        Cage cage = comingDown();
+        if (cage != null) {
+            return new Location(world, cage.x(), cage.y + 0.05, CAGE_Z, 0f, 0f);
+        }
+        if (ringBusy()) {
+            return Stop.RING.landing(world);
+        }
+        return new Location(world, CAGE_X + LANE_OFF, Stop.RING.y + ARRIVE_DROP + 0.05, CAGE_Z, 0f, 0f);
+    }
+
+    /** The last stretch of the shaft: a cage brings them down to the Kernring and sets them down in front of the lift. */
+    void arrive(Player player) {
+        World world = lv.world();
+        if (world == null || player == null || riding(player) || !lv.isLull(player.getWorld())) {
+            return;
+        }
+        // the dark of the shaft above lifts as the cage comes into the light of the ring
+        player.removePotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS);
+        player.setFallDistance(0f);
+        double feet = player.getLocation().getY();
+        if (feet < Stop.RING.y + 2) {
+            return;
+        }
+        if (!running) {
+            // the first one down here: the lift starts with them
+            start();
+        }
+        Cage cage = comingDown();
+        if (cage == null || Math.abs(cage.y - feet) > 4.0) {
+            if (ringBusy()) {
+                player.teleport(Stop.RING.landing(world));
+                return;
+            }
+            cage = new Cage(1, true);
+            cage.y = feet;
+            cage.next = 1;
+            // no brake jolt: they come in moving
+            cage.age = 20;
+            build(cage, world);
+            cages.add(cage);
+        }
+        board(cage, player, world, Stop.RING);
+        player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.8f, 0.6f);
+    }
+
+    // ── The cage ─────────────────────────────────────────────────────────────────────────────────────────────
+
+    /** Takes the cage's blocks off the chains (its riders are set down first by whoever calls this). */
+    private void strike(Cage cage) {
+        for (Entity part : cage.parts) {
+            part.remove();
+        }
+        cage.parts.clear();
+        if (cage.carrier != null) {
+            cage.carrier.remove();
+            cage.carrier = null;
         }
     }
 
-    void shutdown() {
-        for (Ride ride : List.copyOf(rides.values())) {
-            end(ride, true);
+    private void build(Cage cage, World world) {
+        strike(cage);
+        Location at = new Location(world, cage.x(), cage.y + SEAT_UP, CAGE_Z, 0f, 0f);
+        cage.carrier = world.spawn(at, ItemDisplay.class, d -> {
+            d.setPersistent(false);
+            d.addScoreboardTag(Lullveins.PROP_TAG);
+            d.setTeleportDuration(2);
+            d.setViewRange(4.0f);
+        });
+        BlockData deck = Material.DARK_OAK_PLANKS.createBlockData();
+        BlockData copper = Material.WAXED_CUT_COPPER.createBlockData();
+        BlockData metal = Material.WAXED_COPPER_BLOCK.createBlockData();
+        BlockData iron = Material.IRON_BLOCK.createBlockData();
+        BlockData post = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=y]");
+        BlockData beamX = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]");
+        BlockData beamZ = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=z]");
+        float hx = 1.0f;    // half the cage's width (x)
+        float hz = 1.4f;    // half its depth (z)
+        // The deck under the feet, a copper rim round it.
+        box(cage, world, at, deck, -hx, -0.2f, -hz, 2 * hx, 0.2f, 2 * hz);
+        box(cage, world, at, copper, -hx - 0.06f, -0.27f, -hz - 0.06f, 2 * hx + 0.12f, 0.15f, 0.12f);
+        box(cage, world, at, copper, -hx - 0.06f, -0.27f, hz - 0.06f, 2 * hx + 0.12f, 0.15f, 0.12f);
+        box(cage, world, at, copper, -hx - 0.06f, -0.27f, -hz + 0.06f, 0.12f, 0.15f, 2 * hz - 0.12f);
+        box(cage, world, at, copper, hx - 0.06f, -0.27f, -hz + 0.06f, 0.12f, 0.15f, 2 * hz - 0.12f);
+        // A timber on each corner, a frame on top of them.
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                box(cage, world, at, post, sx > 0 ? hx - 0.2f : -hx, 0f, sz > 0 ? hz - 0.2f : -hz, 0.2f, 2.5f, 0.2f);
+            }
         }
-        rides.clear();
+        box(cage, world, at, beamX, -hx, 2.5f, -hz, 2 * hx, 0.18f, 0.2f);
+        box(cage, world, at, beamX, -hx, 2.5f, hz - 0.2f, 2 * hx, 0.18f, 0.2f);
+        box(cage, world, at, beamZ, -hx, 2.5f, -hz + 0.2f, 0.2f, 0.18f, 2 * hz - 0.4f);
+        box(cage, world, at, beamZ, hx - 0.2f, 2.5f, -hz + 0.2f, 0.2f, 0.18f, 2 * hz - 0.4f);
+        // The roof: two steps of copper and a ridge.
+        box(cage, world, at, copper, -hx - 0.2f, 2.68f, -hz - 0.2f, 2 * hx + 0.4f, 0.1f, 2 * hz + 0.4f);
+        box(cage, world, at, copper, -hx + 0.25f, 2.78f, -hz + 0.15f, 2 * hx - 0.5f, 0.1f, 2 * hz - 0.3f);
+        box(cage, world, at, metal, -0.14f, 2.88f, -hz + 0.35f, 0.28f, 0.1f, 2 * hz - 0.7f);
+        // Thin rails: two on each long side, one across each end.
+        for (int sx = -1; sx <= 1; sx += 2) {
+            float rx = sx > 0 ? hx - 0.13f : -hx + 0.06f;
+            box(cage, world, at, metal, rx, 0.55f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f);
+            box(cage, world, at, metal, rx, 1.0f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f);
+        }
+        box(cage, world, at, metal, -hx + 0.2f, 1.0f, -hz + 0.06f, 2 * hx - 0.4f, 0.07f, 0.07f);
+        box(cage, world, at, metal, -hx + 0.2f, 1.0f, hz - 0.13f, 2 * hx - 0.4f, 0.07f, 0.07f);
+        // Our lamp on its hook under the roof.
+        ItemDisplay lamp = world.spawn(at, ItemDisplay.class, i -> {
+            i.setPersistent(false);
+            i.addScoreboardTag(Lullveins.PROP_TAG);
+            i.setItemStack(lampItem());
+            i.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            i.setViewRange(4.0f);
+            i.setBrightness(new Display.Brightness(15, 15));
+            i.setTransformation(new Transformation(new Vector3f(0f, 2.18f - (float) SEAT_UP, 0f), new Quaternionf(),
+                    new Vector3f(1.2f), new Quaternionf()));
+        });
+        cage.carrier.addPassenger(lamp);
+        cage.parts.add(lamp);
+        // The yoke: a beam over the roof from one chain to the other, an iron shoe round each chain. The two cages
+        // share the middle chain, so each keeps to its own side of it (north or south) and they never overlap.
+        float west = (float) ((cage.lane == 0 ? -CHAIN_OFF : 0.0) - (cage.lane == 0 ? -LANE_OFF : LANE_OFF));
+        float east = (float) ((cage.lane == 0 ? 0.0 : CHAIN_OFF) - (cage.lane == 0 ? -LANE_OFF : LANE_OFF));
+        float zo = cage.lane == 0 ? -0.26f : 0.02f;
+        box(cage, world, at, beamX, west - 0.2f, 3.0f, zo, east - west + 0.4f, 0.2f, 0.24f);
+        box(cage, world, at, post, -0.1f, 2.9f, zo, 0.2f, 0.12f, 0.24f);
+        box(cage, world, at, iron, west - 0.2f, 2.92f, zo, 0.4f, 0.36f, 0.24f);
+        box(cage, world, at, iron, east - 0.2f, 2.92f, zo, 0.4f, 0.36f, 0.24f);
+    }
+
+    /** The miner's lamp of the world props (an item model; its hook is at the top of its cell). */
+    static org.bukkit.inventory.ItemStack lampItem() {
+        org.bukkit.inventory.ItemStack item = new org.bukkit.inventory.ItemStack(Material.TURTLE_SCUTE);
+        org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(LAMP_MODEL);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    /** One box of the cage: its low corner (relative to the cage's middle at floor height) and its size. */
+    private void box(Cage cage, World world, Location at, BlockData data, float x, float y, float z, float w, float h, float d) {
+        Vector3f translation = new Vector3f(x, y - (float) SEAT_UP, z);
+        BlockDisplay part = world.spawn(at, BlockDisplay.class, b -> {
+            b.setPersistent(false);
+            b.addScoreboardTag(Lullveins.PROP_TAG);
+            b.setBlock(data);
+            b.setViewRange(4.0f);
+            b.setBrightness(new Display.Brightness(13, 15));
+            b.setTransformation(new Transformation(translation, new Quaternionf(), new Vector3f(w, h, d), new Quaternionf()));
+        });
+        cage.carrier.addPassenger(part);
+        cage.parts.add(part);
+    }
+
+    void shutdown() {
+        stop();
     }
 
     /** True when {@code at} is inside the open shaft (a player who logged out mid-ride lands there). */

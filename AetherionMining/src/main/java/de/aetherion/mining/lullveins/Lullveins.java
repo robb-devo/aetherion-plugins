@@ -85,6 +85,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private LullCast cast;
     private LullShaft shaft;
     private LullFinds finds;
+    private LullLamps lamps;
     private LullJournal journal;
     /** Set on a player who has stood in Lullveins: the Journal (AetherionItems) lists the Lullveins page for them. */
     private NamespacedKey seenKey;
@@ -283,6 +284,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         lift = new LullLift(this);
         cast = new LullCast(this);
         finds = new LullFinds(this);
+        lamps = new LullLamps(this);
         journal = new LullJournal(this);
         seenKey = new NamespacedKey(plugin, "lull_seen");
         pm.registerEvents(this, plugin);
@@ -292,6 +294,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         pm.registerEvents(forge, plugin);
         pm.registerEvents(lift, plugin);
         pm.registerEvents(cast, plugin);
+        pm.registerEvents(lamps, plugin);
         running = true;
         Bukkit.getScheduler().runTask(plugin, () -> {
             world = loadWorld();
@@ -299,6 +302,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 return;
             }
             task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 1L);
+            lamps.start();
             plugin.getLogger().info("Lullveins ready in world '" + world.getName() + "' (" + (open() ? "open" : "admins only") + ").");
         });
     }
@@ -326,6 +330,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
         if (finds != null) {
             finds.shutdown();
+        }
+        if (lamps != null) {
+            lamps.shutdown();
         }
         LullLabels.clear();
         if (drill != null) {

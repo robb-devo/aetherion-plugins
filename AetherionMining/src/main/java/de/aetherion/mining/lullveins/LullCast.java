@@ -46,7 +46,7 @@ import java.util.function.Supplier;
 /**
  * Who and what you click in Lullveins. Three NPCs on the Kernring (FancyNpcs bodies with their own skins, Quests
  * badges, the talk bubble): Ysolde at the Heart's console runs the Resonance Run, Master Gorm keeps the Core Forge,
- * Kurbel-Kalle cranks the chain lift. Plus the clickable props: two lift boards at each stop and the six pillars.
+ * Kurbel-Kalle cranks the chain lift. Plus the props: the lane signs at each stop and the six clickable pillars.
  */
 final class LullCast implements Listener {
 
@@ -391,13 +391,11 @@ final class LullCast implements Listener {
     private void spawnGroup(World world, String group) {
         switch (group) {
             case "heaven" -> {
-                board(world, LullLift.Stop.HEAVEN, LullLift.Stop.RING, -0.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HEAVEN_TOP + 2);
-                board(world, LullLift.Stop.HEAVEN, LullLift.Stop.HELL, 1.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HEAVEN_TOP + 2);
+                lanes(world, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HEAVEN_TOP + 2, false, true);
                 label(new Location(world, 0.5, LullShape.HEAVEN_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalle's Lift", "§e§lKalles Aufzug", 0.4f);
             }
             case "hell" -> {
-                board(world, LullLift.Stop.HELL, LullLift.Stop.RING, -0.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HELL_TOP + 2);
-                board(world, LullLift.Stop.HELL, LullLift.Stop.HEAVEN, 1.5, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HELL_TOP + 2);
+                lanes(world, LullShape.GATE_Z_DISTRICT + 0.5, LullShape.HELL_TOP + 2, true, false);
                 label(new Location(world, 0.5, LullShape.HELL_TOP + 3.3, LullShape.GATE_Z_DISTRICT + 0.5), "§e§lKalle's Lift", "§e§lKalles Aufzug", 0.4f);
             }
             case "ring" -> spawnRing(world);
@@ -419,8 +417,7 @@ final class LullCast implements Listener {
 
     private void spawnRing(World world) {
         // Lift boards on the Kernring rail.
-        board(world, LullLift.Stop.RING, LullLift.Stop.HEAVEN, -0.5, LullShape.GATE_Z_RING + 0.5, LullShape.RING_Y + 2);
-        board(world, LullLift.Stop.RING, LullLift.Stop.HELL, 1.5, LullShape.GATE_Z_RING + 0.5, LullShape.RING_Y + 2);
+        lanes(world, LullShape.GATE_Z_RING + 0.5, LullShape.RING_Y + 2, true, true);
         label(new Location(world, 0.5, LullShape.RING_Y + 3.3, LullShape.GATE_Z_RING + 0.5), "§e§lKalle's Lift", "§e§lKalles Aufzug", 0.4f);
         // Gorm's forge: anvil, a lit blast furnace, a smithing table and a crucible of glow.
         prop(world, Material.ANVIL.createBlockData(), 2.0, LullShape.RING_Y + 1, 23.0, 1f);
@@ -460,7 +457,6 @@ final class LullCast implements Listener {
         BlockData beamZ = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=z]");
         BlockData brace = Bukkit.createBlockData("minecraft:stripped_spruce_log[axis=y]");
         BlockData plate = Material.WAXED_CUT_COPPER.createBlockData();
-        BlockData lamp = Bukkit.createBlockData("minecraft:lantern[hanging=true]");
         double west = LullShape.CX + 0.5 - (LullShape.LIFT_WIDE + 1.6);
         double east = LullShape.CX + 0.5 + (LullShape.LIFT_WIDE + 1.6);
         double north = LullShape.LIFT_Z + 0.5 - 2.1;
@@ -477,6 +473,30 @@ final class LullCast implements Listener {
                 }
             }
         }
+        // Their feet: every post stands on Hell's ground (the crater falls away under the shaft, so until shape 5
+        // the frame hung a block or two over it; Robb: "die schwebt minimal unten"), on a copper shoe.
+        for (double x : new double[] {west, east}) {
+            for (double z : new double[] {north, south}) {
+                Location foot = new Location(world, x, bottom - 1, z);
+                if (!world.isChunkLoaded(foot.getBlockX() >> 4, foot.getBlockZ() >> 4)) {
+                    partial = true;
+                    continue;
+                }
+                int ground = bottom;
+                while (ground > bottom - 10 && world.getBlockAt(foot.getBlockX(), ground - 1, foot.getBlockZ()).isPassable()) {
+                    ground--;
+                }
+                float drop = bottom - ground;
+                if (drop > 0) {
+                    piece(world, post, x, bottom - 0.5, z, -t / 2, -drop + 0.5f, -t / 2, t, drop, t, null);
+                }
+                piece(world, plate, x, ground + 0.5, z, -0.24f, -0.5f, -0.24f, 0.48f, 0.2f, 0.48f, null);
+            }
+        }
+        // The winding house over Heaven's stop is blocks of the world (LullShape.liftEnd); the frame carries it. One
+        // of our lamps under two of its corners.
+        lamp(world, west + 0.45, top + 0.5, south - 0.45);
+        lamp(world, east - 0.45, top + 0.5, north + 0.45);
         int level = 0;
         for (int y = bottom + 3; y < top; y += 6, level++) {
             boolean clearOfStops = true;
@@ -512,10 +532,29 @@ final class LullCast implements Listener {
                 }
             }
             if (level % 2 == 1) {
-                piece(world, lamp, west + 0.35, y - 0.75, south - 0.35, -0.3f, 0f, -0.3f, 0.6f, 0.6f, 0.6f, null);
-                piece(world, lamp, east - 0.35, y - 0.75, north + 0.35, -0.3f, 0f, -0.3f, 0.6f, 0.6f, 0.6f, null);
+                // under the frame beam, its hook on the beam's underside
+                lamp(world, west, y - 0.11 - 0.5, south - 0.45);
+                lamp(world, east, y - 0.11 - 0.5, north + 0.45);
             }
         }
+    }
+
+    /** One of our lamps (the miner's lamp on a hook, no vanilla lantern), the middle of its cell at (x, y, z). */
+    private void lamp(World world, double x, double y, double z) {
+        Location at = new Location(world, x, y, z);
+        if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            partial = true;
+            return;
+        }
+        ItemDisplay lamp = world.spawn(at, ItemDisplay.class, i -> {
+            mark(i, "scaffold");
+            i.setItemStack(LullLift.lampItem());
+            i.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            i.setViewRange(2.0f);
+            i.setBrightness(new Display.Brightness(15, 15));
+            i.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.2f), new Quaternionf()));
+        });
+        props.add(lamp);
     }
 
     /** One scaffold part at (x, y, z) (where it is checked for rock), its box from {@code (ox, oy, oz)}, size w h d. */
@@ -550,31 +589,15 @@ final class LullCast implements Listener {
         props.add(piece);
     }
 
-    private void board(World world, LullLift.Stop from, LullLift.Stop to, double x, double z, double y) {
-        // y is the top of the rail: the board floats on it.
-        Location at = new Location(world, x, y, z);
-        if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
-            partial = true;
-            return;
-        }
-        interaction(at, 0.95f, 1.1f, "lift:" + from.name() + ":" + to.name());
-        String arrow = to.y > from.y ? "▲ " : "▼ ";
-        for (boolean german : new boolean[]{false, true}) {
-            TextDisplay text = world.spawn(at.clone().add(0, 0.12, 0), TextDisplay.class, t -> {
-                mark(t, "board");
-                t.setVisibleByDefault(false);
-                t.text(LullText.c(to.color + "§l" + arrow + (german ? to.de + "\n§8[Klick]" : to.en + "\n§8[click]")));
-                t.setBillboard(Display.Billboard.VERTICAL);
-                t.setAlignment(TextDisplay.TextAlignment.CENTER);
-                t.setBackgroundColor(Color.fromARGB(170, 20, 16, 28));
-                t.setShadowed(false);
-                t.setSeeThrough(false);
-                t.setViewRange(0.4f);
-                t.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.7f), new Quaternionf()));
-            });
-            LullLabels.add(lv.plugin(), text, german);
-            props.add(text);
-        }
+    /**
+     * The signs over the two openings in a stop's rail: the west lane goes up, the east lane down. A lane that
+     * only sets down at this stop (up at Heaven, down at Hell) says so instead of inviting anybody on.
+     */
+    private void lanes(World world, double z, double y, boolean up, boolean down) {
+        label(new Location(world, LullShape.CX + 0.5 - 1.25, y + 0.9, z),
+                up ? "§a§l▲ Up\n§8step on" : "§8▲ ends here", up ? "§a§l▲ Rauf\n§8einsteigen" : "§8▲ endet hier", 0.3f);
+        label(new Location(world, LullShape.CX + 0.5 + 1.25, y + 0.9, z),
+                down ? "§c§l▼ Down\n§8step on" : "§8▼ ends here", down ? "§c§l▼ Runter\n§8einsteigen" : "§8▼ endet hier", 0.3f);
     }
 
     private void interaction(Location at, float width, float height, String id) {
@@ -672,9 +695,6 @@ final class LullCast implements Listener {
         Player player = event.getPlayer();
         if (id.startsWith("pillar:")) {
             lv.run().tune(player, Integer.parseInt(id.substring(7)));
-        } else if (id.startsWith("lift:")) {
-            String[] parts = id.split(":");
-            lv.lift().ride(player, LullLift.Stop.valueOf(parts[1]), LullLift.Stop.valueOf(parts[2]));
         }
     }
 
@@ -965,8 +985,10 @@ final class LullCast implements Listener {
                 new Topic("todo", "What do I do down here?", "Was mach ich hier unten?", NamedTextColor.YELLOW, true,
                         loop(false, false), loop(true, false)),
                 new Topic("ride", "How do I ride?", "Wie fahr ich?", NamedTextColor.YELLOW, false,
-                        List.of("Click a board at the rail: up to Heaven, down to Hell. The crank does the rest. And me."),
-                        List.of("Tafel am Geländer anklicken: hoch zum Himmel, runter zur Hölle. Den Rest macht die Kurbel. Und ich.")),
+                        List.of("The cages never stop for long. Left goes up, right goes down: step on when one waits at the rail.",
+                                "Sneak at a stop to get off. At the last stop it sets you down itself. The crank does the rest. And me."),
+                        List.of("Die Körbe halten nie lang. Links geht's rauf, rechts runter: steig ein, wenn einer am Geländer wartet.",
+                                "Schleichen an einer Station, dann steigst du aus. An der letzten setzt er dich selbst ab. Den Rest macht die Kurbel. Und ich.")),
                 new Topic("story", "Tell me something.", "Erzähl was.", NamedTextColor.YELLOW, true,
                         List.of(LullLift.kalleLineEn()), List.of(LullLift.kalleLineDe())),
                 new Topic("back", "How do I get back here?", "Wie komm ich hierher zurück?", NamedTextColor.YELLOW, false,

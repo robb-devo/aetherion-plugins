@@ -25,9 +25,11 @@ public final class LullShape {
     /**
      * Bumped whenever the generated blocks change, so an existing world is generated anew (1 = 1.0, 2 = the Stollen,
      * 3 = ore gathered into bigger veins, 4 = the look: two hanging cities of houses, rune bands, the Kernring's ribs,
-     * gateways and braced galleries, the wider lift shaft).
+     * gateways and braced galleries, the wider lift shaft, 5 = Robb's second full run: the beams' ways are open, the
+     * Stollen are bigger and their ways in stand between the pillars, and the lift is a paternoster with open rails,
+     * a pit under Hell's stop and a winding house over Heaven's).
      */
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
 
     /** Centre of the sphere and of the Heart. */
     public static final int CX = 0;
@@ -163,9 +165,18 @@ public final class LullShape {
         public static final short BRACE_E = 111;
         public static final short BRACE_S = 112;
         public static final short BRACE_W = 113;
-        /** The Stollen's own lamp: cold in Heaven, warm in Hell. */
+        /** The Stollen's own lamp: dimmer in Heaven, bright in Hell (a light block; the lamp is a prop). */
         public static final short MINE_LAMP = 114;
-        public static final int COUNT = 115;
+        /** The lift's own timber and copper (the same in both districts): the winding house and the pit. */
+        public static final short LIFT_WALL = 115;
+        public static final short LIFT_POST = 116;
+        public static final short LIFT_TRIM = 117;
+        public static final short LIFT_EAVE = 118;
+        public static final short LIFT_RIDGE = 119;
+        public static final short LIFT_GRATE = 120;
+        /** Where a cage goes out of sight: the dark inside the winding house and at the bottom of the pit. */
+        public static final short LIFT_DARK = 121;
+        public static final int COUNT = 122;
 
         private Code() {
         }
@@ -189,7 +200,15 @@ public final class LullShape {
             p[Code.RING_GLOW] = "minecraft:pearlescent_froglight";
             p[Code.RING_PARAPET] = "minecraft:tuff_bricks";
             p[Code.CHAIN] = "minecraft:chain[axis=y]";
-            p[Code.LANTERN] = "minecraft:lantern[hanging=true]";
+            p[Code.LIFT_WALL] = "minecraft:dark_oak_planks";
+            p[Code.LIFT_POST] = "minecraft:stripped_dark_oak_log[axis=y]";
+            p[Code.LIFT_TRIM] = "minecraft:waxed_cut_copper";
+            p[Code.LIFT_EAVE] = "minecraft:waxed_cut_copper_slab[type=bottom]";
+            p[Code.LIFT_RIDGE] = "minecraft:waxed_copper_block";
+            p[Code.LIFT_GRATE] = "minecraft:waxed_copper_grate";
+            p[Code.LIFT_DARK] = "minecraft:black_concrete";
+            // a light where a lantern hangs: the lamp itself is one of our props (LullLamps)
+            p[Code.LANTERN] = "minecraft:light[level=15]";
             p[Code.JETTY] = "minecraft:polished_tuff";
             p[Code.RAIL_NS] = "minecraft:rail[shape=north_south]";
             p[Code.RAIL_EW] = "minecraft:rail[shape=east_west]";
@@ -251,8 +270,8 @@ public final class LullShape {
             HEAVEN[Code.BRACE_N + i] = "minecraft:birch_stairs[facing=" + facing[i] + ",half=top]";
             HELL[Code.BRACE_N + i] = "minecraft:crimson_stairs[facing=" + facing[i] + ",half=top]";
         }
-        HEAVEN[Code.MINE_LAMP] = "minecraft:soul_lantern[hanging=true]";
-        HELL[Code.MINE_LAMP] = "minecraft:lantern[hanging=true]";
+        HEAVEN[Code.MINE_LAMP] = "minecraft:light[level=11]";
+        HELL[Code.MINE_LAMP] = "minecraft:light[level=15]";
         HEAVEN[Code.BAND_FRAME] = "minecraft:quartz_bricks";
         HEAVEN[Code.BAND_BACK] = "minecraft:amethyst_block";
         HEAVEN[Code.RUNE] = "minecraft:pearlescent_froglight";
@@ -491,6 +510,12 @@ public final class LullShape {
         boolean jetty;
         /** The Stollen in this column (null = none). */
         LullMines.Info mine;
+        /**
+         * World y from which this column's district cells are open: the way of a pillar's beam to the Heart
+         * (Integer.MAX_VALUE = no beam passes here).
+         */
+        int notchHeaven = Integer.MAX_VALUE;
+        int notchHell = Integer.MAX_VALUE;
     }
 
     static Column column(int x, int z) {
@@ -674,6 +699,12 @@ public final class LullShape {
         // The cage runs at z LIFT_Z-1..LIFT_Z+1; the jetty ends right beside it on the rim side.
         c.jetty = Math.abs(x) <= LIFT_WIDE && z <= LIFT_Z - LIFT_HALF - 1 && z >= -(int) HOLE_R - 3;
 
+        // The beams' ways: from each pillar's crystal to the Heart nothing of the district stands in the light.
+        if (r < PILLAR_R + 4.0) {
+            c.notchHeaven = notch(x, z, true);
+            c.notchHell = notch(x, z, false);
+        }
+
         // The upside-down city over Heaven.
         c.house = LullCity.at(x, z, false);
         long dc = Noise.hash(x, z, 131);
@@ -681,6 +712,57 @@ public final class LullShape {
             c.domeChain = 6 + (int) ((dc >>> 9) & 0x1f);
         }
         return c;
+    }
+
+    /** A beam's clear way: cells whose middle is nearer than this to its axis are open, and all above them. */
+    private static final double BEAM_CLEAR = 1.15;
+
+    /**
+     * The lowest world y in this column that lies in a beam's way (a pillar's crystal to the Heart), or
+     * Integer.MAX_VALUE. Until shape 5 Heaven's beams ran down through their own pillar's crown and through the lip
+     * of the hole; now the crown carries a notch towards the Heart and the lip a groove under each beam. Hell's
+     * beams rise through open air, so nothing changes there.
+     */
+    private static int notch(int x, int z, boolean heaven) {
+        int low = Integer.MAX_VALUE;
+        double hx = CX + 0.5;
+        double hy = CY + 0.5;
+        double hz = CZ + 0.5;
+        for (int p = 0; p < PILLAR_ANGLES.length; p++) {
+            double[] from = pillarTop(p, heaven);
+            double ux = hx - from[0];
+            double uy = hy - from[1];
+            double uz = hz - from[2];
+            double len = Math.sqrt(ux * ux + uy * uy + uz * uz);
+            ux /= len;
+            uy /= len;
+            uz /= len;
+            // Horizontal distance of the column to the beam's track first: most columns are nowhere near.
+            double hl = Math.hypot(ux, uz);
+            double tx = ux / hl;
+            double tz = uz / hl;
+            double px = x + 0.5 - from[0];
+            double pz = z + 0.5 - from[2];
+            double alongGround = px * tx + pz * tz;
+            double off = Math.abs(-px * tz + pz * tx);
+            if (off > BEAM_CLEAR || alongGround < -BEAM_CLEAR || alongGround > hl * len + BEAM_CLEAR) {
+                continue;
+            }
+            int top = (heaven ? HEAVEN_TOP : HELL_TOP) + PILLAR_HEIGHT + 4;
+            int bottom = (heaven ? HEAVEN_TOP : HELL_TOP) - 4;
+            for (int y = bottom; y <= top && y < low; y++) {
+                double py = y + 0.5 - from[1];
+                // Nearest point of the axis, never nearer to the crystal than 0.6 (the crystal's own seat stays).
+                double t = Math.max(0.6, Math.min(len, px * ux + py * uy + pz * uz));
+                double dx = px - ux * t;
+                double dy = py - uy * t;
+                double dz = pz - uz * t;
+                if (dx * dx + dy * dy + dz * dz < BEAM_CLEAR * BEAM_CLEAR) {
+                    low = y;
+                }
+            }
+        }
+        return low;
     }
 
     /** Centre-line angles of the five ravines (clear of the plaza and the pillars). */
@@ -725,10 +807,88 @@ public final class LullShape {
                 return city;
             }
         }
-        if (c.liftChain && y > HELL_TOP + 1 && y < HEAVEN_TOP + 1) {
+        // The chains: the outer two from the pit's collar to the winding house's rim, the middle one from the pit's
+        // bottom into the house.
+        if (c.liftChain && y > (x == 0 ? HELL_TOP - PIT_DEEP : HELL_TOP)
+                && y < HEAVEN_TOP + (x == 0 ? HOUSE_UP + 1 : HOUSE_UP)) {
             return Code.CHAIN;
         }
         return Code.AIR;
+    }
+
+    /** The winding house's rim is this far over Heaven's surface (the cage at the stop, its yoke and a hand of air). */
+    static final int HOUSE_UP = 5;
+    /** Rows of dark inside the house (a cage and its yoke are 3.3 high). */
+    static final int HOUSE_HIGH = 4;
+    /** The pit under Hell's stop: this many open rows under the stop's floor, then the dark. */
+    static final int PIT_DEEP = 3;
+
+    /**
+     * The lift's two ends (shape 5; Robb: "wirklich bis nach ganz unten machen. die schwebt minimal unten" and
+     * "bevor er oben oder unten durch die decke geht"). In Hell the frame stands on a collar of the jetty's stone
+     * round an open pit, on a plinth down to the crater; the cages sink into the pit and into the dark at its
+     * bottom. Over Heaven's stop the frame carries a winding house: an open rim, then a closed box of timber with
+     * the dark inside, a stepped copper roof. Returns -1 where the lift builds nothing.
+     */
+    private static short liftEnd(int x, int ly, int z, Column c, boolean heaven) {
+        if (Math.abs(x) > LIFT_WIDE + 3 || z < LIFT_Z - 3 || z > LIFT_Z + 3) {
+            return -1;
+        }
+        int ax = Math.abs(x);
+        int dz = Math.abs(z - LIFT_Z);
+        boolean inside = ax <= LIFT_WIDE && dz <= LIFT_HALF;
+        boolean wall = !inside && ax <= LIFT_WIDE + 1 && dz <= LIFT_HALF + 1;
+        if (heaven) {
+            int up = ly - HOUSE_UP;
+            if (up < 0) {
+                return -1;
+            }
+            if (up == 0) {
+                // the rim: a copper frame, open where the cages go in (the chain in the middle goes on up)
+                return wall ? Code.LIFT_TRIM : -1;
+            }
+            if (up <= HOUSE_HIGH) {
+                if (inside) {
+                    return Code.LIFT_DARK;
+                }
+                if (!wall) {
+                    return -1;
+                }
+                if (ax == LIFT_WIDE + 1 && dz == LIFT_HALF + 1) {
+                    return Code.LIFT_POST;
+                }
+                // a grate in the middle of each long side, two rows high: the winding gear breathes
+                boolean mid = up >= 2 && up <= 3 && dz == LIFT_HALF + 1 && ax <= 1;
+                return mid ? Code.LIFT_GRATE : Code.LIFT_WALL;
+            }
+            // the roof: eaves one past the walls, a step of copper, the ridge
+            if (up == HOUSE_HIGH + 1) {
+                return inside || wall ? Code.LIFT_TRIM : ax <= LIFT_WIDE + 2 && dz <= LIFT_HALF + 2 ? Code.LIFT_EAVE : -1;
+            }
+            if (up == HOUSE_HIGH + 2) {
+                return inside ? Code.LIFT_TRIM : wall ? Code.LIFT_EAVE : -1;
+            }
+            if (up == HOUSE_HIGH + 3) {
+                return ax <= LIFT_WIDE - 1 && dz == 0 ? Code.LIFT_RIDGE : -1;
+            }
+            return -1;
+        }
+        if (ly > 0) {
+            return -1;
+        }
+        // Hell: the collar is as wide as the frame (its posts stand a block outside the chains).
+        boolean collar = !inside && ax <= LIFT_WIDE + 2 && dz <= LIFT_HALF + 1;
+        if (inside) {
+            return ly >= -PIT_DEEP + 1 ? Code.AIR : ly == -PIT_DEEP ? Code.LIFT_DARK : -1;
+        }
+        if (!collar) {
+            return -1;
+        }
+        if (ly == 0) {
+            return Code.JETTY;
+        }
+        // The pit's lining and the plinth under the collar: down to the crater's floor, no further.
+        return ly >= -PIT_DEEP || ly > c.crater ? Code.RING_UNDER : -1;
     }
 
     /**
@@ -819,6 +979,10 @@ public final class LullShape {
     /** One district's cell. {@code ly} is y relative to the district's base surface. */
     private static short district(int x, int ly, int z, Column c, boolean heaven) {
         double r = c.r;
+        short lift = liftEnd(x, ly, z, c, heaven);
+        if (lift >= 0) {
+            return lift;
+        }
         // Heaven's underside: everything under the slab is open, but stalactites and chains hang into it.
         if (heaven && ly < -SLAB) {
             int below = -SLAB - ly; // 1 = first air row under the slab
@@ -846,7 +1010,8 @@ public final class LullShape {
             if (c.jetty && ly == 0 && r >= HOLE_R - 4.5) {
                 return Code.JETTY;
             }
-            if (c.jetty && ly == 1 && z == GATE_Z_DISTRICT) {
+            if (c.jetty && ly == 1 && z == GATE_Z_DISTRICT && x == 0) {
+                // One post between the two lanes of the lift; the rail is open in front of each (shape 5).
                 return Code.RING_PARAPET;
             }
             return Code.AIR;
@@ -857,7 +1022,8 @@ public final class LullShape {
             if (c.jetty && ly == 0 && r >= HOLE_R - 4.5) {
                 return Code.JETTY;
             }
-            if (c.jetty && ly == 1 && z == GATE_Z_DISTRICT) {
+            if (c.jetty && ly == 1 && z == GATE_Z_DISTRICT && x == 0) {
+                // One post between the two lanes of the lift; the rail is open in front of each (shape 5).
                 return Code.RING_PARAPET;
             }
             if (ly <= floor) {
@@ -870,6 +1036,11 @@ public final class LullShape {
                 }
                 return ly < floor - 2 ? Code.ROCK : Code.CRATER;
             }
+            return Code.AIR;
+        }
+
+        // A beam's way stays open: the notch in its pillar's crown, the groove through the lip of the hole.
+        if (ly + (heaven ? HEAVEN_TOP : HELL_TOP) >= (heaven ? c.notchHeaven : c.notchHell)) {
             return Code.AIR;
         }
 
@@ -1080,8 +1251,9 @@ public final class LullShape {
             // Parapet on both edges; open at the lift bridge.
             boolean inner = r < RING_IN + 0.9;
             boolean outer = r > out - 0.9;
-            if (bridge && z == GATE_Z_RING) {
-                // A rail where the bridge meets the open lift shaft: the cage is boarded with the lift signs.
+            if (bridge && z == GATE_Z_RING && x == 0) {
+                // One post between the two lanes of the lift; the rail is open in front of each (shape 5: the
+                // cages run round and are stepped onto, LullLift).
                 return Code.RING_PARAPET;
             }
             if (bridge || (Math.abs(x) <= LIFT_WIDE + 1 && z < 0 && outer && !balcony)) {

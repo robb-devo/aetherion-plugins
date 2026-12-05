@@ -10,16 +10,21 @@ import java.util.List;
  *
  * <p>Three levels (Sohlen); every height is relative to the district's base surface:
  * <ul>
- *   <li><b>Obere Sohle</b> (floor -9): the Rundstrecke, a square loop with rails. Four ways in from the surface: a
- *   ramp from the arrival plaza by the lift and one beside each pillar's pad. Four dead-end drifts (Suchörter), and
- *   plank boardwalks where the loop runs through a ravine.</li>
+ *   <li><b>Obere Sohle</b> (floor -9): the Rundstrecke, a square loop with rails. Three ways in from the surface,
+ *   each half way between two pillars (shape 5; until then three of four stood right beside a pillar): the ramp from
+ *   the arrival plaza by the lift and one on each zone border in the south-east and south-west. Four dead-end drifts
+ *   (Suchörter), four fields off the loop that turn corners (east with a stope at its end, south, and a block each
+ *   in the west and north), and plank boardwalks where a drift runs through a ravine.</li>
  *   <li><b>Hallensohle</b> (floor -17): the same loop one level down and a round hall under each pillar, the pillar's
- *   root glowing in its middle. In Heaven each hall opens onto the hole, with the Heart right in front.</li>
+ *   root glowing in its middle. In Heaven each hall opens onto the hole, with the Heart right in front. The halls are
+ *   joined among themselves (an arc in the north, two angled drifts to the south hall), and two blocks lie outside
+ *   the loop.</li>
  *   <li><b>Tiefe Sohle</b> (floor -25): the deep U with rails, the miners' camp, two Herzblick drifts towards the
- *   hole, and the vault: the drift north from the west shaft seems to end, but a crawl behind its last post goes on.</li>
+ *   hole, the vault (the drift north from the west shaft seems to end, but a crawl behind its last post goes on) and
+ *   the Nordort: from the east leg a drift that turns three corners round the north of the Heart to a stope.</li>
  * </ul>
- * Ladder shafts sit in short alcoves beside the loop (two from the top level to the halls, two from the halls down),
- * so the rails run round unbroken. The three zones follow the pillars: the sector of each pillar gets its own rock
+ * Ladder shafts sit in short alcoves beside the loop (three from the top level to the halls, two from the halls
+ * down), so the rails run round unbroken. The three zones follow the pillars: the sector of each pillar gets its own rock
  * underground (Heaven: amethyst, ice, gold; Hell: magma, warped wart, gilded blackstone).
  */
 final class LullMines {
@@ -56,6 +61,8 @@ final class LullMines {
     static final int CAMP = 1;
     static final int VAULT = 2;
     static final int CRAWL = 3;
+    /** A worked-out chamber at the end of a drift: bare floor, lamps under the roof. */
+    static final int STOPE = 4;
 
     private static final List<Gallery> GALLERIES = new ArrayList<>();
     private static final List<Hall> HALLS = new ArrayList<>();
@@ -73,20 +80,51 @@ final class LullMines {
             // Alcoves of the shafts between the top level and the halls.
             GALLERIES.add(new Gallery(level, true, 24, 50, 54, 1, false));
             GALLERIES.add(new Gallery(level, true, -24, -54, -50, 1, false));
+            GALLERIES.add(new Gallery(level, false, -12, -54, -50, 1, false));
         }
-        // Obere Sohle: the side ways in from the pillar ramps, and the four Suchörter.
-        GALLERIES.add(new Gallery(0, true, -16, -45, -43, 1, false));
-        GALLERIES.add(new Gallery(0, true, -16, 42, 45, 1, false));
+        // Obere Sohle: the ways in from the two ramps on the zone borders, and the four Suchörter.
+        GALLERIES.add(new Gallery(0, true, 22, 37, 45, 1, false));
+        GALLERIES.add(new Gallery(0, true, 19, -45, -38, 1, false));
         GALLERIES.add(new Gallery(0, true, -24, 50, 68, 1, false));
         GALLERIES.add(new Gallery(0, false, -24, 50, 66, 1, false));
         GALLERIES.add(new Gallery(0, false, 30, -66, -50, 1, false));
         GALLERIES.add(new Gallery(0, true, 30, -66, -50, 1, false));
+        // Obere Sohle, the fields (shape 5): drifts that turn corners off the loop. East: out, north, out again and
+        // back south to a stope. South: out, west, out again to a dead end. West and north: a block each, joined to
+        // the Suchort beside it.
+        GALLERIES.add(new Gallery(0, true, 4, 50, 62, 1, false));
+        GALLERIES.add(new Gallery(0, false, 62, -10, 4, 1, false));
+        GALLERIES.add(new Gallery(0, true, -10, 62, 74, 1, false));
+        GALLERIES.add(new Gallery(0, false, 74, -10, 2, 1, false));
+        GALLERIES.add(new Gallery(0, false, 14, 50, 58, 1, false));
+        GALLERIES.add(new Gallery(0, true, 58, 2, 14, 1, false));
+        GALLERIES.add(new Gallery(0, false, 2, 58, 68, 1, false));
+        GALLERIES.add(new Gallery(0, false, -60, 30, 44, 1, false));
+        GALLERIES.add(new Gallery(0, true, 44, -60, -50, 1, false));
+        GALLERIES.add(new Gallery(0, true, -60, 12, 30, 1, false));
+        GALLERIES.add(new Gallery(0, false, 12, -60, -50, 1, false));
         // Hallensohle: from the loop to each hall, and the alcoves of the shafts down.
         GALLERIES.add(new Gallery(1, false, 0, 39, 45, 2, false));
         GALLERIES.add(new Gallery(1, true, -16, -45, -35, 2, false));
         GALLERIES.add(new Gallery(1, true, -16, 35, 45, 2, false));
         GALLERIES.add(new Gallery(1, true, 0, 50, 54, 1, false));
         GALLERIES.add(new Gallery(1, true, 0, -54, -50, 1, false));
+        // Hallensohle, hall to hall (shape 5): an arc round the north between the west and east halls, and from
+        // each of them an angled drift to the south hall.
+        GALLERIES.add(new Gallery(1, true, -34, -27, 27, 1, false));
+        GALLERIES.add(new Gallery(1, false, -27, -34, -24, 1, false));
+        GALLERIES.add(new Gallery(1, false, 27, -34, -24, 1, false));
+        GALLERIES.add(new Gallery(1, true, 31, -30, -9, 1, false));
+        GALLERIES.add(new Gallery(1, false, -30, -8, 31, 1, false));
+        GALLERIES.add(new Gallery(1, true, 31, 9, 30, 1, false));
+        GALLERIES.add(new Gallery(1, false, 30, -8, 31, 1, false));
+        // Hallensohle, two blocks outside the loop (east and south).
+        GALLERIES.add(new Gallery(1, true, -30, 50, 62, 1, false));
+        GALLERIES.add(new Gallery(1, false, 62, -30, -10, 1, false));
+        GALLERIES.add(new Gallery(1, true, -10, 50, 62, 1, false));
+        GALLERIES.add(new Gallery(1, false, -30, 50, 62, 1, false));
+        GALLERIES.add(new Gallery(1, true, 62, -30, -10, 1, false));
+        GALLERIES.add(new Gallery(1, false, -10, 50, 62, 1, false));
         // Tiefe Sohle: Herzblick east and west, the deep U, the drift to the vault, the shaft alcoves.
         GALLERIES.add(new Gallery(2, true, 0, 22, 49, 2, false));
         GALLERIES.add(new Gallery(2, true, 0, -49, -22, 2, false));
@@ -96,6 +134,11 @@ final class LullMines {
         GALLERIES.add(new Gallery(2, false, -48, -30, -1, 1, false));
         GALLERIES.add(new Gallery(2, true, 0, 50, 54, 1, false));
         GALLERIES.add(new Gallery(2, true, 0, -54, -50, 1, false));
+        // Tiefe Sohle, the Nordort (shape 5): north off the east leg, west, north, west again to a stope.
+        GALLERIES.add(new Gallery(2, false, 48, -26, -1, 1, false));
+        GALLERIES.add(new Gallery(2, true, -26, 30, 48, 1, false));
+        GALLERIES.add(new Gallery(2, false, 30, -38, -26, 1, false));
+        GALLERIES.add(new Gallery(2, true, -38, -20, 30, 1, false));
 
         for (int p = 0; p < LullShape.PILLAR_ANGLES.length; p++) {
             double a = Math.toRadians(LullShape.PILLAR_ANGLES[p]);
@@ -105,17 +148,20 @@ final class LullMines {
         ROOMS.add(new Room(2, -6, 43, 6, 53, 5, CAMP));
         ROOMS.add(new Room(2, -52, -29, -50, -29, 2, CRAWL));
         ROOMS.add(new Room(2, -62, -36, -53, -27, 6, VAULT));
+        ROOMS.add(new Room(0, 71, 3, 77, 9, 5, STOPE));
+        ROOMS.add(new Room(2, -27, -41, -21, -35, 5, STOPE));
 
         SHAFTS.add(new Shaft(53, 24, 0, 1));
         SHAFTS.add(new Shaft(-53, -24, 0, 1));
+        SHAFTS.add(new Shaft(-12, -53, 0, 1));
         SHAFTS.add(new Shaft(53, 0, 1, 2));
         SHAFTS.add(new Shaft(-53, 0, 1, 2));
 
-        // From the plaza by the lift (north), and beside each pillar's pad (south, west-north-west, east-north-east).
+        // From the plaza by the lift (north), and one on each of the other two zone borders (south-east and
+        // south-west): every way in lies half way between two pillars, none beside one (Robb, second full run).
         RAMPS.add(new Ramp(false, 0, -37, -1, 9));
-        RAMPS.add(new Ramp(false, 0, 37, 1, 9));
-        RAMPS.add(new Ramp(true, -16, -34, -1, 9));
-        RAMPS.add(new Ramp(true, -16, 33, 1, 9));
+        RAMPS.add(new Ramp(true, 22, 28, 1, 9));
+        RAMPS.add(new Ramp(true, 19, -29, -1, 9));
     }
 
     /**
@@ -535,7 +581,7 @@ final class LullMines {
             if (l.beam >= 0 && l.hallDist < 0 && l.room == 0) {
                 return l.beam;
             }
-            return l.room == CAMP || l.lantern ? LullShape.Code.ROCK : -1;
+            return l.room == CAMP || l.room == STOPE || l.lantern ? LullShape.Code.ROCK : -1;
         }
         // Inside the walkway.
         if (l.hallDist >= 0) {
@@ -615,6 +661,10 @@ final class LullMines {
                 return LullShape.Code.MINE_LAMP;
             }
             return LullShape.Code.AIR;
+        }
+        if (l.room == STOPE) {
+            // 7 x 7 and bare: a lamp under the roof in each corner, one block in.
+            return (x == 1 || x == 5) && (z == 1 || z == 5) && up == l.roomH ? LullShape.Code.MINE_LAMP : LullShape.Code.AIR;
         }
         if (l.room == VAULT) {
             // 10 x 10: the Kern in the middle, a prize stone on a plinth of zone glow.
