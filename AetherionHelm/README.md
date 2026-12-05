@@ -42,3 +42,10 @@ The APK is signed with the key from the secrets `HELM_KEYSTORE_B64`, `HELM_KEYST
 - `npm run dev` in `web/` (expects a gateway on the same origin), `npm run build:demo` builds a click-through preview with
   sample data (`src/lib/demo.ts`, left out of the real build).
 - `java -jar helm-gateway.jar --config helm.json user add|passwd|reset-2fa|list` manages accounts (password on stdin).
+
+## KI-Aufgaben (Windows app only)
+
+F2 (or Ctrl+Shift+A) in the Windows app opens a second window where Robb connects his own Anthropic API key and runs single tasks
+(free chat, check a server log, sort test feedback). The key is stored encrypted by Windows (Electron `safeStorage`, file
+`ai-key.bin` in the app's user data folder), is only ever read in the main process and goes straight from the PC to api.anthropic.com. It never
+touches the panel server, the web app or this repo. Tasks live in `desktop/ai/tasks.js`; add an entry to add a task.
