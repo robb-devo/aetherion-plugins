@@ -114,6 +114,12 @@ public final class MiningAccessImpl implements MiningAccess {
     }
 
     @Override
+    public Location respawnSpot(org.bukkit.entity.Player player, Location died) {
+        MineIsle isle = isle();
+        return isle == null ? null : isle.respawnSpot(player, died);
+    }
+
+    @Override
     public Location isleSpot(String key) {
         if (key == null) {
             return null;

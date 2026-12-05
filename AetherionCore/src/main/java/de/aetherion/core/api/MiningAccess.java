@@ -152,6 +152,14 @@ public interface MiningAccess {
         return null;
     }
 
+    /**
+     * Where a player who died at {@code died} comes back: on the Mining Isle the lift stop at or just above that
+     * depth which the player has opened (the landing on the rim), null anywhere else.
+     */
+    default Location respawnSpot(org.bukkit.entity.Player player, Location died) {
+        return null;
+    }
+
     /** DEV menu: named teleport spots on the isle (label → location). */
     default Map<String, Location> devSpots() {
         return Map.of();

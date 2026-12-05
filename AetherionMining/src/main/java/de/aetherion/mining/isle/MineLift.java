@@ -2,6 +2,7 @@ package de.aetherion.mining.isle;
 
 import io.papermc.paper.entity.TeleportFlag;
 
+import de.aetherion.core.api.ChromePage;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -411,42 +412,135 @@ final class MineLift implements Listener {
 
     // ------------------------------------------------------------------ the stop board
 
+    /**
+     * The stop board: the shaft as one column of lamps on a book page, the Headframe on top and the floor at the
+     * bottom. Robb 2026-12-04: the first board only said where one could not go ("etwas demotivierend"). Now a stop
+     * that is still shut shows as the next goal (the next bell wears the call ring), says how one opens it and what
+     * that brings, and a click on it lays arrows to the Haul Road.
+     */
     private void board(Player player, int from) {
         Board holder = new Board(from);
-        Inventory inventory = Bukkit.createInventory(holder, 9,
-                MineText.legacy(MineLesson.t(player, "§8The Lift §7· pick a stop", "§8Der Lift §7· wähle einen Halt")));
+        int rows = Math.max(3, Math.min(6, stops.size()));
+        Inventory inventory = Bukkit.createInventory(holder, rows * 9,
+                MineText.legacy(MineLesson.t(player, "The Lift", "Der Lift")));
         holder.inventory = inventory;
-        int first = Math.max(0, (9 - stops.size()) / 2);
-        for (int i = 0; i < stops.size() && first + i < 9; i++) {
+        int rung = 0;
+        int bells = 0;
+        int next = -1;
+        for (int i = 0; i < stops.size(); i++) {
+            Stop stop = stops.get(i);
+            if (stop.bell() != null) {
+                bells++;
+                if (open(player, stop)) {
+                    rung++;
+                }
+            }
+            if (next < 0 && !open(player, stop)) {
+                next = i;
+            }
+        }
+        for (int i = 0; i < stops.size() && i < rows; i++) {
             Stop stop = stops.get(i);
             boolean here = i == from;
             boolean free = open(player, stop);
-            ItemStack item = new ItemStack(here ? Material.SOUL_LANTERN : free ? Material.LANTERN : Material.IRON_BARS);
-            ItemMeta meta = item.getItemMeta();
-            if (meta != null) {
-                meta.displayName(MineText.legacy((here ? "§b" : free ? "§e" : "§8") + stop.name()));
-                List<String> lore = new ArrayList<>();
-                int way = Math.abs(stop.y() - stops.get(from).y());
-                if (here) {
-                    lore.add(MineLesson.t(player, "§7You are here.", "§7Hier stehst du."));
-                } else if (free) {
-                    lore.add((stop.y() < stops.get(from).y() ? "§7▼ " : "§7▲ ") + way + MineLesson.t(player, " blocks", " Blöcke"));
-                    lore.add(MineLesson.t(player, "§eClick to ride", "§eKlick zum Fahren"));
+            boolean goal = i == next;
+            int way = Math.abs(stop.y() - stops.get(from).y());
+            String arrow = stop.y() < stops.get(from).y() ? "▼ " : "▲ ";
+            List<String> lore = new ArrayList<>();
+            Material icon;
+            String name;
+            if (here) {
+                icon = Material.SOUL_LANTERN;
+                name = "§b" + stop.name();
+                lore.add(MineLesson.t(player, "§7You are here.", "§7Hier stehst du."));
+            } else if (free) {
+                icon = Material.LANTERN;
+                name = "§e" + stop.name();
+                lore.add("§7" + arrow + way + MineLesson.t(player, " blocks", " Blöcke"));
+                lore.add("");
+                lore.add(MineLesson.t(player, "§eClick §7to ride", "§eKlick §7zum Fahren"));
+            } else {
+                Stop key = keyOf(stop);
+                icon = goal ? Material.BELL : Material.CHAIN;
+                name = (goal ? "§6" : "§7") + stop.name();
+                lore.add("§7" + arrow + way + MineLesson.t(player, " blocks", " Blöcke"));
+                lore.add("");
+                if (goal) {
+                    lore.add(MineLesson.t(player, "§6Your next stop.", "§6Dein nächster Halt."));
+                }
+                if (key != stop) {
+                    lore.add(MineLesson.t(player, "§fOpens with the bell of §e", "§fÖffnet mit der Glocke von §e") + key.name() + "§f.");
                 } else {
-                    lore.add(MineLesson.t(player, "§7The cage does not know you there yet.", "§7Dort kennt dich der Korb noch nicht."));
-                    lore.add(MineLesson.t(player, "§7Walk down once and ring the bell.", "§7Geh einmal hinunter und läute die Glocke."));
+                    lore.add(MineLesson.t(player, "§fWalk the §eHaul Road§f down once", "§fGeh die §eHaul Road§f einmal hinunter"));
+                    lore.add(MineLesson.t(player, "§fand ring the station bell there.", "§fund läute dort die Stationsglocke."));
                 }
-                List<net.kyori.adventure.text.Component> lines = new ArrayList<>();
-                for (String line : lore) {
-                    lines.add(MineText.legacy(line));
-                }
-                meta.lore(lines);
-                item.setItemMeta(meta);
+                lore.add(MineLesson.t(player, "§7From then on the cage takes you", "§7Ab dann bringt dich der Korb"));
+                lore.add(MineLesson.t(player, "§7there and back in seconds.", "§7in Sekunden hin und zurück."));
+                lore.add("");
+                lore.add(MineLesson.t(player, "§eClick §7for arrows to the way down", "§eKlick §7für Pfeile zum Weg nach unten"));
             }
-            inventory.setItem(first + i, item);
+            ItemStack item = lamp(icon, name, lore);
+            inventory.setItem(i * 9 + 4, goal ? ChromePage.call(item) : item);
         }
-        player.openInventory(inventory);
+        if (bells > 0) {
+            List<String> lore = new ArrayList<>();
+            lore.add(MineLesson.t(player, "§7Every bell you ring is a stop", "§7Jede geläutete Glocke ist ein Halt,"));
+            lore.add(MineLesson.t(player, "§7the cage knows for good.", "§7den der Korb für immer kennt."));
+            if (rung >= bells) {
+                lore.add("");
+                lore.add(MineLesson.t(player, "§aThe whole shaft is yours.", "§aDer ganze Schacht gehört dir."));
+            }
+            inventory.setItem(8, lamp(Material.BELL, MineLesson.t(player, "§eStation bells §f", "§eStationsglocken §f") + rung + "§7/§f" + bells, lore));
+        }
+        ChromePage.open(player, inventory, ChromePage.Theme.MINE, MineLesson.t(player, "THE LIFT", "DER LIFT"));
         player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.7f, 0.8f);
+    }
+
+    /**
+     * The gate of the lowest stop this player has opened that lies at or just above {@code died}: a death in the
+     * Deep Works brings one back to the Deep Works' station, not to the rim. Null on the rim (the landing is the
+     * place there) and while the lift is off.
+     */
+    Location respawnStop(Player player, Location died) {
+        if (!on || stops.isEmpty()) {
+            return null;
+        }
+        Stop best = null;
+        for (int i = 1; i < stops.size(); i++) {
+            Stop stop = stops.get(i);
+            if (stop.exit() != null && stop.y() >= died.getY() - 12 && open(player, stop)
+                    && (best == null || stop.y() < best.y())) {
+                best = stop;
+            }
+        }
+        return best == null ? null : best.exit().clone();
+    }
+
+    /** The stop whose bell opens {@code stop} (itself when it has its own bell). */
+    private Stop keyOf(Stop stop) {
+        if (stop.opensWith() != null && !stop.opensWith().isBlank()) {
+            for (Stop other : stops) {
+                if (other.id().equals(stop.opensWith())) {
+                    return other;
+                }
+            }
+        }
+        return stop;
+    }
+
+    private static ItemStack lamp(Material icon, String name, List<String> lore) {
+        ItemStack item = new ItemStack(icon);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(MineText.legacy(name));
+            List<net.kyori.adventure.text.Component> lines = new ArrayList<>();
+            for (String line : lore) {
+                lines.add(MineText.legacy(line));
+            }
+            meta.lore(lines);
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -458,8 +552,10 @@ final class MineLift implements Listener {
         if (!(event.getWhoClicked() instanceof Player player) || event.getClickedInventory() != event.getInventory()) {
             return;
         }
-        int first = Math.max(0, (9 - stops.size()) / 2);
-        int index = event.getSlot() - first;
+        if (event.getSlot() % 9 != 4) {
+            return;
+        }
+        int index = event.getSlot() / 9;
         if (!on || index < 0 || index >= stops.size() || holder.from >= stops.size()) {
             return;
         }
@@ -468,11 +564,31 @@ final class MineLift implements Listener {
             return;
         }
         if (!open(player, to)) {
-            player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_HIT, SoundCategory.PLAYERS, 0.7f, 0.6f);
+            player.closeInventory();
+            wayDown(player, keyOf(to));
             return;
         }
         player.closeInventory();
         ride(player, stops.get(holder.from), to);
+    }
+
+    /** A shut stop was picked: say how it opens, and from the rim lay arrows to where the Haul Road begins. */
+    private void wayDown(Player player, Stop goal) {
+        player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.5f, 1.4f);
+        MineText.bar(player, MineLesson.t(player, "§7Walk the §eHaul Road§7 down to §e", "§7Geh die §eHaul Road§7 hinunter bis §e")
+                + goal.name() + MineLesson.t(player, "§7 and ring its bell", "§7 und läute die Glocke"));
+        Location road = isle.castSpot("haul_road");
+        if (road == null || Math.abs(player.getLocation().getY() - road.getY()) > 6) {
+            return;
+        }
+        try {
+            de.aetherion.core.api.TalkAccess talk = de.aetherion.core.api.AetherServices.talk();
+            if (talk != null) {
+                talk.guideTo(player, road, "haul_road", 120);
+            }
+        } catch (LinkageError older) {
+            // an older Core: the line above stands alone
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH)

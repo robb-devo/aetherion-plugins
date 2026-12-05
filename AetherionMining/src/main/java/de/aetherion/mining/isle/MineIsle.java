@@ -598,6 +598,15 @@ public final class MineIsle implements Listener, StatProvider {
         return events;
     }
 
+    /** Where a death at {@code died} brings this player back on the isle, or null when that was not on the isle. */
+    public Location respawnSpot(Player player, Location died) {
+        if (player == null || died == null || !MineWorld.onIsle(plugin, died)) {
+            return null;
+        }
+        Location stop = lift.respawnStop(player, died);
+        return stop != null ? stop : MineWorld.landing(plugin);
+    }
+
     /** Where the cast member with this id ({@code mine_otto} ...) stands now, or null. */
     public Location castSpot(String castId) {
         if (castId == null || world() == null) {

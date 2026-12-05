@@ -805,9 +805,9 @@ public final class Strands {
                     LangPack.ui(player, "strand.status.m7", "Next: Mining 30, wherever you dig. It brings your first rarity seal."),
                     LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
             case M8 -> view(stage, onMineIsle(player) ? CHAIN_SHAFT : MINE_PAD,
-                    LangPack.ui(player, "strand.label.m8", "Ride Kalle's Chain Shaft down · Lantern Row"),
+                    LangPack.ui(player, "strand.label.m8", "Take the lift to the Last Lamp · ride Kalle's Chain Shaft down"),
                     LangPack.ui(player, "strand.status.m8",
-                            "Mining 30: the Lullveins are yours. Kalle's Chain Shaft on Lantern Row's square takes you down; only there do diamonds grow.")
+                            "Mining 30: the Lullveins are yours. Kalle's Chain Shaft on the floor of the mine, by the Last Lamp, takes you down; only there do diamonds grow.")
                             + (onMineIsle(player) ? "" : quickWay(player)),
                     LangPack.say(player, "strand.goal.kalle", "Kalle's Chain Shaft on the Mining Isle"),
                     LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
