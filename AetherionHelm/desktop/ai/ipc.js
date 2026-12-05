@@ -4,7 +4,7 @@ const { ipcMain } = require("electron");
 const Anthropic = require("@anthropic-ai/sdk");
 const key = require("./key");
 
-const MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
+const MODELS = new Set(["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
 const FIELDS = ["model", "max_tokens", "thinking", "output_config", "system", "messages", "betas", "fallbacks"];
 const running = new Map(); // request id -> AbortController
 

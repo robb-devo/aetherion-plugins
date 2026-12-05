@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronRight, Compass, type LucideIcon, LayoutGrid, Menu as MenuIcon, Search, Server, Terminal } from "lucide-react";
+import { Bell, ChevronRight, Compass, type LucideIcon, LayoutGrid, Menu as MenuIcon, Search, Sparkles, Terminal } from "lucide-react";
 import { api } from "./lib/api";
 import { t } from "./lib/i18n";
 import { live, seedEvents } from "./lib/live";
@@ -256,7 +256,7 @@ const TABS: { id: string; label: string; icon: LucideIcon; perm?: string }[] = [
   { id: "beta", label: "Beta", icon: Compass },
   { id: "befehle", label: "Befehle", icon: Terminal },
   { id: "overview", label: t("Live"), icon: LayoutGrid },
-  { id: "servers", label: t("Servers"), icon: Server },
+  { id: "ki", label: "KI", icon: Sparkles },
 ];
 
 function TabBar() {
