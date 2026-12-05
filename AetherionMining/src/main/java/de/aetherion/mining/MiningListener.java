@@ -147,6 +147,11 @@ public class MiningListener implements Listener {
             return;
         }
         seal(player, block, original.clone(), MiningRespawnTimes.seconds(original.getMaterial()));
+        // in the Lullveins the Siphon's ore sings too (voices for the Resonance Run)
+        de.aetherion.mining.lullveins.Lullveins lull = AetherionMining.getInstance().getLullveins();
+        if (player != null && lull != null) {
+            lull.siphoned(player, block, original.getMaterial());
+        }
     }
 
     private static boolean veinsEvent(BreakBlockEvent event) {

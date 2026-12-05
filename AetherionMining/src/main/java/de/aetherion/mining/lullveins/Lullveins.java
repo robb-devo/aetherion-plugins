@@ -216,6 +216,13 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     }
 
     /** Where Kalle's chain shaft stands in the world above (the Mining Isle's floor), or null when none is here. */
+    /** Ore the Vein Siphon vacuumed in the Lullveins: it sings like ore mined by hand ({@link LullRun#harvested}). */
+    public void siphoned(Player player, org.bukkit.block.Block block, org.bukkit.Material was) {
+        if (run != null) {
+            run.harvested(player, block, was);
+        }
+    }
+
     public Location shaftSpot() {
         return shaft == null ? null : shaft.spot();
     }
