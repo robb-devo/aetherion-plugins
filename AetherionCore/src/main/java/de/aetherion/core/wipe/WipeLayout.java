@@ -38,13 +38,13 @@ public final class WipeLayout {
     }
 
     /**
-     * Unresolved shared folder (does not mkdir). Empty config → parent of {@code servers/}.
+     * Unresolved shared folder (does not mkdir). Own config first, then the folder the backends really share
+     * (where the character snapshots travel), then the layout's own guess: parent of {@code servers/}.
      */
     public File sharedRootCandidate() {
         if (!configuredSharedRoot.isBlank()) {
             return new File(configuredSharedRoot.trim());
         }
-        // the folder the backends really share (where the character snapshots travel), if the Core knows it
         try {
             de.aetherion.core.AetherionCore core = de.aetherion.core.AetherionCore.get();
             File transfer = core == null ? null : de.aetherion.core.network.ServerNames.snapshotDir(core);
@@ -54,6 +54,18 @@ public final class WipeLayout {
             }
         } catch (RuntimeException | LinkageError ignored) {
             // fall through to the layout's own guess
+        }
+        return deriveSharedRoot(serverRoot);
+    }
+
+    /**
+     * The layout's own answer, without asking where the snapshots travel. {@code ServerNames.snapshotDir} uses
+     * this one: it must never call {@link #sharedRootCandidate()}, which asks it back (that was an endless loop
+     * at start on every server without {@code network.shared-dir}; round thirdrun3 stopped on it).
+     */
+    public File ownSharedRoot() {
+        if (!configuredSharedRoot.isBlank()) {
+            return new File(configuredSharedRoot.trim());
         }
         return deriveSharedRoot(serverRoot);
     }
