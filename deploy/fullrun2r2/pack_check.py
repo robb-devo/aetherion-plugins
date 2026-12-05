@@ -7,7 +7,9 @@ The new pack is built on the PC with build_served_pack.py from the live zip. Thi
 Troll (seven models, five textures, six sounds, the popped chorus fruit's overrides at 8701..8707, the sound
 events mob.troll.*), the Surveyor's table (its model and two textures, the iron nugget's override at 8612), the
 carrier font's screen art (sixteen bitmaps, named by carrier.json) and the text shader that draws it (colour
-code 79). Every new file must be in the new pack, the overrides and sound events must be there, the shader must
+code 79). The pack tool keeps the real carrier font and the HUD's text shader in overlays only (v1_21_1 for
+1.21.1, ae_hud_* for newer clients; the font at the pack's root is the blank one), so those two are checked in
+every overlay that has them. Every new file must be in the new pack, the overrides and sound events must be there, the shader must
 know code 79, the blue boss bar background must stay as it is (clear, round 1), no file of the live pack may be
 missing and no item model may lose an override (pets, props and icons hang on those): exit 1 otherwise.
 Everything else that differs is listed, not judged (the generators own more than this round's files).
@@ -34,7 +36,8 @@ NEW = [A + "models/item/mob/troll_%s.json" % s for s in TROLL_MODELS] \
        A + "textures/item/quest/survey_map.png"]
 CARRIER = A + "font/carrier.json"
 SOUNDS = A + "sounds.json"
-SHADER = "assets/minecraft/shaders/core/rendertype_text.vsh"
+SHADERS = ("assets/minecraft/shaders/core/rendertype_text.vsh", "assets/minecraft/shaders/core/text.vsh")
+FIRST = "v1_21_1/"   # the overlay of 1.21.1 clients, the one the servers run
 BLUE = "assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png"
 # what went live before this round must still be there: the isle polish (PR #309) and round 1 (PR #310)
 KEPT = [A + "models/item/world/pit_lamp_hang.json", A + "models/item/world/hoist_rope.json",
@@ -55,6 +58,11 @@ def entries(path):
     if bad is not None:
         raise SystemExit("!! %s: %s is damaged" % (path.rsplit("/", 1)[-1], bad))
     return z, {i.filename: i.CRC for i in z.infolist() if not i.is_dir()}
+
+
+def in_overlays(names, path):
+    """The copies of ``path`` inside overlays (never the one at the pack's root)."""
+    return sorted(n for n in names if n.endswith("/" + path))
 
 
 def is_item_model(name):
@@ -88,7 +96,7 @@ def main(live, new):
     added = sorted(set(now) - set(old))
     removed = sorted(set(old) - set(now))
     changed = sorted(n for n in set(now) & set(old) if now[n] != old[n])
-    for m in NEW + KEPT + [BLUE, CARRIER, SOUNDS, SHADER]:
+    for m in NEW + KEPT + [BLUE, SOUNDS, FIRST + CARRIER, FIRST + SHADERS[0]]:
         if m not in now:
             problems.append("%s is missing" % m)
     # the item models that carry this round's overrides
@@ -123,22 +131,28 @@ def main(live, new):
                 dropped = sorted(set(before) - set(events))
                 if dropped:
                     problems.append("sounds.json loses %d events, e.g. %s" % (len(dropped), ", ".join(dropped[:4])))
-    # the screen art: the font must name it, the shader must draw it
-    if CARRIER in now:
-        font = z.read(CARRIER)
-        lacking = [s for s in SCREEN if ("carrier/%s.png" % s).encode() not in font]
-        if lacking:
-            problems.append("carrier.json does not name %s" % ", ".join(lacking[:4]))
-        else:
-            notes.append("carrier.json names the %d screen bitmaps" % len(SCREEN))
-    if SHADER in now:
-        code = z.read(SHADER)
-        if b"c.r == 79" not in code:
-            problems.append("the text shader does not know colour code 79 (the screen art)")
-        elif b"c.r == 77" not in code or b"c.r == 78" not in code:
-            problems.append("the text shader lost the HUD's cards or focus (colour codes 77, 78)")
-        else:
-            notes.append("the text shader knows colour codes 77..79")
+    # the screen art: every overlay's carrier font must name it, every overlay's text shader must draw it
+    fonts = in_overlays(now, CARRIER)
+    bad = [n for n in fonts if any(("carrier/%s.png" % x).encode() not in z.read(n) for x in SCREEN)]
+    if bad:
+        problems.append("carrier.json without the screen bitmaps in %s" % ", ".join(n.split("/", 1)[0] for n in bad))
+    elif fonts:
+        notes.append("the carrier font names the %d screen bitmaps in %d overlays (%s)"
+                     % (len(SCREEN), len(fonts), ", ".join(n.split("/", 1)[0] for n in fonts)))
+    if len(fonts) < len(in_overlays(old, CARRIER)):
+        problems.append("fewer overlays carry the carrier font than in the live pack")
+    shaders = sorted(n for p in SHADERS for n in in_overlays(now, p))
+    bad = [n for n in shaders if any(c not in z.read(n) for c in (b"c.r == 77", b"c.r == 78", b"c.r == 79"))]
+    if bad:
+        problems.append("the text shader lacks one of the colour codes 77..79 in %s"
+                        % ", ".join(n.split("/", 1)[0] for n in bad))
+    elif shaders:
+        notes.append("the text shader knows colour codes 77..79 in %d overlays (%s)"
+                     % (len(shaders), ", ".join(n.split("/", 1)[0] for n in shaders)))
+    if len(shaders) < len([n for p in SHADERS for n in in_overlays(old, p)]):
+        problems.append("fewer overlays carry the HUD's text shader than in the live pack")
+    if len(shaders) != len(fonts):
+        problems.append("%d overlays have the text shader but %d the carrier font" % (len(shaders), len(fonts)))
     if BLUE in now and BLUE in old and now[BLUE] != old[BLUE]:
         problems.append("the blue boss bar background changed (it must stay the clear one of round 1)")
     if removed:
