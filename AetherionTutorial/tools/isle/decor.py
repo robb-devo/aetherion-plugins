@@ -226,6 +226,22 @@ def lamp_wall(w, x, y, z, back, kind="lamp_wall"):
     return True
 
 
+def lamp_hang(w, x, y, z, kind="pit_lamp_hang", light=15):
+    """A lamp hanging in the air cell (x, y, z) from whatever is over it (a beam, a chain, a roof); its light is a
+    light block in the same cell. False when the cell is not free."""
+    if not _free(w, x, y, z) and w.name(x, y, z) != "light":
+        return False
+    put(w, kind, x + 0.5, y, z + 0.5, yaw=0.0, light=0)
+    w.set(x, y, z, "light[level=%d]" % light)
+    lamps(w).append((x, y, z))
+    return True
+
+
+def lamp_stand(w, x, y, z, kind="pit_lamp_stand", light=15):
+    """A lamp standing on the floor of the air cell (x, y, z): on a wall head, a post, a shelf."""
+    return lamp_hang(w, x, y, z, kind=kind, light=light)
+
+
 def signpost(w, x, y, z, boards, scale=None):
     """A finger post on the cell (x, y, z) with a board for each (destination, dx, dz): the board points along
     (dx, dz) and shows the destination's picture (gen_world_props.BOARDS). Up to three boards, top first."""
@@ -254,6 +270,6 @@ def near(w, x, z, r, kinds=("lamp",)):
 def listing(w):
     """What decor.json holds: the props in a stable order, without the generator's own notes."""
     keys = ("item", "cmd", "x", "y", "z", "yaw", "scale", "lift")
-    out = [{k: p[k] for k in keys} for p in w.props]
+    out = [dict({k: p[k] for k in keys}, **({"view": p["view"]} if "view" in p else {})) for p in w.props]
     out.sort(key=lambda p: (p["x"], p["z"], p["y"], p["cmd"], p["yaw"]))
     return {"props": out}

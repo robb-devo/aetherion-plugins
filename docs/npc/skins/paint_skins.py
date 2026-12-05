@@ -1247,6 +1247,14 @@ CAST = {
                        hat=dict(kind="wide", color="d8c078", band="3a6a6a", rows=2),
                        torso=dict(shirt="4a8a8a", sleeve="4a8a8a", sleeve_len=3, over="apron", over_color="d8cfb8"),
                        legs=dict(pants="5a4a3a", boots="2e3a3a", boot_h=5)),
+    # Hale, the banksman at the Headframe's lift gate: grey moustache, a flat dark cap, a long brown coat over a
+    # buff shirt, a brass whistle on the belt.
+    "mine_hale": dict(skin="light", eyes="grey", hair="8a857c", hair_style="short", beard="moustache", beard_color="8a857c",
+                      mouth="flat",
+                      hat=dict(kind="cap", color="2e2a26", rows=2),
+                      torso=dict(shirt="c8b890", sleeve="5a4630", sleeve_len=8, over="coat", over_color="5a4630",
+                                 belt="2a1e14", belt_row=9, buckle="c8a850"),
+                      legs=dict(pants="3a3632", boots="1e1a16", boot_h=4)),
     # Foreman Brann at Jawcamp: bone-white hardhat with lamp, rust vest, black beard.
     "jaw_brann": dict(skin="brown", eyes="dark", hair="2a1e14", hair_style="short", beard="full", beard_color="2a1e14",
                       frown=True, mouth="flat",
@@ -1444,7 +1452,7 @@ MODULE_OUT = {
     "mine_wick": _MINING, "mine_otto": _MINING, "mine_nan": _MINING, "mine_ilse": _MINING, "mine_brann": _MINING,
     "mine_hollis": _MINING, "jaw_brann": _MINING, "jaw_keeper": _MINING, "jaw_grafter": _MINING,
     "veins_foreman": _MINING, "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
-    "mine_pip": _MINING, "mine_marta": _MINING, "mine_hanne": _MINING,
+    "mine_pip": _MINING, "mine_marta": _MINING, "mine_hanne": _MINING, "mine_hale": _MINING,
     "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,
     "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
     "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,

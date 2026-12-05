@@ -90,6 +90,11 @@
   "foot": 0,
   "lights": []
  },
+ "hoist_rope": {
+  "cmd": 8458,
+  "foot": 0,
+  "lights": []
+ },
  "lamp": {
   "cmd": 8401,
   "foot": -16,
@@ -182,6 +187,39 @@
    ]
   ]
  },
+ "pit_lamp_hang": {
+  "cmd": 8454,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.8,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_stand": {
+  "cmd": 8455,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.84,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_stand_soul": {
+  "cmd": 8456,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.84,
+    8.0
+   ]
+  ]
+ },
  "pit_lamp_twin": {
   "cmd": 8451,
   "foot": -16,
@@ -226,6 +264,11 @@
  },
  "sacks": {
   "cmd": 8438,
+  "foot": 0,
+  "lights": []
+ },
+ "sheave_wheel": {
+  "cmd": 8457,
   "foot": 0,
   "lights": []
  },

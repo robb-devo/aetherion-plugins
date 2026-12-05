@@ -498,6 +498,12 @@ final class MineLift implements Listener {
             d.setViewRange(4.0f);
         });
         Ride ride = new Ride(player, seat, from, to);
+        // the cage that waits at this stop is the one they ride: it goes at once, not at the next look round
+        // (Robb 2026-12-05: "dabei bleibt auch ne art prop einfach stehen")
+        int waiting = stops.indexOf(from);
+        if (waiting >= 0) {
+            hideIdle(waiting);
+        }
         cage(world, at, (float) -SEAT_UP, part -> {
             seat.addPassenger(part);
             ride.parts.add(part);
@@ -529,6 +535,9 @@ final class MineLift implements Listener {
             part.remove();
         }
         ride.seat.remove();
+        if (on && arrived && ride.player.isOnline()) {
+            scenery();                                  // the cage stands at the stop at once, no gap
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -628,6 +637,17 @@ final class MineLift implements Listener {
 
     // ------------------------------------------------------------------ the cage
 
+    /** The miner's lamp on a hook of the world props (AetherionItems gen_world_props.py, pit_lamp_hang). */
+    private static ItemStack lampItem() {
+        ItemStack item = new ItemStack(Material.TURTLE_SCUTE);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(8454);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     private void showIdle(int index, Location cage) {
         List<Entity> parts = idle.get(index);
         if (parts != null && !parts.isEmpty() && parts.get(0).isValid()) {
@@ -662,7 +682,6 @@ final class MineLift implements Listener {
         BlockData post = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=y]");
         BlockData beamX = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=x]");
         BlockData beamZ = Bukkit.createBlockData("minecraft:stripped_dark_oak_log[axis=z]");
-        BlockData lamp = Bukkit.createBlockData("minecraft:lantern[hanging=true]");
         float hx = 1.3f;
         float hz = 1.3f;
         List<float[]> boxes = new ArrayList<>();
@@ -693,7 +712,8 @@ final class MineLift implements Listener {
             box.accept(metal, new float[] {rx, 0.55f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f});
             box.accept(metal, new float[] {rx, 1.0f, -hz + 0.2f, 0.07f, 0.07f, 2 * hz - 0.4f});
         }
-        box.accept(lamp, new float[] {-0.3f, 2.08f, -0.3f, 0.6f, 0.6f, 0.6f});
+        // our own lamp under the roof (the miner's lamp on a hook): its middle and its scale, no block
+        box.accept(null, new float[] {0f, 2.38f, 0f, 0.6f, 0.6f, 0.6f});
         // the yoke: a beam over the roof from one guide chain to the other, an iron shoe round each chain
         box.accept(beamX, new float[] {-CHAIN_OFF - 0.2f, 3.0f, -0.12f, 2 * CHAIN_OFF + 0.4f, 0.2f, 0.24f});
         box.accept(iron, new float[] {-CHAIN_OFF - 0.2f, 2.92f, -0.2f, 0.4f, 0.36f, 0.4f});
@@ -703,6 +723,18 @@ final class MineLift implements Listener {
             BlockData block = data.get(i);
             Vector3f translation = new Vector3f(b[0], b[1] + lift, b[2]);
             Vector3f scale = new Vector3f(b[3], b[4], b[5]);
+            if (block == null) {
+                each.accept(world.spawn(at, ItemDisplay.class, d -> {
+                    d.setPersistent(false);
+                    d.addScoreboardTag(TAG);
+                    d.setItemStack(lampItem());
+                    d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                    d.setViewRange(4.0f);
+                    d.setBrightness(new Display.Brightness(15, 15));
+                    d.setTransformation(new Transformation(translation, new Quaternionf(), scale, new Quaternionf()));
+                }));
+                continue;
+            }
             BlockDisplay part = world.spawn(at, BlockDisplay.class, d -> {
                 d.setPersistent(false);
                 d.addScoreboardTag(TAG);

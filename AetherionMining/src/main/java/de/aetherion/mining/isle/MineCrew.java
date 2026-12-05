@@ -22,8 +22,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * his father's work song, Edda strikes in quick threes and counts, Jory (the apprentice, sent to the far wall "for
  * practice") misses now and then. Walk up and they say something; right-click and they stop for a word (a tip that is
  * true on this isle). Since 2026-12-04 three more hands up top: Pip pumps the bellows in Brann's forge house, Marta
- * keeps the chain of Kalle's shaft greased, Hanne washes ore at the basin in Lantern Row. They work only while
- * somebody is near enough to see it. Spots: {@code mine-scenes.crew.<id>}.
+ * keeps the chain of Kalle's shaft greased, Hanne washes ore at the basin in Lantern Row. Since 2026-12-05 Hale, the
+ * banksman, stands at the gate of the lift under the Headframe and tells whoever comes how the lift works: walk down
+ * once, ring a station's bell, and the cage stops there from then on (Robb: "evt platzieren wir oben an den elevator
+ * auch nen npc, der einem das sagt"). They work only while somebody is near enough to see it. Spots:
+ * {@code mine-scenes.crew.<id>}.
  */
 final class MineCrew {
 
@@ -31,7 +34,7 @@ final class MineCrew {
     private static final double GREET = 5.0;
     private static final long GREET_COOLDOWN_MS = 4L * 60_000L;
 
-    enum Style { HEAVY, BURST, CLUMSY, PUMP, GREASE, WASH }
+    enum Style { HEAVY, BURST, CLUMSY, PUMP, GREASE, WASH, TALLY }
 
     /**
      * One crew member: who, how they work, what they say walking by and when asked. {@code tool} is the badge's icon
@@ -157,7 +160,28 @@ final class MineCrew {
                             "Auf dieser Insel gibt es keine Diamanten, egal was Jory erzählt. Smaragd liegt am tiefsten."}
             });
 
-    static final Member[] ALL = {BORS, EDDA, JORY, PIP, MARTA, HANNE};
+    static final Member HALE = new Member("hale", "Hale", "§e", "mine_hale", false, "eldervale_welcome",
+            Material.WRITABLE_BOOK, Style.TALLY,
+            new String[][] {
+                    {"First time down? Then you walk. The cage only stops where you have rung the bell.",
+                            "Zum ersten Mal runter? Dann läufst du. Der Korb hält nur dort, wo du die Glocke geläutet hast."},
+                    {"The Haul Road starts behind the winding house, on the west side. Follow the lamps.",
+                            "Die Haul Road beginnt hinter dem Maschinenhaus, auf der Westseite. Folge den Lampen."},
+                    {"Name, depth, hour. I write down everyone who goes under.",
+                            "Name, Tiefe, Uhrzeit. Ich schreibe jeden auf, der einfährt."}
+            },
+            new String[][] {
+                    {"Rule of the house: you walk down once. Ring the bell at a station and the cage stops there for you from then on.",
+                            "Hausregel: Einmal gehst du zu Fuß hinunter. Läute an einer Station die Glocke, dann hält der Korb dort ab sofort für dich."},
+                    {"The Haul Road runs round the pit, then down inside the shaft wall, all the way to the Undercroft. Four stations, four bells.",
+                            "Die Haul Road läuft um die Grube und dann in der Schachtwand hinunter, bis zur Undercroft. Vier Stationen, vier Glocken."},
+                    {"The bell of the Undercroft opens the last stop too: the floor of the cavern. Nobody walks there. The cage is the only way.",
+                            "Die Glocke der Undercroft öffnet auch den letzten Halt: den Boden der Höhle. Dorthin läuft niemand. Da kommt nur der Korb hin."},
+                    {"Fell off the road? It hurts, but the shaft keeps nobody. Walk it off and ring the next bell.",
+                            "Von der Straße gefallen? Tut weh, aber der Schacht behält keinen. Lauf weiter und läute die nächste Glocke."}
+            });
+
+    static final Member[] ALL = {BORS, EDDA, JORY, PIP, MARTA, HANNE, HALE};
 
     /** True for a crew member's id (the {@code scene:<id>:here} command). */
     static boolean isMember(String id) {
@@ -344,6 +368,15 @@ final class MineCrew {
                     reach(hand, Sound.BLOCK_CHAIN_PLACE, 0.6f, 0.8f);
                     if (++hand.swings % 5 == 0) {
                         hand.pause = 30;
+                    }
+                }
+            }
+            case TALLY -> {
+                // the tally book: a tick with the pencil now and then, a longer look down the shaft after four
+                if (hand.beat % 50 == 0) {
+                    reach(hand, Sound.ITEM_BOOK_PAGE_TURN, 0.4f, 1.0f);
+                    if (++hand.swings % 4 == 0) {
+                        hand.pause = 60;
                     }
                 }
             }
