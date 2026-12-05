@@ -1,4 +1,4 @@
-# Robb's third run, round 2 (2026-12-05, PR #316): what go.sh, rollback.sh, stage.sh and waitdone.sh share.
+# Robb's third run, round 3 (2026-12-05): what go.sh, rollback.sh, stage.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
 ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -8,7 +8,7 @@ OPS=/root/aetherion-ops
 # the six MMO backends, then the hub (every one of them loads the Core: the one display language)
 ORDER="${ORDER:-mmot mmor mmoi mmod mmoc mmom hub}"
 # every jar of this round; a server gets exactly those it already loads (never a plugin it does not run)
-ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherionTutorial AetherionMining AetherionFarming AetherionFishing AetherionHub AetherMobs AetherionPit AetherionDungeons AetherionForaging AetherionGnomon AetherionGuilds BossEngine SamuraiBoss"
+ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherMobs AetherionPit"
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
@@ -131,4 +131,48 @@ restore_server() {
     rm -f "$p/.paper-remapped/$(basename "$f")"
     echo "  $a/$(basename "$f") back ($(short "$p/$(basename "$f")"))"
   done
+}
+
+# ------------------------------------------------------------------ the hub's moon gate at five wide (world step)
+# everything of the hub's middle from z 0 northwards moves one block north; the row z 0 stays and so stands twice
+GATE_FORCE="-48 -1 0 24"
+GATE_CLONE="clone -45 64 0 -3 112 20 -45 64 1 replace force"
+GATE_FILES="r.-1.0.mca r.-1.-1.mca r.0.0.mca r.0.-1.mca"
+level_of() { local l; l=$(grep -m1 '^level-name=' "$1/server.properties" 2>/dev/null | cut -d= -f2 | tr -d '\r'); echo "${l:-world}"; }
+# gate_backup <hub dir>: the region and poi files round the hub's middle and the Pit config (server down; first copy wins)
+gate_backup() {
+  local d=$1 w="$1/$(level_of "$1")" sub f
+  mkdir -p "$BK/hub/gate"
+  for sub in region poi entities; do
+    for f in $GATE_FILES; do
+      [ -f "$w/$sub/$f" ] || continue
+      mkdir -p "$BK/hub/gate/$sub"
+      [ -e "$BK/hub/gate/$sub/$f" ] || cp -p "$w/$sub/$f" "$BK/hub/gate/$sub/$f" || return 1
+    done
+  done
+  [ -e "$BK/hub/gate/pit-config.yml" ] || cp -p "$d/plugins/AetherionPit/config.yml" "$BK/hub/gate/pit-config.yml" || return 1
+  [ -f "$BK/hub/gate/region/r.-1.0.mca" ] || return 1
+}
+# gate_restore <hub dir>: those files back (server down)
+gate_restore() {
+  local d=$1 w="$1/$(level_of "$1")" sub f n=0
+  [ -d "$BK/hub/gate" ] || { echo "  no gate backup - nothing put back"; return 1; }
+  for sub in region poi entities; do
+    for f in $GATE_FILES; do
+      [ -f "$BK/hub/gate/$sub/$f" ] || continue
+      cp -p "$BK/hub/gate/$sub/$f" "$w/$sub/$f" && n=$((n + 1))
+    done
+  done
+  [ -f "$BK/hub/gate/pit-config.yml" ] && cp -p "$BK/hub/gate/pit-config.yml" "$d/plugins/AetherionPit/config.yml"
+  echo "  hub world ($n files) and the Pit config as before the gate step"
+}
+# hub_extra_back <hub dir>: what this round added to the hub besides its jars (server down)
+hub_extra_back() {
+  local d=$1
+  if [ -e "$BK/hub/protocollib-added" ] && [ -f "$d/plugins/ProtocolLib.jar" ]; then
+    rm -f "$d/plugins/ProtocolLib.jar" "$d/plugins/.paper-remapped/ProtocolLib.jar"
+    echo "  hub: ProtocolLib.jar taken away again"
+  fi
+  [ -d "$BK/hub/gate" ] && gate_restore "$d"
+  return 0
 }
