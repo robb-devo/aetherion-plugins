@@ -187,6 +187,8 @@ public final class AetherionCore extends JavaPlugin {
                 if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
                     de.aetherion.core.api.FilmQuiet.install(this);
                 }
+                // a rider's steering keys, for a mount's gallop (Robb 2026-12-05)
+                de.aetherion.core.api.RideInput.install(this);
             }
         });
         if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
