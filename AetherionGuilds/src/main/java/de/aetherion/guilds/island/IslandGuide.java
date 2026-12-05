@@ -1523,8 +1523,8 @@ public final class IslandGuide implements Listener {
         placement.release(player);
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline() && personal.wipe(id, true)) {
-                player.sendTitle(t(player, "§6✦ Back at the gates", "§6✦ Zurück am Tor"),
-                        t(player, "§7Walk through the one you want", "§7Geh durch das, das du willst"), 10, 60, 20);
+                de.aetherion.core.api.HudStage.place(player, t(player, "§6✦ Back at the gates", "§6✦ Zurück am Tor"),
+                        t(player, "§7Walk through the one you want", "§7Geh durch das, das du willst"));
                 player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f);
             }
         });
@@ -1693,7 +1693,9 @@ public final class IslandGuide implements Listener {
 
     /** The lesson waits: the Hub stands, the hut not yet, and the player never switched parts themselves. */
     private boolean lessonPending(State state) {
-        return state != null && state.step == Step.HUT && (state.kits & TOOL_TAUGHT) == 0;
+        // Robb 2026-12-05: Hub, Storage Hut, quarry, belts, in that order. The Storage Hut is simply in the hand after
+        // the Hub; the wheel is taught at the Mill step (millReprise), where it has a real reason
+        return false;
     }
 
     private void taught(Player player, State state) {
@@ -1899,7 +1901,7 @@ public final class IslandGuide implements Listener {
                                 "§f" + kitTiles() + " belt tiles §7carry it off"),
                         List.of("§fCobble Quarry §7gräbt von allein Stein",
                                 "§f" + kitTiles() + " Bandstücke §7tragen ihn weg")),
-                Arrays.asList(new ItemStack(Material.IRON_PICKAXE), new ItemStack(Material.IRON_TRAPDOOR)),
+                Arrays.asList(new ItemStack(Material.IRON_PICKAXE), PlacementService.Part.BELT.stack()),
                 t(player, "§7A gift. The next one you build yourself.",
                         "§7Geschenkt. Den nächsten baust du selbst."), "§6", summary, null);
         if (!card) {
@@ -1953,7 +1955,7 @@ public final class IslandGuide implements Listener {
                                 "§aGrün §7= Waren gehen §fREIN §7(Hütten, Maschinen)",
                                 "§7Ein Band läuft von §6Orange §7nach §aGrün")),
                 Arrays.asList(new ItemStack(Material.ORANGE_CONCRETE), new ItemStack(Material.LIME_CONCRETE),
-                        new ItemStack(Material.IRON_TRAPDOOR)),
+                        PlacementService.Part.BELT.stack()),
                 t(player, "§7Right-click orange first, then green",
                         "§7Rechtsklick: erst Orange, dann Grün"), "§6", summary,
                 new ItemStack(Material.ORANGE_CONCRETE));
@@ -2117,7 +2119,7 @@ public final class IslandGuide implements Listener {
                 t(player, "§b✦ §fFirst chain running §8· §7quarry → Splitter → Mill → hut",
                         "§b✦ §fDie erste Kette läuft §8· §7Steinbruch → Splitter → Mühle → Hütte"), null);
         if (!card) {
-            player.sendTitle("§b✦ Chain running", "§7quarry §8→ §7Splitter §8→ §7Mill §8→ §7hut", 10, 70, 20);
+            de.aetherion.core.api.HudStage.place(player, "§b✦ Chain running", "§7quarry §8→ §7Splitter §8→ §7Mill §8→ §7hut");
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -2244,7 +2246,7 @@ public final class IslandGuide implements Listener {
                                 "§7Steinbrüche bis §fLv3§7, eine größere Hütte",
                                 "§7Mehr Bänder, von jeder Maschine eine mehr")),
                 Arrays.asList(new ItemStack(Material.IRON_PICKAXE), new ItemStack(Material.EXPERIENCE_BOTTLE),
-                        new ItemStack(Material.IRON_TRAPDOOR)),
+                        PlacementService.Part.BELT.stack()),
                 t(player, "§7Later: Forge, Sorter and land of your own",
                         "§7Später: Forge, Sorter, eigenes Land"), "§6", summary, null);
         if (!card) {

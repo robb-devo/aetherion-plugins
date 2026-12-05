@@ -3441,3 +3441,20 @@ validated, models looked at in a flat preview.
   stairs, the bridge and the gate of the shrine are all four wide: a rebuild of those three, its own round.
   Surveyed 2026-12-05 (gate plane x -20, opening z -3..2, floor row z -2..1, deck at y 67).
 
+
+## The private island's start, tidied (2026-12-05, cloud session, thread "Polish the private island start")
+Robb's list after his third run. Guilds only (mmo-i), plus one pack change and one Quests config line. Built, not seen in game.
+- **Order of the first parts**: Hub, Storage Hut, quarry, belts. After the Hub the tool now holds the Storage Hut
+  (`PlacementService.afterBuild` asks `suggested`, it used to jump to the Belt). The forced "Shift + scroll to the
+  Storage Hut" lesson is gone (`IslandGuide.lessonPending` is false); the wheel is taught at the Mill step (`millReprise`).
+- **Belt and Pick up have their own look**: `AetherionItems/tools/gen_isle_tools.py` (models `isle/tool_belt`,
+  `isle/tool_pickup`, `minecraft:string` CMD 8801, `minecraft:flint` CMD 8802, mirrored in `PlacementService.CMD_BELT/CMD_PICKUP`).
+  `Part.stack()` is the item everywhere (tool, board rows, kit cards). With the Belt in hand a left-click on a belt takes
+  it down (refund); Pick up takes belts and buildings with a left- or right-click (a building still asks once more).
+- **Island preview**: each starter model in the gates turns slowly all the way round about its own axis
+  (`starter-gates.preview.spin-seconds`, default 45, 0 = the old sway); `StarterPreview.pose` / `fitSpin`. The lean toward the dock stays.
+- **Film**: the island bar goes down the moment a landing film opens and stays down (`IslandBar`, `LandingCamera.onOpens`);
+  no "Island claimed" chat line, big cards leave no chat summary (`IslandUi.big`), and every vanilla `sendTitle` in Guilds is now
+  `HudStage.place` (or the action bar for the Build Tool's part names).
+- **Click or sneak (tester Vlad)**: mmo-t closes a big card with a calm left-click OR sneak, mmo-i's Quests config said
+  `hud-cards.big-stay-close: sneak`. The round sets it to `both` on mmo-i, so the whole network behaves alike.

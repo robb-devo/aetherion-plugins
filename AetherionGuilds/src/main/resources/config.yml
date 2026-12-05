@@ -65,7 +65,8 @@ starter-gates:
     enabled: true
     scale: 0.0417                 # 1/24 of the island, about 1.8 blocks across (shrinks itself to fit the arch)
     tilt: 30                      # degrees the model leans toward the dock spawn, so its top reads from there
-    sway: 6                       # degrees it slowly turns left and right (0 = still)
+    spin-seconds: 45              # one slow full turn of each island about its own axis (0 = the old sway instead)
+    sway: 6                       # with spin-seconds 0: degrees it turns left and right (0 = still)
 # On the islands and the Isle Dock the game's own "Advancement Made!" / "New Recipes Unlocked!" pop-ups stay away
 # (the Build Tool turns into a lectern, a barrel, an iron pickaxe: each of those would be one). Restart to change.
 quiet-vanilla-toasts: true

@@ -236,9 +236,9 @@ public final class StarterGates {
             }
             boolean owner = personal.byOwner(id) != null;
             if (!owner && greeted.add(id)) {
-                player.sendTitle(Say.t(player, "§6✦ Pick an island", "§6✦ Wähle eine Insel"),
+                de.aetherion.core.api.HudStage.place(player, Say.t(player, "§6✦ Pick an island", "§6✦ Wähle eine Insel"),
                         Say.t(player, "§7Walk through a gate: yours for good",
-                                "§7Geh durch ein Tor: für immer deins"), 10, 80, 20);
+                                "§7Geh durch ein Tor: für immer deins"));
                 player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f);
             }
             double[] prev = last.put(id, new double[]{at.getX(), at.getZ(), at.getY()});
