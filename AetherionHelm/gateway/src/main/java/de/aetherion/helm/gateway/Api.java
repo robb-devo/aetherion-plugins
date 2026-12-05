@@ -162,7 +162,7 @@ public final class Api {
             ctx.header("Referrer-Policy", "same-origin");
             ctx.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
             ctx.header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob: https://mc-heads.net https://crafatar.com; "
-                    + "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss: ws:; font-src 'self' data:; "
+                    + "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss: ws: https://api.anthropic.com; font-src 'self' data:; "
                     + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'");
         });
 

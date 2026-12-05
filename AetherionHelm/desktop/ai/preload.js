@@ -1,11 +1,18 @@
+// Gives the panel page (and only the panel itself) a small bridge to the key vault in the main process.
+// There is no call that returns the key.
 const { contextBridge, ipcRenderer } = require("electron");
 
-contextBridge.exposeInMainWorld("ai", {
-  state: () => ipcRenderer.invoke("ai:state"),
-  setKey: (k) => ipcRenderer.invoke("ai:setKey", k),
-  clearKey: () => ipcRenderer.invoke("ai:clearKey"),
-  pickFile: () => ipcRenderer.invoke("ai:pickFile"),
-  run: (req) => ipcRenderer.invoke("ai:run", req),
-  cancel: () => ipcRenderer.invoke("ai:cancel"),
-  onDelta: (fn) => ipcRenderer.on("ai:delta", (_e, t) => fn(t)),
-});
+if (location.protocol === "https:") {
+  contextBridge.exposeInMainWorld("lullvaneAI", {
+    status: () => ipcRenderer.invoke("ai:status"),
+    setKey: (k) => ipcRenderer.invoke("ai:setKey", k),
+    clearKey: () => ipcRenderer.invoke("ai:clearKey"),
+    run: (id, params) => ipcRenderer.invoke("ai:run", id, params),
+    cancel: (id) => ipcRenderer.send("ai:cancel", id),
+    onDelta: (fn) => {
+      const h = (_e, id, t) => fn(id, t);
+      ipcRenderer.on("ai:delta", h);
+      return () => ipcRenderer.removeListener("ai:delta", h);
+    },
+  });
+}

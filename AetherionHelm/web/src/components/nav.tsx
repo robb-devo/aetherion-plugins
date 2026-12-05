@@ -1,4 +1,4 @@
-import { BellRing, Compass, Cpu, Flag, Gavel, Lightbulb, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
+import { BellRing, Compass, Cpu, Flag, Gavel, Lightbulb, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Sparkles, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
 import { t } from "../lib/i18n";
 import { createStore } from "../lib/store";
 
@@ -21,6 +21,10 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { id: "befunde", label: "Claudes Befunde", icon: Wrench, hint: "Was beim Prüfen aufgefallen ist" },
       { id: "ideen", label: "Ideen-Parkplatz", icon: Lightbulb, hint: "Ideen, die warten" },
     ],
+  },
+  {
+    group: "Extra",
+    items: [{ id: "ki", label: "KI-Aufgaben", icon: Sparkles, hint: "Aufgaben mit deinem eigenen Anthropic-Key" }],
   },
   {
     group: "Netzwerk",

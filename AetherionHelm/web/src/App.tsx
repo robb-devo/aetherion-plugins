@@ -29,6 +29,7 @@ import { Alerts } from "./pages/Alerts";
 import { Team } from "./pages/Team";
 import { Settings } from "./pages/Settings";
 import { Cockpit, type CockpitTab } from "./pages/Cockpit";
+import { AI } from "./pages/AI";
 
 /** Detail pages name themselves here, so the top bar can show "Players › Notch". */
 export const crumb = createStore<{ page: string; label: string } | null>(null);
@@ -87,6 +88,8 @@ function Page() {
     case "befunde":
     case "ideen":
       return <Cockpit tab={r.page as CockpitTab} />;
+    case "ki":
+      return <AI />;
     case "overview":
       return <Overview />;
     case "servers":

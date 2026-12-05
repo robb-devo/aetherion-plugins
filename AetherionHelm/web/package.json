@@ -10,6 +10,8 @@
     "build:android": "npm run build && node scripts/prepare-app.mjs && cap sync android"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
     "@capacitor/android": "^8.5.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.5.3",

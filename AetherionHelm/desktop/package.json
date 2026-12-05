@@ -2,7 +2,7 @@
   "name": "lullvane-bridge-desktop",
   "productName": "Lullvane Bridge",
   "version": "1.0.0",
-  "description": "Lullvane Bridge for Windows: opens the live panel (cockpit and staff console) in its own window. F2 opens the KI-Aufgaben window.",
+  "description": "Lullvane Bridge for Windows: opens the live panel (cockpit and staff console) in its own window. Keeps the Anthropic key for the panel's KI-Aufgaben page.",
   "private": true,
   "main": "main.js",
   "author": "Lullvane",
