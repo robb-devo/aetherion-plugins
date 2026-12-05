@@ -544,8 +544,9 @@ public final class LullShape {
         // Pillar pads.
         for (int p = 0; p < PILLAR_ANGLES.length; p++) {
             double a = Math.toRadians(PILLAR_ANGLES[p]);
-            double px = Math.cos(a) * PILLAR_R;
-            double pz = Math.sin(a) * PILLAR_R;
+            // the middle of the block its crystal stands over (shape 5: the pillar is built round its crystal)
+            double px = Math.floor(Math.cos(a) * PILLAR_R) + 0.5;
+            double pz = Math.floor(Math.sin(a) * PILLAR_R) + 0.5;
             double d = Math.hypot(dx - px, dz - pz);
             if (d <= 6.0) {
                 c.pillar = p;
@@ -1046,16 +1047,11 @@ public final class LullShape {
 
         int surf = c.surf;
         // Pillars on their pads.
-        if (c.pillar >= 0 && c.pillarDist < 2.0) {
-            if (ly > surf && ly <= surf + PILLAR_HEIGHT) {
-                return ly >= surf + PILLAR_HEIGHT - 1 ? Code.PILLAR_CORE : Code.PILLAR;
+        if (c.pillar >= 0 && c.pillarDist < 3.7 && ly > surf && ly <= surf + PILLAR_HEIGHT + 3) {
+            short pillar = pillar(ly - surf, c.pillarDist);
+            if (pillar != Code.AIR) {
+                return pillar;
             }
-            if (ly > surf + PILLAR_HEIGHT && ly <= surf + PILLAR_HEIGHT + 2 && c.pillarDist < 1.0) {
-                return Code.PILLAR_CORE;
-            }
-        }
-        if (c.pillar >= 0 && c.pillarDist < 2.9 && c.pillarDist >= 2.0 && ly == surf + 1) {
-            return Code.CURB;
         }
 
         // Spikes rise from the surface.
@@ -1455,6 +1451,52 @@ public final class LullShape {
         return v < lo ? lo : Math.min(v, hi);
     }
 
+    /**
+     * One cell of a resonance pillar, {@code h} blocks over its pad and {@code d} from its axis (shape 5; Robb:
+     * "die einzelnen pillars in den veins etwas polishen"). Until then it was a bare round shaft with a knob. Now:
+     * built round the block its crystal stands over, five wide: a plinth of two steps, the shaft with a band in
+     * its middle and a light over and under the band on each of its four faces, a capital that steps out again,
+     * and on it a crown of four prongs that hold the crystal between them. The prong and the edge of the capital that would stand in the beam's way to the Heart
+     * are open (the notch, see {@link #notch}), so every crown opens towards the Heart.
+     */
+    private static short pillar(int h, double d) {
+        int top = PILLAR_HEIGHT;
+        if (h == 1) {
+            return Code.CURB;
+        }
+        if (h == 2) {
+            return d < 2.9 ? Code.PILLAR_CORE : Code.AIR;
+        }
+        if (h <= top - 2) {
+            if (d >= 2.3) {
+                return Code.AIR;
+            }
+            int mid = (top + 1) / 2;
+            if (h == mid) {
+                return Code.PILLAR_CORE;
+            }
+            // the middle cell of each of the four faces: light over and under the band
+            return (h == mid - 1 || h == mid + 1) && d > 1.9 && d < 2.1 ? Code.RUNE : Code.PILLAR;
+        }
+        if (h == top - 1) {
+            return d < 2.3 ? Code.PILLAR_CORE : Code.AIR;
+        }
+        if (h == top) {
+            return d < 2.9 ? Code.CURB : Code.AIR;
+        }
+        // The crown: a seat under the crystal, a prong on each corner of the capital, as high as the crystal.
+        if (d < 0.5) {
+            return h <= top + 2 ? Code.PILLAR_CORE : Code.AIR;
+        }
+        if (d < 1.5 && h == top + 1) {
+            return Code.PILLAR;
+        }
+        if (d > 2.7 && d < 2.9) {
+            return h == top + 3 ? Code.PILLAR_CORE : Code.PILLAR;
+        }
+        return Code.AIR;
+    }
+
     /** Where a pillar's top crystal sits (world coordinates, block centre). */
     public static double[] pillarTop(int pillar, boolean heaven) {
         double a = Math.toRadians(PILLAR_ANGLES[pillar]);
@@ -1467,8 +1509,8 @@ public final class LullShape {
     /** Where a pillar's foot is (block above the pad, world coordinates). */
     public static double[] pillarFoot(int pillar, boolean heaven) {
         double a = Math.toRadians(PILLAR_ANGLES[pillar]);
-        double px = Math.cos(a) * PILLAR_R;
-        double pz = Math.sin(a) * PILLAR_R;
+        double px = Math.floor(Math.cos(a) * PILLAR_R) + 0.5;
+        double pz = Math.floor(Math.sin(a) * PILLAR_R) + 0.5;
         int y = (heaven ? HEAVEN_TOP : HELL_TOP) + 1;
         return new double[]{px, y, pz};
     }

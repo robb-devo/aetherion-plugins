@@ -426,11 +426,12 @@ final class LullCast implements Listener {
                 int p = group.charAt(group.length() - 1) - '0';
                 boolean heaven = p < 3;
                 Location at = anchor(world, group);
-                interaction(at, 4.6f, 3.2f, "pillar:" + p);
+                // wider than the plinth, so a click lands on it from every side
+                interaction(at, 7.6f, 3.2f, "pillar:" + p);
                 // The label stands in front of the pillar (towards the Heart), not inside it.
                 double len = Math.hypot(at.getX() - LullShape.CX, at.getZ() - LullShape.CZ);
-                double ox = len < 0.01 ? 0 : (LullShape.CX - at.getX()) / len * 3.4;
-                double oz = len < 0.01 ? 0 : (LullShape.CZ - at.getZ()) / len * 3.4;
+                double ox = len < 0.01 ? 0 : (LullShape.CX - at.getX()) / len * 4.3;
+                double oz = len < 0.01 ? 0 : (LullShape.CZ - at.getZ()) / len * 4.3;
                 label(at.clone().add(ox, 2.4, oz), (heaven ? "§b" : "§6") + "§lResonance Pillar\n§8[click]",
                         (heaven ? "§b" : "§6") + "§lResonanzsäule\n§8[Klick]", 0.45f);
             }
