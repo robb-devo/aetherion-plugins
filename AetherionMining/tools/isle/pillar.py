@@ -125,6 +125,9 @@ HALLS = {
     "rootdeep":       dict(th=-170, hw=38, r1=40, r2=71, f=F4, h=16, style="blobby"),
     "emberseam":      dict(th=20,   hw=40, r1=40, r2=69, f=F4, h=8,  style="seam"),
 }
+PIT = ((0, 9, 50.0), (9, 18, 45.0), (18, 27, 40.0), (27, 35, 35.0))    # the pit's steps: top depth, foot depth, radius
+ROCKFALLS = ((0, 62.0), (1, 128.0), (0, -52.0), (2, 70.0))   # (pit step whose face broke out, angle)
+OLD_ADITS = ((1, "south", 8), (2, "south", -9), (1, "west", 7))   # (bench, side of the pit, offset along the face)
 PORTALS = {  # radial doorways from a station's ring into its halls: hall -> angles
     "long_cut": (40, 88), "needle_gallery": (-180, -140), "great_works": (150, 185),
     "rootdeep": (170, -162), "emberseam": (0, 38),
@@ -198,7 +201,44 @@ def build():
     global H
     H = RIM + np.floor(crag)
 
-    pier = (np.abs(DX) <= 8.0) & (UN >= 23.5)             # rock pier of the headframe, rib of the lift
+    # the pit is no lathe work: every bench face stands in or out of its circle by a few blocks (one slow field
+    # all benches share, so a bench keeps its width, and a little of its own), its crest is broken back and its
+    # foot leans in where the rock slumped. Calm where the plan needs exact faces: the stream's steps in the east
+    # and the lift's rib in the north.
+    nD = Noise3(SEED + 4, 9, 9)                # mid-size lumps: breaks the tall flutes of nA
+    calm = np.where(DX > 0, smooth(np.abs(DZ), 5.0, 13.0), 1.0) * np.where(UN > 0, smooth(np.abs(DX), 15.0, 27.0), 1.0)
+    wob_all = 2.4 * noise.fbm(XI, ZI, 30, 2, SEED + 21)
+    wob = [(wob_all + 1.1 * noise.fbm(XI, ZI, 17, 2, SEED + 22 + k)) * calm for k in range(4)]
+    crest_n = np.clip(noise.fbm(XI, ZI, 8, 2, SEED + 27) * 1.6 + 0.35, 0, 1) * calm
+    toe_n = np.clip(noise.fbm(XI, ZI, 10, 2, SEED + 28) * 1.8 + 0.25, 0, 1) * calm
+    for k, ang in ROCKFALLS:                   # where a face broke out: a scar in it (the heap lies below, pit_dress)
+        arc = np.radians(np.abs(adiff(TH, ang))) * PIT[k][2]
+        wob[k] = wob[k] + 3.4 * np.exp(-(arc / 5.5) ** 2)
+
+    def pit_radius(d, a_, b_, m_):
+        k = min(3, d // 9)
+        top, foot, base = PIT[k]
+        t = (d - top) / float(foot - top - 1)                      # 0 at the crest, 1 at the foot
+        lean = 1.7 * max(0.0, 1.0 - 3.0 * t) * crest_n - 2.3 * max(0.0, (t - 0.55) / 0.45) * toe_n
+        return base + wob[k] + lean + np.clip(0.9 * b_ + 0.8 * m_, -0.8, 1.2) * np.maximum(calm, 0.35)
+
+    # the rib of the lift and the pier of the headframe on top of it: its tip (where the cage runs) is one plane,
+    # its flanks are rock like the pit's: a ledge wherever a bench meets it, lumps, a batter
+    def pier_at(d, b_, m_):
+        if d <= 35:
+            half = 8.0 + 1.5 * ((d >= 9) + (d >= 18) + (d >= 27))
+        else:
+            half = float(np.interp(d, [35, 60, 170], [12.5, 9.5, 8.5]))
+        flank = half + (1.3 * b_ + 1.1 * m_ if d > 1 else 0.0)
+        near_stop = any(-2 <= d - sd <= 8 for sd in ST_D)
+        if d < 15 or near_stop:                     # the masonry head, the stages: as drawn
+            wide = 8.0 + (flank - 8.0) * smooth(UN, 24.5, 29.5)
+            back = 23.5
+        else:                                       # raw rock: the tip's corners and its face in relief; the lane
+            wide = 8.0 + (flank - 8.0) * smooth(UN, 22.5, 26.5)        # behind the cage stays flat for the buntons
+            relief = np.clip(np.round(2.6 * m_ + 1.6 * b_), -1.0, 2.0)
+            back = 23.5 + np.where(np.abs(DX) > 3.4, relief, 0.0)
+        return (np.abs(DX) <= wide) & (UN >= back)
     stal = 5.0 * np.clip((col01 - 0.70) / 0.30, 0, 1)
     shelf_bottom = F4 - 9 - 6 * (R / 26.0) ** 2 - stal
     lift_line = np.hypot(DX, UN - LIFT_U)
@@ -222,7 +262,7 @@ def build():
     for yi in range(SY):
         y = Y0 + yi
         d = RIM - y
-        a_, b_, c_ = nA.layer(yi), nB.layer(yi), nC.layer(yi)
+        a_, b_, c_, m_ = nA.layer(yi), nB.layer(yi), nC.layer(yi), nD.layer(yi)
         ro = np.minimum(outer_base(d) + strata[yi] + 8.0 * a_ + 2.5 * b_ + flute, 143.0)
         if y > RIM:
             solid = (y <= H) & (R < ro - 0.45 * (y - RIM))
@@ -242,9 +282,14 @@ def build():
 
         air = np.zeros((SZ, SX), dtype=bool)
         if F4 < y <= RIM:                      # the shaft, with the pit steps at the top
-            rough = 2.2 * b_ + 2.5 * a_ + 0.6 * strata[yi]      # raw rock, never tighter than the lift needs
-            rs = funnel(d) + (np.maximum(rough, -1.0) if d > 36 else np.clip(0.5 * rough, -0.5, 1.0))
-            air |= (R < rs) & ~pier
+            if d > 36:                         # raw rock, never tighter than the lift needs: lumps, flutes, and
+                rough = 2.2 * b_ + 2.5 * a_ + 2.4 * m_ + 1.1 * strata[yi]      # a ledge where the strata change
+                rs = funnel(d) + np.maximum(rough, -1.0)
+            elif d >= 35:                      # the floor of station 1 and the course under it: as drawn
+                rs = funnel(d) + np.clip(0.5 * (2.2 * b_ + 2.5 * a_ + 0.6 * strata[yi]), -0.5, 1.0)
+            else:
+                rs = pit_radius(d, a_, b_, m_)
+            air |= (R < rs) & ~pier_at(d, b_, m_)
         if FLOOR < y <= F4:                    # the shelf of the Undercroft plaza, the cavern under it
             rc = cavern_radius(y) + 3.5 * a_ + 1.5 * b_
             air |= (y < shelf_bottom) & (R < rc)
@@ -362,8 +407,18 @@ def road_points():
 
 def haul_road(w):
     pts = road_points()
+    # The road winds round the shaft more than twice, so below station 2 it runs under its own upper turn: a cell
+    # of the plan belongs to a lap, and each lap of it is built (until 2026-12-05 only the first one was, and the
+    # road ended in the rock at depth 104).
     cells, para, opening = {}, {}, {}
-    arrive = {}
+    arrive, hangs = {}, []
+
+    def claim(book, xz, s, value):
+        lap = 0
+        while (xz, lap) in book and abs(book[(xz, lap)][1] - s) > 60.0:
+            lap += 1
+        book.setdefault((xz, lap), value)
+
     for i, (d, rho, th, zone) in enumerate(pts):
         s = i * 0.25
         h2 = 2 * (RIM + 1) - int(2 * d + 0.5)
@@ -375,14 +430,26 @@ def haul_road(w):
             return (int(math.floor(CX + (rho + wv) * ca)), int(math.floor(CZ + (rho + wv) * sa)))
 
         for k in range(-5, 6):
-            cells.setdefault(cell(k * 0.5), (h2, s, zone, abs(k * 0.5), d))
+            claim(cells, cell(k * 0.5), s, (h2, s, zone, abs(k * 0.5), d))
         if zone == "notch":
+            if i % 40 == 0:                                   # a lamp under the gallery's roof every ten blocks
+                hangs.append((cell(1.5), h2))
             for wv in (-3.0, -3.5):
-                para.setdefault(cell(wv), (h2, s, d))
+                claim(para, cell(wv), s, (h2, s, d))
             for wv in (-4.0, -4.5, -5.0, -5.5):
-                opening.setdefault(cell(wv), (h2, s, d))
-    para = {k: v for k, v in para.items() if k not in cells}
-    opening = {k: v for k, v in opening.items() if k not in cells and k not in para}
+                claim(opening, cell(wv), s, (h2, s, d))
+
+    def same_lap(book, xz, s):
+        return any(k[0] == xz and abs(v[1] - s) <= 60.0 for k, v in ((kk, book[kk]) for kk in ((xz, 0), (xz, 1), (xz, 2))
+                                                                      if kk in book))
+
+    para = {k: v for k, v in para.items() if not same_lap(cells, k[0], v[1])}
+    opening = {k: v for k, v in opening.items()
+               if not same_lap(cells, k[0], v[1]) and not same_lap(para, k[0], v[1])}
+    plan = {k[0] for k in cells}
+    cells = [(k[0], v) for k, v in cells.items()]
+    para = [(k[0], v) for k, v in para.items()]
+    opening = [(k[0], v) for k, v in opening.items()]
 
     def mats(d, x, z):
         r = noise.hash01(x, 3, z, SEED + 41)
@@ -392,7 +459,7 @@ def haul_road(w):
         return ("deepslate_bricks" if r < 0.6 else "cobbled_deepslate",
                 "deepslate_brick_slab" if r < 0.6 else "cobbled_deepslate_slab", "cobbled_deepslate_wall", "deepslate")
 
-    for (x, z), (h2, s, zone, aw, d) in cells.items():
+    for (x, z), (h2, s, zone, aw, d) in cells:
         n, odd = h2 // 2, h2 % 2
         full, slab, _, rock = mats(d, x, z)
         w.set(x, n - 1, z, full)
@@ -405,7 +472,7 @@ def haul_road(w):
                 break
             w.set(x, y, z, rock)
     posts = []
-    for (x, z), (h2, s, d) in para.items():
+    for (x, z), (h2, s, d) in para:
         n, odd = h2 // 2, h2 % 2
         full, _, wall, rock = mats(d, x, z)
         top = n + odd                           # the parapet stands on a full block
@@ -420,19 +487,19 @@ def haul_road(w):
             w.set(x, y, z, "air")
         if int(s) % 8 == 5 and int(s * 4) % 4 == 0:
             posts.append((x, top + 1, z))
-    for (x, z), (h2, s, d) in opening.items():
+    for (x, z), (h2, s, d) in opening:
         if int(s) % 8 < 2:
             continue
         n = h2 // 2
         for y in range(n + 1, n + 5):
             w.set(x, y, z, "air")
-    for (x, z), (h2, s, zone, aw, d) in cells.items():       # railing where the pit ramp has a drop beside it
+    for (x, z), (h2, s, zone, aw, d) in cells:       # railing where the pit ramp has a drop beside it
         if zone != "pit":
             continue
         n, odd = h2 // 2, h2 % 2
         full, _, wall, _ = mats(d, x, z)
         for ox, oz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            if (x + ox, z + oz) in cells:
+            if (x + ox, z + oz) in plan:
                 continue
             if all(w.is_air(x + ox, y, z + oz) for y in range(n - 3, n + 2)):
                 if odd:
@@ -444,8 +511,18 @@ def haul_road(w):
     for (x, y, z) in posts:
         if w.is_air(x, y, z):
             w.set(x, y, z, "lantern[hanging=false]")
+    for (x, z), h2 in hangs:
+        for y in range(h2 // 2 + 5, h2 // 2 + 2, -1):
+            if w.is_air(x, y, z) and not w.is_air(x, y + 1, z):
+                w.set(x, y, z, "lantern[hanging=true]")
+                break
     d0, rho0, th0, _ = pts[0]
     w.mark("haul_road_top", int(CX + rho0 * math.cos(th0)), RIM + 1, int(CZ + rho0 * math.sin(th0)))
+    # a mark on the road every five blocks of depth: check.py then proves the road is there all the way down
+    for dd in range(5, int(pts[-1][0]) + 1, 5):
+        d, rho, th, _ = min(pts, key=lambda q: abs(q[0] - dd))
+        w.mark("road_%03d" % dd, int(math.floor(CX + rho * math.cos(th))), RIM + 1 - int(d + 0.5),
+               int(math.floor(CZ + rho * math.sin(th))))
     return arrive
 
 
@@ -460,6 +537,23 @@ def lift(w):
         w.mark(name + "_lift", 53, f + 1, 537)
     for y in range(FLOOR + 8, F4 - 14, 7):                                  # the lift's own lamps, as light on its line
         w.set(53, y, 542, "light[level=11]")
+    # buntons: every eight blocks a beam across the rib's face that holds the two guides, a lamp under every
+    # second one, so the eye can count the depth on the way down
+    n = 0
+    for y in range(RIM - 18, F4 + 5, -8):
+        if any(-4 <= y - f <= 6 for f in (F1, F2, F3, F4)):
+            continue
+        if sum(not w.is_air(x, y, 536) for x in range(50, 57)) < 5:
+            continue
+        for x in range(50, 57):
+            if w.is_air(x, y, 536):
+                w.set(x, y, 536, "dark_oak_log[axis=z]")
+            w.set(x, y, 537, "dark_oak_log[axis=x]")
+        for x in (51, 55):
+            w.fill(x, y, 538, x, y, 539, "dark_oak_log[axis=z]")
+        if n % 2 == 0:
+            w.set(53, y - 1, 537, "lantern[hanging=true]")
+        n += 1
     w.mark("floor_lift", 53, FLOOR + 1, 543)
 
 
@@ -564,6 +658,88 @@ def lamp_post(w, x, y, z, wall, lamp="lantern[hanging=false]", height=2, glow=0)
             w.set(x + ox, y + height, z + oz, "light[level=14]")
 
 
+RUBBLE = [("gravel", 34), ("cobblestone", 30), ("andesite", 20), ("tuff", 10), ("mossy_cobblestone", 6)]
+
+
+def pit_dress(w):
+    """What a worked pit leaves behind: the soil under the town shows in the top of the first face, rubble lies at
+    the foot of the faces (heaps of it under the scars), and three old adits somebody gave up are still open."""
+    b = w.blocks
+    air = 0
+    calm = np.where(DX > 0, smooth(np.abs(DZ), 6.0, 14.0), 1.0) * np.where(UN > 0, smooth(np.abs(DX), 16.0, 28.0), 1.0)
+
+    def grow(m, n):
+        out = m.copy()
+        for _ in range(n):
+            g = out.copy()
+            g[1:, :] |= out[:-1, :]
+            g[:-1, :] |= out[1:, :]
+            g[:, 1:] |= out[:, :-1]
+            g[:, :-1] |= out[:, 1:]
+            out = g
+        return out
+
+    def mix_at(y, mask, mix, seed):
+        layer = b[y - Y0]
+        h = noise.hash01(XI, np.zeros_like(XI) + y, ZI, SEED + seed)
+        total = float(sum(wt for _, wt in mix))
+        acc = 0.0
+        for state, wt in mix:
+            lo, acc = acc, acc + wt / total
+            layer[mask & (h >= lo) & (h < acc)] = w.id(state)
+
+    # the soil band: three courses under the paving, where the pit cut through the ground the town stands on
+    for k, y in enumerate((RIM - 1, RIM - 2, RIM - 3)):
+        open_ = (b[y - Y0] == air) & (R < 56)
+        band = (b[y - Y0] != air) & grow(open_, 2 if k < 2 else 1) & (R > 40) & (calm > 0.4)
+        mix_at(y, band, [("coarse_dirt", 40), ("dirt", 22), ("gravel", 20), ("rooted_dirt", 8), ("cobblestone", 10)], 131 + k)
+
+    # rubble at the foot of the faces: highest against the rock, running out over the bench
+    lump = noise.fbm(XI, ZI, 7, 2, SEED + 141)
+    patch = noise.fbm(XI, ZI, 19, 2, SEED + 142)
+    for k, d in enumerate((9, 18, 27)):
+        f = RIM - d
+        floor = (b[f - Y0] != air) & (b[f + 1 - Y0] == air) & (R < PIT[k][2] + 9) & (R > PIT[k][2] - 9)
+        face = (b[f + 1 - Y0] != air) & (b[f + 2 - Y0] != air) & (b[f + 3 - Y0] != air)
+        dist = np.full(R.shape, 9.0)
+        reach = face.copy()
+        for n in range(1, 6):
+            nxt = grow(reach, 1)
+            dist[nxt & ~reach] = n
+            reach = nxt
+        amount = np.clip(patch * 2.2 + 0.15, 0, 1) * 3.4 + 0.9 * lump
+        for kk, ang in ROCKFALLS:               # the heap under a scar
+            if kk == k:
+                arc = np.radians(np.abs(adiff(TH, ang))) * PIT[k][2]
+                amount = np.maximum(amount, 5.6 * np.exp(-(arc / 6.5) ** 2) + 0.9 * lump)
+        high = np.floor(np.clip(amount - 1.05 * (dist - 1), 0, 5) * (calm > 0.5)).astype(int)
+        high[~floor] = 0
+        for n in range(1, 6):
+            mix_at(f + n, (high >= n) & (b[f + n - Y0] == air), RUBBLE, 150 + 7 * k + n)
+
+    # old adits: a few blocks into the face, a timber set at the mouth (works.py lights them)
+    w.old_adits = []
+    for bench, side, off in OLD_ADITS:
+        f = RIM - 9 * bench
+        dx, dz = {"south": (0, 1), "west": (-1, 0)}[side]
+        px, pz = (int(CX) + off, int(CZ)) if dz else (int(CX), int(CZ) + off)
+        for _ in range(70):                     # walk out from the axis to the face of this bench
+            if b[f + 1 - Y0, pz - Z0, px - X0] != air and b[f + 2 - Y0, pz - Z0, px - X0] != air \
+                    and math.hypot(px - CX, pz - CZ) > PIT[bench][2] - 4:
+                break
+            px, pz = px + dx, pz + dz
+        length = 6 + (bench + off) % 3
+        for i in range(-1, length):
+            for s in (-1, 0, 1):
+                x, z = px + dx * i + (s if dz else 0), pz + dz * i + (s if dx else 0)
+                rough = noise.hash01(x, f, z, SEED + 171)
+                for y in range(f + 1, f + (4 if s == 0 or rough < 0.6 or i < 1 else 3)):
+                    b[y - Y0, z - Z0, x - X0] = air
+                if b[f - Y0, z - Z0, x - X0] != air:
+                    b[f - Y0, z - Z0, x - X0] = w.id("gravel" if rough < 0.35 else ("cobblestone" if rough < 0.6 else "andesite"))
+        w.old_adits.append((px, f, pz, dx, dz, length))
+
+
 def town(w):
     """The ground of the rim: grass, gravel and rock, the paving of the ring street, the pier and the landing,
     and the small rock of Wick's Bench. What stands on it is town.py."""
@@ -621,7 +797,7 @@ def stations(w):
 
     for d in (9, 18, 27):                                                     # the working benches of The Terraces
         f = RIM - d
-        mixed(w, f, floor_mask(f) & (R < funnel(d - 1) + 0.5), [(None, 60), ("gravel", 22), ("cobblestone", 18)], 70 + d)
+        mixed(w, f, floor_mask(f) & (R < funnel(d - 1) + 5.5), [(None, 60), ("gravel", 22), ("cobblestone", 18)], 70 + d)
     for name, f, depth in (("s1", F1, 35), ("s2", F2, 80), ("s3", F3, 125)):
         r0 = funnel(depth)
         mixed(w, f, floor_mask(f) & (R < r0 + LEDGE_W + 1.5), PAVE_TOWN if depth < 70 else PAVE_DEEP, 80 + depth)
@@ -717,12 +893,39 @@ def floor(w):
     w.mark("last_lamp", lx, FLOOR + 1, lz + 2)
 
 
+def own_lamps(w):
+    """Every lantern on the isle is one of our lamp props (Robb 2026-12-05: "alles soll custom props haben"): the
+    pieces above put a lantern block where a lamp belongs; here each becomes a miner's lamp (on a hook, or standing;
+    blue by Kalle's shaft) with a light block in its cell."""
+    import decor
+    b = w.blocks
+    n = 0
+    for i, state in enumerate(list(w.palette)):
+        name = state.split("[", 1)[0].replace("minecraft:", "")
+        if name not in ("lantern", "soul_lantern"):
+            continue
+        hanging = "hanging=true" in state
+        ys, zs, xs = np.nonzero(b == i)
+        for y, z, x in zip(ys.tolist(), zs.tolist(), xs.tolist()):
+            wx, wy, wz = x + X0, y + Y0, z + Z0
+            w.set(wx, wy, wz, "air")
+            if name == "soul_lantern":
+                decor.lamp_stand(w, wx, wy, wz, kind="pit_lamp_stand_soul", light=11)
+            elif hanging:
+                decor.lamp_hang(w, wx, wy, wz)
+            else:
+                decor.lamp_stand(w, wx, wy, wz)
+            n += 1
+    return n
+
+
 def dress(w):
     # exact spots for the plugin's config (see places.py); the lift's stops from the top down
     w.places = {"lift": {"x": 53.5, "z": 540.5, "stops": [
         {"id": "top", "y": RIM + 1, "exit": "53.5 %d 537.5 180" % (RIM + 1), "bell": None}]}}
     stations(w)
     town(w)
+    pit_dress(w)
     arrive = haul_road(w)
     lift(w)
     water(w)
@@ -739,6 +942,7 @@ def dress(w):
     if w.ore_stray:
         print("MINABLE DECORATION (the plugin would pay for these):", w.ore_stray[:20], len(w.ore_stray))
         sys.exit(1)
+    print("lanterns that became our own lamps:", own_lamps(w))
     return arrive
 
 

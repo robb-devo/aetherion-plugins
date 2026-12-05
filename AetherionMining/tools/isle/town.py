@@ -9,13 +9,13 @@ import math
 import numpy as np
 
 import kit
+from kit import decor  # noqa: E402
 from kit import (Canvas, Hall, STONE, ROUGH, BRICK, PLASTER, BOARDS, TILE_FLOOR, PLANK_FLOOR, YARD, SLATE, SHINGLE,
                  COPPER, TIMBER, log, mix_set, stair, slab, gable_roof, pyramid_roof, hash01)
 
 RIM = 89
 G = RIM + 1                                   # the first air course over the town's ground
 AX, AZ = 53, 560                              # the axis cell
-TOWER_TOP = RIM + 25                          # the sheave deck of the Headframe
 CAGE = (53, 540)                              # the chain of the lift
 
 
@@ -101,111 +101,77 @@ def winding_house(w):
     return top
 
 
-def tower(w):
-    """The Headframe: a braced timber tower on the tip of the pier, its jib out over the shaft, the sheave on it."""
-    T = TOWER_TOP
-    legs = [(x, z) for x in (49, 57) for z in (527, 535)]
-    for (x, z) in legs:
-        for y in range(G, T + 1):
-            w.set(x, y, z, log("y"))
-        w.set(x, RIM, z, "polished_andesite")
-    rings = [G + 6, G + 12, G + 18, T]
-    for y in rings:
-        for z in (527, 535):
-            line(w, 49, y, z, 57, y, z)
-        for x in (49, 57):
-            line(w, x, y, 527, x, y, 535)
-    # bracing: one diagonal per panel on the sides, zig-zag; knee braces over the way through
-    lo = G
-    for k, hi in enumerate(rings):
-        for x in (49, 57):
-            if k % 2 == 0:
-                line(w, x, lo + 1, 528, x, hi - 1, 534)
-            else:
-                line(w, x, lo + 1, 534, x, hi - 1, 528)
-        for z in (527, 535):
-            if k == 0:
-                for i in (1, 2):
-                    w.set(49 + i, hi - i, z, stair(TIMBER, "west", top=True))
-                    w.set(57 - i, hi - i, z, stair(TIMBER, "east", top=True))
-            elif k % 2:
-                line(w, 50, lo + 1, z, 56, hi - 1, z)
-            else:
-                line(w, 56, lo + 1, z, 50, hi - 1, z)
-        lo = hi
-    # the sheave deck and the jib over the shaft
-    for x in range(48, 59):
-        for z in range(526, 548):
-            if x == 53 and 539 <= z <= 547:
-                continue                                                  # the slot the wheel turns in
-            w.set(x, T, z, "dark_oak_slab[type=top]" if x not in (49, 57) else log("z"))
-    for x in (49, 57):
-        line(w, x, T - 11, 536, x, T - 1, 546)                            # struts under the jib
-        line(w, x, T - 6, 536, x, T - 1, 541)
-    for z in (540, 547):
-        line(w, 49, T, z, 57, T, z)
-    for x in range(48, 59):
-        for z in (526, 547):
-            w.set(x, T + 1, z, "dark_oak_fence")
-    for z in range(526, 548):
-        for x in (48, 58):
-            w.set(x, T + 1, z, "dark_oak_fence")
-    # the sheave: a wheel of three blocks radius in the plane of the rope, its axle on two bearing posts
-    cz, cy = CAGE[1] + 3, T + 5
-    for dz in range(-3, 4):
-        for dy in range(-3, 4):
-            d = math.hypot(dz, dy)
-            if 2.5 <= d < 3.5:
-                w.set(53, cy + dy, cz + dz, "dark_oak_planks")
-            elif d > 0 and (dz == 0 or dy == 0):
-                w.set(53, cy + dy, cz + dz, "dark_oak_fence")
-    for x in range(50, 57):
-        w.set(x, cy, cz, log("x"))
-    for x in (50, 56):
-        for y in range(T + 1, cy):
-            w.set(x, y, cz, log("y"))
-    # its little roof
-    c = Canvas(w, 49, T + 1, 538)
-    for (x, z) in ((0, 0), (8, 0), (0, 9), (8, 9)):
-        for y in range(0, 9):
-            c.set(x, y, z, log("y"))
-    for x in (0, 8):
-        for z in range(0, 10):
-            c.set(x, 9, z, log("z"))
-    for z in (0, 9):
-        for x in range(0, 9):
-            c.set(x, 9, z, log("x"))
-    gable_roof(c, 0, 0, 8, 9, 10, SLATE, ridge_axis="z", overhang=1, steep=False)
-    # the rope: down to the cage, and back over the tower to the winding house
-    for y in range(RIM + 5, cy + 1):
-        w.set(CAGE[0], y, CAGE[1], "chain[axis=y]")
-    line(w, 53, cy + 3, cz, 53, T + 2, 527, "chain[axis=z]")
-    # lamps on the tower: one under each ring over the way, soft light blocks so the frame reads at night
-    for y in (G + 5, G + 11):
-        w.set(53, y, 527, "lantern[hanging=true]")
-        w.set(53, y, 535, "lantern[hanging=true]")
-    w.set(53, T - 1, 531, "lantern[hanging=true]")
-    for x in (49, 57):                                                    # back legs, raked onto the winding house
-        line(w, x, T - 1, 526, x, G + 10, 517)
-    w.mark("sheave", 53, cy, cz)
+HEAD = G + 23                                 # the sheave deck of the Headframe
+GIRTS = (G + 7, G + 15, HEAD)                 # its three rings of girts: three bays of seven between them
+LEG_X, LEG_Z = (49, 57), (536, 544)           # its four legs, square round the cage
+WHEEL = (116.5, 538.0, 2.5)                   # the sheave: height and z of its axle, its radius
+BRACE = "spruce"
+TURN = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}
+BACK = {"east": "west", "west": "east", "south": "north", "north": "south"}
+
+
+def rake(w, x, y, z, n, toward, wood=BRACE):
+    """A raking brace at 45 degrees, n blocks along and up from (x, y, z) towards a direction: a stair on every
+    step and one upside down under the next, so it reads as one straight timber."""
+    dx, dz = TURN[toward]
+    for i in range(n):
+        w.set(x + dx * i, y + i, z + dz * i, stair(wood, toward))
+        if i < n - 1:
+            w.set(x + dx * (i + 1), y + i, z + dz * (i + 1), stair(wood, BACK[toward], top=True))
+
+
+def pier_head(w):
+    """The head of the rib under the Headframe, dressed: thirteen courses of ashlar round its tip that fray into the
+    raw rock to the north and below, a string course under them, a corbel under every strut of the deck."""
+    top, foot = RIM - 1, RIM - 13
+    for y in range(foot - 2, top + 1):
+        for z in range(522, 537):
+            for x in range(40, 67):
+                if w.is_air(x, y, z):
+                    continue
+                if not (w.is_air(x - 1, y, z) or w.is_air(x + 1, y, z) or w.is_air(x, y, z + 1)):
+                    continue
+                # whole at the tip, patchy where the masonry runs out
+                fray = max(0.0, (528 - z) / 6.0) + max(0.0, (foot - y) / 2.0)
+                if fray and hash01(x, y, z, 881) < fray:
+                    continue
+                w.set(x, y, z, STONE.at(x, y, z))
+    for x in range(45, 62):                                               # the string course on the tip's face
+        if not w.is_air(x, foot, 536) and w.is_air(x, foot, 537):
+            w.set(x, foot, 537, stair("stone_brick", "north", top=True))
+    for x in (45, 49, 57, 61):                                            # pilasters: the corners, under the legs
+        for y in range(foot + 1, top + 1):
+            if w.is_air(x, y, 537) and not w.is_air(x, y, 536):
+                w.set(x, y, 537, "stone_bricks" if (y - foot) % 4 else "polished_andesite")
+        w.set(x, foot, 537, "polished_andesite")
+        w.set(x, foot - 1, 537, stair("stone_brick", "north", top=True))
 
 
 def lift_deck(w):
-    """The stage at the cage: boards out from the pier tip, a rail, the call post."""
-    for x in range(48, 59):
-        for z in range(537, 543):
-            w.set(x, RIM, z, "spruce_planks" if (x + z) % 4 else "dark_oak_planks")
-    for x in (48, 50, 56, 58):
-        line(w, x, RIM - 1, 536, x, RIM - 1, 542)
-        if x in (48, 58):
-            line(w, x, RIM - 7, 536, x, RIM - 2, 541)
-    for z in range(537, 543):
-        for x in (48, 58):
+    """The stage at the cage: a timber deck out from the rib's tip on joists, two heavy struts under the tower's
+    front legs, a rail, the mouth of the shaft with its gate."""
+    for x in range(46, 61):
+        for z in range(537, 546):
+            w.set(x, RIM, z, "spruce_planks" if (x * 3 + z) % 5 else "dark_oak_planks")
+    for x in (46, 49, 50, 56, 57, 60):                                    # joists, the two trimmers beside the cage
+        line(w, x, RIM - 1, 537, x, RIM - 1, 545)
+    for z in (538, 542):
+        line(w, 50, RIM - 1, z, 56, RIM - 1, z)
+    line(w, 46, RIM - 1, 545, 60, RIM - 1, 545)
+    for x in LEG_X:                                                       # the struts that carry the front legs
+        rake(w, x, RIM - 8, 538, 7, "south", wood=TIMBER)
+        w.set(x, RIM - 1, 544, log("y"))
+    for x in (46, 60):
+        rake(w, x, RIM - 4, 538, 3, "south", wood=TIMBER)
+        w.set(x, RIM - 5, 537, stair("stone_brick", "north", top=True))
+    for z in range(537, 546):
+        for x in (46, 60):
             w.set(x, G, z, "dark_oak_fence")
-    for x in range(48, 59):
-        w.set(x, G, 542, "dark_oak_fence")
-    for x in (48, 58):
-        w.set(x, G + 1, 542, "lantern[hanging=false]")
+    for x in range(46, 61):
+        w.set(x, G, 545, "dark_oak_fence")
+    for x in (46, 60):
+        w.set(x, G, 545, log("y"))
+        w.set(x, G + 1, 545, "lantern[hanging=false]")
     # the mouth of the shaft in the deck: a hole the size of the cage (the plugin hangs it there), a rail round
     # it, a gate towards the winding house
     w.fill(52, RIM, 539, 54, RIM, 541, "air")
@@ -216,12 +182,132 @@ def lift_deck(w):
     w.set(53, G, 538, "dark_oak_fence_gate[facing=south,open=false]")
     w.mark("lift_top", 53, G, 537)
     w.mark("lift_call", 56, G, 538)
+    w.mark("hale", 50, G, 534, facing="east")                             # the banksman, beside the way to the gate
+
+
+def tower(w):
+    """The Headframe: four legs square over the cage, three bays of girts and raking braces, two backstays leaning
+    towards the winding house against the pull of the rope, the sheave under a small copper hood at the top."""
+    wy, wz, wr = WHEEL
+    for x in LEG_X:
+        for z in LEG_Z:
+            for y in range(G, HEAD + 1):
+                w.set(x, y, z, log("y"))
+        w.set(x, RIM, LEG_Z[0], "polished_andesite")
+    for y in GIRTS:
+        for z in LEG_Z:
+            line(w, LEG_X[0], y, z, LEG_X[1], y, z)
+        for x in LEG_X:
+            line(w, x, y, LEG_Z[0], x, y, LEG_Z[1])
+    # bracing. The lowest bay stays open to walk and look through: knee braces only. Above it one raking brace
+    # per face and bay, turning from bay to bay.
+    lo = G
+    for k, hi in enumerate(GIRTS):
+        if k == 0:
+            for z in LEG_Z:
+                rake(w, LEG_X[0] + 1, hi - 3, z, 3, "east")
+                rake(w, LEG_X[1] - 1, hi - 3, z, 3, "west")
+            for x in LEG_X:
+                rake(w, x, hi - 3, LEG_Z[0] + 1, 3, "south")
+                rake(w, x, hi - 3, LEG_Z[1] - 1, 3, "north")
+        else:
+            for x in LEG_X:
+                if k % 2:
+                    rake(w, x, lo + 1, LEG_Z[0] + 1, 7, "south")
+                else:
+                    rake(w, x, lo + 1, LEG_Z[1] - 1, 7, "north")
+            for z in LEG_Z:
+                if k % 2:
+                    rake(w, LEG_X[1] - 1, lo + 1, z, 7, "west")
+                else:
+                    rake(w, LEG_X[0] + 1, lo + 1, z, 7, "east")
+        lo = hi
+    # the backstays: two heavy timbers from under the head down to stone shoes before the winding house, tied to
+    # the legs at each ring
+    for x in LEG_X:
+        line(w, x, HEAD - 1, LEG_Z[0] - 1, x, G, 524)
+        w.set(x, RIM, 524, "polished_andesite")
+        for y in GIRTS[:2]:
+            z0 = LEG_Z[0] - 1 - int((HEAD - 1 - y) / 2.0)
+            line(w, x, y, z0, x, y, LEG_Z[0] - 1)
+    # the sheave deck with its rail
+    for x in range(LEG_X[0] - 1, LEG_X[1] + 2):
+        for z in range(LEG_Z[0] - 1, LEG_Z[1] + 2):
+            edge = x in (LEG_X[0] - 1, LEG_X[1] + 1) or z in (LEG_Z[0] - 1, LEG_Z[1] + 1)
+            if w.is_air(x, HEAD, z) and (x, z) != CAGE:
+                w.set(x, HEAD, z, "dark_oak_slab[type=top]")
+            if edge:
+                w.set(x, HEAD + 1, z, "dark_oak_fence")
+    # the sheave: our own wheel (an iron rim on timber spokes), its axle in two bearing blocks
+    s = wr / 1.38
+    wheel = decor.put(w, "sheave_wheel", 53.5, int(wy) - 1, wz, scale=s, raise_by=wy - (int(wy) - 1) - 0.5 * s,
+                      light=0, posts=False)
+    wheel["view"] = 4.0
+    for x in (52, 54):
+        for y in range(HEAD + 1, int(wy)):
+            w.set(x, y, int(wz), log("y"))
+        w.set(x, int(wy), int(wz), log("x"))
+    # its hood: four posts and a small copper roof, no wider than the wheel needs
+    z1, z2 = LEG_Z[0] - 1, int(wz) + 3
+    top = HEAD + 7
+    for x in (51, 55):
+        for z in (z1, z2):
+            for y in range(HEAD + 1, top):
+                w.set(x, y, z, log("y"))
+        line(w, x, top, z1, x, top, z2)
+    for z in (z1, z2):
+        line(w, 51, top, z, 55, top, z)
+    c = Canvas(w, 51, top + 1, z1)
+    gable_roof(c, 0, 0, 4, z2 - z1, 0, COPPER, ridge_axis="z", overhang=1, steep=False)
+    # the rope: down to the cage from the wheel's front, and from its back at 45 degrees to the winding house
+    for y in range(RIM + 5, int(wy) + 1):
+        if w.is_air(CAGE[0], y, CAGE[1]):
+            w.set(CAGE[0], y, CAGE[1], "chain[axis=y]")
+    k = wr * math.sqrt(0.5)
+    ry, rz = wy + k, wz - k                                               # where the rope leaves the wheel
+    end = ROPE_HOLE[0] + 0.5                                              # the height it enters the roof at
+    n = max(1, int(round((ry - end) / (2.1213 * 2.0))))
+    rs = (ry - end) / (n * 2.1213)
+    for i in range(n):
+        cy = ry - (i + 0.5) * 2.1213 * rs
+        cz = rz - (i + 0.5) * 2.1213 * rs
+        y0 = int(math.floor(cy - 0.5 * rs))
+        rope = decor.put(w, "hoist_rope", 53.5, y0, cz, scale=rs, raise_by=cy - y0 - 0.5 * rs, light=0, posts=False)
+        rope["view"] = 4.0
+    # lamps: one under each ring on the way's axis, one under the head
+    for y in GIRTS[:2]:
+        for z in LEG_Z:
+            w.set(53, y - 1, z, "lantern[hanging=true]")
+    w.set(51, HEAD - 1, LEG_Z[0], "lantern[hanging=true]")
+    w.set(55, HEAD - 1, LEG_Z[1], "lantern[hanging=true]")
+    w.mark("sheave", 53, int(wy), int(wz))
+
+
+def rope_dormer(w, ridge):
+    """Where the hoist rope comes into the winding house: a slot in the ridge under a small timber hood."""
+    wy, wz, wr = WHEEL
+    k = wr * math.sqrt(0.5)
+    z = int(math.floor(wz - k - (wy + k - (ridge + 0.5))))
+    for zz in (z - 1, z, z + 1):
+        w.set(53, ridge, zz, "air")
+        for x in (52, 54):
+            w.set(x, ridge + 1, zz, log("z"))
+        if zz != z + 1:
+            w.set(53, ridge + 2, zz, slab("dark_oak"))
+            for x in (52, 54):
+                w.set(x, ridge + 2, zz, slab("dark_oak"))
+    w.set(53, ridge + 1, z - 1, "dark_oak_planks")
+
+
+ROPE_HOLE = [0]
 
 
 def headworks(w):
-    winding_house(w)
-    tower(w)
+    ROPE_HOLE[0] = G + winding_house(w)
+    pier_head(w)
     lift_deck(w)
+    tower(w)
+    rope_dormer(w, ROPE_HOLE[0])
 
 
 # ------------------------------------------------------------------------------------------- the landing
