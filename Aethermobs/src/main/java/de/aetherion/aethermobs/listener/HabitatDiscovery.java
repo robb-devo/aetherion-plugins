@@ -92,8 +92,11 @@ public final class HabitatDiscovery implements Listener, Runnable {
 
     /** A player wipe: the habitats this player found are forgotten (the player is offline or about to be reset). */
     public void forget(UUID playerId) {
+        if (playerId == null) {
+            return;
+        }
         tracks.remove(playerId);
-        if (playerId != null && discovered.remove(playerId) != null) {
+        if (discovered.remove(playerId) != null) {
             save();
         }
     }

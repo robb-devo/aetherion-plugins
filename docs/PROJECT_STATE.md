@@ -3610,3 +3610,13 @@ and the shared folder from the Core's own setting.
 **Said to Robb as it is**: the sprint key cannot start the gallop on a horse in 1.21.1 (the client does not send
 it while riding one); the roll is still Sneak + Jump; the Mining Isle's "overhaul" is Old Wick's lesson, no new
 place. Nothing of this section was seen in the game.
+
+**First attempt, 2026-12-05 18:16-18:20 CET: stopped at mmo-t, nothing live.** PR #318 (main 01f83105) held an endless
+loop at start: `WipeLayout.sharedRootCandidate` asked `ServerNames.snapshotDir`, which asked it back, on every server
+without `network.shared-dir` (StackOverflowError while the Core enabled, so every plugin that needs the Core fell
+after it). The round's own check saw mmo-t not come up, put its old jars back and stopped; the other six servers were
+never touched, the hub's world step never ran. Fixed in the next PR: `ServerNames.snapshotDir` asks
+`WipeLayout.ownSharedRoot()` (the layout's own answer, as before PR #318), and `SharedFolderNoLoopTest` runs that
+question with a registered Core (it reproduces the overflow on 01f83105). Lesson: a fake server with a fake `java`
+proves the bundle, not the jars; a change on a start path needs a test that really calls it. The rerun stages the
+same bundle into `staging/thirdrun3b` (the bundle takes its round name from its folder; `thirdrun3` has a go.log).
