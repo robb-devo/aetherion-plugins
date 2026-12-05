@@ -51,7 +51,7 @@ server, the web bundle or this repo:
 
 - Windows app: key encrypted by Windows (Electron `safeStorage`, `ai-key.bin` in user data), held by `desktop/ai/` in the main
   process; the page only gets "has key / last four", "set", "clear" and "run" (`window.lullvaneAI`, exposed to the panel origin only).
-- Android app: key in the Android Keystore (`@aparajita/capacitor-secure-storage`), call made from the app with the SDK.
+- Android app: key in the app-private localStorage (no native plugin, works with any APK), call made from the app with the SDK.
 - Plain browser: the page is switched off (no safe place for the key).
 
 The gateway CSP allows `connect-src https://api.anthropic.com` for the Android call. Page changes reach the apps with a panel deploy.

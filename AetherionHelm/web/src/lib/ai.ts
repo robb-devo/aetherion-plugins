@@ -1,6 +1,6 @@
 // "KI-Aufgaben": single tasks run with Robb's own Anthropic key. The key never touches the panel server.
 //  - Windows app: the key lives in the app's main process (encrypted by Windows) and the call is made there (window.lullvaneAI).
-//  - Android app: the key lives in the Android Keystore (secure storage plugin) and the call is made from the app itself.
+//  - Android app: the key lives in the app's private storage and the call is made from the app itself.
 //  - Plain browser: unavailable, because there is no safe place to keep the key.
 import { Capacitor } from "@capacitor/core";
 
@@ -62,6 +62,7 @@ export const TASKS: AiTask[] = [
 ];
 
 export const MODELS: AiModel[] = [
+  { id: "claude-fable-5-2", label: "Fable 5.2 (am stärksten, teurer)", inUsd: 8, outUsd: 40, fallback: true },
   { id: "claude-opus-5-5", label: "Opus 5.5 (stark, Standard)", inUsd: 4, outUsd: 20, fallback: true },
   { id: "claude-sonnet-5-5", label: "Sonnet 5.5 (schneller, billiger)", inUsd: 2, outUsd: 10, fallback: true },
   { id: "claude-haiku-5-5", label: "Haiku 5.5 (sehr billig, einfach)", inUsd: 0.1, outUsd: 0.5, fallback: false },
@@ -175,11 +176,12 @@ function windowsBackend(b: Bridge): Backend {
   };
 }
 
-// ---- Android: key in the Keystore, call from the app itself ----
+// ---- Android: key in the app's own private storage, call from the app itself ----
+// Robb is the only user of this app and asked for no extra hurdles, so a plain app-private store is enough here
+// (a native keystore plugin made the page fail on phones that still ran an older APK).
 function androidBackend(): Backend {
   const KEY = "lullvane-anthropic-key";
-  const store = async () => (await import("@aparajita/capacitor-secure-storage")).SecureStorage;
-  const get = async () => (await (await store()).getItem(KEY)) || null;
+  const get = () => localStorage.getItem(KEY) || null;
   const client = async (key: string) => {
     const { default: Anthropic } = await import("@anthropic-ai/sdk");
     return new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 2 });
@@ -187,7 +189,7 @@ function androidBackend(): Backend {
   return {
     kind: "android",
     hint: async () => {
-      const k = await get();
+      const k = get();
       return k ? "…" + k.slice(-4) : null;
     },
     async setKey(k) {
@@ -198,13 +200,13 @@ function androidBackend(): Backend {
       } catch (e) {
         throw new Error(friendlyError(e));
       }
-      await (await store()).setItem(KEY, k);
+      localStorage.setItem(KEY, k);
     },
     async clearKey() {
-      await (await store()).removeItem(KEY);
+      localStorage.removeItem(KEY);
     },
     async run(req) {
-      const key = await get();
+      const key = get();
       if (!key) throw new Error("Kein Key hinterlegt.");
       const params = buildParams(req);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

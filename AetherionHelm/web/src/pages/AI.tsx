@@ -51,7 +51,7 @@ function KeyForm({ onSaved, backend }: { onSaved: () => void; backend: NonNullab
         <p className="muted">
           {backend.kind === "windows"
             ? "Der Key wird nur auf diesem PC gespeichert, von Windows verschlüsselt, und nur von der App selbst gelesen."
-            : "Der Key wird nur auf diesem Handy gespeichert, im verschlüsselten Android-Speicher."}{" "}
+            : "Der Key wird nur auf diesem Handy gespeichert, im privaten Speicher der App."}{" "}
           Er geht nie an den Panel-Server und nie nach GitHub. Beim Speichern wird er einmal kostenlos getestet. Einen Key gibt es in console.anthropic.com unter API Keys.
         </p>
         <input className="input" type="password" autoComplete="off" spellCheck={false} placeholder="sk-ant-api…" value={key} onChange={(e) => setKey(e.target.value)} onKeyDown={(e) => e.key === "Enter" && key && save()} />
@@ -68,7 +68,7 @@ export function AI() {
   const backend = useRef(getBackend()).current;
   const [hint, setHint] = useState<string | null | undefined>(undefined); // undefined = loading
   const [task, setTask] = useState<AiTask>(TASKS[0]);
-  const [model, setModel] = useState(MODELS[0].id);
+  const [model, setModel] = useState("claude-opus-5-5");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [live, setLive] = useState("");
   const [note, setNote] = useState<{ err?: boolean; text: string } | null>(null);
