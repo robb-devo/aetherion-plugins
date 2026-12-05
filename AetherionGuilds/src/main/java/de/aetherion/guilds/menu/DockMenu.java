@@ -385,8 +385,7 @@ public final class DockMenu implements MenuKit.Menu {
                 }
                 if (dock.spendMarks(player, host, kind.price())) {
                     ItemStack item = decor.item(kind, 1);
-                    player.getInventory().addItem(item).values()
-                            .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+                    de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
                     player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.1f);
                     player.sendMessage("§a+1 " + kind.name() + " §8(" + kind.price() + " Dock Marks) §7· right-click a block"
                             + " on your island to set it down");

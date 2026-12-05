@@ -94,7 +94,7 @@ public final class CoreShardDropListener {
 
     private static void give(Player player) {
         var leftover = player.getInventory().addItem(QuarryItems.shard());
-        leftover.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
         player.sendMessage("§dQuarry Core Shard §7dropped from the world boss.");
     }
 

@@ -735,8 +735,7 @@ public class LoadoutListener implements Listener {
     }
 
     private static void give(Player player, ItemStack item) {
-        player.getInventory().addItem(item).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
     }
 
     private static ItemStack named(ItemStack item, String name, List<String> lore) {

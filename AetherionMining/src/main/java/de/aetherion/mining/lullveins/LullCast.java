@@ -944,7 +944,11 @@ final class LullCast implements Listener {
     void greet(Player player) {
         player.getPersistentDataContainer().set(introKey, PersistentDataType.BYTE, (byte) 1);
         boolean german = LullText.de(player);
-        sayAll(player, Npc.KALLE, loop(german, true));
+        List<String> lines = new ArrayList<>(loop(german, true));
+        // Robb 2026-12-04: Kalle says on arrival how one gets back to him
+        lines.add(german ? "Und wenn du dich verläufst: §d/lullveins§f, und du stehst wieder hier bei mir auf dem Ring."
+                : "And if you get lost: §d/lullveins§f, and you stand here with me on the ring again.");
+        sayAll(player, Npc.KALLE, lines);
         try {
             HudNotes.show(player, BarChrome.Icon.CRYSTAL, LullText.c("§dLullveins"), NamedTextColor.LIGHT_PURPLE,
                     List.of(LullText.c(german ? "§7Steht auch im Journal:" : "§7It is in your Journal too:"),
@@ -965,6 +969,9 @@ final class LullCast implements Listener {
                         List.of("Tafel am Geländer anklicken: hoch zum Himmel, runter zur Hölle. Den Rest macht die Kurbel. Und ich.")),
                 new Topic("story", "Tell me something.", "Erzähl was.", NamedTextColor.YELLOW, true,
                         List.of(LullLift.kalleLineEn()), List.of(LullLift.kalleLineDe())),
+                new Topic("back", "How do I get back here?", "Wie komm ich hierher zurück?", NamedTextColor.YELLOW, false,
+                        List.of("§d/lullveins§f. From anywhere down here, straight back to my crank. §d/lullveins leave§f takes you up to the isle."),
+                        List.of("§d/lullveins§f. Von überall hier unten direkt zurück an meine Kurbel. §d/lullveins leave§f bringt dich hoch auf die Insel.")),
                 new Topic("fall", "And if I fall?", "Und wenn ich falle?", NamedTextColor.YELLOW, false,
                         List.of("Then you fall slowly. The Heart catches everyone down here. Just not your dignity."),
                         List.of("Dann fällst du langsam. Das Herz fängt hier jeden auf. Nur die Würde nicht.")));

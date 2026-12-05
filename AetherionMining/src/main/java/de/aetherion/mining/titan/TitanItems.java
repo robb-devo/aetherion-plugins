@@ -106,7 +106,6 @@ public final class TitanItems {
 
     /** Into the inventory, the rest at the feet. */
     public static void give(Player player, Kind kind, int amount) {
-        player.getInventory().addItem(create(kind, amount)).values()
-                .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(create(kind, amount)).values());
     }
 }

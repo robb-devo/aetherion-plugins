@@ -355,7 +355,7 @@ public final class Strands {
             return null;
         }
         if (!flag(player, LEDGER_CLOSED)) {
-            return new View(Pick.MINE, "LEDGER", "ledger", LangPack.ui(player, "strand.label.ledger", "Miss Ledger · the roads"),
+            return new View(Pick.MINE, "LEDGER", "ledger", LangPack.ui(player, "strand.label.ledger", "Talk to Miss Ledger · the roads"),
                     LangPack.ui(player, "strand.status.ledger", "Next: Miss Ledger in the capital. Your file is ready for her stamp."),
                     LangPack.say(player, "strand.goal.ledger", "Miss Ledger"), LangPack.ui(player, "strand.place.capital", "the capital"),
                     null, null);
@@ -581,7 +581,7 @@ public final class Strands {
         String mine = LangPack.ui(player, "strand.place.mine", "Shabby Mine");
         String borderlands = LangPack.ui(player, "strand.place.borderlands", "Borderlands");
         return switch (stage) {
-            case M1A -> view(stage, "foreman", LangPack.ui(player, "hint_label.foreman_shift", "Shaft Foreman · first shift"),
+            case M1A -> view(stage, "foreman", LangPack.ui(player, "hint_label.foreman_shift", "Talk to the Shaft Foreman · first shift"),
                     LangPack.ui(player, "strand.status.m1a_shift",
                             "Next: the Shaft Foreman in the Shabby Mine. His first shift pays 32 iron, the iron for your Mining Pickaxe 2."),
                     LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), mine);
@@ -592,7 +592,7 @@ public final class Strands {
                     yield craft(stage, LangPack.ui(player, "hint_label.craft_pick2", "Craft: Mining Pickaxe 2 · Recipe Book"),
                             status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), "mining_pickaxe_2");
                 }
-                yield view(stage, ORE, LangPack.ui(player, "strand.label.m1c_pick", "Iron {i}/32 · Coal {c}/32 · ore hall")
+                yield view(stage, ORE, LangPack.ui(player, "strand.label.m1c_pick", "Mine iron {i}/32 and coal {c}/32 · ore hall")
                                 .replace("{i}", Integer.toString(Math.min(32, inv.iron)))
                                 .replace("{c}", Integer.toString(Math.min(32, inv.coal))),
                         status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
@@ -605,7 +605,7 @@ public final class Strands {
                     yield craft(stage, LangPack.ui(player, "strand.label.m1b_craft", "Craft: Mining Armour and Token · Recipe Book"),
                             status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), next);
                 }
-                yield view(stage, ORE, LangPack.ui(player, "strand.label.m1b", "Mining Armour {a}/4 · Survey Token {t}/1")
+                yield view(stage, ORE, LangPack.ui(player, "strand.label.m1b", "Mine copper, then craft: Mining Armour {a}/4 · Survey Token {t}/1")
                                 .replace("{a}", Integer.toString(Math.min(4, inv.armourPieces)))
                                 .replace("{t}", inv.charm ? "1" : "0"),
                         status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
@@ -618,7 +618,7 @@ public final class Strands {
                         yield craft(stage, LangPack.ui(player, "hint_label.craft_pick2", "Craft: Mining Pickaxe 2 · Recipe Book"),
                                 status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), "mining_pickaxe_2");
                     }
-                    yield view(stage, ORE, LangPack.ui(player, "strand.label.m1c_pick", "Iron {i}/32 · Coal {c}/32 · ore hall")
+                    yield view(stage, ORE, LangPack.ui(player, "strand.label.m1c_pick", "Mine iron {i}/32 and coal {c}/32 · ore hall")
                                     .replace("{i}", Integer.toString(Math.min(32, inv.iron)))
                                     .replace("{c}", Integer.toString(Math.min(32, inv.coal))),
                             status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
@@ -627,14 +627,14 @@ public final class Strands {
                         "Next: your own booster. Nine coal blocks make a Coal Booster; set it into your Mining Pickaxe 2 at the anvil. Every piece holds fourteen.");
                 if (inv.boosterItem) {
                     yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                            LangPack.ui(player, "strand.label.m1c_socket", "Booster into your pick · anvil"), status,
+                            LangPack.ui(player, "strand.label.m1c_socket", "Set the booster into your pick · anvil"), status,
                             LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), null, "ANVIL", null);
                 }
                 if (inv.coal >= 81) {
                     if (inv.coalBlocks < 9) {
                         // the recipe takes nine coal BLOCKS: loose coal has to go through the workbench first
                         yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                                LangPack.ui(player, "strand.label.m1c_blocks", "Coal blocks {n}/9 · Crafting")
+                                LangPack.ui(player, "strand.label.m1c_blocks", "Press coal into blocks {n}/9 · Crafting")
                                         .replace("{n}", Integer.toString(inv.coalBlocks)),
                                 LangPack.ui(player, "strand.status.m1c_blocks",
                                         "Next: press your coal into coal blocks. Nine coal make one block in Crafting; nine blocks make the Coal Booster in the Recipe Book."),
@@ -643,25 +643,25 @@ public final class Strands {
                     yield craft(stage, LangPack.ui(player, "strand.label.m1c_booster_craft", "Craft: Coal Booster · Recipe Book"),
                             status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), "coal_booster");
                 }
-                yield view(stage, ORE, LangPack.ui(player, "strand.label.m1c_coal", "Coal {c}/81 · ore hall")
+                yield view(stage, ORE, LangPack.ui(player, "strand.label.m1c_coal", "Mine coal {c}/81 for your booster · ore hall")
                                 .replace("{c}", Integer.toString(Math.min(81, inv.coal))),
                         status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
             }
             case M1T -> {
                 String goal = LangPack.say(player, "strand.goal.trolls", "the ore trolls in the Shabby Mine");
                 if (hasPage(player)) {
-                    yield view(stage, "surveyor", LangPack.ui(player, "strand.label.surveyor", "Surveyor · stamp your page"),
+                    yield view(stage, "surveyor", LangPack.ui(player, "strand.label.surveyor", "Bring your page to the Surveyor · he stamps it"),
                             LangPack.ui(player, "strand.status.m1t_page",
                                     "Next: the Surveyor, deeper in the Shabby Mine. He stamps your page into a tool of its own, and that opens the Mining Isle."),
                             LangPack.say(player, "strand.goal.surveyor", "the Surveyor, deeper in the Shabby Mine"), mine);
                 }
                 if (trollOut(player)) {
-                    yield view(stage, TROLL, LangPack.ui(player, "strand.label.troll", "Ore Troll · strike it"),
+                    yield view(stage, TROLL, LangPack.ui(player, "strand.label.troll", "Hit the Ore Troll with your pickaxe"),
                             LangPack.ui(player, "strand.status.m1t_troll",
                                     "An ore troll is out. Strike it with your pickaxe: it carries a blueprint page."),
                             goal, mine);
                 }
-                yield view(stage, ORE, LangPack.ui(player, "strand.label.trolls", "Ore trolls · Shabby Mine"),
+                yield view(stage, ORE, LangPack.ui(player, "strand.label.trolls", "Mine ore here until an Ore Troll crawls out"),
                         LangPack.ui(player, "strand.status.m1t_trolls",
                                 "Next: keep mining in the Shabby Mine. Ore trolls crawl out of the veins now, and the first one carries a blueprint page for the Surveyor."),
                         goal, mine);
@@ -672,7 +672,7 @@ public final class Strands {
                 if (onMineIsle(player)) {
                     // the isle has iron too: no arrow back to the Shabby Mine
                     yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                            LangPack.ui(player, "strand.label.iron_any", "Iron {n} · anywhere").replace("{n}", n),
+                            LangPack.ui(player, "strand.label.iron_any", "Mine iron {n} · anywhere").replace("{n}", n),
                             LangPack.ui(player, "strand.status.m1d_any", "Iron for hook and blade: {n}. Any iron counts, the isle's too.")
                                     .replace("{n}", n),
                             LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
@@ -683,7 +683,7 @@ public final class Strands {
                         .replace("{n}", n)
                         : LangPack.ui(player, "strand.status.m1d_steel",
                         "Next, the second chapter: steel. 38 iron for Cinder's hook and your iron blade, then Sergeant Vex at the Borderlands gate.");
-                yield view(stage, ORE, LangPack.ui(player, "strand.label.iron", "Iron {n} · ore hall").replace("{n}", n), status,
+                yield view(stage, ORE, LangPack.ui(player, "strand.label.iron", "Mine iron {n} · ore hall").replace("{n}", n), status,
                         LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
             }
             case B1 -> {
@@ -705,12 +705,12 @@ public final class Strands {
                             status, LangPack.say(player, "strand.goal.vex", "Sergeant Vex at the Borderlands gate, east of Temper's forge"),
                             borderlands, "RECIPES", "combat_sword");
                 }
-                yield view(stage, "vex", LangPack.ui(player, "strand.label.vex", "Sergeant Vex · Borderlands gate"), status,
+                yield view(stage, "vex", LangPack.ui(player, "strand.label.vex", "Talk to Sergeant Vex · Borderlands gate"), status,
                         LangPack.say(player, "strand.goal.vex", "Sergeant Vex at the Borderlands gate, east of Temper's forge"), borderlands);
             }
             case B2 -> b2(player, inv, borderlands, mine);
             case B3 -> b3(player, quests, inv, borderlands, mine);
-            case M2 -> view(stage, MINE_PAD, LangPack.ui(player, "hint_label.mine_pad", "Mining Isle Pad"),
+            case M2 -> view(stage, MINE_PAD, LangPack.ui(player, "hint_label.mine_pad", "Take the jump pad to the Mining Isle"),
                     LangPack.ui(player, "strand.status.m2",
                             "Next: the Mining pad, then Old Wick on the Mining Isle, with the gold and lapis the Shabby Mine doesn't have."),
                     LangPack.say(player, "strand.goal.mine_isle", "the Mining Isle and Old Wick"), mine);
@@ -719,7 +719,7 @@ public final class Strands {
                 String goal = LangPack.say(player, "strand.goal.otto", "Otto Brassbuckle on the Mining Isle");
                 if (onIsle && !metIsleNpc(player, "mine_otto")) {
                     // Robb 2026-12-04: first Otto himself, then what the pickaxe needs
-                    yield view(stage, OTTO, LangPack.ui(player, "strand.label.m3_otto", "Otto Brassbuckle · Contract Office"),
+                    yield view(stage, OTTO, LangPack.ui(player, "strand.label.m3_otto", "Talk to Otto Brassbuckle · Contract Office"),
                             LangPack.ui(player, "strand.status.m3_otto",
                                     "Next: Otto Brassbuckle at the Contract Office. Talk to him: his contracts pay your way to the Diamond Mining Pickaxe."),
                             goal, LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
@@ -740,13 +740,16 @@ public final class Strands {
                     yield craft(stage, LangPack.ui(player, "strand.label.m3_craft", "Craft: Diamond Mining Pickaxe · Recipe Book"),
                             status, goal, "mining_pickaxe_3");
                 }
-                String label = LangPack.ui(player, "strand.label.m3b", "Pickaxe 3: Comp. Copper {c}/2 · Comp. Iron {i}/2")
+                String label = LangPack.ui(player, "strand.label.m3b", "For Pickaxe 3, mine and press: Comp. Copper {c}/2 · Comp. Iron {i}/2")
                         .replace("{c}", Integer.toString(Math.min(2, inv.compCopper)))
                         .replace("{i}", Integer.toString(Math.min(2, inv.compIron)));
                 if (onIsle) {
                     yield new View(Pick.MINE, stage.name(), ANYWHERE, label, status, goal, null, "RECIPES", null);
                 }
-                yield view(stage, MINE_PAD, label, status + quickWay(player), goal,
+                // off the isle the arrow leads to the pad: say so, not only what the pickaxe needs (Robb 2026-12-04:
+                // "wieso hat es auf das portal zur insel gezeigt")
+                yield view(stage, MINE_PAD, LangPack.ui(player, "strand.label.m3_pad",
+                                "Jump to the Mining Isle · mine copper and iron for Pickaxe 3"), status + quickWay(player), goal,
                         LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
             }
             case M4 -> {
@@ -754,7 +757,7 @@ public final class Strands {
                 int level = miningLevel(player);
                 if (level < 8) {
                     yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                            LangPack.ui(player, "strand.label.mining", "Mining {n}/{goal}").replace("{n}", Integer.toString(level))
+                            LangPack.ui(player, "strand.label.mining", "Keep mining: Mining {n}/{goal}").replace("{n}", Integer.toString(level))
                                     .replace("{goal}", "8"),
                             LangPack.ui(player, "strand.status.m4_level",
                                     "Next: Mining 8. Then the Assayer on Ore Ridge takes Compressed Coal."),
@@ -763,11 +766,11 @@ public final class Strands {
                 String status = LangPack.ui(player, "strand.status.m4",
                         "Next: three Compressed Coal for the Assayer on Ore Ridge. 128 coal press into one in the Recipe Book.");
                 if (inv.compCoal >= 3) {
-                    yield view(stage, "ore_ledger", LangPack.ui(player, "strand.label.assayer", "Assayer · Ore Ridge"), status,
+                    yield view(stage, "ore_ledger", LangPack.ui(player, "strand.label.assayer", "Talk to the Assayer · Ore Ridge"), status,
                             LangPack.say(player, "strand.goal.assayer", "the Assayer on Ore Ridge"), ridge);
                 }
                 yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                        LangPack.ui(player, "strand.label.m4", "Compressed Coal {n}/3").replace("{n}", Integer.toString(inv.compCoal)),
+                        LangPack.ui(player, "strand.label.m4", "Press Compressed Coal {n}/3 · Pocket Press").replace("{n}", Integer.toString(inv.compCoal)),
                         status, LangPack.say(player, "strand.goal.assayer", "the Assayer on Ore Ridge"), null, "RECIPES",
                         inv.coal >= 128 ? CompressedResource.COAL.compressedId() : null);
             }
@@ -775,7 +778,7 @@ public final class Strands {
                 int level = miningLevel(player);
                 if (level < 20) {
                     yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                            LangPack.ui(player, "strand.label.mining", "Mining {n}/{goal}").replace("{n}", Integer.toString(level))
+                            LangPack.ui(player, "strand.label.mining", "Keep mining: Mining {n}/{goal}").replace("{n}", Integer.toString(level))
                                     .replace("{goal}", "20"),
                             LangPack.ui(player, "strand.status.m5_level",
                                     "Next: Mining 20. Then the Assayer on Ore Ridge wants one Crystal Find, cracked by hand; keep the one from Old Wick's lesson."),
@@ -783,28 +786,37 @@ public final class Strands {
                 }
                 if (inv.crystal <= 0) {
                     yield view(stage, onMineIsle(player) ? ANYWHERE : MINE_PAD,
-                            LangPack.ui(player, "strand.label.crystal", "Crystal Find · Mining Isle geodes"),
+                            LangPack.ui(player, "strand.label.crystal", "Find a crystal: mine the geodes on the Mining Isle"),
                             LangPack.ui(player, "strand.status.m5_find",
                                     "Next: a Crystal Find for the Assayer. Geodes grow out of the Mining Isle's rock; crack one with your pick.")
                                     + (onMineIsle(player) ? "" : quickWay(player)),
                             LangPack.say(player, "strand.goal.mine_isle", "the Mining Isle and Old Wick"),
                             LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
                 }
-                yield view(stage, "ore_ledger", LangPack.ui(player, "strand.label.assayer", "Assayer · Ore Ridge"),
+                yield view(stage, "ore_ledger", LangPack.ui(player, "strand.label.assayer", "Talk to the Assayer · Ore Ridge"),
                         LangPack.ui(player, "strand.status.m5",
                                 "Next: the Assayer on Ore Ridge. One Crystal Find, and he pays more than any buyer."),
                         LangPack.say(player, "strand.goal.assayer", "the Assayer on Ore Ridge"),
                         LangPack.ui(player, "strand.place.ore_ridge", "Ore Ridge"));
             }
-            case M7 -> new View(Pick.MINE, stage.name(), ANYWHERE,
-                    LangPack.ui(player, "strand.label.mining", "Mining {n}/{goal}")
+            // Before the Lullveins the bag must press its own ore (Robb 2026-12-04: focus on the forge or its first
+            // step, the press charm, on the Mining Isle: "andernfalls bekommt man hier in den veins nen anfall").
+            case M7 -> !inv.press
+                    ? new View(Pick.MINE, stage.name(), ANYWHERE,
+                    LangPack.ui(player, "strand.label.m7_press", "Build a Pocket Press · it presses ore while you dig"),
+                    LangPack.ui(player, "strand.status.m7_press",
+                            "Next: a Pocket Press for your off hand (Recipe Book, Charms): two Compressed Cobblestone, one Compressed Coal, one Compressed Copper. It presses full stacks while you dig, so your bag holds out in the Lullveins. Mining {n}/30 goes on meanwhile.")
+                            .replace("{n}", Integer.toString(miningLevel(player))),
+                    LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, "RECIPES", "charm_press")
+                    : new View(Pick.MINE, stage.name(), ANYWHERE,
+                    LangPack.ui(player, "strand.label.mining", "Keep mining: Mining {n}/{goal}")
                             .replace("{n}", Integer.toString(miningLevel(player))).replace("{goal}", "30"),
                     LangPack.ui(player, "strand.status.m7", "Next: Mining 30, wherever you dig. It brings your first rarity seal."),
                     LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
             case M8 -> view(stage, onMineIsle(player) ? CHAIN_SHAFT : MINE_PAD,
-                    LangPack.ui(player, "strand.label.m8", "Kalle's Chain Shaft · Lantern Row"),
+                    LangPack.ui(player, "strand.label.m8", "Take the lift to the Last Lamp · ride Kalle's Chain Shaft down"),
                     LangPack.ui(player, "strand.status.m8",
-                            "Mining 30: the Lullveins are yours. Kalle's Chain Shaft on Lantern Row's square takes you down; only there do diamonds grow.")
+                            "Mining 30: the Lullveins are yours. Kalle's Chain Shaft on the floor of the mine, by the Last Lamp, takes you down; only there do diamonds grow.")
                             + (onMineIsle(player) ? "" : quickWay(player)),
                     LangPack.say(player, "strand.goal.kalle", "Kalle's Chain Shaft on the Mining Isle"),
                     LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
@@ -815,13 +827,13 @@ public final class Strands {
     private static View b2(Player player, Inv inv, String borderlands, String mine) {
         String goal = LangPack.say(player, "strand.goal.cinder", "Cinder at her camp in the Borderlands");
         if (!MountChain.flag(player, HookChain.ASKED) && !MountChain.flag(player, HookChain.PAID)) {
-            return view(Stage.B2, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"),
+            return view(Stage.B2, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Talk to Cinder · Borderlands"),
                     LangPack.ui(player, "strand.status.b2_cinder",
                             "Next: Cinder, the scout at her camp in the Borderlands. She ties grappling hooks."),
                     goal, borderlands);
         }
         if (MountChain.flag(player, HookChain.PAID)) {
-            return view(Stage.B2, "ash_scout", LangPack.ui(player, "strand.label.cinder_tie", "Cinder · tie the hook"),
+            return view(Stage.B2, "ash_scout", LangPack.ui(player, "strand.label.cinder_tie", "Talk to Cinder · she ties your hook"),
                     LangPack.ui(player, "strand.status.b2_tie",
                             "Next: Cinder. Silk, barb and iron are in your bag; she ties the hook while you watch."),
                     goal, borderlands);
@@ -833,7 +845,7 @@ public final class Strands {
                     .replace("{silk}", Math.min(SILK, inv.silk) + "/" + SILK)
                     .replace("{barb}", Math.min(1, inv.barb) + "/1")
                     .replace("{bones}", (blade ? BONES : Math.min(BONES, inv.bones)) + "/" + BONES);
-            String label = LangPack.ui(player, "strand.label.b2_field", "Silk {s} · Barb {b} · Bones {o} · near Vex's gate")
+            String label = LangPack.ui(player, "strand.label.b2_field", "Hunt near Vex's gate: Silk {s} · Barb {b} · Bones {o}")
                     .replace("{s}", Math.min(SILK, inv.silk) + "/" + SILK)
                     .replace("{b}", Math.min(1, inv.barb) + "/1")
                     .replace("{o}", (blade ? BONES : Math.min(BONES, inv.bones)) + "/" + BONES);
@@ -842,7 +854,7 @@ public final class Strands {
         int need = ironNeed(player, inv);
         if (inv.ironPlain < need) {
             String n = Math.min(need, inv.ironPlain) + "/" + need;
-            return view(Stage.B2, ORE, LangPack.ui(player, "strand.label.iron", "Iron {n} · ore hall").replace("{n}", n),
+            return view(Stage.B2, ORE, LangPack.ui(player, "strand.label.iron", "Mine iron {n} · ore hall").replace("{n}", n),
                     LangPack.ui(player, "strand.status.m1d_hall", "Iron for hook and blade: {n}, here in the ore hall.").replace("{n}", n),
                     goal, mine);
         }
@@ -852,7 +864,7 @@ public final class Strands {
                             "Next: the Iron Combat Sword in the Recipe Book: your Combat Sword, 32 iron and 16 bones. Keep six iron for Cinder."),
                     goal, "combat_sword_2");
         }
-        return view(Stage.B2, "ash_scout", LangPack.ui(player, "strand.label.cinder_tie", "Cinder · tie the hook"),
+        return view(Stage.B2, "ash_scout", LangPack.ui(player, "strand.label.cinder_tie", "Talk to Cinder · she ties your hook"),
                 LangPack.ui(player, "strand.status.b2_tie",
                         "Next: Cinder. Silk, barb and iron are in your bag; she ties the hook while you watch."),
                 goal, borderlands);
@@ -862,7 +874,7 @@ public final class Strands {
     private static View b3(Player player, QuestManager quests, Inv inv, String borderlands, String mine) {
         String goal = LangPack.say(player, "strand.goal.warden", "the Rite Warden in the Borderlands");
         if (callerBossAlive(player)) {
-            return view(Stage.B3, ALTAR, LangPack.ui(player, "strand.label.altar", "Powder altar · your boss"),
+            return view(Stage.B3, ALTAR, LangPack.ui(player, "strand.label.altar", "Call your boss at the powder altar"),
                     LangPack.ui(player, "strand.status.b3_alive", "Your boss is still at the altar. It heals while you're away."),
                     goal, borderlands);
         }
@@ -872,11 +884,11 @@ public final class Strands {
             String status = LangPack.ui(player, "strand.status.b3_sword2",
                     "Next: the Iron Combat Sword before your first boss: your Combat Sword, 32 iron and 16 bones, in the Recipe Book.");
             if (inv.bones < BONES) {
-                return view(Stage.B3, FIELD, LangPack.ui(player, "strand.label.b3_bones", "Bones {o} · near Vex's gate")
+                return view(Stage.B3, FIELD, LangPack.ui(player, "strand.label.b3_bones", "Hunt for bones {o} · near Vex's gate")
                         .replace("{o}", inv.bones + "/" + BONES), status, goal, borderlands);
             }
             if (inv.ironPlain < IRON_FOR_BLADE) {
-                return view(Stage.B3, ORE, LangPack.ui(player, "strand.label.iron", "Iron {n} · ore hall")
+                return view(Stage.B3, ORE, LangPack.ui(player, "strand.label.iron", "Mine iron {n} · ore hall")
                         .replace("{n}", inv.ironPlain + "/" + IRON_FOR_BLADE), status, goal, mine);
             }
             return craft(Stage.B3, LangPack.ui(player, "strand.label.sword2", "Craft: Iron Combat Sword · Recipe Book"),
@@ -897,16 +909,16 @@ public final class Strands {
                 status = status + " " + LangPack.ui(player, "strand.status.b3_story",
                         "You're holding a story step; the rite job would replace it.");
             }
-            return view(Stage.B3, "rite_keeper", LangPack.ui(player, "strand.label.warden", "Rite Warden · first boss"), status,
+            return view(Stage.B3, "rite_keeper", LangPack.ui(player, "strand.label.warden", "Talk to the Rite Warden · first boss"), status,
                     goal, borderlands);
         }
         if (!inv.spirit) {
-            return view(Stage.B3, FIELD, LangPack.ui(player, "strand.label.spirit", "Borderlands Spirit · near Vex's gate"),
+            return view(Stage.B3, FIELD, LangPack.ui(player, "strand.label.spirit", "Slay a Borderlands Spirit · near Vex's gate"),
                     LangPack.ui(player, "strand.status.b3_no_spirit",
                             "No Borderlands Spirit yet: about one kill in twenty near Vex's gate drops one."),
                     goal, borderlands);
         }
-        return view(Stage.B3, ALTAR, LangPack.ui(player, "strand.label.altar_go", "Powder altar · your spirit"),
+        return view(Stage.B3, ALTAR, LangPack.ui(player, "strand.label.altar_go", "Call your spirit at the powder altar"),
                 LangPack.ui(player, "strand.status.b3_altar",
                         "Next: the powder altar. Right-click the grey powder with your Borderlands Spirit.") + extra,
                 goal, borderlands);
@@ -974,11 +986,11 @@ public final class Strands {
                 return farmView("FA1", RECIPES, LangPack.ui(player, "strand.label.hoe_craft", "Craft: Furrow Ledger · Recipe Book"),
                         status, LangPack.say(player, "strand.goal.farmer", "the Farmer on the Clucksworth fields"), null, "RECIPES", "farming_hoe");
             }
-            return farmView("FA1", "farmer", LangPack.ui(player, "strand.label.farmer", "Farmer · Clucksworth fields"), status,
+            return farmView("FA1", "farmer", LangPack.ui(player, "strand.label.farmer", "Talk to the Farmer · Clucksworth fields"), status,
                     LangPack.say(player, "strand.goal.farmer", "the Farmer on the Clucksworth fields"), place, null, null);
         }
         if (!SkillRoads.done(player, SkillRoads.Road.FARM)) {
-            return farmView("FA2", FARM_PAD, LangPack.ui(player, "hint_label.farm_pad", "Farming Isle Pad"),
+            return farmView("FA2", FARM_PAD, LangPack.ui(player, "hint_label.farm_pad", "Take the jump pad to the Farming Isle"),
                     LangPack.ui(player, "strand.status.fa2",
                             "Next: the Farming Isle; Harlow at the far end of the barn knows the pad. From Farming 5, Soil Sense adds +18 Fortune and +12 Harvest there, on that isle only."),
                     LangPack.say(player, "strand.goal.farm_isle", "the Farming Isle"), place, null, null);
@@ -1000,11 +1012,11 @@ public final class Strands {
                 return new View(Pick.FORAGE, "FO1", RECIPES, LangPack.ui(player, "strand.label.axe_craft", "Craft: Kindling Hatchet · Recipe Book"),
                         status, LangPack.say(player, "strand.goal.forager", "the Forager at the Lumber Camp"), null, "RECIPES", "foraging_axe");
             }
-            return new View(Pick.FORAGE, "FO1", "lumberjack", LangPack.ui(player, "strand.label.forager", "Forager · Lumber Camp"), status,
+            return new View(Pick.FORAGE, "FO1", "lumberjack", LangPack.ui(player, "strand.label.forager", "Talk to the Forager · Lumber Camp"), status,
                     LangPack.say(player, "strand.goal.forager", "the Forager at the Lumber Camp"), place, null, null);
         }
         if (!SkillRoads.done(player, SkillRoads.Road.FORAGE)) {
-            return new View(Pick.FORAGE, "FO2", FORAGE_PAD, LangPack.ui(player, "hint_label.forage_pad", "Foraging Isle Pad"),
+            return new View(Pick.FORAGE, "FO2", FORAGE_PAD, LangPack.ui(player, "hint_label.forage_pad", "Take the jump pad to the Foraging Isle"),
                     LangPack.ui(player, "strand.status.fo2",
                             "Next: the Foraging Isle; Twig near the camp shows you the pad. Birch and spruce for the next axe grow only there."),
                     LangPack.say(player, "strand.goal.forage_isle", "the Foraging Isle"), place, null, null);
@@ -1016,7 +1028,7 @@ public final class Strands {
         String place = LangPack.ui(player, "strand.place.harbour", "Anker Harbour");
         if (!QuestStoryGate.questCompleted(player, quests, "a_good_catch") && !SkillRoads.done(player, SkillRoads.Road.FISH)) {
             if (!inv.rod) {
-                return new View(Pick.FISH, "FI1", "fishmonger", LangPack.ui(player, "strand.label.fishmonger", "Fishmonger · Fish Market"),
+                return new View(Pick.FISH, "FI1", "fishmonger", LangPack.ui(player, "strand.label.fishmonger", "Talk to the Fishmonger · Fish Market"),
                         LangPack.ui(player, "strand.status.fi1_rod",
                                 "Next: your first rod. The Fishmonger at the Fish Market sells the Nibble Rod; then Tackle wants five fish."),
                         LangPack.say(player, "strand.goal.fishmonger", "the Fishmonger at the Fish Market"), place, null, null);
@@ -1027,7 +1039,7 @@ public final class Strands {
                     LangPack.say(player, "strand.goal.tackle", "Tackle at Anker Harbour"), place, null, null);
         }
         if (!SkillRoads.done(player, SkillRoads.Road.FISH)) {
-            return new View(Pick.FISH, "FI2", FISH_PAD, LangPack.ui(player, "hint_label.fish_pad", "Fishing Isle Pad"),
+            return new View(Pick.FISH, "FI2", FISH_PAD, LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle"),
                     LangPack.ui(player, "strand.status.fi2",
                             "Next: the Fishing Isle, far out west past the Old Shrine. From Fishing 5, Lake Sense adds +20 Fish Catch there, on that isle only."),
                     LangPack.say(player, "strand.goal.fish_isle", "the Fishing Isle"), place, null, null);
@@ -1444,9 +1456,7 @@ public final class Strands {
             return false;
         }
         mark(player, FIRST_SPIRIT);
-        for (ItemStack rest : player.getInventory().addItem(vial).values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(vial).values());
         say(player, warden, LangPack.say(player, "strand.warden_spirit",
                 "Your first spirit is on me. After this one, the Borderlands pay them out."));
         CACHE.remove(player.getUniqueId());
@@ -1501,6 +1511,8 @@ public final class Strands {
         boolean legs;
         boolean boots;
         boolean charm;
+        /** A Pocket Press or Pocket Forge: ore is pressed while digging. */
+        boolean press;
         boolean pick2;
         boolean pick3;
         boolean coreBoosted;
@@ -1609,6 +1621,8 @@ public final class Strands {
                     inv.boots = true;
                 } else if (lower.startsWith("charm_mining")) {
                     inv.charm = true;
+                } else if (lower.equals("charm_press") || lower.equals("charm_forge")) {
+                    inv.press = true;
                 } else if (lower.equals("mining_pickaxe_2")) {
                     inv.pick2 = true;
                 } else if (lower.equals("mining_pickaxe_3") || lower.equals("mining_pickaxe_4")

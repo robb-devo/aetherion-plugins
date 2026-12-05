@@ -23,6 +23,11 @@ softdepend:
 
 commands:
 
+  stash:
+    description: Takes out what did not fit into your bag
+    usage: /stash [all]
+    aliases: [ablage]
+
   place:
     description: Draw the place names shown top right (staff)
     usage: /place

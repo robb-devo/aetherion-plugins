@@ -860,6 +860,7 @@ JOURNAL_LOCKED = 7850
 # BOOK: the journal's hotbar cover per stage (Worn, Bound, Aether), see JournalMenu.coverStage.
 JOURNAL_COVER = 7900
 JOURNAL_CALL = 7910
+JOURNAL_FULL = 7920
 
 
 def empty():
@@ -1007,15 +1008,33 @@ def main(root, preview=None):
         with open(os.path.join(tex, name + '.png.mcmeta'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(gen_journal_cover.CALL_ANIMATION, f, indent=2)
             f.write('\n')
+    # The same covers for a full bag (an ember glow and a lit frame round the slot), CMD 7920 + stage.
+    for stage, (name, strip) in enumerate(gen_journal_cover.fulls()):
+        write(name, strip, JOURNAL_FULL + stage, 'book')
+        images[name] = strip.crop((0, 0, strip.width, strip.width))
+        with open(os.path.join(tex, name + '.png.mcmeta'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(gen_journal_cover.CALL_ANIMATION, f, indent=2)
+            f.write('\n')
     empty().save(os.path.join(tex, 'empty.png'), optimize=True)
     with open(os.path.join(mdl, 'empty.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'aetherion:item/gui/empty'}}, f, indent=2)
         f.write('\n')
     for material in FILLERS:
         overrides.setdefault(material, []).append([FILLER_CMD, 'aetherion:item/gui/empty'])
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gui_icons.json'), 'w', encoding='utf-8',
-              newline='\n') as f:
-        json.dump(overrides, f, indent=2, sort_keys=True)
+    # gui_icons.json is shared: the pets, the props (hub, isle, world), the casino art and single items are
+    # written into it by their own generators. Keep every entry this run did not write itself; writing the
+    # file from scratch would drop about 1,700 models from the served pack.
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gui_icons.json')
+    merged = {}
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            merged = {material: [list(e) for e in entries] for material, entries in json.load(f).items()}
+    for material, entries in overrides.items():
+        mine = {e[0]: list(e) for e in entries}
+        rows = [mine.pop(e[0], e) for e in merged.get(material, [])]
+        merged[material] = rows + [e for e in map(list, entries) if e[0] in mine]
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(merged, f, indent=2, sort_keys=True)
         f.write('\n')
     if preview:
         sheet(images, preview)

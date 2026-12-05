@@ -215,6 +215,18 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         return player.hasPermission(ADMIN) || open();
     }
 
+    /** Where Kalle's chain shaft stands in the world above (the Mining Isle's floor), or null when none is here. */
+    /** Ore the Vein Siphon vacuumed in the Lullveins: it sings like ore mined by hand ({@link LullRun#harvested}). */
+    public void siphoned(Player player, org.bukkit.block.Block block, org.bukkit.Material was) {
+        if (run != null) {
+            run.harvested(player, block, was);
+        }
+    }
+
+    public Location shaftSpot() {
+        return shaft == null ? null : shaft.spot();
+    }
+
     /** The player has been down here before. */
     public boolean knowsPlace(Player player) {
         return knows(player);
@@ -568,8 +580,18 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             return;
         }
         if (isLull(player.getWorld())) {
-            LullText.say(player, "§7You're already here. §d/lullveins leave §7takes you back up.",
-                    "§7Du bist schon hier. §d/lullveins leave §7bringt dich zurück nach oben.");
+            // inside, the command is the way back to the middle: Kalle on the Kernring (Robb 2026-12-04:
+            // "natürlich kann man hier /lullveins machen! und kommt quasi, zu kalle")
+            Location ring = spawnPoint(world);
+            player.teleportAsync(ring).thenAccept(ok -> {
+                if (ok) {
+                    player.setFallDistance(0f);
+                    player.playSound(ring, Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.8f, 0.8f);
+                    de.aetherion.mining.isle.MineText.bar(player, LullText.de(player)
+                            ? "§dZurück bei Kalle §8· §7/lullveins leave bringt dich nach oben"
+                            : "§dBack with Kalle §8· §7/lullveins leave takes you up");
+                }
+            });
             return;
         }
         if (!mayEnter(player, true)) {

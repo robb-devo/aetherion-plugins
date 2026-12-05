@@ -1076,15 +1076,22 @@ public class NpcListener implements Listener {
         // Hunt unlocks on first talk. Desk stays quiet until the first blueprint is stamped.
         enableBlueprintHunt(player);
 
+        // Robb 2026-12-04 (again): "surveyor öffnet direkt das menü ... dialog, dann menü öffnen. nich beides
+        // gleichzeitig". He speaks first; the desk is one chip under his line.
+        String deskChip = de.aetherion.quests.lang.LangPack.ui(player, "chip.surveyor_desk", "Stamping desk");
         if (hasStampedAnyBlueprint(player)) {
-            openSurveyorDesk(player);
+            LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player,
+                    playerHasSurveyorBlueprint(player) ? "surveyor.back_page" : "surveyor.back",
+                    playerHasSurveyorBlueprint(player) ? "Another page! Lay it on the desk, {player}."
+                            : "No new page today? The desk is yours all the same."));
+            thenOpen(player, npc, deskChip, () -> openSurveyorDesk(player));
             return;
         }
 
         if (playerHasSurveyorBlueprint(player)) {
             markSurveyorDeskReady(player);
             LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "surveyor.got_page", "A blueprint! Oh, that's a good one. Desk's yours — stamp it into a tool."));
-            openSurveyorDesk(player);
+            thenOpen(player, npc, deskChip, () -> openSurveyorDesk(player));
             return;
         }
 
@@ -1094,19 +1101,29 @@ public class NpcListener implements Listener {
                 de.aetherion.quests.lang.LangPack.say(player, "surveyor.bring_page_pad", "Bring the page, I stamp it into a tool. That opens the §6Mining pad§f."));
     }
 
+    /**
+     * A menu after a line, never with it: the menu is one chip under what the NPC just said (the bubble model), and
+     * for a chat reader it opens after a beat long enough to read the line.
+     */
+    private void thenOpen(Player player, QuestNPC npc, String chip, Runnable open) {
+        Runnable guarded = () -> {
+            if (player.isOnline()) {
+                open.run();
+            }
+        };
+        de.aetherion.quests.talk.TalkUx paged = de.aetherion.quests.talk.TalkUx.get();
+        if (paged != null && paged.choices(player, npc.getId(), npc.getName(), java.util.List.of(
+                de.aetherion.quests.talk.TalkUx.Choice.of(chip, net.kyori.adventure.text.format.NamedTextColor.GOLD, guarded)))) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(AetherionQuests.getInstance(), guarded, 60L);
+    }
+
     private void handleEldervaleUpgradeVisit(Player player, QuestNPC npc) {
         LivingNpcProfile.say(player, npc,
                 de.aetherion.quests.lang.LangPack.say(player, "eldervale_upgrade.open", "Forge is hot, {player}. Blueprinted tool + Upgrade Stone. I'll open the desk."));
-        // Dialog first, short beat, then forge GUI.
-        Bukkit.getScheduler().runTaskLater(
-                AetherionQuests.getInstance(),
-                () -> {
-                    if (player.isOnline()) {
-                        openBlueprintForge(player);
-                    }
-                },
-                40L
-        );
+        thenOpen(player, npc, de.aetherion.quests.lang.LangPack.ui(player, "chip.forge_desk", "Forge desk"),
+                () -> openBlueprintForge(player));
     }
 
     private void handleRootCellarVisit(Player player, QuestNPC npc) {
@@ -1435,7 +1452,7 @@ public class NpcListener implements Listener {
             if (HookChain.cinderNext(player)) {
                 // the hook first (Cinder, a few steps from here), the bosses after
                 de.aetherion.quests.ui.QuestHint.show(player, "ash_scout",
-                        de.aetherion.quests.lang.LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
+                        de.aetherion.quests.lang.LangPack.ui(player, "hint_label.cinder", "Talk to Cinder · Borderlands"));
                 return;
             }
             npcSay(player, npc,
@@ -2762,7 +2779,7 @@ public class NpcListener implements Listener {
     private static void pointFarmPad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "farm_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.farm_pad", "Farming Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.farm_pad", "Take the jump pad to the Farming Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.farm_pad", "→ Farming Isle pad · down the road from the barn"),
                 net.kyori.adventure.text.format.NamedTextColor.YELLOW));
@@ -2771,7 +2788,7 @@ public class NpcListener implements Listener {
     private static void pointForagePad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "forage_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.forage_pad", "Foraging Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.forage_pad", "Take the jump pad to the Foraging Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.forage_pad", "→ Foraging Isle pad · jump · Miss Canopy teaches the isle"),
                 net.kyori.adventure.text.format.NamedTextColor.GREEN));
@@ -2780,7 +2797,7 @@ public class NpcListener implements Listener {
     private static void pointFishPad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "fish_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.fish_pad", "Fishing Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.fish_pad", "→ Fishing Isle pad · out west"),
                 net.kyori.adventure.text.format.NamedTextColor.AQUA));
@@ -2819,30 +2836,39 @@ public class NpcListener implements Listener {
     }
 
     /**
-     * Maren at the Eldervale landing: the mining isle's front desk — who's who, how deep it goes,
-     * the forges, what bites. Classic chat falls back to her intro dialog.
+     * Maren behind the gate of the Mining Isle: the isle's guide. Old Wick greets and runs the first shift; Maren says
+     * where things are and puts arrows on the ground (Robb 2026-12-04: after Wick one stood there without a plan).
+     * Classic chat falls back to her intro dialog.
      */
     private boolean openEldervaleDesk(Player player, QuestNPC npc) {
         if (de.aetherion.quests.talk.NpcDesk.busy(player, npc.getId())) {
             return true;
         }
+        net.kyori.adventure.text.format.NamedTextColor gold = net.kyori.adventure.text.format.NamedTextColor.GOLD;
         return de.aetherion.quests.talk.NpcDesk.of(npc)
-                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.crew.label", "Who's who?"),
+                .action(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.otto.label", "Where first?"),
                         net.kyori.adventure.text.format.NamedTextColor.AQUA,
-                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.crew.echo", "Who runs this rock?"),
-                        de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.crew.lines", new String[] {
-                                "§eOld Wick§f by the landing lamp has the map, the depth card and the crew tour.",
-                                "§eOtto§f hands out contracts. §eNan§f at the Hearth feeds you — in ore."
+                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.otto.echo", "Where do I start?"),
+                        () -> marenLeads(player, npc, "mine_otto", "otto", new String[] {
+                                "§eOtto§f at the Contract Board. He pays for ore, and his orders tell you what to dig.",
+                                "Follow the arrows along the ring street. You mine on the Terraces, one walk down."
                         }))
-                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.depth.label", "How deep?"),
+                .action(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.down.label", "The way down?"),
                         net.kyori.adventure.text.format.NamedTextColor.YELLOW,
-                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.depth.echo", "How deep does it go?"),
-                        de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.depth.lines", new String[] {
-                                "Galleries, Deep Works, then the Undercroft. Deeper rock, more Fortune.",
-                                "First time in a band you get a card and some XP. Mind the heat in the Emberseam."
+                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.down.echo", "How do I get down?"),
+                        () -> marenLeads(player, npc, "haul_road", "down", new String[] {
+                                "The §eHaul Road§f. It winds down the pit, three hundred blocks, past every station.",
+                                "I put arrows down for you. Deeper rock, better ore, more Fortune."
+                        }))
+                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.lift.label", "The lift?"),
+                        net.kyori.adventure.text.format.NamedTextColor.GREEN,
+                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.lift.echo", "What about the lift?"),
+                        de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.lift.lines", new String[] {
+                                "The cage stops where you have rung the §estation bell§f. So you walk each stretch once.",
+                                "After that it is a ride of seconds, up or down. Four bells, and the floor is yours."
                         }))
                 .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.label", "The forge?"),
-                        net.kyori.adventure.text.format.NamedTextColor.GOLD,
+                        gold,
                         de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.echo", "Tell me about the forge."),
                         de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.forge.lines", new String[] {
                                 "§6Brann§f runs the forge up here. One anvil for everything.",
@@ -2855,8 +2881,26 @@ public class NpcListener implements Listener {
                                 "Strain the rock and it caves in. You'll hear it first — move.",
                                 "Stonejaws guard the rich seams. And down deep, the packs don't knock."
                         }))
-                .open(player, de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.open_wick",
-                        "New here, {player}? §eOld Wick§f by the lamp runs your first shift. I just answer questions."));
+                .open(player, de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.open_guide",
+                        "Lost, {player}? Nobody is, for long. Ask me where, and I show you the way."));
+    }
+
+    /** Maren answers and lays arrows to a place on the isle ({@code MiningAccess.isleSpot}). */
+    private void marenLeads(Player player, QuestNPC npc, String spot, String key, String[] english) {
+        for (String line : de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk." + key + ".lines", english)) {
+            if (line != null && !line.isBlank()) {
+                de.aetherion.quests.npc.LivingNpcProfile.say(player, npc, line);
+            }
+        }
+        try {
+            de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
+            org.bukkit.Location at = mining == null ? null : mining.isleSpot(spot);
+            if (at != null) {
+                de.aetherion.quests.ui.HintTrail.pin(player, at, "maren_" + key, 120);
+            }
+        } catch (LinkageError | RuntimeException older) {
+            // an older Mining names no spot: her words stand alone
+        }
     }
 
     /** Twig at the harbour pad: Forage Isle in three questions. Classic chat keeps his intro dialog. */

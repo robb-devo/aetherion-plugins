@@ -52,8 +52,7 @@ public final class LoreFinds {
             return;
         }
         ItemStack stack = announce(player, lore);
-        player.getInventory().addItem(stack).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
     }
 
     /** World chest opened: while the letters quest runs, half the chests hold the next letter. */

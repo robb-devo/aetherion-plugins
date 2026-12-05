@@ -300,6 +300,13 @@ mine-cast:
     forgemaster: "110.5 90 602.5 90"
     hermit: "41.5 -210 574.5 180"
 
+# Maren, the isle's guide (Quests NPC eldervale_welcome): a few steps behind the gate, where the landing's path
+# meets the ring street. "x y z yaw" in the isle's world. Not written by places.py. Empty = no Maren.
+mine-guide:
+  maren: "57.5 90 500.5 90"
+  # where the Haul Road leaves the rim (the generated isle's mark haul_road_top): Maren and the lift board lead here
+  haul-road: "41.5 90 509.5"
+
 strike-rhythm:
   enabled: true
 

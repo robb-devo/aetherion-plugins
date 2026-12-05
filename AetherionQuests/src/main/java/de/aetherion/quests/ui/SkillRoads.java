@@ -310,10 +310,10 @@ public final class SkillRoads {
 
     private static String hintLabel(Player player, Road road) {
         return switch (road) {
-            case FORAGE -> LangPack.ui(player, "hint_label.forage_pad", "Foraging Isle Pad");
-            case FARM -> LangPack.ui(player, "hint_label.farm_pad", "Farming Isle Pad");
-            case FISH -> LangPack.ui(player, "hint_label.fish_pad", "Fishing Isle Pad");
-            case MINE -> LangPack.ui(player, "hint_label.mine_pad", "Mining Isle Pad");
+            case FORAGE -> LangPack.ui(player, "hint_label.forage_pad", "Take the jump pad to the Foraging Isle");
+            case FARM -> LangPack.ui(player, "hint_label.farm_pad", "Take the jump pad to the Farming Isle");
+            case FISH -> LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle");
+            case MINE -> LangPack.ui(player, "hint_label.mine_pad", "Take the jump pad to the Mining Isle");
         };
     }
 

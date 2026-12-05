@@ -51,6 +51,21 @@ public class AetherionManagerListener implements Listener {
     /** CustomModelData of the calling cover: {@code CALL_CMD + coverStage} on BOOK (gen_journal_cover.calls). */
     static final int CALL_CMD = 7910;
 
+    /**
+     * CustomModelData of the cover for a full bag: {@code FULL_CMD + coverStage} on BOOK (gen_journal_cover.fulls),
+     * an ember glow and a lit frame round the whole hotbar slot (Robb 2026-12-04: "wenn storage voll is, journal
+     * farblich markieren ... auch den slot ... via TP etwas visuell hervorheben").
+     */
+    static final int FULL_CMD = 7920;
+
+    /** The cover the book wears now: full bag before a calling lesson before the plain cover. */
+    private static int coverBase(Player player) {
+        if (player != null && de.aetherion.items.util.FullBagNote.marked(player)) {
+            return FULL_CMD;
+        }
+        return player != null && calling(player) ? CALL_CMD : JournalMenu.COVER_CMD;
+    }
+
     /** True when something in the Journal waits for this player (a tip, or a lesson that names its tile). */
     static boolean calling(Player player) {
         if (player == null) {
@@ -78,7 +93,7 @@ public class AetherionManagerListener implements Listener {
             }
             ItemMeta meta = item.getItemMeta();
             int stage = JournalMenu.coverStage(player);
-            int want = (calling(player) ? CALL_CMD : JournalMenu.COVER_CMD) + stage;
+            int want = coverBase(player) + stage;
             if (meta == null || (meta.hasCustomModelData() && meta.getCustomModelData() == want)) {
                 continue;
             }
@@ -208,10 +223,20 @@ public class AetherionManagerListener implements Listener {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             String tip = JournalMenu.itemTip(player);
-            meta.setDisplayName(player == null ? "§6§lWorn Journal" : JournalMenu.coverName(player));
+            boolean full = player != null && de.aetherion.items.util.FullBagNote.marked(player);
+            String name = player == null ? "§6§lWorn Journal" : JournalMenu.coverName(player);
+            if (full) {
+                // the name turns ember with the cover
+                name = "§c§l" + org.bukkit.ChatColor.stripColor(name);
+            }
+            meta.setDisplayName(name);
             java.util.List<String> lore = new java.util.ArrayList<>();
             lore.add("§7New chapters appear as you find them.");
             lore.add("§7It writes itself. Mostly.");
+            if (full) {
+                lore.add("");
+                lore.add("§c" + de.aetherion.items.util.FullBagNote.tip(player));
+            }
             if (tip != null) {
                 lore.add("");
                 lore.add(tip);
@@ -222,8 +247,7 @@ public class AetherionManagerListener implements Listener {
             meta.setLore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             meta.setMaxStackSize(1);
-            meta.setCustomModelData((player != null && calling(player) ? CALL_CMD : JournalMenu.COVER_CMD)
-                    + JournalMenu.coverStage(player));
+            meta.setCustomModelData(coverBase(player) + JournalMenu.coverStage(player));
             meta.getPersistentDataContainer().set(ItemKeys.manager(), PersistentDataType.BYTE, (byte) 1);
             item.setItemMeta(meta);
         }

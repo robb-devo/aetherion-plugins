@@ -134,6 +134,21 @@ public final class QuestHint {
             org.bukkit.World w = Bukkit.getWorld(de.aetherion.core.api.ExilePlaces.EXILE_WORLD);
             return w == null ? null : new Location(w, exile[0], exile[1], exile[2]);
         }
+        // Spots on the Mining Isle come from the isle itself: it was rebuilt on 2026-12-04 and the coordinates kept
+        // here still led to Otto's old desk and the old shaft (Robb: "sobald wick fertig is, wird man zur ottos alten
+        // position geschickt?").
+        String isleKey = key.equals("mine_isle_otto") ? "mine_otto" : key.equals("chain_shaft") ? "chain_shaft" : null;
+        if (isleKey != null) {
+            try {
+                de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
+                Location live = mining == null ? null : mining.isleSpot(isleKey);
+                if (live != null && live.getWorld() != null) {
+                    return live;
+                }
+            } catch (LinkageError | RuntimeException older) {
+                // an older Core or Mining: the configured spot below
+            }
+        }
         AetherionQuests plugin = AetherionQuests.getInstance();
         String world = "world";
         double[] xyz = SPOT_DEFAULTS.get(key);

@@ -67,4 +67,12 @@ public interface TalkAccess {
 
     /** Ambient one-liner over a guest NPC, for these viewers only. */
     void bark(String speakerId, String line, Collection<? extends Player> viewers, int ticks);
+
+    /**
+     * Ground arrows that walk this player to {@code target} for up to {@code seconds} (they end on arrival). Wins
+     * over the quest hint's own arrows while it runs. False when nothing can lead (an older Quests, arrows off).
+     */
+    default boolean guideTo(Player player, org.bukkit.Location target, String what, int seconds) {
+        return false;
+    }
 }

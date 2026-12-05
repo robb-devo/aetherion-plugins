@@ -138,7 +138,7 @@ public final class OriginDev {
             return "§7Anchors: " + ids;
         }
         ItemStack anchor = isle.cast().anchor(role);
-        player.getInventory().addItem(anchor).values().forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(anchor).values());
         return "§aAnchor for " + role.color() + role.display() + " §7— right-click a block to place, sneak-right-click to remove.";
     }
 

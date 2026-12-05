@@ -50,7 +50,7 @@ public final class IsleEvents {
 
     public enum Kind {
         BEE_BLOOM("Bee Bloom", BossBar.Color.YELLOW),
-        HARVEST_MOON("Harvest Moon", BossBar.Color.BLUE);
+        HARVEST_MOON("Harvest Moon", BossBar.Color.WHITE);
 
         final String display;
         final BossBar.Color color;

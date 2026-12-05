@@ -113,7 +113,8 @@ public final class GroundArrows {
         if (!set.placedFor(key, firstSlot, world)) {
             set.key = key;
             set.firstSlot = firstSlot;
-            double near = player.getLocation().getY();
+            // a rider sits a block over the ground their mount walks on
+            double near = player.getVehicle() != null ? player.getVehicle().getLocation().getY() : player.getLocation().getY();
             for (int i = 0; i < COUNT; i++) {
                 double s = (firstSlot + i) * GAP;
                 if (s > maxS) {

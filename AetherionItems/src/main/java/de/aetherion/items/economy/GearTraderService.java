@@ -205,8 +205,7 @@ public final class GearTraderService implements Listener {
             return;
         }
         ItemStack bought = offer.create.get();
-        player.getInventory().addItem(bought).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(bought).values());
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.2f);
         player.sendMessage("§6Gear Trader §8» §7" + offer.label + " §8· §c-" + format(offer.price) + " coins");
     }
@@ -290,8 +289,7 @@ public final class GearTraderService implements Listener {
                 continue;
             }
             inventory.setItem(slot, null);
-            player.getInventory().addItem(item).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
         }
     }
 

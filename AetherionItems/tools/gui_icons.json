@@ -233,6 +233,18 @@
     [
       7912,
       "aetherion:item/gui/journal_call_aether"
+    ],
+    [
+      7920,
+      "aetherion:item/gui/journal_full_worn"
+    ],
+    [
+      7921,
+      "aetherion:item/gui/journal_full_bound"
+    ],
+    [
+      7922,
+      "aetherion:item/gui/journal_full_aether"
     ]
   ],
   "brown_stained_glass_pane": [

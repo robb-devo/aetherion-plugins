@@ -351,7 +351,8 @@ public final class FerryArrival implements Listener {
             anchor = world.spawn(at, ItemDisplay.class, d -> {
                 d.setPersistent(false);
                 d.setVisibleByDefault(false);
-                d.setTeleportDuration(3);
+                // the same glide and lead as the lens: ship and camera trail their frames alike
+                d.setTeleportDuration(CineCam.GLIDE);
             });
             for (Box box : model) {
                 Vector3f local = new Vector3f(box.x(), box.y(), box.z());
@@ -370,7 +371,7 @@ public final class FerryArrival implements Listener {
             }
             player.showEntity(plugin, anchor);
             hidePet(true);
-            cam = CineCam.start(plugin, player, camera(0), 3);
+            cam = CineCam.start(plugin, player, camera(0), CineCam.GLIDE);
             cam.addWhite(4, 235);
             task = Bukkit.getScheduler().runTaskTimer(plugin, this, 1L, 1L);
         }
@@ -424,8 +425,8 @@ public final class FerryArrival implements Listener {
                 cam.clearWhite(30);
             }
             double now = clock(filmMs);
-            // one tick ahead: the lens and the ship glide to each frame over the next ticks
-            double ahead = Math.min(boatTicks, now + 1.0);
+            // ahead by the glide: the lens and the ship trail their frames by that much
+            double ahead = Math.min(boatTicks, now + CineCam.LEAD);
             anchor.teleport(ship(ahead), TeleportFlag.EntityState.RETAIN_PASSENGERS);
             cam.frame(camera(ahead));
             int upTo = (int) Math.floor(now);
@@ -547,7 +548,7 @@ public final class FerryArrival implements Listener {
             }
             double s = clock(spiralMs);
             spiral = (int) s;
-            cam.frame(spiralFrame(Math.min(spiralTicks, s + 1.0)));
+            cam.frame(spiralFrame(Math.min(spiralTicks, s + CineCam.LEAD)));
             // no captions here: the Hub's own district card ("The Capital", first visit) comes up as the lens enters
             if (s >= spiralTicks) {
                 running.remove(player.getUniqueId());

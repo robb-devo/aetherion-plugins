@@ -159,7 +159,23 @@ final class LullRun implements Listener {
         if (!lv.isLull(block.getWorld()) || !active(player) || ringing(player)) {
             return;
         }
-        int tier = tier(block.getType());
+        sing(player, block, block.getType());
+    }
+
+    /**
+     * Ore taken without a break event (the Vein Siphon's vacuum): it sings like ore mined by hand (Robb
+     * 2026-12-04: "vein syphon soll auch die voices geben können").
+     */
+    public void harvested(Player player, Block block, Material was) {
+        if (player == null || block == null || was == null || !lv.isLull(block.getWorld()) || !active(player)
+                || ringing(player)) {
+            return;
+        }
+        sing(player, block, was);
+    }
+
+    private void sing(Player player, Block block, Material ore) {
+        int tier = tier(ore);
         if (tier <= 0) {
             return;
         }
@@ -178,8 +194,13 @@ final class LullRun implements Listener {
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f,
                 (float) Math.min(2.0, 0.8 + 0.1 * have));
         String name = heaven ? LullText.t(player, "§bSky Voice", "§bHimmelsstimme") : LullText.t(player, "§6Ember Voice", "§6Glutstimme");
-        ActionBarLane.show(player, LullText.c("§d+1 " + name + " §8· §7" + have
-                + LullText.t(player, " collected", " gesammelt")), 40);
+        // a voice is a count, not an item: the line says what it is for (Robb 2026-12-04: a new player gets "ein
+        // weirdes item ... was nich im inventar zu sehen is")
+        int need = perPillar();
+        String what = have >= need
+                ? LullText.t(player, " §8· §aenough for a pillar: right-click one", " §8· §agenug für eine Säule: Rechtsklick auf eine")
+                : " §8· §7" + have + "/" + need + LullText.t(player, " for the next pillar", " für die nächste Säule");
+        ActionBarLane.show(player, LullText.c("§d♪ " + name + LullText.t(player, " §7caught", " §7eingefangen") + what), 50);
         hud(player);
     }
 
@@ -621,9 +642,7 @@ final class LullRun implements Listener {
 
     private static void give(Player player, ItemStack item) {
         Map<Integer, ItemStack> left = new HashMap<>(player.getInventory().addItem(item));
-        for (ItemStack rest : left.values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, left.values());
     }
 
     // ── HUD ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -678,13 +697,27 @@ final class LullRun implements Listener {
                     : "§d§lAll six pillars sing §8· §7Go to Ysolde at the Heart's console");
             progress = 1f;
         } else {
+            // The bar says the next thing to do where the player stands (Robb 2026-12-04: "0/3, aber so eine note mit
+            // ner zahl dahinter" explained nothing): mine ore here until the voices are enough, then carry them to a
+            // pillar of this half, then the other half. The bar itself fills with the six pillars.
             int mask = pillars(player);
             int count = Integer.bitCount(mask & ALL);
-            int up = Integer.bitCount(mask & 0b000111);
-            int down = Integer.bitCount(mask & 0b111000);
-            text = LullText.c((de ? "§dResonanzlauf §8· §7Säulen §f" : "§dResonance Run §8· §7Pillars §f") + count + "/6"
-                    + (de ? " §8· §bHimmel §f" : " §8· §bHeaven §f") + up + "/3 §7(" + voices(player, true) + "♪)"
-                    + (de ? " §8· §6Hölle §f" : " §8· §6Hell §f") + down + "/3 §7(" + voices(player, false) + "♪)");
+            boolean heaven = player.getLocation().getY() >= LullShape.CY;
+            int here = Integer.bitCount(mask & (heaven ? 0b000111 : 0b111000));
+            int have = voices(player, heaven);
+            int need = perPillar();
+            String half = heaven ? (de ? "§bHimmel" : "§bHeaven") : (de ? "§6Hölle" : "§6Hell");
+            String voice = heaven ? (de ? "Himmelsstimmen" : "Sky Voices") : (de ? "Glutstimmen" : "Ember Voices");
+            String todo;
+            if (here >= 3) {
+                todo = half + (de ? " §asingt §8· §7Kalles Lift bringt dich " : " §asings §8· §7Kalle's lift takes you ")
+                        + (heaven ? (de ? "hinunter in die §6Hölle" : "down to §6Hell") : (de ? "hinauf in den §bHimmel" : "up to §bHeaven"));
+            } else if (have < need) {
+                todo = half + " §f" + here + "/3 §8· §7" + (de ? "Bau hier Erz ab: §f" : "Mine ore here: §f") + voice + " " + have + "/" + need;
+            } else {
+                todo = half + " §f" + here + "/3 §8· §a" + voice + (de ? " bereit §8· §7Rechtsklick auf eine Säule" : " ready §8· §7right-click a pillar");
+            }
+            text = LullText.c((de ? "§dSäulen §f" : "§dPillars §f") + count + "/6 §8· " + todo);
             progress = Math.min(1f, count / 6f);
         }
         BossBar bar = bars.computeIfAbsent(player.getUniqueId(), id -> BossBar.bossBar(Component.empty(), 0f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS));

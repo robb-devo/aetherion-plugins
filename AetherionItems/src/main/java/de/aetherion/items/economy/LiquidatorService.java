@@ -302,8 +302,7 @@ public final class LiquidatorService implements Listener {
                 continue;
             }
             inventory.setItem(slot, null);
-            player.getInventory().addItem(stack).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
         }
     }
 

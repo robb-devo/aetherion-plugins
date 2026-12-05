@@ -54,7 +54,7 @@ public final class AmethystMine implements Listener {
 
     public enum Stage {
         QUIET(0, "Quiet", 0.0d, 1.0d, BossBar.Color.WHITE, "§7"),
-        HUMMING(30, "Humming", 10.0d, 1.25d, BossBar.Color.BLUE, "§d"),
+        HUMMING(30, "Humming", 10.0d, 1.25d, BossBar.Color.PINK, "§d"),
         SINGING(60, "Singing Walls", 20.0d, 1.6d, BossBar.Color.PURPLE, "§5"),
         SHATTERPOINT(90, "Shatterpoint", 30.0d, 2.0d, BossBar.Color.RED, "§c");
 

@@ -45,8 +45,7 @@ public final class GuideBook {
     private static void give(Player player, ItemStack book) {
         var leftover = player.getInventory().addItem(book);
         if (!leftover.isEmpty()) {
-            leftover.values().forEach(stack ->
-                    player.getWorld().dropItemNaturally(player.getLocation(), stack));
+            de.aetherion.core.api.Stash.overflow(player, leftover.values());
         }
     }
 

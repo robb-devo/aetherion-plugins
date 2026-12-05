@@ -82,10 +82,14 @@ public final class SurveyorGui implements Listener {
         inventory.setItem(RESULT_LABEL, button(Material.PAPER, "§b③ Your tool",
                 "§7Shows here as soon as a blueprint",
                 "§7is in the slot."));
-        inventory.setItem(RESULT_SLOT, button(Material.GRAY_STAINED_GLASS_PANE, "§8Result",
-                "§7Place a blueprint to preview."));
+        inventory.setItem(RESULT_SLOT, emptyResult());
         inventory.setItem(CLOSE_SLOT, button(Material.BARRIER, "§cClose"));
-        ChromePage.open(player, inventory, ChromePage.Theme.FORGE);
+        // the place the tool comes out of is a pocket like the blueprint's own (Robb 2026-12-04: it was a grey
+        // glass pane, "sieht iwie nur wie nen graues feld aus")
+        java.util.Map<Integer, ChromePage.Mark> marks = ChromePage.marks(inventory);
+        marks.put(CRAFT_SLOT, ChromePage.Mark.POCKET);
+        marks.put(RESULT_SLOT, ChromePage.Mark.POCKET);
+        ChromePage.open(player, inventory, ChromePage.Theme.FORGE, null, marks);
         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.45f, 1.35f);
     }
 
@@ -207,13 +211,11 @@ public final class SurveyorGui implements Listener {
         ItemStack cursor = player.getItemOnCursor();
         if (isBlueprint(cursor)) {
             player.setItemOnCursor(null);
-            player.getInventory().addItem(cursor).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(cursor).values());
         }
         ItemStack leftover = event.getInventory().getItem(CRAFT_SLOT);
         if (leftover != null && !leftover.getType().isAir()) {
-            player.getInventory().addItem(leftover).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(leftover).values());
             event.getInventory().setItem(CRAFT_SLOT, null);
         }
     }
@@ -222,8 +224,7 @@ public final class SurveyorGui implements Listener {
         ItemStack in = top.getItem(CRAFT_SLOT);
         BlueprintKind kind = kindOf(in);
         if (kind == null || plugin.getCustomItem() == null) {
-            top.setItem(RESULT_SLOT, button(Material.GRAY_STAINED_GLASS_PANE, "§8Result",
-                    "§7Place a blueprint to preview."));
+            top.setItem(RESULT_SLOT, emptyResult());
             return;
         }
         ItemStack preview = kind.createTool(plugin.getCustomItem()).clone();
@@ -261,8 +262,7 @@ public final class SurveyorGui implements Listener {
             in.setAmount(in.getAmount() - 1);
         }
         ItemStack tool = kind.createTool(customItem);
-        player.getInventory().addItem(tool).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(tool).values());
         boolean first = plugin.blueprintUnlocks() != null && !plugin.blueprintUnlocks().hasStampedAny(player);
         if (plugin.blueprintUnlocks() != null) {
             plugin.blueprintUnlocks().markStamped(player, kind.id());
@@ -341,6 +341,19 @@ public final class SurveyorGui implements Listener {
 
     private static boolean isEmpty(ItemStack stack) {
         return stack == null || stack.getType().isAir();
+    }
+
+    /** The empty result pocket: nothing drawn in it (the pack's spacer), but it still says what comes out here. */
+    private static ItemStack emptyResult() {
+        ItemStack item = ChromePage.spacer();
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setHideTooltip(false);
+            meta.setDisplayName("§b③ Your tool");
+            meta.setLore(List.of("§7Place a blueprint on the left:", "§7its tool shows here."));
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     private void fill(Inventory inventory) {

@@ -724,9 +724,7 @@ public final class ExileDoors implements Listener {
                 de.aetherion.core.api.ItemFactoryAccess items = AetherServices.items();
                 ItemStack key = items == null ? null : items.create(SUMMONS_ID);
                 if (key != null) {
-                    for (ItemStack rest : p.getInventory().addItem(key).values()) {
-                        p.getWorld().dropItemNaturally(p.getLocation(), rest);
-                    }
+                    de.aetherion.core.api.Stash.overflow(p, p.getInventory().addItem(key).values());
                 } else {
                     plugin.getLogger().warning("Great Doors: could not give " + p.getName() + " their Aetherion Summons back");
                 }
@@ -736,9 +734,7 @@ public final class ExileDoors implements Listener {
         if (!p.isOnline()) {
             return;
         }
-        for (ItemStack rest : p.getInventory().addItem(ExileVials.create(vial, 1, Say.german(p))).values()) {
-            p.getWorld().dropItemNaturally(p.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(p, p.getInventory().addItem(ExileVials.create(vial, 1, Say.german(p))).values());
     }
 
     private void portal(Player p, Ritual r, ExileVials.Vial vial, String arena) {

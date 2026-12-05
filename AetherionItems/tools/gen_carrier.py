@@ -18,8 +18,7 @@ Art is drawn 1:1 (one texel = one HUD pixel) in the chest-menu chrome palette (g
 Writes into AetherionItems/resourcepack:
   assets/aetherion/font/carrier.json + textures/font/carrier/*.png
   assets/minecraft/shaders/core/rendertype_text.{json,vsh}   palette parsed from PanelPalette.java
-  assets/minecraft/shaders/core/position_tex.{vsh,fsh}       hides the carrier's own bar
-  assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png   alpha 253 = "maybe the carrier"
+  assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png   clear: the carrier's own bar
 With a preview_dir it also writes hud_preview.png there (a mock-up at 3x, for checking the art).
 """
 import json
@@ -781,56 +780,6 @@ void main() {{
 '''
 
 
-POSITION_TEX_VSH = '''#version 150
-
-// Vanilla position_tex plus the GUI y of each vertex, so position_tex.fsh can hide the HUD carrier's bar
-// (AetherionItems/tools/gen_carrier.py).
-
-in vec3 Position;
-in vec2 UV0;
-
-uniform mat4 ModelViewMat;
-uniform mat4 ProjMat;
-
-out vec2 texCoord0;
-out float guiY;
-
-void main() {
-    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
-
-    texCoord0 = UV0;
-    guiY = (ProjMat[3][3] == 1.0 && ProjMat[2][3] == 0.0) ? Position.y : -1000.0;
-}
-'''
-
-POSITION_TEX_FSH = '''#version 150
-
-// Vanilla position_tex, except: the first boss bar is the Aetherion HUD carrier (BLUE, empty). Its
-// background sprite is marked with alpha 253 and sits at GUI y 12..17, so those texels are dropped there.
-// A real BLUE bar further down the stack keeps its background.
-
-uniform sampler2D Sampler0;
-
-uniform vec4 ColorModulator;
-
-in vec2 texCoord0;
-in float guiY;
-
-out vec4 fragColor;
-
-void main() {
-    vec4 color = texture(Sampler0, texCoord0);
-    if (color.a == 0.0) {
-        discard;
-    }
-    if (guiY > 11.5 && guiY < 17.5 && abs(color.a * 255.0 - 253.0) < 0.5) {
-        discard;
-    }
-    fragColor = color * ColorModulator;
-}
-'''
-
-
 # ----------------------------------------------------------------------------- font json
 
 def spaces():
@@ -919,15 +868,18 @@ def main():
         f.write(shader(palette()))
     with open(out(*core, 'rendertype_text.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(SHADER_JSON, f, indent=4)
-    with open(out(*core, 'position_tex.vsh'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(POSITION_TEX_VSH)
-    with open(out(*core, 'position_tex.fsh'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(POSITION_TEX_FSH)
+    for gone in ('position_tex.vsh', 'position_tex.fsh'):
+        if os.path.exists(out(*core, gone)):
+            os.remove(out(*core, gone))
 
     bar = out('assets', 'minecraft', 'textures', 'gui', 'sprites', 'boss_bar', 'blue_background.png')
     im = Image.open(bar).convert('RGBA')
     a = np.asarray(im).copy()
-    a[..., 3] = np.where(a[..., 3] > 0, 253, 0)
+    # The carrier's own bar is BLUE and empty: its background is simply clear. (Until 2026-12-04 it was marked
+    # with alpha 253 and dropped by a position_tex shader at the top slot only; after a pack push in the middle of a
+    # session that shader stopped hiding it on Robb's client and a blue bar stood at the top of the screen. A clear
+    # texture cannot fail that way. No real bar is BLUE any more: HudTop and HudFocus turn BLUE into WHITE.)
+    a[..., 3] = 0
     Image.fromarray(a, 'RGBA').save(bar)
     print('carrier font: %d providers' % len(prov))
 

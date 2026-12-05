@@ -308,14 +308,10 @@ final class Scenes {
                 player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.5f, 0.75f);
             });
         }
-        // the words of the farewell are captions of the film, not chat lines (Robb, 2026-12-01: less chat)
-        f.cue(6, () -> caption(player, Txt.t(player, "§3Captain Wim§7: §fCast off! Next stop: Anker Harbour.",
-                "§3Kapitän Wim§7: §fLeinen los! Nächster Halt: Anker Harbour."), 20));
+        // one line, held: the three quick ones from Wim and Oda before it read as spam (Robb 2026-12-04: "kurz
+        // nachrichten von npcs ... wie spam und war voll schnell. das brauch es nicht")
         f.cue(12, () -> player.playSound(player.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.AMBIENT, 0.8f, 0.7f));
-        f.cue(30, () -> caption(player, Txt.t(player, "Nobody sails unprepared.", "Niemand segelt unvorbereitet."), 24));
-        f.cue(56, () -> caption(player, Txt.t(player, "§eOda§7: §fGo well, {player}. The bell will ring for you again.",
-                "§eOda§7: §fGeh gut, {player}. Die Glocke läutet wieder für dich."), 26));
-        f.cue(84, () -> caption(player, Txt.t(player, "§eYou are prepared, {player}.", "§eDu bist vorbereitet, {player}."), 50));
+        f.cue(40, () -> caption(player, Txt.t(player, "§eYou are prepared, {player}.", "§eDu bist vorbereitet, {player}."), 80));
         // the mist closes in
         for (int i = 0; i < 5; i++) {
             int alpha = 70 + i * 22;
@@ -373,7 +369,7 @@ final class Scenes {
         org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> isle.world().removePluginChunkTicket(cx, cz, plugin), 400L);
         // the pet would fly along with the player's body and stand in the picture: it waits outside the film
         pet(f.player, true);
-        f.cam = CineCam.start(plugin, f.player, pose(first.pos(), first.look()), 3);
+        f.cam = CineCam.start(plugin, f.player, pose(first.pos(), first.look()), CineCam.GLIDE);
         if (f.white) {
             f.cam.addWhite(4, 235);
         }
@@ -550,8 +546,8 @@ final class Scenes {
             }
             return;
         }
-        // one tick ahead: the lens glides to each frame over the next ticks, so it should aim where the film will be
-        f.cam.frame(poseAt(f, Math.min(f.ticks, elapsed + 1.0)));
+        // ahead by the glide: the lens trails its frames by that much, so it should aim where the film will be
+        f.cam.frame(poseAt(f, Math.min(f.ticks, elapsed + CineCam.LEAD)));
     }
 
     /**

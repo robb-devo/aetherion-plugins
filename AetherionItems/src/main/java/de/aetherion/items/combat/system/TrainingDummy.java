@@ -357,6 +357,10 @@ final class TrainingDummy {
                 face(golem, focus);
             }
             if (dummy.puppet != null) {
+                if (!golem.isInvisible()) {
+                    // something showed the golem again: only the straw dummy is seen
+                    golem.setInvisible(true);
+                }
                 dummy.puppet.follow(golem.getLocation());
                 dummy.puppet.tick(tick);
             }

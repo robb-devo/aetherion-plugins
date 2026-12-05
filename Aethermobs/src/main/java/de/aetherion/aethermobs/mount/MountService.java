@@ -90,6 +90,8 @@ public final class MountService implements Listener, Runnable {
         /** False while it waits in front of its rider (called, not mounted yet). */
         boolean ridden;
         int waiting;
+        /** Server tick of the climb. The click that puts the rider up also "uses" the horseshoes in their hand. */
+        int mountedTick;
 
         Active(MountType type, Horse horse, ItemDisplay anchor, PetBody body) {
             this.type = type;
@@ -100,7 +102,7 @@ public final class MountService implements Listener, Runnable {
     }
 
     /** How long a called mount waits for its rider before it trots off (ticks). */
-    private static final int WAIT_TICKS = 45 * 20;
+    private static final int WAIT_TICKS = 15 * 20;
     /** A waiting mount trots off when its rider walks further than this. */
     private static final double WAIT_LEASH = 24.0;
     private static final int APPEAR_TICKS = 14;
@@ -235,9 +237,7 @@ public final class MountService implements Listener, Runnable {
         }
         player.getPersistentDataContainer().set(ownedKey, PersistentDataType.STRING, ids.toString());
         Map<Integer, ItemStack> left = player.getInventory().addItem(saddle(type, player));
-        for (ItemStack rest : left.values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, left.values());
     }
 
     public boolean isRiding(Player player) {
@@ -385,6 +385,7 @@ public final class MountService implements Listener, Runnable {
         }
         a.horse.addPassenger(a.anchor);
         a.ridden = true;
+        a.mountedTick = Bukkit.getCurrentTick();
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_SADDLE, SoundCategory.PLAYERS, 0.8f, 1.0f);
         return true;
     }
@@ -633,6 +634,12 @@ public final class MountService implements Listener, Runnable {
         }
         boolean de = AetherServices.german(player);
         if (isRiding(player)) {
+            Active mine = active.get(player.getUniqueId());
+            if (mine != null && Bukkit.getCurrentTick() - mine.mountedTick < 10) {
+                // The same right-click that put the rider in the saddle (on the horse, horseshoes in the hand) also
+                // arrives here as a use of the horseshoes: that sent the mount away at once (Robb 2026-12-04).
+                return;
+            }
             leave(player.getUniqueId(), de ? "Dein Reittier läuft zurück in den Stall." : "Your mount trots back to the stable.");
             return;
         }

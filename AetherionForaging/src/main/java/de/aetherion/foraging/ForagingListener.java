@@ -2145,8 +2145,7 @@ public class ForagingListener implements Listener {
             if (at != null && at.getWorld() != null) {
                 at.getWorld().dropItemNaturally(at.clone().add(0.5, 0.2, 0.5), stack);
             } else {
-                player.getInventory().addItem(stack).values()
-                        .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
             }
         }
     }

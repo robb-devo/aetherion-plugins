@@ -427,7 +427,7 @@ public final class EndlessEncounter {
         if (state.doorOpen) {
             BarSync.title(state.bar, BarChrome.legacy(BarChrome.Family.DUNGEON, BarChrome.Icon.GATE_OPEN,
                     "§aGate open §8· §bFrostbound"));
-            BarSync.color(state.bar, BarColor.BLUE);
+            BarSync.color(state.bar, BarColor.WHITE);
         } else {
             BarSync.title(state.bar, BarChrome.legacy(BarChrome.Family.DUNGEON, BarChrome.Icon.GATE,
                     "§cClearance §8· §f" + pct + "% §8(§7need §f" + state.killsNeeded + " §7kills§8)"));

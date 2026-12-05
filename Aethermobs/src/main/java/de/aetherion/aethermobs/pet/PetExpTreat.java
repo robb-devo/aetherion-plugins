@@ -33,6 +33,8 @@ public final class PetExpTreat implements Listener {
      */
     public static final String ID_BISCUIT = "pet_biscuit";
     public static final long BISCUIT_XP = 120L;
+    /** The Pet Biscuit's custom model data on the cookie. */
+    public static final int BISCUIT_CMD = 3210;
 
     private static final NamespacedKey XP_KEY = new NamespacedKey("aethermobs", "pet_exp_amount");
 
@@ -94,6 +96,8 @@ public final class PetExpTreat implements Listener {
                     "§eRight-click to use"
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            // its own sprite on the cookie (AetherionItems/tools/gen_pet_biscuit.py, build_served_pack.py)
+            meta.setCustomModelData(BISCUIT_CMD);
             meta.getPersistentDataContainer().set(ItemKeys.item(), PersistentDataType.STRING, ID_BISCUIT);
             meta.getPersistentDataContainer().set(ItemKeys.rarity(), PersistentDataType.STRING, Rarity.UNCOMMON.name());
             meta.getPersistentDataContainer().set(XP_KEY, PersistentDataType.LONG, BISCUIT_XP);

@@ -109,8 +109,7 @@ final class BoosterGift implements Listener {
         try {
             de.aetherion.items.storage.BoosterDelivery.giveQuestReward(player, booster);
         } catch (LinkageError | RuntimeException ex) {
-            player.getInventory().addItem(booster).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(booster).values());
         }
     }
 

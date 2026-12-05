@@ -2793,7 +2793,7 @@ public class DevMenu {
             return 0;
         }
         HashMap<Integer, ItemStack> overflow = player.getInventory().addItem(item);
-        overflow.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, overflow.values());
         return overflow.size();
     }
 
@@ -3693,8 +3693,7 @@ public class DevMenu {
             return;
         }
         inventory.setItem(BOOSTER_WELL_SLOT, null);
-        player.getInventory().addItem(gear).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(gear).values());
     }
 
     private void applyLabBooster(Player player, Inventory inventory, String rawType, int times) {

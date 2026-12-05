@@ -397,8 +397,6 @@ final class LullFinds implements Listener {
     }
 
     private static void give(Player player, ItemStack item) {
-        for (ItemStack rest : player.getInventory().addItem(item).values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
     }
 }

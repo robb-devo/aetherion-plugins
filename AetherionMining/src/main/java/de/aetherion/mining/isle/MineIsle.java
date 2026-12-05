@@ -598,6 +598,60 @@ public final class MineIsle implements Listener, StatProvider {
         return events;
     }
 
+    /** Where a death at {@code died} brings this player back on the isle, or null when that was not on the isle. */
+    public Location respawnSpot(Player player, Location died) {
+        if (player == null || died == null || !MineWorld.onIsle(plugin, died)) {
+            return null;
+        }
+        Location stop = lift.respawnStop(player, died);
+        return stop != null ? stop : MineWorld.landing(plugin);
+    }
+
+    /** Where the cast member with this id ({@code mine_otto} ...) stands now, or null. */
+    public Location castSpot(String castId) {
+        if (castId == null || world() == null) {
+            return null;
+        }
+        if (castId.equalsIgnoreCase("maren")) {
+            return marenSpot();
+        }
+        if (castId.equalsIgnoreCase("haul_road")) {
+            // where the walk down begins (mine-guide.haul-road, from the generated isle's mark haul_road_top)
+            String raw = plugin.getConfig().getString("mine-guide.haul-road");
+            Location at = raw == null || raw.isBlank() ? null : MineWorld.point(plugin, raw);
+            return at != null && MineWorld.onIsle(plugin, at) ? at : null;
+        }
+        for (MineRole role : MineRole.values()) {
+            if (role.castId().equalsIgnoreCase(castId)) {
+                return cast.whereabouts(role);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Where Maren, the isle's guide, stands: a few steps behind the gate, where the landing's path meets the ring
+     * street ({@code mine-guide.maren}, "x y z yaw"). Only on the server that carries the isle: Old Wick must stand
+     * and there must be ground under her. Robb 2026-12-04: after Old Wick nobody said where to go ("marin ... kann
+     * hier evt doch wieder her, und iwo am anfang nice platziert werden").
+     */
+    private Location marenSpot() {
+        // no fallback argument: the key lives in the jar's defaults until a live config names it
+        String raw = plugin.getConfig().getString("mine-guide.maren");
+        if (raw == null || raw.isBlank() || !cast.isPlaced(MineRole.LAMPWARDEN)) {
+            return null;
+        }
+        Location at = MineWorld.point(plugin, raw);
+        if (at == null || !MineWorld.onIsle(plugin, at)) {
+            return null;
+        }
+        org.bukkit.block.Block feet = at.getBlock();
+        if (!feet.getRelative(0, -1, 0).getType().isSolid() || !feet.isPassable() || !feet.getRelative(0, 1, 0).isPassable()) {
+            return null;
+        }
+        return at;
+    }
+
     /** Otto's contracts this player could hand in now. */
     public int contractsReady(Player player) {
         return contracts().readyCount(player);

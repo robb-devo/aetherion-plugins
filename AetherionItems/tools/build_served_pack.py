@@ -30,8 +30,6 @@ COPY = (
     'assets/aetherion/textures/font/carrier',
     'assets/minecraft/shaders/core/rendertype_text.vsh',
     'assets/minecraft/shaders/core/rendertype_text.json',
-    'assets/minecraft/shaders/core/position_tex.vsh',
-    'assets/minecraft/shaders/core/position_tex.fsh',
     'assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png',
     'assets/aetherion/textures/item/gui',
     'assets/aetherion/models/item/gui',
@@ -105,6 +103,9 @@ COPY = (
     # The Pocket Press charm (gen_charm_press.py); press_charm() hangs it on the piston at CMD 3203.
     'assets/minecraft/textures/item/charm_press.png',
     'assets/minecraft/models/item/charm_press.json',
+    # The Pet Biscuit (gen_pet_biscuit.py); item_override() hangs it on the cookie at CMD 3210.
+    'assets/minecraft/textures/item/pet_biscuit.png',
+    'assets/minecraft/models/item/pet_biscuit.json',
 )
 # Every menu page of gen_gui_chrome.THEMES: copied, and registered in minecraft:default by add_page_glyphs.
 PAGE_TEXTURES = tuple(
@@ -120,6 +121,12 @@ REFERENCES = (
 DROP = (
     'assets/aetherion/font/panel.json',
     'assets/aetherion/textures/font/panel',
+    # The carrier's bar is hidden by a clear BLUE background alone since 2026-12-04; the shader that dropped it
+    # at the top slot is gone (it stopped working after a pack push in the middle of a session).
+    'assets/minecraft/shaders/core/position_tex.vsh',
+    'assets/minecraft/shaders/core/position_tex.fsh',
+    'v1_21_1/assets/minecraft/shaders/core/position_tex.vsh',
+    'v1_21_1/assets/minecraft/shaders/core/position_tex.fsh',
     # Old CIT rules from the first pack: clients with CIT Resewn / OptiFine (Robb's modpack) matched the name
     # "... Catch Sphere" and drew the old flat sprite over the whole-sphere model (snowball CMD 3601..3605) in the
     # hand and the bag. The models decide alone now (2026-11-29).
@@ -150,6 +157,8 @@ def main(live, out, vanilla):
                 shutil.copyfile(src, dst)
         sphere_in_hand(work)
         press_charm(work, vanilla)
+        # the Pet Biscuit (PetExpTreat#biscuit: cookie, CMD 3210)
+        item_override(work, vanilla, 'cookie', BISCUIT_CMD, 'minecraft:item/pet_biscuit', flat=True)
         charms_in_hand(work)
         add_font_references(work)
         add_page_glyphs(work)
@@ -207,16 +216,30 @@ CHARM_THIRD = {'rotation': [0, 0, 0], 'translation': [0, 2.2, 0.8], 'scale': [0.
 PRESS_CMD = 3203
 
 
+BISCUIT_CMD = 3210
+
+
 def press_charm(work, vanilla):
     """The Pocket Press (AccessoryItems#pressCharm: piston, CMD 3203) shows its own medallion."""
-    path = os.path.join(work, 'assets', 'minecraft', 'models', 'item', 'piston.json')
+    item_override(work, vanilla, 'piston', PRESS_CMD, 'minecraft:item/charm_press')
+
+
+def item_override(work, vanilla, base, cmd, target, flat=False):
+    """Hangs the model `target` on the vanilla item `base` at one custom_model_data, keeping what is there."""
+    path = os.path.join(work, 'assets', 'minecraft', 'models', 'item', base + '.json')
     if os.path.exists(path):
         with open(path, encoding='utf-8-sig') as f:
             model = json.load(f)
     else:
-        model = merge_gui_overrides.vanilla_model(vanilla, 'piston')
-    kept = [o for o in model.get('overrides', []) if o.get('predicate', {}).get('custom_model_data') != PRESS_CMD]
-    kept.append({'predicate': {'custom_model_data': PRESS_CMD}, 'model': 'minecraft:item/charm_press'})
+        try:
+            model = merge_gui_overrides.vanilla_model(vanilla, base)
+        except (SystemExit, KeyError):
+            if not flat:
+                raise
+            # a flat item not in the vanilla source at hand: every one of them is this model
+            model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:item/' + base}}
+    kept = [o for o in model.get('overrides', []) if o.get('predicate', {}).get('custom_model_data') != cmd]
+    kept.append({'predicate': {'custom_model_data': cmd}, 'model': target})
     kept.sort(key=lambda o: o.get('predicate', {}).get('custom_model_data', 0))
     model['overrides'] = kept
     os.makedirs(os.path.dirname(path), exist_ok=True)

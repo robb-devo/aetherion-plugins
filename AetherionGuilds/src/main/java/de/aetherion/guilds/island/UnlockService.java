@@ -531,8 +531,7 @@ public final class UnlockService {
                 .append(buttonComponent("§a[Build]", "/island build", "§7Opens Build")));
         org.bukkit.inventory.ItemStack quarry = starterQuarry == null ? null : starterQuarry.get();
         if (quarry != null) {
-            player.getInventory().addItem(quarry).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(quarry).values());
         }
         player.sendMessage("  §f2. §7Place the " + (quarry != null ? "§6Cobble Quarry §7(in your bag) " : "quarry ")
                 + "near it. Belt: right-click its §6orange chute§7, then the hut. It snaps in.");

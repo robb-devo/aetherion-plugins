@@ -159,7 +159,7 @@ public final class IslandBar implements Listener {
         } else if ((warn = warningOrGoal(host)) != null) {
             text = warn[0];
             progress = Float.parseFloat(warn[1]);
-            color = warn[2].equals("red") ? BossBar.Color.RED : BossBar.Color.BLUE;
+            color = warn[2].equals("red") ? BossBar.Color.RED : BossBar.Color.WHITE;
             icon = warn[2].equals("red") ? BarChrome.Icon.WARN : BarChrome.Icon.ARROW;
             tier = HudTop.Tier.PROGRESS;
             weight = warn[2].equals("red") ? 13 : 12;
@@ -192,7 +192,7 @@ public final class IslandBar implements Listener {
             }
             text = line.toString();
             progress = cap <= 0 ? 1f : Math.max(0f, Math.min(1f, (float) used / cap));
-            color = project != null ? BossBar.Color.PURPLE : host.isGuild() ? BossBar.Color.BLUE : BossBar.Color.GREEN;
+            color = project != null ? BossBar.Color.PURPLE : host.isGuild() ? BossBar.Color.YELLOW : BossBar.Color.GREEN;
             icon = host.isGuild() ? BarChrome.Icon.FLAG : BarChrome.Icon.HOUSE;
         }
         // Island frame: one leaf rail, octagon badge; the badge icon replaces the old leading symbol.

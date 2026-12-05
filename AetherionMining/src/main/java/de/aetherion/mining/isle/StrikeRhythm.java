@@ -95,9 +95,8 @@ public final class StrikeRhythm {
         int noteStep;
         int direction = 1;
         Tier tier = Tier.NONE;
-        /** The meter is up (a small card at the top since 2026-12-04). */
+        /** The meter is up under the crosshair. */
         boolean shown;
-        org.bukkit.boss.BossBar card;
         int hideAt;
         double best;
         IsleOre seamOre;
@@ -267,24 +266,9 @@ public final class StrikeRhythm {
 
     void clear(UUID id) {
         State state = states.remove(id);
-        if (state != null) {
-            takeDown(state);
+        if (state != null && state.shown) {
+            HudFocus.clear(id, FOCUS);
         }
-    }
-
-    private static void takeDown(State state) {
-        org.bukkit.boss.BossBar card = state.card;
-        state.card = null;
-        state.shown = false;
-        if (card == null) {
-            return;
-        }
-        try {
-            de.aetherion.core.api.HudTop.hideAll(card);
-        } catch (LinkageError | RuntimeException older) {
-            // nothing more to take down
-        }
-        card.removeAll();
     }
 
     // ------------------------------------------------------------------ seam chain
@@ -413,41 +397,38 @@ public final class StrikeRhythm {
     }
 
     /*
-     * 2026-12-04 (Robb: "der strike rythm, is evt etwas ZU groß in der mitte. außerdem, was is da rechts mit seam
-     * 1/8 gemeint? wirkt etwas viel"): the meter left the crosshair for a small card at the top (the gather chrome),
-     * and the chain says what it counts: the same ore in a row.
+     * 2026-12-04, twice. First (Robb: "der strike rythm, is evt etwas ZU groß in der mitte. außerdem, was is da
+     * rechts mit seam 1/8 gemeint? wirkt etwas viel") the meter went to a card at the top, which left the swing
+     * without any feedback where the eyes are (Robb the same night: "ich sagte deutlich, mach es kleiner. nich
+     * lösch es"). So it is back under the crosshair, slim: a thin short strip and one short line (HudFocus.slim).
+     * The chain ("Copper in a row 3/8") only joins the line once it is at least half way.
      */
     private void paint(Player player, State state) {
         MineLesson lesson = isle.lesson();
         if (lesson != null && lesson.barShown(player.getUniqueId())) {
             // The lesson bar already mirrors the meter: no second one while the lesson runs.
             if (state.shown) {
-                takeDown(state);
+                HudFocus.clear(player, FOCUS);
+                state.shown = false;
             }
             return;
         }
         boolean german = de.aetherion.core.api.AetherServices.german(player);
         float progress = (float) Math.max(0.0d, Math.min(1.0d, state.stacks / MAX));
-        String seam = state.seamOre != null && state.seam > 0
-                ? " §8· " + state.seamOre.color() + state.seamOre.display() + (german ? " am Stück " : " in a row ")
-                + state.seam + "/" + seamLength(player)
+        int length = seamLength(player);
+        String seam = state.seamOre != null && state.seam > 0 && state.seam * 2 >= length
+                ? " §8· " + state.seamOre.color() + state.seamOre.display() + " " + state.seam + "/" + length
                 : "";
         String text = state.tier == Tier.NONE
-                ? "§7⚒ " + (german ? "Schlagrhythmus" : "Strike Rhythm") + " §f" + (int) state.stacks + seam
-                : state.tier.chat + "⚒ " + state.tier.label + " §8· §7+" + (int) state.tier.fortune + " Fortune" + seam;
-        org.bukkit.boss.BossBar card = state.card;
-        if (card == null) {
-            card = Bukkit.createBossBar("", org.bukkit.boss.BarColor.WHITE, org.bukkit.boss.BarStyle.SOLID);
-            state.card = card;
-        }
-        card.setTitle(de.aetherion.core.api.BarChrome.legacy(de.aetherion.core.api.BarChrome.Family.GATHER,
-                BarChrome.Icon.PICK, text));
-        card.setProgress(progress);
+                ? "§7⚒ " + (german ? "Rhythmus" : "Rhythm") + " §f" + (int) state.stacks + seam
+                : state.tier.chat + "⚒ " + state.tier.label + " §7+" + (int) state.tier.fortune + " Fortune" + seam;
         try {
-            de.aetherion.core.api.HudTop.show(player, card, de.aetherion.core.api.HudTop.Tier.STATUS);
-        } catch (LinkageError | RuntimeException older) {
-            card.addPlayer(player);
+            HudFocus.slim(FOCUS);
+        } catch (LinkageError older) {
+            // an older Core draws the full element
         }
+        HudFocus.show(player, HudFocus.Focus.bar(FOCUS, BarChrome.Icon.PICK, text, progress,
+                HudFocus.Tint.of(state.tier.color)), METER_TICKS);
         state.shown = true;
     }
 }

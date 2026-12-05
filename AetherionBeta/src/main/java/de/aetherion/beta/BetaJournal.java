@@ -155,8 +155,7 @@ public final class BetaJournal {
         String what = "§6+" + String.format(Locale.US, "%,d", amount) + " coins";
         if (reward == Reward.FULL_CLEAR) {
             ItemStack seal = seal(plugin, lang);
-            player.getInventory().addItem(seal).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(seal).values());
             what += " §8· §d" + Texts.t(lang, "Courier's Seal", "Kurier-Siegel");
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f);
         } else {

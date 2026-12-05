@@ -244,6 +244,48 @@ def calls():
     return [(name.replace('journal_cover_', 'journal_call_'), call(im)) for name, im, _animated in covers()]
 
 
+FULL_EMBER = (0xff, 0x7a, 0x2e)
+FULL_HOT = (0xff, 0xd0, 0x6a)
+
+
+def full(cover):
+    """An 8-frame strip for a full bag: `cover` with a breathing ember glow and a frame round the whole slot.
+
+    Robb 2026-12-04: "wenn storage voll is, journal farblich markieren ... können wir evt auch den slot, auf dem
+    es is, via TP etwas visuell hervorheben". The frame sits on the outer two pixels of the 32x32 picture, which is
+    the rim of the hotbar slot: corners bright, sides breathing, so the slot itself reads as lit.
+    """
+    base = cover.crop((0, 0, SIZE, SIZE))
+    ring = _ring(base, 2)
+    strip = Image.new('RGBA', (SIZE, SIZE * CALL_FRAMES), (0, 0, 0, 0))
+    for f in range(CALL_FRAMES):
+        k = 0.5 + 0.5 * math.sin(2 * math.pi * f / CALL_FRAMES)
+        frame = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+        px = frame.load()
+        for y in range(SIZE):
+            for x in range(SIZE):
+                d = min(x, y, SIZE - 1 - x, SIZE - 1 - y)
+                if d > 1:
+                    continue
+                corner = min(x, SIZE - 1 - x) < 7 and min(y, SIZE - 1 - y) < 7
+                if d == 0:
+                    px[x, y] = (FULL_HOT if corner else FULL_EMBER) + (int(255 if corner else 120 + 135 * k),)
+                else:
+                    px[x, y] = FULL_EMBER + (int(150 if corner else 30 + 90 * k),)
+        for (x, y), d in ring.items():
+            if min(x, y, SIZE - 1 - x, SIZE - 1 - y) > 1:
+                alpha = (150 + 105 * k) if d == 1 else (40 + 120 * k)
+                px[x, y] = FULL_EMBER + (int(alpha),)
+        frame.alpha_composite(base)
+        strip.alpha_composite(frame, (0, SIZE * f))
+    return strip
+
+
+def fulls():
+    """(name, strip) per stage, in the order of covers()."""
+    return [(name.replace('journal_cover_', 'journal_full_'), full(im)) for name, im, _animated in covers()]
+
+
 def preview(path, scale=8):
     items = covers()
     im = Image.new('RGBA', (len(items) * (SIZE + 8) * scale, (SIZE + 8) * scale), (0xe3, 0xd1, 0xa4, 255))

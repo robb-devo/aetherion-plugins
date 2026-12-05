@@ -182,6 +182,8 @@ public final class AetherionCore extends JavaPlugin {
             worldDecor.start();
         }
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileVials(), this);
+        // a death on a skill isle brings one back to that isle, not to the capital
+        Bukkit.getPluginManager().registerEvents(new de.aetherion.core.world.RespawnWhere(), this);
         // no villagers anywhere on the network: every NPC is a FancyNpcs person (Robb 2026-12-02)
         de.aetherion.core.npc.NoVillagers.install(this);
         getLogger().info("Shared keys and hit flags ready. Game plugins keep the loop.");

@@ -411,7 +411,7 @@ final class LullForge implements Listener {
             pay(player, HEAD[1]);
             ItemStack drill = lv.items().newDrill(german);
             Map<Integer, ItemStack> left = player.getInventory().addItem(drill);
-            left.values().forEach(rest -> player.getWorld().dropItem(player.getLocation(), rest));
+            de.aetherion.core.api.Stash.overflow(player, left.values());
             forged(player, german ? "§bDein Lullbohrer ist fertig." : "§bYour Lull Drill is ready.");
             lv.cast().gormBark(player, german ? "Da. Halt ihn fest, er zieht nach links." : "There. Hold it tight, it pulls to the left.");
             redraw(player, event.getInventory());
@@ -471,7 +471,7 @@ final class LullForge implements Listener {
         LullItems.Module fitted = LullItems.Module.byId(current);
         if (fitted != null) {
             Map<Integer, ItemStack> left = player.getInventory().addItem(lv.items().module(fitted, german));
-            left.values().forEach(rest -> player.getWorld().dropItem(player.getLocation(), rest));
+            de.aetherion.core.api.Stash.overflow(player, left.values());
             return slot == 1
                     ? new LullItems.Drill(d.head(), d.motor(), d.tank(), "", d.mod2(), 0)
                     : new LullItems.Drill(d.head(), d.motor(), d.tank(), d.mod1(), "", 0);

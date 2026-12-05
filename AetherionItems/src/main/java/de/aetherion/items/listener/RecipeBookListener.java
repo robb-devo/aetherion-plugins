@@ -212,6 +212,9 @@ public class RecipeBookListener implements Listener {
         }
 
         RecipeDefinition recipe = recipes.get(recipeIndex);
+        if (recipe == null) {
+            return; // an empty place that fills a page
+        }
 
         if (!recipe.isUnlocked(player)) {
             player.sendMessage("§cThis recipe is still locked.");
@@ -361,8 +364,7 @@ public class RecipeBookListener implements Listener {
             return null;
         }
         ItemStack shown = result.clone();
-        player.getInventory().addItem(result).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(result).values());
 
         AetherionItems plugin = AetherionItems.getInstance();
         if (plugin != null && plugin.recipeUnlocks() != null) {

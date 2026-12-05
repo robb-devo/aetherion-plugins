@@ -188,9 +188,7 @@ public final class MillstoneRitual {
 
     private static void give(Player player, ItemStack item) {
         Map<Integer, ItemStack> leftover = player.getInventory().addItem(item.clone());
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 
     private static void rootSay(Player player, String line) {

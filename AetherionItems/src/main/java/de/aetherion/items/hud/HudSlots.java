@@ -46,6 +46,8 @@ final class HudSlots {
     private static final int WELL_X = 12;
     private static final int WELL_W = 107;
     private static final int LABEL_W = 230;
+    /** Width of a slim focus strip (HudFocus.slim): half the full element's well. */
+    private static final int SLIM_W = 54;
 
     private HudSlots() {
     }
@@ -417,6 +419,10 @@ final class HudSlots {
         if (focus == null) {
             return;
         }
+        if (slimFocus(focus)) {
+            slim(pen, focus);
+            return;
+        }
         int x0 = -HudPen.FOCUS_W / 2;
         int y = FOCUS_Y;
         int tint = tint(focus.tint());
@@ -455,6 +461,44 @@ final class HudSlots {
             below += 3;
         }
         label(pen, focus.label(), below + 2);
+    }
+
+    private static boolean slimFocus(HudFocus.Focus focus) {
+        try {
+            return HudFocus.slim(focus);
+        } catch (LinkageError older) {
+            return false;
+        }
+    }
+
+    /** A slim element: a thin strip {@link #SLIM_W} wide under the crosshair and one short line, nothing else. */
+    private static void slim(HudPen pen, HudFocus.Focus focus) {
+        int x0 = -SLIM_W / 2;
+        int y = FOCUS_Y + 4;
+        pen.at(x0).fill(HudPen.Fill.XP, SLIM_W, PanelPalette.focus(y, PanelPalette.STRIP_TRACK));
+        if (focus.fill() > 0f) {
+            int px = Math.max(1, (int) Math.round(focus.fill() * SLIM_W));
+            pen.at(x0).fill(HudPen.Fill.XP, px, PanelPalette.focus(y, tint(focus.tint())));
+        }
+        String text = focus.label();
+        if (text == null || text.isBlank()) {
+            return;
+        }
+        List<List<HudText.Run>> lines = HudText.balanced(HudText.legacy(text, PanelPalette.WHITE), LABEL_W, 1);
+        if (lines.isEmpty()) {
+            return;
+        }
+        List<HudText.Run> line = lines.get(0);
+        int x = -HudText.width(line) / 2;
+        int row = y + 4 + HudPen.TEXT_RISE;
+        pen.at(x + 1);
+        for (HudText.Run run : line) {
+            pen.text(run.text(), PanelPalette.focus(row + 1, PanelPalette.NOTCH), run.bold());
+        }
+        pen.at(x);
+        for (HudText.Run run : line) {
+            pen.text(run.text(), PanelPalette.focus(row, run.tint()), run.bold());
+        }
     }
 
     private static void track(HudPen pen, HudFocus.Focus focus, int wx, int fillRow, int y) {

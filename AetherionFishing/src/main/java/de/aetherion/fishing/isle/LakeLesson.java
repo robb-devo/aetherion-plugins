@@ -446,7 +446,7 @@ public final class LakeLesson {
         String head = t(player, "§bIsle lesson §8· ", "§bInsel-Lektion §8· ");
         String text;
         float progress;
-        BossBar.Color color = BossBar.Color.BLUE;
+        BossBar.Color color = BossBar.Color.GREEN;
         switch (profile.lesson) {
             case MEET, RETURN -> {
                 Location at = teacher();

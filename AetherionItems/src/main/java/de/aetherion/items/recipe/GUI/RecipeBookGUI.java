@@ -252,7 +252,7 @@ public class RecipeBookGUI {
         int hidden = hiddenLockedCount(player, category);
         int knownHere = 0;
         for (RecipeDefinition recipe : recipes) {
-            if (recipe.isUnlocked(player)) {
+            if (recipe != null && recipe.isUnlocked(player)) {
                 knownHere++;
             }
         }
@@ -291,7 +291,8 @@ public class RecipeBookGUI {
         headerLore.add("§eClick §7to return to categories.");
         if (totalPages > 1) {
             headerLore.add("");
-            headerLore.add("§7Page §f" + currentPage + "§7/§f" + totalPages);
+            headerLore.add("§7Page §f" + currentPage + "§7/§f" + totalPages
+                    + (category == RecipeCategory.AETHER_MOBS ? (currentPage == 1 ? " §8· Catch Spheres" : " §8· Pet food") : ""));
         }
         inventory.setItem(
                 RecipeBookLayout.HEADER_SLOT,
@@ -314,6 +315,9 @@ public class RecipeBookGUI {
 
         for (int i = startIndex; i < endIndex; i++) {
             RecipeDefinition recipe = recipes.get(i);
+            if (recipe == null) {
+                continue; // an empty place that fills a page (petPages)
+            }
             inventory.setItem(
                     RecipeBookLayout.RECIPE_SLOTS[i - startIndex],
                     ring(createRecipeItem(recipe, recipe.isUnlocked(player)), wanted(focus, recipe, player))
@@ -673,6 +677,32 @@ public class RecipeBookGUI {
         }
         List<RecipeDefinition> out = new ArrayList<>(known);
         out.addAll(locked.subList(0, Math.min(LOCKED_PREVIEW, locked.size())));
+        return category == RecipeCategory.AETHER_MOBS ? petPages(out) : out;
+    }
+
+    /**
+     * AetherMobs has two pages: the Catch Spheres, then what pets eat. The Pet Biscuit is the first thing a new
+     * player bakes for a pet, and finding it means turning the page once, with the page button wearing the call
+     * ring (Robb 2026-12-04: "das man die seite umblättern muss dafür ... dann lernt man, das es nich nur 1 seite
+     * gibt, so ganz sneaky und intuitiv"). The first page is filled up with empty places (null), so list positions
+     * still are page positions.
+     */
+    private static List<RecipeDefinition> petPages(List<RecipeDefinition> recipes) {
+        List<RecipeDefinition> spheres = new ArrayList<>();
+        List<RecipeDefinition> food = new ArrayList<>();
+        for (RecipeDefinition recipe : recipes) {
+            String id = recipe.getId() == null ? "" : recipe.getId().toLowerCase(Locale.ROOT);
+            (id.startsWith("catch_sphere") ? spheres : food).add(recipe);
+        }
+        if (spheres.isEmpty() || food.isEmpty()) {
+            return recipes;
+        }
+        int pageSize = RecipeBookLayout.RECIPE_SLOTS.length;
+        List<RecipeDefinition> out = new ArrayList<>(spheres);
+        while (out.size() % pageSize != 0) {
+            out.add(null);
+        }
+        out.addAll(food);
         return out;
     }
 
