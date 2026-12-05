@@ -1,0 +1,7 @@
+# plugins/AetherionQuests/forge-site.yml: where the forge's anvil stands (Items finds the anvil near it)
+site:
+  world: world
+  x: 110.5
+  y: 90.0
+  z: 605.5
+  yaw: 0.0

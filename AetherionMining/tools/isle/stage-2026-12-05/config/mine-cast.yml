@@ -1,0 +1,6 @@
+# plugins/AetherionMining/mine-cast.yml: nobody placed by hand, so every role stands on its preset of the
+# new isle on the next start. The two moves of the old isle (Brann up to the anvil, Wick to the landing)
+# count as done: the presets already are those places.
+seeded: false
+forge-up: true
+wick-landing: true
