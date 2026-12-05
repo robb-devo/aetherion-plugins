@@ -11,6 +11,19 @@ const MODELS = new Set(["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-
 const DEFAULT_CWD = "C:\\Users\\Robbi\\IdeaProjects";
 const BUDGETS = new Set([2, 5, 10, 25, 50]);
 
+// The win32 binary sits either at the top level or nested under claude-agent-sdk/node_modules,
+// depending on how npm laid it out. Inside the asar it cannot be launched, so use the unpacked copy.
+function findClaudeExe() {
+  if (!app.isPackaged) return null;
+  const pkg = "claude-agent-sdk-win32-x64";
+  const base = path.join(process.resourcesPath, "app.asar.unpacked", "node_modules", "@anthropic-ai");
+  const candidates = [
+    path.join(base, pkg, "claude.exe"),
+    path.join(base, "claude-agent-sdk", "node_modules", "@anthropic-ai", pkg, "claude.exe"),
+  ];
+  return candidates.find((c) => fs.existsSync(c)) || null;
+}
+
 // Commands that change the live server or destroy things: the page asks Robb first. Everything else just runs.
 const RISKY = [
   /\brm\s+(-[a-z]*[rf]|--recursive|--force)/i,
@@ -86,10 +99,8 @@ function register(panelOrigin) {
             return allowed ? { behavior: "allow", updatedInput: input } : { behavior: "deny", message: "Robb hat das abgelehnt." };
           },
         };
-        if (app.isPackaged) {
-          const unpacked = path.join(process.resourcesPath, "app.asar.unpacked", "node_modules", "@anthropic-ai", "claude-agent-sdk-win32-x64", "claude.exe");
-          if (fs.existsSync(unpacked)) options.pathToClaudeCodeExecutable = unpacked;
-        }
+        const exe = findClaudeExe();
+        if (exe) options.pathToClaudeCodeExecutable = exe;
         let sessionId = req.sessionId || null;
         for await (const m of query({ prompt: req.prompt, options })) {
           if (m.session_id) sessionId = m.session_id;
