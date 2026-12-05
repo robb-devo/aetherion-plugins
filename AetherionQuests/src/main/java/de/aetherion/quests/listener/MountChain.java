@@ -295,9 +295,14 @@ public final class MountChain {
     public record ThreadHint(String target, String label, String questLine, String place) {
     }
 
+    /** Temper has spoken, or his horseshoes are forged: past Miss Ledger's welcome either way. */
+    static boolean startedHorse(Player player) {
+        return flag(player, TEMPER_HELLO) || flag(player, SHOES);
+    }
+
     /** Soft-arrow target ids this chain sets (the hint refresh only replaces its own arrows, never a side trail). */
     public static boolean ownsHint(String target) {
-        return target != null && (target.equals("booster_tutor") || target.equals("foreman")
+        return target != null && (target.equals("booster_tutor") || target.equals("foreman") || target.equals("ledger")
                 || target.equals(QuestHint.SPOT_PREFIX + MineWay.ORE) || target.equals(QuestHint.SPOT_PREFIX + "recipe_book"));
     }
 
@@ -311,6 +316,13 @@ public final class MountChain {
     public static ThreadHint horseHint(Player player, QuestManager quests) {
         if (player == null || quests == null || flag(player, MOUNT) || !QuestStoryGate.tutorialDone(player, quests)) {
             return null;
+        }
+        if (FirstSteps.step(player) == FirstSteps.Step.MEET) {
+            // the thread starts at Miss Ledger (Robb 2026-12-05): she welcomes you and names Temper
+            return new ThreadHint("ledger",
+                    LangPack.ui(player, "hint_label.ledger_meet", "Talk to Miss Ledger · right ahead"),
+                    LangPack.ui(player, "thread.horse_ledger", "Talk to Miss Ledger in the capital"),
+                    LangPack.ui(player, "thread.place_ledger", "Miss Ledger · the capital"));
         }
         if (flag(player, SHOES)) {
             return new ThreadHint("booster_tutor", LangPack.ui(player, "hint_label.temper_horse", "Temper · a horse"),

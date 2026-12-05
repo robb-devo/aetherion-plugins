@@ -69,6 +69,14 @@ public interface TalkAccess {
     void bark(String speakerId, String line, Collection<? extends Player> viewers, int ticks);
 
     /**
+     * Something the player can act on is happening at this guest NPC right now (a cart is stuck, a rope needs a
+     * hand): a gold "!" pops over the head for a few seconds, with a soft two-note call from where the NPC stands.
+     * Not for chatter. Nothing happens on an older Quests.
+     */
+    default void notice(String speakerId, Collection<? extends Player> viewers) {
+    }
+
+    /**
      * Ground arrows that walk this player to {@code target} for up to {@code seconds} (they end on arrival). Wins
      * over the quest hint's own arrows while it runs. False when nothing can lead (an older Quests, arrows off).
      */

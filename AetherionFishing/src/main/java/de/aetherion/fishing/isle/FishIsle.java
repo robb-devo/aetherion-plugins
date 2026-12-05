@@ -258,6 +258,12 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         return log;
     }
 
+    /** Player wipe (also with the player offline): the isle forgets them. */
+    public void wipe(java.util.UUID id) {
+        profiles().reset(id);
+        line().forget(id);
+    }
+
     TheLine line() {
         return line;
     }

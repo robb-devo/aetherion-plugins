@@ -118,6 +118,11 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
             ScreenArt.film(pen, -1, gone);
             moving = true;
         }
+        HudStage.Caption caption = HudStage.caption(player);
+        if (caption != null && ScreenArt.caption(pen, caption.speaker(), caption.text(),
+                (int) (tick - caption.since()), caption.ticks())) {
+            moving = true;
+        }
         carrier.show(player, pen.build());
         if (moving && gliding.add(player.getUniqueId())) {
             // a note glides in or out: the HUD's own round is every second tick, this one fills the tick between.
@@ -152,7 +157,19 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         }
         HudPen pen = new HudPen();
         ScreenArt.film(pen, film, -1);
+        // a film's lines: the caption over the lower shade (the HUD's own round redraws it while it writes itself)
+        HudStage.Caption caption = HudStage.caption(player);
+        boolean moving = caption != null && ScreenArt.caption(pen, caption.speaker(), caption.text(),
+                org.bukkit.Bukkit.getCurrentTick() - caption.since(), caption.ticks());
         carrier.show(player, pen.build());
+        if (moving && gliding.add(player.getUniqueId())) {
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                gliding.remove(player.getUniqueId());
+                if (player.isOnline() && plugin.getHealthListener() != null) {
+                    plugin.getHealthListener().hud().repaint(player);
+                }
+            }, 1L);
+        }
     }
 
     /**

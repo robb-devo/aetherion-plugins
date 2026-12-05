@@ -428,7 +428,8 @@ public final class QuestHint {
             case "ledger" -> stillNeeds(questManager, player, "lesson_manager")
                     || (de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)
                     && !de.aetherion.quests.util.QuestStoryGate.graduated(player, questManager))
-                    || de.aetherion.quests.listener.FirstSteps.step(player) == de.aetherion.quests.listener.FirstSteps.Step.LEDGER;
+                    || de.aetherion.quests.listener.FirstSteps.step(player) == de.aetherion.quests.listener.FirstSteps.Step.LEDGER
+                    || de.aetherion.quests.listener.FirstSteps.step(player) == de.aetherion.quests.listener.FirstSteps.Step.MEET;
             // The Farmer keeps the stable: his arrow holds while the horseshoes wait to become the first horse.
             case "farmer" -> de.aetherion.quests.listener.MountChain.stableNext(player);
             // Cinder: her arrow holds until she has tied the first Grappling Hook.

@@ -82,6 +82,16 @@ public final class AetherionCore extends JavaPlugin {
             betaWipe = new BetaWipe(this);
         }
         getLogger().info("Wipe paths: " + betaWipe.layout().describe());
+        // FancyNpcs' "You're currently on cooldown" chat line stays off (once every plugin is up)
+        getServer().getScheduler().runTask(this, () -> {
+            if (de.aetherion.core.npc.FancyNpcFacade.isAvailable()
+                    && !de.aetherion.core.npc.FancyNpcFacade.quietCooldownMessage()) {
+                getLogger().info("FancyNpcs: no switch for the interaction cooldown message found in this version;"
+                        + " set disable_interaction_cooldown_message: true in its config.yml.");
+            }
+        });
+        // first listener of all: a wiped player is forgotten here before the character host lays anything out
+        getServer().getPluginManager().registerEvents(new de.aetherion.core.wipe.PlayerWipes(this), this);
         networkWipeWatch = new NetworkWipeWatch(this, betaWipe);
         WipeCommand wipeCommand = new WipeCommand(this, betaWipe, networkWipeWatch);
         PluginCommand wipe = getCommand("wipe");
@@ -173,8 +183,15 @@ public final class AetherionCore extends JavaPlugin {
                 if (getConfig().getBoolean("hud.quiet-recipe-toasts", true)) {
                     de.aetherion.core.api.RecipeToasts.install(this);
                 }
+                // no chat lines through a film: they wait until it is over (Robb 2026-12-05)
+                if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
+                    de.aetherion.core.api.FilmQuiet.install(this);
+                }
             }
         });
+        if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
+            Bukkit.getPluginManager().registerEvents(new de.aetherion.core.api.FilmQuietChat(), this);
+        }
         Bukkit.getPluginManager().registerEvents(new ShutdownCountdown(this), this);
         // model props a world brings along in its decor.json (Morningbell's lamps and stalls); none, no cost
         if (getConfig().getBoolean("decor.enabled", true)) {

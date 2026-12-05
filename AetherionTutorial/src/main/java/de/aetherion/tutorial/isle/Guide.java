@@ -271,12 +271,9 @@ final class Guide {
         Txt.actionBar(player, "§e✦ §f" + title);
     }
 
-    /** The place card: the island's name, big, once. */
+    /** The place card: the island's name, once, as the place banner (the old big title without the pack's HUD). */
     static void place(Player player, String title, String subtitle) {
-        player.showTitle(Title.title(
-                Component.text(title, NamedTextColor.GOLD, TextDecoration.BOLD),
-                Txt.legacy(subtitle),
-                Title.Times.times(Duration.ofMillis(900), Duration.ofMillis(3200), Duration.ofMillis(900))));
+        de.aetherion.core.api.HudStage.place(player, title, subtitle);
     }
 
     private static String strip(String legacy) {

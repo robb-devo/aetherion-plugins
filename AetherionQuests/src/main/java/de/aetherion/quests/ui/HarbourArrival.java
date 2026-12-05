@@ -135,11 +135,7 @@ public final class HarbourArrival {
     private static void placeCard(Player player) {
         String title = LangPack.ui(player, "arrival_title", "ANKER HARBOUR");
         String subtitle = LangPack.ui(player, "arrival_subtitle", "§7Aetherion · §fmind the planks, rookie");
-        player.showTitle(Title.title(
-                Component.text(title, NamedTextColor.GOLD, TextDecoration.BOLD),
-                LegacyComponentSerializer.legacySection().deserialize(subtitle),
-                Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(1500), Duration.ofMillis(300))
-        ));
+        de.aetherion.core.api.HudStage.place(player, title, subtitle);
         Location at = player.getLocation();
         // Foghorn out on the water, then the pier settling around you.
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, SoundCategory.AMBIENT, 0.45f, 0.53f);

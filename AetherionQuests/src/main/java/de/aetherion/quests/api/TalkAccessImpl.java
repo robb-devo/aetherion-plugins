@@ -161,6 +161,14 @@ public final class TalkAccessImpl implements TalkAccess {
     }
 
     @Override
+    public void notice(String speakerId, Collection<? extends Player> viewers) {
+        TalkUx ux = TalkUx.get();
+        if (ux != null && speakerId != null) {
+            ux.notice(speakerId, viewers);
+        }
+    }
+
+    @Override
     public boolean guideTo(Player player, org.bukkit.Location target, String what, int seconds) {
         return de.aetherion.quests.ui.HintTrail.pin(player, target, what, seconds);
     }

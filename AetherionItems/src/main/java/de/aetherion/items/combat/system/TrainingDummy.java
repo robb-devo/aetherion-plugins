@@ -65,6 +65,8 @@ final class TrainingDummy {
     private static final Color SLAM_COLOR = Color.fromRGB(0xFF5A4A);
     /** The slam marker turns white this many ticks before it lands: "roll now". */
     private static final int SLAM_BEAT = 8;
+    /** Extra windup of the straw dummy (ticks): its phases are to be read, not survived. */
+    private static final int PUPPET_HOLD = 10;
     /** A roll started this recently when the slam lands counts, through it or out of it (it's a drill). */
     private static final int SLAM_ROLL_GRACE = 12;
 
@@ -314,7 +316,9 @@ final class TrainingDummy {
         IronGolem golem = dummy.golem;
         World world = golem.getWorld();
         Location head = golem.getLocation().add(0, golem.getHeight() + 0.2, 0);
-        de.aetherion.core.api.Vfx.burst(head, Color.fromRGB(0xFFD24A), 1.2, 8);
+        if (dummy.puppet == null) {
+            de.aetherion.core.api.Vfx.burst(head, Color.fromRGB(0xFFD24A), 1.2, 8);
+        }
         if (dummy.puppet != null) {
             // it stands on a post: it reels on its foot and stays where it is
             dummy.puppet.hit(true, tick);
@@ -397,6 +401,10 @@ final class TrainingDummy {
         dummy.step++;
         dummy.move = "slam".equals(raw) ? Move.SLAM : Move.JAB;
         dummy.windupTicks = "slam".equals(raw) ? cfg.dummySlamWindup : cfg.dummyWindup;
+        if (dummy.puppet != null) {
+            // the straw dummy is the lesson: it holds its "ready" pose half a second longer than a real foe would
+            dummy.windupTicks += PUPPET_HOLD;
+        }
         dummy.strikeAt = tick + dummy.windupTicks;
         if (dummy.puppet != null) {
             dummy.puppet.windup(dummy.move == Move.SLAM, dummy.windupTicks, tick);
@@ -460,6 +468,9 @@ final class TrainingDummy {
                 if (dummy.marker != null && dummy.marker.isValid()) {
                     dummy.marker.text(dummy.marker.text().color(NamedTextColor.WHITE));
                 }
+                if (dummy.puppet != null) {
+                    dummy.puppet.beat(tick);
+                }
                 world.playSound(base, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 0.7f);
                 world.playSound(base, Sound.ITEM_TRIDENT_RETURN, 0.9f, 1.4f);
             }
@@ -472,8 +483,9 @@ final class TrainingDummy {
             }
         } else {
             Location fist = base.clone().add(forward(golem).multiply(0.9)).add(0, 1.6, 0);
-            if (left == dummy.windupTicks - 1) {
-                // the jab charges in the fist: one orb that swells until the strike
+            if (left == dummy.windupTicks - 1 && dummy.puppet == null) {
+                // the jab charges in the fist: one orb that swells until the strike. Not on the straw dummy
+                // (Robb 2026-12-05: "sieht aus wie ein licht klumpen"): its pose and its outline say it.
                 de.aetherion.core.api.Vfx.orb(fist, null, Color.fromRGB(0xFFD24A), 0.45, dummy.windupTicks);
             }
             if (tick % 4 == 0 && left > 4) {
@@ -482,6 +494,9 @@ final class TrainingDummy {
             if (left == 4) {
                 if (dummy.marker != null && dummy.marker.isValid()) {
                     dummy.marker.text(dummy.marker.text().color(NamedTextColor.WHITE));
+                }
+                if (dummy.puppet != null) {
+                    dummy.puppet.beat(tick);
                 }
                 world.playSound(base, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 1.9f);
                 world.playSound(base, Sound.BLOCK_NOTE_BLOCK_PLING, 0.9f, 2.0f);
@@ -540,8 +555,10 @@ final class TrainingDummy {
         } else {
             world.playSound(base, dummy.puppet != null ? Sound.ENTITY_PLAYER_ATTACK_SWEEP : Sound.ENTITY_IRON_GOLEM_ATTACK,
                     1.0f, 1.1f);
-            Location fist = base.clone().add(forward(golem).multiply(1.4)).add(0, 1.3, 0);
-            de.aetherion.core.api.Vfx.slash(fist, Color.fromRGB(0xFFD24A), 1.6, 0f);
+            if (dummy.puppet == null) {
+                Location fist = base.clone().add(forward(golem).multiply(1.4)).add(0, 1.3, 0);
+                de.aetherion.core.api.Vfx.slash(fist, Color.fromRGB(0xFFD24A), 1.6, 0f);
+            }
         }
 
         if (move == Move.SLAM) {

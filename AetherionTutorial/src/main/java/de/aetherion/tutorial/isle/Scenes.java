@@ -376,7 +376,7 @@ final class Scenes {
         if (f.preload) {
             f.chunks = corridor(f);
             // one quiet line inside the mist: the wait is part of the film, not a loading screen
-            caption(f.player, Txt.t(f.player, "§7Morningbell", "§7Morningbell"), 60);
+            de.aetherion.core.api.HudStage.place(f.player, "Morningbell", null);
         }
     }
 
@@ -712,10 +712,9 @@ final class Scenes {
         return spot != null ? spot : new Location(isle.world(), x, y, z);
     }
 
-    /** A quiet line low on the screen (the subtitle row, no title above it). */
+    /** A film's line: the caption low on the screen, in the place banner's hand (Core {@code HudStage}). */
     private static void caption(Player player, String text, int stayTicks) {
-        player.showTitle(Title.title(Component.empty(), Txt.legacy("§f" + text),
-                Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(stayTicks * 50L), Duration.ofMillis(600))));
+        de.aetherion.core.api.HudStage.caption(player, text, stayTicks);
     }
 
     // ------------------------------------------------------------------ leaving early

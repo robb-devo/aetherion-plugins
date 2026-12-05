@@ -693,6 +693,7 @@ final class KipLine {
             if (told.add(player.getUniqueId()) && isle.profiles().of(player).mark(MARK_POINTS) == 0) {
                 kip.bark(List.of(player), "Lend a hand? Throw the points — right-click the lever by the switch.",
                         "Hilfst du mit? Stell die Weiche — Rechtsklick auf den Hebel am Gleis.");
+                kip.notice(List.of(player));
                 return;
             }
         }

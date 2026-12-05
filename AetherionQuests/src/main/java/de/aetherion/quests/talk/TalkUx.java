@@ -121,6 +121,7 @@ public final class TalkUx implements Listener {
     private final AetherionQuests plugin;
     private final Map<UUID, Session> sessions = new HashMap<>();
     private final Map<String, Bark> barks = new HashMap<>();
+    private final Map<String, Notice> notices = new HashMap<>();
     private BukkitTask ticker;
     private long tick;
     private int tokenSeq = ThreadLocalRandom.current().nextInt(1000, 9000);
@@ -252,6 +253,19 @@ public final class TalkUx implements Listener {
         }
     }
 
+    /** The gold "!" that pops over an NPC when something happens there (see {@link #notice}). */
+    private static final class Notice {
+        TextDisplay mark;
+        long born;
+        boolean plate;
+    }
+
+    private static final int NOTICE_TICKS = 70;
+    /** Beside the badge (to the viewer's left of it), so a bubble growing out of the badge never covers it. */
+    private static final float NOTICE_LEFT = 0.85f;
+    private static final double NOTICE_LIFT = -0.08;
+    private static final float NOTICE_SIZE = 2.2f;
+
     private static final class Bark {
         TalkField field;
         boolean plate;
@@ -321,6 +335,10 @@ public final class TalkUx implements Listener {
             }
         }
         barks.clear();
+        for (Notice n : notices.values()) {
+            kill(n.mark);
+        }
+        notices.clear();
         purgeLeftovers();
         if (instance == this) {
             instance = null;
@@ -1326,8 +1344,112 @@ public final class TalkUx implements Listener {
      * Tick
      * ===================================================================== */
 
+    /**
+     * "Something is happening at this NPC" (Robb 2026-12-05: "wenn bei npcs wie dobb was passiert, wär cool, wenn
+     * das iwie dezent markiert is"): a gold "!" pops over the head for a few seconds and a soft two-note call comes
+     * from where the NPC stands, so the ear finds it too. No particles, nothing in chat; the same two notes every
+     * time, never a random pitch. Use it for a moment the player can act on (Dobb's tub is stuck), not for chatter.
+     */
+    public void notice(String npcId, Collection<? extends Player> viewers) {
+        if (!enabled || npcId == null || viewers == null || viewers.isEmpty()) {
+            return;
+        }
+        String id = npcId.toLowerCase(Locale.ROOT);
+        Location at = NpcPresence.locate(id);
+        if (at == null || at.getWorld() == null) {
+            return;
+        }
+        List<Player> audience = new ArrayList<>();
+        for (Player p : viewers) {
+            if (p != null && p.isOnline() && p.getWorld().equals(at.getWorld())
+                    && p.getLocation().distanceSquared(at) <= 40.0 * 40.0) {
+                audience.add(p);
+            }
+        }
+        if (audience.isEmpty()) {
+            return;
+        }
+        Notice old = notices.remove(id);
+        if (old != null) {
+            kill(old.mark);
+        }
+        QuestMarkerManager markers = plugin.getMarkerManager();
+        Notice notice = new Notice();
+        notice.plate = markers != null && markers.hasNameplate(id);
+        notice.born = tick;
+        notice.mark = spawnText(noticeAt(notice.plate, at), d -> {
+            TalkChrome.base(d);
+            d.setShadowed(false);
+            d.setBackgroundColor(TalkChrome.none());
+            d.setAlignment(TextDisplay.TextAlignment.CENTER);
+            d.text(NpcBadge.coin(TalkChrome.Mark.AVAILABLE));
+            d.setTransformation(noticeSize(0.01f));
+        });
+        if (notice.mark == null) {
+            return;
+        }
+        notices.put(id, notice);
+        Location from = at.clone().add(0, 1.6, 0);
+        for (Player p : audience) {
+            p.showEntity(plugin, notice.mark);
+            p.playSound(from, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.NEUTRAL, 0.55f, 1.26f);
+        }
+        TextDisplay mark = notice.mark;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> TalkChrome.animate(mark, noticeSize(1.25f), 3), 1L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            TalkChrome.animate(mark, noticeSize(1.0f), 3);
+            for (Player p : audience) {
+                if (p.isOnline()) {
+                    p.playSound(from, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.NEUTRAL, 0.5f, 1.68f);
+                }
+            }
+        }, 4L);
+    }
+
+    private static Location noticeAt(boolean plate, Location npcFeet) {
+        return anchor(plate, npcFeet).add(0, NOTICE_LIFT, 0);
+    }
+
+    /** The coin glyph is 11 px wide and sits on the display's origin: centred, {@code k} times its size. */
+    private static org.bukkit.util.Transformation noticeSize(float k) {
+        float size = TalkChrome.BADGE_SCALE * NOTICE_SIZE * Math.max(0.01f, k);
+        // the display turns to each viewer, so its own -X is that viewer's left
+        return new org.bukkit.util.Transformation(new org.joml.Vector3f(-NOTICE_LEFT, 0f, 0.03f), new org.joml.AxisAngle4f(),
+                new org.joml.Vector3f(size, size, size), new org.joml.AxisAngle4f());
+    }
+
+    private void tickNotices() {
+        Iterator<Map.Entry<String, Notice>> it = notices.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Notice> e = it.next();
+            Notice n = e.getValue();
+            long age = tick - n.born;
+            if (n.mark == null || !n.mark.isValid() || age >= NOTICE_TICKS) {
+                kill(n.mark);
+                it.remove();
+                continue;
+            }
+            if (age == NOTICE_TICKS - 5) {
+                TalkChrome.animate(n.mark, noticeSize(0.01f), 4);
+            }
+            if (tick % 2 == 0) {
+                Location at = NpcPresence.locate(e.getKey());
+                Location now = n.mark.getLocation();
+                if (at != null && at.getWorld() == now.getWorld()) {
+                    Location target = noticeAt(n.plate, at);
+                    if (now.distanceSquared(target) > 0.0004) {
+                        n.mark.teleport(target);
+                    }
+                }
+            }
+        }
+    }
+
     private void tickAll() {
         tick++;
+        if (!notices.isEmpty()) {
+            tickNotices();
+        }
         if (!sessions.isEmpty()) {
             for (Session s : List.copyOf(sessions.values())) {
                 try {
@@ -1338,7 +1460,9 @@ public final class TalkUx implements Listener {
                 }
             }
         }
-        if (!barks.isEmpty() && tick % 5 == 0) {
+        // every second tick: a speaker who walks (Dobb behind his tub) takes the bubble along on his own beat; the
+        // displays glide three ticks, so a new target every two keeps them moving instead of stop-and-go
+        if (!barks.isEmpty() && tick % 2 == 0) {
             Iterator<Map.Entry<String, Bark>> it = barks.entrySet().iterator();
             while (it.hasNext()) {
                 Map.Entry<String, Bark> e = it.next();
@@ -1354,7 +1478,7 @@ public final class TalkUx implements Listener {
                 Location now = b.field.location();
                 if (at != null && now != null && at.getWorld() == now.getWorld()) {
                     Location target = anchor(b.plate, at);
-                    if (now.distanceSquared(target) > 0.01) {
+                    if (now.distanceSquared(target) > 0.0004) {
                         b.field.teleport(target);
                     }
                 }
@@ -1388,6 +1512,15 @@ public final class TalkUx implements Listener {
                 if (orbited) {
                     s.facing = facing;
                 }
+                layout(s);
+            }
+        } else if (tick % 2 == 0 && s.npcAt != null) {
+            // between the refreshes: a walking speaker (Robb 2026-12-05: "dobbs dialog is immernoch abgehackt").
+            // The bubble used to get a new target every five ticks and glide for three, so it moved and stood
+            // in turns. Now it follows on every second tick and never comes to rest while the NPC walks.
+            Location at = NpcPresence.locate(s.npcId);
+            if (at != null && at.getWorld() == s.npcAt.getWorld() && s.npcAt.distanceSquared(at) > 0.0004) {
+                s.npcAt = at.clone();
                 layout(s);
             }
         }

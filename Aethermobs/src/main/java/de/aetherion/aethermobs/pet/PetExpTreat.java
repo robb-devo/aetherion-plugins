@@ -156,8 +156,8 @@ public final class PetExpTreat implements Listener {
         entity.cheer();
         hand.setAmount(hand.getAmount() - 1);
         String label = pet.getDefinition() == null ? "Pet" : pet.getDefinition().getDisplayName();
-        player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                "§a✦ §f" + label + " §7gained §a+" + xp + " EXP§7.", "§a✦ §f" + label + " §7bekommt §a+" + xp + " EXP§7."));
+        boolean levelled = pet.getLevel() > previousLevel;
+        fed(player, label, xp, levelled ? pet.getLevel() : 0);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.45f, 1.5f);
         de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
         if (quests != null) {
@@ -173,11 +173,57 @@ public final class PetExpTreat implements Listener {
             if (collection != null) {
                 plugin.getPetDataManager().save(collection);
             }
-            player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                    "§d✦ §f" + label + " §7reached §eLevel " + pet.getLevel() + "§7!",
-                    "§d✦ §f" + label + " §7ist jetzt §eLevel " + pet.getLevel() + "§7!"));
         } else {
             plugin.markPetsDirty(player.getUniqueId());
+        }
+    }
+
+    /** A run of treats: the EXP of the last few seconds added up (player → {sum, level reached, last tick}). */
+    private static final java.util.Map<java.util.UUID, long[]> FEEDING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * What a treat did, off the chat (Robb 2026-12-05: a stack of biscuits filled the chat with "gained +120 EXP"
+     * and "reached Level"): one line over the hotbar that adds a run of treats up, and one small note under the
+     * compass for a new level (at most one every three seconds; the line names the level meanwhile).
+     */
+    /** A pet reached a level in normal play (kills, harvests): the same small note, never the chat. */
+    public static void levelled(Player player, String label, int newLevel) {
+        fed(player, label, 0L, newLevel);
+    }
+
+    private static void fed(Player player, String label, long xp, int newLevel) {
+        long now = org.bukkit.Bukkit.getCurrentTick();
+        long[] run = FEEDING.compute(player.getUniqueId(), (id, old) -> {
+            boolean fresh = old == null || now - old[2] > 70L || now < old[2];
+            long[] next = fresh ? new long[] {0L, 0L, now, 0L} : old;
+            next[0] += xp;
+            if (newLevel > 0) {
+                next[1] = newLevel;
+            }
+            next[2] = now;
+            return next;
+        });
+        boolean german = de.aetherion.core.exile.Say.german(player);
+        String line = "§a✦ §f" + label + (run[0] > 0 ? " §a+" + run[0] + " EXP" : "")
+                + (run[1] > 0 ? (run[0] > 0 ? " §8· " : " ") + "§eLevel " + run[1] : "");
+        de.aetherion.core.api.ActionBarLane.show(player,
+                net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(line), 60, 3);
+        if (newLevel > 0 && (run[3] == 0L || now - run[3] >= 60L)) {
+            run[3] = now;
+            boolean shown = false;
+            try {
+                shown = de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.PAW,
+                        net.kyori.adventure.text.Component.text(label + " · Level " + newLevel),
+                        net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
+                        java.util.List.of(net.kyori.adventure.text.Component.text(
+                                german ? "Dein Pet ist stärker geworden" : "Your pet has grown stronger",
+                                net.kyori.adventure.text.format.NamedTextColor.GRAY)), 70);
+            } catch (RuntimeException | LinkageError ignored) {
+                // an older Core: the line over the hotbar says it
+            }
+            if (shown) {
+                player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.2f);
+            }
         }
     }
 }

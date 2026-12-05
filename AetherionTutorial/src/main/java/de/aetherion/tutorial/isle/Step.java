@@ -49,6 +49,12 @@ enum Step {
     TALK_HOB("farmer", Cast.HOB, BarChrome.Icon.COMPASS),
     HARVEST("wheat_field", Cast.HOB, BarChrome.Icon.WHEAT),
     TRADE_HOB("farmer", Cast.HOB, BarChrome.Icon.QUEST_READY),
+    /**
+     * 2026-12-05 (Robb: "bei hob sollte er einem mit guidance auch erklären, wie man ein pet treat macht. inklusive
+     * im rezepte buch auf die nächste seite gehen. das fehlt"): the Pet Biscuit is baked right here, with the
+     * Recipe Book's call ring leading all the way in (category, page arrow, entry, Insta Craft).
+     */
+    BAKE_BISCUIT(null, Cast.HOB, BarChrome.Icon.WHEAT),
     /** Pets: a Catch Sphere from coal and wood (both lessons behind them), the first catch, the companion. */
     TALK_WREN("shepherd", Cast.WREN, BarChrome.Icon.COMPASS),
     CRAFT_SPHERE("pet_bench", Cast.WREN, BarChrome.Icon.PICK),

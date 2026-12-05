@@ -262,6 +262,7 @@ final class QuarryWorks implements Listener {
             isle.world().playSound(tub.getLocation(), Sound.BLOCK_CHAIN_HIT, SoundCategory.BLOCKS, 0.9f, 0.6f);
             bark("Stuck again! Give her a shove, would you? (Right-click the cart)",
                     "Klemmt schon wieder! Schieb mal mit an, ja? (Rechtsklick auf die Lore)");
+            notice();
             return;
         }
         at = Math.max(LOAD_AT, Math.min(end(), at + speed));
@@ -398,6 +399,25 @@ final class QuarryWorks implements Listener {
             }
         }
         player.sendMessage("§fDobb§7: " + line);
+    }
+
+    /** Something to do at Dobb: the gold "!" beside his name and the soft call from where he stands. */
+    private void notice() {
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null) {
+            return;
+        }
+        List<Player> near = new ArrayList<>();
+        for (Player player : isle.world().getPlayers()) {
+            if (player.getLocation().distanceSquared(tub.getLocation()) <= 32 * 32) {
+                near.add(player);
+            }
+        }
+        try {
+            talk.notice("morningbell_" + Cast.DOBB, near);
+        } catch (RuntimeException | LinkageError ignored) {
+            // an older Quests: the bark alone
+        }
     }
 
     /** A call over his shoulder to everybody near enough to hear it, in their language. */

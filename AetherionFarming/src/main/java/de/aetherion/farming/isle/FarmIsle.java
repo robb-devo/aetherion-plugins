@@ -240,6 +240,12 @@ public final class FarmIsle implements Listener, StatProvider {
         return profiles;
     }
 
+    /** Player wipe (also with the player offline): the isle forgets them. */
+    public void wipe(java.util.UUID id) {
+        glint().clear(id);
+        profiles().reset(id);
+    }
+
     public RipeGlint glint() {
         return glint;
     }

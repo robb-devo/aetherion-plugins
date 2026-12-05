@@ -190,7 +190,7 @@ public final class CombatSystem {
             return null;
         }
         long tick = Bukkit.getCurrentTick();
-        if (!system.meleeInHand(player)
+        if (!system.meleeInHand(player) || !system.realWeapon(player.getInventory().getItemInMainHand())
                 || (!state.inCombat(tick, COMBAT_WINDOW) && tick >= state.ringShowUntil && !system.foeNear(player, state, tick))) {
             state.ringReady = false;
             return null;
@@ -242,6 +242,23 @@ public final class CombatSystem {
         if (system != null && player != null && system.active(player)) {
             system.state(player).ringShowUntil = Bukkit.getCurrentTick() + Math.max(1, ticks);
         }
+    }
+
+    /**
+     * A weapon in the plain sense, for the swing ring (Robb 2026-12-05: "der kampfkreis sollte nur für wirkliche
+     * waffen sein. aktuell hat die simple axe das auch"): one of our items only when it carries Damage (a felling
+     * axe, a pickaxe or a hoe carries Fortune and Spread instead); a vanilla item only when it is a sword, a mace or
+     * a trident. The cadence itself is not touched: a tool still swings as before, just without the ring.
+     */
+    boolean realWeapon(ItemStack stack) {
+        if (stack == null || stack.getType().isAir()) {
+            return false;
+        }
+        if (items.isAetherionItem(stack)) {
+            return items.getStat(stack, ItemCapability.DAMAGE) > 0.0;
+        }
+        Material type = stack.getType();
+        return type.name().endsWith("_SWORD") || type == Material.MACE || type == Material.TRIDENT;
     }
 
     /** A melee weapon the cadence drives is in the main hand. */

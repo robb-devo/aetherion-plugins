@@ -151,7 +151,7 @@ public final class FerryArrival implements Listener {
             return null;
         }
         Location boat = new Location(world, cfg("lane-x", 310.0), cfg("sea-y", 60.0), cfg("from-z", -516.0));
-        return aimAt(world, followPos(boat), followLook(boat));
+        return lens(world, followPos(boat), boat);
     }
 
     /** True while {@code player}'s arrival film runs (it owns where the player is). */
@@ -228,6 +228,45 @@ public final class FerryArrival implements Listener {
         return new Vector(boat.getX() - 1.0, boat.getY() + 6.0, boat.getZ() + 18.0);
     }
 
+    /** Where the lens has risen to when the white takes the boat: higher and further astern, the bay over her mast. */
+    private static Vector highPos(Location boat) {
+        return new Vector(boat.getX() + 10.0, boat.getY() + 21.0, boat.getZ() - 40.0);
+    }
+
+    /**
+     * The boat shot's one heading. 2026-12-05 (Robb, third time: "immernoch in steps, nicht smooth 1 linie die dem
+     * schiff folgt"): an entity's yaw and pitch reach the client as one byte each, steps of 1.4 degrees, and this shot
+     * panned some eleven degrees in five seconds, so a step arrived about twice a second and the picture turned in
+     * pulses. A longer glide ({@link CineCam#GLIDE}) only softened the pulses. Positions travel at 1/4096 of a
+     * block, so the lens now only MOVES: it keeps one heading from the first frame to the white (half way between
+     * what the first and the last frame would aim at, on the byte grid, so the server never sends a turn at all), and
+     * the ship holds still in the picture while the bay slides by.
+     */
+    private static float[] heading(World world, Location boat) {
+        Location first = aimAt(world, followPos(boat), followLook(boat));
+        Location last = aimAt(world, highPos(boat), followLook(boat));
+        float turn = (last.getYaw() - first.getYaw()) % 360f;
+        if (turn > 180f) {
+            turn -= 360f;
+        }
+        if (turn < -180f) {
+            turn += 360f;
+        }
+        float step = 360f / 256f;
+        float yaw = Math.round((first.getYaw() + turn / 2f) / step) * step;
+        float pitch = Math.round(((first.getPitch() + last.getPitch()) / 2f) / step) * step;
+        return new float[] {yaw, pitch};
+    }
+
+    /** The lens at {@code pos} with the boat shot's fixed heading. */
+    private static Location lens(World world, Vector pos, Location boat) {
+        Location at = pos.toLocation(world);
+        float[] heading = heading(world, boat);
+        at.setYaw(heading[0]);
+        at.setPitch(heading[1]);
+        return at;
+    }
+
     private static Location aimAt(World world, Vector pos, Vector look) {
         Location at = pos.toLocation(world);
         Vector dir = look.clone().subtract(pos);
@@ -299,6 +338,9 @@ public final class FerryArrival implements Listener {
         final Location feet;
         final Location harbour;
         final Quaternionf heading = new Quaternionf().rotateY((float) -Math.PI / 2f); // local +x (bow) -> world +z
+        /** The lens's one heading for the whole boat shot (it only moves, it never turns). */
+        float yaw;
+        float pitch;
         final List<Display> parts = new ArrayList<>();
         final Set<Long> tickets = new HashSet<>();
         ItemDisplay anchor;
@@ -348,6 +390,9 @@ public final class FerryArrival implements Listener {
             ticket((feet.getBlockX() >> 4) - r, (feet.getBlockX() >> 4) + r, (feet.getBlockZ() >> 4) - r,
                     (feet.getBlockZ() >> 4) + r);
             Location at = ship(0);
+            float[] fixed = FerryArrival.heading(world, at);
+            yaw = fixed[0];
+            pitch = fixed[1];
             anchor = world.spawn(at, ItemDisplay.class, d -> {
                 d.setPersistent(false);
                 d.setVisibleByDefault(false);
@@ -425,8 +470,9 @@ public final class FerryArrival implements Listener {
                 cam.clearWhite(30);
             }
             double now = clock(filmMs);
-            // ahead by the glide: the lens and the ship trail their frames by that much
-            double ahead = Math.min(boatTicks, now + CineCam.LEAD);
+            // ahead by the glide: the lens and the ship trail their frames by that much. Not capped at the shot's
+            // end: she sails on into the white at her pace instead of coasting to a halt in the last half second.
+            double ahead = now + CineCam.LEAD;
             anchor.teleport(ship(ahead), TeleportFlag.EntityState.RETAIN_PASSENGERS);
             cam.frame(camera(ahead));
             int upTo = (int) Math.floor(now);
@@ -451,8 +497,8 @@ public final class FerryArrival implements Listener {
                 player.playSound(player.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.AMBIENT, 0.7f, 0.65f);
             }
             if (f == 14) {
-                caption(Txt.t(player, "§fAnker Harbour §7· the mainland of Lullvane",
-                        "§fAnker Harbour §7· das Festland von Lullvane"));
+                de.aetherion.core.api.HudStage.place(player, "Anker Harbour",
+                        Txt.t(player, "the mainland of Lullvane", "das Festland von Lullvane"));
             }
             if (f == 50) {
                 player.playSound(harbour, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 4.0f, 0.82f);
@@ -471,21 +517,17 @@ public final class FerryArrival implements Listener {
         }
 
         /**
-         * The camera with the ship, off her starboard quarter; then, in one unbroken move, up and back east of the
-         * lane for the bay and the town ahead, never nearer the Halcyon's tower than some forty blocks.
+         * The camera with the ship: off her starboard quarter, then in one unbroken move higher and further astern,
+         * for the bay and the town ahead. It never turns ({@link FerryArrival#heading}): only its place changes, and
+         * that travels finely enough for one smooth line.
          */
         Location camera(double f) {
             Location boat = ship(f);
-            // far enough off her starboard quarter that the whole ship, sail and bell are in the picture
-            Vector follow = followPos(boat);
-            Vector followLook = followLook(boat);
-            // high behind her, east of the lane: the ship in the foreground, the bay and the town ahead
-            Vector high = new Vector(laneX + 8.0, seaY + 30.0, boat.getZ() - 30.0);
-            Vector highLook = harbour.toVector().add(new Vector(-6.0, 0.0, 10.0));
-            double a = smooth(f, boatTicks * 0.10, boatTicks * 1.0);   // follow -> high, the whole shot long
-            Vector pos = lerp(follow, high, a);
-            Vector look = lerp(followLook, highLook, a);
-            return aim(pos, look);
+            double a = smooth(f, boatTicks * 0.10, boatTicks * 1.0);   // beside her -> high astern, the whole shot long
+            Location at = lerp(followPos(boat), highPos(boat), a).toLocation(world);
+            at.setYaw(yaw);
+            at.setPitch(pitch);
+            return at;
         }
 
         /**
@@ -609,11 +651,6 @@ public final class FerryArrival implements Listener {
                     }
                 }
             }
-        }
-
-        void caption(String text) {
-            player.showTitle(Title.title(Component.empty(), Txt.legacy(text),
-                    Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(2200), Duration.ofMillis(700))));
         }
 
         /** Ends the film: the body on the quay, the displays gone; {@code welcome} runs the card. */
