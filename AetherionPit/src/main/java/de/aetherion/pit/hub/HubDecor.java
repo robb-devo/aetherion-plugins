@@ -43,6 +43,8 @@ public final class HubDecor {
 
     private final Plugin plugin;
     private final List<Prop> props = new ArrayList<>();
+    /** Config {@code decor-old-lamps}: the slim pole with the swinging lantern block instead of the world lamp. */
+    private boolean oldLamps;
     private int step;
 
     private abstract static class Prop {
@@ -80,11 +82,20 @@ public final class HubDecor {
         }
     }
 
+    /**
+     * A street lamp. Since 2026-12-05 (Robb: "im hub-hub die lampen austauschen, aufm netzwerk haben wir teils schon
+     * wesentlich coolere") it is the network's own lamp from the world props (the Morningbell street lamp: a timber
+     * post on a stone foot, a black iron arm, the lantern with lit panes), one model, three blocks tall. The old
+     * slim pole with a vanilla lantern block swinging under it is gone; set {@code decor-old-lamps: true} to get it
+     * back.
+     */
     private final class Lamp extends Prop {
         final float yaw;
         BlockDisplay lantern;
         static final float S = 1.35f;
         static final float SL = 0.62f;
+        /** The world prop's size here, and its foot: the model stands from y = -16, so its centre is 1.5 up. */
+        static final float WS = 1.0f;
 
         Lamp(Location at, float yaw) {
             super(at);
@@ -96,6 +107,20 @@ public final class HubDecor {
             remove();
             World w = at.getWorld();
             Quaternionf q = yawQ(yaw);
+            if (!oldLamps) {
+                ItemDisplay lamp = w.spawn(at, ItemDisplay.class, d -> {
+                    d.setPersistent(false);
+                    d.addScoreboardTag(TAG);
+                    d.setItemStack(worldLamp());
+                    d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                    d.setViewRange(1.2f);
+                    d.setShadowRadius(0f);
+                });
+                lamp.setTransformation(new Transformation(new Vector3f(0, 1.5f * WS, 0), q,
+                        new Vector3f(WS, WS, WS), HubModels.flip()));
+                parts.add(lamp);
+                return;
+            }
             ItemDisplay post = itemDisplay(w, at, HubModels.LAMP_POST);
             post.setTransformation(new Transformation(new Vector3f(0, 0.5f * S, 0), q,
                     new Vector3f(S, S, S), HubModels.flip()));
@@ -131,10 +156,24 @@ public final class HubDecor {
 
         @Override
         void animate(int step) {
+            if (!oldLamps) {
+                return;
+            }
             int phase = (int) ((step + Math.abs(at.getBlockX() * 7 + at.getBlockZ() * 3)) % 4);
             float deg = phase < 2 ? 3.5f : -3.5f;
             swing(deg, 40);
         }
+    }
+
+    /** The world props' street lamp (gen_world_props.py: 'lamp', CustomModelData 8401 on minecraft:turtle_scute). */
+    private static org.bukkit.inventory.ItemStack worldLamp() {
+        org.bukkit.inventory.ItemStack stack = new org.bukkit.inventory.ItemStack(Material.TURTLE_SCUTE);
+        org.bukkit.inventory.meta.ItemMeta meta = stack.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(8401);
+            stack.setItemMeta(meta);
+        }
+        return stack;
     }
 
     private final class SignPost extends Prop {
@@ -281,6 +320,7 @@ public final class HubDecor {
     }
 
     private void load() {
+        oldLamps = plugin.getConfig().getBoolean("decor-old-lamps", false);
         for (Map<?, ?> m : plugin.getConfig().getMapList("decor")) {
             World w = Bukkit.getWorld(String.valueOf(m.containsKey("world") ? m.get("world") : "world"));
             if (w == null) {

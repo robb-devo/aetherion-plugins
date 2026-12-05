@@ -92,6 +92,11 @@ CODES = {
     'pit_lamp_stand_soul': 8456,
     'sheave_wheel': 8457,
     'hoist_rope': 8458,
+    # third run (2026-12-05, Robb: "custom seil prop mit so ner art teil ... schiffe im hafen"): the bollard a ship is
+    # made fast to, a length of mooring line, and the name plate over a chest (Quests' exploration chests)
+    'bollard': 8460,
+    'mooring_rope': 8461,
+    'chest_plate': 8462,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -216,6 +221,41 @@ def paint_textures():
             return (178, 146, 98)
         return (158, 126, 82)
     _paint('rope', 817, 5, rope)
+
+    def hawser(x, y):
+        """a ship's mooring line: thick tarred hemp, three strands laid right-handed, dark in the lay"""
+        k = (x + y * 2) % 6
+        if k == 0:
+            return (74, 58, 36)
+        if k in (1, 5):
+            return (128, 102, 64)
+        if k == 3:
+            return (176, 148, 100)
+        return (154, 126, 82)
+    _paint('hawser', 821, 5, hawser)
+
+    def gilt(x, y):
+        """old gilding on a carved frame: warm gold, a bright edge above, worn dark in the hollows"""
+        c = (206, 160, 62)
+        if y % 8 == 0:
+            c = (244, 212, 120)
+        elif y % 8 == 7:
+            c = (132, 92, 34)
+        elif (x * 3 + y) % 11 == 0:
+            c = (176, 130, 48)
+        return c
+    _paint('gilt', 822, 5, gilt)
+
+    def plate_panel(x, y):
+        """the plate's panel: night-blue lacquer, a little lighter towards the middle"""
+        d = abs(y - 7.5) / 7.5
+        return _mix((30, 34, 62), (16, 18, 36), d)
+    _paint('plate_panel', 823, 2, plate_panel)
+
+    def plate_cloth(x, y):
+        """a pennant: royal blue cloth with a fine weave"""
+        return (44, 64, 148) if (x + y) % 3 else (34, 50, 124)
+    _paint('plate_cloth', 824, 4, plate_cloth)
 
     def wicker(x, y):
         """a creel: willow wands woven round, the ribs showing through"""
@@ -1103,6 +1143,91 @@ def hoist_rope():
     return model({'r': ROPE}, els, particle=ROPE)
 
 
+def bollard():
+    """A quay's mooring bollard: a stout cast-iron post with a mushroom head and a cross pin, bolted to an iron
+    plate, a ship's line laid round it in three turns with the bight hanging off the front (+z, towards the water).
+    About 0.8 block tall, foot at y = 0. The line to the ship leaves at ROPE_EYE."""
+    I, R, B = '#i', '#r', '#b'
+    els = [
+        box([3.0, 0.0, 3.0], [13.0, 1.0, 13.0], I),                         # the plate
+        box([5.2, 1.0, 5.2], [10.8, 2.2, 10.8], I),                         # the foot's swell
+        box([6.0, 2.2, 6.0], [10.0, 10.2, 10.0], I),                        # the post
+        box([4.8, 10.2, 4.8], [11.2, 11.8, 11.2], I),                       # the head
+        box([5.6, 11.8, 5.6], [10.4, 12.6, 10.4], I),
+        box([2.4, 7.6, 7.2], [13.6, 9.2, 8.8], I),                          # the cross pin
+        box([2.0, 7.3, 6.9], [2.8, 9.5, 9.1], B), box([13.2, 7.3, 6.9], [14.0, 9.5, 9.1], B),
+    ]
+    for (x, z) in ((3.6, 3.6), (11.4, 3.6), (3.6, 11.4), (11.4, 11.4)):     # the bolts
+        els.append(box([x, 1.0, z], [x + 1.0, 1.5, z + 1.0], B))
+    for i, y0 in enumerate((2.4, 3.7, 5.0)):                                # three turns of the line, snug on the post
+        r = 3.0
+        t = 1.0
+        els += [
+            box([8 - r, y0, 8 + r - t], [8 + r, y0 + 1.2, 8 + r], R),
+            box([8 - r, y0, 8 - r], [8 + r, y0 + 1.2, 8 - r + t], R),
+            box([8 - r, y0, 8 - r + t], [8 - r + t, y0 + 1.2, 8 + r - t], R),
+            box([8 + r - t, y0, 8 - r + t], [8 + r, y0 + 1.2, 8 + r - t], R),
+        ]
+    # the line's end: a short tail lying on the plate
+    els.append(box([10.4, 1.0, 11.0], [11.8, 2.2, 14.6], R, rot={'angle': 22.5, 'axis': 'y', 'origin': [11.0, 1.6, 11.0]}))
+    return model({'i': IRON, 'r': NS + 'hawser', 'b': BRONZE}, els, particle=IRON)
+
+
+# where the line to the ship leaves a bollard: (right, up, front) in px of the model, at scale 1
+ROPE_EYE = (8.0, 5.6, 11.0)
+
+
+def mooring_rope():
+    """One block of mooring line, lying along the model's front axis (z 0..16), 2.6 px thick, its middle at the
+    model's centre. WorldDecor lays lengths of it end to end along a sagging curve ("ropes" in decor.json)."""
+    els = [box([6.7, 6.7, 0.0], [9.3, 9.3, 16.0], '#r')]
+    return model({'r': NS + 'hawser'}, els, particle=NS + 'hawser')
+
+
+def chest_plate():
+    """The name plate that hangs over an exploration chest (Robb 2026-12-05: "den text darüber passender und im
+    fantasy style", his sketch: a dark panel in a gilded frame, pennants at the ends, a gem on top). Two blocks wide
+    (x -8..24), about half a block tall, 1.2 px thick, front = +z; the name is a text display in front of the panel
+    and the gem is the chest's own (a small lit block display set on the crest). Both faces are finished."""
+    G, P, N = '#g', '#p', '#n'
+    z0, z1 = 7.4, 8.6
+    els = []
+    els += tiled([-5.4, 3.2, z0 + 0.2], [21.4, 10.4, z1 - 0.2], P)          # the panel
+    els += tiled([-6.2, 10.4, z0], [22.2, 11.6, z1], G)                     # top rail
+    els += tiled([-6.2, 2.0, z0], [22.2, 3.2, z1], G)                       # bottom rail
+    for x0 in (-6.4, 21.2):                                                 # the posts
+        els.append(box([x0, 1.4, z0 - 0.1], [x0 + 1.2, 12.2, z1 + 0.1], G))
+    # the crest: a stepped gable that carries the gem
+    els += [
+        box([4.0, 11.6, z0], [12.0, 12.6, z1], G),
+        box([5.4, 12.6, z0], [10.6, 13.6, z1], G),
+        box([6.6, 13.6, z0 - 0.1], [9.4, 14.4, z1 + 0.1], G),
+    ]
+    # horns that sweep out from the top corners
+    for (x, a) in ((-6.0, 22.5), (22.0, -22.5)):
+        els.append(box([x - 2.6, 11.2, z0 + 0.1], [x + 2.6, 12.2, z1 - 0.1], G,
+                       rot={'angle': a, 'axis': 'z', 'origin': [x, 11.7, 8.0]}))
+    # the drop under the middle
+    els += [
+        box([6.4, 1.0, z0], [9.6, 2.0, z1], G),
+        box([7.2, 0.0, z0], [8.8, 1.0, z1], G),
+    ]
+    # pennants at both ends: cloth in the frame's blue, a gold bar across, a forked foot
+    for x0 in (-8.0, 22.8):
+        els += [
+            box([x0, 2.4, z0 + 0.3], [x0 + 1.2, 11.2, z1 - 0.3], N),
+            box([x0 - 0.2, 10.2, z0 + 0.2], [x0 + 1.4, 11.2, z1 - 0.2], G),
+            box([x0, 0.8, z0 + 0.3], [x0 + 0.5, 2.4, z1 - 0.3], N),
+            box([x0 + 0.7, 0.8, z0 + 0.3], [x0 + 1.2, 2.4, z1 - 0.3], N),
+        ]
+    # studs along the rails
+    for x in (-3.0, 2.0, 14.0, 19.0):
+        els.append(box([x - 0.4, 10.7, z0 - 0.15], [x + 0.4, 11.3, z1 + 0.15], '#s'))
+        els.append(box([x - 0.4, 2.3, z0 - 0.15], [x + 0.4, 2.9, z1 + 0.15], '#s'))
+    return model({'g': NS + 'gilt', 'p': NS + 'plate_panel', 'n': NS + 'plate_cloth', 's': BRASS}, els,
+                 particle=NS + 'gilt')
+
+
 def station_bell():
     """The bell of a lift station: cast bronze under a timber yoke with iron straps, an iron band round the waist,
     the clapper, and a short rope with a red grip. It hangs in the cell under the arm of its post (the shackle
@@ -1156,6 +1281,7 @@ def main():
         'rowboat': rowboat(), 'fish_rack': fish_rack(), 'creels': creels(), 'sacks': sacks(),
         'weapon_rack': weapon_rack(), 'morning_bell': morning_bell(), 'station_bell': station_bell(),
         'sheave_wheel': sheave_wheel(), 'hoist_rope': hoist_rope(),
+        'bollard': bollard(), 'mooring_rope': mooring_rope(), 'chest_plate': chest_plate(),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():
@@ -1180,6 +1306,7 @@ def main():
     meta = {name: {'cmd': CODES[name], 'foot': FOOT.get(name, 0), 'lights': lights.get(name, [])}
             for name in sorted(CODES)}
     meta['_board_heights'] = list(BOARD_HEIGHTS)
+    meta['bollard']['rope_eye'] = list(ROPE_EYE)
     with open(os.path.join(HERE, 'world_props.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(meta, f, indent=1, sort_keys=True)
         f.write('\n')

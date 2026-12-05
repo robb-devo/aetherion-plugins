@@ -59,11 +59,12 @@ public final class Director {
     private static final int COAL_GOAL = 8;
     /** Eight copper make the Mining Chestplate (copper ore drops its ingot, the furnaces are off). */
     private static final int COPPER_GOAL = 8;
-    private static final int WHEAT_GOAL = 10;
+    /** One stack (Robb 2026-12-05: "10 hat man innerhalb von 1 sekunde. mach 1 stack"). */
+    private static final int WHEAT_GOAL = 64;
     /**
      * 2026-12-04 (Robb: an apple for wheat was confusing; "erfinde ne art pet item, was wir aus weizen craften ...
-     * man soll das einmal herstellen"): Hob keeps six ears, the player keeps four and bakes the Pet Biscuit from
-     * them, four in a square.
+     * man soll das einmal herstellen"): Hob keeps the stack but four ears, the player keeps those four and bakes
+     * the Pet Biscuit from them, four in a square.
      */
     private static final int BISCUIT_WHEAT = 4;
     private static final int COBBLE_FOR_ARMOUR = 24;
@@ -318,6 +319,10 @@ public final class Director {
             case TALENT -> new QuestProgressAccess.JournalCall("SKILLS", Txt.t(player,
                     "Hilde: open Skills and click one of the glowing talents. It goes into your free slot.",
                     "Hilde: Öffne Skills und klick eins der leuchtenden Talente an. Es wandert in deinen freien Platz."));
+            case BAKE_BISCUIT -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
+                    "Hob: the Pet Biscuit is in the Recipe Book, under AetherMobs. Follow the gold ring: the shelf, the arrow to the next page, the biscuit, then Insta Craft.",
+                    "Hob: Der Pet Biscuit steht im Rezeptbuch, unter AetherMobs. Folge dem goldenen Ring: das Regal, der Pfeil zur nächsten Seite, der Biscuit, dann Insta Craft."),
+                    biscuitRecipe());
             case FEED_PET -> hasTreat(player) ? null : new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Hob: the Pet Biscuit is in the Recipe Book, under AetherMobs. Four ears of wheat, one click.",
                     "Hob: Der Pet Biscuit steht im Rezeptbuch, unter AetherMobs. Vier Ähren Weizen, ein Klick."),
@@ -446,6 +451,7 @@ public final class Director {
             case HARVEST -> Txt.t(p, "Cut ripe wheat with the hoe §7", "Schneide reifen Weizen mit der Hacke §7")
                     + Math.min(s.a, WHEAT_GOAL) + "§8/§7" + WHEAT_GOAL;
             case TRADE_HOB -> Txt.t(p, "Bring §2Hob §fthe wheat", "Bring §2Hob §fden Weizen");
+            case BAKE_BISCUIT -> Txt.t(p, "Bake a §ePet Biscuit §7(Journal, Recipe Book)", "Back einen §ePet Biscuit §7(Journal, Rezeptbuch)");
             case TALK_WREN -> Txt.t(p, "Find §dWren §fat her fold above the village", "Geh zu §dWren §fan ihrem Pferch über dem Dorf");
             case CRAFT_SPHERE -> Txt.t(p, "Craft a §eCatch Sphere §fat Wren's workbench", "Bau an Wrens Werkbank eine §eCatch Sphere");
             case CATCH_PET -> Txt.t(p, "Throw the sphere at the rabbit §7(right-click)", "Wirf die Sphere auf das Kaninchen §7(Rechtsklick)");
@@ -546,6 +552,10 @@ public final class Director {
                 SkyArrow.clear(player);
             }
             Outline.show(plugin, player, outlined(s, target));
+            if (s.step == Step.OPEN_JOURNAL) {
+                // Oda's step has nothing in the world to mark: the mark sits over the book's slot instead
+                slotArrow(player, 8, tick);
+            }
             if (s.step.drill()) {
                 drillFocus(player, s);
             }
@@ -554,6 +564,20 @@ public final class Director {
             }
             hint(player, s, tick);
         }
+    }
+
+    /**
+     * A step whose target is a hotbar slot (Robb 2026-12-05: "das auch markieren, wie alles andere"): the marker's
+     * magenta arrow on the line above the hotbar, over that slot. The ActionBar is centred, so blanks on one side
+     * of the arrow move it: a slot is 20 px wide, a blank 4 px, and the arrow moves by half the padding.
+     */
+    private static void slotArrow(Player p, int slot, long tick) {
+        int shift = (slot - 4) * 20;
+        String pad = " ".repeat(Math.abs(shift) / 2);
+        net.kyori.adventure.text.Component arrow = net.kyori.adventure.text.Component.text("▼",
+                (tick / 10L) % 2L == 0L ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.WHITE);
+        net.kyori.adventure.text.Component pads = net.kyori.adventure.text.Component.text(pad);
+        de.aetherion.core.api.ActionBarLane.show(p, shift >= 0 ? pads.append(arrow) : arrow.append(pads), 16, 5);
     }
 
     /** Things a step notices by looking, not by being told. */
@@ -588,7 +612,18 @@ public final class Director {
                     boosterMade(p, s);
                 }
             }
+            case MINE -> pockets(p, s);
+            case MINE_COPPER -> pockets(p, s);
+            case BAKE_BISCUIT -> {
+                if (hasTreat(p)) {
+                    biscuitBaked(p, s);
+                }
+            }
             case HARVEST -> {
+                pockets(p, s);
+                if (s.step != Step.HARVEST) {
+                    return;
+                }
                 Location field = isle.marks().at(isle.world(), "wheat_field");
                 if (field != null && near(p, field, 24.0) && !holdsHoe(p) && tick - s.lastCall > 20L * 12L) {
                     s.lastCall = tick;
@@ -762,6 +797,8 @@ public final class Director {
             case HARVEST -> Txt.t(p, "Hoe in your hand, then swing at the tall golden wheat. It grows back while you watch.",
                     "Hacke in die Hand, dann auf den hohen goldenen Weizen schlagen. Er wächst nach, während du zusiehst.");
             case TRADE_HOB -> Txt.t(p, "Bring the ears over here. Just talk to me.", "Bring die Ähren rüber. Sprich mich einfach an.");
+            case BAKE_BISCUIT -> Txt.t(p, "Journal (right-click the book), Recipe Book, the AetherMobs shelf. The gold ring shows the way, also the arrow to the next page. Then Insta Craft.",
+                    "Journal (Rechtsklick aufs Buch), Rezeptbuch, das Regal AetherMobs. Der goldene Ring zeigt den Weg, auch den Pfeil zur nächsten Seite. Dann Insta Craft.");
             case TALK_WREN -> Txt.t(p, "I'm at the sheep fold on the hillside above the village, under the old tower. Back along the lane and through the village: the arrows know the way.",
                     "Ich bin am Schafpferch auf dem Hang über dem Dorf, unter dem alten Turm. Den Weg zurück und durchs Dorf: Die Pfeile kennen ihn.");
             case CRAFT_SPHERE -> Txt.t(p, "My workbench, right beside me. Coal in the four corners, planks on the four sides, the middle stays empty.",
@@ -1070,7 +1107,7 @@ public final class Director {
             case "roll" -> onUsed(p, "COMBAT_DODGE");
             case "dash" -> onUsed(p, "COMBAT_DASH");
             case "restless" -> restlessFell(p);
-            case "wheat" -> onHarvested(p, WHEAT_GOAL);
+            case "wheat" -> topUp(p, Material.WHEAT, WHEAT_GOAL);
             case "sphere" -> {
                 if (!hasSphere(p)) {
                     giveSphere(p);
@@ -1601,32 +1638,50 @@ public final class Director {
                                 "Hier, nimm meine. Reifer Weizen steht hoch und golden: ein Schlag, und er ist geschnitten."),
                         Txt.t(p, "It grows back while you watch. The mainland has whole farms that work like this.",
                                 "Er wächst nach, während du zusiehst. Auf dem Festland arbeiten ganze Farmen so."),
-                        Txt.t(p, "Cut me ten ears from the field behind me.",
-                                "Schneid mir zehn Ähren vom Feld hinter mir.")), List.of());
+                        Txt.t(p, "Cut me a full stack from the field behind me: sixty-four ears. Pick them up, they count once they are in your pockets.",
+                                "Schneid mir einen ganzen Stack vom Feld hinter mir: vierundsechzig Ähren. Heb sie auf, sie zählen, sobald sie in deinen Taschen sind.")), List.of());
             }
             case HARVEST -> {
                 ensure(p, "simple_hoe");
-                say(p, Cast.HOB, List.of(Txt.t(p, "Hoe in your hand, then swing at the tall golden wheat behind me. Ten ears.",
-                        "Hacke in die Hand, dann auf den hohen goldenen Weizen hinter mir schlagen. Zehn Ähren.")), List.of());
+                say(p, Cast.HOB, List.of(Txt.t(p, "Hoe in your hand, then swing at the tall golden wheat behind me. A full stack, sixty-four ears in your pockets.",
+                        "Hacke in die Hand, dann auf den hohen goldenen Weizen hinter mir schlagen. Ein ganzer Stack, vierundsechzig Ähren in deinen Taschen.")), List.of());
             }
             case TRADE_HOB -> {
                 boolean petsHere = AetherServices.pets() != null;
+                if (count(p, Material.WHEAT) < WHEAT_GOAL) {
+                    // the ears went missing on the way over (dropped, traded): back to the field for the rest
+                    enter(p, s, Step.HARVEST);
+                    say(p, Cast.HOB, List.of(Txt.t(p, "That is not the full stack yet. The field is right behind me.",
+                            "Das ist noch nicht der ganze Stack. Das Feld ist gleich hinter mir.")), List.of());
+                    return;
+                }
                 take(p, Material.WHEAT, petsHere ? WHEAT_GOAL - BISCUIT_WHEAT : WHEAT_GOAL);
-                enter(p, s, Step.TALK_WREN);
-                boolean pets = s.step == Step.TALK_WREN;
-                say(p, Cast.HOB, List.of(
-                        pets ? Txt.t(p, "Fine ears. Six for Marla's oven, four stay with you.",
-                                "Schöne Ähren. Sechs für Marlas Ofen, vier bleiben bei dir.")
-                                : Txt.t(p, "Fine ears. Marla bakes with these tonight.",
-                                "Schöne Ähren. Daraus backt Marla heute Abend."),
-                        pets ? Txt.t(p, "Four ears in a square make a Pet Biscuit: the Recipe Book has it under AetherMobs. Pets eat what the fields give.",
-                                "Vier Ähren im Quadrat ergeben einen Pet Biscuit: Das Rezeptbuch hat ihn unter AetherMobs. Pets fressen, was die Felder geben.")
-                                : Txt.t(p, "Keep the hoe. The mainland has whole farms waiting for it.",
-                                "Behalt die Hacke. Auf dem Festland warten ganze Farmen auf sie."),
-                        pets ? Txt.t(p, "No pet yet? Then go and see Wren. She keeps the sheep on the hillside above the village: back along the lane, the arrows lead you.",
-                                "Noch kein Pet? Dann geh zu Wren. Sie hütet die Schafe auf dem Hang über dem Dorf: den Weg zurück, die Pfeile führen dich.")
-                                : Txt.t(p, "Hilde at the Old Watch is next: back through the village and up the hill.",
-                                "Als Nächstes Hilde an der Alten Wacht: zurück durchs Dorf und den Hügel hinauf.")), List.of());
+                enter(p, s, petsHere ? Step.BAKE_BISCUIT : Step.TALK_WREN);
+                boolean pets = s.step == Step.BAKE_BISCUIT;
+                if (pets) {
+                    say(p, Cast.HOB, List.of(
+                            Txt.t(p, "Fine ears. Sixty for Marla's oven, four stay with you.",
+                                    "Schöne Ähren. Sechzig für Marlas Ofen, vier bleiben bei dir."),
+                            Txt.t(p, "Pets eat what the fields give. Bake a Pet Biscuit from your four, right here, I talk you through it.",
+                                    "Pets fressen, was die Felder geben. Back aus deinen vier einen Pet Biscuit, gleich hier, ich sag dir wie."),
+                            Txt.t(p, "Open your Journal, then the Recipe Book. A gold ring marks the way: first the shelf AetherMobs.",
+                                    "Öffne dein Journal, dann das Rezeptbuch. Ein goldener Ring zeigt den Weg: zuerst das Regal AetherMobs."),
+                            Txt.t(p, "If the biscuit is not on the first page, the ring sits on the arrow to the next one. Click the biscuit, then Insta Craft.",
+                                    "Steht der Biscuit nicht auf der ersten Seite, sitzt der Ring auf dem Pfeil zur nächsten. Klick den Biscuit an, dann Insta Craft.")),
+                            List.of());
+                } else {
+                    say(p, Cast.HOB, List.of(
+                            Txt.t(p, "Fine ears. Marla bakes with these tonight.", "Schöne Ähren. Daraus backt Marla heute Abend."),
+                            Txt.t(p, "Keep the hoe. The mainland has whole farms waiting for it.",
+                                    "Behalt die Hacke. Auf dem Festland warten ganze Farmen auf sie."),
+                            Txt.t(p, "Hilde at the Old Watch is next: back through the village and up the hill.",
+                                    "Als Nächstes Hilde an der Alten Wacht: zurück durchs Dorf und den Hügel hinauf.")), List.of());
+                }
+            }
+            case BAKE_BISCUIT -> {
+                biscuitMakings(p);
+                say(p, Cast.HOB, List.of(Txt.t(p, "Journal, Recipe Book, the shelf AetherMobs. Follow the gold ring, also onto the next page. Then Insta Craft.",
+                        "Journal, Rezeptbuch, das Regal AetherMobs. Folge dem goldenen Ring, auch auf die nächste Seite. Dann Insta Craft.")), List.of());
             }
             default -> {
                 if (s.step.ordinal() < Step.TALK_HOB.ordinal()) {
@@ -2235,6 +2290,10 @@ public final class Director {
             sphereMade(p, s);
             return;
         }
+        if (s.step == Step.BAKE_BISCUIT && id.equalsIgnoreCase(biscuitRecipe())) {
+            biscuitBaked(p, s);
+            return;
+        }
         if (s.step == Step.CRAFT_BOOSTER && id.endsWith("_booster")) {
             boosterMade(p, s);
             return;
@@ -2302,28 +2361,57 @@ public final class Director {
                     null, Txt.t(p, "Next: Ansel at the forge", "Als Nächstes: Ansel in der Schmiede"), "§7");
             return;
         }
-        if (s.step == Step.MINE_COPPER && (material == Material.COPPER_ORE || material == Material.DEEPSLATE_COPPER_ORE)) {
-            s.a += Math.max(1, amount);
+        if (s.step == Step.MINE_COPPER || s.step == Step.MINE) {
+            // counted by what is in the pockets, not by the break (see pockets): the next beat picks it up
             s.progress(now());
-            if (s.a >= COPPER_GOAL) {
-                taskDone(p, s, Step.CRAFT_MINING_CHEST);
-                react(p, Cast.GRETT, Txt.t(p, "Eight copper! Journal again: a Mining Chestplate.",
-                        "Acht Kupfer! Noch mal ins Journal: eine Bergbau-Brustplatte."));
-            }
-            return;
         }
-        if (s.step == Step.MINE) {
-            if (material == Material.STONE) {
-                s.a += Math.max(1, amount);
-                s.progress(now());
-            } else if (material == Material.COAL_ORE) {
-                s.b += Math.max(1, amount);
-                s.progress(now());
+    }
+
+    /**
+     * Stone, coal, copper and wheat count by what the player has picked up (Robb 2026-12-05: "der zähler geht hoch
+     * beim abbauen, nicht beim aufsammeln, und multiple drops werden nicht gezählt"). The number on the bar is what
+     * is in the pockets right now, so a double drop counts double and an ear left on the ground does not count.
+     * Called on the heartbeat (every ten ticks).
+     */
+    private void pockets(Player p, Session s) {
+        switch (s.step) {
+            case MINE -> {
+                int stone = count(p, Material.COBBLESTONE) + count(p, Material.STONE);
+                int coal = count(p, Material.COAL);
+                if (stone > s.a || coal > s.b) {
+                    s.progress(now());
+                }
+                s.a = stone;
+                s.b = coal;
+                if (s.a >= STONE_GOAL && s.b >= COAL_GOAL) {
+                    taskDone(p, s, Step.TRY_IRON);
+                    react(p, Cast.GRETT, Txt.t(p, "A good haul! Now hit the brown-spotted stone on the west wall. That's iron.",
+                            "Ordentliche Ausbeute! Jetzt schlag auf den Stein mit den braunen Flecken an der Westwand. Das ist Eisen."));
+                }
             }
-            if (s.a >= STONE_GOAL && s.b >= COAL_GOAL) {
-                taskDone(p, s, Step.TRY_IRON);
-                react(p, Cast.GRETT, Txt.t(p, "A good haul! Now hit the brown-spotted stone on the west wall. That's iron.",
-                        "Ordentliche Ausbeute! Jetzt schlag auf den Stein mit den braunen Flecken an der Westwand. Das ist Eisen."));
+            case MINE_COPPER -> {
+                int copper = count(p, Material.COPPER_INGOT) + count(p, Material.RAW_COPPER);
+                if (copper > s.a) {
+                    s.progress(now());
+                }
+                s.a = copper;
+                if (s.a >= COPPER_GOAL) {
+                    taskDone(p, s, Step.CRAFT_MINING_CHEST);
+                    react(p, Cast.GRETT, Txt.t(p, "Eight copper! Journal again: a Mining Chestplate.",
+                            "Acht Kupfer! Noch mal ins Journal: eine Bergbau-Brustplatte."));
+                }
+            }
+            case HARVEST -> {
+                int wheat = count(p, Material.WHEAT);
+                if (wheat > s.a) {
+                    s.progress(now());
+                }
+                s.a = wheat;
+                if (s.a >= WHEAT_GOAL) {
+                    harvestDone(p, s);
+                }
+            }
+            default -> {
             }
         }
     }
@@ -2334,11 +2422,11 @@ public final class Director {
         if (s == null || s.free || s.step != Step.HARVEST) {
             return;
         }
-        s.a += Math.max(1, ears);
+        // counted by the ears in the pockets (see pockets); a cut only shows the player is at it
         s.progress(now());
-        if (s.a < WHEAT_GOAL) {
-            return;
-        }
+    }
+
+    private void harvestDone(Player p, Session s) {
         taskDone(p, s, Step.TRADE_HOB);
         react(p, Cast.HOB, Txt.t(p, "That will do! Bring them over.", "Das reicht! Bring sie rüber."));
         Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Farming", "Ackerbau"),
@@ -2511,6 +2599,17 @@ public final class Director {
     // ------------------------------------------------------------------ the first pet
 
     /** The Catch Sphere is made: a rabbit comes out on the meadow, and it is this player's to catch. */
+    /** The Pet Biscuit is in the pockets: Hob sends the player on to Wren. */
+    private void biscuitBaked(Player p, Session s) {
+        if (s.step != Step.BAKE_BISCUIT) {
+            return;
+        }
+        s.progress(now());
+        taskDone(p, s, Step.TALK_WREN);
+        react(p, Cast.HOB, Txt.t(p, "There, a Pet Biscuit! Keep it for your first pet. Wren has the sheep on the hillside above the village: back along the lane, the arrows lead you.",
+                "Da, ein Pet Biscuit! Heb ihn für dein erstes Pet auf. Wren hütet die Schafe auf dem Hang über dem Dorf: den Weg zurück, die Pfeile führen dich."));
+    }
+
     private void sphereMade(Player p, Session s) {
         if (s.step != Step.CRAFT_SPHERE) {
             return;

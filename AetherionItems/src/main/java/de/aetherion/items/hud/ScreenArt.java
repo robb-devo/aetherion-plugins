@@ -51,6 +51,18 @@ final class ScreenArt {
 
     private static final int W = PanelPalette.WHITE;
 
+    /** The caption: its lines wrap at this many px, and it takes this many ticks to come up. */
+    private static final int CAPTION_WRAP = 300;
+    private static final int CAPTION_IN = 8;
+    /** Rows of the caption in 4 px steps up from the frame's bottom line (the shader's mode 9). */
+    private static final int CAP_CLOUD = 15;
+    private static final int CAP_LINE_TOP = 15;
+    private static final int CAP_LINE_LOW = 7;
+    private static final int CAP_GEM = 6;
+    private static final int CAP_ONE = 9;
+    private static final int CAP_FIRST = 10;
+    private static final int CAP_SECOND = 7;
+
     private ScreenArt() {
     }
 
@@ -138,5 +150,96 @@ final class ScreenArt {
                     PanelPalette.screen(PanelPalette.BANNER, SUB_Y / 4, fade, PanelPalette.LEVEL));
         }
         return age < 3 + name.length() + 8 || age < 22 || leaving;
+    }
+
+    /**
+     * The caption at {@code age} of {@code life} ticks: a told or spoken line low on the screen, in the banner's
+     * hand. A soft dark cloud, a gilded line over and under it with the gem on the lower one, and between them the
+     * line itself in the game's own lettering (any script), written in a few ticks; {@code speaker} (may be empty)
+     * stands in front of it in gold. Up to two rows. It sits above the film frame's lower pendant, so it reads
+     * the same inside a film and outside one. True while something of it still moves.
+     */
+    static boolean caption(HudPen pen, String speaker, String text, int age, int life) {
+        if (age < 0 || age >= life || text == null || text.isEmpty()) {
+            return false;
+        }
+        String who = speaker == null || speaker.isEmpty() ? "" : speaker + "  ";
+        int whoW = HudPen.textWidth(who, false);
+        java.util.List<String> rows = wrap(text, CAPTION_WRAP, whoW);
+        int left = life - age;
+        boolean leaving = left <= HudStage.CAPTION_OUT_TICKS;
+        int out = leaving ? Math.min(3, 1 + (HudStage.CAPTION_OUT_TICKS - left) / 3) : 0;
+        int plate = Math.max(out, 3 - age / 2);
+        int widest = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            widest = Math.max(widest, HudPen.textWidth(rows.get(i), false) + (i == 0 ? whoW : 0));
+        }
+        // the cloud: one for a short line, three side by side for a long one
+        int[] clouds = widest > 190 ? new int[] {-96, 0, 96} : new int[] {0};
+        for (int dx : clouds) {
+            pen.at(dx - SHADE_W / 2).screen(BANNER_SHADE, SHADE_W,
+                    PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_CLOUD, plate, W));
+        }
+        pen.at(-STRIP / 2).screen(BANNER_LINE_TOP, STRIP, PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_LINE_TOP, plate, W));
+        pen.at(-STRIP / 2).screen(BANNER_LINE_TOP, STRIP, PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_LINE_LOW, plate, W));
+        if (age >= 4) {
+            pen.at(-GEM_W / 2).screen(BANNER_GEM, GEM_W,
+                    PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_GEM, Math.max(out, 3 - (age - 4) / 2), W));
+        }
+        // the line: written from the left, four letters a tick, each one coming up through 25 / 50 / 75 %
+        int shown = (age - 2) * 4;
+        int index = 0;
+        for (int r = 0; r < rows.size(); r++) {
+            String row = rows.get(r);
+            int rowW = HudPen.textWidth(row, false) + (r == 0 ? whoW : 0);
+            int y = rows.size() == 1 ? CAP_ONE : r == 0 ? CAP_FIRST : CAP_SECOND;
+            pen.at(-rowW / 2);
+            if (r == 0 && !who.isEmpty()) {
+                pen.text(who, PanelPalette.screen(PanelPalette.MID_BOTTOM, y, plate, PanelPalette.LEVEL), false);
+            }
+            for (int i = 0; i < row.length(); ) {
+                int cp = row.codePointAt(i);
+                int n = Character.charCount(cp);
+                int since = shown - index;
+                index++;
+                String c = row.substring(i, i + n);
+                i += n;
+                if (since < 0) {
+                    // not written yet: its room is kept
+                    pen.at(pen.x() + HudPen.textWidth(c, false));
+                    continue;
+                }
+                int fade = Math.max(out, 3 - since / 2);
+                pen.text(c, PanelPalette.screen(PanelPalette.MID_BOTTOM, y, fade, PanelPalette.LABEL), false);
+            }
+        }
+        return age < CAPTION_IN + index / 4 + 4 || leaving;
+    }
+
+    /** {@code text} in at most two rows of {@code px}; the first row is {@code lead} px shorter (the speaker). */
+    private static java.util.List<String> wrap(String text, int px, int lead) {
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        StringBuilder row = new StringBuilder();
+        for (String word : text.trim().split("\\s+")) {
+            String tried = row.length() == 0 ? word : row + " " + word;
+            int room = px - (rows.isEmpty() ? lead : 0);
+            if (row.length() > 0 && HudPen.textWidth(tried, false) > room) {
+                if (rows.size() == 1) {
+                    // a third row has no room: the second one takes the rest
+                    row.append(' ').append(word);
+                    continue;
+                }
+                rows.add(row.toString());
+                row.setLength(0);
+                row.append(word);
+            } else {
+                row.setLength(0);
+                row.append(tried);
+            }
+        }
+        if (row.length() > 0) {
+            rows.add(row.toString());
+        }
+        return rows;
     }
 }

@@ -53,15 +53,25 @@ import java.util.Map;
  * {@code x y z} is where the display stands (the centre of the cell the prop's foot is in), {@code yaw} turns the
  * model's front (south, +z) like a player's yaw, {@code lift} is the model centre's height above that point in
  * blocks (0.5 for a model whose foot is at its y = 0), {@code scale} grows it about its centre.
+ *
+ * <p>A second list, {@code "ropes"}, hangs lines between two points (a ship's mooring lines): see {@link #rope}.
  */
 public final class WorldDecor implements Listener {
 
     public static final String TAG = "ae_world_decor";
     public static final String FILE = "decor.json";
 
+    /**
+     * @param turn  a length of rope: the rotation that lays the model's front axis along it (then {@code yaw},
+     *              {@code scale} and {@code lift} are not used), else null
+     * @param size  a length of rope: its thickness (x, y) and its length (z)
+     */
     private record Prop(ItemStack item, double x, double y, double z, float yaw, float scale, float lift,
-                        float viewRange) {
+                        float viewRange, Quaternionf turn, Vector3f size) {
     }
+
+    /** A rope is laid in lengths of about this many blocks, each a straight piece of its curve. */
+    private static final double ROPE_PIECE = 0.8;
 
     private final Plugin plugin;
     /** world name -> chunk key -> props standing in that chunk */
@@ -112,6 +122,17 @@ public final class WorldDecor implements Listener {
                 byChunk.computeIfAbsent(key, k -> new ArrayList<>()).add(prop);
                 count++;
             }
+            // ropes (2026-12-05): {"ropes": [{"item": ..., "cmd": 8461, "from": [x, y, z], "to": [x, y, z],
+            //                                  "sag": 0.35, "thick": 1.0}]}: a line between two points that hangs
+            // through by "sag" blocks in the middle, laid as short straight lengths of the rope model
+            JsonArray ropes = root.has("ropes") ? root.getAsJsonArray("ropes") : new JsonArray();
+            for (JsonElement el : ropes) {
+                for (Prop piece : rope(el.getAsJsonObject())) {
+                    long key = Chunk.getChunkKey((int) Math.floor(piece.x) >> 4, (int) Math.floor(piece.z) >> 4);
+                    byChunk.computeIfAbsent(key, k -> new ArrayList<>()).add(piece);
+                    count++;
+                }
+            }
         } catch (IOException | RuntimeException e) {
             plugin.getLogger().warning("WorldDecor: could not read " + file + ": " + e.getMessage());
             return;
@@ -136,7 +157,50 @@ public final class WorldDecor implements Listener {
             item.setItemMeta(meta);
         }
         return new Prop(item, num(o, "x", 0), num(o, "y", 64), num(o, "z", 0), (float) num(o, "yaw", 0),
-                (float) num(o, "scale", 1), (float) num(o, "lift", 0.5), (float) num(o, "view", 1.5));
+                (float) num(o, "scale", 1), (float) num(o, "lift", 0.5), (float) num(o, "view", 1.5), null, null);
+    }
+
+    /** The lengths of one rope: a parabola from "from" to "to" that hangs through by "sag" in the middle. */
+    private static List<Prop> rope(JsonObject o) {
+        List<Prop> out = new ArrayList<>();
+        Prop base = parse(o);
+        if (base == null || !o.has("from") || !o.has("to")) {
+            return out;
+        }
+        JsonArray a = o.getAsJsonArray("from");
+        JsonArray b = o.getAsJsonArray("to");
+        if (a.size() < 3 || b.size() < 3) {
+            return out;
+        }
+        double ax = a.get(0).getAsDouble(), ay = a.get(1).getAsDouble(), az = a.get(2).getAsDouble();
+        double bx = b.get(0).getAsDouble(), by = b.get(1).getAsDouble(), bz = b.get(2).getAsDouble();
+        double sag = num(o, "sag", 0.3);
+        float thick = (float) num(o, "thick", 1.0);
+        double span = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az));
+        if (span < 0.05 || span > 64.0) {
+            return out;
+        }
+        int n = Math.max(2, (int) Math.ceil(span / ROPE_PIECE));
+        double px = ax, py = ay, pz = az;
+        for (int i = 1; i <= n; i++) {
+            double t = i / (double) n;
+            double qx = ax + (bx - ax) * t;
+            double qy = ay + (by - ay) * t - sag * 4.0 * t * (1.0 - t);
+            double qz = az + (bz - az) * t;
+            double dx = qx - px, dy = qy - py, dz = qz - pz;
+            double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (len > 1.0e-4) {
+                Quaternionf turn = new Quaternionf().rotationTo(0f, 0f, 1f, (float) (dx / len), (float) (dy / len),
+                        (float) (dz / len));
+                // a hair longer than the piece, so two lengths never show a gap at a bend
+                out.add(new Prop(base.item, (px + qx) / 2.0, (py + qy) / 2.0, (pz + qz) / 2.0, 0f, 1f, 0f,
+                        base.viewRange, turn, new Vector3f(thick, thick, (float) (len * 1.04))));
+            }
+            px = qx;
+            py = qy;
+            pz = qz;
+        }
+        return out;
     }
 
     private static double num(JsonObject o, String key, double fallback) {
@@ -164,8 +228,12 @@ public final class WorldDecor implements Listener {
                 d.setViewRange(prop.viewRange);
                 d.setShadowRadius(0f);
                 d.setBillboard(Display.Billboard.FIXED);
-                d.setTransformation(new Transformation(new Vector3f(0f, prop.lift, 0f), face,
-                        new Vector3f(prop.scale, prop.scale, prop.scale), flip));
+                if (prop.turn != null) {
+                    d.setTransformation(new Transformation(new Vector3f(), prop.turn, prop.size, new Quaternionf()));
+                } else {
+                    d.setTransformation(new Transformation(new Vector3f(0f, prop.lift, 0f), face,
+                            new Vector3f(prop.scale, prop.scale, prop.scale), flip));
+                }
             }));
         }
         shown.computeIfAbsent(world.getName(), k -> new HashMap<>()).put(key, out);

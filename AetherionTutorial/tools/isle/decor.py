@@ -267,9 +267,31 @@ def near(w, x, z, r, kinds=("lamp",)):
     return False
 
 
+def rope(w, a, b, sag=0.25, thick=1.0, name="mooring_rope"):
+    """A line hanging between two points (x, y, z in blocks, not cells): a ship's mooring line. WorldDecor lays it
+    as short lengths of the rope model along a curve that hangs through by `sag` blocks in the middle."""
+    if not hasattr(w, "ropes"):
+        w.ropes = []
+    w.ropes.append({"item": WORLD_ITEM, "cmd": WORLD[name]["cmd"], "from": [round(v, 3) for v in a],
+                    "to": [round(v, 3) for v in b], "sag": round(sag, 3), "thick": round(thick, 3)})
+
+
+def mooring(w, x, y, z, to_x, hull_y=None, sag=0.22):
+    """A ship made fast along +x: a bollard in the cell (x, y, z) on the quay's edge, its line running east to the
+    ship's side at x = to_x (the west face of the first hull cell)."""
+    put(w, "bollard", x + 0.5, y, z + 0.5, yaw=yaw_toward(1, 0, "front"), light=0, posts=False)
+    eye = WORLD["bollard"]["rope_eye"]
+    start = (x + 0.5 + (eye[2] - 8.0) / 16.0, y + eye[1] / 16.0, z + 0.5)
+    rope(w, start, (float(to_x), (y + 0.55) if hull_y is None else hull_y, z + 0.5), sag=sag)
+
+
 def listing(w):
     """What decor.json holds: the props in a stable order, without the generator's own notes."""
     keys = ("item", "cmd", "x", "y", "z", "yaw", "scale", "lift")
     out = [dict({k: p[k] for k in keys}, **({"view": p["view"]} if "view" in p else {})) for p in w.props]
     out.sort(key=lambda p: (p["x"], p["z"], p["y"], p["cmd"], p["yaw"]))
-    return {"props": out}
+    doc = {"props": out}
+    ropes = getattr(w, "ropes", None)
+    if ropes:
+        doc["ropes"] = sorted(ropes, key=lambda r: (r["from"], r["to"]))
+    return doc

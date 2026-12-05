@@ -23,6 +23,7 @@ HEAD_Z1 = 96
 # the cog lies north-south on the pier's east side, bow to the quay: turned a quarter, her box starts here (the bow
 # at its low z, her starboard side, the cog's z 15, at x 29), the sea level on her layer COG_WATER
 SHIP_AT = (25, SEA - library.COG_WATER, 81)
+MOORING_Z = (SHIP_AT[2] + 9, SHIP_AT[2] + 13)      # the rows the ferry's two lines run in
 GANG_Z = (96, 97)                       # the gangway crosses the gap at x = 28 to the opening in her bulwark
 BELL = (22, 77)                         # the bell frame on the quay
 
@@ -242,13 +243,15 @@ def _ship(w, c):
             if inside and "waterlogged=true" in st:
                 # straight into the array: World.set would let the sea that stood here waterlog it again
                 w.blocks[wy - w.y0, wz - w.z0, wx - w.x0] = w.id(st.replace("waterlogged=true", "waterlogged=false"))
-    # mooring lines from the pier's edge to her side: the bow line and a spring aft of it
-    for z in (SHIP_AT[2] + 9, SHIP_AT[2] + 13):
+    # mooring lines from the pier's edge to her side: the bow line and a spring aft of it. Since 2026-12-05 (Robb:
+    # "custom seil prop mit so ner art teil") each is a bollard on the pier and a hanging line (decor.json "ropes"),
+    # where rows of chain blocks used to run. The live isle got them by deploy/thirdrun/moorings.py.
+    for z in MOORING_Z:
         x = PIER_X2 + 1
         while x < PIER_X2 + 7 and c.name(x, G + 1, z) == "air":
             x += 1
-        for xx in range(PIER_X2 + 1, x):
-            c.set(xx, G + 1, z, "chain[axis=x]")
+        if x > PIER_X2 + 1:
+            decor.mooring(c.w, PIER_X2, G + 1, z, x)
     mx, mz = library.COG_MAST
     deck = library.COG_DECK
     # the films hang their keys off ferry_deck (Scenes.arrive and depart): on the port side of the waist the flight in

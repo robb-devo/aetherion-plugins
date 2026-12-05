@@ -40,6 +40,12 @@ public final class AetherionHub extends JavaPlugin {
         saveDefaultConfig();
 
         hub = new HubService(this, new PlayerHubStorage(this, getDataFolder()));
+        // a wipe on any backend reaches the lobby too (no Items there to do it)
+        de.aetherion.core.wipe.PlayerWipes.register("hub", id -> {
+            if (hub != null) {
+                hub.wipePlayer(id);
+            }
+        });
         hub.ensureDefaultSpawns();
         hub.repairSpawnLayout();
         menu = new SpawnMenu(hub);

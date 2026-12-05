@@ -41,6 +41,11 @@ public final class AetherionFishing extends JavaPlugin {
             controller.hooks(isle);
             access = new FishAccessImpl(isle);
             AetherServices.registerFishing(access);
+            de.aetherion.core.wipe.PlayerWipes.register("fishing", id -> {
+                if (isle != null) {
+                    isle.wipe(id);
+                }
+            });
         } catch (RuntimeException | LinkageError error) {
             getLogger().severe("Fishing Isle failed to start (harbour fishing unaffected): " + error);
             if (isle != null) {

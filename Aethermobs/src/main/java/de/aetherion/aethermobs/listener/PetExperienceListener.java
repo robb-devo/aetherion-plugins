@@ -117,13 +117,7 @@ public class PetExperienceListener implements Listener {
             if (collection != null) {
                 plugin.getPetDataManager().save(collection);
             }
-            player.sendMessage(
-                    "§d✦ §f"
-                            + pet.getDefinition().getDisplayName()
-                            + " §7reached §eLevel "
-                            + currentLevel
-                            + "§7!"
-            );
+            de.aetherion.aethermobs.pet.PetExpTreat.levelled(player, pet.getDefinition().getDisplayName(), currentLevel);
             return;
         }
 

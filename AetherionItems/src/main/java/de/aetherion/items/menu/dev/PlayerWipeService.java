@@ -4,7 +4,7 @@ import de.aetherion.core.AetherionCore;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.network.NetworkLang;
 import de.aetherion.core.network.ServerNames;
-import de.aetherion.core.wipe.WipeLayout;
+import de.aetherion.core.wipe.PlayerWipes;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.rank.RankBadgeService;
 import de.aetherion.items.storage.LoadoutManager;
@@ -20,20 +20,11 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Method;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Properties;
-import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
-import java.util.stream.Stream;
 
 /**
  * Full account wipe from the DEV menu: the character goes back to a newcomer's, so the lobby sends them to
@@ -43,15 +34,18 @@ import java.util.stream.Stream;
  * hook can save stale RAM. Then, once the quit hooks have run (they pack the character and save the quest file
  * once more), every file named after the player goes: in the network's shared folder (character in flight,
  * ledger, shared progress, the Morningbell ticket, language, chat badge) and in the per-player folders of every
- * backend (vanilla player files, storage, loadouts, quests, pets, hub, beta, Essentials). Without the ledger, the
- * quest file and the ticket the lobby sees a newcomer, writes a fresh ticket and Morningbell clears its own
- * leftovers ({@code Sandbox}).
+ * backend (vanilla player files, storage, loadouts, stash, quests, pets, hub, beta, Essentials). Without the
+ * ledger, the quest file and the ticket the lobby sees a newcomer, writes a fresh ticket and Morningbell clears
+ * its own leftovers ({@code Sandbox}).
+ *
+ * <p>Network-wide since 2026-12-05 (Robb wiped, played Morningbell and arrived in the capital with his old
+ * Mining profile: the Morningbell server had kept it and packed it into the new character). The wipe leaves a
+ * mark in the shared folder ({@link PlayerWipes#mark}); every other backend forgets the player (the same stores
+ * as here, {@link #local}, and each plugin's own hook) before it lets them in again. The sibling folders are now
+ * found too ({@link PlayerWipes#backends}; the old lookup started from a relative path and found none).
  *
  * <p>Never touched: ranks (player-ranks.yml, the shared {@code ranks/} records, LuckPerms, TAB; special ranks
- * such as Admin stay), other players,
- * configs. What other running backends hold in RAM inside shared multi-player files (coins.yml and the like on a
- * server the player is not on) stays until that server's next wipe; a new character arriving there overwrites
- * what it carries.
+ * such as Admin stay), other players, configs.
  */
 public final class PlayerWipeService {
 
@@ -60,18 +54,6 @@ public final class PlayerWipeService {
 
     /** Shared folders whose files are per player (named {@code <uuid>…}). */
     private static final List<String> SHARED_AREAS = List.of("transfer", "progress", "tutorial", "lang", "badges");
-    /** Per-player folders inside each backend. */
-    private static final List<String> SERVER_AREAS = List.of(
-            "plugins/AetherionItems/storage", "plugins/AetherionItems/loadouts",
-            "plugins/AetherionQuests/players", "plugins/AetherionQuests/data",
-            "plugins/AetherMobs/pets",
-            "plugins/AetherionHub/players", "plugins/AetherionHub/origin-players",
-            "plugins/AetherionBeta/players",
-            "plugins/AetherionCore/carry",
-            "plugins/AetherionDungeons/transfer-snapshots",
-            "plugins/Essentials/userdata");
-    private static final List<String> WORLD_AREAS = List.of("playerdata", "stats", "advancements");
-
     private PlayerWipeService() {
     }
 
@@ -90,6 +72,62 @@ public final class PlayerWipeService {
             clearBody(online);
             cleared.add("inventory+ender+xp");
         }
+
+        // 2-7) Every store of this server, then what the other plugins registered with Core
+        local(plugin, targetId, online, cleared, false);
+        cleared.addAll(PlayerWipes.runHooks(targetId, HOOK));
+
+        // 8) Files first (the lobby must not see the old ticket or language when the kick lands there), then kick
+        int files = sweep(plugin, targetId, true);
+        // every other backend forgets them before their next login there
+        PlayerWipes.mark(targetId);
+        boolean kicked = false;
+        if (wasOnline) {
+            Player still = Bukkit.getPlayer(targetId);
+            if (still != null && still.isOnline()) {
+                still.kickPlayer("§cAccount wiped§7 — back to a brand-new character.\n"
+                        + "§7Join again and press §fPlay§7: Morningbell starts from the first bell.");
+                kicked = true;
+            }
+        }
+        // 9) After the quit hooks (character pack, quest file, Morningbell entry): everything named after them again
+        Bukkit.getScheduler().runTaskLater(plugin, () -> afterQuit(plugin, targetId, name, operator, true), 2L);
+        // late savers (one second on); the lobby may already have written the fresh ticket by then, it stays
+        Bukkit.getScheduler().runTaskLater(plugin, () -> afterQuit(plugin, targetId, name, operator, false), 20L);
+        cleared.add("network-files");
+
+        String note = "Ranks kept. Next join: Play → Morningbell, fresh.";
+        plugin.getLogger().info("DEV wipe " + name + " (" + targetId + ") by "
+                + (operator == null ? "console" : operator.getName())
+                + ": " + String.join(", ", cleared) + " (" + files + " files before the kick)");
+        if (operator != null && operator.isOnline()) {
+            operator.sendMessage("§c§lWIPE §7→ §f" + name);
+            operator.sendMessage("§7Cleared: §f" + String.join("§8, §f", cleared));
+            if (kicked) {
+                operator.sendMessage("§ePlayer kicked so RAM could not re-save stale data.");
+            }
+            operator.sendMessage("§a" + note);
+        }
+        return new Result(name, targetId, kicked, List.copyOf(cleared), note);
+    }
+
+    private static final String HOOK = "items";
+
+    /** Called once by Items: this server can forget a player on another backend's wipe. */
+    public static void arm(AetherionItems plugin) {
+        PlayerWipes.register(HOOK, id -> local(plugin, id, Bukkit.getPlayer(id), new ArrayList<>(), true));
+    }
+
+    /**
+     * Everything this server holds about the player in RAM and in its multi-player files, with the player online
+     * (the wipe itself) or offline (another backend wiped them; see {@link PlayerWipes}).
+     *
+     * <p>{@code later}: this is not the moment of the wipe. A per-player folder that is a link into the shared
+     * folder (loadouts and quest files on the main world and the dungeon server) is left alone then: the wipe
+     * itself emptied it, and what is in there now belongs to the new character.
+     */
+    static void local(AetherionItems plugin, UUID targetId, Player online, List<String> cleared, boolean later) {
+        boolean wasOnline = online != null && online.isOnline();
 
         // 2) Skills / loadout pads (skill slots)
         if (plugin.getSkills() != null) {
@@ -137,19 +175,25 @@ public final class PlayerWipeService {
             cleared.add("colosseum");
         }
 
-        // 5) Storage pages + armor pads (loadouts)
+        // 5) Storage pages, armor pads (loadouts), overflow stash
         if (plugin.getStorageInventory() != null && wasOnline) {
             plugin.getStorageInventory().clearStorage(online);
             cleared.add("storage");
         }
-        new LoadoutManager(plugin).wipePlayer(targetId);
-        cleared.add("loadouts");
+        if (!later || PlayerWipes.own(new File(plugin.getDataFolder(), "loadouts"))) {
+            new LoadoutManager(plugin).wipePlayer(targetId);
+            cleared.add("loadouts");
+        }
+        if (plugin.overflowStash() != null) {
+            plugin.overflowStash().wipe(targetId);
+            cleared.add("stash");
+        }
 
         // 6) Rank → Adventurer (never strip special ranks / Admin)
         wipeRank(plugin, targetId, cleared);
 
         // 7) The other plugins on this server (reflection — no compile deps)
-        if (wipeQuests(targetId, online)) {
+        if (wipeQuests(targetId, online, later)) {
             cleared.add("quests+npc-memory");
         }
         if (wipeHub(targetId)) {
@@ -161,42 +205,12 @@ public final class PlayerWipeService {
         if (invoke(plugin("AetherionBeta"), "store", "reset", targetId)) {
             cleared.add("beta");
         }
+        invoke(plugin("AetherionTutorial"), "store", "forget", targetId);
         wipeIsleProfiles(targetId, online, cleared);
         if (Boolean.TRUE.equals(call(call(plugin("AetherionGuilds"), "getPersonalIslands"), "wipe",
                 new Class<?>[] {UUID.class, boolean.class}, targetId, true))) {
             cleared.add("island");
         }
-
-        // 8) Files first (the lobby must not see the old ticket or language when the kick lands there), then kick
-        int files = sweep(plugin, targetId, true);
-        boolean kicked = false;
-        if (wasOnline) {
-            Player still = Bukkit.getPlayer(targetId);
-            if (still != null && still.isOnline()) {
-                still.kickPlayer("§cAccount wiped§7 — back to a brand-new character.\n"
-                        + "§7Join again and press §fPlay§7: Morningbell starts from the first bell.");
-                kicked = true;
-            }
-        }
-        // 9) After the quit hooks (character pack, quest file, Morningbell entry): everything named after them again
-        Bukkit.getScheduler().runTaskLater(plugin, () -> afterQuit(plugin, targetId, name, operator, true), 2L);
-        // late savers (one second on); the lobby may already have written the fresh ticket by then, it stays
-        Bukkit.getScheduler().runTaskLater(plugin, () -> afterQuit(plugin, targetId, name, operator, false), 20L);
-        cleared.add("network-files");
-
-        String note = "Ranks kept. Next join: Play → Morningbell, fresh.";
-        plugin.getLogger().info("DEV wipe " + name + " (" + targetId + ") by "
-                + (operator == null ? "console" : operator.getName())
-                + ": " + String.join(", ", cleared) + " (" + files + " files before the kick)");
-        if (operator != null && operator.isOnline()) {
-            operator.sendMessage("§c§lWIPE §7→ §f" + name);
-            operator.sendMessage("§7Cleared: §f" + String.join("§8, §f", cleared));
-            if (kicked) {
-                operator.sendMessage("§ePlayer kicked so RAM could not re-save stale data.");
-            }
-            operator.sendMessage("§a" + note);
-        }
-        return new Result(name, targetId, kicked, List.copyOf(cleared), note);
     }
 
     private static void afterQuit(AetherionItems plugin, UUID id, String name, Player operator, boolean tutorial) {
@@ -236,84 +250,17 @@ public final class PlayerWipeService {
                 if (!tutorial && area.equals("tutorial")) {
                     continue;
                 }
-                removed += deleteNamed(plugin, new File(shared, area).toPath(), prefix, 5);
+                removed += PlayerWipes.deleteNamed(new File(shared, area).toPath(), prefix, 5);
             }
-        }
-        Set<File> servers = new LinkedHashSet<>();
-        servers.add(canonical(Bukkit.getWorldContainer()));
-        if (core != null) {
-            try {
-                for (File peer : new WipeLayout(core, core.getServer().getWorldContainer()).peerServerFolders()) {
-                    servers.add(canonical(peer));
-                }
-            } catch (RuntimeException ex) {
-                plugin.getLogger().warning("DEV wipe: backend folders not listed: " + ex.getMessage());
-            }
-        }
-        for (File server : servers) {
-            if (server == null || !new File(server, "plugins/AetherionCore").isDirectory()) {
-                continue;
-            }
-            for (String area : SERVER_AREAS) {
-                removed += deleteNamed(plugin, new File(server, area).toPath(), prefix, 1);
-            }
-            File world = new File(server, levelName(server));
-            for (String area : WORLD_AREAS) {
-                removed += deleteNamed(plugin, new File(world, area).toPath(), prefix, 1);
-            }
-        }
-        return removed;
-    }
-
-    /** Regular files below {@code root} (links are never followed) whose name starts with {@code prefix}. */
-    private static int deleteNamed(AetherionItems plugin, Path root, String prefix, int depth) {
-        if (!Files.isDirectory(root)) {
-            return 0;
-        }
-        List<Path> hits;
-        try (Stream<Path> walk = Files.walk(root, depth)) {
-            hits = walk.filter(p -> p.getFileName().toString().startsWith(prefix)
-                    && Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS)).toList();
-        } catch (IOException | RuntimeException ex) {
-            plugin.getLogger().warning("DEV wipe: could not read " + root + ": " + ex.getMessage());
-            return 0;
-        }
-        int removed = 0;
-        for (Path hit : hits) {
-            try {
-                if (Files.deleteIfExists(hit)) {
-                    removed++;
-                }
-            } catch (IOException ex) {
-                plugin.getLogger().warning("DEV wipe: could not delete " + hit + ": " + ex.getMessage());
-            }
-        }
-        return removed;
-    }
-
-    private static String levelName(File server) {
-        File props = new File(server, "server.properties");
-        if (props.isFile()) {
-            Properties properties = new Properties();
-            try (InputStream in = Files.newInputStream(props.toPath())) {
-                properties.load(in);
-                String level = properties.getProperty("level-name", "world").trim();
-                return level.isEmpty() ? "world" : level;
-            } catch (IOException | IllegalArgumentException ignored) {
-            }
-        }
-        return "world";
-    }
-
-    private static File canonical(File file) {
-        if (file == null) {
-            return null;
         }
         try {
-            return file.getCanonicalFile();
-        } catch (IOException ex) {
-            return file.getAbsoluteFile();
+            for (File server : PlayerWipes.backends()) {
+                removed += PlayerWipes.sweepServer(server, id, true);
+            }
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("DEV wipe: backend folders not swept: " + ex.getMessage());
         }
+        return removed;
     }
 
     // ------------------------------------------------------------------ this server
@@ -369,7 +316,7 @@ public final class PlayerWipeService {
         cleared.add("rank→adventurer");
     }
 
-    private static boolean wipeQuests(UUID targetId, Player online) {
+    private static boolean wipeQuests(UUID targetId, Player online, boolean later) {
         Plugin quests = plugin("AetherionQuests");
         if (quests == null) {
             return false;
@@ -379,8 +326,11 @@ public final class PlayerWipeService {
             if (online != null && online.isOnline()) {
                 manager.getClass().getMethod("resetAllQuests", Player.class).invoke(manager, online);
             } else {
-                Object storage = quests.getClass().getMethod("getPlayerQuestStorage").invoke(quests);
-                storage.getClass().getMethod("wipePlayer", UUID.class).invoke(storage, targetId);
+                // the quest files of some backends are one shared folder: after the wipe it holds the new character
+                if (!later || PlayerWipes.own(new File(quests.getDataFolder(), "players"))) {
+                    Object storage = quests.getClass().getMethod("getPlayerQuestStorage").invoke(quests);
+                    storage.getClass().getMethod("wipePlayer", UUID.class).invoke(storage, targetId);
+                }
                 manager.getClass().getMethod("forgetPlayer", UUID.class).invoke(manager, targetId);
             }
         } catch (ReflectiveOperationException | RuntimeException ex) {
@@ -443,15 +393,19 @@ public final class PlayerWipeService {
 
     /** Farm Eldervale, Fishing Isle and Mining Isle profiles of this server (online), Foraging Isle by id. */
     private static void wipeIsleProfiles(UUID targetId, Player online, List<String> cleared) {
+        // each isle plugin registers its own hook with Core (works offline); an older jar only knows the DEV verb
         if (online != null && online.isOnline()) {
             try {
-                if (AetherServices.farming() != null && AetherServices.farming().devAction(online, "profile:reset") != null) {
+                if (!PlayerWipes.registered("farming") && AetherServices.farming() != null
+                        && AetherServices.farming().devAction(online, "profile:reset") != null) {
                     cleared.add("farm-isle");
                 }
-                if (AetherServices.fishing() != null && AetherServices.fishing().devAction(online, "profile:reset") != null) {
+                if (!PlayerWipes.registered("fishing") && AetherServices.fishing() != null
+                        && AetherServices.fishing().devAction(online, "profile:reset") != null) {
                     cleared.add("fish-isle");
                 }
-                if (AetherServices.mining() != null && AetherServices.mining().devAction(online, "profile:reset") != null) {
+                if (!PlayerWipes.registered("mining") && AetherServices.mining() != null
+                        && AetherServices.mining().devAction(online, "profile:reset") != null) {
                     cleared.add("mine-isle");
                 }
             } catch (RuntimeException ex) {

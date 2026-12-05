@@ -35,6 +35,40 @@ public final class FancyNpcFacade {
         return fancy != null && fancy.isEnabled();
     }
 
+    /**
+     * FancyNpcs answers a second click inside an NPC's interaction cooldown with a chat line ("You're currently on
+     * cooldown. 430ms remaining."). Robb 2026-12-05: that line has to go. Its own switch is
+     * {@code disable_interaction_cooldown_message} in FancyNpcs' config.yml (the deploy sets it); this sets the
+     * loaded value too, so a server whose config was never patched is quiet as well. True when a switch was found.
+     */
+    public static boolean quietCooldownMessage() {
+        if (!isAvailable()) {
+            return false;
+        }
+        try {
+            Object api = plugin();
+            Object config = api.getClass().getMethod("getFancyNpcConfig").invoke(api);
+            if (config == null) {
+                return false;
+            }
+            boolean found = false;
+            for (Class<?> type = config.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+                for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+                    String name = field.getName().toLowerCase(java.util.Locale.ROOT);
+                    if (field.getType() == boolean.class && name.contains("cooldown") && name.contains("message")
+                            && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                        field.setAccessible(true);
+                        field.setBoolean(config, true);
+                        found = true;
+                    }
+                }
+            }
+            return found;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            return false;
+        }
+    }
+
     public static Object plugin() throws ReflectiveOperationException {
         return Class.forName(API_CLASS).getMethod("get").invoke(null);
     }

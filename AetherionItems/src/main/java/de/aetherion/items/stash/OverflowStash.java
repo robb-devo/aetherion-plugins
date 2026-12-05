@@ -351,6 +351,17 @@ public final class OverflowStash implements Stash.Backend, Listener, CommandExec
         noted.remove(id);
     }
 
+    /** Player wipe: nothing kept back, in RAM or on disk. */
+    public void wipe(UUID id) {
+        stashes.remove(id);
+        dirty.remove(id);
+        noted.remove(id);
+        File file = new File(folder, id + ".yml");
+        if (file.isFile() && !file.delete()) {
+            plugin.getLogger().warning("Stash file of " + id + " could not be removed.");
+        }
+    }
+
     private List<ItemStack> of(UUID id) {
         return stashes.computeIfAbsent(id, this::load);
     }

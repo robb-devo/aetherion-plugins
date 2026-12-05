@@ -574,6 +574,12 @@ public final class MineIsle implements Listener, StatProvider {
         return rhythm;
     }
 
+    /** Player wipe (also with the player offline): the isle forgets them. */
+    public void wipe(java.util.UUID id) {
+        profiles().reset(id);
+        rhythm.clear(id);
+    }
+
     CrystalFinds crystals() {
         return crystals;
     }

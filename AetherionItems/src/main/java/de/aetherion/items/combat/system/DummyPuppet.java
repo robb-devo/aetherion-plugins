@@ -22,6 +22,13 @@ import java.util.List;
  * <p>It is a quintain: it turns on its post. The lance draws back and thrusts for the jab; for the slam the whole
  * body winds back and swings round once. A hit rocks it on its foot.
  *
+ * <p>2026-12-05 (Robb's third run: "den angriff / phasen erkennt man null ... wie die krabbe, nur noch einfacher
+ * und eindeutiger"): every attack now reads as three plain phases, and the dummy says them with its whole body
+ * and one colour, no light effects. <b>Ready</b>: it snaps into a held pose within a few ticks (lance far back and
+ * the body leaning away for the jab; wound right round for the slam) and its outline glows in the colour of the
+ * answer, yellow for "parry", red for "roll". <b>Now</b>: the outline turns white and the pose tightens once.
+ * <b>Blow</b>: the thrust or the swing, the glow goes out, it stands straight again.
+ *
  * <p>All parts stand on the golem's feet and share its yaw, so turning the dummy is one rotation per part; what a
  * part does on top of that (the turn round the post, the rock, the lance's thrust) is in its transformation.
  */
@@ -44,6 +51,12 @@ final class DummyPuppet {
     private float turn;
     private float rock;
     private float thrust;
+
+    /** Outline colours of the phases: the answer the player owes (as the word over its head), then "now". */
+    private static final org.bukkit.Color PARRY_GLOW = org.bukkit.Color.fromRGB(0xFFD24A);
+    private static final org.bukkit.Color ROLL_GLOW = org.bukkit.Color.fromRGB(0xFF4A3A);
+    private static final org.bukkit.Color NOW_GLOW = org.bukkit.Color.fromRGB(0xFFFFFF);
+    private boolean slamming;
 
     DummyPuppet(Location at) {
         this.base = at.clone();
@@ -98,33 +111,67 @@ final class DummyPuppet {
         }
     }
 
-    /** The windup: the lance draws back for a jab, the body winds back for a slam. */
+    /**
+     * Ready: the threat pose, reached in a few ticks and then held (a slow drift over the whole windup was not read
+     * as a phase at all), and the outline in the colour of the answer.
+     */
     void windup(boolean slam, int ticks, long now) {
         steps.clear();
+        slamming = slam;
+        int snap = Math.max(2, Math.min(5, ticks / 3));
         if (slam) {
-            steps.add(new Step(now, (float) Math.toRadians(-110), 0f, 0f, Math.max(2, ticks - 2)));
+            steps.add(new Step(now, (float) Math.toRadians(-125), -0.14f, 0f, snap));
         } else {
-            steps.add(new Step(now, 0f, 0f, -0.5f, Math.max(2, ticks - 2)));
+            steps.add(new Step(now, (float) Math.toRadians(-18), -0.12f, -0.9f, snap));
+        }
+        glow(slam ? ROLL_GLOW : PARRY_GLOW);
+    }
+
+    /** Now: the beat on which the answer is due. The outline turns white and the pose tightens once. */
+    void beat(long now) {
+        if (slamming) {
+            steps.add(new Step(now, (float) Math.toRadians(-140), -0.2f, 0f, 2));
+        } else {
+            steps.add(new Step(now, (float) Math.toRadians(-24), -0.16f, -1.05f, 2));
+        }
+        glow(NOW_GLOW);
+    }
+
+    /** The outline of every part in one colour, or none ({@code null}). */
+    private void glow(org.bukkit.Color color) {
+        for (Part part : parts) {
+            BlockDisplay display = part.display();
+            if (!display.isValid()) {
+                continue;
+            }
+            if (color == null) {
+                display.setGlowing(false);
+            } else {
+                display.setGlowColorOverride(color);
+                display.setGlowing(true);
+            }
         }
     }
 
     /** The blow: the lance thrusts, or the body swings round once, and comes to rest again. */
     void strike(boolean slam, long now) {
         steps.clear();
+        glow(null);
         if (slam) {
             // one full turn, in thirds: a display takes the short way between two poses
             steps.add(new Step(now, (float) Math.toRadians(40), 0f, 0f, 2));
             steps.add(new Step(now + 2, (float) Math.toRadians(190), 0f, 0f, 2));
             steps.add(new Step(now + 4, (float) Math.toRadians(360), 0f, 0f, 3));
         } else {
-            steps.add(new Step(now, 0f, 0f, 0.55f, 2));
-            steps.add(new Step(now + 4, 0f, 0f, 0f, 6));
+            steps.add(new Step(now, 0f, 0.08f, 0.6f, 2));
+            steps.add(new Step(now + 5, 0f, 0f, 0f, 6));
         }
     }
 
     /** Back to standing straight (a new drill, a dropped windup). */
     void rest(long now) {
         steps.clear();
+        glow(null);
         steps.add(new Step(now, 0f, 0f, 0f, 4));
     }
 
@@ -132,6 +179,7 @@ final class DummyPuppet {
     void hit(boolean hard, long now) {
         if (hard) {
             steps.clear();
+            glow(null);
             steps.add(new Step(now, turn, -0.34f, 0f, 2));
             steps.add(new Step(now + 8, 0f, 0f, 0f, 8));
         } else {

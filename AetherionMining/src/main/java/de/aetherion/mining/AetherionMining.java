@@ -63,6 +63,12 @@ public class AetherionMining extends JavaPlugin {
                 // Mastery, ledger, forge rep and mine tallies travel with the character. Left registered on disable
                 // so Core can still pack a player who is online while the server stops.
                 de.aetherion.core.api.AetherServices.registerPlayerData(isle.profiles().part());
+                // a wipe on any backend: this server's copy of the profile goes before the player is let in again
+                de.aetherion.core.wipe.PlayerWipes.register("mining", id -> {
+                    if (isle != null) {
+                        isle.wipe(id);
+                    }
+                });
                 PluginCommand mineisle = getCommand("mineisle");
                 if (mineisle != null) {
                     de.aetherion.mining.isle.MineCommand isleCommand = new de.aetherion.mining.isle.MineCommand(isle);

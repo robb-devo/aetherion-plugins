@@ -507,6 +507,8 @@ public class AetherionItems extends JavaPlugin {
         // the overflow stash: what the game hands a player with a full bag waits in /stash
         overflowStash = new de.aetherion.items.stash.OverflowStash(this);
         overflowStash.start();
+        // another backend wiped a player: this server forgets them before their next login here
+        de.aetherion.items.menu.dev.PlayerWipeService.arm(this);
         if (getCommand("stash") != null) {
             getCommand("stash").setExecutor(overflowStash);
         }
@@ -801,6 +803,10 @@ public class AetherionItems extends JavaPlugin {
     }
 
     private de.aetherion.items.stash.OverflowStash overflowStash;
+
+    public de.aetherion.items.stash.OverflowStash overflowStash() {
+        return overflowStash;
+    }
 
     public ItemManager getItemManager() {
         return itemManager;

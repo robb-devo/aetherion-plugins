@@ -249,6 +249,19 @@ final class SceneBody {
         }
     }
 
+    /** Something to do at this body right now: the gold "!" beside the name and the soft call (TalkAccess.notice). */
+    void notice(Collection<? extends Player> viewers) {
+        TalkAccess talk = talk();
+        if (talk == null || viewers == null || viewers.isEmpty()) {
+            return;
+        }
+        try {
+            talk.notice(speaker(), viewers);
+        } catch (RuntimeException | LinkageError ignored) {
+            // an older Quests: the bark alone
+        }
+    }
+
     @Override
     public String toString() {
         return name.toLowerCase(Locale.ROOT);

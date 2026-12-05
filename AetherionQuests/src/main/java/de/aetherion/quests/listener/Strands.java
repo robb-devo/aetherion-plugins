@@ -79,6 +79,7 @@ public final class Strands {
     private static final String SEEN_HOOK = "strand_seen_hook";
     private static final String SEEN_M3 = "strand_seen_m3";
     private static final String SEEN_HOE = "strand_seen_farm_hoe";
+    private static final String LOADOUT_TOLD = "strand_loadout_told";
     private static final String SEEN_AXE = "strand_seen_forage_axe";
 
     static final String ANYWHERE = QuestHint.SPOT_PREFIX + "anywhere";
@@ -112,6 +113,9 @@ public final class Strands {
     /** One reading of the state per player and half second: the bar, the compass and the Journal all ask. */
     private static final Map<UUID, Cached> CACHE = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> TICKED = new ConcurrentHashMap<>();
+    /** Players Miss Ledger has just offered the roads to (server tick until which the arrow waits for the pick). */
+    private static final Map<UUID, Long> CHOOSING = new ConcurrentHashMap<>();
+    private static final long CHOOSE_TICKS = 20L * 45L;
 
     private record Cached(long tick, View view) {
     }
@@ -158,6 +162,16 @@ public final class Strands {
         return "strand_pick_" + pick.name().toLowerCase(Locale.ROOT);
     }
 
+    /** A road was picked by hand (Mining included). */
+    private static boolean explicitPick(Player player) {
+        for (Pick pick : Pick.values()) {
+            if (flag(player, pickMark(pick))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The strand this player follows; nothing picked yet means ★ Mining. */
     public static Pick pick(Player player) {
         for (Pick pick : Pick.values()) {
@@ -182,11 +196,29 @@ public final class Strands {
         };
     }
 
+    /**
+     * Miss Ledger has just handed over the choice and nothing is picked yet: the arrow waits (she names no step
+     * before the player has chosen). After a while her recommendation, ★ Mining, takes over on its own.
+     */
+    private static boolean choosing(Player player) {
+        Long until = CHOOSING.get(player.getUniqueId());
+        if (until == null) {
+            return false;
+        }
+        long now = Bukkit.getCurrentTick();
+        if (now >= until || until - now > CHOOSE_TICKS) {
+            CHOOSING.remove(player.getUniqueId());
+            return false;
+        }
+        return true;
+    }
+
     /** Stores the pick and drops the old arrow; the new strand's arrow follows on the next tick. */
     public static void choose(Player player, Pick pick) {
         if (player == null || pick == null) {
             return;
         }
+        CHOOSING.remove(player.getUniqueId());
         for (Pick other : Pick.values()) {
             if (other != pick) {
                 unmark(player, pickMark(other));
@@ -199,6 +231,7 @@ public final class Strands {
 
     public static void forget(UUID id) {
         CACHE.remove(id);
+        CHOOSING.remove(id);
         TICKED.remove(id);
     }
 
@@ -361,7 +394,7 @@ public final class Strands {
                     null, null);
         }
         Pick pick = pick(player);
-        if (pick == Pick.NONE || silentOnIsle(player)) {
+        if (pick == Pick.NONE || silentOnIsle(player) || choosing(player)) {
             return null;
         }
         Inv inv = Inv.of(player);
@@ -581,10 +614,20 @@ public final class Strands {
         String mine = LangPack.ui(player, "strand.place.mine", "Shabby Mine");
         String borderlands = LangPack.ui(player, "strand.place.borderlands", "Borderlands");
         return switch (stage) {
-            case M1A -> view(stage, "foreman", LangPack.ui(player, "hint_label.foreman_shift", "Talk to the Shaft Foreman · first shift"),
-                    LangPack.ui(player, "strand.status.m1a_shift",
-                            "Next: the Shaft Foreman in the Shabby Mine. His first shift pays 32 iron, the iron for your Mining Pickaxe 2."),
-                    LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), mine);
+            case M1A -> {
+                if (flag(player, FOREMAN_TALENT) && !miningTalentSet(player) && miningTalentOpen(player)) {
+                    // his small extra step (Robb 2026-12-05): a Mining talent in a slot before he sends you down
+                    yield new View(Pick.MINE, stage.name(), ANYWHERE,
+                            LangPack.ui(player, "strand.label.m1a_talent", "Set a Mining talent · Journal › Character › Skills"),
+                            LangPack.ui(player, "strand.status.m1a_talent",
+                                    "Next: put a Mining talent into a talent slot (Journal › Character › Skills). Then the Shaft Foreman sends you down."),
+                            LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), null, "SKILLS", null);
+                }
+                yield view(stage, "foreman", LangPack.ui(player, "hint_label.foreman_shift", "Talk to the Shaft Foreman · first shift"),
+                        LangPack.ui(player, "strand.status.m1a_shift",
+                                "Next: the Shaft Foreman in the Shabby Mine. His first shift pays 32 iron, the iron for your Mining Pickaxe 2."),
+                        LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), mine);
+            }
             case M1P -> {
                 String status = LangPack.ui(player, "strand.status.m1c_pick",
                         "Next: the Mining Pickaxe 2, your pick with 32 iron and 32 coal, in the Recipe Book. Your own booster goes into it after.");
@@ -1141,8 +1184,12 @@ public final class Strands {
     // ------------------------------------------------------------------ Miss Ledger
 
     /**
-     * Ledger closes the intro (design 3.5): her stamp film, the card "THE ROADS ARE OPEN", one line naming the current
-     * step of the strand, its status line, then the four roads as chips (classic chat: clickable lines).
+     * Ledger closes the intro (design 3.5): her stamp film, the card "THE ROADS ARE OPEN", then the four roads as
+     * chips (classic chat: clickable lines).
+     *
+     * <p>2026-12-05 (Robb's third run: "sie wiederholt sich, und redet vom shaft foreman, obwohl man noch nix
+     * ausgewählt hat"): she says ONE line, everything is open and she would start with Mining, and hands over the
+     * choice. The strand's own step (the Shaft Foreman for Mining) is only named once a road is picked.
      */
     public static void ledgerClosing(Player player, QuestNPC ledger, QuestManager quests) {
         if (player == null || ledger == null) {
@@ -1150,19 +1197,19 @@ public final class Strands {
         }
         mark(player, FirstSteps.LEDGER_HORSE);
         mark(player, LEDGER_CLOSED);
+        if (!explicitPick(player)) {
+            CHOOSING.put(player.getUniqueId(), Bukkit.getCurrentTick() + CHOOSE_TICKS);
+        }
         CACHE.remove(player.getUniqueId());
         QuestHint.clearPending(player);
         Runnable rest = () -> {
             if (!player.isOnline()) {
                 return;
             }
-            View view = view(player, quests);
-            String goal = view == null ? LangPack.say(player, "strand.goal.ledger_fallback", "the Shabby Mine") : view.goal();
-            say(player, ledger, LangPack.say(player, "strand.ledger_closing",
-                    "Stamped and filed, {player}. Every road is open now, but I'd start with {goal}.").replace("{goal}", goal));
+            say(player, ledger, LangPack.say(player, "strand.ledger_closing_open",
+                    "Stamped and filed, {player}. Every road is open to you now. I would start with Mining, but the choice is yours."));
             later(55L, player, () -> {
-                roadsCard(player, view == null ? null : view.goal());
-                say(player, ledger, statusLine(player, quests));
+                roadsCard(player, null);
                 later(de.aetherion.quests.dialog.DialogPace.untilReplies(player), player, () -> offerRoads(player, ledger, quests));
             });
         };
@@ -1174,6 +1221,76 @@ public final class Strands {
         if (!staged) {
             rest.run();
         }
+    }
+
+    // ------------------------------------------------------------------ the Shaft Foreman's talent step
+
+    static final String FOREMAN_TALENT = "strand_foreman_talent";
+
+    /**
+     * The Shaft Foreman before his first shift (Robb 2026-12-05: "soll einem sagen, das man seinen skill auf nen
+     * mining skill switchen soll. als kleiner extra schritt, bevor er einen losschickt"): no Mining talent in a
+     * slot yet, so he asks for one and the arrow names the Journal page. True = handled, he keeps the shift back;
+     * false = his normal talk (the talent sits, or there is none to set).
+     */
+    public static boolean foremanTalent(Player player, QuestNPC foreman, QuestManager quests) {
+        if (!enabled() || player == null || foreman == null || quests == null
+                || !QuestStoryGate.tutorialDone(player, quests) || !MountChain.flag(player, MountChain.MOUNT)) {
+            return false;
+        }
+        Quest shift = quests.getQuest("first_shift");
+        if (shift == null || quests.getQuestState(player, shift) != de.aetherion.quests.model.QuestState.AVAILABLE) {
+            return false;
+        }
+        if (miningTalentSet(player) || !miningTalentOpen(player)) {
+            return false;
+        }
+        if (!flag(player, FOREMAN_TALENT)) {
+            mark(player, FOREMAN_TALENT);
+            say(player, foreman, LangPack.say(player, "foreman.talent_first",
+                    "Hold on, {player}. Nobody goes down my shaft with the wrong head on. Put a Mining talent in a slot first."));
+            say(player, foreman, LangPack.say(player, "foreman.talent_where",
+                    "Journal, Character, Skills. Swap one in, then talk to me again and the shift is yours."));
+        } else {
+            say(player, foreman, LangPack.say(player, "foreman.talent_again",
+                    "Mining talent first: Journal, Character, Skills. Then the shift."));
+        }
+        CACHE.remove(player.getUniqueId());
+        QuestHint.clearPending(player);
+        return true;
+    }
+
+    private static boolean miningTalentSet(Player player) {
+        try {
+            AetherionItems items = AetherionItems.getInstance();
+            if (items == null || items.getSkills() == null) {
+                return true;
+            }
+            for (AetherSkill skill : items.getSkills().equipped(player)) {
+                if (skill.category() == AetherSkill.Category.MINING) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (LinkageError | RuntimeException ex) {
+            return true;
+        }
+    }
+
+    private static boolean miningTalentOpen(Player player) {
+        try {
+            AetherionItems items = AetherionItems.getInstance();
+            if (items == null || items.getSkills() == null) {
+                return false;
+            }
+            for (AetherSkill skill : AetherSkill.values()) {
+                if (skill.category() == AetherSkill.Category.MINING && items.getSkills().talentUnlocked(player, skill)) {
+                    return true;
+                }
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+        }
+        return false;
     }
 
     /** Ledger's desk chip "Where next?" once the strands run: her status line and the four roads. */
@@ -1361,6 +1478,26 @@ public final class Strands {
                         : LangPack.ui(player, "strand.altar_warn",
                         "Rite Warden first: the rite only counts on his quest. Past the altar come Sturdy and Brute mobs, and they hit far harder.");
                 de.aetherion.core.api.ActionBarLane.show(player, Component.text(line, NamedTextColor.RED), 140, 10);
+                return;
+            }
+            if (!flag(player, LOADOUT_TOLD) && (flag(player, SEEN_M1B) || Inv.of(player).armourPieces >= 4)) {
+                // the Mining set is made (Robb 2026-12-05): one card names the loadouts, where a set has its home
+                mark(player, LOADOUT_TOLD);
+                boolean german = LangPack.german(player);
+                boolean shown = false;
+                try {
+                    shown = de.aetherion.quests.api.Cards.note(player, "✦",
+                            german ? "Loadouts: dein Mining-Set hat ein Zuhause" : "Loadouts: your Mining set has a home",
+                            List.of(german ? "§7Ein Klick dort wechselt das ganze Set." : "§7One click there swaps the whole set.",
+                                    german ? "§7Dein Kampf-Set wartet so lange in der Garderobe." : "§7Your fighting set waits in the wardrobe meanwhile."),
+                            german ? "Journal › Charakter › Loadouts" : "Journal › Character › Loadouts");
+                } catch (LinkageError | RuntimeException ignored) {
+                }
+                if (!shown) {
+                    de.aetherion.core.api.ActionBarLane.show(player, Component.text(german
+                            ? "Mining-Set fertig: Journal › Charakter › Loadouts wechselt ganze Sets."
+                            : "Mining set made: Journal › Character › Loadouts swaps whole sets.", NamedTextColor.GOLD), 140, 5);
+                }
                 return;
             }
             if (!flag(player, BONES_TOLD)) {

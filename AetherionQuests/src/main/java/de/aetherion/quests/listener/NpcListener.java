@@ -382,6 +382,10 @@ public class NpcListener implements Listener {
         if ("booster_tutor".equalsIgnoreCase(npc.getId()) && MountChain.temper(player, npc)) {
             return;
         }
+        // the Shaft Foreman wants a Mining talent in a slot before he hands out the first shift (2026-12-05)
+        if ("foreman".equalsIgnoreCase(npc.getId()) && Strands.foremanTalent(player, npc, questManager)) {
+            return;
+        }
 
         // Active TALK objectives (e.g. welcome_aboard → lumberjack) win over the NPC's own quest.
         Quest talkQuest = findActiveTalkQuest(player, npc);

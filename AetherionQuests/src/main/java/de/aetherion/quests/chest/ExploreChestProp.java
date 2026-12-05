@@ -5,7 +5,6 @@ import de.aetherion.quests.AetherionQuests;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -13,6 +12,8 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 import org.joml.Matrix4f;
@@ -45,6 +46,13 @@ import java.util.concurrent.ThreadLocalRandom;
  * </ul>
  * All parts are non-persistent (a chunk unload drops them; the service rebuilds on load)
  * and tagged {@link #TAG} so a stray set can always be swept.
+ * <p>
+ * Overhaul 2026-12-05 (Robb: "die chest props general überholen ... den text darüber passender und im fantasy
+ * style, und so, dass er NICHT dem spieler folgt"): every chest stands on small feet, has fittings on its corners,
+ * a lock plate under the hasp and a crowned lid. Its name hangs over it on a plate of its own (the pack's
+ * {@code world/chest_plate}: a night-blue panel in a gilded frame with pennants), fixed in the world and turned
+ * the way the chest faces, lettered on both sides, with the chest's gem set into the crest. Light spills as the
+ * network's own effects (Core Vfx), no vanilla particles.
  */
 final class ExploreChestProp {
 
@@ -93,6 +101,19 @@ final class ExploreChestProp {
     private final List<Part> parts = new ArrayList<>();
     private final List<ItemDisplay> orbiters = new ArrayList<>();
     private final List<BlockDisplay> halo = new ArrayList<>();
+    /** The name plate over the chest: the plate, its gem, the lettering on the front and on the back. */
+    private final List<Display> plate = new ArrayList<>();
+    private TextDisplay front;
+    private TextDisplay back;
+    private net.kyori.adventure.text.Component lettering;
+
+    /** The plate's model (gen_world_props.py: 'chest_plate', CustomModelData 8462 on minecraft:turtle_scute). */
+    private static final int PLATE_CMD = 8462;
+    /** The plate is two blocks wide at scale 1. */
+    private static final float PLATE_SCALE = 0.8f;
+    /** Height of the plate's middle over the chest's floor. */
+    private static final float PLATE_Y = 1.95f;
+    private static final float TEXT_SCALE = 0.46f;
 
     private float lid;
     private float restLid;
@@ -113,7 +134,7 @@ final class ExploreChestProp {
         this.base = switch (kind) {
             case LEGENDARY -> 0.06f;
             case MYTHIC -> 0.2f;
-            default -> 0.0f;
+            default -> 0.04f;
         };
         this.size = kind == ExploreChestKind.COMMON ? 0.84f : 1.0f;
         this.restLid = kind == ExploreChestKind.MYTHIC ? (float) Math.toRadians(7.0) : 0f;
@@ -147,6 +168,30 @@ final class ExploreChestProp {
             }
         }
 
+        if (kind != ExploreChestKind.LEGENDARY && kind != ExploreChestKind.MYTHIC) {
+            // Four small feet: the chest stands a finger's width off the ground.
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    block(world, p.band, Group.BODY, new Matrix4f()
+                            .translate(sx * (W / 2f - 0.06f) - 0.05f, 0.0f, sz * (D / 2f - 0.06f) - 0.05f)
+                            .scale(0.1f, base, 0.1f), -1);
+                }
+            }
+        }
+        if (kind != ExploreChestKind.LEGENDARY) {
+            // Fittings on the four corners of the body, a hair proud of the wood.
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    block(world, p.band, Group.BODY, new Matrix4f()
+                            .translate(sx * W / 2f - 0.03f + sx * 0.006f, base, sz * D / 2f - 0.03f + sz * 0.006f)
+                            .scale(0.06f, BH + 0.002f, 0.06f), -1);
+                }
+            }
+        }
+        // The lock plate under the hasp.
+        block(world, p.band, Group.BODY, new Matrix4f().translate(-0.1f, base + BH - 0.2f, D / 2f)
+                .scale(0.2f, 0.2f, 0.012f), -1);
+
         // Body, its front bands, and the "inside" light (hidden under the closed lid).
         block(world, p.body, Group.BODY, new Matrix4f().translate(-W / 2f, base, -D / 2f).scale(W, BH, D), -1);
         for (int side = -1; side <= 1; side += 2) {
@@ -172,6 +217,20 @@ final class ExploreChestProp {
             float x0 = side * BAND;
             block(world, p.band, Group.LID, new Matrix4f().translate(x0 - 0.045f, LH, -0.01f).scale(0.09f, 0.016f, D + 0.04f), -1);
             block(world, p.band, Group.LID, new Matrix4f().translate(x0 - 0.045f, -0.002f, D + 0.02f).scale(0.09f, LH + 0.018f, 0.014f), -1);
+        }
+        // The crown: a second, narrower tier, so the lid reads as arched; the straps run over it.
+        block(world, p.lid, Group.LID, new Matrix4f().translate(-W / 2f + 0.07f, LH, 0.07f)
+                .scale(W - 0.14f, 0.07f, D - 0.115f), -1);
+        for (int side = -1; side <= 1; side += 2) {
+            float x0 = side * BAND;
+            block(world, p.band, Group.LID, new Matrix4f().translate(x0 - 0.045f, LH + 0.07f, 0.06f)
+                    .scale(0.09f, 0.014f, D - 0.095f), -1);
+        }
+        // Caps on the lid's front corners.
+        for (int side = -1; side <= 1; side += 2) {
+            block(world, p.band, Group.LID, new Matrix4f()
+                    .translate(side * (W / 2f + 0.01f) - 0.035f + side * 0.006f, -0.002f, D - 0.04f)
+                    .scale(0.07f, LH + 0.006f, 0.07f), -1);
         }
         block(world, p.latch, Group.LID, new Matrix4f().translate(-0.06f, -0.15f, D + 0.02f).scale(0.12f, 0.19f, 0.04f), -1);
         if (kind == ExploreChestKind.UNCOMMON || kind == ExploreChestKind.EPIC || kind == ExploreChestKind.MYTHIC) {
@@ -201,7 +260,82 @@ final class ExploreChestProp {
                 halo.add(seg);
             }
         }
+        plate(world, p);
         pose(0);
+    }
+
+    /* =========================================================
+     * NAME PLATE
+     * ========================================================= */
+
+    /** The plate over the chest: fixed in the world, facing the way the chest does, lettered on both sides. */
+    private void plate(World world, Palette p) {
+        ItemStack stack = new ItemStack(Material.TURTLE_SCUTE);
+        ItemMeta meta = stack.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(PLATE_CMD);
+            stack.setItemMeta(meta);
+        }
+        ItemDisplay board = world.spawn(origin, ItemDisplay.class, d -> {
+            setup(d);
+            d.setItemStack(stack);
+            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            d.setBrightness(new Display.Brightness(13, 15));
+            d.setTransformationMatrix(new Matrix4f().rotateY(yaw).translate(0.0f, PLATE_Y, 0.0f).scale(PLATE_SCALE));
+        });
+        plate.add(board);
+        // The chest's own gem, set into the crest as a small lit diamond that shows on both faces.
+        float gy = PLATE_Y + (13.3f - 8.0f) / 16.0f * PLATE_SCALE;
+        BlockDisplay gem = world.spawn(origin, BlockDisplay.class, d -> {
+            setup(d);
+            d.setBlock(p.gem);
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setTransformationMatrix(new Matrix4f().rotateY(yaw).translate(0.0f, gy, 0.0f)
+                    .rotateZ((float) Math.toRadians(45.0)).translate(-0.05f, -0.05f, -0.055f).scale(0.1f, 0.1f, 0.11f));
+        });
+        plate.add(gem);
+        front = letter(world, 0.0f);
+        back = letter(world, (float) Math.PI);
+        plate.add(front);
+        plate.add(back);
+        if (lettering != null) {
+            front.text(lettering);
+            back.text(lettering);
+        }
+    }
+
+    private TextDisplay letter(World world, float turn) {
+        // two lines of lettering, their middle on the panel's middle; a text display stands on its lower edge
+        float panelY = PLATE_Y + (6.8f - 8.0f) / 16.0f * PLATE_SCALE;
+        float lines = 2 * 0.25f * TEXT_SCALE;
+        float out = 0.6f / 16.0f * PLATE_SCALE + 0.014f;
+        return world.spawn(origin, TextDisplay.class, d -> {
+            setup(d);
+            d.setBillboard(Display.Billboard.FIXED);
+            d.setAlignment(TextDisplay.TextAlignment.CENTER);
+            d.setSeeThrough(false);
+            d.setShadowed(true);
+            d.setDefaultBackground(false);
+            d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            d.setLineWidth(220);
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setTransformationMatrix(new Matrix4f().rotateY(yaw + turn)
+                    .translate(0.0f, panelY - lines / 2f, out).scale(TEXT_SCALE));
+        });
+    }
+
+    /** What the plate says (both faces). */
+    void label(net.kyori.adventure.text.Component text) {
+        if (text == null || text.equals(lettering)) {
+            return;
+        }
+        lettering = text;
+        if (front != null && front.isValid()) {
+            front.text(text);
+        }
+        if (back != null && back.isValid()) {
+            back.text(text);
+        }
     }
 
     private void block(World world, BlockData data, Group group, Matrix4f local, int light) {
@@ -355,9 +489,8 @@ final class ExploreChestProp {
                 lid = restLid + (float) Math.toRadians(3.0 * (0.5 + 0.5 * Math.sin(age * 0.09)));
             }
             moved = true;
-            if (age % 20 < step && origin.getWorld() != null) {
-                Location gap = light();
-                origin.getWorld().spawnParticle(Particle.END_ROD, gap, 1, 0.18, 0.02, 0.12, 0.01);
+            if (age % 40 < step && origin.getWorld() != null) {
+                glint(light(), 0.22);
             }
         } else if (!opened && lidTask == null) {
             if (breathUntil >= 0 && age >= breathUntil) {
@@ -450,7 +583,11 @@ final class ExploreChestProp {
             world.playSound(at, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 0.35f, 1.5f);
         } else if (kind == ExploreChestKind.MYTHIC) {
             world.playSound(at, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.BLOCKS, 0.3f, 1.6f);
-            world.spawnParticle(Particle.END_ROD, at, 12, 0.05, 0.6, 0.05, 0.04);
+            try {
+                de.aetherion.core.api.Vfx.pillar(at.clone().add(0.0, -0.5, 0.0), Palette.of(kind).tone, 0.25, 1.6, 14);
+            } catch (LinkageError | RuntimeException ignored) {
+                // an older Core: the sound alone
+            }
         }
     }
 
@@ -500,23 +637,34 @@ final class ExploreChestProp {
         }
     }
 
+    /** Light out of the open chest: a soft burst in the chest's tone (the network's own effect, no particles). */
     private void spill(boolean bright) {
         World world = origin.getWorld();
         if (world == null) {
             return;
         }
-        Location at = light();
-        Particle.DustOptions dust = new Particle.DustOptions(Palette.of(kind).tone, bright ? 1.1f : 0.8f);
-        world.spawnParticle(Particle.DUST, at, bright ? 12 : 7, 0.25, 0.15, 0.18, 0.0, dust);
-        Particle accent = switch (kind) {
-            case COMMON -> Particle.WHITE_ASH;
-            case UNCOMMON -> Particle.COMPOSTER;
-            case RARE -> Particle.GLOW;
-            case EPIC -> Particle.WITCH;
-            case LEGENDARY -> Particle.WAX_ON;
-            case MYTHIC -> Particle.END_ROD;
-        };
-        world.spawnParticle(accent, at, bright ? 6 : 3, 0.2, 0.2, 0.15, 0.02);
+        try {
+            if (de.aetherion.core.api.Vfx.active()) {
+                de.aetherion.core.api.Vfx.burst(light(), Palette.of(kind).tone, bright ? 0.9 : 0.6, bright ? 12 : 9);
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core: the lid and the sound alone
+        }
+    }
+
+    /** One small spark of the chest's tone. */
+    static void glint(Location at, Color tone, double size) {
+        try {
+            if (de.aetherion.core.api.Vfx.active()) {
+                de.aetherion.core.api.Vfx.spark(at, tone, size);
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core: no glint
+        }
+    }
+
+    private void glint(Location at, double size) {
+        glint(at, Palette.of(kind).tone, size);
     }
 
     /** Top of the open chest (world space) — where the light comes out. */
@@ -541,6 +689,11 @@ final class ExploreChestProp {
                 return false;
             }
         }
+        for (Display d : plate) {
+            if (d == null || !d.isValid()) {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -552,6 +705,14 @@ final class ExploreChestProp {
             }
         }
         parts.clear();
+        for (Display d : plate) {
+            if (d != null && d.isValid()) {
+                d.remove();
+            }
+        }
+        plate.clear();
+        front = null;
+        back = null;
         for (ItemDisplay orb : orbiters) {
             if (orb != null && orb.isValid()) {
                 orb.remove();
