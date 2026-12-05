@@ -83,8 +83,8 @@ public final class StarterSelectMenu implements MenuKit.Menu {
         }
         if (!AetherionItemsAccess.islandUnlocked(player)) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1f);
-            HudStage.title(player, de.aetherion.core.exile.Say.t(player, "§7Not yet", "§7Noch nicht"),
-                    AetherionItemsAccess.islandHint(), 5, 60, 15);
+            de.aetherion.core.api.HudStage.place(player, de.aetherion.core.exile.Say.t(player, "§7Not yet", "§7Noch nicht"),
+                    AetherionItemsAccess.islandHint());
             return;
         }
         player.closeInventory();

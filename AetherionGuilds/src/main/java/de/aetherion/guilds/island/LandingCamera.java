@@ -97,6 +97,15 @@ public final class LandingCamera implements Listener {
         this.modeKey = new NamespacedKey(plugin, "landing_mode");
     }
 
+    /** Told the moment a film opens for a player (the island bar goes down with it). */
+    private java.util.function.Consumer<Player> opens = player -> {
+    };
+
+    public void onOpens(java.util.function.Consumer<Player> opens) {
+        this.opens = opens == null ? player -> {
+        } : opens;
+    }
+
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
@@ -139,6 +148,7 @@ public final class LandingCamera implements Listener {
         player.closeInventory();
         player.setGameMode(GameMode.SPECTATOR);
         de.aetherion.core.api.HudStage.filmOpens(player);
+        opens.accept(player);
         if (!player.teleport(first)) {
             // held back (a mount, another plugin): no shot, the plain landing instead
             shots.remove(player.getUniqueId());

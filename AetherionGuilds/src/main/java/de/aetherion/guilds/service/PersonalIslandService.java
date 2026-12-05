@@ -414,7 +414,6 @@ public final class PersonalIslandService {
         island.parcels().addAll(LandService.initialParcels());
         islands.put(island.ownerId(), island);
         save();
-        player.sendMessage("§aIsland claimed: §f" + starter.display() + "§a. §7Open §f/island §7anytime.");
         return island;
     }
 
@@ -583,8 +582,8 @@ public final class PersonalIslandService {
             IslandBuilder.upgrade(world, originX(island), originZ(island), from, island.islandLevel(), island.biome());
         }
         save();
-        HudStage.title(player, "§6✦ Island Tier " + island.islandLevel() + " ✦", "§7Radius §f" + buildRadius(island)
-                + " §8· §7more belts & machines", 5, 50, 15);
+        de.aetherion.core.api.HudStage.place(player, "§6✦ Island Tier " + island.islandLevel() + " ✦", "§7Radius §f" + buildRadius(island)
+                + " §8· §7more belts & machines");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.2f);
         de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 40, Math.max(0.5, 0.5), null);
         player.sendMessage("§aIsland Tier §f" + island.islandLevel()

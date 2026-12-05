@@ -97,6 +97,13 @@ public final class IslandBar implements Listener {
                 goals.total(host));
     }
 
+    /** Takes this player's bar down at once (a film just opened). */
+    public void hideNow(Player player) {
+        if (player != null) {
+            hide(player);
+        }
+    }
+
     private boolean statusBar() {
         return plugin.getConfig().getBoolean("island-bar.enabled", true);
     }
@@ -110,6 +117,10 @@ public final class IslandBar implements Listener {
                 continue;
             }
             QuestBars.suppressAll(player, LEASE);
+            if (de.aetherion.core.api.HudStage.filmAge(player) >= 0) {
+                hide(player); // no bar over a film (Robb 2026-12-05); it comes back the moment the shot is over
+                continue;
+            }
             if (!statusBar()) {
                 hide(player);
                 continue;

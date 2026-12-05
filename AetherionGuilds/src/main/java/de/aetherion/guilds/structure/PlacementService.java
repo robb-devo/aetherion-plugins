@@ -63,6 +63,10 @@ import java.util.UUID;
  */
 public final class PlacementService {
 
+    /** The Belt's and the Pick up part's own models in the served pack (minecraft:string / minecraft:flint). */
+    public static final int CMD_BELT = 8801;
+    public static final int CMD_PICKUP = 8802;
+
     public enum Kind {
         STRUCTURE,
         PROJECT_SITE,
@@ -104,7 +108,7 @@ public final class PlacementService {
 
     /** What the Build Tool can hold, in the order sneak+scroll walks them. */
     public enum Part {
-        BELT(null, "Belt", Material.IRON_TRAPDOOR, "Carries goods from a quarry to a hut or machine."),
+        BELT(null, "Belt", Material.STRING, "Carries goods from a quarry to a hut or machine."),
         QUARRY(null, "Quarry", Material.IRON_PICKAXE, "Sets a quarry from your pack down. It digs on its own."),
         STORAGE_HUT(StructureType.STORAGE_HUT, "Storage Hut", Material.BARREL, "Holds what your belts bring in."),
         HUB(StructureType.WORKSHOP, "Hub", Material.LECTERN, "Your factory's heart: unlocks and upgrades."),
@@ -114,7 +118,7 @@ public final class PlacementService {
         FORGE(StructureType.FORGE, "Forge", Material.BLAST_FURNACE, "Presses 128 Compressed into 1 Compacted."),
         SORTER(StructureType.SORTER, "Sorter", Material.WAXED_OXIDIZED_COPPER_GRATE, "One good out the front, the rest out the sides."),
         DOCK(StructureType.DOCK, "Dock", Material.SPRUCE_BOAT, "Contracts and the airship. Loads from your huts."),
-        DISMANTLE(null, "Pick up", Material.CHEST, "Picks up belts, buildings and quarries. Everything it cost comes back.");
+        DISMANTLE(null, "Pick up", Material.FLINT, "Picks up belts, buildings and quarries. Everything it cost comes back.");
 
         private final StructureType type;
         private final String label;
@@ -130,6 +134,20 @@ public final class PlacementService {
 
         public StructureType type() {
             return type;
+        }
+
+        /** This part as an item: the Belt and Pick up have their own look in the pack (gen_isle_tools.py). */
+        public ItemStack stack() {
+            ItemStack item = new ItemStack(icon);
+            int code = this == BELT ? CMD_BELT : this == DISMANTLE ? CMD_PICKUP : 0;
+            if (code != 0) {
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    meta.setCustomModelData(code);
+                    item.setItemMeta(meta);
+                }
+            }
+            return item;
         }
 
         public String label() {
@@ -653,7 +671,7 @@ public final class PlacementService {
 
     private ItemStack toolFor(Player player, Session session) {
         Part part = session.part;
-        ItemStack item = new ItemStack(part == null ? Material.PAPER : part.icon());
+        ItemStack item = part == null ? new ItemStack(Material.PAPER) : part.stack();
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             List<String> lore = new ArrayList<>();
@@ -677,10 +695,10 @@ public final class PlacementService {
                 switch (part) {
                     case BELT -> {
                         lore.add("§fRight-click §7orange chute, then the hut (snaps in)");
-                        lore.add("§fLeft-click §7cancel start");
-                        lore.add("§fQ §7put away · Pick up to remove");
+                        lore.add("§fLeft-click §7cancel start, or take a belt down");
+                        lore.add("§fQ §7put away");
                     }
-                    case DISMANTLE -> lore.add("§fRight-click §7pick up what's red");
+                    case DISMANTLE -> lore.add("§fLeft- or right-click §7pick up what's red");
                     default -> {
                         lore.add("§fRight-click §7build");
                         lore.add("§fLeft-click §7turn");
@@ -863,7 +881,7 @@ public final class PlacementService {
         Part part = session.part;
         List<PartBoard.Row> rows = new ArrayList<>();
         String title = part.label();
-        ItemStack belt = new ItemStack(Material.IRON_TRAPDOOR);
+        ItemStack belt = Part.BELT.stack();
         switch (part) {
             case QUARRY -> {
                 ItemStack next = quarries == null ? null : quarries.find(player);
@@ -910,12 +928,12 @@ public final class PlacementService {
             case SPLITTER -> {
                 rows.add(PartBoard.Row.of("§7Shares one belt out evenly"));
                 rows.add(new PartBoard.Row("§aIn  §fone belt, from behind", belt));
-                rows.add(new PartBoard.Row("§6Out §fan equal share per exit", new ItemStack(part.icon())));
+                rows.add(new PartBoard.Row("§6Out §fan equal share per exit", part.stack()));
             }
             case SORTER -> {
                 rows.add(PartBoard.Row.of("§7Picks one good off a belt"));
                 rows.add(new PartBoard.Row("§aIn  §fone belt, from behind", belt));
-                rows.add(new PartBoard.Row("§6Out §fyour pick out the front", new ItemStack(part.icon())));
+                rows.add(new PartBoard.Row("§6Out §fyour pick out the front", part.stack()));
             }
             default -> {
                 return null;
@@ -1114,7 +1132,7 @@ public final class PlacementService {
 
     private void announce(Player player, Session session, boolean fresh) {
         Part part = session.part;
-        HudStage.title(player, "", "§6⚒ §e" + part.label(), 0, 22, 8);
+        actionBar(player, "§6⚒ §e" + part.label());
         if (calm.test(player)) {
             return; // the tour's card and the board beside the hologram say how; no how-to line in chat
         }
@@ -1124,7 +1142,7 @@ public final class PlacementService {
         }
         player.sendMessage(switch (part) {
             case BELT -> "§7Belt: §fright-click §7the §6orange chute§7, then §fright-click §7the hut or machine §8(§agreen pads§8)§7 — it snaps in."
-                    + " Ending in the open keeps chaining. §fLeft-click §7cancels the start.";
+                    + " Ending in the open keeps chaining. §fLeft-click §7cancels the start or takes a belt down.";
             case DISMANTLE -> "§7Pick up: look at a belt, building or quarry, it turns §cred§7, then §fright-click§7.";
             case QUARRY -> "§7Quarry: the hologram is its rig. Look at flat ground, §fright-click §7sets the quarry from your"
                     + " pack down, §fleft-click §7turns its chute.";
@@ -1396,9 +1414,15 @@ public final class PlacementService {
     /** After a build the tool stays; if that part can't be built again here (the Hub), it moves on to belts. */
     private void afterBuild(Player player, Session session) {
         if (session.part != null && lockReason(session.host, session.part) != null) {
-            if (apply(player, session, Part.BELT)) {
+            // the Hub stands: the tool moves on to what the island needs next (Hub, Storage Hut, quarry, then belts,
+            // Robb 2026-12-05), never straight to the belt
+            Part next = suggested(player, session.host);
+            if (next == null || next == session.part || lockReason(session.host, next) != null) {
+                next = Part.BELT;
+            }
+            if (apply(player, session, next)) {
                 refreshTool(player, session);
-                remember(player, Part.BELT);
+                remember(player, next);
                 // the player still aims at what they just built: no "inside your Hub" in red over its big moment
                 session.calmUntil = System.currentTimeMillis() + 6000L;
             }
@@ -1462,10 +1486,7 @@ public final class PlacementService {
     }
 
     private void handleDismantle(Player player, Session session, boolean rightClick, Block clicked) {
-        if (!rightClick) {
-            session.armed = null;
-            return;
-        }
+        // Robb 2026-12-05: easier. A left- or a right-click both take it down (a building still asks once more)
         long clickAt = System.currentTimeMillis();
         if (clickAt - session.lastBuild < 250L) {
             return; // one click can arrive twice (block + air): never confirm with one click
@@ -1556,8 +1577,7 @@ public final class PlacementService {
             // past arm's reach the client reports an air click; the preview reaches 24 blocks, so do the clicks
             clicked = player.getTargetBlockExact(24);
         }
-        // Left-click always cancels the start (Satisfactory-style). Never removes belts here —
-        // that is Pick up / /island done. One cancel rule, taught once.
+        // Left-click cancels the start; without one it takes the belt it aims at down again (Robb 2026-12-05).
         if (!rightClick) {
             if (session.beltStart != null) {
                 session.beltStart = null;
@@ -1565,7 +1585,18 @@ public final class PlacementService {
                 actionBar(player, "§7Start cleared §8· §fright-click §7a chute to begin again");
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.5f, 0.8f);
             } else {
-                actionBar(player, "§7No start set §8· §fQ §7puts the Build Tool away");
+                // Robb 2026-12-05: with the belt in hand a left-click on a belt takes it down again (refunded)
+                Block target = clicked != null ? clicked : player.getTargetBlockExact(24);
+                Belt belt = target == null ? null : beltAt(world, target);
+                if (belt != null) {
+                    if (logistics.remove(player, session.host, belt.x(), belt.y(), belt.z())) {
+                        actionBar(player, "§7Belt picked up §8(" + logistics.lastRemoveLine() + ")");
+                        session.quietUntil = System.currentTimeMillis() + 800L;
+                        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.5f, 0.6f);
+                    }
+                } else {
+                    actionBar(player, "§7Left-click a belt to take it down §8· §fQ §7puts the Build Tool away");
+                }
             }
             return;
         }
@@ -2027,7 +2058,7 @@ public final class PlacementService {
                 // a piece only does something once a second belt leaves it: the tool turns to Belt and its free
                 // sides glow orange, so the next click is the right one
                 refreshTool(player, session);
-                HudStage.title(player, "", "§6⚒ §eBelt §8· §7from an §6orange side §7of the " + placed.type().display(), 0, 40, 10);
+                actionBar(player, "§6⚒ §eBelt §8· §7from an §6orange side §7of the " + placed.type().display());
                 actionBar(player, "§6⚒ §eBelt §8· §fright-click §7an §6orange side §7of your " + placed.type().display()
                         + "§7, then the hut or machine");
                 session.quietUntil = System.currentTimeMillis() + 3500L;

@@ -242,8 +242,8 @@ public final class FactoryGoals {
             }
             if (!goal.id().equals("first_chain") && !goal.id().equals("hub") && !titleOwned.test(host, goal.id())) {
                 // (the first chain gets Hollis' own title, the Hub its ritual, the tour's finale its own)
-                HudStage.title(player, "§b✦ " + goal.title() + " §b✦", next == null ? "§7Every factory goal done."
-                        : "§7Next: §f" + next.title(), 8, 60, 16);
+                de.aetherion.core.api.HudStage.place(player, "§b✦ " + goal.title() + " §b✦", next == null ? "§7Every factory goal done."
+                        : "§7Next: §f" + next.title());
             }
             player.sendMessage("§b✦ Goal done: §f" + goal.title() + " §8(§6+" + GuildFormat.compact(goal.reward())
                     + " " + hosts.fundsLabel(host) + "§8)");

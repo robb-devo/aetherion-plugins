@@ -1109,7 +1109,7 @@ public final class DockService implements Listener, LogisticsService.Export {
                 "§6✦ §e" + Stages.label(stage, german) + " §8· §7" + stripColor(perks.isEmpty() ? "" : perks.get(0)));
         if (!card) {
             // a title is drawn four times as large: the stage's name only, its number below, the perks in the chat
-            HudStage.title(player, "§6✦ " + Stages.name(stage), "§7" + header, 10, 70, 20);
+            de.aetherion.core.api.HudStage.place(player, "§6✦ " + Stages.name(stage), "§7" + header);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
