@@ -591,6 +591,13 @@ def _paint(name, seed, vary, fn):
 
 
 def round5_textures():
+    def cushion(x, y):
+        """the bench cushion: dusty rose weave, a paler diamond every few threads"""
+        if (x + y) % 8 == 0 or (x - y) % 8 == 0:
+            return (226, 176, 178)
+        return (196, 122, 136) if (x + y) % 2 else (186, 112, 128)
+    _paint('bench_cushion', 57, 4, cushion)
+
     def lantern(x, y):
         """paper lantern: warm glow, darker ribs and rims"""
         if y in (0, 15):
@@ -803,23 +810,50 @@ DEEP = 'minecraft:block/polished_deepslate'
 
 
 def bench():
-    """elven garden bench, about two blocks wide, front = south (+z); the seat is 7 px up"""
+    """Elven garden bench, about two blocks wide, front = south (+z); the seat is 7 px up (HubSeats sits riders on
+    it). Reworked 2026-12-05 (Robb: "die bänke etwas nicer machen"): carved end pieces that sweep back into a
+    leaning back rest, turned spindles under an arched crest with a gold leaf, scrolled armrests, a rose cushion
+    on the cherry slats, gold shoes on the legs."""
     els = []
+    lean = {'angle': -22.5, 'axis': 'x', 'origin': [8.0, 7.0, 4.6]}
     for x0 in (-7.0, 21.5):
+        x1 = x0 + 1.5
         els += [
-            box([x0, 0, 10.6], [x0 + 1.5, 10, 12.1], '#d'),                      # front leg up to the armrest
-            box([x0, 0, 3.6], [x0 + 1.5, 15.2, 5.1], '#d'),                      # back post
-            box([x0 - 0.25, 10, 3.4], [x0 + 1.75, 11.1, 12.6], '#d'),            # armrest
-            box([x0 + 0.2, 1.2, 5.1], [x0 + 1.3, 2.3, 10.6], '#d'),              # foot rail
-            box([x0 - 0.15, 15.2, 3.45], [x0 + 1.65, 16.1, 5.25], '#g'),         # gold cap
+            box([x0, 0.8, 10.8], [x1, 9.6, 12.2], '#d'),                          # front leg
+            box([x0 - 0.1, 0, 10.7], [x1 + 0.1, 0.8, 12.3], '#g'),                # its gold shoe
+            box([x0, 0.8, 3.8], [x1, 7.0, 5.2], '#d'),                            # back leg
+            box([x0 - 0.1, 0, 3.7], [x1 + 0.1, 0.8, 5.3], '#g'),
+            box([x0, 7.0, 3.8], [x1, 16.4, 5.2], '#d', rot=dict(lean)),           # the back post, leaning
+            box([x0 - 0.2, 16.4, 3.6], [x1 + 0.2, 17.4, 5.4], '#g', rot=dict(lean)),   # gold cap
+            box([x0 - 0.25, 9.6, 4.6], [x1 + 0.25, 10.7, 12.4], '#d'),            # armrest
+            box([x0 - 0.35, 9.2, 12.0], [x1 + 0.35, 11.1, 13.4], '#d'),           # its scroll
+            box([x0 - 0.45, 9.7, 12.5], [x1 + 0.45, 10.6, 13.0], '#g'),           # a gold eye in the scroll
+            box([x0 + 0.2, 2.2, 5.2], [x1 - 0.2, 3.2, 10.8], '#d'),               # foot rail
+            box([x0 + 0.3, 3.2, 6.4], [x1 - 0.3, 9.6, 7.4], '#d'),                # two slats in the end piece
+            box([x0 + 0.3, 3.2, 8.6], [x1 - 0.3, 9.6, 9.6], '#d'),
         ]
-    for (z0, z1) in ((5.0, 7.3), (7.7, 10.0), (10.4, 12.6)):
-        els += tiled([-5.6, 6, z0], [21.6, 7, z1], '#c')
-    for (y0, y1) in ((8.6, 10.0), (11.0, 12.4)):
-        els += tiled([-5.6, y0, 3.9], [21.6, y1, 4.7], '#c')
-    els += tiled([-5.6, 13.6, 3.7], [21.6, 15.0, 4.9], '#d')
-    els += tiled([-5.5, 3.0, 8.0], [21.5, 3.9, 9.0], '#d')                       # stretcher under the seat
-    return model({'c': W_CHERRY, 'd': W_DARK, 'g': GOLD}, els, particle=W_CHERRY)
+    # the seat: a frame, cherry slats, a cushion whose top is the 7 px the riders sit on
+    els += tiled([-5.6, 4.6, 4.8], [21.6, 5.4, 12.6], '#d')
+    for (z0, z1) in ((4.9, 7.3), (7.6, 10.0), (10.3, 12.9)):
+        els += tiled([-5.5, 5.4, z0], [21.5, 6.2, z1], '#c')
+    els += tiled([-4.9, 6.2, 5.6], [20.9, 7.0, 12.3], '#u')
+    els += tiled([-5.1, 6.1, 12.2], [21.1, 6.7, 12.7], '#g')                     # a gold piping along the front
+    # the back: bottom rail, spindles, crest (three steps make the arch), all leaning with the posts
+    els += tiled([-5.6, 8.2, 4.0], [21.6, 9.2, 5.0], '#d', rot=dict(lean))
+    for i in range(9):
+        x = -4.2 + i * 3.05
+        els.append(box([x, 9.2, 4.2], [x + 0.9, 14.0, 4.8], '#c', rot=dict(lean)))
+    els += tiled([-5.6, 14.0, 3.9], [21.6, 15.2, 5.1], '#d', rot=dict(lean))
+    els += tiled([0.0, 15.2, 3.9], [16.0, 16.0, 5.1], '#d', rot=dict(lean))
+    els.append(box([4.0, 16.0, 3.9], [12.0, 16.7, 5.1], '#d', rot=dict(lean)))
+    # the leaf on the crest
+    els += [
+        box([7.0, 14.6, 5.1], [9.0, 16.2, 5.4], '#g', rot=dict(lean)),
+        box([6.2, 15.0, 5.1], [9.8, 15.8, 5.35], '#g', rot=dict(lean)),
+    ]
+    els += tiled([-5.5, 2.4, 8.0], [21.5, 3.3, 9.0], '#d')                       # stretcher under the seat
+    return model({'c': W_CHERRY, 'd': W_DARK, 'g': GOLD, 'u': 'aetherion:item/hub/bench_cushion'}, els,
+                 particle=W_CHERRY)
 
 
 def scroll_post():

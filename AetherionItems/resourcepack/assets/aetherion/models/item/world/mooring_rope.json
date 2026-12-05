@@ -1,0 +1,214 @@
+{
+ "textures": {
+  "r": "aetherion:item/world/hawser",
+  "particle": "aetherion:item/world/hawser"
+ },
+ "elements": [
+  {
+   "from": [
+    6.7,
+    6.7,
+    0.0
+   ],
+   "to": [
+    9.3,
+    9.3,
+    16.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#r",
+     "uv": [
+      6.7,
+      6.7,
+      9.3,
+      9.3
+     ]
+    },
+    "south": {
+     "texture": "#r",
+     "uv": [
+      6.7,
+      6.7,
+      9.3,
+      9.3
+     ]
+    },
+    "east": {
+     "texture": "#r",
+     "uv": [
+      0.0,
+      6.7,
+      16.0,
+      9.3
+     ]
+    },
+    "west": {
+     "texture": "#r",
+     "uv": [
+      0.0,
+      6.7,
+      16.0,
+      9.3
+     ]
+    },
+    "up": {
+     "texture": "#r",
+     "uv": [
+      6.7,
+      0.0,
+      9.3,
+      16.0
+     ]
+    },
+    "down": {
+     "texture": "#r",
+     "uv": [
+      6.7,
+      0.0,
+      9.3,
+      16.0
+     ]
+    }
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.7254,
+    0.7254,
+    0.7254
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.34,
+    0.34,
+    0.34
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.34,
+    0.34,
+    0.34
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "scale": [
+    0.306,
+    0.306,
+    0.306
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "scale": [
+    0.306,
+    0.306,
+    0.306
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.28,
+    0.28,
+    0.28
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    13.0,
+    7.0
+   ],
+   "scale": [
+    0.875,
+    0.875,
+    0.875
+   ]
+  }
+ }
+}

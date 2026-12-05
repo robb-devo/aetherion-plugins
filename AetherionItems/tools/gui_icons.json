@@ -7497,6 +7497,18 @@
     [
       8458,
       "aetherion:item/world/hoist_rope"
+    ],
+    [
+      8460,
+      "aetherion:item/world/bollard"
+    ],
+    [
+      8461,
+      "aetherion:item/world/mooring_rope"
+    ],
+    [
+      8462,
+      "aetherion:item/world/chest_plate"
     ]
   ],
   "white_stained_glass_pane": [

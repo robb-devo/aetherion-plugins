@@ -70,6 +70,16 @@
   "foot": 0,
   "lights": []
  },
+ "bollard": {
+  "cmd": 8460,
+  "foot": 0,
+  "lights": [],
+  "rope_eye": [
+   8.0,
+   5.6,
+   11.0
+  ]
+ },
  "cart": {
   "cmd": 8412,
   "foot": 0,
@@ -77,6 +87,11 @@
  },
  "cart_load": {
   "cmd": 8413,
+  "foot": 0,
+  "lights": []
+ },
+ "chest_plate": {
+  "cmd": 8462,
   "foot": 0,
   "lights": []
  },
@@ -165,6 +180,11 @@
     8.0
    ]
   ]
+ },
+ "mooring_rope": {
+  "cmd": 8461,
+  "foot": 0,
+  "lights": []
  },
  "morning_bell": {
   "cmd": 8446,
