@@ -51,7 +51,7 @@ done
 GJ=$(new_jar AetherionGuilds)
 unzip -p "$GJ" 'de/aetherion/guilds/island/StarterPreview.class' 2>/dev/null | grep -aqF 'spin-seconds' || { echo "!! the Guilds jar has no spinning previews"; fail=1; }
 unzip -p "$GJ" 'de/aetherion/guilds/island/IslandBar.class' 2>/dev/null | grep -aqF 'filmAge' || { echo "!! the Guilds jar's island bar does not step aside for films"; fail=1; }
-unzip -p "$GJ" 'de/aetherion/guilds/structure/PlacementService.class' 2>/dev/null | grep -aqF 'setCustomModelData' || { echo "!! the Guilds jar has no belt/pick-up item look"; fail=1; }
+unzip -p "$GJ" 'de/aetherion/guilds/structure/PlacementService$Part.class' 2>/dev/null | grep -aqF 'setCustomModelData' || { echo "!! the Guilds jar has no belt/pick-up item look"; fail=1; }
 unzip -p "$GJ" 'de/aetherion/guilds/island/UnlockService.class' 2>/dev/null | grep -aqF 'HudStage' || { echo "!! the Guilds jar still uses vanilla titles at the landing"; fail=1; }
 # the served pack: pack.path must be the file the proxy's url serves, and the PC built from exactly that zip
 PACK=$(pack_file); U=$(pack_url); PACK_TODO=1
