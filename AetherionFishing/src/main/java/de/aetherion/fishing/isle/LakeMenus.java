@@ -1,5 +1,7 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.fishing.FishingSkills;
 import de.aetherion.fishing.LureHead;
@@ -418,7 +420,7 @@ public final class LakeMenus implements Listener {
             long[] sold = isle.trophies().sellAll(viewer);
             if (sold[0] > 0L) {
                 FishingSkills.coins(viewer, sold[1]);
-                viewer.sendMessage("§dOdile §8» §fThat's §6" + LakeText.coins(sold[1]) + " coins §ffor " + sold[0]
+                Spoken.line(viewer, "§dOdile §8» §fThat's §6" + LakeText.coins(sold[1]) + " coins §ffor " + sold[0]
                         + " trophy fish. They'll look lovely on the wall.");
                 viewer.playSound(viewer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.8f, 1.2f);
             }

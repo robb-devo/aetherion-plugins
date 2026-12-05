@@ -1,5 +1,7 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.MiningAccess;
@@ -519,7 +521,7 @@ public class HarvestListener implements Listener {
         }
         de.aetherion.items.item.Voided455Drops.markDropped(player);
         InventoryDrops.give(player, drill);
-        player.sendTitle("§5Voided 455", "§7The last catalyst never arrived", 10, 70, 20);
+        HudStage.title(player, "§5Voided 455", "§7The last catalyst never arrived", 10, 70, 20);
         player.sendMessage("§5The rock spit out a drill that should not exist.");
         player.sendMessage("§8Not in the book. Not a recipe. You got stupid lucky.");
         player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 0.6f);

@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.TalkAccess;
 import de.aetherion.core.npc.FancyBody;
@@ -229,7 +231,7 @@ final class SceneBody {
                 // chat then
             }
         }
-        player.sendMessage(color + name + " §8» §f" + line);
+        Spoken.line(player, color + name + " §8» §f" + line);
     }
 
     /** A call over the shoulder to these players, each in their language. */

@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import net.kyori.adventure.title.Title;
 
 import org.bukkit.Particle;
@@ -137,7 +139,7 @@ public final class OreMastery {
         if (powerAt(tier) > powerAt(tier - 1)) {
             perk += " · +" + (int) powerAt(tier) + " " + ore.display() + " Mining Power";
         }
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 MineText.legacy(ore.color() + ore.display() + " Mastery " + MineText.roman(tier)),
                 MineText.legacy("§e" + perk + " §8· §6+" + MineText.coins(coins) + " coins"),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))

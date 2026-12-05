@@ -1,5 +1,7 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.farming.FarmingSkills;
 import de.aetherion.items.economy.CompressedResource;
 
@@ -190,7 +192,7 @@ public final class HarvestOrders {
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.2f);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.6f);
         String bonus = coins > order.coins() ? " §8(Market Day +" + IsleText.coins(coins - order.coins()) + ")" : "";
-        player.sendMessage("§6Hattie §8» §fDelivered to " + order.client() + ". §6+" + IsleText.coins(coins) + " coins"
+        Spoken.line(player, "§6Hattie §8» §fDelivered to " + order.client() + ". §6+" + IsleText.coins(coins) + " coins"
                 + bonus + " §8· §a+" + order.xp() + " Farming XP");
         return true;
     }
@@ -250,7 +252,7 @@ public final class HarvestOrders {
         inventory.setStorageContents(contents);
         FarmingSkills.coins(player, total);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.8f, 1.1f);
-        player.sendMessage("§6Hattie §8» §fSold " + sold + " prize crop" + (sold == 1 ? "" : "s") + " for §6"
+        Spoken.line(player, "§6Hattie §8» §fSold " + sold + " prize crop" + (sold == 1 ? "" : "s") + " for §6"
                 + IsleText.coins(total) + " coins§f. Lovely specimens.");
         return total;
     }

@@ -1,5 +1,7 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.Vfx;
 import de.aetherion.pit.AetherionPit;
 import de.aetherion.pit.hub.fx.HubFx;
@@ -327,7 +329,7 @@ public final class HubGuide {
      */
     public void welcome(Player player, boolean newcomer) {
         boolean de = HubHolograms.german(player);
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 gradient("LULLVANE", PURPLE, PINK).decorate(TextDecoration.BOLD),
                 Component.text(de ? "Willkommen im Hub" : "Welcome to the Hub", NamedTextColor.WHITE),
                 Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2600), Duration.ofMillis(800))));
@@ -400,7 +402,7 @@ public final class HubGuide {
         }
         player.teleport(at);
         player.playSound(at, Sound.ENTITY_BREEZE_WIND_BURST, 0.6f, 1.3f);
-        player.showTitle(Title.title(Component.text(de ? "Himmelspfad" : "Sky Path", TEAL, TextDecoration.BOLD),
+        HudStage.title(player, Title.title(Component.text(de ? "Himmelspfad" : "Sky Path", TEAL, TextDecoration.BOLD),
                 Component.text(de ? "Tritt auf die goldene Platte" : "Step on the golden plate", SOFT),
                 Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1800), Duration.ofMillis(500))));
     }

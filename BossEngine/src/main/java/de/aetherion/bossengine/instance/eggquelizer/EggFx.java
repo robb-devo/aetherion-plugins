@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.instance.eggquelizer;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.util.TextUtil;
@@ -343,7 +345,7 @@ final class EggFx {
                 TextUtil.component(sub),
                 Title.Times.times(Duration.ofMillis(fadeIn * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(fadeOut * 50L)));
         for (Player p : audience()) {
-            p.showTitle(title);
+            HudStage.title(p, title);
         }
     }
 

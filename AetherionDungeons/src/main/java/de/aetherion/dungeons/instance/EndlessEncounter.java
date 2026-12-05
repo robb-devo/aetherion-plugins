@@ -1,5 +1,7 @@
 package de.aetherion.dungeons.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
@@ -463,7 +465,7 @@ public final class EndlessEncounter {
         world.playSound(state.bossAt, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.55f, 1.1f);
         for (Player player : world.getPlayers()) {
             player.sendMessage("§aClearance reached. §7The §cred gate §7drops — §bFrostbound §7waits.");
-            player.sendTitle("§aGate open", "§bFrostbound §7ahead", 8, 40, 12);
+            HudStage.title(player, "§aGate open", "§bFrostbound §7ahead", 8, 40, 12);
         }
         spawnFrostbound(plugin, world, state);
         DungeonSession session = null;

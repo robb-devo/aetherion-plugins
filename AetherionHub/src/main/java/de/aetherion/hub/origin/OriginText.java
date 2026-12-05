@@ -1,5 +1,7 @@
 package de.aetherion.hub.origin;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 
 import net.kyori.adventure.text.Component;
@@ -57,7 +59,7 @@ public final class OriginText {
         if (player == null) {
             return;
         }
-        player.showTitle(Title.title(legacy(title), legacy(subtitle), Title.Times.times(
+        HudStage.title(player, Title.title(legacy(title), legacy(subtitle), Title.Times.times(
                 Duration.ofMillis(400), Duration.ofMillis(Math.max(10, holdTicks) * 50L), Duration.ofMillis(800))));
     }
 

@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
 
@@ -479,7 +481,7 @@ public final class MineEvents implements Listener {
             case TROLL_RUN -> "§7Ore Trolls everywhere · §6" + TROLL_BOUNTY_COINS + " coins §7a head";
         };
         for (Player visitor : MineWorld.visitors(isle.plugin())) {
-            visitor.showTitle(Title.title(
+            HudStage.title(visitor, Title.title(
                     MineText.legacy(kind.chat + kind.display),
                     MineText.legacy(sub),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2400), Duration.ofMillis(500))
@@ -735,7 +737,7 @@ public final class MineEvents implements Listener {
             goalMet = true;
             shoredUntil = System.currentTimeMillis() + SHORED_MS;
             for (Player visitor : MineWorld.visitors(isle.plugin())) {
-                visitor.showTitle(Title.title(
+                HudStage.title(visitor, Title.title(
                         MineText.legacy("§aShored Up!"),
                         MineText.legacy("§7Crew held it §8· §dCrystal Finds ×2 §7for 1 min"),
                         Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))

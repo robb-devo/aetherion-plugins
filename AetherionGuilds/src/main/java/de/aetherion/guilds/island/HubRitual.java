@@ -1,5 +1,7 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.guilds.structure.PlacedStructure;
 
 import org.bukkit.Bukkit;

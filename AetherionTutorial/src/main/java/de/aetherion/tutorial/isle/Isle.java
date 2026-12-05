@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.tutorial.Marks;
 import de.aetherion.tutorial.TutorialPlugin;
 
@@ -137,7 +139,7 @@ public final class Isle {
             de.aetherion.core.network.NetworkRouter.hold(
                     player -> player.getWorld() == world() && !player.hasPermission(de.aetherion.tutorial.TutorialPlugin.ADMIN)
                             && !director.free(player),
-                    player -> player.sendMessage(de.aetherion.tutorial.Txt.t(player,
+                    player -> Spoken.line(player, de.aetherion.tutorial.Txt.t(player,
                             "§e✦ §7That works on the mainland. §fThe island first§7: the bar at the top shows your next step.",
                             "§e✦ §7Das geht auf dem Festland. §fErst die Insel§7: Die Leiste oben zeigt deinen nächsten Schritt.")));
         } catch (LinkageError ignored) {

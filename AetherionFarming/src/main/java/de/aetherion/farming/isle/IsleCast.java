@@ -1,5 +1,7 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.npc.FancyBody;
 import de.aetherion.core.npc.FancyNpcFacade;
 
@@ -518,7 +520,7 @@ public final class IsleCast implements Listener {
         if (near && deskFor(role).sayLine(player, line)) {
             return;
         }
-        player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
+        Spoken.line(player, role.color() + role.shortName() + " §8» §f" + line);
     }
 
     private void tick() {

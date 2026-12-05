@@ -292,6 +292,12 @@ public final class QuestHint {
         }
     }
 
+    /** The ore step while the player is in the mine: the card stays, the arrow and the trail end at the door. */
+    private static boolean oreHere(Player player, String id) {
+        return (SPOT_PREFIX + de.aetherion.quests.listener.MineWay.ORE).equals(id)
+                && de.aetherion.quests.listener.MineWay.inMine(player);
+    }
+
     /** Hint ids without a place: done wherever the player stands (the Recipe Book, a skill level). */
     private static boolean placeless(String id) {
         return (SPOT_PREFIX + "recipe_book").equals(id) || (SPOT_PREFIX + "anywhere").equals(id);
@@ -533,7 +539,7 @@ public final class QuestHint {
             note += " §8· §7" + de.aetherion.quests.lang.LangPack.ui(player, "via_lift", "via the King's Lift");
         }
 
-        if (target == null && placeless(hint.npcId())) {
+        if (target == null && (placeless(hint.npcId()) || oreHere(player, hint.npcId()))) {
             // a step without a place (craft it in the Journal's Recipe Book): done wherever you stand
             BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
                     "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint") + " §8• §f" + hint.label() + note));
@@ -574,7 +580,7 @@ public final class QuestHint {
      */
     private static boolean elsewhere(Player player, Hint hint, Location target) {
         if (target == null) {
-            return !placeless(hint.npcId());
+            return !placeless(hint.npcId()) && !oreHere(player, hint.npcId());
         }
         return target.getWorld() == null || player.getWorld() == null || !player.getWorld().equals(target.getWorld());
     }

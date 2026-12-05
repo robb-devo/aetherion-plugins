@@ -1,5 +1,7 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.exile.Say;
 import de.aetherion.guilds.service.PersonalIslandService;

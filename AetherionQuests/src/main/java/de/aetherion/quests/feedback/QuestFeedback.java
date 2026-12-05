@@ -1,5 +1,7 @@
 package de.aetherion.quests.feedback;
 
+import de.aetherion.core.api.HudStage;
+
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
@@ -156,10 +158,7 @@ public class QuestFeedback implements Listener {
                     0.4f,
                     1.6f
             );
-
-            player.sendMessage(
-                    "§a✔ §f" + progressText + " §aobjective complete!"
-            );
+            // no chat line: the line over the hotbar above already says it
 
         }
 
@@ -200,13 +199,7 @@ public class QuestFeedback implements Listener {
             return;
         }
 
-        player.sendMessage("");
-        player.sendMessage(de.aetherion.quests.lang.LangPack.ui(player, "objectives_complete", "§a§lOBJECTIVES COMPLETE"));
-        player.sendMessage("§7"
-                + de.aetherion.quests.lang.LangPack.format(player, "progress.return_to", "Return to {0}", npcName)
-                + " §7— §f"
-                + de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle()));
-        player.sendMessage("");
+        // no chat block: the line over the hotbar above already says where to go
 
     }
 
@@ -250,7 +243,7 @@ public class QuestFeedback implements Listener {
                 1.35f
         );
 
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text(
                         de.aetherion.quests.lang.LangPack.ui(player, "quest_complete_title", "QUEST COMPLETE"),
                         NamedTextColor.GOLD,
@@ -264,12 +257,7 @@ public class QuestFeedback implements Listener {
                 )
         ));
 
-        player.sendMessage("");
-        player.sendMessage(de.aetherion.quests.lang.LangPack.ui(player, "quest_complete_banner", "§6§l✦ QUEST COMPLETE ✦"));
-        player.sendMessage("");
-        player.sendMessage("§e" + title);
-        player.sendMessage("");
-        // Blank line before rewards / next category.
+        // no chat banner: the card on top says it
 
         spawnRewardFirework(player);
 

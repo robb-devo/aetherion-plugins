@@ -1,5 +1,7 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.fishing.FishingSkills;
 
 import net.kyori.adventure.title.Title;
@@ -130,7 +132,7 @@ public final class AnglerLog {
         }
         profile.rankPaid = rank;
         isle.profiles().markDirty();
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 LakeText.legacy("§bAngler Rank " + LakeText.roman(rank)),
                 LakeText.legacy(coloredTitle(rank)),
                 Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2600), Duration.ofMillis(600))

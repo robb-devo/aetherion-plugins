@@ -60,8 +60,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class JournalMenu {
 
-    /** Back on a sub-menu, or the book opened again soon after, turns to the chapter the player left. */
-    private static final long BOOKMARK_MS = 5 * 60_000L;
     private static final int BACK_SLOT = 45;
     private static final int TOOLTIP_WIDTH = 36;
     /**
@@ -377,10 +375,13 @@ public final class JournalMenu {
             open(player, fresh, read);
             return;
         }
+        // Robb 2026-12-05: "wenn man das journal öffnet, landet man immer auf today". A lesson's tile opens its own
+        // chapter (the tile it wants is right there), else the page the player left the book on, else Today.
         Chapter chapter = Chapter.TODAY;
         Bookmark mark = bookmarks.get(player.getUniqueId());
-        if (read.guide == null && mark != null && System.currentTimeMillis() - mark.at() < BOOKMARK_MS
-                && read.visible.contains(mark.chapter())) {
+        if (read.guide != null && read.visible.contains(read.guide.tile().chapter)) {
+            chapter = read.guide.tile().chapter;
+        } else if (mark != null && read.visible.contains(mark.chapter())) {
             chapter = mark.chapter();
         }
         open(player, chapter, read);
@@ -402,7 +403,7 @@ public final class JournalMenu {
             return;
         }
         Bookmark mark = bookmarks.get(player.getUniqueId());
-        if (mark != null && System.currentTimeMillis() - mark.at() < BOOKMARK_MS) {
+        if (mark != null) {
             open(player, mark.chapter());
             return;
         }

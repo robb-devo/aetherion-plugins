@@ -503,17 +503,18 @@ public final class LivingNpcProfile {
             if (paged != null && paged.wouldPage(player, npcId) && paged.line(player, npcId, displayName, filled)) {
                 return; // paged bubble took it: the chat only gets the log line later
             }
-            player.sendMessage(profile.formatChatLine(displayName, filled));
             NpcPresence.cue(player, npcId);
-            // Same line, spoken in-world: bubble above the NPC for this player only.
+            // Spoken in-world: the bubble above the NPC for this player only. Never the chat (Robb 2026-12-05,
+            // third time: "der chat soll mainly für spieler sein"): when no bubble can carry the line (too far
+            // away, no body to speak from), it is told on the caption plate low on the screen.
             de.aetherion.quests.talk.TalkUx talk = de.aetherion.quests.talk.TalkUx.get();
-            if (talk != null) {
-                talk.line(player, npcId, displayName, filled);
+            if (talk == null || !talk.line(player, npcId, displayName, filled)) {
+                de.aetherion.core.api.Spoken.line(player, displayName == null ? npcId : displayName, filled);
             }
             return;
         }
         String name = displayName == null || displayName.isBlank() ? "NPC" : displayName;
-        player.sendMessage("§6" + name + " §8⟫ §f" + filled);
+        de.aetherion.core.api.Spoken.line(player, name, filled);
     }
 
     public ItemStack handItem() {

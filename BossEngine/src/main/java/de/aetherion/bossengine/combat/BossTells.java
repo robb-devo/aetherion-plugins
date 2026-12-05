@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.combat;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.bossengine.util.BossKeys;
 
 import net.kyori.adventure.key.Key;
@@ -29,8 +31,8 @@ import java.util.UUID;
 /**
  * The combat kit's attack tells, on a boss. The training golem (AetherionItems TrainingDummy) teaches the same
  * language: a yellow "!" over the attacker = parry it (F as it lands, {@link BossHits#hurt}); a red "!!" = it cannot
- * be parried, roll through it or get out ({@link BossHits#peril}). The mark turns white on the beat to act, a few
- * ticks before the hit, and pops until it lands. One board per fight; the director moves each tell with the part
+ * be parried, roll through it or get out ({@link BossHits#peril}). The mark turns green on a dark plate on the beat to act, half
+ * a second before the hit, and pops until it lands. One board per fight; the director moves each tell with the part
  * that strikes, and a tell removes itself a few ticks after it landed.
  */
 public final class BossTells {
@@ -43,9 +45,16 @@ public final class BossTells {
     /** Pack font glyphs (resourcepack gen_combat_glyphs.py): the red 危 and the finisher slash. */
     private static final char PERIL = '';
     private static final char FINISHER = '';
-    /** White this many ticks before the hit: the golem's jab and slam beats, one tick earlier for a boss's reach. */
-    private static final int PARRY_BEAT = 5;
-    private static final int ROLL_BEAT = 8;
+    /**
+     * The "now" beat, this many ticks before the hit (2026-12-05, Robb on the straw dummy: white for "ne
+     * millisekunde", and yellow to white is no contrast; "nutz das einheitlich"). One signal on the whole network:
+     * the answer's colour (yellow parry, red roll) means "get ready", bright green on a dark plate means "now". The
+     * beat comes early enough that pressing on seeing it still lands inside the parry window and the roll's frames.
+     */
+    private static final int PARRY_BEAT = 9;
+    private static final int ROLL_BEAT = 10;
+    private static final TextColor NOW = TextColor.color(0x3DFF7A);
+    private static final Color NOW_PLATE = Color.fromARGB(200, 8, 20, 10);
 
     private final BossKeys keys;
     private final UUID owner;
@@ -113,7 +122,7 @@ public final class BossTells {
         double r2 = reach * reach;
         for (Player player : world.getPlayers()) {
             if (player.getLocation().distanceSquared(at) <= r2) {
-                player.showTitle(title);
+                HudStage.title(player, title);
             }
         }
     }
@@ -179,7 +188,8 @@ public final class BossTells {
             long left = landAt - Bukkit.getCurrentTick();
             if (!white && left <= (kind == Kind.PARRY ? PARRY_BEAT : ROLL_BEAT)) {
                 white = true;
-                marker.text(marker.text().color(NamedTextColor.WHITE));
+                marker.text(marker.text().color(NOW));
+                marker.setBackgroundColor(NOW_PLATE);
                 World world = marker.getWorld();
                 if (kind == Kind.PARRY) {
                     world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 2.0f, 1.9f);

@@ -404,15 +404,9 @@ public final class StrikeRhythm {
      * The chain ("Copper in a row 3/8") only joins the line once it is at least half way.
      */
     private void paint(Player player, State state) {
-        MineLesson lesson = isle.lesson();
-        if (lesson != null && lesson.barShown(player.getUniqueId())) {
-            // The lesson bar already mirrors the meter: no second one while the lesson runs.
-            if (state.shown) {
-                HudFocus.clear(player, FOCUS);
-                state.shown = false;
-            }
-            return;
-        }
+        // 2026-12-05 (Robb: "adde diesen balken beim minen wieder"): the meter under the crosshair also runs while
+        // Old Wick's lesson is on. It was held back there so that only the lesson bar on top showed, which left the
+        // very lesson about this bar without it.
         boolean german = de.aetherion.core.api.AetherServices.german(player);
         float progress = (float) Math.max(0.0d, Math.min(1.0d, state.stacks / MAX));
         int length = seamLength(player);

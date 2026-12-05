@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.GroundArrows;
 import de.aetherion.core.api.HudTop;
@@ -241,7 +243,7 @@ final class Guide {
             // Quests is not here: say it the old way
         }
         String sub = lines == null || lines.isEmpty() ? "" : lines.get(0);
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text(strip(title), NamedTextColor.GOLD, TextDecoration.BOLD),
                 Txt.legacy(sub),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(4), Duration.ofMillis(700))));

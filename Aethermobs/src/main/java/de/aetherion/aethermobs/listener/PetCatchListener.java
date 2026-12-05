@@ -1,5 +1,7 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.model.PetVariant;
@@ -664,7 +666,7 @@ public class PetCatchListener implements Listener {
         String petName = petInstance.getDefinition().getDisplayName();
         boolean shiny = petInstance.getVariant() == PetVariant.SHINY;
 
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 legacy("§a✦ Caught"),
                 legacy(color + petName + " §8· §7Lv. " + petInstance.getLevel()
                         + (shiny ? " §8· §e✨ Shiny" : "")),

@@ -1,5 +1,7 @@
 package de.aetherion.guilds.structure;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudFocus;

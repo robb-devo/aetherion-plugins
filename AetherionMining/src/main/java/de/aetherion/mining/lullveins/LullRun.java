@@ -1,5 +1,7 @@
 package de.aetherion.mining.lullveins;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
@@ -295,7 +297,7 @@ final class LullRun implements Listener {
         int count = Integer.bitCount(mask & ALL);
         if (count >= PILLARS) {
             boolean de = LullText.de(player);
-            player.showTitle(Title.title(LullText.c(de ? "§d§lAlle sechs singen" : "§d§lAll six sing"),
+            HudStage.title(player, Title.title(LullText.c(de ? "§d§lAlle sechs singen" : "§d§lAll six sing"),
                     LullText.c(de ? "§7Geh zu §dYsolde §7ans Herz-Pult" : "§7Go to §dYsolde §7at the Heart's console"),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2500), Duration.ofMillis(700))));
         } else {
@@ -625,7 +627,7 @@ final class LullRun implements Listener {
                 if (!player.isConnected()) {
                     return;
                 }
-                player.showTitle(Title.title(LullText.c(title), LullText.c(line),
+                HudStage.title(player, Title.title(LullText.c(title), LullText.c(line),
                         Title.Times.times(Duration.ofMillis(first ? 200 : 0), Duration.ofMillis(last ? 2400 : 1500),
                                 Duration.ofMillis(last ? 800 : 0))));
                 player.playSound(player.getLocation(), prize ? Sound.UI_TOAST_CHALLENGE_COMPLETE : Sound.BLOCK_NOTE_BLOCK_CHIME,

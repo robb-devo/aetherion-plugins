@@ -1,5 +1,7 @@
 package de.aetherion.items.economy;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -92,7 +94,7 @@ public final class FishShopService implements Listener {
         ItemStack bought = offer.create.get();
         de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(bought).values());
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.2f);
-        player.sendMessage("§bFishmonger §8» §7" + offer.label + " §8· §c-" + format(offer.price) + " coins");
+        Spoken.line(player, "§bFishmonger §8» §7" + offer.label + " §8· §c-" + format(offer.price) + " coins");
         stock(top);
         top.setItem(INFO_SLOT, button(Material.LEATHER_CHESTPLATE, "§bDock Stock",
                 "§7T1 fishing kit — rod and armor.",

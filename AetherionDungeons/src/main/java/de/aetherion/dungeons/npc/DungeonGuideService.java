@@ -1,5 +1,7 @@
 package de.aetherion.dungeons.npc;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.npc.CastSkins;
 import de.aetherion.core.npc.FancyNpcFacade;
@@ -106,7 +108,7 @@ public final class DungeonGuideService {
             return;
         }
         player.sendMessage("");
-        player.sendMessage("§5" + DISPLAY_NAME + " §8» §fQuick briefing. Don't lose the clipboard.");
+        Spoken.line(player, "§5" + DISPLAY_NAME + " §8» §fQuick briefing. Don't lose the clipboard.");
         player.sendMessage("");
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {

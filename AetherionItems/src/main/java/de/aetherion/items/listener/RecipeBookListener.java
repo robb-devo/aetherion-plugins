@@ -351,7 +351,9 @@ public class RecipeBookListener implements Listener {
             }
         }
 
-        player.sendMessage("§aCrafted §f" + (made > 1 ? made + "x " : "") + displayName(first) + "§a.");
+        // over the hotbar, not in the chat (Robb 2026-12-05: "wenn man was gecraftet hat, kann eig auch ausm chat weg")
+        de.aetherion.core.api.ActionBarLane.show(player,
+                "§aCrafted §f" + (made > 1 ? made + "x " : "") + displayName(first) + "§a.", 50);
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.1f);
         player.updateInventory();
         recipeBookGUI.openRecipe(player, recipe, holder.getPage(), holder.isFromReady());
@@ -368,7 +370,9 @@ public class RecipeBookListener implements Listener {
 
         AetherionItems plugin = AetherionItems.getInstance();
         if (plugin != null && plugin.recipeUnlocks() != null) {
-            plugin.recipeUnlocks().markCrafted(player, recipe.getId());
+            if (plugin.recipeUnlocks().markCrafted(player, recipe.getId())) {
+                de.aetherion.items.recipe.FirstCraft.reward(player, shown);
+            }
             plugin.recipeUnlocks().noteObtained(player, shown);
             if (plugin.getRecipeService() != null) {
                 plugin.getRecipeService().discoverFor(player);

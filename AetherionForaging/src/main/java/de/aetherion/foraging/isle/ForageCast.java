@@ -1,5 +1,7 @@
 package de.aetherion.foraging.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.foraging.ForageKeys;
 
@@ -465,7 +467,7 @@ public final class ForageCast implements Listener {
                     "Miss Canopy's lesson first. The bar up top shows the way. Then my board's yours.",
                     "Erst Miss Canopys Lektion. Die Leiste oben zeigt den Weg. Dann gehört mein Brett dir.");
             if (!bubble(player, role, member, wait, false)) {
-                player.sendMessage("§a" + member.name() + " §8» §f" + wait);
+                Spoken.line(player, "§a" + member.name() + " §8» §f" + wait);
             }
             player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.5f, 1.2f);
             return;

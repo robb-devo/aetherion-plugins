@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.CoinAccess;
 import de.aetherion.core.api.TalkAccess;
@@ -398,7 +400,7 @@ final class QuarryWorks implements Listener {
                 // falls back to chat
             }
         }
-        player.sendMessage("§fDobb§7: " + line);
+        Spoken.line(player, "§fDobb§7: " + line);
     }
 
     /** Something to do at Dobb: the gold "!" beside his name and the soft call from where he stands. */

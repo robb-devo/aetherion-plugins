@@ -1,5 +1,9 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HubAccess;
@@ -144,7 +148,7 @@ public final class FieldLesson {
             if (!player.isOnline()) {
                 return;
             }
-            player.showTitle(net.kyori.adventure.title.Title.title(
+            HudStage.title(player, net.kyori.adventure.title.Title.title(
                     IsleText.legacy("§e§lFARM ISLE"),
                     IsleText.legacy(t(player, "§7Ripe crops shine gold: harvest them then.",
                             "§7Reife Pflanzen glänzen: dann ernten.")),
@@ -280,7 +284,7 @@ public final class FieldLesson {
         FarmingSkills.coins(player, REWARD_COINS);
         FarmingSkills.bonus(player, REWARD_XP);
         boolean teleport = unlockTeleport(player);
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 IsleText.legacy("§e§l" + t(player, "LESSON DONE", "LEKTION GESCHAFFT")),
                 IsleText.legacy(t(player, "§7Farming §8· §6+" + IsleText.coins(REWARD_COINS) + " coins §8· §a+" + REWARD_XP + " XP",
                         "§7Landwirtschaft §8· §6+" + IsleText.coins(REWARD_COINS) + " Münzen §8· §a+" + REWARD_XP + " XP")),
@@ -371,7 +375,7 @@ public final class FieldLesson {
         isle.profiles().markDirty();
         FarmingSkills.bonus(player, STEADY_XP);
         isle.compass().stopGuide(player);
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 IsleText.legacy("§a§l" + t(player, "SHARP EYES", "SCHARFE AUGEN")),
                 IsleText.legacy(t(player, "§7Keen Eye §8· §e+10 Fortune §7while it shines",
                         "§7Keen Eye §8· §e+10 Glück §7solange es glänzt")),
@@ -391,7 +395,7 @@ public final class FieldLesson {
         armed.remove(player.getUniqueId());
         profile.lesson = RETURN;
         isle.profiles().markDirty();
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 IsleText.legacy("§6§l✦ " + t(player, "PRIZE CROP", "PREIS-ERNTE")),
                 IsleText.legacy(t(player, "§7Sells by weight §8· §fback to Elsie",
                         "§7Nach Gewicht verkauft §8· §fzurück zu Elsie")),
@@ -517,7 +521,7 @@ public final class FieldLesson {
     }
 
     private static void chat(Player player, String line) {
-        player.sendMessage(IsleRole.WARDEN.color() + IsleRole.WARDEN.shortName() + " §8» §f"
+        Spoken.line(player, IsleRole.WARDEN.color() + IsleRole.WARDEN.shortName() + " §8» §f"
                 + line.replace("{player}", player.getName()));
     }
 

@@ -1,5 +1,7 @@
 package de.aetherion.items.economy;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -238,7 +240,7 @@ public final class TraderService implements Listener {
         }
         coins.add(player, total);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.15f);
-        player.sendMessage("§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
+        Spoken.line(player, "§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
         if (skipped > 0) {
             player.sendMessage("§7Left " + skipped + " stacks. Gear sells on the Auction House.");
         }
@@ -270,7 +272,7 @@ public final class TraderService implements Listener {
         }
         coins.add(player, total);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.15f);
-        player.sendMessage("§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
+        Spoken.line(player, "§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
         refresh(player, inventory);
     }
 

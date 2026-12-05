@@ -28,7 +28,7 @@ import java.util.Locale;
  *   <li>{@value #READY}: credited on accept. Everyone already wears Egon's kit, so Vex no longer inspects it
  *   (Robb, 2026-10-25); {@link OrientationWatch} still credits it for older accepts.</li>
  *   <li>{@value #PARRY}: a perfect parry (swap-hands key, F by default) — the golem's jab.</li>
- *   <li>{@value #DODGE}: a roll (Sneak + Jump) when the golem's unparryable slam turns white.</li>
+ *   <li>{@value #DODGE}: a roll (Sneak + Jump) when the golem's unparryable slam turns green.</li>
  *   <li>{@value #FINISHER}: three timed (full-charge) hits on one target.</li>
  * </ul>
  * The moves are reported by Items ({@code combat.system.CombatSystem#drill} → {@code QuestProgressHook.noteUsed})
@@ -172,8 +172,8 @@ public final class CombatTeach {
         if (drill) {
             return LangPack.dialogs(player, "vex_combat_drill", new String[] {
                     "Sergeant Vex. Spam-clicking gets you killed out there. So we drill on my golem.",
-                    "Yellow §e!§f: parry when it flashes white. Red §c!!§f: roll clear when it turns white.",
-                    "Then three full swings in a row: a §6finisher§f. Your keys are in chat. Ready?"
+                    "Yellow §e!§f means parry, red §c!!§f means roll. Both only when the mark turns §agreen§f.",
+                    "Then three full swings in a row: a §6finisher§f. Your keys stand over your hotbar. Ready?"
             });
         }
         return LangPack.dialogs(player, "vex_combat_intro", new String[] {
@@ -214,7 +214,8 @@ public final class CombatTeach {
         boolean german = de.aetherion.core.exile.Say.german(player);
         net.kyori.adventure.text.format.TextColor key = net.kyori.adventure.text.format.NamedTextColor.YELLOW;
         net.kyori.adventure.text.format.TextColor txt = net.kyori.adventure.text.format.NamedTextColor.GRAY;
-        player.sendMessage(net.kyori.adventure.text.Component.text()
+        // over the hotbar, not in chat (chat is for people); the client fills in the player's own keys there
+        de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.Component.text()
                 .append(net.kyori.adventure.text.Component.text(german ? "⚔ Deine Tasten » " : "⚔ Your keys » ",
                         net.kyori.adventure.text.format.TextColor.color(0xFFC94A)))
                 .append(net.kyori.adventure.text.Component.text(german ? "Parieren " : "Parry ", txt))
@@ -224,7 +225,7 @@ public final class CombatTeach {
                 .append(net.kyori.adventure.text.Component.text(" + ", txt))
                 .append(net.kyori.adventure.text.Component.keybind("key.jump", key))
                 .append(net.kyori.adventure.text.Component.text(german ? " · Finisher: 3 volle Schläge" : " · Finisher: 3 full swings", txt))
-                .build());
+                .build(), 240, 5);
     }
 
     private static String bladeLine(Player player) {
@@ -277,11 +278,11 @@ public final class CombatTeach {
         }
         if (qm.getProgress(player, QUEST_ID, PARRY) < 1) {
             return LangPack.say(player, "vex.drill_hint_parry2",
-                    "Yellow §e!§f: press your parry key the moment the fist flashes white. Not before.");
+                    "Yellow §e!§f: press your parry key the moment the mark turns §agreen§f. Not before.");
         }
         if (qm.getProgress(player, QUEST_ID, DODGE) < 1) {
             return LangPack.say(player, "vex.drill_hint_dodge2",
-                    "Red §c!!§f: hold sneak, jump the moment it turns white.");
+                    "Red §c!!§f: hold sneak, jump the moment it turns §agreen§f.");
         }
         if (qm.getProgress(player, QUEST_ID, FINISHER) < 1) {
             return LangPack.say(player, "vex.drill_hint_finisher",

@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -3458,3 +3458,101 @@ Robb's list after his third run. Guilds only (mmo-i), plus one pack change and o
   `HudStage.place` (or the action bar for the Build Tool's part names).
 - **Click or sneak (tester Vlad)**: mmo-t closes a big card with a calm left-click OR sneak, mmo-i's Quests config said
   `hud-cards.big-stay-close: sneak`. The round sets it to `both` on mmo-i, so the whole network behaves alike.
+
+**Live (round `thirdrun`, 2026-12-05 13:14-13:26 CET, all seven servers, main 1b504d54):** served pack 8cf85f09 (5530
+files), Core 8ae9190d, Items a63ae776, Quests 56683970, Tutorial 14908c9f, Mining a284d299, Farming a9da860d,
+Fishing 6ba643aa, Hub e6c15829, AetherMobs b8589b52, Pit e32d4c7d. Rollback `staging/thirdrun/rollback.sh`.
+
+## Robb's third run, round 2: one display language, no chat, what really moved the camera (2026-12-05, cloud session)
+
+Robb and a friend tested round `thirdrun` the same hour. Several fixes had not landed for the third time. This time
+the live servers were read first (three read-only surveys, `deploy/thirdrun-survey2..4` on branch
+`claude/thirdrun-survey2`), then the code was changed. Nothing of this section was seen in the game.
+
+**Standing rules from this round (Robb, 2026-12-05)**
+- **One display language.** No vanilla title or subtitle anywhere. A headline is the place card
+  (`HudStage.place`), a spoken or told line is the caption plate (`HudStage.caption`), talk is a bubble, results are
+  cards and notes. New code never calls `showTitle` / `sendTitle`: it calls `HudStage.title(...)`, which routes a
+  title to the card and a lone subtitle to the plate (pack art in another font still goes out as a title).
+- **Chat is for people.** No NPC line, quest status, quest-done, craft or level message in chat. Something an NPC
+  says where no bubble can carry it goes through Core `Spoken.line(player, speaker, text)` (a queue on the caption
+  plate, waits while a film runs).
+- **A fight's tell is one signal everywhere:** the answer's colour means "get ready" (yellow parry, red roll),
+  bright green on a dark plate means "now" (`TrainingDummy`, the crab `Boss`, `BossTells`).
+- **Arrows only where nobody finds the way alone.** Gathering ore in a mine has none.
+
+**What the live logs showed (verified)**
+- Boat film on mmo-r: the server logged "moved too quickly" for both testers during `FerryArrival`. That line only
+  exists when a client sends its own movement, so the clients were **not** spectating the lens; the server dragged
+  the free player after it and snapped it back every ten blocks. That was the stepping. (The byte-grid theory of
+  PR #314 explains a slow pan, not this.) Why the client lost the lens is not known.
+- ProtocolLib works on the six MMO servers (its start-up stack is one Paper remapper WARN). Not on the hub.
+- `paged-talk.enabled` and `hud-cards.enabled` are true on all six; `hud-cards.big-stay` was set on mmo-t and
+  mmo-i only, so elsewhere a mining click closed a big card.
+- The Surveyor's table never stood: "no free spot in front of or beside him" at both starts (mmo-r). The model is
+  in the served pack.
+
+**Camera** (`CineCam`, `CineCamGuard`, `FerryArrival`, `Scenes`)
+- `hold()` checks every tick that the viewer stands on the lens; any other place is a stray. The lens is sent
+  again every 10 ticks while a white sheet is up, and at once (at most every 20 ticks) after a stray.
+  `CineCamGuard` cancels the client's attempt to stop spectating while a film holds.
+- One log line per film: `[Proof] film <name>: client stayed on the lens | client LEFT the lens, N stray moves, sent
+  again M times`. Read it after the next test before claiming anything.
+- The boat shot is one rigid offset behind the boat (`rig`), no rise. White comes as `cam.fadeWhite(ticks)`.
+
+**Titles and chat**
+- 152 title calls in all plugins (SamuraiBoss too) go through `HudStage.title`. `HudStage.place/caption` no longer
+  fall back to a vanilla title (ActionBar where the pack HUD is not up). The film mode of the status panel draws
+  the place banner.
+- 76 NPC chat lines in about 50 files go through `Spoken.line`. Quests: no chat copy of a bubble, no quest accepted
+  / progress / ready / complete lines, reply chips not mirrored (`talk-ux.replies-in-chat`, default false), no talk
+  log row (`paged-talk.log-in-chat`), no card summary (`hud-cards.summary-in-chat`). Vex's key line is over the
+  hotbar.
+- Core `ChatGate` (ProtocolLib, `hud.chat-gate`, default true): a system chat line reaches chat only within three
+  seconds of a command the player ran, when it is clickable, when it is the game's own (translatable), or when it
+  holds an allowed piece (`hud.chat-gate-allow`). Everything else is told on the caption plate and logged once as
+  `[Proof] chat>plate <player>: <text>`: that log is the work list for the lines still to be moved by hand.
+- Big cards stay until the player sneaks, by default (`hud-cards.big-stay`, `big-stay-close: sneak`).
+
+**Journal** (`AetherionManagerListener`, `JournalMenu`)
+- **Item loss fixed:** a cancelled click on the Journal's slot ran `restore()`, which cleared the cursor whatever
+  it held. It now clears the cursor only when the Journal itself is on it.
+- The book opens on the chapter of a lesson's tile, else on the page it was left on, else Today.
+- Oda's step calls the book through its own highlight (`JournalCall("JOURNAL", ...)`); the arrow over the hotbar
+  is gone.
+
+**Mining strand** (`Strands`, `MineWay`, `SkillMenu`, `NpcProps`)
+- Order: shift (M1A), Mining Armour and Survey Token (M1B), Loadouts (new M1L: the page opened once, flag
+  `strand_loadout_seen`), Mining Pickaxe 2 (M1P), booster (M1C), trolls.
+- `MineWay.target` is the mine's mouth from outside and nothing inside; the hint card stays without arrow.
+- The foreman's talent step names its skill (`JournalCall` focus `MINING`): the Skills page opens on Mining, rings
+  only Mining's talents (or the Mining tab), plain slots otherwise, and swaps the last other talent out when no
+  slot is free.
+- The Surveyor's table tries more spots, a step up or down, and at last a spot with room for its middle only.
+  Log: `[Proof] Surveyor's table stands at ...`.
+
+**Mining Isle** (`MineLesson`, `StrikeRhythm`)
+- Old Wick teaches in three steps, each said when needed: power (his first talk), rhythm and the bar under the
+  crosshair ("Show me how."), the find when a series ends (on Steady Pick, on the caption plate). The closing names
+  what comes next in order.
+- The rhythm meter under the crosshair also runs during the lesson (it was held back there).
+
+**Fight** (`TrainingDummy`, `DummyPuppet`, `Guard`, Tutorial `Director`, `Boss`, BossEngine `BossTells`)
+- The "now" beat comes 10 ticks (jab) and 12 ticks (slam) before the blow instead of 4 and 8; on bosses 9 and 10
+  instead of 5 and 8. The mark turns green on a dark plate, grows, and on the dummy names the player's own keys.
+- On the lesson's straw dummy a guard raised anywhere in the beat counts as the clean parry.
+- No instruction bar under the crosshair in Hilde's drills.
+
+**EXP** (the account level; `SkillService.addBonusXp`)
+- Morningbell: 20 per lesson step, 40 per talk step, once each (`Director.stepExp`). Every skill level: 20
+  (`SkillService.SKILL_LEVEL_EXP`, a row on the level card). First craft of an item: 5 / 10 / 20 / 35 / 60 / 100 by
+  rarity, with a note under the compass (`FirstCraft`). Craft messages are over the hotbar.
+
+**Mounts**: the horse gallops by itself once forward has been held for half a second (the client sends no sprint
+key on a horse, and sneak dismounts); double-tap and left-click still spur at once. Log `[Proof] mount ...`.
+
+**Small**: Morningbell's hidden-chest count comes three ticks after the click (70 before).
+
+**Open after this section**
+- Read the `[Proof]` lines after Robb's next test (film, mount, chat gate, chat>plate, table).
+- The hub's moon gate at five wide; the remaining small wipe stores; `/wipe` (`BetaWipe`) paths.

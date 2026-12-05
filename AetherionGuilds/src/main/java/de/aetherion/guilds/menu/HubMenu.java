@@ -1,5 +1,7 @@
 package de.aetherion.guilds.menu;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.guilds.island.FactoryGoals;
 import de.aetherion.guilds.island.HostService;

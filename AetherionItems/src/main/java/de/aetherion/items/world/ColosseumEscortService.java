@@ -1,5 +1,7 @@
 package de.aetherion.items.world;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BossSpawnAccess;
@@ -98,7 +100,7 @@ public final class ColosseumEscortService implements Listener {
 
         ColosseumGateService gate = ColosseumGateService.get();
         if (gate == null || !gate.isTaught(player)) {
-            player.sendMessage("§6Colosseum §8» §7Let the §6Proctor §7study a Crypt vial with you once first.");
+            Spoken.line(player, "§6Colosseum §8» §7Let the §6Proctor §7study a Crypt vial with you once first.");
             return;
         }
         Long busy = ritualBusyUntil.get(player.getUniqueId());
@@ -148,9 +150,9 @@ public final class ColosseumEscortService implements Listener {
         );
 
         if (fromProctorDemo) {
-            player.sendMessage("§6Proctor §8» §fRight on the mark. Hold still…");
+            Spoken.line(player, "§6Proctor §8» §fRight on the mark. Hold still…");
         } else {
-            player.sendMessage("§6Colosseum §8» §fVial seats on the mark.");
+            Spoken.line(player, "§6Colosseum §8» §fVial seats on the mark.");
         }
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -158,7 +160,7 @@ public final class ColosseumEscortService implements Listener {
                 return;
             }
             if (fromProctorDemo) {
-                player.sendMessage("§6Proctor §8» §fOh. §cOh no.");
+                Spoken.line(player, "§6Proctor §8» §fOh. §cOh no.");
             }
             playSpill(pad);
 
@@ -209,7 +211,7 @@ public final class ColosseumEscortService implements Listener {
         igniteSummon(player, spawnAt);
 
         String display = displayName(bossId);
-        player.sendMessage("§6Colosseum §8» §fCalling §6" + display + "§f… stand ready.");
+        Spoken.line(player, "§6Colosseum §8» §fCalling §6" + display + "§f… stand ready.");
 
         BossBar bar = BossBar.bossBar(
                 BarChrome.component(BarChrome.Family.BOSS, BarChrome.Icon.SIGIL,
@@ -287,7 +289,7 @@ public final class ColosseumEscortService implements Listener {
         }
         World world = at.getWorld();
         if (ok) {
-            player.sendMessage("§6Colosseum §8» §f§6" + displayName(bossId) + " §frises in the ring.");
+            Spoken.line(player, "§6Colosseum §8» §f§6" + displayName(bossId) + " §frises in the ring.");
             if (world != null) {
                 world.playSound(at, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.32f, 1.25f);
                 world.playSound(at, Sound.ENTITY_WITHER_SPAWN, 0.4f, 1.15f);
@@ -302,7 +304,7 @@ public final class ColosseumEscortService implements Listener {
             if (fromProctorDemo) {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (player.isOnline()) {
-                        player.sendMessage("§6Proctor §8» §fYou saw it. Next Crypt vial: §eright-click the glowing mark §fin the ring yourself. I only walk once.");
+                        Spoken.line(player, "§6Proctor §8» §fYou saw it. Next Crypt vial: §eright-click the glowing mark §fin the ring yourself. I only walk once.");
                     }
                 }, 40L);
             }

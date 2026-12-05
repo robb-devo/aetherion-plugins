@@ -1,5 +1,7 @@
 package net.aetherion.samuraiboss.atmosphere;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import net.aetherion.samuraiboss.Settings;
 import net.aetherion.samuraiboss.util.Rand;
@@ -171,7 +173,7 @@ public final class Atmosphere {
     public void title(Collection<Player> players, Component main, Component sub, int in, int stay, int out) {
         if (!s.titles) return;
         Title t = Title.title(main, sub, Title.Times.times(Duration.ofMillis(in * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(out * 50L)));
-        for (Player p : players) p.showTitle(t);
+        for (Player p : players) HudStage.title(p, t);
     }
 
     public void actionBar(Collection<Player> players, Component c) {

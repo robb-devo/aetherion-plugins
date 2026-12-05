@@ -1,5 +1,7 @@
 package de.aetherion.dungeons.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
@@ -345,7 +347,7 @@ public final class AshesEncounter {
         }
         for (Player player : world.getPlayers()) {
             player.sendMessage("§8[§6Throne§8] " + line + " §8(§6+" + ELITE_BONUS_KILLS + " clearance §7on kill§8)");
-            player.sendTitle("", title, 6, 34, 10);
+            HudStage.title(player, "", title, 6, 34, 10);
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, 0.8f, 0.6f);
         }
     }
@@ -405,7 +407,7 @@ public final class AshesEncounter {
         world.playSound(state.bossAt, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.7f, 0.7f);
         for (Player player : world.getPlayers()) {
             player.sendMessage("§aClearance reached. §7The barrier falls — §5Aetherion §7waits in the ash arena.");
-            player.sendTitle("§aGate open", "§5Aetherion §7ahead", 8, 40, 12);
+            HudStage.title(player, "§aGate open", "§5Aetherion §7ahead", 8, 40, 12);
         }
         spawnAetherion(plugin, world, state);
         try {

@@ -1,5 +1,7 @@
 package de.aetherion.items.skill;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.items.AetherionItems;
@@ -1100,6 +1102,9 @@ public final class SkillService implements StatProvider, Listener {
         return null;
     }
 
+    /** Aetherion EXP a skill level pays outright (a fifth of an early account level). */
+    public static final int SKILL_LEVEL_EXP = 20;
+
     private int scaleXp(Player player, int amount) {
         if (plugin.xpBoost() == null) {
             return amount;
@@ -1140,6 +1145,10 @@ public final class SkillService implements StatProvider, Listener {
         SkillSession.note(player, category, amount, level - startLevel);
         dirty = true;
         if (level > startLevel) {
+            // 2026-12-05 (Robb: "die skills zu leveln, bringt immer exp. wir zeigen an, man levelt skills, aber man
+            // selbst levelt gar nich"): every skill level pays Aetherion EXP outright, on top of the slow share the
+            // skill's own XP feeds into the pool. The level card says how much.
+            data.bonusXp += (long) SKILL_LEVEL_EXP * (level - startLevel);
             queueLevelBeat(player, category, startLevel, level, utilityBefore, data.skillLevel(AetherSkill.Category.UTILITY));
         }
         announceAccountLevel(player, accountBefore);
@@ -1189,9 +1198,16 @@ public final class SkillService implements StatProvider, Listener {
         beats.sort(Comparator.comparingInt(LevelBeat::rank).reversed());
         LevelBeat lead = beats.get(0);
         List<String> extra = new ArrayList<>();
+        int levels = 0;
+        for (LevelBeat beat : beats) {
+            levels += Math.max(0, beat.to - beat.from);
+        }
         for (int i = 1; i < beats.size(); i++) {
             LevelBeat other = beats.get(i);
             extra.add(levelColor(other.to) + other.skill.plain() + " §f" + other.to);
+        }
+        if (levels > 0) {
+            extra.add("§b+" + (levels * SKILL_LEVEL_EXP) + " §fAetherion EXP");
         }
         playBeat(player, lead, extra);
     }
@@ -1296,7 +1312,7 @@ public final class SkillService implements StatProvider, Listener {
 
     private static void showTitle(Player player, String title, String subtitle) {
         var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 legacy.deserialize(title),
                 legacy.deserialize(subtitle),
                 net.kyori.adventure.title.Title.Times.times(

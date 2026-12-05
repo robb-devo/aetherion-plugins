@@ -25,21 +25,42 @@ public final class MineWay {
     private MineWay() {
     }
 
-    /** The mouth first, the ore once the player is at the mouth or under the rock near the hall; null off mmo-r. */
+    /**
+     * The mouth from outside; nothing once the player is at the mouth or under the rock (Robb 2026-12-05, after the
+     * arrows led "in die unnötigsten Tiefen der Mine": "Nich alles brauch Pfeile. Erz in ner riesigen Mine zu holen,
+     * bekommt man auch so hin"). Arrows are for places nobody finds alone, so the way ends at the door. Null off
+     * mmo-r.
+     */
     public static Location target(Player player) {
         Location ore = QuestHint.spotLocation(ORE);
         Location mouth = QuestHint.spotLocation(MOUTH);
         if (ore == null || player == null || !mainWorld(ore)) {
             return null;
         }
-        if (mouth == null || player.getWorld() != ore.getWorld()) {
-            return ore;
+        if (mouth == null) {
+            return null;
         }
+        if (player.getWorld() != ore.getWorld()) {
+            return mouth;
+        }
+        return inMine(player, ore, mouth) ? null : mouth;
+    }
+
+    /** At the mouth or under the rock of the Shabby Mine: the ore is the player's own to find from here. */
+    public static boolean inMine(Player player) {
+        Location ore = QuestHint.spotLocation(ORE);
+        Location mouth = QuestHint.spotLocation(MOUTH);
+        return ore != null && player != null && mainWorld(ore) && player.getWorld() == ore.getWorld()
+                && inMine(player, ore, mouth);
+    }
+
+    private static boolean inMine(Player player, Location ore, Location mouth) {
         Location at = player.getLocation();
-        boolean atMouth = at.distanceSquared(mouth) < 7.0 * 7.0;
-        boolean underRock = at.distanceSquared(ore) < 50.0 * 50.0
+        if (mouth != null && at.distanceSquared(mouth) < 9.0 * 9.0) {
+            return true;
+        }
+        return at.distanceSquared(ore) < 120.0 * 120.0
                 && at.getWorld().getHighestBlockYAt(at.getBlockX(), at.getBlockZ()) > at.getBlockY() + 4;
-        return atMouth || underRock ? ore : mouth;
     }
 
     /**

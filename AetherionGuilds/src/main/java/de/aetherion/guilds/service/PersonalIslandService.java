@@ -1,5 +1,7 @@
 package de.aetherion.guilds.service;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.island.IslandFiles;
 import de.aetherion.guilds.island.IslandHost;

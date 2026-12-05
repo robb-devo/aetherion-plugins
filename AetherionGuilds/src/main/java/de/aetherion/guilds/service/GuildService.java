@@ -1,5 +1,7 @@
 package de.aetherion.guilds.service;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.guilds.island.LandService;
 import de.aetherion.guilds.island.StarterLayout;
 import de.aetherion.guilds.model.BankTiers;

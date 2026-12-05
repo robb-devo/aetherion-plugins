@@ -47,8 +47,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * <p>
  * Strand 1, ★ Mining, in this order (Robb 2026-12-03, after the playtest with David: "erst shaft foreman. dann
  * blueprint bekommen. blueprint herstellen, dann mining island"; being well kitted comes first, combat is the second
- * chapter): the Shaft Foreman's first shift (M1A), the Mining Pickaxe 2 from his iron (M1P), the copper Mining Armour
- * and Survey Token (M1B), an own core booster in the pick (M1C), then the ore trolls, their first page and the
+ * chapter): the Shaft Foreman's first shift (M1A), the copper Mining Armour and Survey Token (M1B), the Loadouts
+ * (M1L), the Mining Pickaxe 2 from his iron (M1P), an own core booster in the pick (M1C), then the ore trolls, their first page and the
  * Surveyor's stamp, which builds the first blueprint tool and opens the Mining pad (M1T), the Mining Isle with Old
  * Wick's lesson (M2) and the Diamond Mining Pickaxe (M3). The second chapter is steel: 38 iron (M1D), Vex's lesson
  * (B1), Cinder's hook (B2), the first rite boss (B3). After it the isle's long road: the Assayer's coal (M4), his
@@ -80,6 +80,7 @@ public final class Strands {
     private static final String SEEN_M3 = "strand_seen_m3";
     private static final String SEEN_HOE = "strand_seen_farm_hoe";
     private static final String LOADOUT_TOLD = "strand_loadout_told";
+    private static final String LOADOUT_SEEN = "strand_loadout_seen";
     private static final String SEEN_AXE = "strand_seen_forage_axe";
 
     static final String ANYWHERE = QuestHint.SPOT_PREFIX + "anywhere";
@@ -409,7 +410,12 @@ public final class Strands {
 
     // ------------------------------------------------------------------ strand 1: ★ Mining
 
-    private enum Stage { M1A, M1P, M1B, M1C, M1T, M2, M3, M1D, B1, B2, B3, M4, M5, M7, M8 }
+    /**
+     * The order is the road (Robb 2026-12-05: "wieso macht man direkt ne spitzhacke auf lvl 2-3, bevor man seine
+     * rüstung hat? rüstung. loadout lernen. Pickaxe höher. booster drauf. loop."): shift, armour (M1B), the
+     * loadouts (M1L), the Mining Pickaxe 2 (M1P), the booster in it (M1C), then the trolls.
+     */
+    private enum Stage { M1A, M1B, M1L, M1P, M1C, M1T, M2, M3, M1D, B1, B2, B3, M4, M5, M7, M8 }
 
     private static Stage currentMine(Player player, QuestManager quests, Inv inv) {
         Stage[] all = Stage.values();
@@ -452,7 +458,7 @@ public final class Strands {
 
     /** The kit steps before the trolls: pick, armour, booster. */
     private static boolean kit(Stage stage) {
-        return stage == Stage.M1P || stage == Stage.M1B || stage == Stage.M1C;
+        return stage == Stage.M1P || stage == Stage.M1B || stage == Stage.M1L || stage == Stage.M1C;
     }
 
     /** The second chapter: the iron for hook and blade, Vex, Cinder, the first boss. */
@@ -465,6 +471,8 @@ public final class Strands {
             case M1A -> QuestStoryGate.questCompleted(player, quests, "first_shift");
             case M1P -> pick2Seen(player, quests, inv);
             case M1B -> remember(player, SEEN_M1B, inv.armourPieces >= 4 && inv.charm);
+            // the Loadouts page was opened once with the set made (a kit finished before this step counts too)
+            case M1L -> flag(player, LOADOUT_SEEN) || flag(player, SEEN_M1C);
             case M1C -> remember(player, SEEN_M1C, inv.pick2 && inv.coreBoosted);
             case M1T -> SkillRoads.mineOpen(player);
             case M2 -> SkillRoads.done(player, SkillRoads.Road.MINE) || knowsMineIsle(player);
@@ -621,7 +629,7 @@ public final class Strands {
                             LangPack.ui(player, "strand.label.m1a_talent", "Set a Mining talent · Journal › Character › Skills"),
                             LangPack.ui(player, "strand.status.m1a_talent",
                                     "Next: put a Mining talent into a talent slot (Journal › Character › Skills). Then the Shaft Foreman sends you down."),
-                            LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), null, "SKILLS", null);
+                            LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), null, "SKILLS", "MINING");
                 }
                 yield view(stage, "foreman", LangPack.ui(player, "hint_label.foreman_shift", "Talk to the Shaft Foreman · first shift"),
                         LangPack.ui(player, "strand.status.m1a_shift",
@@ -653,6 +661,11 @@ public final class Strands {
                                 .replace("{t}", inv.charm ? "1" : "0"),
                         status, LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
             }
+            case M1L -> new View(Pick.MINE, stage.name(), ANYWHERE,
+                    LangPack.ui(player, "strand.label.m1l", "Open your Loadouts · Journal › Character › Loadouts"),
+                    LangPack.ui(player, "strand.status.m1l",
+                            "Next: your Mining set has a home in the Loadouts (Journal › Character › Loadouts). One click there swaps the whole set; your fighting set waits in the wardrobe."),
+                    LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), null, "LOADOUTS", null);
             case M1C -> {
                 if (!inv.pick2) {
                     String status = LangPack.ui(player, "strand.status.m1c_pick",
@@ -1221,6 +1234,16 @@ public final class Strands {
         if (!staged) {
             rest.run();
         }
+    }
+
+    /** The Loadouts page was opened: the strand's loadout step (after the Mining Armour) is done. */
+    public static void loadoutsOpened(Player player) {
+        if (player == null || flag(player, LOADOUT_SEEN) || !flag(player, SEEN_M1B)) {
+            return;
+        }
+        mark(player, LOADOUT_SEEN);
+        CACHE.remove(player.getUniqueId());
+        QuestHint.clearPending(player);
     }
 
     // ------------------------------------------------------------------ the Shaft Foreman's talent step

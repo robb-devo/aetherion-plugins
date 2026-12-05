@@ -1,5 +1,7 @@
 package de.aetherion.items.economy;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -207,7 +209,7 @@ public final class GearTraderService implements Listener {
         ItemStack bought = offer.create.get();
         de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(bought).values());
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.2f);
-        player.sendMessage("§6Gear Trader §8» §7" + offer.label + " §8· §c-" + format(offer.price) + " coins");
+        Spoken.line(player, "§6Gear Trader §8» §7" + offer.label + " §8· §c-" + format(offer.price) + " coins");
     }
 
     private void sell(Player player, Inventory inventory) {
@@ -240,7 +242,7 @@ public final class GearTraderService implements Listener {
         }
         coins.add(player, total);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 0.85f);
-        player.sendMessage("§6Gear Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
+        Spoken.line(player, "§6Gear Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
         player.sendMessage("§7Lowball on purpose. The Auction House pays more.");
         refresh(player, inventory);
     }
@@ -269,7 +271,7 @@ public final class GearTraderService implements Listener {
         }
         coins.add(player, total);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 0.85f);
-        player.sendMessage("§6Gear Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
+        Spoken.line(player, "§6Gear Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
         player.sendMessage("§7Lowball on purpose. The Auction House pays more.");
         refresh(player, inventory);
     }

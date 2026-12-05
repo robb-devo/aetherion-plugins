@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.util.TextUtil;
@@ -736,7 +738,7 @@ final class AshesEliteDirector {
         world.playSound(castAt, Sound.ITEM_TRIDENT_THUNDER, 0.6f, 0.6f);
         shout("&6&lCinder Herald&7: &eThe sky burned once. &cIt remembers.");
         for (Player player : targets(entity, SKY_RADIUS + 8)) {
-            player.sendTitle("§c§lBURNED SKY", "§7Stand in a §bblue soul ward", 4, 50, 10);
+            HudStage.title(player, "§c§lBURNED SKY", "§7Stand in a §bblue soul ward", 4, 50, 10);
         }
     }
 

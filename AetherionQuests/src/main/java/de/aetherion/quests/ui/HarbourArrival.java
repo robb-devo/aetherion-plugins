@@ -1,5 +1,7 @@
 package de.aetherion.quests.ui;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
@@ -150,7 +152,7 @@ public final class HarbourArrival {
             hub.sendStarterHint(player);
             return;
         }
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text(LangPack.ui(player, "find_egon_title", "FIND EGON"), NamedTextColor.GOLD, TextDecoration.BOLD),
                 Component.text(LangPack.ui(player, "find_egon_subtitle", "Green glow on the pier · right-click him"),
                         NamedTextColor.YELLOW),

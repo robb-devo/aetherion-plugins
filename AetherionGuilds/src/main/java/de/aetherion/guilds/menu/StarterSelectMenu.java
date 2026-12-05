@@ -1,5 +1,7 @@
 package de.aetherion.guilds.menu;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.guilds.island.StarterGates;
 import de.aetherion.guilds.island.StarterLayout;

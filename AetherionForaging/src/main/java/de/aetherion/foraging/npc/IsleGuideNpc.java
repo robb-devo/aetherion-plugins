@@ -1,5 +1,7 @@
 package de.aetherion.foraging.npc;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.entity.DisplayEntities;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.foraging.AetherionForaging;
@@ -292,7 +294,7 @@ public final class IsleGuideNpc implements Listener {
         }
         // Classic chat: one useful line instead of a chest of tooltips.
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.55f, 1.25f);
-        player.sendMessage("§a" + DISPLAY + " §8» §f" + (de.aetherion.core.api.AetherServices.german(player)
+        Spoken.line(player, "§a" + DISPLAY + " §8» §f" + (de.aetherion.core.api.AetherServices.german(player)
                 ? "Schlag den Stamm, bis er fällt: Die goldene Stelle zählt doppelt, saubere Schnitte bauen Serien. §ePell§f kauft Holz auf Bestellung, §f/grove§f zeigt deinen Stand."
                 : "Hit the trunk until it falls: the gold spot counts double, clean cuts build streaks. §ePell§f buys wood by order, §f/grove§f shows where you stand."));
     }

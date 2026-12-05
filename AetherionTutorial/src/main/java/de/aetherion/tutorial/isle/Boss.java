@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.BossTells;
 import de.aetherion.bossengine.combat.Parries;
@@ -103,6 +105,7 @@ final class Boss implements Listener {
     private static final double ROAM = 7.0;
     private static final TextColor YELLOW = TextColor.color(0xFFD24A);
     private static final TextColor RED = TextColor.color(0xFF5A4A);
+    private static final TextColor NOW_GREEN = TextColor.color(0x3DFF7A);
     private static final Particle.DustOptions SLAM_RED = new Particle.DustOptions(Color.fromRGB(0xFF5A4A), 1.5f);
     private static final Particle.DustOptions SLAM_WHITE = new Particle.DustOptions(Color.fromRGB(0xFFFFFF), 1.5f);
     private static final Particle.DustOptions SPARK = new Particle.DustOptions(Color.fromRGB(0xFFD86A), 1.1f);
@@ -607,10 +610,10 @@ final class Boss implements Listener {
 
     private static String text(Player p, Fight f, Line line) {
         return switch (line) {
-            case NEXT_JAB -> Txt.t(p, "§eYellow !§7: press §f{swap} §7when it turns white",
-                    "§eGelbes !§7: drück §f{swap}§7, wenn es weiß wird");
-            case NEXT_SLAM -> Txt.t(p, "§cRed !!§7: hold §f{sneak}§7, press §f{jump} §7when it turns white",
-                    "§cRotes !!§7: §f{sneak} §7halten, §f{jump} §7drücken, wenn es weiß wird");
+            case NEXT_JAB -> Txt.t(p, "§eYellow !§7: press §f{swap} §7when it turns §agreen",
+                    "§eGelbes !§7: drück §f{swap}§7, wenn es §agrün §7wird");
+            case NEXT_SLAM -> Txt.t(p, "§cRed !!§7: hold §f{sneak}§7, press §f{jump} §7when it turns §agreen",
+                    "§cRotes !!§7: §f{sneak} §7halten, §f{jump} §7drücken, wenn es §agrün §7wird");
             case APPROACH -> Txt.t(p, "§7Step up to him and let him jab at you", "§7Geh an ihn ran und lass ihn zustoßen");
             case PARRIED -> Txt.t(p, "§6Parried! §aHe is on his back: hit him, full swings",
                     "§6Pariert! §aEr liegt auf dem Rücken: draufhauen, volle Schläge");
@@ -681,7 +684,7 @@ final class Boss implements Listener {
             p.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 2.0f, 0.55f);
             p.playSound(spot(f), Sound.ENTITY_RAVAGER_ROAR, SoundCategory.HOSTILE, 0.5f, 1.7f);
             pose.ring = 1.0;
-            p.showTitle(Title.title(Component.text("OLD CLANGER", NamedTextColor.GOLD, TextDecoration.BOLD),
+            HudStage.title(p, Title.title(Component.text("OLD CLANGER", NamedTextColor.GOLD, TextDecoration.BOLD),
                     Txt.legacy(Txt.t(p, "§7wears the harbour bell", "§7trägt die Hafenglocke")),
                     Title.Times.times(Ticks.duration(6), Ticks.duration(34), Ticks.duration(10))));
         }
@@ -769,7 +772,7 @@ final class Boss implements Listener {
 
     private void startJab(Fight f) {
         int phase = f.phase();
-        // a long, readable wind-up: the claw rises, the mark hangs yellow, and turns white for the last moment
+        // a long, readable wind-up: the claw rises, the mark hangs yellow, and turns green for the last half second
         int windup = (phase == 0 ? 56 : 50) + f.mercy * 6;
         f.mode(Mode.JAB_WINDUP, windup);
         f.missed = false;
@@ -786,12 +789,12 @@ final class Boss implements Listener {
         int left = f.length - f.t;
         pose.walk *= 0.6;
         pose.rear = Math.min(1.0, f.t / Math.max(1.0, f.length * 0.55));
-        pose.eyes = left <= 7 ? 1.6 : 0.6;
+        pose.eyes = left <= 10 ? 1.6 : 0.6;
         pose.yaw = turn(pose.yaw, toPlayer, left > 8 ? 3.5f : 0.8f);
-        if (left > 7 && f.t % 8 == 0) {
+        if (left > 10 && f.t % 8 == 0) {
             p.playSound(spot(f), Sound.BLOCK_NOTE_BLOCK_HAT, SoundCategory.HOSTILE, 0.8f, 1.0f + (1.0f - left / (float) f.length) * 0.9f);
         }
-        if (left == 7) {
+        if (left == 10) {
             whiten(f);
             p.playSound(spot(f), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.HOSTILE, 1.6f, 1.9f);
             p.playSound(spot(f), Sound.BLOCK_NOTE_BLOCK_PLING, SoundCategory.HOSTILE, 1.3f, 2.0f);
@@ -1130,7 +1133,7 @@ final class Boss implements Listener {
             String sub = f.stage == 1
                     ? Txt.t(p, "§7The claw is beaten. Now the bell: §croll through it", "§7Die Schere ist geschlagen. Jetzt die Glocke: §croll hindurch")
                     : Txt.t(p, "§7Last part: §eparry §7the claw, §croll §7the bell", "§7Letzter Teil: Schere §eparieren§7, Glocke §crollen");
-            p.showTitle(Title.title(Component.empty(), Txt.legacy(sub),
+            HudStage.title(p, Title.title(Component.empty(), Txt.legacy(sub),
                     Title.Times.times(Ticks.duration(4), Ticks.duration(50), Ticks.duration(12))));
         }
         if (t >= f.length) {
@@ -1309,7 +1312,7 @@ final class Boss implements Listener {
         p.playSound(spot(f), Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 3.0f, 0.5f);
         p.playSound(spot(f), Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 2.0f, 0.5f);
         p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.5f, 1.1f);
-        p.showTitle(Title.title(Component.empty(), Txt.legacy(Txt.t(p, "§6Old Clanger §7throws up his claws",
+        HudStage.title(p, Title.title(Component.empty(), Txt.legacy(Txt.t(p, "§6Old Clanger §7throws up his claws",
                         "§6Old Clanger §7reißt die Scheren hoch")),
                 Title.Times.times(Ticks.duration(6), Ticks.duration(50), Ticks.duration(14))));
     }
@@ -1427,9 +1430,14 @@ final class Boss implements Listener {
         f.player.showEntity(plugin, f.tell);
     }
 
+    /**
+     * The "now" beat of a mark (Robb 2026-12-05: yellow to white was no contrast; one signal everywhere): as on the
+     * straw dummy, the answer's colour means "get ready" and bright green on a dark plate means "now".
+     */
     private void whiten(Fight f) {
         if (f.tell != null && f.tell.isValid()) {
-            f.tell.text(f.tell.text().color(NamedTextColor.WHITE));
+            f.tell.text(f.tell.text().color(NOW_GREEN));
+            f.tell.setBackgroundColor(Color.fromARGB(200, 8, 20, 10));
         }
     }
 
@@ -1492,7 +1500,7 @@ final class Boss implements Listener {
         if (glyph == 0) {
             return;
         }
-        player.showTitle(Title.title(Component.text(String.valueOf(glyph)).font(COMBAT_FONT), Component.empty(),
+        HudStage.title(player, Title.title(Component.text(String.valueOf(glyph)).font(COMBAT_FONT), Component.empty(),
                 Title.Times.times(Ticks.duration(in), Ticks.duration(stay), Ticks.duration(out))));
     }
 

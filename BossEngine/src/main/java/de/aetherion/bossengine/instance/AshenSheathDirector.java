@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.util.TextUtil;
@@ -270,7 +272,7 @@ final class AshenSheathDirector {
         guardShatter(entity.getLocation());
         petalBurst(entity.getEyeLocation(), 22);
         shout("&d&lAshen Sheath&7: &cCountered. &8(never strike the blue stance)");
-        striker.showTitle(Title.title(
+        HudStage.title(striker, Title.title(
                 TextUtil.component("&cCOUNTERED"),
                 TextUtil.component("&7Blue stance = hands off. Wait for &agreen&7."),
                 titleTimes()
@@ -2500,7 +2502,7 @@ final class AshenSheathDirector {
         Title title = Title.title(TextUtil.component(main), TextUtil.component(sub), titleTimes());
         for (Player player : origin.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(origin) <= 48 * 48) {
-                player.showTitle(title);
+                HudStage.title(player, title);
             }
         }
     }

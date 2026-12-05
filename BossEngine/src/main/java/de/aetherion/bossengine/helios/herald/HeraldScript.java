@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.helios.herald;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.HeliosGuard;
 import de.aetherion.bossengine.helios.HeliosModule;
@@ -230,7 +232,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         }
         if (t == 205) {
             for (Player p : enc.audience()) {
-                p.showTitle(net.kyori.adventure.title.Title.title(
+                HudStage.title(p, net.kyori.adventure.title.Title.title(
                         TextUtil.component("&6&lDER HEROLD"),
                         TextUtil.component("&7Warden of the dying star"),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300),

@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.blueprint.BlueprintForgeRitual;
 import de.aetherion.items.blueprint.BlueprintUpgrade;
@@ -400,7 +402,7 @@ public final class ForgeWorks implements Listener {
     }
 
     private void celebrate(Player player, Mark mark, int level) {
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 MineText.legacy(mark.colored() + " " + MineText.roman(level)),
                 MineText.legacy(mark.effect(level) + " §8· §7stamped into you, not the steel"),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(150),

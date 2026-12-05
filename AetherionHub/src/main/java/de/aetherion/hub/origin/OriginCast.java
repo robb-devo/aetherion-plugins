@@ -1,5 +1,7 @@
 package de.aetherion.hub.origin;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.StoryAccess;
 import de.aetherion.core.npc.FancyBody;
@@ -526,7 +528,7 @@ public final class OriginCast implements Listener {
             // the Hub's own bubble then
         }
         if (!near) {
-            player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
+            Spoken.line(player, role.color() + role.shortName() + " §8» §f" + line);
         }
         if (at != null) {
             showBarkBubble(player, at, role, line);

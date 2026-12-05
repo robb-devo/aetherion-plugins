@@ -1,5 +1,7 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.item.BoosterItems;
 import de.aetherion.items.item.CustomItem;
@@ -83,16 +85,16 @@ public final class VexDeathHintListener implements Listener {
         }
         boolean gifted = giftCoalBoosters(player);
         player.sendMessage("");
-        player.sendMessage("§cSergeant Vex §8» §f" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_up", "You're vertical again."));
+        Spoken.line(player, "§cSergeant Vex §8» §f" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_up", "You're vertical again."));
         if (gifted) {
-            player.sendMessage("§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_care",
+            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_care",
                     "Four §8Coal Boosters§7. Don't make me write a receipt. Socket them at the Anvil — or eat dirt again."));
         }
         if (QuestStoryGate.questCompleted(player, questManager, "lesson_boost")) {
-            player.sendMessage("§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_gear",
+            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_gear",
                     "Trouble? Combat set + boosters. Recipe Book and Anvil. Then finish the ten."));
         } else {
-            player.sendMessage("§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_temper",
+            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_temper",
                     "Trouble? §eTemper§7 teaches boosters. Combat set's in the Recipe Book."));
             de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor", "Temper");
         }

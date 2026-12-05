@@ -1,5 +1,9 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.TalkAccess;
 import de.aetherion.core.exile.Say;
@@ -3052,7 +3056,7 @@ public final class IslandGuide implements Listener {
             }
             for (String next = line; next != null; next = chat.lines.poll()) {
                 if (!talk.say(player, hand.speakerId, next)) {
-                    player.sendMessage(LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + next));
+                    Spoken.line(player, LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + next));
                 }
             }
             chats.remove(player.getUniqueId());
@@ -3063,7 +3067,7 @@ public final class IslandGuide implements Listener {
         }
         if (line != null) {
             if (!talk.say(player, hand.speakerId, line)) {
-                player.sendMessage(LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + line));
+                Spoken.line(player, LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + line));
             }
             chat.nextAt = clock + Math.max(46, Math.min(110, 34 + line.length()));
             if (chat.lines.isEmpty() && !chat.replies.isEmpty()) {
@@ -3079,7 +3083,7 @@ public final class IslandGuide implements Listener {
 
     private void chatFallback(Player player, List<String> lines, List<TalkAccess.Reply> replies) {
         for (String line : lines) {
-            player.sendMessage(LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + line));
+            Spoken.line(player, LegacyComponentSerializer.legacySection().deserialize("§e§l" + name() + " §8» §f" + line));
         }
         if (replies.isEmpty()) {
             return;
