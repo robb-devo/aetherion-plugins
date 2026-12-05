@@ -2,7 +2,7 @@
   "name": "lullvane-bridge-desktop",
   "productName": "Lullvane Bridge",
   "version": "1.0.0",
-  "description": "Lullvane Bridge for Windows: opens the live panel (cockpit and staff console) in its own window.",
+  "description": "Lullvane Bridge for Windows: opens the live panel (cockpit and staff console) in its own window. F2 opens the KI-Aufgaben window.",
   "private": true,
   "main": "main.js",
   "author": "Lullvane",
@@ -19,9 +19,21 @@
     "appId": "de.aetherion.helm.desktop",
     "productName": "Lullvane Bridge",
     "artifactName": "Lullvane-Bridge-Setup.${ext}",
-    "directories": { "output": "out", "buildResources": "build" },
-    "files": ["main.js", "offline.html", "config.json", "build/icon.png"],
-    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "ai/**",
+      "offline.html",
+      "config.json",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -30,5 +42,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Lullvane Bridge"
     }
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
   }
 }
