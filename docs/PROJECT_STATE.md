@@ -79,7 +79,20 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-05 02:27 CET)
+## Live plugin builds (sha256 prefix, 2026-12-05 03:24 CET)
+
+**Round 12, 2026-12-05 03:14-03:24 CET (round `fullrun2r2`, `main` `0294ff48`, PR #312, section "Robb's second full
+run, round 2"):** all seven servers (six MMO backends and the hub), each restarted once, all empty: Core `e2ac99e1`
+on all seven, Items `05279c74` and Quests `c040cc7a` on the six MMO backends, Mining `da5a856f` on mmo-t/r/c/m, Hub
+`c5960d72` on mmo-r and the hub, Guilds `0992c0a1` on mmo-i; every other jar stays at round 11. Served pack
+`b6498e53` (was `84c78ae8`; 5483 to 5522 files, 39 new, 18 changed, none removed). On mmo-r the Lullveins world was
+generated anew ("the shape changed (4 -> 5)", "Lullveins ready ... (admins only)"). No rollback. After boot the
+only ERROR line is the known Essentials "unsupported server version"; no stack line of ours. Not seen in the game.
+Backups `backups/fullrun2r2`, rollback `staging/fullrun2r2/rollback.sh` (`--all`, `--server <alias>`, `--pack`; the
+old Mining jar would generate the Lullveins anew in shape 4); the bundle is the never-merged branch
+`claude/fullrun2r2-deploy`, folder `deploy/fullrun2r2`. Its first dry run stopped at the bundle's own pack check,
+which looked for the carrier font and the text shader at the pack's root: `newer_clients.py` keeps both in
+overlays only (`v1_21_1`, `ae_hud_*`), so a pack check must look there.
 
 **Round 11, 2026-12-05 02:16-02:27 CET (round `fullrun2`, `main` `3284d381`, PR #310, section "Robb's second full
 run, round 1"):** all seven servers (six MMO backends and the hub), every jar that changed, each server restarted
@@ -732,12 +745,12 @@ cloud. Needs a pack swap (blue bar, Pet Biscuit, Journal covers).
 - Cloud leftovers: branches `claude/m2-cache` and `claude/m2-jars` (Maven artifacts for cloud builds) cannot be
   deleted from the cloud; they are never merged.
 
-## Robb's second full run, round 2 (2026-12-05, cloud session, branch `claude/fullrun2-round2`, NOT live yet)
+## Robb's second full run, round 2 (2026-12-05, cloud session, PR #312, live since 03:24 CET, round 12)
 
 The bigger builds from the same list (Robb's message of 2026-12-04 23:16 UTC). Nothing of it has been seen in a
 client: the cloud cannot run one. What could be checked without one is named per point.
 
-- **Lullveins shape 5** (`LullShape.VERSION` 5: the Lullveins world on mmo-r is generated anew at the next start).
+- **Lullveins shape 5** (`LullShape.VERSION` 5: the Lullveins world on mmo-r was generated anew at the start of round 12).
   The six beams run free (notches where rock stood in the way; an offline walk finds 0 cells in a beam). The mines
   are larger, with stope rooms and ramps between the pillars; every level is reachable from the plaza. The lift is
   a paternoster in two lanes (up on the left, down on the right, a short stop at every level, riders are set down
