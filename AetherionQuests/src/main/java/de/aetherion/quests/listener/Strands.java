@@ -799,7 +799,16 @@ public final class Strands {
                         LangPack.say(player, "strand.goal.assayer", "the Assayer on Ore Ridge"),
                         LangPack.ui(player, "strand.place.ore_ridge", "Ore Ridge"));
             }
-            case M7 -> new View(Pick.MINE, stage.name(), ANYWHERE,
+            // Before the Lullveins the bag must press its own ore (Robb 2026-12-04: focus on the forge or its first
+            // step, the press charm, on the Mining Isle: "andernfalls bekommt man hier in den veins nen anfall").
+            case M7 -> !inv.press
+                    ? new View(Pick.MINE, stage.name(), ANYWHERE,
+                    LangPack.ui(player, "strand.label.m7_press", "Build a Pocket Press · it presses ore while you dig"),
+                    LangPack.ui(player, "strand.status.m7_press",
+                            "Next: a Pocket Press for your off hand (Recipe Book, Charms): two Compressed Cobblestone, one Compressed Coal, one Compressed Copper. It presses full stacks while you dig, so your bag holds out in the Lullveins. Mining {n}/30 goes on meanwhile.")
+                            .replace("{n}", Integer.toString(miningLevel(player))),
+                    LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, "RECIPES", "charm_press")
+                    : new View(Pick.MINE, stage.name(), ANYWHERE,
                     LangPack.ui(player, "strand.label.mining", "Keep mining: Mining {n}/{goal}")
                             .replace("{n}", Integer.toString(miningLevel(player))).replace("{goal}", "30"),
                     LangPack.ui(player, "strand.status.m7", "Next: Mining 30, wherever you dig. It brings your first rarity seal."),
@@ -1502,6 +1511,8 @@ public final class Strands {
         boolean legs;
         boolean boots;
         boolean charm;
+        /** A Pocket Press or Pocket Forge: ore is pressed while digging. */
+        boolean press;
         boolean pick2;
         boolean pick3;
         boolean coreBoosted;
@@ -1610,6 +1621,8 @@ public final class Strands {
                     inv.boots = true;
                 } else if (lower.startsWith("charm_mining")) {
                     inv.charm = true;
+                } else if (lower.equals("charm_press") || lower.equals("charm_forge")) {
+                    inv.press = true;
                 } else if (lower.equals("mining_pickaxe_2")) {
                     inv.pick2 = true;
                 } else if (lower.equals("mining_pickaxe_3") || lower.equals("mining_pickaxe_4")
