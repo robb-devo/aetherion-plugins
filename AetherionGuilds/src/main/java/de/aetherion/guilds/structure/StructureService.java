@@ -959,7 +959,7 @@ public final class StructureService {
                 return;
             }
             if (player.isOnline()) {
-                player.sendTitle("§6✦ " + type.display() + " §6✦", "§7built on " + hosts.title(host), 5, 40, 15);
+                de.aetherion.core.api.HudStage.place(player, "§6✦ " + type.display() + " §6✦", "§7built on " + hosts.title(host));
                 if (de.aetherion.guilds.island.IslandUi.cards(player)) {
                     ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                             .deserialize("§a" + type.display() + " built §8(" + paid + ")§a. " + nextHint(type)));
@@ -1654,7 +1654,7 @@ public final class StructureService {
                     ? "§f" + GuildFormat.compact((long) structure.ratePerSecond()) + " §7goods / s"
                     : "§7holds §f" + GuildFormat.compact(structure.capacity()) + " §7goods";
             if (!de.aetherion.guilds.island.IslandUi.toast(player, tier.name() + " stands", perk, null)) {
-                player.sendTitle("§6✦ " + tier.name() + " §6✦", perk, 5, 50, 15);
+                de.aetherion.core.api.HudStage.place(player, "§6✦ " + tier.name() + " §6✦", perk);
                 player.sendMessage("§a" + tier.name() + " stands. " + perk + "§7.");
             }
         }

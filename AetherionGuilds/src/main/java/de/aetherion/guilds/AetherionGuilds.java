@@ -295,6 +295,7 @@ public final class AetherionGuilds extends JavaPlugin {
         unlock.attachStarterQuarry(() -> minions.createQuarryItem(de.aetherion.guilds.model.QuarryType.COBBLESTONE));
         islandBar = new IslandBar(this, hosts, structures, logistics);
         islandBar.attach(projects, guide);
+        landingCamera.onOpens(islandBar::hideNow);
         islandBar.attachGoals(goals);
         islandMenu.attachGoals(goals);
         guide.attachGoals(goals);

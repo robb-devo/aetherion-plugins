@@ -154,7 +154,7 @@ public final class IslandUi {
 
     /**
      * Big card above the middle of the screen. {@code icons} pairs with {@code lines} by index (null = no icon);
-     * {@code accent} is a legacy colour code for the frame; {@code summary} is the one chat line it leaves.
+     * {@code accent} is a legacy colour code for the frame; {@code summary} is only the line for a client without cards (no chat line is left behind).
      */
     public static boolean big(Player player, String header, String title, List<String> lines, List<ItemStack> icons,
                               String next, String accent, String summary) {
@@ -168,7 +168,8 @@ public final class IslandUi {
             return false;
         }
         try {
-            return de.aetherion.quests.api.Cards.big(player, header, title, lines, icons, next, accent, summary, emblem);
+            // no chat line is left behind (Robb 2026-12-05: nothing in chat that is not a player's own); the card is the message
+            return de.aetherion.quests.api.Cards.big(player, header, title, lines, icons, next, accent, null, emblem);
         } catch (LinkageError ex) {
             missing = true;
             return false;

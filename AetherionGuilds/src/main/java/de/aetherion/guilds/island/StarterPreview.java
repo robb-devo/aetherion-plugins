@@ -35,8 +35,8 @@ import java.util.function.Predicate;
  *
  * <p>Block displays only (no particles), never saved, tagged like the gates. They stand while someone is on the
  * dock: built one gate per gate tick, every box growing in from its centre, rock first and trees last; checked and
- * healed now and then; taken down a minute after the last person left. A slow sway (config) turns each model a few
- * degrees left and right; the client eases it. Config {@code starter-gates.preview.*}.
+ * healed now and then; taken down a minute after the last person left. Each island turns slowly all the way round about its own
+ * vertical axis ({@code spin-seconds}; 0 = the old gentle sway of a few degrees); the client glides every leg. Config {@code starter-gates.preview.*}.
  */
 final class StarterPreview {
 
@@ -63,6 +63,10 @@ final class StarterPreview {
     /** Every this many gate ticks the shown models are checked for missing pieces. */
     private static final int HEAL = 25;
     private static final int GROW_TICKS = 12;
+    /** Gate ticks (4 game ticks each) per leg of the slow turn: 10 = 2 seconds. */
+    private static final int SPIN_EVERY = 10;
+    /** Gate ticks a model needs to finish growing in before it may turn. */
+    private static final int GROW_DONE = 12;
     /** The grow-in starts up to this many ticks later from the lowest box to the highest. */
     private static final int GROW_SPREAD = 8;
     /** Angles reach the client in 1/256 turns: the placement uses the angle the client really draws. */
@@ -93,6 +97,11 @@ final class StarterPreview {
         float yaw;
         double[] forward;
         Plan plan;
+        /** Model blocks per island block this model was fitted to, and the tick it was born (the spin waits for its grow-in). */
+        float scale;
+        int bornTick;
+        /** Where this gate's island stands in its slow turn, radians; every gate starts at its own angle. */
+        double angle;
         final List<BlockDisplay> shown = new ArrayList<>();
     }
 
@@ -134,6 +143,7 @@ final class StarterPreview {
             gate.centre = new Location(world, c[0], c[1], c[2]);
             gate.yaw = yaw;
             gate.forward = forward.clone();
+            gate.angle = i * 2.1;
             gates.add(gate);
         }
     }
@@ -179,7 +189,11 @@ final class StarterPreview {
                 }
             }
         }
-        if (ticks % SWAY_EVERY == 0 && sway() > 0f) {
+        if (spinSeconds() > 0.0) {
+            if (occupied && ticks % SPIN_EVERY == 0) {
+                spin();
+            }
+        } else if (ticks % SWAY_EVERY == 0 && sway() > 0f) {
             leg = (leg + 1) & 3;
             float turn = offset();
             float pitch = -tilt();
@@ -191,6 +205,41 @@ final class StarterPreview {
                 }
             }
         }
+    }
+
+    /**
+     * One leg of the slow turn (Robb 2026-12-05: the islands should turn slowly): every box gets the pose of its
+     * island turned one step further about its own vertical axis, and the client glides there over the leg. The
+     * lean toward the dock spawn stays where it is (it is the entity's pitch; only the model inside it turns).
+     */
+    private void spin() {
+        double step = Math.PI * 2.0 * (SPIN_EVERY * 4.0) / (spinSeconds() * 20.0);
+        for (Gate gate : gates) {
+            if (gate.plan == null || gate.shown.isEmpty() || ticks - gate.bornTick < GROW_DONE) {
+                continue;
+            }
+            gate.angle = (gate.angle + step) % (Math.PI * 2.0);
+            List<Box> boxes = gate.plan.boxes();
+            for (int i = 0; i < boxes.size() && i < gate.shown.size(); i++) {
+                BlockDisplay display = gate.shown.get(i);
+                if (display.isValid()) {
+                    display.setInterpolationDelay(0);
+                    display.setInterpolationDuration(SPIN_EVERY * 4);
+                    display.setTransformation(pose(boxes.get(i), gate.scale, gate.angle));
+                }
+            }
+        }
+    }
+
+    /** A box of the island, turned by {@code angle} about the island's vertical axis (through the pivot). */
+    private static Transformation pose(Box b, float s, double angle) {
+        float cos = (float) Math.cos(angle);
+        float sin = (float) Math.sin(angle);
+        float lx = b.x0() * s;
+        float lz = b.z0() * s;
+        Vector3f lo = new Vector3f(lx * cos + lz * sin, b.y0() * s, -lx * sin + lz * cos);
+        Vector3f size = new Vector3f((b.x1() - b.x0()) * s, (b.y1() - b.y0()) * s, (b.z1() - b.z0()) * s);
+        return new Transformation(lo, new Quaternionf().rotateY((float) angle), size, new Quaternionf());
     }
 
     /** Everything down and forgotten (the gates are taken down or rebuilt). */
@@ -220,7 +269,7 @@ final class StarterPreview {
     private boolean show(Gate gate, Plan plan) {
         World world = gate.centre.getWorld();
         float tilt = tilt();
-        double[] fit = fit(plan, scale(), tilt, sway());
+        double[] fit = fit(plan, scale(), tilt, sway(), spinSeconds() > 0.0);
         Location pivot = gate.centre.clone().add(gate.forward[0] * fit[2], fit[1], gate.forward[1] * fit[2]);
         if (world == null || !world.isChunkLoaded(pivot.getBlockX() >> 4, pivot.getBlockZ() >> 4)) {
             return false;
@@ -229,6 +278,8 @@ final class StarterPreview {
         pivot.setYaw(gate.yaw + offset());
         pivot.setPitch(-tilt);
         float s = (float) fit[0];
+        gate.scale = s;
+        gate.bornTick = ticks;
         float bottom = Float.MAX_VALUE;
         float top = -Float.MAX_VALUE;
         for (Box b : plan.boxes()) {
@@ -239,13 +290,13 @@ final class StarterPreview {
         List<Transformation> grown = new ArrayList<>();
         int[] delays = new int[plan.boxes().size()];
         for (Box b : plan.boxes()) {
-            Vector3f lo = new Vector3f(b.x0() * s, b.y0() * s, b.z0() * s);
-            Vector3f size = new Vector3f((b.x1() - b.x0()) * s, (b.y1() - b.y0()) * s, (b.z1() - b.z0()) * s);
-            Vector3f mid = new Vector3f(size).mul(0.5f).add(lo);
+            Transformation pose = pose(b, s, gate.angle);
+            Vector3f mid = new Vector3f(pose.getScale()).mul(0.5f).rotate(pose.getLeftRotation())
+                    .add(pose.getTranslation());
             Material look = b.look() == Material.WATER ? WATER_LOOK : b.look();
             BlockDisplay display = world.spawn(pivot, BlockDisplay.class, d -> {
                 d.setBlock(look.createBlockData());
-                d.setTransformation(new Transformation(mid, new Quaternionf(), new Vector3f(0.001f),
+                d.setTransformation(new Transformation(mid, pose.getLeftRotation(), new Vector3f(0.001f),
                         new Quaternionf()));
                 d.setBrightness(new Display.Brightness(9, 15));
                 d.setShadowRadius(0f);
@@ -256,7 +307,7 @@ final class StarterPreview {
                 d.addScoreboardTag(TAG);
             });
             delays[grown.size()] = Math.round(GROW_SPREAD * (b.y0() - bottom) / span);
-            grown.add(new Transformation(lo, new Quaternionf(), size, new Quaternionf()));
+            grown.add(pose);
             gate.shown.add(display);
         }
         gate.plan = plan;
@@ -323,6 +374,11 @@ final class StarterPreview {
         return step(Math.max(0.0, Math.min(20.0, plugin.getConfig().getDouble("starter-gates.preview.sway", 6.0))));
     }
 
+    /** Seconds one full slow turn takes ({@code starter-gates.preview.spin-seconds}, 0 = the old sway instead). */
+    private double spinSeconds() {
+        return Math.max(0.0, Math.min(600.0, plugin.getConfig().getDouble("starter-gates.preview.spin-seconds", 45.0)));
+    }
+
     /** An angle on the client's 1/256-turn steps. */
     private static float step(double degrees) {
         return Math.round(degrees / ANGLE_STEP) * ANGLE_STEP;
@@ -338,6 +394,46 @@ final class StarterPreview {
      * would not fit between FLOOR_CLEAR and ARCH_TOP or is wider than the opening; the pivot puts the lowest point
      * at FLOOR_CLEAR and keeps the back GLASS_GAP in front of the glass at every angle of the sway.
      */
+    static double[] fit(Plan plan, double scale, float tilt, float sway, boolean spin) {
+        if (spin) {
+            return fitSpin(plan, scale, tilt);
+        }
+        return fit(plan, scale, tilt, sway);
+    }
+
+    /**
+     * The same for an island that turns all the way round: the furthest any corner gets over a whole turn (sampled
+     * every 10 degrees) sets the width the opening must hold, the depth kept free of the glass and the height.
+     */
+    static double[] fitSpin(Plan plan, double scale, float tilt) {
+        double t = Math.toRadians(tilt);
+        double cos = Math.cos(t);
+        double sin = Math.sin(t);
+        double low = Double.MAX_VALUE;
+        double high = -Double.MAX_VALUE;
+        double reach = -Double.MAX_VALUE;
+        double wide = 0.0;
+        for (Box b : plan.boxes()) {
+            for (int c = 0; c < 8; c++) {
+                double x = (c & 1) == 0 ? b.x0() : b.x1();
+                double y = (c & 2) == 0 ? b.y0() : b.y1();
+                double z = (c & 4) == 0 ? b.z0() : b.z1();
+                double v = y * cos + z * sin;
+                low = Math.min(low, v);
+                high = Math.max(high, v);
+                double radius = Math.hypot(x, z);
+                wide = Math.max(wide, radius);
+                // the turn takes z through +-radius: the lean's depth over the whole turn
+                double deepest = -y * sin + radius * cos;
+                reach = Math.max(reach, deepest);
+                low = Math.min(low, y * cos - radius * sin);
+                high = Math.max(high, y * cos + radius * sin);
+            }
+        }
+        double s = Math.min(scale, Math.min((ARCH_TOP - FLOOR_CLEAR) / (high - low), OPENING / (2.0 * wide)));
+        return new double[]{s, FLOOR_CLEAR - low * s, -(GLASS_GAP + reach * s)};
+    }
+
     static double[] fit(Plan plan, double scale, float tilt, float sway) {
         double t = Math.toRadians(tilt);
         double cos = Math.cos(t);

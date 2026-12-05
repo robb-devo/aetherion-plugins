@@ -464,7 +464,7 @@ public final class GuildProjectService {
         String title = "§6⚑ " + type.display();
         String subtitle = finished ? "§fFinished. Built together." : "§fStage " + stage + ": " + stageName + " done";
         for (Player member : hosts.onlineMembers(IslandHost.guild(guild.id()))) {
-            member.sendTitle(title, subtitle, 10, 70, 20);
+            de.aetherion.core.api.HudStage.place(member, title, subtitle);
             member.playSound(member.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, finished ? 0.9f : 1.2f);
         }
         guilds.broadcast(guild, finished

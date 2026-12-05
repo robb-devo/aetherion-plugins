@@ -445,6 +445,12 @@
       "aetherion:item/gui/stats"
     ]
   ],
+  "flint": [
+    [
+      8802,
+      "aetherion:item/isle/tool_pickup"
+    ]
+  ],
   "gold_block": [
     [
       7705,
@@ -7327,6 +7333,12 @@
     [
       8512,
       "aetherion:item/gui/casino_lamp_red"
+    ]
+  ],
+  "string": [
+    [
+      8801,
+      "aetherion:item/isle/tool_belt"
     ]
   ],
   "turtle_scute": [
