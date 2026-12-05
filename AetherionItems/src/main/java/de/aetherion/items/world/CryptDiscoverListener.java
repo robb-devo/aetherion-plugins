@@ -38,6 +38,7 @@ public final class CryptDiscoverListener implements Listener, Runnable {
         this.mobZones = mobZones;
         this.file = new File(plugin.getDataFolder(), "crypt-discover.yml");
         load();
+        de.aetherion.core.wipe.PlayerWipes.register("crypt", this::forget);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this, 40L, 20L);
     }
 
@@ -80,6 +81,13 @@ public final class CryptDiscoverListener implements Listener, Runnable {
         ));
         player.sendMessage("§5✦ §eNew area: §fCrypt§e.");
         player.sendMessage("§7Something stronger waits in the dark. Be careful.");
+    }
+
+    /** A player wipe: the crypt is undiscovered again for this player. */
+    public void forget(UUID id) {
+        if (id != null && discovered.remove(id)) {
+            save();
+        }
     }
 
     private void load() {

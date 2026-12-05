@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Robb's third run, round 3: the gaps closed** (2026-12-05; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -3553,6 +3553,60 @@ key on a horse, and sneak dismounts); double-tap and left-click still spur at on
 
 **Small**: Morningbell's hidden-chest count comes three ticks after the click (70 before).
 
+**Live (round `thirdrun2`, 2026-12-05 15:12-15:22 CET, all seven servers, PR #316, main 62585890, jars only):**
+Core 02c31c09, Items 7f4c5582, Quests 670f5a6c, Tutorial 54bdf0c9, Mining 65b02a3e, Farming 9a816f51, Fishing
+603283b9, Hub c48ecad0, AetherMobs a33a4c4b, Pit 66f81c34, Dungeons 49553c6e, Foraging 34202819, Gnomon 24b97610,
+Guilds fb4bcbbc, BossEngine d294a3ee, SamuraiBoss 402083d4. Served pack unchanged (bbea1cc6, the island round of
+15:07). No rollback; rollback `staging/thirdrun2/rollback.sh`. The chat gate's line stood in the start log of the
+six MMO servers, not the hub's (no ProtocolLib there); no Surveyor's table line (his chunk was not loaded).
+
 **Open after this section**
 - Read the `[Proof]` lines after Robb's next test (film, mount, chat gate, chat>plate, table).
-- The hub's moon gate at five wide; the remaining small wipe stores; `/wipe` (`BetaWipe`) paths.
+- The lines the chat gate catches are still sent as chat at their source (about 2,800 `sendMessage` calls, most of
+  them answers to commands). Move the ones the `[Proof] chat>plate` log names, after a test produced that log.
+
+## Robb's third run, round 3: the gaps closed (2026-12-05, cloud session)
+
+Robb, after round 2 went live: every point of his lists has to be done before he tests again. Open were the hub's
+moon gate at five wide (list 1), the chat net on the hub, a proof that the Surveyor's table stands, and the small
+stores the player wipe did not reach. Read first (two read-only surveys, `deploy/thirdrun-survey5..6` on branch
+`claude/thirdrun-survey2`: the hub's middle block by block, the blocks round the Surveyor), then built. Bundle:
+`deploy/thirdrun3` on the never-merged branch `claude/thirdrun3-deploy`.
+
+**The hub's moon gate at five wide (a world step, no code)**
+- Measured: the hub's whole middle (the ring, the shrine with the moon, the gate, the bridge and its deck, the
+  stairs, the great arch; x -45..-3) is built round the line between two blocks (mirror z <-> -1-z), so its walk
+  was four wide (z -2..1). The spawn (25.5 65 0.5), the plaza, the lawn in front of the stairs and the far west
+  sit on a block (z 0). That half block was the "not symmetric" Robb saw.
+- The step: everything in x -45..-3, y 64..112 from z 0 northwards moves one block north
+  (`clone -45 64 0 -3 112 20 -45 64 1 replace force`, 44,247 cells); the row z 0 stays and so stands twice. The
+  walk, the stairs and the gate's foot are five wide (z -2..2), the gate's oval seven, all with the spawn's block in
+  the middle. Five cells are set by hand afterwards (an arch detail in the shrine, the tip of the great arch). The
+  old row z 21 (ground, a few cherry leaves) is gone. Nothing below y 64 moves.
+- The Pit config's lines for the moved half move along (`gate_config.py`: `portals.aetherion.max` z 3, the bridge's
+  north lamp z 3.5, the floating lantern z 5.5, the duckling behind the gate z 6.5, `guide-path` on z 0.5). The gate's
+  runes, ring and the way's arrows are computed from that box and path.
+- Checked without a client: `gate.py` reads the region files and compares all 46,354 cells of the band with the
+  survey before the step (it only runs on the surveyed world) and with the plan after it; if that check does not
+  hold, the hub's region files and config go back by themselves. `rollback.sh --gate` does the same by hand.
+- If the hub is ever re-pasted from an old copy: its middle is on block z 0 now; do not move it back.
+
+**Chat net on the hub**: the hub got ProtocolLib (the very jar mmo-r runs, 5.4.0). The Core then installs
+`ChatGate`, `FilmQuiet`, `RideInput`, `RecipeToasts` and the heart cap there by itself. The hub has no pack-drawn
+HUD, so a caught line is told over the hotbar.
+
+**The Surveyor's table**: `NpcProps` only works out the spot once his chunk is loaded, so a start without players
+logs nothing. The round loads his chunk once after mmo-r's start and prints the `[Proof] Surveyor's table stands at`
+line. Worked out beforehand from the surveyed blocks: the spot one step ahead and one to his right, on his own
+stone step (-79 50 267).
+
+**The wipe's last stores** (`PlayerWipes.register`): discovered habitats (AetherMobs `HabitatDiscovery.forget`),
+discovered crypts (Items `CryptDiscoverListener`), Exile arrivals (Core `ExileArrival`), the isle's errands (Quests
+`IsleErrands`), the lobby's ducklings and Sky Path times (Pit `HubSecrets`, `HubParkour`). The Gnomon "journal" is a
+list of temporary blocks, nothing per player. `/wipe` (`BetaWipe`) and `WipeLayout` take the server's folder from
+`PlayerWipes.serverRoot()` (a canonical path; the relative one had no parent, so no sibling server was ever found)
+and the shared folder from the Core's own setting.
+
+**Said to Robb as it is**: the sprint key cannot start the gallop on a horse in 1.21.1 (the client does not send
+it while riding one); the roll is still Sneak + Jump; the Mining Isle's "overhaul" is Old Wick's lesson, no new
+place. Nothing of this section was seen in the game.

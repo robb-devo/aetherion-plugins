@@ -84,6 +84,15 @@ public final class AetherionPit extends JavaPlugin {
         parkour = new HubParkour(this);
         trails = new HubTrails(this);
         secrets = new HubSecrets(this);
+        // a wipe on any backend reaches the lobby's own small stores too (best time, ducklings)
+        de.aetherion.core.wipe.PlayerWipes.register("lobby", id -> {
+            if (parkour != null) {
+                parkour.forget(id);
+            }
+            if (secrets != null) {
+                secrets.forget(id);
+            }
+        });
         owl = new HubOwl(this);
         chest = new HubChest(this);
         seats = new HubSeats(this);

@@ -519,6 +519,11 @@ public final class AetherionQuests extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new de.aetherion.quests.story.ExileStory(this), this);
         // Isle errands: map-smart favours beside the quest log (never cancel a quest).
         de.aetherion.quests.isle.IsleErrands.start(this);
+        de.aetherion.core.wipe.PlayerWipes.register("isle-errands", id -> {
+            if (de.aetherion.quests.isle.IsleErrands.get() != null) {
+                de.aetherion.quests.isle.IsleErrands.get().forget(id);
+            }
+        });
         // Story finds from boss kills — only when BossEngine is here (soft dependency).
         if (Bukkit.getPluginManager().getPlugin("BossEngine") != null) {
             Bukkit.getPluginManager().registerEvents(new de.aetherion.quests.story.LoreFindListener(), this);

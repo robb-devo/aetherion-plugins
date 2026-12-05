@@ -934,6 +934,13 @@ public final class ExileArrival implements Listener {
         saveShown();
     }
 
+    /** A player wipe: the crossing film plays again for this player. */
+    public void forget(UUID id) {
+        if (id != null && shown.remove(id)) {
+            saveShown();
+        }
+    }
+
     private void loadShown() {
         shown.clear();
         if (!storeFile.isFile()) {
