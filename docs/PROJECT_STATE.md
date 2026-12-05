@@ -79,7 +79,16 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-12-04 22:52 CET)
+## Live plugin builds (sha256 prefix, 2026-12-05 02:00 CET)
+
+**Round 10, 2026-12-05 01:53-01:59 CET (round `islepolish-20261205`, `main` `d681d5e5`, PR #309, section "The new
+Mining Isle"):** Mining only: `484e2a7b` (was `5f22d0d6`) on mmo-t, mmo-r, mmo-c, mmo-m. Served pack `715a9d1f` (was
+`3ff01424`): five world props (8454 to 8458) and the texture `lantern_glass_soul`. On **mmo-r** the isle's 400 chunks
+swapped again (`tools/isle/swap.py`; the region files belong to the server's user now), `decor.json` (162 props
+dropped, 422 new), and the live Mining `config.yml` patched (`mine-isle-districts`: one anchor; `mine-scenes`: the
+crew spot `hale`). mmo-r was down 27 s; mmo-t, mmo-c, mmo-m restarted once. Boot clean: "WorldDecor: 422 props",
+"Mining Isle: 22 districts, 6 NPCs placed", no new warning of an Aetherion plugin. Not seen in the game. Rollback
+`staging/islepolish-20261205/rollback.sh` (the swap's backup lies outside the staging folder, behind the link `swap`).
 
 **Round 9, 2026-12-04 22:45-22:52 CET (round `isleprops-20261204-2245`, `main` `7e52bf51`, PR #307, section "The new
 Mining Isle"):** no jar. Served pack `3ff01424` (was `8360091e`): the mine's own world props (pit lamps 8450-8452,
@@ -3218,7 +3227,7 @@ The place plate top right (`AreaService.nameAt`, Items) asks in this order; the 
 each corner -> `finish`, `undo`, `height <min|-> <max|->`, `cancel`, `list`, `remove <id>`. No deploy needed for new
 names. Open: other servers have almost nothing named yet; Farming and Foraging isles have no sub-areas yet.
 
-## The new Mining Isle: a pillar, 300 blocks down (2026-12-04, PR #304, live on mmo-r since 22:17 CET)
+## The new Mining Isle: a pillar, 300 blocks down (2026-12-04, PR #304, live on mmo-r since 22:17 CET; polish PR #309 live 2026-12-05 01:59 CET)
 
 Robb 2026-12-04 after his test of the bought Mining Eldervale schematic: our own isle, above Morningbell's quality,
 going down. It replaces the old isle **in place** in mmo-r's main world (same footprint x -104..198, z 410..710, same
@@ -3250,6 +3259,20 @@ https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs.
   config section).
 - **Unchanged on purpose:** Items' mob zone and pet habitat "eldervale" (centre 47.5 89.5 563.5, radius 200): hostiles
   only below y 24, which is now the Galleries and the Deep Works.
+- **Polish after Robb's first walk (2026-12-05, PR #309, live since 01:59 CET, round 10):** Robb walked the isle
+  ("richtig hardcore gut") and named five build points. (1) The Headframe is rebuilt: four legs square over the cage,
+  girts, raking braces, two backstays, the sheave (`sheave_wheel` 8457) and the hoist rope (`hoist_rope` 8458) as
+  props under a copper hood; a masonry head on the rib, buntons and lamps down the lift's line. (2) The pit walls are
+  rough: each step its own outline, rockfall scars with rubble, a soil band, old adits. (3) **The Haul Road was
+  broken:** it winds round the shaft more than twice and only the first lap was built, so it ended in the rock at
+  depth 104. Every lap is built now, lit every ten blocks, and `check.py` walks to a mark every five blocks of depth.
+  (4) No vanilla lantern is left ("alles soll custom props haben"): every lantern block becomes a prop
+  (`pit_lamp_hang` 8454, `pit_lamp_stand` 8455, `pit_lamp_stand_soul` 8456), also in the cages of `MineLift` and
+  `LullShaft`. (5) Kalle's chain shaft is a real shaft (38 blocks under the pad, which stays whole); `LullShaft`
+  finds it and rides the player down in a cage only they see, about seven seconds, before the dark takes them to
+  the Lullveins. Also: the waiting cage of the lift no longer stays behind when a ride starts, and Hale, the
+  banksman (`MineCrew`, skin `mine_hale`), stands beside the top gate and explains "walk down once, ring the bell".
+  None of it seen in the game yet. 36 campfires (chimney smoke) are still vanilla particles.
 - **Known and open:** nothing was walked in-game yet (lift, bells, Kip's Siding, mining, the cast). Below the rim the lamps
   and the station bells are the mine's own props since round 9 (PR #307: `pit_lamp_wall` 8452 on the walls,
   `pit_lamp_twin` 8451 on the Undercroft's plaza, `station_bell` 8453 at the four lift stations, `pit_lamp` 8450

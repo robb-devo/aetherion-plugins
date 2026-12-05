@@ -5,8 +5,8 @@ Mining Eldervale schematic in place (main world of mmo-r, same footprint, same l
 
 State 2026-12-04: **live on mmo-r since 22:17 CET** (round `isleswap`, PR #304; `docs/PROJECT_STATE.md`, section
 "The new Mining Isle"). The polish after Robb's first walk (2026-12-05: Headframe, rough pit walls, the Haul Road
-built all the way down, every lantern a prop, Kalle's real shaft, Hale at the lift) is in the code and goes live
-with the next swap round. The plugin's places come from the isle's marks; the jar's default config describes this isle.
+built all the way down, every lantern a prop, Kalle's real shaft, Hale at the lift) is **live since 2026-12-05
+01:59 CET** (round `islepolish`, PR #309). The plugin's places come from the isle's marks; the jar's default config describes this isle.
 Concept and decisions: the doc "Neue Mining-Insel: Konzept", https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs.
 
     python pillar.py <out>      # <out>/dump (blocks + palette + marks) and <out>/isle.json (named spots, ore, places)
