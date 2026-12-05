@@ -44,6 +44,17 @@ public final class WipeLayout {
         if (!configuredSharedRoot.isBlank()) {
             return new File(configuredSharedRoot.trim());
         }
+        // the folder the backends really share (where the character snapshots travel), if the Core knows it
+        try {
+            de.aetherion.core.AetherionCore core = de.aetherion.core.AetherionCore.get();
+            File transfer = core == null ? null : de.aetherion.core.network.ServerNames.snapshotDir(core);
+            File shared = transfer == null ? null : transfer.getParentFile();
+            if (shared != null && shared.isDirectory()) {
+                return shared;
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // fall through to the layout's own guess
+        }
         return deriveSharedRoot(serverRoot);
     }
 
@@ -82,9 +93,8 @@ public final class WipeLayout {
     }
 
     public File craftyServersDir() {
-        File serversDir = serverRoot == null ? null : serverRoot.getParentFile();
-        File crafty = serversDir == null ? null : serversDir.getParentFile();
-        return crafty == null ? null : new File(crafty, "servers");
+        // the folder this server lies in: its siblings are the other backends, whatever that folder is called
+        return serverRoot == null ? null : serverRoot.getParentFile();
     }
 
     /**

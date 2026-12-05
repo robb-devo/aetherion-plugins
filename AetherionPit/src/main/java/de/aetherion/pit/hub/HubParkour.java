@@ -1080,6 +1080,20 @@ public final class HubParkour implements Listener {
         return String.format(Locale.ROOT, "%d.%02d s", ms / 1000, (ms % 1000) / 10);
     }
 
+    /** A player wipe: this player's best time and run count go (the board is redrawn on the next finish). */
+    public void forget(UUID id) {
+        if (id == null) {
+            return;
+        }
+        runs.remove(id);
+        launched.remove(id);
+        if (data.contains("best." + id) || data.contains("runs." + id)) {
+            data.set("best." + id, null);
+            data.set("runs." + id, null);
+            save();
+        }
+    }
+
     private void save() {
         try {
             data.save(file);

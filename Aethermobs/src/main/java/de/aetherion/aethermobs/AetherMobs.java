@@ -735,6 +735,7 @@ public final class AetherMobs extends JavaPlugin implements Listener {
                 new HabitatDiscovery(
                         this
                 );
+        de.aetherion.core.wipe.PlayerWipes.register("habitats", habitatDiscovery::forget);
 
         getServer()
                 .getPluginManager()

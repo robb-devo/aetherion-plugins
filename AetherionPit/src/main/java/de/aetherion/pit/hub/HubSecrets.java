@@ -92,6 +92,14 @@ public final class HubSecrets implements Listener {
         return foundSet(player.getUniqueId()).size();
     }
 
+    /** A player wipe: the ducklings are hidden again for this player. */
+    public void forget(UUID id) {
+        if (id != null && data.contains("found." + id)) {
+            data.set("found." + id, null);
+            save();
+        }
+    }
+
     private Set<Integer> foundSet(UUID id) {
         return new HashSet<>(data.getIntegerList("found." + id));
     }

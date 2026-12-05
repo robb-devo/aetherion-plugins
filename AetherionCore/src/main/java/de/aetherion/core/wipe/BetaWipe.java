@@ -33,8 +33,10 @@ public final class BetaWipe {
     public BetaWipe(JavaPlugin plugin) {
         this.plugin = plugin;
         this.flag = new File(plugin.getDataFolder(), FLAG_NAME);
-        this.pluginsFolder = plugin.getDataFolder().getParentFile();
-        this.serverRoot = pluginsFolder == null ? new File(".") : pluginsFolder.getParentFile();
+        // canonical: Paper hands out relative paths ("plugins/AetherionCore"), whose grandparent is null, so the
+        // wipe never found the server's own folder, its siblings or the shared folder (same fault as the player wipe)
+        this.serverRoot = PlayerWipes.serverRoot();
+        this.pluginsFolder = new File(serverRoot, "plugins");
         this.layout = new WipeLayout(plugin, serverRoot);
     }
 
