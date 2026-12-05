@@ -40,7 +40,45 @@ public final class MainlandNames {
             new Place("Ore Ridge", -5, -466, 60, ANY),
             new Place("Whisperwood Shrine", -284.5, -497.5, 45, ANY));
 
+    /**
+     * The island pads' own spots (Robb's second full run: the plate read "Wilderness" on the pad to the Mining
+     * Isle, which lies between the Capital's and the Shabby Mine's circles). Read from the pads as they are
+     * configured on this server, so a pad that moves takes its name along.
+     */
+    private static volatile List<Place> pads = List.of();
+    private static final double PAD_RADIUS = 16.0d;
+
     private MainlandNames() {
+    }
+
+    private static String padName(String id) {
+        String to = id.substring("origin_to_".length()).toLowerCase(java.util.Locale.ROOT);
+        return switch (to) {
+            case "mining" -> "Miner's Leap";
+            case "forage", "foraging" -> "Forager's Leap";
+            case "farming", "farm" -> "Farmer's Leap";
+            case "fishing", "fish" -> "Angler's Leap";
+            default -> "Isle Leap";
+        };
+    }
+
+    private static List<Place> readPads(AetherionHub plugin, String world) {
+        org.bukkit.configuration.ConfigurationSection section = plugin.getConfig().getConfigurationSection("island-pads.pads");
+        if (section == null) {
+            return List.of();
+        }
+        List<Place> out = new java.util.ArrayList<>();
+        for (String id : section.getKeys(false)) {
+            org.bukkit.configuration.ConfigurationSection pad = section.getConfigurationSection(id);
+            if (pad == null || !id.startsWith("origin_to_") || !world.equals(pad.getString("world", world))
+                    || !pad.isSet("min.x") || !pad.isSet("max.x")) {
+                continue;
+            }
+            double x = (pad.getDouble("min.x") + pad.getDouble("max.x") + 1.0d) / 2.0d;
+            double z = (pad.getDouble("min.z") + pad.getDouble("max.z") + 1.0d) / 2.0d;
+            out.add(new Place(padName(id), x, z, PAD_RADIUS, ANY));
+        }
+        return List.copyOf(out);
     }
 
     public static void register(AetherionHub plugin) {
@@ -48,9 +86,11 @@ public final class MainlandNames {
             return;
         }
         String world = plugin.getConfig().getString("island-pads.world", "world");
+        pads = readPads(plugin, world);
         java.util.function.Function<Location, String> namer = at -> at.getWorld().getName().equals(world) ? nameAt(at) : null;
         if (hand(namer)) {
-            plugin.getLogger().info("Mainland place names on: " + PLACES.size() + " places in " + world + ".");
+            plugin.getLogger().info("Mainland place names on: " + PLACES.size() + " places and " + pads.size()
+                    + " island pads in " + world + ".");
         } else {
             plugin.getLogger().info("Items has no fallback place names (yet): the plate keeps the Area Tool names.");
         }
@@ -74,6 +114,12 @@ public final class MainlandNames {
     static String nameAt(Location at) {
         String best = null;
         double bestReach = Double.MAX_VALUE;
+        // a pad's own spot comes before the wide circle it may stand in
+        for (Place pad : pads) {
+            if (pad.reach(at) >= 0.0d) {
+                return pad.name();
+            }
+        }
         for (Place place : PLACES) {
             double reach = place.reach(at);
             if (reach >= 0.0d && reach < bestReach) {

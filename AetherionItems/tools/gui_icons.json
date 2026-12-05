@@ -551,6 +551,10 @@
     [
       8611,
       "aetherion:item/quest/horseshoes"
+    ],
+    [
+      8612,
+      "aetherion:item/quest/surveyor_table"
     ]
   ],
   "iron_pickaxe": [
