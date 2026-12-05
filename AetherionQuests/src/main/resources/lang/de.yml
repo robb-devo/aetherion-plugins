@@ -1752,18 +1752,25 @@ talk:
     desk:
       open: "Willkommen auf Eldervale, {player}. Tiefer Fels, dünne Luft — erst fragen, dann springen."
       open_wick: "Neu hier, {player}? §eOld Wick§f an der Lampe macht deine erste Schicht. Ich beantworte nur Fragen."
-      crew:
-        label: "Wer ist wer?"
-        echo: "Wer hat hier das Sagen?"
+      open_guide: "Verlaufen, {player}? Bleibt hier keiner lange. Frag mich wohin, ich zeig dir den Weg."
+      otto:
+        label: "Wohin zuerst?"
+        echo: "Wo fang ich an?"
         lines:
-          - "§eOld Wick§f an der Landelampe hat die Karte, die Tiefenkarte und die Crew-Tour."
-          - "§eOtto§f verteilt Aufträge. §eNan§f in der Hearth füttert dich — gegen Erz."
-      depth:
-        label: "Wie tief?"
-        echo: "Wie tief geht's runter?"
+          - "§eOtto§f am Auftragsbrett. Er zahlt für Erz, und seine Aufträge sagen dir, was du abbauen sollst."
+          - "Folg den Pfeilen die Ringstraße entlang. Abgebaut wird auf den Terrassen, ein Stück den Weg hinunter."
+      down:
+        label: "Der Weg nach unten?"
+        echo: "Wie komm ich runter?"
         lines:
-          - "Galerien, Deep Works, dann das Undercroft. Tieferer Fels, mehr Fortune."
-          - "Beim ersten Mal in einer Tiefe gibt's eine Karte und etwas XP. Pass auf die Hitze im Emberseam auf."
+          - "Die §eHaul Road§f. Sie windet sich die Grube hinab, dreihundert Blöcke, an jeder Station vorbei."
+          - "Ich leg dir Pfeile hin. Tieferer Fels, besseres Erz, mehr Fortune."
+      lift:
+        label: "Der Lift?"
+        echo: "Was ist mit dem Lift?"
+        lines:
+          - "Der Korb hält dort, wo du die §eStationsglocke§f geläutet hast. Jede Strecke läufst du also einmal."
+          - "Danach sind es Sekunden, rauf wie runter. Vier Glocken, und der Grund gehört dir."
       forge:
         label: "Die Schmiede?"
         echo: "Erzähl mir von der Schmiede."

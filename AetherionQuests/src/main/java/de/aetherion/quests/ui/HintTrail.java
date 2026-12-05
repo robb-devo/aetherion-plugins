@@ -9,6 +9,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -83,8 +84,44 @@ public final class HintTrail {
         pulse++;
     }
 
+    /** A guide's own way ("this way down"): wins over the hint's arrows until the player is there or it runs out. */
+    private record Pin(Location target, String what, int until) {
+    }
+
+    private static final Map<UUID, Pin> PINS = new HashMap<>();
+
+    /** Arrows to {@code target} for up to {@code seconds}, whatever the hint card points at. */
+    public static boolean pin(Player player, Location target, String what, int seconds) {
+        if (player == null || target == null || target.getWorld() == null || off(player)) {
+            return false;
+        }
+        ROUTES.remove(player.getUniqueId());
+        PINS.put(player.getUniqueId(), new Pin(target.clone(), what == null ? "guide" : what,
+                org.bukkit.Bukkit.getCurrentTick() + Math.max(5, seconds) * 20));
+        return true;
+    }
+
+    private static void pins() {
+        if (PINS.isEmpty()) {
+            return;
+        }
+        int now = org.bukkit.Bukkit.getCurrentTick();
+        for (java.util.Iterator<Map.Entry<UUID, Pin>> it = PINS.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<UUID, Pin> entry = it.next();
+            Player player = org.bukkit.Bukkit.getPlayer(entry.getKey());
+            Pin pin = entry.getValue();
+            if (player == null || now > pin.until() || !pin.target().getWorld().equals(player.getWorld())
+                    || player.getLocation().distanceSquared(pin.target()) < 16.0) {
+                it.remove();
+                continue;
+            }
+            ASKED.put(entry.getKey(), new Ask(player, pin.target(), "pin:" + pin.what()));
+        }
+    }
+
     /** End of one compass tick: arrows nobody asked for this tick go. */
     static void end() {
+        pins();
         for (Ask ask : ASKED.values()) {
             draw(ask.player(), ask.target(), ask.what());
         }

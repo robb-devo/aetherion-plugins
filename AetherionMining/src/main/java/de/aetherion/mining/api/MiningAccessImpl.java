@@ -114,6 +114,19 @@ public final class MiningAccessImpl implements MiningAccess {
     }
 
     @Override
+    public Location isleSpot(String key) {
+        if (key == null) {
+            return null;
+        }
+        AetherionMining plugin = AetherionMining.getInstance();
+        if (key.equalsIgnoreCase("chain_shaft")) {
+            return plugin == null || plugin.getLullveins() == null ? null : plugin.getLullveins().shaftSpot();
+        }
+        MineIsle isle = isle();
+        return isle == null ? null : isle.castSpot(key);
+    }
+
+    @Override
     public int contractsReady(Player player) {
         MineIsle isle = isle();
         return isle == null || player == null ? 0 : isle.contractsReady(player);

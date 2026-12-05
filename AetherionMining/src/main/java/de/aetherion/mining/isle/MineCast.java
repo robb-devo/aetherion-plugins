@@ -348,6 +348,11 @@ public final class MineCast implements Listener {
         if (wickLanding) {
             return;
         }
+        String guide = isle.plugin().getConfig().getString("mine-guide.maren");
+        if (guide != null && !guide.isBlank()) {
+            // Maren is back as the isle's guide on her own spot: Wick keeps his place by the landing
+            return;
+        }
         Location site = spot(new File(new File(Bukkit.getPluginsFolder(), "AetherionQuests"), "npcs.yml"), "npcs.eldervale_welcome");
         if (site == null || site.getWorld() == null) {
             return;

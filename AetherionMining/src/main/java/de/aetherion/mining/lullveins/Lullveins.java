@@ -215,6 +215,11 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         return player.hasPermission(ADMIN) || open();
     }
 
+    /** Where Kalle's chain shaft stands in the world above (the Mining Isle's floor), or null when none is here. */
+    public Location shaftSpot() {
+        return shaft == null ? null : shaft.spot();
+    }
+
     /** The player has been down here before. */
     public boolean knowsPlace(Player player) {
         return knows(player);

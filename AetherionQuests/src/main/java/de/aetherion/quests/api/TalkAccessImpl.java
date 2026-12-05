@@ -159,4 +159,9 @@ public final class TalkAccessImpl implements TalkAccess {
             ux.bark(speakerId, GuestSpeakers.displayName(speakerId), line, viewers, ticks);
         }
     }
+
+    @Override
+    public boolean guideTo(Player player, org.bukkit.Location target, String what, int seconds) {
+        return de.aetherion.quests.ui.HintTrail.pin(player, target, what, seconds);
+    }
 }

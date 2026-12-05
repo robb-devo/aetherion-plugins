@@ -143,6 +143,15 @@ public interface MiningAccess {
         return List.of();
     }
 
+    /**
+     * Where something on the Mining Isle stands right now, for hints and arrows that must not carry their own
+     * coordinates (the isle was rebuilt 2026-12-04 and a fixed spot in Quests still led to Otto's old desk):
+     * a cast id ({@code mine_otto}, {@code mine_wick} ...) or {@code chain_shaft}. Null: not on this server.
+     */
+    default Location isleSpot(String key) {
+        return null;
+    }
+
     /** DEV menu: named teleport spots on the isle (label → location). */
     default Map<String, Location> devSpots() {
         return Map.of();
