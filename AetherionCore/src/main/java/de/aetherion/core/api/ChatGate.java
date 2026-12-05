@@ -18,6 +18,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -41,6 +42,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * "/msg", staff output);</li>
  * <li>it can be clicked (a line with a button is an answer somebody has to give in the chat);</li>
  * <li>it is the game's own (a death, a join, an advancement: translated lines);</li>
+ * <li>it carries what somebody typed into the chat a moment ago (a chat plugin that takes a typed line and sends
+ * it on as a system line: people's chat stays in the chat whichever way it travels);</li>
  * <li>or the config names it ({@code hud.chat-gate-allow}: pieces of text, for example a Discord relay's tag).</li>
  * </ul>
  *
@@ -63,6 +66,9 @@ public final class ChatGate implements Listener {
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
     private static final AtomicInteger SEEN = new AtomicInteger();
     private static volatile List<String> allow = List.of();
+    /** What people typed in the last seconds (plain text, when), for chat that travels as a system line. */
+    private static final Map<String, Long> TYPED = new ConcurrentHashMap<>();
+    private static final long TYPED_MS = 4000L;
 
     private ChatGate() {
     }
@@ -122,6 +128,9 @@ public final class ChatGate implements Listener {
                 return;
             }
         }
+        if (typed(plain)) {
+            return;
+        }
         event.setCancelled(true);
         if (plain.isEmpty() || rule(plain)) {
             // a spacer or a ruled line of a chat block: nothing to tell
@@ -166,6 +175,33 @@ public final class ChatGate implements Listener {
             }
         }
         return true;
+    }
+
+    /** True when the line carries something a player typed into the chat within the last seconds. */
+    private static boolean typed(String plain) {
+        if (TYPED.isEmpty()) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        boolean hit = false;
+        for (var it = TYPED.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<String, Long> entry = it.next();
+            if (now - entry.getValue() > TYPED_MS) {
+                it.remove();
+            } else if (plain.contains(entry.getKey())) {
+                hit = true;
+            }
+        }
+        return hit;
+    }
+
+    /** Also when cancelled: a chat plugin that sends the line on by itself cancels the event first. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onTyped(AsyncChatEvent event) {
+        String text = PlainTextComponentSerializer.plainText().serialize(event.originalMessage()).trim();
+        if (!text.isEmpty()) {
+            TYPED.put(text, System.currentTimeMillis());
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
