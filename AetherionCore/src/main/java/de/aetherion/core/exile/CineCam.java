@@ -43,6 +43,21 @@ public final class CineCam {
     private static final Set<UUID> REBINDING = ConcurrentHashMap.newKeySet();
     /** Hold calls the lens's chunk must have been on the client before the camera goes to it (entity pairing). */
     private static final int SENT_HOLDS = 2;
+    /**
+     * The glide (teleport duration, ticks) for a film that should look like a film (Robb 2026-12-04: the lens
+     * followed the ship "stockend", the rides looked "shaky").
+     *
+     * <p>Why it twitched: an entity's yaw and pitch reach the client as one byte each, steps of 1.4 degrees. With
+     * a glide of 3 ticks a slow pan was a third of a step per tick at best: the picture turned, stopped, turned.
+     * Every tick the client moves the lens one {@code 1 / glide} of the way to the newest frame, so a longer glide
+     * averages more of those steps (12 ticks: a quarter of the old twitch) and rounds the path as well. The price
+     * is that the lens trails its frames by {@code glide - 1} ticks: feed it frames {@link #LEAD} ticks ahead of
+     * the film's clock, and give anything that must stay in the picture with it (the ship) the same glide and
+     * the same lead.
+     */
+    public static final int GLIDE = 12;
+    /** How many ticks ahead of the film's clock a lens with {@link #GLIDE} wants its frames. */
+    public static final double LEAD = GLIDE - 1;
 
     private final Plugin plugin;
     private final Player viewer;
