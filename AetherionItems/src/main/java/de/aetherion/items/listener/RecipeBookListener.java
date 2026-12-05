@@ -212,6 +212,9 @@ public class RecipeBookListener implements Listener {
         }
 
         RecipeDefinition recipe = recipes.get(recipeIndex);
+        if (recipe == null) {
+            return; // an empty place that fills a page
+        }
 
         if (!recipe.isUnlocked(player)) {
             player.sendMessage("§cThis recipe is still locked.");
