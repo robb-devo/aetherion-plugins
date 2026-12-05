@@ -657,6 +657,9 @@ public class AetherionItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (oreTrollListener != null) {
+            try { oreTrollListener.shutdown(); } catch (Throwable ignored) { }
+        }
         if (overflowStash != null) {
             overflowStash.stop();
             overflowStash = null;

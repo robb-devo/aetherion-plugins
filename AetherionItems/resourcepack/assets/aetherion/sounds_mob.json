@@ -1,0 +1,40 @@
+{
+  "mob.troll.spawn": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/troll_spawn"
+      }
+    ]
+  },
+  "mob.troll.idle": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/troll_idle1"
+      },
+      {
+        "name": "aetherion:mob/troll_idle2"
+      }
+    ]
+  },
+  "mob.troll.attack": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/troll_attack"
+      }
+    ]
+  },
+  "mob.troll.hurt": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/troll_hurt"
+      }
+    ]
+  },
+  "mob.troll.death": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/troll_death"
+      }
+    ]
+  }
+}

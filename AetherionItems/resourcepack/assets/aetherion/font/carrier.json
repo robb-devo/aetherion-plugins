@@ -1238,6 +1238,150 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_corner_tl.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9d0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_corner_tr.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9d1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_corner_bl.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9d2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_corner_br.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9d3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_edge_top.png",
+   "ascent": 0,
+   "height": 4,
+   "chars": [
+    "\ue9d4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_edge_bottom.png",
+   "ascent": 0,
+   "height": 4,
+   "chars": [
+    "\ue9d5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_edge_left.png",
+   "ascent": 0,
+   "height": 64,
+   "chars": [
+    "\ue9d6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_edge_right.png",
+   "ascent": 0,
+   "height": 64,
+   "chars": [
+    "\ue9d7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_pendant_top.png",
+   "ascent": 0,
+   "height": 12,
+   "chars": [
+    "\ue9d8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_pendant_bottom.png",
+   "ascent": 0,
+   "height": 12,
+   "chars": [
+    "\ue9d9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_shade_top.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9da"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_shade_bottom.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9db"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/banner_shade.png",
+   "ascent": 0,
+   "height": 48,
+   "chars": [
+    "\ue9dc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/banner_line_top.png",
+   "ascent": -6,
+   "height": 3,
+   "chars": [
+    "\ue9dd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/banner_line_bottom.png",
+   "ascent": -34,
+   "height": 3,
+   "chars": [
+    "\ue9de"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/banner_gem.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue9df"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/carrier/tiny7_quest.png",
    "ascent": 0,
    "height": 7,

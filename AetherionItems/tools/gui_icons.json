@@ -551,6 +551,10 @@
     [
       8611,
       "aetherion:item/quest/horseshoes"
+    ],
+    [
+      8612,
+      "aetherion:item/quest/surveyor_table"
     ]
   ],
   "iron_pickaxe": [
@@ -7269,6 +7273,36 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ]
+  ],
+  "popped_chorus_fruit": [
+    [
+      8701,
+      "aetherion:item/mob/troll_body"
+    ],
+    [
+      8702,
+      "aetherion:item/mob/troll_head"
+    ],
+    [
+      8703,
+      "aetherion:item/mob/troll_arm_l"
+    ],
+    [
+      8704,
+      "aetherion:item/mob/troll_arm_r"
+    ],
+    [
+      8705,
+      "aetherion:item/mob/troll_leg_l"
+    ],
+    [
+      8706,
+      "aetherion:item/mob/troll_leg_r"
+    ],
+    [
+      8707,
+      "aetherion:item/mob/troll_chunk"
     ]
   ],
   "purple_stained_glass_pane": [

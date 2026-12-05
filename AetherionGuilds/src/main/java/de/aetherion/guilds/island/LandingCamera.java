@@ -138,6 +138,7 @@ public final class LandingCamera implements Listener {
         shots.put(player.getUniqueId(), shot);
         player.closeInventory();
         player.setGameMode(GameMode.SPECTATOR);
+        de.aetherion.core.api.HudStage.filmOpens(player);
         if (!player.teleport(first)) {
             // held back (a mount, another plugin): no shot, the plain landing instead
             shots.remove(player.getUniqueId());
@@ -503,6 +504,7 @@ public final class LandingCamera implements Listener {
     }
 
     private void restore(Player player, GameMode before) {
+        de.aetherion.core.api.HudStage.filmCloses(player);
         player.setGameMode(before == null || before == GameMode.SPECTATOR ? GameMode.SURVIVAL : before);
         player.getPersistentDataContainer().remove(modeKey);
     }

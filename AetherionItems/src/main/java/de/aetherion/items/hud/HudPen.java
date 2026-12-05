@@ -43,6 +43,8 @@ final class HudPen {
     private static final int TINY = 0xE9A0;
     /** The swing ring round the crosshair: arcs of 0..8 eighths, then the flash ring (gen_carrier.py CP_SWING). */
     private static final int SWING = 0xE9C0;
+    /** The screen art, in gen_carrier.py's order from CP_SCREEN (see {@link ScreenArt}). */
+    private static final int SCREEN = 0xE9D0;
     static final int SWING_SIZE = 18;
     static final int SWING_FLASH = 9;
 
@@ -185,6 +187,11 @@ final class HudPen {
     /** One frame of the swing ring: 0..8 = that many eighths of the arc, {@link #SWING_FLASH} = the thick ring. */
     HudPen swing(int frame, TextColor place) {
         return glyph(SWING + Math.max(0, Math.min(SWING_FLASH, frame)), SWING_SIZE + 1, place);
+    }
+
+    /** One piece of the screen art: {@code index} from CP_SCREEN, {@code width} its bitmap's width. */
+    HudPen screen(int index, int width, TextColor place) {
+        return glyph(SCREEN + index, width + 1, place);
     }
 
     HudPen marker(TextColor place) {

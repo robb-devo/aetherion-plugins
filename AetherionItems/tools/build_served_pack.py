@@ -90,6 +90,11 @@ COPY = (
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',
+    # The Tiny Ore Troll's body (gen_mob_models.py; its codes on minecraft:popped_chorus_fruit come from
+    # gui_icons.json) and its voice (gen_mob_sounds.py; events merged from sounds_mob.json, see merge_sounds).
+    'assets/aetherion/models/item/mob',
+    'assets/aetherion/textures/item/mob',
+    'assets/aetherion/sounds/mob',
     # Vanilla screens in Aetherion stone and our recipe-book button (gen_vanilla_gui.py).
     'assets/minecraft/textures/gui/container',
     'assets/minecraft/textures/gui/recipe_book.png',
@@ -268,12 +273,16 @@ def charms_in_hand(work):
 
 
 def merge_sounds(work):
-    """Add the hub's sound events (sounds_hub.json) to the pack's sounds.json; the other events stay as they are."""
-    src = os.path.join(REPO_PACK, 'assets', 'aetherion', 'sounds_hub.json')
-    if not os.path.exists(src):
+    """Add our own sound events (sounds_hub.json, sounds_mob.json) to the pack's sounds.json; the other events stay
+    as they are."""
+    ours = {}
+    for name in ('sounds_hub.json', 'sounds_mob.json'):
+        src = os.path.join(REPO_PACK, 'assets', 'aetherion', name)
+        if os.path.exists(src):
+            with open(src, encoding='utf-8') as f:
+                ours.update(json.load(f))
+    if not ours:
         return
-    with open(src, encoding='utf-8') as f:
-        ours = json.load(f)
     path = os.path.join(work, 'assets', 'aetherion', 'sounds.json')
     events = {}
     if os.path.exists(path):

@@ -94,6 +94,8 @@ public final class CineCam {
         viewer.setGameMode(GameMode.SPECTATOR);
         viewer.teleport(at);
         viewer.showEntity(plugin, cam);
+        // the film's frame round the screen (drawn by the pack's HUD, gone again in end / remove)
+        de.aetherion.core.api.HudStage.filmOpens(viewer);
         if (c.lensSent()) {
             // the player already has that ground (a shot starting where they stand): on the lens at once
             c.attach();
@@ -258,6 +260,7 @@ public final class CineCam {
     }
 
     public void remove() {
+        de.aetherion.core.api.HudStage.filmCloses(viewer);
         for (TextDisplay t : white) {
             try {
                 t.remove();

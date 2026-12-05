@@ -70,11 +70,14 @@ public final class OreTrollListener implements Listener {
     private final Map<UUID, UUID> liveTrolls = new ConcurrentHashMap<>();
     /** Players for whom trolls are open. Once open it stays open, so the quest lookup runs only until then. */
     private final java.util.Set<UUID> trollsOpen = ConcurrentHashMap.newKeySet();
+    /** The troll's own body and voice over the zombie. */
+    private final OreTrollLook look;
 
     public OreTrollListener(JavaPlugin plugin, ItemManager itemManager) {
         this.plugin = plugin;
         this.itemManager = itemManager;
         this.tag = ItemKeys.key("ore_troll");
+        this.look = new OreTrollLook(plugin);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickKeepAlive, 40L, 40L);
     }
 
@@ -269,7 +272,9 @@ public final class OreTrollListener implements Listener {
             zombie.setCanPickupItems(false);
             zombie.setRemoveWhenFarAway(false);
             zombie.setPersistent(true);
-            zombie.setSilent(false);
+            // unseen and silent: OreTrollLook draws the troll over it and gives it its voice
+            zombie.setSilent(true);
+            zombie.setInvisible(true);
             zombie.customName(net.kyori.adventure.text.Component.text(
                     DISPLAY,
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
@@ -291,26 +296,30 @@ public final class OreTrollListener implements Listener {
         if (aggro != null) {
             troll.setTarget(aggro);
         }
+        look.dress(troll);
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (troll.isValid() && !troll.isDead()) {
                 de.aetherion.items.world.WildlifeLooks.attachOreTroll(troll);
             }
         });
-        world.playSound(spot, Sound.ENTITY_ZOMBIE_VILLAGER_CURE, 0.55f, 1.6f);
-        world.playSound(spot, Sound.BLOCK_STONE_BREAK, 0.45f, 0.7f);
         if (aggro != null) {
+            // nothing of it in the chat (Robb 2026-12-05): a note under the compass, the action bar where the
+            // pack's HUD is off
             boolean de = german(aggro);
-            aggro.sendMessage(de ? "§6✦ §eEin kleiner Erz-Troll §7kriecht aus der Ader!"
-                    : "§6✦ §eTiny Ore Troll §7crawls out of the vein!");
-            ActionBarLane.show(aggro, net.kyori.adventure.text.Component.text(
-                    de ? "Nur mit der Spitzhacke · Seltenheit = Schaden" : "Pickaxe only · rarity = damage",
-                    net.kyori.adventure.text.format.NamedTextColor.YELLOW
-            ));
-            if (firstPage(aggro)) {
-                // the first one is announced (playtest 2026-12-03: "nichts reagiert darauf")
-                note(aggro, de ? "Erz-Troll!" : "Ore Troll!",
-                        de ? "Er trägt eine Blaupausen-Seite." : "It carries a blueprint page.",
-                        de ? "Schlag ihn mit der Spitzhacke." : "Strike it with your pickaxe.");
+            boolean shown = firstPage(aggro)
+                    // the first one is announced (playtest 2026-12-03: "nichts reagiert darauf")
+                    ? note(aggro, de ? "Erz-Troll!" : "Ore Troll!",
+                            de ? "Er trägt eine Blaupausen-Seite." : "It carries a blueprint page.",
+                            de ? "Schlag ihn mit der Spitzhacke." : "Strike it with your pickaxe.")
+                    : note(aggro, de ? "Erz-Troll!" : "Ore Troll!",
+                            de ? "Nur die Spitzhacke trifft ihn." : "Only a pickaxe hurts it.",
+                            de ? "Seltenheit = Schaden" : "Rarity = damage");
+            if (!shown) {
+                ActionBarLane.show(aggro, net.kyori.adventure.text.Component.text(
+                        de ? "Erz-Troll! Nur mit der Spitzhacke · Seltenheit = Schaden"
+                                : "Ore Troll! Pickaxe only · rarity = damage",
+                        net.kyori.adventure.text.format.NamedTextColor.YELLOW
+                ));
             }
         }
         return troll;
@@ -395,9 +404,8 @@ public final class OreTrollListener implements Listener {
         ItemStack hand = attacker.getInventory().getItemInMainHand();
         if (!isPickaxe(hand)) {
             event.setCancelled(true);
-            attacker.sendMessage("§c✦ §7Ore Trolls only take damage from a §epickaxe§7.");
             ActionBarLane.show(attacker, net.kyori.adventure.text.Component.text(
-                    "Needs a pickaxe",
+                    german(attacker) ? "Nur die Spitzhacke trifft ihn" : "Only a pickaxe hurts it",
                     net.kyori.adventure.text.format.NamedTextColor.RED
             ));
             return;
@@ -461,6 +469,21 @@ public final class OreTrollListener implements Listener {
             return;
         }
         event.setDamage(Math.min(event.getDamage(), TROLL_HIT_CAP));
+        look.punch(damager);
+    }
+
+    /** A hit that stood (and did not kill it): the troll flinches and yelps. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTrollHurt(org.bukkit.event.entity.EntityDamageEvent event) {
+        if (event.getEntity() instanceof LivingEntity troll && isOreTroll(troll)
+                && event.getFinalDamage() > 0 && troll.getHealth() - event.getFinalDamage() > 0) {
+            look.flinch(troll);
+        }
+    }
+
+    /** Plugin stop: the trolls' bodies go with it (the zombies under them are leftovers the next start removes). */
+    public void shutdown() {
+        look.shutdown();
     }
 
     /** Don't vanish when your target dies — retarget or hold the spot. */
@@ -510,6 +533,7 @@ public final class OreTrollListener implements Listener {
         liveTrolls.remove(event.getEntity().getUniqueId());
         event.getDrops().clear();
         event.setDroppedExp(0);
+        look.crumble(event.getEntity());
         Player killer = event.getEntity().getKiller();
         if (killer == null) {
             return;
@@ -518,8 +542,10 @@ public final class OreTrollListener implements Listener {
         boolean de = german(killer);
         boolean first = firstPage(killer);
         if (!first && ThreadLocalRandom.current().nextDouble() >= BLUEPRINT_CHANCE) {
-            killer.sendMessage(de ? "§6Der Erz-Troll §7zerbröselt. Diesmal ohne Seite."
-                    : "§6Tiny Ore Troll §7crumbles. No page this time.");
+            ActionBarLane.show(killer, net.kyori.adventure.text.Component.text(
+                    de ? "Der Erz-Troll zerbröselt. Diesmal ohne Seite." : "The Ore Troll crumbles. No page this time.",
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY
+            ));
             return;
         }
         AetherionItems items = AetherionItems.getInstance();
@@ -539,12 +565,16 @@ public final class OreTrollListener implements Listener {
         if (items.blueprintUnlocks() != null) {
             items.blueprintUnlocks().markCollected(killer, kind.id());
         }
-        killer.sendMessage(de ? "§b✦ §fBlaupause: " + kind.display() + " §7· bring sie zum §eSurveyor§7."
-                : "§b✦ §fBlueprint: " + kind.display() + " §7· take it to the §eSurveyor§7.");
-        if (first) {
-            note(killer, de ? "Blaupausen-Seite" : "Blueprint page",
-                    de ? "Der Surveyor stempelt sie," : "The Surveyor stamps it",
-                    de ? "tiefer in der Shabby Mine." : "deeper in the Shabby Mine.");
+        // the page is named in a note, not in the chat; the chat only where the pack's HUD is off
+        boolean shown = first
+                ? note(killer, (de ? "Blaupause: " : "Blueprint: ") + kind.display(),
+                        de ? "Der Surveyor stempelt sie," : "The Surveyor stamps it",
+                        de ? "tiefer in der Shabby Mine." : "deeper in the Shabby Mine.")
+                : note(killer, (de ? "Blaupause: " : "Blueprint: ") + kind.display(),
+                        de ? "Bring sie zum Surveyor." : "Take it to the Surveyor.");
+        if (!shown) {
+            killer.sendMessage(de ? "§b✦ §fBlaupause: " + kind.display() + " §7· bring sie zum §eSurveyor§7."
+                    : "§b✦ §fBlueprint: " + kind.display() + " §7· take it to the §eSurveyor§7.");
         }
         killer.playSound(killer.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.75f, 1.35f);
     }

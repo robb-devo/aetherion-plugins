@@ -541,7 +541,14 @@ public final class AetherionQuests extends JavaPlugin {
             markerManager.refreshAll();
         }
         comfortLumberjackCamp();
+        // Props of their own for NPCs at work: the Surveyor's table.
+        if (npcProps == null) {
+            npcProps = new de.aetherion.quests.npc.NpcProps(this);
+            npcProps.start();
+        }
     }
+
+    private de.aetherion.quests.npc.NpcProps npcProps;
 
     /** Lights + keeps hostiles off the forager camp. */
     private void comfortLumberjackCamp() {
@@ -562,6 +569,11 @@ public final class AetherionQuests extends JavaPlugin {
 
     @Override
     public void onDisable() {
+
+        if (npcProps != null) {
+            npcProps.stop();
+            npcProps = null;
+        }
 
         if (de.aetherion.quests.isle.IsleErrands.get() != null) {
             de.aetherion.quests.isle.IsleErrands.get().stop();
