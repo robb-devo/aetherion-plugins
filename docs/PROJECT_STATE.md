@@ -686,7 +686,7 @@ cloud. Needs a pack swap (blue bar, Pet Biscuit, Journal covers).
   `mine-guide.haul-road`), the lift, the forge, what bites. Old Wick keeps his place. If the isle is generated anew
   with another layout, the two `mine-guide` spots must follow (they are not written by `places.py`).
 - **Lift board:** a book page, the stops in one column like the shaft; a shut stop is the next goal (call ring),
-  says how it opens, and a click lays arrows to the Haul Road. `/stash`-style counters: station bells n/4.
+  says how it opens, and a click lays arrows to the Haul Road; a bell counter shows the station bells rung.
 - **Death** on the Mining Isle brings one back to the opened lift stop at that depth (else the landing), on the
   Farming and Fishing isles to their landing (`RespawnWhere`, Core, runs after the Hub's rule). The Forage Isle has
   no landing in its API yet and keeps the Hub's rule.
