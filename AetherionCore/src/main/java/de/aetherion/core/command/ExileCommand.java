@@ -343,10 +343,7 @@ public final class ExileCommand implements CommandExecutor, TabCompleter {
         }
         boolean german = Say.german(target);
         for (de.aetherion.core.exile.ExileVials.Vial v : which) {
-            for (org.bukkit.inventory.ItemStack rest : target.getInventory()
-                    .addItem(de.aetherion.core.exile.ExileVials.create(v, amount, german)).values()) {
-                target.getWorld().dropItemNaturally(target.getLocation(), rest);
-            }
+            de.aetherion.core.api.Stash.overflow(target, target.getInventory() .addItem(de.aetherion.core.exile.ExileVials.create(v, amount, german)).values());
         }
         sender.sendMessage("§a" + which.size() + " vial kind(s) x" + amount + " → §f" + target.getName());
     }

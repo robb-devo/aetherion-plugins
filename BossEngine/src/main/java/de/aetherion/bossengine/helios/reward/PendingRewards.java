@@ -104,8 +104,7 @@ public final class PendingRewards {
             } catch (ReflectiveOperationException | NoClassDefFoundError | RuntimeException ignored) {
                 // AetherionItems absent or older: plain inventory below
             }
-            p.getInventory().addItem(item.clone()).values()
-                    .forEach(left -> p.getWorld().dropItemNaturally(p.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(p, p.getInventory().addItem(item.clone()).values());
         }
     }
 }

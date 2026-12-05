@@ -124,8 +124,7 @@ public final class MarketStallGUI implements InventoryHolder {
         }
         for (int i = 0; i < STACKS_PER_TRADE; i++) {
             ItemStack seeds = new ItemStack(offer.seed(), 64);
-            player.getInventory().addItem(seeds).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(seeds).values());
         }
         return true;
     }

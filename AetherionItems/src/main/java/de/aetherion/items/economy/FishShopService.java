@@ -90,8 +90,7 @@ public final class FishShopService implements Listener {
             return;
         }
         ItemStack bought = offer.create.get();
-        player.getInventory().addItem(bought).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(bought).values());
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.2f);
         player.sendMessage("§bFishmonger §8» §7" + offer.label + " §8· §c-" + format(offer.price) + " coins");
         stock(top);

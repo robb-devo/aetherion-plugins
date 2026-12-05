@@ -637,9 +637,7 @@ public final class BoosterSocketMenu implements Listener {
             return;
         }
         HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(stack);
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 
     private static int socketIndex(int rawSlot) {

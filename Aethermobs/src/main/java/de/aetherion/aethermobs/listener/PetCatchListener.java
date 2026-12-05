@@ -926,9 +926,7 @@ public class PetCatchListener implements Listener {
                 plugin.getBetaSphereManager().freshen(player, "rare");
             }
             for (org.bukkit.inventory.ItemStack gift : gifts) {
-                for (org.bukkit.inventory.ItemStack left : player.getInventory().addItem(gift).values()) {
-                    player.getWorld().dropItemNaturally(player.getLocation(), left);
-                }
+                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(gift).values());
             }
             de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.exile.Say.t(player,
                     "§d✦ Aetherlex reward §8· §f" + entries + " kinds found §8· §f+" + spheres + " Catch Spheres"

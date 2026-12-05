@@ -310,9 +310,7 @@ public final class BlueprintForgeRitual implements Listener {
             return;
         }
         Map<Integer, ItemStack> leftover = player.getInventory().addItem(item.clone());
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 
     /** Brann works the anvil since the isle has one forge (2026-12-04); before, the Forgehand spoke here. */

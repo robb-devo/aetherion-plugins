@@ -84,7 +84,6 @@ public final class BoosterDelivery {
 
     private static void spillToInventory(Player player, ItemStack stack) {
         var leftover = player.getInventory().addItem(stack);
-        leftover.values().forEach(left ->
-                player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 }

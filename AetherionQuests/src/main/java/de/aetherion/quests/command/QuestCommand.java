@@ -559,8 +559,7 @@ public class QuestCommand implements CommandExecutor {
                         player.sendMessage("§cUsage: /aquest chests give <common|uncommon|rare|epic|legendary|mythic>");
                         return true;
                     }
-                    player.getInventory().addItem(placer).values()
-                            .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                    de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(placer).values());
                     player.sendMessage("§aGave " + placer.getItemMeta().getDisplayName() + " §aplacer.");
                 }
                 case "move" -> {

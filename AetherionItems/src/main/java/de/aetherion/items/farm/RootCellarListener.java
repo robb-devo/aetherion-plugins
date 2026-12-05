@@ -97,8 +97,7 @@ public final class RootCellarListener implements Listener {
                 return;
             }
             if (!ritual.start(player, hit.getUniqueId(), hit.getLocation(), crop)) {
-                player.getInventory().addItem(crop.compacted()).values()
-                        .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(crop.compacted()).values());
             }
             return;
         }

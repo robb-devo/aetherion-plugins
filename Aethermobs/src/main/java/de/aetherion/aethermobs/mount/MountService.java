@@ -237,9 +237,7 @@ public final class MountService implements Listener, Runnable {
         }
         player.getPersistentDataContainer().set(ownedKey, PersistentDataType.STRING, ids.toString());
         Map<Integer, ItemStack> left = player.getInventory().addItem(saddle(type, player));
-        for (ItemStack rest : left.values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, left.values());
     }
 
     public boolean isRiding(Player player) {

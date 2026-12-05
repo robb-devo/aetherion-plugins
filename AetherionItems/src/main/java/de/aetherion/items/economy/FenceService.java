@@ -178,8 +178,7 @@ public final class FenceService implements Listener {
             return;
         }
         ItemStack bought = offer.create.get();
-        player.getInventory().addItem(bought).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(bought).values());
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 0.7f);
         player.sendMessage("§6Silas Markup §8» §7" + offer.label + " §8· §c-" + format(offer.price)
                 + " coins§7. Pleasure doing predatory business.");

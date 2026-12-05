@@ -234,8 +234,7 @@ public final class ShardShopMenu implements Listener {
             player.sendMessage("§cOffer failed. Crystals refunded.");
             return;
         }
-        player.getInventory().addItem(bought).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(bought).values());
         player.sendMessage("§bAether Shop §8» §7Bought §f" + plainName(bought)
                 + " §8· §c-" + offer.price + " crystals");
         player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.35f);

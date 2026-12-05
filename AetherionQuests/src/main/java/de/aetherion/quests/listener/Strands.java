@@ -1447,9 +1447,7 @@ public final class Strands {
             return false;
         }
         mark(player, FIRST_SPIRIT);
-        for (ItemStack rest : player.getInventory().addItem(vial).values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(vial).values());
         say(player, warden, LangPack.say(player, "strand.warden_spirit",
                 "Your first spirit is on me. After this one, the Borderlands pay them out."));
         CACHE.remove(player.getUniqueId());

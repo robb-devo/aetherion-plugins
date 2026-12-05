@@ -1089,8 +1089,7 @@ public final class DockService implements Listener, LogisticsService.Export {
         if (item == null) {
             return;
         }
-        player.getInventory().addItem(item).values()
-                .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
     }
 
     /** The stage-up beat: a big screen card (or title + chat) with what it opened, then the isle hand's line. */

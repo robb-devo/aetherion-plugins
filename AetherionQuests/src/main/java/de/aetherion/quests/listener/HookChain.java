@@ -248,9 +248,7 @@ public final class HookChain {
 
     private static void give(Player player, ItemStack item) {
         Map<Integer, ItemStack> left = player.getInventory().addItem(item);
-        for (ItemStack rest : left.values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, left.values());
     }
 
     private static void say(Player player, QuestNPC npc, String key, String english) {

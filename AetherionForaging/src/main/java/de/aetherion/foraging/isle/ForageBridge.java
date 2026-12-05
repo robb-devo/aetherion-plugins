@@ -129,8 +129,7 @@ public final class ForageBridge {
         try {
             InventoryDrops.give(player, item);
         } catch (LinkageError ignored) {
-            player.getInventory().addItem(item).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
         }
     }
 

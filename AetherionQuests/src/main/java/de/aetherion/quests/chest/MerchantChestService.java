@@ -414,7 +414,7 @@ public final class MerchantChestService {
             de.aetherion.items.storage.BoosterDelivery.giveQuestReward(player, reward.clone());
         } catch (NoClassDefFoundError | ExceptionInInitializerError ignored) {
             HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(reward.clone());
-            leftover.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
+            de.aetherion.core.api.Stash.overflow(player, leftover.values());
         }
         if (isT1BossItem(reward)) {
             player.sendMessage("§5✦ The sample hiccups. Something that does not belong there.");

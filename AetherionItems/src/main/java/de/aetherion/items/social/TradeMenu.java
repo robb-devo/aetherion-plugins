@@ -225,7 +225,7 @@ public final class TradeMenu {
                 continue;
             }
             Map<Integer, ItemStack> leftover = player.getInventory().addItem(item);
-            leftover.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, leftover.values());
         }
     }
 

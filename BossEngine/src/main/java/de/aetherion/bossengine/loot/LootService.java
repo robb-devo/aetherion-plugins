@@ -351,7 +351,7 @@ public class LootService {
             delivery.getMethod("giveReward", Player.class, ItemStack.class).invoke(null, player, item);
         } catch (ReflectiveOperationException | LinkageError ignored) {
             HashMap<Integer, ItemStack> overflow = player.getInventory().addItem(item);
-            overflow.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, overflow.values());
         }
     }
 

@@ -863,8 +863,7 @@ public final class StructureService {
                 break;
             }
             left -= stack.getAmount();
-            player.getInventory().addItem(stack).values()
-                    .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
         }
         dirty = true;
     }
@@ -1321,8 +1320,7 @@ public final class StructureService {
         if (structure.itemPaid() && structure.type().itemId() != null && AetherionItemsAccess.available()) {
             ItemStack item = AetherionItemsAccess.create(structure.type().itemId());
             if (item != null) {
-                player.getInventory().addItem(item).values()
-                        .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
             }
         }
         String kept = structure.level() > 1 ? " · the next one you build comes back at tier " + structure.level() : "";

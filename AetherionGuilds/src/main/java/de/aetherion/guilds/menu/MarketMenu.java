@@ -195,8 +195,7 @@ public final class MarketMenu implements MenuKit.Menu {
             player.sendMessage("§cYou need §6" + GuildFormat.compact(price) + " coins§c.");
             return;
         }
-        player.getInventory().addItem(item).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.6f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.2f);
         player.sendMessage("§6✦ Bought §f" + offer.name() + " §8(§6-" + GuildFormat.compact(price) + " coins§8)"

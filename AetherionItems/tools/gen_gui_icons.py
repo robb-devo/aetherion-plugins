@@ -860,6 +860,7 @@ JOURNAL_LOCKED = 7850
 # BOOK: the journal's hotbar cover per stage (Worn, Bound, Aether), see JournalMenu.coverStage.
 JOURNAL_COVER = 7900
 JOURNAL_CALL = 7910
+JOURNAL_FULL = 7920
 
 
 def empty():
@@ -1003,6 +1004,13 @@ def main(root, preview=None):
     # The same covers calling to be opened (a breathing gold glow), CMD 7910 + stage.
     for stage, (name, strip) in enumerate(gen_journal_cover.calls()):
         write(name, strip, JOURNAL_CALL + stage, 'book')
+        images[name] = strip.crop((0, 0, strip.width, strip.width))
+        with open(os.path.join(tex, name + '.png.mcmeta'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(gen_journal_cover.CALL_ANIMATION, f, indent=2)
+            f.write('\n')
+    # The same covers for a full bag (an ember glow and a lit frame round the slot), CMD 7920 + stage.
+    for stage, (name, strip) in enumerate(gen_journal_cover.fulls()):
+        write(name, strip, JOURNAL_FULL + stage, 'book')
         images[name] = strip.crop((0, 0, strip.width, strip.width))
         with open(os.path.join(tex, name + '.png.mcmeta'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(gen_journal_cover.CALL_ANIMATION, f, indent=2)

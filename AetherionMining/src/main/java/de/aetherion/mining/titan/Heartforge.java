@@ -242,8 +242,7 @@ public final class Heartforge implements Listener {
         ItemStack gear = holder.inventory.getItem(GEAR);
         holder.inventory.setItem(GEAR, null);
         if (gear != null && !gear.getType().isAir()) {
-            player.getInventory().addItem(gear).values()
-                    .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(gear).values());
         }
     }
 

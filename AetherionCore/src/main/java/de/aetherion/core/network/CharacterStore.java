@@ -520,8 +520,7 @@ public final class CharacterStore {
                     player.getEnderChest().setContents(fit(ender, player.getEnderChest().getSize()));
                 }
                 if (cursor != null && !cursor.getType().isAir()) {
-                    player.getInventory().addItem(cursor).values()
-                            .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                    de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(cursor).values());
                 }
                 int held = yaml.getInt("held-slot", player.getInventory().getHeldItemSlot());
                 if (held >= 0 && held <= 8) {

@@ -119,9 +119,7 @@ public final class VexDeathHintListener implements Listener {
             stack.setAmount(amount);
             Map<Integer, ItemStack> left = player.getInventory().addItem(stack);
             if (!left.isEmpty()) {
-                for (ItemStack spill : left.values()) {
-                    player.getWorld().dropItemNaturally(player.getLocation(), spill);
-                }
+                de.aetherion.core.api.Stash.overflow(player, left.values());
             }
             quests.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), CARE_GIVEN);
             return true;

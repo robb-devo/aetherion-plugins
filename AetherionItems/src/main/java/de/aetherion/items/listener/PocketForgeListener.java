@@ -199,8 +199,7 @@ public final class PocketForgeListener implements Listener {
             int take = Math.min(max, left);
             stack.setAmount(take);
             var leftover = player.getInventory().addItem(stack);
-            leftover.values().forEach(remain ->
-                    player.getWorld().dropItemNaturally(player.getLocation(), remain));
+            de.aetherion.core.api.Stash.overflow(player, leftover.values());
             left -= take;
         }
     }

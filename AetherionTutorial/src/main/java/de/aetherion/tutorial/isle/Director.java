@@ -3134,9 +3134,7 @@ public final class Director {
 
     private static void give(Player p, ItemStack stack) {
         Map<Integer, ItemStack> rest = p.getInventory().addItem(stack);
-        for (ItemStack left : rest.values()) {
-            p.getWorld().dropItemNaturally(p.getLocation(), left);
-        }
+        de.aetherion.core.api.Stash.overflow(p, rest.values());
         p.playSound(p.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.5f, 1.2f);
     }
 

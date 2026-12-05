@@ -621,9 +621,7 @@ final class LullRun implements Listener {
 
     private static void give(Player player, ItemStack item) {
         Map<Integer, ItemStack> left = new HashMap<>(player.getInventory().addItem(item));
-        for (ItemStack rest : left.values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, left.values());
     }
 
     // ── HUD ──────────────────────────────────────────────────────────────────────────────────────────────────

@@ -106,9 +106,7 @@ public final class SamuraiVictoryRewards {
             return;
         }
         ItemStack blade = plugin.getCustomItem().createAshenKatana();
-        for (ItemStack rest : player.getInventory().addItem(blade).values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(blade).values());
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
         player.sendMessage(german
                 ? "§d❀ §fEr legt dir seine Klinge hin: §dBlossom Blade§f."

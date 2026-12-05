@@ -503,6 +503,13 @@ public class AetherionItems extends JavaPlugin {
         );
 
         getServer().getPluginManager().registerEvents(new ItemProtectionListener(itemManager), this);
+        getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.CharmQuickSwap(itemManager), this);
+        // the overflow stash: what the game hands a player with a full bag waits in /stash
+        overflowStash = new de.aetherion.items.stash.OverflowStash(this);
+        overflowStash.start();
+        if (getCommand("stash") != null) {
+            getCommand("stash").setExecutor(overflowStash);
+        }
         getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.ChatFormatListener(this), this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.social.PlayerSocialListener(this), this);
         de.aetherion.items.command.PartyCommand partyCommand = new de.aetherion.items.command.PartyCommand(party);
@@ -650,6 +657,10 @@ public class AetherionItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (overflowStash != null) {
+            overflowStash.stop();
+            overflowStash = null;
+        }
         if (hudCarrier != null) {
             try { hudCarrier.shutdown(); } catch (Throwable ignored) { }
             hudCarrier = null;
@@ -785,6 +796,8 @@ public class AetherionItems extends JavaPlugin {
     public de.aetherion.items.blueprint.BlueprintForgeStation getBlueprintForgeStation() {
         return blueprintForgeStation;
     }
+
+    private de.aetherion.items.stash.OverflowStash overflowStash;
 
     public ItemManager getItemManager() {
         return itemManager;

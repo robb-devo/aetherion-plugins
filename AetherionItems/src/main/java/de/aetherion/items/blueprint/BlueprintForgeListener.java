@@ -122,8 +122,6 @@ public final class BlueprintForgeListener implements Listener {
             return;
         }
         var leftover = player.getInventory().addItem(item);
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 }

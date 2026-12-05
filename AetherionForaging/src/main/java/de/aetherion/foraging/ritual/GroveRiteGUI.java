@@ -345,9 +345,7 @@ public final class GroveRiteGUI implements InventoryHolder, Listener {
             return;
         }
         var leftover = player.getInventory().addItem(stack);
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 
     private static ItemStack pane(Material mat, String name) {
