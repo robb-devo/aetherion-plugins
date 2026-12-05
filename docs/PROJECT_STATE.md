@@ -651,6 +651,68 @@ lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanu
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
+## Robb's second full run, round 1 (2026-12-05, cloud session, branch `claude/fullrun2-fixes`, NOT live yet)
+
+Robb's list from a fresh run through hub, Morningbell, mainland, the new Mining Isle and the Lullveins. Not in here
+(round 2, larger builds): the cutscene frame, the place banner, the Lullveins lifts that run by themselves, shaft
+entrances, bigger mines, sky beams, the lamps quest, the Ore Troll's own model, the Surveyor's table prop. The look of
+the new isle itself belongs to the isle's own work. Nothing below was seen in the game: no Paper server runs in the
+cloud. Needs a pack swap (blue bar, Pet Biscuit, Journal covers).
+
+- **The blue bar on top** was the HUD carrier's own boss bar: its hiding relied on a core shader
+  (`position_tex`), which stopped holding after a pack push in the middle of a session. Now the pack makes the blue
+  bar's texture clear (`boss_bar/blue_background.png`, alpha 0) and the shader is gone from pack and build
+  (`gen_carrier.py`, `build_served_pack.py` drop list). BLUE is the carrier's alone: the five real BLUE bars were
+  recoloured, `HudFocus` falls back to WHITE.
+- **Hilde's golem under the straw dummy:** `WildlifeLooks.attach` made every golem visible again; training dummies
+  (tag `aetherion_training_dummy`) are left alone, and `TrainingDummy` re-hides its golem each tick.
+- **Strike Rhythm** is back under the crosshair, small (`HudFocus.slim`, a thin strip and one label line); the top
+  card is gone. Robb had asked for smaller, not removed.
+- **Horse:** the click that mounts also "used" the horseshoes and sent the mount away (`MountService`, 10 tick
+  guard); an unmounted horse now waits 15 s.
+- **Arrows** walk a found way: `WayFinder` (Core, A* over standable blocks, built ground preferred, never loads
+  chunks, partial way when the budget ends) and `HintTrail` (one draw per compass tick, re-search when one strays).
+  They stay while riding a horse. `HintTrail.pin` / `TalkAccess.guideTo` lay a guide's own way for up to two minutes.
+- **Hint cards say what to do** (verbs: "Mine ore here until an Ore Troll crawls out"), and M3 off the isle names
+  the pad and why. **M7:** without a Pocket Press or Forge charm the card leads to the press recipe first. **M8**
+  names the lift to the Last Lamp.
+- **Swing ring on mmo-r:** shows with a melee weapon as soon as a monster is within nine blocks, not only after
+  the first hit.
+- **Surveyor and Brann** speak first; the desk opens from one chip under their line (`NpcListener.thenOpen`). The
+  Surveyor desk's result is a drawn pocket.
+- **After Old Wick:** Quests asked a hardcoded old-isle spot for Otto and the chain shaft; it asks Mining now
+  (`MiningAccess.isleSpot`). **Maren is back as the isle's guide** behind the gate (`mine-guide.maren` in Mining's
+  jar config, placed by `LandingMerge`): where first (arrows to Otto), the way down (arrows to the Haul Road,
+  `mine-guide.haul-road`), the lift, the forge, what bites. Old Wick keeps his place. If the isle is generated anew
+  with another layout, the two `mine-guide` spots must follow (they are not written by `places.py`).
+- **Lift board:** a book page, the stops in one column like the shaft; a shut stop is the next goal (call ring),
+  says how it opens, and a click lays arrows to the Haul Road. `/stash`-style counters: station bells n/4.
+- **Death** on the Mining Isle brings one back to the opened lift stop at that depth (else the landing), on the
+  Farming and Fishing isles to their landing (`RespawnWhere`, Core, runs after the Hub's rule). The Forage Isle has
+  no landing in its API yet and keeps the Hub's rule.
+- **Lullveins:** `/lullveins` inside returns to Kalle on the Kernring, and Kalle says so on arrival. The Vein
+  Siphon's ore gives voices (`LullRun.harvested` from `MiningListener.sealForVacuum`). The run bar says the next
+  step where one stands ("Mine ore here: Sky Voices 2/4", "ready, right-click a pillar", "Heaven sings, Kalle's lift
+  takes you down"), and a caught voice says what it counts toward.
+- **Armour blueprint:** after a craft the see-through recipe of the next missing piece shows at once
+  (`LessonGhostListener.onCraft`).
+- **Pet Biscuit:** own sprite (cookie CMD 3210, `gen_pet_biscuit.py`), and AetherMobs in the Recipe Book has two
+  pages (Catch Spheres, pet food), so the lesson's call ring sits on the page button first.
+- **Charms:** shift + left click in the plain inventory swaps a charm into the off hand (`CharmQuickSwap`).
+- **Overflow stash:** `Stash` (Core) with its keeper in Items (`OverflowStash`, `stash/<uuid>.yml`, 270 stacks).
+  What the game hands a player with a full bag (rewards, crafts, purchases, loot; 76 give sites rewritten) waits in
+  `/stash` (alias `/ablage`) and a note under the compass says so. Mined blocks with a full bag still drop.
+- **Full bag:** the Journal's hotbar book wears an ember cover with a lit frame round the slot (book CMD
+  7920-7922, `gen_journal_cover.fulls`), its name turns red.
+- **Films:** the lens's yaw and pitch reach the client in 1.4 degree steps; with a 3 tick glide slow pans
+  twitched. `CineCam.GLIDE` 12 with frames fed `LEAD` ticks ahead: Morningbell's films, the ferry (ship and lens
+  alike), the opening orbit, the island landing. The exile films keep their own glide (their barge is tied to it).
+  The departure from Morningbell shows one held caption instead of four quick ones.
+- **Not possible from the server:** locking the inventory key, F5 and the chat key during a film. They are client
+  keys; the Lullvane client mod can lock them (a film flag over a plugin channel), the server cannot.
+- Cloud leftovers: branches `claude/m2-cache` and `claude/m2-jars` (Maven artifacts for cloud builds) cannot be
+  deleted from the cloud; they are never merged.
+
 ## Resource pack (2026-10-21)
 
 **One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `5c9c1ca5` (2026-12-01 04:26 CET,
