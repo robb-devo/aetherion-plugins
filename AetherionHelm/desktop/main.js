@@ -4,6 +4,7 @@
 const { app, BrowserWindow, Menu, shell, nativeTheme } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
+const assistant = require("./ai");
 
 const cfg = (() => {
   try {
@@ -62,6 +63,14 @@ if (!app.requestSingleInstanceLock()) {
     });
     win.webContents.on("did-fail-load", (_e, code, _desc, _url, isMainFrame) => {
       if (isMainFrame && code !== -3) win.loadFile(path.join(__dirname, "offline.html"));
+    });
+    // F2 or Ctrl+Shift+A opens the KI-Aufgaben window (own key, calls go straight from this PC to Anthropic).
+    win.webContents.on("before-input-event", (e, input) => {
+      if (input.type !== "keyDown") return;
+      if (input.key === "F2" || (input.control && input.shift && input.key.toLowerCase() === "a")) {
+        e.preventDefault();
+        assistant.open();
+      }
     });
     win.on("closed", () => (win = null));
   }
