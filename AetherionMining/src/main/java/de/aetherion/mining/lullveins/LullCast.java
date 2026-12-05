@@ -142,7 +142,12 @@ final class LullCast implements Listener {
     /** Set once the player has talked to Ysolde (or rung the Heart): no more arrows to her. */
     private final NamespacedKey metYsoldeKey;
     private final Map<UUID, org.bukkit.boss.BossBar> ysoldeBars = new ConcurrentHashMap<>();
-    private final Map<UUID, double[]> ysoldeRoutes = new ConcurrentHashMap<>();
+    /** The way a player walks to her, as it was laid (and its number, so the arrows are laid anew with it). */
+    private record YsoldeWay(List<double[]> points, de.aetherion.core.api.WayFinder.Way way, int serial) {
+    }
+
+    private final Map<UUID, YsoldeWay> ysoldeRoutes = new ConcurrentHashMap<>();
+    private int ysoldeSerial;
     private int ysoldePulse;
     private static final String[] COMPASS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
@@ -196,27 +201,44 @@ final class LullCast implements Listener {
                 String current = de.aetherion.core.api.GroundArrows.current(player);
                 boolean ours = current == null || current.startsWith("lull:ysolde");
                 if (ours && ringLevel && dist > 5.0 && !player.isInsideVehicle()) {
-                    // the route stays put while the player walks it; laid anew when they stray 5 blocks off it
-                    double[] start = ysoldeRoutes.get(player.getUniqueId());
+                    // The way round the ring as one walks it (Robb: "Pfeile bitte immer sehr clean ... nich 1 straight
+                    // linie, auch durch sachen durch"); it stays put while the player walks it and is laid anew
+                    // when they stray 5 blocks off it or come to the end of a way that did not reach her.
+                    YsoldeWay route = ysoldeRoutes.get(player.getUniqueId());
                     double along = 0.0;
-                    if (start != null) {
-                        double len = Math.hypot(her.getX() - start[0], her.getZ() - start[1]);
+                    if (route != null && route.way() != null) {
+                        along = route.way().along(at.getX(), at.getZ());
+                        if (route.way().off(at.getX(), at.getZ()) > 5.0
+                                || (!route.way().complete() && along > route.way().length() - 8.0)) {
+                            route = null;
+                        }
+                    } else if (route != null) {
+                        double[] start = route.points().get(0);
+                        double len = Math.max(0.001, Math.hypot(her.getX() - start[0], her.getZ() - start[1]));
                         double ux = (her.getX() - start[0]) / len;
                         double uz = (her.getZ() - start[1]) / len;
                         along = (at.getX() - start[0]) * ux + (at.getZ() - start[1]) * uz;
                         double off = Math.abs((at.getX() - start[0]) * uz - (at.getZ() - start[1]) * ux);
                         if (off > 5.0 || along < -3.0) {
-                            start = null;
+                            route = null;
                         }
                     }
-                    if (start == null) {
-                        start = new double[] {at.getX(), at.getZ()};
-                        ysoldeRoutes.put(player.getUniqueId(), start);
+                    if (route == null) {
+                        de.aetherion.core.api.WayFinder.Way way = null;
+                        try {
+                            way = de.aetherion.core.api.WayFinder.find(at, her);
+                        } catch (RuntimeException failed) {
+                            // a block read failed: the straight line
+                        }
+                        route = way != null && way.points().size() >= 2
+                                ? new YsoldeWay(way.points(), way, ++ysoldeSerial)
+                                : new YsoldeWay(List.of(new double[] {at.getX(), at.getZ()},
+                                        new double[] {her.getX(), her.getZ()}), null, ++ysoldeSerial);
+                        ysoldeRoutes.put(player.getUniqueId(), route);
                         along = 0.0;
                     }
-                    de.aetherion.core.api.GroundArrows.lead(lv.plugin(), player,
-                            "lull:ysolde@" + Math.round(start[0]) + "," + Math.round(start[1]),
-                            List.of(start, new double[] {her.getX(), her.getZ()}), Math.max(0.0, along), ysoldePulse);
+                    de.aetherion.core.api.GroundArrows.lead(lv.plugin(), player, "lull:ysolde#" + route.serial(),
+                            route.points(), Math.max(0.0, along), ysoldePulse);
                 } else if (ours && current != null) {
                     de.aetherion.core.api.GroundArrows.clear(player);
                 }
@@ -737,8 +759,18 @@ final class LullCast implements Listener {
                 }
             }
             case GORM -> lv.forge().open(player);
-            case KALLE -> player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7"
-                    + (LullText.de(player) ? LullLift.kalleLineDe() : LullLift.kalleLineEn())));
+            case KALLE -> {
+                // without the bubbles he still gives his task (the only place it can start)
+                LullFinds finds = lv.finds();
+                if (finds != null && finds.kalleCares(player) && finds.crew(player) < LullFinds.CREW_ACTIVE) {
+                    for (String line : finds.kalle(player)) {
+                        player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7" + line));
+                    }
+                } else {
+                    player.sendMessage(LullText.c(npc.color + npc.name(player) + " §8» §7"
+                            + (LullText.de(player) ? LullLift.kalleLineDe() : LullLift.kalleLineEn())));
+                }
+            }
         }
     }
 
@@ -997,7 +1029,24 @@ final class LullCast implements Listener {
                 new Topic("fall", "And if I fall?", "Und wenn ich falle?", NamedTextColor.YELLOW, false,
                         List.of("Then you fall slowly. The Heart catches everyone down here. Just not your dignity."),
                         List.of("Dann fällst du langsam. Das Herz fängt hier jeden auf. Nur die Würde nicht.")));
-        return new Menu(opener, chips(player, Npc.KALLE, List.of(), topics, "Don't forget to hold on!", "Festhalten nicht vergessen!"));
+        // His old crew's things in the Stollen (LullFinds): the task once the player owns a drill, then its state.
+        List<TalkAccess.Reply> actions = new ArrayList<>();
+        LullFinds finds = lv.finds();
+        if (finds != null && lv.cfg().getBoolean("finds.enabled", true) && finds.kalleCares(player)) {
+            int stage = finds.crew(player);
+            String label;
+            if (stage < LullFinds.CREW_ACTIVE) {
+                opener = de ? "Moment mal. Der Bohrer da!" : "Hold on. That drill!";
+                label = de ? "Was ist mit dem Bohrer?" : "What about the drill?";
+            } else {
+                label = de ? "Deine alte Truppe" : "Your old crew";
+            }
+            actions.add(new TalkAccess.Reply(label, NamedTextColor.LIGHT_PURPLE, () -> {
+                sayAll(player, Npc.KALLE, finds.kalle(player));
+                reoffer(player, Npc.KALLE);
+            }, label));
+        }
+        return new Menu(opener, chips(player, Npc.KALLE, actions, topics, "Don't forget to hold on!", "Festhalten nicht vergessen!"));
     }
 
     // ── Talk helpers ─────────────────────────────────────────────────────────────────────────────────────────
