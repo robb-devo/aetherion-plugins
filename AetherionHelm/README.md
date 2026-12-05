@@ -55,3 +55,12 @@ server, the web bundle or this repo:
 - Plain browser: the page is switched off (no safe place for the key).
 
 The gateway CSP allows `connect-src https://api.anthropic.com` for the Android call. Page changes reach the apps with a panel deploy.
+
+## Agent (page "Agent", Windows app only)
+
+Claude Code (Agent SDK, `desktop/ai/agent.js`) runs in the Windows app's main process with Robb's own API key (passed to the child process as
+`ANTHROPIC_API_KEY`, never to the page). It works in a folder of his PC (default `IdeaProjects`), reads CLAUDE.md of that repo, can edit files,
+run commands (git, builds, ssh to the server) and open pull requests. The page `web/src/pages/Agent.tsx` shows the live feed. Commands that
+deploy, restart, delete or force-push (`RISKY` in `agent.js`) need his tap on Erlauben; everything else runs. A spend limit per run
+(`maxBudgetUsd`, $2 to $50) stops it. The platform binary (`@anthropic-ai/claude-agent-sdk-win32-x64`, about 380 MB unpacked) is unpacked from
+the asar and started from there; on other systems the page stays off.

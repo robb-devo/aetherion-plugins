@@ -5,6 +5,7 @@ const { app, BrowserWindow, Menu, shell, nativeTheme } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const aiVault = require("./ai/ipc");
+const aiAgent = require("./ai/agent");
 
 const cfg = (() => {
   try {
@@ -89,6 +90,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     aiVault.register(origin); // key vault for the panel's KI-Aufgaben page
+    aiAgent.register(origin); // Claude Code agent (Agent page)
     create();
   });
   app.on("window-all-closed", () => app.quit());

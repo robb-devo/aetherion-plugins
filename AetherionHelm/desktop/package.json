@@ -41,9 +41,14 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Lullvane Bridge"
-    }
+    },
+    "asarUnpack": [
+      "node_modules/@anthropic-ai/claude-agent-sdk/**",
+      "node_modules/@anthropic-ai/claude-agent-sdk-*/**"
+    ]
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.337",
     "@anthropic-ai/sdk": "^1.17.0"
   }
 }

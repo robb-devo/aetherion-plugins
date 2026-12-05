@@ -9,6 +9,16 @@ if (location.protocol === "https:") {
     clearKey: () => ipcRenderer.invoke("ai:clearKey"),
     run: (id, params) => ipcRenderer.invoke("ai:run", id, params),
     cancel: (id) => ipcRenderer.send("ai:cancel", id),
+    agent: {
+      start: (req) => ipcRenderer.invoke("agent:start", req),
+      answer: (id, allow) => ipcRenderer.send("agent:answer", id, allow),
+      stop: () => ipcRenderer.send("agent:stop"),
+      onEvent: (fn) => {
+        const h = (_e, ev) => fn(ev);
+        ipcRenderer.on("agent:event", h);
+        return () => ipcRenderer.removeListener("agent:event", h);
+      },
+    },
     onDelta: (fn) => {
       const h = (_e, id, t) => fn(id, t);
       ipcRenderer.on("ai:delta", h);
