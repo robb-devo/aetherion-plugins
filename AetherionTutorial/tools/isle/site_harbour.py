@@ -246,12 +246,23 @@ def _ship(w, c):
     # mooring lines from the pier's edge to her side: the bow line and a spring aft of it. Since 2026-12-05 (Robb:
     # "custom seil prop mit so ner art teil") each is a bollard on the pier and a hanging line (decor.json "ropes"),
     # where rows of chain blocks used to run. The live isle got them by deploy/thirdrun/moorings.py.
+    # Robb 2026-12-06: "das erste seil beim boot is noch ca 1-2 blöcke zu kurz und berührt das boot nich": a sign
+    # hangs on her side there, and the line ended at the sign's cell, most of a block short of the planks. A sign or
+    # a trapdoor on the hull is not the hull: the line runs on to the planks and is made fast just over the board.
     for z in MOORING_Z:
         x = PIER_X2 + 1
-        while x < PIER_X2 + 7 and c.name(x, G + 1, z) == "air":
-            x += 1
+        thin = False
+        while x < PIER_X2 + 7:
+            name = c.name(x, G + 1, z)
+            if name == "air":
+                x += 1
+            elif name.endswith("wall_sign") or name.endswith("trapdoor"):
+                thin = True
+                x += 1
+            else:
+                break
         if x > PIER_X2 + 1:
-            decor.mooring(c.w, PIER_X2, G + 1, z, x)
+            decor.mooring(c.w, PIER_X2, G + 1, z, x, hull_y=(G + 1 + 0.9) if thin else None)
     mx, mz = library.COG_MAST
     deck = library.COG_DECK
     # the films hang their keys off ferry_deck (Scenes.arrive and depart): on the port side of the waist the flight in
