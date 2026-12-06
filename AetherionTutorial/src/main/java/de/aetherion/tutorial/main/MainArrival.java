@@ -220,6 +220,17 @@ public final class MainArrival implements Listener {
 
     // ------------------------------------------------------------------ off the ferry
 
+    /**
+     * Staff ({@code /morningbell done} on the main world): this player arrives as a graduate right where they stand,
+     * without the film: purse, teleports and the welcome card, as off the ferry.
+     */
+    public void graduateHere(Player player) {
+        UUID id = player.getUniqueId();
+        plugin.store().forget(id);
+        welcome(player, plugin.store().load(id));
+        plugin.store().forget(id);
+    }
+
     private void welcome(Player player, TutorialStore.Entry entry) {
         UUID id = player.getUniqueId();
         // first the paperwork, so a hiccup below can never pay twice

@@ -142,14 +142,9 @@ public final class LanguagePicker implements Listener {
         NetworkLang.set(player.getUniqueId(), code);
         reopened.remove(player.getUniqueId());
         player.closeInventory();
+        // the sound is the answer: no lines into the chat or over the hotbar (2026-12-06, Robb: a flood of texts at
+        // the bottom after the pick); the menu itself said how to change it later
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.55f, 1.4f);
-        if ("de".equals(code)) {
-            player.sendMessage("§6✦ §eSprache: §fDeutsch §8· §7gilt im ganzen Netzwerk");
-            player.sendMessage("§8Ändern: §7/sprache §8auf den Spielservern");
-        } else {
-            player.sendMessage("§6✦ §eLanguage: §fEnglish §8· §7for the whole network");
-            player.sendMessage("§8Change it: §7/language §8on the game servers");
-        }
         AetherServices.notifyLangChanged(player);
     }
 

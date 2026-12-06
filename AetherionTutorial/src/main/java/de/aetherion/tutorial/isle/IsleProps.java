@@ -152,6 +152,52 @@ final class IsleProps implements Listener {
         return l;
     }
 
+    /**
+     * Where birds sit at the first bench on the way down from {@code top} to {@code foot} (the Bell Steps' balcony
+     * bench): its two seats and two spots on the paving in front of it. Empty when no bench stands by that way.
+     */
+    List<Location> firstBenchPerches(Location top, Location foot) {
+        double dx = foot.getX() - top.getX();
+        double dz = foot.getZ() - top.getZ();
+        double len2 = Math.max(1.0, dx * dx + dz * dz);
+        Prop best = null;
+        double bestAlong = Double.MAX_VALUE;
+        for (Prop p : props) {
+            if (!p.bench() || p.at().getWorld() != top.getWorld()) {
+                continue;
+            }
+            double px = p.at().getX() - top.getX();
+            double pz = p.at().getZ() - top.getZ();
+            double along = (px * dx + pz * dz) / len2;
+            double side = Math.abs(px * dz - pz * dx) / Math.sqrt(len2);
+            if (along < -0.05 || along > 1.05 || side > 8.0) {
+                continue;
+            }
+            if (along < bestAlong) {
+                bestAlong = along;
+                best = p;
+            }
+        }
+        List<Location> out = new ArrayList<>();
+        if (best == null) {
+            return out;
+        }
+        out.add(seat(best, 0));
+        out.add(seat(best, 1));
+        // in front of the bench (it looks along its yaw), on the paving
+        double yaw = Math.toRadians(best.yaw());
+        double fx = -Math.sin(yaw);
+        double fz = Math.cos(yaw);
+        double rx = Math.cos(yaw);
+        double rz = Math.sin(yaw);
+        for (double r : new double[] {-0.55, 0.7}) {
+            Location ground = best.at().clone().add(fx * 1.0 + rx * r, 0, fz * 1.0 + rz * r);
+            ground.setY(Math.floor(best.at().getY() + 0.05));
+            out.add(ground);
+        }
+        return out;
+    }
+
     /** Twice a second: the click boxes of props in loaded chunks are there; a telescope's time runs out. */
     void tick() {
         for (Prop p : props) {

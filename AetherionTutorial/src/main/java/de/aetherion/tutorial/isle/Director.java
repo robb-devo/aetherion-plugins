@@ -2100,17 +2100,7 @@ public final class Director {
             return;
         }
         s.skipping = true;
-        for (String id : new String[] {"simple_axe", "simple_pickaxe", "simple_sword", "simple_hoe", "simple_helmet",
-                "simple_chestplate", "simple_leggings", "simple_boots"}) {
-            ensure(p, id);
-        }
-        ProgressAccess progress = AetherServices.progress();
-        if (progress != null) {
-            for (String flag : new String[] {"WORKBENCH", "ANVIL", "SKILLS", "PETS"}) {
-                progress.unlockSilent(p, flag);
-            }
-            progress.refreshManager(p);
-        }
+        packKit(p);
         giveBoosterQuietly(p, s);
         TutorialStore.Entry entry = plugin.store().get(p.getUniqueId());
         entry.skipped = true;
@@ -3133,7 +3123,26 @@ public final class Director {
     }
 
     /** Makes sure the player owns the Aetherion item {@code id}; hands one over when it is missing. */
-    private void ensure(Player p, String id) {
+    /**
+     * The short way's kit: the simple tools and armour (each only if the pockets lack it) and the four unlocks the
+     * lessons open (Workbench, Anvil, Skills, Pets). Used by the short way on the isle and by {@code /morningbell
+     * done} anywhere (2026-12-06, Robb on the capital: "das schließt nicht das tutorial ab ... ich erhalte nichts").
+     */
+    public static void packKit(Player p) {
+        for (String id : new String[] {"simple_axe", "simple_pickaxe", "simple_sword", "simple_hoe", "simple_helmet",
+                "simple_chestplate", "simple_leggings", "simple_boots"}) {
+            ensure(p, id);
+        }
+        ProgressAccess progress = AetherServices.progress();
+        if (progress != null) {
+            for (String flag : new String[] {"WORKBENCH", "ANVIL", "SKILLS", "PETS"}) {
+                progress.unlockSilent(p, flag);
+            }
+            progress.refreshManager(p);
+        }
+    }
+
+    private static void ensure(Player p, String id) {
         ItemFactoryAccess items = AetherServices.items();
         if (items == null) {
             return;
