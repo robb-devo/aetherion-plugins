@@ -45,6 +45,11 @@ public final class FirstCraft {
             default -> 100;
         };
         plugin.getSkills().addBonusXp(player, exp);
+        if (exp < 20) {
+            // a common thing: the gain beside the EXP bar says it (2026-12-06, Robb: less at once at the start;
+            // on Morningbell a note came up for every plank and stick)
+            return;
+        }
         boolean german = de.aetherion.core.api.AetherServices.german(player);
         String name = made.hasItemMeta() && made.getItemMeta().hasDisplayName()
                 ? made.getItemMeta().getDisplayName()

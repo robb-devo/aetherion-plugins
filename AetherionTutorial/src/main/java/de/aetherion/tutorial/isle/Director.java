@@ -857,12 +857,15 @@ public final class Director {
         if (!s.seen.add("exp-" + done.name())) {
             return;
         }
-        int amount = done.name().startsWith("TALK_") ? 40 : 20;
+        // 40 / 20 until 2026-12-06: Robb's fourth run came out of a Morningbell speedrun at Level 14 and was Level 2
+        // before Burr. At 20 / 10 the steps are 510 EXP of the island; with skill levels, first crafts and the first
+        // pet a speedrun ends near Level 9, and 10 to 15 is for those who do everything here.
+        int amount = done.name().startsWith("TALK_") ? 20 : 10;
         try {
             de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
             if (items != null && items.getSkills() != null) {
+                // the gain is told beside the EXP bar top left (StatusPanel.gained), no line of its own
                 items.getSkills().addBonusXp(p, amount);
-                de.aetherion.core.api.ActionBarLane.show(p, "§b+" + amount + " §fEXP", 40);
             }
         } catch (LinkageError | RuntimeException ignored) {
             // no skills here: nothing to pay into
