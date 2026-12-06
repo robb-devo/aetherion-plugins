@@ -1040,10 +1040,11 @@ def shader(pal):
 //   mode 15     the banner's shade: a 256 px strip drawn round x = 0, stretched like mode 12
 //   mode 13, 14 the letterbox shade at the top / bottom (a 256 px strip drawn round x = 0), over the whole width,
 //               slid in by p / 15
-// Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3).
+// Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3, those of
+// accented letters such as the German umlauts at y 0).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
-// scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y 1.5..100
-// are looked at: the title's glyphs reach from y 3 (vanilla text) to y 93 (the tallest frame plate). Everything
+// scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
+// are looked at: the title's glyphs reach from y 0 (an accented letter) to y 93 (the tallest frame plate). Everything
 // else is vanilla.
 
 in vec3 Position;
@@ -1080,7 +1081,7 @@ const float BANNER_TOP = {float(BANNER_TOP):.1f};
 // Moves and recolours one vertex of a HUD carrier glyph (pos and col start as Position and Color).
 // Returns true for the drop shadow of a carrier glyph: that vertex is not drawn.
 bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
-    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || pos.y <= 1.5 || pos.y >= 100.0) {{
+    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || pos.y <= -1.5 || pos.y >= 100.0) {{
         return false;
     }}
     ivec3 c = ivec3(round(col.rgb * 255.0));

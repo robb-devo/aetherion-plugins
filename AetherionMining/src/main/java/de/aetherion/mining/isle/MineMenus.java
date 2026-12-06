@@ -178,10 +178,10 @@ public final class MineMenus implements Listener {
         MineProfiles.Profile profile = isle.profiles().of(player);
         double union = Math.min(0.6d, 0.15d * MineSkills.scale(player, MineSkills.UNION_CARD));
         set(holder, 4, Material.WRITABLE_BOOK, "§6Foreman Contracts", lines(
-                "§7Three jobs, pinned up for you alone.",
-                "§7Hand-ins take goods from your bag.",
-                "§7Shifts count what you mine below",
-                "§7the Deep Works line.",
+                MineLesson.t(player, "§f1. §7Mine what an order asks for.", "§f1. §7Bau ab, was ein Auftrag verlangt."),
+                MineLesson.t(player, "§f2. §7Come back and click the order.", "§f2. §7Komm zurück und klick den Auftrag an."),
+                MineLesson.t(player, "§f3. §7Otto pays coins and Mining EXP.", "§f3. §7Otto zahlt Münzen und Mining-EXP."),
+                MineLesson.t(player, "§8Your orders also stand under the compass.", "§8Deine Aufträge stehen auch unter dem Kompass."),
                 "",
                 "§7Contracts stamped: §f" + profile.contractsDone(),
                 union > 0 ? "§7Union Card: §a+" + Math.round(union * 100) + "% pay" : "§8Union Card skill adds pay.",
@@ -201,15 +201,15 @@ public final class MineMenus implements Listener {
             List<String> lore = new ArrayList<>();
             lore.add("§8Client: §7" + contract.client());
             lore.add("");
-            lore.add("§7Wants: §f" + contract.want());
-            lore.add("§7Progress: " + (ready ? "§a" : "§e") + Math.min(have, contract.amount()) + "§7/§f" + contract.amount()
+            lore.add("§f" + contracts.task(player, contract));
+            lore.add(MineLesson.t(player, "§7You have: ", "§7Du hast: ") + (ready ? "§a" : "§e") + Math.min(have, contract.amount()) + "§7/§f" + contract.amount()
                     + " " + MineText.cells(have / (double) Math.max(1, contract.amount()), ready ? "§a" : "§e"));
             lore.add("");
-            lore.add("§7Pays: §6" + MineText.coins(contracts.payout(player, contract)) + " coins §8· §a+" + contract.xp() + " Mining EXP");
+            lore.add(MineLesson.t(player, "§7Pays: §6", "§7Lohn: §6") + MineText.coins(contracts.payout(player, contract)) + " coins §8· §a+" + contract.xp() + " Mining EXP");
             lore.add("");
-            lore.add(ready ? "§a▶ Click to hand in" : contract.form().shift() ? "§8Go mine it — the ledger counts." : "§8Bring it and click.");
-            ItemStack icon = set(holder, slots[slot], contract.icon(), (ready ? "§a" : "§6") + "Contract " + (slot + 1)
-                    + " §8· " + contract.form().name().charAt(0) + contract.form().name().substring(1).toLowerCase(), lore,
+            lore.add(ready ? MineLesson.t(player, "§a▶ Click to hand in", "§a▶ Klick zum Abgeben")
+                    : MineLesson.t(player, "§8Not yet. Mine it, then come back.", "§8Noch nicht. Bau es ab, dann komm wieder."));
+            ItemStack icon = set(holder, slots[slot], contract.icon(), (ready ? "§a" : "§6") + MineLesson.t(player, "Order ", "Auftrag ") + (slot + 1), lore,
                     (viewer, click) -> {
                         if (contracts.deliver(viewer, index)) {
                             openContracts(viewer);

@@ -267,7 +267,9 @@ public class DamageListener implements Listener {
     }
 
     private boolean isUnmitigatedCause(EntityDamageEvent.DamageCause cause) {
+        // FALL: armour never softens a fall in vanilla, and our Defense must not either (Robb 2026-12-06)
         return cause == EntityDamageEvent.DamageCause.VOID
+                || cause == EntityDamageEvent.DamageCause.FALL
                 || cause == EntityDamageEvent.DamageCause.KILL
                 || cause == EntityDamageEvent.DamageCause.SUICIDE
                 || cause == EntityDamageEvent.DamageCause.WORLD_BORDER

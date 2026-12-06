@@ -115,6 +115,33 @@ public final class QuestHint {
         return lift == null ? target : lift;
     }
 
+    /**
+     * On the Mining Isle a target on the mainland is reached over the landing's slime pad. Until 2026-12-06 the arrow
+     * pointed straight at it, over the rim and 300 blocks of air.
+     */
+    private static Location viaPad(Player player, Location target) {
+        if (player == null || target == null || target.getWorld() == null || !target.getWorld().equals(player.getWorld())
+                || !onMineIsle(player.getLocation()) || onMineIsle(target)) {
+            return target;
+        }
+        try {
+            de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
+            Location pad = mining == null ? null : mining.isleSpot("landing");
+            return pad == null || !target.getWorld().equals(pad.getWorld()) ? target : pad;
+        } catch (LinkageError | RuntimeException older) {
+            return target;
+        }
+    }
+
+    private static boolean onMineIsle(Location at) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
+            return mining != null && mining.onMineIsle(at);
+        } catch (LinkageError | RuntimeException older) {
+            return false;
+        }
+    }
+
     /** True when {@link #viaLift} sends this player's arrow to the lift instead of {@code target}. */
     public static boolean routedViaLift(Player player, Location target) {
         Location via = viaLift(player, target);
@@ -248,7 +275,7 @@ public final class QuestHint {
         if (hint == null || hiddenFor(player)) {
             return null;
         }
-        Location target = viaLift(player, locate(player, hint.npcId()));
+        Location target = viaPad(player, viaLift(player, locate(player, hint.npcId())));
         return elsewhere(player, hint, target) ? null : target;
     }
 
@@ -515,6 +542,9 @@ public final class QuestHint {
         Location real = locate(player, hint.npcId());
         Location target = viaLift(player, real);
         boolean viaLift = target != real;
+        Location isle = viaPad(player, target);
+        boolean viaPad = isle != target;
+        target = isle;
         if (elsewhere(player, hint, target)) {
             // 2026-12-03 (Robb, the Temper hint down in the Lullveins: "hat in den Veins nichts zu suchen ... das
             // Feld oben rechts soll nicht zugemüllt werden"): a hint whose place is in another world waits there
@@ -539,6 +569,14 @@ public final class QuestHint {
             note += " §8· §7" + de.aetherion.quests.lang.LangPack.ui(player, "via_lift", "via the King's Lift");
         }
 
+        if (viaPad) {
+            note += " §8· §7" + (de.aetherion.quests.lang.LangPack.german(player)
+                    ? "erst mit dem Sprungpad zurück" : "first back over the jump pad");
+        }
+        if (target != null && onMineIsle(target) && target.getY() - player.getLocation().getY() > 25.0) {
+            note += " §8· §7" + (de.aetherion.quests.lang.LangPack.german(player) ? "oben, nimm den Lift" : "up top, take the lift");
+        }
+
         if (target == null && (placeless(hint.npcId()) || oreHere(player, hint.npcId()))) {
             // a step without a place (craft it in the Journal's Recipe Book): done wherever you stand
             BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
@@ -555,7 +593,7 @@ public final class QuestHint {
         double dz = target.getZ() - player.getLocation().getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
         if (dist <= ARRIVED) {
-            if (isRoadNpc(hint.npcId()) && !viaLift) {
+            if (isRoadNpc(hint.npcId()) && !viaLift && !viaPad) {
                 ARRIVED_AT.put(player.getUniqueId(), hint.npcId());
             }
             BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,

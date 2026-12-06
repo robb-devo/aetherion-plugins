@@ -141,7 +141,6 @@ final class MineLift implements Listener {
     private double z;
     /** Where the hoist rope comes down from: under the Headframe's own rope (config {@code rope-top}). */
     private double ropeTop;
-    private boolean fallsKill;
     private boolean on;
     private BukkitTask task;
     private int age;
@@ -229,7 +228,6 @@ final class MineLift implements Listener {
         }
         on = stops.size() >= 2;
         ropeTop = root.getDouble("rope-top", stops.isEmpty() ? 0.0 : stops.get(0).y() + 4.0);
-        fallsKill = root.getBoolean("falls-kill", false);
     }
 
     // ------------------------------------------------------------------ who may go where
@@ -246,6 +244,11 @@ final class MineLift implements Listener {
     }
 
     private boolean open(Player player, Stop stop) {
+        if (stops.indexOf(stop) <= 1) {
+            // the first stop down is open to everybody: Otto sends new miners to the lift, and until 2026-12-06 it
+            // had not one stop for them (every bell wanted to be rung on foot first)
+            return true;
+        }
         String mark = markOf(stop);
         return mark == null || isle.profiles().of(player).mark(mark) > 0;
     }
@@ -847,29 +850,16 @@ final class MineLift implements Listener {
 
     // ------------------------------------------------------------------ the fall
 
-    /** A fall on the isle hurts, but the shaft kills nobody. */
+    /**
+     * Falls on the isle are vanilla (Robb 2026-12-06: somebody dropped off the rim to the floor 300 blocks down and
+     * lived, because a deadly fall used to be cut to half a heart here). Only a lift ride itself never hurts.
+     */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFall(EntityDamageEvent event) {
-        if (event.getCause() != EntityDamageEvent.DamageCause.FALL || !(event.getEntity() instanceof Player player)
-                || !MineWorld.onIsle(isle.plugin(), player)) {
-            return;
-        }
-        if (riding(player)) {
+        if (event.getCause() == EntityDamageEvent.DamageCause.FALL && event.getEntity() instanceof Player player
+                && riding(player)) {
             event.setCancelled(true);
-            return;
         }
-        if (event.getFinalDamage() < player.getHealth() || fallsKill) {
-            return;
-        }
-        // the raw damage is cut to what leaves half a heart; armour can only make it less
-        double spare = Math.max(0.0, player.getHealth() - 1.0);
-        if (spare <= 0.0) {
-            event.setCancelled(true);
-        } else {
-            event.setDamage(spare);
-        }
-        MineText.bar(player, MineLesson.t(player, "§7That was the long way down. §8The lift is kinder.",
-                "§7Das war der lange Weg nach unten. §8Der Lift ist freundlicher."));
     }
 
     // ------------------------------------------------------------------ the cage
