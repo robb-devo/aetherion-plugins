@@ -2716,6 +2716,10 @@ servers since 2026-12-03 22:59 CET, see the live builds on top). Nothing tested 
   23:44 CET):** every special rank has one small record per player in the network's shared folder (`ranks/<uuid>.txt`
   next to `badges/`). Giving or clearing a special rank writes it, each backend seeds it once from its own file, and
   the join reads it, so the hub and mmo-t see a rank given anywhere. A wipe keeps the record.
+  **Wipe and the hub badge (2026-12-06):** the hub shows the rank pill from `badges/<uuid>.txt` (Pit, no Items), and the
+  wipe used to delete that file, so a wiped player lost the pill on the hub until the next Items backend. Now the wipe
+  (`PlayerWipeService`, `RankBadgeService.resetSharedBadge`) rewrites it as special rank pill + level 1, and `BetaWipe`
+  keeps the badge of anyone with a non-empty `ranks/<uuid>.txt`. Not seen in-game.
 - **Empty Bonegraft socket kept on a craft upgrade** (Items `ItemManager.carryBoneGrafts`, PR #264, live 2026-12-03
   23:44 CET): boosters and sockets stay on the item through every upgrade (Robb's rule).
 - **Insta Craft with Shift** (Items `RecipeBookListener`): Shift-click crafts as many as the ingredients allow
