@@ -9,9 +9,9 @@ same ten as Hub's MainlandNames, plus the two isles), a compass rose, the title,
 
     python gen_world_map.py <map_mmor.bin.gz> [pin_x pin_z]
 
-writes resourcepack/assets/aetherion/textures/item/world/world_map.png: 1024 x 1024, the sheet in the left
-820 px (the model `world_map` of gen_world_props.py shows exactly that part on a board four blocks wide and five
-high). Needs Pillow. Run it again after the world changed; the picture is checked in.
+writes resourcepack/assets/aetherion/textures/item/world/world_map.png: 1024 x 1024, all of it the sheet (the
+model `world_map` of gen_world_props.py shows it on a square board; Robb 2026-12-06: it hangs on the free 7 x 7
+wall of sea lanterns next to Vince's casino, x 5..11, y 58..64, z 77, facing the plaza). Needs Pillow. Run it again after the world changed; the picture is checked in.
 """
 import array
 import gzip
@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'resourcepack', 'assets', 'aetherion', 'textures', 'item', 'world', 'world_map.png')
 
 SIZE = 1024                    # the texture
-SHEET_W, SHEET_H = 820, 1024   # the sheet inside it (4 : 5)
+SHEET_W, SHEET_H = 1024, 1024  # the sheet: the whole texture, square (it hangs on Vince's 7 x 7 lantern wall)
 MARGIN = 46                    # parchment round the land
 
 PARCH = (226, 208, 166)
@@ -139,7 +139,7 @@ def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     head, w, h, idx, ys = read(sys.argv[1])
-    pin = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) >= 4 else (5.0, 81.0)
+    pin = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) >= 4 else (8.0, 76.0)
     pal = head['palette']
     colours = [kind(n) for n in pal]
     empty = [n == '' for n in pal]

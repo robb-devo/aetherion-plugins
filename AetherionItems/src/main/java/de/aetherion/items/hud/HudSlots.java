@@ -77,7 +77,7 @@ final class HudSlots {
      * Notes under the radar (Core {@link HudNotes}): a step done, something new. Each is a title plate (its mark and
      * the bold title in the note's colour) with a body plate under it (up to three lines, each row on its own line),
      * as wide as each other. It comes in with one pulse (bright, softer, its own colour), a strip under it runs down
-     * while it stays, and it dims before it goes. Newest first, above the cards, never past {@link #CARD_FLOOR}: the
+     * while it stays, and it dims before it goes. Newest first, under the mission and the other cards, never past {@link #CARD_FLOOR}: the
      * newest is always drawn (its body cut to the lines left, at least its title), an older one only whole; one that
      * does not fit waits in Core's line with its whole time ({@link HudNotes#room}). Returns where the cards start.
      */
@@ -297,55 +297,136 @@ final class HudSlots {
 
     // ------------------------------------------------------------------ cards
 
-    /** Draws the cards from {@code top} (px below the radar block's top) down. */
-    static void cards(HudPen pen, Player player, int state, int top) {
-        List<HudTop.Card> cards = HudTop.cards(player, MAX_CARDS);
-        int y = top;
-        for (HudTop.Card card : cards) {
-            List<HudText.Run> runs = HudText.runs(card.text());
-            BarChrome.Icon icon = card.icon();
-            if (HudText.blank(runs) && icon == null) {
-                continue;
+    /** The mission card is at least this wide, so it is the most present thing under the compass. */
+    private static final int MISSION_MIN = 118;
+
+    /**
+     * Draws the cards from {@code top} (px below the radar block's top) down and returns where the notes start.
+     * 2026-12-06 (Robb: "die aktuelle mission sollte dort immer an oberster stelle und am präsentesten sein. alles,
+     * was danach kommt, is geordnet darunter"): the task at hand (the best {@link HudTop.Tier#PROGRESS} claim: a
+     * tutorial step, the tracked quest; without one, the best hint) is the mission card, always first, with its own
+     * gilded header; every other card comes under it in Core's order.
+     */
+    static int cards(HudPen pen, Player player, int state, int top) {
+        List<HudTop.Card> cards = HudTop.cards(player, MAX_CARDS + 1);
+        HudTop.Card mission = null;
+        for (HudTop.Tier want : new HudTop.Tier[] {HudTop.Tier.PROGRESS, HudTop.Tier.HINT}) {
+            for (HudTop.Card card : cards) {
+                if (card.tier() == want && !HudText.blank(HudText.runs(card.text()))) {
+                    mission = card;
+                    break;
+                }
             }
-            List<List<HudText.Run>> lines = HudText.balanced(runs, CARD_TEXT, CARD_LINES);
-            int n = Math.max(1, Math.min(CARD_LINES, lines.size()));
-            int textW = 0;
-            for (List<HudText.Run> line : lines) {
-                textW = Math.max(textW, HudText.width(line));
-            }
-            int iconW = icon == null ? 0 : icon.size() + 3;
-            int width = 6 + iconW + textW + 5;
-            int h = HudPen.CARD_H[n - 1];
-            if (y + h > CARD_FLOOR) {
+            if (mission != null) {
                 break;
             }
-            int x0 = HudPen.RADAR_W - width;
-
-            pen.at(x0).card(n, width, PanelPalette.card(state, y, PanelPalette.WHITE));
-            pen.at(x0 + 2).accent(n, PanelPalette.card(state, y + 2, accent(card)));
-            if (icon != null) {
-                int iy = y + 3 + (7 - icon.size()) / 2;
-                pen.at(x0 + 6).tiny(icon, PanelPalette.card(state, iy, PanelPalette.WHITE));
-            }
-            int tx = x0 + 6 + iconW;
-            for (int i = 0; i < lines.size() && i < CARD_LINES; i++) {
-                pen.at(tx);
-                int row = y + 3 + HudPen.LINE * i + HudPen.TEXT_RISE;
-                for (HudText.Run run : lines.get(i)) {
-                    pen.text(run.text(), PanelPalette.card(state, row, run.tint()), run.bold());
-                }
-            }
-            if (strip(card)) {
-                int stripW = width - 4;
-                int px = (int) Math.round(Math.max(0f, Math.min(1f, card.progress())) * stripW);
-                if (px > 0) {
-                    // the 2 px strips sit one pixel under their row: the well is rows h-3, h-2
-                    pen.at(x0 + 2).fill(HudPen.Fill.XP, px,
-                            PanelPalette.card(state, y + h - 4, HudText.bar(card.color())));
-                }
-            }
-            y += h + CARD_GAP;
         }
+        int y = top;
+        int drawn = 0;
+        if (mission != null) {
+            y = mission(pen, state, y, mission);
+            drawn++;
+        }
+        for (HudTop.Card card : cards) {
+            if (card == mission) {
+                continue;
+            }
+            if (drawn >= MAX_CARDS) {
+                break;
+            }
+            int next = card(pen, state, y, card);
+            if (next < 0) {
+                break;
+            }
+            if (next > y) {
+                drawn++;
+            }
+            y = next;
+        }
+        return y;
+    }
+
+    /** The mission: a gilded header plate with the word, the task itself on a plate under it, as wide as each other. */
+    private static int mission(HudPen pen, int state, int y, HudTop.Card card) {
+        List<List<HudText.Run>> lines = HudText.balanced(HudText.runs(card.text()), CARD_TEXT, CARD_LINES);
+        int n = Math.max(1, Math.min(CARD_LINES, lines.size()));
+        int textW = 0;
+        for (List<HudText.Run> line : lines) {
+            textW = Math.max(textW, HudText.width(line));
+        }
+        BarChrome.Icon icon = card.icon() == null ? BarChrome.Icon.QUEST : card.icon();
+        int iconW = icon.size() + 3;
+        String word = "MISSION";
+        int width = Math.max(MISSION_MIN, 6 + Math.max(textW, iconW + HudPen.textWidth(word, true)) + 5);
+        int hh = HudPen.CARD_H[0];
+        int bh = HudPen.CARD_H[n - 1];
+        if (y + hh + 1 + bh > CARD_FLOOR) {
+            return y;
+        }
+        int x0 = HudPen.RADAR_W - width;
+        pen.at(x0).card(1, width, PanelPalette.card(state, y, PanelPalette.WHITE));
+        pen.at(x0 + 2).accent(1, PanelPalette.card(state, y + 2, PanelPalette.LEVEL));
+        pen.at(x0 + 6).tiny(icon, PanelPalette.card(state, y + 3 + (7 - icon.size()) / 2, PanelPalette.LEVEL));
+        pen.at(x0 + 6 + iconW);
+        pen.text(word, PanelPalette.card(state, y + 3 + HudPen.TEXT_RISE, PanelPalette.LEVEL), true);
+        int by = y + hh + 1;
+        pen.at(x0).card(n, width, PanelPalette.card(state, by, PanelPalette.WHITE));
+        pen.at(x0 + 2).accent(n, PanelPalette.card(state, by + 2, accent(card)));
+        lines(pen, lines, x0 + 6, by, state);
+        if (strip(card)) {
+            int px = (int) Math.round(Math.max(0f, Math.min(1f, card.progress())) * (width - 4));
+            if (px > 0) {
+                pen.at(x0 + 2).fill(HudPen.Fill.XP, px, PanelPalette.card(state, by + bh - 4, HudText.bar(card.color())));
+            }
+        }
+        return by + bh + CARD_GAP;
+    }
+
+    /** One plain card at {@code y}: where the next one starts, {@code y} itself for an empty one, -1 without room. */
+    private static int card(HudPen pen, int state, int y, HudTop.Card card) {
+        List<HudText.Run> runs = HudText.runs(card.text());
+        BarChrome.Icon icon = card.icon();
+        if (HudText.blank(runs) && icon == null) {
+            return y;
+        }
+        List<List<HudText.Run>> lines = HudText.balanced(runs, CARD_TEXT, CARD_LINES);
+        int n = Math.max(1, Math.min(CARD_LINES, lines.size()));
+        int textW = 0;
+        for (List<HudText.Run> line : lines) {
+            textW = Math.max(textW, HudText.width(line));
+        }
+        int iconW = icon == null ? 0 : icon.size() + 3;
+        int width = 6 + iconW + textW + 5;
+        int h = HudPen.CARD_H[n - 1];
+        if (y + h > CARD_FLOOR) {
+            return -1;
+        }
+        int x0 = HudPen.RADAR_W - width;
+
+        pen.at(x0).card(n, width, PanelPalette.card(state, y, PanelPalette.WHITE));
+        pen.at(x0 + 2).accent(n, PanelPalette.card(state, y + 2, accent(card)));
+        if (icon != null) {
+            int iy = y + 3 + (7 - icon.size()) / 2;
+            pen.at(x0 + 6).tiny(icon, PanelPalette.card(state, iy, PanelPalette.WHITE));
+        }
+        int tx = x0 + 6 + iconW;
+        for (int i = 0; i < lines.size() && i < CARD_LINES; i++) {
+            pen.at(tx);
+            int row = y + 3 + HudPen.LINE * i + HudPen.TEXT_RISE;
+            for (HudText.Run run : lines.get(i)) {
+                pen.text(run.text(), PanelPalette.card(state, row, run.tint()), run.bold());
+            }
+        }
+        if (strip(card)) {
+            int stripW = width - 4;
+            int px = (int) Math.round(Math.max(0f, Math.min(1f, card.progress())) * stripW);
+            if (px > 0) {
+                // the 2 px strips sit one pixel under their row: the well is rows h-3, h-2
+                pen.at(x0 + 2).fill(HudPen.Fill.XP, px,
+                        PanelPalette.card(state, y + h - 4, HudText.bar(card.color())));
+            }
+        }
+        return y + h + CARD_GAP;
     }
 
     /** A card's accent: the colour of the frame its bar wears at the top. */

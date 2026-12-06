@@ -730,7 +730,7 @@ public final class Director {
         }
         Cast.Member who = Cast.ALL.get(teacher);
         String name = who == null ? "§bTolly" : who.color() + who.name();
-        Spoken.line(p, Txt.keys(Txt.legacy(name + "§8: §f" + line)));
+        Spoken.line(p, Txt.keys(p, Txt.legacy(name + "§8: §f" + line)));
     }
 
     /** The step said once more, by the person who owns it, in plain words. */
@@ -809,8 +809,8 @@ public final class Director {
                     "Journal (Rechtsklick aufs Buch), dann Skills. Dort leuchten drei Talente: Klick eins an, es wandert in deinen freien Platz.");
             case DRILL_FINISHER -> Txt.t(p, "Don't hammer the button. Hit, wait until the ring around your crosshair has closed, hit again. Three times.",
                     "Nicht auf die Taste hämmern. Schlag, warte, bis sich der Ring um dein Fadenkreuz geschlossen hat, schlag wieder. Dreimal.");
-            case DRILL_PARRY -> Txt.t(p, "Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap} (swap hands).",
-                    "Stell dich nah an die Puppe. Gelb heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap} (Hand wechseln).");
+            case DRILL_PARRY -> Txt.t(p, "Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap}.",
+                    "Stell dich nah an die Puppe. Gelb heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap}.");
             case DRILL_ROLL -> Txt.t(p, "Stand close to the dummy. Red means get ready. When the mark turns green and says NOW, hold {sneak} and press {jump}.",
                     "Stell dich nah an die Puppe. Rot heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, {sneak} halten und {jump} drücken.");
             case DRILL_DASH -> Txt.t(p, "Run with {sprint} held, then tap {sneak} once. Your stamina (the gold bar top left) must not be empty.",
@@ -1870,10 +1870,10 @@ public final class Director {
                     lines.add(Txt.t(p, "That is how you hit here. Now it hits back, so stay close to it.",
                             "So schlägt man hier zu. Jetzt schlägt sie zurück, also bleib nah an ihr dran."));
                 }
-                lines.add(Txt.t(p, "Yellow over the dummy means a jab is coming: get ready. When the mark turns green and says NOW, press F.",
-                        "Gelb über der Puppe heißt: Ein Stoß kommt, mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück F."));
-                lines.add(Txt.t(p, "F is your swap-hands key. A parry turns the blow aside, and your next hit lands harder.",
-                        "F ist deine Taste zum Händetauschen. Eine Parade lenkt den Schlag ab, und dein nächster Treffer sitzt härter."));
+                lines.add(Txt.t(p, "Yellow over the dummy means a jab is coming: get ready. When the mark turns green and says NOW, press {swap}.",
+                        "Gelb über der Puppe heißt: Ein Stoß kommt, mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap}."));
+                lines.add(Txt.t(p, "It is the key that swaps your hands, the mark over the dummy shows yours. A parry turns the blow aside, and your next hit lands harder.",
+                        "Das ist die Taste zum Händetauschen, das Zeichen über der Puppe zeigt deine. Eine Parade lenkt den Schlag ab, und dein nächster Treffer sitzt härter."));
                 lines.add(Txt.t(p, "Parry two jabs.", "Pariere zwei Stöße."));
             }
             case DRILL_ROLL -> {
@@ -1883,8 +1883,8 @@ public final class Director {
                 }
                 lines.add(Txt.t(p, "The red ring on the ground shows where it lands.",
                         "Der rote Ring am Boden zeigt, wo es einschlägt."));
-                lines.add(Txt.t(p, "When the mark turns green and says NOW: hold Sneak (Shift) and press Jump (Space). You roll.",
-                        "Wird das Zeichen grün und sagt JETZT: Schleichen (Umschalt) halten und Springen (Leertaste) drücken. Du rollst."));
+                lines.add(Txt.t(p, "When the mark turns green and says NOW: hold {sneak} and press {jump}. You roll.",
+                        "Wird das Zeichen grün und sagt JETZT: {sneak} halten und {jump} drücken. Du rollst."));
                 lines.add(Txt.t(p, "Nothing hits you while you roll. Roll through two of them.",
                         "Beim Rollen trifft dich nichts. Rolle durch zwei davon."));
             }
@@ -1892,8 +1892,8 @@ public final class Director {
                 if (intro) {
                     lines.add(Txt.t(p, "Through! One more move: the dash.", "Durch! Noch eine Bewegung: der Dash."));
                 }
-                lines.add(Txt.t(p, "Sprint (Ctrl), then tap Sneak (Shift). It carries you a few steps in a blink.",
-                        "Sprinte (Strg), dann tipp Schleichen (Umschalt). Er trägt dich im Nu ein paar Schritte weit."));
+                lines.add(Txt.t(p, "{sprint}, then tap {sneak}. It carries you a few steps in a blink.",
+                        "{sprint}, dann kurz {sneak}. Er trägt dich im Nu ein paar Schritte weit."));
                 lines.add(Txt.t(p, "Parry, roll and dash all cost stamina. That is the gold bar under your health, top left.",
                         "Parieren, Rollen und Dash kosten Ausdauer. Das ist die goldene Leiste unter deinem Leben, oben links."));
                 lines.add(Txt.t(p, "It fills again by itself. Run it empty and you stand there winded for a moment.",
@@ -1903,6 +1903,7 @@ public final class Director {
             default -> {
             }
         }
+        lines.replaceAll(line -> Txt.plainKeys(p, line));
         return lines;
     }
 
@@ -2034,8 +2035,8 @@ public final class Director {
             return;
         }
         s.sparring = true;
-        react(p, Cast.HILDE, Txt.t(p, "Yellow '!' is a jab: F. Red '!!' is a slam: Sneak and Jump. Show me.",
-                "Gelbes '!' ist ein Stoß: F. Rotes '!!' ist ein Hieb: Schleichen und Springen. Zeig's mir."));
+        react(p, Cast.HILDE, Txt.plainKeys(p, Txt.t(p, "Yellow '!' is a jab: {swap}. Red '!!' is a slam: {sneak} and {jump}. Show me.",
+                "Gelbes '!' ist ein Stoß: {swap}. Rotes '!!' ist ein Hieb: {sneak} und {jump}. Zeig's mir.")));
     }
 
     /** A visitor wants Old Clanger again: he lies on the Flat until they come down. */
@@ -2259,9 +2260,9 @@ public final class Director {
         react(p, Cast.HILDE, line);
         Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "How you fight here", "So kämpfst du hier"),
                 List.of(Txt.t(p, "§fFull swings §7hit hard. Three in a row: a finisher.", "§fVolle Schläge §7treffen hart. Drei hintereinander: ein Finisher."),
-                        Txt.t(p, "§eYellow !§7: parry with §fF §7(swap hands)", "§eGelbes !§7: parieren mit §fF §7(Händetauschen)"),
-                        Txt.t(p, "§cRed !!§7: roll with §fSneak + Jump", "§cRotes !!§7: rollen mit §fSchleichen + Springen"),
-                        Txt.t(p, "§7Sprint, then Sneak: a dash. It all costs §6stamina§7.", "§7Sprinten, dann Schleichen: ein Dash. Alles kostet §6Ausdauer§7.")),
+                        Txt.plainKeys(p, Txt.t(p, "§eYellow !§7: parry with §f{swap}", "§eGelbes !§7: parieren mit §f{swap}")),
+                        Txt.plainKeys(p, Txt.t(p, "§cRed !!§7: roll with §f{sneak} §7+ §f{jump}", "§cRotes !!§7: rollen mit §f{sneak} §7+ §f{jump}")),
+                        Txt.plainKeys(p, Txt.t(p, "§7Dash: §f{sprint}§7, then §f{sneak}§7. All of it costs §6stamina§7.", "§7Dash: §f{sprint}§7, dann §f{sneak}§7. Alles kostet §6Ausdauer§7."))),
                 null, Txt.t(p, "Next: down to the Flat", "Als Nächstes: hinunter aufs Watt"), "§a");
     }
 

@@ -59,13 +59,14 @@ CREST = (4, 4, 26, 24)           # x, y, w, h
 BAR_X, BAR_W = 33, 87            # HP / stamina / XP frames
 HP_Y, HP_H = 4, 11
 ST_Y, ST_H = 16, 7
-XP_Y, XP_H = 24, 4
-INFO_Y = 32
-CD_Y0, CD_STEP, CD_H = 44, 12, 9
+XP_Y, XP_H = 24, 7               # as tall as the stamina frame: 'EXP', the numbers and a gain stand inside it
+INFO_Y = 34
+CD_Y0, CD_STEP, CD_H = 46, 12, 9       # even, like every row the Java side places (a colour carries y / 2)
 CD_X, CD_W = 4, 116
 SOCKET = 9                       # icon socket width inside HP and cooldown frames (divider at x = 9)
 SOCKETED = ('hp', 'cd', 'cd_ready', 'cd_deny')
-PLATE_H = (43, 57, 69, 81)       # by cooldown rows 0..3
+PLATE_H = (46, 59, 71, 83)       # by cooldown rows 0..3
+INFO_WELLS = ((5, 36), (43, 40), (85, 35))   # x, width of the three sunk fields under the bars (armour, coins, shards)
 RADAR = 64
 LOC_Y, LOC_H = 68, 13            # place plate under the radar (text row at 70)
 CHIP_Y, CHIP_H = 84, 11          # weather chip (text row at 86)
@@ -168,9 +169,17 @@ def pin(p):
 # ----------------------------------------------------------------------------- status frame
 
 def plate(rows):
+    """The status plate (2026-12-06, Robb: "diese kachel oben links, nochmal polishen und rausholen was geht"): the
+    body is a touch lighter at the top and darker at the foot, a second, lilac line runs inside the ink outline, the
+    top lip carries a gilded cartouche over the crest's side, the corners wear gilded studs, and the three numbers
+    under the bars sit in sunk fields of their own."""
     h = PLATE_H[rows]
     p = canvas(FRAME_W, h)
-    fill(p, 1, 1, FRAME_W - 2, h - 2, BODY, BODY_A)
+    top, foot = mix(BODY, (255, 255, 255), 0.05), mix(BODY, INK, 0.30)
+    for y in range(1, h - 1):
+        c = mix(top, foot, (y - 1) / max(1.0, h - 3.0))
+        for x in range(1, FRAME_W - 1):
+            p.at(x, y, c, BODY_A)
     # bevel: light on the top/left lip, shadow on the bottom/right one
     for x in range(2, FRAME_W - 2):
         p.at(x, 1, BEV_HI)
@@ -179,12 +188,41 @@ def plate(rows):
         p.at(1, y, BEV_HI)
         p.at(FRAME_W - 2, y, BEV_LO)
     frame_rect(p, 0, 0, FRAME_W, h)
-    # lilac corner brackets, like the menu frames
+    # the inner line, a hair inside the lip
+    for x in range(4, FRAME_W - 4):
+        p.at(x, 2, LAV_FAINT)
+        p.at(x, h - 3, mix(BODY, LILAC, 0.12))
+    for y in range(4, h - 4):
+        p.at(2, y, LAV_FAINT)
+        p.at(FRAME_W - 3, y, mix(BODY, LILAC, 0.12))
+    # lilac corner brackets, like the menu frames, with a gilded stud in each
     for cx, cy, sx, sy in ((3, 3, 1, 1), (FRAME_W - 4, 3, -1, 1), (3, h - 4, 1, -1), (FRAME_W - 4, h - 4, -1, -1)):
-        for k in range(3):
+        for k in range(4):
             p.at(cx + sx * k, cy - sy, LAV_DIM)
             p.at(cx - sx, cy + sy * k, LAV_DIM)
-        p.at(cx - sx, cy - sy, LAV)
+        p.at(cx - sx, cy - sy, GOLD[3])
+        p.at(cx, cy - sy, LAV)
+        p.at(cx - sx, cy, LAV)
+    # a gilded cartouche in the top lip, over the bars: a short line that thins out, a gem in its middle
+    mid = BAR_X + BAR_W // 2
+    for k in range(0, 26):
+        c = mix(GOLD[2], BODY, k / 26.0)
+        p.at(mid - 2 - k, 1, c)
+        p.at(mid + 2 + k, 1, c)
+    diamond(p, mid, 1, 1, GOLD[2], GOLD[4])
+    p.at(mid, 0, GOLD[1])
+    # the sunk fields of the info row
+    for x0, w in INFO_WELLS:
+        y0, y1 = INFO_Y - 1, INFO_Y + 7
+        fill(p, x0, y0, x0 + w - 1, y1, hx('#14121b'))
+        for x in range(x0, x0 + w):
+            p.at(x, y0, hx('#0b0a10'))
+            p.at(x, y1, mix(BODY, (255, 255, 255), 0.10))
+        for y in range(y0, y1 + 1):
+            p.at(x0, y, hx('#0b0a10'))
+            p.at(x0 + w - 1, y, mix(BODY, (255, 255, 255), 0.07))
+        for cx, cy in ((x0, y0), (x0 + w - 1, y0), (x0, y1), (x0 + w - 1, y1)):
+            p.at(cx, cy, mix(top, foot, 0.6), BODY_A)
     if rows:
         # divider between the vitals and the cooldown rows: a hairline with a centred stud
         y = CD_Y0 - 3
@@ -192,16 +230,17 @@ def plate(rows):
             p.at(x, y, LAV_FAINT)
         for x in (7, FRAME_W - 8):
             p.at(x, y, LAV_DIM)
-        diamond(p, FRAME_W // 2, y, 1, LAV_DIM, LAV)
+        diamond(p, FRAME_W // 2, y, 1, GOLD[1], GOLD[3])
     pin(p)
     return p.image()
 
 
 def crest():
-    """Level socket: an octagon with a gold rim, the number is drawn on top by the Java side."""
+    """Level socket: an octagon with a double gold rim, a gem on its brow and a face that is lit from above; the
+    number is drawn on top by the Java side."""
     x0, y0, w, h = CREST
     p = canvas(x0 + w, y0 + h)
-    cut = 3
+    cut = 4
 
     def inside(x, y, inset):
         lx, ly = x - x0 - inset, y - y0 - inset
@@ -210,6 +249,7 @@ def crest():
             return False
         return lx + ly >= c and (ww - 1 - lx) + ly >= c and lx + (hh - 1 - ly) >= c and (ww - 1 - lx) + (hh - 1 - ly) >= c
 
+    face_top, face_low = hx('#2a2338'), hx('#120f19')
     for y in range(y0, y0 + h):
         for x in range(x0, x0 + w):
             if not inside(x, y, 0):
@@ -220,13 +260,21 @@ def crest():
                 lit = (x - x0) + (y - y0) < (w + h) * 0.5
                 p.at(x, y, GOLD[4] if lit else GOLD[2])
             elif not inside(x, y, 3):
-                p.at(x, y, GOLD[0])
+                lit = (x - x0) + (y - y0) < (w + h) * 0.5
+                p.at(x, y, GOLD[1] if lit else GOLD[0])
+            elif not inside(x, y, 4):
+                p.at(x, y, hx('#0c0a11'))
             else:
-                p.at(x, y, hx('#17141f'))
-    # inner glow on the top edge of the face, a stud under the number
-    for x in range(x0 + 6, x0 + w - 6):
-        p.at(x, y0 + 3, hx('#221d2c'))
-    diamond(p, x0 + w // 2, y0 + h - 4, 1, GOLD[1], GOLD[3])
+                # the face: lit from above, a soft lilac bloom behind the number
+                t = (y - y0 - 4) / max(1.0, h - 9.0)
+                c = mix(face_top, face_low, min(1.0, max(0.0, t)))
+                dx, dy = (x - x0 - (w - 1) / 2.0) / (w / 2.0), (y - y0 - (h - 1) / 2.0) / (h / 2.0)
+                bloom = max(0.0, 1.0 - (dx * dx + dy * dy) * 1.6)
+                p.at(x, y, mix(c, LILAC, 0.16 * bloom))
+    # the gem on the brow and a stud at the foot
+    diamond(p, x0 + w // 2, y0 + 1, 1, GOLD[3], hx('#fff6cf'))
+    p.at(x0 + w // 2, y0, GOLD[2])
+    diamond(p, x0 + w // 2, y0 + h - 2, 1, GOLD[1], GOLD[3])
     return p.image().crop((x0, y0, x0 + w, y0 + h))
 
 
@@ -247,6 +295,10 @@ def bar_frame(kind):
         for y in range(1, h - 1):
             p.at(SOCKET, y, OUT)
     frame_rect(p, 0, 0, w, h)
+    if kind in ('hp', 'stamina', 'xp'):
+        # a hair of light on the lower lip: the bar reads as sunk into the plate
+        for x in range(1, w - 1):
+            p.at(x, h - 1, mix(OUT, (255, 255, 255), 0.10))
     if kind in ('cd_ready', 'cd_deny'):
         edge = EMERALD[3] if kind == 'cd_ready' else CRIMSON[3]
         for x in range(1, w - 1):
@@ -823,6 +875,63 @@ def banner_gem():
     return p.image()
 
 
+BURST_R = (6, 9, 12, 15)           # the level-up flare's height radius per frame, art px (drawn at twice the size)
+BURST_STRETCH = 2.6                # it is that much wider than tall, so it rings the name rather than a dot
+BURST_CENTRE = 19                  # the name's middle, px under the banner's top (NAME_Y 12 + half of 14)
+RAYS = (63, 31)                    # the rays' box
+
+
+def _ascent_for(h):
+    """Ascent that puts the middle of an h px tall glyph, drawn at twice the size, on the name's middle."""
+    return (h - BURST_CENTRE) // 2
+
+
+def burst_ring(ry):
+    """One frame of the level-up flare: a gold ellipse round the name with a soft glow inside it, thinner and
+    lighter the wider it gets. Its box is (2 rx + 3) x (2 ry + 3), centred."""
+    rx = ry * BURST_STRETCH
+    w, h = int(2 * round(rx) + 3), 2 * ry + 3
+    cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
+    p = canvas(w, h)
+    width = 0.95 if ry < 10 else 0.75
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot((x - cx) / rx, (y - cy) / ry)
+            edge = abs(d - 1.0) * ry
+            if edge <= width:
+                f = 1.0 - edge / (width + 0.45)
+                p.at(x, y, FILI[3] if f > 0.6 else FILI[2], int(round(255 * min(1.0, f * 1.5))))
+            elif d < 1.0:
+                a = int(round(80 * d ** 4))
+                if a >= 14:
+                    p.at(x, y, FILI[3], a)
+    return p.image()
+
+
+def burst_rays():
+    """Rays round the level-up name: sixteen thin gold spokes on an ellipse, long and short in turn, fading
+    outwards, with a clear middle so the name stays readable."""
+    w, h = RAYS
+    p = canvas(w, h)
+    cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
+    for k in range(16):
+        ang = math.pi * 2 * k / 16 + math.pi / 16
+        long = k % 2 == 0
+        r0, r1 = 0.62, (1.0 if long else 0.82)
+        steps = 60
+        for i in range(steps + 1):
+            t = i / steps
+            r = r0 + (r1 - r0) * t
+            x = cx + math.cos(ang) * r * (w / 2.0 - 1)
+            y = cy + math.sin(ang) * r * (h / 2.0 - 1)
+            xi, yi = int(round(x)), int(round(y))
+            if 0 <= xi < w and 0 <= yi < h:
+                a = int(round(230 * (1.0 - t) ** 0.8 * (1.0 if long else 0.7)))
+                if a > 30:
+                    p.at(xi, yi, FILI[3] if t < 0.4 else FILI[2], a)
+    return p.image()
+
+
 def screen_art():
     """(name, image, ascent) in code point order from CP_SCREEN."""
     corner, pendant, shade, line = frame_corner(), frame_pendant(), letterbox_shade(), banner_line()
@@ -843,7 +952,14 @@ def screen_art():
         ('banner_line_top', line, -BANNER_LINE_Y[0]),
         ('banner_line_bottom', line, -BANNER_LINE_Y[1]),
         ('banner_gem', banner_gem(), 0),
-    ]
+    ] + [('burst_%d' % i, burst_ring(r), _ascent_for(2 * r + 3)) for i, r in enumerate(BURST_R)] + [
+        ('burst_rays', burst_rays(), _ascent_for(RAYS[1])),
+        # the caption's own pieces (2026-12-06, above vanilla's held-item name): the same line, gem and cloud,
+        # lifted by their ascent so they sit on the caption's 6 px grid
+        ('caption_line_top', line, 3),
+        ('caption_line_low', line, 0),
+        ('caption_gem', banner_gem(), 2),
+        ('caption_shade', banner_shade(), 8)]
 
 
 # ----------------------------------------------------------------------------- shader
@@ -893,7 +1009,9 @@ def shader(pal):
 //               from the top, up from the bottom): the film frame's corners
 //   mode 4, 5   the top / bottom edge: a 64 px strip drawn round x = 0, stretched between the corners
 //   mode 6, 7   the left / right edge: a 64 px tall strip, stretched between the corners
-//   mode 8, 9   the middle of the top / bottom edge (y as for the corners): the frame's pendants
+//   mode 8, 9   the middle of the top / bottom edge (y as for the corners): the frame's pendants. Mode 9 with
+//               p >= 4 is the caption and the bottom line: SCREEN_INSET + 6 * p GUI px (not art px) over the
+//               bottom, so they keep clear of vanilla's held-item name (59..50 GUI px up) at every GUI scale
 //   mode 10     the place banner, BANNER_TOP GUI px under the top of the screen, 4 * p px down
 //   mode 11     the same at twice the size (the place's name)
 //   mode 12     a strip of the banner drawn round x = 0, stretched to (p + 1) / 16 of the banner's width
@@ -903,7 +1021,7 @@ def shader(pal):
 // Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
 // scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y 1.5..100
-// are looked at: the title's glyphs reach from y 3 (vanilla text) to y 91 (the tallest frame plate). Everything
+// are looked at: the title's glyphs reach from y 3 (vanilla text) to y 93 (the tallest frame plate). Everything
 // else is vanilla.
 
 in vec3 Position;
@@ -1006,6 +1124,9 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
         }} else if (mode < 10) {{
             art.x = midX + local.x;
             art.y = mode == 8 ? SCREEN_INSET + 4.0 * p + local.y : artH - SCREEN_INSET - 4.0 * p + local.y;
+            if (mode == 9 && p > 3.5) {{
+                art.y = artH - (SCREEN_INSET + 6.0 * p) / k + local.y;
+            }}
         }} else if (mode < 13 || mode == 15) {{
             bool strip = mode == 12 || mode == 15;
             float size = mode == 11 ? 2.0 : 1.0;

@@ -39,6 +39,7 @@ public final class Isle {
     private final MorningBell bell;
     private final HiddenChests secrets;
     private final Graveyard graveyard;
+    private final Birds birds;
     private Notes notes;
     private BukkitTask slow;
     private BukkitTask fast;
@@ -63,6 +64,7 @@ public final class Isle {
         this.bell = new MorningBell(plugin, this);
         this.secrets = new HiddenChests(plugin, this);
         this.graveyard = new Graveyard(plugin, this);
+        this.birds = new Birds(plugin, this);
     }
 
     /** Null when the world has no {@code isle.json} (the island was not built by tools/isle). */
@@ -183,6 +185,7 @@ public final class Isle {
             cart.tick();
             bell.tick();
             graveyard.tick(Bukkit.getCurrentTick());
+            birds.tick();
         }, 20L, 1L);
         plugin.getLogger().info("Morningbell is open: " + marks.keys().size() + " named spots, world '" + world.getName() + "'.");
     }
@@ -213,6 +216,7 @@ public final class Isle {
         }
         ambient.clear();
         wildlife.clear();
+        birds.clear();
         graveyard.close();
         props.clear();
         cart.clear();

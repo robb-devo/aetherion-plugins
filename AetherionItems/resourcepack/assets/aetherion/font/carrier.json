@@ -25,7 +25,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_0.png",
    "ascent": 0,
-   "height": 43,
+   "height": 46,
    "chars": [
     "\ue700"
    ]
@@ -34,7 +34,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_1.png",
    "ascent": 0,
-   "height": 57,
+   "height": 59,
    "chars": [
     "\ue701"
    ]
@@ -43,7 +43,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_2.png",
    "ascent": 0,
-   "height": 69,
+   "height": 71,
    "chars": [
     "\ue702"
    ]
@@ -52,7 +52,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_3.png",
    "ascent": 0,
-   "height": 81,
+   "height": 83,
    "chars": [
     "\ue703"
    ]
@@ -88,7 +88,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/frame_xp.png",
    "ascent": 0,
-   "height": 4,
+   "height": 7,
    "chars": [
     "\ue707"
    ]
@@ -1378,6 +1378,87 @@
    "height": 7,
    "chars": [
     "\ue9df"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_0.png",
+   "ascent": -2,
+   "height": 15,
+   "chars": [
+    "\ue9e0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_1.png",
+   "ascent": 1,
+   "height": 21,
+   "chars": [
+    "\ue9e1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_2.png",
+   "ascent": 4,
+   "height": 27,
+   "chars": [
+    "\ue9e2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_3.png",
+   "ascent": 7,
+   "height": 33,
+   "chars": [
+    "\ue9e3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_rays.png",
+   "ascent": 6,
+   "height": 31,
+   "chars": [
+    "\ue9e4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_line_top.png",
+   "ascent": 3,
+   "height": 3,
+   "chars": [
+    "\ue9e5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_line_low.png",
+   "ascent": 0,
+   "height": 3,
+   "chars": [
+    "\ue9e6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_gem.png",
+   "ascent": 2,
+   "height": 7,
+   "chars": [
+    "\ue9e7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_shade.png",
+   "ascent": 8,
+   "height": 48,
+   "chars": [
+    "\ue9e8"
    ]
   },
   {

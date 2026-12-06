@@ -81,6 +81,9 @@ public final class HudNotes {
         final Deque<Note> up = new ArrayDeque<>();
         final Deque<Waiting> waiting = new ArrayDeque<>();
         final Set<Note> heard = Collections.newSetFromMap(new IdentityHashMap<>());
+        /** Running counts ({@link #tally}): the note a key has up, and the one it has waiting. */
+        final Map<String, Note> tallies = new java.util.HashMap<>();
+        final Map<String, Waiting> waitingTallies = new java.util.HashMap<>();
         int room = MAX;
     }
 
@@ -105,6 +108,62 @@ public final class HudNotes {
     public static boolean whisper(Player player, BarChrome.Icon icon, Component title, TextColor accent,
                                   List<Component> rows, int ticks) {
         return show(player, icon, title, accent, rows, ticks, true);
+    }
+
+    /**
+     * A running count as one quiet note (2026-12-06, Robb: a pet's EXP belongs top right as a short pop-up, on every
+     * server): the first call under a {@code key} puts the note up, every later call while it is up or waiting
+     * rewrites it in place (no second note, no new glide in) and lets it stay {@code ticks} longer. False when the
+     * HUD cannot draw it for this player.
+     */
+    public static boolean tally(Player player, String key, BarChrome.Icon icon, Component title, TextColor accent,
+                                List<Component> rows, int ticks) {
+        if (player == null || key == null || title == null || !HudCanvas.draws(player)) {
+            return false;
+        }
+        List<Component> body = rows == null ? List.of() : List.copyOf(rows);
+        int stay = Math.max(20, ticks);
+        long now = Bukkit.getCurrentTick();
+        Line line = NOTES.computeIfAbsent(player.getUniqueId(), id -> new Line());
+        synchronized (line) {
+            settle(line, now);
+            Note up = line.tallies.get(key);
+            if (up != null && line.up.contains(up)) {
+                Note next = new Note(icon, title, accent, body, up.born(), now + stay);
+                Deque<Note> order = new ArrayDeque<>();
+                for (Note note : line.up) {
+                    order.addLast(note == up ? next : note);
+                }
+                line.up.clear();
+                line.up.addAll(order);
+                line.heard.remove(up);
+                line.heard.add(next);
+                line.tallies.put(key, next);
+                HudCanvas.repaint(player);
+                return true;
+            }
+            line.tallies.remove(key);
+            Waiting waiting = line.waitingTallies.get(key);
+            Waiting fresh = new Waiting(icon, title, accent, body, stay, true);
+            if (waiting != null && line.waiting.contains(waiting)) {
+                Deque<Waiting> order = new ArrayDeque<>();
+                for (Waiting w : line.waiting) {
+                    order.addLast(w == waiting ? fresh : w);
+                }
+                line.waiting.clear();
+                line.waiting.addAll(order);
+                line.waitingTallies.put(key, fresh);
+                return true;
+            }
+            if (line.waiting.size() >= WAITING) {
+                return true;
+            }
+            line.waiting.addLast(fresh);
+            line.waitingTallies.put(key, fresh);
+            settle(line, now);
+        }
+        HudCanvas.repaint(player);
+        return true;
     }
 
     private static boolean show(Player player, BarChrome.Icon icon, Component title, TextColor accent,
@@ -211,6 +270,7 @@ public final class HudNotes {
     private static void settle(Line line, long now) {
         line.up.removeIf(n -> n.until() <= now);
         line.heard.removeIf(n -> n.until() <= now);
+        line.tallies.values().removeIf(n -> n.until() <= now);
         while (line.up.size() < line.room && !line.waiting.isEmpty()) {
             Waiting next = line.waiting.removeFirst();
             Note note = next.start(now);
@@ -218,6 +278,13 @@ public final class HudNotes {
                 line.heard.add(note);
             }
             line.up.addFirst(note);
+            for (Map.Entry<String, Waiting> tally : line.waitingTallies.entrySet()) {
+                if (tally.getValue() == next) {
+                    line.waitingTallies.remove(tally.getKey());
+                    line.tallies.put(tally.getKey(), note);
+                    break;
+                }
+            }
         }
     }
 }

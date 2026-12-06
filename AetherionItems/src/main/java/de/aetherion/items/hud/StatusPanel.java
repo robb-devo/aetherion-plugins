@@ -36,9 +36,9 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
     private static final int HP_Y = 4;
     private static final int ST_Y = 16;
     private static final int XP_Y = 24;
-    private static final int INFO_Y = 32;
+    private static final int INFO_Y = 34;
     private static final int CD_X = 4;
-    private static final int CD_Y = 44;
+    private static final int CD_Y = 46;
     private static final int CD_STEP = 12;
     private static final int MAX_CDS = 3;
     /** Fill widths: HP and cooldowns leave room for their icon socket. */
@@ -96,12 +96,13 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
             below = place(pen, player, state);
         }
         // Core's HUD manager: bars that are not on top as cards under the radar, the timing moment under the crosshair
-        // short notes (a step done, something new) first, newest on top, then the cards
-        int cardsTop = HudSlots.notes(pen, player, state, below + 3, tick);
-        HudSlots.cards(pen, player, state, cardsTop);
+        // top right is ordered (Robb 2026-12-06): the mission first and biggest, then the other cards, then the
+        // short notes (a step done, something new, a pet's EXP), newest on top
+        int notesTop = HudSlots.cards(pen, player, state, below + 3);
+        HudSlots.notes(pen, player, state, notesTop, tick);
         HudSlots.swing(pen, player);
         HudSlots.focus(pen, player);
-        boolean moving = HudSlots.moving;
+        boolean moving = HudSlots.moving || expMoving;
         if (HudStage.filmAge(player) >= 0) {
             // the player has their body back: a film that never said it closed is over all the same
             HudStage.filmCloses(player);
@@ -110,7 +111,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         watchPlace(player, tick);
         HudStage.Banner banner = HudStage.banner(player);
         if (banner != null && ScreenArt.banner(pen, banner.title(), banner.subtitle(),
-                (int) (tick - banner.since()))) {
+                (int) (tick - banner.since()), banner.burst())) {
             moving = true;
         }
         int gone = HudStage.filmGone(player);
@@ -173,7 +174,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         // the boat and "Morningbell" over the flight in never showed as a card at all)
         HudStage.Banner banner = HudStage.banner(player);
         if (banner != null && ScreenArt.banner(pen, banner.title(), banner.subtitle(),
-                org.bukkit.Bukkit.getCurrentTick() - banner.since())) {
+                org.bukkit.Bukkit.getCurrentTick() - banner.since(), banner.burst())) {
             moving = true;
         }
         carrier.show(player, pen.build());
@@ -228,6 +229,8 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
     public void forget(UUID playerId) {
         carrier.forget(playerId);
         places.remove(playerId);
+        RUNS.remove(playerId);
+        GAINS.remove(playerId);
         HudStage.forget(playerId);
         PlaceChip.forget(playerId);
         if (radar != null) {
@@ -241,20 +244,30 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         return plugin.getConfig().getBoolean("hud.lane-drawn", true);
     }
 
-    /* ------------------------------------------------------------------ EXP gains */
+    /* ------------------------------------------------------------------ EXP bar */
 
     private record Gain(long amount, long until) {
     }
 
+    /** What the EXP bar shows of one player: the fill as it is drawn (it runs after the true one), and when. */
+    private static final class ExpRun {
+        int level = -1;
+        double shown;
+        long tick;
+        /** Ticks the bar still glows after a level was reached. */
+        long glowUntil;
+    }
+
     private static final java.util.Map<UUID, Gain> GAINS = new java.util.concurrent.ConcurrentHashMap<>();
-    /** How long "+20 EXP" stands beside the bar; gains inside that time are added up. */
+    private static final java.util.Map<UUID, ExpRun> RUNS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** How long "+20" stands in the bar; gains inside that time are added up. */
     private static final int GAIN_TICKS = 60;
-    private static final int TAG_X = HudPen.PLATE_W + 4;
+    /** True after a paint in which the EXP bar was still filling: the caller asks for the next tick's paint. */
+    private boolean expMoving;
 
     /**
      * EXP the player just earned (a quest, a step, a skill level, a first craft): it is told in one fixed place,
-     * right of the EXP bar top left (Robb 2026-12-06: the gain popped up "weit über der XP Bar", and nobody knew
-     * that bar was the EXP). Several gains in a moment are one number.
+     * inside the EXP bar top left. Several gains in a moment are one number.
      */
     public static void gained(Player player, long amount) {
         if (player == null || amount <= 0L) {
@@ -265,22 +278,79 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
                 (old, add) -> new Gain(old.until() > now ? old.amount() + add.amount() : add.amount(), add.until()));
     }
 
-    /** The "EXP" tag right of the bar, or the gain while one is fresh. */
-    private static void expTag(HudPen pen, Player player) {
-        Gain gain = GAINS.get(player.getUniqueId());
+    /**
+     * The EXP bar (2026-12-06, Robb: "die exp anzeige, nich außerhalb der anzeige oben links platzieren ... clean mit
+     * rein", "das wenn man exp bekommt, die leiste sich smooth füllt"): as tall as the stamina bar, the word EXP at
+     * its left end and the numbers at its right end inside it; a gain stands there in place of the numbers for three
+     * seconds. The fill does not jump: what was just earned lights up bright at once and the bar's own colour runs
+     * after it; at a new level it runs to the end, glows, and starts again from the left.
+     */
+    private void expBar(HudPen pen, Player player, int level, double fraction) {
         long now = org.bukkit.Bukkit.getCurrentTick();
+        ExpRun run = RUNS.computeIfAbsent(player.getUniqueId(), id -> new ExpRun());
+        if (run.level < 0 || level < run.level || now - run.tick > 200L) {
+            // first paint, a wipe, or the HUD was away: no run from an old picture
+            run.level = level;
+            run.shown = fraction;
+        }
+        long dt = Math.max(1L, Math.min(4L, now - run.tick));
+        run.tick = now;
+        double target = level > run.level ? 1.0 : fraction;
+        if (run.shown < target) {
+            // a quarter of what is left each tick, never slower than a pixel in two ticks
+            for (long i = 0; i < dt; i++) {
+                run.shown = Math.min(target, run.shown + Math.max(0.5 / BAR_WELL, (target - run.shown) * 0.22));
+            }
+        } else if (run.shown > target) {
+            run.shown = target;
+        }
+        if (level > run.level && run.shown >= 0.999) {
+            run.level = level;
+            run.shown = 0.0;
+            run.glowUntil = now + 14L;
+            target = fraction;
+        }
+        boolean glow = run.glowUntil > now;
+        expMoving = glow || Math.abs(target - run.shown) * BAR_WELL >= 0.5 || level > run.level;
+
+        pen.at(BAR_X).frame(HudPen.Frame.XP, at(XP_Y, PanelPalette.WHITE));
+        int shownPx = (int) Math.floor(run.shown * BAR_WELL);
+        int targetPx = level > run.level ? BAR_WELL : (int) Math.floor(target * BAR_WELL);
+        if (glow) {
+            // the level just reached: the whole well bright for a moment, dimming
+            pen.at(BAR_X + 1).fill(HudPen.Fill.STAMINA, BAR_WELL,
+                    at(XP_Y, run.glowUntil - now > 7L ? PanelPalette.WHITE : PanelPalette.LEVEL));
+        } else {
+            if (targetPx > shownPx) {
+                pen.at(BAR_X + 1).fill(HudPen.Fill.STAMINA, targetPx, at(XP_Y, PanelPalette.WHITE));
+            }
+            if (shownPx > 0) {
+                pen.at(BAR_X + 1).fill(HudPen.Fill.STAMINA, shownPx, at(XP_Y, PanelPalette.XP_FILL));
+            }
+        }
+        pen.at(BAR_X + 3).small("EXP", 0, at(XP_Y, PanelPalette.LABEL));
+
+        Gain gain = GAINS.get(player.getUniqueId());
         if (gain != null && gain.until() <= now) {
             GAINS.remove(player.getUniqueId(), gain);
             gain = null;
         }
-        if (gain == null) {
-            pen.at(TAG_X).small("EXP", 0, at(XP_Y - 2, PanelPalette.DIM));
-            return;
+        String right;
+        int tint;
+        if (gain != null) {
+            right = "+" + compact(gain.amount());
+            // fresh: white for a moment, then gold
+            tint = gain.until() - now > GAIN_TICKS - 8 ? PanelPalette.WHITE : PanelPalette.LEVEL;
+        } else {
+            long need = AetherionLevel.xpToNext(level);
+            long xp = plugin.getSkills() == null ? 0L : AetherionLevel.intoLevel(plugin.getSkills().accountXp(player));
+            right = need <= 0L ? "MAX" : compact(xp) + "/" + compact(need);
+            tint = PanelPalette.LABEL;
         }
-        // fresh: white for a moment, then the bar's own colour
-        boolean fresh = gain.until() - now > GAIN_TICKS - 8;
-        pen.at(TAG_X).small("+" + compact(gain.amount()) + " EXP", 0,
-                at(XP_Y - 2, fresh ? PanelPalette.WHITE : PanelPalette.XP_FILL));
+        int width = HudGlyphs.width(right);
+        if (width <= BAR_WELL - 22) {
+            pen.at(BAR_X + BAR_WELL - 1 - width).small(right, 0, at(XP_Y, tint));
+        }
     }
 
     /* ------------------------------------------------------------------ rows */
@@ -303,12 +373,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
             int small = HudPen.smallWidth(text);
             pen.at(CREST_X + (HudPen.CREST_W - small) / 2 + 1).small(text, 0, at(14, PanelPalette.LEVEL));
         }
-        pen.at(BAR_X).frame(HudPen.Frame.XP, at(XP_Y, PanelPalette.WHITE));
-        int px = (int) Math.floor(fraction * BAR_WELL);
-        if (px > 0) {
-            pen.at(BAR_X + 1).fill(HudPen.Fill.XP, px, at(XP_Y, PanelPalette.XP_FILL));
-        }
-        expTag(pen, player);
+        expBar(pen, player, level, fraction);
     }
 
     private static void health(HudPen pen, PlayerHud.Snapshot hud) {
@@ -389,12 +454,13 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
     private void info(HudPen pen, Player player, double defense) {
         long coins = plugin.getCoins() == null ? 0L : plugin.getCoins().get(player);
         long shards = plugin.getShards() == null ? 0L : plugin.getShards().get(player);
-        pen.at(5).icon(HudPen.Icon.SHIELD, 0, at(INFO_Y, PanelPalette.WHITE));
-        pen.at(13).small(HudGlyphs.fit(PlayerHud.number(Math.max(0.0, defense)), 28), 0, at(INFO_Y, PanelPalette.DEF));
-        pen.at(44).icon(HudPen.Icon.COIN, 0, at(INFO_Y, PanelPalette.WHITE));
-        pen.at(52).small(compact(coins), 0, at(INFO_Y, PanelPalette.COIN));
-        pen.at(86).icon(HudPen.Icon.SHARD, 0, at(INFO_Y, PanelPalette.WHITE));
-        pen.at(94).small(compact(shards), 0, at(INFO_Y, PanelPalette.SHARD));
+        // each number in its own sunk field of the plate (gen_carrier.py INFO_WELLS)
+        pen.at(7).icon(HudPen.Icon.SHIELD, 0, at(INFO_Y, PanelPalette.WHITE));
+        pen.at(15).small(HudGlyphs.fit(PlayerHud.number(Math.max(0.0, defense)), 24), 0, at(INFO_Y, PanelPalette.DEF));
+        pen.at(45).icon(HudPen.Icon.COIN, 0, at(INFO_Y, PanelPalette.WHITE));
+        pen.at(53).small(compact(coins), 0, at(INFO_Y, PanelPalette.COIN));
+        pen.at(87).icon(HudPen.Icon.SHARD, 0, at(INFO_Y, PanelPalette.WHITE));
+        pen.at(95).small(compact(shards), 0, at(INFO_Y, PanelPalette.SHARD));
     }
 
     private static void cooldown(HudPen pen, int y, AbilityCooldownHud.Row cd) {

@@ -137,10 +137,8 @@ public class QuestFeedback implements Listener {
                 objectiveComplete ? 1.6f : 1.25f
         );
 
-        ActionBarLane.show(player, Component.text(
-                progressText,
-                objectiveComplete ? NamedTextColor.GREEN : NamedTextColor.YELLOW
-        ));
+        // No line at the bottom for a counted step (Robb 2026-12-06: "das brauchs doch nich, wenn wir oben rechts
+        // aktuelle quest mitsamt progress zeigen"): the mission card under the compass carries the count.
 
         if (objectiveComplete) {
 

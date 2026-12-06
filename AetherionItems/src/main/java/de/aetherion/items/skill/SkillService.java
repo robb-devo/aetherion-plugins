@@ -1461,7 +1461,11 @@ public final class SkillService implements StatProvider, Listener {
         boolean moment = false;
         try {
             if (de.aetherion.core.api.HudCanvas.draws(player)) {
-                de.aetherion.core.api.HudStage.banner(player, "Level " + current, t(player, "Level up", "Level-Up"));
+                try {
+                    de.aetherion.core.api.HudStage.burst(player, "Level " + current, t(player, "Level up", "Level-Up"));
+                } catch (LinkageError older) {
+                    de.aetherion.core.api.HudStage.banner(player, "Level " + current, t(player, "Level up", "Level-Up"));
+                }
                 moment = true;
             }
             org.bukkit.Location feet = player.getLocation().add(0, 0.1, 0);

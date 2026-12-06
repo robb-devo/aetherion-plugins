@@ -7529,6 +7529,18 @@
     [
       8463,
       "aetherion:item/world/world_map"
+    ],
+    [
+      8464,
+      "aetherion:item/world/bird_sit"
+    ],
+    [
+      8465,
+      "aetherion:item/world/bird_fly_up"
+    ],
+    [
+      8466,
+      "aetherion:item/world/bird_fly_down"
     ]
   ],
   "white_stained_glass_pane": [
