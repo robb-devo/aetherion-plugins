@@ -64,3 +64,11 @@ run commands (git, builds, ssh to the server) and open pull requests. The page `
 deploy, restart, delete or force-push (`RISKY` in `agent.js`) need his tap on Erlauben; everything else runs. A spend limit per run
 (`maxBudgetUsd`, $2 to $50) stops it. The platform binary (`@anthropic-ai/claude-agent-sdk-win32-x64`, about 380 MB unpacked) is unpacked from
 the asar and started from there; on other systems the page stays off.
+
+## Sync und Handy-Steuerung (Agent)
+
+Chats der Seiten "KI-Aufgaben" und "Agent" sind auf PC und Handy gleich. Dafür gibt es einen eigenen Sync-Login:
+auf dem Server liegt eine Zeile `Name:Passwort` in `/opt/aetherion-helm/data/sync-login.txt` (nie im Repo). Jedes Gerät
+meldet sich einmal auf der Seite an. Die Chats liegen als JSON im Datenordner des Servers (`sync-ai.json`, `sync-agent.json`).
+Die Windows-Bridge gibt den Login an den Hauptprozess weiter (verschlüsselt mit safeStorage); der fragt den Server nach
+Befehlen vom Handy (start, answer, stop) und schickt die Ereignisse des Agents zurück. Der Agent läuft immer nur auf dem PC.

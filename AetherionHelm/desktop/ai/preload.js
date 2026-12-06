@@ -13,6 +13,7 @@ if (location.protocol === "https:") {
       start: (req) => ipcRenderer.invoke("agent:start", req),
       answer: (id, allow) => ipcRenderer.send("agent:answer", id, allow),
       stop: () => ipcRenderer.send("agent:stop"),
+      sync: (c) => ipcRenderer.send("agent:sync", c),
       onEvent: (fn) => {
         const h = (_e, ev) => fn(ev);
         ipcRenderer.on("agent:event", h);
