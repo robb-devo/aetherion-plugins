@@ -1,4 +1,4 @@
-import { KeyRound, Paperclip, Send, Square, Sparkles } from "lucide-react";
+import { KeyRound, Paperclip, Plus, Send, Square, Sparkles, Trash2 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { addSpent, friendlyError, getBackend, MODELS, spent, TASKS, type AiTask, type Turn } from "../lib/ai";
 import { Banner, Button, Card, Empty, PageHead } from "../components/ui";
@@ -27,6 +27,36 @@ function Md({ text }: { text: string }) {
 }
 
 const money = (v: number) => "$" + v.toFixed(v < 1 ? 3 : 2);
+
+interface Chat {
+  id: string;
+  title: string;
+  updated: number;
+  taskId: string;
+  model: string;
+  turns: Turn[];
+}
+const STORE = "lullvane-ai-chats";
+const ACTIVE = "lullvane-ai-active";
+const newChat = (taskId = TASKS[0].id, model = "claude-opus-5-5"): Chat => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: "Neuer Chat", updated: Date.now(), taskId, model, turns: [] });
+function loadChats(): Chat[] {
+  try {
+    const a = JSON.parse(localStorage.getItem(STORE) || "[]");
+    if (Array.isArray(a) && a.length) return a;
+  } catch {
+    /* start fresh */
+  }
+  return [newChat()];
+}
+function saveChats(chats: Chat[]) {
+  // Attached files are sent once and not kept; long texts are cut so storage stays small.
+  const slim = chats.slice(0, 60).map((c) => ({ ...c, turns: c.turns.map((t) => (t.text.length > 20000 ? { ...t, text: t.text.slice(0, 20000) } : t)) }));
+  try {
+    localStorage.setItem(STORE, JSON.stringify(slim));
+  } catch {
+    /* storage full: keep working without saving */
+  }
+}
 
 function KeyForm({ onSaved, backend }: { onSaved: () => void; backend: NonNullable<ReturnType<typeof getBackend>> }) {
   const [key, setKey] = useState("");
@@ -67,9 +97,19 @@ function KeyForm({ onSaved, backend }: { onSaved: () => void; backend: NonNullab
 export function AI() {
   const backend = useRef(getBackend()).current;
   const [hint, setHint] = useState<string | null | undefined>(undefined); // undefined = loading
-  const [task, setTask] = useState<AiTask>(TASKS[0]);
-  const [model, setModel] = useState("claude-opus-5-5");
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [chats, setChats] = useState<Chat[]>(loadChats);
+  const [activeId, setActiveId] = useState(() => {
+    const id = localStorage.getItem(ACTIVE);
+    return chats.some((c) => c.id === id) ? (id as string) : chats[0].id;
+  });
+  const chat = chats.find((c) => c.id === activeId) || chats[0];
+  const task: AiTask = TASKS.find((t) => t.id === chat.taskId) || TASKS[0];
+  const model = chat.model;
+  const turns = chat.turns;
+  const patch = (id: string, f: (c: Chat) => Chat) => setChats((all) => all.map((c) => (c.id === id ? f(c) : c)));
+  const setModel = (m: string) => patch(chat.id, (c) => ({ ...c, model: m }));
+  const setTurns = (t: Turn[], id = chat.id) =>
+    patch(id, (c) => ({ ...c, turns: t, updated: Date.now(), title: c.title === "Neuer Chat" && t[0] ? t[0].text.slice(0, 40) : c.title }));
   const [live, setLive] = useState("");
   const [note, setNote] = useState<{ err?: boolean; text: string } | null>(null);
   const [input, setInput] = useState("");
@@ -81,6 +121,8 @@ export function AI() {
 
   const refresh = () => backend?.hint().then(setHint, () => setHint(null));
   useEffect(() => void refresh(), []);
+  useEffect(() => saveChats(chats), [chats]);
+  useEffect(() => localStorage.setItem(ACTIVE, chat.id), [chat.id]);
   useEffect(() => {
     out.current?.scrollTo({ top: out.current.scrollHeight });
   }, [turns, live]);
@@ -94,13 +136,34 @@ export function AI() {
     );
   }
 
-  const pick = (t: AiTask) => {
-    if (busy) return;
-    setTask(t);
-    setTurns([]);
+  const reset = () => {
     setLive("");
     setNote(null);
     setFile(null);
+    setInput("");
+  };
+  const pick = (t: AiTask) => {
+    if (busy) return;
+    reset();
+    if (!chat.turns.length) return patch(chat.id, (c) => ({ ...c, taskId: t.id }));
+    const c = newChat(t.id, chat.model);
+    setChats((all) => [c, ...all]);
+    setActiveId(c.id);
+  };
+  const addChat = () => {
+    if (busy) return;
+    reset();
+    const c = newChat(chat.taskId, chat.model);
+    setChats((all) => [c, ...all]);
+    setActiveId(c.id);
+  };
+  const removeChat = () => {
+    if (busy) return;
+    reset();
+    const rest = chats.filter((c) => c.id !== chat.id);
+    const next = rest.length ? rest : [newChat(chat.taskId, chat.model)];
+    setChats(next);
+    setActiveId(next[0].id);
   };
 
   const send = async () => {
@@ -110,8 +173,9 @@ export function AI() {
       text = text || "Prüfe diese Datei.";
     } else if (!text) return;
     if (busy) return;
+    const cid = chat.id;
     const next: Turn[] = [...turns, { role: "user", text }];
-    setTurns(next);
+    setTurns(next, cid);
     setInput("");
     setLive("");
     setNote(null);
@@ -121,13 +185,13 @@ export function AI() {
     let acc = "";
     try {
       const r = await backend.run({ model, system: task.system, turns: next, attachment: file, signal: ac.signal, onText: (t) => setLive((acc += t)) });
-      setTurns([...next, { role: "assistant", text: r.text || acc }]);
+      setTurns([...next, { role: "assistant", text: r.text || acc }], cid);
       setLive("");
       addSpent(r.costUsd);
       setTotal(spent());
       setNote({ text: `Diese Anfrage: ca. ${money(r.costUsd)}${r.truncated ? ". Die Antwort wurde am Limit abgeschnitten." : ""}`, err: r.truncated });
     } catch (e) {
-      setTurns(next.slice(0, -1)); // let the user fix and resend
+      setTurns(next.slice(0, -1), cid); // let the user fix and resend
       setInput(text);
       setLive("");
       setNote({ err: true, text: ac.signal.aborted ? "Abgebrochen." : friendlyError(e) });
@@ -169,6 +233,21 @@ export function AI() {
         <KeyForm backend={backend} onSaved={refresh} />
       ) : (
         <div className="ai">
+          <div className="ai-row">
+            <select className="select" style={{ flex: 1, minWidth: 0 }} value={chat.id} onChange={(e) => (reset(), setActiveId(e.target.value))} disabled={busy} aria-label="Chat">
+              {[...chats]
+                .sort((a, b) => b.updated - a.updated)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title} · {new Date(c.updated).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}
+                  </option>
+                ))}
+            </select>
+            <Button icon={<Plus />} onClick={addChat} disabled={busy}>
+              Neuer Chat
+            </Button>
+            <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" />
+          </div>
           <div className="ck-chips">
             {TASKS.map((t) => (
               <button key={t.id} type="button" className="ck-chip" aria-pressed={t.id === task.id} onClick={() => pick(t)}>
