@@ -49,6 +49,7 @@ public final class AetherionCore extends JavaPlugin {
     private NetworkWipeWatch networkWipeWatch;
     private MainWorldLink link;
     private de.aetherion.core.tab.TabFrame tabFrame;
+    private de.aetherion.core.world.AmbientBirds ambientBirds;
     private TransferSnapshotStore snapshots;
     private ExileLink exile;
     private ExileHost exileHost;
@@ -120,6 +121,7 @@ public final class AetherionCore extends JavaPlugin {
         String here = link.serverName();
         // one language for the whole network, asked once on the hub (2026-11-29)
         de.aetherion.core.network.NetworkLang.init(this);
+        de.aetherion.core.social.FriendBook.init(this);
         de.aetherion.core.network.LanguagePicker.start(this, here);
         characterHost = CharacterHost.createIfApplicable(this, here, snapshots.directory());
         router = new NetworkRouter(this, link, new RouteBook(this, snapshots.directory()), characterHost);
@@ -212,6 +214,8 @@ public final class AetherionCore extends JavaPlugin {
             worldDecor.start();
         }
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileVials(), this);
+        // small birds now and then, flying past or sitting about, on every server (Robb 2026-12-06)
+        ambientBirds = de.aetherion.core.world.AmbientBirds.start(this);
         // a death on a skill isle brings one back to that isle, not to the capital
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.world.RespawnWhere(), this);
         // no villagers anywhere on the network: every NPC is a FancyNpcs person (Robb 2026-12-02)
@@ -263,6 +267,9 @@ public final class AetherionCore extends JavaPlugin {
     @Override
     public void onDisable() {
         de.aetherion.core.api.HudTop.uninstall();
+        if (ambientBirds != null) {
+            ambientBirds.stop();
+        }
         if (tabFrame != null) {
             tabFrame.uninstall();
         }

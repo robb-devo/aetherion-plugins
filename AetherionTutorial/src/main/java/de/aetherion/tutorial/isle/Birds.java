@@ -31,6 +31,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * steps close to one, it flies off away from them, up and over the hill, and is gone. A minute or so later it is back
  * on its spot, once nobody stands near it.
  *
+ * <p>2026-12-06 (Robb: "ich dachte eher, das evt ein paar da sitzen, wo die erste bank is. und die fliegen dann weg,
+ * sobald man da die treppe runter kommt"): they sit at the first bench (the balcony on the first landing), on its
+ * seats and the paving in front, and the whole little flock takes off together as soon as somebody comes down the
+ * first flight towards them. Only where no such bench stands do they sit on the slope as before.
+ *
  * <p>They are item displays of our own model (gen_world_props.py: bird_sit, bird_fly_up, bird_fly_down), not mobs:
  * no vanilla animal, no particle.
  */
@@ -43,6 +48,8 @@ final class Birds {
     private static final float SCALE = 0.55f;
     /** How near a player comes before a bird takes off, blocks. */
     private static final double SHY = 5.0;
+    /** At the bench: they go while somebody is still on the stairs above them. */
+    private static final double SHY_BENCH = 9.0;
     private static final int FLIGHT_TICKS = 44;
     /** Ticks it is away before it comes back to its spot. */
     private static final int AWAY_MIN = 20 * 50;
@@ -70,6 +77,8 @@ final class Birds {
     private final Isle isle;
     private final List<Bird> birds = new ArrayList<>();
     private boolean placed;
+    /** true when they sit at the bench: one flock, all go when one goes */
+    private boolean flock;
 
     Birds(TutorialPlugin plugin, Isle isle) {
         this.plugin = plugin;
@@ -93,7 +102,7 @@ final class Birds {
         for (Bird bird : birds) {
             switch (bird.state) {
                 case AWAY -> {
-                    if (now >= bird.backAt && nearest(world, bird.perch) > 10.0
+                    if (now >= bird.backAt && nearest(world, bird.perch) > (flock ? 14.0 : 10.0)
                             && world.isChunkLoaded(bird.perch.getBlockX() >> 4, bird.perch.getBlockZ() >> 4)) {
                         sitDown(bird);
                     }
@@ -122,6 +131,17 @@ final class Birds {
         Location foot = isle.marks().at(world, "steps_foot");
         if (top == null || foot == null) {
             plugin.getLogger().info("[Morningbell] no marks steps_top/steps_foot: no birds on the Bell Steps.");
+            return;
+        }
+        List<Location> bench = isle.props() == null ? List.of() : isle.props().firstBenchPerches(top, foot);
+        if (!bench.isEmpty()) {
+            for (Location perch : bench) {
+                birds.add(new Bird(perch));
+            }
+            flock = true;
+            Location b = bench.get(0);
+            plugin.getLogger().info("[Morningbell] " + birds.size() + " birds sit at the first bench of the Bell Steps ("
+                    + b.getBlockX() + " " + b.getBlockY() + " " + b.getBlockZ() + ").");
             return;
         }
         ThreadLocalRandom rng = ThreadLocalRandom.current();
@@ -193,8 +213,23 @@ final class Birds {
         }
         bird.t += 2;
         Player near = nearestPlayer(world, bird.at);
-        if (near != null && near.getLocation().distance(bird.at) < SHY) {
+        if (near != null && near.getLocation().distance(bird.at) < (flock ? SHY_BENCH : SHY)) {
             takeOff(bird, near);
+            if (flock) {
+                // the others go with it, each a moment later
+                int delay = 1;
+                for (Bird other : birds) {
+                    if (other != bird && other.state == State.SITTING && other.body != null) {
+                        Bird going = other;
+                        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                            if (going.state == State.SITTING && going.body != null && going.body.isValid() && near.isOnline()) {
+                                takeOff(going, near);
+                            }
+                        }, delay);
+                        delay += ThreadLocalRandom.current().nextInt(1, 4);
+                    }
+                }
+            }
             return;
         }
         ThreadLocalRandom rng = ThreadLocalRandom.current();

@@ -179,7 +179,7 @@ public final class ChatGate implements Listener {
      * Tells what the gate took for this player in the last moment: one quiet note under the compass (Robb
      * 2026-12-06, fourth run: the plate at the bottom "dreht durch", one message after the other, on arriving on
      * mmo-r; the plate is for what somebody says, not for every plugin's line). Where the pack HUD does not draw
-     * (the hub), the plate tells it as before.
+     * (the hub), it is dropped.
      */
     private static void tell(Player player) {
         List<String> burst = BURST.remove(player.getUniqueId());
@@ -232,13 +232,11 @@ public final class ChatGate implements Listener {
         List<Component> rows = all.length() == 0 ? List.of()
                 : List.of(Component.text(all.toString(), NamedTextColor.GRAY));
         int ticks = Math.max(70, Math.min(200, 60 + chars * 2));
-        if (HudNotes.whisper(player, BarChrome.Icon.ARROW, Component.text(title, NamedTextColor.WHITE),
-                NamedTextColor.GRAY, rows, ticks)) {
-            return;
-        }
-        for (String each : burst) {
-            Spoken.line(player, each);
-        }
+        // Where the pack HUD does not draw (the hub), the line is simply gone (2026-12-06, Robb on the hub after the
+        // language pick: "eine shit ton an unnötigen texten unten da wo exp bar war"). The plate low on the screen is
+        // for what somebody says, never for a plugin's line; the log above keeps the list of places to move.
+        HudNotes.whisper(player, BarChrome.Icon.ARROW, Component.text(title, NamedTextColor.WHITE),
+                NamedTextColor.GRAY, rows, ticks);
     }
 
     private static String strip(String legacy) {

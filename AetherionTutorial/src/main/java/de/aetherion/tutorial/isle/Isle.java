@@ -274,6 +274,10 @@ public final class Isle {
         return boss;
     }
 
+    IsleProps props() {
+        return props;
+    }
+
     BoosterGift boosters() {
         return boosters;
     }

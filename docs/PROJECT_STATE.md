@@ -3815,3 +3815,28 @@ Text"). Round 2 draws the header and footer as pack art:
   - Hub `HubBadges`: tab/chat/nametag prefix = the rank pill only (no level pill); the level still sorts.
   - Items `HudSlots.mission`: a way written into a card ("· ↗ 42m", as the lessons do) moves into the MISSION
     header as a drawn gold arrow (carrier U+E748..E74F, 8 directions) and the metres.
+
+## Hub texts, friends page, tutorial done, birds (2026-12-06 evening, cloud session)
+
+Robb's message of 2026-12-06 18:43 CET (thread "Fix hub texts, friends button and tutorial skip"). Not live until
+the round `hubfriends` ran; jars Core (all seven), Tutorial (mmo-t, mmo-r), Guilds (mmo-i), Pit (hub). No pack change.
+
+- `/morningbell done` off the isle (Robb on the capital: nothing happened, journal locked): now graduates fully
+  wherever the player stands: `Director.packKit` (simple tools and armour, unlocks WORKBENCH/ANVIL/SKILLS/PETS), the
+  lessons filed, and on the main world `MainArrival.graduateHere` (purse, teleports, welcome card, no film). The
+  player's own run shows the card, no chat line; a staff run for someone else answers with one line.
+- Hub flood at the bottom after the language pick: `LanguagePicker.pick` sends no lines (sound only),
+  `HubGuide.welcome` sends no chat card (the place card stays: one action-bar line on the hub), and `ChatGate` drops a
+  caught line where the pack HUD does not draw (the hub) instead of queueing it on the caption plate.
+- Friends: Core `social.FriendBook` keeps one file per player in the shared folder (`<shared>/friends/<uuid>.yml`),
+  read fresh on every look; Guilds' `FriendService` uses it when it is there. Core `social.FriendsPage` is `/friend`
+  on every game server (IslandLink's `FriendShim`): requests (click accept, right-click decline), friends with
+  network online state (proxy `PlayerList ALL`), click = visit their island (only that crosses to the Isles),
+  shift + right-click = remove; `add/accept/deny/remove` work locally. Old `friends.yml` on mmo-i is not carried
+  over (pre-beta, no migration).
+- Morningbell birds: they sit at the first bench of the Bell Steps (`IsleProps.firstBenchPerches`: the bench nearest
+  the top along the steps, its two seats and two spots in front) and the flock takes off together at 9 blocks.
+- Core `world.AmbientBirds`: per world, now and then (100-260 s) a flock of 1-3 flies past high near a player under
+  open sky, and less often (150-360 s) 1-3 land 12-22 blocks away, peck, and fly off at 5 blocks or after 90-180 s.
+  Item displays of the bird models 8464-8466, not saved. Config `ambient-birds.enabled`, `.skip-worlds` (default
+  `aedun_`, `lullveins`, `aetherion_exile`, nether, end), `.fly-by-seconds-min/max`, `.perch-seconds-min/max`.

@@ -340,30 +340,9 @@ public final class HubGuide {
             HubFx.petals(at.clone().add(0, 2.4, 0), 12, 1.3);
             HubFx.twinkle(at.clone().add(0, 1.2, 0), HubFx.PALE, 3, 0.8);
         }
-        player.sendMessage(Component.empty());
-        player.sendMessage(Component.text(" ").append(HubGlyphs.glyph(HubGlyphs.EMBLEM)).append(Component.space())
-                .append(gradient("Lullvane Hub", PURPLE, PINK).decorate(TextDecoration.BOLD))
-                .append(Component.text(de ? "  das Tor zum Netzwerk" : "  gate to the network", NamedTextColor.GRAY)));
-        player.sendMessage(Component.text(" ")
-                .append(button(de ? "Lullvane spielen" : "Play Lullvane", PURPLE, "/aetherion",
-                        de ? "Zum MMO: Inseln, Quests, Bosse" : "To the MMO: isles, quests, bosses"))
-                .append(Component.space())
-                .append(button(de ? "Himmelspfad" : "Sky Path", TEAL, "/pit path",
-                        de ? "Jump and Run über den Wolken" : "Jump and run above the clouds"))
-                .append(Component.space())
-                .append(button("Modpack & Shader", GREEN, "/modpack",
-                        de ? "Modpack: noch in Arbeit, komplett optional" : "Modpack: in the works, completely optional"))
-                .append(Component.space())
-                .append(button("Discord", BLUE, "/pit discord",
-                        de ? "News, Hilfe und Bug-Reports" : "News, help and bug reports")));
-        if (newcomer) {
-            player.sendMessage(Component.text(de
-                    ? (gates() ? " Neu hier? Folge den Pfeilen am Boden: Das Mondtor am Ende der Brücke bringt dich nach Lullvane."
-                            : " Neu hier? Geh zum lila NPC geradeaus, dort beginnt dein Abenteuer.")
-                    : (gates() ? " New here? Follow the arrows on the ground: the moon gate at the end of the bridge takes you to Lullvane."
-                            : " New here? Walk to the purple NPC straight ahead, your adventure starts there."), SOFT));
-        }
-        player.sendMessage(Component.empty());
+        // no card in the chat any more (2026-12-06, Robb on the hub after the language pick: "eine shit ton an
+        // unnötigen texten"): the place card above says where one is, the ground arrows and the compass lead to the
+        // moon gate, and the chat stays for people
     }
 
     public void modpackCard(Player player) {

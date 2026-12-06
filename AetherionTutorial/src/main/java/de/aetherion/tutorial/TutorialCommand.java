@@ -197,21 +197,37 @@ final class TutorialCommand implements TabExecutor {
         Isle isle = plugin.isle();
         String result = isle == null ? null : isle.director().finishNow(target);
         if (result == null) {
+            // 2026-12-06 (Robb on the capital, after "/morningbell done": "es passiert rein gar nichts. ich erhalte
+            // nichts, und diverse sachen im journal sind immernoch locked"): off the isle the command only wrote the
+            // file. Now it graduates the player fully wherever they stand: the short way's kit and unlocks, the
+            // lessons filed, and on the main world the arrival's purse, teleports and welcome card.
             UUID id = target.getUniqueId();
+            plugin.store().forget(id);
             TutorialStore.Entry entry = plugin.store().load(id);
             entry.state = TutorialStore.State.DONE;
             entry.step = "DONE";
             entry.guest = false;
             entry.completedOnce = true;
+            entry.skipped = true;
             entry.finished = System.currentTimeMillis();
             plugin.store().save(id, entry);
             de.aetherion.tutorial.isle.Director.fileLessons(plugin, id, target.getName());
+            de.aetherion.tutorial.isle.Director.packKit(target);
+            if (plugin.arrival() != null) {
+                plugin.arrival().graduateHere(target);
+                result = "graduated here: kit, unlocks, lessons filed, purse and teleports";
+            } else {
+                result = "graduated: kit, unlocks and lessons filed (purse and teleports come on the main world)";
+            }
             if (isle == null) {
                 plugin.store().forget(id);
             }
-            result = "Morningbell filed as done: no backend sends them to the island any more";
         }
-        sender.sendMessage("§e" + target.getName() + "§7: " + result);
+        plugin.getLogger().info("[Morningbell] done for " + target.getName() + " by " + sender.getName() + ": " + result);
+        if (!(sender instanceof Player self) || !self.getUniqueId().equals(target.getUniqueId())) {
+            // the player sees it as the welcome card; whoever ran it for somebody else gets the line
+            sender.sendMessage("§e" + target.getName() + "§7: " + result);
+        }
         return true;
     }
 

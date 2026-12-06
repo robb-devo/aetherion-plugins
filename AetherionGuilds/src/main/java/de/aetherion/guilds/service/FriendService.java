@@ -36,15 +36,31 @@ public final class FriendService {
         load();
     }
 
+    // 2026-12-06: friends are one list for the whole network (Core FriendBook, the shared folder), so the journal's
+    // Friends page works on every server; this service keeps its calls and reads and writes that book.
+
+    private static boolean shared() {
+        return de.aetherion.core.social.FriendBook.available();
+    }
+
     public List<UUID> friendsOf(UUID playerId) {
+        if (shared()) {
+            return new ArrayList<>(de.aetherion.core.social.FriendBook.read(playerId).friends);
+        }
         return new ArrayList<>(friends.getOrDefault(playerId, Set.of()));
     }
 
     public boolean areFriends(UUID a, UUID b) {
+        if (shared()) {
+            return de.aetherion.core.social.FriendBook.areFriends(a, b);
+        }
         return a != null && b != null && friends.getOrDefault(a, Set.of()).contains(b);
     }
 
     public List<UUID> incomingOf(UUID playerId) {
+        if (shared()) {
+            return new ArrayList<>(de.aetherion.core.social.FriendBook.read(playerId).incoming.keySet());
+        }
         Map<UUID, Long> pending = incoming.get(playerId);
         if (pending == null) {
             return List.of();
@@ -75,9 +91,13 @@ public final class FriendService {
             sender.sendMessage("§cFriend list is full (" + MAX_FRIENDS + ").");
             return;
         }
-        Map<UUID, Long> theirs = incoming.computeIfAbsent(target.getUniqueId(), key -> new ConcurrentHashMap<>());
-        theirs.put(sender.getUniqueId(), System.currentTimeMillis() + REQUEST_MS);
-        save();
+        if (shared()) {
+            de.aetherion.core.social.FriendBook.ask(sender.getUniqueId(), sender.getName(), target.getUniqueId(), target.getName());
+        } else {
+            Map<UUID, Long> theirs = incoming.computeIfAbsent(target.getUniqueId(), key -> new ConcurrentHashMap<>());
+            theirs.put(sender.getUniqueId(), System.currentTimeMillis() + REQUEST_MS);
+            save();
+        }
         sender.sendMessage("§aFriend request sent to §f" + target.getName() + "§a.");
         target.sendMessage("§b" + sender.getName() + " §7wants to be friends.");
         target.sendMessage("§7Use §f/friend accept " + sender.getName() + " §7or §f/friend deny " + sender.getName() + "§7.");
@@ -90,13 +110,20 @@ public final class FriendService {
             player.sendMessage("§cNo request from that player.");
             return;
         }
-        Map<UUID, Long> pending = incoming.get(player.getUniqueId());
-        if (pending == null || pending.remove(otherId) == null) {
-            player.sendMessage("§cThat request expired.");
-            return;
+        if (shared()) {
+            if (!de.aetherion.core.social.FriendBook.accept(player.getUniqueId(), player.getName(), otherId)) {
+                player.sendMessage("§cThat request expired.");
+                return;
+            }
+        } else {
+            Map<UUID, Long> pending = incoming.get(player.getUniqueId());
+            if (pending == null || pending.remove(otherId) == null) {
+                player.sendMessage("§cThat request expired.");
+                return;
+            }
+            addPair(player.getUniqueId(), otherId);
+            save();
         }
-        addPair(player.getUniqueId(), otherId);
-        save();
         String otherName = sender != null ? sender.getName() : name;
         player.sendMessage("§aYou are now friends with §f" + otherName + "§a.");
         if (sender != null && sender.isOnline()) {
@@ -107,12 +134,19 @@ public final class FriendService {
     public void deny(Player player, String name) {
         Player sender = Bukkit.getPlayerExact(name);
         UUID otherId = sender != null ? sender.getUniqueId() : matchIncoming(player.getUniqueId(), name);
-        Map<UUID, Long> pending = incoming.get(player.getUniqueId());
-        if (otherId == null || pending == null || pending.remove(otherId) == null) {
-            player.sendMessage("§cNo request from that player.");
-            return;
+        if (shared()) {
+            if (otherId == null || !de.aetherion.core.social.FriendBook.deny(player.getUniqueId(), otherId)) {
+                player.sendMessage("§cNo request from that player.");
+                return;
+            }
+        } else {
+            Map<UUID, Long> pending = incoming.get(player.getUniqueId());
+            if (otherId == null || pending == null || pending.remove(otherId) == null) {
+                player.sendMessage("§cNo request from that player.");
+                return;
+            }
+            save();
         }
-        save();
         player.sendMessage("§7Request declined.");
     }
 
@@ -123,9 +157,13 @@ public final class FriendService {
             player.sendMessage("§cThat player is not on your friend list.");
             return;
         }
-        friends.computeIfAbsent(player.getUniqueId(), key -> ConcurrentHashMap.newKeySet()).remove(otherId);
-        friends.computeIfAbsent(otherId, key -> ConcurrentHashMap.newKeySet()).remove(player.getUniqueId());
-        save();
+        if (shared()) {
+            de.aetherion.core.social.FriendBook.remove(player.getUniqueId(), otherId);
+        } else {
+            friends.computeIfAbsent(player.getUniqueId(), key -> ConcurrentHashMap.newKeySet()).remove(otherId);
+            friends.computeIfAbsent(otherId, key -> ConcurrentHashMap.newKeySet()).remove(player.getUniqueId());
+            save();
+        }
         player.sendMessage("§7Removed §f" + name + " §7from friends.");
         if (other != null && other.isOnline()) {
             other.sendMessage("§c" + player.getName() + " §7removed you as a friend.");
@@ -226,6 +264,12 @@ public final class FriendService {
         if (name == null) {
             return null;
         }
+        if (shared()) {
+            UUID known = de.aetherion.core.social.FriendBook.byName(playerId, name);
+            if (known != null) {
+                return known;
+            }
+        }
         for (UUID id : incomingOf(playerId)) {
             String found = Bukkit.getOfflinePlayer(id).getName();
             if (found != null && found.equalsIgnoreCase(name)) {
@@ -238,6 +282,12 @@ public final class FriendService {
     private UUID findFriendByName(UUID playerId, String name) {
         if (name == null) {
             return null;
+        }
+        if (shared()) {
+            UUID known = de.aetherion.core.social.FriendBook.byName(playerId, name);
+            if (known != null) {
+                return known;
+            }
         }
         for (UUID id : friendsOf(playerId)) {
             String found = Bukkit.getOfflinePlayer(id).getName();
