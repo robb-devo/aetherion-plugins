@@ -46,7 +46,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <li>it is the game's own (a death, a join, an advancement: translated lines);</li>
  * <li>it carries what somebody typed into the chat a moment ago (a chat plugin that takes a typed line and sends
  * it on as a system line: people's chat stays in the chat whichever way it travels);</li>
- * <li>or the config names it ({@code hud.chat-gate-allow}: pieces of text, for example a Discord relay's tag).</li>
+ * <li>or the config names it ({@code hud.chat-gate-allow}: pieces of text, for example a Discord relay's tag),</li>
+ * <li>or it is a join or leave line ("+ [Member] name").</li>
  * </ul>
  *
  * <p>Every other line is taken out of the chat and told as a quiet note under the compass instead
@@ -79,6 +80,9 @@ public final class ChatGate implements Listener {
     /** What people typed in the last seconds (plain text, when), for chat that travels as a system line. */
     private static final Map<String, Long> TYPED = new ConcurrentHashMap<>();
     private static final long TYPED_MS = 4000L;
+    /** A join or leave line ("+ [Member] name", "- name"): news about people, so it stays in the chat. */
+    private static final java.util.regex.Pattern COMES_AND_GOES =
+            java.util.regex.Pattern.compile("^[+\\-] (\\[[^\\]]{1,24}\\] )?[A-Za-z0-9_]{3,16}$");
 
     private ChatGate() {
     }
@@ -138,7 +142,7 @@ public final class ChatGate implements Listener {
                 return;
             }
         }
-        if (typed(plain)) {
+        if (typed(plain) || COMES_AND_GOES.matcher(plain).matches()) {
             return;
         }
         event.setCancelled(true);
