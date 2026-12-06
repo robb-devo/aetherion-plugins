@@ -9,6 +9,7 @@ import com.comphenix.protocol.wrappers.WrappedChatComponent;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -23,6 +24,7 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -47,9 +49,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <li>or the config names it ({@code hud.chat-gate-allow}: pieces of text, for example a Discord relay's tag).</li>
  * </ul>
  *
- * <p>Every other line is taken out of the chat and told on the caption plate instead ({@link Spoken}), so nothing
- * is lost, and written to the server log once as {@code [Proof] chat>plate}: that log is the exact list of the
- * places still to be moved at their source. What players type is not a system line and is never touched.
+ * <p>Every other line is taken out of the chat and told as a quiet note under the compass instead
+ * ({@link HudNotes#whisper}; lines of one block as one note, a repeated line once in half a minute), and written to
+ * the server log once as {@code [Proof] chat>note}: that log is the exact list of the places still to be moved at
+ * their source. What players type is not a system line and is never touched.
  *
  * <p>Needs ProtocolLib; the only class that touches it for this, so Core runs without it.
  */
@@ -59,6 +62,13 @@ public final class ChatGate implements Listener {
     private static final int REPLY_TICKS = 60;
     /** At most this many different lines are written to the log per server start. */
     private static final int LOG_LINES = 400;
+    /** The same line for the same player is told once in this time, ticks. */
+    private static final int REPEAT_TICKS = 600;
+    /** Lines the gate takes within this many ticks are told as one note; at most this many, this long. */
+    private static final int BURST_TICKS = 6;
+    private static final int BURST_LINES = 6;
+    private static final int NOTE_CHARS = 110;
+    private static final Map<UUID, List<String>> BURST = new ConcurrentHashMap<>();
 
     private static final Map<UUID, Integer> REPLY_UNTIL = new ConcurrentHashMap<>();
     private static final Map<UUID, String> LAST_TEXT = new ConcurrentHashMap<>();
@@ -92,7 +102,7 @@ public final class ChatGate implements Listener {
                 }
             }
         });
-        owner.getLogger().info("The chat is for people: other lines go to the caption plate (hud.chat-gate).");
+        owner.getLogger().info("The chat is for people: other lines become quiet notes under the compass (hud.chat-gate).");
     }
 
     private static void gate(JavaPlugin plugin, PacketEvent event) {
@@ -136,21 +146,100 @@ public final class ChatGate implements Listener {
             // a spacer or a ruled line of a chat block: nothing to tell
             return;
         }
-        if (plain.equals(LAST_TEXT.get(id)) && now - LAST_TICK.getOrDefault(id, -1000) < 60) {
+        Integer last = LAST_TICK.get(id);
+        if (plain.equals(LAST_TEXT.get(id)) && last != null && now - last < REPEAT_TICKS) {
             return;
         }
         LAST_TEXT.put(id, plain);
         LAST_TICK.put(id, now);
         String legacy = LegacyComponentSerializer.legacySection().serialize(line);
         if (LOGGED.size() < LOG_LINES && LOGGED.add(plain.length() > 60 ? plain.substring(0, 60) : plain)) {
-            plugin.getLogger().info("[Proof] chat>plate " + player.getName() + ": "
+            plugin.getLogger().info("[Proof] chat>note " + player.getName() + ": "
                     + (plain.length() > 160 ? plain.substring(0, 160) + "…" : plain));
         }
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (player.isOnline()) {
-                Spoken.line(player, legacy);
+        // lines of one block (a header, two rows, a footer) come in the same tick or the next: they are told as one
+        List<String> burst = BURST.computeIfAbsent(id, k -> java.util.Collections.synchronizedList(new ArrayList<>()));
+        boolean first;
+        synchronized (burst) {
+            first = burst.isEmpty();
+            if (burst.size() < BURST_LINES) {
+                burst.add(legacy);
             }
-        });
+        }
+        if (first) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> tell(player), BURST_TICKS);
+        }
+    }
+
+    /**
+     * Tells what the gate took for this player in the last moment: one quiet note under the compass (Robb
+     * 2026-12-06, fourth run: the plate at the bottom "dreht durch", one message after the other, on arriving on
+     * mmo-r; the plate is for what somebody says, not for every plugin's line). Where the pack HUD does not draw
+     * (the hub), the plate tells it as before.
+     */
+    private static void tell(Player player) {
+        List<String> burst = BURST.remove(player.getUniqueId());
+        if (burst == null || !player.isOnline()) {
+            return;
+        }
+        List<String> lines;
+        synchronized (burst) {
+            lines = new ArrayList<>(burst);
+        }
+        if (lines.isEmpty()) {
+            return;
+        }
+        String title = null;
+        String head = lines.get(0);
+        String headPlain = strip(head);
+        for (String separator : new String[] {" » ", " ⟫ ", " >> ", ": ", "] "}) {
+            int at = headPlain.indexOf(separator);
+            if (at > 0 && at <= 22 && headPlain.length() > at + separator.length()) {
+                title = headPlain.substring(0, at).replace("[", "").replace("]", "").replace("✦", "").trim();
+                lines.set(0, "§7" + headPlain.substring(at + separator.length()).trim());
+                break;
+            }
+        }
+        if (title == null && lines.size() > 1 && headPlain.length() <= 30) {
+            title = headPlain;
+            lines.remove(0);
+        }
+        if (title == null || title.isEmpty()) {
+            title = "Info";
+        }
+        StringBuilder all = new StringBuilder();
+        int chars = 0;
+        for (String each : lines) {
+            String plain = strip(each);
+            if (plain.isEmpty()) {
+                continue;
+            }
+            if (all.length() > 0) {
+                all.append(' ');
+            }
+            all.append(plain);
+            chars += plain.length();
+        }
+        if (chars > NOTE_CHARS) {
+            int cut = all.lastIndexOf(" ", NOTE_CHARS);
+            all.setLength(cut < NOTE_CHARS / 2 ? NOTE_CHARS : cut);
+            all.append('…');
+        }
+        List<Component> rows = all.length() == 0 ? List.of()
+                : List.of(Component.text(all.toString(), NamedTextColor.GRAY));
+        int ticks = Math.max(70, Math.min(200, 60 + chars * 2));
+        if (HudNotes.whisper(player, BarChrome.Icon.ARROW, Component.text(title, NamedTextColor.WHITE),
+                NamedTextColor.GRAY, rows, ticks)) {
+            return;
+        }
+        for (String each : burst) {
+            Spoken.line(player, each);
+        }
+    }
+
+    private static String strip(String legacy) {
+        return PlainTextComponentSerializer.plainText()
+                .serialize(LegacyComponentSerializer.legacySection().deserialize(legacy)).trim();
     }
 
     /** True for a line that stays in the chat: something to click, or the game's own translated line. */
@@ -215,6 +304,7 @@ public final class ChatGate implements Listener {
         REPLY_UNTIL.remove(id);
         LAST_TEXT.remove(id);
         LAST_TICK.remove(id);
+        BURST.remove(id);
         Spoken.forget(id);
     }
 }
