@@ -206,8 +206,24 @@ public final class PetExpTreat implements Listener {
         boolean german = de.aetherion.core.exile.Say.german(player);
         String line = "§a✦ §f" + label + (run[0] > 0 ? " §a+" + run[0] + " EXP" : "")
                 + (run[1] > 0 ? (run[0] > 0 ? " §8· " : " ") + "§eLevel " + run[1] : "");
-        de.aetherion.core.api.ActionBarLane.show(player,
-                net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(line), 60, 3);
+        // top right, as one quiet note that counts up (Robb 2026-12-06: on mmo-r it stood where the vanilla EXP bar
+        // was, on mmo-t top right: "ich fand oben rechts besser"); only a HUD that cannot draw notes gets the line
+        boolean noted = false;
+        try {
+            noted = de.aetherion.core.api.HudNotes.tally(player, "pet-exp:" + label,
+                    de.aetherion.core.api.BarChrome.Icon.PAW,
+                    net.kyori.adventure.text.Component.text(label),
+                    net.kyori.adventure.text.format.NamedTextColor.GREEN,
+                    java.util.List.of(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                            .deserialize((run[0] > 0 ? "§a+" + run[0] + " EXP" : "")
+                                    + (run[1] > 0 ? (run[0] > 0 ? " §8· " : "") + "§eLevel " + run[1] : ""))), 70);
+        } catch (RuntimeException | LinkageError ignored) {
+            // an older Core
+        }
+        if (!noted) {
+            de.aetherion.core.api.ActionBarLane.show(player,
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(line), 60, 3);
+        }
         if (newLevel > 0 && (run[3] == 0L || now - run[3] >= 60L)) {
             run[3] = now;
             boolean shown = false;

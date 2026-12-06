@@ -422,7 +422,7 @@ final class Boss implements Listener {
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 0.8f, 0.6f);
         Guide.toast(player, Txt.t(player, "Catch your breath", "Atme durch"),
                 Txt.t(player, "§7He waits in his bell. Nobody loses on Morningbell.", "§7Er wartet in seiner Glocke. Auf Morningbell verliert niemand."),
-                Txt.t(player, "Yellow ! = F   ·   Red !! = Sneak + Jump", "Gelbes ! = F   ·   Rotes !! = Schleichen + Springen"));
+                Txt.plainKeys(player, Txt.t(player, "Yellow ! = {swap}   ·   Red !! = {sneak} + {jump}", "Gelbes ! = {swap}   ·   Rotes !! = {sneak} + {jump}")));
     }
 
     // ------------------------------------------------------------------ every tick
@@ -622,13 +622,13 @@ final class Boss implements Listener {
             case DODGED -> Txt.t(p, "§aHe missed: hit him! §7Rolling through stuns him longer",
                     "§aDaneben: draufhauen! §7Hindurchrollen betäubt ihn länger");
             case TIRED -> Txt.t(p, "§aHe is out of breath: hit him now", "§aEr ist außer Atem: jetzt draufhauen");
-            case MISS_JAB -> Txt.t(p, "§7Too early or too late: §fwait for white§7, then §f{swap}",
-                    "§7Zu früh oder zu spät: §fwarte auf Weiß§7, dann §f{swap}");
-            case MISS_SLAM -> Txt.t(p, "§7The bell caught you. Next time: §f{sneak} + {jump} §7on the white",
-                    "§7Die Glocke hat dich erwischt. Nächstes Mal: §f{sneak} + {jump} §7bei Weiß");
+            case MISS_JAB -> Txt.t(p, "§7Too early or too late: §fwait for green§7, then §f{swap}",
+                    "§7Zu früh oder zu spät: §fwarte auf Grün§7, dann §f{swap}");
+            case MISS_SLAM -> Txt.t(p, "§7The bell caught you. Next time: §f{sneak} §7+ §f{jump} §7on the §agreen",
+                    "§7Die Glocke hat dich erwischt. Nächstes Mal: §f{sneak} §7+ §f{jump} §7bei §aGrün");
             case SHIFT -> f.stage == 1
-                    ? Txt.t(p, "§7New: he jumps with the bell. §cRed !!§7 = §f{sneak} + {jump}",
-                    "§7Neu: Er springt mit der Glocke. §cRotes !!§7 = §f{sneak} + {jump}")
+                    ? Txt.t(p, "§7New: he jumps with the bell. §cRed !!§7 = §f{sneak} §7+ §f{jump}",
+                    "§7Neu: Er springt mit der Glocke. §cRotes !!§7 = §f{sneak} §7+ §f{jump}")
                     : Txt.t(p, "§7Last part: claw and bell, just as before", "§7Letzter Teil: Schere und Glocke, wie eben");
             case BREATHER -> Txt.t(p, "§7Catch your breath. He waits in his bell", "§7Atme durch. Er wartet in seiner Glocke");
         };
@@ -1269,11 +1269,11 @@ final class Boss implements Listener {
                 // said once a third: the line under the crosshair already says what opens him
                 f.bluntedThisThird = true;
                 Txt.actionBar(player, f.stage == 0
-                        ? Txt.t(player, "§7The bell takes the blow. §eParry §7his claw (§fF§7): §fthen §7he is open",
-                        "§7Die Glocke fängt den Schlag ab. §ePariere §7die Schere (§fF§7): §fdann §7ist er offen")
+                        ? Txt.t(player, "§7The bell takes the blow. §eParry §7his claw (§f{swap}§7): §fthen §7he is open",
+                        "§7Die Glocke fängt den Schlag ab. §ePariere §7die Schere (§f{swap}§7): §fdann §7ist er offen")
                         : f.stage == 1
-                        ? Txt.t(player, "§7The bell takes the blow. §cRoll §7through his slam (§fSneak + Jump§7): §fthen §7he is open",
-                        "§7Die Glocke fängt den Schlag ab. §cRoll §7durch seinen Hieb (§fSchleichen + Springen§7): §fdann §7ist er offen")
+                        ? Txt.t(player, "§7The bell takes the blow. §cRoll §7through his slam (§f{sneak} §7+ §f{jump}§7): §fthen §7he is open",
+                        "§7Die Glocke fängt den Schlag ab. §cRoll §7durch seinen Hieb (§f{sneak} §7+ §f{jump}§7): §fdann §7ist er offen")
                         : Txt.t(player, "§7The bell takes the blow. §eParry §7his claw or §croll §7through the slam: §fthen §7he is open",
                         "§7Die Glocke fängt den Schlag ab. §ePariere §7die Schere oder §croll §7durch den Hieb: §fdann §7ist er offen"));
             }

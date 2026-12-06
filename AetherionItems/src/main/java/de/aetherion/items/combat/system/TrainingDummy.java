@@ -435,7 +435,10 @@ final class TrainingDummy {
                 : (owner == null ? "! PARRY" : CombatSystem.t(owner, "! PARRY", "! PARIEREN"));
         Location over = golem.getLocation().add(0, golem.getHeight() + 0.75, 0);
         dummy.marker = golem.getWorld().spawn(over, TextDisplay.class, display -> {
-            display.text(Component.text(label, slam ? SLAM : JAB).decorate(TextDecoration.BOLD));
+            // the keys stand on the mark for the whole windup (Robb 2026-12-06: people got stuck at Hilde): the client
+            // fills in the player's OWN binding, so it is right even for a rebound key
+            display.text(Component.text(label + "  ", slam ? SLAM : JAB).decorate(TextDecoration.BOLD)
+                    .append(keyHint(slam)));
             display.setBillboard(Display.Billboard.CENTER);
             display.setPersistent(false);
             display.setShadowed(true);
@@ -531,6 +534,17 @@ final class TrainingDummy {
         dummy.marker.setInterpolationDuration(2);
         dummy.marker.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
                 new Vector3f(s, s, s), new Quaternionf()));
+    }
+
+    /** The keys of a move in the player's own bindings: swap hands, or sneak + jump. */
+    static Component keyHint(boolean roll) {
+        Component keys = roll
+                ? Component.text("[", NamedTextColor.GRAY).append(Component.keybind("key.sneak", NamedTextColor.WHITE))
+                        .append(Component.text(" + ", NamedTextColor.GRAY))
+                        .append(Component.keybind("key.jump", NamedTextColor.WHITE)).append(Component.text("]", NamedTextColor.GRAY))
+                : Component.text("[", NamedTextColor.GRAY).append(Component.keybind("key.swapOffhand", NamedTextColor.WHITE))
+                        .append(Component.text("]", NamedTextColor.GRAY));
+        return keys.decorate(TextDecoration.BOLD);
     }
 
     /** "NOW! F" or "NOW! Shift + Space" (the player's own keys), green and bold. */

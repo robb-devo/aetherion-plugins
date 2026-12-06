@@ -41,8 +41,14 @@ public final class HudStage {
     /** A film that never said it closed stops framing the screen after this long (20 minutes). */
     private static final int FILM_MAX_TICKS = 24_000;
 
-    /** A place banner: the name, a line under it (may be empty), the tick it was raised. */
-    public record Banner(String title, String subtitle, int since) {
+    /**
+     * A place banner: the name, a line under it (may be empty), the tick it was raised, and whether it bursts
+     * (a level up: a gold ring flares out behind the name and rays turn round it).
+     */
+    public record Banner(String title, String subtitle, int since, boolean burst) {
+        public Banner(String title, String subtitle, int since) {
+            this(title, subtitle, since, false);
+        }
     }
 
     /** A caption: who speaks (may be empty), the line, the tick it was raised, how long it lives. */
@@ -118,6 +124,18 @@ public final class HudStage {
             return;
         }
         BANNERS.put(player.getUniqueId(), new Banner(title, subtitle == null ? "" : subtitle, Bukkit.getCurrentTick()));
+        HudCanvas.repaint(player);
+    }
+
+    /**
+     * The banner as a moment (Robb 2026-12-06, like a level up in Assassin's Creed Origins / Odyssey): the same
+     * banner, and behind its name a gold ring flares out while rays turn round it.
+     */
+    public static void burst(Player player, String title, String subtitle) {
+        if (player == null || title == null || title.isBlank()) {
+            return;
+        }
+        BANNERS.put(player.getUniqueId(), new Banner(title, subtitle == null ? "" : subtitle, Bukkit.getCurrentTick(), true));
         HudCanvas.repaint(player);
     }
 

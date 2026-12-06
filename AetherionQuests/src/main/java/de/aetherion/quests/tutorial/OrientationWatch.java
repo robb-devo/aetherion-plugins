@@ -39,8 +39,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Kit on + blade up → {@link CombatTeach#READY} for Vex's combat beat (checked once a second, only
  *       while that quest runs). If the Items combat kit went off after startup, the drill moves are credited
  *       with it, so the beat never waits on a kit that isn't there.</li>
- *   <li>Aetherion Level 4 → 5 while online: Ledger names the auto-pickup unlock once, so the Items title
- *       isn't the only clue.</li>
  *   <li>Act cards for Act II and III, once per player.</li>
  * </ul>
  */
@@ -112,7 +110,7 @@ public final class OrientationWatch implements Listener {
         }
     }
 
-    /** One line from Miss Ledger the first time a player crosses into auto pickup while online. */
+    /** Marks the first crossing into auto pickup (the level card itself names the unlock). */
     private void watchLevel(Player player) {
         int level = QuestSkillGate.accountLevel(player);
         if (level < 0) {
@@ -127,12 +125,8 @@ public final class OrientationWatch implements Listener {
             return;
         }
         plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), AUTOPICKUP_TOLD);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
-                ledger(player, LangPack.say(player, "ledger.autopickup_on",
-                        "That chime? Level §e5§f, {player}. Drops fly to you now — auto pickup."));
-            }
-        }, 50L);
+        // Robb 2026-12-06: Miss Ledger spoke here although many players never met her. The level card already names
+        // the unlock ("Auto pickup: drops fly to you"), so nobody else says it a second time.
     }
 
     /**

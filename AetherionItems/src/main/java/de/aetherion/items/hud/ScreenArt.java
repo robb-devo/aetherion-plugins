@@ -28,6 +28,11 @@ final class ScreenArt {
     private static final int BANNER_LINE_TOP = 13;
     private static final int BANNER_LINE_BOTTOM = 14;
     private static final int BANNER_GEM = 15;
+    /** The level-up flare (gen_carrier.py: burst_0..3, then the rays), drawn at twice the size round the name. */
+    private static final int BURST = 16;
+    private static final int[] BURST_W = {35, 49, 65, 81};
+    private static final int RAYS = 20;
+    private static final int RAYS_W = 63;
 
     private static final int CORNER = 32;
     private static final int STRIP = 64;
@@ -102,6 +107,14 @@ final class ScreenArt {
      * something of it still moves (the caller repaints every tick then).
      */
     static boolean banner(HudPen pen, String title, String subtitle, int age) {
+        return banner(pen, title, subtitle, age, false);
+    }
+
+    /**
+     * The banner; {@code burst} (a level up) adds the flare behind the name: a gold ring that flares out from it in
+     * a few ticks and fades, then rays that stay round the name while the banner stands.
+     */
+    static boolean banner(HudPen pen, String title, String subtitle, int age, boolean burst) {
         if (age < 0 || age >= HudStage.BANNER_TICKS) {
             return false;
         }
@@ -123,6 +136,18 @@ final class ScreenArt {
         if (age >= 6) {
             int fade = Math.max(out, 3 - (age - 6) / 2);
             pen.at(-GEM_W / 2).screen(BANNER_GEM, GEM_W, PanelPalette.screen(PanelPalette.BANNER, GEM_Y / 4, fade, W));
+        }
+        if (burst) {
+            int raysFade = age < 3 ? -1 : Math.max(out, Math.max(1, 3 - (age - 3) / 2));
+            if (raysFade >= 0 && raysFade <= 3) {
+                pen.at(-RAYS_W / 2).screen(RAYS, RAYS_W, PanelPalette.screen(PanelPalette.BANNER_BIG, 0, raysFade, W));
+            }
+            if (age < 10) {
+                int frame = Math.min(3, age / 2);
+                int ringFade = age < 4 ? 0 : Math.min(3, (age - 2) / 2);
+                pen.at(-BURST_W[frame] / 2).screen(BURST + frame, BURST_W[frame],
+                        PanelPalette.screen(PanelPalette.BANNER_BIG, 0, ringFade, W));
+            }
         }
         // the name, letter by letter: each one comes up through 25 / 50 / 75 % a tick apart, the next 3/4 tick later
         pen.at(-HudPen.bigWidth(name) / 2);

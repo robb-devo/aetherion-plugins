@@ -82,10 +82,35 @@ final class HudText {
         boolean b = state == TextDecoration.State.NOT_SET ? bold : state == TextDecoration.State.TRUE;
         if (component instanceof TextComponent text && !text.content().isEmpty()) {
             legacy(text.content(), here, b, out);
+        } else if (component instanceof net.kyori.adventure.text.KeybindComponent keybind) {
+            // the HUD draws text itself and cannot ask the client for a binding: the default key stands there
+            // (before 2026-12-06 a key vanished here without a trace, and players looked for a key nobody showed)
+            legacy(defaultKey(keybind.keybind()), here, b, out);
         }
         for (Component child : component.children()) {
             walk(child, here, b, out);
         }
+    }
+
+    /** The vanilla default key of a binding, in words a player finds on the keyboard. */
+    static String defaultKey(String binding) {
+        return switch (binding == null ? "" : binding) {
+            case "key.swapOffhand" -> "F";
+            case "key.sneak" -> "Shift";
+            case "key.jump" -> "Space";
+            case "key.sprint" -> "Ctrl";
+            case "key.use" -> "Right click";
+            case "key.attack" -> "Left click";
+            case "key.drop" -> "Q";
+            case "key.inventory" -> "E";
+            case "key.forward" -> "W";
+            case "key.back" -> "S";
+            case "key.left" -> "A";
+            case "key.right" -> "D";
+            case "key.chat" -> "T";
+            case "key.pickItem" -> "Middle click";
+            default -> binding == null ? "" : binding.replace("key.", "");
+        };
     }
 
     /** Legacy codes inside one stretch: a colour switches tint and ends bold, §l bolds, §r returns to the base. */

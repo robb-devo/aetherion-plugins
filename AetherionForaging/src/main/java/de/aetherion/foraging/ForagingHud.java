@@ -22,16 +22,17 @@ final class ForagingHud {
 
     private final Set<UUID> showing = ConcurrentHashMap.newKeySet();
 
-    /** A fell in progress: how deep the notch is, and whether the gold spot is lit right now. */
-    void aiming(Player player, FellAim aim, int streak, AxeRhythm rhythm) {
+    /**
+     * A fell in progress: how deep the notch is, and whether the gold spot is lit right now. Robb 2026-12-06: only
+     * the LOOK of the miner's rhythm strip, no tones (the rhythm and its song stay the mine's own); the forest's
+     * touch is the axe, one notch per hit the trunk needs and the gold while the spot glows.
+     */
+    void aiming(Player player, FellAim aim, int streak) {
         boolean german = AetherServices.german(player);
         boolean glow = aim.glowing();
-        // the strip is the notch; while a rhythm tier lasts it takes the tier's colour and the line names the tier
-        HudFocus.Tint plain = glow ? HudFocus.Tint.READY : HudFocus.Tint.GOOD;
         post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,
-                ForagingStrike.notchLine(german, aim.hits(), aim.hitsNeeded, glow, streak)
-                        + (rhythm == null || glow ? "" : rhythm.tag(player, german)),
-                aim.progress(), rhythm == null || glow ? plain : rhythm.tint(player, plain)).notches(aim.hitsNeeded));
+                ForagingStrike.notchLine(german, aim.hits(), aim.hitsNeeded, glow, streak),
+                aim.progress(), glow ? HudFocus.Tint.READY : HudFocus.Tint.GOOD).notches(aim.hitsNeeded));
     }
 
     /** Tutorial: the Forager cuts a notch — same bar, driven by the demo. */
