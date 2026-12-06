@@ -77,7 +77,7 @@ final class HudSlots {
      * Notes under the radar (Core {@link HudNotes}): a step done, something new. Each is a title plate (its mark and
      * the bold title in the note's colour) with a body plate under it (up to three lines, each row on its own line),
      * as wide as each other. It comes in with one pulse (bright, softer, its own colour), a strip under it runs down
-     * while it stays, and it dims before it goes. Newest first, above the cards, never past {@link #CARD_FLOOR}: the
+     * while it stays, and it dims before it goes. Newest first, under the mission and the other cards, never past {@link #CARD_FLOOR}: the
      * newest is always drawn (its body cut to the lines left, at least its title), an older one only whole; one that
      * does not fit waits in Core's line with its whole time ({@link HudNotes#room}). Returns where the cards start.
      */
