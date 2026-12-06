@@ -3785,3 +3785,13 @@ all seven; mmo-t `WorldDecor: 159 props in 'morningbell'` and `[Morningbell] 5 b
 of six random spots found no ground; the spots are drawn anew each start); mmo-r `WorldDecor: 422 props in 'world'`
 with the wall map at 8.5 58 76.8. Backups `backups/fourthrun2` (47 MB), rollback `staging/fourthrun2/rollback.sh`
 (`--all | --server <alias> | --pack`). Bundle: never-merged branch `claude/fourthrun2-deploy`.
+
+## The tab list in one style (2026-12-06, not live until Robb's go)
+
+TAB v6.1.2 runs the tab list on all seven backends; its files are live config, not in this repo. `AetherionPit/tools/tab/patch_tab_style.py`
+patches them (`--check | --apply`, or `--network <brand.py> --backup <dir>` with the ids read from the ops script on Robb's
+PC): header and footer on every server (animated brand name with a light sheen, a subtitle per server, Players and Ping,
+the tagline), layout headings and dividers (mmo-r, mmo-d, mmo-c, mmo-i, mmo-m, mmo-t) in the brand colours; slots,
+stats and rank prefixes (`%aetherion_tab_prefix%`, special ranks from the shared record) stay as they are. The hub has no
+layout, so it only gets header and footer. Applying needs `tab reload` on each backend, no restart. Test: `python3 -m
+unittest test_patch_tab_style` in that folder.
