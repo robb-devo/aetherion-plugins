@@ -1,7 +1,9 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Newest section: **Robb's fourth run** (2026-12-06; at the end: one place for each kind of screen info, EXP slower
+and told in one spot, no vanilla XP bar, the lift's cage on its rope, the Haul Road repaired before the first
+station, a stall for the gear trader, the wall map by the casino). Before it: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -3638,3 +3640,72 @@ backends), Pit 10a5a910 (hub). Served pack unchanged (bbea1cc6).
   `--all`). Output on the PC: `IdeaProjects\_claude_out\thirdrun3b-go.txt`.
 - Open: Robb's test; then the `[Proof]` lines (film, mount, chat gate, `chat>plate`) with a read-only survey, and
   the chat lines that log names move to the plate at their source.
+
+## Robb's fourth run (2026-12-06, cloud session)
+
+Robb's fourth test (list in the project thread, 37 points, "high-polish feedback"; he likes the films, Hilde, the
+crab, the mmo-r arrival and the Lullveins). Read first: survey 7 (branch `claude/fourthrun-survey`, read-only: logs,
+NPC spots, block boxes, Morningbell's ropes, a top-down table of mmo-r's main world), then built. One PR, one live
+round (`fourthrun`, bundle `deploy/fourthrun` on the never-merged branch `claude/fourthrun-deploy`). **Nothing of
+this section was seen in the game; the isle build and the wall map were made without a picture** (no client jar in
+the cloud, so `views.py` cannot draw).
+
+**One place for each kind of screen info**
+- Top left, the status panel: crest with the level, the EXP row; an EXP gain is told beside that row with an
+  `EXP` tag (callers no longer write their own "+N EXP" line). The vanilla XP bar is held empty
+  (`AetherionXpBarSync`; `hud.vanilla-xp-bar: true` brings the mirror back). The word is `EXP` and `Level`
+  everywhere ("Aetherion EXP" is gone).
+- Top centre: only a boss or event bar. The permanent objective (HudTop tier PROGRESS) sits under the compass
+  (`hud.progress-on-top` moves it back).
+- Under the compass: quiet notes (`HudNotes.show/whisper`). A system line the chat gate takes becomes one note per
+  block of lines, a repeat is told once in half a minute; the log token is `[Proof] chat>note`. Join and leave
+  lines ("+ [Member] name") stay in the chat. Otto's orders stand there as a card once his board was opened
+  (`contracts.card-under-compass`).
+- Bottom centre: ONE line in the caption plate's hand. The short line over the hotbar (`ActionBarLane`) is drawn by
+  the pack in the caption's place with a minimum hold (`hud.lane-drawn`), the caption queue is slower. A pet catch
+  has one display.
+- Middle: cards ride the player and stand still on the screen (`ScreenRide`, `hud-cards.ride`).
+- A level-up raises the banner with a ring and its own sound (events in `sounds_ui.json`; Robb records the sounds
+  with ElevenLabs, they come in by a pack swap; prompt list `fourthrun/ElevenLabs-Prompts.md` in the project files).
+
+**EXP**: slower on Morningbell, a skill level pays 12 EXP (was 20). The Journal always opens on Today. A reward
+names its item as read ("32 Iron Ingot", not `IRON_INGOT`). `/origin` and the Codex stay quiet for newcomers.
+
+**Wood**: a tree gives its own wood (`foraging.own-wood`), the woodcutter has his own rhythm strip (`AxeRhythm`),
+the fell shows in the slim strip, the gold spot has our own look (no vanilla particles).
+
+**Horse**: the gallop starts only on input (double-tap forward or left-click). The sprint key cannot work on a
+horse in 1.21.1 (the client does not send it).
+
+**Mining Isle**
+- Lift (`MineLift`): the cage hangs on a rope (model 8461, drawn from the cage up to `mine-lift.rope-top`, the axle
+  of the Headframe's wheel; the generator no longer hangs a chain there). A waiting cage is a display without a
+  floor: walking into it now boards it (Robb fell through to the bottom). A station bell swings when rung. Falls on
+  the isle leave half a heart by design (`mine-lift.falls-kill`).
+- Old Wick says less, then sends to Otto (compass), and after Otto's board to the lift (`MineLesson.onOtto`).
+- Booster call ring marks only the wanted piece (`BoosterSocketMenu.wantedGear`).
+- Haul Road: Kip's hut stood in the road's last ramp before the first station: its roof lay four blocks long in the
+  ramp and left a drop of two and a half blocks (nobody could walk up there). The hut moved two blocks north and is
+  one lower; `pillar.road_proof` now stops the build when a later step builds into the road. The rope dormer of the
+  winding house sits on the roof (its timbers hung a block over it). 251 cells differ from the isle that was live.
+- Lullveins: `open: false` on mmo-r, so only staff pass; staff now get a note at the door saying what a player
+  would need. Opening is `/lullveins admin open` (Robb's call). Paternoster cages are drawn to 128 blocks, not 256.
+  No other cost was found in the lift's code; the FPS drop was not measured.
+
+**mmo-r, capital**
+- `NpcStalls` (Quests, config `npc-stalls: {<npc id>: produce|fish|bakery|cloth|gear}`, default `gear_trader:
+  gear`): a market stall of our own (isle props 8322 to 8326, `stall_gear` is new) stands behind a trader, three
+  by three, with barriers and a light; logs `[Proof] stall of <id> ... stands at`. The gear trader floated 0.4 over
+  the ground at -16.5 58.4 9.5; the round moves him to -21.5 58 10.5 facing east (a line of the live `npcs.yml`).
+- The wall map: `AetherionItems/tools/gen_world_map.py` paints the map from the surveyed world (survey table
+  `map_mmor.bin.gz`), prop `world_map` (world prop 8463, 2 by 2.5 blocks at scale 1). The round adds it to the
+  main world's `decor.json` on the casino's front wall (x 5, y 62, z 81.9, scale 1.84); moving it is one line there.
+- Arrival film: the client wears a pack overlay (white `pumpkinblur.png`) until the lens holds it, so nobody looks
+  around in the first moment (`CineCam.coverUntilAttached`).
+
+**mmo-t**: the ferry's first mooring line ended a block before the hull (a wall sign counted as hull): the round
+moves its end in Morningbell's `decor.json`. The skinless worker is Dobb in Grett's quarry (his skin had no signed
+entry); `Skins` now prefers the jar's signed entry and logs `[Proof] skin <id>: ...` for a bare body.
+
+**Said to Robb as it is**: Hollis Underhill is the isle's current hermit at the bottom, not a leftover. The boss
+bar stays top centre. Achievements replacing the Codex are parked (his word, earliest Wednesday).
