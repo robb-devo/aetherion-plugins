@@ -4,7 +4,6 @@ import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
@@ -36,8 +35,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 final class FellAim {
 
-    private static final Particle.DustOptions GLOW = new Particle.DustOptions(Color.fromRGB(255, 205, 60), 1.0f);
-    private static final Particle.DustOptions GLOW_CORE = new Particle.DustOptions(Color.fromRGB(255, 245, 170), 0.7f);
+    /** The gold spot: two rings flat on the bark, display effects (no particles since 2026-12-06). */
+    private static final Color GLOW = Color.fromRGB(255, 205, 60);
+    private static final Color GLOW_CORE = Color.fromRGB(255, 245, 170);
     /** Ticks between two hits that still count (a fast, honest swing rhythm; no auto-clicker). */
     private static final int MIN_HIT_GAP = 4;
     /** Degrees tried around "away from the cutter" when that lane is blocked. */
@@ -62,7 +62,11 @@ final class FellAim {
     private int glowUntil = -1;
     private int nextGlow;
     private Vector glowAt;
+    /** The bark's outward direction at the gold spot (towards the cutter). */
+    private Vector glowOut;
     private boolean lastSweet;
+    /** The last swing counted as a hit (it was not too soon after the one before). */
+    private boolean counted;
     private boolean resolved;
     private boolean clean;
     private boolean perfect;
@@ -136,9 +140,11 @@ final class FellAim {
 
     /** A swing on this tree's trunk. True when the notch is through and the tree falls. */
     boolean chop(Player player) {
+        counted = false;
         if (resolved || ticks - lastHitTick < MIN_HIT_GAP) {
             return false;
         }
+        counted = true;
         boolean sweet = glowAt != null && ticks <= glowUntil && aimsAtGlow(player);
         hits += sweet ? 2 : 1;
         lastHitTick = ticks;
@@ -182,6 +188,11 @@ final class FellAim {
     /** The gold spot is lit right now. */
     boolean glowing() {
         return glowAt != null && ticks <= glowUntil;
+    }
+
+    /** True when the swing just handed to {@link #chop} counted as a hit. */
+    boolean lastCounted() {
+        return counted;
     }
 
     boolean lastWasSweet() {
@@ -240,23 +251,33 @@ final class FellAim {
         double across = (random.nextDouble() - 0.5d) * 0.6d;
         glowAt = centre.clone().add(toCutter.clone().multiply(0.53d)).add(side.multiply(across))
                 .setY(stump.getBlockY() + height);
+        glowOut = toCutter.clone();
         glowUntil = ticks + glowTicks;
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.35f, 1.8f);
     }
 
+    /**
+     * The gold spot, drawn for the cutter alone: a ring and a small core flat on the bark, breathing a little.
+     * Robb 2026-12-06 (fourth run): the yellow particles looked foreign; this is the network's own display effect,
+     * held while it is drawn again every other tick.
+     */
     private void drawGlow(Player player) {
         World world = base.getWorld();
         if (world == null || glowAt == null) {
             return;
         }
-        Location at = glowAt.toLocation(world);
-        double phase = ticks * 0.6d;
-        for (int i = 0; i < 6; i++) {
-            double a = phase + i * Math.PI / 3.0d;
-            Vector offset = new Vector(Math.cos(a) * 0.16d, Math.sin(a) * 0.16d, 0.0d);
-            player.spawnParticle(Particle.DUST, at.clone().add(offset), 1, 0.0d, 0.0d, 0.0d, 0.0d, GLOW);
+        Vector out = glowOut == null ? new Vector(0, 0, 1) : glowOut;
+        Location at = glowAt.clone().add(out.clone().multiply(0.02d)).toLocation(world);
+        org.joml.Quaternionf plane = new org.joml.Quaternionf()
+                .rotationTo(0f, 1f, 0f, (float) out.getX(), 0f, (float) out.getZ());
+        try {
+            de.aetherion.core.api.Vfx.only(player, () -> {
+                de.aetherion.core.api.Vfx.holdPlane(at, GLOW, 0.22d, plane);
+                de.aetherion.core.api.Vfx.holdPlane(at, GLOW_CORE, 0.09d, plane);
+            });
+        } catch (LinkageError | RuntimeException ignored) {
+            // no display effects here: the bar's line still says the spot is lit
         }
-        player.spawnParticle(Particle.DUST, at, 2, 0.03d, 0.03d, 0.03d, 0.0d, GLOW_CORE);
     }
 
     /** The cutter's eye line passes close to the glowing spot (a swing at the right place). */
@@ -286,20 +307,32 @@ final class FellAim {
         crack(player);
         Location chips = stump.clone().add(0.5d, 0.9d, 0.5d);
         BlockData wood = woodData();
-        world.spawnParticle(Particle.BLOCK, chips, sweet ? 26 : 14, 0.3d, 0.35d, 0.3d, 0.0d, wood);
+        // chips of the tree's own wood, as small blocks that fly and fall (display effects, no particles)
+        fx(() -> de.aetherion.core.api.Vfx.chips(chips, wood, sweet ? 8 : 5, 1.0d));
         world.playSound(chips, Sound.BLOCK_WOOD_HIT, 1.0f, 0.75f + ThreadLocalRandom.current().nextFloat() * 0.15f);
         world.playSound(chips, Sound.ITEM_AXE_STRIP, sweet ? 0.9f : 0.45f, sweet ? 1.25f : 0.8f);
         if (sweet) {
-            world.spawnParticle(Particle.WAX_ON, chips, 8, 0.25d, 0.3d, 0.25d, 0.0d);
+            fx(() -> de.aetherion.core.api.Vfx.spark(chips, GLOW, 0.6d));
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7f, 1.6f);
         }
         Location crown = job.crownLocation();
         if (crown != null && crown.getWorld() == world) {
-            world.spawnParticle(Particle.BLOCK, crown.clone().add(0.0d, 0.5d, 0.0d), 8, 1.4d, 0.5d, 1.4d, 0.0d, leafData());
+            Location leaves = crown.clone().add(0.0d, 0.5d, 0.0d);
+            BlockData leaf = leafData();
+            fx(() -> de.aetherion.core.api.Vfx.chips(leaves, leaf, 3, 0.5d));
         }
         if (!warned && hits >= hitsNeeded - 1) {
             warned = true;
             world.playSound(chips, Sound.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, 0.35f, 0.55f);
+        }
+    }
+
+    /** A display effect; a server without them simply shows none. */
+    private static void fx(Runnable draw) {
+        try {
+            draw.run();
+        } catch (LinkageError | RuntimeException ignored) {
+            // no display effects on this server
         }
     }
 

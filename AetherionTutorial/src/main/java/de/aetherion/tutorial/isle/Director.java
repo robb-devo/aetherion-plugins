@@ -2349,6 +2349,14 @@ public final class Director {
                     }
                 }, 50L);
             }
+            if (s.step == Step.FELL_TREE && material != Material.OAK_LOG && material != Material.OAK_WOOD) {
+                // a tree gives its own wood now: Burr's lesson is the oak, another tree does not count for it
+                if (s.seen.add("not-oak")) {
+                    react(p, Cast.BURR, Txt.t(p, "Good wood, but not oak. The oaks are the dark, rough trunks behind me.",
+                            "Gutes Holz, aber keine Eiche. Die Eichen sind die dunklen, rauen Stämme hinter mir."));
+                }
+                return;
+            }
             if (s.step == Step.FELL_TREE) {
                 s.a += Math.max(1, amount);
                 s.progress(now());

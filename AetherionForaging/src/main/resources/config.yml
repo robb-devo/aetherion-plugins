@@ -9,7 +9,9 @@ foraging:
   - MANGROVE_LOG
   - CHERRY_LOG
   - BAMBOO_BLOCK
-  # Harbour: force oak. Forage Isle (footprint) yields typed wood instead.
+  # A tree gives its own wood (birch gives birch). Set false to bring back force-drop below for every tree outside
+  # the Forage Isle.
+  own-wood: true
   force-drop: OAK_LOG
 
 # 2026-11-27: hits per axe tier, a notch you can see, a gold spot that counts double; the tree falls away.

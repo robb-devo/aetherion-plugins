@@ -480,6 +480,12 @@ final class HudSlots {
             int px = Math.max(1, (int) Math.round(focus.fill() * SLIM_W));
             pen.at(x0).fill(HudPen.Fill.XP, px, PanelPalette.focus(y, tint(focus.tint())));
         }
+        // marks across the strip (the woodcutter's: one for every hit the trunk needs)
+        int n = Math.min(12, focus.notches());
+        for (int k = 1; k < n; k++) {
+            pen.at(x0 + (int) Math.round(k * SLIM_W / (double) n)).fill(HudPen.Fill.XP, 1,
+                    PanelPalette.focus(y, PanelPalette.NOTCH));
+        }
         String text = focus.label();
         if (text == null || text.isBlank()) {
             return;
