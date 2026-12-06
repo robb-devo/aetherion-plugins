@@ -135,10 +135,12 @@ def hut(w, f, facing, ox, oz, deep, who, mark, height=4):
     kit.door(c, 2, 0, 0, "south")
     for x in (4, 5):
         c.set(x, 1, 0, "glass_pane")
-    for x in range(1, 6):                                    # a little roof over the front, where the front is free
-        c.set_if_air(x, top, 1, slab("deepslate_tile", top=True))
+    # a little roof over the front; a low hut stands under the Haul Road and leaves the road's own blocks alone
+    put = c.set if height >= 4 else c.set_if_air
+    for x in range(1, 6):
+        put(x, top, 1, slab("deepslate_tile", top=True))
     for x in (0, 6):
-        c.set_if_air(x, top, 1, stair(TIMBER, "north", top=True))
+        put(x, top, 1, stair(TIMBER, "north", top=True))
     kit.wall_lamp(c, 3, 2 if height > 3 else 1, 1, "north")
     # inside: a desk under the window, a shelf, a lamp
     kit.table(c, 4, 0, -1, length=2)
