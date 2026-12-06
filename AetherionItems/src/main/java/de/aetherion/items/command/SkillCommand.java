@@ -153,7 +153,7 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             skills.grantXpDirect(target, skill, Math.max(1, amount));
-            sender.sendMessage("§aGave §f" + amount + " XP §ato §f" + skill.displayName()
+            sender.sendMessage("§aGave §f" + amount + " EXP §ato §f" + skill.displayName()
                     + " §afor §f" + target.getName() + "§a (normal level-up path).");
             return true;
         }

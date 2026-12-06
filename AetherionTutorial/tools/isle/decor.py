@@ -45,6 +45,7 @@ KINDS = {
     "stall_fish": dict(cmd=8323, lift=1.5, glow=((0, 2, 0, 13),), body="stall"),
     "stall_bakery": dict(cmd=8324, lift=1.5, glow=((0, 2, 0, 13),), body="stall"),
     "stall_cloth": dict(cmd=8325, lift=1.5, glow=((0, 2, 0, 13),), body="stall"),
+    "stall_gear": dict(cmd=8326, lift=1.5, glow=((0, 2, 0, 13),), body="stall"),
 }
 
 STALL_BODY = tuple((r, 0, f) for r in (-1, 0, 1) for f in (-1, 0, 1))

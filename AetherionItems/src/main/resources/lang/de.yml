@@ -1560,7 +1560,7 @@ text:
   - {en: "§7Wear it left. Throw spheres right. Numbers go up.", de: "§7Links tragen. Rechts Spheres werfen. Zahlen steigen."}
   - {en: "§7A polite sip. Then everything levels faster.", de: "§7Ein höflicher Schluck. Danach steigt alles schneller auf."}
   - {en: "§7A smaller sip. Same bad idea, shorter shift.", de: "§7Ein kleinerer Schluck. Gleiche dumme Idee, kürzere Schicht."}
-  - {en: "§d+5% XP §7on skills, Level, vanilla XP.", de: "§d+5% XP §7auf Skills, Aetherion-Stufe, Vanilla-XP."}
+  - {en: "§d+5% EXP §7on skills and your Level.", de: "§d+5% EXP §7auf Skills und dein Level."}
   - {en: "§d+4% damage§7, §d+3% defense§7, §d+5% coins§7.", de: "§d+4% Schaden§7, §d+3% Verteidigung§7, §d+5% Münzen§7."}
   - {en: "§8No potion icons. No night vision pulse.", de: "§8Keine Trank-Symbole. Kein Nachtsicht-Puls."}
   - {en: "§8Not real time. AFK in the lobby does not count.", de: "§8Keine Echtzeit. AFK in der Lobby zählt nicht."}
@@ -1593,7 +1593,7 @@ text:
   - {en: "§8Crafted storage — keeps inventory clean.", de: "§8Gecrafteter Stauraum — hält das Inventar sauber."}
   - {en: "§7Per item rarity:", de: "§7Pro Item-Seltenheit:"}
   - {en: "§6MAX. The menagerie filed a cease-and-desist.", de: "§6MAX. Die Menagerie hat dich abgemahnt."}
-  - {en: "§8Levels from catches. Rarer pets = more XP.", de: "§8Steigt durch Fänge auf. Seltenere Tiere = mehr XP."}
+  - {en: "§8Levels from catches. Rarer pets = more EXP.", de: "§8Steigt durch Fänge auf. Seltenere Tiere = mehr EXP."}
   - {en: "§aYour hoe", de: "§aDeine Hacke"}
   - {en: "§6MAX. The field has nothing left to prove.", de: "§6MAX. Das Feld muss niemandem mehr was beweisen."}
   - {en: "§6MAX. The forest has nothing left to prove.", de: "§6MAX. Der Wald muss niemandem mehr was beweisen."}

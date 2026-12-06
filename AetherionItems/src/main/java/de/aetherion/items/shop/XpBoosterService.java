@@ -73,7 +73,7 @@ public final class XpBoosterService implements Listener, Runnable {
     }
 
     public static String buffSummary() {
-        return "§d+5% XP§7, §d+4% damage§7, §d+3% defense§7, §d+5% coins";
+        return "§d+5% EXP§7, §d+4% damage§7, §d+3% defense§7, §d+5% coins";
     }
 
     public int scale(Player player, int amount) {
@@ -126,7 +126,7 @@ public final class XpBoosterService implements Listener, Runnable {
             if (next <= 0L) {
                 remaining.remove(id);
                 leftover.remove(id);
-                player.sendMessage("§5The phial runs dry. XP is ordinary again.");
+                player.sendMessage("§5The phial runs dry. EXP is ordinary again.");
             } else {
                 remaining.put(id, next);
                 de.aetherion.items.shop.AetherBloodVial.bless(player);

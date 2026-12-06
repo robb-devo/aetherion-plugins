@@ -33,7 +33,14 @@ public final class Spoken {
     private static final Map<UUID, Integer> BUSY_UNTIL = new ConcurrentHashMap<>();
     /** The separators the plugins used between a speaker's name and their line, longest first. */
     private static final String[] SEPARATORS = {" §8⟫ §f", "§8⟫ §f", " §8» §f", " §8» §7", "§8: §f", "§7: §f", "§8: §7", "§f: §7", "§7: "};
-    private static final int MAX_WAITING = 8;
+    /**
+     * Robb 2026-12-06 (fourth run): the plate "dreht durch", one message after the other. Fewer lines wait, each
+     * gets a breath before the next, and a line that was just said is not said again.
+     */
+    private static final int MAX_WAITING = 4;
+    private static final int GAP = 14;
+    private static final int REPEAT_TICKS = 400;
+    private static final Map<UUID, Map<String, Integer>> SAID = new ConcurrentHashMap<>();
     /** Characters one plate holds comfortably (two rows). */
     private static final int PIECE = 84;
     private static final java.util.Set<UUID> PUMPING = ConcurrentHashMap.newKeySet();
@@ -78,6 +85,12 @@ public final class Spoken {
 
     private static void enqueue(Player player, Line line) {
         UUID id = player.getUniqueId();
+        int tick = Bukkit.getCurrentTick();
+        Map<String, Integer> said = SAID.computeIfAbsent(id, k -> new ConcurrentHashMap<>());
+        said.values().removeIf(at -> tick - at > REPEAT_TICKS);
+        if (said.put(line.speaker() + '|' + strip(line.text()), tick) != null) {
+            return;
+        }
         ArrayDeque<Line> waiting = QUEUE.computeIfAbsent(id, k -> new ArrayDeque<>());
         // a long line is told in pieces the plate can hold (two rows), the speaker in front of the first
         String rest = strip(line.text());
@@ -134,8 +147,8 @@ public final class Spoken {
             }
             HudStage.caption(player, next.speaker(), next.text(), next.ticks());
             // the plate needs a moment to leave before the next line writes itself
-            BUSY_UNTIL.put(id, now + next.ticks() + 8);
-            step(id, next.ticks() + 8);
+            BUSY_UNTIL.put(id, now + next.ticks() + GAP);
+            step(id, next.ticks() + GAP);
         };
         if (delay <= 0 && Bukkit.isPrimaryThread()) {
             run.run();
@@ -169,6 +182,7 @@ public final class Spoken {
     public static void forget(UUID playerId) {
         if (playerId != null) {
             QUEUE.remove(playerId);
+            SAID.remove(playerId);
             BUSY_UNTIL.remove(playerId);
             PUMPING.remove(playerId);
         }

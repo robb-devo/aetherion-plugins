@@ -611,7 +611,7 @@ final class LullRun implements Listener {
             lines.add("§6+" + coins + (german ? " Münzen" : " coins"));
         }
         if (xp > 0) {
-            lines.add("§b+" + xp + (german ? " Bergbau-EP" : " Mining XP"));
+            lines.add("§b+" + xp + (german ? " Bergbau-EXP" : " Mining EXP"));
         }
         if (moduleLine != null) {
             lines.add((german ? "§fModul: " : "§fModule: ") + moduleLine);
@@ -637,9 +637,9 @@ final class LullRun implements Listener {
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f, 0.8f);
         player.sendMessage(LullText.c(german
                 ? "§dResonanzlauf geschafft §8· §f+" + splinters + " Lullsplitter" + (coins > 0 ? " §8· §6+" + coins + " Münzen" : "")
-                + (xp > 0 ? " §8· §b+" + xp + " Bergbau-EP" : "") + (moduleLine != null ? " §8· " + moduleLine : "")
+                + (xp > 0 ? " §8· §b+" + xp + " Bergbau-EXP" : "") + (moduleLine != null ? " §8· " + moduleLine : "")
                 : "§dResonance Run done §8· §f+" + splinters + " Lull Splinters" + (coins > 0 ? " §8· §6+" + coins + " coins" : "")
-                + (xp > 0 ? " §8· §b+" + xp + " Mining XP" : "") + (moduleLine != null ? " §8· " + moduleLine : "")));
+                + (xp > 0 ? " §8· §b+" + xp + " Mining EXP" : "") + (moduleLine != null ? " §8· " + moduleLine : "")));
     }
 
     private static void give(Player player, ItemStack item) {

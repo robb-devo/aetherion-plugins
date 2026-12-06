@@ -253,15 +253,23 @@ public final class BoosterSocketMenu implements Listener {
             for (int i : boosters) {
                 carried.add(items.getBoosterType(pockets.getItem(i)));
             }
-            for (int i = 0; i < 36 && out.size() < MAX_CALLS; i++) {
-                ItemStack stack = pockets.getItem(i);
-                if (stack == null || stack.getType().isAir() || stack.getAmount() != 1 || items.getBoosterType(stack) != null) {
-                    continue;
-                }
-                for (BoosterType type : carried) {
-                    if (de.aetherion.items.model.BoosterApplier.fits(items, stack, type)) {
-                        out.add(de.aetherion.core.api.ChromePage.playerSlot(SIZE / 9, i));
-                        break;
+            // the piece the running task names ("set the booster into your pick") wears the ring alone; only when
+            // no task names one, or the player does not carry it, the first pieces that fit do
+            String wanted = wantedGear(player);
+            for (int pass = wanted == null ? 1 : 0; pass < 2 && out.isEmpty(); pass++) {
+                for (int i = 0; i < 36 && out.size() < MAX_CALLS; i++) {
+                    ItemStack stack = pockets.getItem(i);
+                    if (stack == null || stack.getType().isAir() || stack.getAmount() != 1 || items.getBoosterType(stack) != null) {
+                        continue;
+                    }
+                    if (pass == 0 && !named(stack, wanted)) {
+                        continue;
+                    }
+                    for (BoosterType type : carried) {
+                        if (de.aetherion.items.model.BoosterApplier.fits(items, stack, type)) {
+                            out.add(de.aetherion.core.api.ChromePage.playerSlot(SIZE / 9, i));
+                            break;
+                        }
                     }
                 }
             }
@@ -283,6 +291,27 @@ public final class BoosterSocketMenu implements Listener {
             }
         }
         return out.stream().filter(slot -> slot >= 0).mapToInt(Integer::intValue).toArray();
+    }
+
+    /** The kind of gear the running task wants on the anvil ("pickaxe"), or null when no task names one. */
+    private static String wantedGear(Player player) {
+        try {
+            de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+            de.aetherion.core.api.QuestProgressAccess.JournalCall call = quests == null ? null : quests.journalCall(player);
+            if (call != null && "ANVIL".equalsIgnoreCase(call.tile()) && call.focus() != null && !call.focus().isBlank()) {
+                return call.focus().toLowerCase(java.util.Locale.ROOT);
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // no quests here: the plain rule
+        }
+        return null;
+    }
+
+    /** True when the item's id or material carries {@code kind} ("pickaxe": mining_pickaxe_2, IRON_PICKAXE). */
+    private boolean named(ItemStack stack, String kind) {
+        String id = items.getItemId(stack);
+        return id != null && id.toLowerCase(java.util.Locale.ROOT).contains(kind)
+                || stack.getType().name().toLowerCase(java.util.Locale.ROOT).contains(kind);
     }
 
     /** Shift-click on the seal: the item goes back into the inventory (not onto the cursor). */

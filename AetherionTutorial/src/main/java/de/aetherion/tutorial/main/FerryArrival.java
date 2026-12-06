@@ -423,6 +423,11 @@ public final class FerryArrival implements Listener {
             hidePet(true);
             cam = CineCam.start(plugin, player, camera(0), CineCam.GLIDE);
             cam.addWhite(4, 235);
+            try {
+                cam.coverUntilAttached();
+            } catch (LinkageError older) {
+                // an older Core: the first moment stays as it was
+            }
             task = Bukkit.getScheduler().runTaskTimer(plugin, this, 1L, 1L);
         }
 

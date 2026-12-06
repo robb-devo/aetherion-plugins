@@ -23,12 +23,15 @@ final class ForagingHud {
     private final Set<UUID> showing = ConcurrentHashMap.newKeySet();
 
     /** A fell in progress: how deep the notch is, and whether the gold spot is lit right now. */
-    void aiming(Player player, FellAim aim, int streak) {
+    void aiming(Player player, FellAim aim, int streak, AxeRhythm rhythm) {
         boolean german = AetherServices.german(player);
         boolean glow = aim.glowing();
+        // the strip is the notch; while a rhythm tier lasts it takes the tier's colour and the line names the tier
+        HudFocus.Tint plain = glow ? HudFocus.Tint.READY : HudFocus.Tint.GOOD;
         post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,
-                ForagingStrike.notchLine(german, aim.hits(), aim.hitsNeeded, glow, streak), aim.progress(),
-                glow ? HudFocus.Tint.READY : HudFocus.Tint.GOOD).notches(aim.hitsNeeded));
+                ForagingStrike.notchLine(german, aim.hits(), aim.hitsNeeded, glow, streak)
+                        + (rhythm == null || glow ? "" : rhythm.tag(player, german)),
+                aim.progress(), rhythm == null || glow ? plain : rhythm.tint(player, plain)).notches(aim.hitsNeeded));
     }
 
     /** Tutorial: the Forager cuts a notch — same bar, driven by the demo. */
@@ -71,6 +74,13 @@ final class ForagingHud {
     private void post(Player player, HudFocus.Focus focus) {
         if (player == null || !player.isOnline()) {
             return;
+        }
+        // 2026-12-06 (Robb: the mine's rhythm strip is "subtil und clean", use that for foraging): the fell is the
+        // same slim strip under the crosshair now, with a mark for every hit the trunk needs
+        try {
+            HudFocus.slim(OWNER);
+        } catch (LinkageError older) {
+            // an older Core draws the full element
         }
         showing.add(player.getUniqueId());
         HudFocus.show(player, focus);

@@ -257,7 +257,7 @@ public class CodexBrowser extends CodexView {
         }
         lore.add("");
         lore.add("§6Tiers pay out when you claim them:");
-        lore.add("§8 coins · Aetherion XP · Shards (V, VII, IX)");
+        lore.add("§8 coins · EXP · Shards (V, VII, IX)");
         lore.add("§6Every 10 levels is a milestone:");
         lore.add("§8 " + CodexText.strip(CodexPerks.perkLine(ledger, 1)) + ", permanent");
         lore.add("");

@@ -123,6 +123,14 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
                 (int) (tick - caption.since()), caption.ticks())) {
             moving = true;
         }
+        // bottom middle is ONE place: what somebody says (the caption) or, when nobody speaks, the short line
+        if (caption == null && laneDrawn()) {
+            net.kyori.adventure.text.Component lane = de.aetherion.core.api.ActionBarLane.line(player);
+            if (lane != null && ScreenArt.line(pen, HudText.runs(lane),
+                    de.aetherion.core.api.ActionBarLane.age(player), de.aetherion.core.api.ActionBarLane.left(player))) {
+                moving = true;
+            }
+        }
         carrier.show(player, pen.build());
         if (moving && gliding.add(player.getUniqueId())) {
             // a note glides in or out: the HUD's own round is every second tick, this one fills the tick between.
@@ -227,6 +235,54 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         }
     }
 
+    /** True when the short line (ActionBarLane) is drawn by the pack in the caption's place ({@code hud.lane-drawn}). */
+    @Override
+    public boolean laneDrawn() {
+        return plugin.getConfig().getBoolean("hud.lane-drawn", true);
+    }
+
+    /* ------------------------------------------------------------------ EXP gains */
+
+    private record Gain(long amount, long until) {
+    }
+
+    private static final java.util.Map<UUID, Gain> GAINS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** How long "+20 EXP" stands beside the bar; gains inside that time are added up. */
+    private static final int GAIN_TICKS = 60;
+    private static final int TAG_X = HudPen.PLATE_W + 4;
+
+    /**
+     * EXP the player just earned (a quest, a step, a skill level, a first craft): it is told in one fixed place,
+     * right of the EXP bar top left (Robb 2026-12-06: the gain popped up "weit über der XP Bar", and nobody knew
+     * that bar was the EXP). Several gains in a moment are one number.
+     */
+    public static void gained(Player player, long amount) {
+        if (player == null || amount <= 0L) {
+            return;
+        }
+        long now = org.bukkit.Bukkit.getCurrentTick();
+        GAINS.merge(player.getUniqueId(), new Gain(amount, now + GAIN_TICKS),
+                (old, add) -> new Gain(old.until() > now ? old.amount() + add.amount() : add.amount(), add.until()));
+    }
+
+    /** The "EXP" tag right of the bar, or the gain while one is fresh. */
+    private static void expTag(HudPen pen, Player player) {
+        Gain gain = GAINS.get(player.getUniqueId());
+        long now = org.bukkit.Bukkit.getCurrentTick();
+        if (gain != null && gain.until() <= now) {
+            GAINS.remove(player.getUniqueId(), gain);
+            gain = null;
+        }
+        if (gain == null) {
+            pen.at(TAG_X).small("EXP", 0, at(XP_Y - 2, PanelPalette.DIM));
+            return;
+        }
+        // fresh: white for a moment, then the bar's own colour
+        boolean fresh = gain.until() - now > GAIN_TICKS - 8;
+        pen.at(TAG_X).small("+" + compact(gain.amount()) + " EXP", 0,
+                at(XP_Y - 2, fresh ? PanelPalette.WHITE : PanelPalette.XP_FILL));
+    }
+
     /* ------------------------------------------------------------------ rows */
 
     private void level(HudPen pen, Player player) {
@@ -252,6 +308,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         if (px > 0) {
             pen.at(BAR_X + 1).fill(HudPen.Fill.XP, px, at(XP_Y, PanelPalette.XP_FILL));
         }
+        expTag(pen, player);
     }
 
     private static void health(HudPen pen, PlayerHud.Snapshot hud) {

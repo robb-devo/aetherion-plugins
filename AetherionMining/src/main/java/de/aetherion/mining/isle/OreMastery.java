@@ -145,7 +145,7 @@ public final class OreMastery {
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))
         ));
         player.sendMessage("§6✦ " + ore.colored() + " Mastery " + MineText.roman(tier) + " §8· §7" + perk
-                + " §8(permanent, that ore only) §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining XP");
+                + " §8(permanent, that ore only) §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP");
         if (tier < MAX_TIER) {
             player.sendMessage("§8Next tier at " + MineText.coins(threshold(ore, tier + 1)) + " "
                     + ore.display().toLowerCase() + ". Eldervale and The Veins count double.");

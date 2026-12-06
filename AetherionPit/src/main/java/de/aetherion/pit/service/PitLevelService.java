@@ -33,7 +33,7 @@ public final class PitLevelService {
         int gold = plugin.getConfig().getInt("economy.kill-gold", 8);
         addXp(killer, xp);
         addGold(killer, gold);
-        killer.sendMessage("§c+§f" + xp + " XP §8· §6+" + gold + "g");
+        killer.sendMessage("§c+§f" + xp + " EXP §8· §6+" + gold + "g");
         plugin.xpHud().sync(killer);
     }
 

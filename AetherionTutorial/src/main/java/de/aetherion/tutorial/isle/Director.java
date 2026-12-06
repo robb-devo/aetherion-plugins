@@ -857,12 +857,15 @@ public final class Director {
         if (!s.seen.add("exp-" + done.name())) {
             return;
         }
-        int amount = done.name().startsWith("TALK_") ? 40 : 20;
+        // 40 / 20 until 2026-12-06: Robb's fourth run came out of a Morningbell speedrun at Level 14 and was Level 2
+        // before Burr. At 20 / 10 the steps are 510 EXP of the island; with skill levels, first crafts and the first
+        // pet a speedrun ends near Level 9, and 10 to 15 is for those who do everything here.
+        int amount = done.name().startsWith("TALK_") ? 20 : 10;
         try {
             de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
             if (items != null && items.getSkills() != null) {
+                // the gain is told beside the EXP bar top left (StatusPanel.gained), no line of its own
                 items.getSkills().addBonusXp(p, amount);
-                de.aetherion.core.api.ActionBarLane.show(p, "§b+" + amount + " §fEXP", 40);
             }
         } catch (LinkageError | RuntimeException ignored) {
             // no skills here: nothing to pay into
@@ -1785,8 +1788,8 @@ public final class Director {
         return List.of(
                 Txt.t(p, "The Aetherlex is your book of pets: every kind you have seen, every kind you have caught, and where it lives.",
                         "Das Aetherlex ist dein Buch der Pets: jede Art, die du gesehen hast, jede, die du gefangen hast, und wo sie lebt."),
-                Txt.t(p, "Filling it pays. Every new kind gives Aetherion XP, and every third new kind gives you Catch Spheres.",
-                        "Es zu füllen lohnt sich. Jede neue Art bringt Aetherion XP, und jede dritte neue Art schenkt dir Catch Spheres."),
+                Txt.t(p, "Filling it pays. Every new kind gives EXP, and every third new kind gives you Catch Spheres.",
+                        "Es zu füllen lohnt sich. Jede neue Art bringt EXP, und jede dritte neue Art schenkt dir Catch Spheres."),
                 Txt.t(p, "Thirteen kinds live on this island alone. Squirrels in Burr's wood, a fox at the north wood, an owl on the Old Watch, a turtle on the beach.",
                         "Allein auf dieser Insel leben dreizehn Arten. Eichhörnchen in Burrs Wald, ein Fuchs am Nordwald, eine Eule auf dem Alten Wachturm, eine Schildkröte am Strand."),
                 Txt.t(p, "Open your Journal, then Pets. The Aetherlex is in the bottom row.",
@@ -2345,6 +2348,14 @@ public final class Director {
                                 null, null, "§2");
                     }
                 }, 50L);
+            }
+            if (s.step == Step.FELL_TREE && material != Material.OAK_LOG && material != Material.OAK_WOOD) {
+                // a tree gives its own wood now: Burr's lesson is the oak, another tree does not count for it
+                if (s.seen.add("not-oak")) {
+                    react(p, Cast.BURR, Txt.t(p, "Good wood, but not oak. The oaks are the dark, rough trunks behind me.",
+                            "Gutes Holz, aber keine Eiche. Die Eichen sind die dunklen, rauen Stämme hinter mir."));
+                }
+                return;
             }
             if (s.step == Step.FELL_TREE) {
                 s.a += Math.max(1, amount);

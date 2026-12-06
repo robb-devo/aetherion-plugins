@@ -1,0 +1,176 @@
+{
+  "ui.level_up": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.levelup",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "ui.level_up_big": {
+    "sounds": [
+      {
+        "name": "minecraft:ui.toast.challenge_complete",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.05
+      }
+    ]
+  },
+  "ui.skill_up": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.levelup",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "npc.talk.hat": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.bit": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bit",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.xylophone": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.xylophone",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.bass": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bass",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.chime": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.iron_xylophone": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.iron_xylophone",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.banjo": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.banjo",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.flute": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.didgeridoo": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.snare": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.snare",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.cow_bell": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.cow_bell",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.guitar": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.guitar",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.pling": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.pling",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.bell": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.harp": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.harp",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.basedrum": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.basedrum",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.amethyst": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "npc.talk.page": {
+    "sounds": [
+      {
+        "name": "minecraft:ui.button.click",
+        "type": "event"
+      }
+    ]
+  }
+}

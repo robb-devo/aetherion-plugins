@@ -59,6 +59,9 @@ public final class MineLesson {
     private static final int REWARD_XP = 120;
     private static final int STEADY_XP = 60;
     private static final String DONE_NOTE = "ISLE_LESSON_MINE";
+    /** The way after the lesson: sent to Otto, then (once his board was read) to the lift. */
+    private static final String WAY_OTTO = "way_otto";
+    private static final String WAY_LIFT = "way_lift";
 
     private final MineIsle isle;
     private final Map<UUID, BossBar> bars = new HashMap<>();
@@ -184,13 +187,13 @@ public final class MineLesson {
             case MEET -> hook(player);
             case STRIKE -> {
                 remind(player, t(player,
-                        "Any rock, {player}. Every hit fills the small bar under your crosshair. Don't pause longer than two seconds, and hit until it says Steady Pick.",
-                        "Jeder Fels, {player}. Jeder Schlag füllt den kleinen Balken unter deinem Fadenkreuz. Mach keine Pause über zwei Sekunden und schlag, bis dort Steady Pick steht."));
+                        "Hit rock until the bar under your crosshair reads Steady Pick, {player}. No pause longer than two seconds.",
+                        "Schlag auf Fels, bis der Balken unter deinem Fadenkreuz Steady Pick zeigt, {player}. Keine Pause über zwei Sekunden."));
                 pointQuarry(player);
             }
             case FIND -> remind(player, t(player,
-                    "Third thing: stop hitting and let the bar run out. Where you dug, a geode grows out of the rock. Hit it open and bring me what is inside.",
-                    "Das Dritte: Hör auf zu schlagen und lass den Balken leerlaufen. Wo du gegraben hast, wächst eine Geode aus dem Fels. Schlag sie auf und bring mir, was drin ist."));
+                    "Finds: stop hitting and let the bar run out. A geode grows where you dug. Break it open and bring me what is inside.",
+                    "Funde: Hör auf zu schlagen und lass den Balken leerlaufen. Wo du gegraben hast, wächst eine Geode. Schlag sie auf und bring mir, was drin ist."));
             case RETURN -> close(player);
             default -> {
             }
@@ -227,23 +230,24 @@ public final class MineLesson {
                         "Zu schwach für Kupfer. Nimm meine Ersatzhacke, die zeigt ⛏ 14.")
                 : t(player, "That opens coal and copper. Iron comes with your next pick.",
                         "Das öffnet Kohle und Kupfer. Eisen kommt mit deiner nächsten Hacke.");
+        // Robb 2026-12-06: "etwas genauer und weniger wirr". One thought a line, numbers only where they are needed.
         return List.of(
-                t(player, "Mining on this rock is three things, {player}: your pick's power, your rhythm, and what the rock leaves behind. One at a time.",
-                        "Bergbau auf diesem Fels sind drei Dinge, {player}: die Kraft deiner Hacke, dein Rhythmus und das, was der Fels zurücklässt. Eins nach dem anderen."),
-                t(player, "First, power. It is the ⛏ number on your pick. Every ore asks for one: coal 8, copper 14, iron 24. Below that the pick bounces off.",
-                        "Erstens, Kraft. Das ist die ⛏-Zahl auf deiner Hacke. Jedes Erz verlangt eine: Kohle 8, Kupfer 14, Eisen 24. Darunter prallt die Hacke ab."),
+                t(player, "Three things make a miner here, {player}: power, rhythm, finds. I show you each one at the rock.",
+                        "Drei Dinge machen hier einen Bergmann, {player}: Kraft, Rhythmus, Funde. Ich zeig dir jedes am Fels."),
+                t(player, "Power is the ⛏ number on your pick. Coal needs 8, copper 14, iron 24. Too low, and the pick bounces off.",
+                        "Kraft ist die ⛏-Zahl auf deiner Hacke. Kohle braucht 8, Kupfer 14, Eisen 24. Ist sie zu klein, prallt die Hacke ab."),
                 reads + " " + verdict);
     }
 
     /** "Show me how.": the rhythm, said plainly, with where to look and what to do right now. */
     private void teachRhythm(Player player) {
         List<String> lines = List.of(
-                t(player, "Second, rhythm. Hit rock, any rock, and watch the small bar under your crosshair. Every hit fills it.",
-                        "Zweitens, Rhythmus. Schlag auf Fels, egal welchen, und schau auf den kleinen Balken unter deinem Fadenkreuz. Jeder Schlag füllt ihn."),
-                t(player, "Keep hitting and it climbs. Pause longer than two seconds and it runs out again. Ore fills it twice as fast as bare stone.",
-                        "Schlag weiter, und er steigt. Machst du länger als zwei Sekunden Pause, läuft er wieder leer. Erz füllt ihn doppelt so schnell wie blanker Stein."),
-                t(player, "At twenty it reads Steady Pick: more ore from every block and a faster swing. Go on: the arrow up top leads to the nearest face, any rock will do. Hit until it says Steady Pick.",
-                        "Bei zwanzig steht dort Steady Pick: mehr Erz aus jedem Block und ein schnellerer Schlag. Na los: Der Pfeil oben führt zur nächsten Abbauwand, jeder Fels zählt. Schlag, bis dort Steady Pick steht."));
+                t(player, "Rhythm: hit rock and keep hitting. Every hit fills the small bar under your crosshair.",
+                        "Rhythmus: Schlag auf Fels und hör nicht auf. Jeder Schlag füllt den kleinen Balken unter deinem Fadenkreuz."),
+                t(player, "Pause longer than two seconds and it drains. When it is full it reads Steady Pick: more ore, faster swing.",
+                        "Bei mehr als zwei Sekunden Pause läuft er leer. Ist er voll, steht dort Steady Pick: mehr Erz, schnellerer Schlag."),
+                t(player, "Your task: follow the arrow to the rock face and hit until it says Steady Pick. Any rock counts.",
+                        "Deine Aufgabe: Folg dem Pfeil zur Abbauwand und schlag, bis dort Steady Pick steht. Jeder Fels zählt."));
         List<TalkAccess.Reply> chips = List.of(new TalkAccess.Reply(t(player, "I'll try it.", "Ich probier's."),
                 NamedTextColor.GOLD, () -> startStrike(player), t(player, "I'll try it.", "Ich probier's.")));
         if (!speak(player, lines, chips)) {
@@ -342,36 +346,34 @@ public final class MineLesson {
             quests.noteUsed(player, DONE_NOTE);
         }
         reported.add(player.getUniqueId());
-        // the two closing lines, then the keep line (signature find) and the way back (strand design 4.6, E5)
+        // Robb 2026-12-06: the close was four lines with five names in them. Now: what was learned, then ONE next
+        // step (Otto), and that the lift comes after him. The arrow goes to Otto by itself; nobody has to ask.
         List<String> lines = List.of(
-                t(player, "That is mining here, {player}. Power opens the rock, rhythm gets more out of it, and a series that ends leaves a find.",
-                        "So geht Bergbau hier, {player}. Kraft öffnet den Fels, Rhythmus holt mehr heraus, und eine Serie, die endet, lässt einen Fund zurück."),
-                t(player, "What next, in this order: Otto's contracts pay coins for ore. Copper and iron make your next pick. Brann at the forge raises a blueprint tool.",
-                        "Wie es weitergeht, in dieser Reihenfolge: Ottos Aufträge zahlen Münzen für Erz. Aus Kupfer und Eisen wird deine nächste Hacke. Brann an der Schmiede hebt ein Bauplan-Werkzeug."),
-                t(player, "The deeper you go, the better the ore, and the more power it asks. Keep this first find: at Mining twenty the Assayer on Ore Ridge asks for exactly this one.",
-                        "Je tiefer du gehst, desto besser das Erz, und desto mehr Kraft verlangt es. Behalt diesen ersten Fund: Bei Mining 20 will der Assayer auf dem Ore Ridge genau den."),
-                t(player, "The pad home is by my lamp. Otto first.",
-                        "Das Pad nach Hause ist an meiner Lampe. Zuerst zu Otto."));
+                t(player, "That is all three, {player}. Power opens the rock, rhythm gets more out of it, and a series that ends leaves a find.",
+                        "Das sind alle drei, {player}. Kraft öffnet den Fels, Rhythmus holt mehr heraus, und eine Serie, die endet, lässt einen Fund zurück."),
+                t(player, "Keep this first find. The Assayer asks for exactly this one when you reach Mining 20.",
+                        "Behalt diesen ersten Fund. Der Assayer will genau den, wenn du Mining 20 hast."),
+                t(player, "Now go to Otto, the arrow leads you. He pays coins for ore. After him the lift takes you down: deeper rock, better ore.",
+                        "Geh jetzt zu Otto, der Pfeil führt dich. Er zahlt Münzen für Erz. Danach bringt dich der Lift nach unten: tieferer Fels, besseres Erz."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
-        chips.add(new TalkAccess.Reply(t(player, "Otto's contracts", "Ottos Aufträge"), NamedTextColor.GOLD,
-                () -> pointRole(player, MineRole.CLERK), t(player, "Where's Otto?", "Wo ist Otto?")));
+        chips.add(new TalkAccess.Reply(t(player, "On my way.", "Bin unterwegs."), NamedTextColor.GOLD,
+                () -> say(player, t(player, "Mind your lamp.", "Pass auf deine Lampe auf.")), t(player, "On my way.", "Bin unterwegs.")));
         chips.add(new TalkAccess.Reply(t(player, "Brann's forge", "Branns Schmiede"), NamedTextColor.YELLOW,
                 () -> pointRole(player, MineRole.FORGEMASTER), t(player, "Where's the forge?", "Wo ist die Schmiede?")));
         chips.add(new TalkAccess.Reply(t(player, "Way home?", "Weg nach Hause?"), NamedTextColor.AQUA,
                 () -> pointHome(player), t(player, "How do I get home?", "Wie komm ich heim?")));
-        chips.add(new TalkAccess.Reply(t(player, "Bye.", "Tschüss."), NamedTextColor.DARK_GRAY,
-                () -> say(player, t(player, "Mind your lamp.", "Pass auf deine Lampe auf.")), t(player, "Bye.", "Tschüss.")));
         if (!speak(player, lines, chips)) {
             if (bubbles(player)) {
-                // the bubble is busy or out of reach: one line over the hotbar, the arrow does the rest
-                chat(player, lines.get(1));
+                // the bubble is busy or out of reach: one line on the plate, the arrow does the rest
+                chat(player, lines.get(2));
             } else {
                 for (String line : lines) {
                     chat(player, line);
                 }
             }
-            pointRole(player, MineRole.CLERK);
         }
+        isle.compass().guide(player, MineRole.CLERK);
+        isle.profiles().of(player).claimMark(WAY_OTTO);
         forgeNote(player);
     }
 
@@ -398,6 +400,37 @@ public final class MineLesson {
             chat(player, t(player, "Brann's forge raises your blueprint tool, Tier I to IV.",
                     "Branns Schmiede hebt dein Bauplan-Werkzeug, Stufe I bis IV."));
         }
+    }
+
+    /**
+     * Otto's board was opened. For a miner the lesson sent here (once): the arrow moves on to the lift at the
+     * Headframe, with one small note why (Robb 2026-12-06: "erstmal kurz zum fahrstuhl schicken, dann runter").
+     */
+    void onOtto(Player player) {
+        MineProfiles.Profile profile = isle.profiles().of(player);
+        if (profile.lesson != DONE || profile.mark(WAY_OTTO) <= 0 || !profile.claimMark(WAY_LIFT)) {
+            return;
+        }
+        isle.profiles().markDirty();
+        Location lift = isle.lift().topGate();
+        if (lift == null) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
+            if (!player.isOnline() || !MineWorld.onIsle(isle.plugin(), player)) {
+                return;
+            }
+            isle.compass().guide(player, t(player, "§eThe lift §7(way down)", "§eDer Lift §7(Weg nach unten)"), lift);
+            try {
+                de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.ARROW,
+                        MineText.legacy(t(player, "§6The way down", "§6Der Weg nach unten")), NamedTextColor.GOLD,
+                        List.of(MineText.legacy(t(player, "§7The lift at the Headframe. Its first", "§7Der Lift am Headframe. Sein erster")),
+                                MineText.legacy(t(player, "§7stop opens on the Haul Road below.", "§7Halt öffnet sich unten an der Haul Road."))),
+                        200);
+            } catch (LinkageError | RuntimeException older) {
+                // an older Core: the arrow stands alone
+            }
+        }, 40L);
     }
 
     private void pointRole(Player player, MineRole role) {
@@ -448,8 +481,8 @@ public final class MineLesson {
         Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
             if (player.isOnline() && isle.profiles().of(player).lesson == FIND) {
                 tell(player, t(player,
-                        "That is Steady Pick. Now the third thing: stop hitting and let the bar run out. Where you dug, a geode grows out of the rock.",
-                        "Das ist Steady Pick. Jetzt das Dritte: Hör auf zu schlagen und lass den Balken leerlaufen. Wo du gegraben hast, wächst eine Geode aus dem Fels."));
+                        "That is Steady Pick. Now the finds: stop hitting and let the bar run out. A geode grows where you dug. Bring me what is inside.",
+                        "Das ist Steady Pick. Jetzt die Funde: Hör auf zu schlagen und lass den Balken leerlaufen. Wo du gegraben hast, wächst eine Geode. Bring mir, was drin ist."));
             }
         }, 50L);
     }

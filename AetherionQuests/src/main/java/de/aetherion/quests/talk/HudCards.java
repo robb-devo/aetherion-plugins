@@ -297,12 +297,24 @@ public final class HudCards implements Listener {
         long lastProbe = -10;
         Location lastAt;
         boolean shimmer;
+        /**
+         * The card rides the player in their own client (Core's ScreenRide): it stands still on the screen. Its
+         * pictures are shifted by {@code rideY / rideZ} (blocks, in the view's frame) because the seat is a little
+         * above the eye; the shift is right for the view's pitch {@code ridePitch} and follows it in big steps.
+         */
+        boolean riding;
+        float rideY;
+        float rideZ;
+        float ridePitch;
 
         Shown(Card card, UUID owner) {
             this.card = card;
             this.owner = owner;
         }
     }
+
+    /** Cards ride the player in their own client ({@code hud-cards.ride}); see {@link Shown#riding}. */
+    private boolean ride = true;
 
     private HudCards(AetherionQuests plugin) {
         this.plugin = plugin;
@@ -335,6 +347,7 @@ public final class HudCards implements Listener {
         bigHold = (int) clamp(cfg.getInt("hud-cards.big-hold-ticks", 80), 30, 400);
         toastHold = (int) clamp(cfg.getInt("hud-cards.toast-hold-ticks", 56), 20, 300);
         toastsUnderCompass = cfg.getBoolean("hud-cards.toasts-under-compass", true);
+        ride = cfg.getBoolean("hud-cards.ride", true);
         // 2026-12-05 (Robb: "mining 10 ist nicht gesaved, wird während des minings sofort weg geklickt"): staying
         // was a switch that only two live configs had set, so on the mainland a big card still went with the next
         // swing of the pickaxe. Now it is how big cards are everywhere: they stay until the player sneaks, and a
@@ -596,8 +609,69 @@ public final class HudCards implements Listener {
         }
     }
 
+    /** The card's displays, for the seat. */
+    private static List<Entity> displays(Shown sh) {
+        List<Entity> out = new ArrayList<>(sh.pieces.size());
+        for (Piece p : sh.pieces) {
+            if (p.display.isValid()) {
+                out.add(p.display);
+            }
+        }
+        return out;
+    }
+
+    /** Sets the shift that brings a riding card from its seat down to the eye, for the view's pitch now. */
+    private static void rideShift(Player player, Shown sh) {
+        double above = de.aetherion.core.api.ScreenRide.above(player);
+        float pitch = player.getLocation().getPitch();
+        double rad = Math.toRadians(pitch);
+        sh.ridePitch = pitch;
+        sh.rideY = (float) (-above * Math.cos(rad));
+        sh.rideZ = (float) (-above * Math.sin(rad));
+    }
+
+    /**
+     * A riding card: the client keeps it at the player, so nothing is moved here every tick. The seat is said again
+     * every half second (the server's own passenger list would drop it), the shift follows the view once it has
+     * turned up or down by a good piece and the card has finished drawing itself, and the displays' real place is
+     * brought along only so that the server keeps showing them (a walk away, another world).
+     */
+    private void ride(Player player, Shown sh) {
+        long age = tick - sh.born;
+        if (age % 10 == 2) {
+            if (!de.aetherion.core.api.ScreenRide.seat(player, displays(sh))) {
+                sh.riding = false;
+                moveAll(sh, 1);
+                return;
+            }
+        }
+        if (sh.closeAt < 0 && age > sh.revealEnd + 4
+                && Math.abs(player.getLocation().getPitch() - sh.ridePitch) > 14f) {
+            rideShift(player, sh);
+            moveAll(sh, 3);
+        }
+        Location eye = player.getEyeLocation();
+        if (sh.lastAt == null || sh.lastAt.getWorld() != eye.getWorld() || sh.lastAt.distanceSquared(eye) > 36.0) {
+            sh.lastAt = eye;
+            for (Piece p : sh.pieces) {
+                if (p.display.isValid()) {
+                    p.display.teleport(eye);
+                }
+            }
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && sh.riding) {
+                    de.aetherion.core.api.ScreenRide.seat(player, displays(sh));
+                }
+            }, 2L);
+        }
+    }
+
     /** Move every piece to the eye, ahead by speed × (ping + a tick of interpolation); nothing to send when still. */
     private void follow(Player player, Shown sh) {
+        if (sh.riding) {
+            ride(player, sh);
+            return;
+        }
         Location eye = player.getEyeLocation();
         Motion m = motion.computeIfAbsent(player.getUniqueId(), k -> new Motion());
         Vector now = eye.toVector();
@@ -993,10 +1067,31 @@ public final class HudCards implements Listener {
         if (sh.pieces.isEmpty()) {
             return null;
         }
+        // 2026-12-06 (Robb: the cards drag behind when you walk): the card rides the player in their own client
+        // and stands still on the screen. Without ProtocolLib it is moved to the eye every tick as before.
+        if (ride) {
+            sh.riding = true;
+            sh.lastAt = eye;
+            rideShift(player, sh);
+        }
         // back to front: the client draws them in the order it learns of them
         for (Piece p : sh.pieces) {
             applyNow(sh, p);
             player.showEntity(plugin, p.display);
+        }
+        if (sh.riding) {
+            boolean seated;
+            try {
+                seated = de.aetherion.core.api.ScreenRide.seat(player, displays(sh));
+            } catch (LinkageError ex) {
+                seated = false;
+            }
+            if (!seated) {
+                sh.riding = false;
+                for (Piece p : sh.pieces) {
+                    applyNow(sh, p);
+                }
+            }
         }
         if (big) {
             sh.revealEnd = 12L + sh.tiles.size() * 5L + sh.rows * 4L + 4L;
@@ -1520,6 +1615,9 @@ public final class HudCards implements Listener {
         if (k < 0.999f) {
             t.mul(k);
             s.mul(k);
+        }
+        if (sh.riding) {
+            t.add(0f, sh.rideY, sh.rideZ);
         }
         return new Transformation(t, left, s, new Quaternionf());
     }

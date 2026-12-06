@@ -219,8 +219,8 @@ public final class FieldLesson {
 
     private void stakes(Player player) {
         List<String> lines = List.of(
-                t(player, "Every shining crop gives an extra crop and XP. Catch more in a row: +10, +25, then +50 crop Fortune.",
-                        "Jede glänzende Pflanze gibt eine Extra-Ernte und XP. Schnapp dir mehr am Stück: +10, +25, dann +50 Ernte-Glück."),
+                t(player, "Every shining crop gives an extra crop and EXP. Catch more in a row: +10, +25, then +50 crop Fortune.",
+                        "Jede glänzende Pflanze gibt eine Extra-Ernte und EXP. Schnapp dir mehr am Stück: +10, +25, dann +50 Ernte-Glück."),
                 t(player, "Let a shine fade and you lose a step. Keep your eyes open, not just your hands.",
                         "Lässt du einen Glanz verblassen, verlierst du eine Stufe. Augen auf, nicht nur die Hände."));
         List<TalkAccess.Reply> chips = List.of(new TalkAccess.Reply(t(player, "Show me.", "Zeig her."),

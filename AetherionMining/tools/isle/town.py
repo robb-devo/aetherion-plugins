@@ -259,10 +259,9 @@ def tower(w):
         line(w, 51, top, z, 55, top, z)
     c = Canvas(w, 51, top + 1, z1)
     gable_roof(c, 0, 0, 4, z2 - z1, 0, COPPER, ridge_axis="z", overhang=1, steep=False)
-    # the rope: down to the cage from the wheel's front, and from its back at 45 degrees to the winding house
-    for y in range(RIM + 5, int(wy) + 1):
-        if w.is_air(CAGE[0], y, CAGE[1]):
-            w.set(CAGE[0], y, CAGE[1], "chain[axis=y]")
+    # the rope: from the wheel's back at 45 degrees to the winding house. The fall down to the cage is the lift's
+    # own rope (MineLift draws it from the cage up to `rope-top`, the wheel's axle height), so no chain hangs here.
+    w.places["lift"]["rope_top"] = wy
     k = wr * math.sqrt(0.5)
     ry, rz = wy + k, wz - k                                               # where the rope leaves the wheel
     end = ROPE_HOLE[0] + 0.5                                              # the height it enters the roof at
@@ -284,19 +283,22 @@ def tower(w):
 
 
 def rope_dormer(w, ridge):
-    """Where the hoist rope comes into the winding house: a slot in the ridge under a small timber hood."""
+    """Where the hoist rope comes into the winding house: a slot in the ridge inside a low dormer. Two timber
+    cheeks lie on the roof beside the slot, a slate hood covers its back and rises one step towards the rope, the
+    side the rope comes in by stays open. (Until 2026-12-06 the hood's timbers hung a block over the roof with
+    nothing under them.)"""
     wy, wz, wr = WHEEL
     k = wr * math.sqrt(0.5)
-    z = int(math.floor(wz - k - (wy + k - (ridge + 0.5))))
+    z = int(math.floor(wz - k - (wy + k - (ridge + 0.5))))           # the ridge cell the rope ends in
+    for zz in range(z - 2, z + 2):
+        for x in (52, 54):
+            w.set(x, ridge, zz, log("z"))                              # the cheeks, on the roof's top course
     for zz in (z - 1, z, z + 1):
         w.set(53, ridge, zz, "air")
-        for x in (52, 54):
-            w.set(x, ridge + 1, zz, log("z"))
-        if zz != z + 1:
-            w.set(53, ridge + 2, zz, slab("dark_oak"))
-            for x in (52, 54):
-                w.set(x, ridge + 2, zz, slab("dark_oak"))
-    w.set(53, ridge + 1, z - 1, "dark_oak_planks")
+    w.set(53, ridge, z - 2, "dark_oak_planks")                         # the back of the dormer
+    for zz in (z - 2, z - 1, z):
+        for x in (52, 53, 54):
+            w.set(x, ridge + 1, zz, slab("deepslate_tile", top=(zz == z)))
 
 
 ROPE_HOLE = [0]

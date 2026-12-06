@@ -364,27 +364,16 @@ public final class JournalMenu {
      * Opening
      * ========================================================= */
 
-    /** The book as the hotbar item opens it: a new chapter first, then the bookmark, else Today. */
+    /**
+     * The book as the hotbar item opens it: always on Today (Robb 2026-12-05 and again 2026-12-06: "ich sagte doch,
+     * man öffnet das journal, und man is auf today"). Until now a new chapter, a lesson's chapter or the page the
+     * book was left on came first. Today itself points at what a lesson wants and at what is new.
+     */
     public void open(Player player) {
         if (player == null) {
             return;
         }
-        Read read = new Read(player);
-        Chapter fresh = read.firstNew();
-        if (fresh != null) {
-            open(player, fresh, read);
-            return;
-        }
-        // Robb 2026-12-05: "wenn man das journal öffnet, landet man immer auf today". A lesson's tile opens its own
-        // chapter (the tile it wants is right there), else the page the player left the book on, else Today.
-        Chapter chapter = Chapter.TODAY;
-        Bookmark mark = bookmarks.get(player.getUniqueId());
-        if (read.guide != null && read.visible.contains(read.guide.tile().chapter)) {
-            chapter = read.guide.tile().chapter;
-        } else if (mark != null && read.visible.contains(mark.chapter())) {
-            chapter = mark.chapter();
-        }
-        open(player, chapter, read);
+        open(player, Chapter.TODAY, new Read(player));
     }
 
     /** Turns straight to {@code chapter} (Today when it is not in the book yet). */

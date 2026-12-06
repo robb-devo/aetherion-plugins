@@ -138,6 +138,7 @@ public final class MineIsle implements Listener, StatProvider {
         lesson.start();
         scenes.start();
         lift.start();
+        contracts.start();
         try {
             ActiveEquipmentStats.registerProvider(this);
             itemsHooked = true;
@@ -150,6 +151,7 @@ public final class MineIsle implements Listener, StatProvider {
 
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        contracts.shutdown();
         lift.shutdown();
         scenes.shutdown();
         lesson.shutdown();
@@ -318,7 +320,7 @@ public final class MineIsle implements Listener, StatProvider {
             MineSkills.bonus(player, xp);
             HudStage.title(player, net.kyori.adventure.title.Title.title(
                     MineText.legacy(band.colored()),
-                    MineText.legacy("§a+" + xp + " Mining XP §8· §e+" + MineText.num(band.fortune()) + " ore Fortune here"),
+                    MineText.legacy("§a+" + xp + " Mining EXP §8· §e+" + MineText.num(band.fortune()) + " ore Fortune here"),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(200),
                             java.time.Duration.ofMillis(2400), java.time.Duration.ofMillis(500))));
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 0.5f, 0.6f);
@@ -359,7 +361,7 @@ public final class MineIsle implements Listener, StatProvider {
         MineSkills.coins(player, coins);
         MineSkills.bonus(player, xp);
         player.sendMessage("§6⚒ Shift logged! §7Streak §f" + profile.streak + " day" + (profile.streak == 1 ? "" : "s")
-                + " §8· §e+" + days + " ore Fortune on the isle §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining XP");
+                + " §8· §e+" + days + " ore Fortune on the isle §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP");
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.7f, 1.2f);
         player.spawnParticle(Particle.WAX_ON, player.getLocation().add(0, 1.6, 0), 12, 0.4, 0.3, 0.4, 0.0);
     }
@@ -600,6 +602,10 @@ public final class MineIsle implements Listener, StatProvider {
 
     ForemanContracts contracts() {
         return contracts;
+    }
+
+    MineLift lift() {
+        return lift;
     }
 
     MineEvents events() {

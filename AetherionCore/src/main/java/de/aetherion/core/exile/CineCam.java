@@ -85,6 +85,10 @@ public final class CineCam {
     private final ItemDisplay cam;
     private final List<TextDisplay> white = new ArrayList<>();
     private boolean attached;
+    private int attachTick;
+    /** The client's eyes are covered by the pack's white overlay until the lens has them (see coverUntilAttached). */
+    private boolean covered;
+    private static final int COVER_KEEP = 14;
     private int sentHolds;
     private final int bornTick = Bukkit.getCurrentTick();
     private int lastSendTick;
@@ -184,8 +188,52 @@ public final class CineCam {
 
     private void attach() {
         attached = true;
+        attachTick = Bukkit.getCurrentTick();
         viewer.setSpectatorTarget(cam);
         lastSendTick = Bukkit.getCurrentTick();
+    }
+
+    /**
+     * Covers the client's own eyes until the lens has them (Robb 2026-12-06: "wenn man auf mmo-r ankommt, kann man
+     * ganz am anfang bei der cutscene kurz sich umschauen"). After a join the lens and its white sheets are
+     * entities: they reach the client a moment after the ground does, and in that moment a free spectator saw the
+     * bay and could turn. The game draws one picture over the whole screen without any entity: the overlay of a
+     * carved pumpkin on the own head, and the served pack paints that overlay in the films' white. So the client is
+     * told (it alone, nothing changes on the server) that it wears one, at once and again every few ticks, and gets
+     * its real head slot back {@link #COVER_KEEP} ticks after the lens took hold, inside the white. Without the pack
+     * it is the game's own pumpkin frame for that second.
+     */
+    public void coverUntilAttached() {
+        if (covered || attached || !viewer.isOnline()) {
+            return;
+        }
+        covered = true;
+        cover();
+    }
+
+    private void cover() {
+        try {
+            viewer.sendEquipmentChange(viewer, org.bukkit.inventory.EquipmentSlot.HEAD,
+                    new org.bukkit.inventory.ItemStack(org.bukkit.Material.CARVED_PUMPKIN));
+        } catch (Throwable ex) {
+            covered = false;
+        }
+    }
+
+    private void uncover() {
+        if (!covered) {
+            return;
+        }
+        covered = false;
+        if (viewer.isOnline()) {
+            try {
+                viewer.sendEquipmentChange(viewer, org.bukkit.inventory.EquipmentSlot.HEAD,
+                        viewer.getInventory().getHelmet());
+                viewer.updateInventory();
+            } catch (Throwable ignored) {
+                // the next inventory update puts the real slot back
+            }
+        }
     }
 
     private boolean lensSent() {
@@ -217,6 +265,13 @@ public final class CineCam {
         lastHoldTick = Bukkit.getCurrentTick();
         if (viewer.getGameMode() != GameMode.SPECTATOR) {
             viewer.setGameMode(GameMode.SPECTATOR);
+        }
+        if (covered) {
+            if (attached && lastHoldTick - attachTick >= COVER_KEEP) {
+                uncover();
+            } else if (lastHoldTick % 5 == 0) {
+                cover();                                // an inventory update in between took it off: on again
+            }
         }
         if (!attached) {
             // waiting for the lens's chunk: the player stays on the spot (inside the white), not where they joined
@@ -387,6 +442,7 @@ public final class CineCam {
      */
     public void end(Location feet, GameMode mode) {
         letGo = true;
+        uncover();
         try {
             viewer.setSpectatorTarget(null);
         } catch (Throwable ignored) {
@@ -405,6 +461,7 @@ public final class CineCam {
 
     public void remove() {
         letGo = true;
+        uncover();
         ACTIVE.remove(viewer.getUniqueId(), this);
         if (fade != null) {
             fade.cancel();

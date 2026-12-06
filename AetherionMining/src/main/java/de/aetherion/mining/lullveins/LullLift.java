@@ -488,7 +488,7 @@ final class LullLift implements Listener {
             d.setPersistent(false);
             d.addScoreboardTag(Lullveins.PROP_TAG);
             d.setTeleportDuration(2);
-            d.setViewRange(4.0f);
+            d.setViewRange(2.0f);
         });
         Rider rider = new Rider(player, seat, dz, exitAt);
         player.setFallDistance(0f);
@@ -633,7 +633,7 @@ final class LullLift implements Listener {
             d.setPersistent(false);
             d.addScoreboardTag(Lullveins.PROP_TAG);
             d.setTeleportDuration(2);
-            d.setViewRange(4.0f);
+            d.setViewRange(2.0f);
         });
         BlockData deck = Material.DARK_OAK_PLANKS.createBlockData();
         BlockData copper = Material.WAXED_CUT_COPPER.createBlockData();
@@ -678,7 +678,7 @@ final class LullLift implements Listener {
             i.addScoreboardTag(Lullveins.PROP_TAG);
             i.setItemStack(lampItem());
             i.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            i.setViewRange(4.0f);
+            i.setViewRange(2.0f);
             i.setBrightness(new Display.Brightness(15, 15));
             i.setTransformation(new Transformation(new Vector3f(0f, 2.18f - (float) SEAT_UP, 0f), new Quaternionf(),
                     new Vector3f(1.2f), new Quaternionf()));
@@ -714,7 +714,7 @@ final class LullLift implements Listener {
             b.setPersistent(false);
             b.addScoreboardTag(Lullveins.PROP_TAG);
             b.setBlock(data);
-            b.setViewRange(4.0f);
+            b.setViewRange(2.0f);
             b.setBrightness(new Display.Brightness(13, 15));
             b.setTransformation(new Transformation(translation, new Quaternionf(), new Vector3f(w, h, d), new Quaternionf()));
         });

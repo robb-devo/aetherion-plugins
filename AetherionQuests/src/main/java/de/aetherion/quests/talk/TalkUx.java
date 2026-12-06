@@ -1257,7 +1257,7 @@ public final class TalkUx implements Listener {
                     continue;
                 }
                 String amount = String.valueOf(reward.getAmount());
-                String name = TalkText.strip(String.valueOf(reward.getName()));
+                String name = TalkText.strip(reward.label());
                 add.accept(Component.text(" • ", TalkChrome.FAINT)
                                 .append(Component.text(amount, TalkChrome.READY))
                                 .append(Component.text(" " + name + " ", TalkChrome.TEXT)),
@@ -1649,7 +1649,7 @@ public final class TalkUx implements Listener {
                 return true;
             }
             advances.merge(s.playerId, 1, Integer::sum);
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 0.22f, 1.35f);
+            player.playSound(player.getLocation(), "aetherion:npc.talk.page", SoundCategory.MASTER, 0.22f, 1.35f);
             nextPage(player, s);
             return true;
         }
@@ -1659,7 +1659,7 @@ public final class TalkUx implements Listener {
             }
             advances.merge(s.playerId, 1, Integer::sum);
             s.acked = true;
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 0.22f, 1.35f);
+            player.playSound(player.getLocation(), "aetherion:npc.talk.page", SoundCategory.MASTER, 0.22f, 1.35f);
             showLine(player, s, s.queue.poll());
             return true;
         }

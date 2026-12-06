@@ -10,8 +10,10 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Mirrors Aetherion account level onto the vanilla XP bar (number + fill).
- * Vanilla orb XP is cancelled so the bar stays honest.
+ * Keeps the vanilla XP bar out of the picture. Until 2026-12-06 it mirrored the account level (number + fill); Robb's
+ * fourth run: two level displays, "ich find das irgendwie verwirrend". The level and its EXP live in the status
+ * frame top left; the vanilla bar is held at level 0, empty (so no green number), and the pack draws its two sprites
+ * clear. {@code hud.vanilla-xp-bar: true} brings the mirror back. Vanilla orb XP is cancelled either way.
  */
 public final class AetherionXpBarSync implements Listener, Runnable {
 
@@ -27,6 +29,15 @@ public final class AetherionXpBarSync implements Listener, Runnable {
 
     public void sync(Player player) {
         if (player == null || !player.isOnline() || skills == null) {
+            return;
+        }
+        if (!plugin.getConfig().getBoolean("hud.vanilla-xp-bar", false)) {
+            if (player.getLevel() != 0) {
+                player.setLevel(0);
+            }
+            if (player.getExp() != 0f) {
+                player.setExp(0f);
+            }
             return;
         }
         long xp = skills.accountXp(player);

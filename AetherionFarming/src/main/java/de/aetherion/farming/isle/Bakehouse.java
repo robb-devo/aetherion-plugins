@@ -118,7 +118,7 @@ public final class Bakehouse implements Listener {
                 lines.add("§6Prize Crops ×" + trim(prizeMult));
             }
             if (xpPerHarvest > 0) {
-                lines.add("§b+" + xpPerHarvest + " Farming XP per harvest");
+                lines.add("§b+" + xpPerHarvest + " Farming EXP per harvest");
             }
             return lines;
         }

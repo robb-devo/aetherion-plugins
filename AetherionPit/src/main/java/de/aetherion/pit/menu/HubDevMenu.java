@@ -62,7 +62,7 @@ public final class HubDevMenu implements Listener {
                 "§7Test currency"));
         inv.setItem(21, named(Material.EXPERIENCE_BOTTLE,
                 "§a+1 Pit Level",
-                "§7Test level / XP bar"));
+                "§7Test level / EXP bar"));
         inv.setItem(23, named(Material.ENDER_EYE,
                 "§eReload Hub NPCs",
                 "§7Re-ensure FancyNPCs"));

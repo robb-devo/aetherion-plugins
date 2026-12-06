@@ -124,10 +124,10 @@ public final class MineCast implements Listener {
                         TalkDesk.Topic.of("How deep?", net.kyori.adventure.text.format.NamedTextColor.YELLOW,
                                 "How deep does it go?",
                                 "Galleries, Deep Works, then the Undercroft. Deeper rock, more Fortune.",
-                                "First time in a band you get a card and some XP. Mind the heat in the Emberseam.")
+                                "First time in a band you get a card and some EXP. Mind the heat in the Emberseam.")
                                 .de("Wie tief?", "Wie tief geht's runter?",
                                         "Galleries, Deep Works, dann die Undercroft. Tieferer Fels, mehr Fortune.",
-                                        "Beim ersten Mal in einer Schicht gibt's eine Karte und XP. Vorsicht, Hitze im Emberseam."),
+                                        "Beim ersten Mal in einer Schicht gibt's eine Karte und EXP. Vorsicht, Hitze im Emberseam."),
                         TalkDesk.Topic.of("Who's who?", net.kyori.adventure.text.format.NamedTextColor.AQUA,
                                 "Who runs this rock?",
                                 "§6Otto§f hands out contracts. §6Nan§f at the Hearth feeds you — in ore.",
@@ -172,9 +172,9 @@ public final class MineCast implements Listener {
                 topics = List.of(
                         topic("How does it work?", gold, "How do contracts work?", "Wie läuft das?", "Wie funktionieren Aufträge?",
                                 List.of("I pin three jobs up for you: hand-ins from your bag, or shifts that count what you mine below the Deep Works line.",
-                                        "Done one? Come back and I stamp it: coins, Mining XP and Forge Reputation for Brann's board."),
+                                        "Done one? Come back and I stamp it: coins, Mining EXP and Forge Reputation for Brann's board."),
                                 List.of("Ich häng dir drei Jobs an: Abgaben aus deiner Tasche, oder Schichten, die zählen, was du unter der Deep-Works-Linie abbaust.",
-                                        "Einen erledigt? Komm zurück, ich stempel ihn ab: Münzen, Mining-XP und Ruf für Branns Schmiede.")),
+                                        "Einen erledigt? Komm zurück, ich stempel ihn ab: Münzen, Mining-EXP und Ruf für Branns Schmiede.")),
                         topic("What pays best?", yellow, "What pays best?", "Was zahlt am besten?", "Was zahlt am besten?",
                                 List.of("Compressed ore, far above trader price. Press 128 into one in the Recipe Book, or hold a Pocket Press in your off hand and it presses while you dig.",
                                         "Deep shifts pay better. Deep shifts also have fewer ceilings."),

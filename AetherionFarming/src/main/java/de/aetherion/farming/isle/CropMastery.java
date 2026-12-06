@@ -119,7 +119,7 @@ public final class CropMastery {
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))
         ));
         player.sendMessage("§6✦ " + crop.display() + " Mastery " + IsleText.roman(tier) + " §8· §7" + perk
-                + " (crop-only, permanent) §8· §6+" + IsleText.coins(coins) + " coins §8· §a+" + xp + " Farming XP");
+                + " (crop-only, permanent) §8· §6+" + IsleText.coins(coins) + " coins §8· §a+" + xp + " Farming EXP");
         if (tier < MAX_TIER) {
             player.sendMessage("§8Next tier at " + IsleText.coins(THRESHOLDS[tier + 1]) + " "
                     + crop.display().toLowerCase() + ". Eldervale harvests count double.");

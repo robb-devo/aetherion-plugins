@@ -99,6 +99,14 @@ public final class HudTop {
         BossBar carrier;
     }
 
+    /**
+     * Whether a {@link Tier#PROGRESS} bar (the task at hand: tutorial step, tracked quest) may take the top middle.
+     * False since 2026-12-06 (Robb's fourth run: too much at once, "wir brauchen ein klares System"): the top middle
+     * is for a fight or an event; what to do next is a card under the compass, top right, with the other tasks.
+     * {@code hud.progress-on-top: true} brings the bar back. Without the pack-drawn HUD it queues for the top as ever.
+     */
+    private static volatile boolean progressOnTop;
+
     private static final long SWEEP_TICKS = 10L;
     private static final Map<UUID, Screen> SCREENS = new ConcurrentHashMap<>();
     private static long seq;
@@ -111,6 +119,7 @@ public final class HudTop {
     /** Core's enable: quit cleanup and the sweep that catches bars switched (in)visible by their plugins. */
     public static void install(Plugin plugin) {
         owner = plugin;
+        progressOnTop = plugin.getConfig().getBoolean("hud.progress-on-top", false);
         Bukkit.getPluginManager().registerEvents(new Listener() {
             @EventHandler(priority = EventPriority.MONITOR)
             public void onQuit(PlayerQuitEvent event) {
@@ -442,7 +451,7 @@ public final class HudTop {
         boolean cards = HudCanvas.draws(player);
         Claim best = null;
         for (Claim claim : screen.claims.values()) {
-            if (dormant(claim) || (cards && !claim.tier.top)) {
+            if (dormant(claim) || (cards && (!claim.tier.top || claim.tier == Tier.PROGRESS && !progressOnTop))) {
                 continue;
             }
             if (best == null || better(claim, best)) {

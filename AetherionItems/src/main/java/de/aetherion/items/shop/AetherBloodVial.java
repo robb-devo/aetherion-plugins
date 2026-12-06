@@ -52,7 +52,7 @@ public final class AetherBloodVial implements Listener {
         meta.setDisplayName(name);
         meta.setLore(java.util.List.of(
                 flavor,
-                "§d+5% XP §7on skills, Level, vanilla XP.",
+                "§d+5% EXP §7on skills and your Level.",
                 "§d+4% damage§7, §d+3% defense§7, §d+5% coins§7.",
                 "§8No potion icons. No night vision pulse.",
                 "",

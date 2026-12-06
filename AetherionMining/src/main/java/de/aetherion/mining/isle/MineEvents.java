@@ -475,7 +475,7 @@ public final class MineEvents implements Listener {
         bar = BossBar.bossBar(MineText.legacy(BarChrome.legacy(BarChrome.Family.EVENT, BarChrome.Icon.PICK,
                 barTitle())), 1.0f, kind.color, BossBar.Overlay.PROGRESS);
         String sub = switch (kind) {
-            case RICH_VEIN -> "§6" + district.name() + " §7· +1 ore (50%) and +" + RICH_XP + " XP per ore";
+            case RICH_VEIN -> "§6" + district.name() + " §7· +1 ore (50%) and +" + RICH_XP + " EXP per ore";
             case EMBER_HOUR -> "§7Crystal Finds ×" + (int) EMBER_MULT + " for two minutes";
             case TREMOR -> "§7Strike the glowing rubble · crew goal §f" + goal;
             case TROLL_RUN -> "§7Ore Trolls everywhere · §6" + TROLL_BOUNTY_COINS + " coins §7a head";
@@ -506,7 +506,7 @@ public final class MineEvents implements Listener {
         long left = Math.max(0L, (totalTicks() - activeTicks) / 20L);
         return switch (kind) {
             case RICH_VEIN -> "§eRich Vein §8· §6" + (district == null ? "?" : district.name())
-                    + " §8· §f+1 ore · +" + RICH_XP + " XP §8· §7" + MineText.clock(left);
+                    + " §8· §f+1 ore · +" + RICH_XP + " EXP §8· §7" + MineText.clock(left);
             case EMBER_HOUR -> "§cEmber Hour §8· §fCrystal Finds ×" + (int) EMBER_MULT + " §8· §7" + MineText.clock(left);
             case TREMOR -> "§fTremor §8· §7Crew §f" + progress + "§7/§f" + goal
                     + (goalMet ? " §a✔ shored up" : "") + " §8· §7" + MineText.clock(left);
@@ -758,7 +758,7 @@ public final class MineEvents implements Listener {
             int xp = entry.getValue() * 6 + (goalMet ? 120 : 0);
             MineSkills.coins(player, coins);
             MineSkills.bonus(player, xp);
-            player.sendMessage("§fTremor pay §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining XP"
+            player.sendMessage("§fTremor pay §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP"
                     + (goalMet ? " §8(crew bonus)" : ""));
         }
     }
@@ -787,6 +787,6 @@ public final class MineEvents implements Listener {
         tally.merge(killer.getUniqueId(), 1, Integer::sum);
         MineSkills.coins(killer, TROLL_BOUNTY_COINS);
         MineSkills.bonus(killer, TROLL_BOUNTY_XP);
-        MineText.bar(killer, "§aTroll bounty §8· §6+" + TROLL_BOUNTY_COINS + " coins §8· §a+" + TROLL_BOUNTY_XP + " Mining XP");
+        MineText.bar(killer, "§aTroll bounty §8· §6+" + TROLL_BOUNTY_COINS + " coins §8· §a+" + TROLL_BOUNTY_XP + " Mining EXP");
     }
 }

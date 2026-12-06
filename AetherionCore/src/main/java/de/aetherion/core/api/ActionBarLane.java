@@ -41,10 +41,28 @@ public final class ActionBarLane {
         }
     }
 
-    private record Line(Component text, long untilTick, int priority) {
+    /**
+     * {@code since} is the tick this message came up; {@code shape} is its text without the numbers, so a count that
+     * runs ("Ore 3/10", "Ore 4/10") is one message that updates, not a new one each time.
+     */
+    private record Line(Component text, long untilTick, int priority, long since, String shape) {
     }
 
+    /** A message that came while another one had not had its time yet: it waits, the newest one wins. */
+    private record Waiting(Component text, int ticks, int priority, long posted, String shape) {
+    }
+
+    /**
+     * Robb 2026-12-06 (fourth run): the line "dreht durch", one message after the other. A message now stays at
+     * least this long before another one of the same rank may take its place (a higher rank still cuts in at once,
+     * and a message that only counts up replaces itself freely).
+     */
+    public static final int MIN_HOLD_TICKS = 30;
+    /** A waiting message older than this is not worth telling any more. */
+    private static final int STALE_TICKS = 100;
+
     private static final Map<UUID, Line> LINES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Waiting> WAITING = new ConcurrentHashMap<>();
     /** Players whose line was taken down on purpose: the painter blanks the ActionBar once. */
     private static final Set<UUID> CLEARED = ConcurrentHashMap.newKeySet();
     private static volatile Painter painter;
@@ -60,6 +78,7 @@ public final class ActionBarLane {
         if (painter == owner) {
             painter = null;
             LINES.clear();
+            WAITING.clear();
             CLEARED.clear();
         }
     }
@@ -93,12 +112,54 @@ public final class ActionBarLane {
         UUID id = player.getUniqueId();
         long now = Bukkit.getCurrentTick();
         Line shown = LINES.get(id);
-        if (shown != null && shown.priority() > priority && shown.untilTick() > now) {
+        boolean live = shown != null && shown.untilTick() > now;
+        if (live && shown.priority() > priority) {
             return;
         }
-        LINES.put(id, new Line(text, now + Math.max(1, ticks), priority));
+        String shape = shape(text);
+        long since = now;
+        if (live && shown.shape().equals(shape)) {
+            since = shown.since();
+        } else if (live && shown.priority() == priority && now - shown.since() < MIN_HOLD_TICKS) {
+            WAITING.put(id, new Waiting(text, Math.max(1, ticks), priority, now, shape));
+            return;
+        }
+        WAITING.remove(id);
+        LINES.put(id, new Line(text, now + Math.max(1, ticks), priority, since, shape));
         CLEARED.remove(id);
         paint(owner, player, text);
+    }
+
+    /** The text without colours and digits: what kind of message it is. */
+    private static String shape(Component text) {
+        String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(text);
+        StringBuilder out = new StringBuilder(plain.length());
+        for (int i = 0; i < plain.length(); i++) {
+            char c = plain.charAt(i);
+            if (!Character.isDigit(c)) {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /** Brings the waiting message up once the shown one has had its time (or is gone). */
+    private static Line promote(UUID id, Line shown, long now) {
+        Waiting next = WAITING.get(id);
+        if (next == null) {
+            return shown;
+        }
+        boolean live = shown != null && shown.untilTick() > now;
+        if (live && now - shown.since() < MIN_HOLD_TICKS) {
+            return shown;
+        }
+        WAITING.remove(id, next);
+        if (now - next.posted() > STALE_TICKS || live && shown.priority() > next.priority()) {
+            return shown;
+        }
+        Line line = new Line(next.text(), now + next.ticks(), next.priority(), now, next.shape());
+        LINES.put(id, line);
+        return line;
     }
 
     /** A {@code §}-coded line. */
@@ -121,6 +182,7 @@ public final class ActionBarLane {
             return;
         }
         UUID id = player.getUniqueId();
+        WAITING.remove(id);
         if (LINES.remove(id) == null) {
             return;
         }
@@ -133,15 +195,26 @@ public final class ActionBarLane {
         if (player == null) {
             return null;
         }
-        Line line = LINES.get(player.getUniqueId());
+        UUID id = player.getUniqueId();
+        long now = Bukkit.getCurrentTick();
+        Line line = promote(id, LINES.get(id), now);
         if (line == null) {
             return null;
         }
-        if (Bukkit.getCurrentTick() >= line.untilTick()) {
-            LINES.remove(player.getUniqueId(), line);
+        if (now >= line.untilTick()) {
+            LINES.remove(id, line);
             return null;
         }
         return line.text();
+    }
+
+    /** Ticks since the live message came up (0 without one): a painter that draws it lets it come in softly. */
+    public static int age(Player player) {
+        Line line = player == null ? null : LINES.get(player.getUniqueId());
+        if (line == null) {
+            return 0;
+        }
+        return (int) Math.max(0L, Bukkit.getCurrentTick() - line.since());
     }
 
     /** Ticks the live line has left (0 without one). The painter stops refreshing it once the client can fade it. */
@@ -161,6 +234,7 @@ public final class ActionBarLane {
     public static void forget(UUID playerId) {
         if (playerId != null) {
             LINES.remove(playerId);
+            WAITING.remove(playerId);
             CLEARED.remove(playerId);
         }
     }

@@ -206,10 +206,10 @@ public final class SkillOverviewGUI {
             List<String> lore = new ArrayList<>();
             lore.add("§8Since you logged in (" + snap.minutes() + " min).");
             lore.add("");
-            lore.add("§7Skill XP §f" + CodexText.number(snap.xp()));
+            lore.add("§7Skill EXP §f" + CodexText.number(snap.xp()));
             lore.add("§7Level-ups §f" + snap.levels());
             if (snap.perHour() > 0L) {
-                lore.add("§7Pace §f" + CodexText.compact(snap.perHour()) + " XP/h");
+                lore.add("§7Pace §f" + CodexText.compact(snap.perHour()) + " EXP/h");
             }
             if (snap.top() != null) {
                 lore.add("§7Top §f" + snap.top().plain() + " §8+" + CodexText.compact(snap.topXp()));
@@ -234,7 +234,7 @@ public final class SkillOverviewGUI {
                 if (next > 0) {
                     lore.add("§8Next " + SkillProgression.rarity(next).getChatColor()
                             + SkillProgression.rarityName(SkillProgression.rarity(next)) + " §8at Lv. " + next + " ("
-                            + CodexText.compact(SkillProgression.xpUntil(level, skills.xp(player, skill), next)) + " XP)");
+                            + CodexText.compact(SkillProgression.xpUntil(level, skills.xp(player, skill), next)) + " EXP)");
                 }
             }
             if (skill.category().leveled()) {

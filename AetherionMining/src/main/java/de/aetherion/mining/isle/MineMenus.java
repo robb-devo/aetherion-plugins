@@ -132,7 +132,7 @@ public final class MineMenus implements Listener {
         set(holder, 48, Material.RECOVERY_COMPASS, "§3Depth Card", depth, null);
         set(holder, 49, Material.COMPASS, "§eTour the Crew", lines(
                 "§7Old Wick → Otto → Nan → Ilse → Brann → Hollis.",
-                "§7Meet everyone for a little XP, and to learn",
+                "§7Meet everyone for a little EXP, and to learn",
                 "§7where every loop lives.",
                 "",
                 "§7Met: §f" + profile.met.size() + "§7/6",
@@ -172,6 +172,7 @@ public final class MineMenus implements Listener {
     public void openContracts(Player player) {
         ForemanContracts contracts = isle.contracts();
         contracts.refresh(player);
+        isle.lesson().onOtto(player);
         Holder holder = new Holder();
         Inventory inventory = create(holder, 45, "§8Contract Office §7· Otto Brassbuckle");
         MineProfiles.Profile profile = isle.profiles().of(player);
@@ -204,7 +205,7 @@ public final class MineMenus implements Listener {
             lore.add("§7Progress: " + (ready ? "§a" : "§e") + Math.min(have, contract.amount()) + "§7/§f" + contract.amount()
                     + " " + MineText.cells(have / (double) Math.max(1, contract.amount()), ready ? "§a" : "§e"));
             lore.add("");
-            lore.add("§7Pays: §6" + MineText.coins(contracts.payout(player, contract)) + " coins §8· §a+" + contract.xp() + " Mining XP");
+            lore.add("§7Pays: §6" + MineText.coins(contracts.payout(player, contract)) + " coins §8· §a+" + contract.xp() + " Mining EXP");
             lore.add("");
             lore.add(ready ? "§a▶ Click to hand in" : contract.form().shift() ? "§8Go mine it — the ledger counts." : "§8Bring it and click.");
             ItemStack icon = set(holder, slots[slot], contract.icon(), (ready ? "§a" : "§6") + "Contract " + (slot + 1)

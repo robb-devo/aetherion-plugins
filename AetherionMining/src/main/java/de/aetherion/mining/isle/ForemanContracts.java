@@ -105,9 +105,92 @@ public final class ForemanContracts {
     };
 
     private final MineIsle isle;
+    /** Each miner's order card under the compass (one bar object per player, claimed as a status card). */
+    private final java.util.Map<java.util.UUID, net.kyori.adventure.bossbar.BossBar> cards = new java.util.HashMap<>();
+    private org.bukkit.scheduler.BukkitTask cardTask;
 
     ForemanContracts(MineIsle isle) {
         this.isle = isle;
+    }
+
+    // ------------------------------------------------------------------ the order card under the compass
+
+    /*
+     * 2026-12-06 (Robb's fourth run: "nachdem man mit otto gesprochen hat ... solange man auf der mining island
+     * is, die aufträge mitsamt progress oben rechts beim compass adden"): once Otto's board has been opened (the
+     * slots hold orders), a miner on the isle sees them as ONE card under the compass: "Otto: Copper 12/32 ·
+     * Iron 0/16 · Coal ✔", its strip the share done. It leaves with the miner; nothing else is told about it.
+     */
+    void start() {
+        cardTask = org.bukkit.Bukkit.getScheduler().runTaskTimer(isle.plugin(), this::paintCards, 40L, 20L);
+    }
+
+    void shutdown() {
+        if (cardTask != null) {
+            cardTask.cancel();
+            cardTask = null;
+        }
+        for (java.util.UUID id : java.util.List.copyOf(cards.keySet())) {
+            hideCard(id);
+        }
+    }
+
+    private void hideCard(java.util.UUID id) {
+        net.kyori.adventure.bossbar.BossBar bar = cards.remove(id);
+        if (bar != null) {
+            de.aetherion.core.api.HudTop.hide(id, bar);
+        }
+    }
+
+    private void paintCards() {
+        if (!isle.plugin().getConfig().getBoolean("contracts.card-under-compass", true)) {
+            return;
+        }
+        java.util.Set<java.util.UUID> here = new java.util.HashSet<>();
+        for (Player player : MineWorld.visitors(isle.plugin())) {
+            StringBuilder text = new StringBuilder();
+            double done = 0.0d;
+            int orders = 0;
+            for (int slot = 0; slot < MineProfiles.CONTRACT_SLOTS; slot++) {
+                Contract contract = contract(player, slot);
+                if (contract == null) {
+                    continue;
+                }
+                int have = Math.min(contract.amount(), have(player, slot));
+                orders++;
+                done += have / (double) Math.max(1, contract.amount());
+                text.append(orders == 1 ? "" : " §8· ");
+                String what = switch (contract.form()) {
+                    case COMPRESSED -> "Compressed " + contract.ore().display();
+                    case SPECIMEN -> contract.ore().crystalName();
+                    case DEEP -> contract.ore().display() + " (deep)";
+                    default -> contract.ore().display();
+                };
+                text.append(have >= contract.amount() ? "§a" + what + " ✔" : "§f" + what + " §7" + have + "/" + contract.amount());
+            }
+            if (orders == 0) {
+                continue;
+            }
+            here.add(player.getUniqueId());
+            net.kyori.adventure.text.Component name = MineText.legacy(de.aetherion.core.api.BarChrome.legacy(
+                    de.aetherion.core.api.BarChrome.Family.QUEST, de.aetherion.core.api.BarChrome.Icon.PICK, "§6Otto §8· " + text));
+            float progress = (float) Math.max(0.0d, Math.min(1.0d, done / orders));
+            net.kyori.adventure.bossbar.BossBar bar = cards.get(player.getUniqueId());
+            if (bar == null) {
+                bar = net.kyori.adventure.bossbar.BossBar.bossBar(name, progress,
+                        net.kyori.adventure.bossbar.BossBar.Color.YELLOW, net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
+                cards.put(player.getUniqueId(), bar);
+                de.aetherion.core.api.HudTop.show(player, bar, de.aetherion.core.api.HudTop.Tier.STATUS);
+            } else {
+                bar.name(name);
+                bar.progress(progress);
+            }
+        }
+        for (java.util.UUID id : java.util.List.copyOf(cards.keySet())) {
+            if (!here.contains(id)) {
+                hideCard(id);
+            }
+        }
     }
 
     /** Fills empty, restocked slots. Call before showing the board. */
@@ -240,7 +323,7 @@ public final class ForemanContracts {
         player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.8f, 1.2f);
         String bonus = coins > contract.coins() ? " §8(Union Card +" + MineText.coins(coins - contract.coins()) + ")" : "";
         isle.cast().say(player, MineRole.CLERK, "Stamped and filed for " + contract.client() + ". §6+"
-                + MineText.coins(coins) + " coins" + bonus + " §8· §a+" + contract.xp() + " Mining XP");
+                + MineText.coins(coins) + " coins" + bonus + " §8· §a+" + contract.xp() + " Mining EXP");
         return true;
     }
 

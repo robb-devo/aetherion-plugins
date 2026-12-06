@@ -88,6 +88,8 @@ public class ForagingListener implements Listener {
 
     private final AetherionForaging plugin;
     private final ForagingHud hud = new ForagingHud();
+    /** The woodcutter's rhythm (the slim strip under the crosshair, bonus Foraging EXP on fells). */
+    private final AxeRhythm rhythm = new AxeRhythm();
     private final Set<String> regenerating = ConcurrentHashMap.newKeySet();
     private final Map<String, TreeJob> jobs = new ConcurrentHashMap<>();
     /** Live fells: the cutter is choosing where the tree falls (A-51). */
@@ -370,7 +372,11 @@ public class ForagingListener implements Listener {
         event.setCancelled(true);
         FellAim live = pulses.get(player.getUniqueId());
         if (live != null && live.job == job) {
-            if (live.chop(player)) {
+            boolean down = live.chop(player);
+            if (live.lastCounted()) {
+                rhythm.onHit(player, live.lastWasSweet(), live.base);
+            }
+            if (down) {
                 resolveChop(live);
             }
             return;
@@ -458,10 +464,14 @@ public class ForagingListener implements Listener {
                 }
                 return;
             }
-            if (pulse.chop(player)) {
+            boolean down = pulse.chop(player);
+            if (pulse.lastCounted()) {
+                rhythm.onHit(player, pulse.lastWasSweet(), pulse.base);
+            }
+            if (down) {
                 resolveChop(pulse);
             } else {
-                hud.aiming(player, pulse, streaks.current(pulse.playerId));
+                hud.aiming(player, pulse, streaks.current(pulse.playerId), rhythm);
             }
             return;
         }
@@ -511,6 +521,7 @@ public class ForagingListener implements Listener {
             missChop(pulse);
         }
         collapsingPlayers.remove(id);
+        rhythm.clear(id);
         streaks.clear(id);
         canopyCleaverUntil.remove(id);
         clearLookPreview(id);
@@ -550,6 +561,7 @@ public class ForagingListener implements Listener {
         if (!jobs.isEmpty() && now % 100 == 0) {
             pruneIdleJobs(now);
         }
+        rhythm.tick(pulses.keySet());
         if (pulses.isEmpty()) {
             return;
         }
@@ -566,7 +578,7 @@ public class ForagingListener implements Listener {
                 continue;
             }
             boolean idle = pulse.tick(player);
-            hud.aiming(player, pulse, streaks.current(pulse.playerId));
+            hud.aiming(player, pulse, streaks.current(pulse.playerId), rhythm);
             if (idle) {
                 // Stopped hitting: no fell, no penalty, the crack fades.
                 cancelChop(pulse);
@@ -773,6 +785,7 @@ public class ForagingListener implements Listener {
         lookCache.clear();
         lastHintTick.clear();
         hud.hideAll();
+        rhythm.clearAll();
         pulses.clear();
         streaks.clearAll();
     }
@@ -849,7 +862,8 @@ public class ForagingListener implements Listener {
         pulses.put(player.getUniqueId(), pulse);
 
         ForagingFx.start(player, job.fellLocation());
-        hud.aiming(player, pulse, streak);
+        rhythm.onHit(player, false, base);
+        hud.aiming(player, pulse, streak, rhythm);
     }
 
     /**
@@ -1076,8 +1090,12 @@ public class ForagingListener implements Listener {
         boolean fellPerfect = perfect;
         int fellStreak = streak;
         fall(job, dir, lane.hitAngle(), () -> fellHook(player, job, fellPerfect, fellStreak, false, landedCrown(job, dir)));
+        if (player != null) {
+            rhythm.onFell(player, !rough, at);
+        }
         int bonus = (perfect ? PERFECT_BONUS_XP : 0)
-                + Math.min(STREAK_BONUS_CAP, Math.max(0, streak - 1) * STREAK_BONUS_STEP);
+                + Math.min(STREAK_BONUS_CAP, Math.max(0, streak - 1) * STREAK_BONUS_STEP)
+                + (player == null ? 0 : rhythm.bonusXp(player));
         scheduleTally(job, pulse.playerId, rough ? "§eRough fell." : ForagingFx.word(perfect), streak, bonus);
     }
 
@@ -2107,6 +2125,12 @@ public class ForagingListener implements Listener {
      */
     private Material forcedDropOr(Material source, Location at) {
         if (inForageIsle(at) || (at != null && GrownTrees.islandWorld(at.getWorld()))) {
+            return dropLog(source);
+        }
+        // 2026-12-06 (Robb's fourth run: "wenn ich ne birke fälle, dann bekomm ich auch birkenholz. aktuell gibts nur
+        // oak"): a tree gives its own wood everywhere. The old rule (every tree outside the Forage Isle pays oak,
+        // foraging.force-drop) only comes back with foraging.own-wood: false.
+        if (plugin.getConfig().getBoolean("foraging.own-wood", true)) {
             return dropLog(source);
         }
         String forced = plugin.getConfig().getString("foraging.force-drop", "OAK_LOG");

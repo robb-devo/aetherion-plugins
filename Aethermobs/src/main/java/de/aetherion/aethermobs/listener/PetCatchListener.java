@@ -666,41 +666,27 @@ public class PetCatchListener implements Listener {
         String petName = petInstance.getDefinition().getDisplayName();
         boolean shiny = petInstance.getVariant() == PetVariant.SHINY;
 
-        HudStage.title(player, Title.title(
-                legacy("§a✦ Caught"),
-                legacy(color + petName + " §8· §7Lv. " + petInstance.getLevel()
-                        + (shiny ? " §8· §e✨ Shiny" : "")),
-                Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1500), Duration.ofMillis(600))
-        ));
-
-        StringBuilder header = new StringBuilder("§a✦ Caught ")
-                .append(color).append("§l").append(petName).append("§r ")
-                .append(color).append(formatRarity(petInstance.getRarity()));
-        if (shiny) {
-            header.append(" §e✨ Shiny");
-        } else if (petInstance.getVariant() != null && petInstance.getVariant() != PetVariant.NORMAL) {
-            header.append(" §7").append(formatVariant(petInstance.getVariant()));
-        }
-        header.append(" §8· §7Lv. ").append(petInstance.getLevel());
-        if (perfect && !ritual.firstSphere && !pet.isGuaranteedCatch()) {
-            header.append(" §8· §a✦ perfect");
-        }
-        String stats = statLine(petInstance).replace("§8  ▸ ", "");
-
         String petId = petInstance.getDefinition() == null
                 ? ""
                 : petInstance.getDefinition().getId();
         PlayerPetCollection collection = plugin.getPetCollection(player);
         collection.addPet(petInstance);
         boolean newEntry = collection.claimFirstCatchXp(petId);
-        long xp = newEntry ? grantAetherionCatchXp(player) : 0L;
+        if (newEntry) {
+            grantAetherionCatchXp(player);
+        }
         grantGaffCatchXp(player, petInstance.getRarity());
 
-        if (newEntry) {
-            header.append(" §8· §b✦ new in the Aetherlex").append(xp > 0 ? " §8(§b+" + xp + " XP§8)" : "");
-        }
-        // one line in the chat (Robb, 2026-12-01: catching was too loud there); the stats on hover
-        player.sendMessage(legacy(header.toString()).hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(legacy(stats))));
+        // ONE display for a catch: the banner top middle, with "new" when the Aetherlex got an entry. Until
+        // 2026-12-06 a chat line with the stats on hover came with it, and the EXP in brackets (Robb's fourth run:
+        // "beim pet fangen ... viel zu viel text"); the EXP stands beside the EXP bar, the stats are in the menu.
+        HudStage.title(player, Title.title(
+                legacy("§a✦ Caught"),
+                legacy(color + petName + " §8· §7Lv. " + petInstance.getLevel()
+                        + (shiny ? " §8· §e✨ Shiny" : "")
+                        + (newEntry ? de.aetherion.core.exile.Say.t(player, " §8· §bnew", " §8· §bneu") : "")),
+                Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1500), Duration.ofMillis(600))
+        ));
         if (newEntry) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
@@ -886,13 +872,16 @@ public class PetCatchListener implements Listener {
         return Math.max(0.0, Math.min(100.0, chance));
     }
 
-    /** One-time Aetherion XP the first time this pet species is caught. */
+    /** EXP for a species caught for the first time (90 until 2026-12-06; Robb's fourth run: levels came too fast). */
+    public static final long FIRST_CATCH_EXP = 50L;
+
+    /** One-time EXP the first time this pet species is caught. */
     private long grantAetherionCatchXp(Player player) {
         AetherionItems items = AetherionItems.getInstance();
         if (items == null || items.getSkills() == null) {
             return 0L;
         }
-        long amount = 90L;
+        long amount = FIRST_CATCH_EXP;
         items.getSkills().addBonusXp(player, amount);
         return amount;
     }

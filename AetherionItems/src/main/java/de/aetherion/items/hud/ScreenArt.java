@@ -216,6 +216,38 @@ final class ScreenArt {
         return age < CAPTION_IN + index / 4 + 4 || leaving;
     }
 
+    /** Ticks the short line takes to leave. */
+    static final int LINE_OUT = 6;
+
+    /**
+     * The short line (Core's ActionBarLane: "+5 coins", "Ore 3/10", a hint) in the caption's place and hand, since
+     * 2026-12-06 (Robb's fourth run: "unten in der mitte ... manchmal ist es ein cleanes info-feld und manchmal
+     * plain text"; until then the lane went out as a vanilla action bar). The same soft cloud, the same lettering,
+     * the colours its sender gave it; no gilded lines and no gem, those belong to what somebody says. It is never
+     * up together with a caption (the caller sees to that). True while it comes or goes.
+     */
+    static boolean line(HudPen pen, java.util.List<HudText.Run> runs, int age, int left) {
+        int width = 0;
+        for (HudText.Run run : runs) {
+            width += HudPen.textWidth(run.text(), run.bold());
+        }
+        if (width <= 0) {
+            return false;
+        }
+        boolean leaving = left <= LINE_OUT;
+        int fade = leaving ? Math.min(3, 1 + (LINE_OUT - left) / 2) : Math.max(0, 3 - age);
+        int[] clouds = width > 190 ? new int[] {-96, 0, 96} : new int[] {0};
+        for (int dx : clouds) {
+            pen.at(dx - SHADE_W / 2).screen(BANNER_SHADE, SHADE_W,
+                    PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_CLOUD, Math.max(1, fade), W));
+        }
+        pen.at(-width / 2);
+        for (HudText.Run run : runs) {
+            pen.text(run.text(), PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_ONE, fade, run.tint()), run.bold());
+        }
+        return age < 4 || leaving;
+    }
+
     /** {@code text} in at most two rows of {@code px}; the first row is {@code lead} px shorter (the speaker). */
     private static java.util.List<String> wrap(String text, int px, int lead) {
         java.util.List<String> rows = new java.util.ArrayList<>();

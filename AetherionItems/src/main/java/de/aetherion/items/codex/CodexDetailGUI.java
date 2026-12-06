@@ -204,7 +204,7 @@ public final class CodexDetailGUI {
                     lore.add("§8Loot table unlocks on your first kill.");
                 } else {
                     if (loot.experience() > 0) {
-                        lore.add("§7Boss XP §e" + loot.experience());
+                        lore.add("§7Boss EXP §e" + loot.experience());
                     }
                     lore.add("§6Drops");
                     lore.addAll(BossJournal.dropLines(loot, 12));

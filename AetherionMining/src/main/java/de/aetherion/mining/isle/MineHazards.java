@@ -206,7 +206,7 @@ public final class MineHazards implements Listener {
         MineSkills.give(player, new ItemStack(loose.resource(), amount));
         MineSkills.bonus(player, 20);
         MineText.bar(player, "§a✔ Clear! §7The ceiling came down behind you and shook loose §f" + amount + " "
-                + loose.colored() + "§7. §a+20 Mining XP");
+                + loose.colored() + "§7. §a+20 Mining EXP");
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.8f, 1.2f);
     }
 

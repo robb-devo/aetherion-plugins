@@ -117,7 +117,7 @@ public final class AnglerLog {
             FishingSkills.coins(player, coins);
             FishingSkills.bonus(player, xp);
             player.sendMessage("§b✦ Angler Rank " + LakeText.roman(reached) + " §8· " + coloredTitle(reached)
-                    + " §8· §6+" + LakeText.coins(coins) + " coins §8· §a+" + xp + " Fishing XP");
+                    + " §8· §6+" + LakeText.coins(coins) + " coins §8· §a+" + xp + " Fishing EXP");
             player.sendMessage("§7On Eldervale you now fish with §a+" + (int) (CATCH_PER_RANK * reached)
                     + " Fish Catch §7and §a+" + (int) (SPEED_PER_RANK * reached) + " Fish Speed§7 — for good.");
             if (reached >= 6) {

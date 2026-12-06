@@ -479,7 +479,7 @@ public final class SkillFlavor {
             };
             case RELIC_APPETITE -> new String[] {
                     "Your kit is hungry. Feed it chambers.",
-                    "Gear XP arrives with room service.",
+                    "Gear EXP arrives with room service.",
                     "The vestige has a meal plan.",
                     "Relics tip for good service.",
                     "Your loadout opened a tab.",

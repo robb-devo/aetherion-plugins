@@ -1532,7 +1532,7 @@ public final class AetherMobs extends JavaPlugin implements Listener {
     }
 
     /**
-     * Same first-catch Aetherion XP as a real catch ({@code +90} per new species).
+     * Same first-catch Aetherion XP as a real catch (per new species).
      */
     public void grantFirstCatchAetherionXp(Player player, int speciesCount) {
         if (player == null || speciesCount <= 0) {
@@ -1543,17 +1543,9 @@ public final class AetherMobs extends JavaPlugin implements Listener {
             if (items == null || items.getSkills() == null) {
                 return;
             }
-            long amount = 90L * (long) speciesCount;
-            items.getSkills().addBonusXp(player, amount);
-            if (speciesCount == 1) {
-                player.sendMessage("§b+" + amount + " Aetherion XP §8· §7first catch");
-            } else {
-                player.sendMessage(
-                        "§b+" + amount + " Aetherion XP §8· §7"
-                                + speciesCount
-                                + " Aetherlex entries"
-                );
-            }
+            // told beside the EXP bar top left; no chat line
+            items.getSkills().addBonusXp(player,
+                    de.aetherion.aethermobs.listener.PetCatchListener.FIRST_CATCH_EXP * (long) speciesCount);
         } catch (Throwable ignored) {
             // AetherionItems optional at compile/runtime edges
         }

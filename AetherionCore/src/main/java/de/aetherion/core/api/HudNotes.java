@@ -56,7 +56,12 @@ public final class HudNotes {
     }
 
     /** A note's content and length; its clock starts when it shows. */
-    private record Waiting(BarChrome.Icon icon, Component title, TextColor accent, List<Component> rows, int ticks) {
+    private record Waiting(BarChrome.Icon icon, Component title, TextColor accent, List<Component> rows, int ticks,
+                           boolean quiet) {
+
+        Waiting(BarChrome.Icon icon, Component title, TextColor accent, List<Component> rows, int ticks) {
+            this(icon, title, accent, rows, ticks, false);
+        }
 
         Note start(long now) {
             return new Note(icon, title, accent, rows, now, now + ticks);
@@ -90,13 +95,31 @@ public final class HudNotes {
      */
     public static boolean show(Player player, BarChrome.Icon icon, Component title, TextColor accent,
                                List<Component> rows, int ticks) {
+        return show(player, icon, title, accent, rows, ticks, false);
+    }
+
+    /**
+     * The same without the chime: for what no plugin of ours chose to say (a line the chat gate took out of the
+     * chat). It waits behind the notes that matter and never pushes one of them out of the waiting line.
+     */
+    public static boolean whisper(Player player, BarChrome.Icon icon, Component title, TextColor accent,
+                                  List<Component> rows, int ticks) {
+        return show(player, icon, title, accent, rows, ticks, true);
+    }
+
+    private static boolean show(Player player, BarChrome.Icon icon, Component title, TextColor accent,
+                                List<Component> rows, int ticks, boolean quiet) {
         if (player == null || title == null || !HudCanvas.draws(player)) {
             return false;
         }
         Waiting note = new Waiting(icon, title, accent, rows == null ? List.of() : List.copyOf(rows),
-                Math.max(20, ticks));
+                Math.max(20, ticks), quiet);
         Line line = NOTES.computeIfAbsent(player.getUniqueId(), id -> new Line());
         synchronized (line) {
+            if (quiet && line.waiting.size() >= WAITING) {
+                // a whisper never costs a real note its place: it is the one that is dropped
+                return true;
+            }
             line.waiting.addLast(note);
             while (line.waiting.size() > WAITING) {
                 line.waiting.removeFirst();
@@ -189,7 +212,12 @@ public final class HudNotes {
         line.up.removeIf(n -> n.until() <= now);
         line.heard.removeIf(n -> n.until() <= now);
         while (line.up.size() < line.room && !line.waiting.isEmpty()) {
-            line.up.addFirst(line.waiting.removeFirst().start(now));
+            Waiting next = line.waiting.removeFirst();
+            Note note = next.start(now);
+            if (next.quiet()) {
+                line.heard.add(note);
+            }
+            line.up.addFirst(note);
         }
     }
 }

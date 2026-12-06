@@ -173,7 +173,7 @@ public final class DungeonJournalGUI {
             if (loot != null) {
                 lore.add("");
                 if (loot.experience() > 0) {
-                    lore.add("§7Boss XP §e" + loot.experience());
+                    lore.add("§7Boss EXP §e" + loot.experience());
                 }
                 lore.add("§6Drops");
                 lore.addAll(BossJournal.dropLines(loot, 6));

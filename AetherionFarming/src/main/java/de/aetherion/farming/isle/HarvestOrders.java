@@ -193,7 +193,7 @@ public final class HarvestOrders {
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.6f);
         String bonus = coins > order.coins() ? " §8(Market Day +" + IsleText.coins(coins - order.coins()) + ")" : "";
         Spoken.line(player, "§6Hattie §8» §fDelivered to " + order.client() + ". §6+" + IsleText.coins(coins) + " coins"
-                + bonus + " §8· §a+" + order.xp() + " Farming XP");
+                + bonus + " §8· §a+" + order.xp() + " Farming EXP");
         return true;
     }
 

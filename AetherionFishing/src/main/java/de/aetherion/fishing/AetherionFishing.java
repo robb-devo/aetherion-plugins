@@ -27,7 +27,7 @@ public final class AetherionFishing extends JavaPlugin {
         getServer().getPluginManager().registerEvents(encounters, this);
         getServer().getScheduler().runTaskTimer(this, controller::tick, 1L, 1L);
         startIsle();
-        getLogger().info("AetherionFishing ready. Minigame/lure + Fishing Isle here; loot/rod XP stays in AetherionItems.");
+        getLogger().info("AetherionFishing ready. Minigame/lure + Fishing Isle here; loot/rod EXP stays in AetherionItems.");
     }
 
     private void startIsle() {

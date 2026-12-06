@@ -489,7 +489,7 @@ public final class TheLine {
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(500))
         ));
         player.sendMessage("§b✦ Angler's Log §8· " + species.colored() + " §8(" + species.rarity().label() + ") §7— \""
-                + species.line() + "\" §a+" + xp + " Fishing XP");
+                + species.line() + "\" §a+" + xp + " Fishing EXP");
         player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 1.0f, 1.2f);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.4f, 1.6f);
         if (Trophies.isTrophy(species, kg)) {
