@@ -2,6 +2,8 @@ import { KeyRound, Paperclip, Plus, Send, Square, Sparkles, Trash2 } from "lucid
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { addSpent, friendlyError, getBackend, MODELS, spent, TASKS, type AiTask, type Turn } from "../lib/ai";
 import { Banner, Button, Card, Empty, PageHead } from "../components/ui";
+import { SyncLogin } from "../components/SyncLogin";
+import { useChatSync } from "../lib/sync";
 import { cx } from "../components/ui";
 
 /** **bold** and `code`, nothing else. Model text is only ever rendered as text nodes. */
@@ -35,6 +37,7 @@ interface Chat {
   taskId: string;
   model: string;
   turns: Turn[];
+  deleted?: boolean;
 }
 const STORE = "lullvane-ai-chats";
 const ACTIVE = "lullvane-ai-active";
@@ -102,7 +105,9 @@ export function AI() {
     const id = localStorage.getItem(ACTIVE);
     return chats.some((c) => c.id === id) ? (id as string) : chats[0].id;
   });
-  const chat = chats.find((c) => c.id === activeId) || chats[0];
+  const visible = chats.filter((c) => !c.deleted);
+  const fallback = useRef(newChat()).current;
+  const chat = visible.find((c) => c.id === activeId) || visible[0] || fallback;
   const task: AiTask = TASKS.find((t) => t.id === chat.taskId) || TASKS[0];
   const model = chat.model;
   const turns = chat.turns;
@@ -122,6 +127,10 @@ export function AI() {
   const refresh = () => backend?.hint().then(setHint, () => setHint(null));
   useEffect(() => void refresh(), []);
   useEffect(() => saveChats(chats), [chats]);
+  useEffect(() => {
+    if (!visible.length) setChats((all) => [newChat(), ...all]);
+  }, [visible.length]);
+  useChatSync("ai", chats, setChats);
   useEffect(() => localStorage.setItem(ACTIVE, chat.id), [chat.id]);
   useEffect(() => {
     out.current?.scrollTo({ top: out.current.scrollHeight });
@@ -160,10 +169,10 @@ export function AI() {
   const removeChat = () => {
     if (busy) return;
     reset();
-    const rest = chats.filter((c) => c.id !== chat.id);
-    const next = rest.length ? rest : [newChat(chat.taskId, chat.model)];
-    setChats(next);
-    setActiveId(next[0].id);
+    const left = visible.filter((c) => c.id !== chat.id);
+    const fresh = left.length ? null : newChat(chat.taskId, chat.model);
+    setChats((all) => [...(fresh ? [fresh] : []), ...all.map((c) => (c.id === chat.id ? { ...c, deleted: true, updated: Date.now(), turns: [] } : c))]);
+    setActiveId((fresh || left[0]).id);
   };
 
   const send = async () => {
@@ -233,9 +242,10 @@ export function AI() {
         <KeyForm backend={backend} onSaved={refresh} />
       ) : (
         <div className="ai">
+          <SyncLogin what="" />
           <div className="ai-row">
             <select className="select" style={{ flex: 1, minWidth: 0 }} value={chat.id} onChange={(e) => (reset(), setActiveId(e.target.value))} disabled={busy} aria-label="Chat">
-              {[...chats]
+              {[...visible]
                 .sort((a, b) => b.updated - a.updated)
                 .map((c) => (
                   <option key={c.id} value={c.id}>

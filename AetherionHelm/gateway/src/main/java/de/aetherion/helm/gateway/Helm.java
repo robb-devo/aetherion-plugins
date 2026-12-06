@@ -32,6 +32,7 @@ public final class Helm {
     public final Metrics metrics;
     public final AgentHub agents;
     public final Cockpit cockpit;
+    public final Sync sync;
     public final Api api;
     public final long startedAt = System.currentTimeMillis();
     private final ScheduledExecutorService clock = Executors.newScheduledThreadPool(2, r -> {
@@ -58,6 +59,7 @@ public final class Helm {
         this.metrics = new Metrics(this);
         this.agents = new AgentHub(this);
         this.cockpit = new Cockpit(cfg);
+        this.sync = new Sync(cfg);
         this.api = new Api(this);
         audit.onEntry(live::audit);
     }

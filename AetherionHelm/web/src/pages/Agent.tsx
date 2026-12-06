@@ -2,6 +2,8 @@ import { Bot, Check, Plus, Send, Square, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MODELS } from "../lib/ai";
 import { Button, Empty, PageHead } from "../components/ui";
+import { SyncLogin } from "../components/SyncLogin";
+import { remoteAgent, useChatSync, useLogin, type RemoteEv } from "../lib/sync";
 import { cx } from "../components/ui";
 
 type Ev =
@@ -14,14 +16,14 @@ type Ev =
   | { k: "error"; text: string }
   | { k: "end" };
 interface AgentBridge {
-  start(req: { prompt: string; model: string; budget: number; effort: string; cwd?: string; sessionId?: string | null }): Promise<{ ok: boolean; error?: string }>;
+  start(req: { prompt: string; model: string; budget: number; effort: string; cwd?: string; sessionId?: string | null; chatId?: string }): Promise<{ ok: boolean; error?: string }>;
   answer(id: string, allow: boolean): void;
   stop(): void;
   onEvent(fn: (e: Ev) => void): () => void;
 }
 const agent = (): AgentBridge | undefined => (window as unknown as { lullvaneAI?: { agent?: AgentBridge } }).lullvaneAI?.agent;
 
-type Line = Ev & { n: number; answered?: boolean };
+type Line = Ev & { n: number; eid?: string; answered?: boolean };
 interface Chat {
   id: string;
   title: string;
@@ -32,6 +34,7 @@ interface Chat {
   effort: string;
   session: string | null;
   lines: Line[];
+  deleted?: boolean;
 }
 const money = (v: number) => "$" + v.toFixed(v < 1 ? 3 : 2);
 const PRESETS = [2, 5, 10, 25, 50, 100, 250, 500];
@@ -47,8 +50,8 @@ const STORE = "lullvane-agent-chats";
 const ACTIVE = "lullvane-agent-active";
 const DEFAULT_CWD = "C:\\Users\\Robbi\\IdeaProjects";
 
-const newChat = (from?: Chat): Chat => ({
-  id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+const newChat = (from?: Chat, id?: string): Chat => ({
+  id: id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
   title: "Neuer Chat",
   updated: Date.now(),
   cwd: from?.cwd || DEFAULT_CWD,
@@ -78,33 +81,65 @@ function saveChats(chats: Chat[]) {
 }
 
 export function Agent() {
-  const bridge = useRef(agent()).current;
+  const local = useRef(agent()).current;
+  const remote = useRef(remoteAgent()).current;
+  const login = useLogin();
+  const bridge: AgentBridge | undefined = local || (login ? (remote as unknown as AgentBridge) : undefined);
   const [chats, setChats] = useState<Chat[]>(loadChats);
   const [activeId, setActiveId] = useState(() => {
     const id = localStorage.getItem(ACTIVE);
-    return chats.some((c) => c.id === id) ? (id as string) : chats[0].id;
+    return chats.some((c) => c.id === id && !c.deleted) ? (id as string) : (chats.find((c) => !c.deleted) || chats[0]).id;
   });
   const [busy, setBusy] = useState(false);
+  const [hostOnline, setHostOnline] = useState(true);
   const [input, setInput] = useState("");
   const runChat = useRef<string>("");
+  const startedAt = useRef(0);
   const n = useRef(Date.now());
   const box = useRef<HTMLDivElement>(null);
-  const chat = chats.find((c) => c.id === activeId) || chats[0];
+  const visible = chats.filter((c) => !c.deleted);
+  const fallback = useRef(newChat()).current;
+  const chat = visible.find((c) => c.id === activeId) || visible[0] || fallback;
   const lines = chat.lines;
   const patch = (id: string, f: (c: Chat) => Chat) => setChats((all) => all.map((c) => (c.id === id ? f(c) : c)));
   const set = (p: Partial<Chat>) => patch(chat.id, (c) => ({ ...c, ...p }));
 
   useEffect(() => saveChats(chats), [chats]);
   useEffect(() => localStorage.setItem(ACTIVE, chat.id), [chat.id]);
-  useEffect(
-    () =>
-      bridge?.onEvent((e) => {
-        if (e.k === "end") return setBusy(false);
-        const id = runChat.current;
-        patch(id, (c) => ({ ...c, updated: Date.now(), session: e.k === "done" && e.sessionId ? e.sessionId : c.session, lines: [...c.lines, { ...e, n: ++n.current }] }));
-      }),
-    [],
-  );
+  useEffect(() => {
+    if (!visible.length) setChats((all) => [newChat(), ...all]);
+  }, [visible.length]);
+  useChatSync("agent", chats, setChats);
+
+  // Events come from the agent on this PC, or (on the phone) through the server from the PC. Both carry the chat they belong to.
+  useEffect(() => {
+    const handle = (e: RemoteEv) => {
+      if (e.k === "end") return setBusy(false);
+      if (e.k === "begin") return setBusy(true);
+      const id = e.chat || runChat.current;
+      if (!id) return;
+      if (e.k === "answered") return patch(id, (c) => ({ ...c, lines: c.lines.map((x) => (x.k === "ask" && x.id === e.id ? { ...x, answered: true } : x)) }));
+      const ev = e as unknown as Ev;
+      setChats((all) => {
+        let list = all;
+        if (!list.some((c) => c.id === id)) {
+          if (ev.k !== "user") return all; // a chat this device does not know yet arrives through the chat sync
+          list = [newChat(undefined, id), ...list];
+        }
+        return list.map((c) => {
+          if (c.id !== id || (e.eid && c.lines.some((l) => l.eid === e.eid))) return c;
+          const title = ev.k === "user" && !c.lines.some((l) => l.k === "user") ? ev.text.slice(0, 40) : c.title;
+          return { ...c, title, updated: Date.now(), session: ev.k === "done" && ev.sessionId ? ev.sessionId : c.session, lines: [...c.lines, { ...ev, n: ++n.current, eid: e.eid }] };
+        });
+      });
+    };
+    if (local) return local.onEvent(handle as unknown as (e: Ev) => void);
+    if (login)
+      return remote.onEvent(handle, (s) => {
+        setHostOnline(s.hostOnline);
+        setBusy((prev) => (s.busy ? true : Date.now() - startedAt.current < 8000 ? prev : false));
+      });
+  }, [!!local, !!login]);
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight });
   }, [lines]);
@@ -113,7 +148,8 @@ export function Agent() {
     return (
       <>
         <PageHead title="Agent" sub="Claude arbeitet für dich, mit deinem Key" />
-        <Empty icon={<Bot />} title="Nur in der Windows-Bridge" text="Der Agent läuft auf deinem PC, weil er dein Repo, Git und den Server-Zugang braucht. Am Handy kommt später eine Fernsteuerung." />
+        <Empty icon={<Bot />} title="Der Agent läuft auf deinem PC" text="Melde dich mit deinem Sync-Login an, dann steuerst du ihn von hier aus. Auf dem PC muss die Bridge offen und ebenfalls angemeldet sein." />
+        <SyncLogin what="Der Agent läuft auf dem PC." />
       </>
     );
   }
@@ -122,10 +158,12 @@ export function Agent() {
     const prompt = input.trim();
     if (!prompt || busy) return;
     setBusy(true);
+    startedAt.current = Date.now();
     setInput("");
     runChat.current = chat.id;
-    patch(chat.id, (c) => ({ ...c, updated: Date.now(), title: c.lines.some((x) => x.k === "user") ? c.title : prompt.slice(0, 40), lines: [...c.lines, { k: "user", text: prompt, n: ++n.current }] }));
-    const r = await bridge.start({ prompt, model: chat.model, budget: chat.budget, effort: chat.effort, cwd: chat.cwd, sessionId: chat.session });
+    // keep the chat as it is now on the PC too: make sure it exists in the synced list before the run starts
+    patch(chat.id, (c) => ({ ...c, updated: Date.now() }));
+    const r = await bridge.start({ prompt, model: chat.model, budget: chat.budget, effort: chat.effort, cwd: chat.cwd, sessionId: chat.session, chatId: chat.id });
     if (!r.ok) {
       setBusy(false);
       patch(chat.id, (c) => ({ ...c, lines: [...c.lines, { k: "error", text: r.error || "Fehler", n: ++n.current }] }));
@@ -133,7 +171,7 @@ export function Agent() {
   };
   const answer = (id: string, allow: boolean) => {
     bridge.answer(id, allow);
-    patch(runChat.current || chat.id, (c) => ({ ...c, lines: c.lines.map((x) => (x.k === "ask" && x.id === id ? { ...x, answered: true } : x)) }));
+    patch(chat.id, (c) => ({ ...c, lines: c.lines.map((x) => (x.k === "ask" && x.id === id ? { ...x, answered: true } : x)) }));
   };
   const addChat = () => {
     const c = newChat(chat);
@@ -141,10 +179,10 @@ export function Agent() {
     setActiveId(c.id);
   };
   const removeChat = () => {
-    const rest = chats.filter((c) => c.id !== chat.id);
-    const next = rest.length ? rest : [newChat(chat)];
-    setChats(next);
-    setActiveId(next[0].id);
+    const left = visible.filter((c) => c.id !== chat.id);
+    const fresh = left.length ? null : newChat(chat);
+    setChats((all) => [...(fresh ? [fresh] : []), ...all.map((c) => (c.id === chat.id ? { ...c, deleted: true, updated: Date.now(), lines: [] } : c))]);
+    setActiveId((fresh || left[0]).id);
   };
   const preset = PRESETS.includes(chat.budget);
 
@@ -184,9 +222,11 @@ export function Agent() {
         }
       />
       <div className="ai">
+        <SyncLogin what={local ? "Der Agent auf diesem PC nimmt jetzt auch Aufgaben vom Handy an." : "Aufgaben laufen auf deinem PC."} />
+        {!local && !hostOnline && <div className="ai-err">Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen und angemeldet sein.</div>}
         <div className="ai-row">
           <select className="select" style={{ flex: 1, minWidth: 0 }} value={chat.id} onChange={(e) => setActiveId(e.target.value)} disabled={busy} aria-label="Chat">
-            {[...chats]
+            {[...visible]
               .sort((a, b) => b.updated - a.updated)
               .map((c) => (
                 <option key={c.id} value={c.id}>

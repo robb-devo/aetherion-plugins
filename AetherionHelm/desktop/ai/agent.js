@@ -2,10 +2,11 @@
 // run commands (git, builds, ssh to the server) and open pull requests. The panel page starts it, watches the events
 // and answers the few questions it may ask. The key never leaves this process (it goes to the Claude Code child process as
 // an environment variable, never to the page).
-const { app, ipcMain } = require("electron");
+const { app, ipcMain, BrowserWindow } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 const key = require("./key");
+const sync = require("./sync");
 
 const MODELS = new Set(["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
 const REPO_CWD = "C:\\Users\\Robbi\\IdeaProjects\\_deploy\\aetherion-plugins";
@@ -57,9 +58,20 @@ function register(panelOrigin) {
   };
   let current = null; // {ac, asks: Map}
 
-  ipcMain.handle("agent:start", async (e, req) => {
-    if (!ok(e)) return { ok: false, error: "Nicht erlaubt." };
+  // One run at a time. Runs start from the panel page on this PC or from the phone (through the server relay); every event goes
+  // to the window here and to the relay, so both screens show the same thing.
+  let stamp = "";
+  let evN = 0;
+  const emit = (chat, ev) => {
+    const full = { ...ev, chat, eid: stamp + "-" + ++evN };
+    for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send("agent:event", full);
+    sync.relay(full, !!current);
+  };
+  const startRun = async (req) => {
     if (current) return { ok: false, error: "Es läuft schon eine Aufgabe." };
+    const chat = typeof req?.chatId === "string" ? req.chatId.slice(0, 40) : "";
+    stamp = Date.now().toString(36);
+    evN = 0;
     const apiKey = key.get();
     if (!apiKey) return { ok: false, error: "Kein Key hinterlegt (Seite KI-Aufgaben)." };
     if (!req || typeof req.prompt !== "string" || !req.prompt.trim()) return { ok: false, error: "Leere Aufgabe." };
@@ -69,11 +81,13 @@ function register(panelOrigin) {
     const effort = EFFORTS.has(req.effort) ? req.effort : "high";
     const asked = req.cwd && req.cwd.replace(/[\\/]+$/, "") !== DEFAULT_CWD ? req.cwd : "";
     const cwd = asked && fs.existsSync(asked) ? asked : fs.existsSync(REPO_CWD) ? REPO_CWD : fs.existsSync(DEFAULT_CWD) ? DEFAULT_CWD : app.getPath("home");
-    const send = (ev) => !e.sender.isDestroyed() && e.sender.send("agent:event", ev);
+    const send = (ev) => emit(chat, ev);
     const ac = new AbortController();
     const asks = new Map();
-    current = { ac, asks };
+    current = { ac, asks, chat };
     let seq = 0;
+    send({ k: "begin" });
+    send({ k: "user", text: req.prompt });
     (async () => {
       try {
         const { query } = await import("@anthropic-ai/claude-agent-sdk");
@@ -133,9 +147,32 @@ function register(panelOrigin) {
       }
     })();
     return { ok: true };
+  };
+  const answer = (id, allow) => {
+    const f = current?.asks.get(String(id));
+    if (!f) return;
+    f(!!allow);
+    emit(current.chat, { k: "answered", id: String(id) });
+  };
+  const stop = () => current?.ac.abort();
+
+  ipcMain.handle("agent:start", async (e, req) => (ok(e) ? startRun(req) : { ok: false, error: "Nicht erlaubt." }));
+  ipcMain.on("agent:answer", (e, id, allow) => ok(e) && answer(id, allow));
+  ipcMain.on("agent:stop", (e) => ok(e) && stop());
+  // the page hands over the sync login so this PC can take commands from the phone; null disconnects
+  ipcMain.on("agent:sync", (e, c) => ok(e) && sync.setCreds(c));
+  sync.init(panelOrigin, async (c) => {
+    if (!c || typeof c !== "object") return;
+    if (c.type === "start") {
+      const r = await startRun({ ...c, cwd: c.cwd, chatId: c.chatId });
+      if (!r.ok) {
+        const chat = typeof c.chatId === "string" ? c.chatId.slice(0, 40) : "";
+        emit(chat, { k: "error", text: r.error });
+        emit(chat, { k: "end" });
+      }
+    } else if (c.type === "answer") answer(c.id, c.allow);
+    else if (c.type === "stop") stop();
   });
-  ipcMain.on("agent:answer", (e, id, allow) => ok(e) && current?.asks.get(id)?.(!!allow));
-  ipcMain.on("agent:stop", (e) => ok(e) && current?.ac.abort());
 }
 
 module.exports = { register };
