@@ -1207,7 +1207,7 @@ public final class SkillService implements StatProvider, Listener {
             extra.add(levelColor(other.to) + other.skill.plain() + " §f" + other.to);
         }
         if (levels > 0) {
-            extra.add("§b+" + (levels * SKILL_LEVEL_EXP) + " §fAetherion EXP");
+            extra.add("§b+" + (levels * SKILL_LEVEL_EXP) + " §fEXP");
         }
         playBeat(player, lead, extra);
     }

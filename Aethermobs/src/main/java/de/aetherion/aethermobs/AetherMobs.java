@@ -1546,10 +1546,10 @@ public final class AetherMobs extends JavaPlugin implements Listener {
             long amount = 90L * (long) speciesCount;
             items.getSkills().addBonusXp(player, amount);
             if (speciesCount == 1) {
-                player.sendMessage("§b+" + amount + " Aetherion XP §8· §7first catch");
+                player.sendMessage("§b+" + amount + " EXP §8· §7first catch");
             } else {
                 player.sendMessage(
-                        "§b+" + amount + " Aetherion XP §8· §7"
+                        "§b+" + amount + " EXP §8· §7"
                                 + speciesCount
                                 + " Aetherlex entries"
                 );

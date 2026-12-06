@@ -253,7 +253,7 @@ public final class MineCompass {
         String extra = band == MineDistricts.Band.SURFACE
                 ? "§7Back in daylight."
                 : "§e+" + MineText.num(fortune) + " ore Fortune §8· §dCrystal Finds ×" + MineText.num(band.crystalMult())
-                + (band.bonusXp() > 0 ? " §8· §a+" + band.bonusXp() + " XP/ore" : "");
+                + (band.bonusXp() > 0 ? " §8· §a+" + band.bonusXp() + " EXP/ore" : "");
         MineText.bar(player, band.colored() + " §8· §7Y " + player.getLocation().getBlockY() + " §8· " + extra);
         if (band.deep()) {
             player.playSound(player.getLocation(), Sound.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.5f, 0.7f);
@@ -271,7 +271,7 @@ public final class MineCompass {
         MineSkills.coins(player, CARTOGRAPHER_COINS);
         MineSkills.bonus(player, CARTOGRAPHER_XP);
         player.sendMessage("§6✦ Cartographer §8· §7You've walked every hall, quarry and shaft on the Mining Isle."
-                + " §6+" + MineText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Mining XP");
+                + " §6+" + MineText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Mining EXP");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.0f);
     }
 

@@ -1257,7 +1257,7 @@ public final class TalkUx implements Listener {
                     continue;
                 }
                 String amount = String.valueOf(reward.getAmount());
-                String name = TalkText.strip(String.valueOf(reward.getName()));
+                String name = TalkText.strip(reward.label());
                 add.accept(Component.text(" • ", TalkChrome.FAINT)
                                 .append(Component.text(amount, TalkChrome.READY))
                                 .append(Component.text(" " + name + " ", TalkChrome.TEXT)),

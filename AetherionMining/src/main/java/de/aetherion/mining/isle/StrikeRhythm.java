@@ -296,7 +296,7 @@ public final class StrikeRhythm {
         player.playSound(spot, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.4f);
         player.playSound(spot, Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.18f, 1.8f);
         MineText.bar(player, ore.color() + "⛏ Seam Burst! §f+" + extra + " " + ore.display()
-                + " §8· §7+4 rhythm · +6 Mining XP");
+                + " §8· §7+4 rhythm · +6 Mining EXP");
         isle.events().onSeamBurst(player);
         isle.critters().onSeamBurst(player, at);
     }
@@ -382,7 +382,7 @@ public final class StrikeRhythm {
         }
         perk += " · faster breaks";
         if (tier == Tier.CHORUS) {
-            perk += " · bonus Mining XP";
+            perk += " · bonus Mining EXP";
         }
         MineText.bar(player, tier.chat + "⚒ " + tier.label + " §8· §7" + perk);
         Location at = player.getLocation();

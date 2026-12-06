@@ -208,8 +208,8 @@ public final class GroveLesson {
 
     private void stakes(Player player) {
         List<String> lines = List.of(
-                t(player, "Every clean fell in a row pays bonus XP. Finish a tree on the glowing spot for a clean cut. At five, the spot stays lit longer.",
-                        "Jeder saubere Fall in Folge bringt Bonus-XP. Beende einen Baum auf der leuchtenden Stelle für einen sauberen Schnitt. Ab fünf leuchtet sie länger."),
+                t(player, "Every clean fell in a row pays bonus EXP. Finish a tree on the glowing spot for a clean cut. At five, the spot stays lit longer.",
+                        "Jeder saubere Fall in Folge bringt Bonus-EXP. Beende einen Baum auf der leuchtenden Stelle für einen sauberen Schnitt. Ab fünf leuchtet sie länger."),
                 t(player, "A tree that hangs up costs the streak. It still comes down, and other trees stay free.",
                         "Ein Baum, der hängen bleibt, kostet die Serie. Er fällt trotzdem, und andere Bäume bleiben frei."));
         List<TalkAccess.Reply> chips = List.of(new TalkAccess.Reply(t(player, "Show me.", "Zeig her."),

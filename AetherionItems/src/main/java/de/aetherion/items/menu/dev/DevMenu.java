@@ -2178,7 +2178,7 @@ public class DevMenu {
                         "§7Adds one of every pet to your",
                         "§7collection if you don't have it.",
                         "§bAlso grants first-catch XP",
-                        "§7(+90 Aetherion XP per species).",
+                        "§7(+90 EXP per species).",
                         "§8Aetherlex = fully caught."));
                 items.add(itemButton(customItem.createDragonAscensionVial(), "dragon_ascension_vial"));
                 DevBridges.pets().forEach(entry -> items.add(tagged(entry.icon().clone(), "pet:" + entry.id())));

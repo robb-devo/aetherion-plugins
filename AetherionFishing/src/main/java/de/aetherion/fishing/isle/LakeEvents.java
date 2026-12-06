@@ -582,7 +582,7 @@ public final class LakeEvents implements Listener {
                 InventoryDrops.give(player, isle.trophies().scale());
             }
             player.sendMessage("§5✦ The Eldermaw is hauled up! §7You heaved §f" + pulled + "§7 · §6+" + LakeText.coins(coins)
-                    + " coins §8· §a+" + xp + " Fishing XP" + (best ? " §8· §5Eldermaw Scale §7(strongest arm)" : ""));
+                    + " coins §8· §a+" + xp + " Fishing EXP" + (best ? " §8· §5Eldermaw Scale §7(strongest arm)" : ""));
         }
         for (Player visitor : LakeWorld.visitors()) {
             HudStage.title(visitor, Title.title(

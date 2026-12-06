@@ -187,7 +187,7 @@ public final class MarketStallGUI implements InventoryHolder {
         if (meta != null) {
             meta.setDisplayName("§6Furrow Coaching");
             List<String> lore = new ArrayList<>();
-            lore.add("§7+" + HOE_XP_PER_TRADE + " Hoe XP on the tool");
+            lore.add("§7+" + HOE_XP_PER_TRADE + " Hoe EXP on the tool");
             lore.add("§7held in your main hand.");
             lore.add("");
             lore.add("§7Costs §fone Compacted§7 farm crop");

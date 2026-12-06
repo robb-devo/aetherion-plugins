@@ -697,7 +697,7 @@ public class PetCatchListener implements Listener {
         grantGaffCatchXp(player, petInstance.getRarity());
 
         if (newEntry) {
-            header.append(" §8· §b✦ new in the Aetherlex").append(xp > 0 ? " §8(§b+" + xp + " XP§8)" : "");
+            header.append(" §8· §b✦ new in the Aetherlex").append(xp > 0 ? " §8(§b+" + xp + " EXP§8)" : "");
         }
         // one line in the chat (Robb, 2026-12-01: catching was too loud there); the stats on hover
         player.sendMessage(legacy(header.toString()).hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(legacy(stats))));

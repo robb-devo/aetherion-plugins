@@ -108,11 +108,11 @@ public final class IsleCast implements Listener {
                                 .then(this::pointAtUnknownPlot),
                         TalkDesk.Topic.of("Shining crops?", net.kyori.adventure.text.format.NamedTextColor.GOLD,
                                 "Why do some crops shine?",
-                                "While you harvest, a ripe crop near you shines gold. Harvest it before it fades: extra crop, extra XP.",
+                                "While you harvest, a ripe crop near you shines gold. Harvest it before it fades: extra crop, extra EXP.",
                                 "Catch three, ten, twenty without missing one — every step adds crop Fortune.")
                                 .de("Glänzende Pflanzen?", "Warum glänzen manche Pflanzen?",
                                         "Beim Ernten glänzt eine reife Pflanze in deiner Nähe golden. Ernte sie, bevor es verblasst.",
-                                        "Das gibt extra Ernte und extra XP. Drei, zehn, zwanzig ohne Fehler: jede Stufe mehr Fortune."),
+                                        "Das gibt extra Ernte und extra EXP. Drei, zehn, zwanzig ohne Fehler: jede Stufe mehr Fortune."),
                         TalkDesk.Topic.of("Shops & pantry?", net.kyori.adventure.text.format.NamedTextColor.GOLD,
                                 "Where do I sell and eat?",
                                 "§6Hattie§f's orders pay better than the trader. §eBram§f bakes crops into farming food.",

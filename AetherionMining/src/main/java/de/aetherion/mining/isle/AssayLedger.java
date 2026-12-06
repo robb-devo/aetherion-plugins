@@ -110,7 +110,7 @@ public final class AssayLedger {
         MineSkills.coins(player, coins);
         MineSkills.bonus(player, xp);
         player.sendMessage("§d✦ " + ore.colored() + " Collection " + MineText.roman(to) + " §8· §6+"
-                + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining XP");
+                + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP");
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.8f, 1.2f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.4f);
         int rankAfter = rank(player);
@@ -243,7 +243,7 @@ public final class AssayLedger {
             MineSkills.coins(player, coins);
             MineSkills.bonus(player, 400);
             player.sendMessage("§d✦ Every " + grade.colored() + " §dspecimen on the isle is in your cabinet! §6+"
-                    + MineText.coins(coins) + " coins §8· §a+400 Mining XP");
+                    + MineText.coins(coins) + " coins §8· §a+400 Mining EXP");
             player.spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1.5, 0), 40, 0.6, 0.6, 0.6, 0.1);
             if (grade == Grade.PERFECT || grade == Grade.HEARTSTONE) {
                 var line = MineText.legacy("§d✦ " + player.getName() + " §7completed the §f" + grade.display()

@@ -164,7 +164,7 @@ public final class LakeCompass {
                 FishingSkills.coins(player, WATERFINDER_COINS);
                 FishingSkills.bonus(player, WATERFINDER_XP);
                 player.sendMessage("§6✦ Waterfinder §8· §7You've fished your eyes over every water on Eldervale. §6+"
-                        + LakeText.coins(WATERFINDER_COINS) + " coins §8· §a+" + WATERFINDER_XP + " Fishing XP");
+                        + LakeText.coins(WATERFINDER_COINS) + " coins §8· §a+" + WATERFINDER_XP + " Fishing EXP");
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.0f);
             }
             return;

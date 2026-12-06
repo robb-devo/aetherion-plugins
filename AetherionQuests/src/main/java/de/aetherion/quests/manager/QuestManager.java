@@ -1178,7 +1178,7 @@ public class QuestManager {
                             material,
                             amount
                     ),
-                    rewardName
+                    Reward.label(rewardName)
             );
 
         }
@@ -1414,14 +1414,14 @@ public class QuestManager {
         AetherionItems items = AetherionItems.getInstance();
         if (items == null || items.getSkills() == null) {
             player.giveExp(amount);
-            if (announce && !cardRow(player, "§b+" + amount + " §fXP", new ItemStack(Material.EXPERIENCE_BOTTLE))) {
-                sendReward(player, amount + " XP");
+            if (announce && !cardRow(player, "§b+" + amount + " §fEXP", new ItemStack(Material.EXPERIENCE_BOTTLE))) {
+                sendReward(player, amount + " EXP");
             }
             return;
         }
         items.getSkills().addBonusXp(player, amount);
-        if (announce && !cardRow(player, "§b+" + amount + " §fAetherion XP", new ItemStack(Material.EXPERIENCE_BOTTLE))) {
-            sendReward(player, amount + " Aetherion XP");
+        if (announce && !cardRow(player, "§b+" + amount + " §fEXP", new ItemStack(Material.EXPERIENCE_BOTTLE))) {
+            sendReward(player, amount + " EXP");
         }
     }
 
@@ -1470,7 +1470,7 @@ public class QuestManager {
 
         if (totalDelta > 0) {
             player.sendMessage(
-                    "§b+" + totalDelta + " Aetherion XP §8· §7quest catch-up"
+                    "§b+" + totalDelta + " EXP §8· §7quest catch-up"
                             + (questsTouched > 1 ? " §8(§7" + questsTouched + " quests§8)" : "")
             );
         }

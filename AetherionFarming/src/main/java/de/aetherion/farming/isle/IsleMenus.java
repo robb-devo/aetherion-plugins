@@ -90,7 +90,7 @@ public final class IsleMenus implements Listener {
         set(holder, 10, Material.GLOWSTONE_DUST, "§6✦ Ripe Glint", lines(
                 "§7While you harvest, a ripe crop near you",
                 "§7shines gold for a moment.",
-                "§7Harvest it in the shine: §e+1 crop§7, XP,",
+                "§7Harvest it in the shine: §e+1 crop§7, EXP,",
                 "§7and your glint streak grows.",
                 "§7A shine that fades costs one step.",
                 "",
@@ -149,7 +149,7 @@ public final class IsleMenus implements Listener {
         set(holder, 15, Material.CLOCK, "§eIsle Events", lines(
                 isle.events().statusLine(),
                 "",
-                "§eBee Bloom §7— one field: extra crops + XP.",
+                "§eBee Bloom §7— one field: extra crops + EXP.",
                 "§bHarvest Moon §7— Prize Crops ×4.",
                 "",
                 "§eClick §7to find Old Wren at the Hive Lodge."
@@ -289,7 +289,7 @@ public final class IsleMenus implements Listener {
             lore.add("§7You have: " + (ready ? "§a" : "§c") + Math.min(have, order.amount()) + "§7/§f" + order.amount());
             lore.add("");
             lore.add("§7Pays: §6" + IsleText.coins(payout) + " coins" + (payout > order.coins() ? " §8(Market Day)" : ""));
-            lore.add("§7Plus: §a" + order.xp() + " Farming XP");
+            lore.add("§7Plus: §a" + order.xp() + " Farming EXP");
             lore.add("");
             lore.add(ready ? "§aClick to deliver!" : "§8Bring the goods and click.");
             ItemStack icon = set(holder, ORDER_SLOTS[i], order.icon(), (ready ? "§a" : "§e") + order.want(), lore, viewer -> {
@@ -405,7 +405,7 @@ public final class IsleMenus implements Listener {
         Inventory inventory = create(holder, 54, "§8Crop Mastery §7· Gus");
         set(holder, 4, Material.WRITABLE_BOOK, "§bThe Ledger", lines(
                 "§7Every harvest is written down.",
-                "§7Tiers I–VI pay coins, Farming XP and",
+                "§7Tiers I–VI pay coins, Farming EXP and",
                 "§7permanent Fortune for that crop only.",
                 "",
                 "§6Eldervale harvests count double."
@@ -451,7 +451,7 @@ public final class IsleMenus implements Listener {
         set(holder, 11, Material.HONEYCOMB, "§eBee Bloom", lines(
                 "§7The hives swarm one field for 90s.",
                 "§7Harvest inside it: §f50% +1 crop§7,",
-                "§f+2 Farming XP §7each.",
+                "§f+2 Farming EXP §7each.",
                 "",
                 "§8Watch for pollen and a yellow bar."
         ), null);

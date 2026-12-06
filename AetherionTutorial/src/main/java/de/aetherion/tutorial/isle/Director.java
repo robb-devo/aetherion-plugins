@@ -1785,8 +1785,8 @@ public final class Director {
         return List.of(
                 Txt.t(p, "The Aetherlex is your book of pets: every kind you have seen, every kind you have caught, and where it lives.",
                         "Das Aetherlex ist dein Buch der Pets: jede Art, die du gesehen hast, jede, die du gefangen hast, und wo sie lebt."),
-                Txt.t(p, "Filling it pays. Every new kind gives Aetherion XP, and every third new kind gives you Catch Spheres.",
-                        "Es zu füllen lohnt sich. Jede neue Art bringt Aetherion XP, und jede dritte neue Art schenkt dir Catch Spheres."),
+                Txt.t(p, "Filling it pays. Every new kind gives EXP, and every third new kind gives you Catch Spheres.",
+                        "Es zu füllen lohnt sich. Jede neue Art bringt EXP, und jede dritte neue Art schenkt dir Catch Spheres."),
                 Txt.t(p, "Thirteen kinds live on this island alone. Squirrels in Burr's wood, a fox at the north wood, an owl on the Old Watch, a turtle on the beach.",
                         "Allein auf dieser Insel leben dreizehn Arten. Eichhörnchen in Burrs Wald, ein Fuchs am Nordwald, eine Eule auf dem Alten Wachturm, eine Schildkröte am Strand."),
                 Txt.t(p, "Open your Journal, then Pets. The Aetherlex is in the bottom row.",

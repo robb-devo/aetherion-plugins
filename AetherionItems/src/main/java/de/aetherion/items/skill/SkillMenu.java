@@ -656,10 +656,10 @@ public final class SkillMenu implements Listener {
         List<String> lore = new ArrayList<>();
         lore.add("§8Since you logged in (" + snap.minutes() + " min).");
         lore.add("");
-        lore.add("§7Skill XP §f" + String.format(Locale.US, "%,d", snap.xp()));
+        lore.add("§7Skill EXP §f" + String.format(Locale.US, "%,d", snap.xp()));
         lore.add("§7Level-ups §f" + snap.levels());
         if (snap.perHour() > 0L) {
-            lore.add("§7Pace §f" + String.format(Locale.US, "%,d", snap.perHour()) + " XP/h");
+            lore.add("§7Pace §f" + String.format(Locale.US, "%,d", snap.perHour()) + " EXP/h");
         }
         if (snap.top() != null) {
             lore.add("§7Top §f" + snap.top().plain() + " §8+"
@@ -933,7 +933,7 @@ public final class SkillMenu implements Listener {
         long xp = SkillProgression.xpUntil(level, skills.xp(player, skill), next);
         return "§8Next: " + rarity.getChatColor() + SkillProgression.rarityName(rarity)
                 + " §8at Lv. §7" + next + " §8(" + levels + (levels == 1 ? " level" : " levels")
-                + " · " + String.format(Locale.US, "%,d", xp) + " XP)";
+                + " · " + String.format(Locale.US, "%,d", xp) + " EXP)";
     }
 
     // ------------------------------------------------------------------ effects
@@ -1016,7 +1016,7 @@ public final class SkillMenu implements Listener {
                     100.0 - (Math.max(0.70, 1.0 - 0.10 * scale) * 100.0), "-", "%"));
             case BOSS_GRUDGE -> lines.add(Effect.stat("Boss Damage", 10.0 * scale, "+", "%"));
             case FLOOR_GRUDGE -> lines.add(Effect.stat("Dungeon Boss Damage", 12.0 * scale, "+", "%"));
-            case RELIC_APPETITE -> lines.add(Effect.stat("Dungeon Gear XP", 20.0 * scale, "+", "%"));
+            case RELIC_APPETITE -> lines.add(Effect.stat("Dungeon Gear EXP", 20.0 * scale, "+", "%"));
             case BLOOD_TAX -> lines.add(Effect.stat("Kill Coins",
                     SkillService.bloodTaxCurve(level) * 100.0, "+", "% of HP"));
             case LIFE_ABSORB -> lines.add(Effect.stat("Lifesteal", 5.0 * scale, "+", "% healed"));
@@ -1095,9 +1095,9 @@ public final class SkillMenu implements Listener {
     private static String loopHint(AetherSkill.Category category) {
         return switch (category) {
             case MINING -> "Mining Power opens harder ore.\nFortune multiplies what breaks.\nOn Mining Isle: Rhythm, Crystal Finds, Contracts.";
-            case FORAGING -> "Hit a trunk until it falls; better axes need fewer hits.\nThe glowing spot counts twice; a clean cut pays bonus XP.\nLv. 50 keeps the spot lit longer.\nFortune raises each tree's wood cap.\nOn the Foraging Isle: Mastery, Crown Finds, the Board.";
+            case FORAGING -> "Hit a trunk until it falls; better axes need fewer hits.\nThe glowing spot counts twice; a clean cut pays bonus EXP.\nLv. 50 keeps the spot lit longer.\nFortune raises each tree's wood cap.\nOn the Foraging Isle: Mastery, Crown Finds, the Board.";
             case FARMING -> "Harvest breaks extra crops per swing.\nClearing birds boosts the whole field.\nOn the Farming Isle: Ripe Glint, Prize Crops, Orders.";
-            case FISHING -> "Fish Catch widens the green zone.\nFish Speed shortens the wait.\nPerfect reels and streaks pay bonus XP.";
+            case FISHING -> "Fish Catch widens the green zone.\nFish Speed shortens the wait.\nPerfect reels and streaks pay bonus EXP.";
             default -> null;
         };
     }

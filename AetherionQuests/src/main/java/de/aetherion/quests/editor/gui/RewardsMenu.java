@@ -66,7 +66,7 @@ public final class RewardsMenu implements Listener {
         inventory.setItem(ADD_XP, EditorItems.button(
                 Material.EXPERIENCE_BOTTLE,
                 EditorItems.ui(player, "editor_add_xp", "§aAdd XP"),
-                "§7+25 Aetherion XP"
+                "§7+25 EXP"
         ));
         inventory.setItem(ADD_ITEM, EditorItems.button(
                 Material.CHEST,

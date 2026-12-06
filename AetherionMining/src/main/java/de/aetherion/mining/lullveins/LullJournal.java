@@ -102,12 +102,12 @@ final class LullJournal implements Listener {
                 ? List.of("§7Singen alle sechs, geh zurück zu",
                 "§dYsolde§7. Sie läutet das Herz, und es",
                 "§7wirft §d" + min + " bis " + max + " Lullsplitter §7ab, dazu",
-                "§7Münzen, Bergbau-EP und manchmal",
+                "§7Münzen, Bergbau-EXP und manchmal",
                 "§7ein Bohrer-Modul.")
                 : List.of("§7When all six sing, go back to",
                 "§dYsolde§7. She rings the Heart, and it",
                 "§7sheds §d" + min + " to " + max + " Lull Splinters§7, plus",
-                "§7coins, Mining XP and sometimes",
+                "§7coins, Mining EXP and sometimes",
                 "§7a drill module."));
         two.add("");
         two.add((german ? "§fGeläutet: §d" : "§fRung: §d") + runs + (german ? "§7-mal" : (runs == 1 ? " §7time" : " §7times")));

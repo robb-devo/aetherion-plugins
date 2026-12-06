@@ -240,7 +240,7 @@ public final class ForemanContracts {
         player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.8f, 1.2f);
         String bonus = coins > contract.coins() ? " §8(Union Card +" + MineText.coins(coins - contract.coins()) + ")" : "";
         isle.cast().say(player, MineRole.CLERK, "Stamped and filed for " + contract.client() + ". §6+"
-                + MineText.coins(coins) + " coins" + bonus + " §8· §a+" + contract.xp() + " Mining XP");
+                + MineText.coins(coins) + " coins" + bonus + " §8· §a+" + contract.xp() + " Mining EXP");
         return true;
     }
 

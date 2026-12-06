@@ -328,7 +328,7 @@ public final class IsleEvents {
         bar = BossBar.bossBar(IsleText.legacy(BarChrome.legacy(BarChrome.Family.EVENT, BarChrome.Icon.WHEAT,
                 barTitle())), 1.0f, kind.color, BossBar.Overlay.PROGRESS);
         String sub = kind == Kind.BEE_BLOOM
-                ? "§6" + plot.name() + " §7· +1 crop (50%) and +" + BLOOM_XP + " XP per harvest"
+                ? "§6" + plot.name() + " §7· +1 crop (50%) and +" + BLOOM_XP + " EXP per harvest"
                 : "§7Prize Crops ×" + (int) MOON_PRIZE_MULT + " for two minutes";
         for (Player visitor : IsleWorld.visitors(isle.plugin())) {
             HudStage.title(visitor, Title.title(
@@ -348,7 +348,7 @@ public final class IsleEvents {
     private String barTitle() {
         long left = Math.max(0L, (totalTicks() - activeTicks) / 20L);
         return kind == Kind.BEE_BLOOM
-                ? "§eBee Bloom §8· §6" + (plot == null ? "?" : plot.name()) + " §8· §f+1 crop · +" + BLOOM_XP + " XP §8· §7" + IsleText.clock(left)
+                ? "§eBee Bloom §8· §6" + (plot == null ? "?" : plot.name()) + " §8· §f+1 crop · +" + BLOOM_XP + " EXP §8· §7" + IsleText.clock(left)
                 : "§bHarvest Moon §8· §fPrize Crops ×" + (int) MOON_PRIZE_MULT + " §8· §7" + IsleText.clock(left);
     }
 

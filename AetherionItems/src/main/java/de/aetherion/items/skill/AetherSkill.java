@@ -582,7 +582,7 @@ public enum AetherSkill {
             Category.DUNGEON,
             Material.EXPERIENCE_BOTTLE,
             "Your kit is hungry. Feed it chambers.",
-            "+20% dungeon gear XP from kills. Dungeons only.",
+            "+20% dungeon gear EXP from kills. Dungeons only.",
             Flag.RELIC_APPETITE
     ),
     FLOOR_GRUDGE(
