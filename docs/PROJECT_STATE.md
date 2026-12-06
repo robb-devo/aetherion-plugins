@@ -3804,3 +3804,14 @@ Text"). Round 2 draws the header and footer as pack art:
 - Hub: the top bossbar that pointed to the moon gate is gone (`HubWay` keeps only the ground arrows). In its place
   `HubCompass` draws the pack's radar compass (carrier bossbar, same look as the MMO compass) with one target, the moon
   gate, and a plate "MOON GATE <n>M" / "MONDTOR <n>M"; shown only after the arrival, off with `compass.enabled: false`.
+- Round 2 live 2026-12-06 14:30 CET (PR #334, round tabframe). Round 3 (Robb 17:16: grey box away, the other servers'
+  lists cleaner, no level on the hub, an arrow on Morningbell's mission):
+  - Pack `rendertype_gui.vsh` (1.21.1 overlay only): inside the HUD layers (pose z > 100) the tab list's frame fill
+    (0x80000000) is dropped and its row fill (0x20FFFFFF) becomes violet glass, one px taller so rows close up.
+    `gui/sprites/icon/ping_unknown.png` is blank: TAB's info rows get latency -1 (`empty-slot-ping-value: -1`).
+  - Font `aetherion:tab_row` (gen_tab_art.py): 5x7 heading letters, 23 stat icons (U+E020..), heading gem U+E01F,
+    ornament U+E03F. `patch_tab_style.py` rewrites the layouts' fixed slots into it (headings, dividers, stats; TPS,
+    RAM, version, status and LULLVANE rows leave), unknown lines stay. `TAB_LAYOUT=1 tab_preview.py` shows it.
+  - Hub `HubBadges`: tab/chat/nametag prefix = the rank pill only (no level pill); the level still sorts.
+  - Items `HudSlots.mission`: a way written into a card ("· ↗ 42m", as the lessons do) moves into the MISSION
+    header as a drawn gold arrow (carrier U+E748..E74F, 8 directions) and the metres.

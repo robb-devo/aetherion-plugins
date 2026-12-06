@@ -18,6 +18,9 @@ Fonts (assets/aetherion/font/):
   tab.json       the pictures; U+F801.. / U+F821.. the usual power-of-two spaces (as in carrier.json)
   tab_name.json  ASCII in 5x7 lettering, placed for header line 7 (the server's name)
   tab_stat.json  ASCII in 5x7 lettering plus the footer icons, placed for footer line 2
+  tab_row.json   the player list's own rows (2026-12-06, round 3): ASCII in 5x7 lettering for the headings, the
+                 7 x 7 stat icons (TAB_ICONS, U+E020..), the heading gem and the section ornament; every glyph
+                 sits on the row's text line (top = the row's top)
 A glyph's top is the line's top + 7 - ascent, and Minecraft wants ascent <= height: a glyph is raised with empty
 rows under it and lowered with empty rows over it. Every number here is mirrored in TabFrame.java.
 
@@ -66,6 +69,11 @@ CP_PEOPLE = 0xE010
 CP_PING = 0xE011                 # + 0..3: one to four lit bars
 CP_GEM = 0xE015
 NEG_SPACE, POS_SPACE = 0xF801, 0xF821
+# tab_row.json (mirrored in AetherionPit/tools/tab/patch_tab_style.py)
+CP_ROW_GEM = 0xE01F
+CP_ROW_ICON = 0xE020             # + index in TAB_ICONS
+CP_ROW_RULE = 0xE03F
+RULE_W = 44
 
 LAV = mix(hx('#9d86cf'), (255, 255, 255), 0.25)
 BODY_A = 236
@@ -255,6 +263,80 @@ def gem():
     return p.image()
 
 
+# ----------------------------------------------------------------------------- row icons (7 x 7, in colour)
+
+def shaded(mask, ramp):
+    """A 7 x 7 silhouette lit from the top left: its top / left edge light, its bottom / right edge dark."""
+    on = {(x, y) for y, r in enumerate(mask) for x, ch in enumerate(r) if ch == '#'}
+    p = Px(7, 7)
+    for (x, y) in on:
+        lit = ((x - 1, y) not in on) + ((x, y - 1) not in on)
+        dark = ((x + 1, y) not in on) + ((x, y + 1) not in on)
+        tone = 4 if lit and not dark else 5 if lit else 2 if dark >= 2 else 3 if dark else 4
+        p.at(x, y, ramp[tone])
+    return p.image()
+
+
+def _row_icons():
+    """(name, image) of the stat icons: the HUD's own icons where it has one, the rest drawn here alike."""
+    from gen_carrier import ICON_ART, icon as carrier_icon, arrow  # noqa: F401
+    from gen_bars import ICONS7, icon as bar_icon
+    from gen_gui_chrome import SIGILS
+    from px_art import AMBER, CRIMSON, ROSE, STEEL
+    bars = {name: bar_icon(art, colours, 7) for name, art, colours in ICONS7}
+    sword = ['.....##', '....###', '...###.', '#.###..', '.###...', '.##....', '#.#....']
+    return [
+        ('damage', shaded(sword, STEEL)),
+        ('defense', carrier_icon('shield')),
+        ('health', carrier_icon('heart')),
+        ('crit', carrier_icon('star')),
+        ('crit_damage', shaded(SIGILS['starfive'], CRIMSON)),
+        ('attack_spread', shaded(SIGILS['claw'], ROSE)),
+        ('speed', shaded(SIGILS['bolt'], AMBER)),
+        ('mining', bars['pick']),
+        ('fortune', bars['crystal']),
+        ('spread', bars['leaf']),
+        ('harvest', bars['wheat']),
+        ('fish_speed', bars['bobber']),
+        ('fish_catch', bars['fish']),
+        ('catch', bars['paw']),
+        ('coins', carrier_icon('coin')),
+        ('shards', carrier_icon('shard')),
+        ('area', bars['compass']),
+        ('weather', carrier_icon('cloud')),
+        ('pet', bars['paw']),
+        ('players', people()),
+        ('island', bars['house']),
+        ('quarry', bars['mill']),
+        ('ping', ping(4)),
+    ]
+
+
+TAB_ICONS = ('damage', 'defense', 'health', 'crit', 'crit_damage', 'attack_spread', 'speed', 'mining', 'fortune',
+             'spread', 'harvest', 'fish_speed', 'fish_catch', 'catch', 'coins', 'shards', 'area', 'weather', 'pet',
+             'players', 'island', 'quarry', 'ping')
+
+
+def rule():
+    """The section ornament: a gold hairline fading out to both sides with a violet gem in the middle."""
+    p = Px(RULE_W, 7)
+    mid = RULE_W // 2
+    for x in range(RULE_W):
+        t = abs(x - mid + 0.5) / mid
+        if abs(x - mid + 0.5) < 4:
+            continue
+        a = int(255 * max(0.0, 1.0 - t) ** 0.8)
+        if a > 25:
+            p.at(x, 3, GOLD[4] if t < 0.5 else GOLD[3], a)
+    g = gem()
+    gp = g.load()
+    for y in range(7):
+        for x in range(5):
+            if gp[x, y][3]:
+                p.at(mid - 3 + x, y, gp[x, y][:3])
+    return p.image()
+
+
 # ----------------------------------------------------------------------------- lettering
 
 def letters(pad_top, pad_bottom):
@@ -354,6 +436,11 @@ def main():
     icons = [('icon_people', people(), CP_PEOPLE), ('icon_gem', gem(), CP_GEM)]
     icons += [('icon_ping_%d' % k, ping(k + 1), CP_PING + k) for k in range(4)]
     letter_font('tab_stat', STAT_LINE, STAT_TOP, icons)
+    rows = dict(_row_icons())
+    assert tuple(rows) == TAB_ICONS
+    extra = [('row_gem', gem(), CP_ROW_GEM), ('row_rule', rule(), CP_ROW_RULE)]
+    extra += [('row_' + name, rows[name], CP_ROW_ICON + i) for i, name in enumerate(TAB_ICONS)]
+    letter_font('tab_row', 0, 0, extra)
     print('tab art: head %dx%d, wordmark %dx%d, foot %dx%d' % (HEAD_W, HEAD_H, WORD_W, WORD_H, FOOT_W, FOOT_H))
     if preview:
         import tab_preview

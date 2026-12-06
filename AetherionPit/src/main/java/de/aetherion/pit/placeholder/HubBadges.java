@@ -129,7 +129,7 @@ public final class HubBadges extends PlaceholderExpansion implements Listener {
             return "";
         }
         return switch (params.toLowerCase(java.util.Locale.ROOT)) {
-            case "chat_prefix", "tab_prefix", "nametag_prefix" -> cache.getOrDefault(player.getUniqueId(), "");
+            case "chat_prefix", "tab_prefix", "nametag_prefix" -> withoutLevel(cache.get(player.getUniqueId()));
             case "tab_sort" -> sortKey(cache.get(player.getUniqueId()));
             default -> null;
         };
@@ -143,6 +143,27 @@ public final class HubBadges extends PlaceholderExpansion implements Listener {
     private static final int LEVEL_PILLS = 0xEA20;
     /** the tab order of the rank pills, by their place in RankGlyphs: Owner, Co-Owner, MVP++, Monkey, Citrus, Beta */
     private static final String RANK_ORDER = "abecdf";
+
+    /**
+     * The badge without its level pill (2026-12-06, Robb: "auf dem Hub gibt's ja keine Level ... die kann da quasi
+     * einfach weg"): the rank pill alone, as the game servers draw it, or nothing for a player without a rank. The
+     * level still orders the tab list ({@link #sortKey}).
+     */
+    static String withoutLevel(String badge) {
+        if (badge == null) {
+            return "";
+        }
+        boolean glyphs = false;
+        for (int i = 0; i < badge.length(); i++) {
+            int c = badge.charAt(i);
+            if (c >= RANK_PILLS && c < RANK_PILLS + 16) {
+                return "\u00a7f" + (char) c + " \u00a7f";
+            }
+            glyphs |= c >= NEG && c < 0xEB00;
+        }
+        // pack badges without a rank: nothing; a text badge (ranks.badges off on the game servers) stays as it is
+        return glyphs ? "" : badge;
+    }
 
     /** {@code <rank letter><9999 - level>}: a to f for the special ranks, g for everybody else, g9999 without a badge. */
     static String sortKey(String badge) {

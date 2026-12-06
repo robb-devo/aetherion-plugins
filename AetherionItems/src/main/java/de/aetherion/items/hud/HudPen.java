@@ -31,6 +31,8 @@ final class HudPen {
     private static final int FRAME = 0xE705;
     private static final int[] ICON = {0xE710, 0xE760};
     private static final int MARK = 0xE741;
+    /** The way arrow on the mission card, eighths clockwise from straight ahead (gen_carrier.py CP_ARROW). */
+    private static final int WAY = 0xE748;
     private static final int LOC = 0xE750;
     private static final int CHIP = 0xE770;
     private static final int[] SMALL = {0xE780, 0xE800};
@@ -199,6 +201,11 @@ final class HudPen {
     }
 
     /** A boss-bar family icon (7 px; 9 px boss sigils; 5 px hint marks) in the carrier font. */
+    /** The way arrow, {@code direction} 0..7 eighths clockwise from straight ahead (screen up); 7 px wide. */
+    HudPen way(int direction, TextColor place) {
+        return glyph(WAY + Math.floorMod(direction, 8), 8, place);
+    }
+
     HudPen tiny(BarChrome.Icon icon, TextColor place) {
         int offset = icon.size() == 9 ? 25 : icon.size() == 5 ? 29 : 0;
         return glyph(TINY + offset + icon.index(), icon.size() + 1, place);

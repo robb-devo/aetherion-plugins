@@ -348,7 +348,10 @@ final class HudSlots {
 
     /** The mission: a gilded header plate with the word, the task itself on a plate under it, as wide as each other. */
     private static int mission(HudPen pen, int state, int y, HudTop.Card card) {
-        List<List<HudText.Run>> lines = HudText.balanced(HudText.runs(card.text()), CARD_TEXT, CARD_LINES);
+        // the way (an arrow and the metres the lessons write into their bar) moves up into the header: a drawn
+        // arrow, which the vanilla font cannot give (2026-12-06, Robb: "oben rechts ... ein kleiner Pfeil")
+        Way way = way(HudText.runs(card.text()));
+        List<List<HudText.Run>> lines = HudText.balanced(way.rest(), CARD_TEXT, CARD_LINES);
         int n = Math.max(1, Math.min(CARD_LINES, lines.size()));
         int textW = 0;
         for (List<HudText.Run> line : lines) {
@@ -357,7 +360,8 @@ final class HudSlots {
         BarChrome.Icon icon = card.icon() == null ? BarChrome.Icon.QUEST : card.icon();
         int iconW = icon.size() + 3;
         String word = "MISSION";
-        int width = Math.max(MISSION_MIN, 6 + Math.max(textW, iconW + HudPen.textWidth(word, true)) + 5);
+        int wayW = way.direction() < 0 ? 0 : 6 + 8 + (way.metres().isEmpty() ? 0 : 1 + HudPen.textWidth(way.metres(), false));
+        int width = Math.max(MISSION_MIN, 6 + Math.max(textW, iconW + HudPen.textWidth(word, true) + wayW) + 5);
         int hh = HudPen.CARD_H[0];
         int bh = HudPen.CARD_H[n - 1];
         if (y + hh + 1 + bh > CARD_FLOOR) {
@@ -369,6 +373,15 @@ final class HudSlots {
         pen.at(x0 + 6).tiny(icon, PanelPalette.card(state, y + 3 + (7 - icon.size()) / 2, PanelPalette.LEVEL));
         pen.at(x0 + 6 + iconW);
         pen.text(word, PanelPalette.card(state, y + 3 + HudPen.TEXT_RISE, PanelPalette.LEVEL), true);
+        if (way.direction() >= 0) {
+            int metresW = way.metres().isEmpty() ? 0 : 1 + HudPen.textWidth(way.metres(), false);
+            int ax = x0 + width - 5 - metresW - 8;
+            pen.at(ax).way(way.direction(), PanelPalette.card(state, y + 3, PanelPalette.WHITE));
+            if (!way.metres().isEmpty()) {
+                pen.at(ax + 8 + 1);
+                pen.text(way.metres(), PanelPalette.card(state, y + 3 + HudPen.TEXT_RISE, PanelPalette.WHITE), false);
+            }
+        }
         int by = y + hh + 1;
         pen.at(x0).card(n, width, PanelPalette.card(state, by, PanelPalette.WHITE));
         pen.at(x0 + 2).accent(n, PanelPalette.card(state, by + 2, accent(card)));
@@ -380,6 +393,63 @@ final class HudSlots {
             }
         }
         return by + bh + CARD_GAP;
+    }
+
+    /** A card's way: the arrow's direction (0..7 eighths clockwise from ahead, -1 for none), the metres, the rest. */
+    record Way(int direction, String metres, List<HudText.Run> rest) {
+    }
+
+    private static final String WAY_ARROWS = "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196";
+    private static final java.util.regex.Pattern WAY = java.util.regex.Pattern.compile(
+            "\\s*(?:[\u00b7|-]\\s*)?([" + WAY_ARROWS + "])\\s*(\\d{1,5}\\s?m\\b)");
+
+    /**
+     * Finds the first way arrow with its metres in {@code runs} (as the lessons write it: {@code "· ↗ 42m"}; an
+     * arrow without metres is ordinary text) and cuts it, the separator before it and the metres out of the text.
+     */
+    static Way way(List<HudText.Run> runs) {
+        StringBuilder all = new StringBuilder();
+        for (HudText.Run run : runs) {
+            all.append(run.text());
+        }
+        java.util.regex.Matcher m = WAY.matcher(all);
+        if (!m.find()) {
+            return new Way(-1, "", runs);
+        }
+        int direction = WAY_ARROWS.indexOf(m.group(1).charAt(0));
+        String metres = m.group(2).replace(" ", "");
+        int cutFrom = m.start();
+        int cutTo = m.end();
+        List<HudText.Run> rest = new java.util.ArrayList<>();
+        int at = 0;
+        for (HudText.Run run : runs) {
+            String text = run.text();
+            int from = at;
+            int to = at + text.length();
+            at = to;
+            if (to <= cutFrom || from >= cutTo) {
+                rest.add(run);
+                continue;
+            }
+            String kept = text.substring(0, Math.max(0, cutFrom - from)) + text.substring(Math.min(text.length(), cutTo - from));
+            if (!kept.isEmpty()) {
+                rest.add(new HudText.Run(kept, run.tint(), run.bold()));
+            }
+        }
+        // a separator left hanging at the end (the arrow was the last part)
+        while (!rest.isEmpty()) {
+            HudText.Run last = rest.get(rest.size() - 1);
+            String t = last.text().replaceAll("[\\s\u00b7]+$", "");
+            if (t.equals(last.text())) {
+                break;
+            }
+            rest.remove(rest.size() - 1);
+            if (!t.isEmpty()) {
+                rest.add(new HudText.Run(t, last.tint(), last.bold()));
+                break;
+            }
+        }
+        return new Way(direction, metres, rest);
     }
 
     /** One plain card at {@code y}: where the next one starts, {@code y} itself for an empty one, -1 without room. */
