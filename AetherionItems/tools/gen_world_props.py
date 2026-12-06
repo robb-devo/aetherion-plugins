@@ -97,6 +97,9 @@ CODES = {
     'bollard': 8460,
     'mooring_rope': 8461,
     'chest_plate': 8462,
+    # fourth run (2026-12-06, Robb: "eine art coole world map. wie hypixel skyblock ... an die wand, neben dem
+    # casino"): the wall map, a framed sheet painted from the real world by gen_world_map.py
+    'world_map': 8463,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -1184,6 +1187,31 @@ def mooring_rope():
     return model({'r': NS + 'hawser'}, els, particle=NS + 'hawser')
 
 
+def world_map():
+    """The wall map: a sheet in a dark timber frame with gilded corners, 2 blocks wide and 2.5 high at scale 1 (it
+    hangs at scale 1.84 to 2), front = +z, its middle at the model's middle. The sheet is the left 820 px of
+    world_map.png (gen_world_map.py), so its face takes u 0..12.8125 of 16."""
+    F, G, M = '#f', '#g', '#m'
+    x0, x1, y0, y1 = -8.0, 24.0, -12.0, 28.0
+    inx, iny = 1.3, 1.625
+    sheet = face_box([x0 + inx, y0 + iny, 7.5], [x1 - inx, y1 - iny, 8.3], F,
+                     {'south': (M, [0, 0, 12.8125, 16])})
+    sheet['shade'] = False
+    els = [sheet]
+    # the frame: four timbers standing a little proud of the sheet
+    els += tiled([x0, y1 - iny, 7.2], [x1, y1, 8.9], F)
+    els += tiled([x0, y0, 7.2], [x1, y0 + iny, 8.9], F)
+    els += tiled([x0, y0 + iny, 7.2], [x0 + inx, y1 - iny, 8.9], F)
+    els += tiled([x1 - inx, y0 + iny, 7.2], [x1, y1 - iny, 8.9], F)
+    # gilded corner plates and two rings it hangs from
+    for cx in (x0, x1 - 2.4):
+        for cy in (y0, y1 - 2.4):
+            els.append(box([cx - 0.0, cy, 8.9], [cx + 2.4, cy + 2.4, 9.2], G))
+    for cx in (2.0, 13.0):
+        els.append(box([cx, y1 - 0.4, 7.6], [cx + 1.0, y1 + 1.2, 8.4], G))
+    return model({'f': WOOD, 'g': BRASS, 'm': NS + 'world_map'}, els, particle=WOOD)
+
+
 def chest_plate():
     """The name plate that hangs over an exploration chest (Robb 2026-12-05: "den text darüber passender und im
     fantasy style", his sketch: a dark panel in a gilded frame, pennants at the ends, a gem on top). Two blocks wide
@@ -1282,6 +1310,7 @@ def main():
         'weapon_rack': weapon_rack(), 'morning_bell': morning_bell(), 'station_bell': station_bell(),
         'sheave_wheel': sheave_wheel(), 'hoist_rope': hoist_rope(),
         'bollard': bollard(), 'mooring_rope': mooring_rope(), 'chest_plate': chest_plate(),
+        'world_map': world_map(),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():

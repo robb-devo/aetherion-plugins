@@ -7525,6 +7525,10 @@
     [
       8462,
       "aetherion:item/world/chest_plate"
+    ],
+    [
+      8463,
+      "aetherion:item/world/world_map"
     ]
   ],
   "white_stained_glass_pane": [

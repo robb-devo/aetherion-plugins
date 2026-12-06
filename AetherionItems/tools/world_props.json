@@ -327,5 +327,10 @@
   "cmd": 8417,
   "foot": 0,
   "lights": []
+ },
+ "world_map": {
+  "cmd": 8463,
+  "foot": 0,
+  "lights": []
  }
 }
