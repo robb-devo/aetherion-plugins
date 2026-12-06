@@ -64,6 +64,12 @@ COPY = (
     # Hub lobby glyphs (gen_hub_glyphs.py): emblem, station icons, drawn by AetherionPit on the hub.
     'assets/aetherion/font/hub.json',
     'assets/aetherion/textures/font/hub',
+    # The tab list's header and footer (gen_tab_art.py): plate, wordmark, the server's plaque, online and ping;
+    # sent as text in these fonts by Core's TabFrame on every backend.
+    'assets/aetherion/font/tab.json',
+    'assets/aetherion/font/tab_name.json',
+    'assets/aetherion/font/tab_stat.json',
+    'assets/aetherion/textures/font/tab',
     # Hub props (gen_hub_props.py): scrolls, lamps, signposts, ducklings, crystals; item displays on the hub.
     'assets/aetherion/models/item/hub',
     'assets/aetherion/textures/item/hub',

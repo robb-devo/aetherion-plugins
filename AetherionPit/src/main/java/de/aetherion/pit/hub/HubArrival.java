@@ -125,6 +125,11 @@ public final class HubArrival implements Listener, PluginMessageListener {
         welcomedAt.clear();
     }
 
+    /** True once the pack is in and the language asked: nothing of the pack's own may be drawn for them before. */
+    public boolean arrived(Player player) {
+        return player != null && !arrivals.containsKey(player.getUniqueId());
+    }
+
     /**
      * False until the player has been welcomed and for {@link #SETTLE} ticks after it: hints that are not about the way
      * (Wendell's) keep quiet while the pack, the language and the welcome are on screen.

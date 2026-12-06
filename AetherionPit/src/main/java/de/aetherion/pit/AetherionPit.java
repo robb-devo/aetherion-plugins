@@ -64,6 +64,7 @@ public final class AetherionPit extends JavaPlugin {
     private HubEvents events;
     private de.aetherion.pit.hub.HubGreeter greeter;
     private de.aetherion.pit.hub.HubWay way;
+    private de.aetherion.pit.hub.HubCompass compass;
     private de.aetherion.pit.hub.HubArrival arrival;
 
     @Override
@@ -103,6 +104,7 @@ public final class AetherionPit extends JavaPlugin {
         greeter.start();
         way = new de.aetherion.pit.hub.HubWay(this);
         arrival = new de.aetherion.pit.hub.HubArrival(this);
+        compass = new de.aetherion.pit.hub.HubCompass(this);
         xpHud = new PitXpBarHud(this);
         getServer().getPluginManager().registerEvents(new PitZoneListener(this), this);
         getServer().getPluginManager().registerEvents(new HubRulesListener(this), this);
@@ -312,6 +314,9 @@ public final class AetherionPit extends JavaPlugin {
         if (way != null) {
             way.stopAll();
         }
+        if (compass != null) {
+            compass.stopAll();
+        }
         if (events != null) {
             events.shutdown();
         }
@@ -467,7 +472,7 @@ public final class AetherionPit extends JavaPlugin {
         return greeter;
     }
 
-    /** The arrows and the bar that lead somebody new to the moon gate. */
+    /** The arrows that lead somebody new to the moon gate. */
     public de.aetherion.pit.hub.HubWay way() {
         return way;
     }

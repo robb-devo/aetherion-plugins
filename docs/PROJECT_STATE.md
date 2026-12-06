@@ -3786,12 +3786,21 @@ of six random spots found no ground; the spots are drawn anew each start); mmo-r
 with the wall map at 8.5 58 76.8. Backups `backups/fourthrun2` (47 MB), rollback `staging/fourthrun2/rollback.sh`
 (`--all | --server <alias> | --pack`). Bundle: never-merged branch `claude/fourthrun2-deploy`.
 
-## The tab list in one style (2026-12-06, not live until Robb's go)
+## The tab list in one style (2026-12-06)
 
-TAB v6.1.2 runs the tab list on all seven backends; its files are live config, not in this repo. `AetherionPit/tools/tab/patch_tab_style.py`
-patches them (`--check | --apply`, or `--network <brand.py> --backup <dir>` with the ids read from the ops script on Robb's
-PC): header and footer on every server (animated brand name with a light sheen, a subtitle per server, Players and Ping,
-the tagline), layout headings and dividers (mmo-r, mmo-d, mmo-c, mmo-i, mmo-m, mmo-t) in the brand colours; slots,
-stats and rank prefixes (`%aetherion_tab_prefix%`, special ranks from the shared record) stay as they are. The hub has no
-layout, so it only gets header and footer. Applying needs `tab reload` on each backend, no restart. Test: `python3 -m
-unittest test_patch_tab_style` in that folder.
+Round 1 (PR #333, live 2026-12-06 13:3x CET) styled TAB's header and footer as text; Robb rejected it ("nicht einfach nur
+Text"). Round 2 draws the header and footer as pack art:
+- Art: `AetherionItems/tools/gen_tab_art.py` writes fonts `aetherion:tab` (head plate 232x76 with the Lullvane wordmark,
+  foot plate 232x21, U+E000..E003), `aetherion:tab_name` (big gold letters for the server name) and `aetherion:tab_stat`
+  (small letters + people, ping bars, gem icons) plus `textures/font/tab/`. `tab_preview.py` renders a mock tab list.
+  The layout constants (9 GUI px per line, line counts, tops) are mirrored in `TabFrame`; change both together.
+- Code: `AetherionCore` `de.aetherion.core.tab.TabFrame` sends header/footer itself every second (only on change):
+  server name (hub HUB, mmo-r THE REALM, mmo-d DUNGEONS, mmo-c EXILE, mmo-i ISLANDS, mmo-m THE MINES, mmo-t MORNINGBELL;
+  `tab-frame.name` overrides), network player count (BungeeCord `PlayerCount ALL`), the player's ping with 1-4 coloured
+  bars. Off with `tab-frame.enabled: false`.
+- TAB keeps the player list, layout and rank prefixes (`%aetherion_tab_prefix%`); its header-footer is switched off by
+  `AetherionPit/tools/tab/patch_tab_style.py` (`--check | --apply`, or `--network <brand.py> --backup <dir>`; designs kept,
+  only `enabled: false`), else the two would fight. Test: `python3 -m unittest test_patch_tab_style` in that folder.
+- Hub: the top bossbar that pointed to the moon gate is gone (`HubWay` keeps only the ground arrows). In its place
+  `HubCompass` draws the pack's radar compass (carrier bossbar, same look as the MMO compass) with one target, the moon
+  gate, and a plate "MOON GATE <n>M" / "MONDTOR <n>M"; shown only after the arrival, off with `compass.enabled: false`.
