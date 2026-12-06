@@ -63,6 +63,8 @@ CODES = {
     'stall_fish': 8323,
     'stall_bakery': 8324,
     'stall_cloth': 8325,
+    # 2026-12-06 (Robb: the gear trader on the capital's square "mit eigenem stand, gern prop"): arms and tools
+    'stall_gear': 8326,
     # the airship (DockService.Airship): envelope per paint, gondola, propeller
     'envelope_white': 8330,
     'envelope_crimson': 8331,
@@ -131,6 +133,7 @@ STALL_STRIPES = {
     'fish': ((58, 112, 176), (236, 236, 228)),
     'bakery': ((182, 52, 46), (240, 230, 206)),
     'cloth': ((214, 164, 52), (112, 62, 132)),
+    'gear': ((66, 82, 104), (214, 206, 188)),
 }
 
 
@@ -693,6 +696,7 @@ STALL_GOODS = {
     'fish': ('minecraft:item/cod', 'minecraft:item/salmon', 'minecraft:item/tropical_fish'),
     'bakery': ('minecraft:item/bread', 'minecraft:item/cookie', 'minecraft:item/pumpkin_pie'),
     'cloth': ('minecraft:block/red_wool', 'minecraft:block/light_blue_wool', 'minecraft:block/yellow_wool'),
+    'gear': ('minecraft:item/iron_sword', 'minecraft:item/iron_chestplate', 'minecraft:item/iron_pickaxe'),
 }
 
 

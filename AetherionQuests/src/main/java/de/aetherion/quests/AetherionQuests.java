@@ -551,9 +551,15 @@ public final class AetherionQuests extends JavaPlugin {
             npcProps = new de.aetherion.quests.npc.NpcProps(this);
             npcProps.start();
         }
+        // A market stall of our own behind a trader (config npc-stalls; the gear trader by default).
+        if (npcStalls == null) {
+            npcStalls = new de.aetherion.quests.npc.NpcStalls(this);
+            npcStalls.start();
+        }
     }
 
     private de.aetherion.quests.npc.NpcProps npcProps;
+    private de.aetherion.quests.npc.NpcStalls npcStalls;
 
     /** Lights + keeps hostiles off the forager camp. */
     private void comfortLumberjackCamp() {
@@ -575,6 +581,10 @@ public final class AetherionQuests extends JavaPlugin {
     @Override
     public void onDisable() {
 
+        if (npcStalls != null) {
+            npcStalls.stop();
+            npcStalls = null;
+        }
         if (npcProps != null) {
             npcProps.stop();
             npcProps = null;
