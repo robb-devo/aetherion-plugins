@@ -100,6 +100,11 @@ CODES = {
     # fourth run (2026-12-06, Robb: "eine art coole world map. wie hypixel skyblock ... an die wand, neben dem
     # casino"): the wall map, a framed sheet painted from the real world by gen_world_map.py
     'world_map': 8463,
+    # fourth run, round 2 (2026-12-06, Robb: "kleine vögel props ... die treppen runter ... das die dann los
+    # fliegen"): a small bird sitting, and the same bird in flight with its wings up and down (two frames)
+    'bird_sit': 8464,
+    'bird_fly_up': 8465,
+    'bird_fly_down': 8466,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -164,6 +169,18 @@ def paint_textures():
             base = _mix(base, (96, 62, 34), 0.25)
         return base
     _paint('lantern_glass', 811, 3, glass)
+
+    def feather(x, y):
+        # a sparrow's back: warm brown with darker streaks and a lighter edge to every feather row
+        base = (122, 86, 52)
+        if (x + y * 2) % 5 == 0:
+            base = (84, 58, 34)
+        if y % 4 == 3:
+            base = (158, 122, 80)
+        return base
+    _paint('bird_feather', 6401, 6, feather)
+    _paint('bird_belly', 6402, 6, lambda x, y: (214, 196, 162) if y > 3 else (176, 150, 112))
+    _paint('bird_misc', 6403, 2, lambda x, y: (40, 30, 24) if x < 8 else (214, 160, 60))
 
     def glass_soul(x, y):
         """the same pane over a soul flame: the cold blue of the lamps on the cavern floor"""
@@ -1187,6 +1204,41 @@ def mooring_rope():
     return model({'r': NS + 'hawser'}, els, particle=NS + 'hawser')
 
 
+def bird(wings):
+    """A small bird (a sparrow of the island), front = +z, its middle at the model's middle, feet at y = 4.
+    ``wings``: 'sit' (folded along its sides), 'up' or 'down' (spread in flight). Drawn a little big; it stands at
+    scale 0.5 or so."""
+    F, B, M = '#f', '#b', '#m'
+    dark = {f: (M, [1, 1, 6, 6]) for f in ('north', 'south', 'east', 'west', 'up', 'down')}
+    gold = {f: (M, [10, 1, 15, 6]) for f in ('north', 'south', 'east', 'west', 'up', 'down')}
+    els = [
+        face_box([6, 5, 5], [10, 9, 11], F, {'down': (B, None), 'south': (B, None)}),     # body
+        face_box([6.5, 8, 9.5], [9.5, 11, 12.5], F, {'south': (B, None)}),                # head
+        face_box([7.4, 9, 12.5], [8.6, 9.8, 13.8], M, gold),                              # beak
+        face_box([6.45, 9.6, 11.2], [6.55, 10.4, 12.0], M, dark),                         # eyes
+        face_box([9.45, 9.6, 11.2], [9.55, 10.4, 12.0], M, dark),
+    ]
+    if wings == 'sit':
+        els += [
+            face_box([6.8, 6.5, 2.2], [9.2, 7.3, 5.4], F, rot={'angle': 22.5, 'axis': 'x', 'origin': [8, 7, 5]}),  # tail
+            face_box([5.6, 5.8, 5.4], [6.2, 8.6, 10.4], F),                                # folded wings
+            face_box([9.8, 5.8, 5.4], [10.4, 8.6, 10.4], F),
+            face_box([7, 4, 7.5], [7.5, 5, 8], M, dark),                                   # legs
+            face_box([8.5, 4, 7.5], [9, 5, 8], M, dark),
+        ]
+    else:
+        angle = 22.5 if wings == 'up' else -22.5
+        els += [
+            face_box([6.8, 6.5, 2.2], [9.2, 7.3, 5.4], F),                                 # tail, straight back
+            face_box([0.5, 7.6, 5.8], [6, 8.2, 10.2], F, {'down': (B, None)},
+                     rot={'angle': -angle, 'axis': 'z', 'origin': [6, 8, 8]}),             # left wing
+            face_box([10, 7.6, 5.8], [15.5, 8.2, 10.2], F, {'down': (B, None)},
+                     rot={'angle': angle, 'axis': 'z', 'origin': [10, 8, 8]}),             # right wing
+        ]
+    return model({'f': NS + 'bird_feather', 'b': NS + 'bird_belly', 'm': NS + 'bird_misc'}, els,
+                 particle=NS + 'bird_feather')
+
+
 def world_map():
     """The wall map: a square sheet in a dark timber frame with gilded corners, 2 x 2 blocks at scale 1 (it hangs at
     scale 3.5 over Vince's 7 x 7 lantern wall), front = +z, its middle at the model's middle. The sheet is all of
@@ -1309,6 +1361,7 @@ def main():
         'sheave_wheel': sheave_wheel(), 'hoist_rope': hoist_rope(),
         'bollard': bollard(), 'mooring_rope': mooring_rope(), 'chest_plate': chest_plate(),
         'world_map': world_map(),
+        'bird_sit': bird('sit'), 'bird_fly_up': bird('up'), 'bird_fly_down': bird('down'),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():
