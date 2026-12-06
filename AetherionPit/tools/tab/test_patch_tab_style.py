@@ -20,6 +20,7 @@ tablist-name-formatting:
   enabled: true
 layout:
   enabled: true
+  empty-slot-ping-value: 1000
   layouts:
     default:
       fixed-slots:
@@ -28,6 +29,9 @@ layout:
       - 40|&8&m--------------------
       - 80|&6✦ LULLVANE ✦
       - '63|&b⛏ Power: &f%aetherion_mining_power%'
+      - '46|&e✧ Crit Chance: &f%aetherion_crit_chance%%'
+      - '10|&7TPS: &f%tps%'
+      - 3|%aetherion_level_title% &8· &7Lv %aetherion_level_colored%
 ping-spoof:
   enabled: false
 """
@@ -47,8 +51,19 @@ class Style(unittest.TestCase):
         cfg = open(os.path.join(d, "config.yml"), encoding="utf-8").read()
         self.assertIn("display-condition", cfg)
         self.assertIn("header-footer:\n  enabled: false", cfg)
-        self.assertIn("2|&#F2C46B&lPROFILE", cfg)
-        self.assertIn("&b⛏ Power", cfg)  # stat lines stay
+        self.assertIn("'2|<white><font:aetherion:tab_row>\ue01f</font></white> <color:#F2C94C>"
+                      "<font:aetherion:tab_row>PROFILE</font></color>'", cfg)
+        self.assertIn("PLAYERS</font></color> <color:#8D7AA8>%online%</color>'", cfg)
+        self.assertIn("\ue03f", cfg)                         # divider and LULLVANE: the ornament
+        self.assertIn("<color:#CFC7E6>Mining Power</color> <color:#FFFFFF>%aetherion_mining_power%</color>", cfg)
+        self.assertIn("<color:#FFFFFF>%aetherion_crit_chance%%</color>", cfg)
+        self.assertNotIn("⛏", cfg)
+        self.assertNotIn("%tps%", cfg)
+        self.assertIn("3|%aetherion_level_title% &8· &7Lv %aetherion_level_colored%", cfg)  # unknown: as it was
+        self.assertIn("empty-slot-ping-value: -1", cfg)
+        import yaml
+        slots = yaml.safe_load(cfg)["layout"]["layouts"]["default"]["fixed-slots"]
+        self.assertEqual(len(slots), 6)                      # TPS and the LULLVANE row left
         ani = open(os.path.join(d, "animations.yml"), encoding="utf-8").read()
         self.assertIn("Aetherion:", ani)
         self.assertEqual(ani.count("LullvaneTab:"), 1)

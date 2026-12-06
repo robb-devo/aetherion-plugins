@@ -89,6 +89,7 @@ FILL_ROWS = {'hp': (255, 236, 214, 204, 204, 204, 196, 176, 146),
 CP_RADAR = 0xE740
 MARKERS = ('quest', 'quest_up', 'quest_down', 'npc', 'party', 'boss', 'north')
 CP_MARK = 0xE741
+CP_ARROW = 0xE748                # + 0..7: the way arrow on the mission card, N, NE, E, SE, S, SW, W, NW (screen up = ahead)
 CP_LOC = 0xE750                  # left cap, right cap, then mids of 1..64; 2 px under the code's row
 CP_CHIP = 0xE770                 # same for the weather chip
 CP_SMALL = (0xE780, 0xE800)      # 3x5 text, glyph top at 0 / 1
@@ -334,6 +335,27 @@ HEART_RAMPS = {'heart': CRIMSON, 'heart_poison': EMERALD, 'heart_wither': ((20, 
                (86, 80, 96), (130, 122, 142), (180, 172, 192)), 'heart_frozen': SKY, 'heart_gold': GOLD}
 ICON_RAMPS = {'shield': STEEL, 'coin': GOLD, 'shard': SKY, 'hourglass': AMBER, 'check': EMERALD, 'cross': CRIMSON,
               'star': GOLD, 'cloud': STEEL, 'divider': VIOLET}
+
+
+# The way arrow (2026-12-06, Robb: "oben rechts ... ein kleiner Pfeil, der ihn dahin navigiert"): straight ahead
+# and half right by hand, the other six turned from them. Same outline and ramp letters as the icons, gold like
+# the mission's header.
+ARROW_ART = (
+    ['...o...', '..oho..', '.ohlmo.', 'oohlmoo', '..olo..', '..olo..', '..ooo..'],
+    ['...oooo', '....oho', '...ohlo', '..ohmlo', '.ohmo.o', 'ohmo...', 'ooo....'],
+)
+
+
+def arrow(direction):
+    """The way arrow for ``direction`` 0..7 (eighths clockwise from straight ahead = screen up)."""
+    art = [list(r) for r in ARROW_ART[direction % 2]]
+    for _ in range(direction // 2):
+        art = [list(r) for r in zip(*art[::-1])]   # a quarter turn clockwise
+    pal = {'o': mix(GOLD[0], INK, 0.4), 'd': GOLD[2], 'm': GOLD[3], 'l': GOLD[4], 'h': GOLD[5]}
+    p = canvas(7, 7)
+    p.sprite([''.join(r) for r in art], pal)
+    pin(p)
+    return p.image()
 
 
 def icon(name):
@@ -1220,6 +1242,8 @@ def main():
     bitmap('radar', radar(), CP_RADAR)
     for i, name in enumerate(MARKERS):
         bitmap('mark_' + name, marker(name), CP_MARK + i)
+    for k in range(8):
+        bitmap('way_%d' % k, arrow(k), CP_ARROW + k)
     bitmap('loc_left', loc_cap(False), CP_LOC, ascent=-2)
     bitmap('loc_right', loc_cap(True), CP_LOC + 1, ascent=-2)
     for b in range(7):
