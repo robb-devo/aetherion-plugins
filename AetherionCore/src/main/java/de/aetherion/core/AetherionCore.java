@@ -193,6 +193,8 @@ public final class AetherionCore extends JavaPlugin {
                 }
                 // a rider's steering keys, for a mount's gallop (Robb 2026-12-05)
                 de.aetherion.core.api.RideInput.install(this);
+                // a fight that is one player's own is heard by that player alone (Robb 2026-12-06: the crab arena)
+                de.aetherion.core.api.SoundVeilNet.install(this);
             }
         });
         if (getConfig().getBoolean("hud.film-quiet-chat", true)) {

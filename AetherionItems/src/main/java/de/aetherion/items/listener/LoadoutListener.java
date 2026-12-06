@@ -76,10 +76,6 @@ public class LoadoutListener implements Listener {
     /** The set's number above its column. */
     private static final int[] HEADS = {1, 2, 3, 5, 6, 7};
     private static final int INFO = 4;
-    private static final Material[] COLOURS = {
-            Material.BLUE_STAINED_GLASS, Material.LIME_STAINED_GLASS, Material.YELLOW_STAINED_GLASS,
-            Material.RED_STAINED_GLASS, Material.PURPLE_STAINED_GLASS, Material.CYAN_STAINED_GLASS
-    };
     private static final Material[] DYES = {
             Material.BLUE_DYE, Material.LIME_DYE, Material.YELLOW_DYE, Material.RED_DYE, Material.PURPLE_DYE,
             Material.CYAN_DYE
@@ -139,17 +135,26 @@ public class LoadoutListener implements Listener {
         inventory.setItem(ManagerNav.SLOT, ManagerNav.button());
     }
 
+    /**
+     * The three steps, each in its own colour, and the same colour on the buttons (Robb 2026-12-06: mark the order in
+     * which it is used, so everybody gets it): §e① fill§r, §a② wear§r, §b③ worn§r (what you wore goes home on its own).
+     */
     private ItemStack info(Player player) {
         return named(new ItemStack(Material.ARMOR_STAND), t(player, "§6Loadouts", "§6Loadouts"), List.of(
-                t(player, "§7Six armour sets. Click a button to wear it:", "§7Sechs Rüstungs-Sets. Klick einen Knopf zum Anziehen:"),
-                t(player, "§7what you wear goes back into its set.", "§7was du trägst, geht zurück in sein Set."),
+                t(player, "§7Six armour sets, used in three steps:", "§7Sechs Rüstungs-Sets, in drei Schritten:"),
                 "",
-                t(player, "§eFill a set §7like a chest: drop armour on a slot,", "§eSet füllen §7wie eine Kiste: Rüstung auf ein Feld legen,"),
-                t(player, "§7shift-click it from your inventory, or a number key.", "§7per Shift-Klick aus dem Inventar oder mit einer Zahlentaste."),
-                t(player, "§7The set you wear is locked: change it on your body.", "§7Das getragene Set ist gesperrt: ändere es am Körper."),
+                t(player, "§e① Fill §7a set: click armour in your inventory,", "§e① Füllen§7: Rüstung im Inventar anklicken,"),
+                t(player, "§7it goes into the next free slot that fits.", "§7sie geht ins nächste freie passende Feld."),
+                t(player, "§7(Or drop it on a slot, or use a number key.)", "§7(Oder auf ein Feld legen, oder eine Zahlentaste.)"),
+                t(player, "§a② Wear §7it: click the set's green button.", "§a② Anziehen§7: den grünen Knopf des Sets klicken."),
+                t(player, "§b③ Worn§7: what you wore goes back into its set.", "§b③ Getragen§7: was du anhattest, geht in sein Set zurück."),
                 "",
-                t(player, "§8Every piece is in one place only: a set,", "§8Jedes Teil ist nur an einem Ort: in einem Set,"),
-                t(player, "§8your body or your inventory.", "§8am Körper oder im Inventar.")));
+                t(player, "§7Example: fill Set 1 with mining armour, wear it.", "§7Beispiel: Set 1 mit Bergbau-Rüstung füllen, anziehen."),
+                t(player, "§7Your combat armour is back in your inventory:", "§7Deine Kampfrüstung liegt wieder im Inventar:"),
+                t(player, "§7click it, and it fills Set 2. Done.", "§7anklicken, und sie füllt Set 2. Fertig."),
+                "",
+                t(player, "§8The set you wear is locked: change it on your body.", "§8Das getragene Set ist gesperrt: am Körper ändern."),
+                t(player, "§8Every piece is in one place only.", "§8Jedes Teil ist nur an einem Ort.")));
     }
 
     private ItemStack head(Player player, int set, boolean worn) {
@@ -160,11 +165,14 @@ public class LoadoutListener implements Listener {
     }
 
     private ItemStack placeholder(Player player, int set, int piece, boolean worn) {
-        ItemStack pane = GuiIcons.icon(new ItemStack(Material.GRAY_STAINED_GLASS_PANE), GuiIcons.SPACER);
+        // a free slot of a set that is not worn is step ① (yellow): this is where armour goes
+        ItemStack pane = GuiIcons.icon(new ItemStack(worn ? Material.GRAY_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE),
+                GuiIcons.SPACER);
         return named(pane, "§7" + t(player, PIECE_EN[piece], PIECE_DE[piece]) + t(player, " §8· empty", " §8· leer"),
                 worn ? List.of(t(player, "§8Worn set: change it on your body.", "§8Getragenes Set: am Körper ändern."))
-                        : List.of(t(player, "§7Drop a " + PIECE_EN[piece].toLowerCase() + " here.",
-                        "§7Leg hier " + article(piece) + " ab.")));
+                        : List.of(t(player, "§e① §7Click a " + PIECE_EN[piece].toLowerCase() + " in your inventory,",
+                                "§e① §7Klick " + article(piece) + " im Inventar an,"),
+                        t(player, "§7or drop one here.", "§7oder leg sie hier ab.")));
     }
 
     private static String article(int piece) {
@@ -178,21 +186,22 @@ public class LoadoutListener implements Listener {
 
     private ItemStack button(Player player, int set, boolean worn, boolean empty, boolean loose) {
         if (worn) {
-            return named(new ItemStack(Material.LIME_STAINED_GLASS), t(player, "§a✔ Wearing Set ", "§a✔ Set ") + set
+            return named(new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS), t(player, "§b③ ✔ Wearing Set ", "§b③ ✔ Set ") + set
                             + t(player, "", " getragen"),
                     List.of(t(player, "§7Click: take it off.", "§7Klick: ausziehen."),
                             t(player, "§7The pieces go back into these slots.", "§7Die Teile gehen zurück in diese Felder.")));
         }
         if (empty && loose) {
-            return named(new ItemStack(Material.WHITE_STAINED_GLASS), t(player, "§eMake what you wear Set ", "§eDas Getragene wird Set ") + set,
+            return named(new ItemStack(Material.YELLOW_STAINED_GLASS), t(player, "§e① Make what you wear Set ", "§e① Das Getragene wird Set ") + set,
                     List.of(t(player, "§7You wear armour that is in no set.", "§7Du trägst Rüstung, die in keinem Set ist."),
                             t(player, "§7Click: it becomes Set " + set + ".", "§7Klick: sie wird Set " + set + ".")));
         }
         if (empty) {
-            return named(new ItemStack(Material.GRAY_STAINED_GLASS), t(player, "§8Set " + set + " is empty", "§8Set " + set + " ist leer"),
-                    List.of(t(player, "§7Put armour into the slots above.", "§7Leg Rüstung in die Felder darüber.")));
+            return named(new ItemStack(Material.YELLOW_STAINED_GLASS), t(player, "§e① Fill Set " + set, "§e① Set " + set + " füllen"),
+                    List.of(t(player, "§7Click armour in your inventory: it goes", "§7Klick Rüstung im Inventar an: sie geht"),
+                            t(player, "§7into the next free slot that fits.", "§7ins nächste freie passende Feld.")));
         }
-        return named(new ItemStack(COLOURS[set - 1]), t(player, "§eWear Set ", "§eSet ") + set + t(player, "", " anziehen"),
+        return named(new ItemStack(Material.LIME_STAINED_GLASS), t(player, "§a② Wear Set ", "§a② Set ") + set + t(player, "", " anziehen"),
                 List.of(t(player, "§7Click: these pieces go on,", "§7Klick: diese Teile kommen an,"),
                         t(player, "§7what you wear goes back into its set.", "§7was du trägst, geht zurück in sein Set.")));
     }
@@ -225,7 +234,11 @@ public class LoadoutListener implements Listener {
             return;
         }
         if (raw >= top.getSize()) {
-            if (event.isShiftClick()) {
+            // Robb 2026-12-06: a click on a piece of armour is enough, it goes into the next free slot that fits.
+            // Shift-click does the same; a right click still picks it up (to drop it on one slot by hand).
+            boolean plainLeft = event.getClick() == ClickType.LEFT && !present(event.getCursor())
+                    && slotOf(event.getCurrentItem()) >= 0;
+            if (event.isShiftClick() || plainLeft) {
                 event.setCancelled(true);
                 shiftIn(player, event.getSlot(), top);
             }
@@ -345,7 +358,7 @@ public class LoadoutListener implements Listener {
         save(player, set, pieces);
     }
 
-    /** Shift-click on armour in the own inventory: into the set last filled, else the first set with that slot free. */
+    /** Click or shift-click on armour in the own inventory: into the set last filled, else the first set with that slot free. */
     private void shiftIn(Player player, int slot, Inventory top) {
         PlayerInventory inv = player.getInventory();
         ItemStack item = inv.getItem(slot);
@@ -381,6 +394,8 @@ public class LoadoutListener implements Listener {
             }
             save(player, set, pieces);
             render(top, player);
+            bar(player, t(player, "§e① §7" + PIECE_EN[piece] + " §7into §fSet " + set,
+                    "§e① §7" + PIECE_DE[piece] + " §7in §fSet " + set));
             return;
         }
         bar(player, t(player, "§7No set has a free " + PIECE_EN[piece].toLowerCase() + " slot.",

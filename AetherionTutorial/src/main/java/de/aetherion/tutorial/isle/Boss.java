@@ -115,7 +115,7 @@ final class Boss implements Listener {
     private static final Color C_SAND = Color.fromRGB(0xE6D7A8);
     private static final Key COMBAT_FONT = Key.key("aetherion", "combat");
 
-    private enum Mode { ASLEEP, WAKING, IDLE, JAB_WINDUP, JAB_RECOVER, SLAM_UP, SLAM_DOWN, DIZZY, REELING, GLOAT, SHIFT, BREATHER, YIELD, GONE }
+    private enum Mode { ASLEEP, EMERGE, WAKING, IDLE, JAB_WINDUP, JAB_RECOVER, SLAM_UP, SLAM_DOWN, DIZZY, REELING, GLOAT, SHIFT, BREATHER, YIELD, GONE }
 
     private enum Move { JAB, SLAM }
 
@@ -138,6 +138,8 @@ final class Boss implements Listener {
         final ClangerRig rig;
         final ClangerRig.Pose pose = new ClangerRig.Pose();
         final Set<UUID> hidden = new HashSet<>();
+        /** The other players' pets in the arena, hidden from this player like their owners. */
+        final Set<org.bukkit.entity.Entity> hiddenPets = new HashSet<>();
         IronGolem body;
         BossBar bar;
         TextDisplay tell;
@@ -287,6 +289,9 @@ final class Boss implements Listener {
             fight.pose.z = centre.getZ();
             fight.pose.yaw = yawTo(centre, player.getLocation());
             fight.pose.tuck = 1.0;
+            // he lies under the sand, not on it (Robb 2026-12-06: "aktuell popt sie einfach her"): he digs out
+            // when the player comes close
+            fight.pose.lift = BURIED;
             fight.hp = session.bossHp > 0.0 ? Math.min(MAX_HP, session.bossHp) : MAX_HP;
             // bruises from an earlier try: he picks the fight up in the third they left him in
             fight.stage = fight.hp > FLOOR[0] ? 0 : fight.hp > FLOOR[1] ? 1 : 2;
@@ -355,8 +360,9 @@ final class Boss implements Listener {
         if (fight == null || fight.mode == Mode.YIELD || fight.mode == Mode.GONE) {
             return false;
         }
-        if (fight.mode == Mode.ASLEEP) {
+        if (fight.mode == Mode.ASLEEP || fight.mode == Mode.EMERGE) {
             fight.pose.tuck = 0.0;
+            fight.pose.lift = 0.0;
         }
         fight.hp = 0.0;
         giveUp(fight);
@@ -392,6 +398,17 @@ final class Boss implements Listener {
             }
         }
         fight.hidden.clear();
+        for (org.bukkit.entity.Entity pet : fight.hiddenPets) {
+            if (pet.isValid() && fight.player.isOnline()) {
+                fight.player.showEntity(plugin, pet);
+            }
+        }
+        fight.hiddenPets.clear();
+        try {
+            de.aetherion.core.api.SoundVeil.lift(fight.player.getUniqueId());
+        } catch (LinkageError older) {
+            // an older Core: there was no veil
+        }
     }
 
     void shutdown() {
@@ -466,6 +483,14 @@ final class Boss implements Listener {
         if (f.age % 20 == 1) {
             hideOthers(f, centre, arena);
         }
+        if (f.age % 4 == 1) {
+            // what the others do there is not heard either (Robb 2026-12-06: he heard Vlad's fight beside his own)
+            try {
+                de.aetherion.core.api.SoundVeil.veil(p, f.hidden, spot(f));
+            } catch (LinkageError older) {
+                // an older Core: they are only out of sight
+            }
+        }
         ClangerRig.Pose pose = f.pose;
         pose.ring = Math.max(0.0, pose.ring - 0.25);
         double dx = at.getX() - pose.x;
@@ -476,6 +501,7 @@ final class Boss implements Listener {
 
         switch (f.mode) {
             case ASLEEP -> asleep(f, dist);
+            case EMERGE -> emerge(f);
             case WAKING -> waking(f);
             case IDLE -> idle(f, centre, dist, toPlayer);
             case JAB_WINDUP -> jabWindup(f, dist, toPlayer);
@@ -645,13 +671,58 @@ final class Boss implements Listener {
                 f.hidden.add(other.getUniqueId());
             }
         }
+        if (f.hidden.isEmpty()) {
+            return;
+        }
+        // their pets go with them (Robb 2026-12-06: alone in the arena, nobody else seen or heard). A pet is
+        // theirs when it is nearer to one of them than to this player and not right at this player's side.
+        Location mine = f.player.getLocation();
+        for (org.bukkit.entity.Entity e : centre.getWorld().getNearbyEntities(centre, arena + 14.0, 24.0, arena + 14.0)) {
+            if (e instanceof Player || f.hiddenPets.contains(e)
+                    || !e.getPersistentDataContainer().has(de.aetherion.core.AetherKeys.PET_ENTITY)) {
+                continue;
+            }
+            Location at = e.getLocation();
+            double toMe = at.distanceSquared(mine);
+            if (toMe < 36.0) {
+                continue;
+            }
+            for (UUID id : f.hidden) {
+                Player other = Bukkit.getPlayer(id);
+                if (other != null && other.getWorld() == at.getWorld() && other.getLocation().distanceSquared(at) < toMe) {
+                    f.player.hideEntity(plugin, e);
+                    f.hiddenPets.add(e);
+                    break;
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ the bell on the sand
 
+    /** How deep he lies under the sand before he digs out, blocks (all of him under the surface). */
+    private static final double BURIED = -2.9;
+    private static final int EMERGE_TICKS = 36;
+    private static final int EMERGE_UP = 26;
+
     private void asleep(Fight f, double dist) {
         ClangerRig.Pose pose = f.pose;
         pose.tuck = 1.0;
+        if (pose.lift < 0.0) {
+            // under the sand: now and then the sand stirs over him and something rings down there
+            if (f.age % 50 == 25) {
+                Location ground = spot(f).add(0, 0.15, 0);
+                f.player.playSound(ground, Sound.BLOCK_SAND_STEP, SoundCategory.HOSTILE, 0.8f, 0.6f);
+                f.player.playSound(ground, Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 0.12f, 0.5f);
+                if (Vfx.active()) {
+                    Vfx.only(f.player, () -> Vfx.burst(ground, C_SAND, 1.1, 8));
+                }
+            }
+            if (dist < WAKE_RANGE + 2.0) {
+                f.mode(Mode.EMERGE, EMERGE_TICKS);
+            }
+            return;
+        }
         pose.lift = 0.0;
         // a bell does not snore. This one does.
         pose.wobble = Math.sin(f.age / 14.0) * 1.2;
@@ -659,6 +730,57 @@ final class Boss implements Listener {
             f.player.playSound(spot(f), Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 0.25f, 1.6f);
         }
         if (dist < WAKE_RANGE) {
+            wake(f);
+        }
+    }
+
+    /**
+     * He digs out: the sand trembles and sprays, the bell rises out of it rocking, and with a clang he sits on the
+     * Flat. Then he wakes as before (eyes, claws, his name).
+     */
+    private void emerge(Fight f) {
+        ClangerRig.Pose pose = f.pose;
+        Player p = f.player;
+        int t = f.t;
+        double rise = Math.min(1.0, t / (double) EMERGE_UP);
+        double eased = 1.0 - Math.pow(1.0 - rise, 3);
+        pose.tuck = 1.0;
+        pose.lift = BURIED * (1.0 - eased);
+        pose.wobble = t < EMERGE_UP ? Math.sin(t * 1.4) * 9.0 * (1.0 - 0.6 * rise) : pose.wobble * 0.6;
+        pose.yaw = turn(pose.yaw, yawTo(spot(f), p.getLocation()), 6f);
+        Location ground = new Location(isle.world(), pose.x, pose.y + 0.15, pose.z);
+        if (t == 0) {
+            p.playSound(ground, Sound.ENTITY_WARDEN_DIG, SoundCategory.HOSTILE, 1.0f, 1.2f);
+            p.playSound(ground, Sound.BLOCK_SAND_BREAK, SoundCategory.HOSTILE, 1.2f, 0.6f);
+            if (Vfx.active()) {
+                Vfx.only(p, () -> Vfx.wave(ground, C_SAND, 3.6, 14));
+            }
+        }
+        if (t < EMERGE_UP && t % 4 == 2) {
+            p.playSound(ground, t % 8 == 2 ? Sound.BLOCK_SAND_BREAK : Sound.BLOCK_SUSPICIOUS_SAND_BREAK,
+                    SoundCategory.HOSTILE, 1.0f, 0.7f + (float) rise * 0.3f);
+            if (Vfx.active()) {
+                double spray = 1.2 + 1.6 * rise;
+                Vfx.only(p, () -> Vfx.burst(ground.clone().add(0, 0.3, 0), C_SAND, spray, 9));
+            }
+        }
+        if (t == 12) {
+            p.playSound(ground, Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 0.6f, 0.6f);
+        }
+        if (t == EMERGE_UP) {
+            pose.lift = 0.0;
+            pose.ring = 1.0;
+            p.playSound(ground, Sound.BLOCK_BELL_USE, SoundCategory.HOSTILE, 1.8f, 0.5f);
+            p.playSound(ground, Sound.BLOCK_SAND_FALL, SoundCategory.HOSTILE, 1.4f, 0.7f);
+            if (Vfx.active()) {
+                Vfx.only(p, () -> {
+                    Vfx.burst(ground.clone().add(0, 0.6, 0), C_SAND, 3.8, 12);
+                    Vfx.ring(ground, C_SAND, 3.2, 12);
+                });
+            }
+        }
+        if (t >= f.length) {
+            pose.lift = 0.0;
             wake(f);
         }
     }
@@ -738,6 +860,18 @@ final class Boss implements Listener {
         }
         pose.walk = pose.walk + ((walking ? 1.0 : 0.0) - pose.walk) * 0.3;
         pose.stride += 0.42 * (0.35 + pose.walk);
+        // alive between his moves (Robb 2026-12-06: more from body and animation): he blinks, and standing he
+        // flexes the big claw and clacks it
+        int beat = f.age % 84;
+        if (beat < 3) {
+            pose.eyes = 0.1;
+        }
+        if (!walking && beat >= 40 && beat < 52) {
+            pose.rear = Math.max(pose.rear, 0.28 * Math.sin((beat - 40) / 12.0 * Math.PI));
+            if (beat == 44 || beat == 48) {
+                f.player.playSound(spot(f), Sound.BLOCK_BAMBOO_WOOD_BUTTON_CLICK_ON, SoundCategory.HOSTILE, 0.9f, 0.7f);
+            }
+        }
         if (walking && f.age % 6 == 0) {
             f.player.playSound(spot(f), Sound.ENTITY_SPIDER_STEP, SoundCategory.HOSTILE, 0.5f, 0.6f);
         }
@@ -1195,7 +1329,11 @@ final class Boss implements Listener {
         if (fight.mode == Mode.ASLEEP) {
             // knocking on the bell is one way to say hello
             event.setCancelled(true);
-            wake(fight);
+            if (fight.pose.lift < 0.0) {
+                fight.mode(Mode.EMERGE, EMERGE_TICKS);
+            } else {
+                wake(fight);
+            }
         }
     }
 
