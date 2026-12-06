@@ -82,6 +82,15 @@ final class MineLift implements Listener {
     private static final int DWELL = 16;
     private static final double GATE = 1.4;
     private static final double SEE = 64.0;
+    /** The cage's top (the yoke) over its floor: the hoist rope takes hold there. */
+    private static final float ROPE_AT = 3.2f;
+    /** One length of our own rope model (Items gen_world_props.py, mooring_rope: one block along z, a line's thickness). */
+    private static final int ROPE_MODEL = 8461;
+    /** The station bell of the world props (station_bell): the one that swings when it is rung. */
+    private static final int BELL_MODEL = 8453;
+    /** The bell's swing in degrees, one value every {@link #SWING_BEAT} ticks, back to rest at the end. */
+    private static final float[] SWING = {24f, -18f, 13f, -9f, 5f, -2f, 0f};
+    private static final int SWING_BEAT = 5;
 
     private record Stop(String id, String name, int y, Location exit, Location bell, String opensWith) {
     }
@@ -91,6 +100,7 @@ final class MineLift implements Listener {
         final ItemDisplay seat;
         final List<Entity> parts = new ArrayList<>();
         final Stop to;
+        ItemDisplay rope;
         double y;
         int age;
         boolean leaving;
@@ -126,8 +136,12 @@ final class MineLift implements Listener {
     private final Set<UUID> told = new HashSet<>();
     private final List<List<Entity>> idle = new ArrayList<>();
     private final List<Interaction> bells = new ArrayList<>();
+    private final Set<UUID> swinging = new HashSet<>();
     private double x;
     private double z;
+    /** Where the hoist rope comes down from: under the Headframe's own rope (config {@code rope-top}). */
+    private double ropeTop;
+    private boolean fallsKill;
     private boolean on;
     private BukkitTask task;
     private int age;
@@ -214,6 +228,8 @@ final class MineLift implements Listener {
             bells.add(null);
         }
         on = stops.size() >= 2;
+        ropeTop = root.getDouble("rope-top", stops.isEmpty() ? 0.0 : stops.get(0).y() + 4.0);
+        fallsKill = root.getBoolean("falls-kill", false);
     }
 
     // ------------------------------------------------------------------ who may go where
@@ -232,6 +248,11 @@ final class MineLift implements Listener {
     private boolean open(Player player, Stop stop) {
         String mark = markOf(stop);
         return mark == null || isle.profiles().of(player).mark(mark) > 0;
+    }
+
+    /** Where one stands at the top gate (the Headframe), for whoever wants to send a miner to the lift. */
+    Location topGate() {
+        return on && !stops.isEmpty() ? stops.get(0).exit().clone() : null;
     }
 
     boolean riding(Player player) {
@@ -285,6 +306,12 @@ final class MineLift implements Listener {
             next.setY(ride.y + SEAT_UP);
             ride.seat.teleport(next, TeleportFlag.EntityState.RETAIN_PASSENGERS);
             ride.player.setFallDistance(0f);
+            if (ride.rope != null && ride.rope.isValid()) {
+                // the rope pays out with the cage: one display whose length follows, no new entity on the way
+                ride.rope.setInterpolationDelay(0);
+                ride.rope.setInterpolationDuration(2);
+                ride.rope.setTransformation(ropeShape((float) -SEAT_UP, ride.y));
+            }
             if (ride.age % 12 == 0) {
                 ride.player.playSound(next, Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.6f,
                         0.6f + ThreadLocalRandom.current().nextFloat() * 0.2f);
@@ -314,6 +341,24 @@ final class MineLift implements Listener {
             }
             int index = stopAt(at);
             if (index < 0) {
+                // Robb 2026-12-06: "bin in den fahrstuhl, bzw wollte es, und falle einfach durch nach ganz unten".
+                // The cage that waits at a stop is a picture. Whoever walks into it is taken as boarding: back on
+                // the gate before the fall has begun, and the stop board opens at once.
+                int stepped = cageAt(at);
+                if (stepped >= 0 && !(player.getOpenInventory().getTopInventory().getHolder() instanceof Board)) {
+                    Location gate = stops.get(stepped).exit().clone();
+                    gate.setYaw(at.getYaw());
+                    gate.setPitch(at.getPitch());
+                    player.setFallDistance(0f);
+                    player.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+                    player.teleport(gate);
+                    player.setFallDistance(0f);
+                    UUID who = player.getUniqueId();
+                    atGate.add(who);
+                    waiting.remove(who);
+                    hold.add(who);
+                    board(player, stepped);
+                }
                 continue;
             }
             UUID id = player.getUniqueId();
@@ -337,6 +382,20 @@ final class MineLift implements Listener {
             Location exit = stops.get(i).exit();
             if (Math.abs(at.getY() - exit.getY()) < 1.2 && Math.abs(at.getX() - exit.getX()) < GATE
                     && Math.abs(at.getZ() - exit.getZ()) < GATE) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** The stop whose waiting cage {@code at} is inside (its floor is no floor), or just under: -1 for none. */
+    private int cageAt(Location at) {
+        if (Math.abs(at.getX() - x) > 1.45 || Math.abs(at.getZ() - z) > 1.45) {
+            return -1;
+        }
+        for (int i = 0; i < stops.size(); i++) {
+            double dy = at.getY() - stops.get(i).y();
+            if (dy > -4.0 && dy < 1.5) {
                 return i;
             }
         }
@@ -369,7 +428,7 @@ final class MineLift implements Listener {
             }
             boolean loaded = world.isChunkLoaded(cage.getBlockX() >> 4, cage.getBlockZ() >> 4);
             if (seen && !taken && loaded) {
-                showIdle(i, cage);
+                showIdle(i, cage, i == 0 ? ropeTop : stops.get(i - 1).y() - 0.3);
             } else {
                 hideIdle(i);
             }
@@ -624,6 +683,11 @@ final class MineLift implements Listener {
             seat.addPassenger(part);
             ride.parts.add(part);
         });
+        ride.rope = rope(world, at, (float) -SEAT_UP, from.y(), ropeTop);
+        if (ride.rope != null) {
+            seat.addPassenger(ride.rope);
+            ride.parts.add(ride.rope);
+        }
         player.teleport(new Location(world, x, from.y() + 0.05, z, from.exit().getYaw() + 180f, 0f));
         seat.addPassenger(player);
         rides.put(player.getUniqueId(), ride);
@@ -708,6 +772,7 @@ final class MineLift implements Listener {
         Location at = clicked.getLocation().add(0, 0.8, 0);
         at.getWorld().playSound(at, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 1.6f, 0.9f);
         at.getWorld().playSound(at, Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.5f, 1.0f);
+        swing(clicked.getLocation());
         String mark = markOf(stop);
         if (mark == null || !isle.profiles().of(player).claimMark(mark)) {
             MineText.bar(player, MineLesson.t(player, "§7The cage knows you here already.", "§7Hier kennt dich der Korb schon."));
@@ -724,6 +789,62 @@ final class MineLift implements Listener {
         MineText.bar(player, "§e" + stop.name() + also + MineLesson.t(player, " §7is on your lift now", " §7liegt jetzt an deinem Lift"));
     }
 
+    /**
+     * The rung bell swings (Robb 2026-12-06: "die darf sich auch gern bewegen"). The bell is a world prop (Core
+     * WorldDecor, an item display that is never saved): it is turned about its shackle, a few beats that die away,
+     * and stands exactly as before at the end.
+     */
+    private void swing(Location near) {
+        ItemDisplay bell = null;
+        double best = 2.5 * 2.5;
+        for (Entity entity : near.getWorld().getNearbyEntities(near, 2.5, 3.0, 2.5)) {
+            if (!(entity instanceof ItemDisplay display)) {
+                continue;
+            }
+            ItemStack item = display.getItemStack();
+            ItemMeta meta = item == null ? null : item.getItemMeta();
+            if (meta == null || !meta.hasCustomModelData() || meta.getCustomModelData() != BELL_MODEL) {
+                continue;
+            }
+            double d = display.getLocation().distanceSquared(near);
+            if (d < best) {
+                best = d;
+                bell = display;
+            }
+        }
+        if (bell == null || !swinging.add(bell.getUniqueId())) {
+            return;
+        }
+        final ItemDisplay prop = bell;
+        final Transformation rest = prop.getTransformation();
+        final Vector3f hang = new Vector3f(rest.getTranslation()).add(0f, 0.5f * rest.getScale().y, 0f);
+        for (int i = 0; i < SWING.length; i++) {
+            final float degrees = SWING[i];
+            final boolean last = i == SWING.length - 1;
+            Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
+                if (!prop.isValid()) {
+                    swinging.remove(prop.getUniqueId());
+                    return;
+                }
+                // about the model's own x axis (the yoke), through the point it hangs from
+                Quaternionf left = new Quaternionf(rest.getLeftRotation()).rotateX((float) Math.toRadians(degrees));
+                Quaternionf about = new Quaternionf(left).mul(new Quaternionf(rest.getLeftRotation()).invert());
+                Vector3f arm = new Vector3f(rest.getTranslation()).sub(hang);
+                about.transform(arm);
+                prop.setInterpolationDelay(0);
+                prop.setInterpolationDuration(SWING_BEAT);
+                prop.setTransformation(new Transformation(new Vector3f(hang).add(arm), left,
+                        new Vector3f(rest.getScale()), new Quaternionf(rest.getRightRotation())));
+                if (last) {
+                    swinging.remove(prop.getUniqueId());
+                } else if (degrees == SWING[2]) {
+                    // the clapper comes back once, softer
+                    prop.getWorld().playSound(prop.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 0.6f, 0.95f);
+                }
+            }, (long) i * SWING_BEAT);
+        }
+    }
+
     // ------------------------------------------------------------------ the fall
 
     /** A fall on the isle hurts, but the shaft kills nobody. */
@@ -737,7 +858,7 @@ final class MineLift implements Listener {
             event.setCancelled(true);
             return;
         }
-        if (event.getFinalDamage() < player.getHealth()) {
+        if (event.getFinalDamage() < player.getHealth() || fallsKill) {
             return;
         }
         // the raw damage is cut to what leaves half a heart; armour can only make it less
@@ -764,7 +885,7 @@ final class MineLift implements Listener {
         return item;
     }
 
-    private void showIdle(int index, Location cage) {
+    private void showIdle(int index, Location cage, double ropeTo) {
         List<Entity> parts = idle.get(index);
         if (parts != null && !parts.isEmpty() && parts.get(0).isValid()) {
             return;
@@ -772,7 +893,54 @@ final class MineLift implements Listener {
         hideIdle(index);
         List<Entity> fresh = new ArrayList<>();
         cage(cage.getWorld(), cage, 0f, fresh::add);
+        ItemDisplay line = rope(cage.getWorld(), cage, 0f, cage.getY(), ropeTo);
+        if (line != null) {
+            fresh.add(line);
+        }
         idle.set(index, fresh);
+    }
+
+    /** One length of rope as an item of the world props. */
+    private static ItemStack ropeItem() {
+        ItemStack item = new ItemStack(Material.TURTLE_SCUTE);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(ROPE_MODEL);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    /**
+     * The hoist rope of a cage whose floor is at {@code floorY}: from the yoke straight up to {@code top} (Robb
+     * 2026-12-06: "der fahrstuhl darf auch gern wirklich an dem seil hängen"). One display, stretched; null when
+     * the cage already stands at the rope's end.
+     */
+    private ItemDisplay rope(World world, Location at, float lift, double floorY, double top) {
+        if (top - (floorY + ROPE_AT) < 0.2) {
+            return null;
+        }
+        return world.spawn(at, ItemDisplay.class, d -> {
+            d.setPersistent(false);
+            d.addScoreboardTag(TAG);
+            d.setItemStack(ropeItem());
+            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            d.setViewRange(4.0f);
+            d.setShadowRadius(0f);
+            d.setBrightness(new Display.Brightness(13, 15));
+            d.setTransformation(ropeShape(lift, floorY, top));
+        });
+    }
+
+    private Transformation ropeShape(float lift, double floorY) {
+        return ropeShape(lift, floorY, ropeTop);
+    }
+
+    /** The rope model lies along z: stood upright, stretched to its length, its middle halfway up. */
+    private static Transformation ropeShape(float lift, double floorY, double top) {
+        float length = (float) Math.max(0.05, top - (floorY + ROPE_AT));
+        return new Transformation(new Vector3f(0f, ROPE_AT + lift + length / 2f, 0f),
+                new Quaternionf().rotationTo(0f, 0f, 1f, 0f, 1f, 0f), new Vector3f(1f, 1f, length), new Quaternionf());
     }
 
     private void hideIdle(int index) {

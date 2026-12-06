@@ -604,6 +604,10 @@ public final class MineIsle implements Listener, StatProvider {
         return contracts;
     }
 
+    MineLift lift() {
+        return lift;
+    }
+
     MineEvents events() {
         return events;
     }

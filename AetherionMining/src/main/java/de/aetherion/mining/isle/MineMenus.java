@@ -172,6 +172,7 @@ public final class MineMenus implements Listener {
     public void openContracts(Player player) {
         ForemanContracts contracts = isle.contracts();
         contracts.refresh(player);
+        isle.lesson().onOtto(player);
         Holder holder = new Holder();
         Inventory inventory = create(holder, 45, "§8Contract Office §7· Otto Brassbuckle");
         MineProfiles.Profile profile = isle.profiles().of(player);
