@@ -33,6 +33,11 @@ final class ScreenArt {
     private static final int[] BURST_W = {35, 49, 65, 81};
     private static final int RAYS = 20;
     private static final int RAYS_W = 63;
+    /** The caption's own line, gem and cloud (the banner's, lifted onto the caption's grid). */
+    private static final int CAPTION_LINE_TOP = 21;
+    private static final int CAPTION_LINE_LOW = 22;
+    private static final int CAPTION_GEM = 23;
+    private static final int CAPTION_SHADE = 24;
 
     private static final int CORNER = 32;
     private static final int STRIP = 64;
@@ -59,14 +64,22 @@ final class ScreenArt {
     /** The caption: its lines wrap at this many px, and it takes this many ticks to come up. */
     private static final int CAPTION_WRAP = 300;
     private static final int CAPTION_IN = 8;
-    /** Rows of the caption in 4 px steps up from the frame's bottom line (the shader's mode 9). */
+    /**
+     * Rows of the caption in 6 GUI px steps up from the bottom (the shader's mode 9 with p >= 4: GUI px, so they
+     * hold at every GUI scale). Robb 2026-12-06: two rows ran into vanilla's held-item name (59..50 GUI px up).
+     * Now the whole caption sits over it: the low line at 64, the rows at 90 / 78 (one row at 84), the top line
+     * at 97. The short line (the action bar's place) stays at 48..40, under the name.
+     */
     private static final int CAP_CLOUD = 15;
     private static final int CAP_LINE_TOP = 15;
-    private static final int CAP_LINE_LOW = 7;
-    private static final int CAP_GEM = 6;
-    private static final int CAP_ONE = 9;
-    private static final int CAP_FIRST = 10;
-    private static final int CAP_SECOND = 7;
+    private static final int CAP_LINE_LOW = 10;
+    private static final int CAP_GEM = 10;
+    private static final int CAP_ONE = 12;
+    private static final int CAP_FIRST = 13;
+    private static final int CAP_SECOND = 11;
+    /** The short line at the bottom and its cloud. */
+    private static final int LANE_ROW = 6;
+    private static final int LANE_CLOUD = 10;
 
     private ScreenArt() {
     }
@@ -202,13 +215,13 @@ final class ScreenArt {
         // the cloud: one for a short line, three side by side for a long one
         int[] clouds = widest > 190 ? new int[] {-96, 0, 96} : new int[] {0};
         for (int dx : clouds) {
-            pen.at(dx - SHADE_W / 2).screen(BANNER_SHADE, SHADE_W,
+            pen.at(dx - SHADE_W / 2).screen(CAPTION_SHADE, SHADE_W,
                     PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_CLOUD, plate, W));
         }
-        pen.at(-STRIP / 2).screen(BANNER_LINE_TOP, STRIP, PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_LINE_TOP, plate, W));
-        pen.at(-STRIP / 2).screen(BANNER_LINE_TOP, STRIP, PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_LINE_LOW, plate, W));
+        pen.at(-STRIP / 2).screen(CAPTION_LINE_TOP, STRIP, PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_LINE_TOP, plate, W));
+        pen.at(-STRIP / 2).screen(CAPTION_LINE_LOW, STRIP, PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_LINE_LOW, plate, W));
         if (age >= 4) {
-            pen.at(-GEM_W / 2).screen(BANNER_GEM, GEM_W,
+            pen.at(-GEM_W / 2).screen(CAPTION_GEM, GEM_W,
                     PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_GEM, Math.max(out, 3 - (age - 4) / 2), W));
         }
         // the line: written from the left, four letters a tick, each one coming up through 25 / 50 / 75 %
@@ -264,11 +277,11 @@ final class ScreenArt {
         int[] clouds = width > 190 ? new int[] {-96, 0, 96} : new int[] {0};
         for (int dx : clouds) {
             pen.at(dx - SHADE_W / 2).screen(BANNER_SHADE, SHADE_W,
-                    PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_CLOUD, Math.max(1, fade), W));
+                    PanelPalette.screen(PanelPalette.MID_BOTTOM, LANE_CLOUD, Math.max(1, fade), W));
         }
         pen.at(-width / 2);
         for (HudText.Run run : runs) {
-            pen.text(run.text(), PanelPalette.screen(PanelPalette.MID_BOTTOM, CAP_ONE, fade, run.tint()), run.bold());
+            pen.text(run.text(), PanelPalette.screen(PanelPalette.MID_BOTTOM, LANE_ROW, fade, run.tint()), run.bold());
         }
         return age < 4 || leaving;
     }

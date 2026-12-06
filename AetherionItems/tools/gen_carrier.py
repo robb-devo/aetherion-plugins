@@ -953,7 +953,13 @@ def screen_art():
         ('banner_line_bottom', line, -BANNER_LINE_Y[1]),
         ('banner_gem', banner_gem(), 0),
     ] + [('burst_%d' % i, burst_ring(r), _ascent_for(2 * r + 3)) for i, r in enumerate(BURST_R)] + [
-        ('burst_rays', burst_rays(), _ascent_for(RAYS[1]))]
+        ('burst_rays', burst_rays(), _ascent_for(RAYS[1])),
+        # the caption's own pieces (2026-12-06, above vanilla's held-item name): the same line, gem and cloud,
+        # lifted by their ascent so they sit on the caption's 6 px grid
+        ('caption_line_top', line, 3),
+        ('caption_line_low', line, 0),
+        ('caption_gem', banner_gem(), 2),
+        ('caption_shade', banner_shade(), 8)]
 
 
 # ----------------------------------------------------------------------------- shader
@@ -1003,7 +1009,9 @@ def shader(pal):
 //               from the top, up from the bottom): the film frame's corners
 //   mode 4, 5   the top / bottom edge: a 64 px strip drawn round x = 0, stretched between the corners
 //   mode 6, 7   the left / right edge: a 64 px tall strip, stretched between the corners
-//   mode 8, 9   the middle of the top / bottom edge (y as for the corners): the frame's pendants
+//   mode 8, 9   the middle of the top / bottom edge (y as for the corners): the frame's pendants. Mode 9 with
+//               p >= 4 is the caption and the bottom line: SCREEN_INSET + 6 * p GUI px (not art px) over the
+//               bottom, so they keep clear of vanilla's held-item name (59..50 GUI px up) at every GUI scale
 //   mode 10     the place banner, BANNER_TOP GUI px under the top of the screen, 4 * p px down
 //   mode 11     the same at twice the size (the place's name)
 //   mode 12     a strip of the banner drawn round x = 0, stretched to (p + 1) / 16 of the banner's width
@@ -1013,7 +1021,7 @@ def shader(pal):
 // Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
 // scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y 1.5..100
-// are looked at: the title's glyphs reach from y 3 (vanilla text) to y 91 (the tallest frame plate). Everything
+// are looked at: the title's glyphs reach from y 3 (vanilla text) to y 93 (the tallest frame plate). Everything
 // else is vanilla.
 
 in vec3 Position;
@@ -1116,6 +1124,9 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
         }} else if (mode < 10) {{
             art.x = midX + local.x;
             art.y = mode == 8 ? SCREEN_INSET + 4.0 * p + local.y : artH - SCREEN_INSET - 4.0 * p + local.y;
+            if (mode == 9 && p > 3.5) {{
+                art.y = artH - (SCREEN_INSET + 6.0 * p) / k + local.y;
+            }}
         }} else if (mode < 13 || mode == 15) {{
             bool strip = mode == 12 || mode == 15;
             float size = mode == 11 ? 2.0 : 1.0;

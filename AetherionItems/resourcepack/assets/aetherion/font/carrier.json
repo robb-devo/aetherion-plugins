@@ -1427,6 +1427,42 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_line_top.png",
+   "ascent": 3,
+   "height": 3,
+   "chars": [
+    "\ue9e5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_line_low.png",
+   "ascent": 0,
+   "height": 3,
+   "chars": [
+    "\ue9e6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_gem.png",
+   "ascent": 2,
+   "height": 7,
+   "chars": [
+    "\ue9e7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_shade.png",
+   "ascent": 8,
+   "height": 48,
+   "chars": [
+    "\ue9e8"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/carrier/tiny7_quest.png",
    "ascent": 0,
    "height": 7,
