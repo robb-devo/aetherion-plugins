@@ -3774,3 +3774,14 @@ round, branch `claude/fourth-run-round2`. Nothing of it seen in game yet.
   light blue ③ worn. A plain left click on armour in the own inventory (empty cursor) goes into the next free slot
   that fits (the set last filled first); right click still picks it up.
 
+
+**LIVE 2026-12-06 05:47-05:57 CET on all seven servers** (round `fourthrun2`, main 1fc0ed4b = PR #330; Robb's go in
+the project thread). As reported from the round's own log, nothing seen in the game: every server OK, no rollback, no
+`!!` line, no error from de.aetherion; only the known Essentials line on mmo-r, mmo-d and mmo-c and FancyNpcs' note
+that an NPC in `aether_farm_island` is not loaded on mmo-r. Served pack 89fd2155 -> ca4dd33d (15 files new, 27
+changed, none lost). Core e1f59700 -> ba2b28d8 (all seven), Items 0c73a4af, Quests 339d6c61, Tutorial 99ec4269
+(mmo-t, mmo-r), Foraging 2e71706c (mmo-t, mmo-r, mmo-i, mmo-c), AetherMobs b513cd32. Boot lines: "Sound veil on" on
+all seven; mmo-t `WorldDecor: 159 props in 'morningbell'` and `[Morningbell] 5 birds sit beside the Bell Steps` (one
+of six random spots found no ground; the spots are drawn anew each start); mmo-r `WorldDecor: 422 props in 'world'`
+with the wall map at 8.5 58 76.8. Backups `backups/fourthrun2` (47 MB), rollback `staging/fourthrun2/rollback.sh`
+(`--all | --server <alias> | --pack`). Bundle: never-merged branch `claude/fourthrun2-deploy`.
