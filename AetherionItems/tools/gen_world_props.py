@@ -1188,14 +1188,14 @@ def mooring_rope():
 
 
 def world_map():
-    """The wall map: a sheet in a dark timber frame with gilded corners, 2 blocks wide and 2.5 high at scale 1 (it
-    hangs at scale 1.84 to 2), front = +z, its middle at the model's middle. The sheet is the left 820 px of
-    world_map.png (gen_world_map.py), so its face takes u 0..12.8125 of 16."""
+    """The wall map: a square sheet in a dark timber frame with gilded corners, 2 x 2 blocks at scale 1 (it hangs at
+    scale 3.5 over Vince's 7 x 7 lantern wall), front = +z, its middle at the model's middle. The sheet is all of
+    world_map.png (gen_world_map.py)."""
     F, G, M = '#f', '#g', '#m'
-    x0, x1, y0, y1 = -8.0, 24.0, -12.0, 28.0
-    inx, iny = 1.3, 1.625
+    x0, x1, y0, y1 = -8.0, 24.0, -8.0, 24.0
+    inx, iny = 1.0, 1.0
     sheet = face_box([x0 + inx, y0 + iny, 7.5], [x1 - inx, y1 - iny, 8.3], F,
-                     {'south': (M, [0, 0, 12.8125, 16])})
+                     {'south': (M, [0, 0, 16, 16])})
     sheet['shade'] = False
     els = [sheet]
     # the frame: four timbers standing a little proud of the sheet
@@ -1203,12 +1203,10 @@ def world_map():
     els += tiled([x0, y0, 7.2], [x1, y0 + iny, 8.9], F)
     els += tiled([x0, y0 + iny, 7.2], [x0 + inx, y1 - iny, 8.9], F)
     els += tiled([x1 - inx, y0 + iny, 7.2], [x1, y1 - iny, 8.9], F)
-    # gilded corner plates and two rings it hangs from
-    for cx in (x0, x1 - 2.4):
-        for cy in (y0, y1 - 2.4):
-            els.append(box([cx - 0.0, cy, 8.9], [cx + 2.4, cy + 2.4, 9.2], G))
-    for cx in (2.0, 13.0):
-        els.append(box([cx, y1 - 0.4, 7.6], [cx + 1.0, y1 + 1.2, 8.4], G))
+    # gilded corner plates
+    for cx in (x0, x1 - 1.8):
+        for cy in (y0, y1 - 1.8):
+            els.append(box([cx, cy, 8.9], [cx + 1.8, cy + 1.8, 9.2], G))
     return model({'f': WOOD, 'g': BRASS, 'm': NS + 'world_map'}, els, particle=WOOD)
 
 
