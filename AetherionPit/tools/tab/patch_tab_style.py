@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""The tab list in one Lullvane style (2026-12-06): header, footer, a sheen on the name, tidier layout headings.
+"""The tab list in one Lullvane style (2026-12-06): TAB's header-footer off, tidier layout headings.
 
   python3 patch_tab_style.py <alias> <TAB folder> --check | --apply
   python3 patch_tab_style.py --network <brand.py> --backup <dir> --check | --apply
 
-TAB/config.yml  header-footer.designs.default: header and footer lists are replaced (display-condition stays).
+TAB/config.yml  header-footer.enabled: false. Header and footer are Core's TabFrame since the second round
+                (the pack's art: plate, LULLVANE wordmark, the server's plaque, online and ping); TAB would
+                overwrite them. Its designs stay in the file, unused.
                 layout: headings (&6&l / &e&l after a slot number) take the brand gold, dividers the dim violet,
                 the closing "LULLVANE" line the two brand colours. Nothing else in the layout moves, no slot is
                 added or removed. Without a layout block (the hub) that part is simply skipped.
 TAB/animations.yml  animation LullvaneTab (the name with a light sheen running across, every glyph bold) is
                 added or replaced. Everything else in the file stays.
 Rank prefixes are not touched: groups.yml keeps %aetherion_tab_prefix% (the shared special-rank record).
-One display language: no vanilla title, nothing in chat; only TAB's own header and footer.
+One display language: no vanilla title, nothing in chat.
 
 --network reads ROOT and BACKENDS (alias -> server folder name) from the ops script brand.py (kept on Robb's PC, the
 ids never go into this repo), copies every file it touches to <backup>/tabstyle/<alias>/ first and then patches.
@@ -25,8 +27,6 @@ import sys
 
 GOLD, VIOLET, DIM, SOFT = "F2C46B", "C99BFF", "5C4A7A", "8D7AA8"
 WORD = "✦ LULLVANE ✦"
-SUBTITLES = {"hub": "Hub", "mmo-d": "Dungeon Hub"}
-DEFAULT_SUBTITLE = "MMO Realm"
 ANIM = "LullvaneTab"
 
 
@@ -60,24 +60,6 @@ def animation_block():
     return ANIM + ":\n  change-interval: 150\n  texts:\n" + "".join("  - '%s'\n" % f for f in frames)
 
 
-DIVIDER = "&#%s&m          &r &#%s✦ &#%s&m          " % (DIM, GOLD, DIM)
-
-
-def header(alias):
-    sub = SUBTITLES.get(alias, DEFAULT_SUBTITLE)
-    return ["", "%animation:" + ANIM + "%", "&#%s%s" % (SOFT, sub), DIVIDER, ""]
-
-
-def footer(alias):
-    return [
-        "",
-        "&#%sPlayers &#%s%%online%%  &#%s·  &#%sPing &#%s%%ping%%&#%sms" % (SOFT, GOLD, DIM, SOFT, GOLD, SOFT),
-        DIVIDER,
-        "&#%sYour adventure begins now" % SOFT,
-        "",
-    ]
-
-
 def top_key(line):
     m = re.match(r"^([^\s#][^:]*):", line)
     return m.group(1).strip() if m else None
@@ -87,43 +69,24 @@ def block_end(lines, start):
     return next((i for i in range(start + 1, len(lines)) if top_key(lines[i]) is not None), len(lines))
 
 
-def q(text):
-    return "'" + text.replace("'", "''") + "'"
-
-
-def replace_list(lines, key, items, lo, hi):
-    """Replaces the items of the `key:` list found between lo and hi (same indent as the key + 0)."""
-    k = next((i for i in range(lo, hi) if re.match(r"^\s+" + key + r":\s*$", lines[i])), None)
-    if k is None:
-        return None
-    indent = re.match(r"^(\s*)", lines[k]).group(1)
-    end = k + 1
-    while end < hi and (re.match(r"^" + indent + r"-(\s|$)", lines[end]) or re.match(r"^\s*$", lines[end])
-                        or re.match(r"^" + indent + r"\s+-", lines[end])):
-        end += 1
-    while end > k + 1 and re.match(r"^\s*$", lines[end - 1]):
-        end -= 1
-    return lines[:k + 1] + [indent + "- " + q(t) for t in items] + lines[end:]
-
-
 def patch_header_footer(lines, alias):
+    """header-footer.enabled: false. Since 2026-12-06 Core's TabFrame draws header and footer with the pack's art on
+    every backend; TAB's own would overwrite it. The designs below stay as they are (switch back = enabled: true)."""
     start = next((i for i, l in enumerate(lines) if top_key(l) == "header-footer"), None)
     if start is None:
         return None, "no header-footer block"
     end = block_end(lines, start)
-    d = next((i for i in range(start + 1, end) if re.match(r"^\s+default:\s*$", lines[i])), None)
-    if d is None:
-        return None, "no header-footer design 'default'"
-    d_end = next((i for i in range(d + 1, end) if re.match(r"^\s{0,%d}\S" % (len(re.match(r"^\s*", lines[d]).group(0))), lines[i])), end)
-    out = replace_list(lines, "header", header(alias), d, d_end)
-    if out is None:
-        return None, "default design has no header list"
-    d_end += len(out) - len(lines)
-    lines = out
-    out = replace_list(lines, "footer", footer(alias), d, d_end)
-    if out is None:
-        return None, "default design has no footer list"
-    return out, "header and footer (%s)" % SUBTITLES.get(alias, DEFAULT_SUBTITLE)
+    k = next((i for i in range(start + 1, end) if re.match(r"^\s+enabled:", lines[i])), None)
+    if k is None:
+        return None, "header-footer has no enabled line"
+    indent = re.match(r"^(\s+)", lines[k]).group(1)
+    if indent != re.match(r"^(\s+)", next(l for l in lines[start + 1:end] if l.strip() and not l.lstrip().startswith("#"))).group(1):
+        return None, "header-footer.enabled is not a direct child"
+    out = list(lines)
+    if lines[k].split(":", 1)[1].strip().lower() == "false":
+        return out, "header-footer already off (TabFrame draws it)"
+    out[k] = indent + "enabled: false"
+    return out, "header-footer off (Core's TabFrame draws header and footer)"
 
 
 HEADING = re.compile(r"(\d+\|)&[6e]&l")
@@ -192,8 +155,7 @@ def plan(alias, tab):
     try:
         import yaml
         doc = yaml.safe_load(new)
-        d = doc["header-footer"]["designs"]["default"]
-        assert d["header"] and d["footer"]
+        assert doc["header-footer"]["enabled"] is False
     except ImportError:
         pass
     except Exception as exc:

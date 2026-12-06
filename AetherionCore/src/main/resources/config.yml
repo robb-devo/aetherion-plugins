@@ -151,3 +151,10 @@ report:
 # (Morningbell: AetherionTutorial/tools/isle). Shown as item displays while their chunk is loaded, never saved.
 decor:
   enabled: true
+
+# The tab list's header and footer, drawn by the pack (TabFrame, 2026-12-06): the Lullvane plate with the
+# wordmark and this server's name, a footer with players online on the network and the ping. TAB's own
+# header-footer must be off where this is on. name: the plaque's words; empty = by role (HUB, THE REALM, ...).
+tab-frame:
+  enabled: true
+  name: ""

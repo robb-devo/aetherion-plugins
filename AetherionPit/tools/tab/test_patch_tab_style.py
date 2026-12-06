@@ -46,11 +46,9 @@ class Style(unittest.TestCase):
         self.assertEqual(p.run([("mmo-d", d)], "--apply", None), 0)
         cfg = open(os.path.join(d, "config.yml"), encoding="utf-8").read()
         self.assertIn("display-condition", cfg)
-        self.assertIn("%animation:LullvaneTab%", cfg)
-        self.assertIn("Dungeon Hub", cfg)
+        self.assertIn("header-footer:\n  enabled: false", cfg)
         self.assertIn("2|&#F2C46B&lPROFILE", cfg)
         self.assertIn("&b⛏ Power", cfg)  # stat lines stay
-        self.assertEqual(cfg.count("Your adventure begins now"), 1)
         ani = open(os.path.join(d, "animations.yml"), encoding="utf-8").read()
         self.assertIn("Aetherion:", ani)
         self.assertEqual(ani.count("LullvaneTab:"), 1)
@@ -66,8 +64,8 @@ class Style(unittest.TestCase):
         self.assertIsNotNone(changes)
         self.assertIn("layout (skipped)", " ".join(notes))
 
-    def test_missing_design_refuses(self):
-        d = self.folder("header-footer:\n  enabled: false\n")
+    def test_missing_header_footer_refuses(self):
+        d = self.folder("tablist-name-formatting:\n  enabled: true\n")
         changes, notes = p.plan("hub", d)
         self.assertIsNone(changes)
 

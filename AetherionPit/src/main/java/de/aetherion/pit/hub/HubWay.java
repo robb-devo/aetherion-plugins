@@ -1,12 +1,8 @@
 package de.aetherion.pit.hub;
 
-import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.GroundArrows;
-import de.aetherion.core.api.HudTop;
 import de.aetherion.pit.AetherionPit;
 
-import net.kyori.adventure.bossbar.BossBar;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -29,26 +25,24 @@ import java.util.UUID;
  * The way to the moon gate for somebody new (2026-12-01, Robb: "so that you are really well guided"). The network's
  * own way-finding, the same as on Morningbell: painted arrows on the ground a few steps ahead of the player, along
  * the plaza, up the steps through the great arch and over the shrine bridge (Core {@link GroundArrows}, only this
- * player sees them), and the bar at the top with what to do, an arrow and the metres (Core {@link HudTop} with the
- * quest frame of {@link BarChrome}). The wisp of light that ran ahead before is gone: one way of leading people on
+ * player sees them). The wisp of light that ran ahead before is gone: one way of leading people on
  * the whole network.
  *
  * <p>The arrows stop {@link #ARROWS_END} blocks before the gate (it fills the view by then) and wait while the
- * player is more than {@link #ASTRAY} blocks off the way (no arrows where nobody walks; the bar still points). The
- * bar steps aside in the gate itself and goes when the player leaves the hub. The way is the config's
+ * player is more than {@link #ASTRAY} blocks off the way (no arrows where nobody walks; the compass still points).
+ * They step aside in the gate itself and go when the player leaves the hub. The way is the config's
  * {@code guide-path} ({@code [[x, y, z], ...]} from the spawn to the gate; only x and z count, the arrows lie on
  * the ground), with the middle of the moon gate added at its end when the path stops short of it.
+ *
+ * <p>No bar at the top any more (2026-12-06, Robb: it clashed with the tab list; "die Bossbar kann im Hub weg"): the
+ * hub's compass ({@link HubCompass}) points at the moon gate for everybody, the arrows stay for somebody new.
  */
 public final class HubWay implements Listener {
 
-    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
-    private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
     private static final double ARROWS_END = 6.0;
     private static final double ASTRAY = 24.0;
-    /** blocks from the gate's middle (flat) inside which the bar steps aside: the player is walking into it */
+    /** blocks from the gate's middle (flat) inside which the arrows step aside: the player is walking into it */
     private static final double AT_GATE = 3.0;
-    /** the bar's arrow points at the way this far ahead, so it leads round the bends and not over the edge */
-    private static final double AIM_AHEAD = 9.0;
 
     private final AetherionPit plugin;
     private final List<double[]> route = new ArrayList<>();
@@ -61,12 +55,7 @@ public final class HubWay implements Listener {
     private int clock;
 
     private static final class Lead {
-        BossBar bar;
-        String title = "";
-        float fill = -1f;
         int pulse;
-        double start = -1;
-        boolean shown;
     }
 
     public HubWay(AetherionPit plugin) {
@@ -124,10 +113,6 @@ public final class HubWay implements Listener {
 
     public void stopAll() {
         for (Map.Entry<UUID, Lead> e : leads.entrySet()) {
-            Lead lead = e.getValue();
-            if (lead.bar != null) {
-                HudTop.hideAll(lead.bar);
-            }
             Player player = Bukkit.getPlayer(e.getKey());
             if (player != null) {
                 GroundArrows.clear(player);
@@ -160,8 +145,6 @@ public final class HubWay implements Listener {
             if (player == null || !player.isOnline() || player.getWorld() != world) {
                 if (player != null) {
                     hide(player, lead);
-                } else if (lead.bar != null) {
-                    HudTop.hide(e.getKey(), lead.bar);
                 }
                 it.remove();
                 continue;
@@ -179,15 +162,13 @@ public final class HubWay implements Listener {
         double toGate = Math.hypot(at.getX() - gateX, at.getZ() - gateZ);
         if (toGate < AT_GATE) {
             // walking into the gate: its own light and title take over (if Lullvane does not answer, the push back
-            // out brings bar and arrows back)
+            // out brings the arrows back)
             hide(player, lead);
             return;
         }
         // where on the way the player is: the nearest point of the way (of two about as near, the one further on)
         double best = Double.MAX_VALUE;
         double along = 0;
-        double nearX = route.get(0)[0];
-        double nearZ = route.get(0)[1];
         for (int i = 0; i < route.size() - 1; i++) {
             double[] a = route.get(i);
             double[] b = route.get(i + 1);
@@ -202,11 +183,8 @@ public final class HubWay implements Listener {
             if (d < best - 0.5 || (d <= best + 0.5 && s > along)) {
                 best = Math.min(best, d);
                 along = s;
-                nearX = px;
-                nearZ = pz;
             }
         }
-        double length = cumulative[route.size() - 1];
         // the arrows on the ground, every other step (the pulse rolls on as on Morningbell)
         if (clock % 2 == 0) {
             if (toGate < ARROWS_END || best > ASTRAY) {
@@ -215,74 +193,9 @@ public final class HubWay implements Listener {
                 GroundArrows.lead(plugin, player, "hub:moongate", route, along, lead.pulse++);
             }
         }
-        // the bar: what to do, where to look (back to the way when far off it), how far
-        boolean de = HubHolograms.german(player);
-        Location aim = best > ASTRAY
-                ? new Location(world, nearX, at.getY(), nearZ)
-                : point(Math.min(length, along + AIM_AHEAD), at.getY());
-        if (Math.hypot(aim.getX() - at.getX(), aim.getZ() - at.getZ()) < 2.0) {
-            aim = new Location(world, gateX, at.getY(), gateZ);
-        }
-        int metres = (int) Math.round(toGate);
-        String text = "§eLullvane §8· §f" + (de ? "Geh durch das Mondtor" : "Walk into the moon gate")
-                + " §8· §e" + arrow(at, aim) + " §7" + metres + "m";
-        if (lead.start < 0) {
-            lead.start = Math.max(10.0, toGate);
-        }
-        float fill = (float) Math.max(0.05, Math.min(1.0, 1.0 - toGate / lead.start));
-        fill = Math.round(fill * 50f) / 50f;
-        if (lead.bar == null) {
-            lead.title = text;
-            lead.fill = fill;
-            lead.bar = BossBar.bossBar(LEGACY.deserialize(BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.GATE, text)),
-                    fill, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
-        } else {
-            if (!text.equals(lead.title)) {
-                lead.title = text;
-                lead.bar.name(LEGACY.deserialize(BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.GATE, text)));
-            }
-            if (fill != lead.fill) {
-                lead.fill = fill;
-                lead.bar.progress(fill);
-            }
-        }
-        if (!lead.shown) {
-            // the island's way owns the top like a lesson on Morningbell; the Sky Path's timer goes before it
-            HudTop.show(player, lead.bar, HudTop.Tier.PROGRESS, 20);
-            lead.shown = true;
-        }
     }
 
     private void hide(Player player, Lead lead) {
         GroundArrows.clear(player);
-        if (lead.bar != null && lead.shown) {
-            HudTop.hide(player, lead.bar);
-        }
-        lead.shown = false;
-    }
-
-    /** The point of the way {@code dist} blocks from its start, at height {@code y}. */
-    private Location point(double dist, double y) {
-        for (int i = 0; i < route.size() - 1; i++) {
-            if (dist <= cumulative[i + 1] || i == route.size() - 2) {
-                double span = cumulative[i + 1] - cumulative[i];
-                double f = span < 1.0e-6 ? 0 : Math.max(0, Math.min(1, (dist - cumulative[i]) / span));
-                double[] a = route.get(i);
-                double[] b = route.get(i + 1);
-                return new Location(world, a[0] + (b[0] - a[0]) * f, y, a[1] + (b[1] - a[1]) * f);
-            }
-        }
-        double[] last = route.get(route.size() - 1);
-        return new Location(world, last[0], y, last[1]);
-    }
-
-    /** One of eight arrows: where {@code target} lies seen from where the player looks (as on Morningbell). */
-    private static String arrow(Location from, Location target) {
-        double dx = target.getX() - from.getX();
-        double dz = target.getZ() - from.getZ();
-        double targetYaw = Math.toDegrees(Math.atan2(-dx, dz));
-        double delta = ((targetYaw - from.getYaw()) % 360.0 + 540.0) % 360.0 - 180.0;
-        int index = (int) Math.round(delta / 45.0);
-        return ARROWS[((index % 8) + 8) % 8];
     }
 }

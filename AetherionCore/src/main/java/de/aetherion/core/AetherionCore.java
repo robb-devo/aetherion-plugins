@@ -48,6 +48,7 @@ public final class AetherionCore extends JavaPlugin {
     private BetaWipe betaWipe;
     private NetworkWipeWatch networkWipeWatch;
     private MainWorldLink link;
+    private de.aetherion.core.tab.TabFrame tabFrame;
     private TransferSnapshotStore snapshots;
     private ExileLink exile;
     private ExileHost exileHost;
@@ -123,6 +124,8 @@ public final class AetherionCore extends JavaPlugin {
         characterHost = CharacterHost.createIfApplicable(this, here, snapshots.directory());
         router = new NetworkRouter(this, link, new RouteBook(this, snapshots.directory()), characterHost);
         new MainCommandRouter(this, router);
+        // the tab list's header and footer, drawn by the pack, on every backend (2026-12-06)
+        tabFrame = de.aetherion.core.tab.TabFrame.install(this, link::serverName);
         islandLink = new IslandLink(this, router);
         if (ServerNames.isIslands(here)) {
             islandsHost = new IslandsHost(this, router);
@@ -260,6 +263,9 @@ public final class AetherionCore extends JavaPlugin {
     @Override
     public void onDisable() {
         de.aetherion.core.api.HudTop.uninstall();
+        if (tabFrame != null) {
+            tabFrame.uninstall();
+        }
         if (exileQuay != null) {
             exileQuay.shutdown();
         }
