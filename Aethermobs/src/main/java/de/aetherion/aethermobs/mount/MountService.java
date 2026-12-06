@@ -111,7 +111,6 @@ public final class MountService implements Listener, Runnable {
         /** Ticks forward has been held in a row (steering packets), and ticks the horse has moved in a row. */
         int heldTicks;
         int movingTicks;
-        int autoLogs;
         int still;
         double lastX;
         double lastZ;
@@ -129,8 +128,6 @@ public final class MountService implements Listener, Runnable {
     private static final String FOCUS = "mount";
     /** Two presses of forward this close together start a gallop (the client's own sprint tap is 7 ticks). */
     private static final int DOUBLE_TAP = 8;
-    /** Forward held this long: the horse gallops by itself. */
-    private static final int AUTO_GALLOP = 10;
     /** A gallop's start costs this share of the breath on top (no burst after burst). */
     private static final double START_COST = 0.12;
     /** No start below this share of the breath; a winded mount needs {@link #WINDED_BACK} first. */
@@ -442,17 +439,17 @@ public final class MountService implements Listener, Runnable {
         return true;
     }
 
-    /** The first three rides say how to gallop (ActionBar, never chat). */
+    /** The first five rides say how to gallop (the short line, never chat). */
     private void tellGallop(Player player) {
         PersistentDataContainer pdc = player.getPersistentDataContainer();
         int told = pdc.getOrDefault(toldKey, PersistentDataType.INTEGER, 0);
-        if (told >= 3) {
+        if (told >= 5) {
             return;
         }
         pdc.set(toldKey, PersistentDataType.INTEGER, told + 1);
         boolean de = AetherServices.german(player);
-        ActionBarLane.show(player, Component.text(de ? "Galopp: Vorwärts halten. Linksklick gibt sofort die Sporen."
-                : "Gallop: hold forward. Left-click spurs at once.", NamedTextColor.GRAY), 100, 0);
+        ActionBarLane.show(player, Component.text(de ? "Galopp: Linksklick oder zweimal kurz Vorwärts."
+                : "Gallop: left-click or tap forward twice.", NamedTextColor.GRAY), 120, 0);
     }
 
     // ------------------------------------------------------------------ gallop + breath
@@ -494,19 +491,10 @@ public final class MountService implements Listener, Runnable {
         a.lastZ = at.getZ();
         a.still = moved < 0.06 ? a.still + 1 : 0;
         a.movingTicks = moved < 0.06 ? 0 : a.movingTicks + 1;
-        // 2026-12-05 (Robb: "gallop is drinnen. aber nur mit doppel nach vorne. das übersieht man schnell"): the
-        // horse breaks into a gallop by itself once forward has been held for half a second. The sprint key cannot
-        // do it: a 1.21.1 client does not send it while it sits on a horse, and sneak is the dismount.
-        if (a.gallop < 0 && !a.winded && a.stamina >= type.stamina() * START_MIN
-                && (knows ? a.heldTicks >= AUTO_GALLOP : a.movingTicks >= AUTO_GALLOP * 2)) {
-            startGallop(rider, a);
-            if (a.gallop >= 0 && a.autoLogs < 1) {
-                a.autoLogs++;
-                plugin.getLogger().info("[Proof] mount " + rider.getName() + ": gallop started by itself ("
-                        + (knows ? "forward held, steering packets arrive" : "no steering packets, by movement") + ")");
-            }
-        }
-
+        // 2026-12-06 (Robb's fourth run: "das pferd sprintet automatisch ... es soll nur sprinten, wenn man es
+        // bedient"): no gallop by itself any more (for one day it started after half a second of forward). It starts
+        // on a double tap of forward or a left-click, nothing else. The sprint key cannot do it: a 1.21.1 client
+        // does not send it while it sits on a horse, and sneak is the dismount.
         if (a.gallop >= 0) {
             a.gallop++;
             a.stamina -= 1.0;

@@ -95,6 +95,10 @@ COPY = (
     'assets/aetherion/models/item/mob',
     'assets/aetherion/textures/item/mob',
     'assets/aetherion/sounds/mob',
+    # The vanilla XP bar's two sprites, clear (2026-12-06: the level and its EXP live in the status frame top left;
+    # Items' AetherionXpBarSync holds the vanilla bar at level 0). The mount's jump bar keeps its own sprites.
+    'assets/minecraft/textures/gui/sprites/hud/experience_bar_background.png',
+    'assets/minecraft/textures/gui/sprites/hud/experience_bar_progress.png',
     # Vanilla screens in Aetherion stone and our recipe-book button (gen_vanilla_gui.py).
     'assets/minecraft/textures/gui/container',
     'assets/minecraft/textures/gui/recipe_book.png',
@@ -273,10 +277,11 @@ def charms_in_hand(work):
 
 
 def merge_sounds(work):
-    """Add our own sound events (sounds_hub.json, sounds_mob.json) to the pack's sounds.json; the other events stay
-    as they are."""
+    """Add our own sound events (sounds_hub.json, sounds_mob.json, sounds_ui.json) to the pack's sounds.json; the
+    other events stay as they are. sounds_ui.json (2026-12-06) holds the level-up, skill-up and NPC voice events;
+    until the recorded files are in the pack they point at the vanilla sounds that played there before."""
     ours = {}
-    for name in ('sounds_hub.json', 'sounds_mob.json'):
+    for name in ('sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json'):
         src = os.path.join(REPO_PACK, 'assets', 'aetherion', name)
         if os.path.exists(src):
             with open(src, encoding='utf-8') as f:

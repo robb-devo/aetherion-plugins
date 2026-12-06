@@ -66,9 +66,8 @@ public final class OriginCompass {
             Location at = player.getLocation();
             OriginProfile profile = isle.profiles().get(player);
             boolean quiet = isle.quiet(player);
-            if (!quiet && greeted.putIfAbsent(id, Boolean.TRUE) == null && profile.mark("greeted")) {
-                player.sendMessage("§6✦ Origin §8· §7the island is yours to walk. §f/origin §7opens the journal.");
-            }
+            // 2026-12-06 (Robb's fourth run: "wir sollten nicht pushen, dass neue Spieler /origin machen. das wirkt
+            // sehr unfertig"): no greeting that names the command. /origin stays for whoever types it.
             OriginConfig.District district = config.districtAt(at);
             String districtId = district == null ? null : district.id();
             String before = districtId == null ? current.remove(id) : current.put(id, districtId);
@@ -117,10 +116,12 @@ public final class OriginCompass {
                 OriginText.card(player, district.color() + "§l" + district.name(), "§7" + district.tagline(), 50);
                 player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.9f, 1.05f);
             } else {
-                OriginText.bar(player, district.color() + "✦ " + district.name() + " §8· §7" + district.tagline());
+                // a newcomer still on the harbour's way: the place banner names the place, nothing more is said
                 player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.4f, 1.3f);
             }
-            if (!OriginText.toast(player, "✦", OriginText.t(player, "§fDiscovered §8· ", "§fEntdeckt §8· ") + district.colored(),
+            if (quiet) {
+                // found and paid, told later in the Journal: the arrival had one message after the other
+            } else if (!OriginText.toast(player, "✦", OriginText.t(player, "§fDiscovered §8· ", "§fEntdeckt §8· ") + district.colored(),
                     java.util.List.of("§7" + found + "/" + total + OriginText.t(player, " districts", " Bezirke")
                             + (paid > 0 ? " §8· §6+" + OriginText.coins(paid) + " Coins" : "")))) {
                 player.sendMessage(district.color() + "✦ Discovered §8· " + district.colored()
@@ -170,12 +171,16 @@ public final class OriginCompass {
         if (paid > 0) {
             rows.add("§6+" + OriginText.coins(paid) + " Coins");
         }
-        if (!OriginText.toast(player, "✧", OriginText.t(player, "§eFound §8· ", "§eGefunden §8· ") + color + landmark.name(), rows)) {
+        if (quiet) {
+            // a newcomer still on the harbour's way: found and paid without a word (2026-12-06)
+        } else if (!OriginText.toast(player, "✧", OriginText.t(player, "§eFound §8· ", "§eGefunden §8· ") + color + landmark.name(), rows)) {
             player.sendMessage("§e✧ Found §8· " + color + landmark.name() + (landmark.blurb().isBlank() ? "" : " §8· §7" + landmark.blurb())
                     + (paid > 0 ? " §8· §6+" + paid : ""));
             OriginText.bar(player, "§e✧ " + color + landmark.name());
         }
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, quiet ? 0.4f : 0.7f, 1.5f);
+        if (!quiet) {
+            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.5f);
+        }
         int total = isle.config().landmarks().size();
         long found = isle.config().landmarks().keySet().stream().filter(profile.landmarks::contains).count();
         if (found >= total && total > 0 && profile.mark("cartographer")) {

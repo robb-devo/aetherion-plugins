@@ -60,13 +60,21 @@ public final class CodexMenus implements Listener {
             if (ready <= 0) {
                 return;
             }
-            var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
-            player.sendMessage(legacy.deserialize("§d✦ Codex §7» §e" + ready + " reward" + (ready == 1 ? "" : "s")
-                            + " §7waiting to be claimed. ")
-                    .append(legacy.deserialize("§e§l[OPEN CODEX]")
-                            .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/codex"))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
-                                    legacy.deserialize("§7Collection, Bestiary and skill seals")))));
+            // 2026-12-06 (Robb's fourth run: "Codex-Nachricht, die im Chat ist, nachdem man spawnt"): a quiet note
+            // under the compass, never the chat. Where the pack HUD does not draw, nothing is said: the Journal's
+            // Codex tile shows what waits.
+            boolean german = de.aetherion.core.api.AetherServices.german(player);
+            try {
+                de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.ARROW,
+                        net.kyori.adventure.text.Component.text("Codex", net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE),
+                        net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
+                        java.util.List.of(net.kyori.adventure.text.Component.text(german
+                                ? ready + (ready == 1 ? " Belohnung wartet" : " Belohnungen warten") + " im Journal"
+                                : ready + (ready == 1 ? " reward waits" : " rewards wait") + " in your Journal",
+                                net.kyori.adventure.text.format.NamedTextColor.GRAY)), 140);
+            } catch (LinkageError | RuntimeException ignored) {
+                // an older Core without notes: nothing is said
+            }
         }, 20L * 8);
     }
 
