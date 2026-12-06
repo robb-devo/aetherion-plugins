@@ -43,6 +43,3 @@ finds:
   # A drill module for all sixteen.
   module-for-all: true
 
-safety:
-  # Falls longer than this (blocks) turn into slow falling. There is no fall damage in Lullveins.
-  slow-fall-after: 12

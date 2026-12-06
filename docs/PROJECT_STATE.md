@@ -3840,3 +3840,26 @@ the round `hubfriends` ran; jars Core (all seven), Tutorial (mmo-t, mmo-r), Guil
   open sky, and less often (150-360 s) 1-3 land 12-22 blocks away, peck, and fly off at 5 blocks or after 90-180 s.
   Item displays of the bird models 8464-8466, not saved. Config `ambient-birds.enabled`, `.skip-worlds` (default
   `aedun_`, `lullveins`, `aetherion_exile`, nether, end), `.fly-by-seconds-min/max`, `.perch-seconds-min/max`.
+
+## Theo's mining run: falls, stray lines, Otto (2026-12-06 evening)
+
+Read from the logs: eleven deaths in an hour on the Mining Isle, a fall from the rim to the floor survived.
+
+- **Falls are vanilla everywhere.** `MineLift` cut a deadly fall on the isle to half a heart (`mine-lift.falls-kill`,
+  gone), the Lullveins had no fall damage and slow falling (gone; the game rule is set back on at start), the Foraging
+  Isle caught deadly falls (gone), Morningbell shrugged one off (now the same rescue as any death there), and Items'
+  Defense softened falls on every server (`DamageListener.isUnmitigatedCause` has FALL now). Rides, pads, hooks and
+  earned perks (Wind Step, boots, pets) still protect.
+- **Lines across the screen**: accented letters (ä ö ü ...) are 12 px tall, their top sits at GUI y 0. The HUD shader
+  only looked at vertices below 1.5, so the upper half of such a letter stayed at the top middle while the lower half
+  moved to its card: a streak across the picture, and the letter missing in its word. The window starts at -1.5 now
+  (`gen_carrier.py`).
+- **Isle hostiles** (`MobZoneService`, `WildlifeLooks.applyEldervaleMiner`): 12 instead of 40, three at most round a
+  player, 10 blocks clear, 30 / 50 / 80 HP and weaker blows by depth. Endermen and creepers came in through a fallback
+  when the mix was full; only zombie, skeleton and husk now.
+- **Otto**: says in one line what he does, his board comes first, his first three orders are small raw ones (coal 32,
+  copper 32, iron 24). Until the first is paid the orders are the mission card; a finished one shows the way to him.
+  He sends to the Terraces first, the lift follows with the first pay. The lift's first stop is open to everybody (it
+  had none for a newcomer).
+- **Cards under the compass** reach down to row 210 (was 140: under a two-line mission nothing else was ever drawn).
+- **Hints on the isle** to a mainland target lead to the landing's pad, not over the rim (`QuestHint.viaPad`).

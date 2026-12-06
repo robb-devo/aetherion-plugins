@@ -167,21 +167,21 @@ public final class MineCast implements Listener {
         String byeDe;
         switch (role) {
             case CLERK -> {
-                en = "Contract Office. Three jobs, one stamp, no refunds, {player}.";
-                de = "Auftragsbüro. Drei Jobs, ein Stempel, kein Umtausch, {player}.";
+                en = "I pay coins for ore, {player}. Three orders hang on my board: mine what they ask for, bring it here, get paid.";
+                de = "Ich zahl Münzen für Erz, {player}. An meinem Brett hängen drei Aufträge: abbauen, herbringen, Geld kassieren.";
                 topics = List.of(
-                        topic("How does it work?", gold, "How do contracts work?", "Wie läuft das?", "Wie funktionieren Aufträge?",
-                                List.of("I pin three jobs up for you: hand-ins from your bag, or shifts that count what you mine below the Deep Works line.",
-                                        "Done one? Come back and I stamp it: coins, Mining EXP and Forge Reputation for Brann's board."),
-                                List.of("Ich häng dir drei Jobs an: Abgaben aus deiner Tasche, oder Schichten, die zählen, was du unter der Deep-Works-Linie abbaust.",
-                                        "Einen erledigt? Komm zurück, ich stempel ihn ab: Münzen, Mining-EXP und Ruf für Branns Schmiede.")),
+                        topic("Where do I mine?", gold, "Where do I find the ore?", "Wo bau ich ab?", "Wo find ich das Erz?",
+                                List.of("Down in the Terraces, the open pit below the rim. Coal, copper and iron are in its walls.",
+                                        "Your orders stand under your compass. When one is done, it says so and points back to me."),
+                                List.of("Unten in den Terraces, der offenen Grube unterm Rand. Kohle, Kupfer und Eisen sind in den Wänden.",
+                                        "Deine Aufträge stehen unter deinem Kompass. Ist einer fertig, steht es da und der Pfeil führt zu mir.")),
                         topic("What pays best?", yellow, "What pays best?", "Was zahlt am besten?", "Was zahlt am besten?",
                                 List.of("Compressed ore, far above trader price. Press 128 into one in the Recipe Book, or hold a Pocket Press in your off hand and it presses while you dig.",
                                         "Deep shifts pay better. Deep shifts also have fewer ceilings."),
                                 List.of("Komprimiertes Erz, weit über Händlerpreis. 128 werden im Rezeptbuch zu einem, oder eine Pocket Press in der Nebenhand presst beim Graben.",
                                         "Tiefe Schichten zahlen besser. Tiefe Schichten haben auch weniger Decke.")));
-                board = "Contracts…";
-                boardDe = "Aufträge…";
+                board = "Show me the orders";
+                boardDe = "Zeig mir die Aufträge";
                 bye = "Sign here. Next!";
                 byeDe = "Hier unterschreiben. Der Nächste!";
             }
@@ -260,11 +260,12 @@ public final class MineCast implements Listener {
         }
         String opener = en;
         String openerDe = de;
-        return new TalkDesk(isle.plugin(), "mine_isle_" + role.id(), role.display(), role.color(), "isle_hand",
+        TalkDesk desk = new TalkDesk(isle.plugin(), "mine_isle_" + role.id(), role.display(), role.color(), "isle_hand",
                 () -> liveLocation(role), () -> liveHologram(role),
                 player -> MineLesson.t(player, opener, openerDe), topics,
                 board, player -> isle.menus().open(player, role), bye)
                 .german(boardDe, byeDe);
+        return role == MineRole.CLERK ? desk.boardFirst() : desk;
     }
 
     /** Where the NPC actually stands right now (its FancyNpcs body), else its placed spot. */
@@ -707,8 +708,8 @@ public final class MineCast implements Listener {
         }
         if (role != MineRole.LAMPWARDEN && isle.lesson().deferring(player)) {
             say(player, role, MineLesson.t(player,
-                    "Old Wick's lesson first. The bar up top shows the way. Then come see me.",
-                    "Erst Old Wicks Lektion. Die Leiste oben zeigt den Weg. Dann komm zu mir."));
+                    "Old Wick's lesson first. The card under your compass shows the way. Then come see me.",
+                    "Erst Old Wicks Lektion. Die Karte unter deinem Kompass zeigt den Weg. Dann komm zu mir."));
             return;
         }
         isle.compass().met(player, role);

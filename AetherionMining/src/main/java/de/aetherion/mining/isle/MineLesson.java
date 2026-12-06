@@ -59,8 +59,9 @@ public final class MineLesson {
     private static final int REWARD_XP = 120;
     private static final int STEADY_XP = 60;
     private static final String DONE_NOTE = "ISLE_LESSON_MINE";
-    /** The way after the lesson: sent to Otto, then (once his board was read) to the lift. */
+    /** The way after the lesson: to Otto, with his orders into the open pit, after the first paid one to the lift. */
     private static final String WAY_OTTO = "way_otto";
+    private static final String WAY_PIT = "way_pit";
     private static final String WAY_LIFT = "way_lift";
 
     private final MineIsle isle;
@@ -403,30 +404,54 @@ public final class MineLesson {
     }
 
     /**
-     * Otto's board was opened. For a miner the lesson sent here (once): the arrow moves on to the lift at the
-     * Headframe, with one small note why (Robb 2026-12-06: "erstmal kurz zum fahrstuhl schicken, dann runter").
+     * Otto's board was opened. For a miner the lesson sent here (once): the arrow moves on to the Terraces, the open
+     * pit below the rim, where coal, copper and iron stand in the walls and nothing bites. (Until 2026-12-06 it went
+     * straight to the lift, which had no stop open for a newcomer.) The lift follows with the first paid order.
      */
     void onOtto(Player player) {
+        MineProfiles.Profile profile = isle.profiles().of(player);
+        if (profile.lesson != DONE || profile.mark(WAY_OTTO) <= 0 || !profile.claimMark(WAY_PIT)) {
+            return;
+        }
+        isle.profiles().markDirty();
+        next(player, pit(), t(player, "§eThe Terraces §7(open pit)", "§eDie Terraces §7(offene Grube)"),
+                t(player, "§6Ore for Otto", "§6Erz für Otto"),
+                t(player, "§7The open pit below the rim: coal,", "§7Die offene Grube unterm Rand: Kohle,"),
+                t(player, "§7copper and iron are in its walls.", "§7Kupfer und Eisen sind in den Wänden."));
+    }
+
+    /** An order was paid. The first time, the lift is the next thing to know (Robb 2026-12-06: "dann runter"). */
+    void onPaid(Player player) {
         MineProfiles.Profile profile = isle.profiles().of(player);
         if (profile.lesson != DONE || profile.mark(WAY_OTTO) <= 0 || !profile.claimMark(WAY_LIFT)) {
             return;
         }
         isle.profiles().markDirty();
-        Location lift = isle.lift().topGate();
-        if (lift == null) {
+        next(player, isle.lift().topGate(), t(player, "§eThe lift §7(way down)", "§eDer Lift §7(Weg nach unten)"),
+                t(player, "§6The way down", "§6Der Weg nach unten"),
+                t(player, "§7Deeper rock, better ore. Ring a station's", "§7Tieferer Fels, besseres Erz. Läute unten die"),
+                t(player, "§7bell and the lift stops there for you.", "§7Glocke einer Station, dann hält der Lift dort."));
+    }
+
+    /** Where a new miner's ore stands: the Terraces, or null on a server without the isle. */
+    Location pit() {
+        MineDistricts.District terraces = isle.districts().byId("terraces");
+        return terraces == null || isle.world() == null ? null : terraces.center(isle.world());
+    }
+
+    private void next(Player player, Location at, String label, String title, String one, String two) {
+        if (at == null) {
             return;
         }
         Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
             if (!player.isOnline() || !MineWorld.onIsle(isle.plugin(), player)) {
                 return;
             }
-            isle.compass().guide(player, t(player, "§eThe lift §7(way down)", "§eDer Lift §7(Weg nach unten)"), lift);
+            isle.compass().guide(player, label, at);
             try {
                 de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.ARROW,
-                        MineText.legacy(t(player, "§6The way down", "§6Der Weg nach unten")), NamedTextColor.GOLD,
-                        List.of(MineText.legacy(t(player, "§7The lift at the Headframe. Its first", "§7Der Lift am Headframe. Sein erster")),
-                                MineText.legacy(t(player, "§7stop opens on the Haul Road below.", "§7Halt öffnet sich unten an der Haul Road."))),
-                        200);
+                        MineText.legacy(title), NamedTextColor.GOLD,
+                        List.of(MineText.legacy(one), MineText.legacy(two)), 200);
             } catch (LinkageError | RuntimeException older) {
                 // an older Core: the arrow stands alone
             }

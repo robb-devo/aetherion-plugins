@@ -72,6 +72,7 @@ final class TalkDesk {
     private final String boardLabel;
     private final Consumer<Player> board;
     private final String farewell;
+    private boolean boardFirst;
     private String boardLabelDe;
     private String farewellDe;
     private final Map<UUID, Set<String>> asked = new ConcurrentHashMap<>();
@@ -182,6 +183,10 @@ final class TalkDesk {
         boolean de = AetherServices.german(player);
         List<TalkAccess.Reply> replies = new ArrayList<>();
         int room = MAX_CHIPS - (board != null ? 1 : 0);
+        if (boardFirst && board != null) {
+            replies.add(boardChip(player, de));
+            room++;
+        }
         for (Topic topic : topics) {
             if (replies.size() >= room) {
                 break;
@@ -190,9 +195,8 @@ final class TalkDesk {
                 replies.add(new TalkAccess.Reply(topic.label(de), topic.color(), () -> answer(player, topic), topic.echo(de)));
             }
         }
-        if (board != null) {
-            replies.add(new TalkAccess.Reply(de && boardLabelDe != null ? boardLabelDe : boardLabel, NamedTextColor.GRAY,
-                    () -> board.accept(player), null));
+        if (!boardFirst && board != null) {
+            replies.add(boardChip(player, de));
         }
         if (replies.size() < MAX_CHIPS && farewell != null) {
             String bye = de ? "Tschüss." : "Bye.";
@@ -207,6 +211,17 @@ final class TalkDesk {
         }
         // The bubble lays the chips out once queued lines have typed out.
         talk.replies(player, speaker.id(), replies);
+    }
+
+    private TalkAccess.Reply boardChip(Player player, boolean de) {
+        return new TalkAccess.Reply(de && boardLabelDe != null ? boardLabelDe : boardLabel,
+                boardFirst ? NamedTextColor.GREEN : NamedTextColor.GRAY, () -> board.accept(player), null);
+    }
+
+    /** The board is what people come for (Otto's orders): its chip stands first, in green. */
+    TalkDesk boardFirst() {
+        this.boardFirst = true;
+        return this;
     }
 
     private void answer(Player player, Topic topic) {

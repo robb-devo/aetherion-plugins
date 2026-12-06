@@ -1223,12 +1223,27 @@ public final class WildlifeLooks implements Listener {
         }
     }
 
-    /** Eldervale deep miners — Sturdy stats, pickaxe, custom names. */
+    /** Below this the Mining Isle's Deep Works begin, below the second the Undercroft (Mining mine-isle.depth). */
+    private static final double ELDERVALE_DEEP_Y = 8.0;
+    private static final double ELDERVALE_UNDERCROFT_Y = -50.0;
+
+    /**
+     * Eldervale deep miners: pickaxe, custom names, and strength by depth. Until 2026-12-06 every one was a Sturdy
+     * (100 to 200 HP, 29 to 37 attack, through 30 % of the armour): two or three hits for a player fresh from Old
+     * Wick's lesson (Theo died nine times in an hour). Now they start a little over a plain zombie and grow
+     * on the way down; none of them ignores armour.
+     */
     public static void applyEldervaleMiner(LivingEntity entity) {
         if (entity == null || !entity.isValid()) {
             return;
         }
-        forceSturdy(entity);
+        double y = entity.getLocation().getY();
+        double hp = y > ELDERVALE_DEEP_Y ? 30.0 : y > ELDERVALE_UNDERCROFT_Y ? 50.0 : 80.0;
+        // the iron pickaxe in hand adds its own 3
+        double attack = y > ELDERVALE_DEEP_Y ? 3.0 : y > ELDERVALE_UNDERCROFT_Y ? 6.0 : 10.0;
+        applyTier(entity, TIER_NORMAL);
+        setHealth(entity, hp + ThreadLocalRandom.current().nextDouble() * hp * 0.3);
+        setAttack(entity, attack);
         String title = eldervaleMinerName(entity.getType());
         stampTitle(entity, title);
         EntityEquipment equipment = entity.getEquipment();

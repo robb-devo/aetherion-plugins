@@ -151,6 +151,7 @@ public final class ForemanContracts {
             StringBuilder text = new StringBuilder();
             double done = 0.0d;
             int orders = 0;
+            int ready = 0;
             for (int slot = 0; slot < MineProfiles.CONTRACT_SLOTS; slot++) {
                 Contract contract = contract(player, slot);
                 if (contract == null) {
@@ -160,37 +161,91 @@ public final class ForemanContracts {
                 orders++;
                 done += have / (double) Math.max(1, contract.amount());
                 text.append(orders == 1 ? "" : " §8· ");
+                String ore = oreName(player, contract.ore());
                 String what = switch (contract.form()) {
-                    case COMPRESSED -> "Compressed " + contract.ore().display();
+                    case COMPRESSED -> MineLesson.t(player, "Pressed ", "Gepresst: ") + ore;
                     case SPECIMEN -> contract.ore().crystalName();
-                    case DEEP -> contract.ore().display() + " (deep)";
-                    default -> contract.ore().display();
+                    case DEEP -> ore + MineLesson.t(player, " (deep)", " (tief)");
+                    default -> ore;
                 };
+                if (have >= contract.amount()) {
+                    ready++;
+                }
                 text.append(have >= contract.amount() ? "§a" + what + " ✔" : "§f" + what + " §7" + have + "/" + contract.amount());
             }
             if (orders == 0) {
                 continue;
             }
             here.add(player.getUniqueId());
+            // 2026-12-06 (Theo read no task anywhere after Otto): until the first order is paid the orders ARE the
+            // mission, and an order that is ready always says so with the way back to Otto.
+            boolean mission = ready > 0 || isle.profiles().of(player).contractsDone == 0;
+            String line;
+            org.bukkit.Location otto = ready > 0 ? isle.cast().whereabouts(MineRole.CLERK) : null;
+            if (ready > 0) {
+                line = MineLesson.t(player, "§aOrder done: §fhand it to Otto, he pays", "§aAuftrag fertig: §fgib ihn bei Otto ab, er zahlt");
+                if (otto != null && otto.getWorld() == player.getWorld()) {
+                    boolean below = otto.getY() - player.getLocation().getY() > 25.0d;
+                    line += below ? MineLesson.t(player, " §7(up top, take the lift)", " §7(ganz oben, nimm den Lift)") : "";
+                    double dx = otto.getX() - player.getLocation().getX();
+                    double dz = otto.getZ() - player.getLocation().getZ();
+                    line += " §8· §e" + MineText.arrow(player, otto) + " §7" + Math.round(Math.sqrt(dx * dx + dz * dz)) + "m";
+                }
+            } else {
+                line = mission ? MineLesson.t(player, "§6Mine for Otto: ", "§6Bau für Otto ab: ") + text : "§6Otto §8· " + text;
+                org.bukkit.Location pit = mission && done <= 0.0d ? isle.lesson().pit() : null;
+                if (pit != null && pit.getWorld() == player.getWorld()
+                        && pit.distanceSquared(player.getLocation()) > 12.0d * 12.0d) {
+                    // nothing dug yet: the way into the open pit
+                    line += " §8· §e" + MineText.arrow(player, pit) + " §7" + Math.round(pit.distance(player.getLocation())) + "m";
+                }
+            }
             net.kyori.adventure.text.Component name = MineText.legacy(de.aetherion.core.api.BarChrome.legacy(
-                    de.aetherion.core.api.BarChrome.Family.QUEST, de.aetherion.core.api.BarChrome.Icon.PICK, "§6Otto §8· " + text));
+                    de.aetherion.core.api.BarChrome.Family.QUEST, de.aetherion.core.api.BarChrome.Icon.PICK, line));
+            de.aetherion.core.api.HudTop.Tier tier = mission ? de.aetherion.core.api.HudTop.Tier.PROGRESS
+                    : de.aetherion.core.api.HudTop.Tier.STATUS;
             float progress = (float) Math.max(0.0d, Math.min(1.0d, done / orders));
             net.kyori.adventure.bossbar.BossBar bar = cards.get(player.getUniqueId());
             if (bar == null) {
                 bar = net.kyori.adventure.bossbar.BossBar.bossBar(name, progress,
                         net.kyori.adventure.bossbar.BossBar.Color.YELLOW, net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
                 cards.put(player.getUniqueId(), bar);
-                de.aetherion.core.api.HudTop.show(player, bar, de.aetherion.core.api.HudTop.Tier.STATUS);
             } else {
                 bar.name(name);
                 bar.progress(progress);
             }
+            de.aetherion.core.api.HudTop.show(player, bar, tier);
         }
         for (java.util.UUID id : java.util.List.copyOf(cards.keySet())) {
             if (!here.contains(id)) {
                 hideCard(id);
             }
         }
+    }
+
+    /** The ore in the player's language, as the order card and the board name it. */
+    static String oreName(Player player, IsleOre ore) {
+        return switch (ore) {
+            case COAL -> MineLesson.t(player, "Coal", "Kohle");
+            case COPPER -> MineLesson.t(player, "Copper", "Kupfer");
+            case IRON -> MineLesson.t(player, "Iron", "Eisen");
+            default -> ore.display();
+        };
+    }
+
+    /** What an order asks for, as one plain sentence. */
+    String task(Player player, Contract contract) {
+        String ore = oreName(player, contract.ore());
+        int n = contract.amount();
+        return switch (contract.form()) {
+            case RAW -> MineLesson.t(player, "Bring me " + n + " " + ore, "Bring mir " + n + " " + ore);
+            case COMPRESSED -> MineLesson.t(player, "Bring me " + n + " Compressed " + ore + " (128 each)",
+                    "Bring mir " + n + " Compressed " + ore + " (je 128)");
+            case SPECIMEN -> MineLesson.t(player, "Bring me 1 " + contract.ore().crystalName(), "Bring mir 1 " + contract.ore().crystalName());
+            case DEEP -> MineLesson.t(player, "Mine " + n + " " + ore + " from the Deep Works down",
+                    "Bau " + n + " " + ore + " ab den Deep Works abwärts ab");
+            case VEINS -> contract.want();
+        };
     }
 
     /** Fills empty, restocked slots. Call before showing the board. */
@@ -200,7 +255,7 @@ public final class ForemanContracts {
         boolean changed = false;
         for (int slot = 0; slot < MineProfiles.CONTRACT_SLOTS; slot++) {
             if (profile.contracts[slot] == null && profile.slotReadyAt[slot] <= now) {
-                profile.contracts[slot] = generate(player);
+                profile.contracts[slot] = profile.contractsDone < FIRST_ORDERS ? first(slot) : generate(player);
                 profile.slotReadyAt[slot] = 0L;
                 profile.progress[slot] = 0;
                 changed = true;
@@ -318,6 +373,7 @@ public final class ForemanContracts {
         profile.slotReadyAt[slot] = System.currentTimeMillis() + RESTOCK_MS;
         profile.contractsDone++;
         isle.profiles().markDirty();
+        isle.lesson().onPaid(player);
         isle.forge().addRep(player, contract.form().shift() ? 12L : 8L, "Contract for " + contract.client());
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.0f);
         player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.8f, 1.2f);
@@ -340,7 +396,7 @@ public final class ForemanContracts {
             profile.freeRerollAt = now + FREE_REROLL_MS;
         }
         for (int slot = 0; slot < MineProfiles.CONTRACT_SLOTS; slot++) {
-            profile.contracts[slot] = generate(player);
+            profile.contracts[slot] = profile.contractsDone < FIRST_ORDERS ? first(slot) : generate(player);
             profile.slotReadyAt[slot] = 0L;
             profile.progress[slot] = 0;
         }
@@ -427,6 +483,17 @@ public final class ForemanContracts {
     }
 
     // ------------------------------------------------------------------ generation
+
+    /** A miner's first orders are three small, plain ones (2026-12-06): one ore each, out of the bag. */
+    private static final int FIRST_ORDERS = 3;
+
+    private static Contract first(int slot) {
+        return switch (slot % 3) {
+            case 0 -> new Contract(IsleOre.COAL, Form.RAW, 32, 160L, 24, "The Smelter");
+            case 1 -> new Contract(IsleOre.COPPER, Form.RAW, 32, 160L, 24, "Harbour Forge");
+            default -> new Contract(IsleOre.IRON, Form.RAW, 24, 200L, 24, "Harbour Forge");
+        };
+    }
 
     Contract generate(Player player) {
         ThreadLocalRandom rng = ThreadLocalRandom.current();

@@ -41,8 +41,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
@@ -405,7 +403,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         w.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
         w.setGameRule(GameRule.SHOW_DEATH_MESSAGES, false);
         w.setGameRule(GameRule.RANDOM_TICK_SPEED, 0);
-        w.setGameRule(GameRule.FALL_DAMAGE, false);
+        w.setGameRule(GameRule.FALL_DAMAGE, true);
         w.setGameRule(GameRule.DISABLE_RAIDS, true);
         w.setTime(6000L);
         w.setStorm(false);
@@ -507,14 +505,6 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             // The one small line top right: splinters and finds, only down here.
             for (Player player : world.getPlayers()) {
                 LullChip.show(this, player);
-            }
-        }
-        if (ticks % 5 == 0) {
-            int after = Math.max(4, cfg.getInt("safety.slow-fall-after", 12));
-            for (Player player : world.getPlayers()) {
-                if (player.getFallDistance() > after && !player.isOnGround() && !player.isFlying() && !lift.riding(player)) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 30, 0, true, false, false));
-                }
             }
         }
     }
@@ -696,8 +686,15 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             return;
         }
         EntityDamageEvent.DamageCause cause = event.getCause();
+        // Falls are vanilla here too (Robb 2026-12-06); only a ride on Kalle's lift never hurts.
+        if (cause == EntityDamageEvent.DamageCause.FALL) {
+            if (lift != null && lift.riding(player)) {
+                event.setCancelled(true);
+            }
+            return;
+        }
         // HOT_FLOOR: the magma in Hell's south sector of the Stollen.
-        if (cause == EntityDamageEvent.DamageCause.FALL || cause == EntityDamageEvent.DamageCause.SUFFOCATION
+        if (cause == EntityDamageEvent.DamageCause.SUFFOCATION
                 || cause == EntityDamageEvent.DamageCause.FLY_INTO_WALL || cause == EntityDamageEvent.DamageCause.DROWNING
                 || cause == EntityDamageEvent.DamageCause.HOT_FLOOR) {
             event.setCancelled(true);

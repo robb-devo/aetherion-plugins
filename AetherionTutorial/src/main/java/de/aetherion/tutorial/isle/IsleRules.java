@@ -409,11 +409,6 @@ final class IsleRules implements Listener {
             // the dead lie down while the recruit gets up again
             isle.graveyard().breather(player);
         }
-        if (cause == EntityDamageEvent.DamageCause.FALL) {
-            // a long jump down: sore feet, nothing more
-            player.setHealth(Math.min(maxHealth(player), Math.max(2.0, player.getHealth())));
-            return;
-        }
         rescue(player, session, true);
     }
 

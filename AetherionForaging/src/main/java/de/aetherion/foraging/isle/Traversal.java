@@ -29,8 +29,8 @@ import java.util.UUID;
  *   <li><b>Updrafts</b> — measured shafts where the air is clear from a valley floor to the shelf above
  *   ({@code forage-isle.yml → updrafts}). Step onto one: the wind carries you up the column, then glides
  *   you onto the ledge. A puff of cloud marks each vent when someone is near.</li>
- *   <li><b>Fall-catch</b> — on the isle a fall never kills. A lethal drop leaves you on one heart and
- *   winded; Wind Step V and a recent updraft take the sting out entirely. Wind Step I halves fall damage.</li>
+ *   <li><b>Falls</b> — vanilla, and deadly when they are long (2026-12-06). Only what a player earned helps: a
+ *   recent updraft, Wind Step I (half the damage), Wind Step V (the canopy catches you).</li>
  *   <li><b>Edge rescue</b> — drop off the island (below {@code tuning.fall-catch-floor-y} inside the
  *   footprint) and the wind puts you back on your last safe footing.</li>
  * </ul>
@@ -210,9 +210,7 @@ public final class Traversal implements Listener {
                 ForageText.bar(player, "§a≋ The canopy caught you. §8(Wind Step V)");
                 return;
             }
-            damage = Math.max(0.0d, player.getHealth() - 2.0d);
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 20 * 6, 1, false, false, true));
-            ForageText.bar(player, "§e≋ Caught by the branches §8· §7winded. §8(Updrafts and Wind Step help.)");
+            // no free catch any more: a deadly fall is deadly, as in vanilla (Robb 2026-12-06)
         }
         event.setDamage(damage);
     }

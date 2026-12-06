@@ -629,6 +629,9 @@ public final class MineIsle implements Listener, StatProvider {
         if (castId.equalsIgnoreCase("maren")) {
             return marenSpot();
         }
+        if (castId.equalsIgnoreCase("landing")) {
+            return MineWorld.landing(plugin); // the slime pad home stands here
+        }
         if (castId.equalsIgnoreCase("haul_road")) {
             // where the walk down begins (mine-guide.haul-road, from the generated isle's mark haul_road_top)
             String raw = plugin.getConfig().getString("mine-guide.haul-road");

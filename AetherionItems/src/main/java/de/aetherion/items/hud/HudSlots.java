@@ -32,10 +32,12 @@ final class HudSlots {
     /** At most this many cards. */
     static final int MAX_CARDS = 3;
     /**
-     * Cards end above this row (px below the radar block's top): the scoreboard sidebar (title + 3 lines since
-     * 2026-11-29) starts below it from 720p at GUI 2 up to 1440p at GUI 4. A card that would cross it waits.
+     * Cards end above this row (px below the radar block's top). It was 140 for the scoreboard sidebar; that one is
+     * hidden by default now (TAB), and with a two-line mission nothing under it ever fitted: Otto's orders were
+     * never drawn (2026-12-06). The screen is at least 320 art px tall, so 210 stays clear of its lower edge even
+     * under two rows of effect icons.
      */
-    static final int CARD_FLOOR = 140;
+    static final int CARD_FLOOR = 210;
     /** Text width of a card before it wraps (vanilla font px); wrapped lines are evened out, up to three. */
     static final int CARD_TEXT = 168;
     private static final int CARD_LINES = 3;
