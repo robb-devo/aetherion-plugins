@@ -524,6 +524,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     /** True when the player may be in Lullveins now (admins always; others when it is open and they are ready). */
     boolean mayEnter(Player player, boolean tell) {
         if (player.hasPermission(ADMIN)) {
+            if (tell) {
+                adminPass(player);
+            }
             return true;
         }
         if (!open()) {
@@ -552,6 +555,46 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             return false;
         } catch (RuntimeException | LinkageError ex) {
             return true;
+        }
+    }
+
+    private final java.util.Set<java.util.UUID> passTold = new java.util.HashSet<>();
+
+    /**
+     * Robb 2026-12-06: "kein plan obs daran liegt, das ich admin bin. aber ich konnte auch direkt in die lullveins.
+     * gabs da nich ne anforderung?" There is one, and staff walk past it. So staff are told once a session what a
+     * player would have met at this door: a small note under the compass, nothing in chat.
+     */
+    private void adminPass(Player player) {
+        int need = cfg.getInt("min-mining-level", 30);
+        int level = need;
+        try {
+            var itemsPlugin = de.aetherion.items.AetherionItems.getInstance();
+            if (itemsPlugin != null && itemsPlugin.getSkills() != null) {
+                level = itemsPlugin.getSkills().highestLevel(player, de.aetherion.items.skill.AetherSkill.Category.MINING);
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            // no skills here: only the switch is told
+        }
+        if (open() && level >= need) {
+            return;
+        }
+        if (!passTold.add(player.getUniqueId())) {
+            return;
+        }
+        boolean german = LullText.t(player, "en", "de").equals("de");
+        String first = open()
+                ? (german ? "§7Spieler brauchen Bergbau " + need + ". Du: " + level + "." : "§7Players need Mining " + need + ". You: " + level + ".")
+                : (german ? "§7Für Spieler noch zu (admins only)." : "§7Still shut for players (admins only).");
+        String second = open()
+                ? (german ? "§7Du gehst als Team durch." : "§7You pass as staff.")
+                : (german ? "§7Offen: Bergbau " + need + " nötig." : "§7Once open: Mining " + need + " needed.");
+        try {
+            de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.ARROW,
+                    LullText.c(german ? "§dTeam-Zugang" : "§dStaff pass"), net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
+                    java.util.List.of(LullText.c(first), LullText.c(second)), 200);
+        } catch (LinkageError | RuntimeException older) {
+            // an older Core: staff simply pass
         }
     }
 
