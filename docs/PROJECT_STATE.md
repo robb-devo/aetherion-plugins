@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
+Newest section: **Robb's fourth run, round 2** (2026-12-06, after his test at 05:01 CET; at the end: EXP inside the status tile, the mission first top right, keys in words, the caption over the item name, the crab alone and dug out of the sand, sparrows on the Bell Steps, the map on Vince's lantern wall). Before it: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
 and told in one spot, no vanilla XP bar, the lift's cage on its rope, the Haul Road repaired before the first
 station, a stall for the gear trader, the wall map by the casino). Before it: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
@@ -3729,3 +3729,48 @@ entry); `Skins` now prefers the jar's signed entry and logs `[Proof] skin <id>: 
 
 **Said to Robb as it is**: Hollis Underhill is the isle's current hermit at the bottom, not a leftover. The boss
 bar stays top centre. Achievements replacing the Codex are parked (his word, earliest Wednesday).
+
+## Robb's fourth run, round 2 (2026-12-06, cloud session)
+
+Robb tested round `fourthrun` and sent 15 points at 05:01 CET (numbered R1..R15 in the project file
+`fourthrun/NOTES.md`, section "ROUND 2"; R15, an Achievements prompt, belongs to another agent). All built in one
+round, branch `claude/fourth-run-round2`. Nothing of it seen in game yet.
+
+- **Status tile (R1):** the EXP bar is part of the plate now (row XP_Y 24, info row 34, cooldowns from 46; plates 46 /
+  59 / 71 / 83 px). It eases towards its value (22 % of the rest per tick), runs to the end at a new level, glows and
+  starts again; the part just earned shows bright under the bar's own colour and "+N" stands where "into/need" stands.
+  New plate art in `gen_carrier.py`: body gradient, lilac inner line, corner brackets, a gilded cartouche over the
+  bars, three sunk fields for defence, coins and shards; the crest has a double gold rim and a gem.
+- **Top right (R3, R12, R14):** `HudSlots.cards` draws the mission first (first card of tier PROGRESS, else HINT) on a
+  gilded header plate ("MISSION") with the task under it, at least 118 px wide; other cards follow, the short notes
+  come last. The bottom line "ores mined x/y" of `QuestFeedback.playProgress` is gone (the mission card shows it).
+  Pet EXP is a counting note top right on every server: Core `HudNotes.tally(player, key, ...)` rewrites one note in
+  place while it is up or waiting.
+- **Felling (R2):** `AxeRhythm` is deleted (tones and bonus EXP were the mine's idea, not his); the fell keeps the slim
+  strip with the axe and one notch per hit.
+- **Level up (R5, R6):** `HudStage.burst(player, title, sub)` raises the banner with a gold ellipse that flares out
+  behind the name (screen art burst_0..3, drawn at twice the size) and rays round it while it stands. Miss Ledger's
+  level 5 line is gone (the level card already names auto pickup).
+- **Caption vs item name (R7):** the shader's mode 9 with p >= 4 is placed in GUI px (5 + 6p over the bottom), so it
+  holds at every GUI scale; the caption sits over vanilla's held-item name (low line 64, rows 90 / 78, one row 84, top
+  line 97) with its own line, gem and cloud glyphs (caption_line_top/low, caption_gem, caption_shade). The short line
+  at the bottom stays at 48..40.
+- **Keys (R8):** the HUD cannot ask the client for a binding, so Tutorial's tokens `{swap} {sneak} {jump} {sprint}
+  {use} {attack}` become "Swap hands [F]", "Sneak [Shift]" ... (German too) everywhere, and Items' `HudText` draws a
+  keybind component as its default key instead of dropping it. Over the straw dummy the mark carries the real keys
+  (keybind components, the client's own binding) for the whole windup, not only at NOW.
+- **Crab arena (R9, R10):** Core `SoundVeil` (+ `SoundVeilNet`, ProtocolLib) drops sound packets for a viewer that start
+  nearer to a veiled-off player than to the viewer or their own boss; Boss puts it up while the fight lives and hides
+  the other players' pets (PDC `aethermobs:pet_entity`). Old Clanger lies 2.9 blocks under the sand (`Mode.EMERGE`):
+  sand stirs over him, he digs out rocking when the player comes within 10.5 blocks, a clang, then the old wake. Idle:
+  he blinks and flexes and clacks the claw.
+- **Birds (R4):** Tutorial `Birds`: six sparrows (props 8464 sit, 8465/8466 wings up/down) beside the Bell Steps
+  between marks `steps_top` and `steps_foot`; one flies off away from a player within 5 blocks and is back 50..80 s
+  later when nobody is near. Config `isle.birds`.
+- **Wall map (R11):** the map belongs on the 7 x 7 sea-lantern wall next to Vince's casino on mmo-r (x 5..11, y 58..64,
+  z 77, facing the plaza north). The sheet is square now (1024 x 1024, pin at 8 76); the model is 2 x 2 blocks; the
+  decor entry is `x 8.5, y 58, z 76.8, yaw 180, scale 3.5, lift 3.5, view 2.5` (replaces the one at 5 62 81.9).
+- **Loadouts (R13):** the three steps in colour everywhere: yellow ① fill (free slots, empty buttons), green ② wear,
+  light blue ③ worn. A plain left click on armour in the own inventory (empty cursor) goes into the next free slot
+  that fits (the set last filled first); right click still picks it up.
+
