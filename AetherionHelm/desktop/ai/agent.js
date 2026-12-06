@@ -10,7 +10,7 @@ const key = require("./key");
 const MODELS = new Set(["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
 const REPO_CWD = "C:\\Users\\Robbi\\IdeaProjects\\_deploy\\aetherion-plugins";
 const DEFAULT_CWD = "C:\\Users\\Robbi\\IdeaProjects";
-const BUDGETS = new Set([2, 5, 10, 25, 50]);
+const EFFORTS = new Set(["low", "medium", "high", "xhigh", "max"]);
 
 // The win32 binary sits either at the top level or nested under claude-agent-sdk/node_modules,
 // depending on how npm laid it out. Inside the asar it cannot be launched, so use the unpacked copy.
@@ -64,7 +64,9 @@ function register(panelOrigin) {
     if (!apiKey) return { ok: false, error: "Kein Key hinterlegt (Seite KI-Aufgaben)." };
     if (!req || typeof req.prompt !== "string" || !req.prompt.trim()) return { ok: false, error: "Leere Aufgabe." };
     const model = MODELS.has(req.model) ? req.model : "claude-opus-5-5";
-    const budget = BUDGETS.has(req.budget) ? req.budget : 5;
+    const b = Number(req.budget);
+    const budget = Number.isFinite(b) && b >= 0.5 && b <= 5000 ? b : 5;
+    const effort = EFFORTS.has(req.effort) ? req.effort : "high";
     const asked = req.cwd && req.cwd.replace(/[\\/]+$/, "") !== DEFAULT_CWD ? req.cwd : "";
     const cwd = asked && fs.existsSync(asked) ? asked : fs.existsSync(REPO_CWD) ? REPO_CWD : fs.existsSync(DEFAULT_CWD) ? DEFAULT_CWD : app.getPath("home");
     const send = (ev) => !e.sender.isDestroyed() && e.sender.send("agent:event", ev);
@@ -84,6 +86,7 @@ function register(panelOrigin) {
           env,
           abortController: ac,
           maxBudgetUsd: budget,
+          effort,
           permissionMode: "default",
           settingSources: ["project"],
           systemPrompt: { type: "preset", preset: "claude_code", append: APPEND },
