@@ -226,14 +226,15 @@ def main():
     (x1, x2), (z1, z2) = manifest["blocks"]["x"], manifest["blocks"]["z"]
     fresh = json.load(open(os.path.join(a.stage, "decor.json")))["props"]
     decor_path = os.path.join(a.world, "decor.json")
-    old = json.load(open(decor_path))["props"] if os.path.isfile(decor_path) else []
+    doc = json.load(open(decor_path)) if os.path.isfile(decor_path) else {}
+    old = doc.get("props", [])
     outside = [p for p in old if not (x1 <= p["x"] <= x2 + 1 and z1 <= p["z"] <= z2 + 1)]
     log.append("decor.json: %d props kept, %d of the old isle dropped, %d new" % (len(outside), len(old) - len(outside), len(fresh)))
     if a.apply:
         keep(a.backup, a.world, "decor.json", log)
         tmp = decor_path + ".swap-tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump({"props": outside + fresh}, fh, indent=1)
+            json.dump(dict(doc, props=outside + fresh), fh, indent=1)      # ropes and whatever else the file holds stay
         like(tmp, decor_path if os.path.isfile(decor_path) else a.world)
         os.replace(tmp, decor_path)
     if a.datapack and not a.decor_only:
