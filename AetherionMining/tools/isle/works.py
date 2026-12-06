@@ -106,45 +106,47 @@ def bell_post(w, x, y, z, arm="west", name=None):
                         "x": x + dx + 0.5, "y": y + 1, "z": z + dz + 0.5, "yaw": 0.0, "scale": 1.0, "lift": 0.5})
 
 
-def hut(w, f, facing, ox, oz, deep, who, mark):
+def hut(w, f, facing, ox, oz, deep, who, mark, height=4):
     """A station hut in a niche of the ring's outer wall: a timber front flush with the rock, a room behind it.
-    (ox, oz) is the world cell of the front wall's left end as seen from outside; `facing` looks at the shaft."""
+    (ox, oz) is the world cell of the front wall's left end as seen from outside; `facing` looks at the shaft.
+    `height` is the room's clear height; its roof lies one above (a hut under the Haul Road has to stay below it)."""
     rot = {"south": 0, "west": 1, "north": 2, "east": 3}[facing]
     c = Canvas(w, ox, f + 1, oz, rot)
     wd, dp = 7, 4
+    top = height - 1
     floor_mix = kit.PLANK_FLOOR
     wall = "cobblestone" if not deep else "cobbled_deepslate"
     # local frame: x 0..6 along the front, z = 0 the front wall, the room behind it at z -1..-3
     for x in range(0, wd):
         for z in range(-dp, 1):
-            for y in range(0, 4):
+            for y in range(0, height):
                 edge = x in (0, wd - 1) or z == -dp
                 c.set(x, y, z, wall if edge and z != 0 else "air")
             mix_set(c, x, -1, z, floor_mix)
-            c.set(x, 4, z, wall)
+            c.set(x, height, z, wall)
     for x in range(0, wd):
-        for y in range(0, 4):
+        for y in range(0, height):
             if x in (0, wd - 1):
                 c.set(x, y, 0, log("y"))
-            elif y == 3:
+            elif y == top:
                 c.set(x, y, 0, log("x"))
             else:
                 c.set(x, y, 0, "spruce_planks")
     kit.door(c, 2, 0, 0, "south")
     for x in (4, 5):
         c.set(x, 1, 0, "glass_pane")
-    for x in range(1, 6):                                    # a little roof over the front
-        c.set(x, 3, 1, slab("deepslate_tile", top=True))
+    for x in range(1, 6):                                    # a little roof over the front, where the front is free
+        c.set_if_air(x, top, 1, slab("deepslate_tile", top=True))
     for x in (0, 6):
-        c.set(x, 3, 1, stair(TIMBER, "north", top=True))
-    kit.wall_lamp(c, 3, 2, 1, "north")
+        c.set_if_air(x, top, 1, stair(TIMBER, "north", top=True))
+    kit.wall_lamp(c, 3, 2 if height > 3 else 1, 1, "north")
     # inside: a desk under the window, a shelf, a lamp
     kit.table(c, 4, 0, -1, length=2)
     c.set(5, 0, -2, stair("spruce", "north"))
     for x in (1, 2):
         c.set(x, 0, -3, "spruce_planks")
         c.set(x, 1, -3, "decorated_pot" if x == 1 else "flower_pot")
-    kit.hang(c, 3, 3, -2)
+    kit.hang(c, 3, top, -2)
     c.mark(mark, 3, 0, 3, facing="south")
     c.mark(mark + "_hut", 2, 0, 1)
     return c
@@ -317,7 +319,10 @@ def stations(w, geo):
     lift_stop(w, F3, fun(125), "s3", True)
     lift_stop(w, F4, fun(170), "s4", True, plaza=True)
     # The Terraces: Kip's hut in the west wall, his line before it, boards over the channel
-    hut(w, F1, "east", 18, 564, False, "kip", "kip")
+    # The Haul Road comes down over this niche: the hut stands where the road is still high enough above it and
+    # is one lower than the others (until 2026-12-06 its roof stuck four blocks long through the road's last ramp
+    # and left a drop of two and a half blocks behind it; pillar.road_proof now stops the build on such a thing).
+    hut(w, F1, "east", 18, 562, False, "kip", "kip", height=3)
     kip_line(w, F1)
     flume_bridge(w, F1)
     # Upper Galleries and Deep Works: the hand's hut in the east wall, looking at the waterfall

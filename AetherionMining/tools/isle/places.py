@@ -366,6 +366,9 @@ def build(out):
     w("  enabled: true")
     w("  x: %.1f" % pl["lift"]["x"])
     w("  z: %.1f" % pl["lift"]["z"])
+    if pl["lift"].get("rope_top"):
+        w("  # the height the cage's rope hangs from: the axle of the Headframe's wheel")
+        w("  rope-top: %.1f" % pl["lift"]["rope_top"])
     w("  stops:")
     names = {"top": "The Headframe", "s1": "Terrace Station", "s2": "Galleries Station", "s3": "Deep Works Station",
              "s4": "The Undercroft", "floor": "Last Lamp"}

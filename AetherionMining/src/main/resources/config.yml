@@ -393,6 +393,8 @@ mine-lift:
   enabled: true
   x: 53.5
   z: 540.5
+  # the height the cage's rope hangs from: the axle of the Headframe's wheel
+  rope-top: 116.5
   stops:
     top: {name: "The Headframe", y: 90, exit: "53.5 90 537.5 180"}
     s1: {name: "Terrace Station", y: 55, exit: "53.5 55 537.5 180", bell: "57.5 55 531.5"}

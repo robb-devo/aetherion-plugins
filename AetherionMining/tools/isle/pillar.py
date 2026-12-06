@@ -448,6 +448,7 @@ def haul_road(w):
                if not same_lap(cells, k[0], v[1]) and not same_lap(para, k[0], v[1])}
     plan = {k[0] for k in cells}
     cells = [(k[0], v) for k, v in cells.items()]
+    w.road_plan = [(xz, v[0], v[1], v[2]) for xz, v in cells]
     para = [(k[0], v) for k, v in para.items()]
     opening = [(k[0], v) for k, v in opening.items()]
 
@@ -524,6 +525,38 @@ def haul_road(w):
         w.mark("road_%03d" % dd, int(math.floor(CX + rho * math.cos(th))), RIM + 1 - int(d + 0.5),
                int(math.floor(CZ + rho * math.sin(th))))
     return arrive
+
+
+def road_proof(w):
+    """The Haul Road as it stands after every later step: each cell of its plan must still carry the footing the
+    road gave it (a railing or a lamp on it is fine) and, where it climbs, three clear blocks above. Anything else
+    is a thing built into the road, and the build stops with the list."""
+    wrong = []
+    for (x, z), h2, s, zone in w.road_plan:
+        n, odd = h2 // 2, h2 % 2
+        if "_wall" in w.get(x, n + odd, z) or "_wall" in w.get(x, n + 1, z):
+            continue                                    # a railing post stands on this cell
+        foot = w.get(x, n, z) if odd else w.get(x, n - 1, z)
+        if odd and not ("_slab" in foot and "type=bottom" in foot):
+            wrong.append((round(s, 1), x, n, z, "footing", foot))
+            continue
+        if not odd and (w.is_air(x, n - 1, z) or "_slab" in foot and "type=bottom" in foot):
+            wrong.append((round(s, 1), x, n - 1, z, "footing", foot))
+            continue
+        if zone == "flat":
+            continue                                    # on a ring the road is the ledge: posts and frames stand there
+        for y in range(n + odd, n + odd + 3):
+            name = w.name(x, y, z)
+            if not (w.is_air(x, y, z) or name in ("light", "rail") or "lantern" in name):
+                wrong.append((round(s, 1), x, y, z, "in the way", w.get(x, y, z)))
+                break
+    if wrong:
+        wrong.sort()
+        print("BUILT INTO THE HAUL ROAD (%d cells):" % len(wrong))
+        for row in wrong[:40]:
+            print("  s %6.1f  %d %d %d  %s: %s" % row)
+        sys.exit(1)
+    return len(w.road_plan)
 
 
 def lift(w):
@@ -943,6 +976,7 @@ def dress(w):
         print("MINABLE DECORATION (the plugin would pay for these):", w.ore_stray[:20], len(w.ore_stray))
         sys.exit(1)
     print("lanterns that became our own lamps:", own_lamps(w))
+    print("haul road proven clear, cells:", road_proof(w))
     return arrive
 
 
