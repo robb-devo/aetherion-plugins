@@ -684,7 +684,9 @@ public final class Strands {
                 if (inv.boosterItem) {
                     yield new View(Pick.MINE, stage.name(), ANYWHERE,
                             LangPack.ui(player, "strand.label.m1c_socket", "Set the booster into your pick · anvil"), status,
-                            LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), null, "ANVIL", null);
+                            // focus: the anvil's call ring marks the pickaxe alone (Robb 2026-12-06: every tool but
+                            // the pick wore the ring, because it went to the first three pieces that fit)
+                            LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), null, "ANVIL", "pickaxe");
                 }
                 if (inv.coal >= 81) {
                     if (inv.coalBlocks < 9) {

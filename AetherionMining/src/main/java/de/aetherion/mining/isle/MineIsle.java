@@ -138,6 +138,7 @@ public final class MineIsle implements Listener, StatProvider {
         lesson.start();
         scenes.start();
         lift.start();
+        contracts.start();
         try {
             ActiveEquipmentStats.registerProvider(this);
             itemsHooked = true;
@@ -150,6 +151,7 @@ public final class MineIsle implements Listener, StatProvider {
 
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        contracts.shutdown();
         lift.shutdown();
         scenes.shutdown();
         lesson.shutdown();
