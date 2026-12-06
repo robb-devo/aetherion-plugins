@@ -1,7 +1,7 @@
 # Aetherion — Project state (read this first)
 
 Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Robb's fourth run** (2026-12-06; at the end: one place for each kind of screen info, EXP slower
+Newest section: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
 and told in one spot, no vanilla XP bar, the lift's cage on its rope, the Haul Road repaired before the first
 station, a stall for the gear trader, the wall map by the casino). Before it: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
@@ -3649,6 +3649,26 @@ NPC spots, block boxes, Morningbell's ropes, a top-down table of mmo-r's main wo
 round (`fourthrun`, bundle `deploy/fourthrun` on the never-merged branch `claude/fourthrun-deploy`). **Nothing of
 this section was seen in the game; the isle build and the wall map were made without a picture** (no client jar in
 the cloud, so `views.py` cannot draw).
+
+**LIVE 2026-12-06 03:52-04:03 CET on all seven servers** (round `fourthrun`, main ca747eeb = PR #327; Robb's go in
+the project thread). As reported from the round's own log, nothing seen in the game: every server restarted once,
+OK, no rollback, no `!!` line, no line at de.aetherion in a stack trace or ERROR; only the known Essentials ERROR on
+mmo-r, mmo-d and mmo-c and one vanilla "POI data mismatch" on mmo-d. Served pack bbea1cc6 -> 89fd2155 (8 files new,
+5 changed, none lost). Core 8cb97fa8 -> e1f59700, Items 77eac2a0, Quests 544ba7f2, Tutorial 966c451e, Mining
+5aac5d74, Farming 5f6cefdf, Fishing 2f9b668b, Foraging 36f3fb6d, Hub 94bdda0d, AetherMobs cf28af70, Pit 2534cf4e
+(each server only what it loads).
+- mmo-r: the isle swapped in place (400 chunks; 422 old props out, 421 in, the wall map kept: `WorldDecor: 422 props
+  in 'world'`; `Mining Isle: 22 districts, 6 NPCs placed`). `npcs.yml`: gear trader -16.5 58.4 9.5 -> -21.5 58.0 10.5,
+  yaw -90. `world/decor.json`: the wall map (prop 8463). Mining `config.yml`: `mine-lift.rope-top: 116.5`.
+- mmo-t: `morningbell/decor.json`: the ferry rope's end [31.0, 65.55, 90.5] -> [32.0, 65.9, 90.5]
+  (`WorldDecor: 159 props in 'morningbell'`). No `dobb.skin` was shipped: Dobb has no signed set in the jar.
+- The chat gate's start line stands in all seven logs.
+- Not in the start logs, they need a player on the spot: `[Proof] stall of gear_trader` (NpcStalls waits for the
+  trader's chunk) and the `[Proof] skin ...` lines of Morningbell's cast. Read them after Robb's test.
+- Backups `backups/fourthrun` (76 MB), rollback `staging/fourthrun/rollback.sh` (`--all | --server <alias> | --pack`).
+  Output on the PC: `IdeaProjects\_claude_out\fourthrun-go.txt`. The bundle's SHA256SUMS listed a stray
+  `__pycache__` file of the rehearsal; that one line was dropped on the server before the run (write the sums from
+  a clean tree next time).
 
 **One place for each kind of screen info**
 - Top left, the status panel: crest with the level, the EXP row; an EXP gain is told beside that row with an
