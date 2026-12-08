@@ -120,7 +120,7 @@ public class HarvestListener implements Listener {
         if (!HarvestRules.canHarvest(material, miningPower)) {
             event.setCancelled(true);
             clearBreakSpeed(player);
-            hintPower(player, material);
+            hintPower(player, material, miningPower);
             return;
         }
         event.setInstaBreak(false);
@@ -163,7 +163,7 @@ public class HarvestListener implements Listener {
         if (!open && !HarvestRules.canHarvest(material, miningPower)) {
             event.setCancelled(true);
             event.setDropItems(false);
-            hintPower(player, material);
+            hintPower(player, material, miningPower);
             return;
         }
         event.setDropItems(false);
@@ -610,7 +610,12 @@ public class HarvestListener implements Listener {
         }
     }
 
-    private void hintPower(Player player, Material material) {
+    /**
+     * The pick is too weak for this ore: said over the hotbar in the player's language, with both numbers and where a
+     * better pick comes from (until 2026-12-08 an English chat line, "Too soft. Need 24 mining power", that a German
+     * newcomer on Morningbell could not act on).
+     */
+    private void hintPower(Player player, Material material, double have) {
         long now = System.currentTimeMillis();
         Long last = lastPowerHint.get(player.getUniqueId());
         if (last != null && now - last < 2500L) {
@@ -618,7 +623,10 @@ public class HarvestListener implements Listener {
         }
         lastPowerHint.put(player.getUniqueId(), now);
         int need = (int) Math.ceil(HarvestRules.requiredPower(material));
-        player.sendMessage("§cToo soft. Need §f" + need + " §cmining power for this ore.");
+        int mine = (int) Math.floor(have);
+        de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.exile.Say.t(player,
+                "§cYour pick is too weak §8· §7needs §f⛏ " + need + " §7Mining Power, yours §f" + mine + " §8· §7better picks: Recipe Book",
+                "§cDeine Spitzhacke ist zu schwach §8· §7braucht §f⛏ " + need + " §7Mining Power, deine §f" + mine + " §8· §7bessere: Rezeptbuch"));
     }
 
     /** Sword / bow / etc. — block break is cancelled with no chat spam. */
@@ -738,9 +746,11 @@ public class HarvestListener implements Listener {
         }
         lastPowerHint.put(player.getUniqueId(), now);
         if (HarvestRules.requiresPickaxe(block)) {
-            de.aetherion.core.api.ActionBarLane.show(player, "§cNeeds a pickaxe.");
+            de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.exile.Say.t(player, "§cNeeds a pickaxe.", "§cDafür brauchst du eine Spitzhacke."));
             return;
         }
-        de.aetherion.core.api.ActionBarLane.show(player, "§cWrong tool §8· §7pickaxe: stone/ore · axe: wood · hoe: crops");
+        de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.exile.Say.t(player,
+                "§cWrong tool §8· §7pickaxe: stone/ore · axe: wood · hoe: crops",
+                "§cFalsches Werkzeug §8· §7Spitzhacke: Stein/Erz · Axt: Holz · Hacke: Feldfrüchte"));
     }
 }

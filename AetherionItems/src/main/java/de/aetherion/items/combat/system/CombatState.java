@@ -74,6 +74,8 @@ final class CombatState {
     boolean ringReady;
     /** Shown until this tick even out of a fight (a lesson asked for it). */
     long ringShowUntil;
+    /** The "weapon in your hand" line (CombatSystem#unarmed) was said; quiet until this tick. */
+    long unarmedSaidUntil;
     /** "Too early" is said in words until this tick. */
     long ringWordsUntil;
     /** Outgoing hit scaled at HIGH, waiting for MONITOR to confirm it landed. */

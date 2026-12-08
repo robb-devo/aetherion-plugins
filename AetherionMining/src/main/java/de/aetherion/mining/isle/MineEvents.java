@@ -252,7 +252,7 @@ public final class MineEvents implements Listener {
                 org.bukkit.entity.Entity troll = MineSkills.spawnTrollEntity(player, at.clone().add(0.5, 0.0, 0.5));
                 if (troll != null) {
                     mine.add(troll.getUniqueId());
-                    MineText.bar(player, "§a⚠ An Ore Troll crawls out of the seam!");
+                    MineText.bar(player, MineLesson.t(player, "§a⚠ An Ore Troll crawls out of the seam!", "§a⚠ Ein Erztroll kriecht aus der Ader!"));
                 }
             }
             case TREMOR -> {
@@ -591,7 +591,7 @@ public final class MineEvents implements Listener {
         rubbleByPart.put(hitbox.getUniqueId(), rubble);
         de.aetherion.core.api.Vfx.puff(spot.clone().add(0, 0.4, 0), Particle.BLOCK, 20, Math.max(0.3, 0.3), Material.DEEPSLATE.createBlockData());
         world.playSound(spot, Sound.BLOCK_POINTED_DRIPSTONE_FALL, SoundCategory.BLOCKS, 1.0f, 0.7f);
-        MineText.bar(miner, "§f⛏ Loose seam! §7" + ore.colored() + " §7rubble shook out nearby — strike it.");
+        MineText.bar(miner, MineLesson.t(miner, "§f⛏ Loose seam! §7" + ore.colored() + " §7rubble shook out nearby — strike it.", "§f⛏ Lose Ader! §7" + ore.colored() + "§7-Geröll ist in der Nähe herausgebrochen — schlag drauf."));
     }
 
     /** A free, floored air block 2–6 blocks from {@code near} at roughly the same height. */
@@ -708,7 +708,7 @@ public final class MineEvents implements Listener {
         }
         ItemStack hand = player.getInventory().getItemInMainHand();
         if (hand == null || !hand.getType().name().endsWith("_PICKAXE")) {
-            MineText.bar(player, "§cRubble wants a pickaxe.");
+            MineText.bar(player, MineLesson.t(player, "§cRubble wants a pickaxe.", "§cGeröll will eine Spitzhacke."));
             return;
         }
         int hits = rubbleHits.merge(rubble.hitbox(), 1, Integer::sum);
@@ -758,8 +758,8 @@ public final class MineEvents implements Listener {
             int xp = entry.getValue() * 6 + (goalMet ? 120 : 0);
             MineSkills.coins(player, coins);
             MineSkills.bonus(player, xp);
-            player.sendMessage("§fTremor pay §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP"
-                    + (goalMet ? " §8(crew bonus)" : ""));
+            MineText.bar(player, MineLesson.t(player, "§fTremor pay §8· §6+" + MineText.coins(coins) + " coins", "§fBebenlohn §8· §6+" + MineText.coins(coins) + " Münzen")
+                    + " §8· §a+" + xp + " Mining EXP" + (goalMet ? MineLesson.t(player, " §8(crew bonus)", " §8(Crew-Bonus)") : ""));
         }
     }
 
@@ -787,6 +787,6 @@ public final class MineEvents implements Listener {
         tally.merge(killer.getUniqueId(), 1, Integer::sum);
         MineSkills.coins(killer, TROLL_BOUNTY_COINS);
         MineSkills.bonus(killer, TROLL_BOUNTY_XP);
-        MineText.bar(killer, "§aTroll bounty §8· §6+" + TROLL_BOUNTY_COINS + " coins §8· §a+" + TROLL_BOUNTY_XP + " Mining EXP");
+        MineText.bar(killer, MineLesson.t(killer, "§aTroll bounty §8· §6+" + TROLL_BOUNTY_COINS + " coins", "§aTroll-Kopfgeld §8· §6+" + TROLL_BOUNTY_COINS + " Münzen") + " §8· §a+" + TROLL_BOUNTY_XP + " Mining EXP");
     }
 }

@@ -597,7 +597,7 @@ public class AetherionItems extends JavaPlugin {
             getCommand("bazaar").setExecutor((sender, command, label, args) -> {
                 if (sender instanceof Player player && market != null) {
                     if (progress != null && !progress.bazaar(player)) {
-                        player.sendMessage(progress.hint(de.aetherion.items.progress.ProgressionService.Flag.TRADER));
+                        player.sendMessage(progress.hint(player, de.aetherion.items.progress.ProgressionService.Flag.TRADER));
                         return true;
                     }
                     market.openBazaar(player);
@@ -609,7 +609,7 @@ public class AetherionItems extends JavaPlugin {
             getCommand("ah").setExecutor((sender, command, label, args) -> {
                 if (sender instanceof Player player && market != null) {
                     if (progress != null && !progress.auction(player)) {
-                        player.sendMessage(progress.hint(de.aetherion.items.progress.ProgressionService.Flag.TRADER));
+                        player.sendMessage(progress.hint(player, de.aetherion.items.progress.ProgressionService.Flag.TRADER));
                         return true;
                     }
                     market.openAuction(player);

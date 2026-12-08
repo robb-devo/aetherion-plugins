@@ -78,12 +78,12 @@ public final class MineCompass {
 
     public void guide(Player player, String label, Location target) {
         if (target == null || target.getWorld() == null) {
-            MineText.bar(player, "§cThat spot isn't set up yet.");
+            MineText.bar(player, MineLesson.t(player, "§cThat spot isn't set up yet.", "§cDieser Ort ist noch nicht eingerichtet."));
             return;
         }
         guides.put(player.getUniqueId(), new Guide(label, target.clone(), System.currentTimeMillis() + GUIDE_MS));
         player.playSound(player.getLocation(), Sound.ITEM_LODESTONE_COMPASS_LOCK, SoundCategory.PLAYERS, 0.8f, 1.2f);
-        MineText.bar(player, "§e⚑ Compass set §8· §f" + label);
+        MineText.bar(player, MineLesson.t(player, "§e⚑ Compass set §8· §f", "§e⚑ Kompass gesetzt §8· §f") + label);
     }
 
     public void guide(Player player, MineRole role) {
@@ -99,7 +99,7 @@ public final class MineCompass {
 
     public void stop(Player player) {
         guides.remove(player.getUniqueId());
-        MineText.bar(player, "§7Compass cleared.");
+        MineText.bar(player, MineLesson.t(player, "§7Compass cleared.", "§7Kompass gelöscht."));
     }
 
     public boolean guiding(Player player) {
@@ -131,7 +131,7 @@ public final class MineCompass {
         // no "Tour · Next" chat line any more (2026-12-04 check): the strand hint top right already guides, and
         // /mineisle tour still points the compass at whoever is left
         if (next == null && profile.met.size() >= TOUR.size()) {
-            MineText.bar(player, "§6⚒ You've met the whole Eldervale crew. §7Now go make them rich.");
+            MineText.bar(player, MineLesson.t(player, "§6⚒ You've met the whole Eldervale crew. §7Now go make them rich.", "§6⚒ Du kennst jetzt die ganze Eldervale-Crew. §7Jetzt mach sie reich."));
             MineSkills.bonus(player, 150);
         }
     }
@@ -145,7 +145,7 @@ public final class MineCompass {
                 return;
             }
         }
-        MineText.bar(player, "§7You've met everyone. §8Try /mineisle to plan a dig.");
+        MineText.bar(player, MineLesson.t(player, "§7You've met everyone. §8Try /mineisle to plan a dig.", "§7Du kennst alle. §8Mit /mineisle planst du eine Grabung."));
     }
 
     // ------------------------------------------------------------------ ticking
@@ -195,7 +195,7 @@ public final class MineCompass {
         double distance = player.getLocation().distance(guide.target());
         if (distance <= ARRIVE_DISTANCE) {
             guides.remove(player.getUniqueId());
-            MineText.bar(player, "§aYou've reached §f" + guide.label() + "§a.");
+            MineText.bar(player, MineLesson.t(player, "§aYou've reached §f", "§aDu bist da: §f") + guide.label() + "§a.");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.7f, 1.5f);
             return;
         }

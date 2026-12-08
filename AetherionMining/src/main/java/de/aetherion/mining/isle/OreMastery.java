@@ -144,11 +144,14 @@ public final class OreMastery {
                 MineText.legacy("§e" + perk + " §8· §6+" + MineText.coins(coins) + " coins"),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))
         ));
-        player.sendMessage("§6✦ " + ore.colored() + " Mastery " + MineText.roman(tier) + " §8· §7" + perk
-                + " §8(permanent, that ore only) §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP");
+        // the banner above says the tier; the details go over the hotbar, not into the chat (2026-12-06)
+        MineText.bar(player, "§6✦ " + ore.colored() + " Mastery " + MineText.roman(tier) + " §8· §7" + perk
+                + MineLesson.t(player, " §8(permanent, that ore only)", " §8(dauerhaft, nur dieses Erz)") + " §8· §a+" + xp + " Mining EXP");
         if (tier < MAX_TIER) {
-            player.sendMessage("§8Next tier at " + MineText.coins(threshold(ore, tier + 1)) + " "
-                    + ore.display().toLowerCase() + ". Eldervale and The Veins count double.");
+            player.sendMessage(MineLesson.t(player, "§8Next tier at " + MineText.coins(threshold(ore, tier + 1)) + " "
+                    + ore.display().toLowerCase() + ". Eldervale and The Veins count double.",
+                    "§8Nächste Stufe bei " + MineText.coins(threshold(ore, tier + 1)) + " " + ore.display()
+                    + ". Eldervale und The Veins zählen doppelt."));
         }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.1f);
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.3f, 1.5f);

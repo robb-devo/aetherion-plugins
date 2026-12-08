@@ -73,12 +73,13 @@ public final class GuideCommand implements CommandExecutor, TabCompleter {
         GuideAdvice.Result result = GuideAdvice.next(player);
         SkillService skills = plugin.getSkills();
         int level = skills == null ? 1 : skills.accountLevel(player);
-        player.sendMessage(PREFIX + "You are " + AetherionLevel.tag(level)
+        player.sendMessage(PREFIX + de.aetherion.core.exile.Say.t(player, "You are ", "Du bist ") + AetherionLevel.tag(level)
                 + " §7" + AetherionLevel.coloredTitle(level));
         if (result.tutorial) {
-            player.sendMessage(PREFIX + "§aOrientation §7— one step at a time:");
+            player.sendMessage(PREFIX + de.aetherion.core.exile.Say.t(player, "§aOrientation §7— one step at a time:",
+                    "§aOrientierung §7— ein Schritt nach dem anderen:"));
         } else {
-            player.sendMessage(PREFIX + "Suggested next steps:");
+            player.sendMessage(PREFIX + de.aetherion.core.exile.Say.t(player, "Suggested next steps:", "Nächste Schritte:"));
         }
         int shown = 0;
         for (String tip : result.tips) {
@@ -88,13 +89,14 @@ public final class GuideCommand implements CommandExecutor, TabCompleter {
             player.sendMessage("  §6› §7" + tip);
             shown++;
         }
-        player.sendMessage(PREFIX + "Craft: §e/guide craft <item> §8· §7Discord: §fguide §7in #guide");
+        player.sendMessage(PREFIX + de.aetherion.core.exile.Say.t(player, "Craft: §e/guide craft <item> §8· §7Discord: §fguide §7in #guide",
+                "Rezept: §e/guide craft <item> §8· §7Discord: §fguide §7in #guide"));
     }
 
     private void sendCraft(Player player, String query) {
         ProgressionService progress = plugin.progress();
         if (progress != null && !progress.recipeBook(player)) {
-            player.sendMessage(progress.hint(ProgressionService.Flag.WORKBENCH));
+            player.sendMessage(progress.hint(player, ProgressionService.Flag.WORKBENCH));
             player.sendMessage(PREFIX + "Preview anyway:");
         }
         for (String line : GuideAdvice.craftLines(query, 3)) {

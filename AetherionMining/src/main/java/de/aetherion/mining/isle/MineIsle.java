@@ -346,7 +346,7 @@ public final class MineIsle implements Listener, StatProvider {
         int need = Math.max(20, plugin.getConfig().getInt("mine-isle.shift-blocks", 250));
         if (profile.dayBlocks < need) {
             if (profile.dayBlocks == need / 2) {
-                MineText.bar(player, "§7Shift §f" + profile.dayBlocks + "§7/§f" + need + " §8· §7log a shift today to keep your streak");
+                MineText.bar(player, MineLesson.t(player, "§7Shift §f", "§7Schicht §f") + profile.dayBlocks + "§7/§f" + need + MineLesson.t(player, " §8· §7log a shift today to keep your streak", " §8· §7schaff heute eine Schicht, dann hält deine Serie"));
             }
             return;
         }
@@ -360,8 +360,10 @@ public final class MineIsle implements Listener, StatProvider {
         int xp = 60 + 20 * days;
         MineSkills.coins(player, coins);
         MineSkills.bonus(player, xp);
-        player.sendMessage("§6⚒ Shift logged! §7Streak §f" + profile.streak + " day" + (profile.streak == 1 ? "" : "s")
-                + " §8· §e+" + days + " ore Fortune on the isle §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP");
+        MineText.bar(player, MineLesson.t(player, "§6⚒ Shift logged! §7Streak §f" + profile.streak + " day" + (profile.streak == 1 ? "" : "s")
+                + " §8· §e+" + days + " ore Fortune on the isle §8· §6+" + MineText.coins(coins) + " coins",
+                "§6⚒ Schicht geschafft! §7Serie §f" + profile.streak + (profile.streak == 1 ? " Tag" : " Tage")
+                + " §8· §e+" + days + " Erz-Glück auf der Insel §8· §6+" + MineText.coins(coins) + " Münzen") + " §8· §a+" + xp + " Mining EXP");
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.7f, 1.2f);
         player.spawnParticle(Particle.WAX_ON, player.getLocation().add(0, 1.6, 0), 12, 0.4, 0.3, 0.4, 0.0);
     }

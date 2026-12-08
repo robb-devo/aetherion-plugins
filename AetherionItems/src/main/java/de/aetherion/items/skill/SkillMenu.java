@@ -200,7 +200,9 @@ public final class SkillMenu implements Listener {
             return;
         }
         if (slot == OVERVIEW_SLOT || slot == SEALS_SLOT) {
-            if (slot == SEALS_SLOT && event.isShiftClick()) {
+            // a seal that is ready is claimed with one plain click (2026-12-06: the Shift gesture stood only in the
+            // tooltip); with nothing to claim the tile opens the overview as before
+            if (slot == SEALS_SLOT && sealsReady(player) > 0) {
                 claimAllSeals(player);
                 render(top, player, holder.category);
                 return;
@@ -642,7 +644,7 @@ public final class SkillMenu implements Listener {
         lore.add("");
         if (ready > 0) {
             lore.add("§e§l✦ " + ready + " seal" + (ready == 1 ? "" : "s") + " ready");
-            lore.add("§eShift-click §7to claim all · §eClick §7for the overview");
+            lore.add(t(player, "§eClick §7to claim " + (ready == 1 ? "it" : "all"), "§eKlick §7zum Abholen"));
         } else {
             lore.add("§eClick §7for the overview");
         }
@@ -666,6 +668,12 @@ public final class SkillMenu implements Listener {
                     + String.format(Locale.US, "%,d", snap.topXp()));
         }
         return named(Material.CLOCK, "§eThis Session", lore);
+    }
+
+    /** Seals ready across every leveled skill (what the seals tile counts). */
+    private int sealsReady(Player player) {
+        de.aetherion.items.codex.CodexService codex = codex();
+        return codex == null ? 0 : SkillSeals.ready(skills, codex, player).size();
     }
 
     private void claimAllSeals(Player player) {
@@ -886,8 +894,8 @@ public final class SkillMenu implements Listener {
         if (codex != null && skill.category().leveled()) {
             lore.add(SkillSeals.pips(skills, codex, player, skill.category()));
             if (SkillSeals.ready(skills, codex, player, skill.category()) > 0) {
-                lore.add(t(player, "§e§l✦ Rarity seal ready §8— §eShift-click §7to claim",
-                        "§e§l✦ Siegel bereit §8— §eShift-Klick §7zum Abholen"));
+                lore.add(t(player, "§e§l✦ Rarity seal ready §8— §eShift §7+ §eClick §7here, or click the seals tile",
+                        "§e§l✦ Siegel bereit §8— §eShift §7+ §eKlick §7hier, oder klick die Siegel-Kachel"));
             }
         }
         if (skill.category() == AetherSkill.Category.DUNGEON) {

@@ -82,7 +82,11 @@ final class Mobility {
         long tick = Bukkit.getCurrentTick();
         CombatState peek = system.peek(player);
         boolean sprinting = player.isSprinting() || (peek != null && tick - peek.lastSprintTick <= cfg.sprintGrace);
-        if (!sprinting || !system.eligible(player)) {
+        if (!sprinting) {
+            return;
+        }
+        if (!system.eligible(player)) {
+            system.unarmed(player);
             return;
         }
         CombatState state = system.state(player);
@@ -126,6 +130,7 @@ final class Mobility {
             return;
         }
         if (!system.eligible(player)) {
+            system.unarmed(player);
             return;
         }
         CombatState state = system.state(player);

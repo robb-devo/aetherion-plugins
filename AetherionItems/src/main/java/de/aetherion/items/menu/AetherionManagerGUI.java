@@ -118,7 +118,7 @@ public class AetherionManagerGUI {
         } else {
             put(inventory, SKILLS_SLOT, false,
                     Material.NETHERITE_SCRAP, "§dSkills",
-                    progress == null ? "§7Miss Ledger unlocks this." : progress.hint(ProgressionService.Flag.SKILLS),
+                    progress == null ? "§7Miss Ledger unlocks this." : progress.hint(player, ProgressionService.Flag.SKILLS),
                     "§7Seven slots. One to start.");
         }
         boolean petsUnlocked = manager.hasPetMenu() && (progress == null || progress.pets(player));
@@ -136,7 +136,7 @@ public class AetherionManagerGUI {
         } else {
             put(inventory, PETS_SLOT, false,
                     Material.LEAD, "§dPet Collection",
-                    progress == null ? "§7Lark unlocks this with Catch Spheres." : progress.hint(ProgressionService.Flag.PETS),
+                    progress == null ? "§7Lark unlocks this with Catch Spheres." : progress.hint(player, ProgressionService.Flag.PETS),
                     "§7Open your caught pets.");
         }
         // The old header star lives on the stat sheet tile now: who you are, how far, what opens next.
@@ -179,12 +179,12 @@ public class AetherionManagerGUI {
         captionState.put(SHOP_SLOT, de.aetherion.core.api.BookPage.State.OPEN);
         put(inventory, BAZAAR_SLOT, progress != null && progress.bazaar(player),
                 Material.CHEST, "§6Bazaar",
-                progress == null ? "§7The trader has a face. Use it once." : progress.hint(ProgressionService.Flag.TRADER),
+                progress == null ? "§7The trader has a face. Use it once." : progress.hint(player, ProgressionService.Flag.TRADER),
                 "§7Player listings for resources.",
                 "§7The trader also buys these.");
         put(inventory, AUCTION_SLOT, progress != null && progress.auction(player),
                 Material.GOLD_BLOCK, "§eAuction House",
-                progress == null ? "§7The trader has a face. Use it once." : progress.hint(ProgressionService.Flag.TRADER),
+                progress == null ? "§7The trader has a face. Use it once." : progress.hint(player, ProgressionService.Flag.TRADER),
                 "§7Gear and tools only.",
                 "§7Buyout listings, no instant trader.");
         boolean hubPlugin = Bukkit.getPluginManager().isPluginEnabled("AetherionHub");
@@ -197,7 +197,7 @@ public class AetherionManagerGUI {
             put(inventory, SPAWN_SLOT, spawnUnlocked,
                     Material.COMPASS, "§6Spawns",
                     !hubPlugin ? "§7Requires AetherionHub."
-                            : (progress == null ? "§7Your first spawn unlocker. Then the map has opinions." : progress.hint(ProgressionService.Flag.SPAWN_UNLOCKER)),
+                            : (progress == null ? "§7Your first spawn unlocker. Then the map has opinions." : progress.hint(player, ProgressionService.Flag.SPAWN_UNLOCKER)),
                     "§7World camps. Boss quests unlock them.",
                     "§7Locked spots stay visible.");
         }
@@ -215,7 +215,7 @@ public class AetherionManagerGUI {
         boolean craftUnlocked = progress != null && progress.craftingTable(player);
         put(inventory, CRAFT_SLOT, craftUnlocked,
                 Material.CRAFTING_TABLE, "§eCrafting Table",
-                progress == null ? "§7Craftsman unlocks this." : progress.hint(ProgressionService.Flag.WORKBENCH),
+                progress == null ? "§7Craftsman unlocks this." : progress.hint(player, ProgressionService.Flag.WORKBENCH),
                 "§7Open a portable workbench.");
         put(inventory, RECIPE_SLOT, progress != null && progress.recipeBook(player),
                 Material.KNOWLEDGE_BOOK, "§6Recipe Book",
@@ -739,22 +739,22 @@ public class AetherionManagerGUI {
         if (progress == null || player == null) {
             return gates;
         }
-        String workbench = progress.hint(ProgressionService.Flag.WORKBENCH);
+        String workbench = progress.hint(player, ProgressionService.Flag.WORKBENCH);
         gates.add(new Gate(CRAFT_SLOT, progress.craftingTable(player), "workbench", "Crafting + Recipes", workbench));
         gates.add(new Gate(RECIPE_SLOT, progress.recipeBook(player), "workbench", "Crafting + Recipes", workbench));
         gates.add(new Gate(ANVIL_SLOT, progress.anvil(player), "anvil", "Anvil",
-                progress.hint(ProgressionService.Flag.ANVIL)));
+                progress.hint(player, ProgressionService.Flag.ANVIL)));
         gates.add(new Gate(SKILLS_SLOT, progress.skills(player), "skills", "Skills",
-                progress.hint(ProgressionService.Flag.SKILLS)));
+                progress.hint(player, ProgressionService.Flag.SKILLS)));
         if (manager.hasPetMenu()) {
             gates.add(new Gate(PETS_SLOT, progress.pets(player), "pets", "Pets",
-                    progress.hint(ProgressionService.Flag.PETS)));
+                    progress.hint(player, ProgressionService.Flag.PETS)));
         }
         if (Bukkit.getPluginManager().isPluginEnabled("AetherionHub")) {
             gates.add(new Gate(SPAWN_SLOT, progress.spawns(player), "spawns", "Spawns",
-                    progress.hint(ProgressionService.Flag.SPAWN_UNLOCKER)));
+                    progress.hint(player, ProgressionService.Flag.SPAWN_UNLOCKER)));
         }
-        String trader = progress.hint(ProgressionService.Flag.TRADER);
+        String trader = progress.hint(player, ProgressionService.Flag.TRADER);
         gates.add(new Gate(BAZAAR_SLOT, progress.bazaar(player), "trader", "Bazaar + Auction House", trader));
         gates.add(new Gate(AUCTION_SLOT, progress.auction(player), "trader", "Bazaar + Auction House", trader));
         gates.add(new Gate(CODEX_SLOT, codexOpen(player, progress), "codex", "Codex", progress.collectionHint()));

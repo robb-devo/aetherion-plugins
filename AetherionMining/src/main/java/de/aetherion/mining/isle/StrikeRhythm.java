@@ -413,9 +413,15 @@ public final class StrikeRhythm {
         String seam = state.seamOre != null && state.seam > 0 && state.seam * 2 >= length
                 ? " §8· " + state.seamOre.color() + state.seamOre.display() + " " + state.seam + "/" + length
                 : "";
+        // During Old Wick's lesson the strip names its goal from the first strike: the lesson says "until it reads
+        // Steady Pick", and the strip read "Rhythm 7" until the very strike that ended the lesson (2026-12-06, a
+        // tester: "wo ist Steady Pick?").
+        boolean lesson = isle.profiles().of(player).lesson == MineLesson.STRIKE;
         String text = state.tier == Tier.NONE
-                ? "§7⚒ " + (german ? "Rhythmus" : "Rhythm") + " §f" + (int) state.stacks + seam
-                : state.tier.chat + "⚒ " + state.tier.label + " §7+" + (int) state.tier.fortune + " Fortune" + seam;
+                ? "§7⚒ " + (german ? "Rhythmus" : "Rhythm") + " §f" + (int) state.stacks
+                + (lesson ? "§8/§7" + Tier.STEADY.from + " §8→ §aSteady Pick" : "") + seam
+                : state.tier.chat + "⚒ " + state.tier.label + " §7+" + (int) state.tier.fortune
+                + (german ? " Erz-Glück" : " Fortune") + seam;
         try {
             HudFocus.slim(FOCUS);
         } catch (LinkageError older) {

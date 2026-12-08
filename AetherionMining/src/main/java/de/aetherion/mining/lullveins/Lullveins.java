@@ -521,7 +521,11 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
         if (!open()) {
             if (tell) {
-                LullText.say(player, "§dLullveins §7is still being tuned. Not yet.", "§dLullveins §7wird noch gestimmt. Noch nicht.");
+                // a plain answer instead of a riddle (2026-12-06, Ben at the shaft: "wird noch gestimmt. Noch nicht."),
+                // over the hotbar instead of in the chat
+                de.aetherion.core.api.ActionBarLane.show(player, LullText.t(player,
+                        "§dLullveins §7are closed for now §8· §7they open in a later update",
+                        "§dLullveins §7sind vorerst geschlossen §8· §7sie öffnen mit einem späteren Update"), 80);
             }
             return false;
         }

@@ -252,8 +252,9 @@ public final class CrystalFinds implements Listener {
         for (int i = 0; i < extra; i++) {
             carats = Math.max(carats, rollCarats(player, series.bestOre(), grade));
         }
-        MineText.bar(player, "§d✦ " + (crest ? "Your rhythm crests" : "Your series ends")
-                + " §8· §fa crystal forms in the rock!");
+        MineText.bar(player, "§d✦ " + (crest ? MineLesson.t(player, "Your rhythm crests", "Dein Rhythmus gipfelt")
+                : MineLesson.t(player, "Your series ends", "Deine Serie endet"))
+                + MineLesson.t(player, " §8· §fa crystal forms in the rock!", " §8· §fim Fels entsteht ein Kristall!"));
         spawn(player, series.bestOre(), grade, carats, series.at(), false);
     }
 
@@ -440,7 +441,7 @@ public final class CrystalFinds implements Listener {
             geode.announced = true;
             Player finder = Bukkit.getPlayer(geode.finder);
             if (finder != null) {
-                MineText.bar(finder, "§e" + geode.ore.crystalName() + " §7is fair game now — anyone can swing!");
+                MineText.bar(finder, "§e" + geode.ore.crystalName() + MineLesson.t(finder, " §7is fair game now — anyone can swing!", " §7ist jetzt für alle frei — jeder darf zuschlagen!"));
             }
         }
         if (age >= LIFE_TICKS) {
@@ -459,7 +460,7 @@ public final class CrystalFinds implements Listener {
         }
         Player finder = Bukkit.getPlayer(geode.finder);
         if (finder != null) {
-            MineText.bar(finder, "§7The " + geode.ore.crystalName() + " sank back into the rock. §8Swing faster next time.");
+            MineText.bar(finder, MineLesson.t(finder, "§7The " + geode.ore.crystalName() + " sank back into the rock. §8Swing faster next time.", "§7Der " + geode.ore.crystalName() + " ist zurück in den Fels gesunken. §8Nächstes Mal schneller zuschlagen."));
         }
         remove(geode);
         isle.lesson().onLost(geode.finder);
@@ -525,11 +526,11 @@ public final class CrystalFinds implements Listener {
         int age = now - geode.bornTick;
         boolean finder = player.getUniqueId().equals(geode.finder);
         if (!finder && age < FINDER_TICKS) {
-            MineText.bar(player, "§7Finder's dibs — §e" + ((FINDER_TICKS - age) / 20 + 1) + "s§7.");
+            MineText.bar(player, MineLesson.t(player, "§7Finder's dibs — §e", "§7Vorrecht des Finders — §e") + ((FINDER_TICKS - age) / 20 + 1) + "s§7.");
             return;
         }
         if (!holdingPickaxe(player)) {
-            MineText.bar(player, "§cCrystals crack for pickaxes only.");
+            MineText.bar(player, MineLesson.t(player, "§cCrystals crack for pickaxes only.", "§cKristalle knacken nur mit einer Spitzhacke."));
             return;
         }
         geode.cracks++;

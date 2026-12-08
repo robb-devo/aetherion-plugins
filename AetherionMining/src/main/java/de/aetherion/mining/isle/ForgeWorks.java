@@ -378,11 +378,11 @@ public final class ForgeWorks implements Listener {
         Cost cost = cost(mark, level + 1);
         if (!affordable(player, cost)) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.7f);
-            MineText.bar(player, "§cBrann shakes his head §8· §7check the list, something's short.");
+            MineText.bar(player, MineLesson.t(player, "§cBrann shakes his head §8· §7check the list, something's short.", "§cBrann schüttelt den Kopf §8· §7schau auf die Liste, etwas fehlt."));
             return false;
         }
         if (!MineSkills.takeCoins(player, cost.coins())) {
-            MineText.bar(player, "§cCoins didn't clear.");
+            MineText.bar(player, MineLesson.t(player, "§cCoins didn't clear.", "§cDie Münzen reichen nicht."));
             return false;
         }
         PlayerInventory inventory = player.getInventory();
@@ -702,7 +702,7 @@ public final class ForgeWorks implements Listener {
         for (Map.Entry<Material, Integer> entry : tool.cost.entrySet()) {
             if (MineItems.countPlain(inventory, entry.getKey()) < entry.getValue()) {
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.7f);
-                MineText.bar(player, "§cShort on " + pretty(entry.getKey().name()) + ".");
+                MineText.bar(player, MineLesson.t(player, "§cShort on ", "§cEs fehlt: ") + pretty(entry.getKey().name()) + ".");
                 return false;
             }
         }
