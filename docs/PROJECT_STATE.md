@@ -3864,9 +3864,15 @@ Read from the logs: eleven deaths in an hour on the Mining Isle, a fall from the
 - **Cards under the compass** reach down to row 210 (was 140: under a two-line mission nothing else was ever drawn).
 - **Hints on the isle** to a mainland target lead to the landing's pad, not over the rim (`QuestHint.viaPad`).
 
-## Theo's and Ben's playtest: fix round (2026-12-08, cloud session, round `theoben`)
+## Theo's and Ben's playtest: fix round (2026-12-08, cloud session, PR #341, live since 19:52 CET, round `theoben`)
 
 Read from both runs' logs and notes. Items, Mining, Tutorial on the six MMO backends; no Core, no pack change.
+
+**LIVE 2026-12-08 19:43-19:52 CET** (built from 295d2fcd, as reported by the PC run, nothing seen in game): all six OK, no
+rollback, no `!!`, 0 stack lines at de.aetherion (only the known Essentials version ERROR on mmo-r/d/c). Items 0f5d3ad9
+(was 5e854ff6), Mining 103b576b (was 819a9ec6, mmo-t/r/c/m), Tutorial 101cdbc6 (was 4e27a6b4, mmo-t/r). Backups
+`backups/theoben`, rollback `staging/theoben/rollback.sh --all | --server <alias>`. Bundle on the never-merged branch
+`claude/theoben-deploy`; its `prep.sh` does upload check, wipe-flag look and dry run in ONE ssh call.
 
 - **Otto's card stuck on "talk to Otto"**: `MiningAccessImpl.metIsleNpc` got the cast id (`otto`) from the quest side,
   the isle profile stores the `MineRole`. It now maps a cast id to its role.
