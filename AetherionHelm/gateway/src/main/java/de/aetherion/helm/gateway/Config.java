@@ -25,6 +25,8 @@ public final class Config {
     public String timezone = "Europe/Berlin";
     // sealed cockpit lists (see Cockpit.java): public file, only this server's private key in dataDir can open it
     public String cockpitUrl = "https://raw.githubusercontent.com/robb-devo/aetherion-plugins/main/AetherionHelm/cockpit/cockpit.sealed";
+    /** Optional live map (e.g. BlueMap) shown on the "Karte" page; empty = page shows a hint. Set "mapUrl" in helm.json. */
+    public String mapUrl = "";
     public boolean trustCloudflare = true;
     public boolean secureCookies = true;
     /** No login: every visitor acts as the owner account. Set "openAccess": false in helm.json to bring the login back. */
@@ -47,6 +49,8 @@ public final class Config {
         c.webDir = Json.text(n, "webDir", c.webDir);
         c.timezone = Json.text(n, "timezone", c.timezone);
         c.cockpitUrl = Json.text(n, "cockpitUrl", c.cockpitUrl);
+        c.mapUrl = Json.text(n, "mapUrl", "").trim();
+        if (!c.mapUrl.isEmpty() && !c.mapUrl.startsWith("https://")) c.mapUrl = "";
         if (n.has("trustCloudflare")) c.trustCloudflare = n.get("trustCloudflare").asBoolean();
         if (n.has("openAccess")) c.openAccess = n.get("openAccess").asBoolean();
         if (n.has("secureCookies")) c.secureCookies = n.get("secureCookies").asBoolean();

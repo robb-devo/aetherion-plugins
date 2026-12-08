@@ -19,6 +19,7 @@ import { Overview } from "./pages/Overview";
 import { Servers } from "./pages/Servers";
 import { ServerPage } from "./pages/Server";
 import { Host } from "./pages/Host";
+import { Karte } from "./pages/Karte";
 import { Players } from "./pages/Players";
 import { PlayerPage } from "./pages/Player";
 import { Activity } from "./pages/Activity";
@@ -99,6 +100,8 @@ function Page() {
       return r.parts[0] ? <ServerPage id={r.parts[0]} tab={r.parts[1]} /> : <Servers />;
     case "host":
       return <Host />;
+    case "karte":
+      return <Karte />;
     case "players":
       return r.parts[0] ? <PlayerPage uuid={r.parts[0]} tab={r.parts[1]} /> : <Players />;
     case "activity":
