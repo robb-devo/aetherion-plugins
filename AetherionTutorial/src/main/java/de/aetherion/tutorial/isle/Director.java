@@ -469,12 +469,16 @@ public final class Director {
             case OPEN_LEX -> Txt.t(p, "Journal, then §ePets§f: open the §eAetherlex", "Journal, dann §ePets§f: Öffne das §eAetherlex");
             case TALK_HILDE -> Txt.t(p, "Climb to §aHilde §fat the Old Watch", "Steig zu §aHilde §fan der Alten Wacht");
             case TALENT -> Txt.t(p, "Journal, then §eSkills§f: click a talent", "Journal, dann §eSkills§f: Klick ein Talent an");
-            case DRILL_FINISHER -> Txt.t(p, "Hit the dummy: three §efull swings §fin a row", "Triff die Puppe: drei §evolle Schläge §fhintereinander");
-            case DRILL_PARRY -> Txt.t(p, "Parry the §eyellow §fjab: press §e{swap} §7", "Pariere den §egelben §fStoß: drück §e{swap} §7")
+            case DRILL_FINISHER -> !armed(p) ? swordInHand(p)
+                    : Txt.t(p, "Hit the dummy: three §efull swings §fin a row", "Triff die Puppe: drei §evolle Schläge §fhintereinander");
+            case DRILL_PARRY -> !armed(p) ? swordInHand(p)
+                    : Txt.t(p, "Parry the §eyellow §fjab: press §e{swap} §7", "Pariere den §egelben §fStoß: drück §e{swap} §7")
                     + Math.min(s.a, PARRY_GOAL) + "§8/§7" + PARRY_GOAL;
-            case DRILL_ROLL -> Txt.t(p, "Roll through the §cred §fslam: §e{sneak} + {jump} §7", "Rolle durch den §croten §fHieb: §e{sneak} + {jump} §7")
+            case DRILL_ROLL -> !armed(p) ? swordInHand(p)
+                    : Txt.t(p, "Roll through the §cred §fslam: §e{sneak} + {jump} §7", "Rolle durch den §croten §fHieb: §e{sneak} + {jump} §7")
                     + Math.min(s.a, ROLL_GOAL) + "§8/§7" + ROLL_GOAL;
-            case DRILL_DASH -> Txt.t(p, "Dash: sprint §7({sprint})§f, then tap §e{sneak}", "Dash: sprinte §7({sprint})§f, dann tipp §e{sneak}");
+            case DRILL_DASH -> !armed(p) ? swordInHand(p)
+                    : Txt.t(p, "Dash: sprint §7({sprint})§f, then tap §e{sneak}", "Dash: sprinte §7({sprint})§f, dann tipp §e{sneak}");
             case FIGHT_RESTLESS -> Txt.t(p, "Old graveyard: put the restless dead to rest §7", "Alter Friedhof: Bring die Ruhelosen zur Ruhe §7")
                     + Math.min(s.a, Graveyard.GOAL) + "§8/§7" + Graveyard.GOAL;
             case GO_FLAT -> Txt.t(p, "Go down to the Flat", "Geh hinunter aufs Watt");
@@ -807,14 +811,14 @@ public final class Director {
                     "Der zerbrochene Turm gleich über Wrens Pferch. Zurück hinunter auf den Weg, dann den Hügel hinauf.");
             case TALENT -> Txt.t(p, "Journal (right-click the book), then Skills. Three talents glow there: click one, it goes into your free slot.",
                     "Journal (Rechtsklick aufs Buch), dann Skills. Dort leuchten drei Talente: Klick eins an, es wandert in deinen freien Platz.");
-            case DRILL_FINISHER -> Txt.t(p, "Don't hammer the button. Hit, wait until the ring around your crosshair has closed, hit again. Three times.",
-                    "Nicht auf die Taste hämmern. Schlag, warte, bis sich der Ring um dein Fadenkreuz geschlossen hat, schlag wieder. Dreimal.");
-            case DRILL_PARRY -> Txt.t(p, "Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap}.",
-                    "Stell dich nah an die Puppe. Gelb heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap}.");
-            case DRILL_ROLL -> Txt.t(p, "Stand close to the dummy. Red means get ready. When the mark turns green and says NOW, hold {sneak} and press {jump}.",
-                    "Stell dich nah an die Puppe. Rot heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, {sneak} halten und {jump} drücken.");
-            case DRILL_DASH -> Txt.t(p, "Run with {sprint} held, then tap {sneak} once. Your stamina (the gold bar top left) must not be empty.",
-                    "Lauf mit gehaltenem {sprint}, dann tipp einmal {sneak}. Deine Ausdauer (die goldene Leiste oben links) darf nicht leer sein.");
+            case DRILL_FINISHER -> Txt.t(p, "Sword in your hand, not the pickaxe. Don't hammer the button: hit, wait until the ring around your crosshair has closed, hit again. Three times.",
+                    "Schwert in die Hand, nicht die Spitzhacke. Nicht auf die Taste hämmern: Schlag, warte, bis sich der Ring um dein Fadenkreuz geschlossen hat, schlag wieder. Dreimal.");
+            case DRILL_PARRY -> Txt.t(p, "Sword in your hand: parry, roll and dash only work with a weapon. Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap}.",
+                    "Schwert in die Hand: Parade, Rolle und Dash gehen nur mit einer Waffe. Stell dich nah an die Puppe. Gelb heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap}.");
+            case DRILL_ROLL -> Txt.t(p, "Sword in your hand, close to the dummy. Red means get ready, don't roll yet. When the mark turns green and says NOW, hold {sneak} and press {jump}.",
+                    "Schwert in die Hand, nah an die Puppe. Rot heißt: mach dich bereit, noch nicht rollen. Wird das Zeichen grün und sagt JETZT, {sneak} halten und {jump} drücken.");
+            case DRILL_DASH -> Txt.t(p, "Sword in your hand. Run with {sprint} held, then tap {sneak} once. Your stamina (the gold bar top left) must not be empty.",
+                    "Schwert in die Hand. Lauf mit gehaltenem {sprint}, dann tipp einmal {sneak}. Deine Ausdauer (die goldene Leiste oben links) darf nicht leer sein.");
             case FIGHT_RESTLESS -> Txt.t(p, "Out my yard gate, then right, down the lane to the lighthouse. The walled graveyard with the wooden gate lies right beside it.",
                     "Durchs Hoftor raus, dann rechts den Weg zum Leuchtturm hinab. Der ummauerte Friedhof mit dem Holztor liegt direkt daneben.");
             case GO_FLAT -> Txt.t(p, "Down the path behind the tower, to the sand by the sea.",
@@ -2925,6 +2929,20 @@ public final class Director {
     }
 
     // ------------------------------------------------------------------ the golem
+
+    /** A weapon in the main hand (the kit's dash, roll and parry ask for one); true when Items is too old to say. */
+    private static boolean armed(Player p) {
+        try {
+            return de.aetherion.items.combat.system.CombatSystem.holdsWeapon(p);
+        } catch (LinkageError | RuntimeException older) {
+            return true;
+        }
+    }
+
+    /** The objective while the drill waits for a weapon in the hand (2026-12-06: Ben at the roll, Theo at the dash). */
+    private static String swordInHand(Player p) {
+        return Txt.t(p, "Take your §esword §fin your hand §7(not the pickaxe)", "Nimm dein §eSchwert §fin die Hand §7(nicht die Spitzhacke)");
+    }
 
     private boolean sparDummy(Player p, Location ring) {
         if (ring == null) {

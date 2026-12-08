@@ -72,7 +72,8 @@ public class RecipeBookListener implements Listener {
             }
             var progress = plugin.progress();
             if (progress != null && !progress.recipeBook(player)) {
-                player.sendMessage(progress.hint(de.aetherion.items.progress.ProgressionService.Flag.WORKBENCH));
+                de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                        .legacySection().deserialize(progress.hint(player, de.aetherion.items.progress.ProgressionService.Flag.WORKBENCH)), 80);
                 return;
             }
             player.closeInventory();
@@ -137,7 +138,7 @@ public class RecipeBookListener implements Listener {
             RecipeCategory category = categories[i];
 
             if (!recipeBookGUI.isCategoryUnlocked(player, category)) {
-                player.sendMessage("§cThis category is still locked.");
+                lane(player, "§cThis shelf is still locked.", "§cDieses Regal ist noch gesperrt.");
                 return;
             }
 
@@ -189,7 +190,7 @@ public class RecipeBookListener implements Listener {
                 return;
             }
             if (!armorRecipe.isUnlocked(player)) {
-                player.sendMessage("§cThis recipe is still locked.");
+                lane(player, "§cThis recipe is still locked: its skill or quest opens it.", "§cDieses Rezept ist noch gesperrt: Sein Skill oder seine Quest schaltet es frei.");
                 return;
             }
             recipeBookGUI.openRecipe(player, armorRecipe, holder.getPage());
@@ -217,7 +218,7 @@ public class RecipeBookListener implements Listener {
         }
 
         if (!recipe.isUnlocked(player)) {
-            player.sendMessage("§cThis recipe is still locked.");
+            lane(player, "§cThis recipe is still locked: its skill or quest opens it.", "§cDieses Rezept ist noch gesperrt: Sein Skill oder seine Quest schaltet es frei.");
             return;
         }
 
@@ -298,7 +299,7 @@ public class RecipeBookListener implements Listener {
         }
 
         if (!ingredientRecipe.isUnlocked(player)) {
-            player.sendMessage("§cThis recipe is still locked.");
+            lane(player, "§cThis recipe is still locked: its skill or quest opens it.", "§cDieses Rezept ist noch gesperrt: Sein Skill oder seine Quest schaltet es frei.");
             return;
         }
 
@@ -319,12 +320,14 @@ public class RecipeBookListener implements Listener {
             return;
         }
         if (!recipe.isUnlocked(player)) {
-            player.sendMessage("§cThis recipe is still locked.");
+            lane(player, "§cThis recipe is still locked: its skill or quest opens it.", "§cDieses Rezept ist noch gesperrt: Sein Skill oder seine Quest schaltet es frei.");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.7f);
             return;
         }
         if (!RecipeBookCrafter.canCraft(player, recipe, itemManager)) {
-            player.sendMessage("§cMissing ingredients for Insta Craft.");
+            List<String> missing = RecipeBookCrafter.missingIngredients(player, recipe, itemManager);
+            String list = String.join("§7, §f", missing.subList(0, Math.min(3, missing.size())));
+            lane(player, "§cMissing: §f" + list, "§cEs fehlt noch: §f" + list);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.7f);
             recipeBookGUI.openRecipe(player, recipe, holder.getPage(), holder.isFromReady());
             return;
@@ -332,7 +335,7 @@ public class RecipeBookListener implements Listener {
 
         ItemStack first = craftOnce(player, recipe);
         if (first == null) {
-            player.sendMessage("§cCould not craft that recipe.");
+            lane(player, "§cCould not craft that recipe.", "§cDas Rezept ließ sich nicht bauen.");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.7f);
             recipeBookGUI.openRecipe(player, recipe, holder.getPage(), holder.isFromReady());
             return;
@@ -444,5 +447,11 @@ public class RecipeBookListener implements Listener {
         }
 
         return null;
+    }
+
+    /** A short line over the hotbar in the player's language (these came as English chat lines until 2026-12-08). */
+    private static void lane(Player player, String enText, String deText) {
+        de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                .legacySection().deserialize(de.aetherion.core.exile.Say.t(player, enText, deText)), 70);
     }
 }

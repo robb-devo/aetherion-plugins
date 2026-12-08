@@ -163,6 +163,10 @@ public final class ProgressionService {
      * language. Shown on the tile itself and in the action bar, never in chat.
      */
     public String hint(Player player, Flag flag) {
+        String isle = morningbell(player, flag);
+        if (isle != null) {
+            return de.aetherion.core.api.JournalText.t(isle);
+        }
         return de.aetherion.core.api.JournalText.t(switch (flag) {
             case TRADER -> de.aetherion.core.exile.Say.t(player,
                     "§7Visit the Merchant at Anker Harbour once.",
@@ -183,6 +187,35 @@ public final class ProgressionService {
                     "§7Lark at the Farm hands you Catch Spheres and opens Pets.",
                     "§7Lark auf der Farm gibt dir Fangkugeln und öffnet Pets.");
         });
+    }
+
+    /**
+     * On Morningbell (the server that runs AetherionTutorial) a locked tile names who on the island opens it, not a
+     * place on the mainland nobody has seen yet (2026-12-06: Ben clicked the Recipe Book in his first minute and
+     * was sent to "the Craftsman at Anker Harbour"). Null elsewhere, or for flags the island does not open.
+     */
+    private String morningbell(Player player, Flag flag) {
+        if (!plugin.getServer().getPluginManager().isPluginEnabled("AetherionTutorial")) {
+            return null;
+        }
+        return switch (flag) {
+            case WORKBENCH -> de.aetherion.core.exile.Say.t(player,
+                    "§7Burr opens the workbench and the Recipe Book: bring him wood from the trees.",
+                    "§7Burr öffnet Werkbank und Rezeptbuch: Bring ihm Holz von den Bäumen.");
+            case ANVIL -> de.aetherion.core.exile.Say.t(player,
+                    "§7Ansel opens the Anvil at his forge, a few lessons from now.",
+                    "§7Ansel öffnet den Amboss an seiner Schmiede, ein paar Lektionen später.");
+            case PETS -> de.aetherion.core.exile.Say.t(player,
+                    "§7Wren opens Pets at her sheep fold above the village.",
+                    "§7Wren öffnet Pets an ihrem Schafpferch über dem Dorf.");
+            case SKILLS -> de.aetherion.core.exile.Say.t(player,
+                    "§7Hilde opens your skills page at the Old Watch.",
+                    "§7Hilde öffnet deine Skill-Seite an der Alten Wacht.");
+            case TRADER -> de.aetherion.core.exile.Say.t(player,
+                    "§7The market opens on the mainland: the Merchant at Anker Harbour.",
+                    "§7Der Markt öffnet auf dem Festland: der Merchant in Anker Harbour.");
+            default -> null;
+        };
     }
 
     public String collectionHint() {

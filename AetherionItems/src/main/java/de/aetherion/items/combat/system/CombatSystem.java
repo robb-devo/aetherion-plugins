@@ -473,6 +473,48 @@ public final class CombatSystem {
 
     /** Whether the kit may act for this player right now (mode, world, mount, flight, weapon in hand). */
     boolean eligible(Player player) {
+        return eligibleBody(player) && armed(player);
+    }
+
+    /** True with a weapon in the main hand, or when the kit does not ask for one ({@code require-weapon}). */
+    boolean armed(Player player) {
+        return !config.requireWeapon || isWeapon(player.getInventory().getItemInMainHand());
+    }
+
+    /**
+     * The kit would act but the main hand holds no weapon (a pickaxe, the Journal, nothing). Dash, roll and parry
+     * need a weapon on purpose (no rolling off a ledge while mining), but nothing said so: on 2026-12-06 Ben spent
+     * five minutes at Hilde's roll and Theo asked why a dash only works "with a weapon in the hand". Said on the
+     * line over the hotbar, only where a dodge makes sense (a fight, a foe close by, a lesson that asked for the
+     * ring), at most every eight seconds.
+     */
+    void unarmed(Player player) {
+        if (!config.enabled || !eligibleBody(player) || armed(player)) {
+            return;
+        }
+        CombatState state = state(player);
+        long tick = Bukkit.getCurrentTick();
+        if (tick < state.unarmedSaidUntil) {
+            return;
+        }
+        if (!state.inCombat(tick, COMBAT_WINDOW) && tick >= state.ringShowUntil && !foeNear(player, state, tick)) {
+            return;
+        }
+        state.unarmedSaidUntil = tick + 160;
+        de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
+                t(player, "Dodge, roll and parry need a weapon in your hand",
+                        "Dash, Rolle und Parade gehen nur mit einer Waffe in der Hand"),
+                net.kyori.adventure.text.format.TextColor.color(0xFFC94A)), 70);
+    }
+
+    /** Public face of {@link #armed}: the tutorial's drill asks before it counts a move. */
+    public static boolean holdsWeapon(Player player) {
+        CombatSystem system = instance;
+        return system == null || player == null || system.armed(player);
+    }
+
+    /** Everything {@link #eligible} asks except the weapon. */
+    boolean eligibleBody(Player player) {
         CombatConfig cfg = config;
         if (!active(player) || !player.isOnline() || player.isDead()) {
             return false;
@@ -487,10 +529,7 @@ public final class CombatSystem {
             return false;
         }
         PotionEffect slow = player.getPotionEffect(PotionEffectType.SLOWNESS);
-        if (slow != null && slow.getAmplifier() >= 2) {
-            return false;
-        }
-        return !cfg.requireWeapon || isWeapon(player.getInventory().getItemInMainHand());
+        return slow == null || slow.getAmplifier() < 2;
     }
 
     boolean isWeapon(ItemStack stack) {

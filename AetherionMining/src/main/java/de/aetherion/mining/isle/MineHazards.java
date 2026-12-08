@@ -167,7 +167,7 @@ public final class MineHazards implements Listener {
         World world = at.getWorld();
         world.playSound(state.collapseSpot, Sound.BLOCK_GRAVEL_BREAK, SoundCategory.BLOCKS, 1.2f, 0.4f);
         world.playSound(state.collapseSpot, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.BLOCKS, 0.8f, 0.6f);
-        MineText.bar(player, "§c§l⚠ CAVE-IN! §7Get out from under the dust!");
+        MineText.bar(player, MineLesson.t(player, "§c§l⚠ CAVE-IN! §7Get out from under the dust!", "§c§l⚠ EINSTURZ! §7Raus unter dem Staub!"));
         HudStage.title(player, net.kyori.adventure.title.Title.title(MineText.legacy("§c⚠"), MineText.legacy("§7The ceiling is coming down"),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofMillis(1200),
                         java.time.Duration.ofMillis(300))));
@@ -194,7 +194,7 @@ public final class MineHazards implements Listener {
             double amount = player.getMaxHealth() * 0.2d * isle.forge().hazardFactor(player);
             player.damage(Math.max(0.5d, amount));
             player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 40, 0, false, false, false));
-            MineText.bar(player, "§c✖ Caught in the cave-in. §8The mountain doesn't do warnings twice.");
+            MineText.bar(player, MineLesson.t(player, "§c✖ Caught in the cave-in. §8The mountain doesn't do warnings twice.", "§c✖ Vom Einsturz erwischt. §8Der Berg warnt nicht zweimal."));
             return;
         }
         IsleOre loose = switch (isle.districts().band(spot)) {
@@ -205,8 +205,9 @@ public final class MineHazards implements Listener {
         int amount = 2 + ThreadLocalRandom.current().nextInt(4);
         MineSkills.give(player, new ItemStack(loose.resource(), amount));
         MineSkills.bonus(player, 20);
-        MineText.bar(player, "§a✔ Clear! §7The ceiling came down behind you and shook loose §f" + amount + " "
-                + loose.colored() + "§7. §a+20 Mining EXP");
+        MineText.bar(player, MineLesson.t(player, "§a✔ Clear! §7The ceiling came down behind you and shook loose §f",
+                "§a✔ Raus! §7Hinter dir kam die Decke runter und hat §f") + amount + " "
+                + loose.colored() + MineLesson.t(player, "§7. §a+20 Mining EXP", " §7gelöst. §a+20 Mining EXP"));
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.8f, 1.2f);
     }
 
@@ -324,8 +325,10 @@ public final class MineHazards implements Listener {
         player.playSound(player.getLocation(), Sound.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.6f, 0.6f);
         if (!state.darkTold) {
             state.darkTold = true;
-            player.sendMessage("§3The Undercroft swallows light. §7Hold a lantern or torch in either hand, carry a Canary, or learn"
-                    + " §fCave Sense§7. §8Old Wick said this. You didn't listen.");
+            // over the hotbar and in the player's language (was an English chat line, 2026-12-06)
+            MineText.bar(player, MineLesson.t(player,
+                    "§3The Undercroft swallows light §8· §7hold a lantern or torch, carry a Canary, or learn §fCave Sense",
+                    "§3Die Undercroft schluckt das Licht §8· §7halt eine Laterne oder Fackel, trag einen Canary oder lern §fCave Sense"));
         }
     }
 

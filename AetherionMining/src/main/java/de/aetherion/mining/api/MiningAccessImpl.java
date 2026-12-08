@@ -102,7 +102,19 @@ public final class MiningAccessImpl implements MiningAccess {
         if (isle == null || player == null || npcId == null) {
             return false;
         }
-        return isle.profiles().of(player).met(npcId);
+        // Callers name the cast id (mine_otto); the profile files the role id (clerk). Until 2026-12-08 only the
+        // role id was looked up, so Otto's "Talk to Otto" card on the strand never went away, however many of his
+        // contracts a player had finished (Ben's note: "da steht nur Auftragsbüro, obwohl ich 3 Aufträge gemacht habe").
+        de.aetherion.mining.isle.MineProfiles.Profile profile = isle.profiles().of(player);
+        if (profile.met(npcId)) {
+            return true;
+        }
+        for (de.aetherion.mining.isle.MineRole role : de.aetherion.mining.isle.MineRole.values()) {
+            if (role.castId().equalsIgnoreCase(npcId)) {
+                return profile.met(role);
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ Mining Eldervale

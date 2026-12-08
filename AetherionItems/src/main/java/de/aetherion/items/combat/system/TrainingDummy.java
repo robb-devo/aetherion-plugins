@@ -613,6 +613,8 @@ final class TrainingDummy {
             for (Player near : world.getPlayers()) {
                 if (horizontal(golem, near) <= cfg.dummyReach + 4.5 && rolledClear(near, tick)) {
                     targets.remove(near);
+                } else if (near.getUniqueId().equals(dummy.owner) && horizontal(golem, near) <= cfg.dummyReach + 4.5) {
+                    slamVerdict(near, targets.contains(near), tick - dummy.windupTicks, tick);
                 }
             }
         }
@@ -647,6 +649,38 @@ final class TrainingDummy {
                 }
             }
         }
+    }
+
+    /**
+     * A slam that was not rolled through says why, on the line over the hotbar (2026-12-06: Ben stood five minutes
+     * at Hilde's roll; the slam hit him again and again and nothing told him what was wrong): no weapon in the hand,
+     * a roll that came before the mark turned green, or no roll at all.
+     */
+    private void slamVerdict(Player player, boolean hit, long windupStart, long tick) {
+        CombatState state = system.peek(player);
+        String enText;
+        String deText;
+        boolean keys = false;
+        if (!system.armed(player)) {
+            enText = "No roll without a weapon: take your sword in your hand";
+            deText = "Ohne Waffe keine Rolle: Nimm dein Schwert in die Hand";
+        } else if (state != null && state.rollStartTick >= windupStart && tick - state.rollStartTick > SLAM_ROLL_GRACE) {
+            enText = "Too early: wait until the mark turns green, then roll";
+            deText = "Zu früh: Warte, bis das Zeichen grün wird, dann rollen";
+        } else if (hit) {
+            enText = "Roll when the mark turns green: ";
+            deText = "Rolle, wenn das Zeichen grün wird: ";
+            keys = true;
+        } else {
+            return;
+        }
+        Component line = Component.text(CombatSystem.t(player, enText, deText), TextColor.color(0xFFC94A));
+        if (keys) {
+            line = line.append(Component.keybind("key.sneak", NamedTextColor.WHITE))
+                    .append(Component.text(" + ", TextColor.color(0xFFC94A)))
+                    .append(Component.keybind("key.jump", NamedTextColor.WHITE));
+        }
+        de.aetherion.core.api.ActionBarLane.show(player, line, 60);
     }
 
     /** Rolled since the "now" beat: the dodge counts (refund, glyph, drill) and the slam skips them. */

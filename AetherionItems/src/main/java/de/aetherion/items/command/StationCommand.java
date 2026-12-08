@@ -35,7 +35,7 @@ public final class StationCommand implements CommandExecutor {
         ProgressionService progress = plugin == null ? null : plugin.progress();
         if (station == Station.ANVIL) {
             if (progress != null && !progress.anvil(player)) {
-                player.sendMessage(progress.hint(ProgressionService.Flag.ANVIL));
+                player.sendMessage(progress.hint(player, ProgressionService.Flag.ANVIL));
                 return true;
             }
             Bukkit.getScheduler().runTask(plugin, () ->
@@ -43,7 +43,7 @@ public final class StationCommand implements CommandExecutor {
             return true;
         }
         if (progress != null && !progress.craftingTable(player)) {
-            player.sendMessage(progress.hint(ProgressionService.Flag.WORKBENCH));
+            player.sendMessage(progress.hint(player, ProgressionService.Flag.WORKBENCH));
             return true;
         }
         Bukkit.getScheduler().runTask(plugin, () -> player.openWorkbench(player.getLocation(), true));

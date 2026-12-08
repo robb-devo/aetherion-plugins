@@ -96,7 +96,12 @@ public final class BoosterSocketMenu implements Listener {
         Inventory top = event.getView().getTopInventory();
         boolean inTop = event.getClickedInventory() == top;
         if (!inTop) {
-            if (event.isShiftClick()) {
+            // A plain click in the bag fills too (2026-12-06, Theo/Ben: "man muss Shift drücken um Sachen zu
+            // upgraden"): every click down there is held back, so only Shift ever moved anything, and the page never
+            // said so in a way anyone read. Now one click puts gear on the seal or a booster into the next free slot,
+            // like the loadouts' click-to-fill (Robb 2026-12-06).
+            ClickType type = event.getClick();
+            if (event.isShiftClick() || type == ClickType.LEFT || type == ClickType.RIGHT) {
                 shiftFromPlayer(player, holder, event.getCurrentItem(), event.getSlot());
                 resync(player);
             }
@@ -695,9 +700,9 @@ public final class BoosterSocketMenu implements Listener {
 
     private ItemStack gearHint() {
         return named(Material.HOPPER, "§eItem",
-                "§7Click, drag or shift-click a tool,",
-                "§7weapon or armour here.",
-                "§7Shift-click it again to take it back.",
+                "§7Click a tool, weapon or armour",
+                "§7in your bag: it lands here.",
+                "§7Shift-click it here to take it back.",
                 "§7Hold a dungeon core and click to infuse.");
     }
 
@@ -714,8 +719,8 @@ public final class BoosterSocketMenu implements Listener {
     private ItemStack emptySocket(int number) {
         return de.aetherion.items.util.GuiIcons.icon(named(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "§7Socket " + number,
                 "§8Empty",
-                "§7Click or drag a booster here.",
-                "§8Shift-click a booster in your bag: next free slot."), de.aetherion.items.util.GuiIcons.SPACER);
+                "§7Click a booster in your bag:",
+                "§7it goes into the next free socket."), de.aetherion.items.util.GuiIcons.SPACER);
     }
 
     private ItemStack socketIcon(BoosterType type, int number) {

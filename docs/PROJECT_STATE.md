@@ -3863,3 +3863,24 @@ Read from the logs: eleven deaths in an hour on the Mining Isle, a fall from the
   had none for a newcomer).
 - **Cards under the compass** reach down to row 210 (was 140: under a two-line mission nothing else was ever drawn).
 - **Hints on the isle** to a mainland target lead to the landing's pad, not over the rim (`QuestHint.viaPad`).
+
+## Theo's and Ben's playtest: fix round (2026-12-08, cloud session, round `theoben`)
+
+Read from both runs' logs and notes. Items, Mining, Tutorial on the six MMO backends; no Core, no pack change.
+
+- **Otto's card stuck on "talk to Otto"**: `MiningAccessImpl.metIsleNpc` got the cast id (`otto`) from the quest side,
+  the isle profile stores the `MineRole`. It now maps a cast id to its role.
+- **Roll / dash / parry did nothing**: `combat-system.yml require-weapon: true` and both held the pickaxe; nothing said
+  so. `CombatSystem.unarmed` says it on the lane (fight, lesson or foe near, once per 8 s). The Morningbell drill's
+  objective reads "Take your sword in your hand" while no weapon is held. The dummy's slam says why a roll failed: no
+  weapon, too early (rolled in the red windup), or no roll at all (with the keys).
+- **Morningbell hints to mainland NPCs**: `ProgressionService.hint` names the isle's own NPC while the tutorial runs
+  (Burr workbench + Recipe Book, Ansel anvil, Wren pets, Hilde skills).
+- **Click-to-fill**: booster socket menu takes a plain click from the bag; seals tile claims on a plain click; empty
+  presets save on a plain click. Recipe Book craft button says Shift crafts the most; missing ingredients on the lane.
+- **Dropping an item**: still blocked, now says so; a second Q within 3 s destroys it.
+- **German players saw English**: the isle's English-only lines (contracts, finds, hazards, tremor, compass, satchel,
+  forge, menus, mastery, Lullveins closed, harvest "too soft") go through `MineLesson.t`; several chat lines moved to
+  the lane / bar.
+- **"hv" in the strip**: no code or font draws it. The rhythm strip now names its next tier (Steady Pick) from the
+  first strike of the lesson.

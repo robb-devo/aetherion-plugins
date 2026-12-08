@@ -703,7 +703,7 @@ public final class MineMenus implements Listener {
                 PlayerInventory bag = viewer.getInventory();
                 for (Map.Entry<Material, Integer> entry : tool.cost().entrySet()) {
                     if (MineItems.countPlain(bag, entry.getKey()) < entry.getValue()) {
-                        MineText.bar(viewer, "§cShort on " + ForgeWorks.pretty(entry.getKey().name()) + ".");
+                        MineText.bar(viewer, MineLesson.t(viewer, "§cShort on ", "§cEs fehlt: ") + ForgeWorks.pretty(entry.getKey().name()) + ".");
                         return;
                     }
                 }

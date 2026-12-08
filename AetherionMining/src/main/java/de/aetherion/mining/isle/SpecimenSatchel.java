@@ -193,7 +193,7 @@ public final class SpecimenSatchel implements Listener {
                     return;
                 }
                 if (!store(player, stack)) {
-                    MineText.bar(player, "§7The satchel is full §8(" + CAPACITY + ")§7. Sell a few at Ilse's.");
+                    MineText.bar(player, MineLesson.t(player, "§7The satchel is full §8(" + CAPACITY + ")§7. Sell a few at Ilse's.", "§7Die Tasche ist voll §8(" + CAPACITY + ")§7. Verkauf ein paar bei Ilse."));
                     return;
                 }
                 player.getInventory().setItem(slot, null);
@@ -219,7 +219,7 @@ public final class SpecimenSatchel implements Listener {
                     }
                     ItemStack taken = holder.shown[raw];
                     if (player.getInventory().firstEmpty() < 0) {
-                        MineText.bar(player, "§7No room in your pockets.");
+                        MineText.bar(player, MineLesson.t(player, "§7No room in your pockets.", "§7Kein Platz in deinen Taschen."));
                         return;
                     }
                     if (!removeSame(of(player), taken)) {

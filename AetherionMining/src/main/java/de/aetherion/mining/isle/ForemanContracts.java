@@ -337,10 +337,10 @@ public final class ForemanContracts {
             profile.progress[slot]++;
             isle.profiles().markDirty();
             if (profile.progress[slot] >= contract.amount()) {
-                MineText.bar(player, "§6✔ Shift done: §f" + contract.want() + " §7— hand it in with Otto.");
+                MineText.bar(player, MineLesson.t(player, "§6✔ Contract done: §f" + contract.want() + " §7— hand it in with Otto.", "§6✔ Auftrag erledigt: §f" + contract.want() + " §7— gib ihn bei Otto ab."));
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.6f);
             } else if (profile.progress[slot] % 25 == 0) {
-                MineText.bar(player, "§7Shift §f" + profile.progress[slot] + "§7/§f" + contract.amount() + " §8· " + contract.want());
+                MineText.bar(player, MineLesson.t(player, "§7Contract §f", "§7Auftrag §f") + profile.progress[slot] + "§7/§f" + contract.amount() + " §8· " + contract.want());
             }
         }
     }
@@ -353,7 +353,7 @@ public final class ForemanContracts {
         int have = have(player, slot);
         if (have < contract.amount()) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.7f);
-            MineText.bar(player, "§cNot yet §8· §7" + have + "/" + contract.amount() + " §8· " + contract.want());
+            MineText.bar(player, MineLesson.t(player, "§cNot yet §8· §7", "§cNoch nicht §8· §7") + have + "/" + contract.amount() + " §8· " + contract.want());
             return false;
         }
         PlayerInventory inventory = player.getInventory();
@@ -389,7 +389,7 @@ public final class ForemanContracts {
         long now = System.currentTimeMillis();
         boolean free = profile.freeRerollAt <= now;
         if (!free && !MineSkills.takeCoins(player, REROLL_COST)) {
-            MineText.bar(player, "§cA fresh board costs §6" + REROLL_COST + " coins §cuntil the free reroll.");
+            MineText.bar(player, MineLesson.t(player, "§cA fresh board costs §6" + REROLL_COST + " coins §cuntil the free reroll.", "§cEin neues Brett kostet §6" + REROLL_COST + " Münzen §cbis zum freien Neuwurf."));
             return false;
         }
         if (free) {

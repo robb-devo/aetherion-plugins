@@ -42,7 +42,7 @@ public class RecipeCommand implements CommandExecutor {
                 ? null
                 : de.aetherion.items.AetherionItems.getInstance().progress();
         if (progress != null && !progress.recipeBook(player)) {
-            player.sendMessage(progress.hint(de.aetherion.items.progress.ProgressionService.Flag.WORKBENCH));
+            player.sendMessage(progress.hint(player, de.aetherion.items.progress.ProgressionService.Flag.WORKBENCH));
             return true;
         }
 

@@ -1524,16 +1524,18 @@ public class RecipeBookGUI {
         List<String> lore = new ArrayList<>();
         lore.add("");
         if (ready) {
-            lore.add("§7You have all ingredients.");
-            lore.add("§aClick §7to craft now.");
-            lore.add("§aShift-click §7to craft as many as you can.");
+            lore.add(de.aetherion.core.exile.Say.t(player, "§7You have all ingredients.", "§7Du hast alle Zutaten."));
+            lore.add(de.aetherion.core.exile.Say.t(player, "§aClick §7to craft one now.", "§aKlick §7baut eins sofort."));
+            // the bulk craft stood only in the small print (2026-12-06: "man muss Shift drücken"): its own line, keyed
+            lore.add(de.aetherion.core.exile.Say.t(player, "§eShift §7+ §aClick §7crafts as many as you can.",
+                    "§eShift §7+ §aKlick §7baut so viele, wie deine Zutaten reichen."));
             return createSimpleItem(Material.CRAFTING_TABLE, "§a§lInsta Craft", lore);
         }
 
-        lore.add("§7Missing ingredients:");
+        lore.add(de.aetherion.core.exile.Say.t(player, "§7Missing ingredients:", "§7Es fehlen noch:"));
         List<String> missing = RecipeBookCrafter.missingIngredients(player, recipe, itemManager);
         if (missing.isEmpty()) {
-            lore.add("§8Unknown");
+            lore.add("§8?");
         } else {
             int shown = 0;
             for (String line : missing) {
@@ -1546,7 +1548,7 @@ public class RecipeBookGUI {
             }
         }
         lore.add("");
-        lore.add("§8Gather the materials first.");
+        lore.add(de.aetherion.core.exile.Say.t(player, "§8Gather the materials first.", "§8Sammle zuerst die Zutaten."));
         return createSimpleItem(Material.BARRIER, "§c§lInsta Craft", lore);
     }
 
