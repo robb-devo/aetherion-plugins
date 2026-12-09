@@ -4124,3 +4124,14 @@ deep mines elsewhere). Built and compiled offline; **nothing of it was seen in a
   one line and leaves the saved NPCs unplaced; NPCs whose world is not loaded are skipped in one summary line.
 - **Checked, not changed:** the tutorial's BOSS -> GO_FLAT in the logs is the "walked off the Flat" rule (more than
   the arena radius + 10 from the bell); the tutorial stays frozen.
+
+**Live round `miningstraight` (2026-12-09 16:17-16:32 CET, PR #351, merge `7c5a72c6`; as reported by the run on
+Robb's PC, nothing seen in a game client):** all seven servers OK, no rollback, no `!!`, 0 stack lines at
+de.aetherion; only the known Essentials ERROR on mmo-r/d/c. Core `5cc4069d` -> `04182452` (all seven), Quests
+`46ca87e9` -> `0c0cd521` (six MMO), Mining `655ff9b6` -> `55b61cb4` (mmo-t/r/c/m). `lullveins.yml` set from
+`open: false` to `open: true` on mmo-t/r/c/m (mmo-r: "Lullveins ready in world 'lullveins' (open)"). mmo-m: 0 lines
+"Could not restore quest NPC" (was about 60); mmo-m and mmo-i log one info line about NPCs saved in a world they do
+not load. Pack and worlds unchanged. mmo-i had a player on and restarted last with ae-stop's countdown. Bundle:
+never-merged branch `claude/miningstraight-deploy` (`deploy/miningstraight`: the `miningfinal` bundle without the
+pack, plus the `lullveins.yml` patch with its copy in the backup). Backups `backups/miningstraight` (20 MB), rollback
+`staging/miningstraight/rollback.sh --all | --server <alias>` (puts `lullveins.yml` back too).
