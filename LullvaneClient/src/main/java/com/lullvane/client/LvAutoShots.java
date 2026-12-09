@@ -143,6 +143,11 @@ public final class LvAutoShots {
             STEPS.add(new Step(40, mc -> shot(mc, "16_connecting")));
             // a real world: every profile, and none of them may change a shader setting
             STEPS.add(new Step(1, LvAutoShots::cancelConnecting));
+            STEPS.add(new Step(10, mc -> mc.setScreen(new net.minecraft.client.gui.screens.DisconnectedScreen(new LvTitleScreen(false),
+                net.minecraft.network.chat.Component.translatable("connect.failed"),
+                net.minecraft.network.chat.Component.translatable("disconnect.timeout")))));
+            STEPS.add(new Step(30, mc -> shot(mc, "16b_disconnected")));
+            STEPS.add(new Step(1, mc -> mc.setScreen(new LvTitleScreen(false))));
             STEPS.add(new Step(20, LvAutoShots::createWorld));
             STEPS.add(new Step(20, false, mc -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null,
                 6000, mc -> {
