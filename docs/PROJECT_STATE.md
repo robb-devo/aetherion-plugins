@@ -4379,3 +4379,29 @@ Computed, unit tested and looked at on the forge's pose sheet; nothing seen in a
   clicks and steps; a parrot that imitates a ravager; bone blocks and a blaze; beacon and trident).
 - Left as they are: the altar rites' ten seconds (`RiteSummonShow`), the signature moves and their tells, the
   damage rule, loot. Exile and dungeon bosses are untouched.
+
+**Live round `bosscomplete` (2026-12-09 21:54-22:04 CET, PR #358 + #359 with the weapon effects of PR #356, built
+from merge `51829c64`; as reported by the run on Robb's PC, nothing seen in game):** all seven OK, no rollback, no
+`!!`, every server empty. Core `04182452` -> `3d66bebf` on all seven, Items `f609fcf9` -> `33950b03` and Quests
+`632a103c` -> `83ac9821` on the six MMO backends, BossEngine `bc761183` -> `87c20f60` on hub, mmo-t, mmo-r, mmo-d,
+mmo-c, Hub `fc060ebb` -> `c5976c5f` on the hub and mmo-r, Foraging `6bbda348` -> `6f0ce634` on mmo-t, mmo-r, mmo-i,
+mmo-c. Served pack `0e895353` -> `a513eddb` (5768 -> 5784 files: 16 new, 7 changed, none removed; font
+`aetherion:vfx` 39 glyphs, the five glyphs that were larger than an atlas page now fit, the boss plates are in the
+default font). Proof lines of the start: `Weapon effects: kit ready, 20 glyphs ...` on the six MMO backends,
+`Boss bodies: 5 modelled` on the five with BossEngine, `Vanilla particles OFF in the Borderlands (world, x 86..474,
+z 46..344, 83022 columns)` on mmo-r and mmo-d. Errors of the start: only the known Essentials line on mmo-r, mmo-d,
+mmo-c; no stack line at de.aetherion anywhere. The round `weaponfx` (PR #356 alone) was staged but never run; this
+round replaced it, its folder `staging/weaponfx` on the host is dead.
+Bundle: never-merged branch `claude/bosscomplete-deploy` (`deploy/bosscomplete`: six plugins, each server gets the
+ones it already loads; `pack_check.py` also proves the plate glyphs and the 256 texel limit per glyph cell; the
+proof check wants the quiet place on mmo-r). Two dry runs (the second after PR #359), one go. Backups
+`backups/bosscomplete` (55 MB), rollback `staging/bosscomplete/rollback.sh --all | --server <alias> | --pack`.
+
+**A flaw of the round, fixed in `main`, NOT live yet (rides with the next round):** the quiet place was also named
+on mmo-i and mmo-m. Their `world` carries a zone of the Borderlands profile somewhere else (the wrecks say "no
+Borderlands on this server" there), and the round only asked whether such a zone exists. There the filter drops
+server-sent particles in the land's columns of a world that has no Borderlands. The fix asks one question for the
+wrecks and the quiet place, `BorderlandsGround.landHere`: a Borderlands zone covers the first patrol wreck
+(`MobZoneService.borderlandsCovers`); the altar's light column asks the same for the altar. After the next round
+the start-up line on mmo-i and mmo-m must be `[Proof] Vanilla particles: no quiet place on this server`.
+Next: Robb's test in game.

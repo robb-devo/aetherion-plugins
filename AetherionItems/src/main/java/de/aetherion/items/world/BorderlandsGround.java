@@ -39,6 +39,9 @@ public final class BorderlandsGround implements Listener {
     public static final int SPAWN_MARGIN = 6;
     /** Blocks around the land (the wall's outer face, the gate) that are as quiet as the land itself. */
     static final int QUIET_MARGIN = 4;
+    /** The first patrol wreck (the broken cart on the gate road): where {@link #landHere} asks for the zone. */
+    static final int LAND_PROBE_X = 194;
+    static final int LAND_PROBE_Z = 107;
 
     private static volatile BorderlandsGround instance;
     private static volatile MobZoneService zones;
@@ -88,10 +91,10 @@ public final class BorderlandsGround implements Listener {
                     + ground.width + " x " + ground.height + " from " + ground.x0 + " " + ground.z0
                     + "), Vex's yard " + (int) YARD_RADIUS + " blocks, spawn margin " + SPAWN_MARGIN + ".");
             // Robb 2026-12-09: no vanilla particles in the Borderlands. Only where the land really is: the table
-            // is in every jar, the zone only on the servers that carry the main world. And only the land itself
+            // is in every jar, the land only on the servers whose zone covers it. And only the land itself
             // (inside the wall, the wall, the hills that close it, a few blocks around): the table's rectangle
             // also holds ground that is not Borderlands (the Forager's grove east of the wall).
-            if (mobZones != null && mobZones.hasBorderlands(ground.worldName)) {
+            if (landHere(mobZones)) {
                 ground.nameQuietPlace();
             }
         } catch (IOException | RuntimeException ex) {
@@ -123,6 +126,17 @@ public final class BorderlandsGround implements Listener {
     public static boolean active(World world) {
         BorderlandsGround ground = instance;
         return ground != null && world != null && world.getName().equalsIgnoreCase(ground.worldName);
+    }
+
+    /**
+     * The Borderlands of the table are on this server: a Borderlands zone covers the land. Asked at the first patrol
+     * wreck by the gate road, the one question for the wrecks and for the quiet place. A zone of that profile
+     * somewhere else in a world of the same name is not the land.
+     */
+    public static boolean landHere(MobZoneService mobZones) {
+        BorderlandsGround ground = instance;
+        return ground != null && mobZones != null && ground.code(LAND_PROBE_X, LAND_PROBE_Z) >= 2
+                && mobZones.borderlandsCovers(ground.worldName, LAND_PROBE_X + 0.5, LAND_PROBE_Z + 0.5);
     }
 
     /** Names the land to Core's particle filter: no server-sent particle shows in its columns. */

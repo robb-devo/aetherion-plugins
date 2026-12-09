@@ -76,6 +76,21 @@ class BorderlandsGroundTest {
     }
 
     @Test
+    void theLandIsOnlyOnAServerWhoseZoneCoversIt() {
+        // mmo-i and mmo-m carry a zone of the Borderlands profile somewhere else in their "world": not the land
+        MobZoneService zones = mock(MobZoneService.class);
+        assertFalse(BorderlandsGround.landHere(zones), "a zone that does not cover the first wreck");
+        assertFalse(BorderlandsGround.landHere(null));
+        when(zones.borderlandsCovers("world", BorderlandsGround.LAND_PROBE_X + 0.5, BorderlandsGround.LAND_PROBE_Z + 0.5))
+                .thenReturn(true);
+        assertTrue(BorderlandsGround.landHere(zones), "the zone covers the broken cart on the gate road");
+        assertTrue(ground.code(BorderlandsGround.LAND_PROBE_X, BorderlandsGround.LAND_PROBE_Z) >= 2,
+                "the place asked for lies inside the wall");
+        BorderlandsGround.install(null);
+        assertFalse(BorderlandsGround.landHere(zones), "no table, no land");
+    }
+
+    @Test
     void noVanillaParticleShowsOnTheLandAndNotOnTheGroundAroundIt() {
         // Robb 2026-12-09: no vanilla particles in the Borderlands. The land's own columns, not the table's rectangle.
         ground.nameQuietPlace();

@@ -206,13 +206,12 @@ public final class PatrolWrecks implements Listener {
 
     /** The world the Borderlands are in on this server, or null (every server but the one that has them). */
     private World borderWorld() {
-        if (mobZones == null) {
+        // one question for the wrecks and the quiet place: the zone covers the first site (BorderlandsGround.landHere)
+        if (!BorderlandsGround.landHere(mobZones)) {
             return null;
         }
         for (World world : plugin.getServer().getWorlds()) {
-            Site first = SITES.get(0);
-            Location probe = new Location(world, first.x() + 0.5, first.y() + 1, first.z() + 0.5);
-            if (BorderlandsGround.active(world) && mobZones.containsBorderlands(probe) && BorderlandsGround.inside(probe)) {
+            if (BorderlandsGround.active(world)) {
                 return world;
             }
         }

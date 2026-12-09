@@ -332,11 +332,11 @@ public final class BorderlandsRiteService implements Listener {
 
     /**
      * Once a second: whoever is within 48 blocks of the altar sees its column of light; while a rite runs it is
-     * gone (the rite draws its own world there). Only on a server that has the Borderlands.
+     * gone (the rite draws its own world there). Only on a server whose Borderlands zone covers the altar.
      */
     private void tickAltarBeams() {
         World world = Bukkit.getWorld(ALTAR_WORLD);
-        if (world == null || mobZones == null || !mobZones.hasBorderlands(ALTAR_WORLD)) {
+        if (world == null || mobZones == null || !mobZones.borderlandsCovers(ALTAR_WORLD, ALTAR_X, ALTAR_Z)) {
             dropAltarPillar();
             return;
         }
