@@ -613,6 +613,11 @@ public final class MineIsle implements Listener, StatProvider {
         return lift;
     }
 
+    /** The player rang that station's bell (true without a lift or without that bell). */
+    public boolean rangBell(Player player, String stopId) {
+        return lift == null || player == null || lift.rang(player, stopId);
+    }
+
     MineEvents events() {
         return events;
     }
@@ -661,6 +666,10 @@ public final class MineIsle implements Listener, StatProvider {
         }
         if (castId.equalsIgnoreCase("landing")) {
             return MineWorld.landing(plugin); // the slime pad home stands here
+        }
+        if (castId.toLowerCase(java.util.Locale.ROOT).startsWith("bell_")) {
+            // a station bell of the lift (bell_s2 ...): the strand leads down from one to the next
+            return lift == null ? null : lift.bellOf(castId.substring(5));
         }
         if (castId.equalsIgnoreCase("haul_road")) {
             // where the walk down begins (mine-guide.haul-road, from the generated isle's mark haul_road_top)

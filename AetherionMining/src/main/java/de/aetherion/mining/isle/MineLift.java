@@ -256,6 +256,35 @@ final class MineLift implements Listener {
         return mark == null || isle.profiles().of(player).mark(mark) > 0;
     }
 
+    /** The bell of station {@code stopId} (s1..s4), or null when the lift is off or that stop has none. */
+    Location bellOf(String stopId) {
+        if (!on || stopId == null) {
+            return null;
+        }
+        for (Stop stop : stops) {
+            if (stop.id().equalsIgnoreCase(stopId) && stop.bell() != null) {
+                return stop.bell().clone();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The player rang the bell of station {@code stopId} (walked down there once). True when the lift is off or the
+     * stop has no bell: nobody is sent to a bell that is not there.
+     */
+    boolean rang(Player player, String stopId) {
+        if (!on || stopId == null) {
+            return true;
+        }
+        for (Stop stop : stops) {
+            if (stop.id().equalsIgnoreCase(stopId)) {
+                return stop.bell() == null || isle.profiles().of(player).mark("lift_" + stop.id()) > 0;
+            }
+        }
+        return true;
+    }
+
     /** Where one stands at the top gate (the Headframe), for whoever wants to send a miner to the lift. */
     Location topGate() {
         return on && !stops.isEmpty() ? stops.get(0).exit().clone() : null;

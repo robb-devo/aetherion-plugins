@@ -4085,3 +4085,42 @@ removed). Core `5cc4069d` (all seven), Items `88b9e5bc` (six MMO), Mining `655ff
 take no hash arguments; `pack_check.py` lets exactly `sounds/mob/` leave the pack). Backups `backups/miningfinal`
 (38 MB), rollback `staging/miningfinal/rollback.sh --all | --server <alias> | --pack`. PR #347 was closed as
 superseded. Client mod 1.1.0 and its update kit (`LullvaneClient/update/`) are on PR #224, nothing uploaded.
+
+## The mining road goes straight down (2026-12-09 evening, cloud session, branch `claude/mining-straight`)
+
+Robb after PGuy's test with a friend who rarely plays: the strand sent players to Sergeant Vex right after Pickaxe 3
+("wieso zum fick wird man einfach zu fucking vex geschickt"). His rule: the Mining road goes straight down the Mining
+Isle and through the Lullveins and never points to combat on the way; whoever wants another skill explores the world
+or asks Miss Ledger. Asked about the Assayer up on Ore Ridge: "alles auf der insel quasi zeigen und nach ganz unten
+führen. man soll ca. 1-2 stunden hier sein, bis man in die lullveins kann" (like the first mining island before the
+deep mines elsewhere). Built and compiled offline; **nothing of it was seen in a game client** at the time of writing.
+
+- **Strand 1 (Quests `listener/Strands`) after Pickaxe 3 (M3):** the steel chapter is gone from the road (M1D 38
+  iron, B1 Vex, B2 Cinder's hook, B3 the first rite boss; Vex, Cinder and the Warden still work for whoever walks up
+  to them, the boss card and altar warning still show in the Borderlands). The Assayer's coal and signature quest
+  are side jobs, named in the done line. New stages, each on the isle:
+  - **D2** Galleries: walk down the Haul Road and ring the Galleries Station bell (s2, y 10), then Mining 16 there.
+  - **D3** Deep Works: ring the s3 bell (y -35), then Mining 23.
+  - **D4** Undercroft: ring the s4 bell (y -80; it opens the lift to the floor). Never skipped.
+  - **M7** Pocket Press first (unchanged), then Mining 30 in the Undercroft.
+  - **M8** lift to the Last Lamp, Kalle's Chain Shaft into the Lullveins (unchanged).
+  - **M9** new: the first Lull Drill (Lull Splinters n/24 on the label; Ysolde's runs, 32 diamonds, Master Gorm).
+  A bell not rung yet: the arrow points at it (`spot:mine_bell_<stop>`, QuestHint asks the isle via
+  `MineIsle.castSpot("bell_<stop>")` = `MineLift.bellOf`). Rung but the level not reached: no arrow while the player
+  is down there, an arrow back to the bell when more than 25 blocks above the station, the pad off the isle.
+  Inside the Lullveins the strand draws no arrow (Kalle, Ysolde's arrows and the run's cards lead there).
+  Levels 16/23/30 are about a thousand ores from the isle's first steps (XP curve, not measured).
+- **Core `MiningAccess`:** `rangStationBell`, `inLullveins`, `lullveinsDrillMade`, `lullSplinters` (defaults keep
+  servers without Mining working). Mining: `MineLift.rang` (lift off or a stop without bell counts as rung),
+  `Lullveins.drillMade` (PDC mark `lull_drill_made`, set at the first forging, or a drill in the bag).
+- **Lullveins open for everyone:** `lullveins.yml` `open: true` (was `false` = admins only, which PGuy's log showed).
+  The live files must be patched by the deploy (the plugin never overwrites them).
+- **Guidance to Gorm:** after the first run without a drill, a HINT bar names what is missing (splinters n/24, then
+  diamonds n/32, then "Master Gorm forges it"). The run's "Resonanzlauf geschafft" chat line is gone; Lullveins
+  lines (`LullText.say`, forge) go to the action bar.
+- **Isle chat lines to the action bar:** Ore Mastery tier, Hearth ration, Cartographer, Forge rank up and the Tier IV
+  note to visitors, the Assay Ledger (collection, crown, column), the Heartstone shout, the Surveyor craft backup.
+- **mmo-m start log:** Quests no longer logs about 60 "Could not restore quest NPC" lines. Without FancyNpcs it logs
+  one line and leaves the saved NPCs unplaced; NPCs whose world is not loaded are skipped in one summary line.
+- **Checked, not changed:** the tutorial's BOSS -> GO_FLAT in the logs is the "walked off the Flat" rule (more than
+  the arena radius + 10 from the bell); the tutorial stays frozen.

@@ -97,6 +97,34 @@ public final class MiningAccessImpl implements MiningAccess {
     }
 
     @Override
+    public boolean rangStationBell(Player player, String stop) {
+        MineIsle isle = isle();
+        return isle == null || player == null || isle.rangBell(player, stop);
+    }
+
+    @Override
+    public boolean inLullveins(Player player) {
+        AetherionMining plugin = AetherionMining.getInstance();
+        return plugin != null && player != null && plugin.getLullveins() != null
+                && plugin.getLullveins().isLull(player.getWorld());
+    }
+
+    @Override
+    public boolean lullveinsDrillMade(Player player) {
+        AetherionMining plugin = AetherionMining.getInstance();
+        // no Lullveins on this server: no step to send anyone to
+        return plugin == null || player == null || plugin.getLullveins() == null
+                || plugin.getLullveins().drillMade(player);
+    }
+
+    @Override
+    public int lullSplinters(Player player) {
+        AetherionMining plugin = AetherionMining.getInstance();
+        return plugin == null || player == null || plugin.getLullveins() == null ? 0
+                : plugin.getLullveins().splinters(player);
+    }
+
+    @Override
     public boolean metIsleNpc(Player player, String npcId) {
         MineIsle isle = isle();
         if (isle == null || player == null || npcId == null) {

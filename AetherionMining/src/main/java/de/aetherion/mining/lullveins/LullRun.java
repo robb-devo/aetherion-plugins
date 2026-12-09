@@ -604,7 +604,7 @@ final class LullRun implements Listener {
         PersistentDataContainer pdc = player.getPersistentDataContainer();
         pdc.set(runs, PersistentDataType.INTEGER, done(player) + 1);
         reset(player);
-        // The reward, one line at a time under the title; the chat keeps the whole of it.
+        // The reward, one line at a time under the title; nothing goes to the chat.
         List<String> lines = new ArrayList<>();
         lines.add("§d+" + splinters + (german ? " Lullsplitter" : " Lull Splinters"));
         if (coins > 0) {
@@ -635,11 +635,6 @@ final class LullRun implements Listener {
             }, i * 24L);
         }
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f, 0.8f);
-        player.sendMessage(LullText.c(german
-                ? "§dResonanzlauf geschafft §8· §f+" + splinters + " Lullsplitter" + (coins > 0 ? " §8· §6+" + coins + " Münzen" : "")
-                + (xp > 0 ? " §8· §b+" + xp + " Bergbau-EXP" : "") + (moduleLine != null ? " §8· " + moduleLine : "")
-                : "§dResonance Run done §8· §f+" + splinters + " Lull Splinters" + (coins > 0 ? " §8· §6+" + coins + " coins" : "")
-                + (xp > 0 ? " §8· §b+" + xp + " Mining EXP" : "") + (moduleLine != null ? " §8· " + moduleLine : "")));
     }
 
     private static void give(Player player, ItemStack item) {
@@ -685,9 +680,38 @@ final class LullRun implements Listener {
         BossBar.Color color = BossBar.Color.PURPLE;
         HudTop.Tier tier = HudTop.Tier.PROGRESS;
         if (!active(player)) {
-            if (done(player) > 0) {
+            if (done(player) > 0 && lv.drillMade(player)) {
                 // Veterans know the way: no standing hint.
                 hideBar(player);
+                return;
+            }
+            if (done(player) > 0) {
+                // The first loop ends at Gorm's anvil, not at the first ring (2026-12-09, Robb: "angenehm nach unten
+                // und dann auch durch die Lullveins geführt"): until he forged the drill, the card names what the
+                // first head still wants and who makes it.
+                LullForge.Cost head = LullForge.HEAD[1];
+                int splinters = lv.splinters(player);
+                int diamonds = LullItems.count(player, LullItems.plain(head.m1()));
+                String drill = de ? "§7Dein Bohrer §8· " : "§7Your drill §8· ";
+                if (splinters >= head.splinters() && diamonds >= head.n1()) {
+                    text = LullText.c(drill + (de ? "§6Meister Gorm §7schmiedet ihn (Kernring, Süden)"
+                            : "§6Master Gorm §7forges it (Core Ring, south)"));
+                } else if (splinters < head.splinters()) {
+                    text = LullText.c(drill + (de ? "§dLullsplitter §f" : "§dLull Splinters §f") + splinters + "/" + head.splinters()
+                            + (de ? " §8· §7noch ein Lauf bei §dYsolde" : " §8· §7another run with §dYsolde")
+                            + (diamonds < head.n1() ? (de ? " §8· §bDiamanten §f" : " §8· §bDiamonds §f") + diamonds + "/" + head.n1() : ""));
+                } else {
+                    text = LullText.c(drill + (de ? "§bDiamanten §f" : "§bDiamonds §f") + diamonds + "/" + head.n1()
+                            + (de ? " §8· §7oben im §bHimmel" : " §8· §7up in §bHeaven"));
+                }
+                progress = Math.min(1f, (Math.min(1f, splinters / (float) head.splinters())
+                        + Math.min(1f, diamonds / (float) head.n1())) / 2f);
+                BossBar bar = bars.computeIfAbsent(player.getUniqueId(),
+                        id -> BossBar.bossBar(Component.empty(), 0f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS));
+                bar.name(BarChrome.component(BarChrome.Family.HINT, BarChrome.Icon.HINT, text));
+                bar.progress(Math.max(0f, Math.min(1f, progress)));
+                bar.color(color);
+                HudTop.show(player, bar, HudTop.Tier.HINT);
                 return;
             }
             text = LullText.c(de ? "§7Lullveins §8· §dYsolde §7wartet am Herz-Pult (Kernring, Osten)"

@@ -444,8 +444,14 @@ public final class ForgeWorks implements Listener {
         Rank after = Rank.of(profile.forgeRep);
         MineText.bar(player, "§6⚒ +" + amount + " Forge Reputation §8· §7" + reason);
         if (after.ordinal() > before.ordinal()) {
-            player.sendMessage("§6⚒ Forge rank up: " + after.colored() + " §8· §7" + MineLesson.t(player,
-                    "Brann has more for you at the forge.", "Brann hat an der Schmiede mehr für dich."));
+            // a moment later than the reputation line, over the hotbar too (never the chat)
+            String rankLine = "§6⚒ " + MineLesson.t(player, "Forge rank up: ", "Schmiede-Rang: ") + after.colored()
+                    + " §8· §7" + MineLesson.t(player, "Brann has more for you at the forge.", "Brann hat an der Schmiede mehr für dich.");
+            org.bukkit.Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
+                if (player.isOnline()) {
+                    MineText.bar(player, rankLine);
+                }
+            }, 50L);
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.8f, 0.7f);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.6f, 0.9f);
             MineSkills.bonus(player, 100 * after.ordinal());
@@ -459,10 +465,11 @@ public final class ForgeWorks implements Listener {
         isle.profiles().markDirty();
         addRep(player, 40L * Math.max(1, tier), "Blueprint Tier " + MineText.roman(tier) + " at Brann's anvil");
         if (tier >= 4) {
-            var line = MineText.legacy("§6⚒ " + player.getName() + " §7forged a §6Tier IV §7blueprint tool at the Eldervale forge."
-                    + " §8The whole mountain heard it.");
+            String line = "§6⚒ " + player.getName() + " §7forged a §6Tier IV §7blueprint tool. §8The whole mountain heard it.";
             for (Player visitor : MineWorld.visitors(isle.plugin())) {
-                visitor.sendMessage(line);
+                if (!visitor.equals(player)) {
+                    MineText.bar(visitor, line);
+                }
             }
         }
     }

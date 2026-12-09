@@ -164,7 +164,9 @@ public final class QuestHint {
         // Spots on the Mining Isle come from the isle itself: it was rebuilt on 2026-12-04 and the coordinates kept
         // here still led to Otto's old desk and the old shaft (Robb: "sobald wick fertig is, wird man zur ottos alten
         // position geschickt?").
-        String isleKey = key.equals("mine_isle_otto") ? "mine_otto" : key.equals("chain_shaft") ? "chain_shaft" : null;
+        String isleKey = key.equals("mine_isle_otto") ? "mine_otto" : key.equals("chain_shaft") ? "chain_shaft"
+                // the lift stations' bells on the way down (skill strand 1, 2026-12-09): mine_bell_s2 -> bell_s2
+                : key.startsWith("mine_bell_") ? key.substring(5) : null;
         if (isleKey != null) {
             try {
                 de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();

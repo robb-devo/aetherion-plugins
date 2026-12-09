@@ -4,8 +4,9 @@ enabled: true
 # auto = only on the main server; here = this server; 'off' = nowhere (write it in quotes: plain off is read as false)
 host: auto
 world: lullveins
-# false = only admins (aetherion.mines.admin) may go in. Open it with /lullveins admin open.
-open: false
+# false = only admins (aetherion.mines.admin) may go in. /lullveins admin open|close switches it. Open for players
+# since 2026-12-09 (Robb: the mining road leads down the isle and through the Lullveins).
+open: true
 min-mining-level: 30
 # Kalle's chain shaft, the way down from the Mining Isle: "x y z yaw" in the isle's world (yaw = the way out of the
 # cage, 180 = north). The default stands on the floor of the isle's cavern, twenty blocks from where the lift

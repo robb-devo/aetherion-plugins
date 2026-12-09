@@ -92,6 +92,8 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private LullJournal journal;
     /** Set on a player who has stood in Lullveins: the Journal (AetherionItems) lists the Lullveins page for them. */
     private NamespacedKey seenKey;
+    /** Set when Master Gorm forged the player's first drill: the first loop of the Lullveins is walked. */
+    private final NamespacedKey drillKey;
     private final Map<UUID, Location> exits = new ConcurrentHashMap<>();
     private BukkitTask task;
     private boolean running;
@@ -100,6 +102,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     public Lullveins(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "lullveins.yml");
+        this.drillKey = new NamespacedKey(plugin, "lull_drill_made");
         reload();
     }
 
@@ -247,6 +250,31 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     /** The player has been down here before. */
     public boolean knowsPlace(Player player) {
         return knows(player);
+    }
+
+    /** Master Gorm has forged this player's Lull Drill (marked at the forge; one carried counts too). */
+    public boolean drillMade(Player player) {
+        if (player.getPersistentDataContainer().has(drillKey, org.bukkit.persistence.PersistentDataType.BYTE)) {
+            return true;
+        }
+        if (items == null) {
+            return false;
+        }
+        for (org.bukkit.inventory.ItemStack item : player.getInventory().getStorageContents()) {
+            if (item != null && items.isDrill(item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void markDrill(Player player) {
+        player.getPersistentDataContainer().set(drillKey, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+    }
+
+    /** Lull Splinters the player carries. */
+    public int splinters(Player player) {
+        return items == null ? 0 : LullItems.count(player, items::isSplinter);
     }
 
     // ── Where it runs ────────────────────────────────────────────────────────────────────────────────────────

@@ -649,10 +649,13 @@ public final class CrystalFinds implements Listener {
             isle.props().refresh();
         }
         if (geode.grade == Grade.HEARTSTONE) {
-            Component shout = MineText.legacy("§6✦ " + player.getName() + " §7pulled a §6Heartstone §7"
-                    + geode.ore.crystalName() + " out of the Undercroft. §8The mountain is going to want that back.");
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                online.sendMessage(shout);
+            // the isle hears it over the hotbar; the chat stays the players' (one display language, Robb 2026-12-05)
+            String shout = "§6✦ " + player.getName() + " §7pulled a §6Heartstone §7" + geode.ore.crystalName()
+                    + " out of the rock. §8The mountain is going to want that back.";
+            for (Player visitor : MineWorld.visitors(isle.plugin())) {
+                if (!visitor.equals(player)) {
+                    MineText.bar(visitor, shout);
+                }
             }
         }
     }

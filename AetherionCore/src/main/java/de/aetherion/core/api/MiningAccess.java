@@ -77,6 +77,32 @@ public interface MiningAccess {
     }
 
     /**
+     * The player rang the bell of this Mining Isle lift station ({@code s1}..{@code s4}), which means they walked down
+     * there once. True when there is no such bell (an older Mining jar, no isle on this server).
+     */
+    default boolean rangStationBell(Player player, String stop) {
+        return true;
+    }
+
+    /** The player stands in the Lullveins world right now (its own guide leads there, the strand is silent). */
+    default boolean inLullveins(Player player) {
+        return false;
+    }
+
+    /**
+     * Master Gorm has forged this player's Lull Drill (the end of the first Lullveins loop). An older Mining jar
+     * answers true, so nobody is sent down for a step that does not exist there.
+     */
+    default boolean lullveinsDrillMade(Player player) {
+        return true;
+    }
+
+    /** Lull Splinters the player carries (0 without the Lullveins). */
+    default int lullSplinters(Player player) {
+        return 0;
+    }
+
+    /**
      * Ore-only Fortune from Mining loops (ore mastery, Strike Rhythm, Hearth rations, depth,
      * specimen cabinet). Added by the Items harvest listener to ore / mineral payouts only —
      * never to crops, logs or fish.

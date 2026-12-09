@@ -1,5 +1,6 @@
 package de.aetherion.mining.lullveins;
 
+import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 
 import net.kyori.adventure.text.Component;
@@ -29,9 +30,10 @@ final class LullText {
         return LegacyComponentSerializer.legacySection().deserialize(legacy == null ? "" : legacy);
     }
 
+    /** A short line over the hotbar, never in the chat (Robb 2026-12-05: one display language, chat is for players). */
     static void say(Player player, String en, String de) {
         if (player != null) {
-            player.sendMessage(c(t(player, en, de)));
+            ActionBarLane.show(player, c(t(player, en, de)), 80);
         }
     }
 }

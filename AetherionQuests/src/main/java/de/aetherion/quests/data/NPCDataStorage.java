@@ -470,6 +470,15 @@ public class NPCDataStorage {
      * =============================================================
      */
 
+    /** The world name an NPC was saved in (null when none is saved); the world itself may not be loaded here. */
+    public String getSavedWorldName(String npcId) {
+        if (npcId == null || npcId.isEmpty()) {
+            return null;
+        }
+        String name = config.getString("npcs." + npcId + ".world");
+        return name == null || name.isEmpty() ? null : name;
+    }
+
     public boolean hasSavedNPC(
             String npcId
     ) {
