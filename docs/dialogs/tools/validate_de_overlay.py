@@ -120,8 +120,9 @@ if not isinstance(get(de, "talk.ledger.desk.more"), str):
 # ---------------------------------------------------------------- 3. intros + completed
 dm = java("dialog/DialogManager.java")
 intro_ids = set(re.findall(r'dialogId\.equalsIgnoreCase\(\s*"([a-z0-9_]+)"', dm))
-intro_ids |= {"arena_proctor_vial", "arena_proctor_self", "arena_proctor_done", "fishing_before_egon",
-              "tutorial_blocked", "ledger_blocked", "egon_kit_handoff", "egon_arrival_call", "egon_greet_near"}
+# Asked for by id outside getDialogLines. (Egon's lines, the fishing gate and the two "blocked" lines went with his
+# quest on 2026-12-09.)
+intro_ids |= {"arena_proctor_vial", "arena_proctor_self", "arena_proctor_done"}
 for dialog_id in sorted(intro_ids):
     if get(de, f"dialogs.{dialog_id}") is None:
         fails.append(f"[dialogs] no DE for dialogs.{dialog_id}")
