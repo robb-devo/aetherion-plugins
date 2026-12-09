@@ -713,6 +713,7 @@ public final class MineCast implements Listener {
             return;
         }
         isle.compass().met(player, role);
+        isle.lesson().onMet(player, role);
         // Everyone talks first (bubble + chips); the board sits one chip away. Classic chat players get the board.
         TalkDesk desk = desks.get(role);
         if (desk != null && desk.click(player)) {

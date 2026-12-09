@@ -214,6 +214,7 @@ public final class MineCompass {
 
     private void enter(Player player, MineDistricts.District district, boolean announce) {
         MineProfiles.Profile profile = isle.profiles().of(player);
+        String blurb = district.blurb(de.aetherion.core.api.AetherServices.german(player));
         boolean fresh = profile.districts.add(district.id());
         if (!fresh) {
             cartographer(player, profile);
@@ -225,15 +226,15 @@ public final class MineCompass {
             if (district.major()) {
                 HudStage.title(player, Title.title(
                         MineText.legacy(district.colored()),
-                        MineText.legacy("§7Discovered §8· §f" + found + "§7/§f" + total
-                                + (district.blurb().isBlank() ? "" : " §8· §7" + district.blurb())),
+                        MineText.legacy(MineLesson.t(player, "§7Discovered", "§7Entdeckt") + " §8· §f" + found + "§7/§f" + total
+                                + (blurb.isBlank() ? "" : " §8· §7" + blurb)),
                         Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1800), Duration.ofMillis(400))
                 ));
                 player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.9f, 0.9f);
             } else {
                 // Small places: one short line, no screen title.
                 MineText.bar(player, "§e✦ " + district.colored()
-                        + (district.blurb().isBlank() ? "" : " §8· §7" + district.blurb())
+                        + (blurb.isBlank() ? "" : " §8· §7" + blurb)
                         + " §8· §f" + found + "§7/§f" + total);
                 barHeld.put(player.getUniqueId(), System.currentTimeMillis() + DISCOVERY_LINE_MS);
             }
@@ -244,7 +245,7 @@ public final class MineCompass {
             return;
         }
         if (announce) {
-            MineText.bar(player, district.colored() + (district.blurb().isBlank() ? "" : " §8· §7" + district.blurb()));
+            MineText.bar(player, district.colored() + (blurb.isBlank() ? "" : " §8· §7" + blurb));
         }
     }
 

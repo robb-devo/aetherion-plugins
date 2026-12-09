@@ -97,7 +97,7 @@ public final class MineMenus implements Listener {
             List<String> lore = new ArrayList<>();
             lore.add("§8" + district.kind().noun());
             if (known && !district.blurb().isBlank()) {
-                lore.add("§7" + district.blurb());
+                lore.add("§7" + district.blurb(de.aetherion.core.api.AetherServices.german(player)));
             }
             if (district.maxY() < 300 || district.minY() > -64) {
                 lore.add("§8Y " + (int) Math.max(-64, district.minY()) + " to " + (int) Math.min(320, district.maxY()));

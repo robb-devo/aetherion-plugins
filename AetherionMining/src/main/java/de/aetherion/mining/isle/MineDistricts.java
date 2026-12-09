@@ -128,9 +128,46 @@ public final class MineDistricts {
      * up top since the isle has one forge (2026-12-04), so that one line is read as the new one.
      */
     private static String blurb(String configured) {
-        return "Brann's forge at the bottom of the North Pit.".equals(configured)
-                ? "The old fires at the bottom of the North Pit. Brann forges up top now." : configured;
+        return switch (configured) {
+            case "Brann's forge at the bottom of the North Pit." ->
+                    "The old fires at the bottom of the North Pit. Brann forges up top now.";
+            // Robb 2026-12-09: the forge and Ilse's office were "never shown or explained". Their lines now say what
+            // you do there (the live config keeps the old wording, so the old line is read as the new one).
+            case "Brann's fire and the drop hammer. Pip keeps it breathing." ->
+                    "Brann raises blueprint tools and sells Marks. Pip keeps the fire breathing.";
+            case "Ilse's scales, the Specimen Cabinet, the record board." ->
+                    "Ilse grades and buys your crystal finds. Specimen Cabinet, record board.";
+            default -> configured;
+        };
     }
+
+    /**
+     * German lines for the places (Ben's DE account 2026-12-08 saw every one in English). Kept in code so the live
+     * config needs no patch; a district without an entry shows its configured line.
+     */
+    private static final Map<String, String> BLURB_DE = Map.ofEntries(
+            Map.entry("landing", "Hier setzt dich das Pad ab. Old Wick hütet die Lampen."),
+            Map.entry("wicks_bench", "Ein Brocken Fels am Landeplatz. Erste Kohle, erstes Kupfer."),
+            Map.entry("headframe", "Das Fördergerüst und der Lift. Jeder Weg nach unten beginnt hier."),
+            Map.entry("contract_office", "Otto stempelt. Der Vorarbeiter brüllt."),
+            Map.entry("the_forge", "Brann hebt Bauplan-Werkzeuge und verkauft Marken. Pip hält das Feuer am Atmen."),
+            Map.entry("assay_office", "Ilse bewertet und kauft deine Kristallfunde. Fundschrank, Rekordtafel."),
+            Map.entry("the_hearth", "Nans Küche. Bezahlt wird in Erz."),
+            Map.entry("ore_yard", "Hier wird das Erz des Tages gekippt, sortiert und gewogen."),
+            Map.entry("lantern_row", "Die Ringstraße um die Grube. Jedes Haus schaut in den Schacht."),
+            Map.entry("terraces", "Die offene Grube. Drei Stufen Kohle und Kupfer unterm Himmel."),
+            Map.entry("kips_siding", "Kip, sein Hunt Grumble und die Weichen. Achtung, Schienen."),
+            Map.entry("terrace_station", "Erster Halt des Lifts. Läute die Glocke, dann kennt dich der Korb."),
+            Map.entry("galleries_station", "Zweiter Halt. Zwei Hallen gehen vom Ring ab."),
+            Map.entry("long_cut", "Ein breiter Schnitt, angefangen und nie fertig geworden."),
+            Map.entry("needle_gallery", "Steinnadeln vom Boden bis zur Decke. Eisen und Redstone dazwischen."),
+            Map.entry("deep_works_station", "Dritter Halt. Die große Halle und der Schnitt zum Tageslicht."),
+            Map.entry("great_works", "Die alte Zentralhalle. Säulen so dick wie Häuser."),
+            Map.entry("sunder_cut", "Ein Schlitz durch die ganze Wand. Am Ende Tageslicht."),
+            Map.entry("undercroft", "Der Platz am Ende des Abstiegs. Darunter fährt nur noch der Lift."),
+            Map.entry("rootdeep", "Eine weite, flache Grotte. Gold, Lapis und die ersten Smaragde."),
+            Map.entry("emberseam", "Hier läuft Lava im Boden. Es wird heiß. Schnell."),
+            Map.entry("last_lamp", "Hollis' Lager am Grund der Höhle. Von hier geht Kalles Kettenschacht weiter."));
 
     public record District(String id, String name, Kind kind, String blurb, List<Circle> circles,
                            double minY, double maxY, Location anchor, boolean major) {
@@ -149,6 +186,17 @@ public final class MineDistricts {
 
         public String colored() {
             return kind.color() + name;
+        }
+
+        /** The place's line in the reader's language (German from {@code BLURB_DE}, else the configured line). */
+        public String blurb(boolean german) {
+            if (german && !blurb.isBlank()) {
+                String de = BLURB_DE.get(id);
+                if (de != null) {
+                    return de;
+                }
+            }
+            return blurb;
         }
 
         /**
