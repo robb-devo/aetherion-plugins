@@ -207,7 +207,8 @@ public final class BorderlandsRiteService implements Listener {
         if (service == null || location == null || location.getWorld() == null) {
             return false;
         }
-        return service.inMobSafeZone(location) || service.inActiveBossBubble(location);
+        return service.inMobSafeZone(location) || service.inActiveBossBubble(location)
+                || BorderlandsGround.inCinderCamp(location);
     }
 
     private boolean inMobSafeZone(Location location) {

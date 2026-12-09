@@ -143,7 +143,10 @@ class BorderlandsGroundTest {
         // Vex stands at 161.5 58 73.5; Cinder's camp lies about 49 blocks south-west of him
         assertTrue(BorderlandsGround.safe(at(161.5, 58, 85.5)), "a few steps in from the gate");
         assertTrue(BorderlandsGround.inYard(at(161.5, 58, 85.5)));
-        assertFalse(BorderlandsGround.safe(at(141.5, 62, 118.5)), "Cinder's camp is field");
+        assertTrue(BorderlandsGround.safe(at(141.5, 62, 118.5)), "Cinder's camp is a yard too (Robb 2026-12-09)");
+        assertTrue(BorderlandsGround.inCinderCamp(at(141.5, 62, 118.5)));
+        assertFalse(BorderlandsGround.spawnable(world, 141, 118, false), "nothing spawns at Cinder's camp");
+        assertFalse(BorderlandsGround.safe(at(141.5, 62, 142.5)), "the field beyond her camp is still field");
         assertFalse(BorderlandsGround.safe(at(251.5, 65, 173.5)), "the Warden's field");
         assertTrue(BorderlandsGround.safe(at(165.5, 58, 60.5)), "the road outside");
     }

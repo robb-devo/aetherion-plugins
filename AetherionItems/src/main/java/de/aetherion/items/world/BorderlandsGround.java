@@ -28,13 +28,20 @@ import java.io.InputStream;
  *
  * <p>Three rules hang on it. Monsters of the Borderlands spawn only inside, a few blocks off the wall, and never in
  * Vex's yard, the clear ground behind the gate where players arrive. A monster that leaves the land or walks into
- * the yard is sent back or removed ({@code MobZoneService}). And no Borderlands monster takes aim at a player who
+ * the yard is sent back or removed ({@code MobZoneService}). Cinder's camp is a yard too (smaller). And no Borderlands monster takes aim at a player who
  * stands in the yard or outside the wall, so a chase ends at the line.
  */
 public final class BorderlandsGround implements Listener {
 
     /** Clear ground around Vex inside the gate: no monster spawns here, none stays, none hunts a player in it. */
     public static final double YARD_RADIUS = 28.0;
+    /**
+     * Cinder's camp (the scout who ties the grappling hook), about 49 blocks from Vex, deep in the field. Robb
+     * 2026-12-09: monsters attacked the player all through her dialogue. Same rules as Vex's yard, a smaller disk.
+     */
+    public static final double CAMP_X = 141.5;
+    public static final double CAMP_Z = 118.5;
+    public static final double CAMP_RADIUS = 16.0;
     /** A surface monster spawns at least this far from the wall, the closing hills and the cliff. */
     public static final int SPAWN_MARGIN = 6;
     /** Blocks around the land (the wall's outer face, the gate) that are as quiet as the land itself. */
@@ -216,12 +223,27 @@ public final class BorderlandsGround implements Listener {
         return ground.code(at.getBlockX(), at.getBlockZ()) >= 2;
     }
 
-    /** Vex's yard: the clear ground around him, on the surface. */
+    /** Vex's yard (the clear ground around him) and Cinder's camp: clear ground on the surface. */
     public static boolean inYard(Location at) {
         if (at == null || at.getY() <= WildlifeLooks.CRYPT_CEILING_Y) {
             return false;
         }
-        return WildlifeLooks.nearVex(at, YARD_RADIUS * YARD_RADIUS);
+        return WildlifeLooks.nearVex(at, YARD_RADIUS * YARD_RADIUS) || inCinderCamp(at);
+    }
+
+    /** The clear ground round Cinder's camp, on the surface, in the Borderlands world. */
+    public static boolean inCinderCamp(Location at) {
+        if (at == null || at.getWorld() == null || !active(at.getWorld())
+                || at.getY() <= WildlifeLooks.CRYPT_CEILING_Y) {
+            return false;
+        }
+        return campColumn(at.getX(), at.getZ());
+    }
+
+    private static boolean campColumn(double x, double z) {
+        double dx = x - CAMP_X;
+        double dz = z - CAMP_Z;
+        return dx * dx + dz * dz <= CAMP_RADIUS * CAMP_RADIUS;
     }
 
     /**
@@ -237,7 +259,7 @@ public final class BorderlandsGround implements Listener {
         if (crypt) {
             return code != 0;
         }
-        return code >= 2 && code - 1 >= SPAWN_MARGIN;
+        return code >= 2 && code - 1 >= SPAWN_MARGIN && !campColumn(x + 0.5, z + 0.5);
     }
 
     /**
@@ -308,9 +330,12 @@ public final class BorderlandsGround implements Listener {
         if (last == null || now - last > 6000L) {
             told.put(player.getUniqueId(), now);
             boolean german = de.aetherion.core.api.AetherServices.german(player);
+            boolean camp = inCinderCamp(player.getLocation());
             de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.Component.text(german
-                    ? "Vex' Hof ist sicherer Boden: von hier triffst du keine Monster. Geh hinaus ins Feld."
-                    : "Vex's yard is safe ground: you can't hurt monsters from here. Step out into the field.",
+                    ? (camp ? "Cinders Lager ist sicherer Boden: von hier triffst du keine Monster. Geh hinaus ins Feld."
+                    : "Vex' Hof ist sicherer Boden: von hier triffst du keine Monster. Geh hinaus ins Feld.")
+                    : (camp ? "Cinder's camp is safe ground: you can't hurt monsters from here. Step out into the field."
+                    : "Vex's yard is safe ground: you can't hurt monsters from here. Step out into the field."),
                     net.kyori.adventure.text.format.NamedTextColor.GRAY), 80, 5);
         }
     }

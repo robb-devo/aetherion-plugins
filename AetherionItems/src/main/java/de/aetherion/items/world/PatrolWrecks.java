@@ -48,8 +48,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * the gate, a camp with one bedroll too many, a skull on a spear that faces the wall.
  *
  * <p>A wreck is a handful of display entities and one invisible click box. Searching it (right click) gives old
- * iron, the iron the combat road's blades and Combat II are forged from, once every {@link #COOLDOWN_MS} per
- * player and wreck; the first search of each wreck shows its line on the caption plate and counts it (n/8), and
+ * iron, the iron the combat road's blades and Combat II are forged from, and one thing more drawn at random from
+ * what a patrol carried ({@link Find}: silk, a barb, cooked beef, arrows, gold, bones, now and then an emerald), once
+ * every {@link #COOLDOWN_MS} per player and wreck; the first search of each wreck shows its line on the caption plate and counts it (n/8), and
  * the eighth pays a last handful. Nothing here is chat, nothing a vanilla particle.
  *
  * <p>The sites come from the survey of the main world (flat ground, well inside the wall, away from Vex's yard and
@@ -67,6 +68,30 @@ public final class PatrolWrecks implements Listener {
     private static final double HINT_RANGE = 3.6;
     private static final Color RUST = Color.fromRGB(0xC9834A);
     private static final TextColor ACCENT = TextColor.color(0xC9834A);
+
+    /** One thing a search can turn up besides the iron: the pool of what a patrol carried (weights add up freely). */
+    private enum Find {
+        SILK(22, "Borderland Silk", "Grenzland-Seide", "§f"),
+        BARB(12, "Raider's Barb", "Plünderer-Widerhaken", "§6"),
+        RATIONS(20, "Cooked Beef", "Gebratenes Rindfleisch", "§e"),
+        ARROWS(18, "Arrows", "Pfeile", "§f"),
+        GOLD(14, "Gold Nuggets", "Goldnuggets", "§6"),
+        BONES(14, "Bones", "Knochen", "§f"),
+        COIN(5, "Emeralds", "Smaragde", "§a"),
+        ;
+
+        final int weight;
+        final String en;
+        final String de;
+        final String color;
+
+        Find(int weight, String en, String de, String color) {
+            this.weight = weight;
+            this.en = en;
+            this.de = de;
+            this.color = color;
+        }
+    }
 
     private enum Kind { CART, SHIELD, TALLY, SKULL, CAMP, BANNER, FORGE, BLADE }
 
@@ -399,12 +424,25 @@ public final class PatrolWrecks implements Listener {
             iron += IRON_ALL_FOUND;
         }
         give(player, new ItemStack(Material.IRON_INGOT, iron), at);
+        // and one thing more from the patrol's pack, drawn at random (Robb 2026-12-09: the old remains may give something)
+        ItemStack extra = null;
+        Find find = rollFind();
+        if (find != null) {
+            extra = stackOf(find);
+            if (extra != null) {
+                give(player, extra.clone(), at);
+            }
+        }
         player.playSound(at, Sound.ITEM_ARMOR_EQUIP_IRON, SoundCategory.PLAYERS, 0.9f, 0.8f);
         player.playSound(at, Sound.BLOCK_GRAVEL_BREAK, SoundCategory.PLAYERS, 0.7f, 0.8f);
         if (!Vfx.chips(at, Material.IRON_BLOCK.createBlockData(), 8, 0.5)) {
             Vfx.spark(at, RUST, 0.8);
         }
-        ActionBarLane.show(player, Component.text("§a+" + iron + (german ? " §7Altes Eisen" : " §7Old Iron")));
+        String line = "§a+" + iron + (german ? " §7Altes Eisen" : " §7Old Iron");
+        if (extra != null && find != null) {
+            line += " §8· §a+" + extra.getAmount() + " " + find.color + (german ? find.de : find.en);
+        }
+        ActionBarLane.show(player, Component.text(line));
         if (first) {
             Spoken.line(player, "§7" + (german ? site.de() : site.en()));
             List<Component> rows = new ArrayList<>();
@@ -432,6 +470,57 @@ public final class PatrolWrecks implements Listener {
             }
         }
         searched.remove(event.getPlayer().getUniqueId());
+    }
+
+    /** A weighted draw from {@link Find}. */
+    static Find rollFind() {
+        int total = 0;
+        for (Find find : Find.values()) {
+            total += find.weight;
+        }
+        int roll = ThreadLocalRandom.current().nextInt(total);
+        for (Find find : Find.values()) {
+            roll -= find.weight;
+            if (roll < 0) {
+                return find;
+            }
+        }
+        return null;
+    }
+
+    private ItemStack stackOf(Find find) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        switch (find) {
+            case SILK, BARB -> {
+                if (plugin.getItemManager() == null) {
+                    return null;
+                }
+                de.aetherion.items.item.CustomItem make = new de.aetherion.items.item.CustomItem(plugin.getItemManager());
+                ItemStack stack = find == Find.SILK ? make.createBorderlandSilk() : make.createRaiderBarb();
+                if (stack != null && find == Find.SILK) {
+                    stack.setAmount(1 + random.nextInt(2));
+                }
+                return stack;
+            }
+            case RATIONS -> {
+                return new ItemStack(Material.COOKED_BEEF, 3 + random.nextInt(3));
+            }
+            case ARROWS -> {
+                return new ItemStack(Material.ARROW, 8 + random.nextInt(9));
+            }
+            case GOLD -> {
+                return new ItemStack(Material.GOLD_NUGGET, 4 + random.nextInt(6));
+            }
+            case BONES -> {
+                return new ItemStack(Material.BONE, 4 + random.nextInt(5));
+            }
+            case COIN -> {
+                return new ItemStack(Material.EMERALD, 1 + random.nextInt(2));
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 
     private static void give(Player player, ItemStack stack, Location at) {

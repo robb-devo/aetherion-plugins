@@ -122,8 +122,8 @@ public final class OriginAmbience {
                 List.of(new Sample(Sound.ITEM_ELYTRA_FLYING, 0.1f, 0.6f, 0.8f),
                         new Sample(Sound.ENTITY_SKELETON_AMBIENT, 0.15f, 0.5f, 0.7f),
                         new Sample(Sound.BLOCK_MUD_STEP, 0.3f, 0.7f, 0.9f)),
-                List.of(new Sample(Sound.ENTITY_WOLF_HOWL, 0.12f, 0.6f, 0.8f),
-                        new Sample(Sound.ENTITY_SKELETON_AMBIENT, 0.2f, 0.5f, 0.6f),
+                // no wolf howl here: Robb heard one from inside the Borderlands wall (2026-12-09)
+                List.of(new Sample(Sound.ENTITY_SKELETON_AMBIENT, 0.2f, 0.5f, 0.6f),
                         new Sample(Sound.AMBIENT_CAVE, 0.15f, 0.8f, 1.0f)),
                 false, false, false));
     }
