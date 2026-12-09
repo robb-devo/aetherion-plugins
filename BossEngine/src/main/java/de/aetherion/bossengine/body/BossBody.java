@@ -415,6 +415,21 @@ public final class BossBody {
         if (removed || shattering) {
             return;
         }
+        try {
+            step();
+        } catch (RuntimeException failure) {
+            // A body that breaks must not take the fight with it: the boss goes on as the bare mob it is underneath.
+            plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Boss body '" + spec.id() + "' failed and was taken off; the boss fights on as its vanilla mob.", failure);
+            remove();
+            UNSEEN.remove(mob.getUniqueId());
+            if (mob.isValid()) {
+                mob.setInvisible(false);
+            }
+        }
+    }
+
+    private void step() {
         if (!mob.isValid() || mob.isDead()) {
             remove();
             return;
