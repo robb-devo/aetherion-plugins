@@ -13,8 +13,12 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 /**
- * SkyBlock-style boss hits: a chunk of your HP bar, not a vanilla 7-heart tickle.
- * Defense applies to the whole hit. A small floor keeps bosses dangerous.
+ * Boss hits. A boss with a reference health ({@link BossDamage}) hits BY GEAR: the blow is a share of the health he
+ * is tuned for, cut by the whole defense of the one it lands on, so armour, boosters and stats decide how many
+ * blows you live through (Robb 2026-12-09: without armour a boss all but kills with one blow, in good gear with
+ * boosters you take him apart). A few attacks stay a set share of your own health bar whatever you wear:
+ * {@link #fixed} (dodge it or lose that share) and {@link #crush} (leaves you at 1 HP). Bosses without a reference
+ * health, and hits that come from no boss (the tutorial's foe), keep the old rule: a share of your own health bar.
  */
 public final class BossHits {
 
@@ -43,10 +47,32 @@ public final class BossHits {
         return flag != null && flag == (byte) 1;
     }
 
-    /** How much of the HP bar a hit of {@code power} takes, after defense. */
-    private static double share(Player player, double power) {
-        double max = maxHealth(player);
-        double defense = defenseOf(player);
+    /** The least a hit by gear takes: this share of your own health bar (and never less than 1 HP). */
+    static final double GEAR_FLOOR = 0.02;
+
+    /** How much health a hit of {@code power} takes from this player. */
+    private static double share(Player player, Entity source, double power) {
+        double reference = BossDamage.behind(source, player);
+        if (reference > 0.0) {
+            return byGear(reference, power, defenseOf(player), maxHealth(player));
+        }
+        return ofOwnHealth(power, defenseOf(player), maxHealth(player));
+    }
+
+    /**
+     * A hit by gear: the share of the boss's reference health that a hit of {@code power} takes (22 % plus 0.42 %
+     * a point, power between 5 and 320), cut by the whole defense (100 defense halves it). No cap by your own
+     * health: with too little of it one blow kills.
+     */
+    static double byGear(double reference, double power, double defense, double max) {
+        double cappedPower = Math.min(Math.max(power, 5.0), 320.0);
+        double percent = 22.0 + cappedPower * 0.42;
+        double taken = reference * (percent / 100.0) * (100.0 / (100.0 + Math.max(0.0, defense)));
+        return Math.max(Math.max(1.0, max * GEAR_FLOOR), taken);
+    }
+
+    /** The old rule: a share of your own health bar, defense counts little, capped so that no blow kills. */
+    static double ofOwnHealth(double power, double defense, double max) {
         // High-power bosses (Pathwarden-class) must not softcap into a tickle.
         double cappedPower = Math.min(Math.max(power, 5.0), 320.0);
         double percent = 22.0 + cappedPower * 0.42;
@@ -67,7 +93,21 @@ public final class BossHits {
         if (player == null || !player.isValid() || player.isDead() || isApplying(player)) {
             return;
         }
-        double taken = share(player, power);
+        perilOf(player, source, share(player, source, power));
+    }
+
+    /**
+     * A red "!!" hit that takes a set share of your own health bar whatever you wear ({@code fraction} 0.72 = 72 %):
+     * for the few attacks whose answer is to get out of the way, not to wear more.
+     */
+    public static void fixed(Player player, Entity source, double fraction) {
+        if (player == null || !player.isValid() || player.isDead() || isApplying(player)) {
+            return;
+        }
+        perilOf(player, source, Math.max(1.0, maxHealth(player) * Math.min(Math.max(fraction, 0.01), 1.0)));
+    }
+
+    private static void perilOf(Player player, Entity source, double taken) {
         player.getPersistentDataContainer().set(PERIL, PersistentDataType.BYTE, (byte) 1);
         player.getPersistentDataContainer().set(TRUE_DAMAGE, PersistentDataType.BYTE, (byte) 1);
         try {
@@ -82,7 +122,7 @@ public final class BossHits {
         if (player == null || !player.isValid() || player.isDead() || isApplying(player)) {
             return;
         }
-        double taken = share(player, power);
+        double taken = share(player, source, power);
 
         player.getPersistentDataContainer().set(APPLYING, PersistentDataType.BYTE, (byte) 1);
         player.getPersistentDataContainer().set(TRUE_DAMAGE, PersistentDataType.BYTE, (byte) 1);
@@ -167,9 +207,24 @@ public final class BossHits {
             Class<?> capability = Class.forName("de.aetherion.items.model.ItemCapability");
             Object defense = Enum.valueOf((Class) capability, "DEFENSE");
             Object value = statsClass.getMethod("getStat", Player.class, capability).invoke(stats, player, defense);
-            return value instanceof Number number ? number.doubleValue() : 0.0;
+            double total = value instanceof Number number ? number.doubleValue() : 0.0;
+            return total * boosterDefense(items, player);
         } catch (Throwable ignored) {
             return 0.0;
+        }
+    }
+
+    /** The shop booster's defense bonus, as every other hit counts it (DamageListener). */
+    private static double boosterDefense(Object items, Player player) {
+        try {
+            Object boost = items.getClass().getMethod("xpBoost").invoke(items);
+            if (boost == null) {
+                return 1.0;
+            }
+            Object mul = boost.getClass().getMethod("defenseMultiplier", Player.class).invoke(boost, player);
+            return mul instanceof Number number ? Math.max(1.0, number.doubleValue()) : 1.0;
+        } catch (Throwable ignored) {
+            return 1.0;
         }
     }
 

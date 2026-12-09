@@ -77,6 +77,7 @@ public final class BossEngine extends JavaPlugin {
         saveResourceIfMissing("bosses/the_hush.yml");
 
         de.aetherion.bossengine.body.BossBodies.load(this);
+        de.aetherion.bossengine.combat.BossDamage.load(this);
 
         keys = new BossKeys(this);
         skillRegistry = new SkillRegistry(getLogger());

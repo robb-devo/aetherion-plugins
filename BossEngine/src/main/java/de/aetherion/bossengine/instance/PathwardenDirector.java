@@ -498,7 +498,8 @@ final class PathwardenDirector {
                 if (dx * dx + dz * dz > VERDICT_RADIUS * VERDICT_RADIUS || Math.abs(l.getY() - at.getY()) > 3.5) {
                     continue;
                 }
-                BossHits.peril(player, boss, 300);
+                // the verdict's cage: get out of it or lose 72 % of your health, whatever you wear
+                BossHits.fixed(player, boss, 0.72);
                 player.addPotionEffect(new PotionEffect(slowness(), 40, 1, false, true, true));
             }
         });
@@ -572,7 +573,8 @@ final class PathwardenDirector {
                 continue;
             }
             rebukeHit.add(player.getUniqueId());
-            BossHits.peril(player, entity, 260);
+            // the rebuke's wave: jump it or lose 72 % of your health, whatever you wear
+            BossHits.fixed(player, entity, 0.72);
             Vector away = d < 0.01 ? new Vector(1, 0, 0) : new Vector(dx / d, 0, dz / d);
             player.setVelocity(away.multiply(1.4).setY(0.45));
         }

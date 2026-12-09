@@ -1,0 +1,88 @@
+package de.aetherion.bossengine.combat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * The numbers of a boss hit by gear. Robb 2026-12-09: without armour a boss all but kills with one blow, in good
+ * armour with boosters you take him apart; armour, boosters and stats decide, not a set share of your own health.
+ * The gear rows are the combat sets as the recipes give them (health, defense).
+ */
+class BossHitsTest {
+
+    /** {health, defense}: no armour, the Simple set, Combat I to V. */
+    private static final double[][] GEAR = {{20, 0}, {20, 7}, {58, 22}, {88, 38}, {136, 66}, {190, 108}, {242, 172}};
+    private static final double RITE = BossDamage.of("bridge_troll");
+    private static final double WARDEN = BossDamage.of("pathwarden");
+
+    private static int blows(double reference, double power, double[] gear) {
+        return (int) Math.ceil(gear[0] / BossHits.byGear(reference, power, gear[1], gear[0]));
+    }
+
+    @Test
+    void theRoadsBossesHaveAReference() {
+        for (String id : new String[] {"bridge_troll", "hollow_lurker", "mcnugget", "skuldugery", "pathwarden"}) {
+            assertTrue(BossDamage.of(id) > 0, id);
+        }
+        assertEquals(0.0, BossDamage.of("hollow_sun"), "the Exile keeps the old rule until its own numbers are set");
+        assertEquals(0.0, BossDamage.of(null));
+    }
+
+    @Test
+    void withoutArmourARiteBossKillsWithOneBlow() {
+        // his plain blows are of strength 30 to 42
+        assertEquals(1, blows(RITE, 34, GEAR[0]));
+        assertEquals(1, blows(RITE, 42, GEAR[1]));
+        assertTrue(blows(RITE, 34, GEAR[1]) <= 2);
+    }
+
+    @Test
+    void everyArmourStepLivesThroughMoreBlows() {
+        int before = 0;
+        int[] want = {1, 1, 4, 6, 10, 17, 29};
+        for (int i = 0; i < GEAR.length; i++) {
+            int n = blows(RITE, 40, GEAR[i]);
+            assertTrue(n >= before, "step " + i);
+            assertEquals(want[i], n, "rite boss, strength 40, gear step " + i);
+            before = n;
+        }
+        // Combat I is what the Warden asks for: the first boss is a fight, not a slap
+        assertTrue(blows(RITE, 60, GEAR[2]) >= 3);
+    }
+
+    @Test
+    void thePathwardenIsForCombatThree() {
+        // his blows are of strength 280 to 520 (the scale ends at 320)
+        assertEquals(1, blows(WARDEN, 520, GEAR[1]));
+        assertEquals(2, blows(WARDEN, 520, GEAR[2]));
+        assertEquals(4, blows(WARDEN, 520, GEAR[4]));
+        assertTrue(blows(WARDEN, 520, GEAR[6]) >= 9);
+    }
+
+    @Test
+    void defenseCountsInFull() {
+        double bare = BossHits.byGear(60, 40, 0, 100);
+        assertEquals(bare / 2, BossHits.byGear(60, 40, 100, 100), 1e-9);
+        assertEquals(bare / 3, BossHits.byGear(60, 40, 200, 100), 1e-9);
+        // more health does not make the blow bigger
+        assertEquals(bare, BossHits.byGear(60, 40, 0, 400), 1e-9);
+    }
+
+    @Test
+    void aBlowIsNeverNothing() {
+        assertEquals(1000 * BossHits.GEAR_FLOOR, BossHits.byGear(60, 5, 5000, 1000), 1e-9);
+        assertEquals(1.0, BossHits.byGear(60, 5, 5000, 20), 1e-9);
+    }
+
+    @Test
+    void theOldRuleIsUntouched() {
+        // a share of your own bar: 22 % + 0.42 % a point, capped at 45 % below strength 120, never under 6 HP
+        assertEquals(100 * 0.241, BossHits.ofOwnHealth(5, 0, 100), 1e-9);
+        assertEquals(100 * 0.45, BossHits.ofOwnHealth(100, 0, 100), 1e-9);
+        assertEquals(100 * 0.72, BossHits.ofOwnHealth(300, 0, 100), 1e-9);
+        assertEquals(6.0, BossHits.ofOwnHealth(5, 0, 20), 1e-9);
+        assertEquals(10 * 0.45, BossHits.ofOwnHealth(5, 0, 10), 1e-9);
+    }
+}

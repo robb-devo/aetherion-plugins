@@ -4199,3 +4199,23 @@ compiled and tested offline; **nothing of it was seen in a game client** at the 
   first search, a count n/8 as a HUD note, 24 more for the eighth. Only on the server that has the Borderlands.
 - **Pack.** `build_served_pack.py` copies `models/item/boss`, `textures/item/boss`, `models/item/weapon`,
   `textures/item/weapon`; `gui_icons.json` has the rows. The served pack must be rebuilt and swapped with the jars.
+
+### Boss hits by gear (2026-12-09 evening, Robb's rule, PR after #353)
+
+Robb: armour, boosters and stats must decide a boss fight; without armour a boss all but kills with one blow, in
+good armour with boosters you take him apart; only a few attacks may take a set share. `BossHits` had taken a share
+of the player's OWN health bar (defense at 45 %, floor 8 %, cap 45 to 72 %), so every set died in about four blows.
+
+- `combat/BossDamage`: a reference health per boss id (code defaults, because live boss files are never
+  overwritten; `config.yml` `damage.reference-health.<id>` overrides, 0 = old rule). Rite bosses 60, Pathwarden 40.
+  Every other boss (Exile, dungeons, The Hush) and every hit that comes from no BossEngine boss (the tutorial's
+  foe, Gnomon) keeps the old rule until its own numbers are set: one line in that table.
+- `BossHits.byGear`: blow = reference x (22 % + 0.42 % a point of strength, 5 to 320) x 100 / (100 + defense), the
+  whole defense (equipment stats with socketed boosters, times the shop booster's bonus), no cap by the own health,
+  floor 2 % of the own bar. The boss behind a hit is the source entity, else the nearest boss in a fight within 96
+  blocks (boulders, minions, waves).
+- `BossHits.fixed(player, source, fraction)`: the set-share attack (red "!!", dodge it): the Pathwarden's verdict
+  cage and rebuke wave take 72 % whatever you wear, as before. `crush` (leaves 1 HP) is unchanged.
+- Blows to kill at strength 40, computed (`BossHitsTest`), nothing played: rite boss: no armour 1, Simple 1,
+  Combat I 4, II 6, III 10, IV 17, V 29. Pathwarden (strength 520): Simple 1, Combat I 2, III 4, V 11.
+- Start-up line `[Proof] Boss damage: by gear (reference health) for ...`.
