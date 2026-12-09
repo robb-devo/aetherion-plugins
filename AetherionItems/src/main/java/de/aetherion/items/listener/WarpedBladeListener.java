@@ -1,7 +1,9 @@
 package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.Vfx;
 import de.aetherion.items.combat.AbilityCooldownHud;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.item.DungeonCore;
 import de.aetherion.items.manager.ItemManager;
 
@@ -160,11 +162,22 @@ public class WarpedBladeListener implements Listener {
         new Transit(player, from, dest).runTaskTimer(plugin, 0L, 1L);
     }
 
+    /** Spores: the hollow teal rings of the blade, drifting {@code rise} blocks (down when negative). */
+    private static void spores(Location at, int count, double spread, double rise, int ticks) {
+        int bright = Math.max(1, count / 3);
+        WeaponVfx.drift(at, WeaponVfx.Piece.SPORE, TEAL, count - bright, spread, new Vector(0, rise, 0), 0.12, ticks);
+        WeaponVfx.drift(at, WeaponVfx.Piece.SPORE, GLOW, bright, spread, new Vector(0, rise * 1.2, 0), 0.09, ticks);
+    }
+
+    private static double random(double spread) {
+        return spread <= 0 ? 0 : java.util.concurrent.ThreadLocalRandom.current().nextDouble(-spread, spread);
+    }
+
     private static void sputter(Player player) {
         Location at = player.getLocation().add(0, 0.1, 0);
         World world = player.getWorld();
-        world.spawnParticle(Particle.BLOCK, at, 8, 0.25, 0.02, 0.25, 0.05, NYLIUM);
-        world.spawnParticle(Particle.WARPED_SPORE, at.clone().add(0, 0.8, 0), 6, 0.15, 0.2, 0.15, 0.01);
+        Vfx.chips(at, NYLIUM, 3, 0.6);
+        spores(at.clone().add(0, 0.6, 0), 3, 0.18, 0.5, 18);
         world.playSound(at, Sound.BLOCK_ROOTS_BREAK, 0.5f, 0.6f);
     }
 
@@ -275,7 +288,9 @@ public class WarpedBladeListener implements Listener {
                     grip.add(root);
                 }
             }
-            world.spawnParticle(Particle.BLOCK, originFloor.clone().add(0, 0.1, 0), 14, 0.45, 0.02, 0.45, 0.05, NYLIUM);
+            // the floor breaks open where the roots come up
+            Vfx.chips(originFloor.clone().add(0, 0.1, 0), NYLIUM, 6, 0.9);
+            WeaponVfx.crack(originFloor.clone().add(0, 0.02, 0), DEEP, 1.25, 44);
             world.playSound(originFloor, Sound.BLOCK_NYLIUM_BREAK, 0.8f, 0.6f);
             world.playSound(originFloor, Sound.BLOCK_SCULK_SPREAD, 0.6f, 1.3f);
             world.playSound(originFloor, Sound.BLOCK_ROOTS_PLACE, 0.7f, 0.75f);
@@ -292,7 +307,7 @@ public class WarpedBladeListener implements Listener {
                 pose(grip.get(i), plant(new Vector3f((float) (Math.cos(a) * 0.55), 0f, (float) (Math.sin(a) * 0.55)),
                         0.8f * k, 0.85f * k, (float) a, (float) Math.toRadians(22 * k), true), 1);
             }
-            world.spawnParticle(Particle.WARPED_SPORE, originFloor.clone().add(0, 0.6, 0), 4, 0.3, 0.3, 0.3, 0.01);
+            spores(originFloor.clone().add(0, 0.6, 0), 2, 0.3, 0.5, 18);
             if (step == GRIP_TICKS - 1) {
                 world.playSound(originFloor, Sound.BLOCK_ROOTS_BREAK, 0.6f, 1.2f);
             }
@@ -302,10 +317,12 @@ public class WarpedBladeListener implements Listener {
 
         private void commit() {
             Location leave = from.clone().add(0, 0.9, 0);
-            world.spawnParticle(Particle.BLOCK, originFloor.clone().add(0, 0.15, 0), 26, 0.35, 0.05, 0.35, 0.12, NYLIUM);
-            world.spawnParticle(Particle.WARPED_SPORE, leave, 16, 0.25, 0.45, 0.25, 0.02);
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, leave, 10, 0.25, 0.4, 0.25, 0,
-                    new Particle.DustTransition(TEAL, DEEP, 1.0f));
+            // pulled under: the ring of light on the floor snaps shut and what was standing there falls in
+            Vfx.chips(originFloor.clone().add(0, 0.15, 0), NYLIUM, 9, 1.3);
+            WeaponVfx.seal(originFloor.clone().add(0, 0.03, 0), new Vector(0, 1, 0), WeaponVfx.Seal.RING, TEAL, 1.5, 0.2, 6);
+            WeaponVfx.converge(leave, WeaponVfx.Piece.MOTE, TEAL, 8, 1.0, 0.2, 5);
+            WeaponVfx.converge(leave, WeaponVfx.Piece.SPORE, GLOW, 4, 1.2, 0.14, 6);
+            spores(leave, 5, 0.3, 0.9, 22);
             world.playSound(leave, Sound.ENTITY_ENDERMAN_TELEPORT, 0.45f, 0.6f);
             world.playSound(leave, Sound.BLOCK_ROOTS_BREAK, 0.8f, 0.5f);
             world.playSound(leave, Sound.BLOCK_NYLIUM_BREAK, 0.7f, 0.45f);
@@ -417,8 +434,8 @@ public class WarpedBladeListener implements Listener {
             if (!path.isEmpty() && since <= GROW_TICKS) {
                 int idx = (int) Math.min(path.size() - 1, Math.round(front * (path.size() - 1)));
                 Location tip = path.get(idx).toLocation(world).add(0, 0.1, 0);
-                world.spawnParticle(Particle.BLOCK, tip, 6, 0.2, 0.02, 0.2, 0.05, NYLIUM);
-                world.spawnParticle(Particle.DUST, tip, 3, 0.1, 0.05, 0.1, 0, new Particle.DustOptions(GLOW, 0.9f));
+                Vfx.chips(tip, NYLIUM, 2, 0.6);
+                Vfx.spark(tip.clone().add(0, 0.15, 0), GLOW, 0.55);
                 world.playSound(tip, Sound.BLOCK_ROOTS_PLACE, 0.55f, 0.8f + since * 0.2f);
             }
         }
@@ -442,7 +459,7 @@ public class WarpedBladeListener implements Listener {
                     sprout.upAt = since;
                     pose(sprout.display, plant(new Vector3f(), 0.7f, 0.75f, sprout.yaw, 0f, true), 2);
                     Location at = sprout.display.getLocation();
-                    world.spawnParticle(Particle.BLOCK, at.clone().add(0, 0.1, 0), 4, 0.12, 0.02, 0.12, 0.03, NYLIUM);
+                    Vfx.chips(at.clone().add(0, 0.1, 0), NYLIUM, 1, 0.5);
                 } else if (sprout.up && !sprout.down && since - sprout.upAt >= 7) {
                     sprout.down = true;
                     pose(sprout.display, plant(new Vector3f(), 0.001f, 0.001f, sprout.yaw, 0f, true), 4);
@@ -480,10 +497,15 @@ public class WarpedBladeListener implements Listener {
             }
 
             Location up = destFloor.clone().add(0, 0.2, 0);
-            world.spawnParticle(Particle.BLOCK, up, 30, 0.55, 0.05, 0.55, 0.18, NYLIUM);
-            world.spawnParticle(Particle.BLOCK, fungusBase.clone().add(0, 0.2, 0), 16, 0.3, 0.05, 0.3, 0.2, WART);
-            world.spawnParticle(Particle.WARPED_SPORE, up.clone().add(0, 0.8, 0), 18, 0.4, 0.5, 0.4, 0.03);
-            world.spawnParticle(Particle.SCULK_CHARGE_POP, up.clone().add(0, 0.5, 0), 10, 0.45, 0.4, 0.45, 0.02);
+            // out of the floor: it bursts open, a ring of light runs out, the pods pop
+            Vfx.chips(up, NYLIUM, 10, 1.5);
+            Vfx.chips(fungusBase.clone().add(0, 0.2, 0), WART, 6, 1.4);
+            WeaponVfx.crack(destFloor.clone().add(0, 0.02, 0), DEEP, 1.4, 50);
+            WeaponVfx.shock(destFloor.clone().add(0, 0.04, 0), new Vector(0, 1, 0), GLOW, 0.3, 1.9, 8);
+            Vfx.burst(up.clone().add(0, 0.8, 0), GLOW, 1.5, 8);
+            WeaponVfx.stamp(up.clone().add(0.35, 0.9, -0.2), WeaponVfx.Seal.POP, TEAL, 0.45, 8);
+            WeaponVfx.stamp(up.clone().add(-0.3, 0.5, 0.3), WeaponVfx.Seal.POP, GLOW, 0.35, 10);
+            spores(up.clone().add(0, 0.8, 0), 7, 0.45, 0.9, 26);
             world.playSound(up, Sound.ENTITY_ENDERMAN_TELEPORT, 0.55f, 1.45f);
             world.playSound(up, Sound.BLOCK_SCULK_CATALYST_BLOOM, 0.9f, 1.2f);
             world.playSound(up, Sound.BLOCK_STEM_PLACE, 0.9f, 0.55f);
@@ -525,8 +547,11 @@ public class WarpedBladeListener implements Listener {
 
             if (since == CAP_OPEN) {
                 Location top = fungusBase.clone().add(0, height + 0.2, 0);
-                world.spawnParticle(Particle.BLOCK, top, 24, 1.1, 0.1, 1.1, 0.1, WART);
-                world.spawnParticle(Particle.WARPED_SPORE, top, 24, 1.2, 0.2, 1.2, 0.02);
+                // the cap bursts open overhead
+                Vfx.chips(top, WART, 8, 1.4);
+                WeaponVfx.seal(top, new Vector(0, 1, 0), WeaponVfx.Seal.SHOCK, TEAL, 0.4, 1.6, 8);
+                WeaponVfx.stamp(top.clone().add(0, 0.3, 0), WeaponVfx.Seal.POP, GLOW, 0.8, 9);
+                spores(top, 8, 0.9, 0.5, 26);
                 world.playSound(top, Sound.BLOCK_WART_BLOCK_PLACE, 0.9f, 0.7f);
                 world.playSound(top, Sound.BLOCK_FUNGUS_PLACE, 0.8f, 1.1f);
                 world.playSound(top, Sound.BLOCK_SHROOMLIGHT_PLACE, 0.6f, 1.2f);
@@ -555,16 +580,16 @@ public class WarpedBladeListener implements Listener {
             }
             ThreadLocalRandom random = ThreadLocalRandom.current();
             Location under = fungusBase.clone().add(0, 2.3, 0);
-            for (int i = 0; i < 4; i++) {
+            // the slow fall of spores from under the rim, and now and then an ember of the shroomlights
+            for (int i = 0; i < 2; i++) {
                 double a = random.nextDouble(Math.PI * 2);
                 double r = random.nextDouble(0.3, 1.25);
-                world.spawnParticle(Particle.FALLING_DUST, under.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r),
-                        1, 0, 0, 0, 0, WART);
+                WeaponVfx.drift(under.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r), WeaponVfx.Piece.SPORE,
+                        i == 0 ? TEAL : GLOW, 1, 0.04, new Vector(0, -1.5, 0), 0.11, 22);
             }
-            world.spawnParticle(Particle.WARPED_SPORE, under, 3, 1.0, 0.2, 1.0, 0.005);
             if (random.nextInt(3) == 0) {
-                world.spawnParticle(Particle.DUST, under.clone().add(random.nextDouble(-0.8, 0.8), -0.1,
-                        random.nextDouble(-0.8, 0.8)), 1, 0, 0, 0, 0, new Particle.DustOptions(EMBER, 0.7f));
+                WeaponVfx.drift(under.clone().add(random.nextDouble(-0.8, 0.8), -0.1, random.nextDouble(-0.8, 0.8)),
+                        WeaponVfx.Piece.EMBER, EMBER, 1, 0.03, new Vector(0, -1.1, 0), 0.13, 16);
             }
         }
 
@@ -611,16 +636,15 @@ public class WarpedBladeListener implements Listener {
                     pose(lights.get(i), cube(at, 0.24f * shrink), 1);
                 }
                 if (since % 2 == 0) {
-                    world.spawnParticle(Particle.BLOCK, fungusBase.clone().add(0, height, 0), 4, 0.6 * shrink, 0.1,
-                            0.6 * shrink, 0.02, WART);
+                    Vfx.chips(fungusBase.clone().add(random(0.5 * shrink), height, random(0.5 * shrink)), WART, 1, 0.5);
                 }
             }
         }
 
         private void finish() {
             Location at = fungusBase != null ? fungusBase : destFloor;
-            world.spawnParticle(Particle.WARPED_SPORE, at.clone().add(0, 0.4, 0), 14, 0.4, 0.2, 0.4, 0.02);
-            world.spawnParticle(Particle.BLOCK, at.clone().add(0, 0.1, 0), 10, 0.3, 0.02, 0.3, 0.03, NYLIUM);
+            spores(at.clone().add(0, 0.4, 0), 5, 0.4, 0.6, 24);
+            Vfx.chips(at.clone().add(0, 0.1, 0), NYLIUM, 3, 0.6);
             world.playSound(at, Sound.BLOCK_NYLIUM_STEP, 0.7f, 0.6f);
         }
 

@@ -1,7 +1,9 @@
 package de.aetherion.items.listener;
 
 import de.aetherion.items.AetherionItems;
+import de.aetherion.core.api.Vfx;
 import de.aetherion.items.core.ItemKeys;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.model.ItemCapability;
@@ -62,11 +64,18 @@ public class BridgedAxeListener implements Listener {
     private static final int MAX_FLIGHT_TICKS = 60;
     private static final int LODGE_TICKS = 9;
     private static final int RETURN_TICKS = 9;
-    private static final float AXE_SCALE = 1.3f;
+    /** The axe model stands 45 texels tall (weapons.py); in the air it is this long, in blocks. */
+    private static final float AXE_LENGTH = 1.75f;
+    private static final float AXE_SCALE = AXE_LENGTH / (45f / 16f);
+    /** Lodged, the axe leans this far forward: the bit in the wood, the shaft back and down. */
+    static final double LODGE_LEAN = 0.9;
+    /** From the middle of the axe to its cutting edge when lodged, in blocks along the throw. */
+    private static final double LODGE_REACH = 0.55;
     private static final Color TOLL_GOLD = Color.fromRGB(255, 196, 70);
+    private static final Color TOLL_PALE = Color.fromRGB(255, 236, 190);
     private static final Color TARNISH = Color.fromRGB(150, 105, 35);
     private static final Color BLOOD = Color.fromRGB(170, 20, 30);
-    private static final ItemStack COIN = new ItemStack(Material.GOLD_NUGGET);
+    private static final Color HEART = Color.fromRGB(255, 96, 118);
 
     private static final List<Display> LIVE = new CopyOnWriteArrayList<>();
 
@@ -186,9 +195,10 @@ public class BridgedAxeListener implements Listener {
             }
         } else {
             Block block = event.getHitBlock();
-            biteGround(impact, block);
+            org.bukkit.block.BlockFace face = event.getHitBlockFace();
+            biteGround(impact, block, face == null ? safeDir(travel).multiply(-1) : face.getDirection());
             if (axe != null) {
-                axe.lodgeAt(impact.clone().add(safeDir(travel).multiply(0.25)));
+                axe.lodgeAt(impact.clone().add(safeDir(travel).multiply(0.15)));
             }
         }
 
@@ -252,12 +262,15 @@ public class BridgedAxeListener implements Listener {
             flights.put(snowball.getUniqueId(), axe);
             axe.runTaskTimer(plugin, 1L, 1L);
         } else {
+            Location[] last = {snowball.getLocation()};
             plugin.getServer().getScheduler().runTaskTimer(plugin, task -> {
                 if (!snowball.isValid() || snowball.isDead()) {
                     task.cancel();
                     return;
                 }
-                snowball.getWorld().spawnParticle(Particle.CRIT, snowball.getLocation(), 2, 0.04, 0.04, 0.04, 0.01);
+                Location now = snowball.getLocation();
+                WeaponVfx.trail(last[0], now, TOLL_GOLD, 0.16, 5);
+                last[0] = now;
             }, 1L, 1L);
         }
 
@@ -274,18 +287,17 @@ public class BridgedAxeListener implements Listener {
         }
         right.normalize();
         Vector up = right.getCrossProduct(look).normalize();
-        Location pivot = eye.clone().add(right.clone().multiply(0.3));
-        Particle.DustOptions arc = new Particle.DustOptions(TOLL_GOLD, 1.0f);
-        Particle.DustOptions dim = new Particle.DustOptions(TARNISH, 0.7f);
-        for (int i = 0; i <= 10; i++) {
-            double theta = Math.toRadians(110 - i * 13);
-            Vector dir = look.clone().multiply(Math.cos(theta)).add(up.clone().multiply(Math.sin(theta)));
-            Location p = pivot.clone().add(dir.multiply(1.2));
-            player.getWorld().spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, i > 6 ? arc : dim);
-        }
-        Location release = eye.clone().add(look.clone().multiply(1.1));
-        player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, release, 1, 0, 0, 0, 0);
-        de.aetherion.core.api.Vfx.puff(release, Particle.CRIT, 8, Math.max(0.1, 0.1), null);
+        // the swing comes over the right shoulder and leans out a little, so the thrower sees its flank too
+        Vector lean = up.clone().multiply(Math.cos(Math.toRadians(24))).add(right.clone().multiply(Math.sin(Math.toRadians(24))));
+        Location shoulder = eye.clone().add(right.clone().multiply(0.32)).add(0, -0.22, 0);
+        WeaponVfx.sweep(shoulder, look, lean, TOLL_GOLD, 1.35, 118, -18, 4);
+        WeaponVfx.sweep(shoulder, look, lean, TARNISH, 1.05, 100, -6, 5);
+
+        Location release = eye.clone().add(look.clone().multiply(1.15));
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            WeaponVfx.shock(release, look, TOLL_PALE, 0.15, 0.85, 6);
+            WeaponVfx.fling(release, WeaponVfx.Piece.SHARD, TOLL_GOLD, 5, look, 0.35, 0.32, 0.02, 0.16, 8);
+        }, 3L);
 
         player.getWorld().playSound(eye, Sound.ITEM_TRIDENT_THROW, 1.05f, 0.75f);
         player.getWorld().playSound(eye, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.7f, 0.8f);
@@ -298,55 +310,50 @@ public class BridgedAxeListener implements Listener {
         World world = living.getWorld();
         Location chest = living.getLocation().add(0, living.getHeight() * 0.55, 0);
         Vector fwd = safeDir(travel);
-        Vector side = fwd.getCrossProduct(new Vector(0, 1, 0));
-        if (side.lengthSquared() < 1.0E-4) {
-            side = new Vector(1, 0, 0);
-        }
-        side.normalize();
-        Vector diag = side.clone().add(new Vector(0, 1, 0)).normalize();
-        Particle.DustOptions slash = new Particle.DustOptions(TOLL_GOLD, 1.2f);
-        for (int i = 0; i <= 8; i++) {
-            double t = i / 8.0 * 2.0 - 1.0;
-            Location p = chest.clone().add(diag.clone().multiply(t * 0.75)).add(fwd.clone().multiply(-0.35 * (1 - t * t)));
-            world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, slash);
-        }
-        de.aetherion.core.api.Vfx.puff(living.getEyeLocation(), Particle.CRIT, 14, Math.max(0.25, 0.25), null);
-        world.spawnParticle(Particle.SWEEP_ATTACK, living.getLocation().add(0, 1, 0), 1);
-        de.aetherion.core.api.Vfx.puff(chest, Particle.BLOCK, 10, Math.max(0.2, 0.2), Material.SPRUCE_PLANKS.createBlockData());
+        Vector back = fwd.clone().multiply(-1);
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        // the cut sits on the side the axe came from, a hand's width off the body
+        Location front = chest.clone().add(back.clone().multiply(Math.max(0.35, living.getWidth() * 0.5 + 0.1)));
+        float roll = (random.nextBoolean() ? 1f : -1f) * (float) random.nextDouble(38.0, 58.0);
+        double reach = Math.max(1.5, living.getHeight() * 1.05);
+        WeaponVfx.gash(front, TOLL_GOLD, reach, roll, 9);
+        Vfx.burst(front, TOLL_PALE, 1.1, 7);
+        WeaponVfx.shock(front, back, TOLL_GOLD, 0.2, 0.9, 6);
+        Vfx.chips(chest, Material.SPRUCE_PLANKS.createBlockData(), 8, 1.0);
+        WeaponVfx.fling(front, WeaponVfx.Piece.SHARD, TOLL_PALE, 6, back, 0.6, 0.28, 0.05, 0.15, 10);
         world.playSound(living.getLocation(), Sound.ITEM_TRIDENT_HIT, 1.05f, 0.7f);
         world.playSound(living.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.55f, 1.35f);
         world.playSound(living.getLocation(), Sound.ITEM_AXE_STRIP, 0.7f, 0.7f);
         if (crit) {
-            de.aetherion.core.api.Vfx.puff(chest, Particle.ENCHANTED_HIT, 16, Math.max(0.3, 0.3), null);
+            // a crit cuts twice: the second stroke crosses the first, white hot
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                WeaponVfx.gash(front, TOLL_PALE, reach * 1.2, -roll, 10);
+                Vfx.spark(front, TOLL_PALE, 1.3);
+            }, 2L);
             world.playSound(living.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.9f, 0.8f);
         }
         if (toll) {
-            Vector home = player.getLocation().add(0, 1.2, 0).toVector().subtract(chest.toVector());
-            if (home.lengthSquared() > 1.0E-4) {
-                home.normalize();
-            }
-            ThreadLocalRandom random = ThreadLocalRandom.current();
-            for (int i = 0; i < 6; i++) {
-                world.spawnParticle(Particle.ITEM, chest, 0,
-                        home.getX() + random.nextDouble(-0.3, 0.3),
-                        home.getY() + random.nextDouble(0.4, 0.8),
-                        home.getZ() + random.nextDouble(-0.3, 0.3),
-                        random.nextDouble(0.28, 0.42), COIN);
-            }
-            de.aetherion.core.api.Vfx.puff(chest, Particle.DUST, 5, Math.max(0.2, 0.2), new Particle.DustOptions(BLOOD, 1.1f));
+            // the toll is paid: the coins spill out of the wound and fly home to the thrower
+            WeaponVfx.home(chest, () -> player.isOnline() ? player.getLocation().add(0, 1.1, 0) : null,
+                    WeaponVfx.Piece.COIN, TOLL_GOLD, 7, 0.24, 17);
+            WeaponVfx.fling(chest, WeaponVfx.Piece.MOTE, BLOOD, 5, new Vector(0, 1, 0), 0.7, 0.16, 0.04, 0.16, 10);
         }
     }
 
     /** The axe bites the floor or a wall: chips of whatever it hit, and a solid thunk. */
-    private void biteGround(Location at, Block block) {
+    private void biteGround(Location at, Block block, Vector out) {
         World world = at.getWorld();
         if (world == null) {
             return;
         }
+        Location lip = at.clone().add(out.clone().multiply(0.03));
         if (block != null && block.getType().isSolid()) {
-            de.aetherion.core.api.Vfx.puff(at, Particle.BLOCK, 14, Math.max(0.15, 0.15), block.getBlockData());
+            Vfx.chips(at, block.getBlockData(), 10, 1.1);
+            WeaponVfx.crack(lip, out, TARNISH, 1.0, 46);
         }
-        de.aetherion.core.api.Vfx.puff(at, Particle.CRIT, 8, Math.max(0.15, 0.15), null);
+        WeaponVfx.shock(lip, out, TOLL_PALE, 0.2, 1.1, 7);
+        Vfx.burst(lip, TOLL_GOLD, 0.8, 6);
+        WeaponVfx.fling(lip, WeaponVfx.Piece.SHARD, TOLL_GOLD, 5, out, 0.55, 0.3, 0.05, 0.14, 10);
         world.playSound(at, Sound.BLOCK_ANVIL_PLACE, 0.7f, 1.4f);
         world.playSound(at, Sound.ITEM_TRIDENT_HIT_GROUND, 0.8f, 0.8f);
         world.playSound(at, Sound.ITEM_AXE_STRIP, 0.6f, 1.0f);
@@ -392,15 +399,8 @@ public class BridgedAxeListener implements Listener {
         if (health != null) {
             health.heal(player, amount);
         }
-        player.getWorld().spawnParticle(
-                Particle.HEART,
-                player.getLocation().add(0, 1.25, 0),
-                2,
-                0.2,
-                0.15,
-                0.2,
-                0
-        );
+        WeaponVfx.drift(player.getLocation().add(0, 1.25, 0), WeaponVfx.Piece.HEART, HEART, 2, 0.22,
+                new Vector(0, 0.7, 0), 0.24, 16);
     }
 
     private static Vector safeDir(Vector v) {
@@ -418,6 +418,12 @@ public class BridgedAxeListener implements Listener {
         try {
             ItemStack shown = item.clone();
             shown.setAmount(1);
+            // always the modelled axe, also for one that was made before the model existed
+            org.bukkit.inventory.meta.ItemMeta look = shown.getItemMeta();
+            if (look != null) {
+                de.aetherion.items.item.BossWeaponLook.apply(look, "bridged_axe");
+                shown.setItemMeta(look);
+            }
             ItemDisplay display = world.spawn(at, ItemDisplay.class, spawned -> {
                 spawned.setItemStack(shown);
                 spawned.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
@@ -434,12 +440,17 @@ public class BridgedAxeListener implements Listener {
         }
     }
 
-    /** The axe sprite turned edge-on to its heading, tumbling by {@code spin}, with an optional side tilt. */
-    private static Transformation axeTransform(double spin, double tilt) {
+    /**
+     * The modelled axe in the air. The model stands upright with its cutting edge to its own -x, and an item display
+     * shows its model turned half round; so: half a turn back, a quarter turn to bring the edge to the front (the
+     * display looks along the throw), then the tumble about the side axis ({@code spin} 0 stands the axe upright, a
+     * growing spin tips its head forward, the edge leading) and last an optional roll to the side.
+     */
+    static Transformation axeTransform(double spin, double tilt) {
         Quaternionf rot = new Quaternionf()
                 .rotateZ((float) tilt)
-                .rotateX((float) -spin)
-                .rotateY((float) (Math.PI / 2));
+                .rotateX((float) spin)
+                .rotateY((float) (-Math.PI / 2));
         return new Transformation(new Vector3f(), rot, new Vector3f(AXE_SCALE, AXE_SCALE, AXE_SCALE), new Quaternionf());
     }
 
@@ -460,6 +471,7 @@ public class BridgedAxeListener implements Listener {
         LivingEntity host;
         Vector hostOffset;
         Location returnFrom;
+        Location lastHead;
         boolean carriesToll;
 
         Axe(Player player, Snowball ball, ItemDisplay display) {
@@ -498,18 +510,12 @@ public class BridgedAxeListener implements Listener {
                 startReturn(at);
                 return;
             }
+            Location was = at;
             at = ball.getLocation();
             heading = safeDir(ball.getVelocity());
             spin += 0.85;
             pose(at, heading, spin, 0);
-
-            Location head = at.clone().add(new Vector(0, 1, 0).multiply(Math.cos(spin) * 0.5))
-                    .add(heading.clone().multiply(Math.sin(spin) * 0.5));
-            world.spawnParticle(Particle.DUST, head, 1, 0, 0, 0, 0, new Particle.DustOptions(TOLL_GOLD, 0.9f));
-            world.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(TARNISH, 0.6f));
-            if (age % 2 == 0) {
-                world.spawnParticle(Particle.CRIT, at, 1, 0.04, 0.04, 0.04, 0.01);
-            }
+            ribbons(was, at, false);
             if (age % 4 == 0) {
                 world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.3f, 1.7f);
             }
@@ -523,7 +529,7 @@ public class BridgedAxeListener implements Listener {
             if (inward.lengthSquared() > 0.04) {
                 off.add(inward.normalize().multiply(0.2));
             }
-            hostOffset = off;
+            hostOffset = off.subtract(heading.clone().multiply(LODGE_REACH));
             carriesToll = toll;
             enterLodge(impact);
         }
@@ -532,12 +538,35 @@ public class BridgedAxeListener implements Listener {
             enterLodge(point);
         }
 
+        private Location bite() {
+            return at.clone().add(heading.clone().multiply(LODGE_REACH));
+        }
+
         private void enterLodge(Location point) {
-            at = point.clone();
+            // the display holds the axe by its middle: step back so that the edge, not the middle, is in the wood
+            at = point.clone().subtract(heading.clone().multiply(LODGE_REACH));
             phase = Phase.LODGED;
             phaseAge = 0;
-            spin = Math.PI / 2 + 0.35;
+            spin = LODGE_LEAN;
+            lastHead = null;
             pose(at, heading, spin, 0);
+        }
+
+        /**
+         * The two ribbons of the flight: a broad dim one behind the middle of the axe and a thin bright one that
+         * the head carves as it comes round, each a length from where it was a tick ago to where it is now.
+         */
+        private void ribbons(Location was, Location now, boolean bloody) {
+            WeaponVfx.trail(was, now, TARNISH, 0.30, 6);
+            Location head = now.clone().add(new Vector(0, 1, 0).multiply(Math.cos(spin) * 0.55))
+                    .add(heading.clone().multiply(Math.sin(spin) * 0.55));
+            if (lastHead != null && lastHead.getWorld() == head.getWorld() && lastHead.distanceSquared(head) < 36.0) {
+                WeaponVfx.trail(lastHead, head, TOLL_GOLD, 0.14, 5);
+            }
+            lastHead = head;
+            if (bloody && phaseAge % 2 == 0) {
+                WeaponVfx.fling(now, WeaponVfx.Piece.MOTE, BLOOD, 1, new Vector(0, -1, 0), 0.3, 0.05, 0.03, 0.14, 9);
+            }
         }
 
         /** Sits in whatever it hit, shuddering for the first few ticks, then rips free. */
@@ -552,14 +581,17 @@ public class BridgedAxeListener implements Listener {
             double shudder = phaseAge <= 5 ? Math.sin(phaseAge * 2.6) * 0.28 * (1.0 - phaseAge / 6.0) : 0.0;
             pose(at, heading, spin, shudder);
             if (phaseAge >= LODGE_TICKS) {
-                de.aetherion.core.api.Vfx.puff(at, Particle.CRIT, 6, Math.max(0.12, 0.12), null);
+                // it rips free: what it sat in comes out with it
+                Location bite = bite();
+                Vector back = heading.clone().multiply(-1);
+                WeaponVfx.fling(bite, WeaponVfx.Piece.SHARD, TOLL_GOLD, 4, back, 0.5, 0.26, 0.05, 0.13, 8);
                 if (host == null) {
-                    Block block = at.getBlock();
+                    Block block = bite.getBlock();
                     if (block.getType().isSolid()) {
-                        de.aetherion.core.api.Vfx.puff(at, Particle.BLOCK, 8, Math.max(0.12, 0.12), block.getBlockData());
+                        Vfx.chips(bite, block.getBlockData(), 6, 0.9);
                     }
                 } else if (carriesToll) {
-                    de.aetherion.core.api.Vfx.puff(at, Particle.DUST, 4, Math.max(0.1, 0.1), new Particle.DustOptions(BLOOD, 1.0f));
+                    WeaponVfx.fling(bite, WeaponVfx.Piece.MOTE, BLOOD, 4, back, 0.6, 0.2, 0.05, 0.16, 9);
                 }
                 world.playSound(at, Sound.BLOCK_CHAIN_BREAK, 0.5f, 1.3f);
                 world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.45f, 1.3f);
@@ -571,6 +603,7 @@ public class BridgedAxeListener implements Listener {
             phase = Phase.RETURNING;
             phaseAge = 0;
             returnFrom = from.clone();
+            lastHead = null;
             host = null;
         }
 
@@ -587,26 +620,20 @@ public class BridgedAxeListener implements Listener {
             Vector span = hand.toVector().subtract(returnFrom.toVector());
             Location next = returnFrom.clone().add(span.clone().multiply(e)).add(0, Math.sin(Math.PI * t) * 1.2, 0);
             heading = safeDir(next.toVector().subtract(at.toVector()));
+            Location was = at;
             at = next;
             spin += 1.0;
             pose(at, heading, spin, 0);
-            world.spawnParticle(Particle.DUST, at, 1, 0.03, 0.03, 0.03, 0, new Particle.DustOptions(TOLL_GOLD, 0.9f));
-            if (carriesToll && phaseAge % 2 == 0) {
-                world.spawnParticle(Particle.DUST, at, 1, 0.06, 0.06, 0.06, 0, new Particle.DustOptions(BLOOD, 0.9f));
-            }
+            ribbons(was, at, carriesToll);
             if (phaseAge % 3 == 0) {
                 world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.25f, 1.9f);
             }
             if (t >= 1.0) {
                 world.playSound(hand, Sound.ITEM_TRIDENT_RETURN, 0.8f, 1.1f);
                 world.playSound(hand, Sound.ITEM_ARMOR_EQUIP_GOLD, 0.6f, 1.0f);
-                Particle.DustOptions glint = new Particle.DustOptions(TOLL_GOLD, 0.8f);
-                for (int i = 0; i < 10; i++) {
-                    double a = Math.PI * 2 * i / 10;
-                    world.spawnParticle(Particle.DUST, hand.clone().add(Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35), 1,
-                            0, 0, 0, 0, glint);
-                }
-                de.aetherion.core.api.Vfx.puff(hand, Particle.CRIT, 4, Math.max(0.1, 0.1), null);
+                // caught: a ring of gold snaps shut round the fist
+                WeaponVfx.seal(hand, new Vector(0, 1, 0), WeaponVfx.Seal.RING, TOLL_GOLD, 0.55, 0.12, 6);
+                Vfx.spark(hand, TOLL_PALE, 0.7);
                 finish();
             }
         }

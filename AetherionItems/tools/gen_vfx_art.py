@@ -29,6 +29,7 @@ Glyphs (char: what it is, image size):
     E516 leaf       a pointed leaf                                                      32x32
     E517 butterfly  wings open       E518 butterfly, wings half shut (flap = swap)      32x32
     E519 star       a five-point star                                                   32x32
+    E520..E52B      the boss weapons' effect art: see gen_weapon_fx_art.py
 """
 import json
 import math
@@ -380,6 +381,12 @@ def main():
         providers.append({'type': 'bitmap', 'file': 'aetherion:font/vfx/%s.png' % name, 'ascent': 18, 'height': 32,
                           'chars': [ch]})
     for ch, name, draw in NEW:
+        draw().save(os.path.join(TEX, name + '.png'), optimize=True)
+        providers.append({'type': 'bitmap', 'file': 'aetherion:font/vfx/%s.png' % name, 'ascent': 18, 'height': 32,
+                          'chars': [ch]})
+    # the boss weapons' effect art (gen_weapon_fx_art.py; E520 and up, drawn by WeaponVfx)
+    from gen_weapon_fx_art import WEAPON
+    for ch, name, draw in WEAPON:
         draw().save(os.path.join(TEX, name + '.png'), optimize=True)
         providers.append({'type': 'bitmap', 'file': 'aetherion:font/vfx/%s.png' % name, 'ascent': 18, 'height': 32,
                           'chars': [ch]})

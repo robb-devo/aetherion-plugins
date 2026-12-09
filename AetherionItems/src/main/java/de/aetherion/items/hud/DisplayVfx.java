@@ -35,13 +35,15 @@ public final class DisplayVfx implements Vfx.Renderer {
     private static final char RUNE = '';
     private static final char TELE_EDGE = '';
     private static final char TELE_FILL = '';
-    private static final float GLYPH = 0.8f;
-    private static final float CENTRE_Y = 0.1f;
+    static final float GLYPH = 0.8f;
+    static final float CENTRE_Y = 0.1f;
     /** Hard cap so a broken caller cannot flood a chunk. */
     private static final int MAX_LIVE = 480;
 
     private final JavaPlugin plugin;
     private int live;
+    /** The text displays that hold a place under the cap; see {@link #kill}. */
+    private final java.util.Set<java.util.UUID> counted = new java.util.HashSet<>();
     /** Held rings by world + centre + radius + colour; each lives until a few ticks after its last hold. */
     private final java.util.Map<String, Held> held = new java.util.HashMap<>();
     private org.bukkit.scheduler.BukkitTask heldSweep;
@@ -729,9 +731,10 @@ public final class DisplayVfx implements Vfx.Renderer {
             later(1, () -> moveChip(chip, new Vector3f(dx * out * 0.55f - s / 2, up, dz * out * 0.55f - s / 2), spin1, s, 5));
             later(6, () -> moveChip(chip, new Vector3f(dx * out - s / 2, -0.15f, dz * out - s / 2), spin2, s * 0.55f, 8));
             later(15, () -> {
+                // counted down whether or not it is still there: a chip whose chunk went away must not hold a place
+                live = Math.max(0, live - 1);
                 if (chip.isValid()) {
                     chip.remove();
-                    live = Math.max(0, live - 1);
                 }
             });
         }
@@ -762,7 +765,7 @@ public final class DisplayVfx implements Vfx.Renderer {
     }
 
     /** Rotation taking the glyph's x axis to {@code d} and its front (+z) to {@code n}. */
-    private static Quaternionf basis(Vector3f d, Vector3f n) {
+    static Quaternionf basis(Vector3f d, Vector3f n) {
         Vector3f y = new Vector3f(n).cross(d);
         org.joml.Matrix3f m = new org.joml.Matrix3f(d.x, d.y, d.z, y.x, y.y, y.z, n.x, n.y, n.z);
         return new Quaternionf().setFromNormalized(m);
@@ -785,7 +788,7 @@ public final class DisplayVfx implements Vfx.Renderer {
         return base.clone().add(Math.cos(angle) * radius, f * height, Math.sin(angle) * radius);
     }
 
-    private void glide(TextDisplay d, Location to, int ticks) {
+    void glide(TextDisplay d, Location to, int ticks) {
         if (!d.isValid()) {
             return;
         }
@@ -805,8 +808,8 @@ public final class DisplayVfx implements Vfx.Renderer {
         return spawn(at, glyph, color, billboard, start, 1.5f);
     }
 
-    private TextDisplay spawn(Location at, char glyph, Color color, Display.Billboard billboard, Transformation start,
-                              float viewRange) {
+    TextDisplay spawn(Location at, char glyph, Color color, Display.Billboard billboard, Transformation start,
+                      float viewRange) {
         if (live >= MAX_LIVE || at.getWorld() == null || !at.isChunkLoaded()) {
             return null;
         }
@@ -839,6 +842,7 @@ public final class DisplayVfx implements Vfx.Renderer {
             only.showEntity(plugin, d);
         }
         live++;
+        counted.add(d.getUniqueId());
         later(200, () -> kill(d));
         return d;
     }
@@ -856,7 +860,7 @@ public final class DisplayVfx implements Vfx.Renderer {
         return new Transformation(t, left, new Vector3f(scale, scale, scale), new Quaternionf());
     }
 
-    private static void grow(TextDisplay d, Transformation to, int ticks) {
+    static void grow(TextDisplay d, Transformation to, int ticks) {
         if (!d.isValid()) {
             return;
         }
@@ -880,14 +884,24 @@ public final class DisplayVfx implements Vfx.Renderer {
         later(until, () -> kill(d));
     }
 
-    private void kill(TextDisplay d) {
-        if (d != null && d.isValid()) {
-            d.remove();
+    /**
+     * Removes a display and gives its place back. The place is given back exactly once, also when the display is
+     * already gone (its chunk unloaded, its vehicle died): before, such a display held its place for good and the
+     * cap filled up until the next restart.
+     */
+    void kill(TextDisplay d) {
+        if (d == null) {
+            return;
+        }
+        if (counted.remove(d.getUniqueId())) {
             live = Math.max(0, live - 1);
+        }
+        if (d.isValid()) {
+            d.remove();
         }
     }
 
-    private void later(long ticks, Runnable task) {
+    void later(long ticks, Runnable task) {
         if (ticks <= 0) {
             task.run();
             return;

@@ -4241,3 +4241,47 @@ its jars; jars and pack belong together).
 Next: Robb's test in game. Then the weapon effects, one weapon at a time (they still use vanilla particles),
 models for the secondary drops, and reference health for the Exile's and the dungeons' bosses when that content is
 worked on.
+
+### The boss weapons' effects (2026-12-09 evening, Robb: "bitte die Effekte machen", branch `claude/boss-weapon-effects`)
+
+Until now only the six weapons' models were new; what they did in the air was still dust, sweeps and crits from the
+game's particle set (about 110 calls, thinned to a third by the particle diet), and the Gravwell and the Judgment
+Staff still wrote chat lines. All of that is gone: every effect of the six is drawn in our own display language.
+Computed and unit tested, nothing seen in a client.
+
+- **The kit:** Items `hud/WeaponVfx` (rides on `DisplayVfx`: same font, same cap, same clean-up; no Core change).
+  `sweep` (the wake of a swing, turning through its arc in the plane of the swing, both sides), `gash` (a cut that
+  opens across a body), `shock` / `seal` (a ring or any round mark run over any surface), `crack` (cracks that
+  stay), `stamp` and `mark` (a mark that faces the viewer; `mark` follows a foe and runs down like a clock),
+  `trail` (one length of a ribbon), `comet` (a wake that rides a projectile as its passenger), `fling`, `home`,
+  `converge`, `drift` (coins, splinters, spores, embers thrown, flying home, falling in, drifting) and `disc` (a
+  held mark driven tick by tick). Art: `AetherionItems/tools/gen_weapon_fx_art.py` (13 glyphs E520..E52C in the
+  font `aetherion:vfx`, written by `gen_vfx_art.py`; `... gen_weapon_fx_art.py <dir>` draws a preview sheet).
+- **Fading rule (in the class comment):** the game glides a text display's opacity as signed bytes, so a glide
+  from the bright half into the dim half runs the wrong way and flickers. Glides stay at 128..255, the dim end of a
+  fade is set in steps.
+- **Bridged Axe:** the heave is a gold wake over the shoulder, a ring where the axe leaves; in the air a broad dim
+  ribbon behind the axe and a thin gold one the head carves; a hit is a gold cut (a crit cuts twice), splinters, and
+  the toll's coins fly out of the foe and home to the thrower; in a block it leaves cracks. The thrown axe is the
+  modelled one now: right size (1.75 blocks), tumbling edge first, lodged with the edge in the wood
+  (`BridgedAxePoseTest`; before, the raw model flew 2.8 blocks long and lodged edge up).
+- **Warped Blade:** Warp Step's dust is spores (hollow teal rings), chips of nylium and wart, a ring that snaps shut
+  where the caster is pulled under, cracks and a ring of light where the fungus breaks out, pods that pop.
+- **Skuldugery Shortbow:** the cinder wake rides each arrow (a comet as the arrow's passenger) and leaves a thin
+  line of ash that cools; embers off the string, a ring of cinder at the release; hits throw cinders back, a crit
+  rings the target in gilt; the calling card burns with a flame; the Enderman pin is three closing rings and the
+  stolen blink flowing back.
+- **Gravwell Cleaver:** the inflow is a swirl of three arms in two layers that winds into the well, the rim closing
+  in, the halo round the core, a held line of pull to every foe; the blast throws the swirl out, with a wave in the
+  disc's plane, two jets along its axis and cracks on the floor under it. Timing, pull and damage untouched.
+- **Parity Gauntlets:** the first tag hangs the twin mark over the foe and it runs down with the 0.9 s; Twin Sync
+  flares both halves, links them with a bolt and throws a ring off each.
+- **Judgment Staff:** the beam is a held line with two strands winding round it, the judge's crown a ring over the
+  caster's head, each toll a ring over the seal, the verdict stamps the seal into the floor, breaks it, and stamps
+  it over every foe it fell on.
+- **Hits in melee:** `combat/system/BossWeaponStrike`: the five that are swung have a strike of their own in two
+  sizes (plain charged hit; heavy, dash, aerial, finisher, riposte) instead of the rarity crescent.
+- **Also fixed on the way:** `DisplayVfx` gave a display's place under its cap of 480 back only while the display
+  was still there; one that went with its chunk held its place until the restart. Now every place comes back once.
+- Left as they are: the dev prototypes in `TestPrototypeAbilities` (storm, dash, prism, cascade) and other test
+  gear still use particles; they are no boss weapons.

@@ -1,6 +1,7 @@
 package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.world.TestArenaGuard;
@@ -192,7 +193,6 @@ final class TestPrototypeAbilities implements Listener {
             return;
         }
 
-        player.sendMessage("§5✦ Gravwell §7opening…");
         world.playSound(focus, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.85f, 0.55f);
         world.playSound(focus, Sound.BLOCK_PORTAL_TRIGGER, 0.55f, 0.7f);
 
@@ -241,9 +241,6 @@ final class TestPrototypeAbilities implements Listener {
                 clearDebris(debris);
                 spitDebris(world, focus, VOID_DEBRIS);
                 horizon.detonate();
-                world.spawnParticle(Particle.EXPLOSION_EMITTER, focus, 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.FLASH, focus, 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.SONIC_BOOM, focus, 1, 0, 0, 0, 0);
                 world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 1.15f, 0.55f);
                 world.playSound(focus, Sound.ENTITY_WITHER_BREAK_BLOCK, 0.55f, 0.7f);
                 world.playSound(focus, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.9f, 0.45f);
@@ -278,9 +275,10 @@ final class TestPrototypeAbilities implements Listener {
                     if (knock.lengthSquared() > 0.01) {
                         living.setVelocity(knock.normalize().multiply(1.55).setY(0.85));
                     }
-                    world.spawnParticle(Particle.DAMAGE_INDICATOR, living.getLocation().add(0, 1, 0), 10, 0.3, 0.4, 0.3, 0);
+                    // what the well lets go of is torn open
+                    WeaponVfx.gash(living.getLocation().add(0, living.getHeight() * 0.55, 0), HorizonFx.STREAM_IN,
+                            Math.max(1.4, living.getHeight()), (float) ThreadLocalRandom.current().nextDouble(-70.0, 70.0), 8);
                 }
-                player.sendMessage("§5✦ Gravwell §cdetonated.");
                 gravityBusy.remove(id);
                 cancel();
             }
@@ -309,7 +307,6 @@ final class TestPrototypeAbilities implements Listener {
             return;
         }
         double boom = Math.max(140.0, weaponDamage * 3.2 + 40.0);
-        player.sendMessage("§a✦ Judgment Beam §7locking…");
         JudgmentVerdict.cast(plugin, player, boom, () -> beamBusy.remove(id));
     }
 
@@ -968,6 +965,16 @@ final class TestPrototypeAbilities implements Listener {
         private float coreScale = 0.35f;
         private double innerRadius = 0.55;
         private double outerRadius = 1.0;
+        /** What used to be dust: the swirl that winds in (two layers), the rim that closes, the halo round the core. */
+        private static final Color SWIRL_DEEP = Color.fromRGB(128, 64, 214);
+        private static final Color RIM = Color.fromRGB(96, 40, 170);
+        private WeaponVfx.Disc swirl;
+        private WeaponVfx.Disc swirlHot;
+        private WeaponVfx.Disc rim;
+        private WeaponVfx.Disc halo;
+        private double swirlTurn;
+        private double blast;
+        private final String lineKey = "gravwell:" + java.util.UUID.randomUUID();
 
         HorizonFx(World world, Location core, Vector view) {
             int i;
@@ -992,6 +999,10 @@ final class TestPrototypeAbilities implements Listener {
             for (i = 0; i < 18; ++i) {
                 this.add(this.outer, i % 2 == 0 ? Material.PURPLE_STAINED_GLASS : Material.MAGENTA_STAINED_GLASS, 15, false);
             }
+            this.swirl = WeaponVfx.disc(this.core, this.normal, WeaponVfx.Seal.SWIRL, SWIRL_DEEP, 1.0);
+            this.swirlHot = WeaponVfx.disc(this.core, this.normal, WeaponVfx.Seal.SWIRL, STREAM_IN, 0.6, 0.03);
+            this.rim = WeaponVfx.disc(this.core, this.normal, WeaponVfx.Seal.RING, RIM, 9.7, 0.06);
+            this.halo = WeaponVfx.disc(this.core, flat, WeaponVfx.Seal.RING, HALO, 0.4);
         }
 
         void pose(int tick, double progress, double collapse) {
@@ -1018,52 +1029,37 @@ final class TestPrototypeAbilities implements Listener {
             }
         }
 
+        /**
+         * The inflow, drawn: a swirl of three arms that winds into the well (a broad deep layer and a smaller pale one
+         * that turns faster), the rim of the well closing in from far out, motes falling in from all round and the
+         * pale halo that hugs the core.
+         */
         void inflow(int tick, double progress) {
             double reach = this.outerRadius + 3.0 + progress * 1.5;
-            int arms = 3;
-            int beads = 7;
-            for (int a = 0; a < arms; ++a) {
-                for (int k = 0; k < beads; ++k) {
-                    double s = (((double)k + 0.5) / (double)beads + (double)tick * 0.03) % 1.0;
-                    double r = reach - (reach - this.innerRadius) * s;
-                    double ang = this.outerSpin * 1.4 + (double)a * (Math.PI * 2 / (double)arms) + s * 2.2;
-                    this.world.spawnParticle(Particle.DUST, this.onDisk(ang, r), 1, 0.0, 0.0, 0.0, 0.0, new Particle.DustOptions(TestPrototypeAbilities.mix(STREAM_OUT, STREAM_IN, s), (float)(1.25 - s * 0.5)));
-                }
+            this.swirlTurn += 0.11 + progress * 0.10;
+            if (tick % 2 == 0) {
+                this.swirl.pose(reach, this.swirlTurn, 150 + (int) (progress * 105), 2);
+                this.swirlHot.pose(this.outerRadius + 0.9 + progress * 0.8, this.swirlTurn * 1.7 + 1.0, 255, 2);
+                this.halo.pose((double) this.coreScale * 0.8 + 0.14, 0.0, 255, 2);
+                ThreadLocalRandom random = ThreadLocalRandom.current();
+                WeaponVfx.converge(this.core, random.nextBoolean() ? WeaponVfx.Piece.MOTE : WeaponVfx.Piece.SHARD,
+                        TestPrototypeAbilities.mix(STREAM_OUT, STREAM_IN, random.nextDouble(0.3, 1.0)), 2, 6.5, 0.17, 8);
             }
             if (tick % 3 == 0) {
-                double r = 2.2 + (1.0 - progress) * 7.5;
-                Particle.DustOptions edge = new Particle.DustOptions(VOID_EDGE, 1.5f);
-                for (int i = 0; i < 28; ++i) {
-                    this.world.spawnParticle(Particle.DUST, this.onDisk(Math.PI * 2 * (double)i / 28.0 - (double)tick * 0.05, r), 1, 0.0, 0.0, 0.0, 0.0, edge);
-                }
-            }
-            ThreadLocalRandom random = ThreadLocalRandom.current();
-            for (int i = 0; i < 3; ++i) {
-                double ang = random.nextDouble(Math.PI * 2);
-                double dist = 5.0 + random.nextDouble(4.5);
-                Vector off = this.u.clone().multiply(Math.cos(ang) * dist).add(this.v.clone().multiply(Math.sin(ang) * dist)).add(this.normal.clone().multiply(random.nextDouble(-0.6, 0.6)));
-                this.world.spawnParticle(Particle.PORTAL, this.core, 0, off.getX(), off.getY(), off.getZ(), 1.0);
-            }
-            if (tick % 2 == 0) {
-                double halo = (double)this.coreScale * 0.8 + 0.14;
-                Particle.DustOptions ring = new Particle.DustOptions(HALO, 0.65f);
-                for (int i = 0; i < 22; ++i) {
-                    double ang = Math.PI * 2 * (double)i / 22.0;
-                    Location at = this.core.clone().add(this.side.clone().multiply(Math.cos(ang) * halo)).add(0.0, Math.sin(ang) * halo, 0.0);
-                    this.world.spawnParticle(Particle.DUST, at, 1, 0.0, 0.0, 0.0, 0.0, ring);
-                }
+                this.rim.pose(2.2 + (1.0 - progress) * 7.5, -tick * 0.05, 200, 3);
             }
         }
 
+        /** A thin line of the well's pull from every foe it has hold of, and a bead of light running down it. */
         void tethers(Player caster, int tick) {
             for (Entity entity : this.world.getNearbyEntities(this.core, 11.5, 11.5, 11.5)) {
                 if (!TestPrototypeAbilities.isCombatTarget(entity) || entity.equals(caster)) continue;
                 Location from = entity.getLocation().add(0.0, entity.getHeight() * 0.55, 0.0);
-                Vector span = this.core.toVector().subtract(from.toVector());
-                if (span.lengthSquared() < 1.0) continue;
-                for (int k = 0; k < 5; ++k) {
-                    double t = ((double)k / 5.0 + (double)tick * 0.045) % 1.0;
-                    this.world.spawnParticle(Particle.DUST, from.clone().add(span.clone().multiply(t)), 1, 0.0, 0.0, 0.0, 0.0, new Particle.DustOptions(TestPrototypeAbilities.mix(STREAM_OUT, STREAM_IN, t), (float)(1.1 - t * 0.4)));
+                if (from.distanceSquared(this.core) < 1.0) continue;
+                de.aetherion.core.api.Vfx.line(this.lineKey + ":" + entity.getEntityId(), from, this.core,
+                        TestPrototypeAbilities.mix(STREAM_OUT, STREAM_IN, 0.45), 0.07);
+                if (tick % 6 == 0) {
+                    de.aetherion.core.api.Vfx.orb(from, this.core, STREAM_IN, 0.2, 8);
                 }
             }
         }
@@ -1079,59 +1075,36 @@ final class TestPrototypeAbilities implements Listener {
             }
             this.fling(this.inner, this.innerSpin, 10, this.innerRadius * 3.5, 0.05f);
             this.fling(this.outer, this.outerSpin, 18, this.outerRadius * 3.0, 0.04f);
+            // the well lets go: the swirl is thrown outward and fades, the core flares white
+            double reach = this.outerRadius + 4.5;
+            this.blast = reach;
+            this.swirl.pose(reach * 2.3, this.swirlTurn - 1.2, 128, 6);
+            this.swirlHot.pose(reach * 1.5, this.swirlTurn * 1.7 - 0.6, 128, 4);
+            this.rim.pose(0.2, 0.0, 128, 3);
+            this.halo.pose(3.2, 0.0, 128, 4);
+            de.aetherion.core.api.Vfx.burst(this.core, WHITE, 5.5, 10);
+            de.aetherion.core.api.Vfx.burst(this.core, STREAM_IN, 3.0, 7);
+            WeaponVfx.fling(this.core, WeaponVfx.Piece.SHARD, STREAM_IN, 12, this.normal, 1.0, 0.55, 0.0, 0.22, 12);
+            WeaponVfx.fling(this.core, WeaponVfx.Piece.MOTE, SWIRL_DEEP, 8, this.normal, 1.0, 0.4, 0.0, 0.2, 14);
+            // the blast wave in the plane of the disc, and the two jets along its axis
+            WeaponVfx.seal(this.core, this.normal, WeaponVfx.Seal.SHOCK, WHITE, 0.8, 10.3, 12);
+            WeaponVfx.seal(this.core, this.normal, WeaponVfx.Seal.RING, SWIRL_DEEP, 0.5, 8.0, 14);
+            for (int sign = -1; sign <= 1; sign += 2) {
+                Location tip = this.core.clone().add(this.normal.clone().multiply(sign * 7.3));
+                de.aetherion.core.api.Vfx.beam(this.core, tip, JET, 0.4, 8);
+                de.aetherion.core.api.Vfx.beam(this.core, tip, WHITE, 0.14, 8);
+            }
+            // close to the ground the blast runs over it and breaks it
+            double ground = (double) this.world.getHighestBlockYAt(this.core) + 1.02;
+            if (this.core.getY() > ground && this.core.getY() - ground < 6.0) {
+                Location floor = this.core.clone();
+                floor.setY(ground);
+                WeaponVfx.shock(floor, new Vector(0, 1, 0), HALO, 0.6, 8.6, 11);
+                WeaponVfx.crack(floor, RIM, 3.4, 70);
+            }
         }
 
         void aftermath(int t) {
-            double k = Math.min(1.0, (double)t / 12.0);
-            double ease = 1.0 - Math.pow(1.0 - k, 3.0);
-            if (t <= 12) {
-                double r = 0.8 + ease * 9.5;
-                Particle.DustOptions wave = new Particle.DustOptions(TestPrototypeAbilities.mix(WHITE, STREAM_OUT, k), (float)(1.7 - k * 0.7));
-                int points = 44;
-                for (int i = 0; i < points; ++i) {
-                    this.world.spawnParticle(Particle.DUST, this.onDisk(Math.PI * 2 * (double)i / (double)points, r), 1, 0.0, 0.0, 0.0, 0.0, wave);
-                }
-            }
-            double ground = (double)this.world.getHighestBlockYAt(this.core) + 1.1;
-            if (t <= 10 && t % 2 == 0 && this.core.getY() > ground && this.core.getY() - ground < 6.0) {
-                double r = 0.6 + ease * 8.0;
-                Particle.DustOptions dust = new Particle.DustOptions(TestPrototypeAbilities.mix(HALO, STREAM_OUT, k), 1.3f);
-                int points = 40;
-                for (int i = 0; i < points; ++i) {
-                    double ang = Math.PI * 2 * (double)i / (double)points;
-                    Location at = this.core.clone();
-                    at.setY(ground);
-                    this.world.spawnParticle(Particle.DUST, at.add(Math.cos(ang) * r, 0.0, Math.sin(ang) * r), 1, 0.0, 0.0, 0.0, 0.0, dust);
-                }
-            }
-            if (t <= 7) {
-                double len = 1.0 + (double)t * 0.9;
-                Particle.DustOptions beam = new Particle.DustOptions(JET, 1.2f);
-                Particle.DustOptions hot = new Particle.DustOptions(WHITE, 0.6f);
-                for (int sign = -1; sign <= 1; sign += 2) {
-                    Vector axis = this.normal.clone().multiply(sign);
-                    int step = 0;
-                    double d = 0.5;
-                    while (d <= len) {
-                        Location at = this.core.clone().add(axis.clone().multiply(d));
-                        this.world.spawnParticle(Particle.DUST, at, 1, 0.03, 0.03, 0.03, 0.0, beam);
-                        if (step % 2 == 0) {
-                            this.world.spawnParticle(Particle.DUST, at, 1, 0.0, 0.0, 0.0, 0.0, hot);
-                        }
-                        d += 0.35;
-                        ++step;
-                    }
-                    Location tip = this.core.clone().add(axis.clone().multiply(len));
-                    this.world.spawnParticle(Particle.END_ROD, tip, 0, axis.getX(), axis.getY(), axis.getZ(), 0.25);
-                }
-            }
-            if (t == 1) {
-                for (int i = 0; i < 24; ++i) {
-                    double ang = Math.PI * 2 * (double)i / 24.0;
-                    Vector out = this.u.clone().multiply(Math.cos(ang)).add(this.v.clone().multiply(Math.sin(ang)));
-                    this.world.spawnParticle(Particle.END_ROD, this.core, 0, out.getX(), out.getY(), out.getZ(), 0.55);
-                }
-            }
             if (t == 3) {
                 for (int i = 0; i < this.shell.size(); ++i) {
                     HorizonFx.apply(this.shell.get(i), this.shellTransform(i, 0.01f), 3);
@@ -1141,9 +1114,33 @@ final class TestPrototypeAbilities implements Listener {
                 HorizonFx.removeAll(this.inner);
                 HorizonFx.removeAll(this.outer);
             }
+            // the thrown swirl dims in two steps and is gone
+            if (t == 4) {
+                this.rim.end();
+                this.halo.end();
+                this.swirlHot.step(this.blast * 1.5, this.swirlTurn * 1.7 - 0.6, 70);
+            }
+            if (t == 6) {
+                this.swirlHot.end();
+                this.swirl.step(this.blast * 2.3, this.swirlTurn - 1.2, 80);
+            }
+            if (t == 7) {
+                this.swirl.step(this.blast * 2.4, this.swirlTurn - 1.25, 44);
+            }
+            if (t == 8) {
+                endDiscs();
+            }
+        }
+
+        private void endDiscs() {
+            this.swirl.end();
+            this.swirlHot.end();
+            this.rim.end();
+            this.halo.end();
         }
 
         void remove() {
+            endDiscs();
             HorizonFx.removeAll(this.shell);
             HorizonFx.removeAll(this.inner);
             HorizonFx.removeAll(this.outer);

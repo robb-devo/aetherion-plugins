@@ -1,5 +1,7 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.Vfx;
+import de.aetherion.items.hud.WeaponVfx;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -40,6 +42,7 @@ public final class SkuldugeryShortbowFx {
     private static final Color CINDER = Color.fromRGB(150, 58, 36);
     private static final Color ASH = Color.fromRGB(92, 84, 82);
     private static final Color GILT = Color.fromRGB(255, 206, 96);
+    private static final Color ENDER = Color.fromRGB(176, 92, 232);
     private static final int TRAIL_MAX_AGE = 40;
     private static final int CARD_TICKS = 16;
     private static final int CARD_GAP_TICKS = 12;
@@ -75,7 +78,13 @@ public final class SkuldugeryShortbowFx {
     }
 
     void track(Arrow arrow, boolean crit) {
-        trails.put(arrow.getUniqueId(), new Trail(arrow, arrow.getLocation().clone(), crit));
+        Trail trail = new Trail(arrow, arrow.getLocation().clone(), crit);
+        // the cinder wake rides the arrow itself, so it never lags behind it
+        trail.comet = WeaponVfx.comet(arrow, arrow.getVelocity(), crit ? GILT : EMBER, crit ? 3.2 : 2.6, crit ? 0.26 : 0.2);
+        Trail old = trails.put(arrow.getUniqueId(), trail);
+        if (old != null) {
+            old.end();
+        }
     }
 
     boolean isTracked(Arrow arrow) {
@@ -94,25 +103,15 @@ public final class SkuldugeryShortbowFx {
         right.normalize();
         Location tip = eye.clone().add(look.clone().multiply(0.9)).add(right.multiply(0.18)).add(0, -0.18, 0);
 
+        // an ember flicked off the string along every arrow of the volley
         for (Vector raw : directions) {
             Vector d = raw.clone().normalize();
-            for (int k = 0; k < 4; k++) {
-                Color hot = k == 0 && crit ? GILT : EMBER;
-                world.spawnParticle(Particle.DUST_COLOR_TRANSITION, tip.clone().add(d.clone().multiply(0.35 + k * 0.35)),
-                        1, 0.01, 0.01, 0.01, 0, new Particle.DustTransition(hot, ASH, 0.95f - k * 0.13f));
-            }
+            Vfx.streak(tip, tip.clone().add(d.multiply(2.4)), crit ? GILT : EMBER, 0.13, 5);
         }
-        if (directions.size() >= 2) {
-            Vector first = directions.get(0).clone().normalize();
-            Vector last = directions.get(directions.size() - 1).clone().normalize();
-            Particle.DustTransition arc = new Particle.DustTransition(CINDER, ASH, 0.55f);
-            for (int i = 0; i <= 6; i++) {
-                Vector d = first.clone().multiply(1.0 - i / 6.0).add(last.clone().multiply(i / 6.0)).normalize();
-                world.spawnParticle(Particle.DUST_COLOR_TRANSITION, tip.clone().add(d.multiply(0.8)), 1, 0, 0, 0, 0, arc);
-            }
-        }
-        world.spawnParticle(Particle.SMOKE, tip, 2, 0.03, 0.03, 0.03, 0.01);
-        world.spawnParticle(Particle.SMALL_FLAME, tip, 1, 0.02, 0.02, 0.02, 0.004);
+        // the string snaps: a ring of cinder off the bow, wider for a fan
+        WeaponVfx.seal(tip, look, WeaponVfx.Seal.SHOCK, CINDER, 0.12, directions.size() >= 2 ? 0.75 : 0.5, 5);
+        WeaponVfx.fling(tip, WeaponVfx.Piece.EMBER, EMBER, directions.size() >= 2 ? 3 : 2, look, 0.5, 0.14, -0.01, 0.12, 8);
+        WeaponVfx.drift(tip, WeaponVfx.Piece.MOTE, ASH, 2, 0.05, new Vector(0, 0.4, 0), 0.16, 12);
 
         world.playSound(eye, Sound.ENTITY_ARROW_SHOOT, 0.8f, 1.45f);
         world.playSound(eye, Sound.ITEM_BOOK_PAGE_TURN, 0.5f, 1.75f);
@@ -144,19 +143,19 @@ public final class SkuldugeryShortbowFx {
         }
         World world = target.getWorld();
         Location at = arrow.getLocation();
-        de.aetherion.core.api.Vfx.puff(at, Particle.DUST_COLOR_TRANSITION, 6, Math.max(0.18, 0.18), new Particle.DustTransition(trail.crit ? GILT : EMBER, ASH, 0.9f));
-        de.aetherion.core.api.Vfx.puff(at, Particle.ASH, 5, Math.max(0.25, 0.25), null);
-        world.spawnParticle(Particle.SMOKE, at, 2, 0.08, 0.08, 0.08, 0.01);
+        // the arrowhead goes out in the body: a burst of cinders thrown back the way it came, ash rising
+        Vector back = arrow.getVelocity().lengthSquared() < 1.0E-6 ? new Vector(0, 1, 0) : arrow.getVelocity().normalize().multiply(-1);
+        Vfx.burst(at, trail.crit ? GILT : EMBER, 0.85, 6);
+        WeaponVfx.fling(at, WeaponVfx.Piece.EMBER, EMBER, 4, back, 0.6, 0.2, 0.03, 0.13, 9);
+        WeaponVfx.drift(at, WeaponVfx.Piece.MOTE, ASH, 3, 0.2, new Vector(0, 0.45, 0), 0.15, 14);
         world.playSound(at, Sound.BLOCK_CANDLE_EXTINGUISH, 0.35f, 1.1f);
 
         if (trail.crit) {
+            // a crit rings the target in gilt: the ring closes on it
             Location chest = target.getLocation().add(0, target.getHeight() * 0.55, 0);
-            Particle.DustOptions gilt = new Particle.DustOptions(GILT, 0.8f);
             double r = Math.max(0.55, target.getWidth() * 0.9);
-            for (int i = 0; i < 14; i++) {
-                double a = Math.PI * 2 * i / 14;
-                world.spawnParticle(Particle.DUST, chest.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r), 1, 0, 0, 0, 0, gilt);
-            }
+            WeaponVfx.seal(chest, new Vector(0, 1, 0), WeaponVfx.Seal.RING, GILT, r * 1.7, r, 8);
+            Vfx.spark(chest, GILT, 0.9);
             world.playSound(chest, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.55f, 1.25f);
         }
 
@@ -181,11 +180,12 @@ public final class SkuldugeryShortbowFx {
         if (trail == null) {
             return;
         }
+        trail.end();
         World world = arrow.getWorld();
         Location at = arrow.getLocation();
-        world.spawnParticle(Particle.SMOKE, at, 3, 0.06, 0.06, 0.06, 0.01);
-        de.aetherion.core.api.Vfx.puff(at, Particle.DUST_COLOR_TRANSITION, 4, Math.max(0.12, 0.12), new Particle.DustTransition(EMBER, ASH, 0.7f));
-        world.spawnParticle(Particle.ASH, at, 3, 0.15, 0.15, 0.15, 0);
+        Vfx.spark(at, trail.crit ? GILT : EMBER, 0.5);
+        WeaponVfx.fling(at, WeaponVfx.Piece.EMBER, EMBER, 2, new Vector(0, 1, 0), 0.8, 0.12, 0.03, 0.11, 8);
+        WeaponVfx.drift(at, WeaponVfx.Piece.MOTE, ASH, 3, 0.12, new Vector(0, 0.5, 0), 0.15, 14);
         world.playSound(at, Sound.BLOCK_CANDLE_EXTINGUISH, 0.25f, 1.5f);
     }
 
@@ -193,6 +193,12 @@ public final class SkuldugeryShortbowFx {
     void snare(LivingEntity enderman) {
         boolean fresh = snares.put(enderman.getUniqueId(), new Snare(enderman)) == null;
         if (fresh) {
+            // three rings of ash close on it, one above the other
+            Location feet = enderman.getLocation();
+            for (double height : SNARE_HEIGHTS) {
+                WeaponVfx.seal(feet.clone().add(0, height, 0), new Vector(0, 1, 0), WeaponVfx.Seal.RING, CINDER, 1.15, 0.55,
+                        SNARE_TICKS + 2);
+            }
             Location at = enderman.getLocation().add(0, 1.4, 0);
             enderman.getWorld().playSound(at, Sound.BLOCK_CHAIN_PLACE, 0.8f, 0.75f);
             enderman.getWorld().playSound(at, Sound.ENTITY_ENDERMAN_TELEPORT, 0.3f, 0.45f);
@@ -211,9 +217,10 @@ public final class SkuldugeryShortbowFx {
         fizzleGate.put(enderman.getUniqueId(), now + FIZZLE_GAP_TICKS);
         World world = enderman.getWorld();
         Location at = enderman.getLocation().add(0, 1.4, 0);
-        de.aetherion.core.api.Vfx.puff(at, Particle.REVERSE_PORTAL, 10, Math.max(0.3, 0.3), null);
-        de.aetherion.core.api.Vfx.puff(at, Particle.SMOKE, 6, Math.max(0.25, 0.25), null);
-        de.aetherion.core.api.Vfx.puff(at, Particle.ASH, 6, Math.max(0.3, 0.3), null);
+        // the blink that did not happen falls back into the body and goes out
+        WeaponVfx.converge(at, WeaponVfx.Piece.MOTE, ENDER, 8, 1.5, 0.17, 6);
+        WeaponVfx.seal(at, new Vector(0, 1, 0), WeaponVfx.Seal.RING, CINDER, 1.0, 0.2, 6);
+        WeaponVfx.drift(at, WeaponVfx.Piece.MOTE, ASH, 5, 0.3, new Vector(0, 0.5, 0), 0.16, 14);
         world.playSound(at, Sound.BLOCK_FIRE_EXTINGUISH, 0.35f, 1.7f);
     }
 
@@ -237,27 +244,20 @@ public final class SkuldugeryShortbowFx {
             trail.age++;
             if (!arrow.isValid() || arrow.isInBlock() || trail.age > TRAIL_MAX_AGE
                     || arrow.getWorld() != trail.last.getWorld()) {
+                trail.end();
                 it.remove();
                 continue;
             }
-            World world = arrow.getWorld();
-            Location now = arrow.getLocation();
-            Vector seg = now.toVector().subtract(trail.last.toVector());
-            double len = seg.length();
-            int points = Math.max(1, Math.min(7, (int) Math.ceil(len / 0.55)));
-            Particle.DustTransition wake = new Particle.DustTransition(
-                    trail.crit ? GILT : EMBER, ASH, trail.crit ? 0.95f : 0.75f);
-            for (int i = 1; i <= points; i++) {
-                Location p = trail.last.clone().add(seg.clone().multiply(i / (double) points));
-                world.spawnParticle(Particle.DUST_COLOR_TRANSITION, p, 1, 0.02, 0.02, 0.02, 0, wake);
-            }
+            trail.comet.aim(arrow.getVelocity());
+            // behind the glowing wake the air keeps a thin line of ash for a moment: the wake cooling
             if (trail.age % 2 == 0) {
-                world.spawnParticle(Particle.ASH, now, 1, 0.05, 0.05, 0.05, 0);
-                if (trail.crit) {
-                    world.spawnParticle(Particle.SMALL_FLAME, now, 1, 0.02, 0.02, 0.02, 0);
+                Location now = arrow.getLocation();
+                WeaponVfx.trail(trail.last, now, ASH, 0.09, 9);
+                if (trail.crit && trail.age % 4 == 0) {
+                    WeaponVfx.fling(now, WeaponVfx.Piece.EMBER, GILT, 1, new Vector(0, 1, 0), 0.8, 0.05, 0.02, 0.11, 8);
                 }
+                trail.last = now;
             }
-            trail.last = now;
         }
     }
 
@@ -279,36 +279,18 @@ public final class SkuldugeryShortbowFx {
             LivingEntity body = snare.body;
             if (!body.isValid() || body.isDead() || snare.age > SNARE_TICKS) {
                 if (body.isValid()) {
+                    // the binding breaks: its links fly apart, ash is left
                     Location at = body.getLocation().add(0, 1.2, 0);
-                    de.aetherion.core.api.Vfx.puff(at, Particle.ASH, 10, Math.max(0.35, 0.35), null);
+                    WeaponVfx.fling(at, WeaponVfx.Piece.SHARD, ASH, 6, new Vector(0, 1, 0), 0.9, 0.2, 0.04, 0.12, 9);
+                    WeaponVfx.drift(at, WeaponVfx.Piece.MOTE, ASH, 4, 0.35, new Vector(0, 0.4, 0), 0.16, 14);
                     body.getWorld().playSound(at, Sound.BLOCK_CHAIN_BREAK, 0.5f, 1.2f);
                 }
                 it.remove();
                 continue;
             }
-            World world = body.getWorld();
-            Location feet = body.getLocation();
-            double t = snare.age / (double) SNARE_TICKS;
-            double radius = 1.05 - 0.5 * (1.0 - Math.pow(1.0 - t, 3));
-            Particle.DustTransition bind = new Particle.DustTransition(CINDER, ASH, 0.9f);
-            for (int ring = 0; ring < SNARE_HEIGHTS.length; ring++) {
-                double turn = (ring % 2 == 0 ? 1 : -1) * snare.age * 0.35;
-                for (int i = 0; i < 12; i++) {
-                    double a = turn + Math.PI * 2 * i / 12;
-                    world.spawnParticle(Particle.DUST_COLOR_TRANSITION,
-                            feet.clone().add(Math.cos(a) * radius, SNARE_HEIGHTS[ring], Math.sin(a) * radius),
-                            1, 0, 0, 0, 0, bind);
-                }
-            }
+            // the rings were drawn when the pin took hold; while it holds, the stolen blink flows back into the body
             if (snare.age % 2 == 0) {
-                Location core = feet.clone().add(0, 1.45, 0);
-                ThreadLocalRandom random = ThreadLocalRandom.current();
-                for (int i = 0; i < 4; i++) {
-                    double a = random.nextDouble(Math.PI * 2);
-                    double d = 1.6 + random.nextDouble(1.2);
-                    world.spawnParticle(Particle.PORTAL, core, 0,
-                            Math.cos(a) * d, random.nextDouble(-0.9, 0.9), Math.sin(a) * d, 1.0);
-                }
+                WeaponVfx.converge(body.getLocation().add(0, 1.45, 0), WeaponVfx.Piece.MOTE, ENDER, 3, 2.1, 0.15, 6);
             }
         }
     }
@@ -318,11 +300,18 @@ public final class SkuldugeryShortbowFx {
         final boolean crit;
         Location last;
         int age;
+        WeaponVfx.Comet comet;
 
         Trail(Arrow arrow, Location last, boolean crit) {
             this.arrow = arrow;
             this.last = last;
             this.crit = crit;
+        }
+
+        void end() {
+            if (comet != null) {
+                comet.end();
+            }
         }
     }
 
@@ -393,11 +382,14 @@ public final class SkuldugeryShortbowFx {
             if (age >= 9) {
                 World world = base.getWorld();
                 if (world != null) {
+                    // the card burns from its edges: a flame licks up it, embers come off
                     Location burn = base.clone().add(0, rise, 0);
-                    world.spawnParticle(Particle.DUST_COLOR_TRANSITION, burn, 2, 0.12, 0.16, 0.12, 0,
-                            new Particle.DustTransition(gilt ? GILT : EMBER, ASH, 0.6f));
+                    if (age % 2 == 1) {
+                        Vfx.flame(burn.clone().add(0, -0.2, 0), gilt ? GILT : EMBER, 0.42, 5);
+                    }
                     if (age % 3 == 0) {
-                        world.spawnParticle(Particle.SMALL_FLAME, burn, 1, 0.08, 0.1, 0.08, 0.002);
+                        WeaponVfx.fling(burn, WeaponVfx.Piece.EMBER, gilt ? GILT : EMBER, 1, new Vector(0, 1, 0), 0.7, 0.07, -0.005,
+                                0.1, 8);
                     }
                 }
             }
@@ -408,11 +400,11 @@ public final class SkuldugeryShortbowFx {
             World world = base.getWorld();
             if (world != null) {
                 Location at = base.clone().add(0, 0.9, 0);
-                de.aetherion.core.api.Vfx.puff(at, Particle.ASH, 10, Math.max(0.15, 0.15), null);
-                world.spawnParticle(Particle.SMOKE, at, 3, 0.08, 0.08, 0.08, 0.01);
-                de.aetherion.core.api.Vfx.puff(at, Particle.DUST_COLOR_TRANSITION, 6, Math.max(0.18, 0.18), new Particle.DustTransition(gilt ? GILT : EMBER, ASH, 0.7f));
+                // gone: a last flare, and what is left of the card drifts off as ash
+                Vfx.spark(at, gilt ? GILT : EMBER, gilt ? 0.8 : 0.55);
+                WeaponVfx.drift(at, WeaponVfx.Piece.MOTE, ASH, 5, 0.15, new Vector(0.15, 0.5, 0), 0.14, 16);
                 if (gilt) {
-                    world.spawnParticle(Particle.SMALL_FLAME, at, 3, 0.1, 0.1, 0.1, 0.01);
+                    WeaponVfx.fling(at, WeaponVfx.Piece.EMBER, GILT, 3, new Vector(0, 1, 0), 0.8, 0.12, 0.02, 0.11, 9);
                 }
                 world.playSound(at, Sound.BLOCK_FIRE_EXTINGUISH, 0.25f, 1.9f);
             }

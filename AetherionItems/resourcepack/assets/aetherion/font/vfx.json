@@ -233,6 +233,123 @@
    "chars": [
     "\ue519"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_cleave.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue520"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_gash.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue521"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_shock.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue522"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_crack.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue523"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_coin.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue524"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_shard.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue525"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_spore.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue526"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_parity.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue527"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_verdict.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue528"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_swirl.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue529"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_ember.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue52a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_pop.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue52b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/w_cleave_m.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue52c"
+   ]
   }
  ]
 }

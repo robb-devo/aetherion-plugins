@@ -1,5 +1,7 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.Vfx;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.combat.ScriptedHits;
 
 import org.bukkit.Color;
@@ -80,6 +82,9 @@ public final class JudgmentVerdict {
     private double spin;
     private double radius = 2.7;
     private int tick;
+    /** The judge's crown: a ring of light over the caster's head while the sentence is being weighed. */
+    private WeaponVfx.Disc crown = WeaponVfx.disc(null, null, WeaponVfx.Seal.RING, GOLD, 0.38);
+    private final String lineKey = "judgment:" + java.util.UUID.randomUUID();
     private boolean released;
 
     /** Plugin disable: removes every seal tile, sword and pillar still standing. */
@@ -120,6 +125,7 @@ public final class JudgmentVerdict {
                 swords.add(sword);
             }
         }
+        crown = WeaponVfx.disc(player.getEyeLocation().add(0, 0.62, 0), new Vector(0, 1, 0), WeaponVfx.Seal.RING, GOLD, 0.38);
         world.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.9f, 1.4f);
         world.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 0.6f);
         world.playSound(focus, Sound.BLOCK_BELL_RESONATE, 0.35f, 1.6f);
@@ -215,7 +221,8 @@ public final class JudgmentVerdict {
             world.playSound(focus, Sound.BLOCK_BELL_RESONATE, 0.7f, 0.9f);
         }
         radius += 0.25;
-        drawRing(focus, radius + 0.4, 28, new Particle.DustOptions(RADIANT, 1.2f));
+        // every toll of the bell runs out over the seal as a ring of light
+        WeaponVfx.shock(focus.clone().add(0, 0.08, 0), new Vector(0, 1, 0), RADIANT, radius * 0.55, radius + 1.0, 9);
     }
 
     /**
@@ -263,30 +270,26 @@ public final class JudgmentVerdict {
             double a = -spin * 0.7 + i * Math.PI / 2 + Math.PI / 4;
             sword.teleport(focus);
             easeItem(sword, sword(a, radius * 0.72, (float) height), 2);
-            if (tick % 3 == i % 3) {
+            if (tick % 4 == i % 4) {
                 Location tip = focus.clone().add(Math.cos(a) * radius * 0.72, height - SWORD_TIP, Math.sin(a) * radius * 0.72);
-                world.spawnParticle(Particle.DUST, tip, 1, 0, 0, 0, 0, new Particle.DustOptions(RADIANT, 0.7f));
+                Vfx.spark(tip, RADIANT, 0.38);
             }
         }
     }
 
     private void halo(Color color) {
-        Location crown = player.getEyeLocation().add(0, 0.62, 0);
-        Particle.DustOptions dust = new Particle.DustOptions(color, 0.7f);
-        for (int i = 0; i < 12; i++) {
-            double a = Math.PI * 2 * i / 12 + tick * 0.08;
-            world.spawnParticle(Particle.DUST, crown.clone().add(Math.cos(a) * 0.38, 0, Math.sin(a) * 0.38), 1,
-                    0, 0, 0, 0, dust);
-        }
+        crown.move(player.getEyeLocation().add(0, 0.62, 0));
+        crown.tint(color);
+        crown.pose(0.38, tick * 0.08, 255, 2);
     }
 
     /** A thin line of light dropped out of the sky onto the seal: the sentence is about to be carried out. */
     private void sentence() {
-        Particle.DustOptions dust = new Particle.DustOptions(RADIANT, 0.8f);
-        for (double y = 0.4; y <= 14.0; y += 0.7) {
-            world.spawnParticle(Particle.DUST, focus.clone().add(0, y, 0), 1, 0, 0, 0, 0, dust);
+        Location sky = focus.clone().add(0, 14.0, 0);
+        Vfx.line(lineKey + ":sentence", sky, focus.clone().add(0, 0.4, 0), RADIANT, 0.07);
+        if (tick % 4 == 0) {
+            Vfx.orb(sky, focus.clone().add(0, 0.5, 0), RADIANT, 0.3, 6);
         }
-        world.spawnParticle(Particle.END_ROD, focus.clone().add(0, 14.0, 0), 0, 0, -1, 0, 0.4);
     }
 
     // ------------------------------------------------------------------ verdict
@@ -319,14 +322,17 @@ public final class JudgmentVerdict {
             ease(spoke, spoke(0, 0.001, 0.001f), 2);
         }
 
+        // the gavel falls: the crown goes out, the seal is struck into the floor, the floor breaks, gold flies
+        crown.pose(1.6, tick * 0.08, 128, 3);
         Location c = focus.clone().add(0, 0.3, 0);
-        world.spawnParticle(Particle.FLASH, c, 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.FLASH, c.clone().add(0, 1.5, 0), 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.EXPLOSION_EMITTER, c.clone().add(0, 0.2, 0), 2, 0.6, 0.3, 0.6, 0);
-        world.spawnParticle(Particle.END_ROD, c, 40, 0.8, 0.4, 0.8, 0.05);
-        world.spawnParticle(Particle.TOTEM_OF_UNDYING, c, 40, 1.0, 0.3, 1.0, 0.55);
-        world.spawnParticle(Particle.DUST, c, 30, 1.5, 0.4, 1.5, 0, new Particle.DustOptions(GOLD, 1.6f));
-        world.spawnParticle(Particle.BLOCK, c, 50, 1.6, 0.2, 1.6, 0.2, floorData());
+        Vector up = new Vector(0, 1, 0);
+        Vfx.burst(c.clone().add(0, 1.2, 0), RADIANT, 6.5, 10);
+        Vfx.burst(c, GOLD, 3.6, 8);
+        WeaponVfx.seal(focus.clone().add(0, 0.06, 0), up, WeaponVfx.Seal.VERDICT, GOLD, 1.4, 5.2, 16);
+        WeaponVfx.crack(focus.clone().add(0, 0.02, 0), VERDICT, 4.2, 80);
+        Vfx.chips(c, floorData(), 12, 2.3);
+        WeaponVfx.fling(c, WeaponVfx.Piece.SHARD, GOLD, 12, up, 0.7, 0.5, 0.05, 0.22, 14);
+        WeaponVfx.fling(c, WeaponVfx.Piece.SPARK, RADIANT, 8, up, 0.6, 0.62, 0.035, 0.34, 12);
 
         world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 1.05f, 0.5f);
         world.playSound(focus, Sound.BLOCK_ANVIL_LAND, 1.0f, 0.5f);
@@ -347,26 +353,29 @@ public final class JudgmentVerdict {
                 away.normalize();
             }
             living.setVelocity(away.multiply(2.2).setY(1.05));
-            Location head = living.getLocation().add(0, living.getHeight() + 0.2, 0);
-            world.spawnParticle(Particle.END_ROD, head, 0, 0, 1, 0, 0.3);
-            world.spawnParticle(Particle.DUST, head, 8, 0.25, 0.35, 0.25, 0, new Particle.DustOptions(VERDICT, 1.2f));
+            // judged: the seal is stamped over every foe the verdict fell on
+            Location head = living.getLocation().add(0, living.getHeight() + 0.55, 0);
+            WeaponVfx.stamp(head, WeaponVfx.Seal.VERDICT, VERDICT, 0.42, 16);
+            Vfx.streak(living.getLocation().add(0, living.getHeight() * 0.5, 0), head.clone().add(0, 2.6, 0), RADIANT, 0.12, 7);
         }
         de.aetherion.core.api.ActionBarLane.show(player,
                 net.kyori.adventure.text.Component.text("§6✦ Verdict §7delivered."));
     }
 
     private void aftermath(int ft) {
-        if (ft >= 2 && ft <= 9) {
-            double k = (ft - 1) / 8.0;
-            double ease = 1.0 - Math.pow(1.0 - k, 3);
-            drawRing(focus, 1.0 + ease * 5.5, 40, new Particle.DustOptions(mix(RADIANT, GOLD, k), (float) (1.6 - k * 0.7)));
+        if (ft == 2) {
+            WeaponVfx.shock(focus.clone().add(0, 0.08, 0), new Vector(0, 1, 0), RADIANT, 1.0, 6.5, 9);
+        }
+        if (ft == 4) {
+            crown.end();
         }
         if (ft >= 1 && ft <= 6) {
+            // light rains down the pillar
             ThreadLocalRandom random = ThreadLocalRandom.current();
-            for (int i = 0; i < 4; i++) {
-                Location at = focus.clone().add(random.nextDouble(-0.9, 0.9), random.nextDouble(2.0, PILLAR),
+            for (int i = 0; i < 2; i++) {
+                Location at = focus.clone().add(random.nextDouble(-0.9, 0.9), random.nextDouble(4.0, PILLAR * 0.7),
                         random.nextDouble(-0.9, 0.9));
-                world.spawnParticle(Particle.END_ROD, at, 0, 0, -1, 0, 0.6);
+                WeaponVfx.fling(at, WeaponVfx.Piece.SPARK, RADIANT, 1, new Vector(0, -1, 0), 0.0, 0.6, 0.0, 0.3, 8);
             }
         }
         if (ft == 3) {
@@ -395,7 +404,7 @@ public final class JudgmentVerdict {
             for (int i = 0; i < swords.size(); i++) {
                 double a = -spin * 0.7 + i * Math.PI / 2 + Math.PI / 4;
                 Location hilt = focus.clone().add(Math.cos(a) * 1.35, SWORD_TIP * 1.6, Math.sin(a) * 1.35);
-                world.spawnParticle(Particle.END_ROD, hilt, 1, 0.05, 0.05, 0.05, 0.01);
+                Vfx.spark(hilt, GOLD, 0.42);
             }
         }
         if (ft == FIRE + LINGER - 5) {
@@ -448,11 +457,18 @@ public final class JudgmentVerdict {
         return block.getType().isSolid() ? block.getBlockData() : Material.QUARTZ_BLOCK.createBlockData();
     }
 
-    /** Staff → seal: a colored core with two pale strands braided around it. */
+    /**
+     * Staff to seal: a beam in the sentence's colour that is held and re-aimed tick by tick, and, when {@code braid},
+     * two pale strands that leave the staff with it and wind round it on the way.
+     */
     private void drawBeam(Location from, Location to, Color color, float size, boolean braid) {
         Vector delta = to.toVector().subtract(from.toVector());
         double len = delta.length();
         if (len < 0.1) {
+            return;
+        }
+        Vfx.line(lineKey + ":beam", from, to, color, 0.075 * size);
+        if (!braid) {
             return;
         }
         Vector dir = delta.multiply(1.0 / len);
@@ -462,34 +478,10 @@ public final class JudgmentVerdict {
         }
         side.normalize();
         Vector up = side.getCrossProduct(dir).normalize();
-        Particle.DustOptions core = new Particle.DustOptions(color, size);
-        Particle.DustOptions strand = new Particle.DustOptions(RADIANT, 0.55f);
-        int steps = Math.min(56, (int) (len / 0.5));
-        for (int i = 1; i <= steps; i++) {
-            double d = i * 0.5;
-            Location p = from.clone().add(dir.clone().multiply(d));
-            world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, core);
-            if (braid) {
-                double a = d * 1.9 - tick * 0.45;
-                for (int s = 0; s < 2; s++) {
-                    double ang = a + s * Math.PI;
-                    Location q = p.clone().add(side.clone().multiply(Math.cos(ang) * 0.2))
-                            .add(up.clone().multiply(Math.sin(ang) * 0.2));
-                    world.spawnParticle(Particle.DUST, q, 1, 0, 0, 0, 0, strand);
-                }
-            }
-            if (i % 7 == 0) {
-                world.spawnParticle(Particle.END_ROD, p, 1, 0.02, 0.02, 0.02, 0);
-            }
-        }
-    }
-
-    private void drawRing(Location center, double r, int points, Particle.DustOptions dust) {
-        for (int i = 0; i < points; i++) {
-            double a = Math.PI * 2 * i / points;
-            world.spawnParticle(Particle.DUST, center.clone().add(Math.cos(a) * r, 0.08, Math.sin(a) * r), 1,
-                    0, 0, 0, 0, dust);
-        }
+        double a = -tick * 0.45;
+        Vector off = side.clone().multiply(Math.cos(a) * 0.26).add(up.clone().multiply(Math.sin(a) * 0.26));
+        Vfx.line(lineKey + ":strand1", from.clone().add(off.clone().multiply(0.2)), to.clone().add(off), RADIANT, 0.04);
+        Vfx.line(lineKey + ":strand2", from.clone().subtract(off.clone().multiply(0.2)), to.clone().subtract(off), RADIANT, 0.04);
     }
 
     private static Color mix(Color a, Color b, double t) {
@@ -604,6 +596,7 @@ public final class JudgmentVerdict {
     }
 
     private void clearAll() {
+        crown.end();
         removeAll(seal);
         removeAll(spokes);
         for (ItemDisplay sword : swords) {

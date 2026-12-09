@@ -495,6 +495,7 @@ public class AetherionItems extends JavaPlugin {
             displayVfx = new de.aetherion.items.hud.DisplayVfx(this);
             displayVfx.sweep();
             de.aetherion.core.api.Vfx.register(displayVfx);
+            de.aetherion.items.hud.WeaponVfx.install(displayVfx);
             hudCarrier = new de.aetherion.items.hud.HudCarrier(() -> getConfig().getBoolean("hud.pack-glyphs", true)
                     && !"classic".equalsIgnoreCase(getConfig().getString("hud.layout", "panel")));
             getServer().getPluginManager().registerEvents(hudCarrier, this);
@@ -688,6 +689,7 @@ public class AetherionItems extends JavaPlugin {
             hudCarrier = null;
         }
         if (displayVfx != null) {
+            de.aetherion.items.hud.WeaponVfx.install(null);
             de.aetherion.core.api.Vfx.unregister(displayVfx);
             try { displayVfx.sweep(); } catch (Throwable ignored) { }
             displayVfx = null;
