@@ -4124,3 +4124,67 @@ deep mines elsewhere). Built and compiled offline; **nothing of it was seen in a
   one line and leaves the saved NPCs unplaced; NPCs whose world is not loaded are skipped in one summary line.
 - **Checked, not changed:** the tutorial's BOSS -> GO_FLAT in the logs is the "walked off the Flat" rule (more than
   the arena radius + 10 from the bell); the tutorial stays frozen.
+
+## The combat strand on mmo-r (2026-12-09 evening, cloud session, branch `claude/combat-strand`)
+
+Robb's direction after PGuy's test: Miss Ledger sends you to Vex at the Borderlands gate, "außerhalb der mauer
+sollen keine monster sein oder kommen. da is der spawn", Vex has a small quest, then the hook, then vial farming for
+a T1 boss; the T1 bosses and the Pathwarden "wirklich brutal overhaulen. visuel und alles", the boss weapons step by
+step with custom models, environmental storytelling, something to grind. Exile is not part of this round. Built,
+compiled and tested offline; **nothing of it was seen in a game client** at the time of writing.
+
+- **Monsters only inside the wall (Items `world/BorderlandsGround`, `MobZoneService`).** The mob zone is a disk, the
+  land is not. `borderlands-ground.bin` (made by `tools/gen_borderlands_ground.py` from the survey of the main world:
+  a flood of the low ground from Cinder's camp, stopped by wall blocks, hill masses and five seals) says for every
+  column whether it is inside (0 outside, 1 wall, 2+ inside with the distance to the edge). Monsters spawn only
+  inside, 6 blocks off the wall, never in Vex's yard (28 blocks round him); one that leaves the land or enters the
+  yard is sent back or removed; none takes aim at a player in the yard or outside, and a player there cannot hit one.
+- **The combat road (Quests `listener/FightRoad`, a fifth pick `COMBAT` in `Strands`).** At Miss Ledger's desk, and
+  whoever takes Vex's lesson starts it. K1 Vex (ten monsters), K2 the kit (Vex hands out rubble, Combat Sword and
+  armour), K3 the hook (Cinder: silk, a barb, old iron, all from the waste), K4 the first rite (the Rite Warden's
+  spirit catcher: every kill leaves essence, fifteen fill a vial, shown top right, tuned to a rite boss not beaten
+  yet; re-tuning costs 40 coins, `RiteTuning`), K5 the other three rites and Combat II (32 iron and 16 bones a
+  piece), K6 past the altar line (25 Sturdy and Brute monsters, Combat III blade and chestplate), K7 the Crypt (ten
+  Crypt essence), the Proctor, the Colosseum, the Pathwarden. Nothing on it points to another skill. Old iron: husks
+  and zombies now and then, raiders always (`BorderlandsSalvage`).
+- **Boss rules.** A rite is paid when the boss is woken, pays out on the win and only to those who fought
+  (`BossKillCredit` from the damage list); an abandoned vial boss leaves after three minutes and hands the vial back
+  (`BossManager.sendAbandonedHome`, `BorderlandsRiteService.bossLeft`); the Colosseum never sets a second Pathwarden
+  and takes no vial while a fight runs; the Lurker's 32 diamond blocks went to the Pathwarden (the Lurker pays 4 to 8
+  diamonds, its blade 10/4/2 %). **The boss YAMLs are saved only when missing, so the live files need the loot patch
+  of the deploy bundle.**
+- **Boss bodies (BossEngine `body/`, `tools/bossforge`).** Bridge Troll, Hollow Lurker, McNugget, Skuldugery and the
+  Pathwarden are modelled: a bone tree of painted parts (76 in all, an atlas a boss), built with the pet pipeline
+  (PetForge) at boss size. `bossforge.py write` makes the models, the atlases, `boss-bodies.json` (bones, parts,
+  named points) and the CustomModelData rows on `music_disc_relic` (9101 and up, append-only in `codes.json`).
+  The vanilla mob stays underneath for path finding, hit box and health: `BossBody` makes it invisible, takes its
+  armour off (what the armour protected is added to the attribute base, so the fight does not change) and shows what
+  it holds as the empty model (CustomModelData 9100 on golden_axe, iron_sword, bow, diamond_sword, netherite_sword).
+  The parts ride one anchor display that is teleported to the mob's feet each tick; poses go out every other tick
+  with interpolation. `BodyMoves` has the walking (in step with the ground covered), breathing, the head following
+  the target, cloth and sacks swaying, and the moves: windup, strike, slam, leap, roar, stagger, draw, loose, reach,
+  snap, spread, death, for two families (HUMANOID, BIRD). The rite kits play them from their own beats
+  (`RiteKit.move`, `windupMove`/`strikeMove`/`deathMove` per kit); the engine's skills call `bodyMove`; a hit makes
+  the body flinch and blink; glowing goes on the parts, never on the hidden mob (`BossBody.glow`). The Pathwarden's
+  director turns the body by hand (a giant has no path finding), plays spread for the cyclone, windup and strike for
+  the smash, reach for the judgment line, slam for the rebuke, stagger while dazed; at his death the blades leave
+  his hands, the head goes with the cut, he kneels by himself (the old dressed giant was sunk into the floor) and
+  bursts into his parts. `bodies.enabled: false` in BossEngine's config gives the old dressed mobs back; a
+  `boss-bodies.json` in the plugin folder wins over the jar's. Start-up proof line: `[Proof] Boss bodies: ...`.
+  `BodyMovesTest` holds the catalog and the moves together and writes the key poses; `bossforge.py poses <dir>`
+  draws them as a contact sheet (a look at every move without a server).
+- **Boss effects and texts.** On the rite path and the Pathwarden every vanilla particle call goes through
+  `Vfx.puff` (Core's shapes); boss lines, the kill recap and loot are HUD notes or the caption plate (`BossSay`),
+  never chat. Not converted: the Exile bosses and the dungeon bosses (not part of this round).
+- **Boss weapons (Items `BossWeaponLook`, `bossforge/weapons.py`).** Six weapons show their own model in the hand:
+  Bridged Axe 9001 (golden_axe), Warped Blade 9002 and Gravwell Cleaver 9004 (netherite_sword), Skuldugery Shortbow
+  9003 (bow), Parity Gauntlets 9005 (netherite_axe), Judgment Staff 9006 (blaze_rod). The display block is the
+  game's handheld pose, computed for an upright model, not guessed. The codes are set when an item is made and
+  again when one is polished, so old drops get the model. The weapons' effects are unchanged (still vanilla
+  particles in their listeners: the next step, one weapon at a time, with Robb's eyes on it).
+- **The wrecks of the lost patrol (Items `world/PatrolWrecks`).** Eight display scenes inside the wall (a cart with
+  a broken axle, a split shield, a camp, tally marks, a skull on a spear, a field forge, the banner, a broken blade),
+  each with a click box: 6 to 10 old iron every 15 minutes per player and wreck, a line on the caption plate at the
+  first search, a count n/8 as a HUD note, 24 more for the eighth. Only on the server that has the Borderlands.
+- **Pack.** `build_served_pack.py` copies `models/item/boss`, `textures/item/boss`, `models/item/weapon`,
+  `textures/item/weapon`; `gui_icons.json` has the rows. The served pack must be rebuilt and swapped with the jars.
