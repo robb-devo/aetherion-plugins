@@ -1,5 +1,7 @@
 # Aetherion
 
+> **Lullvane** (formerly Aetherion): Minecraft MMORPG network on Paper 1.21.1 behind Velocity. **Status 2026-12-09:** ~608k lines of Java (1,826 files, 17 modules + proxy); Mining strand nearly done (last polish live), next Combat, then Farming / Foraging / Fishing, Dungeons, Exile, friends playtest, beta.
+
 Paper plugin suite for the Aetherion MMO — **full Java source** for every live game plugin.
 
 **Repo (public):** https://github.com/robb-devo/aetherion-plugins  
@@ -30,7 +32,7 @@ Paste that link into another chat when you need plugin context; `main` is the cu
 
 ## Servers
 
-Velocity proxy in front of Crafty Paper backends:
+Velocity proxy in front of Paper backends (hub, mmo-t Morningbell tutorial, mmo-r, mmo-d, mmo-c, mmo-i):
 
 | Backend | Role |
 |---------|------|
