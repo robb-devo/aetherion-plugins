@@ -187,6 +187,8 @@ def write(bodies):
                 item["o"] = [r(shift[0] / ppb), r(shift[1] / ppb), r(shift[2] / ppb)]
             if part.bright:
                 item["bright"] = True
+            if getattr(part, "alt", False):
+                item["alt"] = True          # another look of a part: hidden until the fight shows it
             entry["parts"].append(item)
         for name, (bone, at) in body.points.items():
             entry["points"][name] = [bone.index, r(at[0] / ppb), r(at[1] / ppb), r(at[2] / ppb)]
@@ -205,7 +207,9 @@ def write(bodies):
                   separators=(",", ":"))
     with open(ICONS, encoding="utf-8") as f:
         registry = json.load(f)
-    registry[MATERIAL] = sorted(icons)
+    # the bodies own the rows of item/boss on this material; the props (props.py, item/prop) keep theirs
+    registry[MATERIAL] = sorted(icons + [row for row in registry.get(MATERIAL, [])
+                                         if not row[1].startswith("aetherion:item/boss/")])
     for held in HELD:
         rows = [row for row in registry.get(held, []) if row[0] != EMPTY_CODE]
         rows.append([EMPTY_CODE, "aetherion:item/boss/empty"])

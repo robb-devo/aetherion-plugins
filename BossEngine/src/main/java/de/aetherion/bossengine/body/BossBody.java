@@ -225,8 +225,10 @@ public final class BossBody {
             boneIndex.put(b.name(), i);
         }
         for (BossBodies.PartSpec p : spec.parts()) {
-            parts.add(new Part(p.name(), Math.max(0, Math.min(n - 1, p.bone())), BossBodies.model(p.cmd()),
-                    new Vector3f(p.ox(), p.oy(), p.oz()), p.scale(), p.bright()));
+            Part part = new Part(p.name(), Math.max(0, Math.min(n - 1, p.bone())), BossBodies.model(p.cmd()),
+                    new Vector3f(p.ox(), p.oy(), p.oz()), p.scale(), p.bright());
+            part.hidden = p.alt();      // another look of a part (a bow at full draw): unseen until the fight shows it
+            parts.add(part);
         }
         this.templateScale = Math.max(0.01, spec.scaleRef());
         this.heading = mob.getBodyYaw();

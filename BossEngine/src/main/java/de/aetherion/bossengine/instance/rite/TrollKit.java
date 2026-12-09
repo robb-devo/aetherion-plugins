@@ -1120,4 +1120,8 @@ final class TrollKit extends RiteKit {
             Stage.fx(deathAt.clone().add(0, 1.2, 0), Particle.WAX_ON, 3, 1.2, 0.0);
         }
     }
+
+    static Stage.Anim rite(Stage stage, Location altar, int total) {
+        return null;
+    }
 }

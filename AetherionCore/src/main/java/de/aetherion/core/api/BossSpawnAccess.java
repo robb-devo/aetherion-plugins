@@ -35,6 +35,16 @@ public interface BossSpawnAccess {
         return "unsupported";
     }
 
+    /**
+     * The rite before a boss stands: its own staging on {@code at} for {@code ticks} ticks (what the altar shows
+     * while its countdown runs). The boss spawned on the same spot afterwards takes the set over.
+     *
+     * @return a handle that stops the staging early, or null when this boss has none
+     */
+    default Runnable prelude(String templateId, Location at, int ticks) {
+        return null;
+    }
+
     /** True while a boss of this template is alive anywhere on this backend. */
     default boolean alive(String templateId) {
         return false;

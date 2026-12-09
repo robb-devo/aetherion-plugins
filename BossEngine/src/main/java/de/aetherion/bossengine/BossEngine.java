@@ -77,6 +77,7 @@ public final class BossEngine extends JavaPlugin {
         saveResourceIfMissing("bosses/the_hush.yml");
 
         de.aetherion.bossengine.body.BossBodies.load(this);
+        de.aetherion.bossengine.body.BossProps.load(this);
         de.aetherion.bossengine.combat.BossDamage.load(this);
 
         keys = new BossKeys(this);
@@ -246,6 +247,7 @@ public final class BossEngine extends JavaPlugin {
         if (bossManager != null) {
             bossManager.stop();
         }
+        de.aetherion.bossengine.instance.rite.RitePrelude.stopAll();
         de.aetherion.bossengine.body.BossBody.removeAll();
         de.aetherion.bossengine.fx.FightSky.releaseAll();
         // Hands out any share still sitting in a reliquary / music box, then strips displays.

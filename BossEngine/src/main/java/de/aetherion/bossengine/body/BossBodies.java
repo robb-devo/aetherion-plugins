@@ -43,7 +43,8 @@ public final class BossBodies {
     record BoneSpec(String name, int parent, float x, float y, float z, float rx, float ry, float rz) {
     }
 
-    record PartSpec(String name, int bone, int cmd, float scale, float ox, float oy, float oz, boolean bright) {
+    record PartSpec(String name, int bone, int cmd, float scale, float ox, float oy, float oz, boolean bright,
+                    boolean alt) {
     }
 
     record PointSpec(int bone, float x, float y, float z) {
@@ -164,7 +165,8 @@ public final class BossBodies {
                 oz = a.get(2).getAsFloat();
             }
             parts.add(new PartSpec(p.get("n").getAsString(), p.get("b").getAsInt(), p.get("cmd").getAsInt(),
-                    f(p, "s"), ox, oy, oz, p.has("bright") && p.get("bright").getAsBoolean()));
+                    f(p, "s"), ox, oy, oz, p.has("bright") && p.get("bright").getAsBoolean(),
+                    p.has("alt") && p.get("alt").getAsBoolean()));
         }
         Map<String, PointSpec> points = new HashMap<>();
         if (o.has("points")) {

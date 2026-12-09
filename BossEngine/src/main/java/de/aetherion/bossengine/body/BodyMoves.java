@@ -100,7 +100,8 @@ final class BodyMoves {
             Map.entry("hoist", "roar"), Map.entry("emerge", "roar"), Map.entry("unfurl", "roar"),
             Map.entry("rage", "roar"), Map.entry("cross", "roar"), Map.entry("kneel", "stagger"),
             Map.entry("rise", "roar"), Map.entry("hatch", "roar"), Map.entry("shake", "stagger"),
-            Map.entry("scratch", "windup"), Map.entry("volley", "roar"));
+            Map.entry("scratch", "windup"), Map.entry("volley", "roar"), Map.entry("seized", "stagger"),
+            Map.entry("claw", "stagger"), Map.entry("lastgrasp", "roar"));
 
     static {
         humanoid();
@@ -346,6 +347,40 @@ final class BodyMoves {
                 .b("shin_l", -28, 0, 0).b("leg_r", 6, 0, 0).b("shin_r", -16, 0, 0);
         rise.key(1f);
         put(HUMANOID, rise);
+
+        ends();
+    }
+
+    /** What a rite boss does while its own death happens to it. */
+    private static void ends() {
+        // held from below: the back arches, both arms are flung up at nothing, the head goes back and the jaw open
+        Clip seized = new Clip("seized", true);
+        seized.key(0f);
+        Key arched = seized.key(0.5f).lift(-0.04f).lean(9).b("chest", 26, 0, 0).b("head", 32, 0, 0)
+                .b("jaw", -44, 0, 0).b("arm_l", 150, 0, 36).b("arm_r", 162, 0, -30).b("fore_l", 26, 0, 0)
+                .b("fore_r", 18, 0, 0).b("leg_l", 4, 0, 6).b("leg_r", 4, 0, -6);
+        seized.key(1f).like(arched).b("chest", 20, 0, 5).b("head", 36, 8, 0).b("arm_l", 134, 0, 44)
+                .b("arm_r", 146, 0, -40);
+        put(HUMANOID, seized);
+
+        // bent double, it drags itself forward by its hands: one reaches and digs in, then the other
+        Clip claw = new Clip("claw", true);
+        Key dug = claw.key(0f).lift(-0.2f).lean(-14).b("chest", -50, 8, 0).b("head", 26, 0, 0).b("jaw", -34, 0, 0)
+                .b("arm_r", 132, 0, -8).b("fore_r", 8, 0, 0).b("arm_l", 70, 0, 14).b("fore_l", 46, 0, 0)
+                .b("leg_l", 18, 0, 0).b("shin_l", -30, 0, 0).b("leg_r", 18, 0, 0).b("shin_r", -30, 0, 0);
+        claw.key(0.34f).like(dug).b("chest", -54, -8, 0).b("arm_r", 78, 0, -14).b("fore_r", 50, 0, 0)
+                .b("arm_l", 134, 0, 8).b("fore_l", 8, 0, 0);
+        claw.key(0.67f).like(dug);
+        claw.key(1f).like(dug).b("chest", -58, -6, 0).b("head", 14, 0, 0).b("arm_r", 84, 0, -14)
+                .b("fore_r", 44, 0, 0).b("arm_l", 128, 0, 8).b("fore_l", 10, 0, 0);
+        put(HUMANOID, claw);
+
+        // all that is left above the floor: one arm straight up, the fingers open, the head back after it
+        Clip lastgrasp = new Clip("lastgrasp", true);
+        lastgrasp.key(0f);
+        lastgrasp.key(1f).lean(6).b("chest", 14, -8, 0).b("head", 38, 10, 0).b("jaw", -46, 0, 0)
+                .b("arm_r", 178, 0, -4).b("fore_r", 4, 0, 0).b("arm_l", 24, 0, 22).b("fore_l", 30, 0, 0);
+        put(HUMANOID, lastgrasp);
     }
 
     private static void bird() {

@@ -859,4 +859,8 @@ final class SkullKit extends RiteKit {
             Stage.dust(core, SOOT, 2.0f, 10, 0.6);
         }
     }
+
+    static Stage.Anim rite(Stage stage, Location altar, int total) {
+        return null;
+    }
 }

@@ -427,11 +427,11 @@ final class SignatureDirector {
         COLOSSUS("&5&lAether Colossus&7: &fThe aether takes the body back.",
                 Sound.ENTITY_RAVAGER_ROAR, 0.45f, Sound.BLOCK_END_PORTAL_SPAWN, 0.55f, 118),
         LURKER("&8&lHollow Lurker&7 collapses into the dark it came from.",
-                Sound.ENTITY_WARDEN_HEARTBEAT, 0.5f, Sound.ENTITY_WARDEN_DEATH, 0.5f, 100),
+                Sound.ENTITY_WARDEN_HEARTBEAT, 0.5f, Sound.ENTITY_WARDEN_DEATH, 0.5f, 124),
         SKULL("&6&lSkuldugery&7: &cThe ash keeps the bones.",
                 Sound.ENTITY_SKELETON_DEATH, 0.5f, Sound.ENTITY_BLAZE_DEATH, 0.55f, 112),
         NUGGET("&6&lMcNugget&7 is recalled to the fryer.",
-                Sound.ENTITY_CHICKEN_AMBIENT, 0.4f, Sound.ENTITY_CHICKEN_DEATH, 0.7f, 104),
+                Sound.ENTITY_CHICKEN_AMBIENT, 0.4f, Sound.ENTITY_CHICKEN_DEATH, 0.7f, 132),
         TROLL("&6&lBridge Troll&7: &eToll's over. Keep the change.",
                 Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 0.45f, Sound.BLOCK_ANVIL_LAND, 0.45f, 86),
         SQUID("&8&lSquidward&7 empties the tank.",
@@ -469,17 +469,15 @@ final class SignatureDirector {
 
         double motionY(int tick) {
             return switch (this) {
-                case LURKER -> -Math.min(2.9, tick * 0.032);
+                // the rite bosses' kits move their own modelled bodies through their deaths
+                case LURKER, TROLL, NUGGET, SKULL -> 0.0;
                 case BARON -> tick < 48 ? -Math.min(2.5, tick * 0.048) : Math.min(5.2, (tick - 48) * 0.16);
-                case TROLL -> tick < 36 ? Math.min(2.8, tick * 0.085) : 0;
-                case NUGGET -> 0.18 * Math.sin(tick * 0.35);
                 case SQUID -> Math.min(1.1, tick * 0.012);
                 case FROST -> Math.min(1.0, tick * 0.01);
                 case COLOSSUS -> Math.min(1.9, tick * 0.02);
                 case CLEANER -> Math.min(1.5, tick * 0.016);
                 case WITHER -> Math.min(1.8, tick * 0.018);
                 case BALTHAZAR -> Math.min(1.6, tick * 0.016);
-                case SKULL -> Math.min(1.5, tick * 0.016);
                 case SENTINEL -> Math.min(1.1, tick * 0.014);
                 default -> Math.min(1.2, tick * 0.016);
             };

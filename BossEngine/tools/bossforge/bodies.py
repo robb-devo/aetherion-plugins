@@ -4,6 +4,8 @@ Every body has the same kind of bone tree, so one set of moves (de.aetherion.bos
 them all: hips > chest > head > jaw, arm_l/arm_r > fore_l/fore_r, leg_l/leg_r > shin_l/shin_r, and whatever
 hangs and sways (sack, cape, tabard, tail1..3, wing_l/wing_r). Left is +x, forward is +z.
 """
+import math
+
 import numpy as np
 
 from bossforge import Boss, add, both, edge, glow, noise, speckle
@@ -522,15 +524,42 @@ def skuldugery():
     cp.add("clasp", (-13.5, -1, -2.6, 13.5, 3, 0.4), mat=bronze_d, tag="bronze")
 
     fore_l = [bn for bn in b.bones if bn.name == "fore_l"][0]
-    bow = b.part("bow", fore_l)
-    bow.add("grip", (-1.6, -27, -4, 1.6, -23, 4), mat=bronze_d, tag="bronze")
-    for s_, tag in ((1, "u"), (-1, "d")):
-        for i, (z0, z1, y0) in enumerate(((3.5, 12, -27.5), (11, 19, -26), (18, 23, -24))):
-            za, zb = (z0, z1) if s_ > 0 else (-z1, -z0)
-            bow.add("limb_%s%d" % (tag, i), (-1.1, y0, za, 1.1, y0 + 2.6, zb), mat=wood, tag="wood")
-        za, zb = (21.5, 23.5) if s_ > 0 else (-23.5, -21.5)
-        bow.add("nock_%s" % tag, (-1.4, -22.4, za, 1.4, -19.4, zb), mat=bronze, tag="plate")
-    bow.add("string", (-0.3, -20.6, -22.5, 0.3, -20, 22.5), mat=string, tag="string")
+    def bow_of(name, draw):
+        """The bow in his left fist; ``draw`` 0 at rest, 1 half drawn, 2 at full draw with the arrow on the string."""
+        bow = b.part(name, fore_l)
+        bow.add("grip", (-1.6, -27, -4, 1.6, -23, 4), mat=bronze_d, tag="bronze")
+        for s_, tag in ((1, "u"), (-1, "d")):
+            for i, (z0, z1, y0) in enumerate(((3.5, 12, -27.5), (11, 19, -26), (18, 23, -24))):
+                za, zb = (z0, z1) if s_ > 0 else (-z1, -z0)
+                bow.add("limb_%s%d" % (tag, i), (-1.1, y0, za, 1.1, y0 + 2.6, zb), mat=wood, tag="wood")
+            za, zb = (21.5, 23.5) if s_ > 0 else (-23.5, -21.5)
+            bow.add("nock_%s" % tag, (-1.4, -22.4, za, 1.4, -19.4, zb), mat=bronze, tag="plate")
+        if draw == 0:
+            bow.add("string", (-0.3, -20.6, -22.5, 0.3, -20, 22.5), mat=string, tag="string")
+            return bow
+        # the string comes back toward the elbow in two straight lengths from the nocks (a model turns in steps of
+        # 22.5 degrees: half drawn they run at 22.5, at full draw at 45, which brings the fingers back to the elbow)
+        angle = 45.0 if draw == 2 else 22.5
+        reach = 22.5 / math.cos(math.radians(angle))
+        bow.add("string_u", (-0.3, -20.6, 22.5 - reach, 0.3, -20, 22.5), mat=string, tag="string",
+                rot=("x", angle, (0, -20.3, 22.5)))
+        bow.add("string_d", (-0.3, -20.6, -22.5, 0.3, -20, -22.5 + reach), mat=string, tag="string",
+                rot=("x", -angle, (0, -20.3, -22.5)))
+        back = -20.3 + 22.5 * math.tan(math.radians(angle))
+        # the arrow on the string: nock at the fingers, the shaft past the grip, the head out in front
+        bow.add("shaft", (1.7, back - 30, -0.5, 2.7, back, 0.5), mat=wood, tag="wood")
+        bow.add("head", (1.0, back - 34, -1.2, 3.4, back - 30, 1.2), mat=bronze, tag="plate")
+        bow.add("head_up", (1.7, back - 33.5, -1.9, 2.7, back - 30, 1.9), mat=bronze_d, tag="plate")
+        bow.add("point", (1.85, back - 36.5, -0.35, 2.55, back - 34, 0.35), mat=hot, tag="ember")
+        bow.add("bind", (1.3, back - 28.5, -0.9, 3.1, back - 27, 0.9), mat=ember, tag="ember")
+        bow.add("vane_a", (0.3, back - 7, -0.25, 4.1, back - 1.2, 0.25), mat=cloth, tag="cloth")
+        bow.add("vane_b", (1.95, back - 7, -1.9, 2.45, back - 1.2, 1.9), mat=cloth, tag="cloth")
+        return bow
+
+    bow_of("bow", 0)
+    # the same bow twice more, hidden until he draws (BossBody.hide): half drawn and at full draw
+    bow_of("drawn_half", 1).alt = True
+    bow_of("drawn_full", 2).alt = True
     b.point("hand_l", fore_l, (0, -25, 0))
     b.point("weapon", fore_l, (0, -25, 0))
     b.point("hand_r", [bn for bn in b.bones if bn.name == "fore_r"][0], (0, -25, 0))

@@ -49,6 +49,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public abstract class RiteKit {
 
     protected static final Color WHITE = Color.fromRGB(0xFFFFFF);
+    private static final Color CRACK_DARK = Color.fromRGB(0x0C0A0A);
     protected static final int FLASH = 8;
     protected static final double REACH = 28.0;
     /** Ticks a rite boss stays open (combat-system opening bonus) after its signature lands. */
@@ -207,6 +208,18 @@ public abstract class RiteKit {
         if (model != null) {
             model.hide(part, hidden);
         }
+    }
+
+    /** The modelled body looks this way for the tick (a draw held on a target), whatever the mob underneath does. */
+    protected final void bodyFace(float yaw) {
+        if (model != null) {
+            model.face(yaw);
+        }
+    }
+
+    /** Where a named point of the modelled body is, or null without one. */
+    protected final Location bodyPointOrNull(String name) {
+        return model != null && model.alive() ? model.point(name) : null;
     }
 
     /** A blink of full light over the modelled body. */
@@ -427,6 +440,15 @@ public abstract class RiteKit {
     public void shot(Location from, Vector direction, org.bukkit.entity.Entity projectile) {
     }
 
+    /**
+     * ARROW_SHOT / EGG_SHOT, before anything is fired: a kit that shoots its own modelled shot (drawn, loosed and
+     * flown by the kit, see {@link Shot}) takes the beat over and returns true; the skill then fires nothing.
+     * {@code power} is what a hit takes ({@link BossHits#hurt}), {@code speed} in blocks a tick.
+     */
+    public boolean fires(LivingEntity boss, LivingEntity target, double power, double knockback, double speed) {
+        return false;
+    }
+
     public void meteor(Location ground) {
     }
 
@@ -580,54 +602,14 @@ public abstract class RiteKit {
     }
 
     /**
-     * The ground breaks around {@code floor}: dark cracks run out from the middle in two crooked stretches each,
-     * lie there for {@code life} ticks and close again.
+     * The ground breaks around {@code floor}: dark cracks run out from the middle, lie there for {@code life} ticks
+     * and fade (the weapon kit's crack mark, flat on the floor).
      */
     protected final void cracks(Location floor, int count, double length, int life) {
-        java.util.concurrent.ThreadLocalRandom rng = java.util.concurrent.ThreadLocalRandom.current();
-        List<org.bukkit.entity.BlockDisplay> lines = new ArrayList<>();
-        List<Matrix4f> open = new ArrayList<>();
-        List<Vector3f> roots = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            double a = Math.PI * 2 * i / count + rng.nextDouble(-0.25, 0.25);
-            double mid = length * rng.nextDouble(0.4, 0.6);
-            double bend = a + rng.nextDouble(-0.5, 0.5);
-            Vector3f from = Stage.v(Math.cos(a) * 0.5, 0.01, Math.sin(a) * 0.5);
-            Vector3f knee = Stage.v(Math.cos(a) * mid, 0.01, Math.sin(a) * mid);
-            Vector3f end = new Vector3f(knee).add((float) (Math.cos(bend) * (length - mid)), 0f,
-                    (float) (Math.sin(bend) * (length - mid)));
-            float width = (float) rng.nextDouble(0.1, 0.2);
-            lines.add(stage.block(floor, org.bukkit.Material.BLACK_CONCRETE, Stage.gone(from), null, 0));
-            open.add(Stage.beam(from, knee, width));
-            roots.add(from);
-            lines.add(stage.block(floor, org.bukkit.Material.BLACK_CONCRETE, Stage.gone(knee), null, 0));
-            open.add(Stage.beam(knee, end, width * 0.7f));
-            roots.add(knee);
+        Fx.crack(floor.clone().add(0, 0.03, 0), CRACK_DARK, length, life + 12);
+        if (count > 6) {
+            Fx.crack(floor.clone().add(0, 0.05, 0), CRACK_DARK, length * 0.6, life + 6);
         }
-        stage.play(t -> {
-            if (t == 1) {
-                for (int i = 0; i < lines.size(); i += 2) {
-                    Stage.push(lines.get(i), open.get(i), 2);
-                }
-            }
-            if (t == 3) {
-                for (int i = 1; i < lines.size(); i += 2) {
-                    Stage.push(lines.get(i), open.get(i), 3);
-                }
-            }
-            if (t == life) {
-                for (int i = 0; i < lines.size(); i++) {
-                    Stage.push(lines.get(i), Stage.gone(roots.get(i)), 14);
-                }
-            }
-            if (t >= life + 16) {
-                for (org.bukkit.entity.BlockDisplay d : lines) {
-                    stage.remove(d);
-                }
-                return true;
-            }
-            return false;
-        });
     }
 
     /**
@@ -636,8 +618,9 @@ public abstract class RiteKit {
      */
     protected final void impact(Location floor, Color color, double radius) {
         Location low = floor.clone().add(0, 0.12, 0);
+        Fx.shock(low, color, radius * 0.25, radius, 10);
+        Fx.shock(low.clone().add(0, 0.05, 0), WHITE, radius * 0.1, radius * 0.6, 7);
         de.aetherion.core.api.Vfx.wave(low, color, radius, 12);
-        de.aetherion.core.api.Vfx.wave(low.clone().add(0, 0.05, 0), WHITE, radius * 0.55, 8);
         de.aetherion.core.api.Vfx.chips(floor.clone().add(0, 0.25, 0), Stage.floor(floor), 26, 0.5);
         World world = floor.getWorld();
         if (world == null) {
@@ -708,6 +691,8 @@ public abstract class RiteKit {
         float sy = 1f;
         float sz = 1f;
         boolean block;
+        /** A modelled prop (BossProps) instead of a block or an item sprite. */
+        String prop;
 
         Follow(Display display, Vector3f local, Quaternionf spin, float size, boolean block) {
             this.display = display;
@@ -724,6 +709,15 @@ public abstract class RiteKit {
         }
         Follow f = new Follow(display, local, spin, size, block);
         follows.add(f);
+        return f;
+    }
+
+    /** A modelled prop that rides along with the body. */
+    protected final Follow wearProp(Location at, String key, Vector3f local, Quaternionf spin, float size, int light) {
+        Follow f = wear(stage.prop(at, key, null, light), local, spin, size, false);
+        if (f != null) {
+            f.prop = key;
+        }
         return f;
     }
 
@@ -756,8 +750,8 @@ public abstract class RiteKit {
             Vector3f at = new Vector3f(f.local).mul(s);
             body.transform(at);
             Quaternionf r = new Quaternionf(body).mul(f.spin);
-            Matrix4f m = f.block
-                    ? Stage.cube(at, r, f.sx * f.size * s, f.sy * f.size * s, f.sz * f.size * s)
+            Matrix4f m = f.prop != null ? Stage.prop(f.prop, at, r, f.size * s)
+                    : f.block ? Stage.cube(at, r, f.sx * f.size * s, f.sy * f.size * s, f.sz * f.size * s)
                     : Stage.model(at, r, f.size * s);
             Stage.move(f.display, anchor, 2);
             Stage.push(f.display, m, 2);
