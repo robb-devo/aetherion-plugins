@@ -149,8 +149,10 @@ final class TrollKit extends RiteKit {
 
     /* ================================================================== arrival: the toll is due */
 
-    private final List<Display> pile = new ArrayList<>();
     private final List<BlockDisplay> chains = new ArrayList<>();
+    /** The tick he lets go of the chains, and the tick he hits the bridge. */
+    private static final int DROP = 18;
+    private static final int LAND = DROP + 8;
 
     /** The sun goes down over his bridge: golden while he counts, burning once he rages. */
     @Override
@@ -160,12 +162,13 @@ final class TrollKit extends RiteKit {
 
     @Override
     protected int arrivalTicks() {
-        return 98;
+        return LAND + 50;
     }
 
     /**
-     * A bell tolls three times, chains drop out of the sky and money rains on the spot. Then he comes down the
-     * chains himself, lands on one knee in his own heap, stands up out of the crater, hoists the axe and bellows.
+     * The rite has just torn its chains up into the sky. A bell tolls, the chains come back down taut and money
+     * rains along them: something very heavy is on them. He drops, lands on one knee in a crater, stands up out of
+     * it, hoists the axe and bellows.
      */
     @Override
     protected void arrivalStart(LivingEntity boss, Location at) {
@@ -174,53 +177,48 @@ final class TrollKit extends RiteKit {
         bodyPresence(0.01);
         move("fall", 20);
         Location floor = Stage.ground(at);
-        pile.add(stage.block(floor, Material.GOLD_BLOCK, null, null, 15));
-        pile.add(stage.block(floor, Material.RAW_GOLD_BLOCK, null, null, 15));
-        pile.add(stage.block(floor, Material.GOLD_BLOCK, null, null, 15));
         for (int i = 0; i < 4; i++) {
-            double a = Math.PI / 4 + i * Math.PI / 2;
-            Vector3f top = Stage.v(Math.cos(a) * 2.6, 24, Math.sin(a) * 2.6);
+            Vector3f top = corner(i, 24);
             chains.add(stage.block(floor, Material.CHAIN, Stage.beam(top, new Vector3f(top).add(0, 0.2f, 0), 0.7f), null, 12));
         }
         Stage.sound(floor, Sound.BLOCK_BELL_USE, 2.0f, 0.5f);
-        Stage.sound(floor, Sound.BLOCK_BELL_RESONATE, 1.4f, 0.6f);
+        Stage.sound(floor, Sound.BLOCK_BELL_RESONATE, 1.6f, 0.5f);
+    }
+
+    /** Where the rite's four chains stood, at this height over the floor. */
+    private static Vector3f corner(int i, double height) {
+        return Stage.v(i % 2 == 0 ? 2.4 : -2.4, height, i < 2 ? 2.4 : -2.4);
     }
 
     @Override
     protected void arrivalTick(LivingEntity boss, Location at, int t) {
         Location floor = Stage.ground(at);
         ThreadLocalRandom rng = ThreadLocalRandom.current();
-        if (t == 14 || t == 27) {
-            Stage.sound(floor, Sound.BLOCK_BELL_USE, 2.0f, t == 14 ? 0.5f : 0.45f);
-        }
-        if (t == 5) {
-            // the chains run out of the sky and bite into the ground at the four corners
+        if (t == 2) {
+            // the chains run back down out of the sky and bite into the bridge
             for (int i = 0; i < chains.size(); i++) {
-                double a = Math.PI / 4 + i * Math.PI / 2;
-                Vector3f top = Stage.v(Math.cos(a) * 2.6, 24, Math.sin(a) * 2.6);
-                Vector3f foot = Stage.v(Math.cos(a) * 3.3, 0, Math.sin(a) * 3.3);
-                Stage.push(chains.get(i), Stage.beam(foot, top, 0.7f), 9);
+                Stage.push(chains.get(i), Stage.beam(corner(i, 0), corner(i, 24), 0.7f), 7);
             }
             Stage.sound(floor, Sound.BLOCK_CHAIN_PLACE, 1.6f, 0.5f);
         }
-        if (t == 14) {
+        if (t == 9) {
             for (int i = 0; i < chains.size(); i++) {
-                double a = Math.PI / 4 + i * Math.PI / 2;
-                Location foot = floor.clone().add(Math.cos(a) * 3.3, 0.1, Math.sin(a) * 3.3);
-                Vfx.chips(foot, Stage.floor(floor), 8, 0.3);
-                Stage.sound(foot, Sound.BLOCK_CHAIN_BREAK, 1.2f, 0.5f);
+                Vector3f foot = corner(i, 0.1);
+                Location here = floor.clone().add(foot.x, foot.y, foot.z);
+                Vfx.chips(here, Stage.floor(floor), 8, 0.3);
+                Stage.sound(here, Sound.BLOCK_CHAIN_BREAK, 1.2f, 0.5f);
             }
             Stage.sound(floor, Sound.BLOCK_ANVIL_PLACE, 0.9f, 0.6f);
         }
-        if (t <= 38) {
+        if (t < DROP) {
+            // money comes down ahead of him
             for (int i = 0; i < 2; i++) {
                 double a = rng.nextDouble(Math.PI * 2);
-                double r = rng.nextDouble(0, 1.8);
+                double r = rng.nextDouble(0, 2.0);
                 Vector3f land = Stage.v(Math.cos(a) * r, 0, Math.sin(a) * r);
                 Vector3f sky = new Vector3f(land).add(0, (float) rng.nextDouble(9, 13), 0);
                 ItemDisplay coin = stage.item(floor, rng.nextInt(5) == 0 ? Material.GOLD_INGOT : Material.GOLD_NUGGET,
                         Stage.model(sky, Stage.rot(a, 0, 0), 0.55f), null, 15);
-                pile.add(coin);
                 double yaw = a;
                 stage.play(k -> {
                     if (k == 2) {
@@ -229,52 +227,41 @@ final class TrollKit extends RiteKit {
                     if (k == 9 && rng.nextInt(3) == 0) {
                         Stage.sound(floor, Sound.ITEM_ARMOR_EQUIP_GOLD, 0.4f, 1.5f + (float) rng.nextDouble(0.4));
                     }
-                    return k >= 9;
+                    if (k >= 9 + (LAND - DROP) + DROP) {
+                        stage.remove(coin);
+                        return true;
+                    }
+                    return false;
                 });
             }
             if (t % 4 == 0) {
                 Stage.fx(floor.clone().add(0, 0.3, 0), Particle.WAX_ON, 3, 1.2, 0.0);
             }
+            if (t >= 9 && t % 3 == 0) {
+                // something very heavy is on the chains now
+                Stage.sound(floor.clone().add(0, 8, 0), Sound.BLOCK_CHAIN_STEP, 1.6f, 0.5f + (t - 9) * 0.04f);
+            }
         }
-        if (t == 4) {
-            Stage.push(pile.get(0), Stage.cube(Stage.v(0, 0.2, 0), Stage.yaw(Math.PI / 4), 2.4f, 0.4f, 2.4f), 32);
-        }
-        if (t == 10) {
-            Stage.push(pile.get(1), Stage.cube(Stage.v(0, 0.45, 0), Stage.yaw(0.3), 1.5f, 0.7f, 1.5f), 26);
-        }
-        if (t == 16) {
-            Stage.push(pile.get(2), Stage.cube(Stage.v(0.1, 0.8, -0.1), Stage.yaw(1.1), 0.8f, 0.5f, 0.8f), 22);
-        }
-        if (t >= 30 && t < 40 && t % 3 == 0) {
-            // something very heavy is on the chains now
-            Stage.sound(floor.clone().add(0, 8, 0), Sound.BLOCK_CHAIN_STEP, 1.6f, 0.5f + (t - 30) * 0.03f);
-        }
-        if (t == 39) {
+        if (t == DROP - 1) {
             bodyPresence(1.0);
         }
-        if (t == 40) {
+        if (t == DROP) {
             Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 1.6f, 0.5f);
         }
-        if (t >= 40 && t <= 47) {
-            double u = Stage.easeIn((t - 40) / 7.0);
+        if (t >= DROP && t < LAND) {
+            double u = Stage.easeIn((t - DROP) / (double) (LAND - DROP - 1));
             place(boss, at.clone().add(0, 26 * (1.0 - u), 0));
         }
-        if (t == 48) {
+        if (t == LAND) {
             place(boss, at);
             move("land", 36);
             Stage.sound(floor, Sound.BLOCK_ANVIL_LAND, 1.5f, 0.5f);
             Stage.sound(floor, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 0.8f);
             Stage.sound(floor, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, 0.6f);
             Stage.sound(floor, Sound.BLOCK_BELL_RESONATE, 1.6f, 0.5f);
-            for (Display d : pile) {
-                stage.remove(d);
-            }
-            pile.clear();
             // the chains tear loose and whip back up into the sky
             for (int i = 0; i < chains.size(); i++) {
-                double a = Math.PI / 4 + i * Math.PI / 2;
-                Vector3f top = Stage.v(Math.cos(a) * 2.6, 30, Math.sin(a) * 2.6);
-                Stage.push(chains.get(i), Stage.beam(new Vector3f(top).add(0, -1f, 0), top, 0.7f), 7);
+                Stage.push(chains.get(i), Stage.beam(corner(i, 29), corner(i, 30), 0.7f), 7);
             }
             coinBurst(floor, 34, 0.36, 0.55);
             impact(floor, GOLD, 7.0);
@@ -282,28 +269,28 @@ final class TrollKit extends RiteKit {
             Stage.fx(floor.clone().add(0, 0.4, 0), Particle.BLOCK, 50, 1.4, 0.2, 1.4, 0, Material.GOLD_BLOCK.createBlockData());
             Stage.fx(floor.clone().add(0, 0.2, 0), Particle.DUST_PILLAR, 40, 2.0, 0.1, 2.0, 0, Stage.floor(floor));
         }
-        if (t == 56) {
+        if (t == LAND + 8) {
             for (BlockDisplay d : chains) {
                 stage.remove(d);
             }
             chains.clear();
         }
-        if (t > 48 && t < 70 && t % 5 == 0) {
+        if (t > LAND && t < LAND + 22 && t % 5 == 0) {
             // dust hangs over the crater while he kneels in it
             Vfx.mist(floor.clone().add(rng.nextDouble(-1.5, 1.5), 0.5, rng.nextDouble(-1.5, 1.5)), Vfx.ASH, 1.6,
                     new Vector(0, 0.03, 0), 30);
         }
-        if (t == 66) {
+        if (t == LAND + 18) {
             Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_AMBIENT, 1.4f, 0.5f);
             Stage.sound(floor, Sound.ITEM_ARMOR_EQUIP_GOLD, 1.2f, 0.6f);
         }
-        if (t == 84) {
+        if (t == LAND + 36) {
             // up comes the axe
             move("hoist", 10);
             Stage.sound(floor, Sound.ITEM_ARMOR_EQUIP_CHAIN, 1.4f, 0.5f);
             Stage.sound(floor, Sound.ITEM_TRIDENT_RETURN, 1.0f, 0.5f);
         }
-        if (t == 94) {
+        if (t == LAND + 46) {
             Location axe = modelPoint(boss, "weapon", 1.3);
             Vfx.burst(axe, GOLD, 1.4, 10);
             Stage.sound(axe, Sound.BLOCK_ANVIL_USE, 1.2f, 1.4f);
@@ -312,6 +299,11 @@ final class TrollKit extends RiteKit {
 
     @Override
     protected void arrivalEnd(LivingEntity boss, Location at) {
+        bodyPresence(1.0);
+        for (BlockDisplay d : chains) {
+            stage.remove(d);
+        }
+        chains.clear();
         titleCard(boss, "&6&lBridge Troll", "Keeper of the Toll", "Hüter des Zolls");
         Location floor = Stage.ground(at);
         Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 1.8f, 0.4f);

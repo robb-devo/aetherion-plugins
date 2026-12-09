@@ -70,6 +70,16 @@ class BarChromePlateTest {
     }
 
     @Test
+    void theTitlesTheBossBarWritesHaveAKnownWidth() {
+        // name, health and the mark of a turning fight, bold and plain: without a width there is no plate at all
+        for (String words : new String[] {"§6§lBridge Troll §8• §f480§8/§f480 §e✦", "§8§lHollow Lurker §8• §f12§8/§f900",
+                "§6§lMcNugget §8• §f1§8/§f640", "§6§lSkuldugery §8• §f700§8/§f700 §e✦",
+                "§4§lPathwarden §8• §f52000§8/§f52000"}) {
+            assertNotNull(BarChrome.plate(BarChrome.Plate.TROLL, words, 0.5, 0.6, 0xFFFFFF, 0.5), words);
+        }
+    }
+
+    @Test
     void anEmptyPlateStillHangs() {
         String title = BarChrome.plate(BarChrome.Plate.WARDEN, "Pathwarden", 0.0, 0.0, 0xFFFFFF);
         List<Stamp> stamps = new ArrayList<>();
