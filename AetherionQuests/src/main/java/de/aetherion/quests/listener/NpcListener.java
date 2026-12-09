@@ -3052,7 +3052,7 @@ public class NpcListener implements Listener {
         String[] lines = armour
                 ? new String[] {
                         de.aetherion.quests.lang.LangPack.say(player, "vex.check_armour", "Gear check, {player}. …No armour. Bold. Also stupid."),
-                        de.aetherion.quests.lang.LangPack.say(player, "vex.check_armour_fix", "Egon's kit — armour goes in the armour slots. Then come back.")
+                        de.aetherion.quests.lang.LangPack.say(player, "vex.check_armour_fix", "Armour goes in the armour slots. Then come back.")
                 }
                 : new String[] {
                         de.aetherion.quests.lang.LangPack.say(player, "vex.check_boost", "Gear check. Armour: fine. Blade: plain."),

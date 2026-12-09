@@ -332,7 +332,7 @@ public class DialogManager implements Listener {
 
         // Fishing Tackle: wait until Egon's wood quest is done. Fishmonger shop is always open.
         if ("fisher".equalsIgnoreCase(npc.getId())
-                && !QuestStoryGate.questCompleted(player, questManager, "gather_wood")) {
+                && !QuestStoryGate.kitFiled(player, questManager)) {
             String[] blocked = cleanLines(de.aetherion.quests.lang.LangPack.dialogs(
                     player,
                     "fishing_before_egon",

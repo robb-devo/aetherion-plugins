@@ -251,7 +251,7 @@ public final class QuestStoryGate {
         if (state(player, qm, "welcome_aboard") == QuestState.AVAILABLE) {
             return EGON;
         }
-        if (!questCompleted(player, qm, "gather_wood")) {
+        if (!kitFiled(player, qm)) {
             return state(player, qm, "gather_wood") == QuestState.READY ? EGON_OAK : FORAGER;
         }
         if (!questCompleted(player, qm, "lesson_manager")) {
@@ -382,7 +382,7 @@ public final class QuestStoryGate {
         }
         if (("lesson_boost".equalsIgnoreCase(questId) || "pocket_zoo".equalsIgnoreCase(questId)
                 || CombatTeach.QUEST_ID.equalsIgnoreCase(questId))
-                && !questCompleted(player, qm, "gather_wood")) {
+                && !kitFiled(player, qm)) {
             return LangPack.say(player, "gate.kit_first", "§eEgon's kit first. §7Ten oak on the harbour pier.");
         }
         return null;
@@ -588,7 +588,24 @@ public final class QuestStoryGate {
         if (player == null || questManager == null) {
             return false;
         }
-        return questCompleted(player, questManager, "gather_wood");
+        return kitFiled(player, questManager);
+    }
+
+    /** From this account level nobody is sent back to Egon's pier (same line as the guide). */
+    private static final int KIT_VETERAN_LEVEL = 10;
+
+    /**
+     * Act I (Egon's ten oak and kit) counts as filed when the quest is done, or when the player is past orientation
+     * by any other road: stamped or graduated, or Level 10+. Robb 2026-12-09: Miss Ledger and Vex still talked of
+     * Egon and wood at the start of the combat road, because only {@code gather_wood} was asked.
+     */
+    public static boolean kitFiled(Player player, QuestManager questManager) {
+        if (player == null || questManager == null) {
+            return false;
+        }
+        return questCompleted(player, questManager, "gather_wood")
+                || tutorialDone(player, questManager)
+                || QuestSkillGate.accountLevel(player) >= KIT_VETERAN_LEVEL;
     }
 
     /**

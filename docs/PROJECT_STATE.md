@@ -4294,3 +4294,16 @@ Computed and unit tested, nothing seen in a client.
 - Start-up line `[Proof] Weapon effects: kit ready, <n> glyphs ...` on every backend that loads Items.
 - Left as they are: the dev prototypes in `TestPrototypeAbilities` (storm, dash, prism, cascade) and other test
   gear still use particles; they are no boss weapons.
+
+## Egon talk at Ledger/Vex and vanilla particles (2026-12-09 evening, branch `claude/egon-ledger-vex-particles`)
+
+Robb, testing the combat road: Miss Ledger and Sergeant Vex still spoke of Egon, ten oak and "skills later", and the
+Borderlands showed vanilla particles. Built, not seen in a client, not deployed (rides with the weaponfx round).
+- `QuestStoryGate.kitFiled`: Act I counts as filed when `gather_wood` is done, or orientation is done/stamped, or the
+  account is Level 10+. Used by `ledgerUnlocked`, `spineGateFail` (Vex), `nextStop`, the fishing gate and `CastBook`.
+  Before, only `gather_wood` was asked, so any character without that one quest (wiped, test, old) got the Egon lines.
+  Vex's gear-check line no longer names Egon.
+- Core `ParticleDiet`: config `particles.none-servers` (default `[mmo-r]`, also when the key is missing from a live
+  config) drops every server-sent particle packet on those backends; log line `[Proof] Vanilla particles OFF on mmo-r`.
+  Display effects (Vfx renderer, pack fonts) are untouched. Client-side particles (torch flame, potion swirl on mobs,
+  block break) never come from packets and are not covered.

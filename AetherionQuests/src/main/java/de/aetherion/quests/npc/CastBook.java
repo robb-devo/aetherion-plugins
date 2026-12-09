@@ -1617,7 +1617,7 @@ public final class CastBook {
         if (QuestStoryGate.tutorialDone(player, qm)) {
             return Stage.GRADUATE;
         }
-        if (!QuestStoryGate.questCompleted(player, qm, "gather_wood")) {
+        if (!QuestStoryGate.kitFiled(player, qm)) {
             return Stage.ARRIVAL;
         }
         if (QuestStoryGate.questCompleted(player, qm, "lesson_boost")) {
