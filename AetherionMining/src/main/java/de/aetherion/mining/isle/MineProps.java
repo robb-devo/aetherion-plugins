@@ -247,7 +247,8 @@ public final class MineProps implements Listener {
         TextDisplay plate = world.spawn(base.clone().add(0.0, 5.0, -3.2), TextDisplay.class, text -> {
             // the old fires keep burning as scenery; Brann works the one forge up top since 2026-12-04
             text.text(MineText.legacy("§6§l⚒ THE DEEP FORGE ⚒\n§7The old fires of the North Pit\n§8Brann forges up top now"));
-            text.setBillboard(Display.Billboard.VERTICAL);
+            text.setBillboard(Display.Billboard.FIXED);
+            text.setRotation(base.getYaw(), 0.0f);
             text.setAlignment(TextDisplay.TextAlignment.CENTER);
             text.setShadowed(true);
             text.setDefaultBackground(false);
@@ -368,7 +369,11 @@ public final class MineProps implements Listener {
     private void buildRecords(Location at, List<UUID> ids) {
         records = at.getWorld().spawn(at, TextDisplay.class, text -> {
             text.text(MineText.legacy(recordText()));
-            text.setBillboard(Display.Billboard.VERTICAL);
+            // Flat on its board, facing the yard (Robb 2026-12-09: "sowas soll nicht dem winkel des spielers folgen.
+            // dann sehen solche anzeigen immer scheisse aus"); 0.75 keeps it inside the three-plank frame.
+            text.setBillboard(Display.Billboard.FIXED);
+            text.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
+                    new Vector3f(0.75f, 0.75f, 0.75f), new AxisAngle4f()));
             text.setAlignment(TextDisplay.TextAlignment.LEFT);
             text.setShadowed(true);
             text.setLineWidth(260);

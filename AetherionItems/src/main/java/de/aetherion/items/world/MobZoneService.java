@@ -67,12 +67,16 @@ public class MobZoneService implements Runnable {
     private static final int CRYPT_MAX = 22;
     /** Eldervale deep pack — active when players are on the island. */
     private static final double ELDERVALE_DENSITY = 0.0012;
-    private static final int ELDERVALE_MIN = 6;
-    /** 2026-12-06 (was 40, most of them put 4 to 22 blocks from a lone miner): company in the halls, not a horde. */
-    private static final int ELDERVALE_MAX = 12;
+    private static final int ELDERVALE_MIN = 3;
+    /**
+     * 2026-12-06 (was 40, most of them put 4 to 22 blocks from a lone miner): company in the halls, not a horde.
+     * 2026-12-09 (12, Robb: "in den minen sind definitiv ZU viele mobs. es ist ne mining area, keine 2ten
+     * borderlands. teils mobs, ja. aber nicht so"): five on the whole isle, one at a time near a miner.
+     */
+    private static final int ELDERVALE_MAX = 5;
     /** No new miner where this many hostiles already stand within {@link #ELDERVALE_NEAR} blocks of a player. */
-    private static final int ELDERVALE_NEAR_CAP = 3;
-    private static final double ELDERVALE_NEAR = 24.0;
+    private static final int ELDERVALE_NEAR_CAP = 1;
+    private static final double ELDERVALE_NEAR = 32.0;
     /**
      * T1 mobs at most in the band around Vex (no-mob bubble out to {@link WildlifeLooks#VEX_BAND_RADIUS}). A-43,
      * R-40: before, 6 in a 32-block ring and only 12 % of rolls could land there, so the gate felt dead.
