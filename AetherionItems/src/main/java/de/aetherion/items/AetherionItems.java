@@ -464,6 +464,9 @@ public class AetherionItems extends JavaPlugin {
         getServer().getPluginManager().registerEvents(oreTrollListener, this);
         koboldListener = new de.aetherion.items.mining.KoboldListener(this);
         getServer().getPluginManager().registerEvents(koboldListener, this);
+        getLogger().info("[Proof] Kobold: " + (getConfig().getBoolean("kobold.enabled", true) ? "on" : "off")
+                + ", from y " + getConfig().getInt("kobold.top-y", -20) + " down, chance "
+                + getConfig().getDouble("kobold.chance", 0.012) + " per ore");
         surveyorGui = new de.aetherion.items.blueprint.SurveyorGui(this);
         getServer().getPluginManager().registerEvents(surveyorGui, this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.VeinSiphonListener(this, itemManager), this);

@@ -90,6 +90,11 @@ final class MineScenes implements Listener {
         lamps.load();
         miner.load();
         rats.load();
+        if (on) {
+            // read by the deploy's start check: what of the deep mine's small life stands on this server
+            isle.plugin().getLogger().info("[Proof] mine scenes: Jost's trail " + miner.size() + " pieces, rats at "
+                    + rats.size() + " places" + (MineWorld.pillarIsle(isle.plugin()) ? "" : " (no pillar isle here)"));
+        }
         emitters.clear();
         nextSound.clear();
         if (!on) {

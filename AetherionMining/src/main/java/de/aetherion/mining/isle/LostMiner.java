@@ -109,6 +109,10 @@ final class LostMiner {
         }
     }
 
+    int size() {
+        return spots.size();
+    }
+
     static String mark(int index) {
         return "jost_" + (index + 1);
     }
