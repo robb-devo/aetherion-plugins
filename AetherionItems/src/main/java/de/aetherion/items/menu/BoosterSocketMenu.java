@@ -72,6 +72,7 @@ public final class BoosterSocketMenu implements Listener {
 
     private void openMenu(Player player) {
         Holder holder = new Holder();
+        holder.german = de.aetherion.core.api.AetherServices.german(player);
         int[] calls = calls(player, null);
         holder.calls = java.util.Arrays.toString(calls);
         Inventory inventory = Bukkit.createInventory(holder, SIZE, title(calls));
@@ -96,11 +97,21 @@ public final class BoosterSocketMenu implements Listener {
         Inventory top = event.getView().getTopInventory();
         boolean inTop = event.getClickedInventory() == top;
         if (!inTop) {
+            ClickType type = event.getClick();
+            ItemStack held = event.getCursor();
+            if (held != null && !held.getType().isAir()) {
+                // 2026-12-09 (Robb: "rausnehmen geht noch nicht. das hat man quasi in der hand, kann's aber nicht
+                // ablegen"): whatever is on the cursor goes down in the bag like in any inventory
+                if (type == ClickType.LEFT || type == ClickType.RIGHT) {
+                    event.setCancelled(false);
+                    resync(player);
+                }
+                return;
+            }
             // A plain click in the bag fills too (2026-12-06, Theo/Ben: "man muss Shift drücken um Sachen zu
             // upgraden"): every click down there is held back, so only Shift ever moved anything, and the page never
             // said so in a way anyone read. Now one click puts gear on the seal or a booster into the next free slot,
             // like the loadouts' click-to-fill (Robb 2026-12-06).
-            ClickType type = event.getClick();
             if (event.isShiftClick() || type == ClickType.LEFT || type == ClickType.RIGHT) {
                 shiftFromPlayer(player, holder, event.getCurrentItem(), event.getSlot());
                 resync(player);
@@ -123,8 +134,11 @@ public final class BoosterSocketMenu implements Listener {
             openVanillaAnvil(player);
             return;
         }
+        // 2026-12-09: one click in fills (above), one click on the page takes out, straight back into the bag
+        // (it used to land on the cursor, where nothing let it go down again)
+        boolean emptyHand = event.getCursor() == null || event.getCursor().getType().isAir();
         if (slot == GEAR_SLOT) {
-            if (event.isShiftClick() && (event.getCursor() == null || event.getCursor().getType().isAir())) {
+            if (emptyHand) {
                 gearToInventory(player, holder);
             } else {
                 clickGear(player, holder, event.getCursor());
@@ -134,7 +148,7 @@ public final class BoosterSocketMenu implements Listener {
         }
         int socket = socketIndex(slot);
         if (socket >= 0) {
-            if (event.isShiftClick() && (event.getCursor() == null || event.getCursor().getType().isAir())) {
+            if (emptyHand) {
                 socketToInventory(player, holder, socket);
             } else {
                 clickSocket(player, holder, socket, event.getCursor());
@@ -319,7 +333,7 @@ public final class BoosterSocketMenu implements Listener {
                 || stack.getType().name().toLowerCase(java.util.Locale.ROOT).contains(kind);
     }
 
-    /** Shift-click on the seal: the item goes back into the inventory (not onto the cursor). */
+    /** A click on the seal: the item goes back into the inventory (not onto the cursor). */
     private void gearToInventory(Player player, Holder holder) {
         ItemStack gear = gear(holder);
         if (gear == null || holder.inventory == null) {
@@ -331,7 +345,7 @@ public final class BoosterSocketMenu implements Listener {
         player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_GENERIC, 0.6f, 0.9f);
     }
 
-    /** Shift-click on a socket: the booster comes out into the inventory. */
+    /** A click on a socket: the booster comes out into the inventory. */
     private void socketToInventory(Player player, Holder holder, int index) {
         ItemStack gear = gear(holder);
         if (gear == null) {
@@ -425,8 +439,8 @@ public final class BoosterSocketMenu implements Listener {
             return;
         }
         if (gear != null) {
-            bar(player, t(player, "§7Take the item on the seal out first (shift-click it).",
-                    "§7Nimm zuerst den Gegenstand vom Siegel (Shift-Klick)."));
+            bar(player, t(player, "§7Take the item on the seal out first (click it).",
+                    "§7Nimm zuerst den Gegenstand vom Siegel (anklicken)."));
             return;
         }
         if (!items.isAetherionItem(stack) || stack.getAmount() > 1) {
@@ -588,22 +602,31 @@ public final class BoosterSocketMenu implements Listener {
         for (int i = 0; i < SIZE; i++) {
             inventory.setItem(i, pane());
         }
-        inventory.setItem(INFO_SLOT, info(gear, slots));
-        inventory.setItem(GEAR_SLOT, gear == null ? gearHint() : gear);
+        boolean german = holder.german;
+        inventory.setItem(INFO_SLOT, info(gear, slots, german));
+        inventory.setItem(GEAR_SLOT, gear == null ? gearHint(german) : gear);
         int open = capacity(gear);
         for (int i = 0; i < SOCKET_SLOTS.length; i++) {
             BoosterType type = i < slots.length ? slots[i] : null;
-            inventory.setItem(SOCKET_SLOTS[i], type != null ? socketIcon(type, i + 1)
-                    : i < open ? emptySocket(i + 1) : graftSocket(i + 1));
+            inventory.setItem(SOCKET_SLOTS[i], type != null ? socketIcon(type, i + 1, german)
+                    : i < open ? emptySocket(i + 1, german) : graftSocket(i + 1, german));
         }
-        inventory.setItem(GRAFT_INFO_SLOT, de.aetherion.items.util.GuiIcons.icon(named(Material.BONE, "§6Bonegrafts",
-                "§7Four more sockets, one per graft.",
-                "§7Graft at the §6Heartforge §7in Jawcamp",
-                "§7with Titan Bone, Titan Marrow and Heart Embers.",
-                gear == null ? "§8No item placed." : "§7This item: §f" + (open - BoosterLimits.MAX_TOTAL) + "§8/§f"
-                        + BoosterLimits.MAX_GRAFTS + " §7grafts."), de.aetherion.items.util.GuiIcons.SPACER));
-        inventory.setItem(VANILLA_ANVIL_SLOT, vanillaAnvil());
-        inventory.setItem(CLOSE_SLOT, close());
+        String grafts = gear == null ? (german ? "§8Kein Teil aufgelegt." : "§8No item placed.")
+                : (german ? "§7Dieses Teil: §f" : "§7This item: §f") + (open - BoosterLimits.MAX_TOTAL) + "§8/§f"
+                + BoosterLimits.MAX_GRAFTS + (german ? " §7Grafts." : " §7grafts.");
+        inventory.setItem(GRAFT_INFO_SLOT, de.aetherion.items.util.GuiIcons.icon(german
+                ? named(Material.BONE, "§6Bonegrafts",
+                        "§7Vier Plätze mehr, einer pro Graft.",
+                        "§7Graft an der §6Heartforge §7im Jawcamp",
+                        "§7mit Titan Bone, Titan Marrow und Heart Embers.",
+                        grafts)
+                : named(Material.BONE, "§6Bonegrafts",
+                        "§7Four more sockets, one per graft.",
+                        "§7Graft at the §6Heartforge §7in Jawcamp",
+                        "§7with Titan Bone, Titan Marrow and Heart Embers.",
+                        grafts), de.aetherion.items.util.GuiIcons.SPACER));
+        inventory.setItem(VANILLA_ANVIL_SLOT, vanillaAnvil(german));
+        inventory.setItem(CLOSE_SLOT, close(german));
     }
 
     private void openVanillaAnvil(Player player) {
@@ -683,26 +706,44 @@ public final class BoosterSocketMenu implements Listener {
         return -1;
     }
 
-    private ItemStack info(ItemStack gear, BoosterType[] slots) {
+    private ItemStack info(ItemStack gear, BoosterType[] slots, boolean german) {
         int filled = BoosterSockets.filled(slots);
-        ItemStack item = named(Material.BOOK, "§dBooster Sockets",
+        if (german) {
+            return named(Material.BOOK, "§dBooster-Plätze",
+                    "§c§lNICHT im Vanilla-Amboss bearbeiten",
+                    "§cUmbenennen zerstört dort Werte",
+                    "§cund Plätze eigener Gegenstände.",
+                    "",
+                    "§eKlick §7auf Teil oder Booster im Rucksack: rein.",
+                    "§eKlick §7hier oben: zurück in den Rucksack.",
+                    "§7" + filled + "§8/§f" + capacity(gear) + " §7belegt, wirkt solange es drin ist.",
+                    "§7Upgrades und Crafts behalten die Plätze.",
+                    gear == null ? "§8Leer" : "§aTeil liegt auf dem Siegel.");
+        }
+        return named(Material.BOOK, "§dBooster Sockets",
                 "§c§lDO NOT EDIT §c§lin a vanilla anvil",
                 "§cRenaming custom items there breaks",
                 "§ctheir stats and sockets.",
                 "",
-                "§7Place a tool, weapon, or armor.",
-                "§7" + filled + "§8/§f" + capacity(gear) + " §7socketed.",
-                "§7Insert or swap anytime — they apply while socketed.",
+                "§eClick §7gear or a booster in your bag: it goes in.",
+                "§eClick §7it up here: back into your bag.",
+                "§7" + filled + "§8/§f" + capacity(gear) + " §7socketed, active while socketed.",
                 "§7Upgrades and crafts keep these sockets.",
-                gear == null ? "§8Empty" : "§aItem in the center slot.");
-        return item;
+                gear == null ? "§8Empty" : "§aItem on the seal.");
     }
 
-    private ItemStack gearHint() {
+    private ItemStack gearHint(boolean german) {
+        if (german) {
+            return named(Material.HOPPER, "§eTeil",
+                    "§7Klick Werkzeug, Waffe oder Rüstung",
+                    "§7im Rucksack: es landet hier.",
+                    "§7Klick es hier: zurück in den Rucksack.",
+                    "§7Mit einem Dungeon-Kern in der Hand klicken: einsetzen.");
+        }
         return named(Material.HOPPER, "§eItem",
                 "§7Click a tool, weapon or armour",
                 "§7in your bag: it lands here.",
-                "§7Shift-click it here to take it back.",
+                "§7Click it here: back into your bag.",
                 "§7Hold a dungeon core and click to infuse.");
     }
 
@@ -710,20 +751,29 @@ public final class BoosterSocketMenu implements Listener {
         return gear == null ? BoosterLimits.MAX_TOTAL : items.getItemStats(gear).boosterCapacity();
     }
 
-    private ItemStack graftSocket(int number) {
-        return de.aetherion.items.util.GuiIcons.icon(named(Material.BLACK_STAINED_GLASS_PANE, "§8Socket " + number,
-                "§6Bonegraft socket",
-                "§7Opens with a graft at the Heartforge (Jawcamp)."), de.aetherion.items.util.GuiIcons.SPACER);
+    private ItemStack graftSocket(int number, boolean german) {
+        return de.aetherion.items.util.GuiIcons.icon(german
+                ? named(Material.BLACK_STAINED_GLASS_PANE, "§8Platz " + number,
+                        "§6Bonegraft-Platz",
+                        "§7Öffnet mit einem Graft an der Heartforge (Jawcamp).")
+                : named(Material.BLACK_STAINED_GLASS_PANE, "§8Socket " + number,
+                        "§6Bonegraft socket",
+                        "§7Opens with a graft at the Heartforge (Jawcamp)."), de.aetherion.items.util.GuiIcons.SPACER);
     }
 
-    private ItemStack emptySocket(int number) {
-        return de.aetherion.items.util.GuiIcons.icon(named(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "§7Socket " + number,
-                "§8Empty",
-                "§7Click a booster in your bag:",
-                "§7it goes into the next free socket."), de.aetherion.items.util.GuiIcons.SPACER);
+    private ItemStack emptySocket(int number, boolean german) {
+        return de.aetherion.items.util.GuiIcons.icon(german
+                ? named(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "§7Platz " + number,
+                        "§8Leer",
+                        "§7Klick einen Booster im Rucksack:",
+                        "§7er kommt in den nächsten freien Platz.")
+                : named(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "§7Socket " + number,
+                        "§8Empty",
+                        "§7Click a booster in your bag:",
+                        "§7it goes into the next free socket."), de.aetherion.items.util.GuiIcons.SPACER);
     }
 
-    private ItemStack socketIcon(BoosterType type, int number) {
+    private ItemStack socketIcon(BoosterType type, int number, boolean german) {
         ItemStack icon = boosterItem(type);
         if (icon == null) {
             icon = new ItemStack(Material.AMETHYST_SHARD);
@@ -732,12 +782,9 @@ public final class BoosterSocketMenu implements Listener {
         icon.setAmount(1);
         ItemMeta meta = icon.getItemMeta();
         if (meta != null) {
-            meta.setLore(List.of(
-                    "§7Socket §f" + number,
-                    "§aActive while socketed.",
-                    "§eClick §7to take it on the cursor",
-                    "§eShift-click §7to put it in your bag"
-            ));
+            meta.setLore(german
+                    ? List.of("§7Platz §f" + number, "§aWirkt, solange er drin ist.", "§eKlick §7→ zurück in den Rucksack")
+                    : List.of("§7Socket §f" + number, "§aActive while socketed.", "§eClick §7→ back into your bag"));
             meta.getPersistentDataContainer().set(ItemKeys.guiDisplay(), PersistentDataType.BYTE, (byte) 1);
             icon.setItemMeta(meta);
         }
@@ -748,12 +795,25 @@ public final class BoosterSocketMenu implements Listener {
         return de.aetherion.items.util.GuiIcons.spacer();
     }
 
-    private ItemStack close() {
-        return de.aetherion.items.util.GuiIcons.icon(named(Material.BARRIER, "§cClose", "§7Your item returns to you."),
+    private ItemStack close(boolean german) {
+        return de.aetherion.items.util.GuiIcons.icon(german
+                        ? named(Material.BARRIER, "§cSchließen", "§7Dein Teil kommt zurück zu dir.")
+                        : named(Material.BARRIER, "§cClose", "§7Your item returns to you."),
                 de.aetherion.items.util.GuiIcons.CLOSE);
     }
 
-    private ItemStack vanillaAnvil() {
+    private ItemStack vanillaAnvil(boolean german) {
+        if (german) {
+            return named(Material.ANVIL, "§fVanilla-Amboss",
+                    "§c§lNICHT BEARBEITEN",
+                    "§c§lEigene Gegenstände, Werte oder",
+                    "§c§lPlätze hier nicht umbenennen",
+                    "§c§loder ändern: das zerstört sie.",
+                    "",
+                    "§7Nur für: Dungeon-Kerne, Reparatur,",
+                    "§7Umbenennen einfacher Gegenstände.",
+                    "§8Booster bleiben in ihren Plätzen.");
+        }
         return named(Material.ANVIL, "§fVanilla Anvil",
                 "§c§lDO NOT EDIT",
                 "§c§lDon't rename or modify custom",
@@ -784,6 +844,8 @@ public final class BoosterSocketMenu implements Listener {
         private Inventory inventory;
         /** The call ring the title carries now (slots as text). */
         private String calls = "";
+        /** The page's words in German (2026-12-09: the page only spoke English). */
+        private boolean german;
 
         @Override
         public Inventory getInventory() {

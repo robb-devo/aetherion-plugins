@@ -500,6 +500,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         lift.tick();
         cast.tick();
         finds.tick();
+        lamps.tick(ticks);
         if (ticks % 20 == 0) {
             LullLabels.sweep(plugin);
             // The one small line top right: splinters and finds, only down here.

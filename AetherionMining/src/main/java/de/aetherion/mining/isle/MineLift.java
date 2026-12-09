@@ -133,6 +133,8 @@ final class MineLift implements Listener {
     private final Map<UUID, Integer> waiting = new HashMap<>();
     /** Just got off, or closed the board: nothing opens again until they have stepped away from the gate. */
     private final Set<UUID> hold = new HashSet<>();
+    /** Just respawned at a station: the board stays shut until they stepped off its gate once (or 15 s passed). */
+    private final Map<UUID, Long> calm = new HashMap<>();
     private final Set<UUID> told = new HashSet<>();
     private final List<List<Entity>> idle = new ArrayList<>();
     private final List<Interaction> bells = new ArrayList<>();
@@ -182,6 +184,7 @@ final class MineLift implements Listener {
         }
         waiting.clear();
         hold.clear();
+        calm.clear();
         World world = MineWorld.world(isle.plugin());
         if (world != null) {
             for (Entity entity : world.getEntities()) {
@@ -344,6 +347,7 @@ final class MineLift implements Listener {
             }
             int index = stopAt(at);
             if (index < 0) {
+                calm.remove(player.getUniqueId());
                 // Robb 2026-12-06: "bin in den fahrstuhl, bzw wollte es, und falle einfach durch nach ganz unten".
                 // The cage that waits at a stop is a picture. Whoever walks into it is taken as boarding: back on
                 // the gate before the fall has begun, and the stop board opens at once.
@@ -368,6 +372,13 @@ final class MineLift implements Listener {
             atGate.add(id);
             if (hold.contains(id) || player.getOpenInventory().getTopInventory().getHolder() instanceof Board) {
                 continue;
+            }
+            Long quiet = calm.get(id);
+            if (quiet != null) {
+                if (quiet > System.currentTimeMillis()) {
+                    continue;
+                }
+                calm.remove(id);
             }
             int stood = waiting.merge(id, 1, Integer::sum);
             if (stood >= DWELL / 2) {
@@ -575,7 +586,34 @@ final class MineLift implements Listener {
                 best = stop;
             }
         }
-        return best == null ? null : best.exit().clone();
+        if (best == null) {
+            return null;
+        }
+        calm.put(player.getUniqueId(), System.currentTimeMillis() + 15_000L);
+        return clearOfGate(best.exit());
+    }
+
+    /**
+     * Robb 2026-12-09: "wenn man in den mines stirbt ... spawnt man beim fahrstuhl. aber so nah dran, das man direkt
+     * das fahrstuhl menü öffnet." The respawn spot is the station a few steps out from the gate (along the way one
+     * walks off the cage), on the first spot with floor under it and room for a body; only when there is none, the
+     * gate itself.
+     */
+    private Location clearOfGate(Location exit) {
+        Location base = exit.clone();
+        double rad = Math.toRadians(base.getYaw());
+        double dx = -Math.sin(rad);
+        double dz = Math.cos(rad);
+        for (double step : new double[] {4.0, 3.5, 3.0, 2.5}) {
+            Location at = base.clone().add(dx * step, 0, dz * step);
+            org.bukkit.block.Block feet = at.getBlock();
+            if (feet.isPassable() && feet.getRelative(org.bukkit.block.BlockFace.UP).isPassable()
+                    && feet.getRelative(org.bukkit.block.BlockFace.DOWN).getType().isSolid()
+                    && (Math.abs(at.getX() - base.getX()) >= GATE || Math.abs(at.getZ() - base.getZ()) >= GATE)) {
+                return at;
+            }
+        }
+        return base;
     }
 
     /** The stop whose bell opens {@code stop} (itself when it has its own bell). */
@@ -743,6 +781,7 @@ final class MineLift implements Listener {
         }
         waiting.remove(id);
         hold.remove(id);
+        calm.remove(id);
         told.remove(id);
     }
 

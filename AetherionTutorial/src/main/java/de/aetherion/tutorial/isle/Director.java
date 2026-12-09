@@ -3142,13 +3142,14 @@ public final class Director {
 
     /** Makes sure the player owns the Aetherion item {@code id}; hands one over when it is missing. */
     /**
-     * The short way's kit: the simple tools and armour (each only if the pockets lack it) and the four unlocks the
-     * lessons open (Workbench, Anvil, Skills, Pets). Used by the short way on the isle and by {@code /morningbell
-     * done} anywhere (2026-12-06, Robb on the capital: "das schließt nicht das tutorial ab ... ich erhalte nichts").
+     * The short way's kit: the simple tools (each only if the pockets lack it) and the four unlocks the lessons open
+     * (Workbench, Anvil, Skills, Pets). Used by the short way on the isle and by {@code /morningbell done} anywhere
+     * (2026-12-06, Robb on the capital: "das schließt nicht das tutorial ab ... ich erhalte nichts"). No armour since
+     * 2026-12-09 (Robb: "wieso bekomm ich bei /morningbell done ne ganze simple armor? die sollte doch raus"): the
+     * lessons hand out none either.
      */
     public static void packKit(Player p) {
-        for (String id : new String[] {"simple_axe", "simple_pickaxe", "simple_sword", "simple_hoe", "simple_helmet",
-                "simple_chestplate", "simple_leggings", "simple_boots"}) {
+        for (String id : new String[] {"simple_axe", "simple_pickaxe", "simple_sword", "simple_hoe"}) {
             ensure(p, id);
         }
         ProgressAccess progress = AetherServices.progress();

@@ -133,10 +133,10 @@ public final class SpawnMenu {
                 german ? "§6Deine Spawns" : "§6Your Spawns",
                 german
                         ? List.of("§7Orte schaltest du beim Erkunden frei.", "§8Blass = gesperrt, Gold = dein /spawn.", "",
-                                "§eLinksklick §7→ als /spawn setzen", "§eRechtsklick §7→ sofort hin", "",
+                                "§eKlick §7→ sofort hin", "§eShift-Klick §7→ als /spawn setzen", "",
                                 "§7Schneller: §f/spawn§7, §f/mining§7, §f/capital")
                         : List.of("§7Places unlock as you explore.", "§8Faded = locked, gold = your /spawn.", "",
-                                "§eLeft-click §7→ set /spawn", "§eRight-click §7→ teleport now", "",
+                                "§eClick §7→ go there now", "§eShift-click §7→ set as /spawn", "",
                                 "§7Quicker: §f/spawn§7, §f/mining§7, §f/capital")
         ));
         List<de.aetherion.core.api.BookPage.Caption> captions = new ArrayList<>();
@@ -175,7 +175,11 @@ public final class SpawnMenu {
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.2f);
     }
 
-    public void handleClick(Player player, int slot, boolean rightClick) {
+    /**
+     * 2026-12-09 (Ben's run, Robb's list: left-click set the spawn and right-click travelled, so a plain click never
+     * took anybody anywhere): a click goes there, a shift-click makes it the /spawn.
+     */
+    public void handleClick(Player player, int slot, boolean shiftClick) {
         if (slot == BACK_SLOT) {
             openManager(player);
             return;
@@ -196,23 +200,44 @@ public final class SpawnMenu {
             return;
         }
 
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
         if (!hub.isUnlocked(player, clicked.id())) {
-            player.sendMessage(hub.format("messages.locked", clicked));
+            HubService.note(player, HubService.placeName(clicked, german), german ? "Noch nicht entdeckt" : "Not discovered yet");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
             return;
         }
 
-        if (rightClick) {
+        if (!shiftClick) {
             player.closeInventory();
             hub.teleport(player, clicked);
             return;
         }
 
         if (hub.select(player, clicked.id())) {
-            player.sendMessage(hub.format("messages.selected", clicked));
+            HubService.note(player, HubService.placeName(clicked, german), german ? "Ist jetzt dein /spawn" : "Is your /spawn now");
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, 1f, 1.4f);
             open(player);
         }
+    }
+
+    /** A place's line in the player's language (the live config holds the English one). */
+    private static String description(HubSpawn spawn, boolean german) {
+        if (!german) {
+            return spawn.description();
+        }
+        return switch (spawn.id()) {
+            case "harbour" -> "Anker Harbour: Egon, Markt und die Docks.";
+            case "ore_ridge" -> "Kohlehügel beim Hafen.";
+            case "mines" -> "Eingang der Shabby Mine.";
+            case "capital" -> "Die Stadt: Skills, Ledger und der Weg weiter.";
+            case "forage_isle" -> "Wald zum Holzfällen, der Holzfäller wartet.";
+            case "farm" -> "Felder und Clucksworth.";
+            case "borderlands" -> "Hinter Vex' Tor: raues Land.";
+            case "colosseum" -> "Der Ring des Proctors: Bosse und Krypta.";
+            case "eldervale" -> "Steinbrüche, Schächte und die Lullveins.";
+            case "fishing_eldervale" -> "Die Seeinsel: Schwärme und das Anglerbuch.";
+            default -> spawn.description();
+        };
     }
 
     private ItemStack spawnItem(Player player, HubSpawn spawn, HubSpawn selected) {
@@ -220,44 +245,40 @@ public final class SpawnMenu {
         boolean isSelected = selected != null && selected.id().equals(spawn.id());
 
         List<String> lore = new ArrayList<>();
-        if (spawn.description() != null && !spawn.description().isBlank()) {
-            lore.add("§7" + spawn.description());
+        String about = description(spawn, de.aetherion.core.api.AetherServices.german(player));
+        if (about != null && !about.isBlank()) {
+            lore.add("§7" + about);
             lore.add("");
         }
 
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        String name = HubService.placeName(spawn, german);
         if (!unlocked) {
-            lore.add("§cLocked");
+            lore.add(german ? "§cGesperrt" : "§cLocked");
             if ("farm".equalsIgnoreCase(spawn.id()) || "capital".equalsIgnoreCase(spawn.id())
                     || "borderlands".equalsIgnoreCase(spawn.id()) || "ore_ridge".equalsIgnoreCase(spawn.id())) {
-                lore.add("§7Walk there to unlock.");
+                lore.add(german ? "§7Geh einmal hin, dann ist er frei." : "§7Walk there to unlock.");
             } else {
-                lore.add("§7Unlock through the story,");
-                lore.add("§7or discover it in the world.");
+                lore.add(german ? "§7Kommt mit der Geschichte" : "§7Unlock through the story,");
+                lore.add(german ? "§7oder beim Erkunden." : "§7or discover it in the world.");
             }
-            if (!spawn.hasLocation()) {
-                lore.add("§8No teleport planted yet.");
-            }
-            return item(spawn.icon(), "§c" + spawn.displayName(), lore);
+            return item(spawn.icon(), "§c" + name, lore);
         }
 
         String quick = command(spawn.id());
         if (quick != null) {
-            lore.add("§7Shortcut: §f" + quick);
+            lore.add((german ? "§7Kurzbefehl: §f" : "§7Shortcut: §f") + quick);
             lore.add("");
         }
         if (isSelected) {
-            lore.add("§aCurrent spawn");
-            lore.add("§eRight-click to teleport");
+            lore.add(german ? "§6Dein /spawn" : "§6Your /spawn");
+            lore.add(german ? "§eKlick §7→ sofort hin" : "§eClick §7→ go there now");
         } else {
-            lore.add("§aUnlocked");
-            if (!spawn.hasLocation()) {
-                lore.add("§cNo teleport planted yet.");
-            }
-            lore.add("§eLeft-click to select");
-            lore.add("§eRight-click to teleport");
+            lore.add(german ? "§eKlick §7→ sofort hin" : "§eClick §7→ go there now");
+            lore.add(german ? "§eShift-Klick §7→ als /spawn setzen" : "§eShift-click §7→ set as /spawn");
         }
 
-        ItemStack item = item(spawn.icon(), (isSelected ? "§a" : "§f") + spawn.displayName(), lore);
+        ItemStack item = item(spawn.icon(), (isSelected ? "§6" : "§f") + name, lore);
         if (isSelected) {
             item.addUnsafeEnchantment(Enchantment.UNBREAKING, 1);
             ItemMeta meta = item.getItemMeta();

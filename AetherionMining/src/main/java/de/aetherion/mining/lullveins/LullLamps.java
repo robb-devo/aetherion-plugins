@@ -29,8 +29,20 @@ import java.util.Map;
  *
  * <p>Where the lamps are is worked out once from {@link LullShape} (off the main thread, the shape is pure numbers);
  * the lamps themselves are not saved, so a chunk gets them anew every time it loads.
+ *
+ * <p>2026-12-09 (Robb's run: the FPS down here dropped hard since shape 5): there are 683 of them, each a model of
+ * 15 boxes that the client draws as an entity every frame (twice with a shader's shadows) out to 96 blocks. Now a
+ * lamp is drawn out to {@link #VIEW} (about 29 blocks; the light block keeps lighting the cave further out), and
+ * only the chunks within {@link #NEAR} chunks of a player get theirs at all.
  */
 final class LullLamps implements Listener {
+
+    /** A lamp's view range (x 64 blocks at the client's default entity distance): about 29 blocks. */
+    private static final float VIEW = 0.45f;
+    /** Chunks within this many chunks of a player (either axis) get their lamps... */
+    private static final int NEAR = 3;
+    /** ...and keep them until every player is further away than this. */
+    private static final int FAR = 4;
 
     private final Lullveins lv;
     /** Chunk key to its lamps' cells (x, y, z in a row), or null until the scan is done. */
@@ -83,7 +95,9 @@ final class LullLamps implements Listener {
                 World world = lv.world();
                 if (world != null) {
                     for (Chunk chunk : world.getLoadedChunks()) {
-                        hang(chunk);
+                        if (near(world, chunk.getX(), chunk.getZ(), NEAR)) {
+                            hang(chunk);
+                        }
                     }
                 }
                 lv.plugin().getLogger().info("Lullveins: " + lamps + " lamps are our own props.");
@@ -104,10 +118,64 @@ final class LullLamps implements Listener {
         // a tick later: the chunk takes entities then
         Bukkit.getScheduler().runTask(lv.plugin(), () -> {
             World world = lv.world();
-            if (!stopped && world != null && world.isChunkLoaded(x, z)) {
+            if (!stopped && world != null && world.isChunkLoaded(x, z) && near(world, x, z, NEAR)) {
                 hang(world.getChunkAt(x, z));
             }
         });
+    }
+
+    /** Once a second: lamps for the chunks players came near, none for the ones everybody left. */
+    void tick(long ticks) {
+        if (ticks % 20 != 0 || cells == null || stopped) {
+            return;
+        }
+        World world = lv.world();
+        if (world == null) {
+            return;
+        }
+        if (world.getPlayers().isEmpty()) {
+            if (!hung.isEmpty()) {
+                takeDownAll();
+            }
+            return;
+        }
+        for (java.util.Iterator<Map.Entry<Long, List<Entity>>> it = hung.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<Long, List<Entity>> e = it.next();
+            int cx = (int) (e.getKey() >> 32);
+            int cz = (int) e.getKey().longValue();
+            if (!near(world, cx, cz, FAR)) {
+                e.getValue().forEach(Entity::remove);
+                it.remove();
+            }
+        }
+        for (Long key : cells.keySet()) {
+            if (hung.containsKey(key)) {
+                continue;
+            }
+            int cx = (int) (key >> 32);
+            int cz = (int) key.longValue();
+            if (world.isChunkLoaded(cx, cz) && near(world, cx, cz, NEAR)) {
+                hang(world.getChunkAt(cx, cz));
+            }
+        }
+    }
+
+    /** True when a player in this world stands within {@code reach} chunks of the chunk (on either axis). */
+    private static boolean near(World world, int cx, int cz, int reach) {
+        for (org.bukkit.entity.Player player : world.getPlayers()) {
+            Location at = player.getLocation();
+            if (Math.abs((at.getBlockX() >> 4) - cx) <= reach && Math.abs((at.getBlockZ() >> 4) - cz) <= reach) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void takeDownAll() {
+        for (List<Entity> lamps : hung.values()) {
+            lamps.forEach(Entity::remove);
+        }
+        hung.clear();
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -137,7 +205,7 @@ final class LullLamps implements Listener {
                 d.addScoreboardTag(Lullveins.PROP_TAG);
                 d.setItemStack(LullLift.lampItem());
                 d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-                d.setViewRange(1.5f);
+                d.setViewRange(VIEW);
                 d.setBrightness(new Display.Brightness(15, 15));
                 d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1f), new Quaternionf()));
             }));
@@ -147,9 +215,6 @@ final class LullLamps implements Listener {
 
     void shutdown() {
         stopped = true;
-        for (List<Entity> lamps : hung.values()) {
-            lamps.forEach(Entity::remove);
-        }
-        hung.clear();
+        takeDownAll();
     }
 }

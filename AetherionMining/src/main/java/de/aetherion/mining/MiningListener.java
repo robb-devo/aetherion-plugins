@@ -81,7 +81,7 @@ public class MiningListener implements Listener {
             return;
         }
         Material material = block.getType();
-        if (!MiningBlocks.allows(material)) {
+        if (!MiningBlocks.allows(block)) {
             return;
         }
         if (veins(block) || block.hasMetadata("aetherion_spread_break")) {
@@ -177,7 +177,7 @@ public class MiningListener implements Listener {
     }
 
     private static boolean allowsMining(Block block) {
-        return block != null && MiningBlocks.allows(block.getType());
+        return block != null && MiningBlocks.allows(block);
     }
 
     private static boolean isFarmIsland(Block block) {

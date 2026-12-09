@@ -142,25 +142,35 @@ public final class ForemanContracts {
         }
     }
 
+    /*
+     * 2026-12-09 (Robb's run: "bei ottos contract anzeige rechts, dachte ich eher, das dann ... oben mission is oder
+     * so, und dann 3 zeilen mit je 1 auftrag. damit, falls man einen erledigt, man die anderen weiterhin noch
+     * sieht"): one row per slot. A slot whose order is filled says so (and where Otto is), a slot Otto is restocking
+     * says when he has the next one, the others count. Until the first order is paid, and whenever one is ready,
+     * the card is the mission; otherwise it sits under the mission as a status card.
+     */
     private void paintCards() {
         if (!isle.plugin().getConfig().getBoolean("contracts.card-under-compass", true)) {
             return;
         }
         java.util.Set<java.util.UUID> here = new java.util.HashSet<>();
         for (Player player : MineWorld.visitors(isle.plugin())) {
-            StringBuilder text = new StringBuilder();
+            java.util.List<String> rows = new java.util.ArrayList<>();
             double done = 0.0d;
             int orders = 0;
             int ready = 0;
             for (int slot = 0; slot < MineProfiles.CONTRACT_SLOTS; slot++) {
                 Contract contract = contract(player, slot);
                 if (contract == null) {
+                    long wait = restockSeconds(player, slot);
+                    rows.add(wait > 0
+                            ? MineLesson.t(player, "§8Next order in ", "§8Nächster Auftrag in ") + clock(wait)
+                            : MineLesson.t(player, "§8A new order at Otto's", "§8Neuer Auftrag bei Otto"));
                     continue;
                 }
                 int have = Math.min(contract.amount(), have(player, slot));
                 orders++;
                 done += have / (double) Math.max(1, contract.amount());
-                text.append(orders == 1 ? "" : " §8· ");
                 String ore = oreName(player, contract.ore());
                 String what = switch (contract.form()) {
                     case COMPRESSED -> MineLesson.t(player, "Pressed ", "Gepresst: ") + ore;
@@ -170,8 +180,10 @@ public final class ForemanContracts {
                 };
                 if (have >= contract.amount()) {
                     ready++;
+                    rows.add("§a" + what + " ✔ §7" + MineLesson.t(player, "hand in: /otto", "abgeben: /otto"));
+                } else {
+                    rows.add("§f" + what + " §7" + have + "/" + contract.amount());
                 }
-                text.append(have >= contract.amount() ? "§a" + what + " ✔" : "§f" + what + " §7" + have + "/" + contract.amount());
             }
             if (orders == 0) {
                 continue;
@@ -180,28 +192,38 @@ public final class ForemanContracts {
             // 2026-12-06 (Theo read no task anywhere after Otto): until the first order is paid the orders ARE the
             // mission, and an order that is ready always says so with the way back to Otto.
             boolean mission = ready > 0 || isle.profiles().of(player).contractsDone == 0;
-            String line;
-            org.bukkit.Location otto = ready > 0 ? isle.cast().whereabouts(MineRole.CLERK) : null;
+            org.bukkit.Location goal = null;
             if (ready > 0) {
-                line = MineLesson.t(player, "§aOrder done: §fhand it to Otto, he pays", "§aAuftrag fertig: §fgib ihn bei Otto ab, er zahlt");
-                if (otto != null && otto.getWorld() == player.getWorld()) {
-                    boolean below = otto.getY() - player.getLocation().getY() > 25.0d;
-                    line += below ? MineLesson.t(player, " §7(up top, take the lift)", " §7(ganz oben, nimm den Lift)") : "";
-                    double dx = otto.getX() - player.getLocation().getX();
-                    double dz = otto.getZ() - player.getLocation().getZ();
-                    line += " §8· §e" + MineText.arrow(player, otto) + " §7" + Math.round(Math.sqrt(dx * dx + dz * dz)) + "m";
-                }
-            } else {
-                line = mission ? MineLesson.t(player, "§6Mine for Otto: ", "§6Bau für Otto ab: ") + text : "§6Otto §8· " + text;
-                org.bukkit.Location pit = mission && done <= 0.0d ? isle.lesson().pit() : null;
-                if (pit != null && pit.getWorld() == player.getWorld()
-                        && pit.distanceSquared(player.getLocation()) > 12.0d * 12.0d) {
-                    // nothing dug yet: the way into the open pit
-                    line += " §8· §e" + MineText.arrow(player, pit) + " §7" + Math.round(pit.distance(player.getLocation())) + "m";
-                }
+                // a filled order goes in with /otto from anywhere; the arrow still points to his desk
+                goal = isle.cast().whereabouts(MineRole.CLERK);
+            } else if (mission && done <= 0.0d) {
+                goal = isle.lesson().pit(); // nothing dug yet: the way into the open pit
             }
+            String way = "";
+            if (goal != null && goal.getWorld() == player.getWorld()
+                    && goal.distanceSquared(player.getLocation()) > 12.0d * 12.0d) {
+                double dx = goal.getX() - player.getLocation().getX();
+                double dz = goal.getZ() - player.getLocation().getZ();
+                way = " §8· §e" + MineText.arrow(player, goal) + " §7" + Math.round(Math.sqrt(dx * dx + dz * dz)) + "m";
+            }
+            // the card holds three rows, one per order (never more, whatever is added above)
+            while (rows.size() > MineProfiles.CONTRACT_SLOTS) {
+                int drop = rows.size() - 1;
+                for (int i = rows.size() - 1; i > 0; i--) {
+                    if (!rows.get(i).startsWith("§a")) {
+                        drop = i;
+                        break;
+                    }
+                }
+                rows.remove(drop);
+            }
+            if (!mission && !rows.isEmpty()) {
+                rows.set(0, "§6Otto §8· " + rows.get(0));
+            }
+            // " ¦ " parts the rows: the pack HUD draws each on its own line, a plain boss bar reads it as it is
+            String text = String.join(" §8¦ ", rows) + way;
             net.kyori.adventure.text.Component name = MineText.legacy(de.aetherion.core.api.BarChrome.legacy(
-                    de.aetherion.core.api.BarChrome.Family.QUEST, de.aetherion.core.api.BarChrome.Icon.PICK, line));
+                    de.aetherion.core.api.BarChrome.Family.QUEST, de.aetherion.core.api.BarChrome.Icon.PICK, text));
             de.aetherion.core.api.HudTop.Tier tier = mission ? de.aetherion.core.api.HudTop.Tier.PROGRESS
                     : de.aetherion.core.api.HudTop.Tier.STATUS;
             float progress = (float) Math.max(0.0d, Math.min(1.0d, done / orders));
@@ -221,6 +243,14 @@ public final class ForemanContracts {
                 hideCard(id);
             }
         }
+    }
+
+    /** "3:12" / "45s" for a restock timer. */
+    private static String clock(long seconds) {
+        if (seconds >= 60L) {
+            return (seconds / 60L) + ":" + String.format(java.util.Locale.ROOT, "%02d", seconds % 60L);
+        }
+        return seconds + "s";
     }
 
     /** The ore in the player's language, as the order card and the board name it. */

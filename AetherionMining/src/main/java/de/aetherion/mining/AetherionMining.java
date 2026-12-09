@@ -87,6 +87,18 @@ public class AetherionMining extends JavaPlugin {
                         return true;
                     });
                 }
+                PluginCommand otto = getCommand("otto");
+                if (otto != null) {
+                    de.aetherion.mining.isle.MineIsle office = isle;
+                    otto.setExecutor((sender, cmd, label, args) -> {
+                        if (sender instanceof org.bukkit.entity.Player player) {
+                            office.ottoAnywhere(player);
+                        } else {
+                            sender.sendMessage("Players only.");
+                        }
+                        return true;
+                    });
+                }
                 PluginCommand go = getCommand("goto");
                 if (go != null) {
                     de.aetherion.mining.isle.GotoCommand gotoCommand = new de.aetherion.mining.isle.GotoCommand(isle);

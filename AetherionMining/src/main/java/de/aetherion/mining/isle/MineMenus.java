@@ -179,7 +179,7 @@ public final class MineMenus implements Listener {
         double union = Math.min(0.6d, 0.15d * MineSkills.scale(player, MineSkills.UNION_CARD));
         set(holder, 4, Material.WRITABLE_BOOK, "§6Foreman Contracts", lines(
                 MineLesson.t(player, "§f1. §7Mine what an order asks for.", "§f1. §7Bau ab, was ein Auftrag verlangt."),
-                MineLesson.t(player, "§f2. §7Come back and click the order.", "§f2. §7Komm zurück und klick den Auftrag an."),
+                MineLesson.t(player, "§f2. §7Click the order here, or type §f/otto §7anywhere.", "§f2. §7Klick den Auftrag hier an, oder tipp §f/otto §7von überall."),
                 MineLesson.t(player, "§f3. §7Otto pays coins and Mining EXP.", "§f3. §7Otto zahlt Münzen und Mining-EXP."),
                 MineLesson.t(player, "§8Your orders also stand under the compass.", "§8Deine Aufträge stehen auch unter dem Kompass."),
                 "",

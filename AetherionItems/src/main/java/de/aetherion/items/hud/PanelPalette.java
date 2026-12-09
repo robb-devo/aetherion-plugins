@@ -125,12 +125,16 @@ public final class PanelPalette {
         return TextColor.color(MARK, 4 * code, Math.max(0, Math.min(255, b)));
     }
 
+    /** Card state 3: the left column under the status tile (the notes), {@code y} px under the tile's top. */
+    static final int LEFT = 3;
+
     /**
      * Card glyph under the radar: {@code y} px below the radar block's top (a carrier glyph's top; vanilla text
-     * sits 7 px higher, see {@link HudPen#TEXT_RISE}), steps down with the radar for the effect icons.
+     * sits 7 px higher, see {@link HudPen#TEXT_RISE}), steps down with the radar for the effect icons; state
+     * {@link #LEFT} puts it in the left column instead.
      */
     static TextColor card(int state, int y, int tint) {
-        int s = Math.max(0, Math.min(2, state));
+        int s = Math.max(0, Math.min(LEFT, state));
         return TextColor.color(CARD, 64 * s + Math.max(0, Math.min(63, tint)), Math.max(0, Math.min(255, y)));
     }
 

@@ -161,7 +161,7 @@ public final class SharedWorldGuard implements Listener {
 
     private static boolean allowsGatherBreak(Block block) {
         Material type = block.getType();
-        if (MiningBlocks.allows(type) || CROPS.contains(type)) {
+        if (MiningBlocks.allows(block) || CROPS.contains(type)) {
             return true;
         }
         return isLog(type) && hasConnectedCanopy(block);
