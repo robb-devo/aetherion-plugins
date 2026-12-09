@@ -120,7 +120,7 @@ public class LvButton extends LvWidget {
         String sub = subline != null ? subline.get() : null;
         int subPx = LvUi.fs(fontSize * 0.68f);
         float iconSize = Math.min(h * 0.46f, fpx * 1.05f);
-        float pad = style == Style.GHOST ? 10f * u : (style == Style.PRIMARY ? 22f * u : 18f * u);
+        float pad = style == Style.GHOST ? 10f * u : (style == Style.SECONDARY ? 18f * u : 22f * u);
         float slide = style == Style.ROW ? hover * 4f * u : 0f;
 
         float textBlockH = LvText.capHeight(face, fpx) + (sub != null ? subPx * 1.45f : 0f);

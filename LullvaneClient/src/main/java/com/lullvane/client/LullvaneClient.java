@@ -11,7 +11,8 @@ import org.slf4j.LoggerFactory;
 /**
  * The Lullvane client: the network's own main menu (hub panorama, "Join Lullvane" with the live player count), loading
  * screen, connecting screens and a quick settings screen for graphics, shaders and display. Client only; it changes
- * nothing about how the game plays.
+ * nothing about how the game plays. The one thing it tells a server is which keys the player uses ({@link LvKeys}), so
+ * the server's hints name the right key.
  */
 public final class LullvaneClient implements ClientModInitializer {
     public static final String MOD_ID = "lullvane";
@@ -28,8 +29,10 @@ public final class LullvaneClient implements ClientModInitializer {
         if (LvConfig.get().hubPanorama) {
             LvPanorama.preload();
         }
+        LvKeys.register();
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             LvServer.tick();
+            LvKeys.tick(mc);
             LvAutoShots.tick(mc);
         });
         LOG.info("Lullvane client {} ready", version);

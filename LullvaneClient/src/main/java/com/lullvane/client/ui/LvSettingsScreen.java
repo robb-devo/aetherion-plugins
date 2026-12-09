@@ -90,7 +90,7 @@ public class LvSettingsScreen extends LvScreen {
         float by = panelY + panelH - footerH + Math.round((footerH - bh) / 2f);
         float doneW = Math.round(Math.max(130f, 170f * u));
         LvButton done = add(new LvButton(LvButton.Style.PRIMARY, L.t("settings.done"), this::onClose));
-        done.center().font(18).bounds(panelX + panelW - Math.round(28f * u) - doneW, by, doneW, bh);
+        done.center().font(18).bounds(panelX + panelW - Math.round(36f * u) - doneW, by, doneW, bh);
         String mcLabel = L.t("settings.mcoptions");
         float mcW = Math.round(LvText.width(LvText.Face.BOLD, LvUi.fs(17), mcLabel) + 40f * u);
         LvButton mcOptions = add(new LvButton(LvButton.Style.SECONDARY, mcLabel,
