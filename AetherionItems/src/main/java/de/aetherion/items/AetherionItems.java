@@ -72,6 +72,7 @@ public class AetherionItems extends JavaPlugin {
     private HarvestListener harvestListener;
     private de.aetherion.core.api.HarvestAccess harvestAccess;
     private de.aetherion.items.mining.OreTrollListener oreTrollListener;
+    private de.aetherion.items.mining.KoboldListener koboldListener;
     private de.aetherion.items.blueprint.SurveyorGui surveyorGui;
     private StorageInventory storageInventory;
     private StorageListener storageListener;
@@ -461,6 +462,8 @@ public class AetherionItems extends JavaPlugin {
         getServer().getPluginManager().registerEvents(harvestListener, this);
         oreTrollListener = new de.aetherion.items.mining.OreTrollListener(this, itemManager);
         getServer().getPluginManager().registerEvents(oreTrollListener, this);
+        koboldListener = new de.aetherion.items.mining.KoboldListener(this);
+        getServer().getPluginManager().registerEvents(koboldListener, this);
         surveyorGui = new de.aetherion.items.blueprint.SurveyorGui(this);
         getServer().getPluginManager().registerEvents(surveyorGui, this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.VeinSiphonListener(this, itemManager), this);
@@ -660,6 +663,9 @@ public class AetherionItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (koboldListener != null) {
+            try { koboldListener.shutdown(); } catch (Throwable ignored) { }
+        }
         if (oreTrollListener != null) {
             try { oreTrollListener.shutdown(); } catch (Throwable ignored) { }
         }
@@ -909,6 +915,10 @@ public class AetherionItems extends JavaPlugin {
 
     public de.aetherion.items.mining.OreTrollListener getOreTrollListener() {
         return oreTrollListener;
+    }
+
+    public de.aetherion.items.mining.KoboldListener getKoboldListener() {
+        return koboldListener;
     }
 
     public de.aetherion.items.blueprint.SurveyorGui getSurveyorGui() {

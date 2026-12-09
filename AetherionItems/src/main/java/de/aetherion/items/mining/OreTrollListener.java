@@ -71,13 +71,13 @@ public final class OreTrollListener implements Listener {
     /** Players for whom trolls are open. Once open it stays open, so the quest lookup runs only until then. */
     private final java.util.Set<UUID> trollsOpen = ConcurrentHashMap.newKeySet();
     /** The troll's own body and voice over the zombie. */
-    private final OreTrollLook look;
+    private final BipedBody look;
 
     public OreTrollListener(JavaPlugin plugin, ItemManager itemManager) {
         this.plugin = plugin;
         this.itemManager = itemManager;
         this.tag = ItemKeys.key("ore_troll");
-        this.look = new OreTrollLook(plugin);
+        this.look = new BipedBody(plugin, BipedBody.TROLL);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickKeepAlive, 40L, 40L);
     }
 
@@ -205,7 +205,7 @@ public final class OreTrollListener implements Listener {
         return null;
     }
 
-    private static boolean german(Player player) {
+    static boolean german(Player player) {
         try {
             return de.aetherion.core.api.AetherServices.german(player);
         } catch (LinkageError | RuntimeException ex) {
@@ -214,7 +214,7 @@ public final class OreTrollListener implements Listener {
     }
 
     /** The small popup under the compass; false where the pack-drawn HUD is off. */
-    private static boolean note(Player player, String title, String... rows) {
+    static boolean note(Player player, String title, String... rows) {
         try {
             var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
             java.util.List<net.kyori.adventure.text.Component> lines = new java.util.ArrayList<>();
@@ -272,7 +272,7 @@ public final class OreTrollListener implements Listener {
             zombie.setCanPickupItems(false);
             zombie.setRemoveWhenFarAway(false);
             zombie.setPersistent(true);
-            // unseen and silent: OreTrollLook draws the troll over it and gives it its voice
+            // unseen and silent: BipedBody draws the troll over it and gives it its voice
             zombie.setSilent(true);
             zombie.setInvisible(true);
             zombie.customName(net.kyori.adventure.text.Component.text(
@@ -325,7 +325,7 @@ public final class OreTrollListener implements Listener {
         return troll;
     }
 
-    private static Location crawlOutSpot(Location ore, Player player) {
+    static Location crawlOutSpot(Location ore, Player player) {
         Location vein = ore.clone().add(0.5, 0.0, 0.5);
         Vector toward = player.getLocation().toVector().subtract(vein.toVector());
         toward.setY(0);
@@ -377,7 +377,16 @@ public final class OreTrollListener implements Listener {
         return isOreTroll((Entity) entity);
     }
 
+    /**
+     * One of the rock's own creatures: a Tiny Ore Troll or a Kobold ({@link KoboldListener}). The spawn guards, the
+     * zones and the combat listeners ask this to leave both alone; both are hurt by a pickaxe only.
+     */
     public static boolean isOreTroll(Entity entity) {
+        return isTroll(entity) || KoboldListener.isKobold(entity);
+    }
+
+    /** A Tiny Ore Troll itself (not a Kobold). */
+    static boolean isTroll(Entity entity) {
         if (!(entity instanceof LivingEntity living)) {
             return false;
         }
@@ -385,6 +394,17 @@ public final class OreTrollListener implements Listener {
                 ItemKeys.key("ore_troll"),
                 PersistentDataType.BYTE
         );
+    }
+
+    /** The name over one of the rock's creatures (the wildlife nameplate takes it). */
+    public static String title(Entity entity) {
+        return KoboldListener.isKobold(entity) ? "§b" + KoboldListener.DISPLAY : "§6" + DISPLAY;
+    }
+
+    /** What a pickaxe blow takes off this creature: a Kobold is brought down in a few blows whatever the pick. */
+    private int blow(Entity target, ItemStack tool) {
+        int dmg = miningBossDamage(tool);
+        return dmg > 0 && KoboldListener.isKobold(target) ? 5 + dmg : dmg;
     }
 
     /**
@@ -410,7 +430,7 @@ public final class OreTrollListener implements Listener {
             ));
             return;
         }
-        int dmg = miningBossDamage(hand);
+        int dmg = blow(target, hand);
         if (dmg <= 0) {
             event.setCancelled(true);
             return;
@@ -418,7 +438,10 @@ public final class OreTrollListener implements Listener {
         // Let vanilla apply — no cancel/setHealth (that felt delayed).
         event.setCancelled(false);
         event.setDamage(dmg);
-        target.setNoDamageTicks(0);
+        if (isTroll(target)) {
+            // a troll takes blows as fast as they come; a Kobold gets the usual breath between two, to bolt in
+            target.setNoDamageTicks(0);
+        }
     }
 
     /**
@@ -436,7 +459,7 @@ public final class OreTrollListener implements Listener {
             event.setCancelled(true);
             return;
         }
-        int dmg = miningBossDamage(attacker.getInventory().getItemInMainHand());
+        int dmg = blow(target, attacker.getInventory().getItemInMainHand());
         if (dmg <= 0) {
             event.setCancelled(true);
             return;
@@ -475,7 +498,7 @@ public final class OreTrollListener implements Listener {
     /** A hit that stood (and did not kill it): the troll flinches and yelps. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTrollHurt(org.bukkit.event.entity.EntityDamageEvent event) {
-        if (event.getEntity() instanceof LivingEntity troll && isOreTroll(troll)
+        if (event.getEntity() instanceof LivingEntity troll && isTroll(troll)
                 && event.getFinalDamage() > 0 && troll.getHealth() - event.getFinalDamage() > 0) {
             look.flinch(troll);
         }
@@ -519,7 +542,7 @@ public final class OreTrollListener implements Listener {
     @EventHandler
     public void onEntitiesLoad(EntitiesLoadEvent event) {
         for (Entity entity : event.getEntities()) {
-            if (isOreTroll(entity) && !liveTrolls.containsKey(entity.getUniqueId())) {
+            if (isTroll(entity) && !liveTrolls.containsKey(entity.getUniqueId())) {
                 entity.remove();
             }
         }
@@ -527,7 +550,7 @@ public final class OreTrollListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
-        if (!isOreTroll(event.getEntity())) {
+        if (!isTroll(event.getEntity())) {
             return;
         }
         liveTrolls.remove(event.getEntity().getUniqueId());

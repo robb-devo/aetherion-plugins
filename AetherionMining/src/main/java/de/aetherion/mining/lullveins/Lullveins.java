@@ -831,6 +831,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             run.left(event.getPlayer());
         }
         LullChip.clear(event.getPlayer());
+        if (hunt != null) {
+            hunt.forget(event.getPlayer().getUniqueId());
+        }
     }
 
     @EventHandler
@@ -840,6 +843,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             run.left(player);
             LullChip.clear(player);
             cast.leftWorld(player);
+            if (hunt != null) {
+                hunt.forget(player.getUniqueId());
+            }
             if (finds != null) {
                 finds.leftWorld(player);
             }

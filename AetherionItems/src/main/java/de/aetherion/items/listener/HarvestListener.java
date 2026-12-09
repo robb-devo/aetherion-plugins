@@ -186,6 +186,7 @@ public class HarvestListener implements Listener {
                     items.getOreTrollListener().maybeSpawn(player, block.getLocation());
                 }
             }
+            kobold(player, block, material, false);
         } finally {
             InventoryDrops.clearDropAt();
         }
@@ -230,6 +231,7 @@ public class HarvestListener implements Listener {
                     items.getOreTrollListener().maybeSpawn(player, block.getLocation(), true);
                 }
             }
+            kobold(player, block, material, true);
         } finally {
             InventoryDrops.clearDropAt();
         }
@@ -337,6 +339,14 @@ public class HarvestListener implements Listener {
             return;
         }
         stripLegacyEfficiency(player);
+    }
+
+    /** Deep on the Mining Isle a struck ore may let a Kobold out (it decides where and how often). */
+    private static void kobold(Player player, Block block, Material material, boolean vacuumed) {
+        var items = de.aetherion.items.AetherionItems.getInstance();
+        if (items != null && items.getKoboldListener() != null && HarvestRules.ore(material)) {
+            items.getKoboldListener().maybeSpawn(player, block.getLocation(), material, vacuumed);
+        }
     }
 
     private void payOut(Player player, Block block, Material material) {

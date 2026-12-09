@@ -2,38 +2,144 @@
   "mob.troll.spawn": {
     "sounds": [
       {
-        "name": "aetherion:mob/troll_spawn"
+        "name": "minecraft:entity.piglin.celebrate",
+        "type": "event",
+        "pitch": 1.45
       }
     ]
   },
   "mob.troll.idle": {
     "sounds": [
       {
-        "name": "aetherion:mob/troll_idle1"
+        "name": "minecraft:entity.piglin.ambient",
+        "type": "event",
+        "pitch": 1.45,
+        "volume": 0.8,
+        "weight": 3
       },
       {
-        "name": "aetherion:mob/troll_idle2"
+        "name": "minecraft:entity.piglin.admiring_item",
+        "type": "event",
+        "pitch": 1.45,
+        "volume": 0.8,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:entity.piglin.jealous",
+        "type": "event",
+        "pitch": 1.45,
+        "volume": 0.8
       }
     ]
   },
   "mob.troll.attack": {
     "sounds": [
       {
-        "name": "aetherion:mob/troll_attack"
+        "name": "minecraft:entity.piglin.angry",
+        "type": "event",
+        "pitch": 1.45
       }
     ]
   },
   "mob.troll.hurt": {
     "sounds": [
       {
-        "name": "aetherion:mob/troll_hurt"
+        "name": "minecraft:entity.piglin.hurt",
+        "type": "event",
+        "pitch": 1.45
       }
     ]
   },
   "mob.troll.death": {
     "sounds": [
       {
-        "name": "aetherion:mob/troll_death"
+        "name": "minecraft:entity.piglin.death",
+        "type": "event",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "mob.kobold.spawn": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.charge",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.9
+      }
+    ]
+  },
+  "mob.kobold.idle": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.ambient",
+        "type": "event",
+        "pitch": 0.72,
+        "volume": 0.8
+      }
+    ]
+  },
+  "mob.kobold.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.charge",
+        "type": "event",
+        "pitch": 0.9
+      }
+    ]
+  },
+  "mob.kobold.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.hurt",
+        "type": "event",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "mob.kobold.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.death",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "mob.kobold.gone": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.9
+      }
+    ]
+  },
+  "mob.rat.squeak": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.ambient",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.5,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:entity.bat.hurt",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "mob.rat.scurry": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.step",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.9
       }
     ]
   }

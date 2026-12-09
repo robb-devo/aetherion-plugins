@@ -7313,6 +7313,46 @@
     [
       8707,
       "aetherion:item/mob/troll_chunk"
+    ],
+    [
+      8711,
+      "aetherion:item/mob/kobold_body"
+    ],
+    [
+      8712,
+      "aetherion:item/mob/kobold_head"
+    ],
+    [
+      8713,
+      "aetherion:item/mob/kobold_arm_l"
+    ],
+    [
+      8714,
+      "aetherion:item/mob/kobold_arm_r"
+    ],
+    [
+      8715,
+      "aetherion:item/mob/kobold_leg_l"
+    ],
+    [
+      8716,
+      "aetherion:item/mob/kobold_leg_r"
+    ],
+    [
+      8717,
+      "aetherion:item/mob/kobold_chunk"
+    ],
+    [
+      8718,
+      "aetherion:item/mob/kobold_lamp"
+    ],
+    [
+      8721,
+      "aetherion:item/mob/rat_sit"
+    ],
+    [
+      8722,
+      "aetherion:item/mob/rat_run"
     ]
   ],
   "purple_stained_glass_pane": [
@@ -7569,6 +7609,22 @@
     [
       8476,
       "aetherion:item/world/light_pillar"
+    ],
+    [
+      8477,
+      "aetherion:item/world/lost_note"
+    ],
+    [
+      8478,
+      "aetherion:item/world/lost_tin"
+    ],
+    [
+      8479,
+      "aetherion:item/world/lost_pick"
+    ],
+    [
+      8480,
+      "aetherion:item/world/lost_helmet"
     ]
   ],
   "white_stained_glass_pane": [

@@ -29,7 +29,8 @@ import java.util.logging.Level;
 /**
  * The isle at work (Robb, 2026-12-03: the Mining Isle should be as nice as the tutorial, "gern, noch besser", with
  * characters like Dobb). Owns the scenes that are not part of the menus and loops: Kip's ore line ({@link KipLine}),
- * the crew at the faces ({@link MineCrew}) and the sounds of the place (drips in the cistern, the forge crackling,
+ * the crew at the faces ({@link MineCrew}), the missing miner's trail ({@link LostMiner}), the rats
+ * ({@link MineRats}) and the sounds of the place (drips in the cistern, the forge crackling,
  * somebody's pick far off in the Great Works). Everything here is config ({@code mine-scenes}), switched off with
  * {@code mine-scenes.enabled: false}, and moved in-game with {@code /mineisle dev scene:<id>:here}.
  */
@@ -44,6 +45,8 @@ final class MineScenes implements Listener {
     private final MineCrew crew;
     private final TunnelCrew tunnel;
     private final LostLamps lamps;
+    private final LostMiner miner;
+    private final MineRats rats;
     private final List<Emitter> emitters = new ArrayList<>();
     private final List<Integer> nextSound = new ArrayList<>();
     private final Set<String> failed = new HashSet<>();
@@ -59,6 +62,8 @@ final class MineScenes implements Listener {
         this.crew = new MineCrew(isle);
         this.tunnel = new TunnelCrew(isle);
         this.lamps = new LostLamps(isle);
+        this.miner = new LostMiner(isle);
+        this.rats = new MineRats(isle);
     }
 
     void start() {
@@ -83,11 +88,15 @@ final class MineScenes implements Listener {
             tunnel.shutdown();
         }
         lamps.load();
+        miner.load();
+        rats.load();
         emitters.clear();
         nextSound.clear();
         if (!on) {
             crew.shutdown();
             lamps.removeAll();
+            miner.removeAll();
+            rats.removeAll();
             return;
         }
         for (String raw : isle.plugin().getConfig().getStringList("mine-scenes.ambience")) {
@@ -119,6 +128,8 @@ final class MineScenes implements Listener {
         }
         kip.removeAll();
         lamps.removeAll();
+        miner.removeAll();
+        rats.removeAll();
         sweep();
         kipBody.remove();
         crew.shutdown();
@@ -133,7 +144,8 @@ final class MineScenes implements Listener {
         }
         for (org.bukkit.entity.Entity entity : world.getEntities()) {
             if (entity.getScoreboardTags().contains(KipLine.TAG) || entity.getScoreboardTags().contains(LostLamps.TAG)
-                    || entity.getScoreboardTags().contains(TunnelCrew.TAG)) {
+                    || entity.getScoreboardTags().contains(TunnelCrew.TAG) || entity.getScoreboardTags().contains(LostMiner.TAG)
+                    || entity.getScoreboardTags().contains(MineRats.TAG)) {
                 entity.remove();
             }
         }
@@ -150,6 +162,11 @@ final class MineScenes implements Listener {
         safely("kip", kip::tick);
         if (age % 2 == 0) {
             safely("crew", crew::tick);
+        } else {
+            safely("rats", rats::tick);
+        }
+        if (age % 20 == 15) {
+            safely("miner", miner::tick);
         }
         if (age % 20 == 0) {
             safely("ambience", this::ambience);
@@ -212,7 +229,8 @@ final class MineScenes implements Listener {
         }
         boolean line = clicked.getScoreboardTags().contains(KipLine.TAG);
         boolean lamp = clicked.getScoreboardTags().contains(LostLamps.TAG);
-        if (!line && !lamp) {
+        boolean jost = clicked.getScoreboardTags().contains(LostMiner.TAG);
+        if (!line && !lamp && !jost) {
             return;
         }
         event.setCancelled(true);
@@ -221,6 +239,8 @@ final class MineScenes implements Listener {
         }
         if (line) {
             kip.click(event.getPlayer(), clicked);
+        } else if (jost) {
+            miner.click(event.getPlayer(), clicked);
         } else {
             lamps.click(event.getPlayer(), clicked);
         }
@@ -271,11 +291,22 @@ final class MineScenes implements Listener {
 
     // ------------------------------------------------------------------ DEV
 
-    /** {@code scene:status}, {@code scene:reload}, {@code scene:<kip|bors|edda|jory|pip|marta|hanne>:here} (where you stand). */
+    /**
+     * {@code scene:status}, {@code scene:reload}, {@code scene:<kip|bors|edda|jory|pip|marta|hanne>:here} (where you
+     * stand), {@code scene:lamp:<n>:here}, {@code scene:jost:<n>}.
+     */
     String dev(Player player, String verb, String arg) {
         if (verb == null || verb.isBlank() || verb.equals("status")) {
             return "§7Scenes: " + (on ? "§aon" : "§coff") + "\n" + kip.status() + "\n" + crew.status()
-                    + "\n" + tunnel.dev("status", null) + "\n§7Sounds: §f" + emitters.size() + "\n" + lamps.status(player);
+                    + "\n" + tunnel.dev("status", null) + "\n§7Sounds: §f" + emitters.size() + "\n" + lamps.status(player)
+                    + "\n" + miner.status(player) + "\n" + rats.status();
+        }
+        if (verb.equals("jost")) {
+            try {
+                return miner.place(player, Integer.parseInt(arg.split(":")[0]));
+            } catch (NumberFormatException | NullPointerException ex) {
+                return "§7/mineisle dev scene:jost:<n> §8(puts piece n of Jost's trail where you stand, facing your way)";
+            }
         }
         if (verb.equals("lamp")) {
             String[] part = arg.split(":");

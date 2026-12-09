@@ -206,6 +206,26 @@
   "foot": 0,
   "lights": []
  },
+ "lost_helmet": {
+  "cmd": 8480,
+  "foot": 0,
+  "lights": []
+ },
+ "lost_note": {
+  "cmd": 8477,
+  "foot": 0,
+  "lights": []
+ },
+ "lost_pick": {
+  "cmd": 8479,
+  "foot": 0,
+  "lights": []
+ },
+ "lost_tin": {
+  "cmd": 8478,
+  "foot": 0,
+  "lights": []
+ },
  "mine_bench": {
   "cmd": 8470,
   "foot": 0,
