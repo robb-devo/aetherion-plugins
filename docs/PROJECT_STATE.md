@@ -4219,3 +4219,25 @@ of the player's OWN health bar (defense at 45 %, floor 8 %, cap 45 to 72 %), so 
 - Blows to kill at strength 40, computed (`BossHitsTest`), nothing played: rite boss: no armour 1, Simple 1,
   Combat I 4, II 6, III 10, IV 17, V 29. Pathwarden (strength 520): Simple 1, Combat I 2, III 4, V 11.
 - Start-up line `[Proof] Boss damage: by gear (reference health) for ...`.
+
+**Live round `combatroad` (2026-12-09 18:29-18:39 CET, PR #353 + #354, built from merge `f864908f`; as reported by
+the run on Robb's PC, nothing seen in game):** all seven OK, no rollback, no `!!`, every server empty. Items
+`88b9e5bc` -> `f609fcf9` and Quests `0c0cd521` -> `632a103c` on the six MMO backends, BossEngine `d294a3ee` ->
+`bc761183` on hub, mmo-t, mmo-r, mmo-d, mmo-c. Served pack `48d3c4fc` -> `0e895353` (5671 -> 5768 files: 97 new, 13
+changed, none removed; the live pack had no override in the way of the round's codes). `hollow_lurker.yml` and
+`pathwarden.yml` patched on mmo-t, mmo-r, mmo-d, mmo-c and the hub ("boss loot as wanted" after the round). Proof
+lines of the start: `Borderlands ground: 48922 columns inside the wall (381 x 291 from 90 50), Vex's yard 28
+blocks, spawn margin 6`, `Boss bodies: 5 modelled` (11 to 20 parts each), `Boss damage: by gear (reference health)
+for bridge_troll 60, hollow_lurker 60, mcnugget 60, skuldugery 60, pathwarden 40`, `Patrol wrecks: 8 of 8 sites lie
+on Borderlands ground in world` on mmo-r AND mmo-d (mmo-d's `world` carries the Borderlands zone too; the other
+servers say "no Borderlands on this server"). Errors of the start: only the known Essentials line on mmo-r, mmo-d,
+mmo-c; no stack line at de.aetherion anywhere.
+Bundle: never-merged branch `claude/combatroad-deploy` (`deploy/combatroad`: the `miningfinal` bundle plus
+`files.py` (the two loot patches, with `--check`), `loot_state` per server in the dry run, and a `pack_check.py`
+that reads the BossEngine jar's `boss-bodies.json` and proves every part, the empty hand and the six weapons answer
+on their item models). Two dry runs (the second after PR #354), one go. Backups `backups/combatroad` (46 MB),
+rollback `staging/combatroad/rollback.sh --all | --server <alias> | --pack` (a server's two boss files go back with
+its jars; jars and pack belong together).
+Next: Robb's test in game. Then the weapon effects, one weapon at a time (they still use vanilla particles),
+models for the secondary drops, and reference health for the Exile's and the dungeons' bosses when that content is
+worked on.
