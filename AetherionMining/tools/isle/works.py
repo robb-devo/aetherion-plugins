@@ -576,6 +576,89 @@ def benches(w, geo):
                     w.set(x, f, z, "dark_oak_slab[type=top]")
 
 
+# ----------------------------------------------------------------------------------------------- the crew's heading
+# Last polish (2026-12-09, Robb: "ne art kleine mining gruppe, die tatsächlich neue art tunnel baut. sehr langsam ...
+# prop drill ... evt kann man denen auch helfen"). The generator only prepares it: the mouth of a new heading in the
+# wall of Station 1's ring (three blocks deep, a timber set, a lamp), and far behind it in the solid rock a closed
+# pocket of better ore. The Mining plugin's TunnelCrew drives the heading from the mouth to the pocket in real
+# time, block by block, with three miners and their rock drill (isle.json: crew_heading, crew_pocket).
+HEADING_LEN = 30            # blocks from the mouth to the pocket's wall
+POCKET_R = 4.6
+
+
+def crew_heading(w, geo):
+    f = geo["F"][0]
+    best = None
+    for (dx, dz) in ((0, 1), (1, 0), (-1, 0)):                      # south, east, west (north is the lift)
+        px, pz = -dz, dx                                             # across the heading
+        for off in (0, 7, -7, 14, -14, 21, -21):
+            face = None
+            for r in range(24, 52):
+                x, z = AX + dx * r + px * off, AZ + dz * r + pz * off
+                if solid(w, x, f + 1, z) and solid(w, x, f + 2, z) and w.is_air(x - dx, f + 1, z - dz) \
+                        and w.is_air(x - dx, f + 2, z - dz) and solid(w, x - dx, f, z - dz):
+                    face = r
+                    break
+            if face is None:
+                continue
+            ok = True
+            for i in range(1, HEADING_LEN + 13):
+                for a in range(-6, 7):
+                    for y in range(f - 3, f + 9):
+                        x, z = AX + dx * (face + i) + px * (off + a), AZ + dz * (face + i) + pz * (off + a)
+                        if not solid(w, x, y, z):
+                            ok = False
+                            break
+                    if not ok:
+                        break
+                if not ok:
+                    break
+            if ok:
+                best = (dx, dz, off, face)
+                break
+        if best:
+            break
+    if not best:
+        print("no room for the crew's heading")
+        return
+    dx, dz, off, face = best
+    px, pz = -dz, dx
+    facing = {(0, 1): "south", (1, 0): "east", (-1, 0): "west"}[(dx, dz)]
+
+    def cell(i, a):
+        return AX + dx * (face + i) + px * (off + a), AZ + dz * (face + i) + pz * (off + a)
+
+    # the mouth: three blocks in, three wide, three high, a floor of trodden gravel, a set at the entrance
+    for i in range(0, 3):
+        for a in (-1, 0, 1):
+            x, z = cell(i, a)
+            for y in range(f + 1, f + 4):
+                w.set(x, y, z, "air")
+            w.set(x, f, z, "gravel" if hash01(x, f, z, 741) < 0.6 else "cobblestone")
+    mx, mz = cell(0, 0)
+    timber_set(w, mx, mz, f, (px, pz), half=2, height=4, lamp=True)
+    # the pocket: a closed bubble in the rock, its skin studded with iron and redstone and a little gold
+    cx, cz = cell(HEADING_LEN + 5, 0)
+    ores = ("iron_ore", "iron_ore", "redstone_ore", "redstone_ore", "gold_ore", "raw_iron_block")
+    for ax in range(-7, 8):
+        for az in range(-7, 8):
+            for ay in range(-2, 7):
+                d = math.sqrt(ax * ax + az * az + (ay - 1.2) ** 2 * 1.9) + 1.3 * (hash01(cx + ax, f + ay, cz + az, 743) - 0.5)
+                x, y, z = cx + ax, f + 1 + ay, cz + az
+                if d < POCKET_R and ay >= 0:
+                    w.set(x, y, z, "air")
+                elif d < POCKET_R + 1.25 and hash01(x, y, z, 745) < 0.55:
+                    w.set(x, y, z, ores[int(hash01(x, y, z, 747) * len(ores))])
+    for (ax, az) in ((-2, -2), (2, 1), (0, 3)):                      # crystals of light in the pocket's floor
+        if w.is_air(cx + ax, f + 1, cz + az):
+            w.set(cx + ax, f + 1, cz + az, "light[level=9]")
+    w.mark("crew_heading", mx, f + 1, mz, facing=facing, length=HEADING_LEN)
+    w.mark("crew_pocket", cx, f + 1, cz)
+    sx, sz = cell(-3, 0)
+    w.mark("crew_site", sx, f + 1, sz, facing=facing)
+    print("crew heading: mouth", (mx, f + 1, mz), facing, "pocket", (cx, f + 1, cz))
+
+
 def noise_hash(x, y, z):
     return float(hash01(x, y, z, 733))
 
@@ -586,3 +669,4 @@ def build(w, geo):
     hall_dress(w, geo)
     crystals(w, geo)
     floor(w, geo)
+    crew_heading(w, geo)
