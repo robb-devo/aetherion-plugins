@@ -53,6 +53,7 @@ public class QuestCommand implements CommandExecutor {
             sender.sendMessage("§7/aquest accept <questId>");
             sender.sendMessage("§7/aquest deny <questId>");
             sender.sendMessage("§7/aquest info <questId>");
+            sender.sendMessage("§7/aquest strand §8[pick <mine|farm|forage|fish|none>]");
             if (isQuestAdmin(sender)) {
                 sender.sendMessage("§8/aquest start|complete|reset|cleanup|orbit|chests §7(DEV)");
             }
@@ -482,6 +483,37 @@ public class QuestCommand implements CommandExecutor {
          * =========================================================
          */
 
+        /*
+         * =========================================================
+         * SKILL STRANDS: the road after Ledger's stamp (players)
+         * =========================================================
+         */
+
+        if (args[0].equalsIgnoreCase("strand")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("§cOnly players can use this.");
+                return true;
+            }
+            if (!de.aetherion.quests.listener.Strands.enabled()) {
+                return true;
+            }
+            if (args.length >= 3 && args[1].equalsIgnoreCase("pick")) {
+                de.aetherion.quests.listener.Strands.Pick pick = de.aetherion.quests.listener.Strands.parse(args[2]);
+                if (pick == null) {
+                    de.aetherion.quests.listener.Strands.sendChooser(player, true);
+                    return true;
+                }
+                de.aetherion.quests.listener.Strands.pickByCommand(player, pick, questManager);
+                return true;
+            }
+            if (args.length >= 2 && args[1].equalsIgnoreCase("menu")) {
+                de.aetherion.quests.listener.Strands.sendChooser(player, true);
+                return true;
+            }
+            de.aetherion.quests.listener.Strands.describe(player, questManager);
+            return true;
+        }
+
         if (args[0].equalsIgnoreCase("boosterpick")) {
             if (denyUnlessAdmin(sender)) {
                 return true;
@@ -527,8 +559,7 @@ public class QuestCommand implements CommandExecutor {
                         player.sendMessage("§cUsage: /aquest chests give <common|uncommon|rare|epic|legendary|mythic>");
                         return true;
                     }
-                    player.getInventory().addItem(placer).values()
-                            .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                    de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(placer).values());
                     player.sendMessage("§aGave " + placer.getItemMeta().getDisplayName() + " §aplacer.");
                 }
                 case "move" -> {

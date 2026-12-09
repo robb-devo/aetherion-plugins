@@ -95,9 +95,10 @@ public final class SkillMenu implements Listener {
         if (player == null) {
             return;
         }
+        AetherSkill.Category wanted = wantedCategory(player);
         AetherSkill.Category shown = category != null && categoryUnlocked(player, category)
                 ? category
-                : defaultCategory(player);
+                : wanted != null ? wanted : defaultCategory(player);
         if (overview) {
             fromOverview.add(player.getUniqueId());
         } else {
@@ -135,7 +136,13 @@ public final class SkillMenu implements Listener {
 
         // Categories always stay put — only the bottom pool swaps.
         for (int i = 0; i < CATEGORIES.length && i < CATEGORY_SLOTS.length; i++) {
-            inventory.setItem(CATEGORY_SLOTS[i], categoryIcon(player, CATEGORIES[i], category));
+            ItemStack icon = categoryIcon(player, CATEGORIES[i], category);
+            for (int slot : called(player, category)) {
+                if (slot == CATEGORY_SLOTS[i]) {
+                    icon = de.aetherion.core.api.ChromePage.call(icon);
+                }
+            }
+            inventory.setItem(CATEGORY_SLOTS[i], icon);
         }
 
         if (category != null && categoryUnlocked(player, category)) {
@@ -193,7 +200,9 @@ public final class SkillMenu implements Listener {
             return;
         }
         if (slot == OVERVIEW_SLOT || slot == SEALS_SLOT) {
-            if (slot == SEALS_SLOT && event.isShiftClick()) {
+            // a seal that is ready is claimed with one plain click (2026-12-06: the Shift gesture stood only in the
+            // tooltip); with nothing to claim the tile opens the overview as before
+            if (slot == SEALS_SLOT && sealsReady(player) > 0) {
                 claimAllSeals(player);
                 render(top, player, holder.category);
                 return;
@@ -265,6 +274,16 @@ public final class SkillMenu implements Listener {
             refresh(top, player, holder);
             return;
         }
+        AetherSkill.Category wanted = wantedCategory(player);
+        if (wanted == skill.category() && firstFreeSlot(player, skills.unlockedSlots(player)) < 0) {
+            // every slot is taken and the lesson wants this skill: the last talent of another skill makes room
+            for (int i = skills.unlockedSlots(player) - 1; i >= 0; i--) {
+                AetherSkill leaving = skills.inSlot(player, i);
+                if (leaving != null && leaving.category() != wanted && skills.unequipSlot(player, i)) {
+                    break;
+                }
+            }
+        }
         if (skills.equip(player, skill)) {
             announceEquip(player, skill);
         } else {
@@ -305,8 +324,15 @@ public final class SkillMenu implements Listener {
      * the shown category that is not in a slot yet wears the call ring.
      */
     private int[] called(Player player, AetherSkill.Category category) {
-        if (category == null || !categoryUnlocked(player, category) || !lessonWantsTalent(player)
-                || firstFreeSlot(player, skills.unlockedSlots(player)) < 0) {
+        if (category == null || !categoryUnlocked(player, category) || !lessonWantsTalent(player)) {
+            return new int[0];
+        }
+        AetherSkill.Category wanted = wantedCategory(player);
+        if (wanted != null && wanted != category) {
+            // the lesson names its skill (the Shaft Foreman: Mining): the ring sits on that category alone
+            return new int[] {CATEGORY_SLOTS[wanted.ordinal() < CATEGORY_SLOTS.length ? wanted.ordinal() : 0]};
+        }
+        if (wanted == null && firstFreeSlot(player, skills.unlockedSlots(player)) < 0) {
             return new int[0];
         }
         List<AetherSkill> pool = skillsOf(category);
@@ -318,6 +344,32 @@ public final class SkillMenu implements Listener {
             }
         }
         return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /**
+     * The one skill a lesson asks a talent of (Robb 2026-12-05, the Shaft Foreman's step: "es werden auch combat
+     * skills bzw alle skills auf den ersten 3 slots markiert. deutlich auf mining hinweisen. und dann ausschließlich
+     * auf die mining skills"): the lesson's Journal call names it as its focus ("MINING"). Null = any talent.
+     */
+    private static AetherSkill.Category wantedCategory(Player player) {
+        de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+        if (quests == null) {
+            return null;
+        }
+        try {
+            de.aetherion.core.api.QuestProgressAccess.JournalCall call = quests.journalCall(player);
+            if (call == null || call.focus() == null || !"SKILLS".equalsIgnoreCase(call.tile())) {
+                return null;
+            }
+            for (AetherSkill.Category category : CATEGORIES) {
+                if (category.name().equalsIgnoreCase(call.focus())) {
+                    return category;
+                }
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older quest service
+        }
+        return null;
     }
 
     private static boolean lessonWantsTalent(Player player) {
@@ -393,7 +445,7 @@ public final class SkillMenu implements Listener {
     private ItemStack profileIcon(Player player) {
         int account = skills.accountLevel(player);
         List<String> lore = new ArrayList<>();
-        lore.add("§7Aetherion Level " + AetherionLevel.coloredLevel(account)
+        lore.add("§7Level " + AetherionLevel.coloredLevel(account)
                 + "§8/§7" + AetherionLevel.MAX_LEVEL);
         lore.add(AetherionLevel.bar(skills.accountXp(player)));
         lore.add("§7Rank: " + displayRank(player, account));
@@ -478,7 +530,7 @@ public final class SkillMenu implements Listener {
         return named(
                 Material.TRIPWIRE_HOOK,
                 t(player, "§eNext: Slot ", "§eAls Nächstes: Platz ") + (unlocked + 1),
-                t(player, "§7Opens at §fAetherion Level " + at + "§7.", "§7Öffnet bei §fAetherion-Level " + at + "§7."),
+                t(player, "§7Opens at §fLevel " + at + "§7.", "§7Öffnet bei §fLevel " + at + "§7."),
                 SkillProgression.miniBar(fill, "§e") + " §7" + level + "§8/§7" + at,
                 "",
                 t(player, "§8Every skill, quest and find counts.", "§8Jeder Skill, jede Quest, jeder Fund zählt.")
@@ -503,16 +555,16 @@ public final class SkillMenu implements Listener {
                 t(player, "§7New talents open as a skill levels up.", "§7Neue Talente öffnen sich mit dem Skill-Level."),
                 t(player, "§7Utility talents follow your best skill.", "§7Utility-Talente folgen deinem besten Skill."),
                 "",
-                t(player, "§7Slots open at Aetherion Level:", "§7Plätze öffnen bei Aetherion-Level:"),
+                t(player, "§7Slots open at Level:", "§7Plätze öffnen bei Level:"),
                 slots.toString(),
                 "",
                 t(player, "§7New rarity every §f" + SkillProgression.RARITY_EVERY + " §7skill levels:",
                         "§7Neue Seltenheit alle §f" + SkillProgression.RARITY_EVERY + " §7Skill-Level:"),
                 "§f Common §aUncommon §bRare §5Epic §6Legendary §dMythic",
                 "",
-                t(player, "§7Every §f" + AetherionLevel.STAT_EVERY + " §7Aetherion Levels: §a+1 Damage §7& §c+1 Health§7.",
-                        "§7Alle §f" + AetherionLevel.STAT_EVERY + " §7Aetherion-Level: §a+1 Schaden §7& §c+1 Leben§7."),
-                t(player, "§7Auto pickup at Aetherion Level §f", "§7Auto-Pickup ab Aetherion-Level §f")
+                t(player, "§7Every §f" + AetherionLevel.STAT_EVERY + " §7Levels: §a+1 Damage §7& §c+1 Health§7.",
+                        "§7Alle §f" + AetherionLevel.STAT_EVERY + " §7Level: §a+1 Schaden §7& §c+1 Leben§7."),
+                t(player, "§7Auto pickup at Level §f", "§7Auto-Pickup ab Level §f")
                         + de.aetherion.items.listener.AutoPickupListener.UNLOCK_LEVEL + "§7."
         );
     }
@@ -592,7 +644,7 @@ public final class SkillMenu implements Listener {
         lore.add("");
         if (ready > 0) {
             lore.add("§e§l✦ " + ready + " seal" + (ready == 1 ? "" : "s") + " ready");
-            lore.add("§eShift-click §7to claim all · §eClick §7for the overview");
+            lore.add(t(player, "§eClick §7to claim " + (ready == 1 ? "it" : "all"), "§eKlick §7zum Abholen"));
         } else {
             lore.add("§eClick §7for the overview");
         }
@@ -606,16 +658,22 @@ public final class SkillMenu implements Listener {
         List<String> lore = new ArrayList<>();
         lore.add("§8Since you logged in (" + snap.minutes() + " min).");
         lore.add("");
-        lore.add("§7Skill XP §f" + String.format(Locale.US, "%,d", snap.xp()));
+        lore.add("§7Skill EXP §f" + String.format(Locale.US, "%,d", snap.xp()));
         lore.add("§7Level-ups §f" + snap.levels());
         if (snap.perHour() > 0L) {
-            lore.add("§7Pace §f" + String.format(Locale.US, "%,d", snap.perHour()) + " XP/h");
+            lore.add("§7Pace §f" + String.format(Locale.US, "%,d", snap.perHour()) + " EXP/h");
         }
         if (snap.top() != null) {
             lore.add("§7Top §f" + snap.top().plain() + " §8+"
                     + String.format(Locale.US, "%,d", snap.topXp()));
         }
         return named(Material.CLOCK, "§eThis Session", lore);
+    }
+
+    /** Seals ready across every leveled skill (what the seals tile counts). */
+    private int sealsReady(Player player) {
+        de.aetherion.items.codex.CodexService codex = codex();
+        return codex == null ? 0 : SkillSeals.ready(skills, codex, player).size();
     }
 
     private void claimAllSeals(Player player) {
@@ -657,14 +715,14 @@ public final class SkillMenu implements Listener {
                 return named(
                         Material.IRON_TRAPDOOR,
                         t(player, "§eSlot ", "§ePlatz ") + (index + 1) + t(player, " §8· §eNext", " §8· §eAls Nächstes"),
-                        t(player, "§7Opens at §fAetherion Level " + at + "§7.", "§7Öffnet bei §fAetherion-Level " + at + "§7."),
+                        t(player, "§7Opens at §fLevel " + at + "§7.", "§7Öffnet bei §fLevel " + at + "§7."),
                         SkillProgression.miniBar(fill, "§e") + " §7" + level + "§8/§7" + at
                 );
             }
             return named(
                     Material.GRAY_DYE,
                     t(player, "§8Slot ", "§8Platz ") + (index + 1) + t(player, " §7· Locked", " §7· Zu"),
-                    t(player, "§7Opens at §fAetherion Level " + at + "§7.", "§7Öffnet bei §fAetherion-Level " + at + "§7.")
+                    t(player, "§7Opens at §fLevel " + at + "§7.", "§7Öffnet bei §fLevel " + at + "§7.")
             );
         }
         AetherSkill skill = skills.inSlot(player, index);
@@ -701,7 +759,9 @@ public final class SkillMenu implements Listener {
                 "§7Slot " + (index + 1) + " §8· " + rarity.getChatColor() + skill.displayName(),
                 lore
         );
-        return glint(item);
+        AetherSkill.Category wanted = wantedCategory(player);
+        // while a lesson asks for one skill, nothing else may look marked (Robb 2026-12-05)
+        return wanted == null || wanted == skill.category() ? glint(item) : item;
     }
 
     private ItemStack stripPane(Player player, int index, int unlocked) {
@@ -834,8 +894,8 @@ public final class SkillMenu implements Listener {
         if (codex != null && skill.category().leveled()) {
             lore.add(SkillSeals.pips(skills, codex, player, skill.category()));
             if (SkillSeals.ready(skills, codex, player, skill.category()) > 0) {
-                lore.add(t(player, "§e§l✦ Rarity seal ready §8— §eShift-click §7to claim",
-                        "§e§l✦ Siegel bereit §8— §eShift-Klick §7zum Abholen"));
+                lore.add(t(player, "§e§l✦ Rarity seal ready §8— §eShift §7+ §eClick §7here, or click the seals tile",
+                        "§e§l✦ Siegel bereit §8— §eShift §7+ §eKlick §7hier, oder klick die Siegel-Kachel"));
             }
         }
         if (skill.category() == AetherSkill.Category.DUNGEON) {
@@ -881,7 +941,7 @@ public final class SkillMenu implements Listener {
         long xp = SkillProgression.xpUntil(level, skills.xp(player, skill), next);
         return "§8Next: " + rarity.getChatColor() + SkillProgression.rarityName(rarity)
                 + " §8at Lv. §7" + next + " §8(" + levels + (levels == 1 ? " level" : " levels")
-                + " · " + String.format(Locale.US, "%,d", xp) + " XP)";
+                + " · " + String.format(Locale.US, "%,d", xp) + " EXP)";
     }
 
     // ------------------------------------------------------------------ effects
@@ -964,7 +1024,7 @@ public final class SkillMenu implements Listener {
                     100.0 - (Math.max(0.70, 1.0 - 0.10 * scale) * 100.0), "-", "%"));
             case BOSS_GRUDGE -> lines.add(Effect.stat("Boss Damage", 10.0 * scale, "+", "%"));
             case FLOOR_GRUDGE -> lines.add(Effect.stat("Dungeon Boss Damage", 12.0 * scale, "+", "%"));
-            case RELIC_APPETITE -> lines.add(Effect.stat("Dungeon Gear XP", 20.0 * scale, "+", "%"));
+            case RELIC_APPETITE -> lines.add(Effect.stat("Dungeon Gear EXP", 20.0 * scale, "+", "%"));
             case BLOOD_TAX -> lines.add(Effect.stat("Kill Coins",
                     SkillService.bloodTaxCurve(level) * 100.0, "+", "% of HP"));
             case LIFE_ABSORB -> lines.add(Effect.stat("Lifesteal", 5.0 * scale, "+", "% healed"));
@@ -1043,9 +1103,9 @@ public final class SkillMenu implements Listener {
     private static String loopHint(AetherSkill.Category category) {
         return switch (category) {
             case MINING -> "Mining Power opens harder ore.\nFortune multiplies what breaks.\nOn Mining Isle: Rhythm, Crystal Finds, Contracts.";
-            case FORAGING -> "Hit a trunk until it falls; better axes need fewer hits.\nThe glowing spot counts twice; a clean cut pays bonus XP.\nLv. 50 keeps the spot lit longer.\nFortune raises each tree's wood cap.\nOn the Foraging Isle: Mastery, Crown Finds, the Board.";
+            case FORAGING -> "Hit a trunk until it falls; better axes need fewer hits.\nThe glowing spot counts twice; a clean cut pays bonus EXP.\nLv. 50 keeps the spot lit longer.\nFortune raises each tree's wood cap.\nOn the Foraging Isle: Mastery, Crown Finds, the Board.";
             case FARMING -> "Harvest breaks extra crops per swing.\nClearing birds boosts the whole field.\nOn the Farming Isle: Ripe Glint, Prize Crops, Orders.";
-            case FISHING -> "Fish Catch widens the green zone.\nFish Speed shortens the wait.\nPerfect reels and streaks pay bonus XP.";
+            case FISHING -> "Fish Catch widens the green zone.\nFish Speed shortens the wait.\nPerfect reels and streaks pay bonus EXP.";
             default -> null;
         };
     }

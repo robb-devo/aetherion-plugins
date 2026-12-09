@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
@@ -76,12 +78,12 @@ public final class MineCompass {
 
     public void guide(Player player, String label, Location target) {
         if (target == null || target.getWorld() == null) {
-            MineText.bar(player, "§cThat spot isn't set up yet.");
+            MineText.bar(player, MineLesson.t(player, "§cThat spot isn't set up yet.", "§cDieser Ort ist noch nicht eingerichtet."));
             return;
         }
         guides.put(player.getUniqueId(), new Guide(label, target.clone(), System.currentTimeMillis() + GUIDE_MS));
         player.playSound(player.getLocation(), Sound.ITEM_LODESTONE_COMPASS_LOCK, SoundCategory.PLAYERS, 0.8f, 1.2f);
-        MineText.bar(player, "§e⚑ Compass set §8· §f" + label);
+        MineText.bar(player, MineLesson.t(player, "§e⚑ Compass set §8· §f", "§e⚑ Kompass gesetzt §8· §f") + label);
     }
 
     public void guide(Player player, MineRole role) {
@@ -97,7 +99,7 @@ public final class MineCompass {
 
     public void stop(Player player) {
         guides.remove(player.getUniqueId());
-        MineText.bar(player, "§7Compass cleared.");
+        MineText.bar(player, MineLesson.t(player, "§7Compass cleared.", "§7Kompass gelöscht."));
     }
 
     public boolean guiding(Player player) {
@@ -126,20 +128,12 @@ public final class MineCompass {
                 break;
             }
         }
-        if (next == null) {
-            if (profile.met.size() >= TOUR.size()) {
-                player.sendMessage("§6⚒ You've met the whole Eldervale crew. §7Now go make them rich.");
-                MineSkills.bonus(player, 150);
-            }
-            return;
+        // no "Tour · Next" chat line any more (2026-12-04 check): the strand hint top right already guides, and
+        // /mineisle tour still points the compass at whoever is left
+        if (next == null && profile.met.size() >= TOUR.size()) {
+            MineText.bar(player, MineLesson.t(player, "§6⚒ You've met the whole Eldervale crew. §7Now go make them rich.", "§6⚒ Du kennst jetzt die ganze Eldervale-Crew. §7Jetzt mach sie reich."));
+            MineSkills.bonus(player, 150);
         }
-        MineRole target = next;
-        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
-            if (player.isOnline()) {
-                player.sendMessage("§8Tour · §7Next: " + target.color() + target.display() + " §7(" + target.title()
-                        + ") §8— §eclick for the compass arrow §8(/mineisle tour)");
-            }
-        }, 60L);
     }
 
     /** Point at the next NPC on the tour. */
@@ -151,7 +145,7 @@ public final class MineCompass {
                 return;
             }
         }
-        MineText.bar(player, "§7You've met everyone. §8Try /mineisle to plan a dig.");
+        MineText.bar(player, MineLesson.t(player, "§7You've met everyone. §8Try /mineisle to plan a dig.", "§7Du kennst alle. §8Mit /mineisle planst du eine Grabung."));
     }
 
     // ------------------------------------------------------------------ ticking
@@ -201,7 +195,7 @@ public final class MineCompass {
         double distance = player.getLocation().distance(guide.target());
         if (distance <= ARRIVE_DISTANCE) {
             guides.remove(player.getUniqueId());
-            MineText.bar(player, "§aYou've reached §f" + guide.label() + "§a.");
+            MineText.bar(player, MineLesson.t(player, "§aYou've reached §f", "§aDu bist da: §f") + guide.label() + "§a.");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.7f, 1.5f);
             return;
         }
@@ -220,6 +214,7 @@ public final class MineCompass {
 
     private void enter(Player player, MineDistricts.District district, boolean announce) {
         MineProfiles.Profile profile = isle.profiles().of(player);
+        String blurb = district.blurb(de.aetherion.core.api.AetherServices.german(player));
         boolean fresh = profile.districts.add(district.id());
         if (!fresh) {
             cartographer(player, profile);
@@ -229,17 +224,17 @@ public final class MineCompass {
             int found = countKnown(profile);
             int total = isle.districts().size();
             if (district.major()) {
-                player.showTitle(Title.title(
+                HudStage.title(player, Title.title(
                         MineText.legacy(district.colored()),
-                        MineText.legacy("§7Discovered §8· §f" + found + "§7/§f" + total
-                                + (district.blurb().isBlank() ? "" : " §8· §7" + district.blurb())),
+                        MineText.legacy(MineLesson.t(player, "§7Discovered", "§7Entdeckt") + " §8· §f" + found + "§7/§f" + total
+                                + (blurb.isBlank() ? "" : " §8· §7" + blurb)),
                         Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1800), Duration.ofMillis(400))
                 ));
                 player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.9f, 0.9f);
             } else {
                 // Small places: one short line, no screen title.
                 MineText.bar(player, "§e✦ " + district.colored()
-                        + (district.blurb().isBlank() ? "" : " §8· §7" + district.blurb())
+                        + (blurb.isBlank() ? "" : " §8· §7" + blurb)
                         + " §8· §f" + found + "§7/§f" + total);
                 barHeld.put(player.getUniqueId(), System.currentTimeMillis() + DISCOVERY_LINE_MS);
             }
@@ -250,7 +245,7 @@ public final class MineCompass {
             return;
         }
         if (announce) {
-            MineText.bar(player, district.colored() + (district.blurb().isBlank() ? "" : " §8· §7" + district.blurb()));
+            MineText.bar(player, district.colored() + (blurb.isBlank() ? "" : " §8· §7" + blurb));
         }
     }
 
@@ -259,7 +254,7 @@ public final class MineCompass {
         String extra = band == MineDistricts.Band.SURFACE
                 ? "§7Back in daylight."
                 : "§e+" + MineText.num(fortune) + " ore Fortune §8· §dCrystal Finds ×" + MineText.num(band.crystalMult())
-                + (band.bonusXp() > 0 ? " §8· §a+" + band.bonusXp() + " XP/ore" : "");
+                + (band.bonusXp() > 0 ? " §8· §a+" + band.bonusXp() + " EXP/ore" : "");
         MineText.bar(player, band.colored() + " §8· §7Y " + player.getLocation().getBlockY() + " §8· " + extra);
         if (band.deep()) {
             player.playSound(player.getLocation(), Sound.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.5f, 0.7f);
@@ -277,7 +272,7 @@ public final class MineCompass {
         MineSkills.coins(player, CARTOGRAPHER_COINS);
         MineSkills.bonus(player, CARTOGRAPHER_XP);
         player.sendMessage("§6✦ Cartographer §8· §7You've walked every hall, quarry and shaft on the Mining Isle."
-                + " §6+" + MineText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Mining XP");
+                + " §6+" + MineText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Mining EXP");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.0f);
     }
 

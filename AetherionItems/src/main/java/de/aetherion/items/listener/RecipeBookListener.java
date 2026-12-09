@@ -72,7 +72,8 @@ public class RecipeBookListener implements Listener {
             }
             var progress = plugin.progress();
             if (progress != null && !progress.recipeBook(player)) {
-                player.sendMessage(progress.hint(de.aetherion.items.progress.ProgressionService.Flag.WORKBENCH));
+                de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                        .legacySection().deserialize(progress.hint(player, de.aetherion.items.progress.ProgressionService.Flag.WORKBENCH)), 80);
                 return;
             }
             player.closeInventory();
@@ -104,7 +105,7 @@ public class RecipeBookListener implements Listener {
         switch (holder.getType()) {
             case CATEGORIES -> handleCategoryClick(player, slot);
             case RECIPE_LIST -> handleRecipeListClick(player, holder, slot);
-            case RECIPE_DETAIL -> handleRecipeDetailClick(player, holder, slot);
+            case RECIPE_DETAIL -> handleRecipeDetailClick(player, holder, slot, event.isShiftClick());
             case READY -> handleReadyClick(player, holder, slot);
         }
     }
@@ -137,7 +138,7 @@ public class RecipeBookListener implements Listener {
             RecipeCategory category = categories[i];
 
             if (!recipeBookGUI.isCategoryUnlocked(player, category)) {
-                player.sendMessage("§cThis category is still locked.");
+                lane(player, "§cThis shelf is still locked.", "§cDieses Regal ist noch gesperrt.");
                 return;
             }
 
@@ -172,13 +173,24 @@ public class RecipeBookListener implements Listener {
             return;
         }
 
+        // Armor: the shelves are tabs in the top row
+        if (category == RecipeCategory.ARMOR) {
+            int shelfPage = recipeBookGUI.shelfPageAt(player, slot);
+            if (shelfPage > 0) {
+                if (shelfPage != holder.getPage()) {
+                    recipeBookGUI.openCategory(player, category, shelfPage);
+                }
+                return;
+            }
+        }
+
         if (recipeBookGUI.isGearSetCategory(category)) {
             RecipeDefinition armorRecipe = recipeBookGUI.getGearRecipe(player, category, holder.getPage(), slot);
             if (armorRecipe == null) {
                 return;
             }
             if (!armorRecipe.isUnlocked(player)) {
-                player.sendMessage("§cThis recipe is still locked.");
+                lane(player, "§cThis recipe is still locked: its skill or quest opens it.", "§cDieses Rezept ist noch gesperrt: Sein Skill oder seine Quest schaltet es frei.");
                 return;
             }
             recipeBookGUI.openRecipe(player, armorRecipe, holder.getPage());
@@ -201,9 +213,12 @@ public class RecipeBookListener implements Listener {
         }
 
         RecipeDefinition recipe = recipes.get(recipeIndex);
+        if (recipe == null) {
+            return; // an empty place that fills a page
+        }
 
         if (!recipe.isUnlocked(player)) {
-            player.sendMessage("§cThis recipe is still locked.");
+            lane(player, "§cThis recipe is still locked: its skill or quest opens it.", "§cDieses Rezept ist noch gesperrt: Sein Skill oder seine Quest schaltet es frei.");
             return;
         }
 
@@ -242,7 +257,8 @@ public class RecipeBookListener implements Listener {
     private void handleRecipeDetailClick(
             Player player,
             RecipeBookGUI.RecipeBookHolder holder,
-            int slot
+            int slot,
+            boolean shift
     ) {
         if (slot == RecipeBookLayout.BACK_SLOT) {
             if (holder.isFromReady()) {
@@ -256,7 +272,7 @@ public class RecipeBookListener implements Listener {
         }
 
         if (slot == RecipeBookLayout.INFO_SLOT) {
-            tryInstaCraft(player, holder);
+            tryInstaCraft(player, holder, shift);
             return;
         }
 
@@ -283,51 +299,90 @@ public class RecipeBookListener implements Listener {
         }
 
         if (!ingredientRecipe.isUnlocked(player)) {
-            player.sendMessage("§cThis recipe is still locked.");
+            lane(player, "§cThis recipe is still locked: its skill or quest opens it.", "§cDieses Rezept ist noch gesperrt: Sein Skill oder seine Quest schaltet es frei.");
             return;
         }
 
         recipeBookGUI.openRecipe(player, ingredientRecipe, holder.getPage());
     }
 
-    private void tryInstaCraft(Player player, RecipeBookGUI.RecipeBookHolder holder) {
+    /** Cap for one Shift click: nobody needs more than a chest row of crafts at once, and it bounds the loop. */
+    private static final int MAX_BULK = 576;
+
+    /**
+     * Insta Craft. A plain click makes one; with Shift held it makes as many as the ingredients allow (playtest
+     * 2026-12-03). Things that do not stack (gear, tools) stop when the bag has no free slot left, so nothing of
+     * worth drops to the ground.
+     */
+    private void tryInstaCraft(Player player, RecipeBookGUI.RecipeBookHolder holder, boolean all) {
         RecipeDefinition recipe = holder.getRecipe();
         if (recipe == null) {
             return;
         }
         if (!recipe.isUnlocked(player)) {
-            player.sendMessage("§cThis recipe is still locked.");
+            lane(player, "§cThis recipe is still locked: its skill or quest opens it.", "§cDieses Rezept ist noch gesperrt: Sein Skill oder seine Quest schaltet es frei.");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.7f);
             return;
         }
         if (!RecipeBookCrafter.canCraft(player, recipe, itemManager)) {
-            player.sendMessage("§cMissing ingredients for Insta Craft.");
+            List<String> missing = RecipeBookCrafter.missingIngredients(player, recipe, itemManager);
+            String list = String.join("§7, §f", missing.subList(0, Math.min(3, missing.size())));
+            lane(player, "§cMissing: §f" + list, "§cEs fehlt noch: §f" + list);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.7f);
             recipeBookGUI.openRecipe(player, recipe, holder.getPage(), holder.isFromReady());
             return;
         }
 
+        ItemStack first = craftOnce(player, recipe);
+        if (first == null) {
+            lane(player, "§cCould not craft that recipe.", "§cDas Rezept ließ sich nicht bauen.");
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.7f);
+            recipeBookGUI.openRecipe(player, recipe, holder.getPage(), holder.isFromReady());
+            return;
+        }
+        int made = 1;
+        if (all) {
+            boolean stacks = first.getMaxStackSize() > 1;
+            while (made < MAX_BULK && RecipeBookCrafter.canCraft(player, recipe, itemManager)) {
+                if (!stacks && player.getInventory().firstEmpty() < 0) {
+                    break;
+                }
+                if (craftOnce(player, recipe) == null) {
+                    break;
+                }
+                made++;
+            }
+        }
+
+        // over the hotbar, not in the chat (Robb 2026-12-05: "wenn man was gecraftet hat, kann eig auch ausm chat weg")
+        de.aetherion.core.api.ActionBarLane.show(player,
+                "§aCrafted §f" + (made > 1 ? made + "x " : "") + displayName(first) + "§a.", 50);
+        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.1f);
+        player.updateInventory();
+        recipeBookGUI.openRecipe(player, recipe, holder.getPage(), holder.isFromReady());
+    }
+
+    /** One craft with everything that hangs on it (unlock marks, quest counters); null when it did not work. */
+    private ItemStack craftOnce(Player player, RecipeDefinition recipe) {
         ItemStack result = RecipeBookCrafter.craft(player, recipe, itemManager);
         if (result == null) {
-            player.sendMessage("§cCould not craft that recipe.");
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.7f);
-            recipeBookGUI.openRecipe(player, recipe, holder.getPage(), holder.isFromReady());
-            return;
+            return null;
         }
-
-        player.getInventory().addItem(result).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        ItemStack shown = result.clone();
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(result).values());
 
         AetherionItems plugin = AetherionItems.getInstance();
         if (plugin != null && plugin.recipeUnlocks() != null) {
-            plugin.recipeUnlocks().markCrafted(player, recipe.getId());
-            plugin.recipeUnlocks().noteObtained(player, result);
+            if (plugin.recipeUnlocks().markCrafted(player, recipe.getId())) {
+                de.aetherion.items.recipe.FirstCraft.reward(player, shown);
+            }
+            plugin.recipeUnlocks().noteObtained(player, shown);
             if (plugin.getRecipeService() != null) {
                 plugin.getRecipeService().discoverFor(player);
             }
         }
         de.aetherion.items.util.QuestProgressHook.noteCrafted(player, recipe.getId(), 1);
-        String itemId = itemManager.getItemId(result);
+        String itemId = itemManager.getItemId(shown);
         if (itemId != null && !itemId.equalsIgnoreCase(recipe.getId())) {
             de.aetherion.items.util.QuestProgressHook.noteCrafted(player, itemId, 1);
         }
@@ -336,11 +391,7 @@ public class RecipeBookListener implements Listener {
                 && "aetherion_storage".equals(recipe.getId())) {
             plugin.getStorageInventory().grantHubAccess(player);
         }
-
-        player.sendMessage("§aCrafted §f" + displayName(result) + "§a.");
-        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.1f);
-        player.updateInventory();
-        recipeBookGUI.openRecipe(player, recipe, holder.getPage(), holder.isFromReady());
+        return shown;
     }
 
     private String displayName(ItemStack item) {
@@ -396,5 +447,11 @@ public class RecipeBookListener implements Listener {
         }
 
         return null;
+    }
+
+    /** A short line over the hotbar in the player's language (these came as English chat lines until 2026-12-08). */
+    private static void lane(Player player, String enText, String deText) {
+        de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                .legacySection().deserialize(de.aetherion.core.exile.Say.t(player, enText, deText)), 70);
     }
 }

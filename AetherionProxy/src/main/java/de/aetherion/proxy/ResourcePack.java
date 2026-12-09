@@ -48,6 +48,7 @@ final class ResourcePack {
     private final ProxyServer proxy;
     private final Logger logger;
     private final Path dataDirectory;
+    private final PackStatus told;
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.NORMAL)
@@ -57,15 +58,22 @@ final class ResourcePack {
     private volatile ResourcePackInfo info;
     private volatile String status = "loading";
 
-    ResourcePack(Object plugin, ProxyServer proxy, Logger logger, Path dataDirectory) {
+    ResourcePack(Object plugin, ProxyServer proxy, Logger logger, Path dataDirectory, PackStatus told) {
         this.plugin = plugin;
         this.proxy = proxy;
         this.logger = logger;
         this.dataDirectory = dataDirectory;
+        this.told = told;
     }
 
     boolean isOurs(String candidate) {
         return candidate != null && candidate.equals(url);
+    }
+
+    /** An answer about pack {@code id}: ours? (A client that names no pack can only mean ours.) */
+    boolean isOurs(UUID id) {
+        ResourcePackInfo pack = info;
+        return id == null || (pack != null && id.equals(pack.getId()));
     }
 
     String status() {
@@ -123,12 +131,19 @@ final class ResourcePack {
         ResourcePackInfo pack = info;
         if (pack != null) {
             player.sendResourcePackOffer(pack);
+            told.say(player, PackStatus.OFFERED);
             return;
         }
-        if (retries > 0 && player.isActive()) {
+        if (!player.isActive()) {
+            return;
+        }
+        if (retries > 0) {
             proxy.getScheduler().buildTask(plugin, () -> offer(player, retries - 1))
                     .delay(2, TimeUnit.SECONDS)
                     .schedule();
+        } else {
+            // no pack to send this time: the backend need not wait for one
+            told.say(player, PackStatus.FAILED);
         }
     }
 
@@ -141,6 +156,7 @@ final class ResourcePack {
         int sent = 0;
         for (Player player : proxy.getAllPlayers()) {
             player.sendResourcePackOffer(pack);
+            told.say(player, PackStatus.OFFERED);
             sent++;
         }
         return sent;

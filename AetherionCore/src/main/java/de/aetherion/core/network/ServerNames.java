@@ -147,8 +147,9 @@ public final class ServerNames {
             return new File(plugin.getDataFolder(), configured.trim());
         }
         if (plugin instanceof org.bukkit.plugin.java.JavaPlugin javaPlugin) {
+            // ownSharedRoot, not sharedRootCandidate: that one asks this method back
             File shared = new de.aetherion.core.wipe.WipeLayout(
-                    javaPlugin, javaPlugin.getServer().getWorldContainer()).sharedRootCandidate();
+                    javaPlugin, javaPlugin.getServer().getWorldContainer()).ownSharedRoot();
             if (shared != null) {
                 return new File(shared, "transfer");
             }

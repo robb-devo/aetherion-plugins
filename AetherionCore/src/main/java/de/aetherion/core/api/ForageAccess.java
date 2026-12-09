@@ -27,4 +27,9 @@ public interface ForageAccess {
     boolean preferWetLoot(Player player);
 
     boolean preferFogLoot(Player player);
+
+    /** True on the Foraging Isle (its footprint in the main world), for isle-only guidance. */
+    default boolean onForageIsle(Location at) {
+        return false;
+    }
 }

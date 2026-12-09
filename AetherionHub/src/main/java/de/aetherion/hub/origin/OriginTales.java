@@ -512,8 +512,7 @@ public final class OriginTales implements Listener {
     }
 
     private static void give(Player player, ItemStack stack) {
-        player.getInventory().addItem(stack.clone()).values()
-                .forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack.clone()).values());
     }
 
     // ------------------------------------------------------------------ glints

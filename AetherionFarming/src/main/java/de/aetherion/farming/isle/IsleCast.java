@@ -1,5 +1,10 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.npc.FancyBody;
+import de.aetherion.core.npc.FancyNpcFacade;
+
 import net.kyori.adventure.text.Component;
 
 import org.bukkit.Bukkit;
@@ -18,29 +23,22 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -48,17 +46,22 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Spawns and runs the Eldervale cast. Placements live in {@code isle-cast.yml}; the entities are
- * NOT persistent — they are rebuilt whenever their chunk loads, so restarts and reloads never
- * stack duplicate villagers. Right-click opens the NPC's board; walking past gets you a line.
+ * Spawns and runs the Eldervale cast. Placements live in {@code isle-cast.yml}. Every NPC is a
+ * person-shaped FancyNpcs body ({@link FancyBody}, {@code ae_farm_<role>}) in its own painted skin; no
+ * villagers (without FancyNpcs nobody is placed). Bodies are packet NPCs placed again on every start;
+ * the nameplates are NOT persistent — they come back whenever their chunk loads, so restarts and
+ * reloads never stack duplicates. Right-click opens the NPC's board; walking past gets you a line.
  */
 public final class IsleCast implements Listener {
 
-    private static final double TURN_RANGE = 7.0d;
+    /** FancyNpcs name prefix of the cast's bodies: {@code ae_farm_<role id>}. */
+    private static final String BODY_PREFIX = "ae_farm_";
+    private static final int TURN_RANGE = 7;
     private static final double BARK_RANGE = 4.5d;
     private static final long BARK_COOLDOWN_MS = 5L * 60_000L;
 
-    private record Spawned(UUID villager, UUID hologram) {
+    /** A standing NPC: its FancyNpcs body, the nameplate over it (null while its chunk is unloaded), Quests badge or not. */
+    private record Spawned(String body, UUID hologram, boolean badge) {
     }
 
     private final FarmIsle isle;
@@ -70,6 +73,9 @@ public final class IsleCast implements Listener {
     private final Map<String, Long> barked = new ConcurrentHashMap<>();
     private final Map<UUID, Long> clickCool = new ConcurrentHashMap<>();
     private final TalkDesk wardenDesk;
+    private final Map<IsleRole, TalkDesk> desks = new EnumMap<>(IsleRole.class);
+    private boolean routed;
+    private boolean warnedNoFancy;
     private BukkitTask task;
 
     IsleCast(FarmIsle isle) {
@@ -102,11 +108,11 @@ public final class IsleCast implements Listener {
                                 .then(this::pointAtUnknownPlot),
                         TalkDesk.Topic.of("Shining crops?", net.kyori.adventure.text.format.NamedTextColor.GOLD,
                                 "Why do some crops shine?",
-                                "While you harvest, a ripe crop near you shines gold. Harvest it before it fades: extra crop, extra XP.",
+                                "While you harvest, a ripe crop near you shines gold. Harvest it before it fades: extra crop, extra EXP.",
                                 "Catch three, ten, twenty without missing one — every step adds crop Fortune.")
                                 .de("Glänzende Pflanzen?", "Warum glänzen manche Pflanzen?",
                                         "Beim Ernten glänzt eine reife Pflanze in deiner Nähe golden. Ernte sie, bevor es verblasst.",
-                                        "Das gibt extra Ernte und extra XP. Drei, zehn, zwanzig ohne Fehler: jede Stufe mehr Fortune."),
+                                        "Das gibt extra Ernte und extra EXP. Drei, zehn, zwanzig ohne Fehler: jede Stufe mehr Fortune."),
                         TalkDesk.Topic.of("Shops & pantry?", net.kyori.adventure.text.format.NamedTextColor.GOLD,
                                 "Where do I sell and eat?",
                                 "§6Hattie§f's orders pay better than the trader. §eBram§f bakes crops into farming food.",
@@ -134,19 +140,16 @@ public final class IsleCast implements Listener {
         }
     }
 
-    /** Where the NPC actually stands right now (spawned villager), else its placed spot. */
+    /** Where the NPC actually stands right now (its FancyNpcs body), else its placed spot. */
     private Location liveLocation(IsleRole role) {
         Spawned spawned = live.get(role);
-        Entity villager = spawned == null ? null : Bukkit.getEntity(spawned.villager());
-        if (villager != null && villager.isValid()) {
-            return villager.getLocation();
-        }
-        return location(role);
+        Location body = spawned == null ? null : FancyBody.location(spawned.body());
+        return body != null ? body : location(role);
     }
 
     private Entity liveHologram(IsleRole role) {
         Spawned spawned = live.get(role);
-        return spawned == null ? null : Bukkit.getEntity(spawned.hologram());
+        return spawned == null || spawned.hologram() == null ? null : Bukkit.getEntity(spawned.hologram());
     }
 
     void start() {
@@ -161,6 +164,9 @@ public final class IsleCast implements Listener {
             task = null;
         }
         wardenDesk.shutdown();
+        for (TalkDesk desk : desks.values()) {
+            desk.shutdown();
+        }
         for (IsleRole role : IsleRole.values()) {
             despawn(role);
         }
@@ -278,10 +284,21 @@ public final class IsleCast implements Listener {
         Location at = clicked.getRelative(BlockFace.UP).getLocation().add(0.5, 0.0, 0.5);
         at.setYaw(player.getLocation().getYaw() + 180.0f);
         player.sendMessage(place(role, at));
-        player.playSound(at, Sound.ENTITY_VILLAGER_YES, SoundCategory.PLAYERS, 0.7f, 1.1f);
+        player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.1f);
     }
 
-    // ------------------------------------------------------------------ entities
+    // ------------------------------------------------------------------ bodies
+
+    private static String bodyName(IsleRole role) {
+        return BODY_PREFIX + role.id();
+    }
+
+    private static IsleRole roleOfBody(String name) {
+        if (name == null || !name.startsWith(BODY_PREFIX)) {
+            return null;
+        }
+        return IsleRole.byId(name.substring(BODY_PREFIX.length()));
+    }
 
     private void ensureAll() {
         for (IsleRole role : placed.keySet()) {
@@ -294,40 +311,65 @@ public final class IsleCast implements Listener {
         if (spawned == null) {
             return false;
         }
-        Entity villager = Bukkit.getEntity(spawned.villager());
-        return villager != null && villager.isValid();
+        if (FancyBody.exists(spawned.body())) {
+            return true;
+        }
+        // FancyBody queues the body while FancyNpcs is still loading its NPCs: that counts as standing
+        try {
+            Object manager = FancyNpcFacade.manager();
+            return manager == null || !FancyNpcFacade.isManagerLoaded(manager);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            return false;
+        }
     }
 
+    /**
+     * Puts the NPC's body up wherever its spot is known (a packet NPC needs no loaded chunk) and its nameplate
+     * once the chunk is loaded.
+     */
     private void ensure(IsleRole role) {
         Location at = placed.get(role);
-        if (at == null || at.getWorld() == null || alive(role)) {
+        if (at == null || at.getWorld() == null) {
+            return;
+        }
+        if (!FancyBody.available()) {
+            // no villager stand-ins: without FancyNpcs the cast is simply not placed
+            // (start() runs before FancyNpcs may have enabled: warn from the tick on)
+            if (!warnedNoFancy && task != null) {
+                warnedNoFancy = true;
+                isle.plugin().getLogger().warning("FancyNpcs missing: the Farming Isle cast is not placed (no villager stand-ins).");
+            }
+            return;
+        }
+        routeClicks();
+        if (!alive(role)) {
+            despawn(role);
+            String name = bodyName(role);
+            FancyBody.Spec spec = new FancyBody.Spec(isle.plugin(), name, at)
+                    .skin(role.castId(), role.slim())
+                    .hand(new ItemStack(role.icon()))
+                    .turnToPlayer(true, TURN_RANGE)
+                    .visibility(48);
+            if (!FancyBody.spawn(spec)) {
+                return;
+            }
+            // Quests draws the badge every NPC wears (capsule, icon, name) right over the head: the hologram stays empty.
+            boolean badge = QuestBadge.claim("farm_isle_" + role.id(), role.display(), role.color(), role.icon(),
+                    () -> liveLocation(role));
+            live.put(role, new Spawned(name, null, badge));
+        }
+        plate(role, at);
+    }
+
+    /** The nameplate over the body; non-persistent, so it comes back on chunk load. */
+    private void plate(IsleRole role, Location at) {
+        Spawned spawned = live.get(role);
+        if (spawned == null || liveHologram(role) instanceof TextDisplay standing && standing.isValid()) {
             return;
         }
         if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
             return;
         }
-        despawn(role);
-        Villager villager = at.getWorld().spawn(at, Villager.class, spawned -> {
-            spawned.setPersistent(false);
-            spawned.setRemoveWhenFarAway(false);
-            spawned.setAI(false);
-            spawned.setInvulnerable(true);
-            spawned.setSilent(true);
-            spawned.setCollidable(false);
-            spawned.setGravity(false);
-            spawned.setAdult();
-            spawned.setAgeLock(true);
-            spawned.setProfession(role.profession());
-            spawned.setVillagerType(role.villagerType());
-            spawned.setVillagerLevel(5);
-            spawned.setRecipes(new ArrayList<MerchantRecipe>());
-            spawned.customName(Component.text(role.display()));
-            spawned.setCustomNameVisible(false);
-            spawned.getPersistentDataContainer().set(npcKey, PersistentDataType.STRING, role.id());
-            if (spawned.getEquipment() != null) {
-                spawned.getEquipment().setItemInMainHand(new ItemStack(role.icon()));
-            }
-        });
         TextDisplay hologram = at.getWorld().spawn(at.clone().add(0, 2.35, 0), TextDisplay.class, text -> {
             text.text(IsleText.legacy(role.color() + "§l" + role.display() + "\n§7" + role.title()
                     + (role.flavorOnly() ? "" : "\n§e▸ §7" + role.role())));
@@ -341,11 +383,10 @@ public final class IsleCast implements Listener {
             text.setPersistent(false);
             text.getPersistentDataContainer().set(npcKey, PersistentDataType.STRING, role.id());
         });
-        live.put(role, new Spawned(villager.getUniqueId(), hologram.getUniqueId()));
-        // Quests draws the badge every NPC wears (capsule, icon, name) right over the head: the hologram stays empty.
-        if (QuestBadge.claim("farm_isle_" + role.id(), role.display(), role.color(), role.icon(), () -> liveLocation(role))) {
+        if (spawned.badge()) {
             hologram.text(Component.empty());
         }
+        live.put(role, new Spawned(spawned.body(), hologram.getUniqueId(), spawned.badge()));
     }
 
     private void despawn(IsleRole role) {
@@ -354,16 +395,18 @@ public final class IsleCast implements Listener {
             return;
         }
         QuestBadge.release("farm_isle_" + role.id());
-        for (UUID id : List.of(spawned.villager(), spawned.hologram())) {
-            Entity entity = Bukkit.getEntity(id);
-            if (entity != null) {
-                entity.remove();
+        if (spawned.hologram() != null) {
+            Entity hologram = Bukkit.getEntity(spawned.hologram());
+            if (hologram != null) {
+                hologram.remove();
             }
         }
+        FancyBody.remove(spawned.body());
     }
 
-    /** Leftover tagged entities (older builds, crashes) in loaded chunks. */
+    /** Leftover tagged entities (nameplates; villager bodies of older builds) and leftover FancyNpcs bodies. */
     private void purgeStrays() {
+        FancyBody.removeAll(BODY_PREFIX);
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {
                 if (entity.getPersistentDataContainer().has(npcKey, PersistentDataType.STRING)) {
@@ -387,24 +430,24 @@ public final class IsleCast implements Listener {
         }
     }
 
-    private IsleRole roleOf(Entity entity) {
-        if (entity == null) {
-            return null;
+    /** Clicks on the cast's bodies come here (once FancyNpcs is up; it may enable after Farming). */
+    private void routeClicks() {
+        if (routed || !FancyBody.available()) {
+            return;
         }
-        return IsleRole.byId(entity.getPersistentDataContainer().get(npcKey, PersistentDataType.STRING));
+        FancyBody.onClick(isle.plugin(), BODY_PREFIX, (player, name, left) -> {
+            // right-click talks, as before; a punch does nothing
+            if (!left) {
+                handleClick(player, roleOfBody(name));
+            }
+        });
+        routed = true;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onClick(PlayerInteractEntityEvent event) {
-        IsleRole role = roleOf(event.getRightClicked());
-        if (role == null) {
+    private void handleClick(Player player, IsleRole role) {
+        if (player == null || role == null) {
             return;
         }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        Player player = event.getPlayer();
         long now = System.currentTimeMillis();
         Long cool = clickCool.get(player.getUniqueId());
         if (cool != null && cool > now) {
@@ -414,25 +457,13 @@ public final class IsleCast implements Listener {
         talk(player, role);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onClickAt(PlayerInteractAtEntityEvent event) {
-        if (roleOf(event.getRightClicked()) != null) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onDamage(EntityDamageEvent event) {
-        if (roleOf(event.getEntity()) != null) {
-            event.setCancelled(true);
-        }
-    }
-
     private void talk(Player player, IsleRole role) {
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_AMBIENT, SoundCategory.NEUTRAL, 0.7f, 1.1f);
+        player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.NEUTRAL, 0.7f, 1.1f);
         if (role.flavorOnly()) {
-            List<String> barks = role.barks();
-            say(player, role, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+            if (!deskFor(role).click(player)) {
+                List<String> barks = role.barks();
+                say(player, role, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+            }
             return;
         }
         // First visit: Elsie runs the isle lesson; the rest of the cast send you back to her.
@@ -446,7 +477,7 @@ public final class IsleCast implements Listener {
             return;
         }
         // The Warden talks first (bubble + chips); her board sits behind "Board…".
-        if (role == IsleRole.WARDEN && wardenDesk.click(player)) {
+        if (deskFor(role).click(player)) {
             return;
         }
         isle.menus().open(player, role);
@@ -462,23 +493,53 @@ public final class IsleCast implements Listener {
         return wardenDesk.script(player, lines, replies);
     }
 
+
+    /**
+     * Every other NPC talks in the bubble too (Robb 2026-12-04: no chat dialog, never straight into a menu): one of their
+     * own lines, then their board one chip away and goodbye.
+     */
+    private TalkDesk deskFor(IsleRole role) {
+        if (role == IsleRole.WARDEN) {
+            return wardenDesk;
+        }
+        return desks.computeIfAbsent(role, r -> new TalkDesk(isle.plugin(), "farm_isle_" + r.id(), r.display(), r.color(), "isle_hand",
+                () -> liveLocation(r), () -> liveHologram(r),
+                player -> r.barks().get(ThreadLocalRandom.current().nextInt(r.barks().size())),
+                List.of(), (r.flavorOnly() ? null : "Board…"), (r.flavorOnly() ? null : player -> isle.menus().open(player, r)),
+                "See you around.").german("Brett…", "Bis dann."));
+    }
+
+    /** A line from this NPC: in their bubble when the player stands near, else one chat line. */
     void say(Player player, IsleRole role, String line) {
-        player.sendMessage(role.color() + role.shortName() + " §8» §f" + line);
+        if (player == null) {
+            return;
+        }
+        Location at = liveLocation(role);
+        boolean near = at != null && at.getWorld() != null && at.getWorld().equals(player.getWorld())
+                && at.distanceSquared(player.getLocation()) < 8.0d * 8.0d;
+        if (near && deskFor(role).sayLine(player, line)) {
+            return;
+        }
+        Spoken.line(player, role.color() + role.shortName() + " §8» §f" + line);
     }
 
     private void tick() {
         wardenDesk.tick();
+        for (TalkDesk desk : desks.values()) {
+            desk.tick();
+        }
         if (Bukkit.getCurrentTick() % 100 < 10) {
             ensureAll();
         }
-        Map<IsleRole, Villager> villagers = new HashMap<>();
-        for (Map.Entry<IsleRole, Spawned> entry : live.entrySet()) {
-            Entity entity = Bukkit.getEntity(entry.getValue().villager());
-            if (entity instanceof Villager villager && villager.isValid()) {
-                villagers.put(entry.getKey(), villager);
+        // FancyNpcs turns the bodies to nearby players itself; here they only bark.
+        Map<IsleRole, Location> standing = new EnumMap<>(IsleRole.class);
+        for (IsleRole role : live.keySet()) {
+            Location at = liveLocation(role);
+            if (at != null && at.getWorld() != null) {
+                standing.put(role, at);
             }
         }
-        if (villagers.isEmpty()) {
+        if (standing.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -486,35 +547,25 @@ public final class IsleCast implements Listener {
             if (!IsleWorld.onIsle(isle.plugin(), player)) {
                 continue;
             }
-            for (Map.Entry<IsleRole, Villager> entry : villagers.entrySet()) {
-                Villager villager = entry.getValue();
-                if (!villager.getWorld().equals(player.getWorld())) {
+            for (Map.Entry<IsleRole, Location> entry : standing.entrySet()) {
+                Location at = entry.getValue();
+                if (!at.getWorld().equals(player.getWorld())) {
                     continue;
                 }
-                double distance = villager.getLocation().distance(player.getLocation());
-                if (distance <= TURN_RANGE) {
-                    face(villager, player);
-                }
+                double distance = at.distance(player.getLocation());
                 if (distance <= BARK_RANGE) {
                     String key = player.getUniqueId() + ":" + entry.getKey().id();
                     Long last = barked.get(key);
                     if (last == null || now - last > BARK_COOLDOWN_MS) {
                         barked.put(key, now);
                         List<String> barks = entry.getKey().barks();
-                        say(player, entry.getKey(), barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+                        if (!isle.lesson().deferring(player)) {
+                            // a bubble over their head, never chat
+                            deskFor(entry.getKey()).bark(player, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
+                        }
                     }
                 }
             }
-        }
-    }
-
-    private static void face(Villager villager, Player player) {
-        Location from = villager.getLocation();
-        double dx = player.getX() - from.getX();
-        double dz = player.getZ() - from.getZ();
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        if (Math.abs(((yaw - from.getYaw()) % 360 + 540) % 360 - 180) > 4.0f) {
-            villager.setRotation(yaw, 0.0f);
         }
     }
 

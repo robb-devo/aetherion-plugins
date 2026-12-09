@@ -1,5 +1,7 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.logistics.LogisticsService;
 import de.aetherion.guilds.logistics.Res;
@@ -100,7 +102,8 @@ public final class FactoryGoals {
                     3_000L, (g, h) -> g.structures.count(h, StructureType.DOCK) > 0 || g.stage(h) >= 1, Scope.PERSONAL),
             new Goal("first_ship", "Send your first ship", "Dock → First Shipment: 1 Compressed Cobble and 64 Cobble, then the airship",
                     1_000L, (g, h) -> g.stage(h) >= 1, Scope.PERSONAL),
-            // stage 1, the Werkhof
+            // stage 1, the Workyard
+            // guild islands see it too (no isle hand, no broker's parts there): it stays true for everyone
             new Goal("two_quarries", "Run two quarries into your line", "Belt your second quarry's chute into a hut or a machine.",
                     8_000L, (g, h) -> g.sourceLines(h) >= 2),
             new Goal("split", "Split a line with a Splitter", "Unlock it at the Hub. Build Tool → Splitter onto a belt, then a second belt away from its side.",
@@ -109,7 +112,7 @@ public final class FactoryGoals {
                     15_000L, (g, h) -> g.level(h, StructureType.STORAGE_HUT) >= 2),
             new Goal("hub2", "Raise your Hub to the Foreman's Hall", "Hub lectern → Hub tier. Then the Forge and the Sorter can be unlocked.",
                     18_000L, (g, h) -> g.structures.hubLevel(h) >= 2, Scope.GUILD),
-            new Goal("stage2", "Reach the Foreman's Hall", "Dock → Werkhof Order: Compressed Cobble and your trade's goods.",
+            new Goal("stage2", "Reach the Foreman's Hall", "Dock → Workyard Order: Compressed Cobble and your trade's goods.",
                     18_000L, (g, h) -> g.stage(h) >= 2, Scope.PERSONAL),
             // stage 2, the Foreman's Hall
             new Goal("forge_line", "Forge in the line", "Unlock → build → belt Mill → Forge → hut",
@@ -239,8 +242,8 @@ public final class FactoryGoals {
             }
             if (!goal.id().equals("first_chain") && !goal.id().equals("hub") && !titleOwned.test(host, goal.id())) {
                 // (the first chain gets Hollis' own title, the Hub its ritual, the tour's finale its own)
-                player.sendTitle("§b✦ " + goal.title() + " §b✦", next == null ? "§7Every factory goal done."
-                        : "§7Next: §f" + next.title(), 8, 60, 16);
+                de.aetherion.core.api.HudStage.place(player, "§b✦ " + goal.title() + " §b✦", next == null ? "§7Every factory goal done."
+                        : "§7Next: §f" + next.title());
             }
             player.sendMessage("§b✦ Goal done: §f" + goal.title() + " §8(§6+" + GuildFormat.compact(goal.reward())
                     + " " + hosts.fundsLabel(host) + "§8)");

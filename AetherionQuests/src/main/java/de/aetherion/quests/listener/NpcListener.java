@@ -1,5 +1,9 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
@@ -228,9 +232,8 @@ public class NpcListener implements Listener {
             return;
         }
 
-        // Crystal Liquidator — short intro, then open crystal desk.
-        if ("liquidator".equalsIgnoreCase(npc.getId())) {
-            handleLiquidatorVisit(player, npc);
+        // Items service desks (Crystal Liquidator, Trader, Gear Trader, Silas, Bazaar, Auctioneer): the shop opens at once.
+        if (handleServiceDesk(player, npc)) {
             return;
         }
 
@@ -381,6 +384,10 @@ public class NpcListener implements Listener {
             return;
         }
         if ("booster_tutor".equalsIgnoreCase(npc.getId()) && MountChain.temper(player, npc)) {
+            return;
+        }
+        // the Shaft Foreman wants a Mining talent in a slot before he hands out the first shift (2026-12-05)
+        if ("foreman".equalsIgnoreCase(npc.getId()) && Strands.foremanTalent(player, npc, questManager)) {
             return;
         }
 
@@ -534,6 +541,13 @@ public class NpcListener implements Listener {
                 de.aetherion.quests.tutorial.OrientationWatch.actCard(player, 3);
             }
 
+            // Skill 20 at a skill desk: its signature quest, offered in one line instead of the delivery intro (E3)
+            if (quest.getId().startsWith("signature_")) {
+                npcSay(player, npc, signatureOfferLine(player, quest.getId()));
+                dialogManager.reshowQuestOptions(player, npc);
+                return;
+            }
+
             dialogManager.startDialog(
                     player,
                     npc
@@ -563,6 +577,12 @@ public class NpcListener implements Listener {
 
         if (state == QuestState.ACTIVE
                 || state == QuestState.READY) {
+
+            // V16 (skill strands): the Rite Warden hands the first Borderlands Spirit to whoever runs his job without one
+            if (state == QuestState.ACTIVE && "border_rites".equalsIgnoreCase(quest.getId())
+                    && "rite_keeper".equalsIgnoreCase(npc.getId()) && Strands.firstSpirit(player, npc)) {
+                return;
+            }
 
             if ("lark".equalsIgnoreCase(npc.getId())
                     && "pocket_zoo".equalsIgnoreCase(quest.getId())
@@ -845,27 +865,6 @@ public class NpcListener implements Listener {
         }
     }
 
-    private void handleLiquidatorVisit(Player player, QuestNPC npc) {
-        if (dialogManager.isSpeakingWith(player, npc)) {
-            return;
-        }
-        LivingNpcProfile.say(player, npc,
-                de.aetherion.quests.lang.LangPack.say(player, "liquidator.desk", "Crystal desk, {player}. Buy, sell, or melt mats into Aether Crystals."));
-        LivingNpcProfile.say(player, npc,
-                de.aetherion.quests.lang.LangPack.say(player, "liquidator.crystals", "Crystals come from the official shop — or as level rewards."));
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        if (plugin == null) {
-            openLiquidatorGui(player);
-            return;
-        }
-        // Two queued lines @ 30 ticks each, then open the desk.
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
-                openLiquidatorGui(player);
-            }
-        }, 65L);
-    }
-
     private void handleAmethystGuideVisit(Player player, QuestNPC npc) {
         if (dialogManager.isSpeakingWith(player, npc)) {
             return;
@@ -893,7 +892,70 @@ public class NpcListener implements Listener {
         plugin.getServer().getScheduler().runTaskLater(plugin, send, 55L);
     }
 
-    private static void openLiquidatorGui(Player player) {
+    /**
+     * Items service desks are living NPCs whose click opens an AetherionItems shop (reflection: no compile link).
+     * A shop opens immediately; the desk says at most one short line in its bubble.
+     *
+     * @return false when {@code npc} is no service desk
+     */
+    private boolean handleServiceDesk(Player player, QuestNPC npc) {
+        String getter;
+        String open;
+        String line;
+        String id = npc.getId() == null ? "" : npc.getId().toLowerCase(java.util.Locale.ROOT);
+        switch (id) {
+            case "liquidator" -> {
+                getter = "getLiquidator";
+                open = "open";
+                line = de.aetherion.quests.lang.LangPack.say(player, "liquidator.desk",
+                        "Crystal desk, {player}. Buy, sell, or melt mats into Aether Crystals.");
+            }
+            case "trader" -> {
+                getter = "getTrader";
+                open = "open";
+                line = de.aetherion.quests.lang.LangPack.say(player, "trader.desk", "Resources in, coins out, {player}.");
+            }
+            case "gear_trader" -> {
+                getter = "getGearTrader";
+                open = "open";
+                line = de.aetherion.quests.lang.LangPack.say(player, "gear_trader.desk", "Fresh steel, {player}. Take your pick.");
+            }
+            case "fence" -> {
+                getter = "getFence";
+                open = "open";
+                line = de.aetherion.quests.lang.LangPack.say(player, "fence.desk", "Receipts, {player}? Then it gets expensive.");
+            }
+            case "bazaar" -> {
+                getter = "getMarket";
+                open = "openBazaar";
+                line = de.aetherion.quests.lang.LangPack.say(player, "bazaar.desk", "Bazaar's open, {player}. Resources in, resources out.");
+            }
+            case "auction_house" -> {
+                getter = "getMarket";
+                open = "openAuction";
+                line = de.aetherion.quests.lang.LangPack.say(player, "auction_house.desk", "Auction House, {player}. Gear and tools, buyout only.");
+            }
+            default -> {
+                return false;
+            }
+        }
+        if (dialogManager.isSpeakingWith(player, npc)) {
+            return true;
+        }
+        String filled = de.aetherion.quests.talk.TalkText.fill(player, line);
+        de.aetherion.quests.talk.TalkUx talk = de.aetherion.quests.talk.TalkUx.get();
+        if (talk != null && talk.enabledFor(player)) {
+            // Ambient bubble, not a paged line: the next click opens the shop again instead of paging.
+            talk.bark(npc.getId(), npc.getName(), filled, java.util.List.of(player), 50);
+        } else {
+            de.aetherion.core.api.Spoken.line(player, npc.getName(), filled);
+        }
+        de.aetherion.quests.npc.NpcPresence.cue(player, npc.getId());
+        openItemsGui(player, getter, open);
+        return true;
+    }
+
+    private static void openItemsGui(Player player, String getter, String open) {
         try {
             Object items = Class.forName("de.aetherion.items.AetherionItems")
                     .getMethod("getInstance")
@@ -901,9 +963,9 @@ public class NpcListener implements Listener {
             if (items == null) {
                 return;
             }
-            Object liquidator = items.getClass().getMethod("getLiquidator").invoke(items);
-            if (liquidator != null) {
-                liquidator.getClass().getMethod("open", Player.class).invoke(liquidator, player);
+            Object service = items.getClass().getMethod(getter).invoke(items);
+            if (service != null) {
+                service.getClass().getMethod(open, Player.class).invoke(service, player);
             }
         } catch (ReflectiveOperationException | NoClassDefFoundError ignored) {
         }
@@ -1006,18 +1068,35 @@ public class NpcListener implements Listener {
             return;
         }
 
+        if (!hasStampedAnyBlueprint(player) && !playerHasSurveyorBlueprint(player) && !blueprintHuntOpen(player)
+                && !de.aetherion.quests.listener.Strands.trollsReady(player)) {
+            // 2026-12-03 (Robb): trolls and pages only for a kitted miner; before that he says what is missing
+            LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "surveyor.kit_first_1",
+                    "No pages for you yet. Ore trolls only crawl out for a kitted miner."));
+            LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "surveyor.kit_first_2",
+                    "Mining Pickaxe 2, copper armour, a booster in the pick. Then dig, and bring me the page."));
+            return;
+        }
+
         // Hunt unlocks on first talk. Desk stays quiet until the first blueprint is stamped.
         enableBlueprintHunt(player);
 
+        // Robb 2026-12-04 (again): "surveyor öffnet direkt das menü ... dialog, dann menü öffnen. nich beides
+        // gleichzeitig". He speaks first; the desk is one chip under his line.
+        String deskChip = de.aetherion.quests.lang.LangPack.ui(player, "chip.surveyor_desk", "Stamping desk");
         if (hasStampedAnyBlueprint(player)) {
-            openSurveyorDesk(player);
+            LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player,
+                    playerHasSurveyorBlueprint(player) ? "surveyor.back_page" : "surveyor.back",
+                    playerHasSurveyorBlueprint(player) ? "Another page! Lay it on the desk, {player}."
+                            : "No new page today? The desk is yours all the same."));
+            thenOpen(player, npc, deskChip, () -> openSurveyorDesk(player));
             return;
         }
 
         if (playerHasSurveyorBlueprint(player)) {
             markSurveyorDeskReady(player);
             LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "surveyor.got_page", "A blueprint! Oh, that's a good one. Desk's yours — stamp it into a tool."));
-            openSurveyorDesk(player);
+            thenOpen(player, npc, deskChip, () -> openSurveyorDesk(player));
             return;
         }
 
@@ -1027,19 +1106,29 @@ public class NpcListener implements Listener {
                 de.aetherion.quests.lang.LangPack.say(player, "surveyor.bring_page_pad", "Bring the page, I stamp it into a tool. That opens the §6Mining pad§f."));
     }
 
+    /**
+     * A menu after a line, never with it: the menu is one chip under what the NPC just said (the bubble model), and
+     * for a chat reader it opens after a beat long enough to read the line.
+     */
+    private void thenOpen(Player player, QuestNPC npc, String chip, Runnable open) {
+        Runnable guarded = () -> {
+            if (player.isOnline()) {
+                open.run();
+            }
+        };
+        de.aetherion.quests.talk.TalkUx paged = de.aetherion.quests.talk.TalkUx.get();
+        if (paged != null && paged.choices(player, npc.getId(), npc.getName(), java.util.List.of(
+                de.aetherion.quests.talk.TalkUx.Choice.of(chip, net.kyori.adventure.text.format.NamedTextColor.GOLD, guarded)))) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(AetherionQuests.getInstance(), guarded, 60L);
+    }
+
     private void handleEldervaleUpgradeVisit(Player player, QuestNPC npc) {
         LivingNpcProfile.say(player, npc,
                 de.aetherion.quests.lang.LangPack.say(player, "eldervale_upgrade.open", "Forge is hot, {player}. Blueprinted tool + Upgrade Stone. I'll open the desk."));
-        // Dialog first, short beat, then forge GUI.
-        Bukkit.getScheduler().runTaskLater(
-                AetherionQuests.getInstance(),
-                () -> {
-                    if (player.isOnline()) {
-                        openBlueprintForge(player);
-                    }
-                },
-                40L
-        );
+        thenOpen(player, npc, de.aetherion.quests.lang.LangPack.ui(player, "chip.forge_desk", "Forge desk"),
+                () -> openBlueprintForge(player));
     }
 
     private void handleRootCellarVisit(Player player, QuestNPC npc) {
@@ -1089,12 +1178,24 @@ public class NpcListener implements Listener {
                             Class.forName("de.aetherion.items.manager.ItemManager"))
                     .invoke(null, player, itemManager);
         } catch (Throwable ignored) {
-            player.sendMessage("§cForge unavailable — talk to Forgehand with tool + Upgrade Stone.");
+            player.sendMessage("§cForge unavailable. Brann on the Mining Isle raises blueprint tools.");
         }
     }
 
 
     /** @return true if hunt was newly enabled this click. */
+    /** The hunt was opened for this player before (an earlier talk with the Surveyor). */
+    private static boolean blueprintHuntOpen(Player player) {
+        try {
+            Object result = Class.forName("de.aetherion.items.mining.BlueprintHunt")
+                    .getMethod("unlocked", org.bukkit.entity.Player.class)
+                    .invoke(null, player);
+            return result instanceof Boolean && (Boolean) result;
+        } catch (ReflectiveOperationException | NoClassDefFoundError ignored) {
+            return false;
+        }
+    }
+
     private static boolean enableBlueprintHunt(Player player) {
         try {
             Object result = Class.forName("de.aetherion.items.mining.BlueprintHunt")
@@ -1241,13 +1342,13 @@ public class NpcListener implements Listener {
     /** Shift done after orientation: the mining road goes on to the Surveyor's first blueprint, then the pad. */
     /** First shift after orientation: the pay is iron, and the Craftsman turns it into a pick that mines iron. */
     private void briefIronPay(Player player, QuestNPC npc) {
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_pay",
-                "Good shift. In the Recipe Book coal turns your pick into a Mining Pickaxe, the bars make it a Mining Pickaxe 2."));
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.iron_next",
-                "With that you break the iron ore in here. Temper needs six, Cinder six more."));
+        // 2026-12-05 (Robb): armour first, then the loadouts, then the better pick and its booster
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.pay_armour",
+                "Good shift. Keep the bars. First the copper back there: Mining Armour and a Survey Token, both in the Recipe Book."));
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.pay_then",
+                "Then the bars make your Mining Pickaxe 2, and a booster goes into it. Kitted like that, the ore trolls come out for you."));
+        // the thread's own arrow takes over (the horse first if it is still open, then the Mining Pickaxe 2)
         de.aetherion.quests.ui.QuestHint.clearPending(player);
-        de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.temper_shoes", "Temper · horseshoes"));
     }
 
     private void briefSurveyorNext(Player player, QuestNPC npc) {
@@ -1309,6 +1410,19 @@ public class NpcListener implements Listener {
                 de.aetherion.quests.util.QuestStoryGate.nextStop(player, questManager)));
     }
 
+    private static String signatureOfferLine(Player player, String questId) {
+        return switch (questId) {
+            case "signature_heartwood" -> de.aetherion.quests.lang.LangPack.say(player, "strand.signature_timber",
+                    "Foraging twenty, {player}. Bring me one Elderbark Heartwood; only the oaks on the Foraging Isle drop it.");
+            case "signature_prize" -> de.aetherion.quests.lang.LangPack.say(player, "strand.signature_larder",
+                    "Farming twenty, {player}. One Prize Crop for my shelf, and I pay better than the market.");
+            case "signature_trophy" -> de.aetherion.quests.lang.LangPack.say(player, "strand.signature_scaler",
+                    "Fishing twenty, {player}. One Trophy Fish on my scale, and I pay better than Odile.");
+            default -> de.aetherion.quests.lang.LangPack.say(player, "strand.signature_assayer",
+                    "Mining twenty, {player}. Now I want one Crystal Find, cracked by your own hand.");
+        };
+    }
+
     private void briefVexNext(Player player, QuestNPC npc) {
         AetherionQuests plugin = AetherionQuests.getInstance();
         String name = npc.getName();
@@ -1343,7 +1457,7 @@ public class NpcListener implements Listener {
             if (HookChain.cinderNext(player)) {
                 // the hook first (Cinder, a few steps from here), the bosses after
                 de.aetherion.quests.ui.QuestHint.show(player, "ash_scout",
-                        de.aetherion.quests.lang.LangPack.ui(player, "hint_label.cinder", "Cinder · Borderlands"));
+                        de.aetherion.quests.lang.LangPack.ui(player, "hint_label.cinder", "Talk to Cinder · Borderlands"));
                 return;
             }
             npcSay(player, npc,
@@ -1452,7 +1566,7 @@ public class NpcListener implements Listener {
             }
             npcSay(player, npc,
                     de.aetherion.quests.lang.LangPack.say(player, "fields.done_ledger", "§aFields done. §f§dMiss Ledger§f stamps the tutorial shut. Questions go to her."));
-            player.showTitle(net.kyori.adventure.title.Title.title(
+            HudStage.title(player, net.kyori.adventure.title.Title.title(
                     net.kyori.adventure.text.Component.text(
                             de.aetherion.quests.lang.LangPack.ui(player, "fields_to_ledger_title", "ORIENTATION"),
                             net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
@@ -1639,6 +1753,12 @@ public class NpcListener implements Listener {
                     de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_gear",
                             "Not in this gear, though. Get better armour first. The Crypt hits a lot harder.")
             };
+            if (Strands.active(player, questManager) && Strands.pick(player) == Strands.Pick.MINE
+                    && Strands.riteBossKilled(player)) {
+                // skill strand 1 after its first boss (E5): the Mining pad and Old Wick instead of the Crypt
+                next = new String[] {next[0], de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_mine",
+                        "Next for you: the Mining pad by the Shabby Mine. Old Wick waits on the Mining Isle.")};
+            }
             npcSay(player, npc, next[0]);
             AetherionQuests plugin = AetherionQuests.getInstance();
             for (int i = 1; i < next.length; i++) {
@@ -2233,7 +2353,8 @@ public class NpcListener implements Listener {
             deliveredAny = true;
 
 
-            player.sendMessage(
+            // over the hotbar, not in the chat
+            ActionBarLane.show(player,
                     "§aDelivered §f"
                             + amountToDeliver
                             + "x "
@@ -2492,42 +2613,50 @@ public class NpcListener implements Listener {
      * =========================================================
      */
 
+    /**
+     * Where a running quest stands, asked of its NPC. 2026-12-05 (Robb: "wenn man foremans quest angenommen hat,
+     * und mit ihm spricht, sagt er den stand der quest im chat"): it was a block of chat lines. Now it is a small
+     * card (the quest, one row per objective), and without cards one line over the hotbar. Never the chat.
+     */
     private void showQuestProgress(
             Player player,
             Quest quest
     ) {
 
-
-        player.sendMessage(
-                "§6"
-                        + quest.getTitle()
-                        + ":"
-        );
-
+        String title = de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle());
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        StringBuilder bar = new StringBuilder();
 
         for (Objective objective :
                 quest.getObjectives()) {
 
-
             int progress =
-                    questManager.getProgress(
-                            player,
-                            quest.getId(),
-                            objective.getTarget()
+                    Math.min(
+                            objective.getAmount(),
+                            questManager.getProgress(
+                                    player,
+                                    quest.getId(),
+                                    objective.getTarget()
+                            )
                     );
+            boolean done = progress >= objective.getAmount();
+            String name = objective.getDisplayName() != null && !objective.getDisplayName().isBlank()
+                    ? objective.getDisplayName()
+                    : formatObjectiveName(objective.getTarget());
 
+            rows.add((done ? "§a✔ §7" : "§7") + name + " §f" + progress + "§8/§f" + objective.getAmount());
+            if (bar.length() > 0) {
+                bar.append(" §8· ");
+            }
+            bar.append("§7").append(name).append(" §f").append(progress).append("§8/§f").append(objective.getAmount());
 
-            player.sendMessage(
-                    "§7"
-                            + formatObjectiveName(
-                            objective.getTarget()
-                    )
-                            + ": §f"
-                            + progress
-                            + "§7/§f"
-                            + objective.getAmount()
-            );
+        }
 
+        if (rows.size() > 4) {
+            rows = new java.util.ArrayList<>(rows.subList(0, 4));
+        }
+        if (!de.aetherion.quests.api.Cards.note(player, "➤", title, rows, null)) {
+            ActionBarLane.show(player, "§6" + title + " §8· " + bar, 100);
         }
 
     }
@@ -2664,7 +2793,7 @@ public class NpcListener implements Listener {
     private static void pointFarmPad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "farm_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.farm_pad", "Farming Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.farm_pad", "Take the jump pad to the Farming Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.farm_pad", "→ Farming Isle pad · down the road from the barn"),
                 net.kyori.adventure.text.format.NamedTextColor.YELLOW));
@@ -2673,7 +2802,7 @@ public class NpcListener implements Listener {
     private static void pointForagePad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "forage_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.forage_pad", "Foraging Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.forage_pad", "Take the jump pad to the Foraging Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.forage_pad", "→ Foraging Isle pad · jump · Miss Canopy teaches the isle"),
                 net.kyori.adventure.text.format.NamedTextColor.GREEN));
@@ -2682,7 +2811,7 @@ public class NpcListener implements Listener {
     private static void pointFishPad(Player player) {
         de.aetherion.quests.ui.QuestHint.clearPending(player);
         de.aetherion.quests.ui.QuestHint.showSpot(player, "fish_pad",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.fish_pad", "Fishing Isle Pad"));
+                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.quests.lang.LangPack.ui(player, "tip.fish_pad", "→ Fishing Isle pad · out west"),
                 net.kyori.adventure.text.format.NamedTextColor.AQUA));
@@ -2721,34 +2850,43 @@ public class NpcListener implements Listener {
     }
 
     /**
-     * Maren at the Eldervale landing: the mining isle's front desk — who's who, how deep it goes,
-     * the forges, what bites. Classic chat falls back to her intro dialog.
+     * Maren behind the gate of the Mining Isle: the isle's guide. Old Wick greets and runs the first shift; Maren says
+     * where things are and puts arrows on the ground (Robb 2026-12-04: after Wick one stood there without a plan).
+     * Classic chat falls back to her intro dialog.
      */
     private boolean openEldervaleDesk(Player player, QuestNPC npc) {
         if (de.aetherion.quests.talk.NpcDesk.busy(player, npc.getId())) {
             return true;
         }
+        net.kyori.adventure.text.format.NamedTextColor gold = net.kyori.adventure.text.format.NamedTextColor.GOLD;
         return de.aetherion.quests.talk.NpcDesk.of(npc)
-                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.crew.label", "Who's who?"),
+                .action(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.otto.label", "Where first?"),
                         net.kyori.adventure.text.format.NamedTextColor.AQUA,
-                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.crew.echo", "Who runs this rock?"),
-                        de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.crew.lines", new String[] {
-                                "§eOld Wick§f by the landing lamp has the map, the depth card and the crew tour.",
-                                "§eOtto§f hands out contracts. §eNan§f at the Hearth feeds you — in ore."
+                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.otto.echo", "Where do I start?"),
+                        () -> marenLeads(player, npc, "mine_otto", "otto", new String[] {
+                                "§eOtto§f at the Contract Board. He pays for ore, and his orders tell you what to dig.",
+                                "Follow the arrows along the ring street. You mine on the Terraces, one walk down."
                         }))
-                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.depth.label", "How deep?"),
+                .action(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.down.label", "The way down?"),
                         net.kyori.adventure.text.format.NamedTextColor.YELLOW,
-                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.depth.echo", "How deep does it go?"),
-                        de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.depth.lines", new String[] {
-                                "Galleries, Deep Works, then the Undercroft. Deeper rock, more Fortune.",
-                                "First time in a band you get a card and some XP. Mind the heat in the Emberseam."
+                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.down.echo", "How do I get down?"),
+                        () -> marenLeads(player, npc, "haul_road", "down", new String[] {
+                                "The §eHaul Road§f. It winds down the pit, three hundred blocks, past every station.",
+                                "I put arrows down for you. Deeper rock, better ore, more Fortune."
                         }))
-                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.label", "The forges?"),
-                        net.kyori.adventure.text.format.NamedTextColor.GOLD,
-                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.echo", "Tell me about the forges."),
+                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.lift.label", "The lift?"),
+                        net.kyori.adventure.text.format.NamedTextColor.GREEN,
+                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.lift.echo", "What about the lift?"),
+                        de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.lift.lines", new String[] {
+                                "The cage stops where you have rung the §estation bell§f. So you walk each stretch once.",
+                                "After that it is a ride of seconds, up or down. Four bells, and the floor is yours."
+                        }))
+                .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.label", "The forge?"),
+                        gold,
+                        de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.forge.echo", "Tell me about the forge."),
                         de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk.forge.lines", new String[] {
-                                "§6Brann§f runs the Deep Forge on the North Pit floor. Ore in, Forge Marks out — for keeps.",
-                                "The §6Forgehand§f up here stamps blueprints into tools. Bring an Upgrade Stone."
+                                "§6Brann§f runs the forge up here. One anvil for everything.",
+                                "He raises blueprint tools with an Upgrade Stone, and his Forge Marks stay on you for keeps."
                         }))
                 .topic(de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.warn.label", "Anything bite?"),
                         net.kyori.adventure.text.format.NamedTextColor.RED,
@@ -2757,8 +2895,26 @@ public class NpcListener implements Listener {
                                 "Strain the rock and it caves in. You'll hear it first — move.",
                                 "Stonejaws guard the rich seams. And down deep, the packs don't knock."
                         }))
-                .open(player, de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.open_wick",
-                        "New here, {player}? §eOld Wick§f by the lamp runs your first shift. I just answer questions."));
+                .open(player, de.aetherion.quests.lang.LangPack.say(player, "eldervale_welcome.desk.open_guide",
+                        "Lost, {player}? Nobody is, for long. Ask me where, and I show you the way."));
+    }
+
+    /** Maren answers and lays arrows to a place on the isle ({@code MiningAccess.isleSpot}). */
+    private void marenLeads(Player player, QuestNPC npc, String spot, String key, String[] english) {
+        for (String line : de.aetherion.quests.lang.LangPack.sayLines(player, "eldervale_welcome.desk." + key + ".lines", english)) {
+            if (line != null && !line.isBlank()) {
+                de.aetherion.quests.npc.LivingNpcProfile.say(player, npc, line);
+            }
+        }
+        try {
+            de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
+            org.bukkit.Location at = mining == null ? null : mining.isleSpot(spot);
+            if (at != null) {
+                de.aetherion.quests.ui.HintTrail.pin(player, at, "maren_" + key, 120);
+            }
+        } catch (LinkageError | RuntimeException older) {
+            // an older Mining names no spot: her words stand alone
+        }
     }
 
     /** Twig at the harbour pad: Forage Isle in three questions. Classic chat keeps his intro dialog. */
@@ -2938,7 +3094,12 @@ public class NpcListener implements Listener {
         choices.add(new de.aetherion.quests.talk.TalkUx.Choice(
                 de.aetherion.quests.lang.LangPack.say(player, "ledger.desk.where_next.label", "Where next?"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD,
-                () -> de.aetherion.quests.ui.SkillRoads.deskPrompt(player, npc),
+                () -> {
+                    // once the skill strands run, "Where next?" is her status line and the four roads (2026-12-03)
+                    if (!Strands.deskPrompt(player, npc, questManager)) {
+                        de.aetherion.quests.ui.SkillRoads.deskPrompt(player, npc);
+                    }
+                },
                 false,
                 de.aetherion.quests.lang.LangPack.say(player, "ledger.desk.where_next.echo", "Where to now?")
         ));

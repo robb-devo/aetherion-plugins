@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.instance.rite;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.Openings;
 import de.aetherion.bossengine.instance.BossInstance;
@@ -386,7 +388,7 @@ public abstract class RiteKit {
     protected final void titleCard(LivingEntity boss, String name, String en, String de) {
         Title.Times times = Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2600), Duration.ofMillis(900));
         for (Player p : near(boss, 44)) {
-            p.showTitle(Title.title(TextUtil.component(name),
+            HudStage.title(p, Title.title(TextUtil.component(name),
                     TextUtil.component("&7" + (AetherServices.german(p) ? de : en)), times));
         }
     }

@@ -1,0 +1,249 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    " ": 4
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/tab_row.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000'()\u0000\u0000\u0000-./",
+    "0123456789:\u0000\u0000\u0000\u0000\u0000",
+    "\u0000ABCDEFGHIJKLMNO",
+    "PQRSTUVWXYZ\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_gem.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue01f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_rule.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue03f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_damage.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue020"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_defense.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue021"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_health.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue022"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_crit.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue023"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_crit_damage.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue024"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_attack_spread.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue025"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_speed.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue026"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_mining.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue027"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_fortune.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue028"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_spread.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue029"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_harvest.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue02a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_fish_speed.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue02b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_fish_catch.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue02c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_catch.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue02d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_coins.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue02e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_shards.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue02f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_area.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue030"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_weather.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue031"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_pet.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue032"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_players.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue033"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_island.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue034"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_quarry.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue035"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/row_ping.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\ue036"
+   ]
+  }
+ ]
+}

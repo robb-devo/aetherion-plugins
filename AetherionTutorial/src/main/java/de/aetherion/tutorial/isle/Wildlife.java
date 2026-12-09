@@ -21,10 +21,21 @@ import java.util.Map;
  *
  * <p>The spots are the marks whose name begins with {@code wild_}: {@code wild_<species>} or
  * {@code wild_<species>_<number>}; the mark's radius is how far the pets stray.
+ *
+ * <p>Areas (Robb, 2026-12-01: "Burr's whole first forest one area with a fixed count") are the marks whose name
+ * begins with {@code wilds_}: the mark's radius is the area, its {@code count} how many pets live in it and its
+ * {@code kinds} which ones (comma separated, in turn). Each one appears somewhere on open ground in the area and
+ * wanders a good part of it, so a wood feels inhabited, not a few pets standing on two spots.
  */
 final class Wildlife {
 
     private static final String PREFIX = "wild_";
+    private static final String AREA = "wilds_";
+    /** Ground a pet of an area may appear on (never a log, a leaf, a roof or water). */
+    private static final java.util.Set<org.bukkit.Material> GROUND = java.util.EnumSet.of(
+            org.bukkit.Material.GRASS_BLOCK, org.bukkit.Material.DIRT, org.bukkit.Material.COARSE_DIRT,
+            org.bukkit.Material.PODZOL, org.bukkit.Material.MOSS_BLOCK, org.bukkit.Material.ROOTED_DIRT,
+            org.bukkit.Material.DIRT_PATH, org.bukkit.Material.SAND, org.bukkit.Material.GRAVEL);
 
     private final TutorialPlugin plugin;
     private final Isle isle;
@@ -60,6 +71,13 @@ final class Wildlife {
         long back = 20L * Math.max(5, plugin.getConfig().getInt("isle.wild-pet-return-seconds", 20));
         int perSpot = Math.max(1, Math.min(4, plugin.getConfig().getInt("isle.wild-pets-per-spot", 2)));
         for (String key : isle.marks().keys()) {
+            if (key.startsWith(AREA)) {
+                int count = Math.max(1, Math.min(16, isle.marks().number(key, "count", 6)));
+                for (int i = 0; i < count; i++) {
+                    tendArea(pets, key, i, now, back);
+                }
+                continue;
+            }
             if (!key.startsWith(PREFIX)) {
                 continue;
             }
@@ -67,6 +85,78 @@ final class Wildlife {
                 tend(pets, key, i, now, back);
             }
         }
+    }
+
+    /** One pet of an area: still out, or due back somewhere on open ground in it. */
+    private void tendArea(PetAccess pets, String key, int index, long now, long back) {
+        String slot = key + "#" + index;
+        Object handle = out.get(slot);
+        try {
+            if (handle != null && pets.wildAlive(handle)) {
+                return;
+            }
+            if (handle != null) {
+                out.remove(slot);
+                goneAt.put(slot, now);
+                return;
+            }
+            Long gone = goneAt.get(slot);
+            if (gone != null && now - gone < back) {
+                return;
+            }
+            Location centre = isle.marks().at(isle.world(), key);
+            double reach = Math.max(6.0, isle.marks().radius(key, 16.0));
+            if (centre == null || !centre.isChunkLoaded() || !somebodyNear(centre, 56.0 + reach)) {
+                return;
+            }
+            Location at = openGround(centre, reach);
+            if (at == null) {
+                return;
+            }
+            String[] kinds = kinds(key);
+            Object pet = pets.spawnWild(at, kinds[index % kinds.length], "COMMON", null, false, Math.max(5.0, reach * 0.4));
+            if (pet != null) {
+                out.put(slot, pet);
+                goneAt.remove(slot);
+            }
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("Wild pet at '" + slot + "' could not be tended: " + ex);
+            out.remove(slot);
+            goneAt.put(slot, now);
+        }
+    }
+
+    /** A random spot of open natural ground in the area, about the height of its middle; null after a few tries. */
+    private static Location openGround(Location centre, double reach) {
+        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        for (int attempt = 0; attempt < 10; attempt++) {
+            double angle = random.nextDouble(Math.PI * 2.0);
+            double distance = reach * Math.sqrt(random.nextDouble());
+            Location near = centre.clone().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
+            if (!near.isChunkLoaded()) {
+                continue;
+            }
+            org.bukkit.block.Block top = near.getWorld().getHighestBlockAt(near.getBlockX(), near.getBlockZ(),
+                    org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES);
+            if (!GROUND.contains(top.getType()) || Math.abs(top.getY() + 1 - centre.getY()) > 10.0
+                    || !top.getRelative(0, 1, 0).isPassable() || !top.getRelative(0, 2, 0).isPassable()
+                    || top.getRelative(0, 1, 0).isLiquid()) {
+                continue;
+            }
+            return top.getLocation().add(0.5, 1.0, 0.5);
+        }
+        return null;
+    }
+
+    /** The kinds of an area, in turn ({@code "squirrel,deer,fox"}); a rabbit when the mark names none. */
+    private String[] kinds(String key) {
+        String text = isle.marks().text(key, "kinds");
+        if (text == null || text.isBlank()) {
+            return new String[] {"rabbit"};
+        }
+        String[] kinds = java.util.Arrays.stream(text.split(","))
+                .map(String::trim).filter(k -> !k.isEmpty()).toArray(String[]::new);
+        return kinds.length == 0 ? new String[] {"rabbit"} : kinds;
     }
 
     private void tend(PetAccess pets, String key, int index, long now, long back) {

@@ -45,9 +45,9 @@ public class StorageGUI {
                 11,
                 createButton(
                         Material.CHEST,
-                        ChatColor.GOLD + "Storage",
+                        ChatColor.GOLD + t(player, "Storage", "Lager"),
                         ChatColor.GRAY
-                                + "Open your Aetherion Storage."
+                                + t(player, "Open your Aetherion Storage.", "Öffne dein Aetherion-Lager.")
                 )
         );
 
@@ -56,9 +56,9 @@ public class StorageGUI {
                 15,
                 createButton(
                         Material.ARMOR_STAND,
-                        ChatColor.AQUA + "Loadouts",
+                        ChatColor.AQUA + t(player, "Loadouts", "Ausrüstungen"),
                         ChatColor.GRAY
-                                + "Manage your gear loadouts."
+                                + t(player, "Manage your gear loadouts.", "Verwalte deine Ausrüstungen.")
                 )
         );
 
@@ -67,9 +67,9 @@ public class StorageGUI {
                 22,
                 createButton(
                         Material.BARRIER,
-                        ChatColor.RED + "Close",
+                        ChatColor.RED + t(player, "Close", "Schließen"),
                         ChatColor.GRAY
-                                + "Close this menu."
+                                + t(player, "Close this menu.", "Dieses Menü schließen.")
                 )
         );
 
@@ -198,9 +198,9 @@ public class StorageGUI {
                     createButton(
                             Material.ARROW,
                             ChatColor.YELLOW
-                                    + "Previous Page",
+                                    + t(player, "Previous Page", "Vorige Seite"),
                             ChatColor.GRAY
-                                    + "Go to page "
+                                    + t(player, "Go to page ", "Zu Seite ")
                                     + (page - 1)
                                     + "."
                     )
@@ -213,9 +213,9 @@ public class StorageGUI {
                     createButton(
                             Material.ARROW,
                             ChatColor.DARK_GRAY
-                                    + "Previous Page",
+                                    + t(player, "Previous Page", "Vorige Seite"),
                             ChatColor.GRAY
-                                    + "You are on page 1."
+                                    + t(player, "You are on page 1.", "Du bist auf Seite 1.")
                     )
             );
         }
@@ -232,12 +232,12 @@ public class StorageGUI {
                 createButton(
                         Material.PAPER,
                         ChatColor.GOLD
-                                + "Storage Page "
+                                + t(player, "Storage Page ", "Lagerseite ")
                                 + page
                                 + " / "
                                 + StorageInventory.MAX_PAGES,
                         ChatColor.GRAY
-                                + "Unlocked pages: "
+                                + t(player, "Unlocked pages: ", "Freie Seiten: ")
                                 + unlockedPages
                                 + " / "
                                 + StorageInventory.MAX_PAGES
@@ -260,9 +260,9 @@ public class StorageGUI {
                     createButton(
                             Material.ARROW,
                             ChatColor.YELLOW
-                                    + "Next Page",
+                                    + t(player, "Next Page", "Nächste Seite"),
                             ChatColor.GRAY
-                                    + "Go to page "
+                                    + t(player, "Go to page ", "Zu Seite ")
                                     + (page + 1)
                                     + "."
                     )
@@ -287,15 +287,15 @@ public class StorageGUI {
                     createButton(
                             Material.CHEST,
                             ChatColor.GREEN
-                                    + "Buy More Slots",
+                                    + t(player, "Buy More Slots", "Mehr Platz kaufen"),
                             ChatColor.GRAY
-                                    + "Unlock Storage Page "
+                                    + t(player, "Unlock Storage Page ", "Lagerseite freischalten: ")
                                     + nextPage
                                     + ".",
                             ChatColor.YELLOW
-                                    + "Cost: "
+                                    + t(player, "Cost: ", "Kosten: ")
                                     + cost
-                                    + " Chests"
+                                    + t(player, " Chests", " Truhen")
                     )
             );
 
@@ -464,5 +464,10 @@ public class StorageGUI {
 
 
         return item;
+    }
+
+    /** C4: German accounts read the storage in German. */
+    private static String t(Player player, String en, String german) {
+        return de.aetherion.core.api.AetherServices.german(player) ? german : en;
     }
 }

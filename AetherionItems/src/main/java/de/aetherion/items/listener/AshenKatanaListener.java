@@ -1,5 +1,7 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.AbilityCooldownHud;
 import de.aetherion.items.combat.ScriptedHits;
@@ -140,7 +142,7 @@ public final class AshenKatanaListener implements Listener {
         flat.normalize();
         Vector dash = flat.clone();
 
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 TEXT.deserialize("§dASHEN DRAW"),
                 TEXT.deserialize("§7The grove answers."),
                 Title.Times.times(Duration.ofMillis(80), Duration.ofMillis(700), Duration.ofMillis(220))

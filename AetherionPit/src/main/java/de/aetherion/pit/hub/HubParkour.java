@@ -1,5 +1,7 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.HudTop;
 import de.aetherion.core.api.Vfx;
@@ -353,7 +355,7 @@ public final class HubParkour implements Listener {
                 Vfx.ring(to.clone().add(0, 0.1, 0), HubFx.GOLD, 1.3, 14);
                 HubFx.stars(to.clone().add(0, 0.8, 0), 3, HubFx.GOLD, 0.4);
                 boolean de = HubHolograms.german(player);
-                player.showTitle(Title.title(Component.empty(),
+                HudStage.title(player, Title.title(Component.empty(),
                         Component.text((de ? "Rastpunkt " : "Checkpoint ") + (i + 1) + "/" + checkpoints.size(), TEAL),
                         Title.Times.times(Duration.ofMillis(80), Duration.ofMillis(700), Duration.ofMillis(300))));
                 return;
@@ -536,7 +538,7 @@ public final class HubParkour implements Listener {
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, restart ? 1.4f : 1.0f);
         Vfx.ring(center(start, 0f).add(0, 0.1, 0), HubFx.GOLD, 1.4, 14);
         if (!restart) {
-            player.showTitle(Title.title(Component.text(de ? "Himmelspfad" : "Sky Path", TEAL, TextDecoration.BOLD),
+            HudStage.title(player, Title.title(Component.text(de ? "Himmelspfad" : "Sky Path", TEAL, TextDecoration.BOLD),
                     Component.text(de ? "Los! Zur Windglocke am Ende." : "Go! To the wind bell on the last islet.",
                             SOFT), Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1700), Duration.ofMillis(400))));
         }
@@ -558,7 +560,7 @@ public final class HubParkour implements Listener {
         }
         data.set("runs." + player.getUniqueId(), data.getInt("runs." + player.getUniqueId(), 0) + 1);
         ringBell();
-        player.showTitle(Title.title(Component.text(time, TEAL, TextDecoration.BOLD),
+        HudStage.title(player, Title.title(Component.text(time, TEAL, TextDecoration.BOLD),
                 Component.text(first ? (de ? "Geschafft! Deine erste Zeit." : "Done! Your first time.")
                         : record ? (de ? "Neue Bestzeit!" : "New personal best!")
                         : (de ? "Geschafft! Bestzeit: " : "Done! Best: ") + format(old), SOFT),
@@ -1076,6 +1078,20 @@ public final class HubParkour implements Listener {
             return "--";
         }
         return String.format(Locale.ROOT, "%d.%02d s", ms / 1000, (ms % 1000) / 10);
+    }
+
+    /** A player wipe: this player's best time and run count go (the board is redrawn on the next finish). */
+    public void forget(UUID id) {
+        if (id == null) {
+            return;
+        }
+        runs.remove(id);
+        launched.remove(id);
+        if (data.contains("best." + id) || data.contains("runs." + id)) {
+            data.set("best." + id, null);
+            data.set("runs." + id, null);
+            save();
+        }
     }
 
     private void save() {

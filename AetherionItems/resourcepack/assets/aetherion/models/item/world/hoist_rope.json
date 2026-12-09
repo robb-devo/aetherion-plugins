@@ -1,0 +1,223 @@
+{
+ "textures": {
+  "r": "aetherion:item/world/rope",
+  "particle": "aetherion:item/world/rope"
+ },
+ "elements": [
+  {
+   "from": [
+    7.3,
+    7.3,
+    -16.0
+   ],
+   "to": [
+    8.7,
+    8.7,
+    32.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#r",
+     "uv": [
+      7.3,
+      7.3,
+      8.7,
+      8.7
+     ]
+    },
+    "south": {
+     "texture": "#r",
+     "uv": [
+      7.3,
+      7.3,
+      8.7,
+      8.7
+     ]
+    },
+    "east": {
+     "texture": "#r",
+     "uv": [
+      0.0,
+      7.3,
+      16.0,
+      8.7
+     ]
+    },
+    "west": {
+     "texture": "#r",
+     "uv": [
+      0.0,
+      7.3,
+      16.0,
+      8.7
+     ]
+    },
+    "up": {
+     "texture": "#r",
+     "uv": [
+      7.3,
+      0.0,
+      8.7,
+      16.0
+     ]
+    },
+    "down": {
+     "texture": "#r",
+     "uv": [
+      7.3,
+      0.0,
+      8.7,
+      16.0
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "x",
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.2418,
+    0.2418,
+    0.2418
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.1133,
+    0.1133,
+    0.1133
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.1133,
+    0.1133,
+    0.1133
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "scale": [
+    0.102,
+    0.102,
+    0.102
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "scale": [
+    0.102,
+    0.102,
+    0.102
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.0933,
+    0.0933,
+    0.0933
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    13.0,
+    7.0
+   ],
+   "scale": [
+    0.2917,
+    0.2917,
+    0.2917
+   ]
+  }
+ }
+}

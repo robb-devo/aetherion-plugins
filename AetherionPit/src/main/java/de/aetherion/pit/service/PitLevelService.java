@@ -1,5 +1,7 @@
 package de.aetherion.pit.service;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.pit.AetherionPit;
 import de.aetherion.pit.data.PitDataStore;
 
@@ -31,7 +33,7 @@ public final class PitLevelService {
         int gold = plugin.getConfig().getInt("economy.kill-gold", 8);
         addXp(killer, xp);
         addGold(killer, gold);
-        killer.sendMessage("§c+§f" + xp + " XP §8· §6+" + gold + "g");
+        killer.sendMessage("§c+§f" + xp + " EXP §8· §6+" + gold + "g");
         plugin.xpHud().sync(killer);
     }
 
@@ -77,7 +79,7 @@ public final class PitLevelService {
             m.level++;
             needed = xpForNext(m.level);
             player.sendMessage("§6★ Pit Level §f" + m.level + "§6!");
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     Component.text("Pit Level " + m.level, NamedTextColor.GOLD, TextDecoration.BOLD),
                     Component.empty(),
                     Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1200), Duration.ofMillis(500))));

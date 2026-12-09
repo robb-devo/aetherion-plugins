@@ -1,5 +1,7 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.items.AetherionItems;
 
 import net.kyori.adventure.text.Component;
@@ -47,7 +49,7 @@ public final class JoinWelcomeListener implements Listener {
         if (player == null || !player.isOnline()) {
             return;
         }
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 brand(),
                 Component.text(player.hasPlayedBefore() ? "welcome back" : "welcome", NamedTextColor.YELLOW),
                 Title.Times.times(Duration.ofMillis(350), Duration.ofMillis(2200), Duration.ofMillis(650))

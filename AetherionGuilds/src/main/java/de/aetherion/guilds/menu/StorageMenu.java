@@ -128,9 +128,16 @@ public final class StorageMenu implements MenuKit.Menu, MenuKit.PackClick {
         }
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, "§eProduction"));
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
+        MenuCall.Want want = MenuKit.want(player, structure.host());
+        PlacedStructure grow = want.kind() == MenuCall.Kind.UPGRADE
+                ? MenuKit.growTarget(structure.host(), want.type()) : null;
+        if (upgrade != null && grow != null && grow.id().equals(structure.id())) {
+            MenuKit.call(inventory, UPGRADE, want.why()); // the hut the Loft / Warehouse goal means
+        }
         java.util.Map<Integer, ChromePage.Mark> marks = ChromePage.marks(inventory);
         ChromePage.block(marks, 0, 44, ChromePage.Mark.POCKET);
         ChromePage.open(player, inventory, ChromePage.Theme.STORAGE, null, marks);
+        MenuKit.pulse(player, inventory);
     }
 
     @Override

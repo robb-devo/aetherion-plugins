@@ -641,7 +641,7 @@ public class DialogManager implements Listener {
 
         void start() {
             activeDialogNpc.put(playerId, npc.getId());
-            schedule(DialogPace.untilFree(player));
+            schedule(DialogPace.untilFree(player, npc.getId()));
         }
 
         private void schedule(long delay) {
@@ -695,26 +695,25 @@ public class DialogManager implements Listener {
                     return;
                 }
             }
-            long busy = DialogPace.untilFree(player);
+            long busy = DialogPace.untilFree(player, npc == null ? null : npc.getId());
             if (busy > 0L) {
-                // Someone (often the same NPC's greeting) is mid-line: let it land first.
+                // The same NPC's greeting is mid-line: let it land first (another NPC's lines never hold it up).
                 schedule(busy);
                 return;
             }
             String line = de.aetherion.quests.talk.TalkText.fill(player, lines[index++]);
             if ("__BLANK__".equals(line)) {
-                player.sendMessage("");
                 DialogPace.mark(player, null);
                 schedule(DialogPace.quietBeat());
                 return;
             }
-            player.sendMessage(formatNpcLine(npc, line));
             playLivingChatCue(player, npc);
+            // the bubble, else the caption plate; never the chat (2026-12-05)
             de.aetherion.quests.talk.TalkUx talk = de.aetherion.quests.talk.TalkUx.get();
-            if (talk != null && npc != null) {
-                talk.line(player, npc.getId(), npc.getName(), line);
+            if (talk == null || npc == null || !talk.line(player, npc.getId(), npc.getName(), line)) {
+                de.aetherion.core.api.Spoken.line(player, npc == null ? null : npc.getName(), line);
             }
-            DialogPace.mark(player, line);
+            DialogPace.mark(player, npc == null ? null : npc.getId(), line);
             // Last line: the offer / topics land as it finishes typing; otherwise the full beat.
             schedule(index >= lines.length ? DialogPace.untilReplies(player) : DialogPace.beat(line));
         }
@@ -1370,9 +1369,7 @@ public class DialogManager implements Listener {
             gateFail = QuestStoryGate.riteKeeperFailReason(player, questManager);
         }
         if (gateFail != null) {
-            player.sendMessage("");
-            player.sendMessage(gateFail);
-            player.sendMessage("");
+            de.aetherion.core.api.Spoken.line(player, null, gateFail);
             if ("lesson_manager".equalsIgnoreCase(quest.getId())
                     && !QuestStoryGate.ledgerUnlocked(player, questManager)) {
                 String speaking = activeDialogNpc.get(player.getUniqueId());
@@ -1463,18 +1460,14 @@ public class DialogManager implements Listener {
             });
         }
 
-        player.sendMessage("");
-
-        player.sendMessage(
-                de.aetherion.quests.lang.LangPack.ui(player, "quest_accepted_banner", "§a§lQUEST ACCEPTED")
-        );
-
-        player.sendMessage(
-                "§7"
-                        + de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle())
-        );
-
-        player.sendMessage("");
+        // a small card, not a chat block (2026-12-05: the chat is for players)
+        String acceptedTitle = de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle());
+        String acceptedHead = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(
+                net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(
+                        de.aetherion.quests.lang.LangPack.ui(player, "quest_accepted_banner", "§a§lQUEST ACCEPTED")));
+        if (!de.aetherion.quests.api.Cards.note(player, "✦", acceptedHead, java.util.List.of("§7" + acceptedTitle), null)) {
+            ActionBarLane.show(player, "§a" + acceptedHead + " §8· §7" + acceptedTitle, 80);
+        }
 
     }
 
@@ -1492,14 +1485,7 @@ public class DialogManager implements Listener {
     ) {
 
 
-        player.sendMessage("");
-
-        player.sendMessage(
-                de.aetherion.quests.lang.LangPack.ui(player, "decline_chat", "§7Maybe another time.")
-        );
-
-        player.sendMessage("");
-
+        // no chat line: the NPC's own reaction below says it
         reactToOffer(player, quest, false);
 
     }
@@ -1953,9 +1939,9 @@ public class DialogManager implements Listener {
             return new String[] {
                     "Miss Ledger, Capital records. Let me show you how you grow here.",
                     "Everything you do trains a skill: chopping trains Foraging, digging Mining, fighting Combat.",
-                    "All your skills together raise your §eAetherion Level§f. And skills open §dtalents§f.",
+                    "All your skills together raise your §eLevel§f. And skills open §dtalents§f.",
                     "Open Journal › Character › §dSkills§f and put one talent into a free slot.",
-                    "Talents grow with their skill. More slots open at Aetherion Level 5, 10, 20 and beyond.",
+                    "Talents grow with their skill. More slots open at Level 5, 10, 20 and beyond.",
                     "Then look at your §eCodex§f, top-left. It counts trees, ores and kills, and pays coins.",
                     "Do both, {player}, and you get my stamp."
             };
@@ -2069,7 +2055,7 @@ public class DialogManager implements Listener {
             return new String[] {
                     "Hello. I don't mine myself. I keep the records of everything that comes out of this ridge.",
                     "If your Mining skill is level eight or higher, I have work for you.",
-                    "Bring me five Compressed Coal, the real thing, and I'll pay you well and close this month's books."
+                    "Bring me three Compressed Coal, the real thing, and I'll pay you well and close this month's books."
             };
         }
 
@@ -2100,7 +2086,7 @@ public class DialogManager implements Listener {
         if (dialogId.equalsIgnoreCase("sphere_proctor_intro")) {
             return new String[] {
                     "Hello! Pigs are for beginners. I test the next step: cows.",
-                    "You need Aetherion level five, and then you catch me one cow in a sphere. Alive, please.",
+                    "You need level five, and then you catch me one cow in a sphere. Alive, please.",
                     "Do that, and you're officially a proper catcher. I'll even write it down."
             };
         }
@@ -2108,7 +2094,7 @@ public class DialogManager implements Listener {
         if (dialogId.equalsIgnoreCase("quarry_broker_intro")) {
             return new String[] {
                     "Hello. I decide who gets into the Builders' Guild, and I'm very picky.",
-                    "You'll need Aetherion level twenty before I even look at you.",
+                    "You'll need level twenty before I even look at you.",
                     "Then bring me one Compacted Cobblestone. Not compressed, compacted. That brick proves you're serious about building."
             };
         }
@@ -2192,7 +2178,7 @@ public class DialogManager implements Listener {
                 });
             }
             return de.aetherion.quests.lang.LangPack.dialogs(player, "isle_clerk_intro.default", new String[] {
-                    "Personal island unlocks at Aetherion Level §e20§f.",
+                    "Personal island unlocks at Level §e20§f.",
                     "Journal › Company › Island. Claim it there. I don't do paperwork.",
                     "A clerk who doesn't do paperwork. Yes. I know."
             });
@@ -2221,7 +2207,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("bar_whisper_intro")) {
             return new String[] {
-                    "Psst. {player}. Bottom of your screen — that bar. Your §bAetherion Level§f.",
+                    "Psst. {player}. Bottom of your screen — that bar. Your §bLevel§f.",
                     "Stats, unlocks, new places… most of this world opens through it.",
                     "Keep playing. The bar notices."
             };
@@ -2289,6 +2275,23 @@ public class DialogManager implements Listener {
                     "Crystal desk. Buy, sell, or melt mats into Aether Crystals.",
                     "Crystals come from the official shop — or as level rewards."
             };
+        }
+
+        // Items service desks: the click opens the shop (NpcListener); these only show if a dialog is asked for.
+        if (dialogId.equalsIgnoreCase("trader_intro")) {
+            return new String[] {"Resources in, coins out. Gear goes next door."};
+        }
+        if (dialogId.equalsIgnoreCase("gear_trader_intro")) {
+            return new String[] {"Starter gear at an honest price. I buy old gear back."};
+        }
+        if (dialogId.equalsIgnoreCase("fence_intro")) {
+            return new String[] {"Boss uniques. Receipts first. Then we talk markup."};
+        }
+        if (dialogId.equalsIgnoreCase("bazaar_intro")) {
+            return new String[] {"Bazaar. List your resources, buy someone else's."};
+        }
+        if (dialogId.equalsIgnoreCase("auction_house_intro")) {
+            return new String[] {"Auction House. Gear and tools, buyout only."};
         }
 
         if (dialogId.equalsIgnoreCase("amethyst_mines_guide_intro")) {
@@ -2389,7 +2392,7 @@ public class DialogManager implements Listener {
             }
             final String spawnBoss = bossId;
             LivingNpcProfile.say(player, "arena_proctor", "Proctor", "Let's look at the ring. I'll check the vial on the way.");
-            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_VILLAGER_YES, 0.7f, 1.1f);
+            player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.1f);
             // Walk pace + stay at pad through spill + 10s summon before walking home.
             boolean ok = living.scriptWalk(
                     "arena_proctor",

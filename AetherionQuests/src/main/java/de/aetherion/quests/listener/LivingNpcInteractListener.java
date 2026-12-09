@@ -110,6 +110,12 @@ public final class LivingNpcInteractListener {
                         return;
                     }
                     FancyNpcFacade.cancel(event);
+                    try {
+                        // the guest NPC's own click route (Core FancyBody) must not start the talk again
+                        de.aetherion.core.npc.FancyBody.consumeClick(player.getUniqueId());
+                    } catch (LinkageError olderCore) {
+                        // Core without it: as before
+                    }
                     Bukkit.getScheduler().runTask(plugin, () -> {
                         TalkUx now = TalkUx.get();
                         if (now != null && player.isOnline() && !now.advance(player, target.npcId()) && now.hasChips(player)) {

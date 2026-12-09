@@ -23,7 +23,7 @@ commands:
     permission: aetherion.mines.use
   deepmines:
     description: Admin tools for the Amethyst Area dig world (player entry is /amethyst)
-    usage: /deepmines [leave|time|npc|reset|zones|softlight|eldervale]
+    usage: /deepmines [leave|time|npc|reset|zones|softlight]
     permission: aetherion.mines.admin
     permission-message: "Use /amethyst or the Crystal Guide."
   jawcamp:
@@ -39,6 +39,28 @@ commands:
     description: "Mining Eldervale journal, compass and crew tour (admins: reload, dev)"
     usage: "/mineisle [tour|go <place>|stop|map]"
     aliases: [minejournal]
+    permission: aetherion.mines.use
+
+  goto:
+    description: "Straight to someone on Mining Eldervale you have met (/gotootto, /gotobrann ...)"
+    usage: "/goto <name>"
+    aliases: [gotootto, gotobrann, gotoilse, gotonan, gotowick, gotohollis]
+    permission: aetherion.mines.use
+
+  otto:
+    description: "Otto's Contract Office from anywhere (once you have met him)"
+    usage: "/otto"
+    permission: aetherion.mines.use
+
+  satchel:
+    description: "Your Specimen Satchel: Crystal Finds kept off the inventory"
+    usage: "/satchel"
+    aliases: [specimens]
+    permission: aetherion.mines.use
+
+  lullveins:
+    description: "Lullveins, the mining endgame (leave: /lullveins leave)"
+    usage: "/lullveins [leave]"
     permission: aetherion.mines.use
 
 permissions:

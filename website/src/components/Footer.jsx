@@ -1,5 +1,5 @@
 import { interpolate, SITE_VARS } from '../copy.js'
-import { SITE, modpackUrl } from '../content.js'
+import { PLAYGROUND_ENABLED, SITE, modpackUrl } from '../content.js'
 import { useLang } from '../i18n.jsx'
 import { Link } from '../router.jsx'
 import { BrandImg } from './Brand.jsx'
@@ -9,10 +9,10 @@ export default function Footer() {
   const links = [
     { to: '/wiki', label: copy.footer.wiki },
     { to: '/wiki/faq', label: copy.footer.faq },
-    { to: '/playground', label: copy.footer.playground },
-    { to: '/servers', label: copy.footer.servers },
+    { to: '/playground', label: copy.footer.playground, playground: true },
+    { to: '/servers', label: copy.footer.servers, playground: true },
     { to: '/support', label: copy.footer.shop },
-  ]
+  ].filter((link) => PLAYGROUND_ENABLED || !link.playground)
 
   return (
     <footer className="site-footer-pad relative bg-obsidian px-4 py-12 sm:px-6">

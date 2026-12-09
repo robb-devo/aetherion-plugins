@@ -165,7 +165,7 @@ public final class ProgressAccessImpl implements ProgressAccess {
     @Override
     public String islandHint() {
         if (plugin == null || plugin.progress() == null) {
-            return "§7Reach Aetherion Level §f20 §7to claim your island.";
+            return "§7Reach Level §f20 §7to claim your island.";
         }
         return plugin.progress().islandHint();
     }
@@ -178,7 +178,7 @@ public final class ProgressAccessImpl implements ProgressAccess {
     @Override
     public String guildHint() {
         if (plugin == null || plugin.progress() == null) {
-            return "§7Reach Aetherion Level §f75 §7to unlock.";
+            return "§7Reach Level §f75 §7to unlock.";
         }
         return plugin.progress().guildHint();
     }

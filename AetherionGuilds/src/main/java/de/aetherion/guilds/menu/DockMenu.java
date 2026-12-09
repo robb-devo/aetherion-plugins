@@ -98,7 +98,12 @@ public final class DockMenu implements MenuKit.Menu {
                 "§7decoration. Cosmetic only.", "", "§e▶ Open"));
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, "§eHub"));
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
+        MenuCall.Want want = MenuKit.want(player, host);
+        if (want.kind() == MenuCall.Kind.SHIP && contracts.get(0) != null && !dock.flying(host)) {
+            MenuKit.call(inventory, CONTRACTS[0], want.why()); // the phase contract: a click loads it from storage
+        }
         ChromePage.open(player, inventory, ChromePage.Theme.ISLAND);
+        MenuKit.pulse(player, inventory);
         player.playSound(player.getLocation(), Sound.BLOCK_WOODEN_TRAPDOOR_OPEN, 0.7f, 0.9f);
     }
 
@@ -380,8 +385,7 @@ public final class DockMenu implements MenuKit.Menu {
                 }
                 if (dock.spendMarks(player, host, kind.price())) {
                     ItemStack item = decor.item(kind, 1);
-                    player.getInventory().addItem(item).values()
-                            .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+                    de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
                     player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.1f);
                     player.sendMessage("§a+1 " + kind.name() + " §8(" + kind.price() + " Dock Marks) §7· right-click a block"
                             + " on your island to set it down");

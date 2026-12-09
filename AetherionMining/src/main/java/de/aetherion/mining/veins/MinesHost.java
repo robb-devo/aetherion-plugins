@@ -168,7 +168,7 @@ public final class MinesHost implements Listener {
         }
         Component hint = LegacyComponentSerializer.legacySection().deserialize(veins.isRestoring()
                 ? "§dThe Amethyst Mine §7is being restored §8· §e/capital §8· §7back to Lullvane"
-                : "§d/amethyst §8· §7into the mine   §8|   §e/capital §8· §7back to Lullvane");
+                : "§e/capital §8· §7back to Lullvane");
         for (Player player : spot.getWorld().getPlayers()) {
             ActionBarLane.show(player, hint);
         }

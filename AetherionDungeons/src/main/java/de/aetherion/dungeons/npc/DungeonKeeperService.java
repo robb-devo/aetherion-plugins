@@ -1,6 +1,7 @@
 package de.aetherion.dungeons.npc;
 
 import de.aetherion.core.AetherKeys;
+import de.aetherion.core.npc.CastSkins;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.dungeons.AetherionDungeons;
 
@@ -12,8 +13,6 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Interaction;
-import org.bukkit.entity.Villager;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -30,6 +29,8 @@ public final class DungeonKeeperService {
     public static final String NPC_ID = "dungeon_keeper";
     public static final String DISPLAY_NAME = "Dungeon Keeper";
     public static final String FANCY_NAME = "ae_dungeon_keeper";
+    /** Painted cast skin {@code skins/cast/dungeon_keeper.png} (no villager body, no fallback). */
+    public static final String CAST_ID = "dungeon_keeper";
 
     private final JavaPlugin plugin;
     private final File file;
@@ -122,7 +123,7 @@ public final class DungeonKeeperService {
             } else if (world == null) {
                 plugin.getLogger().warning("Dungeon Keeper world not loaded: " + worldName);
             } else {
-                // Fancy still not ready — soft-ensure anyway (villager fallback ok).
+                // Fancy still not ready — soft-ensure anyway (FancyBody-style: nothing is placed without FancyNpcs).
                 saved = locationFrom(config, world);
                 ensureAt(saved);
             }
@@ -146,7 +147,7 @@ public final class DungeonKeeperService {
 
     private static boolean fancyReady() {
         if (!FancyNpcFacade.isAvailable()) {
-            return true; // skip wait — fall through to villager
+            return true; // skip wait — without FancyNpcs the keeper is simply not placed
         }
         try {
             return FancyNpcFacade.isManagerLoaded(FancyNpcFacade.manager());
@@ -170,7 +171,7 @@ public final class DungeonKeeperService {
                     + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ());
             return;
         }
-        spawnVillagerFallback(location);
+        warnNotPlaced();
     }
 
     public void save(Location location) {
@@ -203,39 +204,29 @@ public final class DungeonKeeperService {
                     + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ());
             return;
         }
-
-        spawnVillagerFallback(location);
+        warnNotPlaced();
     }
 
-    private void spawnVillagerFallback(Location location) {
-        Villager villager = location.getWorld().spawn(location, Villager.class);
-        villager.setCustomName("§5" + DISPLAY_NAME);
-        villager.setCustomNameVisible(true);
-        villager.setAI(false);
-        villager.setInvulnerable(true);
-        villager.setCollidable(true);
-        villager.setSilent(true);
-        villager.setGravity(false);
-        villager.setRemoveWhenFarAway(false);
-        villager.setPersistent(true);
-        villager.setAdult();
-        villager.setAgeLock(true);
-        villager.setProfession(Villager.Profession.NITWIT);
-        villager.setVillagerLevel(1);
-        villager.setVillagerExperience(0);
-        villager.setRecipes(List.of());
-        villager.addScoreboardTag(NPC_ID);
-        villager.getEquipment().setItemInMainHand(new ItemStack(Material.LANTERN));
-        tag(villager);
+    /** No villager stand-in any more (Robb: no villagers on the network): without FancyNpcs he is not placed. */
+    private void warnNotPlaced() {
+        plugin.getLogger().warning("FancyNpcs missing or failed: Dungeon Keeper is not placed (no villager stand-ins).");
+    }
 
-        Interaction hitbox = location.getWorld().spawn(location, Interaction.class);
-        hitbox.setInteractionWidth(1.2f);
-        hitbox.setInteractionHeight(2.2f);
-        hitbox.setResponsive(true);
-        hitbox.setPersistent(true);
-        hitbox.addScoreboardTag(NPC_ID);
-        tag(hitbox);
-        plugin.getLogger().info("Dungeon Keeper spawned as villager (FancyNpcs unavailable).");
+    /** The painted skin was signed after the body went up: put it on and show him again. */
+    private void refreshSkin() {
+        try {
+            if (!FancyNpcFacade.isAvailable()) {
+                return;
+            }
+            Object npc = FancyNpcFacade.getNpc(FancyNpcFacade.manager(), FANCY_NAME);
+            if (npc == null) {
+                return;
+            }
+            CastSkins.apply(plugin, FancyNpcFacade.data(npc), CAST_ID, false, null);
+            FancyNpcFacade.removeFromPlayersQuiet(npc);
+            FancyNpcFacade.spawnForAll(npc);
+        } catch (Throwable ignored) {
+        }
     }
 
     private boolean spawnFancy(Location location) {
@@ -250,11 +241,15 @@ public final class DungeonKeeperService {
                     Object data = FancyNpcFacade.data(existing);
                     if (data != null) {
                         FancyNpcFacade.setLocation(data, location.clone());
+                        // Saved by an older build without a skin: put the painted one on.
+                        FancyNpcFacade.invokeQuiet(data, "setType", EntityType.class, EntityType.PLAYER);
+                        CastSkins.apply(plugin, data, CAST_ID, false, this::refreshSkin);
                     }
                     FancyNpcFacade.setSaveToFile(existing, true);
                     FancyNpcFacade.moveForAll(existing);
                 } catch (Throwable ignored) {
                 }
+                FancyNpcFacade.removeFromPlayersQuiet(existing);
                 FancyNpcFacade.spawnForAll(existing);
                 FancyNpcFacade.saveNpcs(manager, true);
                 return true;
@@ -269,6 +264,7 @@ public final class DungeonKeeperService {
             FancyNpcFacade.invoke(data, "setGlowing", boolean.class, false);
             FancyNpcFacade.invoke(data, "setTurnToPlayer", boolean.class, true);
             FancyNpcFacade.invokeQuiet(data, "setSpawnEntity", boolean.class, true);
+            CastSkins.apply(plugin, data, CAST_ID, false, this::refreshSkin);
 
             Object npc = FancyNpcFacade.adapt(data);
             FancyNpcFacade.setSaveToFile(npc, true);
@@ -336,7 +332,7 @@ public final class DungeonKeeperService {
         removeLoaded();
     }
 
-    /** Boot path: strip leftover villagers/hitboxes only — leave FancyNPC alone. */
+    /** Boot path: strip villagers/hitboxes of older builds only — leave FancyNPC alone. */
     private void removeEntityKeepersOnly() {
         Location previous = saved != null ? saved : readSaved();
         removeAround(previous);
@@ -390,9 +386,5 @@ public final class DungeonKeeperService {
                 }
             }
         }
-    }
-
-    private void tag(Entity entity) {
-        entity.getPersistentDataContainer().set(key(plugin), PersistentDataType.STRING, NPC_ID);
     }
 }

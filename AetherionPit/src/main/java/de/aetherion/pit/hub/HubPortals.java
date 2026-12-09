@@ -1,5 +1,7 @@
 package de.aetherion.pit.hub;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.pit.AetherionPit;
@@ -403,7 +405,7 @@ public final class HubPortals implements Listener {
         }
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 0.7f);
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text("LULLVANE", PURPLE, TextDecoration.BOLD),
                 Component.text(de ? "Das Mondtor öffnet sich ..." : "The moon gate opens ...", PINK),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1600), Duration.ofMillis(400))));
@@ -463,7 +465,7 @@ public final class HubPortals implements Listener {
                     "Die Schwerkraft lässt grüßen.", "Flugstunden gibt's erst nächste Woche.",
                     "Der Himmel will dich noch nicht."};
             int i = ThreadLocalRandom.current().nextInt(en.length);
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     Component.text(de ? "Hoppla!" : "Whoops!", NamedTextColor.AQUA, TextDecoration.BOLD),
                     Component.text((de ? dee[i] : en[i]) + (n > 1 ? "  (#" + n + ")" : ""), SOFT),
                     Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(500))));

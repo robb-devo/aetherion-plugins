@@ -48,6 +48,8 @@ public final class AetherionCore extends JavaPlugin {
     private BetaWipe betaWipe;
     private NetworkWipeWatch networkWipeWatch;
     private MainWorldLink link;
+    private de.aetherion.core.tab.TabFrame tabFrame;
+    private de.aetherion.core.world.AmbientBirds ambientBirds;
     private TransferSnapshotStore snapshots;
     private ExileLink exile;
     private ExileHost exileHost;
@@ -56,6 +58,7 @@ public final class AetherionCore extends JavaPlugin {
     private IslandLink islandLink;
     private IslandsHost islandsHost;
     private de.aetherion.core.world.WorldDecor worldDecor;
+    private de.aetherion.core.world.WorldSeats worldSeats;
     private de.aetherion.core.exile.ExileQuay exileQuay;
     private RaidRoster raidRoster;
     private RaidBans raidBans;
@@ -82,6 +85,16 @@ public final class AetherionCore extends JavaPlugin {
             betaWipe = new BetaWipe(this);
         }
         getLogger().info("Wipe paths: " + betaWipe.layout().describe());
+        // FancyNpcs' "You're currently on cooldown" chat line stays off (once every plugin is up)
+        getServer().getScheduler().runTask(this, () -> {
+            if (de.aetherion.core.npc.FancyNpcFacade.isAvailable()
+                    && !de.aetherion.core.npc.FancyNpcFacade.quietCooldownMessage()) {
+                getLogger().info("FancyNpcs: no switch for the interaction cooldown message found in this version;"
+                        + " set disable_interaction_cooldown_message: true in its config.yml.");
+            }
+        });
+        // first listener of all: a wiped player is forgotten here before the character host lays anything out
+        getServer().getPluginManager().registerEvents(new de.aetherion.core.wipe.PlayerWipes(this), this);
         networkWipeWatch = new NetworkWipeWatch(this, betaWipe);
         WipeCommand wipeCommand = new WipeCommand(this, betaWipe, networkWipeWatch);
         PluginCommand wipe = getCommand("wipe");
@@ -109,10 +122,13 @@ public final class AetherionCore extends JavaPlugin {
         String here = link.serverName();
         // one language for the whole network, asked once on the hub (2026-11-29)
         de.aetherion.core.network.NetworkLang.init(this);
+        de.aetherion.core.social.FriendBook.init(this);
         de.aetherion.core.network.LanguagePicker.start(this, here);
         characterHost = CharacterHost.createIfApplicable(this, here, snapshots.directory());
         router = new NetworkRouter(this, link, new RouteBook(this, snapshots.directory()), characterHost);
         new MainCommandRouter(this, router);
+        // the tab list's header and footer, drawn by the pack, on every backend (2026-12-06)
+        tabFrame = de.aetherion.core.tab.TabFrame.install(this, link::serverName);
         islandLink = new IslandLink(this, router);
         if (ServerNames.isIslands(here)) {
             islandsHost = new IslandsHost(this, router);
@@ -173,15 +189,41 @@ public final class AetherionCore extends JavaPlugin {
                 if (getConfig().getBoolean("hud.quiet-recipe-toasts", true)) {
                     de.aetherion.core.api.RecipeToasts.install(this);
                 }
+                // no chat lines through a film: they wait until it is over (Robb 2026-12-05)
+                if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
+                    de.aetherion.core.api.FilmQuiet.install(this);
+                }
+                // the chat is for people: every other plugin line goes to the caption plate (Robb 2026-12-05)
+                if (getConfig().getBoolean("hud.chat-gate", true)) {
+                    de.aetherion.core.api.ChatGate.install(this);
+                }
+                // a rider's steering keys, for a mount's gallop (Robb 2026-12-05)
+                de.aetherion.core.api.RideInput.install(this);
+                // a fight that is one player's own is heard by that player alone (Robb 2026-12-06: the crab arena)
+                de.aetherion.core.api.SoundVeilNet.install(this);
             }
         });
+        if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
+            Bukkit.getPluginManager().registerEvents(new de.aetherion.core.api.FilmQuietChat(), this);
+        }
+        // a film holds its viewer on the lens: sneak does not drop the camera (all films, not only the Exile's)
+        Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.CineCamGuard(), this);
         Bukkit.getPluginManager().registerEvents(new ShutdownCountdown(this), this);
         // model props a world brings along in its decor.json (Morningbell's lamps and stalls); none, no cost
         if (getConfig().getBoolean("decor.enabled", true)) {
             worldDecor = new de.aetherion.core.world.WorldDecor(this);
             worldDecor.start();
+            // and the places to sit that file lists (the Mining Isle's benches and stools)
+            worldSeats = new de.aetherion.core.world.WorldSeats(this);
+            worldSeats.start();
         }
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileVials(), this);
+        // small birds now and then, flying past or sitting about, on every server (Robb 2026-12-06)
+        ambientBirds = de.aetherion.core.world.AmbientBirds.start(this);
+        // a death on a skill isle brings one back to that isle, not to the capital
+        Bukkit.getPluginManager().registerEvents(new de.aetherion.core.world.RespawnWhere(), this);
+        // no villagers anywhere on the network: every NPC is a FancyNpcs person (Robb 2026-12-02)
+        de.aetherion.core.npc.NoVillagers.install(this);
         getLogger().info("Shared keys and hit flags ready. Game plugins keep the loop.");
         getLogger().info("ShutdownCountdown armed (10→8→6→4→2). Bypass: stop now|force.");
         getLogger().info("Exile link → " + exile.exileServer()
@@ -229,6 +271,12 @@ public final class AetherionCore extends JavaPlugin {
     @Override
     public void onDisable() {
         de.aetherion.core.api.HudTop.uninstall();
+        if (ambientBirds != null) {
+            ambientBirds.stop();
+        }
+        if (tabFrame != null) {
+            tabFrame.uninstall();
+        }
         if (exileQuay != null) {
             exileQuay.shutdown();
         }
@@ -250,6 +298,9 @@ public final class AetherionCore extends JavaPlugin {
         }
         if (raidBans != null) {
             raidBans.stop();
+        }
+        if (worldSeats != null) {
+            worldSeats.stop();
         }
         if (worldDecor != null) {
             worldDecor.stop();

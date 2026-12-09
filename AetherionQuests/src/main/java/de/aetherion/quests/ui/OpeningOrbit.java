@@ -231,7 +231,8 @@ public final class OpeningOrbit implements Listener {
             spawned.setInvulnerable(true);
             spawned.setGravity(false);
             spawned.setSilent(true);
-            spawned.setTeleportDuration(1);
+            // a long glide averages the 1.4 degree steps a lens's angles travel in (CineCam.GLIDE)
+            spawned.setTeleportDuration(GLIDE);
             spawned.setInterpolationDelay(0);
             spawned.setInterpolationDuration(1);
             spawned.addScoreboardTag(TAG);
@@ -246,6 +247,7 @@ public final class OpeningOrbit implements Listener {
         player.setPlayerTime(1000L, false);
         player.setGameMode(GameMode.SPECTATOR);
         player.setSpectatorTarget(rig);
+        de.aetherion.core.api.HudStage.filmOpens(player);
         player.teleport(feetAt(world, START_X, START_Y, START_Z, 90f, 0f));
 
         fireCues(player, session, 0);
@@ -260,7 +262,8 @@ public final class OpeningOrbit implements Listener {
             return;
         }
         session.tick++;
-        int index = Math.min(session.tick, baked.size() - 1);
+        // ahead by the glide: the lens trails its frames by that much
+        int index = Math.min(session.tick + GLIDE - 1, baked.size() - 1);
         Sample sample = baked.get(index);
         Location eye = sampleLoc(player.getWorld(), sample);
         session.rig.teleport(eye);
@@ -379,6 +382,7 @@ public final class OpeningOrbit implements Listener {
         } catch (Throwable ignored) {
         }
         player.resetPlayerTime();
+        de.aetherion.core.api.HudStage.filmCloses(player);
         GameMode mode = session.priorMode == GameMode.SPECTATOR ? GameMode.SURVIVAL : session.priorMode;
         try {
             player.setGameMode(mode);
@@ -546,6 +550,9 @@ public final class OpeningOrbit implements Listener {
             this.pitch = pitch;
         }
     }
+
+    /** Ticks the lens glides to each frame (see Core's CineCam.GLIDE for why 12). */
+    private static final int GLIDE = 12;
 
     private static final class Session {
         final UUID id;

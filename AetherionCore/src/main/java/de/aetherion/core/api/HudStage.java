@@ -1,0 +1,355 @@
+package de.aetherion.core.api;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+
+import java.time.Duration;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * The two things the pack-drawn HUD puts over the whole picture instead of into a corner (Robb 2026-12-05):
+ *
+ * <ul>
+ * <li>the film frame: while a camera film runs, a light gilded frame round the screen with a soft letterbox shade
+ * ("können wir für cutscenes auch ne art eigenen rahmen nutzen? so fantasy rpg rahmen nen leichten"). Whoever puts
+ * a player on a film camera says {@link #filmOpens} and, when the player gets their body back, {@link #filmCloses};
+ * {@code CineCam} does both by itself.</li>
+ * <li>the place banner: a place's name drawn in under the top bar for a few seconds when the player arrives
+ * ("wenn locations aufploppen ... was spezielles ... out of the box"). AetherionItems raises it for the place
+ * plate's names; a world with its own places can raise one with {@link #banner}.</li>
+ * <li>the caption: a spoken or told line low on the screen, in the banner's hand (Robb 2026-12-05: "kann dialog
+ * während ner cutscene in dem gleichen stil sein? ... bei cutscenes steht noch dieser alte nervige text"). The
+ * place stays on top, the line goes to the bottom, over the film's lower shade: the two never meet, and a spoken
+ * line is looked for at the bottom. {@link #caption} is what every film uses instead of a vanilla subtitle.</li>
+ * </ul>
+ *
+ * <p>This only keeps what each player should see; AetherionItems draws it ({@code ScreenArt}). Without the
+ * pack-drawn HUD nothing is shown: a film runs without its frame and the place is named on the plate as before.
+ */
+public final class HudStage {
+
+    /** How long a banner lives, ticks: drawn in, held, taken away. */
+    public static final int BANNER_TICKS = 96;
+    /** How long the frame takes to leave after a film. */
+    public static final int FILM_OUT_TICKS = 6;
+    /** A film that never said it closed stops framing the screen after this long (20 minutes). */
+    private static final int FILM_MAX_TICKS = 24_000;
+
+    /**
+     * A place banner: the name, a line under it (may be empty), the tick it was raised, and whether it bursts
+     * (a level up: a gold ring flares out behind the name and rays turn round it).
+     */
+    public record Banner(String title, String subtitle, int since, boolean burst) {
+        public Banner(String title, String subtitle, int since) {
+            this(title, subtitle, since, false);
+        }
+    }
+
+    /** A caption: who speaks (may be empty), the line, the tick it was raised, how long it lives. */
+    public record Caption(String speaker, String text, int since, int ticks) {
+    }
+
+    /** Ticks a caption takes to leave; part of its life. */
+    public static final int CAPTION_OUT_TICKS = 10;
+
+    private static final Map<UUID, Integer> FILM_SINCE = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> FILM_GONE = new ConcurrentHashMap<>();
+    private static final Map<UUID, Banner> BANNERS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Caption> CAPTIONS = new ConcurrentHashMap<>();
+
+    private HudStage() {
+    }
+
+    /** {@code player} is on a film camera from now on. */
+    public static void filmOpens(Player player) {
+        if (player == null) {
+            return;
+        }
+        UUID id = player.getUniqueId();
+        FILM_GONE.remove(id);
+        if (FILM_SINCE.putIfAbsent(id, Bukkit.getCurrentTick()) == null) {
+            HudCanvas.repaint(player);
+        }
+    }
+
+    /** The film is over (safe to call twice, or without a film). */
+    public static void filmCloses(Player player) {
+        if (player == null) {
+            return;
+        }
+        UUID id = player.getUniqueId();
+        if (FILM_SINCE.remove(id) != null) {
+            FILM_GONE.put(id, Bukkit.getCurrentTick());
+            HudCanvas.repaint(player);
+        }
+    }
+
+    /** Ticks since this player's film opened, or -1 without one. */
+    public static int filmAge(Player player) {
+        Integer since = player == null ? null : FILM_SINCE.get(player.getUniqueId());
+        if (since == null) {
+            return -1;
+        }
+        int age = Bukkit.getCurrentTick() - since;
+        if (age < 0 || age > FILM_MAX_TICKS) {
+            FILM_SINCE.remove(player.getUniqueId());
+            return -1;
+        }
+        return age;
+    }
+
+    /** Ticks since this player's film closed while its frame is still leaving, else -1. */
+    public static int filmGone(Player player) {
+        Integer gone = player == null ? null : FILM_GONE.get(player.getUniqueId());
+        if (gone == null) {
+            return -1;
+        }
+        int age = Bukkit.getCurrentTick() - gone;
+        if (age < 0 || age >= FILM_OUT_TICKS) {
+            FILM_GONE.remove(player.getUniqueId());
+            return -1;
+        }
+        return age;
+    }
+
+    /** Raises a place banner for {@code player}: {@code title} large, {@code subtitle} (may be null) under it. */
+    public static void banner(Player player, String title, String subtitle) {
+        if (player == null || title == null || title.isBlank()) {
+            return;
+        }
+        BANNERS.put(player.getUniqueId(), new Banner(title, subtitle == null ? "" : subtitle, Bukkit.getCurrentTick()));
+        HudCanvas.repaint(player);
+    }
+
+    /**
+     * The banner as a moment (Robb 2026-12-06, like a level up in Assassin's Creed Origins / Odyssey): the same
+     * banner, and behind its name a gold ring flares out while rays turn round it.
+     */
+    public static void burst(Player player, String title, String subtitle) {
+        if (player == null || title == null || title.isBlank()) {
+            return;
+        }
+        BANNERS.put(player.getUniqueId(), new Banner(title, subtitle == null ? "" : subtitle, Bukkit.getCurrentTick(), true));
+        HudCanvas.repaint(player);
+    }
+
+    /**
+     * A place's name, said once: the banner where the pack draws the HUD, one line over the hotbar where it does not.
+     * {@code subtitle} may be null; colour codes are dropped.
+     */
+    public static void place(Player player, String title, String subtitle) {
+        if (player == null || title == null || title.isBlank()) {
+            return;
+        }
+        String name = plain(title);
+        String sub = subtitle == null ? "" : plain(subtitle);
+        if (HudCanvas.draws(player)) {
+            player.clearTitle();
+            banner(player, name, sub);
+            return;
+        }
+        // no pack-drawn HUD for this player (the pack is still loading): one quiet line over the hotbar, never the
+        // big vanilla title (Robb 2026-12-05: "keine scheiss hässliche große schrift aufm screen")
+        ActionBarLane.show(player, "§6" + name + (sub.isEmpty() ? "" : " §8· §7" + sub), 70);
+    }
+
+    // ------------------------------------------------------------------ the one door for titles
+
+    /**
+     * Anything a plugin used to send as a vanilla title goes through here (Robb 2026-12-05, standing rule: no
+     * vanilla title or subtitle anywhere, one display language). A headline becomes the place card on top (its
+     * subtitle the line under it); a subtitle alone becomes the caption plate at the bottom. Colours are dropped,
+     * the card and the plate have one hand each.
+     *
+     * <p>The one thing that still goes out as a title is picture, not text: a component in one of the pack's own
+     * fonts or made of its private glyphs (a vignette, a flash). Those are drawn by the pack already.
+     */
+    public static void title(net.kyori.adventure.audience.Audience audience, Title title) {
+        if (audience == null || title == null) {
+            return;
+        }
+        if (art(title.title()) || art(title.subtitle())) {
+            // the pack's own picture: as it was meant, with its own times
+            audience.showTitle(title);
+            return;
+        }
+        Title.Times times = title.times();
+        int stay = times == null ? 60 : (int) Math.max(20L, times.stay().toMillis() / 50L);
+        title(audience, title.title(), title.subtitle(), stay);
+    }
+
+    /** The same from the two parts; {@code stayTicks} is how long a caption stays (a card has its own time). */
+    public static void title(net.kyori.adventure.audience.Audience audience, Component title, Component subtitle,
+                             int stayTicks) {
+        if (audience == null) {
+            return;
+        }
+        if (!(audience instanceof Player player)) {
+            audience.forEachAudience(one -> {
+                if (one instanceof Player each) {
+                    title(each, title, subtitle, stayTicks);
+                }
+            });
+            return;
+        }
+        if (art(title) || art(subtitle)) {
+            player.showTitle(Title.title(title == null ? Component.empty() : title,
+                    subtitle == null ? Component.empty() : subtitle,
+                    Title.Times.times(Duration.ZERO, Duration.ofMillis(Math.max(1, stayTicks) * 50L), Duration.ofMillis(200))));
+            return;
+        }
+        String head = title == null ? "" : plain(PLAIN.serialize(title));
+        String sub = subtitle == null ? "" : plain(PLAIN.serialize(subtitle));
+        if (!head.isEmpty()) {
+            place(player, head, sub);
+        } else if (!sub.isEmpty()) {
+            caption(player, sub, Math.max(40, stayTicks));
+        }
+    }
+
+    /** The legacy call ({@code sendTitle(title, subtitle, in, stay, out)}), section-sign colours and all. */
+    public static void title(Player player, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
+        if (player == null) {
+            return;
+        }
+        title(player, title == null ? null : LegacyComponentSerializer.legacySection().deserialize(title),
+                subtitle == null ? null : LegacyComponentSerializer.legacySection().deserialize(subtitle),
+                Math.max(20, stay));
+    }
+
+    /** The legacy two-string call. */
+    public static void title(Player player, String title, String subtitle) {
+        title(player, title, subtitle, 10, 70, 20);
+    }
+
+    private static final net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer PLAIN =
+            net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+    private static final net.kyori.adventure.key.Key DEFAULT_FONT = net.kyori.adventure.key.Key.key("minecraft", "default");
+
+    /** True for a component that is the pack's picture rather than words: another font, or private-use glyphs. */
+    private static boolean art(Component component) {
+        if (component == null) {
+            return false;
+        }
+        net.kyori.adventure.key.Key font = component.style().font();
+        if (font != null && !font.equals(DEFAULT_FONT)) {
+            return true;
+        }
+        if (component instanceof net.kyori.adventure.text.TextComponent text) {
+            String content = text.content();
+            for (int i = 0; i < content.length(); i++) {
+                char c = content.charAt(i);
+                if (c >= '\uE000' && c <= '\uF8FF') {
+                    return true;
+                }
+            }
+        }
+        for (Component child : component.children()) {
+            if (art(child)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The banner this player should see now, or null. */
+    public static Banner banner(Player player) {
+        Banner banner = player == null ? null : BANNERS.get(player.getUniqueId());
+        if (banner == null) {
+            return null;
+        }
+        int age = Bukkit.getCurrentTick() - banner.since();
+        if (age < 0 || age >= BANNER_TICKS) {
+            BANNERS.remove(player.getUniqueId());
+            return null;
+        }
+        return banner;
+    }
+
+    /**
+     * A told line low on the screen for {@code stayTicks} (plus the time it takes to come and go). Colour codes in
+     * {@code text} are dropped: the caption has one hand. Where the pack does not draw the HUD for this player the
+     * line goes over the hotbar instead (never the vanilla subtitle), so nothing told is lost.
+     */
+    public static void caption(Player player, String text, int stayTicks) {
+        caption(player, null, text, stayTicks);
+    }
+
+    /** The same with a speaker's name set in front of the line in gold. */
+    public static void caption(Player player, String speaker, String text, int stayTicks) {
+        if (player == null || text == null) {
+            return;
+        }
+        String line = plain(text);
+        String who = speaker == null ? "" : plain(speaker);
+        if (line.isEmpty()) {
+            return;
+        }
+        int stay = Math.max(20, stayTicks);
+        if (!HudCanvas.draws(player)) {
+            // no pack-drawn HUD for this player: the line over the hotbar, never a vanilla subtitle
+            ActionBarLane.show(player, (who.isEmpty() ? "" : "§6" + who + " §8· ") + "§f" + line, Math.min(200, stay + 20));
+            return;
+        }
+        // a vanilla subtitle still on screen from before would stand over it
+        player.clearTitle();
+        CAPTIONS.put(player.getUniqueId(), new Caption(who, line, Bukkit.getCurrentTick(), 8 + stay + CAPTION_OUT_TICKS));
+        HudCanvas.repaint(player);
+    }
+
+    /** The caption this player should see now, or null. */
+    public static Caption caption(Player player) {
+        Caption caption = player == null ? null : CAPTIONS.get(player.getUniqueId());
+        if (caption == null) {
+            return null;
+        }
+        int age = Bukkit.getCurrentTick() - caption.since();
+        if (age < 0 || age >= caption.ticks()) {
+            CAPTIONS.remove(player.getUniqueId());
+            return null;
+        }
+        return caption;
+    }
+
+    /** Takes a running caption away now (it fades out). */
+    public static void captionEnds(Player player) {
+        Caption caption = caption(player);
+        if (caption == null) {
+            return;
+        }
+        int age = Bukkit.getCurrentTick() - caption.since();
+        if (age < caption.ticks() - CAPTION_OUT_TICKS) {
+            CAPTIONS.put(player.getUniqueId(), new Caption(caption.speaker(), caption.text(), caption.since(),
+                    age + CAPTION_OUT_TICKS));
+        }
+    }
+
+    private static String plain(String raw) {
+        StringBuilder out = new StringBuilder(raw.length());
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if ((c == '§' || c == '&') && i + 1 < raw.length() && "0123456789abcdefklmnorxABCDEFKLMNORX".indexOf(raw.charAt(i + 1)) >= 0) {
+                i++;
+                continue;
+            }
+            out.append(c);
+        }
+        return out.toString().replace('\n', ' ').trim();
+    }
+
+    /** The player left: nothing of theirs stays. */
+    public static void forget(UUID playerId) {
+        if (playerId != null) {
+            FILM_SINCE.remove(playerId);
+            FILM_GONE.remove(playerId);
+            BANNERS.remove(playerId);
+            CAPTIONS.remove(playerId);
+        }
+    }
+}

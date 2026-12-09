@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import Blocks from '../components/wiki/Blocks.jsx'
 import { CopyButton, ItemSlot } from '../components/ui.jsx'
-import { SITE, WIKI_SECTIONS } from '../content.js'
+import { PLAYGROUND_ENABLED, SITE, WIKI_SECTIONS } from '../content.js'
 import { useLang } from '../i18n.jsx'
+import { asset } from '../lib/asset.js'
 import { Link } from '../router.jsx'
+import { shotSet, shotSrc } from '../shots.js'
 
 const DATA_PAGES = {
   island: lazy(() => import('../components/wiki/IslandData.jsx')),
@@ -42,6 +44,25 @@ function Neighbour({ section, label, title, align = 'left' }) {
   )
 }
 
+/** A section's picture: a screenshot from the game, as wide as the text. */
+function SectionShot({ section }) {
+  if (section.shot) {
+    return (
+      <figure className="wiki-shot">
+        <img src={shotSrc(section.shot, 960)} srcSet={shotSet(section.shot)} sizes="(min-width: 1000px) 50rem, 100vw" width="1600" height="900" alt="" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+    )
+  }
+  if (section.image) {
+    return (
+      <figure className="wiki-shot">
+        <img src={asset(section.image)} alt="" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+    )
+  }
+  return null
+}
+
 /** A slim join line at the foot of every article: the archive is a side door, not a dead end. */
 function JoinLine() {
   const { copy } = useLang()
@@ -64,7 +85,7 @@ export default function WikiPage({ slug }) {
   const meta = WIKI_SECTIONS[index]
   const prev = WIKI_SECTIONS[index - 1]
   const next = WIKI_SECTIONS[index + 1]
-  const sections = useMemo(() => page.sections ?? [], [page])
+  const sections = useMemo(() => (page.sections ?? []).filter((section) => PLAYGROUND_ENABLED || section.id !== 'sandbox'), [page])
   const ids = useMemo(() => sections.map((section) => section.id), [sections])
   const active = useActiveSection(ids)
   const Data = DATA_PAGES[slug]
@@ -117,6 +138,7 @@ export default function WikiPage({ slug }) {
                     {section.item ? <ItemSlot item={section.item} size="h-12 w-12" /> : null}
                     <h2>{section.title}</h2>
                   </div>
+                  <SectionShot section={section} />
                   <div className="wiki-prose">
                     <Blocks blocks={section.blocks} />
                   </div>

@@ -58,7 +58,13 @@ public final class QuestHint {
             "mine_pad", new double[] {22.5, 55.0, 305.5},
             // the Shabby Mine (2026-11-30, region files): the tunnel's mouth, and the hall floor in front of the ore
             "mine_mouth", new double[] {34.5, 57.0, 200.5},
-            "ore_hall", new double[] {46.5, 54.0, 226.5}
+            "ore_hall", new double[] {46.5, 54.0, 226.5},
+            // skill strand 1 (2026-12-03): the T1 field a few steps from Vex's gate toward the altar (silk, barbs,
+            // bones, the first spirit), and Otto Brassbuckle's desk on the Mining Isle (Mining config mine-cast.clerk)
+            "steel_field", new double[] {179.5, 60.0, 109.5},
+            "mine_isle_otto", new double[] {-53.5, 99.0, 519.5},
+            // Kalle's Chain Shaft on Lantern Row's square, Mining Isle (2026-12-04, /lullveins admin shaft moves it)
+            "chain_shaft", new double[] {18.5, 90.0, 590.5}
     );
 
     private QuestHint() {
@@ -109,6 +115,33 @@ public final class QuestHint {
         return lift == null ? target : lift;
     }
 
+    /**
+     * On the Mining Isle a target on the mainland is reached over the landing's slime pad. Until 2026-12-06 the arrow
+     * pointed straight at it, over the rim and 300 blocks of air.
+     */
+    private static Location viaPad(Player player, Location target) {
+        if (player == null || target == null || target.getWorld() == null || !target.getWorld().equals(player.getWorld())
+                || !onMineIsle(player.getLocation()) || onMineIsle(target)) {
+            return target;
+        }
+        try {
+            de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
+            Location pad = mining == null ? null : mining.isleSpot("landing");
+            return pad == null || !target.getWorld().equals(pad.getWorld()) ? target : pad;
+        } catch (LinkageError | RuntimeException older) {
+            return target;
+        }
+    }
+
+    private static boolean onMineIsle(Location at) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
+            return mining != null && mining.onMineIsle(at);
+        } catch (LinkageError | RuntimeException older) {
+            return false;
+        }
+    }
+
     /** True when {@link #viaLift} sends this player's arrow to the lift instead of {@code target}. */
     public static boolean routedViaLift(Player player, Location target) {
         Location via = viaLift(player, target);
@@ -127,6 +160,21 @@ public final class QuestHint {
         if (exile != null) {
             org.bukkit.World w = Bukkit.getWorld(de.aetherion.core.api.ExilePlaces.EXILE_WORLD);
             return w == null ? null : new Location(w, exile[0], exile[1], exile[2]);
+        }
+        // Spots on the Mining Isle come from the isle itself: it was rebuilt on 2026-12-04 and the coordinates kept
+        // here still led to Otto's old desk and the old shaft (Robb: "sobald wick fertig is, wird man zur ottos alten
+        // position geschickt?").
+        String isleKey = key.equals("mine_isle_otto") ? "mine_otto" : key.equals("chain_shaft") ? "chain_shaft" : null;
+        if (isleKey != null) {
+            try {
+                de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
+                Location live = mining == null ? null : mining.isleSpot(isleKey);
+                if (live != null && live.getWorld() != null) {
+                    return live;
+                }
+            } catch (LinkageError | RuntimeException older) {
+                // an older Core or Mining: the configured spot below
+            }
         }
         AetherionQuests plugin = AetherionQuests.getInstance();
         String world = "world";
@@ -224,7 +272,11 @@ public final class QuestHint {
     /** The visible soft hint's target (null while no hint card shows): the radar draws it like a quest's. */
     public static Location shownTarget(Player player) {
         Hint hint = player == null ? null : HINTS.get(player.getUniqueId());
-        return hint == null || hiddenFor(player) ? null : viaLift(player, locate(player, hint.npcId()));
+        if (hint == null || hiddenFor(player)) {
+            return null;
+        }
+        Location target = viaPad(player, viaLift(player, locate(player, hint.npcId())));
+        return elsewhere(player, hint, target) ? null : target;
     }
 
     /**
@@ -235,7 +287,47 @@ public final class QuestHint {
         if (id != null && id.equals(SPOT_PREFIX + de.aetherion.quests.listener.MineWay.ORE)) {
             return de.aetherion.quests.listener.MineWay.target(player);
         }
+        if (id != null && id.equals(SPOT_PREFIX + "altar")) {
+            return altarLocation();
+        }
+        if (id != null && id.equals(de.aetherion.quests.listener.Strands.TROLL)) {
+            return trollLocation(player);
+        }
         return npcLocation(id);
+    }
+
+    /** The ore troll that crawled out for this player (Items {@code OreTrollListener}), or null. */
+    private static Location trollLocation(Player player) {
+        try {
+            de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+            return items == null || items.getOreTrollListener() == null ? null
+                    : items.getOreTrollListener().trollOf(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return null;
+        }
+    }
+
+    /** The Borderlands powder altar (Items {@code BorderlandsRiteService}), or null. */
+    private static Location altarLocation() {
+        try {
+            org.bukkit.World world = Bukkit.getWorld(de.aetherion.items.world.BorderlandsRiteService.ALTAR_WORLD);
+            return world == null ? null : new Location(world, de.aetherion.items.world.BorderlandsRiteService.ALTAR_X,
+                    de.aetherion.items.world.BorderlandsRiteService.ALTAR_Y + 1.0,
+                    de.aetherion.items.world.BorderlandsRiteService.ALTAR_Z);
+        } catch (LinkageError ex) {
+            return null;
+        }
+    }
+
+    /** The ore step while the player is in the mine: the card stays, the arrow and the trail end at the door. */
+    private static boolean oreHere(Player player, String id) {
+        return (SPOT_PREFIX + de.aetherion.quests.listener.MineWay.ORE).equals(id)
+                && de.aetherion.quests.listener.MineWay.inMine(player);
+    }
+
+    /** Hint ids without a place: done wherever the player stands (the Recipe Book, a skill level). */
+    private static boolean placeless(String id) {
+        return (SPOT_PREFIX + "recipe_book").equals(id) || (SPOT_PREFIX + "anywhere").equals(id);
     }
 
     public static void tickAll(QuestManager questManager) {
@@ -243,6 +335,11 @@ public final class QuestHint {
             return;
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
+            try {
+                de.aetherion.quests.listener.Strands.tick(player, questManager);
+            } catch (RuntimeException | LinkageError ignored) {
+                // the strand's moments are extras
+            }
             if (hiddenFor(player)) {
                 BossBar bar = BARS.get(player.getUniqueId());
                 if (bar != null) {
@@ -281,17 +378,32 @@ public final class QuestHint {
      */
     private static void followThread(QuestManager questManager, Player player) {
         de.aetherion.quests.listener.MountChain.ThreadHint thread;
+        boolean strand = false;
         try {
             thread = de.aetherion.quests.listener.MountChain.horseHint(player, questManager);
-        } catch (RuntimeException ex) {
-            return;
-        }
-        if (thread == null) {
+            if (thread == null) {
+                // after the horse: the skill strand the player follows (2026-12-03), or Ledger's closing before it
+                thread = de.aetherion.quests.listener.Strands.hint(player, questManager);
+                strand = true;
+            }
+        } catch (RuntimeException | LinkageError ex) {
             return;
         }
         UUID id = player.getUniqueId();
         Hint pending = PENDING.get(id);
-        if (pending != null && !de.aetherion.quests.listener.MountChain.ownsHint(pending.npcId())) {
+        if (thread == null) {
+            // the strand is silent (an isle's lesson leads, or no arrow picked): its own leftover arrow goes too
+            if (pending != null && de.aetherion.quests.listener.Strands.active(player, questManager)
+                    && de.aetherion.quests.listener.Strands.owns(player, pending.npcId())) {
+                PENDING.remove(id);
+                clear(player);
+            }
+            return;
+        }
+        boolean owned = strand
+                ? de.aetherion.quests.listener.Strands.owns(player, pending == null ? null : pending.npcId())
+                : de.aetherion.quests.listener.MountChain.ownsHint(pending == null ? null : pending.npcId());
+        if (pending != null && !owned) {
             return;
         }
         String label = de.aetherion.core.api.JournalText.t(thread.label());
@@ -310,6 +422,17 @@ public final class QuestHint {
             return false;
         }
         String npc = pending.npcId().toLowerCase(Locale.ROOT);
+        try {
+            if (de.aetherion.quests.listener.Strands.isCurrent(player, questManager, npc)) {
+                // the skill strand points here right now (its pins hold until the strand moves on)
+                return true;
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+        }
+        if (npc.equals(SPOT_PREFIX + "anywhere")) {
+            // a strand step without a place (a skill level): only while the strand stands on it
+            return false;
+        }
         if (de.aetherion.quests.listener.MountChain.ownsHint(npc) && npc.startsWith(SPOT_PREFIX)) {
             // the first horse's steps (the Recipe Book, the ore): as long as the thread stands there
             return de.aetherion.quests.listener.MountChain.horseHint(player, questManager) != null;
@@ -338,7 +461,8 @@ public final class QuestHint {
             case "ledger" -> stillNeeds(questManager, player, "lesson_manager")
                     || (de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)
                     && !de.aetherion.quests.util.QuestStoryGate.graduated(player, questManager))
-                    || de.aetherion.quests.listener.FirstSteps.step(player) == de.aetherion.quests.listener.FirstSteps.Step.LEDGER;
+                    || de.aetherion.quests.listener.FirstSteps.step(player) == de.aetherion.quests.listener.FirstSteps.Step.LEDGER
+                    || de.aetherion.quests.listener.FirstSteps.step(player) == de.aetherion.quests.listener.FirstSteps.Step.MEET;
             // The Farmer keeps the stable: his arrow holds while the horseshoes wait to become the first horse.
             case "farmer" -> de.aetherion.quests.listener.MountChain.stableNext(player);
             // Cinder: her arrow holds until she has tied the first Grappling Hook.
@@ -418,6 +542,18 @@ public final class QuestHint {
         Location real = locate(player, hint.npcId());
         Location target = viaLift(player, real);
         boolean viaLift = target != real;
+        Location isle = viaPad(player, target);
+        boolean viaPad = isle != target;
+        target = isle;
+        if (elsewhere(player, hint, target)) {
+            // 2026-12-03 (Robb, the Temper hint down in the Lullveins: "hat in den Veins nichts zu suchen ... das
+            // Feld oben rechts soll nicht zugemüllt werden"): a hint whose place is in another world waits there
+            BossBar away = BARS.get(player.getUniqueId());
+            if (away != null) {
+                HudTop.hide(player, away);
+            }
+            return;
+        }
         BossBar bar = BARS.computeIfAbsent(player.getUniqueId(), id -> {
             BossBar created = Bukkit.createBossBar("", BarColor.PINK, BarStyle.SOLID);
             created.setProgress(1.0);
@@ -433,17 +569,21 @@ public final class QuestHint {
             note += " §8· §7" + de.aetherion.quests.lang.LangPack.ui(player, "via_lift", "via the King's Lift");
         }
 
-        if (target == null && (SPOT_PREFIX + "recipe_book").equals(hint.npcId())) {
+        if (viaPad) {
+            note += " §8· §7" + (de.aetherion.quests.lang.LangPack.german(player)
+                    ? "erst mit dem Sprungpad zurück" : "first back over the jump pad");
+        }
+        if (target != null && onMineIsle(target) && target.getY() - player.getLocation().getY() > 25.0) {
+            note += " §8· §7" + (de.aetherion.quests.lang.LangPack.german(player) ? "oben, nimm den Lift" : "up top, take the lift");
+        }
+
+        if (target == null && (placeless(hint.npcId()) || oreHere(player, hint.npcId()))) {
             // a step without a place (craft it in the Journal's Recipe Book): done wherever you stand
             BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
                     "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint") + " §8• §f" + hint.label() + note));
             return;
         }
-        if (target == null || target.getWorld() == null
-                || player.getWorld() == null
-                || !player.getWorld().equals(target.getWorld())) {
-            BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_AWAY,
-                    "§7Hint §8• §7" + hint.label() + note));
+        if (target == null) {
             return;
         }
 
@@ -453,7 +593,7 @@ public final class QuestHint {
         double dz = target.getZ() - player.getLocation().getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
         if (dist <= ARRIVED) {
-            if (isRoadNpc(hint.npcId()) && !viaLift) {
+            if (isRoadNpc(hint.npcId()) && !viaLift && !viaPad) {
                 ARRIVED_AT.put(player.getUniqueId(), hint.npcId());
             }
             BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
@@ -462,6 +602,7 @@ public final class QuestHint {
             return;
         }
 
+        HintTrail.lead(player, target, hint.npcId());
         String arrow = arrowToward(player.getLocation().getYaw(), dx, dz);
         String distText = dist >= 1000
                 ? String.format(Locale.US, "%.1fkm", dist / 1000.0)
@@ -469,6 +610,17 @@ public final class QuestHint {
         BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT,
                 "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint")
                         + " §8• §f" + hint.label() + note + " §8• §e" + arrow + " §7" + distText));
+    }
+
+    /**
+     * True when this hint has a place and that place is not in the world the player stands in (the Lullveins, a
+     * dungeon, another backend's world): the card stays away until they are back where it points.
+     */
+    private static boolean elsewhere(Player player, Hint hint, Location target) {
+        if (target == null) {
+            return !placeless(hint.npcId()) && !oreHere(player, hint.npcId());
+        }
+        return target.getWorld() == null || player.getWorld() == null || !player.getWorld().equals(target.getWorld());
     }
 
     private static String arrowToward(float yaw, double dx, double dz) {

@@ -1,7 +1,9 @@
 # Aetherion — Project state (read this first)
 
-Snapshot: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
-Newest section: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
+Snapshot: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
+Newest section: **Robb's fourth run, round 2** (2026-12-06, after his test at 05:01 CET; at the end: EXP inside the status tile, the mission first top right, keys in words, the caption over the item name, the crab alone and dug out of the sand, sparrows on the Bell Steps, the map on Vince's lantern wall). Before it: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
+and told in one spot, no vanilla XP bar, the lift's cage on its rope, the Haul Road repaired before the first
+station, a stall for the gear trader, the wall map by the casino). Before it: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
 drill one thing at a time, Old Clanger says what to do under the crosshair, block lamps with real light, Wren on the
 Tower Meadow, a rolling quarry cart, six hidden chests). Before it: **Morningbell look: library builds** (2026-11-30: the isle's landmarks are professional builds from
 Planet Minecraft, the harbour's ferry is the cog "Frieda", a wandering escarpment, rock islets, a working quarry; the
@@ -19,8 +21,8 @@ airship and the Dock Marks decorations, chat rank once, titles that fit, Wendell
 Morningbell routed like every backend). Before it: **Tutorial isle Morningbell** (2026-11-28, new backend mmo-t, new
 module AetherionTutorial) with its **polish round** of 2026-11-29 (farm and pet lessons, one booster, free visits) and
 **Pet bodies 2.0** (same day: all 75 pets as modelled creatures, tool `Aethermobs/tools/petforge`).
-Newest island state: "Robb's night list" (2026-11-29) on top of "Island round 4" under "Private island as its own
-game" (2026-11-28).
+Newest island state: "Private island round 5" (2026-12-01), on top of "Robb's night list" (2026-11-29) and "Island
+round 4" under "Private island as its own game" (2026-11-28).
 One page so a new session does not have to rescan the repo. Update the dated sections when they change.
 Open work: the **beta work list** A-01..A-72 (Claude Doc "Aetherion: Beta-Arbeitsliste", copy in the project files
 and in Robb's handoff folder, see "Where the truth lives"). Work it in A-number order, one item at a time.
@@ -34,7 +36,7 @@ the private `aetherion-ops/` folder on Robb's PC (`docs/OPUS_SESSION_BIBLE.md`,
 
 Minecraft MMORPG network "Lullvane" (called "Aetherion" until 2026-11-29; the code, the plugins and the lore keep that name) on Paper 1.21.1 behind a Velocity proxy.
 17 Maven modules in the root reactor (one plugin each), SamuraiBoss and the Velocity plugin AetherionProxy with their
-own poms, and AetherionHelm (staff panel, own builds): ~506k lines of Java, 8 unit test classes.
+own poms, and AetherionHelm (staff panel, own builds): ~608k lines of Java in 1,826 files (2026-12-09), 17 unit test files.
 CI (`.github/workflows/compile.yml`) compiles the reactor, AetherionProxy and SamuraiBoss and runs the Core, Farming and
 Fishing tests. The AetherionItems tests do not compile yet (see "Known gaps").
 
@@ -79,7 +81,289 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
 
-## Live plugin builds (sha256 prefix, 2026-11-30 15:59 CET)
+## Live plugin builds (sha256 prefix, 2026-12-05 03:24 CET)
+
+**Round 12, 2026-12-05 03:14-03:24 CET (round `fullrun2r2`, `main` `0294ff48`, PR #312, section "Robb's second full
+run, round 2"):** all seven servers (six MMO backends and the hub), each restarted once, all empty: Core `e2ac99e1`
+on all seven, Items `05279c74` and Quests `c040cc7a` on the six MMO backends, Mining `da5a856f` on mmo-t/r/c/m, Hub
+`c5960d72` on mmo-r and the hub, Guilds `0992c0a1` on mmo-i; every other jar stays at round 11. Served pack
+`b6498e53` (was `84c78ae8`; 5483 to 5522 files, 39 new, 18 changed, none removed). On mmo-r the Lullveins world was
+generated anew ("the shape changed (4 -> 5)", "Lullveins ready ... (admins only)"). No rollback. After boot the
+only ERROR line is the known Essentials "unsupported server version"; no stack line of ours. Not seen in the game.
+Backups `backups/fullrun2r2`, rollback `staging/fullrun2r2/rollback.sh` (`--all`, `--server <alias>`, `--pack`; the
+old Mining jar would generate the Lullveins anew in shape 4); the bundle is the never-merged branch
+`claude/fullrun2r2-deploy`, folder `deploy/fullrun2r2`. Its first dry run stopped at the bundle's own pack check,
+which looked for the carrier font and the text shader at the pack's root: `newer_clients.py` keeps both in
+overlays only (`v1_21_1`, `ae_hud_*`), so a pack check must look there.
+
+**Round 11, 2026-12-05 02:16-02:27 CET (round `fullrun2`, `main` `3284d381`, PR #310, section "Robb's second full
+run, round 1"):** all seven servers (six MMO backends and the hub), every jar that changed, each server restarted
+once: Core `8b56deee`, Items `0d76e862`, Quests `f9e599dc`, Mining `f51f3c96` (holds round 10), Hub `7baa3efd`,
+AetherMobs `6a5ed64e`, Tutorial `a552f3db`, Farming `fbd53c82`, Fishing `f2161949`, Foraging `97807d4e`, Guilds
+`b80df212`, BossEngine `c1e03d04`, Dungeons `cb4e5d00`, Beta `f058a99e`. Served pack `84c78ae8` (was `715a9d1f`;
+5472 to 5483 files, the isle's models kept). No rollback. After boot the only ERROR line is the known Essentials
+"unsupported server version". Not seen in the game. Backups `backups/fullrun2`, rollback
+`staging/fullrun2/rollback.sh` (`--all`, `--server <alias>`, `--pack`); the bundle is the never-merged branch
+`claude/fullrun2-deploy`, folder `deploy/fullrun2`.
+
+**Round 10, 2026-12-05 01:53-01:59 CET (round `islepolish-20261205`, `main` `d681d5e5`, PR #309, section "The new
+Mining Isle"):** Mining only: `484e2a7b` (was `5f22d0d6`) on mmo-t, mmo-r, mmo-c, mmo-m. Served pack `715a9d1f` (was
+`3ff01424`): five world props (8454 to 8458) and the texture `lantern_glass_soul`. On **mmo-r** the isle's 400 chunks
+swapped again (`tools/isle/swap.py`; the region files belong to the server's user now), `decor.json` (162 props
+dropped, 422 new), and the live Mining `config.yml` patched (`mine-isle-districts`: one anchor; `mine-scenes`: the
+crew spot `hale`). mmo-r was down 27 s; mmo-t, mmo-c, mmo-m restarted once. Boot clean: "WorldDecor: 422 props",
+"Mining Isle: 22 districts, 6 NPCs placed", no new warning of an Aetherion plugin. Not seen in the game. Rollback
+`staging/islepolish-20261205/rollback.sh` (the swap's backup lies outside the staging folder, behind the link `swap`).
+
+**Round 9, 2026-12-04 22:45-22:52 CET (round `isleprops-20261204-2245`, `main` `7e52bf51`, PR #307, section "The new
+Mining Isle"):** no jar. Served pack `3ff01424` (was `8360091e`): the mine's own world props (pit lamps 8450-8452,
+station bell 8453, textures brass and bronze). On **mmo-r** `decor.json` of the main world swapped
+(`tools/isle/swap.py --decor-only`: 162 props dropped, 162 new, same spots; 8452 x106, 8403 x27, 8401 x17, 8451 x8,
+8453 x4) and one restart (25 s), since Core reads the prop list only at start. No chunk changed. Boot clean, "WorldDecor:
+162 props", the proxy announced the new hash. Not seen in the game. Rollback `staging/isleprops-20261204-2245/rollback.sh`
+(old `decor.json` and old pack back).
+
+**Round 8, 2026-12-04 22:17-22:22 CET (round `isleswap-20261204-2220`, `main` `3330cbda`, PR #304, section "The new
+Mining Isle"):** Mining only: `5f22d0d6` (was `3f700554`) on mmo-t, mmo-r, mmo-c, mmo-m; every other jar and the pack
+as in round 7. On **mmo-r** also the world: the new isle's 400 chunks swapped into the main world's four region files
+(`tools/isle/swap.py`, every other chunk untouched), the data pack `lullvane-deep-world` (overworld floor at y -256
+for `world` and `lullveins`), `decor.json` (162 props), and the live YAMLs patched (Mining `config.yml` isle sections
+and `mine-lift`, `lullveins.yml` `shaft-isle`, `mine-cast.yml` reseeded, Quests `forge-site.yml` at the new anvil).
+mmo-t, mmo-c, mmo-m got `mine-lift.enabled: false` in their live Mining config. Rehearsed first on an isolated copy
+of mmo-r (deeper floor, swap, jar, rollback byte for byte, a boot after the rollback). Boots clean: no stack line at
+`de.aetherion`, no new ERROR; about 2,000 "Ignoring heightmap data" warnings on mmo-r are the chunks' first load under
+the new height and do not repeat. Checked by console: blocks at the landing pad, the forge anvil and the shaft floor,
+22 districts, 6 NPCs placed, forge station at 110,90,605, all four reachable through the proxy. Not tested: anything
+that needs a player (lift ride, bells, Kip's line, mining, a walk). Rollback `staging/isleswap-20261204-2220/rollback.sh
+--server mmor` (or `--all`): region files, YAMLs, `level.dat` and jar back; sensible only soon after the round, since
+it also takes back whatever else changed in those four region files.
+
+**Round 7, 2026-12-04 21:26-21:36 CET (round `placetool`, `main` `b4e19906`, PR #303, section "Place names"):** pack
+unchanged `8360091e`. Core `7969f56d`, Items `fe47c70e`, Quests `ea8c78c4`, AetherMobs `af91cee5` (all six MMO
+backends); Mining `3f700554` (mmo-t/r/c/m); Hub `1a237425` (mmo-r); Tutorial `62c3cabd` (mmo-t/r); Farming `ba13da4f`,
+Fishing `915fb417` (mmo-r/c); Foraging `d7bc3421` (mmo-t/r/i/c); Guilds `9f24c5fc` (mmo-i). No Aetherion errors.
+
+**Round 6, 2026-12-04 20:12-20:21 CET (round `placenames`, `main` `e868b30a`, PR #302):** pack unchanged. Core
+`e4b27814`, Items `2ac40dde`, Quests `e4acc80c`, AetherMobs `9d9baf7d`, Mining `197af7c1`, Hub `41f18480`, Tutorial
+`4e3e431d`, Farming `c3fb96d1`, Fishing `ab47cb1f`, Foraging `7609e1b5`, Guilds `06490783` (same servers as round 7).
+
+**Round 5, 2026-12-04 19:45-19:55 CET (round `brannforge2`, `main` `79456b57`, PR #298, #299, #300, sections "Brann's
+anvil" and "Round 5"):** pack unchanged `8360091e`. Core `018aa7a8`, Items `d102c9bc`, Quests `ec486d67`, AetherMobs
+`cb1bbd20` on all six MMO backends; Mining `e8df2f97` (mmo-t, mmo-r, mmo-c, mmo-m); Hub `64085653` (mmo-r); Tutorial
+`e1b4cae8` (mmo-t, mmo-r); Farming `8f553e9b`, Fishing `ddc676f3` (mmo-r, mmo-c); Foraging `57487a30` (mmo-t, mmo-r,
+mmo-i, mmo-c); Guilds `2a029b4b` (mmo-i). Clean boot, only the known Essentials line on mmo-r, mmo-d, mmo-c. On mmo-r
+Items took out exactly the 22 frame blocks round Brann's anvil (list in `plugins/AetherionItems/blueprint-forge-frame-removed.yml`;
+log "the old stone frame round the anvil is gone (22 blocks...)", station hammerY 92.30); forge displays 108 -> 110,
+texts 7 -> 6, shaft 53 unchanged, Lullveins `open: false`. Not tested in-game. Rollback: `rollback.sh --all` in the
+brannforge2 staging folder (the frame blocks and wiped loadout files do not come back with it). The earlier staged
+`brannforge` round (from `5173fc65`) was never run.
+
+**Mining test rounds 3 and 4, 2026-12-04 19:02-19:11 CET (round `minetest3`, `main` `9115c738`, PR #295, #296 and
+#297, sections "Mining test round 3" and "Mining test round 4"):** served pack `8360091e` (was `98133411`; the Pocket
+Press medallion). Core `d0472fb7`, Items `72004ff6`, Quests `bc1800cf`, AetherMobs `78c870ad` on all six MMO backends;
+Mining `eadad848` (mmo-t, mmo-r, mmo-c, mmo-m); Hub `838c6221` (mmo-r); Tutorial `1bf3d64b` (mmo-t, mmo-r); Farming
+`80a0be9c`, Fishing `0bf16022` (mmo-r, mmo-c); Foraging `65358d3c` (mmo-t, mmo-r, mmo-i, mmo-c); Guilds `0d524523`
+(mmo-i). One Java process per server, no player online, no stack line at `de.aetherion`, only the known Essentials
+version line on mmo-r, mmo-d and mmo-c. Forge house 108 block displays + 7 texts and shaft 53 parts unchanged,
+Lullveins `open: false`. The frame survey round Brann's anvil came back (copy in the project files,
+`mining-test/brann-forge-frame-survey-20261204.txt`). Not tested in-game. Rollback: `rollback.sh --all` in the
+minetest3 staging folder.
+
+**Mining test round 2, 2026-12-04 18:36-18:46 CET (round `minetest2`, `main` `06bbdc1a`, PR #294, section "Mining
+test round 2"):** served pack `98133411` (was `be9a825f`). Core `99c3cab9`, Items `8b0f3425`, Quests `7633cb19`,
+AetherMobs `3cefbeca`, Mining `5c3f55c6`, Hub `1f4f7993`, Tutorial `99fe1b55`, Farming `fcb38ff0`, Fishing `34d9a945`,
+Foraging `0ff4d459`, Guilds `71216313`, same servers as above. Clean boot, same Essentials line. Not tested in-game.
+
+**Mining test round 1, 2026-12-04 17:37-17:46 CET (round `minetest1`, `main` `ae5829bb`, PR #292 with the flatter pad
+arcs of PR #291, section "Mining test round 1"):** served pack `be9a825f` (was `659b7fd6`; the Canopy Cleaver
+blueprint's parchment). Core, Items, Quests, Mining, Hub, Farming, Fishing, Foraging and Guilds built from that main on
+mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m wherever each loads (AetherionHub `8abe2e91` on mmo-r replaces `949aa401`;
+its boot log names the pad arcs 11, 17, 20, 20, 29, 26, 30, 30). One Java process per server, no player online, no
+stack line at `de.aetherion`, only the known Essentials version line on mmo-r, mmo-d and mmo-c. Forge house 108 block
+displays and shaft 53 parts unchanged, Lullveins `open: false`. Not tested in-game. Rollback: `rollback.sh --all` in
+the minetest1 staging folder on the PC.
+
+**Jump pads, 2026-12-04 17:08-17:17 CET (round `padarc`, `main` `039c36a0`, PR #290, section "Jump pads: one fixed
+arc"):** AetherionHub `949aa401` (was `58fa16c3`) on mmo-r only. One player was online and got the countdown. Boot
+clean, no stack line at `de.aetherion`. The way back from the Mining Isle flies 119 blocks high in this build; the
+fix is in that section and not live. Not tested in-game. Rollback: `rollback.sh --all` in the staging folder
+`padarc-20261204-1545`.
+
+**Kip's ride and the horseshoes' look, 2026-12-04 15:28-15:37 CET (round `ridehoof`, `main` `79b909a9`, PR #288 and
+#289, sections "Kip's ore line is a ride" and "Temper's horseshoes have their own look"):** served pack sha1
+`659b7fd6` (was `300b1a0c`; 4 new files: the horseshoes' model and sprite, the item model and item definition of
+`minecraft:iron_nugget`; none changed, none removed). Quests `491a0a1d` (was `308e95ef`) on mmo-t, mmo-r, mmo-i,
+mmo-d, mmo-c, mmo-m; Mining `ab9e5a39` (was `5862d7a0`) on mmo-t, mmo-r, mmo-c, mmo-m. Items `50b9594f` and Core
+`ccfea32f` unchanged. No world, no YAML by hand. No player online, no stack line at `de.aetherion`, only the known
+Essentials version line on mmo-r, mmo-d and mmo-c. On mmo-r the forge house kept its 108 block displays and the
+shaft its 53 parts. Not tested in-game. Rollback: `rollback.sh --all` in the staging folder
+`ridehoof-20261204-1517` (backup of the same name; `--pack` puts the old pack back).
+
+**Small points of the playtest plan, 2026-12-04 14:50-14:59 CET (round `smallpoints`, `main` `2c96a868`, PR #285 and
+#286, sections "Recipe Book: all armour under Armor" and "Three more hands at work on the Mining Isle"):** Items
+`50b9594f` (was `5d6e5072`) and Quests `308e95ef` (was `c6bd26e2`) on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m;
+Mining `5862d7a0` (was `55da3cae`) on mmo-t, mmo-r, mmo-c, mmo-m. Core `ccfea32f` unchanged. No pack, no world, no
+YAML by hand (the three crew spots came out of the jar's config defaults into mmo-r's `config.yml`). No player
+online, no stack line at `de.aetherion`, only the known Essentials version line on mmo-r, mmo-d and mmo-c. On mmo-r
+the forge house kept its 108 block displays and the shaft its 53 parts; text displays near the anvil 5 -> 7. The
+console cannot run `/mineisle dev scene:status` (players only), so the three bodies are confirmed by the config
+keys and the clean boot only. Not tested in-game. Rollback: `rollback.sh --all` in the staging folder
+`smallpoints-20261204-1426` (backup of the same name).
+
+**Kalle's chain shaft and Brann's forge house, 2026-12-04 (sections "Lullveins package 3" and "Brann's forge
+house"):** Mining only, on mmo-t, mmo-r, mmo-c, mmo-m, two rounds. Round `chainshaft` 13:06-13:10 CET: `82cf51bc` ->
+`6f70772c` (`main` `fb73d5b5`, PR #279 with #281). Round `forgehouse` 14:00-14:05 CET: `6f70772c` -> `55da3cae`
+(`main` `d8cd3caf`, PR #282 with #283). No pack, no world, no YAML by hand (`shaft-isle` came out of the jar). No
+player online, boots clean. On mmo-r the shaft stands at `18.5 90 590.5` (53 parts) and the house round the anvil at
+`51 90 499` (block displays there 11 -> 108). The Lullveins stay `open: false`. Not tested in-game.
+
+**Hilde's combat lesson, the swing ring, the Lull Drill's look, 2026-12-04 12:22-12:31 CET (`main` `442d4ba5`, PR #277
+with #276, sections "Hilde's combat lesson, and the swing made visible" and "Lullveins package 2"):** served pack
+sha1 `300b1a0c` (was `34c35fd0`; 12 new files: ten swing glyphs, the drill's model and sprite; 10 changed: the
+carrier fonts of the base pack and its overlays, the netherite pickaxe's item model and definition; none removed).
+Items `5d6e5072` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (was `2c0e4c4a`); Mining `82cf51bc` on mmo-t, mmo-r,
+mmo-c, mmo-m (was `9949393e`); Tutorial `47e1485c` on mmo-t and mmo-r (was `951c03c1`). Core `ccfea32f` and Quests
+`c6bd26e2` unchanged. Then the old graveyard on mmo-t's Morningbell, cell by cell over rcon: 220 set, 2 already
+there, none differing (the spot was untouched on the live isle; the world's `isle.json` does not know the graveyard,
+its marks and way come from the jar). No player online; boots clean (no stack at `de.aetherion`; the known
+Essentials line on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island line on mmo-r; on mmo-d one vanilla "POI data
+mismatch" line while Dungeons pre-built a floor world, origin not checked). Nothing tested in-game. The PC slept
+through the first try in the night; the round ran once, at noon. The round's closing ERROR/SEVERE count reads the
+whole latest.log, which also held the night's start: count per start instead. Rollback
+`staging/hildering-20261204-015759/rollback.sh` (`--all`, `--pack`, `--cells back`; scripts: branch
+`claude/hildering-deploy`, `deploy/hildering`).
+
+**One forge, Lullveins packages 1 and 2, 2026-12-04 01:54 CET (`main` `582e25a6`, PR #272 with #271, #273, #275,
+sections "One forge on the Mining Isle", "Lullveins package 1", "Lullveins package 2"):** Items `2c0e4c4a`, Quests
+`c6bd26e2` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (were Items `5e06fc25`, Quests `94fe0e9c`); Mining `9949393e`
+on mmo-t, mmo-r, mmo-c, mmo-m. Core `ccfea32f` unchanged; no pack. No player online during the round; boots clean
+(no stack at `de.aetherion`; the known Essentials line on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island line on
+mmo-r). What the jars did on their own at the first start: on **mmo-r** (the Mining Isle's host) Brann moved up to
+the Forgehand's anvil (`forge-up: true` in `mine-cast.yml`, `forge-site.yml` written by Quests, the Forgehand's row
+gone from `npcs.yml`); the other backends have no forge to merge (mmo-i and mmo-m still carry a Forgehand row for a
+world they do not load, which is harmless). `economy.yml` is version 5 on all six (old file kept as `.v4.bak`). The
+Lullveins world on mmo-r was generated anew (shape 2 -> 4, 16 old files removed) and is open to admins only, as
+before. The drill's own look (PR #276) is NOT in this round. Nothing tested in-game. Rollback
+`staging/forgelull-20261204-005959/rollback.sh --all` (jars only; scripts: branch `claude/forgelull-deploy`,
+`deploy/forgelull`).
+
+**Mining road, shared special ranks, Bonegraft carry, 2026-12-03 23:36-23:44 CET (`main` `0b1c0673`, PR #264 + #267 +
+#268, section "Mining progression, one road front to back"):** Items `5e06fc25`, Quests `94fe0e9c` on mmo-t, mmo-r,
+mmo-i, mmo-d, mmo-c, mmo-m (were Items `214f4232`, Quests `718c7f5d`). Core `ccfea32f` unchanged; no pack, no config.
+Every server empty before its restart; boots clean (no stack at `de.aetherion`; the known Essentials line on mmo-r,
+mmo-d, mmo-c and FancyNpcs' farm-island line on mmo-r). Shared rank records after the round: four (admin, coowner,
+citrus, mvpplusplus). Nothing tested in-game. Open to look at: mmo-t's whole log counts 3709 ERROR/SEVERE lines, none
+of them from this start; origin not checked. Rollback `staging/miningroad-20261203-232823/rollback.sh --all` (scripts:
+branch `claude/miningroad-deploy`, `deploy/miningroad`).
+
+**Playtest fixes, 2026-12-03 22:50-22:59 CET (`main` `c6ef6acb`, PR #263, section "Playtest fixes after the first run
+with a friend"):** Items `214f4232`, Quests `718c7f5d`, AetherMobs `1a416f6e` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c,
+mmo-m (were Items `9856d6fa`, Quests `cac5629e`, AetherMobs `953e5a65`); Mining `e4387fff` on mmo-t, mmo-r, mmo-c,
+mmo-m (was `2d540f4b`); Guilds `134b45af` on mmo-i (was `5b61dafa`); Pit `b725c299` on the hub (was `348e4bad`). Core
+`ccfea32f` on all seven, unchanged; no pack, no config. Every server empty for a minute first, mmo-t first; boots
+clean (no stack at `de.aetherion`; the known Essentials line on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island line on
+mmo-r). Nothing tested in-game. Rollback `staging/playtestfix-20261203-224430/rollback.sh --all` (scripts: branch
+`claude/playtest-fixes-deploy`, `deploy/playtestfix`). **Found at the check: `plugins/AetherionItems/player-ranks.yml`
+is one own file per backend, not shared** (mmo-t and the hub hold no rank rows), so the join overlay of this round
+does not bring a rank given on another backend; ranks on the hub and mmo-t still need a shared file.
+
+**Denser ground arrows and a hub sky without lanterns, 2026-12-02 22:41-22:54 CET (`main` `a7eeffbb`, PR #240 +
+#241):** Pit `a9377cf2` on the hub (was `02032320`: the rising lanterns out of the sky's rotation), then Core
+`45e43203` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (was `502a20bb`) and on the hub (was `fe58197b`): ground arrows
+every 1.8 blocks, eight ahead, and with it the tilt on stairs on the hub too. **All seven servers run the same Core
+again.** Every server empty for a minute first; boots clean (no stack at `de.aetherion`; known Essentials line on
+mmo-r, mmo-d, mmo-c, FancyNpcs' farm-island lines on mmo-r, one vanilla "POI data mismatch" on mmo-d). Rollback
+`staging/hubnolant-20261202-2240/rollback.sh --hub`, `staging/arrows2-20261202-2243/rollback.sh <alias>` (scripts:
+branches `claude/hub-nolanterns-deploy`, `claude/arrows-denser-deploy`).
+
+**The first minutes on MMO-R, 2026-12-02 20:17-20:24 CET (`main` `7f00d643`, PR #234, section "The first minutes on
+MMO-R: arrival, Temper, camels, casino, quest offer"):** served pack `4adef661` (sha1, was `c143a0f2`: 56 new files,
+the three casino pages and the 19 casino items, and 25 changed, `font/default.json` with glyphs E02D-E02F plus the item
+models and item definitions of `gold_block` and eleven stained glass panes for CMD 8500-8522); Items `12e307ab`, Quests
+`1fe6fd13`, AetherMobs `953e5a65` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (were Items `3edb226b` of the console
+wipe round, PR #236, about 19:50 CET; Quests `67b5c010`, AetherMobs `781b8bcc`); Tutorial `e4fbfd1d` on mmo-t and
+mmo-r (was `87c5f495`). Core, the hub and the proxy unchanged. Pack first, then every backend once it was empty for a
+minute (all were), mmo-t first; boots clean (no stack at `de.aetherion`; only the known Essentials "unsupported server
+version" on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island lines on mmo-r; mmo-r says "role main", mmo-t still "role
+isle", 148 props and the summit bell). Backup `backups/mmorfix-20261202-2016`; rollback
+`staging/mmorfix-20261202-2016/rollback.sh --server <alias> | --pack | --all` (the scripts: branch
+`claude/mmor-first-minutes-deploy`).
+
+**Copper in the Morningbell quarry, 2026-12-02 17:34-17:36 CET (`main` `e61ae671`, PR #233, section "Copper in the
+Morningbell quarry: the island's own way to iron"):** Tutorial `87c5f495` on mmo-t and mmo-r (was `a5b0c46b`). Nothing
+else changed (no Core, Items, Quests, pack or config). On mmo-t the quarry was patched in place: 9 cells set to copper
+ore, none changed by hand before. Both backends were empty for a minute first, mmo-t first; boots clean (no stack at
+`de.aetherion`; only the known Essentials "unsupported server version" and FancyNpcs' farm-island line on mmo-r).
+Backup `backups/mbcopper-20261202-1629`; rollback `staging/mbcopper-20261202-1629/rollback.sh --server <alias> | --all
+| --cells back` (the scripts: branch `claude/morningbell-copper-deploy`). An earlier, unused upload
+`staging/mbcopper-20261202-1513` lies beside it.
+
+**The summit bell and notes under the compass, 2026-12-02 14:07-14:15 CET (`main` `3fae8ec4`, PR #227, section "The
+summit bell and notes under the compass"):** served pack `c143a0f2` (sha1, was `b1f43dc6`: adds
+`models/item/world/bell_frame.json` and `morning_bell.json`, changes the two `turtle_scute` files for 8445/8446);
+Core `ab34d567`, Items `dc617471`, Quests `67b5c010` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (were Core
+`fe58197b`, Items `2b7fde8c`, Quests `73480951`); Tutorial `a5b0c46b` on mmo-t and mmo-r (was `fa9b80ec`). **The hub
+keeps Core `fe58197b`** (nothing there draws notes). On mmo-t `decor.json` gains the bell frame (148 props) and the
+summit was patched in place, cell by cell (28 cells set, none changed by hand before); the boot says "The summit bell
+hangs at -50 102 -54". Every backend was empty for a minute first, mmo-t first; boots clean (no stack at
+`de.aetherion`; only the known Essentials "unsupported server version" and FancyNpcs' farm-island line on mmo-r).
+Backup `backups/summitbell-20261202-1305` (old jars, old `decor.json`, old pack); rollback
+`staging/summitbell-20261202-1305/rollback.sh --server <alias> | --pack | --all | --cells back` (the scripts: branch
+`claude/morningbell-bell-deploy`).
+
+**Cleaner ground arrows and Wendell's "!", 2026-12-02 12:50-12:59 CET (`main` `a4a87b0b`, PR #230, section "Hub polish:
+a smooth sky and a guided first minute"):** Core `fe58197b` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (was
+`c4e3f8b5`) and on the hub (was `1a534949`: **the hub now runs main's Core like the game servers**); Pit `02032320` on
+the hub (was `5c252c78`). One restart per server, each empty for a minute first; boots clean (no stack at
+`de.aetherion`; only the known Essentials "unsupported server version" on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island
+lines on mmo-r); the hub music data pack still enabled. Backup `backups/arrows-20261202-1248`; rollback
+`staging/arrows-20261202-1248/rollback.sh <alias>` (the scripts: branch `claude/arrows-deploy`).
+
+**Quiet hub sky, 2026-12-02 12:07-12:08 CET (`main` `b0333591`, PR #228, section "Hub polish: a smooth sky and a
+guided first minute"):** Pit `5c252c78` on the hub (was `d2f1ee51`): the shooting stars and the rising lanterns make
+no sound any more (Robb heard their chimes at random pitches as odd note-block music). Nothing else changed. The hub
+was empty for a minute first; boot clean (no ERROR or SEVERE, no stack or warning from Pit, the hub music data pack
+still enabled). Backup `backups/hubquiet-20261202-1206`; rollback `staging/hubquiet-20261202-1206/rollback.sh --hub`
+(the scripts: branch `claude/hub-quiet-deploy`).
+
+**Morningbell round 5, 2026-12-02 11:14-11:21 CET (`main` `61831b93`, PR #225, section "Morningbell round 5: a calmer
+crab, a quiet isle, guidance inside menus"):** served pack `b1f43dc6` (sha1, was `230f9cad`: only
+`models/item/world/weapon_rack.json` changed); Core `c4e3f8b5`, Items `2b7fde8c`, Quests `73480951`, AetherMobs
+`781b8bcc` on mmo-t, mmo-r, mmo-i, mmo-d, mmo-c, mmo-m (were Core `ac31ba75` on mmo-t and `1a534949` elsewhere, Items
+`79c07f28`, Quests `146599c4`, AetherMobs `084f2bbd`); Tutorial `fa9b80ec` on mmo-t and mmo-r (was `c68e8f33`); the
+regenerated island world on mmo-t (147 props in `decor.json`, 114 named spots, six hidden chests). **The hub keeps
+Core `1a534949` on purpose** (nothing there asks the journal for a focus; the next hub round can take main's Core).
+Every backend was empty for a minute first, mmo-t first; boots clean (no stack at `de.aetherion`; only the known
+Essentials "unsupported server version" on mmo-r, mmo-d, mmo-c and FancyNpcs' farm-island NPC lines on mmo-r). No
+probe. Backup `backups/morningbell5-20261202-1112` (old jars, old mmo-t world, old pack); rollback
+`staging/morningbell5-20261202-1112/rollback.sh --server <alias> | --pack | --all` (the scripts: branch
+`claude/morningbell-round5-deploy`).
+
+**Private island round 5, 2026-12-02 03:38-03:39 CET (`main` `f19361c5`, PR #222, section "Private island round 5:
+an island that explains itself"):** Guilds `5b61dafa` on mmo-i (was `1bc89a5f`; parked on mmo-r and mmo-d,
+untouched). The three extracted starter templates were still the old bundled ones and were replaced on the first
+start (grove `ecee620b`, quarry `a823bf62`, tide `3805b018`); the Isle Dock previews built 167, 127 and 121 boxes. No
+Core, Quests, pack or config change. mmo-i was empty for a minute first; boots clean (no ERROR or SEVERE, no warning
+from Guilds, all seven own plugins enabled, mspt 1.1-1.7 on average). Before the swap the live jar matched main's
+Guilds entry for entry (267 entries, `drift.py`). No probe (single-plugin round). Backup
+`backups/islandpolish-20261202-0319` (old jar, `plugins/AetherionGuilds` packed); rollback
+`staging/islandpolish-20261202-0319/rollback.sh [--data]` (the scripts: branch `claude/island-intuitive-deploy`;
+without `--data` it lists parts still waiting in `dock.owed` and puts the old starters back).
+
+**Hub polish, 2026-12-01 04:25-04:27 CET (`main` `951741b0`, PR #219, section "Hub polish: a smooth sky and a guided
+first minute"):** Pit `d2f1ee51` on the hub (was `223caa69`); the hub's TAB sorted by `%aetherion_tab_sort%` with
+`%aetherion_tab_prefix%` for `_DEFAULT_`, `default` and `admin` (the two own prefixes in users.yml kept) and Core
+`network.language-picker: false` (`tools/skyisle/patch_hub_config.py`); the data pack
+`world/datapacks/aetherion_hub_music.zip` (54 overworld biomes, enabled); served pack sha1 `5c9c1ca5` (was
+`253ff86f`: adds `assets/aetherion/sounds/hub/hall_of_realms.ogg`, `sounds.json` gets `hub.music`); AetherionProxy
+`1d596d71` (was `d59f360e`, the `aetherion:pack` words). One hub restart and one proxy restart, the whole network
+empty for a minute first. Boots clean: no ERROR or SEVERE, nothing from Pit but its own lines; TAB warns about four
+missing optional config sections (refresh interval, date and time format, time offset) and uses its defaults. Before
+the restart two proxy java processes ran in the proxy folder; the restart stopped both and started one. No probe
+(hub-only round). Backup `backups/hubpolish-20261201-0421`; rollback
+`staging/hubpolish-20261201-0421/rollback.sh --hub | --pack | --proxy` (the scripts: branch `claude/hub-polish-deploy`).
+
+**Morningbell round 4, 2026-12-01 05:07-05:16 CET (`main` `f4b3a776`, section "Morningbell round 4"):** the served pack `230f9cad` (was `5c9c1ca5`: + world props, `turtle_scute` 8401..8440), AetherMobs `084f2bbd` on the six mmo backends (was `2b6eebe4`), Tutorial `c68e8f33` on mmo-t and mmo-r (was `173bfb75`), the regenerated island world on mmo-t (117 marks, 145 props in `decor.json`). Live probe (`probe6.mjs live`) 35/35. Rollback `staging/round4-20261201-0506/rollback.sh --server <alias> | --pack | --all`.
 
 **Morningbell round 3, 2026-12-01 03:04-03:13 CET (`main` `1d0e7a26`, section "Morningbell round 3"):** Items
 `79c07f28` and Quests `146599c4` on the six mmo backends (were `118ff5f9` / `1c711d95`), Tutorial `173bfb75` on mmo-t
@@ -401,9 +685,116 @@ lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanu
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
+## Robb's second full run, round 1 (2026-12-05, cloud session, PR #310, live since 02:27 CET, round 11)
+
+Robb's list from a fresh run through hub, Morningbell, mainland, the new Mining Isle and the Lullveins. Not in here
+(round 2, larger builds): the cutscene frame, the place banner, the Lullveins lifts that run by themselves, shaft
+entrances, bigger mines, sky beams, the lamps quest, the Ore Troll's own model, the Surveyor's table prop. The look of
+the new isle itself belongs to the isle's own work. Nothing below was seen in the game: no Paper server runs in the
+cloud. Needs a pack swap (blue bar, Pet Biscuit, Journal covers).
+
+- **The blue bar on top** was the HUD carrier's own boss bar: its hiding relied on a core shader
+  (`position_tex`), which stopped holding after a pack push in the middle of a session. Now the pack makes the blue
+  bar's texture clear (`boss_bar/blue_background.png`, alpha 0) and the shader is gone from pack and build
+  (`gen_carrier.py`, `build_served_pack.py` drop list). BLUE is the carrier's alone: the five real BLUE bars were
+  recoloured, `HudFocus` falls back to WHITE.
+- **Hilde's golem under the straw dummy:** `WildlifeLooks.attach` made every golem visible again; training dummies
+  (tag `aetherion_training_dummy`) are left alone, and `TrainingDummy` re-hides its golem each tick.
+- **Strike Rhythm** is back under the crosshair, small (`HudFocus.slim`, a thin strip and one label line); the top
+  card is gone. Robb had asked for smaller, not removed.
+- **Horse:** the click that mounts also "used" the horseshoes and sent the mount away (`MountService`, 10 tick
+  guard); an unmounted horse now waits 15 s.
+- **Arrows** walk a found way: `WayFinder` (Core, A* over standable blocks, built ground preferred, never loads
+  chunks, partial way when the budget ends) and `HintTrail` (one draw per compass tick, re-search when one strays).
+  They stay while riding a horse. `HintTrail.pin` / `TalkAccess.guideTo` lay a guide's own way for up to two minutes.
+- **Hint cards say what to do** (verbs: "Mine ore here until an Ore Troll crawls out"), and M3 off the isle names
+  the pad and why. **M7:** without a Pocket Press or Forge charm the card leads to the press recipe first. **M8**
+  names the lift to the Last Lamp.
+- **Swing ring on mmo-r:** shows with a melee weapon as soon as a monster is within nine blocks, not only after
+  the first hit.
+- **Surveyor and Brann** speak first; the desk opens from one chip under their line (`NpcListener.thenOpen`). The
+  Surveyor desk's result is a drawn pocket.
+- **After Old Wick:** Quests asked a hardcoded old-isle spot for Otto and the chain shaft; it asks Mining now
+  (`MiningAccess.isleSpot`). **Maren is back as the isle's guide** behind the gate (`mine-guide.maren` in Mining's
+  jar config, placed by `LandingMerge`): where first (arrows to Otto), the way down (arrows to the Haul Road,
+  `mine-guide.haul-road`), the lift, the forge, what bites. Old Wick keeps his place. If the isle is generated anew
+  with another layout, the two `mine-guide` spots must follow (they are not written by `places.py`).
+- **Lift board:** a book page, the stops in one column like the shaft; a shut stop is the next goal (call ring),
+  says how it opens, and a click lays arrows to the Haul Road; a bell counter shows the station bells rung.
+- **Death** on the Mining Isle brings one back to the opened lift stop at that depth (else the landing), on the
+  Farming and Fishing isles to their landing (`RespawnWhere`, Core, runs after the Hub's rule). The Forage Isle has
+  no landing in its API yet and keeps the Hub's rule.
+- **Lullveins:** `/lullveins` inside returns to Kalle on the Kernring, and Kalle says so on arrival. The Vein
+  Siphon's ore gives voices (`LullRun.harvested` from `MiningListener.sealForVacuum`). The run bar says the next
+  step where one stands ("Mine ore here: Sky Voices 2/4", "ready, right-click a pillar", "Heaven sings, Kalle's lift
+  takes you down"), and a caught voice says what it counts toward.
+- **Armour blueprint:** after a craft the see-through recipe of the next missing piece shows at once
+  (`LessonGhostListener.onCraft`).
+- **Pet Biscuit:** own sprite (cookie CMD 3210, `gen_pet_biscuit.py`), and AetherMobs in the Recipe Book has two
+  pages (Catch Spheres, pet food), so the lesson's call ring sits on the page button first.
+- **Charms:** shift + left click in the plain inventory swaps a charm into the off hand (`CharmQuickSwap`).
+- **Overflow stash:** `Stash` (Core) with its keeper in Items (`OverflowStash`, `stash/<uuid>.yml`, 270 stacks).
+  What the game hands a player with a full bag (rewards, crafts, purchases, loot; 76 give sites rewritten) waits in
+  `/stash` (alias `/ablage`) and a note under the compass says so. Mined blocks with a full bag still drop.
+- **Full bag:** the Journal's hotbar book wears an ember cover with a lit frame round the slot (book CMD
+  7920-7922, `gen_journal_cover.fulls`), its name turns red.
+- **Films:** the lens's yaw and pitch reach the client in 1.4 degree steps; with a 3 tick glide slow pans
+  twitched. `CineCam.GLIDE` 12 with frames fed `LEAD` ticks ahead: Morningbell's films, the ferry (ship and lens
+  alike), the opening orbit, the island landing. The exile films keep their own glide (their barge is tied to it).
+  The departure from Morningbell shows one held caption instead of four quick ones.
+- **Not possible from the server:** locking the inventory key, F5 and the chat key during a film. They are client
+  keys; the Lullvane client mod can lock them (a film flag over a plugin channel), the server cannot.
+- Cloud leftovers: branches `claude/m2-cache` and `claude/m2-jars` (Maven artifacts for cloud builds) cannot be
+  deleted from the cloud; they are never merged.
+
+## Robb's second full run, round 2 (2026-12-05, cloud session, PR #312, live since 03:24 CET, round 12)
+
+The bigger builds from the same list (Robb's message of 2026-12-04 23:16 UTC). Nothing of it has been seen in a
+client: the cloud cannot run one. What could be checked without one is named per point.
+
+- **Lullveins shape 5** (`LullShape.VERSION` 5: the Lullveins world on mmo-r was generated anew at the start of round 12).
+  The six beams run free (notches where rock stood in the way; an offline walk finds 0 cells in a beam). The mines
+  are larger, with stope rooms and ramps between the pillars; every level is reachable from the plaza. The lift is
+  a paternoster in two lanes (up on the left, down on the right, a short stop at every level, riders are set down
+  before a cage leaves through the roof or the floor), with a pit under it in Hell and a timber winding house over
+  it in Heaven (`LullShape.liftEnd`, `LullLift`). The resonance pillars are set pieces (plinth, banded shaft with
+  rune lights, capital, crown round the crystal). **Every lantern is a light block with a lamp prop on it**
+  (`LullLamps`, 683 of them, spawned per loaded chunk; the cage lamp and the two lamp finds are props too): Robb's
+  rule that all lamps are custom props holds in this world as well.
+- **The finds are Kalle's task** (`LullFinds`, PDC `lull_crew`): a find before the task only shows its note card.
+  With a drill Kalle waves the player over, his dialogue reacts to what was already found, and from then on a hint
+  bar inside the galleries names the level and the direction of the nearest missing find, roughly. Nothing of it in
+  the chat.
+- **The Surveyor's table**: a prop of his own in front of him (`gen_quest_items.py`, iron nugget 8612; Quests
+  `NpcProps` places it where three cells are free, with one barrier block, switch `npc-props.surveyor.enabled`).
+- **The island pads on the mainland** carry names on the place plate instead of "Wilderness" (Hub
+  `MainlandNames`: Miner's, Forager's, Farmer's, Angler's Leap, read from `island-pads.pads.origin_to_*`).
+- **The Tiny Ore Troll has its own body and voice.** Still the baby zombie underneath (walking, hits, hit box),
+  unseen and silent; six item displays ride it and `OreTrollLook` poses them every tick (waddle by speed, head
+  towards its target, fists on a hit, a flinch when struck, climbing out of the ground, falling to rubble; the
+  zombie is removed a tick after death, so no vanilla puff). Models `gen_mob_models.py` (codes 8701 to 8707 on
+  `popped_chorus_fruit`, folder `item/mob`), voice `gen_mob_sounds.py` (synthesized; events `mob.troll.*` in
+  `sounds_mob.json`, merged by `build_served_pack.py`). Its lines left the chat (notes, action bar).
+- **The film frame and the place banner** (Core `HudStage`, Items `ScreenArt`, `gen_carrier.py`). The text shader
+  decodes a fourth colour, `(79, 16 * mode + p, 64 * fade + palette)`: glyphs set to a corner, an edge or the middle
+  of the screen, stretched between the corners or out of the middle, at four fade steps. The frame (thin gilded
+  line, corner ornaments, two pendants, a soft letterbox shade) stands while a film runs: `CineCam` raises it by
+  itself, the guild landing and the opening orbit say so too. The banner writes a place's name under the top bar
+  when a player arrives somewhere new (the place plate's name once it held 16 ticks; never "Wilderness"; the same
+  place again after two minutes at the earliest; switch `hud.place-banner`); `HudStage.banner` lets a plugin raise
+  one with a second line. Checked without a client: the real pen output, laid out like a boss bar title and drawn
+  through the shader (ported to GLSL ES) in headless WebGL at 720p, 1080p and 1440p and three GUI scales.
+
+Told Robb as limits: keys cannot be locked during a film from the server (inventory, F5, chat); only the client mod
+could, by a film flag. A pack generator run on another machine rewrites the bytes of unchanged PNGs: check the
+pixels and revert those.
+
 ## Resource pack (2026-10-21)
 
-**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `783a601b` (2026-11-29 06:36 CET,
+**One pack for the whole network, sent once by the proxy.** `Aetherion_texturepack.zip` sha1 `5c9c1ca5` (2026-12-01 04:26 CET,
+the hub's music: `assets/aetherion/sounds/hub/hall_of_realms.ogg` and the event `aetherion:hub.music`, 1 new file, 1
+changed; before: `253ff86f` of 2026-11-30 ~20:35 CET, the market stall models; the swaps between 2026-11-29 and
+then are logged under "Live plugin builds"; before them: `783a601b` of 2026-11-29 06:36 CET,
 Pet bodies 2.0: 1720 pet part models and atlases under `assets/aetherion/{models,textures}/item/pet`, their codes
 20001-21570 on `minecraft:phantom_membrane`, and the first-person transform of the five Catch Sphere models; 1722
 new files, 5 changed; before: `352a6102` of 2026-11-28 20:51 CET,
@@ -419,6 +810,8 @@ between hub, mmo-r, mmo-d, mmo-c and mmo-i never reloads resources. The hub has 
 hearts are hidden network-wide, and the Pit shows HP as text on the ActionBar.
 
 Pack swap: build with `AetherionItems/tools/build_served_pack.py <live.zip> <out.zip> <1.21.1 client jar>`
+(the client jar on Robb's PC: `IdeaProjects\_deploy\client-1.21.1.jar`, copied 2026-12-01 from the Modrinth App's
+`%APPDATA%\ModrinthApp\meta\versions\1.21.1-0.19.5\` jar, the official client; the old launcher's `.minecraft` is gone)
 (the live zip plus exactly the HUD/GUI paths the generators own; never copy the repo pack's item models or
 textures, they are stale) and upload it over the served zip. That is all: the proxy re-reads the zip's hash
 every minute and sends a changed pack to everyone online. No `server.properties` edits, no restarts.
@@ -645,9 +1038,9 @@ the world. Its void world `aetherion_hush` is only created on the backend where 
 
 Plan: doc "Private Insel: Onboarding-Konzept", tab "Umsetzungsplan" (v2, four packages). P1 (PR #155) live on mmo-i
 since 2026-11-21 17:03 CET. PR #156 adds P2-P4, deployed to mmo-i with one restart (see LIVE_STATE).
-- Stages 0-3 on personal islands (`island/Stages.java`): First Shift, Werkhof, Foreman's Hall, Grand Hub. The Hub
+- Stages 0-3 on personal islands (`island/Stages.java`): First Shift, Werkhof (Workyard since 2026-12-01), Foreman's Hall, Grand Hub. The Hub
   tier and Island Tier follow the stage (no coin upgrades there); guild islands keep the Hub-tier ladder.
-- Hand press at the Hub (128 Cobble -> 1 Compressed), stage-0 ramp (`stages.ramp-multiplier`, default 10).
+- Hand press at the Hub (128 Cobble -> 1 Compressed), stage-0 ramp (`stages.ramp-multiplier`, default 10; gone since 2026-12-01, see "Private island round 5").
 - Dock (`island/DockService.java`, `menu/DockMenu.java`, Role.EXPORT): phase contract = stage gate, a daily, two
   regular contracts, a Guild Order when the owner's guild has its Guild Hall (coins to the guild bank), surplus
   sold for Dock Marks (1 per 512 raw-equivalent, stage 1+). Dock Marks buy cosmetics only. Airship is cosmetic;
@@ -1420,6 +1813,22 @@ smooth film; nothing gifted on arrival.
 - **Next in the same plan**: the mount (horseshoes forged at Temper's anvil with a short scene, a stable, a whistle, a
   Rig body on an invisible horse, a load test with 5 to 10 riders), then the ship arrival film.
 
+## Console player wipe (2026-12-02 evening, live)
+
+Robb (12-02): "wenn ich sage wipe, dann wipe" - he and his friends replay Morningbell until it is solid, and Claude
+must be able to wipe one player on his word without the menu.
+- `devmenu wipe <name|uuid>` (console and rcon only; in-game `/adev` is unchanged) runs the same
+  `PlayerWipeService.wipe` as the DEV menu's Full Player Wipe. A name must be online on or known to that server
+  (`getOfflinePlayerIfCached`), else give the UUID. No backup, no confirm. Ranks stay.
+- Run it on all six mmo backends, mmo-t first (`deploy/playerwipe/wipe.sh <name|uuid>` on branch
+  `claude/console-player-wipe-deploy`): each backend empties what it holds of the player in RAM (the multi-player
+  YAMLs such as coins.yml), which closes the gap named under "Limit" below; the first run already deletes every
+  file named after the player. Never while another deploy restarts backends: one that is down keeps the rows.
+- Live since 2026-12-02 19:54 CET (PR #236, main `d2c6fdbc`, Items `3edb226b` on the six mmo backends; the MMO-R
+  first-minutes deploy at 20:24 CET carries it on in Items `12e307ab`). Robb (A3therion) wiped with it at 20:41 CET.
+- Not cleared for a player who is offline: the Eldervale, Angler and Mine isle profiles (multi-player YAMLs that
+  only reset through the online path) and the hub's Pit games.
+
 ## DEV wipe resets Morningbell (2026-11-29 evening, cloud session, Items only)
 
 Robb (11-29): wiped himself to test the tutorial again, but the lobby still sent him to the main world. Why: the
@@ -1709,21 +2118,33 @@ Known gaps:
 29 worktrees exist, 14 with uncommitted files. All branches were mirrored to
 `origin/backup/2026-10-02/*` on 10-02.
 
-## Website (live on donnernet.de since 2026-11-19, PR #148, main `55ebc808`)
+## Website (lullvane.com; rebuilt 2026-12-01 with real screenshots, cloud session)
 
-`website/` holds the new donnernet.de: one continuous 3D camera take over one in-game day, EN and DE. Start with `website/README.md`.
-The home page is a server page, not a game: hero, one statement, six frames with a line each, join. Depth lives in the wiki.
-The page opens on the main island (MMO-R world, `world/region`, baked 2026-11-19): Anker Harbour at dawn, the Capital, the fields
-and Southwood, the whole island from above, then the starter islands off the west coast, the prison under the clouds, the Exile city
-once at night (late game, never the face), and back to the harbour. `island.wasm` is not in git (purchased map, OriginBuilds); the
-deploy copies it in. Bake steps in `website/README.md`.
-Deployed 2026-11-19 21:04 from main: `dist/` plus `island.wasm` copied over `/var/www/donnernet.de` (launcher kept), backup of the
-old site in `/root/aetherion-ops/backups/www-donnernet-20261119-210454.tar.gz`. The build values live in the deploy clone's
-`website/.env.production.local`, never in this repo. Robb cleared the OriginBuilds licence for the site on 11-19.
-Still open:
+`website/` is lullvane.com (donnernet.de redirects to it), EN and DE. Start with `website/README.md`.
+Robb (12-01): the 3D take looked artificial ("nicht echt gerendert"), scrolling was too fast and too busy; he wants a calm
+small site about the server plus the wiki, and a friend missed the older feeling of exploring something. So:
+- **No more 3D.** `src/world/`, `public/world3d/`, `public/posters/` and the bake scripts in `forge/` are gone (they stay in
+  git history before this change; `island.wasm` was never in git). Normal native scrolling; the only motion is a short
+  fade as a section comes into view (`.reveal`, off with reduced motion). Inner pages sit on one still night sky
+  (`public/ui/stars.png`).
+- **Home = the way a new player goes**, six stops (`components/home/Journey.jsx`): lobby, Morningbell, Anker Harbour and
+  the Capital, skill isles, pets, your own island. Each stop is a postcard with a real screenshot that opens a small
+  gallery (arrow keys, swipe, Escape). Pets show three Aetherlex tooltips instead of a photo; your own island shows the
+  three starter islands (Grove Camp, Quarry Outpost, Tide Dock) rendered from `AetherionGuilds` templates. Then
+  "Further on" (dungeons, Exile) and the join steps over the lobby's moon gate at dusk.
+- **Screenshots** (`src/shots.js`, `public/shots/`): 26 real client shots (vanilla 1.21.1, served pack, HUD off, no
+  shaders) from private offline copies of hub, mmo-t and mmo-r on the box, taken 2026-12-01. The script and spot list are
+  private (`aetherion-ops/site-shots/`). Raw JPGs of that run: branch `claude/site-shots-20261201` (not for main). Four
+  mmo-r spots were inside the cloud layer (y 208) and need a lower camera if wanted: capital_a, fields_a, southwood,
+  summit. `forge/shots.py` makes the served widths.
+- **Wiki** brought up to date: FAQ (lobby, Morningbell, Journal Today page, `/language`), Skills (Morningbell, Journal,
+  Ansel's booster), World page now lobby → Morningbell (all nine teachers in order) → Anker Harbour and the Capital
+  (Miss Ledger, Temper, Cinder) → skill isles → Amethyst Mines → your own island → Throne of Ashes, with pictures.
+Deploy: build from a clean `main` with the deploy clone's `website/.env.production.local`, copy `dist/` over the web root
+(launcher kept); old `world3d/` and `posters/` folders can go from the web root. Still open:
 - Impressum and Datenschutz: put aside by Robb on 11-19; a German site with accounts usually needs them.
-- The boss list on the page and in the wiki.
-- Real-device performance (tested on desktop GPU and a software renderer; phones fall back to stills when too slow).
+- A live map (BlueMap or similar) was Robb's optional idea; it needs a plugin on a live server, so later.
+- Real pet screenshots for the pets stop, and the four cloud-layer spots.
 
 ## Morningbell look: library builds (2026-11-30, cloud session)
 
@@ -1768,9 +2189,9 @@ mainland's horse three minutes after landing). Branch `claude/morningbell-round3
   rolls (only slams), a dash, with stamina explained and the move under the crosshair (HudFocus). Old Clanger: the
   move to make (and NOW when the mark turns white, "hit him" while he is open) under the crosshair the whole fight,
   no jump in the claw's third, the player's own key bindings in every prompt (`Txt.keys`, tokens `{swap}`
-  `{sneak}` `{jump}` `{sprint}`). The pet sits fights out (ring and Flat). Ore other than stone and coal stays in
-  the wall for lesson players (`IsleRules.onLessonOre`, priority HIGH: after Mining's own LOW handler, which lifts
-  earlier cancels). One log line per finished step: `[Morningbell] <name>: <STEP> <seconds> s, next <STEP>`.
+  `{sneak}` `{jump}` `{sprint}`). The pet sits fights out (ring and Flat). Ore other than stone and coal stayed in
+  the wall for lesson players (`IsleRules.onLessonOre`; gone in round 5: no artificial limits, the pickaxe's tier
+  decides). One log line per finished step: `[Morningbell] <name>: <STEP> <seconds> s, next <STEP>`.
 - World (`tools/isle`): lamps are block posts (stone foot, spruce post and arm, a real hanging lantern;
   `decor.lamp`), no longer the small Harbour Lamp prop (`decor.json` keeps 16 props: stalls, benches, telescope).
   Wren and her fold moved to the Tower Meadow under the Old Watch (`site_fold.py`, 66 blocks from Hob; the trail
@@ -1784,3 +2205,1816 @@ mainland's horse three minutes after landing). Branch `claude/morningbell-round3
   anvil, Aetherlex, the four drills and Old Clanger with real inputs (all green: drills 78 s / 15 s / 18 s / 3 s for
   a bot, boss 96 s); `round3b.js` plays Wren at the new fold, the iron that stays in the wall, a hidden chest
   (green; the bot's own view shows the cancelled ore as air, the server keeps it).
+
+## Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays (2026-12-01, PC session)
+
+Robb after round 3 (12-01 03:37): lamps as custom prop models, not blocks; a prop cart and track for the mine, ideally
+with a miner at work (maybe a small side quest); buildings at a top server's level, nothing that reads as generated;
+props that look great and cost little; a few more wild pets; the pet lesson says the Aetherlex pays off, maybe
+spheres every few catches. Branch `claude/morningbell-round4`.
+- Pack: world props (`AetherionItems/tools/gen_world_props.py`, `minecraft:turtle_scute` 8401..8440, models and
+  textures under `item/world`, copied by `build_served_pack.py`): street lamp, twin lamp, wall lantern, low stone
+  lantern, quay lamp on a mooring pile, post-top lantern (all with their lanterns' centres in `world_props.json`, so
+  the generator puts a light block there), rail, buffer, mine cart and its load, coal bunker, tool rack, stone
+  pallet, wheelbarrow, finger post with picture boards (bell, harbour, quarry, forge, village, farm, fold, watch,
+  light, flat, camp: vanilla item icons), rowboat, fish rack, creels, sacks, weapon rack. Element rotations only in
+  22.5-degree steps; a prop's own yaw is free (curved track = straight pieces turned a few degrees each).
+- World (`tools/isle`): `decor.put` / `lamp` / `lamp_wall` / `signpost`; every lamp is a prop with a light block and a
+  chain hidden in its post (a thin thing to bump into): 41 street lamps, a wall lantern by 11 front doors
+  (`houses.dress_front`), post-top lanterns on the arch bridges and the pier's piles. The quarry: an adit (timber
+  sets, a portal with a little roof) at the end of the seam's notch, the track as props on one smooth line from the
+  face to a buffer and the coal bunker (`isle.json` "lines": {"cart": [...]}, read by `Marks.line`), tool rack,
+  stone pallets, wheelbarrow; the coal lesson's mark moved off the line (`coal_seam` at the west stretch of the
+  seam). `site_props.py` (after the plants): six finger posts at the forks, rowboats (one on the beach, two on the
+  water), fish racks, creels, sacks at the mill, market and farm. The wreck in tarred dark planks with pale frames
+  and deck (it read as a heap), the Flat's clay only as a rim round the pools, the sparring ring of packed mud
+  (dirt paths sank into a pattern of pits), weapon racks at the Old Watch. Six more wild pet spots (cat, pigeon,
+  deer, hawk, turtle, a rabbit): thirteen kinds on the island. `decor.json`: 145 props.
+- Tutorial: `QuarryWorks` (replaces `QuarryCart`): Dobb (cast member `dobb`, own skin from Grett's, signed on
+  staging, in `skins-signed.yml` once the live server signs it) hacks at the face in the adit, heaps the load into
+  his tub, pushes it along the line, tips it into the bunker and pulls the empty tub back by its bar; the tub and
+  load are item displays moved every other tick with teleport interpolation, tipping is a transformation about the
+  front axle. Every third loop (`isle.dobb-stick-every`) with somebody near, the tub sticks at the bend and Dobb
+  calls for a shove; a right click on the tub (an Interaction box) rolls it on and pays `isle.dobb-thanks-coins`
+  (25) once (tutorial file flag `dobb:shove`, visitors once per server run). Nothing exists unless somebody is
+  within 64 blocks. Wren: filling the Aetherlex pays, thirteen kinds live on the island.
+- AetherMobs (network-wide jar): every third new Aetherlex entry pays `aetherlex.milestone-spheres` (2) Common Catch
+  Spheres (`aetherlex.milestone-every` 3), every tenth a Rare one on top; a bar under the crosshair says how far
+  the next reward is, the Aetherlex tab has the same line; `/pet lexreward` (dev) runs the reward for tests. A
+  failing reward never undoes the catch.
+- Tests (staging `/root/tut-stage`, `bot/round4.js`, scripts in `aetherion-ops/tut-stage/round4/`): props listed
+  (129 world props) and shown (41 displays round the quarry), the Aetherlex reward fills the bag, the shove pays 25
+  coins once, the new wild pets live; `round3.js` / `round3b.js` still green. A bot's click on an Interaction
+  must send interact-at before interact (Grim's PacketOrderC, watch-only, swallows the bare one); a real client
+  does that by itself.
+
+## The summit bell and notes under the compass (2026-12-02, cloud session)
+
+Robb, 2026-12-02 11:30-11:36 CET: his brother did not recognise the bell on the mmo-t summit ("ne eigene art prop
+bauen ... minimal markieren"), and the small yellow popups in the middle of the screen ran into Tolly's talk ("nur so
+subtile kleine pop-up infos" under the compass, pulsing once; big things stay in the middle; the boss bar stays the one
+lasting objective). Branch `claude/morningbell-bell`.
+
+- Live since 2026-12-02 14:15 CET (see "Live plugin builds"), PR #227.
+- **The summit bell** (`isle/MorningBell`, `tools/isle/site_bell._ring_bell`): a bell house of its own instead of a
+  game bell in fences and stairs. The frame is a world prop (`turtle_scute` 8445 `bell_frame`, scale 1.25: two timber
+  posts on stone plinths one block either side, knee braces, a gabled roof with its gable to the Landing, a lantern on
+  the east post with a light block), listed in `decor.json`; chains hide in the posts, barriers under the bell and its
+  rope, a paved pad. The bell is the tutorial's own item display (8446 `morning_bell`, drawn in the frame's model space:
+  a gold bell three times the game's, copper bands, an iron clapper, a pull rope with a red grip at hand height); it
+  reads the frame's spot, turn, scale and lift from `decor.json`. A click box round bell and rope rings it (right or
+  left click; a click on its barriers too): three full swings about the hinge on the sunrise's beat (0, 44, 88 ticks),
+  then it dies away; others near hear the tolls from the bell, the ringer from the sunrise. The mark, only for whoever
+  still has to ring it: a soft gold outline (a second, outlined bell shown only to them, the plain one hidden from
+  them) and a slow sway of 3 degrees; the bell is lit at full brightness before sunrise. The sky arrow over it rises
+  higher (lift 1.8) so it clears the roof (the old roof slab swallowed its tip). Without a frame in `decor.json` the
+  old block bell still rings.
+- **Notes under the compass** (Core `api/HudNotes`, Items `hud/HudSlots.notes`, Quests `HudCards.underCompass`):
+  every small card (`Kind.TOAST`: `Cards.toast`/`Cards.note`, the quest step toasts, the isle's `Guide.note`, the
+  island's toasts) is drawn under the compass by the pack HUD instead of in front of the eyes, wherever the pack HUD
+  draws for that player (else the old card). A title plate (its mark, the bold title in the note's colour) over a body
+  plate (each row on its own line, up to three lines; too long: the last row, usually "Next: ...", goes, then it
+  flows together), newest first above the cards, at most two. It comes in with one pulse (bright, softer, its own
+  colour), a strip runs down while it stays (the old hold plus 26 ticks, plus 16 per extra row), it dims for the last
+  10 ticks. `hud-cards.toasts-under-compass: false` (Quests config) puts them back in front of the eyes. Big cards,
+  talk and the boss bar are unchanged.
+- **Pack**: `models/item/world/bell_frame.json`, `morning_bell.json` and their `turtle_scute` codes (8445, 8446).
+- **World**: only the summit changes (28 cells: the old frame, the bell, the pad, chains, barriers, one light block)
+  and `decor.json` gains the frame (148 props). The live world is patched in place, cell by cell and only where a cell
+  is still as round 5 left it, instead of swapping the world (Robb's hand edits stay).
+
+## The first minutes on MMO-R: arrival, Temper, camels, casino, quest offer (2026-12-02, cloud session)
+
+Robb's mmo-r list (`audit/ROBB_FEEDBACK_2026-12-01_DAY.md` in the project files, mmo-r part and the 14:27 addendum).
+Branch `claude/mmor-first-minutes-fixes`, PR #234; live since 2026-12-02 20:24 CET (see "Live plugin builds").
+
+- **Arrival** (Tutorial `FerryArrival`, `MainArrival`): a graduate used to stand on the Capital for a moment (the hub
+  join teleport), then the film started 30 ticks later and set them down again. Now the join spawn is the film's
+  opening shot, the film starts in the join, a guard keeps other teleports off the camera while it runs, and the white
+  holds until the character transport has delivered: one spawn. One or two frames of sea can still show before the
+  white sheets.
+- **Temper** (Tutorial `MountChain`, `lang/de.yml`): takes six iron from anyone who has them; no hidden Mining Pickaxe
+  2 gate. The pick-2 line only says where iron comes from. After paying, pick 2 still needs its own iron.
+- **Camels out** (Items `AnimalZoneService`, `NaturalSpawnGuard`, `WildlifeLooks`; AetherMobs `PetFactory`): no camels
+  in the desert pool or the animal-zone mix, the spawn guard cancels and culls strays (pets and protected mobs stay),
+  the camel pet's wild weight is 0 until there is a desert or beach. Caught camels stay.
+- **Casino** (Items `CasinoGames`, `CasinoService`; art `tools/gen_casino_art.py`, drawn through `gen_gui_chrome`):
+  the floor, Slots and Roulette each have their own page (THEMES `casino`, `casino_slots`, `casino_roulette`, glyphs
+  E02D-E02F): night velvet with gold inlay, brass sockets, a reel window, the roulette wheel drawn into the page. The
+  glass items are pack art on the same panes (`gui_icons.json`, CMD 8500-8522: bulbs that breathe out of step as
+  animated textures, payline lamps, WIN lamp, empty reel, gold felt after a win, a veil after a loss); without the pack
+  the old glass shows. The server still only moves colours every 1.5 s. Run `gen_casino_art.py` after
+  `gen_gui_icons.py`.
+- **Quest offer** (Quests `talk`: new `RoundPanel`, `TalkChrome`, `TalkUx`; `TalkPanel` is gone): replies and the
+  quest card are opaque round panels with a rim in the NPC's colour, popping in like the talk field, in the NPC's
+  plane (0.2 forward instead of 0.92). The lit reply is the one the crosshair ray meets on the drawn box (exact, the
+  panels face the camera; rows touch, no dead band), and every click takes what is under the crosshair at that moment.
+  Click boxes are rows of narrow Interaction tiles (a wide square box reached toward the player). Minecraft's limits:
+  an empty-hand right-click reaches entities only within 3 blocks (beyond that nothing is sent; left-click and scroll
+  work), and third person aims imprecisely.
+
+## Copper in the Morningbell quarry: the island's own way to iron (2026-12-02, cloud session)
+
+Robb, 2026-12-02 14:25 CET: no hard wall at the iron on Morningbell ("man kann doch auch eine Mining-Rüstung machen
+... mach doch meinetwegen auch noch ein bisschen Kupfer hin, dann kann man sich halt die erste Rüstung machen ... man
+soll ja auch auf dem Tutorial auf der Island ein bisschen rumexperimentieren können"). Iron stays at 24 Mining Power
+network-wide; the island now has the whole way there. Branch `claude/morningbell-copper`.
+
+- Live since 2026-12-02 17:36 CET (see "Live plugin builds"), PR #233.
+- **The way**: the first pickaxe has 10 (copper 14, iron 24); eight coal round it make the Mining Pickaxe (14), which
+  takes copper; copper ore pays a copper ingot; the Mining Chestplate from eight copper adds 10, so pickaxe and
+  chestplate are 24 and take iron. Mining Armour I is vanilla copper shapes, no gate.
+- **World** (`tools/isle/site_quarry._seams`): the east end of the quarry's north face, under the crane, is a copper
+  seam two blocks high (`COPPER_CELLS` 6, 12 copper ore; was 3 in the corner); the coal seam keeps the rest of the face
+  (24 cells). Live it is patched in place: 9 cells (`deploy/mbcopper/cells.txt`), no world swap.
+- **Grett** (`Director.grett`, TRY_IRON): the real numbers (his line said the first pickaxe had 14; it has 10), the
+  way above, where the copper is, "Abbaukraft" in German like the item tooltips (also in the booster gift's line). A
+  player who breaks the iron at that step (`Director.onBroken`, fed by Mining's break note) gets "It gave way!" and
+  its own opening line instead of "Didn't budge"; only a swing Items refuses (`IsleRules.onSwing`) is the lesson's
+  "Didn't budge" (a swing it lets through only starts the dig).
+
+## Morningbell round 5: a calmer crab, a quiet isle, guidance inside menus (2026-12-02, cloud session)
+
+Robb's tutorial notes of 2026-12-01 11:22-11:50 CET (`/mnt/project-files/audit/ROBB_FEEDBACK_2026-12-01_DAY.md`, mmo-t
+part) and the BBNecraft playtest (the Aetherlex tab never rang). Branch `claude/morningbell-round5`.
+
+- Live since 2026-12-02 11:21 CET (see "Live plugin builds"), PR #225.
+
+- **Old Clanger** (`isle/Boss`): slower and readable. One prompt at a time under the crosshair, held 3-4 s
+  (`HOLD` 60 ticks), long windups, an opening after every attack (`OPEN` 1.6 s); the jump is one attack of three
+  patterns (`PATTERN`: jab; slam, jab, jab; jab, jab, slam), not the main one. No instruction lines in the action bar.
+- **A quiet isle** (`isle/Director.hint`): a helper nudges at most twice per step (the first after
+  `isle.hint-after`, default 45 s without progress, the second after at least 180 s), as a talk bubble over the
+  helper when the player is within 24 blocks, in chat only when not. Captain Wim's call after the fight, Wren's gift
+  line and Tolly's call-back go the same way (`react`). Dobb's coins, the sphere hit and breakout, "ran away" and the
+  Aetherlex reward go to the action bar; a catch is one chat line with a hover card.
+- **No artificial limits**: `IsleRules.onLessonOre` is gone (any ore the pickaxe can break drops; iron still needs
+  the tier-2 pickaxe, that is the tool's rule, not the isle's), Grett no longer says to save coal for the main
+  island. The Aetherion Level stays only where it is a real gate (private island 20, exile 75).
+- **Catch Spheres, network-wide** (Robb 2026-12-02 10:35 CET): a sphere that hits no pet rolls back onto the very
+  stack it was thrown from (`BetaSphereManager.returnToStack`: same slot if it is empty or holds the same sphere,
+  else the bag, else the ground; offhand is slot 40; "No pet hit: the sphere rolls back to you."); a sphere that
+  hits a pet is spent, caught or broke free. `ForgivingWorlds` / `PetAccess.returnMisses` (Guilds' `SphereMercy`)
+  still register but change nothing any more. The Aetherlex reward is worded as one ("Aetherlex reward · N kinds
+  found · +2 Catch Spheres") so it does not read as spheres coming back.
+- **Pets**: wild pets in areas, not single spots (`isle.json` marks `wilds_<name>` with `radius`, `count` and
+  `kinds`; `Wildlife` keeps the count alive on open ground inside the radius): Burr's wood (radius 22, nine:
+  squirrel, deer, fox) and the downs (radius 15, five: rabbit, butterfly); the single squirrel, fox, deer and one
+  rabbit spot are gone. Wild pets are calm until they broke out of a sphere (`PetEntity`: `wary` once
+  `catchAttempts > 0`). Own pets follow with eased speed (`followPace`, never faster than the owner's own pace
+  allows), no zooming up blocks.
+- **Guidance inside menus**: Core `QuestProgressAccess.JournalCall` has a third field `focus` (the old two-field
+  constructor stays). The Recipe Book rings the way to the wanted recipe (category, page buttons, the entry, the
+  craft button: `RecipeBookGUI.focus`/`wanted`); the Pets menu rings the Aetherlex tab (`PetMenu.guidesLex`, focus
+  `aetherlex`). The tutorial's recipe lessons focus their recipe (pickaxe, the armour pieces still missing, the
+  booster, the sphere); `MountChain` focuses `mining_pickaxe_2` until one is in the bag.
+- **Journal Path** (`PathLadder`) follows the real flow: Morningbell's lessons, the ferry, Miss Ledger, the horse,
+  the Borderlands and the hook, the first iron, the private island at Aetherion Level 20. Milestones read
+  `PlayerQuestStorage` starter-kit flags through `QuestProgressAccess.isQuestCompleted("mark:<flag>")`
+  (`tutorial_graduation`, `stable_first_mount`, `cinder_hook`). The Handbook's recipe line explains Insta Craft.
+- **Benches and telescope** (`isle/IsleProps`): every isle bench (cmd 8304) is a seat like the hub's (right click,
+  sneak to stand up); the telescope (8305) gives a spyglass view for 30 s for 1 coin (`isle_lens`), the click box
+  hides while looking.
+- **World** (`tools/isle`): the purple-yellow cloth stall and its crates are gone from the square; finger posts keep
+  2.5 blocks from every prop and lamp and 3 from the people (`site_props._post_keep`; Nell's post and the one in the
+  forge-bridge lamp moved); no "Wren's Fold" sign (Robb took it out live); the forge lamp hangs over the yard, not
+  into the bridge; Burr's workshop is a timber lean-to (log posts and back wall, pitched roof, the tool rack with
+  its lantern over the bench, crates and charcoal sacks; no grindstone or barrel); the burning kiln has a turf skin,
+  a charcoal-dust floor and sacks. `decor.json`: 147 props; 14 wild pet marks (12 spots, 2 areas).
+- **Pack**: the weapon rack model has no coplanar faces any more (weapons at their own depths, the shield's twin
+  inside the square, posts on the beam). Dobb's badge follows him every move (no stutter).
+
+## Hub polish: a smooth sky and a guided first minute (2026-12-01, cloud session)
+
+Robb's ask: the hub should feel like no other hub, newcomers really well guided, the ship and above all the dragon
+smoother without costing performance. Hub, proxy and the served pack; no block of the world is touched (the hub
+world gets one data pack for the music).
+
+- **Smooth motion**: the client glides between the server's updates over a longer window than the gap between them
+  (dragon updates every 4 ticks, glides over 8; the ship 10 / 15, its wings 4 / 6; the gate's runes glide 14; the
+  lanterns 52), so a late packet no longer stops a part for a frame, with fewer packets than before. The dragon is a
+  chain of 25 shorter links that bend at the joints instead of boxes with kinks, banks into its turns (at most 28°),
+  and its sway dies down smoothly towards both ends of a flight.
+- **The dragon greets newcomers** (`HubEvents.greet`, `/pit event greet`): a second after a newcomer's welcome it comes
+  out of a ring behind the spawn, flies twelve blocks over the plaza, through the great arch, down the shrine bridge
+  and into the moon gate (the ring opens before the head, the body shrinks into the gate). Flown low and never
+  lifted, so it was measured against the island at a desk: `tools/skyisle/scan_axis.py` (the live island's columns and
+  the room over the path, scan of 2026-12-01 beside it) and `flightplan.py` (no block within the body's reach, 31
+  blocks from the ship's lap). After a newcomer's join no round dragon starts for 200 s, so the sky is theirs; a
+  dragon already in the air when they are welcomed is waited for (up to a minute). The sky's sounds (rings, growl,
+  wing beats, the gate, the lanterns' start) now reach the whole island: a far one plays ten blocks off in its
+  direction. Before, they were put 18 blocks away, beyond the game's hearing range of 16 blocks, and nobody heard them.
+  Since 2026-12-02 the shooting stars and the rising lanterns make no sound: their chimes at random pitches (one per
+  star, about one a second for 26 s, and one for every sixth lantern) then reached the whole island too and sounded
+  like odd note-block music (Robb). Since 2026-12-02 evening the rising lanterns are out of the sky's rotation (Robb:
+  with the ship and the dragon at once it was far too much); only the shooting stars come between the dragons, and
+  `/pit event lanterns` still starts the lanterns by hand. The lanterns on the ground stay. `events.greeting: false` switches it off, `events.greeting-way` replaces the way when the island is rebuilt.
+- **Arrival in order** (`HubArrival`): the resource pack first, then the language question (only for somebody who
+  never answered it), then the welcome. Before, the welcome came two seconds after the join and the language menu half
+  a second later, whatever the client was doing: a first-time player still had the pack's question or its loading
+  screen up, missed the title, and the menu could take the place of the pack's question. The proxy now tells the
+  backend a player stands on how far the pack is (AetherionProxy `PackStatus`, plugin channel `aetherion:pack`, one
+  word: offered, accepted, downloaded, loaded, declined, failed; the last word again on every server switch). Without
+  a word (older proxy, lost word) the first look round counts; nobody waits longer than three minutes, and whoever may
+  still face the pack's question then gets the welcome without the menu. Core no longer asks by itself on the hub
+  (`network.language-picker: false` in the hub's Core config); Pit opens the menu once the pack is in. Wendell's
+  "right-click to talk" hint waits until eight seconds after the welcome.
+- **Arrows to the moon gate** (`HubWay`, replaces the wisp): newcomers get the network's own way-finding as on
+  Morningbell, Core `GroundArrows` painted a few steps ahead along `guide-path` (only they see them; none when more
+  than 24 blocks off the way or within 6 blocks of the gate) and a bar at the top (Core `HudTop` PROGRESS with the
+  quest frame): "Walk into the moon gate", an arrow that leads round the bends, the metres. It steps aside in the gate
+  and goes when the player leaves the hub.
+  Since 2026-12-02 (Robb: the arrows sat partly in the ground) every `GroundArrows` arrow, hub and Morningbell alike,
+  lies on even, open ground: the height clears the ground under its whole outline at the pulse's size (tip, arm ends,
+  arm middles), 0.035 over it; it slides up to 0.4 blocks (0.8 until the evening) along the route to find a spot without a step, a plant or
+  snow, bridges at most half a block, and is left out where a wall or a stair edge would cut it.
+  Since 2026-12-02 night the arrows lie closer (Robb wanted the direction clearer): one every 1.8 blocks (was 2.4),
+  eight ahead (was six), so they read as one trail and still reach about 14 blocks.
+- **Wendell's gold "!"** (2026-12-02, Robb: he needs a sign that he can be talked to): the network's quest coin
+  (`aetherion:npc` U+EC10, as Quests' `NpcBadge.coin` AVAILABLE) on the left end of his badge, breathing slowly, for
+  everyone who has not clicked him yet (not during their welcome, not while his field is open for them). The action
+  bar's "Right-click Wendell to talk" when looking at him stays.
+- **The tab list like on the game servers**: Pit answers `%aetherion_tab_sort%` (rank letter, then 9999 minus the
+  level, from the shared badge), and the hub's TAB sorts by it and shows `%aetherion_tab_prefix%` for every group
+  (`tools/skyisle/patch_hub_config.py`). Before, the hub's list showed no badges and sorted only admin before the
+  rest.
+- Staff: `/pit welcome` gives yourself a newcomer's whole welcome (title, card, arrows and bar, the dragon),
+  `/pit hubtest <player> welcome` from the console.
+- **The hub's own music** (Robb's track "Hall of Realms", 90 s, sent 2026-12-01): the game plays it by itself as
+  the music of the hub's biomes, the way vanilla plays biome music. The hub world's data pack
+  `aetherion_hub_music.zip` (`tools/skyisle/hub_music_datapack.py`) is every vanilla overworld biome with only
+  `effects.music` set to `aetherion:hub.music`, 5 to 15 s between two plays, replacing whatever music ran. So the
+  Music slider works, no vanilla track plays on top, the plugin times nothing, and the hub looks as before. The
+  sound is in the served pack (`AetherionItems/tools/gen_hub_sounds.py music`: stereo Vorbis q5, 1.8 MB, a 2 s
+  swell at the start, 3 dB down from the file's loud master, played at volume 0.7, about -17 LUFS); a client
+  without the pack simply hears nothing. Creative flyers get the game's creative music instead (vanilla rule).
+  Clients newer than 1.21.1 get the biomes in full through ViaVersion, which converts biome music for 1.21.4
+  (weighted list) and 1.21.11 (background music attribute). Undo: remove the zip, restart the hub.
+- Live since 2026-12-01 04:27 CET (see "Live plugin builds"). To see it: `/pit welcome` (a newcomer's whole
+  welcome on yourself), `/pit event greet` (the greeting flight), the tab list, and the music in survival with the
+  Music slider up (creative flyers hear the game's creative music, a vanilla rule).
+
+## Private island round 5: an island that explains itself (2026-12-01, cloud session, Guilds only)
+
+After the first island of the tester Zinogre (2026-11-30 evening; Robb's notes of 2026-12-01 02:33 CET): Corin's
+talk came out jumbled, spheres thrown on the island were gone, nobody told him how to switch the Build Tool's part,
+he thought everything had to stand tight and the Dock had to be belted to a hut, finishing the Dock's first stage
+gave no parts for the second quarry, the quarry made 60 a minute and then 6, the airship sank into the Dock.
+Branch `claude/island-intuitive`, AetherionGuilds only, mmo-i only.
+
+- Live since 2026-12-02 03:39 CET (see "Live plugin builds"), PR #222.
+
+- **Spheres come back** (`island/SphereMercy`): on the island server every world asks AetherMobs to roll a Catch
+  Sphere that caught nothing back to its thrower (Core `PetAccess.returnMisses`, as on the tutorial isle). No wild
+  pets live there, so a throw could only ever lose the sphere.
+- **Workyard**: stage 1 is called "Workyard" (was "Werkhof"; the stages' names are names, so German keeps it, like
+  First Shift, Foreman's Hall and Grand Hub). Contract "Workyard Order".
+- **Clean starter islands** (`tools/clean_starters.py`): the three personal starters lose the hut or tent, the boat,
+  the pier and the house; natural ground, water and plants fill in. Names: Mossy Grove, Quarry Ridge, Tide Lagoon
+  (`StarterLayout`). `TemplateLibrary.RETIRED` lists the previous bundled hashes, so an extracted copy nobody touched
+  is replaced on the first start (a re-authored one stays). Islands already claimed keep their ground.
+- **Quarry pace without a cliff**: the stage-0 ramp is gone (`stages.ramp-multiplier` is no longer read; it made 60
+  a minute during the tour and 6 at the Workyard, which read as a bug). A quarry digs at its own pace from the start:
+  16, 24, 36, 60, 96, 288 and 768 a minute for levels 1 to 7 (`QuarryType.PER_STEP`, fractions carried over in
+  `QuarryMinion`). Level 1 to 2 costs 8 Compressed (about an hour at level 1); the Workyard Order (32 Compressed)
+  takes about four hours with one level-1 quarry (was about eleven at 6 a minute); the Foreman's Order stays a grind
+  of days, on purpose.
+- **The second quarry's parts can't be lost**: the First Shipment's kit (Quarry Core and 8 Compressed of the trade
+  good) waits at the broker when the bag is full (`dock.owed` in the island file) and comes once there is room
+  (`DockService.deliverOwed`); Corin can put the second quarry together on the spot (always a new quarry from the
+  parts); an island past the Workyard with one quarry and no parts gets a spare set once (`spare:` in `dock.owed`
+  while it waits; kits bit `SPARE_KIT` only once it reached the bag, `DockService.onSpare`). The kit listener gets
+  the shipping island, so shipping from the Dock screen off the island keeps the CRAFT step. Islands without Corin
+  (classic, restored) get no tour objective or "talk to Corin" anywhere; their screens show the factory goals.
+- **Airship**: hovers 6.5 blocks over the deck, clear of the mooring mast and the Dock's status tag.
+- **Corin's talk** (`IslandGuide`, Quests' paged talk through `IslandUi.pagingBusy` / `whenFree`): a step's reaction
+  waits until his lines are read and no big card is up (three minutes at most) instead of ending the talk; nothing
+  new opens under a card or over unread lines; one talk at a time; lines cut short (walked off, left the island,
+  quit) count as not explained, so the mark and the talk come back. Every bubble line is at most three rows in
+  English and German; the Dock's stage beats, the stage card, the ship's messages and the prizes are bilingual;
+  `resume()` writes no system chat.
+- **Shift + scroll, taught where the eyes are** (`PlacementService.coachPart` / `lessonFocus`, `IslandGuide`
+  `wantedSwitch`): the Storage Hut is the part the owner picks himself. Corin's last line of that step says "hold
+  Shift (sneak) and turn the mouse wheel to the Storage Hut", with a gold "Show me all parts (F)" chip ("Switch it
+  for me" moved to the reminder's grey chips). Once his lines are read and no card is up, a HudFocus track under the
+  crosshair shows the parts with the wanted one lit and the held one as the marker (after 15 s it alternates with a
+  line for players without a wheel: F opens all parts); reaching it shows a ✔. Every scroll of the tool now shows a
+  short parts wheel "previous « current » next" in the same place (owner `island-tool-wheel`, 30 ticks) instead of
+  the game's subtitle, for everybody; a one-notch scroll without Shift while a switch is wanted gets "Off the tool ·
+  hold Shift while you scroll". An owner who never switched by hand meets the lesson once more at the Mill (kits
+  bit `SWITCHED_SELF`, 1<<15): the island screens' tiles, the tool rack and `/island build` hand over the Belt then,
+  so the Mill is reached with Shift + scroll or F. "Sneak" reads "Shift" in the tool's lore, the board and the menus.
+  The tool's own bar posts nothing while Corin's lines are being read, so Quests' "Click to continue" stays.
+- **Island screens ring what the tour wants**, like the Journal (`menu/MenuCall`, `MenuKit.call` / `pulse`, Core
+  `ChromePage.call`): the Hub screen, `/island`, the Build Tool's picker, Production, Storage, the Dock and the land
+  map show the one tile wanted now (Corin's objective, else the next factory goal) with the call ring, a glint that
+  blinks every 8 ticks and a gold ◆ line in the viewer's language; the page's own "next" glints rest meanwhile. The
+  land map suggests the green square nearest the player.
+- **Isle Dock previews** (`island/StarterPreview`): each gate shows a 1/24 model of its island in the arch instead of
+  the turning icon (167, 127 and 121 block displays for Grove, Quarry and Tide: 2-block voxels, the paste's own
+  plant rule, closed crowns, banded rock, a greedy box merge), leaning 30° toward the dock spawn and swaying ±6°
+  (eased by the client). Only while somebody is within 30 blocks of the dock spawn, grown in rock first, healed when
+  pieces go missing, gone a minute after the last person left; never loads a chunk. Config
+  `starter-gates.preview.{enabled, scale, tilt, sway}`; the icon stays as the fallback.
+- **Suggested spots for the first production line** (`island/YardPlan`, `structure/Spot`, `structure/GroundFrame`,
+  `GhostView.suggest`): while the tour is at a part and its owner holds it in the Build Tool, a faint frame on the
+  ground (only they see it) shows a clean spot: the Hub seven blocks ahead of the landing, the Storage Hut beside
+  it, the quarry out on the hut's pad row, the Mill on its other side, the Splitter's tile on the belt, the Dock on
+  the Hub's other side under open sky, the second quarry beside the first. With the Belt in hand it shows the run
+  the step asks for, exactly as the tool lays it. The frame turns gold when the hologram sits in it and its arrow
+  orange when only the turn is off; the board says so in English and German and warns when a chute would point into
+  something. Nothing is reserved: every part still builds anywhere it fits. `guide.suggest-spots` (default true).
+  The Dock needs no belt (it loads from the huts): its blurb, Corin and the objective say so.
+
+Rolling back by hand (deploy bundle `deploy/islandpolish/rollback.sh` on `claude/island-intuitive-deploy`): without
+`--data`, parts still waiting in `dock.owed` would be dropped by the old jar's first save, so the script lists them
+in the backup (`owed-at-rollback.txt`) to hand out by hand, and it removes the untouched cleared starters so the old
+jar extracts its own (its texts describe the hut, tent and boat). `--data` puts the whole data folder back instead.
+
+Superseded by this round: "Werkhof" and the stage-0 ramp under "Private island as its own game", "no marked spots"
+in the tour of 2026-11-22, the sneak + scroll coach on the tool's action bar of 2026-11-25.
+
+## Mining Isle at work: Kip's ore line, the crew, Wick's lost lamps (2026-12-03 night, cloud session, NOT live)
+
+Robb (2026-12-03 ~01:30 CET): the Mining Isle should be as nice as the tutorial or better, with characters like
+Dobb. Branch `claude/mining-isle-polish`, AetherionMining only (no pack change: every prop is a Morningbell world prop
+already in the pack). Everything is config under `mine-scenes` (merged into the live config on start), off with
+`mine-scenes.enabled: false`, and placed in-game with `/mineisle dev scene:<kip|bors|edda|jory>:here`,
+`scene:lamp:<n>:here`, `scene:status`, `scene:reload`.
+
+- **Kip's ore line** (`isle/KipLine`): below the Landing cliff (dig face 66.6 72 535.5, track z 535.5 east). Kip
+  Rattlecart digs, loads Grumble (his tub) and pushes her to a switch: straight on to the ore bin, round the bend to
+  the spoil heap. He calls the load (ore 60 %, rubble 40 %); the points lever (block display, 75 73 537, icon over it:
+  raw iron = bin, gravel = heap) can be thrown by any player before she gets there. Right: thanks, 25 coins once
+  (`scene_kip_points`), 40 coins once for five in a row (`scene_kip_job`, mine profile marks). Wrong: Kip groans.
+  Nobody within 16 blocks and the points wrong: he walks over and throws them. A player on the rails ahead stops
+  her. Rails, buffers, bin, heap, rack, wheelbarrow, tub and lever exist only while somebody is within 72 blocks.
+- **The crew** (`isle/MineCrew`): Bors (67.5 72 531.5, slow heavy swings, hums a work song), Edda (68.5 75 523.5,
+  quick threes, counts), Jory (111.5 77 547.5, the apprentice, misses every fifth swing). Greet within 5 blocks
+  (4 min cooldown), a true tip on right-click. Work only while somebody is within 40 blocks.
+- **Cast idle** (`isle/CastIdle`, from MineCast's tick): between 7.5 and 20 blocks away the cast works (Brann turns
+  to the Deep Forge and hammers, Nan stirs, Otto stamps, Ilse taps a specimen, Wick trims his lamp, Hollis rattles
+  his chain); closer they turn to you. `mine-scenes.cast-idle`.
+- **Sounds of the place** (`mine-scenes.ambience`): forge crackle and lava pops at the Deep Forge, drips in the
+  Weeping Cistern, Glimmerwater, the Emberseam, cave sounds at the Fangs and Rootdeep, a far pick in the Great Works.
+- **Old Wick's lost lamps** (`isle/LostLamps`): seven lanterns on their side (North Pit 20 35 454, Crown Lookout
+  18 146 521, Tinker's End 136 94 592, Sunder Cut 159 46 547, West Hollow -84 52 579, Hearth -65 98 622, Last Lamp
+  100 2 577; spots picked by a walkability search from each district anchor, not walked in-game yet). Within 12
+  blocks one you haven't found glints for you alone; right-click counts it (`lamp_1..7`), all seven pay 150 coins
+  and a line from Wick. Wick's barks mention the lamps.
+- **Skins**: `mine_kip`, `mine_bors`, `mine_edda` (slim), `mine_jory` (paint_skins.py, signed on first start).
+- **Bedrock fix** (`SealLedger`): every ore sealed as bedrock is kept in `plugins/AetherionMining/pending-seals.txt`;
+  a clean stop restores them at once, a crash on the next start. The 74 blocks already stuck on Eldervale (17 of
+  them on the Landing at 51-58 89 494-501) are listed in the jar (`stuck-bedrock.txt`) and become stone or
+  deepslate on the next start, only where at least 10 of the listed spots are bedrock (fingerprint).
+- **Not checked in-game**: positions come from the 2026-12-03 world backup and a voxel renderer, not a walk. First
+  look: the line from the Landing cliff edge, the lever reach, the heap on the rising floor, Edda's ledge.
+
+## Skill strand 1: Mining first, combat attached (2026-12-03, cloud session, NOT live)
+
+Design: `/mnt/project-files/audit/MMO-R_SKILL_STRAENGE.md` (owner) and `MMO-R_SKILL_STRAENGE_BAU.md` (builder; its
+"Vorrang" section on top overrides older text). Robb approved E2 (strand 1 fully, the other three up to their island
+lesson), E3 (signature quests at 20) and E5 (the few new story lines), plus the round-5 amounts.
+
+- **One road holds the arrow** after Miss Ledger's stamp (`quests/listener/Strands`): Mining (recommended), Farming,
+  Foraging, Fishing or none. Ledger closes the intro once (stamp film, card "THE ROADS ARE OPEN", the step, four
+  chips); players who passed her before the closing existed get it on their next visit. Switch at Ledger, in the
+  Journal (row 4 is the road tile while a road runs; the Path entry steps aside) or `/aquest strand [pick <road>|menu]`.
+  Config `strands.enabled` (default true; false gives the arrow back to the old desk roads).
+- **Strand 1 stages**: M1A Foreman/Surveyor/ore trolls → M1B copper Mining Armour + Survey Token → M1C Mining
+  Pickaxe 2, then an own Coal Booster socketed at the anvil → M1D iron for hook and blade (38, or 6 once the iron
+  sword exists) → B1 Vex (lesson_steel, Combat Sword) → B2 Cinder's hook (field near Vex's gate: 3 silk, barb,
+  16 bones; iron; Iron Combat Sword) → B3 first rite boss (done when a T1 rite boss is in the Codex) → M2 Mining
+  pad and Old Wick → M3 Diamond Mining Pickaxe → M4 coal_audit (3 Compressed Coal) → M5 signature_crystal at
+  Mining 20 → M7 Mining 30. Farming FA1/FA2, Foraging FO1/FO2, Fishing FI1/FI2 end at their island lesson.
+- **Arrow layers**: on a skill isle whose lesson is not done the strand is silent; a held quest keeps the compass
+  (no quest target → the strand's); otherwise the strand. QuestHint shows the strand only while no quest is tracked.
+  SurveyorMineHintListener only keeps its craft backup; the harbour forage tip is for the Foraging road only.
+- **Amounts and luck**: Cinder takes 3 silk and pays in one visit when everything is there; the first raider barb is
+  sure once per player (Items `BorderlandsSalvage`, player PDC `barb_sure`, not after `cinder_hook_paid`); the Iron
+  Combat Sword takes 16 bones; coal_audit 3 Compressed Coal; the Rite Warden hands the first spirit once (V16).
+- **Altar (V13)**: one waiting boss per caller and no second copy of a living boss; the spirit stays in hand
+  (`BorderlandsRiteService.callerBossAlive`). The ignition shows "Yellow ! parry, red !! roll."
+- **Surveyor**: the first stamp of a strand-1 player before B3 sends them to the ore hall first; every stamp names
+  the tool's best place (V4).
+- **Crossings (PR B)**: a rider on a pad hears "Off the horse first" instead of a fake launch; a launched player
+  steps off the landing pad once before any pad lifts them again; the sealed Mining pad names the Surveyor's stamp.
+  The four isle lessons report ISLE_LESSON_* for veterans and earlier finishers once per server session, and their
+  teachers add the keep line (signature find) and the way back.
+- **Not in this round**: the classic chest-desk entries at Ledger, a card line on Cinder's hook card without a
+  spirit (V16 covers it), the Mining Isle ore thinning (own thread: no diamond or netherite there).
+
+## Lullveins 1.0: the mining endgame sphere (2026-12-03 night, cloud session, branch `claude/lullveins-v1`, NOT live)
+
+Robb's concept (cockpit "Lullveins"): a sphere split into Heaven (top) and Hell (bottom), a huge turning crystal in the
+middle, a run whose finale beams the crystal until shards fall off as loot, one drill built step by step at one forge.
+First playable version, compiled but **never run on a server** (cloud sessions cannot start Paper).
+
+- **World**: own world `lullveins` on the main server (`host: auto`), made by `LullGenerator` from `LullShape`
+  (pure Java, no Bukkit, renders offline). Sphere centre y 128, inner radius 112. Hell: bowl surface y 76, crater
+  under the Heart, basalt spikes, shroomlight veins. Heaven: floating slab y 166-180 with a hole (r 24) over the
+  Heart, stalactites under it, the upside-down city hanging from the dome over it. Kernring (walk y 127) round
+  the Heart with balconies: east = Ysolde's Heart console, south = Gorm's Core Forge, west = free (shard vault later).
+  Same layout for both halves, different palette. Biomes The End / Nether Wastes (no ambient particles).
+  Only Lullveins ore breaks (own scenery guard on top of the MiningBlocks allowlist, seal regen as everywhere;
+  Heaven's decor is large amethyst buds, not clusters): Heaven lapis 48, diamond 80, emerald 140, diamond block 160;
+  Hell nether gold 30, quartz 42, debris 250, netherite block 320. No bone meal. Items' world-rules timer and
+  ambient wildlife leave the world alone (WorldRulesListener.exempt, WildlifeLooks.quietWorld).
+- **Way in**: `/lullveins` (+ `leave`). `lullveins.yml`: `open: false` = admins only (default, for Robb's look);
+  `open: true` needs Mining 30. The switch is per server: on the host it opens the world, on every other server
+  with the Mining jar it decides (with that server's `min-mining-level`) whether `/lullveins` sends someone over.
+  `host: 'off'` must be quoted (plain off is YAML false; both are read as off). No fall damage, slow falling after 12 blocks, keepInventory, no buckets, peaceful.
+- **Resonance Run** (`LullRun`): start at Ysolde. Ore drops Sky Voices (Heaven) / Ember Voices (Hell) by tier
+  (10/22/50/100%). Six pillars (3 per half) take 4 voices each and beam into the Heart (only the runner sees their
+  beams). All six: Ysolde lets the Heart ring (it races, shards fly to the player): 8-12 Lull Splinters, 2500 coins,
+  1500 Mining XP, 12% a drill module. State on the player (PDC), survives logout. HUD: HudTop PROGRESS bar.
+- **Lullbohrer + Kernschmiede** (`LullDrill`, `LullForge`, `LullItems`): one netherite-pick item with its parts in PDC.
+  Head I-V power 110/150/200/260/330 + fortune 20-90 (Items stat provider), Motor I-IV +15..75% break speed (own
+  modifier added after Items' speed), Tank I-III Resonance 100/200/400 for the Vein Burst (sneak + right-click ore:
+  6/10/16 connected ores, 50 Resonance), module slots at Head III and V (Glutkern, Himmelslinse, Kompressor,
+  Funkenfänger). Costs: splinters + Heaven/Hell drops (table in `LullForge`). Head and Motor work on every server
+  with the Mining jar; Resonance and the Vein Burst only in Lullveins. The burst skips ore Items' Mining Power gate
+  refuses and stops when the drill leaves the hand. Forge: plain left/right clicks, 300 ms debounce; payment accepts
+  drops carrying Items' harmless tags (nether_mined, lore_cache, lore_lang).
+- **Cast** (`LullCast`): Ysolde, Meister Gorm, Kurbel-Kalle (FancyNpcs, skins `lull_*` painted by paint_skins.py,
+  Quests badges, talk bubble with chat fallback). Kalle's chain lift (`LullLift`): Hell jetty, Kernring, Heaven
+  jetty, boards at each rail, ride on a display seat with a cage, ~6 blocks/s, winch turns while it runs.
+- **Admin**: `/lullveins admin status|open|close|tp ring|heaven|hell|city|drill|splinters|module|fill|reset|respawn|reload`.
+- **Review (2026-12-03 night)**: four independent reviewers (API, gameplay, exploits, lifecycle), each finding checked
+  by a skeptic: 19 distinct bugs confirmed (one crash, a repeatable finale payout, forge double-buys, Vein Burst
+  past the power gate, bone meal, Items resetting the world's rules, ...), all fixed on the branch; a second check of
+  the fixes found nothing new. Still compiled only, never run.
+- **Open / not done**: no entry from the Mining Isle or the capital yet (only the command); no forge merge yet
+  (Deep Forge marks + Heartforge stay as they are); balance untested; the Heart needs the display tracking range
+  (spigot.yml `entity-tracking-range.display`, default 128) to be seen from both districts.
+
+## Lullveins 1.1: the Stollen, mines to walk through (2026-12-03, cloud session, branch `claude/lullveins-mines`, NOT live)
+
+Robb (2026-12-03): Lullveins was "just a circle"; it should be like the Crystal Hollows, mines and tunnels to walk
+through with small things to discover. 1.1 digs the same mine layout under both districts (Heaven: birch timber,
+Hell: crimson timber; nothing walkable upside down). Compiled and checked offline only, never run on a server.
+
+- **Shape** (`LullMines`, pure Java like `LullShape`): `LullShape.VERSION` 2, the district slab is 30 deep
+  (Heaven y 150-180). Three levels (Sohlen) under each surface, floors at surface -9 / -17 / -25:
+  - Upper level: a rail loop at ±48 with four drifts running outward (each ends at a find).
+  - Hall level: three domed halls (radius 9) under the three pillars, each with its own rock and glow
+    (Heaven amethyst / packed ice / raw gold, Hell magma / warped wart / gilded blackstone), joined by galleries.
+  - Deep level: the Herzblick galleries along z 0 that open onto the hole over the Heart (parapet), a U of railed
+    galleries, the Lullknappen's old camp (table, benches, shelves, hay), a low crawl (2 high) into a small vault with a
+    2x2 prize ore.
+  - Ways in: four ramps from the surface (one from the plaza, one by each pillar) with a timber gate and a lantern;
+    ladder shafts between the levels. Only ore breaks, as before; timber, rails, ladders and lanterns are scenery.
+  - Ore: the mine walls carry ore like the caves (boost halved right on a walkway), prize ore 1.6x below -20,
+    0.09 in the vault. The old cave band reaches the deeper slab; its chambers use warped noise (no boxy rooms).
+  - Offline check (`walk.py` on the dumped shape): every mine floor cell of all three levels is reachable from the
+    plaza on foot in both districts, and every find stands on a walkable cell.
+- **Finds** (`LullFinds`): 8 per district (16), the Lullknappen's lost things (Mira, Jost, Fenna, Bolle, Ute; lines
+  EN/DE that tie into Kalle and Gorm). An item lying on the floor, seen only by players who have not found it,
+  a soft chime within 7 blocks. Right-click: a line, 2 Lull Splinters, "Fundstück n/8" on the action bar. All 8 of a
+  district: +12 splinters and a Kalle line; all 16: one drill module. State: player PDC `lull_finds` (bit mask).
+  `lullveins.yml` `finds.*` (enabled, splinters-each, splinters-set, module-for-all). Text signs over the gates
+  ("Stollen") and at each ladder (level name), up while someone is near.
+- **Rebuild**: the world folder gets `lullveins-shape.txt` with the shape version. On the first start of a jar with
+  another version (and `rebuild-on-shape-change: true`, the default), everything in the world folder except
+  `uid.dat` is deleted before the world loads, so 1.0's world is generated anew as 1.1. Players who logged out
+  inside and stand in rock on join are put on the Kernring. A world another plugin loaded first is left alone (warning).
+- **Admin**: `/lullveins admin tp stollen|hallen|tiefe` (the three levels), `finds [reset]`; HOT_FLOOR damage is
+  cancelled (Hell's magma hall).
+- **Open**: never run; walk it and judge the size of the halls and the light. Lullveins 1.0's four open decisions
+  stand unchanged.
+
+## Playtest fixes after the first run with a friend (2026-12-03 evening, live since 22:59 CET)
+
+Robb and a friend (an experienced Hypixel player) played hub, Morningbell, the Mining Isle, the Lullveins and a
+private island. Their list and the evening's logs gave these fixes (PR #263, `main` `c6ef6acb`; live on all seven
+servers since 2026-12-03 22:59 CET, see the live builds on top). Nothing tested in-game.
+
+- **Tutorial no longer restarts on re-entry** (AetherionPit `TutorialGate`, `TransferBridge`): the lobby's
+  `/tutorial` wrote a fresh replay ticket on every call, so the lessons began at the first bell each time. Now
+  `/tutorial` from the lobby is a plain visit with the own character (as from the mainland), `/tutorial replay`
+  plays the lessons again and goes on where a running replay stopped. Newcomers are sent to their lesson as before.
+- **World pace says so** (Items `SkillService`): the +36 % walking speed from Aetherion Level 3 was silent, so it
+  felt random. It applies at the level-up as before and now shows a small note under the compass (`HudNotes`).
+- **Hints stay in their world** (Quests `QuestHint`): a soft hint whose target is in another world is hidden
+  (Temper's hint stood in the Lullveins).
+- **Lullveins speak one language per player** (Mining `lullveins`): signs are two text displays, each shown only to
+  readers of its language (`LullLabels`); splinters, modules and the drill are rewritten to the holder's language
+  (`LullItems.speak`, PDC `lull_lang`); shared NPC names are English with German per reader. The pillar beams no
+  longer glow (the glow outline showed through walls).
+- **Private island belts on tight ground** (Guilds `LogisticsService.computeRoutes`): flush handovers of belt
+  pieces are decided after all belts are known. A piece never hands back to the building that feeds it, and two
+  pieces side by side pass goods one way only (along their fronts), never back and forth.
+- **The hologram shows IN as well** (Guilds `GhostView.ownInputs`, `PlacementService.hologramInputs`): green IN pads
+  beside a machine's hologram (the same cells as on the standing building), a belt piece shows its back.
+- **Ore trolls** (Items `OreTrollListener`): ore pulled in by Vein Siphon rolls the plain chance only. The quick
+  first-page chance (12 % per ore) ran for every pulled ore, so the first troll stood there at the first strike.
+- **Catch Sphere back onto its stack** (AetherMobs `BetaSphereManager`): the returned sphere is matched by its kind,
+  not by `isSimilar` (a stack whose text was redrawn no longer matched and the sphere went to another slot).
+- **Special ranks on the tutorial isle and the hub** (Items `RankBadgeService`): the join overlays the player's
+  rank from `player-ranks.yml` on disk (before, only a transfer import did). **This does not fix the hub and mmo-t
+  yet:** the deploy check showed the file is one per backend, not shared. **Fixed with PR #267 (live 2026-12-03
+  23:44 CET):** every special rank has one small record per player in the network's shared folder (`ranks/<uuid>.txt`
+  next to `badges/`). Giving or clearing a special rank writes it, each backend seeds it once from its own file, and
+  the join reads it, so the hub and mmo-t see a rank given anywhere. A wipe keeps the record.
+- **Empty Bonegraft socket kept on a craft upgrade** (Items `ItemManager.carryBoneGrafts`, PR #264, live 2026-12-03
+  23:44 CET): boosters and sockets stay on the item through every upgrade (Robb's rule).
+- **Insta Craft with Shift** (Items `RecipeBookListener`): Shift-click crafts as many as the ingredients allow
+  (cap 576; things that do not stack stop when the bag is full).
+- **Inventory full** (Items `FullBagNote`): one small note under the compass that the Storage holds more (at most
+  once a minute), and the Journal marks its Storage tile while the bag stays full.
+- **`/report` in English** (AetherionHelm paper agent): its four lines were German only; they follow the client's
+  language now (the agent has no Core). Ships with the next Helm agent build.
+- **Open (plan before building)**: the second forge on the Mining Isle, Lullveins look and progression, the jump
+  pad between Mining Isle and mainland, combat feel (Hilde's lesson on Morningbell). The one clean mining progression
+  is built and live, see the next section.
+
+## Mining progression, one road front to back (2026-12-03 late evening, PR #268, LIVE 2026-12-03 23:44 CET)
+
+Robb's order after the playtest with David: arrival (Miss Ledger, Temper's six iron, the horse, Ledger's stamp), then
+Mining as one road, combat as the second chapter. Items + Quests on the six MMO backends, nothing tested in-game.
+
+- **Temper and the iron** (`MountChain`, new `LoanPick`): Temper first checks whether the player's own gear breaks
+  iron ore (Mining Power 24: best own pickaxe plus everything worn). If it does, straight to the ore. If not, he
+  lends `temper_pickaxe` (Items `CustomItem#createTemperPickaxe`, Mining Power 26, no profile, so no boosters and no
+  recipe): first free hotbar slot and into the hand, with a full hotbar the held item moves into the bag, with a full
+  bag he asks for room. The pick cannot be dropped, stored, framed or put into a menu, stays through a death, and
+  goes back when Temper takes the six iron. The Foreman and the Recipe Book are no longer part of the way to the horse.
+- **Strand 1 order** (`Strands`): M1A the Foreman's first shift, M1P the Mining Pickaxe 2 from his iron, M1B copper
+  Mining Armour + Survey Token, M1C an own booster in the pick, M1T ore trolls, the first page and the Surveyor's
+  stamp (builds the blueprint tool, opens the Mining pad), M2 Old Wick on the Mining Isle, M3 the Diamond Mining
+  Pickaxe. Then steel: M1D 38 iron, B1 Vex, B2 Cinder's hook, B3 the first rite boss. Then M4, M5, M7. The stamp and
+  the crossing are never skipped, the three kit steps go one by one, mining and steel never skip each other.
+- **Trolls only for a kitted miner**: Items `OreTrollListener` asks Quests `Strands#trollsReady` (reflection): on the
+  Mining road trolls start at M1T, never before Ledger's closing; off the road the old rule (from the first shift).
+  Players the Surveyor already sent hunting stay open. The Surveyor tells an unkitted miner what is missing instead of
+  opening the hunt. The first troll and the first page get a small popup, and the arrow points at the living troll
+  (`spot:ore_troll`).
+- The Surveyor's first stamp now always opens the pad and points to it (`Strands#mineBeforeBoss` is false and only
+  kept for an older Items jar). Blueprint tools stay items of their own (Robb 2026-12-03); nothing is built from the
+  player's pickaxe.
+- Leftover found the same evening: the Recipe Book still holds a September recipe `vein_siphon` (4 iron, 4 redstone,
+  a Mining Pickaxe in the middle) that shows after the stamp. It contradicts the rule above and goes with the next
+  Items round.
+
+## One forge on the Mining Isle (2026-12-04 night, cloud session, live since 2026-12-04 01:54 CET)
+
+Robb after the playtest: two forges on the isle are one too many, merge them, and whoever gets a blueprint tool must
+be pointed to the smith. Items + Quests + Mining, compiled, German overlay check green, nothing tested in-game. The
+forge house as a building is not in this round (it needs a look at the isle map first).
+
+- **Brann does all three jobs** (Mining `MineMenus#openForge`, `ForgeWorks`): one menu, three pages. Tools: every
+  blueprint tool in the bag, one click puts it on the anvil with the matching Upgrade Stone (Items ritual, 10 to 30
+  seconds, boosters stay). Marks: the five lines as before. Wares: Upgrade Stones II to IV, flare, canary. Opens on
+  Tools when the miner carries a blueprint tool.
+- **Brann moves up, the Forgehand goes** (Mining `MineCast#moveBrannUp`, Quests `ForgeMerge`): once per server Brann
+  is placed on the Forgehand's saved spot (flag `forge-up` in `mine-cast.yml`). Only after that Quests keeps the spot
+  in `plugins/AetherionQuests/forge-site.yml` (Items finds the anvil by it) and removes the Forgehand's row and body.
+  A server without the isle or with an older Mining jar keeps its Forgehand. The Deep Forge in the pit stays as
+  scenery (props and district), its plate and district line say so.
+- **Upgrade Stones are forged, not crafted** (Items `RecipeRegistry`, Mining `ForgeWorks#stoneCost`): the three
+  Recipe Book recipes are gone (Stone II asked 131,072 iron and 128 diamond; the isle has no diamond ore). New prices,
+  isle ore only: II = 8 Compressed Iron, 4 Compressed Copper, 4 Compressed Redstone, 5,000 coins, no rank. III = 24
+  Compressed Iron, 12 Compressed Gold, 8 Compressed Lapis, one Flawless specimen, 25,000 coins, Journeyman. IV = 2
+  Compacted Iron, 1 Compacted Gold, 16 Compressed Emerald, one Perfect specimen, 100,000 coins, Smith.
+- **Listed values follow** (Items `economy.yml` version 5, `ItemValueService`): the stones list at 16,641 / 76,539 /
+  715,257 instead of 1.28 to 3.18 million (a cheap stone with the old value would print coins at the buyback). A live
+  file gets only these three values patched in, the old file is kept as `economy.yml.v4.bak`.
+- **Pointed to the smith**: Old Wick's closing lines name Brann's forge and offer an arrow to him, a miner with a
+  blueprint tool gets one small note under the compass (`MineLesson#forgeNote`), Maren and Wick's desk speak of one
+  forge. The Vein Siphon's old recipe (built from a Mining Pickaxe) is gone as well (PR #271, same deploy).
+- Open, noted for Robb: several Forge Marks still ask Compressed Diamond although the isle has no diamond ore.
+- Deploy: Items + Quests on the six MMO backends and Mining on mmo-t, mmo-r, mmo-c, mmo-m, together, on Robb's go.
+
+## Lullveins package 1: understand it, and what things are for (2026-12-04 night, cloud session, live since 2026-12-04 01:54 CET)
+
+Robb and David stood on the Core Ring and did not know where to start (playtest 2026-12-03). Plan package 1 of 3.
+Items + Mining, compiled, German overlay check green, nothing tested in-game.
+
+- **Kalle says the loop once** (`LullCast#welcome`, flag `lull_intro` on the player): on the first arrival, three
+  sentences in his bubble (chat without bubbles): ore gives voices, six pillars, Ysolde rings the Heart, splinters go
+  to Gorm. Then one small note under the compass that points at the Journal. He repeats it on the chip "What do I do
+  down here?". Admin test: `/lullveins admin intro`. Whoever has rung the Heart before is not greeted.
+- **Lullveins page of the Journal** (`LullJournal`, `/lullveins journal`, listed under Atlas once the player has stood
+  in Lullveins: Mining sets `aetherionmining:lull_seen`, Items' `JournalMenu` reads it): the three steps with where the
+  player stands on each, the finds (n of 16, by half), what the ore is for, the ways around.
+- **One small line top right, only in Lullveins** (Items `hud/PlaceChip`, set by Mining's `LullChip` once a second):
+  splinters carried and finds n/16, on the chip under the place plate (the forage weather's chip). Cleared on leaving.
+  Any plugin may use `PlaceChip` for a place's two numbers; the forage weather wins where both would show.
+- **Every item says its use** (`LullItems`): the splinter and the modules lead with what they are for and where; the
+  drill names Gorm. The wording has a version (`lull_lang` = "en2"/"de2"), so items players already carry are rewritten
+  on join and stack with new ones. The first find explains what the sixteen are for. Checked: every ore drop in
+  Lullveins is something Gorm takes (debris pays netherite ingots directly), so nothing had to go.
+- **Gorm's forge is a book page** (`LullForge`, `ChromePage` theme FORGE): drill on top, head / motor / tank in one
+  row with what each does now, what the next stage brings (the head names the ore it opens) and the cost with what is
+  missing, module slots that list the modules in the bag, a how-it-works tile, the splinter count. Gorm works on the
+  drill wherever it sits in the bag (it had to be in the hand). An upgrade keeps the stored Resonance (it was reset).
+- **Bigger veins** (`LullShape#ore`, `VERSION` 3): the same amount of ore (56,312 against 55,949 blocks over the whole
+  sphere), 63% of it in veins of four or more (before 36%), the average vein 3.0 blocks (before 1.9). **The Lullveins
+  world is generated anew on the host's next start** (`rebuild-on-shape-change`), as with shape 2.
+- Not in this package: the drill's own texture. It needs a pack swap and comes with package 2 (look), which changes
+  the pack anyway (lift model).
+
+## Lullveins package 2: the look (2026-12-04 night, cloud session, live since 2026-12-04 01:54 CET; the drill's look since 12:31 CET)
+
+Robb after the playtest: the design "noch etwas krasser", the shafts too, a nicer lift, two lifts so two can ride, the
+run's end animated harder, the beams not visible through walls. Plan package 2 of 3. Mining only, compiled, German
+overlay check green, looked at in the offline renderer only, nothing tested in-game.
+
+- **Two hanging cities of real houses** (`LullCity`, new): cottages, houses, towers and halls with walls, a timber
+  storey, gable roofs with eaves, chimneys, windows and a lantern on a chain under the ridge, all upside down and
+  without an interior (backdrop). Heaven's hang from the dome (quartz, birch, copper and purpur roofs), Hell's hang
+  from the underside of Heaven's slab (basalt, blackstone, crimson, nether brick roofs). One lot per 15-block cell; the
+  cubes are gone. Hell's city uses its own block codes (`CITY_U`) that are the same in both palettes, because it hangs
+  across the middle.
+- **Rune bands in the shell** (`LullShape#shell`): three belts (below, equator, high) of framed 5x7 rune glyphs, 14
+  signs, the count per belt fitted so the band closes without a seam. The equator band replaces the single glow row.
+  The organic glow veins stay.
+- **The Kernring has ribs** (`LullShape#ring`): every 30 degrees an arch over the walk (posts on both parapets, lintel,
+  lantern) and a fin under it with a glowing tip. None within 20 degrees of the lift, Kalle and the winch.
+- **Shafts and ways into them** (`LullMines`): each shaft mouth is a gateway (bases, four-high piers, corbels, lintel,
+  keystone, lantern), the trench has lamps, shaft corners are posts with a glow every fourth row, stations and portals
+  have braces where the wall is rock. Heaven's galleries hang soul lanterns, Hell's plain lanterns.
+- **The lift carries two** (`LullLift`): the shaft is one block wider (`LIFT_WIDE`), three chains, and each player gets
+  an own cage on an own side of the middle chain (the freer side; on a tie the side the player stands on). The cage is
+  new: dark oak deck, copper rim and stepped roof, posts, thin rails, a lantern, a yoke with iron shoes on the chains.
+  Built from block displays, so no pack swap. Kalle and the winch moved one block out of the way.
+- **Beams** (`LullRun`): a glass sheath with a bright core and a bead that runs to the Heart, lit one after another,
+  breathing slowly (faster and wider in the finale). No glow outline any more, so nothing shows through walls; the core
+  makes up for the paleness.
+- **The run's end** (`LullRun#ring`, `LullHeart#flash`, `#shed`): rising chimes, the Heart flashes white and throws a
+  flat wave over the ring floor, shards break off on the player's side, tumble, and fly to the player one by one while
+  the action bar counts the splinters; then the reward appears line by line under the title, with a chat summary.
+- **Ore** after the changes: 55,707 blocks (56,312 before), 62% in veins of four or more.
+- `LullShape.VERSION` 4: **the Lullveins world is generated anew on the host's next start.**
+- **The drill has its own look** (follow-up, PR #276, live since 2026-12-04 12:31 CET): a 32 px handheld sprite
+  (grip, copper collars, steel motor housing with a violet resonance window, the tank, a spiral bit), drawn by
+  `AetherionItems/tools/gen_lull_items.py`, CustomModelData 8601 on `minecraft:netherite_pickaxe`
+  (`LullItems.CMD_DRILL`; registered in `gui_icons.json`, paths in `build_served_pack.py`'s COPY). Drills forged
+  before are redrawn on join; Gorm holds one, the forge's and the Journal's drill tiles show it. **Needs the Mining
+  jar and a pack swap**; with the jar alone the drill shows the pack's highest pickaxe model below 8601.
+- **Open**: walk it and judge the size of the houses from the ring, the light in the galleries and the finale's timing.
+
+## Hilde's combat lesson, and the swing made visible (2026-12-04 night, cloud session, live since 2026-12-04 12:31 CET)
+
+Robb after the playtest (2026-12-03): "man lernt alles im tutorial ... dann mach doch einfach das combat tutorial bei
+hilde neu bzw besser? evt erst ne art puppe. Evt kann ja auch neben ihm ne art kleiner friedhof sein ... das man
+erstmal alles grob an nem dummy durch geht. und dann sagt er, man solle bei echten monstern testen. DANN is man echt
+für den boss gewappnet." Plan step 4 (proposals 1 and 2, no rule changes). Items and Tutorial, compiled, German
+overlay check green, nothing tested in-game.
+
+- **The swing ring** (Items, network-wide; `CombatSystem#swing`, `hud.HudSlots#swing`, `HudPen#swing`): a ring round
+  the crosshair that fills with the attack charge and closes white once a swing counts in full (`melee.timed-charge`).
+  A clean hit flashes it gold with one fixed ping (`HitFeedback#clean`), a swing that came too early on a stamped
+  weapon flashes it red, with "Too early" under it the first six times (PDC `combat_early_words`). Shown only in a
+  fight (ten seconds after a hit dealt or taken) or while a lesson asks (`CombatSystem.showSwingRing`), and only with
+  a melee weapon in hand. Ten new glyphs in the carrier font (`gen_carrier.py`: `swing_0..8`, `swing_flash`,
+  U+E9C0..E9C9), so **it needs a pack swap**; without the new pack the ring is simply not drawn. Switch:
+  `melee.swing-ring` in combat-system.yml (default on, no YAML patch needed). The rules of the cadence are untouched.
+- **The straw dummy** (Items, `DummyPuppet`): Hilde's drill golem is now a quintain: a post in a stone foot, a hay
+  body with a target, a pumpkin head, a shield arm and a padded lance, twelve block displays on an unseen, silent
+  golem that still takes the hits and deals the jab and the slam. The lance draws back and thrusts for the jab, the
+  body winds back and swings round once for the slam, a hit rocks it. `CombatSystem.drillGolem(player, at, mode,
+  true)`; `/combat dummy` and Vex's drill keep the plain golem.
+- **Real monsters** (Tutorial, new step `FIGHT_RESTLESS` between `DRILL_DASH` and `GO_FLAT`, class `Graveyard`): after
+  the dash Hilde sends the recruit to the old graveyard under the Old Watch. Four of the dead have to be put back;
+  they rise out of the graves two at a time (no particles: the earth is heard and they come up through it). They are
+  the mainland's plain T1 zombies (`WildlifeLooks.lessonMob`: same plate, health and blows, no sun burn, never culled
+  by `NaturalSpawnGuard` or claimed by a mob zone), each belongs to one player (hunts only them, only they can hurt
+  it), they drop nothing and leave with the player. A near-death sends them back into the ground for eight seconds.
+  The ring is up during the drills and in the graveyard; parry, roll and full swings are confirmed in the action bar.
+  Then the old "LEARNT: How you fight here" card and the line about the bell. Staff: `/morningbell step
+  FIGHT_RESTLESS`, `/morningbell poke restless` counts one.
+- **The graveyard** (`tools/isle/site_graves.py`, marks `graveyard`, `graveyard_gate`, `grave_1..4`): a walled yard of
+  8 by 8 on the lawn at x 81..90, z -1..8, y 66, where the lane to the lighthouse passes below the tower: a lychgate
+  onto the lane, four graves, a tomb chest under the spruce, a low retaining wall towards the shore. Built in
+  `after_flora` on the finished ground, so no tree of the island moves. The lesson trail walks the lane out and back
+  from the ring (`layout.GRAVES_SPUR`).
+- **A live isle is patched, not swapped**: `tools/isle/graves_cells.py` prints the 222 cells as
+  `x y z before after` for a deploy bundle's `cells.txt` (same way as the masons' lodge, round "mbevening": each cell
+  is set only while it still holds what stood there before) and writes `isle/graveyard.json` into the Tutorial jar:
+  the marks and the way, which `Marks.adopt` adds while the world's `isle.json` does not know them. Until the lychgate
+  stands (`Graveyard#open`, looked for every half minute), the lessons go from the dash straight to the Flat as before.
+- **Texts**: the "golem" of the drill is the "dummy" / "Puppe" everywhere, the hints name the ring instead of the
+  attack bar. Old Clanger already speaks the drill's language (yellow "!", red "!!", full swings); nothing of his
+  changed.
+- **Deploy** (needs Robb's typed go): the served pack first (carrier glyphs; together with the Lull Drill's sprite),
+  Items on the six MMO backends, Tutorial on mmo-t and mmo-r, then the cells on mmo-t.
+- **Open**: walk it. How hard a T1 zombie hits a recruit in stone armour, whether four are the right number, the
+  ring's size against the vanilla attack indicator at other GUI scales, the dummy's look in motion.
+
+## Lullveins package 3: Kalle's chain shaft (2026-12-04, live since 13:10 CET, the shaft stands since about 13:17 CET)
+
+The plan's third package (Robb 2026-12-03): the way down belongs on the Mining Isle, not behind a command. Mining
+only, compiled, German overlay check green, nothing tested in-game.
+
+- **`LullShaft`** (package `lullveins`): a timber headframe over a shaft mouth, a winding wheel on top, a cage on a
+  chain, two lanterns, amethyst at its feet and a plate ("Kalle's Chain Shaft / Down to the Lullveins / Mining 30").
+  All display entities like the isle's other set pieces (`MineProps`), no block is placed. Footprint about 4 x 4
+  blocks, 6.5 high.
+- **The ride**: whoever stands in the cage for under a second is wound down: Kalle calls up (action bar), the wheel
+  turns, the cage sinks into the mouth, the view goes dark, and they arrive on the Kernring exactly like with
+  `/lullveins` (`Lullveins#enter(Player, Location)`; the same gate: `open` and `min-mining-level`). One rider at a
+  time; stepping out while it goes sends the cage back up empty. Someone who is turned away is told why once and
+  not asked again until they have stepped off.
+- **Back up**: `/lullveins leave` and Kalle's "Back to the surface" bring a rider to the foot of the headframe
+  (two steps out of the cage), not into the cage.
+- **Where it stands**: `shaft` in `lullveins.yml` (world, x, y, z, yaw = the way out of the cage). Admin:
+  `/lullveins admin shaft` (stand on the spot, look the way people walk out; quarter turns), `shaft remove`,
+  `shaft status`; `/lullveins admin status` names it too. Works on every server that has the spot's world, whether
+  or not the sphere is hosted there (a server that does not host it sends the rider over). No spot: no shaft.
+- **The default spot** (2026-12-04 afternoon, branch `claude/chain-shaft-spot`): `shaft-isle: "18.5 90 590.5 180"` in
+  `lullveins.yml`, the middle of Lantern Row's square on the Mining Isle (on the tuff inlay at the end of the street
+  from the north, way out to the north, the big house behind it). Chosen from a read-only survey of
+  `Mining-Eldervale-Island.schem`: a 7 x 7 field (x 15..21, z 587..593) that is level at y 89, paved, with open sky and
+  nothing of ours on it; lanes of five and six blocks stay free to the west (the porch door) and the east. The default
+  counts only where the Lullveins are hosted and the isle is (mmo-r); a hand-placed `shaft:` section wins, and
+  `shaft remove` empties the default too. The survey script is on the never-merged branch
+  `claude/shaftspot-survey` (`deploy/shaftspot/survey.py`: free flat spots, top-view windows and block boxes of the
+  schematic as text; the schematic itself lies only in the FAWE folder on mmo-r).
+- **Still closed**: `open: false` stays; `/lullveins admin open` lets everyone with Mining 30 in.
+- **Live** (round `chainshaft`, 2026-12-04): Mining `6f70772c` on mmo-t, mmo-r, mmo-c and mmo-m since 13:10 CET
+  (from main `fb73d5b5`; rollback bundle on the never-merged branch `claude/chainshaft-deploy`, `deploy/chainshaft/`).
+  The shaft stands on mmo-r at `18.5 90 590.5` (53 display entities counted over rcon); nobody has seen it in-game yet.
+- **The lesson of that round**: after the restart the shaft was not there. `getString("shaft-isle", "")` returned the
+  empty fallback, because Bukkit skips a configuration's defaults when a fallback argument is passed, and the key
+  existed only as the jar's default: `copyDefaults` had written it to the file, but the loaded configuration did not
+  hold it as a set value. `/lullveins admin reload` (a second read of the file) drew the shaft. Fixed in the code
+  (PR #283, live with Mining `55da3cae` since 14:05 CET): a key that relies on the jar's default is read without a
+  fallback argument.
+- **Open**: whether the square is the right place (one command moves it); the ride's timing and the headframe's size
+  seen in-game.
+
+## Brann's forge house (2026-12-04, live since 14:05 CET)
+
+The open point of the isle forge (Robb's plan, 2026-12-03: "its own building up top by the path, in sight of the
+Landing"). Mining only, compiled, German overlay check green, nothing tested in-game.
+
+- **Where the forge really stands** (read from mmo-r, 2026-12-04): the anvil block at `51 90 499` (Items
+  `blueprint-forge.yml`), a small frame of blocks round it, Brann at `53.5 90 500.5` looking west at it
+  (`forge-site.yml`, `mine-cast.yml`). The plaza south of the Landing is level at y 89; the bank rises one block to
+  the west (x 49 and less) and the south (z 502 and more), a tree stands at `46 499`, the cliff edge runs at x 59.
+- **`MineProps.Piece.FORGE_HOUSE`** (`forge-prop.house`, default `51.5 90 499.5` = the anvil's block at the feet): an
+  open smithy of display entities like the isle's other set pieces, no block is placed. Four spruce posts 6.7 apart,
+  eave and tie beams, a slate roof of stair displays (four courses a side, ridge north to south over the anvil, eaves
+  at 3.2, ridge at 5.4), a hearth with glowing coals and a chimney through the roof on the bank in the north-west
+  corner, bellows that breathe, a quench trough and a smithing bench with ingots on the bank at the back, two lanterns
+  and the sign "Brann's Forge" on the gable that faces the Landing. About 100 display entities. Open to the north (the
+  Landing) and the east (the path); the bank is its back and side wall, so it is built for this one corner and does
+  not turn.
+- **Where it shows**: with no `forge-prop.house` line the default counts only where an anvil block stands at that
+  spot (the isle's server; a server that carries a copy of the config draws nothing). `/mineisle dev
+  prop:forge_house` moves it to where one stands, `props:rebuild` redraws it.
+- **Life**: while someone is within 48 blocks the bellows pump, the coals flicker, a small flame and chimney smoke
+  rise; faster while a blueprint ritual or a Mark roars.
+- **Live** (round `forgehouse`, 2026-12-04 14:00 to 14:05 CET): Mining `55da3cae` on mmo-t, mmo-r, mmo-c and mmo-m
+  (from main `d8cd3caf`, which also carries the chain shaft's read fix; before: `6f70772c`). No player online, clean
+  boots, no stack line at de.aetherion. On mmo-r the block displays within 8 blocks of the anvil went from 11 to 108
+  and the text displays from 4 to 5; the chain shaft kept its 53 parts through the restart. Rollback bundle on the
+  never-merged branch `claude/forgehouse-deploy` (`deploy/forgehouse/`).
+- **Open**: seen in-game by nobody yet (proportions were checked in a block preview against the schematic's
+  terrain only); whether the roof sits well under the tree's crown.
+
+## Recipe Book: all armour under Armor, one shelf per skill (2026-12-04 afternoon, cloud session, live since 14:59 CET)
+
+A small point of the playtest plan (David, 2026-12-03: armour as one category, sorted by skill; it makes the skill
+pages shorter). Items only, nothing tested in-game.
+
+- **Where a recipe is filed**: `RecipeCategory.shelf(id, registered)`, applied in `RecipeDefinition`. The 100 armour
+  pieces of the five skill sets (`combat|mining|farming|foraging|fishing` + `_helmet|_chestplate|_leggings|_boots`,
+  tiers I to V) and the four diving pieces now stand under **Armor**, whatever category they are registered with in
+  `RecipeRegistry` (the registrations are untouched). The catcher set stays with the Aethermobs, whose category has
+  its own lock. Recipes, unlocks and ids do not change, only the page a recipe is found on.
+- **Armor has shelves** (`RecipeBookGUI`): six tabs in the top row round the header (slots 1, 2, 3, 5, 6, 7; page
+  layout `ManagerChrome.Page.RECIPES_SHELVES`): Everyday (Simple, Rotten, Bone, Webweave, the four one-off pieces in
+  one column), Combat (I to V, Ironhide, Healer), Mining, Farming, Foraging, Fishing (I to V and Diving). Every shelf
+  starts a page (today each is exactly one page); a set is a column, helmet to boots, tiers left to right. The open
+  tab wears gold; the page buttons still turn through all shelves.
+- **The lesson's ring** follows by itself: the index rings Armor when the wanted recipe is an armour piece, and
+  inside Armor the tab of its shelf rings until that shelf is open.
+- **The skill pages** keep tools, sacks and specials. Mining and Combat pack them four to a column by tier; Farming,
+  Foraging and Fishing show their set tools in a row with the sacks after them. Their header says where the armour
+  went.
+- **Temper swings** (Quests, same branch; the plan's point "he visibly works the anvil"): `ForgeScene.play` takes a
+  `strike` callback, and `MountChain#forge` lets Temper's arm come down on each of the four blows
+  (`LivingNpcLife#strike`, a swing that ignores the talk lock and the greeting's gap). The horseshoes are still an
+  iron nugget with a name; their own texture needs a pack swap and is not in this branch.
+- **Open**: seen in-game by nobody; whether "Everyday" should come first (it holds the Simple set a newcomer makes
+  first).
+- **Live** (round `smallpoints`, 2026-12-04 14:50 to 14:59 CET): Items `50b9594f` and Quests `308e95ef` on the six MMO
+  backends.
+
+## Three more hands at work on the Mining Isle (2026-12-04 afternoon, cloud session, live since 14:59 CET)
+
+A small point of the playtest plan (Robb, 2026-12-03: more working NPCs on the isle, in the style of the crew and
+the cart driver). Mining only, nothing tested in-game. They stand at the three things that went live the
+same day, so those places are not empty.
+
+- **`MineCrew`** got three members and three ways of working (`Style.PUMP`, `GREASE`, `WASH`; a `reach` is an arm
+  swing with the work's sound, no rock face needed). Like Bors, Edda and Jory they work only while somebody is
+  within 40 blocks, greet within 5 blocks (4 min cooldown) and give a tip on right-click, English and German.
+  - **Pip**, Brann's bellows boy, in the forge house (`mine-scenes.crew.pip: "51.5 90 496.9 90"`, facing the bellows):
+    a pull every second, a breather after eight. Empty hands (`Member.bare`). Tips: blueprint tools and Upgrade
+    Stones at the anvil, the five Marks, Brann's wares page.
+  - **Marta**, who keeps the chain of Kalle's shaft, east of the headframe on Lantern Row's square
+    (`marta: "21.6 90 590.5 90"`): two strokes with the brush, a tug at the chain. Tips: the shaft leads to the
+    Lullveins, stand in the cage and hold still, Kalle decides who rides (true while the sphere is closed and
+    after), where you step out coming back up.
+  - **Hanne**, who washes ore at the basin east of the square (`hanne: "27.5 90 585.5 -90"`, on the ground at the
+    west rim, facing the water; the rim there is stone bricks with a slab on top, so her pan sits on the coping):
+    three swirls of the pan, now and then a glint. Tips: deeper is better, Ilse buys crystals, Otto's contracts, no diamonds on
+    the isle and emerald deepest.
+- **Skins**: `mine_pip`, `mine_marta` (slim), `mine_hanne` (slim), painted by `docs/npc/skins/paint_skins.py
+  --modules` (the other skins come out byte for byte as before), signed on first start like the rest.
+- **Moving them**: `/mineisle dev scene:<pip|marta|hanne>:here` (the command now takes every crew id from
+  `MineCrew.ALL`).
+- **Open**: the three spots come from the schematic's survey and the forge house's plan, nobody has stood there
+  in-game; Pip's pulls are not tied to the bellows' own breathing.
+- **Live** (round `smallpoints`, 2026-12-04 14:50 to 14:59 CET): Mining `5862d7a0` on mmo-t, mmo-r, mmo-c and mmo-m.
+  Before the round the three spots were probed on mmo-r: ground solid, body space free (a plant at Hanne's feet).
+
+## Kip's ore line is a ride (2026-12-04 afternoon, cloud session, live since 15:37 CET)
+
+A small point of the playtest plan ("Kips Lorenstrecke als Fahrt, die man selbst nehmen kann"). Mining only
+(`isle/KipLine`, a dismount listener in `MineScenes`), compiled, nothing tested in-game. No pack change, no config
+key, no block touched.
+
+- **Hop in**: right-click Grumble while she stands empty at the face (Kip digging, walking to or from her, or before
+  the load shows). The player sits in the tub on an unseen marker stand (tagged like the line's props, never saved),
+  a little behind the middle and sunk into the box (`SEAT_BACK` 0.22, `SEAT_UP` 0.56). Kip grumbles, puts the pick
+  away and pushes: no load is rolled, no cargo call, no thanks or streak for this trip.
+- **The points decide**: at the switch the lever sends the rider straight on to the ore bin or round the bend to the
+  spoil heap, and Kip says which. While somebody sits in her the tub's own click box is gone, so the rider can throw
+  the lever in passing (about two blocks from the track, a couple of seconds of reach); anybody else can as before.
+- **The end**: Grumble tips and the rider hops out forward (a small push, about two blocks: into the bin or onto the
+  heap), with a line from Kip. Then she is pulled home as always.
+- **Climbing out**: sneak anywhere on the way; Grumble goes home empty. The same when the rider logs off or is
+  taken away. One rider at a time.
+- **Finding it**: every second click on Grumble while she cannot be boarded, and one of Kip's own lines, say how.
+- **Open**: seen in-game by nobody (how the player sits in the box, the hop at both ends, the lever from the seat).
+- **Live** (round `ridehoof`, 2026-12-04 15:28 to 15:37 CET): Mining `ab9e5a39` on mmo-t, mmo-r, mmo-c and mmo-m.
+
+## Temper's horseshoes have their own look (2026-12-04 afternoon, cloud session, live since 15:37 CET)
+
+A small point of the playtest plan (the horseshoe scene: until now the Iron Horseshoes were an iron nugget with a
+name). Pack + Quests, compiled, nothing tested in-game.
+
+- **The sprite**: `AetherionItems/tools/gen_quest_items.py` draws a 32 px horseshoe (arch up, three nail holes a
+  side, heel calks) to `assets/aetherion/textures/item/quest/horseshoes.png` with its model, and writes
+  CustomModelData `8611` on `minecraft:iron_nugget` into `gui_icons.json`. `build_served_pack.py` copies the two
+  `item/quest` folders.
+- **The item**: `MountChain#horseshoes` sets the code (`CMD_SHOES`), so the shoe on Temper's anvil, in the bag and
+  at the stable shows the sprite. Horseshoes forged before stay a nugget and still count (the stable checks the
+  item's mark, not its look). Without the pack the item is an iron nugget as before.
+- **Open**: seen in-game by nobody.
+- **Live** (round `ridehoof`, 2026-12-04 15:28 to 15:37 CET): served pack `659b7fd6`, Quests `491a0a1d` on the six MMO
+  backends.
+
+## Jump pads: one fixed arc (2026-12-04 afternoon, cloud session, live on mmo-r since 17:17 CET; the flatter arcs since 17:40 CET)
+
+Robb after the playtest (2026-12-04 15:27 CET): the pads should work like Hypixel's, step on and be sent to the next
+island in one smooth arc. Ours shot the player far up, moved oddly forward and could be steered the whole way, so
+coming back from the Mining Isle one could walk onto the hill above the mine instead of landing down at it.
+AetherionHub only (`pad/IslandLaunchPads`), compiled, nothing tested in-game. No config key changes.
+
+- **The ride**: a pad with a `target` seats the player on an unseen marker stand (tag `aetherion_pad_seat`, never
+  saved) and the server moves that seat along a parabola from where the player stood to the target, one step a
+  tick. Nothing can be steered, sneaking does not climb out, and at the end the player is set down exactly on the
+  target, looking the way they looked. The player is turned to face the target at take-off.
+- **The arc**: straight over the ground, `4 * h * u * (1 - u)` over the line between pad and target. `h` starts
+  gentle (16 % of the way, between 6 and 30 blocks) and is measured once per pad against the terrain five seconds
+  after the plugin starts (or at the first launch): while a sample of the way sits in something solid, the next
+  arc is tried, 3 blocks flatter, 3 taller, 6 flatter, 6 taller and so on (never under 6, up to 96 over the gentle
+  one); the log names each pad's arc, and warns when none clears.
+- **The speed**: 1.4 to 3.2 blocks a tick along the ground, about 95 ticks for a way between 133 and 304 blocks
+  (Origin to the Mining Isle, 180 blocks: under five seconds); longer ways take longer at 3.2.
+- **What the old keys do now**: `arc-height`, `boost-ticks`, `horiz-speed` and `velocity` only shape the plain push
+  that is left for a pad without a target, or when the seat cannot be taken. Live configs need no patch.
+- **Kept**: the stamp lock, the cooldown, "step off the landing pad first", no pad for riders, no fall damage
+  after landing, Origin's skyway card and discovery.
+- **Not changed**: Origin's scripted flights (`origin/OriginFlight`: the two long skyways and the glide rings) still
+  push the player with a velocity every tick. If they feel as rough, they can ride the same seat.
+- **Live** (round `padarc`, 2026-12-04 17:08 to 17:17 CET, Robb's line "go live pads."): AetherionHub `949aa401`
+  (was `58fa16c3`) on mmo-r only (the hub runs its own Hub build with the island pads off). One player was online
+  and got the countdown; boot clean. Rollback: `rollback.sh --all` in the staging folder `padarc-20261204-1545`.
+- **What the first live version got wrong**: its search only went up from the gentle arc, in steps of 6. The log
+  at start: `origin_to_forage` and back 20, `origin_to_farming` and back 29, `origin_to_fishing` and back 30,
+  `origin_to_mining` 59, and `mining_to_origin` 119 with "no arc clears the terrain". So the very pad Robb named
+  shot its rider high again.
+- **Why, measured** (read-only: `deploy/padsurvey/survey_pads.py` on branch `claude/padsurvey`, never merged; it
+  reads copies of the world's region files on Robb's PC and flies the plugin's curves through them): a rim of
+  trees on the Mining Isle (leaves from y 94 to 107, some 20 to 50 blocks before the pad) stands in the gentle arc,
+  and a stone-brick arch stands over the Origin pad (y 61 to 63, six blocks of room under it), so every arc tall
+  enough to clear the trees comes down too steeply for the arch. Under the trees the way is free.
+- **The fix** (PR #291, live on mmo-r since 2026-12-04 17:40 CET): the search order above. Against the same region
+  files it picks 11 for `origin_to_mining` (clear: 11, 59, 62) and 17 for `mining_to_origin` (clear: 14, 17): the
+  rider leaves the Mining Isle almost level under the trees and comes down into the arch at about 30 degrees. The
+  other six keep their arcs. The survey guesses which blocks let a player through by name; the plugin's own log at
+  start is what counts, and it agrees: the Hub jar `8abe2e91` came to mmo-r with round `minetest1` of the mining
+  test fixes (built from `main` `ae5829bb`), and the log at 17:40:11 CET reads `origin_to_mining` 11,
+  `mining_to_origin` 17, forage 20 and 20, farming 29 and 26, fishing 30 and 30, with no "no arc clears" line. The
+  staging folder `padflat-20261204-1729` on the server holds an older build of the same fix and was never run;
+  leave it unused.
+- **Open**: seen in-game by nobody (how it looks to others that the rider sits, how the low flight under the trees
+  feels, GrimAC on mmo-r with a seated flight). If the flight to the Mining Isle should rise more, the trees on
+  its rim have to go; that is Robb's call.
+
+## Mining test round 1: quiet chat, every isle NPC in the bubble (2026-12-04 evening, cloud session, branch `claude/mining-test-round1`, NOT live)
+
+Robb's in-game run of the Mining strand (2026-12-04 17:07 CET, long list with four screenshots) plus the findings in
+`audit/mining-done/BEFUNDE_MINING_2026-12-04.md`. Round 1 of four; compiled, nothing tested in-game.
+
+- **Chat spam out**: the combat tip block on the first troll hit (only the parry line over the hotbar; `/combat`
+  keeps the full text), the tempo line over the hotbar on every weapon switch (tempo is an item stat), the
+  wrong-tool line, the unlock toast's chat line, "New to Origin? /origin", Origin's new-area / skyway lines, the
+  Mining Eldervale arrival title and chat, Crystal Finds (one card under the compass), Stonejaw and isle events
+  (over the hotbar). Old Wick never talks in chat for bubble players (`MineCast.far`: over the hotbar; classic chat
+  players still get chat).
+- **One talk model on every isle**: Mining, Farming, Fishing, Foraging and Origin's cast talk in the TalkAccess
+  bubble; their board is one chip away; ambient barks over their heads, never chat. The four `TalkDesk` copies are
+  identical again. Old Wick's loop and Kalle's dialog stuck after one choice: the Core FancyBody bridge handled a
+  click the Quests paged talk had already used (`FancyBody.consumeClick`), and a running script is held 30 s.
+- **Maren and Wick**: Maren (`eldervale_welcome`) retires once Mining moved Old Wick onto her spot at the landing
+  (`mine-cast.yml` `wick-landing: true`; `npc/LandingMerge`). Wick calls new arrivals from there in his bubble.
+- **Amethyst leftovers**: the Amethyst Mines guide NPC is retired (`npc/RetiredNpcs`), Prospector's Flare and the
+  Assay Plate name the Mining Isle and the Lullveins, no amethyst contracts or menu lines, `/amethyst` for players
+  says the shaft is Kalle's now, Heartstones come from the Undercroft.
+- **Strand hint (top right)**: on the isle it first points to Otto until the player talked to him, then shows what
+  the Diamond Mining Pickaxe needs (the contracts are named as separate jobs); M1D says "anywhere" on the isle; a new
+  last step M8 points to Kalle's Chain Shaft on Lantern Row after Mining 30 (spot `chain_shaft`; done once the
+  player was down there, skipped while the Lullveins are closed to them); off the isle the hint names `/mining`.
+  New Core API defaults: `MiningAccess.metIsleNpc`, `lullveinsOpenFor`, `knowsLullveins`.
+- **Other**: "Aetherion Level" is "Level" everywhere (Aetherion bosses and pets keep their name); Ilse's Sell sells
+  Rough specimens on a click, everything only on a second shift-click; Brann says diamonds only grow in the
+  Lullveins; the Canopy Cleaver's blueprint drew the axe itself (its model used `canopy_cleaver.png`), now its own
+  parchment (`build_served_pack.py` copies the png and model, needs a pack swap).
+- **Needs**: Core, Items, Quests on the six MMO backends (the hub keeps its Core), Mining on mmo-t/r/c/m, Hub on
+  mmo-r, Farming/Fishing/Foraging where they run, Guilds on mmo-i (Level text only), and the pack swap.
+
+## Mining test round 2: guidance you can see (2026-12-04 evening, cloud session, PR #294, live since 18:46 CET)
+
+Robb's Mining-strand report of 2026-12-04 16:07 UTC, second batch. Round 1 is live (see "Live plugin builds").
+
+- **Recipe Book, Mining:** one family per row (pickaxe ladder; compressed then compacted tools; other set tools; the
+  rest), columns read top to bottom (`RecipeBookGUI.miningRows`).
+- **The Journal calls from the hotbar:** while a lesson or a quest tip wants the Journal, the book in slot 8 wears a
+  breathing gold ring (pack: `journal_call_{worn,bound,aether}`, CMD 7910 + cover stage; `AetherionManagerListener.syncCalls`).
+- **Magenta ground arrows to every hint** (`Quests ui/HintTrail`): on by default, `/arrows` (`/pfeile`) or Journal
+  Settings › Ground arrows switches them per player (PDC `aetherionquests:hint_arrows_off`). A feature's own route
+  (key without `hint:`) always wins. Lullveins: arrows and a top-right card lead to Ysolde until the player talked to her.
+- **Lex spheres stack** onto the spheres already in the bag (`BetaSphereManager.freshen`).
+- **Horse item = Temper's horseshoes** (IRON_NUGGET CMD 8611, old saddles convert on use); the horse fades in over 14
+  ticks instead of growing out of the ground.
+- **Smaller charms in the hand** (`build_served_pack.charms_in_hand`).
+- **Pet Biscuit:** four wheat in a square (AetherMobs recipe `pet_biscuit`, COOKIE, +120 pet EXP). Hob keeps six ears,
+  the player keeps four and bakes it once before feeding the pet (Recipe Book call + ghost recipe). Breaking the
+  village gardens on Morningbell says why it is refused.
+- **Booster sockets:** the call ring sits on the gear in the player's own inventory that takes a carried booster;
+  with a piece on the seal it moves to the fitting boosters and the first free socket (kit glyphs `0xE4C6..0xE4C9`,
+  only under six-row chests; `ChromePage.playerSlot`).
+- **Teleports page** is a list (icon and name per line; left page Harbour, Ore Ridge, Mines, Clucksworth,
+  Borderlands; right page Capital, Colosseum, Foraging, Farming, Mining Isle; font `aetherion:jrn_line_0` for row 0,
+  `JournalPage.Leaf.line`). Each place names its shortcut; a newly unlocked teleport names its command over the hotbar.
+- **`/goto <name>`**, aliases `/gotootto`, `/gotobrann`, `/gotoilse`, `/gotonan`, `/gotowick`, `/gotohollis`: in front
+  of an isle person the player has met (Mining).
+- **Pocket Press** (`charm_press`, compressed cobble + coal + copper): compresses only; the Pocket Forge is made round
+  it (no vanilla blast furnace any more). Full pockets of raw resources point to the Press, at most every 12 minutes.
+- **Place plate top right:** owners name their places first (`AreaService.placeNamer(owner, fn)`); Mining Eldervale
+  shows its district, the depth band below the surface, else "Mining Eldervale"; the Lullveins world "Lullveins".
+- **Crafting table:** a lesson's wanted recipe appears see-through in the grid (`Core GhostRecipe` via ProtocolLib's
+  place-ghost-recipe packet); the vanilla recipe book shows our recipes only (vanilla ones are un-learnt on join and
+  not learnt again, except planks, sticks, crafting table, torch, chest, ladder).
+
+Needs a pack swap (call covers, ring glyphs, `jrn_line_0`, charm hand transforms) and Core, Items, Quests, Mining,
+Hub, Aethermobs, Tutorial on the MMO backends. Not tested in-game.
+
+## Mining test round 3: the isle's set pieces and the specimen clutter (2026-12-04 evening, cloud session, PR #295 + #296, live since 19:11 CET)
+
+Robb's Mining-strand report of 2026-12-04 16:07 UTC, third batch. Round 2 waits for Robb's typed go.
+
+- **Deep Forge gone:** the old set piece and its place name (`MineDistricts.RETIRED`); the forge burst comes from
+  Brann's forge house. Forge coals and Pip's lava light by brightness only, no glowing outline through walls.
+- **Strike Rhythm** is a small HudTop card (`StrikeRhythm.paint`): "⚒ Strike Rhythm N" or the tier with its Fortune,
+  and the chain as "Copper in a row 3/8" (DE "am Stück"). The lesson bar takes its place while it is up.
+- **Specimen Satchel** (`isle/SpecimenSatchel`): every Crystal Find goes into a satchel on the Mining profile while it
+  has room (135; YAML key `satchel`, base64 item bytes, travels with the character). `/satchel` (`/specimens`), the
+  Mining Journal and Ilse's Specimen Cabinet page open it; click takes one out, shift-click stores one, "Store all".
+  Ilse's sale, Otto's specimen contracts, Nan's broth and Brann's costs count and take from pockets and satchel
+  (`MineItems` helpers, `ForemanContracts.sellSpecimens`). T4/T5 crafting still wants the specimen in the inventory.
+- **Pocket Press look:** own copper medallion (`tools/gen_charm_press.py`, `minecraft:item/charm_press`; piston CMD
+  3203 added by `build_served_pack.press_charm`).
+- **Hilde's ring:** a visitor's round with Hilde uses the straw dummy in the middle with the whole pattern (was a
+  plain iron golem beside the player); two players' dummies never stand inside each other (`TrainingDummy.clearOf`).
+- **Kalle's chain shaft:** the plate is FIXED to the headframe; the rider sits on a seat and sinks 1.45 blocks with
+  the cage before the dark (no hopping off); below, `Lullveins.enter(player, exit, true)` puts them in a lift cage 9
+  blocks over the Kernring that glides down and lets them out in front of the lift (`LullLift.arrivalStart/arrive`).
+  The lift shaft in the Lullveins has a timber scaffold from Hell to Heaven (LullCast group `scaffold`, display
+  blocks; skipped where rock is solid; front and back panels leave every stop open).
+- **Surveyor desk** reads left to right (blueprint ① → stamp ② → tool ③ with labels), collection centred with a found
+  count, the stamp reports over the hotbar instead of two chat lines.
+- **Not in this round:** Brann's old stone frame and the hanging anvil round his anvil (51 90 499). The blocks need a
+  read-only survey first (`survey.py ... box 46 88 494 56 97 504` on the isle schematic); the swap follows with round 4.
+
+Needs a pack swap (Pocket Press) and Items, Tutorial (mmo-t, mmo-r), Mining (mmo-t/r/c/m). Not tested in-game.
+
+## Mining test round 4: loadouts rebuilt as a wardrobe (2026-12-04 evening, cloud session, PR #297, live since 19:11 CET)
+
+Robb 2026-12-04: "ich will doch nur geil, clean, professionell und zuverlässig das man sets zuweisen und swappen
+kann ... wie machts hypixel". `LoadoutListener` is rewritten on Hypixel's wardrobe rule: **every armour piece has one
+home** (a set's slots, the body, or the inventory; never two). The old loadouts kept the worn set as a copy in its
+loadout and guessed which set was on (worn capture, strip to empty, enforce/reclaim, restore on join).
+
+- Same six columns and button row (chrome `LOADOUTS` unchanged). Button: wear the set (what is worn goes back into its
+  set, or into the inventory when it is in no set: needs room); on the worn set: take it off (pieces back into its
+  slots); on an empty set while wearing loose armour: that armour becomes the set. The worn set's column shows the
+  body's pieces and is locked.
+- Slots work like a chest: a piece on the cursor goes in (the stored one comes to the cursor), click picks up,
+  shift-click moves to the inventory, number keys swap with the hotbar; shift-click armour in the own inventory puts
+  it into the last filled set or the first set with that slot free; shift-click a set's number empties it.
+- `loadouts/<uuid>.yml`: `active` names the worn set, whose slots stay empty while it is on; `model: 2`. An old file
+  moves over once on join or when the menu opens: the worn set's copy is dropped when it matches the body, else
+  nothing counts as worn.
+- Death: the worn set is kept like before (back on after the respawn); loose armour follows the server's rules.
+  Transfers write nothing back any more (`flushWornLoadout` is empty): the worn pieces travel with the inventory.
+- Messages over the hotbar (`ActionBarLane`), no chat. Needs Items on the six MMO backends. Not tested in-game.
+
+## Brann's anvil: a drop hammer instead of the stone frame (2026-12-04 evening, cloud session, PR #298, live since 19:55 CET)
+
+Robb's Mining test: "diese ursprünglichen blöcke mit dem amboss ... ersetze das, durch custom prop schmiede / amboss".
+Round 3's survey showed what stood round the anvil at 51 90 499 on mmo-r: two stone-brick pillars a block north and
+south of it, a beam four up, a wall cap with two stairs on top, a plinth of stairs and slabs at its feet, and a whole
+anvil hanging in it on chains as the hammer (Items' display).
+
+- **The frame goes, once** (`BlueprintForgeStation.clearOldFrame`): only where all eleven stone bricks of the pillars
+  and the beam still stand round the anvil, and only with AetherionMining enabled (its forge house stands over the
+  anvil). The trim goes only where it is still stone-brick stairs, slab or wall. Every block taken out is written to
+  `plugins/AetherionItems/blueprint-forge-frame-removed.yml` (x y z blockdata) so it can be put back by hand. The
+  ground under all of it is solid (survey layer y 89).
+- **The drop hammer** (displays, tag `blueprintForgeProp`): a stripped-spruce purlin under the forge house's ridge,
+  lying on its two gable collars (4.2 over the anvil's feet, 6.7 long), a small pulley under it, a chain, and the ram:
+  an iron block 0.56 wide and 0.5 high with a dark basalt cap. The ram rests 2.3 over the feet and strikes at 1.2; the
+  chain stretches and shortens with it (interpolated transformation, 10 ticks), so nothing floats. Where an old frame's
+  beam still hangs two to four blocks over the anvil, the chain hangs from that instead and no purlin is built.
+- The rite (`BlueprintForgeRitual`) is unchanged apart from the wording when no anvil is found.
+- Mining: the floating name plate "The Eldervale Forge" over the anvil (piece `FORGEHAND`) is gone; the forge
+  house's gable sign names the forge. The four lanterns on chain poles round the anvil stay.
+
+## Round 5: Brann's anvil, old loadouts wiped, the last isle chat (2026-12-04 evening, cloud session, PR #299 + #300, live since 19:55 CET)
+
+From the second code check after the fix rounds (`/mnt/project-files/audit/mining-done/CHECK2_NACH_FIXRUNDEN_2026-12-04.md`).
+
+- **Old loadouts are wiped, not moved over** (`LoadoutListener.migrate`, model 3). The first wardrobe build kept the
+  old copy of a worn set whenever its lore differed from the worn pieces (lore is refreshed 20 ticks after join), so
+  the set existed twice. Robb 2026-12-04 19:23: "wipe uns doch einfach ... wir sind noch nichmal in der beta". Any
+  file older than model 3 is deleted on join (`LoadoutManager.wipePlayer`) and starts fresh; the body keeps what it
+  wears. Every join also puts pieces stranded in the worn set's slots (a death off keep-inventory and a restart before
+  the respawn) back on the body. Rule from here on: no data migrations before the beta; wipe instead.
+- **No "Tour · Next" chat line** after each new face on the Mining Isle (`MineCompass.met`); the whole-crew line goes to
+  the action bar. `/mineisle tour` still points the compass.
+- **Brann in the forge rite speaks in his bubble** (`BlueprintForgeRitual.brannSay` -> `MiningAccess.forgeSay` ->
+  `MineCast.say` for the Forgemaster): bubble near him, else over the hotbar; chat only for classic chat or off the isle.
+- **Otto's contracts on the strand card** (`Strands` M3, `MiningAccess.contractsReady`): on the isle, after meeting Otto,
+  the card points at Otto as soon as a contract can be handed in ("Otto · 2 contracts ready to hand in", German keys
+  `strand.label.m3_ready*`, `strand.status.m3_ready`). Otherwise it stays on the Diamond Mining Pickaxe.
+- Already fine on main before this round: the "Isle record!" line for other visitors goes over the hotbar, not chat.
+- Still open from the check: the top-right zone names on mmo-r were not checked place by place.
+
+## Place names top right, and /place (2026-12-04, PR #302 + #303, live since 21:36 CET)
+
+The place plate top right (`AreaService.nameAt`, Items) asks in this order; the first answer wins:
+1. Drawn places (`PlaceMap`, `places.yml` per server, created on the first save). Circle or outline, optional height
+   band; where two overlap the smaller wins, so sub-areas (skill isle corners, rooms) read right.
+2. Owner namers: Mining Isle districts (with depth bands), Morningbell, Farming Isle, Fishing Isle (its waters).
+3. Area Tool disks (`areas.yml`) and the forage habitats.
+4. Dungeons, guild and player islands.
+5. mmo-r mainland fallback (Hub `MainlandNames`, 10 fixed circles: Capital, Harbour, Farm, Timber Yard, Ore Ridge x2,
+   Borderlands, Shabby Mine, Skyreach Summit, Whisperwood Shrine).
+6. "Wilderness".
+
+`/place` (permission `aetherion.dev`): `here` (name + source), `circle <radius> <name>`, `start <name>` -> `point` at
+each corner -> `finish`, `undo`, `height <min|-> <max|->`, `cancel`, `list`, `remove <id>`. No deploy needed for new
+names. Open: other servers have almost nothing named yet; Farming and Foraging isles have no sub-areas yet.
+
+## The new Mining Isle: a pillar, 300 blocks down (2026-12-04, PR #304, live on mmo-r since 22:17 CET; polish PR #309 live 2026-12-05 01:59 CET)
+
+Robb 2026-12-04 after his test of the bought Mining Eldervale schematic: our own isle, above Morningbell's quality,
+going down. It replaces the old isle **in place** in mmo-r's main world (same footprint x -104..198, z 410..710, same
+landing, the Origin's pad unchanged); the old isle is gone. Concept doc: "Neue Mining-Insel: Konzept",
+https://claude.ai/artifact/GVjuyhwXNawn1VspsFAqRs.
+
+- **Made from code** (`AetherionMining/tools/isle`, on the Morningbell toolkit; its README has the file table, the
+  commands and the swap runbook). `pillar.py` builds it, `check.py` proves every place and person hangs on a path,
+  `places.py` writes the plugin's config sections from the isle's marks, `export.py` writes the chunks, `swap.py`
+  puts them into a live world with a backup and a rollback, `survey.py` reads a server first.
+- **Shape:** rim town at y 90 (landing, gate, winding house and Headframe, ring street with Otto's Contract Office,
+  the Forge, the Assay Office, the Hearth, the ore yard, cottages), the Terraces (open pit), stations at y 55, 10,
+  -35 and -80 (Terrace Station, Galleries, Deep Works, the Undercroft) with the halls Long Cut, Needle Gallery, Great
+  Works, Sunder Cut, Rootdeep, Emberseam, then the dark cavern and the floor at y -210 (Last Lamp, Kalle's Chain
+  Shaft, Marta). On foot down to the Undercroft (Haul Road), the floor by lift only.
+- **World height:** the isle needs the overworld's floor at y -256. The data pack `lullvane-deep-world` in mmo-r's
+  main world overrides the overworld dimension type (min_y -256, height 576); it applies to **every** normal
+  overworld on that server (`world`, `lullveins`). Other servers are unchanged.
+- **Ore:** only in rock faces a player can reach, better the deeper (Terraces coal/copper/iron; S2 halls iron, copper,
+  coal, redstone; S3 gold, lapis, redstone, iron; S4 gold, lapis, redstone, a little emerald; no diamond, no
+  netherite). Scenery uses no block the plugin pays for (`ores.py` guards it).
+- **Lift** (`MineLift`, config `mine-lift`): step onto a stage, pick a stop in a small menu, ride a cage of display
+  entities. A stop opens for a player once they rang that station's bell on foot (profile mark `lift_<stop>`); the
+  floor opens with the Undercroft's bell. A fall on the isle never kills.
+- **Forge:** one real anvil at 110 90 605 under a timber gallows (Items' blueprint forge finds the anvil near Quests'
+  `forge-site.yml` and hangs its drop hammer from the first solid block over it). No display forge house on this isle
+  (`forge-prop: {}`).
+- **Gone:** the schematic paste (`EldervalePaste`, `/veins eldervale`, the auto-paste on start, the `eldervale:`
+  config section).
+- **Unchanged on purpose:** Items' mob zone and pet habitat "eldervale" (centre 47.5 89.5 563.5, radius 200): hostiles
+  only below y 24, which is now the Galleries and the Deep Works.
+- **Polish after Robb's first walk (2026-12-05, PR #309, live since 01:59 CET, round 10):** Robb walked the isle
+  ("richtig hardcore gut") and named five build points. (1) The Headframe is rebuilt: four legs square over the cage,
+  girts, raking braces, two backstays, the sheave (`sheave_wheel` 8457) and the hoist rope (`hoist_rope` 8458) as
+  props under a copper hood; a masonry head on the rib, buntons and lamps down the lift's line. (2) The pit walls are
+  rough: each step its own outline, rockfall scars with rubble, a soil band, old adits. (3) **The Haul Road was
+  broken:** it winds round the shaft more than twice and only the first lap was built, so it ended in the rock at
+  depth 104. Every lap is built now, lit every ten blocks, and `check.py` walks to a mark every five blocks of depth.
+  (4) No vanilla lantern is left ("alles soll custom props haben"): every lantern block becomes a prop
+  (`pit_lamp_hang` 8454, `pit_lamp_stand` 8455, `pit_lamp_stand_soul` 8456), also in the cages of `MineLift` and
+  `LullShaft`. (5) Kalle's chain shaft is a real shaft (38 blocks under the pad, which stays whole); `LullShaft`
+  finds it and rides the player down in a cage only they see, about seven seconds, before the dark takes them to
+  the Lullveins. Also: the waiting cage of the lift no longer stays behind when a ride starts, and Hale, the
+  banksman (`MineCrew`, skin `mine_hale`), stands beside the top gate and explains "walk down once, ring the bell".
+  None of it seen in the game yet. 36 campfires (chimney smoke) are still vanilla particles.
+- **Known and open:** nothing was walked in-game yet (lift, bells, Kip's Siding, mining, the cast). Below the rim the lamps
+  and the station bells are the mine's own props since round 9 (PR #307: `pit_lamp_wall` 8452 on the walls,
+  `pit_lamp_twin` 8451 on the Undercroft's plaza, `station_bell` 8453 at the four lift stations, `pit_lamp` 8450
+  free to use; the town on the rim keeps Morningbell's street lamps); judged from flat previews only, not seen in
+  the game.
+  On mmo-t and mmo-c the isle's district and footprint code runs although they carry no isle (it did before this
+  round too; no NPCs, lift off): the isle should be tied to the server that hosts it. A player who logged out on the
+  old isle wakes up wherever that spot is now. `AetherionStressBots` default spots still name old-isle places.
+- **Trap found in the rehearsal:** a copy of a backend writes into live shared data unless Core's
+  `network.shared-dir` and Dungeons' `remote-transfer.shared-dir` are set to the copy's own folder.
+
+## Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates (2026-12-05, cloud session, PR #314)
+
+Robb's third full run (his list of 2026-12-05 11:36 CET). Three points he had reported before had not taken; each
+had a cause in code, not in the deploy. Nothing of this section was seen in the game: compiled, the German overlay
+validated, models looked at in a flat preview.
+
+**Why three earlier fixes did not take**
+- **Boat camera in steps.** An entity's yaw and pitch go to the client as bytes (1.40625 degrees a step). A slow
+  pan therefore moves in steps no matter how finely the server writes it. Rule for every film: **slow shots only
+  translate; they turn fast or not at all.** `FerryArrival` holds one heading on the byte grid and glides.
+- **Old cutscene text.** Films said their lines through the vanilla subtitle. `HudStage.place(player, title, sub)`
+  is the place card on top, `HudStage.caption(player, [speaker], text, ticks)` a plate at the bottom of the film
+  frame (drawn with the carrier font's existing glyphs; both fall back to the old title where the pack HUD is not
+  up). Used by Morningbell's films, the harbour arrival and the Exile ferry. Chat does not show through a film:
+  `FilmQuiet` (ProtocolLib) holds system lines back and sends them after it, `FilmQuietChat` takes film watchers
+  out of player chat. Switch `hud.film-quiet-chat` (Core, default true).
+- **"Pickaxe III" as the capital's first hint.** The player wipe cleaned only the server it ran on:
+  `WipeLayout.peerServerFolders()` started from a relative path whose parent is null, so no sibling server was ever
+  found, and data in memory on other backends was never touched. A Mining profile on mmo-t came back with the next
+  transfer; `SkillRoads.mineOpen` saw a known isle and the strand skipped to M3.
+
+**The player wipe, network-wide** (`de.aetherion.core.wipe.PlayerWipes`)
+- A wipe writes a mark for the player into the shared folder (`<shared>/wipe/players/<uuid>`). Every backend
+  honours it before that player's next login (`AsyncPlayerPreLoginEvent`, LOWEST, before the character snapshot is
+  staged): it runs the hooks plugins registered (`PlayerWipes.register(name, uuid -> ...)`: `items`, `mining`,
+  `farming`, `fishing`, `hub`) and sweeps the per-player files of that server, then notes the mark as done in
+  `plugins/AetherionCore/wiped/`.
+- The wiping server also sweeps the sibling server folders directly (found by canonical path).
+- Folders that are links into shared progress are left alone when a wipe is honoured later (a fresh character may
+  already have written there).
+- **Not covered yet** (small per-player stores without a wipe method): habitat discoveries, crypt discoveries,
+  Exile arrivals, isle errands, hub parkour and secrets, the Gnomon journal.
+- **Seen, not changed:** the full network `/wipe` (`BetaWipe`) builds its paths the same relative way and has
+  probably the same weakness.
+
+**The first path in the capital** (`FirstSteps`, `MountChain`, `Strands`)
+- Steps are MEET, HORSE, LEDGER, OPEN: Miss Ledger, Temper, Miss Ledger, then free. Nothing greets by itself at
+  landing; the hint points at Miss Ledger.
+- Miss Ledger's closing is one line ("every road is open, I would start with Mining"), then the choice. The strand
+  computes nothing while the choice is open; the Shaft Foreman is named only after Mining is picked.
+- The Shaft Foreman asks for a Mining talent before he hands out the first shift (the Journal rings Skills).
+- Once the Mining set is made a note points at Loadouts (flag `strand_loadout_told`).
+
+**NPCs**
+- Talk bubbles follow a moving speaker every second tick (`TalkUx`), barks re-anchor every two ticks.
+- `TalkAccess.notice(npcId, viewers)`: a gold mark beside the NPC's name for 70 ticks and a soft call of two fixed
+  notes from the NPC. Used when Dobb's cart sticks and at Kip's lever.
+- FancyNpcs' "You're currently on cooldown" line is off: config `disable_interaction_cooldown_message: true`
+  (patched on every server in the round) and `FancyNpcFacade.quietCooldownMessage()` at start.
+
+**Morningbell**
+- The Journal's hotbar slot is marked while Oda asks for it. Stone, coal, copper and wheat count what is in the
+  bag (heartbeat), not what was broken. Wheat goal: one stack. New step `BAKE_BISCUIT` after `TRADE_HOB`: Hob
+  leads through the Recipe Book (shelf, page arrow, entry, Insta Craft). "The Old Graveyard" is a place.
+- The ferry's two mooring lines are a bollard and a hanging line each (props; rows of chain blocks before).
+
+**Fight**
+- The swing ring shows only for real weapons (`CombatSystem.realWeapon`: our items with damage, vanilla sword,
+  mace, trident).
+- Straw dummy (`DummyPuppet`, `TrainingDummy`): a held pose before each strike with a coloured outline (gold =
+  parry, red = roll away), a white beat at the strike, ten ticks more wind-up, no orb or burst on the puppet.
+
+**Mounts** (`MountService`, `MountType`, Core `RideInput`)
+- Gallop: double-tap forward or left-click. A burst for half a second, then the gallop's pace, while forward is
+  held and there is breath. Breath comes back at a trot; an emptied mount needs 40 percent back first.
+- Per kind: `gallop`, `dash`, `dashTicks`, `stamina`, `recover` (Steppe Horse 1.30 / 1.70 / 10 / 140 / 200).
+- The client does not send its sprint key while it sits on a horse, and the XP bar is replaced by the horse's jump
+  bar there. So the input is the steering packet (`RideInput`, ProtocolLib) and the display a slim strip under the
+  crosshair (`HudFocus`, owner `mount`), shown only while breath is missing.
+- No mount hearts: the horse's max health is 1 (under 1.5 the client draws none); it takes no damage anyway.
+
+**Chat**
+- Pet treats and pet levels: ActionBar sum and one note per level. Chest refusals: ActionBar.
+- Rule from here on: chat is for people and for receipts one wants to read again. A sweep of the remaining plugin
+  lines is its own piece of work.
+
+**Exploration chests** (`ExploreChestProp`, `ExploreChestService`)
+- Feet, fittings on the corners, a lock plate, a crowned lid. The name hangs on a plate of its own (pack model
+  `world/chest_plate`, 8462 on turtle_scute), fixed in the world, facing the way the chest does, lettered on both
+  sides, the chest's gem in the crest. The old text that turned with the player is removed where it still floats.
+- No vanilla particles: Core `Vfx` burst, spark and pillar.
+
+**Props and pack** (three new codes on turtle_scute: `bollard` 8460, `mooring_rope` 8461, `chest_plate` 8462)
+- The hub's lamps are the world props' street lamp (`HubDecor`; `decor-old-lamps: true` brings the old pole back).
+- The hub bench (and the island decoration that inherits it) is reworked: leaning back, spindles, crest, cushion.
+- `WorldDecor` reads a second list `"ropes"` from `decor.json`: a line between two points, hanging through.
+
+**Open after this section**
+- The hub's moon gate at five blocks wide (Robb: the spawn stands on a block's middle, the gate on a seam). The
+  stairs, the bridge and the gate of the shrine are all four wide: a rebuild of those three, its own round.
+  Surveyed 2026-12-05 (gate plane x -20, opening z -3..2, floor row z -2..1, deck at y 67).
+
+
+## The private island's start, tidied (2026-12-05, cloud session, thread "Polish the private island start")
+Robb's list after his third run. Guilds only (mmo-i), plus one pack change and one Quests config line. Built, not seen in game.
+- **Order of the first parts**: Hub, Storage Hut, quarry, belts. After the Hub the tool now holds the Storage Hut
+  (`PlacementService.afterBuild` asks `suggested`, it used to jump to the Belt). The forced "Shift + scroll to the
+  Storage Hut" lesson is gone (`IslandGuide.lessonPending` is false); the wheel is taught at the Mill step (`millReprise`).
+- **Belt and Pick up have their own look**: `AetherionItems/tools/gen_isle_tools.py` (models `isle/tool_belt`,
+  `isle/tool_pickup`, `minecraft:string` CMD 8801, `minecraft:flint` CMD 8802, mirrored in `PlacementService.CMD_BELT/CMD_PICKUP`).
+  `Part.stack()` is the item everywhere (tool, board rows, kit cards). With the Belt in hand a left-click on a belt takes
+  it down (refund); Pick up takes belts and buildings with a left- or right-click (a building still asks once more).
+- **Island preview**: each starter model in the gates turns slowly all the way round about its own axis
+  (`starter-gates.preview.spin-seconds`, default 45, 0 = the old sway); `StarterPreview.pose` / `fitSpin`. The lean toward the dock stays.
+- **Film**: the island bar goes down the moment a landing film opens and stays down (`IslandBar`, `LandingCamera.onOpens`);
+  no "Island claimed" chat line, big cards leave no chat summary (`IslandUi.big`), and every vanilla `sendTitle` in Guilds is now
+  `HudStage.place` (or the action bar for the Build Tool's part names).
+- **Click or sneak (tester Vlad)**: mmo-t closes a big card with a calm left-click OR sneak, mmo-i's Quests config said
+  `hud-cards.big-stay-close: sneak`. The round sets it to `both` on mmo-i, so the whole network behaves alike.
+
+**Live (round `thirdrun`, 2026-12-05 13:14-13:26 CET, all seven servers, main 1b504d54):** served pack 8cf85f09 (5530
+files), Core 8ae9190d, Items a63ae776, Quests 56683970, Tutorial 14908c9f, Mining a284d299, Farming a9da860d,
+Fishing 6ba643aa, Hub e6c15829, AetherMobs b8589b52, Pit e32d4c7d. Rollback `staging/thirdrun/rollback.sh`.
+
+## Robb's third run, round 2: one display language, no chat, what really moved the camera (2026-12-05, cloud session)
+
+Robb and a friend tested round `thirdrun` the same hour. Several fixes had not landed for the third time. This time
+the live servers were read first (three read-only surveys, `deploy/thirdrun-survey2..4` on branch
+`claude/thirdrun-survey2`), then the code was changed. Nothing of this section was seen in the game.
+
+**Standing rules from this round (Robb, 2026-12-05)**
+- **One display language.** No vanilla title or subtitle anywhere. A headline is the place card
+  (`HudStage.place`), a spoken or told line is the caption plate (`HudStage.caption`), talk is a bubble, results are
+  cards and notes. New code never calls `showTitle` / `sendTitle`: it calls `HudStage.title(...)`, which routes a
+  title to the card and a lone subtitle to the plate (pack art in another font still goes out as a title).
+- **Chat is for people.** No NPC line, quest status, quest-done, craft or level message in chat. Something an NPC
+  says where no bubble can carry it goes through Core `Spoken.line(player, speaker, text)` (a queue on the caption
+  plate, waits while a film runs).
+- **A fight's tell is one signal everywhere:** the answer's colour means "get ready" (yellow parry, red roll),
+  bright green on a dark plate means "now" (`TrainingDummy`, the crab `Boss`, `BossTells`).
+- **Arrows only where nobody finds the way alone.** Gathering ore in a mine has none.
+
+**What the live logs showed (verified)**
+- Boat film on mmo-r: the server logged "moved too quickly" for both testers during `FerryArrival`. That line only
+  exists when a client sends its own movement, so the clients were **not** spectating the lens; the server dragged
+  the free player after it and snapped it back every ten blocks. That was the stepping. (The byte-grid theory of
+  PR #314 explains a slow pan, not this.) Why the client lost the lens is not known.
+- ProtocolLib works on the six MMO servers (its start-up stack is one Paper remapper WARN). Not on the hub.
+- `paged-talk.enabled` and `hud-cards.enabled` are true on all six; `hud-cards.big-stay` was set on mmo-t and
+  mmo-i only, so elsewhere a mining click closed a big card.
+- The Surveyor's table never stood: "no free spot in front of or beside him" at both starts (mmo-r). The model is
+  in the served pack.
+
+**Camera** (`CineCam`, `CineCamGuard`, `FerryArrival`, `Scenes`)
+- `hold()` checks every tick that the viewer stands on the lens; any other place is a stray. The lens is sent
+  again every 10 ticks while a white sheet is up, and at once (at most every 20 ticks) after a stray.
+  `CineCamGuard` cancels the client's attempt to stop spectating while a film holds.
+- One log line per film: `[Proof] film <name>: client stayed on the lens | client LEFT the lens, N stray moves, sent
+  again M times`. Read it after the next test before claiming anything.
+- The boat shot is one rigid offset behind the boat (`rig`), no rise. White comes as `cam.fadeWhite(ticks)`.
+
+**Titles and chat**
+- 152 title calls in all plugins (SamuraiBoss too) go through `HudStage.title`. `HudStage.place/caption` no longer
+  fall back to a vanilla title (ActionBar where the pack HUD is not up). The film mode of the status panel draws
+  the place banner.
+- 76 NPC chat lines in about 50 files go through `Spoken.line`. Quests: no chat copy of a bubble, no quest accepted
+  / progress / ready / complete lines, reply chips not mirrored (`talk-ux.replies-in-chat`, default false), no talk
+  log row (`paged-talk.log-in-chat`), no card summary (`hud-cards.summary-in-chat`). Vex's key line is over the
+  hotbar.
+- Core `ChatGate` (ProtocolLib, `hud.chat-gate`, default true): a system chat line reaches chat only within three
+  seconds of a command the player ran, when it is clickable, when it is the game's own (translatable), or when it
+  holds an allowed piece (`hud.chat-gate-allow`). Everything else is told on the caption plate and logged once as
+  `[Proof] chat>plate <player>: <text>`: that log is the work list for the lines still to be moved by hand.
+- Big cards stay until the player sneaks, by default (`hud-cards.big-stay`, `big-stay-close: sneak`).
+
+**Journal** (`AetherionManagerListener`, `JournalMenu`)
+- **Item loss fixed:** a cancelled click on the Journal's slot ran `restore()`, which cleared the cursor whatever
+  it held. It now clears the cursor only when the Journal itself is on it.
+- The book opens on the chapter of a lesson's tile, else on the page it was left on, else Today.
+- Oda's step calls the book through its own highlight (`JournalCall("JOURNAL", ...)`); the arrow over the hotbar
+  is gone.
+
+**Mining strand** (`Strands`, `MineWay`, `SkillMenu`, `NpcProps`)
+- Order: shift (M1A), Mining Armour and Survey Token (M1B), Loadouts (new M1L: the page opened once, flag
+  `strand_loadout_seen`), Mining Pickaxe 2 (M1P), booster (M1C), trolls.
+- `MineWay.target` is the mine's mouth from outside and nothing inside; the hint card stays without arrow.
+- The foreman's talent step names its skill (`JournalCall` focus `MINING`): the Skills page opens on Mining, rings
+  only Mining's talents (or the Mining tab), plain slots otherwise, and swaps the last other talent out when no
+  slot is free.
+- The Surveyor's table tries more spots, a step up or down, and at last a spot with room for its middle only.
+  Log: `[Proof] Surveyor's table stands at ...`.
+
+**Mining Isle** (`MineLesson`, `StrikeRhythm`)
+- Old Wick teaches in three steps, each said when needed: power (his first talk), rhythm and the bar under the
+  crosshair ("Show me how."), the find when a series ends (on Steady Pick, on the caption plate). The closing names
+  what comes next in order.
+- The rhythm meter under the crosshair also runs during the lesson (it was held back there).
+
+**Fight** (`TrainingDummy`, `DummyPuppet`, `Guard`, Tutorial `Director`, `Boss`, BossEngine `BossTells`)
+- The "now" beat comes 10 ticks (jab) and 12 ticks (slam) before the blow instead of 4 and 8; on bosses 9 and 10
+  instead of 5 and 8. The mark turns green on a dark plate, grows, and on the dummy names the player's own keys.
+- On the lesson's straw dummy a guard raised anywhere in the beat counts as the clean parry.
+- No instruction bar under the crosshair in Hilde's drills.
+
+**EXP** (the account level; `SkillService.addBonusXp`)
+- Morningbell: 20 per lesson step, 40 per talk step, once each (`Director.stepExp`). Every skill level: 20
+  (`SkillService.SKILL_LEVEL_EXP`, a row on the level card). First craft of an item: 5 / 10 / 20 / 35 / 60 / 100 by
+  rarity, with a note under the compass (`FirstCraft`). Craft messages are over the hotbar.
+
+**Mounts**: the horse gallops by itself once forward has been held for half a second (the client sends no sprint
+key on a horse, and sneak dismounts); double-tap and left-click still spur at once. Log `[Proof] mount ...`.
+
+**Small**: Morningbell's hidden-chest count comes three ticks after the click (70 before).
+
+**Live (round `thirdrun2`, 2026-12-05 15:12-15:22 CET, all seven servers, PR #316, main 62585890, jars only):**
+Core 02c31c09, Items 7f4c5582, Quests 670f5a6c, Tutorial 54bdf0c9, Mining 65b02a3e, Farming 9a816f51, Fishing
+603283b9, Hub c48ecad0, AetherMobs a33a4c4b, Pit 66f81c34, Dungeons 49553c6e, Foraging 34202819, Gnomon 24b97610,
+Guilds fb4bcbbc, BossEngine d294a3ee, SamuraiBoss 402083d4. Served pack unchanged (bbea1cc6, the island round of
+15:07). No rollback; rollback `staging/thirdrun2/rollback.sh`. The chat gate's line stood in the start log of the
+six MMO servers, not the hub's (no ProtocolLib there); no Surveyor's table line (his chunk was not loaded).
+
+**Open after this section**
+- Read the `[Proof]` lines after Robb's next test (film, mount, chat gate, chat>plate, table).
+- The lines the chat gate catches are still sent as chat at their source (about 2,800 `sendMessage` calls, most of
+  them answers to commands). Move the ones the `[Proof] chat>plate` log names, after a test produced that log.
+
+## Robb's third run, round 3: the gaps closed (2026-12-05, cloud session)
+
+Robb, after round 2 went live: every point of his lists has to be done before he tests again. Open were the hub's
+moon gate at five wide (list 1), the chat net on the hub, a proof that the Surveyor's table stands, and the small
+stores the player wipe did not reach. Read first (two read-only surveys, `deploy/thirdrun-survey5..6` on branch
+`claude/thirdrun-survey2`: the hub's middle block by block, the blocks round the Surveyor), then built. Bundle:
+`deploy/thirdrun3` on the never-merged branch `claude/thirdrun3-deploy`.
+
+**The hub's moon gate at five wide (a world step, no code)**
+- Measured: the hub's whole middle (the ring, the shrine with the moon, the gate, the bridge and its deck, the
+  stairs, the great arch; x -45..-3) is built round the line between two blocks (mirror z <-> -1-z), so its walk
+  was four wide (z -2..1). The spawn (25.5 65 0.5), the plaza, the lawn in front of the stairs and the far west
+  sit on a block (z 0). That half block was the "not symmetric" Robb saw.
+- The step: everything in x -45..-3, y 64..112 from z 0 northwards moves one block north
+  (`clone -45 64 0 -3 112 20 -45 64 1 replace force`, 44,247 cells); the row z 0 stays and so stands twice. The
+  walk, the stairs and the gate's foot are five wide (z -2..2), the gate's oval seven, all with the spawn's block in
+  the middle. Five cells are set by hand afterwards (an arch detail in the shrine, the tip of the great arch). The
+  old row z 21 (ground, a few cherry leaves) is gone. Nothing below y 64 moves.
+- The Pit config's lines for the moved half move along (`gate_config.py`: `portals.aetherion.max` z 3, the bridge's
+  north lamp z 3.5, the floating lantern z 5.5, the duckling behind the gate z 6.5, `guide-path` on z 0.5). The gate's
+  runes, ring and the way's arrows are computed from that box and path.
+- Checked without a client: `gate.py` reads the region files and compares all 46,354 cells of the band with the
+  survey before the step (it only runs on the surveyed world) and with the plan after it; if that check does not
+  hold, the hub's region files and config go back by themselves. `rollback.sh --gate` does the same by hand.
+- If the hub is ever re-pasted from an old copy: its middle is on block z 0 now; do not move it back.
+
+**Chat net on the hub**: the hub got ProtocolLib (the very jar mmo-r runs, 5.4.0). The Core then installs
+`ChatGate`, `FilmQuiet`, `RideInput`, `RecipeToasts` and the heart cap there by itself. The hub has no pack-drawn
+HUD, so a caught line is told over the hotbar.
+
+**The Surveyor's table**: `NpcProps` only works out the spot once his chunk is loaded, so a start without players
+logs nothing. The round loads his chunk once after mmo-r's start and prints the `[Proof] Surveyor's table stands at`
+line. Worked out beforehand from the surveyed blocks: the spot one step ahead and one to his right, on his own
+stone step (-79 50 267).
+
+**The wipe's last stores** (`PlayerWipes.register`): discovered habitats (AetherMobs `HabitatDiscovery.forget`),
+discovered crypts (Items `CryptDiscoverListener`), Exile arrivals (Core `ExileArrival`), the isle's errands (Quests
+`IsleErrands`), the lobby's ducklings and Sky Path times (Pit `HubSecrets`, `HubParkour`). The Gnomon "journal" is a
+list of temporary blocks, nothing per player. `/wipe` (`BetaWipe`) and `WipeLayout` take the server's folder from
+`PlayerWipes.serverRoot()` (a canonical path; the relative one had no parent, so no sibling server was ever found)
+and the shared folder from the Core's own setting.
+
+**Said to Robb as it is**: the sprint key cannot start the gallop on a horse in 1.21.1 (the client does not send
+it while riding one); the roll is still Sneak + Jump; the Mining Isle's "overhaul" is Old Wick's lesson, no new
+place. Nothing of this section was seen in the game.
+
+**First attempt, 2026-12-05 18:16-18:20 CET: stopped at mmo-t, nothing live.** PR #318 (main 01f83105) held an endless
+loop at start: `WipeLayout.sharedRootCandidate` asked `ServerNames.snapshotDir`, which asked it back, on every server
+without `network.shared-dir` (StackOverflowError while the Core enabled, so every plugin that needs the Core fell
+after it). The round's own check saw mmo-t not come up, put its old jars back and stopped; the other six servers were
+never touched, the hub's world step never ran. Fixed in the next PR: `ServerNames.snapshotDir` asks
+`WipeLayout.ownSharedRoot()` (the layout's own answer, as before PR #318), and `SharedFolderNoLoopTest` runs that
+question with a registered Core (it reproduces the overflow on 01f83105). Lesson: a fake server with a fake `java`
+proves the bundle, not the jars; a change on a start path needs a test that really calls it. The rerun stages the
+same bundle into `staging/thirdrun3b` (the bundle takes its round name from its folder; `thirdrun3` has a go.log).
+
+**LIVE 2026-12-05 19:04-19:14 CET on all seven servers** (round `thirdrun3b`, main 40d9a33f = PR #318 + the fix
+PR #321; Robb's go in the project thread). Read from the round's own log, nothing seen in the game: every server
+empty, restarted once, OK, no rollback, no stack line at de.aetherion, only the known Essentials ERROR on mmo-r,
+mmo-d and mmo-c. Core 8cb97fa8 (all seven), Items 506f95ec, Quests bee56519 and AetherMobs dc72b623 (six MMO
+backends), Pit 10a5a910 (hub). Served pack unchanged (bbea1cc6).
+- Hub: ProtocolLib 5.4.0 (mmo-r's jar, ee2e7ab9) is in; the Core's start log says the chat net is on. Eight Pit
+  config lines moved. Moon gate five wide: `clone` moved 44,247 blocks in one go (block limit 60000 for it, back
+  to 32768 after), 46,354 cells checked against the plan, 0 hold another block, 23 hold the planned block in
+  another state (not looked at one by one), all eight look cells right.
+- mmo-r: `[Proof] Surveyor's table stands at -79 50 267 (he stands at world,-79,50,266,-51)`.
+- Before the start: no `pending-beta-wipe` file in the shared folder's `wipe` directory nor in any server's
+  `plugins/AetherionCore` (since PR #318 the Core really finds the shared folder when it loads, so such a file
+  would now start a wipe; worth the same look before any later round after a `/wipe` test).
+- Backups `backups/thirdrun3b` (50 MB), rollback `staging/thirdrun3b/rollback.sh` (`--gate` | `--server <alias>` |
+  `--all`). Output on the PC: `IdeaProjects\_claude_out\thirdrun3b-go.txt`.
+- Open: Robb's test; then the `[Proof]` lines (film, mount, chat gate, `chat>plate`) with a read-only survey, and
+  the chat lines that log names move to the plate at their source.
+
+## Robb's fourth run (2026-12-06, cloud session)
+
+Robb's fourth test (list in the project thread, 37 points, "high-polish feedback"; he likes the films, Hilde, the
+crab, the mmo-r arrival and the Lullveins). Read first: survey 7 (branch `claude/fourthrun-survey`, read-only: logs,
+NPC spots, block boxes, Morningbell's ropes, a top-down table of mmo-r's main world), then built. One PR, one live
+round (`fourthrun`, bundle `deploy/fourthrun` on the never-merged branch `claude/fourthrun-deploy`). **Nothing of
+this section was seen in the game; the isle build and the wall map were made without a picture** (no client jar in
+the cloud, so `views.py` cannot draw).
+
+**LIVE 2026-12-06 03:52-04:03 CET on all seven servers** (round `fourthrun`, main ca747eeb = PR #327; Robb's go in
+the project thread). As reported from the round's own log, nothing seen in the game: every server restarted once,
+OK, no rollback, no `!!` line, no line at de.aetherion in a stack trace or ERROR; only the known Essentials ERROR on
+mmo-r, mmo-d and mmo-c and one vanilla "POI data mismatch" on mmo-d. Served pack bbea1cc6 -> 89fd2155 (8 files new,
+5 changed, none lost). Core 8cb97fa8 -> e1f59700, Items 77eac2a0, Quests 544ba7f2, Tutorial 966c451e, Mining
+5aac5d74, Farming 5f6cefdf, Fishing 2f9b668b, Foraging 36f3fb6d, Hub 94bdda0d, AetherMobs cf28af70, Pit 2534cf4e
+(each server only what it loads).
+- mmo-r: the isle swapped in place (400 chunks; 422 old props out, 421 in, the wall map kept: `WorldDecor: 422 props
+  in 'world'`; `Mining Isle: 22 districts, 6 NPCs placed`). `npcs.yml`: gear trader -16.5 58.4 9.5 -> -21.5 58.0 10.5,
+  yaw -90. `world/decor.json`: the wall map (prop 8463). Mining `config.yml`: `mine-lift.rope-top: 116.5`.
+- mmo-t: `morningbell/decor.json`: the ferry rope's end [31.0, 65.55, 90.5] -> [32.0, 65.9, 90.5]
+  (`WorldDecor: 159 props in 'morningbell'`). No `dobb.skin` was shipped: Dobb has no signed set in the jar.
+- The chat gate's start line stands in all seven logs.
+- Not in the start logs, they need a player on the spot: `[Proof] stall of gear_trader` (NpcStalls waits for the
+  trader's chunk) and the `[Proof] skin ...` lines of Morningbell's cast. Read them after Robb's test.
+- Backups `backups/fourthrun` (76 MB), rollback `staging/fourthrun/rollback.sh` (`--all | --server <alias> | --pack`).
+  Output on the PC: `IdeaProjects\_claude_out\fourthrun-go.txt`. The bundle's SHA256SUMS listed a stray
+  `__pycache__` file of the rehearsal; that one line was dropped on the server before the run (write the sums from
+  a clean tree next time).
+
+**One place for each kind of screen info**
+- Top left, the status panel: crest with the level, the EXP row; an EXP gain is told beside that row with an
+  `EXP` tag (callers no longer write their own "+N EXP" line). The vanilla XP bar is held empty
+  (`AetherionXpBarSync`; `hud.vanilla-xp-bar: true` brings the mirror back). The word is `EXP` and `Level`
+  everywhere ("Aetherion EXP" is gone).
+- Top centre: only a boss or event bar. The permanent objective (HudTop tier PROGRESS) sits under the compass
+  (`hud.progress-on-top` moves it back).
+- Under the compass: quiet notes (`HudNotes.show/whisper`). A system line the chat gate takes becomes one note per
+  block of lines, a repeat is told once in half a minute; the log token is `[Proof] chat>note`. Join and leave
+  lines ("+ [Member] name") stay in the chat. Otto's orders stand there as a card once his board was opened
+  (`contracts.card-under-compass`).
+- Bottom centre: ONE line in the caption plate's hand. The short line over the hotbar (`ActionBarLane`) is drawn by
+  the pack in the caption's place with a minimum hold (`hud.lane-drawn`), the caption queue is slower. A pet catch
+  has one display.
+- Middle: cards ride the player and stand still on the screen (`ScreenRide`, `hud-cards.ride`).
+- A level-up raises the banner with a ring and its own sound (events in `sounds_ui.json`; Robb records the sounds
+  with ElevenLabs, they come in by a pack swap; prompt list `fourthrun/ElevenLabs-Prompts.md` in the project files).
+
+**EXP**: slower on Morningbell, a skill level pays 12 EXP (was 20). The Journal always opens on Today. A reward
+names its item as read ("32 Iron Ingot", not `IRON_INGOT`). `/origin` and the Codex stay quiet for newcomers.
+
+**Wood**: a tree gives its own wood (`foraging.own-wood`), the woodcutter has his own rhythm strip (`AxeRhythm`),
+the fell shows in the slim strip, the gold spot has our own look (no vanilla particles).
+
+**Horse**: the gallop starts only on input (double-tap forward or left-click). The sprint key cannot work on a
+horse in 1.21.1 (the client does not send it).
+
+**Mining Isle**
+- Lift (`MineLift`): the cage hangs on a rope (model 8461, drawn from the cage up to `mine-lift.rope-top`, the axle
+  of the Headframe's wheel; the generator no longer hangs a chain there). A waiting cage is a display without a
+  floor: walking into it now boards it (Robb fell through to the bottom). A station bell swings when rung. Falls on
+  the isle leave half a heart by design (`mine-lift.falls-kill`).
+- Old Wick says less, then sends to Otto (compass), and after Otto's board to the lift (`MineLesson.onOtto`).
+- Booster call ring marks only the wanted piece (`BoosterSocketMenu.wantedGear`).
+- Haul Road: Kip's hut stood in the road's last ramp before the first station: its roof lay four blocks long in the
+  ramp and left a drop of two and a half blocks (nobody could walk up there). The hut moved two blocks north and is
+  one lower; `pillar.road_proof` now stops the build when a later step builds into the road. The rope dormer of the
+  winding house sits on the roof (its timbers hung a block over it). 251 cells differ from the isle that was live.
+- Lullveins: `open: false` on mmo-r, so only staff pass; staff now get a note at the door saying what a player
+  would need. Opening is `/lullveins admin open` (Robb's call). Paternoster cages are drawn to 128 blocks, not 256.
+  No other cost was found in the lift's code; the FPS drop was not measured.
+
+**mmo-r, capital**
+- `NpcStalls` (Quests, config `npc-stalls: {<npc id>: produce|fish|bakery|cloth|gear}`, default `gear_trader:
+  gear`): a market stall of our own (isle props 8322 to 8326, `stall_gear` is new) stands behind a trader, three
+  by three, with barriers and a light; logs `[Proof] stall of <id> ... stands at`. The gear trader floated 0.4 over
+  the ground at -16.5 58.4 9.5; the round moves him to -21.5 58 10.5 facing east (a line of the live `npcs.yml`).
+- The wall map: `AetherionItems/tools/gen_world_map.py` paints the map from the surveyed world (survey table
+  `map_mmor.bin.gz`), prop `world_map` (world prop 8463, 2 by 2.5 blocks at scale 1). The round adds it to the
+  main world's `decor.json` on the casino's front wall (x 5, y 62, z 81.9, scale 1.84); moving it is one line there.
+- Arrival film: the client wears a pack overlay (white `pumpkinblur.png`) until the lens holds it, so nobody looks
+  around in the first moment (`CineCam.coverUntilAttached`).
+
+**mmo-t**: the ferry's first mooring line ended a block before the hull (a wall sign counted as hull): the round
+moves its end in Morningbell's `decor.json`. The skinless worker is Dobb in Grett's quarry (his skin had no signed
+entry); `Skins` now prefers the jar's signed entry and logs `[Proof] skin <id>: ...` for a bare body.
+
+**Said to Robb as it is**: Hollis Underhill is the isle's current hermit at the bottom, not a leftover. The boss
+bar stays top centre. Achievements replacing the Codex are parked (his word, earliest Wednesday).
+
+## Robb's fourth run, round 2 (2026-12-06, cloud session)
+
+Robb tested round `fourthrun` and sent 15 points at 05:01 CET (numbered R1..R15 in the project file
+`fourthrun/NOTES.md`, section "ROUND 2"; R15, an Achievements prompt, belongs to another agent). All built in one
+round, branch `claude/fourth-run-round2`. Nothing of it seen in game yet.
+
+- **Status tile (R1):** the EXP bar is part of the plate now (row XP_Y 24, info row 34, cooldowns from 46; plates 46 /
+  59 / 71 / 83 px). It eases towards its value (22 % of the rest per tick), runs to the end at a new level, glows and
+  starts again; the part just earned shows bright under the bar's own colour and "+N" stands where "into/need" stands.
+  New plate art in `gen_carrier.py`: body gradient, lilac inner line, corner brackets, a gilded cartouche over the
+  bars, three sunk fields for defence, coins and shards; the crest has a double gold rim and a gem.
+- **Top right (R3, R12, R14):** `HudSlots.cards` draws the mission first (first card of tier PROGRESS, else HINT) on a
+  gilded header plate ("MISSION") with the task under it, at least 118 px wide; other cards follow, the short notes
+  come last. The bottom line "ores mined x/y" of `QuestFeedback.playProgress` is gone (the mission card shows it).
+  Pet EXP is a counting note top right on every server: Core `HudNotes.tally(player, key, ...)` rewrites one note in
+  place while it is up or waiting.
+- **Felling (R2):** `AxeRhythm` is deleted (tones and bonus EXP were the mine's idea, not his); the fell keeps the slim
+  strip with the axe and one notch per hit.
+- **Level up (R5, R6):** `HudStage.burst(player, title, sub)` raises the banner with a gold ellipse that flares out
+  behind the name (screen art burst_0..3, drawn at twice the size) and rays round it while it stands. Miss Ledger's
+  level 5 line is gone (the level card already names auto pickup).
+- **Caption vs item name (R7):** the shader's mode 9 with p >= 4 is placed in GUI px (5 + 6p over the bottom), so it
+  holds at every GUI scale; the caption sits over vanilla's held-item name (low line 64, rows 90 / 78, one row 84, top
+  line 97) with its own line, gem and cloud glyphs (caption_line_top/low, caption_gem, caption_shade). The short line
+  at the bottom stays at 48..40.
+- **Keys (R8):** the HUD cannot ask the client for a binding, so Tutorial's tokens `{swap} {sneak} {jump} {sprint}
+  {use} {attack}` become "Swap hands [F]", "Sneak [Shift]" ... (German too) everywhere, and Items' `HudText` draws a
+  keybind component as its default key instead of dropping it. Over the straw dummy the mark carries the real keys
+  (keybind components, the client's own binding) for the whole windup, not only at NOW.
+- **Crab arena (R9, R10):** Core `SoundVeil` (+ `SoundVeilNet`, ProtocolLib) drops sound packets for a viewer that start
+  nearer to a veiled-off player than to the viewer or their own boss; Boss puts it up while the fight lives and hides
+  the other players' pets (PDC `aethermobs:pet_entity`). Old Clanger lies 2.9 blocks under the sand (`Mode.EMERGE`):
+  sand stirs over him, he digs out rocking when the player comes within 10.5 blocks, a clang, then the old wake. Idle:
+  he blinks and flexes and clacks the claw.
+- **Birds (R4):** Tutorial `Birds`: six sparrows (props 8464 sit, 8465/8466 wings up/down) beside the Bell Steps
+  between marks `steps_top` and `steps_foot`; one flies off away from a player within 5 blocks and is back 50..80 s
+  later when nobody is near. Config `isle.birds`.
+- **Wall map (R11):** the map belongs on the 7 x 7 sea-lantern wall next to Vince's casino on mmo-r (x 5..11, y 58..64,
+  z 77, facing the plaza north). The sheet is square now (1024 x 1024, pin at 8 76); the model is 2 x 2 blocks; the
+  decor entry is `x 8.5, y 58, z 76.8, yaw 180, scale 3.5, lift 3.5, view 2.5` (replaces the one at 5 62 81.9).
+- **Loadouts (R13):** the three steps in colour everywhere: yellow ① fill (free slots, empty buttons), green ② wear,
+  light blue ③ worn. A plain left click on armour in the own inventory (empty cursor) goes into the next free slot
+  that fits (the set last filled first); right click still picks it up.
+
+
+**LIVE 2026-12-06 05:47-05:57 CET on all seven servers** (round `fourthrun2`, main 1fc0ed4b = PR #330; Robb's go in
+the project thread). As reported from the round's own log, nothing seen in the game: every server OK, no rollback, no
+`!!` line, no error from de.aetherion; only the known Essentials line on mmo-r, mmo-d and mmo-c and FancyNpcs' note
+that an NPC in `aether_farm_island` is not loaded on mmo-r. Served pack 89fd2155 -> ca4dd33d (15 files new, 27
+changed, none lost). Core e1f59700 -> ba2b28d8 (all seven), Items 0c73a4af, Quests 339d6c61, Tutorial 99ec4269
+(mmo-t, mmo-r), Foraging 2e71706c (mmo-t, mmo-r, mmo-i, mmo-c), AetherMobs b513cd32. Boot lines: "Sound veil on" on
+all seven; mmo-t `WorldDecor: 159 props in 'morningbell'` and `[Morningbell] 5 birds sit beside the Bell Steps` (one
+of six random spots found no ground; the spots are drawn anew each start); mmo-r `WorldDecor: 422 props in 'world'`
+with the wall map at 8.5 58 76.8. Backups `backups/fourthrun2` (47 MB), rollback `staging/fourthrun2/rollback.sh`
+(`--all | --server <alias> | --pack`). Bundle: never-merged branch `claude/fourthrun2-deploy`.
+
+## The tab list in one style (2026-12-06)
+
+Round 1 (PR #333, live 2026-12-06 13:3x CET) styled TAB's header and footer as text; Robb rejected it ("nicht einfach nur
+Text"). Round 2 draws the header and footer as pack art:
+- Art: `AetherionItems/tools/gen_tab_art.py` writes fonts `aetherion:tab` (head plate 232x76 with the Lullvane wordmark,
+  foot plate 232x21, U+E000..E003), `aetherion:tab_name` (big gold letters for the server name) and `aetherion:tab_stat`
+  (small letters + people, ping bars, gem icons) plus `textures/font/tab/`. `tab_preview.py` renders a mock tab list.
+  The layout constants (9 GUI px per line, line counts, tops) are mirrored in `TabFrame`; change both together.
+- Code: `AetherionCore` `de.aetherion.core.tab.TabFrame` sends header/footer itself every second (only on change):
+  server name (hub HUB, mmo-r THE REALM, mmo-d DUNGEONS, mmo-c EXILE, mmo-i ISLANDS, mmo-m THE MINES, mmo-t MORNINGBELL;
+  `tab-frame.name` overrides), network player count (BungeeCord `PlayerCount ALL`), the player's ping with 1-4 coloured
+  bars. Off with `tab-frame.enabled: false`.
+- TAB keeps the player list, layout and rank prefixes (`%aetherion_tab_prefix%`); its header-footer is switched off by
+  `AetherionPit/tools/tab/patch_tab_style.py` (`--check | --apply`, or `--network <brand.py> --backup <dir>`; designs kept,
+  only `enabled: false`), else the two would fight. Test: `python3 -m unittest test_patch_tab_style` in that folder.
+- Hub: the top bossbar that pointed to the moon gate is gone (`HubWay` keeps only the ground arrows). In its place
+  `HubCompass` draws the pack's radar compass (carrier bossbar, same look as the MMO compass) with one target, the moon
+  gate, and a plate "MOON GATE <n>M" / "MONDTOR <n>M"; shown only after the arrival, off with `compass.enabled: false`.
+- Round 2 live 2026-12-06 14:30 CET (PR #334, round tabframe). Round 3 (Robb 17:16: grey box away, the other servers'
+  lists cleaner, no level on the hub, an arrow on Morningbell's mission):
+  - Pack `rendertype_gui.vsh` (1.21.1 overlay only): inside the HUD layers (pose z > 100) the tab list's frame fill
+    (0x80000000) is dropped and its row fill (0x20FFFFFF) becomes violet glass, one px taller so rows close up.
+    `gui/sprites/icon/ping_unknown.png` is blank: TAB's info rows get latency -1 (`empty-slot-ping-value: -1`).
+  - Font `aetherion:tab_row` (gen_tab_art.py): 5x7 heading letters, 23 stat icons (U+E020..), heading gem U+E01F,
+    ornament U+E03F. `patch_tab_style.py` rewrites the layouts' fixed slots into it (headings, dividers, stats; TPS,
+    RAM, version, status and LULLVANE rows leave), unknown lines stay. `TAB_LAYOUT=1 tab_preview.py` shows it.
+  - Hub `HubBadges`: tab/chat/nametag prefix = the rank pill only (no level pill); the level still sorts.
+  - Items `HudSlots.mission`: a way written into a card ("· ↗ 42m", as the lessons do) moves into the MISSION
+    header as a drawn gold arrow (carrier U+E748..E74F, 8 directions) and the metres.
+
+## Hub texts, friends page, tutorial done, birds (2026-12-06 evening, cloud session)
+
+Robb's message of 2026-12-06 18:43 CET (thread "Fix hub texts, friends button and tutorial skip"). Not live until
+the round `hubfriends` ran; jars Core (all seven), Tutorial (mmo-t, mmo-r), Guilds (mmo-i), Pit (hub). No pack change.
+
+- `/morningbell done` off the isle (Robb on the capital: nothing happened, journal locked): now graduates fully
+  wherever the player stands: `Director.packKit` (simple tools and armour, unlocks WORKBENCH/ANVIL/SKILLS/PETS), the
+  lessons filed, and on the main world `MainArrival.graduateHere` (purse, teleports, welcome card, no film). The
+  player's own run shows the card, no chat line; a staff run for someone else answers with one line.
+- Hub flood at the bottom after the language pick: `LanguagePicker.pick` sends no lines (sound only),
+  `HubGuide.welcome` sends no chat card (the place card stays: one action-bar line on the hub), and `ChatGate` drops a
+  caught line where the pack HUD does not draw (the hub) instead of queueing it on the caption plate.
+- Friends: Core `social.FriendBook` keeps one file per player in the shared folder (`<shared>/friends/<uuid>.yml`),
+  read fresh on every look; Guilds' `FriendService` uses it when it is there. Core `social.FriendsPage` is `/friend`
+  on every game server (IslandLink's `FriendShim`): requests (click accept, right-click decline), friends with
+  network online state (proxy `PlayerList ALL`), click = visit their island (only that crosses to the Isles),
+  shift + right-click = remove; `add/accept/deny/remove` work locally. Old `friends.yml` on mmo-i is not carried
+  over (pre-beta, no migration).
+- Morningbell birds: they sit at the first bench of the Bell Steps (`IsleProps.firstBenchPerches`: the bench nearest
+  the top along the steps, its two seats and two spots in front) and the flock takes off together at 9 blocks.
+- Core `world.AmbientBirds`: per world, now and then (100-260 s) a flock of 1-3 flies past high near a player under
+  open sky, and less often (150-360 s) 1-3 land 12-22 blocks away, peck, and fly off at 5 blocks or after 90-180 s.
+  Item displays of the bird models 8464-8466, not saved. Config `ambient-birds.enabled`, `.skip-worlds` (default
+  `aedun_`, `lullveins`, `aetherion_exile`, nether, end), `.fly-by-seconds-min/max`, `.perch-seconds-min/max`.
+
+## Theo's mining run: falls, stray lines, Otto (2026-12-06 evening)
+
+Read from the logs: eleven deaths in an hour on the Mining Isle, a fall from the rim to the floor survived.
+
+- **Falls are vanilla everywhere.** `MineLift` cut a deadly fall on the isle to half a heart (`mine-lift.falls-kill`,
+  gone), the Lullveins had no fall damage and slow falling (gone; the game rule is set back on at start), the Foraging
+  Isle caught deadly falls (gone), Morningbell shrugged one off (now the same rescue as any death there), and Items'
+  Defense softened falls on every server (`DamageListener.isUnmitigatedCause` has FALL now). Rides, pads, hooks and
+  earned perks (Wind Step, boots, pets) still protect.
+- **Lines across the screen**: accented letters (ä ö ü ...) are 12 px tall, their top sits at GUI y 0. The HUD shader
+  only looked at vertices below 1.5, so the upper half of such a letter stayed at the top middle while the lower half
+  moved to its card: a streak across the picture, and the letter missing in its word. The window starts at -1.5 now
+  (`gen_carrier.py`).
+- **Isle hostiles** (`MobZoneService`, `WildlifeLooks.applyEldervaleMiner`): 12 instead of 40, three at most round a
+  player, 10 blocks clear, 30 / 50 / 80 HP and weaker blows by depth. Endermen and creepers came in through a fallback
+  when the mix was full; only zombie, skeleton and husk now.
+- **Otto**: says in one line what he does, his board comes first, his first three orders are small raw ones (coal 32,
+  copper 32, iron 24). Until the first is paid the orders are the mission card; a finished one shows the way to him.
+  He sends to the Terraces first, the lift follows with the first pay. The lift's first stop is open to everybody (it
+  had none for a newcomer).
+- **Cards under the compass** reach down to row 210 (was 140: under a two-line mission nothing else was ever drawn).
+- **Hints on the isle** to a mainland target lead to the landing's pad, not over the rim (`QuestHint.viaPad`).
+
+## Theo's and Ben's playtest: fix round (2026-12-08, cloud session, PR #341, live since 19:52 CET, round `theoben`)
+
+Read from both runs' logs and notes. Items, Mining, Tutorial on the six MMO backends; no Core, no pack change.
+
+**LIVE 2026-12-08 19:43-19:52 CET** (built from 295d2fcd, as reported by the PC run, nothing seen in game): all six OK, no
+rollback, no `!!`, 0 stack lines at de.aetherion (only the known Essentials version ERROR on mmo-r/d/c). Items 0f5d3ad9
+(was 5e854ff6), Mining 103b576b (was 819a9ec6, mmo-t/r/c/m), Tutorial 101cdbc6 (was 4e27a6b4, mmo-t/r). Backups
+`backups/theoben`, rollback `staging/theoben/rollback.sh --all | --server <alias>`. Bundle on the never-merged branch
+`claude/theoben-deploy`; its `prep.sh` does upload check, wipe-flag look and dry run in ONE ssh call.
+
+- **Otto's card stuck on "talk to Otto"**: `MiningAccessImpl.metIsleNpc` got the cast id (`otto`) from the quest side,
+  the isle profile stores the `MineRole`. It now maps a cast id to its role.
+- **Roll / dash / parry did nothing**: `combat-system.yml require-weapon: true` and both held the pickaxe; nothing said
+  so. `CombatSystem.unarmed` says it on the lane (fight, lesson or foe near, once per 8 s). The Morningbell drill's
+  objective reads "Take your sword in your hand" while no weapon is held. The dummy's slam says why a roll failed: no
+  weapon, too early (rolled in the red windup), or no roll at all (with the keys).
+- **Morningbell hints to mainland NPCs**: `ProgressionService.hint` names the isle's own NPC while the tutorial runs
+  (Burr workbench + Recipe Book, Ansel anvil, Wren pets, Hilde skills).
+- **Click-to-fill**: booster socket menu takes a plain click from the bag; seals tile claims on a plain click; empty
+  presets save on a plain click. Recipe Book craft button says Shift crafts the most; missing ingredients on the lane.
+- **Dropping an item**: still blocked, now says so; a second Q within 3 s destroys it.
+- **German players saw English**: the isle's English-only lines (contracts, finds, hazards, tremor, compass, satchel,
+  forge, menus, mastery, Lullveins closed, harvest "too soft") go through `MineLesson.t`; several chat lines moved to
+  the lane / bar.
+- **"hv" in the strip**: no code or font draws it. The rhythm strip now names its next tier (Steady Pick) from the
+  first strike of the lesson.
+
+## The last mining polish (2026-12-09 night, cloud session, round `lastpolish`, Robb's run list R1..R36)
+
+Robb's last mining run before Combat; his list and the coordinator's four points (right side clean, Lullveins FPS +
+packet kicks, spawn menu clicks, English leftovers + Guide for veterans). Jars: Core, Items, Quests, Mining, Hub, Pit,
+Tutorial, AetherMobs; pack swap (text shader only); proxy: ViaVersion's packet limit off. Bundle on the never-merged
+branch `claude/lastpolish-deploy` (`deploy/lastpolish`: prep.sh = upload check, wipe-flag look and dry run in ONE ssh
+call, `--go` passes through), rehearsed on a fake network (dry run, full run, proxy restart, rollback).
+
+**LIVE 2026-12-09 05:14-05:24 CET on all seven servers** (main `f94d299a` = PR #343; Robb's go typed in the thread
+04:04 CET; as reported by the PC run, nothing seen in game): every server OK, no rollback, no `!!` line, 0 stack lines
+at de.aetherion; only the known Essentials ERROR on mmo-r/d/c. Pack `44a90d99` -> `12118759`. Core `9f9287f2`, Items
+`5762b758`, Quests `46ca87e9`, Mining `a244e47a`, Hub `0396e5fa`, Pit `c4cb7fbb`, Tutorial `ae1dc01f`, AetherMobs
+`050790f9`. mmo-r: Lullveins regenerated (shape 5 -> 6), `WorldDecor: 422 props in 'world'`; mmo-t 159 props.
+Backups `backups/lastpolish`, rollback `staging/lastpolish/rollback.sh --all | --server <alias> | --pack`.
+The round's proxy part was skipped: the proxy runs ViaVersion 5.12.1, whose limit sits in a `packet-limiter:` block
+(no top-level `max-pps` any more). Separate step `deploy/lastpolishvia` (same branch, `prepvia.sh --go`) LIVE 05:26 CET:
+`packet-limiter.enabled: false`, proxy restarted with the network empty; rollback `staging/lastpolishvia/via.sh
+--rollback` (takes effect at the next proxy restart).
+
+- **HUD (C1)**: HudNotes draw in a left column under the status tile (text shader card state 3, `PanelPalette.LEFT`);
+  top right keeps the mission card first and biggest, the side cards compact. Otto's card has one row per order;
+  `/otto` opens the Contract Office anywhere once Otto was met.
+- **Lullveins (C2, R26, R29, R32, R27)**: lamp item displays only near players (view 0.45), paternoster cages move only
+  near the shaft. Shape 6 (`LullShape.VERSION`): timber posts run down to the ground (`groundPosts`, beams and accents
+  count as ground; 266 floating posts -> 8 over the 8..11 deep halls), shafts lose their ladders and `LullGlide` carries
+  players (step in at the top: glide down; Jump at the foot: glide up to the next floor; seat ride on a marker stand).
+  No wild pets in Lullveins (`PetAccess.quietWorld`). The packet kicks are ViaVersion's packet limiter on the proxy: off
+  there (`packet-limiter.enabled: false`; old layouts: `max-pps -1`, `tracking-period -1`); Paper's own limiter stays.
+- **Spawn menu (C3)**: click travels, Shift-click sets the spawn; the teleport line is a note, not chat.
+- **German (C4)**: isle hints, explore chests, storage, habitat discovery, Guide, isle places (`MineDistricts.BLURB_DE`,
+  kept in code so the live config needs no patch), crystal-find card, isle events. Guide treats account level >= 10
+  as a veteran (no newbie stop).
+- **Talk (R16, R28)**: the records board next to Ilse is FIXED (no billboard). `TalkUx` stages the bubble, chips and
+  card in front of the NPC when the head room is blocked (counter, low room: `clearPush` steps out up to PUSH_MAX).
+  `DialogPace` is speaker-aware: a new NPC takes over at once instead of waiting for the last one's clock.
+- **Isle (R10..R15, R17, R18, R22, R25)**: anvil take-out, kit armour skipped on `/morningbell done`, respawn clear of
+  the lift gate, rock variants mineable below the town, fewer mine mobs, Kalle at his crank left of the lift. Guidance:
+  back in town with a find in the Satchel, the compass turns to Ilse (`way_ilse`); after meeting her, to Brann's forge
+  (`way_forge`). Forge and Assay Office lines say what you do there. Events open with a card that explains them.
+- **Hub (R1, R5, R7)**: hub compass arrow to the moon gate; Pit's transfer lines go over the hotbar. The harbour's
+  boatmen sit in their skiffs and the boat's own oars row (Core `ClientSeat`: client-only rider + paddle flags via
+  ProtocolLib; the stern oar is only the fallback). The first-join "click to go to Lullvane" line is in none of our
+  plugins (no click event names Lullvane, /play or /lullvane), and the live run's finder (`files.py find`, third-party
+  text files of hub + proxy) found nothing either: open until Robb sends a screenshot or the exact words.
+- **Not built (plan doc)**: UI system / minimap, Journal, client mod overhaul, Lullveins as a mineable 24 h hunt,
+  storytelling crews in the shafts, fewer houses in the isle town, real benches/chairs, beacon beam look. Picture 1
+  (teal and purple hollow frames in the night sky near the Shabby Mine exit) not pinned down from code.
+
+## The big design items after the last polish (2026-12-09, cloud session, branch `claude/big-design-items`)
+
+Robb's order for the morning after the last polish: one run for the themes the plan doc
+(https://claude.ai/artifact/LP3HzpBAEVCbDdd68t5cHy) left open. Where the doc named open decisions its recommended
+option was taken. Built and checked offline (generators, previews, unit tests, compile); **nothing of it was seen in
+a game client** at the time of writing. **LIVE since 2026-12-09 12:22 CET on all seven servers** (round `bigdesign`,
+see the end of this section).
+
+- **UI system** (`docs/UI_SYSTEM.md`, the binding rule for where a display goes): two columns with one width each
+  (left = the status tile's, right = the goal bar's), one goal bar, what happened goes left, what to do goes right.
+  Notes are one plate each, as wide as the status tile (four-line plate `card4_*`); cards under the mission have the
+  mission's width. `tools/hud_preview.py` + `HudSceneSamplesTest` draw whole HUD screens without a client.
+- **Minimap in the compass, no mod** (Items `MiniMap`, `RadarHud`; `tools/gen_minimap.py`; font `aetherion:map`,
+  registry `minimaps.json`; `hud.minimap: true`): painted sheets of the Mining Isle (town from above, one floor plan
+  per station) as 8 px tiles; the text shader (colour 80..82) turns them about the compass's middle, the ring is its
+  own glyph over them; markers at the map's scale, far ones on the band. Proof blocks keep the map off servers whose
+  `world` holds no isle. Only the Mining Isle has sheets; other places keep the plain compass. The pack's
+  `rendertype_text.vsh` changed, so this needs the pack swap.
+- **Journal** (Core `JournalPage`, `JournalText`; Items `JournalMenu`, `JournalDe`): seven ribbons instead of nine.
+  Market sits on the workshop's spread, the Codex on the journey's (with Milestones, talk log, guide); Settings hangs
+  alone at the right end; Character carries the Aetherlex. A label too long for its line is written in two (fonts
+  `jrn_hi_N` / `jrn_lo_N`), a long single word divided with a hyphen: no cut labels up to two lines.
+- **Furniture you can sit on** (world props `mine_bench` 8470, `mine_chair` 8471, `mine_table` 8472; Core
+  `WorldSeats`): `decor.json` may carry `"seats": [{x, y, z, yaw, out}]`; a right click on a seat's box sits the
+  player on an unseen marker, sneaking stands up at `out`. `tools/isle/decor.py` writes a seat for every bench and
+  chair it places (`SEATS`), in every world that has a `decor.json`.
+- **Isle town, thinned out** (`AetherionMining/tools/isle/town.py`): three cottages (Miners' Row beside the Hearth)
+  instead of the scattered ones, and five working yards in their place: timber yard, two cribs (table, benches,
+  stools, lamp), spoil tip with derrick and a tipped tub, drill shed; a small square before Ilse's counter. Props
+  `rock_drill` 8473, `timber_stack` 8474, `cart_tipped` 8475. Which houses went was decided in the session (the plan
+  doc wanted Robb to strike numbers on a top view): one tuple in `town.py` brings a cottage back. 114 marks, every
+  one on a path (`check.py`). The isle on mmo-r changes only with a new swap (`swap.py`).
+- **Tunnelling crew** (Mining `isle/TunnelCrew`, `MineScenes`; generator `works.py crew_heading`): Varek, Lisbet and
+  Odo drive a heading from Station 1 (mouth `53 55 597`, south) 30 blocks towards a closed pocket of ore, one block
+  every `tunnel-crew.minutes-per-block` (120) of real time, also while the server is off. Giving Varek 8 logs or
+  coal (3 times a day) pays coins and Mining XP and saves a quarter block. The heading is dug 3x3 with a timber set
+  every fourth block and lamp props; when it is through, the pocket is a new place to mine. Progress in
+  `plugins/AetherionMining/tunnel-crew.yml`; `/mineisle dev scene:crew[:set:<n>|:reset]`. A proof (the mouth's
+  timber set) keeps it off servers without the isle. Drill sounds only near players, no particles.
+- **Lullveins as a daily vein** (Mining `lullveins/LullDaily`, `LullShape.paintVeins/rockAt`): ore mined in the
+  district is gone until the next refill instead of regrowing; every day at `daily.hour` (6, Europe/Berlin) the ore
+  layer is painted new, in other places than the day before (about 15 % overlap), with a one-minute warning; glowing
+  rock keeps its place. Structure ore (the vault's prize) still regrows by the clock. The painted day sits in the
+  world folder (`lullveins-day.yml`), so a rebuilt world is painted at once. `/lullveins admin refill [offset]`,
+  `/lullveins admin daily`. Terrain is unchanged (no shape version bump).
+- **Daily hunt** (`LullHunt`): each day one crystal nest in one of 14 gallery spots per district. Hints come in
+  pieces: Kalle names the district ("Die Tagesjagd"), a note in the day's old camp names the level and the side, a
+  chime grows faster when near. Every player can find it once a day (splinters, coins, XP; the first gets a bonus);
+  the board at the lift lists the day's finders. The plan doc left "solo or race" open: this is both in one.
+- **Traces in the Stollen** (`LullHunt` traces): eleven props per district (a crib at a drift, a tipped tub, a drill
+  with timber, a barrow and bench at the Nordort) drawn only near players; now and then the rock groans. No mobs
+  were added to the Lullveins, and none to the deep shafts: that part of the plan is not built.
+- **Light of our own** (Core `api/LightPillar`, prop `light_pillar` 8476; Hub `OriginPads`): the skyway pads on
+  Origin stand in a display pillar (two tubes of see-through moon light and a ring, turning once in 18 s) instead of
+  END_ROD and HAPPY_VILLAGER particles. A real beacon's beam is drawn by the client and cannot be replaced by a
+  server; the pack paints it (`tools/gen_beacon_beam.py` -> `minecraft/textures/entity/beacon_beam.png`).
+- **Not built**: rare monsters in deep shafts, rats, the missing miner; a compass marker for the hunt (the chime
+  stands in); minimap sheets for hub and Morningbell; sitting on the Lullveins trace furniture; journal labels
+  longer than two lines are still cut.
+
+**Live round `bigdesign` (2026-12-09 12:12-12:22 CET, PR #346, merge `ea6b1d27`; as reported by the run on Robb's
+PC, nothing seen in a game client):** all seven servers OK, no rollback, no `!!`, 0 stack lines at de.aetherion;
+only the known Essentials ERROR on mmo-r/d/c. Served pack `12118759` -> `2a60c43c` (5613 -> 5656 files: 43 new, 18
+changed). Core `9ee978d0` (all seven), Items `bdc71917` (six MMO), Mining `291ae822` (mmo-t/r/c/m), Hub `fc060ebb`
+(mmo-r, hub). The Mining Isle on mmo-r was swapped again in place (400 chunks; `decor.json`: 421 props of the old
+isle out, 465 in, 1 foreign prop kept, 52 seats in; proof at start: WorldDecor 466 props, WorldSeats 52 seats);
+Lullveins painted its first day at that start. mmo-t: 159 props. Bundle: never-merged branch `claude/bigdesign-deploy`
+(`deploy/bigdesign`; like `lastpolish` plus the isle swap inside mmo-r's stop/start, with the isle in the automatic
+rollback). Backups `backups/bigdesign` (60 MB, the isle's regions under `isle/`), rollback
+`staging/bigdesign/rollback.sh --all | --server <alias> | --pack` (`--server mmor` and `--all` put the old isle
+back). The first dry run on the PC lost its output (a mistyped hash); the dry run inside the `--go` call was the
+check.
+
+**After the round, not live:** PR #347 (branch `claude/client-keys`): Core `api/ClientKeys` takes the Lullvane
+client's key report on the plugin channel `lullvane:keys`, and the tutorial's key tokens, the HUD's key bindings and
+the island guide name the player's real key (default key without the client). Needs a jar round for Core, Items,
+Tutorial and Guilds. The client side (`LvKeys`) and the mod's new flat look are on `claude/lullvane-client` (PR #224,
+nothing uploaded).
+

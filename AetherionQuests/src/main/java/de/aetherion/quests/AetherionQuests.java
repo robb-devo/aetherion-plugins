@@ -308,6 +308,20 @@ public final class AetherionQuests extends JavaPlugin {
         }
         de.aetherion.quests.npc.LivingNpcLife.start(this);
         de.aetherion.quests.npc.LivingNpcAtmosphere.startSocial(this);
+        if (getCommand("arrows") != null) {
+            // Robb 2026-12-04: the magenta ground arrows to the hint are on by default, this switches them
+            getCommand("arrows").setExecutor((sender, command, label, args) -> {
+                if (!(sender instanceof org.bukkit.entity.Player player)) {
+                    return true;
+                }
+                boolean on = de.aetherion.quests.ui.HintTrail.toggle(player);
+                boolean german = de.aetherion.quests.lang.LangPack.german(player);
+                de.aetherion.core.api.ActionBarLane.show(player, on
+                        ? (german ? "§dBodenpfeile §aan §8· §7/arrows schaltet sie aus" : "§dGround arrows §aon §8· §7/arrows turns them off")
+                        : (german ? "§dBodenpfeile §caus §8· §7/arrows schaltet sie an" : "§dGround arrows §coff §8· §7/arrows turns them on"), 80);
+                return true;
+            });
+        }
         if (getCommand("npctalk") != null) {
             de.aetherion.quests.command.TalkCommand talkCommand = new de.aetherion.quests.command.TalkCommand(this);
             getCommand("npctalk").setExecutor(talkCommand);
@@ -368,6 +382,7 @@ public final class AetherionQuests extends JavaPlugin {
         );
         de.aetherion.quests.tutorial.OrientationWatch.start(this, questManager);
         Bukkit.getPluginManager().registerEvents(new de.aetherion.quests.tutorial.BoosterPick(), this);
+        Bukkit.getPluginManager().registerEvents(new de.aetherion.quests.listener.LoanPick(), this);
         de.aetherion.quests.listener.SurveyorMineHintListener surveyorHint =
                 new de.aetherion.quests.listener.SurveyorMineHintListener(this);
         Bukkit.getPluginManager().registerEvents(surveyorHint, this);
@@ -435,6 +450,10 @@ public final class AetherionQuests extends JavaPlugin {
                 getLogger().info("Dungeon backend detected — skipping quest NPC restore.");
                 return;
             }
+            // one forge on the Mining Isle: the Forgehand's row goes before the cast is restored
+            de.aetherion.quests.npc.ForgeMerge.retireForgehand(this);
+            de.aetherion.quests.npc.RetiredNpcs.sweep(this);
+            de.aetherion.quests.npc.LandingMerge.retireMaren(this);
             restoreQuestNpcs();
             if (npcEditor != null) {
                 npcEditor.restore();
@@ -449,6 +468,11 @@ public final class AetherionQuests extends JavaPlugin {
                 markerManager.refreshAll();
             }
         }, 200L);
+        // again a little later: Mining moves Brann up in its own first seconds
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            de.aetherion.quests.npc.ForgeMerge.retireForgehand(this);
+            de.aetherion.quests.npc.LandingMerge.retireMaren(this);
+        }, 400L);
         // Origin island cast: seed the unplaced registry NPCs once, after restore + uniqueness sweep.
         islandCast = new de.aetherion.quests.isle.IsleCast(this);
         Bukkit.getScheduler().runTaskLater(this, () -> {
@@ -495,6 +519,11 @@ public final class AetherionQuests extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new de.aetherion.quests.story.ExileStory(this), this);
         // Isle errands: map-smart favours beside the quest log (never cancel a quest).
         de.aetherion.quests.isle.IsleErrands.start(this);
+        de.aetherion.core.wipe.PlayerWipes.register("isle-errands", id -> {
+            if (de.aetherion.quests.isle.IsleErrands.get() != null) {
+                de.aetherion.quests.isle.IsleErrands.get().forget(id);
+            }
+        });
         // Story finds from boss kills — only when BossEngine is here (soft dependency).
         if (Bukkit.getPluginManager().getPlugin("BossEngine") != null) {
             Bukkit.getPluginManager().registerEvents(new de.aetherion.quests.story.LoreFindListener(), this);
@@ -517,7 +546,20 @@ public final class AetherionQuests extends JavaPlugin {
             markerManager.refreshAll();
         }
         comfortLumberjackCamp();
+        // Props of their own for NPCs at work: the Surveyor's table.
+        if (npcProps == null) {
+            npcProps = new de.aetherion.quests.npc.NpcProps(this);
+            npcProps.start();
+        }
+        // A market stall of our own behind a trader (config npc-stalls; the gear trader by default).
+        if (npcStalls == null) {
+            npcStalls = new de.aetherion.quests.npc.NpcStalls(this);
+            npcStalls.start();
+        }
     }
+
+    private de.aetherion.quests.npc.NpcProps npcProps;
+    private de.aetherion.quests.npc.NpcStalls npcStalls;
 
     /** Lights + keeps hostiles off the forager camp. */
     private void comfortLumberjackCamp() {
@@ -538,6 +580,15 @@ public final class AetherionQuests extends JavaPlugin {
 
     @Override
     public void onDisable() {
+
+        if (npcStalls != null) {
+            npcStalls.stop();
+            npcStalls = null;
+        }
+        if (npcProps != null) {
+            npcProps.stop();
+            npcProps = null;
+        }
 
         if (de.aetherion.quests.isle.IsleErrands.get() != null) {
             de.aetherion.quests.isle.IsleErrands.get().stop();

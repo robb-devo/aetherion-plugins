@@ -48,8 +48,7 @@ public final class PitZoneListener implements Listener {
         if (spawn != null && plugin.safeZone().isPitWorld(spawn.getWorld())) {
             wasSafe.put(player.getUniqueId(), true);
         }
-        boolean firstJoin = !player.hasPlayedBefore();
-        // 40 ticks: the client has sent its language by then, so title and card come in German for German clients.
+        // the welcome itself comes from HubArrival once the resource pack is in and the language is chosen
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) {
                 return;
@@ -58,7 +57,6 @@ public final class PitZoneListener implements Listener {
             player.setExp(0f);
             stripPitStarter(player);
             player.removePotionEffect(PotionEffectType.SPEED);
-            plugin.guide().welcome(player, firstJoin);
         }, 40L);
     }
 

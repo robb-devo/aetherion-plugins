@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
@@ -108,12 +110,12 @@ public final class AssayLedger {
         MineSkills.coins(player, coins);
         MineSkills.bonus(player, xp);
         player.sendMessage("§d✦ " + ore.colored() + " Collection " + MineText.roman(to) + " §8· §6+"
-                + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining XP");
+                + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP");
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.8f, 1.2f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.4f);
         int rankAfter = rank(player);
         if (rankAfter > rankBefore) {
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     MineText.legacy("§dCollector Rank " + MineText.roman(Math.min(10, rankAfter))),
                     MineText.legacy("§7+" + (int) Math.round((crystalMultiplier(player) - 1.0d) * 100) + "% Crystal Finds §8· §7+"
                             + (int) collectorFortune(player) + " ore Fortune"),
@@ -213,19 +215,17 @@ public final class AssayLedger {
     }
 
     /** A specimen was just claimed — register it and pay any row / crown / column it completes. */
-    void onSpecimen(Player player, IsleOre ore, Grade grade) {
+    boolean onSpecimen(Player player, IsleOre ore, Grade grade) {
         MineProfiles.Profile profile = isle.profiles().of(player);
         if (!profile.cabinet.add(ore.id() + ":" + grade.id())) {
-            return;
+            return false;
         }
         isle.profiles().markDirty();
-        int filled = profile.cabinet.size();
-        player.sendMessage("§d✦ New for your Specimen Cabinet: " + grade.colored() + " " + ore.color() + ore.crystalName()
-                + " §8(" + filled + "/" + cabinetSize() + ")");
+        // the find's card says "new in your Cabinet" (no chat line any more)
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 1.2f);
         if (grade != Grade.HEARTSTONE && rowComplete(player, ore) && profile.cabinetRewards.add("row:" + ore.id())) {
             isle.profiles().markDirty();
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     MineText.legacy(ore.color() + ore.display() + " Row Complete"),
                     MineText.legacy("§a+" + (int) ROW_FORTUNE + " " + ore.display() + " Fortune §8· §7permanent"),
                     Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))
@@ -243,7 +243,7 @@ public final class AssayLedger {
             MineSkills.coins(player, coins);
             MineSkills.bonus(player, 400);
             player.sendMessage("§d✦ Every " + grade.colored() + " §dspecimen on the isle is in your cabinet! §6+"
-                    + MineText.coins(coins) + " coins §8· §a+400 Mining XP");
+                    + MineText.coins(coins) + " coins §8· §a+400 Mining EXP");
             player.spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1.5, 0), 40, 0.6, 0.6, 0.6, 0.1);
             if (grade == Grade.PERFECT || grade == Grade.HEARTSTONE) {
                 var line = MineText.legacy("§d✦ " + player.getName() + " §7completed the §f" + grade.display()
@@ -253,6 +253,7 @@ public final class AssayLedger {
                 }
             }
         }
+        return true;
     }
 
     /** DEV: fill or clear the cabinet (rewards not paid). */

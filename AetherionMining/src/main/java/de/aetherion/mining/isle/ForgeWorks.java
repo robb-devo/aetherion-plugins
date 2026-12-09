@@ -1,5 +1,11 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
+import de.aetherion.items.AetherionItems;
+import de.aetherion.items.blueprint.BlueprintForgeRitual;
+import de.aetherion.items.blueprint.BlueprintUpgrade;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -45,8 +51,13 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>Every mark is paid in compressed ore, coins and, higher up, specimens. The top Assay Plate
  * wants a Heartstone, which only grows in the Amethyst Mine. There is no second currency.
- * <b>Forge Reputation</b> is earned by forging here, by blueprint upgrades at the Forgehand upstairs,
- * by contracts and by Stonejaw jaws. It gates the higher tiers.
+ * <b>Forge Reputation</b> is earned by forging here, by blueprint upgrades at his anvil, by contracts
+ * and by Stonejaw jaws. It gates the higher tiers.
+ *
+ * <p>One forge since 2026-12-04 (Robb after the playtest: two forges on the isle are one too many):
+ * Brann works up top where the Forgehand stood and does all three jobs. He raises blueprint tools
+ * ({@link #upgrade}), forges marks and turns out the wares, the Upgrade Stones among them
+ * ({@link #craftStone}; before, the Recipe Book asked 131,072 iron for the first one).
  *
  * <p>The forge also turns out two consumables: the Prospector's Flare (every ore within 10 blocks
  * glows through the rock, only for you) and the Canary Cage (warnings, hazard shield, no dark).
@@ -97,7 +108,7 @@ public final class ForgeWorks implements Listener {
 
     public enum Mark {
         TEMPERED_HEAD("Tempered Head", Material.IRON_PICKAXE, "§f", "break speed on ore (never opens a gate)", 5),
-        ASSAY_PLATE("Assay Plate", Material.GOLD_INGOT, "§6", "ore Fortune on Eldervale and in the Amethyst Mine", 5),
+        ASSAY_PLATE("Assay Plate", Material.GOLD_INGOT, "§6", "ore Fortune on the Mining Isle", 5),
         LAMP_CORE("Lamp Core", Material.REDSTONE_LAMP, "§c", "Crystal Find chance", 3),
         SEAM_HOOK("Seam Hook", Material.CHAIN, "§a", "shorter Seam Chain (bursts sooner)", 3),
         HEAT_WARD("Heat Ward", Material.MAGMA_CREAM, "§e", "less hazard damage: heat, cave-ins, Shardling zaps", 3);
@@ -169,7 +180,7 @@ public final class ForgeWorks implements Listener {
     public enum Tool {
         FLARE("Prospector's Flare", Material.GLOWSTONE_DUST, "§e", Rank.APPRENTICE, Map.of(Material.COAL, 32, Material.REDSTONE, 8),
                 List.of("§7Snap it and every ore within §f10 blocks", "§7glows through the rock for §f15s§7.",
-                        "§8Only you see the glow. Works on Eldervale", "§8and in the Amethyst Mine.")),
+                        "§8Only you see the glow. Works on the Mining", "§8Isle and in the Lullveins.")),
         CANARY("Canary Cage", Material.YELLOW_DYE, "§6", Rank.VISITOR, Map.of(Material.COPPER_INGOT, 16, Material.GOLD_INGOT, 4),
                 List.of("§7For §f10 minutes§7: early cave-in warnings,", "§7§f−50% §7hazard damage and no Undercroft dark.",
                         "§8He sings when the rock is about to go."));
@@ -274,7 +285,7 @@ public final class ForgeWorks implements Listener {
                     case 4 -> { items.put("compacted_lapis", 1); items.put("compressed_raw_gold", 16); items.put("compressed_emerald", 4);
                         coins = 50_000L; specimen = Grade.PERFECT; specimens = 1; }
                     default -> { items.put("compacted_raw_gold", 1); items.put("compressed_emerald", 16);
-                        coins = 150_000L; specimen = Grade.HEARTSTONE; specimens = 1; }
+                        coins = 150_000L; specimen = Grade.PERFECT; specimens = 2; }
                 }
             }
             case LAMP_CORE -> {
@@ -367,11 +378,11 @@ public final class ForgeWorks implements Listener {
         Cost cost = cost(mark, level + 1);
         if (!affordable(player, cost)) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.7f);
-            MineText.bar(player, "§cBrann shakes his head §8· §7check the list, something's short.");
+            MineText.bar(player, MineLesson.t(player, "§cBrann shakes his head §8· §7check the list, something's short.", "§cBrann schüttelt den Kopf §8· §7schau auf die Liste, etwas fehlt."));
             return false;
         }
         if (!MineSkills.takeCoins(player, cost.coins())) {
-            MineText.bar(player, "§cCoins didn't clear.");
+            MineText.bar(player, MineLesson.t(player, "§cCoins didn't clear.", "§cDie Münzen reichen nicht."));
             return false;
         }
         PlayerInventory inventory = player.getInventory();
@@ -391,7 +402,7 @@ public final class ForgeWorks implements Listener {
     }
 
     private void celebrate(Player player, Mark mark, int level) {
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 MineText.legacy(mark.colored() + " " + MineText.roman(level)),
                 MineText.legacy(mark.effect(level) + " §8· §7stamped into you, not the steel"),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(150),
@@ -433,19 +444,20 @@ public final class ForgeWorks implements Listener {
         Rank after = Rank.of(profile.forgeRep);
         MineText.bar(player, "§6⚒ +" + amount + " Forge Reputation §8· §7" + reason);
         if (after.ordinal() > before.ordinal()) {
-            player.sendMessage("§6⚒ Forge rank up: " + after.colored() + " §8· §7Brann has more for you at the Deep Forge.");
+            player.sendMessage("§6⚒ Forge rank up: " + after.colored() + " §8· §7" + MineLesson.t(player,
+                    "Brann has more for you at the forge.", "Brann hat an der Schmiede mehr für dich."));
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.8f, 0.7f);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.6f, 0.9f);
             MineSkills.bonus(player, 100 * after.ordinal());
         }
     }
 
-    /** A blueprint upgrade finished at the Forgehand (Items ritual). */
+    /** A blueprint upgrade finished at Brann's anvil (Items ritual). */
     void onForged(Player player, int tier) {
         MineProfiles.Profile profile = isle.profiles().of(player);
         profile.forged++;
         isle.profiles().markDirty();
-        addRep(player, 40L * Math.max(1, tier), "Blueprint Tier " + MineText.roman(tier) + " at the Forgehand");
+        addRep(player, 40L * Math.max(1, tier), "Blueprint Tier " + MineText.roman(tier) + " at Brann's anvil");
         if (tier >= 4) {
             var line = MineText.legacy("§6⚒ " + player.getName() + " §7forged a §6Tier IV §7blueprint tool at the Eldervale forge."
                     + " §8The whole mountain heard it.");
@@ -453,6 +465,171 @@ public final class ForgeWorks implements Listener {
                 visitor.sendMessage(line);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ blueprint tools and their stones
+
+    /** A blueprint tool in the bag: its inventory slot, a copy of the stack and its tier (1 to 4). */
+    public record Blueprint(int slot, ItemStack stack, int tier) {
+    }
+
+    /** Every blueprint tool the player carries (Vein Siphon and the five others), in bag order. */
+    public List<Blueprint> blueprints(Player player) {
+        List<Blueprint> found = new ArrayList<>();
+        if (player == null) {
+            return found;
+        }
+        try {
+            ItemStack[] contents = player.getInventory().getStorageContents();
+            for (int slot = 0; slot < contents.length; slot++) {
+                ItemStack stack = contents[slot];
+                if (stack != null && BlueprintUpgrade.isBlueprintTool(MineItems.itemId(stack))) {
+                    found.add(new Blueprint(slot, stack.clone(), BlueprintUpgrade.tier(stack)));
+                }
+            }
+        } catch (LinkageError ignored) {
+            // an Items jar without the blueprint classes: no tools page
+        }
+        return found;
+    }
+
+    /** Upgrade Stones in the bag that raise a tool to {@code tier} (2 to 4). */
+    public int stones(Player player, int tier) {
+        int total = 0;
+        try {
+            for (ItemStack stack : player.getInventory().getStorageContents()) {
+                if (stack != null && BlueprintUpgrade.stoneTargetTier(stack) == tier) {
+                    total += stack.getAmount();
+                }
+            }
+        } catch (LinkageError ignored) {
+            return 0;
+        }
+        return total;
+    }
+
+    public enum Upgrade { STARTED, NO_TOOL, FINISHED, NO_STONE, BUSY, FAILED }
+
+    /**
+     * Raise the blueprint tool in {@code slot} by one tier: one matching Upgrade Stone goes, the tool goes onto the
+     * anvil and comes back when the hammer is done (Items ritual, 10 to 30 seconds). Boosters stay on the tool.
+     */
+    public Upgrade upgrade(Player player, int slot) {
+        try {
+            AetherionItems items = AetherionItems.getInstance();
+            PlayerInventory inventory = player.getInventory();
+            ItemStack tool = slot < 0 || slot >= 36 ? null : inventory.getItem(slot);
+            if (items == null || items.getItemManager() == null) {
+                return Upgrade.FAILED;
+            }
+            if (tool == null || !BlueprintUpgrade.isBlueprintTool(MineItems.itemId(tool))) {
+                return Upgrade.NO_TOOL;
+            }
+            int tier = BlueprintUpgrade.tier(tool);
+            if (tier >= BlueprintUpgrade.MAX_TIER) {
+                return Upgrade.FINISHED;
+            }
+            int stoneSlot = -1;
+            for (int i = 0; i < 36 && stoneSlot < 0; i++) {
+                ItemStack stack = inventory.getItem(i);
+                if (stack != null && BlueprintUpgrade.stoneTargetTier(stack) == tier + 1) {
+                    stoneSlot = i;
+                }
+            }
+            if (stoneSlot < 0) {
+                return Upgrade.NO_STONE;
+            }
+            BlueprintForgeRitual ritual = items.getBlueprintForgeRitual();
+            if (ritual != null && (ritual.isBusy() || ritual.isForging(player.getUniqueId()))) {
+                return Upgrade.BUSY;
+            }
+            ItemStack stone = inventory.getItem(stoneSlot);
+            ItemStack result = BlueprintUpgrade.apply(items.getItemManager(), tool, stone);
+            if (result == null) {
+                return Upgrade.FAILED;
+            }
+            inventory.setItem(slot, null);
+            stone.setAmount(stone.getAmount() - 1);
+            inventory.setItem(stoneSlot, stone.getAmount() <= 0 ? null : stone);
+            player.closeInventory();
+            if (ritual == null || !ritual.start(player, result)) {
+                // no anvil scene on this server: the raised tool comes straight back, nothing is lost
+                MineSkills.give(player, result);
+                player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.8f, 1.1f);
+                onForged(player, tier + 1);
+            }
+            return Upgrade.STARTED;
+        } catch (LinkageError | RuntimeException failure) {
+            isle.plugin().getLogger().warning("Blueprint upgrade at the forge failed: " + failure);
+            return Upgrade.FAILED;
+        }
+    }
+
+    /**
+     * What an Upgrade Stone costs at the forge. Ore the isle itself gives, on the scale of the marks: the first stone
+     * is an evening's ore with no rank asked, the last one stands beside the top marks.
+     */
+    public Cost stoneCost(int tier) {
+        Map<String, Integer> items = new LinkedHashMap<>();
+        return switch (Math.max(2, Math.min(4, tier))) {
+            case 2 -> {
+                items.put("compressed_raw_iron", 8);
+                items.put("compressed_raw_copper", 4);
+                items.put("compressed_redstone", 4);
+                yield new Cost(items, Map.of(), 5_000L, null, 0, Rank.VISITOR);
+            }
+            case 3 -> {
+                items.put("compressed_raw_iron", 24);
+                items.put("compressed_raw_gold", 12);
+                items.put("compressed_lapis", 8);
+                yield new Cost(items, Map.of(), 25_000L, Grade.FLAWLESS, 1, Rank.JOURNEYMAN);
+            }
+            default -> {
+                items.put("compacted_raw_iron", 2);
+                items.put("compacted_raw_gold", 1);
+                items.put("compressed_emerald", 16);
+                yield new Cost(items, Map.of(), 100_000L, Grade.PERFECT, 1, Rank.SMITH);
+            }
+        };
+    }
+
+    /** The stone itself, as Items makes it (null when Items is not there). */
+    public ItemStack stone(int tier) {
+        try {
+            return BlueprintUpgrade.createStone(Math.max(2, Math.min(4, tier)));
+        } catch (LinkageError | RuntimeException failure) {
+            return null;
+        }
+    }
+
+    /** Forge one Upgrade Stone. Returns false with the reason on the action bar. */
+    public boolean craftStone(Player player, int tier) {
+        ItemStack stone = stone(tier);
+        Cost cost = stoneCost(tier);
+        if (stone == null) {
+            MineText.bar(player, MineLesson.t(player, "§cThe forge is cold right now.", "§cDie Schmiede ist gerade kalt."));
+            return false;
+        }
+        if (!affordable(player, cost)) {
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.7f);
+            MineText.bar(player, MineLesson.t(player, "§cBrann shakes his head §8· §7check the list, something's short.",
+                    "§cBrann schüttelt den Kopf §8· §7schau auf die Liste, es fehlt etwas."));
+            return false;
+        }
+        if (!MineSkills.takeCoins(player, cost.coins())) {
+            MineText.bar(player, MineLesson.t(player, "§cCoins didn't clear.", "§cDie Münzen gingen nicht durch."));
+            return false;
+        }
+        PlayerInventory inventory = player.getInventory();
+        cost.items().forEach((id, amount) -> MineItems.takeById(inventory, id, amount));
+        if (cost.specimen() != null) {
+            MineItems.takeSpecimensAtLeast(inventory, isle.crystals(), cost.specimen(), cost.specimens());
+        }
+        MineSkills.give(player, stone);
+        player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, SoundCategory.PLAYERS, 0.8f, 0.9f);
+        player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.6f, 1.2f);
+        addRep(player, 10L * tier, "Upgrade Stone " + MineText.roman(tier));
+        return true;
     }
 
     // ------------------------------------------------------------------ effects read by the router
@@ -499,7 +676,7 @@ public final class ForgeWorks implements Listener {
         List<String> lore = new ArrayList<>(tool.lore);
         lore.add("");
         lore.add("§eRight-click to use.");
-        lore.add("§8The Deep Forge · Mining Isle");
+        lore.add("§8Brann's Forge · Mining Isle");
         meta.setLore(lore);
         meta.setEnchantmentGlintOverride(true);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
@@ -525,7 +702,7 @@ public final class ForgeWorks implements Listener {
         for (Map.Entry<Material, Integer> entry : tool.cost.entrySet()) {
             if (MineItems.countPlain(inventory, entry.getKey()) < entry.getValue()) {
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.7f);
-                MineText.bar(player, "§cShort on " + pretty(entry.getKey().name()) + ".");
+                MineText.bar(player, MineLesson.t(player, "§cShort on ", "§cEs fehlt: ") + pretty(entry.getKey().name()) + ".");
                 return false;
             }
         }
@@ -572,8 +749,9 @@ public final class ForgeWorks implements Listener {
     private boolean flare(Player player) {
         Location center = player.getLocation();
         boolean veins = isle.plugin().getVeins() != null && isle.plugin().getVeins().isVeins(center.getWorld());
-        if (!veins && !MineWorld.onIsle(isle.plugin(), center)) {
-            MineText.bar(player, "§7The flare fizzles. §8Only works on the Mining Isle and in the Amethyst Mine.");
+        boolean lull = isle.plugin().getLullveins() != null && isle.plugin().getLullveins().isLull(center.getWorld());
+        if (!veins && !lull && !MineWorld.onIsle(isle.plugin(), center)) {
+            MineText.bar(player, "§7The flare fizzles. §8Only works on the Mining Isle and in the Lullveins.");
             return false;
         }
         Long cool = flareCool.get(player.getUniqueId());

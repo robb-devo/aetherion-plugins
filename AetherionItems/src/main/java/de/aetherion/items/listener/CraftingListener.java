@@ -177,6 +177,7 @@ public class CraftingListener implements Listener {
                 boolean first = recipeUnlocks.markCrafted(player, matched.getId());
                 recipeUnlocks.noteObtained(player, result);
                 if (first) {
+                    de.aetherion.items.recipe.FirstCraft.reward(player, result);
                     showNextTier(player);
                 }
             }
@@ -210,8 +211,7 @@ public class CraftingListener implements Listener {
         matcher.consume(inventory, recipe);
         inventory.setResult(null);
         if (shiftClick) {
-            player.getInventory().addItem(result).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(result).values());
         } else {
             ItemStack cursor = player.getItemOnCursor();
             if (cursor == null || cursor.getType().isAir()) {
@@ -225,6 +225,7 @@ public class CraftingListener implements Listener {
             boolean first = recipeUnlocks.markCrafted(player, recipe.getId());
             recipeUnlocks.noteObtained(player, result);
             if (first) {
+                de.aetherion.items.recipe.FirstCraft.reward(player, result);
                 showNextTier(player);
             }
         }

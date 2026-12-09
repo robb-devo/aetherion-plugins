@@ -1,5 +1,7 @@
 package de.aetherion.mining.titan;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.mining.AetherionMining;
 
@@ -125,7 +127,7 @@ public final class TitanListener implements Listener {
             pulseUntil = now + 60_000L;
             warmed.clear();
             for (Player player : world.getPlayers()) {
-                player.showTitle(net.kyori.adventure.title.Title.title(
+                HudStage.title(player, net.kyori.adventure.title.Title.title(
                         net.kyori.adventure.text.Component.text("§4Heartbeat"),
                         net.kyori.adventure.text.Component.text("§7Embers in the veins §8· §7the heart gives one"),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(200),
@@ -256,9 +258,9 @@ public final class TitanListener implements Listener {
         };
         int xp = Integer.parseInt(text[2]);
         de.aetherion.mining.isle.MineSkills.bonus(player, xp);
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 net.kyori.adventure.text.Component.text("§6" + text[0]),
-                net.kyori.adventure.text.Component.text("§7" + text[1] + " §8· §a+" + xp + " Mining XP"),
+                net.kyori.adventure.text.Component.text("§7" + text[1] + " §8· §a+" + xp + " Mining EXP"),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300),
                         java.time.Duration.ofMillis(2800), java.time.Duration.ofMillis(700))));
         player.playSound(at, org.bukkit.Sound.BLOCK_BELL_RESONATE, 0.6f, 0.6f);
@@ -274,7 +276,7 @@ public final class TitanListener implements Listener {
         if (mark.equals(lastIsle.put(player.getUniqueId(), mark))) {
             return;
         }
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 net.kyori.adventure.text.Component.text("§6" + isle.name()),
                 net.kyori.adventure.text.Component.text("§7swallowed long ago · find its Relic Chest"),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300),

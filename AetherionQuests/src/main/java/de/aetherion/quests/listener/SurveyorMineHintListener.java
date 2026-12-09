@@ -42,6 +42,10 @@ public final class SurveyorMineHintListener implements Listener, Runnable {
             return;
         }
         tryCraftBackup(player);
+        if (Strands.enabled()) {
+            // the skill strand owns the arrow in the mine now (strand design 3.3); only the craft backup stays
+            return;
+        }
         if (hasStampedAny(player)) {
             QuestHint.clearPending(player);
             return;

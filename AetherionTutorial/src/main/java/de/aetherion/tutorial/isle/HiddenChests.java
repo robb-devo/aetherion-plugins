@@ -149,7 +149,8 @@ final class HiddenChests implements Listener {
         }
         int count = have;
         int all = cells.size();
-        // after the chest has had its moment (the lid, the spin, the reward)
+        // at once (Robb 2026-12-05: "quasi sofort geben, dass man es wirklich zuordnen kann"): the count belongs to
+        // the click on the chest, not to whatever the player does three seconds later
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline() || player.getWorld() != isle.world()) {
                 return;
@@ -182,7 +183,7 @@ final class HiddenChests implements Listener {
                                         "§7Es lohnt sich, den Weg zu verlassen. Eine Kiste füllt sich nach zwölf Stunden wieder.")),
                         null);
             }
-        }, 70L);
+        }, 3L);
     }
 
     void forget(UUID id) {

@@ -8,6 +8,9 @@ creator skins: each PNG is original pixel art composed from simple layers
 (skin tone, face, hair, hat, torso, sleeves, legs, boots, props).
 
 Run:  python3 paint_skins.py <out_dir> [--preview preview.png]
+        (the classic Quests cast: every CAST id that is not in MODULE_OUT)
+      python3 paint_skins.py --modules [--root <repo>] [--preview sheet.png]
+        (the villager replacements: each MODULE_OUT id to <repo>/<its module>/.../skins/cast/)
 Needs Pillow. Deterministic (seeded per NPC id), so re-running gives identical files.
 """
 import random
@@ -1062,7 +1065,426 @@ CAST = {
                              torso=dict(shirt="7a9ac8", sleeve="7a9ac8", sleeve_len=5, over="apron",
                                         over_color="f2eee4", apron_top=5),
                              legs=dict(pants="4a4a6a", boots="4a3020", boot_h=2, dress="5a6a9a", dress_len=8)),
+
+    # -----------------------------------------------------------------------
+    # Villager replacements: every former villager body is a fancy NPC now.
+    # These ids are written to their own module's skins/cast/ folder (see MODULE_OUT, --modules).
+    # -----------------------------------------------------------------------
+
+    # Economy desks (AetherionItems services, skins bundled in AetherionQuests)
+    # The resource buyer: a stout tallyman with a sack strap, a pencil for the weights, a canvas apron.
+    "trader": dict(skin="tan", eyes="brown", hair="5a3a22", hair_style="short", beard="moustache",
+                   beard_color="4a3020", rosy=True, mouth="grin", pencil_ear=True,
+                   hat=dict(kind="flatcap", color="6a5a3a", rows=2),
+                   torso=dict(shirt="d8cfb8", sleeve="d8cfb8", sleeve_len=7, cuff="b8ae98", over="apron",
+                              over_color="8a6a44", apron_top=4, apron_pocket=True, strap="5a3a22"),
+                   legs=dict(pants="4a4038", boots="3a2a1c", boot_h=3)),
+    # Gear Trader: starter tools and armour; steel bracers, leather vest, red beard, sleeves rolled.
+    "gear_trader": dict(skin="light", eyes="blue", hair="b8582a", hair_style="crop", beard="full",
+                        beard_color="a84a22", mouth="grin", rosy=True,
+                        torso=dict(shirt="7a7e86", sleeve="7a7e86", sleeve_len=6, over="vest", over_color="5a4030",
+                                   bracers="a8acb4", gloves="3a2a1e", belt="2a1e14", belt_row=9, buckle="c8ccd4"),
+                        legs=dict(pants="3e3a36", boots="2a1e16", boot_h=4, boot_cuff="a8acb4")),
+    # Silas Markup, the fence: battered top hat, loud mustard check, long brown coat, teal scarf, a goatee and a smirk.
+    "fence": dict(skin="warm", eyes="amber", hair="1e1614", hair_style="short", fringe=2, beard="goatee",
+                  beard_color="1e1614", eyes_style="narrow", mouth="smirk",
+                  hat=dict(kind="tophat", color="3a3230", band="8a6a2a", rows=3),
+                  torso=dict(shirt="e8dcc0", pattern="check", pattern_color="b08a3a", over="coat",
+                             over_color="5a3a24", lapel=True, coat_tail=5, scarf="2a7a6a", buttons="d8b040",
+                             coat_cuff="4a2e1c"),
+                  legs=dict(pants="3a3230", boots="1e1614", boot_h=3, stripe="5a4a2a")),
+    # Bazaar clerk: market stall stripes, an orange headscarf, a green stall vest with a coin-bag strap.
+    "bazaar": dict(skin="brown", eyes="amber", hair="1a1410", hair_style="short", beard="goatee",
+                   beard_color="1a1410", earring="c8ccd4", mouth="grin",
+                   hat=dict(kind="bandana", color="e0902a", rows=2, dot="f2e0b0"),
+                   torso=dict(shirt="e8dcc0", pattern="stripes", pattern_color="c84a2a", sleeve="e8dcc0",
+                              sleeve_len=6, over="vest", over_color="2a5a4a", strap="6a4a2a", buttons="e0b040"),
+                   legs=dict(pants="6a4a3a", boots="3a2a1c", boot_h=3)),
+    # Auctioneer: white moustache, gold spectacles and bow tie, dark teal tailcoat.
+    "auction_house": dict(skin="pale", eyes="grey", hair="e0e0dc", hair_style="short", beard="moustache",
+                          beard_color="ecece8", face_acc="glasses", glasses_color="c8a040", rosy=True, mouth="grin",
+                          torso=dict(shirt="f2f0ea", collar="ffffff", over="coat", over_color="1e3a3a", lapel=True,
+                                     bowtie="d8b040", buttons="d8b040", coat_cuff="d8b040", coat_tail=5),
+                          legs=dict(pants="222a2e", boots="141210", boot_h=2, stripe="3a4a4a")),
+
+    # Origin island (AetherionHub OriginRole / OriginBay)
+    # Orla Vane, cartographer: auburn braid, feathered brim, leather vest, map-case strap, tall boots.
+    "origin_guide": dict(slim=True, skin="light", eyes="green", hair="b8502a", hair_style="braid", freckles=True,
+                         mouth="smirk",
+                         hat=dict(kind="wide", color="6a4a2a", band="c8a040", rows=2, feather="e0c050"),
+                         torso=dict(shirt="e8e0c8", sleeve="e8e0c8", sleeve_len=8, over="vest", over_color="7a5a2a",
+                                    scarf="d86a2a", strap="4a3020", belt="3a2616", belt_row=9, belt_overlay=True),
+                         legs=dict(pants="5a5a4a", boots="4a3020", boot_h=5, boot_cuff="7a5a3a")),
+    # Cobb Kettleby, Skyway Ledger: flying cap with goggles, leather flight jacket, white silk scarf.
+    "origin_keeper": dict(skin="warm", eyes="blue", hair="8a5a30", hair_style="short", beard="moustache",
+                          beard_color="9a6234", rosy=True, mouth="grin", pencil_ear=True,
+                          hat=dict(kind="cap", color="3a6a8a", rows=2, goggles="a8d8f0"),
+                          torso=dict(shirt="d8d0c0", over="coat", over_color="6a4a2e", scarf="eeeae0",
+                                     buttons="d8b040", coat_cuff="4a3220", gloves="3a2a1c"),
+                          legs=dict(pants="4a4a40", boots="2a2016", boot_h=4)),
+    # Sister Aurel, Keeper of the Seven Bells: cream hood and robe, rope belt, golden bell pendant.
+    "origin_bellkeeper": dict(slim=True, skin="pale", eyes="blue", hair="d8c890", hair_style="long", rosy=True,
+                              mouth="flat",
+                              hat=dict(kind="hood", color="f2eee4", rows=2),
+                              torso=dict(shirt="d8d0c0", over="robe", over_color="ece6d6", belt="c8a040", belt_row=7,
+                                         belt_overlay=True, necklace="c8a040", pendant="f0d050"),
+                              legs=dict(pants="d8d0c0", boots="8a6a4a", boot_h=2)),
+    # Fen Glowmoor, Glowcap Tender: blue mushroom-cap brim, glow-spattered apron, tall wading boots.
+    "origin_tender": dict(skin="tan", eyes="green", hair="4a3a2a", hair_style="messy", beard="stubble",
+                          beard_color="3a2a1e", mouth="grin",
+                          hat=dict(kind="wide", color="3a6ab0", band="8ae0ff", rows=2),
+                          torso=dict(shirt="4a6a5a", sleeve="4a6a5a", sleeve_len=8, over="apron", over_color="6a5a3a",
+                                     apron_top=3, apron_pocket=True, stains="7ad8ff",
+                                     stain_px=((2, 6), (5, 9), (6, 4), (3, 10)), gloves="5a4a30"),
+                          legs=dict(pants="3a4a3a", boots="2a3a2a", boot_h=6)),
+    # Stellan Voss, Summit Stargazer: midnight tailcoat and tall hat, starlight buttons, violet sash.
+    "origin_stargazer": dict(skin="deep", eyes="violet", hair="e0e0e8", hair_style="long", beard="goatee",
+                             beard_color="e8e8f0", face_acc="glasses", glasses_color="c8b070", mouth="flat",
+                             hat=dict(kind="tophat", color="26285a", band="e8e0a0", rows=3),
+                             torso=dict(shirt="1e1e3a", over="coat", over_color="26285a", lapel=True, coat_tail=6,
+                                        sash="d8a0e8", buttons="e8e0a0", coat_cuff="e8e0a0"),
+                             legs=dict(pants="1e1e3a", boots="141428", boot_h=3)),
+    # Bay rower: fishing-skiff boatman in a yellow oilskin bib, denim sleeves rolled, red neckerchief.
+    "bay_rower": dict(skin="brown", eyes="dark", hair="1e1612", hair_style="crop", beard="stubble",
+                      beard_color="1e1612", mouth="smirk",
+                      hat=dict(kind="cap", color="2a3a4a", rows=2),
+                      torso=dict(shirt="4a6a8a", sleeve="4a6a8a", sleeve_len=5, over="overalls", over_color="e0a020",
+                                 scarf="c83a3a"),
+                      legs=dict(pants="e0a020", boots="2a3a3a", boot_h=6)),
+    # Bay lighterman: poles the cargo punt; moss beanie, coat-brown work vest, heavy gloves.
+    "bay_lighterman": dict(skin="light", eyes="grey", hair="6a4a2a", hair_style="short", beard="moustache",
+                           beard_color="5a3a22", frown=True,
+                           hat=dict(kind="beanie", color="5a6a5a", rows=2),
+                           torso=dict(shirt="c8b8a0", sleeve="c8b8a0", sleeve_len=7, over="vest", over_color="966e3c",
+                                      gloves="6a4a2e", belt="3a2a1c", belt_row=9, belt_overlay=True),
+                           legs=dict(pants="4a463a", boots="342820", boot_h=4, patch="5a5648")),
+
+    # Mining Eldervale (AetherionMining MineRole) + Jawcamp + the Amethyst Veins
+    # Old Wick, Lampwarden: white beard, brass spectacles, long lamp-black coat, amber scarf.
+    "mine_wick": dict(skin="pale", eyes="grey", hair="e0e0d8", hair_style="messy", beard="full", beard_color="e8e8e0",
+                      wrinkles=True, face_acc="glasses", glasses_color="8a6a3a", mouth="flat",
+                      hat=dict(kind="wide", color="4a3a2a", band="e8b030", rows=2),
+                      torso=dict(shirt="8a7a5a", over="coat", over_color="4a3e2a", coat_tail=4, scarf="e8b030",
+                                 strap="2a1e14", coat_cuff="3a3020"),
+                      legs=dict(pants="4a3e30", boots="2a2016", boot_h=4)),
+    # Otto Brassbuckle, Contract Office: balding, round brass glasses, mustard waistcoat, the big brass buckle.
+    "mine_otto": dict(skin="warm", eyes="brown", hair="5a4030", hair_style="bald", beard="moustache",
+                      beard_color="5a4030", face_acc="glasses", glasses_color="c8a040", mouth="flat", rosy=True,
+                      hat=dict(kind="visor", color="8a5a2a", band="5a3a1e", rows=2),
+                      torso=dict(shirt="e8e4d8", sleeve="e8e4d8", collar="ffffff", tie="a8642a", over="vest",
+                                 over_color="b8862a", buttons="f0d060", belt="2a1e14", belt_row=9, buckle="f0d060"),
+                      legs=dict(pants="3a3a40", boots="1e1a16", boot_h=2)),
+    # Nan Coalbright, The Hearth: grey bun, red neckerchief, charcoal cook's apron dusted with flour.
+    "mine_nan": dict(slim=True, skin="warm", eyes="brown", hair="b8b8b0", hair_style="bun", rosy=True, wrinkles=True,
+                     mouth="grin", soot=True,
+                     torso=dict(shirt="c84a3a", sleeve="c84a3a", sleeve_len=5, over="apron", over_color="3a3632",
+                                apron_top=3, apron_pocket=True, stains="e8e0d0", scarf="c83a2a"),
+                     legs=dict(pants="4a3a34", boots="2a2016", boot_h=2, dress="5a4a44", dress_len=8)),
+    # Ilse Veyne, Assay Office: black ponytail, silver loupe, white assay coat with amethyst buttons.
+    "mine_ilse": dict(slim=True, skin="pale", eyes="violet", hair="1a1420", hair_style="ponytail", fringe=2,
+                      face_acc="monocle", glasses_color="c8c8d0", lens="c8a0f0", mouth="smirk",
+                      torso=dict(shirt="d8d4e0", collar="f2f0f6", over="coat", over_color="e8e6ee", buttons="9a5ae0",
+                                 badge="9a5ae0", coat_cuff="c8c4d4", gloves="5a4a7a"),
+                      legs=dict(pants="3a3448", boots="1e1a24", boot_h=3)),
+    # Brann Emberlock, The Deep Forge: red braided beard, bare forearms, leather apron, copper ember bracers.
+    "mine_brann": dict(skin="tan", eyes="amber", hair="8a2a1a", hair_style="crop", beard="full", beard_color="a83a1a",
+                       scar=True, soot=True, mouth="grin",
+                       torso=dict(shirt="3a3634", sleeve="3a3634", sleeve_len=3, over="apron", over_color="6a3a1a",
+                                  apron_top=2, bracers="c86a2a", gloves="2a1e16", stains="1e1a18"),
+                       legs=dict(pants="3a2e28", boots="1e1612", boot_h=4, boot_cuff="c86a2a")),
+    # Hollis Underhill, Last Lamp: pale from the dark, slate hood, ragged long coat, soul-lamp pendant.
+    "mine_hollis": dict(skin="pale", eyes="grey", eyes_style="narrow", hair="6a6a6a", hair_style="long", beard="full",
+                        beard_color="7a7a74", wrinkles=True,
+                        hat=dict(kind="hood", color="3a4a4a", rows=2),
+                        torso=dict(shirt="4a4a44", over="coat", over_color="3a4248", coat_tail=6, strap="2a2a26",
+                                   necklace="5a5a54", pendant="6af0f0", coat_cuff="2e363a"),
+                        legs=dict(pants="3a3a36", boots="22201c", boot_h=4, patch="4a4a44")),
+    # Mining Eldervale scenes (MineScenes): Kip the haulier on the ore line, the crew at the faces.
+    # Kip Rattlecart: ginger, freckled, brass hardhat with lamp, blue shirt, brown overalls, red neckerchief.
+    "mine_kip": dict(skin="light", eyes="blue", hair="c8642a", hair_style="messy", freckles=True, rosy=True,
+                     mouth="grin", soot=True,
+                     hat=dict(kind="hardhat", color="d8a030", rows=3, lamp=True),
+                     torso=dict(shirt="5a7a9a", sleeve="5a7a9a", sleeve_len=5, over="overalls", over_color="6a4e34",
+                                scarf="c83a2a", gloves="6a4a2e"),
+                     legs=dict(pants="6a4e34", boots="2a2016", boot_h=4, patch="7a5e44")),
+    # Bors Hammerlane: big and calm, black beard, steel-grey hardhat, rust shirt with rolled sleeves, dark vest.
+    "mine_bors": dict(skin="brown", eyes="dark", hair="1e1a18", hair_style="short", beard="full", beard_color="2a221c",
+                      mouth="flat", soot=True,
+                      hat=dict(kind="hardhat", color="8a8a84", rows=3, lamp=True),
+                      torso=dict(shirt="9a3e2a", sleeve="9a3e2a", sleeve_len=3, over="vest", over_color="3a3632",
+                                 gloves="4a3424", belt="2a1e14", belt_row=9, buckle="b8a060"),
+                      legs=dict(pants="3a3a44", boots="1e1a16", boot_h=4)),
+    # Edda Quickpick: blonde braid, red hardhat with lamp, sharp smirk, canvas shirt, leather vest, tally on a strap.
+    "mine_edda": dict(slim=True, skin="light", eyes="green", hair="d8b860", hair_style="braid", mouth="smirk",
+                      soot=True,
+                      hat=dict(kind="hardhat", color="c8442a", rows=3, lamp=True),
+                      torso=dict(shirt="d8cfb8", sleeve="d8cfb8", sleeve_len=7, over="vest", over_color="7a5634",
+                                 strap="3a2a1c", gloves="5a3e28", belt="2a1e14", belt_row=9),
+                      legs=dict(pants="4a4438", boots="2a2016", boot_h=4)),
+    # Jory, the apprentice: messy brown hair, a hardhat a size too big (pale), green shirt, patched overalls.
+    "mine_jory": dict(skin="warm", eyes="brown", hair="6a4a2a", hair_style="messy", fringe=2, rosy=True, mouth="grin",
+                      hat=dict(kind="hardhat", color="e0d8b8", rows=3),
+                      torso=dict(shirt="5a8a4a", sleeve="5a8a4a", sleeve_len=6, over="overalls", over_color="8a7a5a",
+                                 suspenders="5a4a34"),
+                      legs=dict(pants="8a7a5a", boots="3a2a1c", boot_h=3, patch="a08a62")),
+    # Three more hands at work on the isle (MineCrew, 2026-12-04).
+    # Pip, Brann's bellows boy: sooty, dark messy hair under a red bandana, rolled sleeves, a leather apron.
+    "mine_pip": dict(skin="warm", eyes="brown", hair="3a2a1e", hair_style="messy", fringe=2, rosy=True, mouth="grin",
+                     soot=True,
+                     hat=dict(kind="bandana", color="b83a2a", rows=2),
+                     torso=dict(shirt="b8a888", sleeve="b8a888", sleeve_len=3, over="apron", over_color="5a3e28",
+                                gloves="4a3424"),
+                     legs=dict(pants="4a4438", boots="2a2016", boot_h=3, patch="5a5446")),
+    # Marta Windlass keeps the chain of Kalle's shaft: greying braid under a blue headscarf, dark vest, oily gloves.
+    "mine_marta": dict(slim=True, skin="light", eyes="grey", hair="6a625a", hair_style="braid", mouth="flat",
+                       hat=dict(kind="headscarf", color="3a5a7a", rows=2),
+                       torso=dict(shirt="8a7a66", sleeve="8a7a66", sleeve_len=7, over="vest", over_color="2e363a",
+                                  gloves="2a2420", belt="2a1e14", belt_row=9, buckle="9a8a60"),
+                       legs=dict(pants="3a3a36", boots="22201c", boot_h=4)),
+    # Hanne washes ore at the basin in Lantern Row: straw hat, teal shirt with rolled sleeves, a pale apron, high boots.
+    "mine_hanne": dict(slim=True, skin="tan", eyes="green", hair="8a4a2a", hair_style="ponytail", freckles=True,
+                       mouth="smirk",
+                       hat=dict(kind="wide", color="d8c078", band="3a6a6a", rows=2),
+                       torso=dict(shirt="4a8a8a", sleeve="4a8a8a", sleeve_len=3, over="apron", over_color="d8cfb8"),
+                       legs=dict(pants="5a4a3a", boots="2e3a3a", boot_h=5)),
+    # The tunnelling crew (TunnelCrew, 2026-12-09): three who drive the new heading at Station 1.
+    # Varek, the driller: grey stubble, a dented brown hardhat with lamp, a dark blue shirt under a leather vest.
+    "mine_varek": dict(skin="tan", eyes="grey", hair="5a5650", hair_style="short", beard="stubble", beard_color="6a665e",
+                       mouth="flat", soot=True,
+                       hat=dict(kind="hardhat", color="6a4a2a", rows=3, lamp=True),
+                       torso=dict(shirt="2e4a66", sleeve="2e4a66", sleeve_len=4, over="vest", over_color="5a4630",
+                                  gloves="3a2a1c", belt="2a1e14", belt_row=9, buckle="b8a060"),
+                       legs=dict(pants="3a3a36", boots="1e1a16", boot_h=4)),
+    # Lisbet sets the timber: red braid under a green hardhat, a buff shirt, overalls with a carpenter's strap.
+    "mine_lisbet": dict(slim=True, skin="light", eyes="green", hair="a8502a", hair_style="braid", freckles=True,
+                        mouth="smirk",
+                        hat=dict(kind="hardhat", color="4a7a4a", rows=3),
+                        torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=6, over="overalls", over_color="5a5446",
+                                   suspenders="3a2a1c", gloves="5a3e28"),
+                        legs=dict(pants="5a5446", boots="2a2016", boot_h=4)),
+    # Odo mucks out: a big man, black beard, a yellow hardhat, a grey shirt with rolled sleeves, patched trousers.
+    "mine_odo": dict(skin="brown", eyes="dark", hair="1e1a18", hair_style="short", beard="full", beard_color="1e1a18",
+                     mouth="grin", soot=True,
+                     hat=dict(kind="hardhat", color="d8b040", rows=3),
+                     torso=dict(shirt="8a8a84", sleeve="8a8a84", sleeve_len=3, gloves="4a3424", belt="2a1e14",
+                                belt_row=9, buckle="9a8a60"),
+                     legs=dict(pants="4a4438", boots="2a2016", boot_h=4, patch="6a6252")),
+    # Hale, the banksman at the Headframe's lift gate: grey moustache, a flat dark cap, a long brown coat over a
+    # buff shirt, a brass whistle on the belt.
+    "mine_hale": dict(skin="light", eyes="grey", hair="8a857c", hair_style="short", beard="moustache", beard_color="8a857c",
+                      mouth="flat",
+                      hat=dict(kind="cap", color="2e2a26", rows=2),
+                      torso=dict(shirt="c8b890", sleeve="5a4630", sleeve_len=8, over="coat", over_color="5a4630",
+                                 belt="2a1e14", belt_row=9, buckle="c8a850"),
+                      legs=dict(pants="3a3632", boots="1e1a16", boot_h=4)),
+    # Foreman Brann at Jawcamp: bone-white hardhat with lamp, rust vest, black beard.
+    "jaw_brann": dict(skin="brown", eyes="dark", hair="2a1e14", hair_style="short", beard="full", beard_color="2a1e14",
+                      frown=True, mouth="flat",
+                      hat=dict(kind="hardhat", color="d8d0b8", rows=3, lamp=True),
+                      torso=dict(shirt="6a5a4a", sleeve="6a5a4a", sleeve_len=7, over="vest", over_color="8a3a2a",
+                                 gloves="7a5a3a", belt="2a2016", belt_row=9, stains="3a302a"),
+                      legs=dict(pants="4a4038", boots="2a1e16", boot_h=4, patch="5a5048")),
+    # Gullet Keeper: black hood, crimson coat, bone sash and bracers, a tooth necklace.
+    "jaw_keeper": dict(skin="warm", eyes="amber", hair="1a1414", hair_style="crop", scar=True, frown=True,
+                       eyes_style="narrow", mouth="flat",
+                       hat=dict(kind="hood", color="221e1e", rows=2),
+                       torso=dict(shirt="2a1a1a", over="coat", over_color="6a1a1a", sash="e8e0c8", necklace="e8e0c8",
+                                  pendant="c83a3a", bracers="d8d0b8", gloves="1a1414", coat_cuff="4a1212"),
+                       legs=dict(pants="2a1a1a", boots="141010", boot_h=5)),
+    # The Grafter: wild white hair, ember goggles, bone-white apron with burns, bone grafts on the forearms.
+    "jaw_grafter": dict(skin="light", eyes="amber", hair="e8e0d0", hair_style="messy", beard="goatee",
+                        beard_color="e8e0d0", mouth="grin", soot=True,
+                        hat=dict(kind="visor", color="3a2a2a", band="3a2a2a", rows=2, goggles="e86a2a"),
+                        torso=dict(shirt="5a4a5a", sleeve="5a4a5a", sleeve_len=6, over="apron", over_color="d8d0b8",
+                                   apron_top=3, stains="c84a2a", bracers="e8e0c8", crystals="f08a2a", gloves="3a2a22"),
+                        legs=dict(pants="3a3036", boots="1e1a1c", boot_h=3)),
+    # Foreman of the Amethyst Veins: violet hardhat, violet work vest, amethyst dust on the shoulders.
+    "veins_foreman": dict(skin="warm", eyes="brown", hair="3a2a1e", hair_style="short", beard="stubble",
+                          beard_color="3a2a1e", mouth="smirk",
+                          hat=dict(kind="hardhat", color="7a5aa8", rows=3, lamp=True),
+                          torso=dict(shirt="5a5a62", sleeve="5a5a62", sleeve_len=7, over="vest", over_color="5a3a80",
+                                     crystals="c8a0f0", gloves="6a4a2e", stains="9a5ae0", belt="2a2016", belt_row=9),
+                          legs=dict(pants="3a3a44", boots="2a2016", boot_h=4)),
+
+    # Farming Eldervale (AetherionFarming IsleRole)
+    # Elsie Thatch, Field Warden: copper braid, straw brim, green warden's coat with a brass badge.
+    "farm_elsie": dict(slim=True, skin="light", eyes="green", hair="c87a3a", hair_style="braid", freckles=True,
+                       rosy=True, mouth="grin",
+                       hat=dict(kind="wide", color="d8b860", band="4a8a3a", rows=2),
+                       torso=dict(shirt="e8e0c8", over="coat", over_color="4a7a3a", coat_cuff="e8d8b0",
+                                  badge="f0d060", belt="5a3a22", belt_row=8, belt_overlay=True),
+                       legs=dict(pants="6a5a3a", boots="4a3020", boot_h=4, boot_cuff="e8d8b0")),
+    # Hattie Sowerby, Harvest Orders: dark bun, glasses, pencil, mustard blouse, brown waistcoat, long skirt.
+    "farm_hattie": dict(slim=True, skin="brown", eyes="dark", hair="1a1410", hair_style="bun", face_acc="glasses",
+                        glasses_color="8a5a2a", pencil_ear=True, mouth="grin",
+                        torso=dict(shirt="e8c870", sleeve="e8c870", over="vest", over_color="8a4a2a",
+                                   buttons="e8d8a0", strap="5a3a22"),
+                        legs=dict(pants="6a4a3a", boots="3a2a1c", boot_h=2, dress="8a5a3a", dress_len=8)),
+    # Bram Loafwright, Oven House Baker: soft white cap, blond moustache, red shirt, flour-dusted apron.
+    "farm_bram": dict(skin="warm", eyes="blue", hair="d8b070", hair_style="short", beard="moustache",
+                      beard_color="c8a060", rosy=True, mouth="grin",
+                      hat=dict(kind="beanie", color="f2f0ea", rows=2),
+                      torso=dict(shirt="c86a3a", sleeve="c86a3a", sleeve_len=5, over="apron", over_color="f2eee4",
+                                 apron_top=3, apron_pocket=True, stains="d8b070"),
+                      legs=dict(pants="5a4a3a", boots="3a2a1c", boot_h=2)),
+    # Gus Tallybarrel, Granary Keeper: bald, grey beard, glasses, pencil, suspenders and a blue bow tie.
+    "farm_gus": dict(skin="tan", eyes="brown", hair="8a7a6a", hair_style="bald", beard="full", beard_color="9a8a7a",
+                     face_acc="glasses", glasses_color="3a2a1a", wrinkles=True, pencil_ear=True, mouth="flat",
+                     torso=dict(shirt="d8c8a0", sleeve="d8c8a0", cuff="b8a880", sleeve_len=9, suspenders="6a3a2a",
+                                bowtie="4a6a8a"),
+                     legs=dict(pants="6a5a44", boots="3a2a1c", boot_h=2)),
+    # Old Wren, Beekeeper: white bee suit, black-banded veil hat, mustard gloves.
+    "farm_wren": dict(slim=True, skin="light", eyes="amber", hair="e0e0d8", hair_style="long", wrinkles=True,
+                      rosy=True, mouth="smirk",
+                      hat=dict(kind="wide", color="f0ece0", band="2a2a2a", rows=2),
+                      torso=dict(shirt="f2eee4", over="coat", over_color="e8e2cc", coat_cuff="e0b030",
+                                 gloves="e0b030", belt="6a4a2a", belt_row=8, belt_overlay=True),
+                      legs=dict(pants="e8e2cc", boots="6a4a2a", boot_h=4)),
+    # Pip, Farmhand: young, freckled, red cap, light denim overalls with a knee patch.
+    "farm_pip": dict(skin="light", eyes="blue", hair="d8a050", hair_style="messy", freckles=True, mouth="grin",
+                     straw=True,
+                     hat=dict(kind="cap", color="c83a2a", rows=2),
+                     torso=dict(shirt="e8dcc0", sleeve="e8dcc0", sleeve_len=5, over="overalls", over_color="6a8ab0"),
+                     legs=dict(pants="6a8ab0", boots="5a3a22", boot_h=3, patch="8aa4c4")),
+    # Marta, Farmhand: dark ponytail, teal headscarf, red check shirt, work apron and gloves.
+    "farm_marta": dict(slim=True, skin="tan", eyes="brown", hair="3a2a1e", hair_style="ponytail", mouth="flat",
+                       hat=dict(kind="headscarf", color="4a7a8a", rows=2),
+                       torso=dict(shirt="8a3a2a", pattern="check", pattern_color="2a1e18", sleeve="8a3a2a",
+                                  sleeve_len=6, over="apron", over_color="8a7a5a", apron_top=5, gloves="8a6a44"),
+                       legs=dict(pants="4a4a3a", boots="3a2a1c", boot_h=4)),
+    # Tobias, Scarecrow Tinker: battered straw brim, burlap shirt with straw bits, patched trousers.
+    "farm_tobias": dict(skin="light", eyes="green", hair="c8a060", hair_style="messy", beard="stubble",
+                        beard_color="a88040", mouth="smirk",
+                        hat=dict(kind="wide", color="a88a50", band="6a4a2a", rows=2),
+                        torso=dict(shirt="b8a070", sleeve="b8a070", sleeve_len=8, over="vest", over_color="5a4a3a",
+                                   stains="e0c050", stain_px=((0, 3), (7, 6), (1, 8), (6, 2)), strap="3a2a1a",
+                                   gloves="7a5a3a"),
+                        legs=dict(pants="5a5a6a", boots="3a2a1c", boot_h=3, patch="8a5a3a")),
+
+    # Fishing Eldervale (AetherionFishing LakeRole)
+    # Maren Hollowtide, Harbourmaster: white captain's cap, teal pea coat, red scarf.
+    "lake_maren": dict(slim=True, skin="warm", eyes="blue", hair="1e1612", hair_style="braid", mouth="smirk",
+                       hat=dict(kind="officer", color="f0ece2", band="1e2a3a", rows=2, badge="d8b040"),
+                       torso=dict(shirt="1e3a5a", over="coat", over_color="2a5a6a", buttons="d8b040",
+                                  scarf="c83a3a", coat_cuff="1e3a4a"),
+                       legs=dict(pants="2a3040", boots="1a1a1e", boot_h=4)),
+    # Tilly Brinewater, Bait Shack: green bandana, waxed apron with bait stains, rubber gloves, wading boots.
+    "lake_tilly": dict(slim=True, skin="tan", eyes="green", hair="d8a040", hair_style="ponytail", freckles=True,
+                       mouth="grin",
+                       hat=dict(kind="bandana", color="2a8a6a", rows=2, dot="f2e0a0"),
+                       torso=dict(shirt="e8d8b0", sleeve="e8d8b0", sleeve_len=5, over="apron", over_color="5a6a3a",
+                                  apron_top=3, stains="8a6a3a", gloves="e0b030"),
+                       legs=dict(pants="4a5a6a", boots="2a3a2a", boot_h=6)),
+    # Odile Marsh, Taxidermist: auburn bun, glasses, leather apron, a green bow tie.
+    "lake_odile": dict(slim=True, skin="pale", eyes="green", hair="6a2a1e", hair_style="bun", face_acc="glasses",
+                       glasses_color="5a3a22", mouth="smirk",
+                       torso=dict(shirt="e8e0d0", sleeve="e8e0d0", cuff="8a2a2a", sleeve_len=10, over="apron",
+                                  over_color="6a3a22", apron_top=3, apron_pocket=True, bowtie="3a5a4a"),
+                       legs=dict(pants="3a3a2a", boots="2a1e16", boot_h=2, dress="3a3a2a", dress_len=8)),
+    # Old Finn, Lakewatcher: squinting, bald with a grey moustache, oilskin coat, spyglass-case strap.
+    "lake_finn": dict(skin="tan", eyes="grey", eyes_style="narrow", hair="a8a8a0", hair_style="bald",
+                      beard="moustache", beard_color="b8b8b0", wrinkles=True, mouth="flat",
+                      hat=dict(kind="wide", color="3a4a3a", band="6a8a6a", rows=2),
+                      torso=dict(shirt="5a6a5a", over="coat", over_color="4a5a4a", coat_tail=5, scarf="8a7a5a",
+                                 strap="4a3a2a", coat_cuff="3a4a3a"),
+                      legs=dict(pants="3a3a32", boots="2a2a22", boot_h=6)),
+
+    # Dungeons (AetherionDungeons)
+    # Dungeon Scribe: grey crop, spectacles, quill, ink-stained long coat, satchel strap.
+    "dungeon_scribe": dict(skin="pale", eyes="grey", hair="5a5a5a", hair_style="crop", face_acc="glasses",
+                           glasses_color="8a7a5a", pencil_ear=True, mouth="flat",
+                           torso=dict(shirt="d8d0c0", over="coat", over_color="3a3a5a", lapel=True, coat_tail=6,
+                                      stains="1a1a2a", strap="5a3a22", coat_cuff="2a2a44"),
+                           legs=dict(pants="2a2a3a", boots="1a1a22", boot_h=3)),
+    # Dungeon Keeper: void-touched; black hood, deep violet coat, lilac sash, silver beard.
+    "dungeon_keeper": dict(skin="deep", eyes="violet", hair="1a1420", hair_style="crop", beard="full",
+                           beard_color="b8b0c8", scar=True, mouth="flat",
+                           hat=dict(kind="hood", color="1e1a26", rows=2),
+                           torso=dict(shirt="1e1a26", over="coat", over_color="3a1e4a", epaulettes="6a3a8a",
+                                      sash="c8a0e8", gloves="1a1420", coat_cuff="6a3a8a"),
+                           legs=dict(pants="1e1a26", boots="120e16", boot_h=5)),
+    # Gate Warden: steel cap, mail shirt under a yellow tabard, steel bracers.
+    "dungeon_gate_warden": dict(skin="warm", eyes="brown", hair="3a2a1e", hair_style="short", beard="stubble",
+                                beard_color="3a2a1e", frown=True, mouth="flat",
+                                hat=dict(kind="cap", color="8a8e96", rows=3),
+                                torso=dict(shirt="6a6e76", pattern="check", pattern_color="8a8e96", over="vest",
+                                           over_color="c8a030", epaulettes="a8acb4", bracers="a8acb4",
+                                           gloves="4a4a52", belt="3a2a1c", belt_row=9, belt_overlay=True),
+                                legs=dict(pants="4a4e56", boots="3a3a40", boot_h=5)),
+
+    # Beta (AetherionBeta)
+    # Patch Courier: magenta cap, plum jacket, pink scarf, mail-bag strap and a golden seal.
+    "beta_courier": dict(slim=True, skin="light", eyes="blue", hair="3a2a3a", hair_style="short", fringe=2,
+                         freckles=True, mouth="grin",
+                         hat=dict(kind="cap", color="c84a9a", rows=2),
+                         torso=dict(shirt="f0e8f0", over="coat", over_color="6a2a5a", coat_sleeve_len=9,
+                                    coat_cuff="c84a9a", strap="6a4a2a", badge="f0c040", scarf="e8a0d0"),
+                         legs=dict(pants="3a3448", boots="2a1e1e", boot_h=4, boot_cuff="c84a9a")),
+
+    # Lobby stations (AetherionPit)
+    # Modpack & Shader station: a tinkerer-librarian; purple beanie, glasses, slate vest, shader-teal scarf.
+    "hub_modpack": dict(skin="light", eyes="brown", hair="4a3a2a", hair_style="messy", face_acc="glasses",
+                        glasses_color="2a2a2a", mouth="smirk", pencil_ear=True,
+                        hat=dict(kind="beanie", color="4a3a6a", rows=2),
+                        torso=dict(shirt="e8e4d8", sleeve="e8e4d8", sleeve_len=7, over="vest", over_color="3a4a6a",
+                                   buttons="7ad0c0", scarf="7ad0c0", strap="5a3a22"),
+                        legs=dict(pants="3a3a44", boots="2a2220", boot_h=2)),
+    # Pit Shop weaponsmith: black bandana, dark leather apron, steel bracers, a scar and a goatee.
+    "hub_shop": dict(skin="brown", eyes="dark", hair="141010", hair_style="crop", beard="goatee", beard_color="141010",
+                     scar=True, mouth="smirk",
+                     hat=dict(kind="bandana", color="2a2a2a", rows=2, dot="c83a2a"),
+                     torso=dict(shirt="4a4a4a", sleeve="4a4a4a", sleeve_len=4, over="apron", over_color="2a2422",
+                                apron_top=2, bracers="a8acb4", gloves="3a2a1e", belt="c83a2a", belt_row=10,
+                                belt_overlay=True, buckle="a8acb4"),
+                     legs=dict(pants="3a3030", boots="1a1414", boot_h=4)),
+    # ── Lullveins (mining endgame, Kernring) ──
+    # Ysolde, the Heart's keeper: silver hair, violet eyes, deep violet robe, lilac sash and a crystal pendant.
+    "lull_ysolde": dict(slim=True, skin="pale", eyes="violet", hair="e8e4f4", hair_style="long", fringe=2, mouth="flat",
+                        torso=dict(shirt="2a2440", over="robe", over_color="3e2e6a", sash="b88ae8", necklace="c8a0f0"),
+                        legs=dict(pants="2a2440", boots="1a1624", boot_h=3)),
+    # Master Gorm, Core Forge: bald, big white beard, soot, dark apron, amethyst bracers and boot cuffs.
+    "lull_gorm": dict(skin="deep", eyes="amber", hair="d8d4cc", hair_style="bald", beard="full", beard_color="e0dcd4",
+                      wrinkles=True, soot=True, mouth="grin",
+                      torso=dict(shirt="3a2a24", sleeve="3a2a24", sleeve_len=3, over="apron", over_color="2a2a30",
+                                 apron_top=2, bracers="9a5ae0", gloves="1e1a16", stains="4a3a5a"),
+                      legs=dict(pants="2e2a28", boots="16120e", boot_h=4, boot_cuff="9a5ae0")),
+    # Kurbel-Kalle, the lift's crank man: grey moustache, flat cap, red scarf, blue overalls, work gloves.
+    "lull_kalle": dict(skin="warm", eyes="brown", hair="8a8a88", hair_style="short", beard="moustache",
+                       beard_color="b0b0aa", rosy=True, wrinkles=True, mouth="grin",
+                       hat=dict(kind="flatcap", color="4a3a2a", rows=2),
+                       torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=5, over="overalls", over_color="2e4a6a",
+                                  scarf="c83a3a", gloves="6a4a2e"),
+                       legs=dict(pants="2e4a6a", boots="2a1e16", boot_h=3)),
 }
+
+# Ids that belong to another module: --modules writes each to <repo>/<folder>/<id>.png.
+# Everything in CAST that is not listed here is the classic Quests cast (positional out_dir, as before).
+_QUESTS = "AetherionQuests/src/main/resources/skins/cast"
+_HUB = "AetherionHub/src/main/resources/skins/cast"
+_MINING = "AetherionMining/src/main/resources/skins/cast"
+_FARMING = "AetherionFarming/src/main/resources/skins/cast"
+_FISHING = "AetherionFishing/src/main/resources/skins/cast"
+_DUNGEONS = "AetherionDungeons/src/main/resources/skins/cast"
+_BETA = "AetherionBeta/src/main/resources/skins/cast"
+_PIT = "AetherionPit/src/main/resources/skins/cast"
+MODULE_OUT = {
+    "trader": _QUESTS, "gear_trader": _QUESTS, "fence": _QUESTS, "bazaar": _QUESTS, "auction_house": _QUESTS,
+    "origin_guide": _HUB, "origin_keeper": _HUB, "origin_bellkeeper": _HUB, "origin_tender": _HUB,
+    "origin_stargazer": _HUB, "bay_rower": _HUB, "bay_lighterman": _HUB,
+    "mine_wick": _MINING, "mine_otto": _MINING, "mine_nan": _MINING, "mine_ilse": _MINING, "mine_brann": _MINING,
+    "mine_hollis": _MINING, "jaw_brann": _MINING, "jaw_keeper": _MINING, "jaw_grafter": _MINING,
+    "veins_foreman": _MINING, "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
+    "mine_pip": _MINING, "mine_marta": _MINING, "mine_hanne": _MINING, "mine_hale": _MINING,
+    "mine_varek": _MINING, "mine_lisbet": _MINING, "mine_odo": _MINING,
+    "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,
+    "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
+    "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,
+    "dungeon_scribe": _DUNGEONS, "dungeon_keeper": _DUNGEONS, "dungeon_gate_warden": _DUNGEONS,
+    "beta_courier": _BETA,
+    "hub_modpack": _PIT, "hub_shop": _PIT,
+}
+# Lullveins cast (AetherionMining).
+MODULE_OUT.update({"lull_ysolde": _MINING, "lull_gorm": _MINING, "lull_kalle": _MINING})
 
 
 def front_preview(skin, slim=False, scale=6):
@@ -1092,18 +1514,37 @@ def front_preview(skin, slim=False, scale=6):
 
 
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else "."
-    preview = None
-    if "--preview" in sys.argv:
-        preview = sys.argv[sys.argv.index("--preview") + 1]
     import os
-    os.makedirs(out_dir, exist_ok=True)
+    args = sys.argv[1:]
+    preview = None
+    if "--preview" in args:
+        i = args.index("--preview")
+        preview = args[i + 1]
+        del args[i:i + 2]
+    modules = "--modules" in args
+    if modules:
+        args.remove("--modules")
+    root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+    if "--root" in args:
+        i = args.index("--root")
+        root = args[i + 1]
+        del args[i:i + 2]
     tiles = []
-    for npc_id, spec in CAST.items():
-        spec = {k: v for k, v in spec.items() if v is not None}
+    if modules:
+        # Module cast: each id goes to its own module's skins/cast/ folder under the repo root.
+        jobs = [(npc_id, os.path.join(root, MODULE_OUT[npc_id])) for npc_id in CAST if npc_id in MODULE_OUT]
+        out_dir = root + " (module folders)"
+    else:
+        # Classic Quests cast, exactly as before: python3 paint_skins.py <out_dir> [--preview preview.png]
+        out_dir = args[0] if args else "."
+        jobs = [(npc_id, out_dir) for npc_id in CAST if npc_id not in MODULE_OUT]
+    for npc_id, folder in jobs:
+        os.makedirs(folder, exist_ok=True)
+        spec = {k: v for k, v in CAST[npc_id].items() if v is not None}
         img = paint_npc(npc_id, spec)
-        img.save(os.path.join(out_dir, npc_id + ".png"))
-        tiles.append((npc_id, front_preview(img, spec.get("slim", False), scale=5)))
+        img.save(os.path.join(folder, npc_id + ".png"))
+        label = npc_id + (" (s)" if spec.get("slim") else "")
+        tiles.append((label, front_preview(img, spec.get("slim", False), scale=5)))
     if preview:
         cols = 6
         tw = max(t.width for _, t in tiles)

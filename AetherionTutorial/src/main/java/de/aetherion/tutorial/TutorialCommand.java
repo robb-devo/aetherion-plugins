@@ -20,7 +20,7 @@ import java.util.UUID;
  */
 final class TutorialCommand implements TabExecutor {
 
-    private static final List<String> STAFF = List.of("status", "step", "next", "reset", "skip", "tp", "marks", "boss", "visit", "poke", "free", "ferry");
+    private static final List<String> STAFF = List.of("status", "done", "step", "next", "reset", "skip", "tp", "marks", "boss", "visit", "poke", "free", "ferry");
 
     private final TutorialPlugin plugin;
 
@@ -97,6 +97,9 @@ final class TutorialCommand implements TabExecutor {
         }
         if (sub.equals("ferry")) {
             return ferry(sender, args);
+        }
+        if (sub.equals("done")) {
+            return done(sender, args);
         }
         if (isle == null) {
             sender.sendMessage("§eMorningbell: role §f" + plugin.role() + "§e on §f" + plugin.here()
@@ -176,6 +179,54 @@ final class TutorialCommand implements TabExecutor {
                         : "§cNothing to poke: no lesson for that player, or unknown name '" + args[1] + "'.");
             }
             default -> sender.sendMessage("§e/morningbell §7<" + String.join("|", STAFF) + ">");
+        }
+        return true;
+    }
+
+    /**
+     * {@code /morningbell done [player]} (the dev menu's "Tutorial Done"): the player's Morningbell is finished. On the
+     * isle in the middle of the lessons: the kit, the unlocks and the ferry. Anywhere else: their tutorial file says
+     * done, so no backend sends them back to the island.
+     */
+    private boolean done(CommandSender sender, String[] args) {
+        Player target = target(sender, args, 1);
+        if (target == null) {
+            sender.sendMessage("§c/morningbell done [player] (online on this server)");
+            return true;
+        }
+        Isle isle = plugin.isle();
+        String result = isle == null ? null : isle.director().finishNow(target);
+        if (result == null) {
+            // 2026-12-06 (Robb on the capital, after "/morningbell done": "es passiert rein gar nichts. ich erhalte
+            // nichts, und diverse sachen im journal sind immernoch locked"): off the isle the command only wrote the
+            // file. Now it graduates the player fully wherever they stand: the short way's kit and unlocks, the
+            // lessons filed, and on the main world the arrival's purse, teleports and welcome card.
+            UUID id = target.getUniqueId();
+            plugin.store().forget(id);
+            TutorialStore.Entry entry = plugin.store().load(id);
+            entry.state = TutorialStore.State.DONE;
+            entry.step = "DONE";
+            entry.guest = false;
+            entry.completedOnce = true;
+            entry.skipped = true;
+            entry.finished = System.currentTimeMillis();
+            plugin.store().save(id, entry);
+            de.aetherion.tutorial.isle.Director.fileLessons(plugin, id, target.getName());
+            de.aetherion.tutorial.isle.Director.packKit(target);
+            if (plugin.arrival() != null) {
+                plugin.arrival().graduateHere(target);
+                result = "graduated here: kit, unlocks, lessons filed, purse and teleports";
+            } else {
+                result = "graduated: kit, unlocks and lessons filed (purse and teleports come on the main world)";
+            }
+            if (isle == null) {
+                plugin.store().forget(id);
+            }
+        }
+        plugin.getLogger().info("[Morningbell] done for " + target.getName() + " by " + sender.getName() + ": " + result);
+        if (!(sender instanceof Player self) || !self.getUniqueId().equals(target.getUniqueId())) {
+            // the player sees it as the welcome card; whoever ran it for somebody else gets the line
+            sender.sendMessage("§e" + target.getName() + "§7: " + result);
         }
         return true;
     }

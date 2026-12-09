@@ -1,5 +1,7 @@
 package de.aetherion.quests.tutorial;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.bridge.QuestProgressBridge;
 import de.aetherion.quests.lang.LangPack;
@@ -37,8 +39,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Kit on + blade up → {@link CombatTeach#READY} for Vex's combat beat (checked once a second, only
  *       while that quest runs). If the Items combat kit went off after startup, the drill moves are credited
  *       with it, so the beat never waits on a kit that isn't there.</li>
- *   <li>Aetherion Level 4 → 5 while online: Ledger names the auto-pickup unlock once, so the Items title
- *       isn't the only clue.</li>
  *   <li>Act cards for Act II and III, once per player.</li>
  * </ul>
  */
@@ -79,6 +79,10 @@ public final class OrientationWatch implements Listener {
             if (event.getInventory().getHolder(false) instanceof de.aetherion.items.codex.CodexView) {
                 QuestProgressBridge.noteUsed(player, CODEX);
             }
+            if (event.getInventory().getHolder(false) instanceof de.aetherion.items.storage.LoadoutHolder) {
+                // the Mining strand's loadout step (after the armour): the page was opened
+                de.aetherion.quests.listener.Strands.loadoutsOpened(player);
+            }
         } catch (NoClassDefFoundError ignored) {
         }
     }
@@ -106,7 +110,7 @@ public final class OrientationWatch implements Listener {
         }
     }
 
-    /** One line from Miss Ledger the first time a player crosses into auto pickup while online. */
+    /** Marks the first crossing into auto pickup (the level card itself names the unlock). */
     private void watchLevel(Player player) {
         int level = QuestSkillGate.accountLevel(player);
         if (level < 0) {
@@ -121,12 +125,8 @@ public final class OrientationWatch implements Listener {
             return;
         }
         plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), AUTOPICKUP_TOLD);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
-                ledger(player, LangPack.say(player, "ledger.autopickup_on",
-                        "That chime? Aetherion Level §e5§f, {player}. Drops fly to you now — auto pickup."));
-            }
-        }, 50L);
+        // Robb 2026-12-06: Miss Ledger spoke here although many players never met her. The level card already names
+        // the unlock ("Auto pickup: drops fly to you"), so nobody else says it a second time.
     }
 
     /**
@@ -181,7 +181,7 @@ public final class OrientationWatch implements Listener {
         String subtitle = act == 2
                 ? LangPack.ui(player, "act2_subtitle", "your first talent · your Codex · boosters")
                 : LangPack.ui(player, "act3_subtitle", "the drill · the stamp · the roads");
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 // not bold: a title is drawn four times as large and "ACT II · THE CAPITAL" would run off a small screen
                 Component.text(title, act == 2 ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.RED),
                 Component.text(subtitle, NamedTextColor.GRAY),

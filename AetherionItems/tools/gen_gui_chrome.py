@@ -717,7 +717,11 @@ def render(th, rows):
     g = geometry(rows)
     cv = Canvas()
     draw_panel(cv, th, g)
-    draw_book(cv, th, g, PAGES.get(th.key, dict(cells=R(range(rows), range(9)))))
+    if th.key in CASINO:
+        import gen_casino_art  # the casino's velvet cabinet instead of the book page (imports this module)
+        gen_casino_art.interior(cv, th, g)
+    else:
+        draw_book(cv, th, g, PAGES.get(th.key, dict(cells=R(range(rows), range(9)))))
     draw_wells(cv, th, 7, g['inv_top'], 9, 3, brackets=(True, True, False, False))
     draw_wells(cv, th, 7, g['bar_top'], 9, 1, brackets=(False, False, True, True))
     draw_divider(cv, th, g)
@@ -761,7 +765,13 @@ THEMES = [
     ('collection_entry', 'COLLECTION',        '#62c08a', 'leaf',     6, ''),
     ('bestiary_entry',   'BESTIARY',          '#cc5c66', 'claw',     6, ''),
     ('anvil',            'BOOSTER SOCKETS',   '#e0a35c', 'anvil',    6, ''),
+    # The casino (gen_casino_art.py draws the inside): the floor, Slots, Roulette.
+    ('casino',           'CASINO',            '#e2c766', 'coin',     3, ''),
+    ('casino_slots',     'SLOTS',             '#e2c766', 'coin',     6, ''),
+    ('casino_roulette',  'ROULETTE',          '#d0504a', 'crown',    6, ''),
 ]
+
+CASINO = {'casino', 'casino_slots', 'casino_roulette'}
 
 PARCHMENT = {'journal', 'chronicle', 'journal_hub'}
 

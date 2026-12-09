@@ -1,5 +1,7 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.fishing.FishingSkills;
 import de.aetherion.items.AetherionItems;
 
@@ -117,8 +119,8 @@ public final class BaitShack {
     public boolean make(Player player, Bait bait) {
         List<String> missing = missing(player, bait);
         if (!missing.isEmpty()) {
-            player.sendMessage("§eTilly §8» §fNeed " + String.join(", ", missing) + " for " + bait.display() + ", love.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.7f, 1.0f);
+            Spoken.line(player, "§eTilly §8» §fNeed " + String.join(", ", missing) + " for " + bait.display() + ", love.");
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.NEUTRAL, 0.7f, 1.0f);
             return false;
         }
         if (bait.coins() > 0L && !FishingSkills.takeCoins(player, bait.coins())) {
@@ -138,7 +140,7 @@ public final class BaitShack {
             profile.activeBait = bait;
         }
         isle.profiles().markDirty();
-        player.sendMessage("§eTilly §8» §f" + bait.charges() + "× " + bait.display() + " §7in your tin"
+        Spoken.line(player, "§eTilly §8» §f" + bait.charges() + "× " + bait.display() + " §7in your tin"
                 + (profile.activeBait == bait ? " §8(on the hook)" : " §8(pick it on the board to use it)") + "§7.");
         player.playSound(player.getLocation(), Sound.BLOCK_COMPOSTER_FILL_SUCCESS, SoundCategory.PLAYERS, 0.8f, 1.1f);
         return true;

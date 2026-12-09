@@ -28,10 +28,18 @@ import newer_clients  # noqa: E402
 COPY = (
     'assets/aetherion/font/carrier.json',
     'assets/aetherion/textures/font/carrier',
+    # The minimap inside the compass (gen_minimap.py): the tile font and its sheets.
+    'assets/aetherion/font/map.json',
+    'assets/aetherion/textures/font/map',
     'assets/minecraft/shaders/core/rendertype_text.vsh',
     'assets/minecraft/shaders/core/rendertype_text.json',
-    'assets/minecraft/shaders/core/position_tex.vsh',
-    'assets/minecraft/shaders/core/position_tex.fsh',
+    # The tab list's frame and row fills (2026-12-06): no grey box, the rows in the plates' violet glass.
+    'assets/minecraft/shaders/core/rendertype_gui.vsh',
+    # The tab list's info rows carry no ping bars: TAB sends them latency -1 (empty-slot-ping-value), the client
+    # draws "unknown" for that, and this draws it as nothing. Real players always have a latency of 0 or more.
+    'assets/minecraft/textures/gui/sprites/icon/ping_unknown.png',
+    # The player list's own rows (gen_tab_art.py tab_row): headings, stat icons, the ornament.
+    'assets/aetherion/font/tab_row.json',
     'assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png',
     'assets/aetherion/textures/item/gui',
     'assets/aetherion/models/item/gui',
@@ -58,13 +66,28 @@ COPY = (
     'assets/aetherion/textures/font/kit',
     # The Aether Journal's line texts (gen_journal_art.write_line_fonts): vanilla letters moved onto rows 1..4,
     # named by JournalPage. Its spread, ribbons and strong line are kit glyphs (0xE400..0xE443) above.
+    'assets/aetherion/font/jrn_line_0.json',
     'assets/aetherion/font/jrn_line_1.json',
     'assets/aetherion/font/jrn_line_2.json',
     'assets/aetherion/font/jrn_line_3.json',
     'assets/aetherion/font/jrn_line_4.json',
+    'assets/aetherion/font/jrn_hi_1.json',
+    'assets/aetherion/font/jrn_lo_1.json',
+    'assets/aetherion/font/jrn_hi_2.json',
+    'assets/aetherion/font/jrn_lo_2.json',
+    'assets/aetherion/font/jrn_hi_3.json',
+    'assets/aetherion/font/jrn_lo_3.json',
+    'assets/aetherion/font/jrn_hi_4.json',
+    'assets/aetherion/font/jrn_lo_4.json',
     # Hub lobby glyphs (gen_hub_glyphs.py): emblem, station icons, drawn by AetherionPit on the hub.
     'assets/aetherion/font/hub.json',
     'assets/aetherion/textures/font/hub',
+    # The tab list's header and footer (gen_tab_art.py): plate, wordmark, the server's plaque, online and ping;
+    # sent as text in these fonts by Core's TabFrame on every backend.
+    'assets/aetherion/font/tab.json',
+    'assets/aetherion/font/tab_name.json',
+    'assets/aetherion/font/tab_stat.json',
+    'assets/aetherion/textures/font/tab',
     # Hub props (gen_hub_props.py): scrolls, lamps, signposts, ducklings, crystals; item displays on the hub.
     'assets/aetherion/models/item/hub',
     'assets/aetherion/textures/item/hub',
@@ -76,15 +99,53 @@ COPY = (
     # shop's decorations; their codes on minecraft:armadillo_scute come from gui_icons.json.
     'assets/aetherion/models/item/isle',
     'assets/aetherion/textures/item/isle',
+    # World props (gen_world_props.py): lamps, the quarry's track and cart, finger posts, boats; item displays that
+    # WorldDecor shows from a world's decor.json (Morningbell first); their codes on minecraft:turtle_scute.
+    'assets/aetherion/models/item/world',
+    'assets/aetherion/textures/item/world',
+    # Lullveins items with their own look (gen_lull_items.py): the Lull Drill, a flat handheld sprite; its code on
+    # minecraft:netherite_pickaxe comes from gui_icons.json.
+    'assets/aetherion/models/item/lull',
+    'assets/aetherion/textures/item/lull',
+    # Quest items with their own look (gen_quest_items.py): Temper's Iron Horseshoes; the code on
+    # minecraft:iron_nugget comes from gui_icons.json.
+    'assets/aetherion/models/item/quest',
+    'assets/aetherion/textures/item/quest',
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',
+    # The Tiny Ore Troll's body (gen_mob_models.py; its codes on minecraft:popped_chorus_fruit come from
+    # gui_icons.json) and its voice (gen_mob_sounds.py; events merged from sounds_mob.json, see merge_sounds).
+    'assets/aetherion/models/item/mob',
+    'assets/aetherion/textures/item/mob',
+    'assets/aetherion/sounds/mob',
+    # The vanilla XP bar's two sprites, clear (2026-12-06: the level and its EXP live in the status frame top left;
+    # Items' AetherionXpBarSync holds the vanilla bar at level 0). The mount's jump bar keeps its own sprites.
+    'assets/minecraft/textures/gui/sprites/hud/experience_bar_background.png',
+    'assets/minecraft/textures/gui/sprites/hud/experience_bar_progress.png',
+    # The overlay the game draws for a carved pumpkin on the own head, in the films' white (2026-12-06): Core's
+    # CineCam tells a joining client it wears one until the film's lens has its eyes, so the first moment of an
+    # arrival film is white and not a free look round the bay. Nobody wears pumpkins here otherwise.
+    'assets/minecraft/textures/misc/pumpkinblur.png',
+    # A real beacon's beam in our own look (gen_beacon_beam.py, 2026-12-09): moon light with fine threads winding
+    # up it. The game draws that beam itself, the pack can only paint it; our own markers use Core's LightPillar.
+    'assets/minecraft/textures/entity/beacon_beam.png',
     # Vanilla screens in Aetherion stone and our recipe-book button (gen_vanilla_gui.py).
     'assets/minecraft/textures/gui/container',
     'assets/minecraft/textures/gui/recipe_book.png',
     'assets/minecraft/textures/gui/sprites/recipe_book',
     # The live Oak (Crit Damage) Booster texture is fully transparent; this is the repo's art without its frame.
     'assets/minecraft/textures/item/oak_booster.png',
+    # The Canopy Cleaver's blueprint drew the axe itself (its model pointed at canopy_cleaver.png); now a parchment
+    # with the axe on it like the other five blueprints (Robb 2026-12-04).
+    'assets/minecraft/textures/item/blueprint_canopy_cleaver.png',
+    'assets/minecraft/models/item/blueprint_canopy_cleaver.json',
+    # The Pocket Press charm (gen_charm_press.py); press_charm() hangs it on the piston at CMD 3203.
+    'assets/minecraft/textures/item/charm_press.png',
+    'assets/minecraft/models/item/charm_press.json',
+    # The Pet Biscuit (gen_pet_biscuit.py); item_override() hangs it on the cookie at CMD 3210.
+    'assets/minecraft/textures/item/pet_biscuit.png',
+    'assets/minecraft/models/item/pet_biscuit.json',
 )
 # Every menu page of gen_gui_chrome.THEMES: copied, and registered in minecraft:default by add_page_glyphs.
 PAGE_TEXTURES = tuple(
@@ -100,6 +161,12 @@ REFERENCES = (
 DROP = (
     'assets/aetherion/font/panel.json',
     'assets/aetherion/textures/font/panel',
+    # The carrier's bar is hidden by a clear BLUE background alone since 2026-12-04; the shader that dropped it
+    # at the top slot is gone (it stopped working after a pack push in the middle of a session).
+    'assets/minecraft/shaders/core/position_tex.vsh',
+    'assets/minecraft/shaders/core/position_tex.fsh',
+    'v1_21_1/assets/minecraft/shaders/core/position_tex.vsh',
+    'v1_21_1/assets/minecraft/shaders/core/position_tex.fsh',
     # Old CIT rules from the first pack: clients with CIT Resewn / OptiFine (Robb's modpack) matched the name
     # "... Catch Sphere" and drew the old flat sprite over the whole-sphere model (snowball CMD 3601..3605) in the
     # hand and the bag. The models decide alone now (2026-11-29).
@@ -129,6 +196,10 @@ def main(live, out, vanilla):
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copyfile(src, dst)
         sphere_in_hand(work)
+        press_charm(work, vanilla)
+        # the Pet Biscuit (PetExpTreat#biscuit: cookie, CMD 3210)
+        item_override(work, vanilla, 'cookie', BISCUIT_CMD, 'minecraft:item/pet_biscuit', flat=True)
+        charms_in_hand(work)
         add_font_references(work)
         add_page_glyphs(work)
         merge_sounds(work)
@@ -175,13 +246,79 @@ def sphere_in_hand(work):
             json.dump(model, f, separators=(',', ':'))
 
 
-def merge_sounds(work):
-    """Add the hub's sound events (sounds_hub.json) to the pack's sounds.json; the other events stay as they are."""
-    src = os.path.join(REPO_PACK, 'assets', 'aetherion', 'sounds_hub.json')
-    if not os.path.exists(src):
+# Off-hand charms (AccessoryItems: charm_* models) were held at the full size of item/generated and covered a big
+# piece of the screen. Robb 2026-12-04: "die talismane, für die offhand, einfach kleiner". Both hands use these
+# (the left hand mirrors the right); the inventory and the ground keep their look.
+CHARM_FIRST = {'rotation': [0, -90, 25], 'translation': [1.13, 2.6, 1.13], 'scale': [0.4, 0.4, 0.4]}
+CHARM_THIRD = {'rotation': [0, 0, 0], 'translation': [0, 2.2, 0.8], 'scale': [0.34, 0.34, 0.34]}
+
+
+PRESS_CMD = 3203
+
+
+BISCUIT_CMD = 3210
+
+
+def press_charm(work, vanilla):
+    """The Pocket Press (AccessoryItems#pressCharm: piston, CMD 3203) shows its own medallion."""
+    item_override(work, vanilla, 'piston', PRESS_CMD, 'minecraft:item/charm_press')
+
+
+def item_override(work, vanilla, base, cmd, target, flat=False):
+    """Hangs the model `target` on the vanilla item `base` at one custom_model_data, keeping what is there."""
+    path = os.path.join(work, 'assets', 'minecraft', 'models', 'item', base + '.json')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8-sig') as f:
+            model = json.load(f)
+    else:
+        try:
+            model = merge_gui_overrides.vanilla_model(vanilla, base)
+        except (SystemExit, KeyError):
+            if not flat:
+                raise
+            # a flat item not in the vanilla source at hand: every one of them is this model
+            model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:item/' + base}}
+    kept = [o for o in model.get('overrides', []) if o.get('predicate', {}).get('custom_model_data') != cmd]
+    kept.append({'predicate': {'custom_model_data': cmd}, 'model': target})
+    kept.sort(key=lambda o: o.get('predicate', {}).get('custom_model_data', 0))
+    model['overrides'] = kept
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(model, f, separators=(',', ':'))
+
+
+def charms_in_hand(work):
+    """Smaller hand transforms for every charm model (models/item/charm_*.json and the Void Vacuum charm)."""
+    folder = os.path.join(work, 'assets', 'minecraft', 'models', 'item')
+    if not os.path.isdir(folder):
         return
-    with open(src, encoding='utf-8') as f:
-        ours = json.load(f)
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith('.json') or not (name.startswith('charm_') or name == 'void_vacuum_charm.json'):
+            continue
+        path = os.path.join(folder, name)
+        with open(path, encoding='utf-8-sig') as f:
+            model = json.load(f)
+        display = model.setdefault('display', {})
+        display['firstperson_righthand'] = dict(CHARM_FIRST)
+        display['thirdperson_righthand'] = dict(CHARM_THIRD)
+        display.pop('firstperson_lefthand', None)
+        display.pop('thirdperson_lefthand', None)
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(model, f, separators=(',', ':'))
+
+
+def merge_sounds(work):
+    """Add our own sound events (sounds_hub.json, sounds_mob.json, sounds_ui.json) to the pack's sounds.json; the
+    other events stay as they are. sounds_ui.json (2026-12-06) holds the level-up, skill-up and NPC voice events;
+    until the recorded files are in the pack they point at the vanilla sounds that played there before."""
+    ours = {}
+    for name in ('sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json'):
+        src = os.path.join(REPO_PACK, 'assets', 'aetherion', name)
+        if os.path.exists(src):
+            with open(src, encoding='utf-8') as f:
+                ours.update(json.load(f))
+    if not ours:
+        return
     path = os.path.join(work, 'assets', 'aetherion', 'sounds.json')
     events = {}
     if os.path.exists(path):

@@ -429,6 +429,26 @@ public class LoadoutManager {
     }
 
 
+    /** Data model of this player's file: 0/1 = the old copy model, 2 = the wardrobe (one home per piece). */
+    public int getModel(Player player) {
+        File file = getPlayerFile(player);
+        if (!file.exists()) {
+            return 0;
+        }
+        return YamlConfiguration.loadConfiguration(file).getInt("model", 0);
+    }
+
+    public void setModel(Player player, int model) {
+        File file = getPlayerFile(player);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            return;
+        }
+        YamlConfiguration config = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
+        config.set("model", model);
+        saveConfig(config, file);
+    }
+
     public int getActiveLoadout(Player player) {
         File file = getPlayerFile(player);
         if (!file.exists()) {

@@ -1180,7 +1180,7 @@ public final class LivingNpcLife {
 
             case "merchant" -> new Persona(130, 250,
                     beat("crate", 1, merchantCrate()),
-                    beat("haggle", 1.5, once(Sound.ENTITY_VILLAGER_TRADE, 0.16f, 1.3f, 0f)),
+                    beat("haggle", 1.5, once(Sound.BLOCK_NOTE_BLOCK_CHIME, 0.16f, 1.3f, 0f)),
                     beat("crate", 1.5, merchantCrate()),
                     beat("count", 1, (l, s, c) -> {
                         l.look(s, c, 0f, 28f, 3);
@@ -1214,6 +1214,32 @@ public final class LivingNpcLife {
                         return 20;
                     }),
                     idle("appraise", 1, gaze(0, 28f, 28f, 36)));
+
+            // Items service desks: busy with their stock between customers.
+            case "trader" -> new Persona(130, 260, null,
+                    beat("tally", 2, write(Material.PAPER, 34)),
+                    beat("coins", 1.5, once(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.12f, 0.9f, 20f)),
+                    idle("look", 1, gaze(36, -6f, 4f, 40)));
+
+            case "gear_trader" -> new Persona(130, 260, null,
+                    beat("polish", 2, stroke(Material.IRON_SWORD, 22f, Sound.ITEM_ARMOR_EQUIP_IRON, 0.16f, 1.1f, null, 30)),
+                    beat("inspect", 1, gaze(0, 26f, 26f, 34)),
+                    idle("look", 1, gaze(36, -6f, 4f, 40)));
+
+            case "fence" -> new Persona(140, 280, null,
+                    beat("weigh", 2, once(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.12f, 0.6f, 24f)),
+                    beat("ledger", 1.5, write(Material.BOOK, 34)),
+                    idle("shifty", 1.5, gaze(50, -4f, 4f, 38)));
+
+            case "bazaar" -> new Persona(130, 260, null,
+                    beat("sacks", 2, stroke(Material.WHEAT, 24f, Sound.BLOCK_COMPOSTER_FILL, 0.16f, 1.2f, null, 28)),
+                    beat("tally", 1.5, write(Material.PAPER, 32)),
+                    idle("crowd", 1, gaze(40, -4f, 4f, 40)));
+
+            case "auction_house" -> new Persona(140, 280, null,
+                    beat("gavel", 1.5, once(Sound.BLOCK_WOOD_HIT, 0.2f, 0.8f, 14f)),
+                    beat("lot", 2, write(Material.PAPER, 32)),
+                    idle("room", 1, gaze(44, -4f, 4f, 40)));
 
             case "canopy_clerk" -> new Persona(140, 270, null,
                     beat("log", 2, (l, s, c) -> {
@@ -1264,7 +1290,7 @@ public final class LivingNpcLife {
 
             case "shanty_busker" -> new Persona(110, 220, beat("stop", 1, shanty()),
                     beat("shanty", 3, shanty()),
-                    beat("bow", 1, once(Sound.ENTITY_VILLAGER_CELEBRATE, 0.18f, 1.3f, 12f)),
+                    beat("bow", 1, once(Sound.BLOCK_NOTE_BLOCK_CHIME, 0.18f, 1.3f, 12f)),
                     idle("crowd", 2, gaze(40, -4f, 4f, 40)));
 
             case "beekeeper" -> new Persona(120, 240, beat("stop", 1, kneel(null, Sound.BLOCK_BEEHIVE_WORK, 34)),
@@ -2005,6 +2031,24 @@ public final class LivingNpcLife {
                 return;
             }
             s.lastSwing = tick;
+        }
+        Object npc = living().fancy(npcId);
+        if (npc != null) {
+            FancyNpcFacade.updateForAll(npc, true);
+        }
+    }
+
+    /**
+     * A scripted blow (the smith's hammer on the anvil): the arm swings even mid-conversation and without the
+     * greeting's gap, because the scene that calls it sets the pace itself.
+     */
+    public void strike(String npcId) {
+        if (npcId == null) {
+            return;
+        }
+        State s = states.get(npcId.toLowerCase(Locale.ROOT));
+        if (s != null) {
+            s.lastSwing = Bukkit.getCurrentTick();
         }
         Object npc = living().fancy(npcId);
         if (npc != null) {

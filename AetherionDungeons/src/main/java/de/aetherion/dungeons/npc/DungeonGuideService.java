@@ -1,6 +1,9 @@
 package de.aetherion.dungeons.npc;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.AetherKeys;
+import de.aetherion.core.npc.CastSkins;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.dungeons.AetherionDungeons;
 import de.aetherion.dungeons.menu.DungeonGuideGUI;
@@ -14,9 +17,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Villager;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -36,6 +37,8 @@ public final class DungeonGuideService {
     public static final String NPC_ID = "dungeon_guide";
     public static final String DISPLAY_NAME = "Dungeon Scribe";
     public static final String FANCY_NAME = "ae_dungeon_guide";
+    /** Painted cast skin {@code skins/cast/dungeon_scribe.png} (no villager body, no fallback). */
+    public static final String CAST_ID = "dungeon_scribe";
 
     private final JavaPlugin plugin;
     private final File file;
@@ -105,7 +108,7 @@ public final class DungeonGuideService {
             return;
         }
         player.sendMessage("");
-        player.sendMessage("§5" + DISPLAY_NAME + " §8» §fQuick briefing. Don't lose the clipboard.");
+        Spoken.line(player, "§5" + DISPLAY_NAME + " §8» §fQuick briefing. Don't lose the clipboard.");
         player.sendMessage("");
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {
@@ -183,7 +186,7 @@ public final class DungeonGuideService {
         }
     }
 
-    /** Boot restore — do not wipe FancyNPC (that deleted him from Fancy's save). */
+    /** Boot restore — do not wipe FancyNPC (that deleted him from Fancy's save); strips villagers of older builds. */
     public void ensureAt(Location location) {
         if (location == null || location.getWorld() == null) {
             return;
@@ -196,7 +199,7 @@ public final class DungeonGuideService {
                     + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ());
             return;
         }
-        spawnVillagerFallback(location);
+        warnNotPlaced();
     }
 
     public void spawnAt(Location location) {
@@ -208,33 +211,29 @@ public final class DungeonGuideService {
                     + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ());
             return;
         }
-        spawnVillagerFallback(location);
+        warnNotPlaced();
     }
 
-    private void spawnVillagerFallback(Location location) {
-        Villager villager = location.getWorld().spawn(location, Villager.class);
-        villager.setCustomName("§5" + DISPLAY_NAME);
-        villager.setCustomNameVisible(true);
-        villager.setAI(false);
-        villager.setInvulnerable(true);
-        villager.setSilent(true);
-        villager.setGravity(false);
-        villager.setRemoveWhenFarAway(false);
-        villager.setPersistent(true);
-        villager.setAdult();
-        villager.setAgeLock(true);
-        villager.setProfession(Villager.Profession.LIBRARIAN);
-        villager.setRecipes(List.of());
-        villager.addScoreboardTag(NPC_ID);
-        villager.getEquipment().setItemInMainHand(new ItemStack(Material.BOOK));
-        tag(villager);
-        Interaction hitbox = location.getWorld().spawn(location, Interaction.class);
-        hitbox.setInteractionWidth(1.2f);
-        hitbox.setInteractionHeight(2.2f);
-        hitbox.setResponsive(true);
-        hitbox.setPersistent(true);
-        hitbox.addScoreboardTag(NPC_ID);
-        tag(hitbox);
+    /** No villager stand-in any more (Robb: no villagers on the network): without FancyNpcs the Scribe is not placed. */
+    private void warnNotPlaced() {
+        plugin.getLogger().warning("FancyNpcs missing or failed: Dungeon Scribe is not placed (no villager stand-ins).");
+    }
+
+    /** The painted skin was signed after the body went up: put it on and show the Scribe again. */
+    private void refreshSkin() {
+        try {
+            if (!FancyNpcFacade.isAvailable()) {
+                return;
+            }
+            Object npc = FancyNpcFacade.getNpc(FancyNpcFacade.manager(), FANCY_NAME);
+            if (npc == null) {
+                return;
+            }
+            CastSkins.apply(plugin, FancyNpcFacade.data(npc), CAST_ID, false, null);
+            FancyNpcFacade.removeFromPlayersQuiet(npc);
+            FancyNpcFacade.spawnForAll(npc);
+        } catch (Throwable ignored) {
+        }
     }
 
     private boolean spawnFancy(Location location) {
@@ -248,9 +247,13 @@ public final class DungeonGuideService {
                 Object data = FancyNpcFacade.data(existing);
                 if (data != null) {
                     FancyNpcFacade.invokeQuiet(data, "setLocation", Location.class, location.clone());
+                    // Saved by an older build without a skin: put the painted one on.
+                    FancyNpcFacade.invokeQuiet(data, "setType", EntityType.class, EntityType.PLAYER);
+                    CastSkins.apply(plugin, data, CAST_ID, false, this::refreshSkin);
                 }
                 FancyNpcFacade.invokeQuiet(existing, "setSaveToFile", boolean.class, true);
                 FancyNpcFacade.moveForAll(existing);
+                FancyNpcFacade.removeFromPlayersQuiet(existing);
                 FancyNpcFacade.spawnForAll(existing);
                 FancyNpcFacade.saveNpcs(manager, true);
                 return true;
@@ -262,6 +265,7 @@ public final class DungeonGuideService {
             FancyNpcFacade.invoke(data, "setCollidable", boolean.class, false);
             FancyNpcFacade.invoke(data, "setTurnToPlayer", boolean.class, true);
             FancyNpcFacade.invokeQuiet(data, "setSpawnEntity", boolean.class, true);
+            CastSkins.apply(plugin, data, CAST_ID, false, this::refreshSkin);
             Object npc = FancyNpcFacade.adapt(data);
             FancyNpcFacade.invokeQuiet(npc, "setSaveToFile", boolean.class, true);
             FancyNpcFacade.create(npc);
@@ -367,9 +371,5 @@ public final class DungeonGuideService {
             }
         } catch (Throwable ignored) {
         }
-    }
-
-    private void tag(Entity entity) {
-        entity.getPersistentDataContainer().set(key(plugin), PersistentDataType.STRING, NPC_ID);
     }
 }

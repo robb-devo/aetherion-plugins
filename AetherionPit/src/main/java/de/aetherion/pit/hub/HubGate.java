@@ -284,9 +284,10 @@ public final class HubGate {
         }
     }
 
+    /** set every ten ticks, each move glides fourteen: a late packet no longer makes the runes stand still (see HubEvents) */
     private static void animate(TextDisplay d, Transformation to) {
         d.setInterpolationDelay(0);
-        d.setInterpolationDuration(10);
+        d.setInterpolationDuration(14);
         d.setTransformation(to);
     }
 
@@ -298,6 +299,15 @@ public final class HubGate {
         Vfx.burst(centre, HubFx.AETHER_PINK, radius * 2.2, 14);
         Vfx.orb(centre, null, HubFx.AETHER, radius * 1.6, 12);
         Vfx.motes(centre, HubFx.PALE, 6, radius * 0.4, new Vector(normal.x * 2.0, 0.6, normal.z * 2.0), 22);
+    }
+
+    /** The dragon streams into the gate (HubEvents, the greeting): a soft pulse of its light, lighter than {@link #flash}. */
+    public void breathe() {
+        if (centre == null) {
+            return;
+        }
+        Vfx.wave(centre.clone().add(0, -radius + 0.9, 0), HubFx.AETHER_PINK, 2.6, 16);
+        Vfx.motes(centre, HubFx.GOLD, 3, radius * 0.5, new Vector(-normal.x * 1.6, 0.2, -normal.z * 1.6), 18);
     }
 
     private static Component gradient(String text, TextColor from, TextColor to) {

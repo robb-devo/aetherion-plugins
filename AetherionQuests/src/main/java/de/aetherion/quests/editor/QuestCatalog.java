@@ -162,7 +162,7 @@ public final class QuestCatalog {
                     lore.add("§8  …and more");
                     break;
                 }
-                lore.add("§8• §f" + pretty(reward.getName()) + (reward.getAmount() > 1 ? " §8×" + reward.getAmount() : ""));
+                lore.add("§8• §f" + reward.label() + (reward.getAmount() > 1 ? " §8×" + reward.getAmount() : ""));
             }
         }
         if (quest.hasSkillRequirement() || quest.getRequiredAccountLevel() > 0) {

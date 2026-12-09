@@ -1,10 +1,10 @@
 import { prerenderToNodeStream } from 'react-dom/static'
 import App from './App.jsx'
 import { COPY } from './copy.js'
-import { WIKI_SECTIONS } from './content.js'
+import { PLAYGROUND_ENABLED, WIKI_SECTIONS } from './content.js'
 
 /** Every page that exists without an account. The rest of the site is an app and renders in the browser. */
-export const PAGES = ['/', '/wiki', ...WIKI_SECTIONS.map((s) => s.to), '/playground', '/support']
+export const PAGES = ['/', '/wiki', ...WIKI_SECTIONS.map((s) => s.to), ...(PLAYGROUND_ENABLED ? ['/playground'] : []), '/support']
 
 export function metaFor(path, lang) {
   const copy = COPY[lang]

@@ -25,11 +25,11 @@ public final class AccountLevelRequirement implements UnlockRequirement {
     @Override
     public String getDisplayText() {
         if (level == ProgressionService.ISLAND_LEVEL) {
-            return "Reach Aetherion Level " + level + " (Islands)";
+            return "Reach Level " + level + " (Islands)";
         }
         if (level == ProgressionService.GUILD_LEVEL) {
-            return "Reach Aetherion Level " + level + " (Guilds)";
+            return "Reach Level " + level + " (Guilds)";
         }
-        return "Reach Aetherion Level " + level;
+        return "Reach Level " + level;
     }
 }

@@ -10,6 +10,7 @@ import net.kyori.adventure.text.format.TextColor;
  * {@code 2 * code} px; code 40..63 is the radar block, top right: {@code (code - 40) / 8} is how far it
  * steps down for the vanilla effect icons, {@code (code - 40) % 8} is 0 for the disc, 1 for a marker
  * ({@code b} = its y + 64) and 2..7 for a label row 66 + 4 * (part - 2) px under the radar's top.
+ * A minimap tile is coloured {@code (80 + state, turn, y + 64)}, see {@link #map}.
  * Everywhere else {@code b} is an index into {@link #PALETTE}, the colour the glyph is drawn in.
  * The generator bakes the palette into the shader: re-run it after changing the list.
  */
@@ -87,6 +88,27 @@ public final class PanelPalette {
     private static final int MARK = 76;
     private static final int CARD = 77;
     private static final int FOCUS = 78;
+    private static final int SCREEN = 79;
+    private static final int MAP = 80;
+    /** Steps of a full turn the minimap knows (the shader takes 256ths; every second one is used). */
+    static final int MAP_TURNS = 128;
+    /** Modes of the screen art (the shader's comment has the list). */
+    static final int AT_TOP_LEFT = 0;
+    static final int AT_TOP_RIGHT = 1;
+    static final int AT_BOTTOM_LEFT = 2;
+    static final int AT_BOTTOM_RIGHT = 3;
+    static final int EDGE_TOP = 4;
+    static final int EDGE_BOTTOM = 5;
+    static final int EDGE_LEFT = 6;
+    static final int EDGE_RIGHT = 7;
+    static final int MID_TOP = 8;
+    static final int MID_BOTTOM = 9;
+    static final int BANNER = 10;
+    static final int BANNER_BIG = 11;
+    static final int BANNER_WIDE = 12;
+    static final int SHADE_TOP = 13;
+    static final int SHADE_BOTTOM = 14;
+    static final int BANNER_CLOUD = 15;
     /** Codes of the radar block: 40 + 8 * state + part. */
     static final int RADAR_BASE = 40;
     static final int PART_DISC = 0;
@@ -108,12 +130,36 @@ public final class PanelPalette {
     }
 
     /**
+     * A minimap tile: {@code y} px under the radar block's top at the pen's x, then turned {@code turn} /
+     * {@link #MAP_TURNS} of a full turn (clockwise on screen) about the compass's middle. {@code state} as for
+     * the radar block.
+     */
+    static TextColor map(int state, int turn, int y) {
+        return TextColor.color(MAP + Math.max(0, Math.min(2, state)), Math.floorMod(turn, MAP_TURNS) * (256 / MAP_TURNS),
+                Math.max(0, Math.min(255, y + 64)));
+    }
+
+    /** Card state 3: the left column under the status tile (the notes), {@code y} px under the tile's top. */
+    static final int LEFT = 3;
+
+    /**
      * Card glyph under the radar: {@code y} px below the radar block's top (a carrier glyph's top; vanilla text
-     * sits 7 px higher, see {@link HudPen#TEXT_RISE}), steps down with the radar for the effect icons.
+     * sits 7 px higher, see {@link HudPen#TEXT_RISE}), steps down with the radar for the effect icons; state
+     * {@link #LEFT} puts it in the left column instead.
      */
     static TextColor card(int state, int y, int tint) {
-        int s = Math.max(0, Math.min(2, state));
+        int s = Math.max(0, Math.min(LEFT, state));
         return TextColor.color(CARD, 64 * s + Math.max(0, Math.min(63, tint)), Math.max(0, Math.min(255, y)));
+    }
+
+    /**
+     * Screen art glyph (the film frame, the place banner): {@code mode} says where on the screen it goes, {@code p}
+     * (0..15) is the mode's own number (4 px steps inwards, or a stretch in sixteenths), {@code fade} 0..3 draws it
+     * at 100 / 75 / 50 / 25 %.
+     */
+    static TextColor screen(int mode, int p, int fade, int tint) {
+        return TextColor.color(SCREEN, 16 * Math.max(0, Math.min(15, mode)) + Math.max(0, Math.min(15, p)),
+                64 * Math.max(0, Math.min(3, fade)) + Math.max(0, Math.min(63, tint)));
     }
 
     /** Focus glyph: {@code y} px below the middle of the screen (-128..127), centred on it like the crosshair. */

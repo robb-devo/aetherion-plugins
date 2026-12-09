@@ -4955,6 +4955,38 @@ public class CustomItem {
         return item;
     }
 
+    /**
+     * Temper's own pick, lent for the six iron of the first horse (Quests {@code LoanPick} hands it out and takes it
+     * back). Breaks iron ore (Mining Power 24). It has no item profile on purpose: no recipe takes it and no
+     * booster goes into it.
+     */
+    public ItemStack createTemperPickaxe() {
+        ItemStack item = new ItemStack(Material.IRON_PICKAXE);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            setItemId(meta, "temper_pickaxe");
+            ItemStats stats = new ItemStats();
+            stats.setMiningPower(26);
+            stats.setFortune(24);
+            stats.setSpread(2);
+            applyItemData(meta, Rarity.UNCOMMON, stats);
+            meta.setDisplayName("§aTemper's Pickaxe");
+            meta.setLore(List.of(
+                    "§7⛏ Mining Power: §f+26",
+                    "§7💎 Fortune: §f+24",
+                    "§7✦ Spread: §f+2.00",
+                    "",
+                    "§7On loan from Temper. It breaks iron ore.",
+                    "§8Goes back to him with the six iron."
+            ));
+            meta.setCustomModelData(2221);
+            meta.setUnbreakable(true);
+            hideVanillaAttributes(meta);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     /*
      * =========================================================
      * GOD ITEM HELPER

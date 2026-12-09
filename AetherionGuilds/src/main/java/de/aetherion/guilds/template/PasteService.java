@@ -312,8 +312,11 @@ public final class PasteService {
 
     private static final BlockData WATER = Material.WATER.createBlockData();
 
-    /** Ground cover a starter island leaves out: grass, ferns, flowers, saplings, bushes, mushrooms, vines. */
-    static boolean isPlant(Material type) {
+    /**
+     * Ground cover a starter island leaves out: grass, ferns, flowers, saplings, bushes, mushrooms, vines (the Isle
+     * Dock's island models leave out the same).
+     */
+    public static boolean isPlant(Material type) {
         if (Tag.SMALL_FLOWERS.isTagged(type) || Tag.SAPLINGS.isTagged(type)) {
             return true;
         }
@@ -327,8 +330,8 @@ public final class PasteService {
         };
     }
 
-    /** Underwater plants: the cell stays water, the plant goes. */
-    static boolean isWaterPlant(Material type) {
+    /** Underwater plants: the cell stays water, the plant goes (in the paste and in the Isle Dock's models). */
+    public static boolean isWaterPlant(Material type) {
         return switch (type) {
             case SEAGRASS, TALL_SEAGRASS, KELP, KELP_PLANT -> true;
             default -> false;

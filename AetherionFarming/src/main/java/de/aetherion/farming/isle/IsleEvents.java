@@ -1,5 +1,7 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
 import de.aetherion.farming.FarmingSkills;
@@ -50,7 +52,7 @@ public final class IsleEvents {
 
     public enum Kind {
         BEE_BLOOM("Bee Bloom", BossBar.Color.YELLOW),
-        HARVEST_MOON("Harvest Moon", BossBar.Color.BLUE);
+        HARVEST_MOON("Harvest Moon", BossBar.Color.WHITE);
 
         final String display;
         final BossBar.Color color;
@@ -326,10 +328,10 @@ public final class IsleEvents {
         bar = BossBar.bossBar(IsleText.legacy(BarChrome.legacy(BarChrome.Family.EVENT, BarChrome.Icon.WHEAT,
                 barTitle())), 1.0f, kind.color, BossBar.Overlay.PROGRESS);
         String sub = kind == Kind.BEE_BLOOM
-                ? "§6" + plot.name() + " §7· +1 crop (50%) and +" + BLOOM_XP + " XP per harvest"
+                ? "§6" + plot.name() + " §7· +1 crop (50%) and +" + BLOOM_XP + " EXP per harvest"
                 : "§7Prize Crops ×" + (int) MOON_PRIZE_MULT + " for two minutes";
         for (Player visitor : IsleWorld.visitors(isle.plugin())) {
-            visitor.showTitle(Title.title(
+            HudStage.title(visitor, Title.title(
                     IsleText.legacy((kind == Kind.BEE_BLOOM ? "§e" : "§b") + kind.display),
                     IsleText.legacy(sub),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2400), Duration.ofMillis(500))
@@ -346,7 +348,7 @@ public final class IsleEvents {
     private String barTitle() {
         long left = Math.max(0L, (totalTicks() - activeTicks) / 20L);
         return kind == Kind.BEE_BLOOM
-                ? "§eBee Bloom §8· §6" + (plot == null ? "?" : plot.name()) + " §8· §f+1 crop · +" + BLOOM_XP + " XP §8· §7" + IsleText.clock(left)
+                ? "§eBee Bloom §8· §6" + (plot == null ? "?" : plot.name()) + " §8· §f+1 crop · +" + BLOOM_XP + " EXP §8· §7" + IsleText.clock(left)
                 : "§bHarvest Moon §8· §fPrize Crops ×" + (int) MOON_PRIZE_MULT + " §8· §7" + IsleText.clock(left);
     }
 

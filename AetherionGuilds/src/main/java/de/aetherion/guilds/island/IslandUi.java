@@ -1,7 +1,9 @@
 package de.aetherion.guilds.island;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 
 import java.util.List;
 
@@ -70,6 +72,47 @@ public final class IslandUi {
         }
     }
 
+    /**
+     * A paged talk is still being read: a line typing, lines waiting for a click, replies about to come, or the last
+     * line just typed out. Reply chips on show don't count (that's a choice, not reading).
+     */
+    public static boolean pagingBusy(Player player) {
+        if (missing || player == null) {
+            return false;
+        }
+        try {
+            de.aetherion.quests.talk.TalkUx talk = de.aetherion.quests.talk.TalkUx.get();
+            return talk != null && talk.pagingBusy(player);
+        } catch (LinkageError ex) {
+            missing = true;
+            return false;
+        }
+    }
+
+    /**
+     * Runs {@code action} once the player has nothing left to read and no big card is up (checked every few ticks, at
+     * the earliest after {@code minDelay}, at the latest after three minutes). Without Quests: after {@code minDelay}.
+     * Nothing runs once the player has left.
+     */
+    public static void whenFree(Plugin plugin, Player player, long minDelay, Runnable action) {
+        if (plugin == null || player == null || action == null) {
+            return;
+        }
+        if (!missing) {
+            try {
+                de.aetherion.quests.dialog.DialogPace.whenFree(plugin, player, minDelay, action);
+                return;
+            } catch (LinkageError ex) {
+                missing = true;
+            }
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline()) {
+                action.run();
+            }
+        }, Math.max(1L, minDelay));
+    }
+
     /** Sends the big card on the player's screen away (what a sneak does). True = there was one. */
     public static boolean dismissCard(Player player) {
         if (missing || player == null) {
@@ -111,7 +154,7 @@ public final class IslandUi {
 
     /**
      * Big card above the middle of the screen. {@code icons} pairs with {@code lines} by index (null = no icon);
-     * {@code accent} is a legacy colour code for the frame; {@code summary} is the one chat line it leaves.
+     * {@code accent} is a legacy colour code for the frame; {@code summary} is only the line for a client without cards (no chat line is left behind).
      */
     public static boolean big(Player player, String header, String title, List<String> lines, List<ItemStack> icons,
                               String next, String accent, String summary) {
@@ -125,7 +168,8 @@ public final class IslandUi {
             return false;
         }
         try {
-            return de.aetherion.quests.api.Cards.big(player, header, title, lines, icons, next, accent, summary, emblem);
+            // no chat line is left behind (Robb 2026-12-05: nothing in chat that is not a player's own); the card is the message
+            return de.aetherion.quests.api.Cards.big(player, header, title, lines, icons, next, accent, null, emblem);
         } catch (LinkageError ex) {
             missing = true;
             return false;

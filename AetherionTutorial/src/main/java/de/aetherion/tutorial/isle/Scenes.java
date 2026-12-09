@@ -308,22 +308,16 @@ final class Scenes {
                 player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.5f, 0.75f);
             });
         }
-        f.cue(8, () -> player.sendMessage(Txt.t(player, "§3Captain Wim§8: §fCast off! Next stop: Anker Harbour.",
-                "§3Kapitän Wim§8: §fLeinen los! Nächster Halt: Anker Harbour.")));
+        // one line, held: the three quick ones from Wim and Oda before it read as spam (Robb 2026-12-04: "kurz
+        // nachrichten von npcs ... wie spam und war voll schnell. das brauch es nicht")
         f.cue(12, () -> player.playSound(player.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.AMBIENT, 0.8f, 0.7f));
-        f.cue(30, () -> caption(player, Txt.t(player, "Nobody sails unprepared.", "Niemand segelt unvorbereitet."), 50));
-        f.cue(84, () -> caption(player, Txt.t(player, "§eYou are prepared, {player}.", "§eDu bist vorbereitet, {player}."), 50));
-        f.cue(56, () -> player.sendMessage(Txt.t(player, "§eOda§8: §fGo well, {player}. The bell will ring for you again.",
-                "§eOda§8: §fGeh gut, {player}. Die Glocke läutet wieder für dich.")));
-        // the mist closes in
-        for (int i = 0; i < 5; i++) {
-            int alpha = 70 + i * 22;
-            f.cue(98 + i * 8, () -> {
-                if (f.cam != null) {
-                    f.cam.addWhite(1, alpha);
-                }
-            });
-        }
+        f.cue(40, () -> caption(player, Txt.t(player, "§eYou are prepared, {player}.", "§eDu bist vorbereitet, {player}."), 80));
+        // the mist closes in, one soft fade (it was five whole sheets, each a visible step)
+        f.cue(98, () -> {
+            if (f.cam != null) {
+                f.cam.fadeWhite(38);
+            }
+        });
         f.done = () -> {
             isle.director().graduate(player, session);
             sailing.put(player.getUniqueId(), (long) org.bukkit.Bukkit.getCurrentTick());
@@ -372,14 +366,14 @@ final class Scenes {
         org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> isle.world().removePluginChunkTicket(cx, cz, plugin), 400L);
         // the pet would fly along with the player's body and stand in the picture: it waits outside the film
         pet(f.player, true);
-        f.cam = CineCam.start(plugin, f.player, pose(first.pos(), first.look()), 3);
+        f.cam = CineCam.start(plugin, f.player, pose(first.pos(), first.look()), CineCam.GLIDE);
         if (f.white) {
             f.cam.addWhite(4, 235);
         }
         if (f.preload) {
             f.chunks = corridor(f);
             // one quiet line inside the mist: the wait is part of the film, not a loading screen
-            caption(f.player, Txt.t(f.player, "§7Morningbell", "§7Morningbell"), 60);
+            de.aetherion.core.api.HudStage.place(f.player, "Morningbell", null);
         }
     }
 
@@ -549,8 +543,8 @@ final class Scenes {
             }
             return;
         }
-        // one tick ahead: the lens glides to each frame over the next ticks, so it should aim where the film will be
-        f.cam.frame(poseAt(f, Math.min(f.ticks, elapsed + 1.0)));
+        // ahead by the glide: the lens trails its frames by that much, so it should aim where the film will be
+        f.cam.frame(poseAt(f, Math.min(f.ticks, elapsed + CineCam.LEAD)));
     }
 
     /**
@@ -715,10 +709,9 @@ final class Scenes {
         return spot != null ? spot : new Location(isle.world(), x, y, z);
     }
 
-    /** A quiet line low on the screen (the subtitle row, no title above it). */
+    /** A film's line: the caption low on the screen, in the place banner's hand (Core {@code HudStage}). */
     private static void caption(Player player, String text, int stayTicks) {
-        player.showTitle(Title.title(Component.empty(), Txt.legacy("§f" + text),
-                Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(stayTicks * 50L), Duration.ofMillis(600))));
+        de.aetherion.core.api.HudStage.caption(player, text, stayTicks);
     }
 
     // ------------------------------------------------------------------ leaving early

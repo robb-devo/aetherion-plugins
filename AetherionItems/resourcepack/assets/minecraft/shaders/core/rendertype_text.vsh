@@ -9,11 +9,30 @@
 //                (top at 3 / 27 / 52 GUI px), part = (code - 40) % 8: 0 disc, 1 marker (y = b - 64),
 //                2..7 a label row at y = 66 + 4 * (part - 2).
 // or (77, 64 * state + palette, y): the cards under the radar, y px below the radar block's top (same state);
-// or (78, palette, y + 128): the focus element, y px from the middle of the screen, centred like the crosshair.
-// Cards and the focus element also carry vanilla-font text (its glyph tops sit at GUI y 3).
+//   state 3: the left column under the status tile (the notes), y px under the tile's top;
+// or (78, palette, y + 128): the focus element, y px from the middle of the screen, centred like the crosshair;
+// or (80 + state, turn, y + 64): a tile of the minimap inside the compass (state as for the radar block): it lies
+//   y px under the radar block's top at the pen's x, then is turned by turn / 256 of a full turn about the
+//   compass's middle, so the map turns with the player's view; the compass ring is drawn over the tiles;
+// or (79, 16 * mode + p, 64 * fade + palette): the screen art. fade 0..3 draws it at 100 / 75 / 50 / 25 %.
+//   mode 0..3   a corner of the screen (tl, tr, bl, br), SCREEN_INSET px in; p moves it 4 * p px inwards (down
+//               from the top, up from the bottom): the film frame's corners
+//   mode 4, 5   the top / bottom edge: a 64 px strip drawn round x = 0, stretched between the corners
+//   mode 6, 7   the left / right edge: a 64 px tall strip, stretched between the corners
+//   mode 8, 9   the middle of the top / bottom edge (y as for the corners): the frame's pendants. Mode 9 with
+//               p >= 4 is the caption and the bottom line: SCREEN_INSET + 6 * p GUI px (not art px) over the
+//               bottom, so they keep clear of vanilla's held-item name (59..50 GUI px up) at every GUI scale
+//   mode 10     the place banner, BANNER_TOP GUI px under the top of the screen, 4 * p px down
+//   mode 11     the same at twice the size (the place's name)
+//   mode 12     a strip of the banner drawn round x = 0, stretched to (p + 1) / 16 of the banner's width
+//   mode 15     the banner's shade: a 256 px strip drawn round x = 0, stretched like mode 12
+//   mode 13, 14 the letterbox shade at the top / bottom (a 256 px strip drawn round x = 0), over the whole width,
+//               slid in by p / 15
+// Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3, those of
+// accented letters such as the German umlauts at y 0).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
-// scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y 1.5..100
-// are looked at: the title's glyphs reach from y 3 (vanilla text) to y 91 (the tallest frame plate). Everything
+// scale does not blow it up. Their drop shadows (19 or 20, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
+// are looked at: the title's glyphs reach from y 0 (an accented letter) to y 93 (the tallest frame plate). Everything
 // else is vanilla.
 
 in vec3 Position;
@@ -102,18 +121,24 @@ const vec3 PALETTE[PAL_N] = vec3[](
 
 const float MARGIN = 3.0;
 const float RADAR = 64.0;
+const float SCREEN_INSET = 5.0;
+const float CORNER = 32.0;
+const float SHADE_H = 32.0;
+const float SHADE_W = 256.0;
+const float BANNER_W = 230.0;
+const float BANNER_TOP = 44.0;
 
 // Moves and recolours one vertex of a HUD carrier glyph (pos and col start as Position and Color).
 // Returns true for the drop shadow of a carrier glyph: that vertex is not drawn.
 bool aetherion_hud(inout vec3 pos, inout vec4 col) {
-    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || pos.y <= 1.5 || pos.y >= 100.0) {
+    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || pos.y <= -1.5 || pos.y >= 100.0) {
         return false;
     }
     ivec3 c = ivec3(round(col.rgb * 255.0));
-    if (c.r == 19 && c.g < 64) {
+    if ((c.r == 19 || c.r == 20) && c.g < 64) {
         return true;
     }
-    if ((c.r != 76 || (c.g & 3) != 0) && c.r != 77 && c.r != 78) {
+    if ((c.r != 76 || (c.g & 3) != 0) && (c.r < 77 || c.r > 82)) {
         return false;
     }
     int code = c.g >> 2;
@@ -128,13 +153,34 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
     float startX = floor(ceil(guiW - 0.01) * 0.5);
     vec2 local = vec2(pos.x - startX, pos.y - 10.0);
     if (c.r == 77) {
-        // a card under the radar: same right margin, same steps under the effect icons
+        // a card under the radar: same right margin, same steps under the effect icons;
+        // state 3: the left column under the status tile (the notes), y px under the tile's top
         int cardState = c.g / 64;
         col.rgb = PALETTE[min(c.g - cardState * 64, PAL_N - 1)];
+        if (cardState == 3) {
+            pos.x = (MARGIN + local.x) * k;
+            pos.y = (MARGIN + local.y + float(c.b)) * k;
+            return false;
+        }
         float cardTop = cardState == 0 ? 3.0 : (cardState == 1 ? 27.0 : 52.0);
         float cardLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
         pos.x = (cardLeft + local.x) * k;
         pos.y = cardTop + (local.y + float(c.b)) * k;
+        return false;
+    }
+    if (c.r >= 80) {
+        // a minimap tile: placed in the radar block, then turned about the compass's middle
+        int mapState = c.r - 80;
+        float mapTop = mapState == 0 ? 3.0 : (mapState == 1 ? 27.0 : 52.0);
+        float mapLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
+        vec2 v = vec2(local.x, local.y + float(c.b) - 64.0) - vec2(RADAR * 0.5);
+        float turn = float(c.g) * 0.02454369;
+        float cs = cos(turn);
+        float sn = sin(turn);
+        v = vec2(v.x * cs - v.y * sn, v.x * sn + v.y * cs) + vec2(RADAR * 0.5);
+        col.rgb = vec3(1.0);
+        pos.x = (mapLeft + v.x) * k;
+        pos.y = mapTop + v.y * k;
         return false;
     }
     if (c.r == 78) {
@@ -145,6 +191,48 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
         float midY = floor(guiH * gui / eff * 0.5 + 0.001);
         pos.x = (midX + local.x) * k;
         pos.y = (midY + local.y + float(c.b) - 128.0) * k;
+        return false;
+    }
+    if (c.r == 79) {
+        // the screen art: the film frame and the place banner
+        int mode = c.g / 16;
+        float p = float(c.g - mode * 16);
+        int fade = c.b / 64;
+        col.rgb = PALETTE[min(c.b - fade * 64, PAL_N - 1)];
+        col.a *= 1.0 - 0.25 * float(fade);
+        float guiH = -2.0 / ProjMat[1][1];
+        float artW = floor(guiW * gui / eff + 0.001);
+        float artH = floor(guiH * gui / eff + 0.001);
+        float midX = floor(artW * 0.5);
+        float gap = SCREEN_INSET + CORNER;
+        vec2 art;
+        if (mode < 4) {
+            art.x = (mode == 0 || mode == 2) ? SCREEN_INSET + local.x : artW - SCREEN_INSET + local.x;
+            art.y = mode < 2 ? SCREEN_INSET + 4.0 * p + local.y : artH - SCREEN_INSET - 4.0 * p + local.y;
+        } else if (mode < 6) {
+            art.x = artW * 0.5 + local.x * (artW - 2.0 * gap) / 64.0;
+            art.y = mode == 4 ? SCREEN_INSET + 4.0 * p + local.y : artH - SCREEN_INSET - 4.0 * p + local.y;
+        } else if (mode < 8) {
+            art.x = mode == 6 ? SCREEN_INSET + local.x : artW - SCREEN_INSET + local.x;
+            art.y = artH * 0.5 + (local.y - 32.0) * (artH - 2.0 * gap) / 64.0;
+        } else if (mode < 10) {
+            art.x = midX + local.x;
+            art.y = mode == 8 ? SCREEN_INSET + 4.0 * p + local.y : artH - SCREEN_INSET - 4.0 * p + local.y;
+            if (mode == 9 && p > 3.5) {
+                art.y = artH - (SCREEN_INSET + 6.0 * p) / k + local.y;
+            }
+        } else if (mode < 13 || mode == 15) {
+            bool strip = mode == 12 || mode == 15;
+            float size = mode == 11 ? 2.0 : 1.0;
+            float wide = strip ? (p + 1.0) / 16.0 * BANNER_W / (mode == 15 ? SHADE_W : 64.0) : size;
+            art.x = midX + local.x * wide;
+            art.y = BANNER_TOP / k + (strip ? 0.0 : 4.0 * p) + local.y * size;
+        } else {
+            float slid = (15.0 - p) / 15.0 * SHADE_H;
+            art.x = artW * 0.5 + local.x * (artW + 2.0) / SHADE_W;
+            art.y = mode == 13 ? local.y - slid : artH - SHADE_H + local.y + slid;
+        }
+        pos.xy = art * k;
         return false;
     }
     col.rgb = PALETTE[min(c.b, PAL_N - 1)];

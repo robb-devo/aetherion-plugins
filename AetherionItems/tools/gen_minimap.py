@@ -1,0 +1,371 @@
+"""The minimap inside the compass (Robb 2026-12-09: "in den kompass ne wirkliche minimap einbauen? ohne mod?").
+
+A live map like a client mod's cannot be drawn from the server. What can: a painted map of a place that our own
+generators build (the Mining Isle), cut into 8 x 8 px tiles. Each tile is one glyph of the font ``aetherion:map``;
+the HUD (Java ``de.aetherion.items.hud.MiniMap``) writes the tiles round the player into the carrier title and the
+text shader (gen_carrier.py, colour 80..82) turns them about the compass's middle, so the map turns with the
+player's view like the compass did. The compass ring is drawn over the tiles and hides their ragged edge.
+
+    python gen_minimap.py --isle <dir>      <dir> = the output of AetherionMining/tools/isle/pillar.py (dump/, isle.json)
+                          [--preview <dir>] also writes every sheet at 4x there, for looking at
+
+Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
+heights (the rim town from above, then one floor plan per station of the mine), so the map follows the player down.
+
+Writes
+  resourcepack/assets/aetherion/textures/font/map/<id>.png     the sheets
+  resourcepack/assets/aetherion/font/map.json                  one bitmap provider per sheet
+  src/main/resources/minimaps.json                             the registry MiniMap reads (bounds, bands, glyphs,
+                                                               which tiles exist, the blocks that prove the place)
+Sheets from other sources stay: a run only replaces the sheets it makes (``--isle`` = every ``mine_*``).
+"""
+import argparse
+import json
+import os
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PACK = os.path.join(HERE, '..', 'resourcepack')
+TEX = os.path.join(PACK, 'assets', 'aetherion', 'textures', 'font', 'map')
+FONT = os.path.join(PACK, 'assets', 'aetherion', 'font', 'map.json')
+REGISTRY = os.path.join(HERE, '..', 'src', 'main', 'resources', 'minimaps.json')
+
+SCALE = 2            # blocks per pixel
+TILE = 8             # px
+BLOCKS = SCALE * TILE
+CP_BASE = 0x100000   # + 1024 * sheet slot + tile index (row * cols + col); cols, rows <= 32
+SLOT_SIZE = 1024
+NEG_SPACE, POS_SPACE = 0xF801, 0xF821      # as in gen_carrier.py
+
+# The map's own few colours: quiet on the dark compass, so the markers stay the brightest thing in it.
+LAND = (74, 104, 66)
+TREE = (48, 78, 50)
+PATH = (150, 139, 118)
+PAVE = (176, 170, 160)
+ROCK = (92, 90, 104)
+ROOF_SLATE = (70, 78, 98)
+ROOF_WOOD = (122, 84, 56)
+ROOF_COPPER = (84, 150, 132)
+WOOD = (142, 108, 72)
+WATER = (62, 128, 186)
+LAVA = (224, 120, 44)
+ORE = (120, 112, 124)
+FLOOR = (128, 124, 138)
+WALL_INK = (16, 14, 22)
+
+AIRY = {'air', 'cave_air', 'void_air', 'light', 'barrier'}
+# what a player walks through or over without it being ground
+THIN = {'short_grass', 'fern', 'dandelion', 'azure_bluet', 'cornflower', 'oxeye_daisy', 'lantern', 'soul_lantern',
+        'chain', 'iron_bars', 'glass_pane', 'lightning_rod', 'flower_pot', 'campfire', 'bell',
+        'spruce_pressure_plate', 'dark_oak_wall_sign', 'spruce_door', 'dark_oak_fence_gate', 'spruce_trapdoor',
+        'dark_oak_trapdoor', 'decorated_pot', 'large_amethyst_bud', 'medium_amethyst_bud'}
+
+
+def kind_top(name):
+    """Colour of a column seen from above, by its highest block."""
+    n = name
+    if n in ('water',):
+        return WATER
+    if n == 'lava' or n == 'magma_block':
+        return LAVA
+    if 'leaves' in n:
+        return TREE
+    if n in ('grass_block', 'short_grass', 'fern', 'dandelion', 'azure_bluet', 'cornflower', 'oxeye_daisy',
+             'mossy_cobblestone', 'mossy_stone_bricks') or n.startswith('potted'):
+        return LAND
+    if n in ('gravel', 'coarse_dirt', 'dirt', 'rooted_dirt', 'dirt_path', 'mud_bricks'):
+        return PATH
+    if 'copper' in n and 'ore' not in n and 'raw' not in n:
+        return ROOF_COPPER
+    if n.startswith('deepslate_tile') or n.startswith('deepslate_brick') or n.startswith('cobbled_deepslate_') \
+            or n.startswith('polished_deepslate'):
+        return ROOF_SLATE
+    if n.endswith('_stairs') and ('oak' in n or 'spruce' in n):
+        return ROOF_WOOD
+    if 'oak' in n or 'spruce' in n or n in ('bookshelf', 'chiseled_bookshelf'):
+        return WOOD
+    if n in ('stone_bricks', 'cracked_stone_bricks', 'stone_brick_slab', 'stone_brick_stairs', 'stone_brick_wall',
+             'polished_andesite', 'chiseled_stone_bricks', 'cobblestone_slab', 'cobblestone_wall', 'bricks',
+             'brick_stairs', 'tuff_bricks', 'polished_tuff', 'polished_blackstone'):
+        return PAVE
+    if n.endswith('_ore') or n.startswith('raw_') or n in ('coal_block', 'redstone_block', 'lapis_block',
+                                                           'amethyst_block'):
+        return ORE
+    return ROCK
+
+
+def kind_floor(name):
+    """Colour of a floor a player stands on underground, by the block under their feet."""
+    n = name
+    if n == 'water':
+        return WATER
+    if n in ('lava', 'magma_block'):
+        return LAVA
+    if 'oak' in n or 'spruce' in n:
+        return WOOD
+    if n.startswith('deepslate_tile') or n.startswith('deepslate_brick') or n.startswith('polished') \
+            or 'stone_brick' in n or n in ('tuff_bricks', 'bricks', 'chiseled_stone_bricks'):
+        return PAVE
+    if n in ('gravel', 'coarse_dirt', 'dirt', 'rooted_dirt'):
+        return PATH
+    return FLOOR
+
+
+class Dump:
+    def __init__(self, folder):
+        meta = json.load(open(os.path.join(folder, 'meta.json'), encoding='utf-8'))
+        self.meta = meta
+        self.x0, self.y0, self.z0 = meta['x0'], meta['y0'], meta['z0']
+        self.sx, self.sy, self.sz = meta['sx'], meta['sy'], meta['sz']
+        self.blocks = np.fromfile(os.path.join(folder, 'blocks.u16'), dtype=np.uint16).reshape(self.sy, self.sz, self.sx)
+        self.names = [p.split('[')[0].replace('minecraft:', '') for p in meta['palette']]
+        self.states = meta['palette']
+        names = np.array(self.names)
+        self.airy = np.isin(names, list(AIRY))
+        self.thin = np.isin(names, list(THIN)) | self.airy
+        self.water = names == 'water'
+
+    def block(self, x, y, z):
+        return self.states[self.blocks[y - self.y0, z - self.z0, x - self.x0]]
+
+
+def shade(rgb, f):
+    return tuple(int(max(0, min(255, round(c * f)))) for c in rgb)
+
+
+def sheet_top(dump, y_min, rim):
+    """The place from above: the highest block of every column at or above y_min, coloured by kind, darker the
+    deeper it lies under the rim (so the pit reads as a hole), with a little relief from the north-west."""
+    b = dump.blocks
+    solid = ~dump.airy[b]
+    lo = y_min - dump.y0
+    solid[:lo] = False
+    any_col = solid.any(axis=0)
+    top = np.where(any_col, dump.sy - 1 - np.argmax(solid[::-1], axis=0), -1)     # index of the highest block
+    h, w = dump.sz, dump.sx
+    rgb = np.zeros((h, w, 3), dtype=np.float32)
+    alpha = np.zeros((h, w), dtype=np.float32)
+    lut = np.array([kind_top(n) for n in dump.names], dtype=np.float32)
+    zz, xx = np.nonzero(any_col)
+    ids = b[top[zz, xx], zz, xx]
+    rgb[zz, xx] = lut[ids]
+    alpha[zz, xx] = 1.0
+    height = (top + dump.y0).astype(np.float32)
+    depth = np.clip((rim - height) / 46.0, 0.0, 1.0)                    # 0 on the rim .. 1 at the pit's foot
+    lift = np.clip((height - rim) / 14.0, 0.0, 1.0)                     # roofs and tree tops, a touch lighter
+    f = 1.0 - 0.52 * depth + 0.10 * lift
+    nw = np.roll(np.roll(height, 1, axis=0), 1, axis=1)
+    relief = np.clip((height - nw) * 0.05, -0.16, 0.16)
+    relief[0, :] = 0
+    relief[:, 0] = 0
+    f = f + np.where(any_col, relief, 0)
+    rgb *= f[..., None]
+    return rgb, alpha
+
+
+def sheet_floor(dump, y_min, y_max, level, axis):
+    """A floor plan for players between y_min and y_max: per column the floor nearest to ``level`` a player can
+    stand on (two free cells over a block), coloured by that block; rock stays clear (the compass's dark face).
+    Ledges on the pillar's outer face (no roof, far from the shaft) are no place: they are left out."""
+    b = dump.blocks
+    lo, hi = max(1, y_min - dump.y0), min(dump.sy - 2, y_max - dump.y0)
+    free = dump.thin[b]
+    ground = ~free | dump.water[b]
+    h, w = dump.sz, dump.sx
+    best = np.full((h, w), -1, dtype=np.int32)
+    best_d = np.full((h, w), 10 ** 6, dtype=np.int32)
+    for y in range(lo, hi):
+        stand = ground[y - 1] & free[y] & free[y + 1]
+        d = abs((y + dump.y0) - level)
+        better = stand & (d < best_d)
+        best[better] = y
+        best_d[better] = d
+    ok = best >= 0
+    solid = ~dump.airy[b]
+    roofed = np.zeros((h, w), dtype=bool)
+    zz, xx = np.nonzero(ok)
+    for z, x in zip(zz, xx):
+        roofed[z, x] = solid[best[z, x] + 2:, z, x].any()
+    gx = dump.x0 + np.arange(w)[None, :] + 0.5 - axis[0]
+    gz = dump.z0 + np.arange(h)[:, None] + 0.5 - axis[1]
+    near = np.hypot(gx, gz) < 46.0
+    ok &= roofed | near
+    # only what hangs together with the shaft: a walk from the ring through a doorway into a hall
+    seen = ok & near
+    todo = list(zip(*np.nonzero(seen)))
+    while todo:
+        z, x = todo.pop()
+        for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nz, nx = z + dz, x + dx
+            if 0 <= nz < h and 0 <= nx < w and ok[nz, nx] and not seen[nz, nx] \
+                    and abs(int(best[nz, nx]) - int(best[z, x])) <= 3:
+                seen[nz, nx] = True
+                todo.append((nz, nx))
+    ok = seen
+    rgb = np.zeros((h, w, 3), dtype=np.float32)
+    alpha = np.zeros((h, w), dtype=np.float32)
+    lut = np.array([kind_floor(n) for n in dump.names], dtype=np.float32)
+    zz, xx = np.nonzero(ok)
+    ids = b[best[zz, xx] - 1, zz, xx]
+    rgb[zz, xx] = lut[ids]
+    alpha[zz, xx] = 1.0
+    # ways that climb or drop away from the station's level fade a little: the level itself is the clearest
+    off = np.clip(np.abs(best + dump.y0 - level) / 40.0, 0.0, 1.0)
+    rgb *= (1.0 - 0.35 * off)[..., None]
+    return rgb, alpha
+
+
+def downscale(rgb, alpha):
+    """2 x 2 blocks -> one pixel: the mean of the columns that exist; a pixel exists with two or more of them."""
+    h, w = alpha.shape
+    a4 = alpha.reshape(h // SCALE, SCALE, w // SCALE, SCALE)
+    c4 = (rgb * alpha[..., None]).reshape(h // SCALE, SCALE, w // SCALE, SCALE, 3)
+    n = a4.sum(axis=(1, 3))
+    col = c4.sum(axis=(1, 3)) / np.maximum(n, 1)[..., None]
+    return col, n >= 2
+
+
+def ink_edges(col, on):
+    """A dark rim where the drawn part ends: the pillar's outline from above, a hall's walls below."""
+    out = col.copy()
+    pad = np.pad(on, 1)
+    edge = on & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+    out[edge] = out[edge] * 0.45 + np.array(WALL_INK, dtype=np.float32) * 0.55
+    return out
+
+
+def to_image(col, on):
+    h, w = on.shape
+    px = np.zeros((h, w, 4), dtype=np.uint8)
+    px[..., :3] = np.clip(np.round(col), 0, 255).astype(np.uint8)
+    px[..., 3] = np.where(on, 255, 0)
+    return px
+
+
+def pin_tiles(px):
+    """A tile with anything in it gets its last column pinned (alpha 1, dropped by the client), so every tile
+    advances by 9 whatever it shows; returns which tiles exist."""
+    rows, cols = px.shape[0] // TILE, px.shape[1] // TILE
+    mask = np.zeros((rows, cols), dtype=bool)
+    for r in range(rows):
+        for c in range(cols):
+            t = px[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE]
+            if t[..., 3].max() == 0:
+                continue
+            mask[r, c] = True
+            if t[:, -1, 3].max() == 0:
+                t[TILE // 2, -1] = (0, 0, 0, 1)
+    return mask
+
+
+def isle_sheets(isle_dir):
+    dump = Dump(os.path.join(isle_dir, 'dump'))
+    isle = json.load(open(os.path.join(isle_dir, 'isle.json'), encoding='utf-8'))
+    assert dump.sx % BLOCKS == 0 and dump.sz % BLOCKS == 0, 'the dump must be whole tiles'
+    assert dump.x0 % BLOCKS == 0 and dump.z0 % BLOCKS == 0
+    rim = isle['rim']
+    stations = [s + 1 for s in isle['stations']]          # the y players stand on
+    floor = isle['floor'] + 1
+    marks = dump.meta['marks']
+    # blocks that prove this world holds the isle (another server's `world` has other things there): the cell under
+    # three marks that no player can break
+    probes = []
+    for name in ('landing', 's2_lift', 'floor_lift'):
+        if name in marks:
+            m = marks[name]
+            for dy in (1, 2, 3):
+                state = dump.block(m['x'], m['y'] - dy, m['z'])
+                short = state.split('[')[0]
+                if short.replace('minecraft:', '') not in AIRY | THIN:
+                    probes.append({'x': m['x'], 'y': m['y'] - dy, 'z': m['z'], 'block': short})
+                    break
+    levels = [rim + 1] + stations + [floor]
+    cuts = [(levels[i] + levels[i + 1]) // 2 for i in range(len(levels) - 1)]
+    sheets = []
+    # the rim town and the open pit, from above: for everybody above the first station's roof
+    top_min = stations[0] + 6
+    rgb, alpha = sheet_top(dump, top_min - 40, rim)
+    sheets.append(('mine_top', top_min, 400, rgb, alpha, True))
+    names = ['mine_s1', 'mine_s2', 'mine_s3', 'mine_s4', 'mine_floor']
+    lows = cuts[1:] + [dump.y0]
+    highs = [top_min] + cuts[1:]
+    for name, level, lo, hi in zip(names, stations + [floor], lows, highs):
+        rgb, alpha = sheet_floor(dump, lo - 2, hi + 2, level, isle['axis'])
+        sheets.append((name, lo, hi, rgb, alpha, False))
+    out = []
+    for name, lo, hi, rgb, alpha, outline in sheets:
+        col, on = downscale(rgb, alpha)
+        col = ink_edges(col, on)
+        px = to_image(col, on)
+        mask = pin_tiles(px)
+        out.append({'id': name, 'world': 'world', 'x0': dump.x0, 'z0': dump.z0, 'yMin': lo, 'yMax': hi,
+                    'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes,
+                    '_px': px, '_mask': mask})
+    return out
+
+
+def write(sheets, prefix, preview=None):
+    os.makedirs(TEX, exist_ok=True)
+    os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
+    registry = {'scale': SCALE, 'tile': TILE, 'maps': []}
+    if os.path.exists(REGISTRY):
+        registry = json.load(open(REGISTRY, encoding='utf-8'))
+    kept = [m for m in registry.get('maps', []) if not m['id'].startswith(prefix)]
+    used = {m['slot'] for m in kept}
+    maps = list(kept)
+    for s in sheets:
+        slot = 0
+        while slot in used:
+            slot += 1
+        used.add(slot)
+        px, mask = s.pop('_px'), s.pop('_mask')
+        assert s['cols'] <= 32 and s['rows'] <= 32, 'a sheet is at most 32 x 32 tiles'
+        Image.fromarray(px, 'RGBA').save(os.path.join(TEX, s['id'] + '.png'))
+        if preview:
+            os.makedirs(preview, exist_ok=True)
+            big = Image.new('RGBA', (px.shape[1], px.shape[0]), (20, 18, 27, 255))
+            big.alpha_composite(Image.fromarray(px, 'RGBA'))
+            big.resize((px.shape[1] * 4, px.shape[0] * 4), Image.NEAREST).save(os.path.join(preview, s['id'] + '.png'))
+        s['slot'] = slot
+        s['tiles'] = ''.join('1' if v else '0' for v in mask.reshape(-1))
+        maps.append(s)
+    maps.sort(key=lambda m: m['slot'])
+    registry = {'scale': SCALE, 'tile': TILE, 'base': CP_BASE, 'slotSize': SLOT_SIZE, 'maps': maps}
+    with open(REGISTRY, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(registry, f, indent=1)
+        f.write('\n')
+    # the same shift glyphs as the carrier font, so a row of tiles is one run of text in this font
+    advances = {}
+    for i in range(8):
+        advances[chr(NEG_SPACE + i)] = -(1 << i)
+        advances[chr(POS_SPACE + i)] = 1 << i
+    providers = [{'type': 'space', 'advances': advances}]
+    for m in maps:
+        rows = []
+        for r in range(m['rows']):
+            row = ''
+            for c in range(m['cols']):
+                on = m['tiles'][r * m['cols'] + c] == '1'
+                row += chr(CP_BASE + SLOT_SIZE * m['slot'] + r * m['cols'] + c) if on else '\u0000'
+            rows.append(row)
+        providers.append({'type': 'bitmap', 'file': 'aetherion:font/map/%s.png' % m['id'], 'ascent': 0,
+                          'height': TILE, 'chars': rows})
+    with open(FONT, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump({'providers': providers}, f, indent=1)
+        f.write('\n')
+    print('minimap: %d sheets, %d tiles' % (len(maps), sum(m['tiles'].count('1') for m in maps)))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--isle')
+    ap.add_argument('--preview')
+    args = ap.parse_args()
+    if args.isle:
+        write(isle_sheets(args.isle), 'mine_', args.preview)
+
+
+if __name__ == '__main__':
+    main()

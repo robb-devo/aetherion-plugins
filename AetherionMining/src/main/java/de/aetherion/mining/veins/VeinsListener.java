@@ -5,7 +5,6 @@ import de.aetherion.mining.AetherionMining;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -16,8 +15,6 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
@@ -45,30 +42,12 @@ public final class VeinsListener implements Listener {
         this.plugin = plugin;
         this.veins = veins;
         this.npcs = npcs;
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onNpc(PlayerInteractEntityEvent event) {
-        if (!VeinsNpcs.isNpc(event.getRightClicked())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        handleNpc(event.getPlayer(), event.getRightClicked());
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onNpcAt(PlayerInteractAtEntityEvent event) {
-        if (!VeinsNpcs.isNpc(event.getRightClicked())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        handleNpc(event.getPlayer(), event.getRightClicked());
+        // the Foreman is a FancyNpcs body: right-clicks on it come through FancyBody (a punch does nothing)
+        npcs.onClick((player, name, left) -> {
+            if (!left) {
+                handleNpc(player, name);
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
@@ -198,9 +177,9 @@ public final class VeinsListener implements Listener {
         }
     }
 
-    private void handleNpc(Player player, Entity entity) {
+    private void handleNpc(Player player, String name) {
         if (player.isSneaking() && player.hasPermission("aetherion.mines.admin")) {
-            if (npcs.tryRemoveClicked(entity)) {
+            if (npcs.tryRemoveClicked(name)) {
                 player.sendMessage("§7Foreman removed.");
             }
             return;

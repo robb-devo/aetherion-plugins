@@ -1,5 +1,7 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.guilds.model.Guild;
 import de.aetherion.guilds.model.PersonalIsland;
@@ -206,10 +208,10 @@ public final class UnlockService {
         player.sendMessage("");
         player.sendMessage("§7A gull drops a salt-stained note at your feet:");
         player.sendMessage("§f“Past the reef there's a plot with no name on it yet.");
-        player.sendMessage("§f Reach §eAetherion Level 20§f and it's yours.”");
-        player.sendMessage(button("§b[Peek at the starters]", "/island", "§7Grove Camp, Quarry Outpost, Tide Dock"));
+        player.sendMessage("§f Reach §eLevel 20§f and it's yours.”");
+        player.sendMessage(button("§b[Peek at the starters]", "/island", "§7Mossy Grove, Quarry Ridge, Tide Lagoon"));
         player.sendMessage("");
-        actionBar(player, "§6✦ §eYour own island · Aetherion Level 20 §6✦");
+        actionBar(player, "§6✦ §eYour own island · Level 20 §6✦");
     }
 
     public void foreshadowGuild(Player player) {
@@ -218,11 +220,11 @@ public final class UnlockService {
         player.sendMessage("§7Banners snap above the harbour. A clerk looks up from his papers:");
         player.sendMessage("§f“Guild charters open at §eLevel 75§f. Find your people first.”");
         player.sendMessage("");
-        actionBar(player, "§6⚑ §eGuilds · Aetherion Level 75");
+        actionBar(player, "§6⚑ §eGuilds · Level 75");
     }
 
     public void announceIsland(Player player) {
-        player.sendTitle("§6✦ Island Unlocked ✦", "§eA plot beyond the reef is yours.", 10, 70, 20);
+        de.aetherion.core.api.HudStage.place(player, "§6✦ Island Unlocked ✦", "§eA plot beyond the reef is yours.");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         later(10L, () -> player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.9f, 1.2f));
         later(22L, () -> player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.3f));
@@ -240,7 +242,7 @@ public final class UnlockService {
     }
 
     public void announceGuild(Player player) {
-        player.sendTitle("§6⚑ Guilds Unlocked", "§eFound a guild. Raise a harbour.", 10, 70, 20);
+        de.aetherion.core.api.HudStage.place(player, "§6⚑ Guilds Unlocked", "§eFound a guild. Raise a harbour.");
         player.playSound(player.getLocation(), Sound.EVENT_RAID_HORN, 0.5f, 1.2f);
         later(16L, () -> player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.9f));
         burst(player.getLocation());
@@ -276,7 +278,7 @@ public final class UnlockService {
         // the old first-pick notes are gone (the Build Tool's board shows every time): drop their marker
         player.getPersistentDataContainer().remove(new org.bukkit.NamespacedKey(plugin, "seen_cards"));
         player.closeInventory();
-        player.sendTitle("§7The island rises…", "§f" + starter.display(), 5, 80, 10);
+        de.aetherion.core.api.HudStage.place(player, "§7The island rises…", "§f" + starter.display());
         player.playSound(player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1f, 0.7f);
         personal.whenBuilt(island, () -> {
             if (!player.isOnline()) {
@@ -297,7 +299,6 @@ public final class UnlockService {
                 // the camera flies, the player stands: the shot ends in their own eyes on their own ground
                 Location focus = new Location(spawn.getWorld(), personal.originX(island) + 0.5, spawn.getY(),
                         personal.originZ(island) + 0.5);
-                player.sendTitle("", "§7" + starter.display(), 5, 60, 20);
                 camera.fly(player, spawn, focus, () -> arrive(player, title, subtitle, intro), drift);
             } else {
                 drift.run();
@@ -444,7 +445,7 @@ public final class UnlockService {
     private final Set<UUID> drifting = ConcurrentHashMap.newKeySet();
 
     public void guildFounded(Player leader, Guild guild) {
-        leader.sendTitle("§7Raising harbour…", "§6" + guild.name(), 5, 80, 10);
+        de.aetherion.core.api.HudStage.place(leader, "§7Raising harbour…", "§6" + guild.name());
         leader.playSound(leader.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1f, 0.8f);
         guildAnnounced.add(leader.getUniqueId());
         islands.whenBuilt(guild, () -> {
@@ -457,7 +458,7 @@ public final class UnlockService {
     }
 
     public void guildArrival(Player player, Guild guild) {
-        player.sendTitle("§6⚑ " + guild.name(), "§fOur place.", 10, 50, 15);
+        de.aetherion.core.api.HudStage.place(player, "§6⚑ " + guild.name(), "§fOur place.");
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, 0.8f, 1f);
         later(8L, () -> player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.2f));
         de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1, 0), Particle.HAPPY_VILLAGER, 20, Math.max(0.8, 0.8), null);
@@ -505,7 +506,7 @@ public final class UnlockService {
     }
 
     private void fanfare(Player player, String title, String subtitle) {
-        player.sendTitle(title, subtitle, 5, 60, 20);
+        de.aetherion.core.api.HudStage.place(player, title, subtitle);
         Location at = player.getLocation();
         player.playSound(at, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.1f);
         later(6L, () -> player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f));
@@ -531,8 +532,7 @@ public final class UnlockService {
                 .append(buttonComponent("§a[Build]", "/island build", "§7Opens Build")));
         org.bukkit.inventory.ItemStack quarry = starterQuarry == null ? null : starterQuarry.get();
         if (quarry != null) {
-            player.getInventory().addItem(quarry).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(quarry).values());
         }
         player.sendMessage("  §f2. §7Place the " + (quarry != null ? "§6Cobble Quarry §7(in your bag) " : "quarry ")
                 + "near it. Belt: right-click its §6orange chute§7, then the hut. It snaps in.");

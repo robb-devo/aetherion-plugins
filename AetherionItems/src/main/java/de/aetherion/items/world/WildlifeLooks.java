@@ -4,10 +4,6 @@ import de.aetherion.core.AetherEntities;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.economy.CompressedResource;
-import de.aetherion.items.economy.TraderService;
-import de.aetherion.items.economy.GearTraderService;
-import de.aetherion.items.economy.FenceService;
-import de.aetherion.items.economy.MarketService;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -477,6 +473,23 @@ public final class WildlifeLooks implements Listener {
         }
     }
 
+    /**
+     * A hostile that a lesson puts out (Morningbell, Hilde's graveyard, 2026-12-04): dressed as the plain T1 mob of
+     * the mainland (same title, same health label, no sun burn), and marked so that {@link NaturalSpawnGuard} leaves
+     * it alone in a world that otherwise keeps no hostiles. Whoever puts it out also takes it away again.
+     */
+    public static void lessonMob(LivingEntity entity) {
+        if (entity == null || !entity.isValid()) {
+            return;
+        }
+        entity.getPersistentDataContainer().set(ItemKeys.lessonMob(), PersistentDataType.BYTE, (byte) 1);
+        applyTier(entity, TIER_NORMAL);
+    }
+
+    public static boolean isLessonMob(Entity entity) {
+        return entity != null && entity.getPersistentDataContainer().has(ItemKeys.lessonMob(), PersistentDataType.BYTE);
+    }
+
     /** No sun-fire on Borderlands hostiles (Zombie/Skeleton/etc.). */
     public static void disableSunBurn(LivingEntity entity) {
         if (entity == null) {
@@ -521,7 +534,8 @@ public final class WildlifeLooks implements Listener {
                     EntityType.POLAR_BEAR, EntityType.POLAR_BEAR, EntityType.POLAR_BEAR,
                     EntityType.FOX, EntityType.RABBIT, EntityType.GOAT
             );
-            case DESERT -> List.of(EntityType.RABBIT, EntityType.HORSE, EntityType.CAMEL, EntityType.RABBIT);
+            // no camels (2026-12-02, Robb: "Kamele komplett raus")
+            case DESERT -> List.of(EntityType.RABBIT, EntityType.HORSE, EntityType.RABBIT);
             default -> List.of(
                     EntityType.COW, EntityType.PIG, EntityType.SHEEP, EntityType.CHICKEN,
                     EntityType.RABBIT, EntityType.HORSE, EntityType.GOAT
@@ -1097,7 +1111,11 @@ public final class WildlifeLooks implements Listener {
             entity.remove();
             return;
         }
-        entity.setInvisible(false);
+        // Hilde's straw dummy is an unseen golem under block displays: showing it put the golem inside the dummy
+        // (Robb 2026-12-04, twice).
+        if (!entity.getScoreboardTags().contains("aetherion_training_dummy")) {
+            entity.setInvisible(false);
+        }
         if (hasTier(entity)
                 || entity.getPersistentDataContainer().has(ItemKeys.zoneSpawn(), PersistentDataType.STRING)) {
             disableSunBurn(entity);
@@ -1176,10 +1194,7 @@ public final class WildlifeLooks implements Listener {
         if (de.aetherion.items.mining.OreTrollListener.isOreTroll((org.bukkit.entity.Entity) entity)) {
             return entity.getPersistentDataContainer().has(ItemKeys.wildlifeTitle(), PersistentDataType.STRING);
         }
-        return !TraderService.isTrader(entity)
-                && !GearTraderService.isGearTrader(entity)
-                && !FenceService.isFence(entity)
-                && !MarketService.isMarketNpc(entity);
+        return de.aetherion.items.economy.ServiceNpcs.legacyId(entity) == null;
     }
 
     private void applySturdy(LivingEntity entity) {
@@ -1208,12 +1223,27 @@ public final class WildlifeLooks implements Listener {
         }
     }
 
-    /** Eldervale deep miners — Sturdy stats, pickaxe, custom names. */
+    /** Below this the Mining Isle's Deep Works begin, below the second the Undercroft (Mining mine-isle.depth). */
+    private static final double ELDERVALE_DEEP_Y = 8.0;
+    private static final double ELDERVALE_UNDERCROFT_Y = -50.0;
+
+    /**
+     * Eldervale deep miners: pickaxe, custom names, and strength by depth. Until 2026-12-06 every one was a Sturdy
+     * (100 to 200 HP, 29 to 37 attack, through 30 % of the armour): two or three hits for a player fresh from Old
+     * Wick's lesson (Theo died nine times in an hour). Now they start a little over a plain zombie and grow
+     * on the way down; none of them ignores armour.
+     */
     public static void applyEldervaleMiner(LivingEntity entity) {
         if (entity == null || !entity.isValid()) {
             return;
         }
-        forceSturdy(entity);
+        double y = entity.getLocation().getY();
+        double hp = y > ELDERVALE_DEEP_Y ? 30.0 : y > ELDERVALE_UNDERCROFT_Y ? 50.0 : 80.0;
+        // the iron pickaxe in hand adds its own 3
+        double attack = y > ELDERVALE_DEEP_Y ? 3.0 : y > ELDERVALE_UNDERCROFT_Y ? 6.0 : 10.0;
+        applyTier(entity, TIER_NORMAL);
+        setHealth(entity, hp + ThreadLocalRandom.current().nextDouble() * hp * 0.3);
+        setAttack(entity, attack);
         String title = eldervaleMinerName(entity.getType());
         stampTitle(entity, title);
         EntityEquipment equipment = entity.getEquipment();

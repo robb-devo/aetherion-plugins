@@ -141,7 +141,9 @@ def _yard(c, t):
     c.set(BX + 8, y, BZ + BD + 4, "iron_bars")
     c.set(BX + 8, y + 1, BZ + BD + 4, "iron_bars")
     lantern_post(c, BX + 11, y, BZ + BD + 5, 3, "spruce")
-    lantern_post(c, BX - 1, y, BZ + BD + 3, 3, "spruce")         # on the bank of the race (one west stood in it)
+    # on the bank of the race (one west stood in it), the lantern hung out over the yard, not into the bridge
+    # (Robb 2026-12-01: "eine Laterne, die quasi auch so ein bisschen in die Brücke zeigt")
+    lantern_post(c, BX - 1, y, BZ + BD + 3, 3, "spruce", arm="north")
 
 
 def _race(c, t):

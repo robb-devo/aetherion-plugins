@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Score;
@@ -535,7 +537,7 @@ final class Supernova {
         score.play(Sound.BLOCK_END_PORTAL_SPAWN, 1.2f, 0.7f, true);
         stage.push(point, HeliosStage.gone(heart), 2);
         for (Player p : enc.audience()) {
-            p.showTitle(net.kyori.adventure.title.Title.title(TextUtil.component("&f&lSUPERNOVA"),
+            HudStage.title(p, net.kyori.adventure.title.Title.title(TextUtil.component("&f&lSUPERNOVA"),
                     TextUtil.component("&7The star is gone. The light is not."),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(0),
                             java.time.Duration.ofMillis(2200), java.time.Duration.ofMillis(1800))));

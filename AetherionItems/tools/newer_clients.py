@@ -10,7 +10,7 @@
 2. Newer clients get the HUD through one overlay per text-shader format (HUD_VARIANTS): the vanilla text shader
    of that format (vanilla_text/, copied from the client jars) plus the HUD block of the 1.21.1 shader
    (between ``aetherion-hud:begin`` and ``aetherion-hud:end``, written by gen_carrier.py) and the real carrier
-   font. Their boss bar background stays clear, so the carrier's own bar is invisible there too.
+   font and the minimap's tile font. Their boss bar background stays clear, so the carrier's own bar is invisible there too.
 3. 1.21.4 dropped CustomModelData overrides in item models for item definitions (assets/minecraft/items).
    Each overridden material gets a definition built from its overrides; 1.21.1 ignores that folder.
    Materials whose vanilla definition does more than show one model (bow, compass, chest, ...) are skipped.
@@ -40,9 +40,13 @@ HUD_BEGIN, HUD_END = '// aetherion-hud:begin', '// aetherion-hud:end'
 ONLY_1211 = (
     'assets/minecraft/shaders/core',
     'assets/aetherion/font/carrier.json',
+    'assets/aetherion/font/map.json',
     'assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png',
 )
 CARRIER_FONT = 'assets/aetherion/font/carrier.json'
+# The fonts only the text shader can place: the carrier's art and the minimap's tiles (gen_minimap.py). Without the
+# shader their glyphs would lie in a heap over the boss bar, so the base pack keeps blank copies of them.
+HUD_FONTS = (CARRIER_FONT, 'assets/aetherion/font/map.json')
 CARRIER_BAR = 'assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png'
 # Vanilla 1.21.4+ definitions of these are more than one model (use animation, needle, special renderer).
 SKIP_PREDICATES = {'pull', 'pulling', 'charged', 'firework', 'angle', 'time', 'cast', 'blocking', 'throwing'}
@@ -68,8 +72,10 @@ def split_overlay(pack):
             os.remove(dst)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.move(src, dst)
-    over_font = os.path.join(pack, OVERLAY, CARRIER_FONT)
-    if os.path.exists(over_font):
+    for rel in HUD_FONTS:
+        over_font = os.path.join(pack, OVERLAY, rel)
+        if not os.path.exists(over_font):
+            continue
         with open(over_font, encoding='utf-8') as f:
             font = json.load(f)
         blank = {}
@@ -80,7 +86,7 @@ def split_overlay(pack):
                 for ch in row:
                     if ch != '\u0000':
                         blank.setdefault(ch, 0)
-        path = os.path.join(pack, CARRIER_FONT)
+        path = os.path.join(pack, rel)
         with open(path, 'w', encoding='utf-8') as f:
             json.dump({'providers': [{'type': 'space', 'advances': blank}]}, f, indent=1)
     over_bar = os.path.join(pack, OVERLAY, CARRIER_BAR)
@@ -145,9 +151,12 @@ def hud_overlays(pack):
             program['uniforms'].append({'name': 'ScreenSize', 'type': 'float', 'count': 2, 'values': [1.0, 1.0]})
             with open(os.path.join(core, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:
                 json.dump(program, f, indent=4)
-        dst = os.path.join(root, CARRIER_FONT)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copyfile(font, dst)
+        for rel in HUD_FONTS:
+            real = os.path.join(pack, OVERLAY, rel)
+            if os.path.exists(real):
+                dst = os.path.join(root, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(real, dst)
         entries.append({'formats': [lo, hi], 'min_format': lo, 'max_format': hi, 'directory': directory})
     return entries
 

@@ -54,6 +54,10 @@ public final class ForageHarbourHintListener implements Listener, Runnable {
         if (de.aetherion.quests.ui.SkillRoads.done(player, de.aetherion.quests.ui.SkillRoads.Road.FORAGE)) {
             return; // Miss Canopy already taught them the isle
         }
+        if (Strands.enabled() && Strands.active(player, plugin.getQuestManager())
+                && Strands.pick(player) != Strands.Pick.FORAGE) {
+            return; // a road holds the arrow; the harbour tip belongs to the Foraging road only (V11)
+        }
 
         plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), HINT_KEY);
         de.aetherion.quests.npc.NpcMemory memory = de.aetherion.quests.npc.NpcMemory.get();

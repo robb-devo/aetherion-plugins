@@ -106,6 +106,11 @@ public final class PlayerHud implements ActionBarLane.Painter, HudCanvas.Painter
         default boolean up(Player player) {
             return false;
         }
+
+        /** True when this panel draws the short line (ActionBarLane) itself, in the caption's place. */
+        default boolean laneDrawn() {
+            return false;
+        }
     }
 
     /** What the HUD knows this paint, for the panel layout. */
@@ -142,10 +147,25 @@ public final class PlayerHud implements ActionBarLane.Painter, HudCanvas.Painter
             return;
         }
         if (panelPainter != null && glyphs() && panel()) {
+            if (laneDrawn(player)) {
+                // the pack draws the line in the caption's place: repaint the panel when the line is another one
+                Component line = ActionBarLane.line(player);
+                Painted last = painted.get(player.getUniqueId());
+                if (last == null || !last.bar().equals(line == null ? Component.empty() : line)) {
+                    paint(player);
+                }
+                return;
+            }
             lane(player, ActionBarLane.line(player), Bukkit.getCurrentTick());
             return;
         }
         paint(player);
+    }
+
+    /** True when the panel draws the short line itself for this player: then no vanilla ActionBar goes out. */
+    private boolean laneDrawn(Player player) {
+        PanelPainter panel = panelPainter;
+        return panel != null && panel.up(player) && panel.laneDrawn();
     }
 
     /**
@@ -219,6 +239,15 @@ public final class PlayerHud implements ActionBarLane.Painter, HudCanvas.Painter
     private void lane(Player player, Component line, long tick) {
         UUID id = player.getUniqueId();
         Painted last = painted.get(id);
+        if (laneDrawn(player)) {
+            // drawn by the panel in this same paint: only remember which line that was
+            Component now = line == null ? Component.empty() : line;
+            ActionBarLane.takeCleared(player);
+            if (last == null || !last.bar().equals(now)) {
+                painted.put(id, new Painted(now, tick));
+            }
+            return;
+        }
         if (line == null) {
             if (ActionBarLane.takeCleared(player) && last != null && !last.bar().equals(Component.empty())) {
                 player.sendActionBar(Component.empty());

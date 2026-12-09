@@ -82,12 +82,87 @@ public final class MiningAccessImpl implements MiningAccess {
         return isle.profiles().knows(player);
     }
 
+    @Override
+    public boolean lullveinsOpenFor(Player player) {
+        AetherionMining plugin = AetherionMining.getInstance();
+        return plugin != null && player != null && plugin.getLullveins() != null
+                && plugin.getLullveins().openFor(player);
+    }
+
+    @Override
+    public boolean knowsLullveins(Player player) {
+        AetherionMining plugin = AetherionMining.getInstance();
+        return plugin != null && player != null && plugin.getLullveins() != null
+                && plugin.getLullveins().knowsPlace(player);
+    }
+
+    @Override
+    public boolean metIsleNpc(Player player, String npcId) {
+        MineIsle isle = isle();
+        if (isle == null || player == null || npcId == null) {
+            return false;
+        }
+        // Callers name the cast id (mine_otto); the profile files the role id (clerk). Until 2026-12-08 only the
+        // role id was looked up, so Otto's "Talk to Otto" card on the strand never went away, however many of his
+        // contracts a player had finished (Ben's note: "da steht nur Auftragsbüro, obwohl ich 3 Aufträge gemacht habe").
+        de.aetherion.mining.isle.MineProfiles.Profile profile = isle.profiles().of(player);
+        if (profile.met(npcId)) {
+            return true;
+        }
+        for (de.aetherion.mining.isle.MineRole role : de.aetherion.mining.isle.MineRole.values()) {
+            if (role.castId().equalsIgnoreCase(npcId)) {
+                return profile.met(role);
+            }
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------------ Mining Eldervale
 
     @Override
     public boolean onMineIsle(Location at) {
         AetherionMining plugin = AetherionMining.getInstance();
         return plugin != null && isle() != null && MineWorld.onIsle(plugin, at);
+    }
+
+    @Override
+    public boolean minedAsStone(org.bukkit.block.Block block) {
+        return de.aetherion.mining.MiningBlocks.minedAsStone(block);
+    }
+
+    @Override
+    public Location respawnSpot(org.bukkit.entity.Player player, Location died) {
+        MineIsle isle = isle();
+        return isle == null ? null : isle.respawnSpot(player, died);
+    }
+
+    @Override
+    public Location isleSpot(String key) {
+        if (key == null) {
+            return null;
+        }
+        AetherionMining plugin = AetherionMining.getInstance();
+        if (key.equalsIgnoreCase("chain_shaft")) {
+            return plugin == null || plugin.getLullveins() == null ? null : plugin.getLullveins().shaftSpot();
+        }
+        MineIsle isle = isle();
+        return isle == null ? null : isle.castSpot(key);
+    }
+
+    @Override
+    public int contractsReady(Player player) {
+        MineIsle isle = isle();
+        return isle == null || player == null ? 0 : isle.contractsReady(player);
+    }
+
+    @Override
+    public boolean forgeSay(Player player, String line) {
+        MineIsle isle = isle();
+        if (isle == null || player == null || line == null) {
+            return false;
+        }
+        isle.forgeSay(player, line);
+        return true;
     }
 
     @Override

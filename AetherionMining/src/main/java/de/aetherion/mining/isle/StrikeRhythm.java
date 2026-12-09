@@ -296,7 +296,7 @@ public final class StrikeRhythm {
         player.playSound(spot, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.4f);
         player.playSound(spot, Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.18f, 1.8f);
         MineText.bar(player, ore.color() + "⛏ Seam Burst! §f+" + extra + " " + ore.display()
-                + " §8· §7+4 rhythm · +6 Mining XP");
+                + " §8· §7+4 rhythm · +6 Mining EXP");
         isle.events().onSeamBurst(player);
         isle.critters().onSeamBurst(player, at);
     }
@@ -382,7 +382,7 @@ public final class StrikeRhythm {
         }
         perk += " · faster breaks";
         if (tier == Tier.CHORUS) {
-            perk += " · bonus Mining XP";
+            perk += " · bonus Mining EXP";
         }
         MineText.bar(player, tier.chat + "⚒ " + tier.label + " §8· §7" + perk);
         Location at = player.getLocation();
@@ -396,27 +396,39 @@ public final class StrikeRhythm {
         }
     }
 
+    /*
+     * 2026-12-04, twice. First (Robb: "der strike rythm, is evt etwas ZU groß in der mitte. außerdem, was is da
+     * rechts mit seam 1/8 gemeint? wirkt etwas viel") the meter went to a card at the top, which left the swing
+     * without any feedback where the eyes are (Robb the same night: "ich sagte deutlich, mach es kleiner. nich
+     * lösch es"). So it is back under the crosshair, slim: a thin short strip and one short line (HudFocus.slim).
+     * The chain ("Copper in a row 3/8") only joins the line once it is at least half way.
+     */
     private void paint(Player player, State state) {
-        MineLesson lesson = isle.lesson();
-        if (lesson != null && lesson.barShown(player.getUniqueId())) {
-            // The lesson bar already mirrors the meter: no second one while the lesson runs.
-            if (state.shown) {
-                HudFocus.clear(player, FOCUS);
-                state.shown = false;
-            }
-            return;
-        }
+        // 2026-12-05 (Robb: "adde diesen balken beim minen wieder"): the meter under the crosshair also runs while
+        // Old Wick's lesson is on. It was held back there so that only the lesson bar on top showed, which left the
+        // very lesson about this bar without it.
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
         float progress = (float) Math.max(0.0d, Math.min(1.0d, state.stacks / MAX));
-        String seam = state.seamOre != null && state.seam > 0
-                ? " §8· " + state.seamOre.color() + "Seam " + state.seam + "/" + seamLength(player)
+        int length = seamLength(player);
+        String seam = state.seamOre != null && state.seam > 0 && state.seam * 2 >= length
+                ? " §8· " + state.seamOre.color() + state.seamOre.display() + " " + state.seam + "/" + length
                 : "";
-        String title = state.tier == Tier.NONE
-                ? "§7⚒ Strike Rhythm §f" + (int) state.stacks + seam
-                : state.tier.chat + "⚒ " + state.tier.label + " §f" + (int) state.stacks
-                + " §8· §7+" + (int) state.tier.fortune + " ore Fortune" + seam;
-        // Under the crosshair while the pick swings (Core HudFocus); clear() takes it down when the series ends.
-        HudFocus.show(player, HudFocus.Focus.bar(FOCUS, BarChrome.Icon.PICK, title, progress,
-                HudFocus.Tint.of(state.tier.color)).notches(10), METER_TICKS);
+        // During Old Wick's lesson the strip names its goal from the first strike: the lesson says "until it reads
+        // Steady Pick", and the strip read "Rhythm 7" until the very strike that ended the lesson (2026-12-06, a
+        // tester: "wo ist Steady Pick?").
+        boolean lesson = isle.profiles().of(player).lesson == MineLesson.STRIKE;
+        String text = state.tier == Tier.NONE
+                ? "§7⚒ " + (german ? "Rhythmus" : "Rhythm") + " §f" + (int) state.stacks
+                + (lesson ? "§8/§7" + Tier.STEADY.from + " §8→ §aSteady Pick" : "") + seam
+                : state.tier.chat + "⚒ " + state.tier.label + " §7+" + (int) state.tier.fortune
+                + (german ? " Erz-Glück" : " Fortune") + seam;
+        try {
+            HudFocus.slim(FOCUS);
+        } catch (LinkageError older) {
+            // an older Core draws the full element
+        }
+        HudFocus.show(player, HudFocus.Focus.bar(FOCUS, BarChrome.Icon.PICK, text, progress,
+                HudFocus.Tint.of(state.tier.color)), METER_TICKS);
         state.shown = true;
     }
 }

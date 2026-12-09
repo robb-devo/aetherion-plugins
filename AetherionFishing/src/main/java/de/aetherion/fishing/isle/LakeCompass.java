@@ -1,5 +1,7 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.fishing.FishingSkills;
 
 import net.kyori.adventure.title.Title;
@@ -141,7 +143,7 @@ public final class LakeCompass {
             int found = countKnown(profile);
             int total = isle.waters().size();
             if (water.major()) {
-                player.showTitle(Title.title(
+                HudStage.title(player, Title.title(
                         LakeText.legacy(water.colored()),
                         LakeText.legacy("§7Discovered §8· §f" + found + "§7/§f" + total
                                 + (water.blurb().isBlank() ? "" : " §8· §7" + water.blurb())),
@@ -162,7 +164,7 @@ public final class LakeCompass {
                 FishingSkills.coins(player, WATERFINDER_COINS);
                 FishingSkills.bonus(player, WATERFINDER_XP);
                 player.sendMessage("§6✦ Waterfinder §8· §7You've fished your eyes over every water on Eldervale. §6+"
-                        + LakeText.coins(WATERFINDER_COINS) + " coins §8· §a+" + WATERFINDER_XP + " Fishing XP");
+                        + LakeText.coins(WATERFINDER_COINS) + " coins §8· §a+" + WATERFINDER_XP + " Fishing EXP");
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.0f);
             }
             return;

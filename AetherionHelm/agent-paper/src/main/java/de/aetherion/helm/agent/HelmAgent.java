@@ -188,19 +188,22 @@ public final class HelmAgent extends JavaPlugin {
             return true;
         }
         if (args.length < 2) {
-            p.sendMessage(Component.text("So geht's: ", NamedTextColor.GRAY).append(Component.text("/report <Spieler> <Grund>", NamedTextColor.WHITE)));
+            p.sendMessage(Component.text(de(p) ? "So geht's: " : "Usage: ", NamedTextColor.GRAY)
+                    .append(Component.text(de(p) ? "/report <Spieler> <Grund>" : "/report <player> <reason>", NamedTextColor.WHITE)));
             return true;
         }
         long now = System.currentTimeMillis();
         long cd = getConfig().getLong("report-cooldown-seconds", 60) * 1000;
         Long last = reportCooldown.get(p.getUniqueId());
         if (last != null && now - last < cd) {
-            p.sendMessage(Component.text("Bitte warte noch " + ((cd - (now - last)) / 1000 + 1) + " Sekunden bis zum nächsten Report.", NamedTextColor.RED));
+            long wait = (cd - (now - last)) / 1000 + 1;
+            p.sendMessage(Component.text(de(p) ? "Bitte warte noch " + wait + " Sekunden bis zum nächsten Report."
+                    : "Please wait " + wait + " more seconds before your next report.", NamedTextColor.RED));
             return true;
         }
         String target = args[0];
         if (target.equalsIgnoreCase(p.getName())) {
-            p.sendMessage(Component.text("Dich selbst kannst du nicht melden.", NamedTextColor.RED));
+            p.sendMessage(Component.text(de(p) ? "Dich selbst kannst du nicht melden." : "You can't report yourself.", NamedTextColor.RED));
             return true;
         }
         String reason = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
@@ -215,10 +218,19 @@ public final class HelmAgent extends JavaPlugin {
         }
         e.addProperty("text", reason);
         event(e);
-        p.sendMessage(Component.text("✔ Danke! Dein Report gegen ", NamedTextColor.GREEN)
+        p.sendMessage(Component.text(de(p) ? "✔ Danke! Dein Report gegen " : "✔ Thanks! Your report against ", NamedTextColor.GREEN)
                 .append(Component.text(tp != null ? tp.getName() : target, NamedTextColor.WHITE))
-                .append(Component.text(" ist beim Team angekommen.", NamedTextColor.GREEN)));
+                .append(Component.text(de(p) ? " ist beim Team angekommen." : " has reached the team.", NamedTextColor.GREEN)));
         return true;
+    }
+
+    /** The agent stands alone (no Core), so the client's own language decides: German clients read German, all others English. */
+    private static boolean de(Player player) {
+        try {
+            return "de".equalsIgnoreCase(player.locale().getLanguage());
+        } catch (RuntimeException | LinkageError ignored) {
+            return false;
+        }
     }
 
     @Override

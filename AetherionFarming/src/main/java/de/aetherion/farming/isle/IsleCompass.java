@@ -1,5 +1,7 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.farming.FarmingSkills;
 
 import net.kyori.adventure.title.Title;
@@ -137,7 +139,7 @@ public final class IsleCompass {
             int found = countKnown(profile);
             int total = isle.plots().size();
             if (plot.major()) {
-                player.showTitle(Title.title(
+                HudStage.title(player, Title.title(
                         IsleText.legacy(plot.colored()),
                         IsleText.legacy("§7Discovered §8· §f" + found + "§7/§f" + total
                                 + (plot.blurb().isBlank() ? "" : " §8· §7" + plot.blurb())),
@@ -158,7 +160,7 @@ public final class IsleCompass {
                 FarmingSkills.coins(player, CARTOGRAPHER_COINS);
                 FarmingSkills.bonus(player, CARTOGRAPHER_XP);
                 player.sendMessage("§6✦ Isle Cartographer §8· §7You've walked every corner of Eldervale. §6+"
-                        + IsleText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Farming XP");
+                        + IsleText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Farming EXP");
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.0f);
             }
             return;

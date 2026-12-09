@@ -62,6 +62,11 @@ public final class NpcPresence {
             Map.entry("isle_clerk", new Voice(Sound.BLOCK_NOTE_BLOCK_HAT, 1.1f, 0.30f)),
             Map.entry("forage_pad_guide", new Voice(Sound.BLOCK_NOTE_BLOCK_BELL, 1.5f, 0.18f)),
             Map.entry("liquidator", new Voice(Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 0.30f)),
+            Map.entry("trader", new Voice(Sound.BLOCK_NOTE_BLOCK_GUITAR, 1.10f, 0.26f)),
+            Map.entry("gear_trader", new Voice(Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 0.90f, 0.24f)),
+            Map.entry("fence", new Voice(Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.80f, 0.26f)),
+            Map.entry("bazaar", new Voice(Sound.BLOCK_NOTE_BLOCK_BANJO, 1.05f, 0.26f)),
+            Map.entry("auction_house", new Voice(Sound.BLOCK_NOTE_BLOCK_COW_BELL, 1.00f, 0.20f)),
             Map.entry("amethyst_mines_guide", new Voice(Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 0.35f)),
             Map.entry("canopy_clerk", new Voice(Sound.BLOCK_NOTE_BLOCK_XYLOPHONE, 1.1f, 0.26f)),
             Map.entry("root_cellar", new Voice(Sound.BLOCK_NOTE_BLOCK_BANJO, 1.25f, 0.24f)),
@@ -88,7 +93,20 @@ public final class NpcPresence {
                 ? at.clone().add(0.0, 1.6, 0.0)
                 : player.getLocation();
         float wobble = (float) ThreadLocalRandom.current().nextDouble(-0.09, 0.09);
-        player.playSound(from, voice.sound(), Math.min(voice.volume(), volume), clampPitch(voice.pitch() + wobble));
+        player.playSound(from, event(voice.sound()), org.bukkit.SoundCategory.MASTER,
+                Math.min(voice.volume(), volume), clampPitch(voice.pitch() + wobble));
+    }
+
+    /**
+     * The pack's own sound event for a voice ({@code aetherion:npc.talk.<instrument>}, sounds_ui.json). Each one
+     * points at the note it always was until a recorded voice is put behind it (Robb 2026-12-06: NPC dialogue
+     * sounds from ElevenLabs): that is then a pack swap, no new jar.
+     */
+    private static String event(Sound sound) {
+        String key = sound.getKey().getKey();
+        int at = key.indexOf("note_block.");
+        String name = at >= 0 ? key.substring(at + "note_block.".length()) : key.contains("amethyst") ? "amethyst" : "hat";
+        return "aetherion:npc.talk." + name;
     }
 
     private NpcPresence() {
@@ -110,7 +128,8 @@ public final class NpcPresence {
         // Tiny pitch drift so a run of lines sounds like speech, not a metronome.
         float drift = (float) ThreadLocalRandom.current().nextDouble(-0.04, 0.04);
         Location from = near ? at.clone().add(0.0, 1.6, 0.0) : player.getLocation();
-        player.playSound(from, voice.sound(), voice.volume(), clampPitch(voice.pitch() + drift));
+        player.playSound(from, event(voice.sound()), org.bukkit.SoundCategory.MASTER, voice.volume(),
+                clampPitch(voice.pitch() + drift));
 
         if (at == null
                 || at.getWorld() == null

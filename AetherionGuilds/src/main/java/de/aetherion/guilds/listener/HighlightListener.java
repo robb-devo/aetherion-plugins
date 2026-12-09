@@ -340,7 +340,7 @@ public final class HighlightListener implements Listener {
         }
         if (logistics.isBelt(world, block.getX(), block.getY(), block.getZ())) {
             event.setCancelled(true);
-            player.sendMessage("§7That's a belt. Pick it up with the Build Tool: §fsneak + scroll §7to §fPick up§7, right-click it.");
+            player.sendMessage("§7That's a belt. Pick it up with the Build Tool: §fShift + scroll §7to §fPick up§7, right-click it.");
             return;
         }
         if (logistics.isBeltSupport(world, block.getX(), block.getY(), block.getZ())) {
@@ -498,11 +498,14 @@ public final class HighlightListener implements Listener {
         }
     }
 
-    /** Sneak + scroll with the Build Tool in hand: the next / previous part instead of another hotbar slot. */
+    /**
+     * Shift (sneak) + scroll with the Build Tool in hand: the next / previous part instead of another hotbar slot.
+     * Without Shift the hand moves on, and while the guide waits for a switch the player is told how.
+     */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onToolScroll(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
-        if (!player.isSneaking() || placement.part(player) == null
+        if (placement.part(player) == null
                 || !placement.isTool(player.getInventory().getItem(event.getPreviousSlot()))) {
             return;
         }
@@ -514,6 +517,10 @@ public final class HighlightListener implements Listener {
         }
         if (Math.abs(step) != 1) {
             return; // a number key jump, not a scroll: let it switch slots
+        }
+        if (!player.isSneaking()) {
+            placement.scrolledOff(player); // says something only while a switch prompt is up
+            return;
         }
         event.setCancelled(true);
         placement.cycle(player, Integer.signum(step));
@@ -564,6 +571,7 @@ public final class HighlightListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         placement.cancel(event.getPlayer(), null);
+        MenuKit.stopPulse(event.getPlayer()); // the island screen's blinking tile
     }
 
     @EventHandler

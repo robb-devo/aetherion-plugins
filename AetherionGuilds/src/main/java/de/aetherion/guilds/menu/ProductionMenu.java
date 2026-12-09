@@ -93,6 +93,9 @@ public final class ProductionMenu implements MenuKit.Menu {
         }
         List<Entry> entries = new ArrayList<>();
         Inventory inventory = MenuKit.framed(this, new Context(host, entries), 54, "§8Production · " + hosts.title(host));
+        MenuCall.Want want = MenuKit.want(player, host);
+        PlacedStructure grow = want.kind() == MenuCall.Kind.UPGRADE ? MenuKit.growTarget(host, want.type()) : null;
+        int called = -1;
         int index = 0;
         long used = 0L;
         long cap = 0L;
@@ -108,7 +111,12 @@ public final class ProductionMenu implements MenuKit.Menu {
             if (index >= LIST.length) {
                 continue;
             }
-            inventory.setItem(LIST[index++], buildingTile(player, structure));
+            int slot = LIST[index++];
+            inventory.setItem(slot, buildingTile(player, structure));
+            if ((grow != null && grow.id().equals(structure.id()))
+                    || (want.kind() == MenuCall.Kind.SHIP && type == StructureType.DOCK)) {
+                called = slot; // the hut to grow, or the Dock whose contract wants loading (a click opens the Dock)
+            }
             entries.add(new Entry(structure.id(), null));
         }
         for (QuarryMinion minion : hosts.minions(host)) {
@@ -137,7 +145,7 @@ public final class ProductionMenu implements MenuKit.Menu {
         if (next != null) {
             head.add("");
             head.add("§b➤ Next goal: §f" + next.title());
-            head.add("§8" + goals.howNow(host, next));
+            head.addAll(MenuKit.wrap("§8" + goals.howNow(host, next), 34));
         }
         head.add("");
         head.add("§8⬆ = an upgrade you can pay now");
@@ -146,7 +154,10 @@ public final class ProductionMenu implements MenuKit.Menu {
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, host.isGuild() ? "§eBack to the guild" : "§eBack to your island"));
         inventory.setItem(BUILD, MenuKit.named(Material.CRAFTING_TABLE, "§6Build", "§7Build more, lay belts."));
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
+        // a part to build: Build opens the picker, which rings the part
+        MenuKit.call(inventory, called >= 0 ? called : want.kind() == MenuCall.Kind.BUILD ? BUILD : -1, want.why());
         ChromePage.open(player, inventory, ChromePage.Theme.ISLAND);
+        MenuKit.pulse(player, inventory);
     }
 
     private org.bukkit.inventory.ItemStack buildingTile(Player player, PlacedStructure structure) {

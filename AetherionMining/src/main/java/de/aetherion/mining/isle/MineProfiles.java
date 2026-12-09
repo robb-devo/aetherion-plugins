@@ -76,6 +76,8 @@ public final class MineProfiles {
         final Set<String> met = new LinkedHashSet<>();
         long canaryUntil;
         long gloamUntil;
+        /** The Specimen Satchel: Crystal Finds kept off the inventory (Robb 2026-12-04). */
+        final List<org.bukkit.inventory.ItemStack> satchel = new java.util.ArrayList<>();
 
         public Set<String> districts() {
             return districts;
@@ -200,6 +202,10 @@ public final class MineProfiles {
 
         public boolean met(MineRole role) {
             return met.contains(role.id());
+        }
+
+        public boolean met(String roleId) {
+            return met.contains(roleId);
         }
     }
 
@@ -441,6 +447,16 @@ public final class MineProfiles {
         profile.met.addAll(section.getStringList("met"));
         profile.canaryUntil = section.getLong("canary-until", 0L);
         profile.gloamUntil = section.getLong("gloam-until", 0L);
+        for (String packed : section.getStringList("satchel")) {
+            try {
+                org.bukkit.inventory.ItemStack stack = org.bukkit.inventory.ItemStack.deserializeBytes(java.util.Base64.getDecoder().decode(packed));
+                if (stack != null && !stack.getType().isAir()) {
+                    profile.satchel.add(stack);
+                }
+            } catch (RuntimeException broken) {
+                plugin.getLogger().warning("Specimen Satchel of " + id + ": one entry unreadable, skipped.");
+            }
+        }
         return profile;
     }
 
@@ -501,6 +517,13 @@ public final class MineProfiles {
         section.set("met", List.copyOf(profile.met));
         section.set("canary-until", profile.canaryUntil);
         section.set("gloam-until", profile.gloamUntil);
+        List<String> satchel = new java.util.ArrayList<>();
+        for (org.bukkit.inventory.ItemStack stack : profile.satchel) {
+            if (stack != null && !stack.getType().isAir()) {
+                satchel.add(java.util.Base64.getEncoder().encodeToString(stack.serializeAsBytes()));
+            }
+        }
+        section.set("satchel", satchel.isEmpty() ? null : satchel);
     }
 
     private static void readStringInts(ConfigurationSection section, Map<String, Integer> into) {

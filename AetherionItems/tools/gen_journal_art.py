@@ -29,7 +29,8 @@ from gen_gui_chrome import INK, INK_SOFT, PAGE, PAGE_DARK, Canvas, hx, mix
 SPREAD = 0xE400
 RIBBON = 0xE410   # + 4 * chapter + look
 HIGHLIGHT = 0xE440  # + row - 1
-CALL = 0xE4C0       # + row 0..5: 28x28, texel (0, 0) = GUI (2 + 18 col, 12 + 18 row), advance 29
+CALL = 0xE4C0       # + row 0..5: 28x28, texel (0, 0) = GUI (2 + 18 col, 12 + 18 row), advance 29;
+                    # + 6..9: the player's inventory rows and hotbar under a six-row chest
 
 # key, silk, sigil. Order = JournalPage.Chapter.
 CHAPTERS = [
@@ -58,6 +59,7 @@ LEFT = (4, 86)
 RIGHT = (89, 171)
 TOP, BOTTOM = 26, 124
 LINE_TOPS = (40, 58, 76, 94)  # GUI y of the text on rows 1..4 (JournalPage.LINE_FONTS)
+TWO_LINE_UP, TWO_LINE_DOWN = 4, 4   # a label in two lines: the first this far over the row's line top, the second under
 
 
 # ----------------------------------------------------------------------------- spread
@@ -430,6 +432,10 @@ def add_glyphs(add):
     call = call_ring()
     for r in range(6):
         add('call_%d' % r, call, 13 - (12 + 18 * r), 28, [chr(CALL + r)])
+    # Under a six-row chest: the player's own inventory (rows at GUI y 139, 157, 175) and the hotbar (y 197), so a
+    # menu can ring the item in the player's pockets it wants (2026-12-04, the booster sockets).
+    for r, top in enumerate((139, 157, 175, 197)):
+        add('call_inv_%d' % r, call, 13 - (top - 6), 28, [chr(CALL + 6 + r)])
     add_leaf_glyphs(add)
 
 
@@ -438,7 +444,8 @@ def write_line_fonts(root):
     font_dir = os.path.join(root, 'assets/aetherion/font')
     with open(os.path.join(font_dir, 'mgr_caption_1.json'), encoding='utf-8') as f:
         caption = json.load(f)
-    for n, top in enumerate(LINE_TOPS, start=1):
+    # row 0 (text top at GUI y 22) for the sub-pages' line lists (JournalPage.Leaf.line, the Teleports page)
+    for n, top in [(0, 22)] + list(enumerate(LINE_TOPS, start=1)):
         providers = []
         for p in caption['providers']:
             q = dict(p)
@@ -447,6 +454,18 @@ def write_line_fonts(root):
             providers.append(q)
         with open(os.path.join(font_dir, 'jrn_line_%d.json' % n), 'w', encoding='utf-8', newline='\n') as f:
             json.dump({'providers': providers}, f, ensure_ascii=True, separators=(',', ':'))
+    # a label too long for one line is written in two, over and under the row's middle (2026-12-09: no label is cut
+    # any more): aetherion:jrn_hi_N and jrn_lo_N, rows 1..4 (JournalPage.HI_FONTS / LO_FONTS)
+    for n, top in enumerate(LINE_TOPS, start=1):
+        for name, shift in (('hi', -TWO_LINE_UP), ('lo', TWO_LINE_DOWN)):
+            providers = []
+            for p in caption['providers']:
+                q = dict(p)
+                if q.get('type') == 'bitmap':
+                    q['ascent'] = p['ascent'] - (top + shift - 37)
+                providers.append(q)
+            with open(os.path.join(font_dir, 'jrn_%s_%d.json' % (name, n)), 'w', encoding='utf-8', newline='\n') as f:
+                json.dump({'providers': providers}, f, ensure_ascii=True, separators=(',', ':'))
 
 
 # ----------------------------------------------------------------------------- preview

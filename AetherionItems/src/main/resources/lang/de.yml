@@ -460,6 +460,7 @@ names:
   - {en: "Tide Latch", de: "Gezeitenhaken"}
   - {en: "Mining Pickaxe", de: "Bergbau-Spitzhacke"}
   - {en: "Iron Mining Pickaxe", de: "Eisen-Bergbau-Spitzhacke"}
+  - {en: "Temper's Pickaxe", de: "Tempers Spitzhacke"}
   - {en: "GOD Pickaxe", de: "GOTT-Spitzhacke"}
   - {en: "GOD Axe", de: "GOTT-Axt"}
   - {en: "GOD Sword", de: "GOTT-Schwert"}
@@ -1173,6 +1174,8 @@ text:
   - {en: "§7Cable never yanks you — gas is look-only.", de: "§7Das Seil reißt dich nie — Gas folgt nur deinem Blick."}
   - {en: "§8Hang · boost · swing · chain.", de: "§8Hängen · boosten · schwingen · verketten."}
   - {en: "§7It mines. That is the entire personality.", de: "§7Sie baut ab. Das ist die ganze Persönlichkeit."}
+  - {en: "§7On loan from Temper. It breaks iron ore.", de: "§7Von Temper geliehen. Sie bricht Eisenerz."}
+  - {en: "§8Goes back to him with the six iron.", de: "§8Geht mit den sechs Eisen an ihn zurück."}
   - {en: "§7The rocks are not impressed. Yet.", de: "§7Die Felsen sind unbeeindruckt. Noch."}
   - {en: "§7Trees have started taking it personally.", de: "§7Die Bäume nehmen es langsam persönlich."}
   - {en: "§7Farming, but make it an insult.", de: "§7Ackerbau, aber als Schimpfwort."}
@@ -1557,7 +1560,7 @@ text:
   - {en: "§7Wear it left. Throw spheres right. Numbers go up.", de: "§7Links tragen. Rechts Spheres werfen. Zahlen steigen."}
   - {en: "§7A polite sip. Then everything levels faster.", de: "§7Ein höflicher Schluck. Danach steigt alles schneller auf."}
   - {en: "§7A smaller sip. Same bad idea, shorter shift.", de: "§7Ein kleinerer Schluck. Gleiche dumme Idee, kürzere Schicht."}
-  - {en: "§d+5% XP §7on skills, Aetherion Level, vanilla XP.", de: "§d+5% XP §7auf Skills, Aetherion-Stufe, Vanilla-XP."}
+  - {en: "§d+5% EXP §7on skills and your Level.", de: "§d+5% EXP §7auf Skills und dein Level."}
   - {en: "§d+4% damage§7, §d+3% defense§7, §d+5% coins§7.", de: "§d+4% Schaden§7, §d+3% Verteidigung§7, §d+5% Münzen§7."}
   - {en: "§8No potion icons. No night vision pulse.", de: "§8Keine Trank-Symbole. Kein Nachtsicht-Puls."}
   - {en: "§8Not real time. AFK in the lobby does not count.", de: "§8Keine Echtzeit. AFK in der Lobby zählt nicht."}
@@ -1565,6 +1568,7 @@ text:
   - {en: "§dThe lesser phial tastes like a shorter bad idea.", de: "§dDie geringe Phiole schmeckt nach einer kürzeren dummen Idee."}
   - {en: "§5The phial tastes like a bad idea that worked.", de: "§5Die Phiole schmeckt nach einer dummen Idee, die klappte."}
   - {en: "§7Apply it at the §6Eldervale Forgehand§7.", de: "§7Beim §6Eldervale Forgehand§7 anwenden."}
+  - {en: "§7Brann raises the tool at his §6forge§7 on the Mining Isle.", de: "§7Brann hebt das Werkzeug an seiner §6Schmiede§7 auf der Mining-Insel."}
   - {en: "§7Boss drop. Pick a set. Dungeons keep their Floor I vestige.", de: "§7Boss-Drop. Wähl ein Set. Dungeons behalten ihr Vestige von Etage I."}
   - {en: "§eRight-click §7to pick a shape.", de: "§eRechtsklick §7zum Wählen einer Form."}
   - {en: "§8Sword · Bow · Wand · Maul · Staff", de: "§8Schwert · Bogen · Zauberstab · Streithammer · Stab"}
@@ -1589,7 +1593,7 @@ text:
   - {en: "§8Crafted storage — keeps inventory clean.", de: "§8Gecrafteter Stauraum — hält das Inventar sauber."}
   - {en: "§7Per item rarity:", de: "§7Pro Item-Seltenheit:"}
   - {en: "§6MAX. The menagerie filed a cease-and-desist.", de: "§6MAX. Die Menagerie hat dich abgemahnt."}
-  - {en: "§8Levels from catches. Rarer pets = more XP.", de: "§8Steigt durch Fänge auf. Seltenere Tiere = mehr XP."}
+  - {en: "§8Levels from catches. Rarer pets = more EXP.", de: "§8Steigt durch Fänge auf. Seltenere Tiere = mehr EXP."}
   - {en: "§aYour hoe", de: "§aDeine Hacke"}
   - {en: "§6MAX. The field has nothing left to prove.", de: "§6MAX. Das Feld muss niemandem mehr was beweisen."}
   - {en: "§6MAX. The forest has nothing left to prove.", de: "§6MAX. Der Wald muss niemandem mehr was beweisen."}

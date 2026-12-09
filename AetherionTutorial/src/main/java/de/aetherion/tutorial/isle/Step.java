@@ -28,6 +28,16 @@ enum Step {
     TALK_GRETT("grett", Cast.GRETT, BarChrome.Icon.COMPASS),
     MINE("coal_seam", Cast.GRETT, BarChrome.Icon.PICK),
     TRY_IRON("iron_vein", Cast.GRETT, BarChrome.Icon.PICK),
+    /**
+     * 2026-12-03 (Robb: "wir sagen hol stein und kohle. erwähnen, man kann daraus besseres machen. gehen aber nie
+     * drauf ein ... man soll hier LERNEN"): the iron refused, so the player makes the way to it themselves: the coal
+     * becomes a Mining Pickaxe (Journal workbench), it takes the copper, the copper becomes a Mining Chestplate, and
+     * with it on the iron gives way.
+     */
+    CRAFT_MINING_PICK(null, Cast.GRETT, BarChrome.Icon.PICK),
+    MINE_COPPER(null, Cast.GRETT, BarChrome.Icon.PICK),
+    CRAFT_MINING_CHEST(null, Cast.GRETT, BarChrome.Icon.ANVIL),
+    BREAK_IRON("iron_vein", Cast.GRETT, BarChrome.Icon.PICK),
     /** Armour from what was mined; then the first booster, made by hand (nine of one thing), and the anvil. */
     TALK_ANSEL("ansel", Cast.ANSEL, BarChrome.Icon.COMPASS),
     CRAFT_ARMOR("forge_bench", Cast.ANSEL, BarChrome.Icon.ANVIL),
@@ -39,6 +49,12 @@ enum Step {
     TALK_HOB("farmer", Cast.HOB, BarChrome.Icon.COMPASS),
     HARVEST("wheat_field", Cast.HOB, BarChrome.Icon.WHEAT),
     TRADE_HOB("farmer", Cast.HOB, BarChrome.Icon.QUEST_READY),
+    /**
+     * 2026-12-05 (Robb: "bei hob sollte er einem mit guidance auch erklären, wie man ein pet treat macht. inklusive
+     * im rezepte buch auf die nächste seite gehen. das fehlt"): the Pet Biscuit is baked right here, with the
+     * Recipe Book's call ring leading all the way in (category, page arrow, entry, Insta Craft).
+     */
+    BAKE_BISCUIT(null, Cast.HOB, BarChrome.Icon.WHEAT),
     /** Pets: a Catch Sphere from coal and wood (both lessons behind them), the first catch, the companion. */
     TALK_WREN("shepherd", Cast.WREN, BarChrome.Icon.COMPASS),
     CRAFT_SPHERE("pet_bench", Cast.WREN, BarChrome.Icon.PICK),
@@ -47,13 +63,21 @@ enum Step {
     FEED_PET(null, Cast.WREN, BarChrome.Icon.PAW),
     /** The Aetherlex: the book every pet the player meets is written into. */
     OPEN_LEX(null, Cast.WREN, BarChrome.Icon.PAW),
-    /** Talents, then how a fight works here, one thing at a time: full swings, the parry, the roll, the dash. */
+    /**
+     * Talents, then how a fight works here, one thing at a time on Hilde's straw dummy: full swings, the parry, the
+     * roll, the dash.
+     */
     TALK_HILDE("hilde", Cast.HILDE, BarChrome.Icon.COMPASS),
     TALENT(null, Cast.HILDE, BarChrome.Icon.STAR),
     DRILL_FINISHER("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     DRILL_PARRY("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     DRILL_ROLL("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
     DRILL_DASH("drill_center", Cast.HILDE, BarChrome.Icon.FLAG),
+    /**
+     * 2026-12-04 (Robb: "das man erstmal alles grob an nem dummy durch geht. und dann sagt er, man solle bei echten
+     * monstern testen"): after the straw dummy, the real thing. The dead of the old graveyard under the Old Watch.
+     */
+    FIGHT_RESTLESS("graveyard", Cast.HILDE, BarChrome.Icon.FLAG),
     /** Everything at once: Old Clanger. */
     GO_FLAT("arena_gate_north", Cast.HILDE, BarChrome.Icon.COMPASS),
     BOSS("clanger", null, BarChrome.Icon.WARN),

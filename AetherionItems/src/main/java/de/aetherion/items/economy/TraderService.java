@@ -1,5 +1,7 @@
 package de.aetherion.items.economy;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -9,16 +11,13 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -78,14 +77,6 @@ public final class TraderService implements Listener {
                 && item.getItemMeta().getPersistentDataContainer().has(ItemKeys.traderAnchor(), PersistentDataType.BYTE);
     }
 
-    public static boolean isTrader(org.bukkit.entity.Entity entity) {
-        if (entity == null) {
-            return false;
-        }
-        String id = entity.getPersistentDataContainer().get(ItemKeys.traderNpc(), PersistentDataType.STRING);
-        return "trader".equals(id);
-    }
-
     public void open(Player player) {
         if (player == null) {
             return;
@@ -140,29 +131,10 @@ public final class TraderService implements Listener {
         }
         Location location = event.getClickedBlock().getRelative(event.getBlockFace()).getLocation().add(0.5, 0, 0.5);
         location.setYaw(player.getLocation().getYaw() + 180F);
-        spawn(location);
-        player.sendMessage("§aSpawned the trader.");
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onClickNpc(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (!isTrader(event.getRightClicked())) {
-            return;
-        }
-        if (de.aetherion.items.world.NpcRemoverListener.isRemover(event.getPlayer().getInventory().getItemInMainHand())) {
-            return;
-        }
-        event.setCancelled(true);
-        open(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDamage(EntityDamageEvent event) {
-        if (isTrader(event.getEntity())) {
-            event.setCancelled(true);
+        if (ServiceNpcs.place(plugin, ServiceNpcs.TRADER, location)) {
+            player.sendMessage("§aPlaced the Trader.");
+        } else {
+            player.sendMessage("§cFailed to place the Trader (FancyNPC / Quests missing?).");
         }
     }
 
@@ -231,49 +203,12 @@ public final class TraderService implements Listener {
         returnItems(player, event.getInventory());
     }
 
-    public boolean despawn(org.bukkit.entity.Entity entity) {
-        if (!isTrader(entity)) {
-            return false;
-        }
-        entity.remove();
-        return true;
-    }
-
-    private void spawn(Location location) {
-        Villager villager = location.getWorld().spawn(location, Villager.class, spawned -> {
-            spawned.setCustomName("§6Trader");
-            spawned.setCustomNameVisible(true);
-            spawned.setAI(false);
-            spawned.setInvulnerable(true);
-            spawned.setCollidable(false);
-            spawned.setSilent(true);
-            spawned.setPersistent(true);
-            spawned.setRemoveWhenFarAway(false);
-            spawned.setProfession(Villager.Profession.NITWIT);
-            spawned.getPersistentDataContainer().set(ItemKeys.traderNpc(), PersistentDataType.STRING, "trader");
-        });
-        villager.setProfession(Villager.Profession.NITWIT);
-    }
-
     private void despawnNearest(Player player) {
-        org.bukkit.entity.Entity closest = null;
-        double best = 8.0;
-        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(8, 8, 8)) {
-            if (!isTrader(entity)) {
-                continue;
-            }
-            double distance = entity.getLocation().distanceSquared(player.getLocation());
-            if (distance < best * best) {
-                best = Math.sqrt(distance);
-                closest = entity;
-            }
+        if (ServiceNpcs.forget(ServiceNpcs.TRADER)) {
+            player.sendMessage("§eDespawned the Trader.");
+        } else {
+            player.sendMessage("§cNo Trader placed.");
         }
-        if (closest == null) {
-            player.sendMessage("§cNo trader nearby.");
-            return;
-        }
-        closest.remove();
-        player.sendMessage("§eDespawned the trader.");
     }
 
     private void sell(Player player, Inventory inventory) {
@@ -305,7 +240,7 @@ public final class TraderService implements Listener {
         }
         coins.add(player, total);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.15f);
-        player.sendMessage("§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
+        Spoken.line(player, "§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
         if (skipped > 0) {
             player.sendMessage("§7Left " + skipped + " stacks. Gear sells on the Auction House.");
         }
@@ -337,7 +272,7 @@ public final class TraderService implements Listener {
         }
         coins.add(player, total);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.15f);
-        player.sendMessage("§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
+        Spoken.line(player, "§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
         refresh(player, inventory);
     }
 
@@ -351,8 +286,7 @@ public final class TraderService implements Listener {
                 continue;
             }
             inventory.setItem(slot, null);
-            player.getInventory().addItem(item).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
         }
     }
 

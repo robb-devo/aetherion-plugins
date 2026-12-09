@@ -168,7 +168,7 @@ public final class CodexHubGUI {
             List<String> lore = new ArrayList<>();
             if (skills != null) {
                 int level = skills.accountLevel(player);
-                lore.add("§7Aetherion Level " + AetherionLevel.coloredLevel(level) + " §8· " + AetherionLevel.coloredTitle(level));
+                lore.add("§7Level " + AetherionLevel.coloredLevel(level) + " §8· " + AetherionLevel.coloredTitle(level));
                 lore.add(AetherionLevel.bar(skills.accountXp(player)));
             }
             lore.add("");

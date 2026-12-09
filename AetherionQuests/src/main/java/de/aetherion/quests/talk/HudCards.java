@@ -189,6 +189,8 @@ public final class HudCards implements Listener {
     private double depth;
     private double bigY;
     private double toastY;
+    /** Small cards go under the compass (Core HudNotes) where the pack HUD draws them; off = in front of the eyes. */
+    private boolean toastsUnderCompass = true;
     private float bigScale;
     private float titleScale;
     private float toastScale;
@@ -295,12 +297,24 @@ public final class HudCards implements Listener {
         long lastProbe = -10;
         Location lastAt;
         boolean shimmer;
+        /**
+         * The card rides the player in their own client (Core's ScreenRide): it stands still on the screen. Its
+         * pictures are shifted by {@code rideY / rideZ} (blocks, in the view's frame) because the seat is a little
+         * above the eye; the shift is right for the view's pitch {@code ridePitch} and follows it in big steps.
+         */
+        boolean riding;
+        float rideY;
+        float rideZ;
+        float ridePitch;
 
         Shown(Card card, UUID owner) {
             this.card = card;
             this.owner = owner;
         }
     }
+
+    /** Cards ride the player in their own client ({@code hud-cards.ride}); see {@link Shown#riding}. */
+    private boolean ride = true;
 
     private HudCards(AetherionQuests plugin) {
         this.plugin = plugin;
@@ -332,8 +346,14 @@ public final class HudCards implements Listener {
         toastScale = (float) clamp(cfg.getDouble("hud-cards.toast-scale", 0.24), 0.08, 0.8);
         bigHold = (int) clamp(cfg.getInt("hud-cards.big-hold-ticks", 80), 30, 400);
         toastHold = (int) clamp(cfg.getInt("hud-cards.toast-hold-ticks", 56), 20, 300);
-        bigStay = cfg.getBoolean("hud-cards.big-stay", false);
-        staySneakOnly = bigStay && "sneak".equalsIgnoreCase(cfg.getString("hud-cards.big-stay-close", "both"));
+        toastsUnderCompass = cfg.getBoolean("hud-cards.toasts-under-compass", true);
+        ride = cfg.getBoolean("hud-cards.ride", true);
+        // 2026-12-05 (Robb: "mining 10 ist nicht gesaved, wird während des minings sofort weg geklickt"): staying
+        // was a switch that only two live configs had set, so on the mainland a big card still went with the next
+        // swing of the pickaxe. Now it is how big cards are everywhere: they stay until the player sneaks, and a
+        // click never closes one. Both keys can still be set otherwise.
+        bigStay = cfg.getBoolean("hud-cards.big-stay", true);
+        staySneakOnly = bigStay && "sneak".equalsIgnoreCase(cfg.getString("hud-cards.big-stay-close", "sneak"));
         stayRead = (int) clamp(cfg.getInt("hud-cards.big-stay-read-ticks", 40), 6, 200);
         stayCalm = (int) clamp(cfg.getInt("hud-cards.big-stay-calm-ticks", 20), 0, 100);
         plugin.getLogger().info("Screen cards " + (enabled ? "on" : "off")
@@ -373,7 +393,11 @@ public final class HudCards implements Listener {
         if (card == null || !enabledFor(player)) {
             return false;
         }
-        card = wrapped(journal(card));
+        card = journal(card);
+        if (card.kind() == Kind.TOAST && toastsUnderCompass && underCompass(player, card)) {
+            return true;
+        }
+        card = wrapped(card);
         if (bigStay && card.kind() == Kind.BIG) {
             card = withCloseHint(player, card, staySneakOnly);
         }
@@ -385,6 +409,41 @@ public final class HudCards implements Listener {
             now.endAt = Math.min(now.endAt, tick + 1);
         }
         return true;
+    }
+
+    /**
+     * A small card goes under the compass, top right (Core HudNotes, drawn by the pack HUD), not in front of the eyes:
+     * the middle stays for talk and big moments (Robb, 2026-12-02). False when that HUD is not drawing for this player;
+     * then the card shows the old way.
+     */
+    private boolean underCompass(Player player, Card c) {
+        LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+        List<Component> rows = new ArrayList<>();
+        if (c.rows() != null) {
+            for (Row row : c.rows()) {
+                if (row != null && row.text() != null && !row.text().isBlank()) {
+                    rows.add(legacy.deserialize(row.text()));
+                }
+            }
+        }
+        if (c.footer() != null && !c.footer().isBlank()) {
+            for (String line : c.footer().split("\n")) {
+                if (!line.isBlank()) {
+                    rows.add(legacy.deserialize(line));
+                }
+            }
+        }
+        de.aetherion.core.api.BarChrome.Icon icon = c.header() == null
+                ? de.aetherion.core.api.BarChrome.Icon.QUEST_READY : de.aetherion.core.api.BarChrome.Icon.STAR;
+        // a little longer than the old card: it waits in the corner, it does not stand in the way
+        int ticks = toastHold + 26 + 16 * Math.max(0, rows.size() - 1);
+        // its chime plays from Core once the note is on screen (it may wait its turn)
+        try {
+            return de.aetherion.core.api.HudNotes.show(player, icon,
+                    legacy.deserialize(c.title() == null ? "" : c.title()), c.accent(), rows, ticks);
+        } catch (LinkageError ex) {
+            return false;
+        }
     }
 
     /** Stay mode: the card's last line says how it goes away. */
@@ -550,8 +609,69 @@ public final class HudCards implements Listener {
         }
     }
 
+    /** The card's displays, for the seat. */
+    private static List<Entity> displays(Shown sh) {
+        List<Entity> out = new ArrayList<>(sh.pieces.size());
+        for (Piece p : sh.pieces) {
+            if (p.display.isValid()) {
+                out.add(p.display);
+            }
+        }
+        return out;
+    }
+
+    /** Sets the shift that brings a riding card from its seat down to the eye, for the view's pitch now. */
+    private static void rideShift(Player player, Shown sh) {
+        double above = de.aetherion.core.api.ScreenRide.above(player);
+        float pitch = player.getLocation().getPitch();
+        double rad = Math.toRadians(pitch);
+        sh.ridePitch = pitch;
+        sh.rideY = (float) (-above * Math.cos(rad));
+        sh.rideZ = (float) (-above * Math.sin(rad));
+    }
+
+    /**
+     * A riding card: the client keeps it at the player, so nothing is moved here every tick. The seat is said again
+     * every half second (the server's own passenger list would drop it), the shift follows the view once it has
+     * turned up or down by a good piece and the card has finished drawing itself, and the displays' real place is
+     * brought along only so that the server keeps showing them (a walk away, another world).
+     */
+    private void ride(Player player, Shown sh) {
+        long age = tick - sh.born;
+        if (age % 10 == 2) {
+            if (!de.aetherion.core.api.ScreenRide.seat(player, displays(sh))) {
+                sh.riding = false;
+                moveAll(sh, 1);
+                return;
+            }
+        }
+        if (sh.closeAt < 0 && age > sh.revealEnd + 4
+                && Math.abs(player.getLocation().getPitch() - sh.ridePitch) > 14f) {
+            rideShift(player, sh);
+            moveAll(sh, 3);
+        }
+        Location eye = player.getEyeLocation();
+        if (sh.lastAt == null || sh.lastAt.getWorld() != eye.getWorld() || sh.lastAt.distanceSquared(eye) > 36.0) {
+            sh.lastAt = eye;
+            for (Piece p : sh.pieces) {
+                if (p.display.isValid()) {
+                    p.display.teleport(eye);
+                }
+            }
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && sh.riding) {
+                    de.aetherion.core.api.ScreenRide.seat(player, displays(sh));
+                }
+            }, 2L);
+        }
+    }
+
     /** Move every piece to the eye, ahead by speed × (ping + a tick of interpolation); nothing to send when still. */
     private void follow(Player player, Shown sh) {
+        if (sh.riding) {
+            ride(player, sh);
+            return;
+        }
         Location eye = player.getEyeLocation();
         Motion m = motion.computeIfAbsent(player.getUniqueId(), k -> new Motion());
         Vector now = eye.toVector();
@@ -947,10 +1067,31 @@ public final class HudCards implements Listener {
         if (sh.pieces.isEmpty()) {
             return null;
         }
+        // 2026-12-06 (Robb: the cards drag behind when you walk): the card rides the player in their own client
+        // and stands still on the screen. Without ProtocolLib it is moved to the eye every tick as before.
+        if (ride) {
+            sh.riding = true;
+            sh.lastAt = eye;
+            rideShift(player, sh);
+        }
         // back to front: the client draws them in the order it learns of them
         for (Piece p : sh.pieces) {
             applyNow(sh, p);
             player.showEntity(plugin, p.display);
+        }
+        if (sh.riding) {
+            boolean seated;
+            try {
+                seated = de.aetherion.core.api.ScreenRide.seat(player, displays(sh));
+            } catch (LinkageError ex) {
+                seated = false;
+            }
+            if (!seated) {
+                sh.riding = false;
+                for (Piece p : sh.pieces) {
+                    applyNow(sh, p);
+                }
+            }
         }
         if (big) {
             sh.revealEnd = 12L + sh.tiles.size() * 5L + sh.rows * 4L + 4L;
@@ -1475,6 +1616,9 @@ public final class HudCards implements Listener {
             t.mul(k);
             s.mul(k);
         }
+        if (sh.riding) {
+            t.add(0f, sh.rideY, sh.rideZ);
+        }
         return new Transformation(t, left, s, new Quaternionf());
     }
 
@@ -1526,6 +1670,11 @@ public final class HudCards implements Listener {
 
     /** The one chat line a big card leaves behind, its hover the whole card. */
     private void summary(Player player, Card c) {
+        // 2026-12-05 (Robb: "ebenfalls spamt der foreman das man ne quest erledigt hat im chat"): a card used to
+        // leave one line in the chat. The card is the message; the chat line only comes back by config.
+        if (!plugin.getConfig().getBoolean("hud-cards.summary-in-chat", false)) {
+            return;
+        }
         if (c.summary() == null || c.summary().isBlank()) {
             return;
         }

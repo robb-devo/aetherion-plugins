@@ -1,6 +1,9 @@
 package de.aetherion.mining.veins;
 
+import de.aetherion.core.npc.FancyBody;
 import de.aetherion.mining.AetherionMining;
+
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -8,9 +11,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Interaction;
-import org.bukkit.entity.Villager;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -20,14 +23,28 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * The Foreman who ships miners down to Jawcamp: admin-placed with an anchor (spot saved in {@code npcs.yml}), plus his
+ * twin at the Veins hub who sends them back up. Both are FancyNpcs bodies in a painted skin ({@link FancyBody},
+ * {@code ae_veins_*}) with his name on a small label; no villagers (without FancyNpcs he is not placed). Clicks reach
+ * {@link VeinsListener} through {@link #onClick}.
+ */
 public final class VeinsNpcs {
 
     public static final String ID = "veins_foreman";
     public static final String DISPLAY = "Foreman";
+    /** FancyNpcs name prefix of the Foreman's bodies. */
+    public static final String BODY_PREFIX = "ae_veins_";
+    private static final String ENTRANCE_BODY = BODY_PREFIX + "foreman";
+    /** The hub Foreman is one body per Veins world: {@code ae_veins_exit_<world>}. */
+    private static final String EXIT_PREFIX = BODY_PREFIX + "exit_";
+    private static final String CAST_ID = "veins_foreman";
 
     private final AetherionMining plugin;
     private final File file;
     private Location entrance;
+    private FancyBody.Click clickHandler;
+    private boolean routed;
 
     public VeinsNpcs(AetherionMining plugin) {
         this.plugin = plugin;
@@ -38,6 +55,7 @@ public final class VeinsNpcs {
         return new NamespacedKey(plugin, "veins_npc");
     }
 
+    /** Tagged entities of the Foreman: his name labels, and the villager bodies and hitboxes of older builds. */
     public static boolean isNpc(Entity entity) {
         if (entity == null) {
             return false;
@@ -105,7 +123,7 @@ public final class VeinsNpcs {
                 (float) config.getDouble("entrance.yaw"),
                 (float) config.getDouble("entrance.pitch")
         );
-        // Always clear first — persistent villagers stack on every reload otherwise.
+        // Always clear first: persistent labels (and old builds' villagers) stack on every reload otherwise.
         removeAllEntrances(world);
         spawnAt(entrance, false);
     }
@@ -127,6 +145,7 @@ public final class VeinsNpcs {
     }
 
     public void removeEntrance() {
+        FancyBody.remove(ENTRANCE_BODY);
         removeAround(entrance);
         entrance = null;
         if (file.exists() && !file.delete()) {
@@ -134,18 +153,40 @@ public final class VeinsNpcs {
         }
     }
 
-    public boolean tryRemoveClicked(Entity entity) {
-        if (!isNpc(entity)) {
-            return false;
+    /** Clicks on the Foreman's bodies go to {@code handler} (registered once FancyNpcs is up). */
+    public void onClick(FancyBody.Click handler) {
+        this.clickHandler = handler;
+        routeClicks();
+    }
+
+    private void routeClicks() {
+        if (routed || clickHandler == null || !FancyBody.available()) {
+            return;
         }
-        Location at = entity.getLocation();
-        if (entrance != null && at.getWorld() != null && at.getWorld().equals(entrance.getWorld())
-                && at.distanceSquared(entrance) < 16) {
+        FancyBody.onClick(plugin, BODY_PREFIX, clickHandler);
+        routed = true;
+    }
+
+    /** Admin sneak-click on a Foreman body ({@code name} as FancyNpcs reports it): takes that one away. */
+    public boolean tryRemoveClicked(String name) {
+        if (ENTRANCE_BODY.equals(name)) {
             removeEntrance();
             return true;
         }
-        entity.remove();
-        return true;
+        if (name != null && name.startsWith(EXIT_PREFIX)) {
+            Location at = FancyBody.location(name);
+            FancyBody.remove(name);
+            if (at != null && at.getWorld() != null) {
+                removeHub(at.getWorld());
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static String exitBody(World world) {
+        String clean = world.getName().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        return EXIT_PREFIX + (clean.length() > 24 ? clean.substring(0, 24) : clean);
     }
 
     private void spawnAt(Location location, boolean exit) {
@@ -156,34 +197,25 @@ public final class VeinsNpcs {
             removeAround(location);
         }
         location.getWorld().getChunkAt(location).load();
-        Villager villager = location.getWorld().spawn(location, Villager.class);
-        villager.setCustomName("§6" + DISPLAY);
-        // false = name only when looking at him, not through walls
-        villager.setCustomNameVisible(false);
-        villager.setAI(false);
-        villager.setInvulnerable(true);
-        villager.setCollidable(true);
-        villager.setSilent(true);
-        villager.setGravity(false);
-        villager.setRemoveWhenFarAway(false);
-        villager.setPersistent(true);
-        villager.setAdult();
-        villager.setAgeLock(true);
-        villager.setProfession(Villager.Profession.NITWIT);
-        villager.setVillagerLevel(1);
-        villager.setVillagerExperience(0);
-        villager.setRecipes(List.of());
-        villager.addScoreboardTag(ID);
-        villager.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_PICKAXE));
-        tag(villager, exit ? "exit" : "entrance");
-
-        Interaction hitbox = location.getWorld().spawn(location, Interaction.class);
-        hitbox.setInteractionWidth(1.2f);
-        hitbox.setInteractionHeight(2.2f);
-        hitbox.setResponsive(true);
-        hitbox.setPersistent(true);
-        hitbox.addScoreboardTag(ID);
-        tag(hitbox, exit ? "exit" : "entrance");
+        routeClicks();
+        FancyBody.Spec spec = new FancyBody.Spec(plugin, exit ? exitBody(location.getWorld()) : ENTRANCE_BODY, location)
+                .skin(CAST_ID, false)
+                .hand(new ItemStack(Material.IRON_PICKAXE))
+                .turnToPlayer(true, 6);
+        if (!FancyBody.spawn(spec)) {
+            return;
+        }
+        // his name as the villager showed it: only up close, not through walls
+        TextDisplay label = location.getWorld().spawn(location.clone().add(0, 2.3, 0), TextDisplay.class, d -> {
+            d.text(LegacyComponentSerializer.legacySection().deserialize("§6" + DISPLAY));
+            d.setBillboard(Display.Billboard.CENTER);
+            d.setShadowed(true);
+            d.setSeeThrough(false);
+            d.setViewRange(0.2f);
+            d.setPersistent(true);
+        });
+        label.addScoreboardTag(ID);
+        tag(label, exit ? "exit" : "entrance");
     }
 
     private void tag(Entity entity, String kind) {
@@ -239,6 +271,7 @@ public final class VeinsNpcs {
     }
 
     private void removeHub(World world) {
+        FancyBody.remove(exitBody(world));
         for (Entity entity : List.copyOf(world.getEntities())) {
             if (!isNpc(entity)) {
                 continue;

@@ -10,6 +10,7 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
@@ -95,8 +96,9 @@ public final class IslandLink implements Listener {
         register(map, new Shim("guild", "Your guild (crosses to the Isles)", List.of("g", "gilde", "aetherguild"),
                 List.of("create", "invite", "accept", "deny", "leave", "kick", "rank", "home", "project", "build",
                         "land", "belts", "disband", "menu", "quarry")));
-        register(map, new Shim("friend", "Friends and island visits (crosses to the Isles)", List.of("friends", "freund", "freunde"),
-                List.of("add", "accept", "deny", "remove", "visit", "list")));
+        // friends stay here (2026-12-06, Robb: the journal's Friends button sent him to the Isles' dock): the page
+        // and the requests work on every server, only a visit crosses
+        register(map, new FriendShim());
         remote = !registered.isEmpty();
         if (remote) {
             List<String> old = plugin.getConfig().isSet("network.islands.old-worlds")
@@ -176,7 +178,7 @@ public final class IslandLink implements Listener {
         return true;
     }
 
-    private final class Shim extends Command {
+    private class Shim extends Command {
 
         private final List<String> wanted;
         private final List<String> subs;
@@ -229,6 +231,110 @@ public final class IslandLink implements Listener {
             }
             return List.of();
         }
+    }
+
+    /** {@code /friend}: the friends page and requests here (one list for the network), {@code visit} crosses. */
+    private final class FriendShim extends Shim {
+
+        private de.aetherion.core.social.FriendsPage page;
+
+        FriendShim() {
+            super("friend", "Friends, requests and island visits", List.of("friends", "freund", "freunde"),
+                    List.of("add", "accept", "deny", "remove", "visit", "list"));
+        }
+
+        private de.aetherion.core.social.FriendsPage page() {
+            if (page == null) {
+                page = de.aetherion.core.social.FriendsPage.start(plugin, (player, name) -> visit(player, name));
+            }
+            return page;
+        }
+
+        private void visit(Player player, String name) {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline() && !router.travel(player, islandsServer(), RouteBook.Kind.COMMAND, "friend visit " + name,
+                        NetworkRouter.DEPART_ISLANDS, "friend")) {
+                    player.sendMessage(t(player, "§7The isles are out of reach right now, try again in a moment.",
+                            "§7Die Inseln sind gerade nicht erreichbar, versuch es gleich noch mal."));
+                }
+            });
+        }
+
+        @Override
+        public boolean execute(CommandSender sender, String label, String[] args) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Players only.");
+                return true;
+            }
+            if (!de.aetherion.core.social.FriendBook.available()) {
+                return super.execute(sender, label, args);
+            }
+            String sub = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
+            String name = args.length > 1 ? args[1] : null;
+            UUID me = player.getUniqueId();
+            switch (sub) {
+                case "list", "menu" -> page().open(player);
+                case "visit" -> {
+                    if (name == null) {
+                        page().open(player);
+                    } else {
+                        visit(player, name);
+                    }
+                }
+                case "add" -> {
+                    if (name == null) {
+                        player.sendMessage(t(player, "§7/friend add <name>", "§7/friend add <Name>"));
+                        return true;
+                    }
+                    Player here = Bukkit.getPlayerExact(name);
+                    OfflinePlayer other = here != null ? here : Bukkit.getOfflinePlayerIfCached(name);
+                    if (other == null || other.getUniqueId().equals(me)) {
+                        player.sendMessage(t(player, "§7Nobody by that name has played here yet.",
+                                "§7Niemand mit diesem Namen war schon hier."));
+                        return true;
+                    }
+                    String otherName = other.getName() == null ? name : other.getName();
+                    if (!de.aetherion.core.social.FriendBook.ask(me, player.getName(), other.getUniqueId(), otherName)) {
+                        player.sendMessage(t(player, "§7Already friends, or your list is full.",
+                                "§7Schon befreundet, oder deine Liste ist voll."));
+                        return true;
+                    }
+                    player.sendMessage(t(player, "§7Request sent to §f" + otherName + "§7.", "§7Anfrage an §f" + otherName + " §7geschickt."));
+                    if (here != null) {
+                        de.aetherion.core.api.HudNotes.whisper(here, de.aetherion.core.api.BarChrome.Icon.ARROW,
+                                net.kyori.adventure.text.Component.text(t(here, "Friend request", "Freundschaftsanfrage"),
+                                        net.kyori.adventure.text.format.NamedTextColor.WHITE),
+                                net.kyori.adventure.text.format.NamedTextColor.GRAY,
+                                List.of(net.kyori.adventure.text.Component.text(player.getName() + t(here, " · /friend", " · /friend"),
+                                        net.kyori.adventure.text.format.NamedTextColor.GRAY)), 120);
+                    }
+                }
+                case "accept", "deny", "remove" -> {
+                    UUID other = name == null ? null : de.aetherion.core.social.FriendBook.byName(me, name);
+                    boolean done = other != null && switch (sub) {
+                        case "accept" -> de.aetherion.core.social.FriendBook.accept(me, player.getName(), other);
+                        case "deny" -> de.aetherion.core.social.FriendBook.deny(me, other);
+                        default -> de.aetherion.core.social.FriendBook.remove(me, other);
+                    };
+                    if (!done) {
+                        page().open(player);
+                        return true;
+                    }
+                    player.sendMessage(switch (sub) {
+                        case "accept" -> t(player, "§7You and §f" + name + " §7are friends now.", "§7Du und §f" + name + " §7seid jetzt befreundet.");
+                        case "deny" -> t(player, "§7Request declined.", "§7Anfrage abgelehnt.");
+                        default -> t(player, "§f" + name + " §7is off your list.", "§f" + name + " §7ist nicht mehr auf deiner Liste.");
+                    });
+                }
+                default -> page().open(player);
+            }
+            return true;
+        }
+    }
+
+    private static String t(Player player, String en, String de) {
+        de.aetherion.core.api.LangAccess lang = AetherServices.lang();
+        return lang != null && lang.german(player) ? de : en;
     }
 
     // ------------------------------------------------------------------ old island worlds (closed)

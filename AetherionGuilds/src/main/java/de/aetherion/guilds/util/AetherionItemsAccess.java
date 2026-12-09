@@ -33,7 +33,7 @@ public final class AetherionItemsAccess {
     public static String islandHint() {
         ProgressAccess progress = AetherServices.progress();
         if (progress == null) {
-            return "§7Reach Aetherion Level §f20 §7to claim your island.";
+            return "§7Reach Level §f20 §7to claim your island.";
         }
         return progress.islandHint();
     }
@@ -49,7 +49,7 @@ public final class AetherionItemsAccess {
     public static String guildHint() {
         ProgressAccess progress = AetherServices.progress();
         if (progress == null) {
-            return "§7Reach Aetherion Level §f75 §7to unlock.";
+            return "§7Reach Level §f75 §7to unlock.";
         }
         return progress.guildHint();
     }

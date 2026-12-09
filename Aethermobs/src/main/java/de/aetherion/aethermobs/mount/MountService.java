@@ -7,6 +7,8 @@ import de.aetherion.aethermobs.pet.PetInstance;
 import de.aetherion.aethermobs.pet.body.PetBody;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudFocus;
 import de.aetherion.core.api.AetherServices;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -76,6 +78,7 @@ public final class MountService implements Listener, Runnable {
     private final NamespacedKey ownerKey;
     private final NamespacedKey ownedKey;
     private final NamespacedKey entityKey;
+    private final NamespacedKey toldKey;
     private final Map<UUID, Active> active = new HashMap<>();
     private final Map<UUID, Long> lastCall = new HashMap<>();
     private BukkitTask task;
@@ -90,20 +93,61 @@ public final class MountService implements Listener, Runnable {
         /** False while it waits in front of its rider (called, not mounted yet). */
         boolean ridden;
         int waiting;
+        /** Server tick of the climb. The click that puts the rider up also "uses" the horseshoes in their hand. */
+        int mountedTick;
+        /** Breath left, 0..type.stamina(). */
+        double stamina;
+        /** Ticks into the running gallop, -1 while it trots. */
+        int gallop = -1;
+        /** Ticks since the last gallop ended. */
+        int rested = 1000;
+        /** Out of breath: no new gallop until some of it is back. */
+        boolean winded;
+        /** Pace on the horse right now, times the kind's speed. */
+        double pace = 1.0;
+        boolean forwardHeld;
+        int lastPress = -1000;
+        int released;
+        /** Ticks forward has been held in a row (steering packets), and ticks the horse has moved in a row. */
+        int heldTicks;
+        int movingTicks;
+        int still;
+        double lastX;
+        double lastZ;
 
         Active(MountType type, Horse horse, ItemDisplay anchor, PetBody body) {
             this.type = type;
             this.horse = horse;
             this.anchor = anchor;
             this.body = body;
+            this.stamina = type.stamina();
         }
     }
 
+    /** The stamina strip's id under the crosshair (drawn slim, see HudFocus.slim). */
+    private static final String FOCUS = "mount";
+    /** Two presses of forward this close together start a gallop (the client's own sprint tap is 7 ticks). */
+    private static final int DOUBLE_TAP = 8;
+    /** A gallop's start costs this share of the breath on top (no burst after burst). */
+    private static final double START_COST = 0.12;
+    /** No start below this share of the breath; a winded mount needs {@link #WINDED_BACK} first. */
+    private static final double START_MIN = 0.20;
+    private static final double WINDED_BACK = 0.40;
+    /** Breath comes back after this long at a trot. */
+    private static final int REST_TICKS = 20;
+    /** The burst eases into the gallop over this many ticks. */
+    private static final int DASH_EASE = 8;
+    /**
+     * The horse's own max health. Under 1.5 the client draws no mount hearts over the hotbar and keeps the hunger
+     * row (Robb 2026-12-05: "leben vom pferd bitte ausblenden"); the mount takes no damage anyway.
+     */
+    private static final double HIDDEN_HEALTH = 1.0;
+
     /** How long a called mount waits for its rider before it trots off (ticks). */
-    private static final int WAIT_TICKS = 45 * 20;
+    private static final int WAIT_TICKS = 15 * 20;
     /** A waiting mount trots off when its rider walks further than this. */
     private static final double WAIT_LEASH = 24.0;
-    private static final int APPEAR_TICKS = 12;
+    private static final int APPEAR_TICKS = 14;
 
     public MountService(AetherMobs plugin) {
         this.plugin = plugin;
@@ -111,6 +155,12 @@ public final class MountService implements Listener, Runnable {
         this.ownerKey = new NamespacedKey(plugin, "mount_owner");
         this.ownedKey = new NamespacedKey(plugin, "mounts_owned");
         this.entityKey = new NamespacedKey(plugin, "mount_entity");
+        this.toldKey = new NamespacedKey(plugin, "mount_gallop_told");
+        try {
+            de.aetherion.core.api.HudFocus.slim(FOCUS);
+        } catch (LinkageError older) {
+            // an older Core: the strip is drawn at full size
+        }
     }
 
     public void start() {
@@ -147,12 +197,22 @@ public final class MountService implements Listener, Runnable {
 
     // ------------------------------------------------------------------ items + ownership
 
+    /** Temper's Iron Horseshoes' look (AetherionQuests MountChain, pack model on minecraft:iron_nugget). */
+    private static final int HORSESHOES_CMD = 8611;
+
     /** The saddle that calls one mount for its owner. */
     public ItemStack saddle(MountType type, Player owner) {
         boolean de = owner != null && AetherServices.german(owner);
-        ItemStack item = new ItemStack(Material.SADDLE);
+        // Robb 2026-12-04: the horse's item looks like Temper's horseshoes in the bag and in the hand
+        // (Quests' CustomModelData 8611 on minecraft:iron_nugget); other mounts keep the saddle.
+        boolean shoes = type == MountType.STEPPE_HORSE;
+        ItemStack item = new ItemStack(shoes ? Material.IRON_NUGGET : Material.SADDLE);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            if (shoes) {
+                meta.setCustomModelData(HORSESHOES_CMD);
+                meta.setMaxStackSize(1);
+            }
             meta.displayName(Component.text("✦ " + type.name(de), NamedTextColor.GOLD)
                     .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
             List<Component> lore = new ArrayList<>();
@@ -180,7 +240,8 @@ public final class MountService implements Listener, Runnable {
     }
 
     public MountType typeOf(ItemStack item) {
-        if (item == null || item.getType() != Material.SADDLE || !item.hasItemMeta()) {
+        if (item == null || (item.getType() != Material.SADDLE && item.getType() != Material.IRON_NUGGET)
+                || !item.hasItemMeta()) {
             return null;
         }
         String id = item.getItemMeta().getPersistentDataContainer().get(typeKey, PersistentDataType.STRING);
@@ -224,9 +285,7 @@ public final class MountService implements Listener, Runnable {
         }
         player.getPersistentDataContainer().set(ownedKey, PersistentDataType.STRING, ids.toString());
         Map<Integer, ItemStack> left = player.getInventory().addItem(saddle(type, player));
-        for (ItemStack rest : left.values()) {
-            player.getWorld().dropItem(player.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(player, left.values());
     }
 
     public boolean isRiding(Player player) {
@@ -304,8 +363,8 @@ public final class MountService implements Listener, Runnable {
                 h.setJumpStrength(type.jump());
                 // a waiting mount stands still (no wandering off); it gets its legs when the rider is up
                 setBase(h, Attribute.GENERIC_MOVEMENT_SPEED, waits ? 0.0 : type.speed());
-                setBase(h, Attribute.GENERIC_MAX_HEALTH, type.health());
-                h.setHealth(type.health());
+                setBase(h, Attribute.GENERIC_MAX_HEALTH, HIDDEN_HEALTH);
+                h.setHealth(HIDDEN_HEALTH);
                 h.getPersistentDataContainer().set(entityKey, PersistentDataType.STRING, player.getUniqueId().toString());
                 // Pet-owned: the spawn guards, the Borderlands animal cull and the wildlife labels all leave it alone.
                 h.getPersistentDataContainer().set(AetherKeys.PET_ENTITY, PersistentDataType.BYTE, (byte) 1);
@@ -333,8 +392,9 @@ public final class MountService implements Listener, Runnable {
             body = PetBody.mount(new PetInstance(def, type.bodyRarity(), PetVariant.NORMAL), type.height());
             body.attach(plugin, anchor);
             if (waits) {
-                // it grows out of a breath of mist, as the pets arrive
-                body.presence(0.001f, 1f, APPEAR_TICKS);
+                // Robb 2026-12-04: growing out of nothing looked like a mud pile rising. It now arrives as a horse,
+                // a little small, and settles to full size over a soft moment.
+                body.presence(0.62f, 1f, APPEAR_TICKS);
             }
         } catch (Throwable ex) {
             plugin.getLogger().warning("[Mounts] body failed for " + type.id() + ": " + ex);
@@ -373,8 +433,184 @@ public final class MountService implements Listener, Runnable {
         }
         a.horse.addPassenger(a.anchor);
         a.ridden = true;
+        a.mountedTick = Bukkit.getCurrentTick();
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_SADDLE, SoundCategory.PLAYERS, 0.8f, 1.0f);
+        tellGallop(player);
         return true;
+    }
+
+    /** The first five rides say how to gallop (the short line, never chat). */
+    private void tellGallop(Player player) {
+        PersistentDataContainer pdc = player.getPersistentDataContainer();
+        int told = pdc.getOrDefault(toldKey, PersistentDataType.INTEGER, 0);
+        if (told >= 5) {
+            return;
+        }
+        pdc.set(toldKey, PersistentDataType.INTEGER, told + 1);
+        boolean de = AetherServices.german(player);
+        ActionBarLane.show(player, Component.text(de ? "Galopp: Linksklick oder zweimal kurz Vorwärts."
+                : "Gallop: left-click or tap forward twice.", NamedTextColor.GRAY), 120, 0);
+    }
+
+    // ------------------------------------------------------------------ gallop + breath
+
+    /**
+     * One tick of a ridden mount's pace and breath.
+     * <p>
+     * The horse is steered by its rider's client, which takes the horse's speed attribute from the server: a gallop
+     * is that attribute raised (a burst for a few ticks, then the gallop's pace), so it stays as smooth as the trot.
+     * A gallop starts on a double tap of forward (RideInput; the client does not send its sprint key on a horse) or
+     * a left-click, runs while forward is held and there is breath, and ends at once otherwise. Breath comes back at
+     * a trot. The strip under the crosshair shows only while breath is missing.
+     */
+    private void pace(Player rider, Active a) {
+        MountType type = a.type;
+        int now = Bukkit.getCurrentTick();
+        boolean knows = false;
+        boolean forward = false;
+        try {
+            knows = de.aetherion.core.api.RideInput.known() && de.aetherion.core.api.RideInput.fresh(rider);
+            forward = knows && de.aetherion.core.api.RideInput.forward(rider) > 0.5f;
+        } catch (LinkageError older) {
+            // an older Core: gallop by left-click only
+        }
+        if (knows) {
+            if (forward && !a.forwardHeld) {
+                if (now - a.lastPress <= DOUBLE_TAP) {
+                    startGallop(rider, a);
+                }
+                a.lastPress = now;
+            }
+            a.forwardHeld = forward;
+            a.released = forward ? 0 : a.released + 1;
+            a.heldTicks = forward ? a.heldTicks + 1 : 0;
+        }
+        Location at = a.horse.getLocation();
+        double moved = Math.abs(at.getX() - a.lastX) + Math.abs(at.getZ() - a.lastZ);
+        a.lastX = at.getX();
+        a.lastZ = at.getZ();
+        a.still = moved < 0.06 ? a.still + 1 : 0;
+        a.movingTicks = moved < 0.06 ? 0 : a.movingTicks + 1;
+        // 2026-12-06 (Robb's fourth run: "das pferd sprintet automatisch ... es soll nur sprinten, wenn man es
+        // bedient"): no gallop by itself any more (for one day it started after half a second of forward). It starts
+        // on a double tap of forward or a left-click, nothing else. The sprint key cannot do it: a 1.21.1 client
+        // does not send it while it sits on a horse, and sneak is the dismount.
+        if (a.gallop >= 0) {
+            a.gallop++;
+            a.stamina -= 1.0;
+            boolean stopped = knows ? a.released > 3 : a.still > 8;
+            if (a.stamina <= 0.0) {
+                a.stamina = 0.0;
+                a.winded = true;
+                endGallop(rider, a, true);
+            } else if (stopped || a.still > 12) {
+                endGallop(rider, a, false);
+            } else {
+                double want;
+                if (a.gallop <= type.dashTicks()) {
+                    want = type.dash();
+                } else if (a.gallop < type.dashTicks() + DASH_EASE) {
+                    double t = (a.gallop - type.dashTicks()) / (double) DASH_EASE;
+                    want = type.dash() + (type.gallop() - type.dash()) * t;
+                } else {
+                    want = type.gallop();
+                }
+                setPace(a, want);
+            }
+        } else {
+            a.rested++;
+            if (a.rested > REST_TICKS && a.stamina < type.stamina()) {
+                a.stamina = Math.min(type.stamina(), a.stamina + type.stamina() / (double) Math.max(1, type.recover()));
+                if (a.winded && a.stamina >= type.stamina() * WINDED_BACK) {
+                    a.winded = false;
+                }
+            }
+        }
+        strip(rider, a);
+    }
+
+    private void startGallop(Player rider, Active a) {
+        if (a.gallop >= 0 || !a.ridden) {
+            return;
+        }
+        MountType type = a.type;
+        if (a.winded || a.stamina < type.stamina() * START_MIN) {
+            rider.playSound(rider.getLocation(), Sound.ENTITY_HORSE_BREATHE, SoundCategory.NEUTRAL, 0.7f, 0.8f);
+            return;
+        }
+        a.stamina = Math.max(1.0, a.stamina - type.stamina() * START_COST);
+        a.gallop = 0;
+        a.still = 0;
+        a.released = 0;
+        setPace(a, type.dash());
+        Location at = a.horse.getLocation();
+        at.getWorld().playSound(at, Sound.ENTITY_HORSE_GALLOP, SoundCategory.NEUTRAL, 1.0f, 1.15f);
+        at.getWorld().playSound(at, Sound.ENTITY_HORSE_ANGRY, SoundCategory.NEUTRAL, 0.35f, 1.2f);
+        try {
+            if (de.aetherion.core.api.Vfx.active()) {
+                // one breath of dust at the hooves (the network's own look, no vanilla particles)
+                de.aetherion.core.api.Vfx.mist(at.clone().add(0.0, 0.25, 0.0), de.aetherion.core.api.Vfx.PALE, 1.1,
+                        new org.bukkit.util.Vector(0.0, 0.02, 0.0), 12);
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core: no dust
+        }
+    }
+
+    private void endGallop(Player rider, Active a, boolean spent) {
+        a.gallop = -1;
+        a.rested = 0;
+        setPace(a, 1.0);
+        if (spent) {
+            rider.playSound(rider.getLocation(), Sound.ENTITY_HORSE_BREATHE, SoundCategory.NEUTRAL, 0.9f, 0.85f);
+        }
+    }
+
+    private static void setPace(Active a, double pace) {
+        if (Math.abs(pace - a.pace) < 0.004) {
+            return;
+        }
+        a.pace = pace;
+        setBase(a.horse, Attribute.GENERIC_MOVEMENT_SPEED, a.type.speed() * pace);
+    }
+
+    /** The breath strip under the crosshair: up while galloping or catching breath, gone when full. */
+    private void strip(Player rider, Active a) {
+        if (a.gallop < 0 && a.stamina >= a.type.stamina()) {
+            return;
+        }
+        if ((a.age & 1) != 0) {
+            return;
+        }
+        try {
+            double fill = a.stamina / Math.max(1, a.type.stamina());
+            boolean german = AetherServices.german(rider);
+            HudFocus.Tint tint = a.winded ? HudFocus.Tint.BAD
+                    : a.gallop < 0 ? HudFocus.Tint.IDLE
+                    : fill < 0.25 ? HudFocus.Tint.WARN
+                    : HudFocus.Tint.GOOD;
+            String label = a.winded ? (german ? "§7Außer Atem" : "§7Out of breath")
+                    : a.gallop >= 0 ? (german ? "§fGalopp" : "§fGallop") : (german ? "§7Atem" : "§7Breath");
+            HudFocus.show(rider, HudFocus.Focus
+                    .bar(FOCUS, BarChrome.Icon.PAW, label, Math.max(0.001, fill), tint)
+                    .priority(-5), 8);
+        } catch (LinkageError older) {
+            // an older Core: no strip
+        }
+    }
+
+    /** A left-click in the saddle spurs the mount on (the second way into a gallop). */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onSpur(org.bukkit.event.player.PlayerAnimationEvent event) {
+        if (event.getAnimationType() != org.bukkit.event.player.PlayerAnimationType.ARM_SWING) {
+            return;
+        }
+        Player player = event.getPlayer();
+        Active a = active.get(player.getUniqueId());
+        if (a == null || !a.ridden || Bukkit.getCurrentTick() - a.mountedTick < 10 || !isRiding(player)) {
+            return;
+        }
+        startGallop(player, a);
     }
 
     /**
@@ -476,6 +712,7 @@ public final class MountService implements Listener, Runnable {
         }
         active.remove(rider);
         a.dropped = true;
+        clearStrip(rider);
         Player player = Bukkit.getPlayer(rider);
         if (player != null && a.horse.getPassengers().contains(player)) {
             a.horse.removePassenger(player);
@@ -505,6 +742,14 @@ public final class MountService implements Listener, Runnable {
         }
     }
 
+    private static void clearStrip(UUID rider) {
+        try {
+            de.aetherion.core.api.HudFocus.clear(rider, FOCUS);
+        } catch (LinkageError older) {
+            // an older Core: there was no strip
+        }
+    }
+
     /** Sends the rider's mount away at once (null reason: quietly). */
     public void remove(UUID rider, String reason) {
         Active a = active.remove(rider);
@@ -512,6 +757,7 @@ public final class MountService implements Listener, Runnable {
             return;
         }
         a.dropped = true;
+        clearStrip(rider);
         try {
             a.body.remove();
         } catch (Throwable ignored) {
@@ -572,6 +818,9 @@ public final class MountService implements Listener, Runnable {
                 double drop = a.horse.getLocation().getY() - a.anchor.getLocation().getY();
                 a.body.setBaseY((float) drop);
             }
+            if (a.ridden) {
+                pace(rider, a);
+            }
             try {
                 Location at = a.horse.getLocation();
                 a.body.tick(1, at, at.getYaw(), false);
@@ -612,8 +861,21 @@ public final class MountService implements Listener, Runnable {
         }
         event.setCancelled(true);
         Player player = event.getPlayer();
+        if (type == MountType.STEPPE_HORSE && event.getItem().getType() == Material.SADDLE) {
+            // an old saddle in the hand: it becomes the horseshoes (same mount, same owner)
+            UUID was = ownerOf(event.getItem());
+            if (was == null || was.equals(player.getUniqueId())) {
+                player.getInventory().setItemInMainHand(saddle(type, player));
+            }
+        }
         boolean de = AetherServices.german(player);
         if (isRiding(player)) {
+            Active mine = active.get(player.getUniqueId());
+            if (mine != null && Bukkit.getCurrentTick() - mine.mountedTick < 10) {
+                // The same right-click that put the rider in the saddle (on the horse, horseshoes in the hand) also
+                // arrives here as a use of the horseshoes: that sent the mount away at once (Robb 2026-12-04).
+                return;
+            }
             leave(player.getUniqueId(), de ? "Dein Reittier läuft zurück in den Stall." : "Your mount trots back to the stable.");
             return;
         }

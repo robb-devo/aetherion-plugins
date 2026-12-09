@@ -23,8 +23,41 @@ import java.util.Map;
  */
 public final class JournalPage {
 
-    /** The ribbons, left to right in row 0 (column = ordinal). */
+    /**
+     * The chapters. Seven of them are ribbons in row 0 ({@link #column}); MARKET and CODEX have no ribbon of their own
+     * since 2026-12-09 (Robb and three testers: the book felt crowded, nine unnamed ribbons): the market shares the
+     * workshop's spread and the Codex is a line of the journey's ({@link #spread}). Both stay chapters for their
+     * sub-pages' frames and tails, and for the art, which is drawn by ordinal.
+     */
     public enum Chapter { TODAY, CHARACTER, JOURNEY, ATLAS, WORKSHOP, MARKET, CODEX, COMPANY, SETTINGS }
+
+    /** The spread a chapter's lines are written on: itself, or the chapter that took it in. */
+    public static Chapter spread(Chapter chapter) {
+        if (chapter == Chapter.MARKET) {
+            return Chapter.WORKSHOP;
+        }
+        return chapter == Chapter.CODEX ? Chapter.JOURNEY : chapter;
+    }
+
+    /**
+     * A ribbon's column in row 0, or -1 for a chapter without one. The six chapters of the book hang side by side
+     * from the left; Settings hangs alone at the right end, away from them.
+     */
+    public static int column(Chapter chapter) {
+        if (chapter == null) {
+            return -1;
+        }
+        return switch (chapter) {
+            case TODAY -> 0;
+            case CHARACTER -> 1;
+            case JOURNEY -> 2;
+            case ATLAS -> 3;
+            case WORKSHOP -> 4;
+            case COMPANY -> 5;
+            case SETTINGS -> 8;
+            case MARKET, CODEX -> -1;
+        };
+    }
 
     /** A ribbon's look; a chapter without one is not drawn (not found yet). */
     public enum Look { OPEN, ACTIVE, NEW, NEXT }
@@ -60,6 +93,19 @@ public final class JournalPage {
             Key.key("aetherion", "jrn_line_2"),
             Key.key("aetherion", "jrn_line_3"),
             Key.key("aetherion", "jrn_line_4"),
+    };
+    /** A label in two lines: its first line over the row's middle, its second under it (gen_journal_art.py). */
+    private static final Key[] HI_FONTS = {
+            Key.key("aetherion", "jrn_hi_1"),
+            Key.key("aetherion", "jrn_hi_2"),
+            Key.key("aetherion", "jrn_hi_3"),
+            Key.key("aetherion", "jrn_hi_4"),
+    };
+    private static final Key[] LO_FONTS = {
+            Key.key("aetherion", "jrn_lo_1"),
+            Key.key("aetherion", "jrn_lo_2"),
+            Key.key("aetherion", "jrn_lo_3"),
+            Key.key("aetherion", "jrn_lo_4"),
     };
 
     private JournalPage() {
@@ -101,10 +147,11 @@ public final class JournalPage {
         cursor[0] += PAGE_ADVANCE;
         for (Chapter chapter : Chapter.values()) {
             Look look = ribbons == null ? null : ribbons.get(chapter);
-            if (look == null) {
+            int column = column(chapter);
+            if (look == null || column < 0) {
                 continue;
             }
-            ChromePage.moveTo(glyphs, cursor, 6 + 18 * chapter.ordinal());
+            ChromePage.moveTo(glyphs, cursor, 6 + 18 * column);
             glyphs.append((char) (RIBBON + 4 * chapter.ordinal() + look.ordinal()));
             cursor[0] += RIBBON_ADVANCE;
         }
@@ -123,16 +170,23 @@ public final class JournalPage {
                 if (line == null || line.row() < 1 || line.row() > 4 || line.text() == null) {
                     continue;
                 }
-                String text = fit(line.text(), line.right() ? RIGHT_MAX : LEFT_MAX);
-                int width = TextWidth.legacy(text);
-                if (text.isEmpty() || width == TextWidth.UNKNOWN) {
-                    continue;
-                }
+                int max = line.right() ? RIGHT_MAX : LEFT_MAX;
                 int x = line.right() ? RIGHT_TEXT : LEFT_TEXT;
-                out.append(Component.text(BookPage.space(x - cursor[0]), NamedTextColor.WHITE));
                 Ink ink = line.ink() == null ? Ink.INK : line.ink();
-                out.append(Component.text(text, ink.colour).font(LINE_FONTS[line.row() - 1]));
-                cursor[0] = x + width;
+                String[] two = twoLines(line.text(), max);
+                String[] parts = two == null ? new String[] {fit(line.text(), max)} : two;
+                for (int i = 0; i < parts.length; i++) {
+                    String text = parts[i];
+                    int width = TextWidth.legacy(text);
+                    if (text.isEmpty() || width == TextWidth.UNKNOWN) {
+                        continue;
+                    }
+                    Key font = parts.length == 1 ? LINE_FONTS[line.row() - 1]
+                            : i == 0 ? HI_FONTS[line.row() - 1] : LO_FONTS[line.row() - 1];
+                    out.append(Component.text(BookPage.space(x - cursor[0]), NamedTextColor.WHITE));
+                    out.append(Component.text(text, ink.colour).font(font));
+                    cursor[0] = x + width;
+                }
             }
         }
         return out.build();
@@ -157,6 +211,18 @@ public final class JournalPage {
             Key.key("aetherion", "mgr_caption_1"),
             Key.key("aetherion", "mgr_caption_2"),
             Key.key("aetherion", "mgr_caption_3"),
+    };
+    /** Leaf lines: text two pixels right of the icon in column 0 or 5, up to the paper's edge (86, 171). */
+    private static final int LEAF_LEFT_TEXT = 26;
+    private static final int LEAF_RIGHT_TEXT = 116;
+    private static final int LEAF_LEFT_MAX = 63;
+    private static final int LEAF_RIGHT_MAX = 56;
+    private static final Key[] LEAF_LINE_FONTS = {
+            Key.key("aetherion", "jrn_line_0"),
+            Key.key("aetherion", "jrn_line_1"),
+            Key.key("aetherion", "jrn_line_2"),
+            Key.key("aetherion", "jrn_line_3"),
+            Key.key("aetherion", "jrn_line_4"),
     };
     /** Captions stay on the paper (inside the leather). */
     private static final int CAPTION_MIN_X = 6;
@@ -237,6 +303,7 @@ public final class JournalPage {
         private final java.util.Set<Integer> arrows = new java.util.HashSet<>();
         private final java.util.SortedSet<Integer> calls = new java.util.TreeSet<>();
         private final List<BookPage.Caption> captions = new java.util.ArrayList<>();
+        private final List<Line> lines = new java.util.ArrayList<>();
 
         private Leaf(ChromePage.Theme theme, int rows, Chapter chapter, String label) {
             this.theme = theme == null ? ChromePage.Theme.AETHER : theme;
@@ -296,6 +363,18 @@ public final class JournalPage {
             return this;
         }
 
+        /**
+         * A name beside the icon in column 0 (left page) or 5 (right page) of {@code row} 0..4, like the journal's
+         * own lines: a list page instead of captions under tiles (2026-12-04, Robb on the Teleports page: "absolut
+         * unübersichtlich ... bitte mal wirklich clean machen").
+         */
+        public Leaf line(int row, boolean right, String text, Ink ink) {
+            if (row >= 0 && row <= 4 && text != null) {
+                lines.add(new Line(row, right, text, ink));
+            }
+            return this;
+        }
+
         public Leaf captions(List<BookPage.Caption> list) {
             if (list != null) {
                 captions.addAll(list);
@@ -347,6 +426,18 @@ public final class JournalPage {
                 out.append(Component.text(text, captionInk(caption.state())).font(CAPTION_FONTS[row / 2]));
                 cursor[0] = left + width;
             }
+            for (Line line : lines) {
+                String text = fit(line.text(), line.right() ? LEAF_RIGHT_MAX : LEAF_LEFT_MAX);
+                int width = TextWidth.legacy(text);
+                if (text.isEmpty() || width == TextWidth.UNKNOWN || line.row() >= rows) {
+                    continue;
+                }
+                int x = line.right() ? LEAF_RIGHT_TEXT : LEAF_LEFT_TEXT;
+                out.append(Component.text(BookPage.space(x - cursor[0]), NamedTextColor.WHITE));
+                Ink ink = line.ink() == null ? Ink.INK : line.ink();
+                out.append(Component.text(text, ink.colour).font(LEAF_LINE_FONTS[line.row()]));
+                cursor[0] = x + width;
+            }
             return out.build();
         }
 
@@ -384,6 +475,42 @@ public final class JournalPage {
             case LOCKED -> Ink.FADED.colour;
             case NEXT -> Ink.AMBER.colour;
         };
+    }
+
+    /**
+     * A label that does not fit one line of {@code max} pixels, broken at a space into two lines that do (the second
+     * cut on ".." if even that is too little), a single long word divided with a hyphen; null when one line holds it.
+     */
+    static String[] twoLines(String text, int max) {
+        if (text == null) {
+            return null;
+        }
+        String plain = text.replaceAll("§.", "").trim();
+        int width = TextWidth.legacy(plain);
+        if (width == TextWidth.UNKNOWN || width <= max) {
+            return null;
+        }
+        int best = -1;
+        for (int i = plain.indexOf(' '); i > 0; i = plain.indexOf(' ', i + 1)) {
+            int w = TextWidth.legacy(plain.substring(0, i));
+            if (w == TextWidth.UNKNOWN || w > max) {
+                break;
+            }
+            best = i;
+        }
+        if (best < 0) {
+            // one long word ("Auktionshaus"): divided with a hyphen, three letters or more on either side
+            int hyphen = TextWidth.legacy("-");
+            for (int i = plain.length() - 3; i >= 3; i--) {
+                int w = TextWidth.legacy(plain.substring(0, i));
+                if (w != TextWidth.UNKNOWN && w + hyphen <= max && Character.isLetter(plain.charAt(i - 1))
+                        && Character.isLetter(plain.charAt(i))) {
+                    return new String[] {plain.substring(0, i) + "-", fit(plain.substring(i), max)};
+                }
+            }
+            return null;
+        }
+        return new String[] {plain.substring(0, best), fit(plain.substring(best + 1), max)};
     }
 
     /** Cuts {@code text} to {@code max} pixels, ending in ".." when it had to cut. Legacy colour codes are dropped. */

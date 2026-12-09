@@ -5,6 +5,7 @@ import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 
 import de.aetherion.core.AetherionCore;
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.HudStage;
 import de.aetherion.core.api.CharacterTransport;
 import de.aetherion.core.api.ExileArrivalEvent;
 import de.aetherion.core.exile.BlockRig;
@@ -454,10 +455,11 @@ public final class ExileArrival implements Listener {
         return transport == null || !transport.isArriving(player.getUniqueId());
     }
 
+    /** A line of the ferryman: the film's caption at the bottom of the frame (it was an action bar line). */
     private void line(Player player, Session s, String en, String de, double seconds) {
-        s.line = (Say.german(player) ? "§8Fährmann §7· " : "§8Ferryman §7· ") + Say.t(player, en, de);
-        s.lineUntil = s.tick + (int) (seconds * 20);
-        ActionBarLane.show(player, Component.text(s.line));
+        s.line = null;
+        HudStage.caption(player, Say.german(player) ? "Fährmann" : "Ferryman",
+                Say.t(player, en, de), (int) (seconds * 20));
     }
 
     private void cues(Player player, Session s, int k, double t, Location f) {
@@ -519,10 +521,10 @@ public final class ExileArrival implements Listener {
         if (!s.titled && t >= TITLE_AT) {
             s.titled = true;
             boolean de = Say.german(player);
-            player.showTitle(Title.title(
-                    Component.text(de ? "DAS EXIL" : "THE EXILE", NamedTextColor.WHITE, TextDecoration.BOLD),
-                    Component.text(de ? "der alte Hof von Eldervale" : "the old court of Eldervale", NamedTextColor.GRAY),
-                    Title.Times.times(Duration.ofMillis(1200), Duration.ofMillis(3600), Duration.ofMillis(1600))));
+            // the place card every arrival uses (Robb 2026-12-05: "es soll ruhig überall diese neuen orts karten
+            // nutzen"); where the pack HUD is not drawn it falls back to the big title by itself
+            HudStage.place(player, de ? "Das Exil" : "The Exile",
+                    de ? "der alte Hof von Eldervale" : "the old court of Eldervale");
         }
         switch (k) {
             case 500 -> line(player, s, "Still a light up there. Somebody's still up.",
@@ -930,6 +932,13 @@ public final class ExileArrival implements Listener {
             return;
         }
         saveShown();
+    }
+
+    /** A player wipe: the crossing film plays again for this player. */
+    public void forget(UUID id) {
+        if (id != null && shown.remove(id)) {
+            saveShown();
+        }
     }
 
     private void loadShown() {

@@ -81,7 +81,7 @@ public class MiningListener implements Listener {
             return;
         }
         Material material = block.getType();
-        if (!MiningBlocks.allows(material)) {
+        if (!MiningBlocks.allows(block)) {
             return;
         }
         if (veins(block) || block.hasMetadata("aetherion_spread_break")) {
@@ -103,6 +103,23 @@ public class MiningListener implements Listener {
      * If Paper still writes air, the next-tick fallback covers it.
      */
     private static void seal(org.bukkit.entity.Player player, Block block, BlockData original, long respawnSeconds) {
+        // The Lullveins are the daily vein (2026-12-09): ore mined there is gone until the morning's refill. The cell
+        // turns to the rock it lay in, and nothing grows back by the clock.
+        de.aetherion.mining.lullveins.Lullveins lullveins = AetherionMining.getInstance().getLullveins();
+        BlockData gone = lullveins == null ? null : lullveins.minedOut(block);
+        if (gone != null) {
+            block.setBlockData(gone, false);
+            if (player != null && player.isOnline()) {
+                player.sendBlockChange(block.getLocation(), gone);
+            }
+            Bukkit.getScheduler().runTask(AetherionMining.getInstance(), () -> {
+                Material now = block.getType();
+                if (now == Material.AIR || now == original.getMaterial()) {
+                    block.setBlockData(gone, false);
+                }
+            });
+            return;
+        }
         org.bukkit.block.data.BlockData bedrock = Material.BEDROCK.createBlockData();
         block.setBlockData(bedrock, false);
         if (player != null && player.isOnline()) {
@@ -114,9 +131,11 @@ public class MiningListener implements Listener {
                 block.setBlockData(bedrock, false);
             }
         });
+        SealLedger.note(block, original);
         Bukkit.getScheduler().runTaskLater(
                 AetherionMining.getInstance(),
                 () -> {
+                    SealLedger.done(block);
                     if (block.getType() == Material.BEDROCK) {
                         block.setBlockData(original, false);
                     }
@@ -145,6 +164,11 @@ public class MiningListener implements Listener {
             return;
         }
         seal(player, block, original.clone(), MiningRespawnTimes.seconds(original.getMaterial()));
+        // in the Lullveins the Siphon's ore sings too (voices for the Resonance Run)
+        de.aetherion.mining.lullveins.Lullveins lull = AetherionMining.getInstance().getLullveins();
+        if (player != null && lull != null) {
+            lull.siphoned(player, block, original.getMaterial());
+        }
     }
 
     private static boolean veinsEvent(BreakBlockEvent event) {
@@ -170,7 +194,7 @@ public class MiningListener implements Listener {
     }
 
     private static boolean allowsMining(Block block) {
-        return block != null && MiningBlocks.allows(block.getType());
+        return block != null && MiningBlocks.allows(block);
     }
 
     private static boolean isFarmIsland(Block block) {

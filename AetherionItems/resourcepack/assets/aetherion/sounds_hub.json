@@ -34,5 +34,14 @@
         "attenuation_distance": 160
       }
     ]
+  },
+  "hub.music": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/hall_of_realms",
+        "stream": true,
+        "volume": 0.7
+      }
+    ]
   }
 }

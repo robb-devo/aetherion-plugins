@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * First-fight tip: two chat lines with the bindings, once per player (PDC flag), re-readable with
+ * First-fight tip: one action bar line (parry key), once per player (PDC flag); the full map is
  * {@code /combat}. Bump {@link #VERSION} when the bindings change so everyone sees the new map once.
  * The keys are keybind components: every client shows its own binding (a player with his own layout looked
  * for "F" for ages).
@@ -38,7 +38,8 @@ final class CombatTutorial {
             return;
         }
         player.getPersistentDataContainer().set(seenKey, PersistentDataType.BYTE, VERSION);
-        show(player);
+        // Robb 2026-12-04: no chat block on the first fight any more. Hilde's lesson on Morningbell teaches all of
+        // it, and the full map stays one /combat away. One action bar line is enough of a reminder.
         ActionBarLane.show(player, Component.text()
                 .append(Component.keybind("key.swapOffhand", NamedTextColor.WHITE))
                 .append(text(CombatSystem.german(player) ? " = parieren" : " = parry"))

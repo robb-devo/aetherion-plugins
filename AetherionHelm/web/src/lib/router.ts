@@ -10,7 +10,7 @@ function parse(): Route {
   const h = location.hash.replace(/^#\/?/, "");
   const [path, qs] = h.split("?");
   const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
-  return { page: parts[0] || "overview", parts: parts.slice(1), query: new URLSearchParams(qs || "") };
+  return { page: parts[0] || "beta", parts: parts.slice(1), query: new URLSearchParams(qs || "") };
 }
 
 let current = parse();

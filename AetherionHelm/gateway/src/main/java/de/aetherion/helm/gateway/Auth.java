@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Auth {
     public static final String COOKIE = "helm_sid";
-    public static final long SESSION_TTL = 30L * 24 * 3600 * 1000;
+    public static final long SESSION_TTL = 365L * 24 * 3600 * 1000; // stay signed in: one login (with 2FA) per device per year
     private static final long TICKET_TTL = 5 * 60 * 1000;
     private static final int MAX_FAILS = 6;
     private static final long FAIL_WINDOW = 15 * 60 * 1000;
@@ -181,6 +181,12 @@ public final class Auth {
             db.exec("UPDATE sessions SET last_seen=?, ip=?, expires=MAX(expires, ?) WHERE id=?", now, ip, ttl > 0 ? now + ttl : 0, r.id());
         }
         return new Session(r.id(), u, r.state());
+    }
+
+    /** Login-free access: a session of the owner account, never stored. Null when there is no owner. */
+    public Session openSession() {
+        User u = db.one("SELECT * FROM users WHERE role='owner' AND disabled=0 ORDER BY id LIMIT 1", this::user);
+        return u == null ? null : new Session(-1, u, "ok");
     }
 
     public void logout(long sessionId) {

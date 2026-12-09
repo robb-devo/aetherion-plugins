@@ -54,7 +54,7 @@ public final class LandingCamera implements Listener {
     private static final String TAG = "aeg_landing_cam";
     private static final double EYE = 1.62;
     /** Lens teleport interpolation (ticks): the client glides each frame, which also hides network jitter. */
-    private static final int SMOOTH = 4;
+    private static final int SMOOTH = 12;
     /** The flight itself, one frame per tick (10 s). */
     private static final int FLIGHT = 200;
     /** The last frame holds this long, so the gliding lens has fully arrived before the hand-over. */
@@ -95,6 +95,15 @@ public final class LandingCamera implements Listener {
     public LandingCamera(JavaPlugin plugin) {
         this.plugin = plugin;
         this.modeKey = new NamespacedKey(plugin, "landing_mode");
+    }
+
+    /** Told the moment a film opens for a player (the island bar goes down with it). */
+    private java.util.function.Consumer<Player> opens = player -> {
+    };
+
+    public void onOpens(java.util.function.Consumer<Player> opens) {
+        this.opens = opens == null ? player -> {
+        } : opens;
     }
 
     public void setEnabled(boolean enabled) {
@@ -138,6 +147,8 @@ public final class LandingCamera implements Listener {
         shots.put(player.getUniqueId(), shot);
         player.closeInventory();
         player.setGameMode(GameMode.SPECTATOR);
+        de.aetherion.core.api.HudStage.filmOpens(player);
+        opens.accept(player);
         if (!player.teleport(first)) {
             // held back (a mount, another plugin): no shot, the plain landing instead
             shots.remove(player.getUniqueId());
@@ -209,7 +220,9 @@ public final class LandingCamera implements Listener {
         }
         shot.frame++;
         if (shot.frame < shot.path.length) {
-            shot.lens.teleport(shot.path[shot.frame], TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            // ahead by the glide: the lens trails its frames by that much
+            shot.lens.teleport(shot.path[Math.min(shot.frame + SMOOTH - 1, shot.path.length - 1)],
+                    TeleportFlag.EntityState.RETAIN_PASSENGERS);
             if (shot.frame == 40) {
                 bar(player, "§8Sneak to skip");
             } else if (shot.frame == 95) {
@@ -501,6 +514,7 @@ public final class LandingCamera implements Listener {
     }
 
     private void restore(Player player, GameMode before) {
+        de.aetherion.core.api.HudStage.filmCloses(player);
         player.setGameMode(before == null || before == GameMode.SPECTATOR ? GameMode.SURVIVAL : before);
         player.getPersistentDataContainer().remove(modeKey);
     }

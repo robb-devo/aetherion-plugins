@@ -62,3 +62,4 @@ __pycache__/
 LullvaneClient/.gradle/
 LullvaneClient/run/
 LullvaneClient/gradle-build.log
+!AetherionHelm/cockpit/cockpit-pub.pem

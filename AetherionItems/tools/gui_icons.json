@@ -113,6 +113,10 @@
       "aetherion:item/isle/stall_cloth"
     ],
     [
+      8326,
+      "aetherion:item/isle/stall_gear"
+    ],
+    [
       8330,
       "aetherion:item/isle/envelope_white"
     ],
@@ -191,6 +195,10 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8500,
+      "aetherion:item/gui/casino_bulb_off"
     ]
   ],
   "blue_stained_glass_pane": [
@@ -217,6 +225,30 @@
     [
       7902,
       "aetherion:item/gui/journal_cover_aether"
+    ],
+    [
+      7910,
+      "aetherion:item/gui/journal_call_worn"
+    ],
+    [
+      7911,
+      "aetherion:item/gui/journal_call_bound"
+    ],
+    [
+      7912,
+      "aetherion:item/gui/journal_call_aether"
+    ],
+    [
+      7920,
+      "aetherion:item/gui/journal_full_worn"
+    ],
+    [
+      7921,
+      "aetherion:item/gui/journal_full_bound"
+    ],
+    [
+      7922,
+      "aetherion:item/gui/journal_full_aether"
     ]
   ],
   "brown_stained_glass_pane": [
@@ -417,10 +449,20 @@
       "aetherion:item/gui/stats"
     ]
   ],
+  "flint": [
+    [
+      8802,
+      "aetherion:item/isle/tool_pickup"
+    ]
+  ],
   "gold_block": [
     [
       7705,
       "aetherion:item/gui/auction"
+    ],
+    [
+      8516,
+      "aetherion:item/gui/casino_lamp_win"
     ]
   ],
   "grass_block": [
@@ -499,12 +541,30 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8515,
+      "aetherion:item/gui/casino_lamp_off"
+    ],
+    [
+      8522,
+      "aetherion:item/gui/casino_veil"
     ]
   ],
   "green_stained_glass_pane": [
     [
       7700,
       "aetherion:item/gui/empty"
+    ]
+  ],
+  "iron_nugget": [
+    [
+      8611,
+      "aetherion:item/quest/horseshoes"
+    ],
+    [
+      8612,
+      "aetherion:item/quest/surveyor_table"
     ]
   ],
   "iron_pickaxe": [
@@ -529,6 +589,14 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8508,
+      "aetherion:item/gui/casino_bulb_sky"
+    ],
+    [
+      8511,
+      "aetherion:item/gui/casino_lamp_aqua"
     ]
   ],
   "light_gray_stained_glass_pane": [
@@ -591,6 +659,10 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8520,
+      "aetherion:item/gui/casino_reel_blank"
     ]
   ],
   "lime_dye": [
@@ -655,18 +727,40 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8507,
+      "aetherion:item/gui/casino_bulb_lime"
+    ],
+    [
+      8513,
+      "aetherion:item/gui/casino_lamp_lime"
     ]
   ],
   "magenta_stained_glass_pane": [
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8505,
+      "aetherion:item/gui/casino_bulb_pink"
+    ],
+    [
+      8514,
+      "aetherion:item/gui/casino_lamp_magenta"
     ]
   ],
   "nether_star": [
     [
       7701,
       "aetherion:item/gui/manager"
+    ]
+  ],
+  "netherite_pickaxe": [
+    [
+      8601,
+      "aetherion:item/lull/drill"
     ]
   ],
   "netherite_scrap": [
@@ -679,6 +773,10 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8502,
+      "aetherion:item/gui/casino_bulb_amber"
     ]
   ],
   "paper": [
@@ -7187,22 +7285,300 @@
       "aetherion:item/gui/empty"
     ]
   ],
+  "popped_chorus_fruit": [
+    [
+      8701,
+      "aetherion:item/mob/troll_body"
+    ],
+    [
+      8702,
+      "aetherion:item/mob/troll_head"
+    ],
+    [
+      8703,
+      "aetherion:item/mob/troll_arm_l"
+    ],
+    [
+      8704,
+      "aetherion:item/mob/troll_arm_r"
+    ],
+    [
+      8705,
+      "aetherion:item/mob/troll_leg_l"
+    ],
+    [
+      8706,
+      "aetherion:item/mob/troll_leg_r"
+    ],
+    [
+      8707,
+      "aetherion:item/mob/troll_chunk"
+    ]
+  ],
   "purple_stained_glass_pane": [
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8506,
+      "aetherion:item/gui/casino_bulb_purple"
     ]
   ],
   "red_stained_glass_pane": [
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8503,
+      "aetherion:item/gui/casino_bulb_red"
+    ],
+    [
+      8512,
+      "aetherion:item/gui/casino_lamp_red"
+    ]
+  ],
+  "string": [
+    [
+      8801,
+      "aetherion:item/isle/tool_belt"
+    ]
+  ],
+  "turtle_scute": [
+    [
+      8401,
+      "aetherion:item/world/lamp"
+    ],
+    [
+      8402,
+      "aetherion:item/world/lamp_twin"
+    ],
+    [
+      8403,
+      "aetherion:item/world/lamp_wall"
+    ],
+    [
+      8404,
+      "aetherion:item/world/lamp_low"
+    ],
+    [
+      8405,
+      "aetherion:item/world/lamp_quay"
+    ],
+    [
+      8406,
+      "aetherion:item/world/lantern_top"
+    ],
+    [
+      8410,
+      "aetherion:item/world/rail"
+    ],
+    [
+      8411,
+      "aetherion:item/world/rail_buffer"
+    ],
+    [
+      8412,
+      "aetherion:item/world/cart"
+    ],
+    [
+      8413,
+      "aetherion:item/world/cart_load"
+    ],
+    [
+      8414,
+      "aetherion:item/world/ore_bin"
+    ],
+    [
+      8415,
+      "aetherion:item/world/tool_rack"
+    ],
+    [
+      8416,
+      "aetherion:item/world/stone_pallet"
+    ],
+    [
+      8417,
+      "aetherion:item/world/wheelbarrow"
+    ],
+    [
+      8420,
+      "aetherion:item/world/signpost"
+    ],
+    [
+      8421,
+      "aetherion:item/world/board_bell"
+    ],
+    [
+      8422,
+      "aetherion:item/world/board_harbour"
+    ],
+    [
+      8423,
+      "aetherion:item/world/board_quarry"
+    ],
+    [
+      8424,
+      "aetherion:item/world/board_forge"
+    ],
+    [
+      8425,
+      "aetherion:item/world/board_village"
+    ],
+    [
+      8426,
+      "aetherion:item/world/board_farm"
+    ],
+    [
+      8427,
+      "aetherion:item/world/board_fold"
+    ],
+    [
+      8428,
+      "aetherion:item/world/board_watch"
+    ],
+    [
+      8429,
+      "aetherion:item/world/board_light"
+    ],
+    [
+      8430,
+      "aetherion:item/world/board_flat"
+    ],
+    [
+      8431,
+      "aetherion:item/world/board_camp"
+    ],
+    [
+      8435,
+      "aetherion:item/world/rowboat"
+    ],
+    [
+      8436,
+      "aetherion:item/world/fish_rack"
+    ],
+    [
+      8437,
+      "aetherion:item/world/creels"
+    ],
+    [
+      8438,
+      "aetherion:item/world/sacks"
+    ],
+    [
+      8440,
+      "aetherion:item/world/weapon_rack"
+    ],
+    [
+      8445,
+      "aetherion:item/world/bell_frame"
+    ],
+    [
+      8446,
+      "aetherion:item/world/morning_bell"
+    ],
+    [
+      8450,
+      "aetherion:item/world/pit_lamp"
+    ],
+    [
+      8451,
+      "aetherion:item/world/pit_lamp_twin"
+    ],
+    [
+      8452,
+      "aetherion:item/world/pit_lamp_wall"
+    ],
+    [
+      8453,
+      "aetherion:item/world/station_bell"
+    ],
+    [
+      8454,
+      "aetherion:item/world/pit_lamp_hang"
+    ],
+    [
+      8455,
+      "aetherion:item/world/pit_lamp_stand"
+    ],
+    [
+      8456,
+      "aetherion:item/world/pit_lamp_stand_soul"
+    ],
+    [
+      8457,
+      "aetherion:item/world/sheave_wheel"
+    ],
+    [
+      8458,
+      "aetherion:item/world/hoist_rope"
+    ],
+    [
+      8460,
+      "aetherion:item/world/bollard"
+    ],
+    [
+      8461,
+      "aetherion:item/world/mooring_rope"
+    ],
+    [
+      8462,
+      "aetherion:item/world/chest_plate"
+    ],
+    [
+      8463,
+      "aetherion:item/world/world_map"
+    ],
+    [
+      8464,
+      "aetherion:item/world/bird_sit"
+    ],
+    [
+      8465,
+      "aetherion:item/world/bird_fly_up"
+    ],
+    [
+      8466,
+      "aetherion:item/world/bird_fly_down"
+    ],
+    [
+      8470,
+      "aetherion:item/world/mine_bench"
+    ],
+    [
+      8471,
+      "aetherion:item/world/mine_chair"
+    ],
+    [
+      8472,
+      "aetherion:item/world/mine_table"
+    ],
+    [
+      8473,
+      "aetherion:item/world/rock_drill"
+    ],
+    [
+      8474,
+      "aetherion:item/world/timber_stack"
+    ],
+    [
+      8475,
+      "aetherion:item/world/cart_tipped"
+    ],
+    [
+      8476,
+      "aetherion:item/world/light_pillar"
     ]
   ],
   "white_stained_glass_pane": [
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8504,
+      "aetherion:item/gui/casino_bulb_white"
     ]
   ],
   "writable_book": [
@@ -7221,6 +7597,18 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ],
+    [
+      8501,
+      "aetherion:item/gui/casino_bulb_gold"
+    ],
+    [
+      8510,
+      "aetherion:item/gui/casino_lamp_yellow"
+    ],
+    [
+      8521,
+      "aetherion:item/gui/casino_felt_won"
     ]
   ]
 }

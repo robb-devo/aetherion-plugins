@@ -18,6 +18,7 @@ public class AetherionMining extends JavaPlugin {
     private de.aetherion.mining.isle.MineIsle isle;
     private de.aetherion.mining.titan.TitanWorld titan;
     private de.aetherion.mining.titan.Jawcamp camp;
+    private de.aetherion.mining.lullveins.Lullveins lullveins;
 
     @Override
     public void onEnable() {
@@ -62,11 +63,47 @@ public class AetherionMining extends JavaPlugin {
                 // Mastery, ledger, forge rep and mine tallies travel with the character. Left registered on disable
                 // so Core can still pack a player who is online while the server stops.
                 de.aetherion.core.api.AetherServices.registerPlayerData(isle.profiles().part());
+                // a wipe on any backend: this server's copy of the profile goes before the player is let in again
+                de.aetherion.core.wipe.PlayerWipes.register("mining", id -> {
+                    if (isle != null) {
+                        isle.wipe(id);
+                    }
+                });
                 PluginCommand mineisle = getCommand("mineisle");
                 if (mineisle != null) {
                     de.aetherion.mining.isle.MineCommand isleCommand = new de.aetherion.mining.isle.MineCommand(isle);
                     mineisle.setExecutor(isleCommand);
                     mineisle.setTabCompleter(isleCommand);
+                }
+                PluginCommand satchel = getCommand("satchel");
+                if (satchel != null) {
+                    de.aetherion.mining.isle.MineIsle bag = isle;
+                    satchel.setExecutor((sender, cmd, label, args) -> {
+                        if (sender instanceof org.bukkit.entity.Player player) {
+                            bag.satchel().open(player, 0);
+                        } else {
+                            sender.sendMessage("Players only.");
+                        }
+                        return true;
+                    });
+                }
+                PluginCommand otto = getCommand("otto");
+                if (otto != null) {
+                    de.aetherion.mining.isle.MineIsle office = isle;
+                    otto.setExecutor((sender, cmd, label, args) -> {
+                        if (sender instanceof org.bukkit.entity.Player player) {
+                            office.ottoAnywhere(player);
+                        } else {
+                            sender.sendMessage("Players only.");
+                        }
+                        return true;
+                    });
+                }
+                PluginCommand go = getCommand("goto");
+                if (go != null) {
+                    de.aetherion.mining.isle.GotoCommand gotoCommand = new de.aetherion.mining.isle.GotoCommand(isle);
+                    go.setExecutor(gotoCommand);
+                    go.setTabCompleter(gotoCommand);
                 }
             } catch (LinkageError error) {
                 isle = null;
@@ -99,17 +136,16 @@ public class AetherionMining extends JavaPlugin {
         }
 
         getServer().getScheduler().runTask(this, () -> {
+            // Ore a stop or crash left sealed as bedrock turns back into rock (isle server only for the old list).
+            SealLedger.start(this);
+            if (isle != null && !veins.mineServer()) {
+                SealLedger.sweepStuck(this, getConfig().getString("mine-isle-footprint.world", "world"));
+            }
             veins.ensureLoaded();
             npcs.loadEntrance();
             if (titan != null) {
                 camp.start();
                 titan.start();
-            }
-            if (getConfig().getBoolean("eldervale.auto-paste-once", false)) {
-                getConfig().set("eldervale.auto-paste-once", false);
-                saveConfig();
-                getLogger().warning("eldervale.auto-paste-once triggered — pasting Mining Isle Island…");
-                de.aetherion.mining.island.EldervalePaste.paste(this, getServer().getConsoleSender());
             }
         });
         getServer().getScheduler().runTaskTimer(this, veins::tickReset, 20L * 60L, 20L * 60L * 5L);
@@ -118,10 +154,22 @@ public class AetherionMining extends JavaPlugin {
                 : "The Amethyst Mine runs on the mine server: /amethyst and the Foreman send players there.");
         miningAccess = new de.aetherion.mining.api.MiningAccessImpl();
         de.aetherion.core.api.AetherServices.registerMining(miningAccess);
+
+        // Lullveins (mining endgame sphere): its own lullveins.yml, its own world on the main server.
+        lullveins = new de.aetherion.mining.lullveins.Lullveins(this);
+        PluginCommand lull = getCommand("lullveins");
+        if (lull != null) {
+            lull.setExecutor(lullveins);
+            lull.setTabCompleter(lullveins);
+        }
+        lullveins.start();
     }
 
     @Override
     public org.bukkit.generator.ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
+        if (worldName != null && worldName.equalsIgnoreCase("lullveins")) {
+            return new de.aetherion.mining.lullveins.LullGenerator();
+        }
         String name = getConfig().getString("veins.world", "aether_veins");
         if (worldName != null && worldName.equalsIgnoreCase(name)) {
             return new de.aetherion.mining.veins.VeinsChunkGenerator(
@@ -134,6 +182,7 @@ public class AetherionMining extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        SealLedger.stop(this);
         if (titan != null) {
             titan.shutdown();
             camp.shutdown();
@@ -141,6 +190,10 @@ public class AetherionMining extends JavaPlugin {
         if (isle != null) {
             isle.shutdown();
             isle = null;
+        }
+        if (lullveins != null) {
+            lullveins.shutdown();
+            lullveins = null;
         }
         if (veins != null) {
             veins.saveData();
@@ -171,6 +224,10 @@ public class AetherionMining extends JavaPlugin {
     }
 
     /** Mining Eldervale router, or {@code null} when disabled. */
+    public de.aetherion.mining.lullveins.Lullveins getLullveins() {
+        return lullveins;
+    }
+
     public de.aetherion.mining.isle.MineIsle getIsle() {
         return isle;
     }

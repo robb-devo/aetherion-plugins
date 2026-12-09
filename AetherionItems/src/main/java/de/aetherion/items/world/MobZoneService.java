@@ -67,8 +67,16 @@ public class MobZoneService implements Runnable {
     private static final int CRYPT_MAX = 22;
     /** Eldervale deep pack — active when players are on the island. */
     private static final double ELDERVALE_DENSITY = 0.0012;
-    private static final int ELDERVALE_MIN = 14;
-    private static final int ELDERVALE_MAX = 40;
+    private static final int ELDERVALE_MIN = 3;
+    /**
+     * 2026-12-06 (was 40, most of them put 4 to 22 blocks from a lone miner): company in the halls, not a horde.
+     * 2026-12-09 (12, Robb: "in den minen sind definitiv ZU viele mobs. es ist ne mining area, keine 2ten
+     * borderlands. teils mobs, ja. aber nicht so"): five on the whole isle, one at a time near a miner.
+     */
+    private static final int ELDERVALE_MAX = 5;
+    /** No new miner where this many hostiles already stand within {@link #ELDERVALE_NEAR} blocks of a player. */
+    private static final int ELDERVALE_NEAR_CAP = 1;
+    private static final double ELDERVALE_NEAR = 32.0;
     /**
      * T1 mobs at most in the band around Vex (no-mob bubble out to {@link WildlifeLooks#VEX_BAND_RADIUS}). A-43,
      * R-40: before, 6 in a 32-block ring and only 12 % of rolls could land there, so the gate felt dead.
@@ -791,7 +799,12 @@ public class MobZoneService implements Runnable {
             if (eldervale && spot.getY() > ELDERVALE_CEILING_Y) {
                 continue;
             }
-            EntityType type = pickType(zone, world, preferCrypt || eldervale);
+            if (eldervale && eldervaleCrowded(world, spot)) {
+                continue;
+            }
+            // the isle's own mix only: once its wishes were met, the wildlife pool put Sturdy endermen and creepers
+            // into the mine (2026-12-06, Theo died to both)
+            EntityType type = eldervale ? pickEldervale() : pickType(zone, world, preferCrypt);
             if (type == null) {
                 type = WildlifeLooks.pickMob(world, spot);
             }
@@ -809,6 +822,38 @@ public class MobZoneService implements Runnable {
             }
             spawned++;
         }
+    }
+
+    /** Zombie, skeleton or husk by the isle's weights. */
+    private static EntityType pickEldervale() {
+        int total = 0;
+        for (int weight : ELDERVALE_MIX.values()) {
+            total += weight;
+        }
+        int roll = ThreadLocalRandom.current().nextInt(total);
+        for (Map.Entry<EntityType, Integer> entry : ELDERVALE_MIX.entrySet()) {
+            roll -= entry.getValue();
+            if (roll < 0) {
+                return entry.getKey();
+            }
+        }
+        return EntityType.ZOMBIE;
+    }
+
+    /** True when a player near {@code spot} already has {@link #ELDERVALE_NEAR_CAP} hostiles around. */
+    private static boolean eldervaleCrowded(World world, Location spot) {
+        for (Player player : world.getPlayers()) {
+            if (player.getLocation().distanceSquared(spot) > ELDERVALE_NEAR * ELDERVALE_NEAR) {
+                continue;
+            }
+            int near = 0;
+            for (Entity entity : player.getNearbyEntities(ELDERVALE_NEAR, 12, ELDERVALE_NEAR)) {
+                if (entity instanceof Monster && entity.isValid() && ++near >= ELDERVALE_NEAR_CAP) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private int countSurface(AnimalZone zone, World world) {
@@ -941,8 +986,8 @@ public class MobZoneService implements Runnable {
         if (!MIX.containsKey(type) && !BORDERLANDS_MIX.containsKey(type) && !ELDERVALE_MIX.containsKey(type)) {
             return false;
         }
-        // Never claim or cull BossEngine / pets / dungeon mobs / ore trolls.
-        if (de.aetherion.core.AetherEntities.isSystemOwned(entity)) {
+        // Never claim or cull BossEngine / pets / dungeon mobs / ore trolls / a lesson's own mobs.
+        if (de.aetherion.core.AetherEntities.isSystemOwned(entity) || WildlifeLooks.isLessonMob(entity)) {
             return false;
         }
         if (de.aetherion.items.mining.OreTrollListener.isOreTroll(entity)) {
@@ -1341,7 +1386,7 @@ public class MobZoneService implements Runnable {
         double reachSq = reach * reach;
         int vexHave = borderlands && !preferCrypt ? countNearVex(zone, world) : 0;
         int tries = borderlands || eldervale ? 40 : 24;
-        double playerClearSq = borderlands || eldervale ? 9.0 : 36.0; // 3m vs 6m
+        double playerClearSq = eldervale ? 100.0 : borderlands ? 9.0 : 36.0; // 10m on the isle, 3m, 6m
         double crowdRadius = borderlands || eldervale ? 4.5 : 4.0;
         for (int i = 0; i < tries; i++) {
             Location anchor;
@@ -1365,7 +1410,7 @@ public class MobZoneService implements Runnable {
                 }
                 if (!deep.isEmpty() && random.nextDouble() < 0.7) {
                     anchor = deep.get(random.nextInt(deep.size())).getLocation();
-                    dist = 4 + random.nextDouble() * 18;
+                    dist = 11 + random.nextDouble() * 15;
                 } else {
                     anchor = center;
                     dist = 8 + random.nextDouble() * Math.max(10, zone.getRadius() - 8);

@@ -1,5 +1,7 @@
 package de.aetherion.quests.editor;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogManager;
 import de.aetherion.quests.dialog.DialogPace;
@@ -147,7 +149,7 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
                     return;
                 }
                 String line = fill(lines.get(index++), player);
-                player.sendMessage("§b" + npc.getName() + " §8⟫ §f" + line);
+                Spoken.line(player, "§b" + npc.getName() + " §8⟫ §f" + line);
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.35f, 1.35f);
                 DialogPace.mark(player, line);
                 speaking.put(playerId, Bukkit.getScheduler().runTaskLater(plugin, this, DialogPace.beat(line)));

@@ -1,4 +1,13 @@
-# Aetherion Helm
+# Lullvane Bridge (Helm + Cockpit)
+
+One app for the Lullvane network: the **cockpit** (roadmap "Weg zur Beta", Robb's list, feedback, findings, ideas, and the typo-tolerant command search) on top of the **Helm** staff console. The folder keeps its old name.
+
+- Commands ship with the web app (`web/public/cockpit/commands.json`, public, derived from the code).
+- The lists are private, and stay in this repo only as a **sealed file** (`cockpit/cockpit.sealed`: AES-256-GCM, key wrapped with RSA-OAEP for the panel server's public key `cockpit/cockpit-pub.pem`). Only the private key on the panel server (`data/cockpit-key.pem`, made by `install.sh`) can open it. The gateway fetches the sealed file and serves the lists to the owner at `/api/cockpit/lists`. Seal new lists with `python3 AetherionHelm/tools/cockpit-seal.py cockpit.json`. Never commit the readable `cockpit.json` (git-ignored).
+- `desktop/` is the Windows app (Electron shell around the panel, NSIS installer); `web/android/` the Android app. Both are built by the workflow.
+- `web/scripts/make-icons.mjs` regenerates all icons from one glyph.
+
+# Helm (staff console)
 
 Staff panel for the network: live state of every server and the host, players with inventory and ender chest,
 console, punishments, reports, chat, audit log. Web app (PWA) plus an Android app; German UI.
@@ -33,3 +42,33 @@ The APK is signed with the key from the secrets `HELM_KEYSTORE_B64`, `HELM_KEYST
 - `npm run dev` in `web/` (expects a gateway on the same origin), `npm run build:demo` builds a click-through preview with
   sample data (`src/lib/demo.ts`, left out of the real build).
 - `java -jar helm-gateway.jar --config helm.json user add|passwd|reset-2fa|list` manages accounts (password on stdin).
+
+## KI-Aufgaben (page "Extra" in the app)
+
+Page `web/src/pages/AI.tsx`, logic and task prompts in `web/src/lib/ai.ts` (add a task = add an entry there). Robb connects his own
+Anthropic API key and runs single tasks (free chat, check a server log, sort test feedback). The key never reaches the panel
+server, the web bundle or this repo:
+
+- Windows app: key encrypted by Windows (Electron `safeStorage`, `ai-key.bin` in user data), held by `desktop/ai/` in the main
+  process; the page only gets "has key / last four", "set", "clear" and "run" (`window.lullvaneAI`, exposed to the panel origin only).
+- Android app: key in the app-private localStorage (no native plugin, works with any APK), call made from the app with the SDK.
+- Plain browser: the page is switched off (no safe place for the key).
+
+The gateway CSP allows `connect-src https://api.anthropic.com` for the Android call. Page changes reach the apps with a panel deploy.
+
+## Agent (page "Agent", Windows app only)
+
+Claude Code (Agent SDK, `desktop/ai/agent.js`) runs in the Windows app's main process with Robb's own API key (passed to the child process as
+`ANTHROPIC_API_KEY`, never to the page). It works in a folder of his PC (default `IdeaProjects`), reads CLAUDE.md of that repo, can edit files,
+run commands (git, builds, ssh to the server) and open pull requests. The page `web/src/pages/Agent.tsx` shows the live feed. Commands that
+deploy, restart, delete or force-push (`RISKY` in `agent.js`) need his tap on Erlauben; everything else runs. A spend limit per run
+(`maxBudgetUsd`, $2 to $50) stops it. The platform binary (`@anthropic-ai/claude-agent-sdk-win32-x64`, about 380 MB unpacked) is unpacked from
+the asar and started from there; on other systems the page stays off.
+
+## Sync und Handy-Steuerung (Agent)
+
+Chats der Seiten "KI-Aufgaben" und "Agent" sind auf PC und Handy gleich. Dafür gibt es einen eigenen Sync-Login:
+auf dem Server liegt eine Zeile `Name:Passwort` in `/opt/aetherion-helm/data/sync-login.txt` (nie im Repo). Jedes Gerät
+meldet sich einmal auf der Seite an. Die Chats liegen als JSON im Datenordner des Servers (`sync-ai.json`, `sync-agent.json`).
+Die Windows-Bridge gibt den Login an den Hauptprozess weiter (verschlüsselt mit safeStorage); der fragt den Server nach
+Befehlen vom Handy (start, answer, stop) und schickt die Ereignisse des Agents zurück. Der Agent läuft immer nur auf dem PC.

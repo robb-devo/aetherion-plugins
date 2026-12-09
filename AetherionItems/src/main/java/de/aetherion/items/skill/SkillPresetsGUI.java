@@ -45,7 +45,7 @@ public final class SkillPresetsGUI {
         SkillService.PresetResult result = skills.loadPreset(player, index);
         switch (result) {
             case LOCKED -> {
-                player.sendMessage("§cPreset " + (index + 1) + " opens at Aetherion Lv. "
+                player.sendMessage("§cPreset " + (index + 1) + " opens at Lv. "
                         + SkillService.PRESET_UNLOCK[Math.max(0, Math.min(index, SkillService.PRESET_COUNT - 1))] + ".");
                 CodexChrome.deny(player);
             }
@@ -115,12 +115,12 @@ public final class SkillPresetsGUI {
         private ItemStack presetIcon(Player player, SkillService skills, int index) {
             if (!skills.presetUnlocked(player, index)) {
                 return GuiItems.named(Material.GRAY_DYE, "§8Preset " + (index + 1) + " §7· Locked",
-                        "§7Opens at Aetherion Lv. §f" + SkillService.PRESET_UNLOCK[index] + "§7.");
+                        "§7Opens at Lv. §f" + SkillService.PRESET_UNLOCK[index] + "§7.");
             }
             List<AetherSkill> saved = skills.preset(player, index);
             if (saved.isEmpty()) {
                 return GuiItems.named(Material.BOOK, "§7Preset " + (index + 1) + " §8· empty",
-                        "§8Nothing saved yet.", "", "§eShift-click §7to save your current loadout");
+                        "§8Nothing saved yet.", "", "§eClick §7to save your current loadout");
             }
             boolean active = saved.equals(skills.equipped(player));
             List<String> lore = new ArrayList<>();
@@ -197,14 +197,16 @@ public final class SkillPresetsGUI {
                     skills.clearPreset(player, i);
                     player.sendMessage("§7Preset " + (i + 1) + " cleared.");
                     player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.6f, 0.8f);
-                } else if (click.isShiftClick()) {
+                } else if (click.isShiftClick() || (skills.presetUnlocked(player, i) && skills.preset(player, i).isEmpty())) {
+                    // an empty preset has nothing to load: a plain click saves into it (2026-12-06, the Shift gesture
+                    // stood only in the tooltip)
                     if (skills.savePreset(player, i)) {
                         player.sendMessage("§a✎ Saved your loadout to Preset " + (i + 1) + ".");
                         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.6f, 1.3f);
                     } else {
                         player.sendMessage(skills.presetUnlocked(player, i)
                                 ? "§7Equip something first — an empty loadout isn't worth saving."
-                                : "§cPreset " + (i + 1) + " opens at Aetherion Lv. " + SkillService.PRESET_UNLOCK[i] + ".");
+                                : "§cPreset " + (i + 1) + " opens at Lv. " + SkillService.PRESET_UNLOCK[i] + ".");
                         CodexChrome.deny(player);
                     }
                 } else {

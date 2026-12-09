@@ -1,9 +1,6 @@
 package de.aetherion.farming.isle;
 
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
-import org.bukkit.entity.Villager;
 
 import java.util.List;
 import java.util.Locale;
@@ -14,7 +11,7 @@ import java.util.Locale;
  */
 public enum IsleRole {
 
-    WARDEN("Elsie Thatch", "Field Warden", "§a", "farmer", "plains", Material.WHEAT,
+    WARDEN("Elsie Thatch", "Field Warden", "§a", "farm_elsie", true, Material.WHEAT,
             "Your isle board, tours and tips",
             List.of(
                     "Welcome to Eldervale! Ask me anything — or just start pulling carrots.",
@@ -22,7 +19,7 @@ public enum IsleRole {
                     "Every corner of this island has a name. Go find them all.",
                     "If a crop jumps out of the ground at you, grab it. Trust me."
             )),
-    CLERK("Hattie Sowerby", "Harvest Orders", "§6", "cartographer", "savanna", Material.PAPER,
+    CLERK("Hattie Sowerby", "Harvest Orders", "§6", "farm_hattie", true, Material.PAPER,
             "Orders board · sells prize crops",
             List.of(
                     "Fresh orders on the board, love. Coin's better than the trader's.",
@@ -30,7 +27,7 @@ public enum IsleRole {
                     "The Oven House keeps ordering wheat. Bless them.",
                     "Deliver three and I'll pin up three more."
             )),
-    BAKER("Bram Loafwright", "Oven House Baker", "§e", "butcher", "plains", Material.BREAD,
+    BAKER("Bram Loafwright", "Oven House Baker", "§e", "farm_bram", false, Material.BREAD,
             "Bakes crops into farming food",
             List.of(
                     "Bring me crops, I'll bring you a reason to keep harvesting.",
@@ -38,7 +35,7 @@ public enum IsleRole {
                     "Golden Harvest Pie needs a prize crop. No, you can't use a normal carrot.",
                     "The ovens have been warm since the island was pasted. Don't ask."
             )),
-    GRANARY("Gus Tallybarrel", "Granary Keeper", "§b", "librarian", "taiga", Material.BOOK,
+    GRANARY("Gus Tallybarrel", "Granary Keeper", "§b", "farm_gus", false, Material.BOOK,
             "Crop Mastery ledger",
             List.of(
                     "Every carrot you pull goes in my ledger. Every single one.",
@@ -46,7 +43,7 @@ public enum IsleRole {
                     "Harvests on Eldervale count double in my book.",
                     "Pumpkins? Not here. But I still count them if you bring the numbers."
             )),
-    BEEKEEPER("Old Wren", "Beekeeper", "§e", "shepherd", "swamp", Material.HONEYCOMB,
+    BEEKEEPER("Old Wren", "Beekeeper", "§e", "farm_wren", true, Material.HONEYCOMB,
             "Isle events · Bee Bloom · Harvest Moon",
             List.of(
                     "The hives get restless every twenty minutes or so. Watch the fields.",
@@ -54,7 +51,7 @@ public enum IsleRole {
                     "Harvest Moon nights, the ground gives up its prizes.",
                     "This lodge is built out of beehives. The bees are fine with it. Mostly."
             )),
-    PIP("Pip", "Farmhand", "§a", "farmer", "savanna", Material.WOODEN_HOE,
+    PIP("Pip", "Farmhand", "§a", "farm_pip", false, Material.WOODEN_HOE,
             "Tips from the rows",
             List.of(
                     "Harvest spread breaks the neighbours too. Wide rows, wide smile.",
@@ -62,7 +59,7 @@ public enum IsleRole {
                     "I found a prize potato once. Sold it. Regret it.",
                     "The beet terraces up north get the morning sun."
             )),
-    MARTA("Marta", "Farmhand", "§a", "farmer", "taiga", Material.HAY_BLOCK,
+    MARTA("Marta", "Farmhand", "§a", "farm_marta", true, Material.HAY_BLOCK,
             "Tips from the rows",
             List.of(
                     "Southfield's quiet. That's how I like it.",
@@ -70,7 +67,7 @@ public enum IsleRole {
                     "The Harvest Hall has the Warden. She knows everything.",
                     "Hattie pays more than the trader. Always check the board first."
             )),
-    TOBIAS("Tobias", "Scarecrow Tinker", "§7", "fletcher", "plains", Material.CARVED_PUMPKIN,
+    TOBIAS("Tobias", "Scarecrow Tinker", "§7", "farm_tobias", false, Material.CARVED_PUMPKIN,
             "Birds, scarecrows, Golden Hour",
             List.of(
                     "Scarecrows draw the flocks. Clear the wave and you get Golden Hour.",
@@ -82,20 +79,19 @@ public enum IsleRole {
     private final String display;
     private final String title;
     private final String color;
-    /** Registry keys, resolved at spawn — keeps the enum loadable without a server. */
-    private final String profession;
-    private final String type;
+    private final String castId;
+    private final boolean slim;
     private final Material icon;
     private final String role;
     private final List<String> barks;
 
-    IsleRole(String display, String title, String color, String profession, String type,
+    IsleRole(String display, String title, String color, String castId, boolean slim,
              Material icon, String role, List<String> barks) {
         this.display = display;
         this.title = title;
         this.color = color;
-        this.profession = profession;
-        this.type = type;
+        this.castId = castId;
+        this.slim = slim;
         this.icon = icon;
         this.role = role;
         this.barks = barks;
@@ -113,14 +109,14 @@ public enum IsleRole {
         return color;
     }
 
-    public Villager.Profession profession() {
-        Villager.Profession found = Registry.VILLAGER_PROFESSION.get(NamespacedKey.minecraft(profession));
-        return found != null ? found : Villager.Profession.NITWIT;
+    /** Painted skin of the FancyNpcs body: {@code skins/cast/<castId>.png} in this plugin's jar. */
+    public String castId() {
+        return castId;
     }
 
-    public Villager.Type villagerType() {
-        Villager.Type found = Registry.VILLAGER_TYPE.get(NamespacedKey.minecraft(type));
-        return found != null ? found : Villager.Type.PLAINS;
+    /** True when the skin uses the slim (3 px) arm model. */
+    public boolean slim() {
+        return slim;
     }
 
     public Material icon() {

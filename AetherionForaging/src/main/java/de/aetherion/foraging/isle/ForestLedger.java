@@ -219,7 +219,7 @@ public final class ForestLedger {
         }
         player.getInventory().setStorageContents(contents);
         ForageBridge.coins(player, total);
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_TRADE, 0.8f, 1.1f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.1f);
         return "§6✔ Sold " + ForageText.plural(sold, "find") + " §8· §6+" + ForageText.coins(total) + " coins";
     }
 

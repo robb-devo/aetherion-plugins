@@ -27,8 +27,9 @@
     <!-- Fonts are self-hosted (public/fonts, OFL): no third-party requests. -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/texturina-latin-wght.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/alegreya-sans-latin-400-normal.woff2" crossorigin />
-    <link rel="preload" as="fetch" href="/world3d/isles.wasm" crossorigin />
     <script>
+      // Scripts run: things below the first screen may fade in (home.css, .reveal).
+      document.documentElement.classList.add('js');
       // A returning or German visitor lands on their language before the first paint.
       (function () {
         try {

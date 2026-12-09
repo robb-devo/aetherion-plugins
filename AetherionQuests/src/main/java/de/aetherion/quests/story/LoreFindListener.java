@@ -85,8 +85,7 @@ public final class LoreFindListener implements Listener {
             } else if (event.isDropLoot() && event.getLootByPlayer() != null && !event.getLootByPlayer().isEmpty()) {
                 event.getLootByPlayer().put(id, new ArrayList<>(List.of(stack)));
             } else {
-                player.getInventory().addItem(stack).values()
-                        .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
             }
             if (bossLine != null) {
                 player.sendMessage(LangPack.msg(player, bossLine, defaultLine(bossLine)));

@@ -1,4 +1,4 @@
-import { BellRing, Cpu, Flag, Gavel, LayoutGrid, MessagesSquare, ScrollText, Server, Settings, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { BellRing, Bot, Compass, Cpu, Flag, Gavel, Lightbulb, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Sparkles, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
 import { t } from "../lib/i18n";
 import { createStore } from "../lib/store";
 
@@ -12,7 +12,25 @@ export interface NavItem {
 
 export const NAV: { group: string; items: NavItem[] }[] = [
   {
-    group: "Live",
+    group: "Lullvane",
+    items: [
+      { id: "beta", label: "Weg zur Beta", icon: Compass, hint: "Wo wir stehen, was als Nächstes kommt" },
+      { id: "befehle", label: "Befehle", icon: Terminal, hint: "Alle Befehle, schnell gefunden" },
+      { id: "robb", label: "Robbs Liste", icon: ListChecks, hint: "Deine Punkte, nach Status sortiert" },
+      { id: "feedback", label: "Feedback", icon: MessageSquareQuote, hint: "Was andere gesagt haben" },
+      { id: "befunde", label: "Claudes Befunde", icon: Wrench, hint: "Was beim Prüfen aufgefallen ist" },
+      { id: "ideen", label: "Ideen-Parkplatz", icon: Lightbulb, hint: "Ideen, die warten" },
+    ],
+  },
+  {
+    group: "Extra",
+    items: [
+      { id: "ki", label: "KI-Aufgaben", icon: Sparkles, hint: "Aufgaben mit deinem eigenen Anthropic-Key" },
+      { id: "agent", label: "Agent", icon: Bot, hint: "Claude arbeitet auf deinem PC (Repo, Server)" },
+    ],
+  },
+  {
+    group: "Netzwerk",
     items: [
       { id: "overview", label: t("Overview"), icon: LayoutGrid, hint: t("The network at a glance") },
       { id: "servers", label: t("Servers"), icon: Server, hint: t("TPS, console, controls") },

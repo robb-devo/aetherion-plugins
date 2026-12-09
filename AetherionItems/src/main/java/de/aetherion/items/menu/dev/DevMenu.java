@@ -982,32 +982,28 @@ public class DevMenu {
             return;
         }
         if (action.equals("quests:tutorial-done")) {
+            // 2026-12-03 (Robb: "tutorial done" still ran the harbour's old orientation, which no longer exists):
+            // it finishes YOUR Morningbell now (AetherionTutorial's /morningbell done) and opens the Journal's pages
             player.closeInventory();
-            try {
-                org.bukkit.plugin.Plugin quests = Bukkit.getPluginManager().getPlugin("AetherionQuests");
-                if (quests == null) {
-                    player.sendMessage("§cAetherionQuests is not loaded.");
-                    return;
-                }
-                Object manager = quests.getClass().getMethod("getQuestManager").invoke(quests);
-                Object count = manager.getClass()
-                        .getMethod("markTutorialDone", Player.class)
-                        .invoke(manager, player);
-                AetherionItems plugin = AetherionItems.getInstance();
-                if (plugin != null && plugin.progress() != null) {
-                    var prog = plugin.progress();
-                    prog.unlock(player, de.aetherion.items.progress.ProgressionService.Flag.WORKBENCH);
-                    prog.unlock(player, de.aetherion.items.progress.ProgressionService.Flag.SKILLS);
-                    prog.unlock(player, de.aetherion.items.progress.ProgressionService.Flag.ANVIL);
-                    prog.unlock(player, de.aetherion.items.progress.ProgressionService.Flag.PETS);
-                }
-                int n = count instanceof Integer i ? i : 0;
-                player.sendMessage("§aTutorial marked done §7(§f" + n + de.aetherion.core.api.JournalText.t("§7 quests completed). Manager flags unlocked."));
-                player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.1f);
-            } catch (ReflectiveOperationException exception) {
-                player.sendMessage("§cTutorial skip failed — update AetherionQuests jar.");
-                player.sendMessage("§7" + exception.getClass().getSimpleName() + ": " + exception.getMessage());
+            AetherionItems plugin = AetherionItems.getInstance();
+            if (plugin != null && plugin.progress() != null) {
+                var prog = plugin.progress();
+                prog.unlock(player, de.aetherion.items.progress.ProgressionService.Flag.WORKBENCH);
+                prog.unlock(player, de.aetherion.items.progress.ProgressionService.Flag.SKILLS);
+                prog.unlock(player, de.aetherion.items.progress.ProgressionService.Flag.ANVIL);
+                prog.unlock(player, de.aetherion.items.progress.ProgressionService.Flag.PETS);
             }
+            org.bukkit.plugin.Plugin tutorial = Bukkit.getPluginManager().getPlugin("AetherionTutorial");
+            if (tutorial == null || !tutorial.isEnabled()) {
+                player.sendMessage("§eJournal pages unlocked. §7Morningbell itself is filed on the main world or the isle"
+                        + " (AetherionTutorial is not on this server): run §fTutorial Done §7there.");
+                return;
+            }
+            if (!player.performCommand("morningbell done")) {
+                player.sendMessage("§cMorningbell did not answer. Try §f/morningbell done§c.");
+                return;
+            }
+            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.1f);
             return;
         }
         if (action.equals("give:animal")) {
@@ -1586,7 +1582,7 @@ public class DevMenu {
         inventory.setItem(4, button(Material.VILLAGER_SPAWN_EGG, "§bNPC Overview", "root",
                 "§7Pick a shelf. Anchors place with right-click."));
         inventory.setItem(10, button(Material.IRON_CHESTPLATE, "§fStarter & Lessons", "page:NPCS_STARTER",
-                "§7Tutorial loop + Vex / Ledger / Rook."));
+                "§7Mainland starters: Vex / Ledger / Rook."));
         inventory.setItem(12, button(Material.WITHER_SKELETON_SKULL, "§cBoss Givers", "page:NPCS_BOSSES",
                 "§7World boss quest NPCs."));
         inventory.setItem(14, button(Material.OAK_SAPLING, "§aWorld & Flavor", "page:NPCS_WORLD",
@@ -2182,7 +2178,7 @@ public class DevMenu {
                         "§7Adds one of every pet to your",
                         "§7collection if you don't have it.",
                         "§bAlso grants first-catch XP",
-                        "§7(+90 Aetherion XP per species).",
+                        "§7(+90 EXP per species).",
                         "§8Aetherlex = fully caught."));
                 items.add(itemButton(customItem.createDragonAscensionVial(), "dragon_ascension_vial"));
                 DevBridges.pets().forEach(entry -> items.add(tagged(entry.icon().clone(), "pet:" + entry.id())));
@@ -2453,6 +2449,7 @@ public class DevMenu {
                     }
                 }
                 items.add(itemButton(customItem.accessories().shinyCharm(), de.aetherion.items.item.AccessoryItems.SHINY_ID));
+                items.add(itemButton(customItem.accessories().pressCharm(), de.aetherion.items.item.AccessoryItems.PRESS_ID));
                 items.add(itemButton(customItem.accessories().forgeCharm(), de.aetherion.items.item.AccessoryItems.FORGE_ID));
                 items.add(itemButton(customItem.accessories().estateCharm(), de.aetherion.items.item.AccessoryItems.ESTATE_ID));
             }
@@ -2796,7 +2793,7 @@ public class DevMenu {
             return 0;
         }
         HashMap<Integer, ItemStack> overflow = player.getInventory().addItem(item);
-        overflow.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, overflow.values());
         return overflow.size();
     }
 
@@ -3696,8 +3693,7 @@ public class DevMenu {
             return;
         }
         inventory.setItem(BOOSTER_WELL_SLOT, null);
-        player.getInventory().addItem(gear).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(gear).values());
     }
 
     private void applyLabBooster(Player player, Inventory inventory, String rawType, int times) {

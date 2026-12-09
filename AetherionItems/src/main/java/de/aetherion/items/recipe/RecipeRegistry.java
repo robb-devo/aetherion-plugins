@@ -481,7 +481,7 @@ public class RecipeRegistry {
 
         registerLadderMix(
                 "combat_sword_2", RecipeCategory.COMBAT, customItem.createCombatSword2(), Rarity.RARE,
-                customItem.createCombatSword(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE));
+                customItem.createCombatSword(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE, 8)); // 16 bones (strand r5, A3)
         registerLadderMix(
                 "combat_sword_3", RecipeCategory.COMBAT, customItem.createCombatSword3(), Rarity.EPIC,
                 customItem.createCombatSword2(),
@@ -726,25 +726,8 @@ public class RecipeRegistry {
                 de.aetherion.items.economy.Signatures.display("prize_crop"), customItem.createDungeonCore(),
                 new CraftedPredecessorRequirement("mining_pickaxe_3"));
 
-        registerSimple(
-                "vein_siphon",
-                RecipeCategory.MINING,
-                customItem.createVeinSiphon(),
-                Rarity.RARE,
-                List.of("IRI", "RPR", "IRI"),
-                createMixedIngredients(
-                        'I',
-                        new ItemStack(Material.IRON_INGOT),
-                        'R',
-                        new ItemStack(Material.REDSTONE),
-                        'P',
-                        customItem.createMiningPickaxe()
-                ),
-                new BlueprintUnlockRequirement(
-                        de.aetherion.items.blueprint.BlueprintUnlockService.VEIN_SIPHON,
-                        "Turn in Blueprint: Vein Siphon at the Surveyor"
-                )
-        );
+        // No recipe for the Vein Siphon: the Surveyor's stamp hands the tool over, as an item of its own.
+        // The September recipe took a Mining Pickaxe for it; blueprint tools are never built from the pick.
 
         FarmingItems farming = customItem.farming();
         registerSimple(
@@ -1895,9 +1878,24 @@ public class RecipeRegistry {
                 shiny
         );
 
+        // 2026-12-04 (Robb: "nur server eigene items, keinen blast furnance ... ne simplere vorstufe"): the Pocket
+        // Press from early isle ore first, then the Pocket Forge is pressed round it; no vanilla furnace anywhere.
+        Map<Character, ItemStack> press = new LinkedHashMap<>();
+        press.put('C', CompressedResource.COBBLESTONE.compressed());
+        press.put('O', CompressedResource.COAL.compressed());
+        press.put('U', CompressedResource.RAW_COPPER.compressed());
+        registerSimple(
+                AccessoryItems.PRESS_ID,
+                RecipeCategory.CHARMS,
+                charms.pressCharm(),
+                Rarity.UNCOMMON,
+                List.of("CO", "UC"),
+                press
+        );
+
         Map<Character, ItemStack> forge = new LinkedHashMap<>();
         forge.put('C', CompressedResource.COBBLESTONE.compacted());
-        forge.put('F', new ItemStack(Material.BLAST_FURNACE));
+        forge.put('F', charms.pressCharm());
         forge.put('I', CompressedResource.RAW_IRON.compressed());
         forge.put('O', CompressedResource.OAK_LOG.compressed());
         registerSimple(
@@ -2225,54 +2223,8 @@ public class RecipeRegistry {
             );
         }
 
-        /*
-         * Blueprint Upgrade Stones — steep Eldervale progression (II/III/IV).
-         * Stone II unlocks on Eldervale discover (no fake T1). III/IV chain off prior craft.
-         */
-        {
-            Map<Character, ItemStack> stone2 = new LinkedHashMap<>();
-            stone2.put('I', CompressedResource.RAW_IRON.compacted());
-            stone2.put('D', CompressedResource.DIAMOND.compressed());
-            registerSimple(
-                    "blueprint_upgrade_stone_2",
-                    RecipeCategory.MINING,
-                    customItem.createBlueprintUpgradeStone2(),
-                    Rarity.EPIC,
-                    List.of("III", "IDI", "III"),
-                    stone2,
-                    new HubSpawnUnlockRequirement("eldervale", "Discover Eldervale")
-            );
-        }
-        {
-            Map<Character, ItemStack> stone3 = new LinkedHashMap<>();
-            stone3.put('D', CompressedResource.DIAMOND.compacted());
-            stone3.put('N', new ItemStack(Material.NETHERITE_SCRAP));
-            stone3.put('G', CompressedResource.RAW_GOLD.compacted());
-            registerSimple(
-                    "blueprint_upgrade_stone_3",
-                    RecipeCategory.MINING,
-                    customItem.createBlueprintUpgradeStone3(),
-                    Rarity.LEGENDARY,
-                    List.of("DDD", "GNG", "DDD"),
-                    stone3,
-                    new CraftedPredecessorRequirement("blueprint_upgrade_stone_2")
-            );
-        }
-        {
-            Map<Character, ItemStack> stone4 = new LinkedHashMap<>();
-            stone4.put('D', CompressedResource.DIAMOND.compacted());
-            stone4.put('A', new ItemStack(Material.ANCIENT_DEBRIS));
-            stone4.put('B', new ItemStack(Material.NETHERITE_BLOCK));
-            registerSimple(
-                    "blueprint_upgrade_stone_4",
-                    RecipeCategory.MINING,
-                    customItem.createBlueprintUpgradeStone4(),
-                    Rarity.MYTHIC,
-                    List.of("DDD", "ABA", "DDD"),
-                    stone4,
-                    new CraftedPredecessorRequirement("blueprint_upgrade_stone_3")
-            );
-        }
+        // Upgrade Stones II to IV have no recipe here any more: Brann forges them at the one forge on the Mining Isle
+        // (Mining ForgeWorks#stoneCost). The old recipes asked 131,072 iron for the first stone.
     }
 
 

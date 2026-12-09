@@ -1,5 +1,7 @@
 package de.aetherion.quests.ui;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogPace;
@@ -96,8 +98,8 @@ public final class SkillRoads {
      * The door: orientation is filed, the four roads open. One title card + a low gate sound + a chime,
      * listener only. Plays once, on the first stamp (the desk's "Where next?" doesn't repeat it).
      */
-    private static void doorOpens(Player player) {
-        player.showTitle(net.kyori.adventure.title.Title.title(
+    public static void doorOpens(Player player) {
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 Component.text(LangPack.ui(player, "roads_open_title", "THE ROADS ARE OPEN"), NamedTextColor.LIGHT_PURPLE),
                 net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(
                         LangPack.ui(player, "isles_open_subtitle", "§aForage §8· §eFarm §8· §bFishing §8· §6Mining")),
@@ -310,10 +312,10 @@ public final class SkillRoads {
 
     private static String hintLabel(Player player, Road road) {
         return switch (road) {
-            case FORAGE -> LangPack.ui(player, "hint_label.forage_pad", "Foraging Isle Pad");
-            case FARM -> LangPack.ui(player, "hint_label.farm_pad", "Farming Isle Pad");
-            case FISH -> LangPack.ui(player, "hint_label.fish_pad", "Fishing Isle Pad");
-            case MINE -> LangPack.ui(player, "hint_label.mine_pad", "Mining Isle Pad");
+            case FORAGE -> LangPack.ui(player, "hint_label.forage_pad", "Take the jump pad to the Foraging Isle");
+            case FARM -> LangPack.ui(player, "hint_label.farm_pad", "Take the jump pad to the Farming Isle");
+            case FISH -> LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle");
+            case MINE -> LangPack.ui(player, "hint_label.mine_pad", "Take the jump pad to the Mining Isle");
         };
     }
 

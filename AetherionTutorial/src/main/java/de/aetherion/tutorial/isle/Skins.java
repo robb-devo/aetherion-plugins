@@ -59,7 +59,15 @@ final class Skins {
                 YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
                 for (String id : wardrobe()) {
                     String hash = shipped.getString("skins." + id + ".png");
-                    if (shipped.isString("skins." + id + ".value") && !loaded.isString("skins." + id + ".value")) {
+                    if (!shipped.isString("skins." + id + ".value")) {
+                        continue;
+                    }
+                    // Robb 2026-12-06: "grett hat seinen skin verloren". The server's own file won over the jar's
+                    // even when it was signed for older pixels: the stale signature was then thrown away and the
+                    // body stood bare until the next start. The jar's set is signed for the jar's pictures, so it
+                    // wins whenever the server's entry is missing or is for another picture.
+                    boolean stale = hash != null && !hash.equals(loaded.getString("skins." + id + ".png"));
+                    if (!loaded.isString("skins." + id + ".value") || stale) {
                         loaded.set("skins." + id + ".value", shipped.getString("skins." + id + ".value"));
                         loaded.set("skins." + id + ".signature", shipped.getString("skins." + id + ".signature"));
                         loaded.set("skins." + id + ".png", hash);
@@ -111,9 +119,13 @@ final class Skins {
                 remember(id, skin);
             }
             npcData.getClass().getMethod("setSkinData", skinDataClass).invoke(npcData, skin);
-            return Boolean.TRUE.equals(skin.getClass().getMethod("hasTexture").invoke(skin));
+            boolean dressed = Boolean.TRUE.equals(skin.getClass().getMethod("hasTexture").invoke(skin));
+            if (!dressed) {
+                plugin.getLogger().info("[Proof] skin " + id + ": no signed texture yet (the body wears the default face)");
+            }
+            return dressed;
         } catch (ReflectiveOperationException | RuntimeException ex) {
-            plugin.getLogger().fine("Skin of " + id + " not applied: " + ex);
+            plugin.getLogger().info("[Proof] skin " + id + ": not applied (" + ex + ")");
             return false;
         }
     }

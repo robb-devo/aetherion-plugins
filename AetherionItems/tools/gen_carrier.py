@@ -8,7 +8,10 @@ never fades and nothing else writes into it, unlike the ActionBar the old panel 
 that title is coloured and the text shader below moves it:
   (76, 4 * code, palette)  code 0..39 the status frame (y + 2 * code), 40..63 the radar block (see ``shader``);
   (77, 64 * state + palette, y)  a card under the radar (HudTop's bars that are not on top), y px below its top;
-  (78, palette, y + 128)  the focus element (HudFocus), y px from the middle of the screen.
+                                 state 3: the left column under the status tile (the notes);
+  (78, palette, y + 128)  the focus element (HudFocus), y px from the middle of the screen;
+  (79, 16 * mode + p, 64 * fade + palette)  the screen art (2026-12-05): the film frame round the whole screen
+                          and the place banner under the top bar, see ``shader`` for the modes.
 Cards and the focus element mix carrier glyphs with plain vanilla-font text (any language, any symbol).
 The shader also scales the HUD to a fixed share of the screen (``eff`` px per art px) whatever the GUI scale
 is, in whole screen pixels.
@@ -18,8 +21,7 @@ Art is drawn 1:1 (one texel = one HUD pixel) in the chest-menu chrome palette (g
 Writes into AetherionItems/resourcepack:
   assets/aetherion/font/carrier.json + textures/font/carrier/*.png
   assets/minecraft/shaders/core/rendertype_text.{json,vsh}   palette parsed from PanelPalette.java
-  assets/minecraft/shaders/core/position_tex.{vsh,fsh}       hides the carrier's own bar
-  assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png   alpha 253 = "maybe the carrier"
+  assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png   clear: the carrier's own bar
 With a preview_dir it also writes hud_preview.png there (a mock-up at 3x, for checking the art).
 """
 import json
@@ -58,13 +60,14 @@ CREST = (4, 4, 26, 24)           # x, y, w, h
 BAR_X, BAR_W = 33, 87            # HP / stamina / XP frames
 HP_Y, HP_H = 4, 11
 ST_Y, ST_H = 16, 7
-XP_Y, XP_H = 24, 4
-INFO_Y = 32
-CD_Y0, CD_STEP, CD_H = 44, 12, 9
+XP_Y, XP_H = 24, 7               # as tall as the stamina frame: 'EXP', the numbers and a gain stand inside it
+INFO_Y = 34
+CD_Y0, CD_STEP, CD_H = 46, 12, 9       # even, like every row the Java side places (a colour carries y / 2)
 CD_X, CD_W = 4, 116
 SOCKET = 9                       # icon socket width inside HP and cooldown frames (divider at x = 9)
 SOCKETED = ('hp', 'cd', 'cd_ready', 'cd_deny')
-PLATE_H = (43, 57, 69, 81)       # by cooldown rows 0..3
+PLATE_H = (46, 59, 71, 83)       # by cooldown rows 0..3
+INFO_WELLS = ((5, 36), (43, 40), (85, 35))   # x, width of the three sunk fields under the bars (armour, coins, shards)
 RADAR = 64
 LOC_Y, LOC_H = 68, 13            # place plate under the radar (text row at 70)
 CHIP_Y, CHIP_H = 84, 11          # weather chip (text row at 86)
@@ -84,23 +87,43 @@ FILL_ROWS = {'hp': (255, 236, 214, 204, 204, 204, 196, 176, 146),
              'stamina': (255, 232, 212, 194, 162),
              'xp': (255, 186),
              'cd': (255, 228, 206, 206, 200, 182, 156)}
-CP_RADAR = 0xE740
+CP_RADAR = 0xE740                # the compass's dark face (drawn first, under the minimap's tiles)
+CP_RING = 0xE70B                 # the compass ring with the player's arrow (drawn over the tiles)
+MAP_R = 18                       # the window inside the ring, px: what the minimap may show (gen_minimap.py)
 MARKERS = ('quest', 'quest_up', 'quest_down', 'npc', 'party', 'boss', 'north')
 CP_MARK = 0xE741
+CP_ARROW = 0xE748                # + 0..7: the way arrow on the mission card, N, NE, E, SE, S, SW, W, NW (screen up = ahead)
 CP_LOC = 0xE750                  # left cap, right cap, then mids of 1..64; 2 px under the code's row
 CP_CHIP = 0xE770                 # same for the weather chip
 CP_SMALL = (0xE780, 0xE800)      # 3x5 text, glyph top at 0 / 1
 CP_BIG = (0xE880, 0xE900)        # 5x7 text, glyph top at 0 / 1
 # Cards under the radar (one per bar that is not on top) and the focus element under the crosshair.
-CP_CARD = (0xE980, 0xE989, 0xE996)   # plate for 1 / 2 / 3 text lines: left cap, right cap, mids of 1..64
-CARD_H = (14, 23, 32)            # text rows start 3 px under the plate top, 9 px apart; strip at h - 3
+CP_CARD = (0xE980, 0xE989, 0xE996, 0xEA40)   # plate for 1 / 2 / 3 / 4 text lines: left cap, right cap, mids of 1..64
+CARD_H = (14, 23, 32, 41)            # text rows start 3 px under the plate top, 9 px apart; strip at h - 3
 CARD_CAP = 4
-CP_ACCENT = (0xE992, 0xE993, 0xE99F)  # family accent bar inside the left cap, 1 / 2 / 3 lines (tinted by the shader)
+CP_ACCENT = (0xE992, 0xE993, 0xE99F, 0xEA49)  # family accent bar inside the left cap, 1 / 2 / 3 / 4 lines (tinted by the shader)
 CP_FOCUS = 0xE994                # focus frame: icon socket + well
 CP_MARKER = 0xE995               # focus marker: a lit tick one pixel taller than the frame both ways
 CP_TINY = 0xE9A0                 # boss-bar icons at ascent 0: ICONS7, then ICONS9, then ICONS5
+CP_SWING = 0xE9C0                # the swing ring round the crosshair: arcs of 0..8 eighths, then the flash ring
+SWING = 18                       # its box; the ring's middle is the crosshair's. Inside the vanilla attack
+                                 # indicator (9 GUI px under the crosshair), outside the crosshair's arms.
 FOCUS_W, FOCUS_H = 120, 11
 FOCUS_SOCKET = 11                # icon socket x 1..10, divider at x 11, well x 12..118 (rows 2..8)
+# The screen art (mirrored in HudPen.java): the film frame's corners (tl, tr, bl, br), its edges (top, bottom,
+# left, right: 64 px strips the shader stretches between the corners), its two pendants, the two letterbox
+# shades; the place banner's shade, its two lines and its gem.
+CP_SCREEN = 0xE9D0
+CORNER = 32                      # a corner ornament's box
+EDGE = 64                        # length of an edge strip and of everything else the shader stretches
+PENDANT = (41, 12)
+SHADE_H = 32
+SHADE_W = 256                    # the letterbox shade's strip: wide, so its dithered rim stays fine when stretched
+SCREEN_INSET = 5                 # the frame's distance from the screen edge, art px
+BANNER_W = 230                   # the banner's lines at full stretch, art px
+BANNER_TOP = 44                  # GUI px from the top of the screen: under the second boss bar slot
+BANNER_SHADE_H = 48
+BANNER_LINE_Y = (6, 34)          # the two lines, px under the banner's top (their ascent)
 
 
 def out(*parts):
@@ -150,9 +173,17 @@ def pin(p):
 # ----------------------------------------------------------------------------- status frame
 
 def plate(rows):
+    """The status plate (2026-12-06, Robb: "diese kachel oben links, nochmal polishen und rausholen was geht"): the
+    body is a touch lighter at the top and darker at the foot, a second, lilac line runs inside the ink outline, the
+    top lip carries a gilded cartouche over the crest's side, the corners wear gilded studs, and the three numbers
+    under the bars sit in sunk fields of their own."""
     h = PLATE_H[rows]
     p = canvas(FRAME_W, h)
-    fill(p, 1, 1, FRAME_W - 2, h - 2, BODY, BODY_A)
+    top, foot = mix(BODY, (255, 255, 255), 0.05), mix(BODY, INK, 0.30)
+    for y in range(1, h - 1):
+        c = mix(top, foot, (y - 1) / max(1.0, h - 3.0))
+        for x in range(1, FRAME_W - 1):
+            p.at(x, y, c, BODY_A)
     # bevel: light on the top/left lip, shadow on the bottom/right one
     for x in range(2, FRAME_W - 2):
         p.at(x, 1, BEV_HI)
@@ -161,12 +192,41 @@ def plate(rows):
         p.at(1, y, BEV_HI)
         p.at(FRAME_W - 2, y, BEV_LO)
     frame_rect(p, 0, 0, FRAME_W, h)
-    # lilac corner brackets, like the menu frames
+    # the inner line, a hair inside the lip
+    for x in range(4, FRAME_W - 4):
+        p.at(x, 2, LAV_FAINT)
+        p.at(x, h - 3, mix(BODY, LILAC, 0.12))
+    for y in range(4, h - 4):
+        p.at(2, y, LAV_FAINT)
+        p.at(FRAME_W - 3, y, mix(BODY, LILAC, 0.12))
+    # lilac corner brackets, like the menu frames, with a gilded stud in each
     for cx, cy, sx, sy in ((3, 3, 1, 1), (FRAME_W - 4, 3, -1, 1), (3, h - 4, 1, -1), (FRAME_W - 4, h - 4, -1, -1)):
-        for k in range(3):
+        for k in range(4):
             p.at(cx + sx * k, cy - sy, LAV_DIM)
             p.at(cx - sx, cy + sy * k, LAV_DIM)
-        p.at(cx - sx, cy - sy, LAV)
+        p.at(cx - sx, cy - sy, GOLD[3])
+        p.at(cx, cy - sy, LAV)
+        p.at(cx - sx, cy, LAV)
+    # a gilded cartouche in the top lip, over the bars: a short line that thins out, a gem in its middle
+    mid = BAR_X + BAR_W // 2
+    for k in range(0, 26):
+        c = mix(GOLD[2], BODY, k / 26.0)
+        p.at(mid - 2 - k, 1, c)
+        p.at(mid + 2 + k, 1, c)
+    diamond(p, mid, 1, 1, GOLD[2], GOLD[4])
+    p.at(mid, 0, GOLD[1])
+    # the sunk fields of the info row
+    for x0, w in INFO_WELLS:
+        y0, y1 = INFO_Y - 1, INFO_Y + 7
+        fill(p, x0, y0, x0 + w - 1, y1, hx('#14121b'))
+        for x in range(x0, x0 + w):
+            p.at(x, y0, hx('#0b0a10'))
+            p.at(x, y1, mix(BODY, (255, 255, 255), 0.10))
+        for y in range(y0, y1 + 1):
+            p.at(x0, y, hx('#0b0a10'))
+            p.at(x0 + w - 1, y, mix(BODY, (255, 255, 255), 0.07))
+        for cx, cy in ((x0, y0), (x0 + w - 1, y0), (x0, y1), (x0 + w - 1, y1)):
+            p.at(cx, cy, mix(top, foot, 0.6), BODY_A)
     if rows:
         # divider between the vitals and the cooldown rows: a hairline with a centred stud
         y = CD_Y0 - 3
@@ -174,16 +234,17 @@ def plate(rows):
             p.at(x, y, LAV_FAINT)
         for x in (7, FRAME_W - 8):
             p.at(x, y, LAV_DIM)
-        diamond(p, FRAME_W // 2, y, 1, LAV_DIM, LAV)
+        diamond(p, FRAME_W // 2, y, 1, GOLD[1], GOLD[3])
     pin(p)
     return p.image()
 
 
 def crest():
-    """Level socket: an octagon with a gold rim, the number is drawn on top by the Java side."""
+    """Level socket: an octagon with a double gold rim, a gem on its brow and a face that is lit from above; the
+    number is drawn on top by the Java side."""
     x0, y0, w, h = CREST
     p = canvas(x0 + w, y0 + h)
-    cut = 3
+    cut = 4
 
     def inside(x, y, inset):
         lx, ly = x - x0 - inset, y - y0 - inset
@@ -192,6 +253,7 @@ def crest():
             return False
         return lx + ly >= c and (ww - 1 - lx) + ly >= c and lx + (hh - 1 - ly) >= c and (ww - 1 - lx) + (hh - 1 - ly) >= c
 
+    face_top, face_low = hx('#2a2338'), hx('#120f19')
     for y in range(y0, y0 + h):
         for x in range(x0, x0 + w):
             if not inside(x, y, 0):
@@ -202,13 +264,21 @@ def crest():
                 lit = (x - x0) + (y - y0) < (w + h) * 0.5
                 p.at(x, y, GOLD[4] if lit else GOLD[2])
             elif not inside(x, y, 3):
-                p.at(x, y, GOLD[0])
+                lit = (x - x0) + (y - y0) < (w + h) * 0.5
+                p.at(x, y, GOLD[1] if lit else GOLD[0])
+            elif not inside(x, y, 4):
+                p.at(x, y, hx('#0c0a11'))
             else:
-                p.at(x, y, hx('#17141f'))
-    # inner glow on the top edge of the face, a stud under the number
-    for x in range(x0 + 6, x0 + w - 6):
-        p.at(x, y0 + 3, hx('#221d2c'))
-    diamond(p, x0 + w // 2, y0 + h - 4, 1, GOLD[1], GOLD[3])
+                # the face: lit from above, a soft lilac bloom behind the number
+                t = (y - y0 - 4) / max(1.0, h - 9.0)
+                c = mix(face_top, face_low, min(1.0, max(0.0, t)))
+                dx, dy = (x - x0 - (w - 1) / 2.0) / (w / 2.0), (y - y0 - (h - 1) / 2.0) / (h / 2.0)
+                bloom = max(0.0, 1.0 - (dx * dx + dy * dy) * 1.6)
+                p.at(x, y, mix(c, LILAC, 0.16 * bloom))
+    # the gem on the brow and a stud at the foot
+    diamond(p, x0 + w // 2, y0 + 1, 1, GOLD[3], hx('#fff6cf'))
+    p.at(x0 + w // 2, y0, GOLD[2])
+    diamond(p, x0 + w // 2, y0 + h - 2, 1, GOLD[1], GOLD[3])
     return p.image().crop((x0, y0, x0 + w, y0 + h))
 
 
@@ -229,6 +299,10 @@ def bar_frame(kind):
         for y in range(1, h - 1):
             p.at(SOCKET, y, OUT)
     frame_rect(p, 0, 0, w, h)
+    if kind in ('hp', 'stamina', 'xp'):
+        # a hair of light on the lower lip: the bar reads as sunk into the plate
+        for x in range(1, w - 1):
+            p.at(x, h - 1, mix(OUT, (255, 255, 255), 0.10))
     if kind in ('cd_ready', 'cd_deny'):
         edge = EMERALD[3] if kind == 'cd_ready' else CRIMSON[3]
         for x in range(1, w - 1):
@@ -264,6 +338,27 @@ HEART_RAMPS = {'heart': CRIMSON, 'heart_poison': EMERALD, 'heart_wither': ((20, 
                (86, 80, 96), (130, 122, 142), (180, 172, 192)), 'heart_frozen': SKY, 'heart_gold': GOLD}
 ICON_RAMPS = {'shield': STEEL, 'coin': GOLD, 'shard': SKY, 'hourglass': AMBER, 'check': EMERALD, 'cross': CRIMSON,
               'star': GOLD, 'cloud': STEEL, 'divider': VIOLET}
+
+
+# The way arrow (2026-12-06, Robb: "oben rechts ... ein kleiner Pfeil, der ihn dahin navigiert"): straight ahead
+# and half right by hand, the other six turned from them. Same outline and ramp letters as the icons, gold like
+# the mission's header.
+ARROW_ART = (
+    ['...o...', '..oho..', '.ohlmo.', 'oohlmoo', '..olo..', '..olo..', '..ooo..'],
+    ['...oooo', '....oho', '...ohlo', '..ohmlo', '.ohmo.o', 'ohmo...', 'ooo....'],
+)
+
+
+def arrow(direction):
+    """The way arrow for ``direction`` 0..7 (eighths clockwise from straight ahead = screen up)."""
+    art = [list(r) for r in ARROW_ART[direction % 2]]
+    for _ in range(direction // 2):
+        art = [list(r) for r in zip(*art[::-1])]   # a quarter turn clockwise
+    pal = {'o': mix(GOLD[0], INK, 0.4), 'd': GOLD[2], 'm': GOLD[3], 'l': GOLD[4], 'h': GOLD[5]}
+    p = canvas(7, 7)
+    p.sprite([''.join(r) for r in art], pal)
+    pin(p)
+    return p.image()
 
 
 def icon(name):
@@ -326,6 +421,41 @@ BIG_EXTRA = {
 # ----------------------------------------------------------------------------- radar block
 
 def radar():
+    """The compass's face: the dark disc inside the ring, with two faint range rings and a crosshair. It is drawn
+    first; the minimap's tiles (gen_minimap.py) lie on it where a place has a map, the ring over both."""
+    n = RADAR
+    p = canvas(n, n)
+    g = p.g
+    c = n / 2
+    d = g.dist(c, c)
+    ang = g.angle(c, c)
+    inner = d <= MAP_R + 1.4
+    p.put(inner, hx('#14121b'), 222)
+    p.put(inner & (d < 12.5), hx('#17151f'), 222)
+    p.put(inner & (d < 5.5), hx('#1a1823'), 222)
+    for r, dashes in ((7.0, 12), (14.0, 24)):
+        band = inner & (np.abs(d - r) < 0.5)
+        on = np.mod(ang / (2 * math.pi) * dashes, 1.0) < 0.5
+        p.put(band & on, hx('#2a2638'), 236)
+    for k in range(4):
+        a = math.radians(k * 90)
+        for r in np.arange(5.0, MAP_R - 1.0, 1.0):
+            x, y = int(c + math.cos(a) * r), int(c + math.sin(a) * r)
+            if k == 2:
+                x -= 1
+            if k == 3:
+                y -= 1
+            if int(r) % 2 == 0:
+                p.at(x, y, hx('#24212f'), 236)
+    pin(p)
+    return p.image()
+
+
+def radar_ring():
+    """The compass ring (2026-12-09, the minimap): the metal rim, a dark band inside it where the far markers
+    (north, the quest, a boss) travel, a fine lilac line round the window, and the player's arrow in the middle.
+    The ring is solid from the window's edge out: it hides the corners of the map's tiles, which the text shader
+    turns about the middle but cannot cut round."""
     n = RADAR
     p = canvas(n, n)
     g = p.g
@@ -335,44 +465,36 @@ def radar():
     t = np.cos(ang - math.radians(225))           # light from the top left
     disc = d <= 31.6
     face = d <= 27.4
-    ring = disc & ~face
-    p.put(ring, RIM_MID)
-    p.put(ring & (t > 0.35), RIM_HI)
-    p.put(ring & (t < -0.45), RIM_LO)
-    p.put(ring & (np.abs(d - 29.5) < 0.6) & (t > -0.2), mix(RIM_MID, LILAC, 0.35))
+    window = d <= MAP_R
+    rim = disc & ~face
+    band = face & ~window
+    p.put(band, hx('#100e16'))
+    p.put(band & (d > 23.0), hx('#0d0b12'))
+    p.put(rim, RIM_MID)
+    p.put(rim & (t > 0.35), RIM_HI)
+    p.put(rim & (t < -0.45), RIM_LO)
+    p.put(rim & (np.abs(d - 29.5) < 0.6) & (t > -0.2), mix(RIM_MID, LILAC, 0.35))
     p.put(disc & ~shrink(disc), OUT)
     p.put(face & ~shrink(face), OUT)
-    inner = shrink(face)
-    p.put(inner, hx('#14121b'), 222)
-    p.put(inner & (d < 15.5), hx('#17151f'), 222)
-    p.put(inner & (d < 6.5), hx('#1a1823'), 222)
-    p.put(inner & (d > 24.5), hx('#0f0d15'), 230)
-    # range rings and a faint crosshair
-    for r, dashes in ((9.0, 12), (18.0, 24)):
-        band = inner & (np.abs(d - r) < 0.5)
-        on = np.mod(ang / (2 * math.pi) * dashes, 1.0) < 0.5
-        p.put(band & on, hx('#2a2638'), 236)
-    for k in range(4):
-        a = math.radians(k * 90)
-        for r in np.arange(6.0, 25.0, 1.0):
+    # the window's edge: ink, then a lilac hairline lit from the top left
+    edge = band & (d <= MAP_R + 1.0)
+    p.put(edge, OUT)
+    line = band & (d > MAP_R + 1.0) & (d <= MAP_R + 2.0)
+    p.put(line, LAV_FAINT)
+    p.put(line & (t > 0.3), LAV_DIM)
+    # fine ticks in the band every 30 degrees, longer at the quarters
+    for k in range(12):
+        a = math.radians(k * 30)
+        quarter = k % 3 == 0
+        for r in np.arange(24.0 if quarter else 25.0, 27.0, 0.5):
             x, y = int(c + math.cos(a) * r), int(c + math.sin(a) * r)
-            if k == 2:
-                x -= 1
-            if k == 3:
-                y -= 1
-            if inner[min(n - 1, max(0, y)), min(n - 1, max(0, x))] and int(r) % 2 == 0:
-                p.at(x, y, hx('#24212f'), 236)
+            if 0 <= x < n and 0 <= y < n and band[y, x]:
+                p.at(x, y, hx('#2f2a40') if quarter else hx('#231f30'))
     # four lilac studs on the diagonals, a forward notch at the top
     for k in range(4):
         a = math.radians(45 + 90 * k)
         sx, sy = int(round(c - 0.5 + math.cos(a) * 29.5)), int(round(c - 0.5 + math.sin(a) * 29.5))
         diamond(p, sx, sy, 1, LAV_DIM, LAV)
-    # bearing ticks on the inner rim at the other three quarters
-    for x0, y0, x1, y1 in ((61, 31, 59, 31), (61, 32, 59, 32), (31, 61, 31, 59), (32, 61, 32, 59),
-                           (2, 31, 4, 31), (2, 32, 4, 32)):
-        for x in range(min(x0, x1), max(x0, x1) + 1):
-            for y in range(min(y0, y1), max(y0, y1) + 1):
-                p.at(x, y, LAV_DIM)
     for y, half in ((0, 0), (1, 1), (2, 2), (3, 1), (4, 0)):
         for x in range(32 - 1 - half, 32 + half):
             p.at(x, y, LAV if y < 3 else LAV_DIM)
@@ -602,6 +724,296 @@ def focus_marker():
     return p.image()
 
 
+# ----------------------------------------------------------------------------- swing ring
+
+def swing_ring(eighths, flash=False):
+    """The ring round the crosshair that fills while the swing charges (2026-12-04): an arc of ``eighths`` / 8,
+    clockwise from the top; ``flash`` is the thicker ring of the moment it turns ready. White with an ink edge,
+    tinted by the shader like the focus marker."""
+    p = canvas(SWING, SWING)
+    c = SWING / 2.0
+    r_in, r_out = (5.4, 8.2) if flash else (6.6, 8.0)
+    sweep = 2.0 * math.pi * eighths / 8.0
+    for y in range(SWING):
+        for x in range(SWING):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            d = math.hypot(dx, dy)
+            if eighths < 8 and math.atan2(dx, -dy) % (2.0 * math.pi) >= sweep:
+                continue
+            if r_in <= d < r_out:
+                p.at(x, y, (255, 255, 255))
+            elif r_in - 1.0 <= d < r_out + 0.9:
+                p.at(x, y, INK, 150)
+    pin(p)
+    return p.image()
+
+
+# ----------------------------------------------------------------------------- screen art: film frame, place banner
+
+FILI = (hx('#3a1a12'), hx('#8a5a22'), hx('#d9a441'), hx('#f6d470'), hx('#fff6cf'))   # edge, dark, gold, light, glint
+EDGE_INK_A = 120
+
+
+def _flip(im, h=False, v=False):
+    if h:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    if v:
+        im = im.transpose(Image.FLIP_TOP_BOTTOM)
+    return im
+
+
+def _pinned(im):
+    """as ``pin``: the advance must reach the last column whatever a flip left there"""
+    a = np.asarray(im).copy()
+    if a[:, -1, 3].max() == 0:
+        a[a.shape[0] // 2, -1] = (0, 0, 0, 1)
+    return Image.fromarray(a, 'RGBA')
+
+
+def frame_corner():
+    """The film frame's top left corner (the other three are flips): the frame line turning the corner at
+    (2, 2), a lilac gem set on the turn, a second, shorter line inside it ending in small diamonds, and a
+    quarter-round stroke that ties the two arms together."""
+    n = CORNER
+    p = canvas(n, n)
+    ink, dark, gold, light, glint = FILI
+
+    def stroke(x, y, c):
+        if 0 <= x < n and 0 <= y < n:
+            # a soft dark edge under every gold texel, so the line also reads on a bright sky
+            for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                xx, yy = x + dx, y + dy
+                if 0 <= xx < n and 0 <= yy < n and p.px[yy, xx, 3] == 0:
+                    p.at(xx, yy, INK, EDGE_INK_A)
+            p.at(x, y, c)
+
+    for i in range(2, n):                       # the outer line: on to the edge strips at x = 31 / y = 31
+        stroke(i, 2, gold)
+        stroke(2, i, gold)
+    for i in range(7, 24):                      # the inner line
+        stroke(i, 6, dark)
+        stroke(6, i, dark)
+    for cx, cy in ((25, 6), (6, 25)):           # its tips
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            stroke(cx + dx, cy + dy, light if (dx, dy) == (0, 0) else gold)
+    # the quarter round from (19, 6) to (6, 19), bulging away from the corner
+    for k in range(0, 91, 3):
+        a = math.radians(180 + k)
+        stroke(int(round(19 + 13 * math.cos(a))), int(round(19 + 13 * math.sin(a))), gold)
+    stroke(10, 10, light)
+    stroke(11, 10, gold)
+    stroke(10, 11, gold)
+    # the gem on the turn: lilac in a gold rim
+    for y in range(n):
+        for x in range(n):
+            d = abs(x - 4) + abs(y - 4)
+            if d <= 3:
+                p.at(x, y, gold if d == 3 else LILAC)
+            elif d == 4 and p.px[y, x, 3] < 255:
+                p.at(x, y, ink)
+    p.at(4, 4, LAV)
+    p.at(3, 3, (255, 255, 255))
+    return p.image()
+
+
+def frame_edge(vertical, far):
+    """A strip of the frame line, 64 x 4 (or 4 x 64): the gold line with its soft dark edge. The top and left
+    strips carry it on row / column 2, the bottom and right ones (``far``) on 1, so every strip lines up with its
+    corners."""
+    p = canvas(4, EDGE) if vertical else canvas(EDGE, 4)
+    at = 1 if far else 2
+    for i in range(EDGE):
+        for k, (c, a) in ((at - 1, (INK, EDGE_INK_A)), (at, (FILI[2], 255)), (at + 1, (INK, EDGE_INK_A))):
+            if vertical:
+                p.at(k, i, c, a)
+            else:
+                p.at(i, k, c, a)
+    return _pinned(p.image())
+
+
+def frame_pendant():
+    """The ornament in the middle of the top line (the bottom one is its flip): a gem on the line, two strokes
+    falling away from it to both sides, and a drop under it."""
+    w, h = PENDANT
+    p = canvas(w, h)
+    ink, dark, gold, light, glint = FILI
+    c = w // 2
+    for x in range(w):                          # the line itself, a little brighter here
+        p.at(x, 1, INK, EDGE_INK_A)
+        p.at(x, 3, INK, EDGE_INK_A)
+        p.at(x, 2, light if abs(x - c) < 12 else gold)
+    for k in range(1, 15):                      # the two strokes: down one for every two out, then level
+        y = 3 + min(4, (k + 1) // 2)
+        for x in (c - 3 - k, c + 3 + k):
+            p.at(x, y, gold if k < 12 else dark)
+            if p.px[y + 1, x, 3] == 0:
+                p.at(x, y + 1, INK, EDGE_INK_A)
+    for y in range(h):                          # the gem and its drop
+        for x in range(w):
+            d = abs(x - c) + abs(y - 3)
+            if d <= 3 and y >= 0:
+                p.at(x, y, gold if d == 3 else LILAC)
+    p.at(c, 3, LAV)
+    p.at(c - 1, 2, (255, 255, 255))
+    for y, half in ((8, 0), (9, 1), (10, 0)):
+        for x in range(c - half, c + half + 1):
+            p.at(x, y, light if (y, x) == (9, c) else gold)
+    p.at(c, 11, INK, EDGE_INK_A)
+    return _pinned(p.image())
+
+
+def letterbox_shade():
+    """The soft dark band at the top of a film (the bottom one is its flip): 256 x 32, stretched over the whole
+    width, darkest at the screen edge. The text shader drops texels under a tenth, so the band cannot simply fade
+    to nothing: its last rows thin out in an ordered dither instead of ending in a step."""
+    p = canvas(SHADE_W, SHADE_H)
+    bayer = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+    solid = SHADE_H - 10
+    for y in range(SHADE_H):
+        if y < solid:
+            t = 1.0 - y / float(solid)
+            a, density = int(round(30 + 115 * t * t)), 16
+        else:
+            a, density = 30, int(round(16 * (1.0 - (y - solid + 1) / 11.0)))
+        for x in range(SHADE_W):
+            if bayer[y % 4][x % 4] < density:
+                p.at(x, y, INK, a)
+    return _pinned(p.image())
+
+
+def banner_shade():
+    """The dark cloud behind the place banner: strongest in its middle, gone at its ends, 256 px wide and stretched
+    to the banner's width. Like the letterbox shade its rim thins out in an ordered dither."""
+    p = canvas(SHADE_W, BANNER_SHADE_H)
+    bayer = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+    for y in range(BANNER_SHADE_H):
+        fy = math.sin(math.pi * (y + 0.5) / BANNER_SHADE_H) ** 0.8
+        for x in range(SHADE_W):
+            fx = math.sin(math.pi * (x + 0.5) / SHADE_W) ** 1.5
+            a = 140.0 * fx * fy
+            if a >= 30:
+                p.at(x, y, INK, int(round(a)))
+            elif bayer[y % 4][x % 4] < int(16 * a / 30.0):
+                p.at(x, y, INK, 30)
+    return _pinned(p.image())
+
+
+def banner_line():
+    """One of the banner's two lines, 64 x 3: gold, brightest in the middle, fading out to both ends."""
+    p = canvas(EDGE, 3)
+    for x in range(EDGE):
+        f = math.sin(math.pi * (x + 0.5) / EDGE)
+        a = int(round(255 * min(1.0, f * 2.2)))
+        if a < 40:
+            continue
+        p.at(x, 1, FILI[3] if f > 0.8 else FILI[2], a)
+        p.at(x, 0, INK, a * 90 // 255)
+        p.at(x, 2, INK, a * 90 // 255)
+    return _pinned(p.image())
+
+
+def banner_gem():
+    """The gem in the middle of the banner's lower line: 9 x 7."""
+    p = canvas(9, 7)
+    for y in range(7):
+        for x in range(9):
+            d = abs(x - 4) + abs(y - 3)
+            if d <= 3:
+                p.at(x, y, FILI[2] if d == 3 else LILAC)
+    p.at(4, 3, LAV)
+    p.at(3, 2, (255, 255, 255))
+    p.at(0, 3, FILI[2])
+    p.at(8, 3, FILI[2])
+    return p.image()
+
+
+BURST_R = (6, 9, 12, 15)           # the level-up flare's height radius per frame, art px (drawn at twice the size)
+BURST_STRETCH = 2.6                # it is that much wider than tall, so it rings the name rather than a dot
+BURST_CENTRE = 19                  # the name's middle, px under the banner's top (NAME_Y 12 + half of 14)
+RAYS = (63, 31)                    # the rays' box
+
+
+def _ascent_for(h):
+    """Ascent that puts the middle of an h px tall glyph, drawn at twice the size, on the name's middle."""
+    return (h - BURST_CENTRE) // 2
+
+
+def burst_ring(ry):
+    """One frame of the level-up flare: a gold ellipse round the name with a soft glow inside it, thinner and
+    lighter the wider it gets. Its box is (2 rx + 3) x (2 ry + 3), centred."""
+    rx = ry * BURST_STRETCH
+    w, h = int(2 * round(rx) + 3), 2 * ry + 3
+    cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
+    p = canvas(w, h)
+    width = 0.95 if ry < 10 else 0.75
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot((x - cx) / rx, (y - cy) / ry)
+            edge = abs(d - 1.0) * ry
+            if edge <= width:
+                f = 1.0 - edge / (width + 0.45)
+                p.at(x, y, FILI[3] if f > 0.6 else FILI[2], int(round(255 * min(1.0, f * 1.5))))
+            elif d < 1.0:
+                a = int(round(80 * d ** 4))
+                if a >= 14:
+                    p.at(x, y, FILI[3], a)
+    return p.image()
+
+
+def burst_rays():
+    """Rays round the level-up name: sixteen thin gold spokes on an ellipse, long and short in turn, fading
+    outwards, with a clear middle so the name stays readable."""
+    w, h = RAYS
+    p = canvas(w, h)
+    cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
+    for k in range(16):
+        ang = math.pi * 2 * k / 16 + math.pi / 16
+        long = k % 2 == 0
+        r0, r1 = 0.62, (1.0 if long else 0.82)
+        steps = 60
+        for i in range(steps + 1):
+            t = i / steps
+            r = r0 + (r1 - r0) * t
+            x = cx + math.cos(ang) * r * (w / 2.0 - 1)
+            y = cy + math.sin(ang) * r * (h / 2.0 - 1)
+            xi, yi = int(round(x)), int(round(y))
+            if 0 <= xi < w and 0 <= yi < h:
+                a = int(round(230 * (1.0 - t) ** 0.8 * (1.0 if long else 0.7)))
+                if a > 30:
+                    p.at(xi, yi, FILI[3] if t < 0.4 else FILI[2], a)
+    return p.image()
+
+
+def screen_art():
+    """(name, image, ascent) in code point order from CP_SCREEN."""
+    corner, pendant, shade, line = frame_corner(), frame_pendant(), letterbox_shade(), banner_line()
+    return [
+        ('screen_corner_tl', _pinned(corner), 0),
+        ('screen_corner_tr', _pinned(_flip(corner, h=True)), 0),
+        ('screen_corner_bl', _pinned(_flip(corner, v=True)), 0),
+        ('screen_corner_br', _pinned(_flip(corner, h=True, v=True)), 0),
+        ('screen_edge_top', frame_edge(False, False), 0),
+        ('screen_edge_bottom', frame_edge(False, True), 0),
+        ('screen_edge_left', frame_edge(True, False), 0),
+        ('screen_edge_right', frame_edge(True, True), 0),
+        ('screen_pendant_top', pendant, 0),
+        ('screen_pendant_bottom', _pinned(_flip(pendant, v=True)), 0),
+        ('screen_shade_top', shade, 0),
+        ('screen_shade_bottom', _pinned(_flip(shade, v=True)), 0),
+        ('banner_shade', banner_shade(), 0),
+        ('banner_line_top', line, -BANNER_LINE_Y[0]),
+        ('banner_line_bottom', line, -BANNER_LINE_Y[1]),
+        ('banner_gem', banner_gem(), 0),
+    ] + [('burst_%d' % i, burst_ring(r), _ascent_for(2 * r + 3)) for i, r in enumerate(BURST_R)] + [
+        ('burst_rays', burst_rays(), _ascent_for(RAYS[1])),
+        # the caption's own pieces (2026-12-06, above vanilla's held-item name): the same line, gem and cloud,
+        # lifted by their ascent so they sit on the caption's 6 px grid
+        ('caption_line_top', line, 3),
+        ('caption_line_low', line, 0),
+        ('caption_gem', banner_gem(), 2),
+        ('caption_shade', banner_shade(), 8)]
+
+
 # ----------------------------------------------------------------------------- shader
 
 def palette():
@@ -643,11 +1055,30 @@ def shader(pal):
 //                (top at 3 / 27 / 52 GUI px), part = (code - 40) % 8: 0 disc, 1 marker (y = b - 64),
 //                2..7 a label row at y = 66 + 4 * (part - 2).
 // or (77, 64 * state + palette, y): the cards under the radar, y px below the radar block's top (same state);
-// or (78, palette, y + 128): the focus element, y px from the middle of the screen, centred like the crosshair.
-// Cards and the focus element also carry vanilla-font text (its glyph tops sit at GUI y 3).
+//   state 3: the left column under the status tile (the notes), y px under the tile's top;
+// or (78, palette, y + 128): the focus element, y px from the middle of the screen, centred like the crosshair;
+// or (80 + state, turn, y + 64): a tile of the minimap inside the compass (state as for the radar block): it lies
+//   y px under the radar block's top at the pen's x, then is turned by turn / 256 of a full turn about the
+//   compass's middle, so the map turns with the player's view; the compass ring is drawn over the tiles;
+// or (79, 16 * mode + p, 64 * fade + palette): the screen art. fade 0..3 draws it at 100 / 75 / 50 / 25 %.
+//   mode 0..3   a corner of the screen (tl, tr, bl, br), SCREEN_INSET px in; p moves it 4 * p px inwards (down
+//               from the top, up from the bottom): the film frame's corners
+//   mode 4, 5   the top / bottom edge: a 64 px strip drawn round x = 0, stretched between the corners
+//   mode 6, 7   the left / right edge: a 64 px tall strip, stretched between the corners
+//   mode 8, 9   the middle of the top / bottom edge (y as for the corners): the frame's pendants. Mode 9 with
+//               p >= 4 is the caption and the bottom line: SCREEN_INSET + 6 * p GUI px (not art px) over the
+//               bottom, so they keep clear of vanilla's held-item name (59..50 GUI px up) at every GUI scale
+//   mode 10     the place banner, BANNER_TOP GUI px under the top of the screen, 4 * p px down
+//   mode 11     the same at twice the size (the place's name)
+//   mode 12     a strip of the banner drawn round x = 0, stretched to (p + 1) / 16 of the banner's width
+//   mode 15     the banner's shade: a 256 px strip drawn round x = 0, stretched like mode 12
+//   mode 13, 14 the letterbox shade at the top / bottom (a 256 px strip drawn round x = 0), over the whole width,
+//               slid in by p / 15
+// Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3, those of
+// accented letters such as the German umlauts at y 0).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
-// scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y 1.5..100
-// are looked at: the title's glyphs reach from y 3 (vanilla text) to y 91 (the tallest frame plate). Everything
+// scale does not blow it up. Their drop shadows (19 or 20, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
+// are looked at: the title's glyphs reach from y 0 (an accented letter) to y 93 (the tallest frame plate). Everything
 // else is vanilla.
 
 in vec3 Position;
@@ -674,18 +1105,24 @@ const vec3 PALETTE[PAL_N] = vec3[](
 
 const float MARGIN = 3.0;
 const float RADAR = {float(RADAR):.1f};
+const float SCREEN_INSET = {float(SCREEN_INSET):.1f};
+const float CORNER = {float(CORNER):.1f};
+const float SHADE_H = {float(SHADE_H):.1f};
+const float SHADE_W = {float(SHADE_W):.1f};
+const float BANNER_W = {float(BANNER_W):.1f};
+const float BANNER_TOP = {float(BANNER_TOP):.1f};
 
 // Moves and recolours one vertex of a HUD carrier glyph (pos and col start as Position and Color).
 // Returns true for the drop shadow of a carrier glyph: that vertex is not drawn.
 bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
-    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || pos.y <= 1.5 || pos.y >= 100.0) {{
+    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || pos.y <= -1.5 || pos.y >= 100.0) {{
         return false;
     }}
     ivec3 c = ivec3(round(col.rgb * 255.0));
-    if (c.r == 19 && c.g < 64) {{
+    if ((c.r == 19 || c.r == 20) && c.g < 64) {{
         return true;
     }}
-    if ((c.r != 76 || (c.g & 3) != 0) && c.r != 77 && c.r != 78) {{
+    if ((c.r != 76 || (c.g & 3) != 0) && (c.r < 77 || c.r > 82)) {{
         return false;
     }}
     int code = c.g >> 2;
@@ -700,13 +1137,34 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
     float startX = floor(ceil(guiW - 0.01) * 0.5);
     vec2 local = vec2(pos.x - startX, pos.y - 10.0);
     if (c.r == 77) {{
-        // a card under the radar: same right margin, same steps under the effect icons
+        // a card under the radar: same right margin, same steps under the effect icons;
+        // state 3: the left column under the status tile (the notes), y px under the tile's top
         int cardState = c.g / 64;
         col.rgb = PALETTE[min(c.g - cardState * 64, PAL_N - 1)];
+        if (cardState == 3) {{
+            pos.x = (MARGIN + local.x) * k;
+            pos.y = (MARGIN + local.y + float(c.b)) * k;
+            return false;
+        }}
         float cardTop = cardState == 0 ? 3.0 : (cardState == 1 ? 27.0 : 52.0);
         float cardLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
         pos.x = (cardLeft + local.x) * k;
         pos.y = cardTop + (local.y + float(c.b)) * k;
+        return false;
+    }}
+    if (c.r >= 80) {{
+        // a minimap tile: placed in the radar block, then turned about the compass's middle
+        int mapState = c.r - 80;
+        float mapTop = mapState == 0 ? 3.0 : (mapState == 1 ? 27.0 : 52.0);
+        float mapLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
+        vec2 v = vec2(local.x, local.y + float(c.b) - 64.0) - vec2(RADAR * 0.5);
+        float turn = float(c.g) * 0.02454369;
+        float cs = cos(turn);
+        float sn = sin(turn);
+        v = vec2(v.x * cs - v.y * sn, v.x * sn + v.y * cs) + vec2(RADAR * 0.5);
+        col.rgb = vec3(1.0);
+        pos.x = (mapLeft + v.x) * k;
+        pos.y = mapTop + v.y * k;
         return false;
     }}
     if (c.r == 78) {{
@@ -717,6 +1175,48 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
         float midY = floor(guiH * gui / eff * 0.5 + 0.001);
         pos.x = (midX + local.x) * k;
         pos.y = (midY + local.y + float(c.b) - 128.0) * k;
+        return false;
+    }}
+    if (c.r == 79) {{
+        // the screen art: the film frame and the place banner
+        int mode = c.g / 16;
+        float p = float(c.g - mode * 16);
+        int fade = c.b / 64;
+        col.rgb = PALETTE[min(c.b - fade * 64, PAL_N - 1)];
+        col.a *= 1.0 - 0.25 * float(fade);
+        float guiH = -2.0 / ProjMat[1][1];
+        float artW = floor(guiW * gui / eff + 0.001);
+        float artH = floor(guiH * gui / eff + 0.001);
+        float midX = floor(artW * 0.5);
+        float gap = SCREEN_INSET + CORNER;
+        vec2 art;
+        if (mode < 4) {{
+            art.x = (mode == 0 || mode == 2) ? SCREEN_INSET + local.x : artW - SCREEN_INSET + local.x;
+            art.y = mode < 2 ? SCREEN_INSET + 4.0 * p + local.y : artH - SCREEN_INSET - 4.0 * p + local.y;
+        }} else if (mode < 6) {{
+            art.x = artW * 0.5 + local.x * (artW - 2.0 * gap) / 64.0;
+            art.y = mode == 4 ? SCREEN_INSET + 4.0 * p + local.y : artH - SCREEN_INSET - 4.0 * p + local.y;
+        }} else if (mode < 8) {{
+            art.x = mode == 6 ? SCREEN_INSET + local.x : artW - SCREEN_INSET + local.x;
+            art.y = artH * 0.5 + (local.y - 32.0) * (artH - 2.0 * gap) / 64.0;
+        }} else if (mode < 10) {{
+            art.x = midX + local.x;
+            art.y = mode == 8 ? SCREEN_INSET + 4.0 * p + local.y : artH - SCREEN_INSET - 4.0 * p + local.y;
+            if (mode == 9 && p > 3.5) {{
+                art.y = artH - (SCREEN_INSET + 6.0 * p) / k + local.y;
+            }}
+        }} else if (mode < 13 || mode == 15) {{
+            bool strip = mode == 12 || mode == 15;
+            float size = mode == 11 ? 2.0 : 1.0;
+            float wide = strip ? (p + 1.0) / 16.0 * BANNER_W / (mode == 15 ? SHADE_W : 64.0) : size;
+            art.x = midX + local.x * wide;
+            art.y = BANNER_TOP / k + (strip ? 0.0 : 4.0 * p) + local.y * size;
+        }} else {{
+            float slid = (15.0 - p) / 15.0 * SHADE_H;
+            art.x = artW * 0.5 + local.x * (artW + 2.0) / SHADE_W;
+            art.y = mode == 13 ? local.y - slid : artH - SHADE_H + local.y + slid;
+        }}
+        pos.xy = art * k;
         return false;
     }}
     col.rgb = PALETTE[min(c.b, PAL_N - 1)];
@@ -751,56 +1251,6 @@ void main() {{
     vertexColor = col * texelFetch(Sampler2, UV2 / 16, 0);
     texCoord0 = UV0;
 }}
-'''
-
-
-POSITION_TEX_VSH = '''#version 150
-
-// Vanilla position_tex plus the GUI y of each vertex, so position_tex.fsh can hide the HUD carrier's bar
-// (AetherionItems/tools/gen_carrier.py).
-
-in vec3 Position;
-in vec2 UV0;
-
-uniform mat4 ModelViewMat;
-uniform mat4 ProjMat;
-
-out vec2 texCoord0;
-out float guiY;
-
-void main() {
-    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
-
-    texCoord0 = UV0;
-    guiY = (ProjMat[3][3] == 1.0 && ProjMat[2][3] == 0.0) ? Position.y : -1000.0;
-}
-'''
-
-POSITION_TEX_FSH = '''#version 150
-
-// Vanilla position_tex, except: the first boss bar is the Aetherion HUD carrier (BLUE, empty). Its
-// background sprite is marked with alpha 253 and sits at GUI y 12..17, so those texels are dropped there.
-// A real BLUE bar further down the stack keeps its background.
-
-uniform sampler2D Sampler0;
-
-uniform vec4 ColorModulator;
-
-in vec2 texCoord0;
-in float guiY;
-
-out vec4 fragColor;
-
-void main() {
-    vec4 color = texture(Sampler0, texCoord0);
-    if (color.a == 0.0) {
-        discard;
-    }
-    if (guiY > 11.5 && guiY < 17.5 && abs(color.a * 255.0 - 253.0) < 0.5) {
-        discard;
-    }
-    fragColor = color * ColorModulator;
-}
 '''
 
 
@@ -846,8 +1296,11 @@ def main():
         for b in range(7):
             bitmap('fill_%s_%d' % (kind, 1 << b), fill_strip(kind, 1 << b), base + b, ascent=-1)
     bitmap('radar', radar(), CP_RADAR)
+    bitmap('radar_ring', radar_ring(), CP_RING)
     for i, name in enumerate(MARKERS):
         bitmap('mark_' + name, marker(name), CP_MARK + i)
+    for k in range(8):
+        bitmap('way_%d' % k, arrow(k), CP_ARROW + k)
     bitmap('loc_left', loc_cap(False), CP_LOC, ascent=-2)
     bitmap('loc_right', loc_cap(True), CP_LOC + 1, ascent=-2)
     for b in range(7):
@@ -865,6 +1318,11 @@ def main():
         bitmap('card%d_accent' % lines, card_accent(lines), CP_ACCENT[lines - 1])
     bitmap('focus_frame', focus_frame(), CP_FOCUS)
     bitmap('focus_marker', focus_marker(), CP_MARKER)
+    for k in range(9):
+        bitmap('swing_%d' % k, swing_ring(k), CP_SWING + k)
+    bitmap('swing_flash', swing_ring(8, flash=True), CP_SWING + 9)
+    for i, (name, im, ascent) in enumerate(screen_art()):
+        bitmap(name, im, CP_SCREEN + i, ascent=ascent)
     tiny = tiny_icons()
     assert len(tiny) <= 32, 'tiny icons overflow their block'
     for i, (name, im) in enumerate(tiny):
@@ -889,15 +1347,18 @@ def main():
         f.write(shader(palette()))
     with open(out(*core, 'rendertype_text.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(SHADER_JSON, f, indent=4)
-    with open(out(*core, 'position_tex.vsh'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(POSITION_TEX_VSH)
-    with open(out(*core, 'position_tex.fsh'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(POSITION_TEX_FSH)
+    for gone in ('position_tex.vsh', 'position_tex.fsh'):
+        if os.path.exists(out(*core, gone)):
+            os.remove(out(*core, gone))
 
     bar = out('assets', 'minecraft', 'textures', 'gui', 'sprites', 'boss_bar', 'blue_background.png')
     im = Image.open(bar).convert('RGBA')
     a = np.asarray(im).copy()
-    a[..., 3] = np.where(a[..., 3] > 0, 253, 0)
+    # The carrier's own bar is BLUE and empty: its background is simply clear. (Until 2026-12-04 it was marked
+    # with alpha 253 and dropped by a position_tex shader at the top slot only; after a pack push in the middle of a
+    # session that shader stopped hiding it on Robb's client and a blue bar stood at the top of the screen. A clear
+    # texture cannot fail that way. No real bar is BLUE any more: HudTop and HudFocus turn BLUE into WHITE.)
+    a[..., 3] = 0
     Image.fromarray(a, 'RGBA').save(bar)
     print('carrier font: %d providers' % len(prov))
 

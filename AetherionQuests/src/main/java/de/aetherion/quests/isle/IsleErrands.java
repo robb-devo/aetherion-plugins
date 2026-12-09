@@ -417,6 +417,14 @@ public final class IsleErrands implements Listener {
         return instance;
     }
 
+    /** A player wipe: every errand of this player is forgotten. */
+    public void forget(UUID id) {
+        if (id != null && players.remove(id) != null) {
+            dirty = true;
+            save();
+        }
+    }
+
     public void stop() {
         if (task != null) {
             task.cancel();

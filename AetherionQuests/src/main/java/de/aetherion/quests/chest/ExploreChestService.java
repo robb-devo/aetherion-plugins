@@ -309,12 +309,12 @@ public final class ExploreChestService {
             }
         }
         if (busy.contains(id)) {
-            player.sendMessage("§7Wait for the spin.");
+            ActionBarLane.show(player, Component.text("Wait for the spin.", NamedTextColor.GRAY));
             return;
         }
         ExploreChestLoot.Drop reward = ExploreChestLoot.roll(kind);
         if (reward == null || reward.display == null) {
-            player.sendMessage("§cThe crate jammed. Try again in a second.");
+            ActionBarLane.show(player, Component.text("The crate jammed. Try again in a second.", NamedTextColor.RED));
             return;
         }
         ItemDisplay spinner = spinnerAt(block);
@@ -518,9 +518,7 @@ public final class ExploreChestService {
             ExploreChestLoot.Drop reward
     ) {
         List<ItemStack> pool = pool(kind);
-        if (label != null && label.isValid()) {
-            label.text(Component.text("...").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
-        }
+        label(block, Component.text("...").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
         String id = key(block);
         ExploreChestProp prop = props.get(id);
         if (prop != null) {
@@ -612,7 +610,10 @@ public final class ExploreChestService {
             return;
         }
         ExploreChestLoot.give(player, reward);
-        player.sendMessage(kind.chat() + kind.display() + " §7pays out: " + ExploreChestLoot.nameOf(reward));
+        // over the hotbar, in the player's language (chat is for people; C4)
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        ActionBarLane.show(player, kind.chat() + (german ? kind.displayDe() + " §7gibt: " : kind.display() + " §7pays out: ")
+                + ExploreChestLoot.nameOf(reward), 80);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.35f);
         if (kind == ExploreChestKind.MYTHIC) {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.45f, 1.2f);
@@ -620,7 +621,7 @@ public final class ExploreChestService {
     }
 
     private void deny(Player player, String message) {
-        player.sendMessage("§7" + message);
+        ActionBarLane.show(player, Component.text(message, NamedTextColor.GRAY));
         player.playSound(player.getLocation(), Sound.BLOCK_CHEST_LOCKED, 0.45f, 1.35f);
     }
 
@@ -659,22 +660,23 @@ public final class ExploreChestService {
             spinner.setInterpolationDuration(0);
             spinner.setTransformation(parkedPose());
         }
-        if (label == null) {
-            world.spawn(textAt, TextDisplay.class, text -> {
-                text.text(labelCopy(kind, null, block));
-                text.setBillboard(Display.Billboard.CENTER);
-                text.setAlignment(TextDisplay.TextAlignment.CENTER);
-                text.setSeeThrough(false);
-                text.setShadowed(true);
-                text.setBackgroundColor(Color.fromARGB(90, 0, 0, 0));
-                text.setPersistent(true);
-                text.setGravity(false);
-                text.addScoreboardTag(LABEL_TAG);
-            });
-        } else if (label.isValid() && !busy.contains(id)) {
-            label.text(labelCopy(kind, null, block));
+        // The name hangs on the prop's own plate now (fixed in the world, both sides); the old text that turned
+        // with the player is taken away where it still floats.
+        if (label != null && label.isValid()) {
+            label.remove();
         }
         ensureProp(block, id, kind);
+        if (!busy.contains(id)) {
+            label(block, labelCopy(kind, null, block));
+        }
+    }
+
+    /** What the chest's name plate says. */
+    private void label(Block block, Component text) {
+        ExploreChestProp prop = block == null ? null : props.get(key(block));
+        if (prop != null) {
+            prop.label(text);
+        }
     }
 
     /**
@@ -811,12 +813,9 @@ public final class ExploreChestService {
     }
 
     private void restoreLabel(Block block, TextDisplay label) {
-        if (label == null || !label.isValid()) {
-            return;
-        }
         ExploreChestKind kind = kindOf(block);
         if (kind != null) {
-            label.text(labelCopy(kind, null, block));
+            label(block, labelCopy(kind, null, block));
         }
     }
 
@@ -858,9 +857,8 @@ public final class ExploreChestService {
                     nearest = player;
                 }
             }
-            TextDisplay label = labelAt(block);
-            if (label != null && label.isValid() && kind != null) {
-                label.text(labelCopy(kind, nearest, block));
+            if (kind != null && !busy.contains(id)) {
+                label(block, labelCopy(kind, nearest, block));
             }
         }
         if (noticed.size() > 4096) {
@@ -879,11 +877,13 @@ public final class ExploreChestService {
         Location top = prop != null ? prop.light() : block.getLocation().add(0.5, 0.9, 0.5);
 
         if (dist2 >= GLINT_MIN * GLINT_MIN && glintCycle % 4 == 0) {
+            // a glint for this player alone, in the chest's tone (the network's own effect, no particles)
             Color tone = prop != null ? prop.tone() : Color.WHITE;
-            player.spawnParticle(Particle.DUST, top.clone().add(0.0, 0.85, 0.0), 2, 0.12, 0.12, 0.12, 0.0,
-                    new Particle.DustOptions(tone, 1.3f));
-            if ((kind == ExploreChestKind.LEGENDARY || kind == ExploreChestKind.MYTHIC) && glintCycle % 8 == 0) {
-                player.spawnParticle(Particle.END_ROD, top.clone().add(0.0, 1.1, 0.0), 1, 0.05, 0.1, 0.05, 0.0);
+            Location glintAt = top.clone().add(0.0, 0.45, 0.0);
+            try {
+                de.aetherion.core.api.Vfx.only(player, () -> ExploreChestProp.glint(glintAt, tone, 0.3));
+            } catch (LinkageError | RuntimeException ignored) {
+                // an older Core: no glint
             }
         }
 
@@ -933,11 +933,13 @@ public final class ExploreChestService {
         Component subtitle = viewer == null
                 ? Component.text("Loot · every 12h").color(NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, false)
                 : statusLine(viewer, block).decoration(TextDecoration.ITALIC, false);
+        // the name plate: the name in the chest's colour, bold; under it, plain, what it wants from you
         return Component.text(kind.display())
                 .color(kind.color())
                 .decoration(TextDecoration.ITALIC, false)
+                .decoration(TextDecoration.BOLD, true)
                 .append(Component.newline())
-                .append(subtitle);
+                .append(subtitle.decoration(TextDecoration.BOLD, false));
     }
 
     private ItemDisplay spinnerAt(Block block) {

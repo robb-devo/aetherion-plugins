@@ -159,6 +159,8 @@ public class AetherionItems extends JavaPlugin {
         shardShop = new de.aetherion.items.shop.ShardShopMenu(shards);
         getServer().getPluginManager().registerEvents(shardShop, this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.shop.AetherBloodVial(), this);
+        getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.LessonGhostListener(this), this);
+        getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.VanillaBookListener(this), this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.world.NetherRealm(), this);
         new de.aetherion.items.world.WorldRulesListener(this);
         new de.aetherion.items.world.VanillaBlockListener(this);
@@ -181,7 +183,6 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.core.api.AetherServices.registerItems(itemFactoryAccess);
         getServer().getPluginManager().registerEvents(new PersistenceFlushListener(this), this);
         gearTrader = new de.aetherion.items.economy.GearTraderService(this, itemValues, coins, customItem);
-        startSafely("Trader anchor", () -> new de.aetherion.items.economy.TraderAnchor(this));
         fishShop = new de.aetherion.items.economy.FishShopService(coins, customItem);
         fence = new de.aetherion.items.economy.FenceService(this, itemValues, coins, customItem);
         liquidator = new de.aetherion.items.economy.LiquidatorService(this, itemValues, coins, shards);
@@ -193,6 +194,11 @@ public class AetherionItems extends JavaPlugin {
                 new de.aetherion.items.world.PetHabitatZoneService(this);
         areas = new de.aetherion.items.world.AreaService(this);
         de.aetherion.items.world.ColosseumArena.ensureArea(this, areas);
+        if (getCommand("place") != null) {
+            de.aetherion.items.command.PlaceCommand placeCommand = new de.aetherion.items.command.PlaceCommand(areas);
+            getCommand("place").setExecutor(placeCommand);
+            getCommand("place").setTabCompleter(placeCommand);
+        }
         worldMaps = new de.aetherion.items.world.WorldMapService(this);
         cryptHolograms = new de.aetherion.items.world.CryptHologramService(this);
         buildingBanners = new de.aetherion.items.world.BuildingBannerService(this);
@@ -241,6 +247,27 @@ public class AetherionItems extends JavaPlugin {
         getCommand("aetherionitems").setExecutor(new AetherionCommand(customItem));
         if (getCommand("devmenu") != null) {
             getCommand("devmenu").setExecutor((sender, command, label, args) -> {
+                // Console / rcon only: "devmenu wipe <name|uuid>" = the DEV menu's Full Player Wipe, without the menu.
+                if (!(sender instanceof Player) && args.length == 2 && args[0].equalsIgnoreCase("wipe")) {
+                    org.bukkit.OfflinePlayer who = getServer().getPlayerExact(args[1]);
+                    if (who == null) {
+                        who = getServer().getOfflinePlayerIfCached(args[1]);
+                    }
+                    java.util.UUID id = who != null ? who.getUniqueId() : null;
+                    if (id == null) {
+                        try {
+                            id = java.util.UUID.fromString(args[1]);
+                        } catch (IllegalArgumentException notUuid) {
+                            sender.sendMessage("Wipe: " + args[1] + " never joined this server. Give the UUID instead.");
+                            return true;
+                        }
+                    }
+                    de.aetherion.items.menu.dev.PlayerWipeService.Result done =
+                            de.aetherion.items.menu.dev.PlayerWipeService.wipe(this, id, null);
+                    sender.sendMessage("Wiped " + done.name() + " (" + id + ")" + (done.kicked() ? ", kicked" : "")
+                            + ": " + String.join(", ", done.cleared()));
+                    return true;
+                }
                 if (sender instanceof Player player) {
                     if (devMenu == null || !de.aetherion.items.menu.dev.DevMenu.canUse(player)) {
                         sender.sendMessage("§cDEV only.");
@@ -396,11 +423,8 @@ public class AetherionItems extends JavaPlugin {
         getServer().getPluginManager().registerEvents(fishShop, this);
         getServer().getPluginManager().registerEvents(fence, this);
         getServer().getPluginManager().registerEvents(liquidator, this);
-        getServer().getScheduler().runTaskLater(this, () -> {
-            if (liquidator != null) {
-                liquidator.migrateLegacyVillagers();
-            }
-        }, 120L);
+        // Service desks are living quest NPCs; villager bodies from older builds become people where they stood.
+        startSafely("Service NPCs", () -> new de.aetherion.items.economy.ServiceNpcs(this));
         getServer().getPluginManager().registerEvents(market, this);
         getServer().getPluginManager().registerEvents(casino, this);
         startSafely("Casino slot cabinets", () ->
@@ -465,7 +489,8 @@ public class AetherionItems extends JavaPlugin {
                     && !"classic".equalsIgnoreCase(getConfig().getString("hud.layout", "panel")));
             getServer().getPluginManager().registerEvents(hudCarrier, this);
             healthListener.hud().panelPainter(
-                    new de.aetherion.items.hud.StatusPanel(this, new de.aetherion.items.hud.RadarHud(), hudCarrier));
+                    new de.aetherion.items.hud.StatusPanel(this, new de.aetherion.items.hud.RadarHud(
+                            de.aetherion.items.hud.MiniMap.load(getResource("minimaps.json"), getLogger())), hudCarrier));
         } catch (Throwable t) {
             getLogger().log(java.util.logging.Level.WARNING, "Status panel / VFX failed to start, classic HUD stays", t);
         }
@@ -479,6 +504,15 @@ public class AetherionItems extends JavaPlugin {
         );
 
         getServer().getPluginManager().registerEvents(new ItemProtectionListener(itemManager), this);
+        getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.CharmQuickSwap(itemManager), this);
+        // the overflow stash: what the game hands a player with a full bag waits in /stash
+        overflowStash = new de.aetherion.items.stash.OverflowStash(this);
+        overflowStash.start();
+        // another backend wiped a player: this server forgets them before their next login here
+        de.aetherion.items.menu.dev.PlayerWipeService.arm(this);
+        if (getCommand("stash") != null) {
+            getCommand("stash").setExecutor(overflowStash);
+        }
         getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.ChatFormatListener(this), this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.social.PlayerSocialListener(this), this);
         de.aetherion.items.command.PartyCommand partyCommand = new de.aetherion.items.command.PartyCommand(party);
@@ -564,7 +598,7 @@ public class AetherionItems extends JavaPlugin {
             getCommand("bazaar").setExecutor((sender, command, label, args) -> {
                 if (sender instanceof Player player && market != null) {
                     if (progress != null && !progress.bazaar(player)) {
-                        player.sendMessage(progress.hint(de.aetherion.items.progress.ProgressionService.Flag.TRADER));
+                        player.sendMessage(progress.hint(player, de.aetherion.items.progress.ProgressionService.Flag.TRADER));
                         return true;
                     }
                     market.openBazaar(player);
@@ -576,7 +610,7 @@ public class AetherionItems extends JavaPlugin {
             getCommand("ah").setExecutor((sender, command, label, args) -> {
                 if (sender instanceof Player player && market != null) {
                     if (progress != null && !progress.auction(player)) {
-                        player.sendMessage(progress.hint(de.aetherion.items.progress.ProgressionService.Flag.TRADER));
+                        player.sendMessage(progress.hint(player, de.aetherion.items.progress.ProgressionService.Flag.TRADER));
                         return true;
                     }
                     market.openAuction(player);
@@ -626,6 +660,13 @@ public class AetherionItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (oreTrollListener != null) {
+            try { oreTrollListener.shutdown(); } catch (Throwable ignored) { }
+        }
+        if (overflowStash != null) {
+            overflowStash.stop();
+            overflowStash = null;
+        }
         if (hudCarrier != null) {
             try { hudCarrier.shutdown(); } catch (Throwable ignored) { }
             hudCarrier = null;
@@ -760,6 +801,12 @@ public class AetherionItems extends JavaPlugin {
 
     public de.aetherion.items.blueprint.BlueprintForgeStation getBlueprintForgeStation() {
         return blueprintForgeStation;
+    }
+
+    private de.aetherion.items.stash.OverflowStash overflowStash;
+
+    public de.aetherion.items.stash.OverflowStash overflowStash() {
+        return overflowStash;
     }
 
     public ItemManager getItemManager() {
@@ -938,6 +985,14 @@ public class AetherionItems extends JavaPlugin {
 
     public de.aetherion.items.economy.TraderService getTrader() {
         return trader;
+    }
+
+    public de.aetherion.items.economy.GearTraderService getGearTrader() {
+        return gearTrader;
+    }
+
+    public de.aetherion.items.economy.FenceService getFence() {
+        return fence;
     }
 
     public de.aetherion.items.economy.LiquidatorService getLiquidator() {

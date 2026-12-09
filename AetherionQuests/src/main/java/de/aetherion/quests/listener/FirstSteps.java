@@ -4,11 +4,9 @@ import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.npc.LivingNpcProfile;
-import de.aetherion.quests.npc.NpcPresence;
 import de.aetherion.quests.npc.QuestNPC;
 import de.aetherion.quests.ui.QuestHint;
 import de.aetherion.quests.util.QuestStoryGate;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 /**
@@ -21,6 +19,10 @@ import org.bukkit.entity.Player;
  * you, the thread does not. Nothing is locked on the way: the steps only point.
  * <p>
  * Every line here is said once (a mark in the quest file). A second talk shows where you stand, nothing more.
+ * <p>
+ * 2026-12-05 (Robb's third run): the thread starts AT Miss Ledger. The first arrow after the ferry says "talk to
+ * Miss Ledger"; she sends you to Temper, Temper back to her, and from her closing on everything is a
+ * recommendation. She no longer calls her welcome across the square on her own.
  */
 public final class FirstSteps {
 
@@ -29,15 +31,19 @@ public final class FirstSteps {
     static final String LEDGER_OPEN = "fs_ledger_open";
     static final String EGON_HELLO = "fs_egon_hello";
 
-    /** Where a graduate stands on the red thread: the horse, then back to Miss Ledger with it, then open. */
-    public enum Step { HORSE, LEDGER, OPEN }
+    /**
+     * Where a graduate stands on the red thread: Miss Ledger's welcome, the horse, back to Miss Ledger with it,
+     * then open.
+     */
+    public enum Step { MEET, HORSE, LEDGER, OPEN }
 
     private FirstSteps() {
     }
 
     public static Step step(Player player) {
         if (!MountChain.flag(player, MountChain.MOUNT)) {
-            return Step.HORSE;
+            // somebody who has been to Temper already (or carries his shoes) is past the welcome
+            return MountChain.flag(player, LEDGER_HELLO) || MountChain.startedHorse(player) ? Step.HORSE : Step.MEET;
         }
         if (!MountChain.flag(player, LEDGER_HORSE)) {
             return Step.LEDGER;
@@ -61,34 +67,19 @@ public final class FirstSteps {
     // ------------------------------------------------------------------ arriving
 
     /**
-     * After the arrival film (and on every later join): Miss Ledger, a few steps from the capital spawn, says her
-     * welcome once; the arrow points at the next step of the thread.
+     * After the arrival film (and on every later join): the arrow points at the next step of the thread, Miss
+     * Ledger first.
      */
     public static void land(Player player, QuestManager questManager) {
         if (player == null || !QuestStoryGate.tutorialDone(player, questManager)) {
             return;
         }
         Step step = step(player);
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        if (step == Step.HORSE && !MountChain.flag(player, LEDGER_HELLO) && plugin != null) {
-            // after the welcome card has had its moment
-            plugin.getServer().getScheduler().runTaskLater(plugin, () -> greetIfNear(player), 50L);
-        }
-        if (questManager.findActiveOrReadyQuest(player) != null || QuestHint.pendingNpc(player) != null) {
+        if (step != Step.MEET
+                && (questManager.findActiveOrReadyQuest(player) != null || QuestHint.pendingNpc(player) != null)) {
             return;
         }
         point(player, step);
-    }
-
-    private static void greetIfNear(Player player) {
-        if (player == null || !player.isOnline() || step(player) != Step.HORSE) {
-            return;
-        }
-        Location ledger = NpcPresence.locate("ledger");
-        if (ledger != null && ledger.getWorld() != null && ledger.getWorld().equals(player.getWorld())
-                && ledger.distanceSquared(player.getLocation()) <= 24 * 24 && once(player, LEDGER_HELLO)) {
-            ledgerWelcome(player);
-        }
     }
 
     // ------------------------------------------------------------------ Miss Ledger
@@ -99,16 +90,22 @@ public final class FirstSteps {
             return false;
         }
         switch (step(player)) {
-            case HORSE -> {
+            case MEET, HORSE -> {
                 if (once(player, LEDGER_HELLO)) {
                     ledgerWelcome(player);
                 } else {
                     say(player, "ledger", "first_steps.ledger_horse_status", "Horse first: Temper, at the forge down south.");
                 }
+                QuestHint.clearPending(player);
                 point(player, Step.HORSE);
                 return true;
             }
             case LEDGER -> {
+                if (Strands.enabled()) {
+                    // back with the first horse: she closes the intro, stamp film, card and the four roads (2026-12-03)
+                    Strands.ledgerClosing(player, npc, questManager);
+                    return true;
+                }
                 // back with the first horse (2026-11-30): the island is open, her desk is next
                 once(player, LEDGER_HORSE);
                 say(player, "ledger", "first_steps.ledger_horse",
@@ -119,6 +116,11 @@ public final class FirstSteps {
                 return true;
             }
             default -> {
+                if (Strands.needsClosing(player, questManager)) {
+                    // past her before the closing existed (the playtest friends): it plays once
+                    Strands.ledgerClosing(player, npc, questManager);
+                    return true;
+                }
                 if (MountChain.flag(player, HookChain.DONE) && once(player, LEDGER_OPEN)) {
                     say(player, "ledger", "first_steps.ledger_open",
                             "Horse and hook: now the whole island is yours. Talk to me when you want a road, I send you anywhere.");
@@ -157,6 +159,8 @@ public final class FirstSteps {
      */
     static void point(Player player, Step step) {
         switch (step) {
+            case MEET -> QuestHint.show(player, "ledger",
+                    LangPack.ui(player, "hint_label.ledger_meet", "Talk to Miss Ledger · right ahead"));
             case HORSE -> QuestHint.show(player, "booster_tutor",
                     LangPack.ui(player, "hint_label.temper_horse", "Temper · a horse"));
             case LEDGER -> QuestHint.show(player, "ledger",
@@ -169,6 +173,7 @@ public final class FirstSteps {
     /** One line on the action bar: where the thread stands (an NPC with nothing new to say). */
     static void status(Player player) {
         String line = switch (step(player)) {
+            case MEET -> LangPack.ui(player, "tip.first_steps_meet", "§7Next: §fMiss Ledger §7· in the capital, she welcomes you");
             case HORSE -> LangPack.ui(player, "tip.first_steps_horse", "§7Next: §fa horse §7· Temper, forge down south");
             case LEDGER -> LangPack.ui(player, "tip.first_steps_ledger", "§7Next: §fMiss Ledger §7· the capital");
             default -> LangPack.ui(player, "tip.first_steps_open", "§7The island is yours. §fMiss Ledger §7sends you anywhere.");

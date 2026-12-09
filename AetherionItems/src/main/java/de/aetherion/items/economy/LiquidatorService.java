@@ -1,5 +1,7 @@
 package de.aetherion.items.economy;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
@@ -13,11 +15,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -109,14 +109,6 @@ public final class LiquidatorService implements Listener {
                 && item.getItemMeta().getPersistentDataContainer().has(ItemKeys.liquidatorAnchor(), PersistentDataType.BYTE);
     }
 
-    public static boolean isLiquidator(org.bukkit.entity.Entity entity) {
-        if (entity == null) {
-            return false;
-        }
-        String id = entity.getPersistentDataContainer().get(ItemKeys.traderNpc(), PersistentDataType.STRING);
-        return NPC_ID.equals(id);
-    }
-
     public void open(Player player) {
         Inventory inventory = Bukkit.createInventory(new Holder(), 54, TITLE);
         paintChrome(inventory);
@@ -151,55 +143,10 @@ public final class LiquidatorService implements Listener {
         }
         Location location = event.getClickedBlock().getRelative(event.getBlockFace()).getLocation().add(0.5, 0, 0.5);
         location.setYaw(player.getLocation().getYaw() + 180F);
-        if (spawn(location)) {
+        if (ServiceNpcs.place(plugin, ServiceNpcs.LIQUIDATOR, location)) {
             player.sendMessage("§aSpawned Crystal Liquidator.");
         } else {
             player.sendMessage("§cFailed to spawn Crystal Liquidator (FancyNPC / Quests missing?).");
-        }
-    }
-
-    /** Replace leftover villager liquidators with FancyNPC hosts after boot. */
-    public void migrateLegacyVillagers() {
-        int converted = 0;
-        for (org.bukkit.World world : Bukkit.getWorlds()) {
-            if (world == null) {
-                continue;
-            }
-            for (org.bukkit.entity.Entity entity : world.getEntities()) {
-                if (!isLiquidator(entity)) {
-                    continue;
-                }
-                Location at = entity.getLocation().clone();
-                entity.remove();
-                if (spawn(at)) {
-                    converted++;
-                }
-            }
-        }
-        if (converted > 0) {
-            plugin.getLogger().info("Migrated " + converted + " Crystal Liquidator villager(s) → FancyNPC.");
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onClickNpc(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (!isLiquidator(event.getRightClicked())) {
-            return;
-        }
-        if (de.aetherion.items.world.NpcRemoverListener.isRemover(event.getPlayer().getInventory().getItemInMainHand())) {
-            return;
-        }
-        event.setCancelled(true);
-        open(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDamage(EntityDamageEvent event) {
-        if (isLiquidator(event.getEntity())) {
-            event.setCancelled(true);
         }
     }
 
@@ -274,24 +221,16 @@ public final class LiquidatorService implements Listener {
         returnDeposit(player, event.getInventory());
     }
 
-    public boolean despawn(org.bukkit.entity.Entity entity) {
-        if (!isLiquidator(entity)) {
-            return false;
-        }
-        entity.remove();
-        return true;
-    }
-
     private void buyCrystals(Player player, long amount) {
         long cost = Math.multiplyExact(BUY_COINS, amount);
         if (!coins.take(player, cost)) {
             player.sendMessage("§cNeed §f" + format(cost) + " coins§c for §b" + amount + " §ccrystal"
                     + (amount == 1L ? "" : "s") + ".");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 0.9f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.9f);
             return;
         }
         crystals.add(player, amount);
-        player.sendMessage("§bLiquidator §8» §7Bought §b" + amount + " crystal" + (amount == 1L ? "" : "s")
+        Spoken.line(player, "§bLiquidator §8» §7Bought §b" + amount + " crystal" + (amount == 1L ? "" : "s")
                 + " §8· §c-" + format(cost) + " coins");
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.35f);
     }
@@ -299,12 +238,12 @@ public final class LiquidatorService implements Listener {
     private void sellCrystals(Player player, long amount) {
         if (!crystals.take(player, amount)) {
             player.sendMessage("§cYou only have §b" + crystals.formatted(player) + " §ccrystals.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 0.9f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.9f);
             return;
         }
         long payout = Math.multiplyExact(SELL_COINS, amount);
         coins.add(player, payout);
-        player.sendMessage("§bLiquidator §8» §7Cashed §b" + amount + " crystal" + (amount == 1L ? "" : "s")
+        Spoken.line(player, "§bLiquidator §8» §7Cashed §b" + amount + " crystal" + (amount == 1L ? "" : "s")
                 + " §8· §a+" + format(payout) + " coins");
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.1f);
     }
@@ -319,7 +258,7 @@ public final class LiquidatorService implements Listener {
             }
             if (!isLiquidatable(stack)) {
                 player.sendMessage("§cOnly compressed / compacted / refined resources.");
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 0.85f);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.85f);
                 return;
             }
             totalValue += values.valueOf(stack);
@@ -333,14 +272,14 @@ public final class LiquidatorService implements Listener {
         if (gained <= 0L) {
             player.sendMessage("§cToo thin. Need about §f" + format(MAT_VALUE_PER_CRYSTAL)
                     + " §clisted value per crystal.");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 0.8f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.8f);
             return;
         }
         for (int slot : DEPOSIT_SLOTS) {
             inventory.setItem(slot, null);
         }
         crystals.add(player, gained);
-        player.sendMessage("§bLiquidator §8» §7Liquidated §f" + stacks + " §7stack"
+        Spoken.line(player, "§bLiquidator §8» §7Liquidated §f" + stacks + " §7stack"
                 + (stacks == 1 ? "" : "s") + " §8· §b+" + gained + " crystal" + (gained == 1L ? "" : "s")
                 + " §8(§7" + format(totalValue) + " value§8)");
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, 0.85f, 1.4f);
@@ -365,8 +304,7 @@ public final class LiquidatorService implements Listener {
                 continue;
             }
             inventory.setItem(slot, null);
-            player.getInventory().addItem(stack).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
         }
     }
 
@@ -445,60 +383,12 @@ public final class LiquidatorService implements Listener {
         inventory.setItem(CLOSE_SLOT, button(Material.BARRIER, "§cClose", "§7Deposited items come back."));
     }
 
-    private boolean spawn(Location location) {
-        // Strip legacy villager hosts near the spot.
-        if (location.getWorld() != null) {
-            for (org.bukkit.entity.Entity entity : location.getWorld().getNearbyEntities(location, 2.5, 2.5, 2.5)) {
-                if (isLiquidator(entity)) {
-                    entity.remove();
-                }
-            }
-        }
-        try {
-            Object spawned = Class.forName("de.aetherion.quests.service.QuestNPCSpawnService")
-                    .getDeclaredConstructor()
-                    .newInstance();
-            Object result = spawned.getClass()
-                    .getMethod("spawnNPC", String.class, Location.class)
-                    .invoke(spawned, NPC_ID, location);
-            return result != null;
-        } catch (ReflectiveOperationException | NoClassDefFoundError ex) {
-            plugin.getLogger().warning("Crystal Liquidator FancyNPC spawn failed: " + ex.getMessage());
-            return false;
-        }
-    }
-
     private void despawnNearest(Player player) {
-        // Legacy villager hosts first.
-        org.bukkit.entity.Entity closest = null;
-        double best = 8.0;
-        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(8, 8, 8)) {
-            if (!isLiquidator(entity)) {
-                continue;
-            }
-            double distance = entity.getLocation().distanceSquared(player.getLocation());
-            if (distance < best * best) {
-                best = Math.sqrt(distance);
-                closest = entity;
-            }
+        if (ServiceNpcs.forget(ServiceNpcs.LIQUIDATOR)) {
+            player.sendMessage("§eDespawned Crystal Liquidator.");
+        } else {
+            player.sendMessage("§cNo liquidator placed.");
         }
-        if (closest != null) {
-            closest.remove();
-            player.sendMessage("§eDespawned legacy Crystal Liquidator villager.");
-            return;
-        }
-        try {
-            Object service = Class.forName("de.aetherion.quests.service.QuestNPCSpawnService")
-                    .getDeclaredConstructor()
-                    .newInstance();
-            Object ok = service.getClass().getMethod("unload", String.class).invoke(service, NPC_ID);
-            if (ok instanceof Boolean b && b) {
-                player.sendMessage("§eDespawned Crystal Liquidator.");
-                return;
-            }
-        } catch (ReflectiveOperationException | NoClassDefFoundError ignored) {
-        }
-        player.sendMessage("§cNo liquidator nearby.");
     }
 
     private static boolean isDepositSlot(int slot) {

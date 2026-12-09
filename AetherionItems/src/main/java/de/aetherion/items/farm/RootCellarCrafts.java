@@ -186,8 +186,7 @@ public final class RootCellarCrafts {
         if (result == null || result.getType().isAir()) {
             return false;
         }
-        player.getInventory().addItem(result).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(result).values());
         return true;
     }
 

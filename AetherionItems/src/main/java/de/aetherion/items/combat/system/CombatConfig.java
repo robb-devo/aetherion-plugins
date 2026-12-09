@@ -72,6 +72,8 @@ public final class CombatConfig {
 
     final boolean melee;
     final double timedCharge;
+    /** The ring round the crosshair that shows when a swing counts in full. */
+    final boolean swingRing;
     final double lightFloor;
     final double aerialMult;
     final int comboWindow;
@@ -158,6 +160,7 @@ public final class CombatConfig {
         ConfigurationSection m = section(y, "melee");
         melee = m.getBoolean("enabled", true);
         timedCharge = clamp(m.getDouble("timed-charge", 0.9), 0.1, 1.0);
+        swingRing = m.getBoolean("swing-ring", true);
         lightFloor = clamp(m.getDouble("light-floor", 0.2), 0.0, 1.0);
         aerialMult = Math.max(1.0, m.getDouble("aerial-mult", 1.25));
         comboWindow = Math.max(1, m.getInt("combo-window-ticks", 34));

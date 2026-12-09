@@ -1,5 +1,7 @@
 package de.aetherion.core.exile;
 
+import de.aetherion.core.api.Spoken;
+
 import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
 
 import de.aetherion.core.AetherionCore;
@@ -631,7 +633,7 @@ public final class ExileQuay implements Listener {
             return false;
         }
         if (!near(p, 48)) {
-            p.sendMessage(Say.t(p, "§8Ferry §8» §7The ferry leaves from the Veil Quay, behind the Borderlands.",
+            Spoken.line(p, Say.t(p, "§8Ferry §8» §7The ferry leaves from the Veil Quay, behind the Borderlands.",
                     "§8Fähre §8» §7Die Fähre legt am Schleierkai ab, hinter den Borderlands."));
             return false;
         }
@@ -641,7 +643,7 @@ public final class ExileQuay implements Listener {
             Long last = lastRefusal.get(id);
             if (last == null || now - last > 2500L) {
                 lastRefusal.put(id, now);
-                p.sendMessage(Say.t(p, "§8Ferryman §8» §7", "§8Fährmann §8» §7") + no);
+                Spoken.line(p, Say.t(p, "§8Ferryman §8» §7", "§8Fährmann §8» §7") + no);
                 p.playSound(p.getLocation(), Sound.BLOCK_CHAIN_STEP, SoundCategory.BLOCKS, 0.5f, 0.5f);
             }
             return false;
@@ -999,7 +1001,7 @@ public final class ExileQuay implements Listener {
         }
         if (k >= GIVE_UP_AT) {
             // The proxy never moved them: the transport took the snapshot back. Back on the quay, nothing lost.
-            p.sendMessage(Say.t(p, "§8Ferryman §8» §7The fog said no. Try again in a moment.",
+            Spoken.line(p, Say.t(p, "§8Ferryman §8» §7The fog said no. Try again in a moment.",
                     "§8Fährmann §8» §7Der Nebel hat nein gesagt. Versuch's gleich noch mal."));
             end(p, d, true);
         }

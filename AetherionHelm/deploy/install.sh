@@ -19,7 +19,7 @@ APP=/opt/aetherion-helm
 HOST=panel.donnernet.de
 CF_TOKEN_FILE=""
 TUNNEL=0
-IDS=(proxy hub mmor mmod mmoc mmoi mmom)
+IDS=(proxy hub mmot mmor mmod mmoc mmoi mmom)
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -96,7 +96,7 @@ import json, os, secrets, sys
 path, tsv, host = sys.argv[1:4]
 names = {"proxy": ("Proxy", "Velocity-Proxy"), "hub": ("Hub", "Lobby"), "mmor": ("MMO-R", "Hauptwelt"),
          "mmod": ("MMO-D", "Dungeons"), "mmoc": ("MMO-C", "Exile & Story"), "mmoi": ("MMO-I", "Inseln"),
-         "mmom": ("MMO-M", "Mine")}
+         "mmom": ("MMO-M", "Mine"), "mmot": ("MMO-T", "Tutorial Morningbell")}
 cfg = json.load(open(path)) if os.path.exists(path) else {}
 cfg.setdefault("bind", "127.0.0.1")
 cfg.setdefault("port", 8787)
@@ -128,6 +128,14 @@ with open(tmp, "w") as f:
     json.dump(cfg, f, indent=2, ensure_ascii=False)
 os.replace(tmp, path)
 PY
+# Key pair for the sealed cockpit lists: the private key never leaves this server, the public key is printed for the repo.
+if [[ ! -f $APP/data/cockpit-key.pem ]]; then
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$APP/data/cockpit-key.pem" 2>/dev/null
+  chown helm:helm "$APP/data/cockpit-key.pem"; chmod 600 "$APP/data/cockpit-key.pem"
+  echo "Cockpit: neuer Schlüssel für die privaten Listen erzeugt"
+fi
+openssl pkey -in "$APP/data/cockpit-key.pem" -pubout -out "$APP/data/cockpit-pub.pem" 2>/dev/null && chmod 644 "$APP/data/cockpit-pub.pem"
+echo "COCKPIT_PUBKEY_BEGIN"; cat "$APP/data/cockpit-pub.pem"; echo "COCKPIT_PUBKEY_END"
 chown root:helm "$APP/helm.json"
 chmod 640 "$APP/helm.json"
 TOKEN=$(python3 -c "import json; print(json.load(open('$APP/helm.json'))['agentToken'])")

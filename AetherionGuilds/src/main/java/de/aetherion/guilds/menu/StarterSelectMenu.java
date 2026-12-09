@@ -1,5 +1,7 @@
 package de.aetherion.guilds.menu;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ChromePage;
 import de.aetherion.guilds.island.StarterGates;
 import de.aetherion.guilds.island.StarterLayout;
@@ -60,7 +62,7 @@ public final class StarterSelectMenu implements MenuKit.Menu {
             StarterLayout starter = choices.get(i);
             List<String> lore = new ArrayList<>(starter.lore());
             lore.add("");
-            lore.add(open ? "§a▶ Click to claim" : "§cUnlocks at Aetherion Level 20");
+            lore.add(open ? "§a▶ Click to claim" : "§cUnlocks at Level 20");
             inventory.setItem(SLOTS[i], open
                     ? MenuKit.glow(MenuKit.named(starter.icon(), "§e" + starter.display(), lore))
                     : MenuKit.named(starter.icon(), "§7" + starter.display(), lore));
@@ -81,8 +83,8 @@ public final class StarterSelectMenu implements MenuKit.Menu {
         }
         if (!AetherionItemsAccess.islandUnlocked(player)) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1f);
-            player.sendTitle(de.aetherion.core.exile.Say.t(player, "§7Not yet", "§7Noch nicht"),
-                    AetherionItemsAccess.islandHint(), 5, 60, 15);
+            de.aetherion.core.api.HudStage.place(player, de.aetherion.core.exile.Say.t(player, "§7Not yet", "§7Noch nicht"),
+                    AetherionItemsAccess.islandHint());
             return;
         }
         player.closeInventory();

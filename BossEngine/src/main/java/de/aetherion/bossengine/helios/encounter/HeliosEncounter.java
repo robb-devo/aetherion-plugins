@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.helios.encounter;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.BossEngine;
 import de.aetherion.bossengine.api.SpawnCause;
@@ -780,8 +782,7 @@ public final class HeliosEncounter {
             Bukkit.getScheduler().runTask(module.plugin(), () -> {
                 if (p.isOnline() && party.contains(p)) {
                     p.setGameMode(GameMode.SPECTATOR);
-                    p.sendTitlePart(net.kyori.adventure.title.TitlePart.TITLE, TextUtil.component("&7Echo"));
-                    p.sendTitlePart(net.kyori.adventure.title.TitlePart.SUBTITLE, TextUtil.component("&8You watch until the light fades."));
+                    HudStage.title(p, TextUtil.component("&7Echo"), TextUtil.component("&8You watch until the light fades."), 60);
                 }
             });
             return overlook();
@@ -874,7 +875,7 @@ public final class HeliosEncounter {
         score.play(Sound.ENTITY_WARDEN_HEARTBEAT, 1f, 0.5f, true);
         star.scale(1.6f, 0.02f);
         for (Player p : audience()) {
-            p.showTitle(net.kyori.adventure.title.Title.title(
+            HudStage.title(p, net.kyori.adventure.title.Title.title(
                     TextUtil.component("&4The light goes out"),
                     TextUtil.component("&8No one was left to listen.")));
         }

@@ -71,6 +71,10 @@ public final class Api {
         if (!Roles.has(sess(ctx).user().role(), perm)) throw new Fail(403, "Dafür fehlt deiner Rolle die Berechtigung.");
     }
 
+    private void syncAuth(Context ctx) {
+        h.sync.check(ctx.header("X-Sync-User"), ctx.header("X-Sync-Pass"), ip(ctx));
+    }
+
     private static JsonNode body(Context ctx) {
         JsonNode n = Json.read(ctx.body());
         return n == null ? Json.obj() : n;
@@ -162,7 +166,7 @@ public final class Api {
             ctx.header("Referrer-Policy", "same-origin");
             ctx.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
             ctx.header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob: https://mc-heads.net https://crafatar.com; "
-                    + "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss: ws:; font-src 'self' data:; "
+                    + "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss: ws: https://api.anthropic.com; font-src 'self' data:; "
                     + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'");
         });
 
@@ -174,6 +178,7 @@ public final class Api {
                 if (!originAllowed(ctx.header("Origin"))) throw new Fail(403, "Fremde Herkunft");
             }
             Auth.Session s = h.auth.session(ctx.cookie(Auth.COOKIE), ip(ctx));
+            if (s == null && h.cfg.openAccess) s = h.auth.openSession();
             if (s != null) ctx.attribute("session", s);
             String path = ctx.path();
             if (OPEN.contains(path)) return;
@@ -409,6 +414,56 @@ public final class Api {
             if (s.def.kind().equals("velocity")) throw new Fail(400, "Der Proxy hat keine Welten.");
             if (s.hostOnly()) throw new Fail(400, "Für diesen Server gibt es kein Lag-Radar.");
             ctx.json(await(agent(s).request("entities", Json.obj(), 20000)));
+        });
+
+        // ---- Sync of AI chats and phone control of the PC agent (own login in sync-login.txt, see Sync.java)
+        app.get("/api/sync/ping", ctx -> {
+            syncAuth(ctx);
+            ctx.json(h.sync.state());
+        });
+        app.get("/api/sync/chats/{kind}", ctx -> {
+            syncAuth(ctx);
+            ctx.contentType("application/json; charset=utf-8").result(h.sync.chats(ctx.pathParam("kind")));
+        });
+        app.put("/api/sync/chats/{kind}", ctx -> {
+            syncAuth(ctx);
+            h.sync.putChats(ctx.pathParam("kind"), ctx.body());
+            ctx.json(Map.of("ok", true));
+        });
+        app.post("/api/sync/cmd", ctx -> {
+            syncAuth(ctx);
+            JsonNode b = body(ctx);
+            String t = Json.text(b, "type", "");
+            if (!t.equals("start") && !t.equals("answer") && !t.equals("stop")) throw new Fail(400, "Unbekannter Befehl.");
+            h.sync.pushCmd(Json.write(b));
+            ctx.json(Map.of("ok", true));
+        });
+        app.get("/api/sync/cmd", ctx -> {
+            syncAuth(ctx);
+            int w = (int) Math.max(0, Math.min(25, ctx.queryParamAsClass("wait", Integer.class).getOrDefault(0)));
+            var out = Json.arr();
+            for (String c : h.sync.takeCmds(w)) out.add(Json.read(c));
+            ctx.json(Map.of("cmds", out));
+        });
+        app.post("/api/sync/events", ctx -> {
+            syncAuth(ctx);
+            JsonNode b = body(ctx);
+            JsonNode ev = b.path("events");
+            h.sync.pushEvents(ev.isArray() ? (com.fasterxml.jackson.databind.node.ArrayNode) ev : Json.arr(), b.path("busy").asBoolean(false));
+            ctx.json(Map.of("ok", true));
+        });
+        app.get("/api/sync/events", ctx -> {
+            syncAuth(ctx);
+            int w = (int) Math.max(0, Math.min(25, ctx.queryParamAsClass("wait", Integer.class).getOrDefault(0)));
+            long after = ctx.queryParamAsClass("after", Long.class).getOrDefault(0L);
+            ctx.json(h.sync.readEvents(after, w));
+        });
+
+        app.get("/api/cockpit/lists", ctx -> {
+            need(ctx, "team.manage"); // owner only: personal list and friends' feedback
+            String body = h.cockpit.lists();
+            if (body == null) throw new Fail(404, h.cockpit.configured() ? "Die Listen sind noch nicht veröffentlicht oder konnten nicht geladen werden." : "Die Listen sind auf dem Server noch nicht eingerichtet.");
+            ctx.contentType("application/json; charset=utf-8").result(body);
         });
 
         app.get("/api/host", ctx -> {

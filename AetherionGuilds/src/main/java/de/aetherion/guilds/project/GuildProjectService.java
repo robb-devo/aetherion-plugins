@@ -1,5 +1,7 @@
 package de.aetherion.guilds.project;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.island.HostService;
 import de.aetherion.guilds.island.IslandHost;
@@ -269,7 +271,7 @@ public final class GuildProjectService {
     /** "From my island": what the stage needs, straight out of the player's own island storage. */
     public void contributeIsland(Player player, Guild guild) {
         if (hosts.personalService().byOwner(player.getUniqueId()) == null) {
-            player.sendMessage("§7You have no island of your own yet. §8(Aetherion Level 20)");
+            player.sendMessage("§7You have no island of your own yet. §8(Level 20)");
             return;
         }
         contributeFrom(player, guild, IslandHost.personal(player.getUniqueId()), "your island");
@@ -464,7 +466,7 @@ public final class GuildProjectService {
         String title = "§6⚑ " + type.display();
         String subtitle = finished ? "§fFinished. Built together." : "§fStage " + stage + ": " + stageName + " done";
         for (Player member : hosts.onlineMembers(IslandHost.guild(guild.id()))) {
-            member.sendTitle(title, subtitle, 10, 70, 20);
+            de.aetherion.core.api.HudStage.place(member, title, subtitle);
             member.playSound(member.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, finished ? 0.9f : 1.2f);
         }
         guilds.broadcast(guild, finished

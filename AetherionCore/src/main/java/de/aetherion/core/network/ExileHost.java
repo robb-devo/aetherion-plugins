@@ -71,6 +71,7 @@ public final class ExileHost implements Listener {
         keepWorlds.addAll(BOSS_WORLDS);
         this.retireWorlds = cfg.getStringList("exile.retire-worlds");
         this.arrival = new ExileArrival(plugin, this);
+        de.aetherion.core.wipe.PlayerWipes.register("exile-arrival", arrival::forget);
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         Bukkit.getScheduler().runTaskLater(plugin, this::bootstrap, 40L);
         plugin.getLogger().info("ExileHost armed · world=" + worldName

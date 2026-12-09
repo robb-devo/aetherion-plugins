@@ -226,9 +226,7 @@ public final class DungeonArmor {
             return;
         }
         HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(item);
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 
     public static int wornPieces(Player player, ItemManager items, DungeonCalling calling) {

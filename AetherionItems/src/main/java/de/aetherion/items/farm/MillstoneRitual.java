@@ -1,5 +1,7 @@
 package de.aetherion.items.farm;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudFocus;
 import de.aetherion.items.AetherionItems;
@@ -188,9 +190,7 @@ public final class MillstoneRitual {
 
     private static void give(Player player, ItemStack item) {
         Map<Integer, ItemStack> leftover = player.getInventory().addItem(item.clone());
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 
     private static void rootSay(Player player, String line) {
@@ -199,7 +199,7 @@ public final class MillstoneRitual {
                     .getMethod("say", Player.class, String.class, String.class, String.class)
                     .invoke(null, player, "root_cellar", "Root Cellar", line);
         } catch (Throwable ignored) {
-            player.sendMessage("§aRoot Cellar §8⟫ §f" + line);
+            Spoken.line(player, "§aRoot Cellar §8⟫ §f" + line);
         }
     }
 

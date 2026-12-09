@@ -62,7 +62,7 @@ final class TalkDesk {
 
     private static final int MAX_CHIPS = 5;
     /** A scripted beat holds the NPC this long against repeat clicks while its lines type out. */
-    private static final long SCRIPT_HOLD_MS = 5000L;
+    private static final long SCRIPT_HOLD_MS = 30_000L;
 
     private final JavaPlugin plugin;
     private final TalkAccess.Speaker speaker;
@@ -72,6 +72,7 @@ final class TalkDesk {
     private final String boardLabel;
     private final Consumer<Player> board;
     private final String farewell;
+    private boolean boardFirst;
     private String boardLabelDe;
     private String farewellDe;
     private final Map<UUID, Set<String>> asked = new ConcurrentHashMap<>();
@@ -182,6 +183,10 @@ final class TalkDesk {
         boolean de = AetherServices.german(player);
         List<TalkAccess.Reply> replies = new ArrayList<>();
         int room = MAX_CHIPS - (board != null ? 1 : 0);
+        if (boardFirst && board != null) {
+            replies.add(boardChip(player, de));
+            room++;
+        }
         for (Topic topic : topics) {
             if (replies.size() >= room) {
                 break;
@@ -190,9 +195,8 @@ final class TalkDesk {
                 replies.add(new TalkAccess.Reply(topic.label(de), topic.color(), () -> answer(player, topic), topic.echo(de)));
             }
         }
-        if (board != null) {
-            replies.add(new TalkAccess.Reply(de && boardLabelDe != null ? boardLabelDe : boardLabel, NamedTextColor.GRAY,
-                    () -> board.accept(player), null));
+        if (!boardFirst && board != null) {
+            replies.add(boardChip(player, de));
         }
         if (replies.size() < MAX_CHIPS && farewell != null) {
             String bye = de ? "Tschüss." : "Bye.";
@@ -209,6 +213,17 @@ final class TalkDesk {
         talk.replies(player, speaker.id(), replies);
     }
 
+    private TalkAccess.Reply boardChip(Player player, boolean de) {
+        return new TalkAccess.Reply(de && boardLabelDe != null ? boardLabelDe : boardLabel,
+                boardFirst ? NamedTextColor.GREEN : NamedTextColor.GRAY, () -> board.accept(player), null);
+    }
+
+    /** The board is what people come for (Otto's orders): its chip stands first, in green. */
+    TalkDesk boardFirst() {
+        this.boardFirst = true;
+        return this;
+    }
+
     private void answer(Player player, Topic topic) {
         TalkAccess talk = AetherServices.talk();
         if (talk == null) {
@@ -222,6 +237,30 @@ final class TalkDesk {
             topic.after().accept(player);
         }
         offer(player);
+    }
+
+    /** One line from this NPC in the bubble (a menu result, a hint). False when there is no bubble: say it in chat. */
+    boolean sayLine(Player player, String line) {
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null || player == null || line == null || !talk.bubbles(player)) {
+            return false;
+        }
+        talk.registerSpeaker(speaker);
+        if (!talk.say(player, speaker.id(), line)) {
+            return false;
+        }
+        hideHologram(player);
+        return true;
+    }
+
+    /** An ambient one-liner over the NPC for this player only (never chat). */
+    void bark(Player player, String line) {
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null || player == null || line == null) {
+            return;
+        }
+        talk.registerSpeaker(speaker);
+        talk.bark(speaker.id(), line.replace("{player}", player.getName()), List.of(player), 70);
     }
 
     /** From the cast tick: the hologram comes back once the bubble has gone. */

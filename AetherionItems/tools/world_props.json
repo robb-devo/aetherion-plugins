@@ -1,0 +1,386 @@
+{
+ "_board_heights": [
+  21.0,
+  14.0,
+  7.0
+ ],
+ "bell_frame": {
+  "cmd": 8445,
+  "foot": -16,
+  "lights": [
+   [
+    27.4,
+    7.8,
+    8.0
+   ]
+  ]
+ },
+ "bird_fly_down": {
+  "cmd": 8466,
+  "foot": 0,
+  "lights": []
+ },
+ "bird_fly_up": {
+  "cmd": 8465,
+  "foot": 0,
+  "lights": []
+ },
+ "bird_sit": {
+  "cmd": 8464,
+  "foot": 0,
+  "lights": []
+ },
+ "board_bell": {
+  "cmd": 8421,
+  "foot": 0,
+  "lights": []
+ },
+ "board_camp": {
+  "cmd": 8431,
+  "foot": 0,
+  "lights": []
+ },
+ "board_farm": {
+  "cmd": 8426,
+  "foot": 0,
+  "lights": []
+ },
+ "board_flat": {
+  "cmd": 8430,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fold": {
+  "cmd": 8427,
+  "foot": 0,
+  "lights": []
+ },
+ "board_forge": {
+  "cmd": 8424,
+  "foot": 0,
+  "lights": []
+ },
+ "board_harbour": {
+  "cmd": 8422,
+  "foot": 0,
+  "lights": []
+ },
+ "board_light": {
+  "cmd": 8429,
+  "foot": 0,
+  "lights": []
+ },
+ "board_quarry": {
+  "cmd": 8423,
+  "foot": 0,
+  "lights": []
+ },
+ "board_village": {
+  "cmd": 8425,
+  "foot": 0,
+  "lights": []
+ },
+ "board_watch": {
+  "cmd": 8428,
+  "foot": 0,
+  "lights": []
+ },
+ "bollard": {
+  "cmd": 8460,
+  "foot": 0,
+  "lights": [],
+  "rope_eye": [
+   8.0,
+   5.6,
+   11.0
+  ]
+ },
+ "cart": {
+  "cmd": 8412,
+  "foot": 0,
+  "lights": []
+ },
+ "cart_load": {
+  "cmd": 8413,
+  "foot": 0,
+  "lights": []
+ },
+ "cart_tipped": {
+  "cmd": 8475,
+  "foot": 0,
+  "lights": []
+ },
+ "chest_plate": {
+  "cmd": 8462,
+  "foot": 0,
+  "lights": []
+ },
+ "creels": {
+  "cmd": 8437,
+  "foot": 0,
+  "lights": []
+ },
+ "fish_rack": {
+  "cmd": 8436,
+  "foot": 0,
+  "lights": []
+ },
+ "hoist_rope": {
+  "cmd": 8458,
+  "foot": 0,
+  "lights": []
+ },
+ "lamp": {
+  "cmd": 8401,
+  "foot": -16,
+  "lights": [
+   [
+    25.0,
+    11.2,
+    8.0
+   ]
+  ]
+ },
+ "lamp_low": {
+  "cmd": 8404,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    18.6,
+    8.0
+   ]
+  ]
+ },
+ "lamp_quay": {
+  "cmd": 8405,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    11.2,
+    8.0
+   ]
+  ]
+ },
+ "lamp_twin": {
+  "cmd": 8402,
+  "foot": -16,
+  "lights": [
+   [
+    25.0,
+    11.2,
+    8.0
+   ],
+   [
+    -9.0,
+    11.2,
+    8.0
+   ]
+  ]
+ },
+ "lamp_wall": {
+  "cmd": 8403,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    0.44,
+    9.9
+   ]
+  ]
+ },
+ "lantern_top": {
+  "cmd": 8406,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    5.4,
+    8.0
+   ]
+  ]
+ },
+ "light_pillar": {
+  "cmd": 8476,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_bench": {
+  "cmd": 8470,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_chair": {
+  "cmd": 8471,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_table": {
+  "cmd": 8472,
+  "foot": 0,
+  "lights": []
+ },
+ "mooring_rope": {
+  "cmd": 8461,
+  "foot": 0,
+  "lights": []
+ },
+ "morning_bell": {
+  "cmd": 8446,
+  "foot": -16,
+  "lights": []
+ },
+ "ore_bin": {
+  "cmd": 8414,
+  "foot": 0,
+  "lights": []
+ },
+ "pit_lamp": {
+  "cmd": 8450,
+  "foot": -16,
+  "lights": [
+   [
+    21.2,
+    12.55,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_hang": {
+  "cmd": 8454,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.8,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_stand": {
+  "cmd": 8455,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.84,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_stand_soul": {
+  "cmd": 8456,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.84,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_twin": {
+  "cmd": 8451,
+  "foot": -16,
+  "lights": [
+   [
+    21.2,
+    12.55,
+    8.0
+   ],
+   [
+    -5.2,
+    12.55,
+    8.0
+   ]
+  ]
+ },
+ "pit_lamp_wall": {
+  "cmd": 8452,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    0.53,
+    10.0
+   ]
+  ]
+ },
+ "rail": {
+  "cmd": 8410,
+  "foot": 0,
+  "lights": []
+ },
+ "rail_buffer": {
+  "cmd": 8411,
+  "foot": 0,
+  "lights": []
+ },
+ "rock_drill": {
+  "cmd": 8473,
+  "foot": 0,
+  "lights": []
+ },
+ "rowboat": {
+  "cmd": 8435,
+  "foot": 0,
+  "lights": []
+ },
+ "sacks": {
+  "cmd": 8438,
+  "foot": 0,
+  "lights": []
+ },
+ "sheave_wheel": {
+  "cmd": 8457,
+  "foot": 0,
+  "lights": []
+ },
+ "signpost": {
+  "cmd": 8420,
+  "foot": -16,
+  "lights": []
+ },
+ "station_bell": {
+  "cmd": 8453,
+  "foot": 0,
+  "lights": []
+ },
+ "stone_pallet": {
+  "cmd": 8416,
+  "foot": 0,
+  "lights": []
+ },
+ "timber_stack": {
+  "cmd": 8474,
+  "foot": 0,
+  "lights": []
+ },
+ "tool_rack": {
+  "cmd": 8415,
+  "foot": 0,
+  "lights": [
+   [
+    14.2,
+    16.6,
+    5.4
+   ]
+  ]
+ },
+ "weapon_rack": {
+  "cmd": 8440,
+  "foot": 0,
+  "lights": []
+ },
+ "wheelbarrow": {
+  "cmd": 8417,
+  "foot": 0,
+  "lights": []
+ },
+ "world_map": {
+  "cmd": 8463,
+  "foot": 0,
+  "lights": []
+ }
+}

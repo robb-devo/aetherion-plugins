@@ -11,8 +11,8 @@ import java.util.List;
  * own (no coin upgrade for either on a personal island).
  *
  * <ul>
- *   <li><b>0 First Shift</b>: Mill, Splitter, Dock. Quarries Lv1 (but the first quarry digs ten times as fast while you learn).</li>
- *   <li><b>1 Werkhof</b>: the parts of a second quarry (the owner crafts it), quarries up to Lv3, the Storage Loft.</li>
+ *   <li><b>0 First Shift</b>: Mill, Splitter, Dock. Quarries Lv1 (16 a minute; the tour pays the first machines).</li>
+ *   <li><b>1 Workyard</b>: the parts of a second quarry (the owner crafts it), quarries up to Lv3, the Storage Loft.</li>
  *   <li><b>2 Foreman's Hall</b>: Forge, Sorter, quarries up to Lv5, the Warehouse.</li>
  *   <li><b>3 Grand Hub</b>: every Mill and Forge twice as fast, quarries up to Lv7, the broker's endless orders pay
  *   prizes. Land is for sale on every stage.</li>
@@ -31,16 +31,21 @@ public final class Stages {
 
     public static String name(int stage) {
         return switch (clamp(stage)) {
-            case 1 -> "Werkhof";
+            case 1 -> "Workyard"; // was "Werkhof" until 2026-12-01: a German word that meant nothing to English players
             case 2 -> "Foreman's Hall";
             case 3 -> "Grand Hub";
             default -> "First Shift";
         };
     }
 
-    /** "Stage 1 · Werkhof" */
+    /** "Stage 1 · Workyard" */
     public static String label(int stage) {
-        return "Stage " + clamp(stage) + " · " + name(stage);
+        return label(stage, false);
+    }
+
+    /** The same for the player's language: "Stufe 1 · Workyard" (the stage's name is a name and stays). */
+    public static String label(int stage, boolean german) {
+        return (german ? "Stufe " : "Stage ") + clamp(stage) + " · " + name(stage);
     }
 
     /** The Hub's tier at this stage (Hub, Foreman's Hall, Grand Hub). */
@@ -83,8 +88,27 @@ public final class Stages {
         return true;
     }
 
-    /** What reaching this stage opens, for the Hub board and the stage-up beat. */
+    /** What reaching this stage opens, for the Hub board (its menus are English). */
     public static List<String> perks(int stage) {
+        return perks(stage, false);
+    }
+
+    /** What reaching this stage opens, in the player's language: the stage-up card. */
+    public static List<String> perks(int stage, boolean german) {
+        if (german) {
+            // as Corin says it: the Mill is the Mühle, the other names stay as the menus show them
+            return switch (clamp(stage)) {
+                case 1 -> List.of("§7Die Teile für einen §fzweiten Steinbruch §8(du baust ihn)",
+                        "§7Steinbrüche bis §fLv3§7, Ausbau zum §fStorage Loft",
+                        "§7Island Tier §f2 §8(mehr Bänder, +1 Maschine)");
+                case 2 -> List.of("§7Schaltet §fForge §7und §fSorter §7frei", "§7Steinbrüche bis §fLv5§7, Ausbau zum §fWarehouse",
+                        "§7Island Tier §f3");
+                case 3 -> List.of("§7Jede Mühle und Forge läuft §fdoppelt §7so schnell",
+                        "§7Steinbrüche bis §fLv7§7, die §fBellows Forge", "§7Endlose Makler-Aufträge mit §dPrämien",
+                        "§7Island Tier §f5");
+                default -> List.of("§7Mühle, Splitter und Dock", "§7Die Tour bezahlt deine ersten Maschinen");
+            };
+        }
         return switch (clamp(stage)) {
             case 1 -> List.of("§7The parts of a §fsecond quarry §8(you build it)",
                     "§7Quarries up to §fLv3§7, the §fStorage Loft", "§7Island Tier §f2 §8(more belts, +1 machine)");
@@ -92,7 +116,7 @@ public final class Stages {
                     "§7Island Tier §f3");
             case 3 -> List.of("§7Every Mill and Forge runs §f2× §7as fast", "§7Quarries up to §fLv7§7, the §fBellows Forge",
                     "§7Endless broker orders with §dprizes", "§7Island Tier §f5");
-            default -> List.of("§7Mill, Splitter and Dock", "§7Your first quarry digs §f10× §7as fast");
+            default -> List.of("§7Mill, Splitter and Dock", "§7The tour pays your first machines");
         };
     }
 }

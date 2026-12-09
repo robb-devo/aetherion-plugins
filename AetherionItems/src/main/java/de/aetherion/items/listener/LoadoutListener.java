@@ -1,28 +1,35 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.exile.Say;
 import de.aetherion.items.AetherionItems;
-import de.aetherion.items.storage.LoadoutGUI;
 import de.aetherion.items.storage.LoadoutHolder;
 import de.aetherion.items.storage.LoadoutManager;
-import de.aetherion.items.util.InventoryDrops;
-
-import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
+import de.aetherion.items.util.GuiIcons;
+import de.aetherion.items.util.ManagerChrome;
+import de.aetherion.items.util.ManagerNav;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,2199 +39,752 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * The Wardrobe (2026-12-04, Robb: "ich will doch nur geil, clean, professionell und zuverlässig das man sets zuweisen
+ * und swappen kann"). Rebuilt on the rule Hypixel's wardrobe stands on: <b>every armour piece has exactly one home</b>.
+ * It is in a set's slots, on your body, or in your inventory, never two of those at once. The old loadouts kept the
+ * worn set as a copy in its loadout and guessed which set was on, which is where the special cases came from.
+ *
+ * <ul>
+ *   <li>Six sets side by side, helmet to boots, a button under each.</li>
+ *   <li><b>Wear</b>: click a set's button. What you wear goes back into the set it came from (or into your inventory
+ *       when it came from no set), the set's pieces go on. The set you wear is locked: change it on your body.</li>
+ *   <li><b>Take off</b>: click the button of the set you wear: the pieces go back into its slots.</li>
+ *   <li><b>Fill a set</b>: put armour into its slots like into a chest (click with a piece on the cursor,
+ *       shift-click a piece in your inventory, or a number key). Click a stored piece to pick it up, shift-click to
+ *       move it into your inventory.</li>
+ *   <li><b>Make what you wear a set</b>: wearing armour that is in no set, click an empty set's button.</li>
+ *   <li>The set you wear is kept through death like before; armour that is in no set follows the server's rules.</li>
+ * </ul>
+ *
+ * <p>Stored sets live in {@code loadouts/<uuid>.yml} ({@link LoadoutManager}); {@code active} names the worn set,
+ * whose slots stay empty while it is on. {@code model: 2} marks a file on this rule; an old file is moved over once
+ * (its worn set's copy is dropped when it matches what is worn).
+ */
 public class LoadoutListener implements Listener {
 
-    private final LoadoutGUI loadoutGUI;
-
-    private final LoadoutManager loadoutManager;
-
-
-    /*
-     * =========================================================
-     * LOADOUT SLOTS
-     * =========================================================
-     *
-     * Pro Loadout:
-     *
-     * 0 = Helmet
-     * 1 = Chestplate
-     * 2 = Leggings
-     * 3 = Boots
-     * 4 = Equip
-     */
-
-    private static final int[][] LOADOUT_SLOTS = {
-
-            {
-                    10,
-                    19,
-                    28,
-                    37,
-                    46
-            },
-
-            {
-                    11,
-                    20,
-                    29,
-                    38,
-                    47
-            },
-
-            {
-                    12,
-                    21,
-                    30,
-                    39,
-                    48
-            },
-
-            {
-                    14,
-                    23,
-                    32,
-                    41,
-                    50
-            },
-
-            {
-                    15,
-                    24,
-                    33,
-                    42,
-                    51
-            },
-
-            {
-                    16,
-                    25,
-                    34,
-                    43,
-                    52
-            }
+    private static final int SETS = LoadoutManager.LOADOUTS_PER_PAGE;
+    /** Per set: helmet, chestplate, leggings, boots, button. */
+    private static final int[][] COLUMNS = {
+            {10, 19, 28, 37, 46},
+            {11, 20, 29, 38, 47},
+            {12, 21, 30, 39, 48},
+            {14, 23, 32, 41, 50},
+            {15, 24, 33, 42, 51},
+            {16, 25, 34, 43, 52}
     };
-
-    private static final int[] CLEAR_SLOTS = {
-            1, 2, 3, 5, 6, 7
+    /** The set's number above its column. */
+    private static final int[] HEADS = {1, 2, 3, 5, 6, 7};
+    private static final int INFO = 4;
+    private static final Material[] DYES = {
+            Material.BLUE_DYE, Material.LIME_DYE, Material.YELLOW_DYE, Material.RED_DYE, Material.PURPLE_DYE,
+            Material.CYAN_DYE
     };
+    private static final String[] PIECE_EN = {"Helmet", "Chestplate", "Leggings", "Boots"};
+    private static final String[] PIECE_DE = {"Helm", "Brustplatte", "Hose", "Stiefel"};
+    private static final int MODEL = 3;
 
-
-    /*
-     * =========================================================
-     * EDIT TARGET
-     * =========================================================
-     *
-     * Welches Loadout wird aktuell bearbeitet?
-     *
-     * Das hat NICHTS damit zu tun, welches Loadout der Spieler
-     * gerade trägt.
-     */
-
-    private final Map<UUID, Integer> editTarget =
-            new HashMap<>();
-
-
-    /*
-     * =========================================================
-     * ACTIVE LOADOUT
-     * =========================================================
-     *
-     * Welches gespeicherte Loadout trägt der Spieler gerade?
-     *
-     * null = kein gespeichertes Loadout aktiv.
-     *
-     * Dieses Feld wird ausschließlich für den Loadout-Swap
-     * verwendet.
-     */
-
-    private final Map<UUID, Integer> activeLoadouts =
-            new HashMap<>();
-
-    private final Set<UUID> applyingLoadout = new HashSet<>();
-
-    private final Set<UUID> restoreOnRespawn = new HashSet<>();
-
-
-    /*
-     * =========================================================
-     * CONSTRUCTOR
-     * =========================================================
-     */
+    private final LoadoutManager store;
+    /** The set the player last put something into: where a shift-clicked piece goes first. */
+    private final Map<UUID, Integer> lastSet = new HashMap<>();
+    /** Died wearing a set: it goes back on after the respawn. */
+    private final Map<UUID, Integer> restoreOnRespawn = new HashMap<>();
+    private final Set<UUID> migrated = new HashSet<>();
 
     public LoadoutListener() {
-
-        this.loadoutGUI =
-                new LoadoutGUI();
-
-        this.loadoutManager =
-                new LoadoutManager(
-                        AetherionItems.getInstance()
-                );
+        this.store = new LoadoutManager(AetherionItems.getInstance());
         AetherionItems plugin = AetherionItems.getInstance();
         if (plugin != null) {
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                for (Player online : Bukkit.getOnlinePlayers()) {
-                    restoreActiveLoadout(online);
-                }
-            });
+            Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getOnlinePlayers().forEach(this::migrate));
         }
     }
 
+    // ------------------------------------------------------------------ the menu
+
     public void openLoadoutMenu(Player player) {
-        loadoutGUI.openLoadouts(
-                player,
-                loadoutManager,
-                activeOf(player)
-        );
+        migrate(player);
+        LoadoutHolder holder = new LoadoutHolder();
+        Inventory inventory = Bukkit.createInventory(holder, 54, ManagerChrome.title(ManagerChrome.Page.LOADOUTS));
+        holder.bind(inventory);
+        render(inventory, player);
+        player.openInventory(inventory);
     }
 
+    private void render(Inventory inventory, Player player) {
+        ItemStack spacer = GuiIcons.spacer();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            inventory.setItem(slot, spacer);
+        }
+        int active = active(player);
+        boolean loose = active == 0 && hasAny(bodyInLoadoutOrder(player));
+        inventory.setItem(INFO, info(player));
+        for (int set = 1; set <= SETS; set++) {
+            int[] column = COLUMNS[set - 1];
+            boolean worn = set == active;
+            ItemStack[] pieces = worn ? bodyInLoadoutOrder(player) : store.getLoadout(player, 1, set);
+            boolean empty = !hasAny(pieces);
+            inventory.setItem(HEADS[set - 1], head(player, set, worn));
+            for (int i = 0; i < 4; i++) {
+                ItemStack piece = pieces[i];
+                inventory.setItem(column[i], present(piece)
+                        ? (worn ? wornLore(player, piece.clone()) : storedLore(player, piece.clone()))
+                        : placeholder(player, set, i, worn));
+            }
+            inventory.setItem(column[4], button(player, set, worn, empty, loose));
+        }
+        inventory.setItem(ManagerNav.SLOT, ManagerNav.button());
+    }
 
-    /*
-     * =========================================================
-     * INVENTORY CLICK
-     * =========================================================
+    /**
+     * The three steps, each in its own colour, and the same colour on the buttons (Robb 2026-12-06: mark the order in
+     * which it is used, so everybody gets it): §e① fill§r, §a② wear§r, §b③ worn§r (what you wore goes home on its own).
      */
+    private ItemStack info(Player player) {
+        return named(new ItemStack(Material.ARMOR_STAND), t(player, "§6Loadouts", "§6Loadouts"), List.of(
+                t(player, "§7Six armour sets, used in three steps:", "§7Sechs Rüstungs-Sets, in drei Schritten:"),
+                "",
+                t(player, "§e① Fill §7a set: click armour in your inventory,", "§e① Füllen§7: Rüstung im Inventar anklicken,"),
+                t(player, "§7it goes into the next free slot that fits.", "§7sie geht ins nächste freie passende Feld."),
+                t(player, "§7(Or drop it on a slot, or use a number key.)", "§7(Oder auf ein Feld legen, oder eine Zahlentaste.)"),
+                t(player, "§a② Wear §7it: click the set's green button.", "§a② Anziehen§7: den grünen Knopf des Sets klicken."),
+                t(player, "§b③ Worn§7: what you wore goes back into its set.", "§b③ Getragen§7: was du anhattest, geht in sein Set zurück."),
+                "",
+                t(player, "§7Example: fill Set 1 with mining armour, wear it.", "§7Beispiel: Set 1 mit Bergbau-Rüstung füllen, anziehen."),
+                t(player, "§7Your combat armour is back in your inventory:", "§7Deine Kampfrüstung liegt wieder im Inventar:"),
+                t(player, "§7click it, and it fills Set 2. Done.", "§7anklicken, und sie füllt Set 2. Fertig."),
+                "",
+                t(player, "§8The set you wear is locked: change it on your body.", "§8Das getragene Set ist gesperrt: am Körper ändern."),
+                t(player, "§8Every piece is in one place only.", "§8Jedes Teil ist nur an einem Ort.")));
+    }
 
-    @EventHandler(
-            priority = EventPriority.HIGHEST,
-            ignoreCancelled = false
-    )
-    public void onInventoryClick(
-            InventoryClickEvent event
-    ) {
+    private ItemStack head(Player player, int set, boolean worn) {
+        return named(new ItemStack(DYES[set - 1]), (worn ? "§a" : "§f") + t(player, "Set ", "Set ") + set
+                        + (worn ? t(player, " §8· §aworn", " §8· §agetragen") : ""),
+                List.of(t(player, "§8Shift-click: every stored piece into your inventory.",
+                        "§8Shift-Klick: alle Teile dieses Sets ins Inventar.")));
+    }
 
+    private ItemStack placeholder(Player player, int set, int piece, boolean worn) {
+        // a free slot of a set that is not worn is step ① (yellow): this is where armour goes
+        ItemStack pane = GuiIcons.icon(new ItemStack(worn ? Material.GRAY_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE),
+                GuiIcons.SPACER);
+        return named(pane, "§7" + t(player, PIECE_EN[piece], PIECE_DE[piece]) + t(player, " §8· empty", " §8· leer"),
+                worn ? List.of(t(player, "§8Worn set: change it on your body.", "§8Getragenes Set: am Körper ändern."))
+                        : List.of(t(player, "§e① §7Click a " + PIECE_EN[piece].toLowerCase() + " in your inventory,",
+                                "§e① §7Klick " + article(piece) + " im Inventar an,"),
+                        t(player, "§7or drop one here.", "§7oder leg sie hier ab.")));
+    }
+
+    private static String article(int piece) {
+        return switch (piece) {
+            case 0 -> "einen Helm";
+            case 1 -> "eine Brustplatte";
+            case 2 -> "eine Hose";
+            default -> "Stiefel";
+        };
+    }
+
+    private ItemStack button(Player player, int set, boolean worn, boolean empty, boolean loose) {
+        if (worn) {
+            return named(new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS), t(player, "§b③ ✔ Wearing Set ", "§b③ ✔ Set ") + set
+                            + t(player, "", " getragen"),
+                    List.of(t(player, "§7Click: take it off.", "§7Klick: ausziehen."),
+                            t(player, "§7The pieces go back into these slots.", "§7Die Teile gehen zurück in diese Felder.")));
+        }
+        if (empty && loose) {
+            return named(new ItemStack(Material.YELLOW_STAINED_GLASS), t(player, "§e① Make what you wear Set ", "§e① Das Getragene wird Set ") + set,
+                    List.of(t(player, "§7You wear armour that is in no set.", "§7Du trägst Rüstung, die in keinem Set ist."),
+                            t(player, "§7Click: it becomes Set " + set + ".", "§7Klick: sie wird Set " + set + ".")));
+        }
+        if (empty) {
+            return named(new ItemStack(Material.YELLOW_STAINED_GLASS), t(player, "§e① Fill Set " + set, "§e① Set " + set + " füllen"),
+                    List.of(t(player, "§7Click armour in your inventory: it goes", "§7Klick Rüstung im Inventar an: sie geht"),
+                            t(player, "§7into the next free slot that fits.", "§7ins nächste freie passende Feld.")));
+        }
+        return named(new ItemStack(Material.LIME_STAINED_GLASS), t(player, "§a② Wear Set ", "§a② Set ") + set + t(player, "", " anziehen"),
+                List.of(t(player, "§7Click: these pieces go on,", "§7Klick: diese Teile kommen an,"),
+                        t(player, "§7what you wear goes back into its set.", "§7was du trägst, geht zurück in sein Set.")));
+    }
+
+    private ItemStack wornLore(Player player, ItemStack piece) {
+        return withLore(piece, "", t(player, "§aOn your body now", "§aGerade am Körper"),
+                t(player, "§8Change it on your body, or take the set off.", "§8Am Körper ändern oder das Set ausziehen."));
+    }
+
+    private ItemStack storedLore(Player player, ItemStack piece) {
+        return withLore(piece, "", t(player, "§eClick: pick up §8· §eShift-click: to inventory", "§eKlick: aufnehmen §8· §eShift-Klick: ins Inventar"));
+    }
+
+    // ------------------------------------------------------------------ clicks
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+    public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getView().getTopInventory().getHolder() instanceof LoadoutHolder)) {
             return;
         }
-
-        if (!(event.getWhoClicked() instanceof Player)) {
+        if (!(event.getWhoClicked() instanceof Player player)) {
             event.setCancelled(true);
             return;
         }
-
-
-        Player player =
-                (Player)
-                        event.getWhoClicked();
-
-
-        int topSize =
-                event.getView()
-                        .getTopInventory()
-                        .getSize();
-
-
-        int rawSlot =
-                event.getRawSlot();
-
-
-        /*
-         * =====================================================
-         * SPIELERINVENTAR
-         * =====================================================
-         */
-
-        if (
-                rawSlot >= topSize
-        ) {
-
-            handlePlayerInventoryClick(
-                    event,
-                    player
-            );
-
+        Inventory top = event.getView().getTopInventory();
+        int raw = event.getRawSlot();
+        if (event.getAction() == InventoryAction.COLLECT_TO_CURSOR) {
+            // a double click would pull the menu's icons onto the cursor
+            event.setCancelled(true);
             return;
         }
-
-
-        /*
-         * =====================================================
-         * GUI IMMER BLOCKIEREN
-         * =====================================================
-         */
-
+        if (raw >= top.getSize()) {
+            // Robb 2026-12-06: a click on a piece of armour is enough, it goes into the next free slot that fits.
+            // Shift-click does the same; a right click still picks it up (to drop it on one slot by hand).
+            boolean plainLeft = event.getClick() == ClickType.LEFT && !present(event.getCursor())
+                    && slotOf(event.getCurrentItem()) >= 0;
+            if (event.isShiftClick() || plainLeft) {
+                event.setCancelled(true);
+                shiftIn(player, event.getSlot(), top);
+            }
+            // every other click in the own inventory works as always
+            return;
+        }
         event.setCancelled(true);
-
-
-        if (rawSlot == de.aetherion.items.util.ManagerNav.SLOT) {
-            de.aetherion.items.util.ManagerNav.openManager(player);
+        if (raw == ManagerNav.SLOT) {
+            ManagerNav.openManager(player);
             return;
         }
-
-
-        /*
-         * Welches Loadout gehört zu diesem Slot?
-         */
-
-        int loadout =
-                getLoadoutForSlot(
-                        rawSlot
-                );
-
-
-        if (
-                loadout == -1
-        ) {
-
-            return;
-        }
-
-        if (isClearSlot(rawSlot)) {
-            clearLoadoutSlot(player, loadout);
-            return;
-        }
-
-        ItemStack[] savedLoadout = loadoutManager.getLoadout(player, 1, loadout);
-        ItemStack[] wornArmor = player.getInventory().getArmorContents();
-        // Empty slot while armored:
-        // - first ever save (no filled loadouts yet) → park into this slot
-        // - otherwise → go naked (armor stays in the previous filled set — never duplicate)
-        if (!hasAnyArmor(savedLoadout) && hasAnyArmor(wornArmor)) {
-            // First-ever park only — never copy an already-saved set into another slot.
-            if (!hasAnyFilledLoadout(player) && loadoutManager.canCaptureWornSet(player)) {
-                saveCurrentArmorToLoadout(player, loadout, wornArmor);
-                loadoutManager.markWornCaptureUsed(player);
-                rememberActive(player, loadout);
-                refreshLoadout(player);
-                player.sendMessage(
-                        ChatColor.GREEN
-                                + "Loadout "
-                                + loadout
-                                + " is now the set you're wearing."
-                );
+        for (int set = 1; set <= SETS; set++) {
+            int[] column = COLUMNS[set - 1];
+            if (raw == column[4]) {
+                pressButton(player, set);
+                render(top, player);
                 return;
             }
-            stripToEmptyLoadout(player, loadout, wornArmor);
-            return;
-        }
-
-
-        /*
-         * =====================================================
-         * EQUIP BUTTON
-         * =====================================================
-         *
-         * Der Equip-Button wird ausschließlich zum Ausrüsten
-         * verwendet.
-         *
-         * Er verändert NICHT das Edit-Ziel.
-         */
-
-        if (
-                rawSlot
-                        == LOADOUT_SLOTS[loadout - 1][4]
-        ) {
-
-            if (isEquippedLoadout(player, loadout)) {
-                player.sendMessage(
-                        ChatColor.YELLOW
-                                + "This loadout is already equipped."
-                );
+            if (raw == HEADS[set - 1] && event.isShiftClick()) {
+                emptySet(player, set);
+                render(top, player);
                 return;
             }
-
-            equipLoadout(
-                    player,
-                    loadout
-            );
-
-            return;
-        }
-
-
-        /*
-         * =====================================================
-         * ARMOR SLOT
-         * =====================================================
-         */
-
-        int armorSlot =
-                getArmorSlot(
-                        rawSlot,
-                        loadout
-                );
-
-
-        if (
-                armorSlot < 0
-                        || armorSlot >= 4
-        ) {
-
-            return;
-        }
-
-
-        if (isEquippedLoadout(player, loadout)) {
-            player.sendMessage(
-                    ChatColor.RED
-                            + "You cannot edit a loadout while it is equipped."
-            );
-            return;
-        }
-
-
-        /*
-         * Dieses Loadout wird jetzt bearbeitet.
-         */
-
-        editTarget.put(
-                player.getUniqueId(),
-                loadout
-        );
-
-
-        handleArmorSlotClick(
-                event,
-                player,
-                loadout,
-                armorSlot
-        );
-    }
-
-
-    /*
-     * =========================================================
-     * PLAYER INVENTORY CLICK
-     * =========================================================
-     *
-     * Nur Shift + Linksklick auf Armor speichert die Armor
-     * in das aktuell ausgewählte Loadout.
-     *
-     * Normale Klicks werden komplett blockiert.
-     */
-
-    private void handlePlayerInventoryClick(
-            InventoryClickEvent event,
-            Player player
-    ) {
-
-        event.setCancelled(true);
-
-
-        /*
-         * Nur Shift + Linksklick.
-         */
-
-        if (
-                event.getClick()
-                        != ClickType.SHIFT_LEFT
-        ) {
-
-            return;
-        }
-
-
-        ItemStack item =
-                event.getCurrentItem();
-
-
-        if (
-                item == null
-                        || item.getType().isAir()
-        ) {
-
-            return;
-        }
-
-
-        /*
-         * Nur Armor akzeptieren.
-         */
-
-        int armorSlot =
-                getArmorSlotForItem(
-                        item
-                );
-
-
-        if (
-                armorSlot == -1
-        ) {
-
-            return;
-        }
-
-
-        /*
-         * Aktuelles Edit-Ziel holen.
-         */
-
-        int loadout =
-                getEditTarget(
-                        player
-                );
-
-        if (isEquippedLoadout(player, loadout)) {
-            player.sendMessage(
-                    ChatColor.RED
-                            + "You cannot edit a loadout while it is equipped."
-            );
-            return;
-        }
-
-
-        /*
-         * Genau dieses Loadout laden.
-         */
-
-        ItemStack[] armor =
-                loadoutManager.getLoadout(
-                        player,
-                        1,
-                        loadout
-                );
-
-
-        /*
-         * Slot bereits belegt?
-         */
-
-        if (
-                armor[armorSlot] != null
-                        && !armor[armorSlot]
-                        .getType()
-                        .isAir()
-        ) {
-
-            player.sendMessage(
-                    ChatColor.RED
-                            + "That armor slot is already occupied."
-            );
-
-            return;
-        }
-
-
-        /*
-         * Item ins Loadout speichern.
-         */
-
-        armor[armorSlot] =
-                item.clone();
-
-
-        loadoutManager.saveLoadout(
-                player,
-                1,
-                loadout,
-                armor
-        );
-
-
-        /*
-         * Original aus dem Spielerinventar entfernen.
-         */
-
-        ItemStack clicked =
-                event.getCurrentItem();
-
-
-        if (
-                clicked != null
-                        && !clicked.getType().isAir()
-        ) {
-
-            if (
-                    clicked.getAmount() > 1
-            ) {
-
-                clicked.setAmount(
-                        clicked.getAmount() - 1
-                );
-
-            } else {
-
-                event.getClickedInventory()
-                        .setItem(
-                                event.getSlot(),
-                                null
-                        );
-            }
-        }
-
-
-        /*
-         * GUI aktualisieren.
-         */
-
-        refreshLoadout(
-                player
-        );
-    }
-
-
-    /*
-     * =========================================================
-     * GET EDIT TARGET
-     * =========================================================
-     */
-
-    private int getEditTarget(
-            Player player
-    ) {
-
-        Integer target =
-                editTarget.get(
-                        player.getUniqueId()
-                );
-
-
-        if (
-                target == null
-                        || target < 1
-                        || target > LoadoutManager.LOADOUTS_PER_PAGE
-        ) {
-
-            return 1;
-        }
-
-
-        return target;
-    }
-
-
-    /*
-     * =========================================================
-     * ARMOR SLOT CLICK
-     * =========================================================
-     *
-     * Armor-Slots sind ausschließlich zum Bearbeiten da.
-     *
-     * Cursor mit Armor:
-     * -> speichern
-     *
-     * Leerer Cursor auf gespeicherter Armor:
-     * -> entfernen
-     */
-
-    private void handleArmorSlotClick(
-            InventoryClickEvent event,
-            Player player,
-            int loadout,
-            int armorSlot
-    ) {
-
-        ItemStack cursor =
-                event.getCursor();
-
-
-        ItemStack current =
-                event.getCurrentItem();
-
-
-        /*
-         * =====================================================
-         * ITEM EINLEGEN
-         * =====================================================
-         */
-
-        if (
-                cursor != null
-                        && !cursor.getType().isAir()
-        ) {
-
-            /*
-             * Nur passende Armor akzeptieren.
-             */
-
-            if (
-                    !isCorrectArmor(
-                            cursor,
-                            armorSlot
-                    )
-            ) {
-
-                player.sendMessage(
-                        ChatColor.RED
-                                + "Only the correct armor piece "
-                                + "can be placed here."
-                );
-
-                return;
-            }
-
-
-            /*
-             * Bereits gespeichertes Item nicht überschreiben.
-             */
-
-            if (
-                    current != null
-                            && !current.getType().isAir()
-                            && !isPlaceholder(
-                            current
-                    )
-            ) {
-
-                player.sendMessage(
-                        ChatColor.RED
-                                + "That armor slot is already occupied."
-                );
-
-                return;
-            }
-
-
-            /*
-             * Armor speichern.
-             */
-
-            saveArmorPiece(
-                    player,
-                    loadout,
-                    armorSlot,
-                    cursor
-            );
-
-
-            /*
-             * Cursor leeren.
-             */
-
-            event.setCursor(
-                    null
-            );
-
-
-            refreshLoadout(
-                    player
-            );
-
-
-            return;
-        }
-
-
-        /*
-         * =====================================================
-         * ITEM ENTFERNEN
-         * =====================================================
-         */
-
-        if (
-                current != null
-                        && !current.getType().isAir()
-                        && !isPlaceholder(
-                        current
-                )
-        ) {
-
-            ItemStack removed =
-                    current.clone();
-
-
-            /*
-             * Erst versuchen, das Item ins Inventar zu legen.
-             */
-
-            HashMap<Integer, ItemStack> leftovers =
-                    player.getInventory()
-                            .addItem(
-                                    removed
-                            );
-
-
-            /*
-             * Kein Platz -> Loadout unverändert lassen.
-             */
-
-            if (
-                    !leftovers.isEmpty()
-            ) {
-
-                player.sendMessage(
-                        ChatColor.RED
-                                + "Your inventory is full."
-                );
-
-                return;
-            }
-
-
-            /*
-             * Jetzt wirklich aus dem Loadout löschen.
-             */
-
-            saveArmorPiece(
-                    player,
-                    loadout,
-                    armorSlot,
-                    null
-            );
-
-
-            refreshLoadout(
-                    player
-            );
-        }
-    }
-
-
-    /*
-     * =========================================================
-     * SAVE ARMOR PIECE
-     * =========================================================
-     */
-
-    private void saveArmorPiece(
-            Player player,
-            int loadout,
-            int armorSlot,
-            ItemStack item
-    ) {
-
-        ItemStack[] armor =
-                loadoutManager.getLoadout(
-                        player,
-                        1,
-                        loadout
-                );
-
-
-        if (
-                item == null
-        ) {
-
-            armor[armorSlot] =
-                    null;
-
-        } else {
-
-            armor[armorSlot] =
-                    item.clone();
-        }
-
-
-        loadoutManager.saveLoadout(
-                player,
-                1,
-                loadout,
-                armor
-        );
-    }
-
-
-    /*
-     * =========================================================
-     * EQUIP LOADOUT
-     * =========================================================
-     *
-     * DAS ist der eigentliche Loadout-Swap.
-     *
-     * Wenn bereits ein Loadout aktiv ist:
-     *
-     *     aktuelle Armor
-     *             ↓
-     *     zurück in aktives Loadout speichern
-     *             ↓
-     *     Ziel-Loadout laden
-     *             ↓
-     *     direkt auf Spieler setzen
-     *
-     * Es wird beim Loadout -> Loadout Wechsel KEIN Item
-     * ins Spielerinventar gelegt.
-     */
-
-    private void equipLoadout(
-            Player player,
-            int loadout
-    ) {
-
-        /*
-         * =====================================================
-         * ZIEL-LOADOUT LADEN
-         * =====================================================
-         */
-
-        ItemStack[] targetSaved =
-                loadoutManager.getLoadout(
-                        player,
-                        1,
-                        loadout
-                );
-
-
-        /*
-         * Leeres Loadout?
-         */
-
-        if (
-                !hasAnyArmor(
-                        targetSaved
-                )
-        ) {
-
-            ItemStack[] worn = player.getInventory().getArmorContents();
-            if (tryCaptureEmptyLoadout(player, loadout, targetSaved, worn)) {
-                return;
-            }
-
-            // Empty + already naked: just select the clear slot.
-            // Strip-to-naked is shift-click only (see handleLoadoutClick), so armor never vanishes.
-            rememberActive(player, loadout);
-            refreshWornStats(player);
-            player.sendMessage(ChatColor.GRAY + "Empty loadout selected.");
-            refreshLoadout(player);
-            return;
-        }
-
-
-        /*
-         * =====================================================
-         * AKTUELLE ARMOR
-         * =====================================================
-         */
-
-        ItemStack[] currentArmor =
-                player.getInventory()
-                        .getArmorContents();
-
-
-        /*
-         * =====================================================
-         * AKTIVES LOADOUT
-         * =====================================================
-         */
-
-        Integer activeLoadout = resolveActiveLoadout(player, currentArmor, targetSaved, loadout);
-
-        if (sameArmorSet(currentArmor, targetSaved)) {
-            rememberActive(player, loadout);
-            player.sendMessage(
-                    ChatColor.YELLOW
-                            + "This loadout is already equipped."
-            );
-            return;
-        }
-
-        if (
-                activeLoadout != null
-                        && activeLoadout >= 1
-                        && activeLoadout <= LoadoutManager.LOADOUTS_PER_PAGE
-        ) {
-
-            saveCurrentArmorToLoadout(
-                    player,
-                    activeLoadout,
-                    currentArmor
-            );
-
-            targetSaved =
-                    loadoutManager.getLoadout(
-                            player,
-                            1,
-                            loadout
-                    );
-        } else {
-            List<ItemStack> toDump = uniqueWornArmor(player, currentArmor);
-            if (countFreeStorageSlots(player) < toDump.size()) {
-                player.sendMessage(
-                        ChatColor.RED
-                                + "You need more inventory space "
-                                + "to equip this loadout."
-                );
-                return;
-            }
-            for (ItemStack item : toDump) {
-                HashMap<Integer, ItemStack> leftovers =
-                        player.getInventory().addItem(item.clone());
-                if (!leftovers.isEmpty()) {
-                    for (ItemStack leftover : leftovers.values()) {
-                        if (leftover != null) {
-                            player.getWorld().dropItemNaturally(player.getLocation(), leftover);
-                        }
-                    }
+            for (int piece = 0; piece < 4; piece++) {
+                if (raw == column[piece] && handled(event.getClick())) {
+                    clickPiece(event, player, set, piece);
+                    render(top, player);
+                    return;
                 }
             }
         }
-
-
-        /*
-         * =====================================================
-         * ZIELARMOR ERSTELLEN
-         * =====================================================
-         *
-         * Loadout:
-         *
-         * 0 = Helmet
-         * 1 = Chestplate
-         * 2 = Leggings
-         * 3 = Boots
-         *
-         * Bukkit:
-         *
-         * 0 = Boots
-         * 1 = Leggings
-         * 2 = Chestplate
-         * 3 = Helmet
-         */
-
-        ItemStack[] targetArmor =
-                new ItemStack[4];
-
-
-        targetArmor[0] =
-                cloneOrNull(
-                        targetSaved[3]
-                );
-
-
-        targetArmor[1] =
-                cloneOrNull(
-                        targetSaved[2]
-                );
-
-
-        targetArmor[2] =
-                cloneOrNull(
-                        targetSaved[1]
-                );
-
-
-        targetArmor[3] =
-                cloneOrNull(
-                        targetSaved[0]
-                );
-
-
-        /*
-         * =====================================================
-         * DIREKT ANZIEHEN
-         * =====================================================
-         *
-         * Kein addItem().
-         *
-         * Kein isSimilar().
-         *
-         * Kein NBT-Vergleich.
-         *
-         * Kein Entfernen des gespeicherten Loadouts.
-         */
-
-        applyingLoadout.add(player.getUniqueId());
-
-        try {
-            player.getInventory()
-                    .setArmorContents(
-                            targetArmor
-                    );
-        } finally {
-            applyingLoadout.remove(player.getUniqueId());
-        }
-        refreshWornStats(player);
-
-
-        /*
-         * =====================================================
-         * NEUES AKTIVES LOADOUT
-         * =====================================================
-         */
-
-        rememberActive(player, loadout);
-
-
-        /*
-         * =====================================================
-         * GUI SCHLIESSEN
-         * =====================================================
-         */
-
-        player.sendMessage(
-                ChatColor.GREEN
-                        + "Loadout "
-                        + loadout
-                        + " equipped!"
-        );
-
-
-        player.closeInventory();
     }
 
-
-    /*
-     * =========================================================
-     * SAVE CURRENT ARMOR TO ACTIVE LOADOUT
-     * =========================================================
-     *
-     * Speichert exakt den Zustand, der gerade auf dem Spieler
-     * liegt.
-     *
-     * Dadurch werden Änderungen an der tatsächlichen Armor
-     * übernommen:
-     *
-     * - Haltbarkeit
-     * - Enchantments
-     * - Booster
-     * - NBT
-     * - sonstige Item-Daten
-     */
-
-    private void captureWornArmor(Player player, int loadout, ItemStack[] wornArmor) {
-        if (player == null || wornArmor == null || !hasAnyArmor(wornArmor)) {
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof LoadoutHolder)) {
             return;
         }
-        // Only write into the clicked slot — never clone the set into another loadout.
-        saveCurrentArmorToLoadout(player, loadout, wornArmor);
-        loadoutManager.markWornCaptureUsed(player);
-        rememberActive(player, loadout);
-        refreshLoadout(player);
-        player.sendMessage(
-                ChatColor.GREEN
-                        + "Loadout "
-                        + loadout
-                        + " is now the set you're wearing."
-        );
-    }
-
-    private boolean tryCaptureEmptyLoadout(
-            Player player,
-            int loadout,
-            ItemStack[] savedLoadout,
-            ItemStack[] wornArmor
-    ) {
-        if (hasAnyArmor(savedLoadout) || !hasAnyArmor(wornArmor)) {
-            return false;
-        }
-        // Same rules as armor-slot click: first save only. Later empty Equip = go naked.
-        if (!hasAnyFilledLoadout(player) && loadoutManager.canCaptureWornSet(player)) {
-            captureWornArmor(player, loadout, wornArmor);
-            return true;
-        }
-        stripToEmptyLoadout(player, loadout, wornArmor);
-        return true;
-    }
-
-    private boolean hasAnyFilledLoadout(Player player) {
-        if (player == null) {
-            return false;
-        }
-        for (int index = 1; index <= LoadoutManager.LOADOUTS_PER_PAGE; index++) {
-            if (hasAnyArmor(loadoutManager.getLoadout(player, 1, index))) {
-                return true;
+        int size = event.getView().getTopInventory().getSize();
+        for (int slot : event.getRawSlots()) {
+            if (slot < size) {
+                event.setCancelled(true);
+                return;
             }
         }
-        return false;
     }
 
-    private void stripToEmptyLoadout(Player player, int loadout, ItemStack[] wornArmor) {
-        if (player == null || !hasAnyArmor(wornArmor)) {
-            rememberActive(player, loadout);
-            refreshLoadout(player);
+    private static boolean handled(ClickType click) {
+        return click == ClickType.LEFT || click == ClickType.RIGHT || click == ClickType.SHIFT_LEFT
+                || click == ClickType.SHIFT_RIGHT || click == ClickType.NUMBER_KEY;
+    }
+
+    /** A click on one of a set's four slots. */
+    private void clickPiece(InventoryClickEvent event, Player player, int set, int piece) {
+        if (set == active(player)) {
+            bar(player, t(player, "§7Set " + set + " is on you: change it on your body, or take it off first.",
+                    "§7Set " + set + " trägst du: ändere es am Körper oder zieh es erst aus."));
             return;
         }
-        Integer previous = activeOf(player);
-        if (previous == null || previous < 1 || previous > LoadoutManager.LOADOUTS_PER_PAGE || previous == loadout) {
-            List<Integer> matches = matchingLoadouts(player, wornArmor);
-            previous = matches.isEmpty() ? null : matches.get(0);
-        }
-        if (previous == null || previous < 1 || previous > LoadoutManager.LOADOUTS_PER_PAGE || previous == loadout) {
-            // No safe previous set — refuse rather than delete gear.
-            player.sendMessage(
-                    ChatColor.RED
-                            + "Save this armor into a loadout first (click an empty slot)."
-            );
+        ItemStack[] pieces = store.getLoadout(player, 1, set);
+        ItemStack stored = pieces[piece];
+        PlayerInventory inv = player.getInventory();
+        if (event.getClick() == ClickType.NUMBER_KEY) {
+            int hotbar = event.getHotbarButton();
+            ItemStack held = inv.getItem(hotbar);
+            if (present(held) && slotOf(held) != piece) {
+                bar(player, t(player, "§7Only a " + PIECE_EN[piece].toLowerCase() + " fits there.",
+                        "§7Da passt nur " + article(piece) + "."));
+                return;
+            }
+            pieces[piece] = present(held) ? one(held) : null;
+            if (present(held) && held.getAmount() > 1) {
+                held.setAmount(held.getAmount() - 1);
+                inv.setItem(hotbar, held);
+                if (present(stored)) {
+                    give(player, stored);
+                }
+            } else {
+                inv.setItem(hotbar, present(stored) ? stored : null);
+            }
+            save(player, set, pieces);
             return;
         }
-        saveCurrentArmorToLoadout(player, previous, wornArmor);
-        UUID id = player.getUniqueId();
-        applyingLoadout.add(id);
-        try {
-            player.getInventory().setArmorContents(new ItemStack[4]);
-        } finally {
-            applyingLoadout.remove(id);
+        ItemStack cursor = event.getCursor();
+        if (present(cursor)) {
+            if (slotOf(cursor) != piece) {
+                bar(player, t(player, "§7Only a " + PIECE_EN[piece].toLowerCase() + " fits there.",
+                        "§7Da passt nur " + article(piece) + "."));
+                return;
+            }
+            pieces[piece] = one(cursor);
+            if (cursor.getAmount() > 1) {
+                cursor.setAmount(cursor.getAmount() - 1);
+                player.setItemOnCursor(cursor);
+                if (present(stored)) {
+                    give(player, stored);
+                }
+            } else {
+                player.setItemOnCursor(present(stored) ? stored : null);
+            }
+            save(player, set, pieces);
+            return;
         }
-        rememberActive(player, loadout);
-        refreshWornStats(player);
-        player.sendMessage(ChatColor.GRAY + "Empty loadout. You're clear.");
-        refreshLoadout(player);
+        if (!present(stored)) {
+            return;
+        }
+        if (event.isShiftClick()) {
+            if (inv.firstEmpty() < 0) {
+                bar(player, t(player, "§7No room in your inventory.", "§7Kein Platz im Inventar."));
+                return;
+            }
+            inv.addItem(stored);
+        } else {
+            player.setItemOnCursor(stored);
+        }
+        pieces[piece] = null;
+        save(player, set, pieces);
     }
 
-    private void saveCurrentArmorToLoadout(
-            Player player,
-            int loadout,
-            ItemStack[] currentArmor
-    ) {
-
-        ItemStack[] savedArmor =
-                new ItemStack[4];
-
-
-        /*
-         * Bukkit:
-         *
-         * 0 = Boots
-         * 1 = Leggings
-         * 2 = Chestplate
-         * 3 = Helmet
-         *
-         * Loadout:
-         *
-         * 0 = Helmet
-         * 1 = Chestplate
-         * 2 = Leggings
-         * 3 = Boots
-         */
-
-        savedArmor[0] =
-                cloneOrNull(
-                        currentArmor[3]
-                );
-
-
-        savedArmor[1] =
-                cloneOrNull(
-                        currentArmor[2]
-                );
-
-
-        savedArmor[2] =
-                cloneOrNull(
-                        currentArmor[1]
-                );
-
-
-        savedArmor[3] =
-                cloneOrNull(
-                        currentArmor[0]
-                );
-
-
-        /*
-         * Aktuellen Zustand persistent speichern.
-         */
-
-        loadoutManager.saveLoadout(
-                player,
-                1,
-                loadout,
-                savedArmor
-        );
+    /** Click or shift-click on armour in the own inventory: into the set last filled, else the first set with that slot free. */
+    private void shiftIn(Player player, int slot, Inventory top) {
+        PlayerInventory inv = player.getInventory();
+        ItemStack item = inv.getItem(slot);
+        int piece = slotOf(item);
+        if (piece < 0) {
+            return;
+        }
+        int active = active(player);
+        List<Integer> order = new ArrayList<>();
+        Integer last = lastSet.get(player.getUniqueId());
+        if (last != null) {
+            order.add(last);
+        }
+        for (int set = 1; set <= SETS; set++) {
+            if (!order.contains(set)) {
+                order.add(set);
+            }
+        }
+        for (int set : order) {
+            if (set == active) {
+                continue;
+            }
+            ItemStack[] pieces = store.getLoadout(player, 1, set);
+            if (present(pieces[piece])) {
+                continue;
+            }
+            pieces[piece] = one(item);
+            if (item.getAmount() > 1) {
+                item.setAmount(item.getAmount() - 1);
+                inv.setItem(slot, item);
+            } else {
+                inv.setItem(slot, null);
+            }
+            save(player, set, pieces);
+            render(top, player);
+            bar(player, t(player, "§e① §7" + PIECE_EN[piece] + " §7into §fSet " + set,
+                    "§e① §7" + PIECE_DE[piece] + " §7in §fSet " + set));
+            return;
+        }
+        bar(player, t(player, "§7No set has a free " + PIECE_EN[piece].toLowerCase() + " slot.",
+                "§7Kein Set hat ein freies Feld dafür."));
     }
 
+    /** Shift-click on a set's number: every stored piece into the inventory (as far as there is room). */
+    private void emptySet(Player player, int set) {
+        if (set == active(player)) {
+            bar(player, t(player, "§7Set " + set + " is on you.", "§7Set " + set + " trägst du."));
+            return;
+        }
+        ItemStack[] pieces = store.getLoadout(player, 1, set);
+        PlayerInventory inv = player.getInventory();
+        boolean full = false;
+        for (int i = 0; i < 4; i++) {
+            if (!present(pieces[i])) {
+                continue;
+            }
+            if (inv.firstEmpty() < 0) {
+                full = true;
+                break;
+            }
+            inv.addItem(pieces[i]);
+            pieces[i] = null;
+        }
+        store.saveLoadout(player, 1, set, pieces);
+        if (full) {
+            bar(player, t(player, "§7No more room in your inventory.", "§7Kein Platz mehr im Inventar."));
+        }
+    }
 
-    /*
-     * =========================================================
-     * PLAYER QUIT
-     * =========================================================
-     *
-     * Falls ein Spieler während eines aktiven Loadouts seine
-     * Armor verändert hat, speichern wir den aktuellen Zustand
-     * beim Verlassen.
+    /** A set's button: wear it, take it off, or make what is worn this set. */
+    private void pressButton(Player player, int set) {
+        int active = active(player);
+        ItemStack[] body = bodyInLoadoutOrder(player);
+        if (set == active) {
+            // take off: the pieces go home
+            ItemStack[] home = store.getLoadout(player, 1, set);
+            mergeInto(player, home, body);
+            store.saveLoadout(player, 1, set, home);
+            setBody(player, new ItemStack[4]);
+            store.setActiveLoadout(player, 0);
+            sound(player, Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.8f);
+            bar(player, t(player, "§7Set " + set + " is off and back in the wardrobe.", "§7Set " + set + " ist aus und zurück in der Garderobe."));
+            return;
+        }
+        ItemStack[] target = store.getLoadout(player, 1, set);
+        if (!hasAny(target)) {
+            if (active == 0 && hasAny(body)) {
+                store.setActiveLoadout(player, set);
+                sound(player, Sound.ITEM_ARMOR_EQUIP_GENERIC, 1.2f);
+                bar(player, t(player, "§aWhat you wear is Set " + set + " now.", "§aDas Getragene ist jetzt Set " + set + "."));
+                return;
+            }
+            bar(player, t(player, "§7Set " + set + " is empty: put armour into its slots first.",
+                    "§7Set " + set + " ist leer: leg erst Rüstung in seine Felder."));
+            return;
+        }
+        if (active != 0) {
+            ItemStack[] home = store.getLoadout(player, 1, active);
+            mergeInto(player, home, body);
+            store.saveLoadout(player, 1, active, home);
+        } else if (hasAny(body)) {
+            int need = 0;
+            for (ItemStack piece : body) {
+                if (present(piece)) {
+                    need++;
+                }
+            }
+            if (freeSlots(player) < need) {
+                bar(player, t(player, "§cMake room for the " + need + " pieces you wear (they are in no set).",
+                        "§cMach Platz für die " + need + " Teile, die du trägst (sie sind in keinem Set)."));
+                return;
+            }
+            for (ItemStack piece : body) {
+                if (present(piece)) {
+                    player.getInventory().addItem(piece);
+                }
+            }
+        }
+        setBody(player, target);
+        store.saveLoadout(player, 1, set, new ItemStack[4]);
+        store.setActiveLoadout(player, set);
+        sound(player, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1.0f);
+        bar(player, t(player, "§aSet " + set + " on.", "§aSet " + set + " an."));
+    }
+
+    /** Puts {@code pieces} into the free slots of {@code home}; a piece whose slot is taken goes to the inventory. */
+    private void mergeInto(Player player, ItemStack[] home, ItemStack[] pieces) {
+        for (int i = 0; i < 4; i++) {
+            if (!present(pieces[i])) {
+                continue;
+            }
+            if (!present(home[i])) {
+                home[i] = pieces[i].clone();
+            } else {
+                give(player, pieces[i].clone());
+            }
+        }
+    }
+
+    private void save(Player player, int set, ItemStack[] pieces) {
+        store.saveLoadout(player, 1, set, pieces);
+        lastSet.put(player.getUniqueId(), set);
+        sound(player, Sound.ITEM_ARMOR_EQUIP_GENERIC, 1.4f);
+    }
+
+    // ------------------------------------------------------------------ the old model, once
+
+    /**
+     * Files from before the wardrobe (model 2 or older) are wiped, not moved over (Robb 2026-12-04: "wipe uns doch
+     * einfach ... wir sind noch nichmal in der beta"): the whole file goes, then a fresh one with model 3. What is on the body
+     * stays on the body. The first build's move-over could leave the old copy of a worn set beside it (two sets);
+     * a wipe leaves nothing to double.
+     * <p>
+     * And every join: pieces lying in the worn set's slots (a death off keep-inventory and a restart before the
+     * respawn) go back on the body, or into the pockets where the body already wears that slot.
      */
+    private void migrate(Player player) {
+        if (player == null || migrated.contains(player.getUniqueId())) {
+            return;
+        }
+        migrated.add(player.getUniqueId());
+        if (store.getModel(player) < MODEL) {
+            store.wipePlayer(player.getUniqueId());
+            store.setModel(player, MODEL);
+            return;
+        }
+        rewearStranded(player);
+    }
+
+    private void rewearStranded(Player player) {
+        int active = active(player);
+        if (active == 0) {
+            return;
+        }
+        ItemStack[] stored = store.getLoadout(player, 1, active);
+        if (!hasAny(stored)) {
+            return;
+        }
+        ItemStack[] body = bodyInLoadoutOrder(player);
+        for (int i = 0; i < 4; i++) {
+            if (!present(stored[i])) {
+                continue;
+            }
+            if (present(body[i])) {
+                give(player, stored[i]);
+            } else {
+                body[i] = stored[i];
+            }
+        }
+        store.saveLoadout(player, 1, active, new ItemStack[4]);
+        setBody(player, body);
+    }
+
+    // ------------------------------------------------------------------ lifecycle
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTask(
-                AetherionItems.getInstance(),
-                () -> restoreActiveLoadout(player)
-        );
-    }
-
-    /**
-     * After a Velocity transfer snapshot is applied: drop stale active/applying
-     * state so inventory from the other backend wins over local loadout memory.
-     */
-    public void resetRuntimeAfterNetworkSync(Player player) {
-        if (player == null) {
-            return;
-        }
-        UUID id = player.getUniqueId();
-        activeLoadouts.remove(id);
-        applyingLoadout.remove(id);
-        editTarget.remove(id);
-        // Keep YAML active slot, but do not re-equip — transferred inventory is source of truth.
-    }
-
-    /**
-     * Drop in-memory loadout maps/sets for this player after a network yaml import
-     * (same fields the old reflection walk cleared).
-     */
-    public void invalidateCachesAfterNetworkImport(UUID id) {
-        if (id == null) {
-            return;
-        }
-        editTarget.remove(id);
-        activeLoadouts.remove(id);
-        applyingLoadout.remove(id);
-        restoreOnRespawn.remove(id);
-    }
-
-
-    /**
-     * Persist worn loadout armor before a Velocity snapshot or quit.
-     * Skips empty armor so a post-transfer inventory clear cannot wipe YAML.
-     */
-    public void flushWornLoadout(Player player) {
-        if (player == null) {
-            return;
-        }
-        Integer activeLoadout = activeOf(player);
-        if (activeLoadout == null) {
-            int stored = loadoutManager.getActiveLoadout(player);
-            activeLoadout = stored <= 0 ? null : stored;
-        }
-        if (activeLoadout == null
-                || activeLoadout < 1
-                || activeLoadout > LoadoutManager.LOADOUTS_PER_PAGE) {
-            return;
-        }
-        ItemStack[] worn = player.getInventory().getArmorContents();
-        if (isEmptyArmor(worn)) {
-            return;
-        }
-        saveCurrentArmorToLoadout(player, activeLoadout, worn);
-        loadoutManager.setActiveLoadout(player, activeLoadout);
-    }
-
-    @EventHandler(
-            priority = EventPriority.HIGHEST
-    )
-    public void onPlayerQuit(
-            PlayerQuitEvent event
-    ) {
-
-        Player player =
-                event.getPlayer();
-
-
-        Integer activeLoadout =
-                activeOf(player);
-
-
-        if (
-                activeLoadout != null
-                        && activeLoadout >= 1
-                        && activeLoadout <= LoadoutManager.LOADOUTS_PER_PAGE
-                        && !isEmptyArmor(player.getInventory().getArmorContents())
-        ) {
-
-            saveCurrentArmorToLoadout(
-                    player,
-                    activeLoadout,
-                    player.getInventory()
-                            .getArmorContents()
-            );
-            loadoutManager.setActiveLoadout(player, activeLoadout);
-        }
-
-
-        /*
-         * Maps sauber halten. Active id stays in the YAML
-         * so a rejoin does not treat worn loadout armor as
-         * normal inventory gear.
-         */
-
-        activeLoadouts.remove(
-                player.getUniqueId()
-        );
-
-        editTarget.remove(
-                player.getUniqueId()
-        );
-        applyingLoadout.remove(player.getUniqueId());
-    }
-
-
-    /*
-     * =========================================================
-     * REFRESH LOADOUT
-     * =========================================================
-     */
-
-    private void refreshLoadout(
-            Player player
-    ) {
-
-        loadoutGUI.openLoadouts(
-                player,
-                loadoutManager,
-                activeOf(player)
-        );
-    }
-
-
-    /*
-     * =========================================================
-     * INVENTORY DRAG
-     * =========================================================
-     *
-     * Kein Dragging innerhalb des Loadout-Fensters.
-     */
-
-    @EventHandler(
-            priority = EventPriority.HIGHEST,
-            ignoreCancelled = false
-    )
-    public void onInventoryDrag(
-            InventoryDragEvent event
-    ) {
-
-        if (!(event.getView().getTopInventory().getHolder() instanceof LoadoutHolder)) {
-            return;
-        }
-
-        event.setCancelled(true);
-    }
-
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onArmorChange(PlayerArmorChangeEvent event) {
-        if (applyingLoadout.contains(event.getPlayer().getUniqueId())) {
-            return;
-        }
-
-        Player player = event.getPlayer();
-        Integer activeLoadout = activeOf(player);
-        if (activeLoadout == null
-                || activeLoadout < 1
-                || activeLoadout > LoadoutManager.LOADOUTS_PER_PAGE) {
-            return;
-        }
-
-        // Locked while a filled loadout is active — restore next tick if they strip/swap pieces.
-        Bukkit.getScheduler().runTask(
-                AetherionItems.getInstance(),
-                () -> enforceActiveLoadoutArmor(player, activeLoadout)
-        );
-    }
-
-
-    private void enforceActiveLoadoutArmor(Player player, int activeLoadout) {
-        if (player == null || !player.isOnline()) {
-            return;
-        }
-        if (applyingLoadout.contains(player.getUniqueId())) {
-            return;
-        }
-        ItemStack[] saved = loadoutManager.getLoadout(player, 1, activeLoadout);
-        if (!hasAnyArmor(saved)) {
-            // Empty active loadout = naked is allowed.
-            return;
-        }
-        ItemStack[] worn = player.getInventory().getArmorContents();
-        if (sameArmorSet(worn, saved)) {
-            return;
-        }
-
-        // Reclaim pieces that moved to the bag before restoring — otherwise lock = free dupe.
-        reclaimUnequippedPieces(player, worn, saved);
-
-        ItemStack[] armor = new ItemStack[4];
-        armor[0] = cloneOrNull(saved[3]);
-        armor[1] = cloneOrNull(saved[2]);
-        armor[2] = cloneOrNull(saved[1]);
-        armor[3] = cloneOrNull(saved[0]);
-        UUID id = player.getUniqueId();
-        applyingLoadout.add(id);
-        try {
-            player.getInventory().setArmorContents(armor);
-        } finally {
-            applyingLoadout.remove(id);
-        }
-        player.sendMessage(
-                ChatColor.RED
-                        + "That set is locked to a loadout. Switch sets — or pick an empty slot to go naked."
-        );
-        refreshWornStats(player);
-    }
-
-    /**
-     * When lock restores YAML armor, remove the matching unequipped copies from inventory/cursor
-     * so the player does not keep a bag copy + worn copy.
-     */
-    private void reclaimUnequippedPieces(Player player, ItemStack[] wornBukkit, ItemStack[] savedLoadout) {
-        if (player == null || savedLoadout == null) {
-            return;
-        }
-        // saved: 0 helm, 1 chest, 2 legs, 3 boots — bukkit worn: 0 boots, 1 legs, 2 chest, 3 helm
-        ItemStack[] expectedWorn = new ItemStack[] {
-                savedLoadout[3],
-                savedLoadout[2],
-                savedLoadout[1],
-                savedLoadout[0]
-        };
-        for (int i = 0; i < 4; i++) {
-            ItemStack expected = expectedWorn[i];
-            if (expected == null || expected.getType().isAir()) {
-                continue;
-            }
-            ItemStack current = wornBukkit == null || i >= wornBukkit.length ? null : wornBukkit[i];
-            if (samePiece(current, expected)) {
-                continue;
-            }
-            removeOneMatching(player, expected);
-        }
-    }
-
-    private void removeOneMatching(Player player, ItemStack match) {
-        if (player == null || match == null || match.getType().isAir()) {
-            return;
-        }
-        ItemStack cursor = player.getItemOnCursor();
-        if (samePiece(cursor, match)) {
-            player.setItemOnCursor(null);
-            return;
-        }
-        ItemStack[] contents = player.getInventory().getContents();
-        if (contents == null) {
-            return;
-        }
-        for (int i = 0; i < contents.length; i++) {
-            ItemStack stack = contents[i];
-            if (!samePiece(stack, match)) {
-                continue;
-            }
-            // Armor slots 36–39 are the body — leave those for setArmorContents.
-            if (i >= 36 && i <= 39) {
-                continue;
-            }
-            player.getInventory().setItem(i, null);
-            return;
-        }
-    }
-
-
-    private void rememberActive(Player player, int loadout) {
-        if (player == null) {
-            return;
-        }
-        UUID id = player.getUniqueId();
-        if (loadout < 1 || loadout > LoadoutManager.LOADOUTS_PER_PAGE) {
-            activeLoadouts.remove(id);
-            loadoutManager.setActiveLoadout(player, 0);
-            return;
-        }
-        activeLoadouts.put(id, loadout);
-        loadoutManager.setActiveLoadout(player, loadout);
-    }
-
-
-    private Integer activeOf(Player player) {
-        if (player == null) {
-            return null;
-        }
-        return activeLoadouts.get(player.getUniqueId());
-    }
-
-
-    private void restoreActiveLoadout(Player player) {
-        if (player == null || !player.isOnline()) {
-            return;
-        }
-        int stored = loadoutManager.getActiveLoadout(player);
-        if (stored >= 1 && stored <= LoadoutManager.LOADOUTS_PER_PAGE) {
-            activeLoadouts.put(player.getUniqueId(), stored);
-            return;
-        }
-        int inferred = inferActiveLoadout(player);
-        if (inferred >= 1) {
-            rememberActive(player, inferred);
-        }
-    }
-
-
-    private Integer resolveActiveLoadout(
-            Player player,
-            ItemStack[] worn,
-            ItemStack[] targetSaved,
-            int targetLoadout
-    ) {
-        Integer active = activeOf(player);
-        if (active != null && active >= 1 && active <= LoadoutManager.LOADOUTS_PER_PAGE) {
-            return active;
-        }
-        int inferred = inferActiveLoadout(player);
-        if (inferred >= 1) {
-            rememberActive(player, inferred);
-            return inferred;
-        }
-        List<Integer> matches = matchingLoadouts(player, worn);
-        if (matches.size() > 1) {
-            int chosen = targetLoadout >= 1 && matches.contains(targetLoadout)
-                    ? targetLoadout
-                    : matches.get(0);
-            // One physical set → one YAML slot. Saving into every match duplicated gear.
-            saveCurrentArmorToLoadout(player, chosen, worn);
-            rememberActive(player, chosen);
-            return chosen;
-        }
-        if (targetSaved != null && targetLoadout >= 1 && sameArmorSet(worn, targetSaved)) {
-            rememberActive(player, targetLoadout);
-            return targetLoadout;
-        }
-        return null;
-    }
-
-
-    private int inferActiveLoadout(Player player) {
-        List<Integer> matches = matchingLoadouts(player, player.getInventory().getArmorContents());
-        return matches.size() == 1 ? matches.get(0) : 0;
-    }
-
-
-    private List<Integer> matchingLoadouts(Player player, ItemStack[] worn) {
-        List<Integer> matches = new ArrayList<>();
-        if (!hasAnyArmor(worn)) {
-            return matches;
-        }
-        for (int loadout = 1; loadout <= LoadoutManager.LOADOUTS_PER_PAGE; loadout++) {
-            if (sameArmorSet(worn, loadoutManager.getLoadout(player, 1, loadout))) {
-                matches.add(loadout);
-            }
-        }
-        return matches;
-    }
-
-
-    private List<ItemStack> uniqueWornArmor(Player player, ItemStack[] worn) {
-        List<ItemStack> unique = new ArrayList<>();
-        if (worn == null) {
-            return unique;
-        }
-        for (int i = 0; i < Math.min(4, worn.length); i++) {
-            ItemStack piece = worn[i];
-            if (piece == null || piece.getType().isAir()) {
-                continue;
-            }
-            if (storedInAnyLoadout(player, piece)) {
-                continue;
-            }
-            unique.add(piece);
-        }
-        return unique;
-    }
-
-
-    private boolean storedInAnyLoadout(Player player, ItemStack piece) {
-        if (piece == null || piece.getType().isAir()) {
-            return false;
-        }
-        for (int loadout = 1; loadout <= LoadoutManager.LOADOUTS_PER_PAGE; loadout++) {
-            ItemStack[] saved = loadoutManager.getLoadout(player, 1, loadout);
-            if (saved == null) {
-                continue;
-            }
-            for (ItemStack stored : saved) {
-                if (stored == null || stored.getType().isAir()) {
-                    continue;
+        AetherionItems plugin = AetherionItems.getInstance();
+        if (plugin != null) {
+            // after Core has put the character's inventory back
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    migrate(player);
                 }
-                if (samePiece(piece, stored)) {
-                    return true;
-                }
-            }
+            }, 40L);
         }
-        return false;
     }
 
-
-    private boolean sameArmorSet(ItemStack[] bukkitWorn, ItemStack[] loadoutArmor) {
-        if (bukkitWorn == null || loadoutArmor == null || bukkitWorn.length < 4 || loadoutArmor.length < 4) {
-            return false;
-        }
-        return samePiece(bukkitWorn[3], loadoutArmor[0])
-                && samePiece(bukkitWorn[2], loadoutArmor[1])
-                && samePiece(bukkitWorn[1], loadoutArmor[2])
-                && samePiece(bukkitWorn[0], loadoutArmor[3]);
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        lastSet.remove(id);
+        migrated.remove(id);
     }
 
-
-    private boolean samePiece(ItemStack worn, ItemStack saved) {
-        boolean wornEmpty = worn == null || worn.getType().isAir();
-        boolean savedEmpty = saved == null || saved.getType().isAir();
-        if (wornEmpty || savedEmpty) {
-            return wornEmpty && savedEmpty;
-        }
-        var items = AetherionItems.getInstance() == null ? null : AetherionItems.getInstance().getItemManager();
-        if (items != null) {
-            String wornId = items.getItemId(worn);
-            String savedId = items.getItemId(saved);
-            if (wornId != null || savedId != null) {
-                return wornId != null && wornId.equals(savedId);
-            }
-        }
-        return worn.getType() == saved.getType();
-    }
-
-
-    private boolean isEquippedLoadout(Player player, int loadout) {
-        Integer active = activeOf(player);
-        return active != null && active == loadout;
-    }
-
-
+    /** The worn set stays the player's through death (as with the old loadouts); loose armour follows the rules. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
-        ItemStack[] worn = player.getInventory().getArmorContents();
-        Integer active = resolveActiveLoadout(player, worn, null, 0);
-        if (active != null) {
-            saveCurrentArmorToLoadout(player, active, worn);
-        }
-        if (event.getKeepInventory()) {
+        int active = active(player);
+        if (active == 0 || event.getKeepInventory()) {
             return;
         }
-        java.util.List<ItemStack> wornLeft = new java.util.ArrayList<>();
-        for (ItemStack piece : worn) {
-            if (piece != null && !piece.getType().isAir()) {
-                wornLeft.add(piece.clone());
+        ItemStack[] body = bodyInLoadoutOrder(player);
+        List<ItemStack> left = new ArrayList<>();
+        for (ItemStack piece : body) {
+            if (present(piece)) {
+                left.add(piece);
             }
         }
         event.getDrops().removeIf(drop -> {
-            for (int index = 0; index < wornLeft.size(); index++) {
-                if (samePiece(drop, wornLeft.get(index))) {
-                    wornLeft.remove(index);
+            for (int i = 0; i < left.size(); i++) {
+                if (left.get(i).isSimilar(drop) && left.get(i).getAmount() == drop.getAmount()) {
+                    left.remove(i);
                     return true;
                 }
             }
             return false;
         });
-        if (active != null) {
-            restoreOnRespawn.add(player.getUniqueId());
+        ItemStack[] home = store.getLoadout(player, 1, active);
+        for (int i = 0; i < 4; i++) {
+            if (present(body[i]) && !present(home[i])) {
+                home[i] = body[i].clone();
+            }
         }
+        store.saveLoadout(player, 1, active, home);
+        restoreOnRespawn.put(player.getUniqueId(), active);
     }
-
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        if (!restoreOnRespawn.remove(player.getUniqueId())) {
+        Integer set = restoreOnRespawn.remove(player.getUniqueId());
+        if (set == null) {
             return;
         }
-        Integer active = activeOf(player);
-        if (active == null) {
-            int stored = loadoutManager.getActiveLoadout(player);
-            if (stored >= 1 && stored <= LoadoutManager.LOADOUTS_PER_PAGE) {
-                active = stored;
-            }
-        }
-        if (active == null) {
-            return;
-        }
-        ItemStack[] saved = loadoutManager.getLoadout(player, 1, active);
-        ItemStack[] armor = new ItemStack[4];
-        armor[0] = cloneOrNull(saved[3]);
-        armor[1] = cloneOrNull(saved[2]);
-        armor[2] = cloneOrNull(saved[1]);
-        armor[3] = cloneOrNull(saved[0]);
-        UUID id = player.getUniqueId();
-        applyingLoadout.add(id);
-        try {
-            player.getInventory().setArmorContents(armor);
-        } finally {
-            applyingLoadout.remove(id);
-        }
-        rememberActive(player, active);
-        refreshWornStats(player);
-    }
-
-    private void refreshWornStats(Player player) {
+        ItemStack[] pieces = store.getLoadout(player, 1, set);
         AetherionItems plugin = AetherionItems.getInstance();
-        if (plugin == null || player == null) {
+        if (plugin == null) {
             return;
         }
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) {
                 return;
             }
-            HealthListener health = plugin.getHealthListener();
-            if (health != null) {
-                health.refreshHealth(player);
+            ItemStack[] body = bodyInLoadoutOrder(player);
+            for (int i = 0; i < 4; i++) {
+                if (present(body[i])) {
+                    give(player, body[i]);
+                }
+            }
+            setBody(player, pieces);
+            store.saveLoadout(player, 1, set, new ItemStack[4]);
+            store.setActiveLoadout(player, set);
+        });
+    }
+
+    /** Nothing is held twice any more: the worn set is on the body only, so a transfer has nothing to write back. */
+    public void flushWornLoadout(Player player) {
+        // kept for Core's transfer and quit hooks
+    }
+
+    /** After a network snapshot: the inventory from the other backend wins; only the runtime maps are dropped. */
+    public void resetRuntimeAfterNetworkSync(Player player) {
+        if (player != null) {
+            invalidateCachesAfterNetworkImport(player.getUniqueId());
+        }
+    }
+
+    public void invalidateCachesAfterNetworkImport(UUID id) {
+        if (id == null) {
+            return;
+        }
+        lastSet.remove(id);
+        restoreOnRespawn.remove(id);
+        migrated.remove(id);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private int active(Player player) {
+        int active = store.getActiveLoadout(player);
+        return active >= 1 && active <= SETS ? active : 0;
+    }
+
+    /** The body's armour as helmet, chestplate, leggings, boots (Bukkit keeps it boots first). */
+    private static ItemStack[] bodyInLoadoutOrder(Player player) {
+        ItemStack[] worn = player.getInventory().getArmorContents();
+        ItemStack[] out = new ItemStack[4];
+        for (int i = 0; i < 4; i++) {
+            ItemStack piece = worn[3 - i];
+            out[i] = present(piece) ? piece.clone() : null;
+        }
+        return out;
+    }
+
+    private void setBody(Player player, ItemStack[] pieces) {
+        ItemStack[] armor = new ItemStack[4];
+        for (int i = 0; i < 4; i++) {
+            armor[3 - i] = present(pieces[i]) ? pieces[i].clone() : null;
+        }
+        player.getInventory().setArmorContents(armor);
+        refreshStats(player);
+    }
+
+    private static void refreshStats(Player player) {
+        AetherionItems plugin = AetherionItems.getInstance();
+        if (plugin == null) {
+            return;
+        }
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && plugin.getHealthListener() != null) {
+                plugin.getHealthListener().refreshHealth(player);
             }
         });
     }
 
-
-    /*
-     * =========================================================
-     * GET LOADOUT FOR SLOT
-     * =========================================================
-     */
-
-    private int getLoadoutForSlot(
-            int slot
-    ) {
-
-        for (
-                int loadoutIndex = 0;
-                loadoutIndex < LOADOUT_SLOTS.length;
-                loadoutIndex++
-        ) {
-
-            int[] slots =
-                    LOADOUT_SLOTS[
-                            loadoutIndex
-                            ];
-
-
-            for (
-                    int guiSlot : slots
-            ) {
-
-                if (
-                        guiSlot == slot
-                ) {
-
-                    return loadoutIndex + 1;
-                }
-            }
-
-            if (loadoutIndex < CLEAR_SLOTS.length && CLEAR_SLOTS[loadoutIndex] == slot) {
-                return loadoutIndex + 1;
-            }
-        }
-
-
-        return -1;
-    }
-
-    private static boolean isClearSlot(int slot) {
-        for (int clear : CLEAR_SLOTS) {
-            if (clear == slot) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Dump a loadout's armor into the player inventory and free the slot.
-     * If that set is currently worn, strip it too (no duplicate dump).
-     */
-    private void clearLoadoutSlot(Player player, int loadout) {
-        if (loadout < 1 || loadout > LoadoutManager.LOADOUTS_PER_PAGE) {
-            return;
-        }
-        ItemStack[] saved = loadoutManager.getLoadout(player, 1, loadout);
-        boolean equipped = isEquippedLoadout(player, loadout);
-        boolean hadSaved = hasAnyArmor(saved);
-        boolean hadWorn = equipped && hasAnyArmor(player.getInventory().getArmorContents());
-
-        if (!hadSaved && !hadWorn) {
-            player.sendMessage(ChatColor.GRAY + "That loadout is already empty.");
-            return;
-        }
-
-        // Prefer worn pieces when equipped — same physical set, avoid cloning into inv twice.
-        ItemStack[] toGive = equipped
-                ? cloneArmorContents(player.getInventory().getArmorContents())
-                : cloneLoadoutArmor(saved);
-
-        UUID id = player.getUniqueId();
-        applyingLoadout.add(id);
-        try {
-            if (equipped) {
-                player.getInventory().setArmorContents(new ItemStack[4]);
-            }
-            loadoutManager.saveLoadout(player, 1, loadout, new ItemStack[LoadoutManager.ARMOR_SLOTS]);
-            if (equipped) {
-                rememberActive(player, 0);
-            }
-        } finally {
-            applyingLoadout.remove(id);
-        }
-
-        for (ItemStack piece : toGive) {
-            if (piece != null && !piece.getType().isAir()) {
-                InventoryDrops.give(player, piece);
-            }
-        }
-
-        player.sendMessage(ChatColor.GREEN + "Set " + loadout + " cleared — armor is in your inventory.");
-        refreshLoadout(player);
-    }
-
-    private static ItemStack[] cloneLoadoutArmor(ItemStack[] saved) {
-        ItemStack[] out = new ItemStack[LoadoutManager.ARMOR_SLOTS];
-        if (saved == null) {
-            return out;
-        }
-        for (int i = 0; i < Math.min(saved.length, out.length); i++) {
-            if (saved[i] != null && !saved[i].getType().isAir()) {
-                out[i] = saved[i].clone();
-            }
-        }
-        return out;
-    }
-
-    private static boolean isEmptyArmor(ItemStack[] worn) {
-        if (worn == null) {
-            return true;
-        }
-        for (ItemStack piece : worn) {
-            if (piece != null && !piece.getType().isAir()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static ItemStack[] cloneArmorContents(ItemStack[] worn) {
-        // Bukkit: boots, legs, chest, helm — give as-is order doesn't matter for InventoryDrops.
-        ItemStack[] out = new ItemStack[4];
-        if (worn == null) {
-            return out;
-        }
-        for (int i = 0; i < Math.min(worn.length, out.length); i++) {
-            if (worn[i] != null && !worn[i].getType().isAir()) {
-                out[i] = worn[i].clone();
-            }
-        }
-        return out;
-    }
-
-
-    /*
-     * =========================================================
-     * GET ARMOR SLOT
-     * =========================================================
-     */
-
-    private int getArmorSlot(
-            int slot,
-            int loadout
-    ) {
-
-        if (
-                loadout < 1
-                        || loadout > LOADOUT_SLOTS.length
-        ) {
-
+    private static int slotOf(ItemStack item) {
+        if (!present(item)) {
             return -1;
         }
-
-
-        int[] slots =
-                LOADOUT_SLOTS[
-                        loadout - 1
-                        ];
-
-
-        for (
-                int armorSlot = 0;
-                armorSlot < slots.length;
-                armorSlot++
-        ) {
-
-            if (
-                    slots[armorSlot] == slot
-            ) {
-
-                return armorSlot;
-            }
-        }
-
-
-        return -1;
-    }
-
-
-    /*
-     * =========================================================
-     * GET ARMOR SLOT FOR ITEM
-     * =========================================================
-     */
-
-    private int getArmorSlotForItem(
-            ItemStack item
-    ) {
-
-        if (
-                item == null
-                        || item.getType().isAir()
-        ) {
-
-            return -1;
-        }
-
-
-        Material type =
-                item.getType();
-
-
-        /*
-         * Helmet
-         */
-
-        if (
-                type.name()
-                        .endsWith(
-                                "_HELMET"
-                        )
-                        || type == Material.TURTLE_HELMET
-        ) {
-
+        String name = item.getType().name();
+        if (name.endsWith("_HELMET")) {
             return 0;
         }
-
-
-        /*
-         * Chestplate
-         */
-
-        if (
-                type.name()
-                        .endsWith(
-                                "_CHESTPLATE"
-                        )
-        ) {
-
+        if (name.endsWith("_CHESTPLATE")) {
             return 1;
         }
-
-
-        /*
-         * Leggings
-         */
-
-        if (
-                type.name()
-                        .endsWith(
-                                "_LEGGINGS"
-                        )
-        ) {
-
+        if (name.endsWith("_LEGGINGS")) {
             return 2;
         }
-
-
-        /*
-         * Boots
-         */
-
-        if (
-                type.name()
-                        .endsWith(
-                                "_BOOTS"
-                        )
-        ) {
-
+        if (name.endsWith("_BOOTS")) {
             return 3;
         }
-
-
         return -1;
     }
 
-
-    /*
-     * =========================================================
-     * CORRECT ARMOR
-     * =========================================================
-     */
-
-    private boolean isCorrectArmor(
-            ItemStack item,
-            int armorSlot
-    ) {
-
-        return getArmorSlotForItem(
-                item
-        ) == armorSlot;
+    private static boolean present(ItemStack item) {
+        return item != null && !item.getType().isAir();
     }
 
-
-    /*
-     * =========================================================
-     * PLACEHOLDER
-     * =========================================================
-     */
-
-    private boolean isPlaceholder(
-            ItemStack item
-    ) {
-
-        if (
-                item == null
-                        || item.getType().isAir()
-        ) {
-
+    private static boolean hasAny(ItemStack[] pieces) {
+        if (pieces == null) {
             return false;
         }
-
-
-        if (
-                !item.getType()
-                        .name()
-                        .endsWith(
-                                "_STAINED_GLASS_PANE"
-                        )
-        ) {
-
-            return false;
-        }
-
-
-        if (
-                !item.hasItemMeta()
-        ) {
-
-            return false;
-        }
-
-
-        String name =
-                item.getItemMeta()
-                        .getDisplayName();
-
-
-        if (
-                name == null
-        ) {
-
-            return false;
-        }
-
-
-        return name.equals(" ")
-                || name.equals(
-                ChatColor.GRAY
-                        + "Helmet"
-        )
-                || name.equals(
-                ChatColor.GRAY
-                        + "Chestplate"
-        )
-                || name.equals(
-                ChatColor.GRAY
-                        + "Leggings"
-        )
-                || name.equals(
-                ChatColor.GRAY
-                        + "Boots"
-        );
-    }
-
-
-    /*
-     * =========================================================
-     * HAS ANY ARMOR
-     * =========================================================
-     */
-
-    private boolean hasAnyArmor(
-            ItemStack[] armor
-    ) {
-
-        if (
-                armor == null
-        ) {
-
-            return false;
-        }
-
-
-        for (
-                ItemStack item : armor
-        ) {
-
-            if (
-                    item != null
-                            && !item.getType().isAir()
-            ) {
-
+        for (ItemStack piece : pieces) {
+            if (present(piece)) {
                 return true;
             }
         }
-
-
         return false;
     }
 
-
-    /*
-     * =========================================================
-     * COUNT ARMOR
-     * =========================================================
-     */
-
-    private int countArmor(
-            ItemStack[] armor
-    ) {
-
-        if (
-                armor == null
-        ) {
-
-            return 0;
-        }
-
-
-        int count =
-                0;
-
-
-        for (
-                ItemStack item : armor
-        ) {
-
-            if (
-                    item != null
-                            && !item.getType().isAir()
-            ) {
-
-                count++;
-            }
-        }
-
-
-        return count;
+    private static ItemStack one(ItemStack item) {
+        ItemStack copy = item.clone();
+        copy.setAmount(1);
+        return copy;
     }
 
-
-    /*
-     * =========================================================
-     * FREE STORAGE SLOTS
-     * =========================================================
-     */
-
-    private int countFreeStorageSlots(
-            Player player
-    ) {
-
-        int free =
-                0;
-
-
-        for (
-                ItemStack item
-                : player.getInventory()
-                .getStorageContents()
-        ) {
-
-            if (
-                    item == null
-                            || item.getType().isAir()
-            ) {
-
+    private static int freeSlots(Player player) {
+        int free = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (!present(item)) {
                 free++;
             }
         }
-
-
         return free;
     }
 
+    private static void give(Player player, ItemStack item) {
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
+    }
 
-    /*
-     * =========================================================
-     * CLONE OR NULL
-     * =========================================================
-     */
-
-    private ItemStack cloneOrNull(
-            ItemStack item
-    ) {
-
-        if (
-                item == null
-                        || item.getType().isAir()
-        ) {
-
-            return null;
+    private static ItemStack named(ItemStack item, String name, List<String> lore) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(name);
+            meta.setLore(lore);
+            meta.addItemFlags(ItemFlag.values());
+            item.setItemMeta(meta);
         }
+        return item;
+    }
 
+    private static ItemStack withLore(ItemStack item, String... lines) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return item;
+        }
+        List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+        lore.addAll(List.of(lines));
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        return item;
+    }
 
-        return item.clone();
+    private static void bar(Player player, String text) {
+        ActionBarLane.show(player, text, 60);
+    }
+
+    private static void sound(Player player, Sound sound, float pitch) {
+        player.playSound(player.getLocation(), sound, SoundCategory.PLAYERS, 0.7f, pitch);
+    }
+
+    private static String t(Player player, String en, String de) {
+        return Say.t(player, en, de);
     }
 }

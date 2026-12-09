@@ -23,6 +23,7 @@ HEAD_Z1 = 96
 # the cog lies north-south on the pier's east side, bow to the quay: turned a quarter, her box starts here (the bow
 # at its low z, her starboard side, the cog's z 15, at x 29), the sea level on her layer COG_WATER
 SHIP_AT = (25, SEA - library.COG_WATER, 81)
+MOORING_Z = (SHIP_AT[2] + 9, SHIP_AT[2] + 13)      # the rows the ferry's two lines run in
 GANG_Z = (96, 97)                       # the gangway crosses the gap at x = 28 to the opening in her bulwark
 BELL = (22, 77)                         # the bell frame on the quay
 
@@ -58,8 +59,11 @@ def build(w, t):
     _bell_frame(c)
     _buildings(w, c, t)
     _clutter(c, t)
-    _skiff(Canvas(w, 18, SEA, 83, 0))
-    _skiff(Canvas(w, 9, SEA, 86, 1))
+    # two rowing boats on the water (the island's own prop since round 4; slabs in trapdoors before): one moored at
+    # the landing steps, its bow to the quay, one off the beach
+    import decor
+    decor.put(w, "rowboat", 20.0, SEA, 83.5, yaw=decor.yaw_toward(1, 0, "front"), raise_by=0.72)
+    decor.put(w, "rowboat", 9.5, SEA, 87.5, yaw=decor.yaw_toward(0, 1, "front") + 12, raise_by=0.72)
     _ship(w, c)
     for z in GANG_Z:
         c.set(PIER_X2 + 1, G, z, slab("spruce", top=True))
@@ -124,11 +128,13 @@ def _pier(c, t):
         for x in range(west + 1, PIER_X2 + 1):
             c.set(x, G - 1, z, "stripped_spruce_log[axis=x]")
         if i % 2 == 0:
-            c.set(west, G + 2, z, "lantern[hanging=false]")
+            import decor
+            decor.put(c.w, "lantern_top", west + 0.5, G + 2, z + 0.5, yaw=90)
     for x in (HEAD_X1 - 1, HEAD_X1 + 2):
         pile(x, PIER_Z2 + 1, G)
     pile(PIER_X2, PIER_Z2 + 1, G + 1)
-    c.set(PIER_X2, G + 2, PIER_Z2 + 1, "lantern[hanging=false]")
+    import decor
+    decor.put(c.w, "lantern_top", PIER_X2 + 0.5, G + 2, PIER_Z2 + 1.5, yaw=0)
     # freight waiting at the head
     for (x, z, b) in ((21, 96, "barrel[facing=up]"), (22, 96, "barrel[facing=up]"), (21, 97, "barrel[facing=east]"),
                       (21, 99, "hay_block[axis=x]"), (22, 99, "barrel[facing=up]"), (23, 99, "composter[level=2]")):
@@ -237,13 +243,26 @@ def _ship(w, c):
             if inside and "waterlogged=true" in st:
                 # straight into the array: World.set would let the sea that stood here waterlog it again
                 w.blocks[wy - w.y0, wz - w.z0, wx - w.x0] = w.id(st.replace("waterlogged=true", "waterlogged=false"))
-    # mooring lines from the pier's edge to her side: the bow line and a spring aft of it
-    for z in (SHIP_AT[2] + 9, SHIP_AT[2] + 13):
+    # mooring lines from the pier's edge to her side: the bow line and a spring aft of it. Since 2026-12-05 (Robb:
+    # "custom seil prop mit so ner art teil") each is a bollard on the pier and a hanging line (decor.json "ropes"),
+    # where rows of chain blocks used to run. The live isle got them by deploy/thirdrun/moorings.py.
+    # Robb 2026-12-06: "das erste seil beim boot is noch ca 1-2 blöcke zu kurz und berührt das boot nich": a sign
+    # hangs on her side there, and the line ended at the sign's cell, most of a block short of the planks. A sign or
+    # a trapdoor on the hull is not the hull: the line runs on to the planks and is made fast just over the board.
+    for z in MOORING_Z:
         x = PIER_X2 + 1
-        while x < PIER_X2 + 7 and c.name(x, G + 1, z) == "air":
-            x += 1
-        for xx in range(PIER_X2 + 1, x):
-            c.set(xx, G + 1, z, "chain[axis=x]")
+        thin = False
+        while x < PIER_X2 + 7:
+            name = c.name(x, G + 1, z)
+            if name == "air":
+                x += 1
+            elif name.endswith("wall_sign") or name.endswith("trapdoor"):
+                thin = True
+                x += 1
+            else:
+                break
+        if x > PIER_X2 + 1:
+            decor.mooring(c.w, PIER_X2, G + 1, z, x, hull_y=(G + 1 + 0.9) if thin else None)
     mx, mz = library.COG_MAST
     deck = library.COG_DECK
     # the films hang their keys off ferry_deck (Scenes.arrive and depart): on the port side of the waist the flight in

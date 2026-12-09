@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.GroundArrows;
 import de.aetherion.core.api.HudTop;
@@ -34,6 +36,8 @@ final class Guide {
 
     static final Color GOLD = Color.fromRGB(255, 205, 96);
     static final Color GOLD_SOFT = Color.fromRGB(255, 232, 170);
+    /** What marks the step's goal: the network's marker colour (Core GroundArrows), not gold any more. */
+    static final Color MARK = GroundArrows.MARK_COLOR;
 
     private Guide() {
     }
@@ -66,8 +70,8 @@ final class Guide {
             color = BossBar.Color.GREEN;
             fill = Math.max(0.02f, Math.min(1.0f, progress));
         }
-        // key tokens become the player's own bindings (a parry is "F" only for those who never changed it)
-        Component title = Txt.keys(Txt.legacy(BarChrome.legacy(BarChrome.Family.QUEST, icon == null ? BarChrome.Icon.QUEST : icon, text)));
+        // key tokens become the action in words with its default key (the HUD draws this text itself)
+        Component title = Txt.keys(player, Txt.legacy(BarChrome.legacy(BarChrome.Family.QUEST, icon == null ? BarChrome.Icon.QUEST : icon, text)));
         BossBar bar = session.bar;
         if (bar == null) {
             bar = BossBar.bossBar(title, fill, color, BossBar.Overlay.PROGRESS);
@@ -89,6 +93,7 @@ final class Guide {
         }
         GroundArrows.clear(player);
         SkyArrow.clear(player);
+        Outline.clear(player);
     }
 
     // ------------------------------------------------------------------ light on the goal
@@ -110,7 +115,7 @@ final class Guide {
         // close to a person the talk bubble needs the room; close to a spot the ring says enough
         SkyArrow.show(plugin, player, at, lift, lift > 2.0 ? 4.5 : 3.0);
         if (Vfx.active() && d2 < 44.0 * 44.0 && beat) {
-            Vfx.only(player, () -> Vfx.ring(at.clone().add(0.0, 0.06, 0.0), GOLD, lift > 2.0 ? 1.15 : 0.85, 18));
+            Vfx.only(player, () -> Vfx.ring(at.clone().add(0.0, 0.06, 0.0), MARK, lift > 2.0 ? 1.15 : 0.85, 18));
         }
     }
 
@@ -160,9 +165,28 @@ final class Guide {
             }
             hereOnRoute = trail.size() - 1 - here;
         }
-        double along = 0.0;
-        for (int i = 1; i <= hereOnRoute && i < route.size(); i++) {
-            along += Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
+        double[] cumulative = new double[route.size()];
+        for (int i = 1; i < route.size(); i++) {
+            cumulative[i] = cumulative[i - 1] + Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
+        }
+        // 2026-12-03 (Robb: the arrows went about three blocks before he reached them): the trail point found above
+        // may lie up to four blocks ahead (the slack that keeps the way's double passes apart), so the player's own
+        // spot is read off the segments around it: the arrows now go only once the player stands on them
+        double along = cumulative[Math.min(hereOnRoute, route.size() - 1)];
+        double bestD = Double.MAX_VALUE;
+        for (int i = Math.max(0, hereOnRoute - 4); i < Math.min(route.size() - 1, hereOnRoute + 4); i++) {
+            double[] a = route.get(i);
+            double[] b = route.get(i + 1);
+            double dx = b[0] - a[0];
+            double dz = b[1] - a[1];
+            double len2 = dx * dx + dz * dz;
+            double u = len2 < 1.0e-9 ? 0.0
+                    : Math.max(0.0, Math.min(1.0, ((at.getX() - a[0]) * dx + (at.getZ() - a[1]) * dz) / len2));
+            double d = Math.hypot(a[0] + dx * u - at.getX(), a[1] + dz * u - at.getZ());
+            if (d < bestD - 0.01) {
+                bestD = d;
+                along = cumulative[i] + u * Math.sqrt(len2);
+            }
         }
         if (astray > 24.0) {
             // far off the way: no arrows where nobody walks; the bar's arrow and the pillar bring them back
@@ -171,10 +195,8 @@ final class Guide {
         }
         GroundArrows.lead(plugin, player, "mb:" + goal + (forward ? "+" : "-"), route, along, session.arrowPulse++);
         // the bar's arrow: a point about nine blocks further along the way
-        double walked = 0.0;
-        for (int i = hereOnRoute + 1; i < route.size(); i++) {
-            walked += Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
-            if (walked >= 9.0) {
+        for (int i = 1; i < route.size(); i++) {
+            if (cumulative[i] >= along + 9.0) {
                 return new Location(player.getWorld(), route.get(i)[0], at.getY(), route.get(i)[1]);
             }
         }
@@ -221,7 +243,7 @@ final class Guide {
             // Quests is not here: say it the old way
         }
         String sub = lines == null || lines.isEmpty() ? "" : lines.get(0);
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text(strip(title), NamedTextColor.GOLD, TextDecoration.BOLD),
                 Txt.legacy(sub),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(4), Duration.ofMillis(700))));
@@ -251,12 +273,9 @@ final class Guide {
         Txt.actionBar(player, "§e✦ §f" + title);
     }
 
-    /** The place card: the island's name, big, once. */
+    /** The place card: the island's name, once, as the place banner (the old big title without the pack's HUD). */
     static void place(Player player, String title, String subtitle) {
-        player.showTitle(Title.title(
-                Component.text(title, NamedTextColor.GOLD, TextDecoration.BOLD),
-                Txt.legacy(subtitle),
-                Title.Times.times(Duration.ofMillis(900), Duration.ofMillis(3200), Duration.ofMillis(900))));
+        de.aetherion.core.api.HudStage.place(player, title, subtitle);
     }
 
     private static String strip(String legacy) {

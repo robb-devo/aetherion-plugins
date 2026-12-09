@@ -680,8 +680,7 @@ public class BossManager {
                     continue;
                 }
                 if (player != null && player.isOnline()) {
-                    player.getInventory().addItem(item.clone()).values()
-                            .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                    de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item.clone()).values());
                 } else if (at != null && at.getWorld() != null) {
                     at.getWorld().dropItemNaturally(at, item.clone());
                 }

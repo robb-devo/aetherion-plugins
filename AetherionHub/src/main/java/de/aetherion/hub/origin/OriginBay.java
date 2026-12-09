@@ -1,5 +1,6 @@
 package de.aetherion.hub.origin;
 
+import de.aetherion.core.npc.FancyBody;
 import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -17,7 +18,6 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -46,10 +46,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * north rim, anchors above the water and lowers a crate to a skiff; fishing skiffs rowing their
  * rounds; bobbing channel buoys; and the cargo crane at the pier head loading the lighter.
  * <p>
- * Pure Hub-side scenery: non-persistent display entities, boats rowed by FancyNpcs boatmen (a
- * villager only when FancyNpcs is missing), no blocks touched. Everything sleeps (and is removed)
- * while nobody is near the harbour; positions come from {@code origin.yml → bay} and were checked
- * against the live map (open water, clear sky lanes). Players can't board, break or trade with any of it.
+ * Pure Hub-side scenery: non-persistent display entities, boats rowed by FancyNpcs boatmen in painted
+ * cast skins (no villagers: without FancyNpcs the skiffs drift unmanned), no blocks touched. Everything
+ * sleeps (and is removed) while nobody is near the harbour; positions come from {@code origin.yml → bay}
+ * and were checked against the live map (open water, clear sky lanes). Players can't board, break or trade with any of it.
  * <p>
  * Every entity spawned here is tracked by UUID. A removal never depends on {@code isValid()} (an entity
  * in a resting chunk reports false and used to stay behind, which stacked skyships and doubled buoys),
@@ -92,6 +92,8 @@ public final class OriginBay implements Listener {
         if (!enabled) {
             return;
         }
+        FancyBody.onClick(isle.plugin(), BOATMAN_PREFIX,
+                (player, name, left) -> OriginText.bar(player, "§7The boatman nods, but doesn't stop rowing."));
         centre = OriginConfig.nums(s.getString("centre", "300.5 61 -430.5"));
         wakeRadius = s.getDouble("wake-radius", 170.0d);
         ConfigurationSection cs = s.getConfigurationSection("courier");
@@ -376,7 +378,7 @@ public final class OriginBay implements Listener {
         if (ours(event.getRightClicked())) {
             event.setCancelled(true);
             Player player = event.getPlayer();
-            if (event.getRightClicked() instanceof Villager || event.getRightClicked() instanceof Boat) {
+            if (event.getRightClicked() instanceof Boat) {
                 OriginText.bar(player, "§7The boatman nods, but doesn't stop rowing.");
             }
         }
@@ -1063,18 +1065,31 @@ public final class OriginBay implements Listener {
     private static final double HAND_UP = 0.32d;
     /** One sculling stroke, there and back (ticks). */
     private static final int STROKE = 36;
+    /** FancyNpcs names of the skiff boatmen (clicks route here by this prefix). */
+    private static final String BOATMAN_PREFIX = "aeth_bay_boatman_";
+    /** Ticks between tries to put a boatman back into a skiff that lost (or never got) one. */
+    private static final int CREW_RETRY = 100;
+    /** A seated boatman's seat and oars are told again this often (ticks), for players who came into view since. */
+    private static final int SEAT_REPEAT = 20;
 
     private final class Skiff {
         private final String id;
         private final List<double[]> loop;
         private final double surface;
         private final double speed = 0.12d;
-        /** The boatman (FancyNpcs); {@link #rower} stands in only when FancyNpcs is missing. */
+        /** The boatman (FancyNpcs, painted skin {@code bay_rower}); none when FancyNpcs is missing. */
         private final OriginHand hand;
         private Boat boat;
-        private Villager rower;
+        private int crewRetry;
         private BlockDisplay shaft;
         private BlockDisplay blade;
+        /**
+         * Robb 2026-12-09 (R7): the boatmen stood and walked in their skiffs. With ProtocolLib the boatman sits in the
+         * boat in every viewer's client (a client-only rider: no walk, carried along every frame) and the boat's own
+         * oars row; the hand-made stern oar is only the fallback without ProtocolLib.
+         */
+        private boolean seated;
+        private boolean paddling;
         private Location feet;
         private boolean rodOut;
         private BlockDisplay cargo;
@@ -1094,7 +1109,7 @@ public final class OriginBay implements Listener {
             this.loop = loop;
             this.surface = surface;
             this.seg = Math.abs(id.hashCode()) % loop.size();
-            this.hand = new OriginHand("aeth_bay_boatman_" + id);
+            this.hand = new OriginHand(BOATMAN_PREFIX + id, "bay_rower");
         }
 
         private double[] vertex(int i) {
@@ -1110,8 +1125,10 @@ public final class OriginBay implements Listener {
                 despawn();
                 return;
             }
-            if (boat == null || !boat.isValid() || (!hand.alive() && (rower == null || !rower.isValid()))) {
+            if (boat == null || !boat.isValid()) {
                 spawn(world, x, z);
+            } else if (!hand.alive() && ++crewRetry % CREW_RETRY == 0) {
+                board(world, boat.getLocation());
             }
             float target = yawOf(b[0] - a[0], b[1] - a[1]);
             yaw = Float.isNaN(yaw) ? target : approachYaw(yaw, target, 4.0f);
@@ -1160,11 +1177,22 @@ public final class OriginBay implements Listener {
             int phase = (int) ((tick + Math.abs(id.hashCode())) % STROKE);
             double sweep = Math.sin(phase * Math.PI * 2.0d / STROKE);
             double rad = Math.toRadians(yaw);
-            float face = rowing ? wrap(yaw + (float) (sweep * 9.0d)) : pause > 0 ? wrap(yaw + 90.0f) : yaw;
-            float pitch = waitingForCrate ? -50.0f : pause > 0 ? 14.0f : 10.0f;
-            feet = new Location(hull.getWorld(), hull.getX() - Math.sin(rad) * HAND_AFT, hull.getY() + HAND_UP,
-                    hull.getZ() + Math.cos(rad) * HAND_AFT, face, pitch);
-            hand.move(feet, rowing && (phase == 0 || phase == STROKE / 2));
+            if (seated) {
+                // sitting: the client carries him; the server only turns his head (to the bobber, up at the Halcyon)
+                float face = pause > 0 ? wrap(yaw + 90.0f) : yaw;
+                float pitch = waitingForCrate ? -50.0f : pause > 0 ? 18.0f : 4.0f;
+                feet = new Location(hull.getWorld(), hull.getX(), hull.getY(), hull.getZ(), face, pitch);
+                if (tick % 4 == 0) {
+                    hand.move(feet, false);
+                }
+                seatTick(rowing);
+            } else {
+                float face = rowing ? wrap(yaw + (float) (sweep * 9.0d)) : pause > 0 ? wrap(yaw + 90.0f) : yaw;
+                float pitch = waitingForCrate ? -50.0f : pause > 0 ? 14.0f : 10.0f;
+                feet = new Location(hull.getWorld(), hull.getX() - Math.sin(rad) * HAND_AFT, hull.getY() + HAND_UP,
+                        hull.getZ() + Math.cos(rad) * HAND_AFT, face, pitch);
+                hand.move(feet, rowing && (phase == 0 || phase == STROKE / 2));
+            }
             if (pause > 0 && !rodOut) {
                 rodOut = true;
                 hand.hold(new ItemStack(Material.FISHING_ROD));
@@ -1197,8 +1225,43 @@ public final class OriginBay implements Listener {
         private void swingHand() {
             if (hand.alive() && feet != null) {
                 hand.move(feet, true);
-            } else if (rower != null) {
-                rower.swingMainHand();
+            }
+        }
+
+        /** ProtocolLib is there and the Core can seat client-only riders (an older Core can't). */
+        private boolean seatable() {
+            try {
+                return de.aetherion.core.api.ClientSeat.available();
+            } catch (LinkageError olderCore) {
+                return false;
+            }
+        }
+
+        /**
+         * Keeps the seated boatman in his boat and the oars turning while he rows, in every watcher's client: at once
+         * when rowing starts or stops, and again every {@link #SEAT_REPEAT} ticks for whoever came into view (a
+         * client skips a rider it does not know yet, and FancyNpcs shows the person anew to a player walking up).
+         */
+        private void seatTick(boolean rowing) {
+            if (boat == null) {
+                return;
+            }
+            boolean changed = rowing != paddling;
+            paddling = rowing;
+            boolean repeat = (tick + Math.abs(id.hashCode())) % SEAT_REPEAT == 0;
+            if (!changed && !repeat) {
+                return;
+            }
+            int rider = hand.entityId();
+            Location at = boat.getLocation();
+            for (Player viewer : watchers) {
+                if (viewer.getWorld() != at.getWorld() || viewer.getLocation().distanceSquared(at) > 112.0d * 112.0d) {
+                    continue;
+                }
+                if (repeat && rider >= 0) {
+                    de.aetherion.core.api.ClientSeat.mount(viewer, boat, rider);
+                }
+                de.aetherion.core.api.ClientSeat.paddles(viewer, boat, rowing, rowing);
             }
         }
 
@@ -1322,29 +1385,35 @@ public final class OriginBay implements Listener {
                     // newer servers split boat kinds into entity types; the default boat is fine
                 }
             }));
+            board(world, at);
+        }
+
+        /**
+         * Puts the boatman and his oar into the skiff. Without a boatman (FancyNpcs missing or failing) the skiff
+         * drifts its round unmanned and without an oar: no villager stands in.
+         */
+        private void board(World world, Location at) {
+            crewRetry = 0;
+            remove(shaft);
+            remove(blade);
+            shaft = null;
+            blade = null;
             Color coat = "a".equals(id) ? Color.fromRGB(46, 92, 110) : Color.fromRGB(122, 74, 40);
-            if (hand.spawn(at.clone().add(0.0d, HAND_UP, 0.0d), coat, null, isle.plugin().getLogger())) {
+            seated = false;
+            paddling = false;
+            if (hand.spawn(at.clone().add(0.0d, HAND_UP, 0.0d), coat, null, isle.plugin())) {
+                rodOut = false;
+                if (seatable() && hand.entityId() >= 0) {
+                    // he sits in the boat in every client and rows with the boat's own oars (no stern oar)
+                    seated = true;
+                    return;
+                }
                 shaft = display(world, at, "minecraft:stripped_spruce_log[axis=y]", 1.5f, 0);
                 blade = display(world, at, "minecraft:spruce_planks", 1.5f, 0);
                 shaft.setTeleportDuration(2);
                 blade.setTeleportDuration(2);
                 rodOut = false;
-                return;
             }
-            rower = own(world.spawn(at, Villager.class, v -> {
-                v.setPersistent(false);
-                v.addScoreboardTag(TAG);
-                v.setAI(false);
-                v.setSilent(true);
-                v.setInvulnerable(true);
-                v.setCollidable(false);
-                v.setRemoveWhenFarAway(false);
-                v.setProfession(Villager.Profession.FISHERMAN);
-                v.setVillagerType(Villager.Type.SWAMP);
-                v.setVillagerLevel(2);
-                v.getEquipment().setItemInMainHand(new ItemStack(Material.FISHING_ROD));
-            }));
-            boat.addPassenger(rower);
         }
 
         void despawn() {
@@ -1352,13 +1421,13 @@ public final class OriginBay implements Listener {
             catchFx = null;
             remove(cargo);
             cargo = null;
-            remove(rower);
-            rower = null;
             remove(shaft);
             remove(blade);
             shaft = null;
             blade = null;
             hand.despawn();
+            seated = false;
+            paddling = false;
             feet = null;
             remove(boat);
             boat = null;
@@ -1662,7 +1731,7 @@ public final class OriginBay implements Listener {
             lineStern = display(world, a, "minecraft:chain[axis=y]", 2.5f, 0);
             dock(docked, 0);
             handAt = new Location(world, cx - s * 1.1d, top, cz + 0.4d, yawOf(-s, 0.0d), 6.0f);
-            hand.spawn(handAt, Color.fromRGB(150, 110, 60), new ItemStack(Material.LEAD), isle.plugin().getLogger());
+            hand.spawn(handAt, Color.fromRGB(150, 110, 60), new ItemStack(Material.LEAD), isle.plugin());
         }
 
         private void sockSway(int ticks) {
@@ -1775,10 +1844,9 @@ public final class OriginBay implements Listener {
         private BlockDisplay lamp;
         private BlockDisplay hold;
         private Boat puntBoat;
-        /** The lighterman (FancyNpcs); {@link #puntHand} only when FancyNpcs is missing. */
-        private final OriginHand lighterman = new OriginHand("aeth_bay_lighterman");
+        /** The lighterman (FancyNpcs, painted skin {@code bay_lighterman}); none when FancyNpcs is missing. */
+        private final OriginHand lighterman = new OriginHand("aeth_bay_lighterman", "bay_lighterman");
         private Location lightermanAt;
-        private Villager puntHand;
 
         private CraneMove move = CraneMove.REST;
         private int t;
@@ -1999,8 +2067,6 @@ public final class OriginBay implements Listener {
             particles(tip.clone().add(0, -0.4, 0), Particle.SPLASH, 8, 0.4d, 0.05d, 40.0d);
             if (lighterman.alive()) {
                 lighterman.move(lightermanAt, true);
-            } else if (puntHand != null && puntHand.isValid()) {
-                puntHand.swingMainHand();
             }
         }
 
@@ -2069,19 +2135,8 @@ public final class OriginBay implements Listener {
                 // he stands just forward of the middle and faces the stern, where the crane lowers the load
                 lightermanAt = new Location(world, punt[0] - Math.sin(rad) * 0.12d, punt[1] + HAND_UP, punt[2] + Math.cos(rad) * 0.12d,
                         wrap(puntYaw + 180.0f), 18.0f);
-                if (!lighterman.spawn(lightermanAt, Color.fromRGB(96, 104, 70), null, isle.plugin().getLogger())) {
-                    puntHand = own(world.spawn(p, Villager.class, v -> {
-                        v.setPersistent(false);
-                        v.addScoreboardTag(TAG);
-                        v.setAI(false);
-                        v.setSilent(true);
-                        v.setInvulnerable(true);
-                        v.setCollidable(false);
-                        v.setProfession(Villager.Profession.MASON);
-                        v.setVillagerType(Villager.Type.TAIGA);
-                    }));
-                    puntBoat.addPassenger(puntHand);
-                }
+                // without FancyNpcs the lighter simply has nobody aboard (no villager stand-in)
+                lighterman.spawn(lightermanAt, Color.fromRGB(96, 104, 70), null, isle.plugin());
                 // a crate already stowed in the bow, so the lighter reads as cargo from the pier
                 Location bow = new Location(world, punt[0] - Math.sin(rad) * 0.75d, punt[1] + 0.2d, punt[2] + Math.cos(rad) * 0.75d);
                 hold = display(world, bow, "minecraft:barrel[facing=up]", 2.0f, 0);
@@ -2228,10 +2283,8 @@ public final class OriginBay implements Listener {
             remove(hold);
             head = null;
             hold = null;
-            remove(puntHand);
             lighterman.despawn();
             remove(puntBoat);
-            puntHand = null;
             puntBoat = null;
         }
     }

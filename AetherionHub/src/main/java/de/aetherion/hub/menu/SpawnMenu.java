@@ -26,22 +26,53 @@ public final class SpawnMenu {
     private static final int MENU_SIZE = 54;
 
     /**
-     * Book page tiles (gen_gui_chrome.py BOOK_TILES['spawns']): short names four to a row on top, the long ones three
-     * to a row below, so every name fits under its seal in both languages.
+     * 2026-12-04 (Robb: "foto nr 4 der teleport sektion im journal. das sieht, absolut unübersichtlich aus. bitte mal
+     * wirklich clean machen"): a list like the journal's own pages, one place per line, its icon in column 0 or 5 and
+     * its name beside it. The left page is Origin's mainland, the right page the town, the arena and the islands.
+     * The old Manager page (journal off) keeps the captions under the same icons.
      */
     private static int displaySlot(HubSpawn spawn) {
         return switch (spawn.id()) {
-            case "harbour" -> 1;
-            case "ore_ridge" -> 3;
-            case "mines" -> 5;
-            case "farm" -> 7;
-            case "capital" -> 19;
-            case "forage_isle" -> 22;
-            case "farm_isle" -> 25;
-            case "colosseum" -> 37;
-            case "eldervale" -> 40;
-            case "borderlands" -> 43;
+            case "harbour" -> 0;
+            case "ore_ridge" -> 9;
+            case "mines" -> 18;
+            case "farm" -> 27;
+            case "borderlands" -> 36;
+            case "capital" -> 5;
+            case "colosseum" -> 14;
+            case "forage_isle" -> 23;
+            case "farm_isle" -> 32;
+            case "eldervale" -> 41;
             default -> -1;
+        };
+    }
+
+    /** The chat command that goes straight there (plugin.yml), or null. */
+    public static String command(String id) {
+        return switch (id == null ? "" : id) {
+            case "harbour" -> "/harbour";
+            case "ore_ridge" -> "/oreridge";
+            case "mines" -> "/mines";
+            case "farm" -> "/farm";
+            case "capital" -> "/capital";
+            case "forage_isle" -> "/forage";
+            case "farm_isle" -> "/farmisle";
+            case "colosseum" -> "/colosseum";
+            case "eldervale" -> "/mining";
+            case "fishing_eldervale" -> "/fishing";
+            case "borderlands" -> "/borderlands";
+            default -> null;
+        };
+    }
+
+    /** The name on the list line: short enough for half a page (the full name is in the icon's tooltip). */
+    private static String lineName(HubSpawn spawn, boolean german) {
+        return switch (spawn.id()) {
+            case "harbour" -> german ? "Hafen" : "Harbour";
+            case "forage_isle" -> "Foraging";
+            case "farm_isle" -> "Farming";
+            case "eldervale" -> german ? "Mining" : "Mining Isle";
+            default -> caption(spawn, german);
         };
     }
 
@@ -69,21 +100,29 @@ public final class SpawnMenu {
         this.hub = hub;
     }
 
-    /** Marks of the Teleports page (the old Manager page's seals), one word per row, for the journal's leaf. */
-    private static final String LAYOUT = ".S.S.S.S. ......... .S..S..S. ......... .S..S..S. B...S....";
+    /** Marks of the Teleports page: a small seal under each place's icon, Back and the info on the bottom row. */
+    private static final String LAYOUT = "B....B... B....B... B....B... B....B... B....B... B...S....";
 
     /** A page of the Aether Journal (Atlas › Teleports) while the journal is on, else the old Manager page. */
     private static net.kyori.adventure.text.Component title(List<de.aetherion.core.api.BookPage.Caption> captions,
+                                                             List<de.aetherion.core.api.BookPage.Caption> lines,
                                                              int selectedSlot) {
         if (!de.aetherion.core.api.JournalText.enabled()) {
             return de.aetherion.core.api.BookPage.title('', captions);
         }
-        return de.aetherion.core.api.JournalPage.leaf(de.aetherion.core.api.JournalPage.Chapter.ATLAS, MENU_SIZE / 9,
-                        "Atlas · Teleports")
+        de.aetherion.core.api.JournalPage.Leaf leaf = de.aetherion.core.api.JournalPage.leaf(
+                        de.aetherion.core.api.JournalPage.Chapter.ATLAS, MENU_SIZE / 9, "Atlas · Teleports")
                 .layout(LAYOUT)
-                .captions(captions)
-                .pick(selectedSlot)
-                .title();
+                .pick(selectedSlot);
+        for (de.aetherion.core.api.BookPage.Caption line : lines) {
+            de.aetherion.core.api.JournalPage.Ink ink = switch (line.state()) {
+                case LOCKED -> de.aetherion.core.api.JournalPage.Ink.FADED;
+                case NEXT -> de.aetherion.core.api.JournalPage.Ink.AMBER;
+                default -> de.aetherion.core.api.JournalPage.Ink.INK;
+            };
+            leaf.line(line.slot() / 9, line.slot() % 9 >= 5, line.text(), ink);
+        }
+        return leaf.title();
     }
 
     public void open(Player player) {
@@ -93,12 +132,15 @@ public final class SpawnMenu {
                 Material.COMPASS,
                 german ? "§6Deine Spawns" : "§6Your Spawns",
                 german
-                        ? List.of("§7Lager schaltest du beim Erkunden frei.", "§8Blass = gesperrt, Gold = dein /spawn.", "",
-                                "§eLinksklick §7→ als /spawn setzen", "§eRechtsklick §7→ sofort hin")
-                        : List.of("§7Camps unlock as you explore.", "§8Faded = locked, gold = your /spawn.", "",
-                                "§eLeft-click §7→ set /spawn", "§eRight-click §7→ teleport now")
+                        ? List.of("§7Orte schaltest du beim Erkunden frei.", "§8Blass = gesperrt, Gold = dein /spawn.", "",
+                                "§eKlick §7→ sofort hin", "§eShift-Klick §7→ als /spawn setzen", "",
+                                "§7Schneller: §f/spawn§7, §f/mining§7, §f/capital")
+                        : List.of("§7Places unlock as you explore.", "§8Faded = locked, gold = your /spawn.", "",
+                                "§eClick §7→ go there now", "§eShift-click §7→ set as /spawn", "",
+                                "§7Quicker: §f/spawn§7, §f/mining§7, §f/capital")
         ));
         List<de.aetherion.core.api.BookPage.Caption> captions = new ArrayList<>();
+        List<de.aetherion.core.api.BookPage.Caption> lines = new ArrayList<>();
         HubSpawn selected = hub.selected(player);
         int selectedSlot = -1;
 
@@ -117,6 +159,7 @@ public final class SpawnMenu {
                     ? de.aetherion.core.api.BookPage.State.NEXT
                     : de.aetherion.core.api.BookPage.State.OPEN;
             captions.add(new de.aetherion.core.api.BookPage.Caption(slot, caption(spawn, german), state));
+            lines.add(new de.aetherion.core.api.BookPage.Caption(slot, lineName(spawn, german), state));
             if (selected != null && selected.id().equals(spawn.id())) {
                 selectedSlot = slot;
             }
@@ -126,13 +169,17 @@ public final class SpawnMenu {
                 german ? "§eZurück" : "§eBack",
                 List.of(de.aetherion.core.api.JournalText.t(german ? "§7Zum Aetherion Manager." : "§7Return to the Aetherion Manager."))),
                 de.aetherion.core.api.ChromePage.BACK));
-        Inventory page = Bukkit.createInventory(new Holder(), MENU_SIZE, title(captions, selectedSlot));
+        Inventory page = Bukkit.createInventory(new Holder(), MENU_SIZE, title(captions, lines, selectedSlot));
         page.setContents(inventory.getContents());
         player.openInventory(page);
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.2f);
     }
 
-    public void handleClick(Player player, int slot, boolean rightClick) {
+    /**
+     * 2026-12-09 (Ben's run, Robb's list: left-click set the spawn and right-click travelled, so a plain click never
+     * took anybody anywhere): a click goes there, a shift-click makes it the /spawn.
+     */
+    public void handleClick(Player player, int slot, boolean shiftClick) {
         if (slot == BACK_SLOT) {
             openManager(player);
             return;
@@ -153,23 +200,44 @@ public final class SpawnMenu {
             return;
         }
 
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
         if (!hub.isUnlocked(player, clicked.id())) {
-            player.sendMessage(hub.format("messages.locked", clicked));
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+            HubService.note(player, HubService.placeName(clicked, german), german ? "Noch nicht entdeckt" : "Not discovered yet");
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
             return;
         }
 
-        if (rightClick) {
+        if (!shiftClick) {
             player.closeInventory();
             hub.teleport(player, clicked);
             return;
         }
 
         if (hub.select(player, clicked.id())) {
-            player.sendMessage(hub.format("messages.selected", clicked));
+            HubService.note(player, HubService.placeName(clicked, german), german ? "Ist jetzt dein /spawn" : "Is your /spawn now");
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, 1f, 1.4f);
             open(player);
         }
+    }
+
+    /** A place's line in the player's language (the live config holds the English one). */
+    private static String description(HubSpawn spawn, boolean german) {
+        if (!german) {
+            return spawn.description();
+        }
+        return switch (spawn.id()) {
+            case "harbour" -> "Anker Harbour: Egon, Markt und die Docks.";
+            case "ore_ridge" -> "Kohlehügel beim Hafen.";
+            case "mines" -> "Eingang der Shabby Mine.";
+            case "capital" -> "Die Stadt: Skills, Ledger und der Weg weiter.";
+            case "forage_isle" -> "Wald zum Holzfällen, der Holzfäller wartet.";
+            case "farm" -> "Felder und Clucksworth.";
+            case "borderlands" -> "Hinter Vex' Tor: raues Land.";
+            case "colosseum" -> "Der Ring des Proctors: Bosse und Krypta.";
+            case "eldervale" -> "Steinbrüche, Schächte und die Lullveins.";
+            case "fishing_eldervale" -> "Die Seeinsel: Schwärme und das Anglerbuch.";
+            default -> spawn.description();
+        };
     }
 
     private ItemStack spawnItem(Player player, HubSpawn spawn, HubSpawn selected) {
@@ -177,39 +245,40 @@ public final class SpawnMenu {
         boolean isSelected = selected != null && selected.id().equals(spawn.id());
 
         List<String> lore = new ArrayList<>();
-        if (spawn.description() != null && !spawn.description().isBlank()) {
-            lore.add("§7" + spawn.description());
+        String about = description(spawn, de.aetherion.core.api.AetherServices.german(player));
+        if (about != null && !about.isBlank()) {
+            lore.add("§7" + about);
             lore.add("");
         }
 
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        String name = HubService.placeName(spawn, german);
         if (!unlocked) {
-            lore.add("§cLocked");
+            lore.add(german ? "§cGesperrt" : "§cLocked");
             if ("farm".equalsIgnoreCase(spawn.id()) || "capital".equalsIgnoreCase(spawn.id())
                     || "borderlands".equalsIgnoreCase(spawn.id()) || "ore_ridge".equalsIgnoreCase(spawn.id())) {
-                lore.add("§7Walk there to unlock.");
+                lore.add(german ? "§7Geh einmal hin, dann ist er frei." : "§7Walk there to unlock.");
             } else {
-                lore.add("§7Unlock through the story,");
-                lore.add("§7or discover it in the world.");
+                lore.add(german ? "§7Kommt mit der Geschichte" : "§7Unlock through the story,");
+                lore.add(german ? "§7oder beim Erkunden." : "§7or discover it in the world.");
             }
-            if (!spawn.hasLocation()) {
-                lore.add("§8No teleport planted yet.");
-            }
-            return item(spawn.icon(), "§c" + spawn.displayName(), lore);
+            return item(spawn.icon(), "§c" + name, lore);
         }
 
+        String quick = command(spawn.id());
+        if (quick != null) {
+            lore.add((german ? "§7Kurzbefehl: §f" : "§7Shortcut: §f") + quick);
+            lore.add("");
+        }
         if (isSelected) {
-            lore.add("§aCurrent spawn");
-            lore.add("§eRight-click to teleport");
+            lore.add(german ? "§6Dein /spawn" : "§6Your /spawn");
+            lore.add(german ? "§eKlick §7→ sofort hin" : "§eClick §7→ go there now");
         } else {
-            lore.add("§aUnlocked");
-            if (!spawn.hasLocation()) {
-                lore.add("§cNo teleport planted yet.");
-            }
-            lore.add("§eLeft-click to select");
-            lore.add("§eRight-click to teleport");
+            lore.add(german ? "§eKlick §7→ sofort hin" : "§eClick §7→ go there now");
+            lore.add(german ? "§eShift-Klick §7→ als /spawn setzen" : "§eShift-click §7→ set as /spawn");
         }
 
-        ItemStack item = item(spawn.icon(), (isSelected ? "§a" : "§f") + spawn.displayName(), lore);
+        ItemStack item = item(spawn.icon(), (isSelected ? "§6" : "§f") + name, lore);
         if (isSelected) {
             item.addUnsafeEnchantment(Enchantment.UNBREAKING, 1);
             ItemMeta meta = item.getItemMeta();

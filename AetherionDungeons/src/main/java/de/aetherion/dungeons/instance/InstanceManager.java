@@ -1,5 +1,9 @@
 package de.aetherion.dungeons.instance;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.dungeons.bridge.BossEngineBridge;
 import de.aetherion.core.world.VoidChunkGenerator;
@@ -555,6 +559,8 @@ public final class InstanceManager {
             owner.sendMessage(message);
         }
 
+        // The Gate Warden is a FancyNpcs body, not part of the world: take it down with the run.
+        PrototypeDungeonBuilder.removeReadyNpc(world);
         session.setWorld(null);
         // Tickets off before the base is parked or the world is unloaded.
         DungeonChunks.release(plugin, world);
@@ -591,7 +597,7 @@ public final class InstanceManager {
             int have = session.ready().size();
             int need = session.party().size();
             for (Player occupant : session.world().getPlayers()) {
-                occupant.sendMessage("§eGate Warden§7: " + player.getName() + " is ready. §f" + have + "/" + need);
+                Spoken.line(occupant, "§eGate Warden§7: " + player.getName() + " is ready. §f" + have + "/" + need);
             }
         } else {
             player.sendMessage("§7You are already ready. Waiting for the rest of the party.");
@@ -702,7 +708,7 @@ public final class InstanceManager {
                 () -> withScale(session, () -> PrototypeDungeonBuilder.unlockBoss(plugin, session.world(), session.layout(), initiator)));
         for (Player occupant : session.world().getPlayers()) {
             DungeonProgressHud.hide(occupant);
-            occupant.sendTitle(bossStirTitle(session.floorNumber()), "§7All chambers are clear", 10, 40, 15);
+            HudStage.title(occupant, bossStirTitle(session.floorNumber()), "§7All chambers are clear", 10, 40, 15);
             occupant.playSound(occupant.getLocation(), org.bukkit.Sound.ENTITY_WITHER_AMBIENT, 0.6f, 0.7f);
             occupant.sendMessage("§5Every chamber is clear. " + bossName(session.floorNumber()) + " §7waits ahead.");
         }
@@ -730,7 +736,7 @@ public final class InstanceManager {
             }
         });
         for (Player occupant : session.world().getPlayers()) {
-            occupant.sendTitle(bossFallTitle(session.floorNumber()), "§760s until the instance closes", 10, 50, 15);
+            HudStage.title(occupant, bossFallTitle(session.floorNumber()), "§760s until the instance closes", 10, 50, 15);
             occupant.sendMessage(bossFallTitle(session.floorNumber()) + "§7. Right-click the reward chest — one item each — then walk into the §5exit portal§7.");
             occupant.sendMessage("§7Or type §e/dhub §7/ §e/dungeon leave §7to return to the dungeon hub.");
             occupant.sendMessage("§8The instance closes automatically in §f60 seconds§8.");
@@ -752,7 +758,7 @@ public final class InstanceManager {
             for (Player occupant : session.world().getPlayers()) {
                 ActionBarLane.show(occupant, net.kyori.adventure.text.Component.text("Instance closes in " + Math.max(left, 0) + "s"));
                 if (left == 10) {
-                    occupant.sendTitle("§c10 seconds", "§7Use the exit portal", 5, 30, 10);
+                    HudStage.title(occupant, "§c10 seconds", "§7Use the exit portal", 5, 30, 10);
                 }
             }
             if (left <= 0) {
@@ -774,7 +780,7 @@ public final class InstanceManager {
             DungeonRunMetrics.time(session.world(), "start",
                     () -> withScale(session, () -> PrototypeDungeonBuilder.startEncounter(plugin, session.world(), session.layout())));
             for (Player occupant : session.world().getPlayers()) {
-                occupant.sendTitle("§5The gate opens", "§7Clear every chamber", 10, 45, 15);
+                HudStage.title(occupant, "§5The gate opens", "§7Clear every chamber", 10, 45, 15);
                 occupant.playSound(occupant.getLocation(), org.bukkit.Sound.BLOCK_IRON_DOOR_OPEN, 1.0f, 0.8f);
                 occupant.sendMessage("§5The dungeon begins. Clear all chambers — " + bossName(session.floorNumber())
                         + " §7waits until then.");

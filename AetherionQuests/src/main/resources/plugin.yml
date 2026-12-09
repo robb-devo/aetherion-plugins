@@ -32,6 +32,11 @@ commands:
     usage: /language [en|de]
     aliases: [lang, sprache, sprachewahl]
 
+  arrows:
+    description: The magenta ground arrows to your hint, on or off
+    usage: /arrows
+    aliases: [pfeile]
+
   npctalk:
     description: NPC talk UI — in-world bubbles + reply chips, or classic chat + chest
     usage: /npctalk [world|classic]

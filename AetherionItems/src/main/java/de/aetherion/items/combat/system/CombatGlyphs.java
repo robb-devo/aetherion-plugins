@@ -1,5 +1,7 @@
 package de.aetherion.items.combat.system;
 
+import de.aetherion.core.api.HudStage;
+
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
@@ -48,7 +50,7 @@ final class CombatGlyphs {
             return;
         }
         Component picture = Component.text(String.valueOf(glyph.ch)).font(FONT);
-        player.showTitle(Title.title(picture, Component.empty(),
+        HudStage.title(player, Title.title(picture, Component.empty(),
                 Title.Times.times(Ticks.duration(glyph.in), Ticks.duration(glyph.stay), Ticks.duration(glyph.out))));
     }
 }

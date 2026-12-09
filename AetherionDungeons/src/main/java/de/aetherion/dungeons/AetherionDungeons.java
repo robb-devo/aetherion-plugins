@@ -1,6 +1,7 @@
 package de.aetherion.dungeons;
 
 import de.aetherion.core.network.CharacterHost;
+import de.aetherion.core.npc.FancyBody;
 import de.aetherion.dungeons.bridge.DungeonTpsProbe;
 import de.aetherion.dungeons.bridge.HubPortalBridge;
 import de.aetherion.dungeons.bridge.RemoteServerBridge;
@@ -10,10 +11,10 @@ import de.aetherion.dungeons.instance.DungeonSession;
 import de.aetherion.dungeons.instance.EndlessSchemBuilder;
 import de.aetherion.dungeons.instance.InstanceManager;
 import de.aetherion.dungeons.instance.LerfingTestBuilder;
+import de.aetherion.dungeons.instance.PrototypeDungeonBuilder;
 import de.aetherion.dungeons.listener.DungeonListener;
 import de.aetherion.dungeons.map.DungeonFloorMapRenderer;
 import de.aetherion.dungeons.hub.DungeonHubService;
-import de.aetherion.dungeons.npc.DungeonKeeperFancyListener;
 import de.aetherion.dungeons.npc.DungeonKeeperService;
 import de.aetherion.dungeons.npc.DungeonGuideService;
 import de.aetherion.dungeons.menu.DungeonGuideGUI;
@@ -64,6 +65,8 @@ public final class AetherionDungeons extends JavaPlugin {
         guide = new DungeonGuideService(this);
 
         instances.purgeLeftoverWorlds();
+        // Gate Warden bodies of a run before a reload (their worlds are gone now).
+        FancyBody.removeAll(PrototypeDungeonBuilder.WARDEN_PREFIX);
         LerfingTestBuilder.ensureStructures(this);
         EndlessSchemBuilder.ensureSchematic(this);
         instances.startWarmPool();
@@ -80,7 +83,6 @@ public final class AetherionDungeons extends JavaPlugin {
         }, 5L);
         hubService = new DungeonHubService(this, remote);
         hubService.start();
-        DungeonKeeperFancyListener.register(this);
         new DungeonGuideGUI(this);
         DungeonProgressHud.start(this, instances);
 
@@ -164,6 +166,7 @@ public final class AetherionDungeons extends JavaPlugin {
         if (instances != null) {
             instances.shutdown();
         }
+        FancyBody.removeAll(PrototypeDungeonBuilder.WARDEN_PREFIX);
         if (dungeonAccess != null) {
             de.aetherion.core.api.AetherServices.clearDungeons(dungeonAccess);
             dungeonAccess = null;

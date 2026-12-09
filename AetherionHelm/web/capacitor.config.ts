@@ -8,7 +8,7 @@ const url = process.env.HELM_URL || "https://panel.donnernet.de";
 
 const config: CapacitorConfig = {
   appId: "de.aetherion.helm",
-  appName: "Aetherion Helm",
+  appName: "Lullvane Bridge",
   webDir: "dist",
   backgroundColor: "#04050a",
   server: {

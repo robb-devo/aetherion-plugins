@@ -1,5 +1,9 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
@@ -63,6 +67,8 @@ public final class LakeLesson {
 
     private final FishIsle isle;
     private final Map<UUID, BossBar> bars = new HashMap<>();
+    /** Finished lessons already reported this server session (veterans and earlier finishers too). */
+    private final Set<UUID> reported = new HashSet<>();
     private final Map<UUID, Integer> streak = new HashMap<>();
     private final Map<UUID, Long> brokeUntil = new HashMap<>();
     /** The rare each lesson angler is hunting (forced again after every loss). */
@@ -87,6 +93,20 @@ public final class LakeLesson {
         }
     }
 
+    /**
+     * The strand's crossing step waits for this note. Veterans skip the lesson and players who finished it before
+     * the strands never sent it, so a finished profile on the isle reports once per server session.
+     */
+    private void reportDone(Player player) {
+        if (!reported.add(player.getUniqueId())) {
+            return;
+        }
+        QuestProgressAccess quests = AetherServices.quests();
+        if (quests != null) {
+            quests.noteUsed(player, DONE_NOTE);
+        }
+    }
+
     // ------------------------------------------------------------------ heartbeat (every 10 ticks)
 
     private void tick() {
@@ -99,6 +119,9 @@ public final class LakeLesson {
             AnglerProfiles.Profile profile = isle.profiles().of(player);
             if (profile.lesson == NEW) {
                 begin(player, profile);
+            }
+            if (profile.lesson >= DONE) {
+                reportDone(player);
             }
             if (profile.lesson == FIND && !isle.line().forced(player.getUniqueId())) {
                 // After a relog / restart: the hunted rare is on the next bite again.
@@ -130,7 +153,7 @@ public final class LakeLesson {
             if (!player.isOnline()) {
                 return;
             }
-            player.showTitle(Title.title(LakeText.legacy("§b§lFISHING ISLE"),
+            HudStage.title(player, Title.title(LakeText.legacy("§b§lFISHING ISLE"),
                     LakeText.legacy(t(player, "§7Every water keeps its own fish.",
                             "§7Jedes Gewässer hat eigene Fische.")),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
@@ -275,7 +298,7 @@ public final class LakeLesson {
         forget(player.getUniqueId());
         FishingSkills.coins(player, REWARD_COINS);
         FishingSkills.bonus(player, REWARD_XP);
-        player.showTitle(Title.title(LakeText.legacy("§b§l" + t(player, "LESSON DONE", "LEKTION GESCHAFFT")),
+        HudStage.title(player, Title.title(LakeText.legacy("§b§l" + t(player, "LESSON DONE", "LEKTION GESCHAFFT")),
                 LakeText.legacy(t(player, "§7Fishing §8· §6+" + LakeText.coins(REWARD_COINS) + " coins §8· §a+" + REWARD_XP + " XP",
                         "§7Angeln §8· §6+" + LakeText.coins(REWARD_COINS) + " Münzen §8· §a+" + REWARD_XP + " XP")),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
@@ -284,11 +307,17 @@ public final class LakeLesson {
         if (quests != null) {
             quests.noteUsed(player, DONE_NOTE);
         }
+        reported.add(player.getUniqueId());
+        // the two closing lines, then the keep line (signature find) and the way back (strand design 4.6, E5)
         List<String> lines = List.of(
                 t(player, "That's fishing here, {player}: patience, then one honest pull. Keep it clean and the water warms.",
                         "So geht Angeln hier, {player}: Geduld, dann ein ehrlicher Zug. Bleib sauber, und das Wasser wird warm."),
                 t(player, "Odile keeps the Angler's Log — every species, every weight. Tilly's bait changes what bites. The pad home's where you landed.",
-                        "Odile führt das Anglerbuch — jede Art, jedes Gewicht. Tillys Köder ändern, was beißt. Das Pad nach Hause ist, wo du gelandet bist."));
+                        "Odile führt das Anglerbuch — jede Art, jedes Gewicht. Tillys Köder ändern, was beißt. Das Pad nach Hause ist, wo du gelandet bist."),
+                t(player, "Keep that Trophy Fish, whatever Odile offers: at Fishing 20 the Dock Scaler at Anker Harbour asks for one.",
+                        "Den Trophy Fish behältst du, egal was Odile bietet: Bei Fishing 20 will der Dock Scaler am Anker Harbour einen."),
+                t(player, "Salmon and cod from these waters make the Ripple Rod, and Odile keeps the Angler's Log. Back on the mainland, the Dock Scaler at Anker Harbour takes Compressed Cod from Fishing 10.",
+                        "Lachs und Kabeljau aus diesen Gewässern ergeben die Ripple Rod, und Odile führt das Anglerbuch. Zurück auf dem Festland nimmt der Dock Scaler am Anker Harbour ab Fishing 10 Komprimierten Kabeljau."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
         chips.add(new TalkAccess.Reply(t(player, "Odile's Log", "Odiles Buch"), NamedTextColor.LIGHT_PURPLE,
                 () -> pointRole(player, LakeRole.TAXIDERMIST), t(player, "Where's Odile?", "Wo ist Odile?")));
@@ -345,7 +374,7 @@ public final class LakeLesson {
                 if (!player.isOnline()) {
                     return;
                 }
-                player.showTitle(Title.title(LakeText.legacy("§e§l" + t(player, "WARM WATER", "WARMES WASSER")),
+                HudStage.title(player, Title.title(LakeText.legacy("§e§l" + t(player, "WARM WATER", "WARMES WASSER")),
                         LakeText.legacy(t(player, "§7Three clean §8· §fsomething big noticed",
                                 "§7Drei saubere §8· §fetwas Großes merkt es")),
                         Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2400), Duration.ofMillis(600))));
@@ -358,7 +387,7 @@ public final class LakeLesson {
             quarry.remove(id);
             profile.lesson = RETURN;
             isle.profiles().markDirty();
-            player.showTitle(Title.title(LakeText.legacy("§9§l" + t(player, "LANDED IT", "GELANDET")),
+            HudStage.title(player, Title.title(LakeText.legacy("§9§l" + t(player, "LANDED IT", "GELANDET")),
                     LakeText.legacy(species.colored() + t(player, " §8· §7in your Angler's Log §8· §fback to Maren",
                             " §8· §7im Anglerbuch §8· §fzurück zu Maren")),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2600), Duration.ofMillis(600))));
@@ -421,7 +450,7 @@ public final class LakeLesson {
         String head = t(player, "§bIsle lesson §8· ", "§bInsel-Lektion §8· ");
         String text;
         float progress;
-        BossBar.Color color = BossBar.Color.BLUE;
+        BossBar.Color color = BossBar.Color.GREEN;
         switch (profile.lesson) {
             case MEET, RETURN -> {
                 Location at = teacher();
@@ -519,7 +548,7 @@ public final class LakeLesson {
     }
 
     private static void chat(Player player, String line) {
-        player.sendMessage(LakeRole.HARBOURMASTER.color() + LakeRole.HARBOURMASTER.shortName() + " §8» §f"
+        Spoken.line(player, LakeRole.HARBOURMASTER.color() + LakeRole.HARBOURMASTER.shortName() + " §8» §f"
                 + line.replace("{player}", player.getName()));
     }
 

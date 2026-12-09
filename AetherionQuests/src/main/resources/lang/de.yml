@@ -27,6 +27,10 @@ ui:
   act2_subtitle: "dein erstes Talent · dein Codex · Booster"
   act2_title: "AKT II · DIE CAPITAL"
   hint: "Hinweis"
+  # a menu is one chip under the NPC's line, never opened with it (NpcListener#thenOpen, 2026-12-04)
+  chip:
+    surveyor_desk: "Stempeltisch"
+    forge_desk: "Schmiedetisch"
   via_lift: "über den Königslift"
   quest_offer: "§8Quest-Angebot"
   quest_accepted: "Quest angenommen: {0}"
@@ -38,6 +42,7 @@ ui:
   quest_complete_title: "QUEST ERLEDIGT"
   objectives_complete: "§a§lZIELE ERFÜLLT"
   quest_ready: "Quest bereit! Zurück zu {0}"
+  gift_landed: "✔ Erhalten · schau ins Inventar"
   quest_offer_hint: "Quest-Angebot — Annehmen oder Ablehnen"
   tutorial_name: "Tutorial"
   accept: "§a§lAnnehmen"
@@ -135,21 +140,21 @@ ui:
     tutorial_forager: "Akt I · der Forager · Eiche fällen, wohin du schaust"
     tutorial_egon_pier: "Akt I · Egon · am Pier"
     story_next:
-      deed: "Weiter · Deed, der Isle Clerk · ab Aetherion Level 20"
-      nell: "Weiter · Nell · Hafengassen · Aetherion Level 50"
-      ysolde_road: "Erzähl's Ysolde · Archiv · Aetherion Level 60"
-      veil: "Der Schleierkai · die Fähre nimmt dich ab Aetherion Level 75 mit"
+      deed: "Weiter · Deed, der Isle Clerk · ab Level 20"
+      nell: "Weiter · Nell · Hafengassen · Level 50"
+      ysolde_road: "Erzähl's Ysolde · Archiv · Level 60"
+      veil: "Der Schleierkai · die Fähre nimmt dich ab Level 75 mit"
       orrin: "Weiter · Orrin · das Observatorium, weit im Westen der Hofstadt"
       gardener: "Weiter · der Gärtnerjunge · am Tor zum Wurzelgrund"
       doors: "Die Großen Tore des Schlosses · vielleicht hören sie jetzt zu"
     ferry:
       harbour: "Keine Fahrgäste, die mit dem Hafen noch nicht fertig sind. Erst das, dann der Nebel."
-      both: "Erst zwei Dinge: Aetherion Level §e75§7, und den §cPathwarden§7 einmal besiegt."
+      both: "Erst zwei Dinge: Level §e75§7, und den §cPathwarden§7 einmal besiegt."
       warden: "Besieg erst einmal den §cPathwarden§7. Eine Crypt-Phiole, dann der Proctor im Kolosseum."
       # unused since A-52; kept, the overlay is additive
       road: "Die Straße des Rats ist für dich noch versiegelt. Ysolde im Archiv weiß davon."
-      warden_down: "§8Fähre §8» §7Der §cPathwarden§7 liegt. Der Fährmann am Schleierkai bringt dich ab Aetherion Level §e75§7 rüber."
-      level: "Der Nebel ist nicht bereit für dich. Komm mit Aetherion Level §e75§7 wieder."
+      warden_down: "§8Fähre §8» §7Der §cPathwarden§7 liegt. Der Fährmann am Schleierkai bringt dich ab Level §e75§7 rüber."
+      level: "Der Nebel ist nicht bereit für dich. Komm mit Level §e75§7 wieder."
     exile:
       ferryman: "Runter von der Fähre · sprich mit dem Fährmann"
     egon_wood_first: "Hinweis · Egon · erst Holz"
@@ -164,6 +169,7 @@ ui:
     first_steps_horse: "§7Als Nächstes: §fein Pferd §7· Temper, Schmiede im Süden"
     first_steps_hook: "§7Als Nächstes: §fder Enterhaken §7· Cinder, Borderlands"
     first_steps_ledger: "§7Als Nächstes: §fMiss Ledger §7· die Hauptstadt"
+    first_steps_meet: "§7Als Nächstes: §fMiss Ledger §7· in der Hauptstadt, sie begrüßt dich"
     first_steps_open: "§7Die Insel gehört dir. §fMiss Ledger §7schickt dich überall hin."
     mines_tp: "→ Minen-Teleport · Journal › Atlas › Teleports oder /mines"
     fields: "Hinweis · Felder · Farmer + Lark → dann Ledger"
@@ -203,43 +209,48 @@ ui:
   # Soft-hint bossbar labels (QuestHint)
   hint_label:
     harlow: "Harlow · Farming-Insel"
-    farm_pad: "Pad zur Farming-Insel"
-    forage_pad: "Pad zur Foraging-Insel"
-    fish_pad: "Pad zur Fishing-Insel"
-    mine_pad: "Pad zur Mining-Insel"
+    farm_pad: "Nimm das Sprungpad zur Farming-Insel"
+    forage_pad: "Nimm das Sprungpad zur Foraging-Insel"
+    fish_pad: "Nimm das Sprungpad zur Fishing-Insel"
+    mine_pad: "Nimm das Sprungpad zur Mining-Insel"
     temper: "Temper"
     foreman: "Shaft Foreman"
     farmer: "Farmer"
     surveyor: "Surveyor · Blaupausen"
     stable: "Stall · Clucksworth"
-    cinder: "Cinder · Borderlands"
+    cinder: "Sprich mit Cinder · Borderlands"
     temper_shoes: "Temper · Hufeisen"
     temper_horse: "Temper · ein Pferd"
     vex: "Sergeant Vex · Borderlands"
     # the first horse's steps (listener/MountChain#horseHint, 2026-11-30)
-    foreman_shift: "Shaft Foreman · erste Schicht"
+    foreman_shift: "Sprich mit dem Shaft Foreman · erste Schicht"
     craft_pick2: "Herstellen: Mining Pickaxe 2 · Rezeptbuch"
     iron_ore: "Eisenerz {n} · Shabby Mine"
     temper_iron: "Temper · sechs Eisen"
+    temper_loan: "Temper · seine Spitzhacke"
     ledger_horse: "Miss Ledger · die Hauptstadt"
+    ledger_meet: "Sprich mit Miss Ledger · direkt voraus"
   hint_note:
     temper: "Booster Tutor"
   # the first horse as a line in the Journal (listener/MountChain#journalLine, 2026-11-30)
   thread:
     horse_shod: "Die Hufeisen sind geschmiedet: Temper hat dein Pferd"
     horse_temper: "Sprich mit Temper an der Schmiede im Süden"
+    horse_ledger: "Sprich mit Miss Ledger in der Hauptstadt"
     horse_foreman: "Der Shaft Foreman zahlt deine erste Schicht in Eisenbarren"
     horse_pick: "Stell die Mining Pickaxe 2 im Rezeptbuch her (Journal)"
     horse_iron: "Bau Eisenerz in der Shabby Mine ab: {n}"
     horse_bring: "Bring Temper die sechs Eisen"
+    horse_loan: "Temper leiht dir seine Spitzhacke für das Eisenerz"
     place_temper: "Temper · die Schmiede"
+    place_ledger: "Miss Ledger · die Hauptstadt"
     place_foreman: "Shaft Foreman · die Mine"
     place_mine: "Shabby Mine"
     tip_gear: "Temper: Bergbau-Rüstung aus Kupfer und ein Booster in der Spitzhacke machen den Schacht schneller."
     tip_pick: "Temper: Die Mining Pickaxe 2 ist deine Mining Pickaxe mit Eisen und Kohle. Sie bricht Eisenerz."
   # /guide + Discord tips (QuestStoryGate#guideTips) — one "next" at a time
   guide:
-    autopickup: "Auto-Pickup schaltet sich bei Aetherion-Level §f5§7 ein — du bist Level §f{0}§7."
+    autopickup: "Auto-Pickup schaltet sich bei Level §f5§7 ein — du bist Level §f{0}§7."
     vex_gate: "Als Nächstes: §cSergeant Vex §7am Tor zu den Borderlands — ein kurzer Kampf-Drill an seinem Golem."
     temper_south: "Als Nächstes: §eTemper §7an der Südstraße Richtung Minen — verschmilz einen Booster."
     ledger_capital: "Als Nächstes: §dMiss Ledger §7in der Capital — Journal › Atlas › Teleports › Hauptstadt, oder §f/capital§7."
@@ -261,6 +272,7 @@ ui:
     farmer: "Als Nächstes: §eFarmer §7auf den Feldern — 48 Weizen, Vögel verscheuchen."
     lark: "Als Nächstes: §dLark §7am Feldzaun — ein Pet fangen."
     stamp: "Zurück zu §dMiss Ledger §7— sie stempelt die Orientierung zu und zeigt dir die Inseln."
+    strand_switch: "Weg wechseln: §fMiss Ledger§7, das Journal oder §f/aquest strand§7."
   fields_to_ledger_title: "ORIENTIERUNG"
   fields_to_ledger_sub: "Miss Ledger · Capital · Stempel & Wege"
   roads:
@@ -279,6 +291,135 @@ ui:
     ledger_wilds: "Dafür gibt's keinen Pfeil. Halt Ausschau nach einem Glitzern abseits vom Weg."
     tip_next: "Nächster Weg:"
     wilds_action: "Die Karte gehört dir · halt Ausschau nach einem Glitzern abseits vom Weg"
+  # Skill strands: the arrow after Ledger's stamp (listener/Strands.java, 2026-12-03)
+  strand:
+    name_mine: "★ Mining"
+    name_farm: "Farming"
+    name_forage: "Foraging"
+    name_fish: "Fishing"
+    name_none: "Kein Pfeil"
+    title_roads: "Die Wege"
+    chooser: "Wege:"
+    not_yet: "§7Erst öffnet Miss Ledger die Wege."
+    altar_warn_held: "Hinterm Altar kommen Sturdy- und Brute-Mobs, und die schlagen viel härter zu."
+    altar_warn: "Erst der Rite Warden: Der Ritus zählt nur mit seiner Quest. Hinterm Altar schlagen Sturdy- und Brute-Mobs viel härter zu."
+    bones_ground: "Knochen bleiben bis Level 5 am Boden liegen."
+    label:
+      ledger: "Sprich mit Miss Ledger · die Wege"
+      surveyor: "Bring deine Seite zum Surveyor · er stempelt sie"
+      trolls: "Bau hier Erz ab, bis ein Erz-Troll herauskriecht"
+      troll: "Schlag den Erz-Troll mit der Spitzhacke"
+      m1b_craft: "Herstellen: Bergbau-Rüstung und Token · Rezeptbuch"
+      m1b: "Bau Kupfer ab, dann herstellen: Bergbau-Rüstung {a}/4 · Survey Token {t}/1"
+      m1c_pick: "Bau Eisen {i}/32 und Kohle {c}/32 ab · Erzhalle"
+      m1a_talent: "Mining-Talent setzen · Journal › Charakter › Skills"
+      m1l: "Öffne deine Loadouts · Journal › Charakter › Loadouts"
+      m1c_socket: "Setz den Booster in deine Spitzhacke · Amboss"
+      m1c_booster_craft: "Herstellen: Coal Booster · Rezeptbuch"
+      m1c_coal: "Bau Kohle {c}/81 für deinen Booster ab · Erzhalle"
+      m1c_blocks: "Press Kohle zu Blöcken {n}/9 · Crafting"
+      b3_bones: "Jage Knochen {o} · bei Vex' Tor"
+      iron: "Bau Eisen ab {n} · Erzhalle"
+      sword: "Herstellen: Combat Sword · Rezeptbuch"
+      vex: "Sprich mit Sergeant Vex · Tor der Borderlands"
+      m3_craft: "Herstellen: Diamond Mining Pickaxe · Rezeptbuch"
+      m3: "Comp. Copper {c}/2 · Comp. Iron {i}/2"
+      m3_otto: "Sprich mit Otto Brassbuckle · Auftragsbüro"
+      m3_ready_one: "Otto · ein Auftrag bereit zur Abgabe"
+      m3_ready: "Otto · {n} Aufträge bereit zur Abgabe"
+      m3b: "Für Spitzhacke 3 abbauen und pressen: Comp. Copper {c}/2 · Comp. Iron {i}/2"
+      m3_pad: "Spring zur Mining-Insel · bau dort Kupfer und Eisen für Spitzhacke 3 ab"
+      iron_any: "Bau Eisen ab {n} · überall"
+      m8: "Fahr mit dem Lift zur Last Lamp · dann Kalles Kettenschacht hinab"
+      m7_press: "Bau dir eine Pocket Press · sie presst Erz beim Graben"
+      mining: "Weiter abbauen: Mining {n}/{goal}"
+      assayer: "Sprich mit dem Assayer · Ore Ridge"
+      m4: "Press Compressed Coal {n}/3 · Pocket Press"
+      crystal: "Finde einen Kristall: bau die Geoden der Mining-Insel ab"
+      cinder_tie: "Sprich mit Cinder · sie knüpft deinen Haken"
+      b2_field: "Jage bei Vex' Tor: Seide {s} · Widerhaken {b} · Knochen {o}"
+      sword2: "Herstellen: Iron Combat Sword · Rezeptbuch"
+      altar: "Ruf deinen Boss am Pulver-Altar"
+      warden: "Sprich mit dem Rite Warden · erster Boss"
+      spirit: "Besiege einen Borderlands Spirit · bei Vex' Tor"
+      altar_go: "Ruf deinen Spirit am Pulver-Altar"
+      hoe_craft: "Herstellen: Furrow Ledger · Rezeptbuch"
+      farmer: "Sprich mit dem Farmer · Felder von Clucksworth"
+      axe_craft: "Herstellen: Kindling Hatchet · Rezeptbuch"
+      forager: "Sprich mit dem Forager · Lumber Camp"
+      fishmonger: "Sprich mit dem Fishmonger · Fischmarkt"
+      tackle: "Tackle · Anker Harbour"
+    place:
+      capital: "die Hauptstadt"
+      mine: "Shabby Mine"
+      borderlands: "Borderlands"
+      mine_isle: "Mining-Insel"
+      ore_ridge: "Ore Ridge"
+      steel_field: "Borderlands · bei Vex' Tor"
+      clucksworth: "Clucksworth"
+      lumber_camp: "Lumber Camp"
+      harbour: "Anker Harbour"
+    status:
+      ledger: "Als Nächstes: Miss Ledger in der Hauptstadt. Deine Akte wartet auf ihren Stempel."
+      m1a_foreman: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt Eisen, danach tragen Erz-Trolle Blaupausen-Seiten."
+      m1a_page: "Als Nächstes: der Surveyor, tiefer in der Shabby Mine. Sein Stempel öffnet die Mining-Insel, und das Eisen hier unten wird dein Enterhaken."
+      m1a_trolls: "Als Nächstes: Erz-Trolle in der Shabby Mine. Ihre Seiten gehen an den Surveyor, und sein Stempel öffnet die Mining-Insel."
+      m1b: "Als Nächstes: Bergbau-Rüstung aus Kupfer und ein Survey Token, beides im Rezeptbuch. Das Kupfer liegt in der Erzhalle."
+      m1c_pick: "Als Nächstes: die Mining Pickaxe 2, deine Spitzhacke mit 32 Eisen und 32 Kohle, im Rezeptbuch. Danach kommt dein eigener Booster hinein."
+      m1c_booster: "Als Nächstes: dein eigener Booster. Neun Kohleblöcke ergeben einen Coal Booster; setz ihn am Amboss in deine Mining Pickaxe 2. Jedes Teil fasst vierzehn."
+      m1d_hall: "Eisen für Haken und Klinge: {n}, hier in der Erzhalle."
+      m1c_blocks: "Als Nächstes: press deine Kohle zu Kohleblöcken. Neun Kohle ergeben im Crafting einen Block; neun Blöcke ergeben im Rezeptbuch den Coal Booster."
+      b3_sword2: "Als Nächstes: das Iron Combat Sword vor deinem ersten Boss: dein Combat Sword, 32 Eisen und 16 Knochen, im Rezeptbuch."
+      m1d: "Als Nächstes: 38 Eisen in der Erzhalle, für Cinders Haken und deine Eisenklinge. Dann Sergeant Vex, und nach deinem ersten Boss die Mining-Insel."
+      m1a_shift: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt 32 Eisen, das Eisen für deine Mining Pickaxe 2."
+      m1a_talent: "Als Nächstes: Setz ein Mining-Talent in einen Talent-Platz (Journal › Charakter › Skills). Dann schickt dich der Shaft Foreman runter."
+      m1l: "Als Nächstes: Dein Mining-Set hat ein Zuhause in den Loadouts (Journal › Charakter › Loadouts). Ein Klick dort wechselt das ganze Set, dein Kampf-Set wartet so lange in der Garderobe."
+      m1t_trolls: "Als Nächstes: weiter abbauen in der Shabby Mine. Jetzt kriechen Erz-Trolle aus den Adern, und der erste trägt eine Blaupausen-Seite für den Surveyor."
+      m1t_troll: "Ein Erz-Troll ist draußen. Schlag ihn mit der Spitzhacke: Er trägt eine Blaupausen-Seite."
+      m1t_page: "Als Nächstes: der Surveyor, tiefer in der Shabby Mine. Er stempelt deine Seite zu einem eigenen Werkzeug, und das öffnet die Mining-Insel."
+      m1d_steel: "Als Nächstes, das zweite Kapitel: Stahl. 38 Eisen für Cinders Haken und deine Eisenklinge, dann Sergeant Vex am Tor zu den Borderlands."
+      b1_sword: "Als Nächstes: dein Combat Sword, 2 Bruchstein und ein Stock im Rezeptbuch."
+      b1: "Als Nächstes: Sergeant Vex am Tor zu den Borderlands, östlich von Tempers Schmiede."
+      b1_recipe: "Combat Sword: 2 Bruchstein, 1 Stock."
+      b1_armour: "Combat-Rüstung: 24 Bruchstein."
+      m2: "Als Nächstes: das Mining-Pad, dann Old Wick auf der Mining-Insel, mit Gold und Lapis, die es in der Shabby Mine nicht gibt."
+      m3: "Als Nächstes: die Diamond Mining Pickaxe: deine Mining Pickaxe 2 mit 2 Compressed Copper und 2 Compressed Iron. 128 Barren pressen sich im Rezeptbuch zu einem; Otto Brassbuckles Aufträge zahlen unterwegs."
+      m4_level: "Als Nächstes: Mining 8. Dann nimmt der Assayer auf Ore Ridge Compressed Coal."
+      m4: "Als Nächstes: drei Compressed Coal für den Assayer auf Ore Ridge. 128 Kohle pressen sich im Rezeptbuch zu einer."
+      m5_level: "Als Nächstes: Mining 20. Dann will der Assayer auf Ore Ridge einen Crystal Find, von Hand geknackt; behalt den aus Old Wicks Lektion."
+      m5_find: "Als Nächstes: ein Crystal Find für den Assayer. Geoden wachsen aus dem Fels der Mining-Insel; knack eine mit deiner Spitzhacke."
+      m5: "Als Nächstes: der Assayer auf Ore Ridge. Ein Crystal Find, und er zahlt mehr als jeder Händler."
+      m7: "Als Nächstes: Mining 30, egal wo du gräbst. Das bringt dein erstes Seltenheits-Siegel."
+      m7_press: "Als Nächstes: eine Pocket Press für die Nebenhand (Rezeptbuch, Charms): zwei Compressed Cobblestone, ein Compressed Coal, ein Compressed Copper. Sie presst volle Stacks beim Graben, damit dein Inventar in den Lullveins durchhält. Mining {n}/30 läuft nebenher weiter."
+      m3_otto: "Als Nächstes: Otto Brassbuckle im Auftragsbüro. Sprich mit ihm: Seine Aufträge bezahlen deinen Weg zur Diamond Mining Pickaxe."
+      m3_ready: "Als Nächstes: Gib Otto im Auftragsbüro, was seine Aufträge verlangen; die Münzen helfen dir zur Diamond Mining Pickaxe."
+      m3b: "Als Nächstes: die Diamond Mining Pickaxe im Rezeptbuch: deine Mining Pickaxe 2, 2 Compressed Copper und 2 Compressed Iron. Ottos Aufträge sind eigene Jobs; sie zahlen unterwegs Münzen."
+      m1d_any: "Eisen für Haken und Klinge: {n}. Jedes Eisen zählt, auch das der Insel."
+      m8: "Mining 30: Die Lullveins gehören dir. Kalles Kettenschacht am Grund der Mine, bei der Last Lamp, bringt dich hinunter; nur dort wachsen Diamanten."
+      quick_mining: "Schneller Weg hin: /mining."
+      b2_cinder: "Als Nächstes: Cinder, die Späherin in ihrem Lager in den Borderlands. Sie knüpft Enterhaken."
+      b2_tie: "Als Nächstes: Cinder. Seide, Widerhaken und Eisen sind in deiner Tasche; sie knüpft den Haken, während du zusiehst."
+      b2_counts: "Borderland Silk {silk} · Raider's Barb {barb} · Knochen {bones}"
+      b2_sword2: "Als Nächstes: das Iron Combat Sword im Rezeptbuch: dein Combat Sword, 32 Eisen und 16 Knochen. Behalt sechs Eisen für Cinder."
+      b3_alive: "Dein Boss steht noch am Altar. Er heilt sich, während du weg bist."
+      b3_leather: "Leder hält hier draußen nicht. Erst Combat-Rüstung: 24 Bruchstein, Rezeptbuch."
+      b3_warden: "Als Nächstes: der Rite Warden. Dein Haken greift jeden Block bis 42 Blöcke weit."
+      b3_story: "Du hältst einen Story-Schritt; der Ritus-Auftrag würde ihn ersetzen."
+      b3_no_spirit: "Noch kein Borderlands Spirit: Etwa jeder zwanzigste Kill bei Vex' Tor lässt einen fallen."
+      b3_altar: "Als Nächstes: der Pulver-Altar. Rechtsklick mit deinem Borderlands Spirit auf das graue Pulver."
+      armour_swap: "Zieh erst deine Combat-Rüstung wieder an."
+      fa1: "Als Nächstes: ein Furrow Ledger auf den Feldern von Clucksworth. Weizen ernten, dann drei Weizen und zwei Stöcke im Rezeptbuch; kommen die Vögel, verscheuch sie für eine Golden Hour."
+      fa2: "Als Nächstes: die Farming-Insel; Harlow am hinteren Ende der Scheune kennt das Pad. Ab Farming 5 gibt Soil Sense dort +18 Fortune und +12 Harvest, nur auf dieser Insel."
+      fo1: "Als Nächstes: eine Kindling Hatchet im Lumber Camp. Fäll hier Eiche, dann drei Eiche und zwei Stöcke im Rezeptbuch; die Axt wächst mit jedem Baum."
+      fo2: "Als Nächstes: die Foraging-Insel; Twig beim Camp zeigt dir das Pad. Birke und Fichte für die nächste Axt wachsen nur dort."
+      fi1_rod: "Als Nächstes: deine erste Rute. Der Fishmonger am Fischmarkt verkauft die Nibble Rod; dann will Tackle fünf Fische."
+      fi1: "Als Nächstes: fünf Fische für Tackle, aus jedem Gewässer. Halt eine Klinge bereit: Ab und zu beißt etwas Größeres zurück."
+      fi2: "Als Nächstes: die Fishing-Insel, weit draußen im Westen hinter dem Old Shrine. Ab Fishing 5 gibt Lake Sense dort +20 Fish Catch, nur auf dieser Insel."
+      mine_done: "Mining gehört dir. Ottos Aufträge und der tiefere Fels zahlen weiter."
+      farm_done: "Hatties Harvest Orders auf der Insel zahlen für Ernte; Larder in der Hauptstadt nimmt jederzeit Compressed Wheat."
+      forage_done: "Der Canopy Clerk an der Landing nimmt ab Foraging 5 Compressed Oak, Birch und Spruce."
+      fish_done: "Odile führt das Angler's Log auf der Insel; der Dock Scaler in Anker Harbour nimmt ab Fishing 10 Compressed Cod."
+      none: "Kein Pfeil. Such dir einen Weg bei Miss Ledger oder im Journal aus, wann immer du willst."
 
 progress:
   catch_pet: "Fang ein Pet"
@@ -306,6 +447,7 @@ msg:
   quest_switch:
     warn: "§e⚠ §7Mit §f{0}§7 fällt §f{1}§7 weg, samt Fortschritt."
     confirm: "§7Nimm sie innerhalb einer Minute noch einmal an, dann wechselst du. Fertige Quests bleiben immer."
+    warn_story: "§e⚠ §7Mit §f{0}§7 fällt dein Story-Schritt §f{1}§7 weg."
 
 quests:
   lesson_combat:
@@ -458,7 +600,7 @@ quests:
     description: "Pet Scout will Beweise, dass du fangen kannst. Fang ein wildes Schwein mit einer Fangkugel."
   coal_audit:
     title: "Kohleprüfung"
-    description: "Der Assayer will fünf Gepresste Kohle. Bring Belege, keine Ausreden."
+    description: "Der Assayer will drei Gepresste Kohle. Bring Belege, keine Ausreden."
   stump_census:
     title: "Stumpfzählung"
     description: "Timber Clerk braucht fünf Compressed Oak Logs. Bäume, die Steuern gezahlt haben."
@@ -496,8 +638,8 @@ dialogs:
     - "Rüstung an — Egons ganzes Kit — und eine Klinge in die Hand. Dann sieh mich an."
   vex_combat_drill:
     - "Sergeant Vex. Dauerklicken bringt dich da draußen um. Also drillen wir an meinem Golem."
-    - "Gelbes §e!§f: parieren, wenn es weiß blitzt. Rotes §c!!§f: rausrollen, wenn es weiß wird."
-    - "Dann drei volle Schläge am Stück: ein §6Finisher§f. Deine Tasten stehen im Chat. Bereit?"
+    - "Gelbes §e!§f heißt parieren, rotes §c!!§f heißt rollen. Beide erst, wenn das Zeichen §agrün§f wird."
+    - "Dann drei volle Schläge am Stück: ein §6Finisher§f. Deine Tasten stehen über deiner Hotbar. Bereit?"
   # ---------------------------------------------------------------- gates
   fishing_before_egon:
     - "Moment. Erst Egon fertig machen — dann reden wir übers Angeln."
@@ -556,9 +698,9 @@ dialogs:
   ledger_intro:
     - "Miss Ledger, Archiv der Capital. Ich zeig dir, wie du hier stärker wirst."
     - "Alles, was du tust, trainiert einen Skill: Hacken Foraging, Graben Mining, Kämpfen Combat."
-    - "Alle Skills zusammen heben dein §eAetherion-Level§f. Und Skills schalten §dTalente§f frei."
+    - "Alle Skills zusammen heben dein §eLevel§f. Und Skills schalten §dTalente§f frei."
     - "Öffne Journal › Charakter › §dSkills§f und setz ein Talent in einen freien Platz."
-    - "Talente wachsen mit ihrem Skill. Mehr Plätze gibt es ab Aetherion-Level 5, 10, 20 und später."
+    - "Talente wachsen mit ihrem Skill. Mehr Plätze gibt es ab Level 5, 10, 20 und später."
     - "Dann schau in deinen §eCodex§f, oben links. Er zählt Bäume, Erze und Kills und zahlt Coins."
     - "Mach beides, {player}, dann kriegst du meinen Stempel."
   farmer_intro:
@@ -567,6 +709,9 @@ dialogs:
       - "§eLark§f macht Pets auf denselben Feldern, der Pfeil sagt dir wann."
     lark_done:
       - "Farmer. Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
+  # farmer_flavor speaks completed.farmer (DialogManager#farmerCompletedLines); this entry only keeps the validator whole
+  farmer_flavor:
+    - "Die Vögel sind zurück. Du auch. Gut, {player}."
   lark_intro:
     - "Lark. Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
     - "Wilde Pets leben in ihren Lebensräumen auf der Insel. Ein paar laufen direkt hier über die Felder."
@@ -627,7 +772,7 @@ dialogs:
     - "Tier II, III, IV — die Steine werden fies teuer. Schnell."
   isle_clerk_intro:
     default:
-      - "Die eigene Insel gibt's ab Aetherion Level §e20§f."
+      - "Die eigene Insel gibt's ab Level §e20§f."
       - "Journal › Gemeinschaft › Insel. Dort beanspruchen. Ich mach keinen Papierkram."
       - "Ein Beamter ohne Papierkram. Ja. Ich weiß."
     after_seal:
@@ -644,12 +789,22 @@ dialogs:
   liquidator_intro:
     - "Kristall-Schalter. Kaufen, verkaufen oder Mats zu Aether Crystals schmelzen."
     - "Crystals gibt's im offiziellen Shop — oder als Level-Belohnung."
+  trader_intro:
+    - "Ressourcen rein, Münzen raus. Gear geht nebenan."
+  gear_trader_intro:
+    - "Starter-Gear zum ehrlichen Preis. Altes Gear kauf ich zurück."
+  fence_intro:
+    - "Boss-Uniques. Quittung zuerst. Dann reden wir über den Aufschlag."
+  bazaar_intro:
+    - "Bazaar. Stell deine Ressourcen ein, kauf die von anderen."
+  auction_house_intro:
+    - "Auktionshaus. Gear und Werkzeug, nur Sofortkauf."
   canopy_clerk_intro:
     - "Ich will Inselholz — komprimiert. Keine Hafenreste."
     - "Foraging §e5§f. Dann je ein Compressed Oak, Birch, Spruce."
     - "Drei Proben. Fette Auszahlung. Dann ab zum Hacken, {player}."
   bar_whisper_intro:
-    - "Psst. {player}. Unten am Bildschirm — die Leiste. Dein §bAetherion Level§f."
+    - "Psst. {player}. Unten am Bildschirm — die Leiste. Dein §bLevel§f."
     - "Stats, Unlocks, neue Orte… das meiste hier öffnet sich darüber."
     - "Spiel weiter. Die Leiste merkt sich das."
   vince_intro:
@@ -795,7 +950,7 @@ dialogs:
   ore_ledger_intro:
     - "Hallo. Ich grab nicht selbst. Ich führ Buch über alles, was aus diesem Kamm kommt."
     - "Wenn dein Bergbau-Skill Level acht oder höher ist, hab ich Arbeit für dich."
-    - "Bring mir fünf Verdichtete Kohle, die echte, dann zahl ich gut und schließe die Bücher für diesen Monat."
+    - "Bring mir drei Verdichtete Kohle, die echte, dann zahl ich gut und schließe die Bücher für diesen Monat."
   timber_clerk_intro:
     - "Hallo! Ich führ Buch über jeden Baum, der im Ostwald gefällt wird."
     - "Wenn dein Sammeln-Skill Level acht oder höher ist, könnte ich deine Hilfe brauchen."
@@ -806,11 +961,11 @@ dialogs:
     - "Bring mir drei Verdichtete Kabeljaue für meine Proben. Ich zahl anständig, und mein Klemmbrett ist endlich glücklich."
   sphere_proctor_intro:
     - "Hallo! Schweine sind was für Anfänger. Ich prüfe den nächsten Schritt: Kühe."
-    - "Du brauchst Aetherion-Level fünf, und dann fängst du mir eine Kuh in einer Sphäre. Bitte lebendig."
+    - "Du brauchst Level fünf, und dann fängst du mir eine Kuh in einer Sphäre. Bitte lebendig."
     - "Schaffst du das, bist du offiziell ein richtiger Fänger. Ich schreib's sogar auf."
   quarry_broker_intro:
     - "Hallo. Ich entscheide, wer in die Baugilde kommt, und ich bin sehr wählerisch."
-    - "Du brauchst Aetherion-Level zwanzig, bevor ich dich überhaupt anschaue."
+    - "Du brauchst Level zwanzig, bevor ich dich überhaupt anschaue."
     - "Dann bring mir einen Verdichteten Bruchstein. Nicht gepresst, verdichtet. Der Ziegel beweist, dass du es mit dem Bauen ernst meinst."
   slag_poet_intro:
     - "Hallo! Ich grab am Ore Ridge, und in meiner Freizeit schreib ich Gedichte darüber."
@@ -906,7 +1061,7 @@ dialogs:
     after_toll:
       - "Vier Schläge zur Dämmerung, sagt sie? Hab's aufgeschrieben. Zweimal."
       - "Bring mir alles, was älter ist als die Registry. Siegel. Briefe. Fetzen."
-      - "Deine Inselurkunde kommt mit Aetherion Level §e20§f. Lies die Ecke."
+      - "Deine Inselurkunde kommt mit Level §e20§f. Lies die Ecke."
     old_seal_done:
       - "Eldervale. So hieß dieses Königreich. Die Registry schwört, das gab's nie."
       - "Eine Seite hat überlebt. Ein König namens §fCorvin§f. Gelehrter, kein Soldat."
@@ -921,7 +1076,7 @@ dialogs:
     musing_seal:
       - "Eldervale. Corvin. Ich sag sie immer wieder. Vielleicht werden sie leichter."
     letters_gate:
-      - "Die nächste Spur braucht jemand Stärkeren. Aetherion Level §e30§f."
+      - "Die nächste Spur braucht jemand Stärkeren. Level §e30§f."
     remind_letters:
       - "Drei Briefe, {player}. Welt-Kisten. Mach alles auf, woran du vorbeikommst."
       - "Versiegelt, gezeichnet 'M'. Lies sie nicht unterwegs. …Du wirst sie lesen."
@@ -938,7 +1093,7 @@ dialogs:
     musing_letters:
       - "Eine Frau. Eine Tochter. Das Märchenbuch hat beide vergessen. Kaum ein Zufall."
     anchor_gate:
-      - "Die nächste Spur führt durch raues Land. Komm mit Aetherion Level §e40§f wieder."
+      - "Die nächste Spur führt durch raues Land. Komm mit Level §e40§f wieder."
     remind_third_anchor:
       - "§eHesper Kael§f. Das Lager unter dem §eFallen Anchor§f, draußen im Westen."
       - "Frag nach dem dritten Anker. Dann lass ihn reden."
@@ -953,7 +1108,7 @@ dialogs:
     musing_fading:
       - "Leute, die ihre eigene Haustür vergessen. Die alten Bücher hatten ein Wort dafür."
     road_gate:
-      - "Werd stärker, {player}. Aetherion Level §e60§f. Dann öffnen wir die Straße."
+      - "Werd stärker, {player}. Level §e60§f. Dann öffnen wir die Straße."
     remind_silent_road:
       - "Der §cPathwarden§f, {player}. Eine Crypt-Phiole, dann der §6Proctor§f im Kolosseum."
       - "Bring das Schreiben. Brich das Wachs nicht. Das will ich selbst."
@@ -1018,11 +1173,11 @@ dialogs:
     default:
       - "Fähre! Fähre zum — hm. Wohin ging die noch gleich?"
       - "Heute keine Fahrgäste. Der Nebel sagt nein. Nicht, solange der §cPathwarden§f für dich noch steht."
-      - "Besieg ihn einmal, komm mit Aetherion Level §e75§f wieder. Der Nebel mag runde Zahlen."
+      - "Besieg ihn einmal, komm mit Level §e75§f wieder. Der Nebel mag runde Zahlen."
     waiting:
       - "Ein Fahrgast? Der erste seit… einer Weile. Einer langen Weile."
       - "Der Nebel ist nicht bereit für dich. Das Boot, ehrlich gesagt, auch nicht."
-      - "Komm mit Aetherion Level §e75§f wieder. Der Nebel mag runde Zahlen."
+      - "Komm mit Level §e75§f wieder. Der Nebel mag runde Zahlen."
     soon:
       - "Der Nebel ist heute dünn genug. Für dich jedenfalls."
       - "Frag mich, oder läute die Glocke am Steg. Einmal. Das zählt."
@@ -1368,6 +1523,12 @@ talk:
     troll_pages: "Erz-Trolle lassen seine Seiten fallen. Dein erstes Blaupausen-Werkzeug öffnet das §6Mining-Pad§f."
     iron_pay: "Gute Schicht. Im Rezeptbuch wird deine Hacke mit Kohle zur Mining Pickaxe und mit den Barren zur Mining Pickaxe 2."
     iron_next: "Damit brichst du das Eisenerz hier drin. Sechs braucht Temper, sechs Cinder."
+    kit_next: "Dann Kupfer-Rüstung und ein Booster hinein. So ausgerüstet kommen die Erz-Trolle zu dir heraus."
+    pay_armour: "Gute Schicht. Behalt die Barren. Zuerst das Kupfer da hinten: Bergbau-Rüstung und ein Survey Token, beides im Rezeptbuch."
+    pay_then: "Danach machen die Barren deine Mining Pickaxe 2, und ein Booster kommt hinein. So ausgerüstet kommen die Erz-Trolle zu dir heraus."
+    talent_first: "Moment, {player}. Mit dem falschen Kopf geht mir keiner in den Schacht. Setz erst ein Mining-Talent in einen Platz."
+    talent_where: "Journal, Charakter, Skills. Tausch eins rein, dann sprich mich wieder an und die Schicht gehört dir."
+    talent_again: "Erst das Mining-Talent: Journal, Charakter, Skills. Dann die Schicht."
   amethyst_guide:
     hello: "Kristall-Guide. Die Amethyst Mine geht durch mich — Geoden, Resonance, Heartstones."
     send: "Bereit? Ich setz dich am violetten Hub ab. §e/amethyst§f macht dasselbe."
@@ -1379,11 +1540,17 @@ talk:
     shoes_forge: "Halt still. Eisen hört auf den Hammer, nicht auf dich."
     # First fifteen minutes (listener/MountChain.java): Temper shoes the first horse himself
     horse_hello_1: "Ein Pferd? Gern. Bring mir sechs Eisen, dann beschlag ich sie."
-    horse_hello_2: "Für Eisen brauchst du die Mining Pickaxe 2. Der Shaft Foreman in der Mine zahlt deine erste Schicht in Eisenbarren, genug dafür."
+    horse_hello_2: "Für Eisenerz brauchst du die Mining Pickaxe 2. Der Shaft Foreman in der Mine zahlt deine erste Schicht in Eisenbarren: sechs davon reichen mir auch."
     horse_hello_3: "Bergbau-Rüstung aus Kupfer und ein Booster in der Spitzhacke machen den Schacht schneller. Steht alles in deinem Journal."
+    horse_iron_ready: "Ein Pferd? Sechs Eisen, dann beschlag ich sie. Die hast du ja schon dabei."
     horse_bars: "Aus deinen Barren wird im Rezeptbuch die Mining Pickaxe 2. Dann sechs Eisen, und sie ist beschlagen."
     horse_pick: "Erst die Mining Pickaxe 2. Der Foreman im Schacht zahlt dir das Eisen dafür."
     horse_iron: "Eisen {n} von sechs. Das Eisenerz im Schacht gehört jetzt dir."
+    horse_iron_loan: "Eisen {n} von sechs. Meine Hacke bricht das Eisenerz vorne in der Shabby Mine."
+    horse_hello_loan: "Für Eisenerz ist deine Hacke zu schwach. Nimm meine. Mit den sechs Eisen kommt sie zurück."
+    horse_hello_own: "Deine Hacke bricht Eisenerz schon. Es liegt vorne in der Shabby Mine."
+    loan_again: "Meine Hacke verloren? Hier, noch mal. Sechs Eisen, dann kommt sie zurück zu mir."
+    loan_full: "Eisenerz braucht meine Hacke, und deine Tasche ist voll. Mach Platz, dann sprich mich an."
     horse_done: "So, beschlagen und deins. Rechtsklick auf den Sattel, dann kommt sie, Rechtsklick auf sie, dann sitzt du auf. Steigst du ab, läuft sie heim."
     horse_ledger: "Reite mit ihr hoch zu Miss Ledger in die Hauptstadt. Sie weiß, wohin die Wege führen."
     horse_next: "Reite nach Osten zu Cinder in die Borderlands. Sie knüpft Haken für Leute, die hoch hinaus wollen."
@@ -1405,7 +1572,7 @@ talk:
     codex_seen: "Dein Kontobuch. Jeder Baum, jedes Erz, jeder Kill landet da drin — Stufen zahlen Münzen."
     codex_next: "Jetzt dein §eCodex§f — oben links auf derselben Seite, oder §e/codex§f."
     loadout_set: "Da, dein erstes Talent. Es wird stärker, während sein Skill levelt."
-    autopickup_on: "Hörst du das? Aetherion-Level §e5§f, {player}. Drops fliegen jetzt zu dir — Auto-Pickup."
+    autopickup_on: "Hörst du das? Level §e5§f, {player}. Drops fliegen jetzt zu dir — Auto-Pickup."
     early_egon: "§aEgon§f, Hafenpier. Zehn Eiche. Dann komm zurück."
     early_kit: "Zu früh, {player}. Erst das Kit, dann Talente."
     skill_ok: "Skill sitzt. Gut. Gestempelt."
@@ -1498,7 +1665,7 @@ talk:
         lines:
           - "Skills sind das, was du tust. Sie leveln von allein, während du arbeitest."
           - "Talente kommen in einen freien Talent-Platz: Journal › Charakter › Skills. Sie wachsen mit ihrem Skill."
-          - "Ein Platz ist zum Start frei. Mehr gibt es mit dem Aetherion-Level: 5, 10, 20 und später."
+          - "Ein Platz ist zum Start frei. Mehr gibt es mit dem Level: 5, 10, 20 und später."
       travel:
         label: "Rumkommen"
         echo: "Wie komm ich hier überhaupt rum?"
@@ -1600,24 +1767,31 @@ talk:
     desk:
       open: "Willkommen auf Eldervale, {player}. Tiefer Fels, dünne Luft — erst fragen, dann springen."
       open_wick: "Neu hier, {player}? §eOld Wick§f an der Lampe macht deine erste Schicht. Ich beantworte nur Fragen."
-      crew:
-        label: "Wer ist wer?"
-        echo: "Wer hat hier das Sagen?"
+      open_guide: "Verlaufen, {player}? Bleibt hier keiner lange. Frag mich wohin, ich zeig dir den Weg."
+      otto:
+        label: "Wohin zuerst?"
+        echo: "Wo fang ich an?"
         lines:
-          - "§eOld Wick§f an der Landelampe hat die Karte, die Tiefenkarte und die Crew-Tour."
-          - "§eOtto§f verteilt Aufträge. §eNan§f in der Hearth füttert dich — gegen Erz."
-      depth:
-        label: "Wie tief?"
-        echo: "Wie tief geht's runter?"
+          - "§eOtto§f am Auftragsbrett. Er zahlt für Erz, und seine Aufträge sagen dir, was du abbauen sollst."
+          - "Folg den Pfeilen die Ringstraße entlang. Abgebaut wird auf den Terrassen, ein Stück den Weg hinunter."
+      down:
+        label: "Der Weg nach unten?"
+        echo: "Wie komm ich runter?"
         lines:
-          - "Galerien, Deep Works, dann das Undercroft. Tieferer Fels, mehr Fortune."
-          - "Beim ersten Mal in einer Tiefe gibt's eine Karte und etwas XP. Pass auf die Hitze im Emberseam auf."
+          - "Die §eHaul Road§f. Sie windet sich die Grube hinab, dreihundert Blöcke, an jeder Station vorbei."
+          - "Ich leg dir Pfeile hin. Tieferer Fels, besseres Erz, mehr Fortune."
+      lift:
+        label: "Der Lift?"
+        echo: "Was ist mit dem Lift?"
+        lines:
+          - "Der Korb hält dort, wo du die §eStationsglocke§f geläutet hast. Jede Strecke läufst du also einmal."
+          - "Danach sind es Sekunden, rauf wie runter. Vier Glocken, und der Grund gehört dir."
       forge:
-        label: "Die Schmieden?"
-        echo: "Erzähl mir von den Schmieden."
+        label: "Die Schmiede?"
+        echo: "Erzähl mir von der Schmiede."
         lines:
-          - "§6Brann§f führt die Deep Forge unten im North Pit. Erz rein, Forge Marks raus — für immer."
-          - "Der §6Forgehand§f hier oben stempelt Blaupausen in Tools. Bring einen Upgrade Stone mit."
+          - "§6Brann§f führt die Schmiede hier oben. Ein Amboss für alles."
+          - "Er hebt Bauplan-Werkzeuge mit einem Upgrade Stone, und seine Forge Marks bleiben für immer bei dir."
       warn:
         label: "Was beißt hier?"
         echo: "Worauf muss ich aufpassen?"
@@ -1660,10 +1834,11 @@ talk:
     done: "Das ist der Ritus, {player}. Mit einer neuen Phiole rufst du jeden der vier Bosse wieder."
     done_crypt: "Stärkere warten in der §5Crypt§f, den Höhlen unter den Borderlands. Die Monster dort lassen Crypt-Phiolen fallen. Der §6Proctor§f im Kolosseum zeigt dir, was du damit machst."
     done_gear: "Aber nicht in dieser Ausrüstung. Hol dir erst bessere Rüstung. Die Crypt schlägt viel härter zu."
+    done_mine: "Für dich als Nächstes: das Mining-Pad bei der Shabby Mine. Old Wick wartet auf der Mining-Insel."
   ash_scout:
     # The first Grappling Hook (listener/HookChain.java)
     hook_intro: "Mauern halten Soldaten auf. Späher klettern. Ich gehe mit meinem eigenen Haken die Klippen hoch."
-    hook_offer: "Die Spinnen und Plünderer hier draußen tragen §fSeide§f und §6Widerhaken§f. Sechs Seide, ein Widerhaken und sechs Eisen, dann knüpf ich dir einen Enterhaken."
+    hook_offer: "Die Spinnen und Plünderer hier draußen tragen §fSeide§f und §6Widerhaken§f. Drei Seide, ein Widerhaken und sechs Eisen, dann knüpf ich dir einen Enterhaken."
     hook_where: "Nur hier draußen geben sie das her. Überall sonst ist es bloß Faden."
     hook_missing: "Noch nicht. Bring den Rest, dann knüpfe ich ihn, während du zusiehst."
     hook_tie: "Halt den Widerhaken. Nein, das andere Ende. Die Seide um den Schaft, drei Knoten, dann hält er alles."
@@ -1671,6 +1846,8 @@ talk:
     hook_more: "Verlierst du ihn, kennt das Rezeptbuch jetzt meinen Knoten. Gleiche Seide, gleicher Widerhaken, gleiches Eisen."
     hook_next: "Dein erster Boss wartet beim Rite Warden, weiter östlich."
   vex:
+    # strand B1: no blade yet when the steel lesson starts (listener/Strands#onAccepted)
+    no_blade: "Noch keine Klinge? Zwei Bruchstein und ein Stock, Rezeptbuch. Stein gibt's in der Shabby Mine, Bäume hinterm Tor."
     combat_stamp: "Jetzt §dMiss Ledgers§f Stempel. §e/capital§f — den Teleport hast du."
     combat_kit: "Vor dem Ödland: ein Combat-Talent in einen Talent-Platz, Schadens-Booster an die Klinge."
     combat_pass: "Ausreichend. Bestanden — für heute."
@@ -1683,8 +1860,8 @@ talk:
     drill_no_room: "Kein Platz für den Golem. Freier Boden, dann sprich mich an — oder jeder Feind hinterm Tor."
     drill_rearm: "Frischer Golem, neben dir. Nochmal."
     drill_off: "Der Drill fällt heute aus. Kit an zählt — melde dich."
-    drill_hint_parry: "Gelbes §e!§f über dem Kopf: tipp §eF§f, sobald die Faust weiß blitzt. Nicht vorher."
-    drill_hint_dodge: "Rotes §c!!§f: §eSchleichen§f halten, §eSpringen§f, sobald es weiß wird."
+    drill_hint_parry: "Gelbes §e!§f über dem Kopf: tipp §eF§f, sobald das Zeichen §agrün§f wird. Nicht vorher."
+    drill_hint_dodge: "Rotes §c!!§f: §eSchleichen§f halten, §eSpringen§f, sobald es §agrün§f wird."
     drill_hint_finisher: "Drei Treffer aufs selbe Ziel, jeder voll aufgeladen. Spam setzt zurück."
     drill_parried: "Saubere Parade. Er taumelt — das ist deine Lücke."
     drill_rolled: "Raus aus dem Schlag. Gut."
@@ -1712,8 +1889,8 @@ talk:
     gear_ok: "Klug. Ich bin hier. Am Brüllen."
     check_again: "Sprich mich an, wenn du so weit bist. Oder wenn du dich mutig fühlst."
     drill_blade: "Klinge in die Haupthand, {player}. Zum Parieren brauchst du eine."
-    drill_hint_parry2: "Gelbes §e!§f: drück deine Parieren-Taste, sobald die Faust weiß blitzt. Nicht vorher."
-    drill_hint_dodge2: "Rotes §c!!§f: Schleichen halten, springen, sobald es weiß wird."
+    drill_hint_parry2: "Gelbes §e!§f: drück deine Parieren-Taste, sobald das Zeichen §agrün§f wird. Nicht vorher."
+    drill_hint_dodge2: "Rotes §c!!§f: Schleichen halten, springen, sobald es §agrün§f wird."
   vince:
     visit:
       - "Casino ist hinter mir. Such dir 'ne Maschine. Nicht auf den Filz heulen."
@@ -1724,12 +1901,26 @@ talk:
   liquidator:
     desk: "Kristall-Schalter, {player}. Kaufen, verkaufen oder Mats zu Aether Crystals schmelzen."
     crystals: "Crystals gibt's im offiziellen Shop — oder als Level-Belohnung."
+  trader:
+    desk: "Ressourcen rein, Münzen raus, {player}."
+  gear_trader:
+    desk: "Frischer Stahl, {player}. Such dir was aus."
+  fence:
+    desk: "Quittung, {player}? Dann wird's teuer."
+  bazaar:
+    desk: "Bazaar ist offen, {player}. Ressourcen rein, Ressourcen raus."
+  auction_house:
+    desk: "Auktionshaus, {player}. Gear und Werkzeug, Sofortkauf."
   surveyor:
     got_page: "Eine Blaupause! Oh, die ist gut. Der Tisch gehört dir — stempel sie in ein Tool."
+    back: "Heute keine neue Seite? Der Tisch gehört dir trotzdem."
+    back_page: "Noch eine Seite! Leg sie auf den Tisch, {player}."
     trolls: "Trolle kriechen jetzt durch die Adern, {player}. Jag sie — sie droppen Blaupausen-Seiten."
     bring_page: "Bring mir eine Seite. Ich stemple sie dir hier in ein Tool."
     trolls_short: "Erz-Trolle kriechen jetzt aus den Adern. Hau einen um, er lässt eine Seite fallen."
     bring_page_pad: "Bring mir die Seite, ich stemple sie zu einem Werkzeug. Das öffnet das §6Mining-Pad§f."
+    kit_first_1: "Noch keine Seiten für dich. Erz-Trolle kriechen nur für gut ausgerüstete Kumpel heraus."
+    kit_first_2: "Mining Pickaxe 2, Kupfer-Rüstung, ein Booster in der Hacke. Dann grab, und bring mir die Seite."
   eldervale_upgrade:
     open: "Die Schmiede ist heiß, {player}. Blaupausen-Tool + Upgrade Stone. Ich mach den Tisch auf."
   root_cellar:
@@ -1805,7 +1996,7 @@ talk:
         label: "Wie komm ich rüber?"
         echo: "Wie komme ich hinüber?"
         intro: "Zwei Dinge, dann lässt dich der Nebel durch."
-        level: "Aetherion Level §e75§7."
+        level: "Level §e75§7."
         warden: "Besieg den §cPathwarden§7 einmal. Eine Crypt-Phiole, dann der Proctor im Kolosseum."
         then: "Dann frag mich, oder läute die Glocke am Steg."
         # unused since A-52; kept, the overlay is additive
@@ -2164,6 +2355,39 @@ talk:
   isle_long_shot_fail: ["Zeit! Ich hab schnellere Schnecken gesehen. Komm wieder, wenn du dich gedehnt hast."]
   isle_long_shot_gate_found: "Du klatschst aufs Bergtor. Jetzt zurück zu Odds — lauf!"
   isle_long_shot_gate_hint: "Das Bergtor — im Norden, hinter dem Brunnenplatz und die Große Treppe hoch."
+  # Skill strands (listener/Strands.java, 2026-12-03). goal.* drops into "ich würde hier anfangen: {goal}."
+  strand:
+    goal:
+      ledger: "Miss Ledger"
+      foreman: "der Shaft Foreman in der Shabby Mine"
+      surveyor: "der Surveyor, tiefer in der Shabby Mine"
+      trolls: "die Erz-Trolle in der Shabby Mine"
+      ore_hall: "die Erzhalle der Shabby Mine"
+      vex: "Sergeant Vex am Tor zu den Borderlands, östlich von Tempers Schmiede"
+      mine_isle: "die Mining-Insel und Old Wick"
+      otto: "Otto Brassbuckle auf der Mining-Insel"
+      kalle: "Kalles Kettenschacht auf der Mining-Insel"
+      mining: "mehr Mining, egal wo du gräbst"
+      assayer: "der Assayer auf Ore Ridge"
+      cinder: "Cinder in ihrem Lager in den Borderlands"
+      warden: "der Rite Warden in den Borderlands"
+      farmer: "der Farmer auf den Feldern von Clucksworth"
+      farm_isle: "die Farming-Insel"
+      forager: "der Forager im Lumber Camp"
+      forage_isle: "die Foraging-Insel"
+      fishmonger: "der Fishmonger am Fischmarkt"
+      tackle: "Tackle in Anker Harbour"
+      fish_isle: "die Fishing-Insel"
+      ledger_fallback: "die Shabby Mine"
+    ledger_closing: "Gestempelt und abgelegt, {player}. Jetzt ist jeder Weg offen; ich würde hier anfangen: {goal}."
+    ledger_closing_open: "Gestempelt und abgelegt, {player}. Jetzt steht dir jeder Weg offen. Ich würde mit Mining anfangen, aber die Wahl liegt bei dir."
+    ledger_held: "Du hast noch {quest}; der Pfeil bleibt dort, bis du sie abgibst."
+    warden_spirit: "Dein erster Spirit geht auf mich. Danach zahlen die Borderlands sie selbst aus."
+    signature_timber: "Foraging zwanzig, {player}. Bring mir ein Elderbark Heartwood; nur die Eichen auf der Foraging-Insel lassen es fallen."
+    signature_larder: "Farming zwanzig, {player}. Eine Prize Crop für mein Regal, und ich zahle besser als der Markt."
+    signature_scaler: "Fishing zwanzig, {player}. Ein Trophy Fish auf meine Waage, und ich zahle besser als Odile."
+    signature_assayer: "Mining zwanzig, {player}. Jetzt will ich einen Crystal Find, mit deiner eigenen Hand geknackt."
+
 cast:
   egon:
     accept: "Zeig mir die Eiche."
@@ -2470,6 +2694,26 @@ cast:
     greet_new: ["{player}. Die Kristalle flüstern über dich. Meistens Zahlen."]
     greet: ["Kaufen oder schmelzen, {player}?"]
     idle: ["Amethyst kommt roh rein und geht als Münze raus. Das ist mein ganzer Job, und ich lieb ihn.", "Lila ist hier keine Farbe. Lila ist ein Preis.", "Schmelzen, prägen, zweimal zählen. Ich hab noch nie eine einzige Scherbe verloren."]
+  trader:
+    greet_new: ["Ressourcen dabei, {player}? Ich hab Münzen."]
+    greet: ["Verkaufen, {player}? Stapel's hin.", "Wieder mit vollem Beutel, {player}?"]
+    idle: ["Bruchstein, Weizen, Stämme. Ich kauf alles. Gear geht nebenan.", "Fairer Preis, schnelle Münzen. Nicht feilschen, das hält auf."]
+  gear_trader:
+    greet_new: ["Neue Klinge, {player}? Starter-Stahl, ehrlicher Preis."]
+    greet: ["Brauchst du 'ne Schneide, {player}?"]
+    idle: ["Jedes Schwert hier wurde einmal geschwungen. Von mir. Qualitätskontrolle.", "Altes Gear rein, neues Gear raus. Den Rost behalt ich."]
+  fence:
+    greet_new: ["{player}. Boss-Beute, erst die Quittung. Dann reden wir über den Aufschlag."]
+    greet: ["Wieder da für überteuerten Ruhm, {player}?"]
+    idle: ["Aufschlag ist eine Liebessprache. Meine.", "Ich stehle nicht. Ich verlange nur, als hätte ich.", "Quittung oder nichts. Ich bin Profi."]
+  bazaar:
+    greet_new: ["Bazaar ist offen, {player}. Stell deine Ressourcen ein, kauf die von anderen."]
+    greet: ["Die Preise haben sich bewegt, {player}. Tun sie immer."]
+    idle: ["Weizen steigt. Bruchstein fällt. Kies will keiner.", "Nur ganze Säcke. Einzelne Samen zähl ich nicht."]
+  auction_house:
+    greet_new: ["Auktionshaus, {player}. Gear und Werkzeug, nur Sofortkauf."]
+    greet: ["Was Glänzendes zum Einstellen, {player}?"]
+    idle: ["Zum Ersten. Zum Zweiten. Weg an den dicksten Geldbeutel.", "Jeder Helm hier hat eine Geschichte. Die meisten enden schlecht."]
   canopy_clerk:
     accept: "Proben kommen."
     decline: "Jetzt nicht."

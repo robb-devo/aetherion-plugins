@@ -31,35 +31,78 @@ public final class AreaService {
     public static final int RADIUS = 50;
 
     /**
-     * Names for places no Area Tool marks: a plugin that owns a whole world (the tutorial isle) names its own
-     * spots. Asked only where this service would say "Wilderness"; null = no name here.
+     * Names from the plugin that owns a place: the tutorial isle's spots, Mining Eldervale's districts and depths,
+     * the Lullveins. One namer per owner; null = no name here. 2026-12-04 (Robb: "oben rechts, die zonen ... müssen
+     * ... in allen orten, ebenfalls wirklich akkurat sein"): asked first, so an owner's own name beats a broad Area
+     * Tool disk drawn over its island.
      */
-    private static volatile java.util.function.Function<Location, String> placeNamer;
+    private static final Map<String, java.util.function.Function<Location, String>> placeNamers = new ConcurrentHashMap<>();
 
     public static void placeNamer(java.util.function.Function<Location, String> namer) {
-        placeNamer = namer;
+        placeNamer("tutorial", namer);
     }
 
-    private static String namedByOwner(Location location) {
-        java.util.function.Function<Location, String> namer = placeNamer;
+    public static void placeNamer(String owner, java.util.function.Function<Location, String> namer) {
+        if (owner == null) {
+            return;
+        }
+        if (namer == null) {
+            placeNamers.remove(owner);
+        } else {
+            placeNamers.put(owner, namer);
+        }
+    }
+
+    /**
+     * Last word before "Wilderness": a server's own map of its places (AetherionHub on mmo-r names Origin's mainland
+     * from where its NPCs and spawns stand, 2026-12-04). Every owner name and every Area Tool disk comes first, so a
+     * disk drawn in-game always wins over it.
+     */
+    private static volatile java.util.function.Function<Location, String> fallbackNamer;
+
+    public static void fallbackNamer(java.util.function.Function<Location, String> namer) {
+        fallbackNamer = namer;
+    }
+
+    private static String namedByFallback(Location location) {
+        java.util.function.Function<Location, String> namer = fallbackNamer;
         if (namer == null || location == null || location.getWorld() == null) {
             return null;
         }
         try {
             String name = namer.apply(location);
             return name == null || name.isBlank() ? null : name;
-        } catch (RuntimeException ex) {
+        } catch (RuntimeException ignored) {
             return null;
         }
     }
 
+    private static String namedByOwner(Location location) {
+        if (location == null || location.getWorld() == null) {
+            return null;
+        }
+        for (java.util.function.Function<Location, String> namer : placeNamers.values()) {
+            try {
+                String name = namer.apply(location);
+                if (name != null && !name.isBlank()) {
+                    return name;
+                }
+            } catch (RuntimeException ignored) {
+                // that owner has nothing to say here
+            }
+        }
+        return null;
+    }
+
     private final JavaPlugin plugin;
+    private final PlaceMap placeMap;
     private final File file;
     private final Map<UUID, AreaZone> zones = new ConcurrentHashMap<>();
 
     public AreaService(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "areas.yml");
+        this.placeMap = new PlaceMap(plugin);
         load();
         consolidateBorderlandsAreas();
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::ensureMarkers, 80L, 200L);
@@ -235,7 +278,42 @@ public final class AreaService {
         return true;
     }
 
+    /** Places drawn in-game with /place. */
+    public PlaceMap places() {
+        return placeMap;
+    }
+
+    /** Where the plate's name comes from here, for /place here. */
+    public String sourceAt(Location location) {
+        PlaceMap.Place drawn = placeMap.at(location);
+        if (drawn != null) {
+            return "drawn place " + drawn.id() + " (" + drawn.shape() + ")";
+        }
+        if (namedByOwner(location) != null) {
+            return "the isle's own plugin";
+        }
+        if (typeAt(location) != null) {
+            return "Area Tool disk (" + typeAt(location).id() + ")";
+        }
+        if (namedByFallback(location) != null) {
+            return "built-in mainland names";
+        }
+        return "nothing (Wilderness)";
+    }
+
+    /**
+     * The place plate's name: a place drawn with /place first (the smallest that holds the spot), then the isle
+     * plugins' own names, then the Area Tool disks, then the built-in fallback, else Wilderness.
+     */
     public String nameAt(Location location) {
+        PlaceMap.Place drawn = placeMap.at(location);
+        if (drawn != null) {
+            return drawn.name();
+        }
+        String own = namedByOwner(location);
+        if (own != null) {
+            return own;
+        }
         AreaType type = typeAt(location);
         // Crypt is the Y≤55 band inside Borderlands — show as its own area on TAB.
         if (type == AreaType.BORDERLANDS
@@ -263,10 +341,6 @@ public final class AreaService {
         if (location == null || location.getWorld() == null) {
             return "Wilderness";
         }
-        String owned = namedByOwner(location);
-        if (owned != null) {
-            return owned;
-        }
         String world = location.getWorld().getName();
         if (world.startsWith("aedun_")) {
             return "Dungeon";
@@ -279,7 +353,8 @@ public final class AreaService {
             String named = namedGuildIsland(location);
             return named == null || named.isBlank() ? "Personal Island" : named;
         }
-        return "Wilderness";
+        String mapped = namedByFallback(location);
+        return mapped != null ? mapped : "Wilderness";
     }
 
     /** Soft-depend AetherionForaging habitat labels for TAB. */

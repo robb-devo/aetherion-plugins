@@ -52,11 +52,6 @@ public final class TalkChrome {
     /** Action-bar hints. */
     public static final TextColor HINT = TextColor.color(0xEED7A0);
 
-    public static final int CARD_ALPHA = 220;
-    public static final int CHIP_ALPHA = 196;
-    public static final int CHIP_FOCUS_ALPHA = 232;
-    public static final int RIM_ALPHA = 118;
-
     /* =====================================================================
      * Rhythm — blocks above the NPC's feet / beside the NPC
      * ===================================================================== */
@@ -80,21 +75,23 @@ public final class TalkChrome {
 
     /** Top edge shared by the reply column (right) and the quest card (left). */
     public static final double SIDE_TOP = 1.86;
-    /** NPC centre → inner edge of the reply column / quest card. */
-    public static final double SIDE_GAP = 0.36;
-    /** How far the side panels stand out toward the listener. */
-    public static final double SIDE_FORWARD = 0.92;
+    /** NPC centre → inner edge of the reply column / quest card (clear of the NPC's arms). */
+    public static final double SIDE_GAP = 0.5;
+    /**
+     * How far the side panels stand out toward the listener: a hair, so they read in the same plane as the NPC,
+     * its badge and the talk field (they used to stand almost a block closer).
+     */
+    public static final double SIDE_FORWARD = 0.2;
     /** Reply-to-reply pitch. */
-    public static final double CHIP_STEP = 0.19;
+    public static final double CHIP_STEP = 0.25;
     /** Side panels deal in from (and tuck back toward) the NPC by this much. */
     public static final double DEAL = 0.22;
 
-    public static final float CHIP_SCALE = 0.5f;
-    public static final float CHIP_FOCUS_SCALE = 0.54f;
-    public static final float CARD_SCALE = 0.42f;
+    public static final float CHIP_SCALE = 0.52f;
+    /** The reply under the crosshair grows by this much. */
+    public static final float CHIP_FOCUS_ZOOM = 1.05f;
+    public static final float CARD_SCALE = 0.45f;
     public static final float BARK_SCALE = 0.5f;
-    /** Accent rim thickness in text pixels. */
-    public static final float RIM_PX = 1.25f;
 
     /* =====================================================================
      * Accent
@@ -258,12 +255,6 @@ public final class TalkChrome {
     /** Opaque text colour that reads as the panel itself (bubble tail, untyped remainder). */
     public static TextColor inkText(TextColor accent) {
         return mix(TextColor.color(INK_R + 5, INK_G + 5, INK_B + 6), accent == null ? INK : accent, 0.06);
-    }
-
-    /** Thin name-colour edge around a framed panel. */
-    public static Color rim(TextColor accent) {
-        TextColor c = accent == null ? QUEST : accent;
-        return Color.fromARGB(RIM_ALPHA, c.red(), c.green(), c.blue());
     }
 
     /** No rim (also no background quad at all). */

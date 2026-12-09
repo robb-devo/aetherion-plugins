@@ -1,5 +1,7 @@
 package de.aetherion.items.world;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
@@ -36,6 +38,7 @@ public final class CryptDiscoverListener implements Listener, Runnable {
         this.mobZones = mobZones;
         this.file = new File(plugin.getDataFolder(), "crypt-discover.yml");
         load();
+        de.aetherion.core.wipe.PlayerWipes.register("crypt", this::forget);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this, 40L, 20L);
     }
 
@@ -68,7 +71,7 @@ public final class CryptDiscoverListener implements Listener, Runnable {
     private void announce(Player player) {
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.85f);
         player.playSound(player.getLocation(), Sound.AMBIENT_CAVE, 0.55f, 0.7f);
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 LegacyComponentSerializer.legacySection().deserialize("§5§lNEW AREA"),
                 LegacyComponentSerializer.legacySection().deserialize("§fCrypt §8· §cDanger"),
                 Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2600), Duration.ofMillis(500))
@@ -78,6 +81,13 @@ public final class CryptDiscoverListener implements Listener, Runnable {
         ));
         player.sendMessage("§5✦ §eNew area: §fCrypt§e.");
         player.sendMessage("§7Something stronger waits in the dark. Be careful.");
+    }
+
+    /** A player wipe: the crypt is undiscovered again for this player. */
+    public void forget(UUID id) {
+        if (id != null && discovered.remove(id)) {
+            save();
+        }
     }
 
     private void load() {

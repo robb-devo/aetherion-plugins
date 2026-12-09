@@ -455,8 +455,9 @@ public final class HubService {
         }
 
         if (!isUnlocked(player, spawn.id()) && !player.hasPermission("aetherionhub.admin")) {
-            player.sendMessage(format("messages.locked", spawn));
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+            boolean german = de.aetherion.core.api.AetherServices.german(player);
+            note(player, placeName(spawn, german), german ? "Noch nicht entdeckt" : "Not discovered yet");
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
             return false;
         }
 
@@ -474,10 +475,54 @@ public final class HubService {
             }
             player.setFallDistance(0f);
             player.playSound(location, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1.1f);
-            player.sendMessage(format("messages.teleported", spawn));
+            // 2026-12-09 (Robb: "wenn man sich teleportet, steht eine hässliche message im chat"): a short note on
+            // the left under the status tile instead of a chat line
+            arrivedNote(player, spawn);
             de.aetherion.hub.origin.OriginHooks.arrived(player, spawn);
         });
         return true;
+    }
+
+    /** The arrival as a quiet note (the place banner tells the rest); the action bar where no HUD draws notes. */
+    public void arrivedNote(Player player, HubSpawn spawn) {
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        note(player, placeName(spawn, german), german ? "Angekommen" : "Arrived");
+    }
+
+    /** A short note on the left under the status tile (no chat line); the action bar where the HUD draws none. */
+    public static void note(Player player, String title, String row) {
+        try {
+            if (de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.COMPASS,
+                    net.kyori.adventure.text.Component.text(title, net.kyori.adventure.text.format.NamedTextColor.WHITE),
+                    net.kyori.adventure.text.format.TextColor.color(0x7FD3FF),
+                    java.util.List.of(net.kyori.adventure.text.Component.text(row,
+                            net.kyori.adventure.text.format.NamedTextColor.GRAY)), 60)) {
+                return;
+            }
+            de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.Component.text(title + " · " + row,
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY), 50);
+        } catch (LinkageError older) {
+            player.sendMessage("§7" + title + " §8· §7" + row);
+        }
+    }
+
+    /** A spawn's name in the player's language (proper names stay, generic words are translated). */
+    public static String placeName(HubSpawn spawn, boolean german) {
+        if (spawn == null) {
+            return "";
+        }
+        return switch (spawn.id()) {
+            case "harbour" -> "Anker Harbour";
+            case "mines" -> german ? "Minen" : "Mines";
+            case "farm" -> "Clucksworth";
+            case "capital" -> german ? "Hauptstadt" : "Capital";
+            case "forage_isle" -> german ? "Foraging-Insel" : "Foraging Isle";
+            case "farm_isle" -> german ? "Farming-Insel" : "Farming Isle";
+            case "colosseum" -> german ? "Kolosseum" : "Colosseum";
+            case "eldervale" -> german ? "Mining-Insel" : "Mining Isle";
+            case "fishing_eldervale" -> german ? "Fishing-Insel" : "Fishing Isle";
+            default -> spawn.displayName();
+        };
     }
 
     public boolean teleportSelected(Player player) {

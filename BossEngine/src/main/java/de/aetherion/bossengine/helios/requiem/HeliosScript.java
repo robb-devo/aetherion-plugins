@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.HeliosModule;
 import de.aetherion.bossengine.helios.core.HMath;
@@ -222,7 +224,7 @@ public final class HeliosScript extends ActScript {
             score.chord(Sound.BLOCK_NOTE_BLOCK_BELL, 1f, Score.semi(-12), Score.semi(-9), Score.semi(-5), Score.semi(0));
             score.play(Sound.ENTITY_ELDER_GUARDIAN_CURSE, 0.6f, 0.5f);
             for (Player p : enc.audience()) {
-                p.showTitle(net.kyori.adventure.title.Title.title(
+                HudStage.title(p, net.kyori.adventure.title.Title.title(
                         TextUtil.component("&c&lHELIOS"),
                         TextUtil.component("&7Requiem of a dying star"),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(400),

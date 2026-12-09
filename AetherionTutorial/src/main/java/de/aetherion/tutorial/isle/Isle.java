@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.tutorial.Marks;
 import de.aetherion.tutorial.TutorialPlugin;
 
@@ -32,8 +34,12 @@ public final class Isle {
     private final Places places;
     private final Ambient ambient;
     private final Wildlife wildlife;
-    private final QuarryCart cart;
+    private final IsleProps props;
+    private final QuarryWorks cart;
+    private final MorningBell bell;
     private final HiddenChests secrets;
+    private final Graveyard graveyard;
+    private final Birds birds;
     private Notes notes;
     private BukkitTask slow;
     private BukkitTask fast;
@@ -53,8 +59,12 @@ public final class Isle {
         this.places = new Places(this);
         this.ambient = new Ambient(plugin, this);
         this.wildlife = new Wildlife(plugin, this);
-        this.cart = new QuarryCart(plugin, this);
+        this.props = new IsleProps(plugin, this);
+        this.cart = new QuarryWorks(plugin, this);
+        this.bell = new MorningBell(plugin, this);
         this.secrets = new HiddenChests(plugin, this);
+        this.graveyard = new Graveyard(plugin, this);
+        this.birds = new Birds(plugin, this);
     }
 
     /** Null when the world has no {@code isle.json} (the island was not built by tools/isle). */
@@ -71,6 +81,15 @@ public final class Isle {
         } catch (IOException | RuntimeException ex) {
             plugin.getLogger().severe("Could not read " + file.getPath() + ": " + ex);
             return null;
+        }
+        // places the plugin carries itself, for an island that was built before they were (see Marks.adopt)
+        try (java.io.InputStream in = plugin.getResource("isle/graveyard.json")) {
+            if (in != null && marks.adopt("graveyard", new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+                plugin.getLogger().info("[Morningbell] isle.json does not know the old graveyard yet: its marks and the "
+                        + "way to it come from the plugin.");
+            }
+        } catch (IOException | RuntimeException ex) {
+            plugin.getLogger().warning("Could not read the graveyard's marks: " + ex);
         }
         Isle isle = new Isle(plugin, world, marks);
         isle.start();
@@ -114,13 +133,15 @@ public final class Isle {
         }
         skins.onSigned(cast::redress);
         Bukkit.getPluginManager().registerEvents(rules, plugin);
+        Bukkit.getPluginManager().registerEvents(ambient, plugin);
+        Bukkit.getPluginManager().registerEvents(new SignMend(plugin, world), plugin);
         // the isle is part of the network: a visitor travels by command and by the Journal like anywhere else;
         // somebody in the lessons stays until Captain Wim takes them over (the commands they type: IsleRules)
         try {
             de.aetherion.core.network.NetworkRouter.hold(
                     player -> player.getWorld() == world() && !player.hasPermission(de.aetherion.tutorial.TutorialPlugin.ADMIN)
                             && !director.free(player),
-                    player -> player.sendMessage(de.aetherion.tutorial.Txt.t(player,
+                    player -> Spoken.line(player, de.aetherion.tutorial.Txt.t(player,
                             "§e✦ §7That works on the mainland. §fThe island first§7: the bar at the top shows your next step.",
                             "§e✦ §7Das geht auf dem Festland. §fErst die Insel§7: Die Leiste oben zeigt deinen nächsten Schritt.")));
         } catch (LinkageError ignored) {
@@ -129,7 +150,10 @@ public final class Isle {
         Bukkit.getPluginManager().registerEvents(boss, plugin);
         Bukkit.getPluginManager().registerEvents(boosters, plugin);
         Bukkit.getPluginManager().registerEvents(cart, plugin);
+        Bukkit.getPluginManager().registerEvents(bell, plugin);
         Bukkit.getPluginManager().registerEvents(secrets, plugin);
+        Bukkit.getPluginManager().registerEvents(props, plugin);
+        Bukkit.getPluginManager().registerEvents(graveyard, plugin);
         // one tick later: Quests registers its progress service in its own onEnable, FancyNpcs loads its bodies late
         Bukkit.getScheduler().runTask(plugin, () -> {
             notes = Notes.install(director);
@@ -148,6 +172,7 @@ public final class Isle {
                 notes = Notes.install(director);
             }
             director.heartbeat();
+            props.tick();
         }, 20L, 10L);
         life = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             ambient.tend();
@@ -158,6 +183,9 @@ public final class Isle {
             scenes.tick();
             boss.tick();
             cart.tick();
+            bell.tick();
+            graveyard.tick(Bukkit.getCurrentTick());
+            birds.tick();
         }, 20L, 1L);
         plugin.getLogger().info("Morningbell is open: " + marks.keys().size() + " named spots, world '" + world.getName() + "'.");
     }
@@ -188,12 +216,17 @@ public final class Isle {
         }
         ambient.clear();
         wildlife.clear();
+        birds.clear();
+        graveyard.close();
+        props.clear();
         cart.clear();
+        bell.clear();
         places.unregister();
         boss.shutdown();
         scenes.shutdown();
         director.shutdown();
         SkyArrow.clearAll();
+        Outline.clearAll();
         if (notes != null) {
             notes.uninstall();
             notes = null;
@@ -233,11 +266,23 @@ public final class Isle {
         return scenes;
     }
 
+    Graveyard graveyard() {
+        return graveyard;
+    }
+
     Boss boss() {
         return boss;
     }
 
+    IsleProps props() {
+        return props;
+    }
+
     BoosterGift boosters() {
         return boosters;
+    }
+
+    MorningBell bell() {
+        return bell;
     }
 }

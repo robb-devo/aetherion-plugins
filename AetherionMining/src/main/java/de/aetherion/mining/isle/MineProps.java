@@ -42,9 +42,14 @@ import java.util.concurrent.ThreadLocalRandom;
  *   <li><b>The Deep Forge</b> at the bottom of the North Pit: a molten crucible that breathes, a
  *       leather bellows that pumps, a six-block chimney that smokes, a quench trough, a rack of
  *       picks from iron to netherite, and a banner. It roars when anyone forges a Mark here or
- *       upgrades a blueprint at the Forgehand upstairs.</li>
- *   <li><b>The Forgehand's anvil</b>: four braziers and a name plate around the Items forge frame.
+ *       upgrades a blueprint at the anvil up top. Scenery since Brann moved up (2026-12-04).</li>
+ *   <li><b>Brann's anvil</b> (piece {@code FORGEHAND}, the Forgehand stood here before): four braziers round the
+ *       anvil (the drop hammer over it is Items' {@code BlueprintForgeStation}).
  *       They flare for the whole length of a blueprint ritual.</li>
+ *   <li><b>Brann's forge house</b> (piece {@code FORGE_HOUSE}, 2026-12-04): an open smithy over that anvil, up top by
+ *       the path and in sight of the Landing: four posts, a slate roof with its ridge over the anvil, a hearth with a
+ *       chimney on the bank, bellows that breathe, a quench trough, a bench, and a sign on the gable that faces the
+ *       Landing. It is built for that one corner (the bank is its back and side wall) and does not turn.</li>
  *   <li><b>The Record Board</b> at the Assay Office: the heaviest specimen per ore family, live.</li>
  * </ul>
  */
@@ -53,6 +58,8 @@ public final class MineProps implements Listener {
     enum Piece {
         DEEP_FORGE("forge-prop.deep", "39.5 38 478.5"),
         FORGEHAND("forge-prop.forgehand", null),
+        /** The anvil's block, at the feet. Without a line in the config it stands only where an anvil is. */
+        FORGE_HOUSE("forge-prop.house", "51.5 90 499.5"),
         RECORDS("props.records-board", "12.5 124.3 661.7 180");
 
         final String path;
@@ -69,6 +76,9 @@ public final class MineProps implements Listener {
     private final Map<Piece, List<UUID>> live = new EnumMap<>(Piece.class);
     private BlockDisplay bellows;
     private BlockDisplay molten;
+    private BlockDisplay houseBellows;
+    private BlockDisplay houseCoals;
+    private boolean houseBreath;
     private TextDisplay records;
     private final List<BlockDisplay> braziers = new ArrayList<>();
     private BukkitTask task;
@@ -152,10 +162,18 @@ public final class MineProps implements Listener {
         if (at == null || at.getWorld() == null || !at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
             return;
         }
+        if (piece == Piece.FORGE_HOUSE && isle.plugin().getConfig().getString(piece.path) == null && !anvilAt(at)) {
+            return;
+        }
+        if (piece == Piece.DEEP_FORGE) {
+            // 2026-12-04 (Robb: "die alte deep forge, kann weg"): the North Pit's old set piece is not built any more
+            return;
+        }
         List<UUID> ids = new ArrayList<>();
         switch (piece) {
             case DEEP_FORGE -> buildDeepForge(at, ids);
             case FORGEHAND -> buildForgehand(at, ids);
+            case FORGE_HOUSE -> buildForgeHouse(at, ids);
             case RECORDS -> buildRecords(at, ids);
         }
         live.put(piece, ids);
@@ -177,6 +195,9 @@ public final class MineProps implements Listener {
             molten = null;
         } else if (piece == Piece.FORGEHAND) {
             braziers.clear();
+        } else if (piece == Piece.FORGE_HOUSE) {
+            houseBellows = null;
+            houseCoals = null;
         } else if (piece == Piece.RECORDS) {
             records = null;
         }
@@ -224,8 +245,10 @@ public final class MineProps implements Listener {
         }
         // Banner plate.
         TextDisplay plate = world.spawn(base.clone().add(0.0, 5.0, -3.2), TextDisplay.class, text -> {
-            text.text(MineText.legacy("§6§l⚒ THE DEEP FORGE ⚒\n§7Brann Emberlock §8· §eForge Works\n§8Marks · Reputation · Flares"));
-            text.setBillboard(Display.Billboard.VERTICAL);
+            // the old fires keep burning as scenery; Brann works the one forge up top since 2026-12-04
+            text.text(MineText.legacy("§6§l⚒ THE DEEP FORGE ⚒\n§7The old fires of the North Pit\n§8Brann forges up top now"));
+            text.setBillboard(Display.Billboard.FIXED);
+            text.setRotation(base.getYaw(), 0.0f);
             text.setAlignment(TextDisplay.TextAlignment.CENTER);
             text.setShadowed(true);
             text.setDefaultBackground(false);
@@ -247,23 +270,110 @@ public final class MineProps implements Listener {
                     0.5f, 0.5f, 0.5f, false, null);
             braziers.add(lamp);
         }
-        TextDisplay plate = world.spawn(anvil.clone().add(0, 2.6, 0), TextDisplay.class, text -> {
-            text.text(MineText.legacy("§6⚒ The Eldervale Forge\n§7Blueprint upgrades §8· §fUpgrade Stones II–IV"));
-            text.setBillboard(Display.Billboard.CENTER);
+        // no name plate over the anvil any more: the drop hammer hangs there (2026-12-04), the house's gable names the forge
+    }
+
+    /** The default spot counts only where the forge's anvil really stands (the isle's server, not a copy of its config). */
+    private static boolean anvilAt(Location at) {
+        for (int dy = 0; dy <= 1; dy++) {
+            if (at.getWorld().getBlockAt(at.getBlockX(), at.getBlockY() + dy, at.getBlockZ()).getType().name().endsWith("ANVIL")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Brann's forge house. {@code a} is the middle of the anvil's block at the feet; x runs east, z south. The bank
+     * rises one block to the west and the south, so the hearth, the trough and the bench stand a block higher.
+     */
+    private void buildForgeHouse(Location a, List<UUID> ids) {
+        World world = a.getWorld();
+        Location o = new Location(world, a.getX(), a.getY(), a.getZ());
+        final double half = 3.8;     // half the roof, both ways
+        final double post = 3.35;    // the posts, from the middle
+        final double eave = 3.2;
+        final float run = 0.95f;
+        final float rise = 0.55f;
+        BlockData logY = Bukkit.createBlockData("minecraft:stripped_spruce_log[axis=y]");
+        BlockData logX = Bukkit.createBlockData("minecraft:stripped_spruce_log[axis=x]");
+        BlockData logZ = Bukkit.createBlockData("minecraft:stripped_spruce_log[axis=z]");
+        BlockData bricks = Material.STONE_BRICKS.createBlockData();
+        BlockData planks = Material.DARK_OAK_PLANKS.createBlockData();
+        // Frame: four posts, two eave beams, a tie beam with king post and collar at each gable.
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                block(ids, world, o.clone().add(sx * post - 0.17, 0.0, sz * post - 0.17), logY, 0.34f, (float) eave, 0.34f, false, null);
+            }
+            block(ids, world, o.clone().add(sx * post - 0.15, eave - 0.3, -post - 0.3), logZ, 0.3f, 0.3f, (float) (2 * post + 0.6), false, null);
+            block(ids, world, o.clone().add(-post - 0.3, eave - 0.3, sx * post - 0.15), logX, (float) (2 * post + 0.6), 0.3f, 0.3f, false, null);
+            block(ids, world, o.clone().add(-0.13, eave, sx * post - 0.13), logY, 0.26f, 1.75f, 0.26f, false, null);
+            block(ids, world, o.clone().add(-1.9, eave + 1.0, sx * post - 0.11), logX, 3.8f, 0.22f, 0.22f, false, null);
+        }
+        // Roof: slate stairs, four courses a side, rising to the ridge over the anvil.
+        BlockData west = Bukkit.createBlockData("minecraft:deepslate_tile_stairs[facing=east,half=bottom]");
+        BlockData east = Bukkit.createBlockData("minecraft:deepslate_tile_stairs[facing=west,half=bottom]");
+        final int along = 8;
+        final float seg = (float) (2 * half / along);
+        for (int course = 0; course < 4; course++) {
+            double y = eave + course * rise;
+            for (int k = 0; k < along; k++) {
+                double z = -half + k * seg;
+                block(ids, world, o.clone().add(-half + course * run, y, z), west, run, rise, seg, false, null);
+                block(ids, world, o.clone().add(half - (course + 1) * run, y, z), east, run, rise, seg, false, null);
+            }
+        }
+        // Hearth and chimney on the bank, in the corner away from the path.
+        block(ids, world, o.clone().add(-3.4, 1.0, -3.1), bricks, 1.6f, 0.9f, 1.2f, false, null);
+        houseCoals = block(ids, world, o.clone().add(-2.55, 1.9, -3.0), Material.MAGMA_BLOCK.createBlockData(), 0.7f, 0.1f, 1.0f,
+                true, Color.fromRGB(255, 120, 20));
+        for (int i = 0; i < 5; i++) {
+            block(ids, world, o.clone().add(-3.4, 1.9 + i, -2.9), bricks, 0.8f, 1.0f, 0.8f, false, null);
+        }
+        block(ids, world, o.clone().add(-3.5, 6.9, -3.0), Material.DEEPSLATE_TILE_SLAB.createBlockData(), 1.0f, 0.5f, 1.0f, false, null);
+        // Bellows on a stand, blowing into the hearth.
+        block(ids, world, o.clone().add(-1.7, 0.0, -3.0), planks, 1.1f, 1.05f, 0.8f, false, null);
+        block(ids, world, o.clone().add(-1.75, 1.05, -3.05), planks, 1.2f, 0.1f, 0.9f, false, null);
+        houseBellows = block(ids, world, o.clone().add(-1.7, 1.15, -3.0), Material.BROWN_WOOL.createBlockData(), 1.1f, 0.45f, 0.8f, false, null);
+        block(ids, world, o.clone().add(-1.75, 1.62, -3.05), planks, 1.2f, 0.1f, 0.9f, false, null);
+        // Quench trough and bench on the bank at the back.
+        block(ids, world, o.clone().add(-1.4, 1.0, 2.6), Material.SPRUCE_PLANKS.createBlockData(), 1.8f, 0.55f, 0.75f, false, null);
+        block(ids, world, o.clone().add(-1.3, 1.4, 2.68), Material.LIGHT_BLUE_STAINED_GLASS.createBlockData(), 1.6f, 0.15f, 0.59f, false, null);
+        block(ids, world, o.clone().add(0.8, 1.0, 2.5), Material.SMITHING_TABLE.createBlockData(), 0.85f, 0.85f, 0.85f, false, null);
+        Material[] ingots = {Material.IRON_BLOCK, Material.COPPER_BLOCK, Material.GOLD_BLOCK};
+        for (int i = 0; i < ingots.length; i++) {
+            block(ids, world, o.clone().add(0.95 + 0.06 * i, 1.85 + 0.14 * i, 2.75 + 0.07 * i), ingots[i].createBlockData(),
+                    0.45f, 0.14f, 0.22f, false, null);
+        }
+        // Two lanterns under the gable that faces the Landing, and the sign on it.
+        BlockData lamp = Bukkit.createBlockData("minecraft:lantern[hanging=true]");
+        for (int sx = -1; sx <= 1; sx += 2) {
+            block(ids, world, o.clone().add(sx * 2.3 - 0.5, eave - 1.3, -post - 0.5), lamp, 1.0f, 1.0f, 1.0f, false, null)
+                    .setBrightness(new Display.Brightness(15, 15));
+        }
+        block(ids, world, o.clone().add(-1.6, eave + 0.3, -post - 0.3), Material.SPRUCE_PLANKS.createBlockData(), 3.2f, 0.9f, 0.1f, false, null);
+        TextDisplay sign = world.spawn(o.clone().add(0.0, eave + 0.52, -post - 0.34), TextDisplay.class, text -> {
+            text.text(MineText.legacy("§6§l⚒ Brann's Forge"));
+            text.setBillboard(Display.Billboard.FIXED);
             text.setAlignment(TextDisplay.TextAlignment.CENTER);
             text.setShadowed(true);
             text.setDefaultBackground(false);
             text.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-            text.setViewRange(0.4f);
+            text.setRotation(180.0f, 0.0f);
+            text.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.3f, 1.3f, 1.3f), new AxisAngle4f()));
             tag(text);
         });
-        ids.add(plate.getUniqueId());
+        ids.add(sign.getUniqueId());
     }
 
     private void buildRecords(Location at, List<UUID> ids) {
         records = at.getWorld().spawn(at, TextDisplay.class, text -> {
             text.text(MineText.legacy(recordText()));
-            text.setBillboard(Display.Billboard.VERTICAL);
+            // Flat on its board, facing the yard (Robb 2026-12-09: "sowas soll nicht dem winkel des spielers folgen.
+            // dann sehen solche anzeigen immer scheisse aus"); 0.75 keeps it inside the three-plank frame.
+            text.setBillboard(Display.Billboard.FIXED);
+            text.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
+                    new Vector3f(0.75f, 0.75f, 0.75f), new AxisAngle4f()));
             text.setAlignment(TextDisplay.TextAlignment.LEFT);
             text.setShadowed(true);
             text.setLineWidth(260);
@@ -303,10 +413,8 @@ public final class MineProps implements Listener {
             spawned.setBlock(data);
             spawned.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(sx, sy, sz), new AxisAngle4f()));
             if (glow) {
-                spawned.setGlowing(true);
-                if (glowColor != null) {
-                    spawned.setGlowColorOverride(glowColor);
-                }
+                // full light only: a glowing outline shows through every wall (2026-12-04, Robb on the coals by Pip:
+                // "nich machen, das man sie durch blöcke sieht")
                 spawned.setBrightness(new Display.Brightness(15, 15));
             }
             tag(spawned);
@@ -358,7 +466,7 @@ public final class MineProps implements Listener {
             }
         }
         int now = Bukkit.getCurrentTick();
-        Location forge = anchor(Piece.DEEP_FORGE);
+        Location forge = live.containsKey(Piece.DEEP_FORGE) ? anchor(Piece.DEEP_FORGE) : null;
         boolean roaring = now < roarUntil;
         if (forge != null && forge.getWorld() != null && watched(forge)) {
             World world = forge.getWorld();
@@ -385,6 +493,22 @@ public final class MineProps implements Listener {
             if (roaring && now % 20 < 10) {
                 world.playSound(crucible, Sound.BLOCK_BLASTFURNACE_FIRE_CRACKLE, SoundCategory.BLOCKS, 1.0f, 0.7f);
             }
+        }
+        Location house = live.containsKey(Piece.FORGE_HOUSE) ? anchor(Piece.FORGE_HOUSE) : null;
+        if (house != null && house.getWorld() != null && watched(house)) {
+            World world = house.getWorld();
+            houseBreath = !houseBreath;
+            if (houseBellows != null && houseBellows.isValid()) {
+                houseBellows.setInterpolationDelay(0);
+                houseBellows.setInterpolationDuration(roaring ? 5 : 10);
+                houseBellows.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
+                        new Vector3f(1.1f, houseBreath ? 0.45f : 0.2f, 0.8f), new AxisAngle4f()));
+            }
+            if (houseCoals != null && houseCoals.isValid()) {
+                houseCoals.setBrightness(new Display.Brightness(houseBreath ? 15 : 11, 15));
+            }
+            world.spawnParticle(Particle.SMALL_FLAME, house.clone().add(-2.2, 2.05, -2.5), roaring ? 6 : 1, 0.2, 0.03, 0.3, 0.004);
+            world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, house.clone().add(-3.0, 7.5, -2.5), roaring ? 3 : 1, 0.1, 0.15, 0.1, 0.015);
         }
         if (ritualAt != null && now < ritualUntil && ritualAt.getWorld() != null) {
             World world = ritualAt.getWorld();
@@ -426,13 +550,14 @@ public final class MineProps implements Listener {
 
     /** A Mark was forged: sparks, lava and (for the big ones) a bell. */
     void forgeBurst(boolean big) {
-        Location forge = anchor(Piece.DEEP_FORGE);
+        // Brann's hearth in the forge house (the Deep Forge is gone)
+        Location forge = anchor(Piece.FORGE_HOUSE);
         roarUntil = Bukkit.getCurrentTick() + (big ? 20 * 10 : 20 * 5);
-        if (forge == null || forge.getWorld() == null) {
+        if (forge == null || forge.getWorld() == null || !live.containsKey(Piece.FORGE_HOUSE)) {
             return;
         }
         World world = forge.getWorld();
-        Location crucible = forge.clone().add(2.8, 2.1, -3.2);
+        Location crucible = forge.clone().add(-2.2, 2.1, -2.5);
         world.spawnParticle(Particle.LAVA, crucible, big ? 30 : 12, 0.4, 0.3, 0.4, 0.0);
         world.spawnParticle(Particle.FLAME, crucible, big ? 60 : 25, 0.5, 0.6, 0.5, 0.05);
         world.spawnParticle(Particle.ELECTRIC_SPARK, crucible, 30, 0.6, 0.6, 0.6, 0.2);

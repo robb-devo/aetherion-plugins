@@ -25,6 +25,20 @@ public final class BoosterApplier {
     private BoosterApplier() {
     }
 
+    /** Would {@link #apply} take this booster on this item right now (a free socket, the profile allows it)? */
+    public static boolean fits(ItemManager items, ItemStack item, BoosterType type) {
+        if (items == null || item == null || type == null || !items.isAetherionItem(item)
+                || items.getBoosterType(item) != null || items.getRarity(item) == null) {
+            return false;
+        }
+        ItemStats stats = items.getItemStats(item);
+        if (stats.getTotalBoosters() >= stats.boosterCapacity()) {
+            return false;
+        }
+        ItemProfile profile = items.getProfile(item);
+        return type.isCore() ? profile.allowsCoreBoosters() : profile.allowsSpecialBooster(type);
+    }
+
     public static Status apply(ItemManager items, ItemStack item, BoosterType type) {
         return apply(items, item, type, 1);
     }

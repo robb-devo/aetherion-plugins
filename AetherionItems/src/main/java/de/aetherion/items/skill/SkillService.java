@@ -1,5 +1,7 @@
 package de.aetherion.items.skill;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.items.AetherionItems;
@@ -153,8 +155,8 @@ public final class SkillService implements StatProvider, Listener {
             return "";
         }
         return de.aetherion.core.exile.Say.t(player,
-                "§7Opens at §fAetherion Level " + SLOT_LEVELS[slotIndex] + "§7.",
-                "§7Öffnet bei §fAetherion-Level " + SLOT_LEVELS[slotIndex] + "§7.");
+                "§7Opens at §fLevel " + SLOT_LEVELS[slotIndex] + "§7.",
+                "§7Öffnet bei §fLevel " + SLOT_LEVELS[slotIndex] + "§7.");
     }
 
     public String tabSlotLine(Player player, int slotIndex) {
@@ -289,8 +291,11 @@ public final class SkillService implements StatProvider, Listener {
             return;
         }
         int before = accountLevel(player);
-        of(player).bonusXp += scaleXp(player, (int) Math.min(Integer.MAX_VALUE, amount));
+        int gained = scaleXp(player, (int) Math.min(Integer.MAX_VALUE, amount));
+        of(player).bonusXp += gained;
         dirty = true;
+        // told in one fixed place, beside the EXP bar top left (callers no longer write their own "+N EXP" line)
+        de.aetherion.items.hud.StatusPanel.gained(player, gained);
         announceAccountLevel(player, before);
     }
 
@@ -1100,6 +1105,17 @@ public final class SkillService implements StatProvider, Listener {
         return null;
     }
 
+    /**
+     * EXP a skill level pays outright. 20 until 2026-12-06: Robb's fourth run reached Level 14 on a Morningbell
+     * speedrun ("viel zu schnell"; 10 to 15 is for those who do everything there). Fourteen early skill levels were
+     * 280 EXP of that; at 12 they are 168.
+     */
+    public static final int SKILL_LEVEL_EXP = 12;
+    /** Our own sounds (pack: sounds_ui.json; they point at stand-ins until the recorded ones are in). */
+    private static final String SOUND_LEVEL_UP = "aetherion:ui.level_up";
+    private static final String SOUND_LEVEL_UP_BIG = "aetherion:ui.level_up_big";
+    private static final String SOUND_SKILL_UP = "aetherion:ui.skill_up";
+
     private int scaleXp(Player player, int amount) {
         if (plugin.xpBoost() == null) {
             return amount;
@@ -1140,6 +1156,11 @@ public final class SkillService implements StatProvider, Listener {
         SkillSession.note(player, category, amount, level - startLevel);
         dirty = true;
         if (level > startLevel) {
+            // 2026-12-05 (Robb: "die skills zu leveln, bringt immer exp. wir zeigen an, man levelt skills, aber man
+            // selbst levelt gar nich"): every skill level pays Aetherion EXP outright, on top of the slow share the
+            // skill's own XP feeds into the pool. The level card says how much.
+            data.bonusXp += (long) SKILL_LEVEL_EXP * (level - startLevel);
+            de.aetherion.items.hud.StatusPanel.gained(player, (long) SKILL_LEVEL_EXP * (level - startLevel));
             queueLevelBeat(player, category, startLevel, level, utilityBefore, data.skillLevel(AetherSkill.Category.UTILITY));
         }
         announceAccountLevel(player, accountBefore);
@@ -1189,10 +1210,15 @@ public final class SkillService implements StatProvider, Listener {
         beats.sort(Comparator.comparingInt(LevelBeat::rank).reversed());
         LevelBeat lead = beats.get(0);
         List<String> extra = new ArrayList<>();
+        int levels = 0;
+        for (LevelBeat beat : beats) {
+            levels += Math.max(0, beat.to - beat.from);
+        }
         for (int i = 1; i < beats.size(); i++) {
             LevelBeat other = beats.get(i);
             extra.add(levelColor(other.to) + other.skill.plain() + " §f" + other.to);
         }
+        // the EXP these levels pay is told beside the EXP bar (StatusPanel.gained), not as one more row here
         playBeat(player, lead, extra);
     }
 
@@ -1235,8 +1261,11 @@ public final class SkillService implements StatProvider, Listener {
                 header = opened.isEmpty() ? null : t(player, "New talent", "Neues Talent");
                 title = name + " §f" + beat.to;
                 accent = "§a";
-                player.playSound(player.getLocation(), opened.isEmpty() ? Sound.ENTITY_PLAYER_LEVELUP : Sound.UI_TOAST_CHALLENGE_COMPLETE,
-                        opened.isEmpty() ? 0.35f : 0.6f, opened.isEmpty() ? 1.6f : 1.25f);
+                if (opened.isEmpty()) {
+                    player.playSound(player.getLocation(), SOUND_SKILL_UP, org.bukkit.SoundCategory.MASTER, 0.6f, 1.0f);
+                } else {
+                    player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.25f);
+                }
             }
         }
         for (AetherSkill talent : opened) {
@@ -1296,7 +1325,7 @@ public final class SkillService implements StatProvider, Listener {
 
     private static void showTitle(Player player, String title, String subtitle) {
         var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 legacy.deserialize(title),
                 legacy.deserialize(subtitle),
                 net.kyori.adventure.title.Title.Times.times(
@@ -1307,17 +1336,17 @@ public final class SkillService implements StatProvider, Listener {
         ));
     }
 
-    /** Personal ring of rarity-colored dust — only the player sees it. */
+    /** A ring in the rarity's colour round the player's feet: a display effect only they see (no particles). */
     private static void rarityRing(Player player, Rarity rarity) {
         org.bukkit.Location base = player.getLocation().add(0, 0.15, 0);
-        org.bukkit.Particle.DustOptions dust = new org.bukkit.Particle.DustOptions(rarity.getArmorColor(), 1.1f);
-        for (int i = 0; i < 18; i++) {
-            double angle = (Math.PI * 2.0d * i) / 18.0d;
-            player.spawnParticle(
-                    org.bukkit.Particle.DUST,
-                    base.clone().add(Math.cos(angle) * 0.9d, 0.0d, Math.sin(angle) * 0.9d),
-                    1, 0.0d, 0.02d, 0.0d, 0.0d, dust
-            );
+        org.bukkit.Color color = rarity.getArmorColor();
+        try {
+            de.aetherion.core.api.Vfx.only(player, () -> {
+                de.aetherion.core.api.Vfx.ring(base, color, 1.8, 16);
+                de.aetherion.core.api.Vfx.pillar(base, color, 0.5, 2.2, 14);
+            });
+        } catch (LinkageError | RuntimeException ignored) {
+            // no display effects on this server: the card and the sound carry the moment
         }
     }
 
@@ -1348,6 +1377,27 @@ public final class SkillService implements StatProvider, Listener {
                 return RANK_RARITY;
             }
             return RANK_NONE;
+        }
+    }
+
+    /**
+     * The small popup under the compass for the world pace (Robb: "mit kleinem Pop-up rechts oben, so im Sinne von,
+     * ey, hast du jetzt Speedboost"); one chat line where the pack-drawn HUD is off.
+     */
+    private void worldPaceNote(Player player) {
+        String title = t(player, "World pace", "Weltschritt");
+        String row = t(player, "You walk faster from now on. For good.", "Du läufst ab jetzt schneller. Dauerhaft.");
+        boolean shown = false;
+        try {
+            var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
+            shown = de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.ARROW,
+                    legacy.deserialize(title), net.kyori.adventure.text.format.NamedTextColor.AQUA,
+                    List.of(legacy.deserialize("§7" + row)), 160);
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core without the notes: the chat line below says it
+        }
+        if (!shown) {
+            player.sendMessage("§b✦ " + title + " §8· §7" + row);
         }
     }
 
@@ -1394,25 +1444,50 @@ public final class SkillService implements StatProvider, Listener {
                     "§a+" + gain + " Schaden §8· §c+" + gain + " Leben"));
             refresh(player);
         }
-        // World pace (silent move/jump) kicks in at Lv.3 — refresh attributes, no announcement.
+        // World pace (faster walk, a slightly higher jump) kicks in at Lv.3. It used to arrive without a word
+        // (2026-12-03, David's playtest: "manchmal bekommt man irgendwie einfach moving speed, das ist ominös"):
+        // the card now says so.
         if (previous < 3 && current >= 3) {
             refresh(player);
+            worldPaceNote(player);
         }
         claimLevelShards(player, rows);
-        String title = "§6Aetherion Level " + AetherionLevel.coloredLevel(current);
+        String title = "§6Level " + AetherionLevel.coloredLevel(current);
         String next = nextGateLine(player, current);
-        boolean shown = big
-                ? de.aetherion.items.util.CardsBridge.big(player, t(player, "Level up", "Level-Up"), title, rows, null, next, "§6", null)
-                : de.aetherion.items.util.CardsBridge.note(player, "✦", title, rows, next);
-        if (big) {
-            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.05f);
-        } else if (current % 10 == 0) {
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.45f, 1.35f);
-        } else {
-            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.2f);
+        // 2026-12-06 (Robb's fourth run: "ein Level-Up ... sollte auch so ein kleiner MMORPG-Moment sein mit Sound"):
+        // every level raises the banner top middle ("Level 5", drawn by the pack, fixed on the screen), plays the
+        // level-up sound and sends a gold ring up round the player (display effects, no particles). What the level
+        // opened follows as before: a note under the compass, or the big card when a gate opened.
+        boolean moment = false;
+        try {
+            if (de.aetherion.core.api.HudCanvas.draws(player)) {
+                try {
+                    de.aetherion.core.api.HudStage.burst(player, "Level " + current, t(player, "Level up", "Level-Up"));
+                } catch (LinkageError older) {
+                    de.aetherion.core.api.HudStage.banner(player, "Level " + current, t(player, "Level up", "Level-Up"));
+                }
+                moment = true;
+            }
+            org.bukkit.Location feet = player.getLocation().add(0, 0.1, 0);
+            org.bukkit.Color gold = org.bukkit.Color.fromRGB(0xFFC64A);
+            de.aetherion.core.api.Vfx.ring(feet, gold, 1.6, 14);
+            de.aetherion.core.api.Vfx.pillar(feet, gold, 0.55, big ? 3.2 : 2.4, big ? 22 : 16);
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core: the card below says it alone
         }
+        boolean shown;
+        if (big) {
+            shown = de.aetherion.items.util.CardsBridge.big(player, t(player, "Level up", "Level-Up"), title, rows, null, next, "§6", null);
+        } else if (moment && rows.isEmpty()) {
+            // the banner is the whole moment: no second popup for a plain level
+            shown = true;
+        } else {
+            shown = de.aetherion.items.util.CardsBridge.note(player, "✦", title, rows, next);
+        }
+        player.playSound(player.getLocation(), big || current % 10 == 0 ? SOUND_LEVEL_UP_BIG : SOUND_LEVEL_UP,
+                org.bukkit.SoundCategory.MASTER, 0.9f, 1.0f);
         if (!shown) {
-            player.sendMessage("§6Aetherion Level §f" + previous + " §7→ " + AetherionLevel.coloredLevel(current));
+            player.sendMessage("§6Level §f" + previous + " §7→ " + AetherionLevel.coloredLevel(current));
             for (String row : rows) {
                 player.sendMessage("§8   " + row);
             }

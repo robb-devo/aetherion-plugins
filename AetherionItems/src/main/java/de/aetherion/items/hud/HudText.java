@@ -82,10 +82,35 @@ final class HudText {
         boolean b = state == TextDecoration.State.NOT_SET ? bold : state == TextDecoration.State.TRUE;
         if (component instanceof TextComponent text && !text.content().isEmpty()) {
             legacy(text.content(), here, b, out);
+        } else if (component instanceof net.kyori.adventure.text.KeybindComponent keybind) {
+            // the HUD draws text itself and cannot ask the client for a binding: the default key stands there
+            // (before 2026-12-06 a key vanished here without a trace, and players looked for a key nobody showed)
+            legacy(defaultKey(keybind.keybind()), here, b, out);
         }
         for (Component child : component.children()) {
             walk(child, here, b, out);
         }
+    }
+
+    /** The vanilla default key of a binding, in words a player finds on the keyboard. */
+    static String defaultKey(String binding) {
+        return switch (binding == null ? "" : binding) {
+            case "key.swapOffhand" -> "F";
+            case "key.sneak" -> "Shift";
+            case "key.jump" -> "Space";
+            case "key.sprint" -> "Ctrl";
+            case "key.use" -> "Right click";
+            case "key.attack" -> "Left click";
+            case "key.drop" -> "Q";
+            case "key.inventory" -> "E";
+            case "key.forward" -> "W";
+            case "key.back" -> "S";
+            case "key.left" -> "A";
+            case "key.right" -> "D";
+            case "key.chat" -> "T";
+            case "key.pickItem" -> "Middle click";
+            default -> binding == null ? "" : binding.replace("key.", "");
+        };
     }
 
     /** Legacy codes inside one stretch: a colour switches tint and ends bold, §l bolds, §r returns to the base. */
@@ -150,6 +175,51 @@ final class HudText {
             out.add(run);
         }
         // trim the ends (bar titles often start or end on spacing)
+        while (!out.isEmpty() && out.get(0).text().isBlank()) {
+            out.remove(0);
+        }
+        while (!out.isEmpty() && out.get(out.size() - 1).text().isBlank()) {
+            out.remove(out.size() - 1);
+        }
+        if (!out.isEmpty()) {
+            Run first = out.get(0);
+            out.set(0, new Run(first.text().stripLeading(), first.tint(), first.bold()));
+            Run last = out.get(out.size() - 1);
+            out.set(out.size() - 1, new Run(last.text().stripTrailing(), last.tint(), last.bold()));
+        }
+        return out;
+    }
+
+    /**
+     * A title's rows: the parts between {@code ¦} marks (2026-12-09, Otto's orders one per line), each trimmed. A
+     * title without a mark is one row.
+     */
+    static List<List<Run>> rows(List<Run> runs) {
+        List<List<Run>> rows = new ArrayList<>();
+        List<Run> row = new ArrayList<>();
+        for (Run run : runs) {
+            String text = run.text();
+            int from = 0;
+            int mark;
+            while ((mark = text.indexOf('\u00a6', from)) >= 0) {
+                if (mark > from) {
+                    row.add(new Run(text.substring(from, mark), run.tint(), run.bold()));
+                }
+                rows.add(trimmed(row));
+                row = new ArrayList<>();
+                from = mark + 1;
+            }
+            if (from < text.length()) {
+                row.add(from == 0 ? run : new Run(text.substring(from), run.tint(), run.bold()));
+            }
+        }
+        rows.add(trimmed(row));
+        rows.removeIf(HudText::blank);
+        return rows;
+    }
+
+    private static List<Run> trimmed(List<Run> row) {
+        List<Run> out = new ArrayList<>(row);
         while (!out.isEmpty() && out.get(0).text().isBlank()) {
             out.remove(0);
         }

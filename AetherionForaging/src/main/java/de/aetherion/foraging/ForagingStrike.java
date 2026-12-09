@@ -76,7 +76,7 @@ final class ForagingStrike {
         } else if (hits >= needed - 1) {
             out.append(de ? "§fnoch ein Schlag!" : "§fone more hit!");
         } else {
-            out.append(de ? "§7schlag weiter auf den Stamm" : "§7keep hitting the trunk");
+            out.append(de ? "§eschlag weiter auf den Stamm" : "§ekeep hitting the trunk");
         }
         out.append(streakTag(streak));
         return out.toString();
@@ -84,7 +84,7 @@ final class ForagingStrike {
 
     /** Look-ahead: an axe on a living trunk, before the first hit. */
     static String previewTitle(boolean de, int streak) {
-        return "§2" + (de ? "Fällen" : "Fell") + "  §aREADY §8· §7"
+        return "§2" + (de ? "Fällen" : "Fell") + "  §aREADY §8· §e"
                 + (de ? "auf den Stamm schlagen, bis er fällt" : "hit the trunk until it falls")
                 + streakTag(streak);
     }

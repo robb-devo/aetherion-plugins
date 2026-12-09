@@ -370,7 +370,8 @@ public class ForagingListener implements Listener {
         event.setCancelled(true);
         FellAim live = pulses.get(player.getUniqueId());
         if (live != null && live.job == job) {
-            if (live.chop(player)) {
+            boolean down = live.chop(player);
+            if (down) {
                 resolveChop(live);
             }
             return;
@@ -458,7 +459,8 @@ public class ForagingListener implements Listener {
                 }
                 return;
             }
-            if (pulse.chop(player)) {
+            boolean down = pulse.chop(player);
+            if (down) {
                 resolveChop(pulse);
             } else {
                 hud.aiming(player, pulse, streaks.current(pulse.playerId));
@@ -2109,6 +2111,12 @@ public class ForagingListener implements Listener {
         if (inForageIsle(at) || (at != null && GrownTrees.islandWorld(at.getWorld()))) {
             return dropLog(source);
         }
+        // 2026-12-06 (Robb's fourth run: "wenn ich ne birke fälle, dann bekomm ich auch birkenholz. aktuell gibts nur
+        // oak"): a tree gives its own wood everywhere. The old rule (every tree outside the Forage Isle pays oak,
+        // foraging.force-drop) only comes back with foraging.own-wood: false.
+        if (plugin.getConfig().getBoolean("foraging.own-wood", true)) {
+            return dropLog(source);
+        }
         String forced = plugin.getConfig().getString("foraging.force-drop", "OAK_LOG");
         if (forced != null && !forced.isBlank()) {
             try {
@@ -2145,8 +2153,7 @@ public class ForagingListener implements Listener {
             if (at != null && at.getWorld() != null) {
                 at.getWorld().dropItemNaturally(at.clone().add(0.5, 0.2, 0.5), stack);
             } else {
-                player.getInventory().addItem(stack).values()
-                        .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
             }
         }
     }

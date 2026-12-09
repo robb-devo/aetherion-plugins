@@ -70,11 +70,14 @@ public final class OreTrollListener implements Listener {
     private final Map<UUID, UUID> liveTrolls = new ConcurrentHashMap<>();
     /** Players for whom trolls are open. Once open it stays open, so the quest lookup runs only until then. */
     private final java.util.Set<UUID> trollsOpen = ConcurrentHashMap.newKeySet();
+    /** The troll's own body and voice over the zombie. */
+    private final OreTrollLook look;
 
     public OreTrollListener(JavaPlugin plugin, ItemManager itemManager) {
         this.plugin = plugin;
         this.itemManager = itemManager;
         this.tag = ItemKeys.key("ore_troll");
+        this.look = new OreTrollLook(plugin);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickKeepAlive, 40L, 40L);
     }
 
@@ -112,6 +115,15 @@ public final class OreTrollListener implements Listener {
     }
 
     public void maybeSpawn(Player player, Location at) {
+        maybeSpawn(player, at, false);
+    }
+
+    /**
+     * @param vacuumed the ore was pulled in by Vein Siphon, not struck by hand. Such ore rolls the plain chance only:
+     *                 with the quick first-page chance on every pulled ore, the first troll stood there at the very
+     *                 first strike (playtest 2026-12-03).
+     */
+    public void maybeSpawn(Player player, Location at, boolean vacuumed) {
         if (player == null || at == null || at.getWorld() == null) {
             return;
         }
@@ -121,7 +133,8 @@ public final class OreTrollListener implements Listener {
         if (!trollsOpen(player)) {
             return;
         }
-        if (ThreadLocalRandom.current().nextDouble() >= (firstPage(player) ? FIRST_SPAWN_CHANCE : SPAWN_CHANCE)) {
+        double chance = !vacuumed && firstPage(player) ? FIRST_SPAWN_CHANCE : SPAWN_CHANCE;
+        if (ThreadLocalRandom.current().nextDouble() >= chance) {
             return;
         }
         Location ore = at.clone();
@@ -147,19 +160,72 @@ public final class OreTrollListener implements Listener {
     }
 
     /**
-     * Trolls crawl for everyone from the Shaft Foreman on (R-24): First Shift handed out, running or done.
-     * Players the Surveyor already sent hunting stay open too.
+     * Trolls crawl once the player is kitted (Robb 2026-12-03: full gear and a few boosters first, then the trolls):
+     * Quests decides ({@code Strands#trollsReady}: on the Mining road the pick carries its first booster). Players the
+     * Surveyor already sent hunting stay open too.
      */
     private boolean trollsOpen(Player player) {
         UUID id = player.getUniqueId();
         if (trollsOpen.contains(id)) {
             return true;
         }
-        if (BlueprintHunt.unlocked(player) || foremanShiftStarted(player)) {
+        if (BlueprintHunt.unlocked(player) || questsSayReady(player)) {
             trollsOpen.add(id);
             return true;
         }
         return false;
+    }
+
+    /** Quests' answer; an older Quests jar without it keeps the old rule (First Shift handed out, R-24). */
+    private static boolean questsSayReady(Player player) {
+        try {
+            Object result = Class.forName("de.aetherion.quests.listener.Strands")
+                    .getMethod("trollsReady", Player.class)
+                    .invoke(null, player);
+            return Boolean.TRUE.equals(result);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
+            return foremanShiftStarted(player);
+        }
+    }
+
+    /** A living troll that crawled out for this player (the Mining road's arrow points at it), or null. */
+    public Location trollOf(Player player) {
+        if (player == null) {
+            return null;
+        }
+        for (Map.Entry<UUID, UUID> entry : liveTrolls.entrySet()) {
+            if (!player.getUniqueId().equals(entry.getValue())) {
+                continue;
+            }
+            Entity troll = plugin.getServer().getEntity(entry.getKey());
+            if (troll != null && troll.isValid() && !troll.isDead() && troll.getWorld().equals(player.getWorld())) {
+                return troll.getLocation();
+            }
+        }
+        return null;
+    }
+
+    private static boolean german(Player player) {
+        try {
+            return de.aetherion.core.api.AetherServices.german(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    /** The small popup under the compass; false where the pack-drawn HUD is off. */
+    private static boolean note(Player player, String title, String... rows) {
+        try {
+            var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
+            java.util.List<net.kyori.adventure.text.Component> lines = new java.util.ArrayList<>();
+            for (String row : rows) {
+                lines.add(legacy.deserialize("§7" + row));
+            }
+            return de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.PICK,
+                    legacy.deserialize(title), net.kyori.adventure.text.format.NamedTextColor.GOLD, lines, 200);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
     }
 
     /** First Shift is ACTIVE, READY or COMPLETED. Uses only long-standing Quests API, so old Quests jars still answer. */
@@ -206,7 +272,9 @@ public final class OreTrollListener implements Listener {
             zombie.setCanPickupItems(false);
             zombie.setRemoveWhenFarAway(false);
             zombie.setPersistent(true);
-            zombie.setSilent(false);
+            // unseen and silent: OreTrollLook draws the troll over it and gives it its voice
+            zombie.setSilent(true);
+            zombie.setInvisible(true);
             zombie.customName(net.kyori.adventure.text.Component.text(
                     DISPLAY,
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
@@ -228,19 +296,31 @@ public final class OreTrollListener implements Listener {
         if (aggro != null) {
             troll.setTarget(aggro);
         }
+        look.dress(troll);
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (troll.isValid() && !troll.isDead()) {
                 de.aetherion.items.world.WildlifeLooks.attachOreTroll(troll);
             }
         });
-        world.playSound(spot, Sound.ENTITY_ZOMBIE_VILLAGER_CURE, 0.55f, 1.6f);
-        world.playSound(spot, Sound.BLOCK_STONE_BREAK, 0.45f, 0.7f);
         if (aggro != null) {
-            aggro.sendMessage("§6✦ §eTiny Ore Troll §7crawls out of the vein!");
-            ActionBarLane.show(aggro, net.kyori.adventure.text.Component.text(
-                    "Pickaxe only · rarity = damage",
-                    net.kyori.adventure.text.format.NamedTextColor.YELLOW
-            ));
+            // nothing of it in the chat (Robb 2026-12-05): a note under the compass, the action bar where the
+            // pack's HUD is off
+            boolean de = german(aggro);
+            boolean shown = firstPage(aggro)
+                    // the first one is announced (playtest 2026-12-03: "nichts reagiert darauf")
+                    ? note(aggro, de ? "Erz-Troll!" : "Ore Troll!",
+                            de ? "Er trägt eine Blaupausen-Seite." : "It carries a blueprint page.",
+                            de ? "Schlag ihn mit der Spitzhacke." : "Strike it with your pickaxe.")
+                    : note(aggro, de ? "Erz-Troll!" : "Ore Troll!",
+                            de ? "Nur die Spitzhacke trifft ihn." : "Only a pickaxe hurts it.",
+                            de ? "Seltenheit = Schaden" : "Rarity = damage");
+            if (!shown) {
+                ActionBarLane.show(aggro, net.kyori.adventure.text.Component.text(
+                        de ? "Erz-Troll! Nur mit der Spitzhacke · Seltenheit = Schaden"
+                                : "Ore Troll! Pickaxe only · rarity = damage",
+                        net.kyori.adventure.text.format.NamedTextColor.YELLOW
+                ));
+            }
         }
         return troll;
     }
@@ -324,9 +404,8 @@ public final class OreTrollListener implements Listener {
         ItemStack hand = attacker.getInventory().getItemInMainHand();
         if (!isPickaxe(hand)) {
             event.setCancelled(true);
-            attacker.sendMessage("§c✦ §7Ore Trolls only take damage from a §epickaxe§7.");
             ActionBarLane.show(attacker, net.kyori.adventure.text.Component.text(
-                    "Needs a pickaxe",
+                    german(attacker) ? "Nur die Spitzhacke trifft ihn" : "Only a pickaxe hurts it",
                     net.kyori.adventure.text.format.NamedTextColor.RED
             ));
             return;
@@ -390,6 +469,21 @@ public final class OreTrollListener implements Listener {
             return;
         }
         event.setDamage(Math.min(event.getDamage(), TROLL_HIT_CAP));
+        look.punch(damager);
+    }
+
+    /** A hit that stood (and did not kill it): the troll flinches and yelps. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTrollHurt(org.bukkit.event.entity.EntityDamageEvent event) {
+        if (event.getEntity() instanceof LivingEntity troll && isOreTroll(troll)
+                && event.getFinalDamage() > 0 && troll.getHealth() - event.getFinalDamage() > 0) {
+            look.flinch(troll);
+        }
+    }
+
+    /** Plugin stop: the trolls' bodies go with it (the zombies under them are leftovers the next start removes). */
+    public void shutdown() {
+        look.shutdown();
     }
 
     /** Don't vanish when your target dies — retarget or hold the spot. */
@@ -439,13 +533,19 @@ public final class OreTrollListener implements Listener {
         liveTrolls.remove(event.getEntity().getUniqueId());
         event.getDrops().clear();
         event.setDroppedExp(0);
+        look.crumble(event.getEntity());
         Player killer = event.getEntity().getKiller();
         if (killer == null) {
             return;
         }
         killer.playSound(killer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 0.8f);
-        if (!firstPage(killer) && ThreadLocalRandom.current().nextDouble() >= BLUEPRINT_CHANCE) {
-            killer.sendMessage("§6Tiny Ore Troll §7crumbles — no schematic this time.");
+        boolean de = german(killer);
+        boolean first = firstPage(killer);
+        if (!first && ThreadLocalRandom.current().nextDouble() >= BLUEPRINT_CHANCE) {
+            ActionBarLane.show(killer, net.kyori.adventure.text.Component.text(
+                    de ? "Der Erz-Troll zerbröselt. Diesmal ohne Seite." : "The Ore Troll crumbles. No page this time.",
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY
+            ));
             return;
         }
         AetherionItems items = AetherionItems.getInstance();
@@ -465,7 +565,17 @@ public final class OreTrollListener implements Listener {
         if (items.blueprintUnlocks() != null) {
             items.blueprintUnlocks().markCollected(killer, kind.id());
         }
-        killer.sendMessage("§b✦ §fBlueprint: " + kind.display() + " §7— take it to the §eSurveyor§7.");
+        // the page is named in a note, not in the chat; the chat only where the pack's HUD is off
+        boolean shown = first
+                ? note(killer, (de ? "Blaupause: " : "Blueprint: ") + kind.display(),
+                        de ? "Der Surveyor stempelt sie," : "The Surveyor stamps it",
+                        de ? "tiefer in der Shabby Mine." : "deeper in the Shabby Mine.")
+                : note(killer, (de ? "Blaupause: " : "Blueprint: ") + kind.display(),
+                        de ? "Bring sie zum Surveyor." : "Take it to the Surveyor.");
+        if (!shown) {
+            killer.sendMessage(de ? "§b✦ §fBlaupause: " + kind.display() + " §7· bring sie zum §eSurveyor§7."
+                    : "§b✦ §fBlueprint: " + kind.display() + " §7· take it to the §eSurveyor§7.");
+        }
         killer.playSound(killer.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.75f, 1.35f);
     }
 

@@ -1,5 +1,7 @@
 package de.aetherion.items.casino;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.CoinService;
 import de.aetherion.items.util.GuiItems;
@@ -86,30 +88,40 @@ final class CasinoGames {
     private static final int ROULETTE_SPIN = 51;
     private static final int ROULETTE_PURSE = 53;
 
-    static final String SLOTS_TITLE = "§8✦ §6§lSLOTS §8✦";
-    static final String ROULETTE_TITLE = "§8✦ §4§lROULETTE §8✦";
+    /**
+     * The casino's own pages (AetherionItems/tools/gen_casino_art.py, registered in gen_gui_chrome.THEMES): the
+     * Lullvane frame and plate round night velvet, brass sockets under the bulbs, the reel window, the wheel. A
+     * title is the page shift and one 256 px glyph, always WHITE.
+     */
+    static final char PAGE_LOBBY = '\ue02d';
+    static final char PAGE_SLOTS = '\ue02e';
+    static final char PAGE_ROULETTE = '\ue02f';
+
+    /** Pack art on the casino's glass (gen_casino_art.py, CustomModelData 8500..): without the pack, the old glass. */
+    private static final int ART_BULB_OFF = 8500;
+    private static final int ART_LAMP_OFF = 8515;
+    private static final int ART_LAMP_WIN = 8516;
+    private static final int ART_REEL_BLANK = 8520;
+    private static final int ART_FELT_WON = 8521;
+    private static final int ART_VEIL = 8522;
 
     /** Bulbs that chase around the edge of each screen, listed in running order. */
     private static final int[] SLOTS_LIGHTS = {0, 2, 3, 5, 6, 52, 50, 48, 46};
     private static final int[] ROULETTE_LIGHTS = {0, 1, 7, 8, 17, 26, 35, 44, 52, 50, 43, 37, 36, 27, 18, 9};
-    private static final int[] ROULETTE_WOOD = {11, 15, 20, 24, 29, 33};
     private static final int[] ROULETTE_FELT = {12, 13, 14, 21, 23, 30, 31, 32};
     static final int[] LOBBY_LIGHTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 17, 26, 25, 24, 23, 21, 20, 19, 18, 9};
-    /** Book-page marks of the two tables (after the slot arrays they are built from). */
-    private static final Map<Integer, ChromePage.Mark> SLOTS_MARKS = slotsMarks();
-    private static final Map<Integer, ChromePage.Mark> ROULETTE_MARKS = rouletteMarks();
-
-    private static final ItemStack BULB_OFF = GuiItems.named(Material.BLACK_STAINED_GLASS_PANE, " ");
-    private static final ItemStack BULB_GOLD = GuiItems.named(Material.YELLOW_STAINED_GLASS_PANE, " ");
-    private static final ItemStack BULB_AMBER = GuiItems.named(Material.ORANGE_STAINED_GLASS_PANE, " ");
-    private static final ItemStack BULB_RED = GuiItems.named(Material.RED_STAINED_GLASS_PANE, " ");
-    private static final ItemStack BULB_WHITE = GuiItems.named(Material.WHITE_STAINED_GLASS_PANE, " ");
-    private static final ItemStack BULB_PINK = GuiItems.named(Material.MAGENTA_STAINED_GLASS_PANE, " ");
-    private static final ItemStack BULB_PURPLE = GuiItems.named(Material.PURPLE_STAINED_GLASS_PANE, " ");
+    /** Marquee bulbs: lit ones breathe on their own (animated textures), the server only moves the colours. */
+    private static final ItemStack BULB_OFF = art(Material.BLACK_STAINED_GLASS_PANE, ART_BULB_OFF);
+    private static final ItemStack BULB_GOLD = art(Material.YELLOW_STAINED_GLASS_PANE, 8501);
+    private static final ItemStack BULB_AMBER = art(Material.ORANGE_STAINED_GLASS_PANE, 8502);
+    private static final ItemStack BULB_RED = art(Material.RED_STAINED_GLASS_PANE, 8503);
+    private static final ItemStack BULB_WHITE = art(Material.WHITE_STAINED_GLASS_PANE, 8504);
+    private static final ItemStack BULB_PINK = art(Material.MAGENTA_STAINED_GLASS_PANE, 8505);
+    private static final ItemStack BULB_PURPLE = art(Material.PURPLE_STAINED_GLASS_PANE, 8506);
     private static final ItemStack[] BULB_RAINBOW = {
             BULB_GOLD,
-            GuiItems.named(Material.LIME_STAINED_GLASS_PANE, " "),
-            GuiItems.named(Material.LIGHT_BLUE_STAINED_GLASS_PANE, " "),
+            art(Material.LIME_STAINED_GLASS_PANE, 8507),
+            art(Material.LIGHT_BLUE_STAINED_GLASS_PANE, 8508),
             BULB_PINK,
             BULB_AMBER
     };
@@ -152,9 +164,9 @@ final class CasinoGames {
         if (banked != null && banked > 0) {
             holder.freeSpinsLeft = banked;
         }
-        Inventory inventory = Bukkit.createInventory(holder, 54, SLOTS_TITLE);
+        Inventory inventory = Bukkit.createInventory(holder, 54, page(PAGE_SLOTS));
         paintSlots(player, inventory, holder);
-        ChromePage.open(player, inventory, ChromePage.Theme.CASINO, SLOTS_TITLE, SLOTS_MARKS, false);
+        player.openInventory(inventory);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, 1.35f);
         player.playSound(player.getLocation(), Sound.BLOCK_PISTON_EXTEND, 0.25f, 1.6f);
         if (holder.freeSpinsLeft > 0) {
@@ -164,9 +176,9 @@ final class CasinoGames {
 
     void openRoulette(Player player) {
         RouletteHolder holder = new RouletteHolder(betFor(player));
-        Inventory inventory = Bukkit.createInventory(holder, 54, ROULETTE_TITLE);
+        Inventory inventory = Bukkit.createInventory(holder, 54, page(PAGE_ROULETTE));
         paintRoulette(player, inventory, holder);
-        ChromePage.open(player, inventory, ChromePage.Theme.ROULETTE, ROULETTE_TITLE, ROULETTE_MARKS, false);
+        player.openInventory(inventory);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, 0.8f);
         player.playSound(player.getLocation(), Sound.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.4f, 0.7f);
     }
@@ -210,9 +222,9 @@ final class CasinoGames {
         if (stillSlots(player, holder)) {
             return;
         }
-        Inventory inventory = Bukkit.createInventory(holder, 54, SLOTS_TITLE);
+        Inventory inventory = Bukkit.createInventory(holder, 54, page(PAGE_SLOTS));
         paintSlots(player, inventory, holder);
-        ChromePage.open(player, inventory, ChromePage.Theme.CASINO, SLOTS_TITLE, SLOTS_MARKS, false);
+        player.openInventory(inventory);
         CasinoService.say(player, "Spin's live. ESC doesn't void the table — wait it out, then Back.");
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.45f, 0.8f);
     }
@@ -227,9 +239,9 @@ final class CasinoGames {
         if (stillRoulette(player, holder)) {
             return;
         }
-        Inventory inventory = Bukkit.createInventory(holder, 54, ROULETTE_TITLE);
+        Inventory inventory = Bukkit.createInventory(holder, 54, page(PAGE_ROULETTE));
         paintRoulette(player, inventory, holder);
-        ChromePage.open(player, inventory, ChromePage.Theme.ROULETTE, ROULETTE_TITLE, ROULETTE_MARKS, false);
+        player.openInventory(inventory);
         CasinoService.say(player, "Ball's still rolling. ESC doesn't void the spin.");
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.45f, 0.8f);
     }
@@ -580,7 +592,7 @@ final class CasinoGames {
                 NamedTextColor.LIGHT_PURPLE,
                 TextDecoration.BOLD
         ));
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 Component.text("FREE SPINS", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD),
                 Component.text(books + " books  ·  +" + awarded, NamedTextColor.YELLOW),
                 Title.Times.times(Duration.ofMillis(80), Duration.ofMillis(1600), Duration.ofMillis(280))
@@ -630,8 +642,9 @@ final class CasinoGames {
             if (line == Payline.MAGENTA) {
                 continue;
             }
-            Material material = gold ? Material.GOLD_BLOCK : line.pane;
-            ItemStack pane = GuiItems.named(material, gold ? line.chat + "§lWIN" : line.chat + line.hint);
+            ItemStack pane = gold
+                    ? ChromePage.icon(GuiItems.named(Material.GOLD_BLOCK, line.chat + "§lWIN"), ART_LAMP_WIN)
+                    : ChromePage.icon(GuiItems.named(line.pane, line.chat + line.hint), line.art);
             inventory.setItem(edgeSlot(line.edgeRow, true), pane.clone());
             inventory.setItem(edgeSlot(line.edgeRow, false), pane.clone());
         }
@@ -791,7 +804,7 @@ final class CasinoGames {
         } else {
             CasinoService.say(player, hit.loseLine(number));
             ActionBarLane.show(player, Component.text(number + "  ·  HOUSE", NamedTextColor.DARK_GRAY, TextDecoration.BOLD));
-            player.showTitle(Title.title(
+            HudStage.title(player, Title.title(
                     Component.empty(),
                     Component.text(hit.word + " " + number, hit.title, TextDecoration.BOLD)
                             .append(Component.text("  ·  no win", NamedTextColor.DARK_GRAY)),
@@ -926,7 +939,7 @@ final class CasinoGames {
                         : Component.text(word, headColor, TextDecoration.BOLD);
                 Component sub = Component.text("+" + format(shown) + " coins",
                         last ? NamedTextColor.GOLD : NamedTextColor.YELLOW, TextDecoration.BOLD);
-                player.showTitle(Title.title(head, sub, Title.Times.times(
+                HudStage.title(player, Title.title(head, sub, Title.Times.times(
                         Duration.ZERO,
                         Duration.ofMillis(last ? 1500 : 400),
                         Duration.ofMillis(last ? 350 : 0)
@@ -977,8 +990,9 @@ final class CasinoGames {
             Payline line = lineForRow(row);
             boolean on = line != null && line.ordinal() < holder.lines;
             ItemStack edge = on
-                    ? GuiItems.named(line.pane, line.chat + "§l" + line.hint, "§7This line pays.")
-                    : GuiItems.named(Material.GRAY_STAINED_GLASS_PANE, "§8Line off", "§7Add lines to turn it on.");
+                    ? ChromePage.icon(GuiItems.named(line.pane, line.chat + "§l" + line.hint, "§7This line pays."), line.art)
+                    : ChromePage.icon(GuiItems.named(Material.GRAY_STAINED_GLASS_PANE, "§8Line off",
+                            "§7Add lines to turn it on."), ART_LAMP_OFF);
             inventory.setItem(edgeSlot(row, true), edge.clone());
             inventory.setItem(edgeSlot(row, false), edge.clone());
         }
@@ -1050,7 +1064,8 @@ final class CasinoGames {
         paintLights(inventory, slotsLights(player), holder.fx, Bukkit.getCurrentTick(), false);
         holder.lightsKey = lightsKey(holder.fx, Bukkit.getCurrentTick());
         if (holder.window == null) {
-            ItemStack blank = GuiItems.named(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "§8?", "§7Pull the lever.");
+            ItemStack blank = ChromePage.icon(GuiItems.named(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "§8?",
+                    "§7Pull the lever."), ART_REEL_BLANK);
             for (int col = 0; col < REEL_COLS; col++) {
                 for (int row = 0; row < REEL_ROWS; row++) {
                     inventory.setItem(reelSlot(row, col), blank.clone());
@@ -1096,24 +1111,21 @@ final class CasinoGames {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             inventory.setItem(slot, ChromePage.spacer());
         }
-        ItemStack wood = GuiItems.named(Material.BROWN_STAINED_GLASS_PANE, " ");
-        for (int slot : ROULETTE_WOOD) {
-            inventory.setItem(slot, wood.clone());
-        }
-        Material feltMaterial = Material.GREEN_STAINED_GLASS_PANE;
+        // The page draws the wood and the felt; after a spin the felt shines gold (won) or goes dark (lost).
         if (holder.dimmed) {
-            feltMaterial = holder.lastWon ? Material.YELLOW_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
-        }
-        ItemStack felt = GuiItems.named(feltMaterial, " ");
-        for (int inner : ROULETTE_FELT) {
-            inventory.setItem(inner, felt.clone());
+            ItemStack felt = holder.lastWon
+                    ? art(Material.YELLOW_STAINED_GLASS_PANE, ART_FELT_WON)
+                    : art(Material.GRAY_STAINED_GLASS_PANE, ART_VEIL);
+            for (int inner : ROULETTE_FELT) {
+                inventory.setItem(inner, felt.clone());
+            }
         }
         for (int i = 0; i < RING_SLOTS.length; i++) {
             boolean hot = i == holder.highlight || i == holder.landed;
             boolean locked = holder.landed >= 0 && i == holder.landed;
             if (holder.dimmed && !locked) {
-                inventory.setItem(RING_SLOTS[i], GuiItems.named(
-                        Material.GRAY_STAINED_GLASS_PANE, "§8" + RING_NUMBERS[i]));
+                inventory.setItem(RING_SLOTS[i], ChromePage.icon(GuiItems.named(
+                        Material.GRAY_STAINED_GLASS_PANE, "§8" + RING_NUMBERS[i]), ART_VEIL));
                 continue;
             }
             inventory.setItem(RING_SLOTS[i], pocketIcon(i, hot, locked));
@@ -1243,42 +1255,20 @@ final class CasinoGames {
         return -1;
     }
 
-    /**
-     * Book pages (ChromePage): the bulbs and buttons of the top and bottom rows in small sockets; Slots keeps the
-     * payline lamps in sockets beside a ledger of reels, Roulette draws the wheel (ring, wood, felt, ball) as one
-     * ledger block with its lamps round it. Slots that are neither hold spacers.
-     */
-    private static Map<Integer, ChromePage.Mark> slotsMarks() {
-        Map<Integer, ChromePage.Mark> marks = new java.util.HashMap<>();
-        ChromePage.block(marks, 0, 8, ChromePage.Mark.BUTTON);
-        ChromePage.block(marks, 45, 53, ChromePage.Mark.BUTTON);
-        for (int row = 0; row < REEL_ROWS; row++) {
-            marks.put(edgeSlot(row, true), ChromePage.Mark.BUTTON);
-            marks.put(edgeSlot(row, false), ChromePage.Mark.BUTTON);
-            for (int col = 0; col < REEL_COLS; col++) {
-                marks.put(reelSlot(row, col), ChromePage.Mark.POCKET);
-            }
-        }
-        return Map.copyOf(marks);
+    /** A casino page title (see {@link #PAGE_SLOTS}). */
+    static Component page(char glyph) {
+        return Component.text("\ue005" + glyph, NamedTextColor.WHITE);
     }
 
-    private static Map<Integer, ChromePage.Mark> rouletteMarks() {
-        Map<Integer, ChromePage.Mark> marks = new java.util.HashMap<>();
-        for (int slot : ROULETTE_LIGHTS) {
-            marks.put(slot, ChromePage.Mark.BUTTON);
+    /** Tooltip-less pack art on a pane (bulbs, felt): the art is all there is to it. */
+    private static ItemStack art(Material material, int cmd) {
+        ItemStack item = ChromePage.icon(GuiItems.named(material, " "), cmd);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setHideTooltip(true);
+            item.setItemMeta(meta);
         }
-        ChromePage.block(marks, 45, 53, ChromePage.Mark.BUTTON);
-        for (int slot : RING_SLOTS) {
-            marks.put(slot, ChromePage.Mark.POCKET);
-        }
-        for (int slot : ROULETTE_WOOD) {
-            marks.put(slot, ChromePage.Mark.POCKET);
-        }
-        for (int slot : ROULETTE_FELT) {
-            marks.put(slot, ChromePage.Mark.POCKET);
-        }
-        marks.put(BALL, ChromePage.Mark.POCKET);
-        return Map.copyOf(marks);
+        return item;
     }
 
     private static int reelSlot(int row, int col) {
@@ -1520,20 +1510,23 @@ final class CasinoGames {
     }
 
     private enum Payline {
-        YELLOW(Material.YELLOW_STAINED_GLASS_PANE, "§e", "Yellow · upper middle", 1, new int[]{1, 1, 1, 1, 1, 1, 1}),
-        AQUA(Material.LIGHT_BLUE_STAINED_GLASS_PANE, "§b", "Aqua · lower middle", 2, new int[]{2, 2, 2, 2, 2, 2, 2}),
-        RED(Material.RED_STAINED_GLASS_PANE, "§c", "Red · top", 0, new int[]{0, 0, 0, 0, 0, 0, 0}),
-        LIME(Material.LIME_STAINED_GLASS_PANE, "§a", "Lime · bottom", 3, new int[]{3, 3, 3, 3, 3, 3, 3}),
-        MAGENTA(Material.MAGENTA_STAINED_GLASS_PANE, "§d", "Magenta · zigzag", 1, new int[]{0, 1, 2, 3, 2, 1, 0});
+        YELLOW(Material.YELLOW_STAINED_GLASS_PANE, 8510, "§e", "Yellow · upper middle", 1, new int[]{1, 1, 1, 1, 1, 1, 1}),
+        AQUA(Material.LIGHT_BLUE_STAINED_GLASS_PANE, 8511, "§b", "Aqua · lower middle", 2, new int[]{2, 2, 2, 2, 2, 2, 2}),
+        RED(Material.RED_STAINED_GLASS_PANE, 8512, "§c", "Red · top", 0, new int[]{0, 0, 0, 0, 0, 0, 0}),
+        LIME(Material.LIME_STAINED_GLASS_PANE, 8513, "§a", "Lime · bottom", 3, new int[]{3, 3, 3, 3, 3, 3, 3}),
+        MAGENTA(Material.MAGENTA_STAINED_GLASS_PANE, 8514, "§d", "Magenta · zigzag", 1, new int[]{0, 1, 2, 3, 2, 1, 0});
 
         final Material pane;
+        /** The payline lamp (gen_casino_art.py) on {@link #pane}. */
+        final int art;
         final String chat;
         final String hint;
         final int edgeRow;
         final int[] rows;
 
-        Payline(Material pane, String chat, String hint, int edgeRow, int[] rows) {
+        Payline(Material pane, int art, String chat, String hint, int edgeRow, int[] rows) {
             this.pane = pane;
+            this.art = art;
             this.chat = chat;
             this.hint = hint;
             this.edgeRow = edgeRow;
@@ -1610,7 +1603,8 @@ final class CasinoGames {
 
         /** Pushed back while a win is on screen, so the winning line pops. */
         ItemStack dimIcon() {
-            return GuiItems.named(Material.GRAY_STAINED_GLASS_PANE, "§8" + org.bukkit.ChatColor.stripColor(label));
+            return ChromePage.icon(GuiItems.named(Material.GRAY_STAINED_GLASS_PANE,
+                    "§8" + org.bukkit.ChatColor.stripColor(label)), ART_VEIL);
         }
 
         static SlotSymbol pick() {

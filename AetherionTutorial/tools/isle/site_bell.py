@@ -185,22 +185,30 @@ def _church(c):
 
 
 def _ring_bell(c):
-    """The small bell on its frame beside the Landing: the one every newcomer rings. Dark timber on stone feet, like
-    the church's roof beams (the frame was red while the belfry stood)."""
+    """The bell beside the Landing that every newcomer rings: a bell house of its own (2026-12-02, Robb: his brother
+    took the old one, a game bell in a frame of fences and stairs, for nothing at all). The frame is a world prop
+    (decor.put "bell_frame": two timber posts, a gabled roof, a lantern on the east post), the bell under its beam is
+    the tutorial's own display (isle/MorningBell: it reads the frame's spot from decor.json and swings when rung).
+    Here: a paved pad, chains hidden in the posts, barriers where the bell and its rope hang, the "bell" mark at the
+    bell's middle."""
+    import decor
     bx, bz = LX, LZ - 4
     y = G + 1
+    for px in range(bx - 2, bx + 3):
+        for pz in range(bz - 1, bz + 2):
+            if math.hypot(px - LX, pz - LZ) <= 3.3:
+                continue                                  # the Landing's own paving
+            mix_set(c, px, G, pz, PAVE)
+            c.column_down(px, G - 1, pz, "stone", 3)
+            for yy in range(y, y + 5):
+                if c.name(px, yy, pz) in decor.LAMP_SOFT:
+                    c.set(px, yy, pz, "air")
     for px in (bx - 1, bx + 1):
-        c.set(px, y - 1, bz, "stone_bricks")
-        c.set(px, y, bz, "andesite_wall")
-        for yy in range(y + 1, y + 3):
-            c.set(px, yy, bz, "spruce_fence")
-    for px in range(bx - 1, bx + 2):
-        c.set(px, y + 3, bz, "stripped_dark_oak_log[axis=x]")
-    c.set(bx, y + 2, bz, "bell[attachment=ceiling,facing=north]")
-    c.set(bx - 2, y + 3, bz, stair("dark_oak", "east", top=False))
-    c.set(bx + 2, y + 3, bz, stair("dark_oak", "west", top=False))
-    for px in range(bx - 1, bx + 2):
-        c.set(px, y + 4, bz, "dark_oak_slab[type=bottom]")
+        c.set(px, G, bz, "stone_bricks")
+    c.set(bx, G, bz, "polished_andesite")
+    decor.put(c.w, "bell_frame", bx + 0.5, y, bz + 0.5, yaw=0)
+    for yy in (y, y + 1):
+        c.set(bx, yy, bz, "barrier")
     c.mark("bell", bx, y + 2, bz)
 
 

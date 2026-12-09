@@ -28,7 +28,9 @@ import java.util.List;
  * plate, the planned run as one or two flat strips, orange markers on the chutes nearby and green pads where a
  * belt may end. Every orange mark says OUT (goods come out here) and every green one IN (goods go in here), on
  * the hologram's own chute too: the two colours mean the same thing everywhere on the island. Beside a part's
- * hologram stands its {@link PartBoard}: what it does, what goes in and out, what it costs.
+ * hologram stands its {@link PartBoard}: what it does, what goes in and out, what it costs. On the island tour a
+ * faint frame on the ground can suggest where the part in hand goes ({@link #suggest}); it has displays of its own
+ * that only {@link #clear()} and {@link #clearSuggest()} take down, so it stays while the hologram comes and goes.
  *
  * <p>Nothing is saved: the displays are non-persistent and die with the session.
  */
@@ -63,6 +65,9 @@ final class GhostView {
     /** "OUT" over the hologram's chute. */
     private TextDisplay portLabel;
     private int[] portCell;
+    /** Green "IN" pads beside the hologram: where a belt may end at the piece once it stands. */
+    private final List<BlockDisplay> ownInputs = new ArrayList<>();
+    private final List<TextDisplay> ownInputLabels = new ArrayList<>();
 
     // belt preview
     private final List<BlockDisplay> legs = new ArrayList<>();
@@ -196,6 +201,15 @@ final class GhostView {
         }
     }
 
+    /**
+     * Green pads beside the hologram where goods go IN, so a machine shows both ends before it is set
+     * ({x, y, z} world cells; an empty list takes them away).
+     */
+    void ownInputs(World in, List<int[]> cells) {
+        markers(ownInputs, in, cells, Material.LIME_STAINED_GLASS, OK, 0.36f);
+        labels(ownInputLabels, in, cells, IN, 0.5);
+    }
+
     /** The label stands over the hologram's chute, wherever the hologram is and however it is turned. */
     private void placePortLabel() {
         if (portLabel == null || !portLabel.isValid() || portCell == null || world == null) {
@@ -282,6 +296,14 @@ final class GhostView {
             portLabel = null;
         }
         portCell = null;
+        for (BlockDisplay marker : ownInputs) {
+            marker.remove();
+        }
+        ownInputs.clear();
+        for (TextDisplay label : ownInputLabels) {
+            label.remove();
+        }
+        ownInputLabels.clear();
         shown = null;
         rot = -1;
         ok = null;
@@ -507,6 +529,132 @@ final class GhostView {
         clearBelts();
         clearMark();
         clearBoard();
+        clearSuggest();
+    }
+
+    // ------------------------------------------------------------------------------------------------
+    // the suggested spot: a faint frame on the ground (never glowing until the hologram sits in it)
+    // ------------------------------------------------------------------------------------------------
+
+    private static final BlockData FAINT = Material.WHITE_STAINED_GLASS.createBlockData();
+    private static final BlockData GOLD = Material.YELLOW_STAINED_GLASS.createBlockData();
+    private static final BlockData TURN = Material.ORANGE_STAINED_GLASS.createBlockData();
+
+    private final List<BlockDisplay> suggestFrame = new ArrayList<>();
+    private final List<BlockDisplay> suggestArrow = new ArrayList<>();
+    /** The orange tick on its belt start and the line of its suggested belt: they keep their look. */
+    private final List<BlockDisplay> suggestRest = new ArrayList<>();
+    private Spot suggested;
+    private World suggestedIn;
+    private Spot.Fit suggestFit = Spot.Fit.NONE;
+
+    /** Shows the frame for this spot; the same spot keeps its displays (they are only rebuilt when it moves). */
+    void suggest(World in, Spot spot) {
+        if (spot.equals(suggested) && in == suggestedIn && GroundFrame.standing(suggestFrame)
+                && GroundFrame.standing(suggestArrow) && GroundFrame.standing(suggestRest)) {
+            return;
+        }
+        clearSuggest();
+        if (!loaded(in, spot)) {
+            return; // a piece in an unloaded chunk is gone at once: the frame waits for its ground, no respawn loop
+        }
+        suggested = spot;
+        suggestedIn = in;
+        double floor = spot.y() + 1.0;
+        Spot.Area area = spot.area();
+        if (area != null) {
+            suggestFrame.addAll(GroundFrame.frame(plugin, viewer, in, area.minX(), area.minZ(), area.maxX(),
+                    area.maxZ(), floor, FAINT, null));
+            if (spot.front() != null) {
+                // the tip 0.6 out from the middle of the front side
+                int dx = spot.front().getModX();
+                int dz = spot.front().getModZ();
+                double cx = (area.minX() + area.maxX() + 1) / 2.0;
+                double cz = (area.minZ() + area.maxZ() + 1) / 2.0;
+                double reach = 0.6 + (dx != 0 ? (area.maxX() - area.minX() + 1) : (area.maxZ() - area.minZ() + 1)) / 2.0;
+                suggestArrow.addAll(GroundFrame.arrow(plugin, viewer, in, cx + dx * reach, cz + dz * reach, dx, dz,
+                        floor, FAINT, null));
+            }
+        }
+        Spot.Cell port = spot.port();
+        if (port != null) {
+            suggestRest.add(GroundFrame.tick(plugin, viewer, in, port.x(), port.z(), floor, TURN, null));
+        }
+        if (spot.lane().size() > 1) {
+            // the line starts past the orange tick, so the two never overlap
+            double skip = port != null && port.equals(spot.lane().get(0)) ? 0.5 : 0.0;
+            suggestRest.addAll(GroundFrame.line(plugin, viewer, in, spot.lane(), floor, skip, FAINT, null));
+        }
+    }
+
+    /** Is every chunk under the frame's pieces loaded? Each reaches at most a block past the cell it marks. */
+    private static boolean loaded(World in, Spot spot) {
+        List<Spot.Cell> marks = new ArrayList<>(spot.lane());
+        if (spot.port() != null) {
+            marks.add(spot.port());
+        }
+        Spot.Area area = spot.area();
+        if (area != null) {
+            marks.add(new Spot.Cell(area.minX(), area.minZ()));
+            marks.add(new Spot.Cell(area.maxX(), area.maxZ()));
+        }
+        int minX = Integer.MAX_VALUE;
+        int minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int maxZ = Integer.MIN_VALUE;
+        for (Spot.Cell mark : marks) {
+            minX = Math.min(minX, mark.x());
+            minZ = Math.min(minZ, mark.z());
+            maxX = Math.max(maxX, mark.x());
+            maxZ = Math.max(maxZ, mark.z());
+        }
+        for (int cx = (minX - 1) >> 4; cx <= (maxX + 1) >> 4; cx++) {
+            for (int cz = (minZ - 1) >> 4; cz <= (maxZ + 1) >> 4; cz++) {
+                if (!in.isChunkLoaded(cx, cz)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Recolours the frame for how the hologram sits in it: gold and glowing when it sits exactly in it, only the
+     * arrow orange when just the turn is off, faint white otherwise. Nothing respawns.
+     */
+    void suggestState(Spot.Fit fit) {
+        if (suggested == null || fit == suggestFit) {
+            return;
+        }
+        suggestFit = fit;
+        boolean match = fit == Spot.Fit.MATCH;
+        GroundFrame.tint(suggestFrame, match ? GOLD : FAINT, match ? de.aetherion.core.api.Vfx.GOLD : null);
+        GroundFrame.tint(suggestArrow, match ? GOLD : fit == Spot.Fit.TURN ? TURN : FAINT,
+                match ? de.aetherion.core.api.Vfx.GOLD : fit == Spot.Fit.TURN ? PORT : null);
+    }
+
+    /** The hologram just settled into the frame: a soft chime and a gold ring, for this player only. */
+    void suggestPop() {
+        if (suggested == null || suggested.area() == null || suggestedIn == null) {
+            return;
+        }
+        Spot.Area area = suggested.area();
+        Location centre = new Location(suggestedIn, (area.minX() + area.maxX() + 1) / 2.0, suggested.y() + 1.05,
+                (area.minZ() + area.maxZ() + 1) / 2.0);
+        double radius = Math.max(area.maxX() - area.minX() + 1, area.maxZ() - area.minZ() + 1) / 2.0 + 0.4;
+        viewer.playSound(centre, org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.6f, 1.3f);
+        de.aetherion.core.api.Vfx.only(viewer, () -> de.aetherion.core.api.Vfx.ring(centre,
+                de.aetherion.core.api.Vfx.GOLD, radius, 12));
+    }
+
+    /** Takes the frame down (the hologram, its belts and its board stay). */
+    void clearSuggest() {
+        GroundFrame.clear(suggestFrame);
+        GroundFrame.clear(suggestArrow);
+        GroundFrame.clear(suggestRest);
+        suggested = null;
+        suggestedIn = null;
+        suggestFit = Spot.Fit.NONE;
     }
 
     // ------------------------------------------------------------------------------------------------

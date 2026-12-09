@@ -1,5 +1,7 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.farming.FarmingSkills;
 
 import org.bukkit.Material;
@@ -116,7 +118,7 @@ public final class Bakehouse implements Listener {
                 lines.add("§6Prize Crops ×" + trim(prizeMult));
             }
             if (xpPerHarvest > 0) {
-                lines.add("§b+" + xpPerHarvest + " Farming XP per harvest");
+                lines.add("§b+" + xpPerHarvest + " Farming EXP per harvest");
             }
             return lines;
         }
@@ -229,7 +231,7 @@ public final class Bakehouse implements Listener {
         de.aetherion.items.util.InventoryDrops.give(player, item(food));
         player.playSound(player.getLocation(), Sound.BLOCK_SMOKER_SMOKE, SoundCategory.PLAYERS, 0.9f, 1.0f);
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_WORK_BUTCHER, SoundCategory.PLAYERS, 0.8f, 1.1f);
-        player.sendMessage("§6Bram §8» §fOne " + food.display + ", fresh out. §7Eat it before you start — it lasts "
+        Spoken.line(player, "§6Bram §8» §fOne " + food.display + ", fresh out. §7Eat it before you start — it lasts "
                 + food.minutes + " minutes.");
         return true;
     }

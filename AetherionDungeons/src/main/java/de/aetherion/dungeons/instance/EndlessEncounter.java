@@ -1,5 +1,7 @@
 package de.aetherion.dungeons.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
@@ -427,7 +429,7 @@ public final class EndlessEncounter {
         if (state.doorOpen) {
             BarSync.title(state.bar, BarChrome.legacy(BarChrome.Family.DUNGEON, BarChrome.Icon.GATE_OPEN,
                     "§aGate open §8· §bFrostbound"));
-            BarSync.color(state.bar, BarColor.BLUE);
+            BarSync.color(state.bar, BarColor.WHITE);
         } else {
             BarSync.title(state.bar, BarChrome.legacy(BarChrome.Family.DUNGEON, BarChrome.Icon.GATE,
                     "§cClearance §8· §f" + pct + "% §8(§7need §f" + state.killsNeeded + " §7kills§8)"));
@@ -463,7 +465,7 @@ public final class EndlessEncounter {
         world.playSound(state.bossAt, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.55f, 1.1f);
         for (Player player : world.getPlayers()) {
             player.sendMessage("§aClearance reached. §7The §cred gate §7drops — §bFrostbound §7waits.");
-            player.sendTitle("§aGate open", "§bFrostbound §7ahead", 8, 40, 12);
+            HudStage.title(player, "§aGate open", "§bFrostbound §7ahead", 8, 40, 12);
         }
         spawnFrostbound(plugin, world, state);
         DungeonSession session = null;

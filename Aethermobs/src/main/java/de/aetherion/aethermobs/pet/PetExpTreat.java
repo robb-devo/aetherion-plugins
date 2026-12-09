@@ -26,6 +26,15 @@ public final class PetExpTreat implements Listener {
     public static final String ID_T1 = "pet_exp_treat_1";
     public static final String ID_T2 = "pet_exp_treat_2";
     public static final String ID_T3 = "pet_exp_treat_3";
+    /**
+     * 2026-12-04 (Robb: "erfinde ne art pet item, was wir aus weizen craften. pack das in die aethermobs kategorie,
+     * und man soll das einmal herstellen"): the treat a player bakes himself from four ears of wheat. Hob's lesson
+     * has it crafted once; it feeds like a small Treat I.
+     */
+    public static final String ID_BISCUIT = "pet_biscuit";
+    public static final long BISCUIT_XP = 120L;
+    /** The Pet Biscuit's custom model data on the cookie. */
+    public static final int BISCUIT_CMD = 3210;
 
     private static final NamespacedKey XP_KEY = new NamespacedKey("aethermobs", "pet_exp_amount");
 
@@ -72,6 +81,31 @@ public final class PetExpTreat implements Listener {
         return item;
     }
 
+    /** Four ears of wheat, pressed and baked: the Pet Biscuit (AetherMobs recipes). */
+    public static ItemStack biscuit() {
+        ItemStack item = new ItemStack(Material.COOKIE);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName("§aPet Biscuit");
+            meta.setLore(List.of(
+                    "§7✦ §aUNCOMMON",
+                    "",
+                    "§7Feed your active pet §f+" + BISCUIT_XP + " EXP§7.",
+                    "§8Four ears of wheat, baked hard.",
+                    "",
+                    "§eRight-click to use"
+            ));
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            // its own sprite on the cookie (AetherionItems/tools/gen_pet_biscuit.py, build_served_pack.py)
+            meta.setCustomModelData(BISCUIT_CMD);
+            meta.getPersistentDataContainer().set(ItemKeys.item(), PersistentDataType.STRING, ID_BISCUIT);
+            meta.getPersistentDataContainer().set(ItemKeys.rarity(), PersistentDataType.STRING, Rarity.UNCOMMON.name());
+            meta.getPersistentDataContainer().set(XP_KEY, PersistentDataType.LONG, BISCUIT_XP);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     public static int tierOf(ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
             return 0;
@@ -81,7 +115,7 @@ public final class PetExpTreat implements Listener {
             return 0;
         }
         return switch (id.toLowerCase()) {
-            case ID_T1 -> 1;
+            case ID_T1, ID_BISCUIT -> 1;
             case ID_T2 -> 2;
             case ID_T3 -> 3;
             default -> 0;
@@ -122,8 +156,8 @@ public final class PetExpTreat implements Listener {
         entity.cheer();
         hand.setAmount(hand.getAmount() - 1);
         String label = pet.getDefinition() == null ? "Pet" : pet.getDefinition().getDisplayName();
-        player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                "§a✦ §f" + label + " §7gained §a+" + xp + " EXP§7.", "§a✦ §f" + label + " §7bekommt §a+" + xp + " EXP§7."));
+        boolean levelled = pet.getLevel() > previousLevel;
+        fed(player, label, xp, levelled ? pet.getLevel() : 0);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.45f, 1.5f);
         de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
         if (quests != null) {
@@ -139,11 +173,73 @@ public final class PetExpTreat implements Listener {
             if (collection != null) {
                 plugin.getPetDataManager().save(collection);
             }
-            player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                    "§d✦ §f" + label + " §7reached §eLevel " + pet.getLevel() + "§7!",
-                    "§d✦ §f" + label + " §7ist jetzt §eLevel " + pet.getLevel() + "§7!"));
         } else {
             plugin.markPetsDirty(player.getUniqueId());
+        }
+    }
+
+    /** A run of treats: the EXP of the last few seconds added up (player → {sum, level reached, last tick}). */
+    private static final java.util.Map<java.util.UUID, long[]> FEEDING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * What a treat did, off the chat (Robb 2026-12-05: a stack of biscuits filled the chat with "gained +120 EXP"
+     * and "reached Level"): one line over the hotbar that adds a run of treats up, and one small note under the
+     * compass for a new level (at most one every three seconds; the line names the level meanwhile).
+     */
+    /** A pet reached a level in normal play (kills, harvests): the same small note, never the chat. */
+    public static void levelled(Player player, String label, int newLevel) {
+        fed(player, label, 0L, newLevel);
+    }
+
+    private static void fed(Player player, String label, long xp, int newLevel) {
+        long now = org.bukkit.Bukkit.getCurrentTick();
+        long[] run = FEEDING.compute(player.getUniqueId(), (id, old) -> {
+            boolean fresh = old == null || now - old[2] > 70L || now < old[2];
+            long[] next = fresh ? new long[] {0L, 0L, now, 0L} : old;
+            next[0] += xp;
+            if (newLevel > 0) {
+                next[1] = newLevel;
+            }
+            next[2] = now;
+            return next;
+        });
+        boolean german = de.aetherion.core.exile.Say.german(player);
+        String line = "§a✦ §f" + label + (run[0] > 0 ? " §a+" + run[0] + " EXP" : "")
+                + (run[1] > 0 ? (run[0] > 0 ? " §8· " : " ") + "§eLevel " + run[1] : "");
+        // top right, as one quiet note that counts up (Robb 2026-12-06: on mmo-r it stood where the vanilla EXP bar
+        // was, on mmo-t top right: "ich fand oben rechts besser"); only a HUD that cannot draw notes gets the line
+        boolean noted = false;
+        try {
+            noted = de.aetherion.core.api.HudNotes.tally(player, "pet-exp:" + label,
+                    de.aetherion.core.api.BarChrome.Icon.PAW,
+                    net.kyori.adventure.text.Component.text(label),
+                    net.kyori.adventure.text.format.NamedTextColor.GREEN,
+                    java.util.List.of(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                            .deserialize((run[0] > 0 ? "§a+" + run[0] + " EXP" : "")
+                                    + (run[1] > 0 ? (run[0] > 0 ? " §8· " : "") + "§eLevel " + run[1] : ""))), 70);
+        } catch (RuntimeException | LinkageError ignored) {
+            // an older Core
+        }
+        if (!noted) {
+            de.aetherion.core.api.ActionBarLane.show(player,
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(line), 60, 3);
+        }
+        if (newLevel > 0 && (run[3] == 0L || now - run[3] >= 60L)) {
+            run[3] = now;
+            boolean shown = false;
+            try {
+                shown = de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.PAW,
+                        net.kyori.adventure.text.Component.text(label + " · Level " + newLevel),
+                        net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
+                        java.util.List.of(net.kyori.adventure.text.Component.text(
+                                german ? "Dein Pet ist stärker geworden" : "Your pet has grown stronger",
+                                net.kyori.adventure.text.format.NamedTextColor.GRAY)), 70);
+            } catch (RuntimeException | LinkageError ignored) {
+                // an older Core: the line over the hotbar says it
+            }
+            if (shown) {
+                player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.2f);
+            }
         }
     }
 }

@@ -33,14 +33,27 @@ NATURAL = {"grass_block", "dirt", "coarse_dirt", "podzol", "sand", "gravel", "di
 # The island's own wild pets: (mark, x, z, how far it strays). Heights are read from the finished world.
 WILD = [
     ("wild_rabbit_1", 36, 8, 4.5), ("wild_rabbit_2", 60, 17, 4.0),            # the Tower Meadow about the fold
-    ("wild_rabbit_3", -24, 36, 4.5),                                          # the Downs
     ("wild_farm_rabbit_1", -24, 62, 4.0),                                     # by the barn
-    ("wild_squirrel_1", 31, -56, 4.0), ("wild_squirrel_2", 12, -79, 4.0),     # Burr's wood
     ("wild_frog_1", 18, 38, 2.5),                                             # the stream above the village
     ("wild_butterfly_1", 40, 49, 4.0),                                        # the village green
     ("wild_bee_1", -37, 60, 3.0),                                             # the hives at the farmhouse
-    ("wild_fox_1", 44, -70, 5.0),                                             # the edge of the north wood
     ("wild_owl_1", 70, 21, 3.0),                                              # the Old Watch
+    # 2026-12-01 (Robb: "die Anzahl von Pets ein kleines bisschen erhöhen"): a few more, five more kinds, so the
+    # Aetherlex already fills up a little on the island (every third new entry pays spheres, AetherMobs)
+    ("wild_cat_1", 30, 52, 3.5),                                              # the village, by the bakery
+    ("wild_pigeon_1", 38, 40, 3.0),                                           # the village square
+    ("wild_hawk_1", -66, -40, 4.0),                                           # the slopes under the church
+    ("wild_turtle_1", 54, 88, 3.0),                                           # the beach on the way to the Flat
+    ("wild_rabbit_4", 70, 50, 4.0),                                           # the slope down to the Flat
+]
+
+# Areas (2026-12-02, Robb: "Burr's whole first forest one area with a fixed count", more pets in the world): the
+# mark is the middle, radius the area, count how many live in it, kinds which ones in turn. The plugin
+# (Wildlife) puts each on open ground somewhere in the area. Replaces the squirrel, fox and deer spots of the
+# wood and the rabbit spot of the Downs.
+WILD_AREAS = [
+    ("wilds_burr_wood", 20, -68, 22.0, 9, "squirrel,deer,squirrel,fox"),        # Burr's wood, the whole of it
+    ("wilds_downs", -26, 40, 15.0, 5, "rabbit,butterfly,rabbit"),               # the Downs
 ]
 
 
@@ -239,6 +252,10 @@ def place_wild(w, t):
             break
         if best:
             w.mark(key, best[0], best[1], best[2], radius=roam)
+            placed.append(key)
+    for key, x, z, radius, count, kinds in WILD_AREAS:
+        if t.inb(x, z):
+            w.mark(key, x, t.h(x, z) + 1, z, radius=radius, count=count, kinds=kinds)
             placed.append(key)
     return placed
 

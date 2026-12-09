@@ -234,7 +234,7 @@ public final class CatcherGaffProgress {
         }
         block.add("§8+" + CATCH_PER_LEVEL + " Catch Rate, +" + SPEED_PER_LEVEL
                 + " Speed per level §8(more after Lv.60).");
-        block.add("§8Levels from catches. Rarer pets = more XP.");
+        block.add("§8Levels from catches. Rarer pets = more EXP.");
         if (insert < 0) {
             next.addAll(block);
         } else {

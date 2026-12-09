@@ -1,0 +1,54 @@
+{
+  "name": "lullvane-bridge-desktop",
+  "productName": "Lullvane Bridge",
+  "version": "1.0.0",
+  "description": "Lullvane Bridge for Windows: opens the live panel (cockpit and staff console) in its own window. Keeps the Anthropic key for the panel's KI-Aufgaben page.",
+  "private": true,
+  "main": "main.js",
+  "author": "Lullvane",
+  "scripts": {
+    "prepare-app": "node prepare.mjs",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "de.aetherion.helm.desktop",
+    "productName": "Lullvane Bridge",
+    "artifactName": "Lullvane-Bridge-Setup.${ext}",
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "ai/**",
+      "offline.html",
+      "config.json",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lullvane Bridge"
+    },
+    "asarUnpack": [
+      "node_modules/@anthropic-ai/claude-agent-sdk/**",
+      "node_modules/@anthropic-ai/claude-agent-sdk-*/**"
+    ]
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.337",
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

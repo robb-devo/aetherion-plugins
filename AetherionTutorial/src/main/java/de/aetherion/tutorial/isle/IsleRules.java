@@ -1,5 +1,7 @@
 package de.aetherion.tutorial.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.Vfx;
 import de.aetherion.tutorial.TutorialPlugin;
 import de.aetherion.tutorial.TutorialStore;
@@ -59,7 +61,7 @@ final class IsleRules implements Listener {
     /** What a newcomer may type. Everything else belongs to the mainland. */
     private static final Set<String> ALLOWED = Set.of(
             "language", "lang", "sprache", "sprachewahl",
-            "npctalk", "talkui",
+            "npctalk", "talkui", "arrows", "pfeile",
             "handbook", "handbuch",
             "aetherion", "amanager", "aethermanager", "journal",
             "skills", "skill", "aetherskills", "aetherskill",
@@ -75,16 +77,6 @@ final class IsleRules implements Listener {
             Material.COAL_ORE, Material.IRON_ORE, Material.COPPER_ORE, Material.GOLD_ORE,
             Material.DEEPSLATE_COAL_ORE, Material.DEEPSLATE_IRON_ORE, Material.DEEPSLATE_COPPER_ORE,
             Material.REDSTONE_ORE, Material.LAPIS_ORE, Material.DIAMOND_ORE, Material.EMERALD_ORE);
-
-    /**
-     * Ore that stays in the wall for whoever is here for the lessons: the iron vein is there to be too hard (Mining
-     * Power), not to be mined with a pickaxe upgraded on the island. A tester did exactly that on 2026-11-30 and held
-     * the mainland's first horse three minutes after landing, with the whole first shift in the mine skipped.
-     */
-    private static final Set<Material> LESSON_ORE = Set.of(
-            Material.IRON_ORE, Material.COPPER_ORE, Material.GOLD_ORE, Material.DEEPSLATE_IRON_ORE,
-            Material.DEEPSLATE_COPPER_ORE, Material.REDSTONE_ORE, Material.LAPIS_ORE, Material.DIAMOND_ORE,
-            Material.EMERALD_ORE);
 
     /** What a player who steps onto the island is here for. */
     enum Plan {
@@ -281,13 +273,9 @@ final class IsleRules implements Listener {
                 boolean german = locale != null && "de".equalsIgnoreCase(locale.getLanguage());
                 de.aetherion.quests.lang.PlayerLang.set(player,
                         german ? de.aetherion.quests.lang.LangCode.DE : de.aetherion.quests.lang.LangCode.EN);
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    if (player.isOnline()) {
-                        player.sendMessage(german
-                                ? "§8Sprache: §7Deutsch§8. Ändern: §7/sprache"
-                                : "§8Language: §7English§8. Change it: §7/language");
-                    }
-                }, 100L);
+                // told once the arrival film is over, on the caption plate (2026-12-05: it ran through the film's
+                // chat five seconds after the join)
+                languageNote(player, german, 0);
             }
             // The harbour's own welcome (Egon, the orientation desk) must not fire here: the island is the welcome.
             de.aetherion.quests.AetherionQuests quests = de.aetherion.quests.AetherionQuests.getInstance();
@@ -331,6 +319,21 @@ final class IsleRules implements Listener {
         if (event.getNewGameMode() == GameMode.CREATIVE && event.getPlayer().getWorld() == isle.world()) {
             creativeNote(event.getPlayer());
         }
+    }
+
+    private void languageNote(Player player, boolean german, int tries) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            if (de.aetherion.core.api.HudStage.filmAge(player) >= 0 && tries < 20) {
+                languageNote(player, german, tries + 1);
+                return;
+            }
+            Spoken.line(player, null, german
+                    ? "Sprache: Deutsch. Ändern mit /sprache"
+                    : "Language: English. Change it with /language");
+        }, tries == 0 ? 160L : 60L);
     }
 
     private void creativeNote(Player player) {
@@ -402,10 +405,9 @@ final class IsleRules implements Listener {
             isle.boss().breather(player);
             return;
         }
-        if (cause == EntityDamageEvent.DamageCause.FALL) {
-            // a long jump down: sore feet, nothing more
-            player.setHealth(Math.min(maxHealth(player), Math.max(2.0, player.getHealth())));
-            return;
+        if (session.step == Step.FIGHT_RESTLESS) {
+            // the dead lie down while the recruit gets up again
+            isle.graveyard().breather(player);
         }
         rescue(player, session, true);
     }
@@ -449,7 +451,7 @@ final class IsleRules implements Listener {
                 entry.deaths++;
                 plugin.store().save(player.getUniqueId(), entry);
             }
-            player.sendMessage(Txt.t(player, "§e✦ §7That was close. §fBack on your feet§7: nothing is lost on Morningbell.",
+            Spoken.line(player, Txt.t(player, "§e✦ §7That was close. §fBack on your feet§7: nothing is lost on Morningbell.",
                     "§e✦ §7Das war knapp. §fWieder auf den Beinen§7: Auf Morningbell geht nichts verloren."));
         }
     }
@@ -496,7 +498,7 @@ final class IsleRules implements Listener {
         double dz = at.getZ() - centre.getZ();
         if (dx * dx + dz * dz > seaLimit * seaLimit) {
             rescue(player, session, false);
-            player.sendMessage(session.free
+            Spoken.line(player, session.free
                     ? Txt.t(player, "§3Captain Wim§8: §fNot by swimming, {player}! Talk to me at the pier when you want to go back.",
                     "§3Kapitän Wim§8: §fNicht schwimmend, {player}! Sprich mich am Steg an, wenn du zurück willst.")
                     : Txt.t(player, "§3Captain Wim§8: §fNot by swimming, {player}! The ferry leaves from the pier, once you are ready.",
@@ -566,26 +568,15 @@ final class IsleRules implements Listener {
                 return;
             }
             Txt.actionBar(player, no);
+        } else if (Tag.CROPS.isTagged(type) || type == Material.SWEET_BERRY_BUSH || type == Material.MELON
+                || type == Material.PUMPKIN) {
+            // 2026-12-04 (Robb: "alle anderen crops, außer weizen, gehen auch nich zu brechen ... ominös"): the
+            // village gardens are scenery; say so instead of a silent refusal
+            Txt.actionBar(player, Txt.t(player,
+                    "§7The village gardens are not yours. Only §fHob's wheat §7is cut here; the mainland farms grow the rest.",
+                    "§7Die Dorfgärten gehören nicht dir. Hier wird nur §fHobs Weizen §7geschnitten; den Rest bauen die Farmen auf dem Festland an."));
         }
         event.setCancelled(true);
-    }
-
-    /**
-     * Ore that is the mainland's work stays in the wall for a lesson player (see {@link #LESSON_ORE}). After Mining's
-     * own handler, which lets every ore break in every world (it lifts any earlier cancel at LOW): so this one comes
-     * later and is not lifted again, and Mining's seal (MONITOR, ignoreCancelled) then leaves the block alone.
-     */
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onLessonOre(BlockBreakEvent event) {
-        Player player = event.getPlayer();
-        if (player.getWorld() != isle.world() || player.getGameMode() == GameMode.CREATIVE
-                || !LESSON_ORE.contains(event.getBlock().getType()) || isle.director().free(player)) {
-            return;
-        }
-        event.setCancelled(true);
-        event.setDropItems(false);
-        Txt.actionBar(player, Txt.t(player, "§7Grett§8: §fThat vein stays in the wall. Iron is the mainland's work.",
-                "§7Grett§8: §fDie Ader bleibt in der Wand. Eisen ist Arbeit fürs Festland."));
     }
 
     /** Why this player may not cut this wheat right now (null = they may). */
@@ -715,6 +706,14 @@ final class IsleRules implements Listener {
             if (bell != null && bell.distanceSquared(block.getLocation().add(0.5, 0.0, 0.5)) < 16.0) {
                 isle.director().onBell(player);
             }
+        } else if (block.getType() == Material.BARRIER && isle.bell().present()) {
+            // the bell prop stands in barriers (nobody walks into it): a click that lands on them rings it too
+            Location spot = isle.bell().spot();
+            Location centre = block.getLocation().add(0.5, 0.0, 0.5);
+            if (Math.hypot(centre.getX() - spot.getX(), centre.getZ() - spot.getZ()) < 0.8
+                    && centre.getY() >= spot.getY() - 0.5 && centre.getY() < spot.getY() + 3.0) {
+                isle.bell().ring(player);
+            }
         }
     }
 
@@ -725,11 +724,13 @@ final class IsleRules implements Listener {
             return;
         }
         Material type = event.getBlock().getType();
-        if (type == Material.IRON_ORE || type == Material.DEEPSLATE_IRON_ORE) {
-            // a moment later, so Mining's own "too soft" line is read first
+        if ((type == Material.IRON_ORE || type == Material.DEEPSLATE_IRON_ORE) && event.isCancelled()) {
+            // Items cancelled the swing: the Mining Power is short, the lesson's "didn't budge". A swing it lets
+            // through only starts the dig; whether the iron gave way is told when it breaks (Director.onBroken).
+            // A moment later, so Mining's own "too soft" line is read first.
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
-                    isle.director().onIron(player);
+                    isle.director().onIron(player, false);
                 }
             }, 12L);
         }
@@ -760,7 +761,7 @@ final class IsleRules implements Listener {
             return;
         }
         event.setCancelled(true);
-        player.sendMessage(Txt.t(player, "§e✦ §7That works on the mainland. §fThe island first§7: the bar at the top shows your next step.",
+        Spoken.line(player, Txt.t(player, "§e✦ §7That works on the mainland. §fThe island first§7: the bar at the top shows your next step.",
                 "§e✦ §7Das geht auf dem Festland. §fErst die Insel§7: Die Leiste oben zeigt deinen nächsten Schritt."));
     }
 

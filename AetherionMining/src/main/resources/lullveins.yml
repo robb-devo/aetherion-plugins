@@ -1,0 +1,66 @@
+# Lullveins: the mining endgame. A hollow sphere with Heaven above, Hell below and the Lullheart in the middle.
+# Players: /lullveins (and /lullveins leave). Admins: /lullveins admin status|open|close|tp|drill|splinters|fill|...
+enabled: true
+# auto = only on the main server; here = this server; 'off' = nowhere (write it in quotes: plain off is read as false)
+host: auto
+world: lullveins
+# false = only admins (aetherion.mines.admin) may go in. Open it with /lullveins admin open.
+open: false
+min-mining-level: 30
+# Kalle's chain shaft, the way down from the Mining Isle: "x y z yaw" in the isle's world (yaw = the way out of the
+# cage, 180 = north). The default stands on the floor of the isle's cavern, twenty blocks from where the lift
+# lands (written by tools/isle/places.py). It counts only on the server that hosts the Lullveins and carries the
+# isle. /lullveins admin shaft moves it (that writes a shaft: section, which wins); /lullveins admin shaft remove
+# empties this line.
+shaft-isle: "53.5 -210 560.5 180"
+
+# When a new plugin version changes the sphere's shape (1.1 dug the Stollen), the old world is generated anew on the
+# next start (only its chunks go; players inside come back on the Kernring). false keeps the old world.
+rebuild-on-shape-change: true
+
+run:
+  # Voices each pillar takes (3 pillars in Heaven, 3 in Hell).
+  voices-per-pillar: 4
+  # Chance that a mined ore drops a voice, by ore tier (Heaven / Hell):
+  # common = lapis / nether gold, mid = diamond / quartz, rare = emerald / debris, prize = diamond block / netherite block
+  voice-chance:
+    common: 0.10
+    mid: 0.22
+    rare: 0.5
+    prize: 1.0
+  splinters-min: 8
+  splinters-max: 12
+  coins: 2500
+  mining-xp: 1500
+  module-chance: 0.12
+
+finds:
+  # The Lullknappen's things in the Stollen: 8 in Heaven, 8 in Hell (right-click, once each).
+  enabled: true
+  splinters-each: 2
+  # Extra for all eight of one district.
+  splinters-set: 12
+  # A drill module for all sixteen.
+  module-for-all: true
+
+daily:
+  # The Lullveins are the daily vein: ore mined here is gone for the day (the cell turns to rock), and every morning
+  # at this hour (German time) the whole ore layer is painted anew, with other veins than the day before. The world
+  # is not rebuilt; the refill runs while the server is up, with a minute's warning. false: ore grows back by the
+  # clock as on the Mining Isle. /lullveins admin daily shows the state, /lullveins admin refill paints now.
+  enabled: true
+  hour: 6
+
+hunt:
+  # The daily hunt: one geode nest a day somewhere in the mines of one district. Kalle names the district, a note in
+  # that district's old camp names the level and the side, close by one hears it sing. Once a day per player.
+  enabled: true
+  splinters: 8
+  # extra splinters for the day's first finder
+  first-bonus: 4
+  coins: 400
+  xp: 300
+
+traces:
+  # What people left in the Stollen (a crib, a tub off the rails, a heading given up) and the rock groaning now and then.
+  enabled: true

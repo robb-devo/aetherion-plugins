@@ -84,8 +84,15 @@ public interface QuestProgressAccess {
     /**
      * What a lesson wants opened in the Aether Journal right now: {@code tile} names a Journal tile ("SKILLS",
      * "PETS", "RECIPES", "TELEPORTS"), {@code tip} is the line under QUEST TIP, already in the player's language.
+     * {@code focus} is what the lesson wants clicked inside that page, so the call ring follows the player all the
+     * way in (Robb, 2026-12-01: guidance must go on inside menus): an Aetherion item id for the Recipe Book
+     * ("mining_pickaxe_2"), {@code "aetherlex"} for the Aetherlex tab of Pets; null when the tile is enough.
      */
-    record JournalCall(String tile, String tip) {
+    record JournalCall(String tile, String tip, String focus) {
+
+        public JournalCall(String tile, String tip) {
+            this(tile, tip, null);
+        }
     }
 
     /**
@@ -94,6 +101,27 @@ public interface QuestProgressAccess {
      */
     default JournalCall journalCall(Player player) {
         return null;
+    }
+
+    /**
+     * The skill road on the Journal's Today page (2026-12-03, skill strands): {@code label} names the road that has the
+     * arrow ("★ Mining", "No arrow"), {@code lore} its step and that a click switches. Null while no road runs yet.
+     */
+    record StrandTile(String label, List<String> lore) {
+    }
+
+    /** The road tile for this player, or null (no strands, or Miss Ledger has not closed the intro yet). */
+    default StrandTile strandTile(Player player) {
+        return null;
+    }
+
+    /** Lets the player switch roads or turn the road's arrow off (clickable lines in chat). */
+    default void openStrandChooser(Player player) {
+    }
+
+    /** A one-off mark in the player's quest file (for example {@code cinder_hook_paid}); false without Quests. */
+    default boolean hasMark(Player player, String key) {
+        return false;
     }
 
     /** Active and ready-to-turn-in quests for the Aether Journal, tracked quest first (empty without Quests). */

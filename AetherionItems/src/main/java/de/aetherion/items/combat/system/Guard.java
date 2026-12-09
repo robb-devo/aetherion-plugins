@@ -67,7 +67,12 @@ final class Guard {
     /** F pressed with a weapon. Returns true when the swap should be swallowed. */
     boolean press(Player player, long tick) {
         CombatConfig cfg = system.config();
-        if (!cfg.parry || !system.eligible(player)) {
+        if (!cfg.parry) {
+            return false;
+        }
+        if (!system.eligible(player)) {
+            // F with a tool stays the plain hand swap; in a fight the line says why no parry came
+            system.unarmed(player);
             return false;
         }
         // Mid-draw bows keep F as a swap: the bow listeners drop their charge on any swap, cancelled or not.
@@ -211,7 +216,7 @@ final class Guard {
     private void catchHit(EntityDamageEvent event, Player player, CombatState state, Entity damager, Entity source,
                           boolean raw, long tick) {
         CombatConfig cfg = system.config();
-        boolean perfect = state.perfectParry(tick);
+        boolean perfect = state.perfectParry(tick) || system.dummies().lessonJab();
         boolean boss = system.bossTier(source) || system.bossTier(damager);
         boolean first = !state.parryCaught;
         system.markCombat(player, tick);

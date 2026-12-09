@@ -127,8 +127,7 @@ final class ExploreChestLoot {
             try {
                 BoosterDelivery.giveQuestReward(player, drop.item.clone());
             } catch (NoClassDefFoundError | ExceptionInInitializerError ignored) {
-                player.getInventory().addItem(drop.item.clone()).values()
-                        .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(drop.item.clone()).values());
             }
         }
         // "Letters Signed M": while that story step runs, world chests may hold the next letter.

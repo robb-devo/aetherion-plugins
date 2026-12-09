@@ -141,6 +141,18 @@ public final class IslandMenu implements MenuKit.Menu {
         StarterLayout starter = StarterLayout.byId(island.starter());
         Inventory inventory = MenuKit.framed(this, host, 54, "§8✦ " + (hosts != null ? hosts.title(host) : "Your Island"));
         Next next = next(host, island);
+        MenuCall.Want want = MenuKit.want(player, host);
+        int called = switch (want.kind()) {
+            case TALK -> guide != null && guide.available(host.id()) ? GUIDE : -1;
+            case BUILD -> build != null ? BUILD : -1;
+            case SHIP -> dock != null && dockMenu != null ? TIER : -1; // the stage tile opens the Dock
+            case LAND -> land != null ? LAND : -1;
+            case UPGRADE -> production != null ? PRODUCTION : -1;
+            // unlocks are the lectern's; the Dock's alone comes before Corin's talk, and then the bar points at him
+            case UNLOCK -> guide != null && guide.waitsForTalk(host.id()) ? GUIDE : -1;
+            default -> -1; // TIER: only the Hub's lectern has that; the Build tile's ◆ line names it
+        };
+        boolean quiet = want.kind() != MenuCall.Kind.NONE; // one thing glows; the page's own "next" glints rest
 
         inventory.setItem(HEADER, header(island, host, starter));
 
@@ -176,11 +188,11 @@ public final class IslandMenu implements MenuKit.Menu {
             boolean here = hosts != null && host.equals(hosts.at(player.getLocation()));
             lore.add(here ? "§e▶ Build Tool in hand §8(F: all parts)" : "§e▶ Pick a part");
             inventory.setItem(BUILD, MenuKit.tile(Material.CRAFTING_TABLE, "§6§lBuild", lore,
-                    tour != null || next == Next.HUT || next == Next.WORKSHOP_OR_BELT || goal != null));
+                    !quiet && tour == null && (next == Next.HUT || next == Next.WORKSHOP_OR_BELT || goal != null)));
         }
         if (production != null) {
             inventory.setItem(PRODUCTION, MenuKit.tile(Material.BLAST_FURNACE, "§a§lProduction",
-                    productionLore(host, island, next), next == Next.QUARRY || upgradeReady(player, host)));
+                    productionLore(host, island, next), (!quiet && next == Next.QUARRY) || upgradeReady(player, host)));
         }
         if (land != null) {
             List<String> lore = new ArrayList<>();
@@ -201,13 +213,13 @@ public final class IslandMenu implements MenuKit.Menu {
             }
             lore.add("");
             lore.add("§e▶ Open the land map");
-            inventory.setItem(LAND, MenuKit.tile(Material.FILLED_MAP, "§b§lLand", lore, gift));
+            inventory.setItem(LAND, MenuKit.tile(Material.FILLED_MAP, "§b§lLand", lore, gift && !quiet));
         }
 
         inventory.setItem(HOME, MenuKit.named(Material.OAK_DOOR, "§aGo Home", "§7Teleport to your island.", "",
                 "§e▶ Click"));
         inventory.setItem(TIER, dock != null ? stageTile(island) : tierTile(island));
-        inventory.setItem(GUIDE, guideTile(island));
+        inventory.setItem(GUIDE, guideTile(island, !quiet));
         inventory.setItem(FRIENDS, MenuKit.named(Material.PLAYER_HEAD, "§bFriends & Visits",
                 "§7Friends can visit your island", "§7while the server is online.", "", "§e▶ Open friends"));
         inventory.setItem(COLLECT, collectTile(island));
@@ -216,7 +228,10 @@ public final class IslandMenu implements MenuKit.Menu {
 
         inventory.setItem(BACK, MenuKit.named(Material.ARROW, de.aetherion.core.api.JournalText.t("§7Aetherion Manager")));
         inventory.setItem(CLOSE, MenuKit.named(Material.BARRIER, "§cClose"));
+        // Build and Corin's tile carry the ◆ objective already: no second line on them
+        MenuKit.call(inventory, called, called == BUILD || called == GUIDE ? null : want.why());
         ChromePage.open(player, inventory, ChromePage.Theme.ISLAND);
+        MenuKit.pulse(player, inventory);
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -338,8 +353,9 @@ public final class IslandMenu implements MenuKit.Menu {
         return MenuKit.named(Material.BEACON, "§eIsland Tier §f" + island.islandLevel(), lore);
     }
 
-    private ItemStack guideTile(PersonalIsland island) {
-        if (guide == null || !guide.available()) {
+    private ItemStack guideTile(PersonalIsland island, boolean glow) {
+        // no isle hand on this server, or a classic biome pad (he only stands on starter islands): the first steps
+        if (guide == null || !guide.available(island.ownerId())) {
             return MenuKit.named(Material.BOOK, "§eFirst steps",
                     "§71. Storage Hut on the marked pad", "§72. A quarry a few steps away",
                     "§73. A belt from its chute into the hut");
@@ -367,7 +383,8 @@ public final class IslandMenu implements MenuKit.Menu {
             lore.add("");
             lore.add("§e▶ Talk to " + guide.name());
         }
-        return MenuKit.tile(Material.WRITABLE_BOOK, "§e" + guide.name() + " §7· Isle Hand", lore, objective != null);
+        return MenuKit.tile(Material.WRITABLE_BOOK, "§e" + guide.name() + " §7· Isle Hand", lore,
+                objective != null && glow);
     }
 
     private ItemStack collectTile(PersonalIsland island) {
@@ -449,7 +466,7 @@ public final class IslandMenu implements MenuKit.Menu {
                     if (hosts != null && host.equals(hosts.at(player.getLocation()))) {
                         // on the island: no second menu, the tool goes straight into the hand
                         player.closeInventory();
-                        build.placement().openTool(player, host, null);
+                        build.placement().openTool(player, host, MenuKit.wantedPart(player, host));
                     } else {
                         build.open(player, host);
                     }

@@ -66,7 +66,8 @@ public final class TutorialQuestTrail {
     private static final float PULSE_SCALE = 1.3f;
     private static final int PULSE_TICKS = 6;
 
-    private static final BlockData PAINT = Material.YELLOW_CONCRETE.createBlockData();
+    /** The network's marker colour (Core GroundArrows.MARK_BLOCK, magenta since 2026-12-03; yellow drowned on paths). */
+    private static final BlockData PAINT = Material.MAGENTA_CONCRETE.createBlockData();
 
     /** Harbour path corners (same world as Egon / Forager). */
     private static final double[][] CORNERS = {
@@ -78,7 +79,7 @@ public final class TutorialQuestTrail {
     private final AetherionQuests plugin;
     private final QuestManager questManager;
     private final Particle.DustOptions dust =
-            new Particle.DustOptions(Color.fromRGB(255, 214, 90), 1.05f);
+            new Particle.DustOptions(Color.fromRGB(0xFF3DDC), 1.05f);
     private final Map<UUID, Crumbs> crumbs = new HashMap<>();
 
     private BukkitTask task;

@@ -124,8 +124,7 @@ public final class MarketStallGUI implements InventoryHolder {
         }
         for (int i = 0; i < STACKS_PER_TRADE; i++) {
             ItemStack seeds = new ItemStack(offer.seed(), 64);
-            player.getInventory().addItem(seeds).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(seeds).values());
         }
         return true;
     }
@@ -188,7 +187,7 @@ public final class MarketStallGUI implements InventoryHolder {
         if (meta != null) {
             meta.setDisplayName("§6Furrow Coaching");
             List<String> lore = new ArrayList<>();
-            lore.add("§7+" + HOE_XP_PER_TRADE + " Hoe XP on the tool");
+            lore.add("§7+" + HOE_XP_PER_TRADE + " Hoe EXP on the tool");
             lore.add("§7held in your main hand.");
             lore.add("");
             lore.add("§7Costs §fone Compacted§7 farm crop");

@@ -1,11 +1,9 @@
 package de.aetherion.hub.origin;
 
-import com.destroystokyo.paper.ParticleBuilder;
-
+import de.aetherion.core.api.LightPillar;
 import de.aetherion.hub.pad.IslandLaunchPads;
 
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -22,7 +20,8 @@ import java.util.UUID;
 
 /**
  * Skyway flair and rediscovery. Every jump pad on Origin (the island pads of {@link IslandLaunchPads} and the two
- * arch pads Origin brought back) gets a soft light column you can see from 60 blocks away, a preview line when you
+ * arch pads Origin brought back) gets a soft column of light you can see from 70 blocks away (Core's
+ * {@link LightPillar}: our own display, no particles, no beacon), a preview line when you
  * walk up to it (where it goes, and whether it's still sealed), a card on take-off and a discovery the first time
  * you ride it. Riding every skyway, glide and updraft makes you a <b>Skyrider</b>.
  */
@@ -41,6 +40,12 @@ public final class OriginPads {
     private final OriginIsle isle;
     private final Map<UUID, Long> previewCool = new HashMap<>();
     private final Map<UUID, Long> sealedCool = new HashMap<>();
+    /** The pads' columns of light by marker id; they stand only while somebody who wants them is near. */
+    private final Map<String, LightPillar> pillars = new HashMap<>();
+
+    private static final double PILLAR_RANGE = 72.0d;
+    private static final double PILLAR_HEIGHT = 12.0d;
+    private static final double PILLAR_WIDTH = 3.4d;
 
     OriginPads(OriginIsle isle) {
         this.isle = isle;
@@ -80,24 +85,44 @@ public final class OriginPads {
         return to >= 0 ? OriginText.pretty(key.substring(to + 4)) : OriginText.pretty(key);
     }
 
-    /** Every 10 ticks: light columns (every other call) and walk-up previews. */
+    /** Every 10 ticks: the columns of light and walk-up previews. */
     void tick(List<Player> onIsle, long tick) {
         if (onIsle.isEmpty()) {
+            clearPillars();
             return;
         }
         List<Marker> markers = markers();
         long now = System.currentTimeMillis();
-        boolean beacons = tick % 20 == 0;
-        for (Player player : onIsle) {
-            OriginProfile profile = isle.profiles().get(player);
-            Location at = player.getLocation();
-            for (Marker m : markers) {
+        World world = onIsle.get(0).getWorld();
+        Set<String> known = new java.util.HashSet<>();
+        for (Marker m : markers) {
+            known.add(m.id());
+            LightPillar pillar = pillars.get(m.id());
+            if (pillar != null && !pillar.alive()) {
+                pillars.remove(m.id());
+                pillar = null;
+            }
+            for (Player player : onIsle) {
+                OriginProfile profile = isle.profiles().get(player);
+                Location at = player.getLocation();
                 double dx = at.getX() - m.x();
                 double dy = at.getY() - m.y();
                 double dz = at.getZ() - m.z();
                 double d2 = dx * dx + dz * dz;
-                if (beacons && profile.particles && d2 < 64 * 64 && Math.abs(dy) < 60) {
-                    column(player, m);
+                boolean sees = profile.particles && d2 < PILLAR_RANGE * PILLAR_RANGE && Math.abs(dy) < 60;
+                if (sees) {
+                    if (pillar == null && world != null) {
+                        pillar = LightPillar.at(isle.plugin(), new Location(world, m.x(), m.y(), m.z()),
+                                PILLAR_WIDTH, PILLAR_HEIGHT);
+                        if (pillar != null) {
+                            pillars.put(m.id(), pillar);
+                        }
+                    }
+                    if (pillar != null) {
+                        pillar.show(player);
+                    }
+                } else if (pillar != null) {
+                    pillar.hide(player);
                 }
                 if (d2 < 5.5 * 5.5 && Math.abs(dy) < 4.0d && !isle.flight().flying(player)) {
                     Long cool = previewCool.get(player.getUniqueId());
@@ -107,21 +132,30 @@ public final class OriginPads {
                     }
                 }
             }
+            if (pillar != null) {
+                pillar.tick();
+                if (pillar.unseen()) {
+                    pillar.remove();
+                    pillars.remove(m.id());
+                }
+            }
         }
+        // a pad that was taken out of the config keeps no light
+        pillars.entrySet().removeIf(e -> {
+            if (known.contains(e.getKey())) {
+                return false;
+            }
+            e.getValue().remove();
+            return true;
+        });
     }
 
-    private void column(Player player, Marker m) {
-        World world = player.getWorld();
-        Location base = new Location(world, m.x(), m.y(), m.z());
-        for (int k = 1; k <= 7; k++) {
-            new ParticleBuilder(Particle.END_ROD).location(base.clone().add(0, k * 1.6d, 0)).count(1)
-                    .offset(0.05, 0.25, 0.05).extra(0.0).receivers(player).force(true).spawn();
+    /** Takes every column of light away (the isle stops, or nobody is on it). */
+    void clearPillars() {
+        for (LightPillar pillar : pillars.values()) {
+            pillar.remove();
         }
-        for (int i = 0; i < 8; i++) {
-            double a = i * Math.PI / 4.0d;
-            new ParticleBuilder(Particle.HAPPY_VILLAGER).location(base.clone().add(Math.cos(a) * 1.7d, 0.15, Math.sin(a) * 1.7d))
-                    .count(1).offset(0, 0, 0).extra(0.0).receivers(player).force(true).spawn();
-        }
+        pillars.clear();
     }
 
     private void preview(Player player, Marker m) {
@@ -130,7 +164,9 @@ public final class OriginPads {
         if (m.islandPad()) {
             IslandLaunchPads pads = isle.plugin().getLaunchPads();
             if (pads != null && !pads.openFor(player, m.id())) {
-                state = " §8· §csealed §7— Miss Ledger's stamp opens it";
+                state = de.aetherion.core.exile.Say.t(player,
+                        " §8· §csealed §7— the Surveyor's stamp opens it",
+                        " §8· §czu §7— der Stempel des Surveyors öffnet es");
             }
         }
         boolean known = isle.profiles().get(player).rides.contains(rideKey(m.id()));
@@ -168,7 +204,9 @@ public final class OriginPads {
             return;
         }
         sealedCool.put(player.getUniqueId(), now + 30_000L);
-        player.sendMessage("§7Cobb Kettleby at the §fMountain Gate §7keeps the skyway ledger — §e/origin go cast:keeper§7.");
+        player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                "§7Cobb Kettleby's skyway ledger writes you in once the §bSurveyor§7 has stamped your first blueprint tool.",
+                "§7Cobb Kettlebys Skyway-Buch trägt dich ein, sobald der §bSurveyor§7 dein erstes Blueprint-Werkzeug gestempelt hat."));
     }
 
     void rodeFlight(Player player, OriginConfig.Flight flight) {
@@ -188,8 +226,8 @@ public final class OriginPads {
         }
         profile.dirty = true;
         long paid = isle.pay(player, key.startsWith("updraft:") ? "updraft" : "skyway", 80L);
-        player.sendMessage("§b⇗ New skyway §8· §f" + name + (paid > 0 ? " §8· §6+" + paid + " coins" : "")
-                + " §8· §7" + ridden(profile) + "/" + allRides().size());
+        de.aetherion.core.api.ActionBarLane.show(player, "§b⇗ New skyway §8· §f" + name + (paid > 0 ? " §8· §6+" + paid + " coins" : "")
+                + " §8· §7" + ridden(profile) + "/" + allRides().size(), 70);
         Set<String> all = allRides();
         if (profile.rides.containsAll(all) && profile.mark("skyrider")) {
             OriginText.card(player, "§b§lSkyrider", "§7Every skyway, glide and updraft on Origin", 60);

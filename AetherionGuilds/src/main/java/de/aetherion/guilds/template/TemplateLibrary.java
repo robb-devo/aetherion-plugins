@@ -38,17 +38,24 @@ public final class TemplateLibrary {
             "gp_beacon_1", "gp_beacon_2", "gp_beacon_3"
     };
 
-    /** SHA-256 of earlier bundled versions (the 31-wide starters of the first highlight build + signed yard posts). */
+    /**
+     * SHA-256 of earlier bundled versions (the 31-wide starters of the first highlight build + signed yard posts; the
+     * third of each personal starter is the one with the tent, shed, house, pier and boat, cleared 2026-12-01 by
+     * {@code AetherionGuilds/tools/clean_starters.py}).
+     */
     private static final Map<String, Set<String>> RETIRED = Map.of(
             "starter_grove", Set.of(
                     "2dbc5a3217d19af433073c239d1b998d46df2ca24b9b94d433f7e8cdc81cc2a6",
-                    "1b78f8a20a7423ab4ccc7d6035570765564975961939b2c69a4d0cd6f7ac2f22"),
+                    "1b78f8a20a7423ab4ccc7d6035570765564975961939b2c69a4d0cd6f7ac2f22",
+                    "608137a50fc8651eeabe8ee1afa2d3fd0e42a5f1bd006b65c7b43a08a3b3b46f"),
             "starter_quarry", Set.of(
                     "6d2ea0fbb5757a7ea8f410cc4007b8791864fb569f04e1ba3997a5accd799738",
-                    "2f7182681eb34b700293e0145d07dd24976734c2184024ab48fae29582da7e33"),
+                    "2f7182681eb34b700293e0145d07dd24976734c2184024ab48fae29582da7e33",
+                    "80bb5905f1e4c31fd2d2b52943dfa82a23d5ae4afcf83937642bfa601282a25c"),
             "starter_tide", Set.of(
                     "67ed6bbcdd18970e0e7a0acb52900449ac61d63b7eaca522fed4eb64e5947717",
-                    "e982f40bcc7ac7a1ad3e2bfe6d96c973218ed0efacef72f4baf12b7ec76ba733"),
+                    "e982f40bcc7ac7a1ad3e2bfe6d96c973218ed0efacef72f4baf12b7ec76ba733",
+                    "d7e8704c353ced27fafcec39b0a967b8d1fe58c8a1c899e023232f0d8b1f923e"),
             "starter_guild", Set.of("0ef80f7fb5e2d6bd44366a256943df0421b7efc76005e04d38e738d74779a14f")
     );
 

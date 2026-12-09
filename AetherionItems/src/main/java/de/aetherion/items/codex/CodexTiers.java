@@ -84,7 +84,7 @@ public final class CodexTiers {
                 if (out.length() > 0) {
                     out.append(" §8· ");
                 }
-                out.append("§d+").append(CodexText.number(xp)).append(" Aetherion XP");
+                out.append("§d+").append(CodexText.number(xp)).append(" EXP");
             }
             if (shards > 0L) {
                 if (out.length() > 0) {

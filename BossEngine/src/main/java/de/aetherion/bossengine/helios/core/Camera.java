@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.helios.core;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.TextUtil;
 
@@ -163,7 +165,7 @@ public final class Camera {
             }
         }, total);
         if (!flashGlyph.isEmpty()) {
-            p.showTitle(Title.title(net.kyori.adventure.text.Component.text(flashGlyph), net.kyori.adventure.text.Component.empty(),
+            HudStage.title(p, Title.title(net.kyori.adventure.text.Component.text(flashGlyph), net.kyori.adventure.text.Component.empty(),
                     Title.Times.times(Duration.ZERO, Duration.ofMillis(hold * 50L), Duration.ofMillis(fade * 50L))));
         }
     }
@@ -246,7 +248,7 @@ public final class Camera {
                 TextUtil.component(sub),
                 Title.Times.times(Duration.ofMillis(fadeIn * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(fadeOut * 50L)));
         for (Player p : stage.audience()) {
-            p.showTitle(title);
+            HudStage.title(p, title);
         }
     }
 

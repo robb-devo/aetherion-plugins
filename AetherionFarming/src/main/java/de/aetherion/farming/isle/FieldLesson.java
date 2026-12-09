@@ -1,5 +1,9 @@
 package de.aetherion.farming.isle;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HubAccess;
@@ -56,6 +60,8 @@ public final class FieldLesson {
 
     private final FarmIsle isle;
     private final Map<UUID, BossBar> bars = new HashMap<>();
+    /** Finished lessons already reported this server session (veterans and earlier finishers too). */
+    private final Set<UUID> reported = new HashSet<>();
     private final Set<UUID> armed = new HashSet<>();
     private BukkitTask task;
 
@@ -77,6 +83,20 @@ public final class FieldLesson {
         }
     }
 
+    /**
+     * The strand's crossing step waits for this note. Veterans skip the lesson and players who finished it before
+     * the strands never sent it, so a finished profile on the isle reports once per server session.
+     */
+    private void reportDone(Player player) {
+        if (!reported.add(player.getUniqueId())) {
+            return;
+        }
+        QuestProgressAccess quests = AetherServices.quests();
+        if (quests != null) {
+            quests.noteUsed(player, DONE_NOTE);
+        }
+    }
+
     // ------------------------------------------------------------------ heartbeat (every 10 ticks)
 
     private void tick() {
@@ -89,6 +109,9 @@ public final class FieldLesson {
             IsleProfiles.Profile profile = isle.profiles().of(player);
             if (profile.lesson == NEW) {
                 begin(player, profile);
+            }
+            if (profile.lesson >= DONE) {
+                reportDone(player);
             }
             if (profile.lesson == FIND && !isle.prizes().popping(player.getUniqueId())) {
                 // After a relog / restart (or a lost prize): the next ripe harvest pops one.
@@ -125,7 +148,7 @@ public final class FieldLesson {
             if (!player.isOnline()) {
                 return;
             }
-            player.showTitle(net.kyori.adventure.title.Title.title(
+            HudStage.title(player, net.kyori.adventure.title.Title.title(
                     IsleText.legacy("§e§lFARM ISLE"),
                     IsleText.legacy(t(player, "§7Ripe crops shine gold: harvest them then.",
                             "§7Reife Pflanzen glänzen: dann ernten.")),
@@ -196,8 +219,8 @@ public final class FieldLesson {
 
     private void stakes(Player player) {
         List<String> lines = List.of(
-                t(player, "Every shining crop gives an extra crop and XP. Catch more in a row: +10, +25, then +50 crop Fortune.",
-                        "Jede glänzende Pflanze gibt eine Extra-Ernte und XP. Schnapp dir mehr am Stück: +10, +25, dann +50 Ernte-Glück."),
+                t(player, "Every shining crop gives an extra crop and EXP. Catch more in a row: +10, +25, then +50 crop Fortune.",
+                        "Jede glänzende Pflanze gibt eine Extra-Ernte und EXP. Schnapp dir mehr am Stück: +10, +25, dann +50 Ernte-Glück."),
                 t(player, "Let a shine fade and you lose a step. Keep your eyes open, not just your hands.",
                         "Lässt du einen Glanz verblassen, verlierst du eine Stufe. Augen auf, nicht nur die Hände."));
         List<TalkAccess.Reply> chips = List.of(new TalkAccess.Reply(t(player, "Show me.", "Zeig her."),
@@ -261,7 +284,7 @@ public final class FieldLesson {
         FarmingSkills.coins(player, REWARD_COINS);
         FarmingSkills.bonus(player, REWARD_XP);
         boolean teleport = unlockTeleport(player);
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 IsleText.legacy("§e§l" + t(player, "LESSON DONE", "LEKTION GESCHAFFT")),
                 IsleText.legacy(t(player, "§7Farming §8· §6+" + IsleText.coins(REWARD_COINS) + " coins §8· §a+" + REWARD_XP + " XP",
                         "§7Landwirtschaft §8· §6+" + IsleText.coins(REWARD_COINS) + " Münzen §8· §a+" + REWARD_XP + " XP")),
@@ -277,11 +300,17 @@ public final class FieldLesson {
         if (quests != null) {
             quests.noteUsed(player, DONE_NOTE);
         }
+        reported.add(player.getUniqueId());
+        // the two closing lines, then the keep line (signature find) and the way back (strand design 4.6, E5)
         List<String> lines = List.of(
                 t(player, "That's farming here, {player}: eyes open, not just hands. Catch the shine and the field pays more.",
                         "So geht Landwirtschaft hier, {player}: Augen auf, nicht nur die Hände. Schnapp dir den Glanz, und das Feld zahlt mehr."),
                 t(player, "Hattie buys crops by order — twice the trader. Bram bakes farming buffs. The pad home's at the landing.",
-                        "Hattie kauft Ernte auf Bestellung — doppelt so viel wie der Händler. Bram backt Farm-Buffs. Das Pad nach Hause ist am Anleger."));
+                        "Hattie kauft Ernte auf Bestellung — doppelt so viel wie der Händler. Bram backt Farm-Buffs. Das Pad nach Hause ist am Anleger."),
+                t(player, "Keep that Prize Crop, whatever Hattie or the market pays: at Farming 20, Larder in the capital asks for one.",
+                        "Die Prize Crop behältst du, egal was Hattie oder der Markt zahlt: Bei Farming 20 will Larder in der Hauptstadt eine."),
+                t(player, "Hattie's Harvest Orders pay for crops; carrots and wheat make your next hoe. Larder in the capital takes Compressed Wheat any time: 128 wheat make one in the Recipe Book.",
+                        "Hatties Harvest Orders zahlen für Ernte; aus Karotten und Weizen wird deine nächste Hacke. Larder in der Hauptstadt nimmt jederzeit Komprimierten Weizen: 128 Weizen ergeben im Rezeptbuch einen."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
         chips.add(new TalkAccess.Reply(t(player, "Hattie's orders", "Hatties Aufträge"), NamedTextColor.GOLD,
                 () -> pointRole(player, IsleRole.CLERK), t(player, "Where's Hattie?", "Wo ist Hattie?")));
@@ -346,7 +375,7 @@ public final class FieldLesson {
         isle.profiles().markDirty();
         FarmingSkills.bonus(player, STEADY_XP);
         isle.compass().stopGuide(player);
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 IsleText.legacy("§a§l" + t(player, "SHARP EYES", "SCHARFE AUGEN")),
                 IsleText.legacy(t(player, "§7Keen Eye §8· §e+10 Fortune §7while it shines",
                         "§7Keen Eye §8· §e+10 Glück §7solange es glänzt")),
@@ -366,7 +395,7 @@ public final class FieldLesson {
         armed.remove(player.getUniqueId());
         profile.lesson = RETURN;
         isle.profiles().markDirty();
-        player.showTitle(net.kyori.adventure.title.Title.title(
+        HudStage.title(player, net.kyori.adventure.title.Title.title(
                 IsleText.legacy("§6§l✦ " + t(player, "PRIZE CROP", "PREIS-ERNTE")),
                 IsleText.legacy(t(player, "§7Sells by weight §8· §fback to Elsie",
                         "§7Nach Gewicht verkauft §8· §fzurück zu Elsie")),
@@ -492,7 +521,7 @@ public final class FieldLesson {
     }
 
     private static void chat(Player player, String line) {
-        player.sendMessage(IsleRole.WARDEN.color() + IsleRole.WARDEN.shortName() + " §8» §f"
+        Spoken.line(player, IsleRole.WARDEN.color() + IsleRole.WARDEN.shortName() + " §8» §f"
                 + line.replace("{player}", player.getName()));
     }
 

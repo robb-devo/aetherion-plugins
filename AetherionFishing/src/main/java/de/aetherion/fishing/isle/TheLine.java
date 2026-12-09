@@ -1,5 +1,7 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.fishing.CastHooks;
 import de.aetherion.fishing.CastSession;
 import de.aetherion.fishing.FishingSkills;
@@ -481,13 +483,13 @@ public final class TheLine {
         int xp = species.rarity().firstXp();
         FishingSkills.bonus(player, xp);
         int known = profile.speciesCount();
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 LakeText.legacy("§bNew species!"),
                 LakeText.legacy(species.colored() + " §8· §f" + LakeText.kg(kg) + " §8· §7Log " + known + "/" + Species.values().length),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(500))
         ));
         player.sendMessage("§b✦ Angler's Log §8· " + species.colored() + " §8(" + species.rarity().label() + ") §7— \""
-                + species.line() + "\" §a+" + xp + " Fishing XP");
+                + species.line() + "\" §a+" + xp + " Fishing EXP");
         player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 1.0f, 1.2f);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.4f, 1.6f);
         if (Trophies.isTrophy(species, kg)) {
@@ -509,7 +511,7 @@ public final class TheLine {
             visitor.sendMessage(line);
             visitor.playSound(visitor.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 0.7f);
         }
-        player.showTitle(Title.title(
+        HudStage.title(player, Title.title(
                 LakeText.legacy("§6§l" + species.display().toUpperCase(java.util.Locale.ROOT)),
                 LakeText.legacy("§f" + LakeText.kg(kg) + " §8· §7the lake will talk about this"),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(3500), Duration.ofMillis(900))
@@ -522,13 +524,13 @@ public final class TheLine {
     /** Heat steps get a card; a Whirlpool is news for the whole isle. */
     private void heatBeat(Player player, int streak) {
         if (streak == BOILING) {
-            player.showTitle(Title.title(LakeText.legacy("§cBoiling"),
+            HudStage.title(player, Title.title(LakeText.legacy("§cBoiling"),
                     LakeText.legacy("§7Ten clean · rare fish are paying attention"),
                     Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1400), Duration.ofMillis(400))));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.2f);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.5f);
         } else if (streak == WHIRLPOOL) {
-            player.showTitle(Title.title(LakeText.legacy("§d§lWhirlpool"),
+            HudStage.title(player, Title.title(LakeText.legacy("§d§lWhirlpool"),
                     LakeText.legacy("§7Twenty clean §8· §fthe royalty listens"),
                     Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(500))));
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.0f, 1.0f);

@@ -1,7 +1,6 @@
 package de.aetherion.mining.veins;
 
 import de.aetherion.mining.AetherionMining;
-import de.aetherion.mining.island.EldervalePaste;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -35,8 +34,13 @@ public final class VeinsCommand implements CommandExecutor, TabCompleter {
             }
             if (veins.isVeins(player.getWorld())) {
                 veins.leave(player);
-            } else {
+            } else if (player.hasPermission("aetherion.mines.admin")) {
                 veins.enter(player);
+            } else {
+                // Robb 2026-12-04: the Amethyst Mine is gone. Deep mining is the Lullveins now.
+                player.sendMessage(de.aetherion.core.api.AetherServices.german(player)
+                        ? "§7Die Amethystmine ist geschlossen. §8Tiefer geht's über §fKalles Kettenschacht§8 auf der Mining Isle (ab Mining 30)."
+                        : "§7The Amethyst Mine is closed. §8Deeper mining is §fKalle's Chain Shaft§8 on the Mining Isle (from Mining 30).");
             }
             return true;
         }
@@ -129,22 +133,9 @@ public final class VeinsCommand implements CommandExecutor, TabCompleter {
             veins.runSoftLight(sender, world, spawn.getBlockX(), spawn.getBlockZ(), radius);
             return true;
         }
-        if (sub.equals("eldervale")) {
-            if (!sender.hasPermission("aetherion.mines.admin")) {
-                sender.sendMessage("§cAdmin only.");
-                return true;
-            }
-            String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "paste";
-            if (action.equals("paste")) {
-                EldervalePaste.paste(plugin, sender);
-                return true;
-            }
-            sender.sendMessage("§7/deepmines eldervale paste");
-            return true;
-        }
         sender.sendMessage("§7/amethyst §8· §7/deepmines leave|time");
         if (sender.hasPermission("aetherion.mines.admin")) {
-            sender.sendMessage("§8Admin: /deepmines npc|reset|schem|zones|softlight|eldervale");
+            sender.sendMessage("§8Admin: /deepmines npc|reset|schem|zones|softlight");
         }
         return true;
     }
@@ -154,7 +145,7 @@ public final class VeinsCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             List<String> out = new ArrayList<>(List.of("leave", "time"));
             if (sender.hasPermission("aetherion.mines.admin")) {
-                out.addAll(List.of("npc", "reset", "schem", "paste", "zones", "softlight", "eldervale"));
+                out.addAll(List.of("npc", "reset", "schem", "paste", "zones", "softlight"));
             }
             return out;
         }
@@ -162,11 +153,6 @@ public final class VeinsCommand implements CommandExecutor, TabCompleter {
                 && args[0].equalsIgnoreCase("zones")
                 && sender.hasPermission("aetherion.mines.admin")) {
             return List.of("force");
-        }
-        if (args.length == 2
-                && args[0].equalsIgnoreCase("eldervale")
-                && sender.hasPermission("aetherion.mines.admin")) {
-            return List.of("paste");
         }
         return List.of();
     }

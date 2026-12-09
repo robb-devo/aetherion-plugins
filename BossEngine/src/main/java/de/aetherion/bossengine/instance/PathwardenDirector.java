@@ -1,5 +1,7 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.Openings;
@@ -1292,7 +1294,7 @@ final class PathwardenDirector {
         net.kyori.adventure.title.Title.Times times = net.kyori.adventure.title.Title.Times.times(
                 java.time.Duration.ofMillis(150), java.time.Duration.ofMillis(2600), java.time.Duration.ofMillis(800));
         for (Player player : musicAudience()) {
-            player.showTitle(de.aetherion.bossengine.util.BossTitlesDe.title(player,
+            HudStage.title(player, de.aetherion.bossengine.util.BossTitlesDe.title(player,
                     "&4PATHWARDEN FALLS", "&7The iron gives way.", times));
         }
     }

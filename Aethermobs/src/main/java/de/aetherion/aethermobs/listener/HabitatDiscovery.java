@@ -1,5 +1,7 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.pet.DungeonWorlds;
@@ -85,6 +87,17 @@ public final class HabitatDiscovery implements Listener, Runnable {
         if (task != null) {
             task.cancel();
             task = null;
+        }
+    }
+
+    /** A player wipe: the habitats this player found are forgotten (the player is offline or about to be reset). */
+    public void forget(UUID playerId) {
+        if (playerId == null) {
+            return;
+        }
+        tracks.remove(playerId);
+        if (discovered.remove(playerId) != null) {
+            save();
         }
     }
 
@@ -177,11 +190,11 @@ public final class HabitatDiscovery implements Listener, Runnable {
         }
         track.whisperedAt.put(habitat, now);
         ActionBarLane.show(player, legacy(HabitatPresentation.color(habitat) + "✦ §7"
-                + HabitatPresentation.placeName(habitat)));
+                + HabitatPresentation.placeName(habitat, de.aetherion.core.api.AetherServices.german(player))));
     }
 
     private void announce(Player player, PetHabitat habitat, int count) {
-        String name = HabitatPresentation.coloredName(habitat);
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
         int total = HabitatPresentation.discoverableCount();
 
         // Sound first: one soft toast, the place underneath it, a late chime.
@@ -194,17 +207,21 @@ public final class HabitatDiscovery implements Listener, Runnable {
             }
         }, 8L);
 
-        player.showTitle(Title.title(
-                legacy(HabitatPresentation.color(habitat) + "§l" + HabitatPresentation.placeName(habitat)),
-                legacy("§7Biotope discovered §8· §f" + count + "§8/§7" + total),
+        HudStage.title(player, Title.title(
+                legacy(HabitatPresentation.color(habitat) + "§l" + HabitatPresentation.placeName(habitat, german)),
+                legacy((german ? "§7Biotop entdeckt §8· §f" : "§7Biotope discovered §8· §f") + count + "§8/§7" + total),
                 Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(2400), Duration.ofMillis(900))
         ));
 
-        player.sendMessage("§8✦ " + name + " §8· §7" + HabitatPresentation.tagline(habitat));
+        // the tagline and who lives here over the hotbar once the card has gone, never in the chat (C4 + Robb:
+        // chat is for people)
         String species = speciesLine(player, habitat);
-        if (species != null) {
-            player.sendMessage(species);
-        }
+        String note = "§7" + HabitatPresentation.tagline(habitat, german) + (species == null ? "" : " §8· " + species.trim());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline()) {
+                ActionBarLane.show(player, legacy(note), 100);
+            }
+        }, 60L);
     }
 
     /** One quiet ring at the player's feet, only they see it. */
@@ -251,13 +268,13 @@ public final class HabitatDiscovery implements Listener, Runnable {
         if (known.isEmpty() && unknown == 0) {
             return null;
         }
-        StringBuilder line = new StringBuilder("§8  Lives here: ");
+        StringBuilder line = new StringBuilder(de.aetherion.core.api.AetherServices.german(player) ? "§8Lebt hier: " : "§8Lives here: ");
         line.append(String.join("§7, ", known));
         if (unknown > 0) {
             if (!known.isEmpty()) {
                 line.append("§7, ");
             }
-            line.append("§8").append(unknown).append(" unknown");
+            line.append("§8").append(unknown).append(de.aetherion.core.api.AetherServices.german(player) ? " unbekannt" : " unknown");
         }
         return line.toString();
     }

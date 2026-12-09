@@ -66,16 +66,16 @@ def build(w, t):
 
 
 def _sand(c, t):
-    """Wet sand: patches of clay and gravel, darker where the water stood."""
+    """Sand, with a margin of wet clay round the tide pools where the water stood (round 4: grey patches strewn at
+    random across the Flat read as noise; a rim follows the pools, as the water leaves it)."""
     for (x, z) in disc(CX, CZ, WEIR_R + 1.5):
         if not t.is_land(x, z) or t.h(x, z) != Y:
             continue
-        v = value(x, z, 5.0, 1201)
+        near = min((((x - CX - dx) / (rx + 1.4)) ** 2 + ((z - CZ - dz) / (rz + 1.4)) ** 2)
+                   for (dx, dz, rx, rz) in POOLS)
         r = hash01(x, 1, z, 1203)
-        if v > 0.78 and r < 0.6:
-            c.set(x, Y, z, "clay")
-        elif v < 0.2 and r < 0.5:
-            c.set(x, Y, z, "gravel")
+        if near <= 1.0 and r < 0.7:
+            c.set(x, Y, z, "clay" if r < 0.5 else "gravel")
         else:
             c.set(x, Y, z, "sand")
 
@@ -161,10 +161,11 @@ def _shipwreck(c, t):
     sea (or the sand she lies in) stays, so no water is left with an open side."""
     length = WRECK_XB - WRECK_XS
     cs, sn = math.cos(WRECK_LIST), math.sin(WRECK_LIST)
-    # sun- and salt-bleached timber, so she reads from the Flat and from the lighthouse
-    hull = Mix([("oak_planks", 4), ("spruce_planks", 1.6), ("birch_planks", 1.0), ("stripped_oak_wood", 0.8)],
+    # tarred, sea-darkened planking with a pale deck and pale frames (round 4: in bleached oak all over she read as
+    # a heap from the Flat; dark sides drawn round a light deck give her a ship's outline)
+    hull = Mix([("spruce_planks", 4), ("dark_oak_planks", 2.4), ("stripped_spruce_wood", 0.7), ("oak_planks", 0.5)],
                scale=1.7, seed=1231)
-    deck = Mix([("oak_planks", 4), ("birch_planks", 1.4), ("stripped_oak_wood", 0.6), ("spruce_planks", 0.8)],
+    deck = Mix([("oak_planks", 4), ("birch_planks", 1.2), ("stripped_oak_wood", 0.8), ("spruce_planks", 0.6)],
                scale=1.5, seed=1233)
     out = {}
 
@@ -212,11 +213,11 @@ def _shipwreck(c, t):
                         if broken and not rib:
                             continue
                         if floor and au < 1.0:
-                            put(x, y, z, "oak_wood")                          # the keel
+                            put(x, y, z, "dark_oak_wood")                     # the keel
                         elif rib:
-                            put(x, y, z, "stripped_oak_wood")                 # a frame
+                            put(x, y, z, "stripped_oak_wood")                 # a frame (pale against the dark sides)
                         elif top - 2.1 <= v <= top - 1.2:
-                            put(x, y, z, "stripped_spruce_wood")              # the wale
+                            put(x, y, z, "dark_oak_wood")                     # the wale
                         else:
                             put(x, y, z, hull.at(x, y, z))
                     elif v >= top - 1.0:
@@ -229,7 +230,7 @@ def _shipwreck(c, t):
                         put(x, y, z, "barrel[facing=up]")                     # cargo in the flooded hold
                 elif castle and v <= top + castle:
                     if side or s < 1.0:
-                        put(x, y, z, hull.at(x, y, z) if v < top + castle - 0.6 else "oak_fence")
+                        put(x, y, z, hull.at(x, y, z) if v < top + castle - 0.6 else "dark_oak_fence")
                     elif aft_front or fore_front:
                         door = au < 0.8 and v <= top + 2.0 and aft_front
                         put(x, y, z, "air" if door else hull.at(x, y, z))
@@ -238,7 +239,7 @@ def _shipwreck(c, t):
                     else:
                         put(x, y, z, "air")
                 elif v <= top + 1.0 and side and n > 0.22:
-                    put(x, y, z, "oak_fence")                                 # the bulwark rail, broken in places
+                    put(x, y, z, "dark_oak_fence")                            # the bulwark rail, broken in places
     # the rudder hanging off the stern
     top_s, _b, _bt = _hull_dims(0.5)
     for k in range(0, int((top_s - 2.0) * 4)):

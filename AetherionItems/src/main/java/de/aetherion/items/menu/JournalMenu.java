@@ -60,8 +60,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class JournalMenu {
 
-    /** Back on a sub-menu, or the book opened again soon after, turns to the chapter the player left. */
-    private static final long BOOKMARK_MS = 5 * 60_000L;
     private static final int BACK_SLOT = 45;
     private static final int TOOLTIP_WIDTH = 36;
     /**
@@ -103,9 +101,9 @@ public final class JournalMenu {
         return switch (chapter) {
             case TODAY -> "Your goal, what opens next, the essentials.";
             case CHARACTER -> "Stats, skills, pets, storage, loadouts.";
-            case JOURNEY -> "Your quest, turn-ins and the talk log.";
+            case JOURNEY -> "Your quests, the Codex and the talk log.";
             case ATLAS -> "Teleports, dungeons and the isles' journals.";
-            case WORKSHOP -> "Crafting, recipes and the anvil.";
+            case WORKSHOP -> "Crafting, recipes and the anvil; Shop, Bazaar and Auction House.";
             case MARKET -> "Shop, Bazaar and Auction House.";
             case CODEX -> "Collection, Bestiary, bosses and milestones.";
             case COMPANY -> "Party, friends, island and guild.";
@@ -122,7 +120,7 @@ public final class JournalMenu {
         STATS(AetherionManagerGUI.STATS_SLOT, "Stats", Material.EXPERIENCE_BOTTLE, Chapter.CHARACTER,
                 "Your level, gear and active stats."),
         SKILLS(AetherionManagerGUI.SKILLS_SLOT, "Skills", Material.NETHERITE_SCRAP, Chapter.CHARACTER,
-                "Your skills and talents. Talents go into slots; more slots come with your Aetherion Level."),
+                "Your skills and talents. Talents go into slots; more slots come with your Level."),
         PETS(AetherionManagerGUI.PETS_SLOT, "Pets", Material.LEAD, Chapter.CHARACTER,
                 "Your caught pets. Equip one: they add stats, quietly."),
         STORAGE(AetherionManagerGUI.STORAGE_SLOT, "Storage", Material.ENDER_CHEST, Chapter.CHARACTER,
@@ -229,7 +227,8 @@ public final class JournalMenu {
                 visible.add(Chapter.COMPANY);
             }
             Tile nextTile = next == null ? null : Tile.bySlot(next.slot());
-            this.nextChapter = nextTile != null && !visible.contains(nextTile.chapter) ? nextTile.chapter : null;
+            Chapter nextHome = nextTile == null ? null : JournalPage.spread(nextTile.chapter);
+            this.nextChapter = nextHome != null && !shown(nextHome) ? nextHome : null;
 
             PersistentDataContainer data = player.getPersistentDataContainer();
             NamespacedKey key = ItemKeys.key("journal_seen");
@@ -281,25 +280,52 @@ public final class JournalMenu {
             return gate == null || gate.hint() == null ? "§7Not open yet." : gate.hint();
         }
 
-        boolean isNew(Chapter chapter) {
-            return visible.contains(chapter) && (seen & bit(chapter)) == 0;
+        /** True when this spread is in the book: the chapter itself or one it took in is open. */
+        boolean shown(Chapter spread) {
+            for (Chapter chapter : visible) {
+                if (JournalPage.spread(chapter) == spread) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** The seen-bits of a spread: its own chapter's and those of the open chapters written on it. */
+        int bits(Chapter spread) {
+            int out = 0;
+            for (Chapter chapter : visible) {
+                if (JournalPage.spread(chapter) == spread) {
+                    out |= bit(chapter);
+                }
+            }
+            return out;
+        }
+
+        /** A spread is new while something written on it has not been looked at. */
+        boolean isNew(Chapter spread) {
+            return (bits(spread) & ~seen) != 0;
         }
 
         Chapter firstNew() {
             for (Chapter chapter : Chapter.values()) {
-                if (isNew(chapter)) {
+                if (JournalPage.column(chapter) >= 0 && isNew(chapter)) {
                     return chapter;
                 }
             }
             return null;
         }
 
+        /** A ribbon's look; null for a chapter without a ribbon and for one not in the book yet. */
         Look look(Chapter chapter, Chapter active) {
+            if (JournalPage.column(chapter) < 0) {
+                return null;
+            }
             if (chapter == active) {
                 return Look.ACTIVE;
             }
-            if (visible.contains(chapter)) {
-                return isNew(chapter) || (guide != null && guide.tile().chapter == chapter) ? Look.NEW : Look.OPEN;
+            if (shown(chapter)) {
+                return isNew(chapter) || (guide != null && JournalPage.spread(guide.tile().chapter) == chapter)
+                        ? Look.NEW : Look.OPEN;
             }
             return chapter == nextChapter ? Look.NEXT : null;
         }
@@ -328,6 +354,9 @@ public final class JournalMenu {
                         return new Guide(tile, call.tip() == null ? "" : call.tip());
                     }
                 }
+            }
+            if (state(Tile.STORAGE) == State.OPEN && de.aetherion.items.util.FullBagNote.marked(player)) {
+                return new Guide(Tile.STORAGE, de.aetherion.items.util.FullBagNote.tip(player));
             }
             if (state(Tile.SKILLS) == State.OPEN
                     && QuestProgressHook.isQuestActive(player, AetherionManagerGUI.SKILLS_QUEST_ID)) {
@@ -363,24 +392,16 @@ public final class JournalMenu {
      * Opening
      * ========================================================= */
 
-    /** The book as the hotbar item opens it: a new chapter first, then the bookmark, else Today. */
+    /**
+     * The book as the hotbar item opens it: always on Today (Robb 2026-12-05 and again 2026-12-06: "ich sagte doch,
+     * man öffnet das journal, und man is auf today"). Until now a new chapter, a lesson's chapter or the page the
+     * book was left on came first. Today itself points at what a lesson wants and at what is new.
+     */
     public void open(Player player) {
         if (player == null) {
             return;
         }
-        Read read = new Read(player);
-        Chapter fresh = read.firstNew();
-        if (fresh != null) {
-            open(player, fresh, read);
-            return;
-        }
-        Chapter chapter = Chapter.TODAY;
-        Bookmark mark = bookmarks.get(player.getUniqueId());
-        if (read.guide == null && mark != null && System.currentTimeMillis() - mark.at() < BOOKMARK_MS
-                && read.visible.contains(mark.chapter())) {
-            chapter = mark.chapter();
-        }
-        open(player, chapter, read);
+        open(player, Chapter.TODAY, new Read(player));
     }
 
     /** Turns straight to {@code chapter} (Today when it is not in the book yet). */
@@ -399,7 +420,7 @@ public final class JournalMenu {
             return;
         }
         Bookmark mark = bookmarks.get(player.getUniqueId());
-        if (mark != null && System.currentTimeMillis() - mark.at() < BOOKMARK_MS) {
+        if (mark != null) {
             open(player, mark.chapter());
             return;
         }
@@ -407,13 +428,15 @@ public final class JournalMenu {
     }
 
     private void open(Player player, Chapter chapter, Read read) {
-        if (chapter == null || !read.visible.contains(chapter)) {
+        // a chapter without a ribbon (Market, Codex) opens the spread it is written on
+        chapter = chapter == null ? Chapter.TODAY : JournalPage.spread(chapter);
+        if (!read.shown(chapter)) {
             chapter = Chapter.TODAY;
         }
         boolean fresh = read.isNew(chapter);
         if (fresh) {
             player.getPersistentDataContainer().set(ItemKeys.key("journal_seen"), PersistentDataType.INTEGER,
-                    read.seen | bit(chapter));
+                    read.seen | read.bits(chapter));
         }
         Holder holder = new Holder(chapter);
         List<Entry> entries;
@@ -502,8 +525,9 @@ public final class JournalMenu {
             } else {
                 JournalSounds.open(player, coverStage(player));
             }
-            if (read.guide != null && (today || chapter == read.guide.tile().chapter)) {
-                String glowing = "→ " + name(read.guide.tile().chapter) + " › " + read.guide.tile().label + " is glowing";
+            Chapter guided = read.guide == null ? null : JournalPage.spread(read.guide.tile().chapter);
+            if (read.guide != null && (today || chapter == guided)) {
+                String glowing = "→ " + name(guided) + " › " + read.guide.tile().label + " is glowing";
                 ActionBarLane.show(player, net.kyori.adventure.text.Component.text(german ? JournalDe.t(glowing) : glowing,
                         net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
             }
@@ -521,7 +545,10 @@ public final class JournalMenu {
     private void ribbons(Read read, Chapter active, Map<Chapter, Look> ribbons, Inventory inventory, Holder holder) {
         for (Map.Entry<Chapter, Look> ribbon : ribbons.entrySet()) {
             Chapter chapter = ribbon.getKey();
-            int slot = chapter.ordinal();
+            int slot = JournalPage.column(chapter);
+            if (slot < 0) {
+                continue;
+            }
             List<String> lore = new ArrayList<>();
             String title;
             switch (ribbon.getValue()) {
@@ -576,6 +603,10 @@ public final class JournalMenu {
         }
     }
 
+    /** The Lullveins page shows once the player has been down there (AetherionMining marks them). */
+    private static final String LULLVEINS = "Lullveins";
+    private static final NamespacedKey LULL_SEEN = NamespacedKey.fromString("aetherionmining:lull_seen");
+
     private static final List<Cmd> ATLAS_LINES = List.of(
             new Cmd("Dungeons", "dhub", JournalIcon.DUNGEONS, "The dungeon hub, from anywhere."),
             new Cmd("Exile", "exile", JournalIcon.EXILE, "Cross to the exile island, or come back."),
@@ -583,7 +614,24 @@ public final class JournalMenu {
     private static final List<Cmd> ISLE_JOURNALS = List.of(
             new Cmd("Grove", "grove", JournalIcon.GROVE, "Foraging Isle: journal, tour and wayfinder."),
             new Cmd("Mine Isle", "mineisle", JournalIcon.MINE_ISLE, "Mining Isle: journal, compass and crew tour."),
-            new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."));
+            new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."),
+            new Cmd(LULLVEINS, "lullveins journal", null, Material.AMETHYST_SHARD,
+                    "The Lullveins: what to do down there in three steps, your finds and your drill."));
+
+    private static boolean hidden(Player player, Cmd cmd) {
+        return LULLVEINS.equals(cmd.label()) && (LULL_SEEN == null
+                || !player.getPersistentDataContainer().has(LULL_SEEN, PersistentDataType.BYTE));
+    }
+
+    /** The road tile from Quests (skill strands), or null before Ledger's stamp or without Quests. */
+    private static QuestProgressAccess.StrandTile strandTile(Player player) {
+        QuestProgressAccess quests = AetherServices.quests();
+        try {
+            return quests == null ? null : quests.strandTile(player);
+        } catch (LinkageError | RuntimeException ignored) {
+            return null;
+        }
+    }
 
     /** The Handbook (a written book): how every system works, and the player's path. */
     private static final Cmd HANDBOOK = new Cmd("Handbook", "handbook", JournalIcon.GUIDE,
@@ -594,11 +642,14 @@ public final class JournalMenu {
         switch (chapter) {
             case TODAY -> today(read, out);
             case CHARACTER -> {
+                // left: who you are; right: what you carry, and the pets' book
                 tile(read, out, 1, false, Tile.STATS);
                 tile(read, out, 2, false, Tile.SKILLS);
                 tile(read, out, 3, false, Tile.PETS);
                 tile(read, out, 1, true, Tile.STORAGE);
                 tile(read, out, 2, true, Tile.LOADOUTS);
+                commands(read, out, true, List.of(
+                        new Cmd("Aetherlex", "aetherlex", JournalIcon.AETHERLEX, "The pet encyclopedia.")), 3);
             }
             case JOURNEY -> journey(read, out);
             case ATLAS -> {
@@ -606,17 +657,16 @@ public final class JournalMenu {
                 commands(read, out, false, ATLAS_LINES, 2);
                 commands(read, out, true, ISLE_JOURNALS, 1);
             }
-            case WORKSHOP -> {
+            case WORKSHOP, MARKET -> {
+                // one spread since 2026-12-09: making on the left page, trading on the right
                 tile(read, out, 1, false, Tile.CRAFTING);
                 tile(read, out, 2, false, Tile.RECIPES);
                 tile(read, out, 3, false, Tile.ANVIL);
+                tile(read, out, 1, true, Tile.SHOP);
+                tile(read, out, 2, true, Tile.BAZAAR);
+                tile(read, out, 3, true, Tile.AUCTION);
             }
-            case MARKET -> {
-                tile(read, out, 1, false, Tile.SHOP);
-                tile(read, out, 2, false, Tile.BAZAAR);
-                tile(read, out, 3, false, Tile.AUCTION);
-            }
-            case CODEX -> codex(read, out);
+            case CODEX -> journey(read, out);
             case COMPANY -> {
                 commands(read, out, false, List.of(
                         new Cmd("Party", "party", JournalIcon.PARTY, "Make or manage a party."),
@@ -635,6 +685,8 @@ public final class JournalMenu {
                         new Cmd("Report", "report", JournalIcon.REPORT, "Send a bug report to the team."),
                         new Cmd("Checklist", "checklist", JournalIcon.CHECKLIST, "The beta checklist."), HANDBOOK), 1);
                 commands(read, out, true, List.of(
+                        new Cmd("Ground arrows", "arrows", null, Material.MAGENTA_DYE,
+                                "The magenta arrows on the way to your hint: on or off."),
                         new Cmd("Dev menu", "devmenu", null, Material.COMMAND_BLOCK, "Staff: the Aetherion DEV chest."),
                         new Cmd("Raid ban", "raidban", JournalIcon.RAID_BAN, "Staff: the anti bot-raid menu.")), 1);
             }
@@ -665,10 +717,11 @@ public final class JournalMenu {
             guide.add("§d§lQUEST TIP");
             guide.addAll(wrap(read.guide.tip(), "§f"));
             guide.add("");
-            guide.add("§7In §f" + name(tile.chapter) + " › " + tile.label);
+            Chapter where = JournalPage.spread(tile.chapter);
+            guide.add("§7In §f" + name(where) + " › " + tile.label);
             guide.add("§eClick to turn there");
             out.add(new Entry(2, false, tile.label, Ink.INK, glow(icon(tile.icon, "§d" + tile.label, guide, true)),
-                    () -> turn(player, tile.chapter), true, true));
+                    () -> turn(player, where), true, true));
         } else if (read.firstNew() != null) {
             Chapter fresh = read.firstNew();
             out.add(new Entry(2, false, name(fresh), Ink.FRESH,
@@ -711,8 +764,29 @@ public final class JournalMenu {
                 icon(Material.EXPERIENCE_BOTTLE, "§b" + player.getName(), profile, true),
                 () -> AetherionManagerListener.runTile(player, AetherionManagerGUI.STATS_SLOT), false, false));
 
+        // After Ledger's stamp the road (skill strand) takes row 4: its name, its step, and a click to switch it.
+        QuestProgressAccess.StrandTile strand = strandTile(player);
         Tile nextTile = read.next == null ? null : Tile.bySlot(read.next.slot());
-        if (nextTile != null) {
+        if (strand != null) {
+            List<String> lore = new ArrayList<>();
+            for (String line : strand.lore()) {
+                if (line == null || line.isEmpty()) {
+                    lore.add("");
+                } else {
+                    String colour = line.length() > 1 && line.charAt(0) == '§' ? line.substring(0, 2) : "§7";
+                    lore.addAll(wrap(line, colour));
+                }
+            }
+            out.add(new Entry(4, false, org.bukkit.ChatColor.stripColor(strand.label()), Ink.AMBER,
+                    icon(Material.COMPASS, "§6" + strand.label(), lore, true),
+                    () -> {
+                        player.closeInventory();
+                        QuestProgressAccess quests = AetherServices.quests();
+                        if (quests != null) {
+                            quests.openStrandChooser(player);
+                        }
+                    }, false, false));
+        } else if (nextTile != null) {
             List<String> next = new ArrayList<>();
             next.add("§e➜ Opens next");
             next.add("");
@@ -727,7 +801,7 @@ public final class JournalMenu {
 
         // Right page: the path (GRUNDLAGEN §7) first, then the essentials that are open, most used first.
         int row = 1;
-        if (available(player, "handbook")) {
+        if (strand == null && available(player, "handbook")) {
             boolean german = AetherServices.german(player);
             List<de.aetherion.items.progress.PathLadder.Step> steps =
                     de.aetherion.items.progress.PathLadder.steps(player, german);
@@ -866,33 +940,11 @@ public final class JournalMenu {
                             List.of("§7Talk to the people around you.", "§7Some of them have work.")),
                     null, false, false));
         }
-        // The talk log answers /aetalk from a chat listener (no command-map entry), so it goes out as chat.
-        boolean talkLog = Bukkit.getPluginManager().isPluginEnabled("AetherionQuests");
-        if (talkLog) {
-            out.add(new Entry(1, true, "Talk log", Ink.INK,
-                    JournalIcon.TALK_LOG.item("§fTalk log", withClick(wrap("Your recent conversations, as a book.",
-                            "§7"), "§eClick §8· /aetalk log")),
-                    () -> chat(player, "/aetalk log"), false, false));
-        }
-        commands(read, out, true, List.of(
-                new Cmd("Guide", "guide", JournalIcon.GUIDE, "Next steps, and where to find a recipe.")), talkLog ? 2 : 1);
-    }
-
-    private void codex(Read read, List<Entry> out) {
-        Player player = read.player;
-        ProgressionService progress = read.progress;
-        tile(read, out, 1, false, Tile.CODEX);
-        book(out, 2, "Collection", Material.IRON_PICKAXE, null, progress == null || progress.collection(player),
-                progress == null ? null : progress.collectionHint(), "Every block you have broken, in tiers.",
-                () -> CodexMenus.openCollection(player, null), player);
-        book(out, 3, "Bestiary", Material.BONE, null, progress == null || progress.bestiary(player),
-                progress == null ? null : progress.bestiaryHint(), "Every mob you have beaten, in tiers.",
-                () -> CodexMenus.openBestiary(player, null), player);
-        book(out, 4, "Bosses", null, JournalIcon.BOSSES,
-                de.aetherion.items.codex.JournalHubGUI.available(player),
-                progress == null ? null : progress.journalHint(), "The Boss Journal and the Chronicle.",
-                () -> CodexMenus.openJournal(player), player);
-        if (AetherionManagerGUI.codexOpen(player, progress)) {
+        // Right page: what you have gathered and beaten (the Codex is one book now, with the Collection, the Bestiary
+        // and the bosses inside it), what it still owes you, then the talk log and the guide.
+        int right = 1;
+        tile(read, out, right++, true, Tile.CODEX);
+        if (AetherionManagerGUI.codexOpen(player, read.progress)) {
             int claims = CodexRewards.claimableTotal(player);
             List<String> lore = new ArrayList<>(wrap("What the Codex pays out, and what is still to claim.", "§7"));
             if (claims > 0) {
@@ -900,31 +952,19 @@ public final class JournalMenu {
                 lore.add("§6✦ " + claims + (claims == 1 ? " reward" : " rewards") + " to claim");
             }
             ItemStack icon = JournalIcon.MILESTONES.item("§6Milestones", withClick(lore, "§eClick to open"));
-            out.add(new Entry(1, true, "Milestones", claims > 0 ? Ink.AMBER : Ink.INK, claims > 0 ? glow(icon) : icon,
+            out.add(new Entry(right++, true, "Milestones", claims > 0 ? Ink.AMBER : Ink.INK, claims > 0 ? glow(icon) : icon,
                     () -> CodexMenus.openMilestones(player), false, false));
         }
-        commands(read, out, true, List.of(
-                new Cmd("Aetherlex", "aetherlex", JournalIcon.AETHERLEX, "The pet encyclopedia.")), 2);
-    }
-
-    /** One Codex book: open, or greyed with its unlock hint (a Manager icon by material, else its own picture). */
-    private void book(List<Entry> out, int row, String label, Material material, JournalIcon picture, boolean open,
-                      String hint, String about, Runnable action, Player player) {
-        if (open) {
-            List<String> lore = withClick(wrap(about, "§7"), "§eClick to open");
-            out.add(new Entry(row, false, label, Ink.INK,
-                    picture != null ? picture.item("§d" + label, lore) : icon(material, "§d" + label, lore, true),
-                    action, false, false));
-            return;
+        // The talk log answers /aetalk from a chat listener (no command-map entry), so it goes out as chat.
+        boolean talkLog = Bukkit.getPluginManager().isPluginEnabled("AetherionQuests");
+        if (talkLog) {
+            out.add(new Entry(right++, true, "Talk log", Ink.INK,
+                    JournalIcon.TALK_LOG.item("§fTalk log", withClick(wrap("Your recent conversations, as a book.",
+                            "§7"), "§eClick §8· /aetalk log")),
+                    () -> chat(player, "/aetalk log"), false, false));
         }
-        List<String> lore = new ArrayList<>();
-        lore.add("§7Not written yet");
-        lore.add("");
-        lore.addAll(wrap(hint == null ? "§7Not open yet." : hint, "§7"));
-        out.add(new Entry(row, false, label, Ink.FADED,
-                picture != null ? picture.locked("§8" + label, lore)
-                        : ManagerIcons.locked(icon(Material.GRAY_DYE, "§8" + label, lore, true), material),
-                () -> locked(player, hint), false, false));
+        commands(read, out, true, List.of(
+                new Cmd("Guide", "guide", JournalIcon.GUIDE, "Next steps, and where to find a recipe.")), right);
     }
 
     /** A Manager tile as a line: open, opens next, locked or far off. */
@@ -993,7 +1033,7 @@ public final class JournalMenu {
             if (row > 4) {
                 return;
             }
-            if (!available(player, cmd.command())) {
+            if (!available(player, cmd.command()) || hidden(player, cmd)) {
                 continue;
             }
             out.add(new Entry(row++, right, cmd.label(), Ink.INK,

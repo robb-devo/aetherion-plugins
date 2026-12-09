@@ -971,14 +971,48 @@ public class QuestNPCRegistry {
                 "liquidator_intro",
                 ""
         ));
+        // Items service desks — living people instead of villagers; a click opens the Items shop at once.
         registerNPC(new QuestNPC(
-                "amethyst_mines_guide",
-                "Crystal Guide",
+                "trader",
+                "Trader",
                 NPCType.FLAVOR,
                 "",
-                "amethyst_mines_guide_intro",
+                "trader_intro",
                 ""
         ));
+        registerNPC(new QuestNPC(
+                "gear_trader",
+                "Gear Trader",
+                NPCType.FLAVOR,
+                "",
+                "gear_trader_intro",
+                ""
+        ));
+        registerNPC(new QuestNPC(
+                "fence",
+                "Silas Markup",
+                NPCType.FLAVOR,
+                "",
+                "fence_intro",
+                ""
+        ));
+        registerNPC(new QuestNPC(
+                "bazaar",
+                "Bazaar Clerk",
+                NPCType.FLAVOR,
+                "",
+                "bazaar_intro",
+                ""
+        ));
+        registerNPC(new QuestNPC(
+                "auction_house",
+                "Auctioneer",
+                NPCType.FLAVOR,
+                "",
+                "auction_house_intro",
+                ""
+        ));
+        // amethyst_mines_guide (Crystal Guide) retired with the Amethyst Mine: RetiredNpcs removes any left standing
 
         // Idea NPCs — not placed. /questnpc extras hands out anchors; place one to try it.
         registerNPC(new QuestNPC(

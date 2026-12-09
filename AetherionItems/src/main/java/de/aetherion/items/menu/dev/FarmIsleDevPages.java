@@ -414,7 +414,7 @@ final class FarmIsleDevPages {
             return;
         }
         HashMap<Integer, ItemStack> overflow = player.getInventory().addItem(item);
-        overflow.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        de.aetherion.core.api.Stash.overflow(player, overflow.values());
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.7f, 1.2f);
     }
 

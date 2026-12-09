@@ -40,6 +40,65 @@ public class AetherionManagerListener implements Listener {
     public AetherionManagerListener(AetherionManager manager) {
         this.manager = manager;
         instance = this;
+        AetherionItems plugin = AetherionItems.getInstance();
+        if (plugin != null) {
+            // Robb 2026-12-04: when a lesson wants the Journal, the book in the hotbar itself calls (a gold glow
+            // round the cover, from the pack), not only the glint. Kept in step every two seconds.
+            Bukkit.getScheduler().runTaskTimer(plugin, this::syncCalls, 60L, 40L);
+        }
+    }
+
+    /** CustomModelData of the calling cover: {@code CALL_CMD + coverStage} on BOOK (gen_journal_cover.calls). */
+    static final int CALL_CMD = 7910;
+
+    /**
+     * CustomModelData of the cover for a full bag: {@code FULL_CMD + coverStage} on BOOK (gen_journal_cover.fulls),
+     * an ember glow and a lit frame round the whole hotbar slot (Robb 2026-12-04: "wenn storage voll is, journal
+     * farblich markieren ... auch den slot ... via TP etwas visuell hervorheben").
+     */
+    static final int FULL_CMD = 7920;
+
+    /** The cover the book wears now: full bag before a calling lesson before the plain cover. */
+    private static int coverBase(Player player) {
+        if (player != null && de.aetherion.items.util.FullBagNote.marked(player)) {
+            return FULL_CMD;
+        }
+        return player != null && calling(player) ? CALL_CMD : JournalMenu.COVER_CMD;
+    }
+
+    /** True when something in the Journal waits for this player (a tip, or a lesson that names its tile). */
+    static boolean calling(Player player) {
+        if (player == null) {
+            return false;
+        }
+        if (JournalMenu.itemTip(player) != null) {
+            return true;
+        }
+        try {
+            de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+            return quests != null && quests.journalCall(player) != null;
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private void syncCalls() {
+        if (!de.aetherion.core.api.JournalText.enabled()) {
+            return;
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            ItemStack item = player.getInventory().getItem(HOTBAR_SLOT);
+            if (item == null || item.getType() != Material.BOOK || !isManagerItem(item)) {
+                continue;
+            }
+            ItemMeta meta = item.getItemMeta();
+            int stage = JournalMenu.coverStage(player);
+            int want = coverBase(player) + stage;
+            if (meta == null || (meta.hasCustomModelData() && meta.getCustomModelData() == want)) {
+                continue;
+            }
+            player.getInventory().setItem(HOTBAR_SLOT, createJournalItem(player));
+        }
     }
 
     /** Soft refresh from Quests (e.g. lesson_manager accepted → glow star). */
@@ -164,10 +223,20 @@ public class AetherionManagerListener implements Listener {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             String tip = JournalMenu.itemTip(player);
-            meta.setDisplayName(player == null ? "§6§lWorn Journal" : JournalMenu.coverName(player));
+            boolean full = player != null && de.aetherion.items.util.FullBagNote.marked(player);
+            String name = player == null ? "§6§lWorn Journal" : JournalMenu.coverName(player);
+            if (full) {
+                // the name turns ember with the cover
+                name = "§c§l" + org.bukkit.ChatColor.stripColor(name);
+            }
+            meta.setDisplayName(name);
             java.util.List<String> lore = new java.util.ArrayList<>();
             lore.add("§7New chapters appear as you find them.");
             lore.add("§7It writes itself. Mostly.");
+            if (full) {
+                lore.add("");
+                lore.add("§c" + de.aetherion.items.util.FullBagNote.tip(player));
+            }
             if (tip != null) {
                 lore.add("");
                 lore.add(tip);
@@ -178,7 +247,7 @@ public class AetherionManagerListener implements Listener {
             meta.setLore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             meta.setMaxStackSize(1);
-            meta.setCustomModelData(JournalMenu.COVER_CMD + JournalMenu.coverStage(player));
+            meta.setCustomModelData(coverBase(player) + JournalMenu.coverStage(player));
             meta.getPersistentDataContainer().set(ItemKeys.manager(), PersistentDataType.BYTE, (byte) 1);
             item.setItemMeta(meta);
         }
@@ -595,8 +664,15 @@ public class AetherionManagerListener implements Listener {
         }
     }
 
+    /**
+     * Puts the Journal back on its slot after a cancelled click. Only a Journal on the cursor is cleared: until
+     * 2026-12-05 this wiped whatever the cursor held, so an item dragged onto the Journal's slot was deleted
+     * (Vlad lost a blueprint that way). The click is cancelled, so the dragged item simply stays on the cursor.
+     */
     private void restore(Player player) {
-        player.setItemOnCursor(null);
+        if (isManagerItem(player.getItemOnCursor())) {
+            player.setItemOnCursor(null);
+        }
         giveManager(player);
         player.updateInventory();
     }

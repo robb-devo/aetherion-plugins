@@ -236,6 +236,14 @@ final class HitFeedback {
         });
     }
 
+    /** The clean hit's own note: one quiet, always equal ping for the striker alone, whatever else the hit plays. */
+    void clean(Player player) {
+        double k = intensity();
+        if (k > 0.0) {
+            player.playSound(player, Sound.ENTITY_ARROW_HIT_PLAYER, (float) (0.32 * k), 1.3f);
+        }
+    }
+
     /** Sounds, particles, callout and hitstop for a hit that stood (MONITOR). */
     void strike(Player player, LivingEntity victim, Strike kind, boolean boss) {
         double k = intensity();

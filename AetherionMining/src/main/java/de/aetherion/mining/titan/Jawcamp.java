@@ -1,5 +1,6 @@
 package de.aetherion.mining.titan;
 
+import de.aetherion.core.npc.FancyBody;
 import de.aetherion.mining.AetherionMining;
 
 import net.kyori.adventure.text.Component;
@@ -19,21 +20,18 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -41,6 +39,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Jawcamp: the hub of the mine server, a camp on the lower jaw inside Ossarath's skull (the main world of mmo-m,
  * never reset). Fangs stand like pillars along the open mouth, light falls through the eye sockets, the Gullet
  * waits at the back of the throat and the Veins (the Amethyst Mine) open from a side alcove.
+ *
+ * <p>The camp's three people (Foreman Brann, the Gullet Keeper, the Grafter) are FancyNpcs bodies in painted skins
+ * ({@link FancyBody}, {@code ae_jaw_*}) with their name on a label overhead; no villagers (without FancyNpcs they are
+ * not placed).
  */
 public final class Jawcamp implements Listener {
 
@@ -49,6 +51,8 @@ public final class Jawcamp implements Listener {
     private static final int OY = 100;
     private static final int GX = -30;
     private static final double GULLET_R = 5.2;
+    /** FancyNpcs name prefix of the camp's people: {@code ae_jaw_<id>}. */
+    private static final String BODY_PREFIX = "ae_jaw_";
 
     private final AetherionMining plugin;
     private final TitanWorld titan;
@@ -59,6 +63,10 @@ public final class Jawcamp implements Listener {
     private World world;
     private TextDisplay board;
     private boolean built;
+    /** People whose name label stands; their bodies are checked again every 10 s (FancyNpcs may enable after Mining). */
+    private final Set<String> labelled = new HashSet<>();
+    private boolean routed;
+    private int ambienceRuns;
 
     public Jawcamp(AetherionMining plugin, TitanWorld titan, Heartforge forge) {
         this.plugin = plugin;
@@ -136,6 +144,8 @@ public final class Jawcamp implements Listener {
             }
         }
         placed.clear();
+        FancyBody.removeAll(BODY_PREFIX);
+        labelled.clear();
     }
 
     // ------------------------------------------------------------------ the skull
@@ -364,44 +374,66 @@ public final class Jawcamp implements Listener {
             }
         }
         placed.clear();
+        labelled.clear();
         world.getChunkAt(2, 0);
         world.getChunkAt(-2, 0);
+        // tagged leftovers of an earlier run: labels, and the villager bodies of older builds
         for (Entity entity : world.getEntities()) {
             if (entity.getPersistentDataContainer().has(npcKey, PersistentDataType.STRING)) {
                 entity.remove();
             }
         }
-        placed.add(npc(new Location(world, 34.5, OY, 7.5, 90f, 0f), "brann", "§6Foreman Brann",
-                Villager.Profession.TOOLSMITH));
-        placed.add(npc(new Location(world, -23.5, OY, 8.5, -90f, 0f), "keeper", "§cGullet Keeper",
-                Villager.Profession.CLERIC));
-        placed.add(npc(new Location(world, -12.5, OY, -9.5, 180f, 0f), "grafter", "§6The Grafter",
-                Villager.Profession.WEAPONSMITH));
+        FancyBody.removeAll(BODY_PREFIX);
+        placePeople();
         placed.add(label(new Location(world, -13.0, OY + 3.4, -10.0), "§6§lThe Heartforge\n§7Bonegrafts · Titan Runes"));
         placed.add(label(new Location(world, GX + 0.5, OY + 4.5, 0.5), "§4§lThe Gullet\n§7Mining 40 · step onto the throat"));
-        placed.add(label(new Location(world, 8.5, OY + 6.6, -11.5), "§d§lThe Veins\n§7Amethyst Mine · Mining 30"));
         board = label(new Location(world, 34.5, OY + 3.4, 10.0), boardText());
         placed.add(board);
         Bukkit.getScheduler().runTaskTimer(plugin, this::ambience, 40L, 10L);
     }
 
-    private Villager npc(Location at, String id, String name, Villager.Profession profession) {
-        Villager villager = world.spawn(at, Villager.class, v -> {
-            v.setAI(false);
-            v.setInvulnerable(true);
-            v.setSilent(true);
-            v.setCollidable(false);
-            v.setPersistent(false);
-            v.setRemoveWhenFarAway(false);
-            v.setProfession(profession);
-            v.setVillagerType(Villager.Type.TAIGA);
-            v.setVillagerLevel(5);
-            v.customName(LegacyComponentSerializer.legacySection().deserialize(name));
-            v.setCustomNameVisible(true);
-            v.getPersistentDataContainer().set(npcKey, PersistentDataType.STRING, id);
+    /** The camp's three people: FancyNpcs bodies, each with its name on a label overhead. */
+    private void placePeople() {
+        if (world == null || !FancyBody.available()) {
+            return;
+        }
+        routeClicks();
+        npc(new Location(world, 34.5, OY, 7.5, 90f, 0f), "brann", "jaw_brann", "§6Foreman Brann");
+        npc(new Location(world, -23.5, OY, 8.5, -90f, 0f), "keeper", "jaw_keeper", "§cGullet Keeper");
+        npc(new Location(world, -12.5, OY, -9.5, 180f, 0f), "grafter", "jaw_grafter", "§6The Grafter");
+    }
+
+    /** Puts one person up (again, when FancyNpcs lost the body) and its name label once. */
+    private void npc(Location at, String id, String castId, String name) {
+        String body = BODY_PREFIX + id;
+        if (labelled.contains(id) && FancyBody.exists(body)) {
+            return;
+        }
+        FancyBody.Spec spec = new FancyBody.Spec(plugin, body, at)
+                .skin(castId, false)
+                .turnToPlayer(true, 6)
+                .visibility(48);
+        if (!FancyBody.spawn(spec)) {
+            return;
+        }
+        // the name the villager used to carry, now on a label over the body like the camp's other labels
+        if (labelled.add(id)) {
+            placed.add(label(at.clone().add(0, 2.3, 0), name));
+        }
+    }
+
+    /** Clicks on the camp's people come here (once FancyNpcs is up). */
+    private void routeClicks() {
+        if (routed || !FancyBody.available()) {
+            return;
+        }
+        FancyBody.onClick(plugin, BODY_PREFIX, (player, name, left) -> {
+            // right-click talks, as before; a punch does nothing
+            if (!left && name.startsWith(BODY_PREFIX)) {
+                handle(player, name.substring(BODY_PREFIX.length()));
+            }
         });
-        villager.setRotation(at.getYaw(), 0f);
-        return villager;
+        routed = true;
     }
 
     private TextDisplay label(Location at, String text) {
@@ -445,6 +477,10 @@ public final class Jawcamp implements Listener {
     }
 
     private void ambience() {
+        if (++ambienceRuns % 20 == 0) {
+            // FancyNpcs may come up after the camp was populated, or lose a body on its reload
+            placePeople();
+        }
         if (world == null || world.getPlayers().isEmpty()) {
             return;
         }
@@ -501,23 +537,8 @@ public final class Jawcamp implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onNpc(PlayerInteractEntityEvent event) {
-        handle(event.getPlayer(), event.getRightClicked(), event.getHand(), event);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void onNpcAt(PlayerInteractAtEntityEvent event) {
-        handle(event.getPlayer(), event.getRightClicked(), event.getHand(), event);
-    }
-
-    private void handle(Player player, Entity entity, EquipmentSlot hand, org.bukkit.event.Cancellable event) {
-        String id = entity.getPersistentDataContainer().get(npcKey, PersistentDataType.STRING);
-        if (id == null) {
-            return;
-        }
-        event.setCancelled(true);
-        if (hand != EquipmentSlot.HAND || !cooled(player)) {
+    private void handle(Player player, String id) {
+        if (player == null || id == null || !cooled(player)) {
             return;
         }
         switch (id) {

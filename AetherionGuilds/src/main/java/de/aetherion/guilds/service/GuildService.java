@@ -1,5 +1,7 @@
 package de.aetherion.guilds.service;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.guilds.island.LandService;
 import de.aetherion.guilds.island.StarterLayout;
 import de.aetherion.guilds.model.BankTiers;
@@ -393,7 +395,7 @@ public final class GuildService {
         for (UUID id : guild.members().keySet()) {
             Player member = Bukkit.getPlayer(id);
             if (member != null && member.isOnline()) {
-                member.sendTitle("§6⚑ Island Tier " + guild.islandLevel(), "§7" + guild.name() + " grows", 5, 50, 15);
+                de.aetherion.core.api.HudStage.place(member, "§6⚑ Island Tier " + guild.islandLevel(), "§7" + guild.name() + " grows");
                 member.playSound(member.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.1f);
             }
         }

@@ -1,5 +1,7 @@
 package de.aetherion.foraging.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -56,7 +58,7 @@ public final class ForageText {
         if (player == null) {
             return;
         }
-        player.showTitle(Title.title(legacy(title), legacy(subtitle), Title.Times.times(
+        HudStage.title(player, Title.title(legacy(title), legacy(subtitle), Title.Times.times(
                 Duration.ofMillis(400), Duration.ofMillis(Math.max(10, holdTicks) * 50L), Duration.ofMillis(800))));
     }
 

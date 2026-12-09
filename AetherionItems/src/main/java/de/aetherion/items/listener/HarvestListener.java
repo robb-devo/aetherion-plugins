@@ -1,5 +1,7 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.MiningAccess;
@@ -95,7 +97,8 @@ public class HarvestListener implements Listener {
             clearBreakSpeed(player);
             return;
         }
-        Material material = block.getType();
+        // the Mining Isle's banded rock is stone where the isle lets it be mined (2026-12-09)
+        Material material = de.aetherion.items.mining.MineIsleHook.asStone(block);
         if (!allowsHarvestTool(player, material)) {
             event.setCancelled(true);
             clearBreakSpeed(player);
@@ -118,11 +121,11 @@ public class HarvestListener implements Listener {
         if (!HarvestRules.canHarvest(material, miningPower)) {
             event.setCancelled(true);
             clearBreakSpeed(player);
-            hintPower(player, material);
+            hintPower(player, material, miningPower);
             return;
         }
         event.setInstaBreak(false);
-        applyBreakSpeed(player, block, miningPower
+        applyBreakSpeed(player, block, material, miningPower
                 + de.aetherion.items.mining.MineIsleHook.speedPower(player, material, block.getLocation()));
     }
 
@@ -144,7 +147,7 @@ public class HarvestListener implements Listener {
             // Islands: vanilla drops, no Fortune payout, no skill XP (a placed block could be farmed forever).
             return;
         }
-        Material material = block.getType();
+        Material material = de.aetherion.items.mining.MineIsleHook.asStone(block);
         if (!allowsHarvestTool(player, material)) {
             event.setCancelled(true);
             if (!holdingWeapon(player)) {
@@ -161,7 +164,7 @@ public class HarvestListener implements Listener {
         if (!open && !HarvestRules.canHarvest(material, miningPower)) {
             event.setCancelled(true);
             event.setDropItems(false);
-            hintPower(player, material);
+            hintPower(player, material, miningPower);
             return;
         }
         event.setDropItems(false);
@@ -224,7 +227,7 @@ public class HarvestListener implements Listener {
             if (de.aetherion.items.mining.OreTrollListener.canSpawnFrom(material, block.getLocation())) {
                 var items = de.aetherion.items.AetherionItems.getInstance();
                 if (items != null && items.getOreTrollListener() != null) {
-                    items.getOreTrollListener().maybeSpawn(player, block.getLocation());
+                    items.getOreTrollListener().maybeSpawn(player, block.getLocation(), true);
                 }
             }
         } finally {
@@ -371,7 +374,10 @@ public class HarvestListener implements Listener {
             return;
         }
         ItemStack tool = new ItemStack(HarvestRules.log(material) ? Material.NETHERITE_AXE : Material.NETHERITE_PICKAXE);
-        Collection<ItemStack> drops = block.getDrops(tool, player);
+        Collection<ItemStack> drops = block.getType() != material && (material == Material.STONE || material == Material.DEEPSLATE)
+                // the isle's banded rock, mined as stone: stone's drop
+                ? List.of(new ItemStack(material == Material.DEEPSLATE ? Material.COBBLED_DEEPSLATE : Material.COBBLESTONE))
+                : block.getDrops(tool, player);
         if (drops.isEmpty()) {
             drops = List.of(new ItemStack(material));
         }
@@ -519,7 +525,7 @@ public class HarvestListener implements Listener {
         }
         de.aetherion.items.item.Voided455Drops.markDropped(player);
         InventoryDrops.give(player, drill);
-        player.sendTitle("§5Voided 455", "§7The last catalyst never arrived", 10, 70, 20);
+        HudStage.title(player, "§5Voided 455", "§7The last catalyst never arrived", 10, 70, 20);
         player.sendMessage("§5The rock spit out a drill that should not exist.");
         player.sendMessage("§8Not in the book. Not a recipe. You got stupid lucky.");
         player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 0.6f);
@@ -550,14 +556,14 @@ public class HarvestListener implements Listener {
         ));
     }
 
-    private void applyBreakSpeed(Player player, Block block, double miningPower) {
+    private void applyBreakSpeed(Player player, Block block, Material material, double miningPower) {
         clearBreakSpeed(player);
         AttributeInstance attribute = player.getAttribute(Attribute.PLAYER_BLOCK_BREAK_SPEED);
         if (attribute == null) {
             return;
         }
-        int desired = HarvestRules.canHarvest(block.getType(), miningPower)
-                ? HarvestRules.ticks(block.getType(), miningPower)
+        int desired = HarvestRules.canHarvest(material, miningPower)
+                ? HarvestRules.ticks(material, miningPower)
                 : 400;
         float vanilla = block.getBreakSpeed(player);
         if (vanilla <= 0.00001f) {
@@ -608,7 +614,12 @@ public class HarvestListener implements Listener {
         }
     }
 
-    private void hintPower(Player player, Material material) {
+    /**
+     * The pick is too weak for this ore: said over the hotbar in the player's language, with both numbers and where a
+     * better pick comes from (until 2026-12-08 an English chat line, "Too soft. Need 24 mining power", that a German
+     * newcomer on Morningbell could not act on).
+     */
+    private void hintPower(Player player, Material material, double have) {
         long now = System.currentTimeMillis();
         Long last = lastPowerHint.get(player.getUniqueId());
         if (last != null && now - last < 2500L) {
@@ -616,7 +627,10 @@ public class HarvestListener implements Listener {
         }
         lastPowerHint.put(player.getUniqueId(), now);
         int need = (int) Math.ceil(HarvestRules.requiredPower(material));
-        player.sendMessage("§cToo soft. Need §f" + need + " §cmining power for this ore.");
+        int mine = (int) Math.floor(have);
+        de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.exile.Say.t(player,
+                "§cYour pick is too weak §8· §7needs §f⛏ " + need + " §7Mining Power, yours §f" + mine + " §8· §7better picks: Recipe Book",
+                "§cDeine Spitzhacke ist zu schwach §8· §7braucht §f⛏ " + need + " §7Mining Power, deine §f" + mine + " §8· §7bessere: Rezeptbuch"));
     }
 
     /** Sword / bow / etc. — block break is cancelled with no chat spam. */
@@ -736,9 +750,11 @@ public class HarvestListener implements Listener {
         }
         lastPowerHint.put(player.getUniqueId(), now);
         if (HarvestRules.requiresPickaxe(block)) {
-            player.sendMessage("§cNeed a pickaxe for this ore.");
+            de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.exile.Say.t(player, "§cNeeds a pickaxe.", "§cDafür brauchst du eine Spitzhacke."));
             return;
         }
-        player.sendMessage("§cWrong tool. Pickaxe→stone/ore, axe→wood, hoe→crops.");
+        de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.exile.Say.t(player,
+                "§cWrong tool §8· §7pickaxe: stone/ore · axe: wood · hoe: crops",
+                "§cFalsches Werkzeug §8· §7Spitzhacke: Stein/Erz · Axt: Holz · Hacke: Feldfrüchte"));
     }
 }

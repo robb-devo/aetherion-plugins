@@ -232,6 +232,22 @@ public final class LivingNpcProfile {
         put(p("liquidator", "Crystal Desk", NamedTextColor.LIGHT_PURPLE, "§d")
                 .hand(Material.AMETHYST_SHARD).leather(Color.fromRGB(72, 36, 110))
                 .fullLeather().slim().skinFile("mystic.png"));
+        // Items service desks (were villagers): a click opens the shop. Cast skins skins/cast/<id>.png.
+        put(p("trader", "Resource Desk", NamedTextColor.GOLD, "§6")
+                .hand(Material.EMERALD).leather(Color.fromRGB(46, 110, 64)).chest().legs().boots()
+                .skinFile("worker.png"));
+        put(p("gear_trader", "Starter Gear", NamedTextColor.GOLD, "§6")
+                .hand(Material.IRON_SWORD).leather(Color.fromRGB(84, 88, 96)).fullLeather()
+                .skinFile("guard.png"));
+        put(p("fence", "Gear Buyer", NamedTextColor.GOLD, "§6")
+                .hand(Material.GOLD_INGOT).leather(Color.fromRGB(58, 40, 52)).fullLeather()
+                .skinFile("rogue.png"));
+        put(p("bazaar", "Bazaar", NamedTextColor.YELLOW, "§e")
+                .hand(Material.WHEAT).leather(Color.fromRGB(150, 116, 60)).chest().boots()
+                .skinFile("farmer.png"));
+        put(p("auction_house", "Auction House", NamedTextColor.YELLOW, "§e")
+                .hand(Material.GOLDEN_HELMET).leather(Color.fromRGB(110, 34, 44)).chest().legs().boots()
+                .skinFile("scholar.png"));
         put(p("amethyst_mines_guide", "Amethyst Mines", NamedTextColor.LIGHT_PURPLE, "§d")
                 .hand(Material.AMETHYST_CLUSTER).leather(Color.fromRGB(90, 40, 140))
                 .fullLeather().slim().skinFile("mystic.png"));
@@ -466,9 +482,11 @@ public final class LivingNpcProfile {
                 && paged.line(player, npcId, displayName, filled)) {
             return;
         }
-        long delay = de.aetherion.quests.dialog.DialogPace.reserve(player, filled);
+        long delay = de.aetherion.quests.dialog.DialogPace.reserve(player, npcId, filled);
+        int booked = de.aetherion.quests.dialog.DialogPace.generation(player);
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
+            // dropped when the player went on to another NPC meanwhile
+            if (player.isOnline() && de.aetherion.quests.dialog.DialogPace.generation(player) == booked) {
                 sayNow(player, npcId, displayName, line);
             }
         }, delay);
@@ -487,17 +505,18 @@ public final class LivingNpcProfile {
             if (paged != null && paged.wouldPage(player, npcId) && paged.line(player, npcId, displayName, filled)) {
                 return; // paged bubble took it: the chat only gets the log line later
             }
-            player.sendMessage(profile.formatChatLine(displayName, filled));
             NpcPresence.cue(player, npcId);
-            // Same line, spoken in-world: bubble above the NPC for this player only.
+            // Spoken in-world: the bubble above the NPC for this player only. Never the chat (Robb 2026-12-05,
+            // third time: "der chat soll mainly für spieler sein"): when no bubble can carry the line (too far
+            // away, no body to speak from), it is told on the caption plate low on the screen.
             de.aetherion.quests.talk.TalkUx talk = de.aetherion.quests.talk.TalkUx.get();
-            if (talk != null) {
-                talk.line(player, npcId, displayName, filled);
+            if (talk == null || !talk.line(player, npcId, displayName, filled)) {
+                de.aetherion.core.api.Spoken.line(player, displayName == null ? npcId : displayName, filled);
             }
             return;
         }
         String name = displayName == null || displayName.isBlank() ? "NPC" : displayName;
-        player.sendMessage("§6" + name + " §8⟫ §f" + filled);
+        de.aetherion.core.api.Spoken.line(player, name, filled);
     }
 
     public ItemStack handItem() {

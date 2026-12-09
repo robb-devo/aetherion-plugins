@@ -20,7 +20,8 @@ import java.util.stream.Stream;
 
 /**
  * {@code /pit}: the hub's small command (the name is from the old Pit). Players: spawn, play, path, top, discord,
- * modpack, feathers. Staff: event, feathers &lt;player&gt; &lt;n&gt;, hubtest, setsafebox, placenpc, pasteschem.
+ * modpack, feathers. Staff: event, welcome (a newcomer's welcome for yourself), feathers &lt;player&gt; &lt;n&gt;,
+ * hubtest, setsafebox, placenpc, pasteschem.
  */
 public final class PitCommand implements CommandExecutor, TabCompleter {
 
@@ -51,7 +52,13 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
                         plugin.greeter().clicked(target);
                     }
                 }
-                default -> sender.sendMessage("hubtest <player> <discord|modpack|greeter>");
+                // a newcomer's whole welcome: title, card, arrows and bar to the moon gate, the dragon's greeting
+                case "welcome" -> {
+                    if (plugin.arrival() != null) {
+                        plugin.arrival().replay(target);
+                    }
+                }
+                default -> sender.sendMessage("hubtest <player> <discord|modpack|greeter|welcome>");
             }
             return true;
         }
@@ -64,7 +71,7 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
             } else if (args[1].equalsIgnoreCase("check")) {
                 sender.sendMessage(plugin.events().clearanceReport());
             } else {
-                sender.sendMessage(plugin.events().start(args[1]) ? "Started " + args[1] + "." : "event <ship|dragon|lanterns|stars|check|stop>");
+                sender.sendMessage(plugin.events().start(args[1]) ? "Started " + args[1] + "." : "event <ship|dragon|greet|lanterns|stars|check|stop>");
             }
             return true;
         }
@@ -114,6 +121,16 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
                 player.sendMessage(Component.text(" ✦ ", GOLD).append(Component.text(german
                         ? "Du hast " + n + " Federn. Der Himmelspfad und die Küken bringen welche, der Ausstatter tauscht sie."
                         : "You have " + n + " feathers. The Sky Path and the ducklings pay them, the outfitter trades them.", SOFT)));
+            }
+            case "welcome" -> {
+                // staff: what somebody new gets, for yourself (title, card, arrows and bar to the moon gate, dragon)
+                if (!admin) {
+                    player.sendMessage("§cNo permission.");
+                    return true;
+                }
+                if (plugin.arrival() != null) {
+                    plugin.arrival().replay(player);
+                }
             }
             case "setsafebox" -> {
                 if (!admin) {
@@ -179,14 +196,14 @@ public final class PitCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             Stream<String> opts = Stream.of("spawn", "play", "path", "top", "feathers", "modpack", "discord");
             if (sender.hasPermission("aetherion.pit.admin")) {
-                opts = Stream.concat(opts, Stream.of("event", "setsafebox", "placenpc", "pasteschem"));
+                opts = Stream.concat(opts, Stream.of("event", "welcome", "setsafebox", "placenpc", "pasteschem"));
             }
             String p = args[0].toLowerCase(Locale.ROOT);
             return opts.filter(o -> o.startsWith(p)).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("event")) {
             String p = args[1].toLowerCase(Locale.ROOT);
-            return Stream.of("ship", "dragon", "lanterns", "stars", "check", "stop").filter(o -> o.startsWith(p)).toList();
+            return Stream.of("ship", "dragon", "greet", "lanterns", "stars", "check", "stop").filter(o -> o.startsWith(p)).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("placenpc")) {
             String p = args[1].toLowerCase(Locale.ROOT);

@@ -3,6 +3,7 @@ import { BOSS_DROPS, SITE } from '../../content.js'
 import { interpolate, SITE_VARS } from '../../copy.js'
 import { useLang } from '../../i18n.jsx'
 import { Link } from '../../router.jsx'
+import { STARTERS, starterSrc } from '../../shots.js'
 import { JoinLinks, ServerRow } from '../home/Server.jsx'
 import { ItemSlot } from '../ui.jsx'
 
@@ -114,6 +115,18 @@ function Block({ block }) {
         </div>
         <p className="mt-2 text-sm font-bold text-legendary">{copy.wiki.gearDrops}</p>
       </div>
+    )
+  }
+  if (block.starters) {
+    return (
+      <ul className="not-prose wiki-starters" aria-hidden="true">
+        {STARTERS.map((s) => (
+          <li key={s.id}>
+            <img src={starterSrc(s.id)} alt="" width="640" height="460" loading="lazy" decoding="async" draggable="false" />
+            <span>{s.name}</span>
+          </li>
+        ))}
+      </ul>
     )
   }
   if (block.items) {

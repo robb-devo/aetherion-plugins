@@ -10,6 +10,7 @@ import de.aetherion.guilds.island.IslandGuide;
 import de.aetherion.guilds.island.IslandHost;
 import de.aetherion.guilds.island.LandService;
 import de.aetherion.guilds.island.UnlockService;
+import de.aetherion.guilds.island.YardPlan;
 import de.aetherion.guilds.listener.GuildListener;
 import de.aetherion.guilds.listener.HighlightListener;
 import de.aetherion.guilds.logistics.LogisticsService;
@@ -85,6 +86,7 @@ public final class AetherionGuilds extends JavaPlugin {
     // final knackpunkt pass: real void, the isle hand, the island bar
     private VoidScrubber voidScrubber;
     private IslandGuide guide;
+    private YardPlan yardPlan;
     private IslandBar islandBar;
     private de.aetherion.guilds.island.FactoryGoals goals;
     private de.aetherion.guilds.island.IslandFiles islandFiles;
@@ -154,8 +156,10 @@ public final class AetherionGuilds extends JavaPlugin {
         StarterSelectMenu starterMenu = new StarterSelectMenu(personal, unlock);
         // the island choice on the Isle Dock: three gates, and walking through one is the choice (only where Core
         // runs the dock)
-        starterGates = new de.aetherion.guilds.island.StarterGates(this, personal, starterMenu::claimGate);
+        starterGates = new de.aetherion.guilds.island.StarterGates(this, personal, templates, starterMenu::claimGate);
         getServer().getScheduler().runTaskTimer(this, starterGates::tick, 80L, 4L);
+        // no wild pets live here: a Catch Sphere that catches nothing rolls back, as on the tutorial isle
+        new de.aetherion.guilds.island.SphereMercy(this).start();
         BuildMenu buildMenu = new BuildMenu(hosts, structures, logistics, placement, land);
         LandMenu landMenu = new LandMenu(hosts, land);
         StorageMenu storageMenu = new StorageMenu(hosts, structures, logistics);
@@ -176,7 +180,7 @@ public final class AetherionGuilds extends JavaPlugin {
         de.aetherion.guilds.menu.PieceMenu pieceMenu = new de.aetherion.guilds.menu.PieceMenu(hosts, structures, logistics);
         pieceMenu.attachProduction(productionMenu);
         marketMenu.attach(buildMenu);
-        buildMenu.attachElevation(goals, marketMenu);
+        buildMenu.attachElevation(marketMenu);
         productionMenu.attachElevation(pieceMenu, goals);
         marketMenu.attachHub(structures);
         de.aetherion.guilds.menu.HubMenu hubMenu = new de.aetherion.guilds.menu.HubMenu(hosts, structures, logistics,
@@ -266,14 +270,22 @@ public final class AetherionGuilds extends JavaPlugin {
         structures.attachFreeFirst(guide::freeFirst);
         guide.attachUnlocker(progress::unlock);
         placement.attachBoardHint(guide::boardHint);
+        // the tour's suggested spots: a faint frame for the part in hand, worked out again when a part comes or goes
+        yardPlan = new YardPlan(this, hosts, structures, logistics, placement, guide);
+        placement.attachSuggest(yardPlan::spot);
+        structures.onChange(yardPlan::invalidate);
+        guide.attachYard(yardPlan); // Corin names the frame only while one is really shown
         goals.attachTitleOwner(guide::ownsTitle);
         guide.register();
         guide.attachDock(dock, dockMenu::open);
-        dock.onKit((player, type) -> guide.craftKitGiven(hosts.at(player.getLocation())));
+        // the island that shipped, not where the player stands: the Dock screen ships from anywhere
+        dock.onKit((player, host) -> guide.craftKitGiven(host != null ? host : hosts.at(player.getLocation())));
+        dock.onSpare(guide::spareGiven);
         // land at the Hub (where it's looked for) and as the tour's last step: the first parcel is the tour's gift
         hubMenu.attachLand(landMenu, land);
         guide.attachLand(land, landMenu::open);
         dock.attachVoice(guide::say);
+        dock.attachHand(guide::available);
         unlock.attachGuide(guide);
         landingCamera = new de.aetherion.guilds.island.LandingCamera(this);
         landingCamera.setEnabled(getConfig().getBoolean("landing-camera.enabled", true));
@@ -283,10 +295,14 @@ public final class AetherionGuilds extends JavaPlugin {
         unlock.attachStarterQuarry(() -> minions.createQuarryItem(de.aetherion.guilds.model.QuarryType.COBBLESTONE));
         islandBar = new IslandBar(this, hosts, structures, logistics);
         islandBar.attach(projects, guide);
+        landingCamera.onOpens(islandBar::hideNow);
         islandBar.attachGoals(goals);
         islandMenu.attachGoals(goals);
         guide.attachGoals(goals);
         goals.attachGifted(guide::giftedParcels);
+        // every island screen rings the one tile the tour (else the next goal) wants, like the Journal
+        de.aetherion.guilds.menu.MenuKit.attachCalls(new de.aetherion.guilds.menu.MenuCall(hosts, structures,
+                logistics, placement, goals, dock, guide));
         getServer().getPluginManager().registerEvents(islandBar, this);
         highlight = new Highlight(templates, paste, hosts, land, unlock, structures, logistics, placement, projects,
                 starterMenu, buildMenu, landMenu, projectMenu, productionMenu, guide, voidScrubber);
@@ -613,6 +629,7 @@ public final class AetherionGuilds extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        de.aetherion.guilds.menu.MenuKit.stopPulses(); // the island screens' blinking tiles
         if (starterGates != null) {
             starterGates.remove();
         }
@@ -704,6 +721,11 @@ public final class AetherionGuilds extends JavaPlugin {
 
     public Highlight getHighlight() {
         return highlight;
+    }
+
+    /** The tour's suggested spots for the first production line (null before the plugin is enabled). */
+    public YardPlan getYardPlan() {
+        return yardPlan;
     }
 
     public Guild guildAt(Location location) {

@@ -1,8 +1,11 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.exile.Say;
 import de.aetherion.guilds.service.PersonalIslandService;
+import de.aetherion.guilds.template.TemplateLibrary;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -38,9 +41,10 @@ import java.util.function.BiConsumer;
 
 /**
  * The island choice you can't miss: on the Isle Dock (where everyone without an island lands) three gates stand
- * in a row right in front of you, one per starter, each in its own colours with its icon turning in the arch and
- * its name on the lintel. Walking through one IS the choice: no screen, no second question, the island rises at
- * once (whoever already owns an island is taken home by any gate). Only a step from the arrival side through the
+ * in a row right in front of you, one per starter, each in its own colours with a small model of its island in the
+ * arch ({@link StarterPreview}; its icon turning there when the model can't be made) and its name on the lintel.
+ * Walking through one IS the choice: no screen, no second question, the island rises at once (whoever already
+ * owns an island is taken home by any gate). Only a step from the arrival side through the
  * arch counts, so nobody claims by backing into a gate from behind. A header over the gates says what to do, and
  * a newcomer gets it as a title once. Every text is fixed in place like a real sign (a copy on the back for
  * whoever stands behind it), in the reader's language. Walking through is caught as a crossing of the gate's
@@ -70,12 +74,13 @@ public final class StarterGates {
                     new Particle.DustOptions(Color.fromRGB(0xFFA54A), 1.1f),
                     Material.WAXED_CUT_COPPER, Material.POLISHED_DEEPSLATE, "minecraft:waxed_copper_bulb[lit=true]"),
             "tide", new Look("minecraft:smooth_sandstone", "minecraft:prismarine_bricks",
-                    Material.LIGHT_BLUE_STAINED_GLASS, "§b", "§7Sand, a lagoon and a dock",
-                    "§7Sand, eine Lagune und ein Steg",
+                    Material.LIGHT_BLUE_STAINED_GLASS, "§b", "§7Sand, a quiet lagoon, sea air",
+                    "§7Sand, eine stille Lagune, Meeresluft",
                     new Particle.DustOptions(Color.fromRGB(0x6FD3FF), 1.1f),
                     Material.SEA_LANTERN, Material.PRISMARINE_BRICKS, "minecraft:sea_lantern"));
 
-    private static final String TAG = "aeg_gate";
+    /** Every gate part carries it (the island models too), so the sweep in {@link #remove()} finds leftovers. */
+    static final String TAG = "aeg_gate";
     private static final float HALF = 1.0f;   // half the opening's width
     private static final float POST = 0.45f;  // post thickness
     private static final float HEIGHT = 3.4f; // the opening's height
@@ -94,6 +99,8 @@ public final class StarterGates {
     private final List<BlockDisplay> waves = new ArrayList<>();
     private final List<float[]> waveSizes = new ArrayList<>();
     private final IsleDock isle;
+    /** A small model of each island in its gate's arch (in place of the icon). */
+    private final StarterPreview preview;
     /** Where each player stood on the last check (x, z, y), for the crossing. */
     private final Map<UUID, double[]> last = new HashMap<>();
     /** No second screen for a moment after one opened (standing in the plane, a step back and forth). */
@@ -106,12 +113,17 @@ public final class StarterGates {
     private long ticks;
     private float spin;
 
-    /** {@code claim}: the player walked through this starter's gate and has no island yet. */
-    public StarterGates(JavaPlugin plugin, PersonalIslandService personal, BiConsumer<Player, StarterLayout> claim) {
+    /**
+     * {@code templates}: the starters' block grids for the island models in the arches. {@code claim}: the player
+     * walked through this starter's gate and has no island yet.
+     */
+    public StarterGates(JavaPlugin plugin, PersonalIslandService personal, TemplateLibrary templates,
+                        BiConsumer<Player, StarterLayout> claim) {
         this.plugin = plugin;
         this.personal = personal;
         this.claim = claim;
         this.isle = new IsleDock(plugin);
+        this.preview = new StarterPreview(plugin, templates);
     }
 
     private boolean enabled() {
@@ -194,6 +206,7 @@ public final class StarterGates {
         List<StarterLayout> starters = StarterLayout.personalChoices();
         boolean shimmer = ticks % 3 == 0;
         long now = System.currentTimeMillis();
+        boolean occupied = false; // someone (a camera too) near the gates: the island models stand
         for (Player player : world.getPlayers()) {
             Location at = player.getLocation();
             UUID id = player.getUniqueId();
@@ -218,15 +231,16 @@ public final class StarterGates {
                 last.remove(id);
                 continue;
             }
+            occupied = true;
             if (player.getGameMode() == org.bukkit.GameMode.SPECTATOR) {
                 last.remove(id);
                 continue; // a camera, a staff member looking around: never a choice
             }
             boolean owner = personal.byOwner(id) != null;
             if (!owner && greeted.add(id)) {
-                player.sendTitle(Say.t(player, "§6✦ Pick an island", "§6✦ Wähle eine Insel"),
+                de.aetherion.core.api.HudStage.place(player, Say.t(player, "§6✦ Pick an island", "§6✦ Wähle eine Insel"),
                         Say.t(player, "§7Walk through a gate: yours for good",
-                                "§7Geh durch ein Tor: für immer deins"), 10, 80, 20);
+                                "§7Geh durch ein Tor: für immer deins"));
                 player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f);
             }
             double[] prev = last.put(id, new double[]{at.getX(), at.getZ(), at.getY()});
@@ -261,8 +275,9 @@ public final class StarterGates {
             if (look == null) {
                 continue;
             }
-            // two strands of sparks winding up through the arch, in the island's colour
-            double climb = (ticks * 0.17 + i * 1.1) % HEIGHT;
+            // two strands of sparks winding up through the arch, in the island's colour (below its model, if any)
+            double top = preview.covers(starters.get(i)) ? 1.9 : HEIGHT;
+            double climb = (ticks * 0.17 + i * 1.1) % top;
             for (int strand = 0; strand < 2; strand++) {
                 double a = ticks * 0.55 + strand * Math.PI + i;
                 double u = Math.cos(a) * HALF * 0.78;
@@ -271,10 +286,11 @@ public final class StarterGates {
                         c[2] + u * right[1] + w * forward[1], 1, 0, 0, 0, 0, look.dust());
             }
             if (shimmer && Math.random() < 0.35) {
-                world.spawnParticle(Particle.END_ROD, c[0], c[1] + 0.4 + Math.random() * (HEIGHT - 0.6), c[2], 1,
+                world.spawnParticle(Particle.END_ROD, c[0], c[1] + 0.4 + Math.random() * (top - 0.6), c[2], 1,
                         HALF * 0.5, 0.1, 0.05, 0.004);
             }
         }
+        preview.tick(occupied);
         wave();
     }
 
@@ -384,6 +400,7 @@ public final class StarterGates {
             gates.add(new double[]{cx, y, cz});
             gate(world, starters.get(i), cx, y, cz, yaw);
         }
+        preview.place(world, gates, starters, yaw, forward);
         // the one line you need, as a header over the three gates: fixed like a sign, clear of every gate's own name,
         // and nothing hangs between you and the gates
         double hx = spot.getX() + (ahead - 0.36) * forward[0];
@@ -420,22 +437,24 @@ public final class StarterGates {
         BlockData glass = look.glass().createBlockData();
         box(world, glass, cx, y, cz, -HALF, HALF, 0.02f, HEIGHT, -0.03f, 0.03f, true);
         wave(world, cx, y, cz);
-        // its icon turning in the arch, a hand's breadth in front of the glass
-        ItemStack icon = new ItemStack(starter.icon());
-        double fx = -0.2 * forward[0];
-        double fz = -0.2 * forward[1];
-        Location mid = new Location(world, cx + fx, y + 1.35, cz + fz, yaw + 180f, 0f);
-        ItemDisplay item = world.spawn(mid, ItemDisplay.class, d -> {
-            d.setItemStack(icon);
-            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.3f, 1.3f, 1.3f),
-                    new AxisAngle4f()));
-            d.setBrightness(new Display.Brightness(15, 15));
-            d.setPersistent(false);
-            d.addScoreboardTag(TAG);
-        });
-        icons.add(item);
-        entities.add(item);
+        // its icon turning in the arch, a hand's breadth in front of the glass (only when no island model is there)
+        if (!preview.covers(starter)) {
+            ItemStack icon = new ItemStack(starter.icon());
+            double fx = -0.2 * forward[0];
+            double fz = -0.2 * forward[1];
+            Location mid = new Location(world, cx + fx, y + 1.35, cz + fz, yaw + 180f, 0f);
+            ItemDisplay item = world.spawn(mid, ItemDisplay.class, d -> {
+                d.setItemStack(icon);
+                d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
+                        new Vector3f(1.3f, 1.3f, 1.3f), new AxisAngle4f()));
+                d.setBrightness(new Display.Brightness(15, 15));
+                d.setPersistent(false);
+                d.addScoreboardTag(TAG);
+            });
+            icons.add(item);
+            entities.add(item);
+        }
         // its name plate, fixed flat on the lintel toward the dock spawn (dark, so it reads against the sky), and
         // again on the back for whoever stands behind the gates
         String name = look.color() + "§l" + starter.display();
@@ -586,6 +605,7 @@ public final class StarterGates {
 
     /** Takes every gate down (shutdown, or switched off). */
     public void remove() {
+        preview.remove();
         for (Entity entity : entities) {
             entity.remove();
         }

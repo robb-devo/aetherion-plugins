@@ -131,6 +131,13 @@ public class QuestCompass {
                     && QuestProgressDisplay.hasBorderlandsSpiritVial(player)) {
                 return "Altar";
             }
+            if ("lesson_steel".equalsIgnoreCase(quest.getId())) {
+                return de.aetherion.quests.lang.LangPack.ui(player, "strand.place.steel_field", "Borderlands · near Vex's gate");
+            }
+            MountChainHint strand = strandHint(player);
+            if (strand != null && strand.at() != null) {
+                return de.aetherion.core.api.JournalText.t(strand.label());
+            }
             return "";
         }
 
@@ -240,6 +247,10 @@ public class QuestCompass {
                 if (ore != null) {
                     return ore;
                 }
+                if (de.aetherion.quests.listener.MineWay.inMine(player)) {
+                    // in the mine the ore is theirs to find: no arrow at all (Robb 2026-12-05)
+                    return null;
+                }
             }
             Location foreman = npcLocation(QuestNPCRegistry.getNPC("foreman"));
             if (foreman != null) {
@@ -270,7 +281,35 @@ public class QuestCompass {
                 return altar;
             }
         }
-        return null;
+
+        // Vex's steel lesson: the T1 field a few steps past his gate, where the ten kills are (skill strands, B1).
+        if ("lesson_steel".equalsIgnoreCase(quest.getId())) {
+            Location field = QuestHint.spotLocation("steel_field");
+            if (field != null) {
+                return field;
+            }
+        }
+
+        // A held quest without a target of its own lends the arrow to the skill strand (design 3.3, layer 2):
+        // border_rites without a spirit points at the field where spirits drop, coal_audit at the coal, ...
+        MountChainHint strand = strandHint(player);
+        return strand == null ? null : strand.at();
+    }
+
+    private record MountChainHint(String label, Location at) {
+    }
+
+    private MountChainHint strandHint(Player player) {
+        try {
+            de.aetherion.quests.listener.MountChain.ThreadHint hint =
+                    de.aetherion.quests.listener.Strands.hint(player, questManager);
+            if (hint == null) {
+                return null;
+            }
+            return new MountChainHint(hint.label(), QuestHint.locate(player, hint.target()));
+        } catch (RuntimeException | LinkageError ex) {
+            return null;
+        }
     }
 
     /** The first shift still wants ore (its MINE objective is not full yet). */
@@ -342,11 +381,13 @@ public class QuestCompass {
 
     private void tick() {
         boolean debug = plugin.getConfig().getBoolean("debug.targets", false);
+        HintTrail.begin();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Location target = targetLocation(player);
 
             if (target != null) {
                 player.setCompassTarget(target);
+                HintTrail.lead(player, target, "quest");
             }
             if (debug) {
                 // staging: what the radar would draw, logged when it changes (TargetDebug)
@@ -360,6 +401,7 @@ public class QuestCompass {
         }
 
         QuestHint.tickAll(questManager);
+        HintTrail.end();
     }
 
 

@@ -1,5 +1,7 @@
 package de.aetherion.foraging.isle;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.foraging.ForageKeys;
 
@@ -461,22 +463,75 @@ public final class ForageCast implements Listener {
         talkCooldown.put(player.getUniqueId(), now + 700L);
         if (isle.lesson().deferring(player)) {
             // Isle lesson first (the lesson bar already points the way): one line, no board yet.
-            player.sendMessage("§a" + member.name() + " §8» §f" + GroveLesson.t(player,
-                    "Miss Canopy's lesson first — the bar up top shows the way. Then my board's yours.",
-                    "Erst Miss Canopys Lektion — die Leiste oben zeigt den Weg. Dann gehört mein Brett dir."));
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_AMBIENT, 0.5f, 1.2f);
+            String wait = GroveLesson.t(player,
+                    "Miss Canopy's lesson first. The bar up top shows the way. Then my board's yours.",
+                    "Erst Miss Canopys Lektion. Die Leiste oben zeigt den Weg. Dann gehört mein Brett dir.");
+            if (!bubble(player, role, member, wait, false)) {
+                Spoken.line(player, "§a" + member.name() + " §8» §f" + wait);
+            }
+            player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.5f, 1.2f);
             return;
         }
         String line = member.lines()[java.util.concurrent.ThreadLocalRandom.current().nextInt(member.lines().length)];
-        player.sendMessage("§a" + member.name() + " §8» §f" + line);
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_AMBIENT, 0.5f, 1.2f);
+        player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.5f, 1.2f);
         isle.compass().talked(player, role);
+        // Robb 2026-12-04: talk in the bubble, the board one chip away. Never chat + straight into a menu.
+        if (bubble(player, role, member, line, true)) {
+            return;
+        }
+        openBoard(player, role);
+    }
+
+    private void openBoard(Player player, String role) {
         switch (role) {
             case BOARD_CLERK -> isle.menus().openBoard(player);
             case WOODWRIGHT -> isle.menus().openBench(player);
             case ARCHIVIST -> isle.menus().openLedger(player);
             default -> {
             }
+        }
+    }
+
+    /** One line in the talk bubble over the member, and (with {@code chips}) their board and goodbye as chips. */
+    private boolean bubble(Player player, String role, Member member, String line, boolean chips) {
+        try {
+            de.aetherion.core.api.TalkAccess talk = de.aetherion.core.api.AetherServices.talk();
+            if (talk == null || !talk.bubbles(player)) {
+                return false;
+            }
+            String id = "forage_cast_" + role;
+            double[] at = isle.config().castAnchor(role);
+            World world = isle.isleWorld();
+            if (at == null || world == null) {
+                return false;
+            }
+            Location anchor = new Location(world, at[0], at[1], at[2]);
+            talk.registerSpeaker(new de.aetherion.core.api.TalkAccess.Speaker(id, member.name(), "§a", "isle_hand", () -> anchor));
+            if (talk.recentlyPicked(player)) {
+                return true;
+            }
+            if (talk.hasReplies(player, id)) {
+                talk.pulse(player);
+                return true;
+            }
+            if (talk.talkingWith(player, id)) {
+                return true;
+            }
+            if (!talk.say(player, id, line)) {
+                return false;
+            }
+            if (chips) {
+                boolean german = de.aetherion.core.api.AetherServices.german(player);
+                String bye = german ? "Tschüss." : "Bye.";
+                talk.replies(player, id, List.of(
+                        new de.aetherion.core.api.TalkAccess.Reply(german ? "Brett…" : "Board…",
+                                net.kyori.adventure.text.format.NamedTextColor.GOLD, () -> openBoard(player, role), null),
+                        new de.aetherion.core.api.TalkAccess.Reply(bye, net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY,
+                                () -> talk.say(player, id, german ? "Bis dann." : "See you around."), bye)));
+            }
+            return true;
+        } catch (RuntimeException | LinkageError ex) {
+            return false;
         }
     }
 

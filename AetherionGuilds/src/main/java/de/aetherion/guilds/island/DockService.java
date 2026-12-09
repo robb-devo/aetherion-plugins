@@ -1,5 +1,7 @@
 package de.aetherion.guilds.island;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.guilds.logistics.LogisticsService;
@@ -69,9 +71,11 @@ import java.util.function.BiConsumer;
  * Quarry Core and eight Compressed of the island's trade good: the owner crafts the quarry themselves, once) and
  * Quarry Cores later on.
  *
- * <p><b>Ramp-up.</b> On stage 0 every quarry of the island digs {@code stages.ramp-multiplier} times as fast, so
- * the tour never waits on stone. From stage 1 on the quarry digs at its own pace and keeps digging while the
- * owner is away; coming home prints what reached storage meanwhile.
+ * <p><b>No ramp-up any more</b> (2026-12-01): stage 0 used to dig ten times as fast, so a new island saw 60 a
+ * minute and then 6 at the Workyard. Quarries now dig at their own pace from the start (16 a minute at level 1,
+ * see {@code QuarryType}); the tour doesn't wait on stone because it pays the first machines and belt tiles and
+ * Corin tips the Mill's first two loads in. Quarries keep digging while the owner is away; coming home prints
+ * what reached storage meanwhile. {@code stages.ramp-multiplier} is no longer read.
  *
  * <p>Saved in the island's own file, section {@code dock}.
  */
@@ -194,6 +198,12 @@ public final class DockService implements Listener, LogisticsService.Export {
         /** The Guild Hall's order (only while the owner's guild has a Hall); coins go to the guild bank. */
         Contract guild;
         long nextGuildAt;
+        /**
+         * Paid rewards the owner's bag had no room for ("kit:COAL", "core:1", "quarry:COAL"): handed over as soon as
+         * there is room, never dropped (a full bag on the Dock at the island's edge used to drop the second quarry's
+         * parts on the ground, 2026-12-01).
+         */
+        final List<String> owed = new ArrayList<>();
     }
 
     /** What the Dock needs to know about the owner's guild (attached by the plugin; null = no guilds). */
@@ -365,8 +375,9 @@ public final class DockService implements Listener, LogisticsService.Export {
         }
     }
 
+    /** 1 on every stage since 2026-12-01 (the stage-0 ramp ended in a cliff at stage 1, see the class comment). */
     private int boostFor(int stage) {
-        return stage <= 0 ? Math.max(1, plugin.getConfig().getInt("stages.ramp-multiplier", 10)) : 1;
+        return 1;
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -553,7 +564,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             case 0 -> new Contract(Kind.PHASE, "First Shipment", "Quarry Broker, Southwood",
                     List.of(new Need(BuildCosts.COMPRESSED, 1L), new Need(Res.of(QuarryType.COBBLESTONE, Res.Form.RAW), 64L)),
                     2_000L, 5, "kit:" + trade.name());
-            case 1 -> new Contract(Kind.PHASE, "Werkhof Order", "Quarry Broker, Southwood",
+            case 1 -> new Contract(Kind.PHASE, "Workyard Order", "Quarry Broker, Southwood",
                     List.of(new Need(BuildCosts.COMPRESSED, 32L), new Need(Res.of(trade, Res.Form.RAW), 128L)),
                     10_000L, 15, "core:1");
             case 2 -> new Contract(Kind.PHASE, "Foreman's Order", "Quarry Broker, Southwood",
@@ -781,16 +792,18 @@ public final class DockService implements Listener, LogisticsService.Export {
             return false;
         }
         if (!contract.full()) {
-            player.sendMessage("§7That contract isn't full yet.");
+            player.sendMessage(t(player, "§7That contract isn't full yet.", "§7Dieser Auftrag ist noch nicht voll."));
             return false;
         }
         PlacedStructure dock = dock(host);
         if (dock == null || dock.building()) {
-            player.sendMessage("§7Build a Dock first: the airship ties up there.");
+            player.sendMessage(t(player, "§7Build a Dock first: the airship ties up there.",
+                    "§7Bau zuerst ein Dock: Dort legt das Luftschiff an."));
             return false;
         }
         if (flying.contains(host.id())) {
-            player.sendMessage("§7The airship is still out. A moment.");
+            player.sendMessage(t(player, "§7The airship is still out. A moment.",
+                    "§7Das Luftschiff ist noch unterwegs. Einen Moment."));
             return false;
         }
         State state = state(host.id());
@@ -829,9 +842,9 @@ public final class DockService implements Listener, LogisticsService.Export {
         if (!toGuild) {
             hosts.refund(player, host, contract.coins());
         }
-        String extra = giveExtra(player, contract.extra());
+        String extra = giveExtra(player, host, contract.extra());
         // the Grand Hub: the broker adds a prize to every order (the top stage has no phase contract left)
-        Prize prize = state.stage >= Stages.MAX ? rollPrize(host, contract) : null;
+        Prize prize = state.stage >= Stages.MAX ? rollPrize(player, host, contract) : null;
         if (prize != null) {
             payPrize(player, host, prize);
         }
@@ -844,17 +857,20 @@ public final class DockService implements Listener, LogisticsService.Export {
             structures.milestone(host, "stage_" + state.stage);
         }
         List<String> rewards = new ArrayList<>();
-        rewards.add(toGuild ? "§6+" + GuildFormat.compact(contract.coins()) + " coins to the guild bank"
-                : "§6+" + GuildFormat.compact(contract.coins()) + " coins");
+        rewards.add("§6+" + GuildFormat.compact(contract.coins()) + (toGuild
+                ? t(player, " coins to the guild bank", " Coins für die Gildenbank") : t(player, " coins", " Coins")));
         rewards.add("§b+" + contract.marks() + " Dock Marks");
         if (extra != null) {
             rewards.add(extra);
         }
-        String next = prize != null ? prize.line() : "§8for " + contract.client() + " · the airship is on its way";
-        if (!IslandUi.toast(player, contract.title() + " shipped", String.join("§7, ", rewards), next)) {
-            player.sendMessage("§a✦ " + contract.title() + " shipped §8(" + contract.client() + ")§a: " + String.join("§7, ", rewards));
+        String next = prize != null ? prize.line(player) : t(player, "§8for " + contract.client() + " · the airship is on its way",
+                "§8für " + contract.client() + " · das Luftschiff ist unterwegs");
+        // the contract's title is a name (as on the Dock board); only the word around it is the player's language
+        String shipped = contract.title() + t(player, " shipped", " verschifft");
+        if (!IslandUi.toast(player, shipped, String.join("§7, ", rewards), next)) {
+            player.sendMessage("§a✦ " + shipped + " §8(" + contract.client() + ")§a: " + String.join("§7, ", rewards));
             if (prize != null && prize.rarity().ordinal() < Rarity.RARE.ordinal()) {
-                player.sendMessage(prize.line());
+                player.sendMessage(prize.line(player));
             }
         }
         int stageAfter = state.stage;
@@ -869,46 +885,70 @@ public final class DockService implements Listener, LogisticsService.Export {
         return true;
     }
 
-    private String giveExtra(Player player, String extra) {
+    /**
+     * Pays a contract's extra into the owner's bag: the second quarry's parts ("kit:COAL"), the isle hand's spare set
+     * of them ("spare:COAL"), a quarry ("quarry:COAL") or Quarry Cores ("core:1"). What doesn't fit waits (see
+     * {@link State#owed}) and comes as soon as there is room. Returns the reward line for the toast, or null.
+     */
+    private String giveExtra(Player player, IslandHost host, String extra) {
         if (extra == null || extra.isBlank()) {
             return null;
         }
+        Paid paid = items(player, extra);
+        if (paid == null || paid.items().isEmpty()) {
+            return null;
+        }
+        boolean spare = extra.startsWith("spare:");
+        if (paid.kit() != null && !spare) {
+            kitListener.accept(player, host);
+        }
+        if (host != null && freeSlots(player) < paid.items().size()) {
+            state(host.id()).owed.add(extra);
+            dirty = true;
+            return paid.line() + " §8(" + t(player, "waiting for room in your bag", "wartet auf Platz in deiner Tasche")
+                    + ")";
+        }
+        for (ItemStack item : paid.items()) {
+            hand(player, item);
+        }
+        if (paid.kit() != null) {
+            // the quarry's recipe opens once its good was "obtained": the broker's goods count
+            de.aetherion.guilds.util.AetherionItemsAccess.noteObtained(player, paid.items().get(paid.items().size() - 1));
+        }
+        if (spare && host != null) {
+            spareListener.accept(host);
+        }
+        return paid.line();
+    }
+
+    /** What an extra pays: the items, the reward line and, for a quarry's parts, the quarry they make. */
+    private record Paid(List<ItemStack> items, String line, QuarryType kit) {
+    }
+
+    /** What {@code extra} pays, with its reward line in the player's language. */
+    private Paid items(Player player, String extra) {
         int colon = extra.indexOf(':');
         String kind = colon < 0 ? extra : extra.substring(0, colon);
         String value = colon < 0 ? "" : extra.substring(colon + 1);
         switch (kind) {
-            case "kit" -> {
+            case "kit", "spare" -> {
                 // the parts of a quarry, not the quarry: one Quarry Core and eight Compressed of its good, which
-                // is exactly the recipe. The owner builds it once and knows how every quarry is made.
-                QuarryType type;
-                try {
-                    type = QuarryType.valueOf(value.toUpperCase(Locale.ROOT));
-                } catch (IllegalArgumentException ignored) {
-                    type = QuarryType.COAL;
-                }
+                // is exactly the recipe. The owner builds it once (or Corin puts it together) and knows how every
+                // quarry is made.
+                QuarryType type = quarryType(value);
                 ItemStack core = de.aetherion.guilds.util.AetherionItemsAccess.create(QuarryType.CORE_ID);
                 ItemStack goods = Res.of(type, Res.Form.COMPRESSED).stack(QUARRY_KIT_GOODS);
                 if (core == null || goods == null) {
                     // no Items on this server: nothing could be crafted, so it is the quarry itself
-                    hand(player, minions.createQuarryItem(type));
-                    return "§e+1 " + type.display();
+                    return new Paid(List.of(minions.createQuarryItem(type)), "§e+1 " + type.display(), null);
                 }
                 goods.setAmount(QUARRY_KIT_GOODS);
-                hand(player, core);
-                hand(player, goods);
-                de.aetherion.guilds.util.AetherionItemsAccess.noteObtained(player, goods);
-                kitListener.accept(player, type);
-                return "§d+1 Quarry Core§7, §a+" + QUARRY_KIT_GOODS + " Compressed " + type.productName();
+                return new Paid(List.of(core, goods), "§d+1 Quarry Core§7, §a+" + QUARRY_KIT_GOODS + " Compressed "
+                        + type.productName() + " §8(= " + t(player, "your ", "dein ") + type.display() + ")", type);
             }
             case "quarry" -> {
-                QuarryType type;
-                try {
-                    type = QuarryType.valueOf(value.toUpperCase(Locale.ROOT));
-                } catch (IllegalArgumentException ignored) {
-                    type = QuarryType.COAL;
-                }
-                hand(player, minions.createQuarryItem(type));
-                return "§e+1 " + type.display();
+                QuarryType type = quarryType(value);
+                return new Paid(List.of(minions.createQuarryItem(type)), "§e+1 " + type.display(), null);
             }
             case "core" -> {
                 int amount = 1;
@@ -921,8 +961,7 @@ public final class DockService implements Listener, LogisticsService.Export {
                     return null;
                 }
                 core.setAmount(amount);
-                hand(player, core);
-                return "§d+" + amount + " Quarry Core";
+                return new Paid(List.of(core), "§d+" + amount + " Quarry Core", null);
             }
             default -> {
                 return null;
@@ -930,16 +969,121 @@ public final class DockService implements Listener, LogisticsService.Export {
         }
     }
 
+    private static QuarryType quarryType(String value) {
+        try {
+            return QuarryType.valueOf(value.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ignored) {
+            return QuarryType.COAL;
+        }
+    }
+
+    private static int freeSlots(Player player) {
+        int free = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item == null || item.getType().isAir()) {
+                free++;
+            }
+        }
+        return free;
+    }
+
+    /** Hands over what a full bag had to leave waiting, once there is room (owner online on their island). */
+    private void deliverOwed(Player player, IslandHost host) {
+        State state = state(host.id());
+        if (state.owed.isEmpty()) {
+            return;
+        }
+        for (String extra : new ArrayList<>(state.owed)) {
+            Paid paid = items(player, extra);
+            if (paid == null) {
+                state.owed.remove(extra);
+                dirty = true;
+                continue;
+            }
+            if (freeSlots(player) < paid.items().size()) {
+                return;
+            }
+            for (ItemStack item : paid.items()) {
+                hand(player, item);
+            }
+            if (paid.kit() != null) {
+                de.aetherion.guilds.util.AetherionItemsAccess.noteObtained(player, paid.items().get(paid.items().size() - 1));
+            }
+            state.owed.remove(extra);
+            dirty = true;
+            if (extra.startsWith("spare:")) {
+                spareListener.accept(host);
+            }
+            if (!IslandUi.toast(player, t(player, "From the broker", "Vom Makler"), paid.line(),
+                    t(player, "§8It waited for room in your bag", "§8Es hat auf Platz in deiner Tasche gewartet"))) {
+                player.sendMessage(t(player, "§7From the broker: ", "§7Vom Makler: ") + paid.line());
+            }
+            player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.7f, 1.1f);
+        }
+    }
+
+    /** True while the second quarry's parts wait for room in the owner's bag. */
+    public boolean kitWaiting(IslandHost host) {
+        if (host == null || host.isGuild()) {
+            return false;
+        }
+        for (String extra : state(host.id()).owed) {
+            if (extra.startsWith("kit:") || extra.startsWith("spare:")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The isle hand's spare: the second quarry's parts once more (lost, or spent on something else). Same way as
+     * the broker's: into the bag, or waiting for room ({@link #kitWaiting}). It counts as used once it reaches the
+     * bag ({@link #onSpare}), so a set a rollback dropped while it waited can be asked for again. Returns the reward
+     * line, or null when there was nothing to give.
+     */
+    public String spareKit(Player player, IslandHost host) {
+        if (player == null || host == null || host.isGuild()) {
+            return null;
+        }
+        return giveExtra(player, host, "spare:" + trade(host).name());
+    }
+
+    private static String t(Player player, String en, String german) {
+        return de.aetherion.core.exile.Say.german(player) ? german : en;
+    }
+
     /** Compressed goods in a quarry's kit: what the recipe takes around the core. */
     public static final int QUARRY_KIT_GOODS = 8;
 
-    private BiConsumer<Player, QuarryType> kitListener = (player, type) -> {
+    private BiConsumer<Player, IslandHost> kitListener = (player, host) -> {
     };
 
-    /** Told when a contract paid a quarry's parts (the tour then teaches how a quarry is made). */
-    public void onKit(BiConsumer<Player, QuarryType> listener) {
+    /**
+     * Told when a contract paid a quarry's parts, with the island that shipped it (the tour then teaches how a quarry
+     * is made). The shipping island, not where the player stands: the Dock screen ships from anywhere.
+     */
+    public void onKit(BiConsumer<Player, IslandHost> listener) {
         if (listener != null) {
             this.kitListener = listener;
+        }
+    }
+
+    private java.util.function.Consumer<IslandHost> spareListener = host -> {
+    };
+
+    /** Told when the isle hand's spare set reached the owner's bag: only then is his one spare used up. */
+    public void onSpare(java.util.function.Consumer<IslandHost> listener) {
+        if (listener != null) {
+            this.spareListener = listener;
+        }
+    }
+
+    private java.util.function.Predicate<UUID> handOn = owner -> false;
+
+    /** Whether the isle hand stands on an owner's island (only then does he offer to put a quarry together). */
+    public void attachHand(java.util.function.Predicate<UUID> handOn) {
+        if (handOn != null) {
+            this.handOn = handOn;
         }
     }
 
@@ -947,23 +1091,25 @@ public final class DockService implements Listener, LogisticsService.Export {
         if (item == null) {
             return;
         }
-        player.getInventory().addItem(item).values()
-                .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
     }
 
     /** The stage-up beat: a big screen card (or title + chat) with what it opened, then the isle hand's line. */
     private void stageBeat(Player player, IslandHost host, int stage) {
+        boolean german = de.aetherion.core.exile.Say.german(player);
         String hubName = de.aetherion.guilds.logistics.LogisticsService.hubName(Stages.hubLevel(stage));
-        List<String> perks = Stages.perks(stage);
+        List<String> perks = Stages.perks(stage, german);
         // the Hub only changes its name from stage 2 on ("Your Hub is the Hub now" said nothing at stage 1)
-        String footer = Stages.hubLevel(stage) > 1 ? "§7Your Hub is the §f" + hubName + " §7now."
-                : "§7Your next order hangs at the Dock.";
-        boolean card = IslandUi.big(player, "Island stage " + Stages.clamp(stage), stripColor(Stages.name(stage)),
+        String footer = Stages.hubLevel(stage) > 1
+                ? t(player, "§7Your Hub is the §f" + hubName + " §7now.", "§7Dein Hub heißt jetzt §f" + hubName + "§7.")
+                : t(player, "§7Your next order hangs at the Dock.", "§7Dein nächster Auftrag hängt am Dock.");
+        String header = t(player, "Island stage ", "Inselstufe ") + Stages.clamp(stage);
+        boolean card = IslandUi.big(player, header, stripColor(Stages.name(stage)),
                 perks, stageIcons(perks.size()), footer, "§6",
-                "§6✦ §e" + Stages.label(stage) + " §8· §7" + stripColor(perks.isEmpty() ? "" : perks.get(0)));
+                "§6✦ §e" + Stages.label(stage, german) + " §8· §7" + stripColor(perks.isEmpty() ? "" : perks.get(0)));
         if (!card) {
             // a title is drawn four times as large: the stage's name only, its number below, the perks in the chat
-            player.sendTitle("§6✦ " + Stages.name(stage), "§7Island stage " + Stages.clamp(stage), 10, 70, 20);
+            de.aetherion.core.api.HudStage.place(player, "§6✦ " + Stages.name(stage), "§7" + header);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -973,8 +1119,9 @@ public final class DockService implements Listener, LogisticsService.Export {
             }
         }, 10L);
         if (!card) {
-            player.sendMessage("§6✦ " + Stages.label(stage) + "§7" + (Stages.hubLevel(stage) > 1
-                    ? ". Your Hub is the §f" + hubName + " §7now:" : ":"));
+            player.sendMessage("§6✦ " + Stages.label(stage, german) + "§7" + (Stages.hubLevel(stage) > 1
+                    ? t(player, ". Your Hub is the §f" + hubName + " §7now:", ". Dein Hub heißt jetzt §f" + hubName + "§7:")
+                    : ":"));
             for (String perk : perks) {
                 player.sendMessage(" §8• " + perk);
             }
@@ -986,17 +1133,36 @@ public final class DockService implements Listener, LogisticsService.Export {
             de.aetherion.core.api.Vfx.puff(top, Particle.TOTEM_OF_UNDYING, 60, Math.max(1.0, 1.0), null);
             de.aetherion.core.api.Vfx.puff(top.clone().add(0, 1.5, 0), Particle.END_ROD, 24, Math.max(0.8, 0.8), null);
         }
+        // one page of his bubble per line (three rows at most, in English and in German)
         List<String> lines = switch (stage) {
-            case 1 -> List.of("There she goes! Your quarry calms down now, but it keeps digging while you're away.",
-                    "The broker paid in parts: a Quarry Core and eight Compressed goods. Craft your second quarry in the recipe book.");
-            case 2 -> List.of("The Foreman's Hall! The Forge presses 128 Compressed into one Compacted. Put it behind a Mill.",
-                    "And the Sorter: it picks one good off a belt and sends it its own way.");
-            case 3 -> List.of("The Grand Hub. Every Mill and Forge runs twice as fast, and your island can grow: Hub, Land.");
+            case 1 -> List.of(t(player, "There she goes! Your quarry keeps digging while you're away.",
+                            "Da fliegt es! Dein Steinbruch gräbt weiter, auch wenn du weg bist."),
+                    t(player, "The broker paid in parts: a Quarry Core and eight Compressed goods.",
+                            "Der Makler hat in Teilen bezahlt: ein Quarry Core und acht Compressed-Blöcke."),
+                    // the parts may still wait for room; he puts the quarry together only where he stands
+                    // (IslandGuide), the recipe book is the other way
+                    kitWaiting(host)
+                            ? t(player, "Your bag is full, so the parts wait. Free two slots and they come to you.",
+                            "Deine Tasche ist voll, also warten die Teile. Mach zwei Plätze frei, dann kommen sie zu dir.")
+                            : handOn.test(host.id())
+                            ? t(player, "I can put your second quarry together. Or build it yourself in your recipe book.",
+                            "Deinen zweiten Steinbruch kann ich dir zusammenbauen. Oder bau ihn selbst in deinem Rezeptbuch.")
+                            : t(player, "Craft your second quarry in your recipe book.",
+                            "Bau deinen zweiten Steinbruch in deinem Rezeptbuch."));
+            case 2 -> List.of(t(player, "The Foreman's Hall!", "Die Foreman's Hall!"),
+                    t(player, "The Forge presses 128 Compressed into one Compacted. Put it behind a Mill.",
+                            "Die Forge presst 128 Compressed zu einem Compacted. Stell sie hinter eine Mühle."),
+                    t(player, "And the Sorter: it picks one good off a belt and sends it its own way.",
+                            "Und der Sorter: Er nimmt eine Ware vom Band und schickt sie auf ihren eigenen Weg."));
+            case 3 -> List.of(t(player, "The Grand Hub.", "Der Grand Hub."),
+                    t(player, "Every Mill and Forge runs twice as fast, and your island can grow: Hub, Land.",
+                            "Jede Mühle und Forge läuft doppelt so schnell, und deine Insel kann wachsen: Hub, Land."));
             default -> List.of();
         };
         if (stage == 1 && guildLink != null && !guildLink.member(host.id())) {
             List<String> more = new ArrayList<>(lines);
-            more.add("Guilds take goods like yours too. Anyone with an island may join one: ask around.");
+            more.add(t(player, "Guilds take goods like yours too. Anyone with an island may join one: ask around.",
+                    "Gilden nehmen auch Waren wie deine. Wer eine Insel hat, darf einer beitreten: Hör dich um."));
             lines = more;
         }
         if (!lines.isEmpty()) {
@@ -1024,19 +1190,21 @@ public final class DockService implements Listener, LogisticsService.Export {
     // ------------------------------------------------------------------------------------------------
 
     public enum Rarity {
-        COMMON("§f", "Common", org.bukkit.Color.fromRGB(230, 230, 230)),
-        UNCOMMON("§a", "Uncommon", org.bukkit.Color.fromRGB(110, 230, 120)),
-        RARE("§9", "Rare", org.bukkit.Color.fromRGB(90, 150, 255)),
-        EPIC("§d", "Epic", org.bukkit.Color.fromRGB(200, 110, 255)),
-        LEGENDARY("§6", "Legendary", org.bukkit.Color.fromRGB(255, 196, 64));
+        COMMON("§f", "Common", "Gewöhnliche", org.bukkit.Color.fromRGB(230, 230, 230)),
+        UNCOMMON("§a", "Uncommon", "Ungewöhnliche", org.bukkit.Color.fromRGB(110, 230, 120)),
+        RARE("§9", "Rare", "Seltene", org.bukkit.Color.fromRGB(90, 150, 255)),
+        EPIC("§d", "Epic", "Epische", org.bukkit.Color.fromRGB(200, 110, 255)),
+        LEGENDARY("§6", "Legendary", "Legendäre", org.bukkit.Color.fromRGB(255, 196, 64));
 
         private final String color;
         private final String label;
+        private final String german;
         private final org.bukkit.Color firework;
 
-        Rarity(String color, String label, org.bukkit.Color firework) {
+        Rarity(String color, String label, String german, org.bukkit.Color firework) {
             this.color = color;
             this.label = label;
+            this.german = german;
             this.firework = firework;
         }
 
@@ -1048,15 +1216,24 @@ public final class DockService implements Listener, LogisticsService.Export {
             return label;
         }
 
+        /** The German word in front of "Prämie" ("Seltene Prämie"): the rarity names Items uses, declined. */
+        public String german() {
+            return german;
+        }
+
         public org.bukkit.Color firework() {
             return firework;
         }
     }
 
-    /** What the broker added to a shipment: items for the bag, Dock Marks, coins or a paint for the airship. */
+    /**
+     * What the broker added to a shipment: items for the bag, Dock Marks, coins or a paint for the airship. Its
+     * label is in the language of the player who shipped it ({@link #rollPrize}).
+     */
     public record Prize(Rarity rarity, String label, List<ItemStack> items, int marks, long coins, String paint) {
-        String line() {
-            return rarity.color() + "✦ " + rarity.label() + " prize: §f" + label;
+        /** "✦ Rare prize: 2 Quarry Cores" / "✦ Seltene Prämie: 2 Quarry Cores". */
+        String line(Player player) {
+            return rarity.color() + "✦ " + t(player, rarity.label() + " prize: ", rarity.german() + " Prämie: ") + "§f" + label;
         }
     }
 
@@ -1089,7 +1266,8 @@ public final class DockService implements Listener, LogisticsService.Export {
         return personalStages(host) && stage(host) >= Stages.MAX;
     }
 
-    private Prize rollPrize(IslandHost host, Contract contract) {
+    /** The prize for this shipment, labelled in the shipping player's language (item and place names stay). */
+    private Prize rollPrize(Player player, IslandHost host, Contract contract) {
         int[] odds = lucky(contract) ? ODDS_LUCKY : ODDS;
         int roll = ThreadLocalRandom.current().nextInt(100);
         Rarity rarity = Rarity.COMMON;
@@ -1104,36 +1282,45 @@ public final class DockService implements Listener, LogisticsService.Export {
         int pick = ThreadLocalRandom.current().nextInt(4);
         Prize prize = switch (rarity) {
             case COMMON -> switch (pick) {
-                case 0 -> new Prize(rarity, "a purse of " + GuildFormat.compact(Math.max(500L, contract.coins() / 2))
-                        + " coins", List.of(), 0, Math.max(500L, Math.round(contract.coins() / 2.0 / 50.0) * 50L), null);
+                case 0 -> {
+                    String coins = GuildFormat.compact(Math.max(500L, contract.coins() / 2));
+                    yield new Prize(rarity, t(player, "a purse of " + coins + " coins", "ein Beutel mit " + coins + " Coins"),
+                            List.of(), 0, Math.max(500L, Math.round(contract.coins() / 2.0 / 50.0) * 50L), null);
+                }
                 case 1 -> new Prize(rarity, "8 Dock Marks", List.of(), 8, 0L, null);
                 case 2 -> goods(rarity, host, 16);
                 default -> treats(rarity, 1, 4);
             };
             case UNCOMMON -> switch (pick) {
-                case 0 -> items(rarity, "a Random Booster", item("random_booster", 1));
-                case 1 -> items(rarity, "a Quarry Core", item(QuarryType.CORE_ID, 1));
-                case 2 -> spheres(rarity, "rare", 2);
+                case 0 -> items(rarity, t(player, "a Random Booster", "ein Random Booster"), item("random_booster", 1));
+                case 1 -> items(rarity, t(player, "a Quarry Core", "ein Quarry Core"), item(QuarryType.CORE_ID, 1));
+                case 2 -> spheres(player, rarity, "rare", 2);
                 default -> treats(rarity, 2, 2);
             };
             case RARE -> switch (pick) {
-                case 0 -> items(rarity, "2 Random Boosters", item("random_booster", 1), item("random_booster", 1));
+                case 0 -> items(rarity, t(player, "2 Random Boosters", "2 Random Booster"), item("random_booster", 1),
+                        item("random_booster", 1));
                 case 1 -> items(rarity, "2 Quarry Cores", item(QuarryType.CORE_ID, 2));
-                case 2 -> spheres(rarity, "epic", 1);
-                default -> items(rarity, "the Brass Globe §7(decoration)", decorItems.apply("globe"));
+                case 2 -> spheres(player, rarity, "epic", 1);
+                default -> items(rarity, t(player, "the Brass Globe §7(decoration)", "der Brass Globe §7(Deko)"),
+                        decorItems.apply("globe"));
             };
             case EPIC -> switch (pick) {
-                case 0 -> spheres(rarity, "legendary", 1);
+                case 0 -> spheres(player, rarity, "legendary", 1);
                 case 1 -> treats(rarity, 3, 1);
                 case 2 -> {
-                    Prize cores = items(rarity, "3 Quarry Cores and 20 Dock Marks", item(QuarryType.CORE_ID, 3));
+                    Prize cores = items(rarity, t(player, "3 Quarry Cores and 20 Dock Marks", "3 Quarry Cores und 20 Dock Marks"),
+                            item(QuarryType.CORE_ID, 3));
                     yield cores == null ? null : new Prize(rarity, cores.label(), cores.items(), 20, 0L, null);
                 }
-                default -> items(rarity, "the Golden Anchor §7(decoration)", decorItems.apply("golden_anchor"));
+                default -> items(rarity, t(player, "the Golden Anchor §7(decoration)", "der Golden Anchor §7(Deko)"),
+                        decorItems.apply("golden_anchor"));
             };
             case LEGENDARY -> !state.paints.contains("gilded") && pick < 2
-                    ? new Prize(rarity, "the Gilded paint for your airship", List.of(), 0, 0L, "gilded")
-                    : items(rarity, "the Airship Model §7(decoration)", decorItems.apply("airship_model"));
+                    ? new Prize(rarity, t(player, "the Gilded paint for your airship", "der Gilded-Anstrich für dein Luftschiff"),
+                    List.of(), 0, 0L, "gilded")
+                    : items(rarity, t(player, "the Airship Model §7(decoration)", "das Airship Model §7(Deko)"),
+                    decorItems.apply("airship_model"));
         };
         if (prize == null) {
             // whatever could not be made here (no Items, no pets): Dock Marks by its weight instead
@@ -1169,16 +1356,17 @@ public final class DockService implements Listener, LogisticsService.Export {
         return list.isEmpty() ? null : new Prize(rarity, label, list, 0, 0L, null);
     }
 
-    private static Prize spheres(Rarity rarity, String tier, int amount) {
+    /** Catch Spheres of a tier; the label in the player's language ("an Epic Catch Sphere", "eine Epic Catch Sphere"). */
+    private static Prize spheres(Player player, Rarity rarity, String tier, int amount) {
         de.aetherion.core.api.PetAccess pets = de.aetherion.core.api.AetherServices.pets();
         ItemStack sphere = pets == null ? null : pets.catchSphere(tier);
         if (sphere == null || sphere.getType() == Material.SNOWBALL && !sphere.hasItemMeta()) {
             return null;
         }
         sphere.setAmount(amount);
-        String name = tier.substring(0, 1).toUpperCase(Locale.ROOT) + tier.substring(1);
-        return new Prize(rarity, (amount == 1 ? "a " : amount + " ") + name + " Catch Sphere" + (amount == 1 ? "" : "s"),
-                List.of(sphere), 0, 0L, null);
+        String name = tier.substring(0, 1).toUpperCase(Locale.ROOT) + tier.substring(1) + " Catch Sphere";
+        String one = t(player, ("AEIOU".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name, "eine " + name);
+        return new Prize(rarity, amount == 1 ? one : amount + " " + name + "s", List.of(sphere), 0, 0L, null);
     }
 
     private static Prize treats(Rarity rarity, int tier, int amount) {
@@ -1225,7 +1413,8 @@ public final class DockService implements Listener, LogisticsService.Export {
         state.prizes++;
         dirty = true;
         if (prize.rarity().ordinal() >= Rarity.RARE.ordinal()) {
-            player.sendMessage(prize.line() + (prize.paint() != null ? " §8(pick it in the Dock Marks shop)" : ""));
+            player.sendMessage(prize.line(player) + (prize.paint() != null
+                    ? t(player, " §8(pick it in the Dock Marks shop)", " §8(wähl ihn im Dock-Marks-Shop aus)") : ""));
             player.playSound(player.getLocation(), prize.rarity() == Rarity.LEGENDARY ? Sound.UI_TOAST_CHALLENGE_COMPLETE
                     : Sound.ENTITY_PLAYER_LEVELUP, 0.8f, prize.rarity() == Rarity.EPIC ? 1.3f : 1.0f);
         }
@@ -1395,7 +1584,7 @@ public final class DockService implements Listener, LogisticsService.Export {
     }
 
     // ------------------------------------------------------------------------------------------------
-    // tick: quarry ramp-up, the ship comes on its own, "while you were away"
+    // tick: quarry speed (no ramp, the beacon bonus), the ship comes on its own, "while you were away"
     // ------------------------------------------------------------------------------------------------
 
     /** Every second. */
@@ -1425,6 +1614,9 @@ public final class DockService implements Listener, LogisticsService.Export {
             if (joined != null && now - joined > 10_000L) {
                 joinedAt.remove(player.getUniqueId());
                 welcomeBack(player, host);
+            }
+            if (clock % 5 == 2) {
+                deliverOwed(player, host);
             }
             if (clock % 3 == 0 && !flying.contains(host.id())) {
                 for (Contract contract : contracts(host)) {
@@ -1525,8 +1717,9 @@ public final class DockService implements Listener, LogisticsService.Export {
             // the compact Dock's deck stands a block up: the crates go up from the planks
             this.quay = new Location(world, dock.centerX(),
                     dock.y() + (de.aetherion.guilds.structure.Props.compact(dock.templateId()) ? 2.0 : 1.0), dock.centerZ());
-            // the keel four blocks over the deck
-            this.hover = quay.clone().add(0, 4.0 + KEEL, 0);
+            // the keel 6.5 blocks over the deck: clear of the mooring mast and its pennant (up to deck +4.9) and of
+            // the Dock's status tag (from deck +5.45, about 0.7 tall), so the gondola never dips into the Dock
+            this.hover = quay.clone().add(0, 6.5 + KEEL, 0);
             this.from = hover.clone().add(-44, 18, -12);
             this.to = hover.clone().add(46, 26, 14);
             this.paint = paintId;
@@ -1821,6 +2014,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             state.dailyDay = section.getLong("daily-day", 0L);
             state.dailyDone = section.getBoolean("daily-done", false);
             state.nextRegularAt = section.getLong("next-regular", 0L);
+            state.owed.addAll(section.getStringList("owed"));
             state.phase = phaseContract(host, state.stage);
             if (state.phase != null) {
                 readLoaded(section.getStringList("phase-loaded"), state.phase);
@@ -1935,6 +2129,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             section.set("daily-day", state.dailyDay);
             section.set("daily-done", state.dailyDone);
             section.set("next-regular", state.nextRegularAt);
+            section.set("owed", state.owed.isEmpty() ? null : new ArrayList<>(state.owed));
             if (state.phase != null) {
                 section.set("phase-loaded", lines(state.phase.loaded));
             }

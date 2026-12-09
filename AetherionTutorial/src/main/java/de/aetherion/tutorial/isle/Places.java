@@ -29,6 +29,8 @@ final class Places {
         add("The Forge", "ansel", 15.0);
         add("The Village", "village_square", 24.0);
         add("The Old Watch", "drill_center", 18.0);
+        // the walled yard below the Old Watch (Robb 2026-12-05: "der mini friedhof hat keine zone")
+        add("The Old Graveyard", "graveyard", 9.0);
         add("Wren's Fold", "sheep_fold", 13.0);
         add("The Flat", "clanger", 19.0);
         add("The Harbour", "harbour", 18.0);

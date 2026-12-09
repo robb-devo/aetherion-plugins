@@ -22,13 +22,17 @@ final class ForagingHud {
 
     private final Set<UUID> showing = ConcurrentHashMap.newKeySet();
 
-    /** A fell in progress: how deep the notch is, and whether the gold spot is lit right now. */
+    /**
+     * A fell in progress: how deep the notch is, and whether the gold spot is lit right now. Robb 2026-12-06: only
+     * the LOOK of the miner's rhythm strip, no tones (the rhythm and its song stay the mine's own); the forest's
+     * touch is the axe, one notch per hit the trunk needs and the gold while the spot glows.
+     */
     void aiming(Player player, FellAim aim, int streak) {
         boolean german = AetherServices.german(player);
         boolean glow = aim.glowing();
         post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,
-                ForagingStrike.notchLine(german, aim.hits(), aim.hitsNeeded, glow, streak), aim.progress(),
-                glow ? HudFocus.Tint.READY : HudFocus.Tint.GOOD).notches(aim.hitsNeeded));
+                ForagingStrike.notchLine(german, aim.hits(), aim.hitsNeeded, glow, streak),
+                aim.progress(), glow ? HudFocus.Tint.READY : HudFocus.Tint.GOOD).notches(aim.hitsNeeded));
     }
 
     /** Tutorial: the Forager cuts a notch — same bar, driven by the demo. */
@@ -71,6 +75,13 @@ final class ForagingHud {
     private void post(Player player, HudFocus.Focus focus) {
         if (player == null || !player.isOnline()) {
             return;
+        }
+        // 2026-12-06 (Robb: the mine's rhythm strip is "subtil und clean", use that for foraging): the fell is the
+        // same slim strip under the crosshair now, with a mark for every hit the trunk needs
+        try {
+            HudFocus.slim(OWNER);
+        } catch (LinkageError older) {
+            // an older Core draws the full element
         }
         showing.add(player.getUniqueId());
         HudFocus.show(player, focus);

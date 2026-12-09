@@ -1,5 +1,9 @@
 package de.aetherion.core.exile;
 
+import de.aetherion.core.api.Spoken;
+
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.AetherionCore;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
@@ -191,7 +195,7 @@ public final class ExileDoors implements Listener {
         if (p.getWorld().getName().equalsIgnoreCase("world_eater")) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (p.isOnline() && p.getWorld().getName().equalsIgnoreCase("world_eater")) {
-                    p.sendMessage(Say.t(p, "§2❦ The Last Seed §8» §7The roots will carry you back up: §f/exile return",
+                    Spoken.line(p, Say.t(p, "§2❦ The Last Seed §8» §7The roots will carry you back up: §f/exile return",
                             "§2❦ Der Letzte Same §8» §7Die Wurzeln tragen dich zurück nach oben: §f/exile return"));
                 }
             }, 60L);
@@ -446,11 +450,11 @@ public final class ExileDoors implements Listener {
             to.setYaw(to.getYaw() + 180f);
         }
         if (goingIn) {
-            p.showTitle(Title.title(Component.text(Say.t(p, g.nameEn(), g.nameDe()), NamedTextColor.GOLD),
+            HudStage.title(p, Title.title(Component.text(Say.t(p, g.nameEn(), g.nameDe()), NamedTextColor.GOLD),
                     Component.text(Say.t(p, g.tellEn(), g.tellDe()), NamedTextColor.GRAY),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2200), Duration.ofMillis(700))));
             if (g.softQuest() != null && !questDone(p, g.softQuest())) {
-                p.sendMessage("§8» §7" + Say.t(p, g.softEn(), g.softDe()));
+                Spoken.line(p, "§8» §7" + Say.t(p, g.softEn(), g.softDe()));
             }
         }
         int[] b = g.box();
@@ -724,9 +728,7 @@ public final class ExileDoors implements Listener {
                 de.aetherion.core.api.ItemFactoryAccess items = AetherServices.items();
                 ItemStack key = items == null ? null : items.create(SUMMONS_ID);
                 if (key != null) {
-                    for (ItemStack rest : p.getInventory().addItem(key).values()) {
-                        p.getWorld().dropItemNaturally(p.getLocation(), rest);
-                    }
+                    de.aetherion.core.api.Stash.overflow(p, p.getInventory().addItem(key).values());
                 } else {
                     plugin.getLogger().warning("Great Doors: could not give " + p.getName() + " their Aetherion Summons back");
                 }
@@ -736,9 +738,7 @@ public final class ExileDoors implements Listener {
         if (!p.isOnline()) {
             return;
         }
-        for (ItemStack rest : p.getInventory().addItem(ExileVials.create(vial, 1, Say.german(p))).values()) {
-            p.getWorld().dropItemNaturally(p.getLocation(), rest);
-        }
+        de.aetherion.core.api.Stash.overflow(p, p.getInventory().addItem(ExileVials.create(vial, 1, Say.german(p))).values());
     }
 
     private void portal(Player p, Ritual r, ExileVials.Vial vial, String arena) {
@@ -816,7 +816,7 @@ public final class ExileDoors implements Listener {
                 return;
             }
             p.playSound(at, Sound.BLOCK_IRON_DOOR_OPEN, SoundCategory.AMBIENT, 1.0f, 0.4f);
-            p.showTitle(Title.title(Component.text(Say.t(p, "The fifth stroke.", "Der fünfte Schlag."), NamedTextColor.WHITE),
+            HudStage.title(p, Title.title(Component.text(Say.t(p, "The fifth stroke.", "Der fünfte Schlag."), NamedTextColor.WHITE),
                     Component.text(Say.t(p, "The Great Doors open.", "Die Großen Tore öffnen sich."), NamedTextColor.GRAY),
                     Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(2000), Duration.ofMillis(800))));
         }, fifth);
@@ -918,7 +918,7 @@ public final class ExileDoors implements Listener {
             }
             Set<String> seen = seenDistricts.computeIfAbsent(p.getUniqueId(), k -> new HashSet<>());
             if (seen.add(d.id())) {
-                p.showTitle(Title.title(Component.text(Say.t(p, d.titleEn(), d.titleDe()), NamedTextColor.WHITE),
+                HudStage.title(p, Title.title(Component.text(Say.t(p, d.titleEn(), d.titleDe()), NamedTextColor.WHITE),
                         Component.text(Say.t(p, d.subEn(), d.subDe()), NamedTextColor.GRAY),
                         Title.Times.times(Duration.ofMillis(700), Duration.ofMillis(2600), Duration.ofMillis(900))));
                 p.playSound(l, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, 0.4f, 0.6f);

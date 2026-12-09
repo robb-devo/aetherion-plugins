@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.StatProvider;
 import de.aetherion.items.model.ItemCapability;
@@ -67,6 +69,9 @@ public final class MineIsle implements Listener, StatProvider {
     private final AmethystMine amethyst;
     private final MineDev dev;
     private final MineLesson lesson;
+    private final MineScenes scenes;
+    private final SpecimenSatchel satchel;
+    private final MineLift lift;
     private boolean itemsHooked;
     /** Ore / crystal blocks a player placed: breaking them again feeds no loop (no place-break farming). */
     private final java.util.Map<UUID, java.util.Set<Long>> placedBlocks = new java.util.concurrent.ConcurrentHashMap<>();
@@ -94,6 +99,9 @@ public final class MineIsle implements Listener, StatProvider {
         this.amethyst = new AmethystMine(this);
         this.dev = new MineDev(this);
         this.lesson = new MineLesson(this);
+        this.scenes = new MineScenes(this);
+        this.satchel = new SpecimenSatchel(this);
+        this.lift = new MineLift(this);
     }
 
     /**
@@ -113,8 +121,12 @@ public final class MineIsle implements Listener, StatProvider {
         pm.registerEvents(critters, plugin);
         pm.registerEvents(hazards, plugin);
         pm.registerEvents(amethyst, plugin);
+        pm.registerEvents(scenes, plugin);
+        pm.registerEvents(satchel, plugin);
+        pm.registerEvents(lift, plugin);
         crystals.purgeStrays();
         forge.purgeStrays();
+        nameplaces();
         rhythm.start();
         events.start();
         cast.start();
@@ -124,6 +136,10 @@ public final class MineIsle implements Listener, StatProvider {
         hazards.start();
         amethyst.start();
         lesson.start();
+        scenes.start();
+        lift.start();
+        contracts.start();
+        de.aetherion.mining.MiningBlocks.rockWhere(this::rockMineable);
         try {
             ActiveEquipmentStats.registerProvider(this);
             itemsHooked = true;
@@ -136,6 +152,10 @@ public final class MineIsle implements Listener, StatProvider {
 
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        de.aetherion.mining.MiningBlocks.rockWhere(null);
+        contracts.shutdown();
+        lift.shutdown();
+        scenes.shutdown();
         lesson.shutdown();
         if (itemsHooked) {
             try {
@@ -162,6 +182,8 @@ public final class MineIsle implements Listener, StatProvider {
         MineWorld.refresh(plugin);
         districts.reload();
         props.rebuild();
+        scenes.reload();
+        lift.reload();
         return "§aMining Isle reloaded §8· §7" + districts.size() + " districts · " + MineWorld.describe(plugin);
     }
 
@@ -211,11 +233,12 @@ public final class MineIsle implements Listener, StatProvider {
         }
         Block block = event.getBlock();
         Material material = block.getType();
-        if (!MiningBlocks.allows(material) && !AmethystMine.counts(material)) {
+        if (!MiningBlocks.allows(block) && !AmethystMine.counts(material)) {
             return;
         }
         IsleOre ore = IsleOre.fromBlock(material);
-        if (ore == null && (material == Material.STONE || material == Material.DEEPSLATE)) {
+        if (ore == null && (material == Material.STONE || material == Material.DEEPSLATE
+                || MiningBlocks.minedAsStone(block))) {
             ore = IsleOre.STONE;
         }
         if (ore == null) {
@@ -298,9 +321,9 @@ public final class MineIsle implements Listener, StatProvider {
             profiles.markDirty();
             int xp = 50 * (band.ordinal() + 1);
             MineSkills.bonus(player, xp);
-            player.showTitle(net.kyori.adventure.title.Title.title(
+            HudStage.title(player, net.kyori.adventure.title.Title.title(
                     MineText.legacy(band.colored()),
-                    MineText.legacy("§a+" + xp + " Mining XP §8· §e+" + MineText.num(band.fortune()) + " ore Fortune here"),
+                    MineText.legacy("§a+" + xp + " Mining EXP §8· §e+" + MineText.num(band.fortune()) + " ore Fortune here"),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(200),
                             java.time.Duration.ofMillis(2400), java.time.Duration.ofMillis(500))));
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 0.5f, 0.6f);
@@ -326,7 +349,7 @@ public final class MineIsle implements Listener, StatProvider {
         int need = Math.max(20, plugin.getConfig().getInt("mine-isle.shift-blocks", 250));
         if (profile.dayBlocks < need) {
             if (profile.dayBlocks == need / 2) {
-                MineText.bar(player, "§7Shift §f" + profile.dayBlocks + "§7/§f" + need + " §8· §7log a shift today to keep your streak");
+                MineText.bar(player, MineLesson.t(player, "§7Shift §f", "§7Schicht §f") + profile.dayBlocks + "§7/§f" + need + MineLesson.t(player, " §8· §7log a shift today to keep your streak", " §8· §7schaff heute eine Schicht, dann hält deine Serie"));
             }
             return;
         }
@@ -340,8 +363,10 @@ public final class MineIsle implements Listener, StatProvider {
         int xp = 60 + 20 * days;
         MineSkills.coins(player, coins);
         MineSkills.bonus(player, xp);
-        player.sendMessage("§6⚒ Shift logged! §7Streak §f" + profile.streak + " day" + (profile.streak == 1 ? "" : "s")
-                + " §8· §e+" + days + " ore Fortune on the isle §8· §6+" + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining XP");
+        MineText.bar(player, MineLesson.t(player, "§6⚒ Shift logged! §7Streak §f" + profile.streak + " day" + (profile.streak == 1 ? "" : "s")
+                + " §8· §e+" + days + " ore Fortune on the isle §8· §6+" + MineText.coins(coins) + " coins",
+                "§6⚒ Schicht geschafft! §7Serie §f" + profile.streak + (profile.streak == 1 ? " Tag" : " Tage")
+                + " §8· §e+" + days + " Erz-Glück auf der Insel §8· §6+" + MineText.coins(coins) + " Münzen") + " §8· §a+" + xp + " Mining EXP");
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.7f, 1.2f);
         player.spawnParticle(Particle.WAX_ON, player.getLocation().add(0, 1.6, 0), 12, 0.4, 0.3, 0.4, 0.0);
     }
@@ -520,12 +545,48 @@ public final class MineIsle implements Listener, StatProvider {
         return profiles;
     }
 
+    /**
+     * The place plate top right (Items' AreaService): the district under the player, the depth band below the
+     * surface, "Mining Eldervale" between places, "Lullveins" down in the veins (2026-12-04, Robb: the zones top right
+     * must be accurate on mmo-r too).
+     */
+    private void nameplaces() {
+        try {
+            de.aetherion.items.world.AreaService.placeNamer("mining", at -> {
+                if (at == null || at.getWorld() == null) {
+                    return null;
+                }
+                var lull = plugin.getLullveins();
+                if (lull != null && lull.isLull(at.getWorld())) {
+                    return "Lullveins";
+                }
+                if (!MineWorld.onIsle(plugin, at)) {
+                    return null;
+                }
+                MineDistricts.District district = districts.at(at);
+                if (district != null) {
+                    return district.name();
+                }
+                MineDistricts.Band band = districts.band(at);
+                return band != null && band != MineDistricts.Band.SURFACE ? band.display() : "Mining Eldervale";
+            });
+        } catch (LinkageError | RuntimeException ex) {
+            plugin.getLogger().info("Items has no per-owner place names yet: the plate keeps the Area Tool names.");
+        }
+    }
+
     public MineDistricts districts() {
         return districts;
     }
 
     StrikeRhythm rhythm() {
         return rhythm;
+    }
+
+    /** Player wipe (also with the player offline): the isle forgets them. */
+    public void wipe(java.util.UUID id) {
+        profiles().reset(id);
+        rhythm.clear(id);
     }
 
     CrystalFinds crystals() {
@@ -548,8 +609,104 @@ public final class MineIsle implements Listener, StatProvider {
         return contracts;
     }
 
+    MineLift lift() {
+        return lift;
+    }
+
     MineEvents events() {
         return events;
+    }
+
+    /** Where a death at {@code died} brings this player back on the isle, or null when that was not on the isle. */
+    /**
+     * Where the pillar's banded rock (andesite, tuff, cobblestone, cobbled deepslate) is mined like stone: in every
+     * quarry and shaft, and everywhere under the town except the station halls (their paving stays put). Robb
+     * 2026-12-09: Wick's Bench was full of blocks a pick could not touch.
+     */
+    private boolean rockMineable(Block block) {
+        Location at = block.getLocation().add(0.5, 0.5, 0.5);
+        if (!MineWorld.onIsle(plugin, at)) {
+            return false;
+        }
+        for (MineDistricts.District district : districts.all()) {
+            if ((district.kind() == MineDistricts.Kind.QUARRY || district.kind() == MineDistricts.Kind.SHAFT)
+                    && district.contains(at)) {
+                return true;
+            }
+        }
+        Location landing = MineWorld.landing(plugin);
+        double townFloor = landing != null && landing.getWorld() == at.getWorld() ? landing.getY() - 7.0d : 83.0d;
+        if (at.getY() > townFloor) {
+            return false;
+        }
+        MineDistricts.District here = districts.at(at);
+        return here == null || here.kind() != MineDistricts.Kind.HALL;
+    }
+
+    public Location respawnSpot(Player player, Location died) {
+        if (player == null || died == null || !MineWorld.onIsle(plugin, died)) {
+            return null;
+        }
+        Location stop = lift.respawnStop(player, died);
+        return stop != null ? stop : MineWorld.landing(plugin);
+    }
+
+    /** Where the cast member with this id ({@code mine_otto} ...) stands now, or null. */
+    public Location castSpot(String castId) {
+        if (castId == null || world() == null) {
+            return null;
+        }
+        if (castId.equalsIgnoreCase("maren")) {
+            return marenSpot();
+        }
+        if (castId.equalsIgnoreCase("landing")) {
+            return MineWorld.landing(plugin); // the slime pad home stands here
+        }
+        if (castId.equalsIgnoreCase("haul_road")) {
+            // where the walk down begins (mine-guide.haul-road, from the generated isle's mark haul_road_top)
+            String raw = plugin.getConfig().getString("mine-guide.haul-road");
+            Location at = raw == null || raw.isBlank() ? null : MineWorld.point(plugin, raw);
+            return at != null && MineWorld.onIsle(plugin, at) ? at : null;
+        }
+        for (MineRole role : MineRole.values()) {
+            if (role.castId().equalsIgnoreCase(castId)) {
+                return cast.whereabouts(role);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Where Maren, the isle's guide, stands: a few steps behind the gate, where the landing's path meets the ring
+     * street ({@code mine-guide.maren}, "x y z yaw"). Only on the server that carries the isle: Old Wick must stand
+     * and there must be ground under her. Robb 2026-12-04: after Old Wick nobody said where to go ("marin ... kann
+     * hier evt doch wieder her, und iwo am anfang nice platziert werden").
+     */
+    private Location marenSpot() {
+        // no fallback argument: the key lives in the jar's defaults until a live config names it
+        String raw = plugin.getConfig().getString("mine-guide.maren");
+        if (raw == null || raw.isBlank() || !cast.isPlaced(MineRole.LAMPWARDEN)) {
+            return null;
+        }
+        Location at = MineWorld.point(plugin, raw);
+        if (at == null || !MineWorld.onIsle(plugin, at)) {
+            return null;
+        }
+        org.bukkit.block.Block feet = at.getBlock();
+        if (!feet.getRelative(0, -1, 0).getType().isSolid() || !feet.isPassable() || !feet.getRelative(0, 1, 0).isPassable()) {
+            return null;
+        }
+        return at;
+    }
+
+    /** Otto's contracts this player could hand in now. */
+    public int contractsReady(Player player) {
+        return contracts().readyCount(player);
+    }
+
+    /** Brann says a line of Items' blueprint rite (his bubble, else over the hotbar). */
+    public void forgeSay(Player player, String line) {
+        cast().say(player, MineRole.FORGEMASTER, line);
     }
 
     MineCast cast() {
@@ -560,8 +717,28 @@ public final class MineIsle implements Listener, StatProvider {
         return compass;
     }
 
+    /**
+     * {@code /otto} (2026-12-09, Robb: "wir brauchen immernoch ein /otto"): Otto's Contract Office wherever the player
+     * is on this server, orders handed in from there as at his desk. Only once they have met him (the walk to his
+     * office stays the first lesson); before that the compass points to him.
+     */
+    public void ottoAnywhere(Player player) {
+        if (!player.hasPermission("aetherion.mines.admin") && !profiles().of(player).met(MineRole.CLERK)) {
+            de.aetherion.core.api.ActionBarLane.show(player, MineText.legacy(MineLesson.t(player,
+                    "§7Meet §6Otto §7in his Contract Office first: the compass shows the way.",
+                    "§7Triff §6Otto §7erst in seinem Contract Office: der Kompass zeigt den Weg.")), 70);
+            compass().guide(player, MineRole.CLERK);
+            return;
+        }
+        menus().openContracts(player);
+    }
+
     MineMenus menus() {
         return menus;
+    }
+
+    public SpecimenSatchel satchel() {
+        return satchel;
     }
 
     ForgeWorks forge() {
@@ -586,6 +763,10 @@ public final class MineIsle implements Listener, StatProvider {
 
     public MineDev dev() {
         return dev;
+    }
+
+    MineScenes scenes() {
+        return scenes;
     }
 
     MineLesson lesson() {

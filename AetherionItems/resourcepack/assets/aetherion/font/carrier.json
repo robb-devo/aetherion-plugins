@@ -25,7 +25,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_0.png",
    "ascent": 0,
-   "height": 43,
+   "height": 46,
    "chars": [
     "\ue700"
    ]
@@ -34,7 +34,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_1.png",
    "ascent": 0,
-   "height": 57,
+   "height": 59,
    "chars": [
     "\ue701"
    ]
@@ -43,7 +43,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_2.png",
    "ascent": 0,
-   "height": 69,
+   "height": 71,
    "chars": [
     "\ue702"
    ]
@@ -52,7 +52,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_3.png",
    "ascent": 0,
-   "height": 81,
+   "height": 83,
    "chars": [
     "\ue703"
    ]
@@ -88,7 +88,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/frame_xp.png",
    "ascent": 0,
-   "height": 4,
+   "height": 7,
    "chars": [
     "\ue707"
    ]
@@ -635,6 +635,15 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/carrier/radar_ring.png",
+   "ascent": 0,
+   "height": 64,
+   "chars": [
+    "\ue70b"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/carrier/mark_quest.png",
    "ascent": 0,
    "height": 7,
@@ -694,6 +703,78 @@
    "height": 7,
    "chars": [
     "\ue747"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/way_0.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue748"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/way_1.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue749"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/way_2.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue74a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/way_3.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue74b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/way_4.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue74c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/way_5.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue74d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/way_6.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue74e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/way_7.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue74f"
    ]
   },
   {
@@ -1130,6 +1211,96 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_left.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea40"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_right.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea41"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_mid_1.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea42"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_mid_2.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea43"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_mid_4.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea44"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_mid_8.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea45"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_mid_16.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea46"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_mid_32.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea47"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_mid_64.png",
+   "ascent": 0,
+   "height": 41,
+   "chars": [
+    "\uea48"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/card4_accent.png",
+   "ascent": 0,
+   "height": 36,
+   "chars": [
+    "\uea49"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/carrier/focus_frame.png",
    "ascent": 0,
    "height": 11,
@@ -1144,6 +1315,321 @@
    "height": 13,
    "chars": [
     "\ue995"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_0.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_1.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_2.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_3.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_4.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_5.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_6.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_7.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_8.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/swing_flash.png",
+   "ascent": 0,
+   "height": 18,
+   "chars": [
+    "\ue9c9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_corner_tl.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9d0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_corner_tr.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9d1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_corner_bl.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9d2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_corner_br.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9d3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_edge_top.png",
+   "ascent": 0,
+   "height": 4,
+   "chars": [
+    "\ue9d4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_edge_bottom.png",
+   "ascent": 0,
+   "height": 4,
+   "chars": [
+    "\ue9d5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_edge_left.png",
+   "ascent": 0,
+   "height": 64,
+   "chars": [
+    "\ue9d6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_edge_right.png",
+   "ascent": 0,
+   "height": 64,
+   "chars": [
+    "\ue9d7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_pendant_top.png",
+   "ascent": 0,
+   "height": 12,
+   "chars": [
+    "\ue9d8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_pendant_bottom.png",
+   "ascent": 0,
+   "height": 12,
+   "chars": [
+    "\ue9d9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_shade_top.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9da"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/screen_shade_bottom.png",
+   "ascent": 0,
+   "height": 32,
+   "chars": [
+    "\ue9db"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/banner_shade.png",
+   "ascent": 0,
+   "height": 48,
+   "chars": [
+    "\ue9dc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/banner_line_top.png",
+   "ascent": -6,
+   "height": 3,
+   "chars": [
+    "\ue9dd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/banner_line_bottom.png",
+   "ascent": -34,
+   "height": 3,
+   "chars": [
+    "\ue9de"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/banner_gem.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\ue9df"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_0.png",
+   "ascent": -2,
+   "height": 15,
+   "chars": [
+    "\ue9e0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_1.png",
+   "ascent": 1,
+   "height": 21,
+   "chars": [
+    "\ue9e1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_2.png",
+   "ascent": 4,
+   "height": 27,
+   "chars": [
+    "\ue9e2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_3.png",
+   "ascent": 7,
+   "height": 33,
+   "chars": [
+    "\ue9e3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/burst_rays.png",
+   "ascent": 6,
+   "height": 31,
+   "chars": [
+    "\ue9e4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_line_top.png",
+   "ascent": 3,
+   "height": 3,
+   "chars": [
+    "\ue9e5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_line_low.png",
+   "ascent": 0,
+   "height": 3,
+   "chars": [
+    "\ue9e6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_gem.png",
+   "ascent": 2,
+   "height": 7,
+   "chars": [
+    "\ue9e7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/caption_shade.png",
+   "ascent": 8,
+   "height": 48,
+   "chars": [
+    "\ue9e8"
    ]
   },
   {

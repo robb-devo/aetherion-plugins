@@ -49,6 +49,8 @@ public final class MineMenus implements Listener {
     }
 
     private final MineIsle isle;
+    /** Ilse: a first shift-click on "Sell" arms selling ALL specimens for a few seconds. */
+    private final Map<java.util.UUID, Long> sellAllArmed = new java.util.concurrent.ConcurrentHashMap<>();
 
     MineMenus(MineIsle isle) {
         this.isle = isle;
@@ -95,7 +97,7 @@ public final class MineMenus implements Listener {
             List<String> lore = new ArrayList<>();
             lore.add("§8" + district.kind().noun());
             if (known && !district.blurb().isBlank()) {
-                lore.add("§7" + district.blurb());
+                lore.add("§7" + district.blurb(de.aetherion.core.api.AetherServices.german(player)));
             }
             if (district.maxY() < 300 || district.minY() > -64) {
                 lore.add("§8Y " + (int) Math.max(-64, district.minY()) + " to " + (int) Math.min(320, district.maxY()));
@@ -130,7 +132,7 @@ public final class MineMenus implements Listener {
         set(holder, 48, Material.RECOVERY_COMPASS, "§3Depth Card", depth, null);
         set(holder, 49, Material.COMPASS, "§eTour the Crew", lines(
                 "§7Old Wick → Otto → Nan → Ilse → Brann → Hollis.",
-                "§7Meet everyone for a little XP, and to learn",
+                "§7Meet everyone for a little EXP, and to learn",
                 "§7where every loop lives.",
                 "",
                 "§7Met: §f" + profile.met.size() + "§7/6",
@@ -154,7 +156,7 @@ public final class MineMenus implements Listener {
                 "§6Otto §8· §7Contract Office",
                 "§cNan §8· §7The Hearth · rations",
                 "§dIlse §8· §7Assay Office · collections & cabinet",
-                "§6Brann §8· §7The Deep Forge · marks",
+                "§6Brann §8· §7The Forge · tools, marks, wares",
                 "§3Hollis §8· §7Last Lamp · the deep",
                 "",
                 "§eLeft-click §7cycles the compass through them."), (viewer, click) -> {
@@ -170,15 +172,16 @@ public final class MineMenus implements Listener {
     public void openContracts(Player player) {
         ForemanContracts contracts = isle.contracts();
         contracts.refresh(player);
+        isle.lesson().onOtto(player);
         Holder holder = new Holder();
         Inventory inventory = create(holder, 45, "§8Contract Office §7· Otto Brassbuckle");
         MineProfiles.Profile profile = isle.profiles().of(player);
         double union = Math.min(0.6d, 0.15d * MineSkills.scale(player, MineSkills.UNION_CARD));
         set(holder, 4, Material.WRITABLE_BOOK, "§6Foreman Contracts", lines(
-                "§7Three jobs, pinned up for you alone.",
-                "§7Hand-ins take goods from your bag.",
-                "§7Shifts count what you mine: deep ones",
-                "§7below the Deep Works line, Amethyst ones in /amethyst.",
+                MineLesson.t(player, "§f1. §7Mine what an order asks for.", "§f1. §7Bau ab, was ein Auftrag verlangt."),
+                MineLesson.t(player, "§f2. §7Click the order here, or type §f/otto §7anywhere.", "§f2. §7Klick den Auftrag hier an, oder tipp §f/otto §7von überall."),
+                MineLesson.t(player, "§f3. §7Otto pays coins and Mining EXP.", "§f3. §7Otto zahlt Münzen und Mining-EXP."),
+                MineLesson.t(player, "§8Your orders also stand under the compass.", "§8Deine Aufträge stehen auch unter dem Kompass."),
                 "",
                 "§7Contracts stamped: §f" + profile.contractsDone(),
                 union > 0 ? "§7Union Card: §a+" + Math.round(union * 100) + "% pay" : "§8Union Card skill adds pay.",
@@ -198,15 +201,15 @@ public final class MineMenus implements Listener {
             List<String> lore = new ArrayList<>();
             lore.add("§8Client: §7" + contract.client());
             lore.add("");
-            lore.add("§7Wants: §f" + contract.want());
-            lore.add("§7Progress: " + (ready ? "§a" : "§e") + Math.min(have, contract.amount()) + "§7/§f" + contract.amount()
+            lore.add("§f" + contracts.task(player, contract));
+            lore.add(MineLesson.t(player, "§7You have: ", "§7Du hast: ") + (ready ? "§a" : "§e") + Math.min(have, contract.amount()) + "§7/§f" + contract.amount()
                     + " " + MineText.cells(have / (double) Math.max(1, contract.amount()), ready ? "§a" : "§e"));
             lore.add("");
-            lore.add("§7Pays: §6" + MineText.coins(contracts.payout(player, contract)) + " coins §8· §a+" + contract.xp() + " Mining XP");
+            lore.add(MineLesson.t(player, "§7Pays: §6", "§7Lohn: §6") + MineText.coins(contracts.payout(player, contract)) + " coins §8· §a+" + contract.xp() + " Mining EXP");
             lore.add("");
-            lore.add(ready ? "§a▶ Click to hand in" : contract.form().shift() ? "§8Go mine it — the ledger counts." : "§8Bring it and click.");
-            ItemStack icon = set(holder, slots[slot], contract.icon(), (ready ? "§a" : "§6") + "Contract " + (slot + 1)
-                    + " §8· " + contract.form().name().charAt(0) + contract.form().name().substring(1).toLowerCase(), lore,
+            lore.add(ready ? MineLesson.t(player, "§a▶ Click to hand in", "§a▶ Klick zum Abgeben")
+                    : MineLesson.t(player, "§8Not yet. Mine it, then come back.", "§8Noch nicht. Bau es ab, dann komm wieder."));
+            ItemStack icon = set(holder, slots[slot], contract.icon(), (ready ? "§a" : "§6") + MineLesson.t(player, "Order ", "Auftrag ") + (slot + 1), lore,
                     (viewer, click) -> {
                         if (contracts.deliver(viewer, index)) {
                             openContracts(viewer);
@@ -346,7 +349,7 @@ public final class MineMenus implements Listener {
                 List<String> lore = new ArrayList<>();
                 for (Grade grade : Grade.values()) {
                     lore.add((profile.hasSpecimen(ore, grade) ? "§a✔ " : "§8✘ ") + grade.colored()
-                            + (grade == Grade.HEARTSTONE ? " §8(Amethyst Mine only)" : ""));
+                            + (grade == Grade.HEARTSTONE ? " §8(Undercroft only)" : ""));
                 }
                 lore.add("");
                 lore.add(ledger.rowComplete(player, ore) ? "§a✔ Row complete §7(+5 " + ore.display() + " Fortune)"
@@ -361,11 +364,31 @@ public final class MineMenus implements Listener {
                 }
             }
             set(holder, 48, Material.ARROW, "§7« Collections", lines(), (viewer, click) -> openAssay(viewer, 0));
+            set(holder, 52, Material.BUNDLE, "§dSpecimen Satchel", lines(
+                    "§7" + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY + " specimens inside.",
+                    "§7Selling here takes from it too.",
+                    "§eClick §7to open it."), (viewer, click) -> isle.satchel().open(viewer, 0));
             int count = MineItems.countSpecimens(player.getInventory(), isle.crystals(), null);
-            set(holder, 50, Material.GOLD_INGOT, count > 0 ? "§6Sell " + count + " Specimen" + (count == 1 ? "" : "s") : "§8No specimens to sell",
-                    lines("§7The cabinet keeps its record either way.", "§8Contracts may want one — check Otto first."),
+            int better = MineItems.countSpecimensAtLeast(player.getInventory(), isle.crystals(), Grade.FLAWLESS);
+            int rough = count - better;
+            boolean armed = sellAllArmed.getOrDefault(player.getUniqueId(), 0L) > System.currentTimeMillis();
+            set(holder, 50, Material.GOLD_INGOT, rough > 0 ? "§6Sell " + rough + " Rough Specimen" + (rough == 1 ? "" : "s")
+                            : "§8No Rough specimens to sell",
+                    lines("§7Click: sells §fRough §7ones only.",
+                            better > 0 ? "§7Keeps your §f" + better + " §7Flawless or better:" : "§7Flawless and better are kept:",
+                            "§8Brann's stones and marks want them,",
+                            "§8and the Assayer on Ore Ridge at Mining 20.",
+                            "",
+                            armed ? "§c§lShift-click again §cto sell ALL " + count + "." : "§8Shift-click twice: sell all " + count + "."),
                     (viewer, click) -> {
-                        if (isle.contracts().sellSpecimens(viewer) > 0) {
+                        boolean all = click != null && click.isShiftClick();
+                        if (all && sellAllArmed.getOrDefault(viewer.getUniqueId(), 0L) <= System.currentTimeMillis()) {
+                            sellAllArmed.put(viewer.getUniqueId(), System.currentTimeMillis() + 6_000L);
+                            openAssay(viewer, 1);
+                            return;
+                        }
+                        sellAllArmed.remove(viewer.getUniqueId());
+                        if (isle.contracts().sellSpecimens(viewer, all) > 0) {
                             openAssay(viewer, 1);
                         }
                     });
@@ -376,25 +399,143 @@ public final class MineMenus implements Listener {
 
     // ------------------------------------------------------------------ The Deep Forge
 
+    /** The three pages of the one forge on the isle (Robb 2026-12-03: two forges are one too many). */
+    public enum ForgePage {
+        TOOLS("Tools", Material.SMITHING_TABLE, "§b", "Raise your blueprint tools, Tier I to IV."),
+        MARKS("Marks", Material.ANVIL, "§6", "Forge Marks: they stay on you, not on a tool."),
+        WARES("Wares", Material.BLAST_FURNACE, "§e", "Upgrade Stones, flares and the canary.");
+
+        final String label;
+        final Material icon;
+        final String color;
+        final String blurb;
+
+        ForgePage(String label, Material icon, String color, String blurb) {
+            this.label = label;
+            this.icon = icon;
+            this.color = color;
+            this.blurb = blurb;
+        }
+    }
+
+    /** Opens on the tools when the miner carries a blueprint tool, else on the marks. */
     public void openForge(Player player) {
+        openForge(player, isle.forge().blueprints(player).isEmpty() ? ForgePage.MARKS : ForgePage.TOOLS);
+    }
+
+    public void openForge(Player player, ForgePage page) {
         ForgeWorks forge = isle.forge();
         Holder holder = new Holder();
-        Inventory inventory = create(holder, 54, "§8The Deep Forge §7· Brann Emberlock");
+        Inventory inventory = create(holder, 54, "§8Brann's Forge §7· " + page.label);
+        int[] tabSlots = {2, 4, 6};
+        ForgePage[] pages = ForgePage.values();
+        for (int i = 0; i < pages.length; i++) {
+            ForgePage tab = pages[i];
+            boolean here = tab == page;
+            ItemStack icon = set(holder, tabSlots[i], tab.icon, tab.color + "§l" + tab.label, lines(
+                    "§7" + tab.blurb,
+                    "",
+                    here ? "§a▸ You are here" : "§e▶ Click to open"), here ? null : (viewer, click) -> openForge(viewer, tab));
+            if (here) {
+                glow(icon);
+                holder.inventory.setItem(tabSlots[i], icon);
+            }
+        }
+        switch (page) {
+            case TOOLS -> forgeTools(player, holder, forge);
+            case MARKS -> forgeMarks(player, holder, forge);
+            case WARES -> forgeWares(player, holder, forge);
+        }
         MineProfiles.Profile profile = isle.profiles().of(player);
         ForgeWorks.Rank rank = forge.rank(player);
         ForgeWorks.Rank next = rank.ordinal() + 1 < ForgeWorks.Rank.values().length ? ForgeWorks.Rank.values()[rank.ordinal() + 1] : null;
         long rep = forge.rep(player);
         double fill = next == null ? 1.0d : (rep - rank.from()) / (double) Math.max(1L, next.from() - rank.from());
-        set(holder, 4, Material.ANVIL, "§6Forge Reputation §8· " + rank.colored(), lines(
+        set(holder, 49, Material.NETHER_STAR, "§6Forge Reputation §8· " + rank.colored(), lines(
                 MineText.cells(fill, "§6") + " §7" + MineText.coins(rep) + (next == null ? " §6MAX" : " §8/ " + MineText.coins(next.from())
                         + " for " + next.colored()),
                 "",
                 "§7Earn it by forging Marks, stamping contracts,",
-                "§7breaking Stonejaws and upgrading blueprint",
-                "§7tools at the §6Forgehand §7upstairs.",
+                "§7breaking Stonejaws and raising blueprint",
+                "§7tools on this anvil.",
                 "",
                 "§7Blueprint upgrades here: §f" + profile.forged()), null);
-        int[] slots = {19, 20, 21, 22, 23};
+        set(holder, 45, Material.LANTERN, "§8« Old Wick", lines("§7Map, depth and the crew."), (viewer, click) -> openWick(viewer));
+        ChromePage.open(player, inventory, ChromePage.Theme.MINE);
+    }
+
+    /** Page one: every blueprint tool in the bag, one click raises it with the matching Upgrade Stone. */
+    private void forgeTools(Player player, Holder holder, ForgeWorks forge) {
+        List<ForgeWorks.Blueprint> tools = forge.blueprints(player);
+        if (tools.isEmpty()) {
+            set(holder, 22, Material.PAPER, "§bNo blueprint tool on you", lines(
+                    "§7Blueprint tools are tools of their own",
+                    "§7next to your pickaxe: the §fVein Siphon",
+                    "§7and its five cousins.",
+                    "",
+                    "§7Ore trolls drop the pages, the §bSurveyor",
+                    "§7on the mainland stamps a page into a tool.",
+                    "§7Bring it here and I raise it, Tier I to IV."), null);
+            return;
+        }
+        int[] slots = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
+        for (int i = 0; i < tools.size() && i < slots.length; i++) {
+            ForgeWorks.Blueprint tool = tools.get(i);
+            ItemStack icon = tool.stack().clone();
+            icon.setAmount(1);
+            ItemMeta meta = icon.getItemMeta();
+            List<String> lore = new ArrayList<>(meta == null || meta.getLore() == null ? List.of() : meta.getLore());
+            lore.add("");
+            int nextTier = tool.tier() + 1;
+            if (tool.tier() >= 4) {
+                lore.add("§6✦ Tier IV. Nothing left to raise.");
+            } else {
+                int have = forge.stones(player, nextTier);
+                int seconds = nextTier == 3 ? 20 : nextTier == 4 ? 30 : 10;
+                lore.add("§7Raise to §fTier " + MineText.roman(nextTier) + " §8· §7on the anvil for §f" + seconds + "s");
+                lore.add("§7Boosters stay on the tool.");
+                lore.add((have > 0 ? "§a✔ " : "§c✘ ") + "§f1× Upgrade Stone " + MineText.roman(nextTier) + " §8(" + have + ")");
+                lore.add("");
+                lore.add(have > 0 ? "§e▶ Click to put it on the anvil" : "§e▶ Click: I make the stone, see Wares");
+            }
+            if (meta != null) {
+                meta.setLore(lore);
+                icon.setItemMeta(meta);
+            }
+            holder.inventory.setItem(slots[i], icon);
+            int bagSlot = tool.slot();
+            holder.actions.put(slots[i], (viewer, click) -> {
+                switch (forge.upgrade(viewer, bagSlot)) {
+                    case STARTED -> {
+                    }
+                    case NO_STONE -> {
+                        viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.6f, 0.7f);
+                        isle.cast().say(viewer, MineRole.FORGEMASTER, MineLesson.t(viewer,
+                                "No stone, no tier. I make them, here's the list.",
+                                "Ohne Stein keine Stufe. Ich mache sie, hier ist die Liste."));
+                        openForge(viewer, ForgePage.WARES);
+                    }
+                    case BUSY -> isle.cast().say(viewer, MineRole.FORGEMASTER, MineLesson.t(viewer,
+                            "Anvil's busy. Give the hammer a moment.",
+                            "Der Amboss ist besetzt. Gib dem Hammer einen Moment."));
+                    case FINISHED -> isle.cast().say(viewer, MineRole.FORGEMASTER, MineLesson.t(viewer,
+                            "That one's finished. Tier IV is as far as steel goes.",
+                            "Das ist fertig. Stufe IV, weiter geht Stahl nicht."));
+                    default -> openForge(viewer, ForgePage.TOOLS);
+                }
+            });
+        }
+        set(holder, 40, Material.BOOK, "§bTiers", lines(
+                "§7Every blueprint tool starts at Tier I.",
+                "§7Each step up needs one §fUpgrade Stone",
+                "§7(II, III, IV) and a turn on the anvil.",
+                "",
+                "§7Each finished tier: §6+40 Forge Reputation§7 per tier."), null);
+    }
+
+    /** Page two: the five lines of Forge Marks. */
+    private void forgeMarks(Player player, Holder holder, ForgeWorks forge) {
+        int[] slots = {20, 21, 22, 23, 24};
         ForgeWorks.Mark[] marks = ForgeWorks.Mark.values();
         for (int i = 0; i < marks.length; i++) {
             ForgeWorks.Mark mark = marks[i];
@@ -415,14 +556,45 @@ public final class MineMenus implements Listener {
             ItemStack icon = set(holder, slots[i], mark.icon(), mark.colored() + " " + MineText.roman(Math.max(level, 0)), lore,
                     (viewer, click) -> {
                         if (forge.forge(viewer, mark)) {
-                            openForge(viewer);
+                            openForge(viewer, ForgePage.MARKS);
                         }
                     });
             if (level > 0) {
                 glow(icon);
+                holder.inventory.setItem(slots[i], icon);
             }
         }
-        int[] toolSlots = {30, 32};
+    }
+
+    /** Page three: Upgrade Stones for the blueprint tools, the flare and the canary. */
+    private void forgeWares(Player player, Holder holder, ForgeWorks forge) {
+        long rep = forge.rep(player);
+        int[] stoneSlots = {20, 21, 22};
+        for (int tier = 2; tier <= 4; tier++) {
+            int stoneTier = tier;
+            ItemStack stone = forge.stone(tier);
+            if (stone == null) {
+                continue;
+            }
+            ItemMeta meta = stone.getItemMeta();
+            List<String> lore = new ArrayList<>(meta == null || meta.getLore() == null ? List.of() : meta.getLore());
+            lore.add("");
+            lore.add("§7Brann needs:");
+            lore.addAll(forge.costLines(player, forge.stoneCost(tier)));
+            lore.add("");
+            lore.add("§e▶ Click to forge one");
+            if (meta != null) {
+                meta.setLore(lore);
+                stone.setItemMeta(meta);
+            }
+            holder.inventory.setItem(stoneSlots[tier - 2], stone);
+            holder.actions.put(stoneSlots[tier - 2], (viewer, click) -> {
+                if (forge.craftStone(viewer, stoneTier)) {
+                    openForge(viewer, ForgePage.WARES);
+                }
+            });
+        }
+        int[] toolSlots = {24, 25};
         ForgeWorks.Tool[] tools = ForgeWorks.Tool.values();
         for (int i = 0; i < tools.length; i++) {
             ForgeWorks.Tool tool = tools[i];
@@ -441,25 +613,10 @@ public final class MineMenus implements Listener {
             lore.add("§e▶ Click to forge one");
             set(holder, toolSlots[i], tool.material(), tool.colored(), lore, (viewer, click) -> {
                 if (forge.craft(viewer, tool)) {
-                    openForge(viewer);
+                    openForge(viewer, ForgePage.WARES);
                 }
             });
         }
-        set(holder, 40, Material.SMITHING_TABLE, "§6The Forgehand §8(upstairs)", lines(
-                "§7Blueprint tools (Vein Siphon and friends)",
-                "§7climb Tier I → IV at the Eldervale Forgehand",
-                "§7with Upgrade Stones II, III and IV.",
-                "",
-                "§7Each finished ritual: §6+40 rep per tier§7.",
-                "§eClick §7to point your compass at the Landing."), (viewer, click) -> {
-            viewer.closeInventory();
-            MineDistricts.District landing = isle.districts().byId("landing");
-            if (landing != null) {
-                isle.compass().guide(viewer, landing);
-            }
-        });
-        set(holder, 45, Material.LANTERN, "§8« Old Wick", lines("§7Map, depth and the crew."), (viewer, click) -> openWick(viewer));
-        ChromePage.open(player, inventory, ChromePage.Theme.MINE);
     }
 
     // ------------------------------------------------------------------ The Last Lamp
@@ -489,12 +646,14 @@ public final class MineMenus implements Listener {
         set(holder, 4, Material.SOUL_LANTERN, "§3The Last Lamp", board, null);
         List<String> critters = new ArrayList<>();
         for (MineCritters.Kind kind : MineCritters.Kind.values()) {
+            if ("shardling".equalsIgnoreCase(kind.id())) {
+                continue; // lived in the Amethyst Mine, which is gone
+            }
             critters.add(kind.colored() + " §8· §f" + profile.felled(kind.id()));
         }
         critters.add("");
         critters.add("§8Mites like heat. Moths like the grotto.");
         critters.add("§8Stonejaws wake after deep Seam Bursts.");
-        critters.add("§8Shardlings live in the Amethyst Mine.");
         set(holder, 20, Material.SPIDER_EYE, "§7What lives down here", critters, null);
         int jaws = 0;
         for (ItemStack stack : player.getInventory().getStorageContents()) {
@@ -523,7 +682,7 @@ public final class MineMenus implements Listener {
             MineSkills.coins(viewer, 2_500L * handed);
             isle.forge().addRep(viewer, 60L * handed, "Stonejaw bounty");
             isle.cast().say(viewer, MineRole.HERMIT, "That's the one. Heavy as a sin. §6+" + MineText.coins(2_500L * handed) + " coins");
-            viewer.playSound(viewer.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.PLAYERS, 0.7f, 0.8f);
+            viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 0.8f);
             openLastLamp(viewer);
         });
         if (jawCount > 0) {
@@ -544,13 +703,13 @@ public final class MineMenus implements Listener {
                 PlayerInventory bag = viewer.getInventory();
                 for (Map.Entry<Material, Integer> entry : tool.cost().entrySet()) {
                     if (MineItems.countPlain(bag, entry.getKey()) < entry.getValue()) {
-                        MineText.bar(viewer, "§cShort on " + ForgeWorks.pretty(entry.getKey().name()) + ".");
+                        MineText.bar(viewer, MineLesson.t(viewer, "§cShort on ", "§cEs fehlt: ") + ForgeWorks.pretty(entry.getKey().name()) + ".");
                         return;
                     }
                 }
                 tool.cost().forEach((material, amount) -> MineItems.takePlain(bag, material, amount));
                 MineSkills.give(viewer, isle.forge().tool(tool, 1));
-                viewer.playSound(viewer.getLocation(), Sound.ENTITY_VILLAGER_TRADE, SoundCategory.PLAYERS, 0.7f, 1.0f);
+                viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.0f);
             });
         }
         set(holder, 36, Material.LANTERN, "§8« Old Wick", lines("§7Map, depth and the crew."), (viewer, click) -> openWick(viewer));
@@ -578,7 +737,6 @@ public final class MineMenus implements Listener {
                 + "/" + AssayLedger.cabinetSize());
         card.add("§7Forge: " + isle.forge().rank(player).colored() + " §8(" + MineText.coins(profile.forgeRep()) + " rep)");
         card.add("§7Critters felled: §f" + profile.felledTotal());
-        card.add("§7Amethyst Mine: §dbest Resonance " + (int) profile.resonanceBest() + " §8· §7Geode Hearts " + profile.geodeHearts());
         card.add("");
         card.add("§eClick §7for your Mining skills.");
         set(holder, 4, Material.PLAYER_HEAD, "§6" + player.getName() + " §7· Miner's Card", card, (viewer, click) -> {
@@ -600,7 +758,6 @@ public final class MineMenus implements Listener {
                 "§7On Eldervale a geode forms when your",
                 "§7Strike Rhythm ends. Higher and longer runs",
                 "§7find more often and find better.",
-                "§7In the Amethyst Mine any ore strike can.",
                 "§7Hit it with a pickaxe to crack it.",
                 "§7Rough · Flawless · Perfect · §6Heartstone",
                 "",
@@ -611,7 +768,7 @@ public final class MineMenus implements Listener {
                 "§7Each tier adds permanent Fortune for that ore.",
                 "§7IV and VII add Mining Power for that ore.",
                 "",
-                "§7Eldervale and the Amethyst Mine count double.",
+                "§7Ore mined on Eldervale counts double.",
                 "§eClick §7for the Assay Office ledger."), (viewer, click) -> openAssay(viewer, 0));
         set(holder, 22, Material.BELL, "§eMine Events", lines(
                 isle.events().statusLine(),
@@ -620,8 +777,9 @@ public final class MineMenus implements Listener {
                 "§cEmber Hour §8· §7Crystal Finds ×4",
                 "§fTremor §8· §7rubble to clear, shore it up",
                 "§aTroll Run §8· §7Ore Trolls crawl out"), null);
-        set(holder, 23, Material.ANVIL, "§6The Deep Forge", lines(
-                "§7Forge Marks: permanent upgrades on you.",
+        set(holder, 23, Material.ANVIL, "§6Brann's Forge", lines(
+                "§7Blueprint tools up a tier, Forge Marks",
+                "§7that stay on you, Upgrade Stones and flares.",
                 "§7Rank: " + isle.forge().rank(player).colored(),
                 "",
                 "§eClick §7to open Brann's board."), (viewer, click) -> openForge(viewer));
@@ -638,14 +796,14 @@ public final class MineMenus implements Listener {
                 "§7Down there: cave-ins (spread your digging),",
                 "§7heat in the Emberseam, the dark in the Undercroft."), (viewer, click) -> openWick(viewer));
         set(holder, 30, Material.SPIDER_EYE, "§7Critters", lines(
-                "§6Cinder Mites §8· §bGloam Moths §8· §4Stonejaw §8· §dShardlings",
+                "§6Cinder Mites §8· §bGloam Moths §8· §4Stonejaw",
                 "§8Hollis keeps the tally at the Last Lamp."), (viewer, click) -> openLastLamp(viewer));
-        set(holder, 31, Material.AMETHYST_SHARD, "§d◆ The Amethyst Mine", lines(
-                "§7/amethyst · resets daily · geodes grow deeper",
-                "§7Build §dResonance §7for Fortune and finds.",
-                "§7Let it hit 100 and the geode shatters,",
-                "§7sometimes leaving a §dGeode Heart§7.",
-                "§6Heartstones §7grow only here."), null);
+        set(holder, 31, Material.CHAIN, "§d◆ The Lullveins", lines(
+                "§7Below the isle, from §fMining 30§7:",
+                "§7Kalle's Chain Shaft on Lantern Row's square.",
+                "§7Pillars, the Heart, Lull Splinters and",
+                "§7the one drill Master Gorm builds you.",
+                "§6Diamonds §7only grow down there."), null);
         set(holder, 32, Material.CLOCK, "§6Shift Streak", lines(
                 "§7Mine §f" + isle.plugin().getConfig().getInt("mine-isle.shift-blocks", 250) + " §7blocks on the isle in a day",
                 "§7to log a shift. Consecutive days stack",
@@ -653,6 +811,10 @@ public final class MineMenus implements Listener {
                 "",
                 "§7Current: §f" + profile.streak() + " §8· §e+" + isle.streakFortune(player) + " Fortune"), null);
         set(holder, 33, Material.LANTERN, "§eOld Wick", lines("§7Map, compass and the crew tour."), (viewer, click) -> openWick(viewer));
+        set(holder, 34, Material.BUNDLE, "§dSpecimen Satchel", lines(
+                "§7Crystal Finds land here, not in your pockets.",
+                "§7" + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY + " inside §8· §f/satchel",
+                "§eClick §7to open it."), (viewer, click) -> isle.satchel().open(viewer, 0));
         set(holder, 49, Material.COMPASS, profile.compassOff() ? "§7Compass hints: §cOFF" : "§7Compass hints: §aON",
                 lines("§7First-visit tour hints and depth cards."), (viewer, click) -> {
                     profile.compassOff = !profile.compassOff;

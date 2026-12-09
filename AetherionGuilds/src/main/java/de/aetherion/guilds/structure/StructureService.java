@@ -1,5 +1,7 @@
 package de.aetherion.guilds.structure;
 
+import de.aetherion.core.api.HudStage;
+
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.persist.AtomicYaml;
 import de.aetherion.guilds.island.HostService;
@@ -82,9 +84,14 @@ public final class StructureService {
         this.file = new File(plugin.getDataFolder(), "island_structures.yml");
     }
 
+    /**
+     * Adds a listener for "a structure on this island came, went or changed". Adds, never replaces: the belts
+     * re-route on it and the tour's suggested spots are worked out again on it.
+     */
     public void onChange(Consumer<IslandHost> listener) {
-        this.changeListener = listener == null ? host -> {
-        } : listener;
+        if (listener != null) {
+            this.changeListener = this.changeListener.andThen(listener);
+        }
     }
 
     /** Called when a quarry's housing changes (the quarry's look follows: housed quarries drop the tool). */
@@ -858,8 +865,7 @@ public final class StructureService {
                 break;
             }
             left -= stack.getAmount();
-            player.getInventory().addItem(stack).values()
-                    .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
         }
         dirty = true;
     }
@@ -955,7 +961,7 @@ public final class StructureService {
                 return;
             }
             if (player.isOnline()) {
-                player.sendTitle("§6✦ " + type.display() + " §6✦", "§7built on " + hosts.title(host), 5, 40, 15);
+                de.aetherion.core.api.HudStage.place(player, "§6✦ " + type.display() + " §6✦", "§7built on " + hosts.title(host));
                 if (de.aetherion.guilds.island.IslandUi.cards(player)) {
                     ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                             .deserialize("§a" + type.display() + " built §8(" + paid + ")§a. " + nextHint(type)));
@@ -1316,8 +1322,7 @@ public final class StructureService {
         if (structure.itemPaid() && structure.type().itemId() != null && AetherionItemsAccess.available()) {
             ItemStack item = AetherionItemsAccess.create(structure.type().itemId());
             if (item != null) {
-                player.getInventory().addItem(item).values()
-                        .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(item).values());
             }
         }
         String kept = structure.level() > 1 ? " · the next one you build comes back at tier " + structure.level() : "";
@@ -1651,7 +1656,7 @@ public final class StructureService {
                     ? "§f" + GuildFormat.compact((long) structure.ratePerSecond()) + " §7goods / s"
                     : "§7holds §f" + GuildFormat.compact(structure.capacity()) + " §7goods";
             if (!de.aetherion.guilds.island.IslandUi.toast(player, tier.name() + " stands", perk, null)) {
-                player.sendTitle("§6✦ " + tier.name() + " §6✦", perk, 5, 50, 15);
+                de.aetherion.core.api.HudStage.place(player, "§6✦ " + tier.name() + " §6✦", perk);
                 player.sendMessage("§a" + tier.name() + " stands. " + perk + "§7.");
             }
         }

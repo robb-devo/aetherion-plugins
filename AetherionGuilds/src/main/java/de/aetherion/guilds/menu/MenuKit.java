@@ -1,6 +1,11 @@
 package de.aetherion.guilds.menu;
 
 import de.aetherion.core.api.ChromePage;
+import de.aetherion.guilds.AetherionGuilds;
+import de.aetherion.guilds.island.IslandHost;
+import de.aetherion.guilds.structure.PlacedStructure;
+import de.aetherion.guilds.structure.PlacementService;
+import de.aetherion.guilds.structure.StructureType;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -10,9 +15,14 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.SortedSet;
+import java.util.UUID;
 
 /** Shared bits for the island-highlight menus: one holder type, one click route, the usual item helpers. */
 public final class MenuKit {
@@ -164,5 +174,157 @@ public final class MenuKit {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the call
+
+    private static MenuCall calls;
+    /** The Journal's blink (AetherionItems JournalMenu.startPulse): the glint flips every 8 ticks. */
+    private static final long PULSE_TICKS = 8L;
+    private static final Map<UUID, BukkitTask> PULSES = new HashMap<>();
+
+    /** Wired once at enable (AetherionGuilds): what the island wants clicked now. */
+    public static void attachCalls(MenuCall menuCall) {
+        calls = menuCall;
+    }
+
+    /** The island's one wanted click for this viewer (NONE before the wiring). */
+    public static MenuCall.Want want(Player player, IslandHost host) {
+        return calls == null ? MenuCall.Want.NONE : calls.want(player, host);
+    }
+
+    /** What a "Build Tool" tile hands over (null: the tool picks, as before). */
+    public static PlacementService.Part wantedPart(Player player, IslandHost host) {
+        return calls == null ? null : calls.handOver(player, host);
+    }
+
+    /**
+     * True while Corin waits for this owner to switch the Build Tool by hand (MenuCall.toolLesson): the tool rack,
+     * /island build and the Hub's Mill tile hand over the Belt then, like the Build Tool tiles.
+     */
+    public static boolean toolLesson(Player player, IslandHost host) {
+        return calls != null && calls.toolLesson(player, host);
+    }
+
+    /** The building a grow goal means (Loft, Warehouse), or null. */
+    public static PlacedStructure growTarget(IslandHost host, StructureType type) {
+        return calls == null ? null : calls.growTarget(host, type);
+    }
+
+    /**
+     * Marks {@code slot} the way the Journal marks a lesson's tile: Core's call ring round it, the glint, a ◆ after
+     * the name and {@code why} on top of the lore (null: the tile says it already). ChromePage.open draws the ring,
+     * so this runs before it. An empty slot, a filler or -1 is left alone.
+     */
+    public static void call(Inventory inventory, int slot, String why) {
+        if (inventory == null || slot < 0 || slot >= inventory.getSize()) {
+            return;
+        }
+        ItemStack item = inventory.getItem(slot);
+        if (item == null || item.getType().isAir() || ChromePage.isFiller(item)) {
+            return;
+        }
+        item = item.clone();
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            String name = meta.hasDisplayName() ? meta.getDisplayName() : "";
+            if (!name.contains("◆")) {
+                meta.setDisplayName(name + " §6◆");
+            }
+            if (why != null && !why.isBlank()) {
+                List<String> lines = wrap("§f" + why.replace("§7", "§8"), 34);
+                List<String> lore = new ArrayList<>();
+                lore.add("§6◆ " + lines.get(0));
+                lore.addAll(lines.subList(1, lines.size()));
+                lore.add("");
+                if (meta.hasLore()) {
+                    lore.addAll(meta.getLore());
+                }
+                meta.setLore(lore);
+            }
+            item.setItemMeta(meta);
+        }
+        inventory.setItem(slot, ChromePage.call(item));
+    }
+
+    /**
+     * The called tile blinks while this page stays open (call right after ChromePage.open). One blink per player:
+     * a new page stops the old one, and it stops itself once the page closes or changes or the player is gone.
+     */
+    public static void pulse(Player player, Inventory inventory) {
+        if (player == null || inventory == null) {
+            return;
+        }
+        stopPulse(player);
+        AetherionGuilds plugin = AetherionGuilds.getInstance();
+        SortedSet<Integer> called = ChromePage.calls(inventory);
+        if (plugin == null || called.isEmpty()) {
+            return;
+        }
+        int slot = called.first();
+        InventoryHolder holder = inventory.getHolder();
+        boolean[] on = {true};
+        BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            ItemStack item = inventory.getItem(slot);
+            if (!player.isOnline() || player.getOpenInventory().getTopInventory().getHolder() != holder
+                    || !ChromePage.called(item)) {
+                stopPulse(player);
+                return;
+            }
+            ItemMeta meta = item.getItemMeta(); // called() saw the meta
+            on[0] = !on[0];
+            meta.setEnchantmentGlintOverride(on[0]);
+            item.setItemMeta(meta);
+            inventory.setItem(slot, item);
+        }, PULSE_TICKS, PULSE_TICKS);
+        PULSES.put(player.getUniqueId(), task);
+    }
+
+    /** Stops the player's blink (a new page, the page gone, quitting). */
+    public static void stopPulse(Player player) {
+        if (player == null) {
+            return;
+        }
+        BukkitTask task = PULSES.remove(player.getUniqueId());
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
+    /** Stops every blink (the plugin goes down). */
+    public static void stopPulses() {
+        PULSES.values().forEach(BukkitTask::cancel);
+        PULSES.clear();
+    }
+
+    /**
+     * {@code text} in lines of about {@code width} visible characters (colour codes don't count); a line goes on in
+     * the colour the one before it ended in.
+     */
+    public static List<String> wrap(String text, int width) {
+        List<String> out = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        String colour = "";
+        int visible = 0;
+        for (String word : text.split(" ")) {
+            int length = word.replaceAll("§.", "").length();
+            if (visible > 0 && visible + 1 + length > width) {
+                out.add(line.toString());
+                line = new StringBuilder(colour);
+                visible = 0;
+            }
+            if (visible > 0) {
+                line.append(' ');
+                visible++;
+            }
+            line.append(word);
+            visible += length;
+            int code = word.lastIndexOf('§');
+            if (code >= 0 && code + 1 < word.length()) {
+                colour = word.substring(code, code + 2);
+            }
+        }
+        out.add(line.toString());
+        return out;
     }
 }

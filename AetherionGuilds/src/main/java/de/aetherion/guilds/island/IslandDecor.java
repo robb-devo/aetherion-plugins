@@ -363,8 +363,7 @@ public final class IslandDecor implements Listener {
                     SoundCategory.BLOCKS, 0.8f, 1.0f);
         }
         ItemStack back = item(placed.kind, 1);
-        player.getInventory().addItem(back).values()
-                .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(back).values());
         ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                 .deserialize("§e" + placed.kind.name() + " §7back in your bag"));
     }

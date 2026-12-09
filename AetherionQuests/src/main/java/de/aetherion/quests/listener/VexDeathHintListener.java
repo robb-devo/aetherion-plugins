@@ -1,5 +1,7 @@
 package de.aetherion.quests.listener;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.item.BoosterItems;
 import de.aetherion.items.item.CustomItem;
@@ -30,6 +32,8 @@ public final class VexDeathHintListener implements Listener {
     private static final String QUEST_ID = "lesson_steel";
     private static final long COOLDOWN_MS = 90_000L;
     private static final int CARE_COAL = 4;
+    /** The care package is a one-off per player: dying again must not hand out more boosters. */
+    private static final String CARE_GIVEN = "vex_care_pack";
 
     private final JavaPlugin plugin;
     private final QuestManager questManager;
@@ -81,25 +85,30 @@ public final class VexDeathHintListener implements Listener {
         }
         boolean gifted = giftCoalBoosters(player);
         player.sendMessage("");
-        player.sendMessage("§cSergeant Vex §8» §f" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_up", "You're vertical again."));
+        Spoken.line(player, "§cSergeant Vex §8» §f" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_up", "You're vertical again."));
         if (gifted) {
-            player.sendMessage("§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_care",
+            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_care",
                     "Four §8Coal Boosters§7. Don't make me write a receipt. Socket them at the Anvil — or eat dirt again."));
         }
         if (QuestStoryGate.questCompleted(player, questManager, "lesson_boost")) {
-            player.sendMessage("§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_gear",
+            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_gear",
                     "Trouble? Combat set + boosters. Recipe Book and Anvil. Then finish the ten."));
         } else {
-            player.sendMessage("§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_temper",
+            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_temper",
                     "Trouble? §eTemper§7 teaches boosters. Combat set's in the Recipe Book."));
             de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor", "Temper");
         }
         player.sendMessage("");
     }
 
-    /** Once per death-cooldown: 4 coal boosters into inventory (or drop at feet). */
+    /** Once per player, kept across relogs: 4 coal boosters into inventory (or drop at feet). */
     private boolean giftCoalBoosters(Player player) {
         try {
+            de.aetherion.quests.AetherionQuests quests = de.aetherion.quests.AetherionQuests.getInstance();
+            if (quests == null || quests.getPlayerQuestStorage() == null
+                    || quests.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), CARE_GIVEN)) {
+                return false;
+            }
             AetherionItems items = AetherionItems.getInstance();
             if (items == null || items.getItemManager() == null) {
                 return false;
@@ -112,10 +121,9 @@ public final class VexDeathHintListener implements Listener {
             stack.setAmount(amount);
             Map<Integer, ItemStack> left = player.getInventory().addItem(stack);
             if (!left.isEmpty()) {
-                for (ItemStack spill : left.values()) {
-                    player.getWorld().dropItemNaturally(player.getLocation(), spill);
-                }
+                de.aetherion.core.api.Stash.overflow(player, left.values());
             }
+            quests.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), CARE_GIVEN);
             return true;
         } catch (Throwable ignored) {
             return false;

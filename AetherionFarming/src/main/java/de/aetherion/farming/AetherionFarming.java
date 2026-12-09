@@ -105,6 +105,11 @@ public class AetherionFarming extends JavaPlugin {
             // Eldervale loops need Items (skills, coins, stats) — same gate as the bird scare.
             farmIsle = new FarmIsle(this);
             farmIsle.start();
+            de.aetherion.core.wipe.PlayerWipes.register("farming", id -> {
+                if (farmIsle != null) {
+                    farmIsle.wipe(id);
+                }
+            });
         } else {
             getLogger().warning("AetherionItems missing — bird scare event disabled.");
         }

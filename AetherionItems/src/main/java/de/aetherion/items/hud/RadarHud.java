@@ -6,6 +6,8 @@ import de.aetherion.core.api.PartyAccess;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.core.api.Vfx;
 
+import net.kyori.adventure.text.format.TextColor;
+
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -21,16 +23,25 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Round radar top right: quest target, quest NPCs, party, bosses, north. The map turns with the player's
- * view (forward is always up). Out-of-range quest, party and boss markers sit on the rim so they still
- * point the way; NPCs only show inside the range. The quest marker becomes an up or down arrow when the
- * target is well above or below the player. It drops under the vanilla effect icons while they show.
+ * The compass top right: quest target, quest NPCs, party, bosses, north, and inside it the minimap where a place
+ * has one ({@link MiniMap}). Everything turns with the player's view (forward is always up). What lies outside
+ * the window travels on the ring's dark band, so it still points the way; NPCs only show inside the window. The
+ * quest marker becomes an up or down arrow when the target is well above or below the player. The compass
+ * drops under the vanilla effect icons while they show.
+ *
+ * <p>Drawn in this order: the dark face, the map's tiles, the ring (it hides the tiles' corners and carries the
+ * player's arrow), the markers.
  */
 public final class RadarHud {
 
     private static final int CENTRE = HudPen.RADAR_W / 2;
-    /** Marker ring radius in px, and the blocks it stands for. */
-    private static final int R = 23;
+    /** Art px per block: the minimap's scale (gen_minimap.py SCALE = 2 blocks a px), with or without a map. */
+    private static final double PX_PER_BLOCK = 0.5;
+    /** A marker inside the window stays this far (px) from the middle at most; farther ones go on the band. */
+    private static final int INSIDE = MiniMap.WINDOW - 3;
+    /** The middle of the ring's dark band, px from the middle. */
+    private static final int BAND = 23;
+    /** Blocks the scan looks for NPCs in (bosses: twice that); the window shows the nearest 30 of them. */
     private static final double RANGE = 48.0;
     private static final long SCAN_TICKS = 10L;
     /** Height difference (blocks) at which the quest marker shows an up or down arrow. */
@@ -41,6 +52,16 @@ public final class RadarHud {
 
     private final Map<UUID, Scan> scans = new ConcurrentHashMap<>();
     private final Map<UUID, Location> lastQuest = new ConcurrentHashMap<>();
+    private final MiniMap map;
+
+    public RadarHud() {
+        this(null);
+    }
+
+    /** {@code map}: the painted maps the compass may show, or null for the bare compass. */
+    public RadarHud(MiniMap map) {
+        this.map = map;
+    }
 
     /** Vanilla effect icon rows the radar has to clear: 0 none, 1 beneficial row, 2 the second row too. */
     static int effectRows(Player player) {
@@ -58,16 +79,31 @@ public final class RadarHud {
     }
 
     void draw(HudPen pen, Player player, long tick, int state) {
+        draw(pen, player, tick, state, true);
+    }
+
+    /** {@code withMap} false keeps the bare compass even where a place has a map (config {@code hud.minimap}). */
+    void draw(HudPen pen, Player player, long tick, int state, boolean withMap) {
         UUID id = player.getUniqueId();
         Scan scan = scans.get(id);
         if (scan == null || tick - scan.tick() >= SCAN_TICKS || tick < scan.tick()) {
             scan = scan(player, tick);
             scans.put(id, scan);
         }
-        pen.at(0).glyph(HudPen.RADAR, HudPen.RADAR_W + 1, PanelPalette.radar(state, PanelPalette.PART_DISC, PanelPalette.WHITE));
+        TextColor disc = PanelPalette.radar(state, PanelPalette.PART_DISC, PanelPalette.WHITE);
+        pen.at(0).glyph(HudPen.RADAR, HudPen.RADAR_W + 1, disc);
 
         Location here = player.getLocation();
-        double yaw = Math.toRadians(here.getYaw());
+        // the view in the map's steps: map and markers turn together, and a title only changes a step at a time
+        int turn = turn(here.getYaw());
+        double yaw = Math.PI - turn * (2 * Math.PI / PanelPalette.MAP_TURNS);
+        MiniMap.Sheet sheet = withMap && map != null ? map.sheetAt(here) : null;
+        if (sheet != null) {
+            for (MiniMap.Tile tile : map.tiles(sheet, here.getX(), here.getZ(), CENTRE)) {
+                pen.at(tile.x()).tile(tile.glyph(), PanelPalette.map(state, turn, tile.y()));
+            }
+        }
+        pen.at(0).glyph(HudPen.RING, HudPen.RADAR_W + 1, disc);
         for (Location npc : scan.npcs()) {
             mark(pen, state, here, yaw, npc, HudPen.Mark.NPC, false);
         }
@@ -89,7 +125,7 @@ public final class RadarHud {
                 mark(pen, state, here, yaw, boss.getLocation(), HudPen.Mark.BOSS, true);
             }
         }
-        // North on the rim: direction (0, -1) in world x/z.
+        // North on the band: direction (0, -1) in world x/z.
         Location north = here.clone().add(0, 0, -RANGE * 4);
         mark(pen, state, here, yaw, north, HudPen.Mark.NORTH, true);
     }
@@ -133,7 +169,16 @@ public final class RadarHud {
         }
     }
 
-    /** Projects {@code at} into the disc and draws {@code glyph} centred on it. */
+    /**
+     * The map's turn for a view: steps of a full turn, clockwise on screen, that bring the view's forward to the
+     * top (yaw 0 looks south, which is down on a north-up map: half a turn).
+     */
+    static int turn(float yawDegrees) {
+        double turns = (Math.PI - Math.toRadians(yawDegrees)) / (2 * Math.PI);
+        return Math.floorMod((int) Math.round(turns * PanelPalette.MAP_TURNS), PanelPalette.MAP_TURNS);
+    }
+
+    /** Projects {@code at} into the compass and draws {@code glyph} centred on it. */
     private static void mark(HudPen pen, int state, Location here, double yaw, Location at, HudPen.Mark glyph, boolean clamp) {
         int size = glyph.size;
         double dx = at.getX() - here.getX();
@@ -143,16 +188,15 @@ public final class RadarHud {
         // forward = (-sin, cos), right = (-cos, -sin); screen y grows downward.
         double sx = -dx * cos - dz * sin;
         double sy = dx * sin - dz * cos;
-        double scale = R / RANGE;
-        double px = sx * scale;
-        double py = sy * scale;
+        double px = sx * PX_PER_BLOCK;
+        double py = sy * PX_PER_BLOCK;
         double len = Math.hypot(px, py);
-        if (len > R) {
+        if (len > INSIDE) {
             if (!clamp) {
                 return;
             }
-            px *= R / len;
-            py *= R / len;
+            px *= BAND / len;
+            py *= BAND / len;
         }
         int x = CENTRE + (int) Math.round(px) - size / 2;
         int y = CENTRE + (int) Math.round(py) - size / 2;

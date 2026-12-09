@@ -1,5 +1,7 @@
 package de.aetherion.items.blueprint;
 
+import de.aetherion.core.api.Spoken;
+
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudFocus;
 import de.aetherion.items.AetherionItems;
@@ -38,7 +40,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Blueprint upgrade ritual: a timer under the crosshair + hammer animation on the Eldervale forge frame.
+ * Blueprint upgrade ritual: a timer under the crosshair + the drop hammer striking Brann's anvil.
  */
 public final class BlueprintForgeRitual implements Listener {
 
@@ -79,12 +81,13 @@ public final class BlueprintForgeRitual implements Listener {
             return false;
         }
         if (busy) {
-            player.sendMessage("§cForge is busy — wait for the current strike.");
+            player.sendMessage(de.aetherion.core.exile.Say.t(player,
+                    "§cThe anvil is busy. Wait for the current strike.", "§cDer Amboss ist besetzt. Warte auf den Schlag davor."));
             return false;
         }
         station.ensureResolved();
         if (!station.isResolved()) {
-            player.sendMessage("§cForge frame not found — place a stone-brick frame with an anvil.");
+            player.sendMessage("§cBrann's anvil is not set up here.");
             return false;
         }
         Location itemAt = station.anvilCenter();
@@ -146,7 +149,7 @@ public final class BlueprintForgeRitual implements Listener {
         savePending(player.getUniqueId(), held);
 
         player.closeInventory();
-        forgehandSay(player, "Into the frame — keep an eye on it.");
+        brannSay(player, "Onto the anvil. Keep an eye on it.", "Auf den Amboss. Behalt es im Auge.");
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_PLACE, 0.7f, 0.9f);
         world.playSound(itemAt, Sound.BLOCK_ANVIL_PLACE, 0.8f, 0.85f);
 
@@ -240,8 +243,8 @@ public final class BlueprintForgeRitual implements Listener {
             HudFocus.clear(player, FOCUS);
             give(player, session.result);
             clearPending(session.playerId);
-            forgehandSay(player, "Done — Tier " + BlueprintUpgrade.roman(session.tier)
-                    + ". Hot off the anvil.");
+            brannSay(player, "Done. Tier " + BlueprintUpgrade.roman(session.tier) + ", hot off the anvil.",
+                    "Fertig. Stufe " + BlueprintUpgrade.roman(session.tier) + ", frisch vom Amboss.");
             de.aetherion.items.mining.MineIsleHook.forged(player, session.tier, station.anvilCenter());
             player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.85f, 1.15f);
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.45f, 1.35f);
@@ -273,9 +276,9 @@ public final class BlueprintForgeRitual implements Listener {
             }
             give(player, pending);
             clearPending(player.getUniqueId());
-            forgehandSay(player, "Caught you — Tier "
-                    + BlueprintUpgrade.roman(BlueprintUpgrade.tier(pending))
-                    + " finished while you were gone.");
+            String tier = BlueprintUpgrade.roman(BlueprintUpgrade.tier(pending));
+            brannSay(player, "There you are. Tier " + tier + " was finished while you were gone.",
+                    "Da bist du ja. Stufe " + tier + " wurde fertig, während du weg warst.");
         }, 40L);
     }
 
@@ -309,19 +312,17 @@ public final class BlueprintForgeRitual implements Listener {
             return;
         }
         Map<Integer, ItemStack> leftover = player.getInventory().addItem(item.clone());
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
+        de.aetherion.core.api.Stash.overflow(player, leftover.values());
     }
 
-    private static void forgehandSay(Player player, String line) {
-        try {
-            Class.forName("de.aetherion.quests.npc.LivingNpcProfile")
-                    .getMethod("say", Player.class, String.class, String.class, String.class)
-                    .invoke(null, player, "eldervale_upgrade", "Forgehand", line);
-        } catch (Throwable ignored) {
-            player.sendMessage("§6Forgehand §8⟫ §f" + line);
+    /** Brann works the anvil since the isle has one forge (2026-12-04); before, the Forgehand spoke here. */
+    /** Brann's rite lines go through the isle cast (his bubble, Robb: no NPC chat); chat only off the isle. */
+    private static void brannSay(Player player, String english, String german) {
+        String line = de.aetherion.core.exile.Say.t(player, english, german);
+        if (de.aetherion.items.mining.MineIsleHook.forgeSay(player, line)) {
+            return;
         }
+        Spoken.line(player, "§6Brann §8» §f" + line);
     }
 
     private void savePending(UUID id, ItemStack item) {
