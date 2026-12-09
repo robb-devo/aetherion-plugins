@@ -93,11 +93,6 @@ public final class HubAccessImpl implements HubAccess {
     }
 
     @Override
-    public boolean sendStarterHint(Player player) {
-        return AetherionHubAPI.sendStarterHint(player);
-    }
-
-    @Override
     public boolean hasUnlockItem(Player player) {
         return AetherionHubAPI.hasUnlockItem(player);
     }

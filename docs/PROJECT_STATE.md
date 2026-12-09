@@ -4309,6 +4309,10 @@ Computed, unit tested and looked at on the forge's pose sheet; nothing seen in a
   `HarbourArrival`, `EgonHintParticles`, `TutorialQuestTrail`, `HarbourOnboardingGate`; `EgonBriefingGUI` is
   `LedgerBriefingGUI`. The road from Miss Ledger to Vex, the hook, the vials and the first rite has no gate left;
   clicking Vex starts it too.
+  Nothing points to him any more either: the Hub's first-join card "FIND EGON" is deleted (`starter-hint`, the
+  `/hubadmin hint` command and `HubAccess.sendStarterHint`; a leftover `starter-hint` block in a live config is
+  ignored), the harbour's line in the spawn menu names the market and the docks, the Discord guide and the guide's
+  fallback tip name Miss Ledger, and the Forager's chop demo (no caller left) ends on "Your turn."
 - **A boss that leaves takes its body along (BossEngine).** `BossManager.despawn` ends the boss's show
   (`abortCinematic`), drops its body and removes the mob; `BossBody.sweep` (once a second) takes any body whose mob
   is gone. Before, an abandoned boss left its modelled body standing as a statue.
@@ -4341,11 +4345,12 @@ Computed, unit tested and looked at on the forge's pose sheet; nothing seen in a
 - **Ends:** the troll's axe, the lurker's blade and the archer's bow fall out of their hands; the lurker reaches up
   once more while it is pulled under; the archer's ember goes out before the bones fall; of McNugget a roast
   chicken comes down. The Pathwarden's end is as it was.
-- **A sky per rite fight (`fx/FightSky`, Core `SkyClock`):** the hour of the day glides for everyone within 40
+- **A sky per fight (`fx/FightSky`, Core `SkyClock`):** the hour of the day glides for everyone within 40
   blocks (let go beyond 56, on world change, at the end): troll golden hour then burning dusk, lurker nightfall
   then midnight, McNugget dawn, archer after sunset. `SkyClock` sends the hour at once through ProtocolLib (the
   server's own packet comes once a second and a sky moved by it jumps). A player whose sky something else holds
-  is left alone. The Pathwarden's fight keeps the Colosseum's sky.
+  is left alone. Pathwarden: deep dusk from the moment he is there, midnight from his last judgment (25 %) on, and
+  the day comes back while he falls.
 - **No server-sent particle on mmo-r (Core `ParticleDiet`, from the closed-over PR #357):** every
   `WORLD_PARTICLES` packet is dropped on the servers in `particles.none-servers` (default `[mmo-r]`); start-up line
   `[Proof] Vanilla particles OFF on mmo-r ...` or `left on here (...)`. The Pathwarden fights on mmo-c, where they

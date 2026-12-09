@@ -141,7 +141,7 @@ public final class GuideAdvice {
     @SuppressWarnings("unchecked")
     private static List<String> questGuideTips(Player player) {
         if (!Bukkit.getPluginManager().isPluginEnabled("AetherionQuests")) {
-            return List.of("Talk to **Egon** on the pier at Anker Harbour — start there.");
+            return List.of("Ask **Miss Ledger** in the capital. She sets you on a road.");
         }
         try {
             Class<?> gate = Class.forName("de.aetherion.quests.util.QuestStoryGate");

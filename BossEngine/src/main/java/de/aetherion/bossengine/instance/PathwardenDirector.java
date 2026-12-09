@@ -175,6 +175,7 @@ final class PathwardenDirector {
             beamUsed[i] = false;
         }
         introTick = -1;
+        sky.to(SKY_DUSK, 50);
         if (fresh && body != null && instance.getSpawnCause() != de.aetherion.bossengine.api.SpawnCause.UNKNOWN) {
             beginIntro(entity);
         } else {
@@ -187,6 +188,18 @@ final class PathwardenDirector {
     private static final int INTRO_TICKS = 124;
     /** Ticks into his entrance; -1 when he is not making one. */
     private int introTick = -1;
+    /** The sky over his fight: deep dusk from the moment he is there, midnight from his last judgment on. */
+    private final de.aetherion.bossengine.fx.FightSky sky = new de.aetherion.bossengine.fx.FightSky();
+    private static final long SKY_DUSK = 13_800L;
+    private static final long SKY_NIGHT = 18_000L;
+
+    private Location skyAt() {
+        LivingEntity entity = instance.getEntity();
+        if (entity != null && entity.isValid()) {
+            return entity.getLocation();
+        }
+        return deathFocus != null ? deathFocus : instance.getSpawnLocation();
+    }
 
     /**
      * He kneels on the path like a thing of stone: no light in the helm, the hilts in his fists bare. One blade
@@ -294,6 +307,7 @@ final class PathwardenDirector {
 
     void abort() {
         introTick = -1;
+        sky.clear();
         stopMusic();
         clearProps();
         dropBody();
@@ -340,6 +354,8 @@ final class PathwardenDirector {
         world.playSound(deathFocus, Sound.BLOCK_BEACON_DEACTIVATE, 1.2f, 0.55f);
         world.playSound(deathFocus, Sound.ITEM_TRIDENT_THUNDER, 0.9f, 0.65f);
         shout("&4&lPathwarden&7: &fThe gate keeps the toll.");
+        // the day comes back while he falls: the gate unlatches under the world's own sky
+        sky.home(DEATH_TICKS - 20);
         stopMusic();
         initEnergyBlades(deathFocus);
         if (body != null && body.alive()) {
@@ -434,6 +450,7 @@ final class PathwardenDirector {
         }
         fx.tick();
         tickBody();
+        sky.tick(skyAt());
         if (isDying()) {
             return tickDeath();
         }
@@ -726,6 +743,9 @@ final class PathwardenDirector {
             return;
         }
         beamUsed[idx] = true;
+        if (idx == 2) {
+            sky.to(SKY_NIGHT, 60);      // his last judgment falls at midnight
+        }
         beginBeam(entity, idx);
     }
 
@@ -1126,6 +1146,7 @@ final class PathwardenDirector {
             return false;
         }
         clearProps();
+        sky.clear();
         dropBody();
         if (entity != null && entity.isValid()) {
             entity.remove();

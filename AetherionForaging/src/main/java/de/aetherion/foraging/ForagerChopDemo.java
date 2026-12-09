@@ -149,8 +149,8 @@ public final class ForagerChopDemo {
                     listener.fallPublic(job, dir);
                     later(plugin, viewer, 40L, () ->
                             foragerSay(viewer, de.aetherion.core.exile.Say.t(viewer,
-                                    "Your turn. Ten oak for §eEgon§f on the pier.",
-                                    "Du bist dran. Zehn Eiche für §eEgon§f am Pier.")));
+                                    "Your turn.",
+                                    "Du bist dran.")));
                     later(plugin, viewer, 50L, () -> finishDemo(plugin, viewer));
                 }
             }.runTaskTimer(plugin, 0L, 3L);

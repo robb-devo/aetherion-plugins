@@ -80,7 +80,7 @@ public final class HubService {
 
     public void ensureDefaultSpawns() {
         boolean changed = false;
-        changed |= ensureSpawn("harbour", "Harbour", "Anker Harbour — Egon, market, and the docks.", "OAK_BOAT", 10);
+        changed |= ensureSpawn("harbour", "Harbour", "Anker Harbour — the market and the docks.", "OAK_BOAT", 10);
         changed |= ensureSpawn("ore_ridge", "Ore Ridge", "Coal hill near the harbour. Quartermaster's first errand.", "IRON_ORE", 11);
         changed |= ensureSpawn("mines", "Mines", "Shabby Mine mouth. Shaft Foreman runs the first shift.", "IRON_PICKAXE", 12);
         changed |= ensureSpawn("capital", "Capital", "City hub — Skills, Ledger, and the road onward.", "BELL", 13);
@@ -119,7 +119,7 @@ public final class HubService {
 
     public void repairSpawnLayout() {
         boolean changed = retireSpawns();
-        changed |= applyLayout("harbour", "Harbour", "Anker Harbour — Egon, market, and the docks.", "OAK_BOAT", 10, true);
+        changed |= applyLayout("harbour", "Harbour", "Anker Harbour — the market and the docks.", "OAK_BOAT", 10, true);
         changed |= applyLayout("ore_ridge", "Ore Ridge", "Coal hill near the harbour. Quartermaster's first errand. Walk in to unlock.", "IRON_ORE", 11, false);
         changed |= applyLayout("mines", "Mines", "Shabby Mine mouth. Shaft Foreman runs the first shift.", "IRON_PICKAXE", 12, false);
         changed |= applyLayout("capital", "Capital", "City hub — Skills, Ledger, and the road onward. Walk in to unlock.", "BELL", 13, false);

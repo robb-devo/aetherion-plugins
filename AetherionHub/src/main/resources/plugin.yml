@@ -3,7 +3,7 @@ version: 1.0.0
 main: de.aetherion.hub.AetherionHub
 api-version: '1.21'
 author: Aetherion
-description: Unlockable spawns, /spawn /hub, and the first-join hint
+description: Unlockable spawns, /spawn and /hub
 
 depend:
   - AetherionCore
