@@ -402,3 +402,20 @@ mine-lift:
     s3: {name: "Deep Works Station", y: -35, exit: "53.5 -35 537.5 180", bell: "57.5 -35 533.5"}
     s4: {name: "The Undercroft", y: -80, exit: "53.5 -80 537.5 180", bell: "58.5 -80 532.5"}
     floor: {name: "Last Lamp", y: -210, exit: "53.5 -210 543.5 0", opens-with: s4}
+
+# The tunnelling crew (TunnelCrew): three miners and their rock drill drive a new heading from the mouth the
+# isle has in the wall of Station 1's ring towards a closed pocket of better ore, in real time. mouth: the
+# first open cell ("x y z", feet height); facing: the way the heading runs; length: blocks from the mouth's
+# three to the pocket. The crew only works where that mouth really stands (a server without the isle digs
+# nothing). Helping: help-amount logs or coal in the hand, right-click the driller.
+tunnel-crew:
+  enabled: true
+  mouth: "53 55 597"
+  facing: south
+  length: 30
+  minutes-per-block: 120
+  help-amount: 8
+  help-blocks: 0.25
+  help-per-day: 3
+  help-coins: 30
+  help-xp: 40

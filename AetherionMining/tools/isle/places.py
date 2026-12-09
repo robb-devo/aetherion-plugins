@@ -382,6 +382,27 @@ def build(out):
         w("    %s: {name: %s, y: %d, exit: %s%s}" % (s["id"], json.dumps(names[s["id"]]), s["y"], json.dumps(s["exit"]), bell))
         rows.append(("lift stop " + s["id"], "y %d, off at %s" % (s["y"], s["exit"])))
 
+    if "crew_heading" in isle.marks:
+        ch = isle.marks["crew_heading"]
+        w("")
+        w("# The tunnelling crew (TunnelCrew): three miners and their rock drill drive a new heading from the mouth the")
+        w("# isle has in the wall of Station 1's ring towards a closed pocket of better ore, in real time. mouth: the")
+        w("# first open cell (\"x y z\", feet height); facing: the way the heading runs; length: blocks from the mouth's")
+        w("# three to the pocket. The crew only works where that mouth really stands (a server without the isle digs")
+        w("# nothing). Helping: help-amount logs or coal in the hand, right-click the driller.")
+        w("tunnel-crew:")
+        w("  enabled: true")
+        w("  mouth: %s" % json.dumps("%d %d %d" % (ch["x"], ch["y"], ch["z"])))
+        w("  facing: %s" % ch["facing"])
+        w("  length: %d" % ch["length"])
+        w("  minutes-per-block: 120")
+        w("  help-amount: 8")
+        w("  help-blocks: 0.25")
+        w("  help-per-day: 3")
+        w("  help-coins: 30")
+        w("  help-xp: 40")
+        rows.append(("tunnel crew: mouth of the heading", "%d %d %d, %s, %d blocks" % (ch["x"], ch["y"], ch["z"], ch["facing"], ch["length"])))
+
     cfg = os.path.join(out, "config")
     os.makedirs(cfg, exist_ok=True)
     with open(os.path.join(cfg, "mining-config.yml"), "w", encoding="utf-8") as fh:

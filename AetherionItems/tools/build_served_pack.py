@@ -28,6 +28,9 @@ import newer_clients  # noqa: E402
 COPY = (
     'assets/aetherion/font/carrier.json',
     'assets/aetherion/textures/font/carrier',
+    # The minimap inside the compass (gen_minimap.py): the tile font and its sheets.
+    'assets/aetherion/font/map.json',
+    'assets/aetherion/textures/font/map',
     'assets/minecraft/shaders/core/rendertype_text.vsh',
     'assets/minecraft/shaders/core/rendertype_text.json',
     # The tab list's frame and row fills (2026-12-06): no grey box, the rows in the plates' violet glass.
@@ -68,6 +71,14 @@ COPY = (
     'assets/aetherion/font/jrn_line_2.json',
     'assets/aetherion/font/jrn_line_3.json',
     'assets/aetherion/font/jrn_line_4.json',
+    'assets/aetherion/font/jrn_hi_1.json',
+    'assets/aetherion/font/jrn_lo_1.json',
+    'assets/aetherion/font/jrn_hi_2.json',
+    'assets/aetherion/font/jrn_lo_2.json',
+    'assets/aetherion/font/jrn_hi_3.json',
+    'assets/aetherion/font/jrn_lo_3.json',
+    'assets/aetherion/font/jrn_hi_4.json',
+    'assets/aetherion/font/jrn_lo_4.json',
     # Hub lobby glyphs (gen_hub_glyphs.py): emblem, station icons, drawn by AetherionPit on the hub.
     'assets/aetherion/font/hub.json',
     'assets/aetherion/textures/font/hub',
@@ -116,6 +127,9 @@ COPY = (
     # CineCam tells a joining client it wears one until the film's lens has its eyes, so the first moment of an
     # arrival film is white and not a free look round the bay. Nobody wears pumpkins here otherwise.
     'assets/minecraft/textures/misc/pumpkinblur.png',
+    # A real beacon's beam in our own look (gen_beacon_beam.py, 2026-12-09): moon light with fine threads winding
+    # up it. The game draws that beam itself, the pack can only paint it; our own markers use Core's LightPillar.
+    'assets/minecraft/textures/entity/beacon_beam.png',
     # Vanilla screens in Aetherion stone and our recipe-book button (gen_vanilla_gui.py).
     'assets/minecraft/textures/gui/container',
     'assets/minecraft/textures/gui/recipe_book.png',

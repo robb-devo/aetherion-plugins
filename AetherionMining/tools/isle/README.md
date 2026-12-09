@@ -22,8 +22,8 @@ Concept and decisions: the doc "Neue Mining-Insel: Konzept", https://claude.ai/a
 | --- | --- |
 | `pillar.py` | the rock, the pit and the shaft, the halls, the Haul Road, the water, the floors |
 | `kit.py` | the town's materials and pieces (masonry storey, timber storey, slate roof, lamps, cases, heaps) |
-| `town.py` | the rim: landing and gate, winding house and Headframe, five houses on the ring street, cottages, yard, trees |
-| `works.py` | below: lift stops with their bells, station huts, timber sets, the bench adits, Kip's Siding, the pad of Kalle's shaft on the floor |
+| `town.py` | the rim: landing and gate, winding house and Headframe, five houses on the ring street, three cottages (Miners' Row), five working yards (timber yard, two cribs, spoil tip, drill shed), Ilse's square, benches you can sit on, trees |
+| `works.py` | below: lift stops with their bells, station huts, timber sets, the bench adits, Kip's Siding, the pad of Kalle's shaft on the floor, the tunnelling crew's heading at Station 1 with its closed pocket of ore (`crew_heading`) |
 | `ores.py` | the ore: veins in the reachable rock faces, better the deeper (and the guard against scenery the plugin would pay for) |
 | `check.py` | the path check |
 | `places.py`, `apply_config.py` | the plugin's places: every spot of the config comes from a mark of the isle |

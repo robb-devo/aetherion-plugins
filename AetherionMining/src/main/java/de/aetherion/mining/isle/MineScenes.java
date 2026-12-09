@@ -42,6 +42,7 @@ final class MineScenes implements Listener {
     private final SceneBody kipBody;
     private final KipLine kip;
     private final MineCrew crew;
+    private final TunnelCrew tunnel;
     private final LostLamps lamps;
     private final List<Emitter> emitters = new ArrayList<>();
     private final List<Integer> nextSound = new ArrayList<>();
@@ -56,6 +57,7 @@ final class MineScenes implements Listener {
         this.kipBody = new SceneBody(isle, "kip", "Kip", "§6", "mine_kip", false, Material.MINECART, "root_cellar");
         this.kip = new KipLine(isle, kipBody);
         this.crew = new MineCrew(isle);
+        this.tunnel = new TunnelCrew(isle);
         this.lamps = new LostLamps(isle);
     }
 
@@ -75,6 +77,11 @@ final class MineScenes implements Listener {
             kipBody.remove();
         }
         crew.load();
+        if (on) {
+            tunnel.load();
+        } else {
+            tunnel.shutdown();
+        }
         lamps.load();
         emitters.clear();
         nextSound.clear();
@@ -115,6 +122,7 @@ final class MineScenes implements Listener {
         sweep();
         kipBody.remove();
         crew.shutdown();
+        tunnel.shutdown();
     }
 
     /** Leftovers of a crash or a reload: nothing of ours stands about ownerless. */
@@ -124,7 +132,8 @@ final class MineScenes implements Listener {
             return;
         }
         for (org.bukkit.entity.Entity entity : world.getEntities()) {
-            if (entity.getScoreboardTags().contains(KipLine.TAG) || entity.getScoreboardTags().contains(LostLamps.TAG)) {
+            if (entity.getScoreboardTags().contains(KipLine.TAG) || entity.getScoreboardTags().contains(LostLamps.TAG)
+                    || entity.getScoreboardTags().contains(TunnelCrew.TAG)) {
                 entity.remove();
             }
         }
@@ -147,6 +156,9 @@ final class MineScenes implements Listener {
         }
         if (age % 20 == 10) {
             safely("lamps", lamps::tick);
+        }
+        if (age % 20 == 5) {
+            safely("tunnel", tunnel::tick);
         }
     }
 
@@ -188,7 +200,9 @@ final class MineScenes implements Listener {
             kip.talk(player);
             return;
         }
-        crew.click(player, body);
+        if (!crew.click(player, body)) {
+            tunnel.click(player, body);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -261,7 +275,7 @@ final class MineScenes implements Listener {
     String dev(Player player, String verb, String arg) {
         if (verb == null || verb.isBlank() || verb.equals("status")) {
             return "§7Scenes: " + (on ? "§aon" : "§coff") + "\n" + kip.status() + "\n" + crew.status()
-                    + "\n§7Sounds: §f" + emitters.size() + "\n" + lamps.status(player);
+                    + "\n" + tunnel.dev("status", null) + "\n§7Sounds: §f" + emitters.size() + "\n" + lamps.status(player);
         }
         if (verb.equals("lamp")) {
             String[] part = arg.split(":");
@@ -270,6 +284,10 @@ final class MineScenes implements Listener {
             } catch (NumberFormatException ex) {
                 return "§7/mineisle dev scene:lamp:<n>:here §8(puts lost lamp n where you stand)";
             }
+        }
+        if (verb.equals("crew")) {
+            String[] part = arg == null ? new String[0] : arg.split(":");
+            return tunnel.dev(part.length > 0 ? part[0] : "status", part.length > 1 ? part[1] : null);
         }
         if (verb.equals("reload")) {
             isle.plugin().reloadConfig();

@@ -406,6 +406,35 @@ public final class LullShape {
      * then ore on exposed rock, then light in the air.
      */
     public static void paintChunk(int chunkX, int chunkZ, Sink sink) {
+        paint(chunkX, chunkZ, 0L, false, sink);
+    }
+
+    /**
+     * The ore layer of one chunk as it lies on vein day {@code day} (the daily refill, 2026-12-09): every cell of
+     * rock a player can reach (exposed rock, the only cells that ever carry ore), with what it is that day: one
+     * of the ores, or the rock itself. Nothing else of the chunk is reported. Day 0 is the layer the generator
+     * paints. The glowing stones in the rock are scenery and lie where day 0 put them on every day.
+     */
+    public static void paintVeins(int chunkX, int chunkZ, long day, Sink sink) {
+        paint(chunkX, chunkZ, day, true, sink);
+    }
+
+    /** The rock a cell is made of before any ore (ROCK, ROCK2, TOPSOIL or a zone's rock); -1 where it is no rock. */
+    public static short rockAt(int x, int y, int z) {
+        Column c = column(x, z);
+        if (c.outside || y < c.yLow || y > c.yHigh) {
+            return -1;
+        }
+        short code = base(x, y, z, c);
+        return rocky(code) ? code : -1;
+    }
+
+    private static boolean rocky(short code) {
+        return code == Code.ROCK || code == Code.ROCK2 || code == Code.TOPSOIL
+                || code == Code.ZONE0 || code == Code.ZONE1 || code == Code.ZONE2;
+    }
+
+    private static void paint(int chunkX, int chunkZ, long day, boolean veinsOnly, Sink sink) {
         if (!chunkInside(chunkX, chunkZ)) {
             return;
         }
@@ -452,22 +481,27 @@ public final class LullShape {
                     int i = y - yMin;
                     short code = cells[i];
                     if (code == Code.AIR) {
+                        if (veinsOnly) {
+                            continue;
+                        }
                         short light = light(wx, y, wz, c, cells, yMin);
                         if (light != Code.AIR) {
                             sink.set(dx, y, dz, light);
                         }
                         continue;
                     }
-                    if (code == Code.ROCK || code == Code.ROCK2 || code == Code.TOPSOIL
-                            || code == Code.ZONE0 || code == Code.ZONE1 || code == Code.ZONE2) {
-                        boolean exposed = isAir(cells, i + 1) || isAir(cells, i - 1)
+                    boolean exposed = false;
+                    if (rocky(code)) {
+                        exposed = isAir(cells, i + 1) || isAir(cells, i - 1)
                                 || isAir(grid[idx + 18], i) || isAir(grid[idx - 18], i)
                                 || isAir(grid[idx + 1], i) || isAir(grid[idx - 1], i);
                         if (exposed) {
-                            code = ore(wx, y, wz, c, code);
+                            code = ore(wx, y, wz, c, code, day);
                         }
                     }
-                    sink.set(dx, y, dz, code);
+                    if (!veinsOnly || exposed) {
+                        sink.set(dx, y, dz, code);
+                    }
                 }
             }
         }
@@ -1393,7 +1427,21 @@ public final class LullShape {
     private static final double VEIN_CAP = 3.4;
 
     /** Ore on exposed rock: richer in ravines and caves, prize ore only deep. Clustered by noise. */
-    private static short ore(int x, int y, int z, Column c, short rock) {
+    private static short ore(int x, int y, int z, Column c, short rock, long day) {
+        if (day == 0L) {
+            return ore(x, y, z, c, rock, 0, 0);
+        }
+        // the glowing stones stay where the world was built with them; only the ore moves from day to day
+        short first = ore(x, y, z, c, rock, 0, 0);
+        if (first == Code.GLOW || first >= Code.ZONE0_GLOW && first <= Code.ZONE2_GLOW) {
+            return first;
+        }
+        int d = (int) Math.floorMod(day, 100_003L);
+        short today = ore(x, y, z, c, rock, 2 * d, d);
+        return today >= Code.ORE_COMMON && today <= Code.ORE_PRIZE ? today : rock;
+    }
+
+    private static short ore(int x, int y, int z, Column c, short rock, int veinSeed, int salt) {
         boolean heaven = y >= CY;
         int ly = y - (heaven ? HEAVEN_TOP : HELL_TOP);
         if (ly > c.surf + 1 || (c.plaza || c.pad) && ly > -5) {
@@ -1405,13 +1453,13 @@ public final class LullShape {
         boolean deep = ly < c.surf - 1;
         // Veins: ore gathers where the cluster noise runs high and thins out between (2026-12-03, Robb's playtest
         // plan: "Adern etwas größer", a run should be more mining and less searching). Before, most ore stood alone.
-        double cluster = Noise.n3(x / VEIN_SCALE, y / VEIN_SCALE, z / VEIN_SCALE, heaven ? 51 : 52);
+        double cluster = Noise.n3(x / VEIN_SCALE, y / VEIN_SCALE, z / VEIN_SCALE, (heaven ? 51 : 52) + veinSeed);
         double boost = Math.min(VEIN_CAP, VEIN_BASE + VEIN_GAIN * Math.max(0.0, cluster));
         // Along the Stollen the walls stay rock with veins in them, not a wall of ore.
         if (c.mine != null && LullMines.lines(ly, c.mine)) {
             boost *= 0.5;
         }
-        double roll = (Noise.hash(x, y * 31 + 7, z) & 0xffff) / 65536.0;
+        double roll = (Noise.hash(x + 7919L * salt, y * 31 + 7, z - 104729L * salt) & 0xffff) / 65536.0;
         double common = (deep ? 0.15 : 0.045) * boost;
         double mid = (deep ? 0.07 : 0.016) * boost;
         double rare = (deep ? 0.016 : 0.003) * boost;

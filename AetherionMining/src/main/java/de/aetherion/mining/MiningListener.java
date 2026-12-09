@@ -103,6 +103,23 @@ public class MiningListener implements Listener {
      * If Paper still writes air, the next-tick fallback covers it.
      */
     private static void seal(org.bukkit.entity.Player player, Block block, BlockData original, long respawnSeconds) {
+        // The Lullveins are the daily vein (2026-12-09): ore mined there is gone until the morning's refill. The cell
+        // turns to the rock it lay in, and nothing grows back by the clock.
+        de.aetherion.mining.lullveins.Lullveins lullveins = AetherionMining.getInstance().getLullveins();
+        BlockData gone = lullveins == null ? null : lullveins.minedOut(block);
+        if (gone != null) {
+            block.setBlockData(gone, false);
+            if (player != null && player.isOnline()) {
+                player.sendBlockChange(block.getLocation(), gone);
+            }
+            Bukkit.getScheduler().runTask(AetherionMining.getInstance(), () -> {
+                Material now = block.getType();
+                if (now == Material.AIR || now == original.getMaterial()) {
+                    block.setBlockData(gone, false);
+                }
+            });
+            return;
+        }
         org.bukkit.block.data.BlockData bedrock = Material.BEDROCK.createBlockData();
         block.setBlockData(bedrock, false);
         if (player != null && player.isOnline()) {

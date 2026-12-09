@@ -29,9 +29,10 @@ final class JournalDe {
             // Chapter blurbs
             {"Your goal, what opens next, the essentials.", "Dein Ziel, was als Nächstes kommt, das Wichtigste."},
             {"Stats, skills, pets, storage, loadouts.", "Werte, Skills, Pets, Lager, Loadouts."},
-            {"Your quest, turn-ins and the talk log.", "Deine Quest, Abgaben und die Gespräche."},
+            {"Your quests, the Codex and the talk log.", "Deine Quests, der Codex und die Gespräche."},
             {"Teleports, dungeons and the isles' journals.", "Teleports, Dungeons und die Bücher der Inseln."},
-            {"Crafting, recipes and the anvil.", "Werkbank, Rezepte und Amboss."},
+            {"Crafting, recipes and the anvil; Shop, Bazaar and Auction House.",
+                    "Werkbank, Rezepte und Amboss; Shop, Basar und Auktionshaus."},
             {"Shop, Bazaar and Auction House.", "Shop, Basar und Auktionshaus."},
             {"Collection, Bestiary, bosses and milestones.", "Sammlungen, Bestiarium, Bosse und Meilensteine."},
             {"Party, friends, island and guild.", "Party, Freunde, Insel und Gilde."},

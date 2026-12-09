@@ -953,7 +953,9 @@ def street_lamps(w):
 
 
 def benches(w):
-    """Benches on the outer edge of the ring street, between the lamps, looking into the pit; a few cases beside."""
+    """Benches on the outer edge of the ring street, between the lamps, looking into the pit: the mine's own bench
+    (prop mine_bench, two seats each; Robb 2026-12-09: "die Bänke dort durch echte Bänke ersetzen ... passend zu ner
+    Mine")."""
     n = 0
     for k in range(18):
         ang = k * 20 + 10
@@ -969,11 +971,135 @@ def benches(w):
             continue
         if any(x1 - 1 <= x <= x2 + 1 and z1 - 1 <= z <= z2 + 1 for (x1, z1, x2, z2) in _taken):
             continue
-        back = kit.opposite(face)
-        for i, (cx, cz) in enumerate(cells):
-            w.set(cx, G, cz, "spruce_stairs[facing=%s,half=bottom]" % back)
+        entry = decor.put(w, "mine_bench", x + 0.5, G, z + 0.5, yaw=kit.YAW[face], light=0, posts=False)
+        decor.seat(w, entry)
         n += 1
     return n
+
+
+# ----------------------------------------------------------------------------------------------- the working yards
+# Last polish (2026-12-09, Robb: "nich teilweise etwas ZU viele Häuser ... evt etwas ausdünnen, nur da lassen, was
+# wir auch wirklich nutzen und brauchen"): of sixteen cottages three stay, as the Miners' Row beside the Hearth.
+# Where the others stood the mine works in the open: a timber yard, two cribs (where the men eat: a cable drum for
+# a table, benches and stools one can sit on), the spoil tip with its crane, the drill shed. All furniture and
+# plant are our own props.
+
+def yard_ground(c, wd, dp, mix=YARD):
+    """Open working ground: the plot cleared, a floor of the yard's mix with a ragged edge."""
+    for x in range(-1, wd + 1):
+        for z in range(-1, dp + 1):
+            edge = x in (-1, wd) or z in (-1, dp)
+            wx, _, wz = c.at(x, 0, z)
+            if edge and hash01(wx, 3, wz, 561) < 0.55:
+                continue
+            if c.name(x, -1, z) in ("air", "water"):
+                continue
+            for y in range(0, 3):
+                if c.name(x, y, z) in ("short_grass", "fern", "dandelion", "oxeye_daisy", "cornflower", "azure_bluet"):
+                    c.set(x, y, z, "air")
+            mix_set(c, x, -1, z, mix)
+
+
+def shelter(c, x1, z1, x2, z2, height=3):
+    """A roof on four posts, open all round: boards on a frame, low towards the back (local -z)."""
+    for (x, z) in ((x1, z1), (x2, z1), (x1, z2), (x2, z2)):
+        for y in range(0, height):
+            c.set(x, y, z, log("y"))
+        c.set(x, -1, z, "polished_andesite")
+    for x in range(x1, x2 + 1):
+        for z in (z1, z2):
+            c.set(x, height, z, log("x"))
+    for z in range(z1, z2 + 1):
+        for x in (x1, x2):
+            c.set(x, height, z, log("z"))
+    for x in range(x1 - 1, x2 + 2):
+        for z in range(z1 - 1, z2 + 2):
+            if c.name(x, height + 1, z) == "air":
+                c.set(x, height + 1, z, slab("spruce" if (x + z) % 4 else "dark_oak"))
+    for (x, z, f) in ((x1, z1 + 1, "north"), (x2, z1 + 1, "north"), (x1, z2 - 1, "south"), (x2, z2 - 1, "south")):
+        c.set(x, height - 1, z, stair(TIMBER, f, top=True))
+
+
+def crib(w, c, name):
+    """A crib: where a shift eats. A cable drum for a table under a board roof, a bench each side, a stool at each
+    end, a miner's lamp on the table. 9 wide, 7 deep, open to the street (+z)."""
+    yard_ground(c, 9, 7)
+    shelter(c, 1, 1, 7, 5)
+    kit.prop(c, "mine_table", 4, 0, 3, body=((0, 0, 0),))
+    kit.prop(c, "pit_lamp_stand", 4, 0, 3, raise_by=12.2 / 16.0)
+    c.set(4, 1, 3, "light[level=13]")
+    kit.prop(c, "mine_bench", 4, 0, 2, face="south", off=(0.0, -0.25))
+    kit.prop(c, "mine_bench", 4, 0, 4, face="north", off=(0.0, 0.25))
+    kit.prop(c, "mine_chair", 2, 0, 3, face="east", off=(0.3, 0.0))
+    kit.prop(c, "mine_chair", 6, 0, 3, face="west", off=(-0.3, 0.0))
+    kit.prop(c, "sacks", 2, 0, 1, face="south")
+    kit.hang(c, 2, 2, 3)
+    kit.hang(c, 6, 2, 3)
+    c.mark(name, 4, 0, 8)
+
+
+def timber_yard(w, c):
+    """The timber yard: pit props sawn and stacked for the sets below, a saw trestle, a barrow. 11 wide, 8 deep."""
+    yard_ground(c, 11, 8)
+    for (x, z) in ((2, 1), (5, 1), (8, 1)):
+        kit.prop(c, "timber_stack", x, 0, z, face="south", body=((0, 0, 0),))
+    kit.prop(c, "timber_stack", 2, 0, 4, face="east", turn=8.0, body=((0, 0, 0),))
+    # the saw trestle: a log across two trestles, half cut through
+    for x in (5, 8):
+        c.set(x, 0, 4, "dark_oak_fence")
+    for x in range(4, 10):
+        c.set(x, 1, 4, log("x", "spruce"))
+    c.set(9, 0, 5, log("y", "spruce"))                               # the off-cut
+    kit.prop(c, "wheelbarrow", 7, 0, 6, face="east", turn=-20.0)
+    kit.prop(c, "tool_rack", 10, 0, 2, face="west")
+    kit.lamp(c, 0, 0, 6, toward="east", kind="pit_lamp")
+    c.mark("timber_yard", 5, 0, 9)
+
+
+def spoil_tip(w, c):
+    """The spoil tip: the rock that is no ore, tipped in a heap behind a short length of track; the crane that
+    lifts the tubs, one tub that left the rails. 13 wide, 10 deep."""
+    yard_ground(c, 13, 10)
+    kit.heap(c, 8, 0, 3, ["gravel", "cobblestone", "andesite", "tuff"], r=4.2, h=4, seed=31)
+    kit.heap(c, 3, 0, 2, ["gravel", "andesite", "cobblestone"], r=2.2, h=2, seed=32)
+    derrick(c, 1, 5, height=8, reach=5)
+    for z in range(5, 10):
+        kit.prop(c, "rail", 6, 0, z, face="south")
+    kit.prop(c, "rail_buffer", 6, 0, 4, face="north")
+    kit.prop(c, "cart", 6, 0, 8, face="south")
+    kit.prop(c, "cart_load", 6, 0, 8, face="south")
+    c.set(6, 0, 8, "barrier")
+    kit.prop(c, "cart_tipped", 9, 0, 7, face="south", turn=25.0, body=((0, 0, 0),))
+    kit.prop(c, "wheelbarrow", 11, 0, 5, face="north", turn=30.0)
+    kit.lamp(c, 12, 0, 9, toward="west", kind="pit_lamp")
+    c.mark("spoil_tip", 6, 0, 11)
+
+
+def drill_shed(w, c):
+    """The drill shed: a spare rock drill under a roof, the smith's rack, timber for its skids. 9 wide, 7 deep."""
+    yard_ground(c, 9, 7)
+    shelter(c, 1, 1, 7, 4)
+    for x in range(1, 8):                                             # boarded at the back
+        for y in range(0, 3):
+            if c.name(x, y, 1) == "air":
+                c.set(x, y, 1, "spruce_planks" if (x + y) % 5 else "dark_oak_planks")
+    kit.prop(c, "rock_drill", 4, 0, 3, face="south", body=((0, 0, 0), (0, 0, -1)))
+    kit.prop(c, "tool_rack", 2, 0, 2, face="south")
+    kit.prop(c, "timber_stack", 6, 0, 5, face="east", off=(0.0, 0.3), body=((0, 0, 0),))
+    kit.prop(c, "mine_chair", 2, 0, 4, face="east")
+    kit.hang(c, 4, 2, 2)
+    c.mark("drill_shed", 4, 0, 8)
+
+
+def ilses_square(w, c):
+    """Before Ilse's counter (the Assay Office's canvas): a table and seats beside the way, where one waits for a
+    sample to be weighed."""
+    zf = 9
+    kit.prop(c, "mine_table", 12, 0, zf + 4, body=((0, 0, 0),))
+    kit.prop(c, "mine_chair", 12, 0, zf + 3, face="south", off=(0.0, -0.1))
+    kit.prop(c, "mine_chair", 14, 0, zf + 4, face="west", off=(-0.4, 0.0))
+    kit.prop(c, "mine_chair", 10, 0, zf + 4, face="east", off=(0.4, 0.0))
+    kit.prop(c, "mine_bench", 12, 0, zf + 6, face="north", off=(0.0, -0.2))
 
 
 def greens(w):
@@ -1100,7 +1226,7 @@ def build(w):
     c = seat(w, 38, "west", 19, 11, pad=(1, 5, 1, 3))
     forge(w, c)
     forecourt(w, c, -1, 24, 11)
-    c = seat(w, 90, "north", 13, 10, pad=(5, 9, 0, 4))
+    c = c_assay = seat(w, 90, "north", 13, 10, pad=(5, 9, 0, 4))
     assay_office(w, c)
     forecourt(w, c, -5, 21, 10)
     c = seat(w, 141, "east", 17, 17, pad=(2, 1, 0, 0))
@@ -1111,12 +1237,10 @@ def build(w):
     forecourt(w, c, 7, 15, 17)
     pump_house(w)
 
+    ilses_square(w, c_assay)
+    # the Miners' Row: three cottages beside the Hearth (of sixteen; see "the working yards" above)
     n = 0
-    for (ang, facing, wd, dp, floors) in (
-            (-17, "west", 8, 6, 2), (16, "west", 9, 6, 2), (61, "north", 8, 6, 2), (73, "north", 7, 6, 1),
-            (108, "north", 9, 6, 2), (121, "north", 7, 6, 2), (163, "east", 8, 6, 2), (212, "east", 9, 6, 2),
-            (227, "east", 7, 6, 1), (241, "south", 8, 6, 2), (-63, "south", 7, 6, 1), (-12, "west", 7, 6, 1),
-            (52, "west", 7, 6, 2), (98, "north", 7, 6, 1), (152, "east", 7, 6, 1), (175, "east", 7, 6, 2)):
+    for (ang, facing, wd, dp, floors) in ((152, "east", 7, 6, 1), (163, "east", 8, 6, 2), (175, "east", 7, 6, 2)):
         c = seat(w, ang, facing, wd, dp, gap=2.5, pad=(2, 2, 1, 2), r_max=84.0)
         if c is None:
             continue
@@ -1130,6 +1254,23 @@ def build(w):
         kit.hang(c, wd // 2, 3, dp // 2)
         forecourt(w, c, h.door - 1, h.door + 1, dp)
         c.mark("cottage_%d" % n, h.door, 0, dp + 1)
+    # the working yards where cottages stood
+    for (ang, facing, wd, dp, make) in (
+            (16, "west", 11, 8, timber_yard),
+            (62, "north", 9, 7, lambda w_, c_: crib(w_, c_, "crib_south")),
+            (114, "north", 13, 10, spoil_tip),
+            (226, "east", 9, 7, drill_shed),
+            (-63, "south", 9, 7, lambda w_, c_: crib(w_, c_, "crib_landing"))):
+        c = None
+        for da in (0, 3, -3, 6, -6, 9, -9):
+            c = seat(w, ang + da, facing, wd, dp, gap=2.5, pad=(1, 1, 1, 1), r_max=84.0)
+            if c is not None:
+                break
+        if c is None:
+            print("no room for the yard at", ang)
+            continue
+        make(w, c)
+        forecourt(w, c, wd // 2 - 1, wd // 2 + 1, dp)
     bridge(w)
     pave(w, [(56.5, 488.5), (66, 487), (70.5, 486.5)], 2)                 # to Wick's Bench
     pave(w, [(118.5, 555.5), (112, 552), ring_point(-8)], 2)              # to the pump house

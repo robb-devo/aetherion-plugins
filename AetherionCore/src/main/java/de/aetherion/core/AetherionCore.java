@@ -58,6 +58,7 @@ public final class AetherionCore extends JavaPlugin {
     private IslandLink islandLink;
     private IslandsHost islandsHost;
     private de.aetherion.core.world.WorldDecor worldDecor;
+    private de.aetherion.core.world.WorldSeats worldSeats;
     private de.aetherion.core.exile.ExileQuay exileQuay;
     private RaidRoster raidRoster;
     private RaidBans raidBans;
@@ -212,6 +213,9 @@ public final class AetherionCore extends JavaPlugin {
         if (getConfig().getBoolean("decor.enabled", true)) {
             worldDecor = new de.aetherion.core.world.WorldDecor(this);
             worldDecor.start();
+            // and the places to sit that file lists (the Mining Isle's benches and stools)
+            worldSeats = new de.aetherion.core.world.WorldSeats(this);
+            worldSeats.start();
         }
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileVials(), this);
         // small birds now and then, flying past or sitting about, on every server (Robb 2026-12-06)
@@ -294,6 +298,9 @@ public final class AetherionCore extends JavaPlugin {
         }
         if (raidBans != null) {
             raidBans.stop();
+        }
+        if (worldSeats != null) {
+            worldSeats.stop();
         }
         if (worldDecor != null) {
             worldDecor.stop();

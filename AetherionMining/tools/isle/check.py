@@ -25,7 +25,8 @@ FREE = {"air", "light", "short_grass", "tall_grass", "fern", "large_fern", "dand
         "cornflower", "azure_bluet", "rail", "water", "structure_void", "glow_lichen"}
 FLOOR_ONLY = {"last_lamp", "kalle_shaft", "kalle", "marta", "floor_pool", "floor_lift"}
 SKIP = {"sheave", "winding_drum", "pond", "outer_fall", "fall_top", "sunder_window", "throat", "forge_hammer",
-        "kip_spoil", "pump_house"}
+        "kip_spoil", "pump_house",
+        "crew_pocket"}                 # closed in the rock until the tunnelling crew breaks through (TunnelCrew)
 
 
 def classify(palette):

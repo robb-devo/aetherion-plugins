@@ -7541,6 +7541,34 @@
     [
       8466,
       "aetherion:item/world/bird_fly_down"
+    ],
+    [
+      8470,
+      "aetherion:item/world/mine_bench"
+    ],
+    [
+      8471,
+      "aetherion:item/world/mine_chair"
+    ],
+    [
+      8472,
+      "aetherion:item/world/mine_table"
+    ],
+    [
+      8473,
+      "aetherion:item/world/rock_drill"
+    ],
+    [
+      8474,
+      "aetherion:item/world/timber_stack"
+    ],
+    [
+      8475,
+      "aetherion:item/world/cart_tipped"
+    ],
+    [
+      8476,
+      "aetherion:item/world/light_pillar"
     ]
   ],
   "white_stained_glass_pane": [

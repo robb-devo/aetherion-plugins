@@ -43,3 +43,24 @@ finds:
   # A drill module for all sixteen.
   module-for-all: true
 
+daily:
+  # The Lullveins are the daily vein: ore mined here is gone for the day (the cell turns to rock), and every morning
+  # at this hour (German time) the whole ore layer is painted anew, with other veins than the day before. The world
+  # is not rebuilt; the refill runs while the server is up, with a minute's warning. false: ore grows back by the
+  # clock as on the Mining Isle. /lullveins admin daily shows the state, /lullveins admin refill paints now.
+  enabled: true
+  hour: 6
+
+hunt:
+  # The daily hunt: one geode nest a day somewhere in the mines of one district. Kalle names the district, a note in
+  # that district's old camp names the level and the side, close by one hears it sing. Once a day per player.
+  enabled: true
+  splinters: 8
+  # extra splinters for the day's first finder
+  first-bonus: 4
+  coins: 400
+  xp: 300
+
+traces:
+  # What people left in the Stollen (a crib, a tub off the rails, a heading given up) and the rock groaning now and then.
+  enabled: true

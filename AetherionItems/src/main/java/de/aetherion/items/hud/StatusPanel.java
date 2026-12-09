@@ -92,7 +92,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         int state = RadarHud.effectRows(player);
         int below = 0;
         if (radar != null && plugin.getConfig().getBoolean("hud.radar", true)) {
-            radar.draw(pen, player, tick, state);
+            radar.draw(pen, player, tick, state, plugin.getConfig().getBoolean("hud.minimap", true));
             below = place(pen, player, state);
         }
         // Core's HUD manager: bars that are not on top as cards under the radar, the timing moment under the crosshair

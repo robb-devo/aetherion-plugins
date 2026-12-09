@@ -123,8 +123,12 @@ def build(w, P):
     ys_, zs_, xs_ = np.nonzero(minable)
     bx, _, bz = cell("wicks_bench")
     lesson = np.hypot(xs_ - bx, zs_ - bz) < 20
+    pocket = np.zeros(len(xs_), dtype=bool)
+    if "crew_pocket" in w.marks:                           # and the pocket the tunnelling crew is driving at
+        cx, _, cz = cell("crew_pocket")
+        pocket = np.hypot(xs_ - cx, zs_ - cz) < 9
     stray = [(w.palette[b[y, z, x]], int(x + w.x0), int(y + w.y0), int(z + w.z0))
-             for y, z, x in zip(ys_[~lesson], zs_[~lesson], xs_[~lesson])]
+             for y, z, x in zip(ys_[~lesson & ~pocket], zs_[~lesson & ~pocket], xs_[~lesson & ~pocket])]
 
     vein = P.Noise3(P.SEED + 301, 5, 4)
     kind = P.Noise3(P.SEED + 302, 14, 9)
@@ -179,6 +183,7 @@ def build(w, P):
             counts[oname] = int(pick.sum())
         report[name] = counts
     report["wicks_bench"] = {"lesson": int(lesson.sum())}
+    report["crew_pocket"] = {"pocket": int(pocket.sum())}
     w.ore = report
     w.ore_stray = stray
     return report

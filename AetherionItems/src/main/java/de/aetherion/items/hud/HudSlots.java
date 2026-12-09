@@ -57,11 +57,14 @@ final class HudSlots {
     // ------------------------------------------------------------------ notes
 
     /**
-     * Text width of a note (vanilla font px). 2026-12-09 (Robb: "die infos ... nach oben links. clean, unter die
-     * aktuelle anzeige dort. missionen ... bleiben simpel und clean auf der rechten seite"): notes left the column
-     * under the compass for the left edge, under the status tile, and are no wider than the tile and its crest.
+     * A note is exactly as wide as the status tile it sits under (2026-12-09, the UI grid: the left column has one
+     * width, the tile's; Robb: "die infos ... nach oben links. clean, unter die aktuelle anzeige dort").
      */
-    static final int NOTE_TEXT = 150;
+    static final int NOTE_W = HudPen.PLATE_W;
+    /** Text width of a note (vanilla font px): the plate less its caps. */
+    static final int NOTE_TEXT = NOTE_W - 6 - 5;
+    /** A note is one plate: its title (one or two lines) and its body under it, four lines in all at most. */
+    private static final int NOTE_LINES = 4;
     /** Status plate heights by cooldown rows (gen_carrier.py PLATE_H): the notes start under the plate. */
     static final int[] PLATE_H = {46, 59, 71, 83};
     /** Notes end above this row (px under the status tile's top): clear of the chat's newest lines. */
@@ -84,12 +87,13 @@ final class HudSlots {
             PanelPalette.HP_FROZEN, PanelPalette.XP_FILL, PanelPalette.ST_LOW};
 
     /**
-     * Notes under the radar (Core {@link HudNotes}): a step done, something new. Each is a title plate (its mark and
-     * the bold title in the note's colour) with a body plate under it (up to three lines, each row on its own line),
-     * as wide as each other. It comes in with one pulse (bright, softer, its own colour), a strip under it runs down
-     * while it stays, and it dims before it goes. Newest first, under the mission and the other cards, never past {@link #CARD_FLOOR}: the
-     * newest is always drawn (its body cut to the lines left, at least its title), an older one only whole; one that
-     * does not fit waits in Core's line with its whole time ({@link HudNotes#room}). Returns where the cards start.
+     * Notes in the left column under the status tile (Core {@link HudNotes}): a step done, something new. Each is ONE
+     * plate as wide as the tile: its mark and the bold title in the note's colour, its body under that in the same
+     * plate (each row on its own line while they fit, {@link #NOTE_LINES} lines in all). It comes in with one pulse
+     * (bright, softer, its own colour), a strip along its foot runs down while it stays, and it dims before it goes.
+     * Newest first, never past {@link #NOTE_FLOOR}: the newest is always drawn (its body cut to the lines left, at
+     * least its title), an older one only whole; one that does not fit waits in Core's line with its whole time
+     * ({@link HudNotes#room}). Returns the first free row under them.
      */
     static int notes(HudPen pen, Player player, int top, long tick) {
         final int state = PanelPalette.LEFT;
@@ -116,70 +120,57 @@ final class HudSlots {
             List<HudText.Run> title = tinted(HudText.runs(note.title()), glow, true);
             List<List<HudText.Run>> head = HudText.balanced(title, NOTE_TEXT - iconW, 2);
             int hn = Math.max(1, Math.min(2, head.size()));
-            List<List<HudText.Run>> body = noteBody(note.rows(), fading, CARD_LINES);
-            int bn = Math.min(CARD_LINES, body.size());
-            if (HudPen.CARD_H[hn - 1] + (bn == 0 ? 0 : 1 + HudPen.CARD_H[bn - 1]) > room) {
+            List<List<HudText.Run>> body = noteBody(note.rows(), fading, NOTE_LINES - hn);
+            int bn = Math.min(NOTE_LINES - hn, body.size());
+            if (HudPen.CARD_H[hn + bn - 1] > room) {
                 if (drawn > 0) {
                     break; // an older note only whole: it waits for room
                 }
-                if (HudPen.CARD_H[hn - 1] > room) {
-                    head = HudText.balanced(title, NOTE_TEXT - iconW, 1);
-                    hn = 1;
-                }
-                if (HudPen.CARD_H[0] > room) {
-                    break;
-                }
+                // the newest one is always told: with the lines there is room for, its title first
                 int fit = 0;
-                for (int k = CARD_LINES; k >= 1; k--) {
-                    if (HudPen.CARD_H[hn - 1] + 1 + HudPen.CARD_H[k - 1] <= room) {
+                for (int k = NOTE_LINES; k >= 1; k--) {
+                    if (HudPen.CARD_H[k - 1] <= room) {
                         fit = k;
                         break;
                     }
                 }
-                body = fit == 0 ? List.of() : noteBody(note.rows(), fading, fit);
-                bn = Math.min(fit, body.size());
+                if (fit == 0) {
+                    break;
+                }
+                if (hn > fit) {
+                    head = HudText.balanced(title, NOTE_TEXT - iconW, 1);
+                    hn = 1;
+                }
+                body = noteBody(note.rows(), fading, fit - hn);
+                bn = Math.min(fit - hn, body.size());
             }
-            int hh = HudPen.CARD_H[hn - 1];
-            int bh = bn == 0 ? 0 : HudPen.CARD_H[bn - 1];
-            int textW = 0;
-            for (List<HudText.Run> line : head) {
-                textW = Math.max(textW, iconW + HudText.width(line));
-            }
-            for (int i = 0; i < bn; i++) {
-                textW = Math.max(textW, HudText.width(body.get(i)));
-            }
-            int width = 6 + textW + 5;
-            // left aligned under the status tile; it glides in from the left edge and back out to it
+            int n = hn + bn;
+            int h = HudPen.CARD_H[n - 1];
+            int width = NOTE_W;
+            // under the status tile, edge to edge with it; it glides in from the left edge and back out to it
             int x0 = -slide(age, note.until() - tick, width);
-            pen.at(x0).card(hn, width, PanelPalette.card(state, y, PanelPalette.WHITE));
-            pen.at(x0 + 2).accent(hn, PanelPalette.card(state, y + 2, glow));
+            pen.at(x0).card(n, width, PanelPalette.card(state, y, PanelPalette.WHITE));
+            pen.at(x0 + 2).accent(n, PanelPalette.card(state, y + 2, glow));
             if (icon != null) {
                 int iy = y + 3 + (7 - icon.size()) / 2;
                 pen.at(x0 + 6).tiny(icon, PanelPalette.card(state, iy, glow));
             }
-            lines(pen, head, x0 + 6 + iconW, y, state);
-            int last = y;
-            int lastH = hh;
+            lines(pen, head.subList(0, hn), x0 + 6 + iconW, y, state);
             if (bn > 0) {
-                int by = y + hh + 1;
-                pen.at(x0).card(bn, width, PanelPalette.card(state, by, PanelPalette.WHITE));
-                pen.at(x0 + 2).accent(bn, PanelPalette.card(state, by + 2, fading ? PanelPalette.DIM : accent));
-                lines(pen, body, x0 + 6, by, state);
-                last = by;
-                lastH = bh;
+                lines(pen, body.subList(0, bn), x0 + 6, y + HudPen.LINE * hn, state);
             }
-            // the time it stays, running down along the bottom (bright while it pulses)
+            // the time it stays, running down along the foot (bright while it pulses)
             int stripW = width - 4;
             int px = Math.round(note.left(tick) * stripW);
             if (px > 0) {
-                pen.at(x0 + 2).fill(HudPen.Fill.XP, px, PanelPalette.card(state, last + lastH - 4, glow));
+                pen.at(x0 + 2).fill(HudPen.Fill.XP, px, PanelPalette.card(state, y + h - 4, glow));
             }
-            y = last + lastH + CARD_GAP;
+            y += h + CARD_GAP;
             drawn++;
         }
         try {
-            // room for one more whole note (two-line title, three-line body) under these?
-            HudNotes.room(player, drawn, NOTE_FLOOR - y >= HudPen.CARD_H[1] + 1 + HudPen.CARD_H[CARD_LINES - 1]);
+            // room for one more whole note (a title and two lines) under these?
+            HudNotes.room(player, drawn, NOTE_FLOOR - y >= HudPen.CARD_H[2]);
         } catch (LinkageError ignored) {
             // an older Core: it shows every note it has
         }
@@ -250,7 +241,7 @@ final class HudSlots {
     private static List<List<HudText.Run>> stacked(List<List<HudText.Run>> parts, int keep) {
         List<List<HudText.Run>> out = new ArrayList<>();
         for (int i = 0; i < keep; i++) {
-            out.addAll(HudText.balanced(parts.get(i), NOTE_TEXT, CARD_LINES));
+            out.addAll(HudText.balanced(parts.get(i), NOTE_TEXT, NOTE_LINES - 1));
         }
         return out;
     }
@@ -311,12 +302,11 @@ final class HudSlots {
 
     /** The mission card is at least this wide, so it is the most present thing under the compass. */
     private static final int MISSION_MIN = 150;
-    /**
-     * Every other card is at most this wide (text px) and never wider than the mission: 2026-12-09 (Robb: "ich
-     * dachte eher, wir haben da eine art großen balken ... alles was darunter is, is eher kleiner. also aktuell,
-     * gibts sachen, die dann darunter stehen, aber wesentlich länger sind").
+    /*
+     * Every other card is exactly as wide as the mission and lower than it: 2026-12-09 (Robb: "ich dachte eher, wir
+     * haben da eine art großen balken ... alles was darunter is, is eher kleiner. also aktuell, gibts sachen, die
+     * dann darunter stehen, aber wesentlich länger sind"). One width makes the right column one clean block.
      */
-    private static final int SIDE_TEXT = 136;
     /** A card under the mission: two lines of text at most (a card made of rows: one line per row, three rows). */
     private static final int SIDE_LINES = 2;
 
@@ -498,8 +488,8 @@ final class HudSlots {
     }
 
     /**
-     * One card under the mission at {@code y}, never wider than {@code widest} (the mission's width): where the next
-     * one starts, {@code y} itself for an empty one, -1 without room.
+     * One card under the mission at {@code y}, as wide as {@code widest} (the mission's width, the column's): where
+     * the next one starts, {@code y} itself for an empty one, -1 without room.
      */
     private static int card(HudPen pen, int state, int y, HudTop.Card card, int widest) {
         List<HudText.Run> runs = HudText.runs(card.text());
@@ -508,14 +498,11 @@ final class HudSlots {
             return y;
         }
         int iconW = icon == null ? 0 : icon.size() + 3;
-        int textMax = Math.max(60, Math.min(SIDE_TEXT, widest - 6 - iconW - 5));
+        // the right column has one width, the mission's: every card under it is exactly as wide, and lower
+        int width = Math.max(MISSION_MIN, widest);
+        int textMax = width - 6 - iconW - 5;
         List<List<HudText.Run>> lines = layout(runs, textMax, SIDE_LINES, CARD_LINES);
         int n = Math.max(1, Math.min(CARD_LINES, lines.size()));
-        int textW = 0;
-        for (List<HudText.Run> line : lines) {
-            textW = Math.max(textW, HudText.width(line));
-        }
-        int width = 6 + iconW + textW + 5;
         int h = HudPen.CARD_H[n - 1];
         if (y + h > CARD_FLOOR) {
             return -1;

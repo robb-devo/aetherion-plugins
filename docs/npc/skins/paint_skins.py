@@ -1247,6 +1247,28 @@ CAST = {
                        hat=dict(kind="wide", color="d8c078", band="3a6a6a", rows=2),
                        torso=dict(shirt="4a8a8a", sleeve="4a8a8a", sleeve_len=3, over="apron", over_color="d8cfb8"),
                        legs=dict(pants="5a4a3a", boots="2e3a3a", boot_h=5)),
+    # The tunnelling crew (TunnelCrew, 2026-12-09): three who drive the new heading at Station 1.
+    # Varek, the driller: grey stubble, a dented brown hardhat with lamp, a dark blue shirt under a leather vest.
+    "mine_varek": dict(skin="tan", eyes="grey", hair="5a5650", hair_style="short", beard="stubble", beard_color="6a665e",
+                       mouth="flat", soot=True,
+                       hat=dict(kind="hardhat", color="6a4a2a", rows=3, lamp=True),
+                       torso=dict(shirt="2e4a66", sleeve="2e4a66", sleeve_len=4, over="vest", over_color="5a4630",
+                                  gloves="3a2a1c", belt="2a1e14", belt_row=9, buckle="b8a060"),
+                       legs=dict(pants="3a3a36", boots="1e1a16", boot_h=4)),
+    # Lisbet sets the timber: red braid under a green hardhat, a buff shirt, overalls with a carpenter's strap.
+    "mine_lisbet": dict(slim=True, skin="light", eyes="green", hair="a8502a", hair_style="braid", freckles=True,
+                        mouth="smirk",
+                        hat=dict(kind="hardhat", color="4a7a4a", rows=3),
+                        torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=6, over="overalls", over_color="5a5446",
+                                   suspenders="3a2a1c", gloves="5a3e28"),
+                        legs=dict(pants="5a5446", boots="2a2016", boot_h=4)),
+    # Odo mucks out: a big man, black beard, a yellow hardhat, a grey shirt with rolled sleeves, patched trousers.
+    "mine_odo": dict(skin="brown", eyes="dark", hair="1e1a18", hair_style="short", beard="full", beard_color="1e1a18",
+                     mouth="grin", soot=True,
+                     hat=dict(kind="hardhat", color="d8b040", rows=3),
+                     torso=dict(shirt="8a8a84", sleeve="8a8a84", sleeve_len=3, gloves="4a3424", belt="2a1e14",
+                                belt_row=9, buckle="9a8a60"),
+                     legs=dict(pants="4a4438", boots="2a2016", boot_h=4, patch="6a6252")),
     # Hale, the banksman at the Headframe's lift gate: grey moustache, a flat dark cap, a long brown coat over a
     # buff shirt, a brass whistle on the belt.
     "mine_hale": dict(skin="light", eyes="grey", hair="8a857c", hair_style="short", beard="moustache", beard_color="8a857c",
@@ -1453,6 +1475,7 @@ MODULE_OUT = {
     "mine_hollis": _MINING, "jaw_brann": _MINING, "jaw_keeper": _MINING, "jaw_grafter": _MINING,
     "veins_foreman": _MINING, "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
     "mine_pip": _MINING, "mine_marta": _MINING, "mine_hanne": _MINING, "mine_hale": _MINING,
+    "mine_varek": _MINING, "mine_lisbet": _MINING, "mine_odo": _MINING,
     "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,
     "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
     "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,
