@@ -172,13 +172,13 @@ public class BossProjectileListener implements Listener {
                 int slow = snowball.getPersistentDataContainer().getOrDefault(keys.inkSlowKey(), PersistentDataType.INTEGER, 0);
                 int poison = snowball.getPersistentDataContainer().getOrDefault(keys.inkPoisonKey(), PersistentDataType.INTEGER, 0);
                 if (blind > 0) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, blind, 0, true, true, true));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, blind, 0, true, false, true));
                 }
                 if (slow > 0) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, slow, 1, true, true, true));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, slow, 1, true, false, true));
                 }
                 if (poison > 0) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.POISON, poison, 0, true, true, true));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.POISON, poison, 0, true, false, true));
                 }
             }
         } else if (keys.isIceShard(snowball)) {

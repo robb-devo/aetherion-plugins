@@ -649,7 +649,7 @@ final class PathwardenDirector {
                 }
                 // the verdict's cage: get out of it or lose 72 % of your health, whatever you wear
                 BossHits.fixed(player, boss, 0.72);
-                player.addPotionEffect(new PotionEffect(slowness(), 40, 1, false, true, true));
+                player.addPotionEffect(new PotionEffect(slowness(), 40, 1, false, false, true));
             }
         });
     }
@@ -990,7 +990,7 @@ final class PathwardenDirector {
             }
             away.multiply(2.35).setY(1.15);
             player.setVelocity(away);
-            player.addPotionEffect(new PotionEffect(slowness(), 55, 2, false, true, true));
+            player.addPotionEffect(new PotionEffect(slowness(), 55, 2, false, false, true));
             world.playSound(player.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.95f, 0.55f);
         }
         // the shock rolls on past the blast: no damage, but nobody near keeps their footing

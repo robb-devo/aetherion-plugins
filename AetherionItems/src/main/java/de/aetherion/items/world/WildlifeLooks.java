@@ -762,7 +762,7 @@ public final class WildlifeLooks implements Listener {
                 POISON_TICKS,
                 amplifier,
                 false,
-                true,
+                false,
                 true
         ));
     }

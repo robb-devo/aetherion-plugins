@@ -4351,10 +4351,22 @@ Computed, unit tested and looked at on the forge's pose sheet; nothing seen in a
   server's own packet comes once a second and a sky moved by it jumps). A player whose sky something else holds
   is left alone. Pathwarden: deep dusk from the moment he is there, midnight from his last judgment (25 %) on, and
   the day comes back while he falls.
-- **No server-sent particle on mmo-r (Core `ParticleDiet`, from the closed-over PR #357):** every
-  `WORLD_PARTICLES` packet is dropped on the servers in `particles.none-servers` (default `[mmo-r]`); start-up line
-  `[Proof] Vanilla particles OFF on mmo-r ...` or `left on here (...)`. The Pathwarden fights on mmo-c, where they
-  are left on.
+- **No vanilla particle in the Borderlands (Core `ParticleDiet`, Items).** Robb 2026-12-09: "in der borderlands
+  wieder diese drecks vanilla partikel ... so ein rotz soll weg". Two layers. The sources on the road are rebuilt:
+  the altar's magenta dust column is Core's `LightPillar` (shown within 48 blocks, gone while a rite runs), the
+  altar rite's accents and its floor ring go through `Vfx.puff` and `Vfx.ring`, the grappling hook's crit sparks
+  are gone (its rope is the display line), and no debuff of a boss or a Borderlands mob shows the vanilla potion
+  swirl any more (icon only: boss projectiles, `PotionSkill`, T2 mechanics, Pathwarden, crypt poison). Under it the
+  net: `ParticleDiet.quiet(name, world, minX, minZ, maxX, maxZ)` names a rectangle in which every `WORLD_PARTICLES`
+  packet is dropped by the particle's own position; `BorderlandsGround` names the table's rectangle plus 16 blocks,
+  only on a server whose main world has the Borderlands zone. Start-up line `[Proof] Vanilla particles OFF in the
+  Borderlands (world, x a..b, z c..d) ...`, or `[Proof] Vanilla particles: no quiet place on this server (...)`.
+  The closed PR #357 dropped every particle on all of mmo-r instead; that is still possible
+  (`particles.none-servers: [mmo-r]` in Core's config) but not the default, because outside the Borderlands the
+  forge fire, the chimney smoke and the lamp flames of the Mining Isle, Strike Rhythm's sparks, NPC flourishes and
+  every weapon that is not a boss weapon are still drawn with particles and would simply be missing. Inside the
+  quiet place that is true for such weapons too (they show nothing until they get effects of their own).
+  `ParticleDietQuietTest` holds the rectangle rule.
 - **Sounds:** recorded sound events only, as before; each entrance has its own motif (toll bell and chains; warden
   clicks and steps; a parrot that imitates a ravager; bone blocks and a blaze; beacon and trident).
 - Left as they are: the altar rites' ten seconds (`RiteSummonShow`), the signature moves and their tells, the

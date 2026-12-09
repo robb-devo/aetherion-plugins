@@ -17,7 +17,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -193,7 +192,7 @@ public final class BorderlandsRiteService implements Listener {
         this.mobZones = mobZones;
         instance = this;
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
-        // Particle column only — no beacon, no glowing BlockDisplay outline.
+        // The altar's mark is our own light pillar: no beacon, no particle column, no glowing outline.
         plugin.getServer().getScheduler().runTaskLater(plugin, this::cleanupAltarBeaconBlocks, 40L);
         plugin.getServer().getScheduler().runTaskLater(plugin, this::scrubOrphanAltarOutlines, 60L);
         plugin.getServer().getScheduler().runTask(plugin, BorderlandsRiteService::purgeOutlineTeams);
@@ -290,14 +289,6 @@ public final class BorderlandsRiteService implements Listener {
         }
     }
 
-    /** Magenta core of the rite marker (distinct from vanilla white/yellow beacon). */
-    private static final Particle.DustOptions BEAM_CORE =
-            new Particle.DustOptions(Color.fromRGB(210, 45, 255), 3.6f);
-    private static final Particle.DustTransition BEAM_FADE =
-            new Particle.DustTransition(
-                    Color.fromRGB(220, 50, 255),
-                    Color.fromRGB(50, 240, 255),
-                    2.8f);
 
     /**
      * Remove leftover buried beacon/iron/magenta glass from earlier iterations.
@@ -333,46 +324,56 @@ public final class BorderlandsRiteService implements Listener {
         }
     }
 
-    private static final Particle.DustOptions BEAM_SOFT =
-            new Particle.DustOptions(Color.fromRGB(190, 80, 255), 1.2f);
+    /** The altar's mark from afar: our own column of light (Core {@code LightPillar}), never a particle. */
+    private de.aetherion.core.api.LightPillar altarPillar;
+    private static final double PILLAR_SEEN = 48.0;
+    private static final double PILLAR_WIDTH = 1.8;
+    private static final double PILLAR_HEIGHT = 24.0;
 
     /**
-     * Lean particle column only — no pad ring, no glowing BlockDisplay outline.
-     * Visible within ~48 blocks; no force-send.
+     * Once a second: whoever is within 48 blocks of the altar sees its column of light; while a rite runs it is
+     * gone (the rite draws its own world there). Only on a server that has the Borderlands.
      */
     private void tickAltarBeams() {
         World world = Bukkit.getWorld(ALTAR_WORLD);
-        if (world == null || ritualActiveNearAltar()) {
+        if (world == null || mobZones == null || !mobZones.hasBorderlands(ALTAR_WORLD)) {
+            dropAltarPillar();
             return;
         }
+        if (altarPillar != null && !altarPillar.alive()) {
+            altarPillar = null;
+        }
         Location base = new Location(world, ALTAR_X, ALTAR_Y + 1.05, ALTAR_Z);
-        final double farSq = 48.0 * 48.0;
-        final double nearSq = 28.0 * 28.0;
-        final int softUntil = 3;
-
+        boolean rite = ritualActiveNearAltar();
         for (Player player : world.getPlayers()) {
-            double distSq = player.getLocation().distanceSquared(base);
-            if (distSq > farSq) {
-                continue;
-            }
-            boolean near = distSq <= nearSq;
-            int height = near ? 24 : 14;
-            int step = near ? 3 : 4;
-            for (int y = 0; y < height; y += step) {
-                Location point = base.clone().add(0, y, 0);
-                if (y < softUntil) {
-                    if (near && y % 3 == 0) {
-                        player.spawnParticle(Particle.DUST, point, 1, 0.04, 0.0, 0.04, 0.0, BEAM_SOFT, false);
+            boolean sees = !rite && player.getLocation().distanceSquared(base) <= PILLAR_SEEN * PILLAR_SEEN;
+            if (sees) {
+                if (altarPillar == null) {
+                    altarPillar = de.aetherion.core.api.LightPillar.at(plugin, base, PILLAR_WIDTH, PILLAR_HEIGHT);
+                    if (altarPillar == null) {
+                        return;         // the altar's chunk is not loaded: nobody is near enough to miss it
                     }
-                    continue;
                 }
-                player.spawnParticle(Particle.DUST, point, 1, 0.02, 0.0, 0.02, 0.0, BEAM_CORE, false);
-                if (near && y % 6 == 0) {
-                    player.spawnParticle(Particle.DUST_COLOR_TRANSITION, point, 1, 0.06, 0.0, 0.06, 0.0, BEAM_FADE, false);
-                }
+                altarPillar.show(player);
+            } else if (altarPillar != null) {
+                altarPillar.hide(player);
+            }
+        }
+        if (altarPillar != null) {
+            altarPillar.tick();
+            if (altarPillar.unseen()) {
+                dropAltarPillar();
             }
         }
     }
+
+    private void dropAltarPillar() {
+        if (altarPillar != null) {
+            altarPillar.remove();
+            altarPillar = null;
+        }
+    }
+
 
     private static final String OUTLINE_TAG = "aetherion_altar_outline";
     private static final String OUTLINE_TEAM_PREFIX = "ae_altar_";

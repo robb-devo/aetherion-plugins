@@ -7,7 +7,6 @@ import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.BlockDisplay;
@@ -257,9 +256,6 @@ public final class GrapplingHookListener implements Listener {
             player.setVelocity(current.multiply(0.28).add(pull));
             player.setFallDistance(0f);
             updateLine(from);
-            if (tick % 3 == 0) {
-                player.getWorld().spawnParticle(Particle.CRIT, from, 2, 0.05, 0.05, 0.05, 0);
-            }
         }
 
         private void softLand(Player player, Vector delta) {
