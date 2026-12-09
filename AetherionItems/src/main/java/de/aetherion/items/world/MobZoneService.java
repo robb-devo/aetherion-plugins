@@ -84,8 +84,11 @@ public class MobZoneService implements Runnable {
     private static final int VEX_BAND_CAP = 14;
     /** Share of surface spawn rolls aimed straight into the Vex band while it is under its cap. */
     private static final double VEX_BAND_SHARE = 0.45;
-    /** Absolute no-mob bubble at Vex — spawn + walk-in forbidden. */
-    private static final double VEX_TABOO_RADIUS = 15.0;
+    /**
+     * Absolute no-mob bubble at Vex — spawn + walk-in forbidden. Vex's yard since 2026-12-09 (Robb: no monsters
+     * where players arrive): {@link BorderlandsGround#YARD_RADIUS}, was 15.
+     */
+    private static final double VEX_TABOO_RADIUS = BorderlandsGround.YARD_RADIUS;
     private static final double VEX_TABOO_RADIUS_SQ = VEX_TABOO_RADIUS * VEX_TABOO_RADIUS;
     /** Edge grace: keep hostiles while a player is still on the Borderlands rim. */
     private static final double BORDERLANDS_PRESENCE_GRACE = 12.0;
@@ -138,6 +141,50 @@ public class MobZoneService implements Runnable {
         // AreaService boots after us — snap the combat disk to the marked Borderlands area.
         plugin.getServer().getScheduler().runTaskLater(plugin, this::syncBorderlandsToArea, 60L);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this, 40L, 60L);
+        // Between the big passes: a Borderlands monster lets go of a player on safe ground and never stays there.
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::leashBorderlands, 45L, 10L);
+    }
+
+    /**
+     * Every half second, over the Borderlands monsters near players only: whoever hunts a player that reached Vex's
+     * yard or the far side of the wall lets go, and a monster that stands there itself is walked back out of the
+     * yard or, beyond the wall, removed (Robb 2026-12-09: "ausserhalb der mauer sollen keine monster sein oder
+     * kommen").
+     */
+    private void leashBorderlands() {
+        for (AnimalZone zone : zones.values()) {
+            if (!isBorderlands(zone)) {
+                continue;
+            }
+            World world = Bukkit.getWorld(zone.getWorldName());
+            if (world == null || !BorderlandsGround.active(world)) {
+                continue;
+            }
+            for (Player player : world.getPlayers()) {
+                Location at = player.getLocation();
+                double dx = at.getX() - zone.getX();
+                double dz = at.getZ() - zone.getZ();
+                double reach = zone.getRadius() + 48.0;
+                if (dx * dx + dz * dz > reach * reach) {
+                    continue;
+                }
+                for (Entity entity : world.getNearbyEntities(at, 40, 24, 40)) {
+                    if (!(entity instanceof Mob mob) || !belongs(entity, zone.getId()) || !isManaged(entity)) {
+                        continue;
+                    }
+                    if (!BorderlandsGround.leash(mob)) {
+                        continue;
+                    }
+                    Location spot = mob.getLocation();
+                    if (!BorderlandsGround.outside(spot)
+                            && WildlifeLooks.ejectFromVexRadius(mob, VEX_TABOO_RADIUS)
+                            && !BorderlandsGround.safe(mob.getLocation())) {
+                        continue;
+                    }
+                    removeHostile(mob);
+                }
+            }
+        }
     }
 
     /** Borderlands combat disk must match the marked Area (TAB / map), not an old offset stub. */
@@ -1092,6 +1139,14 @@ public class MobZoneService implements Runnable {
         });
         boolean eldervale = isEldervale(zone);
         if (borderlands) {
+            // Outside the wall no monster stays, whatever brought it there.
+            members.removeIf(living -> {
+                if (!living.isValid() || !BorderlandsGround.outside(living.getLocation())) {
+                    return false;
+                }
+                removeHostile(living);
+                return true;
+            });
             for (LivingEntity living : members) {
                 if (living.isValid() && living.isGlowing()) {
                     living.setGlowing(false);
@@ -1291,6 +1346,11 @@ public class MobZoneService implements Runnable {
                 continue;
             }
             WildlifeLooks.ejectFromVexRadius(living, VEX_TABOO_RADIUS);
+            if (BorderlandsGround.safe(living.getLocation())) {
+                // pushed against the wall or through the gate: it goes, the zone refills itself further in
+                removeHostile(living);
+                members.remove(living);
+            }
         }
     }
 
@@ -1459,6 +1519,10 @@ public class MobZoneService implements Runnable {
             double dx = x + 0.5 - center.getX();
             double dz = z + 0.5 - center.getZ();
             if (dx * dx + dz * dz > reachSq) {
+                continue;
+            }
+            // only inside the wall, a few blocks off it (the disk also covers meadows, the shore and the road)
+            if (borderlands && !BorderlandsGround.spawnable(world, x, z, preferCrypt)) {
                 continue;
             }
             world.getChunkAt(x >> 4, z >> 4);
@@ -1639,6 +1703,10 @@ public class MobZoneService implements Runnable {
             double dx = x + 0.5 - center.getX();
             double dz = z + 0.5 - center.getZ();
             if (dx * dx + dz * dz > reachSq) {
+                continue;
+            }
+            // only inside the wall, a few blocks off it (the disk also covers meadows, the shore and the road)
+            if (!BorderlandsGround.spawnable(world, x, z, false)) {
                 continue;
             }
             world.getChunkAt(x >> 4, z >> 4);

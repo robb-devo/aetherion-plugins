@@ -170,7 +170,9 @@ public final class NaturalSpawnGuard implements Listener, Runnable {
                         || isPet(living)) {
                     continue;
                 }
-                if (inBorderlands(living.getLocation(), areas, mobs)) {
+                // the Borderlands end at their wall, not at the zone's disk (2026-12-09)
+                if (inBorderlands(living.getLocation(), areas, mobs)
+                        && !BorderlandsGround.outside(living.getLocation())) {
                     continue;
                 }
                 if (inEldervale(living.getLocation(), areas, mobs)) {
