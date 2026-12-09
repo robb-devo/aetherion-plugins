@@ -1,11 +1,11 @@
 #!/bin/bash
-# The combat strand on mmo-r goes live (2026-12-09, PR 353), one round:
+# The combat strand on mmo-r goes live (2026-12-09, PR 353 and 354), one round:
 #   pack:  the served pack built on the PC from the live one (served.zip): the five boss bodies (76 part models,
 #          an atlas a boss), the model that shows nothing for what a hidden boss holds, six boss weapons.
 #          pack.path names the served zip, the proxy's url must serve exactly that file, live.sha1 is the sha1 of
 #          the zip the PC built from.
 #   jars:  Items, Quests, BossEngine: each server gets exactly those it already loads, each keeps its live file
-#          name. All of a server's jars go in one stop.
+#          name. All of a server's jars go in one stop. BossEngine carries the boss hits by gear (PR 354).
 #   files: plugins/BossEngine/bosses/hollow_lurker.yml and pathwarden.yml where they exist: the Lurker's 32 diamond
 #          blocks move to the Pathwarden and the Warped Blade gets rarer (BossEngine writes a boss file only when
 #          it is missing). Patched while that server is down, the copy from before in the backup; a file that is
@@ -63,6 +63,7 @@ names "$IJ" 'de/aetherion/items/item/BossWeaponLook.class' 'gravwell_cleaver' ||
 has_class "$QJ" 'de/aetherion/quests/listener/FightRoad.class' || { echo "!! the Quests jar has no FightRoad (the combat road)"; fail=1; }
 has_class "$QJ" 'de/aetherion/quests/listener/RiteTuning.class' || { echo "!! the Quests jar has no RiteTuning"; fail=1; }
 has_class "$BJ" 'de/aetherion/bossengine/body/BossBody.class' || { echo "!! the BossEngine jar has no boss bodies"; fail=1; }
+has_class "$BJ" 'de/aetherion/bossengine/combat/BossDamage.class' || { echo "!! the BossEngine jar has no BossDamage (boss hits by gear, PR 354)"; fail=1; }
 has_class "$BJ" 'de/aetherion/bossengine/util/BossSay.class' || { echo "!! the BossEngine jar has no BossSay"; fail=1; }
 unzip -p "$BJ" boss-bodies.json 2>/dev/null | grep -aq '"pathwarden"' || { echo "!! the BossEngine jar's boss-bodies.json has no Pathwarden"; fail=1; }
 unzip -p "$BJ" bosses/pathwarden.yml 2>/dev/null | grep -aq 'DIAMOND_BLOCK' || { echo "!! the BossEngine jar's pathwarden.yml does not pay the diamond blocks"; fail=1; }
@@ -161,7 +162,7 @@ declare -A RESULT ERRS
 # proof <alias> <dir> <inode> <lines>: what this start itself says about the round (the rest shows after a test)
 proof() {
   local a=$1 d=$2
-  boot_log "$d" "$3" "$4" | grep -aE "\\[Proof\\]|Boss bodies|Borderlands ground|Patrol wrecks|\\[Startup\\]" \
+  boot_log "$d" "$3" "$4" | grep -aE "\\[Proof\\]|Boss bodies|Boss damage|Borderlands ground|Patrol wrecks|\\[Startup\\]" \
     | sed -E 's/^\[[0-9:]+ [A-Z]+\]: //' | san | cut -c1-200 | head -14 | sed "s/^/  proof $a: /"
 }
 deploy_one() { # deploy_one <alias> <why>
