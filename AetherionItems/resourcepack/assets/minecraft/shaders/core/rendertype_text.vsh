@@ -9,6 +9,7 @@
 //                (top at 3 / 27 / 52 GUI px), part = (code - 40) % 8: 0 disc, 1 marker (y = b - 64),
 //                2..7 a label row at y = 66 + 4 * (part - 2).
 // or (77, 64 * state + palette, y): the cards under the radar, y px below the radar block's top (same state);
+//   state 3: the left column under the status tile (the notes), y px under the tile's top;
 // or (78, palette, y + 128): the focus element, y px from the middle of the screen, centred like the crosshair;
 // or (79, 16 * mode + p, 64 * fade + palette): the screen art. fade 0..3 draws it at 100 / 75 / 50 / 25 %.
 //   mode 0..3   a corner of the screen (tl, tr, bl, br), SCREEN_INSET px in; p moves it 4 * p px inwards (down
@@ -149,9 +150,15 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
     float startX = floor(ceil(guiW - 0.01) * 0.5);
     vec2 local = vec2(pos.x - startX, pos.y - 10.0);
     if (c.r == 77) {
-        // a card under the radar: same right margin, same steps under the effect icons
+        // a card under the radar: same right margin, same steps under the effect icons;
+        // state 3: the left column under the status tile (the notes), y px under the tile's top
         int cardState = c.g / 64;
         col.rgb = PALETTE[min(c.g - cardState * 64, PAL_N - 1)];
+        if (cardState == 3) {
+            pos.x = (MARGIN + local.x) * k;
+            pos.y = (MARGIN + local.y + float(c.b)) * k;
+            return false;
+        }
         float cardTop = cardState == 0 ? 3.0 : (cardState == 1 ? 27.0 : 52.0);
         float cardLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
         pos.x = (cardLeft + local.x) * k;

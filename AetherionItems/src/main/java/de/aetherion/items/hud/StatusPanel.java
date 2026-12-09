@@ -96,10 +96,11 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
             below = place(pen, player, state);
         }
         // Core's HUD manager: bars that are not on top as cards under the radar, the timing moment under the crosshair
-        // top right is ordered (Robb 2026-12-06): the mission first and biggest, then the other cards, then the
-        // short notes (a step done, something new, a pet's EXP), newest on top
-        int notesTop = HudSlots.cards(pen, player, state, below + 3);
-        HudSlots.notes(pen, player, state, notesTop, tick);
+        // top right is ordered (Robb 2026-12-06): the mission first and biggest, then the other cards, smaller.
+        // The short notes (a step done, something new, a pet's EXP) sit on the left under the status tile, newest
+        // on top (Robb 2026-12-09: infos left, missions right)
+        HudSlots.cards(pen, player, state, below + 3);
+        HudSlots.notes(pen, player, HudSlots.PLATE_H[cds] + 4, tick);
         HudSlots.swing(pen, player);
         HudSlots.focus(pen, player);
         boolean moving = HudSlots.moving || expMoving;

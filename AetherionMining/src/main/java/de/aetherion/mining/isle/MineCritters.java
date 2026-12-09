@@ -63,10 +63,11 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class MineCritters implements Listener {
 
     public enum Kind {
-        CINDER_MITE("Cinder Mite", "§6", 2, 0.34d, false, 20 * 40, 3),
+        // 2026-12-09 (Robb: too many mobs down here, "es ist ne mining area"): two biters at a time, not three/four
+        CINDER_MITE("Cinder Mite", "§6", 2, 0.34d, false, 20 * 40, 2),
         GLOAM_MOTH("Gloam Moth", "§b", 1, 0.42d, true, 20 * 20, 2),
         STONEJAW("Stonejaw", "§4", 16, 0.22d, false, 20 * 120, 1),
-        SHARDLING("Shardling", "§d", 3, 0.3d, true, 20 * 45, 4);
+        SHARDLING("Shardling", "§d", 3, 0.3d, true, 20 * 45, 2);
 
         final String display;
         final String color;
@@ -107,7 +108,7 @@ public final class MineCritters implements Listener {
     }
 
     private static final int TICK_STEP = 2;
-    private static final int GLOBAL_CAP = 32;
+    private static final int GLOBAL_CAP = 20;
     private static final long STONEJAW_COOLDOWN_MS = 10L * 60_000L;
 
     private final class Critter {

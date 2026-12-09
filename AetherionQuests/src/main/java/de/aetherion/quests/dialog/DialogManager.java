@@ -641,7 +641,7 @@ public class DialogManager implements Listener {
 
         void start() {
             activeDialogNpc.put(playerId, npc.getId());
-            schedule(DialogPace.untilFree(player));
+            schedule(DialogPace.untilFree(player, npc.getId()));
         }
 
         private void schedule(long delay) {
@@ -695,9 +695,9 @@ public class DialogManager implements Listener {
                     return;
                 }
             }
-            long busy = DialogPace.untilFree(player);
+            long busy = DialogPace.untilFree(player, npc == null ? null : npc.getId());
             if (busy > 0L) {
-                // Someone (often the same NPC's greeting) is mid-line: let it land first.
+                // The same NPC's greeting is mid-line: let it land first (another NPC's lines never hold it up).
                 schedule(busy);
                 return;
             }
@@ -713,7 +713,7 @@ public class DialogManager implements Listener {
             if (talk == null || npc == null || !talk.line(player, npc.getId(), npc.getName(), line)) {
                 de.aetherion.core.api.Spoken.line(player, npc == null ? null : npc.getName(), line);
             }
-            DialogPace.mark(player, line);
+            DialogPace.mark(player, npc == null ? null : npc.getId(), line);
             // Last line: the offer / topics land as it finishes typing; otherwise the full beat.
             schedule(index >= lines.length ? DialogPace.untilReplies(player) : DialogPace.beat(line));
         }

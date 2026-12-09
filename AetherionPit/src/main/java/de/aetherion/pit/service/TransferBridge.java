@@ -54,7 +54,7 @@ public final class TransferBridge implements PluginMessageListener {
             plugin.getLogger().warning("Tutorial gate failed for " + player.getName() + ": " + ex);
         }
         if (isle) {
-            player.sendMessage(german(player)
+            note(player, german(player)
                     ? "§e✦ §7Erster Halt: §fMorningbell§7, die Insel, auf der alle anfangen…"
                     : "§e✦ §7First stop: §fMorningbell§7, the island where everyone starts…");
             if (connect(player, gate.isleServer())) {
@@ -62,7 +62,7 @@ public final class TransferBridge implements PluginMessageListener {
             }
             return;
         }
-        player.sendMessage(german(player) ? "§5✦ §7Auf nach §f" + displayName + "§7…" : "§5✦ §7Crossing to §f" + displayName + "§7…");
+        note(player, german(player) ? "§5✦ §7Auf nach §f" + displayName + "§7…" : "§5✦ §7Crossing to §f" + displayName + "§7…");
         connect(player, target);
     }
 
@@ -81,7 +81,7 @@ public final class TransferBridge implements PluginMessageListener {
         }
         boolean de = german(player);
         if (!gate.enabled()) {
-            player.sendMessage(de ? "§7Morningbell ist gerade geschlossen." : "§7Morningbell is closed right now.");
+            note(player, de ? "§7Morningbell ist gerade geschlossen." : "§7Morningbell is closed right now.");
             return;
         }
         if (debounced(player)) {
@@ -95,19 +95,19 @@ public final class TransferBridge implements PluginMessageListener {
             way = null;
         }
         if (way == null) {
-            player.sendMessage(de ? "§7Morningbell ist gerade geschlossen." : "§7Morningbell is closed right now.");
+            note(player, de ? "§7Morningbell ist gerade geschlossen." : "§7Morningbell is closed right now.");
             return;
         }
         switch (way) {
-            case LESSON -> player.sendMessage(de
+            case LESSON -> note(player, de
                     ? "§e✦ §7Erster Halt: §fMorningbell§7, die Insel, auf der alle anfangen…"
                     : "§e✦ §7First stop: §fMorningbell§7, the island where everyone starts…");
             case VISIT -> {
-                player.sendMessage(de ? "§e✦ §7Die Fähre nach §fMorningbell§7…" : "§e✦ §7The ferry to §fMorningbell§7…");
-                player.sendMessage(de ? "§8Die Lektionen noch einmal, mit leeren Taschen: §7/tutorial replay"
-                        : "§8The lessons once more, with empty pockets: §7/tutorial replay");
+                // one line over the hotbar: a second would replace the first
+                note(player, de ? "§e✦ §7Die Fähre nach §fMorningbell§7… §8Lektionen noch mal: §7/tutorial replay"
+                        : "§e✦ §7The ferry to §fMorningbell§7… §8Lessons once more: §7/tutorial replay");
             }
-            case REPLAY -> player.sendMessage(de
+            case REPLAY -> note(player, de
                     ? "§e✦ §7Die Lektionen von §fMorningbell§7, noch einmal. Dein Charakter bleibt unangetastet, wo er ist: Auf der Insel startest du mit leeren Taschen."
                     : "§e✦ §7The lessons of §fMorningbell§7, once more. Your character stays where it is, untouched: on the island you start with empty pockets.");
         }
@@ -130,17 +130,30 @@ public final class TransferBridge implements PluginMessageListener {
                 toMain = false;
             }
             if (toMain) {
-                player.sendMessage(de
+                note(player, de
                         ? "§7Die Fähre nach Morningbell fährt gerade nicht. Es geht direkt nach §f" + displayName + "§7…"
                         : "§7The ferry to Morningbell is not sailing right now. Taking you straight to §f" + displayName + "§7…");
                 connectingUntil.remove(player.getUniqueId());
                 connect(player, target);
             } else {
-                player.sendMessage(de
+                note(player, de
                         ? "§7Die Fähre nach Morningbell antwortet gerade nicht. Versuch es gleich noch mal."
                         : "§7The ferry to Morningbell is not answering right now. Try again in a moment.");
             }
         }, ISLE_WAIT_TICKS);
+    }
+
+    /**
+     * Over the hotbar, never in the chat (Robb 2026-12-09: the "First stop: Morningbell" line rode along into the
+     * isle's chat; chat is for people): a line about the trip is gone once the player arrives.
+     */
+    private static void note(Player player, String legacy) {
+        try {
+            de.aetherion.core.api.ActionBarLane.show(player, legacy, 80);
+        } catch (LinkageError ex) {
+            player.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                    .deserialize(legacy));
+        }
     }
 
     private boolean debounced(Player player) {
@@ -163,7 +176,7 @@ public final class TransferBridge implements PluginMessageListener {
             return true;
         } catch (Exception ex) {
             connectingUntil.remove(player.getUniqueId());
-            player.sendMessage(german(player) ? "§cDer Wechsel nach " + displayName + " hat nicht geklappt."
+            note(player, german(player) ? "§cDer Wechsel nach " + displayName + " hat nicht geklappt."
                     : "§cCould not transfer to " + displayName + ".");
             plugin.getLogger().warning("Transfer failed: " + ex.getMessage());
             return false;

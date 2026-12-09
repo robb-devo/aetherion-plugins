@@ -55,7 +55,7 @@ public final class TalkAccessImpl implements TalkAccess {
         if (ux.wouldPage(player, speakerId) && ux.line(player, speakerId, GuestSpeakers.displayName(speakerId), filled)) {
             return true;
         }
-        long delay = DialogPace.reserve(player, filled);
+        long delay = DialogPace.reserve(player, speakerId, filled);
         if (delay <= 0L) {
             ux.line(player, speakerId, GuestSpeakers.displayName(speakerId), filled);
             return ux.isTalkingWith(player, speakerId);
@@ -64,9 +64,11 @@ public final class TalkAccessImpl implements TalkAccess {
         if (plugin == null) {
             return false;
         }
+        int booked = DialogPace.generation(player);
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             TalkUx now = TalkUx.get();
-            if (now != null && player.isOnline() && GuestSpeakers.has(speakerId)) {
+            // dropped when the player went on to another NPC meanwhile
+            if (now != null && player.isOnline() && GuestSpeakers.has(speakerId) && DialogPace.generation(player) == booked) {
                 now.line(player, speakerId, GuestSpeakers.displayName(speakerId), filled);
             }
         }, delay);

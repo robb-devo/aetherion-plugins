@@ -16,6 +16,9 @@ import org.bukkit.entity.Player;
 public final class MineIsleHook {
 
     private static volatile boolean broken;
+    /** The isle's banded rock (AetherionMining MiningBlocks.ROCK). */
+    private static final java.util.Set<Material> ROCK = java.util.Set.of(
+            Material.ANDESITE, Material.COBBLESTONE, Material.TUFF, Material.COBBLED_DEEPSLATE);
 
     private MineIsleHook() {
     }
@@ -29,6 +32,27 @@ public final class MineIsleHook {
             broken = true;
             java.util.logging.Logger.getLogger("AetherionItems").warning(
                     "Mining Isle hooks off — Core/Mining jar predates them (" + error.getClass().getSimpleName() + ").");
+        }
+    }
+
+    /**
+     * The stone a block of the isle's banded rock counts as where the isle lets it be mined (STONE, or DEEPSLATE for
+     * cobbled deepslate); the block's own type everywhere else.
+     */
+    public static Material asStone(org.bukkit.block.Block block) {
+        Material type = block == null ? null : block.getType();
+        MiningAccess mining = mining();
+        if (mining == null || type == null || !ROCK.contains(type)) {
+            return type;
+        }
+        try {
+            if (mining.minedAsStone(block)) {
+                return type == Material.COBBLED_DEEPSLATE ? Material.DEEPSLATE : Material.STONE;
+            }
+            return type;
+        } catch (LinkageError error) {
+            off(error);
+            return type;
         }
     }
 

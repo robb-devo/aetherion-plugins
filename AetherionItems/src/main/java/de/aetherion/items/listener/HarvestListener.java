@@ -97,7 +97,8 @@ public class HarvestListener implements Listener {
             clearBreakSpeed(player);
             return;
         }
-        Material material = block.getType();
+        // the Mining Isle's banded rock is stone where the isle lets it be mined (2026-12-09)
+        Material material = de.aetherion.items.mining.MineIsleHook.asStone(block);
         if (!allowsHarvestTool(player, material)) {
             event.setCancelled(true);
             clearBreakSpeed(player);
@@ -124,7 +125,7 @@ public class HarvestListener implements Listener {
             return;
         }
         event.setInstaBreak(false);
-        applyBreakSpeed(player, block, miningPower
+        applyBreakSpeed(player, block, material, miningPower
                 + de.aetherion.items.mining.MineIsleHook.speedPower(player, material, block.getLocation()));
     }
 
@@ -146,7 +147,7 @@ public class HarvestListener implements Listener {
             // Islands: vanilla drops, no Fortune payout, no skill XP (a placed block could be farmed forever).
             return;
         }
-        Material material = block.getType();
+        Material material = de.aetherion.items.mining.MineIsleHook.asStone(block);
         if (!allowsHarvestTool(player, material)) {
             event.setCancelled(true);
             if (!holdingWeapon(player)) {
@@ -373,7 +374,10 @@ public class HarvestListener implements Listener {
             return;
         }
         ItemStack tool = new ItemStack(HarvestRules.log(material) ? Material.NETHERITE_AXE : Material.NETHERITE_PICKAXE);
-        Collection<ItemStack> drops = block.getDrops(tool, player);
+        Collection<ItemStack> drops = block.getType() != material && (material == Material.STONE || material == Material.DEEPSLATE)
+                // the isle's banded rock, mined as stone: stone's drop
+                ? List.of(new ItemStack(material == Material.DEEPSLATE ? Material.COBBLED_DEEPSLATE : Material.COBBLESTONE))
+                : block.getDrops(tool, player);
         if (drops.isEmpty()) {
             drops = List.of(new ItemStack(material));
         }
@@ -552,14 +556,14 @@ public class HarvestListener implements Listener {
         ));
     }
 
-    private void applyBreakSpeed(Player player, Block block, double miningPower) {
+    private void applyBreakSpeed(Player player, Block block, Material material, double miningPower) {
         clearBreakSpeed(player);
         AttributeInstance attribute = player.getAttribute(Attribute.PLAYER_BLOCK_BREAK_SPEED);
         if (attribute == null) {
             return;
         }
-        int desired = HarvestRules.canHarvest(block.getType(), miningPower)
-                ? HarvestRules.ticks(block.getType(), miningPower)
+        int desired = HarvestRules.canHarvest(material, miningPower)
+                ? HarvestRules.ticks(material, miningPower)
                 : 400;
         float vanilla = block.getBreakSpeed(player);
         if (vanilla <= 0.00001f) {

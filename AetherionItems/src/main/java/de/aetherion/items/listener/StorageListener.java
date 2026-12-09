@@ -536,12 +536,10 @@ public class StorageListener implements Listener {
             );
 
 
-            player.sendMessage(
-                    ChatColor.GREEN
-                            + "Storage Page "
-                            + nextPage
-                            + " unlocked!"
-            );
+            // over the hotbar, in the player's language (C4)
+            de.aetherion.core.api.ActionBarLane.show(player, ChatColor.GREEN
+                    + (de.aetherion.core.api.AetherServices.german(player)
+                    ? "Lagerseite " + nextPage + " freigeschaltet!" : "Storage Page " + nextPage + " unlocked!"), 60);
 
 
             saveCurrentPage(

@@ -104,6 +104,10 @@ final class LullLift implements Listener {
     /** The open shaft between the landings (a player's middle): the jetties end at z -23, the ring's bridge at -20. */
     private static final double VOID_NORTH = LullShape.LIFT_Z - LullShape.LIFT_HALF;
     private static final double VOID_SOUTH = LullShape.LIFT_Z + LullShape.LIFT_HALF + 1.0;
+    /** A cage is blocks only while a player is this close to the shaft (blocks, on the level). */
+    private static final double SHOW_R = 44.0;
+    /** The cage's blocks are drawn out to this view range (x 64 blocks). */
+    private static final float CAGE_VIEW = 1.0f;
     /** How far over the Kernring a rider from Kalle's chain shaft on the isle starts the last stretch down. */
     private static final double ARRIVE_DROP = 9.0;
 
@@ -230,17 +234,35 @@ final class LullLift implements Listener {
 
     private void start() {
         int half = roundTicks() / 2;
+        World world = lv.world();
         for (int lane = 0; lane < 2; lane++) {
             for (int k = 0; k < 2; k++) {
                 Cage cage = new Cage(lane, false);
-                // the two lanes a quarter round apart, so the stops are served in turn
-                cage.wait = k * half + lane * (half / 2);
                 cage.y = cage.startY();
+                // the two lanes a quarter round apart, so the stops are served in turn; the cages start out spread
+                // along their round already (run on as numbers), so the first one is never half a round away
+                int phase = k * half + lane * (half / 2);
+                for (int t = 0; t < phase; t++) {
+                    move(cage, world, false);
+                }
                 cages.add(cage);
             }
         }
         running = true;
         lv.cast().crank(true);
+    }
+
+    /** True when a player in the Lullveins is close enough to the shaft to see a cage. */
+    private static boolean nearShaft(World world) {
+        for (Player player : world.getPlayers()) {
+            Location at = player.getLocation();
+            double dx = at.getX() - CAGE_X;
+            double dz = at.getZ() - CAGE_Z;
+            if (dx * dx + dz * dz < SHOW_R * SHOW_R) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Takes every cage off the chains (nobody is here, or the shaft's chunks are not loaded). */
@@ -276,8 +298,9 @@ final class LullLift implements Listener {
         if (!running) {
             start();
         }
+        boolean shown = nearShaft(world);
         for (Cage cage : List.copyOf(cages)) {
-            move(cage, world);
+            move(cage, world, shown);
         }
         for (Player player : world.getPlayers()) {
             if (!riding(player)) {
@@ -286,20 +309,27 @@ final class LullLift implements Listener {
         }
     }
 
-    private void move(Cage cage, World world) {
+    /**
+     * One tick of a cage's round. 2026-12-09 (Robb's run: "die FPS in den Lullveins sind grauenhaft, seit der
+     * Paternoster die ganze Zeit fährt"): the round always runs on as numbers, but the cage is blocks only while
+     * somebody is near the shaft ({@code shown}); everywhere else in the Lullveins there is nothing to draw.
+     */
+    private void move(Cage cage, World world, boolean shown) {
         if (cage.wait > 0) {
             cage.wait--;
             return;
         }
-        if (!loaded(world, cage)) {
-            // nobody near enough to see it: it stands still until its chunk is back
-            return;
-        }
-        if (!cage.live()) {
+        boolean show = shown && world != null && loaded(world, cage);
+        if (show && !cage.live()) {
             cage.riders.clear();
             build(cage, world);
+        } else if (!show && cage.live()) {
+            hide(cage);
         }
-        riders(cage, world);
+        boolean live = cage.live();
+        if (live) {
+            riders(cage, world);
+        }
         if (cage.dwell > 0) {
             cage.dwell--;
             if (cage.dwell == 0) {
@@ -314,7 +344,9 @@ final class LullLift implements Listener {
                 }
                 cage.next++;
                 cage.age = 0;
-                sound(cage, world, Sound.BLOCK_CHAIN_PLACE, 0.8f, 0.6f);
+                if (live) {
+                    sound(cage, world, Sound.BLOCK_CHAIN_PLACE, 0.8f, 0.6f);
+                }
             }
             return;
         }
@@ -323,8 +355,10 @@ final class LullLift implements Listener {
         double left = Math.abs(target - cage.y);
         double step = step(left, cage.age++, toStop);
         cage.y += Math.signum(target - cage.y) * step;
-        place(cage);
-        if (cage.age % 14 == 0) {
+        if (live) {
+            place(cage);
+        }
+        if (live && cage.age % 14 == 0) {
             for (Rider rider : cage.riders.values()) {
                 rider.player.playSound(rider.player.getLocation(), Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.6f,
                         0.6f + ThreadLocalRandom.current().nextFloat() * 0.2f);
@@ -336,7 +370,9 @@ final class LullLift implements Listener {
         if (toStop) {
             Stop here = cage.stops()[cage.next];
             cage.dwell = DWELL;
-            sound(cage, world, Sound.BLOCK_IRON_DOOR_OPEN, 0.7f, 0.9f);
+            if (live) {
+                sound(cage, world, Sound.BLOCK_IRON_DOOR_OPEN, 0.7f, 0.9f);
+            }
             for (Rider rider : List.copyOf(cage.riders.values())) {
                 boolean de = LullText.de(rider.player);
                 if (rider.exitAt == here) {
@@ -357,6 +393,14 @@ final class LullLift implements Listener {
         cage.y = cage.startY();
         cage.next = 0;
         cage.age = 0;
+    }
+
+    /** Nobody near enough to see it: its blocks go and it runs on as numbers (anyone still on it gets off first). */
+    private void hide(Cage cage) {
+        for (Rider rider : List.copyOf(cage.riders.values())) {
+            setDown(cage, rider, rider.player.isOnline() && lv.isLull(rider.player.getWorld()) ? nearestStop(cage.y) : null);
+        }
+        strike(cage);
     }
 
     /** Moves the cage's carrier and every rider's seat to its height. */
@@ -633,7 +677,7 @@ final class LullLift implements Listener {
             d.setPersistent(false);
             d.addScoreboardTag(Lullveins.PROP_TAG);
             d.setTeleportDuration(2);
-            d.setViewRange(2.0f);
+            d.setViewRange(CAGE_VIEW);
         });
         BlockData deck = Material.DARK_OAK_PLANKS.createBlockData();
         BlockData copper = Material.WAXED_CUT_COPPER.createBlockData();
@@ -678,7 +722,7 @@ final class LullLift implements Listener {
             i.addScoreboardTag(Lullveins.PROP_TAG);
             i.setItemStack(lampItem());
             i.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            i.setViewRange(2.0f);
+            i.setViewRange(CAGE_VIEW);
             i.setBrightness(new Display.Brightness(15, 15));
             i.setTransformation(new Transformation(new Vector3f(0f, 2.18f - (float) SEAT_UP, 0f), new Quaternionf(),
                     new Vector3f(1.2f), new Quaternionf()));
@@ -714,7 +758,7 @@ final class LullLift implements Listener {
             b.setPersistent(false);
             b.addScoreboardTag(Lullveins.PROP_TAG);
             b.setBlock(data);
-            b.setViewRange(2.0f);
+            b.setViewRange(CAGE_VIEW);
             b.setBrightness(new Display.Brightness(13, 15));
             b.setTransformation(new Transformation(translation, new Quaternionf(), new Vector3f(w, h, d), new Quaternionf()));
         });

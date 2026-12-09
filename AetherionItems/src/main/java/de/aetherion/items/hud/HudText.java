@@ -190,6 +190,51 @@ final class HudText {
         return out;
     }
 
+    /**
+     * A title's rows: the parts between {@code ¦} marks (2026-12-09, Otto's orders one per line), each trimmed. A
+     * title without a mark is one row.
+     */
+    static List<List<Run>> rows(List<Run> runs) {
+        List<List<Run>> rows = new ArrayList<>();
+        List<Run> row = new ArrayList<>();
+        for (Run run : runs) {
+            String text = run.text();
+            int from = 0;
+            int mark;
+            while ((mark = text.indexOf('\u00a6', from)) >= 0) {
+                if (mark > from) {
+                    row.add(new Run(text.substring(from, mark), run.tint(), run.bold()));
+                }
+                rows.add(trimmed(row));
+                row = new ArrayList<>();
+                from = mark + 1;
+            }
+            if (from < text.length()) {
+                row.add(from == 0 ? run : new Run(text.substring(from), run.tint(), run.bold()));
+            }
+        }
+        rows.add(trimmed(row));
+        rows.removeIf(HudText::blank);
+        return rows;
+    }
+
+    private static List<Run> trimmed(List<Run> row) {
+        List<Run> out = new ArrayList<>(row);
+        while (!out.isEmpty() && out.get(0).text().isBlank()) {
+            out.remove(0);
+        }
+        while (!out.isEmpty() && out.get(out.size() - 1).text().isBlank()) {
+            out.remove(out.size() - 1);
+        }
+        if (!out.isEmpty()) {
+            Run first = out.get(0);
+            out.set(0, new Run(first.text().stripLeading(), first.tint(), first.bold()));
+            Run last = out.get(out.size() - 1);
+            out.set(out.size() - 1, new Run(last.text().stripTrailing(), last.tint(), last.bold()));
+        }
+        return out;
+    }
+
     static int width(List<Run> line) {
         int px = 0;
         for (Run run : line) {

@@ -139,6 +139,7 @@ public final class MineIsle implements Listener, StatProvider {
         scenes.start();
         lift.start();
         contracts.start();
+        de.aetherion.mining.MiningBlocks.rockWhere(this::rockMineable);
         try {
             ActiveEquipmentStats.registerProvider(this);
             itemsHooked = true;
@@ -151,6 +152,7 @@ public final class MineIsle implements Listener, StatProvider {
 
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        de.aetherion.mining.MiningBlocks.rockWhere(null);
         contracts.shutdown();
         lift.shutdown();
         scenes.shutdown();
@@ -231,11 +233,12 @@ public final class MineIsle implements Listener, StatProvider {
         }
         Block block = event.getBlock();
         Material material = block.getType();
-        if (!MiningBlocks.allows(material) && !AmethystMine.counts(material)) {
+        if (!MiningBlocks.allows(block) && !AmethystMine.counts(material)) {
             return;
         }
         IsleOre ore = IsleOre.fromBlock(material);
-        if (ore == null && (material == Material.STONE || material == Material.DEEPSLATE)) {
+        if (ore == null && (material == Material.STONE || material == Material.DEEPSLATE
+                || MiningBlocks.minedAsStone(block))) {
             ore = IsleOre.STONE;
         }
         if (ore == null) {
@@ -615,6 +618,31 @@ public final class MineIsle implements Listener, StatProvider {
     }
 
     /** Where a death at {@code died} brings this player back on the isle, or null when that was not on the isle. */
+    /**
+     * Where the pillar's banded rock (andesite, tuff, cobblestone, cobbled deepslate) is mined like stone: in every
+     * quarry and shaft, and everywhere under the town except the station halls (their paving stays put). Robb
+     * 2026-12-09: Wick's Bench was full of blocks a pick could not touch.
+     */
+    private boolean rockMineable(Block block) {
+        Location at = block.getLocation().add(0.5, 0.5, 0.5);
+        if (!MineWorld.onIsle(plugin, at)) {
+            return false;
+        }
+        for (MineDistricts.District district : districts.all()) {
+            if ((district.kind() == MineDistricts.Kind.QUARRY || district.kind() == MineDistricts.Kind.SHAFT)
+                    && district.contains(at)) {
+                return true;
+            }
+        }
+        Location landing = MineWorld.landing(plugin);
+        double townFloor = landing != null && landing.getWorld() == at.getWorld() ? landing.getY() - 7.0d : 83.0d;
+        if (at.getY() > townFloor) {
+            return false;
+        }
+        MineDistricts.District here = districts.at(at);
+        return here == null || here.kind() != MineDistricts.Kind.HALL;
+    }
+
     public Location respawnSpot(Player player, Location died) {
         if (player == null || died == null || !MineWorld.onIsle(plugin, died)) {
             return null;
@@ -687,6 +715,22 @@ public final class MineIsle implements Listener, StatProvider {
 
     MineCompass compass() {
         return compass;
+    }
+
+    /**
+     * {@code /otto} (2026-12-09, Robb: "wir brauchen immernoch ein /otto"): Otto's Contract Office wherever the player
+     * is on this server, orders handed in from there as at his desk. Only once they have met him (the walk to his
+     * office stays the first lesson); before that the compass points to him.
+     */
+    public void ottoAnywhere(Player player) {
+        if (!player.hasPermission("aetherion.mines.admin") && !profiles().of(player).met(MineRole.CLERK)) {
+            de.aetherion.core.api.ActionBarLane.show(player, MineText.legacy(MineLesson.t(player,
+                    "§7Meet §6Otto §7in his Contract Office first: the compass shows the way.",
+                    "§7Triff §6Otto §7erst in seinem Contract Office: der Kompass zeigt den Weg.")), 70);
+            compass().guide(player, MineRole.CLERK);
+            return;
+        }
+        menus().openContracts(player);
     }
 
     MineMenus menus() {

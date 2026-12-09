@@ -802,7 +802,10 @@ public final class Strands {
                         .replace("{c}", Integer.toString(Math.min(2, inv.compCopper)))
                         .replace("{i}", Integer.toString(Math.min(2, inv.compIron)));
                 if (onIsle) {
-                    yield new View(Pick.MINE, stage.name(), ANYWHERE, label, status, goal, null, "RECIPES", null);
+                    // the Journal's Recipes tile wears the call ring here: it leads on to Pickaxe 3's page, where the
+                    // Insta Craft button lists what is still missing (2026-12-09, Robb: "ist im journal recipes
+                    // farblich markiert, aber wenn ich drauf gehe, wird nichts weiter angezeigt")
+                    yield new View(Pick.MINE, stage.name(), ANYWHERE, label, status, goal, null, "RECIPES", "mining_pickaxe_3");
                 }
                 // off the isle the arrow leads to the pad: say so, not only what the pickaxe needs (Robb 2026-12-04:
                 // "wieso hat es auf das portal zur insel gezeigt")

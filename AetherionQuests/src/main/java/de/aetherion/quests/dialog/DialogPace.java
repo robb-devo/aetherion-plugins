@@ -51,11 +51,19 @@ public final class DialogPace {
     /** Reply chips land this long after the last line has typed out (the read gap is for lines). */
     public static final long REPLY_LAG_TICKS = 8L;
 
-    /** Per player: when the last booked line is fully typed, and when the clock is free again. */
-    private record Clock(long typedAt, long freeAt) {
+    /**
+     * Per player: when the last booked line is fully typed, when the clock is free again, and whose lines are booked
+     * ({@code null} when the booking said nothing about it).
+     */
+    private record Clock(long typedAt, long freeAt, String speaker) {
     }
 
     private static final Map<UUID, Clock> CLOCKS = new ConcurrentHashMap<>();
+    /**
+     * Per player: bumped whenever another NPC takes the clock over (or it is forgotten). A line booked for later
+     * remembers the number it was booked under and is dropped when it changed: the player went on to someone else.
+     */
+    private static final Map<UUID, Integer> GENS = new ConcurrentHashMap<>();
 
     private DialogPace() {
     }
@@ -101,15 +109,49 @@ public final class DialogPace {
      * has typed out and been read.
      */
     public static long reserve(Player player, String line) {
+        return reserve(player, null, line);
+    }
+
+    /**
+     * {@link #reserve(Player, String)} for a line of {@code speaker}. A different NPC's lines never make this one wait:
+     * the player clicked someone new, so the clock is theirs at once and the old NPC's booked lines are dropped (see
+     * {@link #generation}). Robb 2026-12-09: "manche npcs reagieren enorm verzögert, wenn man sie anspricht. man
+     * klickt also intuitiv mehrmals bis es dann irgendwann geht" (the opener waited for the last NPC's lines and
+     * read gaps, and every extra click booked one more opener behind them).
+     */
+    public static long reserve(Player player, String speaker, String line) {
         if (player == null) {
             return 0L;
         }
+        UUID id = player.getUniqueId();
         long now = now();
-        Clock clock = CLOCKS.get(player.getUniqueId());
-        long start = clock == null ? now : Math.max(now, clock.freeAt());
+        Clock clock = CLOCKS.get(id);
+        long start;
+        if (clock == null || clock.freeAt() <= now) {
+            start = now;
+        } else if (takesOver(clock, speaker)) {
+            start = now;
+            bump(id);
+        } else {
+            start = clock.freeAt();
+        }
         long typed = start + typeTicks(line);
-        CLOCKS.put(player.getUniqueId(), new Clock(typed, typed + readGapTicks));
+        String owner = speaker != null ? speaker : clock == null ? null : clock.speaker();
+        CLOCKS.put(id, new Clock(typed, typed + readGapTicks, owner));
         return start - now;
+    }
+
+    /** The player's current booking number: compare it before saying a line that was booked for later. */
+    public static int generation(Player player) {
+        return player == null ? 0 : GENS.getOrDefault(player.getUniqueId(), 0);
+    }
+
+    private static boolean takesOver(Clock clock, String speaker) {
+        return speaker != null && clock.speaker() != null && !clock.speaker().equalsIgnoreCase(speaker);
+    }
+
+    private static void bump(UUID id) {
+        GENS.merge(id, 1, Integer::sum);
     }
 
     /** A line is being spoken right now (outside {@link #reserve}): hold the clock for its slot. */
@@ -117,11 +159,23 @@ public final class DialogPace {
         if (player == null) {
             return;
         }
+        mark(player, null, line);
+    }
+
+    /** {@link #mark(Player, String)} for a line of {@code speaker} (who then owns the clock). */
+    public static void mark(Player player, String speaker, String line) {
+        if (player == null) {
+            return;
+        }
         long now = now();
         long typed = now + (line == null ? 0L : typeTicks(line));
         long free = typed + readGapTicks;
-        CLOCKS.merge(player.getUniqueId(), new Clock(typed, free),
-                (a, b) -> a.freeAt() >= b.freeAt() ? a : b);
+        CLOCKS.merge(player.getUniqueId(), new Clock(typed, free, speaker),
+                (a, b) -> {
+                    Clock later = a.freeAt() >= b.freeAt() ? a : b;
+                    String owner = b.speaker() != null ? b.speaker() : a.speaker();
+                    return new Clock(later.typedAt(), later.freeAt(), owner);
+                });
     }
 
     /** Ticks until {@code player} has nothing queued or being read (0 = free). */
@@ -131,6 +185,28 @@ public final class DialogPace {
         }
         Clock clock = CLOCKS.get(player.getUniqueId());
         return clock == null ? 0L : Math.max(0L, clock.freeAt() - now());
+    }
+
+    /**
+     * {@link #untilFree(Player)} for {@code speaker}, who is about to talk: another NPC's lines never hold them up
+     * (the clock is cleared for them and those lines are dropped, see {@link #reserve(Player, String, String)}).
+     */
+    public static long untilFree(Player player, String speaker) {
+        if (player == null) {
+            return 0L;
+        }
+        UUID id = player.getUniqueId();
+        Clock clock = CLOCKS.get(id);
+        if (clock == null) {
+            return 0L;
+        }
+        long left = clock.freeAt() - now();
+        if (left > 0L && takesOver(clock, speaker)) {
+            CLOCKS.remove(id);
+            bump(id);
+            return 0L;
+        }
+        return Math.max(0L, left);
     }
 
     /** Ticks until reply chips may appear: right after the last booked line has typed out. */
@@ -190,6 +266,7 @@ public final class DialogPace {
     public static void forget(UUID playerId) {
         if (playerId != null) {
             CLOCKS.remove(playerId);
+            bump(playerId);
         }
     }
 

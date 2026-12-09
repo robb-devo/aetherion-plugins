@@ -126,6 +126,11 @@ public final class MiningAccessImpl implements MiningAccess {
     }
 
     @Override
+    public boolean minedAsStone(org.bukkit.block.Block block) {
+        return de.aetherion.mining.MiningBlocks.minedAsStone(block);
+    }
+
+    @Override
     public Location respawnSpot(org.bukkit.entity.Player player, Location died) {
         MineIsle isle = isle();
         return isle == null ? null : isle.respawnSpot(player, died);

@@ -48,6 +48,9 @@ public final class HubCompass implements Listener {
     private static final int GATE_OPEN = 0xE9B4;
     private static final int LOC = 0xE750;
     private static final int BIG = 0xE880;
+    /** The mission card's way arrow (gen_carrier.py CP_ARROW, + 0..7 eighths clockwise from ahead), 7 px and a gap. */
+    private static final int WAY = 0xE748;
+    private static final int WAY_W = 8;
     private static final char NEG = '';
     private static final char POS = '';
     private static final int RADAR_W = 64;
@@ -175,11 +178,28 @@ public final class HubCompass implements Listener {
         mark(pen, state, here, yaw, gate.getX(), gate.getZ(), dist < HERE ? GATE_OPEN : GATE);
         mark(pen, state, here, yaw, here.getX(), here.getZ() - RANGE * 4, NORTH);
         String label = (HubHolograms.german(player) ? "MONDTOR " : "MOON GATE ") + Math.round(dist) + "M";
-        int width = bigWidth(label) + 2 * LOC_CAP + 2;
+        // 2026-12-09 (Robb: "im hub-hub, gern auch oben rechts beim kompass, eine art pfeil auch nochmal zum portal
+        // zeigen lassen"): the mission card's drawn way arrow in front of the gate's name, turning with the view
+        int arrow = dist < HERE ? -1 : eighth(here, yaw, gate.getX(), gate.getZ());
+        int arrowW = arrow < 0 ? 0 : WAY_W + 2;
+        int width = arrowW + bigWidth(label) + 2 * LOC_CAP + 2;
         int x0 = Math.min(RADAR_W / 2 - width / 2, RADAR_W - width);
         pen.at(x0).plate(width, radar(state, PART_LABEL, WHITE));
-        pen.at(x0 + LOC_CAP + 1).big(label, radar(state, PART_LABEL + 1, PLACE));
+        if (arrow >= 0) {
+            pen.at(x0 + LOC_CAP + 1).glyph(WAY + arrow, WAY_W, radar(state, PART_LABEL + 1, WHITE));
+        }
+        pen.at(x0 + LOC_CAP + 1 + arrowW).big(label, radar(state, PART_LABEL + 1, PLACE));
         return pen.build();
+    }
+
+    /** Where (x, z) lies from the player's view: eighths clockwise from straight ahead (0 ahead, 2 right). */
+    private static int eighth(Location here, double yaw, double x, double z) {
+        double dx = x - here.getX();
+        double dz = z - here.getZ();
+        double sx = -dx * Math.cos(yaw) - dz * Math.sin(yaw);
+        double sy = dx * Math.sin(yaw) - dz * Math.cos(yaw);
+        double angle = Math.atan2(sx, -sy);
+        return Math.floorMod((int) Math.round(angle / (Math.PI / 4.0)), 8);
     }
 
     /** Projects (x, z) into the disc (forward is up) and draws {@code glyph} centred on it, on the rim when far. */

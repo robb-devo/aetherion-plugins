@@ -44,6 +44,14 @@ public interface MiningAccess {
     // ------------------------------------------------------------------ Mining Eldervale
 
     /** True inside the Mining Eldervale footprint (isle-only skills and loops). */
+    /**
+     * A block of banded rock (andesite, tuff, cobblestone, cobbled deepslate) that the Mining Isle lets one mine like
+     * stone right here: it breaks at stone's speed, pays stone's drop and grows back like stone.
+     */
+    default boolean minedAsStone(org.bukkit.block.Block block) {
+        return false;
+    }
+
     default boolean onMineIsle(Location at) {
         return false;
     }

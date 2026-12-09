@@ -345,7 +345,7 @@ public final class MineEvents implements Listener {
         };
         for (Player visitor : MineWorld.visitors(isle.plugin())) {
             // the event bar up top carries it from here: the tease is an action bar line, not chat
-            de.aetherion.core.api.ActionBarLane.show(visitor, tease, 80);
+            de.aetherion.core.api.ActionBarLane.show(visitor, MineLesson.t(visitor, tease, teaseDe(next)), 80);
             visitor.playSound(visitor.getLocation(), sound, SoundCategory.AMBIENT, 0.9f, 0.7f);
         }
         return "§a" + next.display + " §7starting" + (district != null ? " in " + district.colored() : "") + "§7.";
@@ -372,7 +372,12 @@ public final class MineEvents implements Listener {
             }
             for (Player visitor : MineWorld.visitors(isle.plugin())) {
                 Integer count = tally.get(visitor.getUniqueId());
-                String line = switch (was) {
+                String line = de.aetherion.core.api.AetherServices.german(visitor) ? switch (was) {
+                    case RICH_VEIN -> "§eDie Ader beruhigt sich." + (count == null ? "" : " §7Du hast §f" + count + " §7reiches Erz abgebaut.");
+                    case EMBER_HOUR -> "§cDie Schmieden kühlen ab." + (count == null ? "" : " §7Du hast §f" + count + " §7Blöcke in der Glut geschlagen.");
+                    case TREMOR -> "§fDer Berg wird still." + (count == null ? "" : " §7Du hast §f" + count + " §7Schutt geräumt.");
+                    case TROLL_RUN -> "§aDas Kratzen hört auf." + (count == null ? "" : " §7Du hast §f" + count + " §7Troll" + (count == 1 ? "" : "e") + " gefällt.");
+                } : switch (was) {
                     case RICH_VEIN -> "§eThe seam settles." + (count == null ? "" : " §7You worked §f" + count + " §7rich ore.");
                     case EMBER_HOUR -> "§cThe forges bank down." + (count == null ? "" : " §7You struck §f" + count + " §7blocks in the heat.");
                     case TREMOR -> "§fThe mountain goes quiet." + (count == null ? "" : " §7You cleared §f" + count + " §7rubble.");
@@ -387,6 +392,75 @@ public final class MineEvents implements Listener {
         trollsLive.clear();
         district = null;
         return "§eMine event stopped.";
+    }
+
+    /* ---------------------------------------------------------------------
+     * Events explained (Robb 2026-12-09: "evt auch etwas, die events iwie erklären oder so?"): every miner on the
+     * isle gets a short card in the notes column when an event starts: what it is and what to do now. German
+     * accounts read all of it in German.
+     * --------------------------------------------------------------------- */
+
+    static String name(Kind kind, boolean german) {
+        if (!german) {
+            return kind.display;
+        }
+        return switch (kind) {
+            case RICH_VEIN -> "Reiche Ader";
+            case EMBER_HOUR -> "Glutstunde";
+            case TREMOR -> "Beben";
+            case TROLL_RUN -> "Trollzug";
+        };
+    }
+
+    private String teaseDe(Kind next) {
+        return switch (next) {
+            case RICH_VEIN -> "§eUnter " + (district == null ? "der Insel" : district.colored()) + " §ewacht eine Ader auf…";
+            case EMBER_HOUR -> "§cDie Schmieden unten brüllen. Der Fels wird heiß…";
+            case TREMOR -> "§fDer Berg ächzt. Halt dich fest…";
+            case TROLL_RUN -> "§aHinter den Wänden kratzt etwas…";
+        };
+    }
+
+    private String subDe() {
+        return switch (kind) {
+            case RICH_VEIN -> "§6" + district.name() + " §7· +1 Erz (50 %) und +" + RICH_XP + " EXP pro Erz";
+            case EMBER_HOUR -> "§7Kristallfunde ×" + (int) EMBER_MULT + " für zwei Minuten";
+            case TREMOR -> "§7Schlag den leuchtenden Schutt · Ziel der Crew §f" + goal;
+            case TROLL_RUN -> "§7Erztrolle überall · §6" + TROLL_BOUNTY_COINS + " Münzen §7pro Kopf";
+        };
+    }
+
+    /** The card in the notes column: what the event is and what to do, for about ten seconds. */
+    private void explain(Player player, boolean german) {
+        String where = district == null ? "" : district.name();
+        List<String> rows = switch (kind) {
+            case RICH_VEIN -> german
+                    ? List.of("§7Die Ader in §6" + where + " §7läuft reich:", "§7Erz dort gibt oft doppelt und mehr EXP. Hin da!")
+                    : List.of("§7The seam in §6" + where + " §7runs rich:", "§7ore there often drops double, with more EXP. Go!");
+            case EMBER_HOUR -> german
+                    ? List.of("§7Die ganze Insel glüht: Kristallfunde §f×" + (int) EMBER_MULT + "§7.", "§7Bau einfach weiter ab, überall.")
+                    : List.of("§7The whole isle runs hot: Crystal Finds §f×" + (int) EMBER_MULT + "§7.", "§7Just keep mining, anywhere.");
+            case TREMOR -> german
+                    ? List.of("§7Leuchtender Schutt bricht aus den Wänden: schlag ihn.", "§7Schafft die Crew das Ziel: Lohn + doppelte Funde.")
+                    : List.of("§7Glowing rubble breaks from the walls: strike it.", "§7If the crew hits the goal: pay + double finds.");
+            case TROLL_RUN -> german
+                    ? List.of("§7Erztrolle kriechen viel öfter aus den Adern.", "§7Jeder gefällte Troll zahlt §6" + TROLL_BOUNTY_COINS + " Münzen§7.")
+                    : List.of("§7Ore Trolls crawl out of the veins far more often.", "§7Every troll felled pays §6" + TROLL_BOUNTY_COINS + " coins§7.");
+        };
+        try {
+            java.util.List<net.kyori.adventure.text.Component> lines = new java.util.ArrayList<>();
+            for (String row : rows) {
+                lines.add(MineText.legacy(row));
+            }
+            boolean shown = de.aetherion.core.api.HudNotes.show(player, BarChrome.Icon.HOURGLASS,
+                    MineText.legacy(kind.chat + "Event: " + name(kind, german)),
+                    net.kyori.adventure.text.format.NamedTextColor.GOLD, lines, 200);
+            if (!shown) {
+                de.aetherion.core.api.ActionBarLane.show(player, rows.get(0) + " " + rows.get(1), 120);
+            }
+        } catch (LinkageError | RuntimeException older) {
+            de.aetherion.core.api.ActionBarLane.show(player, rows.get(0) + " " + rows.get(1), 120);
+        }
     }
 
     private int totalTicks() {
@@ -481,11 +555,13 @@ public final class MineEvents implements Listener {
             case TROLL_RUN -> "§7Ore Trolls everywhere · §6" + TROLL_BOUNTY_COINS + " coins §7a head";
         };
         for (Player visitor : MineWorld.visitors(isle.plugin())) {
+            boolean german = de.aetherion.core.api.AetherServices.german(visitor);
             HudStage.title(visitor, Title.title(
-                    MineText.legacy(kind.chat + kind.display),
-                    MineText.legacy(sub),
+                    MineText.legacy(kind.chat + name(kind, german)),
+                    MineText.legacy(german ? subDe() : sub),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2400), Duration.ofMillis(500))
             ));
+            explain(visitor, german);
             Sound sound = switch (kind) {
                 case RICH_VEIN -> Sound.BLOCK_AMETHYST_CLUSTER_BREAK;
                 case EMBER_HOUR -> Sound.ITEM_FIRECHARGE_USE;

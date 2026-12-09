@@ -599,7 +599,7 @@ public final class CrystalFinds implements Listener {
             world.playSound(geode.at, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, SoundCategory.PLAYERS, 0.8f, 1.2f);
         }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.6f, 1.4f);
-        String steal = finder ? "" : " §8(claim-jumped!)";
+        String steal = finder ? "" : MineLesson.t(player, " §8(claim-jumped!)", " §8(weggeschnappt!)");
         if (!finder) {
             Player original = Bukkit.getPlayer(geode.finder);
             if (original != null) {
@@ -614,15 +614,17 @@ public final class CrystalFinds implements Listener {
         // One card instead of three chat lines (Robb 2026-12-04): what it is, its worth, new in the cabinet, a record.
         List<Component> lines = new ArrayList<>();
         lines.add(MineText.legacy("§f" + MineText.carats(geode.carats) + steal + " §8· §6~" + MineText.coins(value(geode.ore, geode.grade, geode.carats))
-                + " coins §8· §a+" + xp + " XP"));
+                + MineLesson.t(player, " coins", " Münzen") + " §8· §a+" + xp + " XP"));
         if (fresh) {
-            lines.add(MineText.legacy("§dNew in your Cabinet §8(" + profile.cabinet.size() + "/" + AssayLedger.cabinetSize() + ")"));
+            lines.add(MineText.legacy(MineLesson.t(player, "§dNew in your Cabinet", "§dNeu in deinem Fundschrank")
+                    + " §8(" + profile.cabinet.size() + "/" + AssayLedger.cabinetSize() + ")"));
         }
         if (record) {
-            lines.add(MineText.legacy("§6Isle record §7· heaviest on Eldervale"));
+            lines.add(MineText.legacy(MineLesson.t(player, "§6Isle record §7· heaviest on Eldervale", "§6Insel-Rekord §7· der schwerste auf Eldervale")));
         }
-        lines.add(MineText.legacy(bagged ? "§7Into your Satchel §8(" + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY + ") §8· §f/satchel"
-                : "§7Satchel full, it went to your pockets §8· §f/satchel"));
+        lines.add(MineText.legacy(bagged
+                ? MineLesson.t(player, "§7Into your Satchel", "§7In deine Fundtasche") + " §8(" + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY + ") §8· §f/satchel"
+                : MineLesson.t(player, "§7Satchel full, it went to your pockets §8· §f/satchel", "§7Fundtasche voll, er ging in deine Taschen §8· §f/satchel")));
         boolean carded = false;
         try {
             carded = de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.CRYSTAL,

@@ -610,7 +610,10 @@ public final class ExploreChestService {
             return;
         }
         ExploreChestLoot.give(player, reward);
-        player.sendMessage(kind.chat() + kind.display() + " §7pays out: " + ExploreChestLoot.nameOf(reward));
+        // over the hotbar, in the player's language (chat is for people; C4)
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        ActionBarLane.show(player, kind.chat() + (german ? kind.displayDe() + " §7gibt: " : kind.display() + " §7pays out: ")
+                + ExploreChestLoot.nameOf(reward), 80);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.35f);
         if (kind == ExploreChestKind.MYTHIC) {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.45f, 1.2f);

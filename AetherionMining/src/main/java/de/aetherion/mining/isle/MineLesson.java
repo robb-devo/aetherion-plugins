@@ -63,6 +63,10 @@ public final class MineLesson {
     private static final String WAY_OTTO = "way_otto";
     private static final String WAY_PIT = "way_pit";
     private static final String WAY_LIFT = "way_lift";
+    private static final String WAY_ILSE = "way_ilse";
+    private static final String WAY_FORGE = "way_forge";
+    /** Robb's town sits at y 84 and up; the lift stations below are halls too. */
+    private static final double TOWN_Y = 84.0d;
 
     private final MineIsle isle;
     private final Map<UUID, BossBar> bars = new HashMap<>();
@@ -124,6 +128,7 @@ public final class MineLesson {
                 armed.add(player.getUniqueId());
             }
             paint(player, profile);
+            wayIlse(player, profile);
         }
         for (UUID id : List.copyOf(bars.keySet())) {
             if (!here.contains(id)) {
@@ -431,6 +436,60 @@ public final class MineLesson {
                 t(player, "§6The way down", "§6Der Weg nach unten"),
                 t(player, "§7Deeper rock, better ore. Ring a station's", "§7Tieferer Fels, besseres Erz. Läute unten die"),
                 t(player, "§7bell and the lift stops there for you.", "§7Glocke einer Station, dann hält der Lift dort."));
+    }
+
+    /**
+     * Robb 2026-12-09: "man wird iwie nie an Ilse Veyne ran geführt" and the Satchel's invisible storage is "smart"
+     * but never shown. Once, for a miner who finished the lesson, has been sent to Otto and carries a crystal find in
+     * the Satchel: back up in town with no other arrow running, the compass turns to Ilse's Assay Office and a card
+     * says where the finds wait and what Ilse does with them.
+     */
+    private void wayIlse(Player player, MineProfiles.Profile profile) {
+        if (profile.lesson != DONE || profile.mark(WAY_OTTO) <= 0 || profile.mark(WAY_ILSE) > 0
+                || profile.met.contains(MineRole.ASSAYER.id()) || !isle.cast().isPlaced(MineRole.ASSAYER)
+                || player.getLocation().getY() < TOWN_Y || isle.compass().guiding(player)) {
+            return;
+        }
+        MineDistricts.District here = isle.districts().at(player.getLocation());
+        if (here == null || here.kind() != MineDistricts.Kind.HALL || isle.satchel().size(player) <= 0
+                || !profile.claimMark(WAY_ILSE)) {
+            return;
+        }
+        isle.profiles().markDirty();
+        int finds = isle.satchel().size(player);
+        next(player, isle.cast().whereabouts(MineRole.ASSAYER),
+                t(player, "§dIlse Veyne §7(Assay Office)", "§dIlse Veyne §7(Assay Office)"),
+                t(player, "§d" + finds + (finds == 1 ? " find" : " finds") + " in your Satchel",
+                        "§d" + finds + (finds == 1 ? " Fund" : " Funde") + " in deiner Fundtasche"),
+                t(player, "§7Crystal finds wait there §8· §f/satchel", "§7Kristallfunde warten dort §8· §f/satchel"),
+                t(player, "§7Ilse grades, buys and records them.", "§7Ilse bewertet, kauft und verbucht sie."));
+    }
+
+    /**
+     * A crew member was met for the first time. After Ilse, the forge is the stop nobody explained (Robb 2026-12-09:
+     * "genau wie die forge, hinten bei pip. das wird gar nich gezeigt oder erklärt"): a little later, once the talk
+     * is done, the compass turns to Brann and a card says what his forge does.
+     */
+    void onMet(Player player, MineRole role) {
+        if (role != MineRole.ASSAYER) {
+            return;
+        }
+        MineProfiles.Profile profile = isle.profiles().of(player);
+        if (profile.lesson != DONE || profile.met.contains(MineRole.FORGEMASTER.id())
+                || !isle.cast().isPlaced(MineRole.FORGEMASTER) || !profile.claimMark(WAY_FORGE)) {
+            return;
+        }
+        isle.profiles().markDirty();
+        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
+            if (!player.isOnline() || isle.profiles().of(player).met.contains(MineRole.FORGEMASTER.id())) {
+                return;
+            }
+            next(player, isle.cast().whereabouts(MineRole.FORGEMASTER),
+                    t(player, "§6Brann Emberlock §7(The Forge)", "§6Brann Emberlock §7(Die Schmiede)"),
+                    t(player, "§6Brann's forge §7· where Pip pumps", "§6Branns Schmiede §7· wo Pip pumpt"),
+                    t(player, "§7Raises blueprint tools, Tier I to IV.", "§7Hebt Bauplan-Werkzeuge, Stufe I bis IV."),
+                    t(player, "§7Marks for you, forge wares to buy.", "§7Marken für dich, Schmiedewaren zum Kaufen."));
+        }, 260L);
     }
 
     /** Where a new miner's ore stands: the Terraces, or null on a server without the isle. */

@@ -310,11 +310,14 @@ final class LullFinds implements Listener {
             }
             for (int s = 0; s < shafts.length; s++) {
                 int[] sh = shafts[s];
-                // Over the ladder's top on the upper level, and at its foot on the lower one.
+                // Over the shaft's opening on the upper level, and at its foot on the lower one.
                 Location up = new Location(world, sh[0] + 0.5, top + LullMines.FLOOR[sh[2]] + 3.6, sh[1] + 0.5);
                 Location down = new Location(world, sh[0] + 0.5, top + LullMines.FLOOR[sh[3]] + 3.6, sh[1] + 0.5);
-                sign(world, (heaven ? "h" : "l") + "shaft" + s + "u", up, "§7▼ " + level(sh[3], false), "§7▼ " + level(sh[3], true), 0.3f);
-                sign(world, (heaven ? "h" : "l") + "shaft" + s + "d", down, "§7▲ " + level(sh[2], false), "§7▲ " + level(sh[2], true), 0.3f);
+                // No ladder any more (LullGlide): the sign says how to ride, with the default key
+                sign(world, (heaven ? "h" : "l") + "shaft" + s + "u", up, "§7▼ " + level(sh[3], false) + "\n§8step in, glide down",
+                        "§7▼ " + level(sh[3], true) + "\n§8reintreten, runtergleiten", 0.3f);
+                sign(world, (heaven ? "h" : "l") + "shaft" + s + "d", down, "§7▲ " + level(sh[2], false) + "\n§8Jump [Space] to glide up",
+                        "§7▲ " + level(sh[2], true) + "\n§8Springen [Leertaste]: hochgleiten", 0.3f);
             }
         }
     }

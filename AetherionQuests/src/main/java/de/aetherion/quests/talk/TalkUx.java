@@ -227,6 +227,11 @@ public final class TalkUx implements Listener {
         boolean questOffer;
         Runnable onTimeout;
         Location npcAt;
+        /**
+         * How far the whole conversation (field, replies, card) stands out from the NPC toward the listener, in
+         * blocks: 0 in the open, more when a counter, wall or low ceiling would hide it (see {@link #restage}).
+         */
+        double push;
         long lastPick = -1000;
         long lastRefresh;
         long lastBlip;
@@ -896,7 +901,8 @@ public final class TalkUx implements Listener {
         s.plate = markers != null && markers.hasNameplate(npcId);
         s.npcAt = npcAt.clone();
         s.facing = horizontal(player.getLocation().toVector().subtract(npcAt.toVector()));
-        s.field = TalkField.open(plugin, this::spawnText, anchor(s.plate, npcAt), bubbleScale, s.accent,
+        restage(player, s, npcAt);
+        s.field = TalkField.open(plugin, this::spawnText, bubblePos(s, npcAt), bubbleScale, s.accent,
                 s.plate ? markers.badgeWidth(npcId) : 0,
                 s.plate ? null : new NpcBadge.Spec(s.npcName, s.accent, null));
         if (s.field == null) {
@@ -1025,6 +1031,7 @@ public final class TalkUx implements Listener {
             return;
         }
         s.facing = horizontal(player.getLocation().toVector().subtract(npcAt.toVector()));
+        restage(player, s, npcAt);
         int n = Math.min(choices.size(), 5);
         // One width for the whole column (incl. the bold focus / "Sure?" states): the replies
         // read as a menu, and focusing one never changes its size.
@@ -1218,6 +1225,7 @@ public final class TalkUx implements Listener {
             width[0] = Math.max(width[0], w);
         };
         s.facing = horizontal(player.getLocation().toVector().subtract(npcAt.toVector()));
+        restage(player, s, npcAt);
         String who = " " + TalkChrome.smallCaps(TalkText.strip(s.npcName)) + " ";
         add.accept(Component.text(who, s.accent), TalkChrome.width(who, false));
         String title = " " + TalkText.strip(de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle())) + " ";
@@ -1506,13 +1514,16 @@ public final class TalkUx implements Listener {
             Vector facing = horizontal(player.getLocation().toVector().subtract(at.toVector()));
             boolean moved = s.npcAt == null || s.npcAt.distanceSquared(at) > 0.0025;
             boolean orbited = s.facing.dot(facing) < ORBIT_DOT;
-            if (moved || orbited) {
+            // pushed out toward the listener, and the listener stepped closer: never into their face
+            boolean crowded = s.push > 0.0 && horizontalDistance(player.getEyeLocation(), at) - PUSH_KEEP < s.push - 0.01;
+            if (moved || orbited || crowded) {
                 // NPC shifted or the listener walked around: the whole composition follows,
                 // so bubble, replies and card always face the one who's talking.
                 s.npcAt = at.clone();
                 if (orbited) {
                     s.facing = facing;
                 }
+                restage(player, s, s.npcAt);
                 layout(s);
             }
         } else if (tick % 2 == 0 && s.npcAt != null) {
@@ -2262,7 +2273,94 @@ public final class TalkUx implements Listener {
 
     /** The talk field's anchor: the badge's origin, so the field grows right out of the badge. */
     private Location bubblePos(Session s, Location npcFeet) {
-        return anchor(s.plate, npcFeet);
+        return anchor(s.plate, staged(s, npcFeet));
+    }
+
+    /** The spot the conversation is laid out around: the NPC's feet, pushed toward the listener when hidden. */
+    private static Location staged(Session s, Location npcFeet) {
+        if (s.push <= 0.0 || s.facing == null) {
+            return npcFeet.clone();
+        }
+        return npcFeet.clone().add(s.facing.clone().multiply(s.push));
+    }
+
+    /* ---------------------------------------------------------------------
+     * Never hidden (Robb 2026-12-09: "isle veyne is so im haus, das dialog quasi versteckt is ... iwas mit den npc
+     * einfallen lassen, das sein dialog nich versteckt is. gibt auch nen paar andere npc's, bei denen das so ist").
+     * NPCs that serve through a counter or stand in a low room had their field, replies and card behind the wall or
+     * in the ceiling. Before each layout the composition tries the NPC's own spot first and then steps toward the
+     * listener until every piece is in open air and in plain sight of the listener's eyes.
+     * --------------------------------------------------------------------- */
+
+    private static final double PUSH_STEP = 0.5;
+    private static final double PUSH_MAX = 3.0;
+    /** The conversation never comes closer to the listener's eyes than this (horizontally). */
+    private static final double PUSH_KEEP = 1.3;
+
+    private static double horizontalDistance(Location a, Location b) {
+        double dx = a.getX() - b.getX();
+        double dz = a.getZ() - b.getZ();
+        return Math.sqrt(dx * dx + dz * dz);
+    }
+
+    private void restage(Player player, Session s, Location npcAt) {
+        s.push = player == null || npcAt == null ? 0.0 : clearPush(player, s, npcAt);
+    }
+
+    private double clearPush(Player player, Session s, Location npcAt) {
+        World world = npcAt.getWorld();
+        if (world == null || !world.equals(player.getWorld()) || s.facing == null) {
+            return 0.0;
+        }
+        Location eye = player.getEyeLocation();
+        double dx = eye.getX() - npcAt.getX();
+        double dz = eye.getZ() - npcAt.getZ();
+        double room = Math.min(PUSH_MAX, Math.sqrt(dx * dx + dz * dz) - PUSH_KEEP);
+        double best = 0.0;
+        int bestScore = Integer.MAX_VALUE;
+        for (double d = 0.0; d <= room + 1.0E-6 || d == 0.0; d += PUSH_STEP) {
+            int score = hidden(world, eye, s, npcAt.clone().add(s.facing.clone().multiply(d)));
+            if (score < bestScore) {
+                bestScore = score;
+                best = d;
+            }
+            if (score == 0 || room <= 0.0) {
+                break;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * How badly the composition around {@code base} would be hidden from {@code eye}: a point inside a block counts
+     * one, a point behind a block (seen from the eye) two. Points: the field's bottom, middle and top, its two
+     * sides, and the middles of the reply column and the quest card.
+     */
+    private static int hidden(World world, Location eye, Session s, Location base) {
+        double y0 = s.plate ? TalkChrome.BADGE_Y : TalkChrome.BADGE_Y_FREE;
+        double side = TalkChrome.SIDE_TOP - 0.35;
+        Vector right = right(s.facing);
+        double[][] spots = {
+                {0.0, y0 + 0.15}, {0.0, y0 + 0.4}, {0.0, y0 + 0.7}, {-0.7, y0 + 0.4}, {0.7, y0 + 0.4},
+                {1.0, side}, {-1.0, side}
+        };
+        int score = 0;
+        Vector from = eye.toVector();
+        for (double[] p : spots) {
+            Location at = base.clone().add(right.clone().multiply(p[0])).add(0, p[1], 0);
+            if (!at.getBlock().isPassable()) {
+                score += 1;
+            }
+            Vector to = at.toVector().subtract(from);
+            double len = to.length();
+            if (len > 0.3) {
+                RayTraceResult wall = world.rayTraceBlocks(eye, to.normalize(), len - 0.1, FluidCollisionMode.NEVER, true);
+                if (wall != null && wall.getHitBlock() != null) {
+                    score += 2;
+                }
+            }
+        }
+        return score;
     }
 
     /** Our badge's origin over the feet; a guest with its own nametag gets its badge (in the field) above that. */
@@ -2274,7 +2372,7 @@ public final class TalkUx implements Listener {
     private static Location chipHome(Session s, Location npcAt, int index) {
         double half = RoundPanel.widthOf(s.chipWidthPx, TalkChrome.CHIP_SCALE) / 2.0;
         double y = TalkChrome.SIDE_TOP - RoundPanel.topOver(1, TalkChrome.CHIP_SCALE) - index * TalkChrome.CHIP_STEP;
-        return npcAt.clone()
+        return staged(s, npcAt)
                 .add(s.facing.clone().multiply(TalkChrome.SIDE_FORWARD))
                 .add(right(s.facing).multiply(TalkChrome.SIDE_GAP + half))
                 .add(0, y, 0);
@@ -2283,7 +2381,7 @@ public final class TalkUx implements Listener {
     /** The quest card's anchor: left of the NPC, its top level with the replies' top. */
     private static Location cardHome(Session s, Location npcAt) {
         double half = RoundPanel.widthOf(s.cardWidthPx, TalkChrome.CARD_SCALE) / 2.0;
-        return npcAt.clone()
+        return staged(s, npcAt)
                 .add(s.facing.clone().multiply(TalkChrome.SIDE_FORWARD))
                 .add(right(s.facing).multiply(-(TalkChrome.SIDE_GAP + half)))
                 .add(0, TalkChrome.SIDE_TOP - RoundPanel.topOver(s.cardLines, TalkChrome.CARD_SCALE), 0);

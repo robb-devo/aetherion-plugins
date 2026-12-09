@@ -29,6 +29,18 @@ public enum ExploreChestKind {
         return display;
     }
 
+    /** The German name (C4: a German account read "Common Chest pays out" on mmo-r). */
+    public String displayDe() {
+        return switch (this) {
+            case COMMON -> "Gewöhnliche Truhe";
+            case UNCOMMON -> "Ungewöhnliche Truhe";
+            case RARE -> "Seltene Truhe";
+            case EPIC -> "Epische Truhe";
+            case LEGENDARY -> "Legendäre Truhe";
+            case MYTHIC -> "Mythische Truhe";
+        };
+    }
+
     public NamedTextColor color() {
         return color;
     }

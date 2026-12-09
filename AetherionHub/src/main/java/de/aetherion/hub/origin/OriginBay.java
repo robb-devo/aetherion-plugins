@@ -1069,6 +1069,8 @@ public final class OriginBay implements Listener {
     private static final String BOATMAN_PREFIX = "aeth_bay_boatman_";
     /** Ticks between tries to put a boatman back into a skiff that lost (or never got) one. */
     private static final int CREW_RETRY = 100;
+    /** A seated boatman's seat and oars are told again this often (ticks), for players who came into view since. */
+    private static final int SEAT_REPEAT = 20;
 
     private final class Skiff {
         private final String id;
@@ -1081,6 +1083,13 @@ public final class OriginBay implements Listener {
         private int crewRetry;
         private BlockDisplay shaft;
         private BlockDisplay blade;
+        /**
+         * Robb 2026-12-09 (R7): the boatmen stood and walked in their skiffs. With ProtocolLib the boatman sits in the
+         * boat in every viewer's client (a client-only rider: no walk, carried along every frame) and the boat's own
+         * oars row; the hand-made stern oar is only the fallback without ProtocolLib.
+         */
+        private boolean seated;
+        private boolean paddling;
         private Location feet;
         private boolean rodOut;
         private BlockDisplay cargo;
@@ -1168,11 +1177,22 @@ public final class OriginBay implements Listener {
             int phase = (int) ((tick + Math.abs(id.hashCode())) % STROKE);
             double sweep = Math.sin(phase * Math.PI * 2.0d / STROKE);
             double rad = Math.toRadians(yaw);
-            float face = rowing ? wrap(yaw + (float) (sweep * 9.0d)) : pause > 0 ? wrap(yaw + 90.0f) : yaw;
-            float pitch = waitingForCrate ? -50.0f : pause > 0 ? 14.0f : 10.0f;
-            feet = new Location(hull.getWorld(), hull.getX() - Math.sin(rad) * HAND_AFT, hull.getY() + HAND_UP,
-                    hull.getZ() + Math.cos(rad) * HAND_AFT, face, pitch);
-            hand.move(feet, rowing && (phase == 0 || phase == STROKE / 2));
+            if (seated) {
+                // sitting: the client carries him; the server only turns his head (to the bobber, up at the Halcyon)
+                float face = pause > 0 ? wrap(yaw + 90.0f) : yaw;
+                float pitch = waitingForCrate ? -50.0f : pause > 0 ? 18.0f : 4.0f;
+                feet = new Location(hull.getWorld(), hull.getX(), hull.getY(), hull.getZ(), face, pitch);
+                if (tick % 4 == 0) {
+                    hand.move(feet, false);
+                }
+                seatTick(rowing);
+            } else {
+                float face = rowing ? wrap(yaw + (float) (sweep * 9.0d)) : pause > 0 ? wrap(yaw + 90.0f) : yaw;
+                float pitch = waitingForCrate ? -50.0f : pause > 0 ? 14.0f : 10.0f;
+                feet = new Location(hull.getWorld(), hull.getX() - Math.sin(rad) * HAND_AFT, hull.getY() + HAND_UP,
+                        hull.getZ() + Math.cos(rad) * HAND_AFT, face, pitch);
+                hand.move(feet, rowing && (phase == 0 || phase == STROKE / 2));
+            }
             if (pause > 0 && !rodOut) {
                 rodOut = true;
                 hand.hold(new ItemStack(Material.FISHING_ROD));
@@ -1205,6 +1225,43 @@ public final class OriginBay implements Listener {
         private void swingHand() {
             if (hand.alive() && feet != null) {
                 hand.move(feet, true);
+            }
+        }
+
+        /** ProtocolLib is there and the Core can seat client-only riders (an older Core can't). */
+        private boolean seatable() {
+            try {
+                return de.aetherion.core.api.ClientSeat.available();
+            } catch (LinkageError olderCore) {
+                return false;
+            }
+        }
+
+        /**
+         * Keeps the seated boatman in his boat and the oars turning while he rows, in every watcher's client: at once
+         * when rowing starts or stops, and again every {@link #SEAT_REPEAT} ticks for whoever came into view (a
+         * client skips a rider it does not know yet, and FancyNpcs shows the person anew to a player walking up).
+         */
+        private void seatTick(boolean rowing) {
+            if (boat == null) {
+                return;
+            }
+            boolean changed = rowing != paddling;
+            paddling = rowing;
+            boolean repeat = (tick + Math.abs(id.hashCode())) % SEAT_REPEAT == 0;
+            if (!changed && !repeat) {
+                return;
+            }
+            int rider = hand.entityId();
+            Location at = boat.getLocation();
+            for (Player viewer : watchers) {
+                if (viewer.getWorld() != at.getWorld() || viewer.getLocation().distanceSquared(at) > 112.0d * 112.0d) {
+                    continue;
+                }
+                if (repeat && rider >= 0) {
+                    de.aetherion.core.api.ClientSeat.mount(viewer, boat, rider);
+                }
+                de.aetherion.core.api.ClientSeat.paddles(viewer, boat, rowing, rowing);
             }
         }
 
@@ -1342,7 +1399,15 @@ public final class OriginBay implements Listener {
             shaft = null;
             blade = null;
             Color coat = "a".equals(id) ? Color.fromRGB(46, 92, 110) : Color.fromRGB(122, 74, 40);
+            seated = false;
+            paddling = false;
             if (hand.spawn(at.clone().add(0.0d, HAND_UP, 0.0d), coat, null, isle.plugin())) {
+                rodOut = false;
+                if (seatable() && hand.entityId() >= 0) {
+                    // he sits in the boat in every client and rows with the boat's own oars (no stern oar)
+                    seated = true;
+                    return;
+                }
                 shaft = display(world, at, "minecraft:stripped_spruce_log[axis=y]", 1.5f, 0);
                 blade = display(world, at, "minecraft:spruce_planks", 1.5f, 0);
                 shaft.setTeleportDuration(2);
@@ -1361,6 +1426,8 @@ public final class OriginBay implements Listener {
             shaft = null;
             blade = null;
             hand.despawn();
+            seated = false;
+            paddling = false;
             feet = null;
             remove(boat);
             boat = null;

@@ -56,8 +56,16 @@ final class HudSlots {
 
     // ------------------------------------------------------------------ notes
 
-    /** Text width of a note (vanilla font px): one row of the first-morning note fits on a line. */
-    static final int NOTE_TEXT = 220;
+    /**
+     * Text width of a note (vanilla font px). 2026-12-09 (Robb: "die infos ... nach oben links. clean, unter die
+     * aktuelle anzeige dort. missionen ... bleiben simpel und clean auf der rechten seite"): notes left the column
+     * under the compass for the left edge, under the status tile, and are no wider than the tile and its crest.
+     */
+    static final int NOTE_TEXT = 150;
+    /** Status plate heights by cooldown rows (gen_carrier.py PLATE_H): the notes start under the plate. */
+    static final int[] PLATE_H = {46, 59, 71, 83};
+    /** Notes end above this row (px under the status tile's top): clear of the chat's newest lines. */
+    static final int NOTE_FLOOR = 196;
     /** The last ticks of a note: it dims, then goes. */
     private static final int NOTE_FADE = 10;
     /**
@@ -83,7 +91,8 @@ final class HudSlots {
      * newest is always drawn (its body cut to the lines left, at least its title), an older one only whole; one that
      * does not fit waits in Core's line with its whole time ({@link HudNotes#room}). Returns where the cards start.
      */
-    static int notes(HudPen pen, Player player, int state, int top, long tick) {
+    static int notes(HudPen pen, Player player, int top, long tick) {
+        final int state = PanelPalette.LEFT;
         List<HudNotes.Note> notes;
         try {
             notes = HudNotes.live(player);
@@ -94,7 +103,7 @@ final class HudSlots {
         int drawn = 0;
         moving = false;
         for (HudNotes.Note note : notes) {
-            int room = CARD_FLOOR - y;
+            int room = NOTE_FLOOR - y;
             long age = tick - note.born();
             boolean fading = note.until() - tick < NOTE_FADE;
             int accent = noteAccent(note.accent());
@@ -140,7 +149,8 @@ final class HudSlots {
                 textW = Math.max(textW, HudText.width(body.get(i)));
             }
             int width = 6 + textW + 5;
-            int x0 = HudPen.RADAR_W - width + slide(age, note.until() - tick, width);
+            // left aligned under the status tile; it glides in from the left edge and back out to it
+            int x0 = -slide(age, note.until() - tick, width);
             pen.at(x0).card(hn, width, PanelPalette.card(state, y, PanelPalette.WHITE));
             pen.at(x0 + 2).accent(hn, PanelPalette.card(state, y + 2, glow));
             if (icon != null) {
@@ -169,7 +179,7 @@ final class HudSlots {
         }
         try {
             // room for one more whole note (two-line title, three-line body) under these?
-            HudNotes.room(player, drawn, CARD_FLOOR - y >= HudPen.CARD_H[1] + 1 + HudPen.CARD_H[CARD_LINES - 1]);
+            HudNotes.room(player, drawn, NOTE_FLOOR - y >= HudPen.CARD_H[1] + 1 + HudPen.CARD_H[CARD_LINES - 1]);
         } catch (LinkageError ignored) {
             // an older Core: it shows every note it has
         }
@@ -300,7 +310,15 @@ final class HudSlots {
     // ------------------------------------------------------------------ cards
 
     /** The mission card is at least this wide, so it is the most present thing under the compass. */
-    private static final int MISSION_MIN = 118;
+    private static final int MISSION_MIN = 150;
+    /**
+     * Every other card is at most this wide (text px) and never wider than the mission: 2026-12-09 (Robb: "ich
+     * dachte eher, wir haben da eine art großen balken ... alles was darunter is, is eher kleiner. also aktuell,
+     * gibts sachen, die dann darunter stehen, aber wesentlich länger sind").
+     */
+    private static final int SIDE_TEXT = 136;
+    /** A card under the mission: two lines of text at most (a card made of rows: one line per row, three rows). */
+    private static final int SIDE_LINES = 2;
 
     /**
      * Draws the cards from {@code top} (px below the radar block's top) down and returns where the notes start.
@@ -325,8 +343,11 @@ final class HudSlots {
         }
         int y = top;
         int drawn = 0;
+        int widest = MISSION_MIN;
         if (mission != null) {
-            y = mission(pen, state, y, mission);
+            int[] drawnAt = mission(pen, state, y, mission);
+            y = drawnAt[0];
+            widest = Math.max(MISSION_MIN, drawnAt[1]);
             drawn++;
         }
         for (HudTop.Card card : cards) {
@@ -336,7 +357,7 @@ final class HudSlots {
             if (drawn >= MAX_CARDS) {
                 break;
             }
-            int next = card(pen, state, y, card);
+            int next = card(pen, state, y, card, widest);
             if (next < 0) {
                 break;
             }
@@ -348,12 +369,34 @@ final class HudSlots {
         return y;
     }
 
-    /** The mission: a gilded header plate with the word, the task itself on a plate under it, as wide as each other. */
-    private static int mission(HudPen pen, int state, int y, HudTop.Card card) {
+    /**
+     * A card's lines: one line per row when its title is made of rows ({@link HudText#rows}), cut short on an
+     * ellipsis, up to {@code rowLines} rows; else the title wrapped and evened out in up to {@code maxLines} lines.
+     */
+    private static List<List<HudText.Run>> layout(List<HudText.Run> runs, int width, int maxLines, int rowLines) {
+        List<List<HudText.Run>> rows = HudText.rows(runs);
+        if (rows.size() <= 1) {
+            return HudText.balanced(rows.isEmpty() ? runs : rows.get(0), width, maxLines);
+        }
+        List<List<HudText.Run>> out = new ArrayList<>();
+        for (List<HudText.Run> row : rows) {
+            if (out.size() >= rowLines) {
+                break;
+            }
+            out.addAll(HudText.wrap(row, width, 1));
+        }
+        return out;
+    }
+
+    /**
+     * The mission: a gilded header plate with the word, the task itself on a plate under it, as wide as each other.
+     * Returns where the next card starts and how wide this one was drawn.
+     */
+    private static int[] mission(HudPen pen, int state, int y, HudTop.Card card) {
         // the way (an arrow and the metres the lessons write into their bar) moves up into the header: a drawn
         // arrow, which the vanilla font cannot give (2026-12-06, Robb: "oben rechts ... ein kleiner Pfeil")
         Way way = way(HudText.runs(card.text()));
-        List<List<HudText.Run>> lines = HudText.balanced(way.rest(), CARD_TEXT, CARD_LINES);
+        List<List<HudText.Run>> lines = layout(way.rest(), CARD_TEXT, CARD_LINES, CARD_LINES);
         int n = Math.max(1, Math.min(CARD_LINES, lines.size()));
         int textW = 0;
         for (List<HudText.Run> line : lines) {
@@ -367,7 +410,7 @@ final class HudSlots {
         int hh = HudPen.CARD_H[0];
         int bh = HudPen.CARD_H[n - 1];
         if (y + hh + 1 + bh > CARD_FLOOR) {
-            return y;
+            return new int[] {y, 0};
         }
         int x0 = HudPen.RADAR_W - width;
         pen.at(x0).card(1, width, PanelPalette.card(state, y, PanelPalette.WHITE));
@@ -394,7 +437,7 @@ final class HudSlots {
                 pen.at(x0 + 2).fill(HudPen.Fill.XP, px, PanelPalette.card(state, by + bh - 4, HudText.bar(card.color())));
             }
         }
-        return by + bh + CARD_GAP;
+        return new int[] {by + bh + CARD_GAP, width};
     }
 
     /** A card's way: the arrow's direction (0..7 eighths clockwise from ahead, -1 for none), the metres, the rest. */
@@ -454,20 +497,24 @@ final class HudSlots {
         return new Way(direction, metres, rest);
     }
 
-    /** One plain card at {@code y}: where the next one starts, {@code y} itself for an empty one, -1 without room. */
-    private static int card(HudPen pen, int state, int y, HudTop.Card card) {
+    /**
+     * One card under the mission at {@code y}, never wider than {@code widest} (the mission's width): where the next
+     * one starts, {@code y} itself for an empty one, -1 without room.
+     */
+    private static int card(HudPen pen, int state, int y, HudTop.Card card, int widest) {
         List<HudText.Run> runs = HudText.runs(card.text());
         BarChrome.Icon icon = card.icon();
         if (HudText.blank(runs) && icon == null) {
             return y;
         }
-        List<List<HudText.Run>> lines = HudText.balanced(runs, CARD_TEXT, CARD_LINES);
+        int iconW = icon == null ? 0 : icon.size() + 3;
+        int textMax = Math.max(60, Math.min(SIDE_TEXT, widest - 6 - iconW - 5));
+        List<List<HudText.Run>> lines = layout(runs, textMax, SIDE_LINES, CARD_LINES);
         int n = Math.max(1, Math.min(CARD_LINES, lines.size()));
         int textW = 0;
         for (List<HudText.Run> line : lines) {
             textW = Math.max(textW, HudText.width(line));
         }
-        int iconW = icon == null ? 0 : icon.size() + 3;
         int width = 6 + iconW + textW + 5;
         int h = HudPen.CARD_H[n - 1];
         if (y + h > CARD_FLOOR) {

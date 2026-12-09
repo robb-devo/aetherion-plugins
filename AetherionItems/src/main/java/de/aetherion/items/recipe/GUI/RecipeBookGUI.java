@@ -523,13 +523,15 @@ public class RecipeBookGUI {
         }
 
         if (!recipe.isUnlocked(player)) {
-            player.sendMessage("§cThis recipe is still locked.");
+            de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                    .legacySection().deserialize(de.aetherion.core.exile.Say.t(player, "§cThis recipe is still locked.",
+                            "§cDieses Rezept ist noch gesperrt.")), 60);
             playFailSound(player);
             return;
         }
 
-        ItemManager craftItems = AetherionItems.getInstance() == null ? null : AetherionItems.getInstance().getItemManager();
-        boolean callCraft = wanted(focus(player), recipe, player) && RecipeBookCrafter.canCraft(player, recipe, craftItems);
+        // the ring ends on Insta Craft even when something is missing: its lines say what (2026-12-09)
+        boolean callCraft = wanted(focus(player), recipe, player);
         Inventory inventory = Bukkit.createInventory(
                 new RecipeBookHolder(GUIType.RECIPE_DETAIL, recipe.getCategory(), recipe, page, fromReady),
                 RecipeBookLayout.SIZE,

@@ -122,7 +122,7 @@ public final class HubListener implements Listener {
             return;
         }
 
-        menu.handleClick(player, event.getRawSlot(), event.isRightClick());
+        menu.handleClick(player, event.getRawSlot(), event.isShiftClick());
     }
 
     @EventHandler

@@ -59,33 +59,33 @@ public final class GuideAdvice {
                 ? null : AetherionItems.getInstance().progress();
         if (progress != null) {
             if (!progress.skills(player)) {
-                tips.add(de.aetherion.core.api.JournalText.t("Talk to Miss Ledger — unlocks Skills in the Manager."));
+                tips.add(t(player, de.aetherion.core.api.JournalText.t("Talk to Miss Ledger — unlocks Skills in the Manager."), "Sprich mit Miss Ledger: sie schaltet die Skills im Journal frei."));
             }
             if (!progress.recipeBook(player)) {
-                tips.add("Visit the Market stall / Craftsman — unlocks crafting & /atrecipes.");
+                tips.add(t(player, "Visit the Market stall / Craftsman — unlocks crafting & /atrecipes.", "Besuch den Marktstand / Handwerker: schaltet Craften und /atrecipes frei."));
             }
             if (!progress.anvil(player)) {
-                tips.add("Talk to Temper (Booster Tutor) — unlocks the anvil.");
+                tips.add(t(player, "Talk to Temper (Booster Tutor) — unlocks the anvil.", "Sprich mit Temper (Booster-Lehrer): schaltet den Amboss frei."));
             }
             if (!progress.bazaar(player)) {
-                tips.add("Visit the Trader once — unlocks Bazaar / AH.");
+                tips.add(t(player, "Visit the Trader once — unlocks Bazaar / AH.", "Besuch einmal den Händler: schaltet Basar / Auktionshaus frei."));
             }
             if (!progress.pets(player)) {
-                tips.add("Find Lark for pet spheres when you're ready.");
+                tips.add(t(player, "Find Lark for pet spheres when you're ready.", "Such Lark für Pet-Kugeln, wenn du so weit bist."));
             }
             if (!progress.spawns(player)) {
-                tips.add("Get a spawn unlocker so more of the map opens.");
+                tips.add(t(player, "Get a spawn unlocker so more of the map opens.", "Schalte mehr Spawns frei, dann öffnet sich mehr von der Karte."));
             }
             if (!progress.island(player)) {
                 tips.add(strip(progress.islandHint()));
             } else if (!progress.guild(player)) {
-                tips.add("Guilds take members from Level 20: ask one for an invite (/guild). "
-                        + strip(progress.guildHint()));
+                tips.add(t(player, "Guilds take members from Level 20: ask one for an invite (/guild). ",
+                        "Gilden nehmen Mitglieder ab Level 20: frag eine nach einer Einladung (/guild). ") + strip(progress.guildHint()));
             }
         }
         if (tips.isEmpty()) {
-            tips.add("Explore dungeons, upgrade gear, and keep leveling skills.");
-            tips.add(de.aetherion.core.api.JournalText.t("Use /atrecipes for crafting and /aetherion for the Manager."));
+            tips.add(t(player, "Explore dungeons, upgrade gear, and keep leveling skills.", "Erkunde Dungeons, verbessere deine Ausrüstung und level deine Skills."));
+            tips.add(t(player, de.aetherion.core.api.JournalText.t("Use /atrecipes for crafting and /aetherion for the Manager."), "Rezepte: /atrecipes, dein Journal: /journal."));
         }
         return new Result(header, tips, false);
     }
@@ -210,5 +210,10 @@ public final class GuideAdvice {
             out.add(strip(s));
         }
         return out;
+    }
+
+    /** C4: German accounts read the guide in German. */
+    private static String t(Player player, String en, String german) {
+        return player != null && de.aetherion.core.api.AetherServices.german(player) ? german : en;
     }
 }

@@ -47,6 +47,11 @@ commands:
     aliases: [gotootto, gotobrann, gotoilse, gotonan, gotowick, gotohollis]
     permission: aetherion.mines.use
 
+  otto:
+    description: "Otto's Contract Office from anywhere (once you have met him)"
+    usage: "/otto"
+    permission: aetherion.mines.use
+
   satchel:
     description: "Your Specimen Satchel: Crystal Finds kept off the inventory"
     usage: "/satchel"
