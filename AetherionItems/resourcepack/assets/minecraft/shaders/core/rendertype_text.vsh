@@ -11,6 +11,9 @@
 // or (77, 64 * state + palette, y): the cards under the radar, y px below the radar block's top (same state);
 //   state 3: the left column under the status tile (the notes), y px under the tile's top;
 // or (78, palette, y + 128): the focus element, y px from the middle of the screen, centred like the crosshair;
+// or (80 + state, turn, y + 64): a tile of the minimap inside the compass (state as for the radar block): it lies
+//   y px under the radar block's top at the pen's x, then is turned by turn / 256 of a full turn about the
+//   compass's middle, so the map turns with the player's view; the compass ring is drawn over the tiles;
 // or (79, 16 * mode + p, 64 * fade + palette): the screen art. fade 0..3 draws it at 100 / 75 / 50 / 25 %.
 //   mode 0..3   a corner of the screen (tl, tr, bl, br), SCREEN_INSET px in; p moves it 4 * p px inwards (down
 //               from the top, up from the bottom): the film frame's corners
@@ -28,7 +31,7 @@
 // Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3, those of
 // accented letters such as the German umlauts at y 0).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
-// scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
+// scale does not blow it up. Their drop shadows (19 or 20, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
 // are looked at: the title's glyphs reach from y 0 (an accented letter) to y 93 (the tallest frame plate). Everything
 // else is vanilla.
 
@@ -132,10 +135,10 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
         return false;
     }
     ivec3 c = ivec3(round(col.rgb * 255.0));
-    if (c.r == 19 && c.g < 64) {
+    if ((c.r == 19 || c.r == 20) && c.g < 64) {
         return true;
     }
-    if ((c.r != 76 || (c.g & 3) != 0) && c.r != 77 && c.r != 78 && c.r != 79) {
+    if ((c.r != 76 || (c.g & 3) != 0) && (c.r < 77 || c.r > 82)) {
         return false;
     }
     int code = c.g >> 2;
@@ -163,6 +166,21 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
         float cardLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
         pos.x = (cardLeft + local.x) * k;
         pos.y = cardTop + (local.y + float(c.b)) * k;
+        return false;
+    }
+    if (c.r >= 80) {
+        // a minimap tile: placed in the radar block, then turned about the compass's middle
+        int mapState = c.r - 80;
+        float mapTop = mapState == 0 ? 3.0 : (mapState == 1 ? 27.0 : 52.0);
+        float mapLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
+        vec2 v = vec2(local.x, local.y + float(c.b) - 64.0) - vec2(RADAR * 0.5);
+        float turn = float(c.g) * 0.02454369;
+        float cs = cos(turn);
+        float sn = sin(turn);
+        v = vec2(v.x * cs - v.y * sn, v.x * sn + v.y * cs) + vec2(RADAR * 0.5);
+        col.rgb = vec3(1.0);
+        pos.x = (mapLeft + v.x) * k;
+        pos.y = mapTop + v.y * k;
         return false;
     }
     if (c.r == 78) {

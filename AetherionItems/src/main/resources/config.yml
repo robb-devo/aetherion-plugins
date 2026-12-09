@@ -16,6 +16,8 @@ hud:
   # panel = status panel top-left + radar right (needs the pack's text shader); classic = bars over the hotbar.
   layout: panel
   radar: true
+  # The painted map inside the compass where a place has one (the Mining Isle); false = the bare compass.
+  minimap: true
 
 # Skills / Aetherion level. Leave sync-from empty unless a server explicitly pulls another file.
 skills:

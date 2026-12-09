@@ -28,6 +28,9 @@ import newer_clients  # noqa: E402
 COPY = (
     'assets/aetherion/font/carrier.json',
     'assets/aetherion/textures/font/carrier',
+    # The minimap inside the compass (gen_minimap.py): the tile font and its sheets.
+    'assets/aetherion/font/map.json',
+    'assets/aetherion/textures/font/map',
     'assets/minecraft/shaders/core/rendertype_text.vsh',
     'assets/minecraft/shaders/core/rendertype_text.json',
     # The tab list's frame and row fills (2026-12-06): no grey box, the rows in the plates' violet glass.

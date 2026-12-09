@@ -489,7 +489,8 @@ public class AetherionItems extends JavaPlugin {
                     && !"classic".equalsIgnoreCase(getConfig().getString("hud.layout", "panel")));
             getServer().getPluginManager().registerEvents(hudCarrier, this);
             healthListener.hud().panelPainter(
-                    new de.aetherion.items.hud.StatusPanel(this, new de.aetherion.items.hud.RadarHud(), hudCarrier));
+                    new de.aetherion.items.hud.StatusPanel(this, new de.aetherion.items.hud.RadarHud(
+                            de.aetherion.items.hud.MiniMap.load(getResource("minimaps.json"), getLogger())), hudCarrier));
         } catch (Throwable t) {
             getLogger().log(java.util.logging.Level.WARNING, "Status panel / VFX failed to start, classic HUD stays", t);
         }

@@ -10,6 +10,7 @@ import net.kyori.adventure.text.format.TextColor;
  * {@code 2 * code} px; code 40..63 is the radar block, top right: {@code (code - 40) / 8} is how far it
  * steps down for the vanilla effect icons, {@code (code - 40) % 8} is 0 for the disc, 1 for a marker
  * ({@code b} = its y + 64) and 2..7 for a label row 66 + 4 * (part - 2) px under the radar's top.
+ * A minimap tile is coloured {@code (80 + state, turn, y + 64)}, see {@link #map}.
  * Everywhere else {@code b} is an index into {@link #PALETTE}, the colour the glyph is drawn in.
  * The generator bakes the palette into the shader: re-run it after changing the list.
  */
@@ -88,6 +89,9 @@ public final class PanelPalette {
     private static final int CARD = 77;
     private static final int FOCUS = 78;
     private static final int SCREEN = 79;
+    private static final int MAP = 80;
+    /** Steps of a full turn the minimap knows (the shader takes 256ths; every second one is used). */
+    static final int MAP_TURNS = 128;
     /** Modes of the screen art (the shader's comment has the list). */
     static final int AT_TOP_LEFT = 0;
     static final int AT_TOP_RIGHT = 1;
@@ -123,6 +127,16 @@ public final class PanelPalette {
     static TextColor radar(int state, int part, int b) {
         int code = RADAR_BASE + 8 * Math.max(0, Math.min(2, state)) + Math.max(0, Math.min(7, part));
         return TextColor.color(MARK, 4 * code, Math.max(0, Math.min(255, b)));
+    }
+
+    /**
+     * A minimap tile: {@code y} px under the radar block's top at the pen's x, then turned {@code turn} /
+     * {@link #MAP_TURNS} of a full turn (clockwise on screen) about the compass's middle. {@code state} as for
+     * the radar block.
+     */
+    static TextColor map(int state, int turn, int y) {
+        return TextColor.color(MAP + Math.max(0, Math.min(2, state)), Math.floorMod(turn, MAP_TURNS) * (256 / MAP_TURNS),
+                Math.max(0, Math.min(255, y + 64)));
     }
 
     /** Card state 3: the left column under the status tile (the notes), {@code y} px under the tile's top. */

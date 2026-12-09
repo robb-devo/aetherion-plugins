@@ -87,7 +87,9 @@ FILL_ROWS = {'hp': (255, 236, 214, 204, 204, 204, 196, 176, 146),
              'stamina': (255, 232, 212, 194, 162),
              'xp': (255, 186),
              'cd': (255, 228, 206, 206, 200, 182, 156)}
-CP_RADAR = 0xE740
+CP_RADAR = 0xE740                # the compass's dark face (drawn first, under the minimap's tiles)
+CP_RING = 0xE70B                 # the compass ring with the player's arrow (drawn over the tiles)
+MAP_R = 18                       # the window inside the ring, px: what the minimap may show (gen_minimap.py)
 MARKERS = ('quest', 'quest_up', 'quest_down', 'npc', 'party', 'boss', 'north')
 CP_MARK = 0xE741
 CP_ARROW = 0xE748                # + 0..7: the way arrow on the mission card, N, NE, E, SE, S, SW, W, NW (screen up = ahead)
@@ -96,10 +98,10 @@ CP_CHIP = 0xE770                 # same for the weather chip
 CP_SMALL = (0xE780, 0xE800)      # 3x5 text, glyph top at 0 / 1
 CP_BIG = (0xE880, 0xE900)        # 5x7 text, glyph top at 0 / 1
 # Cards under the radar (one per bar that is not on top) and the focus element under the crosshair.
-CP_CARD = (0xE980, 0xE989, 0xE996)   # plate for 1 / 2 / 3 text lines: left cap, right cap, mids of 1..64
-CARD_H = (14, 23, 32)            # text rows start 3 px under the plate top, 9 px apart; strip at h - 3
+CP_CARD = (0xE980, 0xE989, 0xE996, 0xEA40)   # plate for 1 / 2 / 3 / 4 text lines: left cap, right cap, mids of 1..64
+CARD_H = (14, 23, 32, 41)            # text rows start 3 px under the plate top, 9 px apart; strip at h - 3
 CARD_CAP = 4
-CP_ACCENT = (0xE992, 0xE993, 0xE99F)  # family accent bar inside the left cap, 1 / 2 / 3 lines (tinted by the shader)
+CP_ACCENT = (0xE992, 0xE993, 0xE99F, 0xEA49)  # family accent bar inside the left cap, 1 / 2 / 3 / 4 lines (tinted by the shader)
 CP_FOCUS = 0xE994                # focus frame: icon socket + well
 CP_MARKER = 0xE995               # focus marker: a lit tick one pixel taller than the frame both ways
 CP_TINY = 0xE9A0                 # boss-bar icons at ascent 0: ICONS7, then ICONS9, then ICONS5
@@ -419,6 +421,41 @@ BIG_EXTRA = {
 # ----------------------------------------------------------------------------- radar block
 
 def radar():
+    """The compass's face: the dark disc inside the ring, with two faint range rings and a crosshair. It is drawn
+    first; the minimap's tiles (gen_minimap.py) lie on it where a place has a map, the ring over both."""
+    n = RADAR
+    p = canvas(n, n)
+    g = p.g
+    c = n / 2
+    d = g.dist(c, c)
+    ang = g.angle(c, c)
+    inner = d <= MAP_R + 1.4
+    p.put(inner, hx('#14121b'), 222)
+    p.put(inner & (d < 12.5), hx('#17151f'), 222)
+    p.put(inner & (d < 5.5), hx('#1a1823'), 222)
+    for r, dashes in ((7.0, 12), (14.0, 24)):
+        band = inner & (np.abs(d - r) < 0.5)
+        on = np.mod(ang / (2 * math.pi) * dashes, 1.0) < 0.5
+        p.put(band & on, hx('#2a2638'), 236)
+    for k in range(4):
+        a = math.radians(k * 90)
+        for r in np.arange(5.0, MAP_R - 1.0, 1.0):
+            x, y = int(c + math.cos(a) * r), int(c + math.sin(a) * r)
+            if k == 2:
+                x -= 1
+            if k == 3:
+                y -= 1
+            if int(r) % 2 == 0:
+                p.at(x, y, hx('#24212f'), 236)
+    pin(p)
+    return p.image()
+
+
+def radar_ring():
+    """The compass ring (2026-12-09, the minimap): the metal rim, a dark band inside it where the far markers
+    (north, the quest, a boss) travel, a fine lilac line round the window, and the player's arrow in the middle.
+    The ring is solid from the window's edge out: it hides the corners of the map's tiles, which the text shader
+    turns about the middle but cannot cut round."""
     n = RADAR
     p = canvas(n, n)
     g = p.g
@@ -428,44 +465,36 @@ def radar():
     t = np.cos(ang - math.radians(225))           # light from the top left
     disc = d <= 31.6
     face = d <= 27.4
-    ring = disc & ~face
-    p.put(ring, RIM_MID)
-    p.put(ring & (t > 0.35), RIM_HI)
-    p.put(ring & (t < -0.45), RIM_LO)
-    p.put(ring & (np.abs(d - 29.5) < 0.6) & (t > -0.2), mix(RIM_MID, LILAC, 0.35))
+    window = d <= MAP_R
+    rim = disc & ~face
+    band = face & ~window
+    p.put(band, hx('#100e16'))
+    p.put(band & (d > 23.0), hx('#0d0b12'))
+    p.put(rim, RIM_MID)
+    p.put(rim & (t > 0.35), RIM_HI)
+    p.put(rim & (t < -0.45), RIM_LO)
+    p.put(rim & (np.abs(d - 29.5) < 0.6) & (t > -0.2), mix(RIM_MID, LILAC, 0.35))
     p.put(disc & ~shrink(disc), OUT)
     p.put(face & ~shrink(face), OUT)
-    inner = shrink(face)
-    p.put(inner, hx('#14121b'), 222)
-    p.put(inner & (d < 15.5), hx('#17151f'), 222)
-    p.put(inner & (d < 6.5), hx('#1a1823'), 222)
-    p.put(inner & (d > 24.5), hx('#0f0d15'), 230)
-    # range rings and a faint crosshair
-    for r, dashes in ((9.0, 12), (18.0, 24)):
-        band = inner & (np.abs(d - r) < 0.5)
-        on = np.mod(ang / (2 * math.pi) * dashes, 1.0) < 0.5
-        p.put(band & on, hx('#2a2638'), 236)
-    for k in range(4):
-        a = math.radians(k * 90)
-        for r in np.arange(6.0, 25.0, 1.0):
+    # the window's edge: ink, then a lilac hairline lit from the top left
+    edge = band & (d <= MAP_R + 1.0)
+    p.put(edge, OUT)
+    line = band & (d > MAP_R + 1.0) & (d <= MAP_R + 2.0)
+    p.put(line, LAV_FAINT)
+    p.put(line & (t > 0.3), LAV_DIM)
+    # fine ticks in the band every 30 degrees, longer at the quarters
+    for k in range(12):
+        a = math.radians(k * 30)
+        quarter = k % 3 == 0
+        for r in np.arange(24.0 if quarter else 25.0, 27.0, 0.5):
             x, y = int(c + math.cos(a) * r), int(c + math.sin(a) * r)
-            if k == 2:
-                x -= 1
-            if k == 3:
-                y -= 1
-            if inner[min(n - 1, max(0, y)), min(n - 1, max(0, x))] and int(r) % 2 == 0:
-                p.at(x, y, hx('#24212f'), 236)
+            if 0 <= x < n and 0 <= y < n and band[y, x]:
+                p.at(x, y, hx('#2f2a40') if quarter else hx('#231f30'))
     # four lilac studs on the diagonals, a forward notch at the top
     for k in range(4):
         a = math.radians(45 + 90 * k)
         sx, sy = int(round(c - 0.5 + math.cos(a) * 29.5)), int(round(c - 0.5 + math.sin(a) * 29.5))
         diamond(p, sx, sy, 1, LAV_DIM, LAV)
-    # bearing ticks on the inner rim at the other three quarters
-    for x0, y0, x1, y1 in ((61, 31, 59, 31), (61, 32, 59, 32), (31, 61, 31, 59), (32, 61, 32, 59),
-                           (2, 31, 4, 31), (2, 32, 4, 32)):
-        for x in range(min(x0, x1), max(x0, x1) + 1):
-            for y in range(min(y0, y1), max(y0, y1) + 1):
-                p.at(x, y, LAV_DIM)
     for y, half in ((0, 0), (1, 1), (2, 2), (3, 1), (4, 0)):
         for x in range(32 - 1 - half, 32 + half):
             p.at(x, y, LAV if y < 3 else LAV_DIM)
@@ -1028,6 +1057,9 @@ def shader(pal):
 // or (77, 64 * state + palette, y): the cards under the radar, y px below the radar block's top (same state);
 //   state 3: the left column under the status tile (the notes), y px under the tile's top;
 // or (78, palette, y + 128): the focus element, y px from the middle of the screen, centred like the crosshair;
+// or (80 + state, turn, y + 64): a tile of the minimap inside the compass (state as for the radar block): it lies
+//   y px under the radar block's top at the pen's x, then is turned by turn / 256 of a full turn about the
+//   compass's middle, so the map turns with the player's view; the compass ring is drawn over the tiles;
 // or (79, 16 * mode + p, 64 * fade + palette): the screen art. fade 0..3 draws it at 100 / 75 / 50 / 25 %.
 //   mode 0..3   a corner of the screen (tl, tr, bl, br), SCREEN_INSET px in; p moves it 4 * p px inwards (down
 //               from the top, up from the bottom): the film frame's corners
@@ -1045,7 +1077,7 @@ def shader(pal):
 // Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3, those of
 // accented letters such as the German umlauts at y 0).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
-// scale does not blow it up. Their drop shadows (19, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
+// scale does not blow it up. Their drop shadows (19 or 20, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
 // are looked at: the title's glyphs reach from y 0 (an accented letter) to y 93 (the tallest frame plate). Everything
 // else is vanilla.
 
@@ -1087,10 +1119,10 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
         return false;
     }}
     ivec3 c = ivec3(round(col.rgb * 255.0));
-    if (c.r == 19 && c.g < 64) {{
+    if ((c.r == 19 || c.r == 20) && c.g < 64) {{
         return true;
     }}
-    if ((c.r != 76 || (c.g & 3) != 0) && c.r != 77 && c.r != 78 && c.r != 79) {{
+    if ((c.r != 76 || (c.g & 3) != 0) && (c.r < 77 || c.r > 82)) {{
         return false;
     }}
     int code = c.g >> 2;
@@ -1118,6 +1150,21 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
         float cardLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
         pos.x = (cardLeft + local.x) * k;
         pos.y = cardTop + (local.y + float(c.b)) * k;
+        return false;
+    }}
+    if (c.r >= 80) {{
+        // a minimap tile: placed in the radar block, then turned about the compass's middle
+        int mapState = c.r - 80;
+        float mapTop = mapState == 0 ? 3.0 : (mapState == 1 ? 27.0 : 52.0);
+        float mapLeft = floor(guiW * gui / eff + 0.001) - MARGIN - RADAR;
+        vec2 v = vec2(local.x, local.y + float(c.b) - 64.0) - vec2(RADAR * 0.5);
+        float turn = float(c.g) * 0.02454369;
+        float cs = cos(turn);
+        float sn = sin(turn);
+        v = vec2(v.x * cs - v.y * sn, v.x * sn + v.y * cs) + vec2(RADAR * 0.5);
+        col.rgb = vec3(1.0);
+        pos.x = (mapLeft + v.x) * k;
+        pos.y = mapTop + v.y * k;
         return false;
     }}
     if (c.r == 78) {{
@@ -1249,6 +1296,7 @@ def main():
         for b in range(7):
             bitmap('fill_%s_%d' % (kind, 1 << b), fill_strip(kind, 1 << b), base + b, ascent=-1)
     bitmap('radar', radar(), CP_RADAR)
+    bitmap('radar_ring', radar_ring(), CP_RING)
     for i, name in enumerate(MARKERS):
         bitmap('mark_' + name, marker(name), CP_MARK + i)
     for k in range(8):

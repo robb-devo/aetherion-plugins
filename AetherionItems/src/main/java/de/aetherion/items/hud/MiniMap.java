@@ -1,0 +1,212 @@
+package de.aetherion.items.hud;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Logger;
+
+/**
+ * The minimap inside the compass: painted maps of places our own generators build, cut into 8 px tiles that are
+ * glyphs of the pack font {@code aetherion:map} ({@code tools/gen_minimap.py} writes the sheets, the font and
+ * {@code minimaps.json}, which this class reads).
+ *
+ * <p>The HUD writes the tiles round the player into the carrier title; the text shader turns them about the
+ * compass's middle, so the map turns with the player's view. A place has one sheet per band of heights (the
+ * town from above, a floor plan per station of the mine). A sheet names a world and a few blocks that prove the
+ * place stands there: every server has a world called {@code world}, only one holds the Mining Isle.
+ */
+public final class MiniMap {
+
+    /** Art px from the compass's middle to the edge of the map's window (gen_carrier.py MAP_R). */
+    static final int WINDOW = 18;
+    /**
+     * Tiles may reach under the compass ring but not past it. The ring's texels are solid to 31.6 px from the
+     * middle, so every point within 30.9 px is covered whatever the screen scale; a tile that touches the window
+     * (18.7 px) ends at 30.1 px at most.
+     */
+    private static final double RING_OUT = 30.9;
+    private static final long PROBE_RETRY_MS = 5_000L;
+
+    private record Probe(int x, int y, int z, Material block) {
+    }
+
+    /** One painted sheet: where it lies in the world, the heights it is for, which of its tiles exist. */
+    record Sheet(String id, String world, int x0, int z0, int yMin, int yMax, int cols, int rows, int glyphBase,
+                 BitSet tiles, List<Probe> probes) {
+
+        boolean covers(Location at, int scale, int tile) {
+            int y = at.getBlockY();
+            if (y < yMin || y >= yMax) {
+                return false;
+            }
+            double reach = WINDOW * scale;
+            return at.getX() >= x0 - reach && at.getX() < x0 + cols * tile * scale + reach
+                    && at.getZ() >= z0 - reach && at.getZ() < z0 + rows * tile * scale + reach;
+        }
+    }
+
+    /** A tile to draw: its glyph and where its left top lies in the compass (art px, before the turn). */
+    record Tile(int glyph, int x, int y) {
+    }
+
+    private final List<Sheet> sheets = new ArrayList<>();
+    private final Map<String, Boolean> proven = new ConcurrentHashMap<>();
+    private final Map<String, Long> probedAt = new ConcurrentHashMap<>();
+    private int scale = 2;
+    private int tile = 8;
+
+    public MiniMap() {
+    }
+
+    /** Reads {@code minimaps.json}; a missing or broken file leaves the compass without maps. */
+    public static MiniMap load(InputStream in, Logger log) {
+        MiniMap map = new MiniMap();
+        if (in == null) {
+            return map;
+        }
+        try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+            JsonObject root = new Gson().fromJson(reader, JsonObject.class);
+            map.scale = Math.max(1, root.get("scale").getAsInt());
+            map.tile = Math.max(1, root.get("tile").getAsInt());
+            int base = root.get("base").getAsInt();
+            int slotSize = root.get("slotSize").getAsInt();
+            for (JsonElement element : root.getAsJsonArray("maps")) {
+                JsonObject m = element.getAsJsonObject();
+                String bits = m.get("tiles").getAsString();
+                BitSet tiles = new BitSet(bits.length());
+                for (int i = 0; i < bits.length(); i++) {
+                    tiles.set(i, bits.charAt(i) == '1');
+                }
+                List<Probe> probes = new ArrayList<>();
+                JsonArray list = m.getAsJsonArray("probe");
+                if (list != null) {
+                    for (JsonElement p : list) {
+                        JsonObject o = p.getAsJsonObject();
+                        String name = o.get("block").getAsString();
+                        Material block = Material.matchMaterial(name.replace("minecraft:", "").toUpperCase(Locale.ROOT));
+                        if (block != null) {
+                            probes.add(new Probe(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt(), block));
+                        }
+                    }
+                }
+                map.sheets.add(new Sheet(m.get("id").getAsString(), m.get("world").getAsString(),
+                        m.get("x0").getAsInt(), m.get("z0").getAsInt(), m.get("yMin").getAsInt(), m.get("yMax").getAsInt(),
+                        m.get("cols").getAsInt(), m.get("rows").getAsInt(), base + slotSize * m.get("slot").getAsInt(),
+                        tiles, List.copyOf(probes)));
+            }
+        } catch (Exception e) {
+            map.sheets.clear();
+            if (log != null) {
+                log.warning("minimaps.json could not be read, the compass shows no map: " + e);
+            }
+        }
+        return map;
+    }
+
+    int sheetCount() {
+        return sheets.size();
+    }
+
+    /** The sheet for where this player stands, or null: no painted map here. */
+    Sheet sheetAt(Location at) {
+        World world = at.getWorld();
+        if (world == null || sheets.isEmpty()) {
+            return null;
+        }
+        String name = world.getName();
+        for (Sheet sheet : sheets) {
+            if (sheet.world().equals(name) && sheet.covers(at, scale, tile) && stands(world, sheet)) {
+                return sheet;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * True once one of the sheet's proof blocks was seen in a loaded chunk; false for good once one was seen to be
+     * something else. Chunks are never loaded for this: until one is in memory the answer stays open.
+     */
+    private boolean stands(World world, Sheet sheet) {
+        if (sheet.probes().isEmpty()) {
+            return true;
+        }
+        String key = world.getName() + '/' + sheet.id();
+        Boolean known = proven.get(key);
+        if (known != null) {
+            return known;
+        }
+        long now = System.currentTimeMillis();
+        Long last = probedAt.get(key);
+        if (last != null && now - last < PROBE_RETRY_MS) {
+            return false;
+        }
+        probedAt.put(key, now);
+        for (Probe probe : sheet.probes()) {
+            if (!world.isChunkLoaded(probe.x() >> 4, probe.z() >> 4)) {
+                continue;
+            }
+            boolean match = world.getBlockAt(probe.x(), probe.y(), probe.z()).getType() == probe.block();
+            proven.put(key, match);
+            return match;
+        }
+        return false;
+    }
+
+    /**
+     * The tiles of {@code sheet} that show in the compass's window for a player at ({@code px}, {@code pz}), row by
+     * row. The player's own map pixel lies at the compass's middle.
+     */
+    List<Tile> tiles(Sheet sheet, double px, double pz, int centre) {
+        int mx = (int) Math.floor((px - sheet.x0()) / scale);
+        int mz = (int) Math.floor((pz - sheet.z0()) / scale);
+        int reach = WINDOW / tile + 2;
+        int col0 = Math.floorDiv(mx, tile);
+        int row0 = Math.floorDiv(mz, tile);
+        List<Tile> out = new ArrayList<>();
+        for (int row = Math.max(0, row0 - reach); row <= Math.min(sheet.rows() - 1, row0 + reach); row++) {
+            for (int col = Math.max(0, col0 - reach); col <= Math.min(sheet.cols() - 1, col0 + reach); col++) {
+                int index = row * sheet.cols() + col;
+                if (!sheet.tiles().get(index)) {
+                    continue;
+                }
+                // the tile's box about the middle (0, 0)
+                int left = col * tile - mx;
+                int top = row * tile - mz;
+                if (!shows(left, top, tile)) {
+                    continue;
+                }
+                out.add(new Tile(sheet.glyphBase() + index, centre + left, centre + top));
+            }
+        }
+        return out;
+    }
+
+    /** A tile shows when it reaches into the window and no corner of it leaves the ring. */
+    static boolean shows(int left, int top, int size) {
+        int right = left + size;
+        int bottom = top + size;
+        double far = Math.hypot(Math.max(Math.abs(left), Math.abs(right)), Math.max(Math.abs(top), Math.abs(bottom)));
+        if (far > RING_OUT) {
+            return false;
+        }
+        double nearX = left > 0 ? left : right < 0 ? -right : 0;
+        double nearY = top > 0 ? top : bottom < 0 ? -bottom : 0;
+        return Math.hypot(nearX, nearY) < WINDOW + 0.75;
+    }
+}

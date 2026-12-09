@@ -24,10 +24,16 @@ import java.util.Objects;
 final class HudPen {
 
     static final Key FONT = Key.key("aetherion", "carrier");
+    /** The minimap's tiles (gen_minimap.py); it has the carrier's shift glyphs too, so a row of tiles is one run. */
+    static final Key MAP_FONT = Key.key("aetherion", "map");
+    /** A map tile's advance: 8 px + 1. */
+    static final int TILE_ADVANCE = 9;
 
     static final int PLATE = 0xE700;
     static final int CREST = 0xE704;
     static final int RADAR = 0xE740;
+    /** The compass ring with the player's arrow, drawn over the map's tiles (gen_carrier.py CP_RING). */
+    static final int RING = 0xE70B;
     private static final int FRAME = 0xE705;
     private static final int[] ICON = {0xE710, 0xE760};
     private static final int MARK = 0xE741;
@@ -37,9 +43,9 @@ final class HudPen {
     private static final int CHIP = 0xE770;
     private static final int[] SMALL = {0xE780, 0xE800};
     private static final int[] BIG = {0xE880, 0xE900};
-    /** Cards under the radar (1 / 2 text lines) and the focus element: gen_carrier.py CP_CARD .. CP_TINY. */
-    private static final int[] CARD = {0xE980, 0xE989, 0xE996};
-    private static final int[] ACCENT = {0xE992, 0xE993, 0xE99F};
+    /** Card plates for 1..4 text lines and the focus element: gen_carrier.py CP_CARD .. CP_TINY. */
+    private static final int[] CARD = {0xE980, 0xE989, 0xE996, 0xEA40};
+    private static final int[] ACCENT = {0xE992, 0xE993, 0xE99F, 0xEA49};
     private static final int FOCUS_FRAME = 0xE994;
     private static final int MARKER = 0xE995;
     private static final int TINY = 0xE9A0;
@@ -51,7 +57,7 @@ final class HudPen {
     static final int SWING_FLASH = 9;
 
     static final int CARD_CAP = 4;
-    static final int[] CARD_H = {14, 23, 32};
+    static final int[] CARD_H = {14, 23, 32, 41};
     static final int FOCUS_W = 120;
     static final int FOCUS_H = 11;
     static final int FOCUS_SOCKET = 11;
@@ -113,8 +119,9 @@ final class HudPen {
 
     HudPen at(int target) {
         if (target != x) {
-            // shifts live in the carrier font: a vanilla-text run is closed first
-            open(FONT, runColor == null ? TextColor.color(0xFFFFFF) : runColor, false);
+            // shifts live in the carrier font (and in the map font): a vanilla-text run is closed first
+            Key font = MAP_FONT.equals(runFont) && run.length() > 0 ? MAP_FONT : FONT;
+            open(font, runColor == null ? TextColor.color(0xFFFFFF) : runColor, false);
             run.append(HudGlyphs.space(target - x));
             x = target;
         }
@@ -130,6 +137,14 @@ final class HudPen {
         open(FONT, place, false);
         run.append((char) codepoint);
         x += advance;
+        return this;
+    }
+
+    /** One tile of the minimap at the pen (font {@link #MAP_FONT}; the code point lies outside the BMP). */
+    HudPen tile(int codepoint, TextColor place) {
+        open(MAP_FONT, place, false);
+        run.appendCodePoint(codepoint);
+        x += TILE_ADVANCE;
         return this;
     }
 
@@ -172,14 +187,14 @@ final class HudPen {
         return px;
     }
 
-    /** A card plate for {@code lines} (1..3) text lines, {@code width} px wide (caps included). */
+    /** A card plate for {@code lines} (1..4) text lines, {@code width} px wide (caps included). */
     HudPen card(int lines, int width, TextColor place) {
-        return strip(CARD[Math.max(1, Math.min(3, lines)) - 1], CARD_CAP, width, place);
+        return strip(CARD[Math.max(1, Math.min(CARD.length, lines)) - 1], CARD_CAP, width, place);
     }
 
     /** The family accent bar inside a card's left cap. */
     HudPen accent(int lines, TextColor place) {
-        return glyph(ACCENT[Math.max(1, Math.min(3, lines)) - 1], 3, place);
+        return glyph(ACCENT[Math.max(1, Math.min(ACCENT.length, lines)) - 1], 3, place);
     }
 
     HudPen focusFrame(TextColor place) {
