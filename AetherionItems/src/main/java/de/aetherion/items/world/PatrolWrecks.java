@@ -124,6 +124,25 @@ public final class PatrolWrecks implements Listener {
         this.foundKey = new NamespacedKey(plugin, "patrol_wrecks_found");
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 100L, 40L);
+        plugin.getServer().getScheduler().runTaskLater(plugin, this::proof, 40L);
+    }
+
+    /** One line in the start-up log: a deploy reads it to see that the wrecks stand on this server's Borderlands. */
+    private void proof() {
+        World world = borderWorld();
+        if (world == null) {
+            plugin.getLogger().info("[Proof] Patrol wrecks: no Borderlands on this server, none placed.");
+            return;
+        }
+        int onGround = 0;
+        for (Site site : SITES) {
+            Location probe = new Location(world, site.x() + 0.5, site.y() + 1, site.z() + 0.5);
+            if (mobZones.containsBorderlands(probe) && BorderlandsGround.inside(probe)) {
+                onGround++;
+            }
+        }
+        plugin.getLogger().info("[Proof] Patrol wrecks: " + onGround + " of " + SITES.size()
+                + " sites lie on Borderlands ground in " + world.getName() + ".");
     }
 
     /** Plugin stop: the displays are not persistent, but a reload must not leave a second set. */
