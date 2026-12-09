@@ -4326,6 +4326,9 @@ Computed, unit tested and looked at on the forge's pose sheet; nothing seen in a
   stands, turns the fill to the late colour once the fight has turned and flickers it white while it turns.
   Other bosses keep the gold frame. `HudTop.look` tells a card what such a bar shows. `BarChromePlateTest` holds the
   geometry (the run in front of the words adds up to nothing; strips edge to edge; titles have a known width).
+  Into the served pack: `build_served_pack.py` copies the three plate images and `add_plate_glyphs` puts their
+  providers into every `minecraft:default` (replaces its own, adds a missing shift glyph, refuses on a taken
+  character); the older bar art (frames, icons) stays the live pack's.
 - **Body moves for what is not fighting (BossEngine `BodyMoves`).** `fall`, `land`, `hoist`, `emerge`, `unfurl`,
   `rage`, `cross`, `kneel`, `rise`, `volley` (humanoid), `hatch`, `shake`, `scratch`, `rage` (bird). A body can
   `sink` under its mob, change `presence` (size), `flash`, hide a part and `shed` one (it falls and lies there).
