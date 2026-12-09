@@ -3,6 +3,7 @@ package de.aetherion.tutorial.isle;
 import de.aetherion.core.api.Spoken;
 
 import de.aetherion.core.api.AetherServices;
+import de.aetherion.core.api.CoinAccess;
 import de.aetherion.core.api.ItemFactoryAccess;
 import de.aetherion.core.api.PetAccess;
 import de.aetherion.core.api.ProgressAccess;
@@ -81,7 +82,7 @@ public final class Director {
     private static final String[] ARMOUR = {"combat_helmet", "combat_chestplate", "combat_leggings", "combat_boots"};
     /** Facts of a run that outlive a relog (the booster is handed over once, a card is shown once). */
     private static final java.util.Set<String> PERSISTENT = java.util.Set.of("boosters", "overlook", "skills-card", "sphere-gift",
-            "treat", "sphere-kit", "bundle", "stamina");
+            "treat", "sphere-kit", "bundle", "stamina", "first-pet", "boss-coins", "walked-level");
 
     private final TutorialPlugin plugin;
     private final Isle isle;
@@ -858,7 +859,7 @@ public final class Director {
      * talk with a teacher closes a part of the island and pays more. The whole island comes to about nine levels.
      */
     private void stepExp(Player p, Session s, Step done) {
-        if (!s.seen.add("exp-" + done.name())) {
+        if (s.seen.contains("walked-level") || !s.seen.add("exp-" + done.name())) {
             return;
         }
         // 40 / 20 until 2026-12-06: Robb's fourth run came out of a Morningbell speedrun at Level 14 and was Level 2
@@ -2104,9 +2105,9 @@ public final class Director {
             return;
         }
         s.skipping = true;
-        packKit(p);
-        giveBoosterQuietly(p, s);
+        packKit(plugin, p, s.seen, !s.guest);
         TutorialStore.Entry entry = plugin.store().get(p.getUniqueId());
+        remember(entry, s);
         entry.skipped = true;
         plugin.store().save(p.getUniqueId(), entry);
         enter(p, s, Step.TALK_WIM);
@@ -2718,6 +2719,8 @@ public final class Director {
             return;
         }
         s.progress(now());
+        s.seen.add("first-pet");
+        saveFacts(p, s);
         taskDone(p, s, Step.EQUIP_PET);
         react(p, Cast.WREN, Txt.t(p, "Caught! It is yours now. Open your Journal, then Pets: click it, then Equip Pet, and it walks with you.",
                 "Gefangen! Jetzt gehört es dir. Öffne dein Journal, dann Pets: Klick es an, dann Equip Pet, und es läuft mit dir."));
@@ -3141,15 +3144,27 @@ public final class Director {
     }
 
     /** Makes sure the player owns the Aetherion item {@code id}; hands one over when it is missing. */
+    /** Aetherion Level a walked island ends near (stepExp: "a speedrun ends near Level 9"). */
+    private static final int WALKED_LEVEL = 9;
+
     /**
-     * The short way's kit: the simple tools (each only if the pockets lack it) and the four unlocks the lessons open
-     * (Workbench, Anvil, Skills, Pets). Used by the short way on the isle and by {@code /morningbell done} anywhere
-     * (2026-12-06, Robb on the capital: "das schließt nicht das tutorial ab ... ich erhalte nichts"). No armour since
-     * 2026-12-09 (Robb: "wieso bekomm ich bei /morningbell done ne ganze simple armor? die sollte doch raus"): the
-     * lessons hand out none either.
+     * What a walked island leaves a player with, for whoever did not walk it: the short way on the isle and
+     * {@code /morningbell done} anywhere. Robb 2026-12-09, after "done" on a wiped account: "ich hatte keine Level
+     * bekommen, keine Items, die du ja eigentlich bekommst ... keine Sphären ... einfach irgendeinen Simple Gear".
+     * Until then this was four simple tools and four unlocks; it was not what the lessons hand out.
+     *
+     * <p>Now it is the lessons' own end state, piece by piece, each only if it is missing:
+     * Burr's axe, the Mining Pickaxe (the simple one went into its recipe), Ansel's sword, Hob's hoe; the four
+     * pieces of stone armour, worn where a slot is free; the Mining Chestplate; the Oak Booster; Wren's Catch
+     * Spheres; the rabbit, walking beside the player; Old Clanger's coins; the four unlocks; and the Aetherion Level
+     * a walked island ends near (the steps' EXP then counts as paid).
+     *
+     * @param facts the run's once-only facts (a session's on the isle, the store entry's flags elsewhere): what is
+     *              counted there is not handed out again, and what this hands out is counted there
+     * @param full  false for a visitor, who leaves nothing behind: tools and unlocks only
      */
-    public static void packKit(Player p) {
-        for (String id : new String[] {"simple_axe", "simple_pickaxe", "simple_sword", "simple_hoe"}) {
+    public static void packKit(TutorialPlugin plugin, Player p, java.util.Set<String> facts, boolean full) {
+        for (String id : new String[] {"simple_axe", "mining_pickaxe", "simple_sword", "simple_hoe"}) {
             ensure(p, id);
         }
         ProgressAccess progress = AetherServices.progress();
@@ -3158,6 +3173,58 @@ public final class Director {
                 progress.unlockSilent(p, flag);
             }
             progress.refreshManager(p);
+        }
+        if (!full) {
+            return;
+        }
+        stoneArmour(p, true);
+        ensure(p, "mining_chestplate");
+        if (facts.add("boosters") && !hasBooster(p)) {
+            giveFirstBooster(p);
+        }
+        PetAccess pets = AetherServices.pets();
+        int spheres = Math.max(0, Math.min(64, plugin.getConfig().getInt("isle.sphere-gift", 15)));
+        if (pets != null && spheres > 0 && facts.add("sphere-gift")) {
+            try {
+                ItemStack stack = pets.catchSphere("common");
+                if (stack != null && !stack.getType().isAir()) {
+                    stack.setAmount(spheres);
+                    give(p, stack);
+                }
+            } catch (RuntimeException ignored) {
+                // no spheres on this server
+            }
+        }
+        if (pets != null && facts.add("first-pet")) {
+            try {
+                pets.equipDevPet(p, LESSON_PET);
+            } catch (RuntimeException ignored) {
+                // no pets on this server
+            }
+        }
+        int coins = Math.max(0, plugin.getConfig().getInt("isle.boss-coins", 100));
+        CoinAccess purse = AetherServices.coins();
+        if (purse != null && coins > 0 && facts.add("boss-coins")) {
+            try {
+                purse.add(p, coins);
+            } catch (RuntimeException ignored) {
+                // no coins on this server
+            }
+        }
+        // "walked-level" also tells stepExp that this run's steps are paid
+        if (facts.add("walked-level")) {
+            try {
+                de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+                if (items != null && items.getSkills() != null) {
+                    long missing = de.aetherion.items.skill.AetherionLevel.xpForLevel(WALKED_LEVEL)
+                            - items.getSkills().accountXp(p);
+                    if (missing > 0L) {
+                        items.getSkills().addBonusXp(p, missing);
+                    }
+                }
+            } catch (LinkageError | RuntimeException ignored) {
+                // no skills here: nothing to pay into
+            }
         }
     }
 
@@ -3410,8 +3477,12 @@ public final class Director {
         return out;
     }
 
-    /** Makes sure the four stone pieces exist; puts them on (free slots only) when {@code wear}. */
     private void wearStone(Player p, boolean wear) {
+        stoneArmour(p, wear);
+    }
+
+    /** Makes sure the four stone pieces exist; puts them on (free slots only) when {@code wear}. */
+    private static void stoneArmour(Player p, boolean wear) {
         ItemFactoryAccess items = AetherServices.items();
         if (items == null) {
             return;
