@@ -555,7 +555,8 @@ final class LullMines {
                 // The shaft's frame: a timber in each corner with a light let into it every fourth row.
                 return Math.floorMod(ly, 4) == 0 ? LullShape.Code.GLOW : LullShape.Code.MINE_POST;
             }
-            return l.ladder ? LullShape.Code.LADDER_S : LullShape.Code.AIR;
+            // No ladder since shape 6: LullGlide carries players up and down the open shaft.
+            return LullShape.Code.AIR;
         }
         if (l.ladderBack && ly >= floor - 9 && ly <= floor + HEAD) {
             // The rock behind a ladder stays rock (caves may not eat it).

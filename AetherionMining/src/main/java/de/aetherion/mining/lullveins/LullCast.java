@@ -59,8 +59,11 @@ final class LullCast implements Listener {
                 21.5, 0.5, 90f),
         GORM("gorm", "Master Gorm", "§6", "lull_gorm", false, Material.NETHERITE_PICKAXE, "eldervale_upgrade",
                 0.5, 21.5, 180f),
+        // at his crank, left of the lift as you step off it, on the way round to Ysolde (Robb 2026-12-09: "evt
+        // stellen wir kalle links neben den aufzug hin. an die art kurbel? dann spricht man natürlich aufm weg zu
+        // ysolde mit ihm"); he turns to whoever comes near, at rest he looks at the crank
         KALLE("kalle", "Crank Kalle", "§e", "lull_kalle", false, Material.CHAIN, "isle_hand",
-                -3.5, -16.5, 0f);
+                5.5, -16.8, 90f);
 
         final String id;
         final String display;

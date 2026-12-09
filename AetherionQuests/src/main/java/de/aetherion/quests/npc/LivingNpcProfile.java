@@ -482,9 +482,11 @@ public final class LivingNpcProfile {
                 && paged.line(player, npcId, displayName, filled)) {
             return;
         }
-        long delay = de.aetherion.quests.dialog.DialogPace.reserve(player, filled);
+        long delay = de.aetherion.quests.dialog.DialogPace.reserve(player, npcId, filled);
+        int booked = de.aetherion.quests.dialog.DialogPace.generation(player);
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
+            // dropped when the player went on to another NPC meanwhile
+            if (player.isOnline() && de.aetherion.quests.dialog.DialogPace.generation(player) == booked) {
                 sayNow(player, npcId, displayName, line);
             }
         }, delay);

@@ -86,6 +86,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private LullShaft shaft;
     private LullFinds finds;
     private LullLamps lamps;
+    private LullGlide glide;
     private LullJournal journal;
     /** Set on a player who has stood in Lullveins: the Journal (AetherionItems) lists the Lullveins page for them. */
     private NamespacedKey seenKey;
@@ -285,6 +286,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         cast = new LullCast(this);
         finds = new LullFinds(this);
         lamps = new LullLamps(this);
+        glide = new LullGlide(this);
         journal = new LullJournal(this);
         seenKey = new NamespacedKey(plugin, "lull_seen");
         pm.registerEvents(this, plugin);
@@ -295,6 +297,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         pm.registerEvents(lift, plugin);
         pm.registerEvents(cast, plugin);
         pm.registerEvents(lamps, plugin);
+        pm.registerEvents(glide, plugin);
         running = true;
         Bukkit.getScheduler().runTask(plugin, () -> {
             world = loadWorld();
@@ -334,6 +337,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (lamps != null) {
             lamps.shutdown();
         }
+        if (glide != null) {
+            glide.shutdown();
+        }
         LullLabels.clear();
         if (drill != null) {
             drill.shutdown();
@@ -353,6 +359,22 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
     }
 
+    /**
+     * No wild pets down here (Robb 2026-12-09: "hier is ein shroomling, welcher unsichtbar is. name und effekte sind
+     * sichtbar, mehr aber nich"). AetherMobs' wild spawner put a Shroomling into the sphere; the world is peaceful, so
+     * most likely its body never stood there, only its name and sparkle. Pets that follow a player stay.
+     */
+    private void quietPets() {
+        try {
+            de.aetherion.core.api.PetAccess pets = de.aetherion.core.api.AetherServices.pets();
+            if (pets != null) {
+                pets.quietWorld(worldName());
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // AetherMobs not here or older
+        }
+    }
+
     private World loadWorld() {
         try {
             // Items puts ambient wildlife around players in every overworld: nothing lives down here.
@@ -360,6 +382,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         } catch (LinkageError ignored) {
             // an Items build without the switch
         }
+        quietPets();
         try {
             // Items turns the daylight cycle and mob spawning back on in every overworld each minute: not here.
             de.aetherion.items.world.WorldRulesListener.exempt(worldName());
@@ -501,6 +524,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         cast.tick();
         finds.tick();
         lamps.tick(ticks);
+        glide.tick();
+        if (ticks % 600 == 0) {
+            quietPets(); // AetherMobs may come up after us
+        }
         if (ticks % 20 == 0) {
             LullLabels.sweep(plugin);
             // The one small line top right: splinters and finds, only down here.

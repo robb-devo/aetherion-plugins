@@ -27,9 +27,10 @@ public final class LullShape {
      * 3 = ore gathered into bigger veins, 4 = the look: two hanging cities of houses, rune bands, the Kernring's ribs,
      * gateways and braced galleries, the wider lift shaft, 5 = Robb's second full run: the beams' ways are open, the
      * Stollen are bigger and their ways in stand between the pillars, and the lift is a paternoster with open rails,
-     * a pit under Hell's stop and a winding house over Heaven's).
+     * a pit under Hell's stop and a winding house over Heaven's, 6 = timber posts run down to the ground and the
+     * shafts lose their ladders, LullGlide carries players).
      */
-    public static final int VERSION = 5;
+    public static final int VERSION = 6;
 
     /** Centre of the sphere and of the Heart. */
     public static final int CX = 0;
@@ -432,6 +433,11 @@ public final class LullShape {
                 grid[idx] = cells;
             }
         }
+        for (int dx = -1; dx <= 16; dx++) {
+            for (int dz = -1; dz <= 16; dz++) {
+                groundPosts(grid[(dx + 1) * 18 + (dz + 1)]);
+            }
+        }
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {
                 int idx = (dx + 1) * 18 + (dz + 1);
@@ -465,6 +471,44 @@ public final class LullShape {
                 }
             }
         }
+    }
+
+    /** A post never stops short of the ground by more than this; beyond it the gap is a hall or a void, not a floor. */
+    private static final int POST_REACH = 6;
+
+    /**
+     * Timber stands on the ground (Robb 2026-12-09, photo of posts hanging over a gap in the Stollen: "das diese wood
+     * stämme, clean wirklich durch gehen, bis sie auf boden stoßen"). Where a cave, a hall or another level ate the
+     * rock under a post, the post runs on down to the next floor or the cap beam of the gallery below, as long as that
+     * is close (POST_REACH); over rails, stairs or a deep hall it is left as it was.
+     */
+    static void groundPosts(short[] cells) {
+        if (cells == null) {
+            return;
+        }
+        for (int i = 1; i < cells.length; i++) {
+            if (cells[i] != Code.MINE_POST || cells[i - 1] != Code.AIR) {
+                continue;
+            }
+            int j = i - 1;
+            while (j >= 0 && cells[j] == Code.AIR && i - j <= POST_REACH) {
+                j--;
+            }
+            if (j < 0 || cells[j] == Code.AIR || !ground(cells[j])) {
+                continue;
+            }
+            for (int k = j + 1; k < i; k++) {
+                cells[k] = Code.MINE_POST;
+            }
+        }
+    }
+
+    private static boolean ground(short code) {
+        return code == Code.ROCK || code == Code.ROCK2 || code == Code.TOPSOIL || code == Code.SHELL
+                || code == Code.SHELL_VEIN || code == Code.ZONE0 || code == Code.ZONE1 || code == Code.ZONE2
+                || code == Code.MINE_FLOOR || code == Code.PAVE || code == Code.CRATER || code == Code.MINE_POST
+                // the cap beam of the gallery underneath: the post stands on it (Robb's photo was exactly this)
+                || code == Code.MINE_BEAM_X || code == Code.MINE_BEAM_Z || code == Code.ACCENT;
     }
 
     private static boolean isAir(short[] cells, int i) {
