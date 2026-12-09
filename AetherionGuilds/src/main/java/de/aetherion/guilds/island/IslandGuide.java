@@ -1735,8 +1735,10 @@ public final class IslandGuide implements Listener {
         placement.openTool(player, host, part);
         List<String> out = new ArrayList<>();
         if (!byHand) {
-            out.add(t(player, "There. Next time it's yours: hold Shift and scroll, or press F.",
-                    "Bitte. Nächstes Mal machst du es: Shift halten und scrollen, oder F drücken."));
+            String sneak = de.aetherion.core.api.ClientKeys.label(player, "key.sneak", "Shift");
+            String swap = de.aetherion.core.api.ClientKeys.label(player, "key.swapOffhand", "F");
+            out.add(t(player, "There. Next time it's yours: hold " + sneak + " and scroll, or press " + swap + ".",
+                    "Bitte. Nächstes Mal machst du es: " + sneak + " halten und scrollen, oder " + swap + " drücken."));
         }
         if (!mill) {
             out.add(framed(player, part)

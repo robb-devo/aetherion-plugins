@@ -129,6 +129,8 @@ public final class AetherionCore extends JavaPlugin {
         new MainCommandRouter(this, router);
         // the tab list's header and footer, drawn by the pack, on every backend (2026-12-06)
         tabFrame = de.aetherion.core.tab.TabFrame.install(this, link::serverName);
+        // the Lullvane client says which keys the player uses, so hints name the right one (2026-12-09)
+        de.aetherion.core.api.ClientKeys.install(this);
         islandLink = new IslandLink(this, router);
         if (ServerNames.isIslands(here)) {
             islandsHost = new IslandsHost(this, router);
