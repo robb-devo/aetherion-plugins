@@ -1,6 +1,6 @@
 # Aetherion — Project state (read this first)
 
-Snapshot: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
+Snapshot: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
 Newest section: **Robb's fourth run, round 2** (2026-12-06, after his test at 05:01 CET; at the end: EXP inside the status tile, the mission first top right, keys in words, the caption over the item name, the crab alone and dug out of the sand, sparrows on the Bell Steps, the map on Vince's lantern wall). Before it: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
 and told in one spot, no vanilla XP bar, the lift's cage on its rope, the Haul Road repaired before the first
 station, a stall for the gear trader, the wall map by the casino). Before it: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
@@ -3944,7 +3944,8 @@ The round's proxy part was skipped: the proxy runs ViaVersion 5.12.1, whose limi
 Robb's order for the morning after the last polish: one run for the themes the plan doc
 (https://claude.ai/artifact/LP3HzpBAEVCbDdd68t5cHy) left open. Where the doc named open decisions its recommended
 option was taken. Built and checked offline (generators, previews, unit tests, compile); **nothing of it was seen in
-a game client** at the time of writing. State of the live round: see the end of this section.
+a game client** at the time of writing. **LIVE since 2026-12-09 12:22 CET on all seven servers** (round `bigdesign`,
+see the end of this section).
 
 - **UI system** (`docs/UI_SYSTEM.md`, the binding rule for where a display goes): two columns with one width each
   (left = the status tile's, right = the goal bar's), one goal bar, what happened goes left, what to do goes right.
@@ -3997,4 +3998,23 @@ a game client** at the time of writing. State of the live round: see the end of 
 - **Not built**: rare monsters in deep shafts, rats, the missing miner; a compass marker for the hunt (the chime
   stands in); minimap sheets for hub and Morningbell; sitting on the Lullveins trace furniture; journal labels
   longer than two lines are still cut.
+
+**Live round `bigdesign` (2026-12-09 12:12-12:22 CET, PR #346, merge `ea6b1d27`; as reported by the run on Robb's
+PC, nothing seen in a game client):** all seven servers OK, no rollback, no `!!`, 0 stack lines at de.aetherion;
+only the known Essentials ERROR on mmo-r/d/c. Served pack `12118759` -> `2a60c43c` (5613 -> 5656 files: 43 new, 18
+changed). Core `9ee978d0` (all seven), Items `bdc71917` (six MMO), Mining `291ae822` (mmo-t/r/c/m), Hub `fc060ebb`
+(mmo-r, hub). The Mining Isle on mmo-r was swapped again in place (400 chunks; `decor.json`: 421 props of the old
+isle out, 465 in, 1 foreign prop kept, 52 seats in; proof at start: WorldDecor 466 props, WorldSeats 52 seats);
+Lullveins painted its first day at that start. mmo-t: 159 props. Bundle: never-merged branch `claude/bigdesign-deploy`
+(`deploy/bigdesign`; like `lastpolish` plus the isle swap inside mmo-r's stop/start, with the isle in the automatic
+rollback). Backups `backups/bigdesign` (60 MB, the isle's regions under `isle/`), rollback
+`staging/bigdesign/rollback.sh --all | --server <alias> | --pack` (`--server mmor` and `--all` put the old isle
+back). The first dry run on the PC lost its output (a mistyped hash); the dry run inside the `--go` call was the
+check.
+
+**After the round, not live:** PR #347 (branch `claude/client-keys`): Core `api/ClientKeys` takes the Lullvane
+client's key report on the plugin channel `lullvane:keys`, and the tutorial's key tokens, the HUD's key bindings and
+the island guide name the player's real key (default key without the client). Needs a jar round for Core, Items,
+Tutorial and Guilds. The client side (`LvKeys`) and the mod's new flat look are on `claude/lullvane-client` (PR #224,
+nothing uploaded).
 
