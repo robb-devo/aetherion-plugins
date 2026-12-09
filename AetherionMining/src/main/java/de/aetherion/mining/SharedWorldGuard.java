@@ -356,7 +356,9 @@ public final class SharedWorldGuard implements Listener {
             return;
         }
         lastBreakHint.put(player.getUniqueId(), now);
-        player.sendMessage("§7Only stone, ores, trees, and crops.");
+        // over the hotbar and in the player's language (C4, Ben's German account read these in English in the chat)
+        de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.api.AetherServices.german(player)
+                ? "§7Hier nur Stein, Erze, Bäume und Feldfrüchte." : "§7Only stone, ores, trees, and crops.", 50);
     }
 
     private void hintPlace(Player player) {
@@ -366,6 +368,7 @@ public final class SharedWorldGuard implements Listener {
             return;
         }
         lastPlaceHint.put(player.getUniqueId(), now);
-        player.sendMessage("§7Build on your island or guild island.");
+        de.aetherion.core.api.ActionBarLane.show(player, de.aetherion.core.api.AetherServices.german(player)
+                ? "§7Bauen kannst du auf deiner Insel oder der Gildeninsel." : "§7Build on your island or guild island.", 50);
     }
 }

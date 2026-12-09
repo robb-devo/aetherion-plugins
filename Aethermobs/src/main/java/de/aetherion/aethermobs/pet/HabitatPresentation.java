@@ -79,6 +79,59 @@ public final class HabitatPresentation {
         };
     }
 
+    /** German place name (C4: a German account read the biome lines in English). */
+    public static String placeName(PetHabitat habitat, boolean german) {
+        if (!german) {
+            return placeName(habitat);
+        }
+        if (habitat == null) {
+            return "Wildnis";
+        }
+        return switch (habitat) {
+            case JUNGLE -> "Dschungel";
+            case SHORE -> "Küste";
+            case MOUNTAIN -> "Hochland";
+            case SNOW -> "Schneefelder";
+            case DESERT -> "Dünen";
+            case DARK -> "Dunkelhain";
+            case FARM -> "Ackerland";
+            case SWAMP -> "Sumpf";
+            case FOREST -> "Waldland";
+            case FLOWER -> "Blumenwiese";
+            case MUSHROOM -> "Pilzfelder";
+            case VILLAGE -> "Dorf";
+            case LUSH -> "Moosgrund";
+            case ELDERVALE -> "Eldervale";
+            case ANY -> "Wildnis";
+        };
+    }
+
+    public static String tagline(PetHabitat habitat, boolean german) {
+        if (!german) {
+            return tagline(habitat);
+        }
+        if (habitat == null) {
+            return "Offenes Land.";
+        }
+        return switch (habitat) {
+            case JUNGLE -> "Ranken und Bambus. Aus dem Blätterdach schaut etwas zu.";
+            case SHORE -> "Wo Sand auf Wasser trifft. Watvögel und Schwimmer sammeln sich.";
+            case MOUNTAIN -> "Stein, Tuff und dünne Luft. Hier oben leben Kletterer.";
+            case SNOW -> "Schnee und Eis. Nur die Sturen bleiben warm.";
+            case DESERT -> "Sandstein und Kaktus. Die Hitze hütet Geheimnisse.";
+            case DARK -> "Fichtenschatten. Stille Pets mögen es dämmrig.";
+            case FARM -> "Felder und Furchen. Zahme und Gierige kommen vorbei.";
+            case SWAMP -> "Schlamm, Mangroven und Seerosen. Alles quakt.";
+            case FOREST -> "Eiche und Birke. Die ältesten Pfade winden sich hier.";
+            case FLOWER -> "Überall Blüten. Flügel folgen der Blüte.";
+            case MUSHROOM -> "Hüte und Myzel. Sporen treiben, Pets folgen.";
+            case VILLAGE -> "Glocken und Werkbänke. Manche Pets mögen Gesellschaft.";
+            case LUSH -> "Moos, Azaleen und Tropfblatt. Die Höhle atmet.";
+            case ELDERVALE -> "Die Mining-Insel. Höhlen-, Himmels- und Wasserpets teilen sie.";
+            case ANY -> "Offenes Land.";
+        };
+    }
+
     public static String coloredName(PetHabitat habitat) {
         return color(habitat) + placeName(habitat);
     }

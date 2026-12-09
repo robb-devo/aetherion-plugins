@@ -397,6 +397,9 @@ public final class QuestStoryGate {
      * the running quest, then one "next". Empty list = orientation filed (caller adds post-tutorial tips).
      * German readers get {@code ui.guide.*} from lang/de.yml. Items strips the colours.
      */
+    /** From this account level /guide treats a player as past orientation. */
+    private static final int GUIDE_VETERAN_LEVEL = 10;
+
     public static java.util.List<String> guideTips(Player player) {
         java.util.List<String> tips = new java.util.ArrayList<>();
         if (player == null) {
@@ -407,7 +410,9 @@ public final class QuestStoryGate {
             tips.add(guide(player, "no_quests", "Talk to §aEgon §7on the pier at Anker Harbour — start orientation there."));
             return tips;
         }
-        Stop stop = nextStop(player, qm);
+        // A veteran is past orientation whatever the old harbour chain says (Ben, Level 32, was still sent to Egon on
+        // 2026-12-08): from Level 10 the guide speaks of the strand, never of Act I.
+        Stop stop = QuestSkillGate.accountLevel(player) >= GUIDE_VETERAN_LEVEL ? null : nextStop(player, qm);
         if (stop == null) {
             // orientation filed: the skill strand the player follows names the next step (old tips stay quiet, V11)
             try {
