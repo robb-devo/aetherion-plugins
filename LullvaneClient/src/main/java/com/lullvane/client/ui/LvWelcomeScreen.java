@@ -3,7 +3,6 @@ package com.lullvane.client.ui;
 import com.lullvane.client.L;
 import com.lullvane.client.LvConfig;
 import com.lullvane.client.LvProfile;
-import com.lullvane.client.render.LvAssets;
 import com.lullvane.client.render.LvDraw;
 import com.lullvane.client.render.LvText;
 import net.minecraft.client.Minecraft;
@@ -69,7 +68,6 @@ public class LvWelcomeScreen extends LvScreen {
         float pad = Math.round(40f * u);
         float x = 0f;
         float w = panelW - 2f * pad;
-        float gap = Math.round(16f * u);
 
         // measure first, then centre the panel vertically
         int tpx = LvUi.fs(38);
