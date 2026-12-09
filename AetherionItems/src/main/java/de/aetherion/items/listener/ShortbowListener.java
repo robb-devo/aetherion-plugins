@@ -273,9 +273,7 @@ public class ShortbowListener implements Listener, Runnable {
         // Plain shortbows speak the shape language too: a spark on the string, a thin trail in the bow's rarity colour.
         org.bukkit.Color tint = rarityTint(bow);
         Location muzzle = player.getEyeLocation().add(player.getEyeLocation().getDirection());
-        if (!de.aetherion.core.api.Vfx.spark(muzzle, tint, 0.45)) {
-            player.getWorld().spawnParticle(Particle.FLAME, muzzle, 3, 0.05, 0.05, 0.05, 0.01);
-        }
+        de.aetherion.core.api.Vfx.spark(muzzle, tint, 0.45);
         trail(plain, tint);
     }
 

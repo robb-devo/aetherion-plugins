@@ -670,22 +670,30 @@ public final class TestGearListener implements Listener {
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.8f);
             // The show: a bolt snaps from the first mark to the second, both marks flare.
             org.bukkit.entity.Entity first = Bukkit.getEntity(prev.target);
-            boolean drawn = de.aetherion.core.api.Vfx.burst(chest, PARITY_CYAN, 1.1, 8);
+            de.aetherion.core.api.Vfx.burst(chest, PARITY_CYAN, 1.1, 8);
+            de.aetherion.items.hud.WeaponVfx.stamp(chest, de.aetherion.items.hud.WeaponVfx.Seal.PARITY, PARITY_WHITE, 0.62, 10);
             if (first instanceof LivingEntity other && other.isValid() && other.getWorld() == victim.getWorld()) {
                 Location from = other.getLocation().add(0, other.getHeight() * 0.6, 0);
+                org.bukkit.util.Vector link = chest.toVector().subtract(from.toVector());
                 de.aetherion.core.api.Vfx.bolt(from, chest, PARITY_WHITE, 6);
+                de.aetherion.core.api.Vfx.beam(from, chest, PARITY_CYAN, 0.16, 6);
+                // both halves of the mark close: the first target's half flares too, and a ring leaves each along the link
+                de.aetherion.items.hud.WeaponVfx.stamp(from, de.aetherion.items.hud.WeaponVfx.Seal.PARITY, PARITY_WHITE, 0.62, 10);
+                de.aetherion.items.hud.WeaponVfx.shock(from, link, PARITY_CYAN, 0.2, 1.0, 7);
+                de.aetherion.items.hud.WeaponVfx.shock(chest, link, PARITY_CYAN, 0.2, 1.0, 7);
                 de.aetherion.core.api.Vfx.rune(other.getLocation().add(0, 0.05, 0), PARITY_CYAN, 0.9, 10);
             }
+            de.aetherion.items.hud.WeaponVfx.fling(chest, de.aetherion.items.hud.WeaponVfx.Piece.SHARD, PARITY_CYAN, 6,
+                    new org.bukkit.util.Vector(0, 1, 0), 0.85, 0.3, 0.04, 0.15, 10);
             de.aetherion.core.api.Vfx.rune(victim.getLocation().add(0, 0.05, 0), PARITY_CYAN, 0.9, 10);
-            if (!drawn) {
-                player.getWorld().spawnParticle(Particle.END_ROD, chest, 14, 0.3, 0.4, 0.3, 0.02);
-            }
             paritySync.remove(player.getUniqueId());
             return;
         }
         paritySync.put(player.getUniqueId(), new SyncHit(victim.getUniqueId(), now));
-        // First tag: a cyan mark the twin hit will snap to.
+        // First tag: the twin mark hangs over the foe and runs down with the 0.9 s the second hit has.
         de.aetherion.core.api.Vfx.spark(chest, PARITY_CYAN, 0.6);
+        de.aetherion.items.hud.WeaponVfx.mark(victim, victim.getHeight() + 0.55, de.aetherion.items.hud.WeaponVfx.Seal.PARITY,
+                PARITY_CYAN, 0.36, 18);
         de.aetherion.core.api.Vfx.ring(victim.getLocation().add(0, 0.05, 0), PARITY_CYAN, 0.7, 18);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.6f, 1.6f);
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Tag another target within §f0.9s"));

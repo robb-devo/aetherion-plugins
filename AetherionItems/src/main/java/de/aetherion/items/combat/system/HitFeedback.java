@@ -252,11 +252,13 @@ final class HitFeedback {
         }
         Location at = victim.getLocation().add(0, victim.getHeight() * 0.6, 0);
         if (kind == Strike.NORMAL) {
-            nick(player, at);
+            if (!BossWeaponStrike.draw(player, victim, at, false)) {
+                nick(player, at);
+            }
             return;
         }
         World world = victim.getWorld();
-        slashVfx(player, at, kind, k);
+        slashVfx(player, at, kind, k, BossWeaponStrike.draw(player, victim, at, true));
         switch (kind) {
             case HEAVY, DASH -> {
                 player.playSound(at, Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, (float) (0.8 * k), 0.85f);
@@ -319,7 +321,7 @@ final class HitFeedback {
 
     /** Big hit taken (share of max HP after mitigation): one low thump, no screen effect. */
     /** Display-entity crescent on heavy / dash / aerial / finisher / riposte hits (presentation only). */
-    private static void slashVfx(Player player, Location at, Strike kind, double k) {
+    private static void slashVfx(Player player, Location at, Strike kind, double k, boolean ownStrike) {
         org.bukkit.Color tint = switch (kind) {
             case FINISHER -> org.bukkit.Color.fromRGB(0xFF5A4A);
             case RIPOSTE -> org.bukkit.Color.fromRGB(0xFFD86B);
@@ -328,7 +330,10 @@ final class HitFeedback {
         };
         double size = kind == Strike.FINISHER || kind == Strike.RIPOSTE ? 2.2 : 1.6;
         float roll = (float) (java.util.concurrent.ThreadLocalRandom.current().nextDouble(-35.0, 35.0));
-        de.aetherion.core.api.Vfx.slash(at, tint, size, roll);
+        if (!ownStrike) {
+            // a boss weapon has drawn its own strike (BossWeaponStrike); every other weapon gets the crescent
+            de.aetherion.core.api.Vfx.slash(at, tint, size, roll);
+        }
         de.aetherion.core.api.Vfx.sound(at, kind == Strike.FINISHER ? de.aetherion.core.api.Vfx.COMBAT_HEAVY
                 : de.aetherion.core.api.Vfx.COMBAT_SLASH, org.bukkit.SoundCategory.PLAYERS, (float) (0.55 * k), 1.0f);
     }
