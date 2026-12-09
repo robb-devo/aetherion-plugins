@@ -110,6 +110,19 @@ final class OriginHand {
         }
     }
 
+    /** The person's entity id in the clients (FancyNpcs keeps one per person), or -1 when there is none. */
+    int entityId() {
+        if (npc == null) {
+            return -1;
+        }
+        try {
+            Object id = npc.getClass().getMethod("getEntityId").invoke(npc);
+            return id instanceof Integer value ? value : -1;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            return -1;
+        }
+    }
+
     /** Swaps what the person holds in the main hand. */
     void hold(ItemStack item) {
         if (npc == null) {
