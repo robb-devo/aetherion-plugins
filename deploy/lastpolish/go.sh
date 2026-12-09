@@ -6,7 +6,7 @@
 #   jars:  Core, Items, Quests, Mining, Hub, Pit, Tutorial, AetherMobs: each server gets exactly those it already
 #          loads, each keeps its live file name. All of a server's jars go in one stop (they need the new Core).
 #          mmo-r's Lullveins world is generated anew at its start (shape 6: posts to the ground, shafts glide).
-#   proxy: ViaVersion's packet limit goes off (files.py via: max-pps -1, tracking-period -1; the kicks "You are
+#   proxy: ViaVersion's packet limit goes off (files.py via: packet-limiter enabled false, or max-pps -1 + tracking-period -1 in old files; the kicks "You are
 #          sending too many packets!" after a client hitch). The file is written at once (backup first); the proxy
 #          restarts only when the whole network has been empty for a minute, else the change waits for its next
 #          restart. Nothing else on the proxy changes.

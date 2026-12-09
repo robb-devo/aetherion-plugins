@@ -5,7 +5,8 @@
       C2 / R26: players were kicked with "You are sending too many packets!" right after a client hitch (death
       screen, timeout, Lullveins). That is ViaVersion's packet limit on the proxy: after a freeze the client sends
       everything it held back at once (GrimAC's ping answers among them). The limit goes off on the proxy only
-      (max-pps -1, tracking-period -1); Paper's own packet limiter on every backend stays as it is.
+      (current ViaVersion: packet-limiter enabled false; old ViaVersion: max-pps -1, tracking-period -1);
+      Paper's own packet limiter on every backend stays as it is.
       Last line: "via TODO ...", "via DONE ...", "via ALREADY ..." or "via SKIP ..." (nothing written).
 
   python3 files.py find <server dir>...
@@ -39,8 +40,42 @@ def write(path, text):
 
 
 def via(path, check):
+    """Two layouts. Old ViaVersion: top-level max-pps / tracking-period (set both to -1). Current ViaVersion
+    (5.x): a top-level block "packet-limiter:" with "enabled: true" inside; enabled goes to false, which turns the
+    per-second and the sustained kick off together. Nothing else in the file changes, line endings stay."""
     text = open(path, encoding="utf-8", newline="").read()
     lines = text.splitlines(keepends=True)
+    # the current layout: the indented lines under a top-level "packet-limiter:"
+    block, inside = None, False
+    for i, line in enumerate(lines):
+        bare = line.rstrip("\r\n")
+        if re.match(r"^packet-limiter:\s*(#.*)?$", bare):
+            if block is not None:
+                return "SKIP packet-limiter appears twice", 1
+            block, inside = [], True
+            continue
+        if inside:
+            if bare.strip() == "" or bare.lstrip().startswith("#"):
+                continue
+            if not bare.startswith((" ", "\t")):
+                inside = False
+                continue
+            m = re.match(r"^(\s+)enabled:\s*(true|false)\s*(#.*)?$", bare, re.I)
+            if m:
+                block.append((i, m.group(1), m.group(2).lower()))
+    if block is not None:
+        if len(block) != 1:
+            return "SKIP packet-limiter has %d enabled lines" % len(block), 1
+        i, indent, now = block[0]
+        if now == "false":
+            return "ALREADY packet-limiter enabled false", 0
+        if check:
+            return "TODO packet-limiter enabled true -> false", 0
+        end = "\r\n" if lines[i].endswith("\r\n") else "\n"
+        lines[i] = "%senabled: false%s" % (indent, end)
+        write(path, "".join(lines))
+        return "DONE packet-limiter enabled true -> false", 0
+    # the old layout
     found = {}
     for i, line in enumerate(lines):
         m = re.match(r"^([a-z-]+):\s*(-?\d+)\s*(#.*)?$", line.rstrip("\r\n"))
@@ -50,7 +85,7 @@ def via(path, check):
             found[m.group(1)] = (i, m.group(2))
     missing = [k for k in VIA_WANT if k not in found]
     if missing:
-        return "SKIP no top-level %s in the file" % ", ".join(missing), 1
+        return "SKIP neither packet-limiter: nor top-level %s in the file" % ", ".join(missing), 1
     now = ", ".join("%s %s" % (k, found[k][1]) for k in VIA_WANT)
     if all(found[k][1] == v for k, v in VIA_WANT.items()):
         return "ALREADY %s" % now, 0
