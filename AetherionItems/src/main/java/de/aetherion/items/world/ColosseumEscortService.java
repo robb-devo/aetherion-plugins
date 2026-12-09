@@ -69,7 +69,7 @@ public final class ColosseumEscortService implements Listener {
         }
         World world = Bukkit.getWorld(ColosseumArena.WORLD);
         if (world == null) {
-            player.sendMessage("§cColosseum world offline.");
+            say(player, "The Colosseum is closed right now.", "Das Kolosseum ist gerade geschlossen.");
             return;
         }
         String id = bossId == null || bossId.isBlank() ? "pathwarden" : bossId;
@@ -105,12 +105,18 @@ public final class ColosseumEscortService implements Listener {
         }
         Long busy = ritualBusyUntil.get(player.getUniqueId());
         if (busy != null && busy > System.currentTimeMillis()) {
-            player.sendMessage("§cRitual already running.");
+            say(player, "The rite is already running.", "Der Ritus läuft schon.");
             return;
         }
         String bossId = BorderlandsRiteService.spiritBossId(hand);
         if (bossId == null || bossId.isBlank()) {
             bossId = "pathwarden";
+        }
+        if (fightRuns(bossId)) {
+            // only waking costs a vial: whoever comes to a running fight joins it for nothing
+            say(player, "It already stands in the ring. Keep your vial and join the fight.",
+                    "Er steht schon im Ring. Behalt deine Phiole und kämpf mit.");
+            return;
         }
         hand.setAmount(hand.getAmount() - 1);
         beginSpillSequence(player, bossId, false);
@@ -127,11 +133,20 @@ public final class ColosseumEscortService implements Listener {
         if (bossId == null || bossId.isBlank()) {
             bossId = "pathwarden";
         }
-        vial.setAmount(vial.getAmount() - 1);
         ColosseumGateService gate = ColosseumGateService.get();
         if (gate != null) {
             gate.unlock(player);
         }
+        if (fightRuns(bossId)) {
+            // the ring opens for the Proctor's first look, but the vial is not spent on a fight that already runs
+            if (gate != null) {
+                gate.markTaught(player);
+            }
+            say(player, "It already stands in the ring. Keep your vial and join the fight.",
+                    "Er steht schon im Ring. Behalt deine Phiole und kämpf mit.");
+            return true;
+        }
+        vial.setAmount(vial.getAmount() - 1);
         spillAtPad(player, bossId);
         return true;
     }
@@ -148,6 +163,7 @@ public final class ColosseumEscortService implements Listener {
                 player.getUniqueId(),
                 System.currentTimeMillis() + (RITUAL_SECONDS + 8) * 1000L
         );
+        lastCaller = player.getUniqueId();
 
         if (fromProctorDemo) {
             Spoken.line(player, "§6Proctor §8» §fRight on the mark. Hold still…");
@@ -279,14 +295,13 @@ public final class ColosseumEscortService implements Listener {
     private void spawnBoss(Player player, String bossId, Location at, boolean fromProctorDemo) {
         BossSpawnAccess bosses = AetherServices.bosses();
         if (bosses == null) {
-            player.sendMessage("§cBossEngine offline — the spill fizzles.");
+            refund(player, bossId);
             return;
         }
         clearTrash(at, ColosseumArena.RADIUS);
+        // no sandbox fallback (combat plan 2026-12-08): it ignored "one at a time" and set a second Pathwarden
+        // into the ring whenever one already stood there
         boolean ok = bosses.spawn(bossId, at, player);
-        if (!ok) {
-            ok = bosses.spawnSandbox(bossId, at, player);
-        }
         World world = at.getWorld();
         if (ok) {
             Spoken.line(player, "§6Colosseum §8» §f§6" + displayName(bossId) + " §frises in the ring.");
@@ -310,8 +325,46 @@ public final class ColosseumEscortService implements Listener {
             }
             Bukkit.getScheduler().runTaskLater(plugin, () -> latchBossClear(at), 10L);
         } else {
-            player.sendMessage("§cRite failed — boss template missing or too many active.");
+            refund(player, bossId);
         }
+    }
+
+    /** The rite could not raise its boss: the vial goes back, with one line why. */
+    private void refund(Player player, String bossId) {
+        ItemStack vial = BorderlandsRiteService.createCryptSpirit(bossId);
+        if (vial != null) {
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(vial).values());
+        }
+        say(player, "The rite fails. Your vial is back in your bag.",
+                "Der Ritus scheitert. Deine Phiole liegt wieder in der Tasche.");
+    }
+
+    private static boolean fightRuns(String bossId) {
+        BossSpawnAccess bosses = AetherServices.bosses();
+        try {
+            return bosses != null && bosses.alive(bossId);
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private static volatile UUID lastCaller;
+
+    /** Who called the ring's boss last (an abandoned Pathwarden's vial goes back to them). */
+    static UUID lastCaller() {
+        return lastCaller;
+    }
+
+    /** One line under the crosshair, in the player's language (never the chat). */
+    private static void say(Player player, String english, String germanLine) {
+        boolean german;
+        try {
+            german = AetherServices.german(player);
+        } catch (RuntimeException ex) {
+            german = false;
+        }
+        de.aetherion.core.api.ActionBarLane.show(player,
+                Component.text(german ? germanLine : english, NamedTextColor.GOLD), 90, 5);
     }
 
     private void latchBossClear(Location spawn) {

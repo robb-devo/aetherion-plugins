@@ -578,9 +578,10 @@ public class NpcListener implements Listener {
         if (state == QuestState.ACTIVE
                 || state == QuestState.READY) {
 
-            // V16 (skill strands): the Rite Warden hands the first Borderlands Spirit to whoever runs his job without one
+            // The Rite Warden while his job runs: he re-tunes a vial held out to him, else says where the catcher stands
             if (state == QuestState.ACTIVE && "border_rites".equalsIgnoreCase(quest.getId())
-                    && "rite_keeper".equalsIgnoreCase(npc.getId()) && Strands.firstSpirit(player, npc)) {
+                    && "rite_keeper".equalsIgnoreCase(npc.getId())
+                    && (RiteTuning.warden(player, npc) || FightRoad.wardenWaits(player, npc))) {
                 return;
             }
 
@@ -681,6 +682,11 @@ public class NpcListener implements Listener {
             if ("ledger".equalsIgnoreCase(npc.getId())
                     && de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)) {
                 openLedgerHelpDesk(player, npc);
+                return;
+            }
+
+            // The Rite Warden re-tunes a spirit vial held out to him (the combat road's four rites).
+            if ("rite_keeper".equalsIgnoreCase(npc.getId()) && RiteTuning.warden(player, npc)) {
                 return;
             }
 
@@ -1431,6 +1437,19 @@ public class NpcListener implements Listener {
         npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "vex.ten_down", "Ten down, {player}. Steel filed. You're less of a liability."));
         // Borderlands teleport unlocks by walking into the waste (Hub discover popup) — not here.
 
+        // The combat road (2026-12-09): rubble off the wall for the Combat Sword and armour, and the strand's own
+        // arrow (the kit, then Cinder, then the Warden) instead of the old tips.
+        if (plugin != null) {
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    FightRoad.rubble(player, npc);
+                }
+            }, 40L);
+            if (Strands.active(player, questManager) && Strands.pick(player) == Strands.Pick.COMBAT) {
+                return;
+            }
+        }
+
         if (plugin == null) {
             npcSay(player, npc,
                     de.aetherion.quests.lang.LangPack.say(player, "vex.tip_fallback", "§7Soft tip — upgrade your combat set / boosters before the harder waste."));
@@ -1448,7 +1467,7 @@ public class NpcListener implements Listener {
                 npcSay(player, npc,
                         de.aetherion.quests.lang.LangPack.say(player, "vex.cinder_tip", "§eCinder§f, our scout, climbs where my squad can't. Ask her about her hook. She ties you one from what the waste drops."));
             }
-        }, 40L);
+        }, 100L);
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) {
@@ -1467,7 +1486,7 @@ public class NpcListener implements Listener {
                     net.kyori.adventure.text.format.NamedTextColor.RED
             ));
             de.aetherion.quests.ui.QuestHint.show(player, "rite_keeper", "Rite Warden");
-        }, 80L);
+        }, 140L);
     }
 
 
@@ -1753,11 +1772,16 @@ public class NpcListener implements Listener {
                     de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_gear",
                             "Not in this gear, though. Get better armour first. The Crypt hits a lot harder.")
             };
-            if (Strands.active(player, questManager) && Strands.pick(player) == Strands.Pick.MINE
-                    && Strands.riteBossKilled(player)) {
-                // skill strand 1 after its first boss (E5): the Mining pad and Old Wick instead of the Crypt
-                next = new String[] {next[0], de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_mine",
-                        "Next for you: the Mining pad by the Shabby Mine. Old Wick waits on the Mining Isle.")};
+            if (Strands.active(player, questManager) && Strands.pick(player) == Strands.Pick.COMBAT) {
+                // the combat road after its first rite: three more wait, and he re-tunes vials
+                next = new String[] {
+                        de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_first",
+                                "One rite won, {player}. Three more wait out there, and each one fights its own way."),
+                        de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_tune",
+                                "Your catcher fills the next vial for one you have not beaten. Want another? Hold the vial out to me: forty coins."),
+                        de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_iron",
+                                "And get into iron before you go past the altar. The patrol that never came back left plenty lying about.")
+                };
             }
             npcSay(player, npc, next[0]);
             AetherionQuests plugin = AetherionQuests.getInstance();

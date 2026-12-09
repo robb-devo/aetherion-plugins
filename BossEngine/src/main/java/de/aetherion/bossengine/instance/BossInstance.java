@@ -421,6 +421,11 @@ public class BossInstance {
         return pendingPhase;
     }
 
+    /** Milliseconds since this boss last took damage (since it rose, when nobody has hit it yet). */
+    public long millisSinceDamaged() {
+        return System.currentTimeMillis() - lastDamagedAtMs;
+    }
+
     public BossState getState() {
         return state;
     }

@@ -47,24 +47,28 @@ public final class QuestHint {
     public static final String SPOT_PREFIX = "spot:";
 
     /** Live hub pad spots (MMO-R scout 2026-10-03), used when config has no {@code road-spots.<key>}. */
-    private static final Map<String, double[]> SPOT_DEFAULTS = Map.of(
+    private static final Map<String, double[]> SPOT_DEFAULTS = Map.ofEntries(
             // origin_to_farming: hub footprint -296..-291, 54, 339..341
-            "farm_pad", new double[] {-293.0, 55.0, 340.5},
+            Map.entry("farm_pad", new double[] {-293.0, 55.0, 340.5}),
             // origin_to_fishing: hub footprint -368..-363, 62, -489..-488
-            "fish_pad", new double[] {-365.5, 63.0, -488.5},
+            Map.entry("fish_pad", new double[] {-365.5, 63.0, -488.5}),
             // origin_to_forage: hub footprint 435..441, 54..56, -237..-231
-            "forage_pad", new double[] {438.0, 55.0, -234.0},
+            Map.entry("forage_pad", new double[] {438.0, 55.0, -234.0}),
             // origin_to_mining: hub footprint 20..24, 54, 304..306
-            "mine_pad", new double[] {22.5, 55.0, 305.5},
+            Map.entry("mine_pad", new double[] {22.5, 55.0, 305.5}),
             // the Shabby Mine (2026-11-30, region files): the tunnel's mouth, and the hall floor in front of the ore
-            "mine_mouth", new double[] {34.5, 57.0, 200.5},
-            "ore_hall", new double[] {46.5, 54.0, 226.5},
-            // skill strand 1 (2026-12-03): the T1 field a few steps from Vex's gate toward the altar (silk, barbs,
-            // bones, the first spirit), and Otto Brassbuckle's desk on the Mining Isle (Mining config mine-cast.clerk)
-            "steel_field", new double[] {179.5, 60.0, 109.5},
-            "mine_isle_otto", new double[] {-53.5, 99.0, 519.5},
+            Map.entry("mine_mouth", new double[] {34.5, 57.0, 200.5}),
+            Map.entry("ore_hall", new double[] {46.5, 54.0, 226.5}),
+            // the combat road (2026-12-09): the T1 field past Vex's yard toward the altar (40 blocks from him, so
+            // outside the yard's 28), the waste past the altar line where the Sturdy and Brute walk, and the
+            // Sinkhole's rim, the way down into the Crypt. All three checked against the survey: open ground at
+            // y 57 and 58, far from the wall.
+            Map.entry("steel_field", new double[] {179.5, 60.0, 109.5}),
+            Map.entry("waste_far", new double[] {305.5, 58.0, 222.5}),
+            Map.entry("sinkhole", new double[] {250.5, 59.0, 240.5}),
+            Map.entry("mine_isle_otto", new double[] {-53.5, 99.0, 519.5}),
             // Kalle's Chain Shaft on Lantern Row's square, Mining Isle (2026-12-04, /lullveins admin shaft moves it)
-            "chain_shaft", new double[] {18.5, 90.0, 590.5}
+            Map.entry("chain_shaft", new double[] {18.5, 90.0, 590.5})
     );
 
     private QuestHint() {

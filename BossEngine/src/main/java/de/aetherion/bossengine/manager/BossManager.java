@@ -775,6 +775,57 @@ public class BossManager {
         if (++uniquenessPulse % 20 == 0) {
             enforceAllCaps();
         }
+        if (uniquenessPulse % 100 == 0) {
+            sendAbandonedHome();
+        }
+    }
+
+    /**
+     * Abandoned bosses leave (combat plan 2026-12-08: "Verlassene Bosse gehen. Drei Minuten kein Schaden und niemand
+     * in 48 Blöcken: der Boss verschwindet, der Rufer bekommt seine Phiole zurück"). Only the bosses a vial calls at
+     * the powder altar and in the Colosseum ({@code abandon.templates}); until now such a boss stood there for good
+     * and blocked the next rite, because one of a kind may stand at a time. Items hands the vial back to the caller.
+     */
+    private void sendAbandonedHome() {
+        List<String> ids = plugin.getConfig().isList("abandon.templates")
+                ? plugin.getConfig().getStringList("abandon.templates")
+                : List.of("hollow_lurker", "mcnugget", "bridge_troll", "skuldugery", "pathwarden");
+        long after = Math.max(30, plugin.getConfig().getInt("abandon.seconds", 180)) * 1000L;
+        double radius = Math.max(16.0, plugin.getConfig().getDouble("abandon.radius", 48.0));
+        for (BossInstance instance : new ArrayList<>(getOccupying())) {
+            if (instance.getState() != BossState.ALIVE || instance.getTemplate() == null
+                    || instance.isCinematicDying() || instance.millisSinceDamaged() < after) {
+                continue;
+            }
+            String id = instance.getTemplate().getId();
+            if (id == null || ids.stream().noneMatch(id::equalsIgnoreCase)) {
+                continue;
+            }
+            LivingEntity body = instance.getEntity();
+            Location at = body != null && body.isValid() ? body.getLocation() : instance.getSpawnLocation();
+            if (at == null || at.getWorld() == null) {
+                continue;
+            }
+            boolean watched = false;
+            for (Player player : at.getWorld().getPlayers()) {
+                if (player.getLocation().distanceSquared(at) <= radius * radius) {
+                    watched = true;
+                    break;
+                }
+            }
+            if (watched) {
+                continue;
+            }
+            UUID bodyId = body == null ? null : body.getUniqueId();
+            despawn(instance, BossDespawnEvent.Reason.LEASH, null);
+            plugin.getLogger().info("Boss " + id + " left: nobody near it and no damage for "
+                    + (after / 1000L) + " s.");
+            try {
+                de.aetherion.items.world.BorderlandsRiteService.bossLeft(bodyId, id);
+            } catch (LinkageError | RuntimeException older) {
+                // an older Items jar: the boss still leaves, the vial is not handed back
+            }
+        }
     }
 
     /** Hard uniqueness pass — especially Hollow Sun after world leave/rejoin. */

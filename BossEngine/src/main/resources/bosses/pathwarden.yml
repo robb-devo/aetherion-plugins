@@ -72,11 +72,11 @@ loot:
   participation-threshold-percent: 5.0
   experience: 22000
 
+  # 2026-12-09 (combat plan): the Hollow Lurker's 32 diamond blocks are paid here, at the end of the road.
   killer-bonus:
     - source: VANILLA
-      material: DIAMOND
-      min-amount: 4
-      max-amount: 8
+      material: DIAMOND_BLOCK
+      amount: 32
       chance: 1.0
     - source: VANILLA
       material: REDSTONE_BLOCK

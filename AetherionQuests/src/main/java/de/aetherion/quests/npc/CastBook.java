@@ -327,11 +327,11 @@ public final class CastBook {
         v = voice("rite_keeper");
         v.accept = "I'll light it.";
         v.decline = "Not yet.";
-        v.onAccept = new String[] {"Good. Hunt until a vial drops. Then follow the yellow arrow."};
+        v.onAccept = new String[] {"Good. Hold still while I tie the catcher. Then hunt until it is full."};
         v.onDecline = new String[] {"Spirits are patient. I am less so."};
         v.returning = new String[] {
-                "No vial yet, {player}? Keep hunting. Tougher monsters drop them more often.",
-                "Got one? Follow the yellow arrow to the altar and right-click the grey powder with it."
+                "Catcher not full yet, {player}? Keep hunting. Tougher monsters fill it faster.",
+                "Got a vial? Follow the arrow to the altar and right-click the grey powder with it."
         };
         v.greetNew = new String[] {"Welcome to the Borderlands, {player}. The wastes keep an eye on everyone who comes here."};
         v.greet = new String[] {"The spirits stir when you walk past, {player}. They remember you."};
