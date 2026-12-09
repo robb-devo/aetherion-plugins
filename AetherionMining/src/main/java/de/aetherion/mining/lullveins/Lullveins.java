@@ -537,6 +537,8 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
     }
 
+    private boolean dailyFault;
+
     private void tick() {
         if (!running || world == null) {
             return;
@@ -547,9 +549,19 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         lift.tick();
         cast.tick();
         finds.tick();
-        hunt.tick();
-        if (ticks % 20 == 0) {
-            daily.tick();
+        // the daily vein and the hunt are new (2026-12-09): a step of theirs that throws is logged once and
+        // never stops the lift, the lamps or the glide behind it
+        try {
+            hunt.tick();
+            daily.work();
+            if (ticks % 20 == 0) {
+                daily.tick();
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            if (!dailyFault) {
+                dailyFault = true;
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "Lullveins: the daily vein or the hunt threw (logged once)", ex);
+            }
         }
         lamps.tick(ticks);
         glide.tick();

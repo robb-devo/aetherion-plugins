@@ -126,8 +126,7 @@ final class LullDaily {
         }
         state(world);
         if (running != Long.MIN_VALUE) {
-            apply(world);
-            return;
+            return;                 // work() paints, a few chunks every tick
         }
         long today = today();
         if (painted == today) {
@@ -151,6 +150,17 @@ final class LullDaily {
         }
         if (now >= startAt) {
             begin(today);
+        }
+    }
+
+    /** Every tick: while a refill runs, a few chunks of it (never a second's worth in one tick). */
+    void work() {
+        if (running == Long.MIN_VALUE) {
+            return;
+        }
+        World world = lv.world();
+        if (world != null) {
+            apply(world);
         }
     }
 
@@ -231,7 +241,7 @@ final class LullDaily {
 
     private void apply(World world) {
         families();
-        for (int k = 0; k < CHUNKS_PER_TICK * 20; k++) {             // called once a second: a second's worth
+        for (int k = 0; k < CHUNKS_PER_TICK; k++) {
             Layer layer = ready.poll();
             if (layer == null) {
                 break;
