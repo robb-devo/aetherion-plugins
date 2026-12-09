@@ -85,6 +85,8 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private LullCast cast;
     private LullShaft shaft;
     private LullFinds finds;
+    private LullDaily daily;
+    private LullHunt hunt;
     private LullLamps lamps;
     private LullGlide glide;
     private LullJournal journal;
@@ -178,6 +180,19 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
 
     void saveConfig() {
         saveCfg();
+    }
+
+    LullDaily daily() {
+        return daily;
+    }
+
+    LullHunt hunt() {
+        return hunt;
+    }
+
+    /** What an ore mined in the Lullveins turns into until the morning's refill (null: not ours, the seal as ever). */
+    public org.bukkit.block.data.BlockData minedOut(org.bukkit.block.Block block) {
+        return daily == null ? null : daily.minedOut(block);
     }
 
     LullFinds finds() {
@@ -285,6 +300,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         lift = new LullLift(this);
         cast = new LullCast(this);
         finds = new LullFinds(this);
+        daily = new LullDaily(this);
+        hunt = new LullHunt(this);
+        pm.registerEvents(hunt, plugin);
         lamps = new LullLamps(this);
         glide = new LullGlide(this);
         journal = new LullJournal(this);
@@ -333,6 +351,12 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
         if (finds != null) {
             finds.shutdown();
+        }
+        if (hunt != null) {
+            hunt.shutdown();
+        }
+        if (daily != null) {
+            daily.shutdown();
         }
         if (lamps != null) {
             lamps.shutdown();
@@ -523,6 +547,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         lift.tick();
         cast.tick();
         finds.tick();
+        hunt.tick();
+        if (ticks % 20 == 0) {
+            daily.tick();
+        }
         lamps.tick(ticks);
         glide.tick();
         if (ticks % 600 == 0) {
@@ -1035,6 +1063,20 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 sender.sendMessage("§7Finds: Heaven §f" + Integer.bitCount(mask & 0xff) + "/8 §7· Hell §f"
                         + Integer.bitCount((mask >>> 8) & 0xff) + "/8 §8(/lullveins admin finds reset)");
             }
+            case "refill" -> {
+                // paints the ore layer anew right now: today's, or of the day given (a number added to today)
+                long day = daily.today();
+                if (args.length > 2) {
+                    try {
+                        day += Long.parseLong(args[2]);
+                    } catch (NumberFormatException ignored) {
+                        // today then
+                    }
+                }
+                sender.sendMessage(daily.begin(day) ? "§7Painting the veins of day " + day + " (a few seconds)."
+                        : "§7A refill is running already.");
+            }
+            case "daily" -> sender.sendMessage(daily.status() + "\n" + hunt.status());
             case "respawn" -> {
                 heart.remove();
                 cast.shutdown();
@@ -1070,7 +1112,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 out.add("admin");
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("admin") && sender.hasPermission(ADMIN)) {
-            out.addAll(List.of("status", "open", "close", "tp", "drill", "splinters", "module", "fill", "reset", "intro", "finds", "respawn", "reload"));
+            out.addAll(List.of("status", "open", "close", "tp", "drill", "splinters", "module", "fill", "reset", "intro", "finds", "respawn", "reload", "daily", "refill"));
         } else if (args.length == 3 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("tp")) {
             out.addAll(List.of("ring", "heaven", "hell", "city", "stollen", "hallen", "tiefe"));
         } else if (args.length == 3 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("module")) {

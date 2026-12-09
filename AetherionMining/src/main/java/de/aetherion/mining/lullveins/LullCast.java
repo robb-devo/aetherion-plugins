@@ -1052,6 +1052,19 @@ final class LullCast implements Listener {
                 reoffer(player, Npc.KALLE);
             }, label));
         }
+        // The daily hunt (LullHunt): where today's geode nest sings.
+        LullHunt hunt = lv.hunt();
+        String huntLine = hunt == null ? null : hunt.kalle(player);
+        if (huntLine != null) {
+            String label = de ? "Die Tagesjagd" : "The daily hunt";
+            actions.add(new TalkAccess.Reply(label, NamedTextColor.LIGHT_PURPLE, () -> {
+                String line = lv.hunt().kalle(player);
+                if (line != null) {
+                    sayAll(player, Npc.KALLE, List.of(line));
+                }
+                reoffer(player, Npc.KALLE);
+            }, label));
+        }
         return new Menu(opener, chips(player, Npc.KALLE, actions, topics, "Don't forget to hold on!", "Festhalten nicht vergessen!"));
     }
 

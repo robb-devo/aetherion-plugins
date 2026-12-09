@@ -27,6 +27,12 @@ public final class LullGenerator extends ChunkGenerator {
         this.hell = palette(LullShape.HELL);
     }
 
+    /** The block a shape code stands for in a district; null for air and unknown codes. */
+    BlockData block(boolean inHeaven, short code) {
+        BlockData[] palette = inHeaven ? heaven : hell;
+        return code < 0 || code >= palette.length ? null : palette[code];
+    }
+
     private static BlockData[] palette(String[] names) {
         BlockData[] out = new BlockData[names.length];
         for (int i = 0; i < names.length; i++) {
