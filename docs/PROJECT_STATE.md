@@ -4405,3 +4405,14 @@ wrecks and the quiet place, `BorderlandsGround.landHere`: a Borderlands zone cov
 (`MobZoneService.borderlandsCovers`); the altar's light column asks the same for the altar. After the next round
 the start-up line on mmo-i and mmo-m must be `[Proof] Vanilla particles: no quiet place on this server`.
 Next: Robb's test in game.
+
+**Small combat fixes from Robb's test of round `bosscomplete` (2026-12-09 night, merged, not live; rides with the next
+round).** Cinder (`ash_scout`) has her own painted cast skin (`skins/cast/ash_scout.png`, slim, `paint_skins.py`,
+signed on first start like the rest). Her camp is a yard like Vex's: `BorderlandsGround.inCinderCamp` (16 blocks round
+141.5 118.5) means nothing spawns there (`spawnable`, `BorderlandsRiteService.isMobSafeZone`), no monster hunts a
+player in it, one in it is sent away. The patrol wrecks give one thing more besides the iron, drawn at random
+(`PatrolWrecks.Find`: silk, barb, cooked beef, arrows, gold nuggets, bones, now and then emeralds). The burning overlay is
+`block/fire_1` in the pack (`tools/gen_fire_overlay.py`, in `build_served_pack.COPY`): low soft flames along the
+bottom of the screen; the same texture is used for burning mobs and one side variant of fire blocks, which now burn a
+little lower. The hub's `wastes` soundscape (the Borderlands district of the origin map) lost its wolf howl.
+Not seen in game.

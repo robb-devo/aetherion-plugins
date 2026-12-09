@@ -138,6 +138,10 @@ COPY = (
     # A real beacon's beam in our own look (gen_beacon_beam.py, 2026-12-09): moon light with fine threads winding
     # up it. The game draws that beam itself, the pack can only paint it; our own markers use Core's LightPillar.
     'assets/minecraft/textures/entity/beacon_beam.png',
+    # The burning overlay on the own screen (gen_fire_overlay.py, 2026-12-09): low soft flames along the bottom edge
+    # instead of the vanilla wall of fire; the game draws it from this strip of block/fire_1.
+    'assets/minecraft/textures/block/fire_1.png',
+    'assets/minecraft/textures/block/fire_1.png.mcmeta',
     # Vanilla screens in Aetherion stone and our recipe-book button (gen_vanilla_gui.py).
     'assets/minecraft/textures/gui/container',
     'assets/minecraft/textures/gui/recipe_book.png',

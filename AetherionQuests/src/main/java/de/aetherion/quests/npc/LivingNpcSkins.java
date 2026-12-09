@@ -40,12 +40,12 @@ public final class LivingNpcSkins {
 
     /** Cast skins painted with slim (3px) arms. */
     private static final Set<String> SLIM = Set.of("ledger", "preset_mystic", "preset_townsfolk", "exile_mother",
-            "lighthouse_keeper", "beekeeper", "painter");
+            "lighthouse_keeper", "beekeeper", "painter", "ash_scout");
 
     /** Every bundled cast skin (placed NPCs + editor presets). */
     private static final Set<String> CAST = Set.of(
             "egon", "lumberjack", "quartermaster", "craftsman", "foreman", "booster_tutor", "ledger",
-            "farmer", "lark", "fisher", "fishmonger", "vex", "rite_keeper", "arena_proctor",
+            "farmer", "lark", "fisher", "fishmonger", "vex", "ash_scout", "rite_keeper", "arena_proctor",
             "farm_isle_guide", "surveyor", "vince", "bar_whisper", "eldervale_welcome", "eldervale_upgrade",
             "merchant", "isle_clerk", "forage_pad_guide", "liquidator", "amethyst_mines_guide", "canopy_clerk", "root_cellar",
             // Items service desks (were villagers)
