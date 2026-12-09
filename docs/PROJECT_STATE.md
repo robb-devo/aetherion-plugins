@@ -3938,3 +3938,63 @@ The round's proxy part was skipped: the proxy runs ViaVersion 5.12.1, whose limi
 - **Not built (plan doc)**: UI system / minimap, Journal, client mod overhaul, Lullveins as a mineable 24 h hunt,
   storytelling crews in the shafts, fewer houses in the isle town, real benches/chairs, beacon beam look. Picture 1
   (teal and purple hollow frames in the night sky near the Shabby Mine exit) not pinned down from code.
+
+## The big design items after the last polish (2026-12-09, cloud session, branch `claude/big-design-items`)
+
+Robb's order for the morning after the last polish: one run for the themes the plan doc
+(https://claude.ai/artifact/LP3HzpBAEVCbDdd68t5cHy) left open. Where the doc named open decisions its recommended
+option was taken. Built and checked offline (generators, previews, unit tests, compile); **nothing of it was seen in
+a game client** at the time of writing. State of the live round: see the end of this section.
+
+- **UI system** (`docs/UI_SYSTEM.md`, the binding rule for where a display goes): two columns with one width each
+  (left = the status tile's, right = the goal bar's), one goal bar, what happened goes left, what to do goes right.
+  Notes are one plate each, as wide as the status tile (four-line plate `card4_*`); cards under the mission have the
+  mission's width. `tools/hud_preview.py` + `HudSceneSamplesTest` draw whole HUD screens without a client.
+- **Minimap in the compass, no mod** (Items `MiniMap`, `RadarHud`; `tools/gen_minimap.py`; font `aetherion:map`,
+  registry `minimaps.json`; `hud.minimap: true`): painted sheets of the Mining Isle (town from above, one floor plan
+  per station) as 8 px tiles; the text shader (colour 80..82) turns them about the compass's middle, the ring is its
+  own glyph over them; markers at the map's scale, far ones on the band. Proof blocks keep the map off servers whose
+  `world` holds no isle. Only the Mining Isle has sheets; other places keep the plain compass. The pack's
+  `rendertype_text.vsh` changed, so this needs the pack swap.
+- **Journal** (Core `JournalPage`, `JournalText`; Items `JournalMenu`, `JournalDe`): seven ribbons instead of nine.
+  Market sits on the workshop's spread, the Codex on the journey's (with Milestones, talk log, guide); Settings hangs
+  alone at the right end; Character carries the Aetherlex. A label too long for its line is written in two (fonts
+  `jrn_hi_N` / `jrn_lo_N`), a long single word divided with a hyphen: no cut labels up to two lines.
+- **Furniture you can sit on** (world props `mine_bench` 8470, `mine_chair` 8471, `mine_table` 8472; Core
+  `WorldSeats`): `decor.json` may carry `"seats": [{x, y, z, yaw, out}]`; a right click on a seat's box sits the
+  player on an unseen marker, sneaking stands up at `out`. `tools/isle/decor.py` writes a seat for every bench and
+  chair it places (`SEATS`), in every world that has a `decor.json`.
+- **Isle town, thinned out** (`AetherionMining/tools/isle/town.py`): three cottages (Miners' Row beside the Hearth)
+  instead of the scattered ones, and five working yards in their place: timber yard, two cribs (table, benches,
+  stools, lamp), spoil tip with derrick and a tipped tub, drill shed; a small square before Ilse's counter. Props
+  `rock_drill` 8473, `timber_stack` 8474, `cart_tipped` 8475. Which houses went was decided in the session (the plan
+  doc wanted Robb to strike numbers on a top view): one tuple in `town.py` brings a cottage back. 114 marks, every
+  one on a path (`check.py`). The isle on mmo-r changes only with a new swap (`swap.py`).
+- **Tunnelling crew** (Mining `isle/TunnelCrew`, `MineScenes`; generator `works.py crew_heading`): Varek, Lisbet and
+  Odo drive a heading from Station 1 (mouth `53 55 597`, south) 30 blocks towards a closed pocket of ore, one block
+  every `tunnel-crew.minutes-per-block` (120) of real time, also while the server is off. Giving Varek 8 logs or
+  coal (3 times a day) pays coins and Mining XP and saves a quarter block. The heading is dug 3x3 with a timber set
+  every fourth block and lamp props; when it is through, the pocket is a new place to mine. Progress in
+  `plugins/AetherionMining/tunnel-crew.yml`; `/mineisle dev scene:crew[:set:<n>|:reset]`. A proof (the mouth's
+  timber set) keeps it off servers without the isle. Drill sounds only near players, no particles.
+- **Lullveins as a daily vein** (Mining `lullveins/LullDaily`, `LullShape.paintVeins/rockAt`): ore mined in the
+  district is gone until the next refill instead of regrowing; every day at `daily.hour` (6, Europe/Berlin) the ore
+  layer is painted new, in other places than the day before (about 15 % overlap), with a one-minute warning; glowing
+  rock keeps its place. Structure ore (the vault's prize) still regrows by the clock. The painted day sits in the
+  world folder (`lullveins-day.yml`), so a rebuilt world is painted at once. `/lullveins admin refill [offset]`,
+  `/lullveins admin daily`. Terrain is unchanged (no shape version bump).
+- **Daily hunt** (`LullHunt`): each day one crystal nest in one of 14 gallery spots per district. Hints come in
+  pieces: Kalle names the district ("Die Tagesjagd"), a note in the day's old camp names the level and the side, a
+  chime grows faster when near. Every player can find it once a day (splinters, coins, XP; the first gets a bonus);
+  the board at the lift lists the day's finders. The plan doc left "solo or race" open: this is both in one.
+- **Traces in the Stollen** (`LullHunt` traces): eleven props per district (a crib at a drift, a tipped tub, a drill
+  with timber, a barrow and bench at the Nordort) drawn only near players; now and then the rock groans. No mobs
+  were added to the Lullveins, and none to the deep shafts: that part of the plan is not built.
+- **Light of our own** (Core `api/LightPillar`, prop `light_pillar` 8476; Hub `OriginPads`): the skyway pads on
+  Origin stand in a display pillar (two tubes of see-through moon light and a ring, turning once in 18 s) instead of
+  END_ROD and HAPPY_VILLAGER particles. A real beacon's beam is drawn by the client and cannot be replaced by a
+  server; the pack paints it (`tools/gen_beacon_beam.py` -> `minecraft/textures/entity/beacon_beam.png`).
+- **Not built**: rare monsters in deep shafts, rats, the missing miner; a compass marker for the hunt (the chime
+  stands in); minimap sheets for hub and Morningbell; sitting on the Lullveins trace furniture; journal labels
+  longer than two lines are still cut.
+
