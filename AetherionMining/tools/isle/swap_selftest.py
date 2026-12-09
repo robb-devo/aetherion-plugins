@@ -86,7 +86,9 @@ def main():
             outside[(side, name)] = {(cx & 31, cz & 31): junk(side + " far", cx, cz) for cx, cz in far}
     (bx1, bx2), (bz1, bz2) = manifest["blocks"]["x"], manifest["blocks"]["z"]
     old_props = [{"x": bx1 + 5.5, "y": 70.0, "z": bz1 + 5.5, "cmd": 1}, {"x": bx2 + 400.5, "y": 70.0, "z": 0.5, "cmd": 2}]
-    json.dump({"props": old_props}, open(os.path.join(world, "decor.json"), "w"))
+    old_seats = [{"x": bx1 + 6.5, "y": 70.5, "z": bz1 + 6.5, "yaw": 0.0, "out": [bx1 + 6.5, 70, bz1 + 7.5]},
+                 {"x": bx2 + 401.5, "y": 70.5, "z": 0.5, "yaw": 0.0, "out": [bx2 + 401.5, 70, 1.5]}]
+    json.dump({"props": old_props, "seats": old_seats}, open(os.path.join(world, "decor.json"), "w"))
     odd = os.path.join(world, "region", names[0])
     os.chmod(odd, 0o666)                                 # as on the host: the swap must leave a file's mode alone
     before = digest(world)
@@ -127,6 +129,10 @@ def main():
     props = json.load(open(os.path.join(world, "decor.json")))["props"]
     if len(props) != manifest["props"] + 1 or old_props[1] not in props or old_props[0] in props:
         bad.append("decor.json: %d props" % len(props))
+    seats = json.load(open(os.path.join(world, "decor.json"))).get("seats", [])
+    staged_seats = json.load(open(os.path.join(stage, "decor.json"))).get("seats", [])
+    if len(seats) != len(staged_seats) + 1 or old_seats[1] not in seats or old_seats[0] in seats:
+        bad.append("decor.json: %d seats (the stage has %d)" % (len(seats), len(staged_seats)))
     if not os.path.isfile(os.path.join(world, "datapacks", "lullvane-deep-world", "pack.mcmeta")):
         bad.append("the data pack is not in the world")
     # the isle, read back out of the merged files, against the generator's own dump

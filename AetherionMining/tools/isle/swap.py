@@ -224,17 +224,33 @@ def main():
                 write_region(path, chunks)
     # props: the isle's replace whatever lies inside its box
     (x1, x2), (z1, z2) = manifest["blocks"]["x"], manifest["blocks"]["z"]
-    fresh = json.load(open(os.path.join(a.stage, "decor.json")))["props"]
+    staged_doc = json.load(open(os.path.join(a.stage, "decor.json")))
+    fresh = staged_doc["props"]
     decor_path = os.path.join(a.world, "decor.json")
     doc = json.load(open(decor_path)) if os.path.isfile(decor_path) else {}
     old = doc.get("props", [])
-    outside = [p for p in old if not (x1 <= p["x"] <= x2 + 1 and z1 <= p["z"] <= z2 + 1)]
+
+    def inside(p):
+        return x1 <= p["x"] <= x2 + 1 and z1 <= p["z"] <= z2 + 1
+    outside = [p for p in old if not inside(p)]
     log.append("decor.json: %d props kept, %d of the old isle dropped, %d new" % (len(outside), len(old) - len(outside), len(fresh)))
+    # seats (Core WorldSeats) go the same way: the isle's replace those inside its box, the others stay
+    old_seats = doc.get("seats", [])
+    seats = [s for s in old_seats if not inside(s)] + staged_doc.get("seats", [])
+    if old_seats or seats:
+        log.append("decor.json: %d seats kept, %d of the old isle dropped, %d new" % (
+            len(seats) - len(staged_doc.get("seats", [])), len(old_seats) - (len(seats) - len(staged_doc.get("seats", []))),
+            len(staged_doc.get("seats", []))))
     if a.apply:
         keep(a.backup, a.world, "decor.json", log)
         tmp = decor_path + ".swap-tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump(dict(doc, props=outside + fresh), fh, indent=1)      # ropes and whatever else the file holds stay
+            out = dict(doc, props=outside + fresh)                         # ropes and whatever else the file holds stay
+            if seats:
+                out["seats"] = seats
+            else:
+                out.pop("seats", None)
+            json.dump(out, fh, indent=1)
         like(tmp, decor_path if os.path.isfile(decor_path) else a.world)
         os.replace(tmp, decor_path)
     if a.datapack and not a.decor_only:
