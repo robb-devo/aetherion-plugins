@@ -4360,16 +4360,21 @@ Computed, unit tested and looked at on the forge's pose sheet; nothing seen in a
   altar rite's accents and its floor ring go through `Vfx.puff` and `Vfx.ring`, the grappling hook's crit sparks
   are gone (its rope is the display line), and no debuff of a boss or a Borderlands mob shows the vanilla potion
   swirl any more (icon only: boss projectiles, `PotionSkill`, T2 mechanics, Pathwarden, crypt poison). Under it the
-  net: `ParticleDiet.quiet(name, world, minX, minZ, maxX, maxZ)` names a rectangle in which every `WORLD_PARTICLES`
-  packet is dropped by the particle's own position; `BorderlandsGround` names the table's rectangle plus 16 blocks,
-  only on a server whose main world has the Borderlands zone. Start-up line `[Proof] Vanilla particles OFF in the
-  Borderlands (world, x a..b, z c..d) ...`, or `[Proof] Vanilla particles: no quiet place on this server (...)`.
+  net: `ParticleDiet.quiet` names a place (a rectangle, or with `quiet(name, world, minX, minZ, width, columns)`
+  only the columns a table marks) in which every `WORLD_PARTICLES` packet is dropped by the particle's own
+  position. `BorderlandsGround.nameQuietPlace` names the land's own columns from the ground table (inside the
+  wall, the wall, the hills that close it) and 4 blocks around them, NOT the table's rectangle: that also holds
+  ground that is not Borderlands (the Forager's grove east of the wall, the meadows, the strip in the west), and
+  particles there stay as they are. Only on a server whose main world has the Borderlands zone. Start-up line
+  `[Proof] Vanilla particles OFF in the Borderlands (world, x a..b, z c..d, n columns) ...`, or `[Proof] Vanilla
+  particles: no quiet place on this server (...)`.
   The closed PR #357 dropped every particle on all of mmo-r instead; that is still possible
   (`particles.none-servers: [mmo-r]` in Core's config) but not the default, because outside the Borderlands the
   forge fire, the chimney smoke and the lamp flames of the Mining Isle, Strike Rhythm's sparks, NPC flourishes and
   every weapon that is not a boss weapon are still drawn with particles and would simply be missing. Inside the
   quiet place that is true for such weapons too (they show nothing until they get effects of their own).
-  `ParticleDietQuietTest` holds the rectangle rule.
+  `ParticleDietQuietTest` holds the rectangle and the column rule, `BorderlandsGroundTest` the land's places
+  (altar, camps, Ribcage quiet; grove, meadow, west strip, Miss Ledger's desk not).
 - **Sounds:** recorded sound events only, as before; each entrance has its own motif (toll bell and chains; warden
   clicks and steps; a parrot that imitates a ravager; bone blocks and a blaze; beacon and trident).
 - Left as they are: the altar rites' ten seconds (`RiteSummonShow`), the signature moves and their tells, the

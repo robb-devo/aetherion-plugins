@@ -37,8 +37,8 @@ public final class BorderlandsGround implements Listener {
     public static final double YARD_RADIUS = 28.0;
     /** A surface monster spawns at least this far from the wall, the closing hills and the cliff. */
     public static final int SPAWN_MARGIN = 6;
-    /** Blocks around the table's rectangle that are as quiet as the land itself (no server-sent particle). */
-    static final int QUIET_MARGIN = 16;
+    /** Blocks around the land (the wall's outer face, the gate) that are as quiet as the land itself. */
+    static final int QUIET_MARGIN = 4;
 
     private static volatile BorderlandsGround instance;
     private static volatile MobZoneService zones;
@@ -88,11 +88,11 @@ public final class BorderlandsGround implements Listener {
                     + ground.width + " x " + ground.height + " from " + ground.x0 + " " + ground.z0
                     + "), Vex's yard " + (int) YARD_RADIUS + " blocks, spawn margin " + SPAWN_MARGIN + ".");
             // Robb 2026-12-09: no vanilla particles in the Borderlands. Only where the land really is: the table
-            // is in every jar, the zone only on the servers that carry the main world.
+            // is in every jar, the zone only on the servers that carry the main world. And only the land itself
+            // (inside the wall, the wall, the hills that close it, a few blocks around): the table's rectangle
+            // also holds ground that is not Borderlands (the Forager's grove east of the wall).
             if (mobZones != null && mobZones.hasBorderlands(ground.worldName)) {
-                de.aetherion.core.api.ParticleDiet.quiet("the Borderlands", ground.worldName,
-                        ground.x0 - QUIET_MARGIN, ground.z0 - QUIET_MARGIN,
-                        ground.x0 + ground.width - 1 + QUIET_MARGIN, ground.z0 + ground.height - 1 + QUIET_MARGIN);
+                ground.nameQuietPlace();
             }
         } catch (IOException | RuntimeException ex) {
             plugin.getLogger().warning("Borderlands ground: the table could not be read (" + ex.getMessage()
@@ -123,6 +123,47 @@ public final class BorderlandsGround implements Listener {
     public static boolean active(World world) {
         BorderlandsGround ground = instance;
         return ground != null && world != null && world.getName().equalsIgnoreCase(ground.worldName);
+    }
+
+    /** Names the land to Core's particle filter: no server-sent particle shows in its columns. */
+    void nameQuietPlace() {
+        de.aetherion.core.api.ParticleDiet.quiet("the Borderlands", worldName, x0 - QUIET_MARGIN, z0 - QUIET_MARGIN,
+                width + 2 * QUIET_MARGIN, quietColumns());
+    }
+
+    /**
+     * The columns in which no vanilla particle shows: every column that is not open ground outside the wall (inside,
+     * the wall, the closing hills) and every column within {@link #QUIET_MARGIN} blocks of one. Row by row along x,
+     * the table's rectangle widened by the margin on every side.
+     */
+    boolean[] quietColumns() {
+        int m = QUIET_MARGIN;
+        int w = width + 2 * m;
+        int h = height + 2 * m;
+        boolean[] land = new boolean[w * h];
+        for (int j = 0; j < height; j++) {
+            for (int i = 0; i < width; i++) {
+                land[(j + m) * w + i + m] = (table[j * width + i] & 0xFF) != 0;
+            }
+        }
+        // widen by the margin: along x, then along z (a square around every column of the land)
+        boolean[] rows = new boolean[w * h];
+        for (int j = 0; j < h; j++) {
+            for (int i = 0; i < w; i++) {
+                for (int k = Math.max(0, i - m); k <= Math.min(w - 1, i + m) && !rows[j * w + i]; k++) {
+                    rows[j * w + i] = land[j * w + k];
+                }
+            }
+        }
+        boolean[] out = new boolean[w * h];
+        for (int j = 0; j < h; j++) {
+            for (int i = 0; i < w; i++) {
+                for (int k = Math.max(0, j - m); k <= Math.min(h - 1, j + m) && !out[j * w + i]; k++) {
+                    out[j * w + i] = rows[k * w + i];
+                }
+            }
+        }
+        return out;
     }
 
     int code(int x, int z) {
