@@ -3899,6 +3899,17 @@ Tutorial, AetherMobs; pack swap (text shader only); proxy: ViaVersion's packet l
 branch `claude/lastpolish-deploy` (`deploy/lastpolish`: prep.sh = upload check, wipe-flag look and dry run in ONE ssh
 call, `--go` passes through), rehearsed on a fake network (dry run, full run, proxy restart, rollback).
 
+**LIVE 2026-12-09 05:14-05:24 CET on all seven servers** (main `f94d299a` = PR #343; Robb's go typed in the thread
+04:04 CET; as reported by the PC run, nothing seen in game): every server OK, no rollback, no `!!` line, 0 stack lines
+at de.aetherion; only the known Essentials ERROR on mmo-r/d/c. Pack `44a90d99` -> `12118759`. Core `9f9287f2`, Items
+`5762b758`, Quests `46ca87e9`, Mining `a244e47a`, Hub `0396e5fa`, Pit `c4cb7fbb`, Tutorial `ae1dc01f`, AetherMobs
+`050790f9`. mmo-r: Lullveins regenerated (shape 5 -> 6), `WorldDecor: 422 props in 'world'`; mmo-t 159 props.
+Backups `backups/lastpolish`, rollback `staging/lastpolish/rollback.sh --all | --server <alias> | --pack`.
+The round's proxy part was skipped: the proxy runs ViaVersion 5.12.1, whose limit sits in a `packet-limiter:` block
+(no top-level `max-pps` any more). Separate step `deploy/lastpolishvia` (same branch, `prepvia.sh --go`) LIVE 05:26 CET:
+`packet-limiter.enabled: false`, proxy restarted with the network empty; rollback `staging/lastpolishvia/via.sh
+--rollback` (takes effect at the next proxy restart).
+
 - **HUD (C1)**: HudNotes draw in a left column under the status tile (text shader card state 3, `PanelPalette.LEFT`);
   top right keeps the mission card first and biggest, the side cards compact. Otto's card has one row per order;
   `/otto` opens the Contract Office anywhere once Otto was met.
@@ -3906,8 +3917,8 @@ call, `--go` passes through), rehearsed on a fake network (dry run, full run, pr
   near the shaft. Shape 6 (`LullShape.VERSION`): timber posts run down to the ground (`groundPosts`, beams and accents
   count as ground; 266 floating posts -> 8 over the 8..11 deep halls), shafts lose their ladders and `LullGlide` carries
   players (step in at the top: glide down; Jump at the foot: glide up to the next floor; seat ride on a marker stand).
-  No wild pets in Lullveins (`PetAccess.quietWorld`). The packet kicks are ViaVersion's `max-pps` on the proxy: off
-  there (`max-pps -1`, `tracking-period -1`); Paper's own limiter stays.
+  No wild pets in Lullveins (`PetAccess.quietWorld`). The packet kicks are ViaVersion's packet limiter on the proxy: off
+  there (`packet-limiter.enabled: false`; old layouts: `max-pps -1`, `tracking-period -1`); Paper's own limiter stays.
 - **Spawn menu (C3)**: click travels, Shift-click sets the spawn; the teleport line is a note, not chat.
 - **German (C4)**: isle hints, explore chests, storage, habitat discovery, Guide, isle places (`MineDistricts.BLURB_DE`,
   kept in code so the live config needs no patch), crystal-find card, isle events. Guide treats account level >= 10
@@ -3922,7 +3933,8 @@ call, `--go` passes through), rehearsed on a fake network (dry run, full run, pr
 - **Hub (R1, R5, R7)**: hub compass arrow to the moon gate; Pit's transfer lines go over the hotbar. The harbour's
   boatmen sit in their skiffs and the boat's own oars row (Core `ClientSeat`: client-only rider + paddle flags via
   ProtocolLib; the stern oar is only the fallback). The first-join "click to go to Lullvane" line is in none of our
-  plugins: the bundle's finder (`files.py find`) names the file it lives in.
+  plugins (no click event names Lullvane, /play or /lullvane), and the live run's finder (`files.py find`, third-party
+  text files of hub + proxy) found nothing either: open until Robb sends a screenshot or the exact words.
 - **Not built (plan doc)**: UI system / minimap, Journal, client mod overhaul, Lullveins as a mineable 24 h hunt,
   storytelling crews in the shafts, fewer houses in the isle town, real benches/chairs, beacon beam look. Picture 1
   (teal and purple hollow frames in the night sky near the Shabby Mine exit) not pinned down from code.
