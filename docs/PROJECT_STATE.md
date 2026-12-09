@@ -770,11 +770,13 @@ client: the cloud cannot run one. What could be checked without one is named per
 - **The island pads on the mainland** carry names on the place plate instead of "Wilderness" (Hub
   `MainlandNames`: Miner's, Forager's, Farmer's, Angler's Leap, read from `island-pads.pads.origin_to_*`).
 - **The Tiny Ore Troll has its own body and voice.** Still the baby zombie underneath (walking, hits, hit box),
-  unseen and silent; six item displays ride it and `OreTrollLook` poses them every tick (waddle by speed, head
-  towards its target, fists on a hit, a flinch when struck, climbing out of the ground, falling to rubble; the
-  zombie is removed a tick after death, so no vanilla puff). Models `gen_mob_models.py` (codes 8701 to 8707 on
-  `popped_chorus_fruit`, folder `item/mob`), voice `gen_mob_sounds.py` (synthesized; events `mob.troll.*` in
-  `sounds_mob.json`, merged by `build_served_pack.py`). Its lines left the chat (notes, action bar).
+  unseen and silent; six item displays ride it and `BipedBody` (style `TROLL`; the class was `OreTrollLook`) poses
+  them every tick (waddle by speed, head towards its target, fists on a hit, a flinch when struck, climbing out of
+  the ground, falling to rubble; the zombie is removed a tick after death, so no vanilla puff). Models
+  `gen_mob_models.py` (codes 8701 to 8707 on `popped_chorus_fruit`, folder `item/mob`). Voice: events `mob.troll.*`
+  in the hand-written `sounds_mob.json`, merged by `build_served_pack.py`; since 2026-12-09 they are recorded game
+  sounds (piglin, higher), the synthesized files and their generator are gone. Its lines left the chat (notes,
+  action bar).
 - **The film frame and the place banner** (Core `HudStage`, Items `ScreenArt`, `gen_carrier.py`). The text shader
   decodes a fourth colour, `(79, 16 * mode + p, 64 * fade + palette)`: glyphs set to a corner, an edge or the middle
   of the screen, stretched between the corners or out of the middle, at four fade steps. The frame (thin gilded
@@ -4018,3 +4020,54 @@ the island guide name the player's real key (default key without the client). Ne
 Tutorial and Guilds. The client side (`LvKeys`) and the mod's new flat look are on `claude/lullvane-client` (PR #224,
 nothing uploaded).
 
+## The last mining run before PGuy's test (2026-12-09 afternoon, cloud session, branch `claude/mining-final`)
+
+Robb after round `bigdesign`: build what that run had left out, as the last run before his test with PGuy. Built
+and checked offline (generators, previews, unit tests, compile); **nothing of it was seen in a game client** at the
+time of writing. The branch also carries what PR #347 held (the key report, see the section above).
+
+- **No synthesized mob voices any more** (Robb: the Ore Troll's voice sounded bad; real sounds only). The session
+  could not reach any public sound library (only GitHub is reachable), so every mob voice is a **recorded game
+  sound**: `sounds_mob.json` is hand-written and holds only entries of `"type": "event"` that point at
+  `minecraft:` sound events with their own pitch and volume. No ogg of ours under `sounds/mob` (the served pack
+  drops that folder; `build_served_pack.py` DROP), no generator. Pointing an event at a recorded file later needs
+  no code change. `MobVoicesTest` holds the rule.
+- **The Kobold** (Items `mining/KoboldListener`, body `BipedBody.KOBOLD`, models 8711 to 8718, voice
+  `mob.kobold.*` = vex, lower): the mine spirit cobalt is named after, the one rare creature of the deep shafts.
+  Breaking ore on the Mining Isle at y -20 or lower (Deep Works and below) can call one (`kobold.chance` 0.012, the
+  first one of a player `kobold.first-chance` 0.05, then `kobold.pause-seconds` 420 of rest). It has taken ore of
+  the vein's kind into its sack (4 to 16 by tier), does not fight, runs from the player (path finder, speed burst
+  when hit), throws a stone now and then, and sinks into the rock after `kobold.seconds` (30). Hits shake part of
+  the sack out; catching it gives the sack, `kobold.coins` 250 and `kobold.xp` 200 Mining XP. A pickaxe does real
+  damage to it (5 + the pick's). Same rig as the troll: an unseen silent baby zombie with its goals removed, six
+  item displays and a lamp. Notes on the HUD, nothing in chat. `kobold.enabled`. Dev menu, Blueprints page:
+  "Spawn Kobold". `OreTrollListener.isOreTroll` is true for both (guards and zones treat them alike),
+  `isTroll` only for the troll.
+- **The hunt on the compass** (Core `api/CompassGoal`, Items `RadarHud`, Mining `LullHunt`): a plugin may give a
+  player one goal the compass draws with the quest mark while no quest points somewhere in that world. The daily
+  hunt uses it the way the plan asked ("the compass only at the very end"): the day's note until it is read, then
+  nothing but the chime, and the nest itself only on its own level (5 blocks up or down). `hunt.compass`.
+- **Rats** (Mining `isle/MineRats`, models `rat_sit` 8721, `rat_run` 8722, voice `mob.rat.*` = bat and
+  silverfish, higher): display-only, at 15 places from Station 1 down to the floor, shown only with a player within
+  24 blocks. They sit, turn, wander a little, squeak; a player who walks up (not sneaking) makes them bolt and
+  vanish for 15 to 40 s. No entity AI, no loot. `mine-scenes.rats.enabled`, `.spots`.
+- **Jost's trail, the missing miner** (Mining `isle/LostMiner`; props `lost_note` 8477, `lost_tin` 8478,
+  `lost_pick` 8479, `lost_helmet` 8480): five things a miner left behind on his way down, from Station 2 to the
+  floor, readable in any order and again; each shows two lines on the HUD ("Josts Spur n/5"), unread ones glint. At
+  the last one something knocks in the rock; with all five read the knocking answers (coins and Mining XP once).
+  Marks `jost_1..5` on the mine profile. `mine-scenes.miner.enabled`, `.spots`; `/mineisle dev scene:jost:<n>`,
+  `scene:status` lists rats and trail.
+- Rats and trail use fixed coordinates of the pillar isle, so they only run where `MineWorld.pillarIsle` holds
+  (the world's floor is at -200 or lower: the deep-world datapack, mmo-r only).
+- **`/morningbell done` equals a walked island** (Tutorial `Director.packKit`, `TutorialCommand.done`): Mining
+  Pickaxe, stone armour (worn), Mining Chestplate, Oak Booster, Wren's spheres, the rabbit, Old Clanger's coins and
+  the Aetherion Level a walked island ends near, each once. Before, a wiped account got simple tools only.
+- **Key report** (was PR #347): Core `api/ClientKeys` takes the Lullvane client's key report on the plugin channel
+  `lullvane:keys`; the tutorial's key tokens, the HUD's key bindings and the island guide name the player's real
+  key (the default key without the client).
+- **Client mod 1.1.0** (branch `claude/lullvane-client`, PR #224, nothing uploaded): Minecraft's own buttons on the
+  connecting screens and the whole disconnect screen are drawn in the mod's style. For players who already have
+  the pack: one zip with the new jar and an `Update.bat` that swaps the jar in the Modrinth profile, so no
+  profile has to be set up again.
+- **Not built**: monsters in the Lullveins (stays peaceful, as the plan says); minimap sheets for hub and
+  Morningbell; sitting on the Lullveins trace furniture; journal labels longer than two lines.

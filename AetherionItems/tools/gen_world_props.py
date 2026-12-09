@@ -115,6 +115,12 @@ CODES = {
     'cart_tipped': 8475,
     # a marker's column of light (Core LightPillar): the skyways of Origin; our own, no particles, no beacon
     'light_pillar': 8476,
+    # the last mining run (2026-12-09, the plan: "ein vermisster Kumpel zum Finden"): what Jost left behind on his
+    # way down (AetherionMining LostMiner): a note nailed to a wall, his snap tin, his pick, his helmet
+    'lost_note': 8477,
+    'lost_tin': 8478,
+    'lost_pick': 8479,
+    'lost_helmet': 8480,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -253,6 +259,22 @@ def paint_textures():
             return (178, 146, 98)
         return (158, 126, 82)
     _paint('rope', 817, 5, rope)
+
+    def note(x, y):
+        """a sheet torn from a shift book: cream paper, a few lines of pencil, a dog-ear, a stain"""
+        if x + (15 - y) < 3:
+            return None
+        c = (226, 212, 176)
+        if y in (3, 5, 7, 9, 11) and 2 <= x <= (13, 12, 13, 9, 11)[(y - 3) // 2] and (x * 5 + y) % 7 != 0:
+            c = (74, 66, 58)
+        if y == 13 and 8 <= x <= 12:
+            c = (74, 66, 58)
+        if (x - 11) ** 2 + (y - 12) ** 2 < 5 and c[0] > 200:
+            c = (206, 186, 142)
+        if x in (0, 15) or y in (0, 15):
+            c = _mix(c, (150, 128, 92), 0.5)
+        return c
+    _paint('note', 819, 3, note)
 
     def hawser(x, y):
         """a ship's mooring line: thick tarred hemp, three strands laid right-handed, dark in the lay"""
@@ -1568,6 +1590,68 @@ def cart_tipped():
     return model(tex, els, particle=PLANK)
 
 
+# what Jost left behind (AetherionMining LostMiner). Each stands against a wall: the model's back is z = 0.
+
+LEATHER = 'minecraft:block/brown_mushroom_block'
+CLOTH = 'minecraft:block/white_wool'
+
+
+def lost_note():
+    """A sheet nailed to the wall at a man's eye height (the cell's floor is y 0, the sheet hangs at 21..30)."""
+    sheet = face_box([4.6, 21.0, 0.15], [11.4, 30.0, 0.35], '#n', {'south': ('#n', [0, 0, 16, 16])})
+    sheet['shade'] = False
+    els = [sheet, box([7.6, 28.6, 0.2], [8.4, 29.4, 0.7], '#i')]
+    return model({'n': NS + 'note', 'i': IRON}, els, particle=NS + 'note')
+
+
+def lost_tin():
+    """A snap tin on the floor, shut, its carrying handle up; the mug beside it lies on its side, a cloth under
+    both."""
+    els = [
+        box([2.6, 0.0, 3.4], [13.0, 0.3, 11.0], '#c', rot={'angle': 22.5, 'axis': 'y', 'origin': [8.0, 0.0, 7.0]}),
+        box([5.0, 0.3, 4.2], [11.0, 5.0, 8.2], '#i'),                                   # the tin
+        box([4.8, 5.0, 4.0], [11.2, 5.8, 8.4], '#b'),                                   # its lid's rim
+        box([5.4, 5.8, 5.9], [5.9, 8.2, 6.5], '#b'),                                    # the handle
+        box([10.1, 5.8, 5.9], [10.6, 8.2, 6.5], '#b'),
+        box([5.4, 7.8, 5.9], [10.6, 8.3, 6.5], '#b'),
+        box([7.5, 2.2, 8.2], [8.5, 3.4, 8.6], '#b'),                                    # the clasp
+        box([11.6, 0.3, 8.6], [14.4, 2.1, 10.4], '#b'),                                 # the mug, on its side
+        box([14.4, 0.6, 9.0], [14.7, 1.8, 10.0], '#i'),                                 # ... its dark mouth
+    ]
+    return model({'i': IRON, 'b': BRASS, 'c': CLOTH}, els, particle=IRON)
+
+
+def lost_pick():
+    """A pick leaning against the wall, head up, a rag tied round the helve, a little fallen rock at its foot."""
+    lean = {'angle': -22.5, 'axis': 'x', 'origin': [8.0, 0.0, 8.4]}
+    els = [
+        box([7.4, 0.0, 7.8], [8.6, 21.0, 9.0], '#w', rot=dict(lean)),                   # the helve
+        box([2.6, 19.4, 7.6], [13.4, 21.0, 9.2], '#i', rot=dict(lean)),                 # the head
+        box([2.6, 17.8, 7.8], [4.0, 19.4, 9.0], '#i', rot=dict(lean)),                  # its two points, turned down
+        box([12.0, 17.8, 7.8], [13.4, 19.4, 9.0], '#i', rot=dict(lean)),
+        box([7.1, 11.0, 7.5], [8.9, 13.0, 9.3], '#c', rot=dict(lean)),                  # the rag
+        box([8.9, 9.4, 8.0], [9.5, 12.0, 8.8], '#c', rot=dict(lean)),
+    ]
+    els += _lumps(random.Random(8479), 1.0, 15.0, 1.0, 12.0, 0.3, 2.6, 7, ('#s', '#s', '#d'), size=(1.8, 3.2))
+    tex = {'w': WOOD, 'i': IRON, 'c': 'minecraft:block/red_wool', 's': 'minecraft:block/deepslate',
+           'd': 'minecraft:block/cobbled_deepslate'}
+    return model(tex, els, particle=WOOD)
+
+
+def lost_helmet():
+    """A miner's leather helmet on the floor, crown up, its lamp on the front gone dark."""
+    els = [
+        box([3.4, 0.0, 3.4], [12.6, 0.8, 12.6], '#l'),                                  # the brim
+        box([4.4, 0.8, 4.4], [11.6, 4.4, 11.6], '#l'),                                  # the crown
+        box([5.4, 4.4, 5.4], [10.6, 5.6, 10.6], '#l'),
+        box([7.5, 0.8, 4.0], [8.5, 5.9, 12.0], '#i'),                                   # the comb over the crown
+        box([6.9, 1.4, 11.6], [9.1, 3.8, 13.2], '#b'),                                  # the lamp
+        box([7.3, 1.8, 13.2], [8.7, 3.4, 13.5], '#i'),                                  # ... its glass, sooted black
+        box([7.6, 3.8, 12.0], [8.4, 4.6, 12.8], '#b'),
+    ]
+    return model({'l': LEATHER, 'i': IRON, 'b': BRASS}, els, particle=LEATHER)
+
+
 def light_pillar():
     """A marker's column of light, 1.5 blocks tall at scale 1 from the display's own height up (LightPillar
     stretches it): two square tubes of see-through light, one inside the other and turned 45 degrees, and a flat
@@ -1612,6 +1696,7 @@ def main():
         'mine_bench': mine_bench(), 'mine_chair': mine_chair(), 'mine_table': mine_table(),
         'rock_drill': rock_drill(), 'timber_stack': timber_stack(), 'cart_tipped': cart_tipped(),
         'light_pillar': light_pillar(),
+        'lost_note': lost_note(), 'lost_tin': lost_tin(), 'lost_pick': lost_pick(), 'lost_helmet': lost_helmet(),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():

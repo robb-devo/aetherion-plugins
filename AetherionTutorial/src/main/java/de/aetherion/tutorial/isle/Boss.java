@@ -1529,7 +1529,7 @@ final class Boss implements Listener {
         lines.add(Txt.t(p, "§eParried §f" + f.parries + " §8· §cRolled through §f" + f.rolls + " §8· §7Full-swing rows §f" + f.finishers,
                 "§ePariert §f" + f.parries + " §8· §cDurchgerollt §f" + f.rolls + " §8· §7Volle Schlagfolgen §f" + f.finishers));
         icons.add(new ItemStack(Material.IRON_SWORD));
-        if (purse != null && coins > 0) {
+        if (purse != null && coins > 0 && f.session.seen.add("boss-coins")) {
             purse.add(p, coins);
             lines.add("§6+" + coins + " Coins");
             icons.add(new ItemStack(Material.GOLD_NUGGET));

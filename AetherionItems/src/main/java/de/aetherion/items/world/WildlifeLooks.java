@@ -1097,7 +1097,7 @@ public final class WildlifeLooks implements Listener {
             return;
         }
         if (de.aetherion.items.mining.OreTrollListener.isOreTroll((org.bukkit.entity.Entity) entity)) {
-            stampTitle(entity, "§6" + de.aetherion.items.mining.OreTrollListener.DISPLAY);
+            stampTitle(entity, de.aetherion.items.mining.OreTrollListener.title(entity));
             entity.customName(null);
             entity.setCustomNameVisible(false);
             refreshLabel(entity);

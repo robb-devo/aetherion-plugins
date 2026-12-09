@@ -156,6 +156,14 @@ public final class RadarHud {
                 // An older Quests jar: radar keeps party + bosses.
             }
         }
+        if (quest == null) {
+            // no quest leads anywhere in this world: a plugin's own goal takes the mark (the Lullveins' daily hunt)
+            try {
+                quest = de.aetherion.core.api.CompassGoal.of(player);
+            } catch (LinkageError ignored) {
+                // an older Core jar: no goals
+            }
+        }
         pingOnNewTarget(player, quest);
         return new Scan(tick, bosses, npcs, quest);
     }

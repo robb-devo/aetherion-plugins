@@ -1388,6 +1388,18 @@ public class DevMenu {
             player.closeInventory();
             return;
         }
+        if (action.equals("spawn:kobold")) {
+            var items = AetherionItems.getInstance();
+            if (items == null || items.getKoboldListener() == null) {
+                player.sendMessage("§cKobold not ready.");
+                return;
+            }
+            // two blocks ahead, so that it has room to climb out and run
+            org.bukkit.Location ahead = player.getLocation().add(player.getLocation().getDirection().setY(0).normalize().multiply(2.0));
+            items.getKoboldListener().spawn(ahead, player, Material.IRON_ORE);
+            player.closeInventory();
+            return;
+        }
         if (action.equals("unlock:blueprint-vein-siphon") || action.equals("unlock:blueprint-all")) {
             var unlocks = AetherionItems.getInstance().blueprintUnlocks();
             if (unlocks == null) {
@@ -1610,6 +1622,9 @@ public class DevMenu {
         inventory.setItem(16, button(Material.ZOMBIE_SPAWN_EGG, "§6Spawn Ore Troll", "spawn:ore-troll",
                 "§725 HP · any pickaxe",
                 "§750% random skill blueprint"));
+        inventory.setItem(15, button(Material.LANTERN, "§bSpawn Kobold", "spawn:kobold",
+                "§7The deep shafts' ore thief (iron in its sack).",
+                "§7Runs for 30 s · any pickaxe"));
 
         inventory.setItem(19, itemButton(customItem.createBlueprintVeinSiphon(), "blueprint_vein_siphon"));
         inventory.setItem(20, itemButton(customItem.createBlueprintCanopyCleaver(), "blueprint_canopy_cleaver"));

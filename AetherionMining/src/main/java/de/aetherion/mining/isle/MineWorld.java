@@ -113,6 +113,16 @@ public final class MineWorld {
         return Bukkit.getWorld(box(plugin).world());
     }
 
+    /**
+     * The pillar isle of 2026-12-04 stands here: its world's floor was lowered to y -256 for it (the deep-world data
+     * pack), which no other server's world has. Scenes whose places are fixed spots of that isle ask this, so that
+     * nothing of them appears in another world that happens to have a floor at the same coordinates.
+     */
+    public static boolean pillarIsle(AetherionMining plugin) {
+        World world = world(plugin);
+        return world != null && world.getMinHeight() <= -200;
+    }
+
     /** "x a…b z c…d" for DEV status. */
     public static String describe(AetherionMining plugin) {
         Box current = box(plugin);

@@ -199,8 +199,8 @@ final class TutorialCommand implements TabExecutor {
         if (result == null) {
             // 2026-12-06 (Robb on the capital, after "/morningbell done": "es passiert rein gar nichts. ich erhalte
             // nichts, und diverse sachen im journal sind immernoch locked"): off the isle the command only wrote the
-            // file. Now it graduates the player fully wherever they stand: the short way's kit and unlocks, the
-            // lessons filed, and on the main world the arrival's purse, teleports and welcome card.
+            // file. Now it graduates the player fully wherever they stand: everything a walked island leaves behind
+            // (Director.packKit), the lessons filed, and on the main world the arrival's purse, teleports and card.
             UUID id = target.getUniqueId();
             plugin.store().forget(id);
             TutorialStore.Entry entry = plugin.store().load(id);
@@ -210,9 +210,11 @@ final class TutorialCommand implements TabExecutor {
             entry.completedOnce = true;
             entry.skipped = true;
             entry.finished = System.currentTimeMillis();
+            // what a walked island leaves behind (2026-12-09: gear, armour, spheres, the rabbit, coins, the level),
+            // counted in the entry so a second "done" hands nothing out twice
+            de.aetherion.tutorial.isle.Director.packKit(plugin, target, entry.flags, true);
             plugin.store().save(id, entry);
             de.aetherion.tutorial.isle.Director.fileLessons(plugin, id, target.getName());
-            de.aetherion.tutorial.isle.Director.packKit(target);
             if (plugin.arrival() != null) {
                 plugin.arrival().graduateHere(target);
                 result = "graduated here: kit, unlocks, lessons filed, purse and teleports";

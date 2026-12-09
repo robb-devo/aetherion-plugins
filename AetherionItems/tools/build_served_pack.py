@@ -115,10 +115,10 @@ COPY = (
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',
     # The Tiny Ore Troll's body (gen_mob_models.py; its codes on minecraft:popped_chorus_fruit come from
-    # gui_icons.json) and its voice (gen_mob_sounds.py; events merged from sounds_mob.json, see merge_sounds).
+    # gui_icons.json). The mobs' voices have no files of ours: sounds_mob.json points their events at the game's own
+    # recorded sounds (2026-12-09; the synthesized troll voice is gone), see merge_sounds and drop_gone.
     'assets/aetherion/models/item/mob',
     'assets/aetherion/textures/item/mob',
-    'assets/aetherion/sounds/mob',
     # The vanilla XP bar's two sprites, clear (2026-12-06: the level and its EXP live in the status frame top left;
     # Items' AetherionXpBarSync holds the vanilla bar at level 0). The mount's jump bar keeps its own sprites.
     'assets/minecraft/textures/gui/sprites/hud/experience_bar_background.png',
@@ -161,6 +161,9 @@ REFERENCES = (
 DROP = (
     'assets/aetherion/font/panel.json',
     'assets/aetherion/textures/font/panel',
+    # The Tiny Ore Troll's synthesized voice (2026-12-09: Robb heard it and it had to go). The mob events in
+    # sounds_mob.json name the game's own recorded sounds now, so no file of ours is left to ship.
+    'assets/aetherion/sounds/mob',
     # The carrier's bar is hidden by a clear BLUE background alone since 2026-12-04; the shader that dropped it
     # at the top slot is gone (it stopped working after a pack push in the middle of a session).
     'assets/minecraft/shaders/core/position_tex.vsh',
@@ -309,7 +312,8 @@ def charms_in_hand(work):
 
 def merge_sounds(work):
     """Add our own sound events (sounds_hub.json, sounds_mob.json, sounds_ui.json) to the pack's sounds.json; the
-    other events stay as they are. sounds_ui.json (2026-12-06) holds the level-up, skill-up and NPC voice events;
+    other events stay as they are. sounds_mob.json is written by hand: every mob voice is an entry of type "event"
+    that names a recorded sound of the game with its own pitch and volume (never a synthesized file). sounds_ui.json (2026-12-06) holds the level-up, skill-up and NPC voice events;
     until the recorded files are in the pack they point at the vanilla sounds that played there before."""
     ours = {}
     for name in ('sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json'):

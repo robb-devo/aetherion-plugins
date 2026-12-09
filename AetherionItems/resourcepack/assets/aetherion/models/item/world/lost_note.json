@@ -1,0 +1,284 @@
+{
+ "textures": {
+  "n": "aetherion:item/world/note",
+  "i": "minecraft:block/polished_blackstone",
+  "particle": "aetherion:item/world/note"
+ },
+ "elements": [
+  {
+   "from": [
+    4.6,
+    21.0,
+    0.15
+   ],
+   "to": [
+    11.4,
+    30.0,
+    0.35
+   ],
+   "faces": {
+    "north": {
+     "texture": "#n",
+     "uv": [
+      4.6,
+      3.5,
+      11.4,
+      12.5
+     ]
+    },
+    "south": {
+     "texture": "#n",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#n",
+     "uv": [
+      7.875,
+      3.5,
+      8.125,
+      12.5
+     ]
+    },
+    "west": {
+     "texture": "#n",
+     "uv": [
+      7.875,
+      3.5,
+      8.125,
+      12.5
+     ]
+    },
+    "up": {
+     "texture": "#n",
+     "uv": [
+      4.6,
+      7.875,
+      11.4,
+      8.125
+     ]
+    },
+    "down": {
+     "texture": "#n",
+     "uv": [
+      4.6,
+      7.875,
+      11.4,
+      8.125
+     ]
+    }
+   },
+   "shade": false
+  },
+  {
+   "from": [
+    7.6,
+    28.6,
+    0.2
+   ],
+   "to": [
+    8.4,
+    29.4,
+    0.7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#i",
+     "uv": [
+      7.6,
+      7.6,
+      8.4,
+      8.4
+     ]
+    },
+    "south": {
+     "texture": "#i",
+     "uv": [
+      7.6,
+      7.6,
+      8.4,
+      8.4
+     ]
+    },
+    "east": {
+     "texture": "#i",
+     "uv": [
+      7.75,
+      7.6,
+      8.25,
+      8.4
+     ]
+    },
+    "west": {
+     "texture": "#i",
+     "uv": [
+      7.75,
+      7.6,
+      8.25,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#i",
+     "uv": [
+      7.6,
+      7.75,
+      8.4,
+      8.25
+     ]
+    },
+    "down": {
+     "texture": "#i",
+     "uv": [
+      7.6,
+      7.75,
+      8.4,
+      8.25
+     ]
+    }
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -6.908,
+    -16.092,
+    -17.267
+   ],
+   "scale": [
+    1.2897,
+    1.2897,
+    1.2897
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    3.238,
+    -8.578,
+    3.238
+   ],
+   "scale": [
+    0.6044,
+    0.6044,
+    0.6044
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    3.238,
+    -8.578,
+    3.238
+   ],
+   "scale": [
+    0.6044,
+    0.6044,
+    0.6044
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    2.914,
+    -2.779,
+    -8.441
+   ],
+   "scale": [
+    0.544,
+    0.544,
+    0.544
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    2.914,
+    -2.779,
+    -8.441
+   ],
+   "scale": [
+    0.544,
+    0.544,
+    0.544
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -6.711,
+    3.771
+   ],
+   "scale": [
+    0.4978,
+    0.4978,
+    0.4978
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -4.5,
+    -0.575
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

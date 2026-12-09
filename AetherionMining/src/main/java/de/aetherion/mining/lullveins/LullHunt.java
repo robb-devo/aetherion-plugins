@@ -2,6 +2,7 @@ package de.aetherion.mining.lullveins;
 
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.CoinAccess;
+import de.aetherion.core.api.CompassGoal;
 import de.aetherion.mining.isle.MineSkills;
 
 import org.bukkit.Color;
@@ -44,8 +45,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * <p><b>The hunt</b> (Robb: "sowas wie die Scatha Jagd", the plan: one hidden geode nest a day, hints in pieces, the
  * finders on the board at the lift). Every vein day ({@link LullDaily}) a nest of singing geodes lies somewhere in
  * the mines of one district. Kalle knows the district; a note pinned up in that district's old camp names the level
- * and the side; within two dozen blocks one hears it sing, faster the nearer. Everybody can find it once a day
- * (splinters, coins, Mining XP); the board on the Kernring lists who found it today, the first on top.
+ * and the side; within two dozen blocks one hears it sing, faster the nearer. The compass comes last (the plan: "der
+ * Kompass erst ganz am Ende"): it leads to the note until the note is read, and to the nest only once one stands on
+ * the nest's level. Everybody can find it once a day (splinters, coins, Mining XP); the board on the Kernring lists who found it today, the first on top.
  *
  * <p><b>The traces</b> (Robb: "nich überall einfach nur schienen", "environmental storytelling"): in both districts
  * the same few places tell that people worked here: a crib left in a hurry, a tub off the rails with its load
@@ -86,7 +88,10 @@ final class LullHunt implements Listener {
     private final Lullveins lv;
     private final NamespacedKey propKey;
     private final NamespacedKey foundKey;
+    private final NamespacedKey readKey;
     private final Map<String, Entity> live = new HashMap<>();
+    /** Who has a goal of the hunt on the compass right now (so that only our own goal is ever taken away). */
+    private final java.util.Set<UUID> guided = new java.util.HashSet<>();
     private final Map<UUID, Long> lastSing = new HashMap<>();
     private final List<String> finders = new ArrayList<>();
     private long findersDay = Long.MIN_VALUE;
@@ -98,6 +103,7 @@ final class LullHunt implements Listener {
         this.lv = lv;
         this.propKey = new NamespacedKey(lv.plugin(), "lull_hunt");
         this.foundKey = new NamespacedKey(lv.plugin(), "lull_hunt_day");
+        this.readKey = new NamespacedKey(lv.plugin(), "lull_hunt_note");
     }
 
     private boolean on() {
@@ -185,6 +191,49 @@ final class LullHunt implements Listener {
         return day != null && day == day();
     }
 
+    /** The player has read today's note. */
+    private boolean read(Player player) {
+        Long day = player.getPersistentDataContainer().get(readKey, PersistentDataType.LONG);
+        return day != null && day == day();
+    }
+
+    /**
+     * The hunt's mark on the compass: the note while it is unread, then nothing until the seeker stands on the nest's
+     * level (the note named it), then the nest. Nothing for who has today's nest.
+     */
+    private void compass(Player player, boolean seeks, Location nest, Location note) {
+        Location goal = null;
+        if (seeks && lv.cfg().getBoolean("hunt.compass", true)) {
+            if (!read(player)) {
+                goal = note;
+            } else if (Math.abs(player.getLocation().getY() - nest.getY()) <= 5.0) {
+                goal = nest;
+            }
+        }
+        try {
+            if (goal != null) {
+                CompassGoal.set(player, goal);
+                guided.add(player.getUniqueId());
+            } else if (guided.remove(player.getUniqueId())) {
+                CompassGoal.clear(player);
+            }
+        } catch (LinkageError ignored) {
+            // an older Core jar: no mark, the chime leads
+        }
+    }
+
+    /** No goal of the hunt stays on anybody's compass (the hunt is off, the day turns, the plugin stops). */
+    private void unguide() {
+        try {
+            for (UUID id : guided) {
+                CompassGoal.forget(id);
+            }
+        } catch (LinkageError ignored) {
+            // an older Core jar
+        }
+        guided.clear();
+    }
+
     // ------------------------------------------------------------------ tick
 
     /** Every tick from Lullveins; works twice a second. */
@@ -208,6 +257,7 @@ final class LullHunt implements Listener {
             if (live.containsKey("nest")) {
                 removeAll();
             }
+            unguide();
             return;
         }
         state(world);
@@ -223,6 +273,7 @@ final class LullHunt implements Listener {
         board(world, true);
         for (Player player : world.getPlayers()) {
             boolean seeks = !found(player);
+            compass(player, seeks, nest, note);
             for (String key : new String[] {"nest", "nest-hit"}) {
                 Entity e = live.get(key);
                 if (e != null) {
@@ -403,6 +454,7 @@ final class LullHunt implements Listener {
                     german ? "§7\"Es hat gesungen. Morgen singt es woanders.\"" : "§7\"It sang. Tomorrow it sings elsewhere.\"", 160);
             return;
         }
+        player.getPersistentDataContainer().set(readKey, PersistentDataType.LONG, day());
         String level = switch (s[1]) {
             case 0 -> german ? "Obere Sohle" : "Upper Level";
             case 1 -> german ? "Hallensohle" : "Hall Level";
@@ -533,10 +585,19 @@ final class LullHunt implements Listener {
 
     void shutdown() {
         removeAll();
+        unguide();
     }
 
+    /** The player left the Lullveins (or the server): the hunt's mark leaves the compass with them. */
     void forget(UUID id) {
         lastSing.remove(id);
+        if (guided.remove(id)) {
+            try {
+                CompassGoal.forget(id);
+            } catch (LinkageError ignored) {
+                // an older Core jar
+            }
+        }
     }
 
     String status() {
