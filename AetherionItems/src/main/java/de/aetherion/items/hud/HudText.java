@@ -26,7 +26,15 @@ final class HudText {
     };
     private static final String ELLIPSIS = "…";
 
+    /** Whose HUD is being drawn: a key binding in a text is named as this player bound it. */
+    private static org.bukkit.entity.Player viewer;
+
     private HudText() {
+    }
+
+    /** The panel says whose frame it paints before it lays out any text (the HUD paints on the server thread). */
+    static void viewer(org.bukkit.entity.Player player) {
+        viewer = player;
     }
 
     /** Palette index for chat colour {@code 0..15}. */
@@ -83,9 +91,11 @@ final class HudText {
         if (component instanceof TextComponent text && !text.content().isEmpty()) {
             legacy(text.content(), here, b, out);
         } else if (component instanceof net.kyori.adventure.text.KeybindComponent keybind) {
-            // the HUD draws text itself and cannot ask the client for a binding: the default key stands there
-            // (before 2026-12-06 a key vanished here without a trace, and players looked for a key nobody showed)
-            legacy(defaultKey(keybind.keybind()), here, b, out);
+            // the HUD draws text itself and cannot ask the client for a binding: the key the Lullvane client
+            // reported stands there, else the default (before 2026-12-06 a key vanished here without a trace, and
+            // players looked for a key nobody showed)
+            legacy(de.aetherion.core.api.ClientKeys.label(viewer, keybind.keybind(), defaultKey(keybind.keybind())),
+                    here, b, out);
         }
         for (Component child : component.children()) {
             walk(child, here, b, out);

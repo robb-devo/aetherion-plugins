@@ -79,6 +79,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
 
     @Override
     public void paint(Player player, PlayerHud.Snapshot hud, long tick) {
+        HudText.viewer(player);
         HudPen pen = new HudPen();
         int cds = Math.min(MAX_CDS, hud.cooldowns().size());
         pen.at(0).glyph(HudPen.PLATE + cds, HudPen.PLATE_W + 1, PanelPalette.frame(0, PanelPalette.WHITE));
