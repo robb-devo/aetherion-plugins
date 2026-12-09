@@ -9,18 +9,18 @@ glyphs drawn before. Every glyph is height 32, ascent 18: a text display draws i
 
 Glyphs (char: what it is, image size):
     E500 slash  E501 ring  E502 rune  E503 tele_edge  E504 tele_fill    (hand-drawn earlier, kept as they are)
-    E505 streak     comet / shooting star: round head on the right, tapering tail     512x64
+    E505 streak     comet / shooting star: round head on the right, tapering tail     256x32
     E506 burst      eight-point star flash with a halo                                 128x128
     E507 orb        soft glowing disc                                                  128x128
     E508 spark      four-point twinkle                                                 128x128
     E509 flame      flame tongue, outer body                                           128x128
     E50A flame_core flame tongue, hot core (drawn over E509 in a lighter tint)          128x128
-    E50B pillar     column of light, fading upward                                     128x512
-    E50C bolt       jagged lightning bolt                                              512x64
-    E50D ribbon     aurora curtain, bright foot fading upward                          512x128
+    E50B pillar     column of light, fading upward                                     64x256
+    E50C bolt       jagged lightning bolt                                              256x32
+    E50D ribbon     aurora curtain, bright foot fading upward                          256x64
     E50E mote       small soft dot (embers, fireflies, glints)                         32x32
     E50F wave       thick shockwave band                                               128x128
-    E510 beam       straight bar with a bright core                                    512x32
+    E510 beam       straight bar with a bright core                                    256x16
     E511 arc        upper half of a ring (rainbows, halos over a horizon)              256x128
     E512 petal      a blossom petal (hub: cherry drift, trails)                         32x32
     E513 feather    a small feather (hub: the owl, Sky Path rewards)                    32x32
@@ -29,7 +29,12 @@ Glyphs (char: what it is, image size):
     E516 leaf       a pointed leaf                                                      32x32
     E517 butterfly  wings open       E518 butterfly, wings half shut (flap = swap)      32x32
     E519 star       a five-point star                                                   32x32
-    E520..E52B      the boss weapons' effect art: see gen_weapon_fx_art.py
+    E520..E52C      the boss weapons' effect art: see gen_weapon_fx_art.py
+
+No glyph may be larger than 256 x 256 texels: that is one page of the client's glyph atlas (1.21.1), a larger glyph
+cannot be placed on it and the client draws its small "missing glyph" box instead. The long ones (streak, pillar,
+bolt, ribbon, beam) are drawn at twice that and halved by fit(); their shape on a display is the same, because it
+only follows height 32 and the image's proportions.
 """
 import json
 import math
@@ -54,6 +59,24 @@ def band(t):
         if t >= 1.0 - (i + 1) / len(STEPS):
             return a
     return 0
+
+
+# one page of the client's glyph atlas: a glyph larger than this is never drawn
+ATLAS = 256
+
+
+def fit(im):
+    """Halves an image until it fits a page of the glyph atlas. A texel takes the strongest alpha of the block it
+    stands for, so thin lines stay and the alpha keeps its flat bands."""
+    import numpy
+    while im.width > ATLAS or im.height > ATLAS:
+        w, h = im.width // 2, im.height // 2
+        alpha = numpy.asarray(im.getchannel('A'))[:h * 2, :w * 2].reshape(h, 2, w, 2).max(axis=(1, 3))
+        out = numpy.zeros((h, w, 4), dtype=numpy.uint8)
+        out[..., :3] = 255
+        out[..., 3] = alpha
+        im = Image.fromarray(out, 'RGBA')
+    return im
 
 
 def canvas(w, h):
@@ -381,13 +404,13 @@ def main():
         providers.append({'type': 'bitmap', 'file': 'aetherion:font/vfx/%s.png' % name, 'ascent': 18, 'height': 32,
                           'chars': [ch]})
     for ch, name, draw in NEW:
-        draw().save(os.path.join(TEX, name + '.png'), optimize=True)
+        fit(draw()).save(os.path.join(TEX, name + '.png'), optimize=True)
         providers.append({'type': 'bitmap', 'file': 'aetherion:font/vfx/%s.png' % name, 'ascent': 18, 'height': 32,
                           'chars': [ch]})
     # the boss weapons' effect art (gen_weapon_fx_art.py; E520 and up, drawn by WeaponVfx)
     from gen_weapon_fx_art import WEAPON
     for ch, name, draw in WEAPON:
-        draw().save(os.path.join(TEX, name + '.png'), optimize=True)
+        fit(draw()).save(os.path.join(TEX, name + '.png'), optimize=True)
         providers.append({'type': 'bitmap', 'file': 'aetherion:font/vfx/%s.png' % name, 'ascent': 18, 'height': 32,
                           'chars': [ch]})
     with open(FONT, 'w', encoding='utf-8') as f:

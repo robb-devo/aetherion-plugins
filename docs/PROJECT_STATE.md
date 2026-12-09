@@ -4283,5 +4283,14 @@ Computed and unit tested, nothing seen in a client.
   sizes (plain charged hit; heavy, dash, aerial, finisher, riposte) instead of the rarity crescent.
 - **Also fixed on the way:** `DisplayVfx` gave a display's place under its cap of 480 back only while the display
   was still there; one that went with its chunk held its place until the restart. Now every place comes back once.
+- **Five older glyphs were too large for the client:** one glyph must fit a page of the client's glyph atlas,
+  256 x 256 texels (1.21.1, `FontTexture`); a larger one is not drawn, the client shows its small "missing glyph"
+  box in its place. The streak, the bolt, the ribbon and the beam were 512 long and the pillar 512 tall, so every
+  `Vfx.streak`, `beam`, `line`, `bolt`, `ribbon` and `pillar` (hub and every backend, the same font) most likely
+  never showed what was drawn for it. `gen_vfx_art.py` now halves what is drawn larger (`fit`, the strongest alpha
+  of each block, so thin lines and the flat bands stay); height 32 and the proportions are the same, so no code
+  changed. `WeaponVfxTest.noGlyphIsLargerThanAPageOfTheGlyphAtlas` holds the rule. Read from the client's code from
+  memory, not seen in a client: after the round these older effects may show for the first time.
+- Start-up line `[Proof] Weapon effects: kit ready, <n> glyphs ...` on every backend that loads Items.
 - Left as they are: the dev prototypes in `TestPrototypeAbilities` (storm, dash, prism, cascade) and other test
   gear still use particles; they are no boss weapons.

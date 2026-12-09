@@ -68,6 +68,27 @@ class WeaponVfxTest {
     }
 
     /**
+     * One glyph must fit a page of the client's glyph atlas, 256 x 256 texels (1.21.1): a larger one cannot be
+     * placed and the client draws its small "missing glyph" box instead. The streak, the pillar, the bolt, the
+     * ribbon and the beam were 512 long until 2026-12-09; the trails, the comets and the held lines ride on them.
+     */
+    @Test
+    void noGlyphIsLargerThanAPageOfTheGlyphAtlas() throws IOException {
+        Path font = Path.of("resourcepack", "assets", "aetherion", "font", "vfx.json");
+        JsonObject root = JsonParser.parseString(Files.readString(font, StandardCharsets.UTF_8)).getAsJsonObject();
+        for (JsonElement provider : root.getAsJsonArray("providers")) {
+            String file = provider.getAsJsonObject().get("file").getAsString();
+            byte[] png = Files.readAllBytes(
+                    Path.of("resourcepack", "assets", "aetherion", "textures", file.substring("aetherion:".length())));
+            java.nio.ByteBuffer header = java.nio.ByteBuffer.wrap(png, 16, 8);
+            int width = header.getInt();
+            int height = header.getInt();
+            assertTrue(width >= 1 && width <= 256 && height >= 1 && height <= 256,
+                    file + " is " + width + " x " + height + ": more than a page of the glyph atlas, never drawn");
+        }
+    }
+
+    /**
      * The bright head of the wake is where the blade is: at the angle asked for, the swing's radius out from the
      * pivot, whichever way the swing turns; and the back of the wake (the mirrored art on a display turned round)
      * lies on the very same spot and looks the other way.
