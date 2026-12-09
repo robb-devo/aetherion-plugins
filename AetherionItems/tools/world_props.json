@@ -105,6 +105,11 @@
   "foot": 0,
   "lights": []
  },
+ "cart_tipped": {
+  "cmd": 8475,
+  "foot": 0,
+  "lights": []
+ },
  "chest_plate": {
   "cmd": 8462,
   "foot": 0,
@@ -195,6 +200,21 @@
     8.0
    ]
   ]
+ },
+ "mine_bench": {
+  "cmd": 8470,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_chair": {
+  "cmd": 8471,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_table": {
+  "cmd": 8472,
+  "foot": 0,
+  "lights": []
  },
  "mooring_rope": {
   "cmd": 8461,
@@ -292,6 +312,11 @@
   "foot": 0,
   "lights": []
  },
+ "rock_drill": {
+  "cmd": 8473,
+  "foot": 0,
+  "lights": []
+ },
  "rowboat": {
   "cmd": 8435,
   "foot": 0,
@@ -319,6 +344,11 @@
  },
  "stone_pallet": {
   "cmd": 8416,
+  "foot": 0,
+  "lights": []
+ },
+ "timber_stack": {
+  "cmd": 8474,
   "foot": 0,
   "lights": []
  },

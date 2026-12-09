@@ -105,6 +105,14 @@ CODES = {
     'bird_sit': 8464,
     'bird_fly_up': 8465,
     'bird_fly_down': 8466,
+    # last polish (2026-12-09, Robb: "echte Bänke ... passend zu ner Mine ... Stühle ... Tische", "prop drill"): the
+    # mine's own furniture, the tunnelling crew's rock drill, a stack of pit props and a tub that left the rails
+    'mine_bench': 8470,
+    'mine_chair': 8471,
+    'mine_table': 8472,
+    'rock_drill': 8473,
+    'timber_stack': 8474,
+    'cart_tipped': 8475,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -1339,6 +1347,185 @@ def station_bell():
 
 # ----------------------------------------------------------------------------- main
 
+# ----------------------------------------------------------------------------- the mine's own furniture and plant
+# Last polish (2026-12-09, Robb: "die Bänke dort durch echte Bänke ersetzen ... passend zu ner Mine ... Stühle ...
+# Tische" and "ne art kleine mining gruppe, die tatsächlich neue art tunnel baut ... prop drill"). All stand with
+# their foot at y = 0 and face +z (the way a sitter looks, the way the drill bores).
+
+LOG = 'minecraft:block/spruce_log'
+LOG_TOP = 'minecraft:block/spruce_log_top'
+SEAT_TOP = 8.6      # the top of a seat, px above the floor (WorldSeats sits a player here; decor.py mirrors it)
+
+
+def _round(x, z, r, y0, y1, tex, top=None):
+    """A drum standing upright: a square and the same square turned by 45 degrees (an octagon from above)."""
+    over = {'up': (top, [0, 0, 16, 16]), 'down': (top, [0, 0, 16, 16])} if top else None
+    a = face_box([x - r, y0, z - r], [x + r, y1, z + r], tex, over)
+    b = face_box([x - r, y0, z - r], [x + r, y1, z + r], tex, over,
+                 rot={'angle': 45, 'axis': 'y', 'origin': [x, y0, z]})
+    return [a, b]
+
+
+def _log(x0, x1, y, z, r=2.0):
+    """A pit prop lying along x: bark all round, the cut wood at both ends."""
+    return face_box([x0, y - r, z - r], [x1, y + r, z + r], '#l',
+                    {'east': ('#t', [4, 4, 12, 12]), 'west': ('#t', [4, 4, 12, 12])})
+
+
+def mine_bench():
+    """The miners' bench: two thick planks on two sawn pit props, a back board on two stakes, iron straps, and a
+    snap tin left on one end. Two blocks wide (x -7..23); two sit on it."""
+    els = []
+    for x in (-3.0, 19.0):
+        els += _round(x, 8.0, 2.8, 0.0, 7.0, '#l', '#t')
+    els += tiled([-7.0, 7.0, 3.6], [23.0, SEAT_TOP, 8.0], '#p')
+    els += tiled([-7.0, 7.0, 8.3], [23.0, SEAT_TOP, 12.8], '#p')
+    for x in (-5.6, 20.0):
+        els.append(box([x, 0.0, 1.6], [x + 1.6, 17.0, 3.2], '#w'))
+        els.append(box([x - 0.3, 6.6, 1.4], [x + 1.9, 7.4, 13.0], '#i'))
+    els += tiled([-7.0, 11.6, 2.0], [23.0, 15.6, 3.0], '#p')
+    # the snap tin and a tin mug beside it
+    els.append(box([17.0, SEAT_TOP, 5.0], [21.0, SEAT_TOP + 2.6, 8.0], '#i'))
+    els.append(box([18.2, SEAT_TOP + 2.6, 6.0], [19.8, SEAT_TOP + 3.2, 7.0], '#b'))
+    els.append(box([14.4, SEAT_TOP, 9.6], [15.8, SEAT_TOP + 1.8, 11.0], '#b'))
+    tex = {'p': PLANK, 'w': WOOD, 'l': LOG, 't': LOG_TOP, 'i': IRON, 'b': BRASS}
+    return model(tex, els, particle=PLANK)
+
+
+def mine_chair():
+    """A stool the men knocked together: a sawn round of a pit prop, a plank seat, a short back of two stakes and a
+    slat."""
+    els = _round(8.0, 8.0, 3.0, 0.0, 7.0, '#l', '#t')
+    els += [
+        box([2.6, 7.0, 3.0], [13.4, SEAT_TOP, 13.4], '#p'),
+        box([3.0, 0.0, 1.6], [4.6, 17.6, 3.2], '#w'),
+        box([11.4, 0.0, 1.6], [13.0, 17.6, 3.2], '#w'),
+        box([2.6, 12.6, 2.0], [13.4, 16.4, 3.0], '#p'),
+        box([2.4, 6.6, 1.4], [13.6, 7.2, 3.4], '#i'),
+    ]
+    tex = {'p': PLANK, 'w': WOOD, 'l': LOG, 't': LOG_TOP, 'i': IRON}
+    return model(tex, els, particle=PLANK)
+
+
+def mine_table():
+    """The table of a mine yard: an empty cable drum on its side. On it a miner's lamp is NOT part of the model (a
+    pit lamp stands on it where the world wants light); a hand of cards, two tin mugs and a lump of ore are."""
+    els = _round(8.0, 8.0, 8.6, 0.0, 1.6, '#p', '#p')
+    els += _round(8.0, 8.0, 4.2, 1.6, 10.4, '#l', '#t')
+    els += _round(8.0, 8.0, 10.4, 10.4, 12.2, '#p', '#p')
+    for (x, z) in ((2.0, 8.0), (14.0, 8.0), (8.0, 2.0), (8.0, 14.0)):
+        els.append(box([x - 0.6, 1.6, z - 0.6], [x + 0.6, 10.4, z + 0.6], '#i'))
+    els.append(box([6.6, 12.2, 6.6], [9.4, 12.8, 9.4], '#i'))          # the hub plate with its bolt
+    els.append(box([7.4, 12.8, 7.4], [8.6, 13.6, 8.6], '#i'))
+    top = 12.2
+    els += [
+        box([1.2, top, 10.6], [2.8, top + 2.0, 12.2], '#b'),
+        box([12.6, top, 3.0], [14.2, top + 2.0, 4.6], '#b'),
+        box([10.6, top, 10.4], [13.4, top + 2.2, 13.0], '#o', rot={'angle': 22.5, 'axis': 'y', 'origin': [12, top, 11.7]}),
+        box([2.6, top, 3.4], [5.0, top + 0.2, 6.8], '#c', rot={'angle': 22.5, 'axis': 'y', 'origin': [3.8, top, 5.1]}),
+        box([4.2, top, 2.6], [6.6, top + 0.3, 6.0], '#c', rot={'angle': -22.5, 'axis': 'y', 'origin': [5.4, top, 4.3]}),
+    ]
+    tex = {'p': PLANK, 'l': LOG, 't': LOG_TOP, 'i': IRON, 'b': BRASS, 'o': 'minecraft:block/raw_iron_block',
+           'c': 'minecraft:block/birch_planks'}
+    return model(tex, els, particle=PLANK)
+
+
+def rock_drill():
+    """The crew's rock drill: a heavy drill on a column that is wedged between two skids, its steel reaching out to
+    the face (+z, to z = 31), a crank at the back, the air receiver on the skids behind it and a hose between the
+    two. The tunnelling crew of the Mining Isle moves it forward with the heading."""
+    I, A, C, W = '#i', '#a', '#c', '#w'
+    els = [
+        # skids and their cross timbers
+        box([2.0, 0.0, -12.0], [4.4, 2.0, 12.0], W),
+        box([11.6, 0.0, -12.0], [14.0, 2.0, 12.0], W),
+        box([1.0, 2.0, -11.0], [15.0, 3.6, -9.0], W),
+        box([1.0, 2.0, 1.0], [15.0, 3.6, 3.4], W),
+        box([1.0, 2.0, 9.0], [15.0, 3.6, 11.0], W),
+        # the column with its jack head and foot plate
+        box([6.6, 3.6, 1.0], [9.4, 4.6, 3.4], I),
+        box([7.1, 4.6, 1.3], [8.9, 23.0, 3.1], I),
+        box([6.4, 23.0, 0.8], [9.6, 24.2, 3.6], I),
+        box([7.4, 24.2, 1.6], [8.6, 26.0, 2.8], A),
+        # the clamp and the cradle the drill slides in
+        box([6.2, 12.6, 0.6], [9.8, 15.4, 3.8], A),
+        box([6.0, 11.4, 3.8], [10.0, 12.6, 14.0], I),
+        # the drill: cylinder, valve chest, chuck
+        box([5.6, 12.6, 2.0], [10.4, 17.4, 12.0], A),
+        box([5.6, 12.6, 2.0], [10.4, 17.4, 12.0], A, rot={'angle': 45, 'axis': 'z', 'origin': [8.0, 15.0, 7.0]}),
+        box([6.4, 17.2, 4.0], [9.6, 19.0, 8.0], C),
+        box([6.6, 13.6, 12.0], [9.4, 16.4, 15.0], I),
+        box([7.0, 14.0, 15.0], [9.0, 16.0, 17.0], C),
+        # the steel
+        box([7.5, 14.5, 17.0], [8.5, 15.5, 31.0], '#s'),
+        box([7.2, 14.2, 29.6], [8.8, 15.8, 31.6], '#s', rot={'angle': 45, 'axis': 'z', 'origin': [8.0, 15.0, 30.6]}),
+        # feed screw and crank at the back
+        box([7.5, 14.5, -3.0], [8.5, 15.5, 2.0], I),
+        box([5.0, 14.6, -3.8], [11.0, 15.4, -3.0], I),
+        box([7.6, 12.0, -3.8], [8.4, 18.0, -3.0], I),
+        box([10.6, 14.2, -5.4], [11.6, 15.8, -3.8], W),
+        # the air receiver lying on the skids, banded, with its gauge
+        box([5.0, 3.6, -10.6], [11.0, 9.6, -1.0], C),
+        box([5.8, 3.0, -10.2], [10.2, 10.2, -1.4], C),
+        box([4.4, 4.4, -10.2], [11.6, 8.8, -1.4], C),
+        box([4.2, 2.8, -9.4], [11.8, 10.4, -8.6], I),
+        box([4.2, 2.8, -3.2], [11.8, 10.4, -2.4], I),
+        box([7.2, 10.2, -6.6], [8.8, 12.0, -5.0], '#b'),
+        # the hose from the receiver up to the valve chest
+        box([9.6, 9.0, -1.4], [10.6, 10.0, 4.6], '#h'),
+        box([9.6, 10.0, 3.6], [10.6, 17.6, 4.6], '#h'),
+        box([8.6, 17.4, 4.4], [10.6, 18.4, 5.4], '#h'),
+    ]
+    tex = {'i': IRON, 'a': 'minecraft:block/anvil', 'c': 'minecraft:block/cut_copper', 'w': WOOD,
+           's': 'minecraft:block/iron_block', 'b': BRASS, 'h': 'minecraft:block/black_wool'}
+    return model(tex, els, particle='minecraft:block/anvil')
+
+
+def timber_stack():
+    """Pit props waiting to go underground: six sawn logs between four stakes, a seventh leaning against them."""
+    els = []
+    for (x, z) in ((-3.0, 1.0), (18.0, 1.0), (-3.0, 13.4), (18.0, 13.4)):
+        els.append(box([x, 0.0, z], [x + 1.6, 14.0, z + 1.6], '#w'))
+    for (y, zs) in ((2.2, (4.2, 8.2, 12.0)), (6.0, (6.2, 10.2)), (9.8, (8.2,))):
+        for i, z in enumerate(zs):
+            off = (0.0, 1.2, -0.8)[i]
+            els.append(_log(-7.0 + off, 23.0 + off, y, z))
+    els.append(face_box([19.4, 0.0, -4.0], [23.4, 4.0, 22.0], '#l',
+                        {'north': ('#t', [4, 4, 12, 12]), 'south': ('#t', [4, 4, 12, 12])},
+                        rot={'angle': 22.5, 'axis': 'y', 'origin': [21.4, 0.0, 9.0]}))
+    tex = {'l': LOG, 't': LOG_TOP, 'w': WOOD}
+    return model(tex, els, particle=LOG)
+
+
+def cart_tipped():
+    """A tub that left the rails and lies on its side (its open top towards +x), its load spilled before it: the
+    mine tub rolled over, piece by piece, and a fan of rubble on the floor."""
+    def roll(e):
+        (x0, y0, z0), (x1, y1, z1) = e['from'], e['to']
+        # roll about z: what was up now points to +x; the tub's side (x = 1.2) comes to lie on the floor
+        f = [round(y0 - 6.2, 3), round(x0 - 1.2, 3), z0]
+        t = [round(y1 - 6.2, 3), round(x1 - 1.2, 3), z1]
+        turned = {'up': 'east', 'down': 'west', 'east': 'up', 'west': 'down', 'north': 'north', 'south': 'south'}
+        faces = {turned[k]: dict(v) for k, v in e['faces'].items()}
+        for k in ('north', 'south'):
+            faces[k]['rotation'] = 90
+        out = {'from': f, 'to': t, 'faces': faces}
+        rot = e.get('rotation')
+        if rot:
+            ox, oy, oz = rot['origin']
+            axis = {'x': 'y', 'y': 'x', 'z': 'z'}[rot['axis']]
+            out['rotation'] = {'angle': rot['angle'], 'axis': axis, 'origin': [round(oy - 6.2, 3), round(ox - 1.2, 3), oz]}
+        return out
+    tub = cart()
+    els = [roll(e) for e in tub['elements']]
+    rng = random.Random(4131)
+    els += _lumps(rng, 9.0, 27.0, -2.0, 18.0, 0.6, 5.2, 18, ('#c', '#c', '#o', '#s'), size=(2.4, 4.2))
+    tex = dict(tub['textures'])
+    tex.pop('particle', None)
+    tex.update({'c': COAL, 'o': 'minecraft:block/coal_ore', 's': 'minecraft:block/stone'})
+    return model(tex, els, particle=PLANK)
+
+
 def main():
     os.makedirs(MODELS, exist_ok=True)
     paint_textures()
@@ -1362,6 +1549,8 @@ def main():
         'bollard': bollard(), 'mooring_rope': mooring_rope(), 'chest_plate': chest_plate(),
         'world_map': world_map(),
         'bird_sit': bird('sit'), 'bird_fly_up': bird('up'), 'bird_fly_down': bird('down'),
+        'mine_bench': mine_bench(), 'mine_chair': mine_chair(), 'mine_table': mine_table(),
+        'rock_drill': rock_drill(), 'timber_stack': timber_stack(), 'cart_tipped': cart_tipped(),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():

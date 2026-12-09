@@ -295,4 +295,28 @@ def listing(w):
     ropes = getattr(w, "ropes", None)
     if ropes:
         doc["ropes"] = sorted(ropes, key=lambda r: (r["from"], r["to"]))
+    seats = getattr(w, "seats", None)
+    if seats:
+        doc["seats"] = sorted(seats, key=lambda s: (s["x"], s["z"], s["y"]))
     return doc
+
+
+# where one sits on a prop: (right, front) of the model's middle in blocks at scale 1, and the seat's top (px over
+# the prop's foot; gen_world_props.SEAT_TOP). AetherionCore's WorldSeats makes each a seat.
+SEAT_TOP = 8.6
+SEATS = {"mine_bench": ((-0.52, 0.0), (0.16, 0.0)), "mine_chair": ((0.0, 0.0),)}
+
+
+def seat(w, entry):
+    """The seats of a bench or stool that put() placed (entry is what put() returned): one sits looking the way the
+    prop faces and gets up half a step in front of it."""
+    out = getattr(w, "seats", None)
+    if out is None:
+        out = w.seats = []
+    s, yaw = entry["scale"], entry["yaw"]
+    for (r, f) in SEATS[entry["kind"]]:
+        dx, dz = turnf(r * s, f * s, yaw)
+        ex, ez = turnf(r * s, (f + 0.95) * s, yaw)
+        out.append({"x": round(entry["x"] + dx, 3), "y": round(entry["y"] + SEAT_TOP / 16.0 * s, 3),
+                    "z": round(entry["z"] + dz, 3), "yaw": yaw,
+                    "out": [round(entry["x"] + ex, 3), entry["y"], round(entry["z"] + ez, 3)]})

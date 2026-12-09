@@ -95,6 +95,28 @@ def wall_lamp(c, x, y, z, back):
     return decor.lamp_wall(c.w, wx, wy, wz, back=turn_dir(back, c.rot), kind=kind)
 
 
+YAW = {"south": 0.0, "west": 90.0, "north": 180.0, "east": -90.0}
+
+
+def prop(c, name, x, y, z, face="south", off=(0.0, 0.0), turn=0.0, scale=None, raise_by=0.0, body=()):
+    """One of the world props (gen_world_props.py) standing on the floor of the local cell (x, y, z), its front
+    towards the local direction `face`, turned on by `turn` degrees, shifted by `off` (local x, local z, in blocks).
+    `body`: local cells (dx, dy, dz) from that cell that get a barrier, so nobody walks through it."""
+    wx, wy, wz = c.at(x, y, z)
+    ax, _, az = c.at(x + 1, y, z)
+    bx, _, bz = c.at(x, y, z + 1)
+    fx = wx + 0.5 + off[0] * (ax - wx) + off[1] * (bx - wx)
+    fz = wz + 0.5 + off[0] * (az - wz) + off[1] * (bz - wz)
+    entry = decor.put(c.w, name, fx, wy, fz, yaw=YAW[turn_dir(face, c.rot)] + turn, scale=scale, raise_by=raise_by,
+                      light=0, posts=False)
+    for (dx, dy, dz) in body:
+        if c.name(x + dx, y + dy, z + dz) in ("air", "short_grass", "fern"):
+            c.set(x + dx, y + dy, z + dz, "barrier")
+    if name in decor.SEATS:
+        decor.seat(c.w, entry)
+    return entry
+
+
 def hang(c, x, y, z, soul=False):
     c.set(x, y, z, "%slantern[hanging=true]" % ("soul_" if soul else ""))
 
@@ -381,6 +403,34 @@ def standins(w):
         elif kind in ("pit_lamp_stand", "pit_lamp_stand_soul"):
             if w.is_air(x, y, z) or w.name(x, y, z) == "light":
                 w.set(x, y, z, "%slantern[hanging=false]" % ("soul_" if kind.endswith("soul") else ""))
+        elif kind in ("mine_bench", "mine_chair", "mine_table", "timber_stack", "rock_drill", "cart", "cart_tipped",
+                      "wheelbarrow", "tool_rack", "sacks"):
+            # the furniture and plant of the yards, roughly, so the pictures show where they stand
+            face = {0: "south", 90: "west", 180: "north", -180: "north", -90: "east"}[int(round(p["yaw"] / 90.0)) * 90]
+            ax = (1, 0) if face in ("south", "north") else (0, 1)
+            back = opposite(face)
+
+            def put(dx, dy, dz, state):
+                if w.is_air(x + dx, y + dy, z + dz) or w.name(x + dx, y + dy, z + dz) in ("barrier", "light"):
+                    w.set(x + dx, y + dy, z + dz, state)
+            if kind == "mine_bench":
+                for i in (-1, 0):
+                    put(ax[0] * i, 0, ax[1] * i, "spruce_stairs[facing=%s,half=bottom]" % back)
+            elif kind == "mine_chair":
+                put(0, 0, 0, "dark_oak_stairs[facing=%s,half=bottom]" % back)
+            elif kind == "mine_table":
+                put(0, 0, 0, "stripped_spruce_log[axis=y]")
+            elif kind == "timber_stack":
+                for i in (-1, 0, 1):
+                    put(ax[0] * i, 0, ax[1] * i, "spruce_log[axis=%s]" % ("x" if ax[0] else "z"))
+                put(0, 1, 0, "spruce_log[axis=%s]" % ("x" if ax[0] else "z"))
+            elif kind == "rock_drill":
+                put(0, 0, 0, "anvil[facing=%s]" % ("east" if ax[0] else "south"))
+                put(0, 1, 0, "polished_blackstone_wall")
+            elif kind in ("cart", "cart_tipped"):
+                put(0, 0, 0, "dark_oak_trapdoor[facing=north,half=top,open=false]")
+            else:
+                put(0, 0, 0, "spruce_trapdoor[facing=north,half=bottom,open=false]")
         elif kind == "sheave_wheel":
             r = 1.375 * p["scale"]
             cy, cz = p["y"] + p.get("lift", 0.0), p["z"]
