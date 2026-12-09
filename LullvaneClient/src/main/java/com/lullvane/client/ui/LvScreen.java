@@ -221,18 +221,18 @@ public abstract class LvScreen extends Screen {
         float fh = 26f * u;
         if (scroll > 1f) {
             float k = Math.min(1f, scroll / fh);
-            LvDraw.gradV(g, clipX0, clipY0, clipX1, clipY0 + fh, LvDraw.alpha(0xFF0E1336, 0.85f * k), 0x000E1336);
+            LvDraw.gradV(g, clipX0, clipY0, clipX1, clipY0 + fh, LvDraw.alpha(LvUi.SHEET | 0xFF000000, 0.85f * k), LvUi.SHEET & 0x00FFFFFF);
         }
         if (scroll < max - 1f) {
             float k = Math.min(1f, (max - scroll) / fh);
-            LvDraw.gradV(g, clipX0, clipY1 - fh, clipX1, clipY1, 0x000E1336, LvDraw.alpha(0xFF0E1336, 0.85f * k));
+            LvDraw.gradV(g, clipX0, clipY1 - fh, clipX1, clipY1, LvUi.SHEET & 0x00FFFFFF, LvDraw.alpha(LvUi.SHEET | 0xFF000000, 0.85f * k));
         }
         // scroll bar
         float trackH = clipY1 - clipY0 - 16f * u;
         float barH = Math.max(30f * u, trackH * (clipY1 - clipY0) / (clipY1 - clipY0 + max));
         float bx = clipX1 - 5f * u;
         float by = clipY0 + 8f * u + (trackH - barH) * (scroll / max);
-        LvDraw.roundRect(g, bx, by, 3f * u, barH, 1.5f * u, 0x55FFFFFF);
+        LvDraw.rect(g, bx, by, bx + Math.max(2f, 3f * u), by + barH, 0x55FFFFFF);
     }
 
     protected void scissor(GuiGraphics g, float x0, float y0, float x1, float y1) {
@@ -268,9 +268,8 @@ public abstract class LvScreen extends Screen {
         if (by < 8f * u) {
             by = (float) my + 22f * u;
         }
-        LvDraw.roundRect(g, bx, by + 2f * u, bw, bh, 9f * u, 0x50000000);
-        LvDraw.roundRect(g, bx, by, bw, bh, 9f * u, 0xF0101540);
-        LvDraw.roundOutline(g, bx, by, bw, bh, 9f * u, Math.max(1f, u), 0x60FFDC85);
+        LvDraw.roundRect(g, bx, by, bw, bh, LvUi.radius(), LvUi.SHEET | 0xFF000000);
+        LvDraw.roundOutline(g, bx, by, bw, bh, LvUi.radius(), LvUi.hair(), LvUi.LINE);
         float ty = by + padY;
         for (String l : lines) {
             LvText.draw(g, LvText.Face.REGULAR, tpx, l, bx + padX, ty, LvUi.TEXT);

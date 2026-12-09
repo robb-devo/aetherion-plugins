@@ -86,7 +86,7 @@ public final class LvConnect {
         LvDraw.begin(g);
         String text = status(s);
         int tpx = LvUi.fs(22);
-        float spin = Math.max(14f, 18f * u);
+        float spin = Math.max(12f, 14f * u);
         int wmW = Math.round(Math.min(w * 0.42f, 520f * u));
         float wmH = wmW * LvAssets.wordmarkAspect();
         float gap1 = 40f * u;
@@ -109,10 +109,9 @@ public final class LvConnect {
         float cx = w / 2f;
         float cy = y + spin;
         double a = (Util.getMillis() % 1100L) / 1100.0 * Math.PI * 2;
-        float t = Math.max(2f, 3f * u);
-        LvDraw.ring(g, cx, cy, spin, t, 0, Math.PI * 2, 0x30FFFFFF);
-        LvDraw.ring(g, cx, cy, spin, t, a, Math.PI * 0.55, LvUi.GOLD);
-        LvDraw.ring(g, cx, cy, spin, t, a + Math.PI, Math.PI * 0.25, LvDraw.alpha(LvUi.ARCANE_SOFT, 0.9f));
+        float t = Math.max(2f, 2f * u);
+        LvDraw.ring(g, cx, cy, spin, t, 0, Math.PI * 2, LvUi.LINE);
+        LvDraw.ring(g, cx, cy, spin, t, a, Math.PI * 0.5, LvUi.GOLD);
         y += spin * 2f + gap2;
         String shown = LvText.fit(LvText.Face.BOLD, tpx, text, w - 60f * u);
         float lineTop = y - (LvText.ascent(LvText.Face.BOLD, tpx) - textH);

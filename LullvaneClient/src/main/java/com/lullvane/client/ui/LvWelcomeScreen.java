@@ -65,7 +65,7 @@ public class LvWelcomeScreen extends LvScreen {
     @Override
     protected void build() {
         float margin = Math.round(Math.max(14f, 40f * u));
-        panelW = Math.round(Math.min(pw - 2f * margin, 1120f * u));
+        panelW = Math.round(Math.min(pw - 2f * margin, 820f * u));
         float pad = Math.round(40f * u);
         float x = 0f;
         float w = panelW - 2f * pad;
@@ -82,21 +82,19 @@ public class LvWelcomeScreen extends LvScreen {
         y += segH + Math.round(30f * u);
         float profLabelY = y;
         y += LvUi.fs(18) * 1.6f + Math.round(8f * u);
-        int cols = w >= 4 * 200f * u + 3 * gap ? 4 : (w >= 2 * 180f * u + gap ? 2 : 1);
-        float cardW = Math.round((w - (cols - 1) * gap) / cols);
-        List<LvCard> cards = new ArrayList<>();
-        float cardH = 0f;
-        for (LvProfile p : LvProfile.values()) {
-            LvCard c = new LvCard(p.displayName(), p.description(), p.specs(), () -> profile == p, null,
-                () -> p == LvProfile.recommended(), L.t("profile.recommended"), () -> profile = p);
-            cards.add(c);
-            cardH = Math.max(cardH, c.heightFor(cardW));
-        }
-        cardH = Math.round(cardH);
+        LvProfile recommended = LvProfile.recommended();
+        List<LvChoiceRow> rows = new ArrayList<>();
+        List<Float> rowH = new ArrayList<>();
         float cardsY = y;
-        int rows = (cards.size() + cols - 1) / cols;
-        y += rows * cardH + (rows - 1) * gap + Math.round(30f * u);
-        float goH = Math.round(Math.max(LvUi.fs(22) * 2.6f, 60f * u));
+        for (LvProfile p : LvProfile.values()) {
+            rows.add(new LvChoiceRow(p.displayName(), p.description(), p == recommended ? L.t("profile.recommended") : null,
+                () -> profile == p, () -> profile = p));
+            float rh = Math.round(LvChoiceRow.heightFor(p.description(), w));
+            rowH.add(rh);
+            y += rh;
+        }
+        y += Math.round(28f * u);
+        float goH = Math.round(Math.max(LvUi.fs(20) * 2.5f, 52f * u));
         float goY = y;
         y += goH + pad;
         panelH = Math.round(Math.min(y, ph - 2f * margin));
@@ -113,25 +111,25 @@ public class LvWelcomeScreen extends LvScreen {
             }).bounds(ox + x, oy + langY, segW, segH));
         String more = L.t("menu.morelangs");
         int mpx = LvUi.fs(16);
-        float mw = Math.round(LvText.width(LvText.Face.REGULAR, mpx, more) + mpx * 1.6f + 30f * u);
+        float mw = Math.round(LvText.width(LvText.Face.REGULAR, mpx, more) + 22f * u);
         float mh = Math.round(mpx * 2.2f);
         float sh = Math.round(Math.max(LvUi.fs(16) * 2.3f, 40f * u));
         if (segW + Math.round(18f * u) + mw <= w) {
             LvButton moreBtn = new LvButton(LvButton.Style.GHOST, more, this::moreLanguages);
-            moreBtn.icon(LvAssets.Icon.GLOBE).font(16);
+            moreBtn.font(16);
             addScrolled(moreBtn.bounds(ox + segW + Math.round(18f * u), oy + langY + segH - sh + (sh - mh) / 2f, mw, mh));
         }
 
-        for (int i = 0; i < cards.size(); i++) {
-            int col = i % cols;
-            int row = i / cols;
-            addScrolled(cards.get(i).bounds(ox + col * (cardW + gap), oy + cardsY + row * (cardH + gap), cardW, cardH));
+        float ry = oy + cardsY;
+        for (int i = 0; i < rows.size(); i++) {
+            addScrolled(rows.get(i).bounds(ox, ry, w, rowH.get(i)));
+            ry += rowH.get(i);
         }
 
-        float goW = Math.round(Math.max(220f, 300f * u));
+        float goW = Math.round(Math.max(170f, 220f * u));
         LvButton go = new LvButton(LvButton.Style.PRIMARY, L.t("welcome.go"), this::finish);
-        go.icon(LvAssets.Icon.PLAY).center().font(22);
-        addScrolled(go.bounds(panelX + (panelW - goW) / 2f, oy + goY, goW, goH));
+        go.center().font(20);
+        addScrolled(go.bounds(panelX + panelW - pad - goW, oy + goY, goW, goH));
 
         setScrollArea(panelX, panelY, panelX + panelW, panelY + panelH);
         this.profLabelY = oy + profLabelY;
@@ -217,15 +215,11 @@ public class LvWelcomeScreen extends LvScreen {
     @Override
     protected void drawContent(GuiGraphics g, double mx, double my, float dt) {
         float fade = fading ? LvUi.easeOut(LvUi.clamp((time - 0.1f) / 0.6f, 0f, 1f)) : 1f;
-        LvDraw.rect(g, 0, 0, pw, ph, LvDraw.alpha(0x660A0E2C, fade));
+        LvDraw.rect(g, 0, 0, pw, ph, LvDraw.alpha(LvUi.INK, 0.45f * fade));
         vignette(g, 0.7f * fade);
-        float r = Math.round(22f * u);
-        for (int i = 4; i >= 1; i--) {
-            float s = i * 4f * u;
-            LvDraw.roundRect(g, panelX - s, panelY - s * 0.5f, panelW + 2f * s, panelH + 2f * s, r + s, LvDraw.alpha(0x14000000, fade));
-        }
-        LvDraw.roundRect(g, panelX, panelY, panelW, panelH, r, LvDraw.alpha(0xE8121842, fade), LvDraw.alpha(0xEC0D1235, fade));
-        LvDraw.roundOutline(g, panelX, panelY, panelW, panelH, r, Math.max(1f, u), LvDraw.alpha(0x38FFFFFF, fade));
+        float r = LvUi.radius();
+        LvDraw.roundRect(g, panelX, panelY, panelW, panelH, r, LvDraw.alpha(LvUi.SHEET, fade));
+        LvDraw.roundOutline(g, panelX, panelY, panelW, panelH, r, LvUi.hair(), LvDraw.alpha(LvUi.LINE, fade));
 
         float pad = Math.round(40f * u);
         float x = panelX + pad;
@@ -234,7 +228,7 @@ public class LvWelcomeScreen extends LvScreen {
         scissor(g, panelX, panelY, panelX + panelW, panelY + panelH);
         int tpx = LvUi.fs(38);
         LvText.draw(g, LvText.Face.DISPLAY, tpx, LvText.fit(LvText.Face.DISPLAY, tpx, L.t("welcome.title"), w), x, titleY + dy,
-            LvDraw.alpha(LvUi.GOLD_HI, fade));
+            LvDraw.alpha(LvUi.TEXT, fade));
         float sy = titleY + dy + LvText.lineHeight(LvText.Face.DISPLAY, tpx) * 1.05f;
         int spx = LvUi.fs(17);
         for (String line : LvText.wrap(LvText.Face.REGULAR, spx, L.t("welcome.sub"), w)) {
@@ -243,11 +237,6 @@ public class LvWelcomeScreen extends LvScreen {
         }
         int lpx = LvUi.fs(18);
         LvText.draw(g, LvText.Face.BOLD, lpx, L.t("welcome.profile"), x, profLabelY + dy, LvDraw.alpha(LvUi.TEXT, fade));
-        String rec = L.t("profile.recommended.long") + ": " + LvProfile.recommended().displayName();
-        int rpx = LvUi.fs(15);
-        float lw = LvText.width(LvText.Face.BOLD, lpx, L.t("welcome.profile"));
-        LvText.draw(g, LvText.Face.REGULAR, rpx, LvText.fit(LvText.Face.REGULAR, rpx, rec, w - lw - 20f * u), x + lw + 16f * u,
-            profLabelY + dy + (lpx - rpx) * 0.75f, LvDraw.alpha(LvUi.TEXT_FAINT, fade));
         noScissor(g);
     }
 }

@@ -25,7 +25,8 @@ import java.util.List;
 
 /**
  * The Lullvane main menu: the hub turning slowly behind the LULLVANE wordmark, "Join Lullvane" with the live player
- * count above Singleplayer, and the rest of the menu in a column on the left.
+ * count as the one filled button, and the rest of the menu as a plain list of words under it. Discord, website and
+ * language are text links top right.
  */
 public class LvTitleScreen extends LvScreen {
     private boolean intro;
@@ -50,6 +51,7 @@ public class LvTitleScreen extends LvScreen {
         public final float btnY;
         public final float btnH;
         public final float gap;
+        public final float ruleY;
 
         private Layout(int w, int h) {
             u = LvUi.unit();
@@ -57,15 +59,17 @@ public class LvTitleScreen extends LvScreen {
             colX = Math.round(Math.max(28f, Math.min(w * 0.075f, 150f * u)));
             wmW = Math.round(Math.min(colW * 1.12f, w - colX * 2f));
             wmH = Math.round(wmW * LvAssets.wordmarkAspect());
-            joinH = Math.round(Math.max(84f * u, LvUi.fs(26) * 2.9f));
-            btnH = Math.round(Math.max(54f * u, LvUi.fs(20) * 2.2f));
-            gap = Math.round(Math.max(6f, 10f * u));
-            float afterWm = Math.round(44f * u);
-            float afterJoin = Math.round(22f * u);
-            float total = wmH + afterWm + joinH + afterJoin + 5f * btnH + 4f * gap;
-            float top = Math.round(Math.max(h * 0.06f, (h - total) * 0.47f));
+            joinH = Math.round(Math.max(76f * u, LvUi.fs(24) * 2.9f));
+            btnH = Math.round(Math.max(46f * u, LvUi.fs(20) * 1.9f));
+            gap = 0f;
+            float afterWm = Math.round(56f * u);
+            float afterJoin = Math.round(20f * u);
+            int rows = ModMenuBridge.available() ? 6 : 5;
+            float total = wmH + afterWm + joinH + afterJoin + rows * btnH;
+            float top = Math.round(Math.max(h * 0.06f, (h - total) * 0.45f));
             wmX = colX;
             wmY = top;
+            ruleY = Math.round(top + wmH + afterWm / 2f);
             joinY = top + wmH + afterWm;
             btnY = joinY + joinH + afterJoin;
         }
@@ -103,7 +107,7 @@ public class LvTitleScreen extends LvScreen {
 
         Component mpReason = multiplayerDisabledReason();
         LvButton join = add(new LvButton(LvButton.Style.PRIMARY, L.t("title.join"), () -> LvServer.join(this)));
-        join.icon(LvAssets.Icon.PLAY).font(27).subline(LvServer::statusLine, LvTitleScreen::statusDot);
+        join.font(24).subline(LvServer::statusLine, LvTitleScreen::statusDot);
         join.bounds(l.colX, l.joinY, l.colW, l.joinH);
         if (mpReason != null) {
             join.active = false;
@@ -112,65 +116,25 @@ public class LvTitleScreen extends LvScreen {
         introOrder.add(join);
 
         float y = l.btnY;
-        LvButton sp = add(new LvButton(LvButton.Style.SECONDARY, L.mc("menu.singleplayer"),
-            () -> minecraft.setScreen(new SelectWorldScreen(this))));
-        sp.icon(LvAssets.Icon.PERSON).bounds(l.colX, y, l.colW, l.btnH);
-        introOrder.add(sp);
-        y += l.btnH + l.gap;
-
-        LvButton mp = add(new LvButton(LvButton.Style.SECONDARY, L.mc("menu.multiplayer"), () -> minecraft.setScreen(
-            minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this))));
-        mp.icon(LvAssets.Icon.PEOPLE).bounds(l.colX, y, l.colW, l.btnH);
-        if (mpReason != null) {
-            mp.active = false;
-            mp.tooltip = mpReason.getString();
-        }
-        introOrder.add(mp);
-        y += l.btnH + l.gap;
-
-        LvButton settings = add(new LvButton(LvButton.Style.SECONDARY, L.t("title.settings"),
-            () -> minecraft.setScreen(new LvSettingsScreen(this))));
-        settings.icon(LvAssets.Icon.SLIDERS).bounds(l.colX, y, l.colW, l.btnH);
-        introOrder.add(settings);
-        y += l.btnH + l.gap;
-
+        y = row(l, y, L.mc("menu.singleplayer"), null, () -> minecraft.setScreen(new SelectWorldScreen(this)));
+        y = row(l, y, L.mc("menu.multiplayer"), mpReason, () -> minecraft.setScreen(
+            minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this)));
+        y = row(l, y, L.t("title.settings"), null, () -> minecraft.setScreen(new LvSettingsScreen(this)));
         if (ModMenuBridge.available()) {
-            float half = Math.round((l.colW - l.gap) / 2f);
-            LvButton mods = add(new LvButton(LvButton.Style.SECONDARY, L.t("title.mods"), () -> ModMenuBridge.openMods(this)));
-            mods.icon(LvAssets.Icon.CUBE).bounds(l.colX, y, half, l.btnH);
-            LvButton options = add(new LvButton(LvButton.Style.SECONDARY, stripDots(L.mc("menu.options")),
-                () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
-            options.icon(LvAssets.Icon.GEAR).bounds(l.colX + l.colW - half, y, half, l.btnH);
-            introOrder.add(mods);
-            introOrder.add(options);
-        } else {
-            LvButton options = add(new LvButton(LvButton.Style.SECONDARY, stripDots(L.mc("menu.options")),
-                () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
-            options.icon(LvAssets.Icon.GEAR).bounds(l.colX, y, l.colW, l.btnH);
-            introOrder.add(options);
+            y = row(l, y, L.t("title.mods"), null, () -> ModMenuBridge.openMods(this));
         }
-        y += l.btnH + l.gap;
+        y = row(l, y, stripDots(L.mc("menu.options")), null, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+        row(l, y, L.mc("menu.quit"), null, () -> minecraft.stop());
 
-        LvButton quit = add(new LvButton(LvButton.Style.GHOST, L.mc("menu.quit"), () -> minecraft.stop()));
-        quit.icon(LvAssets.Icon.POWER).bounds(l.colX, y, l.colW, l.btnH);
-        introOrder.add(quit);
-
-        // top right: Discord, website, language
-        float ib = Math.round(Math.max(34f, 46f * u));
+        // top right: Discord, website, language, as words
         float m = Math.round(Math.max(16f, 28f * u));
-        float ix = pw - m - ib;
-        LvIconButton lang = add(new LvIconButton(LvAssets.Icon.GLOBE, L.t("title.language"),
-            () -> minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager()))));
-        lang.bounds(ix, m, ib, ib);
-        ix -= ib + 12f * u;
-        LvIconButton web = add(new LvIconButton(LvAssets.Icon.HOME, L.t("title.website"), () -> Util.getPlatform().openUri(LvServer.WEBSITE)));
-        web.bounds(ix, m, ib, ib);
-        ix -= ib + 12f * u;
-        LvIconButton discord = add(new LvIconButton(LvAssets.Icon.CHAT, L.t("title.discord"), () -> Util.getPlatform().openUri(LvServer.DISCORD)));
-        discord.bounds(ix, m, ib, ib);
-        introOrder.add(discord);
-        introOrder.add(web);
-        introOrder.add(lang);
+        int lpx = LvUi.fs(15);
+        float lh = Math.round(lpx * 2.2f);
+        float lx = pw - m + 10f * u;
+        lx = link(L.t("title.language"), lx, m, lh,
+            () -> minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
+        lx = link(L.t("title.website"), lx, m, lh, () -> Util.getPlatform().openUri(LvServer.WEBSITE));
+        link(L.t("title.discord"), lx, m, lh, () -> Util.getPlatform().openUri(LvServer.DISCORD));
 
         // bottom right: Mojang's copyright line, which opens the credits like the vanilla menu
         int cpx = LvUi.fs(14);
@@ -185,6 +149,27 @@ public class LvTitleScreen extends LvScreen {
                 w.alpha = 0f;
             }
         }
+    }
+
+    /** One line of the menu list; returns the y of the next. */
+    private float row(Layout l, float y, String label, Component disabled, Runnable action) {
+        LvButton b = add(new LvButton(LvButton.Style.ROW, label, action));
+        b.font(20).bounds(l.colX, y, l.colW, l.btnH);
+        if (disabled != null) {
+            b.active = false;
+            b.tooltip = disabled.getString();
+        }
+        introOrder.add(b);
+        return y + l.btnH + l.gap;
+    }
+
+    /** A text link whose right edge is {@code right}; returns the right edge of the next one to its left. */
+    private float link(String label, float right, float y, float h, Runnable action) {
+        float w = Math.round(LvText.width(LvText.Face.REGULAR, LvUi.fs(15), label) + 20f * u + 2f);
+        LvButton b = add(new LvButton(LvButton.Style.GHOST, label, action));
+        b.font(15).center().bounds(right - w, y, w, h);
+        introOrder.add(b);
+        return right - w - Math.round(6f * u);
     }
 
     private static String stripDots(String s) {
@@ -253,15 +238,19 @@ public class LvTitleScreen extends LvScreen {
     protected void drawContent(GuiGraphics g, double mx, double my, float dt) {
         Layout l = Layout.of(pw, ph);
         float shadeW = l.colX + l.colW + 380f * u;
-        LvDraw.gradH(g, 0, 0, shadeW, ph, 0xC40A0E2C, 0x000A0E2C);
-        LvDraw.gradV(g, 0, ph - 200f * u, pw, ph, 0x000A0E2C, 0x900A0E2C);
-        LvDraw.gradV(g, 0, 0, pw, 150f * u, 0x600A0E2C, 0x000A0E2C);
+        int ink = LvUi.INK & 0x00FFFFFF;
+        LvDraw.gradH(g, 0, 0, shadeW, ph, 0xD0000000 | ink, ink);
+        LvDraw.gradV(g, 0, ph - 200f * u, pw, ph, ink, 0x90000000 | ink);
+        LvDraw.gradV(g, 0, 0, pw, 150f * u, 0x60000000 | ink, ink);
         vignette(g, 0.85f);
 
         if (!wordmarkHandedOver()) {
             float wa = intro ? LvUi.easeOut(LvUi.clamp(time / 0.6f, 0f, 1f)) : 1f;
             LvDraw.wordmark(g, l.wmX, l.wmY, l.wmW, wa);
         }
+        // one hairline between the name and the menu
+        float ra = intro ? LvUi.easeOut(LvUi.clamp((time - 0.2f) / 0.6f, 0f, 1f)) : 1f;
+        LvDraw.rect(g, l.colX, l.ruleY, l.colX + l.colW * ra, l.ruleY + LvUi.hair(), LvDraw.alpha(LvUi.LINE, ra));
 
         float m = Math.round(Math.max(16f, 28f * u));
         int vpx = LvUi.fs(14);

@@ -48,10 +48,8 @@ public final class LvBackdrop {
         int w = LvUi.width();
         int h = LvUi.height();
         LvDraw.begin(g);
-        LvDraw.rect(g, 0, 0, w, h, LvDraw.alpha(0xA00A0E2C, alpha));
+        LvDraw.rect(g, 0, 0, w, h, LvDraw.alpha(LvUi.INK, 0.62f * alpha));
         LvDraw.tex(g, LvAssets.get("vignette"), 0, 0, w, h, 0f, 0f, 1f, 1f, LvDraw.alpha(0xFFFFFFFF, alpha));
-        float r = Math.max(w, h) * 0.42f;
-        LvDraw.glow(g, w / 2f, h * 0.44f, r, LvDraw.alpha(0xFF5A3FB8, 0.30f * alpha));
         LvDraw.end(g);
     }
 
@@ -101,12 +99,7 @@ public final class LvBackdrop {
             return;
         }
         String label = L.t("loading.tip").toUpperCase(java.util.Locale.ROOT);
-        float lw = LvText.width(LvText.Face.BOLD, lpx, label);
-        float lineW = 34f * u;
         float cx = w / 2f;
-        float ly = y + LvText.ascent(LvText.Face.BOLD, lpx) - LvText.capHeight(LvText.Face.BOLD, lpx) / 2f;
-        LvDraw.rect(g, cx - lw / 2f - 14f * u - lineW, ly, cx - lw / 2f - 14f * u, ly + Math.max(1f, u), LvDraw.alpha(LvUi.GOLD, 0.7f * a));
-        LvDraw.rect(g, cx + lw / 2f + 14f * u, ly, cx + lw / 2f + 14f * u + lineW, ly + Math.max(1f, u), LvDraw.alpha(LvUi.GOLD, 0.7f * a));
         LvText.drawCentered(g, LvText.Face.BOLD, lpx, label, cx, y, LvDraw.alpha(LvUi.GOLD, a));
         drawTipLines(g, lines, tpx, lh, cx, y + labelH, a);
     }

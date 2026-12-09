@@ -129,24 +129,22 @@ public class LvSlider extends LvWidget {
         String value = format.apply(v);
         float vw = LvText.width(LvText.Face.BOLD, vpx, value);
         LvText.draw(g, LvText.Face.BOLD, lpx, LvText.fit(LvText.Face.BOLD, lpx, label, w - vw - 16f * u), x, y + 8f * u, a(LvUi.TEXT));
-        LvText.drawRight(g, LvText.Face.BOLD, vpx, value, x + w, y + 8f * u + (lpx - vpx) * 0.6f, a(LvDraw.lerp(LvUi.GOLD_HI, 0xFFFFFFFF, hover * 0.3f)));
+        LvText.drawRight(g, LvText.Face.BOLD, vpx, value, x + w, y + 8f * u + (lpx - vpx) * 0.6f, a(LvDraw.lerp(LvUi.TEXT_DIM, LvUi.TEXT, hover)));
 
         float th = Math.max(4f, 6f * u);
         float ty = y + h - 18f * u - th / 2f;
         float x0 = trackX0();
         float x1 = trackX1();
         float kx = x0 + (x1 - x0) * shown;
-        LvDraw.roundRect(g, x0, ty, x1 - x0, th, th / 2f, a(0x40FFFFFF));
-        if (kx - x0 > 0.5f) {
-            LvDraw.roundRect(g, x0, ty, kx - x0, th, th / 2f, a(LvUi.GOLD_DEEP), a(LvUi.GOLD_HI));
-        }
-        float kr = (9f + 2.5f * hover + (dragging ? 1.5f : 0f)) * u;
+        float lh = Math.max(2f, Math.round(2f * u));
         float cy = ty + th / 2f;
-        if (hover > 0.01f || dragging) {
-            LvDraw.dot(g, kx, cy, kr * 2f, a(LvDraw.alpha(LvUi.GOLD_HI, 0.22f * Math.max(hover, dragging ? 1f : 0f))));
+        LvDraw.rect(g, x0, cy - lh / 2f, x1, cy + lh / 2f, a(0x40FFFFFF));
+        if (kx - x0 > 0.5f) {
+            LvDraw.rect(g, x0, cy - lh / 2f, kx, cy + lh / 2f, a(LvUi.GOLD));
         }
-        LvDraw.dot(g, kx, cy + u, kr, a(0x50000000));
-        LvDraw.dot(g, kx, cy, kr, a(0xFFFFFFFF));
-        LvDraw.dot(g, kx, cy, kr * 0.42f, a(LvUi.GOLD));
+        float lift = Math.max(hover, dragging ? 1f : 0f);
+        float gw = Math.round(6f * u);
+        float gh = Math.round((16f + 4f * lift) * u);
+        LvDraw.roundRect(g, kx - gw / 2f, cy - gh / 2f, gw, gh, Math.min(2f, gw / 2f), a(LvDraw.lerp(LvUi.TEXT, LvUi.GOLD_HI, lift)));
     }
 }

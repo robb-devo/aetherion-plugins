@@ -10,26 +10,32 @@ import net.minecraft.sounds.SoundEvents;
  * which follows the window size and ignores the GUI scale.
  */
 public final class LvUi {
-    // The network's palette: night ink, arcane violet, lantern gold, parchment.
-    public static final int INK = 0xFF0B1030;
-    public static final int INK_SOFT = 0xFF141A44;
-    public static final int ARCANE = 0xFF8E6BE0;
-    public static final int ARCANE_SOFT = 0xFFB59CFF;
-    public static final int ARCANE_DEEP = 0xFF2A1A6B;
-    public static final int GOLD = 0xFFEFBE4A;
-    public static final int GOLD_HI = 0xFFFFDC85;
-    public static final int GOLD_DEEP = 0xFFC68A1F;
-    public static final int PARCHMENT = 0xFFF7ECD2;
-    public static final int TEXT = 0xFFF4EEFF;
-    public static final int TEXT_DIM = 0xFFB9B2D6;
-    public static final int TEXT_FAINT = 0xFF8A84AC;
-    public static final int GREEN = 0xFF5EE08A;
-    public static final int AMBER = 0xFFF2C14E;
-    public static final int RED = 0xFFFF6B6B;
-    /** Panels and secondary buttons: dark glass over the panorama. */
-    public static final int GLASS = 0xB8121842;
-    public static final int GLASS_HOVER = 0xD01B2360;
-    public static final int LINE = 0x40FFFFFF;
+    // The network's palette, the one the in-game HUD is painted in: ink plates, a brass accent, warm white text.
+    // No gradients, no glow: a surface has one colour, an edge is one hairline, the accent marks one thing at a time.
+    public static final int INK = 0xFF0B0C12;
+    public static final int INK_SOFT = 0xFF14151D;
+    /** Quiet secondary marks (list markers, the ring of a busy sign). */
+    public static final int ARCANE = 0xFF9AA0B8;
+    public static final int ARCANE_SOFT = 0xFFB9BED0;
+    public static final int ARCANE_DEEP = 0xFF23252F;
+    public static final int GOLD = 0xFFD9B36A;
+    public static final int GOLD_HI = 0xFFF0D595;
+    public static final int GOLD_DEEP = 0xFFA8833E;
+    public static final int PARCHMENT = 0xFFEFE6D0;
+    public static final int TEXT = 0xFFECEAE4;
+    public static final int TEXT_DIM = 0xFFA8A6A0;
+    public static final int TEXT_FAINT = 0xFF76757A;
+    public static final int GREEN = 0xFF7BC98A;
+    public static final int AMBER = 0xFFE0B45A;
+    public static final int RED = 0xFFE0736B;
+    /** A sheet over the panorama (the settings panel, a tooltip). */
+    public static final int SHEET = 0xF20E0F16;
+    /** Plates and plain buttons: dark, see-through, one colour. */
+    public static final int GLASS = 0xB80D0E15;
+    public static final int GLASS_HOVER = 0xD8181A24;
+    /** What lies under the pointer or the keyboard focus. */
+    public static final int HOVER = 0x14FFFFFF;
+    public static final int LINE = 0x2EFFFFFF;
 
     private LvUi() {
     }
@@ -57,6 +63,16 @@ public final class LvUi {
     public static int fs(float design) {
         int min = design >= 24f ? 15 : design >= 15f ? 12 : 11;
         return Math.max(min, Math.round(design * unit()));
+    }
+
+    /** The one corner radius of every plate and button: barely there, like the HUD's plates. */
+    public static float radius() {
+        return Math.max(2f, Math.round(3f * unit()));
+    }
+
+    /** A hairline: one physical pixel, two on large windows. */
+    public static float hair() {
+        return Math.max(1f, Math.round(unit()));
     }
 
     /** A length in physical pixels for a design length. */

@@ -100,18 +100,17 @@ public final class LvLoading {
 
         if (content > 0.002f) {
             float barW = Math.round(wmW * 0.62f);
-            float barH = Math.max(3f, Math.round(4f * u));
+            float barH = Math.max(2f, Math.round(2f * u));
             float barX = Math.round((w - barW) / 2f);
             float barY = Math.round(wmY + wmH + 46f * u);
-            LvDraw.roundRect(g, barX, barY, barW, barH, barH / 2f, LvDraw.alpha(0x38FFFFFF, content));
-            float fw = barW * LvUi.clamp(progress, 0f, 1f);
-            if (fw > barH) {
-                LvDraw.roundRect(g, barX, barY, fw, barH, barH / 2f, LvDraw.alpha(LvUi.GOLD_DEEP, content), LvDraw.alpha(LvUi.GOLD_HI, content));
-                LvDraw.glow(g, barX + fw, barY + barH / 2f, 22f * u, LvDraw.alpha(LvUi.GOLD_HI, 0.55f * content));
+            LvDraw.rect(g, barX, barY, barX + barW, barY + barH, LvDraw.alpha(LvUi.LINE, content));
+            float fw = Math.round(barW * LvUi.clamp(progress, 0f, 1f));
+            if (fw >= 1f) {
+                LvDraw.rect(g, barX, barY, barX + fw, barY + barH, LvDraw.alpha(LvUi.GOLD, content));
             }
             int ppx = LvUi.fs(14);
             String pct = Math.round(LvUi.clamp(progress, 0f, 1f) * 100f) + "%";
-            LvText.drawCentered(g, LvText.Face.BOLD, ppx, pct, w / 2f, barY + barH + 14f * u, LvDraw.alpha(LvUi.TEXT_FAINT, content));
+            LvText.drawCentered(g, LvText.Face.REGULAR, ppx, pct, w / 2f, barY + barH + 14f * u, LvDraw.alpha(LvUi.TEXT_FAINT, content));
 
             LvBackdrop.tip(g, content);
 

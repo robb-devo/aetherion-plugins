@@ -8,11 +8,15 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-/** A full-width radio row: a round marker, a name, a description and an optional note on the right. */
+/**
+ * A full-width choice in a list: a square marker, a name, a description, an optional fainter detail line and an
+ * optional note on the right. Rows share hairlines; the chosen one has the filled marker.
+ */
 public class LvChoiceRow extends LvWidget {
     private final String title;
     private final String desc;
     private final String note;
+    private String detail;
     private final BooleanSupplier selected;
     private final Runnable action;
     private float sel = -1f;
@@ -23,6 +27,21 @@ public class LvChoiceRow extends LvWidget {
         this.note = note;
         this.selected = selected;
         this.action = action;
+    }
+
+    /** A second, fainter line under the description (what a profile sets). */
+    public LvChoiceRow detail(String text) {
+        this.detail = text;
+        return this;
+    }
+
+    public static float heightFor(String desc, String detail, float w) {
+        float extra = 0f;
+        if (detail != null && !detail.isEmpty()) {
+            int dpx = LvUi.fs(14);
+            extra = LvText.wrap(LvText.Face.REGULAR, dpx, detail, w - 200f * LvUi.unit()).size() * LvText.lineHeight(LvText.Face.REGULAR, dpx) * 0.96f;
+        }
+        return heightFor(desc, w) + extra;
     }
 
     public static float heightFor(String desc, float w) {
@@ -37,6 +56,9 @@ public class LvChoiceRow extends LvWidget {
         String s = selected.getAsBoolean() ? Component.translatable("narrator.select", title).getString() : title;
         if (desc != null && !desc.isEmpty()) {
             s += ". " + desc;
+        }
+        if (detail != null && !detail.isEmpty()) {
+            s += ". " + detail;
         }
         return note == null || note.isEmpty() ? s : s + ". " + note;
     }
@@ -57,19 +79,19 @@ public class LvChoiceRow extends LvWidget {
             sel = on ? 1f : 0f;
         }
         sel = LvUi.approach(sel, on ? 1f : 0f, dt, 14f);
-        float r = 12f * u;
-        int fill = LvDraw.lerp(LvUi.GLASS, LvUi.GLASS_HOVER, Math.max(hover, sel * 0.6f));
-        LvDraw.roundRect(g, x, y, w, h, r, a(fill));
-        LvDraw.roundOutline(g, x, y, w, h, r, Math.max(1f, (1f + sel) * u), a(LvDraw.lerp(LvUi.LINE, LvUi.GOLD, sel)));
-
-        float mr = 11f * u;
+        float hair = LvUi.hair();
+        if (hover > 0.01f || sel > 0.01f) {
+            LvDraw.rect(g, x, y, x + w, y + h, a(LvDraw.alpha(LvUi.HOVER, Math.max(hover, sel * 0.6f))));
+        }
+        LvDraw.rect(g, x, y + h - hair, x + w, y + h, a(LvUi.LINE));
+        float mr = Math.round(8f * u);
         float mx0 = x + 20f * u + mr;
         float my0 = y + h / 2f;
-        LvDraw.ring(g, mx0, my0, mr, Math.max(1.5f, 2f * u), 0, Math.PI * 2, a(LvDraw.lerp(0x90FFFFFF, LvUi.GOLD, sel)));
+        LvDraw.roundOutline(g, mx0 - mr, my0 - mr, 2f * mr, 2f * mr, 2f, hair, a(LvDraw.lerp(0x90FFFFFF, LvUi.GOLD, sel)));
         if (sel > 0.01f) {
-            LvDraw.dot(g, mx0, my0, mr * 0.55f * sel, a(LvUi.GOLD_HI));
+            float in = Math.round(mr * 0.5f);
+            LvDraw.rect(g, mx0 - in, my0 - in, mx0 + in, my0 + in, a(LvDraw.alpha(LvUi.GOLD, sel)));
         }
-
         float tx = mx0 + mr + 18f * u;
         int npx = LvUi.fs(15);
         float noteW = note == null ? 0f : LvText.width(LvText.Face.BOLD, npx, note) + 20f * u;
@@ -77,13 +99,20 @@ public class LvChoiceRow extends LvWidget {
         int tpx = LvUi.fs(19);
         int dpx = LvUi.fs(15);
         float cy = y + 11f * u;
-        LvText.draw(g, LvText.Face.BOLD, tpx, LvText.fit(LvText.Face.BOLD, tpx, title, textW), tx, cy, a(LvDraw.lerp(LvUi.TEXT, LvUi.GOLD_HI, sel)));
+        LvText.draw(g, LvText.Face.BOLD, tpx, LvText.fit(LvText.Face.BOLD, tpx, title, textW), tx, cy, a(LvDraw.lerp(LvUi.TEXT, 0xFFFFFFFF, sel)));
         cy += LvText.lineHeight(LvText.Face.BOLD, tpx);
         if (desc != null) {
             List<String> lines = LvText.wrap(LvText.Face.REGULAR, dpx, desc, textW);
             for (String line : lines) {
                 LvText.draw(g, LvText.Face.REGULAR, dpx, line, tx, cy, a(LvUi.TEXT_DIM));
                 cy += LvText.lineHeight(LvText.Face.REGULAR, dpx) * 0.94f;
+            }
+        }
+        if (detail != null && !detail.isEmpty()) {
+            int xpx = LvUi.fs(14);
+            for (String line : LvText.wrap(LvText.Face.REGULAR, xpx, detail, textW)) {
+                LvText.draw(g, LvText.Face.REGULAR, xpx, line, tx, cy, a(LvUi.TEXT_FAINT, 1f));
+                cy += LvText.lineHeight(LvText.Face.REGULAR, xpx) * 0.96f;
             }
         }
         if (note != null) {

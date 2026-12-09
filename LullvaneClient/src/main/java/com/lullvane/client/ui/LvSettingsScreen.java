@@ -63,17 +63,17 @@ public class LvSettingsScreen extends LvScreen {
     @Override
     protected void build() {
         float margin = Math.round(Math.max(14f, 40f * u));
-        panelW = Math.round(Math.min(pw - 2f * margin, 1240f * u));
-        panelH = Math.round(Math.min(ph - 2f * margin, 820f * u));
+        panelW = Math.round(Math.min(pw - 2f * margin, 1120f * u));
+        panelH = Math.round(Math.min(ph - 2f * margin, 780f * u));
         panelX = Math.round((pw - panelW) / 2f);
         panelY = Math.round((ph - panelH) / 2f);
-        headerH = Math.round(Math.max(LvUi.fs(34) * 1.7f + LvUi.fs(16) * 1.5f, 116f * u));
-        footerH = Math.round(Math.max(LvUi.fs(20) * 3.2f, 88f * u));
+        headerH = Math.round(Math.max(LvUi.fs(28) * 2.6f, 84f * u));
+        footerH = Math.round(Math.max(LvUi.fs(18) * 3.2f, 76f * u));
         sideW = Math.round(LvUi.clamp(panelW * 0.24f, 160f, 290f * u));
 
-        float ib = Math.round(Math.max(30f, 44f * u));
+        float ib = Math.round(Math.max(30f, 40f * u));
         LvIconButton back = add(new LvIconButton(LvAssets.Icon.BACK, L.t("settings.done"), this::onClose));
-        back.bounds(panelX + Math.round(28f * u), panelY + Math.round((headerH - ib) / 2f), ib, ib);
+        back.bounds(panelX + Math.round(22f * u), panelY + Math.round((headerH - ib) / 2f), ib, ib);
 
         // tabs
         float ty = panelY + headerH + Math.round(14f * u);
@@ -82,20 +82,20 @@ public class LvSettingsScreen extends LvScreen {
         for (Tab t : Tab.values()) {
             add(new LvTabButton(names[t.ordinal()], () -> tab == t, () -> switchTab(t)))
                 .bounds(panelX + Math.round(16f * u), ty, sideW - Math.round(30f * u), th);
-            ty += th + Math.round(6f * u);
+            ty += th + Math.round(2f * u);
         }
 
         // footer
-        float bh = Math.round(Math.max(LvUi.fs(20) * 2.3f, 50f * u));
+        float bh = Math.round(Math.max(LvUi.fs(18) * 2.3f, 44f * u));
         float by = panelY + panelH - footerH + Math.round((footerH - bh) / 2f);
-        float doneW = Math.round(Math.max(150f, 200f * u));
+        float doneW = Math.round(Math.max(130f, 170f * u));
         LvButton done = add(new LvButton(LvButton.Style.PRIMARY, L.t("settings.done"), this::onClose));
-        done.icon(LvAssets.Icon.CHECK).center().font(20).bounds(panelX + panelW - Math.round(28f * u) - doneW, by, doneW, bh);
+        done.center().font(18).bounds(panelX + panelW - Math.round(28f * u) - doneW, by, doneW, bh);
         String mcLabel = L.t("settings.mcoptions");
-        float mcW = Math.round(LvText.width(LvText.Face.BOLD, LvUi.fs(18), mcLabel) + LvUi.fs(18) * 1.2f + 70f * u);
+        float mcW = Math.round(LvText.width(LvText.Face.BOLD, LvUi.fs(17), mcLabel) + 40f * u);
         LvButton mcOptions = add(new LvButton(LvButton.Style.SECONDARY, mcLabel,
             () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
-        mcOptions.icon(LvAssets.Icon.GEAR).font(18).bounds(panelX + sideW + Math.round(20f * u), by, mcW, bh);
+        mcOptions.center().font(17).bounds(panelX + sideW + Math.round(32f * u), by, mcW, bh);
 
         float cx = panelX + sideW + Math.round(32f * u);
         float cw = panelX + panelW - Math.round(36f * u) - cx;
@@ -119,32 +119,19 @@ public class LvSettingsScreen extends LvScreen {
     // ------------------------------------------------------------------ tabs
 
     private void buildProfile(float x, float y, float w) {
-        y = label(L.t("profile.note"), LvText.Face.REGULAR, 16, LvUi.TEXT_DIM, x, y, w) + Math.round(20f * u);
-        float gap = Math.round(16f * u);
-        int cols = w >= 4 * 215f * u + 3 * gap ? 4 : (w >= 2 * 190f * u + gap ? 2 : 1);
-        float cardW = Math.round((w - (cols - 1) * gap) / cols);
-        List<LvCard> cards = new ArrayList<>();
-        float cardH = 0f;
+        y = label(L.t("profile.note"), LvText.Face.REGULAR, 16, LvUi.TEXT_DIM, x, y, w) + Math.round(18f * u);
+        LvProfile rec = LvProfile.recommended();
         for (LvProfile p : LvProfile.values()) {
-            LvCard c = new LvCard(p.displayName(), p.description(), p.specs(), p::isActive, L.t("profile.active"),
-                () -> p == LvProfile.recommended(), L.t("profile.recommended"), () -> applyProfile(p));
-            cards.add(c);
-            cardH = Math.max(cardH, c.heightFor(cardW));
+            String detail = String.join(" · ", p.specs());
+            float rh = Math.round(LvChoiceRow.heightFor(p.description(), detail, w));
+            addScrolled(new LvChoiceRow(p.displayName(), p.description(), p == rec ? L.t("profile.recommended") : null,
+                p::isActive, () -> applyProfile(p)).detail(detail).bounds(x, y, w, rh));
+            y += rh;
         }
-        cardH = Math.round(cardH);
-        for (int i = 0; i < cards.size(); i++) {
-            int col = i % cols;
-            int row = i / cols;
-            addScrolled(cards.get(i).bounds(x + col * (cardW + gap), y + row * (cardH + gap), cardW, cardH));
-        }
-        int rows = (cards.size() + cols - 1) / cols;
-        y += rows * cardH + (rows - 1) * gap + Math.round(18f * u);
+        y += Math.round(16f * u);
         String custom = L.t("profile.custom");
         float ch = LvLabel.heightFor(custom, LvText.Face.REGULAR, 16, w);
-        addScrolled(new LvLabel(() -> LvProfile.active() == null ? custom : "", LvText.Face.REGULAR, 16, LvUi.GOLD_HI).bounds(x, y, w, ch));
-        y += ch + Math.round(8f * u);
-        String rec = L.t("profile.recommended.long") + ": " + LvProfile.recommended().displayName();
-        label(rec, LvText.Face.REGULAR, 15, LvUi.TEXT_FAINT, x, y, w);
+        addScrolled(new LvLabel(() -> LvProfile.active() == null ? custom : "", LvText.Face.REGULAR, 16, LvUi.TEXT_DIM).bounds(x, y, w, ch));
     }
 
     private void applyProfile(LvProfile p) {
@@ -154,20 +141,20 @@ public class LvSettingsScreen extends LvScreen {
     /** Complementary is set only in its own menu (through Iris); Lullvane changes no shader setting. */
     private void buildShader(float x, float y, float w) {
         if (!LvShaders.irisLoaded()) {
-            label(L.t("shader.noiris"), LvText.Face.REGULAR, 16, LvUi.GOLD_HI, x, y, w);
+            label(L.t("shader.noiris"), LvText.Face.REGULAR, 16, LvUi.TEXT, x, y, w);
             return;
         }
         y = label(L.t("shader.compl.desc"), LvText.Face.REGULAR, 16, LvUi.TEXT_DIM, x, y, w) + Math.round(20f * u);
         float bh = Math.round(Math.max(LvUi.fs(18) * 2.3f, 48f * u));
         String label = L.t("shader.openmenu");
-        float bw = Math.round(LvText.width(LvText.Face.BOLD, LvUi.fs(18), label) + LvUi.fs(18) * 1.2f + 70f * u);
+        float bw = Math.round(LvText.width(LvText.Face.BOLD, LvUi.fs(18), label) + 44f * u);
         LvButton menu = new LvButton(LvButton.Style.SECONDARY, label, () -> {
             Screen s = LvShaders.irisScreen(this);
             if (s != null) {
                 minecraft.setScreen(s);
             }
         });
-        menu.icon(LvAssets.Icon.SLIDERS).font(18);
+        menu.center().font(18);
         addScrolled(menu.bounds(x, y, bw, bh));
         y += bh + Math.round(14f * u);
         label(L.t("shader.keys"), LvText.Face.REGULAR, 15, LvUi.TEXT_FAINT, x, y, w);
@@ -268,7 +255,7 @@ public class LvSettingsScreen extends LvScreen {
         }, i -> setLanguage(i == 0 ? "en_us" : "de_de")).bounds(x, y, segW, segH));
         String more = L.t("menu.morelangs");
         int mpx = LvUi.fs(16);
-        float mw = Math.round(LvText.width(LvText.Face.REGULAR, mpx, more) + 24f * u);
+        float mw = Math.round(LvText.width(LvText.Face.REGULAR, mpx, more) + 22f * u);
         float mh = Math.round(mpx * 2.2f);
         float segTop = y + segH - Math.round(Math.max(LvUi.fs(16) * 2.3f, 40f * u));
         float sh = Math.round(Math.max(LvUi.fs(16) * 2.3f, 40f * u));
@@ -276,8 +263,8 @@ public class LvSettingsScreen extends LvScreen {
         float my = mx == x ? y + segH + Math.round(6f * u) : segTop + (sh - mh) / 2f;
         LvButton moreBtn = new LvButton(LvButton.Style.GHOST, more,
             () -> minecraft.setScreen(new LanguageSelectScreen(this, o, minecraft.getLanguageManager())));
-        moreBtn.icon(LvAssets.Icon.GLOBE).font(16);
-        addScrolled(moreBtn.bounds(mx, my, mw + mpx * 1.6f, mh));
+        moreBtn.font(16);
+        addScrolled(moreBtn.bounds(mx, my, mw, mh));
         y = Math.max(y + segH, my + mh) + gap * 2.2f;
 
         String[][] rows = {
@@ -353,40 +340,24 @@ public class LvSettingsScreen extends LvScreen {
 
     @Override
     protected void drawContent(GuiGraphics g, double mx, double my, float dt) {
-        LvDraw.rect(g, 0, 0, pw, ph, 0x660A0E2C);
+        LvDraw.rect(g, 0, 0, pw, ph, LvDraw.alpha(LvUi.INK, 0.45f));
         vignette(g, 0.7f);
-        float r = Math.round(22f * u);
-        for (int i = 4; i >= 1; i--) {
-            float s = i * 4f * u;
-            LvDraw.roundRect(g, panelX - s, panelY - s * 0.5f, panelW + 2f * s, panelH + 2f * s, r + s, 0x14000000);
-        }
-        LvDraw.roundRect(g, panelX, panelY, panelW, panelH, r, 0xE8121842, 0xEC0D1235);
-        LvDraw.roundOutline(g, panelX, panelY, panelW, panelH, r, Math.max(1f, u), 0x38FFFFFF);
-        LvDraw.rect(g, panelX + r, panelY + 1f, panelX + panelW - r, panelY + 1f + Math.max(1f, u), 0x22FFFFFF);
+        float r = LvUi.radius();
+        float line = LvUi.hair();
+        LvDraw.roundRect(g, panelX, panelY, panelW, panelH, r, LvUi.SHEET);
+        LvDraw.roundOutline(g, panelX, panelY, panelW, panelH, r, line, LvUi.LINE);
 
-        // header
-        float ib = Math.round(Math.max(30f, 44f * u));
-        float tx = panelX + Math.round(28f * u) + ib + Math.round(22f * u);
-        int tpx = LvUi.fs(34);
-        int spx = LvUi.fs(16);
-        float blockH = LvText.capHeight(LvText.Face.DISPLAY, tpx) + spx * 1.55f;
-        float capTop = panelY + (headerH - blockH) / 2f;
-        LvText.draw(g, LvText.Face.DISPLAY, tpx, L.t("settings.title"), tx,
-            capTop - (LvText.ascent(LvText.Face.DISPLAY, tpx) - LvText.capHeight(LvText.Face.DISPLAY, tpx)), LvUi.GOLD_HI);
-        float subTop = capTop + LvText.capHeight(LvText.Face.DISPLAY, tpx) + spx * 0.6f;
-        LvText.draw(g, LvText.Face.REGULAR, spx, LvText.fit(LvText.Face.REGULAR, spx, L.t("settings.sub"), panelX + panelW - 40f * u - tx), tx,
-            subTop - (LvText.ascent(LvText.Face.REGULAR, spx) - LvText.capHeight(LvText.Face.REGULAR, spx)), LvUi.TEXT_DIM);
-        // small wordmark top right when there is room
-        int wmW = Math.round(170f * u);
-        if (panelW > 900f * u) {
-            float wmH = wmW * LvAssets.wordmarkAspect();
-            LvDraw.wordmark(g, panelX + panelW - 32f * u - wmW, panelY + (headerH - wmH) / 2f, wmW, 0.85f);
-        }
+        // header: the name of the screen, nothing else
+        float ib = Math.round(Math.max(30f, 40f * u));
+        float tx = panelX + Math.round(22f * u) + ib + Math.round(16f * u);
+        int tpx = LvUi.fs(28);
+        float capTop = panelY + (headerH - LvText.capHeight(LvText.Face.DISPLAY, tpx)) / 2f;
+        LvText.draw(g, LvText.Face.DISPLAY, tpx, LvText.fit(LvText.Face.DISPLAY, tpx, L.t("settings.title"), panelX + panelW - 30f * u - tx), tx,
+            capTop - (LvText.ascent(LvText.Face.DISPLAY, tpx) - LvText.capHeight(LvText.Face.DISPLAY, tpx)), LvUi.TEXT);
 
-        float line = Math.max(1f, u);
-        LvDraw.rect(g, panelX + 18f * u, panelY + headerH, panelX + panelW - 18f * u, panelY + headerH + line, 0x22FFFFFF);
-        LvDraw.rect(g, panelX + 18f * u, panelY + panelH - footerH, panelX + panelW - 18f * u, panelY + panelH - footerH + line, 0x22FFFFFF);
-        LvDraw.rect(g, panelX + sideW, panelY + headerH + 14f * u, panelX + sideW + line, panelY + panelH - footerH - 14f * u, 0x22FFFFFF);
+        LvDraw.rect(g, panelX, panelY + headerH, panelX + panelW, panelY + headerH + line, LvUi.LINE);
+        LvDraw.rect(g, panelX, panelY + panelH - footerH, panelX + panelW, panelY + panelH - footerH + line, LvUi.LINE);
+        LvDraw.rect(g, panelX + sideW, panelY + headerH, panelX + sideW + line, panelY + panelH - footerH, LvUi.LINE);
     }
 
     @Override
@@ -401,8 +372,8 @@ public class LvSettingsScreen extends LvScreen {
         float bh = px * 2.4f;
         float bx = panelX + (panelW - bw) / 2f;
         float by = panelY + panelH - footerH - bh - 16f * u;
-        LvDraw.roundRect(g, bx, by, bw, bh, bh / 2f, LvDraw.alpha(0xF0201A50, a));
-        LvDraw.roundOutline(g, bx, by, bw, bh, bh / 2f, Math.max(1f, u), LvDraw.alpha(0xC0FFDC85, a));
+        LvDraw.roundRect(g, bx, by, bw, bh, LvUi.radius(), LvDraw.alpha(LvUi.INK_SOFT, a));
+        LvDraw.roundOutline(g, bx, by, bw, bh, LvUi.radius(), LvUi.hair(), LvDraw.alpha(LvUi.GOLD, a));
         float capTop = by + (bh - LvText.capHeight(LvText.Face.BOLD, px)) / 2f;
         LvText.drawCentered(g, LvText.Face.BOLD, px, notice, bx + bw / 2f,
             capTop - (LvText.ascent(LvText.Face.BOLD, px) - LvText.capHeight(LvText.Face.BOLD, px)), LvDraw.alpha(LvUi.TEXT, a));

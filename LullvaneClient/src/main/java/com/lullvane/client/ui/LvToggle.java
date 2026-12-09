@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-/** A settings row with a label, an optional description and a switch on the right. */
+/** A settings row with a label, an optional description and a check box on the right. */
 public class LvToggle extends LvWidget {
     private final String label;
     private final String desc;
@@ -56,7 +56,7 @@ public class LvToggle extends LvWidget {
         }
         knob = LvUi.approach(knob, on ? 1f : 0f, dt, 18f);
         if (hover > 0.01f) {
-            LvDraw.roundRect(g, x - 12f * u, y, w + 24f * u, h, 10f * u, a(LvDraw.alpha(0x14FFFFFF, hover)));
+            LvDraw.rect(g, x - 12f * u, y, x + w + 12f * u, y + h, a(LvDraw.alpha(LvUi.HOVER, hover)));
         }
         int lpx = LvUi.fs(18);
         int dpx = LvUi.fs(15);
@@ -73,13 +73,15 @@ public class LvToggle extends LvWidget {
                 ly += LvText.lineHeight(LvText.Face.REGULAR, dpx) * 0.92f;
             }
         }
-        float sx = x + w - sw;
-        float sy = y + (Math.max(LvUi.fs(18) * 1.9f, 44f * u) - sh) / 2f;
-        int track = LvDraw.lerp(0x50FFFFFF, LvUi.GOLD, knob);
-        LvDraw.roundRect(g, sx, sy, sw, sh, sh / 2f, a(track));
-        float kr = sh / 2f - 3f * u;
-        float kx = sx + sh / 2f + (sw - sh) * knob;
-        LvDraw.dot(g, kx, sy + sh / 2f + u, kr, a(0x40000000));
-        LvDraw.dot(g, kx, sy + sh / 2f, kr, a(LvDraw.lerp(0xFFE9E4FF, 0xFFFFFFFF, knob)));
+        float box = Math.round(22f * u);
+        float sx = x + w - box;
+        float sy = y + (Math.max(LvUi.fs(18) * 1.9f, 44f * u) - box) / 2f;
+        float r = LvUi.radius();
+        LvDraw.roundOutline(g, sx, sy, box, box, r, LvUi.hair(), a(LvDraw.lerp(LvDraw.lerp(0x80FFFFFF, 0xC0FFFFFF, hover), LvUi.GOLD, knob)));
+        if (knob > 0.01f) {
+            LvDraw.roundRect(g, sx, sy, box, box, r, a(LvDraw.alpha(LvUi.GOLD, knob)));
+            float is = box * 0.72f;
+            LvDraw.icon(g, com.lullvane.client.render.LvAssets.Icon.CHECK, sx + (box - is) / 2f, sy + (box - is) / 2f, is, a(LvDraw.alpha(LvUi.INK, knob)));
+        }
     }
 }

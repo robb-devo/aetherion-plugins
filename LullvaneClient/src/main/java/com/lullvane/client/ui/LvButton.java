@@ -7,9 +7,13 @@ import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.function.Supplier;
 
-/** A button: gold (primary), dark glass (secondary) or text only (ghost), with an optional icon and second line. */
+/**
+ * A button. PRIMARY is the one filled button of a screen, SECONDARY a plain button with a hairline edge, ROW a line of a
+ * menu list (text only; the pointer brings a brass marker to its left), GHOST a text link. One flat colour each: no
+ * gradient, no shadow, nothing that lifts.
+ */
 public class LvButton extends LvWidget {
-    public enum Style { PRIMARY, SECONDARY, GHOST }
+    public enum Style { PRIMARY, SECONDARY, ROW, GHOST }
 
     public enum Align { LEFT, CENTER }
 
@@ -70,53 +74,38 @@ public class LvButton extends LvWidget {
     protected void draw(GuiGraphics g, double mx, double my, float dt) {
         float u = LvUi.unit();
         float bx = x + offsetX;
-        float r = Math.min(h / 2f, 12f * u);
-        float lift = style == Style.PRIMARY ? hover * 2f * u : 0f;
-        float by = y - lift;
+        float r = LvUi.radius();
+        float by = y;
 
         int textColor;
         int iconColor;
         int subColor;
         switch (style) {
             case PRIMARY -> {
-                // soft shadow, then the gold body
-                for (int i = 3; i >= 1; i--) {
-                    float s = i * 2.2f * u;
-                    LvDraw.roundRect(g, bx - s * 0.5f, by + s * 0.9f, w + s, h + s * 0.4f, r + s, a(0x22000000, 1f));
-                }
-                if (hover > 0.01f) {
-                    LvDraw.roundRect(g, bx - 3f * u, by - 3f * u, w + 6f * u, h + 6f * u, r + 3f * u, a(LvDraw.alpha(LvUi.GOLD_HI, 0.35f * hover)));
-                }
-                int left = LvDraw.lerp(LvUi.GOLD_HI, 0xFFFFF0C8, hover * 0.6f);
-                int right = LvDraw.lerp(LvUi.GOLD, LvUi.GOLD_HI, hover * 0.5f);
-                LvDraw.roundRect(g, bx, by, w, h, r, a(left), a(right));
-                // a thin highlight along the top edge
-                LvDraw.rect(g, bx + r, by + 1f * u, bx + w - r, by + 2f * u, a(0x66FFFFFF));
-                if (press > 0.01f) {
-                    LvDraw.roundRect(g, bx, by, w, h, r, a(LvDraw.alpha(0xFFFFFFFF, press * 0.35f)));
-                }
+                int fill = LvDraw.lerp(LvDraw.lerp(LvUi.GOLD, LvUi.GOLD_HI, hover), LvUi.GOLD_DEEP, press * 0.6f);
+                LvDraw.roundRect(g, bx, by, w, h, r, a(fill));
                 textColor = a(LvUi.INK);
                 iconColor = a(LvUi.INK);
-                subColor = a(LvDraw.alpha(LvUi.INK, 0.78f));
+                subColor = a(LvDraw.alpha(LvUi.INK, 0.72f));
             }
             case SECONDARY -> {
-                LvDraw.roundRect(g, bx, by, w, h, r, a(LvDraw.lerp(LvUi.GLASS, LvUi.GLASS_HOVER, hover)));
-                LvDraw.roundOutline(g, bx, by, w, h, r, Math.max(1f, u), a(LvDraw.lerp(LvUi.LINE, 0x80FFDC85, hover)));
+                LvDraw.roundRect(g, bx, by, w, h, r, a(LvDraw.lerp(LvUi.GLASS, LvUi.GLASS_HOVER, Math.max(hover, press))));
+                LvDraw.roundOutline(g, bx, by, w, h, r, LvUi.hair(), a(LvDraw.lerp(LvUi.LINE, LvUi.GOLD, hover)));
+                textColor = a(LvDraw.lerp(LvUi.TEXT, 0xFFFFFFFF, hover));
+                iconColor = a(LvDraw.lerp(LvUi.TEXT_DIM, LvUi.GOLD_HI, hover));
+                subColor = a(LvUi.TEXT_DIM);
+            }
+            case ROW -> {
                 if (hover > 0.01f) {
-                    float barH = (h - 2f * r * 0.6f) * hover;
-                    LvDraw.roundRect(g, bx + 5f * u, by + (h - barH) / 2f, 3f * u, barH, 1.5f * u, a(LvUi.GOLD, hover));
-                }
-                if (press > 0.01f) {
-                    LvDraw.roundRect(g, bx, by, w, h, r, a(LvDraw.alpha(0xFFFFFFFF, press * 0.18f)));
+                    LvDraw.rect(g, bx, by, bx + w, by + h, a(LvDraw.alpha(LvUi.HOVER, hover)));
+                    float barH = Math.round(h * 0.5f * hover);
+                    LvDraw.rect(g, bx, by + (h - barH) / 2f, bx + Math.max(2f, 3f * u), by + (h + barH) / 2f, a(LvUi.GOLD));
                 }
                 textColor = a(LvDraw.lerp(LvUi.TEXT, 0xFFFFFFFF, hover));
                 iconColor = a(LvDraw.lerp(LvUi.TEXT_DIM, LvUi.GOLD_HI, hover));
                 subColor = a(LvUi.TEXT_DIM);
             }
             default -> {
-                if (hover > 0.01f) {
-                    LvDraw.roundRect(g, bx, by, w, h, r, a(LvDraw.alpha(0x30FFFFFF, hover)));
-                }
                 textColor = a(LvDraw.lerp(LvUi.TEXT_DIM, LvUi.TEXT, hover));
                 iconColor = textColor;
                 subColor = a(LvUi.TEXT_FAINT);
@@ -125,11 +114,14 @@ public class LvButton extends LvWidget {
 
         int fpx = LvUi.fs(fontSize);
         LvText.Face face = style == Style.GHOST ? LvText.Face.REGULAR : LvText.Face.BOLD;
+        if (style == Style.GHOST && hover > 0.01f && focused) {
+            LvDraw.rect(g, bx, by, bx + w, by + h, a(LvDraw.alpha(LvUi.HOVER, hover)));
+        }
         String sub = subline != null ? subline.get() : null;
         int subPx = LvUi.fs(fontSize * 0.68f);
-        float iconSize = style == Style.PRIMARY && sub != null ? Math.min(h * 0.46f, 34f * u) : Math.min(h * 0.46f, fpx * 1.15f);
-        float pad = style == Style.GHOST ? 10f * u : (style == Style.PRIMARY ? 22f * u : 20f * u);
-        float slide = style == Style.SECONDARY ? hover * 4f * u : 0f;
+        float iconSize = Math.min(h * 0.46f, fpx * 1.05f);
+        float pad = style == Style.GHOST ? 10f * u : (style == Style.PRIMARY ? 22f * u : 18f * u);
+        float slide = style == Style.ROW ? hover * 4f * u : 0f;
 
         float textBlockH = LvText.capHeight(face, fpx) + (sub != null ? subPx * 1.45f : 0f);
         float contentW = LvText.width(face, fpx, label) + (icon != null ? iconSize + 14f * u : 0f);
@@ -137,16 +129,8 @@ public class LvButton extends LvWidget {
         float midY = by + h / 2f;
 
         if (icon != null) {
-            if (style == Style.PRIMARY && sub != null) {
-                // the play icon sits in a darker disc
-                float d = iconSize * 1.55f;
-                LvDraw.dot(g, cx + d / 2f, midY, d / 2f, a(LvDraw.alpha(LvUi.INK, 0.14f)));
-                LvDraw.icon(g, icon, cx + (d - iconSize) / 2f + iconSize * 0.06f, midY - iconSize / 2f, iconSize, iconColor);
-                cx += d + 16f * u;
-            } else {
-                LvDraw.icon(g, icon, cx, midY - iconSize / 2f, iconSize, iconColor);
-                cx += iconSize + 14f * u;
-            }
+            LvDraw.icon(g, icon, cx, midY - iconSize / 2f, iconSize, iconColor);
+            cx += iconSize + 14f * u;
         }
         float maxText = bx + w - pad - cx;
         String shown = LvText.fit(face, fpx, label, maxText);
@@ -161,7 +145,6 @@ public class LvButton extends LvWidget {
             if (dot != null && dot != 0) {
                 float dr = Math.max(3f, subPx * 0.28f);
                 float dy = subTop + LvText.capHeight(LvText.Face.REGULAR, subPx) / 2f;
-                LvDraw.dot(g, sx + dr, dy, dr * 2.2f, a(LvDraw.alpha(dot, 0.25f)));
                 LvDraw.dot(g, sx + dr, dy, dr, a(dot));
                 sx += dr * 2f + 8f * u;
             }
