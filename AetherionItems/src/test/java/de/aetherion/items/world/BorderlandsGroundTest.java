@@ -1,5 +1,7 @@
 package de.aetherion.items.world;
 
+import de.aetherion.core.api.ParticleDiet;
+
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.junit.jupiter.api.AfterEach;
@@ -71,6 +73,38 @@ class BorderlandsGroundTest {
         assertTrue(BorderlandsGround.outside(at(95.5, 60, 150.5)), "the strip west of the wall");
         assertTrue(BorderlandsGround.outside(at(0.5, 58, 3.5)), "Miss Ledger's desk, far off the table");
         assertFalse(BorderlandsGround.inside(at(165.5, 58, 60.5)));
+    }
+
+    @Test
+    void noVanillaParticleShowsOnTheLandAndNotOnTheGroundAroundIt() {
+        // Robb 2026-12-09: no vanilla particles in the Borderlands. The land's own columns, not the table's rectangle.
+        ground.nameQuietPlace();
+        assertTrue(ParticleDiet.quietAt("world", 237.5, 231.5), "the powder altar");
+        assertTrue(ParticleDiet.quietAt("world", 141.5, 118.5), "Cinder's camp");
+        assertTrue(ParticleDiet.quietAt("world", 251.5, 173.5), "the Rite Warden's field");
+        assertTrue(ParticleDiet.quietAt("world", 298.5, 133.5), "the Ribcage on the height that closes the north");
+        assertTrue(ParticleDiet.quietAt("world", 377.5, 113.5), "the wall's own top");
+        assertFalse(ParticleDiet.quietAt("world", 454.5, 216.5), "the Forager's grove east of the wall");
+        assertFalse(ParticleDiet.quietAt("world", 95.5, 150.5), "the strip west of the wall");
+        assertFalse(ParticleDiet.quietAt("world", 377.5, 104.5), "the meadow north of the Glowcap");
+        assertFalse(ParticleDiet.quietAt("world", 0.5, 3.5), "Miss Ledger's desk");
+        assertFalse(ParticleDiet.quietAt("world_lullveins", 237.5, 231.5), "another world");
+        // the first columns outside the wall are still quiet (its outer face, the gate), the fifth is not
+        int x = 251;
+        int z = 173;
+        while (ground.code(x, z) != 0) {
+            z--;
+        }
+        assertTrue(ParticleDiet.quietAt("world", x + 0.5, z + 0.5), "one block outside");
+        assertTrue(ParticleDiet.quietAt("world", x + 0.5, z - BorderlandsGround.QUIET_MARGIN + 1.5));
+        boolean landBeyond = false;
+        for (int dx = -BorderlandsGround.QUIET_MARGIN; dx <= BorderlandsGround.QUIET_MARGIN; dx++) {
+            for (int dz = -BorderlandsGround.QUIET_MARGIN; dz <= BorderlandsGround.QUIET_MARGIN; dz++) {
+                landBeyond |= ground.code(x + dx, z - BorderlandsGround.QUIET_MARGIN + dz) != 0;
+            }
+        }
+        assertEquals(landBeyond, ParticleDiet.quietAt("world", x + 0.5, z - BorderlandsGround.QUIET_MARGIN + 0.5),
+                "past the margin a column is quiet only when land is near it");
     }
 
     @Test

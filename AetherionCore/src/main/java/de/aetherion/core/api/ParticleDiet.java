@@ -27,7 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Independent of the diet, vanilla's damage hearts (one per two health a melee hit takes, so hundreds on a crit
  * against a big mob) are capped at {@code damage-hearts-max} a hit: they covered the screen.
  *
- * <p>Quiet places: inside a rectangle a plugin names with {@link #quiet} no server-sent particle reaches a player
+ * <p>Quiet places: inside a place a plugin names with {@link #quiet} (a rectangle of whole columns, or only the
+ * columns of it a table marks) no server-sent particle reaches a player
  * at all (Robb 2026-12-09 about the Borderlands: "diese drecks vanilla partikel ... so ein rotz soll weg"). What
  * happens there is drawn by our own displays; the filter is the net under it for everything that was missed
  * (vanilla mobs, hit sparks, old weapon code). {@code particles.none-servers} does the same for a whole server.
@@ -36,10 +37,35 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ParticleDiet {
 
-    /** A rectangle of a world (whole columns) where every server-sent particle is dropped. */
-    record Zone(String name, String world, int minX, int minZ, int maxX, int maxZ) {
+    /**
+     * A rectangle of a world (whole columns) where every server-sent particle is dropped; with a {@code mask} (one
+     * entry a column, row by row along x, first row at minZ) only in the columns it marks. The mask is never
+     * changed after it was handed over: packets are filtered on more than one thread.
+     */
+    record Zone(String name, String world, int minX, int minZ, int maxX, int maxZ, boolean[] mask) {
         boolean holds(String inWorld, double x, double z) {
-            return world.equalsIgnoreCase(inWorld) && x >= minX && x < maxX + 1.0 && z >= minZ && z < maxZ + 1.0;
+            if (!world.equalsIgnoreCase(inWorld) || x < minX || x >= maxX + 1.0 || z < minZ || z >= maxZ + 1.0) {
+                return false;
+            }
+            if (mask == null) {
+                return true;
+            }
+            int i = (int) Math.floor(x) - minX;
+            int j = (int) Math.floor(z) - minZ;
+            return mask[j * (maxX - minX + 1) + i];
+        }
+
+        int columns() {
+            if (mask == null) {
+                return (maxX - minX + 1) * (maxZ - minZ + 1);
+            }
+            int n = 0;
+            for (boolean b : mask) {
+                if (b) {
+                    n++;
+                }
+            }
+            return n;
         }
     }
 
@@ -55,7 +81,21 @@ public final class ParticleDiet {
         }
         QUIET.removeIf(zone -> zone.name().equals(name));
         QUIET.add(new Zone(name, world, Math.min(minX, maxX), Math.min(minZ, maxZ), Math.max(minX, maxX),
-                Math.max(minZ, maxZ)));
+                Math.max(minZ, maxZ), null));
+    }
+
+    /**
+     * Names a quiet place by its columns: {@code columns} holds one entry a column, row by row along x ({@code width}
+     * a row), the first row at {@code minZ}. Only marked columns are quiet. The array is copied.
+     */
+    public static void quiet(String name, String world, int minX, int minZ, int width, boolean[] columns) {
+        if (name == null || world == null || columns == null || width <= 0 || columns.length == 0
+                || columns.length % width != 0) {
+            return;
+        }
+        QUIET.removeIf(zone -> zone.name().equals(name));
+        QUIET.add(new Zone(name, world, minX, minZ, minX + width - 1, minZ + columns.length / width - 1,
+                columns.clone()));
     }
 
     /** True when a particle at this spot would be dropped because of a quiet place. */
@@ -123,8 +163,8 @@ public final class ParticleDiet {
         }
         for (Zone zone : QUIET) {
             plugin.getLogger().info("[Proof] Vanilla particles OFF in " + zone.name() + " (" + zone.world() + ", x "
-                    + zone.minX() + ".." + zone.maxX() + ", z " + zone.minZ() + ".." + zone.maxZ()
-                    + "): every server-sent particle there is dropped.");
+                    + zone.minX() + ".." + zone.maxX() + ", z " + zone.minZ() + ".." + zone.maxZ() + ", "
+                    + zone.columns() + " columns): every server-sent particle there is dropped.");
         }
         if (diet) {
             plugin.getLogger().info("Particle diet on: x" + filter.scale + ", max " + filter.maxPerBurst + " a burst, "
