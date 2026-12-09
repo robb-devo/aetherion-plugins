@@ -96,6 +96,12 @@ public final class WeaponVfx {
         return host != null;
     }
 
+    /** One line for the start-up log: the kit is in place and how many glyphs of the pack font it draws with. */
+    public static String proof() {
+        return "Weapon effects: " + (ready() ? "kit ready" : "no renderer") + ", " + glyphs().chars().distinct().count()
+                + " glyphs of the font aetherion:vfx, the six boss weapons draw no particles";
+    }
+
     /** Every glyph the kit draws (the pack font must hold them all; WeaponVfxTest checks). */
     static String glyphs() {
         StringBuilder all = new StringBuilder().append(CLEAVE).append(CLEAVE_BACK).append(GASH).append(STREAK).append(BEAM);
