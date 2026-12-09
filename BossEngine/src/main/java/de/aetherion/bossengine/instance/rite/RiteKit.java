@@ -77,6 +77,11 @@ public abstract class RiteKit {
         });
     }
 
+    /** The kit this boss already has, or null; never makes one (a dead boss must not get a new kit). */
+    public static RiteKit peek(BossInstance instance) {
+        return instance == null ? null : LIVE.get(instance.getInstanceId());
+    }
+
     public static void drop(BossInstance instance) {
         if (instance == null) {
             return;
@@ -542,6 +547,37 @@ public abstract class RiteKit {
     protected abstract void deathStart(Location core, LivingEntity body);
 
     protected abstract void deathTick(Location core, LivingEntity body, int tick, int duration, double startScale);
+
+    /**
+     * How long this boss waits between the moves its file times, as a share of what the file says. A live boss
+     * file is never overwritten, so a boss that fights too fast is slowed here (Robb on the troll: "evt teilweise
+     * etwas ZU hektisch").
+     */
+    public double pace() {
+        return 1.0;
+    }
+
+    /**
+     * The blow is still in the ground: the boss stands where it landed for {@code ticks} before it comes on again
+     * (its body plays the blow instead of sliding off under it, and whoever dodged gets a breath).
+     */
+    protected final void recover(LivingEntity boss, int ticks) {
+        if (dying || !(boss instanceof Mob mob) || !mob.hasAI() || instance.isTransitioning()) {
+            return;
+        }
+        mob.setAI(false);
+        boss.setVelocity(new Vector());
+        stage.play(t -> {
+            if (dying || !boss.isValid() || !instance.isAlive() || instance.isTransitioning()) {
+                return true;        // a death or a turning point has taken the body over: its AI is theirs now
+            }
+            if (t >= ticks) {
+                mob.setAI(true);
+                return true;
+            }
+            return false;
+        });
+    }
 
     /* ================================================================== helpers */
 

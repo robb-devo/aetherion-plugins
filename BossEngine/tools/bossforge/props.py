@@ -309,6 +309,24 @@ def troll():
     c = _prop(b, "coin")
     oct_z(c, "disc", -1.1, 1.1, 7, 4.6, cy=7, mat=gold, tag="coin")
 
+    # THE toll: the coin as tall as a man that he rolls down the road, and the last one he ever takes
+    tl = _prop(b, "toll")
+    for i, deg in enumerate((0, 45, 90, 135)):
+        th = 1.9 - i * 0.06
+        kw = {} if deg == 0 else {"rot": ("z", deg if deg <= 45 else deg - 180, (0, 22, 0))}
+        if deg == 90:
+            tl.add("face%d" % i, (-9.1, 0, -th, 9.1, 44, th), mat=gold, tag="toll")
+        else:
+            tl.add("face%d" % i, (-22, 12.9, -th, 22, 31.1, th), mat=gold, tag="toll", **kw)
+    tl.add("boss_s", (-6, 16, 1.9, 6, 28, 2.6), mat=gold_l, tag="tollboss")
+    tl.add("boss_n", (-6, 16, -2.6, 6, 28, -1.9), mat=gold_l, tag="tollboss")
+
+    # what is left of a toll gate
+    sp = _prop(b, "splinter")
+    sp.add("a", (-1.3, -6, -0.8, 1.3, 6, 0.8), mat=wood, tag="wood")
+    sp.add("b", (-0.9, 1, -0.7, 1.1, 8.5, 0.7), mat=wood_d, tag="wood", rot=("z", 22.5, (0, 1, 0)))
+    sp.add("c", (-1.0, -8.5, -0.6, 0.6, -5, 0.6), mat=wood_d, tag="wood")
+
     # a heap of them
     p = _prop(b, "pile")
     for i, (y0, y1, a, b_) in enumerate(((0, 3.2, 14, 10), (3.2, 6.2, 11, 7.6), (6.2, 9, 7.6, 5), (9, 11.2, 4.2, 2.6))):
@@ -333,19 +351,19 @@ def troll():
             ch.add("l%dc" % i, (-0.7, y1 - 1.3, -1.3, 0.7, y1, 1.3), mat=iron_d, tag="chain")
             ch.add("l%dd" % i, (-0.7, y0, -1.3, 0.7, y0 + 1.3, 1.3), mat=iron_d, tag="chain")
 
-    # the toll gate: two posts capped in gold, a striped bar, his coin on a board under it
-    g = _prop(b, "gate")
-    for side in (1, -1):
-        n_ = "l" if side > 0 else "r"
-        bossforge.add(g, "post_" + n_, (16.5, 0, -3, 22, 36, 3), side, mat=wood, tag="wood")
-        bossforge.add(g, "foot_" + n_, (15.5, 0, -4, 23, 4, 4), side, mat=wood_d, tag="wood")
-        bossforge.add(g, "band_" + n_, (16, 24, -3.5, 22.5, 27, 3.5), side, mat=iron_d, tag="iron")
-        bossforge.add(g, "cap_" + n_, (15.8, 36, -3.7, 22.7, 39, 3.7), side, mat=gold, tag="goldcap")
-        bossforge.add(g, "knob_" + n_, (17.6, 39, -1.7, 20.9, 42, 1.7), side, mat=gold, tag="goldcap")
-    g.add("bar", (-16.5, 22.5, -1.6, 16.5, 28, 1.6), mat=cream, tag="bar")
-    g.add("board", (-6.5, 9.5, -0.9, 6.5, 20.5, 0.9), mat=wood_d, tag="board")
-    g.add("hang_l", (-5, 20.5, -0.4, -4, 22.5, 0.4), mat=iron_d, tag="iron")
-    g.add("hang_r", (4, 20.5, -0.4, 5, 22.5, 0.4), mat=iron_d, tag="iron")
+    # the toll gate in its three pieces (he comes down through it): a post capped in gold, foot at the origin ...
+    g = _prop(b, "post")
+    g.add("post", (-2.75, 0, -3, 2.75, 36, 3), mat=wood, tag="wood")
+    g.add("foot", (-3.75, 0, -4, 3.75, 4, 4), mat=wood_d, tag="wood")
+    g.add("band", (-3.25, 24, -3.5, 3.25, 27, 3.5), mat=iron_d, tag="iron")
+    g.add("cap", (-3.45, 36, -3.7, 3.45, 39, 3.7), mat=gold, tag="goldcap")
+    g.add("knob", (-1.65, 39, -1.7, 1.65, 42, 1.7), mat=gold, tag="goldcap")
+    # ... and the striped bar with his coin on a board under it, the bar's middle at the origin
+    br = _prop(b, "bar")
+    br.add("bar", (-16.5, -2.75, -1.6, 16.5, 2.75, 1.6), mat=cream, tag="bar")
+    br.add("board", (-6.5, -15.75, -0.9, 6.5, -4.75, 0.9), mat=wood_d, tag="board")
+    br.add("hang_l", (-5, -4.75, -0.4, -4, -2.75, 0.4), mat=iron_d, tag="iron")
+    br.add("hang_r", (4, -4.75, -0.4, 5, -2.75, 0.4), mat=iron_d, tag="iron")
 
     # the chest of takings, open and too full
     k = _prop(b, "chest")
@@ -368,6 +386,14 @@ def troll():
             else:
                 P.set(np.floor(P.y * 1.6) % 2 == 0, gold_d)
                 P.set(noise(P, 7, 1.0) < 0.1, gold_l)
+        if P.tag == "toll":
+            if P.face.dir in ("south", "north"):
+                P.set(noise(P, 15, 1.0) < 0.1, gold_l)
+                P.set(noise(P, 17, 2.0) < 0.14, gold_d)
+            else:
+                P.set(np.floor(P.z * 2.0 + P.x + P.y) % 2 == 0, gold_d)
+        if P.tag == "tollboss":
+            P.set(noise(P, 19, 1.0) < 0.2, gold)
         if P.tag == "bar" and P.face.dir not in ("west", "east"):
             P.set(np.floor((P.x + P.y * 0.6) / 4.0) % 2 == 0, red)
         if P.tag == "wood":
@@ -392,7 +418,33 @@ def troll():
     f = c.get("disc_x").face("north")
     for (u, v) in ((4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (6, 3), (7, 3), (6, 4), (7, 4), (6, 5), (7, 5), (6, 6), (7, 6)):
         f.px(u, v, hx("#8a5c12"))
-    bd = g.get("board").face("south")
+    # the big coin: a struck rim on every arm of its eight sides and the tusk on its boss
+    for i in range(4):
+        for d in ("south", "north"):
+            f = tl.get("face%d" % i).face(d)
+            for u in range(f.w):
+                for v in range(f.h):
+                    if i == 2:
+                        rim, groove = v in (0, f.h - 1), v in (2, f.h - 3)
+                    else:
+                        rim, groove = u in (0, f.w - 1), u in (2, f.w - 3)
+                    if rim:
+                        f.px(u, v, hx("#8a5c12"))
+                    elif groove:
+                        f.px(u, v, hx("#b7801f"))
+    for part_, tusk in (("boss_s", ((3, 2), (3, 3), (3, 4), (4, 5), (4, 6), (5, 7), (6, 8), (7, 8), (8, 7), (8, 6), (8, 5),
+                                    (8, 4), (8, 3), (7, 2))),
+                        ("boss_n", ((2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (5, 3), (6, 3), (5, 4),
+                                    (6, 4), (5, 5), (6, 5), (5, 6), (6, 6), (5, 7), (6, 7), (5, 8), (6, 8)))):
+        f = tl.get(part_).face("south" if part_ == "boss_s" else "north")
+        for u in range(f.w):
+            for v in range(f.h):
+                if u in (0, f.w - 1) or v in (0, f.h - 1):
+                    f.px(u, v, hx("#b7801f"))
+        for (u, v) in tusk:
+            if u < f.w and v < f.h:
+                f.px(u, v, hx("#8a5c12"))
+    bd = br.get("board").face("south")
     for (u, v) in ((5, 3), (6, 2), (7, 2), (8, 3), (9, 4), (9, 5), (9, 6), (8, 7), (7, 8), (6, 8), (5, 7), (4, 6), (4, 5), (4, 4)):
         bd.px(u, v, hx("#f0c040"))
     for (u, v) in ((6, 4), (7, 4), (6, 5), (7, 5), (6, 6), (7, 6)):

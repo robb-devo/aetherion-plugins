@@ -1171,10 +1171,6 @@
       "aetherion:item/prop/troll/chain"
     ],
     [
-      9318,
-      "aetherion:item/prop/troll/gate"
-    ],
-    [
       9319,
       "aetherion:item/prop/troll/chest"
     ],
@@ -1225,6 +1221,22 @@
     [
       9331,
       "aetherion:item/prop/nugget/egg_gold"
+    ],
+    [
+      9332,
+      "aetherion:item/prop/troll/toll"
+    ],
+    [
+      9333,
+      "aetherion:item/prop/troll/splinter"
+    ],
+    [
+      9334,
+      "aetherion:item/prop/troll/post"
+    ],
+    [
+      9335,
+      "aetherion:item/prop/troll/bar"
     ]
   ],
   "nether_star": [

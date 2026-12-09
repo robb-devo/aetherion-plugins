@@ -2145,6 +2145,10 @@ public class BossInstance {
             return true;
         }
         int wait = Math.max(skill.getCooldownTicks(), skill.getIntervalTicks());
+        de.aetherion.bossengine.instance.rite.RiteKit kit = de.aetherion.bossengine.instance.rite.RiteKit.peek(this);
+        if (kit != null) {
+            wait = (int) Math.round(wait * kit.pace());
+        }
         return ticksAlive - last >= wait;
     }
 

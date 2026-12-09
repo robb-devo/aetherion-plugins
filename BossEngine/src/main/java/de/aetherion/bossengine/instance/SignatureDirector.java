@@ -119,9 +119,6 @@ final class SignatureDirector {
                 ? (body ? entity.getLocation() : instance.getSpawnLocation())
                 : focus).clone();
         hold.add(0, theme.motionY(deathTicks), 0);
-        if (theme == Theme.TROLL && deathTicks >= 38 && focus != null) {
-            hold = focus.clone();
-        }
         if (body) {
             entity.teleport(hold);
             entity.setVelocity(new Vector(0, 0, 0));
@@ -433,7 +430,7 @@ final class SignatureDirector {
         NUGGET("&6&lMcNugget&7 is recalled to the fryer.",
                 Sound.ENTITY_CHICKEN_AMBIENT, 0.4f, Sound.ENTITY_CHICKEN_DEATH, 0.7f, 132),
         TROLL("&6&lBridge Troll&7: &eToll's over. Keep the change.",
-                Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 0.45f, Sound.BLOCK_ANVIL_LAND, 0.45f, 86),
+                Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 0.45f, Sound.BLOCK_ANVIL_LAND, 0.45f, 132),
         SQUID("&8&lSquidward&7 empties the tank.",
                 Sound.ENTITY_SQUID_DEATH, 0.45f, Sound.ENTITY_ELDER_GUARDIAN_DEATH, 0.55f, 122),
         BALTHAZAR("&5&lSir Balthazar&7: &dPatch reverted. Magician not found.",

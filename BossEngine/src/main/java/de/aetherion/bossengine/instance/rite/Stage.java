@@ -113,6 +113,21 @@ final class Stage {
 
     /* ------------------------------------------------------------------ spawning */
 
+    /**
+     * A display turns with the yaw of the spot it stands on. Every matrix of a set is written in the world's own
+     * axes, so every piece stands on a spot that looks nowhere: a tell then lies where the blow lands, whichever
+     * way the boss happened to look when it was laid.
+     */
+    static Location level(Location at) {
+        if (at.getYaw() == 0f && at.getPitch() == 0f) {
+            return at;
+        }
+        Location flat = at.clone();
+        flat.setYaw(0f);
+        flat.setPitch(0f);
+        return flat;
+    }
+
     BlockDisplay block(Location at, Material material, Matrix4f start, Color glow, int light) {
         return block(at, material.createBlockData(), start, glow, light);
     }
@@ -122,7 +137,7 @@ final class Stage {
         if (world == null) {
             return null;
         }
-        BlockDisplay display = world.spawn(at, BlockDisplay.class, d -> {
+        BlockDisplay display = world.spawn(level(at), BlockDisplay.class, d -> {
             d.setBlock(data);
             prepare(d, start, glow, light);
         });
@@ -139,7 +154,7 @@ final class Stage {
         if (world == null) {
             return null;
         }
-        ItemDisplay display = world.spawn(at, ItemDisplay.class, d -> {
+        ItemDisplay display = world.spawn(level(at), ItemDisplay.class, d -> {
             d.setItemStack(stack);
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             prepare(d, start, glow, light);
@@ -300,7 +315,7 @@ final class Stage {
             return;
         }
         d.setTeleportDuration(Math.max(0, Math.min(59, ticks)));
-        d.teleport(to);
+        d.teleport(level(to));
     }
 
     /**
