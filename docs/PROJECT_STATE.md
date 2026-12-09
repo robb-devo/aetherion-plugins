@@ -3890,3 +3890,39 @@ rollback, no `!!`, 0 stack lines at de.aetherion (only the known Essentials vers
   the lane / bar.
 - **"hv" in the strip**: no code or font draws it. The rhythm strip now names its next tier (Steady Pick) from the
   first strike of the lesson.
+
+## The last mining polish (2026-12-09 night, cloud session, round `lastpolish`, Robb's run list R1..R36)
+
+Robb's last mining run before Combat; his list and the coordinator's four points (right side clean, Lullveins FPS +
+packet kicks, spawn menu clicks, English leftovers + Guide for veterans). Jars: Core, Items, Quests, Mining, Hub, Pit,
+Tutorial, AetherMobs; pack swap (text shader only); proxy: ViaVersion's packet limit off. Bundle on the never-merged
+branch `claude/lastpolish-deploy` (`deploy/lastpolish`: prep.sh = upload check, wipe-flag look and dry run in ONE ssh
+call, `--go` passes through), rehearsed on a fake network (dry run, full run, proxy restart, rollback).
+
+- **HUD (C1)**: HudNotes draw in a left column under the status tile (text shader card state 3, `PanelPalette.LEFT`);
+  top right keeps the mission card first and biggest, the side cards compact. Otto's card has one row per order;
+  `/otto` opens the Contract Office anywhere once Otto was met.
+- **Lullveins (C2, R26, R29, R32, R27)**: lamp item displays only near players (view 0.45), paternoster cages move only
+  near the shaft. Shape 6 (`LullShape.VERSION`): timber posts run down to the ground (`groundPosts`, beams and accents
+  count as ground; 266 floating posts -> 8 over the 8..11 deep halls), shafts lose their ladders and `LullGlide` carries
+  players (step in at the top: glide down; Jump at the foot: glide up to the next floor; seat ride on a marker stand).
+  No wild pets in Lullveins (`PetAccess.quietWorld`). The packet kicks are ViaVersion's `max-pps` on the proxy: off
+  there (`max-pps -1`, `tracking-period -1`); Paper's own limiter stays.
+- **Spawn menu (C3)**: click travels, Shift-click sets the spawn; the teleport line is a note, not chat.
+- **German (C4)**: isle hints, explore chests, storage, habitat discovery, Guide, isle places (`MineDistricts.BLURB_DE`,
+  kept in code so the live config needs no patch), crystal-find card, isle events. Guide treats account level >= 10
+  as a veteran (no newbie stop).
+- **Talk (R16, R28)**: the records board next to Ilse is FIXED (no billboard). `TalkUx` stages the bubble, chips and
+  card in front of the NPC when the head room is blocked (counter, low room: `clearPush` steps out up to PUSH_MAX).
+  `DialogPace` is speaker-aware: a new NPC takes over at once instead of waiting for the last one's clock.
+- **Isle (R10..R15, R17, R18, R22, R25)**: anvil take-out, kit armour skipped on `/morningbell done`, respawn clear of
+  the lift gate, rock variants mineable below the town, fewer mine mobs, Kalle at his crank left of the lift. Guidance:
+  back in town with a find in the Satchel, the compass turns to Ilse (`way_ilse`); after meeting her, to Brann's forge
+  (`way_forge`). Forge and Assay Office lines say what you do there. Events open with a card that explains them.
+- **Hub (R1, R5, R7)**: hub compass arrow to the moon gate; Pit's transfer lines go over the hotbar. The harbour's
+  boatmen sit in their skiffs and the boat's own oars row (Core `ClientSeat`: client-only rider + paddle flags via
+  ProtocolLib; the stern oar is only the fallback). The first-join "click to go to Lullvane" line is in none of our
+  plugins: the bundle's finder (`files.py find`) names the file it lives in.
+- **Not built (plan doc)**: UI system / minimap, Journal, client mod overhaul, Lullveins as a mineable 24 h hunt,
+  storytelling crews in the shafts, fewer houses in the isle town, real benches/chairs, beacon beam look. Picture 1
+  (teal and purple hollow frames in the night sky near the Shabby Mine exit) not pinned down from code.
