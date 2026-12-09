@@ -82,7 +82,7 @@ final class TrollKit extends RiteKit {
             eq.setChestplateDropChance(0f);
             eq.setBootsDropChance(0f);
         }
-        if (!sack) {
+        if (!sack && !modelled()) {
             sack = true;
             Location at = boss.getLocation();
             Follow bag = wear(stage.block(at, Material.BROWN_WOOL, null, null, -1),
@@ -920,8 +920,16 @@ final class TrollKit extends RiteKit {
         if (body != null && body.getEquipment() != null) {
             body.getEquipment().setHelmet(new ItemStack(Material.AIR));
         }
-        crown = stage.item(deathAt, rich(Material.GOLDEN_HELMET, TrimPattern.SNOUT),
-                Stage.model(Stage.v(0, 3.1, 0), new Quaternionf(), 0.8f), null, 15);
+        if (!modelled()) {
+            // the old dressed mob loses its helmet; the modelled troll's crown is part of his head and bursts with him
+            crown = stage.item(deathAt, rich(Material.GOLDEN_HELMET, TrimPattern.SNOUT),
+                    Stage.model(Stage.v(0, 3.1, 0), new Quaternionf(), 0.8f), null, 15);
+        }
+    }
+
+    @Override
+    protected int deathMoveTicks(int duration) {
+        return 36;
     }
 
     @Override
@@ -947,6 +955,7 @@ final class TrollKit extends RiteKit {
             }
         }
         if (tick == 38) {
+            bodyBurst(8);
             Stage.sound(deathAt, Sound.BLOCK_ANVIL_LAND, 1.6f, 0.4f);
             Stage.sound(deathAt, Sound.ENTITY_GENERIC_EXPLODE, 0.6f, 0.8f);
             coinBurst(deathAt, 24, 0.3, 0.5);

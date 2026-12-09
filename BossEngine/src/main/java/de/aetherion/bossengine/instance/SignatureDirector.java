@@ -414,13 +414,12 @@ final class SignatureDirector {
         }
     }
 
+    /** The players at the fight hear it on the caption plate; nobody else, and never in the chat. */
     private void shout(String line) {
         if (line == null || line.isBlank()) {
             return;
         }
-        org.bukkit.Bukkit.getOnlinePlayers().forEach(player ->
-                player.sendMessage(TextUtil.component(line))
-        );
+        de.aetherion.bossengine.util.BossSay.spoken(instance.getSpawnLocation(), 64, line);
     }
 
     private enum Theme {

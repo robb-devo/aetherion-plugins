@@ -125,6 +125,8 @@ final class PathwardenDirector {
     private final Set<UUID> rebukeHit = new HashSet<>();
     private int dazedTicks;
     private FightMusic music;
+    /** The modelled body he is seen in (null: the old dressed giant). */
+    private de.aetherion.bossengine.body.BossBody body;
 
     PathwardenDirector(BossInstance instance) {
         this.instance = instance;
@@ -150,6 +152,8 @@ final class PathwardenDirector {
             return;
         }
         dressIronGate(entity);
+        // his armour and blades are part of the body; what the armour protected stays on him as an attribute
+        body = de.aetherion.bossengine.body.BossBody.dress(instance.getPlugin(), entity, "pathwarden");
         spinCd = 60;
         smashCd = 40;
         verdictCd = 120;
@@ -170,6 +174,7 @@ final class PathwardenDirector {
     void abort() {
         stopMusic();
         clearProps();
+        dropBody();
         deathTicks = -1;
         spinPhase = -1;
         beamPhase = -1;
@@ -194,13 +199,18 @@ final class PathwardenDirector {
         if (entity != null && entity.isValid()) {
             entity.setInvulnerable(true);
             entity.setGravity(false);
-            entity.setGlowing(true);
+            de.aetherion.bossengine.body.BossBody.glow(entity, true);
             entity.setVelocity(new Vector(0, 0, 0));
             if (entity instanceof Mob mob) {
                 mob.setAI(false);
                 mob.setAware(false);
             }
             clearHands(entity);
+        }
+        if (body != null) {
+            // the steel leaves his hands: the blades of light that rise from here are the death show's own
+            body.release();
+            body.hide("blade", true);
         }
         World world = deathFocus.getWorld();
         world.playSound(deathFocus, Sound.ENTITY_WITHER_SPAWN, 0.7f, 0.5f);
@@ -209,6 +219,13 @@ final class PathwardenDirector {
         shout("&4&lPathwarden&7: &fThe gate keeps the toll.");
         stopMusic();
         initEnergyBlades(deathFocus);
+        if (body != null && body.alive()) {
+            // the light rises from where his blades really were
+            deathAzureStart = body.point("blade_r");
+            deathCrimsonStart = body.point("blade_l");
+            bladeAzure = deathAzureStart.clone();
+            bladeCrimson = deathCrimsonStart.clone();
+        }
         return true;
     }
 
@@ -293,6 +310,7 @@ final class PathwardenDirector {
             music.tick();
         }
         fx.tick();
+        tickBody();
         if (isDying()) {
             return tickDeath();
         }
@@ -310,7 +328,9 @@ final class PathwardenDirector {
             return false;
         }
         if (dazedTicks > 0) {
-            dazedTicks--;
+            if (--dazedTicks == 0) {
+                pose(null, 0);
+            }
             return false;
         }
         maybeStartBeam(entity);
@@ -338,6 +358,37 @@ final class PathwardenDirector {
         }
         slowCrawl(entity);
         return false;
+    }
+
+    /** The body follows the giant: a giant has no path finding and is turned by hand, so the body is too. */
+    private void tickBody() {
+        if (body == null) {
+            return;
+        }
+        LivingEntity entity = instance.getEntity();
+        if (entity != null && entity.isValid()) {
+            body.face(entity.getLocation().getYaw());
+        }
+        body.tick();
+    }
+
+    /** Plays a move of the body; null lets a held one go. Nothing happens for the old dressed giant. */
+    private void pose(String move, int ticks) {
+        if (body == null) {
+            return;
+        }
+        if (move == null) {
+            body.release();
+        } else {
+            body.play(move, ticks);
+        }
+    }
+
+    private void dropBody() {
+        if (body != null) {
+            body.remove();
+            body = null;
+        }
     }
 
     /** Keeps the polar track of everyone near him, the data the cage and the beam lead with. */
@@ -476,6 +527,8 @@ final class PathwardenDirector {
         crowdTicks = 0;
         rebukeCd = instance.healthPercent() <= 50.0 ? 100 : 140;
         rebukeTick = 0;
+        // both blades over his head and into the floor: they land on the tick the wave starts
+        pose("slam", Math.round(REBUKE_TELL / 0.35f));
         rebukeAt = ground(at);
         rebukeHit.clear();
         World world = entity.getWorld();
@@ -544,6 +597,7 @@ final class PathwardenDirector {
 
     private void beginSpin(LivingEntity entity) {
         spinPhase = 0;
+        pose("spread", SPIN_WINDUP);
         spinYaw = entity.getLocation().getYaw();
         fx.cycloneBegin(entity.getLocation());
         World world = entity.getWorld();
@@ -627,6 +681,7 @@ final class PathwardenDirector {
     /** Reeling: he stands, stars circle his helm, and charged hits get the opening bonus. */
     private void daze(LivingEntity entity, int ticks) {
         dazedTicks = ticks;
+        pose("stagger", Math.min(12, ticks));
         Openings.open(entity, ticks);
         fx.dazed(entity.getLocation().add(0, entity.getHeight() + 0.6, 0), ticks);
     }
@@ -667,6 +722,7 @@ final class PathwardenDirector {
         beamPhase = 0;
         beamTick = 0;
         beamTarget = null;
+        pose("reach", 24);
         Player first = nearest(entity, 36);
         beamFocus = first != null
                 ? ground(first.getLocation())
@@ -936,6 +992,7 @@ final class PathwardenDirector {
             return false;
         }
         clearProps();
+        dropBody();
         if (entity != null && entity.isValid()) {
             entity.remove();
         }
@@ -995,6 +1052,7 @@ final class PathwardenDirector {
         fx.halo("smash", at, SMASH_RADIUS, last ? WardenFx.WHITE_TONE : WardenFx.CRIMSON_TONE);
         fx.halo("smashFill", at, 0.8 + t * (SMASH_RADIUS - 0.8), WardenFx.AZURE_TONE);
         if (smashCd == SMASH_TELL) {
+            pose("windup", SMASH_TELL);
             world.playSound(at, Sound.ITEM_ARMOR_EQUIP_IRON, 1.1f, 0.5f);
             world.playSound(at, Sound.BLOCK_GRINDSTONE_USE, 0.6f, 0.55f);
         }
@@ -1002,6 +1060,7 @@ final class PathwardenDirector {
 
     private void smashImpact(LivingEntity entity) {
         Location at = entity.getLocation();
+        pose("strike", 16);
         fx.haloOff("smash");
         fx.haloOff("smashFill");
         fx.smash(at, SMASH_RADIUS);
@@ -1187,14 +1246,7 @@ final class PathwardenDirector {
         for (int i = 0; i < 36; i++) {
             double ang = Math.toRadians(i * 10);
             double r = 2.8;
-            world.spawnParticle(
-                    Particle.DUST,
-                    strike.getX() + Math.cos(ang) * r,
-                    strike.getY() - 1.2,
-                    strike.getZ() + Math.sin(ang) * r,
-                    2, 0, 0, 0,
-                    new Particle.DustOptions(i % 2 == 0 ? AZURE : CRIMSON, 1.6f)
-            );
+            de.aetherion.core.api.Vfx.puff(new org.bukkit.Location(world, strike.getX() + Math.cos(ang) * r, strike.getY() - 1.2, strike.getZ() + Math.sin(ang) * r), Particle.DUST, 2, 0.0);
         }
     }
 
@@ -1207,27 +1259,36 @@ final class PathwardenDirector {
             }
             entity.playHurtAnimation(0f);
         }
+        if (body != null) {
+            body.hide("head", true);
+            body.hide("eyes", true);
+            body.hurt();
+        }
         Location head = strike.clone().add(0, 1.6, 0);
         if (!de.aetherion.core.api.Vfx.chips(head, Material.IRON_BLOCK.createBlockData(), 26, 1.1)) {
-            world.spawnParticle(Particle.BLOCK, head, 60, 1.2, 0.8, 1.2, 0.2, Material.IRON_BLOCK.createBlockData());
+            de.aetherion.core.api.Vfx.puff(head, Particle.BLOCK, 60, 1.2, Material.IRON_BLOCK.createBlockData());
         }
-        world.spawnParticle(Particle.BLOCK, head, 24, 1.0, 0.6, 1.0, 0.2, Material.LAPIS_BLOCK.createBlockData());
+        de.aetherion.core.api.Vfx.puff(head, Particle.BLOCK, 24, 1.0, Material.LAPIS_BLOCK.createBlockData());
         world.playSound(head, Sound.ENTITY_ITEM_BREAK, 1.4f, 0.5f);
         world.playSound(head, Sound.BLOCK_ANVIL_BREAK, 1.1f, 0.6f);
         Location floor = deathFocus.clone().add(0, 0.2, 0);
         if (!de.aetherion.core.api.Vfx.wave(floor, WHITE, 8.5, 16)) {
             for (int i = 0; i < 48; i++) {
                 double ang = Math.PI * 2 * i / 48.0;
-                world.spawnParticle(Particle.CLOUD, floor.clone().add(Math.cos(ang) * 4.0, 0, Math.sin(ang) * 4.0),
-                        0, Math.cos(ang) * 0.35, 0.02, Math.sin(ang) * 0.35);
+                de.aetherion.core.api.Vfx.puff(floor.clone().add(Math.cos(ang) * 4.0, 0, Math.sin(ang) * 4.0),
+                        Particle.CLOUD, 1, 0.3);
             }
         }
     }
 
     /** The headless body sways and sinks to its knees; dust and grit burst off the floor around him. */
     private void collapse(World world, LivingEntity entity, double t) {
+        if (body != null && deathTicks == 103) {
+            body.play("death", SHATTER_TICK - 103 - 4);
+        }
         if (entity != null && entity.isValid()) {
-            Location at = deathFocus.clone().add(0, -0.05 - deathSink, 0);
+            // the modelled body drops to its knees by itself; only the old dressed giant is sunk into the floor
+            Location at = deathFocus.clone().add(0, body != null ? 0.0 : -0.05 - deathSink, 0);
             at.setYaw(deathFocus.getYaw() + (float) (Math.sin(deathTicks * 0.9) * 6.0 * (1.0 - t)));
             at.setPitch(0f);
             instance.runInternalTeleport(() -> {
@@ -1239,8 +1300,8 @@ final class PathwardenDirector {
         Location floor = deathFocus.clone().add(0, 0.3, 0);
         org.bukkit.block.data.BlockData ground = floorBlock();
         if (deathTicks % 2 == 0) {
-            world.spawnParticle(Particle.BLOCK, floor, 22, 2.8, 0.3, 2.8, 0.0, ground);
-            world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, floor, 3, 2.2, 0.1, 2.2, 0.01);
+            de.aetherion.core.api.Vfx.puff(floor, Particle.BLOCK, 22, 2.8, ground);
+            de.aetherion.core.api.Vfx.puff(floor, Particle.CAMPFIRE_COSY_SMOKE, 3, 2.2);
         }
         if (deathTicks % 6 == 0) {
             world.playSound(floor, Sound.BLOCK_DEEPSLATE_BREAK, 1.2f, 0.45f);
@@ -1252,7 +1313,7 @@ final class PathwardenDirector {
             world.playSound(floor, Sound.ENTITY_IRON_GOLEM_DAMAGE, 1.3f, 0.4f);
             world.playSound(floor, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 0.5f);
             if (!de.aetherion.core.api.Vfx.chips(floor, ground, 30, 1.0)) {
-                world.spawnParticle(Particle.BLOCK, floor, 80, 3.2, 0.4, 3.2, 0.3, ground);
+                de.aetherion.core.api.Vfx.puff(floor, Particle.BLOCK, 80, 3.2, ground);
             }
             de.aetherion.core.api.Vfx.wave(floor, Color.fromRGB(190, 180, 165), 6.5, 14);
         }
@@ -1266,8 +1327,11 @@ final class PathwardenDirector {
             if (equipment != null) {
                 equipment.clear();
             }
-            entity.setGlowing(false);
+            de.aetherion.bossengine.body.BossBody.glow(entity, false);
             entity.setInvisible(true);
+        }
+        if (body != null) {
+            body.shatter(14);
         }
         world.playSound(core, Sound.ENTITY_GENERIC_EXPLODE, 1.6f, 0.55f);
         world.playSound(core, Sound.ENTITY_IRON_GOLEM_DEATH, 1.4f, 0.45f);
@@ -1287,9 +1351,9 @@ final class PathwardenDirector {
             de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.END_ROD, 80, 2.4, null);
             de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.SOUL_FIRE_FLAME, 40, 2.0, null);
         }
-        world.spawnParticle(Particle.BLOCK, core, 70, 2.6, 2.6, 2.6, 0.4, Material.IRON_BLOCK.createBlockData());
-        world.spawnParticle(Particle.BLOCK, core, 25, 2.2, 2.2, 2.2, 0.4, Material.LAPIS_BLOCK.createBlockData());
-        world.spawnParticle(Particle.BLOCK, core, 25, 2.2, 2.2, 2.2, 0.4, Material.REDSTONE_BLOCK.createBlockData());
+        de.aetherion.core.api.Vfx.puff(core, Particle.BLOCK, 70, 2.6, Material.IRON_BLOCK.createBlockData());
+        de.aetherion.core.api.Vfx.puff(core, Particle.BLOCK, 25, 2.2, Material.LAPIS_BLOCK.createBlockData());
+        de.aetherion.core.api.Vfx.puff(core, Particle.BLOCK, 25, 2.2, Material.REDSTONE_BLOCK.createBlockData());
         bloodBurst(world, core);
         net.kyori.adventure.title.Title.Times times = net.kyori.adventure.title.Title.Times.times(
                 java.time.Duration.ofMillis(150), java.time.Duration.ofMillis(2600), java.time.Duration.ofMillis(800));
@@ -1304,10 +1368,10 @@ final class PathwardenDirector {
         Location spot = deathFocus.clone().add(0, 0.6, 0);
         if (deathTicks % 3 == 0 && !de.aetherion.core.api.Vfx.motes(spot, t < 0.5 ? AZURE : CRIMSON, 3, 1.8,
                 new Vector(0, 1.8, 0), 30)) {
-            world.spawnParticle(Particle.END_ROD, spot, 4, 1.6, 0.4, 1.6, 0.02);
+            de.aetherion.core.api.Vfx.puff(spot, Particle.END_ROD, 4, 1.6);
         }
         if (deathTicks % 5 == 0) {
-            world.spawnParticle(Particle.SOUL, spot, 3, 1.4, 0.2, 1.4, 0.01);
+            de.aetherion.core.api.Vfx.puff(spot, Particle.SOUL, 3, 1.4);
         }
     }
 
@@ -1493,11 +1557,13 @@ final class PathwardenDirector {
         return type != null ? type : PotionEffectType.getByName("SLOW");
     }
 
+    /** His words on the caption plate, the narration as a note; never the chat. */
     private void shout(String line) {
-        for (Player player : instance.getSpawnLocation().getWorld().getPlayers()) {
-            if (player.getLocation().distanceSquared(instance.getSpawnLocation()) <= 48 * 48) {
-                player.sendMessage(TextUtil.component(line));
-            }
+        Location at = instance.getSpawnLocation();
+        if (line.contains("&7: &f")) {
+            de.aetherion.bossengine.util.BossSay.spoken(at, 48, line);
+        } else {
+            de.aetherion.bossengine.util.BossSay.near(at, 48, instance.getTemplate().getDisplayName(), line);
         }
     }
 
@@ -1506,6 +1572,7 @@ final class PathwardenDirector {
         spinPhase = -1;
         rebukeTick = -1;
         dazedTicks = 0;
+        pose(null, 0);
         fx.clear();
     }
 

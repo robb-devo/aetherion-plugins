@@ -367,18 +367,19 @@ public class RecipeRegistry {
          * =====================================================
          */
 
+        // Combat II: 16 bones a piece like the blade, not 32 (combat plan 2026-12-08, the four rites' chapter)
         registerLadderMix(
                 "combat_helmet_2", RecipeCategory.COMBAT, customItem.createCombatHelmet2(), Rarity.RARE,
-                customItem.createCombatHelmet(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE));
+                customItem.createCombatHelmet(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE, 8));
         registerLadderMix(
                 "combat_chestplate_2", RecipeCategory.COMBAT, customItem.createCombatChestplate2(), Rarity.RARE,
-                customItem.createCombatChestplate(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE));
+                customItem.createCombatChestplate(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE, 8));
         registerLadderMix(
                 "combat_leggings_2", RecipeCategory.COMBAT, customItem.createCombatLeggings2(), Rarity.RARE,
-                customItem.createCombatLeggings(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE));
+                customItem.createCombatLeggings(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE, 8));
         registerLadderMix(
                 "combat_boots_2", RecipeCategory.COMBAT, customItem.createCombatBoots2(), Rarity.RARE,
-                customItem.createCombatBoots(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE));
+                customItem.createCombatBoots(), new ItemStack(Material.IRON_INGOT), new ItemStack(Material.BONE, 8));
 
         registerLadderMix(
                 "combat_helmet_3", RecipeCategory.COMBAT, customItem.createCombatHelmet3(), Rarity.EPIC,

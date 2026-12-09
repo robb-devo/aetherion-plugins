@@ -37,6 +37,12 @@ public final class BorderlandsSalvage implements Listener {
     static final double SILK_SECOND = 0.35;
     static final double BARB_PILLAGER = 0.3;
     static final double BARB_VINDICATOR = 0.55;
+    /**
+     * Old iron (2026-12-09, the combat road): husks and zombies still wear a buckle now and then, raiders always
+     * carry a blade's worth. Plain iron ingots, so Cinder's six and the Iron Combat Sword's 32 come out of the waste
+     * itself; about one ingot in four kills, more from the wrecks of the lost patrol.
+     */
+    static final double IRON_WALKER = 0.45;
 
     /** Cinder's mark once she has taken the materials (Quests HookChain.PAID). */
     private static final String HOOK_PAID = "cinder_hook_paid";
@@ -59,7 +65,9 @@ public final class BorderlandsSalvage implements Listener {
         EntityType type = dead.getType();
         boolean spider = type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER;
         boolean raider = type == EntityType.PILLAGER || type == EntityType.VINDICATOR;
-        if (!spider && !raider) {
+        boolean walker = type == EntityType.HUSK || type == EntityType.ZOMBIE || type == EntityType.ZOMBIE_VILLAGER
+                || type == EntityType.DROWNED;
+        if (!spider && !raider && !walker) {
             return;
         }
         Player killer = dead.getKiller();
@@ -71,36 +79,60 @@ public final class BorderlandsSalvage implements Listener {
             return;
         }
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        CustomItem items = new CustomItem(plugin.getItemManager());
-        ItemStack loot;
+        boolean german = AetherServices.german(killer);
+        // old iron: what the dead of the waste still wear (the combat road's hook and blades without a trip to the mine)
+        int iron = 0;
+        if (walker && random.nextDouble() < IRON_WALKER) {
+            iron = 1;
+        } else if (raider) {
+            iron = type == EntityType.VINDICATOR ? 2 : 1;
+        }
+        if (iron > 0) {
+            give(killer, new ItemStack(org.bukkit.Material.IRON_INGOT, iron), at);
+        }
+        ItemStack loot = null;
         if (spider) {
-            if (random.nextDouble() >= SILK_CHANCE) {
-                return;
+            if (random.nextDouble() < SILK_CHANCE) {
+                loot = new CustomItem(plugin.getItemManager()).createBorderlandSilk();
+                loot.setAmount(random.nextDouble() < SILK_SECOND ? 2 : 1);
             }
-            loot = items.createBorderlandSilk();
-            loot.setAmount(random.nextDouble() < SILK_SECOND ? 2 : 1);
-        } else {
+        } else if (raider) {
             double chance = type == EntityType.VINDICATOR ? BARB_VINDICATOR : BARB_PILLAGER;
             boolean sure = sureBarb(killer);
-            if (!sure && random.nextDouble() >= chance) {
-                return;
+            if (sure || random.nextDouble() < chance) {
+                if (sure) {
+                    killer.getPersistentDataContainer().set(barbSure, PersistentDataType.BYTE, (byte) 1);
+                }
+                loot = new CustomItem(plugin.getItemManager()).createRaiderBarb();
             }
-            if (sure) {
-                killer.getPersistentDataContainer().set(barbSure, PersistentDataType.BYTE, (byte) 1);
-            }
-            loot = items.createRaiderBarb();
         }
-        int amount = loot.getAmount();
-        Map<Integer, ItemStack> overflow = killer.getInventory().addItem(loot.clone());
+        StringBuilder line = new StringBuilder();
+        if (loot != null) {
+            int amount = loot.getAmount();
+            give(killer, loot.clone(), at);
+            line.append("§a+").append(amount).append(' ').append(spider
+                    ? (german ? "§fGrenzland-Seide" : "§fBorderland Silk")
+                    : (german ? "§6Plünderer-Widerhaken" : "§6Raider's Barb"));
+        }
+        if (iron > 0) {
+            if (line.length() > 0) {
+                line.append(" §8· ");
+            }
+            line.append("§a+").append(iron).append(german ? " §7Altes Eisen" : " §7Old Iron");
+        }
+        if (line.length() == 0) {
+            return;
+        }
+        ActionBarLane.show(killer, Component.text(line.toString()));
+        killer.playSound(killer.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.6f,
+                loot == null ? 0.7f : spider ? 1.5f : 0.9f);
+    }
+
+    private static void give(Player killer, ItemStack stack, Location at) {
+        Map<Integer, ItemStack> overflow = killer.getInventory().addItem(stack);
         for (ItemStack rest : overflow.values()) {
             at.getWorld().dropItemNaturally(at, rest);
         }
-        boolean german = AetherServices.german(killer);
-        String name = spider
-                ? (german ? "§fGrenzland-Seide" : "§fBorderland Silk")
-                : (german ? "§6Plünderer-Widerhaken" : "§6Raider's Barb");
-        ActionBarLane.show(killer, Component.text("§a+" + amount + " " + name));
-        killer.playSound(killer.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.6f, spider ? 1.5f : 0.9f);
     }
 
     /**

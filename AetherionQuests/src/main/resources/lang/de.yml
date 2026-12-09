@@ -298,6 +298,8 @@ ui:
     name_forage: "Foraging"
     name_fish: "Fishing"
     name_none: "Kein Pfeil"
+    name_combat: "Kampf"
+    combat_started: "Dein Weg ist jetzt Kampf. Miss Ledger oder das Journal stellen ihn zurück."
     title_roads: "Die Wege"
     chooser: "Wege:"
     not_yet: "§7Erst öffnet Miss Ledger die Wege."
@@ -306,6 +308,25 @@ ui:
     bones_ground: "Knochen bleiben bis Level 5 am Boden liegen."
     label:
       ledger: "Sprich mit Miss Ledger · die Wege"
+      # the combat road (listener/FightRoad.java, 2026-12-09)
+      k1_report: "Melde dich bei Sergeant Vex · zehn erledigt"
+      k1_kills: "Vex' Lektion: Monster hinter seinem Hof {n}/10"
+      k2_armour: "Herstellen: Combat-Rüstung {n}/4 · Rezeptbuch"
+      k3_field: "Jage im Ödland: Seide {s} · Widerhaken {b} · Altes Eisen {i}"
+      k4_warden: "Sprich mit dem Rite Warden · Geisterfänger"
+      k4_essence: "Füll den Geisterfänger: Essenz {n}/{of}"
+      k4_altar: "Ruf {boss} am Pulver-Altar"
+      k5_report: "Melde dich beim Rite Warden · dein Lohn"
+      k5_altar: "Ruf {boss} am Altar · Riten {n}"
+      k5_essence: "Füll den Geisterfänger: Essenz {e}/{of} · Riten {n}"
+      k5_forge_field: "Combat II {n}/5: Altes Eisen {i} · Knochen {o}"
+      k5_forge: "Herstellen: Combat II {n}/5 · Rezeptbuch"
+      k6_hunt: "Jage hinter der Altar-Linie: Sturdy und Brute {n}/{of}"
+      k6_field: "Combat III {n}/2: Compressed Bone {o} · Compressed Rotten Flesh {f}"
+      k6_forge: "Herstellen: Combat III {n}/2 · Rezeptbuch"
+      k7_proctor: "Bring deinen Crypt Spirit zum Proctor · Kolosseum"
+      k7_ring: "Ruf den Pathwarden · die Marke im Ring"
+      k7_essence: "Füll den Fänger in der Crypt: Crypt-Essenz {n}/{of}"
       surveyor: "Bring deine Seite zum Surveyor · er stempelt sie"
       trolls: "Bau hier Erz ab, bis ein Erz-Troll herauskriecht"
       troll: "Schlag den Erz-Troll mit der Spitzhacke"
@@ -361,6 +382,7 @@ ui:
       capital: "die Hauptstadt"
       mine: "Shabby Mine"
       borderlands: "Borderlands"
+      colosseum: "Kolosseum"
       mine_isle: "Mining-Insel"
       lullveins: "Lullveins"
       ore_ridge: "Ore Ridge"
@@ -370,6 +392,31 @@ ui:
       harbour: "Anker Harbour"
     status:
       ledger: "Als Nächstes: Miss Ledger in der Hauptstadt. Deine Akte wartet auf ihren Stempel."
+      # the combat road (listener/FightRoad.java, 2026-12-09)
+      k1: "Als Nächstes: Sergeant Vex am Tor zu den Borderlands, östlich von Tempers Schmiede. Alles, was dieser Weg braucht, liegt hinter seinem Tor."
+      k1_kills: "Vex' Hof hinter dem Tor ist sicherer Boden: Kein Monster kommt hinein, und von drinnen triffst du keins. Geh hinaus ins Feld; jede Art zählt."
+      k1_report: "Als Nächstes: zurück zu Sergeant Vex am Tor. Zehn sind erledigt."
+      k2_sword: "Als Nächstes: dein Combat Sword aus Vex' Schutt, 2 Bruchstein und ein Stock im Rezeptbuch."
+      k2_armour: "Als Nächstes: Combat-Rüstung aus dem restlichen Schutt, 24 Bruchstein für alle vier Teile. Zieh sie an: Das Ödland zerreißt Leder."
+      k3_cinder: "Als Nächstes: Cinder, die Späherin, in ihrem Lager ein paar Schritte im Ödland. Sie knüpft Enterhaken."
+      k3_field: "Spinnen tragen die Seide, Plünderer den Widerhaken, und Husks und Zombies tragen noch altes Eisen. Der erste Plünderer hat immer einen Widerhaken."
+      k3_ready: "Als Nächstes: Cinder. Seide, Widerhaken und Eisen hast du in der Tasche."
+      k3_tie: "Als Nächstes: Cinder. Sie knüpft den Haken, während du zusiehst."
+      k4_warden: "Als Nächstes: der Rite Warden in seinem Steinkreis, tiefer im Ödland. Er bindet dir einen Geisterfänger. Dein Haken greift jeden Block bis 42 Blöcke weit."
+      k4_essence: "Jedes Monster hier draußen lässt Essenz in deinem Fänger, fünfzehn füllen eine Phiole. Bleib diesseits des Altars: Dahinter schlagen sie viel härter zu."
+      k4_altar: "Als Nächstes: der Pulver-Altar unter dem Lichtstrahl. Phiole in die Hand, Rechtsklick aufs graue Pulver. Gelbes ! parieren, rotes !! ausweichen."
+      k5_report: "Als Nächstes: der Rite Warden. Dein erster Ritus ist gewonnen, er zahlt dafür."
+      k5_altar: "Als Nächstes: der Pulver-Altar. Jeder der vier kämpft auf seine Art und zahlt seine eigene Beute. Der Warden stimmt eine Phiole für 40 Münzen um: Halt sie ihm hin."
+      k5_essence: "Nächste Phiole: {boss}. Schmiede unterwegs Combat II: Jedes Teil braucht sein Combat-Teil, 32 Eisen und 16 Knochen. In den Wracks der verschollenen Patrouille liegt altes Eisen."
+      k5_forge_field: "Alle vier Riten gehören dir. Jetzt Combat II, Teil für Teil: je 32 Eisen und 16 Knochen. Skelette lassen die Knochen fallen; altes Eisen geben die Wracks der verschollenen Patrouille und die Toten selbst."
+      k5_forge: "Als Nächstes: ein Combat-II-Teil im Rezeptbuch: sein Combat-Teil, 32 Eisen und 16 Knochen. Die Klinge zuerst."
+      k6_hunt: "Hinter dem Altar zahlt das Ödland fünfmal so viele Knochen, und Brutes lassen sie gepresst fallen. Sie schlagen hart zu: Combat II an, Gelb parieren, Rot ausweichen."
+      k6_field: "Combat III, Klinge und Brustplatte: je zwei Compressed Bone und zwei Compressed Rotten Flesh. Brutes lassen sie fertig fallen; 128 einfache pressen sich im Rezeptbuch zu einem."
+      k6_forge: "Als Nächstes: Combat III im Rezeptbuch: das Combat-II-Teil, zwei Compressed Bone und zwei Compressed Rotten Flesh."
+      k7_essence: "Die Crypt ist alles unter dem Ödland; das Sinkhole führt hinab. Ihre Toten schlagen am härtesten zu und füllen deinen Fänger mit der tieferen Essenz: zehn für einen Crypt Spirit."
+      k7_proctor: "Als Nächstes: der Proctor am Kolosseum, westlich der Hauptstadt. Für deinen Crypt Spirit öffnet er den Ring. Der Pathwarden ist für drei gebaut: Bring Freunde mit."
+      k7_ring: "Als Nächstes: die leuchtende Marke im Ring des Kolosseums, mit deinem Crypt Spirit in der Hand. Der Pathwarden ist für drei gebaut: Bring Freunde mit."
+      combat_done: "Der Pathwarden liegt, und das Ödland gehört dir. Jede Phiole ruft wieder einen Boss, die Crypt zahlt am besten, und ab Level 75 wartet die Fähre ins Exil."
       m1a_foreman: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt Eisen, danach tragen Erz-Trolle Blaupausen-Seiten."
       m1a_page: "Als Nächstes: der Surveyor, tiefer in der Shabby Mine. Sein Stempel öffnet die Mining-Insel, und das Eisen hier unten wird dein Enterhaken."
       m1a_trolls: "Als Nächstes: Erz-Trolle in der Shabby Mine. Ihre Seiten gehen an den Surveyor, und sein Stempel öffnet die Mining-Insel."
@@ -595,7 +642,7 @@ quests:
     description: "Temper will einen Booster an deiner Ausrüstung sehen — eingesetzt am Amboss (an seiner Schmiede oder im Journal)."
   border_rites:
     title: "Border-Riten"
-    description: "Spirit-Fläschchen farmen, am Pulver-Altar zünden — ein Borderlands-Boss."
+    description: "Füll den Geisterfänger, zünde die Phiole am Pulver-Altar und besiege den Boss, den sie ruft."
   lesson_manager:
     title: "Dein erstes Talent"
     description: "Miss Ledger will ein Talent in einem Talent-Platz sehen und deinen Codex offen. Journal › Charakter › Skills."
@@ -748,7 +795,7 @@ dialogs:
   # ---------------------------------------------------------------- Borderlands (Hub pass owns these — unchanged)
   rite_keeper_intro:
     - "Ich bin der Rite Warden. Ich rufe die alten Bosse der Borderlands. Du besiegst sie."
-    - "Monster hier draußen lassen manchmal eine Phiole fallen, einen §cBorderlands Spirit§f. Hast du eine, führt dich der gelbe Pfeil oben zum Altar."
+    - "Ich binde dir einen Geisterfänger: Was du hier draußen tötest, lässt seine Essenz darin. Fünfzehn füllen eine Phiole, einen §cBorderlands Spirit§f, und der Pfeil führt dich zum Altar."
     - "Phiole in die Hand, Rechtsklick auf das graue Pulver. Zehn Sekunden später steht der Boss da. Einmal besiegen, dann hast du bestanden."
   arena_proctor_intro:
     - "Proctor. Dieser Ring bedeutete mal etwas. Dann wurden die Leute vorsichtig."
@@ -1622,6 +1669,9 @@ talk:
         echo: "Ich angle."
         line: "§bTackle§f, ganz vorne am Hafenpier. Rute, Geduld, fünf Fische."
         line_done: "§bTackle§f steht noch am Pier. Frag ihn, wo die großen hin sind."
+      combat:
+        label: "Kampf · Borderlands"
+        echo: "Ich will kämpfen."
       steel:
         label: "Kampf · Vex"
         echo: "Was zum Draufhauen."
@@ -1851,6 +1901,9 @@ talk:
     done_crypt: "Stärkere warten in der §5Crypt§f, den Höhlen unter den Borderlands. Die Monster dort lassen Crypt-Phiolen fallen. Der §6Proctor§f im Kolosseum zeigt dir, was du damit machst."
     done_gear: "Aber nicht in dieser Ausrüstung. Hol dir erst bessere Rüstung. Die Crypt schlägt viel härter zu."
     done_mine: "Für dich als Nächstes: das Mining-Pad bei der Shabby Mine. Old Wick wartet auf der Mining-Insel."
+    done_first: "Ein Ritus gewonnen, {player}. Drei weitere warten da draußen, und jeder kämpft auf seine Art."
+    done_tune: "Dein Fänger füllt die nächste Phiole für einen, den du noch nicht besiegt hast. Willst du einen anderen? Halt mir die Phiole hin: vierzig Münzen."
+    done_iron: "Und zieh Eisen an, bevor du hinter den Altar gehst. Die Patrouille, die nie zurückkam, hat genug davon liegen lassen."
   ash_scout:
     # The first Grappling Hook (listener/HookChain.java)
     hook_intro: "Mauern halten Soldaten auf. Späher klettern. Ich gehe mit meinem eigenen Haken die Klippen hoch."
@@ -1864,6 +1917,7 @@ talk:
   vex:
     # strand B1: no blade yet when the steel lesson starts (listener/Strands#onAccepted)
     no_blade: "Noch keine Klinge? Zwei Bruchstein und ein Stock, Rezeptbuch. Stein gibt's in der Shabby Mine, Bäume hinterm Tor."
+    rubble: "Schutt von der Mauer, und ein Stock. Rezeptbuch: erst ein Combat Sword, dann Rüstung. Da draußen reißt Leder."
     combat_stamp: "Jetzt §dMiss Ledgers§f Stempel. §e/capital§f — den Teleport hast du."
     combat_kit: "Vor dem Ödland: ein Combat-Talent in einen Talent-Platz, Schadens-Booster an die Klinge."
     combat_pass: "Ausreichend. Bestanden — für heute."
@@ -2375,6 +2429,10 @@ talk:
   strand:
     goal:
       ledger: "Miss Ledger"
+      kit: "deine Combat-Ausrüstung aus Vex' Schutt"
+      rites: "die vier Riten der Borderlands"
+      far_waste: "das Ödland hinter der Altar-Linie"
+      pathwarden: "der Pathwarden im Kolosseum"
       foreman: "der Shaft Foreman in der Shabby Mine"
       surveyor: "der Surveyor, tiefer in der Shabby Mine"
       trolls: "die Erz-Trolle in der Shabby Mine"
@@ -2402,7 +2460,19 @@ talk:
     ledger_closing: "Gestempelt und abgelegt, {player}. Jetzt ist jeder Weg offen; ich würde hier anfangen: {goal}."
     ledger_closing_open: "Gestempelt und abgelegt, {player}. Jetzt steht dir jeder Weg offen. Ich würde mit Mining anfangen, aber die Wahl liegt bei dir."
     ledger_held: "Du hast noch {quest}; der Pfeil bleibt dort, bis du sie abgibst."
-    warden_spirit: "Dein erster Spirit geht auf mich. Danach zahlen die Borderlands sie selbst aus."
+    # the combat road: the Rite Warden's catcher and his re-tuning (listener/FightRoad.java, RiteTuning.java)
+    warden_catcher: "Halt still. Dieser Knoten ist ein Geisterfänger: Was du hier draußen tötest, lässt seine Essenz darin. Fünfzehn füllen eine Phiole."
+    warden_boss_waits: "Dein Boss steht am Altar und heilt sich. Geh hin und mach ein Ende."
+    warden_has_vial: "Du trägst {boss} bei dir. Der Altar liegt südlich von hier, unter dem Lichtstrahl: Phiole in die Hand, Rechtsklick aufs graue Pulver."
+    warden_essence: "Dein Fänger hält {n} von {of}. Töte weiter, diesseits des Altars."
+    tune_offer: "Die ruft {boss}. Für {cost} Münzen stimme ich sie auf einen anderen um. Auf welchen?"
+    tune_leave:
+      label: "Lass sie so"
+      echo: "Lass sie, wie sie ist."
+    tune_left: "Dann bleibt sie, wie sie ist. Der Altar liegt südlich von hier."
+    tune_no_vial: "Halt mir die Phiole hin, in der Hand."
+    tune_poor: "Vierzig Münzen, {player}. Die Toten arbeiten umsonst; ich nicht."
+    tune_done: "Fertig. Jetzt ruft sie {boss}."
     signature_timber: "Foraging zwanzig, {player}. Bring mir ein Elderbark Heartwood; nur die Eichen auf der Foraging-Insel lassen es fallen."
     signature_larder: "Farming zwanzig, {player}. Eine Prize Crop für mein Regal, und ich zahle besser als der Markt."
     signature_scaler: "Fishing zwanzig, {player}. Ein Trophy Fish auf meine Waage, und ich zahle besser als Odile."
@@ -3080,9 +3150,9 @@ cast:
   rite_keeper:
     accept: "Ich zünde es an."
     decline: "Noch nicht."
-    on_accept: ["Gut. Jag, bis eine Phiole fällt. Dann folg dem gelben Pfeil."]
+    on_accept: ["Gut. Halt still, ich binde dir den Fänger. Dann jag, bis er voll ist."]
     on_decline: ["Geister sind geduldig. Ich weniger."]
-    returning: ["Noch keine Phiole, {player}? Weiter jagen. Stärkere Monster lassen sie öfter fallen.", "Hast du eine? Folg dem gelben Pfeil zum Altar und mach mit ihr Rechtsklick aufs graue Pulver."]
+    returning: ["Fänger noch nicht voll, {player}? Weiter jagen. Stärkere Monster füllen ihn schneller.", "Hast du eine Phiole? Folg dem Pfeil zum Altar und mach mit ihr Rechtsklick aufs graue Pulver."]
     greet_new: ["Willkommen in den Grenzlanden, {player}. Die Ödnis behält jeden im Auge, der herkommt."]
     greet: ["Die Geister regen sich, wenn du vorbeigehst, {player}. Sie erinnern sich an dich."]
     greet_grad: ["Die Ödnis beobachtet dich, {player}. Ich glaub, sie ist beeindruckt."]

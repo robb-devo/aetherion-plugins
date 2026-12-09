@@ -63,6 +63,7 @@ public class SlamLeapSkill extends AbstractBossSkill {
         org.bukkit.Location land = entity.getLocation().add(0, 0.05, 0);
         de.aetherion.bossengine.instance.rite.RiteKit kit = de.aetherion.bossengine.instance.rite.RiteKit.of(instance);
         if (kit != null) {
+            kit.bodyMove("leap", 18);
             kit.leapOff(land);
             return;
         }
@@ -70,15 +71,7 @@ public class SlamLeapSkill extends AbstractBossSkill {
             de.aetherion.core.api.Vfx.chips(land, land.clone().add(0, -1, 0).getBlock().getBlockData(), 8, 1.2);
             return;
         }
-        entity.getWorld().spawnParticle(
-                Particle.CLOUD,
-                entity.getLocation().add(0, 0.15, 0),
-                14,
-                0.4,
-                0.08,
-                0.4,
-                0.03
-        );
+        de.aetherion.core.api.Vfx.puff(entity.getLocation().add(0, 0.15, 0), Particle.CLOUD, 14, 0.4);
     }
 
     private Player resolveTarget(LivingEntity boss) {

@@ -2,6 +2,8 @@ package de.aetherion.bossengine.instance.rite;
 
 import de.aetherion.bossengine.instance.BossInstance;
 
+import de.aetherion.core.api.Vfx;
+
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -346,32 +348,26 @@ final class Stage {
 
     /* ------------------------------------------------------------------ particles + sound */
 
+    /*
+     * Every burst of a rite boss is drawn in our own shapes (Core's Vfx: flames, motes, chips, waves) and only falls
+     * back to the game's particles on a server that has no renderer. Vfx.puff thins out bursts that repeat on one
+     * spot, so the kits may keep calling these every tick.
+     */
+
     static void fx(Location at, Particle particle, int count, double spread, double speed) {
-        World world = at == null ? null : at.getWorld();
-        if (world != null) {
-            world.spawnParticle(particle, at, count, spread, spread, spread, speed);
-        }
+        Vfx.puff(at, particle, count, spread, null);
     }
 
     static void fx(Location at, Particle particle, int count, double sx, double sy, double sz, double speed) {
-        World world = at == null ? null : at.getWorld();
-        if (world != null) {
-            world.spawnParticle(particle, at, count, sx, sy, sz, speed);
-        }
+        Vfx.puff(at, particle, count, Math.max(sx, Math.max(sy, sz)), null);
     }
 
     static <T> void fx(Location at, Particle particle, int count, double spread, double speed, T data) {
-        World world = at == null ? null : at.getWorld();
-        if (world != null) {
-            world.spawnParticle(particle, at, count, spread, spread, spread, speed, data);
-        }
+        Vfx.puff(at, particle, count, spread, data);
     }
 
     static <T> void fx(Location at, Particle particle, int count, double sx, double sy, double sz, double speed, T data) {
-        World world = at == null ? null : at.getWorld();
-        if (world != null) {
-            world.spawnParticle(particle, at, count, sx, sy, sz, speed, data);
-        }
+        Vfx.puff(at, particle, count, Math.max(sx, Math.max(sy, sz)), data);
     }
 
     static void dust(Location at, Color color, float size, int count, double spread) {
@@ -379,13 +375,22 @@ final class Stage {
     }
 
     static void fade(Location at, Color from, Color to, float size, int count, double spread) {
-        fx(at, Particle.DUST_COLOR_TRANSITION, count, spread, 0, new Particle.DustTransition(from, to, size));
+        fx(at, Particle.DUST, count, spread, 0, new Particle.DustOptions(from, size));
     }
 
-    /** Particle ring on the floor; {@code data} may be null. */
+    /**
+     * A ring on the floor that stays while it is drawn again within a few ticks: one flat display instead of a
+     * circle of particles. {@code data} may be null (dust options give the colour, block data falls back to the
+     * particle's tint).
+     */
     static void ring(Location centre, double radius, double spacing, Particle particle, Object data, double lift) {
         World world = centre == null ? null : centre.getWorld();
         if (world == null || radius <= 0) {
+            return;
+        }
+        Color color = data instanceof Particle.DustOptions dust ? dust.getColor()
+                : particle == Particle.BLOCK || particle == Particle.DUST_PILLAR ? Vfx.ASH : Vfx.tint(particle);
+        if (Vfx.hold(centre.clone().add(0, lift, 0), color, radius)) {
             return;
         }
         int points = Math.max(8, (int) Math.round(Math.PI * 2 * radius / Math.max(0.2, spacing)));

@@ -1,7 +1,5 @@
 package de.aetherion.items.world;
 
-import de.aetherion.core.api.Spoken;
-
 import de.aetherion.core.AetherEntities;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
@@ -9,7 +7,6 @@ import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BossSpawnAccess;
 import de.aetherion.core.api.HudTop;
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.util.QuestProgressHook;
 
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -33,7 +30,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.CreatureSpawnEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -53,7 +49,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Borderlands combat rite: rare spirit vials from hostiles → light-gray powder altar → T1 boss.
@@ -129,6 +124,68 @@ public final class BorderlandsRiteService implements Listener {
             return false;
         }
         return true;
+    }
+
+    /** Vials owed to callers who were offline when their abandoned boss left (handed over when they join). */
+    private static final Map<UUID, List<ItemStack>> OWED = new ConcurrentHashMap<>();
+
+    /**
+     * An abandoned boss left (BossEngine: nobody within 48 blocks and no damage for three minutes): the caller gets
+     * the vial back. {@code bodyId} is the boss's entity, {@code templateId} its kind; the Colosseum's Pathwarden
+     * goes back to whoever called it last.
+     */
+    public static void bossLeft(UUID bodyId, String templateId) {
+        if (templateId == null) {
+            return;
+        }
+        UUID caller = null;
+        ItemStack vial;
+        if (isCryptBoss(templateId)) {
+            caller = ColosseumEscortService.lastCaller();
+            vial = createCryptSpirit(templateId);
+        } else {
+            for (Map.Entry<UUID, UUID> entry : CALLER_BOSS.entrySet()) {
+                if (entry.getValue().equals(bodyId)) {
+                    caller = entry.getKey();
+                    CALLER_BOSS.remove(entry.getKey(), bodyId);
+                    break;
+                }
+            }
+            vial = createSpirit(templateId);
+        }
+        if (caller == null || vial == null) {
+            return;
+        }
+        Player player = Bukkit.getPlayer(caller);
+        if (player == null) {
+            OWED.computeIfAbsent(caller, id -> new CopyOnWriteArrayList<>()).add(vial);
+            return;
+        }
+        handBack(player, vial);
+    }
+
+    private static void handBack(Player player, ItemStack vial) {
+        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(vial).values());
+        Component title = Component.text(t(player, "Your boss left", "Dein Boss ist gegangen"), NamedTextColor.GOLD);
+        Component row = Component.text(t(player, "Nobody fought it. The vial is back in your bag.",
+                "Niemand hat gekämpft. Die Phiole liegt wieder in deiner Tasche."), NamedTextColor.GRAY);
+        if (!de.aetherion.core.api.HudNotes.show(player, BarChrome.Icon.SIGIL, title, NamedTextColor.GOLD, List.of(row), 160)) {
+            ActionBarLane.show(player, title.append(Component.text(" · ", NamedTextColor.DARK_GRAY)).append(row), 100, 5);
+        }
+    }
+
+    @EventHandler
+    public void onJoinOwed(org.bukkit.event.player.PlayerJoinEvent event) {
+        List<ItemStack> owed = OWED.remove(event.getPlayer().getUniqueId());
+        if (owed == null) {
+            return;
+        }
+        Player player = event.getPlayer();
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline()) {
+                owed.forEach(vial -> handBack(player, vial));
+            }
+        }, 100L);
     }
 
     public BorderlandsRiteService(JavaPlugin plugin, MobZoneService mobZones) {
@@ -405,66 +462,7 @@ public final class BorderlandsRiteService implements Listener {
         return dx * dx + dy * dy + dz * dz <= 64.0; // 8m
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onBorderlandsKill(EntityDeathEvent event) {
-        if (!(event.getEntity() instanceof Monster)) {
-            return;
-        }
-        Player killer = event.getEntity().getKiller();
-        if (killer == null) {
-            return;
-        }
-        Location at = event.getEntity().getLocation();
-        if (mobZones == null || !mobZones.containsBorderlands(at)) {
-            return;
-        }
-        double chance = vialChanceFor(event.getEntity());
-        if (chance <= 0 || ThreadLocalRandom.current().nextDouble() >= chance) {
-            return;
-        }
-        boolean crypt = WildlifeLooks.tierOf(event.getEntity()) == WildlifeLooks.TIER_CRYPT;
-        SpiritBoss pick = crypt
-                ? T2.get(ThreadLocalRandom.current().nextInt(T2.size()))
-                : RITE_POOL.get(ThreadLocalRandom.current().nextInt(RITE_POOL.size()));
-        ItemStack vial = crypt ? createCryptSpirit(pick) : createSpirit(pick);
-        if (vial == null) {
-            return;
-        }
-        Map<Integer, ItemStack> overflow = killer.getInventory().addItem(vial);
-        if (!overflow.isEmpty()) {
-            at.getWorld().dropItemNaturally(at, vial);
-        }
-        if (crypt) {
-            Spoken.line(killer, "§5Crypt §8» §fA stronger spirit vial — §6" + pick.display() + "§f.");
-            killer.playSound(killer.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, 0.75f, 0.55f);
-            de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 22, Math.max(0.4, 0.4), null);
-            // Soft hint toward the Colosseum Proctor.
-            try {
-                Class.forName("de.aetherion.quests.ui.QuestHint")
-                        .getMethod("show", org.bukkit.entity.Player.class, String.class, String.class)
-                        .invoke(null, killer, "arena_proctor", "Proctor");
-            } catch (ReflectiveOperationException ignored) {
-            }
-            ActionBarLane.show(killer, net.kyori.adventure.text.Component.text(
-                    "Hint · Proctor · Colosseum",
-                    net.kyori.adventure.text.format.NamedTextColor.GOLD
-            ));
-        } else {
-            Spoken.line(killer, "§cBorderlands §8» §fA spirit vial coagulates — §c" + pick.display() + "§f.");
-            killer.playSound(killer.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, 0.7f, 0.7f);
-            de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1, 0), Particle.SOUL, 18, Math.max(0.4, 0.4), null);
-        }
-    }
-
-    /** T1 5% · Sturdy 10% · Brute 15% · Crypt 10% (T2 vials). */
-    private static double vialChanceFor(LivingEntity entity) {
-        return switch (WildlifeLooks.tierOf(entity)) {
-            case WildlifeLooks.TIER_STURDY -> DROP_CHANCE_T2;
-            case WildlifeLooks.TIER_BRUTE -> DROP_CHANCE_T3;
-            case WildlifeLooks.TIER_CRYPT -> DROP_CHANCE_CRYPT;
-            default -> DROP_CHANCE_T1;
-        };
-    }
+    // Vials no longer drop by luck: the Rite Warden's spirit catcher fills with every kill (SpiritCatcher).
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDrinkSpirit(PlayerItemConsumeEvent event) {
@@ -473,7 +471,8 @@ public final class BorderlandsRiteService implements Listener {
             return;
         }
         event.setCancelled(true);
-        event.getPlayer().sendMessage("§cAltar vial — not a drink.");
+        say(event.getPlayer(), "This vial is for the altar, not for drinking.",
+                "Die Phiole gehört an den Altar, nicht in den Mund.", NamedTextColor.RED);
     }
 
     /** Block the drink wind-up in open air; altar / Colosseum pad clicks stay usable. */
@@ -510,27 +509,29 @@ public final class BorderlandsRiteService implements Listener {
         }
         ItemStack hand = event.getPlayer().getInventory().getItemInMainHand();
         if (isCryptSpirit(hand)) {
-            event.getPlayer().sendMessage("§6This vial belongs to the Colosseum — §7glowing mark in the ring (after the Proctor shows you once).");
+            say(event.getPlayer(), "This vial belongs in the Colosseum: the Proctor shows you the mark in the ring.",
+                    "Diese Phiole gehört ins Colosseum: der Proctor zeigt dir die Marke im Ring.", NamedTextColor.GOLD);
             return;
         }
         if (!isSpirit(hand)) {
             return;
         }
         if (!isAltarBlock(block)) {
-            event.getPlayer().sendMessage("§cWrong powder. §7The Borderlands rite needs the marked altar.");
+            say(event.getPlayer(), "Wrong powder. The rite needs the altar under the beam.",
+                    "Falsches Pulver. Der Ritus braucht den Altar unter dem Lichtstrahl.", NamedTextColor.RED);
             return;
         }
         event.setCancelled(true);
         Player player = event.getPlayer();
         Long busy = ritualBusyUntil.get(player.getUniqueId());
         if (busy != null && busy > System.currentTimeMillis()) {
-            player.sendMessage("§cRitual already running.");
+            say(player, "The rite is already running.", "Der Ritus läuft schon.", NamedTextColor.RED);
             return;
         }
         String bossId = spiritBossId(hand);
         SpiritBoss boss = byId(bossId);
         if (boss == null) {
-            player.sendMessage("§cThis vial is empty of meaning.");
+            say(player, "This vial holds no spirit.", "In dieser Phiole steckt kein Geist.", NamedTextColor.RED);
             return;
         }
         // V13: one waiting boss per caller, and never a second copy of a boss that already stands; the spirit stays.
@@ -558,16 +559,15 @@ public final class BorderlandsRiteService implements Listener {
         // Each boss has its own rite; the show runs the bossbar's ten seconds and hands into the boss's arrival.
         RiteSummonShow show = RiteSummonShow.start(plugin, boss.id(), spawnAt, RITUAL_SECONDS * 20);
         player.playSound(player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 0.7f, 0.6f);
-        QuestProgressHook.noteUsed(player, "BORDERLANDS_RITE");
+        // "Border Rites" is paid on the kill, not here (Quests BossKillCredit): the Warden says "beat it once".
 
-        Spoken.line(player, "§cRite §8» §fCalling §c" + boss.display() + "§f… stand ready.");
         ActionBarLane.show(player, Component.text(t(player,
                 "Yellow ! parry, red !! roll.",
-                "Gelbes ! parieren, rotes !! ausweichen."), NamedTextColor.YELLOW));
+                "Gelbes ! parieren, rotes !! ausweichen."), NamedTextColor.YELLOW), 120, 5);
 
         BossBar bar = BossBar.bossBar(
                 BarChrome.component(BarChrome.Family.BOSS, BarChrome.Icon.SIGIL,
-                        Component.text("Summoning " + boss.display(), NamedTextColor.RED, TextDecoration.BOLD)),
+                        Component.text("Ritus · " + boss.display(), NamedTextColor.RED, TextDecoration.BOLD)),
                 1.0f,
                 BossBar.Color.RED,
                 BossBar.Overlay.PROGRESS
@@ -596,7 +596,7 @@ public final class BorderlandsRiteService implements Listener {
             float progress = left[0] / (float) RITUAL_SECONDS;
             bar.progress(Math.max(0f, Math.min(1f, progress)));
             bar.name(Component.text(
-                    "Summoning " + boss.display() + " · " + left[0] + "s",
+                    "Ritus · " + boss.display() + " · " + left[0] + "s",
                     NamedTextColor.RED,
                     TextDecoration.BOLD
             ));
@@ -630,7 +630,7 @@ public final class BorderlandsRiteService implements Listener {
         viewers.clear();
     }
 
-    /** One chat line for everyone else in the Borderlands: who calls which boss, so nobody walks into it blind. */
+    /** One note for everyone else in the Borderlands: who calls which boss, so nobody walks into it blind. */
     private void announceToOthers(Player caller, SpiritBoss boss, World world) {
         if (world == null || mobZones == null) {
             return;
@@ -639,10 +639,20 @@ public final class BorderlandsRiteService implements Listener {
             if (other.equals(caller) || !mobZones.containsBorderlands(other.getLocation())) {
                 continue;
             }
-            other.sendMessage(t(other,
-                    "§cRite §8» §f" + caller.getName() + " is calling §c" + boss.display() + "§f at the altar. Ten seconds.",
-                    "§cRitus §8» §f" + caller.getName() + " ruft §c" + boss.display() + "§f am Altar. Zehn Sekunden."));
+            Component title = Component.text(t(other, "Rite at the altar", "Ritus am Altar"), NamedTextColor.RED);
+            Component row = Component.text(t(other,
+                    caller.getName() + " calls " + boss.display() + ".",
+                    caller.getName() + " ruft " + boss.display() + "."), NamedTextColor.GRAY);
+            if (!de.aetherion.core.api.HudNotes.show(other, BarChrome.Icon.SIGIL, title, NamedTextColor.RED,
+                    List.of(row), 120)) {
+                ActionBarLane.show(other, title.append(Component.text(" · ", NamedTextColor.DARK_GRAY)).append(row), 80);
+            }
         }
+    }
+
+    /** One line under the crosshair, in the player's language (never the chat). */
+    private static void say(Player player, String en, String de, NamedTextColor colour) {
+        ActionBarLane.show(player, Component.text(t(player, en, de), colour), 80, 5);
     }
 
     private static String t(Player player, String en, String de) {
@@ -657,7 +667,9 @@ public final class BorderlandsRiteService implements Listener {
     private void spawnBoss(Player player, SpiritBoss boss, Location at) {
         BossSpawnAccess bosses = AetherServices.bosses();
         if (bosses == null) {
-            player.sendMessage("§cBossEngine offline — rite fizzles.");
+            say(player, "The rite fizzles. Your spirit is back in your bag.",
+                    "Der Ritus verpufft. Dein Geist liegt wieder in der Tasche.", NamedTextColor.RED);
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(createSpirit(boss)).values());
             ritualBusyUntil.remove(player.getUniqueId());
             return;
         }
@@ -668,7 +680,6 @@ public final class BorderlandsRiteService implements Listener {
         }
         if (ok) {
             // the boss's own arrival takes it from here
-            Spoken.line(player, "§cRite §8» §f§c" + boss.display() + " §frises. It can walk. Make it stop.");
             // Next tick: latch onto the spawned boss entity and hold the clear bubble.
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 UUID raised = openBossBubble(at);
@@ -677,8 +688,10 @@ public final class BorderlandsRiteService implements Listener {
                 }
             });
         } else {
-            player.sendMessage("§cRite failed — too many bosses active, or template missing.");
-            player.getInventory().addItem(createSpirit(boss));
+            say(player, "The rite fails: too much is awake out here. Your spirit is back in your bag.",
+                    "Der Ritus scheitert: hier draußen ist schon zu viel wach. Dein Geist liegt wieder in der Tasche.",
+                    NamedTextColor.RED);
+            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(createSpirit(boss)).values());
         }
         ritualBusyUntil.remove(player.getUniqueId());
     }
@@ -928,6 +941,11 @@ public final class BorderlandsRiteService implements Listener {
             }
         }
         return null;
+    }
+
+    /** The rite boss with this id, or null (the Crypt's and anything else is none). */
+    public static SpiritBoss spiritBoss(String id) {
+        return byId(id);
     }
 
     public static boolean isRiteBoss(String id) {

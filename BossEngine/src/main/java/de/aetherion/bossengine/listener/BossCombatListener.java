@@ -196,6 +196,12 @@ public class BossCombatListener implements Listener {
         }
 
         boolean lethal = instance.absorbDamage(incoming);
+        if (incoming > 0) {
+            de.aetherion.bossengine.body.BossBody seen = de.aetherion.bossengine.body.BossBody.of(instance.getEntity());
+            if (seen != null) {
+                seen.hurt();
+            }
+        }
         bossManager.refreshHud(instance);
         if (player != null && incoming > 0) {
             Openings.markHit(event.getEntity(), incoming);
@@ -311,8 +317,7 @@ public class BossCombatListener implements Listener {
                     && instance.getInstanceId().toString().equals(parity)
                     && instance.sandbox() != null) {
                 instance.sandbox().onParityTwinHit(player);
-                player.getWorld().spawnParticle(
-                        org.bukkit.Particle.END_ROD, damaged.getLocation().add(0, 0.6, 0), 12, 0.3, 0.4, 0.3, 0.02);
+                de.aetherion.core.api.Vfx.puff(damaged.getLocation().add(0, 0.6, 0), org.bukkit.Particle.END_ROD, 12, 0.4);
                 return;
             }
         }

@@ -104,6 +104,7 @@ public class AetherionItems extends JavaPlugin {
     private de.aetherion.items.casino.CasinoService casino;
     private de.aetherion.items.world.AreaService areas;
     private de.aetherion.items.world.MobZoneService mobZones;
+    private de.aetherion.items.world.PatrolWrecks patrolWrecks;
     private de.aetherion.items.world.WorldMapService worldMaps;
     private de.aetherion.items.world.CryptHologramService cryptHolograms;
     private de.aetherion.items.world.BuildingBannerService buildingBanners;
@@ -380,7 +381,10 @@ public class AetherionItems extends JavaPlugin {
                 this
         );
         new de.aetherion.items.world.BorderlandsRiteService(this, mobZones);
+        startSafely("Borderlands ground", () -> de.aetherion.items.world.BorderlandsGround.start(this, mobZones));
         new de.aetherion.items.world.BorderlandsSalvage(this, mobZones);
+        startSafely("Patrol wrecks", () -> patrolWrecks = new de.aetherion.items.world.PatrolWrecks(this, mobZones));
+        new de.aetherion.items.world.SpiritCatcher(this, mobZones);
         startSafely("Colosseum gate", () -> new de.aetherion.items.world.ColosseumGateService(this));
         startSafely("Colosseum escort", () -> new de.aetherion.items.world.ColosseumEscortService(this));
         getServer().getPluginManager().registerEvents(
@@ -666,6 +670,9 @@ public class AetherionItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (patrolWrecks != null) {
+            try { patrolWrecks.clear(); } catch (Throwable ignored) { }
+        }
         if (koboldListener != null) {
             try { koboldListener.shutdown(); } catch (Throwable ignored) { }
         }

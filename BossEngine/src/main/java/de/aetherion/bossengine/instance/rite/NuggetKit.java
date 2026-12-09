@@ -73,6 +73,9 @@ final class NuggetKit extends RiteKit {
             return;
         }
         crowned = true;
+        if (modelled()) {
+            return;
+        }
         Location at = boss.getLocation();
         wear(stage.item(at, Material.GOLDEN_HELMET, null, null, 15),
                 Stage.v(0, 0.7, 0.18), Stage.rot(0, -0.1, 0.22), 0.3f, false);
@@ -528,8 +531,21 @@ final class NuggetKit extends RiteKit {
     protected void deathStart(Location core, LivingEntity body) {
         deathAt = Stage.ground(body != null ? body.getLocation() : core);
         double h = body != null ? body.getHeight() : 2.0;
-        deathCrown = stage.item(deathAt, Material.GOLDEN_HELMET,
-                Stage.model(Stage.v(0, h + 0.2, 0.4), Stage.rot(0, -0.1, 0.22), 0.85f), null, 15);
+        if (!modelled()) {
+            deathCrown = stage.item(deathAt, Material.GOLDEN_HELMET,
+                    Stage.model(Stage.v(0, h + 0.2, 0.4), Stage.rot(0, -0.1, 0.22), 0.85f), null, 15);
+        }
+    }
+
+    /** It does not kneel: it flaps in panic while it swells. */
+    @Override
+    protected String deathMove() {
+        return "spread";
+    }
+
+    @Override
+    protected int deathMoveTicks(int duration) {
+        return 16;
     }
 
     @Override
@@ -559,6 +575,7 @@ final class NuggetKit extends RiteKit {
             }
         }
         if (tick == 82) {
+            bodyBurst(8);
             Stage.sound(core, Sound.BLOCK_NOTE_BLOCK_BELL, 1.5f, 1.9f);
             Stage.sound(core, Sound.ENTITY_CHICKEN_DEATH, 1.4f, 0.6f);
             Stage.sound(core, Sound.ENTITY_GENERIC_EXPLODE, 0.7f, 1.5f);

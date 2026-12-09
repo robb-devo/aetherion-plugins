@@ -2,11 +2,8 @@ package de.aetherion.bossengine.skill.impl;
 
 import de.aetherion.bossengine.skill.AbstractBossSkill;
 import de.aetherion.bossengine.skill.SkillContext;
-import de.aetherion.bossengine.util.TextUtil;
 
-import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 public class DialogSkill extends AbstractBossSkill {
@@ -52,22 +49,21 @@ public class DialogSkill extends AbstractBossSkill {
         }, delayTicks);
     }
 
+    /**
+     * Never the chat and never the whole server: the players at the fight get the line as a small note under the
+     * compass. A rite boss names itself with its own title card when it arrives, so its spawn line is left out.
+     */
     private void send(SkillContext context) {
-        String rendered = context.getInstance().replacePlaceholders(message);
-        boolean worldwide = broadcast
-                && getTrigger() != de.aetherion.bossengine.skill.SkillTrigger.ON_SPAWN;
-        if (worldwide) {
-            Bukkit.getOnlinePlayers().forEach(player -> player.sendMessage(TextUtil.component(rendered)));
-            return;
-        }
         if (context.getEntity() == null || context.getEntity().getWorld() == null) {
             return;
         }
-        double reach = Math.max(32.0, radius);
-        for (Player player : context.getEntity().getWorld().getPlayers()) {
-            if (player.getLocation().distanceSquared(context.getEntity().getLocation()) <= reach * reach) {
-                player.sendMessage(TextUtil.component(rendered));
-            }
+        if (getTrigger() == de.aetherion.bossengine.skill.SkillTrigger.ON_SPAWN
+                && de.aetherion.bossengine.instance.rite.RiteKit.owns(context.getInstance())) {
+            return;
         }
+        String rendered = context.getInstance().replacePlaceholders(message);
+        double reach = Math.max(32.0, radius);
+        de.aetherion.bossengine.util.BossSay.near(context.getEntity().getLocation(), reach,
+                context.getInstance().getTemplate().getDisplayName(), rendered);
     }
 }

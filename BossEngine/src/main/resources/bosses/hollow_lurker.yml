@@ -118,10 +118,13 @@ loot:
   participation-threshold-percent: 5.0
   experience: 16000
 
+  # 2026-12-09 (combat plan): the 32 diamond blocks moved to the Pathwarden, the Warped Blade became rarer. A first
+  # rite boss paid more than the whole road after it.
   killer-bonus:
     - source: VANILLA
-      material: DIAMOND_BLOCK
-      amount: 32
+      material: DIAMOND
+      min-amount: 4
+      max-amount: 8
       chance: 1.0
 
   rank-loot:
@@ -129,7 +132,7 @@ loot:
       - source: AETHERION
         item-id: warped_blade
         amount: 1
-        chance: 0.40
+        chance: 0.10
       - source: AETHERION
         item-id: deepsong_conch
         amount: 1
@@ -142,7 +145,7 @@ loot:
       - source: AETHERION
         item-id: warped_blade
         amount: 1
-        chance: 0.16
+        chance: 0.04
       - source: AETHERION
         item-id: deepsong_conch
         amount: 1
@@ -155,7 +158,7 @@ loot:
       - source: AETHERION
         item-id: warped_blade
         amount: 1
-        chance: 0.06
+        chance: 0.02
       - source: AETHERION
         item-id: deepsong_conch
         amount: 1

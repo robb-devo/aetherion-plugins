@@ -6018,7 +6018,7 @@ public class CustomItem {
                     )
             );
 
-            meta.setCustomModelData(2203);
+            meta.setCustomModelData(BossWeaponLook.model("bridged_axe"));
             meta.setUnbreakable(true);
             hideVanillaAttributes(meta);
 
@@ -6136,7 +6136,7 @@ public class CustomItem {
                     )
             );
 
-            meta.setCustomModelData(2401);
+            meta.setCustomModelData(BossWeaponLook.model("warped_blade"));
             meta.setUnbreakable(true);
             hideVanillaAttributes(meta);
 
@@ -7325,7 +7325,7 @@ public class CustomItem {
                     )
             );
 
-            meta.setCustomModelData(2201);
+            meta.setCustomModelData(BossWeaponLook.model("skuldugery_shortbow"));
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
 
@@ -7675,7 +7675,7 @@ public class CustomItem {
                     "",
                     "§8Torn from the Pathwarden"
             ), false, true, false));
-            meta.setCustomModelData(3301);
+            meta.setCustomModelData(BossWeaponLook.model("gravwell_cleaver"));
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
             hideVanillaAttributes(meta);

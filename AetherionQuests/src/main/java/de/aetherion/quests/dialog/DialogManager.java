@@ -1922,7 +1922,7 @@ public class DialogManager implements Listener {
         if (dialogId.equalsIgnoreCase("rite_keeper_intro")) {
             return new String[] {
                     "I'm the Rite Warden. I call up the old bosses of the Borderlands. You put them down.",
-                    "Monsters out here sometimes drop a vial, a §cBorderlands Spirit§f. Once you have one, the yellow arrow at the top leads you to the altar.",
+                    "I tie you a spirit catcher: what you kill out here leaves its essence in it. Fifteen fill a vial, a §cBorderlands Spirit§f, and the arrow leads you to the altar.",
                     "Hold the vial and right-click the grey powder. Ten seconds later the boss is there. Beat it once and you've passed."
             };
         }

@@ -190,12 +190,11 @@ public class BossManager {
                     && instance.script() == null
                     && (location.getWorld() == null || !location.getWorld().getName().startsWith("aedun_"))
                     && tryGlobalSpawnAnnounce(template.getId())) {
-                double reach = 48.0;
-                double reachSq = reach * reach;
-                for (Player player : location.getWorld().getPlayers()) {
-                    if (player.getLocation().distanceSquared(location) <= reachSq) {
-                        player.sendMessage(TextUtil.component(template.getDisplayName() + " &7has spawned."));
-                    }
+                // a rite boss and the Pathwarden name themselves with their own title card
+                if (!de.aetherion.bossengine.instance.rite.RiteKit.owns(instance)
+                        && !"pathwarden".equalsIgnoreCase(template.getId())) {
+                    de.aetherion.bossengine.util.BossSay.near(location, 48.0, template.getDisplayName(),
+                            "&7has appeared.");
                 }
             }
 
@@ -775,6 +774,57 @@ public class BossManager {
         if (++uniquenessPulse % 20 == 0) {
             enforceAllCaps();
         }
+        if (uniquenessPulse % 100 == 0) {
+            sendAbandonedHome();
+        }
+    }
+
+    /**
+     * Abandoned bosses leave (combat plan 2026-12-08: "Verlassene Bosse gehen. Drei Minuten kein Schaden und niemand
+     * in 48 Blöcken: der Boss verschwindet, der Rufer bekommt seine Phiole zurück"). Only the bosses a vial calls at
+     * the powder altar and in the Colosseum ({@code abandon.templates}); until now such a boss stood there for good
+     * and blocked the next rite, because one of a kind may stand at a time. Items hands the vial back to the caller.
+     */
+    private void sendAbandonedHome() {
+        List<String> ids = plugin.getConfig().isList("abandon.templates")
+                ? plugin.getConfig().getStringList("abandon.templates")
+                : List.of("hollow_lurker", "mcnugget", "bridge_troll", "skuldugery", "pathwarden");
+        long after = Math.max(30, plugin.getConfig().getInt("abandon.seconds", 180)) * 1000L;
+        double radius = Math.max(16.0, plugin.getConfig().getDouble("abandon.radius", 48.0));
+        for (BossInstance instance : new ArrayList<>(getOccupying())) {
+            if (instance.getState() != BossState.ALIVE || instance.getTemplate() == null
+                    || instance.isCinematicDying() || instance.millisSinceDamaged() < after) {
+                continue;
+            }
+            String id = instance.getTemplate().getId();
+            if (id == null || ids.stream().noneMatch(id::equalsIgnoreCase)) {
+                continue;
+            }
+            LivingEntity body = instance.getEntity();
+            Location at = body != null && body.isValid() ? body.getLocation() : instance.getSpawnLocation();
+            if (at == null || at.getWorld() == null) {
+                continue;
+            }
+            boolean watched = false;
+            for (Player player : at.getWorld().getPlayers()) {
+                if (player.getLocation().distanceSquared(at) <= radius * radius) {
+                    watched = true;
+                    break;
+                }
+            }
+            if (watched) {
+                continue;
+            }
+            UUID bodyId = body == null ? null : body.getUniqueId();
+            despawn(instance, BossDespawnEvent.Reason.LEASH, null);
+            plugin.getLogger().info("Boss " + id + " left: nobody near it and no damage for "
+                    + (after / 1000L) + " s.");
+            try {
+                de.aetherion.items.world.BorderlandsRiteService.bossLeft(bodyId, id);
+            } catch (LinkageError | RuntimeException older) {
+                // an older Items jar: the boss still leaves, the vial is not handed back
+            }
+        }
     }
 
     /** Hard uniqueness pass — especially Hollow Sun after world leave/rejoin. */
@@ -1234,11 +1284,11 @@ public class BossManager {
         if (players <= 1) {
             return;
         }
-        String message = instance.getTemplate().getDisplayName()
-                + " &7scaled for &f" + players + " &7players.";
         for (Player player : location.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(location) <= radius * radius) {
-                player.sendMessage(TextUtil.component(message));
+                boolean german = de.aetherion.core.api.AetherServices.german(player);
+                de.aetherion.bossengine.util.BossSay.note(player, instance.getTemplate().getDisplayName(),
+                        german ? "&7Stärker für &f" + players + " &7Spieler." : "&7Stronger for &f" + players + " &7players.");
             }
         }
     }

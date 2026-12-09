@@ -5,7 +5,8 @@ import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.instance.DamageTracker;
 import de.aetherion.bossengine.model.BossLootTable;
 import de.aetherion.bossengine.model.LootEntry;
-import de.aetherion.bossengine.util.TextUtil;
+import de.aetherion.bossengine.util.BossSay;
+import de.aetherion.core.api.BarChrome;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -63,7 +64,8 @@ public class LootService {
                     String name = item.hasItemMeta() && item.getItemMeta().hasDisplayName()
                             ? item.getItemMeta().getDisplayName()
                             : item.getType().name();
-                    player.sendMessage(TextUtil.component("&5Loot &8» &f" + name));
+                    BossSay.note(player, BarChrome.Icon.STAR,
+                            "&5Loot", List.of("&f" + name), 120);
                 }
             });
         }
@@ -252,37 +254,24 @@ public class LootService {
                 continue;
             }
             boolean de = prefersGerman(player);
-            player.sendMessage(TextUtil.component("&8▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬"));
-            player.sendMessage(TextUtil.component(bossName + (de
-                    ? " &7wurde besiegt"
-                    : " &7has been defeated")));
-            if (ranking.isEmpty()) {
-                player.sendMessage(TextUtil.component(de
-                        ? "&7Kein Schadens-Ranking."
-                        : "&7No damage ranking."));
-            } else {
-                for (int i = 0; i < ranking.size(); i++) {
-                    Map.Entry<UUID, Double> entry = ranking.get(i);
-                    String medal = i == 0 ? "&6#" : (i == 1 ? "&7#" : (i == 2 ? "&8#" : "&8#"));
-                    player.sendMessage(TextUtil.component(
-                            medal + (i + 1) + " &f" + playerName(entry.getKey())
-                                    + " &8» &c" + formatDamage(entry.getValue())));
-                }
+            // one note under the compass, never the chat: who fought, what this player did, where the bonus is
+            List<String> rows = new ArrayList<>();
+            for (int i = 0; i < Math.min(3, ranking.size()); i++) {
+                Map.Entry<UUID, Double> entry = ranking.get(i);
+                String medal = i == 0 ? "&6#" : "&7#";
+                rows.add(medal + (i + 1) + " &f" + playerName(entry.getKey()) + " &8» &c" + formatDamage(entry.getValue()));
             }
-            player.sendMessage(TextUtil.component("&8▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬"));
-
             double mine = damage.getOrDefault(playerId, 0.0);
             int myXp = xp.getOrDefault(playerId, 0);
-            player.sendMessage(TextUtil.component(
-                    (de ? "&7Dein Schaden: &f" : "&7Your damage: &f")
-                            + formatDamage(mine)
-                            + (myXp > 0 ? "  &8|  &a+" + formatDamage(myXp) + " XP" : "")
-            ));
+            rows.add((de ? "&7Dein Schaden: &f" : "&7Your damage: &f") + formatDamage(mine)
+                    + (myXp > 0 ? "  &8|  &a+" + formatDamage(myXp) + " XP" : ""));
             if (!ranking.isEmpty() && playerId.equals(ranking.getFirst().getKey())) {
-                player.sendMessage(TextUtil.component(itemsGiven
+                rows.add(itemsGiven
                         ? (de ? "&7#1-Bonus liegt in deinem Inventar." : "&7#1 bonus is in your inventory.")
-                        : (de ? "&7#1-Bonus wartet im Reliquiar." : "&7#1 bonus waits in the reliquary.")));
+                        : (de ? "&7#1-Bonus wartet im Reliquiar." : "&7#1 bonus waits in the reliquary."));
             }
+            BossSay.note(player, BarChrome.Icon.CROWN,
+                    bossName + (de ? " &7besiegt" : " &7defeated"), rows, 200);
         }
     }
 

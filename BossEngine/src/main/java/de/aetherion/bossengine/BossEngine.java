@@ -76,6 +76,8 @@ public final class BossEngine extends JavaPlugin {
         de.aetherion.bossengine.helios.HeliosModule.syncResource(this, "bosses/helios_requiem.yml");
         saveResourceIfMissing("bosses/the_hush.yml");
 
+        de.aetherion.bossengine.body.BossBodies.load(this);
+
         keys = new BossKeys(this);
         skillRegistry = new SkillRegistry(getLogger());
         skillManager = new SkillManager(skillRegistry);
@@ -243,6 +245,7 @@ public final class BossEngine extends JavaPlugin {
         if (bossManager != null) {
             bossManager.stop();
         }
+        de.aetherion.bossengine.body.BossBody.removeAll();
         // Hands out any share still sitting in a reliquary / music box, then strips displays.
         de.aetherion.bossengine.loot.HollowReliquary.clearAll();
         de.aetherion.bossengine.loot.SeraphineMusicBox.clearAll();

@@ -4,6 +4,7 @@ import de.aetherion.core.api.HudStage;
 
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.Openings;
+import de.aetherion.bossengine.body.BossBody;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.model.BossPhase;
 import de.aetherion.bossengine.skill.t2.T2Mechanics;
@@ -94,6 +95,10 @@ public abstract class RiteKit {
 
     protected final BossInstance instance;
     final Stage stage;
+    /** The modelled body this boss is seen in; null where the catalog has none (the old dressed mob). */
+    private BossBody model;
+    private boolean dressing;
+    private int staggerLeft;
     private final List<Follow> follows = new ArrayList<>();
     private boolean bound;
     private boolean fresh;
@@ -121,11 +126,71 @@ public abstract class RiteKit {
         if (body == null) {
             return;
         }
+        // the kit dresses first (what its armour protects stays, as an attribute, when the body takes it off)
+        dressing = de.aetherion.bossengine.body.BossBodies.has(idOf(instance));
         dress(body);
+        dressing = false;
+        model = BossBody.dress(instance.getPlugin(), body, idOf(instance));
         if (!bound) {
             bound = true;
             fresh = freshSpawn;
         }
+    }
+
+    /** True when the boss is seen in its modelled body: a kit then leaves out the armour and props the body has. */
+    protected final boolean modelled() {
+        return dressing || (model != null && model.alive());
+    }
+
+    /** The modelled body bursts into its parts (the moment a death show blows the boss apart). */
+    protected final void bodyBurst(int ticks) {
+        if (model != null) {
+            model.shatter(ticks);
+        }
+    }
+
+    /** The modelled body is gone at once (something closed over it). */
+    protected final void bodyGone() {
+        if (model != null) {
+            model.remove();
+        }
+    }
+
+    /** The move the body dies in and how long it takes to get there; a kit whose death is not a kneeling names its own. */
+    protected String deathMove() {
+        return "death";
+    }
+
+    protected int deathMoveTicks(int duration) {
+        return Math.max(20, duration * 2 / 3);
+    }
+
+    /** Plays a move of the modelled body (nothing happens for a boss without one). */
+    protected final void move(String name, int ticks) {
+        if (model != null) {
+            model.play(name, ticks);
+        }
+    }
+
+    /** Lets a held move of the modelled body go. */
+    protected final void rest() {
+        if (model != null) {
+            model.release();
+        }
+    }
+
+    /** A named point of the modelled body (a hand, the mouth), or the old guess on the vanilla body. */
+    protected final Location modelPoint(LivingEntity boss, String name, double up) {
+        return model != null && model.alive() ? model.point(name) : boss.getLocation().add(0, boss.getHeight() * up, 0);
+    }
+
+    /** The move the signature winds up with and the one it lands with; a kit names its own. */
+    protected String windupMove() {
+        return "windup";
+    }
+
+    protected String strikeMove() {
+        return "strike";
     }
 
     public final boolean isArriving() {
@@ -138,6 +203,12 @@ public abstract class RiteKit {
         LivingEntity boss = instance.getEntity();
         if (dying || boss == null || !boss.isValid() || !instance.isAlive()) {
             return;
+        }
+        if (model != null) {
+            model.tick();
+            if (staggerLeft > 0 && --staggerLeft == 0) {
+                model.release();
+            }
         }
         age++;
         if (fresh) {
@@ -154,6 +225,7 @@ public abstract class RiteKit {
                 arrival = -1;
                 release(boss);
                 arrivalEnd(boss, arrivalAt.clone());
+                move("roar", 36);
             }
             followAll(boss);
             return;
@@ -164,6 +236,7 @@ public abstract class RiteKit {
             if (windup >= 0) {
                 windup = -1;
                 cancelMove();
+                rest();
             }
             return;
         }
@@ -174,6 +247,7 @@ public abstract class RiteKit {
             }
             if (windup-- == 0) {
                 windup = -1;
+                move(strikeMove(), 14);
                 strike(boss, late());
                 Openings.open(boss, OPENING_TICKS);
             }
@@ -190,6 +264,7 @@ public abstract class RiteKit {
             int length = begin(boss, near, late());
             if (length > 0) {
                 windup = length;
+                move(windupMove(), Math.max(4, length - 2));
                 // The combat kit's language over the signature: yellow "!" if it can be parried, red "!!" if only
                 // a roll escapes it. It lands with strike(), length + 1 ticks from now.
                 if (parryable()) {
@@ -207,7 +282,11 @@ public abstract class RiteKit {
             dying = true;
             windup = -1;
             dropFollows();
+            move(deathMove(), deathMoveTicks(duration));
             deathStart(core.clone(), body);
+        }
+        if (model != null) {
+            model.tick();
         }
         stage.tick();
         deathTick(core, body, tick, duration, startScale);
@@ -216,6 +295,10 @@ public abstract class RiteKit {
     public void clear() {
         dropFollows();
         stage.clear();
+        if (model != null) {
+            model.remove();
+            model = null;
+        }
     }
 
     protected final boolean late() {
@@ -315,6 +398,26 @@ public abstract class RiteKit {
         }
         cooldown = Math.max(cooldown, ticks + 20);
         contactCd = Math.max(contactCd, ticks);
+        move("stagger", Math.max(8, ticks));
+        staggerLeft = Math.max(8, ticks);
+    }
+
+    /** For the engine's own beats (a leap, a slam, a shot): the modelled body plays the move of that name. */
+    public final void bodyMove(String name, int ticks) {
+        if (!dying) {
+            move(name, ticks);
+        }
+    }
+
+    /** Starts a held move unless the body is in it already (a storm walked tick by tick). */
+    public final void bodyHold(String name, int ticks) {
+        if (!dying && model != null && !model.playing(name)) {
+            model.play(name, ticks);
+        }
+    }
+
+    public final void bodyRest() {
+        rest();
     }
 
     protected abstract void deathStart(Location core, LivingEntity body);

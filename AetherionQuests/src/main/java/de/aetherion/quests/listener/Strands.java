@@ -63,22 +63,25 @@ import java.util.concurrent.ThreadLocalRandom;
  * stamp (M1T) and the crossing (M2) are never skipped, and the three kit steps go one by one and are not skipped by
  * the stamp. Items a stage needs are remembered once seen.
  * <p>
+ * The fifth road is combat (2026-12-09, {@link FightRoad}): Miss Ledger sends whoever picks it to Vex at the
+ * Borderlands gate, and whoever walks up to Vex and takes his lesson has picked it. It stays in the Borderlands from
+ * his ten kills to the Pathwarden.
+ * <p>
  * The arrow rule: on a skill isle whose lesson runs, the strand is silent; a held quest keeps the arrow (and lends it
  * to the strand when it has no target of its own, {@code QuestCompass}); otherwise the strand points.
  */
 public final class Strands {
 
-    public enum Pick { MINE, FARM, FORAGE, FISH, NONE }
+    public enum Pick { MINE, FARM, FORAGE, FISH, COMBAT, NONE }
 
     /** Ledger's closing ran (players who saw her old two lines get it once more). */
     public static final String LEDGER_CLOSED = "strand_ledger_closed";
-    static final String FIRST_SPIRIT = "strand_first_spirit";
     private static final String ALTAR_WARNED = "strand_altar_warned";
     private static final String FIRST_BOSS_CARD = "strand_first_boss_card";
     private static final String SEEN_M1P = "strand_seen_m1p";
     private static final String SEEN_M1B = "strand_seen_m1b";
     private static final String SEEN_M1C = "strand_seen_m1c";
-    private static final String SEEN_SWORD = "strand_seen_sword";
+    static final String SEEN_SWORD = "strand_seen_sword";
     private static final String SEEN_M3 = "strand_seen_m3";
     private static final String SEEN_HOE = "strand_seen_farm_hoe";
     private static final String LOADOUT_TOLD = "strand_loadout_told";
@@ -86,12 +89,15 @@ public final class Strands {
     private static final String SEEN_AXE = "strand_seen_forage_axe";
 
     static final String ANYWHERE = QuestHint.SPOT_PREFIX + "anywhere";
-    private static final String RECIPES = QuestHint.SPOT_PREFIX + "recipe_book";
+    static final String RECIPES = QuestHint.SPOT_PREFIX + "recipe_book";
     private static final String ORE = QuestHint.SPOT_PREFIX + MineWay.ORE;
     /** The ore troll that crawled out for this player (QuestHint resolves it to where the troll is). */
     public static final String TROLL = QuestHint.SPOT_PREFIX + "ore_troll";
-    private static final String FIELD = QuestHint.SPOT_PREFIX + "steel_field";
-    private static final String ALTAR = QuestHint.SPOT_PREFIX + "altar";
+    static final String FIELD = QuestHint.SPOT_PREFIX + "steel_field";
+    static final String ALTAR = QuestHint.SPOT_PREFIX + "altar";
+    /** The waste past the altar line (Sturdy and Brute), and the Sinkhole's rim, the way down into the Crypt. */
+    static final String FAR_FIELD = QuestHint.SPOT_PREFIX + "waste_far";
+    static final String SINKHOLE = QuestHint.SPOT_PREFIX + "sinkhole";
     private static final String OTTO = QuestHint.SPOT_PREFIX + "mine_isle_otto";
     private static final String CHAIN_SHAFT = QuestHint.SPOT_PREFIX + "chain_shaft";
     private static final String MINE_PAD = QuestHint.SPOT_PREFIX + "mine_pad";
@@ -103,7 +109,7 @@ public final class Strands {
     private static final String BELL_S3 = QuestHint.SPOT_PREFIX + "mine_bell_s3";
     private static final String BELL_S4 = QuestHint.SPOT_PREFIX + "mine_bell_s4";
 
-    private static final String[] RITE_BOSSES = {"hollow_lurker", "mcnugget", "bridge_troll", "skuldugery"};
+    static final String[] RITE_BOSSES = {"hollow_lurker", "mcnugget", "bridge_troll", "skuldugery"};
 
     /**
      * Arrows each strand may take over (the pad pins, ...). Mining keeps the Borderlands pins in its set although
@@ -116,6 +122,8 @@ public final class Strands {
     private static final Set<String> OWNED_FARM = Set.of("farmer", "farm_isle_guide", FARM_PAD);
     private static final Set<String> OWNED_FORAGE = Set.of("lumberjack", "forage_pad_guide", FORAGE_PAD);
     private static final Set<String> OWNED_FISH = Set.of("fishmonger", "fisher", FISH_PAD);
+    private static final Set<String> OWNED_COMBAT = Set.of("vex", "ash_scout", "rite_keeper", "arena_proctor", FIELD,
+            ALTAR, FAR_FIELD, SINKHOLE);
 
     /** One reading of the state per player and half second: the bar, the compass and the Journal all ask. */
     private static final Map<UUID, Cached> CACHE = new ConcurrentHashMap<>();
@@ -147,11 +155,11 @@ public final class Strands {
         return plugin != null && plugin.getConfig().getBoolean("strands.enabled", true);
     }
 
-    private static boolean flag(Player player, String key) {
+    static boolean flag(Player player, String key) {
         return MountChain.flag(player, key);
     }
 
-    private static void mark(Player player, String key) {
+    static void mark(Player player, String key) {
         AetherionQuests plugin = AetherionQuests.getInstance();
         if (player != null && plugin != null && plugin.getPlayerQuestStorage() != null) {
             plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), key);
@@ -198,6 +206,7 @@ public final class Strands {
             case "farm", "farming" -> Pick.FARM;
             case "forage", "foraging" -> Pick.FORAGE;
             case "fish", "fishing" -> Pick.FISH;
+            case "combat", "kampf", "fight", "steel" -> Pick.COMBAT;
             case "none", "off" -> Pick.NONE;
             default -> null;
         };
@@ -279,6 +288,7 @@ public final class Strands {
             case FARM -> OWNED_FARM.contains(id);
             case FORAGE -> OWNED_FORAGE.contains(id);
             case FISH -> OWNED_FISH.contains(id);
+            case COMBAT -> OWNED_COMBAT.contains(id);
             case NONE -> false;
         };
     }
@@ -410,6 +420,7 @@ public final class Strands {
             case FARM -> farm(player, quests, inv);
             case FORAGE -> forage(player, quests, inv);
             case FISH -> fish(player, quests, inv);
+            case COMBAT -> FightRoad.view(player, quests, inv);
             case NONE -> null;
         };
     }
@@ -507,7 +518,7 @@ public final class Strands {
         return now;
     }
 
-    private static boolean remember(Player player, String key, boolean now) {
+    static boolean remember(Player player, String key, boolean now) {
         if (flag(player, key)) {
             return true;
         }
@@ -631,7 +642,7 @@ public final class Strands {
         return skillLevel(player, AetherSkill.Category.MINING);
     }
 
-    private static int skillLevel(Player player, AetherSkill.Category category) {
+    static int skillLevel(Player player, AetherSkill.Category category) {
         try {
             AetherionItems items = AetherionItems.getInstance();
             return items == null || items.getSkills() == null ? 0 : items.getSkills().skillLevel(player, category);
@@ -905,7 +916,7 @@ public final class Strands {
         }
     }
 
-    private static boolean running(Player player, QuestManager quests, String questId) {
+    static boolean running(Player player, QuestManager quests, String questId) {
         Quest quest = quests.getQuest(questId);
         QuestState state = quest == null ? null : quests.getQuestState(player, quest);
         return state == QuestState.ACTIVE || state == QuestState.READY;
@@ -994,6 +1005,8 @@ public final class Strands {
                     "The Canopy Clerk at the Landing takes Compressed oak, birch and spruce from Foraging 5.");
             case FISH -> LangPack.ui(player, "strand.status.fish_done",
                     "Odile keeps the Angler's Log on the isle; the Dock Scaler at Anker Harbour takes Compressed Cod from Fishing 10.");
+            case COMBAT -> LangPack.ui(player, "strand.status.combat_done",
+                    "The Pathwarden is down and the waste is yours. Every vial calls a boss again, the Crypt pays best, and at Level 75 the ferry to the Exile waits.");
             case NONE -> LangPack.ui(player, "strand.status.none",
                     "No arrow. Pick a road at Miss Ledger or in the Journal whenever you like.");
         };
@@ -1016,6 +1029,7 @@ public final class Strands {
             case FARM -> LangPack.ui(player, "strand.name_farm", "Farming");
             case FORAGE -> LangPack.ui(player, "strand.name_forage", "Foraging");
             case FISH -> LangPack.ui(player, "strand.name_fish", "Fishing");
+            case COMBAT -> LangPack.ui(player, "strand.name_combat", "Combat");
             case NONE -> LangPack.ui(player, "strand.name_none", "No arrow");
         };
     }
@@ -1241,6 +1255,9 @@ public final class Strands {
                     LangPack.say(player, "ledger.roads.forage.echo", "Trees, please.")));
             choices.add(chip(player, ledger, quests, Pick.FISH, NamedTextColor.AQUA,
                     LangPack.say(player, "ledger.roads.fish.echo", "I'll fish.")));
+            // the fifth road (Robb 2026-12-09: "man wird quasi von miss ledger her geschickt"): she sends you to Vex
+            choices.add(chip(player, ledger, quests, Pick.COMBAT, NamedTextColor.RED,
+                    LangPack.say(player, "ledger.roads.combat.echo", "I want to fight.")));
             if (talk.choices(player, ledger.getId(), ledger.getName(), choices)) {
                 return;
             }
@@ -1266,6 +1283,7 @@ public final class Strands {
             case FARM -> LangPack.say(player, "ledger.isles.farm.label", "Farming Isle");
             case FORAGE -> LangPack.say(player, "ledger.isles.forage.label", "Foraging Isle");
             case FISH -> LangPack.say(player, "ledger.isles.fish.label", "Fishing Isle");
+            case COMBAT -> LangPack.say(player, "ledger.roads.combat.label", "Combat · Borderlands");
             case NONE -> name(player, Pick.NONE);
         };
     }
@@ -1291,7 +1309,7 @@ public final class Strands {
         }
         Pick current = pick(player);
         Component line = Component.text(LangPack.ui(player, "strand.chooser", "Roads:") + " ", NamedTextColor.GRAY);
-        List<Pick> picks = new ArrayList<>(List.of(Pick.MINE, Pick.FARM, Pick.FORAGE, Pick.FISH));
+        List<Pick> picks = new ArrayList<>(List.of(Pick.MINE, Pick.FARM, Pick.FORAGE, Pick.FISH, Pick.COMBAT));
         if (withNone) {
             picks.add(Pick.NONE);
         }
@@ -1301,6 +1319,7 @@ public final class Strands {
                 case FARM -> NamedTextColor.YELLOW;
                 case FORAGE -> NamedTextColor.GREEN;
                 case FISH -> NamedTextColor.AQUA;
+                case COMBAT -> NamedTextColor.RED;
                 case NONE -> NamedTextColor.GRAY;
             };
             String label = (pick == current ? "✓ " : "") + chipLabel(player, pick);
@@ -1362,6 +1381,7 @@ public final class Strands {
             return;
         }
         TICKED.put(player.getUniqueId(), now);
+        FightRoad.tick(player, quests);
         if (!active(player, quests)) {
             return;
         }
@@ -1449,57 +1469,31 @@ public final class Strands {
         }
     }
 
-    /** A quest was accepted: Vex's line for players without a blade, the Warden's first spirit (V16). */
+    /**
+     * A quest was accepted: Vex's lesson starts the combat road for whoever walks up to him, and the Rite Warden
+     * ties his spirit catcher.
+     */
     public static void onAccepted(Player player, Quest quest) {
         if (player == null || quest == null || quest.getId() == null) {
             return;
         }
         CACHE.remove(player.getUniqueId());
         if ("lesson_steel".equalsIgnoreCase(quest.getId())) {
-            Inv inv = Inv.of(player);
-            if (!inv.sword && !inv.sword2 && !flag(player, SEEN_SWORD)) {
-                later(40L, player, () -> say(player, QuestNPCRegistry.getNPC("vex"), LangPack.say(player, "vex.no_blade",
-                        "No blade yet? Two cobblestone and a stick, Recipe Book. Stone's in the Shabby Mine, trees past the gate.")));
+            AetherionQuests plugin = AetherionQuests.getInstance();
+            QuestManager quests = plugin == null ? null : plugin.getQuestManager();
+            if (quests != null && FightRoad.startedAtVex(player, quests)) {
+                // one quiet line: the arrow changed roads, and where to change it back
+                de.aetherion.core.api.ActionBarLane.show(player, Component.text(LangPack.ui(player, "strand.combat_started",
+                        "Your road is Combat now. Miss Ledger or the Journal switch it back."), NamedTextColor.RED), 120, 5);
             }
         } else if ("border_rites".equalsIgnoreCase(quest.getId())) {
-            later(40L, player, () -> firstSpirit(player, QuestNPCRegistry.getNPC("rite_keeper")));
+            later(40L, player, () -> FightRoad.catcher(player, QuestNPCRegistry.getNPC("rite_keeper")));
         }
-    }
-
-    /**
-     * V16: whoever takes the Warden's rite job (or comes back with it running) without a Borderlands Spirit gets one,
-     * once, for one of the four rite bosses like a drop. True when he handed one over.
-     */
-    public static boolean firstSpirit(Player player, QuestNPC warden) {
-        if (player == null || !player.isOnline() || flag(player, FIRST_SPIRIT)) {
-            return false;
-        }
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        QuestManager quests = plugin == null ? null : plugin.getQuestManager();
-        if (quests == null || !running(player, quests, "border_rites") || Inv.of(player).spirit) {
-            return false;
-        }
-        ItemStack vial;
-        try {
-            List<BorderlandsRiteService.SpiritBoss> pool = BorderlandsRiteService.T1;
-            vial = BorderlandsRiteService.createSpirit(pool.get(ThreadLocalRandom.current().nextInt(pool.size())));
-        } catch (LinkageError | RuntimeException ex) {
-            return false;
-        }
-        if (vial == null) {
-            return false;
-        }
-        mark(player, FIRST_SPIRIT);
-        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(vial).values());
-        say(player, warden, LangPack.say(player, "strand.warden_spirit",
-                "Your first spirit is on me. After this one, the Borderlands pay them out."));
-        CACHE.remove(player.getUniqueId());
-        return true;
     }
 
     // ------------------------------------------------------------------ plumbing
 
-    private static void say(Player player, QuestNPC npc, String line) {
+    static void say(Player player, QuestNPC npc, String line) {
         if (player == null || line == null) {
             return;
         }
@@ -1510,7 +1504,7 @@ public final class Strands {
         }
     }
 
-    private static void later(long ticks, Player player, Runnable task) {
+    static void later(long ticks, Player player, Runnable task) {
         AetherionQuests plugin = AetherionQuests.getInstance();
         if (plugin == null) {
             task.run();
@@ -1524,7 +1518,7 @@ public final class Strands {
     }
 
     /** One pass over the inventory (armour and off hand included) for everything the stages count. */
-    private static final class Inv {
+    static final class Inv {
         int iron;
         int coal;
         int coalBlocks;
@@ -1553,6 +1547,58 @@ public final class Strands {
         boolean axe;
         boolean rod;
         boolean spirit;
+        /** The combat road: plain iron ingots (Cinder and the Recipe Book take no blocks), the waste's drops, the kit. */
+        int ironPlain;
+        int silk;
+        int barb;
+        int bones;
+        int flesh;
+        int compBone;
+        int compFlesh;
+        boolean hook;
+        boolean cryptSpirit;
+        /** The rite boss of a Borderlands Spirit in the bag (the first one found), or null. */
+        String spiritBoss;
+        /** Best Combat Sword carried (0: none, 1: the stone one, 2: iron, ...), and the best Combat piece per slot. */
+        int swordTier;
+        int cHelmet;
+        int cChest;
+        int cLegs;
+        int cBoots;
+
+        /** Combat armour pieces of at least this tier, 0 to 4. */
+        int combatPieces(int tier) {
+            return (cHelmet >= tier ? 1 : 0) + (cChest >= tier ? 1 : 0) + (cLegs >= tier ? 1 : 0) + (cBoots >= tier ? 1 : 0);
+        }
+
+        /** The first Combat piece still below this tier, as its Recipe Book id (null: the set is complete). */
+        String nextCombatPiece(int tier) {
+            String suffix = tier <= 1 ? "" : "_" + tier;
+            if (cHelmet < tier) {
+                return "combat_helmet" + suffix;
+            }
+            if (cChest < tier) {
+                return "combat_chestplate" + suffix;
+            }
+            if (cLegs < tier) {
+                return "combat_leggings" + suffix;
+            }
+            return cBoots < tier ? "combat_boots" + suffix : null;
+        }
+
+        private static int tierOf(String id, String stem) {
+            if (id.equals(stem)) {
+                return 1;
+            }
+            if (id.startsWith(stem + "_")) {
+                try {
+                    return Integer.parseInt(id.substring(stem.length() + 1));
+                } catch (NumberFormatException ex) {
+                    return 0;
+                }
+            }
+            return 0;
+        }
 
         /** The first Mining Armour piece (or the token) still missing, as its Recipe Book id. */
         String nextMiningPiece() {
@@ -1587,6 +1633,8 @@ public final class Strands {
             String compCopperId = CompressedResource.RAW_COPPER.compressedId();
             String compIronId = CompressedResource.RAW_IRON.compressedId();
             String compCoalId = CompressedResource.COAL.compressedId();
+            String compBoneId = CompressedResource.BONE.compressedId();
+            String compFleshId = CompressedResource.ROTTEN_FLESH.compressedId();
             for (ItemStack item : player.getInventory().getContents()) {
                 if (item == null || item.getType().isAir()) {
                     continue;
@@ -1598,6 +1646,11 @@ public final class Strands {
                     try {
                         if (BorderlandsRiteService.isSpirit(item)) {
                             inv.spirit = true;
+                            if (inv.spiritBoss == null) {
+                                inv.spiritBoss = BorderlandsRiteService.spiritBossId(item);
+                            }
+                        } else if (BorderlandsRiteService.isCryptSpirit(item)) {
+                            inv.cryptSpirit = true;
                         }
                         if (de.aetherion.items.economy.Signatures.CRYSTAL_FIND.equals(
                                 de.aetherion.items.economy.Signatures.idOf(item))) {
@@ -1609,8 +1662,13 @@ public final class Strands {
                 if (id == null) {
                     if (!item.hasItemMeta()) {
                         switch (type) {
-                            case IRON_INGOT -> inv.iron += n;
+                            case IRON_INGOT -> {
+                                inv.iron += n;
+                                inv.ironPlain += n;
+                            }
                             case IRON_BLOCK -> inv.iron += 9 * n;
+                            case BONE -> inv.bones += n;
+                            case ROTTEN_FLESH -> inv.flesh += n;
                             case COAL -> inv.coal += n;
                             case COAL_BLOCK -> {
                                 inv.coal += 9 * n;
@@ -1650,9 +1708,29 @@ public final class Strands {
                     inv.pick3 = true;
                 } else if (lower.equals("combat_sword")) {
                     inv.sword = true;
+                    inv.swordTier = Math.max(inv.swordTier, 1);
                 } else if (lower.startsWith("combat_sword_")) {
                     inv.sword = true;
                     inv.sword2 = true;
+                    inv.swordTier = Math.max(inv.swordTier, tierOf(lower, "combat_sword"));
+                } else if (lower.startsWith("combat_helmet")) {
+                    inv.cHelmet = Math.max(inv.cHelmet, tierOf(lower, "combat_helmet"));
+                } else if (lower.startsWith("combat_chestplate")) {
+                    inv.cChest = Math.max(inv.cChest, tierOf(lower, "combat_chestplate"));
+                } else if (lower.startsWith("combat_leggings")) {
+                    inv.cLegs = Math.max(inv.cLegs, tierOf(lower, "combat_leggings"));
+                } else if (lower.startsWith("combat_boots")) {
+                    inv.cBoots = Math.max(inv.cBoots, tierOf(lower, "combat_boots"));
+                } else if (lower.equals("borderland_silk")) {
+                    inv.silk += n;
+                } else if (lower.equals("raider_barb")) {
+                    inv.barb += n;
+                } else if (lower.equals("grappling_hook")) {
+                    inv.hook = true;
+                } else if (lower.equals(compBoneId)) {
+                    inv.compBone += n;
+                } else if (lower.equals(compFleshId)) {
+                    inv.compFlesh += n;
                 } else if (lower.startsWith("farming_hoe")) {
                     inv.hoe = true;
                 } else if (lower.startsWith("foraging_axe")) {

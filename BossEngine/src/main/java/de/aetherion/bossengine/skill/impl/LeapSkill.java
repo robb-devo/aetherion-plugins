@@ -36,20 +36,13 @@ public class LeapSkill extends AbstractBossSkill {
         entity.getWorld().playSound(entity.getLocation(), Sound.ENTITY_CHICKEN_HURT, 1.1f, 0.7f);
         de.aetherion.bossengine.instance.rite.RiteKit kit = de.aetherion.bossengine.instance.rite.RiteKit.of(context.getInstance());
         if (kit != null) {
+            kit.bodyMove("leap", 14);
             kit.leapOff(entity.getLocation());
             return;
         }
         if (de.aetherion.core.api.Vfx.wave(entity.getLocation().add(0, 0.05, 0), de.aetherion.bossengine.fx.ShapeFx.PALE, 1.6, 9)) {
             return;
         }
-        entity.getWorld().spawnParticle(
-                Particle.CLOUD,
-                entity.getLocation().add(0, 0.2, 0),
-                12,
-                0.35,
-                0.1,
-                0.35,
-                0.02
-        );
+        de.aetherion.core.api.Vfx.puff(entity.getLocation().add(0, 0.2, 0), Particle.CLOUD, 12, 0.35);
     }
 }
