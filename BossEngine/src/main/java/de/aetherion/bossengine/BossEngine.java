@@ -247,6 +247,7 @@ public final class BossEngine extends JavaPlugin {
             bossManager.stop();
         }
         de.aetherion.bossengine.body.BossBody.removeAll();
+        de.aetherion.bossengine.fx.FightSky.releaseAll();
         // Hands out any share still sitting in a reliquary / music box, then strips displays.
         de.aetherion.bossengine.loot.HollowReliquary.clearAll();
         de.aetherion.bossengine.loot.SeraphineMusicBox.clearAll();

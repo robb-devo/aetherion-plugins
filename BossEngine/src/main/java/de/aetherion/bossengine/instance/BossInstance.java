@@ -312,7 +312,7 @@ public class BossInstance {
             syncVanillaHealth();
             dragonDirector.onBind();
             frostboundDirector.onBind();
-            pathwardenDirector.onBind();
+            pathwardenDirector.onBind(true);
             eliteDirector.onBind();
             ashenSheathDirector.onBind();
             hollowSunDirector.onBind();
@@ -361,7 +361,7 @@ public class BossInstance {
             syncVanillaHealth();
             dragonDirector.onBind();
             frostboundDirector.onBind();
-            pathwardenDirector.onBind();
+            pathwardenDirector.onBind(false);
             eliteDirector.onBind();
             ashenSheathDirector.onBind();
             hollowSunDirector.onBind();
@@ -578,7 +578,7 @@ public class BossInstance {
 
     /** True while a rite boss is still making its entrance (it cannot be hurt yet, and its bar waits empty). */
     public boolean isArriving() {
-        return riteDirector.isArriving();
+        return riteDirector.isArriving() || pathwardenDirector.isArriving();
     }
 
     public boolean isDamageBlocked() {
@@ -602,6 +602,7 @@ public class BossInstance {
                 || sandboxDirector.blocksDamage()
                 || (script != null && (script.isDying() || script.blocksDamage()))
                 || riteDirector.isArriving()
+                || pathwardenDirector.isArriving()
                 || de.aetherion.bossengine.skill.t2.T2Mechanics.isBurrowing(this);
     }
 

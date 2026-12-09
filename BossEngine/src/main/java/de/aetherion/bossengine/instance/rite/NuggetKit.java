@@ -1,6 +1,7 @@
 package de.aetherion.bossengine.instance.rite;
 
 import de.aetherion.bossengine.instance.BossInstance;
+import de.aetherion.core.api.Vfx;
 import de.aetherion.bossengine.util.AttributeUtil;
 
 import org.bukkit.Color;
@@ -103,9 +104,15 @@ final class NuggetKit extends RiteKit {
             {0.3, 1.5}, {0.85, 2.1}, {1.45, 2.25}, {2.05, 2.0}, {2.6, 1.45}, {3.0, 0.75}
     };
 
+    /** The cock crows at dawn: the sun is just under the rim while he hatches, and up once he panics. */
+    @Override
+    protected long skyHour(boolean late) {
+        return late ? 23_900L : 23_150L;
+    }
+
     @Override
     protected int arrivalTicks() {
-        return 64;
+        return 94;
     }
 
     @Override
@@ -141,12 +148,21 @@ final class NuggetKit extends RiteKit {
             egg(wobble, Math.cos(t * 0.7) * strength * 0.08, 2);
         }
         if (t == 22 || t == 30 || t == 38) {
+            // something in there wants out: a muffled squawk with every crack, and the nest jumps
+            Stage.sound(floor, Sound.ENTITY_CHICKEN_HURT, 0.7f, 0.5f);
+            Vfx.wave(floor.clone().add(0, 0.12, 0), STRAW, 2.6 + (t - 22) * 0.08, 8);
             Stage.sound(floor, Sound.BLOCK_SNIFFER_EGG_CRACK, 1.3f, 0.7f + t * 0.01f);
             Stage.fx(floor.clone().add(0, 1.6, 0), Particle.BLOCK, 10, 0.6, 0.6, 0.6, 0, Material.END_STONE.createBlockData());
             Stage.fx(floor.clone().add(0, 2.2, 0), Particle.CLOUD, 3, 0.4, 0.02);
         }
+        if (t == 35) {
+            // curled in the shell for nine more ticks, then everything at once
+            move("hatch", 40);
+        }
         if (t == 44) {
             hatch(floor);
+            impact(floor, STRAW, 5.5);
+            Stage.sound(floor, Sound.ENTITY_GENERIC_EXPLODE, 0.6f, 1.4f);
             Stage.sound(floor, Sound.BLOCK_SNIFFER_EGG_HATCH, 1.5f, 0.8f);
             Stage.sound(floor, Sound.ENTITY_CHICKEN_EGG, 1.4f, 0.5f);
             Stage.fx(floor.clone().add(0, 1.4, 0), Particle.CLOUD, 30, 1.0, 0.08);
@@ -162,6 +178,21 @@ final class NuggetKit extends RiteKit {
             AttributeUtil.setBase(boss, AttributeUtil.scale(), fullScale);
             Stage.sound(at, Sound.ENTITY_CHICKEN_HURT, 1.6f, 0.45f);
             Stage.sound(at, Sound.ENTITY_CHICKEN_AMBIENT, 1.6f, 0.5f);
+        }
+        if (t >= 52 && t <= 70 && t % 6 == 4) {
+            // he beats his wings dry: every beat throws feathers and straw
+            Stage.sound(at, Sound.ENTITY_ENDER_DRAGON_FLAP, 0.9f, 1.5f);
+            Stage.fx(at.clone().add(0, 1.4, 0), Particle.ITEM, 8, 1.2, 0.16, new ItemStack(Material.FEATHER));
+        }
+        if (t == 74) {
+            // head down like a bull, one foot rakes the ground: twice
+            move("scratch", 20);
+        }
+        if (t == 80 || t == 88) {
+            Location claw = Stage.ground(bodyPoint(bodyFeet(boss), -0.5, 0.2, -0.4));
+            Vfx.chips(claw.clone().add(0, 0.15, 0), Stage.floor(claw), 12, 0.4);
+            Stage.sound(claw, Sound.BLOCK_ROOTED_DIRT_BREAK, 1.4f, 0.6f);
+            Stage.sound(claw, Sound.ENTITY_RAVAGER_STEP, 1.0f, 1.3f);
         }
         if (t == 50) {
             for (BlockDisplay d : nest) {
@@ -201,6 +232,18 @@ final class NuggetKit extends RiteKit {
         }
         nest.clear();
         titleCard(boss, "&6&lMcNugget", "Terror of the Coop", "Schrecken des Hühnerstalls");
+        Location floor = Stage.ground(at);
+        // a bird cannot roar. This one tries anyway.
+        Stage.sound(at, Sound.ENTITY_PARROT_IMITATE_RAVAGER, 1.8f, 0.7f);
+        Stage.sound(at, Sound.ENTITY_CHICKEN_HURT, 1.6f, 0.45f);
+        Vfx.wave(floor.clone().add(0, 0.15, 0), STRAW, 8.0, 16);
+        Stage.fx(at.clone().add(0, 1.6, 0), Particle.ITEM, 24, 1.4, 0.2, new ItemStack(Material.FEATHER));
+    }
+
+    /** He crows at the sky. */
+    @Override
+    protected void arrived(LivingEntity boss) {
+        move("roar", 44);
     }
 
     /* ================================================================== signature: egg bombardment */
@@ -432,10 +475,23 @@ final class NuggetKit extends RiteKit {
 
     private final List<Display> panic = new ArrayList<>();
 
+    /** Beside himself: the neck straight out, the wings beating as fast as they go. */
+    @Override
+    protected String turnMove() {
+        return "rage";
+    }
+
+    @Override
+    protected int turnMoveTicks() {
+        return 50;
+    }
+
     @Override
     public void transitionStart(Location at) {
         Location floor = Stage.ground(at);
         clearPanic();
+        Stage.sound(floor, Sound.ENTITY_PARROT_IMITATE_RAVAGER, 1.6f, 0.9f);
+        Vfx.wave(floor.clone().add(0, 0.15, 0), STRAW, 6.0, 12);
         Stage.sound(floor, Sound.ENTITY_CHICKEN_HURT, 1.6f, 1.4f);
         Stage.sound(floor, Sound.ENTITY_CHICKEN_HURT, 1.6f, 0.6f);
         Stage.fx(floor.clone().add(0, 1.5, 0), Particle.ITEM, 40, 1.0, 0.2, new ItemStack(Material.FEATHER));
@@ -540,13 +596,15 @@ final class NuggetKit extends RiteKit {
     /** It does not kneel: it flaps in panic while it swells. */
     @Override
     protected String deathMove() {
-        return "spread";
+        return "rage";
     }
 
     @Override
     protected int deathMoveTicks(int duration) {
-        return 16;
+        return 26;
     }
+
+    private ItemDisplay roast;
 
     @Override
     protected void deathTick(Location core, LivingEntity body, int tick, int duration, double startScale) {
@@ -554,6 +612,9 @@ final class NuggetKit extends RiteKit {
             return;
         }
         boolean alive = body != null && body.isValid() && !body.isDead();
+        if (tick > 0 && tick < 78 && tick % 26 == 0) {
+            move("rage", 26);
+        }
         if (tick < 82) {
             double inflate = startScale * (1.0 + Math.min(1.15, tick / 55.0));
             if (alive) {
@@ -576,6 +637,11 @@ final class NuggetKit extends RiteKit {
         }
         if (tick == 82) {
             bodyBurst(8);
+            impact(deathAt, STRAW, 6.0);
+            // what is left of the Terror of the Coop comes down done
+            roast = stage.item(deathAt, Material.COOKED_CHICKEN,
+                    Stage.model(Stage.v(0, 2.2, 0), Stage.rot(0.4, 0.3, 0.2), 0.3f), null, 15);
+            Stage.push(roast, Stage.model(Stage.v(0, 4.2, 0), Stage.rot(2.2, 1.4, 0.8), 1.5f), 6);
             Stage.sound(core, Sound.BLOCK_NOTE_BLOCK_BELL, 1.5f, 1.9f);
             Stage.sound(core, Sound.ENTITY_CHICKEN_DEATH, 1.4f, 0.6f);
             Stage.sound(core, Sound.ENTITY_GENERIC_EXPLODE, 0.7f, 1.5f);
@@ -603,9 +669,20 @@ final class NuggetKit extends RiteKit {
         if (tick == 88 && Stage.alive(deathCrown)) {
             Stage.push(deathCrown, Stage.model(Stage.v(0, 0.22, 0), Stage.rot(2.0, 0.2, 0.35), 0.85f), 9);
         }
+        if (tick == 89 && Stage.alive(roast)) {
+            Stage.push(roast, Stage.model(Stage.v(0, 0.3, 0), Stage.rot(5.2, Math.PI / 2, 0.1), 1.5f), 8);
+        }
         if (tick == 97) {
             Stage.sound(deathAt, Sound.ITEM_ARMOR_EQUIP_GOLD, 1.0f, 1.6f);
             Stage.fx(deathAt.clone().add(0, 0.3, 0), Particle.WAX_ON, 8, 0.4, 0.0);
+            if (Stage.alive(roast)) {
+                Stage.sound(deathAt, Sound.BLOCK_FIRE_EXTINGUISH, 0.9f, 1.3f);
+                Stage.sound(deathAt, Sound.BLOCK_NOTE_BLOCK_BELL, 1.2f, 1.6f);
+                Vfx.mist(deathAt.clone().add(0, 0.5, 0), Vfx.PALE, 1.2, new Vector(0, 0.04, 0), 30);
+            }
+        }
+        if (tick == duration - 10 && Stage.alive(roast)) {
+            Stage.push(roast, Stage.gone(Stage.v(0, 0.2, 0)), 8);
         }
     }
 }

@@ -256,7 +256,11 @@ def poses(bodies, out, path, px=3):
     from PIL import ImageDraw
     data = json.load(open(path))
     os.makedirs(out, exist_ok=True)
-    order = ["windup", "strike", "slam", "leap", "roar", "stagger", "draw", "loose", "reach", "snap", "spread", "death"]
+    order = ["windup", "strike", "slam", "leap", "roar", "stagger", "draw", "loose", "reach", "snap", "spread", "death",
+             "fall", "land", "hoist", "emerge", "unfurl", "rage", "cross", "kneel", "rise", "hatch", "shake", "scratch", "volley"]
+    only_moves = set(filter(None, os.environ.get("BOSSFORGE_MOVES", "").split(",")))
+    if only_moves:
+        order = [name for name in order if name in only_moves]
     for b in bodies:
         forge.shade(b)
         family = data[getattr(b, "clips", "HUMANOID")]

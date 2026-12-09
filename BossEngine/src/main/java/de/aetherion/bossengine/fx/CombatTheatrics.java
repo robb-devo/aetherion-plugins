@@ -125,8 +125,7 @@ public final class CombatTheatrics {
         if (kit == null || at == null || at.getWorld() == null) {
             return false;
         }
-        kit.bodyMove("roar", 40);
-        kit.transitionStart(at);
+        kit.turn(at);
         return true;
     }
 
@@ -140,8 +139,7 @@ public final class CombatTheatrics {
     public static void transitionEnd(BossInstance instance, Location at) {
         RiteKit kit = RiteKit.of(instance);
         if (kit != null && at != null && at.getWorld() != null) {
-            kit.bodyRest();
-            kit.transitionEnd(at);
+            kit.turned(at);
         }
     }
 

@@ -127,6 +127,8 @@ public final class BossBody {
         final Matrix4f last = new Matrix4f().zero();
         ItemDisplay entity;
         boolean hidden;
+        /** Let go of: it lies where it fell and no longer follows its bone. */
+        boolean shed;
 
         Part(String name, int bone, ItemStack item, Vector3f center, float scale, boolean bright) {
             this.name = name;
@@ -187,6 +189,7 @@ public final class BossBody {
     private boolean glowing;
     private boolean faced;
     private float presence = 1f;
+    private float sink;
     private boolean dirty = true;
     private final double templateScale;
 
@@ -304,6 +307,42 @@ public final class BossBody {
         }
     }
 
+    /** A blink of full light over the whole body for {@code ticks} (no flinch): something in it just lit up. */
+    public void flash(int ticks) {
+        if (!alive()) {
+            return;
+        }
+        boolean lit = flash > 0;
+        flash = Math.max(flash, Math.max(1, ticks));
+        if (!lit) {
+            for (Part part : parts) {
+                if (!part.bright && part.entity != null && part.entity.isValid()) {
+                    part.entity.setBrightness(new Display.Brightness(15, 15));
+                }
+            }
+        }
+    }
+
+    /** The whole body at this share of its size (1 = as it is): it grows into a fight or shrinks out of one. */
+    public void presence(float share) {
+        float next = clamp(share, 0.01f, 4f);
+        if (next != presence) {
+            presence = next;
+            dirty = true;
+        }
+    }
+
+    /**
+     * The whole body this many blocks under (negative) or over where its mob stands: it comes up out of the ground
+     * while the mob underneath stays where the fight needs it.
+     */
+    public void sink(float blocks) {
+        if (blocks != sink) {
+            sink = blocks;
+            dirty = true;
+        }
+    }
+
     /** An outline over every part, or none. */
     public void glow(boolean on) {
         if (glowing == on || removed) {
@@ -336,6 +375,50 @@ public final class BossBody {
         }
     }
 
+    /**
+     * The body lets go of a part (the axe falls out of a dying hand): it drops to the ground beside the body, tips
+     * over and lies there until the body goes. True when there was such a part.
+     */
+    public boolean shed(String part, int ticks) {
+        if (!alive()) {
+            return false;
+        }
+        boolean any = false;
+        computeBones();
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        for (Part p : parts) {
+            if (p.shed || p.hidden || !(p.name.equals(part) || p.name.startsWith(part + "_"))) {
+                continue;
+            }
+            ItemDisplay d = p.entity;
+            if (d == null || !d.isValid()) {
+                continue;
+            }
+            Matrix4f now = partMatrix(p);
+            Vector3f at = new Vector3f();
+            now.getTranslation(at);
+            Vector3f out = new Vector3f(at.x, 0f, at.z);
+            if (out.lengthSquared() < 0.01f) {
+                out.set((float) rng.nextGaussian(), 0f, (float) rng.nextGaussian());
+            }
+            out.normalize().mul(0.5f + rng.nextFloat() * 0.5f);
+            p.shed = true;
+            d.leaveVehicle();
+            // lying flat on the ground a step further out, at the size it had
+            Matrix4f lying = new Matrix4f()
+                    .translate(at.x + out.x, 0.12f * size(), at.z + out.z)
+                    .rotateY((float) Math.toRadians(-heading) + rng.nextFloat() * 1.2f - 0.6f)
+                    .rotateX((float) (Math.PI / 2))
+                    .scale(p.scale * size());
+            d.setInterpolationDelay(0);
+            d.setInterpolationDuration(Math.max(3, ticks));
+            d.setTransformationMatrix(lying);
+            p.last.set(lying);
+            any = true;
+        }
+        return any;
+    }
+
     /** Where a named point of the body is in the world right now (a hand, the mouth, a blade's tip). */
     public Location point(String name) {
         BossBodies.PointSpec p = spec.points().get(name);
@@ -366,7 +449,7 @@ public final class BossBody {
         computeBones();
         for (Part part : parts) {
             ItemDisplay d = part.entity;
-            if (d == null || !d.isValid()) {
+            if (d == null || !d.isValid() || part.shed) {
                 continue;
             }
             d.leaveVehicle();
@@ -660,6 +743,7 @@ public final class BossBody {
     private Matrix4f rootMatrix() {
         float k = size();
         return new Matrix4f()
+                .translate(0f, sink, 0f)
                 .rotateY((float) Math.toRadians(-heading))
                 .rotateX((float) Math.toRadians(-lean))
                 .rotateZ((float) Math.toRadians(tilt))
@@ -682,7 +766,7 @@ public final class BossBody {
         computeBones();
         for (Part part : parts) {
             ItemDisplay d = part.entity;
-            if (d == null || !d.isValid()) {
+            if (d == null || !d.isValid() || part.shed) {
                 continue;
             }
             Matrix4f m = partMatrix(part);

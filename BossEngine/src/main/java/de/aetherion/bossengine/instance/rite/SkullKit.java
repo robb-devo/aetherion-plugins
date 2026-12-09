@@ -1,6 +1,7 @@
 package de.aetherion.bossengine.instance.rite;
 
 import de.aetherion.bossengine.instance.BossInstance;
+import de.aetherion.core.api.Vfx;
 import de.aetherion.bossengine.util.AttributeUtil;
 
 import org.bukkit.Color;
@@ -146,18 +147,42 @@ final class SkullKit extends RiteKit {
         }
     }
 
-    /* ================================================================== arrival: out of the pyre */
+    /* ================================================================== arrival: the pyre gives him back */
 
     private final List<Display> pyre = new ArrayList<>();
+    /** The order the fire gives his bones back in, and the height each comes together at. */
+    private static final String[] BONES = {"shin", "leg", "pelvis", "torso", "arm", "fore", "head", "jaw"};
+    private static final double[] BONE_AT = {0.5, 1.1, 1.7, 2.3, 2.5, 2.2, 3.2, 3.1};
 
+    /** The sun is down and the sky still burns; it is nearly dark once he lights his ring. */
     @Override
-    protected int arrivalTicks() {
-        return 66;
+    protected long skyHour(boolean late) {
+        return late ? 13_500L : 12_800L;
     }
 
     @Override
+    protected int arrivalTicks() {
+        return 98;
+    }
+
+    /**
+     * A pyre builds itself and catches fire. In it his bones come together one by one, hunched; the ember in his
+     * chest lights, his eyes open, the cloak falls out behind him, and he puts one burning arrow into the sky that
+     * comes down around the place as embers.
+     */
+    @Override
     protected void arrivalStart(LivingEntity boss, Location at) {
-        place(boss, at.clone().add(0, -2.6, 0));
+        if (modelled()) {
+            for (String bone : BONES) {
+                bodyHide(bone, true);
+            }
+            bodyHide("ember", true);
+            bodyHide("eyes", true);
+            bodyHide("cape", true);
+            bodyHide("bow", true);
+        } else {
+            place(boss, at.clone().add(0, -2.6, 0));
+        }
         Location floor = Stage.ground(at);
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         // six logs crossed in three layers, two bones leaning in; every piece flies in from the dark
@@ -203,6 +228,7 @@ final class SkullKit extends RiteKit {
     @Override
     protected void arrivalTick(LivingEntity boss, Location at, int t) {
         Location floor = Stage.ground(at);
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
         if (t == 28) {
             Stage.sound(floor, Sound.ITEM_FIRECHARGE_USE, 1.4f, 0.6f);
             Stage.sound(floor, Sound.BLOCK_FIRE_AMBIENT, 1.4f, 0.6f);
@@ -214,57 +240,132 @@ final class SkullKit extends RiteKit {
                 Stage.push(fire, Stage.cube(c.add(0, 0.25f, 0), Stage.yaw(a), 1.3f, 1.4f, 1.3f), 6);
             }
             Stage.fx(floor.clone().add(0, 1.0, 0), Particle.FLAME, 30, 0.8, 0.06);
+            Vfx.wave(floor.clone().add(0, 0.12, 0), EMBER, 4.0, 10);
+            // hunched in the fire while it gives him back; he straightens when the ember lights
+            move("unfurl", 46);
         }
-        if (t > 28 && t % 2 == 0) {
+        if (t > 28 && t < 80 && t % 2 == 0) {
             Stage.fx(floor.clone().add(0, 1.6, 0), Particle.CAMPFIRE_SIGNAL_SMOKE, 2, 0.3, 0.04);
             Stage.fx(floor.clone().add(0, 1.0, 0), Particle.LAVA, 1, 0.5, 0.0);
         }
-        if (t >= 32 && t <= 52) {
-            double u = Stage.ease((t - 32) / 20.0);
-            place(boss, at.clone().add(0, -2.6 * (1.0 - u), 0));
+        if (t >= 32 && t <= 53) {
+            if (!modelled()) {
+                double u = Stage.ease((t - 32) / 20.0);
+                place(boss, at.clone().add(0, -2.6 * Math.max(0.0, 1.0 - u), 0));
+            }
             for (int i = 0; i < 3; i++) {
                 double a = t * 0.5 + i * Math.PI * 2 / 3;
                 double y = (t - 32) * 0.15;
                 Stage.fx(floor.clone().add(Math.cos(a) * 1.2, y, Math.sin(a) * 1.2), Particle.SMALL_FLAME, 2, 0.05, 0.01);
             }
             Stage.fx(floor.clone().add(0, 1.4, 0), Particle.WHITE_ASH, 12, 1.4, 0.0);
+            int at3 = t - 32;
+            if (at3 % 3 == 0 && at3 / 3 < BONES.length) {
+                // one bone after the other snaps into place out of the fire
+                int i = at3 / 3;
+                bodyHide(BONES[i], false);
+                Location here = at.clone().add(0, BONE_AT[i], 0);
+                Stage.sound(here, Sound.BLOCK_BONE_BLOCK_PLACE, 1.3f, 0.7f + i * 0.08f);
+                Stage.sound(here, Sound.ENTITY_SKELETON_STEP, 1.2f, 0.6f + i * 0.06f);
+                Vfx.spark(here, EMBER, 0.9);
+            }
             if (t == 36) {
                 Stage.sound(floor, Sound.ENTITY_BLAZE_SHOOT, 1.0f, 0.5f);
                 Stage.sound(floor, Sound.ENTITY_SKELETON_AMBIENT, 1.4f, 0.45f);
             }
         }
-        if (t == 54) {
-            place(boss, at);
-            // the reveal: one burning arrow straight up, bursting into embers high above
-            Location bow = at.clone().add(0, boss.getHeight() * 0.8, 0);
-            ItemDisplay arrow = stage.item(bow, Material.ARROW, Stage.model(Stage.v(0, 0, 0), arrowAlong(Stage.v(0, 1, 0)), 2.0f), EMBER, 15);
-            stage.play(k -> {
-                if (k == 2) {
-                    Stage.push(arrow, Stage.model(Stage.v(0, 22, 0), arrowAlong(Stage.v(0, 1, 0)), 2.0f), 9);
-                }
-                if (k > 1 && k < 11) {
-                    Stage.fx(bow.clone().add(0, (k - 1) * 2.4, 0), Particle.FLAME, 3, 0.1, 0.01);
-                }
-                if (k == 11) {
-                    Location sky = bow.clone().add(0, 22, 0);
-                    stage.remove(arrow);
-                    Stage.fx(sky, Particle.LAVA, 30, 1.6, 0.0);
-                    Stage.fx(sky, Particle.FLAME, 40, 1.4, 0.08);
-                    Stage.fx(sky, Particle.LARGE_SMOKE, 16, 1.2, 0.03);
-                    Stage.sound(sky, Sound.ENTITY_FIREWORK_ROCKET_BLAST_FAR, 2.0f, 0.6f);
-                    return true;
-                }
-                return false;
-            });
-            Stage.sound(at, Sound.ENTITY_SKELETON_SHOOT, 1.5f, 0.6f);
-            Stage.sound(at, Sound.ITEM_CROSSBOW_SHOOT, 1.2f, 0.5f);
-        }
         if (t == 56) {
+            if (!modelled()) {
+                place(boss, at);
+            }
+            // the ember in his chest catches: he is alight from the inside
+            bodyHide("ember", false);
+            bodyFlash(8);
+            Location heart = modelPoint(boss, "heart", 0.65);
+            Vfx.burst(heart, EMBER, 1.6, 10);
+            Stage.fx(heart, Particle.FLAME, 20, 0.5, 0.05);
+            Stage.sound(heart, Sound.ITEM_FIRECHARGE_USE, 1.4f, 0.5f);
+            Stage.sound(heart, Sound.ENTITY_BLAZE_AMBIENT, 1.2f, 0.5f);
+        }
+        if (t == 60) {
+            bodyHide("eyes", false);
+            Stage.sound(at, Sound.ENTITY_WITHER_SKELETON_AMBIENT, 1.4f, 0.5f);
+        }
+        if (t == 64) {
+            bodyHide("cape", false);
+            Stage.sound(at, Sound.ITEM_ARMOR_EQUIP_ELYTRA, 1.4f, 0.5f);
+            Stage.fx(at.clone().add(0, 1.6, 0), Particle.WHITE_ASH, 30, 1.2, 0.0);
+        }
+        if (t == 68) {
+            bodyHide("bow", false);
+            // the bow straight at the sky
+            move("volley", 10);
+            Stage.sound(at, Sound.ITEM_CROSSBOW_LOADING_MIDDLE, 1.4f, 0.5f);
+        }
+        if (t == 80) {
+            move("loose", 12);
+            skyShot(boss, at);
+        }
+        if (t == 82) {
             for (Display d : pyre) {
                 Stage.push(d, Stage.gone(Stage.v(0, 0.1, 0)), 10);
             }
             Stage.fx(floor.clone().add(0, 0.6, 0), Particle.LARGE_SMOKE, 20, 0.8, 0.03);
         }
+        if (t == 91) {
+            // what he shot up comes down around the place as embers that burn where they land
+            for (int i = 0; i < 9; i++) {
+                double a = Math.PI * 2 * i / 9 + rng.nextDouble(-0.2, 0.2);
+                double r = rng.nextDouble(4.5, 7.5);
+                Vector3f land = Stage.v(Math.cos(a) * r, 0.1, Math.sin(a) * r);
+                Vector3f sky = new Vector3f(land).mul(0.4f).add(0, 20, 0);
+                ItemDisplay ember = stage.item(floor, Material.BLAZE_POWDER, Stage.model(sky, Stage.rot(a, 0.6, 0.2), 0.9f), EMBER, 15);
+                int delay = i;
+                stage.play(k -> {
+                    if (k == 1 + delay) {
+                        Stage.push(ember, Stage.model(land, Stage.rot(a + 2.0, 1.2, 0.4), 0.7f), 10);
+                    }
+                    if (k == 12 + delay) {
+                        Location spot = floor.clone().add(land.x, 0.1, land.z);
+                        stage.remove(ember);
+                        Vfx.flame(spot, EMBER, 0.9, 50);
+                        Vfx.chips(spot.clone().add(0, 0.15, 0), Stage.floor(spot), 5, 0.25);
+                        Stage.sound(spot, Sound.BLOCK_FIRE_AMBIENT, 0.8f, 1.2f);
+                        return true;
+                    }
+                    return false;
+                });
+            }
+        }
+    }
+
+    /** One burning arrow straight up from the bow, bursting into embers high above. */
+    private void skyShot(LivingEntity boss, Location at) {
+        Location bow = modelled() ? modelPoint(boss, "weapon", 0.8) : at.clone().add(0, boss.getHeight() * 0.8, 0);
+        bow.setYaw(0f);
+        bow.setPitch(0f);
+        ItemDisplay arrow = stage.item(bow, Material.ARROW, Stage.model(Stage.v(0, 0, 0), arrowAlong(Stage.v(0, 1, 0)), 2.0f), EMBER, 15);
+        stage.play(k -> {
+            if (k == 2) {
+                Stage.push(arrow, Stage.model(Stage.v(0, 22, 0), arrowAlong(Stage.v(0, 1, 0)), 2.0f), 9);
+            }
+            if (k > 1 && k < 11) {
+                Stage.fx(bow.clone().add(0, (k - 1) * 2.4, 0), Particle.FLAME, 3, 0.1, 0.01);
+            }
+            if (k == 11) {
+                Location sky = bow.clone().add(0, 22, 0);
+                stage.remove(arrow);
+                Stage.fx(sky, Particle.LAVA, 30, 1.6, 0.0);
+                Stage.fx(sky, Particle.FLAME, 40, 1.4, 0.08);
+                Stage.fx(sky, Particle.LARGE_SMOKE, 16, 1.2, 0.03);
+                Vfx.burst(sky, EMBER, 5.0, 14);
+                Stage.sound(sky, Sound.ENTITY_FIREWORK_ROCKET_BLAST_FAR, 2.0f, 0.6f);
+                return true;
+            }
+            return false;
+        });
+        Stage.sound(at, Sound.ENTITY_SKELETON_SHOOT, 1.5f, 0.6f);
+        Stage.sound(at, Sound.ITEM_CROSSBOW_SHOOT, 1.2f, 0.5f);
     }
 
     @Override
@@ -273,7 +374,24 @@ final class SkullKit extends RiteKit {
             stage.remove(d);
         }
         pyre.clear();
+        for (String bone : BONES) {
+            bodyHide(bone, false);
+        }
+        bodyHide("ember", false);
+        bodyHide("eyes", false);
+        bodyHide("cape", false);
+        bodyHide("bow", false);
         titleCard(boss, "&6&lSkuldugery", "The Ash Archer", "Der Aschebogen");
+        Location floor = Stage.ground(at);
+        Stage.sound(at, Sound.ENTITY_WITHER_SKELETON_HURT, 1.6f, 0.45f);
+        Stage.sound(at, Sound.ENTITY_BLAZE_HURT, 1.0f, 0.5f);
+        Vfx.wave(floor.clone().add(0, 0.15, 0), EMBER, 8.0, 16);
+    }
+
+    /** Jaw wide, arms out: a rattle where a bellow would be. */
+    @Override
+    protected void arrived(LivingEntity boss) {
+        move("roar", 44);
     }
 
     /* ================================================================== signature: ash rain */
@@ -501,10 +619,23 @@ final class SkullKit extends RiteKit {
     private final List<Display[]> ring = new ArrayList<>();
     private Location ringAt;
 
+    /** The bow goes up at the sky and stays there while his arrows come down in a ring around him. */
+    @Override
+    protected String turnMove() {
+        return "volley";
+    }
+
+    @Override
+    protected int turnMoveTicks() {
+        return 12;
+    }
+
     @Override
     public void transitionStart(Location at) {
         clearRing();
         ringAt = Stage.ground(at);
+        Vfx.wave(ringAt.clone().add(0, 0.15, 0), EMBER, 6.0, 12);
+        Stage.sound(ringAt, Sound.ENTITY_BLAZE_AMBIENT, 1.2f, 0.5f);
         Stage.sound(ringAt, Sound.ENTITY_WITHER_SKELETON_HURT, 1.0f, 0.55f);
         Stage.sound(ringAt, Sound.ENTITY_SKELETON_SHOOT, 1.4f, 0.4f);
     }
@@ -622,6 +753,18 @@ final class SkullKit extends RiteKit {
     protected void deathStart(Location core, LivingEntity body) {
         deathAt = Stage.ground(body != null ? body.getLocation() : core);
         ThreadLocalRandom rng = ThreadLocalRandom.current();
+        // the bow falls out of his hand
+        if (bodyShed("bow", 10)) {
+            Location here = deathAt.clone();
+            stage.play(t -> {
+                if (t == 10) {
+                    Stage.sound(here, Sound.BLOCK_WOOD_FALL, 1.4f, 0.6f);
+                    Stage.sound(here, Sound.ENTITY_ARROW_HIT, 1.0f, 0.5f);
+                }
+                return t >= 10;
+            });
+        }
+        Stage.sound(deathAt, Sound.ENTITY_WITHER_SKELETON_DEATH, 1.4f, 0.5f);
         // his quiver empties: the arrows fly out and stick around him, burning
         for (int i = 0; i < 4; i++) {
             double a = Math.PI * 2 * i / 4 + rng.nextDouble(-0.3, 0.3);
@@ -659,6 +802,10 @@ final class SkullKit extends RiteKit {
             }
         }
         if (tick == 56) {
+            // the ember in his chest goes out
+            bodyHide("ember", true);
+            bodyHide("eyes", true);
+            Stage.sound(core, Sound.BLOCK_FIRE_EXTINGUISH, 1.2f, 0.6f);
             Stage.sound(core, Sound.ENTITY_WITHER_SKELETON_AMBIENT, 1.0f, 0.5f);
             Location chest = core.clone();
             insignia = stage.item(deathAt, Material.SUNFLOWER,
@@ -672,6 +819,7 @@ final class SkullKit extends RiteKit {
         }
         if (tick == 88) {
             bodyBurst(10);
+            Vfx.wave(deathAt.clone().add(0, 0.14, 0), SOOT, 6.0, 14);
             ThreadLocalRandom rng = ThreadLocalRandom.current();
             for (int i = 0; i < 10; i++) {
                 ItemDisplay bone = stage.item(deathAt, Material.BONE, null, null, -1);

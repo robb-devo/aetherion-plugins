@@ -2,6 +2,7 @@ package de.aetherion.bossengine.instance.rite;
 
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.instance.BossInstance;
+import de.aetherion.core.api.Vfx;
 
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -146,29 +147,71 @@ final class TrollKit extends RiteKit {
         toss.onLand = () -> Stage.sound(floor, Sound.ITEM_ARMOR_EQUIP_GOLD, 0.35f, 1.7f);
     }
 
-    /* ================================================================== arrival: it rains money, then him */
+    /* ================================================================== arrival: the toll is due */
 
     private final List<Display> pile = new ArrayList<>();
+    private final List<BlockDisplay> chains = new ArrayList<>();
 
+    /** The sun goes down over his bridge: golden while he counts, burning once he rages. */
     @Override
-    protected int arrivalTicks() {
-        return 62;
+    protected long skyHour(boolean late) {
+        return late ? 12_950L : 12_300L;
     }
 
     @Override
+    protected int arrivalTicks() {
+        return 98;
+    }
+
+    /**
+     * A bell tolls three times, chains drop out of the sky and money rains on the spot. Then he comes down the
+     * chains himself, lands on one knee in his own heap, stands up out of the crater, hoists the axe and bellows.
+     */
+    @Override
     protected void arrivalStart(LivingEntity boss, Location at) {
         place(boss, at.clone().add(0, 26, 0));
+        // he hangs far over the bridge until he drops: nobody sees him wait up there
+        bodyPresence(0.01);
+        move("fall", 20);
         Location floor = Stage.ground(at);
         pile.add(stage.block(floor, Material.GOLD_BLOCK, null, null, 15));
         pile.add(stage.block(floor, Material.RAW_GOLD_BLOCK, null, null, 15));
         pile.add(stage.block(floor, Material.GOLD_BLOCK, null, null, 15));
-        Stage.sound(floor, Sound.BLOCK_CHAIN_PLACE, 1.0f, 0.5f);
+        for (int i = 0; i < 4; i++) {
+            double a = Math.PI / 4 + i * Math.PI / 2;
+            Vector3f top = Stage.v(Math.cos(a) * 2.6, 24, Math.sin(a) * 2.6);
+            chains.add(stage.block(floor, Material.CHAIN, Stage.beam(top, new Vector3f(top).add(0, 0.2f, 0), 0.7f), null, 12));
+        }
+        Stage.sound(floor, Sound.BLOCK_BELL_USE, 2.0f, 0.5f);
+        Stage.sound(floor, Sound.BLOCK_BELL_RESONATE, 1.4f, 0.6f);
     }
 
     @Override
     protected void arrivalTick(LivingEntity boss, Location at, int t) {
         Location floor = Stage.ground(at);
         ThreadLocalRandom rng = ThreadLocalRandom.current();
+        if (t == 14 || t == 27) {
+            Stage.sound(floor, Sound.BLOCK_BELL_USE, 2.0f, t == 14 ? 0.5f : 0.45f);
+        }
+        if (t == 5) {
+            // the chains run out of the sky and bite into the ground at the four corners
+            for (int i = 0; i < chains.size(); i++) {
+                double a = Math.PI / 4 + i * Math.PI / 2;
+                Vector3f top = Stage.v(Math.cos(a) * 2.6, 24, Math.sin(a) * 2.6);
+                Vector3f foot = Stage.v(Math.cos(a) * 3.3, 0, Math.sin(a) * 3.3);
+                Stage.push(chains.get(i), Stage.beam(foot, top, 0.7f), 9);
+            }
+            Stage.sound(floor, Sound.BLOCK_CHAIN_PLACE, 1.6f, 0.5f);
+        }
+        if (t == 14) {
+            for (int i = 0; i < chains.size(); i++) {
+                double a = Math.PI / 4 + i * Math.PI / 2;
+                Location foot = floor.clone().add(Math.cos(a) * 3.3, 0.1, Math.sin(a) * 3.3);
+                Vfx.chips(foot, Stage.floor(floor), 8, 0.3);
+                Stage.sound(foot, Sound.BLOCK_CHAIN_BREAK, 1.2f, 0.5f);
+            }
+            Stage.sound(floor, Sound.BLOCK_ANVIL_PLACE, 0.9f, 0.6f);
+        }
         if (t <= 38) {
             for (int i = 0; i < 2; i++) {
                 double a = rng.nextDouble(Math.PI * 2);
@@ -202,8 +245,15 @@ final class TrollKit extends RiteKit {
         if (t == 16) {
             Stage.push(pile.get(2), Stage.cube(Stage.v(0.1, 0.8, -0.1), Stage.yaw(1.1), 0.8f, 0.5f, 0.8f), 22);
         }
+        if (t >= 30 && t < 40 && t % 3 == 0) {
+            // something very heavy is on the chains now
+            Stage.sound(floor.clone().add(0, 8, 0), Sound.BLOCK_CHAIN_STEP, 1.6f, 0.5f + (t - 30) * 0.03f);
+        }
+        if (t == 39) {
+            bodyPresence(1.0);
+        }
         if (t == 40) {
-            Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 1.4f, 0.5f);
+            Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 1.6f, 0.5f);
         }
         if (t >= 40 && t <= 47) {
             double u = Stage.easeIn((t - 40) / 7.0);
@@ -211,23 +261,69 @@ final class TrollKit extends RiteKit {
         }
         if (t == 48) {
             place(boss, at);
+            move("land", 36);
             Stage.sound(floor, Sound.BLOCK_ANVIL_LAND, 1.5f, 0.5f);
             Stage.sound(floor, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 0.8f);
-            Stage.sound(floor, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.2f, 0.7f);
+            Stage.sound(floor, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, 0.6f);
+            Stage.sound(floor, Sound.BLOCK_BELL_RESONATE, 1.6f, 0.5f);
             for (Display d : pile) {
                 stage.remove(d);
             }
             pile.clear();
-            coinBurst(floor, 26, 0.32, 0.5);
+            // the chains tear loose and whip back up into the sky
+            for (int i = 0; i < chains.size(); i++) {
+                double a = Math.PI / 4 + i * Math.PI / 2;
+                Vector3f top = Stage.v(Math.cos(a) * 2.6, 30, Math.sin(a) * 2.6);
+                Stage.push(chains.get(i), Stage.beam(new Vector3f(top).add(0, -1f, 0), top, 0.7f), 7);
+            }
+            coinBurst(floor, 34, 0.36, 0.55);
+            impact(floor, GOLD, 7.0);
+            cracks(floor, 9, 5.5, 80);
             Stage.fx(floor.clone().add(0, 0.4, 0), Particle.BLOCK, 50, 1.4, 0.2, 1.4, 0, Material.GOLD_BLOCK.createBlockData());
             Stage.fx(floor.clone().add(0, 0.2, 0), Particle.DUST_PILLAR, 40, 2.0, 0.1, 2.0, 0, Stage.floor(floor));
+        }
+        if (t == 56) {
+            for (BlockDisplay d : chains) {
+                stage.remove(d);
+            }
+            chains.clear();
+        }
+        if (t > 48 && t < 70 && t % 5 == 0) {
+            // dust hangs over the crater while he kneels in it
+            Vfx.mist(floor.clone().add(rng.nextDouble(-1.5, 1.5), 0.5, rng.nextDouble(-1.5, 1.5)), Vfx.ASH, 1.6,
+                    new Vector(0, 0.03, 0), 30);
+        }
+        if (t == 66) {
+            Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_AMBIENT, 1.4f, 0.5f);
+            Stage.sound(floor, Sound.ITEM_ARMOR_EQUIP_GOLD, 1.2f, 0.6f);
+        }
+        if (t == 84) {
+            // up comes the axe
+            move("hoist", 10);
+            Stage.sound(floor, Sound.ITEM_ARMOR_EQUIP_CHAIN, 1.4f, 0.5f);
+            Stage.sound(floor, Sound.ITEM_TRIDENT_RETURN, 1.0f, 0.5f);
+        }
+        if (t == 94) {
+            Location axe = modelPoint(boss, "weapon", 1.3);
+            Vfx.burst(axe, GOLD, 1.4, 10);
+            Stage.sound(axe, Sound.BLOCK_ANVIL_USE, 1.2f, 1.4f);
         }
     }
 
     @Override
     protected void arrivalEnd(LivingEntity boss, Location at) {
         titleCard(boss, "&6&lBridge Troll", "Keeper of the Toll", "Hüter des Zolls");
-        Stage.sound(at, Sound.BLOCK_CHAIN_PLACE, 1.0f, 0.5f);
+        Location floor = Stage.ground(at);
+        Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 1.8f, 0.4f);
+        Stage.sound(floor, Sound.ENTITY_RAVAGER_ROAR, 1.2f, 0.6f);
+        Vfx.wave(floor.clone().add(0, 0.15, 0), GOLD, 9.0, 16);
+        coinBurst(floor, 14, 0.3, 0.6);
+    }
+
+    /** The axe comes down out of the air into a bellow, arms wide. */
+    @Override
+    protected void arrived(LivingEntity boss) {
+        move("roar", 44);
     }
 
     /** Coins flung out in a ring from {@code floor}. */
@@ -753,11 +849,33 @@ final class TrollKit extends RiteKit {
 
     /* ================================================================== storm: a vortex of his own fortune */
 
+    /** Half his fortune gone: he beats his chest, one fist after the other, before the storm takes him up. */
+    @Override
+    protected String turnMove() {
+        return "rage";
+    }
+
+    @Override
+    protected int turnMoveTicks() {
+        return 44;
+    }
+
     @Override
     public void transitionStart(Location at) {
         Location floor = Stage.ground(at);
         Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 1.5f, 0.45f);
+        Stage.sound(floor, Sound.ENTITY_RAVAGER_ROAR, 1.1f, 0.6f);
         Stage.sound(floor, Sound.ITEM_ARMOR_EQUIP_GOLD, 1.4f, 0.5f);
+        Stage.sound(floor, Sound.BLOCK_BELL_USE, 1.8f, 0.45f);
+        Vfx.wave(floor.clone().add(0, 0.15, 0), GOLD, 6.0, 12);
+        // every fist on his chest is a drum the whole bridge hears
+        stage.play(t -> {
+            if (t == 5 || t == 13 || t == 21 || t == 29) {
+                Stage.sound(floor, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.3f, 0.5f);
+                Stage.sound(floor, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 1.6f, 0.5f);
+            }
+            return t >= 30;
+        });
         coinBurst(floor, 18, 0.22, 0.7);
         if (vortex != null) {
             vortex.dead = true;
@@ -818,6 +936,9 @@ final class TrollKit extends RiteKit {
             vortex.scatter();
             vortex = null;
         }
+        Location floor = Stage.ground(at);
+        cracks(floor, 7, 4.5, 60);
+        Stage.sound(floor, Sound.ENTITY_PIGLIN_BRUTE_ANGRY, 1.6f, 0.4f);
     }
 
     @Override
@@ -925,6 +1046,19 @@ final class TrollKit extends RiteKit {
             crown = stage.item(deathAt, rich(Material.GOLDEN_HELMET, TrimPattern.SNOUT),
                     Stage.model(Stage.v(0, 3.1, 0), new Quaternionf(), 0.8f), null, 15);
         }
+        // the axe goes first: it slides out of his hand and rings on the bridge
+        if (bodyShed("axe", 9)) {
+            Location here = deathAt.clone();
+            stage.play(t -> {
+                if (t == 9) {
+                    Stage.sound(here, Sound.ITEM_TRIDENT_HIT_GROUND, 1.4f, 0.5f);
+                    Stage.sound(here, Sound.BLOCK_ANVIL_PLACE, 0.9f, 1.2f);
+                }
+                return t >= 9;
+            });
+        }
+        Stage.sound(deathAt, Sound.ENTITY_PIGLIN_BRUTE_DEATH, 1.6f, 0.5f);
+        Stage.sound(deathAt, Sound.BLOCK_BELL_USE, 1.8f, 0.4f);
     }
 
     @Override
@@ -956,6 +1090,8 @@ final class TrollKit extends RiteKit {
         }
         if (tick == 38) {
             bodyBurst(8);
+            impact(deathAt, GOLD, 6.0);
+            cracks(deathAt, 8, 4.5, Math.max(20, duration - 60));
             Stage.sound(deathAt, Sound.BLOCK_ANVIL_LAND, 1.6f, 0.4f);
             Stage.sound(deathAt, Sound.ENTITY_GENERIC_EXPLODE, 0.6f, 0.8f);
             coinBurst(deathAt, 24, 0.3, 0.5);
@@ -978,6 +1114,9 @@ final class TrollKit extends RiteKit {
         }
         if (tick == 56) {
             Stage.sound(deathAt, Sound.ITEM_ARMOR_EQUIP_GOLD, 1.2f, 0.9f);
+            // the toll bell, once more, for him
+            Stage.sound(deathAt, Sound.BLOCK_BELL_USE, 1.6f, 0.4f);
+            Stage.sound(deathAt, Sound.BLOCK_BELL_RESONATE, 1.2f, 0.5f);
         }
         if (tick == duration - 12) {
             for (Display d : heap) {
