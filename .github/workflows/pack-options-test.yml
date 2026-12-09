@@ -1,0 +1,47 @@
+name: Pack options test
+
+# Throwaway: does options.txt of the pack (narrator screen off, GUI scale 2) survive the first start in the real game?
+on:
+  push:
+    paths:
+      - pack-options-test/**
+      - .github/workflows/pack-options-test.yml
+
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: [old, new]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri imagemagick x11-utils > /dev/null
+          python3 -m pip install --quiet --user portablemc==4.4.1
+      - name: Install pack
+        run: |
+          mkdir -p /tmp/t/out
+          python3 pack-options-test/install_pack.py pack-options-test/${{ matrix.pack }}.mrpack /tmp/t/game
+          unzip -p pack-options-test/${{ matrix.pack }}.mrpack modrinth.index.json > /tmp/t/index.json
+          echo "---- options.txt BEFORE first start"; cat /tmp/t/game/options.txt || echo "(none)"
+      - name: First start (title screen)
+        run: bash pack-options-test/run_game.sh title /tmp/t/game /tmp/t/out/title
+      - name: Result
+        if: always()
+        run: |
+          echo "==== ${{ matrix.pack }}: options.txt AFTER first start"
+          grep -nE "^(version|guiScale|narrator|onboardAccessibility)" /tmp/t/game/options.txt || echo "(no file / no keys)"
+          echo "==== load errors in the log"
+          grep -n -A3 "Failed to load options" /tmp/t/out/title/latest.log | cut -c1-200 || true
+          grep -c "Failed to load options" /tmp/t/out/title/latest.log || true
+          echo "==== servers.dat size"; ls -l /tmp/t/game/servers.dat
+          convert /tmp/t/out/title/title-2.png -resize 640x -quality 60 /tmp/t/shot.jpg && ls -l /tmp/t/shot.jpg
+          echo "SHOTB64-START"; base64 -w0 /tmp/t/shot.jpg; echo; echo "SHOTB64-END"
