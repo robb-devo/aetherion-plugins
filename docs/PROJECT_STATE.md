@@ -4024,7 +4024,8 @@ nothing uploaded).
 
 Robb after round `bigdesign`: build what that run had left out, as the last run before his test with PGuy. Built
 and checked offline (generators, previews, unit tests, compile); **nothing of it was seen in a game client** at the
-time of writing. The branch also carries what PR #347 held (the key report, see the section above).
+time of writing. The branch also carries what PR #347 held (the key report, see the section above). **LIVE since
+2026-12-09 13:48 CET on all seven servers** (round `miningfinal`, see the end of this section).
 
 - **No synthesized mob voices any more** (Robb: the Ore Troll's voice sounded bad; real sounds only). The session
   could not reach any public sound library (only GitHub is reachable), so every mob voice is a **recorded game
@@ -4071,3 +4072,16 @@ time of writing. The branch also carries what PR #347 held (the key report, see 
   profile has to be set up again.
 - **Not built**: monsters in the Lullveins (stays peaceful, as the plan says); minimap sheets for hub and
   Morningbell; sitting on the Lullveins trace furniture; journal labels longer than two lines.
+
+**Live round `miningfinal` (2026-12-09 13:38-13:48 CET, PR #349, merge `8456118a`; as reported by the run on Robb's
+PC, nothing seen in a game client):** all seven servers OK, no rollback, no `!!`, 0 stack lines at de.aetherion;
+only the known Essentials ERROR on mmo-r/d/c (and FancyNpcs' note about the unloaded farm island world on mmo-r).
+Served pack `2a60c43c` -> `48d3c4fc` (5656 -> 5671 files: 21 new, 5 changed, the 6 synthesized troll sounds
+removed). Core `5cc4069d` (all seven), Items `88b9e5bc` (six MMO), Mining `655ff9b6` (mmo-t/r/c/m), Tutorial
+`7096ea8e` (mmo-t/r), Guilds `16a00de6` (mmo-i). Proof lines of the start: "Kobold: on, from y -20 down, chance
+0.012 per ore" on the six MMO servers; mmo-r "mine scenes: Jost's trail 5 pieces, rats at 15 places", WorldDecor
+466 props, WorldSeats 52 seats. Bundle: never-merged branch `claude/miningfinal-deploy` (`deploy/miningfinal`; like
+`bigdesign` without the isle swap; the jars' hashes come in a file the PC writes from the jars, the remote calls
+take no hash arguments; `pack_check.py` lets exactly `sounds/mob/` leave the pack). Backups `backups/miningfinal`
+(38 MB), rollback `staging/miningfinal/rollback.sh --all | --server <alias> | --pack`. PR #347 was closed as
+superseded. Client mod 1.1.0 and its update kit (`LullvaneClient/update/`) are on PR #224, nothing uploaded.
