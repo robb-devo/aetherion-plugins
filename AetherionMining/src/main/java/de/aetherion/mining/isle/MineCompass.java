@@ -271,8 +271,9 @@ public final class MineCompass {
         isle.profiles().markDirty();
         MineSkills.coins(player, CARTOGRAPHER_COINS);
         MineSkills.bonus(player, CARTOGRAPHER_XP);
-        player.sendMessage("§6✦ Cartographer §8· §7You've walked every hall, quarry and shaft on the Mining Isle."
-                + " §6+" + MineText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Mining EXP");
+        MineText.bar(player, MineLesson.t(player, "§6✦ Cartographer §8· §7every hall, quarry and shaft walked",
+                "§6✦ Kartograf §8· §7jede Halle, jeder Steinbruch, jeder Schacht begangen")
+                + " §6+" + MineText.coins(CARTOGRAPHER_COINS) + " §8· §a+" + CARTOGRAPHER_XP + " Mining EXP");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.0f);
     }
 

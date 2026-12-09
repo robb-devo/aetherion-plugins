@@ -291,7 +291,8 @@ public final class Hearth implements Listener {
         profile.rationUntil = System.currentTimeMillis() + ration.minutes * 60_000L;
         isle.profiles().markDirty();
         String replaced = before != null && before != ration ? " §8(replaces " + before.display + ")" : "";
-        player.sendMessage("§6" + ration.display + " §7— " + String.join("§7, ", ration.effectLines()) + " §7for §f"
+        // over the hotbar, not in the chat (one display language, Robb 2026-12-05)
+        MineText.bar(player, "§6" + ration.display + " §7— " + String.join("§7, ", ration.effectLines()) + " §7for §f"
                 + ration.minutes + " min§7." + replaced);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_BURP, SoundCategory.PLAYERS, 0.6f, 1.1f);
         player.spawnParticle(Particle.SMOKE, player.getLocation().add(0, 1.8, 0), 6, 0.2, 0.1, 0.2, 0.01);

@@ -148,10 +148,16 @@ public final class OreMastery {
         MineText.bar(player, "§6✦ " + ore.colored() + " Mastery " + MineText.roman(tier) + " §8· §7" + perk
                 + MineLesson.t(player, " §8(permanent, that ore only)", " §8(dauerhaft, nur dieses Erz)") + " §8· §a+" + xp + " Mining EXP");
         if (tier < MAX_TIER) {
-            player.sendMessage(MineLesson.t(player, "§8Next tier at " + MineText.coins(threshold(ore, tier + 1)) + " "
-                    + ore.display().toLowerCase() + ". Eldervale and The Veins count double.",
-                    "§8Nächste Stufe bei " + MineText.coins(threshold(ore, tier + 1)) + " " + ore.display()
-                    + ". Eldervale und The Veins zählen doppelt."));
+            // the next tier as a second line over the hotbar once the first has been read, never in the chat
+            // (2026-12-09: PGuy's log showed "Next tier at 360 gold" in his chat)
+            String next = MineLesson.t(player, "§7Next " + ore.display() + " tier at §f" + MineText.coins(threshold(ore, tier + 1))
+                    + " §8· §7the isle counts double", "§7Nächste " + ore.display() + "-Stufe bei §f"
+                    + MineText.coins(threshold(ore, tier + 1)) + " §8· §7die Insel zählt doppelt");
+            org.bukkit.Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
+                if (player.isOnline()) {
+                    MineText.bar(player, next);
+                }
+            }, 70L);
         }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.1f);
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.3f, 1.5f);

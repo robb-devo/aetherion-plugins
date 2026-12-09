@@ -412,6 +412,7 @@ final class LullForge implements Listener {
             ItemStack drill = lv.items().newDrill(german);
             Map<Integer, ItemStack> left = player.getInventory().addItem(drill);
             de.aetherion.core.api.Stash.overflow(player, left.values());
+            lv.markDrill(player);
             forged(player, german ? "§bDein Lullbohrer ist fertig." : "§bYour Lull Drill is ready.");
             lv.cast().gormBark(player, german ? "Da. Halt ihn fest, er zieht nach links." : "There. Hold it tight, it pulls to the left.");
             redraw(player, event.getInventory());
@@ -499,7 +500,8 @@ final class LullForge implements Listener {
     private void forged(Player player, String line) {
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.7f, 0.9f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 0.8f, 1.3f);
-        player.sendMessage(LullText.c(line));
+        // over the hotbar, never in the chat (Robb 2026-12-05: no craft messages in chat)
+        de.aetherion.core.api.ActionBarLane.show(player, LullText.c(line), 80);
     }
 
     /** Not enough: a low note, and Gorm's word on what is missing (the tile lists it too). */

@@ -50,12 +50,18 @@ import java.util.concurrent.ThreadLocalRandom;
  * chapter): the Shaft Foreman's first shift (M1A), the copper Mining Armour and Survey Token (M1B), the Loadouts
  * (M1L), the Mining Pickaxe 2 from his iron (M1P), an own core booster in the pick (M1C), then the ore trolls, their first page and the
  * Surveyor's stamp, which builds the first blueprint tool and opens the Mining pad (M1T), the Mining Isle with Old
- * Wick's lesson (M2) and the Diamond Mining Pickaxe (M3). The second chapter is steel: 38 iron (M1D), Vex's lesson
- * (B1), Cinder's hook (B2), the first rite boss (B3). After it the isle's long road: the Assayer's coal (M4), his
- * signature quest (M5), Mining 30 (M7). Strands 2 to 4 (Farming, Foraging, Fishing) run up to their isle lesson.
- * A stage counts as done when its own condition holds or a later stage of the same chapter is done (nobody is sent
- * back), except: the stamp (M1T) and the crossing (M2) are never skipped, and the three kit steps go one by one and
- * are not skipped by the stamp. Mining and steel never skip each other. Items a stage needs are remembered once seen.
+ * Wick's lesson (M2) and the Diamond Mining Pickaxe (M3). Then the isle's long road down: the Pocket Press and
+ * Mining 30 (M7), Kalle's Chain Shaft into the Lullveins (M8) and the first loop down there, up to the drill Master
+ * Gorm forges (M9). Strands 2 to 4 (Farming, Foraging, Fishing) run up to their isle lesson.
+ * <p>
+ * The road goes straight down and never turns to combat on the way (Robb 2026-12-09, after PGuy's test: "wir weisen
+ * nicht irgendwo mittendrin auf combat hin ... will man den skill wechseln, kann man die welt erkunden ... oder man
+ * geht zu miss ledger"). The old steel chapter (38 iron, Vex, Cinder's hook, the first rite boss) is no longer part
+ * of it; Vex, Cinder and the Rite Warden still do their jobs for whoever walks up to them. The Assayer's coal and
+ * his signature quest up on Ore Ridge left the road too (Robb: everything on the isle); the done line names them.
+ * A stage counts as done when its own condition holds or a later stage is done (nobody is sent back), except: the
+ * stamp (M1T) and the crossing (M2) are never skipped, and the three kit steps go one by one and are not skipped by
+ * the stamp. Items a stage needs are remembered once seen.
  * <p>
  * The arrow rule: on a skill isle whose lesson runs, the strand is silent; a held quest keeps the arrow (and lends it
  * to the strand when it has no target of its own, {@code QuestCompass}); otherwise the strand points.
@@ -68,15 +74,11 @@ public final class Strands {
     public static final String LEDGER_CLOSED = "strand_ledger_closed";
     static final String FIRST_SPIRIT = "strand_first_spirit";
     private static final String ALTAR_WARNED = "strand_altar_warned";
-    private static final String BONES_TOLD = "strand_bones_told";
     private static final String FIRST_BOSS_CARD = "strand_first_boss_card";
     private static final String SEEN_M1P = "strand_seen_m1p";
     private static final String SEEN_M1B = "strand_seen_m1b";
     private static final String SEEN_M1C = "strand_seen_m1c";
-    private static final String SEEN_M1D = "strand_seen_m1d";
     private static final String SEEN_SWORD = "strand_seen_sword";
-    private static final String SEEN_SWORD2 = "strand_seen_sword2";
-    private static final String SEEN_HOOK = "strand_seen_hook";
     private static final String SEEN_M3 = "strand_seen_m3";
     private static final String SEEN_HOE = "strand_seen_farm_hoe";
     private static final String LOADOUT_TOLD = "strand_loadout_told";
@@ -96,17 +98,21 @@ public final class Strands {
     private static final String FARM_PAD = QuestHint.SPOT_PREFIX + "farm_pad";
     private static final String FORAGE_PAD = QuestHint.SPOT_PREFIX + "forage_pad";
     private static final String FISH_PAD = QuestHint.SPOT_PREFIX + "fish_pad";
+    /** The lift stations' bells on the way down the Mining Isle (QuestHint asks the isle where they hang). */
+    private static final String BELL_S2 = QuestHint.SPOT_PREFIX + "mine_bell_s2";
+    private static final String BELL_S3 = QuestHint.SPOT_PREFIX + "mine_bell_s3";
+    private static final String BELL_S4 = QuestHint.SPOT_PREFIX + "mine_bell_s4";
 
-    private static final int IRON_FOR_HOOK = 6;
-    private static final int IRON_FOR_BLADE = 32;
-    private static final int SILK = 3;
-    private static final int BONES = 16;
     private static final String[] RITE_BOSSES = {"hollow_lurker", "mcnugget", "bridge_troll", "skuldugery"};
 
-    /** Arrows each strand takes over on its way (Vex's pin on Cinder, the Warden's, the pad pins, ...). */
+    /**
+     * Arrows each strand may take over (the pad pins, ...). Mining keeps the Borderlands pins in its set although
+     * combat is no part of its road any more: a pin left from a visit to Vex never outlasts the way down.
+     */
     private static final Set<String> COMMON = Set.of("ledger", RECIPES, ANYWHERE);
     private static final Set<String> OWNED_MINE = Set.of("surveyor", "foreman", ORE, TROLL, MINE_PAD, "vex", "ash_scout",
-            "rite_keeper", FIELD, ALTAR, OTTO, CHAIN_SHAFT, "ore_ledger", "booster_tutor", "craftsman");
+            "rite_keeper", FIELD, ALTAR, OTTO, CHAIN_SHAFT, "ore_ledger", "booster_tutor", "craftsman",
+            BELL_S2, BELL_S3, BELL_S4);
     private static final Set<String> OWNED_FARM = Set.of("farmer", "farm_isle_guide", FARM_PAD);
     private static final Set<String> OWNED_FORAGE = Set.of("lumberjack", "forage_pad_guide", FORAGE_PAD);
     private static final Set<String> OWNED_FISH = Set.of("fishmonger", "fisher", FISH_PAD);
@@ -415,7 +421,17 @@ public final class Strands {
      * rüstung hat? rüstung. loadout lernen. Pickaxe höher. booster drauf. loop."): shift, armour (M1B), the
      * loadouts (M1L), the Mining Pickaxe 2 (M1P), the booster in it (M1C), then the trolls.
      */
-    private enum Stage { M1A, M1B, M1L, M1P, M1C, M1T, M2, M3, M1D, B1, B2, B3, M4, M5, M7, M8 }
+    private enum Stage { M1A, M1B, M1L, M1P, M1C, M1T, M2, M3, D2, D3, D4, M7, M8, M9 }
+
+    /**
+     * The way down the Mining Isle (Robb 2026-12-09: "alles auf der insel quasi zeigen und nach ganz unten führen.
+     * man soll ca. 1-2 stunden hier sein, bis man in die lullveins kann"): station by station, each bell rung on
+     * foot, and a Mining level to reach in that station's halls before the next one. About a thousand ores from the
+     * isle's first steps to Mining 30.
+     */
+    private static final int GALLERIES_LEVEL = 16;
+    private static final int DEEP_WORKS_LEVEL = 23;
+    private static final int LULL_LEVEL = 30;
 
     private static Stage currentMine(Player player, QuestManager quests, Inv inv) {
         Stage[] all = Stage.values();
@@ -423,8 +439,6 @@ public final class Strands {
         for (Stage s : all) {
             got[s.ordinal()] = achieved(player, quests, inv, s);
         }
-        // the signature is reachable (Mining 20 and a Crystal Find in the bag): it overtakes the coal delivery
-        boolean sigReachable = miningLevel(player) >= 20 && inv.crystal > 0;
         for (Stage s : all) {
             if (got[s.ordinal()]) {
                 continue;
@@ -435,9 +449,6 @@ public final class Strands {
                     overtaken = true;
                 }
             }
-            if (s == Stage.M4 && sigReachable) {
-                overtaken = true;
-            }
             if (!overtaken) {
                 return s;
             }
@@ -446,11 +457,9 @@ public final class Strands {
     }
 
     private static boolean overtakes(Stage later, Stage earlier) {
-        if (earlier == Stage.M2 || earlier == Stage.M1T) {
-            return false;
-        }
-        if (steel(later) != steel(earlier)) {
-            // the second chapter and the mining road never skip each other
+        // the stamp, the crossing, Pickaxe 3 and the Undercroft's bell (it opens the lift to the floor) are never
+        // skipped: each opens the way to what comes after it
+        if (earlier == Stage.M2 || earlier == Stage.M1T || earlier == Stage.M3 || earlier == Stage.D4) {
             return false;
         }
         return !(kit(earlier) && (kit(later) || later == Stage.M1T));
@@ -459,11 +468,6 @@ public final class Strands {
     /** The kit steps before the trolls: pick, armour, booster. */
     private static boolean kit(Stage stage) {
         return stage == Stage.M1P || stage == Stage.M1B || stage == Stage.M1L || stage == Stage.M1C;
-    }
-
-    /** The second chapter: the iron for hook and blade, Vex, Cinder, the first boss. */
-    private static boolean steel(Stage stage) {
-        return stage == Stage.M1D || stage == Stage.B1 || stage == Stage.B2 || stage == Stage.B3;
     }
 
     private static boolean achieved(Player player, QuestManager quests, Inv inv, Stage stage) {
@@ -477,16 +481,15 @@ public final class Strands {
             case M1T -> SkillRoads.mineOpen(player);
             case M2 -> SkillRoads.done(player, SkillRoads.Road.MINE) || knowsMineIsle(player);
             case M3 -> remember(player, SEEN_M3, inv.pick3);
-            case M1D -> remember(player, SEEN_M1D, inv.iron >= ironNeed(player, inv));
-            case B1 -> QuestStoryGate.questCompleted(player, quests, "lesson_steel") && swordSeen(player, inv);
-            case B2 -> MountChain.flag(player, HookChain.DONE) || remember(player, SEEN_HOOK, inv.hook);
-            case B3 -> riteBossKilled(player);
-            case M4 -> QuestStoryGate.questCompleted(player, quests, "coal_audit") && quests.getQuest("coal_audit") != null;
-            case M5 -> QuestStoryGate.questCompleted(player, quests, "signature_crystal")
-                    && quests.getQuest("signature_crystal") != null;
-            case M7 -> miningLevel(player) >= 30;
+            case D2 -> rangBell(player, "s2") && miningLevel(player) >= GALLERIES_LEVEL;
+            case D3 -> rangBell(player, "s3") && miningLevel(player) >= DEEP_WORKS_LEVEL;
+            case D4 -> rangBell(player, "s4");
+            case M7 -> miningLevel(player) >= LULL_LEVEL;
             // the way on: Kalle's Chain Shaft into the Lullveins (done once down there, or while they are closed)
-            case M8 -> miningLevel(player) >= 30 && (lullKnown(player) || !lullOpen(player));
+            case M8 -> miningLevel(player) >= LULL_LEVEL && (lullKnown(player) || !lullOpen(player));
+            // the first loop down there ends at Master Gorm's anvil: the drill
+            case M9 -> miningLevel(player) >= LULL_LEVEL && (lullKnown(player) || !lullOpen(player))
+                    && (lullDrillMade(player) || !lullOpen(player));
         };
     }
 
@@ -508,16 +511,6 @@ public final class Strands {
             mark(player, key);
         }
         return now;
-    }
-
-    private static boolean swordSeen(Player player, Inv inv) {
-        remember(player, SEEN_SWORD2, inv.sword2);
-        return remember(player, SEEN_SWORD, inv.sword || inv.sword2);
-    }
-
-    /** Six for Cinder, and 32 more for the iron blade unless it was made already. */
-    private static int ironNeed(Player player, Inv inv) {
-        return IRON_FOR_HOOK + (remember(player, SEEN_SWORD2, inv.sword2) ? 0 : IRON_FOR_BLADE);
     }
 
     /** Robb 2026-12-04: players never learned the teleport commands; off the isle the hint names it. */
@@ -571,6 +564,44 @@ public final class Strands {
         }
     }
 
+    /** The player rang that lift station's bell on the Mining Isle (walked down there once). */
+    private static boolean rangBell(Player player, String stop) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining == null || mining.rangStationBell(player, stop);
+        } catch (LinkageError | RuntimeException ex) {
+            return true;
+        }
+    }
+
+    /** The player stands in the Lullveins: their own guide leads down there (Kalle, Ysolde's arrows, the run). */
+    private static boolean inLullveins(Player player) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining != null && mining.inLullveins(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private static boolean lullDrillMade(Player player) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining == null || mining.lullveinsDrillMade(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return true;
+        }
+    }
+
+    private static int lullSplinters(Player player) {
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            return mining == null ? 0 : mining.lullSplinters(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return 0;
+        }
+    }
+
     /** A rite boss (T1, the four of the powder altar) stands in this player's Codex. */
     public static boolean riteBossKilled(Player player) {
         return firstRiteBoss(player) != null;
@@ -605,22 +636,24 @@ public final class Strands {
         }
     }
 
-    private static int accountLevel(Player player) {
-        try {
-            AetherionItems items = AetherionItems.getInstance();
-            return items == null || items.getSkills() == null ? 0 : items.getSkills().accountLevel(player);
-        } catch (LinkageError | RuntimeException ex) {
-            return 0;
-        }
-    }
-
     private static View mine(Player player, QuestManager quests, Inv inv) {
         Stage stage = currentMine(player, quests, inv);
         if (stage == null) {
             return null;
         }
+        View view = mineStep(player, stage, inv);
+        if (view != null && inLullveins(player)) {
+            // down there the Lullveins lead themselves (Kalle, the arrows to Ysolde, the run's card, the drill's
+            // card): the step stays in the Journal, without an arrow of its own
+            return new View(view.strand(), view.stage(), null, view.label(), view.status(), view.goal(), null,
+                    view.journalTile(), view.focus());
+        }
+        return view;
+    }
+
+    private static View mineStep(Player player, Stage stage, Inv inv) {
         String mine = LangPack.ui(player, "strand.place.mine", "Shabby Mine");
-        String borderlands = LangPack.ui(player, "strand.place.borderlands", "Borderlands");
+        String isle = LangPack.ui(player, "strand.place.mine_isle", "Mining Isle");
         return switch (stage) {
             case M1A -> {
                 if (flag(player, FOREMAN_TALENT) && !miningTalentSet(player) && miningTalentOpen(player)) {
@@ -724,50 +757,6 @@ public final class Strands {
                                 "Next: keep mining in the Shabby Mine. Ore trolls crawl out of the veins now, and the first one carries a blueprint page for the Surveyor."),
                         goal, mine);
             }
-            case M1D -> {
-                int need = ironNeed(player, inv);
-                String n = Math.min(need, inv.iron) + "/" + need;
-                if (onMineIsle(player)) {
-                    // the isle has iron too: no arrow back to the Shabby Mine
-                    yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                            LangPack.ui(player, "strand.label.iron_any", "Mine iron {n} · anywhere").replace("{n}", n),
-                            LangPack.ui(player, "strand.status.m1d_any", "Iron for hook and blade: {n}. Any iron counts, the isle's too.")
-                                    .replace("{n}", n),
-                            LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
-                }
-                boolean inHall = nearOreHall(player);
-                String status = inHall
-                        ? LangPack.ui(player, "strand.status.m1d_hall", "Iron for hook and blade: {n}, here in the ore hall.")
-                        .replace("{n}", n)
-                        : LangPack.ui(player, "strand.status.m1d_steel",
-                        "Next, the second chapter: steel. 38 iron for Cinder's hook and your iron blade, then Sergeant Vex at the Borderlands gate.");
-                yield view(stage, ORE, LangPack.ui(player, "strand.label.iron", "Mine iron {n} · ore hall").replace("{n}", n), status,
-                        LangPack.say(player, "strand.goal.ore_hall", "the ore hall of the Shabby Mine"), mine);
-            }
-            case B1 -> {
-                if (QuestStoryGate.questCompleted(player, quests, "lesson_steel")) {
-                    // the lesson is filed, the blade still missing (B1 counts both)
-                    yield craft(stage, LangPack.ui(player, "strand.label.sword", "Craft: Combat Sword · Recipe Book"),
-                            LangPack.ui(player, "strand.status.b1_sword",
-                                    "Next: your Combat Sword, 2 cobblestone and a stick in the Recipe Book."),
-                            LangPack.say(player, "strand.goal.vex", "Sergeant Vex at the Borderlands gate, east of Temper's forge"),
-                            "combat_sword");
-                }
-                String status = LangPack.ui(player, "strand.status.b1",
-                        "Next: Sergeant Vex at the Borderlands gate, east of Temper's forge.") + armourNote(player, inv);
-                if (running(player, quests, "lesson_steel") && !swordSeen(player, inv)) {
-                    status = status + " " + LangPack.ui(player, "strand.status.b1_recipe",
-                            "Combat Sword: 2 cobblestone, 1 stick.")
-                            + (inv.weakArmour() ? " " + LangPack.ui(player, "strand.status.b1_armour", "Combat armour: 24 cobblestone.") : "");
-                    yield new View(Pick.MINE, stage.name(), FIELD, LangPack.ui(player, "strand.label.sword", "Craft: Combat Sword · Recipe Book"),
-                            status, LangPack.say(player, "strand.goal.vex", "Sergeant Vex at the Borderlands gate, east of Temper's forge"),
-                            borderlands, "RECIPES", "combat_sword");
-                }
-                yield view(stage, "vex", LangPack.ui(player, "strand.label.vex", "Talk to Sergeant Vex · Borderlands gate"), status,
-                        LangPack.say(player, "strand.goal.vex", "Sergeant Vex at the Borderlands gate, east of Temper's forge"), borderlands);
-            }
-            case B2 -> b2(player, inv, borderlands, mine);
-            case B3 -> b3(player, quests, inv, borderlands, mine);
             case M2 -> view(stage, MINE_PAD, LangPack.ui(player, "hint_label.mine_pad", "Take the jump pad to the Mining Isle"),
                     LangPack.ui(player, "strand.status.m2",
                             "Next: the Mining pad, then Old Wick on the Mining Isle, with the gold and lapis the Shabby Mine doesn't have."),
@@ -813,200 +802,82 @@ public final class Strands {
                                 "Jump to the Mining Isle · mine copper and iron for Pickaxe 3"), status + quickWay(player), goal,
                         LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
             }
-            case M4 -> {
-                String ridge = LangPack.ui(player, "strand.place.ore_ridge", "Ore Ridge");
-                int level = miningLevel(player);
-                if (level < 8) {
-                    yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                            LangPack.ui(player, "strand.label.mining", "Keep mining: Mining {n}/{goal}").replace("{n}", Integer.toString(level))
-                                    .replace("{goal}", "8"),
-                            LangPack.ui(player, "strand.status.m4_level",
-                                    "Next: Mining 8. Then the Assayer on Ore Ridge takes Compressed Coal."),
-                            LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
-                }
-                String status = LangPack.ui(player, "strand.status.m4",
-                        "Next: three Compressed Coal for the Assayer on Ore Ridge. 128 coal press into one in the Recipe Book.");
-                if (inv.compCoal >= 3) {
-                    yield view(stage, "ore_ledger", LangPack.ui(player, "strand.label.assayer", "Talk to the Assayer · Ore Ridge"), status,
-                            LangPack.say(player, "strand.goal.assayer", "the Assayer on Ore Ridge"), ridge);
-                }
-                yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                        LangPack.ui(player, "strand.label.m4", "Press Compressed Coal {n}/3 · Pocket Press").replace("{n}", Integer.toString(inv.compCoal)),
-                        status, LangPack.say(player, "strand.goal.assayer", "the Assayer on Ore Ridge"), null, "RECIPES",
-                        inv.coal >= 128 ? CompressedResource.COAL.compressedId() : null);
-            }
-            case M5 -> {
-                int level = miningLevel(player);
-                if (level < 20) {
-                    yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                            LangPack.ui(player, "strand.label.mining", "Keep mining: Mining {n}/{goal}").replace("{n}", Integer.toString(level))
-                                    .replace("{goal}", "20"),
-                            LangPack.ui(player, "strand.status.m5_level",
-                                    "Next: Mining 20. Then the Assayer on Ore Ridge wants one Crystal Find, cracked by hand; keep the one from Old Wick's lesson."),
-                            LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
-                }
-                if (inv.crystal <= 0) {
-                    yield view(stage, onMineIsle(player) ? ANYWHERE : MINE_PAD,
-                            LangPack.ui(player, "strand.label.crystal", "Find a crystal: mine the geodes on the Mining Isle"),
-                            LangPack.ui(player, "strand.status.m5_find",
-                                    "Next: a Crystal Find for the Assayer. Geodes grow out of the Mining Isle's rock; crack one with your pick.")
-                                    + (onMineIsle(player) ? "" : quickWay(player)),
-                            LangPack.say(player, "strand.goal.mine_isle", "the Mining Isle and Old Wick"),
-                            LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
-                }
-                yield view(stage, "ore_ledger", LangPack.ui(player, "strand.label.assayer", "Talk to the Assayer · Ore Ridge"),
-                        LangPack.ui(player, "strand.status.m5",
-                                "Next: the Assayer on Ore Ridge. One Crystal Find, and he pays more than any buyer."),
-                        LangPack.say(player, "strand.goal.assayer", "the Assayer on Ore Ridge"),
-                        LangPack.ui(player, "strand.place.ore_ridge", "Ore Ridge"));
-            }
+            case D2 -> descent(player, stage, "s2", GALLERIES_LEVEL,
+                    LangPack.ui(player, "strand.label.d2_bell", "Walk down to the Galleries · ring the station bell"),
+                    LangPack.ui(player, "strand.status.d2_bell",
+                            "Next: down the Haul Road to the Galleries Station (y 10). Ring its bell, and the lift stops there for you. Redstone joins the ore down there."),
+                    LangPack.ui(player, "strand.label.d2_mine", "Mine in the Galleries: Mining {n}/{goal}"),
+                    LangPack.ui(player, "strand.status.d2_mine",
+                            "Next: Mining {goal} in the Galleries' halls, the Long Cut and the Needle Gallery. Then on down to the Deep Works."),
+                    LangPack.say(player, "strand.goal.galleries", "the Galleries Station on the Mining Isle"), isle, inv);
+            case D3 -> descent(player, stage, "s3", DEEP_WORKS_LEVEL,
+                    LangPack.ui(player, "strand.label.d3_bell", "Walk down to the Deep Works · ring the station bell"),
+                    LangPack.ui(player, "strand.status.d3_bell",
+                            "Next: the Deep Works Station (y -35). Gold and lapis grow down there; ring the bell so the lift stops for you."),
+                    LangPack.ui(player, "strand.label.d3_mine", "Mine in the Deep Works: Mining {n}/{goal}"),
+                    LangPack.ui(player, "strand.status.d3_mine",
+                            "Next: Mining {goal} in the Great Works and the Sunder Cut. Then the Undercroft, the deepest station."),
+                    LangPack.say(player, "strand.goal.deep_works", "the Deep Works on the Mining Isle"), isle, inv);
+            case D4 -> descent(player, stage, "s4", 0,
+                    LangPack.ui(player, "strand.label.d4_bell", "Walk down to the Undercroft · ring the station bell"),
+                    LangPack.ui(player, "strand.status.d4_bell",
+                            "Next: the Undercroft (y -80), the last station on foot. Its bell also opens the lift to the floor and the Last Lamp."),
+                    null, null, LangPack.say(player, "strand.goal.undercroft", "the Undercroft on the Mining Isle"), isle, inv);
             // Before the Lullveins the bag must press its own ore (Robb 2026-12-04: focus on the forge or its first
             // step, the press charm, on the Mining Isle: "andernfalls bekommt man hier in den veins nen anfall").
             case M7 -> !inv.press
-                    ? new View(Pick.MINE, stage.name(), ANYWHERE,
+                    ? new View(Pick.MINE, stage.name(), onMineIsle(player) ? ANYWHERE : MINE_PAD,
                     LangPack.ui(player, "strand.label.m7_press", "Build a Pocket Press · it presses ore while you dig"),
                     LangPack.ui(player, "strand.status.m7_press",
                             "Next: a Pocket Press for your off hand (Recipe Book, Charms): two Compressed Cobblestone, one Compressed Coal, one Compressed Copper. It presses full stacks while you dig, so your bag holds out in the Lullveins. Mining {n}/30 goes on meanwhile.")
                             .replace("{n}", Integer.toString(miningLevel(player))),
-                    LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, "RECIPES", "charm_press")
-                    : new View(Pick.MINE, stage.name(), ANYWHERE,
-                    LangPack.ui(player, "strand.label.mining", "Keep mining: Mining {n}/{goal}")
-                            .replace("{n}", Integer.toString(miningLevel(player))).replace("{goal}", "30"),
-                    LangPack.ui(player, "strand.status.m7", "Next: Mining 30, wherever you dig. It brings your first rarity seal."),
-                    LangPack.say(player, "strand.goal.mining", "more Mining, wherever you dig"), null, null, null);
+                    LangPack.say(player, "strand.goal.undercroft", "the Undercroft on the Mining Isle"),
+                    onMineIsle(player) ? null : isle, "RECIPES", "charm_press")
+                    : descent(player, stage, "s4", LULL_LEVEL, null, null,
+                    LangPack.ui(player, "strand.label.m7_mine", "Mine in the Undercroft: Mining {n}/{goal}"),
+                    LangPack.ui(player, "strand.status.m7_mine",
+                            "Next: Mining {goal} in the Undercroft's halls, Rootdeep Grotto and the Emberseam. Then the lift down to the Last Lamp, and Kalle's Chain Shaft into the Lullveins."),
+                    LangPack.say(player, "strand.goal.undercroft", "the Undercroft on the Mining Isle"), isle, inv);
             case M8 -> view(stage, onMineIsle(player) ? CHAIN_SHAFT : MINE_PAD,
                     LangPack.ui(player, "strand.label.m8", "Take the lift to the Last Lamp · ride Kalle's Chain Shaft down"),
                     LangPack.ui(player, "strand.status.m8",
                             "Mining 30: the Lullveins are yours. Kalle's Chain Shaft on the floor of the mine, by the Last Lamp, takes you down; only there do diamonds grow.")
                             + (onMineIsle(player) ? "" : quickWay(player)),
-                    LangPack.say(player, "strand.goal.kalle", "Kalle's Chain Shaft on the Mining Isle"),
-                    LangPack.ui(player, "strand.place.mine_isle", "Mining Isle"));
+                    LangPack.say(player, "strand.goal.kalle", "Kalle's Chain Shaft on the Mining Isle"), isle);
+            case M9 -> view(stage, onMineIsle(player) ? CHAIN_SHAFT : MINE_PAD,
+                    LangPack.ui(player, "strand.label.m9", "Your first drill · Master Gorm in the Lullveins")
+                            + " · " + LangPack.ui(player, "strand.label.m9_splinters", "Lull Splinters {s}/24")
+                            .replace("{s}", Integer.toString(Math.min(24, lullSplinters(player)))),
+                    LangPack.ui(player, "strand.status.m9",
+                            "Next: your Lull Drill. Ysolde's runs ring the Heart for Lull Splinters (24), Heaven gives the 32 diamonds, and Master Gorm forges it. Kalle's Chain Shaft takes you down.")
+                            + (onMineIsle(player) ? "" : quickWay(player)),
+                    LangPack.say(player, "strand.goal.gorm", "Master Gorm's Core Forge in the Lullveins"),
+                    LangPack.ui(player, "strand.place.lullveins", "Lullveins"));
         };
     }
 
-    /** Cinder's hook: her offer, then silk, barb and bones near Vex's gate, the iron, the iron blade, then her knot. */
-    private static View b2(Player player, Inv inv, String borderlands, String mine) {
-        String goal = LangPack.say(player, "strand.goal.cinder", "Cinder at her camp in the Borderlands");
-        if (!MountChain.flag(player, HookChain.ASKED) && !MountChain.flag(player, HookChain.PAID)) {
-            return view(Stage.B2, "ash_scout", LangPack.ui(player, "hint_label.cinder", "Talk to Cinder · Borderlands"),
-                    LangPack.ui(player, "strand.status.b2_cinder",
-                            "Next: Cinder, the scout at her camp in the Borderlands. She ties grappling hooks."),
-                    goal, borderlands);
+    /**
+     * One station on the way down the Mining Isle: first its bell (rung on foot, it opens the lift there), then
+     * Mining {@code level} in its halls. Up on the rim or higher up the pit the arrow leads back down to the
+     * station; down there the step is done wherever one digs. Off the isle the arrow leads to the pad.
+     */
+    private static View descent(Player player, Stage stage, String stop, int level, String bellLabel, String bellStatus,
+                                String mineLabel, String mineStatus, String goal, String isle, Inv inv) {
+        String bell = QuestHint.SPOT_PREFIX + "mine_bell_" + stop;
+        boolean onIsle = onMineIsle(player);
+        if (bellLabel != null && !rangBell(player, stop)) {
+            return view(stage, onIsle ? bell : MINE_PAD, bellLabel, bellStatus + (onIsle ? "" : quickWay(player)), goal, isle);
         }
-        if (MountChain.flag(player, HookChain.PAID)) {
-            return view(Stage.B2, "ash_scout", LangPack.ui(player, "strand.label.cinder_tie", "Talk to Cinder · she ties your hook"),
-                    LangPack.ui(player, "strand.status.b2_tie",
-                            "Next: Cinder. Silk, barb and iron are in your bag; she ties the hook while you watch."),
-                    goal, borderlands);
+        int now = miningLevel(player);
+        String label = mineLabel.replace("{n}", Integer.toString(Math.min(level, now))).replace("{goal}", Integer.toString(level));
+        String status = mineStatus.replace("{goal}", Integer.toString(level));
+        if (!onIsle) {
+            return view(stage, MINE_PAD, label, status + quickWay(player), goal, isle);
         }
-        boolean blade = remember(player, SEEN_SWORD2, inv.sword2);
-        boolean field = inv.silk < SILK || inv.barb < 1 || (!blade && inv.bones < BONES);
-        if (field) {
-            String counts = LangPack.ui(player, "strand.status.b2_counts", "Borderland Silk {silk} · Raider's Barb {barb} · Bones {bones}")
-                    .replace("{silk}", Math.min(SILK, inv.silk) + "/" + SILK)
-                    .replace("{barb}", Math.min(1, inv.barb) + "/1")
-                    .replace("{bones}", (blade ? BONES : Math.min(BONES, inv.bones)) + "/" + BONES);
-            String label = LangPack.ui(player, "strand.label.b2_field", "Hunt near Vex's gate: Silk {s} · Barb {b} · Bones {o}")
-                    .replace("{s}", Math.min(SILK, inv.silk) + "/" + SILK)
-                    .replace("{b}", Math.min(1, inv.barb) + "/1")
-                    .replace("{o}", (blade ? BONES : Math.min(BONES, inv.bones)) + "/" + BONES);
-            return view(Stage.B2, FIELD, label, counts, goal, borderlands);
-        }
-        int need = ironNeed(player, inv);
-        if (inv.ironPlain < need) {
-            String n = Math.min(need, inv.ironPlain) + "/" + need;
-            return view(Stage.B2, ORE, LangPack.ui(player, "strand.label.iron", "Mine iron {n} · ore hall").replace("{n}", n),
-                    LangPack.ui(player, "strand.status.m1d_hall", "Iron for hook and blade: {n}, here in the ore hall.").replace("{n}", n),
-                    goal, mine);
-        }
-        if (!blade) {
-            return craft(Stage.B2, LangPack.ui(player, "strand.label.sword2", "Craft: Iron Combat Sword · Recipe Book"),
-                    LangPack.ui(player, "strand.status.b2_sword2",
-                            "Next: the Iron Combat Sword in the Recipe Book: your Combat Sword, 32 iron and 16 bones. Keep six iron for Cinder."),
-                    goal, "combat_sword_2");
-        }
-        return view(Stage.B2, "ash_scout", LangPack.ui(player, "strand.label.cinder_tie", "Talk to Cinder · she ties your hook"),
-                LangPack.ui(player, "strand.status.b2_tie",
-                        "Next: Cinder. Silk, barb and iron are in your bag; she ties the hook while you watch."),
-                goal, borderlands);
-    }
-
-    /** The first rite boss: the iron blade if it is still open, the Warden's job, a spirit, the altar, and the boss that may still wait there. */
-    private static View b3(Player player, QuestManager quests, Inv inv, String borderlands, String mine) {
-        String goal = LangPack.say(player, "strand.goal.warden", "the Rite Warden in the Borderlands");
-        if (callerBossAlive(player)) {
-            return view(Stage.B3, ALTAR, LangPack.ui(player, "strand.label.altar", "Call your boss at the powder altar"),
-                    LangPack.ui(player, "strand.status.b3_alive", "Your boss is still at the altar. It heals while you're away."),
-                    goal, borderlands);
-        }
-        // Cinder ties the hook as soon as silk, barb and six iron are there, so the iron blade can still be open here.
-        // It comes before the boss: the stone Combat Sword is no match for the altar.
-        if (inv.sword && !remember(player, SEEN_SWORD2, inv.sword2)) {
-            String status = LangPack.ui(player, "strand.status.b3_sword2",
-                    "Next: the Iron Combat Sword before your first boss: your Combat Sword, 32 iron and 16 bones, in the Recipe Book.");
-            if (inv.bones < BONES) {
-                return view(Stage.B3, FIELD, LangPack.ui(player, "strand.label.b3_bones", "Hunt for bones {o} · near Vex's gate")
-                        .replace("{o}", inv.bones + "/" + BONES), status, goal, borderlands);
-            }
-            if (inv.ironPlain < IRON_FOR_BLADE) {
-                return view(Stage.B3, ORE, LangPack.ui(player, "strand.label.iron", "Mine iron {n} · ore hall")
-                        .replace("{n}", inv.ironPlain + "/" + IRON_FOR_BLADE), status, goal, mine);
-            }
-            return craft(Stage.B3, LangPack.ui(player, "strand.label.sword2", "Craft: Iron Combat Sword · Recipe Book"),
-                    status, goal, "combat_sword_2");
-        }
-        String extra = armourNote(player, inv);
-        if (extra.isEmpty() && inv.weakArmour()) {
-            extra = " " + LangPack.ui(player, "strand.status.b3_leather",
-                    "Leather won't hold out here. Combat armour first: 24 cobblestone, Recipe Book.");
-        }
-        Quest rites = quests.getQuest("border_rites");
-        QuestState state = rites == null ? null : quests.getQuestState(player, rites);
-        boolean taken = state == QuestState.ACTIVE || state == QuestState.READY || state == QuestState.COMPLETED;
-        if (!taken) {
-            String status = LangPack.ui(player, "strand.status.b3_warden",
-                    "Next: the Rite Warden. Your hook grabs any block up to 42 away.") + extra;
-            if (holdsStoryStep(player, quests)) {
-                status = status + " " + LangPack.ui(player, "strand.status.b3_story",
-                        "You're holding a story step; the rite job would replace it.");
-            }
-            return view(Stage.B3, "rite_keeper", LangPack.ui(player, "strand.label.warden", "Talk to the Rite Warden · first boss"), status,
-                    goal, borderlands);
-        }
-        if (!inv.spirit) {
-            return view(Stage.B3, FIELD, LangPack.ui(player, "strand.label.spirit", "Slay a Borderlands Spirit · near Vex's gate"),
-                    LangPack.ui(player, "strand.status.b3_no_spirit",
-                            "No Borderlands Spirit yet: about one kill in twenty near Vex's gate drops one."),
-                    goal, borderlands);
-        }
-        return view(Stage.B3, ALTAR, LangPack.ui(player, "strand.label.altar_go", "Call your spirit at the powder altar"),
-                LangPack.ui(player, "strand.status.b3_altar",
-                        "Next: the powder altar. Right-click the grey powder with your Borderlands Spirit.") + extra,
-                goal, borderlands);
-    }
-
-    private static boolean callerBossAlive(Player player) {
-        try {
-            return BorderlandsRiteService.callerBossAlive(player.getUniqueId());
-        } catch (LinkageError | RuntimeException ex) {
-            return false;
-        }
-    }
-
-    private static boolean holdsStoryStep(Player player, QuestManager quests) {
-        Quest held = quests.findActiveOrReadyQuest(player);
-        return held != null && held.getId() != null && held.getId().startsWith("lullaby_");
-    }
-
-    /** Mining armour still on (it takes the combat slots): put the combat set back on before the fight. */
-    private static String armourNote(Player player, Inv inv) {
-        return inv.miningWorn ? " " + LangPack.ui(player, "strand.status.armour_swap", "Put your combat armour back on first.") : "";
-    }
-
-    private static boolean nearOreHall(Player player) {
-        Location hall = QuestHint.spotLocation(MineWay.ORE);
-        return hall != null && hall.getWorld() != null && hall.getWorld().equals(player.getWorld())
-                && hall.distanceSquared(player.getLocation()) < 40.0 * 40.0;
+        Location station = QuestHint.spotLocation("mine_bell_" + stop);
+        boolean above = station != null && station.getWorld() != null && station.getWorld().equals(player.getWorld())
+                && player.getLocation().getY() > station.getY() + 25.0;
+        return new View(Pick.MINE, stage.name(), above ? bell : ANYWHERE, label, status, goal, above ? isle : null, null, null);
     }
 
     /** A living ore troll crawled out for this player (Items {@code OreTrollListener}). */
@@ -1112,7 +983,7 @@ public final class Strands {
     private static String doneLine(Player player, Pick pick) {
         return switch (pick) {
             case MINE -> LangPack.ui(player, "strand.status.mine_done",
-                    "Mining is yours. Otto's contracts and the deeper rock keep paying.");
+                    "Mining is yours. The Lullveins' daily vein and hunt, Gorm's drill parts and Otto's contracts keep paying. On the side: the Assayer on Ore Ridge takes Compressed Coal, and from Mining 20 a Crystal Find.");
             case FARM -> LangPack.ui(player, "strand.status.farm_done",
                     "Hattie's Harvest Orders on the isle pay for crops; Larder in the capital takes Compressed Wheat any time.");
             case FORAGE -> LangPack.ui(player, "strand.status.forage_done",
@@ -1474,8 +1345,8 @@ public final class Strands {
     // ------------------------------------------------------------------ moments on the way
 
     /**
-     * Every second per player (QuestHint's tick): the first rite boss card, the one warning at the altar line, the one
-     * note that bones stay on the ground before Level 5.
+     * Every second per player (QuestHint's tick): the first rite boss card and the one warning at the altar line for
+     * whoever walks the Borderlands (no strand leads there any more), and on the Mining road the loadouts card.
      */
     public static void tick(Player player, QuestManager quests) {
         if (player == null || quests == null) {
@@ -1487,7 +1358,7 @@ public final class Strands {
             return;
         }
         TICKED.put(player.getUniqueId(), now);
-        if (!active(player, quests) || pick(player) != Pick.MINE) {
+        if (!active(player, quests)) {
             return;
         }
         try {
@@ -1506,6 +1377,9 @@ public final class Strands {
                         : LangPack.ui(player, "strand.altar_warn",
                         "Rite Warden first: the rite only counts on his quest. Past the altar come Sturdy and Brute mobs, and they hit far harder.");
                 de.aetherion.core.api.ActionBarLane.show(player, Component.text(line, NamedTextColor.RED), 140, 10);
+                return;
+            }
+            if (pick(player) != Pick.MINE) {
                 return;
             }
             if (!flag(player, LOADOUT_TOLD) && (flag(player, SEEN_M1B) || Inv.of(player).armourPieces >= 4)) {
@@ -1527,15 +1401,6 @@ public final class Strands {
                             : "Mining set made: Journal › Character › Loadouts swaps whole sets.", NamedTextColor.GOLD), 140, 5);
                 }
                 return;
-            }
-            if (!flag(player, BONES_TOLD)) {
-                View view = view(player, quests);
-                if (view != null && "B2".equals(view.stage()) && FIELD.equals(view.target()) && accountLevel(player) < 5) {
-                    mark(player, BONES_TOLD);
-                    de.aetherion.core.api.ActionBarLane.show(player, Component.text(
-                            LangPack.ui(player, "strand.bones_ground", "Bones stay on the ground until Level 5."),
-                            NamedTextColor.GRAY), 100, 5);
-                }
             }
         } catch (LinkageError | RuntimeException ignored) {
             // the moments are extras; the arrow works without them
@@ -1657,13 +1522,9 @@ public final class Strands {
     /** One pass over the inventory (armour and off hand included) for everything the stages count. */
     private static final class Inv {
         int iron;
-        int ironPlain;
         int coal;
         int coalBlocks;
         int copper;
-        int bones;
-        int silk;
-        int barb;
         int wheat;
         int oak;
         int compCopper;
@@ -1684,17 +1545,10 @@ public final class Strands {
         boolean boosterItem;
         boolean sword;
         boolean sword2;
-        boolean hook;
         boolean hoe;
         boolean axe;
         boolean rod;
         boolean spirit;
-        boolean miningWorn;
-        int combatWorn;
-
-        boolean weakArmour() {
-            return !miningWorn && combatWorn < 2;
-        }
 
         /** The first Mining Armour piece (or the token) still missing, as its Recipe Book id. */
         String nextMiningPiece() {
@@ -1751,10 +1605,7 @@ public final class Strands {
                 if (id == null) {
                     if (!item.hasItemMeta()) {
                         switch (type) {
-                            case IRON_INGOT -> {
-                                inv.iron += n;
-                                inv.ironPlain += n;
-                            }
+                            case IRON_INGOT -> inv.iron += n;
                             case IRON_BLOCK -> inv.iron += 9 * n;
                             case COAL -> inv.coal += n;
                             case COAL_BLOCK -> {
@@ -1763,7 +1614,6 @@ public final class Strands {
                             }
                             case COPPER_INGOT -> inv.copper += n;
                             case COPPER_BLOCK -> inv.copper += 9 * n;
-                            case BONE -> inv.bones += n;
                             case WHEAT -> inv.wheat += n;
                             case OAK_LOG -> inv.oak += n;
                             case FISHING_ROD -> inv.rod = true;
@@ -1799,18 +1649,12 @@ public final class Strands {
                 } else if (lower.startsWith("combat_sword_")) {
                     inv.sword = true;
                     inv.sword2 = true;
-                } else if (lower.equals("grappling_hook")) {
-                    inv.hook = true;
                 } else if (lower.startsWith("farming_hoe")) {
                     inv.hoe = true;
                 } else if (lower.startsWith("foraging_axe")) {
                     inv.axe = true;
                 } else if (lower.startsWith("fishing_rod")) {
                     inv.rod = true;
-                } else if (lower.equals("borderland_silk")) {
-                    inv.silk += n;
-                } else if (lower.equals("raider_barb")) {
-                    inv.barb += n;
                 } else if (lower.equals(compCopperId)) {
                     inv.compCopper += n;
                 } else if (lower.equals(compIronId)) {
@@ -1834,19 +1678,6 @@ public final class Strands {
                 }
             }
             inv.armourPieces = (inv.helmet ? 1 : 0) + (inv.chest ? 1 : 0) + (inv.legs ? 1 : 0) + (inv.boots ? 1 : 0);
-            if (items != null) {
-                for (ItemStack worn : player.getInventory().getArmorContents()) {
-                    String id = worn == null ? null : items.getItemId(worn);
-                    if (id == null) {
-                        continue;
-                    }
-                    if (id.startsWith("mining_")) {
-                        inv.miningWorn = true;
-                    } else if (id.startsWith("combat_")) {
-                        inv.combatWorn++;
-                    }
-                }
-            }
             return inv;
         }
     }

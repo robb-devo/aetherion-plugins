@@ -109,7 +109,7 @@ public final class AssayLedger {
         isle.profiles().markDirty();
         MineSkills.coins(player, coins);
         MineSkills.bonus(player, xp);
-        player.sendMessage("§d✦ " + ore.colored() + " Collection " + MineText.roman(to) + " §8· §6+"
+        MineText.bar(player, "§d✦ " + ore.colored() + " Collection " + MineText.roman(to) + " §8· §6+"
                 + MineText.coins(coins) + " coins §8· §a+" + xp + " Mining EXP");
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.8f, 1.2f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.4f);
@@ -234,7 +234,7 @@ public final class AssayLedger {
         }
         if (grade == Grade.HEARTSTONE && profile.cabinetRewards.add("crown:" + ore.id())) {
             isle.profiles().markDirty();
-            player.sendMessage("§6✦ " + ore.display() + " is crowned §8· §7+" + (int) CROWN_POWER + " "
+            MineText.bar(player, "§6✦ " + ore.display() + " is crowned §8· §7+" + (int) CROWN_POWER + " "
                     + ore.display() + " Mining Power, for good.");
         }
         if (columnComplete(player, grade) && profile.cabinetRewards.add("col:" + grade.id())) {
@@ -242,14 +242,16 @@ public final class AssayLedger {
             long coins = columnCoins(grade);
             MineSkills.coins(player, coins);
             MineSkills.bonus(player, 400);
-            player.sendMessage("§d✦ Every " + grade.colored() + " §dspecimen on the isle is in your cabinet! §6+"
+            MineText.bar(player, "§d✦ Every " + grade.colored() + " §dspecimen on the isle is in your cabinet! §6+"
                     + MineText.coins(coins) + " coins §8· §a+400 Mining EXP");
             player.spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1.5, 0), 40, 0.6, 0.6, 0.6, 0.1);
             if (grade == Grade.PERFECT || grade == Grade.HEARTSTONE) {
-                var line = MineText.legacy("§d✦ " + player.getName() + " §7completed the §f" + grade.display()
-                        + " §7column of the Eldervale Specimen Cabinet.");
-                for (Player online : Bukkit.getOnlinePlayers()) {
-                    online.sendMessage(line);
+                String line = "§d✦ " + player.getName() + " §7completed the §f" + grade.display()
+                        + " §7column of the Specimen Cabinet.";
+                for (Player visitor : MineWorld.visitors(isle.plugin())) {
+                    if (!visitor.equals(player)) {
+                        MineText.bar(visitor, line);
+                    }
                 }
             }
         }

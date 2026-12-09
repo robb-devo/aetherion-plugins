@@ -68,7 +68,6 @@ public final class SurveyorMineHintListener implements Listener, Runnable {
                 "→ Surveyor deeper in the mine · blueprints",
                 net.kyori.adventure.text.format.NamedTextColor.AQUA
         ));
-        player.sendMessage("§b✦ §7End of the tunnel: §eSurveyor§7 — blueprints unlock crafts.");
     }
 
     /**
@@ -96,10 +95,7 @@ public final class SurveyorMineHintListener implements Listener, Runnable {
         if (!unlocked) {
             return;
         }
-        player.sendMessage(de.aetherion.core.api.JournalText.t(
-                "§6✦ §eCrafting unlocked. §7You skipped the Craftsman — Recipe Book is in the Manager."));
-        player.sendMessage(de.aetherion.core.api.JournalText.t(
-                "§7Journal › Workshop › §aRecipes§7. Make a Mining Pickaxe when you're ready."));
+        // no chat lines (house rule): the action bar below carries it
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.core.api.JournalText.t("Workbench unlocked · Journal › Workshop › Recipes"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD

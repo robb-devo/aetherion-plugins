@@ -155,11 +155,25 @@ public class QuestNPCSpawnService {
         stripLeftoverVisuals();
 
         NPCDataStorage storage = plugin.getNpcDataStorage();
+        LivingNpcService livingService = plugin.getLivingNpcService();
+        if (livingService != null && !livingService.available()) {
+            // no FancyNpcs here: no quest NPC can stand (never a villager host), so one line instead of two per NPC
+            plugin.getLogger().info("Quest NPCs: FancyNpcs is not on this server, the saved NPCs stay unplaced.");
+            return;
+        }
+        // NPCs saved in a world this server does not load (mmo-m carries a copy of the capital's list): one line,
+        // not one warning each (2026-12-09 log read: ~60 "Could not restore" lines on every mmo-m start)
+        java.util.Map<String, Integer> elsewhere = new java.util.TreeMap<>();
         for (QuestNPC npc : List.copyOf(QuestNPCRegistry.getAll().values())) {
             if (npc == null || npc.getId() == null || npc.getId().isEmpty()) {
                 continue;
             }
             if (!storage.hasSavedNPC(npc.getId())) {
+                continue;
+            }
+            String savedWorld = storage.getSavedWorldName(npc.getId());
+            if (savedWorld != null && Bukkit.getWorld(savedWorld) == null) {
+                elsewhere.merge(savedWorld, 1, Integer::sum);
                 continue;
             }
             // Living FancyNpcs: never re-spawn if already visible (entityId sentinel is not enough).
@@ -181,6 +195,9 @@ public class QuestNPCSpawnService {
             } else {
                 plugin.getLogger().info("Restored quest NPC: " + npc.getId());
             }
+        }
+        if (!elsewhere.isEmpty()) {
+            plugin.getLogger().info("Quest NPCs saved in worlds this server does not load (left alone): " + elsewhere);
         }
     }
 
