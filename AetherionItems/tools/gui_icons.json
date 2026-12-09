@@ -201,6 +201,12 @@
       "aetherion:item/gui/casino_bulb_off"
     ]
   ],
+  "blaze_rod": [
+    [
+      9006,
+      "aetherion:item/weapon/judgment_staff"
+    ]
+  ],
   "blue_stained_glass_pane": [
     [
       7700,
@@ -252,6 +258,10 @@
     ]
   ],
   "bow": [
+    [
+      9003,
+      "aetherion:item/weapon/skuldugery_shortbow"
+    ],
     [
       9100,
       "aetherion:item/boss/empty"
@@ -478,6 +488,10 @@
     ]
   ],
   "golden_axe": [
+    [
+      9001,
+      "aetherion:item/weapon/bridged_axe"
+    ],
     [
       9100,
       "aetherion:item/boss/empty"
@@ -1087,6 +1101,12 @@
       "aetherion:item/gui/manager"
     ]
   ],
+  "netherite_axe": [
+    [
+      9005,
+      "aetherion:item/weapon/parity_gauntlets"
+    ]
+  ],
   "netherite_pickaxe": [
     [
       8601,
@@ -1100,6 +1120,14 @@
     ]
   ],
   "netherite_sword": [
+    [
+      9002,
+      "aetherion:item/weapon/warped_blade"
+    ],
+    [
+      9004,
+      "aetherion:item/weapon/gravwell_cleaver"
+    ],
     [
       9100,
       "aetherion:item/boss/empty"

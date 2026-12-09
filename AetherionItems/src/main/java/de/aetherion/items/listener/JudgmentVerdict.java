@@ -351,7 +351,8 @@ public final class JudgmentVerdict {
             world.spawnParticle(Particle.END_ROD, head, 0, 0, 1, 0, 0.3);
             world.spawnParticle(Particle.DUST, head, 8, 0.25, 0.35, 0.25, 0, new Particle.DustOptions(VERDICT, 1.2f));
         }
-        player.sendMessage("§6✦ Verdict §7delivered.");
+        de.aetherion.core.api.ActionBarLane.show(player,
+                net.kyori.adventure.text.Component.text("§6✦ Verdict §7delivered."));
     }
 
     private void aftermath(int ft) {

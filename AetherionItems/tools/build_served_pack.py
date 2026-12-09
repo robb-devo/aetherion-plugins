@@ -47,6 +47,10 @@ COPY = (
     # shows nothing for what a hidden boss holds. Their CustomModelData rows are in gui_icons.json.
     'assets/aetherion/textures/item/boss',
     'assets/aetherion/models/item/boss',
+    # The boss weapons in the hand (BossEngine/tools/bossforge/weapons.py); their codes are in gui_icons.json and
+    # in de.aetherion.items.item.BossWeaponLook.
+    'assets/aetherion/textures/item/weapon',
+    'assets/aetherion/models/item/weapon',
     # The Manager's book pages (every gui_aetherion_*.png, see PAGE_TEXTURES) and their caption fonts
     # (gen_gui_chrome.py: render + write_caption_fonts).
     'assets/aetherion/font/mgr_caption_1.json',
