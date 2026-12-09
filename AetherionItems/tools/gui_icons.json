@@ -7565,6 +7565,10 @@
     [
       8475,
       "aetherion:item/world/cart_tipped"
+    ],
+    [
+      8476,
+      "aetherion:item/world/light_pillar"
     ]
   ],
   "white_stained_glass_pane": [

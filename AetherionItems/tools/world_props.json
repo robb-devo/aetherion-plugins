@@ -201,6 +201,11 @@
    ]
   ]
  },
+ "light_pillar": {
+  "cmd": 8476,
+  "foot": 0,
+  "lights": []
+ },
  "mine_bench": {
   "cmd": 8470,
   "foot": 0,

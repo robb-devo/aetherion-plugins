@@ -127,6 +127,9 @@ COPY = (
     # CineCam tells a joining client it wears one until the film's lens has its eyes, so the first moment of an
     # arrival film is white and not a free look round the bay. Nobody wears pumpkins here otherwise.
     'assets/minecraft/textures/misc/pumpkinblur.png',
+    # A real beacon's beam in our own look (gen_beacon_beam.py, 2026-12-09): moon light with fine threads winding
+    # up it. The game draws that beam itself, the pack can only paint it; our own markers use Core's LightPillar.
+    'assets/minecraft/textures/entity/beacon_beam.png',
     # Vanilla screens in Aetherion stone and our recipe-book button (gen_vanilla_gui.py).
     'assets/minecraft/textures/gui/container',
     'assets/minecraft/textures/gui/recipe_book.png',

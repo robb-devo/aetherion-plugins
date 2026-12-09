@@ -143,6 +143,7 @@ public final class OriginIsle implements Listener {
             traversal.clear();
             events.stopAll();
             vistas.clear();
+            pads.clearPillars();
             waystones.shutdown();
             cast.shutdown();
             bay.shutdown();

@@ -113,6 +113,8 @@ CODES = {
     'rock_drill': 8473,
     'timber_stack': 8474,
     'cart_tipped': 8475,
+    # a marker's column of light (Core LightPillar): the skyways of Origin; our own, no particles, no beacon
+    'light_pillar': 8476,
 }
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -134,6 +136,8 @@ GLASS = NS + 'lantern_glass'
 GLASS_SOUL = NS + 'lantern_glass_soul'
 BRASS = NS + 'brass'
 BRONZE = NS + 'bronze'
+LIGHT = NS + 'light_pillar'
+LIGHT_RING = NS + 'light_ring'
 
 
 # ----------------------------------------------------------------------------- textures
@@ -319,6 +323,44 @@ def paint_textures():
             c = _mix(c, (70, 46, 26), 0.4)
         return c
     _paint('bronze', 819, 5, bronze)
+    paint_light()
+
+
+def paint_light():
+    """The marker's column of light: pale moon blue, strongest at the foot and gone at the top, with a few soft
+    threads running up it; and the ring that lies round its foot. Both are see-through, drawn full bright."""
+    size = 64
+    rng = random.Random(8476)
+    threads = [(rng.uniform(0, size), rng.uniform(1.2, 3.0), rng.uniform(0.35, 0.8)) for _ in range(7)]
+    img = Image.new('RGBA', (size, size))
+    px = img.load()
+    for y in range(size):
+        up = 1.0 - y / (size - 1.0)                       # 0 at the foot (bottom row), 1 at the top
+        fade = (1.0 - up) ** 1.3
+        for x in range(size):
+            edge = 1.0 - abs((x + 0.5) / size * 2.0 - 1.0) ** 2.2      # softer towards the tube's corners
+            t = 0.0
+            for cx, wd, strength in threads:
+                d = min(abs(x - cx), size - abs(x - cx))
+                t = max(t, strength * max(0.0, 1.0 - d / wd))
+            a = (0.32 + 0.50 * t) * edge * fade + 0.12 * fade * fade
+            c = _mix((150, 214, 255), (244, 252, 255), min(1.0, 0.25 + t + 0.4 * (1.0 - up) ** 3))
+            px[x, y] = c + (max(0, min(255, int(a * 255))),)
+    _save(img, 'light_pillar')
+    ring = Image.new('RGBA', (size, size))
+    px = ring.load()
+    for y in range(size):
+        for x in range(size):
+            dx, dy = (x + 0.5) / size * 2.0 - 1.0, (y + 0.5) / size * 2.0 - 1.0
+            r = math.hypot(dx, dy)
+            band = max(0.0, 1.0 - abs(r - 0.84) / 0.07)              # the ring itself
+            glow = max(0.0, 1.0 - r / 0.84) ** 2 * 0.22               # a faint pool inside it
+            ang = (math.degrees(math.atan2(dy, dx)) + 360.0) % 45.0   # eight short gaps: a dial, not a hoop
+            gap = 0.25 if ang < 5.0 and band > 0 else 1.0
+            a = min(1.0, band * 0.85 * gap + glow)
+            c = _mix((150, 214, 255), (244, 252, 255), band)
+            px[x, y] = c + (int(a * 255),)
+    _save(ring, 'light_ring')
 
 
 # ----------------------------------------------------------------------------- pieces
@@ -1526,6 +1568,24 @@ def cart_tipped():
     return model(tex, els, particle=PLANK)
 
 
+def light_pillar():
+    """A marker's column of light, 1.5 blocks tall at scale 1 from the display's own height up (LightPillar
+    stretches it): two square tubes of see-through light, one inside the other and turned 45 degrees, and a flat
+    ring round the foot. No top, no bottom, no shading."""
+    L, R = '#l', '#r'
+    side = {'texture': L, 'uv': [0, 0, 16, 16]}
+    els = []
+    for half, rot in ((5.0, None), (3.0, {'angle': 45, 'axis': 'y', 'origin': [8.0, 8.0, 8.0]})):
+        e = {'from': [8.0 - half, 8.0, 8.0 - half], 'to': [8.0 + half, 32.0, 8.0 + half], 'shade': False,
+             'faces': {d: dict(side) for d in ('north', 'south', 'east', 'west')}}
+        if rot:
+            e['rotation'] = rot
+        els.append(e)
+    els.append({'from': [-12.0, 8.2, -12.0], 'to': [28.0, 8.2, 28.0], 'shade': False,
+                'faces': {'up': {'texture': R, 'uv': [0, 0, 16, 16]}, 'down': {'texture': R, 'uv': [0, 0, 16, 16]}}})
+    return model({'l': LIGHT, 'r': LIGHT_RING}, els, particle=LIGHT)
+
+
 def main():
     os.makedirs(MODELS, exist_ok=True)
     paint_textures()
@@ -1551,6 +1611,7 @@ def main():
         'bird_sit': bird('sit'), 'bird_fly_up': bird('up'), 'bird_fly_down': bird('down'),
         'mine_bench': mine_bench(), 'mine_chair': mine_chair(), 'mine_table': mine_table(),
         'rock_drill': rock_drill(), 'timber_stack': timber_stack(), 'cart_tipped': cart_tipped(),
+        'light_pillar': light_pillar(),
     })
     bases = {'board': board()}
     for dest, icon in BOARDS.items():
