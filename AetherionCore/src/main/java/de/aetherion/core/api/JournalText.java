@@ -23,7 +23,7 @@ public final class JournalText {
             {"green Recipe Book", "Workshop", "Recipes"},
             {"grünes Recipe Book", "Workshop", "Recipes"},
             {"Crafting Table", "Workshop", "Crafting"},
-            {"Auction House", "Market", "Auction House"},
+            {"Auction House", "Workshop", "Auction House"},
             {"Recipe Book", "Workshop", "Recipes"},
             {"green book", "Workshop", "Recipes"},
             {"grünes Buch", "Workshop", "Recipes"},
@@ -38,15 +38,15 @@ public final class JournalText {
             {"Spawns", "Atlas", "Teleports"},
             {"Skills", "Character", "Skills"},
             {"Amboss", "Workshop", "Anvil"},
-            {"Bazaar", "Market", "Bazaar"},
+            {"Bazaar", "Workshop", "Bazaar"},
             {"Island", "Company", "Island"},
             {"Anvil", "Workshop", "Anvil"},
             {"Lager", "Character", "Storage"},
             {"Stats", "Character", "Stats"},
-            {"Codex", "Codex", "Codex"},
+            {"Codex", "Journey", "Codex"},
             {"Guild", "Company", "Guild"},
             {"Pets", "Character", "Pets"},
-            {"Shop", "Market", "Shop"},
+            {"Shop", "Workshop", "Shop"},
     };
     private static final Pattern ARROW;
 

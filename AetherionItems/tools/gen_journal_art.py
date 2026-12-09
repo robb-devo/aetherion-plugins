@@ -59,6 +59,7 @@ LEFT = (4, 86)
 RIGHT = (89, 171)
 TOP, BOTTOM = 26, 124
 LINE_TOPS = (40, 58, 76, 94)  # GUI y of the text on rows 1..4 (JournalPage.LINE_FONTS)
+TWO_LINE_UP, TWO_LINE_DOWN = 4, 4   # a label in two lines: the first this far over the row's line top, the second under
 
 
 # ----------------------------------------------------------------------------- spread
@@ -453,6 +454,18 @@ def write_line_fonts(root):
             providers.append(q)
         with open(os.path.join(font_dir, 'jrn_line_%d.json' % n), 'w', encoding='utf-8', newline='\n') as f:
             json.dump({'providers': providers}, f, ensure_ascii=True, separators=(',', ':'))
+    # a label too long for one line is written in two, over and under the row's middle (2026-12-09: no label is cut
+    # any more): aetherion:jrn_hi_N and jrn_lo_N, rows 1..4 (JournalPage.HI_FONTS / LO_FONTS)
+    for n, top in enumerate(LINE_TOPS, start=1):
+        for name, shift in (('hi', -TWO_LINE_UP), ('lo', TWO_LINE_DOWN)):
+            providers = []
+            for p in caption['providers']:
+                q = dict(p)
+                if q.get('type') == 'bitmap':
+                    q['ascent'] = p['ascent'] - (top + shift - 37)
+                providers.append(q)
+            with open(os.path.join(font_dir, 'jrn_%s_%d.json' % (name, n)), 'w', encoding='utf-8', newline='\n') as f:
+                json.dump({'providers': providers}, f, ensure_ascii=True, separators=(',', ':'))
 
 
 # ----------------------------------------------------------------------------- preview
