@@ -1,0 +1,89 @@
+{
+ "world": "world",
+ "chunks": {
+  "x": [
+   -7,
+   12
+  ],
+  "z": [
+   25,
+   44
+  ]
+ },
+ "blocks": {
+  "x": [
+   -112,
+   207
+  ],
+  "z": [
+   400,
+   719
+  ],
+  "y": [
+   -256,
+   319
+  ]
+ },
+ "regions": [
+  "r.-1.0.mca",
+  "r.-1.1.mca",
+  "r.0.0.mca",
+  "r.0.1.mca"
+ ],
+ "needs": {
+  "min_y": -256,
+  "height": 576,
+  "datapack": "lullvane-deep-world"
+ },
+ "solid_blocks": 16072233,
+ "blocks_sha256": "1a5515a1dac5f6ca0f776b40d5d16856e8d4e21c236e47efa61dc17fcdd59e13",
+ "props": 465,
+ "ore": {
+  "terraces": {
+   "coal": 452,
+   "copper": 352,
+   "iron": 201
+  },
+  "long_cut": {
+   "iron": 110,
+   "copper": 79,
+   "coal": 63,
+   "redstone": 63
+  },
+  "needle_gallery": {
+   "iron": 145,
+   "redstone": 145,
+   "copper": 96,
+   "coal": 97
+  },
+  "great_works": {
+   "iron": 225,
+   "redstone": 187,
+   "gold": 188,
+   "lapis": 150
+  },
+  "sunder_cut": {
+   "gold": 72,
+   "lapis": 71,
+   "iron": 62
+  },
+  "rootdeep": {
+   "gold": 152,
+   "lapis": 152,
+   "redstone": 127,
+   "emerald": 76
+  },
+  "emberseam": {
+   "gold": 175,
+   "redstone": 152,
+   "lapis": 65,
+   "emerald": 44
+  },
+  "wicks_bench": {
+   "lesson": 12
+  },
+  "crew_pocket": {
+   "pocket": 203
+  }
+ }
+}

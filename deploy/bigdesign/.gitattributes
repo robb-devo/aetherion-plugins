@@ -1,0 +1,6 @@
+# The bundle is unpacked on a Windows PC and run on the Linux host: nothing in it may change its line ends.
+*.sh text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+SHA256SUMS text eol=lf
+*.mca binary
