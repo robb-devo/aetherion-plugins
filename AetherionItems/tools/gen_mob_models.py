@@ -9,7 +9,7 @@ this: a hunched little fellow of mine rock with copper ore growing out of its ba
 big ears, a big nose, two tusks, amber eyes, and the blueprint page it carries rolled up in its rope belt.
 
 Six parts, each its own model, shown as item displays that ride the zombie and are posed by
-de.aetherion.items.mining.OreTrollLook (which mirrors PIVOTS and the codes), plus a chunk of rock for when it
+de.aetherion.items.mining.BipedBody (which mirrors PIVOTS and the codes), plus a chunk of rock for when it
 crumbles. Writes assets/aetherion/models/item/mob/*.json and assets/aetherion/textures/item/mob/*.png under
 AetherionItems/resourcepack and the CustomModelData entries for minecraft:popped_chorus_fruit into gui_icons.json
 (build_served_pack.py merges them into the served pack).
@@ -46,7 +46,7 @@ CODES = {'troll_body': 8701, 'troll_head': 8702, 'troll_arm_l': 8703, 'troll_arm
          'kobold_body': 8711, 'kobold_head': 8712, 'kobold_arm_l': 8713, 'kobold_arm_r': 8714, 'kobold_leg_l': 8715,
          'kobold_leg_r': 8716, 'kobold_chunk': 8717, 'kobold_lamp': 8718,
          'rat_sit': 8721, 'rat_run': 8722}
-# the joints, in troll space (px); OreTrollLook holds the same numbers
+# the joints, in troll space (px); BipedBody holds the same numbers
 PIVOTS = {'troll_body': (0.0, 3.6, 0.0), 'troll_head': (0.0, 9.8, 1.0), 'troll_arm_l': (5.2, 9.2, 0.0),
           'troll_arm_r': (-5.2, 9.2, 0.0), 'troll_leg_l': (2.6, 3.6, 0.0), 'troll_leg_r': (-2.6, 3.6, 0.0),
           'troll_chunk': (0.0, 0.0, 0.0),
