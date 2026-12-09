@@ -226,7 +226,7 @@ public final class SpawnMenu {
             return spawn.description();
         }
         return switch (spawn.id()) {
-            case "harbour" -> "Anker Harbour: Egon, Markt und die Docks.";
+            case "harbour" -> "Anker Harbour: der Markt und die Docks.";
             case "ore_ridge" -> "Kohlehügel beim Hafen.";
             case "mines" -> "Eingang der Shabby Mine.";
             case "capital" -> "Die Stadt: Skills, Ledger und der Weg weiter.";

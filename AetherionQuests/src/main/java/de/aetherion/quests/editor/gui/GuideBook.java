@@ -97,7 +97,7 @@ public final class GuideBook {
                 and optional quest links.
 
                 §cDoes NOT edit story NPCs§0
-                (Egon, Twig, Miss Canopy…).
+                (Miss Ledger, Twig, Miss Canopy…).
                 Those live in §9npcs.yml§0 and
                 stay locked to this tool.
                 """);
@@ -296,7 +296,7 @@ public final class GuideBook {
 
                 §cStory-NPCs werden hier
                 NICHT bearbeitet§0
-                (Egon, Twig, Miss Canopy…).
+                (Miss Ledger, Twig, Miss Canopy…).
                 Die stehen in §9npcs.yml§0 und
                 bleiben für dieses Tool tabu.
                 """);

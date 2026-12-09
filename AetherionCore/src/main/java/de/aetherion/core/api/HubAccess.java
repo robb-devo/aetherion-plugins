@@ -40,8 +40,6 @@ public interface HubAccess {
 
     void blinkUnlockItem(Player player, int seconds);
 
-    boolean sendStarterHint(Player player);
-
     boolean hasUnlockItem(Player player);
 
     List<HubSpawnInfo> spawns();

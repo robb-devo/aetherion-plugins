@@ -23,7 +23,7 @@ public class StarterGearReward {
      *
      * Gibt das komplette Simple Gear aus AetherionItems.
      *
-     * Harbour onboarding splits axe (Forager) from the rest (Egon).
+     * The kit can be handed out with or without the axe.
      *
      * Items are always built here via CustomItem (StarterSetBalance
      * revision included). StarterKitCeremony only stages the handoff
@@ -112,7 +112,7 @@ public class StarterGearReward {
         player.sendMessage(LangPack.ui(
                 player,
                 "kit_reward_line",
-                "§b✦ §3Reward: §fEgon's Starter Kit §7— pickaxe, sword, hoe, armour"
+                "§b✦ §3Reward: §fStarter Kit §7— pickaxe, sword, hoe, armour"
         ));
         deliver(player, "egon", kit, StarterKitCeremony.Finale.KIT);
     }

@@ -160,6 +160,12 @@ PAGE_TEXTURES = tuple(
     ('gui_aetherion_manager.png' if key == 'manager' else 'gui_aetherion_%s.png' % key, glyph)
     for key, _label, _accent, _sigil, _rows, glyph in gen_gui_chrome.THEMES)
 COPY += tuple('assets/minecraft/textures/font/' + name for name, _glyph in PAGE_TEXTURES)
+# The boss plates (gen_boss_plates.py, called by gen_bars.py): a top bar of its own for each boss that has one. Only
+# these three images are copied; the older bar art (frames, icons) stays the live pack's. add_plate_glyphs puts
+# their providers into every minecraft:default.
+PLATE_FILES = ('plates.png', 'plate_fill.png', 'plate_pip.png')
+PLATE_OWN = 'aetherion:font/bar/'
+COPY += tuple('assets/aetherion/textures/font/bar/' + name for name in PLATE_FILES)
 # Fonts every minecraft:default references, with the code points they own there.
 REFERENCES = (
     ('aetherion:badges', (0xEA00, 0xEAFF)),
@@ -213,6 +219,7 @@ def main(live, out, vanilla):
         charms_in_hand(work)
         add_font_references(work)
         add_page_glyphs(work)
+        add_plate_glyphs(work)
         merge_sounds(work)
         merge_gui_overrides.main(work, vanilla)
         newer_clients.main(work)
@@ -402,6 +409,64 @@ def add_page_glyphs(work):
             with open(path, 'w', encoding='utf-8', newline='\n') as f:
                 json.dump(font, f, indent=2)
                 f.write('\n')
+
+
+def add_plate_glyphs(work):
+    """Put the boss plates' providers into every minecraft:default font of the pack (base and overlays).
+
+    The providers are the ones gen_bars.py wrote into the repo pack's default.json (file aetherion:font/bar/plate*).
+    One the pack already has for the same image is replaced (the art may have changed); a new one is appended.
+    The plates are placed with the bar's shift glyphs (E980.., E990..): one a font lacks is added with the repo's
+    advance. Refuses to build when a plate's or a missing shift's character is taken by another provider.
+    """
+    with open(os.path.join(REPO_PACK, 'assets', 'minecraft', 'font', 'default.json'), encoding='utf-8') as f:
+        repo = json.load(f)['providers']
+    ours = [p for p in repo if p.get('type') == 'bitmap' and p.get('file', '').startswith(PLATE_OWN + 'plate')]
+    need = {}
+    for p in repo:
+        if p.get('type') == 'space':
+            need.update({c: v for c, v in p.get('advances', {}).items() if 0xE980 <= ord(c) <= 0xE99F})
+    if len(need) != 18:
+        raise SystemExit('the repo pack\'s default.json does not hold the bar\'s 18 shift glyphs (run gen_bars.py)')
+    if sorted(p['file'] for p in ours) != sorted(PLATE_OWN + name for name in PLATE_FILES):
+        raise SystemExit('the repo pack\'s default.json does not name the three plate images (run gen_bars.py)')
+    fonts = 0
+    for root, _, names in os.walk(work):
+        if 'default.json' not in names or not root.replace(os.sep, '/').endswith('assets/minecraft/font'):
+            continue
+        path = os.path.join(root, 'default.json')
+        with open(path, encoding='utf-8') as f:
+            font = json.load(f)
+        providers = font.setdefault('providers', [])
+        kept = [p for p in providers if p.get('file') not in {o['file'] for o in ours}]
+        taken = {}
+        for p in kept:
+            for c in ''.join(p.get('chars', [])) + ''.join(p.get('advances', {})):
+                taken.setdefault(c, p)
+        shifts = {}
+        for p in kept:
+            if p.get('type') == 'space':
+                shifts.update(p.get('advances', {}))
+        wrong = sorted(hex(ord(c)) for c, v in need.items() if c in shifts and shifts[c] != v)
+        if wrong:
+            raise SystemExit('%s: the shift glyphs %s have another advance than the plates are built for'
+                             % (path, ', '.join(wrong[:4])))
+        missing = {c: v for c, v in need.items() if c not in shifts}
+        for o in ours + ([{'file': 'the bar\'s shift glyphs', 'chars': [''.join(missing)]}] if missing else []):
+            clash = sorted({hex(ord(c)) for c in ''.join(o['chars']) if c in taken})
+            if clash:
+                raise SystemExit('%s: %s (%s) is already taken by %s'
+                                 % (path, ', '.join(clash[:5]), o['file'],
+                                    taken[chr(int(clash[0], 16))].get('file', taken[chr(int(clash[0], 16))].get('type'))))
+        if missing:
+            kept.append({'type': 'space', 'advances': missing})
+        font['providers'] = kept + ours
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(font, f, indent=2)
+            f.write('\n')
+        fonts += 1
+    if not fonts:
+        raise SystemExit('no minecraft:default font in the pack: the boss plates have nowhere to go')
 
 
 if __name__ == '__main__':

@@ -4294,3 +4294,83 @@ Computed and unit tested, nothing seen in a client.
 - Start-up line `[Proof] Weapon effects: kit ready, <n> glyphs ...` on every backend that loads Items.
 - Left as they are: the dev prototypes in `TestPrototypeAbilities` (storm, dash, prism, cascade) and other test
   gear still use particles; they are no boss weapons.
+
+### The whole boss fight, the road without Egon, a bar per boss (2026-12-09 night, Robb: "ALLES an den bossen", branch `claude/combat-complete`)
+
+Robb's verdict on the round before: the bodies are right, but the fights around them were the old ones (intros
+untouched), the road still talked about Egon, and a boss that left kept its body standing. This round closes that.
+Computed, unit tested and looked at on the forge's pose sheet; nothing seen in a client.
+
+- **Egon's quest is gone, with everything that hung on it (Quests).** `welcome_aboard` and `gather_wood` no longer
+  exist; no orientation, no harbour gate, no opening orbit, no hint trail, no "Miss Ledger stamps orientation first"
+  at Vex. `QuestStoryGate.tutorialDone` is true everywhere but on the tutorial isle (there Morningbell's three
+  lessons still gate). `GraduateLanding` files the lessons and the four journal pages for a character that reaches
+  the mainland without them. Egon stays at the pier as a man with two lines about fish. Deleted: `OpeningOrbit`,
+  `HarbourArrival`, `EgonHintParticles`, `TutorialQuestTrail`, `HarbourOnboardingGate`; `EgonBriefingGUI` is
+  `LedgerBriefingGUI`. The road from Miss Ledger to Vex, the hook, the vials and the first rite has no gate left;
+  clicking Vex starts it too.
+  Nothing points to him any more either: the Hub's first-join card "FIND EGON" is deleted (`starter-hint`, the
+  `/hubadmin hint` command and `HubAccess.sendStarterHint`; a leftover `starter-hint` block in a live config is
+  ignored), the harbour's line in the spawn menu names the market and the docks, the Discord guide and the guide's
+  fallback tip name Miss Ledger, and the Forager's chop demo (no caller left) ends on "Your turn."
+- **A boss that leaves takes its body along (BossEngine).** `BossManager.despawn` ends the boss's show
+  (`abortCinematic`), drops its body and removes the mob; `BossBody.sweep` (once a second) takes any body whose mob
+  is gone. Before, an abandoned boss left its modelled body standing as a statue.
+- **A top bar of its own per boss (Core + BossEngine + pack).** `BarChrome.plate` paints the whole bar in the
+  title on the clear (BLUE, solid, progress 0) bar: a sunk track, the health as strips tinted in the boss's colour,
+  what the last hit took in pale for a beat, the frame with the boss's emblem over it, a marker where a phase
+  starts. `BarChrome.Plate`: TROLL (gold rails, toll coin, chains), LURKER (ink, slit eye, fang), NUGGET (straw,
+  cracked egg with a crown), ARCHER (a charred arrow, skull), WARDEN (steel, azure and crimson, scales). Art:
+  `AetherionItems/tools/gen_boss_plates.py` (called by `gen_bars.py`; glyphs E958..E96A; `preview(path)` draws a
+  sheet). `BossBarHud` hangs the plate empty while the boss makes its entrance, sweeps the health in when it
+  stands, turns the fill to the late colour once the fight has turned and flickers it white while it turns.
+  Other bosses keep the gold frame. `HudTop.look` tells a card what such a bar shows. `BarChromePlateTest` holds the
+  geometry (the run in front of the words adds up to nothing; strips edge to edge; titles have a known width).
+  Into the served pack: `build_served_pack.py` copies the three plate images and `add_plate_glyphs` puts their
+  providers into every `minecraft:default` (replaces its own, adds a missing shift glyph, refuses on a taken
+  character); the older bar art (frames, icons) stays the live pack's.
+- **Body moves for what is not fighting (BossEngine `BodyMoves`).** `fall`, `land`, `hoist`, `emerge`, `unfurl`,
+  `rage`, `cross`, `kneel`, `rise`, `volley` (humanoid), `hatch`, `shake`, `scratch`, `rage` (bird). A body can
+  `sink` under its mob, change `presence` (size), `flash`, hide a part and `shed` one (it falls and lies there).
+  `bossforge.py poses <dir> [body ...]` draws them (set `BOSSFORGE_MOVES=a,b` for a few).
+- **Entrances (each continues its altar rite; the boss cannot be hurt until it stands):**
+  Bridge Troll: a bell, the rite's chains come back down taut, money rains along them, he drops, lands on one knee
+  in a crater (cracks, a shock, whoever stands close is lifted a hand's breadth), stands up, hoists the axe,
+  bellows. Hollow Lurker: only two hands come out of the pool and grope, they slam on the rim, it hauls itself out,
+  the eyes open last, the blade comes up. McNugget: the egg, a wing-beat out of the shell, he beats himself dry,
+  rakes the ground like a bull and crows. Skuldugery: the pyre lights and gives his bones back one by one, the
+  ember in his chest catches, eyes, cloak, bow, one burning arrow into the sky that comes down as embers.
+  Pathwarden (had none): kneels dark like a statue, the right blade catches azure, the left crimson, the eyes open,
+  he stands, crosses the blades and tears them apart; his music starts when he stands, his name falls after.
+- **Turning points:** `RiteKit.turn` plays the kit's own move (troll beats his chest, lurker curls and opens,
+  McNugget flaps beside himself, the archer holds the bow at the sky while his ring of arrows comes down); the
+  engine's own holds cannot cut it short. The plate changes colour, the sky deepens.
+- **Ends:** the troll's axe, the lurker's blade and the archer's bow fall out of their hands; the lurker reaches up
+  once more while it is pulled under; the archer's ember goes out before the bones fall; of McNugget a roast
+  chicken comes down. The Pathwarden's end is as it was.
+- **A sky per fight (`fx/FightSky`, Core `SkyClock`):** the hour of the day glides for everyone within 40
+  blocks (let go beyond 56, on world change, at the end): troll golden hour then burning dusk, lurker nightfall
+  then midnight, McNugget dawn, archer after sunset. `SkyClock` sends the hour at once through ProtocolLib (the
+  server's own packet comes once a second and a sky moved by it jumps). A player whose sky something else holds
+  is left alone. Pathwarden: deep dusk from the moment he is there, midnight from his last judgment (25 %) on, and
+  the day comes back while he falls.
+- **No vanilla particle in the Borderlands (Core `ParticleDiet`, Items).** Robb 2026-12-09: "in der borderlands
+  wieder diese drecks vanilla partikel ... so ein rotz soll weg". Two layers. The sources on the road are rebuilt:
+  the altar's magenta dust column is Core's `LightPillar` (shown within 48 blocks, gone while a rite runs), the
+  altar rite's accents and its floor ring go through `Vfx.puff` and `Vfx.ring`, the grappling hook's crit sparks
+  are gone (its rope is the display line), and no debuff of a boss or a Borderlands mob shows the vanilla potion
+  swirl any more (icon only: boss projectiles, `PotionSkill`, T2 mechanics, Pathwarden, crypt poison). Under it the
+  net: `ParticleDiet.quiet(name, world, minX, minZ, maxX, maxZ)` names a rectangle in which every `WORLD_PARTICLES`
+  packet is dropped by the particle's own position; `BorderlandsGround` names the table's rectangle plus 16 blocks,
+  only on a server whose main world has the Borderlands zone. Start-up line `[Proof] Vanilla particles OFF in the
+  Borderlands (world, x a..b, z c..d) ...`, or `[Proof] Vanilla particles: no quiet place on this server (...)`.
+  The closed PR #357 dropped every particle on all of mmo-r instead; that is still possible
+  (`particles.none-servers: [mmo-r]` in Core's config) but not the default, because outside the Borderlands the
+  forge fire, the chimney smoke and the lamp flames of the Mining Isle, Strike Rhythm's sparks, NPC flourishes and
+  every weapon that is not a boss weapon are still drawn with particles and would simply be missing. Inside the
+  quiet place that is true for such weapons too (they show nothing until they get effects of their own).
+  `ParticleDietQuietTest` holds the rectangle rule.
+- **Sounds:** recorded sound events only, as before; each entrance has its own motif (toll bell and chains; warden
+  clicks and steps; a parrot that imitates a ravager; bone blocks and a blaze; beacon and trident).
+- Left as they are: the altar rites' ten seconds (`RiteSummonShow`), the signature moves and their tells, the
+  damage rule, loot. Exile and dungeon bosses are untouched.

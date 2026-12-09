@@ -724,8 +724,20 @@ public class BossManager {
         Bukkit.getPluginManager().callEvent(new BossDespawnEvent(instance, reason, leashAction));
         instance.despawnMinions();
         bossBars.hide(instance);
-        if (instance.getEntity() != null && instance.getEntity().isValid()) {
-            instance.getEntity().remove();
+        // Whatever show ran for this boss ends with it: its kit, its stage and above all its modelled body. Until
+        // 2026-12-09 a boss that left (abandoned, leashed) took only the mob along and its body stood there as a
+        // statue that did nothing (Robb: "körper vom boss noch da. aber nichts passiert").
+        try {
+            instance.abortCinematic();
+        } catch (RuntimeException failure) {
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "A leaving boss's show did not end cleanly", failure);
+        }
+        LivingEntity leaving = instance.getEntity();
+        if (leaving != null) {
+            de.aetherion.bossengine.body.BossBody.drop(leaving);
+            if (leaving.isValid()) {
+                leaving.remove();
+            }
         }
         unregister(instance);
     }
@@ -770,6 +782,9 @@ public class BossManager {
             }
         }
         bossBars.tick(getActive());
+        if (uniquenessPulse % 20 == 10) {
+            de.aetherion.bossengine.body.BossBody.sweep();
+        }
         // Every second for max-instances=1 bosses (Hollow Sun leave/rejoin twins).
         if (++uniquenessPulse % 20 == 0) {
             enforceAllCaps();

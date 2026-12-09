@@ -116,7 +116,8 @@ final class RiteDirector {
             reset();
             return;
         }
-        if (!introduced) {
+        // the Pathwarden's name falls when his entrance is over and he can be fought
+        if (!introduced && !instance.isArriving()) {
             introduced = intro(boss);
         }
         if (kind.cooldown == 0) {

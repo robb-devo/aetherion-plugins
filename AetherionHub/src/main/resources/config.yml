@@ -5,25 +5,6 @@ respawn-at-selected-spawn: true
 # On login, move players to their selected spawn (same as /spawn), not last logout spot.
 join-at-selected-spawn: true
 
-starter-hint:
-  enabled: true
-  # First join only (Minecraft hasPlayedBefore). Existing players can use /hubadmin hint.
-  # With AetherionQuests this is the second card of the harbour arrival (after "ANKER HARBOUR").
-  delay-ticks: 60
-  title: "§6§lFIND EGON"
-  subtitle: "§eGreen glow on the pier · right-click him"
-  actionbar: "§aLook for the green glow — Egon kits rookies"
-  title-de: "§6§lFINDE EGON"
-  subtitle-de: "§eGrünes Leuchten am Pier · Rechtsklick"
-  actionbar-de: "§aSuch das grüne Leuchten — Egon hilft Rookies"
-  also-chat: false
-  messages:
-    - ""
-    - "§6§lHint: §eTalk to Egon and Quartermaster to start your journey"
-  messages-de:
-    - ""
-    - "§6§lTipp: §eSprich mit Egon und dem Quartermaster, um zu starten"
-
 messages:
   teleported: "§aTeleported to §f{name}§a."
   selected: "§aYour spawn is now §f{name}§a. Use /spawn to go there."
@@ -36,7 +17,7 @@ messages:
 spawns:
   harbour:
     display-name: "Harbour"
-    description: "Anker Harbour — Egon, market, and the docks."
+    description: "Anker Harbour — the market and the docks."
     icon: OAK_BOAT
     slot: 10
     unlocked-by-default: true

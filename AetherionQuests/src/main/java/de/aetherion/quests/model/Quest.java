@@ -40,8 +40,7 @@ public class Quest {
     private String serviceId;
 
     /**
-     * Optional turn-in NPC id when different from the quest-giver
-     * (e.g. Forager starts gather_wood, Egon receives the logs).
+     * Optional turn-in NPC id when different from the quest-giver.
      */
     private String turnInNpcId;
 

@@ -62,7 +62,7 @@ public final class HelpMenu {
                 .build());
         menu.set(33, EditorItems.icon(Material.SHIELD)
                 .name("§aSafe by default")
-                .lore("§7• Story NPCs (Egon, Twig, …) never show",
+                .lore("§7• Story NPCs (Miss Ledger, Twig, …) never show",
                         "§7  up here and can't be edited.",
                         "§7• ▶ Preview only describes commands",
                         "§7  and quests — nothing runs.",

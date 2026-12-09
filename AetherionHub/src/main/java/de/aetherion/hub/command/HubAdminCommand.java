@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public final class HubAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBS = List.of(
-            "set", "list", "unlock", "lock", "name", "icon", "slot", "default", "hint", "give",
+            "set", "list", "unlock", "lock", "name", "icon", "slot", "default", "give",
             "softlight", "shabbymine", "reload", "reloadpads"
     );
 
@@ -62,7 +62,6 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
             case "icon" -> icon(sender, args);
             case "slot" -> slot(sender, args);
             case "default" -> defaultUnlock(sender, args);
-            case "hint" -> hint(sender, args);
             case "give" -> give(sender, args);
             case "softlight" -> softlight(sender, args);
             case "shabbymine" -> shabbymine(sender);
@@ -222,26 +221,6 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§aDefault unlock for §f" + spawn.id() + "§a is now §f" + value + "§a.");
     }
 
-    private void hint(CommandSender sender, String[] args) {
-        Player target;
-        if (args.length >= 2) {
-            target = Bukkit.getPlayerExact(args[1]);
-        } else if (sender instanceof Player player) {
-            target = player;
-        } else {
-            sender.sendMessage("§cUsage: /hubadmin hint <player>");
-            return;
-        }
-
-        if (target == null) {
-            sender.sendMessage("§cPlayer not online.");
-            return;
-        }
-
-        sendHint(target);
-        sender.sendMessage("§aSent the starter hint to §f" + target.getName() + "§a.");
-    }
-
     private void give(CommandSender sender, String[] args) {
         Player target;
         if (args.length >= 2) {
@@ -265,56 +244,6 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
     private static boolean isGerman(Player player) {
         de.aetherion.core.api.LangAccess lang = de.aetherion.core.api.AetherServices.lang();
         return lang != null && lang.german(player);
-    }
-
-    public void sendHint(Player player) {
-        boolean german = isGerman(player);
-        String title = plugin.getConfig().getString(
-                german ? "starter-hint.title-de" : "starter-hint.title",
-                german ? "§6§lFINDE EGON" : "§6§lFIND EGON"
-        );
-        String subtitle = plugin.getConfig().getString(
-                german ? "starter-hint.subtitle-de" : "starter-hint.subtitle",
-                german ? "§eGrünes Leuchten am Pier · Rechtsklick auf ihn" : "§eGreen glow on the pier · right-click him"
-        );
-        String actionbar = plugin.getConfig().getString(
-                german ? "starter-hint.actionbar-de" : "starter-hint.actionbar",
-                german ? "§aSuch das grüne Leuchten — Egon hilft Rookies" : "§aLook for the green glow — Egon kits rookies"
-        );
-
-        HudStage.title(player, net.kyori.adventure.title.Title.title(
-                net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
-                        .deserialize(title == null ? (german ? "§6§lFINDE EGON" : "§6§lFIND EGON") : title),
-                net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
-                        .deserialize(subtitle == null
-                                ? (german ? "§eGrünes Leuchten am Pier" : "§eGreen glow on the pier")
-                                : subtitle),
-                net.kyori.adventure.title.Title.Times.times(
-                        java.time.Duration.ofMillis(300),
-                        java.time.Duration.ofSeconds(4),
-                        java.time.Duration.ofMillis(700)
-                )
-        ));
-        ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
-                .deserialize(actionbar == null
-                        ? (german ? "§aSuch die grüne Aura — Egon" : "§aLook for the green aura — Egon")
-                        : actionbar));
-        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1.3f);
-
-        // Optional chat flavor — players may ignore it.
-        if (plugin.getConfig().getBoolean("starter-hint.also-chat", false)) {
-            List<String> messages = plugin.getConfig().getStringList(
-                    german ? "starter-hint.messages-de" : "starter-hint.messages");
-            if (messages.isEmpty()) {
-                player.sendMessage(german
-                        ? "§6§lTipp: §eSprich mit Egon und dem Quartermaster, um zu starten"
-                        : "§6§lHint: §eTalk to Egon and Quartermaster to start your journey");
-            } else {
-                for (String line : messages) {
-                    player.sendMessage(line);
-                }
-            }
-        }
     }
 
     /**
@@ -390,7 +319,6 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§7/hubadmin icon <id> <material>");
         sender.sendMessage("§7/hubadmin slot <id> <0-26>");
         sender.sendMessage("§7/hubadmin default <id> true|false");
-        sender.sendMessage("§7/hubadmin hint [player]");
         sender.sendMessage("§7/hubadmin give [player] [spawnId]");
         sender.sendMessage("§7/hubadmin softlight [radius|mines] …");
         sender.sendMessage("§7/hubadmin shabbymine §8- dense lights + sponge→ores in Shabby Mine");
@@ -409,7 +337,7 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2 && List.of("set", "name", "icon", "slot", "default").contains(args[0].toLowerCase(Locale.ROOT))) {
             return filter(hub.spawns().stream().map(HubSpawn::id).toList(), args[1]);
         }
-        if (args.length == 2 && List.of("unlock", "lock", "hint", "give").contains(args[0].toLowerCase(Locale.ROOT))) {
+        if (args.length == 2 && List.of("unlock", "lock", "give").contains(args[0].toLowerCase(Locale.ROOT))) {
             return filter(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), args[1]);
         }
         if (args.length == 3 && List.of("unlock", "lock", "give").contains(args[0].toLowerCase(Locale.ROOT))) {

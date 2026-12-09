@@ -33,7 +33,8 @@ class BodyMovesTest {
 
     /** The names the engine and the kits pass to {@code BossBody.play}. */
     private static final List<String> CALLED = List.of("windup", "strike", "slam", "leap", "roar", "stagger", "draw",
-            "loose", "reach", "snap", "spread", "death");
+            "loose", "reach", "snap", "spread", "death", "fall", "land", "hoist", "emerge", "unfurl", "rage", "cross",
+            "kneel", "rise", "hatch", "shake", "scratch", "volley");
 
     private static JsonObject catalog() throws Exception {
         try (InputStream in = BodyMovesTest.class.getResourceAsStream("/boss-bodies.json")) {

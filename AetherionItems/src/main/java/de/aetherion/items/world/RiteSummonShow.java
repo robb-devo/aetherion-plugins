@@ -34,7 +34,8 @@ import java.util.concurrent.ThreadLocalRandom;
  *   <li>Skuldugery: arrows rain down and plant a ring, bones climb out and circle, a war drum, the ring catches fire.</li>
  * </ul>
  *
- * Display entities only, never saved, all removed when the show ends or the rite is abandoned.
+ * Display entities only (the accents too: Core's {@code Vfx} shapes, no vanilla particle), never saved, all removed
+ * when the show ends or the rite is abandoned.
  */
 final class RiteSummonShow extends BukkitRunnable {
 
@@ -565,22 +566,18 @@ final class RiteSummonShow extends BukkitRunnable {
         return anchor.clone().add(Math.cos(a) * radius, y, Math.sin(a) * radius);
     }
 
+    /** A ring pulses once on the floor around the altar (one flat display, gone after a few ticks). */
     private void dustRing(double radius, Color color, float size) {
-        Particle.DustOptions dust = new Particle.DustOptions(color, size);
-        int points = Math.max(8, (int) (radius * Math.PI * 2 / 0.5));
-        for (int i = 0; i < points; i++) {
-            double a = i * Math.PI * 2 / points;
-            world.spawnParticle(Particle.DUST, anchor.getX() + Math.cos(a) * radius, anchor.getY() + 0.1,
-                    anchor.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0, dust);
-        }
+        de.aetherion.core.api.Vfx.ring(anchor.clone().add(0, 0.1, 0), color, radius, 8);
     }
 
+    /** What used to be a spray of particles: Core's shape for it (a mote, a flame, a wave, chips), never a particle. */
     private void fx(Particle particle, Location at, int count, double spread, double speed) {
-        world.spawnParticle(particle, at, count, spread, spread, spread, speed);
+        de.aetherion.core.api.Vfx.puff(at, particle, count, spread, null);
     }
 
     private <T> void fx(Particle particle, Location at, int count, double spread, double speed, T data) {
-        world.spawnParticle(particle, at, count, spread, spread, spread, speed, data);
+        de.aetherion.core.api.Vfx.puff(at, particle, count, spread, data);
     }
 
     private void sound(Sound sound, float volume, float pitch) {

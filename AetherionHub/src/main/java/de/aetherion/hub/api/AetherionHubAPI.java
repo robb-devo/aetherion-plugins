@@ -115,33 +115,6 @@ public final class AetherionHubAPI {
         marker.blinkUnlockItem(player, seconds);
     }
 
-    /**
-     * FIND EGON starter title — once per player. Safe to call after language pick.
-     *
-     * @return true if the hint was shown now
-     */
-    public static boolean sendStarterHint(Player player) {
-        AetherionHub plugin = AetherionHub.getInstance();
-        if (plugin == null || player == null || !player.isOnline()) {
-            return false;
-        }
-        if (!plugin.getConfig().getBoolean("starter-hint.enabled", false)) {
-            return false;
-        }
-        HubService hub = plugin.getHub();
-        if (hub != null && hub.hintShown(player.getUniqueId())) {
-            return false;
-        }
-        if (plugin.getAdminCommand() == null) {
-            return false;
-        }
-        plugin.getAdminCommand().sendHint(player);
-        if (hub != null) {
-            hub.markHintShown(player.getUniqueId());
-        }
-        return true;
-    }
-
     /** True if the player is holding an unused Homestead Marker (not a DEV anchor). */
     public static boolean hasUnlockItem(Player player) {
         HomesteadMarker marker = marker();

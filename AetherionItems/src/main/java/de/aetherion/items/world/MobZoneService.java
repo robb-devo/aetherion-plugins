@@ -512,6 +512,19 @@ public class MobZoneService implements Runnable {
         }
     }
 
+    /** True when a Borderlands zone is placed in this world on this server. */
+    public boolean hasBorderlands(String worldName) {
+        if (worldName == null) {
+            return false;
+        }
+        for (AnimalZone zone : zones.values()) {
+            if (isBorderlands(zone) && zone.getWorldName().equalsIgnoreCase(worldName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean containsBorderlands(Location location) {
         if (location == null || location.getWorld() == null) {
             return false;

@@ -94,8 +94,13 @@ final class BodyMoves {
     static final Map<String, Clip> HUMANOID = new HashMap<>();
     static final Map<String, Clip> BIRD = new HashMap<>();
     /** A move a family has no pose for is played as its nearest kin. */
-    static final Map<String, String> KIN = Map.of("draw", "windup", "loose", "strike", "reach", "windup",
-            "snap", "strike", "spread", "roar", "leap", "windup");
+    static final Map<String, String> KIN = Map.ofEntries(Map.entry("draw", "windup"), Map.entry("loose", "strike"),
+            Map.entry("reach", "windup"), Map.entry("snap", "strike"), Map.entry("spread", "roar"),
+            Map.entry("leap", "windup"), Map.entry("fall", "leap"), Map.entry("land", "slam"),
+            Map.entry("hoist", "roar"), Map.entry("emerge", "roar"), Map.entry("unfurl", "roar"),
+            Map.entry("rage", "roar"), Map.entry("cross", "roar"), Map.entry("kneel", "stagger"),
+            Map.entry("rise", "roar"), Map.entry("hatch", "roar"), Map.entry("shake", "stagger"),
+            Map.entry("scratch", "windup"), Map.entry("volley", "roar"));
 
     static {
         humanoid();
@@ -228,6 +233,119 @@ final class BodyMoves {
                 .b("arm_l", 28, 0, 10).b("arm_r", 28, 0, -10).b("fore_l", 6, 0, 0).b("fore_r", 6, 0, 0)
                 .b("leg_l", 62, 0, 0).b("shin_l", -112, 0, 0).b("leg_r", 22, 0, 0).b("shin_r", -100, 0, 0);
         put(HUMANOID, death);
+
+        entrances();
+    }
+
+    /** The moves of an entrance, a turning point and an end: what a boss does when it is not fighting. */
+    private static void entrances() {
+        // dropping out of the sky feet first: arms flung up, the head down at where it will land
+        Clip fall = new Clip("fall", true);
+        Key dropping = fall.key(0f).lean(-6).b("chest", -8, 0, 0).b("head", -20, 0, 0).b("jaw", -25, 0, 0)
+                .b("arm_l", 150, 0, 30).b("arm_r", 165, 0, -22).b("fore_l", 20, 0, 0).b("fore_r", 12, 0, 0)
+                .b("leg_l", 18, 0, 0).b("shin_l", -40, 0, 0).b("leg_r", -6, 0, 0).b("shin_r", -30, 0, 0);
+        fall.key(1f).like(dropping);
+        put(HUMANOID, fall);
+
+        // the landing: one knee and one fist in the ground, held, then it stands up out of its own crater
+        Clip land = new Clip("land", false);
+        Key crater = land.key(0f).lift(-0.44f).lean(-10).b("chest", -34, 0, 0).b("head", -28, 0, 0)
+                .b("jaw", -8, 0, 0).b("arm_r", 38, 0, -6).b("fore_r", 6, 0, 0).b("arm_l", -30, 0, 28)
+                .b("fore_l", 50, 0, 0).b("leg_l", 68, 0, 0).b("shin_l", -112, 0, 0).b("leg_r", 26, 0, 0)
+                .b("shin_r", -98, 0, 0);
+        land.key(0.5f).like(crater).b("head", -18, 0, 0);
+        land.key(0.82f).lift(-0.12f).lean(-3).b("chest", -12, 0, 0).b("head", 6, 0, 0).b("arm_r", 12, 0, -4)
+                .b("arm_l", -8, 0, 10).b("fore_l", 20, 0, 0).b("leg_l", 22, 0, 0).b("shin_l", -30, 0, 0)
+                .b("leg_r", 8, 0, 0).b("shin_r", -18, 0, 0);
+        land.key(1f);
+        put(HUMANOID, land);
+
+        // what it carries goes straight up over its head, and stays there
+        Clip hoist = new Clip("hoist", true);
+        hoist.key(0f);
+        Key high = hoist.key(0.6f).lift(0.02f).lean(4).b("chest", 14, 0, 0).b("head", 16, 0, 0).b("jaw", -30, 0, 0)
+                .b("arm_r", 172, 0, -8).b("fore_r", 6, 0, 0).b("arm_l", -12, 0, 26).b("fore_l", 46, 0, 0)
+                .b("leg_l", 8, 0, 0).b("leg_r", -8, 0, 0);
+        hoist.key(1f).like(high).b("arm_r", 178, 0, -6).b("head", 20, 0, 0);
+        put(HUMANOID, hoist);
+
+        // out of the ground: first only the arms, groping; the hands come down on the rim; then it hauls itself up
+        Clip emerge = new Clip("emerge", false);
+        Key groping = emerge.key(0f).b("chest", 6, 0, 0).b("head", 22, 0, 0).b("jaw", -20, 0, 0)
+                .b("arm_l", 176, 0, 8).b("arm_r", 176, 0, -8).b("fore_l", 8, 0, 0).b("fore_r", 8, 0, 0);
+        emerge.key(0.16f).like(groping).b("arm_l", 164, 0, 20).b("arm_r", 172, 0, -2).b("fore_l", 24, 0, 0);
+        emerge.key(0.32f).like(groping).b("arm_l", 174, 0, 4).b("arm_r", 162, 0, -22).b("fore_r", 26, 0, 0);
+        emerge.key(0.42f).b("chest", -18, 0, 0).b("head", -10, 0, 0).b("jaw", -12, 0, 0)
+                .b("arm_l", 96, 0, 22).b("arm_r", 96, 0, -22).b("fore_l", 20, 0, 0).b("fore_r", 20, 0, 0);
+        emerge.key(0.8f).b("chest", -26, 0, 0).b("head", 12, 0, 0).b("jaw", -35, 0, 0)
+                .b("arm_l", 40, 0, 24).b("arm_r", 40, 0, -24).b("fore_l", 30, 0, 0).b("fore_r", 30, 0, 0);
+        emerge.key(1f);
+        put(HUMANOID, emerge);
+
+        // curled round itself, arms crossed over the chest; then it opens to its full height, head back
+        Clip unfurl = new Clip("unfurl", false);
+        Key curled = unfurl.key(0f).lift(-0.2f).lean(-14).b("chest", -46, 0, 0).b("head", -40, 0, 0)
+                .b("arm_l", 62, 0, -28).b("arm_r", 62, 0, 28).b("fore_l", 95, 0, 0).b("fore_r", 95, 0, 0)
+                .b("leg_l", 30, 0, 0).b("shin_l", -52, 0, 0).b("leg_r", 30, 0, 0).b("shin_r", -52, 0, 0);
+        unfurl.key(0.35f).like(curled);
+        Key opened = unfurl.key(0.62f).lift(0.06f).lean(5).b("chest", 20, 0, 0).b("head", 26, 0, 0)
+                .b("jaw", -40, 0, 0).b("arm_l", -10, 0, 60).b("arm_r", -10, 0, -60).b("fore_l", 20, 0, 0)
+                .b("fore_r", 20, 0, 0);
+        unfurl.key(0.86f).like(opened).b("head", 30, 5, 0);
+        unfurl.key(1f);
+        put(HUMANOID, unfurl);
+
+        // it beats its chest, one fist after the other, and ends with both arms thrown wide
+        Clip rage = new Clip("rage", false);
+        rage.key(0f);
+        Key beatLeft = rage.key(0.12f).lean(3).b("chest", 12, 6, 0).b("head", 20, 0, 0).b("jaw", -38, 0, 0)
+                .b("arm_l", 52, 0, -30).b("fore_l", 112, 0, 0).b("arm_r", -12, 0, -40).b("fore_r", 34, 0, 0);
+        Key beatRight = rage.key(0.3f).lean(3).b("chest", 12, -6, 0).b("head", 20, 0, 0).b("jaw", -38, 0, 0)
+                .b("arm_r", 52, 0, 30).b("fore_r", 112, 0, 0).b("arm_l", -12, 0, 40).b("fore_l", 34, 0, 0);
+        rage.key(0.48f).like(beatLeft);
+        rage.key(0.66f).like(beatRight);
+        rage.key(0.84f).lift(0.04f).lean(6).b("chest", 22, 0, 0).b("head", 30, 0, 0).b("jaw", -44, 0, 0)
+                .b("arm_l", -15, 0, 62).b("arm_r", -15, 0, -62).b("fore_l", 30, 0, 0).b("fore_r", 30, 0, 0);
+        rage.key(1f);
+        put(HUMANOID, rage);
+
+        // two blades crossed in front of the chest, held a breath, then torn apart to both sides
+        Clip cross = new Clip("cross", false);
+        cross.key(0f);
+        Key crossed = cross.key(0.3f).lift(-0.06f).b("chest", -10, 0, 0).b("head", -12, 0, 0)
+                .b("arm_l", 70, 0, -35).b("arm_r", 70, 0, 35).b("fore_l", 60, 0, 0).b("fore_r", 60, 0, 0);
+        cross.key(0.5f).like(crossed);
+        Key torn = cross.key(0.64f).lift(0.04f).lean(4).b("chest", 16, 0, 0).b("head", 14, 0, 0)
+                .b("arm_l", 20, 0, 70).b("arm_r", 20, 0, -70).b("fore_l", 5, 0, 0).b("fore_r", 5, 0, 0);
+        cross.key(0.86f).like(torn);
+        cross.key(1f);
+        put(HUMANOID, cross);
+
+        // the bow straight at the sky, the string hand back at the ear: a shot for everyone to see
+        Clip volley = new Clip("volley", true);
+        volley.key(0f);
+        volley.key(1f).lift(-0.04f).lean(8).b("chest", 26, -20, 0).b("head", 24, 20, 0).b("jaw", -14, 0, 0)
+                .b("arm_l", 152, 20, 0).b("fore_l", 0, 0, 0).b("arm_r", 138, 8, -24).b("fore_r", 125, 0, 0)
+                .b("leg_l", 14, 0, 0).b("leg_r", -14, 0, 0);
+        put(HUMANOID, volley);
+
+        // on one knee, head bowed, what it holds planted before it: a statue until something wakes it
+        Clip kneel = new Clip("kneel", true);
+        Key knelt = kneel.key(0f).lift(-0.42f).lean(-4).b("chest", -16, 0, 0).b("head", -30, 0, 0)
+                .b("arm_l", 34, 0, 14).b("arm_r", 34, 0, -14).b("fore_l", 34, 0, 0).b("fore_r", 34, 0, 0)
+                .b("leg_l", 66, 0, 0).b("shin_l", -110, 0, 0).b("leg_r", 20, 0, 0).b("shin_r", -96, 0, 0);
+        kneel.key(1f).like(knelt);
+        put(HUMANOID, kneel);
+
+        // ... and stands up from that knee, slowly, the head last
+        Clip rise = new Clip("rise", false);
+        rise.key(0f).like(knelt);
+        rise.key(0.25f).like(knelt).b("head", -6, 0, 0);
+        rise.key(0.75f).lift(-0.1f).lean(-2).b("chest", -6, 0, 0).b("head", 4, 0, 0).b("arm_l", 14, 0, 12)
+                .b("arm_r", 14, 0, -12).b("fore_l", 14, 0, 0).b("fore_r", 14, 0, 0).b("leg_l", 20, 0, 0)
+                .b("shin_l", -28, 0, 0).b("leg_r", 6, 0, 0).b("shin_r", -16, 0, 0);
+        rise.key(1f);
+        put(HUMANOID, rise);
     }
 
     private static void bird() {
@@ -305,6 +423,59 @@ final class BodyMoves {
                 .b("arm_l", 0, 0, 55).b("arm_r", 0, 0, -40).b("leg_l", 60, 0, 12).b("shin_l", -20, 0, 0)
                 .b("leg_r", 60, 0, -12).b("shin_r", -20, 0, 0).b("tail1", -30, 0, 0);
         put(BIRD, death);
+
+        // curled in the shell; then everything at once: neck up, beak open, wings out, and it beats them dry
+        Clip hatch = new Clip("hatch", false);
+        Key inShell = hatch.key(0f).lift(-0.3f).lean(-8).b("chest", -60, 0, 0).b("head", -40, 0, 0)
+                .b("arm_l", 0, 0, 4).b("arm_r", 0, 0, -4).b("leg_l", 50, 0, 0).b("shin_l", -70, 0, 0)
+                .b("leg_r", 50, 0, 0).b("shin_r", -70, 0, 0).b("tail1", -20, 0, 0);
+        hatch.key(0.22f).like(inShell);
+        Key burst = hatch.key(0.4f).lift(0.12f).lean(8).b("chest", 30, 0, 0).b("head", 28, 0, 0)
+                .b("jaw", -46, 0, 0).b("arm_l", 0, 0, 88).b("arm_r", 0, 0, -88).b("tail1", 30, 0, 0);
+        hatch.key(0.55f).like(burst).b("arm_l", 0, 0, 36).b("arm_r", 0, 0, -36);
+        hatch.key(0.7f).like(burst);
+        hatch.key(0.85f).like(burst).b("arm_l", 0, 0, 36).b("arm_r", 0, 0, -36).b("jaw", -20, 0, 0);
+        hatch.key(1f);
+        put(BIRD, hatch);
+
+        // shakes itself from the beak to the tail
+        Clip shake = new Clip("shake", false);
+        shake.key(0f);
+        Key shookLeft = shake.key(0.15f).lift(-0.06f).b("chest", -8, 16, 0).b("head", 0, -20, 12)
+                .b("arm_l", 0, 0, 34).b("arm_r", 0, 0, -14).b("tail1", 10, -18, 0);
+        Key shookRight = shake.key(0.32f).lift(-0.06f).b("chest", -8, -16, 0).b("head", 0, 20, -12)
+                .b("arm_l", 0, 0, 14).b("arm_r", 0, 0, -34).b("tail1", 10, 18, 0);
+        shake.key(0.49f).like(shookLeft);
+        shake.key(0.66f).like(shookRight);
+        shake.key(0.83f).like(shookLeft).b("chest", -4, 8, 0).b("head", 0, -10, 6);
+        shake.key(1f);
+        put(BIRD, shake);
+
+        // head down like a bull, one foot rakes the ground twice
+        Clip scratch = new Clip("scratch", false);
+        scratch.key(0f);
+        Key lowered = scratch.key(0.15f).lift(-0.1f).lean(-8).b("chest", -30, 0, 0).b("head", -14, 0, 0)
+                .b("jaw", -12, 0, 0).b("arm_l", 0, 0, 24).b("arm_r", 0, 0, -24).b("leg_r", 44, 0, 0)
+                .b("shin_r", -30, 0, 0).b("tail1", 22, 0, 0);
+        scratch.key(0.35f).like(lowered).b("leg_r", -34, 0, 0).b("shin_r", -6, 0, 0);
+        scratch.key(0.55f).like(lowered);
+        scratch.key(0.75f).like(lowered).b("leg_r", -34, 0, 0).b("shin_r", -6, 0, 0);
+        scratch.key(1f);
+        put(BIRD, scratch);
+
+        // beside itself: the neck straight out, the beak open, the wings beating as fast as they go
+        Clip rage = new Clip("rage", false);
+        rage.key(0f);
+        Key wingsOut = rage.key(0.1f).lift(0.08f).lean(4).b("chest", 22, 0, 0).b("head", 24, 0, 0)
+                .b("jaw", -46, 0, 0).b("arm_l", 0, 0, 88).b("arm_r", 0, 0, -88).b("tail1", 30, 0, 0);
+        rage.key(0.22f).like(wingsOut).b("arm_l", 0, 0, 20).b("arm_r", 0, 0, -20);
+        rage.key(0.34f).like(wingsOut);
+        rage.key(0.46f).like(wingsOut).b("arm_l", 0, 0, 20).b("arm_r", 0, 0, -20);
+        rage.key(0.58f).like(wingsOut);
+        rage.key(0.7f).like(wingsOut).b("arm_l", 0, 0, 20).b("arm_r", 0, 0, -20);
+        rage.key(0.84f).like(wingsOut);
+        rage.key(1f);
+        put(BIRD, rage);
     }
 
     /* ================================================================== one body's moves */

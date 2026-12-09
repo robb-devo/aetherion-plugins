@@ -113,6 +113,10 @@ public abstract class RiteKit {
     private int stuckTicks;
     private int hopCd;
     private int contactCd;
+    private final de.aetherion.bossengine.fx.FightSky sky = new de.aetherion.bossengine.fx.FightSky();
+    private int skyPhase = -1;
+    /** Ticks the move of a turning fight still has: nothing the engine holds the body in may cut it short. */
+    private int turnLeft;
 
     protected RiteKit(BossInstance instance) {
         this.instance = instance;
@@ -184,6 +188,79 @@ public abstract class RiteKit {
         return model != null && model.alive() ? model.point(name) : boss.getLocation().add(0, boss.getHeight() * up, 0);
     }
 
+    /** The whole modelled body at this share of its size (it grows out of an egg, it shrinks into a hole). */
+    protected final void bodyPresence(double share) {
+        if (model != null) {
+            model.presence((float) share);
+        }
+    }
+
+    /** The modelled body this many blocks under (negative) or over where the boss stands. */
+    protected final void bodySink(double blocks) {
+        if (model != null) {
+            model.sink((float) blocks);
+        }
+    }
+
+    /** Takes a part of the modelled body away or puts it back (eyes that only light up when it has arrived). */
+    protected final void bodyHide(String part, boolean hidden) {
+        if (model != null) {
+            model.hide(part, hidden);
+        }
+    }
+
+    /** A blink of full light over the modelled body. */
+    protected final void bodyFlash(int ticks) {
+        if (model != null) {
+            model.flash(ticks);
+        }
+    }
+
+    /** The modelled body lets a part fall (what it held, as it dies); false when it has no such part. */
+    protected final boolean bodyShed(String part, int ticks) {
+        return model != null && model.shed(part, ticks);
+    }
+
+    /** The move the body shows when the fight turns, and for how long; a kit names its own. */
+    protected String turnMove() {
+        return "roar";
+    }
+
+    protected int turnMoveTicks() {
+        return 40;
+    }
+
+    /** The fight turns (the engine's phase change begins): the body shows it, then the kit's own show starts. */
+    public final void turn(Location at) {
+        if (!dying) {
+            move(turnMove(), turnMoveTicks());
+            turnLeft = turnMoveTicks();
+            bodyFlash(4);
+        }
+        transitionStart(at);
+    }
+
+    /** The phase change is over: the body comes out of whatever it held, lit for a blink. */
+    public final void turned(Location at) {
+        turnLeft = 0;
+        rest();
+        bodyFlash(4);
+        transitionEnd(at);
+    }
+
+    /**
+     * The hour of the day over this fight, 0 to 24000, for everyone at it; -1 leaves the world's own sky.
+     * {@code late} once the fight has turned.
+     */
+    protected long skyHour(boolean late) {
+        return -1L;
+    }
+
+    /** What the body does the moment it has arrived and can be fought; a kit with its own entrance names its own. */
+    protected void arrived(LivingEntity boss) {
+        move("roar", 36);
+    }
+
     /** The move the signature winds up with and the one it lands with; a kit names its own. */
     protected String windupMove() {
         return "windup";
@@ -203,6 +280,10 @@ public abstract class RiteKit {
         LivingEntity boss = instance.getEntity();
         if (dying || boss == null || !boss.isValid() || !instance.isAlive()) {
             return;
+        }
+        skyTick(boss);
+        if (turnLeft > 0) {
+            turnLeft--;
         }
         if (model != null) {
             model.tick();
@@ -225,7 +306,7 @@ public abstract class RiteKit {
                 arrival = -1;
                 release(boss);
                 arrivalEnd(boss, arrivalAt.clone());
-                move("roar", 36);
+                arrived(boss);
             }
             followAll(boss);
             return;
@@ -283,22 +364,38 @@ public abstract class RiteKit {
             windup = -1;
             dropFollows();
             move(deathMove(), deathMoveTicks(duration));
+            sky.home(Math.max(40, duration - 20));
             deathStart(core.clone(), body);
         }
         if (model != null) {
             model.tick();
         }
+        sky.tick(core);
         stage.tick();
         deathTick(core, body, tick, duration, startScale);
     }
 
     public void clear() {
         dropFollows();
+        sky.clear();
         stage.clear();
         if (model != null) {
             model.remove();
             model = null;
         }
+    }
+
+    /** The fight's own sky: it glides in with the entrance, deepens when the fight turns and stays over the boss. */
+    private void skyTick(LivingEntity boss) {
+        int phase = late() ? 1 : 0;
+        if (phase != skyPhase) {
+            long hour = skyHour(phase == 1);
+            if (hour >= 0L) {
+                sky.to(hour, skyPhase < 0 ? Math.max(50, arrivalTicks() - 10) : 70);
+            }
+            skyPhase = phase;
+        }
+        sky.tick(boss.getLocation());
     }
 
     protected final boolean late() {
@@ -411,7 +508,7 @@ public abstract class RiteKit {
 
     /** Starts a held move unless the body is in it already (a storm walked tick by tick). */
     public final void bodyHold(String name, int ticks) {
-        if (!dying && model != null && !model.playing(name)) {
+        if (!dying && turnLeft <= 0 && model != null && !model.playing(name)) {
             model.play(name, ticks);
         }
     }
@@ -480,6 +577,83 @@ public abstract class RiteKit {
             hit.add(p);
         }
         return hit;
+    }
+
+    /**
+     * The ground breaks around {@code floor}: dark cracks run out from the middle in two crooked stretches each,
+     * lie there for {@code life} ticks and close again.
+     */
+    protected final void cracks(Location floor, int count, double length, int life) {
+        java.util.concurrent.ThreadLocalRandom rng = java.util.concurrent.ThreadLocalRandom.current();
+        List<org.bukkit.entity.BlockDisplay> lines = new ArrayList<>();
+        List<Matrix4f> open = new ArrayList<>();
+        List<Vector3f> roots = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            double a = Math.PI * 2 * i / count + rng.nextDouble(-0.25, 0.25);
+            double mid = length * rng.nextDouble(0.4, 0.6);
+            double bend = a + rng.nextDouble(-0.5, 0.5);
+            Vector3f from = Stage.v(Math.cos(a) * 0.5, 0.01, Math.sin(a) * 0.5);
+            Vector3f knee = Stage.v(Math.cos(a) * mid, 0.01, Math.sin(a) * mid);
+            Vector3f end = new Vector3f(knee).add((float) (Math.cos(bend) * (length - mid)), 0f,
+                    (float) (Math.sin(bend) * (length - mid)));
+            float width = (float) rng.nextDouble(0.1, 0.2);
+            lines.add(stage.block(floor, org.bukkit.Material.BLACK_CONCRETE, Stage.gone(from), null, 0));
+            open.add(Stage.beam(from, knee, width));
+            roots.add(from);
+            lines.add(stage.block(floor, org.bukkit.Material.BLACK_CONCRETE, Stage.gone(knee), null, 0));
+            open.add(Stage.beam(knee, end, width * 0.7f));
+            roots.add(knee);
+        }
+        stage.play(t -> {
+            if (t == 1) {
+                for (int i = 0; i < lines.size(); i += 2) {
+                    Stage.push(lines.get(i), open.get(i), 2);
+                }
+            }
+            if (t == 3) {
+                for (int i = 1; i < lines.size(); i += 2) {
+                    Stage.push(lines.get(i), open.get(i), 3);
+                }
+            }
+            if (t == life) {
+                for (int i = 0; i < lines.size(); i++) {
+                    Stage.push(lines.get(i), Stage.gone(roots.get(i)), 14);
+                }
+            }
+            if (t >= life + 16) {
+                for (org.bukkit.entity.BlockDisplay d : lines) {
+                    stage.remove(d);
+                }
+                return true;
+            }
+            return false;
+        });
+    }
+
+    /**
+     * Something heavy came down on {@code floor}: a shock runs out over the ground in {@code color}, grit flies,
+     * and whoever stands close is lifted off their feet a hand's breadth (no damage, straight up).
+     */
+    protected final void impact(Location floor, Color color, double radius) {
+        Location low = floor.clone().add(0, 0.12, 0);
+        de.aetherion.core.api.Vfx.wave(low, color, radius, 12);
+        de.aetherion.core.api.Vfx.wave(low.clone().add(0, 0.05, 0), WHITE, radius * 0.55, 8);
+        de.aetherion.core.api.Vfx.chips(floor.clone().add(0, 0.25, 0), Stage.floor(floor), 26, 0.5);
+        World world = floor.getWorld();
+        if (world == null) {
+            return;
+        }
+        for (Player p : world.getPlayers()) {
+            if (p.getGameMode() == org.bukkit.GameMode.SPECTATOR || !p.isOnGround()) {
+                continue;
+            }
+            Location l = p.getLocation();
+            double dx = l.getX() - floor.getX();
+            double dz = l.getZ() - floor.getZ();
+            if (dx * dx + dz * dz <= (radius + 1.5) * (radius + 1.5) && Math.abs(l.getY() - floor.getY()) < 3.0) {
+                p.setVelocity(p.getVelocity().setY(0.26));
+            }
+        }
     }
 
     protected final void cue(List<Player> players, String en, String de) {

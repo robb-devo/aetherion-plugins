@@ -29,7 +29,6 @@ public final class FirstSteps {
     static final String LEDGER_HELLO = "fs_ledger_hello";
     static final String LEDGER_HORSE = "fs_ledger_horse";
     static final String LEDGER_OPEN = "fs_ledger_open";
-    static final String EGON_HELLO = "fs_egon_hello";
 
     /**
      * Where a graduate stands on the red thread: Miss Ledger's welcome, the horse, back to Miss Ledger with it,
@@ -134,21 +133,6 @@ public final class FirstSteps {
     private static void ledgerWelcome(Player player) {
         say(player, "ledger", "first_steps.ledger_hello_1", "Welcome to Lullvane, {player}. On foot this island is too big for you.");
         say(player, "ledger", "first_steps.ledger_hello_2", "Temper at the forge down south shoes you a horse. The rest I show you after.");
-    }
-
-    // ------------------------------------------------------------------ Egon (harbour)
-
-    /** Egon once for a graduate; afterwards only where the thread stands. */
-    public static boolean egon(Player player, QuestNPC npc, QuestManager questManager) {
-        if (player == null || npc == null || !QuestStoryGate.tutorialDone(player, questManager)) {
-            return false;
-        }
-        if (once(player, EGON_HELLO)) {
-            say(player, "egon", "first_steps.egon_hello", "Fish at Tackle's, goods at the Merchant's. The horse stays on land.");
-        } else {
-            status(player);
-        }
-        return true;
     }
 
     // ------------------------------------------------------------------ the thread

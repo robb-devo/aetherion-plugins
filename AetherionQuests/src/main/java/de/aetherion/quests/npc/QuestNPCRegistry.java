@@ -212,27 +212,17 @@ public class QuestNPCRegistry {
 
 
         /*
-         * =========================================================
-         * EGON THE EQUIPPER
-         * =========================================================
-         *
-         * Quest NPC.
-         *
-         * Verantwortlich für den Gear-/Equipment-Teil
-         * der Beginner-Questline.
-         *
-         * Aktuelle Quest:
-         *
-         * welcome_aboard
+         * Egon the Equipper: a harbour hand on the pier. He gives no quest and sends nobody anywhere (his welcome
+         * and his oak errand were the old harbour orientation, removed 2026-12-09); he only talks.
          */
 
         QuestNPC egon =
                 new QuestNPC(
                         "egon",
                         "Egon the Equipper",
-                        NPCType.QUEST,
-                        "welcome_aboard",
-                        "egon_intro",
+                        NPCType.FLAVOR,
+                        "",
+                        "egon_flavor",
                         null
                 );
 
@@ -265,26 +255,16 @@ public class QuestNPCRegistry {
 
 
         /*
-         * =========================================================
-         * LUMBERJACK
-         * =========================================================
-         *
-         * Service NPC für:
-         *
-         * ObjectiveType.BREAK
-         *
-         * Aktuelle Quest:
-         *
-         * gather_wood
+         * The Forager at the Lumber Camp: the first stop of the Foraging strand. He explains felling; no quest.
          */
 
         QuestNPC lumberjack =
                 new QuestNPC(
                         "lumberjack",
                         "Lumberjack",
-                        NPCType.QUEST,
-                        "gather_wood",
-                        "lumberjack_intro",
+                        NPCType.FLAVOR,
+                        "",
+                        "lumberjack_flavor",
                         "lumberjack"
                 );
 

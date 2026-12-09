@@ -1,6 +1,7 @@
 package de.aetherion.bossengine.instance.rite;
 
 import de.aetherion.bossengine.instance.BossInstance;
+import de.aetherion.core.api.Vfx;
 import de.aetherion.bossengine.util.AttributeUtil;
 
 import org.bukkit.Color;
@@ -163,64 +164,130 @@ final class LurkerKit extends RiteKit {
         });
     }
 
-    /* ================================================================== arrival: he climbs out of the dark */
+    /* ================================================================== arrival: it hauls itself out of the dark */
 
+    /** How far under its pool it waits: only its hands reach out of the floor. */
+    private static final double DEPTH = 3.0;
+
+    /** Night falls over its pool, and midnight once the dark rises. */
     @Override
-    protected int arrivalTicks() {
-        return 58;
+    protected long skyHour(boolean late) {
+        return late ? 18_000L : 14_600L;
     }
 
     @Override
+    protected int arrivalTicks() {
+        return 84;
+    }
+
+    /**
+     * The floor goes black. Two hands come up out of the pool and grope around; they find the rim, slam down on
+     * it, and it hauls itself out. Only when it stands do its eyes open, and then the blade comes up.
+     */
+    @Override
     protected void arrivalStart(LivingEntity boss, Location at) {
-        Location deep = at.clone().add(0, -2.8, 0);
-        place(boss, deep);
+        if (modelled()) {
+            bodySink(-DEPTH);
+            bodyHide("eyes", true);
+        } else {
+            place(boss, at.clone().add(0, -2.8, 0));
+        }
         Location floor = Stage.ground(at);
         for (Player p : near(boss, 22)) {
-            p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 70, 0, false, false, false));
+            p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 90, 0, false, false, false));
         }
         Stage.sound(floor, Sound.BLOCK_SCULK_SPREAD, 1.4f, 0.5f);
         Stage.sound(floor, Sound.AMBIENT_SOUL_SAND_VALLEY_MOOD, 1.2f, 0.6f);
-        stage.play(new PoolOpen(floor, 3.4, 58));
+        stage.play(new PoolOpen(floor, 3.4, 84));
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         for (int i = 0; i < 11; i++) {
             double yaw = i * Math.PI * 2 / 11 + rng.nextDouble(-0.2, 0.2);
-            stage.play(new Vein(floor, yaw, rng.nextDouble(3.6, 5.6), 3 + i, 58));
+            stage.play(new Vein(floor, yaw, rng.nextDouble(3.6, 5.6), 3 + i, 84));
         }
     }
 
     @Override
     protected void arrivalTick(LivingEntity boss, Location at, int t) {
         Location floor = Stage.ground(at);
+        if (t == 6) {
+            // the hands first: 26 ticks of groping, then they come down on the rim
+            move("emerge", 62);
+        }
         if (t == 12) {
             Stage.sound(floor, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, 1.3f, 0.55f);
             Stage.fx(floor.clone().add(0, 0.4, 0), Particle.SHRIEK, 1, 0, 0, 0);
         }
-        if (t == 20) {
-            Stage.sound(floor, Sound.ENTITY_WARDEN_EMERGE, 1.0f, 0.9f);
+        if (t >= 8 && t < 30 && t % 6 == 2) {
+            Stage.sound(floor, Sound.ENTITY_WARDEN_TENDRIL_CLICKS, 1.4f, 0.6f + t * 0.01f);
+            Stage.fx(floor.clone().add(0, 0.5, 0), Particle.SCULK_SOUL, 2, 0.6, 0.02);
         }
-        if (t >= 20 && t <= 46) {
-            double u = Stage.ease((t - 20) / 26.0);
-            Location body = at.clone().add(0, -2.8 * (1.0 - u), 0);
-            place(boss, body);
+        if (t == 32) {
+            Location feet = bodyFeet(boss);
+            for (int side = -1; side <= 1; side += 2) {
+                Location hand = Stage.ground(bodyPoint(feet, side * 1.1, 0.3, 1.2));
+                Vfx.chips(hand.clone().add(0, 0.2, 0), Material.SCULK.createBlockData(), 10, 0.35);
+                Stage.sound(hand, Sound.ENTITY_WARDEN_STEP, 1.8f, 0.5f);
+            }
+            Stage.sound(floor, Sound.ENTITY_WARDEN_ATTACK_IMPACT, 1.4f, 0.6f);
+            Vfx.wave(floor.clone().add(0, 0.12, 0), CYAN, 4.0, 10);
+            cracks(floor, 8, 6.0, 64);
+        }
+        if (t == 33) {
+            Stage.sound(floor, Sound.ENTITY_WARDEN_EMERGE, 1.2f, 0.9f);
+        }
+        if (t >= 33 && t <= 56) {
+            double u = Stage.ease((t - 33) / 23.0);
+            if (modelled()) {
+                bodySink(-DEPTH * (1.0 - u));
+            } else {
+                place(boss, at.clone().add(0, -2.8 * (1.0 - u), 0));
+            }
             Stage.fx(floor.clone().add(0, 0.2, 0), Particle.BLOCK, 6, 0.6, 0.05, 0.6, 0,
                     Material.SCULK.createBlockData());
             Stage.fx(floor.clone().add(0, 0.3, 0), Particle.SCULK_SOUL, 2, 0.8, 0.03);
         }
-        if (t % 2 == 0 && t < 50) {
+        if (t % 2 == 0 && t < 60) {
             Stage.ring(floor, 3.2, 0.55, Particle.SCULK_CHARGE_POP, null, 0.1);
         }
-        if (t == 46) {
-            place(boss, at);
+        if (t == 58) {
+            bodySink(0.0);
+            if (!modelled()) {
+                place(boss, at);
+            }
+            // it stands; now it looks at you
+            bodyHide("eyes", false);
+            bodyFlash(8);
             Stage.fx(at.clone().add(0, boss.getHeight() * 0.6, 0), Particle.SONIC_BOOM, 1, 0, 0);
-            Stage.sound(at, Sound.ENTITY_WARDEN_ROAR, 1.1f, 1.15f);
+            Stage.sound(at, Sound.ENTITY_WARDEN_ROAR, 1.2f, 1.15f);
             Stage.dustRing(floor, 4.0, PALE, 1.6f, 0.4);
+            Vfx.wave(floor.clone().add(0, 0.14, 0), PALE, 6.0, 12);
+        }
+        if (t == 66) {
+            move("hoist", 12);
+            Stage.sound(at, Sound.ENTITY_WARDEN_SONIC_CHARGE, 1.0f, 1.4f);
+        }
+        if (t == 79) {
+            Location blade = modelPoint(boss, "weapon", 1.2);
+            Vfx.burst(blade, CYAN, 1.2, 10);
+            Stage.sound(blade, Sound.BLOCK_SCULK_CATALYST_BLOOM, 1.2f, 1.3f);
         }
     }
 
     @Override
     protected void arrivalEnd(LivingEntity boss, Location at) {
+        bodySink(0.0);
+        bodyHide("eyes", false);
         titleCard(boss, "&8&lHollow Lurker", "What Waits Below", "Was unten wartet");
+        Location floor = Stage.ground(at);
         Stage.sound(at, Sound.BLOCK_SCULK_CATALYST_BLOOM, 1.2f, 0.6f);
+        Stage.sound(at, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.9f, 0.7f);
+        Vfx.wave(floor.clone().add(0, 0.15, 0), CYAN, 8.0, 16);
+    }
+
+    /** The blade comes down out of the air into a scream, arms wide. */
+    @Override
+    protected void arrived(LivingEntity boss) {
+        move("roar", 44);
     }
 
     /* ================================================================== The Maw */
@@ -482,6 +549,17 @@ final class LurkerKit extends RiteKit {
 
     /* ================================================================== frenzy: the dark rises */
 
+    /** It curls round itself, small, and then opens to its whole height. */
+    @Override
+    protected String turnMove() {
+        return "unfurl";
+    }
+
+    @Override
+    protected int turnMoveTicks() {
+        return 56;
+    }
+
     private final List<BlockDisplay> shriekers = new ArrayList<>();
     private PoolOpen frenzyPool;
 
@@ -580,6 +658,9 @@ final class LurkerKit extends RiteKit {
             });
         }
         deathFangPose(-3.4f, -0.2f, 0);
+        // the blade slides out of its hand into the pool
+        bodyShed("blade", 12);
+        Stage.sound(deathAt, Sound.ENTITY_WARDEN_DEATH, 1.2f, 0.7f);
     }
 
     @Override
@@ -602,8 +683,17 @@ final class LurkerKit extends RiteKit {
             Stage.fx(core, Particle.SCULK_SOUL, 2, 0.5, 0.03);
             Stage.dust(core, INK, 1.8f, 3, 0.6);
         }
+        if (tick == 40) {
+            // one last grasp at the air while its own dark pulls it under
+            move("emerge", 200);
+            Stage.sound(deathAt, Sound.ENTITY_WARDEN_ANGRY, 1.0f, 0.6f);
+        }
+        if (tick >= 40 && tick < 64) {
+            bodySink(-1.7 * Stage.easeIn((tick - 40) / 24.0));
+        }
         if (tick == 64) {
             bodyGone();     // the fangs close over it
+            Vfx.wave(deathAt.clone().add(0, 0.14, 0), CYAN, 6.0, 12);
             deathFangPose(0.3f, 1.05f, 4);
             Stage.sound(deathAt, Sound.ENTITY_EVOKER_FANGS_ATTACK, 1.5f, 0.5f);
             Stage.sound(deathAt, Sound.BLOCK_SCULK_CATALYST_BLOOM, 1.4f, 0.5f);

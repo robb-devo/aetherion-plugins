@@ -55,7 +55,7 @@ public class QuestCommand implements CommandExecutor {
             sender.sendMessage("§7/aquest info <questId>");
             sender.sendMessage("§7/aquest strand §8[pick <mine|farm|forage|fish|none>]");
             if (isQuestAdmin(sender)) {
-                sender.sendMessage("§8/aquest start|complete|reset|cleanup|orbit|chests §7(DEV)");
+                sender.sendMessage("§8/aquest start|complete|reset|cleanup|chests §7(DEV)");
             }
 
             return true;
@@ -455,27 +455,6 @@ public class QuestCommand implements CommandExecutor {
             return true;
         }
 
-
-        /*
-         * =========================================================
-         * OPENING ORBIT (DEV replay)
-         * =========================================================
-         */
-
-        if (args[0].equalsIgnoreCase("orbit") || args[0].equalsIgnoreCase("openingorbit")) {
-
-            if (denyUnlessAdmin(sender)) {
-                return true;
-            }
-
-            if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cOnly players can use this.");
-                return true;
-            }
-
-            de.aetherion.quests.ui.OpeningOrbit.replay(player);
-            return true;
-        }
 
         /*
          * =========================================================

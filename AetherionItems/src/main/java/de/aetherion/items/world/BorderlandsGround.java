@@ -37,6 +37,8 @@ public final class BorderlandsGround implements Listener {
     public static final double YARD_RADIUS = 28.0;
     /** A surface monster spawns at least this far from the wall, the closing hills and the cliff. */
     public static final int SPAWN_MARGIN = 6;
+    /** Blocks around the table's rectangle that are as quiet as the land itself (no server-sent particle). */
+    static final int QUIET_MARGIN = 16;
 
     private static volatile BorderlandsGround instance;
     private static volatile MobZoneService zones;
@@ -85,6 +87,13 @@ public final class BorderlandsGround implements Listener {
             plugin.getLogger().info("[Proof] Borderlands ground: " + inside + " columns inside the wall ("
                     + ground.width + " x " + ground.height + " from " + ground.x0 + " " + ground.z0
                     + "), Vex's yard " + (int) YARD_RADIUS + " blocks, spawn margin " + SPAWN_MARGIN + ".");
+            // Robb 2026-12-09: no vanilla particles in the Borderlands. Only where the land really is: the table
+            // is in every jar, the zone only on the servers that carry the main world.
+            if (mobZones != null && mobZones.hasBorderlands(ground.worldName)) {
+                de.aetherion.core.api.ParticleDiet.quiet("the Borderlands", ground.worldName,
+                        ground.x0 - QUIET_MARGIN, ground.z0 - QUIET_MARGIN,
+                        ground.x0 + ground.width - 1 + QUIET_MARGIN, ground.z0 + ground.height - 1 + QUIET_MARGIN);
+            }
         } catch (IOException | RuntimeException ex) {
             plugin.getLogger().warning("Borderlands ground: the table could not be read (" + ex.getMessage()
                     + "), the disk decides alone.");

@@ -138,7 +138,7 @@ public final class NpcEditorCommand implements CommandExecutor, TabCompleter {
             } else {
                 editor.error(player, "No studio NPC within " + (int) radius + " blocks. §7Name one, e.g. §f/aethernpc edit Bob");
             }
-            player.sendMessage("§8Story NPCs (Egon, Twig, Miss Canopy, …) are protected and can't be edited here.");
+            player.sendMessage("§8Story NPCs (Miss Ledger, Twig, Miss Canopy, …) are protected and can't be edited here.");
         }
         return npc;
     }

@@ -58,7 +58,6 @@ import java.util.UUID;
  *
  * Aktuell unterstützte Dialoge:
  *
- * - Egon the Equipper
  * - Quartermaster
  *
  * =========================================================
@@ -330,63 +329,6 @@ public class DialogManager implements Listener {
         activeDialogNpc.remove(playerId);
         pendingQuestChoices.remove(playerId);
 
-        // Fishing Tackle: wait until Egon's wood quest is done. Fishmonger shop is always open.
-        if ("fisher".equalsIgnoreCase(npc.getId())
-                && !QuestStoryGate.questCompleted(player, questManager, "gather_wood")) {
-            String[] blocked = cleanLines(de.aetherion.quests.lang.LangPack.dialogs(
-                    player,
-                    "fishing_before_egon",
-                    new String[] {
-                            "Hold up. Finish with Egon first — then we talk fishing."
-                    }
-            ));
-            playDialog(player, npc, blocked, false, false);
-            QuestHint.show(player, "egon", "Egon");
-            ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                    de.aetherion.quests.lang.LangPack.ui(player, "tip.egon_wood_first", "Hint · Egon · wood first"),
-                    net.kyori.adventure.text.format.NamedTextColor.GREEN
-            ));
-            return;
-        }
-
-        // Miss Ledger: Skills only after First Shift. Early visit → redirect + Foreman hint.
-        if ("ledger".equalsIgnoreCase(npc.getId())
-                && !QuestStoryGate.ledgerUnlocked(player, questManager)) {
-            Quest lesson = questManager.getQuest("lesson_manager");
-            if (lesson == null
-                    || questManager.getQuestState(player, lesson) == QuestState.AVAILABLE) {
-                String[] blocked = cleanLines(de.aetherion.quests.lang.LangPack.dialogs(
-                        player,
-                        "ledger_blocked",
-                        QuestStoryGate.ledgerBlockedLines()
-                ));
-                playDialog(player, npc, blocked, false, false);
-                QuestStoryGate.point(player, QuestStoryGate.nextStop(player, questManager));
-                return;
-            }
-        }
-
-        // Rite Warden: Borderlands bosses only after full orientation (not Temper alone).
-        if ("rite_keeper".equalsIgnoreCase(npc.getId())
-                && !QuestStoryGate.riteKeeperUnlocked(player, questManager)) {
-            String[] blocked = cleanLines(QuestStoryGate.riteKeeperBlockedLines());
-            playDialog(player, npc, blocked, false, false);
-            QuestStoryGate.redirectToTutorial(player, npc.getName());
-            return;
-        }
-
-        // Post-tutorial NPCs wait until Miss Ledger stamps orientation shut.
-        if (QuestStoryGate.blockedByTutorial(player, questManager, npc.getId())) {
-            String[] blocked = cleanLines(de.aetherion.quests.lang.LangPack.dialogs(
-                    player,
-                    "tutorial_blocked",
-                    QuestStoryGate.tutorialBlockedLines()
-            ));
-            playDialog(player, npc, blocked, false, false);
-            QuestStoryGate.redirectToTutorial(player, npc.getName());
-            return;
-        }
-
         // Colosseum Proctor: first Crypt vial → one-time walk. After that → point at the pad.
         if ("arena_proctor".equalsIgnoreCase(npc.getId())) {
             boolean taught = isColosseumTaught(player);
@@ -430,13 +372,6 @@ public class DialogManager implements Listener {
                 playDialog(player, npc, lines, false);
                 return;
             }
-        }
-
-        // Orientation Act III: Sergeant Vex runs the combat beat before his Borderlands lesson.
-        Quest spine = QuestStoryGate.spineQuestFor(player, npc, questManager);
-        if (spine != null && de.aetherion.quests.tutorial.CombatTeach.QUEST_ID.equalsIgnoreCase(spine.getId())) {
-            playDialog(player, npc, cleanLines(de.aetherion.quests.tutorial.CombatTeach.introLines(player)), true);
-            return;
         }
 
         // Morningbell graduates caught their first pet with Wren: Lark sends them to a wild habitat instead.
@@ -799,12 +734,6 @@ public class DialogManager implements Listener {
 
 
         String gateFail = QuestSkillGate.failReason(player, quest);
-        if (gateFail == null) {
-            gateFail = QuestStoryGate.spineGateFail(player, questManager, quest.getId());
-            if (gateFail != null) {
-                QuestStoryGate.point(player, QuestStoryGate.nextStop(player, questManager));
-            }
-        }
         Quest conflicting = gateFail == null ? getConflictingQuest(player, quest) : null;
 
         /*
@@ -1362,23 +1291,8 @@ public class DialogManager implements Listener {
 
 
         String gateFail = QuestSkillGate.failReason(player, quest);
-        if (gateFail == null) {
-            gateFail = QuestStoryGate.spineGateFail(player, questManager, quest.getId());
-        }
-        if (gateFail == null && "border_rites".equalsIgnoreCase(quest.getId())) {
-            gateFail = QuestStoryGate.riteKeeperFailReason(player, questManager);
-        }
         if (gateFail != null) {
             de.aetherion.core.api.Spoken.line(player, null, gateFail);
-            if ("lesson_manager".equalsIgnoreCase(quest.getId())
-                    && !QuestStoryGate.ledgerUnlocked(player, questManager)) {
-                String speaking = activeDialogNpc.get(player.getUniqueId());
-                QuestStoryGate.redirectBeforeLedger(player, "Miss Ledger");
-            }
-            if ("border_rites".equalsIgnoreCase(quest.getId())
-                    && !QuestStoryGate.riteKeeperUnlocked(player, questManager)) {
-                QuestStoryGate.redirectToTutorial(player, "Rite Warden");
-            }
             return;
         }
 
@@ -1395,32 +1309,6 @@ public class DialogManager implements Listener {
         if (de.aetherion.quests.tutorial.CombatTeach.QUEST_ID.equalsIgnoreCase(quest.getId())
                 && questManager.getQuestState(player, quest) == QuestState.ACTIVE) {
             de.aetherion.quests.tutorial.CombatTeach.started(player);
-        }
-
-        // gather_wood: axe is granted on start; chop unlock waits for ForagerChopDemo.
-        if ("gather_wood".equalsIgnoreCase(quest.getId())) {
-            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-                if (!player.isOnline()) {
-                    return;
-                }
-                org.bukkit.Location near = null;
-                try {
-                    AetherionQuests aq = AetherionQuests.getInstance();
-                    if (aq != null && aq.getNpcDataStorage() != null) {
-                        near = aq.getNpcDataStorage().getSavedLocation("lumberjack");
-                    }
-                } catch (Throwable ignored) {
-                }
-                if (near == null) {
-                    near = player.getLocation();
-                }
-                de.aetherion.core.api.ForageAccess foraging = de.aetherion.core.api.AetherServices.foraging();
-                if (foraging != null) {
-                    foraging.playChopDemo(player, near);
-                } else {
-                    de.aetherion.quests.bridge.QuestProgressBridge.unlockForagerChop(player);
-                }
-            }, 10L);
         }
 
         if ("lesson_manager".equalsIgnoreCase(quest.getId())) {
@@ -1667,8 +1555,7 @@ public class DialogManager implements Listener {
      * DIALOGDATEN
      * =========================================================
      *
-     * Hier liegen ausschließlich die neuen
-     * Egon-/Quartermaster-Dialoge.
+     * Hier liegen die Dialoge der Quest- und Flavor-NPCs.
      *
      * Keine alten Fisherman-/Blacksmith-Dialoge.
      *
@@ -1693,21 +1580,12 @@ public class DialogManager implements Listener {
             return isle;
         }
 
-        /*
-         * =====================================================
-         * EGON
-         * =====================================================
-         */
-
-        if (dialogId.equalsIgnoreCase(
-                "egon_intro"
-        )) {
-
+        // Egon on the pier: harbour talk only. He has no quest and sends nobody anywhere.
+        if (dialogId.equalsIgnoreCase("egon_flavor")) {
             return new String[] {
-                    "Egon. I kit out rookies, {player}. Ten oak and the kit is yours.",
-                    "The §eForager§f up the hill lends you an axe."
+                    "Fish at Tackle's, goods at the Merchant's, {player}.",
+                    "The horse stays on land. The pier has seen enough hooves."
             };
-
         }
 
 
@@ -1738,13 +1616,12 @@ public class DialogManager implements Listener {
             };
         }
 
-        if (dialogId.equalsIgnoreCase("lumberjack_intro")) {
+        if (dialogId.equalsIgnoreCase("lumberjack_flavor")) {
             return new String[] {
-                    "Egon wants ten oak logs. For that you need an axe, and I'm the Forager.",
-                    "Felling is simple: hit the trunk with your axe. Every hit cuts the notch deeper.",
+                    "I'm the Forager, {player}. Felling is simple: hit the trunk with your axe. Every hit cuts the notch deeper.",
                     "Now and then a spot on the trunk glows gold. Hit it and that hit counts double.",
                     "When the notch is through, the tree falls away from you. Better axes need fewer hits.",
-                    "Watch me do one. Then the axe is yours, and Egon gets his oak."
+                    "Three oak and two sticks make a Kindling Hatchet. The Recipe Book has it."
             };
         }
 
@@ -2436,7 +2313,7 @@ public class DialogManager implements Listener {
 
 
     /**
-     * Mini chat after the NPC's quest is done. Keep short. Egon is GUI-only.
+     * Mini chat after the NPC's quest is done. Keep short.
      */
     private String[] getCompletedLines(String npcId, Player player) {
         if (npcId == null || npcId.isBlank()) {
@@ -2456,21 +2333,6 @@ public class DialogManager implements Listener {
                     "You know the notch already. Good. The big trees stand in Eastwood and Southwood.",
                     "Better axes need fewer hits. The Recipe Book has them."
             };
-            case "egon" -> QuestStoryGate.questCompleted(player, questManager, "forge_coal")
-                    ? de.aetherion.quests.lang.LangPack.completed(player, "egon.after_coal", new String[] {
-                            "Kit holding up, {player}? Good. Don't tell me if it isn't.",
-                            "Pier's quiet. §bTackle§f fishes off the end, if you fancy a rod."
-                    })
-                    // Mid-orientation the Quartermaster's desk is shut (side road after the stamp): point at the spine.
-                    : !QuestStoryGate.tutorialDone(player, questManager)
-                    ? de.aetherion.quests.lang.LangPack.completed(player, "egon.orientation", new String[] {
-                            "Your next stop's on the §eyellow bar up top§f. Trust it more than me.",
-                            "Lost? Journal › Atlas › §eTeleports§f › Capital. §dMiss Ledger§f sorts you out."
-                    })
-                    : de.aetherion.quests.lang.LangPack.completed(player, "egon.default", new String[] {
-                            "Welcome ashore, {player}. Nobody sails over unprepared, and you didn't.",
-                            "Next: the §eCraftsman§f at Temper's forge on the Mines road. Your pick gets better there."
-                    });
             case "farmer" -> farmerCompletedLines(player);
             case "ledger" -> de.aetherion.quests.lang.LangPack.completed(player, "ledger_spine", new String[] {
                     "Your first talent is in. Next: §eTemper§f, §dLark§f, then §cSergeant Vex§f.",

@@ -1,0 +1,524 @@
+#!/usr/bin/env python3
+"""
+The boss plates: one top bar of its own for each boss that has one (Robb 2026-12-09: "oben bossbar beim spawnen
+eines bosses, via TP eigen und passend etwas designen").
+
+    python gen_boss_plates.py <preview_dir>     writes boss_plates_preview.png (a mock-up at 4x) for checking the art
+
+gen_bars.py calls ``providers`` and writes the textures; nothing here writes into the pack on its own.
+
+A plate is painted completely by glyphs in the bar's title; the bar itself is the clear BLUE one (the HUD carrier's
+colour, its background sprite is empty and its progress stays 0), so nothing of the game's own bar shows:
+
+    under   the sunk track, 182 x 7 px (two rows taller than the game's bar), with its ink outline
+    lag     pale strips, as wide as the health was a moment ago (what a hit just took stays lit for a beat)
+    fill    strips in the boss's colour, exactly as wide as its health in px (widths 1, 2, 4 ... 128, added up)
+    over    the frame: rails, the medallion with the boss's emblem on the left, its finial on the right, what hangs
+            under the bar, and the ten cuts over the fill
+    pip     a small marker on the rail where the next phase starts
+
+Geometry is gen_bars.py's: canvas x 0..181 / dy 0 is the bar's top left, the title text stands in dy -9..-2 over
+x 0..181, so inside that span a plate only touches dy -1; the caps left and right of the bar are free.
+
+Java mirror: de.aetherion.core.api.BarChrome.Plate (codepoints, cap width, window height).
+"""
+import os
+import random
+import sys
+
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gen_gui_chrome import OUT, hx, mix  # noqa: E402
+
+BAR_W = 182
+WIN_H = 7                       # rows dy 0..6
+TOP, BOTTOM = -6, 16
+CELL_H = BOTTOM - TOP + 1       # 23
+ASCENT = -2 - TOP               # 4
+CAP = 34                        # px a plate reaches past each end of the bar
+PLATE_W = CAP + BAR_W + CAP     # 250
+CELL_W = 256
+
+FILL_BASE = 0xE958              # + log2(width), 8 strips
+PLATE_BASE = 0xE960             # + 2 * boss (under), + 2 * boss + 1 (over)
+PIP = 0xE96A
+
+BOSSES = ('troll', 'lurker', 'nugget', 'archer', 'warden')
+
+WHITE = (255, 255, 255)
+INK = hx('#0d0b12')
+
+
+class Cv:
+    def __init__(self):
+        self.im = Image.new('RGBA', (CELL_W, CELL_H), (0, 0, 0, 0))
+        self.px = self.im.load()
+
+    def put(self, x, y, c, a=255):
+        x, y = x + CAP, y - TOP
+        if 0 <= x < PLATE_W and 0 <= y < CELL_H:
+            if a >= 255:
+                self.px[x, y] = (c[0], c[1], c[2], 255)
+            else:
+                r, g, b, o = self.px[x, y]
+                if o == 0:
+                    self.px[x, y] = (c[0], c[1], c[2], a)
+                else:
+                    t = a / 255.0
+                    self.px[x, y] = (round(r + (c[0] - r) * t), round(g + (c[1] - g) * t), round(b + (c[2] - b) * t),
+                                     max(o, a))
+
+    def get(self, x, y):
+        x, y = x + CAP, y - TOP
+        return self.px[x, y] if 0 <= x < PLATE_W and 0 <= y < CELL_H else (0, 0, 0, 0)
+
+    def hline(self, x0, x1, y, c, a=255):
+        for x in range(x0, x1 + 1):
+            self.put(x, y, c, a)
+
+    def vline(self, x, y0, y1, c, a=255):
+        for y in range(y0, y1 + 1):
+            self.put(x, y, c, a)
+
+    def rect(self, x0, y0, x1, y1, c, a=255):
+        for y in range(y0, y1 + 1):
+            self.hline(x0, x1, y, c, a)
+
+    def shape(self, inside, x0, y0, x1, y1, ring, body, hi=None, lo=None):
+        """Ink outline, a ring (lit top left, dark bottom right) and the body, for any boolean shape."""
+        pts = {(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1) if inside(x, y)}
+
+        def depth(p):
+            for d in range(1, 9):
+                for dx in range(-d, d + 1):
+                    for dy in range(-d, d + 1):
+                        if max(abs(dx), abs(dy)) == d and (p[0] + dx, p[1] + dy) not in pts:
+                            return d
+            return 9
+        for p in pts:
+            d = depth(p)
+            if d == 1:
+                self.put(*p, INK)
+            elif d == 2:
+                side = (p[0] - x0) + (p[1] - y0) - (x1 - x0 + y1 - y0) / 2.0
+                if hi is not None and side < -2:
+                    self.put(*p, hi)
+                elif lo is not None and side > 2:
+                    self.put(*p, lo)
+                else:
+                    self.put(*p, ring)
+            else:
+                self.put(*p, body(*p) if callable(body) else body)
+
+    def art(self, x0, y0, rows, colours):
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch in colours:
+                    self.put(x0 + x, y0 + y, colours[ch])
+
+    def pinned(self):
+        """The glyph's advance is its last painted column + 1: an alpha-1 pixel pins it to the plate's width."""
+        x, y = PLATE_W - 1, 0
+        if not any(self.px[x, yy][3] for yy in range(CELL_H)):
+            self.px[x, y] = (0, 0, 0, 1)
+        return self.im
+
+
+def circle(cx, cy, r):
+    return lambda x, y: (x - cx) ** 2 + (y - cy) ** 2 <= r * r
+
+
+# ----------------------------------------------------------------------------- what every plate shares
+
+def under(hue):
+    """The sunk track: darker at its upper lip, a hair of the boss's colour in the well."""
+    cv = Cv()
+    well = mix(hx('#100e15'), hue, 0.14)
+    cv.rect(-1, -1, BAR_W, WIN_H, INK)
+    for y in range(WIN_H):
+        t = (0.0, 0.25, 0.55, 0.75, 0.9, 1.0, 0.8)[y]
+        cv.hline(0, BAR_W - 1, y, mix(hx('#07060a'), well, t))
+    for x in (-1, BAR_W):
+        cv.put(x, -1, (0, 0, 0), 0)
+        cv.px[x + CAP, -1 - TOP] = (0, 0, 0, 0)
+        cv.px[x + CAP, WIN_H - TOP] = (0, 0, 0, 0)
+    return cv.pinned()
+
+
+def cuts(cv, shade=95, gloss=38):
+    """Over the fill: ten cuts, a lit upper edge and a shaded lower one (the fill itself is flat strips)."""
+    cv.hline(0, BAR_W - 1, 0, WHITE, gloss)
+    cv.hline(0, BAR_W - 1, WIN_H - 1, INK, 70)
+    for k in range(1, 10):
+        x = round(BAR_W * k / 10.0) - 1
+        cv.vline(x, 0, WIN_H - 1, INK, shade)
+        cv.vline(x + 1, 1, WIN_H - 2, WHITE, 22)
+
+
+def rails(cv, top, bottom):
+    for x in range(-1, BAR_W + 1):
+        cv.put(x, -1, top(x) if callable(top) else top)
+        cv.put(x, WIN_H, bottom(x) if callable(bottom) else bottom)
+    for x in range(0, BAR_W):
+        cv.put(x, WIN_H + 1, INK, 150)
+
+
+def medallion(cv, ring, hi, lo, body, cx=-15, cy=3, r=9.4):
+    cv.shape(circle(cx, cy, r), cx - 10, cy - 10, cx + 10, cy + 10, ring, body, hi, lo)
+    # the collar that joins it to the bar
+    for y in range(0, WIN_H):
+        cv.put(-2, y, lo)
+        cv.put(-3, y, ring)
+        cv.put(-4, y, hi if y < 3 else ring)
+    cv.vline(-1, 0, WIN_H - 1, INK)
+
+
+def collar_right(cv, ring, hi, lo):
+    cv.vline(BAR_W, 0, WIN_H - 1, INK)
+    for y in range(0, WIN_H):
+        cv.put(BAR_W + 1, y, hi if y < 3 else ring)
+        cv.put(BAR_W + 2, y, ring)
+        cv.put(BAR_W + 3, y, lo)
+    cv.vline(BAR_W + 4, -1, WIN_H, INK)
+
+
+# ----------------------------------------------------------------------------- Bridge Troll: gold, chain, coins
+
+GOLD = hx('#f2c14a')
+GOLD_HI = hx('#fff0a8')
+GOLD_LO = hx('#9c6a1c')
+GOLD_DEEP = hx('#5a3a10')
+
+
+def chain(cv, x, y0, links, a=GOLD, b=GOLD_LO):
+    for i in range(links):
+        y = y0 + i * 2
+        cv.put(x, y, a if i % 2 == 0 else b)
+        cv.put(x, y + 1, b if i % 2 == 0 else a)
+        cv.put(x - 1, y, INK, 120)
+        cv.put(x + 1, y, INK, 120)
+
+
+def coin(cv, cx, cy):
+    cv.art(cx - 2, cy - 2, ['.###.', '#+++#', '#+o+#', '#+++#', '.###.'], {'#': GOLD_LO, '+': GOLD, 'o': GOLD_HI})
+
+
+def over_troll():
+    cv = Cv()
+    rivet = lambda base: (lambda x: GOLD_HI if x % 13 == 6 else base)
+    rails(cv, rivet(mix(GOLD, WHITE, 0.25)), rivet(GOLD_LO))
+    cuts(cv)
+    medallion(cv, GOLD, GOLD_HI, GOLD_LO, mix(GOLD_DEEP, OUT, 0.35))
+    # the toll coin: a hole in the middle, square, as on the coins he leaks
+    cv.art(-19, -1, ['..#####..', '.#+++++#.', '#++---++#', '#+-ooo-+#', '#+-ooo-+#', '#+-ooo-+#', '#++---++#',
+                     '.#+++++#.', '..#####..'],
+           {'#': GOLD_LO, '+': GOLD, '-': GOLD_HI, 'o': hx('#1a1208')})
+    # two links of the toll chain run off to the left
+    for i, x in enumerate(range(-33, -25, 3)):
+        cv.art(x, 2, ['.#.', '#.#', '.#.'], {'#': GOLD if i % 2 == 0 else GOLD_LO})
+    cv.put(-25, 3, GOLD_LO)
+    # right: a stack of coins on its side
+    collar_right(cv, GOLD, GOLD_HI, GOLD_LO)
+    for i, x in enumerate(range(BAR_W + 6, BAR_W + 24, 4)):
+        h = (5, 6, 6, 5, 4)[i]
+        cv.shape(lambda px, py, x=x, h=h: x <= px <= x + 3 and abs(py - 3) <= h, x, 3 - h, x + 3, 3 + h,
+                 GOLD, mix(GOLD, GOLD_LO, 0.5), GOLD_HI, GOLD_LO)
+    # under the bar: three chains, a coin on each
+    for q, links in ((1, 2), (2, 3), (3, 2)):
+        x = round(BAR_W * q / 4.0) - 1
+        chain(cv, x, WIN_H + 1, links)
+        coin(cv, x, WIN_H + 1 + links * 2 + 2)
+    return cv.pinned()
+
+
+# ----------------------------------------------------------------------------- Hollow Lurker: ink, sculk, fangs
+
+CYAN = hx('#28d6cc')
+PALE = hx('#a0faf4')
+DEEP = hx('#12464c')
+BLACK = hx('#06090b')
+
+
+def over_lurker():
+    cv = Cv()
+    rng = random.Random(41)
+    glint = lambda x: CYAN if x % 23 in (4, 5) else (DEEP if x % 7 == 3 else BLACK)
+    rails(cv, glint, lambda x: DEEP if x % 11 == 5 else BLACK)
+    cuts(cv, shade=120, gloss=26)
+    medallion(cv, DEEP, CYAN, BLACK, BLACK)
+    # the eye that waits below: a slit, lit round its rim
+    cv.art(-19, -1, ['.........', '..#####..', '.#+++++#.', '#++-o-++#', '#++-o-++#', '#++-o-++#', '.#+++++#.',
+                     '..#####..', '.........'],
+           {'#': DEEP, '+': CYAN, '-': PALE, 'o': BLACK})
+    # fangs close over the bar's ends
+    for side, x0 in ((1, -1), (-1, BAR_W)):
+        for i in range(3):
+            x = x0 + side * (2 + i * 4) if side == 1 else x0 - (2 + i * 4)
+            if 0 <= x < BAR_W:
+                cv.put(x, 0, BLACK)
+                cv.put(x, 1, BLACK, 200)
+                cv.put(x + side, 0, BLACK, 160)
+                cv.put(x, WIN_H - 1, BLACK)
+                cv.put(x, WIN_H - 2, BLACK, 200)
+    # left: tendrils reaching away from the eye
+    for y, n in ((0, 7), (3, 9), (6, 6)):
+        for i in range(n):
+            cv.put(-26 - i, y + (1 if i > n // 2 else 0), BLACK if i < n - 2 else DEEP)
+        cv.put(-26 - n, y + 1, CYAN, 200)
+    # right: a hooked claw
+    collar_right(cv, DEEP, CYAN, BLACK)
+    fang = lambda x, y: 0 <= x - (BAR_W + 5) <= 24 and -3 - (24 - (x - (BAR_W + 5))) * 0.12 <= y - 3 \
+        <= (24 - (x - (BAR_W + 5))) * 0.42
+    cv.shape(fang, BAR_W + 5, -4, BAR_W + 30, 14, BLACK, BLACK, DEEP, BLACK)
+    for x in range(BAR_W + 8, BAR_W + 22, 3):
+        cv.put(x, 1, CYAN, 230 - (x - BAR_W) * 6)
+    cv.put(BAR_W + 28, 3, PALE)
+    # under the bar: it drips
+    x = 3
+    while x < BAR_W - 2:
+        n = rng.choice((1, 2, 2, 3, 4, 6))
+        for i in range(n):
+            cv.put(x, WIN_H + 1 + i, BLACK, 255 - i * 22)
+        cv.put(x, WIN_H + 1 + n, CYAN if n >= 3 else DEEP, 220)
+        x += rng.choice((5, 7, 9, 12))
+    return cv.pinned()
+
+
+# ----------------------------------------------------------------------------- McNugget: straw, shell, feathers
+
+YOLK = hx('#ffc233')
+STRAW = hx('#e2c462')
+STRAW_LO = hx('#a8842e')
+SHELL = hx('#f6efe0')
+SHELL_LO = hx('#c9b99a')
+COMB = hx('#e0443a')
+
+
+def feather(cv, x0, y0, flip=False):
+    rows = ['......##..', '....##++#.', '..##++++#.', '.#++++-+#.', '#++--+##..', '.###+#....', '....#.....']
+    if flip:
+        rows = [r[::-1] for r in rows]
+    cv.art(x0, y0, rows, {'#': SHELL_LO, '+': SHELL, '-': YOLK})
+
+
+def over_nugget():
+    cv = Cv()
+    rng = random.Random(7)
+    straw = lambda x: STRAW if (x * 7 + 3) % 5 else STRAW_LO
+    rails(cv, lambda x: mix(straw(x), WHITE, 0.2), lambda x: mix(straw(x + 2), OUT, 0.2))
+    cuts(cv, shade=80, gloss=44)
+    medallion(cv, STRAW, mix(STRAW, WHITE, 0.4), STRAW_LO, hx('#3a2a12'))
+    # the egg, cracked
+    cv.art(-19, -2, ['...###...', '..#+++#..', '.#+++++#.', '.#++o++#.', '#++o+o++#', '#+o+++o+#', '#+++++++#',
+                     '#+++++++#', '.#+++++#.', '..#####..'],
+           {'#': SHELL_LO, '+': SHELL, 'o': hx('#5a3a10')})
+    # a tiny crown on the medallion
+    cv.art(-18, -6, ['#.#.#.#', '#######'], {'#': hx('#f2c14a')})
+    cv.put(-15, -6, COMB)
+    # left: two feathers
+    feather(cv, -34, -3)
+    feather(cv, -34, 4)
+    # right: the comb and a feather
+    collar_right(cv, STRAW, mix(STRAW, WHITE, 0.4), STRAW_LO)
+    feather(cv, BAR_W + 6, -4, flip=True)
+    feather(cv, BAR_W + 10, 3, flip=True)
+    # under the bar: straw sticking out, a feather drifting
+    x = 2
+    while x < BAR_W - 2:
+        n = rng.choice((1, 1, 2, 3))
+        lean = rng.choice((-1, 0, 1))
+        for i in range(n):
+            cv.put(x + (lean if i == n - 1 else 0), WIN_H + 1 + i, STRAW if i % 2 == 0 else STRAW_LO)
+        x += rng.choice((3, 4, 6, 9))
+    return cv.pinned()
+
+
+# ----------------------------------------------------------------------------- Skuldugery: char, ember, an arrow
+
+EMBER = hx('#ff761c')
+EMBER_HI = hx('#ffce5a')
+CHAR = hx('#221c1a')
+SOOT = hx('#46403c')
+BONE = hx('#e8e2d4')
+BONE_LO = hx('#a89e8c')
+
+
+def over_archer():
+    cv = Cv()
+    rng = random.Random(19)
+    crack = lambda x: EMBER if (x * 31 + 7) % 17 == 0 else (EMBER_HI if (x * 13) % 41 == 0 else
+                                                           (SOOT if x % 3 == 0 else CHAR))
+    rails(cv, crack, lambda x: crack(x + 5))
+    cuts(cv, shade=110, gloss=30)
+    medallion(cv, SOOT, mix(SOOT, WHITE, 0.25), CHAR, hx('#120e0d'))
+    # the skull, its eyes still burning
+    cv.art(-19, -2, ['..#####..', '.#+++++#.', '#+++++++#', '#+oo+oo+#', '#+oe+eo+#', '.#++o++#.', '..#+++#..',
+                     '..#-#-#..', '...#.#...'],
+           {'#': BONE_LO, '+': BONE, 'o': hx('#3a1208'), 'e': EMBER, '-': hx('#6a6052')})
+    # left: the fletching of the arrow the whole bar is
+    for i, (dy, n) in enumerate(((-3, 6), (-1, 8), (5, 8), (7, 6))):
+        for k in range(n):
+            cv.put(-26 - k, 3 + dy + (-1 if dy < 0 else 1) * (k // 3), BONE if k % 2 == 0 else BONE_LO)
+    cv.hline(-33, -25, 3, SOOT)
+    # right: its head, still glowing at the edge
+    collar_right(cv, SOOT, mix(SOOT, WHITE, 0.25), CHAR)
+    head = lambda x, y: 0 <= x - (BAR_W + 5) <= 24 and abs(y - 3) <= (24 - (x - (BAR_W + 5))) * 0.36
+    cv.shape(head, BAR_W + 5, -6, BAR_W + 30, 12, SOOT, CHAR, EMBER_HI, EMBER)
+    cv.hline(BAR_W + 7, BAR_W + 20, 3, mix(SOOT, WHITE, 0.2))
+    # under the bar: embers fall
+    x = 4
+    while x < BAR_W - 2:
+        y = WIN_H + 2 + rng.randrange(0, 7)
+        cv.put(x, y, EMBER_HI if rng.random() < 0.3 else EMBER, rng.choice((255, 220, 170, 120)))
+        if rng.random() < 0.4:
+            cv.put(x, y - 1, EMBER, 90)
+        x += rng.choice((4, 6, 7, 10, 13))
+    return cv.pinned()
+
+
+# ----------------------------------------------------------------------------- Pathwarden: steel, azure, crimson
+
+AZURE = hx('#50b4ff')
+AZURE_LO = hx('#2a6aa8')
+CRIM = hx('#dc2837')
+CRIM_LO = hx('#7a1620')
+STEEL = hx('#d8dce6')
+STEEL_LO = hx('#7c8496')
+
+
+def over_warden():
+    cv = Cv()
+    half = BAR_W // 2
+    top = lambda x: STEEL if abs(x - half) <= 1 else (mix(AZURE, WHITE, 0.2) if x < half else mix(CRIM, WHITE, 0.2))
+    bottom = lambda x: STEEL_LO if abs(x - half) <= 1 else (AZURE_LO if x < half else CRIM_LO)
+    rails(cv, top, bottom)
+    cuts(cv, shade=85, gloss=48)
+    medallion(cv, STEEL, WHITE, STEEL_LO, hx('#141822'))
+    # the scales: one pan azure, one crimson
+    cv.art(-19, -2, ['....#....', '.###+###.', '.#..#..#.', '.#..#..#.', '###.#.###', '#a#.#.#c#', '###.#.###',
+                     '....#....', '..#####..'],
+           {'#': STEEL, '+': WHITE, 'a': AZURE, 'c': CRIM})
+    # left: the hilt
+    cv.shape(lambda x, y: -34 <= x <= -26 and abs(y - 3) <= 1, -34, 2, -26, 4, STEEL, STEEL_LO, WHITE, STEEL_LO)
+    cv.shape(lambda x, y: -27 <= x <= -25 and abs(y - 3) <= 6, -27, -3, -25, 9, STEEL, AZURE_LO, WHITE, STEEL_LO)
+    cv.put(-34, 3, AZURE)
+    # right: the blade, azure on one edge, crimson on the other
+    collar_right(cv, STEEL, WHITE, STEEL_LO)
+    blade = lambda x, y: 0 <= x - (BAR_W + 5) <= 28 and abs(y - 3) <= min(4, (28 - (x - (BAR_W + 5))) * 0.5)
+    cv.shape(blade, BAR_W + 5, -2, BAR_W + 34, 8, STEEL, mix(STEEL, STEEL_LO, 0.4), WHITE, STEEL_LO)
+    for x in range(BAR_W + 7, BAR_W + 27):
+        cv.put(x, 0, AZURE)
+        cv.put(x, 6, CRIM)
+    cv.hline(BAR_W + 7, BAR_W + 29, 3, WHITE)
+    # under the bar: seal ribbons at the quarters, azure and crimson by turns
+    for q in (1, 2, 3):
+        x = round(BAR_W * q / 4.0) - 1
+        a, b = (AZURE, AZURE_LO) if q != 2 else (STEEL, STEEL_LO)
+        c, d = (CRIM, CRIM_LO) if q != 2 else (STEEL, STEEL_LO)
+        for i in range(5 if q == 2 else 4):
+            cv.put(x - 1, WIN_H + 1 + i, a if i < 3 else b)
+            cv.put(x, WIN_H + 1 + i, INK, 140)
+            cv.put(x + 1, WIN_H + 1 + i, c if i < 3 else d)
+    return cv.pinned()
+
+
+OVER = {'troll': over_troll, 'lurker': over_lurker, 'nugget': over_nugget, 'archer': over_archer,
+        'warden': over_warden}
+HUE = {'troll': GOLD, 'lurker': CYAN, 'nugget': YOLK, 'archer': EMBER, 'warden': AZURE}
+# The colours the Java side tints the strips with (BarChrome.Plate): normal, late phase.
+TINT = {'troll': ('#ffd95a', '#ff9a2e'), 'lurker': ('#28d6cc', '#9afff4'), 'nugget': ('#ffb01f', '#ff6a2e'),
+        'archer': ('#ff8a2a', '#ff3b1e'), 'warden': ('#50b4ff', '#dc2837')}
+
+
+# ----------------------------------------------------------------------------- strips, pip, sheets
+
+FILL_ROWS = (0.80, 1.00, 0.96, 0.88, 0.80, 0.70, 0.56)
+
+
+def fill_sheet():
+    """Eight strips, 1 .. 128 px wide, white with the rows' shading: the title's colour tints them."""
+    im = Image.new('RGBA', (128 * 8, WIN_H), (0, 0, 0, 0))
+    px = im.load()
+    for b in range(8):
+        for y, v in enumerate(FILL_ROWS):
+            g = round(255 * v)
+            for x in range(1 << b):
+                px[b * 128 + x, y] = (g, g, g, 255)
+    return im
+
+
+def pip():
+    """Where the next phase starts: a small spike on both rails."""
+    im = Image.new('RGBA', (3, WIN_H + 4), (0, 0, 0, 0))
+    px = im.load()
+    for x, y, a in ((1, 0, 255), (0, 1, 255), (1, 1, 255), (2, 1, 255), (1, 2, 200),
+                    (1, WIN_H + 1, 200), (0, WIN_H + 2, 255), (1, WIN_H + 2, 255), (2, WIN_H + 2, 255),
+                    (1, WIN_H + 3, 255)):
+        px[x, y] = (255, 255, 255, a)
+    for y in range(3, WIN_H + 1):
+        px[1, y] = (255, 255, 255, 70)
+    return im
+
+
+def plate_sheet():
+    im = Image.new('RGBA', (CELL_W, CELL_H * len(BOSSES) * 2), (0, 0, 0, 0))
+    for i, boss in enumerate(BOSSES):
+        im.paste(under(HUE[boss]), (0, CELL_H * (2 * i)))
+        im.paste(OVER[boss](), (0, CELL_H * (2 * i + 1)))
+    return im
+
+
+def write(tex_dir):
+    """Textures into the pack's font/bar folder; returns the providers for default.json."""
+    plate_sheet().save(os.path.join(tex_dir, 'plates.png'), optimize=True)
+    fill_sheet().save(os.path.join(tex_dir, 'plate_fill.png'), optimize=True)
+    pip().save(os.path.join(tex_dir, 'plate_pip.png'), optimize=True)
+    own = 'aetherion:font/bar/'
+    return [
+        {'type': 'bitmap', 'file': own + 'plates.png', 'ascent': ASCENT, 'height': CELL_H,
+         'chars': [chr(PLATE_BASE + i) for i in range(len(BOSSES) * 2)]},
+        # the strips stand in the window: dy 0 is their top row
+        {'type': 'bitmap', 'file': own + 'plate_fill.png', 'ascent': -2, 'height': WIN_H,
+         'chars': [''.join(chr(FILL_BASE + b) for b in range(8))]},
+        # the pip reaches one row over each rail: dy -2 .. dy 8
+        {'type': 'bitmap', 'file': own + 'plate_pip.png', 'ascent': 0, 'height': WIN_H + 4, 'chars': [chr(PIP)]},
+    ]
+
+
+def preview(path, scale=4):
+    """Each plate at three healths on a dusk sky, with a stand-in for the title."""
+    rows = []
+    for boss in BOSSES:
+        for share, lag, late in ((1.0, 1.0, False), (0.62, 0.74, False), (0.21, 0.21, True)):
+            rows.append((boss, share, lag, late))
+    pad = 14
+    w, h = PLATE_W + 2 * pad, (CELL_H + 16) * len(rows) + pad
+    out = Image.new('RGBA', (w, h), hx('#2a3148') + (255,))
+    for r, (boss, share, lag, late) in enumerate(rows):
+        x0, y0 = pad, pad + r * (CELL_H + 16) + 9
+        cell = Image.new('RGBA', (CELL_W, CELL_H), (0, 0, 0, 0))
+        cell.alpha_composite(under(HUE[boss]))
+        strip = Image.new('RGBA', (CELL_W, CELL_H), (0, 0, 0, 0))
+        spx = strip.load()
+        for colour, part in (((244, 240, 230), lag), (hx(TINT[boss][1 if late else 0]), share)):
+            for x in range(round(BAR_W * part)):
+                for y, v in enumerate(FILL_ROWS):
+                    spx[CAP + x, y - TOP] = (round(colour[0] * v), round(colour[1] * v), round(colour[2] * v), 255)
+        cell.alpha_composite(strip)
+        cell.alpha_composite(OVER[boss]())
+        out.alpha_composite(cell, (x0, y0))
+        # the title's place: a pale strip where the name stands (dy -9 .. -2)
+        for x in range(60, 122):
+            for y in range(-9, -2):
+                if (x + y) % 3:
+                    out.putpixel((x0 + CAP + x, y0 - TOP + y), (236, 232, 222, 255))
+    out = out.resize((w * scale, h * scale), Image.NEAREST)
+    out.save(path)
+    return path
+
+
+if __name__ == '__main__':
+    target = sys.argv[1] if len(sys.argv) > 1 else '.'
+    os.makedirs(target, exist_ok=True)
+    print(preview(os.path.join(target, 'boss_plates_preview.png')))

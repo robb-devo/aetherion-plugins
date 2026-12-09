@@ -430,8 +430,8 @@ public final class T2Mechanics {
         if (player.getLevel() > 0) {
             player.giveExpLevels(-levels);
         }
-        player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 80, 0, false, true, true));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 80, 0, false, true, true));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 80, 0, false, false, true));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 80, 0, false, false, true));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "§eInsufficient funds. Skills bounced."
         ));

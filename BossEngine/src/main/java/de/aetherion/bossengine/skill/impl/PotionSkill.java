@@ -36,7 +36,7 @@ public class PotionSkill extends AbstractBossSkill {
                 durationTicks,
                 amplifier,
                 ambient,
-                particles,
+                false,      // never the vanilla swirl: the icon and the boss's own effect say it (house rule)
                 true
         ));
     }

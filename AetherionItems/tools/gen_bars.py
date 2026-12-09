@@ -7,6 +7,7 @@ Aetherion boss bar chrome (Minecraft 1.21.1, pack_format 34).
 Writes:
     assets/minecraft/textures/gui/sprites/boss_bar/<colour>_{background,progress}.png   restyled, 182x5
     assets/aetherion/textures/font/bar/{frames,icons,icons_boss,icons_hint}.png
+    assets/aetherion/textures/font/bar/{plates,plate_fill,plate_pip}.png                 the boss plates (gen_boss_plates.py)
     assets/minecraft/font/default.json                                                  bar providers merged in
 
 Geometry (decompiled 1.21.1 BossHealthOverlay):
@@ -432,7 +433,9 @@ def main(root):
     sprites = os.path.join(root, 'assets/minecraft/textures/gui/sprites/boss_bar')
     os.makedirs(sprites, exist_ok=True)
     for name, base in BAR_HUES.items():
-        bar_sprite(base, False).save(os.path.join(sprites, name + '_background.png'), optimize=True)
+        # BLUE's background stays clear: the HUD carrier and the boss plates ride an empty blue bar (gen_carrier.py)
+        well = Image.new('RGBA', (BAR_W, 5), (0, 0, 0, 0)) if name == 'blue' else bar_sprite(base, False)
+        well.save(os.path.join(sprites, name + '_background.png'), optimize=True)
         bar_sprite(base, True).save(os.path.join(sprites, name + '_progress.png'), optimize=True)
     ghost_sprite(False).save(os.path.join(sprites, 'pink_background.png'), optimize=True)
     ghost_sprite(True).save(os.path.join(sprites, 'pink_progress.png'), optimize=True)
@@ -473,6 +476,9 @@ def main(root):
         {'type': 'bitmap', 'file': OWN_FILES + 'icons_hint.png', 'ascent': -2, 'height': 5,
          'chars': chars(HINT_ICON_BASE + i for i in range(len(ICONS5)))},
     ]
+    # the boss plates (gen_boss_plates.py): a whole top bar of its own for each boss that has one
+    import gen_boss_plates
+    providers += gen_boss_plates.write(tex)
     merge_default(os.path.join(root, 'assets/minecraft/font/default.json'), providers)
 
     print('frames', ' '.join(f'{f}={CAPS[f][0]}+{BAR_W}+{CAPS[f][1]}' for f in FAMILIES))

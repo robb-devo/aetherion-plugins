@@ -189,13 +189,13 @@ public final class DiscordGuideHook {
         UUID uuid = linkedUuid(discordUserId);
         if (uuid == null) {
             return "Link your account first (`/discord link` in-game → `#link`), then ask again.\n"
-                    + "Brand-new? Start at the pier with **Egon** on Aetherion.";
+                    + "Brand-new? Play through Morningbell, then ask **Miss Ledger** in the capital for a road.";
         }
         GuideAdvice.Result result = GuideAdvice.nextOnlineOrNull(uuid);
         if (result == null) {
             return "I need you **online on Aetherion** to read your quest progress.\n"
                     + "Join and type `guide` here again — or use `/guide` in-game.\n"
-                    + "Starter tip: talk to **Egon** on the pier.";
+                    + "Starter tip: **Miss Ledger** in the capital sets you on a road.";
         }
         StringBuilder sb = new StringBuilder();
         sb.append("**Aetherion Guide**");

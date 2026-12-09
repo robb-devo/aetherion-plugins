@@ -23,13 +23,11 @@ import de.aetherion.quests.npc.QuestNPCRegistry;
 import de.aetherion.quests.placeholder.QuestPlaceholderExpansion;
 import de.aetherion.quests.quest.QuestRegistry;
 import de.aetherion.quests.service.QuestNPCSpawnService;
-import de.aetherion.quests.ui.EgonBriefingGUI;
-import de.aetherion.quests.ui.EgonHintParticles;
+import de.aetherion.quests.ui.LedgerBriefingGUI;
 import de.aetherion.quests.ui.LumberjackHintParticles;
 import de.aetherion.quests.ui.QuestCompass;
 import de.aetherion.quests.ui.QuestMarkerManager;
 import de.aetherion.quests.ui.QuestProgressDisplay;
-import de.aetherion.quests.ui.TutorialQuestTrail;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -63,11 +61,9 @@ public final class AetherionQuests extends JavaPlugin {
 
     private de.aetherion.quests.chest.ExploreChestScatter exploreScatter;
 
-    private EgonHintParticles egonHintParticles;
 
     private LumberjackHintParticles lumberjackHintParticles;
 
-    private TutorialQuestTrail tutorialQuestTrail;
 
     private LivingNpcService livingNpcService;
 
@@ -144,18 +140,8 @@ public final class AetherionQuests extends JavaPlugin {
 
         questCompass.start();
 
-        egonHintParticles =
-                new EgonHintParticles(
-                        this,
-                        questManager
-                );
-        egonHintParticles.start();
-
         lumberjackHintParticles = new LumberjackHintParticles(this);
         lumberjackHintParticles.start();
-
-        tutorialQuestTrail = new TutorialQuestTrail(this, questManager);
-        tutorialQuestTrail.start();
 
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new QuestPlaceholderExpansion(this, questCompass).register();
@@ -181,7 +167,7 @@ public final class AetherionQuests extends JavaPlugin {
                         questManager
                 );
 
-        new EgonBriefingGUI(this);
+        new LedgerBriefingGUI(this);
         new de.aetherion.quests.ui.IdeaNpcMenu(this);
 
 
@@ -222,7 +208,6 @@ public final class AetherionQuests extends JavaPlugin {
         npcEditor.enable();
 
         de.aetherion.quests.lang.LangMenu.register(this);
-        de.aetherion.quests.ui.OpeningOrbit.register(this);
         de.aetherion.quests.ui.GraduationStamp.init(this);
         de.aetherion.quests.lang.LangPack.reload();
         if (getCommand("language") != null) {
@@ -343,10 +328,6 @@ public final class AetherionQuests extends JavaPlugin {
                 this
         );
 
-        Bukkit.getPluginManager().registerEvents(
-                new de.aetherion.quests.listener.HarbourOnboardingGate(this, questManager),
-                this
-        );
 
         LivingNpcInteractListener.register(
                 this,
@@ -595,7 +576,6 @@ public final class AetherionQuests extends JavaPlugin {
         }
         // Land any kit still mid-handoff before player data is flushed.
         de.aetherion.quests.reward.StarterKitCeremony.shutdown();
-        de.aetherion.quests.ui.OpeningOrbit.shutdown();
         // A stamp mid-scene files its reward immediately and clears its displays.
         de.aetherion.quests.ui.GraduationStamp.shutdown();
 
@@ -622,16 +602,8 @@ public final class AetherionQuests extends JavaPlugin {
             questCompass.shutdown();
         }
 
-        if (egonHintParticles != null) {
-            egonHintParticles.shutdown();
-        }
-
         if (lumberjackHintParticles != null) {
             lumberjackHintParticles.shutdown();
-        }
-
-        if (tutorialQuestTrail != null) {
-            tutorialQuestTrail.shutdown();
         }
 
         QuestProgressDisplay.removeAll();

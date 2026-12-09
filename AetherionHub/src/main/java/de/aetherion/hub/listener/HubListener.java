@@ -46,45 +46,6 @@ public final class HubListener implements Listener {
                 }
             }, 1L);
         }
-
-        // FIND EGON waits until the language menu is closed (LangMenu → Hub API).
-        // Only fall back here if language was already chosen before this login.
-        if (!plugin.getConfig().getBoolean("starter-hint.enabled", false)) {
-            return;
-        }
-        if (player.hasPlayedBefore()) {
-            return;
-        }
-        if (hub.hintShown(player.getUniqueId())) {
-            return;
-        }
-        // Decide now, not in 3s: if the language menu is about to open, Quests' harbour
-        // arrival fires FIND EGON after the pick. Checking later raced a fast click and
-        // cut the arrival card short.
-        if (!languageAlreadyChosen(player)) {
-            return;
-        }
-        long delay = Math.max(1L, plugin.getConfig().getLong("starter-hint.delay-ticks", 60L));
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline() || hub.hintShown(player.getUniqueId())) {
-                return;
-            }
-            if (!languageAlreadyChosen(player)) {
-                return; // LangMenu still open / pending — it fires the hint after pick.
-            }
-            de.aetherion.hub.api.AetherionHubAPI.sendStarterHint(player);
-        }, delay);
-    }
-
-    private static boolean languageAlreadyChosen(Player player) {
-        try {
-            Object yes = Class.forName("de.aetherion.quests.lang.PlayerLang")
-                    .getMethod("hasChosen", Player.class)
-                    .invoke(null, player);
-            return yes instanceof Boolean b && b;
-        } catch (Throwable ignored) {
-            return true; // Quests offline — show hint from Hub as before.
-        }
     }
 
     @EventHandler

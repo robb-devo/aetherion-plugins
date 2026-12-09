@@ -1,6 +1,7 @@
 package de.aetherion.bossengine.instance;
 
 import de.aetherion.core.api.HudStage;
+import de.aetherion.core.api.Vfx;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.combat.BossHits;
@@ -142,7 +143,12 @@ final class PathwardenDirector {
         return deathTicks >= 0;
     }
 
-    void onBind() {
+    /** True while he makes his entrance: he cannot be hurt and does nothing but that. */
+    boolean isArriving() {
+        return introTick >= 0;
+    }
+
+    void onBind(boolean fresh) {
         if (!isPathwarden()) {
             return;
         }
@@ -168,10 +174,140 @@ final class PathwardenDirector {
         for (int i = 0; i < beamUsed.length; i++) {
             beamUsed[i] = false;
         }
-        startMusic();
+        introTick = -1;
+        sky.to(SKY_DUSK, 50);
+        if (fresh && body != null && instance.getSpawnCause() != de.aetherion.bossengine.api.SpawnCause.UNKNOWN) {
+            beginIntro(entity);
+        } else {
+            startMusic();
+        }
+    }
+
+    /* ================================================================== entrance: the statue wakes */
+
+    private static final int INTRO_TICKS = 124;
+    /** Ticks into his entrance; -1 when he is not making one. */
+    private int introTick = -1;
+    /** The sky over his fight: deep dusk from the moment he is there, midnight from his last judgment on. */
+    private final de.aetherion.bossengine.fx.FightSky sky = new de.aetherion.bossengine.fx.FightSky();
+    private static final long SKY_DUSK = 13_800L;
+    private static final long SKY_NIGHT = 18_000L;
+
+    private Location skyAt() {
+        LivingEntity entity = instance.getEntity();
+        if (entity != null && entity.isValid()) {
+            return entity.getLocation();
+        }
+        return deathFocus != null ? deathFocus : instance.getSpawnLocation();
+    }
+
+    /**
+     * He kneels on the path like a thing of stone: no light in the helm, the hilts in his fists bare. One blade
+     * catches, azure; then the other, crimson. The eyes open. He stands up to his whole height, crosses the
+     * blades before his chest and tears them apart. Only then can he be fought.
+     */
+    private void beginIntro(LivingEntity entity) {
+        introTick = 0;
+        body.hide("blade", true);
+        body.hide("eyes", true);
+        body.play("kneel", 6);
+        World world = entity.getWorld();
+        Location at = entity.getLocation();
+        world.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, 1.6f, 0.5f);
+        world.playSound(at, Sound.BLOCK_CHAIN_PLACE, 1.4f, 0.5f);
+        world.playSound(at, Sound.BLOCK_BELL_RESONATE, 1.6f, 0.5f);
+    }
+
+    private void tickIntro(LivingEntity entity) {
+        int t = ++introTick;
+        World world = entity.getWorld();
+        Location at = entity.getLocation();
+        Location floor = ground(at);
+        entity.setVelocity(new Vector(0, 0, 0));
+        java.util.concurrent.ThreadLocalRandom rng = java.util.concurrent.ThreadLocalRandom.current();
+        if (t < 56 && t % 8 == 4) {
+            // grit trickles off him: he has knelt here a long time
+            Vfx.mist(at.clone().add(rng.nextDouble(-2.5, 2.5), rng.nextDouble(3.0, 8.0), rng.nextDouble(-2.5, 2.5)),
+                    Vfx.ASH, 2.2, new Vector(0, -0.05, 0), 36);
+        }
+        if (t == 12) {
+            world.playSound(at, Sound.BLOCK_BEACON_AMBIENT, 1.6f, 0.5f);
+        }
+        if (t == 30) {
+            ignite(world, "r", AZURE, 1.4f);
+        }
+        if (t == 42) {
+            ignite(world, "l", CRIMSON, 0.7f);
+        }
+        if (t == 54) {
+            body.hide("eyes", false);
+            body.flash(8);
+            world.playSound(at, Sound.BLOCK_BEACON_POWER_SELECT, 1.6f, 0.5f);
+            world.playSound(at, Sound.ENTITY_IRON_GOLEM_HURT, 1.4f, 0.4f);
+        }
+        if (t == 56) {
+            body.play("rise", 30);
+            world.playSound(at, Sound.BLOCK_ANVIL_USE, 1.2f, 0.5f);
+            world.playSound(at, Sound.BLOCK_CHAIN_BREAK, 1.4f, 0.5f);
+            startMusic();
+        }
+        if (t == 82) {
+            // his foot comes down
+            world.playSound(floor, Sound.BLOCK_ANVIL_LAND, 1.6f, 0.4f);
+            world.playSound(floor, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, 0.5f);
+            Vfx.wave(floor.clone().add(0, 0.12, 0), Vfx.PALE, 9.0, 12);
+            Material under = floor.clone().add(0, -0.5, 0).getBlock().getType();
+            Vfx.chips(floor.clone().add(0, 0.3, 0),
+                    (under.isAir() || !under.isSolid() ? Material.STONE : under).createBlockData(), 30, 0.55);
+            for (Player p : world.getPlayers()) {
+                if (p.getGameMode() != GameMode.SPECTATOR && p.isOnGround()
+                        && p.getLocation().distanceSquared(floor) <= 14.0 * 14.0) {
+                    p.setVelocity(p.getVelocity().setY(0.26));
+                }
+            }
+        }
+        if (t == 88) {
+            body.play("cross", 34);
+        }
+        if (t == 98) {
+            // the blades meet
+            Location meet = at.clone().add(0, entity.getHeight() * 0.7, 0);
+            Vfx.burst(meet, Vfx.PALE, 3.0, 8);
+            world.playSound(meet, Sound.BLOCK_ANVIL_LAND, 1.4f, 1.5f);
+            world.playSound(meet, Sound.ITEM_TRIDENT_HIT, 1.4f, 0.5f);
+        }
+        if (t == 109) {
+            // ... and he tears them apart
+            Vfx.wave(floor.clone().add(0, 0.14, 0), AZURE, 13.0, 16);
+            Vfx.wave(floor.clone().add(0, 0.2, 0), CRIMSON, 10.0, 14);
+            world.playSound(at, Sound.ITEM_TRIDENT_THUNDER, 1.2f, 0.7f);
+            world.playSound(at, Sound.ENTITY_RAVAGER_ROAR, 1.4f, 0.45f);
+            world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.4f);
+            body.flash(6);
+        }
+        if (t >= INTRO_TICKS) {
+            introTick = -1;
+            body.hide("blade", false);
+            body.hide("eyes", false);
+        }
+    }
+
+    /** One blade catches light: a shaft of it comes down out of the sky into the bare hilt. */
+    private void ignite(World world, String side, Color color, float pitch) {
+        body.hide("blade_" + side, false);
+        body.hide("blade_tip_" + side, false);
+        Location tip = body.point("blade_" + side);
+        Vfx.beam(tip.clone().add(0, 28, 0), tip, color, 0.9, 14);
+        Vfx.burst(tip, color, 2.6, 12);
+        body.flash(4);
+        world.playSound(tip, Sound.BLOCK_BEACON_ACTIVATE, 1.6f, pitch);
+        world.playSound(tip, Sound.ITEM_TRIDENT_THUNDER, 0.7f, 1.5f);
+        world.playSound(tip, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.2f, pitch);
     }
 
     void abort() {
+        introTick = -1;
+        sky.clear();
         stopMusic();
         clearProps();
         dropBody();
@@ -185,6 +321,7 @@ final class PathwardenDirector {
         if (!isPathwarden() || isDying()) {
             return false;
         }
+        introTick = -1;
         LivingEntity entity = instance.getEntity();
         clearCombatFx();
         deathTicks = 0;
@@ -217,6 +354,8 @@ final class PathwardenDirector {
         world.playSound(deathFocus, Sound.BLOCK_BEACON_DEACTIVATE, 1.2f, 0.55f);
         world.playSound(deathFocus, Sound.ITEM_TRIDENT_THUNDER, 0.9f, 0.65f);
         shout("&4&lPathwarden&7: &fThe gate keeps the toll.");
+        // the day comes back while he falls: the gate unlatches under the world's own sky
+        sky.home(DEATH_TICKS - 20);
         stopMusic();
         initEnergyBlades(deathFocus);
         if (body != null && body.alive()) {
@@ -311,12 +450,22 @@ final class PathwardenDirector {
         }
         fx.tick();
         tickBody();
+        sky.tick(skyAt());
         if (isDying()) {
             return tickDeath();
         }
         LivingEntity entity = instance.getEntity();
         if (entity == null || !entity.isValid() || instance.isTransitioning()) {
             return false;
+        }
+        if (introTick >= 0) {
+            if (body == null || !body.alive()) {
+                introTick = -1;     // no body to make an entrance in
+                startMusic();
+            } else {
+                tickIntro(entity);
+                return false;
+            }
         }
         track(entity);
         if (beamPhase >= 0) {
@@ -500,7 +649,7 @@ final class PathwardenDirector {
                 }
                 // the verdict's cage: get out of it or lose 72 % of your health, whatever you wear
                 BossHits.fixed(player, boss, 0.72);
-                player.addPotionEffect(new PotionEffect(slowness(), 40, 1, false, true, true));
+                player.addPotionEffect(new PotionEffect(slowness(), 40, 1, false, false, true));
             }
         });
     }
@@ -594,6 +743,9 @@ final class PathwardenDirector {
             return;
         }
         beamUsed[idx] = true;
+        if (idx == 2) {
+            sky.to(SKY_NIGHT, 60);      // his last judgment falls at midnight
+        }
         beginBeam(entity, idx);
     }
 
@@ -838,7 +990,7 @@ final class PathwardenDirector {
             }
             away.multiply(2.35).setY(1.15);
             player.setVelocity(away);
-            player.addPotionEffect(new PotionEffect(slowness(), 55, 2, false, true, true));
+            player.addPotionEffect(new PotionEffect(slowness(), 55, 2, false, false, true));
             world.playSound(player.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.95f, 0.55f);
         }
         // the shock rolls on past the blast: no damage, but nobody near keeps their footing
@@ -994,6 +1146,7 @@ final class PathwardenDirector {
             return false;
         }
         clearProps();
+        sky.clear();
         dropBody();
         if (entity != null && entity.isValid()) {
             entity.remove();

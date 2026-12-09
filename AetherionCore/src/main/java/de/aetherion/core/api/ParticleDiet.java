@@ -27,9 +27,49 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Independent of the diet, vanilla's damage hearts (one per two health a melee hit takes, so hundreds on a crit
  * against a big mob) are capped at {@code damage-hearts-max} a hit: they covered the screen.
  *
+ * <p>Quiet places: inside a rectangle a plugin names with {@link #quiet} no server-sent particle reaches a player
+ * at all (Robb 2026-12-09 about the Borderlands: "diese drecks vanilla partikel ... so ein rotz soll weg"). What
+ * happens there is drawn by our own displays; the filter is the net under it for everything that was missed
+ * (vanilla mobs, hit sparks, old weapon code). {@code particles.none-servers} does the same for a whole server.
+ *
  * <p>Needs ProtocolLib; the only class that touches it, so Core runs without it.
  */
 public final class ParticleDiet {
+
+    /** A rectangle of a world (whole columns) where every server-sent particle is dropped. */
+    record Zone(String name, String world, int minX, int minZ, int maxX, int maxZ) {
+        boolean holds(String inWorld, double x, double z) {
+            return world.equalsIgnoreCase(inWorld) && x >= minX && x < maxX + 1.0 && z >= minZ && z < maxZ + 1.0;
+        }
+    }
+
+    private static final java.util.List<Zone> QUIET = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * Names a quiet place (a second call with the same name replaces the first). Safe to call before the filter is
+     * installed and on a server without ProtocolLib (then nothing is filtered and no proof line is printed).
+     */
+    public static void quiet(String name, String world, int minX, int minZ, int maxX, int maxZ) {
+        if (name == null || world == null) {
+            return;
+        }
+        QUIET.removeIf(zone -> zone.name().equals(name));
+        QUIET.add(new Zone(name, world, Math.min(minX, maxX), Math.min(minZ, maxZ), Math.max(minX, maxX),
+                Math.max(minZ, maxZ)));
+    }
+
+    /** True when a particle at this spot would be dropped because of a quiet place. */
+    public static boolean quietAt(String world, double x, double z) {
+        if (world == null) {
+            return false;
+        }
+        for (Zone zone : QUIET) {
+            if (zone.holds(world, x, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private final double scale;
     private final int maxPerBurst;
@@ -37,11 +77,14 @@ public final class ParticleDiet {
     private final boolean longRange;
     private final boolean diet;
     private final int heartCap;
+    /** No server-sent particle reaches a player here: our own displays carry every look (Robb's house rule). */
+    private final boolean none;
     /** Per player: {tick, particles sent this tick}. Packets go out on more than one thread. */
     private final Map<UUID, long[]> spent = new ConcurrentHashMap<>();
 
-    private ParticleDiet(ConfigurationSection cfg, boolean diet) {
+    private ParticleDiet(ConfigurationSection cfg, boolean diet, boolean none) {
         this.diet = diet;
+        this.none = none;
         this.heartCap = Math.max(0, cfg == null ? 3 : cfg.getInt("damage-hearts-max", 3));
         this.scale = Math.max(0.05, Math.min(1.0, cfg == null ? 0.35 : cfg.getDouble("scale", 0.35)));
         this.maxPerBurst = Math.max(1, cfg == null ? 10 : cfg.getInt("max-per-burst", 10));
@@ -51,7 +94,20 @@ public final class ParticleDiet {
 
     /** Registers the filter (heart cap always, the diet only when {@code diet}). Call once ProtocolLib is enabled. */
     public static void install(JavaPlugin plugin, ConfigurationSection cfg, boolean diet) {
-        ParticleDiet filter = new ParticleDiet(cfg, diet);
+        // Robb 2026-12-09: no vanilla particles in the Borderlands. That place is named by AetherionItems through
+        // quiet(); a whole server can be listed in particles.none-servers (default: none, because elsewhere fire,
+        // smoke and many effects are still drawn with them and would simply be missing).
+        String here = de.aetherion.core.network.ServerNames.resolve(
+                plugin.getConfig().getString("network.this-server", ""), Bukkit.getPort(), null);
+        java.util.List<String> noneServers = cfg != null && cfg.isList("none-servers")
+                ? cfg.getStringList("none-servers") : java.util.List.of();
+        boolean none = false;
+        for (String name : noneServers) {
+            if (name != null && name.trim().equalsIgnoreCase(here)) {
+                none = true;
+            }
+        }
+        ParticleDiet filter = new ParticleDiet(cfg, diet, none);
         ProtocolLibrary.getProtocolManager().addPacketListener(new PacketAdapter(plugin, ListenerPriority.HIGH,
                 PacketType.Play.Server.WORLD_PARTICLES) {
             @Override
@@ -60,6 +116,16 @@ public final class ParticleDiet {
             }
         });
         plugin.getLogger().info("Damage hearts capped at " + filter.heartCap + " a hit.");
+        if (none) {
+            plugin.getLogger().info("[Proof] Vanilla particles OFF on " + here + ": every server-sent particle is dropped.");
+        } else if (QUIET.isEmpty()) {
+            plugin.getLogger().info("[Proof] Vanilla particles: no quiet place on this server (" + here + ").");
+        }
+        for (Zone zone : QUIET) {
+            plugin.getLogger().info("[Proof] Vanilla particles OFF in " + zone.name() + " (" + zone.world() + ", x "
+                    + zone.minX() + ".." + zone.maxX() + ", z " + zone.minZ() + ".." + zone.maxZ()
+                    + "): every server-sent particle there is dropped.");
+        }
         if (diet) {
             plugin.getLogger().info("Particle diet on: x" + filter.scale + ", max " + filter.maxPerBurst + " a burst, "
                     + filter.budget + " a tick per player" + (filter.longRange ? "" : ", 32-block range"));
@@ -70,7 +136,15 @@ public final class ParticleDiet {
         if (event.getPlayer() == null) {
             return;
         }
+        if (none) {
+            event.setCancelled(true);
+            return;
+        }
         PacketContainer packet = event.getPacket();
+        if (!QUIET.isEmpty() && inQuietPlace(event, packet)) {
+            event.setCancelled(true);
+            return;
+        }
         int count = packet.getIntegers().read(0);
         if (heartCap > 0 && count > heartCap && damageHearts(packet)) {
             packet.getIntegers().write(0, heartCap);
@@ -100,6 +174,16 @@ public final class ParticleDiet {
         }
         if (!longRange && packet.getBooleans().size() > 0 && packet.getBooleans().read(0)) {
             packet.getBooleans().write(0, false);
+        }
+    }
+
+    /** The particle's own spot decides, in the world the receiving player is in. Never throws: a packet goes on. */
+    private static boolean inQuietPlace(PacketEvent event, PacketContainer packet) {
+        try {
+            String world = event.getPlayer().getWorld().getName();
+            return quietAt(world, packet.getDoubles().read(0), packet.getDoubles().read(2));
+        } catch (RuntimeException | LinkageError ignored) {
+            return false;       // a player still logging in, or a packet layout that is not the one we know
         }
     }
 

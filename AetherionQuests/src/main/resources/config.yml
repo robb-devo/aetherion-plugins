@@ -46,24 +46,6 @@ living-npc-visibility-distance: 96
 editor-npc-visibility-distance: 48
 
 # ============================================================
-# Opening orbit (Ankerhold first-join flyover)
-# ============================================================
-# Language pick → 15 s spectator orbit → shortened FIND EGON.
-# Path: opening_orbit.yml (baked ticks). Skip silently if already
-# shown, disabled, wrong server, or not near the harbour gangway.
-# Admin replay: /aquest orbit
-#
-# servers: Velocity/port names where Ankerhold orbit may play.
-#   [] (default) = auto: main/hub backends only, and only while Egon
-#   really stands at the Ankerhold pier head (old map = plain arrival,
-#   never a camera through the wrong island). mmo-c / mmo-i never.
-#   List names to force it, e.g. [mmo-r].
-
-opening-orbit:
-  enabled: true
-  servers: []
-
-# ============================================================
 # NPC talk UX (in-world bubbles + reply chips)
 # ============================================================
 # Living NPCs speak in a speech bubble above their head (only the

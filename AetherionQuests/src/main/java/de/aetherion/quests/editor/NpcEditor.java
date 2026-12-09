@@ -775,7 +775,7 @@ public final class NpcEditor {
                     "§7Sneak + right-click §fan NPC §8→ §7talk to it",
                     "§8  (for real — quests & commands run)",
                     "",
-                    "§8Story NPCs (Egon, Twig, …) are protected."
+                    "§8Story NPCs (Miss Ledger, Twig, …) are protected."
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             meta.getPersistentDataContainer().set(wandKey, PersistentDataType.BYTE, (byte) 1);

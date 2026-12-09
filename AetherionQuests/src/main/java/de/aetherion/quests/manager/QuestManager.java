@@ -550,32 +550,8 @@ public class QuestManager {
 
 
         String gateFail = de.aetherion.quests.util.QuestSkillGate.failReason(player, quest);
-        if (gateFail == null) {
-            gateFail = de.aetherion.quests.util.QuestStoryGate.spineGateFail(player, this, quest.getId());
-        }
-        if (gateFail == null && "border_rites".equalsIgnoreCase(quest.getId())) {
-            gateFail = de.aetherion.quests.util.QuestStoryGate.riteKeeperFailReason(player, this);
-        }
-        if (gateFail == null
-                && !de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, this)
-                && !de.aetherion.quests.util.QuestStoryGate.isTutorialQuest(quest.getId())) {
-            gateFail = de.aetherion.quests.lang.LangPack.say(player, "gate.orientation_first",
-                    "§eOrientation first. §7Miss Ledger stamps you through — follow the yellow bar.");
-        }
         if (gateFail != null) {
-            player.sendMessage(gateFail);
-            if ("lesson_manager".equalsIgnoreCase(quest.getId())
-                    && !de.aetherion.quests.util.QuestStoryGate.ledgerUnlocked(player, this)) {
-                de.aetherion.quests.util.QuestStoryGate.redirectBeforeLedger(player, "Miss Ledger");
-            }
-            if ("border_rites".equalsIgnoreCase(quest.getId())
-                    && !de.aetherion.quests.util.QuestStoryGate.riteKeeperUnlocked(player, this)) {
-                de.aetherion.quests.util.QuestStoryGate.redirectToTutorial(player, "Rite Warden");
-            }
-            if (!de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, this)
-                    && !de.aetherion.quests.util.QuestStoryGate.isTutorialQuest(quest.getId())) {
-                de.aetherion.quests.util.QuestStoryGate.redirectToTutorial(player, "Quest Desk");
-            }
+            de.aetherion.core.api.Spoken.line(player, null, gateFail);
             return false;
         }
 
@@ -706,12 +682,6 @@ public class QuestManager {
         if ("a_simple_craft".equalsIgnoreCase(quest.getId())) {
             unlockProgressFeature(player, "WORKBENCH", "Crafting + Recipes", "Manager → green Recipe Book");
         }
-        // Harbour onboarding: Forager hands out the Simple Axe once (handoff scene from his hands).
-        if ("gather_wood".equalsIgnoreCase(quest.getId())) {
-            if (claimStarterKit(player, quest.getId())) {
-                StarterGearReward.giveSimpleAxe(player, "lumberjack");
-            }
-        }
         // Fishing rod / coin rewards wait until turn-in (see completeQuest).
         try {
             // skill strands: Vex's line for players without a blade, the Rite Warden's first spirit (V16)
@@ -756,7 +726,7 @@ public class QuestManager {
 
     /**
      * @param announce when false: mark complete + rewards/tracking, no QUEST COMPLETE fanfare
-     *                 (harbour waypoint stops like welcome_aboard → Forager).
+     *                 (waypoint stops that only pass the player on).
      */
     public void completeQuest(
             Player player,
