@@ -512,13 +512,23 @@ public class MobZoneService implements Runnable {
         }
     }
 
-    /** True when a Borderlands zone is placed in this world on this server. */
-    public boolean hasBorderlands(String worldName) {
+    /**
+     * True when a Borderlands zone of this world covers this column on this server. A zone of that profile that
+     * lies somewhere else in a world of the same name does not count: mmo-i and mmo-m carry one, and round
+     * bosscomplete took it for the land (the quiet place for vanilla particles was named there too).
+     */
+    public boolean borderlandsCovers(String worldName, double x, double z) {
         if (worldName == null) {
             return false;
         }
         for (AnimalZone zone : zones.values()) {
-            if (isBorderlands(zone) && zone.getWorldName().equalsIgnoreCase(worldName)) {
+            if (!isBorderlands(zone) || !zone.getWorldName().equalsIgnoreCase(worldName)) {
+                continue;
+            }
+            double dx = zone.getX() - x;
+            double dz = zone.getZ() - z;
+            double r = zone.getRadius();
+            if (dx * dx + dz * dz <= r * r) {
                 return true;
             }
         }
