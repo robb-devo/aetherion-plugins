@@ -97,11 +97,19 @@ public final class LvConnect {
         int wmW = Math.round(Math.min(w * 0.36f, 440f * u));
         float wmH = wmW * LvAssets.wordmarkAspect();
         float gap = 44f * u;
-        float bottom = Math.min(h * 0.47f + (wmH + gap + text) / 2f, widgetsTop(s) - 30f * u);
-        float top = bottom - text;
+        float toButtons = 36f * u;
+        float buttons = stackHeight(s);
+        float all = wmH + gap + text + toButtons + buttons;
+        boolean mark = all <= h - 48f * u;
+        if (!mark) {
+            all -= wmH + gap;
+        }
+        float blockTop = Math.max(24f * u, h * 0.47f - all / 2f);
+        float top = blockTop + (mark ? wmH + gap : 0f);
+        place(s, Math.round(top + text + toButtons));
         LvDraw.begin(g);
-        if (top - gap - wmH >= 24f * u) {
-            LvDraw.wordmark(g, Math.round((w - wmW) / 2f), Math.round(top - gap - wmH), wmW, 1f);
+        if (mark) {
+            LvDraw.wordmark(g, Math.round((w - wmW) / 2f), Math.round(blockTop), wmW, 1f);
         }
         float cx = w / 2f;
         float y = Math.round(top) - (LvText.ascent(LvText.Face.BOLD, tpx) - titleH);
@@ -129,6 +137,48 @@ public final class LvConnect {
             text = text.substring(0, text.length() - 1).trim();
         }
         return text;
+    }
+
+    private static float buttonHeight() {
+        return Math.round(Math.max(LvUi.fs(18) * 2.3f, 44f * LvUi.unit()));
+    }
+
+    private static List<AbstractWidget> buttons(Screen s) {
+        List<AbstractWidget> out = new ArrayList<>();
+        for (GuiEventListener l : s.children()) {
+            if (l instanceof AbstractWidget w && w.visible && !(w instanceof AbstractStringWidget)) {
+                out.add(w);
+            }
+        }
+        out.sort((a, b) -> Integer.compare(a.getY(), b.getY()));
+        return out;
+    }
+
+    /** Height of the screen's buttons as our stack, in physical pixels. */
+    private static float stackHeight(Screen s) {
+        int n = buttons(s).size();
+        return n == 0 ? 0f : n * buttonHeight() + (n - 1) * Math.round(10f * LvUi.unit());
+    }
+
+    /**
+     * Minecraft sizes and places its buttons in GUI units, so they grow with the GUI scale (a 800 px slab at scale 4).
+     * This puts them where and how big our design wants them, whatever the scale: one centred stack from
+     * {@code top} (physical pixels) down. The widgets themselves are moved, so the click area is the drawn button.
+     * Called every frame before the widgets draw; Minecraft only lays them out again on a resize.
+     */
+    private static void place(Screen s, float top) {
+        double k = LvUi.height() / (double) Math.max(1, s.height);
+        float u = LvUi.unit();
+        float bw = Math.round(Math.max(220f, 300f * u));
+        float bh = buttonHeight();
+        float gap = Math.round(10f * u);
+        float y = top;
+        for (AbstractWidget b : buttons(s)) {
+            int gw = Math.max(1, (int) Math.round(bw / k));
+            int gh = Math.max(1, (int) Math.round(bh / k));
+            b.setRectangle(gw, gh, (int) Math.round((LvUi.width() - bw) / 2.0 / k), (int) Math.round(y / k));
+            y += bh + gap;
+        }
     }
 
     /** Top of the highest visible button, in physical pixels (so nothing is drawn under it), or the window height. */
@@ -171,6 +221,7 @@ public final class LvConnect {
         float gap2 = 26f * u;
         float textH = LvText.capHeight(LvText.Face.BOLD, tpx);
         float block = wmH + gap1 + spin * 2f + gap2 + textH;
+        place(s, Math.round(h * 0.76f));
         float limit = widgetsTop(s) - 36f * u;
         float bottom = Math.min(h * 0.43f + block / 2f, limit);
         float top = bottom - block;
@@ -201,8 +252,7 @@ public final class LvConnect {
 
     /**
      * One of Minecraft's buttons on these screens as our plain button: one flat plate, one hairline that turns brass
-     * under the pointer. The widget keeps its bounds (they are GUI units, so the click area stays where Minecraft put
-     * it); only the drawing is ours, in physical pixels.
+     * under the pointer, drawn in physical pixels on the widget's bounds ({@link #place} gave it ours).
      */
     public static void button(AbstractWidget b, GuiGraphics g) {
         Screen s = net.minecraft.client.Minecraft.getInstance().screen;
@@ -221,7 +271,7 @@ public final class LvConnect {
         LvDraw.roundRect(g, x, y, w, h, r, hot ? LvUi.GLASS_HOVER : LvUi.GLASS);
         LvDraw.roundOutline(g, x, y, w, h, r, LvUi.hair(), hot ? LvUi.GOLD : LvUi.LINE);
         LvText.Face face = LvText.Face.BOLD;
-        int px = Math.max(8, Math.min(LvUi.fs(18), Math.round(h * 0.42f)));
+        int px = Math.max(8, Math.min(LvUi.fs(18), Math.round(h * 0.5f)));
         String label = LvText.fit(face, px, b.getMessage().getString(), w - 2f * Math.max(8f, 14f * LvUi.unit()));
         float cap = LvText.capHeight(face, px);
         float lineTop = y + (h - cap) / 2f - (LvText.ascent(face, px) - cap);
