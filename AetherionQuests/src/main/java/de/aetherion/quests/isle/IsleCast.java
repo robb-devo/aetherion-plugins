@@ -43,7 +43,7 @@ public final class IsleCast {
     /** Curated standing spots (feet block, yaw). Groups are only labels for /questnpc seed. */
     public static final List<Seat> SEATS = List.of(
             // Anker Harbour — workers at their stations, all outside the pier cage. Nobody stands in the
-            // spawn → Egon → market sightline: Egon is the only "talk to me first" on the arrival pier.
+            // spawn → pier → market sightline
             // Quill (tallyman) and Haul work the cargo crane at the pier head together, 4 blocks apart on
             // purpose: one crew, one beat at the end of the pier (Hub origin.yml → bay.cargo-crane).
             seat("harbourmaster", 323.5, 63, -383.5, 45f, "harbour"),
@@ -85,28 +85,6 @@ public final class IsleCast {
             seat("tollkeeper", -261.5, 56, -258.5, 106f, "whisperwood"),
             seat("hermit", -409.5, 58, -238.5, 121f, "whisperwood")
     );
-
-    /** Fish shop and the fishing dock: harbour folk too, but placed from npcs.yml rather than a seat. */
-    private static final Set<String> HARBOUR_EXTRA = Set.of("fishmonger", "fisher");
-
-    /**
-     * Harbour cast that keeps quiet for a player who hasn't finished Egon's welcome yet, so on arrival only
-     * Egon talks (LivingNpcAtmosphere: greetings, idle barks, banter).
-     */
-    public static boolean quietOnArrival(String npcId) {
-        if (npcId == null) {
-            return false;
-        }
-        if (HARBOUR_EXTRA.contains(npcId)) {
-            return true;
-        }
-        for (Seat seat : SEATS) {
-            if (seat.npcId().equals(npcId)) {
-                return "harbour".equals(seat.group());
-            }
-        }
-        return false;
-    }
 
     /** Three blocks of the harbour boardwalk: only the Origin map gets seeded (never a dungeon or test world). */
     private static final int[][] FINGERPRINT = {{316, 62, -382}, {318, 62, -382}, {322, 62, -382}};

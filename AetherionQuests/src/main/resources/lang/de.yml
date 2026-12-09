@@ -56,22 +56,11 @@ ui:
   npc_quest: "§8Quest verknüpfen"
   npc_confirm: "§8Bestätigen"
   npc_help: "§8NPC-Hilfe"
-  # Harbour Hour — Ankunft, Egon, Kit-Übergabe
-  arrival_title: "ANKER-HAFEN"
-  arrival_subtitle: "§7Aetherion · §fAchtung Planken, Rookie"
-  find_egon_title: "FINDE EGON"
-  find_egon_subtitle: "Grünes Leuchten am Pier · Rechtsklick"
-  egon_nudge: "Egon wartet noch am Pier · folg dem grünen Leuchten"
-  egon_greet_action: "→ Rechtsklick auf Egon"
-  kit_reward_line: "§b✦ §3Reward: §fEgons Starter-Kit §7— Spitzhacke, Schwert, Hacke, Rüstung"
+  # Kit-Übergabe
+  kit_reward_line: "§b✦ §3Reward: §fStarter-Kit §7— Spitzhacke, Schwert, Hacke, Rüstung"
   kit_landed_worn: "✔ Kit ausgegeben · Rüstung sitzt, Werkzeug ist im Inventar"
   kit_landed: "✔ Kit ausgegeben · schau ins Inventar"
   kit_axe_landed: "✔ Simple Axe · gehört dir"
-  gate_pier_chat: "§eEgon §7steht direkt hier am Pier — sprich zuerst mit ihm."
-  gate_pier_action: "→ Sprich mit Egon"
-  gate_market_chat: "§7Der Markt bleibt zu, bis §eEgon §7sein Eichenholz hat."
-  gate_market_action: "→ Forager · dann bei Egon abgeben"
-  gate_rescue_chat: "§7Ganz ruhig — zurück auf dem Pier. Erst mit §eEgon §7reden."
   # Miss Ledgers Stempel + die offenen Straßen
   graduation_filed: "✔ Orientierung abgelegt · die Karte gehört dir"
   roads_open_title: "STRASSEN OFFEN"
@@ -131,14 +120,6 @@ ui:
     isle_farm: "→ Pad zur Farming-Insel · Elsie bringt dir die Insel bei"
     isle_fish: "→ Pad zur Fishing-Insel · Maren bringt dir die Insel bei"
     isle_mine: "→ Mining-Eldervale-Pad · Old Wick bringt dir die Insel bei"
-    kit_to_capital: "Kit an · Journal › Atlas › Teleports › Hauptstadt · oder /capital"
-    tutorial_stamp: "Akt III · Miss Ledgers Stempel · /capital"
-    tutorial_vex_gate: "Akt III · Sergeant Vex · Tor zu den Borderlands"
-    tutorial_temper_boost: "Akt II · Temper · Südstraße · Booster"
-    tutorial_ledger_loadout: "Akt II · Miss Ledger · Hauptstadt · Journal › Atlas › Teleports"
-    tutorial_egon_oak: "Akt I · zehn Eiche zu Egon · am Pier"
-    tutorial_forager: "Akt I · der Forager · Eiche fällen, wohin du schaust"
-    tutorial_egon_pier: "Akt I · Egon · am Pier"
     story_next:
       deed: "Weiter · Deed, der Isle Clerk · ab Level 20"
       nell: "Weiter · Nell · Hafengassen · Level 50"
@@ -157,13 +138,11 @@ ui:
       level: "Der Nebel ist nicht bereit für dich. Komm mit Level §e75§7 wieder."
     exile:
       ferryman: "Runter von der Fähre · sprich mit dem Fährmann"
-    egon_wood_first: "Hinweis · Egon · erst Holz"
     mines_foreman: "Hinweis · Minen · Shaft Foreman"
     skills_blink: "Journal (Platz 9) › Charakter › Skills leuchtet"
     throw_sphere: "Fangkugel auf ein wildes Pet werfen — dann mit Lark reden"
     recipe_pickaxe: "Journal › Werkstatt › Rezepte — Mining Pickaxe suchen (2. Rezept)"
     lark_equip: "→ Journal › Charakter › Pets → Fang ausrüsten"
-    chop_demo: "→ Chop-Demo anschauen, dann Eiche für Egon fällen"
     to_foreman: "→ Shaft Foreman · Minen"
     to_craftsman: "Craftsman · Tempers Schmiede"
     first_steps_horse: "§7Als Nächstes: §fein Pferd §7· Temper, Schmiede im Süden"
@@ -177,7 +156,6 @@ ui:
     vex_soft: "Tipp · Sergeant Vex"
     farm_isle: "Farming-Insel · Harlow · hinteres Scheunenende · später"
     to_ledger: "→ Miss Ledger · oder /capital"
-    tutorial_egon: "Tutorial · Egon · Holz"
     tutorial_quartermaster: "Tutorial · Quartermaster · Kohle"
     tutorial_foreman: "Tutorial · Minen · Shaft Foreman"
     tutorial_temper: "Tutorial · erst Temper"
@@ -197,13 +175,10 @@ ui:
     road_rite: "→ Rite Warden · Borderlands"
     canopy_clerk: "Hinweis · Canopy Clerk · Foraging-Insel"
     harbour_pad: "→ Schleim-Pad · Foraging-Insel (Twig)"
-    vex_armour: "Tipp · Inventar → Rüstungsslots · Egons Kit"
-    vex_temper: "Tipp · Temper · erst ein Booster"
+    vex_armour: "Tipp · Inventar → Rüstungsslots"
     temper_to_ledger: "→ Miss Ledger · Skills · die Straße hoch zur Capital"
-    kit_to_quartermaster: "Kit an? Rüstung in die Rüstungsslots · → Quartermaster hinterm Markt"
     to_lark: "→ Lark · Felder-Zaun · ein Pet fangen"
     to_farmer: "→ Farmer · Felder · 48 Weizen, Vögel verscheuchen"
-    chop_now: "→ Eichenstamm schlagen · goldene Stelle zählt doppelt · 10 Eiche für Egon"
     mine_foreman: "→ Shaft Foreman · /mines"
     farm_farmer: "→ Farmer · die Felder"
   # Soft-hint bossbar labels (QuestHint)
@@ -251,20 +226,7 @@ ui:
   # /guide + Discord tips (QuestStoryGate#guideTips) — one "next" at a time
   guide:
     autopickup: "Auto-Pickup schaltet sich bei Level §f5§7 ein — du bist Level §f{0}§7."
-    vex_gate: "Als Nächstes: §cSergeant Vex §7am Tor zu den Borderlands — ein kurzer Kampf-Drill an seinem Golem."
-    temper_south: "Als Nächstes: §eTemper §7an der Südstraße Richtung Minen — verschmilz einen Booster."
-    ledger_capital: "Als Nächstes: §dMiss Ledger §7in der Capital — Journal › Atlas › Teleports › Hauptstadt, oder §f/capital§7."
-    forager_fell: "§aDer Forager §7oben am Hügel zeigt dir das Fällen — du bestimmst, wohin der Baum fällt."
-    act3: "Akt III · Die Straßen — Sergeant Vex, dann der Stempel"
-    act2: "Akt II · Die Capital — erstes Talent & Codex, Booster, dann ein Pet"
-    act1: "Akt I · Anker Harbour — Egon, das Fällen, dein Kit"
-    no_quests: "Sprich mit §aEgon §7am Pier von Anker Harbour — da beginnt die Orientierung."
     active: "Aktive Quest: §f{0}§7 — {1}"
-    egon: "Geh zu §aEgon §7am Pier von §fAnker Harbour§7. Er ist deine erste Station."
-    egon_trail: "Folg dem grünen Leuchten auf den Planken — es führt zu Egon."
-    forager: "Egon schickt dich zum §aForager §7am Hügel — mit ihm reden, dann Eiche hacken."
-    oak_back: "Bring die Eichenstämme zurück zu §aEgon §7am Pier."
-    oak_deliver: "Eiche hacken und §f10 Eichenstämme §7bei §aEgon §7am Pier abgeben."
     quartermaster: "Als Nächstes: §eQuartermaster §7hinter dem kleinen Markt — Kohlelauf (§f20 Kohle§7)."
     foreman: "Als Nächstes: §eShaft Foreman §7an der Shabby Mine — seine Schicht fertig machen (§f/mines§7)."
     temper: "Als Nächstes: §eTemper §7(Schmied) an seiner Schmiede an der Minenstraße — einen Booster einsetzen."
@@ -559,12 +521,6 @@ quests:
   lullaby_seed:
     title: "Was der Same fraß"
     description: "Steig durch den Schlund hinab zum Letzten Samen. Komm am Unbroken vorbei, besiege Nihil und komm zurück zum Gärtnerjungen."
-  welcome_aboard:
-    title: "Willkommen an Bord"
-    description: "Sprich mit dem Forager oben am Hügel über Anker Harbour."
-  gather_wood:
-    title: "Egons Holzlauf"
-    description: "Fäll Eiche mit der Axt des Foragers (schlag den Stamm, bis er fällt) und bring Egon 10 Stämme."
   forge_coal:
     title: "Kohle für die Schmiede"
     description: "Bring dem Quartermaster 20 Kohle vom Ore Ridge."
@@ -693,43 +649,22 @@ quests:
     description: "Dock Scaler will einen Trophy Fish. Bauern düngen T4-Erde mit Fischmehl; T5-Kämpfer füttern ihre Platte mit Schuppen."
 
 dialogs:
-  egon_kit_capital:
-    - "Zehn Stämme, gezählt. Dein Kit: Spitzhacke, Schwert, Hacke, Rüstung. Maus drüber zeigt die Werte."
-    - "Alles andere steckt im §eJournal§f auf Platz 9. Unter Atlas › §eTeleports§f › Hauptstadt wartet §dMiss Ledger§f."
   vex_combat_intro:
     - "Sergeant Vex. Kämpfen heißt hier nicht: Klick halten und beten."
-    - "Rüstung an — Egons ganzes Kit — und eine Klinge in die Hand. Dann sieh mich an."
+    - "Rüstung an und eine Klinge in die Hand. Dann sieh mich an."
   vex_combat_drill:
     - "Sergeant Vex. Dauerklicken bringt dich da draußen um. Also drillen wir an meinem Golem."
     - "Gelbes §e!§f heißt parieren, rotes §c!!§f heißt rollen. Beide erst, wenn das Zeichen §agrün§f wird."
     - "Dann drei volle Schläge am Stück: ein §6Finisher§f. Deine Tasten stehen über deiner Hotbar. Bereit?"
   # ---------------------------------------------------------------- gates
-  fishing_before_egon:
-    - "Moment. Erst Egon fertig machen — dann reden wir übers Angeln."
-  tutorial_blocked:
-    - "Noch nicht, {player}. Dieser Schalter öffnet nach der Orientierung."
-    - "Miss Ledger stempelt dich durch. Dann gehör ich ganz dir."
-  ledger_blocked:
-    - "Zu früh, {player}. Kein Kit, kein Loadout."
-    - "§aEgon§f, am Hafenpier. Zehn Eiche — der Forager zeigt dir wie."
-    - "Dann öffne ich deine Skills. Keine Minute früher."
-  egon_intro:
-    - "Egon. Ich rüste Neue aus, {player}. Zehn Eiche, und das Kit gehört dir."
-    - "Der §eForager§f oben am Hügel leiht dir eine Axt."
-  egon_arrival_call:
-    - "Hey — neues Gesicht! Hier drüben, beim grünen Leuchten."
-  egon_greet_near:
-    - "Das bin ich. Rechtsklick — ich beiße nicht, ich rüste aus."
-  egon_kit_handoff:
-    - "Zehn Stämme. Zweimal gezählt. Hier ist dein Kit — Spitzhacke, Schwert, Hacke, Rüstung."
-    - "Die Rüstung ist gebraucht. Vorbesitzer ist in Rente. Größtenteils friedlich."
-    - "Der §eQuartermaster§f sitzt hinter dem kleinen Markt. Na los, {player}."
-  lumberjack_intro:
-    - "Egon will zehn Eichenstämme. Dafür brauchst du eine Axt, und ich bin der Forager."
-    - "Fällen ist einfach: Schlag mit der Axt gegen den Stamm. Jeder Schlag macht die Kerbe tiefer."
+  egon_flavor:
+    - "Fische gibt es bei Tackle, Ware beim Händler, {player}."
+    - "Das Pferd bleibt an Land. Der Pier hat genug Hufe gesehen."
+  lumberjack_flavor:
+    - "Ich bin der Forager, {player}. Fällen ist einfach: Schlag mit der Axt gegen den Stamm. Jeder Schlag macht die Kerbe tiefer."
     - "Manchmal leuchtet eine Stelle am Stamm golden. Triffst du sie, zählt der Schlag doppelt."
     - "Ist die Kerbe durch, fällt der Baum von dir weg. Bessere Äxte brauchen weniger Schläge."
-    - "Schau mir einmal zu. Dann gehört die Axt dir, und Egon kriegt seine Eiche."
+    - "Drei Eiche und zwei Stöcke ergeben ein Kindling Hatchet. Es steht im Rezeptbuch."
   quartermaster_intro:
     - "Quartermaster. Ich brauche §e20 Kohle§f vom §eOre Ridge§f, dem Hügel hinter dem kleinen Markt."
     - "Der gelbe Pfeil oben zeigt den Weg."
@@ -1341,7 +1276,7 @@ dialogs:
   harbourmaster_intro:
     - "Quill. Tallymann. Jede Kiste von diesem Pier steht in meinem Buch. Und alles, was vorbeifliegt."
     - "Behalt den Nordrand im Auge — wenn die §bHalcyon§f einläuft, bleibt der ganze Hafen stehen und guckt."
-    - "Neu hier? Erst §eEgon§f auf dem Pier. Danach komm wieder, dann find ich was Nützliches für dich."
+    - "Neu hier? Schau dich erst um. Danach komm wieder, dann find ich was Nützliches für dich."
   crane_hand_intro:
     - "Haul. Ich bewege, was die Halcyon bringt und was die Boote vergessen."
     - "Der Stapel geht auf den Kahn, der Kahn geht zum Markt, der Markt geht in deine Taschen."
@@ -1386,16 +1321,6 @@ completed:
   default:
     - "Wir sind quitt. Sagt das Klemmbrett."
     - "Geh und mach jemand anderem den Tag ein bisschen schlechter."
-  egon:
-    orientation:
-      - "Dein nächster Halt steht im §egelben Balken oben§f. Trau ihm mehr als mir."
-      - "Verlaufen? Journal › Atlas › §eTeleports§f › Hauptstadt. §dMiss Ledger§f regelt den Rest."
-    default:
-      - "Willkommen an Land, {player}. Keiner segelt unvorbereitet rüber, und du auch nicht."
-      - "Als Nächstes: der §eCraftsman§f in Tempers Schmiede an der Minen-Straße. Da wird deine Spitzhacke besser."
-    after_coal:
-      - "Hält das Kit, {player}? Gut. Sag's mir nicht, wenn nicht."
-      - "Am Pier ist Ruhe. §bTackle§f angelt ganz vorne, falls du 'ne Rute willst."
   lumberjack:
     - "Die Kerbe kennst du schon. Gut. Die großen Bäume stehen in Eastwood und Southwood."
     - "Bessere Äxte brauchen weniger Schläge. Die stehen im Rezeptbuch."
@@ -1552,7 +1477,6 @@ talk:
     ledger_roads: "Frag mich nach einem Weg, wann immer du magst: die Skill-Inseln, die Borderlands, das Kolosseum."
     ledger_hook_status: "Jetzt der Haken: Cinder, Borderlands, östlich der Schmiede."
     ledger_open: "Pferd und Haken: Jetzt gehört dir die ganze Insel. Sprich mich an, wenn du einen Weg willst, ich schick dich überall hin."
-    egon_hello: "Fische gibt's bei Tackle, Ware beim Händler. Das Pferd bleibt an Land."
   any:
     not_me: "Schöne Ausbeute, {player}. Das geht an §e{0}§f — nicht an mich."
     items_first: "Die Hände sehen leer aus, {player}. Erst die Items."
@@ -1560,16 +1484,6 @@ talk:
     nothing_here: "Hier gibt's gerade nichts für dich."
     first_equipment: "Deine erste Ausrüstung ist fertig."
     to_work: "An die Arbeit."
-  lumberjack:
-    replay: "Immer noch am Zuschauen, {player}? Nochmal. Zähl die Schläge mit."
-    egon_first: "Erst Egon, {player}. Der hat den Papierkram. Dann hacken wir."
-    lesson: "Egon schickt dich? Klar tut er das. Dann Axt-Lektion."
-    take_axe: "Nimm die Axt. Schau mir einmal zu — langsam — dann hackst du."
-    click_trunk: "Schlag mit der Axt gegen den Stamm, bis die Kerbe durch ist."
-    ten_oak: "Zehn Eichenstämme zu §eEgon §fam Pier."
-    demo_chop: "Schlag den Stamm, bis die Kerbe durch ist. Die goldene Stelle zählt doppelt."
-    demo_egon: "Zehn Eichenstämme zu Egon am Pier."
-    axe_now: "Die Axt gehört dir. Schlag einen §eEichenstamm§f, bis er fällt. Gold zählt doppelt."
   quartermaster:
     coal_logged: "Kohle verbucht. Danke, {player}. Ehrlich."
     mines_tp: "Der Minen-Teleport ist offen — Journal › Atlas › Teleports, oder tipp §e/mines§f."
@@ -1636,8 +1550,6 @@ talk:
     codex_next: "Jetzt dein §eCodex§f — oben links auf derselben Seite, oder §e/codex§f."
     loadout_set: "Da, dein erstes Talent. Es wird stärker, während sein Skill levelt."
     autopickup_on: "Hörst du das? Level §e5§f, {player}. Drops fliegen jetzt zu dir — Auto-Pickup."
-    early_egon: "§aEgon§f, Hafenpier. Zehn Eiche. Dann komm zurück."
-    early_kit: "Zu früh, {player}. Erst das Kit, dann Talente."
     skill_ok: "Skill sitzt. Gut. Gestempelt."
     next_fields: "Als Nächstes: die Felder. §eFarmer§f braucht Weizen, §eLark§f macht Pets. Dann zurück zu mir."
     fields_farmer: "Wenn du so weit bist: die Felder. §eFarmer§f braucht Weizen — ernten, Vögel verscheuchen."
@@ -1775,7 +1687,6 @@ talk:
     catch_done: "Fang gezählt. Leine frei. Meer noch voll."
     rod_tip: "Guck dir mal deine Rute an — manche Tools leveln hier."
     eldervale_pitch: "Lust auf größere Fische? §bFishing-Insel§f, weit im Westen. Der Pfeil zeigt aufs Pad."
-    eldervale_later: "Größeres Wasser im Westen — §bFishing-Insel§f. Erst deine Runde bei Ledger fertig machen."
     # P-F desk — after the lesson (Fishing Eldervale pitch + pad arrow)
     desk:
       open: "Der Hafen ist zum Üben, {player}. Echtes Wasser gibt's auf der §bFishing-Insel§f — der Pfeil zeigt aufs Pad."
@@ -1922,7 +1833,7 @@ talk:
     combat_kit: "Vor dem Ödland: ein Combat-Talent in einen Talent-Platz, Schadens-Booster an die Klinge."
     combat_pass: "Ausreichend. Bestanden — für heute."
     combat_tempo: "Jede Klinge hat ihr §e⚡ Tempo§f, es steht auf dem Item. Dolche schnell, Hämmer langsam. Zuschlagen, wenn das Fadenkreuz voll ist."
-    combat_armour: "Rüstung in die Rüstungsslots, {player}. Egons ganzes Kit. Dann die Klinge."
+    combat_armour: "Rüstung in die Rüstungsslots, {player}. Alles davon. Dann die Klinge."
     combat_blade: "Rüstung: passt. Hände: leer. §eKlinge§f in die Haupthand, {player}."
     combat_go: "Gut. Kit an, Klinge hoch. Dann sieh mich an."
     # Combat drill (tutorial/CombatTeach.java)
@@ -1948,12 +1859,9 @@ talk:
     death_care: "Vier §8Coal Booster§7. Quittung schreib ich nicht. Setz sie am Amboss ein — oder friss wieder Dreck."
     death_gear: "Probleme? Combat-Set + Booster. Rezeptbuch und Amboss. Dann die zehn fertig machen."
     death_temper: "Probleme? §eTemper§7 bringt dir Booster bei. Das Combat-Set steht im Rezeptbuch."
-    ledger_first: "Warte, {player}. §dMiss Ledger§f stempelt die Orientierung erst zu. Dann reden wir über Stahl."
     # Red thread — gear check before the first "go fight" (once, skippable)
     check_armour: "Gear-Check, {player}. …Keine Rüstung. Mutig. Und dumm."
-    check_armour_fix: "Egons Kit — die Rüstung gehört in die Rüstungsslots. Dann komm wieder."
-    check_boost: "Gear-Check. Rüstung: passt. Klinge: nackt."
-    check_boost_fix: "§eTemper§f fust Booster, auf dem Weg zur Capital. Dann gehen die zehn schneller."
+    check_armour_fix: "Was du an Rüstung dabeihast, gehört in die Rüstungsslots. Dann komm wieder."
     chip_gear: "Ich rüste auf."
     chip_ready: "Bin trotzdem bereit."
     gear_ok: "Klug. Ich bin hier. Am Brüllen."
@@ -1995,29 +1903,6 @@ talk:
     open: "Die Schmiede ist heiß, {player}. Blaupausen-Tool + Upgrade Stone. Ich mach den Tisch auf."
   root_cellar:
     first: "Mühlstein-Speisekammer, Schätzchen. Compacted Crops rein, feine Vorräte raus."
-  redirect:
-    vex_gate: "§cSergeant Vex§f, Tor zu den Borderlands. Er drillt Rookies."
-    temper_south: "§eTemper§f, Südstraße Richtung Minen. Booster."
-    ledger_capital: "§dMiss Ledger§f, Hauptstadt. Journal › Atlas › Teleports, oder §e/capital§f."
-    egon_oak: "§aEgon§f wartet auf seine Eiche. Pier."
-    forager: "§aDer Forager§f, oben am Hügel hinter dem Pier. Eiche, fällen, wohin du willst."
-    egon_pier: "§aEgon §fam Pier. Er rüstet dich aus — da fängt alles an."
-    lead: "Wo du eigentlich hingehörst:"
-    ledger_fields: "§eMiss Ledger §fschließt die Orientierung nach den Feldern."
-    egon: "§aEgon §fam Pier — erst Eiche. Dann der Quartermaster."
-    quartermaster: "§eQuartermaster §fhinter dem kleinen Markt — als Nächstes Kohle."
-    foreman: "§eShaft Foreman §fan der Shabby Mine — seine Schicht fertig machen."
-    temper: "§eTemper §f— Schmied. Einen Booster einsetzen, dann weiter."
-    ledger_skills: "§dMiss Ledger §fin der Capital — Skills und Talente im Journal."
-    farmer: "§eFarmer §fauf den Feldern — als Nächstes Weizen."
-    lark: "§dLark §fam Zaun — ein Fang für seine Sammlung."
-    stamp: "§dMiss Ledger §fschließt die Orientierung. Hol dir den Stempel."
-  gate:
-    orientation_first: "§eErst die Orientierung. §7Miss Ledger stempelt dich durch — folg dem gelben Balken."
-    ledger_kit_first: "§eErst Egons Kit. §7Zehn Eiche am Hafenpier, dann zeig ich dir die Talente."
-    kit_first: "§eErst Egons Kit. §7Zehn Eiche am Hafenpier."
-    ledger_foreman_first: "§eErst der Shaft Foreman. §7Minenschicht, dann öffnen wir Skills."
-    tutorial_first: "§eErst das Tutorial. §7Miss Ledger schließt die Orientierung nach den Feldern."
 
 # CastBook voice sheet (German). Fields mirror npc/CastBook.java:
 #   accept / decline (reply chips) · on_accept / on_decline (reaction) · returning (repeat visit)
@@ -2480,24 +2365,18 @@ talk:
 
 cast:
   egon:
-    accept: "Zeig mir die Eiche."
-    decline: "Später, Egon."
-    on_accept: ["Gut. Ab zum Forager."]
-    on_decline: ["Der Pier läuft nicht weg. Ich auch nicht."]
-    returning:
-      - "§eForager§f, oben am Hügel. Zehn Eiche, {player}."
-    greet_new: ["He, {player}! Hier rüber — am Pier gibt's Arbeit.", "Neues Gesicht. Pier. Zu mir. Jetzt."]
-    greet: ["Hält das Kit, {player}?", "{player}. Noch am Stück. Gutes Kit."]
-    greet_grad: ["Schau dich an, {player}. Fast gefährlich.", "Das Kit hat sich bezahlt gemacht. Schön."]
-    idle: ["Wer legt ständig Fisch auf meine Kisten?", "Eiche. Immer Eiche. Keiner bringt Birke.", "Dreißig Jahre Rookies. Ich zähl noch mit."]
+    greet_new: ["Neues Gesicht auf meinem Pier. Pass auf die Kisten auf, {player}.", "Morgen, {player}. Taue links, Teer rechts, Füße weg von beidem."]
+    greet: ["{player}. Noch trocken? Gut.", "Wieder am Pier, {player}? Die Möwen haben dich vermisst."]
+    greet_grad: ["Schau dich an, {player}. Fast gefährlich."]
+    idle: ["Wer legt ständig Fisch auf meine Kisten?", "Tau. Immer Tau. Keiner bringt Teer.", "Dreißig Jahre auf diesem Pier. Ich zähl die Kisten noch."]
     farewell: ["Pass auf die Kante auf. Das Wasser ist kalt, und ich spring nicht."]
     topics:
       - label: "Wer bist du eigentlich?"
-        lines: ["Egon. Ich rüste Leute aus. Steht schon im Namen.", "Dreißig Jahre auf diesem Pier. Rookies kommen nass an und gehen gepanzert."]
+        lines: ["Egon. Ich rüste Boote aus. Steht schon im Namen.", "Dreißig Jahre auf diesem Pier. Boote kommen nackt an und gehen aufgetakelt."]
       - label: "Was ist das hier?"
-        lines: ["Anker Harbour. Boote rein, Rookies raus.", "Die Capital ist die Straße rauf. Dahinter die Minen. Nichts überstürzen."]
+        lines: ["Anker Harbour. Boote rein, Fracht raus.", "Die Capital ist die Straße rauf. Dahinter die Minen."]
       - label: "Irgendwelche Tipps?"
-        lines: ["Achte auf den §egelben Pfeil§f. Der ist schlauer als die meisten, die ich ausgerüstet hab.", "Und rede mit Leuten. Die halbe Hafenmeile berät gratis. Die andere Hälfte kassiert."]
+        lines: ["Rede mit den Leuten. Die halbe Hafenmeile berät gratis. Die andere Hälfte kassiert.", "Und bleib von der Kranseite weg, wenn er schwenkt."]
     greet_legend: ["Wetter ist gut, {player}. Nur nicht Richtung Veil segeln."]
     greet_doubt: ["{player}. Siehst du eine Fähre ohne Ruderer? Nicht winken."]
     story:
@@ -2505,13 +2384,7 @@ cast:
       legend: ["Nebelwand hinter den äußeren Bojen. Da segelt man nie durch.", "Alte Seemannsregel. Keiner weiß, von wem. Jeder hält sich dran."]
       doubt: ["Die Fischer schwören, am alten Königskai liegt eine Fähre. Keiner rudert.", "Ich segel da nicht hin. Du auch nicht."]
   lumberjack:
-    accept: "Her mit der Axt."
-    decline: "Vielleicht später."
-    on_accept: ["Schau zu."]
-    on_decline: ["Die Bäume warten. Können sie gut."]
-    returning:
-      - "Schlag den Stamm, bis die Kerbe durch ist, die goldene Stelle zählt doppelt. Zehn Eiche für §eEgon§f, {player}."
-    greet_new: ["Axt-neugierig, {player}? Egon hat dich geschickt, oder?"]
+    greet_new: ["Axt-neugierig, {player}? Gut. Bäume fällen sich nicht von selbst."]
     greet: ["{player}! In letzter Zeit Bäume fallen hören?", "Schon Muskelkater, {player}? Gut."]
     greet_grad: ["Da ist ja der Holzfäller-Profi. Die Bäume tuscheln immer noch über dich, {player}."]
     idle: ["Baum fällt!… sorry. Gewohnheit.", "Die Eiche guckt mich komisch an.", "Birke ist nur Eiche, die aufgegeben hat.", "Nenn mich Forager. Klingt netter."]
@@ -3056,7 +2929,7 @@ cast:
       - label: "Was ist die Halcyon?"
         lines: ["Versorgungs-Himmelsschiff. Kommt alle paar Glocken über den Nordrand.", "Lässt eine Kiste am Seil runter, ein Kahn fängt sie. Meistens."]
       - label: "Wo fang ich an?"
-        lines: ["§eEgon§f auf dem Pier rüstet die Grünschnäbel aus. Dann folg dem gelben Pfeil.", "Danach? Dieser Hafen hat mehr Geschichten als Seepocken."]
+        lines: ["§dMiss Ledger§f in der Capital weiß, wo es für dich langgeht. Der gelbe Pfeil kennt den Weg.", "Danach? Dieser Hafen hat mehr Geschichten als Seepocken."]
   crane_hand:
     greet_new: ["Kopf einziehen, {player}. Der Kran tut's nicht."]
     greet: ["{player}! Weg vom Haken."]

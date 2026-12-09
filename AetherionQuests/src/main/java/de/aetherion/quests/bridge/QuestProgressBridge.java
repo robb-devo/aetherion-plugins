@@ -218,43 +218,9 @@ public final class QuestProgressBridge {
         return manager.getQuestState(player, quest) == QuestState.COMPLETED;
     }
 
-    /**
-     * Harbour wood stays locked until the Forager hands over the axe (his demo no longer blocks).
-     * Quests missing → allow (singleplayer / offline tooling).
-     */
+    /** Trees are open to everyone: the wood errand that used to unlock them is gone (2026-12-09). */
     public static boolean canChopTrees(Player player) {
-        if (player == null) {
-            return false;
-        }
-        QuestManager manager = manager();
-        if (manager == null) {
-            return true;
-        }
-        try {
-            if (de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, manager)) {
-                return true;
-            }
-        } catch (Throwable ignored) {
-        }
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        if (plugin != null && plugin.getPlayerQuestStorage() != null
-                && plugin.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), "forager_chop_unlocked")) {
-            return true;
-        }
-        Quest timber = find(manager, "gather_wood");
-        if (timber == null) {
-            return true;
-        }
-        QuestState state = manager.getQuestState(player, timber);
-        if (state == QuestState.COMPLETED || state == QuestState.READY) {
-            return true;
-        }
-        // Legacy softlock: already felled something on this quest before the gate existed.
-        if (state == QuestState.ACTIVE && manager.getProgress(player, timber.getId(), "OAK_LOG") > 0) {
-            unlockForagerChop(player);
-            return true;
-        }
-        return false;
+        return player != null;
     }
 
     /** Called when the Forager chop demo finishes (or cannot play). */

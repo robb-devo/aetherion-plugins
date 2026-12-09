@@ -454,7 +454,6 @@ public final class QuestHint {
             return false;
         }
         return switch (npc) {
-            case "egon", "lumberjack" -> stillNeeds(questManager, player, "gather_wood");
             case "quartermaster" -> stillNeeds(questManager, player, "forge_coal");
             case "foreman" -> stillNeeds(questManager, player, "first_shift");
             // Craftsman: the Mining Pickaxe, then (after the Foreman's iron pay) the Mining Pickaxe 2.
@@ -528,7 +527,7 @@ public final class QuestHint {
         }
         return switch (npcId.toLowerCase(Locale.ROOT)) {
             // Craftsman and Foreman are the first mainland goals of Morningbell graduates: their arrow stays.
-            case "egon", "lumberjack", "quartermaster", "ledger", "lark" -> true;
+            case "quartermaster", "ledger", "lark" -> true;
             default -> false;
         };
     }

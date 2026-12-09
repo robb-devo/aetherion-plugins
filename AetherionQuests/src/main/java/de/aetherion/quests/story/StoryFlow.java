@@ -64,15 +64,6 @@ public final class StoryFlow {
         if (!story && !GIVERS.contains(id)) {
             return false;
         }
-        if (!QuestStoryGate.tutorialDone(player, qm)) {
-            if (!story) {
-                return false;
-            }
-            speak(player, npc, dm, "story_" + id + ".before", null);
-            QuestStoryGate.redirectToTutorial(player, npc.getName());
-            return true;
-        }
-
         if ("ferryman".equals(id) && !onExile(player)) {
             // This side of the Veil he is the ferry: the writ when it's due, otherwise his desk, which either
             // casts off or says exactly what is still missing. Later beats he gives (the Captain) wait for the far shore.

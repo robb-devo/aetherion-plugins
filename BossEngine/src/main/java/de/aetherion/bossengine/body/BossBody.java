@@ -389,6 +389,26 @@ public final class BossBody {
         plugin.getServer().getScheduler().runTaskLater(plugin, this::remove, glide + 2L);
     }
 
+    /** The body of this mob goes now (the boss left, was removed or replaced); nothing happens when it has none. */
+    public static void drop(Entity mob) {
+        BossBody body = of(mob);
+        if (body != null) {
+            body.remove();
+        }
+    }
+
+    /**
+     * Once a second from the engine: a body whose mob is gone goes too. A body is normally ticked by whoever drives
+     * its boss and notices that itself; this is for the boss nobody drives any more.
+     */
+    public static void sweep() {
+        for (BossBody body : new ArrayList<>(LIVE.values())) {
+            if (!body.removed && !body.shattering && (!body.mob.isValid() || body.mob.isDead())) {
+                body.remove();
+            }
+        }
+    }
+
     /** Takes the body away. The mob stays unseen: a boss whose body goes is about to go itself. */
     public void remove() {
         if (removed) {

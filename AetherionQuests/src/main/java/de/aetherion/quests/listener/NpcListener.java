@@ -375,12 +375,9 @@ public class NpcListener implements Listener {
             QuestNPC npc
     ) {
 
-        // First fifteen minutes (2026-11-29): Miss Ledger welcomes once and points along the thread; Egon says his
-        // harbour line once; Temper shoes the first horse from six iron of your own (the Craftsman's part included).
+        // First fifteen minutes (2026-11-29): Miss Ledger welcomes once and points along the thread; Temper shoes
+        // the first horse from six iron of your own (the Craftsman's part included).
         if ("ledger".equalsIgnoreCase(npc.getId()) && FirstSteps.ledger(player, npc, questManager)) {
-            return;
-        }
-        if ("egon".equalsIgnoreCase(npc.getId()) && FirstSteps.egon(player, npc, questManager)) {
             return;
         }
         if ("booster_tutor".equalsIgnoreCase(npc.getId()) && MountChain.temper(player, npc)) {
@@ -391,16 +388,10 @@ public class NpcListener implements Listener {
             return;
         }
 
-        // Active TALK objectives (e.g. welcome_aboard → lumberjack) win over the NPC's own quest.
+        // An active TALK objective wins over the NPC's own quest.
         Quest talkQuest = findActiveTalkQuest(player, npc);
         if (talkQuest != null) {
-            // Forager is a waypoint, not a real turn-in — no QUEST COMPLETE fanfare.
-            boolean silentWaypoint = "welcome_aboard".equalsIgnoreCase(talkQuest.getId())
-                    && "lumberjack".equalsIgnoreCase(npc.getId());
-            questManager.completeQuest(player, talkQuest, !silentWaypoint);
-            if (silentWaypoint) {
-                handoffForagerOnboarding(player, npc);
-            }
+            questManager.completeQuest(player, talkQuest, true);
             return;
         }
 
@@ -422,39 +413,6 @@ public class NpcListener implements Listener {
                 }
             }
         }
-
-        // Egon receives gather_wood deliveries even though the Forager starts that quest.
-        if ("egon".equalsIgnoreCase(npc.getId())) {
-            Quest timber = questManager.getQuest("gather_wood");
-            if (timber != null) {
-                QuestState timberState = questManager.getQuestState(player, timber);
-                if (timberState == QuestState.ACTIVE || timberState == QuestState.READY) {
-                    tryTurnIn(player, npc, timber);
-                    return;
-                }
-            }
-        }
-
-        // Re-play chop demo if they left mid-lesson (quest active, still locked).
-        if ("lumberjack".equalsIgnoreCase(npc.getId())) {
-            Quest timber = questManager.getQuest("gather_wood");
-            AetherionQuests aq = AetherionQuests.getInstance();
-            boolean locked = aq == null || aq.getPlayerQuestStorage() == null
-                    || !aq.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), "forager_chop_unlocked");
-            if (timber != null
-                    && questManager.getQuestState(player, timber) == QuestState.ACTIVE
-                    && locked) {
-                org.bukkit.Location at = resolveNpcLocation(npc);
-                npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "lumberjack.replay", "Still watching, {player}? One more time. Count the hits."));
-                if (at != null) {
-                    playForagerDemo(player, at);
-                } else {
-                    de.aetherion.quests.bridge.QuestProgressBridge.unlockForagerChop(player);
-                }
-                return;
-            }
-        }
-
 
         String questId =
                 npc.getQuestId();
@@ -503,42 +461,9 @@ public class NpcListener implements Listener {
 
         if (state == QuestState.AVAILABLE) {
 
-            // Fields done → Miss Ledger stamps first. Vex is a road *after* the stamp, not a bypass.
-            if ("lesson_steel".equalsIgnoreCase(quest.getId())
-                    && de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)
-                    && !de.aetherion.quests.util.QuestStoryGate.graduated(player, questManager)) {
-                npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "vex.ledger_first",
-                        "Hold up, {player}. §dMiss Ledger§f stamps orientation shut first. Then we talk steel."));
-                de.aetherion.quests.ui.QuestHint.show(player, "ledger", "Miss Ledger");
-                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                        de.aetherion.quests.lang.LangPack.ui(player, "tip.to_ledger", "→ Miss Ledger · or /capital"),
-                        net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
-                return;
-            }
-
             // Sergeant Vex: one gear check before the first "go fight" (soft — once, skippable).
             if ("lesson_steel".equalsIgnoreCase(quest.getId()) && vexGearCheck(player, npc)) {
                 return;
-            }
-
-            // Timber run is unlocked by Egon's pier handshake first.
-            if ("gather_wood".equalsIgnoreCase(quest.getId())) {
-                Quest welcome = questManager.getQuest("welcome_aboard");
-                if (welcome != null
-                        && questManager.getQuestState(player, welcome) != QuestState.COMPLETED) {
-                    npcSay(player, npc,
-                            de.aetherion.quests.lang.LangPack.say(player, "lumberjack.egon_first", "Egon first, {player}. He's got the paperwork. Then we chop."));
-                    return;
-                }
-            }
-
-            // Orientation act cards: Act II opens at Miss Ledger, Act III at Sergeant Vex (once each).
-            if ("lesson_manager".equalsIgnoreCase(quest.getId())
-                    && de.aetherion.quests.util.QuestStoryGate.ledgerUnlocked(player, questManager)) {
-                de.aetherion.quests.tutorial.OrientationWatch.actCard(player, 2);
-            } else if (de.aetherion.quests.tutorial.CombatTeach.QUEST_ID.equalsIgnoreCase(quest.getId())
-                    && de.aetherion.quests.util.QuestStoryGate.spineGateFail(player, questManager, quest.getId()) == null) {
-                de.aetherion.quests.tutorial.OrientationWatch.actCard(player, 3);
             }
 
             // Skill 20 at a skill desk: its signature quest, offered in one line instead of the delivery intro (E3)
@@ -566,11 +491,6 @@ public class NpcListener implements Listener {
          *
          * Aktive DELIVER-Objectives werden direkt
          * beim Quest-NPC abgegeben.
-         *
-         * Beispiel Egon:
-         *
-         * Welcome Aboard
-         * 10 Oak Logs
          *
          * =====================================================
          */
@@ -647,7 +567,7 @@ public class NpcListener implements Listener {
                     && !quest.getTurnInNpcId().equalsIgnoreCase(npc.getId())) {
                 questManager.syncDeliverProgress(player);
                 if (questManager.areAllObjectivesComplete(player, quest)) {
-                    String turnIn = quest.hasTurnInNpc() ? quest.getTurnInNpcId() : "Egon";
+                    String turnIn = quest.getTurnInNpcId();
                     QuestNPC turnNpc = de.aetherion.quests.npc.QuestNPCRegistry.getNPC(turnIn);
                     String turnName = turnNpc != null ? turnNpc.getName() : turnIn;
                     npcSay(player, npc,
@@ -710,39 +630,6 @@ public class NpcListener implements Listener {
     }
 
 
-    /**
-     * After Egon's TALK step: Forager teaches chop, grants axe quest, points back to the pier.
-     */
-    private void handoffForagerOnboarding(Player player, QuestNPC npc) {
-        AetherionQuests plugin = AetherionQuests.getInstance();
-
-        // One line, the axe, and the trees are open at once: people go straight for a trunk, so the demo beside
-        // him is there to watch, never a wait.
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "lumberjack.axe_now",
-                "The axe is yours. Hit an §eoak trunk§f until it falls. Gold counts double."));
-        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                de.aetherion.quests.lang.LangPack.ui(player, "tip.chop_now", "→ Hit an oak trunk · gold spot counts double · 10 oak for Egon"),
-                net.kyori.adventure.text.format.NamedTextColor.GOLD
-        ));
-        Quest timber = questManager.getQuest("gather_wood");
-        if (timber != null
-                && questManager.getQuestState(player, timber) == QuestState.AVAILABLE) {
-            questManager.startQuest(player, timber);
-        }
-        de.aetherion.quests.bridge.QuestProgressBridge.unlockForagerChop(player);
-
-        org.bukkit.Location at = resolveNpcLocation(npc);
-        if (plugin == null || at == null) {
-            return;
-        }
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
-                playForagerDemo(player, at);
-            }
-        }, 30L);
-    }
-
-
     private static org.bukkit.Location resolveNpcLocation(QuestNPC npc) {
         if (npc.getEntityId() != null) {
             org.bukkit.entity.Entity entity = org.bukkit.Bukkit.getEntity(npc.getEntityId());
@@ -756,20 +643,6 @@ public class NpcListener implements Listener {
         }
         return null;
     }
-
-
-    private static void playForagerDemo(Player player, org.bukkit.Location near) {
-        de.aetherion.core.api.ForageAccess foraging = de.aetherion.core.api.AetherServices.foraging();
-        if (foraging != null) {
-            foraging.playChopDemo(player, near);
-            return;
-        }
-        LivingNpcProfile.say(player, "lumberjack", "Forager",
-                de.aetherion.quests.lang.LangPack.say(player, "lumberjack.demo_chop", "Hit the trunk until the notch is through. The gold spot counts double."));
-        LivingNpcProfile.say(player, "lumberjack", "Forager",
-                de.aetherion.quests.lang.LangPack.say(player, "lumberjack.demo_egon", "Ten oak logs to Egon on the pier."));
-    }
-
 
 
     /*
@@ -1065,15 +938,6 @@ public class NpcListener implements Listener {
 
 
     private void handleSurveyorVisit(Player player, QuestNPC npc) {
-        // Surveyor + hunt are post-tutorial — never enable trolls mid-orientation.
-        if (de.aetherion.quests.util.QuestStoryGate.blockedByTutorial(player, questManager, npc.getId())) {
-            if (dialogManager.isSpeakingWith(player, npc)) {
-                return;
-            }
-            dialogManager.startDialog(player, npc);
-            return;
-        }
-
         if (!hasStampedAnyBlueprint(player) && !playerHasSurveyorBlueprint(player) && !blueprintHuntOpen(player)
                 && !de.aetherion.quests.listener.Strands.trollsReady(player)) {
             // 2026-12-03 (Robb): trolls and pages only for a kitted miner; before that he says what is missing
@@ -1412,8 +1276,6 @@ public class NpcListener implements Listener {
         }
         npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "ledger.next_temper",
                 "Next: §eTemper§f, south road toward the Mines. Boosters — the other half of your build."));
-        afterSpeech(player, () -> de.aetherion.quests.util.QuestStoryGate.point(player,
-                de.aetherion.quests.util.QuestStoryGate.nextStop(player, questManager)));
     }
 
     private static String signatureOfferLine(Player player, String questId) {
@@ -1505,8 +1367,6 @@ public class NpcListener implements Listener {
             npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "booster_tutor.next_lark",
                     "Next: §dLark§f at the Fields fence. He hands you Catch Spheres, you bring back a pet."));
         }
-        afterSpeech(player, () -> de.aetherion.quests.util.QuestStoryGate.point(player,
-                de.aetherion.quests.util.QuestStoryGate.nextStop(player, questManager)));
     }
 
     private void briefFarmerNext(Player player, QuestNPC npc) {
@@ -1553,8 +1413,6 @@ public class NpcListener implements Listener {
         if (!de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)) {
             npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "lark.next_vex",
                     "Next: §cSergeant Vex§f at the Borderlands gate. Bring the pet, it likes a fight."));
-            afterSpeech(player, () -> de.aetherion.quests.util.QuestStoryGate.point(player,
-                    de.aetherion.quests.util.QuestStoryGate.nextStop(player, questManager)));
             return;
         }
         if (!de.aetherion.quests.util.QuestStoryGate.graduated(player, questManager)) {
@@ -1626,9 +1484,9 @@ public class NpcListener implements Listener {
             LivingNpcProfile.say(player, npc, de.aetherion.quests.lang.LangPack.say(player, "ledger.refresher_desk", "Need a refresher? Here's the desk."));
             if (plugin != null) {
                 dialogManager.afterDialog(player, () ->
-                        de.aetherion.quests.ui.EgonBriefingGUI.open(player, "Miss Ledger"));
+                        de.aetherion.quests.ui.LedgerBriefingGUI.open(player, "Miss Ledger"));
             } else {
-                de.aetherion.quests.ui.EgonBriefingGUI.open(player, "Miss Ledger");
+                de.aetherion.quests.ui.LedgerBriefingGUI.open(player, "Miss Ledger");
             }
             return;
         }
@@ -1750,8 +1608,6 @@ public class NpcListener implements Listener {
             for (String line : de.aetherion.quests.tutorial.CombatTeach.passLines(player)) {
                 npcSay(player, npc, line);
             }
-            afterSpeech(player, () -> de.aetherion.quests.util.QuestStoryGate.point(player,
-                    de.aetherion.quests.util.QuestStoryGate.nextStop(player, questManager)));
             return;
         }
 
@@ -1814,44 +1670,9 @@ public class NpcListener implements Listener {
             npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "fisher.catch_done", "Catch counted. Line's clear. Sea's still full."));
             npcSay(player, npc,
                     de.aetherion.quests.lang.LangPack.say(player, "fisher.rod_tip", "Peek at your rod sometime — certain tools level up around here."));
-            if (de.aetherion.quests.util.QuestStoryGate.tutorialDone(player, questManager)) {
-                npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "fisher.eldervale_pitch",
-                        "Want bigger fish? §bFishing Isle§f, out west. Arrow's on the pad."));
-                afterSpeech(player, () -> pointFishPad(player));
-            } else {
-                // Mid-orientation: name the place, keep the tutorial arrow where it is.
-                npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "fisher.eldervale_later",
-                        "Bigger water out west — §bFishing Isle§f. Finish your rounds with Ledger first."));
-            }
-            return;
-        }
-
-        if ("gather_wood".equalsIgnoreCase(quest.getId())
-                || "egon".equalsIgnoreCase(npc.getId())) {
-            AetherionQuests plugin = AetherionQuests.getInstance();
-            // The kit handoff scene (StarterKitCeremony) is already in the air —
-            // Egon talks over it, one DialogPace beat per line (say queue).
-            String[] lines = de.aetherion.quests.lang.LangPack.dialogs(player, "egon_kit_capital", new String[] {
-                    "Ten logs, counted. Your kit: pickaxe, sword, hoe, armour. Hover an item to see its numbers.",
-                    "Everything else is in the §eNether Star§f, slot 9: your Manager. §eTeleports§f → Capital, §dMiss Ledger§f waits there."
-            });
-            for (String line : lines) {
-                npcSay(player, npc, line);
-            }
-            if (plugin != null) {
-                long afterLast = de.aetherion.quests.dialog.DialogPace.untilFree(player) + 4L;
-                de.aetherion.quests.dialog.DialogPace.whenFree(plugin, player, afterLast, () -> {
-                    if (player.isOnline()) {
-                        de.aetherion.quests.ui.QuestHint.show(player, "ledger", "Miss Ledger", "/capital");
-                        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                                de.aetherion.quests.lang.LangPack.ui(player, "tip.kit_to_capital",
-                                        "Kit on · Journal › Atlas › Teleports › Capital · or /capital"),
-                                net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
-                    }
-                });
-            } else {
-                de.aetherion.quests.ui.QuestHint.show(player, "ledger", "Miss Ledger", "/capital");
-            }
+            npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "fisher.eldervale_pitch",
+                    "Want bigger fish? §bFishing Isle§f, out west. Arrow's on the pad."));
+            afterSpeech(player, () -> pointFishPad(player));
             return;
         }
 
@@ -3042,27 +2863,23 @@ public class NpcListener implements Listener {
         }
         de.aetherion.quests.util.QuestStoryGate.CombatReadiness ready =
                 de.aetherion.quests.util.QuestStoryGate.combatReadiness(player, questManager);
-        if (ready == de.aetherion.quests.util.QuestStoryGate.CombatReadiness.READY) {
+        // Only the bare skin is worth a word. A plain blade is not: the road itself hands out the kit and its boosters,
+        // and Vex sends nobody to another craft.
+        if (ready != de.aetherion.quests.util.QuestStoryGate.CombatReadiness.NO_ARMOUR) {
             return false;
         }
         plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), flag);
         dialogManager.clearPendingChoice(player);
 
-        boolean armour = ready == de.aetherion.quests.util.QuestStoryGate.CombatReadiness.NO_ARMOUR;
-        String[] lines = armour
-                ? new String[] {
-                        de.aetherion.quests.lang.LangPack.say(player, "vex.check_armour", "Gear check, {player}. …No armour. Bold. Also stupid."),
-                        de.aetherion.quests.lang.LangPack.say(player, "vex.check_armour_fix", "Egon's kit — armour goes in the armour slots. Then come back.")
-                }
-                : new String[] {
-                        de.aetherion.quests.lang.LangPack.say(player, "vex.check_boost", "Gear check. Armour: fine. Blade: plain."),
-                        de.aetherion.quests.lang.LangPack.say(player, "vex.check_boost_fix", "§eTemper§f teaches boosters at his forge on the Mines road. The ten go faster.")
-                };
+        String[] lines = {
+                de.aetherion.quests.lang.LangPack.say(player, "vex.check_armour", "Gear check, {player}. …No armour. Bold. Also stupid."),
+                de.aetherion.quests.lang.LangPack.say(player, "vex.check_armour_fix", "Whatever armour you carry goes in the armour slots. Then come back.")
+        };
         for (String line : lines) {
             npcSay(player, npc, line);
         }
-        String tipKey = armour ? "tip.vex_armour" : "tip.vex_temper";
-        String tipEn = armour ? "Tip · Inventory → armour slots · Egon's kit" : "Tip · Temper · one booster first";
+        String tipKey = "tip.vex_armour";
+        String tipEn = "Tip · Inventory → armour slots";
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) {
@@ -3078,9 +2895,6 @@ public class NpcListener implements Listener {
                             net.kyori.adventure.text.format.NamedTextColor.GREEN,
                             () -> {
                                 npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "vex.gear_ok", "Smart. I'll be here. Shouting."));
-                                if (!armour) {
-                                    de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor", "Temper");
-                                }
                             },
                             false,
                             de.aetherion.quests.lang.LangPack.say(player, "vex.chip_gear", "I'll gear up.")
@@ -3111,7 +2925,7 @@ public class NpcListener implements Listener {
         if (talk == null || !talk.enabledFor(player)) {
             return false;
         }
-        java.util.Map<String, String[]> topics = de.aetherion.quests.ui.EgonBriefingGUI.talkTopics();
+        java.util.Map<String, String[]> topics = de.aetherion.quests.ui.LedgerBriefingGUI.talkTopics();
         java.util.List<de.aetherion.quests.talk.TalkUx.Choice> choices = new java.util.ArrayList<>();
         // Red thread: always one tap from "where do I go now?". TalkUx shows 5 chips max, so
         // Boosters moved behind "More topics…" (chest desk still has it; Temper teaches it).
@@ -3188,7 +3002,7 @@ public class NpcListener implements Listener {
         choices.add(new de.aetherion.quests.talk.TalkUx.Choice(
                 de.aetherion.quests.lang.LangPack.say(player, "ledger.desk.more", "More topics…"),
                 net.kyori.adventure.text.format.NamedTextColor.GRAY,
-                () -> de.aetherion.quests.ui.EgonBriefingGUI.open(player, "Miss Ledger"),
+                () -> de.aetherion.quests.ui.LedgerBriefingGUI.open(player, "Miss Ledger"),
                 false,
                 null
         ));
@@ -3199,7 +3013,7 @@ public class NpcListener implements Listener {
                 host.getServer().getScheduler().runTaskLater(host, () -> {
                     de.aetherion.quests.talk.TalkUx t = de.aetherion.quests.talk.TalkUx.get();
                     if (player.isOnline() && t != null && !t.choices(player, npc.getId(), npc.getName(), choices)) {
-                        de.aetherion.quests.ui.EgonBriefingGUI.open(player, "Miss Ledger");
+                        de.aetherion.quests.ui.LedgerBriefingGUI.open(player, "Miss Ledger");
                     }
                 }, 25L);
             }

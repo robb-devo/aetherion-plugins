@@ -15,7 +15,7 @@ public final class IsleLines {
             Map.entry("harbourmaster_intro", new String[] {
                     "Quill. Tallyman. Every crate off this pier goes in my book. So does anything that flies past.",
                     "Watch the north rim — when the §bHalcyon§f comes in, the whole harbour stops to look.",
-                    "New here? §eEgon§f on the pier first. Then come back and I'll find you something useful."
+                    "New here? Have a look around first. Then come back and I'll find you something useful."
             }),
             Map.entry("crane_hand_intro", new String[] {
                     "Haul. I move what the Halcyon brings and what the boats forget.",

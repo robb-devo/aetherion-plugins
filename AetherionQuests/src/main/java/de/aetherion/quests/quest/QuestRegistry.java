@@ -19,49 +19,6 @@ public class QuestRegistry {
 
         /*
          * =========================================================
-         * QUEST 1
-         * WELCOME ABOARD
-         * =========================================================
-         *
-         * Egon on Anker Harbour pier.
-         * Sends the player to the Forager (lumberjack) — TALK objective.
-         * Wood delivery + starter kit happen on gather_wood / Egon turn-in.
-         * =========================================================
-         */
-
-        Quest welcomeAboard =
-                new Quest(
-                        "welcome_aboard",
-                        "Welcome Aboard",
-                        "Talk to the Forager up the hill from Anker Harbour."
-                );
-
-
-        welcomeAboard.setServiceId(
-                "egon"
-        );
-
-
-        welcomeAboard.addObjective(
-                new Objective(
-                        ObjectiveType.TALK,
-                        "lumberjack",
-                        1
-                )
-        );
-
-
-        // Waypoint only — XP/complete fanfare live on gather_wood / Egon turn-in.
-
-
-        questManager.registerQuest(
-                welcomeAboard
-        );
-
-
-
-        /*
-         * =========================================================
          * QUEST 2
          * Forge Coal
          * =========================================================
@@ -254,78 +211,6 @@ firstHunt.addReward(
 
         /*
          * =========================================================
-         * QUEST 4
-         * GATHER WOOD  (harbour onboarding step 2)
-         * =========================================================
-         *
-         * Forager teaches chop + gives Simple Axe on accept.
-         * Deliver 10 oak logs back to Egon on the pier.
-         * =========================================================
-         */
-
-        Quest gatherWood =
-                new Quest(
-                        "gather_wood",
-                        "Egon's Timber Run",
-                        "Fell oak with the Forager's axe (hit the trunk until it falls), then bring Egon 10 logs."
-                );
-
-
-        gatherWood.setServiceId(
-                "lumberjack"
-        );
-        gatherWood.setTurnInNpcId(
-                "egon"
-        );
-
-
-        gatherWood.addObjective(
-                new Objective(
-                        ObjectiveType.DELIVER,
-                        "OAK_LOG",
-                        10
-                )
-        );
-
-        gatherWood.addReward(
-                new Reward(
-                        "Starter Gear No Axe",
-                        1
-                )
-        );
-
-        gatherWood.addReward(
-                new Reward(
-                        "Coins",
-                        60
-                )
-        );
-
-
-        gatherWood.addReward(
-                new Reward(
-                        "XP",
-                        80
-                )
-        );
-
-        // Act II starts at the Capital: the Teleports tab and the first camp come with the kit.
-        gatherWood.addReward(
-                new Reward(
-                        "spawn:capital",
-                        1
-                )
-        );
-
-
-        questManager.registerQuest(
-                gatherWood
-        );
-
-
-
-        /*
-         * =========================================================
          * QUEST 5
          * FARM HAND
          * =========================================================
@@ -381,7 +266,7 @@ firstHunt.addReward(
          * A SIMPLE CRAFT (Second Recipe)
          * =========================================================
          *
-         * Egon already hands out the Simple Pickaxe with starter gear.
+         * Everyone arrives with a Simple Pickaxe from Morningbell.
          * Craftsman teaches the next recipe: Mining Pickaxe (wrap + coal).
          */
 

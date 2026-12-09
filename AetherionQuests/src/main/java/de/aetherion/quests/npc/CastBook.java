@@ -36,10 +36,10 @@ public final class CastBook {
 
     /** Coarse first-hour stage, used for greetings / moods. */
     public enum Stage {
-        ARRIVAL,      // hasn't finished Egon's wood
-        HARBOUR,      // wood done, coal/mine/temper running
-        SKILLS,       // at Ledger / Fields
-        GRADUATE      // tutorial filed
+        ARRIVAL,      // no quest data yet (the plugin is still starting)
+        HARBOUR,      // unused since the harbour orientation went (2026-12-09)
+        SKILLS,       // unused since the harbour orientation went (2026-12-09)
+        GRADUATE      // everyone on the mainland
     }
 
     private static final class Voice {
@@ -71,27 +71,23 @@ public final class CastBook {
         Voice v;
 
         // ------------------------------------------------------------ Harbour spine
+        // Egon: a pier hand. He gives no quest and sends nobody anywhere.
         v = voice("egon");
-        v.accept = "Point me at the oak.";
-        v.decline = "Later, Egon.";
-        v.onAccept = new String[] {"Good. Off to the Forager."};
-        v.onDecline = new String[] {"Pier's not going anywhere. Neither am I."};
-        v.returning = new String[] {"§eForager§f, up the hill. Ten oak, {player}."};
-        v.greetNew = new String[] {"Oi, {player}! Over here — pier's got work.", "New face. Pier. Me. Now."};
-        v.greet = new String[] {"Kit holding up, {player}?", "{player}. Still in one piece. Good kit."};
-        v.greetGrad = new String[] {"Look at you, {player}. Almost dangerous.", "Kit's earned its keep. Nice."};
-        v.idle = new String[] {"Who keeps leaving fish on my crates?", "Oak. Always oak. Nobody brings birch.",
-                "Thirty years of rookies. Still counting."};
+        v.greetNew = new String[] {"New face on my pier. Mind the crates, {player}.", "Morning, {player}. Ropes left, tar right, feet off both."};
+        v.greet = new String[] {"{player}. Still dry? Good.", "Back on the pier, {player}? The gulls missed you."};
+        v.greetGrad = new String[] {"Look at you, {player}. Almost dangerous."};
+        v.idle = new String[] {"Who keeps leaving fish on my crates?", "Rope. Always rope. Nobody brings tar.",
+                "Thirty years on this pier. Still counting crates."};
         v.farewell = new String[] {"Mind the edge. Water's cold and I'm not diving."};
         topic(v, "Who are you, exactly?",
-                "Egon. I equip people. It's in the name.",
-                "Thirty years on this pier. Rookies come in wet, leave armoured.");
+                "Egon. I equip boats. It's in the name.",
+                "Thirty years on this pier. Boats come in bare and leave rigged.");
         topic(v, "What is this place?",
-                "Anker Harbour. Boats in, rookies out.",
-                "Capital's up the road. Mines past that. Don't rush it.");
+                "Anker Harbour. Boats in, cargo out.",
+                "Capital's up the road. Mines past that.");
         topic(v, "Any tips?",
-                "Watch the §eyellow arrow§f. It's smarter than most people I've kitted.",
-                "And talk to folk. Half this harbour gives free advice. The other half charges.");
+                "Talk to folk. Half this harbour gives free advice. The other half charges.",
+                "And keep off the crane's side when it swings.");
         v.greetLegend = lines("Weather's fine, {player}. Just don't sail toward the Veil.");
         v.greetDoubt = lines("{player}. See a ferry with no rower? Don't wave.");
         story(v, 4, "The Veil?",
@@ -101,12 +97,7 @@ public final class CastBook {
                         "I don't sail that way. Neither should you."));
 
         v = voice("lumberjack");
-        v.accept = "Hand me the axe.";
-        v.decline = "Maybe later.";
-        v.onAccept = new String[] {"Watch."};
-        v.onDecline = new String[] {"Trees'll wait. They're good at that."};
-        v.returning = new String[] {"Hit the trunk until the notch is through, the gold spot counts double. Ten oak for §eEgon§f, {player}."};
-        v.greetNew = new String[] {"Axe-curious, {player}? Egon sent you, didn't he."};
+        v.greetNew = new String[] {"Axe-curious, {player}? Good. Trees don't fell themselves."};
         v.greet = new String[] {"{player}! Heard any trees fall lately?", "Arms sore yet, {player}? Good."};
         v.greetGrad = new String[] {"There's the chopper. Trees still whisper about you, {player}."};
         v.idle = new String[] {"Timber!… sorry. Habit.", "That oak's looking at me funny.",
@@ -878,7 +869,7 @@ public final class CastBook {
         v.farewell = new String[] {"Fair winds. Or at least dry ones."};
         topic(v, "What's the Halcyon?", "Supply skyship. Comes in over the north rim every few bells.",
                 "Lowers a crate on a rope, a skiff catches it. Most days.");
-        topic(v, "Where do I start?", "§eEgon§f on the pier kits out the green ones. Then follow the yellow arrow.",
+        topic(v, "Where do I start?", "§dMiss Ledger§f in the Capital knows where you're headed. The yellow arrow knows the way.",
                 "After that? This harbour has more stories than barnacles.");
 
         v = voice("crane_hand");
@@ -1614,16 +1605,8 @@ public final class CastBook {
         if (qm == null || player == null) {
             return Stage.ARRIVAL;
         }
-        if (QuestStoryGate.tutorialDone(player, qm)) {
-            return Stage.GRADUATE;
-        }
-        if (!QuestStoryGate.questCompleted(player, qm, "gather_wood")) {
-            return Stage.ARRIVAL;
-        }
-        if (QuestStoryGate.questCompleted(player, qm, "lesson_boost")) {
-            return Stage.SKILLS;
-        }
-        return Stage.HARBOUR;
+        // Everyone on the mainland comes from Morningbell: there is no first hour to stage here any more.
+        return Stage.GRADUATE;
     }
 
     /** True when this NPC's own quest is currently on offer to the player. */

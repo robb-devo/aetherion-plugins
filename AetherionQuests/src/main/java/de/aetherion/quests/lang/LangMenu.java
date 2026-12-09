@@ -180,17 +180,6 @@ public final class LangMenu implements Listener {
                     code.german() ? "Willkommen · Sprache gespeichert" : "Welcome · language saved",
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
             ));
-            // Opening orbit (when gated) → shortened FIND EGON; otherwise full HarbourArrival.
-            // Never overlap the language popup.
-            AetherionQuests quests = AetherionQuests.getInstance();
-            if (quests != null) {
-                quests.getServer().getScheduler().runTaskLater(quests, () -> {
-                    if (!player.isOnline()) {
-                        return;
-                    }
-                    de.aetherion.quests.ui.OpeningOrbit.playAfterLanguagePick(player);
-                }, 12L);
-            }
         }
     }
 

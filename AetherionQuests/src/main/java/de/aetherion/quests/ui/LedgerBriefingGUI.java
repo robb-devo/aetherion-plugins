@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * Rookie briefing desk — Miss Ledger after tutorial. Topic answers stay in the GUI.
  */
-public final class EgonBriefingGUI implements Listener {
+public final class LedgerBriefingGUI implements Listener {
 
     public static final String TITLE = "§8Rookie Briefing";
     public static final String DETAIL_TITLE = "§8Briefing · Topic";
@@ -41,16 +41,16 @@ public final class EgonBriefingGUI implements Listener {
     private static final int DETAIL_BOOK = 13;
     private static final int DETAIL_BACK = 22;
 
-    public EgonBriefingGUI(JavaPlugin plugin) {
+    public LedgerBriefingGUI(JavaPlugin plugin) {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
     public static void open(Player player) {
-        open(player, "Egon");
+        open(player, "Miss Ledger");
     }
 
     public static void open(Player player, String speaker) {
-        String who = speaker == null || speaker.isBlank() ? "Egon" : speaker;
+        String who = speaker == null || speaker.isBlank() ? "Miss Ledger" : speaker;
         Inventory inventory = Bukkit.createInventory(
                 new Holder(Holder.Mode.TOPICS, -1, who),
                 27,
@@ -137,7 +137,7 @@ public final class EgonBriefingGUI implements Listener {
         if (lines == null) {
             return;
         }
-        String who = speaker == null || speaker.isBlank() ? "Egon" : speaker;
+        String who = speaker == null || speaker.isBlank() ? "Miss Ledger" : speaker;
         String title = de.aetherion.core.api.JournalText.t(topicTitle(topicSlot));
         Inventory inventory = Bukkit.createInventory(
                 new Holder(Holder.Mode.DETAIL, topicSlot, who),
@@ -203,7 +203,7 @@ public final class EgonBriefingGUI implements Listener {
 
         if (slot == SLOT_CLOSE) {
             player.closeInventory();
-            String who = holder.speaker() == null || holder.speaker().isBlank() ? "Egon" : holder.speaker();
+            String who = holder.speaker() == null || holder.speaker().isBlank() ? "Miss Ledger" : holder.speaker();
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     who + ": Try not to invent a new way to die.",
                     net.kyori.adventure.text.format.NamedTextColor.GOLD
@@ -271,7 +271,7 @@ public final class EgonBriefingGUI implements Listener {
             case SLOT_RECIPES -> new String[]{
                     "The Craftsman at the market opens the Recipe Book for you.",
                     "Journal › Workshop › Recipes. Every blueprint lives there.",
-                    "You already got Egon's Simple Pickaxe. Next page: Mining Pickaxe — pick in the middle, coal around it.",
+                    "You already carry a Simple Pickaxe. Next page: Mining Pickaxe — pick in the middle, coal around it.",
                     "Gear upgrades: old piece in the middle, resources around it."
             };
             case SLOT_MINING -> new String[]{

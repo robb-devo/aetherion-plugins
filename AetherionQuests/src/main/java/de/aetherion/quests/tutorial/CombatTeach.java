@@ -25,7 +25,7 @@ import java.util.Locale;
  * <p>
  * Kit check plus three moves, each on the Items combat kit's training golem (yellow "!" jab, red "!!" slam):
  * <ul>
- *   <li>{@value #READY}: credited on accept. Everyone already wears Egon's kit, so Vex no longer inspects it
+ *   <li>{@value #READY}: credited on accept. Everyone already wears a kit, so Vex no longer inspects it
  *   (Robb, 2026-10-25); {@link OrientationWatch} still credits it for older accepts.</li>
  *   <li>{@value #PARRY}: a perfect parry (swap-hands key, F by default) — the golem's jab.</li>
  *   <li>{@value #DODGE}: a roll (Sneak + Jump) when the golem's unparryable slam turns green.</li>
@@ -178,7 +178,7 @@ public final class CombatTeach {
         }
         return LangPack.dialogs(player, "vex_combat_intro", new String[] {
                 "Sergeant Vex. Fighting here isn't hold-click-and-pray.",
-                "Armour on — all of Egon's kit — blade in hand. Then look at me."
+                "Armour on, blade in hand. Then look at me."
         });
     }
 
@@ -237,7 +237,7 @@ public final class CombatTeach {
         boolean armour = player != null && armourPieces(player) >= 2;
         return armour
                 ? new String[] {LangPack.say(player, "vex.combat_blade", "Armour: fine. Hands: empty. §eBlade§f in your main hand, {player}.")}
-                : new String[] {LangPack.say(player, "vex.combat_armour", "Armour in the armour slots, {player}. All of Egon's kit. Then the blade.")};
+                : new String[] {LangPack.say(player, "vex.combat_armour", "Armour in the armour slots, {player}. All of it. Then the blade.")};
     }
 
     /**

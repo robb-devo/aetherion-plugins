@@ -16,10 +16,8 @@ public final class QuestAetherXp {
      * at the current registry amount (no double-grant).
      */
     private static final Map<String, Integer> LEGACY = Map.ofEntries(
-            Map.entry("welcome_aboard", 0),
             Map.entry("forge_coal", 0),
             Map.entry("first_hunt", 35),
-            Map.entry("gather_wood", 30),
             Map.entry("farm_hand", 25),
             Map.entry("a_simple_craft", 40),
             Map.entry("shiny_things", 50),

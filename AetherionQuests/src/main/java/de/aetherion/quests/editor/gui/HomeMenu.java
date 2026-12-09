@@ -102,7 +102,7 @@ public final class HomeMenu {
                 "§eClick §7an NPC to edit it,",
                 "§eShift-click §7to teleport to it.",
                 "",
-                "§8Story NPCs (Egon, Twig, …) are protected",
+                "§8Story NPCs (Miss Ledger, Twig, …) are protected",
                 "§8and never listed here.");
         Frame.show(menu, player);
     }
