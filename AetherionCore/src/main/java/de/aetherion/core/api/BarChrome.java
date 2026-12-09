@@ -127,6 +127,136 @@ public final class BarChrome {
         }
     }
 
+    /* ------------------------------------------------------------------ boss plates */
+
+    /**
+     * A top bar of its own for one boss (pack art: {@code AetherionItems/tools/gen_boss_plates.py}). Unlike a
+     * {@link Family} frame, a plate is painted completely by the title: the sunk track, the health as strips in the
+     * boss's colour, the frame with its emblem over it. The bar that carries it must be the clear one
+     * ({@code BLUE}, solid, progress 0: the HUD carrier's kind), so nothing of the game's own bar shows through.
+     */
+    public enum Plate {
+        /** Bridge Troll: gold rails, the holed toll coin, a stack of coins, chains with a coin on each. */
+        TROLL(0, 0xFFD95A, 0xFF9A2E),
+        /** Hollow Lurker: ink and sculk, the slit eye, a fang, and it drips. */
+        LURKER(1, 0x28D6CC, 0x9AFFF4),
+        /** McNugget: straw rails, the cracked egg under a tiny crown, feathers. */
+        NUGGET(2, 0xFFB01F, 0xFF6A2E),
+        /** Skuldugery: the whole bar is a charred arrow, a skull at the nock, embers falling. */
+        ARCHER(3, 0xFF8A2A, 0xFF3B1E),
+        /** Pathwarden: steel, azure on one side and crimson on the other, the scales, a blade. */
+        WARDEN(4, 0x50B4FF, 0xDC2837);
+
+        final char under;
+        final char over;
+        final int rgb;
+        final int lateRgb;
+
+        Plate(int index, int rgb, int lateRgb) {
+            this.under = (char) (PLATE_BASE + index * 2);
+            this.over = (char) (PLATE_BASE + index * 2 + 1);
+            this.rgb = rgb;
+            this.lateRgb = lateRgb;
+        }
+
+        /** The colour of its health, {@code late} once the fight has turned. */
+        public int rgb(boolean late) {
+            return late ? lateRgb : rgb;
+        }
+    }
+
+    private static final char PLATE_BASE = '\uE960';
+    private static final char PLATE_FILL = '\uE958';
+    private static final char PLATE_PIP = '\uE96A';
+    /** Px a plate reaches past each end of the bar, and what its two glyphs advance. */
+    private static final int PLATE_CAP = 34;
+    private static final int PLATE_ADVANCE = PLATE_CAP + BAR_W + PLATE_CAP + 1;
+    /** What a hit just took stays lit in this colour for a beat. */
+    private static final int PLATE_LAG_RGB = 0xF4F0E6;
+
+    /** True for the glyphs only a plate uses (HudTop reads such a bar as a boss bar). */
+    public static boolean plateGlyph(int codePoint) {
+        return codePoint >= PLATE_FILL && codePoint <= PLATE_PIP;
+    }
+
+    /**
+     * A {@code §}-coded title that paints the plate and then says {@code title}; null when the plate cannot be
+     * drawn (pack glyphs off, a title whose width is not known): the caller then shows its bar the old way.
+     *
+     * @param health the share of the bar that is filled, 0..1
+     * @param lag    the share that was filled a moment ago (the part past {@code health} is lit pale), 0..1
+     * @param rgb    the fill's colour ({@link Plate#rgb(boolean)}, or a flash)
+     * @param pips   shares of the bar where a phase starts (a small marker on the rails), may be empty
+     */
+    public static String plate(Plate plate, String title, double health, double lag, int rgb, double... pips) {
+        String safe = title == null ? "" : title;
+        if (!enabled || plate == null) {
+            return null;
+        }
+        int width = TextWidth.legacy(safe);
+        if (width == TextWidth.UNKNOWN) {
+            return null;
+        }
+        int fill = px(health);
+        int pale = Math.max(fill, px(lag));
+        StringBuilder out = new StringBuilder(96 + safe.length());
+        int start = HALF_BAR - width / 2;
+        int pen = start;
+        out.append("§f");
+        pen = stamp(out, pen, -PLATE_CAP, plate.under, PLATE_ADVANCE);
+        if (pale > fill) {
+            hex(out, PLATE_LAG_RGB);
+            pen = strips(out, pen, pale);
+        }
+        if (fill > 0) {
+            hex(out, rgb);
+            pen = strips(out, pen, fill);
+        }
+        out.append("§f");
+        pen = stamp(out, pen, -PLATE_CAP, plate.over, PLATE_ADVANCE);
+        if (pips != null) {
+            for (double pip : pips) {
+                int x = px(pip);
+                if (x > 2 && x < BAR_W - 2) {
+                    pen = stamp(out, pen, x - 2, PLATE_PIP, 4);
+                }
+            }
+        }
+        shift(out, start - pen);
+        return out.append("§r").append(safe).toString();
+    }
+
+    private static int px(double share) {
+        return (int) Math.round(Math.max(0.0, Math.min(1.0, Double.isNaN(share) ? 0.0 : share)) * BAR_W);
+    }
+
+    /** One glyph with its left edge at bar px {@code x}; returns the pen after it. */
+    private static int stamp(StringBuilder out, int pen, int x, char glyph, int advance) {
+        shift(out, x - pen);
+        out.append(glyph);
+        return x + advance;
+    }
+
+    /** Strips from the bar's left end, {@code px} wide in sum (1, 2, 4 ... 128; each advances its width + 1). */
+    private static int strips(StringBuilder out, int pen, int px) {
+        int x = 0;
+        for (int bit = 7; bit >= 0; bit--) {
+            int w = 1 << bit;
+            if ((px & w) != 0) {
+                pen = stamp(out, pen, x, (char) (PLATE_FILL + bit), w + 1);
+                x += w;
+            }
+        }
+        return pen;
+    }
+
+    private static void hex(StringBuilder out, int rgb) {
+        out.append('§').append('x');
+        for (int shiftBits = 20; shiftBits >= 0; shiftBits -= 4) {
+            out.append('§').append(Character.forDigit((rgb >> shiftBits) & 0xF, 16));
+        }
+    }
+
     /** Off = every title goes out unchanged (served pack older than the plugins). */
     public static void enabled(boolean on) {
         enabled = on;

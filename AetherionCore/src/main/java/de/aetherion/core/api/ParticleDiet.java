@@ -37,11 +37,14 @@ public final class ParticleDiet {
     private final boolean longRange;
     private final boolean diet;
     private final int heartCap;
+    /** No server-sent particle reaches a player here: our own displays carry every look (Robb's house rule). */
+    private final boolean none;
     /** Per player: {tick, particles sent this tick}. Packets go out on more than one thread. */
     private final Map<UUID, long[]> spent = new ConcurrentHashMap<>();
 
-    private ParticleDiet(ConfigurationSection cfg, boolean diet) {
+    private ParticleDiet(ConfigurationSection cfg, boolean diet, boolean none) {
         this.diet = diet;
+        this.none = none;
         this.heartCap = Math.max(0, cfg == null ? 3 : cfg.getInt("damage-hearts-max", 3));
         this.scale = Math.max(0.05, Math.min(1.0, cfg == null ? 0.35 : cfg.getDouble("scale", 0.35)));
         this.maxPerBurst = Math.max(1, cfg == null ? 10 : cfg.getInt("max-per-burst", 10));
@@ -51,7 +54,20 @@ public final class ParticleDiet {
 
     /** Registers the filter (heart cap always, the diet only when {@code diet}). Call once ProtocolLib is enabled. */
     public static void install(JavaPlugin plugin, ConfigurationSection cfg, boolean diet) {
-        ParticleDiet filter = new ParticleDiet(cfg, diet);
+        // Robb 2026-12-09: "NO vanilla particles anywhere", seen again in the Borderlands. Hundreds of call sites still
+        // spawn them as a baseline under the display effects, so on the servers listed in particles.none-servers
+        // (default: the main world, mmo-r) the packets are dropped before they reach a client.
+        String here = de.aetherion.core.network.ServerNames.resolve(
+                plugin.getConfig().getString("network.this-server", ""), Bukkit.getPort(), null);
+        java.util.List<String> noneServers = cfg != null && cfg.isList("none-servers")
+                ? cfg.getStringList("none-servers") : java.util.List.of(de.aetherion.core.network.ServerNames.MAIN);
+        boolean none = false;
+        for (String name : noneServers) {
+            if (name != null && name.trim().equalsIgnoreCase(here)) {
+                none = true;
+            }
+        }
+        ParticleDiet filter = new ParticleDiet(cfg, diet, none);
         ProtocolLibrary.getProtocolManager().addPacketListener(new PacketAdapter(plugin, ListenerPriority.HIGH,
                 PacketType.Play.Server.WORLD_PARTICLES) {
             @Override
@@ -60,6 +76,8 @@ public final class ParticleDiet {
             }
         });
         plugin.getLogger().info("Damage hearts capped at " + filter.heartCap + " a hit.");
+        plugin.getLogger().info("[Proof] Vanilla particles " + (none ? "OFF on " + here + ": every server-sent particle is dropped."
+                : "left on here (" + here + ")."));
         if (diet) {
             plugin.getLogger().info("Particle diet on: x" + filter.scale + ", max " + filter.maxPerBurst + " a burst, "
                     + filter.budget + " a tick per player" + (filter.longRange ? "" : ", 32-block range"));
@@ -68,6 +86,10 @@ public final class ParticleDiet {
 
     private void filter(PacketEvent event) {
         if (event.getPlayer() == null) {
+            return;
+        }
+        if (none) {
+            event.setCancelled(true);
             return;
         }
         PacketContainer packet = event.getPacket();

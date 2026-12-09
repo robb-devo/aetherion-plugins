@@ -17,10 +17,12 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -106,6 +108,12 @@ public final class HudTop {
      * {@code hud.progress-on-top: true} brings the bar back. Without the pack-drawn HUD it queues for the top as ever.
      */
     private static volatile boolean progressOnTop;
+
+    /** What a card shows for a bar whose own progress and colour say nothing ({@link #look}). */
+    private record Look(float progress, BossBar.Color color) {
+    }
+
+    private static final Map<Object, Look> LOOKS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static final long SWEEP_TICKS = 10L;
     private static final Map<UUID, Screen> SCREENS = new ConcurrentHashMap<>();
@@ -264,6 +272,25 @@ public final class HudTop {
         }
     }
 
+    /**
+     * For a bar that paints itself in its title on the clear bar (a boss plate, {@link BarChrome#plate}): its own
+     * progress is 0 and its colour the carrier's. Should it ever wait as a card, the card shows this instead.
+     */
+    public static void look(Object bar, double progress, BossBar.Color color) {
+        if (bar == null) {
+            return;
+        }
+        if (color == null) {
+            LOOKS.remove(bar);
+            return;
+        }
+        float share = (float) Math.max(0.0, Math.min(1.0, Double.isNaN(progress) ? 0.0 : progress));
+        Look old = LOOKS.get(bar);
+        if (old == null || old.progress != share || old.color != color) {
+            LOOKS.put(bar, new Look(share, color));
+        }
+    }
+
     // ------------------------------------------------------------------ cards
 
     /** The claims that are not on top, best first, as the HUD draws them under the compass. */
@@ -307,6 +334,11 @@ public final class HudTop {
         } else {
             return null;
         }
+        Look look = LOOKS.get(claim.bar);
+        if (look != null) {
+            progress = look.progress();
+            color = look.color();
+        }
         Chrome chrome = new Chrome();
         Component text = chrome.strip(raw);
         return new Card(claim.tier, text, Math.max(0f, Math.min(1f, progress)), color, chrome.family, chrome.icon);
@@ -340,6 +372,15 @@ public final class HudTop {
                         if (kept == null) {
                             kept = new StringBuilder(content.length());
                             kept.append(content, 0, i);
+                        }
+                        if (BarChrome.plateGlyph(c)) {
+                            // a boss plate has no family frame of its own: as a card it is a boss bar
+                            if (family == null) {
+                                family = BarChrome.Family.BOSS;
+                            }
+                            if (icon == null) {
+                                icon = BarChrome.Icon.SKULL;
+                            }
                         }
                         if (family == null) {
                             family = BarChrome.Family.byGlyph(c);

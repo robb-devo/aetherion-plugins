@@ -576,6 +576,11 @@ public class BossInstance {
         return transitionTick >= 0 && pendingPhase != null;
     }
 
+    /** True while a rite boss is still making its entrance (it cannot be hurt yet, and its bar waits empty). */
+    public boolean isArriving() {
+        return riteDirector.isArriving();
+    }
+
     public boolean isDamageBlocked() {
         return isTransitioning()
                 || phaseArmorTicks > 0
