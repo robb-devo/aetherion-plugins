@@ -457,10 +457,14 @@ public final class Strands {
     }
 
     private static boolean overtakes(Stage later, Stage earlier) {
-        // the stamp, the crossing, Pickaxe 3 and the Undercroft's bell (it opens the lift to the floor) are never
-        // skipped: each opens the way to what comes after it
-        if (earlier == Stage.M2 || earlier == Stage.M1T || earlier == Stage.M3 || earlier == Stage.D4) {
+        // the stamp, the crossing and Pickaxe 3 are never skipped: each opens the way to what comes after it
+        if (earlier == Stage.M2 || earlier == Stage.M1T || earlier == Stage.M3) {
             return false;
+        }
+        // the Undercroft's bell opens the lift to the floor: only having been in the Lullveins (/lullveins at
+        // Mining 30) makes it moot
+        if (earlier == Stage.D4) {
+            return later == Stage.M8 || later == Stage.M9;
         }
         return !(kit(earlier) && (kit(later) || later == Stage.M1T));
     }
