@@ -33,15 +33,7 @@ public class ParticleAuraSkill extends AbstractBossSkill {
                 Math.max(1, Math.min(3, count / 4)), Math.max(0.3, radius * 0.7), new org.bukkit.util.Vector(0, 1.4, 0), 24)) {
             return;
         }
-        entity.getWorld().spawnParticle(
-                particle,
-                entity.getLocation().add(0, entity.getHeight() * 0.5, 0),
-                count,
-                radius,
-                entity.getHeight() * 0.3,
-                radius,
-                extra
-        );
+        de.aetherion.core.api.Vfx.puff(entity.getLocation().add(0, entity.getHeight() * 0.5, 0), particle, count, Math.max(Math.abs(radius), Math.max(Math.abs(entity.getHeight() * 0.3), Math.abs(radius))));
     }
 
     private static Particle parseParticle(String raw) {

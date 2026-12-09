@@ -1,0 +1,569 @@
+package de.aetherion.bossengine.body;
+
+import org.joml.Quaternionf;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * How a boss body moves: what it does on its own (breathing, the head following its target, walking in step with
+ * the ground it covers, cloth and sacks swinging behind) and the moves a fight plays over that (a windup held
+ * until the blow, the blow, a slam, a roar, a stagger, a death).
+ *
+ * <p>A move is a few key poses over its length; between them every bone eases, and a move blends in and out of
+ * the walking underneath, so nothing snaps. Angles are the forge's: a limb's pitch swings it forward, a spine's
+ * pitch leans it back, yaw turns left, the left arm's roll lifts it away from the body (the right arm's negative
+ * roll does), a jaw opens with negative pitch and a knee bends with negative pitch.
+ *
+ * <p>Two families share the names of the moves: HUMANOID (troll, lurker, archer, the Pathwarden) and BIRD
+ * (McNugget: the wings are its arms and the neck is its chest). A body that lacks a bone simply does not move it.
+ */
+final class BodyMoves {
+
+    private static final float NA = Float.NaN;
+    private static final int BLEND_IN = 3;
+    private static final int BLEND_OUT = 6;
+
+    static final class Key {
+        final float time;
+        float lift = NA;
+        float lean = NA;
+        final Map<String, float[]> rot = new HashMap<>();
+
+        Key(float time) {
+            this.time = time;
+        }
+
+        Key lift(float hipShare) {
+            this.lift = hipShare;
+            return this;
+        }
+
+        Key lean(float degrees) {
+            this.lean = degrees;
+            return this;
+        }
+
+        Key b(String bone, float pitch, float yaw, float roll) {
+            rot.put(bone, new float[] {pitch, yaw, roll});
+            return this;
+        }
+
+        Key like(Key other) {
+            this.lift = other.lift;
+            this.lean = other.lean;
+            for (Map.Entry<String, float[]> e : other.rot.entrySet()) {
+                rot.put(e.getKey(), e.getValue().clone());
+            }
+            return this;
+        }
+    }
+
+    static final class Clip {
+        final String name;
+        /** Keeps its last pose until another move starts or the body is released. */
+        final boolean hold;
+        final List<Key> keys = new ArrayList<>();
+        final List<String> bones = new ArrayList<>();
+
+        Clip(String name, boolean hold) {
+            this.name = name;
+            this.hold = hold;
+        }
+
+        Key key(float time) {
+            Key k = new Key(time);
+            keys.add(k);
+            return k;
+        }
+
+        Clip done() {
+            for (Key k : keys) {
+                for (String bone : k.rot.keySet()) {
+                    if (!bones.contains(bone)) {
+                        bones.add(bone);
+                    }
+                }
+            }
+            return this;
+        }
+    }
+
+    static final Map<String, Clip> HUMANOID = new HashMap<>();
+    static final Map<String, Clip> BIRD = new HashMap<>();
+    /** A move a family has no pose for is played as its nearest kin. */
+    static final Map<String, String> KIN = Map.of("draw", "windup", "loose", "strike", "reach", "windup",
+            "snap", "strike", "spread", "roar", "leap", "windup");
+
+    static {
+        humanoid();
+        bird();
+    }
+
+    private static void put(Map<String, Clip> family, Clip clip) {
+        family.put(clip.name, clip.done());
+    }
+
+    private static void humanoid() {
+        // one arm goes up and back, the body winds round behind it and waits
+        Clip windup = new Clip("windup", true);
+        windup.key(0f);
+        windup.key(0.55f).lift(-0.03f).b("chest", 8, -20, 0).b("head", -5, 15, 0).b("jaw", -10, 0, 0)
+                .b("arm_r", 120, 0, -15).b("fore_r", 50, 0, 0).b("arm_l", -20, 0, 15).b("fore_l", 30, 0, 0)
+                .b("leg_l", 14, 0, 0).b("shin_l", -12, 0, 0).b("leg_r", -14, 0, 0).b("shin_r", -6, 0, 0);
+        Key raised = windup.key(1f).lift(-0.05f).lean(3).b("chest", 14, -28, 0).b("head", -8, 22, 0)
+                .b("jaw", -18, 0, 0).b("arm_r", 165, 0, -20).b("fore_r", 35, 0, 0).b("arm_l", -30, 0, 22)
+                .b("fore_l", 40, 0, 0).b("leg_l", 14, 0, 0).b("shin_l", -12, 0, 0).b("leg_r", -14, 0, 0)
+                .b("shin_r", -6, 0, 0);
+        put(HUMANOID, windup);
+
+        // ... and comes down through the target; the body follows the arm, then gathers itself
+        Clip strike = new Clip("strike", false);
+        strike.key(0f).like(raised);
+        Key landed = strike.key(0.3f).lift(-0.12f).lean(-6).b("chest", -22, 18, 0).b("head", 5, -10, 0)
+                .b("jaw", -25, 0, 0).b("arm_r", 32, 0, -4).b("fore_r", 8, 0, 0).b("arm_l", -35, 0, 25)
+                .b("fore_l", 20, 0, 0).b("leg_l", -10, 0, 0).b("shin_l", -4, 0, 0).b("leg_r", 22, 0, 0)
+                .b("shin_r", -18, 0, 0);
+        strike.key(0.6f).like(landed).b("arm_r", 14, 0, -2);
+        strike.key(1f);
+        put(HUMANOID, strike);
+
+        // both fists over the head, then into the ground
+        Clip slam = new Clip("slam", false);
+        slam.key(0f).lift(0.02f).lean(4).b("chest", 16, 0, 0).b("head", 10, 0, 0).b("jaw", -20, 0, 0)
+                .b("arm_l", 170, 0, 10).b("arm_r", 170, 0, -10).b("fore_l", 20, 0, 0).b("fore_r", 20, 0, 0);
+        Key down = slam.key(0.35f).lift(-0.2f).lean(-8).b("chest", -32, 0, 0).b("head", -5, 0, 0).b("jaw", -30, 0, 0)
+                .b("arm_l", 25, 0, 5).b("arm_r", 25, 0, -5).b("fore_l", 10, 0, 0).b("fore_r", 10, 0, 0)
+                .b("leg_l", 25, 0, 0).b("shin_l", -45, 0, 0).b("leg_r", 25, 0, 0).b("shin_r", -45, 0, 0);
+        slam.key(0.65f).like(down);
+        slam.key(1f);
+        put(HUMANOID, slam);
+
+        // a crouch, then stretched out through the air
+        Clip leap = new Clip("leap", true);
+        leap.key(0f).lift(-0.15f).b("chest", -20, 0, 0).b("arm_l", -40, 0, 10).b("arm_r", -40, 0, -10)
+                .b("leg_l", 40, 0, 0).b("shin_l", -70, 0, 0).b("leg_r", 40, 0, 0).b("shin_r", -70, 0, 0);
+        leap.key(0.4f).lean(-10).b("chest", 10, 0, 0).b("head", -15, 0, 0).b("jaw", -25, 0, 0)
+                .b("arm_l", 150, 0, 15).b("arm_r", 150, 0, -15).b("fore_l", 15, 0, 0).b("fore_r", 15, 0, 0)
+                .b("leg_l", -18, 0, 0).b("shin_l", -25, 0, 0).b("leg_r", -8, 0, 0).b("shin_r", -40, 0, 0);
+        leap.key(1f).lean(-10).b("chest", 10, 0, 0).b("head", -15, 0, 0).b("jaw", -25, 0, 0)
+                .b("arm_l", 160, 0, 15).b("arm_r", 160, 0, -15).b("fore_l", 15, 0, 0).b("fore_r", 15, 0, 0)
+                .b("leg_l", -18, 0, 0).b("shin_l", -25, 0, 0).b("leg_r", -8, 0, 0).b("shin_r", -40, 0, 0);
+        put(HUMANOID, leap);
+
+        // chest out, arms wide, head back, the jaw as far open as it goes
+        Clip roar = new Clip("roar", false);
+        roar.key(0f);
+        Key open = roar.key(0.22f).lift(0.03f).lean(5).b("chest", 18, 0, 0).b("head", 25, 0, 0).b("jaw", -42, 0, 0)
+                .b("arm_l", -15, 0, 48).b("arm_r", -15, 0, -48).b("fore_l", 38, 0, 0).b("fore_r", 38, 0, 0)
+                .b("leg_l", 6, 0, 0).b("leg_r", -6, 0, 0);
+        roar.key(0.5f).like(open).b("head", 30, 6, 0).b("chest", 20, 3, 0);
+        roar.key(0.78f).like(open).b("head", 27, -6, 0).b("chest", 19, -3, 0);
+        roar.key(1f);
+        put(HUMANOID, roar);
+
+        // knocked silly: bent over, head hanging, arms loose, knees soft
+        Clip stagger = new Clip("stagger", true);
+        stagger.key(0f).lean(6).b("chest", 14, 0, 0).b("head", 18, 0, 0).b("arm_l", 20, 0, 30).b("arm_r", 20, 0, -30);
+        Key reeling = stagger.key(0.2f).lift(-0.18f).lean(-5).b("chest", -25, 0, 6).b("head", -30, 0, -8)
+                .b("jaw", -15, 0, 0).b("arm_l", 10, 0, 8).b("arm_r", 10, 0, -8).b("fore_l", 15, 0, 0)
+                .b("fore_r", 15, 0, 0).b("leg_l", 20, 0, 0).b("shin_l", -40, 0, 0).b("leg_r", -10, 0, 0)
+                .b("shin_r", -25, 0, 0);
+        stagger.key(0.6f).like(reeling).b("chest", -22, 0, -6).b("head", -27, 0, 8);
+        stagger.key(1f).like(reeling);
+        put(HUMANOID, stagger);
+
+        // the bow arm out, the string hand back at the cheek
+        Clip draw = new Clip("draw", true);
+        draw.key(0f);
+        draw.key(0.45f).b("chest", 0, -25, 0).b("head", 0, 25, 0).b("arm_l", 88, 25, 0).b("fore_l", 0, 0, 0)
+                .b("arm_r", 85, 10, -25).b("fore_r", 105, 0, 0).b("leg_l", 12, 0, 0).b("leg_r", -12, 0, 0);
+        Key drawn = draw.key(1f).lean(2).b("chest", 4, -30, 0).b("head", -2, 30, 0).b("arm_l", 90, 30, 0)
+                .b("fore_l", 0, 0, 0).b("arm_r", 86, 12, -28).b("fore_r", 135, 0, 0).b("leg_l", 12, 0, 0)
+                .b("leg_r", -12, 0, 0);
+        put(HUMANOID, draw);
+
+        Clip loose = new Clip("loose", false);
+        loose.key(0f).like(drawn);
+        loose.key(0.2f).b("chest", 2, -22, 0).b("head", 0, 22, 0).b("arm_l", 88, 22, 0).b("fore_l", 0, 0, 0)
+                .b("arm_r", 70, 0, -42).b("fore_r", 55, 0, 0);
+        loose.key(0.55f).b("chest", 0, -14, 0).b("head", 0, 14, 0).b("arm_l", 80, 14, 0).b("arm_r", 40, 0, -30)
+                .b("fore_r", 35, 0, 0);
+        loose.key(1f);
+        put(HUMANOID, loose);
+
+        // both arms out for whoever is marked, rising as it reaches
+        Clip reach = new Clip("reach", true);
+        reach.key(0f);
+        Key reached = reach.key(1f).lift(0.1f).lean(-4).b("chest", -12, 0, 0).b("head", 10, 0, 0).b("jaw", -35, 0, 0)
+                .b("arm_l", 85, 0, 12).b("arm_r", 95, 0, -12).b("fore_l", 15, 0, 0).b("fore_r", 10, 0, 0);
+        put(HUMANOID, reach);
+
+        Clip snap = new Clip("snap", false);
+        snap.key(0f).like(reached);
+        Key shut = snap.key(0.3f).lift(-0.1f).lean(-10).b("chest", -26, 0, 0).b("head", -6, 0, 0).b("jaw", 2, 0, 0)
+                .b("arm_l", 42, 0, -16).b("arm_r", 42, 0, 16).b("fore_l", 60, 0, 0).b("fore_r", 60, 0, 0);
+        snap.key(0.6f).like(shut);
+        snap.key(1f);
+        put(HUMANOID, snap);
+
+        // arms straight out to the sides: the body turns under them
+        Clip spread = new Clip("spread", true);
+        spread.key(0f);
+        spread.key(1f).lift(-0.08f).b("chest", 5, 0, 0).b("head", -6, 0, 0).b("arm_l", 20, 0, 82)
+                .b("arm_r", 20, 0, -82).b("fore_l", 0, 0, 0).b("fore_r", 0, 0, 0).b("leg_l", 10, 0, 6)
+                .b("shin_l", -18, 0, 0).b("leg_r", 10, 0, -6).b("shin_r", -18, 0, 0);
+        put(HUMANOID, spread);
+
+        // reels, drops to its knees, sags forward
+        Clip death = new Clip("death", true);
+        death.key(0f);
+        death.key(0.3f).like(reeling);
+        death.key(0.65f).lift(-0.46f).lean(-4).b("chest", -15, 0, 0).b("head", -35, 0, 0).b("jaw", -30, 0, 0)
+                .b("arm_l", 5, 0, 6).b("arm_r", 5, 0, -6).b("fore_l", 10, 0, 0).b("fore_r", 10, 0, 0)
+                .b("leg_l", 62, 0, 0).b("shin_l", -112, 0, 0).b("leg_r", 22, 0, 0).b("shin_r", -100, 0, 0);
+        death.key(1f).lift(-0.5f).lean(-12).b("chest", -50, 0, 4).b("head", -40, 0, 0).b("jaw", -34, 0, 0)
+                .b("arm_l", 28, 0, 10).b("arm_r", 28, 0, -10).b("fore_l", 6, 0, 0).b("fore_r", 6, 0, 0)
+                .b("leg_l", 62, 0, 0).b("shin_l", -112, 0, 0).b("leg_r", 22, 0, 0).b("shin_r", -100, 0, 0);
+        put(HUMANOID, death);
+    }
+
+    private static void bird() {
+        // rears back, beak open, wings half out
+        Clip windup = new Clip("windup", true);
+        windup.key(0f);
+        Key reared = windup.key(1f).lift(-0.12f).lean(10).b("chest", 26, 0, 0).b("head", -10, 0, 0)
+                .b("jaw", -22, 0, 0).b("arm_l", 0, 0, 38).b("arm_r", 0, 0, -38).b("leg_l", 22, 0, 0)
+                .b("shin_l", -30, 0, 0).b("leg_r", 22, 0, 0).b("shin_r", -30, 0, 0).b("tail1", 20, 0, 0);
+        put(BIRD, windup);
+
+        // ... and lunges: the neck shoots out, the wings flare
+        Clip strike = new Clip("strike", false);
+        strike.key(0f).like(reared);
+        Key pecked = strike.key(0.3f).lift(-0.05f).lean(-14).b("chest", -48, 0, 0).b("head", 22, 0, 0)
+                .b("jaw", 0, 0, 0).b("arm_l", 0, 0, 62).b("arm_r", 0, 0, -62).b("leg_l", -15, 0, 0)
+                .b("leg_r", 20, 0, 0).b("tail1", -10, 0, 0);
+        strike.key(0.6f).like(pecked);
+        strike.key(1f);
+        put(BIRD, strike);
+
+        Clip slam = new Clip("slam", false);
+        slam.key(0f).lift(0.06f).b("chest", 15, 0, 0).b("arm_l", 0, 0, 88).b("arm_r", 0, 0, -88)
+                .b("jaw", -25, 0, 0);
+        Key sat = slam.key(0.35f).lift(-0.3f).b("chest", -15, 0, 0).b("arm_l", 0, 0, -6).b("arm_r", 0, 0, 6)
+                .b("leg_l", 40, 0, 0).b("shin_l", -60, 0, 0).b("leg_r", 40, 0, 0).b("shin_r", -60, 0, 0);
+        slam.key(0.65f).like(sat);
+        slam.key(1f);
+        put(BIRD, slam);
+
+        Clip leap = new Clip("leap", true);
+        leap.key(0f).lift(-0.2f).b("chest", -10, 0, 0).b("leg_l", 40, 0, 0).b("shin_l", -60, 0, 0)
+                .b("leg_r", 40, 0, 0).b("shin_r", -60, 0, 0);
+        leap.key(0.4f).b("chest", 12, 0, 0).b("arm_l", 0, 0, 85).b("arm_r", 0, 0, -85).b("leg_l", -30, 0, 0)
+                .b("leg_r", -20, 0, 0).b("jaw", -25, 0, 0);
+        leap.key(0.7f).b("chest", 12, 0, 0).b("arm_l", 0, 0, 30).b("arm_r", 0, 0, -30).b("leg_l", -30, 0, 0)
+                .b("leg_r", -20, 0, 0).b("jaw", -25, 0, 0);
+        leap.key(1f).b("chest", 12, 0, 0).b("arm_l", 0, 0, 85).b("arm_r", 0, 0, -85).b("leg_l", -30, 0, 0)
+                .b("leg_r", -20, 0, 0).b("jaw", -25, 0, 0);
+        put(BIRD, leap);
+
+        // crows at the sky
+        Clip roar = new Clip("roar", false);
+        roar.key(0f);
+        Key crow = roar.key(0.22f).lift(0.1f).lean(6).b("chest", 36, 0, 0).b("head", 30, 0, 0).b("jaw", -46, 0, 0)
+                .b("arm_l", 0, 0, 72).b("arm_r", 0, 0, -72).b("tail1", 28, 0, 0);
+        roar.key(0.4f).like(crow).b("arm_l", 0, 0, 40).b("arm_r", 0, 0, -40);
+        roar.key(0.58f).like(crow);
+        roar.key(0.78f).like(crow).b("arm_l", 0, 0, 40).b("arm_r", 0, 0, -40);
+        roar.key(1f);
+        put(BIRD, roar);
+
+        Clip stagger = new Clip("stagger", true);
+        stagger.key(0f).lean(8).b("chest", 20, 0, 0).b("arm_l", 0, 0, 50).b("arm_r", 0, 0, -50);
+        Key dizzy = stagger.key(0.2f).lift(-0.3f).lean(-4).b("chest", -50, 0, 10).b("head", -20, 0, -12)
+                .b("jaw", -18, 0, 0).b("arm_l", 0, 0, 22).b("arm_r", 0, 0, -22).b("leg_l", 35, 0, 0)
+                .b("shin_l", -50, 0, 0).b("leg_r", 35, 0, 0).b("shin_r", -50, 0, 0).b("tail1", -15, 0, 0);
+        stagger.key(0.6f).like(dizzy).b("chest", -46, 0, -10).b("head", -18, 0, 12);
+        stagger.key(1f).like(dizzy);
+        put(BIRD, stagger);
+
+        // wings out flat and beating: the feather storm
+        Clip spread = new Clip("spread", true);
+        spread.key(0f);
+        spread.key(0.5f).lift(0.05f).b("chest", 10, 0, 0).b("arm_l", 0, 0, 86).b("arm_r", 0, 0, -86)
+                .b("jaw", -30, 0, 0);
+        spread.key(1f).lift(0.05f).b("chest", 10, 0, 0).b("arm_l", 0, 0, 60).b("arm_r", 0, 0, -60)
+                .b("jaw", -30, 0, 0);
+        put(BIRD, spread);
+
+        Clip death = new Clip("death", true);
+        death.key(0f);
+        death.key(0.3f).like(dizzy);
+        death.key(1f).lift(-0.62f).lean(-6).b("chest", -72, 0, 14).b("head", -25, 0, 20).b("jaw", -30, 0, 0)
+                .b("arm_l", 0, 0, 55).b("arm_r", 0, 0, -40).b("leg_l", 60, 0, 12).b("shin_l", -20, 0, 0)
+                .b("leg_r", 60, 0, -12).b("shin_r", -20, 0, 0).b("tail1", -30, 0, 0);
+        put(BIRD, death);
+    }
+
+    /* ================================================================== one body's moves */
+
+    private final BossBody body;
+    private final boolean bird;
+    private final Map<String, Clip> family;
+    private final float[][] base;
+    private final Map<Clip, int[]> resolved = new HashMap<>();
+    private final int hips;
+    private final int chest;
+    private final int head;
+    private final int jaw;
+    private final int armL;
+    private final int armR;
+    private final int foreL;
+    private final int foreR;
+    private final int legL;
+    private final int legR;
+    private final int shinL;
+    private final int shinR;
+    private final int sack;
+    private final int cape;
+    private final int tabard;
+    private final int tail1;
+    private final int tail2;
+    private final int tail3;
+
+    private Clip clip;
+    private int tick;
+    private int length;
+    private float weight;
+    private boolean released;
+    private boolean started;
+
+    BodyMoves(BossBody body, String clips) {
+        this.body = body;
+        this.bird = "BIRD".equalsIgnoreCase(clips);
+        this.family = bird ? BIRD : HUMANOID;
+        this.base = new float[body.boneName.length][3];
+        hips = body.bone("hips");
+        chest = body.bone("chest");
+        head = body.bone("head");
+        jaw = body.bone("jaw");
+        armL = body.bone("arm_l");
+        armR = body.bone("arm_r");
+        foreL = body.bone("fore_l");
+        foreR = body.bone("fore_r");
+        legL = body.bone("leg_l");
+        legR = body.bone("leg_r");
+        shinL = body.bone("shin_l");
+        shinR = body.bone("shin_r");
+        sack = body.bone("sack");
+        cape = body.bone("cape");
+        tabard = body.bone("tabard");
+        tail1 = body.bone("tail1");
+        tail2 = body.bone("tail2");
+        tail3 = body.bone("tail3");
+    }
+
+    void play(String move, int ticks) {
+        Clip next = family.get(move);
+        if (next == null && KIN.containsKey(move)) {
+            next = family.get(KIN.get(move));
+        }
+        if (next == null) {
+            return;
+        }
+        // a move that follows another takes over at the weight that one had: a windup runs into its blow
+        if (clip == null) {
+            weight = 0f;
+        }
+        clip = next;
+        tick = 0;
+        length = ticks;
+        released = false;
+        started = true;
+    }
+
+    void release() {
+        if (clip != null && clip.hold) {
+            released = true;
+        }
+    }
+
+    boolean playing(String move) {
+        return clip != null && clip.name.equals(move);
+    }
+
+    /** Sets every bone for this tick. True on the tick a move starts (its first pose goes out at once). */
+    boolean pose() {
+        BossBody b = body;
+        for (float[] e : base) {
+            e[0] = 0f;
+            e[1] = 0f;
+            e[2] = 0f;
+        }
+        b.lift = 0f;
+        b.lean = 0f;
+        b.tilt = 0f;
+        float hip = b.hipHeight();
+        float walk = BossBody.clamp(b.speed / 0.05f, 0f, 1f);
+        float sin = (float) Math.sin(b.stride);
+        float cos = (float) Math.cos(b.stride);
+        float breath = (float) Math.sin(b.age * 0.09);
+        if (bird) {
+            birdBase(walk, sin, cos, breath, hip);
+        } else {
+            humanoidBase(walk, sin, cos, breath, hip);
+        }
+        for (int i = 1; i < base.length; i++) {
+            float[] e = base[i];
+            b.rot[i].set(BossBody.euler(e[0], e[1], e[2]));
+        }
+        if (clip != null) {
+            overlay(hip);
+        }
+        if (b.flinch > 0f && chest > 0) {
+            float f = b.flinch * b.flinch;
+            b.rot[chest].mul(BossBody.euler(12f * f, 0f, 0f));
+            if (head > 0) {
+                b.rot[head].mul(BossBody.euler(-10f * f, 0f, 6f * f));
+            }
+            b.lean += 2.5f * f;
+        }
+        boolean first = started;
+        started = false;
+        return first;
+    }
+
+    private void humanoidBase(float walk, float sin, float cos, float breath, float hip) {
+        BossBody b = body;
+        float t = b.age;
+        add(hips, 0f, sin * 4f * walk, 0f);
+        add(chest, -3f * walk + breath * 1.2f, -sin * 6f * walk, 0f);
+        add(head, b.lookPitch * 0.6f + 2f * walk, b.lookYaw * 0.8f + sin * 3f * walk, 0f);
+        add(jaw, -3f - breath * 2f, 0f, 0f);
+        add(legL, sin * 30f * walk, 0f, 0f);
+        add(shinL, -(6f + 34f * Math.max(0f, cos)) * walk, 0f, 0f);
+        add(legR, -sin * 30f * walk, 0f, 0f);
+        add(shinR, -(6f + 34f * Math.max(0f, -cos)) * walk, 0f, 0f);
+        add(armL, -sin * 20f * walk, 0f, 3f + breath);
+        add(foreL, 4f + (8f + 10f * Math.max(0f, -sin)) * walk, 0f, 0f);
+        add(armR, sin * 20f * walk, 0f, -3f - breath);
+        add(foreR, 4f + (8f + 10f * Math.max(0f, sin)) * walk, 0f, 0f);
+        add(sack, 0f, 0f, sin * 5f * walk + breath);
+        add(cape, -(4f + 26f * walk) - (float) Math.sin(t * 0.13f) * 3f, 0f, (float) Math.sin(t * 0.07f) * 2f);
+        add(tabard, 2f + (float) Math.sin(b.stride * 2f) * 8f * walk, 0f, 0f);
+        float drift = (float) Math.sin(t * 0.1f);
+        add(tail1, -(8f + 22f * walk) + drift * 4f, 0f, (float) Math.sin(t * 0.06f) * 3f);
+        add(tail2, -(6f + 14f * walk) + (float) Math.sin(t * 0.1f - 0.8f) * 5f, 0f, 0f);
+        add(tail3, -(4f + 10f * walk) + (float) Math.sin(t * 0.1f - 1.6f) * 6f, 0f, 0f);
+        if (legL < 0) {
+            // no legs: it hangs in the air over its pool and bobs
+            b.lift = (float) Math.sin(t * 0.07f) * 0.035f * hip;
+            b.lean = -4f * walk;
+        } else {
+            b.lift = (Math.abs(cos) - 1f) * 0.04f * walk * hip;
+        }
+    }
+
+    private void birdBase(float walk, float sin, float cos, float breath, float hip) {
+        BossBody b = body;
+        float bob = (float) Math.sin(b.stride * 2f);
+        add(chest, bob * 7f * walk + breath * 2f, b.lookYaw * 0.3f, 0f);
+        add(head, b.lookPitch * 0.5f - bob * 6f * walk, b.lookYaw * 0.6f, 0f);
+        add(jaw, -2f - Math.max(0f, breath) * 3f, 0f, 0f);
+        add(legL, sin * 34f * walk, 0f, 0f);
+        add(shinL, -(4f + 30f * Math.max(0f, cos)) * walk, 0f, 0f);
+        add(legR, -sin * 34f * walk, 0f, 0f);
+        add(shinR, -(4f + 30f * Math.max(0f, -cos)) * walk, 0f, 0f);
+        float twitch = 2f + breath * 1.5f + Math.abs(sin) * 6f * walk;
+        add(armL, 0f, 0f, twitch);
+        add(armR, 0f, 0f, -twitch);
+        add(tail1, 6f + breath * 3f + sin * 4f * walk, sin * 6f * walk, 0f);
+        b.tilt = sin * 3f * walk;
+        b.lift = (Math.abs(cos) - 1f) * 0.05f * walk * hip;
+    }
+
+    private void add(int bone, float pitch, float yaw, float roll) {
+        if (bone > 0) {
+            float[] e = base[bone];
+            e[0] += pitch;
+            e[1] += yaw;
+            e[2] += roll;
+        }
+    }
+
+    private void overlay(float hip) {
+        BossBody b = body;
+        tick++;
+        boolean over = tick >= length;
+        if (over && !clip.hold) {
+            clip = null;
+            weight = 0f;
+            return;
+        }
+        if (clip.hold && over && !"death".equals(clip.name) && tick > length + 240) {
+            released = true;        // a held pose nobody let go of
+        }
+        if (released) {
+            weight -= 1f / BLEND_OUT;
+            if (weight <= 0f) {
+                clip = null;
+                weight = 0f;
+                released = false;
+                return;
+            }
+        } else {
+            weight = Math.min(1f, weight + 1f / BLEND_IN);
+        }
+        float progress = Math.min(1f, tick / (float) Math.max(1, length));
+        List<Key> keys = clip.keys;
+        Key from = keys.get(0);
+        Key to = keys.get(keys.size() - 1);
+        for (int i = 0; i < keys.size() - 1; i++) {
+            if (progress >= keys.get(i).time && progress <= keys.get(i + 1).time) {
+                from = keys.get(i);
+                to = keys.get(i + 1);
+                break;
+            }
+        }
+        float span = to.time - from.time;
+        float u = span <= 0.0001f ? 1f : (progress - from.time) / span;
+        u = u * u * (3f - 2f * u);
+        int[] index = resolved.computeIfAbsent(clip, c -> {
+            int[] ix = new int[c.bones.size()];
+            for (int i = 0; i < ix.length; i++) {
+                ix[i] = b.bone(c.bones.get(i));
+            }
+            return ix;
+        });
+        for (int i = 0; i < index.length; i++) {
+            int bone = index[i];
+            if (bone <= 0) {
+                continue;
+            }
+            String name = clip.bones.get(i);
+            float[] a = from.rot.get(name);
+            float[] z = to.rot.get(name);
+            if (a == null && z == null) {
+                continue;
+            }
+            float[] rest = base[bone];
+            float[] p = a == null ? rest : a;
+            float[] q = z == null ? rest : z;
+            Quaternionf posed = BossBody.euler(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u,
+                    p[2] + (q[2] - p[2]) * u);
+            b.rot[bone].slerp(posed, weight);
+        }
+        float lift = mix(from.lift, to.lift, u) * hip;
+        float lean = mix(from.lean, to.lean, u);
+        b.lift += (lift - b.lift) * weight;
+        b.lean += (lean - b.lean) * weight;
+    }
+
+    private static float mix(float a, float z, float u) {
+        float p = Float.isNaN(a) ? 0f : a;
+        float q = Float.isNaN(z) ? 0f : z;
+        return p + (q - p) * u;
+    }
+}

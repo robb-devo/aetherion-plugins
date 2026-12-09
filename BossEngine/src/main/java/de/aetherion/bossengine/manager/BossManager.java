@@ -190,12 +190,11 @@ public class BossManager {
                     && instance.script() == null
                     && (location.getWorld() == null || !location.getWorld().getName().startsWith("aedun_"))
                     && tryGlobalSpawnAnnounce(template.getId())) {
-                double reach = 48.0;
-                double reachSq = reach * reach;
-                for (Player player : location.getWorld().getPlayers()) {
-                    if (player.getLocation().distanceSquared(location) <= reachSq) {
-                        player.sendMessage(TextUtil.component(template.getDisplayName() + " &7has spawned."));
-                    }
+                // a rite boss and the Pathwarden name themselves with their own title card
+                if (!de.aetherion.bossengine.instance.rite.RiteKit.owns(instance)
+                        && !"pathwarden".equalsIgnoreCase(template.getId())) {
+                    de.aetherion.bossengine.util.BossSay.near(location, 48.0, template.getDisplayName(),
+                            "&7has appeared.");
                 }
             }
 
@@ -1285,11 +1284,11 @@ public class BossManager {
         if (players <= 1) {
             return;
         }
-        String message = instance.getTemplate().getDisplayName()
-                + " &7scaled for &f" + players + " &7players.";
         for (Player player : location.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(location) <= radius * radius) {
-                player.sendMessage(TextUtil.component(message));
+                boolean german = de.aetherion.core.api.AetherServices.german(player);
+                de.aetherion.bossengine.util.BossSay.note(player, instance.getTemplate().getDisplayName(),
+                        german ? "&7Stärker für &f" + players + " &7Spieler." : "&7Stronger for &f" + players + " &7players.");
             }
         }
     }

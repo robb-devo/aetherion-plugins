@@ -66,7 +66,7 @@ public class DragonFireballSkill extends AbstractBossSkill {
 
         world.playSound(from, Sound.ENTITY_ENDER_DRAGON_SHOOT, 0.85f, 0.85f);
         if (!de.aetherion.core.api.Vfx.burst(from, de.aetherion.bossengine.fx.ShapeFx.VOID, 1.4, 8)) {
-            world.spawnParticle(Particle.DRAGON_BREATH, from, 8, 0.25, 0.25, 0.25, 0.02);
+            de.aetherion.core.api.Vfx.puff(from, Particle.DRAGON_BREATH, 8, 0.25);
         }
     }
 

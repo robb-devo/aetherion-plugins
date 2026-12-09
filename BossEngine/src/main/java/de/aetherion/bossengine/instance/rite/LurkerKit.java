@@ -79,6 +79,22 @@ final class LurkerKit extends RiteKit {
         }
     }
 
+    /** Its signature opens maws under the marked: it reaches for them, then its hands snap shut. */
+    @Override
+    protected String windupMove() {
+        return "reach";
+    }
+
+    @Override
+    protected String strikeMove() {
+        return "snap";
+    }
+
+    @Override
+    protected int deathMoveTicks(int duration) {
+        return 56;
+    }
+
     private static void flat(Follow f, float width) {
         if (f != null) {
             f.sx = width;
@@ -587,6 +603,7 @@ final class LurkerKit extends RiteKit {
             Stage.dust(core, INK, 1.8f, 3, 0.6);
         }
         if (tick == 64) {
+            bodyGone();     // the fangs close over it
             deathFangPose(0.3f, 1.05f, 4);
             Stage.sound(deathAt, Sound.ENTITY_EVOKER_FANGS_ATTACK, 1.5f, 0.5f);
             Stage.sound(deathAt, Sound.BLOCK_SCULK_CATALYST_BLOOM, 1.4f, 0.5f);

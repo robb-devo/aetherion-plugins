@@ -251,6 +251,12 @@
       "aetherion:item/gui/journal_full_aether"
     ]
   ],
+  "bow": [
+    [
+      9100,
+      "aetherion:item/boss/empty"
+    ]
+  ],
   "brown_stained_glass_pane": [
     [
       7700,
@@ -285,6 +291,12 @@
     [
       7700,
       "aetherion:item/gui/empty"
+    ]
+  ],
+  "diamond_sword": [
+    [
+      9100,
+      "aetherion:item/boss/empty"
     ]
   ],
   "disc_fragment_5": [
@@ -465,6 +477,12 @@
       "aetherion:item/gui/casino_lamp_win"
     ]
   ],
+  "golden_axe": [
+    [
+      9100,
+      "aetherion:item/boss/empty"
+    ]
+  ],
   "grass_block": [
     [
       7711,
@@ -571,6 +589,12 @@
     [
       7707,
       "aetherion:item/gui/collection"
+    ]
+  ],
+  "iron_sword": [
+    [
+      9100,
+      "aetherion:item/boss/empty"
     ]
   ],
   "knowledge_book": [
@@ -751,6 +775,312 @@
       "aetherion:item/gui/casino_lamp_magenta"
     ]
   ],
+  "music_disc_relic": [
+    [
+      9101,
+      "aetherion:item/boss/bridge_troll/pelvis"
+    ],
+    [
+      9102,
+      "aetherion:item/boss/bridge_troll/torso"
+    ],
+    [
+      9103,
+      "aetherion:item/boss/bridge_troll/head"
+    ],
+    [
+      9104,
+      "aetherion:item/boss/bridge_troll/jaw"
+    ],
+    [
+      9105,
+      "aetherion:item/boss/bridge_troll/sack"
+    ],
+    [
+      9106,
+      "aetherion:item/boss/bridge_troll/arm_l"
+    ],
+    [
+      9107,
+      "aetherion:item/boss/bridge_troll/fore_l"
+    ],
+    [
+      9108,
+      "aetherion:item/boss/bridge_troll/leg_l"
+    ],
+    [
+      9109,
+      "aetherion:item/boss/bridge_troll/shin_l"
+    ],
+    [
+      9110,
+      "aetherion:item/boss/bridge_troll/arm_r"
+    ],
+    [
+      9111,
+      "aetherion:item/boss/bridge_troll/fore_r"
+    ],
+    [
+      9112,
+      "aetherion:item/boss/bridge_troll/leg_r"
+    ],
+    [
+      9113,
+      "aetherion:item/boss/bridge_troll/shin_r"
+    ],
+    [
+      9114,
+      "aetherion:item/boss/bridge_troll/axe"
+    ],
+    [
+      9115,
+      "aetherion:item/boss/hollow_lurker/pelvis"
+    ],
+    [
+      9116,
+      "aetherion:item/boss/hollow_lurker/torso"
+    ],
+    [
+      9117,
+      "aetherion:item/boss/hollow_lurker/core"
+    ],
+    [
+      9118,
+      "aetherion:item/boss/hollow_lurker/head"
+    ],
+    [
+      9119,
+      "aetherion:item/boss/hollow_lurker/eyes"
+    ],
+    [
+      9120,
+      "aetherion:item/boss/hollow_lurker/jaw"
+    ],
+    [
+      9121,
+      "aetherion:item/boss/hollow_lurker/arm_l"
+    ],
+    [
+      9122,
+      "aetherion:item/boss/hollow_lurker/fore_l"
+    ],
+    [
+      9123,
+      "aetherion:item/boss/hollow_lurker/arm_r"
+    ],
+    [
+      9124,
+      "aetherion:item/boss/hollow_lurker/fore_r"
+    ],
+    [
+      9125,
+      "aetherion:item/boss/hollow_lurker/tail1"
+    ],
+    [
+      9126,
+      "aetherion:item/boss/hollow_lurker/tail2"
+    ],
+    [
+      9127,
+      "aetherion:item/boss/hollow_lurker/tail3"
+    ],
+    [
+      9128,
+      "aetherion:item/boss/hollow_lurker/blade"
+    ],
+    [
+      9129,
+      "aetherion:item/boss/hollow_lurker/blade_edge"
+    ],
+    [
+      9130,
+      "aetherion:item/boss/mcnugget/body"
+    ],
+    [
+      9131,
+      "aetherion:item/boss/mcnugget/neck"
+    ],
+    [
+      9132,
+      "aetherion:item/boss/mcnugget/head"
+    ],
+    [
+      9133,
+      "aetherion:item/boss/mcnugget/jaw"
+    ],
+    [
+      9134,
+      "aetherion:item/boss/mcnugget/arm_l"
+    ],
+    [
+      9135,
+      "aetherion:item/boss/mcnugget/leg_l"
+    ],
+    [
+      9136,
+      "aetherion:item/boss/mcnugget/shin_l"
+    ],
+    [
+      9137,
+      "aetherion:item/boss/mcnugget/arm_r"
+    ],
+    [
+      9138,
+      "aetherion:item/boss/mcnugget/leg_r"
+    ],
+    [
+      9139,
+      "aetherion:item/boss/mcnugget/shin_r"
+    ],
+    [
+      9140,
+      "aetherion:item/boss/mcnugget/tail1"
+    ],
+    [
+      9141,
+      "aetherion:item/boss/skuldugery/pelvis"
+    ],
+    [
+      9142,
+      "aetherion:item/boss/skuldugery/torso"
+    ],
+    [
+      9143,
+      "aetherion:item/boss/skuldugery/ember"
+    ],
+    [
+      9144,
+      "aetherion:item/boss/skuldugery/head"
+    ],
+    [
+      9145,
+      "aetherion:item/boss/skuldugery/eyes"
+    ],
+    [
+      9146,
+      "aetherion:item/boss/skuldugery/jaw"
+    ],
+    [
+      9147,
+      "aetherion:item/boss/skuldugery/arm_l"
+    ],
+    [
+      9148,
+      "aetherion:item/boss/skuldugery/fore_l"
+    ],
+    [
+      9149,
+      "aetherion:item/boss/skuldugery/leg_l"
+    ],
+    [
+      9150,
+      "aetherion:item/boss/skuldugery/shin_l"
+    ],
+    [
+      9151,
+      "aetherion:item/boss/skuldugery/arm_r"
+    ],
+    [
+      9152,
+      "aetherion:item/boss/skuldugery/fore_r"
+    ],
+    [
+      9153,
+      "aetherion:item/boss/skuldugery/leg_r"
+    ],
+    [
+      9154,
+      "aetherion:item/boss/skuldugery/shin_r"
+    ],
+    [
+      9155,
+      "aetherion:item/boss/skuldugery/cape"
+    ],
+    [
+      9156,
+      "aetherion:item/boss/skuldugery/bow"
+    ],
+    [
+      9157,
+      "aetherion:item/boss/pathwarden/pelvis"
+    ],
+    [
+      9158,
+      "aetherion:item/boss/pathwarden/torso"
+    ],
+    [
+      9159,
+      "aetherion:item/boss/pathwarden/head"
+    ],
+    [
+      9160,
+      "aetherion:item/boss/pathwarden/eyes"
+    ],
+    [
+      9161,
+      "aetherion:item/boss/pathwarden/tabard"
+    ],
+    [
+      9162,
+      "aetherion:item/boss/pathwarden/cape"
+    ],
+    [
+      9163,
+      "aetherion:item/boss/pathwarden/arm_l"
+    ],
+    [
+      9164,
+      "aetherion:item/boss/pathwarden/fore_l"
+    ],
+    [
+      9165,
+      "aetherion:item/boss/pathwarden/leg_l"
+    ],
+    [
+      9166,
+      "aetherion:item/boss/pathwarden/shin_l"
+    ],
+    [
+      9167,
+      "aetherion:item/boss/pathwarden/hilt_l"
+    ],
+    [
+      9168,
+      "aetherion:item/boss/pathwarden/blade_l"
+    ],
+    [
+      9169,
+      "aetherion:item/boss/pathwarden/blade_tip_l"
+    ],
+    [
+      9170,
+      "aetherion:item/boss/pathwarden/arm_r"
+    ],
+    [
+      9171,
+      "aetherion:item/boss/pathwarden/fore_r"
+    ],
+    [
+      9172,
+      "aetherion:item/boss/pathwarden/leg_r"
+    ],
+    [
+      9173,
+      "aetherion:item/boss/pathwarden/shin_r"
+    ],
+    [
+      9174,
+      "aetherion:item/boss/pathwarden/hilt_r"
+    ],
+    [
+      9175,
+      "aetherion:item/boss/pathwarden/blade_r"
+    ],
+    [
+      9176,
+      "aetherion:item/boss/pathwarden/blade_tip_r"
+    ]
+  ],
   "nether_star": [
     [
       7701,
@@ -767,6 +1097,12 @@
     [
       7704,
       "aetherion:item/gui/skills"
+    ]
+  ],
+  "netherite_sword": [
+    [
+      9100,
+      "aetherion:item/boss/empty"
     ]
   ],
   "orange_stained_glass_pane": [

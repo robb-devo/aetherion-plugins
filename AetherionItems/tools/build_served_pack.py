@@ -43,6 +43,10 @@ COPY = (
     'assets/minecraft/textures/gui/sprites/boss_bar/blue_background.png',
     'assets/aetherion/textures/item/gui',
     'assets/aetherion/models/item/gui',
+    # The modelled boss bodies (BossEngine/tools/bossforge): a model a part, an atlas a boss, and the model that
+    # shows nothing for what a hidden boss holds. Their CustomModelData rows are in gui_icons.json.
+    'assets/aetherion/textures/item/boss',
+    'assets/aetherion/models/item/boss',
     # The Manager's book pages (every gui_aetherion_*.png, see PAGE_TEXTURES) and their caption fonts
     # (gen_gui_chrome.py: render + write_caption_fonts).
     'assets/aetherion/font/mgr_caption_1.json',

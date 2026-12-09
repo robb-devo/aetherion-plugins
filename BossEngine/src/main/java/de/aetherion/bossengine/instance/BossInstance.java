@@ -1033,7 +1033,7 @@ public class BossInstance {
                 }
             } else if (transition.getShape() == TransitionShape.HOVER_STORM) {
                 // Walk phase keeps gravity/AI feel; lift starts once he reaches center.
-                entity.setGlowing(true);
+                de.aetherion.bossengine.body.BossBody.glow(entity, true);
                 entity.setFallDistance(0);
                 if (entity instanceof Mob mob) {
                     mob.setAI(false);
@@ -1151,7 +1151,7 @@ public class BossInstance {
             if (!(entity instanceof org.bukkit.entity.EnderDragon)) {
                 entity.setGravity(true);
             }
-            entity.setGlowing(template.getOptions().isGlowing());
+            de.aetherion.bossengine.body.BossBody.glow(entity, template.getOptions().isGlowing());
             if (entity instanceof Mob mob) {
                 mob.setAI(true);
             }
@@ -1234,9 +1234,9 @@ public class BossInstance {
             double angle = (Math.PI * 2 * i) / points;
             double x = center.getX() + Math.cos(angle) * radius;
             double z = center.getZ() + Math.sin(angle) * radius;
-            world.spawnParticle(particle, x, center.getY(), z, 2, 0, 0.05, 0, 0);
+            de.aetherion.core.api.Vfx.puff(new org.bukkit.Location(world, x, center.getY(), z), particle, 2, 0.05);
             if (extra != null) {
-                world.spawnParticle(extra, x, center.getY() + 0.35, z, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.puff(new org.bukkit.Location(world, x, center.getY() + 0.35, z), extra, 1, 0.0);
             }
         }
     }
@@ -1266,9 +1266,9 @@ public class BossInstance {
             double x = center.getX() + Math.cos(theta) * ring * radius;
             double py = center.getY() + y * radius;
             double z = center.getZ() + Math.sin(theta) * ring * radius;
-            world.spawnParticle(particle, x, py, z, 2, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.puff(new org.bukkit.Location(world, x, py, z), particle, 2, 0.0);
             if (extra != null) {
-                world.spawnParticle(extra, x, py, z, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.puff(new org.bukkit.Location(world, x, py, z), extra, 1, 0.0);
             }
         }
     }
@@ -1373,6 +1373,7 @@ public class BossInstance {
             Location feet = entity.getLocation();
             de.aetherion.bossengine.instance.rite.RiteKit walker = de.aetherion.bossengine.instance.rite.RiteKit.of(this);
             if (walker != null) {
+                walker.bodyHold("spread", 16);
                 walker.stormWalk(feet, transitionTick);
             } else if (de.aetherion.core.api.Vfx.active()) {
                 if (transitionTick % 3 == 0) {
@@ -1489,7 +1490,7 @@ public class BossInstance {
             de.aetherion.bossengine.fx.ShapeFx.puff(bolt, Particle.FLASH, 1, Math.max(0, 0), null);
             de.aetherion.bossengine.fx.ShapeFx.puff(bolt, Particle.ELECTRIC_SPARK, 28, Math.max(0.7, 0.7), null);
         }
-        entity.setGlowing(true);
+        de.aetherion.bossengine.body.BossBody.glow(entity, true);
         entity.setFireTicks(0);
     }
 
@@ -1531,7 +1532,7 @@ public class BossInstance {
         runInternalTeleport(() -> entity.teleport(land));
         entity.setVelocity(new Vector(0, 0, 0));
         entity.setFallDistance(0);
-        entity.setGlowing(template.getOptions().isGlowing());
+        de.aetherion.bossengine.body.BossBody.glow(entity, template.getOptions().isGlowing());
         entity.getWorld().playSound(land, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.55f);
         entity.getWorld().playSound(land, Sound.BLOCK_ANVIL_LAND, 1.35f, 0.55f);
         if (transition != null && de.aetherion.core.api.Vfx.burst(land.clone().add(0, 0.8, 0), de.aetherion.bossengine.fx.ShapeFx.PALE, 3.6, 12)) {
@@ -1590,6 +1591,7 @@ public class BossInstance {
 
         de.aetherion.bossengine.instance.rite.RiteKit kit = de.aetherion.bossengine.instance.rite.RiteKit.of(this);
         if (kit != null) {
+            kit.bodyMove("slam", 14);
             kit.slam(center, slamRadius);
         } else {
             de.aetherion.bossengine.fx.CombatTheatrics.slam(this, center);
@@ -1669,10 +1671,10 @@ public class BossInstance {
                 double x = center.getX() + Math.cos(angle) * rad;
                 double z = center.getZ() + Math.sin(angle) * rad;
                 double y = center.getY() + 0.12;
-                world.spawnParticle(ring, x, y, z, 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.ELECTRIC_SPARK, x, y + 0.2, z, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.puff(new org.bukkit.Location(world, x, y, z), ring, 1, 0.0);
+                de.aetherion.core.api.Vfx.puff(new org.bukkit.Location(world, x, y + 0.2, z), Particle.ELECTRIC_SPARK, 1, 0.0);
                 if (r == rings) {
-                    world.spawnParticle(Particle.CLOUD, x, y, z, 1, 0, 0, 0, 0);
+                    de.aetherion.core.api.Vfx.puff(new org.bukkit.Location(world, x, y, z), Particle.CLOUD, 1, 0.0);
                 }
             }
         }
@@ -2295,13 +2297,14 @@ public class BossInstance {
             if (entity.isInvulnerable()) {
                 entity.setInvulnerable(false);
             }
-            if (entity.isInvisible()) {
+            // a boss in a modelled body stays unseen underneath it for good
+            if (entity.isInvisible() && !de.aetherion.bossengine.body.BossBody.unseen(entity)) {
                 entity.setInvisible(false);
             }
             if (!entity.isCollidable()) {
                 entity.setCollidable(true);
             }
-            entity.setGlowing(template.getOptions().isGlowing());
+            de.aetherion.bossengine.body.BossBody.glow(entity, template.getOptions().isGlowing());
             if (entity instanceof Mob mob) {
                 mob.setAI(true);
                 mob.setAware(true);
@@ -2378,7 +2381,7 @@ public class BossInstance {
         if (entity == null) {
             return;
         }
-        entity.setGlowing(options.isGlowing());
+        de.aetherion.bossengine.body.BossBody.glow(entity, options.isGlowing());
         entity.setSilent(options.isSilent());
         entity.setPersistent(options.isPersistent());
         entity.setRemoveWhenFarAway(options.isRemoveWhenFarAway());

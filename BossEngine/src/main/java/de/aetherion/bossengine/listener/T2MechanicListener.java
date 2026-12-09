@@ -90,15 +90,7 @@ public class T2MechanicListener implements Listener {
             double softened = Math.max(1.0, Math.max(event.getDamage(), event.getFinalDamage()) * 0.55);
             event.setDamage(softened);
             projectile.getWorld().playSound(projectile.getLocation(), org.bukkit.Sound.ITEM_SHIELD_BLOCK, 0.45f, 1.35f);
-            projectile.getWorld().spawnParticle(
-                    org.bukkit.Particle.LAVA,
-                    projectile.getLocation(),
-                    4,
-                    0.15,
-                    0.15,
-                    0.15,
-                    0
-            );
+            de.aetherion.core.api.Vfx.puff(projectile.getLocation(), org.bukkit.Particle.LAVA, 4, 0.15);
         }
     }
 

@@ -69,7 +69,7 @@ final class SkullKit extends RiteKit {
             eq.setChestplateDropChance(0f);
             eq.setBootsDropChance(0f);
         }
-        if (!quiver) {
+        if (!quiver && !modelled()) {
             quiver = true;
             Location at = boss.getLocation();
             Follow box = wear(stage.block(at, Material.SPRUCE_LOG, null, null, -1),
@@ -85,6 +85,22 @@ final class SkullKit extends RiteKit {
                         Stage.v(side, 1.38 + i * 0.03, -0.27), arrowUp(-0.3, 0.15 + i * 0.06), 0.42f, false);
             }
         }
+    }
+
+    /** His signature is a shot: the bow comes up and is drawn, then looses. */
+    @Override
+    protected String windupMove() {
+        return "draw";
+    }
+
+    @Override
+    protected String strikeMove() {
+        return "loose";
+    }
+
+    @Override
+    protected int deathMoveTicks(int duration) {
+        return 80;
     }
 
     private static ItemStack guard(Material material, TrimPattern pattern) {
@@ -655,6 +671,7 @@ final class SkullKit extends RiteKit {
             Stage.push(insignia, Stage.model(p, Stage.rot(tick * 0.12, u * Math.PI / 2, 0), 0.9f), 2);
         }
         if (tick == 88) {
+            bodyBurst(10);
             ThreadLocalRandom rng = ThreadLocalRandom.current();
             for (int i = 0; i < 10; i++) {
                 ItemDisplay bone = stage.item(deathAt, Material.BONE, null, null, -1);

@@ -134,15 +134,7 @@ public final class BossHits {
         if (!player.isDead() && player.getHealth() < 1.0) {
             player.setHealth(1.0);
         }
-        player.getWorld().spawnParticle(
-                Particle.DAMAGE_INDICATOR,
-                player.getLocation().add(0, 1.05, 0),
-                12,
-                0.35,
-                0.45,
-                0.35,
-                0
-        );
+        de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.05, 0), Particle.DAMAGE_INDICATOR, 12, 0.45);
     }
 
     private static double maxHealth(Player player) {
