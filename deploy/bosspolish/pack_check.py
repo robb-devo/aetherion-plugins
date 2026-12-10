@@ -10,8 +10,9 @@ The new pack is built on the PC with build_served_pack.py from the live zip. Thi
                     aetherion:item/prop/<set>/<prop>, whose file and textures are in the pack
   the boss bodies   every part of the jar's boss-bodies.json still answers with its model (two are new: the
                     archer's half drawn and full drawn bow)
-  the hook in hand  fishing_rod with custom_model_data 9007 shows aetherion:item/prop/hook/item, and a fishing rod
-                    that is cast still shows the cast rod
+  the hook in hand  fishing_rod with custom_model_data 9007 shows aetherion:item/prop/hook/item, and every
+                    override the live rod model has (the custom rods; the look of a cast rod where the live pack
+                    has one) is still there
   the burning overlay  assets/minecraft/textures/block/fire_1.png with its animation file
 What went live before must still be there: the boss plates in every default font, the glyphs of the font
 aetherion:vfx (none larger than a page of the client's glyph atlas), the six boss weapons and the empty hand.
@@ -323,12 +324,29 @@ def main(live, new, jar):
             problems.append("%s with %d shows %s, not %s" % (material, cmd, got, want))
         else:
             model_ok(z, now, got, problems, "grappling hook")
-        cast = [o for o in rod.get("overrides", []) if isinstance(o, dict) and isinstance(o.get("predicate"), dict)
-                and "cast" in o["predicate"] and "custom_model_data" not in o["predicate"]]
-        if not cast:
-            problems.append("%s.json has lost the cast rod's override" % material)
-        notes.append("grappling hook: %s %d shows %s, the cast rod is kept, %d overrides in all"
-                     % (material, cmd, want.rsplit("/", 2)[-2] + "/" + want.rsplit("/", 1)[-1], len(rod.get("overrides", []))))
+        # nothing the live rod model answers may go: neither a custom rod nor (where the live pack has it) the
+        # look of a rod that is cast. A live pack without that look stays without it: not this round's business.
+        was = read_json(zo, ITEM % material) if (ITEM % material) in old else None
+        live_rows = [o for o in (was or {}).get("overrides", []) if isinstance(o, dict)]
+        new_rows = [o for o in rod.get("overrides", []) if isinstance(o, dict)]
+        gone = [o for o in live_rows if o not in new_rows]
+        if gone:
+            problems.append("%s.json loses %d of the live pack's overrides (e.g. %s)"
+                            % (material, len(gone), json.dumps(gone[0], sort_keys=True)[:120]))
+
+        def casts(rows):
+            return [o for o in rows if isinstance(o.get("predicate"), dict) and "cast" in o["predicate"]]
+
+        if casts(new_rows):
+            cast_note = "the cast rod's look is kept"
+        elif was is None:
+            cast_note = "no rod model in the live pack and no cast look in the new one"
+            problems.append("%s.json is new in the pack and has no look for a rod that is cast" % material)
+        else:
+            cast_note = "no cast look in the live pack either (left as it is)"
+        notes.append("grappling hook: %s %d shows %s, %d live overrides all kept, %s, %d overrides in all"
+                     % (material, cmd, want.rsplit("/", 2)[-2] + "/" + want.rsplit("/", 1)[-1], len(live_rows),
+                        cast_note, len(new_rows)))
     if FIRE not in now:
         problems.append("the burning overlay %s is not in the pack" % FIRE)
     elif FIRE + ".mcmeta" not in now:
