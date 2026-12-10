@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The served pack of the Exile bosses (2026-12-10, PR 365) against the live one, before the swap.
+"""The served pack of the Exile bosses' second pass (2026-12-10, PR 367) against the live one, before the swap.
 
   python3 pack_check.py <live.zip> <new.zip> <BossEngine.jar>
 
 The new pack is built on the PC with build_served_pack.py from the live zip. This round brings:
-  the boss matter   every piece of the jar's boss-blocks.json (647 in seven sets: sun, saint, helios, unbroken,
+  the boss matter   every piece of the jar's boss-blocks.json (782 in seven sets: sun, saint, helios, unbroken,
                     nihil, aetherion, sites) is one custom_model_data on the catalog's material and must show its
                     own model aetherion:item/exile/<set>/<piece>, whose file and textures are in the pack
   the boss bodies   every part of the jar's boss-bodies.json answers with its model (17 bodies: the five of the
@@ -43,7 +43,13 @@ DEFAULT_FONT = "assets/minecraft/font/default.json"
 BAR = "aetherion:font/bar/"
 PLATES = {"plates.png": (0xE960, 10, 10, 23, 4), "plate_fill.png": (0xE958, 8, 1, 7, -2),
           "plate_pip.png": (0xE96A, 1, 1, 11, 0), "plates_exile.png": (0xE96B, 14, 14, 23, 4)}
-# this round's sets of boss matter and its shades
+# this round: what the fights ask for by name
+THROWN = {"needle", "needle_eye", "bolt", "slab", "column", "debris", "meteor", "bomb", "stud", "flare", "corona",
+          "sliver", "emitter", "pylon", "ember", "sun", "sunray", "ash"}
+MUST_THROW = ("saint/needle@iron_block", "saint/needle_eye@gold_block", "saint/bolt@iron_block", "unbroken/slab@bedrock",
+              "unbroken/column@deepslate", "helios/bomb@heavy_core", "helios/meteor@magma_block", "helios/pylon@gold_block",
+              "aetherion/ember@magma_block", "aetherion/sun@shroomlight", "aetherion/pylon@obsidian")
+# the sets of boss matter and the shades
 SETS = {"sun", "saint", "helios", "unbroken", "nihil", "aetherion", "sites"}
 SHADES = ("shade_sunguard", "shade_guardsman", "shade_caedmon", "shade_extra", "shade_prompter", "shade_lead",
           "shade_watcher", "shade_novice", "shade_astronomer", "shade_gardener", "shade_brood", "shade_seedling")
@@ -303,8 +309,13 @@ def main(live, new, jar):
         total, material = catalog_ok(z, now, blocks, rows_of, problems, "boss piece", pairs)
         sets = sorted({key.split("/", 1)[0] for key, _, _ in pairs})
         notes.append("boss matter: %d of %d pieces answer on %s (%s)" % (total, len(pairs), material, ", ".join(sets)))
-        if len(pairs) != 647:
-            problems.append("the jar's boss-blocks.json holds %d pieces, this round has 647" % len(pairs))
+        if len(pairs) != 782:
+            problems.append("the jar's boss-blocks.json holds %d pieces, this round has 782" % len(pairs))
+        thrown = [key for key, _, _ in pairs if "@" in key and key.split("/", 1)[1].split("@")[0] in THROWN]
+        notes.append("thrown pieces: %d sculpted (%s)" % (len(thrown), ", ".join(sorted({k.split("/", 1)[1].split("@")[0] for k in thrown}))))
+        lacking = [k for k in MUST_THROW if k not in blocks.get("blocks", {})]
+        if lacking:
+            problems.append("the jar's boss-blocks.json has no %s" % ", ".join(lacking))
         if set(sets) != SETS:
             problems.append("the jar's boss-blocks.json holds the sets %s" % ", ".join(sets))
     bodies = catalog_of(jar, "boss-bodies.json", problems)

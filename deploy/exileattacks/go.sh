@@ -1,15 +1,12 @@
 #!/bin/bash
-# The Exile bosses go live (2026-12-10, PR 365), one round:
-#   pack:  the served pack built on the PC from the live one (served.zip): the Exile bosses' own matter (647 pieces
-#          in seven sets, models and textures under item/exile, their overrides on music_disc_relic from 9401), the
-#          twelve bodies of the rifts' shades (item/boss/shade_*), the seven Exile boss plates (plates_exile.png,
-#          glyphs E96B..E978 in every default font). pack.path names the served zip, the proxy's url must serve
-#          exactly that file, live.sha1 is the sha1 of the zip the PC built from.
-#   jars:  the Core (the boss interface's dress and piece, the Exile plates, the sites call the boss's own rite,
-#          Caedmon's sword in modelled pieces), Items (the rifts' shades wear bodies, no skeleton among them) and
-#          BossEngine (BossBlocks: every display of an Exile boss is a modelled piece; Wardrobe; ExileRites; the
-#          spoils in the boss's matter; a plate per Exile boss). Each server gets exactly those it already loads,
-#          each keeps its live file name; all of a server's jars go in one stop.
+# The second pass over the Exile bosses goes live (2026-12-10, PR 367), one round:
+#   pack:  the served pack built on the PC from the live one (served.zip): what the Exile bosses throw as sculpted
+#          pieces (135 new models under item/exile, their overrides on music_disc_relic from 10048 to 10182; the
+#          catalog has 782 pieces now). pack.path names the served zip, the proxy's url must serve exactly that
+#          file, live.sha1 is the sha1 of the zip the PC built from.
+#   jar:   BossEngine (instance/rite/Beats: every attack of the seven Exile bosses draws its wind-up, blow and
+#          aftermath in the kit of the Borderlands bosses; the fights ask for what they throw by name). A server
+#          gets it only if it already loads it and keeps its live file name.
 # The pack goes first: the new jars with the old pack would show the missing model where a prop should be, the old
 # jars with the new pack change nothing anyone sees. A server restarts once it has been empty for a minute; one with
 # players goes last, after LAST_WAIT minutes with ae-stop's countdown. A server that does not come up right gets its
@@ -55,46 +52,34 @@ done
 # the jars must carry what this round is about (else they came from another tree)
 has_class() { unzip -l "$1" 2>/dev/null | grep -qF "$2"; }
 names() { unzip -p "$1" "$2" 2>/dev/null | grep -aqF "$3"; }
-IJ=$(new_jar AetherionItems); CJ=$(new_jar AetherionCore); BJ=$(new_jar BossEngine)
+BJ=$(new_jar BossEngine)
 need() { echo "!! $1"; fail=1; }
 # what is live since the rounds before must still be in it
-has_class "$IJ" 'de/aetherion/items/hud/WeaponVfx.class' || need "the Items jar has no WeaponVfx (round bosscomplete)"
-names "$IJ" 'de/aetherion/items/hud/WeaponVfx.class' 'Weapon effects: ' || need "the Items jar's WeaponVfx has no start-up proof line"
-has_class "$IJ" 'de/aetherion/items/world/PatrolWrecks$Find.class' || need "the Items jar's wrecks have no finds (PR 361)"
-names "$IJ" 'de/aetherion/items/world/BorderlandsGround.class' 'landHere' || need "the Items jar's BorderlandsGround has no landHere (PR 360)"
-has_class "$IJ" 'de/aetherion/items/listener/GrapplingHookListener$Cast.class' || need "the Items jar's grappling hook is the old one (PR 362)"
-has_class "$IJ" 'de/aetherion/items/world/RiteSummonShow.class' && need "the Items jar still has RiteSummonShow (PR 362 removed it)"
-names "$CJ" 'de/aetherion/core/api/ParticleDiet.class' 'Vanilla particles OFF in ' || need "the Core jar's ParticleDiet knows no quiet places"
-names "$CJ" 'de/aetherion/core/api/BossSpawnAccess.class' 'prelude' || need "the Core jar's BossSpawnAccess has no prelude (PR 362)"
 has_class "$BJ" 'de/aetherion/bossengine/fx/FightSky.class' || need "the BossEngine jar has no FightSky (round bosscomplete)"
 unzip -l "$BJ" 2>/dev/null | grep -qF 'boss-props.json' || need "the BossEngine jar has no boss-props.json (PR 362)"
 names "$BJ" 'de/aetherion/bossengine/body/BossProps.class' 'Boss props: ' || need "the BossEngine jar's BossProps has no start-up proof line"
 names "$BJ" 'de/aetherion/bossengine/instance/PathwardenDirector.class' 'poise' || need "the BossEngine jar's Pathwarden is older than PR 362"
-# PR 364 (round bosssummon)
-has_class "$CJ" 'de/aetherion/core/exile/ExileSummons.class' || need "the Core jar has no ExileSummons (PR 364)"
-names "$CJ" 'de/aetherion/core/api/BossSpawnAccess.class' 'join' || need "the Core jar's BossSpawnAccess has no join (PR 364)"
-has_class "$IJ" 'de/aetherion/items/world/ExileRifts.class' || need "the Items jar has no ExileRifts (PR 364)"
-names "$IJ" 'de/aetherion/items/world/ExileRifts.class' 'Exile rifts: ' || need "the Items jar's ExileRifts has no start-up proof line"
 names "$BJ" 'de/aetherion/bossengine/manager/BossManager.class' 'ExileSummons' || need "the BossEngine jar does not report fell/left (PR 364)"
 names "$BJ" 'de/aetherion/bossengine/instance/worldeater/WorldEaterSite.class' 'takeFromHand' || need "the BossEngine jar's Last Seed takes no vial on the plaza (PR 364)"
-# PR 365, this round. The Core: the boss interface dresses a mob and hands out a piece, the Exile plates, the sword
-names "$CJ" 'de/aetherion/core/api/BossSpawnAccess.class' 'dress' || need "the Core jar's BossSpawnAccess has no dress"
-names "$CJ" 'de/aetherion/core/api/BossSpawnAccess.class' 'piece' || need "the Core jar's BossSpawnAccess has no piece"
-names "$CJ" 'de/aetherion/core/api/BarChrome$Plate.class' 'AETHERION' || need "the Core jar's BarChrome has no Exile plates"
-names "$CJ" 'de/aetherion/core/exile/HollowSword.class' 'sites/sword_grip' || need "the Core jar's sword is not the modelled one"
-names "$CJ" 'de/aetherion/core/exile/ExileDoors.class' 'prelude' || need "the Core jar's Exile sites do not call the boss's rite"
-# Items: the shades wear bodies
-names "$IJ" 'de/aetherion/items/world/ExileRifts.class' 'shade_caedmon' || need "the Items jar's rifts name no shade bodies"
-names "$IJ" 'de/aetherion/items/world/ExileRifts.class' 'SKELETON' && need "the Items jar's rifts still have a skeleton (vanilla arrows)"
-# BossEngine: the matter, the wardrobe, the rites, the plates
-unzip -l "$BJ" 2>/dev/null | grep -qF 'boss-blocks.json' || need "the BossEngine jar has no boss-blocks.json"
+unzip -l "$BJ" 2>/dev/null | grep -qF 'boss-blocks.json' || need "the BossEngine jar has no boss-blocks.json (PR 365)"
 for cls in body/BossBlocks body/Wardrobe instance/rite/ExileRites; do
-  has_class "$BJ" "de/aetherion/bossengine/$cls.class" || need "the BossEngine jar has no ${cls##*/}"
+  has_class "$BJ" "de/aetherion/bossengine/$cls.class" || need "the BossEngine jar has no ${cls##*/} (PR 365)"
 done
 names "$BJ" 'de/aetherion/bossengine/body/BossBlocks.class' 'Boss matter: ' || need "the BossEngine jar's BossBlocks has no start-up proof line"
-names "$BJ" 'boss-bodies.json' 'shade_seedling' || need "the BossEngine jar's boss-bodies.json has no shades"
-names "$BJ" 'de/aetherion/bossengine/hud/BossBarHud.class' 'hollow_sun' || need "the BossEngine jar's BossBarHud has no Exile plates"
-names "$BJ" 'de/aetherion/bossengine/instance/rite/RitePrelude.class' 'ExileRites' || need "the BossEngine jar's prelude does not serve the Exile sites"
+names "$BJ" 'boss-bodies.json' 'shade_seedling' || need "the BossEngine jar's boss-bodies.json has no shades (PR 365)"
+names "$BJ" 'de/aetherion/bossengine/hud/BossBarHud.class' 'hollow_sun' || need "the BossEngine jar's BossBarHud has no Exile plates (PR 365)"
+# PR 367, this round: the beats of every Exile fight, and what they throw by name
+has_class "$BJ" 'de/aetherion/bossengine/instance/rite/Beats.class' || need "the BossEngine jar has no Beats"
+has_class "$BJ" 'de/aetherion/bossengine/instance/rite/Beats$Look.class' || need "the BossEngine jar's Beats has no looks"
+for cls in instance/HollowSunDirector instance/AshenSovereignDirector instance/saint/HangingSaintDirector \
+           instance/worldeater/UnbrokenDirector instance/worldeater/WorldEaterDirector helios/encounter/ActScript; do
+  names "$BJ" "de/aetherion/bossengine/$cls.class" 'instance/rite/Beats' || need "the BossEngine jar's ${cls##*/} draws no beats"
+done
+names "$BJ" 'boss-blocks.json' 'saint/needle@iron_block' || need "the BossEngine jar's boss-blocks.json has no sculpted needle"
+names "$BJ" 'boss-blocks.json' 'helios/bomb@heavy_core' || need "the BossEngine jar's boss-blocks.json has no sculpted bomb"
+names "$BJ" 'boss-blocks.json' 'aetherion/sunray@magma_block' || need "the BossEngine jar's boss-blocks.json has no sculpted sun"
+names "$BJ" 'de/aetherion/bossengine/instance/saint/SaintProps$GiantNeedle.class' 'needle_eye' || need "the BossEngine jar's needles are not asked for by name"
+names "$BJ" 'de/aetherion/bossengine/instance/worldeater/WeProps$Column.class' 'column' || need "the BossEngine jar's columns are not asked for by name"
 # the round's own files
 python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "$ST/pack_check.py" || { echo "!! a bundle script is broken"; fail=1; }
 [ -n "$PX" ] && [ -d "$PX/plugins" ] || { echo "!! proxy: server folder not found (the pack url is read there)"; fail=1; }
@@ -167,7 +152,7 @@ if [ "$PACK_TODO" = 1 ]; then
     mkdir -p "$BK/pack"
     PACK_OLD=$(sha1_of "$PACK")
     if cp -p "$PACK" "$BK/pack/"; then
-      t="$PACK.exilebosses-tmp"
+      t="$PACK.exileattacks-tmp"
       if cp "$ST/served.zip" "$t" && chown --reference="$PACK" "$t" && chmod --reference="$PACK" "$t" && mv -f "$t" "$PACK"; then
         want=$(sha1_of "$ST/served.zip")
         for i in 1 2 3 4 5; do got=$(url_sha1 "$(pack_url)"); [ "$got" = "$want" ] && break; sleep 3; done
@@ -203,7 +188,7 @@ proof() {
     grep -aq "Vanilla particles OFF in the Borderlands" "$B" \
       && echo "!! $a: a quiet place is named on this server although it has no Borderlands (PR 360 not in the jar?)"
   fi
-  if [[ " ${PLS[$a]} " == *" AetherionItems "* ]]; then
+  if [ -n "$(jars_named "$d" AetherionItems)" ]; then
     grep -aq "Weapon effects: kit ready" "$B" \
       || echo "!! $a: no 'Weapon effects: kit ready' line in this start - the boss weapons draw nothing there"
   fi
@@ -212,8 +197,8 @@ proof() {
       || echo "!! $a: no '[Proof] Boss bodies: 17 modelled' line in this start - the shades or a boss show no body there"
     grep -aq "\\[Proof\\] Boss props: 37 modelled props in 6 sets" "$B" \
       || echo "!! $a: no '[Proof] Boss props: 37 modelled props in 6 sets' line in this start - the fights show no props there"
-    grep -aq "\\[Proof\\] Boss matter: 647 modelled pieces in 7 sets" "$B" \
-      || echo "!! $a: no '[Proof] Boss matter: 647 modelled pieces in 7 sets' line in this start - the Exile bosses show plain blocks there"
+    grep -aq "\\[Proof\\] Boss matter: 782 modelled pieces in 7 sets" "$B" \
+      || echo "!! $a: no '[Proof] Boss matter: 782 modelled pieces in 7 sets' line in this start - the Exile bosses show plain blocks there"
     grep -a "Boss matter: nothing modelled for" "$B" | sed -E 's/^\[[0-9:]+ [A-Z]+\]: //' | san | cut -c1-200 | head -5 | sed "s/^/  note $a: /"
   fi
   if [ "$a" = mmoc ]; then
@@ -232,8 +217,8 @@ deploy_one() { # deploy_one <alias> <why>
     live=${LIVE[$a.$pl]}
     if [ "$(short "$p/$live")" = "${NEW[$pl]}" ]; then echo "  $pl already ${NEW[$pl]}"; continue; fi
     [ -e "$BK/$a/$live" ] || cp -p "$p/$live" "$BK/$a/$live"
-    cp "$(new_jar "$pl")" "$p/$live.exilebosses-tmp" && chown --reference="$BK/$a/$live" "$p/$live.exilebosses-tmp" \
-      && chmod --reference="$BK/$a/$live" "$p/$live.exilebosses-tmp" && mv -f "$p/$live.exilebosses-tmp" "$p/$live"
+    cp "$(new_jar "$pl")" "$p/$live.exileattacks-tmp" && chown --reference="$BK/$a/$live" "$p/$live.exileattacks-tmp" \
+      && chmod --reference="$BK/$a/$live" "$p/$live.exileattacks-tmp" && mv -f "$p/$live.exileattacks-tmp" "$p/$live"
     rm -f "$p/.paper-remapped/$live"
     echo "  $pl $(short "$BK/$a/$live") -> $(short "$p/$live")"
   done

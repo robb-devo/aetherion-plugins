@@ -1,5 +1,5 @@
-# Every Exile boss in its own modelled matter, the rifts' shades in their own bodies, a rite at every Exile site
-# (2026-12-10, PR 365): what go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
+# Every attack of the Exile bosses in the fights' effect language, what they throw sculpted
+# (2026-12-10, PR 367): what go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
 ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -8,9 +8,9 @@ BK=/root/aetherion-ops/backups/$NAME
 OPS=/root/aetherion-ops
 # the six MMO backends, then the hub (every one of them loads the Core)
 ORDER="${ORDER:-mmot mmor mmoi mmod mmoc mmom hub}"
-# every jar of this round; a server gets exactly those it already loads (never a plugin it does not run):
-# the Core on all seven, Items on the six MMO backends, BossEngine where it runs
-ALL_PLUGINS="AetherionCore AetherionItems BossEngine"
+# the one jar of this round; a server gets it only if it already loads it (never a plugin it does not run):
+# BossEngine runs on the hub and on four of the MMO backends; a server without it is left alone
+ALL_PLUGINS="BossEngine"
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
@@ -153,7 +153,7 @@ pack_restore() {
   live=$(pack_file)
   f=$(cd "$BK/pack" 2>/dev/null && ls *.zip 2>/dev/null | head -1)
   [ -n "$f" ] && [ -n "$live" ] || { echo "!! no pack backup in $BK/pack or no pack.path"; return 1; }
-  t="$live.exilebosses-tmp"
+  t="$live.exileattacks-tmp"
   cp -p "$BK/pack/$f" "$t" && mv -f "$t" "$live" || { echo "!! the old pack could not be put back"; return 1; }
   echo "  served pack back: sha1 $(sha1_of "$live" | cut -c1-8)"
 }

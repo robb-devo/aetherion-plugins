@@ -1,12 +1,12 @@
 #!/bin/bash
 # prep.sh [--go]: the ONE call after the upload. The PC copies this folder (with jars/, jars.sha256, served.zip,
-# live.sha1, pack.path) to staging/exilebosses.up-<time>; this moves it to staging/exilebosses, checks it, looks for
+# live.sha1, pack.path) to staging/exileattacks.up-<time>; this moves it to staging/exileattacks, checks it, looks for
 # a pending wipe and runs the dry run (stage.sh). Without --go nothing on a server changes; with --go and a clean
 # dry run stage.sh starts go.sh and follows it. The jars' hashes come in the file jars.sha256 the PC wrote from the
 # jars themselves (never typed).
 set -u
 UP=$(cd "$(dirname "$0")" && pwd)
-DEST=$(dirname "$UP")/exilebosses
+DEST=$(dirname "$UP")/exileattacks
 sed -i 's/\r//' "$UP"/*.sh "$UP"/*.py "$UP/SHA256SUMS"
 if [ -e "$DEST" ]; then
   [ -e "$DEST/go.log" ] && { echo "PREP: $DEST has a go.log (the round ran before?) - stop"; exit 1; }

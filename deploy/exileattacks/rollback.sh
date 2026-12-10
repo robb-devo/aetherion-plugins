@@ -1,11 +1,11 @@
 #!/bin/bash
-# Undo the round of the Exile bosses by hand (go.sh undoes a backend that does not come up right on its own).
+# Undo the round of the Exile bosses' attacks by hand (go.sh undoes a backend that does not come up right on its own).
 #   bash rollback.sh --server <alias>   that backend's old jars (every jar of the round it loads: only together), one restart
 #   bash rollback.sh --pack             the old served pack (only while the served zip is still this round's)
 #   bash rollback.sh --all              every backend this round touched, then the pack
 # A restart waits for the backend to be empty for a minute; after WAIT minutes it goes ahead with ae-stop's countdown.
-# Jars and pack belong together: the new jars with the old pack show the black-and-purple missing model where a
-# piece of an Exile boss or a rift's shade should be; the old jars with the new pack change nothing anyone sees.
+# Jar and pack belong together: the new jar with the old pack shows the black-and-purple missing model where an
+# Exile boss throws something (a needle, a meteor, a column); the old jars with the new pack change nothing anyone sees.
 # So with --all the jars go back first, then the pack.
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
