@@ -375,6 +375,7 @@ public class ItemManager {
 
         ArmorAppearance.apply(meta, id);
         BossWeaponLook.apply(meta, id);
+        de.aetherion.items.economy.CompressedResource.applyLook(meta, id);
         de.aetherion.items.item.ItemPresentation.polish(meta);
         item.setItemMeta(meta);
     }

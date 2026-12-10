@@ -187,6 +187,11 @@ COPY += tuple('assets/aetherion/textures/font/bar/' + name for name in PLATE_FIL
 # the live item models keep naming minecraft:item/<icon>, only these pictures are swapped under them.
 with open(os.path.join(HERE, 'armor_icons.txt'), encoding='utf-8') as _f:
     COPY += tuple(line.strip() for line in _f if line.strip())
+# The item icons (gen_item_art.py, 2026-12-10): the tools, weapons, charms, boosters and plans redrawn in 16x16
+# under the names the live item models already use, and the pressed resources' own icons with their models
+# (their overrides are in gui_icons.json).
+with open(os.path.join(HERE, 'item_icons.txt'), encoding='utf-8') as _f:
+    COPY += tuple(line.strip() for line in _f if line.strip())
 # Fonts every minecraft:default references, with the code points they own there.
 REFERENCES = (
     ('aetherion:badges', (0xEA00, 0xEAFF)),
