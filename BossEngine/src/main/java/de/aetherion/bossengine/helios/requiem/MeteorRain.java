@@ -52,7 +52,7 @@ final class MeteorRain extends Attack {
             this.from = new Vector3f(to).add(HMath.ring(14f, side, 30f));
             this.size = 1.2f + HMath.hash(i, 9) * 0.9f;
             Material m = RUBBLE[i % RUBBLE.length];
-            this.body = g.block(m.createBlockData(), HOT, m == Material.MAGMA_BLOCK ? 15 : 11, true);
+            this.body = g.piece("meteor", m, null, m == Material.MAGMA_BLOCK ? 15 : 11, true);
             this.marker = new Shapes.Ring(stage, g, 14, Material.RED_STAINED_GLASS, HOT, 15, true);
             this.trail = new Shapes.Line(stage, g, Material.ORANGE_STAINED_GLASS, HOT);
             stage.push(body, HeliosStage.gone(from), 0);

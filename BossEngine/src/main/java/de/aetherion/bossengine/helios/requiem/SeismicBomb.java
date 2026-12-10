@@ -88,9 +88,9 @@ final class SeismicBomb extends Attack {
         armed = drop + enc.tempo().ticks(armBeats);
         silentAt = armed;
         boomAt = armed + enc.tempo().ticks(1);
-        shell = g.block(Material.HEAVY_CORE.createBlockData(), null, 6, true);
+        shell = g.piece("bomb", Material.HEAVY_CORE, null, 6, true);
         for (int i = 0; i < studs.length; i++) {
-            studs[i] = g.block(Material.OCHRE_FROGLIGHT.createBlockData(), AMBER, 15, true);
+            studs[i] = g.piece("stud", Material.OCHRE_FROGLIGHT, null, 15, true);
         }
         band = new Shapes.Ring(stage, g, 12, Material.ORANGE_STAINED_GLASS, AMBER, 15, true);
         reach = new Shapes.Ring(stage, g, stage.budget().scaled(40, 24), Material.RED_STAINED_GLASS, null, 12, true);

@@ -79,10 +79,24 @@ public final class Beats {
     private final List<Held> held = new ArrayList<>();
     private final int[] lastSound = new int[4];
     private int now;
+    private boolean failed;
 
     public Beats(Look look) {
         this.look = look;
         java.util.Arrays.fill(lastSound, -100);
+    }
+
+    /** A beat that fails must never take the fight with it: it is said once and left out. */
+    private void safe(Runnable beat) {
+        try {
+            beat.run();
+        } catch (RuntimeException | LinkageError ex) {
+            if (!failed) {
+                failed = true;
+                org.bukkit.Bukkit.getLogger().log(java.util.logging.Level.WARNING,
+                        "[BossEngine] A beat of a boss fight failed; the fight goes on without it", ex);
+            }
+        }
     }
 
     public Look look() {
@@ -98,10 +112,18 @@ public final class Beats {
      * {@value #STALE} ticks is taken away, so the blow that lands simply stops calling.
      */
     public void ground(Location centre, double radius, boolean hot) {
+        safe(() -> ground0(centre, radius, hot));
+    }
+
+    private void ground0(Location centre, double radius, boolean hot) {
         ground(centre, radius, look.main, hot);
     }
 
     public void ground(Location centre, double radius, Color color, boolean hot) {
+        safe(() -> ground0(centre, radius, color, hot));
+    }
+
+    private void ground0(Location centre, double radius, Color color, boolean hot) {
         if (centre == null || centre.getWorld() == null || radius < 0.4 || !Fx.ready()) {
             return;
         }
@@ -141,6 +163,10 @@ public final class Beats {
 
     /** Once a tick, from the fight's own tick. */
     public void tick() {
+        safe(() -> tick0());
+    }
+
+    private void tick0() {
         now++;
         for (Iterator<Held> it = held.iterator(); it.hasNext(); ) {
             Held h = it.next();
@@ -158,6 +184,10 @@ public final class Beats {
 
     /** Everything held is taken away (the fight ends, the boss leaves, a move is cancelled). */
     public void clear() {
+        safe(() -> clear0());
+    }
+
+    private void clear0() {
         for (Held h : held) {
             h.end();
         }
@@ -233,6 +263,10 @@ public final class Beats {
      * in the boss's colour, white once {@code hot}. Call it every tick (or every few) while the blow winds up.
      */
     public void lane(Location from, Vector dir, double length, double halfWidth, Color color, boolean hot) {
+        safe(() -> lane0(from, dir, length, halfWidth, color, hot));
+    }
+
+    private void lane0(Location from, Vector dir, double length, double halfWidth, Color color, boolean hot) {
         if (from == null || from.getWorld() == null || dir == null || !Fx.ready()) {
             return;
         }
@@ -262,6 +296,10 @@ public final class Beats {
      * {@code hot}. {@code forward} is the middle of the cone, {@code halfDeg} half its opening.
      */
     public void cone(Location feet, Vector forward, double radius, double halfDeg, Color color, boolean hot) {
+        safe(() -> cone0(feet, forward, radius, halfDeg, color, hot));
+    }
+
+    private void cone0(Location feet, Vector forward, double radius, double halfDeg, Color color, boolean hot) {
         if (feet == null || feet.getWorld() == null || forward == null || !Fx.ready()) {
             return;
         }
@@ -325,10 +363,18 @@ public final class Beats {
 
     /** Something heavy lands on the floor: a ring runs out, the floor cracks, pieces are thrown up. */
     public void landing(Location floor, double radius) {
+        safe(() -> landing0(floor, radius));
+    }
+
+    private void landing0(Location floor, double radius) {
         landing(floor, radius, look.main);
     }
 
     public void landing(Location floor, double radius, Color color) {
+        safe(() -> landing0(floor, radius, color));
+    }
+
+    private void landing0(Location floor, double radius, Color color) {
         if (floor == null || floor.getWorld() == null) {
             return;
         }
@@ -344,10 +390,18 @@ public final class Beats {
 
     /** Something breaks in the air: the boss's seal snaps open and pieces fly every way. */
     public void blast(Location at, double radius) {
+        safe(() -> blast0(at, radius));
+    }
+
+    private void blast0(Location at, double radius) {
         blast(at, radius, look.main);
     }
 
     public void blast(Location at, double radius, Color color) {
+        safe(() -> blast0(at, radius, color));
+    }
+
+    private void blast0(Location at, double radius, Color color) {
         if (at == null || at.getWorld() == null) {
             return;
         }
@@ -361,6 +415,10 @@ public final class Beats {
 
     /** Something small bites (one of many at once): a spark of the seal's light and a few pieces, no sound. */
     public void spark(Location at, double radius) {
+        safe(() -> spark0(at, radius));
+    }
+
+    private void spark0(Location at, double radius) {
         if (at == null || at.getWorld() == null) {
             return;
         }
@@ -370,10 +428,18 @@ public final class Beats {
 
     /** A level swing: its wake runs round the body from one side to the other. */
     public void cut(Location pivot, Vector forward, double radius, double fromDeg, double toDeg, int ticks) {
+        safe(() -> cut0(pivot, forward, radius, fromDeg, toDeg, ticks));
+    }
+
+    private void cut0(Location pivot, Vector forward, double radius, double fromDeg, double toDeg, int ticks) {
         cut(pivot, forward, radius, fromDeg, toDeg, ticks, look.main);
     }
 
     public void cut(Location pivot, Vector forward, double radius, double fromDeg, double toDeg, int ticks, Color color) {
+        safe(() -> cut0(pivot, forward, radius, fromDeg, toDeg, ticks, color));
+    }
+
+    private void cut0(Location pivot, Vector forward, double radius, double fromDeg, double toDeg, int ticks, Color color) {
         if (pivot == null || pivot.getWorld() == null || forward == null) {
             return;
         }
@@ -390,6 +456,10 @@ public final class Beats {
 
     /** A blow from overhead down in front of the body. */
     public void chop(Location pivot, Vector forward, double radius, int ticks) {
+        safe(() -> chop0(pivot, forward, radius, ticks));
+    }
+
+    private void chop0(Location pivot, Vector forward, double radius, int ticks) {
         if (pivot == null || pivot.getWorld() == null || forward == null) {
             return;
         }
@@ -405,6 +475,10 @@ public final class Beats {
 
     /** A hit lands on a body: a cut opens across it. */
     public void wound(Entity hit, double length) {
+        safe(() -> wound0(hit, length));
+    }
+
+    private void wound0(Entity hit, double length) {
         if (hit == null || !hit.isValid()) {
             return;
         }
@@ -419,6 +493,10 @@ public final class Beats {
 
     /** Something straight and fast went from one spot to another: a ribbon in its wake, a ring where it ends. */
     public void lance(Location from, Location to, double width) {
+        safe(() -> lance0(from, to, width));
+    }
+
+    private void lance0(Location from, Location to, double width) {
         if (from == null || to == null || from.getWorld() != to.getWorld()) {
             return;
         }
@@ -428,10 +506,18 @@ public final class Beats {
 
     /** One length of the ribbon behind something that flies; call it tick after tick from the last spot to the new. */
     public void ribbon(Location from, Location to, double width) {
+        safe(() -> ribbon0(from, to, width));
+    }
+
+    private void ribbon0(Location from, Location to, double width) {
         ribbon(from, to, width, look.main);
     }
 
     public void ribbon(Location from, Location to, double width, Color color) {
+        safe(() -> ribbon0(from, to, width, color));
+    }
+
+    private void ribbon0(Location from, Location to, double width, Color color) {
         if (from == null || to == null || from.getWorld() != to.getWorld() || from.distanceSquared(to) < 1.0E-4) {
             return;
         }
@@ -442,10 +528,18 @@ public final class Beats {
 
     /** A cast gathers: pieces fall in from a shell to its middle. */
     public void gather(Location core, double radius, int ticks) {
+        safe(() -> gather0(core, radius, ticks));
+    }
+
+    private void gather0(Location core, double radius, int ticks) {
         gather(core, radius, ticks, look.main);
     }
 
     public void gather(Location core, double radius, int ticks, Color color) {
+        safe(() -> gather0(core, radius, ticks, color));
+    }
+
+    private void gather0(Location core, double radius, int ticks, Color color) {
         if (core == null || core.getWorld() == null) {
             return;
         }
@@ -454,10 +548,18 @@ public final class Beats {
 
     /** What a blow leaves behind: pieces rise off the spot for a while. */
     public void shed(Location at, double spread, int count) {
+        safe(() -> shed0(at, spread, count));
+    }
+
+    private void shed0(Location at, double spread, int count) {
         shed(at, spread, count, look.main);
     }
 
     public void shed(Location at, double spread, int count, Color color) {
+        safe(() -> shed0(at, spread, count, color));
+    }
+
+    private void shed0(Location at, double spread, int count, Color color) {
         if (at == null || at.getWorld() == null) {
             return;
         }
@@ -466,10 +568,18 @@ public final class Beats {
 
     /** The boss's seal on a floor or a wall: it runs out from a point and fades. */
     public void seal(Location centre, double from, double to, int ticks) {
+        safe(() -> seal0(centre, from, to, ticks));
+    }
+
+    private void seal0(Location centre, double from, double to, int ticks) {
         seal(centre, from, to, ticks, look.main);
     }
 
     public void seal(Location centre, double from, double to, int ticks, Color color) {
+        safe(() -> seal0(centre, from, to, ticks, color));
+    }
+
+    private void seal0(Location centre, double from, double to, int ticks, Color color) {
         if (centre == null || centre.getWorld() == null) {
             return;
         }
@@ -478,10 +588,18 @@ public final class Beats {
 
     /** A ring running over the floor (a wave to jump, a pulse). */
     public void pulse(Location centre, double from, double to, int ticks) {
+        safe(() -> pulse0(centre, from, to, ticks));
+    }
+
+    private void pulse0(Location centre, double from, double to, int ticks) {
         pulse(centre, from, to, ticks, look.main);
     }
 
     public void pulse(Location centre, double from, double to, int ticks, Color color) {
+        safe(() -> pulse0(centre, from, to, ticks, color));
+    }
+
+    private void pulse0(Location centre, double from, double to, int ticks, Color color) {
         if (centre == null || centre.getWorld() == null) {
             return;
         }
@@ -490,10 +608,18 @@ public final class Beats {
 
     /** The boss's sign over a spot, facing every viewer: a move is named, a guard breaks, a phase turns. */
     public void sign(Location at, double radius, int ticks) {
+        safe(() -> sign0(at, radius, ticks));
+    }
+
+    private void sign0(Location at, double radius, int ticks) {
         sign(at, radius, ticks, look.main);
     }
 
     public void sign(Location at, double radius, int ticks, Color color) {
+        safe(() -> sign0(at, radius, ticks, color));
+    }
+
+    private void sign0(Location at, double radius, int ticks, Color color) {
         if (at == null || at.getWorld() == null) {
             return;
         }
@@ -504,6 +630,10 @@ public final class Beats {
 
     /** The boss stands: its seal runs out under it, the floor answers, pieces are thrown up round it. */
     public void arrival(Location floor, double radius) {
+        safe(() -> arrival0(floor, radius));
+    }
+
+    private void arrival0(Location floor, double radius) {
         if (floor == null || floor.getWorld() == null) {
             return;
         }
@@ -518,6 +648,10 @@ public final class Beats {
 
     /** The fight turns: everything falls in on the boss's heart, then its seal breaks out in the new colour. */
     public void turning(Location heart, double radius, Color next) {
+        safe(() -> turning0(heart, radius, next));
+    }
+
+    private void turning0(Location heart, double radius, Color next) {
         if (heart == null || heart.getWorld() == null) {
             return;
         }
@@ -530,6 +664,10 @@ public final class Beats {
 
     /** The boss breaks: one beat of its end (call it at each stage of the death with a growing {@code stage}). */
     public void ending(Location heart, double radius, int stage) {
+        safe(() -> ending0(heart, radius, stage));
+    }
+
+    private void ending0(Location heart, double radius, int stage) {
         if (heart == null || heart.getWorld() == null) {
             return;
         }

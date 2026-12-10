@@ -98,7 +98,7 @@ final class Singularity {
         int want = stage.budget().scaled(28, 14);
         Material[] rubble = {Material.DEEPSLATE_TILES, Material.BLACKSTONE, Material.MAGMA_BLOCK, Material.POLISHED_DEEPSLATE};
         for (int i = disk.size(); i < want; i++) {
-            Display d = g.block(rubble[i % rubble.length].createBlockData(), null, 12, false);
+            Display d = g.piece("debris", rubble[i % rubble.length], null, 12, false);
             if (d != null) {
                 addRock(d, 0.5f + HMath.hash(i, 3) * 0.7f);
             }

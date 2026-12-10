@@ -2917,6 +2917,8 @@ public final class WorldEaterDirector {
                     serpent.skull.kick(-0.25f, 0f, 0f);
                     fx.sound(serpent.pos, Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 0.7f);
                     tell = tells.parry(fx.at(overSkull()), rear + 4, TELL_SIZE);
+                    // It rears: the dark it is made of runs into the jaw.
+                    blows.gather(fx.at(serpent.mouth()), 2.6, rear);
                 }
                 serpent.faceTo(new Vector3f(tp).sub(serpent.pos), 0.12f);
                 serpent.look(new Vector3f(tp).add(0f, 1f, 0f), 0.8f, 0.25f);
@@ -2935,6 +2937,8 @@ public final class WorldEaterDirector {
                     mC.set(mB).fma(1.5f, dir);
                     serpent.jaw(1.1f);
                     swimTo(mC, dir, 2.1f, 0.3f);
+                    // The strike itself: one line from the jaw to where it snaps shut.
+                    blows.lance(fx.at(serpent.mouth()), fx.at(mC), 2.6);
                 }
                 boolean done = swim();
                 if (mI == 0 && tell != null) {

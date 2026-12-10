@@ -1029,7 +1029,7 @@ public final class UnbrokenDirector {
             Vector3f at = body.fistPoint(side);
             at.y = 0f;
             tearFloor(at);
-            slab = fx.block(Material.BEDROCK, null, 13);
+            slab = fx.piece("slab", Material.BEDROCK, 13);
             blows.landing(fx.at(at), 2.4);
             fx.sound(at, Sound.BLOCK_DEEPSLATE_BREAK, 2f, 0.4f);
             fx.sound(at, Sound.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, 1.6f, 0.5f);

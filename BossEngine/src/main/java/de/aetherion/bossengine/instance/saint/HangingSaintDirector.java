@@ -1104,6 +1104,8 @@ public final class HangingSaintDirector {
             fx.sound(pos, Sound.BLOCK_BELL_USE, 1.3f, 1.4f);
             body.springsSharp();
             body.poseDive();
+            // The strings go taut over the spot: a sign of gold where she will let go.
+            blows.sign(fx.at(new Vector3f(mB.x, 14.5f, mB.z)), 2.0, 12);
         }
         if (k > 34 && k < 44) {
             pos.x = lerp(pos.x, mB.x, 0.3f);
@@ -1122,6 +1124,8 @@ public final class HangingSaintDirector {
             hand.open();
             fx.sound(pos, Sound.BLOCK_TRIPWIRE_DETACH, 1.5f, 0.6f);
             fx.sound(pos, Sound.ENTITY_PHANTOM_SWOOP, 1.6f, 0.7f);
+            // Dropped: the line she falls along.
+            blows.lance(fx.at(new Vector3f(mB.x, 14.5f, mB.z)), fx.at(new Vector3f(mB.x, 2.2f, mB.z)), 2.2);
         }
         if (k >= 44 && k < 49) {
             float f = inCubic(window(k, 44, 49));
@@ -1503,6 +1507,11 @@ public final class HangingSaintDirector {
             }
             fx.sound(new Vector3f(mA.x, 20f, mA.z), Sound.ENTITY_WARDEN_HEARTBEAT, 2f, 0.5f);
             fx.sound(pos, Sound.BLOCK_TRIPWIRE_DETACH, 1.2f, 0.5f);
+            // The Hand lets her fall and gathers itself over the spot.
+            blows.gather(fx.at(new Vector3f(mB.x, 13f, mB.z)), 4.2, 26);
+        }
+        if (t == 29) {
+            blows.lance(fx.at(new Vector3f(mB.x, 15.5f, mB.z)), fx.at(new Vector3f(mB.x, 1.6f, mB.z)), 4.6);
         }
         // She crumples: nobody is holding her strings.
         if (t < 90) {
@@ -1525,6 +1534,7 @@ public final class HangingSaintDirector {
         if (t == 34) {
             Vector3f under = hand.palmUnder();
             slam(new Vector3f(under.x, 0, under.z), 6.6f, 170, 17f, 20);
+            blows.pulse(fx.at(new Vector3f(under.x, 0.1f, under.z)), 1.5, 10.0, 12);
             hitstop = 5;
             stageBounce(20f, 0.45f);
             fx.sound(under, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.6f, 0.5f);
@@ -2041,6 +2051,11 @@ public final class HangingSaintDirector {
             mA.set(tp.x, 0, tp.z);
             props.add(new SaintProps.Telegraph(fx, mA, 4.4f, 16, false));
             handFollow = 0.18f;
+            // The fist hangs over the spot it has picked.
+            blows.sign(fx.at(new Vector3f(mA.x, 12f, mA.z)), 2.4, 12);
+        }
+        if (slam == 13) {
+            blows.lance(fx.at(new Vector3f(mA.x, 19f, mA.z)), fx.at(new Vector3f(mA.x, 1.4f, mA.z)), 3.6);
         }
         if (slam < 12) {
             handGoal.set(mA.x, 20f, mA.z);
@@ -2050,6 +2065,7 @@ public final class HangingSaintDirector {
         }
         if (slam == 16) {
             slam(new Vector3f(mA), 4.4f, 160, 10f, 10);
+            blows.blast(fx.at(new Vector3f(mA.x, 0.6f, mA.z)), 2.6);
             hitstop = 3;
             stageBounce(12f, 0.3f);
         }

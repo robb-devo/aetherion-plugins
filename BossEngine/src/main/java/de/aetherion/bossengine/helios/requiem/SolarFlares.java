@@ -45,8 +45,8 @@ final class SolarFlares extends Attack {
         Flare(Vector3f from, Vector3f to) {
             this.from = from;
             this.to = to;
-            this.body = g.block(Material.SHROOMLIGHT.createBlockData(), FLARE, 15, true);
-            this.glow = g.block(Material.ORANGE_STAINED_GLASS.createBlockData(), null, 15, true);
+            this.body = g.piece("flare", Material.SHROOMLIGHT, null, 15, true);
+            this.glow = g.piece("corona", Material.ORANGE_STAINED_GLASS, null, 15, true);
             this.rim = new Shapes.Ring(stage, g, 16, Material.RED_STAINED_GLASS, FLARE, 15, true);
             this.fill = new Shapes.Disc(stage, g, Material.ORANGE_STAINED_GLASS, null, 15);
             this.trail = new Shapes.Line(stage, g, Material.ORANGE_STAINED_GLASS, FLARE);

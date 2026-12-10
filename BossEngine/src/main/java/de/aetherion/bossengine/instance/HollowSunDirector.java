@@ -1247,6 +1247,7 @@ final class HollowSunDirector {
             boolean hot = actionTick >= windup - 2;
             if (actionTick % 3 == 1 || hot) {
                 arcTell(feet, f, 3.9, 72.0, hot ? HOT : tellColor(form));
+                blows.cone(feet, f, 3.9, 72.0, tellColor(form), hot);
             }
             if (actionTick == windup) {
                 feet.getWorld().playSound(feet, Sound.ITEM_MACE_SMASH_AIR, 1.0f, 0.8f);
@@ -1432,6 +1433,7 @@ final class HollowSunDirector {
             for (int i = 0; i < laneOffsets.length; i++) {
                 Vector dir = rotateY(aim, Math.toRadians(laneOffsets[i]));
                 drawLane(from, dir, lanceLen, 1.0, p, actionTick, remaining, edge);
+                blows.lane(from, dir, lanceLen, 1.0, edge, remaining <= 8);
                 Display rod = i < windupLances.size() ? windupLances.get(i) : null;
                 if (rod == null || !rod.isValid()) {
                     continue;
@@ -1589,6 +1591,7 @@ final class HollowSunDirector {
             int remaining = w - actionTick;
             if (actionTick % 2 == 0 || remaining <= 6) {
                 coneTell(feet, f, 6.2, 56.0, p, remaining <= 6 && remaining % 2 == 0 ? HOT : tellColor(form));
+                blows.cone(feet, f, 6.2, 56.0, tellColor(form), remaining <= 6);
             }
             fuse(feet, remaining);
             if (actionTick % 5 == 0) {
@@ -4520,13 +4523,15 @@ final class HollowSunDirector {
         Location base = feet.clone().add(0, 0.12, 0);
         Particle.DustOptions edge = new Particle.DustOptions(color, 1.1f);
         double half = Math.toRadians(halfDeg);
-        for (int s = -1; s <= 1; s += 2) {
+        for (int s = -1; s <= 1 && !de.aetherion.bossengine.instance.rite.Fx.ready(); s += 2) {
             Vector ray = rotateY(f, half * s);
             for (double d = 0.8; d <= radius; d += 0.6) {
                 de.aetherion.bossengine.fx.ShapeFx.puff(base.clone().add(ray.clone().multiply(d)), Particle.DUST, 1, Math.max(0, 0), edge);
             }
         }
-        arcDust(world, base, f, radius, half, edge, 0.5);
+        if (!de.aetherion.bossengine.instance.rite.Fx.ready()) {
+            arcDust(world, base, f, radius, half, edge, 0.5);
+        }
         arcDust(world, base, f, Math.max(0.8, radius * fill), half, new Particle.DustOptions(SOLAR, 0.8f), 0.6);
     }
 
@@ -4535,6 +4540,9 @@ final class HollowSunDirector {
         Location base = feet.clone().add(0, 0.12, 0);
         Particle.DustOptions edge = new Particle.DustOptions(color, 1.0f);
         double half = Math.toRadians(halfDeg);
+        if (de.aetherion.bossengine.instance.rite.Fx.ready()) {
+            return;     // the kit's ribbons draw this arc (Beats.cone at the call)
+        }
         arcDust(world, base, f, radius, half, edge, 0.5);
         for (int s = -1; s <= 1; s += 2) {
             Vector ray = rotateY(f, half * s);

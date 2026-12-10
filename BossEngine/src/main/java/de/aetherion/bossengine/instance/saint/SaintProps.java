@@ -293,8 +293,8 @@ final class SaintProps {
             this.stay = stay;
             this.tiltX = (float) (Math.random() - 0.5) * 0.18f;
             this.tiltZ = (float) (Math.random() - 0.5) * 0.18f;
-            shaft = fx.block(Material.IRON_BLOCK, null, 15);
-            eye = fx.block(Material.GOLD_BLOCK, GOLD, 15);
+            shaft = fx.piece("needle", Material.IRON_BLOCK, null, 15);
+            eye = fx.piece("needle_eye", Material.GOLD_BLOCK, null, 15);
             push(26f, 0);
         }
 
@@ -411,7 +411,7 @@ final class SaintProps {
             this.to = new Vector3f(to);
             this.flight = Math.max(1, flight);
             this.sticks = sticks;
-            d = fx.block(Material.IRON_BLOCK, GOLD, 15);
+            d = fx.piece("bolt", Material.IRON_BLOCK, null, 15);
             SaintFx.push(d, needle(this.from), 0);
         }
 

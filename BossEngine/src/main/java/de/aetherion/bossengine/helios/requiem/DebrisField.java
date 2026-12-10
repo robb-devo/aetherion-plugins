@@ -51,7 +51,7 @@ final class DebrisField {
         for (int i = 0; i < count; i++) {
             int k = rocks.size();
             Material m = RUBBLE[(int) (HMath.hash(k, 3) * RUBBLE.length) % RUBBLE.length];
-            Display d = g.block(m.createBlockData(), null, m == Material.MAGMA_BLOCK || m == Material.OCHRE_FROGLIGHT ? 15 : 9, false);
+            Display d = g.piece("debris", m, null, m == Material.MAGMA_BLOCK || m == Material.OCHRE_FROGLIGHT ? 15 : 9, false);
             if (d == null) {
                 break;
             }

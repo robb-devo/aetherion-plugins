@@ -184,7 +184,7 @@ final class MirrorVolley {
         public void start() {
             int n = stage.budget().scaled(10, 5);
             for (int i = 0; i < n; i++) {
-                Display d = g.block(Material.WHITE_STAINED_GLASS.createBlockData(), WHITE, 15, false);
+                Display d = g.piece("sliver", Material.WHITE_STAINED_GLASS, null, 15, false);
                 if (d == null) {
                     break;
                 }

@@ -64,7 +64,7 @@ final class SolarWind extends Attack {
         for (int i = 0; i < 4; i++) {
             Vector3f at = HMath.ring(ArenaLayout.ringMid(1), base + i * HMath.HALF_PI, 0f);
             pylonAt.add(at);
-            Display d = g.block(Material.GOLD_BLOCK.createBlockData(), GOLD, 15, true);
+            Display d = g.piece("pylon", Material.GOLD_BLOCK, null, 15, true);
             pylons.add(d);
             stage.push(d, HeliosStage.box(new Vector3f(at).add(0f, -1f, 0f), new Vector3f(0.6f, 0.01f, 0.6f)), 0);
             blows.pulse(stage.at(at), 0.4, 2.4, 10, GOLD);

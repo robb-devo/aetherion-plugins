@@ -448,7 +448,7 @@ public final class WeProps {
             this.rest = rest;
             this.size = size;
             this.spin = (float) ThreadLocalRandom.current().nextDouble(1.5, 4.5);
-            d = fx.block(material, null, 15);
+            d = fx.piece("debris", material, 15);
             WeFx.push(d, WeFx.cube(from, size, new Quaternionf()), 0);
         }
 
@@ -665,7 +665,7 @@ public final class WeProps {
             this.stay = stay;
             this.sink = Math.max(1, sink);
             this.yaw = (float) ThreadLocalRandom.current().nextDouble(-0.3, 0.3);
-            d = fx.block(material, null, 15);
+            d = fx.piece("column", material, 15);
             WeFx.push(d, shape(0.01f), 0);
         }
 

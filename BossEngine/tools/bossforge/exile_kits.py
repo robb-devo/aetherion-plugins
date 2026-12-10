@@ -907,5 +907,210 @@ def sites():
     return b
 
 
+# ================================================================================================ what they throw
+# The second look at the Exile fights: a boss in a sculpted body still threw its own matter as stretched cubes (a
+# needle was a bar of her iron, a meteor a cube of his magma). What flies, falls, bursts out of the floor or stands
+# in the arena is a piece of its own now. A fight asks for it by name and material (BossBlocks.resolve looks for
+# <name>@<material>); no plain <name> is written, so a material nobody sculpted falls back to the boss's matter.
+def _seed(material, salt=0):
+    return (sum(ord(ch) for ch in material) * 7 + salt) % 97 + 1
+
+
+def _each(kit, name, mats, make, frame=16.0):
+    """<name>@<material> for every material that has a look; ``frame`` is a cube edge or a box, in pixels."""
+    done = []
+    for m in mats:
+        key = name + "@" + m
+        if (m not in kit.looks and m not in exile.LOOKS) or any(p.name == key for p in kit.parts):
+            continue
+        part = kit.prop(key, frame) if isinstance(frame, tuple) else kit.cube(key, frame)
+        make(part, kit.mat(m), m)
+        done.append(key)
+    return done
+
+
+def _own(kit):
+    """The materials this boss has a version of (its matter pieces)."""
+    return sorted(p.name[2:] for p in kit.parts if p.name.startswith("m_"))
+
+
+def _rock(knobs=10, salt=0):
+    def make(part, k, m):
+        lump(part, "l", 8.0, k, seed=_seed(m, salt), knobs=knobs)
+    return make
+
+
+def _orb(radius=8.0, layers=5):
+    def make(part, k, m):
+        ball(part, "s", radius, k, layers=layers)
+    return make
+
+
+def _burst(kit, ray=None, core=5.0, reach=8.0):
+    """A ball with six points: a flare, the heart of a sun."""
+    def make(part, k, m):
+        ball(part, "s", core, k, layers=5)
+        kr = kit.mat(ray) if ray else k
+        for j, (dx, dy, dz) in enumerate(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))):
+            for st, (a0, a1, w) in enumerate(((core * 0.8, core * 1.25, 1.5), (core * 1.25, reach, 0.8))):
+                lo = [-w, -w, -w]
+                hi = [w, w, w]
+                ax = 0 if dx else (1 if dy else 2)
+                lo[ax], hi[ax] = (a0, a1) if dx + dy + dz > 0 else (-a1, -a0)
+                part.add("ray%d_%d" % (j, st), (lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]), **kr)
+    return make
+
+
+def _spire(part, k, m):
+    """Rock that bursts out of the floor: a broad foot, courses that step in and lean, a broken top. Box 14x28x14."""
+    rnd = np.random.RandomState(_seed(m, 3))
+    w = 7.0
+    y = -14.0
+    ox = oz = 0.0
+    for i, h in enumerate((9.0, 8.0, 6.0, 3.0)):
+        c = w * 0.3
+        part.add("c%d_x" % i, (ox - w, y, oz - w + c, ox + w, y + h, oz + w - c), **k)
+        part.add("c%d_z" % i, (ox - w + c, y + 0.03, oz - w, ox + w - c, y + h - 0.03, oz + w), **k)
+        y += h
+        nw = w * (0.84 if i < 2 else 0.7)
+        ox = float(np.clip(ox + rnd.uniform(-1, 1) * (w - nw), -(7.0 - nw), 7.0 - nw))
+        oz = float(np.clip(oz + rnd.uniform(-1, 1) * (w - nw), -(7.0 - nw), 7.0 - nw))
+        w = nw
+    for j in range(3):
+        sw = rnd.uniform(0.9, 1.6)
+        sx = float(np.clip(ox + rnd.uniform(-2, 2), -5.0, 5.0))
+        sz = float(np.clip(oz + rnd.uniform(-2, 2), -5.0, 5.0))
+        part.add("t%d" % j, (sx - sw, 11.5, sz - sw, sx + sw, 14.0 - j * 0.8, sz + sw), **k)
+
+
+def _obelisk(f, cap=None):
+    """A pylon: a foot, a shaft that narrows in three courses, a collar and a point. Its foot is the box's floor."""
+    hx_, hy, hz = f[0] / 2, f[1] / 2, f[2] / 2
+
+    def make(part, k, m):
+        kc = cap or k
+        part.add("foot", (-hx_, -hy, -hz, hx_, -hy + f[1] * 0.09, hz), **k)
+        y = -hy + f[1] * 0.09
+        for i, (h, w) in enumerate(((0.36, 0.8), (0.28, 0.68), (0.14, 0.56))):
+            part.add("s%d" % i, (-hx_ * w, y - 0.05, -hz * w, hx_ * w, y + f[1] * h, hz * w), **k)
+            y += f[1] * h
+        part.add("collar", (-hx_ * 0.84, y, -hz * 0.84, hx_ * 0.84, y + f[1] * 0.04, hz * 0.84), **kc)
+        y += f[1] * 0.04
+        part.add("tip0", (-hx_ * 0.42, y, -hz * 0.42, hx_ * 0.42, y + f[1] * 0.05, hz * 0.42), **kc)
+        part.add("tip1", (-hx_ * 0.2, y + f[1] * 0.05, -hz * 0.2, hx_ * 0.2, hy, hz * 0.2), **kc)
+    return make
+
+
+def _ray(f, steps=5, base=1.0, sharp=0.12):
+    def make(part, k, m):
+        spike(part, f, k, axis=1, sign=1, steps=steps, base=base, sharp=sharp)
+    return make
+
+
+def thrown_saint(b):
+    iron, gold = b.mat("iron_block"), b.mat("gold_block")
+    # Needlework: a needle as tall as the stage, its point in the boards, a wind of her gold thread under the eye
+    p = b.prop("needle@iron_block", (4.0, 48.0, 4.0))
+    p.add("shaft_a", (-1.4, -10, -1.0, 1.4, 24, 1.0), **iron)
+    p.add("shaft_b", (-1.0, -10.02, -1.4, 1.0, 23.98, 1.4), **iron)
+    for i, (y0, y1, w) in enumerate(((-16, -10, 1.1), (-20, -16, 0.8), (-22.5, -20, 0.5), (-24, -22.5, 0.25))):
+        p.add("pt%d" % i, (-w, y0, -w, w, y1 + 0.1, w), **iron)
+    for i, y in enumerate((14.0, 17.0, 20.0)):
+        p.add("wind%d" % i, (-1.8, y, -1.8, 1.8, y + 1.2, 1.8), **gold)
+    # its eye: a flat ring of gold with a neck
+    p = b.prop("needle_eye@gold_block", (8.0, 16.0, 2.0))
+    p.add("neck", (-1.2, -8, -1, 1.2, -5.4, 1), **gold)
+    p.add("low", (-3.0, -5.5, -0.98, 3.0, -3.8, 0.98), **gold)
+    p.add("left", (-4.0, -4.6, -1, -2.4, 5.6, 1), **gold)
+    p.add("right", (2.4, -4.6, -1, 4.0, 5.6, 1), **gold)
+    p.add("high", (-3.0, 4.8, -0.98, 3.0, 6.6, 0.98), **gold)
+    p.add("crown", (-1.4, 6.5, -1, 1.4, 8, 1), **gold)
+    # Stitches: a darning needle thrown end over end, pointed at both ends, thread round its middle
+    p = b.prop("bolt@iron_block", (3.0, 30.0, 3.0))
+    p.add("shaft", (-0.9, -9, -0.9, 0.9, 9, 0.9), **iron)
+    for sgn in (-1, 1):
+        for i, (a0, a1, w) in enumerate(((9, 12, 0.65), (12, 14, 0.4), (14, 15, 0.2))):
+            y0, y1 = (a0 - 0.1, a1) if sgn > 0 else (-a1, -a0 + 0.1)
+            p.add("pt%d_%d" % (sgn + 1, i), (-w, y0, -w, w, y1, w), **iron)
+    p.add("wrap", (-1.3, -2, -1.3, 1.3, 2, 1.3), **gold)
+    p.add("wrap_b", (-1.2, 3, -1.2, 1.2, 4, 1.2), **gold)
+
+
+def thrown_unbroken(b):
+    _each(b, "debris", _own(b), _rock(8))
+    _each(b, "column", ("deepslate", "tuff", "stone", "dirt", "bedrock"), _spire, frame=(14.0, 28.0, 14.0))
+    # Keystone: the slab it tears out of the plaza, its underside the rock it broke from, the violet seam in it
+    f = (24.0, 12.0, 24.0)
+    rock, glow = b.mat("bedrock"), b.mat("crying_obsidian")
+    p = b.prop("slab@bedrock", f)
+    chamfer(p, f, rock, cut=2.0)
+    for j, (x, z, w, d) in enumerate(((-6, -5, 3.0, 3.5), (5, -6, 2.6, 2.8), (4, 6, 3.2, 4.0), (-5, 5, 2.4, 2.2), (0, 0, 3.6, 3.0))):
+        p.add("root%d" % j, (x - w, -6 - d, z - w, x + w, -5.6, z + w), **rock)
+    p.add("seam_a", (-12.15, -0.7, -3.0, 12.15, 0.7, -1.6), **glow)
+    p.add("seam_b", (2.0, -0.7, -12.15, 3.4, 0.7, 12.15), **glow)
+
+
+def thrown_nihil(b):
+    _each(b, "debris", _own(b), _rock(8))
+
+
+def thrown_helios(b):
+    rubble = ("deepslate_tiles", "polished_blackstone", "blackstone", "magma_block", "deepslate_bricks",
+              "chiseled_polished_blackstone", "ochre_froglight", "polished_deepslate")
+    # the singularity heats what it swallows: its rubble turns to magma, to light, to white
+    _each(b, "debris", rubble + ("shroomlight", "white_concrete"), _rock(8))
+    _each(b, "meteor", rubble, _rock(12, salt=5))
+    gold, white = b.mat("gold_block"), b.mat("white_concrete")
+    # the seismic bomb: an iron ball in two straps of gold; its studs are set into it by the fight
+    p = b.cube("bomb@heavy_core", 16.0)
+    ball(p, "s", 7.2, b.mat("heavy_core"), layers=6)
+    p.add("strap_x", (-7.8, -1.1, -5.0, 7.8, 1.1, 5.0), **gold)
+    p.add("strap_z", (-5.0, -1.08, -7.8, 5.0, 1.08, 7.8), **gold)
+    p.add("strap_y", (-1.1, -7.8, -5.0, 1.1, 7.8, 5.0), **gold)
+    _each(b, "stud", ("ochre_froglight",), _orb(8.0, 4))
+    _each(b, "flare", ("shroomlight",), _burst(b))
+    _each(b, "corona", ("orange_stained_glass",), _orb())
+    # a sliver of the mirror
+    def sliver(part, k, m):
+        part.add("a", (-1.0, -8, -3.5, 1.0, 2, 3.5), **k)
+        part.add("b", (-0.9, 2, -2.4, 0.9, 6, 2.0), **k)
+        part.add("c", (-0.8, 6, -1.0, 0.8, 8, 0.8), **k)
+        part.add("d", (-0.95, -8, 3.5, 0.95, -3, 5.5), **k)
+    _each(b, "sliver", ("white_stained_glass",), sliver)
+    # the emitters of the laser cage: a lens held in a gold cage, a finial above and below
+    p = b.cube("emitter@gold_block", 16.0)
+    p.add("lens", (-3.2, -3.2, -3.2, 3.2, 3.2, 3.2), **white)
+    p.add("cap_t", (-4.5, 3.2, -4.5, 4.5, 5.2, 4.5), **gold)
+    p.add("cap_b", (-4.5, -5.2, -4.5, 4.5, -3.2, 4.5), **gold)
+    for j, (sx_, sz_) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
+        p.add("post%d" % j, (sx_ * 3.6 - 0.9, -3.2, sz_ * 3.6 - 0.9, sx_ * 3.6 + 0.9, 3.2, sz_ * 3.6 + 0.9), **gold)
+    p.add("fin_t", (-1.2, 5.2, -1.2, 1.2, 8, 1.2), **gold)
+    p.add("fin_b", (-1.2, -8, -1.2, 1.2, -5.2, 1.2), **gold)
+    # the pylons the solar wind is strung between
+    fp = (8.0, 32.0, 8.0)
+    _each(b, "pylon", ("gold_block",), _obelisk(fp, cap=white), frame=fp)
+
+
+def thrown_aetherion(b):
+    _each(b, "debris", _own(b), _rock(8))
+    _each(b, "ember", ("magma_block",), _rock(12, salt=5))
+    _each(b, "corona", ("orange_stained_glass", "red_stained_glass"), _orb())
+    _each(b, "sun", ("shroomlight",), _burst(b, ray="magma_block", core=5.5))
+    fr = (6.0, 36.0, 6.0)
+    _each(b, "sunray", ("magma_block", "shroomlight"), _ray(fr), frame=fr)
+    fa = (6.0, 30.0, 6.0)
+    _each(b, "ash", ("gray_concrete", "deepslate", "blackstone", "basalt"), _ray(fa, steps=6, base=0.8, sharp=0.1), frame=fa)
+    fp = (12.0, 24.0, 12.0)
+    _each(b, "pylon", ("obsidian",), _obelisk(fp, cap=b.mat("crying_obsidian")), frame=fp)
+
+
+THROWN = {"saint": thrown_saint, "unbroken": thrown_unbroken, "nihil": thrown_nihil, "helios": thrown_helios,
+          "aetherion": thrown_aetherion}
+
+
 def all_kits():
-    return [sun(), saint(), helios(), unbroken(), nihil(), aetherion(), sites()]
+    kits = [sun(), saint(), helios(), unbroken(), nihil(), aetherion(), sites()]
+    for kit in kits:
+        if kit.id in THROWN:
+            THROWN[kit.id](kit)
+    return kits

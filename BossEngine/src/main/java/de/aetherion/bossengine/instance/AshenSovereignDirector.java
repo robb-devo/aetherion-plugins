@@ -1365,6 +1365,9 @@ final class AshenSovereignDirector {
         windup = 18 + count * 6 + 26;
         cinderCd = fierce ? 200 : 260;
         teach(Move.CINDERFALL, "&6&lCINDERFALL", "&7He spits the Throne's ash. &fLeave the ember rings.");
+        // He draws the ash of the Throne in before he spits it over the floor.
+        blows.gather(headPos(), 3.4, 16);
+        blows.sign(headPos(), 2.2, 16);
         World world = center.getWorld();
         world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.8f, 0.65f);
     }
@@ -1381,6 +1384,8 @@ final class AshenSovereignDirector {
             World world = center.getWorld();
             world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_FLAP, 1.4f, 0.7f);
             de.aetherion.bossengine.fx.ShapeFx.puff(pos.clone().add(0, -1, 0), Particle.WHITE_ASH, 30, Math.max(4.0, 4.0), null);
+            // every beat of the wings throws ash out from under him
+            blows.shed(pos.clone().add(0, -1.5, 0), 3.5, 8);
         }
         if (actionTick >= windup) {
             endMove();
@@ -3030,7 +3035,7 @@ final class AshenSovereignDirector {
                 double a = i * Math.PI * 2 / ASH_SPEARS + 0.4;
                 Location from = center.clone().add(
                         Math.cos(a) * arenaRadius * 0.85, 7.0 + (i % 3) * 2.0, Math.sin(a) * arenaRadius * 0.85);
-                ashIn.add(spawnBlock(from, ASH_IN[i % ASH_IN.length].createBlockData(), 0, 4.0f));
+                ashIn.add(spawnBlock(from, "ash", ASH_IN[i % ASH_IN.length].createBlockData(), 0, 4.0f));
                 ashInFrom.add(from);
             }
             for (int i = 0; i < skyChains.size(); i++) {
@@ -3485,7 +3490,7 @@ final class AshenSovereignDirector {
         for (int i = 0; i < CHAINS; i++) {
             Location a = anchor(i);
             Chain chain = new Chain(a);
-            chain.pylon = spawnBlock(a, Material.OBSIDIAN.createBlockData(), 0, 3.0f);
+            chain.pylon = spawnBlock(a, "pylon", Material.OBSIDIAN.createBlockData(), 0, 3.0f);
             chain.cap = spawnBlock(a, Material.SOUL_LANTERN.createBlockData(), 0, 3.0f);
             chain.rune = spawnBlock(a, Material.CRYING_OBSIDIAN.createBlockData(), 0, 3.0f);
             Transformation pylon = new Transformation(new Vector3f(-0.6f, 0f, -0.6f), new Quaternionf(), new Vector3f(1.2f, 2.3f, 1.2f), new Quaternionf());
@@ -3663,11 +3668,11 @@ final class AshenSovereignDirector {
     private void spawnSun(Location at) {
         clearSun();
         sunPos = at.clone();
-        sunCore = spawnBlock(at, Material.SHROOMLIGHT.createBlockData(), 1, 6.0f);
-        sunShell = spawnBlock(at, Material.ORANGE_STAINED_GLASS.createBlockData(), 1, 6.0f);
-        sunHalo = spawnBlock(at, Material.RED_STAINED_GLASS.createBlockData(), 1, 6.0f);
+        sunCore = spawnBlock(at, "sun", Material.SHROOMLIGHT.createBlockData(), 1, 6.0f);
+        sunShell = spawnBlock(at, "corona", Material.ORANGE_STAINED_GLASS.createBlockData(), 1, 6.0f);
+        sunHalo = spawnBlock(at, "corona", Material.RED_STAINED_GLASS.createBlockData(), 1, 6.0f);
         for (int i = 0; i < sunRays.length; i++) {
-            sunRays[i] = spawnBlock(at, (i % 2 == 0 ? Material.MAGMA_BLOCK : Material.SHROOMLIGHT).createBlockData(), 1, 6.0f);
+            sunRays[i] = spawnBlock(at, "sunray", (i % 2 == 0 ? Material.MAGMA_BLOCK : Material.SHROOMLIGHT).createBlockData(), 1, 6.0f);
         }
     }
 
@@ -3879,8 +3884,8 @@ final class AshenSovereignDirector {
                 e.from = e.big
                         ? e.ground.clone().add(random.nextDouble(-4, 4), 26.0, random.nextDouble(-4, 4))
                         : headPos();
-                e.rock = spawnBlock(e.from, Material.MAGMA_BLOCK.createBlockData(), 1, 3.0f);
-                e.glow = spawnBlock(e.from, Material.ORANGE_STAINED_GLASS.createBlockData(), 1, 3.0f);
+                e.rock = spawnBlock(e.from, "ember", Material.MAGMA_BLOCK.createBlockData(), 1, 3.0f);
+                e.glow = spawnBlock(e.from, "corona", Material.ORANGE_STAINED_GLASS.createBlockData(), 1, 3.0f);
                 e.prev = e.from.clone();
                 e.flight = 0;
                 world.playSound(e.from, e.big ? Sound.ENTITY_WITHER_SHOOT : Sound.ENTITY_BLAZE_SHOOT, 1.0f, e.big ? 0.6f : 0.8f);
@@ -4226,7 +4231,7 @@ final class AshenSovereignDirector {
     }
 
     private void spawnDebris(Location at, Material material, Vector vel, float size, int life) {
-        Display display = spawnBlock(at, material.createBlockData(), 1, 2.0f);
+        Display display = spawnBlock(at, "debris", material.createBlockData(), 1, 2.0f);
         debris.add(new Debris(display, at.clone(), vel, life, size));
     }
 
@@ -4627,7 +4632,12 @@ final class AshenSovereignDirector {
     // ------------------------------------------------------------------ displays
 
     private Display spawnBlock(Location at, BlockData data, int teleportTicks, float viewRange) {
-        Display display = BossBlocks.spawn(at.getWorld(), flat(at), SET, null, data, spawned -> {
+        return spawnBlock(at, null, data, teleportTicks, viewRange);
+    }
+
+    /** The same as a named piece of his: what he throws is sculpted for it (BossBlocks: {@code <piece>@<material>}). */
+    private Display spawnBlock(Location at, String piece, BlockData data, int teleportTicks, float viewRange) {
+        Display display = BossBlocks.spawn(at.getWorld(), flat(at), SET, piece, data, spawned -> {
             spawned.setBrightness(new Display.Brightness(15, 15));
             spawned.setTeleportDuration(teleportTicks);
             spawned.setInterpolationDuration(2);

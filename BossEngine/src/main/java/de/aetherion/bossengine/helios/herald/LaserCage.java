@@ -73,7 +73,7 @@ final class LaserCage extends Attack {
         }
         int em = stage.budget().scaled(16, 8);
         for (int i = 0; i < em; i++) {
-            Display d = g.block(Material.GOLD_BLOCK.createBlockData(), GOLD, 15, false);
+            Display d = g.piece("emitter", Material.GOLD_BLOCK, null, 15, false);
             if (d != null) {
                 emitters.add(d);
             }
