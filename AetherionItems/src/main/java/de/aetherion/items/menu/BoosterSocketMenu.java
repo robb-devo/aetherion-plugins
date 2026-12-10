@@ -91,6 +91,7 @@ public final class BoosterSocketMenu implements Listener {
             return;
         }
         event.setCancelled(true);
+        holder.notice = null;
         if (event.getClick() == ClickType.DOUBLE_CLICK) {
             return;
         }
@@ -384,6 +385,11 @@ public final class BoosterSocketMenu implements Listener {
         if (player != null && legacy != null && !legacy.isBlank()) {
             ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize(legacy));
+            // The chest covers the action bar: the same words go onto the page, where they cannot be missed.
+            if (instance != null && player.getOpenInventory().getTopInventory().getHolder() instanceof Holder holder) {
+                holder.notice = legacy;
+                instance.paint(holder);
+            }
         }
     }
 
@@ -558,7 +564,7 @@ public final class BoosterSocketMenu implements Listener {
         BoosterApplier.Status status = BoosterApplier.apply(items, gear, type);
         if (status != BoosterApplier.Status.APPLIED) {
             bar(player, switch (status) {
-                case NOT_ALLOWED -> t(player, "§7That booster does not fit this item.", "§7Dieser Booster passt nicht auf das Teil.");
+                case NOT_ALLOWED -> notFitting(player, gear, type);
                 case FULL -> t(player, "§7All booster slots are full.", "§7Alle Booster-Plätze sind voll.");
                 case NO_RARITY -> t(player, "§7This item has no rarity to scale a booster.", "§7Das Teil hat keine Seltenheit für einen Booster.");
                 default -> t(player, "§7Could not socket that booster.", "§7Der Booster ging nicht rein.");
@@ -573,6 +579,22 @@ public final class BoosterSocketMenu implements Listener {
         QuestProgressHook.noteUsed(player, "APPLY_BOOSTER");
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.4f);
         return true;
+    }
+
+    /** Short and plain (Robb 2026-12-10: no explaining): that booster does not fit this piece. */
+    private String notFitting(Player player, ItemStack gear, BoosterType type) {
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        String name = boosterName(type, german);
+        return german ? "§c" + name + " passt nicht auf dieses Teil." : "§c" + name + " does not fit this piece.";
+    }
+
+    private static String boosterName(BoosterType type, boolean german) {
+        String english = type.displayName();
+        if (!german) {
+            return english;
+        }
+        String translated = de.aetherion.items.item.LoreGlossary.booster(english);
+        return translated == null || translated.isBlank() ? english : translated;
     }
 
     private boolean takeOut(Player player, Holder holder, ItemStack gear, BoosterType[] slots, int index, BoosterType sitting) {
@@ -603,7 +625,7 @@ public final class BoosterSocketMenu implements Listener {
             inventory.setItem(i, pane());
         }
         boolean german = holder.german;
-        inventory.setItem(INFO_SLOT, info(gear, slots, german));
+        inventory.setItem(INFO_SLOT, info(gear, slots, german, holder.notice));
         inventory.setItem(GEAR_SLOT, gear == null ? gearHint(german) : gear);
         int open = capacity(gear);
         for (int i = 0; i < SOCKET_SLOTS.length; i++) {
@@ -704,6 +726,50 @@ public final class BoosterSocketMenu implements Listener {
             }
         }
         return -1;
+    }
+
+    private ItemStack info(ItemStack gear, BoosterType[] slots, boolean german, String notice) {
+        ItemStack book = info(gear, slots, german);
+        if (notice == null || notice.isBlank()) {
+            return book;
+        }
+        ItemMeta meta = book.getItemMeta();
+        if (meta != null) {
+            List<String> lore = new java.util.ArrayList<>();
+            for (String line : wrap(notice, 34)) {
+                lore.add("§c§l✖ §c" + line);
+            }
+            lore.add("");
+            List<String> old = meta.getLore();
+            if (old != null) {
+                lore.addAll(old);
+            }
+            meta.setLore(lore);
+            meta.setDisplayName(german ? "§c§lPasst nicht" : "§c§lDoes not fit");
+            book.setItemMeta(meta);
+        }
+        return book;
+    }
+
+    /** Plain words cut into lines of about {@code width} characters (colour codes dropped). */
+    private static List<String> wrap(String text, int width) {
+        String plain = org.bukkit.ChatColor.stripColor(text);
+        List<String> out = new java.util.ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : plain.split(" ")) {
+            if (line.length() > 0 && line.length() + 1 + word.length() > width) {
+                out.add(line.toString());
+                line = new StringBuilder();
+            }
+            if (line.length() > 0) {
+                line.append(' ');
+            }
+            line.append(word);
+        }
+        if (line.length() > 0) {
+            out.add(line.toString());
+        }
+        return out;
     }
 
     private ItemStack info(ItemStack gear, BoosterType[] slots, boolean german) {
@@ -846,6 +912,8 @@ public final class BoosterSocketMenu implements Listener {
         private String calls = "";
         /** The page's words in German (2026-12-09: the page only spoke English). */
         private boolean german;
+        /** The last refusal, shown on the page itself (2026-12-10: the action bar line is hidden behind the chest). */
+        private String notice;
 
         @Override
         public Inventory getInventory() {

@@ -5092,3 +5092,14 @@ go live, he is not happy with it.** Because `main` equals live, PR #381 was reve
 item textures, `gui_icons.json`, `build_served_pack.py` and the Items code are as they were after PR #380. The work
 is kept on the branch `claude/item-pixel-art` (commit `c94ca063`) for a second try once he has said what he wants
 changed; the bundle branch `claude/itempixel-deploy` must not be run.
+
+## Booster refusal on the page itself (2026-12-10 night, branch `claude/booster-refusal-notice`)
+
+Ben's report "boosters go in, stats do not rise, nothing shows": his saved items (read from the live server) were
+fine; the item he tried was Mining armour with a Lapis booster. Lapis adds Health, and Mining/Farming/Foraging/
+Fishing/Diving/Catcher armour has no Health capability, so `BoosterApplier` answers `NOT_ALLOWED` (by design; the
+tooltip's "Fits" line never lists Lapis there). The refusal was one grey action-bar line, which the open chest
+covers, so it looked like the booster had been taken. Now every refusal in `BoosterSocketMenu` (via `bar`) is also
+written onto the page: the info book turns red ("Does not fit" / "Passt nicht") with one short line ("Lapis does
+not fit this piece."), gone at the next click. Nothing about which boosters fit changed (Robb: no explaining, a
+booster that does not fit is not highlighted and does not go in).
