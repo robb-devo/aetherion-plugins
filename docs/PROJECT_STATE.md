@@ -4890,3 +4890,21 @@ cleanup). BossEngine and Items only; no Core, no pack, no boss visual touched. C
 **Honest limits:** the German lines are mine and unread by a native; a tell whose English text is built from
 pieces the table does not know stays English (the log does not say so). The reference numbers are untested in game:
 if the first Exile fights feel like one-hit kills, lower the reference in the config, not the code.
+
+**Live round `exilecleanup` (2026-12-10 07:3x CET, PR #371, built from merge `e4ce5f43`; Robb's go was given in
+advance before he went to sleep; as reported by the run on Robb's PC, nothing seen in game):** all seven OK, no
+rollback, every server empty, no `!!`, no `PREP:`. Items `27c9743f` -> `5c2fae35` on the six MMO backends,
+BossEngine `f4473861` -> `b29b9aa9` on hub, mmo-t, mmo-r, mmo-d, mmo-c; no Core, Quests or pack change. Proof lines:
+`Boss damage: by gear ... helios_herald 150, helios_requiem 180, hollo...` on all five BossEngine servers (the run's
+log cut it, the go.sh check for `dungeon_aetherion 200` passed). Errors of the start: only the known Essentials line
+on mmo-r, mmo-d, mmo-c. Bundle: never-merged branch `claude/exilecleanup-deploy` (`deploy/exilecleanup`, Items +
+BossEngine; preflight greps checked against the built jars, not rehearsed on a cloud rig). Backup `backups/exilecleanup`
+(30 MB), rollback `staging/exilecleanup/rollback.sh --all | --server <alias>`.
+**Quiet place: NOT confirmed fixed.** `Vanilla particles OFF in the Borderlands` is gone from the start logs of mmo-i
+and mmo-m (it was named at enable before), but the new proof line says `Borderlands quiet place: named, the zone
+covers the land` on mmo-i and mmo-m as well as mmo-r and mmo-d, and `none` on mmo-t and mmo-c. So at tick 100 the
+mob zone of mmo-i/mmo-m covers the probe, while the wrecks said "no Borderlands" there at tick 40 (their one-time
+proof runs before the zone sync at tick 60). Either those two servers really carry a Borderlands zone at that spot
+(then the old `!!` was the wrecks' early proof, not the quiet place) or the zone sync puts it there. Needs their
+start log and `mob-zones.yml` read on the PC (read only) to decide; the effect meanwhile is a rectangle around the
+gate road of those two servers where server-sent vanilla particles are hidden.
