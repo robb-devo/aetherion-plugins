@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -11,7 +12,6 @@ import de.aetherion.bossengine.helios.world.ArenaLayout;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -50,7 +50,7 @@ final class Singularity {
     private final HeliosEncounter enc;
     private final HeliosStage stage;
     private final HeliosStage.Group g;
-    private final BlockDisplay[] core = new BlockDisplay[3];
+    private final Display[] core = new Display[3];
     private final Shapes.Ring floorMark;
     private final Shapes.Ring[] lens = new Shapes.Ring[2];
     private final List<Rock> disk = new ArrayList<>();
@@ -63,7 +63,7 @@ final class Singularity {
     private final List<Tear> tears = new ArrayList<>();
 
     private static final class Rock {
-        BlockDisplay d;
+        Display d;
         float r;
         float theta;
         float y;
@@ -98,7 +98,7 @@ final class Singularity {
         int want = stage.budget().scaled(28, 14);
         Material[] rubble = {Material.DEEPSLATE_TILES, Material.BLACKSTONE, Material.MAGMA_BLOCK, Material.POLISHED_DEEPSLATE};
         for (int i = disk.size(); i < want; i++) {
-            BlockDisplay d = g.block(rubble[i % rubble.length].createBlockData(), null, 12, false);
+            Display d = g.block(rubble[i % rubble.length].createBlockData(), null, 12, false);
             if (d != null) {
                 addRock(d, 0.5f + HMath.hash(i, 3) * 0.7f);
             }
@@ -106,7 +106,7 @@ final class Singularity {
         nextIsland = 20 * 8;
     }
 
-    private void addRock(BlockDisplay d, float size) {
+    private void addRock(Display d, float size) {
         Rock r = new Rock();
         r.d = d;
         int i = disk.size();

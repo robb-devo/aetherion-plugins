@@ -24,8 +24,8 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.ComplexEntityPart;
+import de.aetherion.bossengine.body.BossBlocks;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.Entity;
@@ -74,6 +74,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * suppressed through {@link BossInstance#suppressesContactHits()} so every hit comes from a telegraphed move.
  */
 final class AshenSovereignDirector {
+
+    /** Aetherion's own matter (see BossBlocks): his body, his fire, everything he throws. */
+    static final String SET = "aetherion";
 
     private static final String ID = "dungeon_aetherion";
 
@@ -138,7 +141,7 @@ final class AshenSovereignDirector {
 
     /* Every non-rig display. Cleared as one list so nothing can leak. */
     private final List<Display> fx = new ArrayList<>();
-    private final List<BlockDisplay> rig = new ArrayList<>();
+    private final List<Display> rig = new ArrayList<>();
     private final List<Ember> embers = new ArrayList<>();
     private final List<Shockwave> waves = new ArrayList<>();
     private final List<Lane> lanes = new ArrayList<>();
@@ -146,10 +149,10 @@ final class AshenSovereignDirector {
     private final List<Burn> burns = new ArrayList<>();
     private final List<Debris> debris = new ArrayList<>();
     private final List<Chain> chains = new ArrayList<>();
-    private final List<BlockDisplay> wardRings = new ArrayList<>();
+    private final List<Display> wardRings = new ArrayList<>();
     private final List<Location> wards = new ArrayList<>();
-    private final List<BlockDisplay> fireWall = new ArrayList<>();
-    private final BlockDisplay[] sunRays = new BlockDisplay[8];
+    private final List<Display> fireWall = new ArrayList<>();
+    private final Display[] sunRays = new Display[8];
     private final Map<String, Long> hitGate = new HashMap<>();
     private final Set<String> beats = new HashSet<>();
     private final Set<UUID> whooshHeard = new HashSet<>();
@@ -181,9 +184,9 @@ final class AshenSovereignDirector {
     private long postureAt;
 
     /* Rig. */
-    private BlockDisplay heartCore;
-    private BlockDisplay heartShell;
-    private final List<BlockDisplay> crown = new ArrayList<>();
+    private Display heartCore;
+    private Display heartShell;
+    private final List<Display> crown = new ArrayList<>();
     private int crownShown;
     private double heartBoost;
     private double heartKick;
@@ -242,9 +245,9 @@ final class AshenSovereignDirector {
     private int beatFloor;
     private Location cinStart;
     private Location sunPos;
-    private BlockDisplay sunCore;
-    private BlockDisplay sunShell;
-    private BlockDisplay sunHalo;
+    private Display sunCore;
+    private Display sunShell;
+    private Display sunHalo;
     private float sunSpin;
     private double wallRadius = -1;
     private int deathTick = -1;
@@ -255,18 +258,18 @@ final class AshenSovereignDirector {
     private boolean deathChestPlaced;
 
     /* Throne Eclipse finale: purely visual. Nothing here touches a player. Every display is also in fx. */
-    private final List<BlockDisplay> ashIn = new ArrayList<>();
+    private final List<Display> ashIn = new ArrayList<>();
     private final List<Location> ashInFrom = new ArrayList<>();
-    private final List<BlockDisplay> ashOut = new ArrayList<>();
+    private final List<Display> ashOut = new ArrayList<>();
     private final List<SealPiece> seal = new ArrayList<>();
     private final List<SealPiece> corona = new ArrayList<>();
-    private final List<BlockDisplay> skyChains = new ArrayList<>();
+    private final List<Display> skyChains = new ArrayList<>();
     private final List<Location> skyChainFoot = new ArrayList<>();
     private final List<Vector> skyChainDir = new ArrayList<>();
-    private final BlockDisplay[] eclipseDisc = new BlockDisplay[4];
-    private BlockDisplay tearGash;
-    private BlockDisplay tearCore;
-    private BlockDisplay eclipseSeed;
+    private final Display[] eclipseDisc = new Display[4];
+    private Display tearGash;
+    private Display tearCore;
+    private Display eclipseSeed;
     private Location eclipseSky;
     private double tearYaw;
     private double tearLen;
@@ -2953,7 +2956,7 @@ final class AshenSovereignDirector {
         }
         double p = u / 11.0;
         for (int i = 0; i < ashIn.size(); i++) {
-            BlockDisplay spear = ashIn.get(i);
+            Display spear = ashIn.get(i);
             if (spear == null || !spear.isValid()) {
                 continue;
             }
@@ -2992,12 +2995,12 @@ final class AshenSovereignDirector {
             for (Player player : fighters()) {
                 player.stopAllSounds();
             }
-            for (BlockDisplay spear : ashIn) {
+            for (Display spear : ashIn) {
                 discard(spear);
             }
             ashIn.clear();
             ashInFrom.clear();
-            for (BlockDisplay link : skyChains) {
+            for (Display link : skyChains) {
                 discard(link);
             }
             skyChains.clear();
@@ -3131,7 +3134,7 @@ final class AshenSovereignDirector {
                 if (index >= ashOut.size()) {
                     continue;
                 }
-                BlockDisplay shell = ashOut.get(index);
+                Display shell = ashOut.get(index);
                 if (shell == null || !shell.isValid()) {
                     continue;
                 }
@@ -3230,7 +3233,7 @@ final class AshenSovereignDirector {
                 discard(piece.display);
             }
             corona.clear();
-            for (BlockDisplay slab : eclipseDisc) {
+            for (Display slab : eclipseDisc) {
                 discard(slab);
             }
             java.util.Arrays.fill(eclipseDisc, null);
@@ -3304,7 +3307,7 @@ final class AshenSovereignDirector {
     private void poseEclipse(World world, double open, double spin, int age) {
         float size = (float) Math.max(0.001, 12.0 * clamp(open, 0.0, 1.0));
         for (int i = 0; i < eclipseDisc.length; i++) {
-            BlockDisplay slab = eclipseDisc[i];
+            Display slab = eclipseDisc[i];
             if (slab == null || !slab.isValid()) {
                 continue;
             }
@@ -3333,16 +3336,16 @@ final class AshenSovereignDirector {
     }
 
     private void clearEclipse() {
-        for (BlockDisplay spear : ashIn) {
+        for (Display spear : ashIn) {
             discard(spear);
         }
         ashIn.clear();
         ashInFrom.clear();
-        for (BlockDisplay shell : ashOut) {
+        for (Display shell : ashOut) {
             discard(shell);
         }
         ashOut.clear();
-        for (BlockDisplay rod : skyChains) {
+        for (Display rod : skyChains) {
             discard(rod);
         }
         skyChains.clear();
@@ -3371,13 +3374,13 @@ final class AshenSovereignDirector {
 
     /** One bar of a turning ring (or one radial spoke) of the Throne's seal. */
     private static final class SealPiece {
-        private final BlockDisplay display;
+        private final Display display;
         private final double angle;
         private final double radius;
         private final int ring;
         private final float length;
 
-        private SealPiece(BlockDisplay display, double angle, double radius, int ring, float length) {
+        private SealPiece(Display display, double angle, double radius, int ring, float length) {
             this.display = display;
             this.angle = angle;
             this.radius = radius;
@@ -3471,7 +3474,7 @@ final class AshenSovereignDirector {
             int n = (int) Math.min(22, Math.max(1, Math.ceil(len / LINK)));
             double seg = len / n;
             while (chain.links.size() < n) {
-                BlockDisplay link = spawnBlock(a, Material.CHAIN.createBlockData(), 2, 3.0f);
+                Display link = spawnBlock(a, Material.CHAIN.createBlockData(), 2, 3.0f);
                 chain.links.add(link);
             }
             while (chain.links.size() > n) {
@@ -3527,7 +3530,7 @@ final class AshenSovereignDirector {
     private void crumbleChain(Chain chain) {
         chain.broken = true;
         Location a = chain.anchor.clone();
-        for (BlockDisplay link : chain.links) {
+        for (Display link : chain.links) {
             if (link == null || !link.isValid()) {
                 fx.remove(link);
                 continue;
@@ -3545,7 +3548,7 @@ final class AshenSovereignDirector {
 
     private void sinkPylons() {
         for (Chain chain : chains) {
-            for (BlockDisplay d : new BlockDisplay[]{chain.pylon, chain.rune, chain.cap}) {
+            for (Display d : new Display[]{chain.pylon, chain.rune, chain.cap}) {
                 if (d != null && d.isValid()) {
                     ease(d, sunk(d.getTransformation()), 12);
                 }
@@ -3556,7 +3559,7 @@ final class AshenSovereignDirector {
 
     private void clearChains() {
         for (Chain chain : chains) {
-            for (BlockDisplay link : chain.links) {
+            for (Display link : chain.links) {
                 discard(link);
             }
             chain.links.clear();
@@ -3620,7 +3623,7 @@ final class AshenSovereignDirector {
             int segs = 16;
             for (int s = 0; s < segs; s++) {
                 double a = s * Math.PI * 2 / segs;
-                BlockDisplay seg = spawnBlock(ward, Material.LIGHT_BLUE_STAINED_GLASS.createBlockData(), 0, 4.0f);
+                Display seg = spawnBlock(ward, Material.LIGHT_BLUE_STAINED_GLASS.createBlockData(), 0, 4.0f);
                 seg.setTransformation(segment(a, 0.2, 0.05, 0.01f, 0.01f, 0.01f));
                 ease(seg, segment(a, WARD_R, 0.04, (float) (2 * Math.PI * WARD_R / segs * 1.05), 0.12f, 0.18f), 10);
                 wardRings.add(seg);
@@ -3634,7 +3637,7 @@ final class AshenSovereignDirector {
     private void tickWards(World world, int t, boolean fading) {
         if (fading) {
             if (!wardRings.isEmpty() && beat(t, 240)) {
-                for (BlockDisplay seg : wardRings) {
+                for (Display seg : wardRings) {
                     if (seg != null && seg.isValid()) {
                         ease(seg, new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.001f, 0.001f, 0.001f), new Quaternionf()), 10);
                     }
@@ -3665,7 +3668,7 @@ final class AshenSovereignDirector {
     }
 
     private void clearWards() {
-        for (BlockDisplay seg : wardRings) {
+        for (Display seg : wardRings) {
             discard(seg);
         }
         wardRings.clear();
@@ -3677,7 +3680,7 @@ final class AshenSovereignDirector {
         int segs = 36;
         for (int s = 0; s < segs; s++) {
             double a = s * Math.PI * 2 / segs;
-            BlockDisplay seg = spawnBlock(center, (s % 3 == 0 ? Material.SHROOMLIGHT : Material.MAGMA_BLOCK).createBlockData(), 0, 5.0f);
+            Display seg = spawnBlock(center, (s % 3 == 0 ? Material.SHROOMLIGHT : Material.MAGMA_BLOCK).createBlockData(), 0, 5.0f);
             seg.setTransformation(segment(a, 1.0, 0.0, 0.3f, 0.2f, 0.3f));
             fireWall.add(seg);
         }
@@ -3696,7 +3699,7 @@ final class AshenSovereignDirector {
         float len = (float) (2 * Math.PI * r / segs * 1.08);
         for (int s = 0; s < segs; s++) {
             double a = s * Math.PI * 2 / segs;
-            BlockDisplay seg = fireWall.get(s);
+            Display seg = fireWall.get(s);
             if (seg != null && seg.isValid()) {
                 ease(seg, segment(a, r, 0.0, len, height, 0.35f), 1);
             }
@@ -3711,7 +3714,7 @@ final class AshenSovereignDirector {
     }
 
     private void clearFireWall() {
-        for (BlockDisplay seg : fireWall) {
+        for (Display seg : fireWall) {
             discard(seg);
         }
         fireWall.clear();
@@ -4112,7 +4115,7 @@ final class AshenSovereignDirector {
     }
 
     private void spawnDebris(Location at, Material material, Vector vel, float size, int life) {
-        BlockDisplay display = spawnBlock(at, material.createBlockData(), 1, 2.0f);
+        Display display = spawnBlock(at, material.createBlockData(), 1, 2.0f);
         debris.add(new Debris(display, at.clone(), vel, life, size));
     }
 
@@ -4216,7 +4219,7 @@ final class AshenSovereignDirector {
         Location head = partPos(0).add(0, 1.4, 0);
         Vector side = right(heading);
         for (int i = 0; i < crown.size(); i++) {
-            BlockDisplay shard = crown.get(i);
+            Display shard = crown.get(i);
             boolean shown = i < crownShown && !isDying();
             double fan = (i - 2) * 0.45;
             Vector3f dir = new Vector3f(
@@ -4237,11 +4240,11 @@ final class AshenSovereignDirector {
         discardRig(heartShell);
         heartCore = null;
         heartShell = null;
-        for (BlockDisplay shard : crown) {
+        for (Display shard : crown) {
             discardRig(shard);
         }
         crown.clear();
-        for (BlockDisplay d : rig) {
+        for (Display d : rig) {
             discardRig(d);
         }
         rig.clear();
@@ -4509,9 +4512,8 @@ final class AshenSovereignDirector {
 
     // ------------------------------------------------------------------ displays
 
-    private BlockDisplay spawnBlock(Location at, BlockData data, int teleportTicks, float viewRange) {
-        BlockDisplay display = at.getWorld().spawn(flat(at), BlockDisplay.class, spawned -> {
-            spawned.setBlock(data);
+    private Display spawnBlock(Location at, BlockData data, int teleportTicks, float viewRange) {
+        Display display = BossBlocks.spawn(at.getWorld(), flat(at), SET, null, data, spawned -> {
             spawned.setBrightness(new Display.Brightness(15, 15));
             spawned.setTeleportDuration(teleportTicks);
             spawned.setInterpolationDuration(2);
@@ -4527,9 +4529,8 @@ final class AshenSovereignDirector {
         return display;
     }
 
-    private BlockDisplay spawnRigBlock(Location at, BlockData data) {
-        BlockDisplay display = at.getWorld().spawn(flat(at), BlockDisplay.class, spawned -> {
-            spawned.setBlock(data);
+    private Display spawnRigBlock(Location at, BlockData data) {
+        Display display = BossBlocks.spawn(at.getWorld(), flat(at), SET, null, data, spawned -> {
             spawned.setBrightness(new Display.Brightness(15, 15));
             spawned.setTeleportDuration(2);
             spawned.setInterpolationDuration(2);
@@ -4545,13 +4546,11 @@ final class AshenSovereignDirector {
         return display;
     }
 
-    private static void setBlock(BlockDisplay display, Material material) {
-        if (display != null && display.isValid()) {
-            display.setBlock(material.createBlockData());
-        }
+    private static void setBlock(Display display, Material material) {
+        BossBlocks.show(display, SET, material);
     }
 
-    private static void put(BlockDisplay display, Location at, Transformation transformation, int ticks) {
+    private static void put(Display display, Location at, Transformation transformation, int ticks) {
         if (display == null || !display.isValid() || at == null) {
             return;
         }
@@ -4721,7 +4720,7 @@ final class AshenSovereignDirector {
         }
         for (Player player : origin.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(origin) < 110 * 110) {
-                player.sendMessage(TextUtil.component(message));
+                de.aetherion.bossengine.util.BossSay.said(player, message);
             }
         }
     }
@@ -5007,8 +5006,8 @@ final class AshenSovereignDirector {
         private int flight = -1;
         private Location from;
         private Location prev;
-        private BlockDisplay rock;
-        private BlockDisplay glow;
+        private Display rock;
+        private Display glow;
 
         private Ember(Location ground, double radius, double power, int delay, int fall, double arc, boolean big) {
             this.ground = ground.clone();
@@ -5106,7 +5105,7 @@ final class AshenSovereignDirector {
         private final Location at;
         private final double radius;
         private int life;
-        private BlockDisplay decal;
+        private Display decal;
         private float size;
         private float yaw;
 
@@ -5118,14 +5117,14 @@ final class AshenSovereignDirector {
     }
 
     private static final class Debris {
-        private final BlockDisplay display;
+        private final Display display;
         private final Location pos;
         private final Vector vel;
         private final float size;
         private int life;
         private float spin;
 
-        private Debris(BlockDisplay display, Location pos, Vector vel, int life, float size) {
+        private Debris(Display display, Location pos, Vector vel, int life, float size) {
             this.display = display;
             this.pos = pos;
             this.vel = vel;
@@ -5136,10 +5135,10 @@ final class AshenSovereignDirector {
 
     private static final class Chain {
         private final Location anchor;
-        private final List<BlockDisplay> links = new ArrayList<>();
-        private BlockDisplay pylon;
-        private BlockDisplay rune;
-        private BlockDisplay cap;
+        private final List<Display> links = new ArrayList<>();
+        private Display pylon;
+        private Display rune;
+        private Display cap;
         private double reach;
         private double shake;
         private double slam;

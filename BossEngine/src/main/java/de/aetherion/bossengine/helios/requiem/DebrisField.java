@@ -1,10 +1,10 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 
 import org.bukkit.Material;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -31,7 +31,7 @@ final class DebrisField {
     private final Vector3f pull = new Vector3f();
 
     private static final class Rock {
-        BlockDisplay d;
+        Display d;
         float r;
         float a;
         float y;
@@ -51,7 +51,7 @@ final class DebrisField {
         for (int i = 0; i < count; i++) {
             int k = rocks.size();
             Material m = RUBBLE[(int) (HMath.hash(k, 3) * RUBBLE.length) % RUBBLE.length];
-            BlockDisplay d = g.block(m.createBlockData(), null, m == Material.MAGMA_BLOCK || m == Material.OCHRE_FROGLIGHT ? 15 : 9, false);
+            Display d = g.block(m.createBlockData(), null, m == Material.MAGMA_BLOCK || m == Material.OCHRE_FROGLIGHT ? 15 : 9, false);
             if (d == null) {
                 break;
             }

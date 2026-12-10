@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.star;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -7,7 +8,6 @@ import de.aetherion.bossengine.helios.core.Tempo;
 
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -45,12 +45,12 @@ public final class DyingStar {
     private final HeliosStage stage;
     private final Tempo tempo;
     private final HeliosStage.Group group;
-    private final BlockDisplay[] heart = new BlockDisplay[3];
-    private final BlockDisplay[] photo = new BlockDisplay[4];
-    private final BlockDisplay[] chromo = new BlockDisplay[4];
+    private final Display[] heart = new Display[3];
+    private final Display[] photo = new Display[4];
+    private final Display[] chromo = new Display[4];
     private final Shapes.Ring[] corona = new Shapes.Ring[3];
     private final List<Debris> debris = new ArrayList<>();
-    private final List<BlockDisplay> seams = new ArrayList<>();
+    private final List<Display> seams = new ArrayList<>();
     private final Vector3f center = new Vector3f(CENTER);
 
     private int clock;
@@ -170,22 +170,22 @@ public final class DyingStar {
     }
 
     public void heartMaterial(Material m) {
-        for (BlockDisplay d : heart) {
+        for (Display d : heart) {
             HeliosStage.material(d, m);
         }
     }
 
     public void shellMaterial(Material photoMat, Material chromoMat) {
-        for (BlockDisplay d : photo) {
+        for (Display d : photo) {
             HeliosStage.material(d, photoMat);
         }
-        for (BlockDisplay d : chromo) {
+        for (Display d : chromo) {
             HeliosStage.material(d, chromoMat);
         }
     }
 
     public void heartGlow(Color c) {
-        for (BlockDisplay d : heart) {
+        for (Display d : heart) {
             HeliosStage.glow(d, c);
         }
     }
@@ -222,7 +222,7 @@ public final class DyingStar {
         return null;
     }
 
-    public record Taken(BlockDisplay display, Vector3f at, float size) {
+    public record Taken(Display display, Vector3f at, float size) {
     }
 
     /* ================================================================== tick */
@@ -301,7 +301,7 @@ public final class DyingStar {
     private void renderSeams(float t) {
         int want = crack <= 0f ? 0 : 6;
         while (seams.size() < want) {
-            BlockDisplay d = group.block(Material.WHITE_CONCRETE.createBlockData(), WHITE_HOT, 15, true);
+            Display d = group.block(Material.WHITE_CONCRETE.createBlockData(), WHITE_HOT, 15, true);
             if (d == null) {
                 break;
             }
@@ -339,7 +339,7 @@ public final class DyingStar {
     }
 
     private static final class Debris {
-        BlockDisplay display;
+        Display display;
         float r;
         float incl;
         float node;

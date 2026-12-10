@@ -56,6 +56,10 @@ COPY = (
     # gui_icons.json (music_disc_relic from 9301, fishing_rod 9007).
     'assets/aetherion/textures/item/prop',
     'assets/aetherion/models/item/prop',
+    # The Exile bosses' own matter (BossEngine tools/bossforge/exile.py, BossBlocks): every piece of their bodies
+    # and everything they throw, in place of the scaled vanilla blocks they were built of.
+    'assets/aetherion/textures/item/exile',
+    'assets/aetherion/models/item/exile',
     # The Manager's book pages (every gui_aetherion_*.png, see PAGE_TEXTURES) and their caption fonts
     # (gen_gui_chrome.py: render + write_caption_fonts).
     'assets/aetherion/font/mgr_caption_1.json',
@@ -172,7 +176,7 @@ COPY += tuple('assets/minecraft/textures/font/' + name for name, _glyph in PAGE_
 # The boss plates (gen_boss_plates.py, called by gen_bars.py): a top bar of its own for each boss that has one. Only
 # these three images are copied; the older bar art (frames, icons) stays the live pack's. add_plate_glyphs puts
 # their providers into every minecraft:default.
-PLATE_FILES = ('plates.png', 'plate_fill.png', 'plate_pip.png')
+PLATE_FILES = ('plates.png', 'plates_exile.png', 'plate_fill.png', 'plate_pip.png')
 PLATE_OWN = 'aetherion:font/bar/'
 COPY += tuple('assets/aetherion/textures/font/bar/' + name for name in PLATE_FILES)
 # Fonts every minecraft:default references, with the code points they own there.

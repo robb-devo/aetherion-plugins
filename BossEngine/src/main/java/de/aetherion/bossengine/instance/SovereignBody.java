@@ -53,7 +53,7 @@ final class SovereignBody {
     private boolean spawned;
 
     SovereignBody(Location anchor, BossKeys keys, UUID owner) {
-        fx = new WeFx(anchor, keys, owner);
+        fx = new WeFx(anchor, keys, owner).set(AshenSovereignDirector.SET);
         chest = rig.bone(null, 0f, 0f, 0.9f);
         hips = rig.bone(null, 0f, -0.1f, -1.4f);
         neck[0] = rig.bone(chest, 0f, 0.5f, 1.5f);

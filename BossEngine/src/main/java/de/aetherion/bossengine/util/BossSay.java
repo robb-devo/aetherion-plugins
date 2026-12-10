@@ -57,6 +57,17 @@ public final class BossSay {
         ActionBarLane.show(player, bar, Math.min(80, ticks));
     }
 
+    /**
+     * A boss's own words, or a line of the fight's telling, for one player: on the caption plate, in the player's
+     * language (BossTitlesDe), never in the chat.
+     */
+    public static void said(Player player, String legacy) {
+        if (player == null || !player.isOnline() || legacy == null || legacy.isBlank()) {
+            return;
+        }
+        Spoken.line(player, TextUtil.color(BossTitlesDe.line(player, legacy)));
+    }
+
     /** Narration for everybody within {@code reach} blocks of {@code at}. */
     public static void near(Location at, double reach, String boss, String line) {
         if (at == null || at.getWorld() == null || line == null || line.isBlank()) {

@@ -78,6 +78,7 @@ public final class BossEngine extends JavaPlugin {
 
         de.aetherion.bossengine.body.BossBodies.load(this);
         de.aetherion.bossengine.body.BossProps.load(this);
+        de.aetherion.bossengine.body.BossBlocks.load(this);
         de.aetherion.bossengine.combat.BossDamage.load(this);
 
         keys = new BossKeys(this);

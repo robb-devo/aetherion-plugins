@@ -792,9 +792,9 @@ public final class WorldEaterSite {
             de.aetherion.core.api.Vfx.puff(p.getLocation().add(0, 1, 0), Particle.REVERSE_PORTAL, 40, Math.max(0.4, 0.4), null);
             Long last = rescued.put(p.getUniqueId(), now);
             if (told.add(p.getUniqueId()) || last == null || now - last > 60_000L) {
-                p.sendMessage(TextUtil.component(state == State.FEAST
+                de.aetherion.bossengine.util.BossSay.said(p, state == State.FEAST
                         ? "&8&oThe void spits you back out. It is saving you for later."
-                        : "&8&oThe void spits you back out. Nothing down there wants you. Not yet."));
+                        : "&8&oThe void spits you back out. Nothing down there wants you. Not yet.");
             }
         }
     }
@@ -846,7 +846,7 @@ public final class WorldEaterSite {
 
         Glimpse(World w) {
             Location anchor = new Location(w, 24.0, SiteLayout.FLOOR + 1.0, -80.0);
-            fx = new WeFx(anchor, plugin.getKeys(), UUID.randomUUID()).audience(120.0);
+            fx = new WeFx(anchor, plugin.getKeys(), UUID.randomUUID()).set("nihil").audience(120.0);
             List<Vector3f> controls = new ArrayList<>();
             controls.add(stage(76, 68, -44));
             controls.add(stage(52, 76, -64));

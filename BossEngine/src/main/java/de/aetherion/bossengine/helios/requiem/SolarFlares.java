@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -8,7 +9,6 @@ import de.aetherion.bossengine.helios.encounter.Attack;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -35,8 +35,8 @@ final class SolarFlares extends Attack {
     private final class Flare {
         final Vector3f from;
         final Vector3f to;
-        final BlockDisplay body;
-        final BlockDisplay glow;
+        final Display body;
+        final Display glow;
         final Shapes.Ring rim;
         final Shapes.Disc fill;
         final Shapes.Line trail;

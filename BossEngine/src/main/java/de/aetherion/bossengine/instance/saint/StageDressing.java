@@ -1,9 +1,9 @@
 package de.aetherion.bossengine.instance.saint;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -31,7 +31,7 @@ final class StageDressing {
     private final SaintStage stage;
 
     /* clouds */
-    private final List<BlockDisplay> clouds = new ArrayList<>();
+    private final List<Display> clouds = new ArrayList<>();
     private final List<float[]> cloudSpec = new ArrayList<>();
     private float cloudDrift;
     private float cloudOpen;
@@ -96,7 +96,7 @@ final class StageDressing {
     }
 
     boolean intact() {
-        for (BlockDisplay d : clouds) {
+        for (Display d : clouds) {
             if (d == null || !d.isValid()) {
                 return false;
             }
@@ -267,7 +267,7 @@ final class StageDressing {
     }
 
     void clear() {
-        for (BlockDisplay d : clouds) {
+        for (Display d : clouds) {
             SaintFx.kill(d);
         }
         clouds.clear();
@@ -297,9 +297,9 @@ final class StageDressing {
         final String slot;
         final Vector3f source;
         final Color tint;
-        private BlockDisplay beam;
-        private BlockDisplay poolA;
-        private BlockDisplay poolB;
+        private Display beam;
+        private Display poolA;
+        private Display poolB;
         private boolean on;
         private final Vector3f aim = new Vector3f();
         private float radius = 1.8f;
@@ -335,10 +335,8 @@ final class StageDressing {
         }
 
         void material(Material m) {
-            for (BlockDisplay d : new BlockDisplay[]{beam, poolA, poolB}) {
-                if (d != null && d.isValid()) {
-                    d.setBlock(m.createBlockData());
-                }
+            for (Display d : new Display[]{beam, poolA, poolB}) {
+                SaintFx.show(d, null, m);
             }
         }
 

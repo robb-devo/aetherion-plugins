@@ -1,12 +1,12 @@
 package de.aetherion.bossengine.instance;
 
+import de.aetherion.bossengine.body.BossBlocks;
 import de.aetherion.bossengine.util.BossKeys;
 
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -25,7 +25,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * mace wherever the move puts it. The form sets how the plates sit: snug in the Main Sequence,
  * pushed apart around a swollen star as a Red Giant, crushed in close and trembling in the
  * Collapse. A broken guard drops every plate to the floor; they fly back home when it is over.
- * Block displays only: it needs no pack.
+ * Every plate is a forged piece of its own (the helm, a greave, a gauntlet), in three metals, one a form.
  */
 final class HollowArmor {
 
@@ -36,6 +36,8 @@ final class HollowArmor {
 
     /** Offsets are for a 2.4-block body; x is toward its right hand. */
     private static final float BODY = 2.4f;
+    /** The set of the plates' models in {@link BossBlocks}: a look of every plate for every form's metal. */
+    private static final String SET = "sun";
     private static final float GRAVITY = 0.06f;
 
     private final class Plate {
@@ -46,7 +48,7 @@ final class HollowArmor {
         final Quaternionf tilt;
         final float lag;
         final int index;
-        BlockDisplay display;
+        Display display;
         final Vector pos = new Vector();
         final Vector vel = new Vector();
         final Quaternionf rot = new Quaternionf();
@@ -125,8 +127,7 @@ final class HollowArmor {
         }
         collapsed = false;
         for (Plate p : plates) {
-            p.display = world.spawn(flat(core), BlockDisplay.class, d -> {
-                d.setBlock(materialOf(p).createBlockData());
+            p.display = BossBlocks.spawn(world, flat(core), SET, "plate" + p.index, materialOf(p).createBlockData(), d -> {
                 d.setBrightness(new Display.Brightness(15, 15));
                 d.setTeleportDuration(2);
                 d.setInterpolationDuration(2);
@@ -135,10 +136,6 @@ final class HollowArmor {
                 d.setShadowRadius(0f);
                 d.setPersistent(false);
                 d.setGravity(false);
-                if (p.kind == Kind.VISOR) {
-                    d.setGlowing(true);
-                    d.setGlowColorOverride(glow);
-                }
                 keys.tagBeamFx(d, owner);
             });
             p.pos.copy(core.toVector());
@@ -221,12 +218,7 @@ final class HollowArmor {
             return;
         }
         for (Plate p : plates) {
-            if (p.display != null && p.display.isValid()) {
-                p.display.setBlock(materialOf(p).createBlockData());
-                if (p.kind == Kind.VISOR) {
-                    p.display.setGlowColorOverride(glow);
-                }
-            }
+            BossBlocks.show(p.display, SET, "plate" + p.index, materialOf(p));
         }
     }
 
@@ -362,7 +354,7 @@ final class HollowArmor {
     }
 
     private void push(Plate p, Vector pos, Quaternionf rot, float s) {
-        BlockDisplay d = p.display;
+        Display d = p.display;
         Location at = new Location(d.getWorld(), pos.getX(), pos.getY(), pos.getZ());
         if (d.getLocation().toVector().distanceSquared(pos) > 1.0E-6) {
             d.teleport(at);

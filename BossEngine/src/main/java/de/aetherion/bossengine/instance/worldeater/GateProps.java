@@ -1,8 +1,8 @@
 package de.aetherion.bossengine.instance.worldeater;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -25,7 +25,7 @@ final class GateProps {
      */
     static final class ChainLine {
         private final WeFx fx;
-        private final BlockDisplay[] links;
+        private final Display[] links;
         private final float width;
         final float length;
         float extraSlack;
@@ -37,14 +37,14 @@ final class GateProps {
             this.fx = fx;
             this.width = width;
             this.length = length;
-            this.links = new BlockDisplay[segments];
+            this.links = new Display[segments];
             for (int i = 0; i < segments; i++) {
                 links[i] = fx.block(Material.CHAIN, null, 12);
             }
         }
 
         boolean intact() {
-            for (BlockDisplay d : links) {
+            for (Display d : links) {
                 if (d == null || !d.isValid()) {
                     return false;
                 }
@@ -99,7 +99,7 @@ final class GateProps {
         }
 
         void remove() {
-            for (BlockDisplay d : links) {
+            for (Display d : links) {
                 fx.kill(d);
             }
         }
@@ -112,7 +112,7 @@ final class GateProps {
      */
     static final class DoorLeaf {
         private final WeFx fx;
-        private final List<BlockDisplay> cells = new ArrayList<>();
+        private final List<Display> cells = new ArrayList<>();
         private final List<Vector3f> offsets = new ArrayList<>();
         /** Hinge: the leaf's bottom edge on the plaza side, where it topples around. */
         final Vector3f hinge;
@@ -132,7 +132,7 @@ final class GateProps {
                 int[] c = doorCells.get(i);
                 Vector3f center = fx.stage(new org.bukkit.Location(fx.world(), c[0] + 0.5, c[1] + 0.5, c[2] + 0.5));
                 offsets.add(new Vector3f(center).sub(hinge));
-                BlockDisplay d = fx.block(data.get(i), null, 13);
+                Display d = fx.block(data.get(i), null, 13);
                 cells.add(d);
             }
             push(0);
@@ -170,7 +170,7 @@ final class GateProps {
         }
 
         void remove() {
-            for (BlockDisplay d : cells) {
+            for (Display d : cells) {
                 fx.kill(d);
             }
             cells.clear();

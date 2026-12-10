@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -7,7 +8,6 @@ import de.aetherion.bossengine.helios.core.Tempo;
 
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -35,14 +35,14 @@ public final class HeliosRig {
     private final Tempo tempo;
     private final HeliosStage.Group group;
 
-    private final BlockDisplay[] heart = new BlockDisplay[3];
+    private final Display[] heart = new Display[3];
     private final Shapes.Ring[] rings = new Shapes.Ring[4];
-    private final BlockDisplay[] blades = new BlockDisplay[4];
-    private final List<BlockDisplay> mask = new ArrayList<>();
+    private final Display[] blades = new Display[4];
+    private final List<Display> mask = new ArrayList<>();
     private final List<Vector3f> maskOffset = new ArrayList<>();
     private final List<Vector3f> maskSize = new ArrayList<>();
     private final List<Quaternionf> maskRot = new ArrayList<>();
-    private final List<BlockDisplay> cracks = new ArrayList<>();
+    private final List<Display> cracks = new ArrayList<>();
 
     /** Heart position in stage space. */
     public final Vector3f center = new Vector3f(0f, 10f, 0f);
@@ -70,13 +70,14 @@ public final class HeliosRig {
     }
 
     private void build() {
-        heart[0] = group.block(Material.PEARLESCENT_FROGLIGHT.createBlockData(), HEART, 15, true);
-        heart[1] = group.block(Material.OCHRE_FROGLIGHT.createBlockData(), null, 15, true);
-        heart[2] = group.block(Material.ORANGE_STAINED_GLASS.createBlockData(), null, 15, true);
+        // His heart, his blades and his mask are his own models (helios/r_<name>, see BossBlocks).
+        heart[0] = group.piece("r_heart0", Material.PEARLESCENT_FROGLIGHT, 15);
+        heart[1] = group.piece("r_heart1", Material.OCHRE_FROGLIGHT, 15);
+        heart[2] = group.piece("r_heart2", Material.ORANGE_STAINED_GLASS, 15);
         int segs = stage.budget().scaled(16, 10);
         for (int i = 0; i < rings.length; i++) {
             rings[i] = new Shapes.Ring(stage, group, segs, Material.GOLD_BLOCK, i == 0 ? GOLD : null, 13, true);
-            blades[i] = group.block(Material.SMOOTH_QUARTZ.createBlockData(), GOLD, 15, true);
+            blades[i] = group.piece("r_blade", Material.SMOOTH_QUARTZ, 15);
         }
         // The mask: face, cheeks, brow, eyes, tears, mouth, crown.
         maskPart(Material.SMOOTH_QUARTZ, 0f, 0f, 0f, 1.3f, 1.7f, 0.14f, 0f, 0f, null, 14);
@@ -99,7 +100,7 @@ public final class HeliosRig {
     }
 
     private void maskPart(Material m, float x, float y, float z, float sx, float sy, float sz, float roll, float yawOff, Color glow, int bright) {
-        BlockDisplay d = group.block(m.createBlockData(), glow, bright, true);
+        Display d = group.piece("r_mask" + mask.size(), m, bright);
         mask.add(d);
         maskOffset.add(new Vector3f(x, y, z));
         maskSize.add(new Vector3f(sx, sy, sz));
@@ -183,7 +184,7 @@ public final class HeliosRig {
         float c = 1f - collapse;
         float hs = heartSize * (1f + 0.25f * beat) * Math.max(0.05f, c);
         if (!visible) {
-            for (BlockDisplay d : heart) {
+            for (Display d : heart) {
                 stage.push(d, HeliosStage.gone(center), interp);
             }
         } else {
@@ -229,7 +230,7 @@ public final class HeliosRig {
         Quaternionf face = new Quaternionf().rotateY(-yaw + HMath.HALF_PI).rotateX(-pitch);
         Vector3f anchor = maskPoint();
         for (int i = 0; i < mask.size(); i++) {
-            BlockDisplay d = mask.get(i);
+            Display d = mask.get(i);
             if (!visible) {
                 stage.push(d, HeliosStage.gone(anchor), interp);
                 continue;
@@ -259,7 +260,7 @@ public final class HeliosRig {
     private void renderCracks(Quaternionf face, Vector3f anchor, int interp) {
         int want = crack <= 0f ? 0 : 5;
         while (cracks.size() < want) {
-            BlockDisplay d = group.block(Material.BLACK_CONCRETE.createBlockData(), null, 0, true);
+            Display d = group.block(Material.BLACK_CONCRETE.createBlockData(), null, 0, true);
             if (d == null) {
                 break;
             }

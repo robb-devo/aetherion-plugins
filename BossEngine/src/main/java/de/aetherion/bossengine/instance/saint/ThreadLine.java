@@ -1,8 +1,8 @@
 package de.aetherion.bossengine.instance.saint;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Vector3f;
 
 /**
@@ -18,7 +18,7 @@ final class ThreadLine {
     static final Color WHITE = Color.fromRGB(255, 255, 255);
     static final Color CRIMSON = Color.fromRGB(235, 40, 60);
 
-    private final BlockDisplay[] segs;
+    private final Display[] segs;
     private final float width;
     final Vector3f a = new Vector3f();
     final Vector3f b = new Vector3f();
@@ -33,28 +33,26 @@ final class ThreadLine {
 
     ThreadLine(SaintFx fx, int segments, float width, Material material, Color glow) {
         this.width = width;
-        this.segs = new BlockDisplay[segments];
+        this.segs = new Display[segments];
         for (int i = 0; i < segments; i++) {
             segs[i] = fx.block(material, glow, 15);
         }
     }
 
     void setGlow(Color color) {
-        for (BlockDisplay d : segs) {
+        for (Display d : segs) {
             SaintFx.glow(d, color);
         }
     }
 
     void setMaterial(Material m) {
-        for (BlockDisplay d : segs) {
-            if (d != null && d.isValid()) {
-                d.setBlock(m.createBlockData());
-            }
+        for (Display d : segs) {
+            SaintFx.show(d, null, m);
         }
     }
 
     boolean intact() {
-        for (BlockDisplay d : segs) {
+        for (Display d : segs) {
             if (d == null || !d.isValid()) {
                 return false;
             }
@@ -146,7 +144,7 @@ final class ThreadLine {
     }
 
     void remove() {
-        for (BlockDisplay d : segs) {
+        for (Display d : segs) {
             SaintFx.kill(d);
         }
     }

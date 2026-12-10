@@ -1,12 +1,12 @@
 package de.aetherion.bossengine.instance.worldeater;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -55,7 +55,7 @@ final class Spill {
     final float radius;
     private final int life;
     private final Color tint;
-    private final List<BlockDisplay> plants = new ArrayList<>();
+    private final List<Display> plants = new ArrayList<>();
     private final List<Vector3f> plantAt = new ArrayList<>();
     private final Map<UUID, Location> last = new HashMap<>();
     private final String key;
@@ -97,7 +97,7 @@ final class Spill {
                 double a = rnd.nextDouble(WeMath.TAU);
                 double rr = Math.sqrt(rnd.nextDouble()) * (radius - 1.2);
                 Vector3f at = new Vector3f(this.center.x + (float) (Math.sin(a) * rr), 0f, this.center.z + (float) (Math.cos(a) * rr));
-                BlockDisplay d = fx.block(world.feature(), null, 15);
+                Display d = fx.block(world.feature(), null, 15);
                 WeFx.push(d, WeFx.box(new Vector3f(at).add(0f, 0.05f, 0f), new Vector3f(0.05f)), 0);
                 plants.add(d);
                 plantAt.add(at);
@@ -207,7 +207,7 @@ final class Spill {
     }
 
     void remove() {
-        for (BlockDisplay d : plants) {
+        for (Display d : plants) {
             fx.kill(d);
         }
         plants.clear();

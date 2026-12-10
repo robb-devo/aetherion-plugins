@@ -1,8 +1,8 @@
 package de.aetherion.bossengine.helios.core;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -30,7 +30,7 @@ public final class Shapes {
 
     public static final class Line {
         private final HeliosStage stage;
-        private final BlockDisplay d;
+        private final Display d;
 
         public Line(HeliosStage stage, HeliosStage.Group g, Material m, Color glow) {
             this.stage = stage;
@@ -53,7 +53,7 @@ public final class Shapes {
             HeliosStage.glow(d, c);
         }
 
-        public BlockDisplay display() {
+        public Display display() {
             return d;
         }
     }
@@ -62,8 +62,8 @@ public final class Shapes {
 
     public static final class Beam {
         private final HeliosStage stage;
-        private final BlockDisplay core;
-        private final BlockDisplay shell;
+        private final Display core;
+        private final Display shell;
         private final Vector3f a = new Vector3f();
         private final Vector3f b = new Vector3f();
         private float width;
@@ -114,12 +114,12 @@ public final class Shapes {
 
     public static final class Ring {
         private final HeliosStage stage;
-        private final List<BlockDisplay> segs = new ArrayList<>();
+        private final List<Display> segs = new ArrayList<>();
 
         public Ring(HeliosStage stage, HeliosStage.Group g, int segments, Material m, Color glow, int brightness, boolean force) {
             this.stage = stage;
             for (int i = 0; i < segments; i++) {
-                BlockDisplay d = g.block(m.createBlockData(), glow, brightness, force);
+                Display d = g.block(m.createBlockData(), glow, brightness, force);
                 if (d != null) {
                     segs.add(d);
                 }
@@ -189,25 +189,25 @@ public final class Shapes {
         }
 
         public void hide(Vector3fc at, int interp) {
-            for (BlockDisplay d : segs) {
+            for (Display d : segs) {
                 stage.push(d, HeliosStage.gone(at), interp);
             }
         }
 
         public void material(Material m) {
-            for (BlockDisplay d : segs) {
+            for (Display d : segs) {
                 HeliosStage.material(d, m);
             }
         }
 
         public void glow(Color c) {
-            for (BlockDisplay d : segs) {
+            for (Display d : segs) {
                 HeliosStage.glow(d, c);
             }
         }
 
         public void brightness(int level) {
-            for (BlockDisplay d : segs) {
+            for (Display d : segs) {
                 HeliosStage.brightness(d, level);
             }
         }
@@ -229,7 +229,7 @@ public final class Shapes {
 
     public static final class Disc {
         private final HeliosStage stage;
-        private final BlockDisplay[] parts = new BlockDisplay[3];
+        private final Display[] parts = new Display[3];
 
         public Disc(HeliosStage stage, HeliosStage.Group g, Material m, Color glow, int brightness) {
             this.stage = stage;
@@ -256,19 +256,19 @@ public final class Shapes {
         }
 
         public void hide(Vector3fc at, int interp) {
-            for (BlockDisplay d : parts) {
+            for (Display d : parts) {
                 stage.push(d, HeliosStage.gone(at), interp);
             }
         }
 
         public void material(Material m) {
-            for (BlockDisplay d : parts) {
+            for (Display d : parts) {
                 HeliosStage.material(d, m);
             }
         }
 
         public void glow(Color c) {
-            for (BlockDisplay d : parts) {
+            for (Display d : parts) {
                 HeliosStage.glow(d, c);
             }
         }

@@ -38,6 +38,7 @@ public final class HeliosBars {
     private BarChrome.Icon sigil = BarChrome.Icon.SUN;
     private double[] gates = new double[0];
     private float shown;
+    private float pale;
     private float fillRate = 1f;
     private boolean visible;
 
@@ -105,6 +106,30 @@ public final class HeliosBars {
             }
         }
         title.append("  &8| &f").append((int) Math.ceil(percent)).append('%');
+        // His own plate (the Herald's helm, Helios' mask): everything is painted by the title on the clear bar.
+        BarChrome.Plate plate = sigil == BarChrome.Icon.SUN ? BarChrome.Plate.HELIOS : BarChrome.Plate.HERALD;
+        if (shown > pale) {
+            pale = shown;
+        } else {
+            pale = Math.max(shown, pale - 0.012f);
+        }
+        boolean late = percent <= 35.0 || color == BossBar.Color.PURPLE;
+        int rgb = blocked ? 0xFFFFFF : plate.rgb(late);
+        double[] pips = new double[gates.length];
+        for (int i = 0; i < gates.length; i++) {
+            pips[i] = percent > gates[i] ? gates[i] / 100.0 : 0.0;
+        }
+        String painted = BarChrome.plate(plate, TextUtil.color(title.toString()), shown, pale, rgb, pips);
+        if (painted != null) {
+            main.name(TextUtil.component(painted));
+            main.progress(0f);
+            main.color(BossBar.Color.BLUE);
+            main.overlay(BossBar.Overlay.PROGRESS);
+            HudTop.look(main, shown, late ? BossBar.Color.RED : BossBar.Color.YELLOW);
+            flag(main, BossBar.Flag.DARKEN_SCREEN, darken);
+            flag(main, BossBar.Flag.CREATE_WORLD_FOG, fog);
+            return;
+        }
         main.name(TextUtil.component(BarChrome.legacy(BarChrome.Family.BOSS, sigil, TextUtil.color(title.toString()))));
         main.color(blocked ? BossBar.Color.WHITE : color);
         flag(main, BossBar.Flag.DARKEN_SCREEN, darken);

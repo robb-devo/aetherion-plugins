@@ -3,7 +3,6 @@ package de.aetherion.bossengine.instance.worldeater;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
@@ -120,6 +119,10 @@ public final class WeRig {
     private final List<Bone> bones = new ArrayList<>();
     private final List<Piece> pieces = new ArrayList<>();
 
+    /** The boss whose matter this rig is made of (see BossBlocks): box i is shown as {@code <set>/p<i>}. */
+    public String set;
+    public String prefix = "p";
+
     public final Vector3f rootPos = new Vector3f();
     public final Quaternionf tilt = new Quaternionf();
     public float yaw;
@@ -207,10 +210,7 @@ public final class WeRig {
             if (p.item) {
                 p.display = fx.item(p.stack, p.brightness);
             } else {
-                if (p.data == null) {
-                    p.data = p.material.createBlockData();
-                }
-                p.display = fx.block(p.data, p.glow, p.brightness);
+                p.display = fx.piece(set == null ? fx.set : set, prefix + pieces.indexOf(p), p.material, p.data, p.brightness);
             }
             if (p.item && p.glow != null) {
                 WeFx.glow(p.display, p.glow);
@@ -396,10 +396,8 @@ public final class WeRig {
 
     public void setBlock(Piece p, Material material) {
         p.material = material;
-        p.data = material.createBlockData();
-        if (p.display instanceof BlockDisplay bd && bd.isValid()) {
-            bd.setBlock(p.data);
-        }
+        p.data = null;
+        de.aetherion.bossengine.body.BossBlocks.show(p.display, set, prefix + pieces.indexOf(p), material);
     }
 
     public void setItem(Piece p, ItemStack stack) {

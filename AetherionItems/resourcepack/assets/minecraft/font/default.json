@@ -45,6 +45,7 @@
     {"type": "bitmap", "file": "aetherion:font/bar/icons.png", "ascent": -1, "height": 7, "chars": ["\ue920\ue921\ue922\ue923\ue924\ue925\ue926\ue927\ue928\ue929\ue92a\ue92b\ue92c\ue92d\ue92e\ue92f\ue930\ue931\ue932\ue933\ue934\ue935\ue936\ue937\ue938"]},
     {"type": "bitmap", "file": "aetherion:font/bar/icons_hint.png", "ascent": -2, "height": 5, "chars": ["\ue950\ue951\ue952"]},
     {"type": "bitmap", "file": "aetherion:font/bar/plates.png", "ascent": 4, "height": 23, "chars": ["\ue960", "\ue961", "\ue962", "\ue963", "\ue964", "\ue965", "\ue966", "\ue967", "\ue968", "\ue969"]},
+    {"type": "bitmap", "file": "aetherion:font/bar/plates_exile.png", "ascent": 4, "height": 23, "chars": ["\ue96b", "\ue96c", "\ue96d", "\ue96e", "\ue96f", "\ue970", "\ue971", "\ue972", "\ue973", "\ue974", "\ue975", "\ue976", "\ue977", "\ue978"]},
     {"type": "bitmap", "file": "aetherion:font/bar/plate_fill.png", "ascent": -2, "height": 7, "chars": ["\ue958\ue959\ue95a\ue95b\ue95c\ue95d\ue95e\ue95f"]},
     {"type": "bitmap", "file": "aetherion:font/bar/plate_pip.png", "ascent": 0, "height": 11, "chars": ["\ue96a"]}
   ]

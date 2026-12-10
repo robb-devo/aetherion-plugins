@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.reward;
 
+import org.bukkit.entity.Display;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
@@ -18,7 +19,6 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.type.Stairs;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -67,7 +67,7 @@ public final class StarVault {
     private final Shapes.Ring haloA;
     private final Shapes.Ring haloB;
     private final Shapes.Line tether;
-    private final List<BlockDisplay> shards = new ArrayList<>();
+    private final List<Display> shards = new ArrayList<>();
     private final List<Vector3f> shardTo = new ArrayList<>();
     private final List<int[]> placed = new ArrayList<>();
     private final List<Object[]> waiting = new ArrayList<>();
@@ -82,12 +82,12 @@ public final class StarVault {
     private boolean cleared;
 
     private static final class Part {
-        final BlockDisplay d;
+        final Display d;
         final Vector3f off;
         final Vector3f size;
         final Vector3f burst;
 
-        Part(BlockDisplay d, Vector3f off, Vector3f size, Vector3f burst) {
+        Part(Display d, Vector3f off, Vector3f size, Vector3f burst) {
             this.d = d;
             this.off = off;
             this.size = size;
@@ -121,7 +121,7 @@ public final class StarVault {
         haloB.hide(o, 0);
         tether.hide(o, 0);
         for (int i = 0; i < 12; i++) {
-            BlockDisplay d = group.block(Material.PEARLESCENT_FROGLIGHT.createBlockData(), SEED, 15, true);
+            Display d = group.block(Material.PEARLESCENT_FROGLIGHT.createBlockData(), SEED, 15, true);
             stage.push(d, HeliosStage.gone(o), 0);
             shards.add(d);
             shardTo.add(new Vector3f(o));
@@ -130,7 +130,7 @@ public final class StarVault {
     }
 
     private void part(Material m, float x, float y, float z, float sx, float sy, float sz, int bright) {
-        BlockDisplay d = group.block(m.createBlockData(), m == Material.PEARLESCENT_FROGLIGHT ? SEED : null, bright, true);
+        Display d = group.block(m.createBlockData(), m == Material.PEARLESCENT_FROGLIGHT ? SEED : null, bright, true);
         int i = parts.size();
         Vector3f burst = new Vector3f(HMath.hash(i, 3) - 0.5f, HMath.hash(i, 5) - 0.5f, HMath.hash(i, 7) - 0.5f).normalize().mul(3.5f);
         parts.add(new Part(d, new Vector3f(x, y, z), new Vector3f(sx, sy, sz), burst));

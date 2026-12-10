@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -9,7 +10,6 @@ import de.aetherion.bossengine.helios.world.ArenaLayout;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -38,7 +38,7 @@ final class MeteorRain extends Attack {
         final Vector3f from;
         final int launch;
         final int land;
-        final BlockDisplay body;
+        final Display body;
         final Shapes.Ring marker;
         final Shapes.Line trail;
         final float size;

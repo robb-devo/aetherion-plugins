@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.reward;
 
+import org.bukkit.entity.Display;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
@@ -13,7 +14,6 @@ import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
@@ -56,7 +56,7 @@ public final class StarseedReliquary {
     private final Map<UUID, Capsule> capsules = new LinkedHashMap<>();
     private final int expiresIn;
     private final StarVault vault;
-    private BlockDisplay light;
+    private Display light;
     private Shapes.Ring halo;
     private int t;
     private boolean delivered;
@@ -162,7 +162,7 @@ public final class StarseedReliquary {
                 for (ItemStack i : c.items) {
                     PendingRewards.Delivery.give(p, i);
                 }
-                p.sendMessage(TextUtil.component("&6✦ &7Your starseed was delivered to you."));
+                de.aetherion.bossengine.util.BossSay.said(p, "&6✦ &7Your starseed was delivered to you.");
             } else {
                 PendingRewards.store(c.owner, c.items);
             }
@@ -181,11 +181,11 @@ public final class StarseedReliquary {
         final Vector3f origin;
         final int descent;
         final Vector3f pos = new Vector3f(POINT);
-        final BlockDisplay seed;
-        final BlockDisplay shell;
-        final BlockDisplay lid;
-        final BlockDisplay base;
-        final BlockDisplay[] posts = new BlockDisplay[4];
+        final Display seed;
+        final Display shell;
+        final Display lid;
+        final Display base;
+        final Display[] posts = new Display[4];
         final Shapes.Line trail;
         final Shapes.Disc mark;
         Interaction hitbox;
@@ -254,7 +254,7 @@ public final class StarseedReliquary {
                 float o = HMath.window(openT, 0, 30);
                 pose(0f, o, 3);
                 if (openT == 30) {
-                    for (BlockDisplay d : new BlockDisplay[]{seed, shell, lid}) {
+                    for (Display d : new Display[]{seed, shell, lid}) {
                         stage.push(d, HeliosStage.gone(new Vector3f(pos).add(0f, 3f, 0f)), 8);
                     }
                 }
@@ -299,7 +299,7 @@ public final class StarseedReliquary {
             for (ItemStack i : items) {
                 PendingRewards.Delivery.give(p, i);
                 String nm = i.hasItemMeta() && i.getItemMeta().hasDisplayName() ? i.getItemMeta().getDisplayName() : i.getType().name();
-                p.sendMessage(TextUtil.component("&6✦ &7Starseed &8» &f" + (i.getAmount() > 1 ? i.getAmount() + "x " : "") + nm));
+                de.aetherion.bossengine.util.BossSay.note(p, "Starseed", "&f" + (i.getAmount() > 1 ? i.getAmount() + "x " : "") + nm);
             }
             de.aetherion.core.api.Vfx.puff(p.getLocation().add(0, 1, 0), Particle.END_ROD, 24, 0.8, null);
             if (hitbox != null && hitbox.isValid()) {
