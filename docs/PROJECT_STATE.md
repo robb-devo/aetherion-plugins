@@ -4377,8 +4377,10 @@ Computed, unit tested and looked at on the forge's pose sheet; nothing seen in a
   (altar, camps, Ribcage quiet; grove, meadow, west strip, Miss Ledger's desk not).
 - **Sounds:** recorded sound events only, as before; each entrance has its own motif (toll bell and chains; warden
   clicks and steps; a parrot that imitates a ravager; bone blocks and a blaze; beacon and trident).
-- Left as they are: the altar rites' ten seconds (`RiteSummonShow`), the signature moves and their tells, the
-  damage rule, loot. Exile and dungeon bosses are untouched.
+- Left as they were in this round: the altar rites' ten seconds (then `RiteSummonShow` in Items), the signature
+  moves and their tells. Robb's verdict: that was wrong, "ALLES" means every attack too. The next section ("Every
+  rite, attack and end in the boss's own models") rebuilt all of it; `RiteSummonShow` no longer exists. Unchanged:
+  the damage rule, loot. Exile and dungeon bosses are untouched.
 
 **Live round `bosscomplete` (2026-12-09 21:54-22:04 CET, PR #358 + #359 with the weapon effects of PR #356, built
 from merge `51829c64`; as reported by the run on Robb's PC, nothing seen in game):** all seven OK, no rollback, no
@@ -4416,3 +4418,74 @@ player in it, one in it is sent away. The patrol wrecks give one thing more besi
 bottom of the screen; the same texture is used for burning mobs and one side variant of fire blocks, which now burn a
 little lower. The hub's `wastes` soundscape (the Borderlands district of the origin map) lost its wolf howl.
 Not seen in game.
+
+### Every rite, attack and end in the boss's own models; the grappling hook (2026-12-10 night, branch `claude/boss-polish`)
+
+Robb's test of round `bosscomplete` (2026-12-09 22:30-22:56 CET): bodies, movement, bars, weapon effects and the
+fights of McNugget, the troll and Skuldugery are right and stay. But: "das is schonwieder nich vollständig das, was
+ich meinte ... du solltest ALLES polishen." The round before had kept the altar rites, the signature moves, the
+vanilla projectiles and the old props next to the new bodies. The rule since then: for a boss, everything means the
+rite, the entrance, EVERY single attack with its projectiles and tells, the turning point, its minions and its end.
+Computed, unit tested and looked at on the forge's sheets; nothing of it seen in a client.
+
+- **Modelled props (BossEngine `body/BossProps`, tool `BossEngine/tools/bossforge/props.py`).** 38 models in six
+  sets on `MUSIC_DISC_RELIC` CMD 9301..9338 (catalog `boss-props.json`, codes pinned in `prop_codes.json`):
+  `lurker` (fang, hand, pool, tendril), `nugget` (egg, cracked egg, both shell halves, shard, nest, yolk, feather,
+  crown, roast, golden egg), `troll` (coin, pile, chain, gate, chest, toll, splinter, post, bar), `skull` (arrow,
+  pyre, bone, ash, badge, log), `warden` (both swords, bar, lintel, slab), `hook` (head, line, item). `python3
+  props.py preview <dir> [set ...]` draws sheets, `python3 props.py write` writes models, textures, the catalog and
+  the registry rows in `AetherionItems/tools/gui_icons.json`. `build_served_pack.py` copies the two `prop` folders.
+  Start-up line `[Proof] Boss props: <n> modelled props in 6 sets ...` where BossEngine runs.
+- **One stage for all of it (`instance/rite`).** `Stage` owns a fight's displays and runs its little shows
+  (`Anim`), `Shot` is something a boss shoots or throws as the model it is (no vanilla projectile under it; it
+  flies its own arc and hits what its path crosses), `Fx` draws marks on the floor (`Zone`, `Ring`) and the small
+  pieces. No display of a boss fight carries the game's glow outline any more (it shows through the ground: Robb's
+  "umrandung ... sieht man immer, auch unter der erde"); "white means move" is full light instead.
+- **The rite at the altar is the boss's own (`RitePrelude`, Core `BossSpawnAccess.prelude`).** The ten seconds
+  between the vial and the body used to be a show of scaled vanilla blocks in Items that knew nothing of the
+  arrival. Now Items' `BorderlandsRiteService` asks BossEngine for the prelude, each kit builds its set there and
+  the arrival takes that set over where the rite leaves it (`RitePrelude.take`): one entrance from the first second.
+- **Hollow Lurker (`LurkerKit`).** Rite: the floor goes black round the vial, tendrils grow on the rim, two hands
+  feel about. Arrival out of that pool. The Maw: a pool with a cyan rim and eight fangs that close over the middle.
+  RING_BURST: teeth run out through the floor ring by ring. Frenzy: the dark rises. End: four hands pull it under
+  in three pulls, the light is torn out of its chest, the fangs close, the pool winds shut. No outline anywhere.
+- **McNugget (`NuggetKit`).** Rite: straw, a nest round the vial, an egg drops in and grows to the size of a shed.
+  Arrival: it cracks, the cap flies off, he stands in the cup at a tenth of his size and grows. EGG_SHOT is the
+  modelled egg leaving the beak; the lobbed egg lands in a nest inside a yolk mark; a burst egg throws shell, the
+  white runs out with the yolk standing in it. Panic: a tornado of feathers, six eggs jumping out of the floor. His
+  brood (MINION_SPAWN, four chicks from the sky) wears his own body at a chick's size from the tick it is raised
+  (`RiteKit.raised`, clip `flutter`). End: he swells, lays in panic, goes off; a roast on a platter with his crown.
+- **Bridge Troll (`TrollKit`).** Calmer: `pace()` 1.3 (a third more time between his leaps), a breath after each
+  slam. Rite: his toll gate comes up, chains run down onto its posts, the chest of takings drops, it rains money.
+  Arrival: he comes down through his own gate. Toll Sweep and Gold Rush are told in rows of his coins, the rolling
+  toll is his coin as tall as a man on a road of coins, the storm is a vortex of his own gold (no lightning: a
+  column of gold comes down). End: his hoard buries him, one arm is left, a last coin drops into the open hand.
+- **Skuldugery (`SkullKit`).** One weapon, drawn the way a player sees their own bow: the bow has three looks
+  (strung, half, full) and the string hand is on the string of the one that shows. Every arrow is his modelled ash
+  arrow: ARROW_SHOT, Ash Rain, the ring of the turning point, his guard's, the last one. Rite: charred logs stack
+  themselves, four arrows stand burning, his bones go into the fire. Arrival out of that pyre. His guard
+  (MINION_SPAWN) are lesser archers in the same bones that claw out of ash and draw the same bow. End: one last
+  arrow at the sky, the fire takes him back piece by piece, his arrow comes down through what is left.
+- **Pathwarden (`PathwardenDirector`, `rite/WardenFx`).** Everything is done with his two modelled swords; the
+  light sword, the particle blades and the beam are gone. Entrance (156 ticks): a shrine of four slabs, his swords
+  fall out of the sky into the ground in front of it, he knocks, the slabs open, he rises and claims them. Cyclone:
+  clip `whirl`, the points draw the circle. Smash: `poise` then `ram`, the azure blade goes into the floor where the
+  blow is. Rebuke: both points into the floor left and right, the wave runs from them. Verdict: a cage of gate
+  bars. Judgment: he casts the crimson blade at the sky (`cast`), it hovers over the marked ground and falls
+  (`condemn`), then flies back into his hand. End: his own two swords turn on him and take his head, then plant
+  themselves left and right of the path. The clips are solved against the rig (`BodyMovesTest
+  .thePathwardensBladesAreInTheFloorWhereTheBlowIs`).
+- **Minions.** `MinionSpawnSkill` hands every minion to the boss's kit in the tick it is raised (`RiteKit.raised`),
+  so no vanilla mob is seen for a moment; a beaten minion is removed at once (no vanilla puff of smoke).
+- **Grappling hook (Items `GrapplingHookListener`).** The item has its own model (`fishing_rod` CMD 9007,
+  `BossWeaponLook`). A shot throws a modelled hook head on a modelled line (no fishing bobber, no glass beads, no
+  outline): it flies out at 6 blocks a tick, bites into the block with chips of that block, hauls the player in
+  and lifts them over the edge when the hook sits in a wall up to two blocks under its top. It also takes hold of a
+  monster within reach and pulls the player to it. A miss flies out 24 blocks and comes back. Sneak lets go. Of
+  its texts only two short notes on the action bar lane are left (no hold in this world, nothing in reach; German
+  and English); the rest is sound. `GrapplingHookModelTest` holds the codes against the forge's catalog and the
+  pack registry. The lore of the item is unchanged.
+- Not done, said plainly: nothing seen in a client (sizes, timing and poses are computed and checked on sheets).
+  The hook's monster hold and the lift over an edge are new behaviour. Boss narration notes (the YAML `DIALOG`
+  lines) are still English. Exile and dungeon bosses are untouched.
+

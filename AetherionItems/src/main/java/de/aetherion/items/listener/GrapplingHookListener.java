@@ -185,7 +185,8 @@ public final class GrapplingHookListener implements Listener {
         if (noHold(world)) {
             boolean german = de.aetherion.core.api.AetherServices.german(player);
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                    german ? "§7Der Haken findet hier keinen Halt." : "§7The hook finds no hold here."));
+                    german ? "Der Haken findet hier keinen Halt." : "The hook finds no hold here.",
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.55f);
             return;
         }
@@ -365,7 +366,8 @@ public final class GrapplingHookListener implements Listener {
                         phase = BACK;
                         boolean german = de.aetherion.core.api.AetherServices.german(player);
                         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                                german ? "§7Kein Halt in Reichweite." : "§7Nothing to latch."));
+                                german ? "Kein Halt in Reichweite." : "Nothing to latch.",
+                                net.kyori.adventure.text.format.NamedTextColor.GRAY));
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.55f);
                     }
                 } else {
