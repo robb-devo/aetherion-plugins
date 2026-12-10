@@ -104,10 +104,13 @@ final class BodyMoves {
             Map.entry("rage", "roar"), Map.entry("cross", "roar"), Map.entry("kneel", "stagger"),
             Map.entry("rise", "roar"), Map.entry("hatch", "roar"), Map.entry("shake", "stagger"),
             Map.entry("scratch", "windup"), Map.entry("volley", "roar"), Map.entry("seized", "stagger"),
-            Map.entry("claw", "stagger"), Map.entry("lastgrasp", "roar"), Map.entry("skyloose", "strike"));
+            Map.entry("claw", "stagger"), Map.entry("lastgrasp", "roar"), Map.entry("skyloose", "strike"), Map.entry("whirl", "roar"),
+            Map.entry("cast", "windup"), Map.entry("condemn", "strike"), Map.entry("poise", "windup"),
+            Map.entry("ram", "strike"), Map.entry("rebuke", "slam"));
 
     static {
         humanoid();
+        warden();
         bird();
     }
 
@@ -378,7 +381,79 @@ final class BodyMoves {
         ends();
     }
 
-    /** What a rite boss does while its own death happens to it. */
+    /**
+     * What the Pathwarden does with the two swords that were modelled for him. His blades are eight blocks long,
+     * so every angle here is solved against his rig: a point that is meant to be in the floor is in the floor.
+     */
+    private static void warden() {
+        // The cyclone: his blades come down as he gains speed, their points in the floor behind his turn (he turns
+        // to his right, so the left blade trails behind him and the right one before him). The angles are solved
+        // against his rig: both points lie on the ring the spin hits in.
+        Clip whirl = new Clip("whirl", true);
+        whirl.key(0f);
+        whirl.key(0.4f).lift(-0.05f).b("hips", 0, 0, 0).b("chest", 4, 0, 0).b("head", -6, 0, 0)
+                .b("arm_l", 20, 0, 82).b("arm_r", 20, 0, -82).b("fore_l", 0, 0, 0).b("fore_r", 0, 0, 0)
+                .b("leg_l", 10, 0, 6).b("shin_l", -18, 0, 0).b("leg_r", 10, 0, -6).b("shin_r", -18, 0, 0);
+        whirl.key(1f).lift(-0.05f).b("hips", 0, 0, 0).b("chest", 0, 0, 0).b("head", -8, 0, 0)
+                .b("arm_l", -50, -64, 30).b("fore_l", 3, -56, 7).b("arm_r", -33, 16, 4).b("fore_r", 12, -18, -3)
+                .b("leg_l", 12, 0, 6).b("shin_l", -20, 0, 0).b("leg_r", 12, 0, -6).b("shin_r", -20, 0, 0);
+        put(HUMANOID, whirl);
+
+        // The judgment: the left arm goes back and whips up, the blade leaves its fist for the sky; the hand stays
+        // up there, commanding it, while the right blade points at the ground he is judging.
+        Clip cast = new Clip("cast", true);
+        cast.key(0f);
+        cast.key(0.35f).lift(-0.04f).b("chest", -6, 14, 0).b("head", 0, -10, 0).b("arm_l", -45, 0, 25)
+                .b("fore_l", 30, 0, 0).b("arm_r", 22, 0, -12).b("fore_r", 0, 0, 0);
+        cast.key(0.7f).lift(0.02f).b("chest", 12, -12, 0).b("head", 18, 0, 0).b("arm_l", 165, 0, 20)
+                .b("fore_l", 8, 0, 0).b("arm_r", 28, -6, -10).b("fore_r", 0, 0, 0);
+        Key raisedHand = cast.key(1f).b("chest", 10, -6, 0).b("head", 16, 0, 0).b("arm_l", 150, 0, 24)
+                .b("fore_l", 20, 0, 0).b("arm_r", 28, -6, -10).b("fore_r", 0, 0, 0);
+        put(HUMANOID, cast);
+
+        // ... and the hand comes down: the blade in the sky falls with it
+        Clip condemn = new Clip("condemn", false);
+        condemn.key(0f).like(raisedHand);
+        Key fallen = condemn.key(0.3f).lift(-0.1f).lean(-4).b("chest", -20, 6, 0).b("head", -8, 0, 0)
+                .b("arm_l", 20, 0, 12).b("fore_l", 25, 0, 0).b("arm_r", 14, 0, -12).b("fore_r", 0, 0, 0);
+        condemn.key(0.65f).like(fallen);
+        condemn.key(1f);
+        put(HUMANOID, condemn);
+
+        // The smash: he turns the azure blade over in his fist (it swings out round his right side, point down)
+        // and lifts it over his head ...
+        Clip poise = new Clip("poise", true);
+        poise.key(0f);
+        poise.key(0.5f).lift(-0.02f).lean(1).b("chest", 4, -4, 0).b("arm_r", 95, -20, -30).b("fore_r", 40, -95, -8)
+                .b("arm_l", -8, 0, 10).b("fore_l", 12, 0, 0);
+        Key poised = poise.key(1f).lean(3).b("chest", 10, -8, 0).b("head", -12, 0, 0).b("arm_r", 180, -4, -7)
+                .b("fore_r", 78, -187, -15).b("arm_l", -14, 0, 14).b("fore_l", 20, 0, 0);
+        put(HUMANOID, poise);
+
+        // ... and rams it into the path before his feet: the point is in the floor inside the ring the blow hits
+        // in, the fist over it. Then he rips it out to the side.
+        Clip ram = new Clip("ram", false);
+        ram.key(0f).like(poised);
+        Key rammed = ram.key(0.3f).lift(-0.10f).lean(-4).b("chest", -14, 0, 0).b("head", -14, 0, 0)
+                .b("arm_r", 111, 22, 0).b("fore_r", 6, -187, 40).b("arm_l", -24, 0, 20).b("fore_l", 30, 0, 0)
+                .b("leg_l", 14, 0, 0).b("shin_l", -26, 0, 0).b("leg_r", 14, 0, 0).b("shin_r", -26, 0, 0);
+        ram.key(0.6f).like(rammed);
+        ram.key(1f);
+        put(HUMANOID, ram);
+
+        // The rebuke: both blades go up and out like wings, then he drops and they bite into the floor on either
+        // side of him. The wave runs out from between them.
+        Clip rebuke = new Clip("rebuke", false);
+        rebuke.key(0f).lift(0.03f).lean(4).b("chest", 14, 0, 0).b("head", 10, 0, 0).b("arm_l", -10, 10, 165)
+                .b("fore_l", 10, -75, 10).b("arm_r", -10, -10, -165).b("fore_r", 10, 75, -10);
+        Key bitten = rebuke.key(0.35f).lift(-0.2f).lean(-4).b("chest", -12, 0, 0).b("head", -6, 0, 0)
+                .b("arm_l", -18, 10, 104).b("fore_l", 37, -59, 18).b("arm_r", -18, -10, -104).b("fore_r", 37, 59, -18)
+                .b("leg_l", 25, 0, 0).b("shin_l", -45, 0, 0).b("leg_r", 25, 0, 0).b("shin_r", -45, 0, 0);
+        rebuke.key(0.65f).like(bitten);
+        rebuke.key(1f);
+        put(HUMANOID, rebuke);
+    }
+
     private static void ends() {
         // held from below: the back arches, both arms are flung up at nothing, the head goes back and the jaw open
         Clip seized = new Clip("seized", true);
