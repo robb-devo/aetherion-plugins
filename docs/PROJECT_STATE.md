@@ -4908,3 +4908,15 @@ proof runs before the zone sync at tick 60). Either those two servers really car
 (then the old `!!` was the wrecks' early proof, not the quiet place) or the zone sync puts it there. Needs their
 start log and `mob-zones.yml` read on the PC (read only) to decide; the effect meanwhile is a rectangle around the
 gate road of those two servers where server-sent vanilla particles are hidden.
+
+## English by default: German only for a player who chose it (2026-12-10 morning, branch `claude/english-network`)
+
+Robb (2026-12-10 09:20 CET): the network is English; German may stay as an option for those who play German, but the
+default and main text is English everywhere. My cleanup round (`exilecleanup`, PR #371) and the Exile polish (PR #369)
+had German layers; the polish texts already followed the player's CHOSEN language (`AetherServices.german`, English
+unless the player picked German with `/language` or the hub's picker), but BossEngine's boss tells
+(`BossTitlesDe.german`, `BossGuard`) followed the CLIENT's locale, so a German client saw German without ever choosing
+it. **Fixed:** both now ask `AetherServices.german(player)`, the player's own choice. Nothing is removed: the German
+layer (`BossBarsDe`, the old `BossTitlesDe` table, the German books and Faded lines) stays for players who chose German.
+Still German by choice only: everything listed above; a player who picked German earlier (Robb too, if he did) still
+sees German until he switches with `/language`.
