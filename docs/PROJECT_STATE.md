@@ -4920,3 +4920,11 @@ it. **Fixed:** both now ask `AetherServices.german(player)`, the player's own ch
 layer (`BossBarsDe`, the old `BossTitlesDe` table, the German books and Faded lines) stays for players who chose German.
 Still German by choice only: everything listed above; a player who picked German earlier (Robb too, if he did) still
 sees German until he switches with `/language`.
+
+**Live round `englishnet` (2026-12-10 10:2x-10:31 CET, PR #373, built from merge `7cd76bb7`; Robb's go given in the
+thread; as reported by the run on Robb's PC, nothing seen in game):** BossEngine `b29b9aa9` -> `5e017968` on hub,
+mmo-t, mmo-r, mmo-d, mmo-c, all OK, no rollback, servers empty, no `!!`; mmo-i and mmo-m load no BossEngine and were
+left alone. `Boss damage: by gear` proof on all five. Errors of the start: only the known Essentials line on mmo-r,
+mmo-d, mmo-c. Bundle: never-merged branch `claude/englishnet-deploy` (`deploy/englishnet`, BossEngine only). Backup
+`backups/englishnet` (11 MB), rollback `staging/englishnet/rollback.sh --all | --server <alias>`. Whether the tells now
+show in English in a client was not looked at.
