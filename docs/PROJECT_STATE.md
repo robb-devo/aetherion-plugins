@@ -4742,3 +4742,21 @@ a game client.**
 - The tell strings on the action bar are still English (the Sonnet cleanup).
 - Many landings at once (STARCALL, CINDERFALL, the Requiem) mean many short-lived displays; not measured in a
   client.
+
+**Live round `exileattacks` (2026-12-10 06:08-06:14 CET, PR #367, built from merge `864b70a4`; Robb's go was given
+in advance before he went to sleep; as reported by the run on Robb's PC, nothing seen in game):** pack and all five
+servers with BossEngine OK, no rollback, every server empty. BossEngine `0c8e2835` -> `f4473861` on hub, mmo-t,
+mmo-r, mmo-d, mmo-c; mmo-i and mmo-m load no BossEngine and were not restarted; Core, Items and every other jar stay
+as they were. Served pack `5081a958` -> `e279df09` (6618 -> 6753 files: 135 new, 461 changed, none removed). The
+pack check of the run: 782 of 782 pieces of boss matter, 137 thrown pieces sculpted (the 135 of this round and the
+Hollow Sun's two meteors), 198 of 198 parts of 17 bodies, 37 of 37 boss props still answer, `fishing_rod` 9007 with
+all eight live overrides kept, the plates in the default font. Proof line of the start on all five: `Boss matter:
+782 modelled pieces in 7 sets ...; no Exile boss shows a vanilla block.`, with `Boss bodies: 17 modelled` and `Boss
+props: 37 modelled props in 6 sets`. Errors of the start: only the known Essentials line on mmo-r, mmo-d, mmo-c; no
+stack line at de.aetherion anywhere; no `!!` and no `note` line. The dry run was clean at the first try.
+Bundle: never-merged branch `claude/exileattacks-deploy` (`deploy/exileattacks`: one plugin, a server gets it only
+if it already loads it; `go.sh` looks into the jar for `Beats`, for the fights that draw with it and for the named
+pieces; `pack_check.py <live> <new> <BossEngine jar>` proves every piece of the jar's catalogs in the pack).
+Rehearsed in the cloud before the run (pack build on a stand-in pack, dry run, go, rollback on a stand-in rig).
+Backups `backups/exileattacks`, rollback `staging/exileattacks/rollback.sh --all | --server <alias> | --pack` (jar
+and pack belong together: the new jar with the old pack shows the missing model where a boss throws something).
