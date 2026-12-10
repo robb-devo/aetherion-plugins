@@ -90,6 +90,11 @@ final class Shot implements Stage.Anim {
         return new Location(world, pos.getX(), pos.getY(), pos.getZ());
     }
 
+    /** Where the shot is heading right now (an arrow that lands stays stuck along this line). */
+    Vector heading() {
+        return vel.clone();
+    }
+
     @Override
     public boolean tick(int t) {
         if (done || world == null || !Stage.alive(display)) {

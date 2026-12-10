@@ -517,6 +517,12 @@ public class BossInstance {
         return lootPaid.compareAndSet(false, true);
     }
 
+    /** The reach of the blast the running phase change ends with, or 0 when none runs (a kit lays its tell by it). */
+    public double pendingBlastRadius() {
+        PhaseTransition running = runningTransition;
+        return running == null || !isTransitioning() ? 0.0 : running.getExplodeRadius();
+    }
+
     public void addMinion(LivingEntity minion) {
         minions.add(minion);
     }

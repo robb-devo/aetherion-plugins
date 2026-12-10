@@ -82,6 +82,27 @@ public abstract class RiteKit {
         return instance == null ? null : LIVE.get(instance.getInstanceId());
     }
 
+    /**
+     * A minion's vanilla bow is about to shoot. True when its boss's kit shoots for it (the archer's guard draw his
+     * bow and loose his arrows): the vanilla arrow must then not fly.
+     */
+    public static boolean guardShoots(de.aetherion.bossengine.util.BossKeys keys, LivingEntity shooter) {
+        if (keys == null || shooter == null) {
+            return false;
+        }
+        String owner = shooter.getPersistentDataContainer().get(keys.minionKey(),
+                org.bukkit.persistence.PersistentDataType.STRING);
+        if (owner == null) {
+            return false;
+        }
+        try {
+            RiteKit kit = LIVE.get(UUID.fromString(owner));
+            return kit != null && kit.guardFires(shooter);
+        } catch (IllegalArgumentException malformed) {
+            return false;
+        }
+    }
+
     public static void drop(BossInstance instance) {
         if (instance == null) {
             return;
@@ -455,6 +476,11 @@ public abstract class RiteKit {
     }
 
     public void meteor(Location ground) {
+    }
+
+    /** One of this boss's minions is about to shoot a vanilla bow; true when the kit looses a shot of its own instead. */
+    protected boolean guardFires(LivingEntity shooter) {
+        return false;
     }
 
     public void transitionStart(Location at) {

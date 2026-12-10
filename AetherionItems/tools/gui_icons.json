@@ -1237,6 +1237,18 @@
     [
       9335,
       "aetherion:item/prop/troll/bar"
+    ],
+    [
+      9336,
+      "aetherion:item/prop/skull/ash"
+    ],
+    [
+      9337,
+      "aetherion:item/prop/skull/badge"
+    ],
+    [
+      9338,
+      "aetherion:item/prop/skull/log"
     ]
   ],
   "nether_star": [

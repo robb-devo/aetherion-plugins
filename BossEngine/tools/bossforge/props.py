@@ -454,7 +454,8 @@ def troll():
 
 # ================================================================================================ Skuldugery
 def skull():
-    """Charred wood, bronze and what still burns in it: his arrows, the pyre he stands up out of and a bone."""
+    """Charred wood, bronze and what still burns in it: his arrows, the pyre he stands up out of, a bone, and
+    what is left of him at the end: an ash mound and his Sun Guard badge."""
     b = _set("skull")
     char, ash, ember, hot, bronze, bronze_d, cloth, soot, wood, string = ramps(
         b, "#4a4039", "#857567", "#ff7a1c", "#ffd98a", "#9a6a34", "#5e3f22", "#5a1d1a", "#191514", "#553620", "#d8cfc0")
@@ -482,11 +483,30 @@ def skull():
     p.add("heart", (-6, 0.5, -6, 6, 9.5, 6), mat=ember, tag="lit")
     p.add("ash", (-13, 0, -13, 13, 0.6, 13), mat=ash, tag="ashbed", faces=("up",))
 
+    # one log of that pyre on its own (the rite lays it log by log before it burns); it lies along x
+    lg = _prop(b, "log")
+    lg.add("log", (-15, 0, -2.5, 15, 5, 2.5), mat=char, tag="log")
+
     # a bone of his, upright
     bn = _prop(b, "bone")
     bn.add("shaft", (-1, 2, -1, 1, 15, 1), mat=ash, tag="bone")
     bn.add("knob_a", (-2.1, 0, -1.3, 2.1, 2.8, 1.3), mat=ash, tag="bone")
     bn.add("knob_b", (-2.1, 14.2, -1.3, 2.1, 17, 1.3), mat=ash, tag="bone")
+
+    # what is left of him: a mound of ash, still warm inside
+    m = _prop(b, "ash")
+    for i, (w, y0, y1) in enumerate(((13, 0, 2.2), (10, 2.2, 4.2), (6.5, 4.2, 6), (3, 6, 7.2))):
+        m.add("heap%d" % i, (-w, y0, -w * 0.9, w, y1, w * 0.9), mat=ash, tag="ashbed")
+
+    # the badge of the Sun Guard he wore: a bronze sun lying face up, eight rays round a boss that still glows
+    g = _prop(b, "badge")
+    g.add("disc", (-3.6, 0, -3.6, 3.6, 1, 3.6), mat=bronze, tag="plate")
+    g.add("disc_d", (-3.6, 0, -3.6, 3.6, 1, 3.6), mat=bronze, tag="plate", rot=("y", 45, (0, 0, 0)))
+    g.add("ray_ns", (-0.8, 0.1, -6.4, 0.8, 0.8, 6.4), mat=bronze_d, tag="plate")
+    g.add("ray_ew", (-6.4, 0.1, -0.8, 6.4, 0.8, 0.8), mat=bronze_d, tag="plate")
+    g.add("ray_a", (-0.7, 0.1, -5.6, 0.7, 0.8, 5.6), mat=bronze_d, tag="plate", rot=("y", 45, (0, 0, 0)))
+    g.add("ray_b", (-5.6, 0.1, -0.7, 5.6, 0.8, 0.7), mat=bronze_d, tag="plate", rot=("y", 45, (0, 0, 0)))
+    g.add("boss", (-1.7, 1, -1.7, 1.7, 1.9, 1.7), mat=hot, tag="lit")
 
     @b.paint
     def _burn(P):

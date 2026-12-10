@@ -426,7 +426,7 @@ final class SignatureDirector {
         LURKER("&8&lHollow Lurker&7 collapses into the dark it came from.",
                 Sound.ENTITY_WARDEN_HEARTBEAT, 0.5f, Sound.ENTITY_WARDEN_DEATH, 0.5f, 124),
         SKULL("&6&lSkuldugery&7: &cThe ash keeps the bones.",
-                Sound.ENTITY_SKELETON_DEATH, 0.5f, Sound.ENTITY_BLAZE_DEATH, 0.55f, 112),
+                Sound.ENTITY_SKELETON_DEATH, 0.5f, Sound.ENTITY_BLAZE_DEATH, 0.55f, 132),
         NUGGET("&6&lMcNugget&7 is recalled to the fryer.",
                 Sound.ENTITY_CHICKEN_AMBIENT, 0.4f, Sound.ENTITY_CHICKEN_DEATH, 0.7f, 132),
         TROLL("&6&lBridge Troll&7: &eToll's over. Keep the change.",

@@ -25,6 +25,9 @@ final class BodyMoves {
     private static final float NA = Float.NaN;
     private static final int BLEND_IN = 3;
     private static final int BLEND_OUT = 6;
+    /** Where in "draw" and "volley" the string hand has the string (strung bow) and holds it half drawn. */
+    static final float DRAW_NOCK = 0.3f;
+    static final float DRAW_HALF = 0.62f;
 
     static final class Key {
         final float time;
@@ -101,7 +104,7 @@ final class BodyMoves {
             Map.entry("rage", "roar"), Map.entry("cross", "roar"), Map.entry("kneel", "stagger"),
             Map.entry("rise", "roar"), Map.entry("hatch", "roar"), Map.entry("shake", "stagger"),
             Map.entry("scratch", "windup"), Map.entry("volley", "roar"), Map.entry("seized", "stagger"),
-            Map.entry("claw", "stagger"), Map.entry("lastgrasp", "roar"));
+            Map.entry("claw", "stagger"), Map.entry("lastgrasp", "roar"), Map.entry("skyloose", "strike"));
 
     static {
         humanoid();
@@ -181,22 +184,29 @@ final class BodyMoves {
         stagger.key(1f).like(reeling);
         put(HUMANOID, stagger);
 
-        // the bow arm out, the string hand back at the cheek
+        // The bow as an archer draws it: the string hand finds the string while the bow is still low, then the bow
+        // arm pushes out as the hand pulls back. The angles are solved against the archer's own rig, so the hand
+        // lies on the string of the bow part that shows at each key (strung, half drawn, full drawn).
         Clip draw = new Clip("draw", true);
         draw.key(0f);
-        draw.key(0.45f).b("chest", 0, -25, 0).b("head", 0, 25, 0).b("arm_l", 88, 25, 0).b("fore_l", 0, 0, 0)
-                .b("arm_r", 85, 10, -25).b("fore_r", 105, 0, 0).b("leg_l", 12, 0, 0).b("leg_r", -12, 0, 0);
-        Key drawn = draw.key(1f).lean(2).b("chest", 4, -30, 0).b("head", -2, 30, 0).b("arm_l", 90, 30, 0)
-                .b("fore_l", 0, 0, 0).b("arm_r", 86, 12, -28).b("fore_r", 135, 0, 0).b("leg_l", 12, 0, 0)
+        draw.key(DRAW_NOCK).b("chest", 2, -8, 0).b("head", -6, 8, 0).b("arm_l", 36, -10, 0).b("fore_l", 61, 0, 0)
+                .b("arm_r", 46, 5, 30).b("fore_r", 37, 0, 0).b("leg_l", 8, 0, 0).b("leg_r", -8, 0, 0);
+        draw.key(DRAW_HALF).b("chest", 2, -14, 0).b("head", 0, 14, 0).b("arm_l", 75, 6, 0).b("fore_l", 27, 0, 0)
+                .b("arm_r", 82, 46, 1).b("fore_r", 14, 0, 0).b("leg_l", 12, 0, 0).b("leg_r", -12, 0, 0);
+        Key drawn = draw.key(1f).lean(2).b("chest", 2, -29, 0).b("head", 0, 29, 0).b("arm_l", 100, 29, 0)
+                .b("fore_l", 2, 0, 0).b("arm_r", 71, 68, 0).b("fore_r", 54, 0, 0).b("leg_l", 12, 0, 0)
                 .b("leg_r", -12, 0, 0);
         put(HUMANOID, draw);
 
+        // the string hand flies back along the arrow's line, the bow arm holds a beat, then both come down
         Clip loose = new Clip("loose", false);
         loose.key(0f).like(drawn);
-        loose.key(0.2f).b("chest", 2, -22, 0).b("head", 0, 22, 0).b("arm_l", 88, 22, 0).b("fore_l", 0, 0, 0)
-                .b("arm_r", 70, 0, -42).b("fore_r", 55, 0, 0);
-        loose.key(0.55f).b("chest", 0, -14, 0).b("head", 0, 14, 0).b("arm_l", 80, 14, 0).b("arm_r", 40, 0, -30)
-                .b("fore_r", 35, 0, 0);
+        Key loosed = loose.key(0.16f).lean(2).b("chest", 2, -27, 0).b("head", 0, 27, 0).b("arm_l", 100, 27, 0)
+                .b("fore_l", 2, 0, 0).b("arm_r", 54, 77, 0).b("fore_r", 86, 0, 0).b("leg_l", 12, 0, 0)
+                .b("leg_r", -12, 0, 0);
+        loose.key(0.45f).like(loosed).b("arm_r", 50, 76, 6).b("fore_r", 92, 0, 0);
+        loose.key(0.75f).b("chest", 1, -12, 0).b("head", 0, 12, 0).b("arm_l", 52, 10, 0).b("fore_l", 24, 0, 0)
+                .b("arm_r", 30, 30, 0).b("fore_r", 40, 0, 0).b("leg_l", 6, 0, 0).b("leg_r", -6, 0, 0);
         loose.key(1f);
         put(HUMANOID, loose);
 
@@ -322,13 +332,30 @@ final class BodyMoves {
         cross.key(1f);
         put(HUMANOID, cross);
 
-        // the bow straight at the sky, the string hand back at the ear: a shot for everyone to see
+        // the same draw, but up at the sky: a shot for everyone to see
         Clip volley = new Clip("volley", true);
         volley.key(0f);
-        volley.key(1f).lift(-0.04f).lean(8).b("chest", 26, -20, 0).b("head", 24, 20, 0).b("jaw", -14, 0, 0)
-                .b("arm_l", 152, 20, 0).b("fore_l", 0, 0, 0).b("arm_r", 138, 8, -24).b("fore_r", 125, 0, 0)
-                .b("leg_l", 14, 0, 0).b("leg_r", -14, 0, 0);
+        volley.key(DRAW_NOCK).lean(2).b("chest", 12, -8, 0).b("head", 6, 8, 0).b("arm_l", 40, 1, 0)
+                .b("fore_l", 90, 0, 0).b("arm_r", 62, 69, -25).b("fore_r", 41, 0, 0).b("leg_l", 8, 0, 0)
+                .b("leg_r", -8, 0, 0);
+        volley.key(DRAW_HALF).lift(-0.02f).lean(3).b("chest", 20, -14, 0).b("head", 18, 14, 0).b("jaw", -8, 0, 0)
+                .b("arm_l", 106, 3, 0).b("fore_l", 46, 0, 0).b("arm_r", 93, 43, 7).b("fore_r", 40, 0, 0)
+                .b("leg_l", 12, 0, 0).b("leg_r", -12, 0, 0);
+        Key skyward = volley.key(1f).lift(-0.04f).lean(4).b("chest", 24, -30, 0).b("head", 26, 30, 0)
+                .b("jaw", -14, 0, 0).b("arm_l", 143, 14, 0).b("fore_l", 6, 0, 0).b("arm_r", 77, 56, 18)
+                .b("fore_r", 77, 0, 0).b("leg_l", 14, 0, 0).b("leg_r", -14, 0, 0);
         put(HUMANOID, volley);
+
+        // ... and lets it go up there, watching it climb before the bow comes down
+        Clip skyloose = new Clip("skyloose", false);
+        skyloose.key(0f).like(skyward);
+        Key gone = skyloose.key(0.16f).like(skyward).b("arm_r", 57, 68, 18).b("fore_r", 96, 0, 0);
+        skyloose.key(0.5f).like(gone).b("head", 30, 26, 0);
+        skyloose.key(0.8f).lean(1).b("chest", 8, -12, 0).b("head", 12, 12, 0).b("arm_l", 60, 8, 0)
+                .b("fore_l", 30, 0, 0).b("arm_r", 30, 30, 0).b("fore_r", 40, 0, 0).b("leg_l", 6, 0, 0)
+                .b("leg_r", -6, 0, 0);
+        skyloose.key(1f);
+        put(HUMANOID, skyloose);
 
         // on one knee, head bowed, what it holds planted before it: a statue until something wakes it
         Clip kneel = new Clip("kneel", true);
