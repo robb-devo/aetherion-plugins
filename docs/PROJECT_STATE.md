@@ -5022,3 +5022,21 @@ one live round. Tool and method: `AetherionCore/tools/exileforge/README.md` ("Th
   rim is still ruin; `ExileDoors`' gate pass still uses a vanilla title and a puff of end rod particles (not part
   of this round).
 
+
+**Live round `exileisland` (2026-12-10 18:47-18:55 CET, PR #378, built from merge `e65c7051`; Robb typed his go in
+the thread at 18:46 CET; as reported by the run on Robb's PC, nothing seen in game):** all seven servers OK, no
+rollback, no `!!`, no note, servers empty, one scp and one ssh (the dry run inside it was clean). The Exile's world
+on mmo-c took the patch while the server was down for its jars: `PROOF exile swap: 7602 of 7602 cells in place (116
+chunks, 0 not in the world)`, no chunk made new, 21 block entities dropped with their blocks and 1 brought, poi
+entries of the patched chunks dropped; `decor.json` (`8088deed`, 120 props, 6 ropes) lies in the world's folder,
+there was none before. Core `61fb41b6` -> `c1e76233` on all seven, Items `7d969297` -> `22ec082e` on mmo-c, mmo-t,
+mmo-r, mmo-i, mmo-d, mmo-m. Proof on mmo-c: `Story sites: Exile 105 lamps in place of lanterns, 591 wall and
+hanging lamps at its lights ... Here: Exile yes` and `WorldDecor: 198 props in 'aetherion_exile' (decor.json)` (120
+props and the six ropes laid in 78 lengths). Errors of the start: only the known Essentials line on mmo-c, mmo-r,
+mmo-d. Bundle: never-merged branch `claude/exileisland-deploy` (`deploy/exileisland`; mmo-c first, the hub last,
+world patch and `decor.json` inside mmo-c's stop and start; rehearsed on a cloud rig: the round, the rollback by
+hand, a failed boot of mmo-c). Backup `backups/exileisland` (45 MB: the four region files and their poi files from
+before, the note that no `decor.json` lay there, the old jars), rollback
+`staging/exileisland/rollback.sh --server mmoc` (old world, no props file and old jars, always together) or `--all`.
+The PC's safety check did not take the go quoted in the run's brief: a live round needs one line typed by Robb in
+the thread. Not looked at in a client: the lift ride, the short crossing, the rope and quay props, the shutters.
