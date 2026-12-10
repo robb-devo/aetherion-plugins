@@ -5100,5 +5100,6 @@ fine; the item he tried was Mining armour with a Lapis booster. Lapis adds Healt
 Fishing/Diving/Catcher armour has no Health capability, so `BoosterApplier` answers `NOT_ALLOWED` (by design; the
 tooltip's "Fits" line never lists Lapis there). The refusal was one grey action-bar line, which the open chest
 covers, so it looked like the booster had been taken. Now every refusal in `BoosterSocketMenu` (via `bar`) is also
-written onto the page: the info book turns red ("That does not go in") with the words, and the "does not fit" text
-names the stat the piece lacks and lists what the piece does take. Nothing about which boosters fit changed.
+written onto the page: the info book turns red ("Does not fit" / "Passt nicht") with one short line ("Lapis does
+not fit this piece."), gone at the next click. Nothing about which boosters fit changed (Robb: no explaining, a
+booster that does not fit is not highlighted and does not go in).

@@ -581,28 +581,11 @@ public final class BoosterSocketMenu implements Listener {
         return true;
     }
 
-    /**
-     * Why a booster is refused, and what the piece takes instead. 2026-12-10: Lapis (Health) on Mining armour was
-     * refused with one grey line nobody saw, and Ben took it for a broken booster.
-     */
+    /** Short and plain (Robb 2026-12-10: no explaining): that booster does not fit this piece. */
     private String notFitting(Player player, ItemStack gear, BoosterType type) {
         boolean german = de.aetherion.core.api.AetherServices.german(player);
-        de.aetherion.items.model.ItemProfile profile = items.getProfile(gear);
-        List<String> fits = new java.util.ArrayList<>();
-        for (BoosterType candidate : BoosterType.values()) {
-            if (candidate.isCore() ? profile.allowsCoreBoosters() : profile.allowsSpecialBooster(candidate)) {
-                fits.add(boosterName(candidate, german));
-            }
-        }
-        String stat = type.isCore() ? "" : statWord(type, german);
         String name = boosterName(type, german);
-        String list = fits.isEmpty() ? (german ? "keine" : "none") : String.join(" · ", fits);
-        if (german) {
-            return "§c" + name + "-Booster passt nicht auf dieses Teil" + (stat.isEmpty() ? "" : ": es hat keinen Wert " + stat)
-                    + ". Dieses Teil nimmt: " + list + ".";
-        }
-        return "§c" + name + " booster does not fit this piece" + (stat.isEmpty() ? "" : ": it has no " + stat + " stat")
-                + ". This piece takes: " + list + ".";
+        return german ? "§c" + name + " passt nicht auf dieses Teil." : "§c" + name + " does not fit this piece.";
     }
 
     private static String boosterName(BoosterType type, boolean german) {
@@ -612,24 +595,6 @@ public final class BoosterSocketMenu implements Listener {
         }
         String translated = de.aetherion.items.item.LoreGlossary.booster(english);
         return translated == null || translated.isBlank() ? english : translated;
-    }
-
-    private static String statWord(BoosterType type, boolean german) {
-        de.aetherion.items.model.ItemCapability capability = type.getSpecialCapability();
-        if (capability == null) {
-            return "";
-        }
-        return switch (capability) {
-            case HEALTH -> german ? "Leben" : "Health";
-            case SPREAD -> german ? "Streuung" : "Spread";
-            case ATTACK_SPREAD -> german ? "Angriffsstreuung" : "Attack Spread";
-            case SPEED -> german ? "Tempo" : "Speed";
-            case PET_CATCH_RATE -> german ? "Fangrate" : "Catch Rate";
-            case HARVEST_SPREAD -> german ? "Ernte-Streuung" : "Harvest Spread";
-            case CRIT_CHANCE -> german ? "Krit-Chance" : "Crit Chance";
-            case CRIT_DAMAGE -> german ? "Krit-Schaden" : "Crit Damage";
-            default -> capability.name();
-        };
     }
 
     private boolean takeOut(Player player, Holder holder, ItemStack gear, BoosterType[] slots, int index, BoosterType sitting) {
@@ -780,7 +745,7 @@ public final class BoosterSocketMenu implements Listener {
                 lore.addAll(old);
             }
             meta.setLore(lore);
-            meta.setDisplayName(german ? "§c§lDas geht nicht" : "§c§lThat does not go in");
+            meta.setDisplayName(german ? "§c§lPasst nicht" : "§c§lDoes not fit");
             book.setItemMeta(meta);
         }
         return book;
