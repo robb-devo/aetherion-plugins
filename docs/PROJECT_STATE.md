@@ -4406,10 +4406,11 @@ server-sent particles in the land's columns of a world that has no Borderlands. 
 wrecks and the quiet place, `BorderlandsGround.landHere`: a Borderlands zone covers the first patrol wreck
 (`MobZoneService.borderlandsCovers`); the altar's light column asks the same for the altar. After the next round
 the start-up line on mmo-i and mmo-m must be `[Proof] Vanilla particles: no quiet place on this server`.
+(It did not come true: see "Still open on mmo-i and mmo-m" under the live round `bosspolish` at the end.)
 Next: Robb's test in game.
 
-**Small combat fixes from Robb's test of round `bosscomplete` (2026-12-09 night, merged, not live; rides with the next
-round).** Cinder (`ash_scout`) has her own painted cast skin (`skins/cast/ash_scout.png`, slim, `paint_skins.py`,
+**Small combat fixes from Robb's test of round `bosscomplete` (2026-12-09 night, PR #361; live since 2026-12-10
+02:34 CET with round `bosspolish`).** Cinder (`ash_scout`) has her own painted cast skin (`skins/cast/ash_scout.png`, slim, `paint_skins.py`,
 signed on first start like the rest). Her camp is a yard like Vex's: `BorderlandsGround.inCinderCamp` (16 blocks round
 141.5 118.5) means nothing spawns there (`spawnable`, `BorderlandsRiteService.isMobSafeZone`), no monster hunts a
 player in it, one in it is sent away. The patrol wrecks give one thing more besides the iron, drawn at random
@@ -4419,7 +4420,7 @@ bottom of the screen; the same texture is used for burning mobs and one side var
 little lower. The hub's `wastes` soundscape (the Borderlands district of the origin map) lost its wolf howl.
 Not seen in game.
 
-### Every rite, attack and end in the boss's own models; the grappling hook (2026-12-10 night, branch `claude/boss-polish`)
+### Every rite, attack and end in the boss's own models; the grappling hook (2026-12-10 night, PR #362, live)
 
 Robb's test of round `bosscomplete` (2026-12-09 22:30-22:56 CET): bodies, movement, bars, weapon effects and the
 fights of McNugget, the troll and Skuldugery are right and stay. But: "das is schonwieder nich vollständig das, was
@@ -4490,3 +4491,36 @@ Computed, unit tested and looked at on the forge's sheets; nothing of it seen in
   The hook's monster hold and the lift over an edge are new behaviour. Boss narration notes (the YAML `DIALOG`
   lines) are still English. Exile and dungeon bosses are untouched.
 
+**Live round `bosspolish` (2026-12-10 02:25-02:34 CET, PR #360 + #361 + #362, built from merge `3aca638c`; Robb's go
+was given in advance before he went to sleep; as reported by the run on Robb's PC, nothing seen in game):** all seven
+OK, no rollback, every server empty. Core `3d66bebf` -> `7ca5b6ab` on all seven, Items `33950b03` -> `47b92be0` and
+Quests `83ac9821` -> `d48f8cbd` on the six MMO backends, BossEngine `87c20f60` -> `3359f0a5` on hub, mmo-t, mmo-r,
+mmo-d, mmo-c, Hub `c5976c5f` -> `61f12cf3` on the hub and mmo-r. Foraging is not in the round. Served pack
+`a513eddb` -> `480320d0` (5784 -> 5831 files). The pack check of the run: 37 of 37 boss props, 78 of 78 parts of the
+five boss bodies, `fishing_rod` 9007 shows `prop/hook/item` with all seven rod codes of the live pack kept,
+`block/fire_1` 16 x 256 new. Proof lines of the start: `Boss props: 37 modelled props in 6 sets [hook, lurker,
+nugget, skull, troll, warden]` and `Boss bodies: 5 modelled` on the five with BossEngine, `Weapon effects: kit
+ready, 20 glyphs ...` on the six MMO backends. Errors of the start: only the known Essentials line on mmo-r, mmo-d,
+mmo-c; no stack line at de.aetherion anywhere.
+Bundle: never-merged branch `claude/bosspolish-deploy` (`deploy/bosspolish`: five plugins, each server gets the ones
+it already loads; `go.sh` looks into the jars for the pieces of the three PRs; `pack_check.py <live> <new>
+<BossEngine jar>` proves every prop and body part of the jar's catalogs in the pack). The first dry run on the PC
+stopped at that pack check before anything was touched: the check demanded a look for a cast rod in the
+`fishing_rod` model, and the live pack has none (seven custom rod codes, no cast predicate; older than this round).
+The check now compares the rod model with the live pack; the second dry run was clean, then the go. Backups
+`backups/bosspolish` (53 MB), rollback `staging/bosspolish/rollback.sh --all | --server <alias> | --pack`.
+
+**Still open on mmo-i and mmo-m (not a fault of this round, no error in the log):** PR #360 did not take the quiet
+place away there. At plugin enable both still print `[Proof] Vanilla particles OFF in the Borderlands (world, x
+86..474, z 46..344, 83022 columns)`, and two to three seconds later the wrecks print `Patrol wrecks: no Borderlands
+on this server, none placed.` So at enable `BorderlandsGround.landHere` is true there (a Borderlands zone of their
+`mob-zones.yml` covers x194 z107; "the zone lies somewhere else" in the paragraph on round `bosscomplete` was a
+guess and is wrong), and 40 ticks later `PatrolWrecks.borderWorld` says no. Two causes fit and were not told apart
+(that needs those servers' start log and files): `MobZoneService.run` moves the zone onto the area marker
+(`syncBorderlandsToArea`, first at tick 40, just before the wrecks ask; the log would say `Synced Borderlands mob
+zone to area marker`), or the zone stays and no loaded world carries the ground's world name (`borderWorld` also
+wants `BorderlandsGround.active` for a loaded world; `landHere` does not). The fix that holds for both: name the
+quiet place by the wrecks' own answer at the wrecks' own time (`borderWorld() != null`, after the zones have
+settled), not at enable. Effect until then: at most server-sent particles do not show in those columns of a world
+called `world` on the two servers, as since round `bosscomplete`. No wrecks stand there.
+Next: Robb's test in game.
