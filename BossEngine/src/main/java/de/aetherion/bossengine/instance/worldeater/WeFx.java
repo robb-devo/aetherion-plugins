@@ -18,7 +18,7 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
+import de.aetherion.bossengine.body.BossBlocks;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -111,18 +111,35 @@ public final class WeFx {
 
     /* ------------------------------------------------------------------ displays */
 
-    public BlockDisplay block(Material material, Color glow, int brightness) {
-        return block(material.createBlockData(), glow, brightness);
+    /** The boss whose matter everything here is made of (see BossBlocks). */
+    public String set;
+
+    public WeFx set(String set) {
+        this.set = set;
+        return this;
     }
 
-    public BlockDisplay block(BlockData data, Color glow, int brightness) {
+    public Display block(Material material, Color glow, int brightness) {
+        return piece(set, null, material, null, brightness);
+    }
+
+    public Display block(BlockData data, Color glow, int brightness) {
+        return piece(set, null, data.getMaterial(), data, brightness);
+    }
+
+    /** A named piece of this boss, shown as {@code material}. */
+    public Display piece(String piece, Material material, int brightness) {
+        return piece(set, piece, material, null, brightness);
+    }
+
+    /** What used to be a block display: the boss's own model of it (BossBlocks), on the same transformations. */
+    public Display piece(String set, String piece, Material material, BlockData data, int brightness) {
         if (world == null) {
             return null;
         }
-        BlockDisplay display = world.spawn(anchor, BlockDisplay.class, d -> {
-            d.setBlock(data);
-            prepare(d, glow, brightness);
-        });
+        Display display = data != null
+                ? BossBlocks.spawn(world, anchor, set, piece, data, d -> prepare(d, null, brightness))
+                : BossBlocks.spawn(world, anchor, set, piece, material, d -> prepare(d, null, brightness));
         spawned.add(display);
         return display;
     }
@@ -174,10 +191,6 @@ public final class WeFx {
         int b = Math.max(0, Math.min(15, brightness));
         d.setBrightness(new Display.Brightness(b, b));
         d.setTransformation(gone(new Vector3f()));
-        if (glow != null) {
-            d.setGlowing(true);
-            d.setGlowColorOverride(glow);
-        }
         if (keys != null) {
             keys.tagBeamFx(d, owner);
         }
@@ -196,12 +209,8 @@ public final class WeFx {
         if (d == null || !d.isValid()) {
             return;
         }
-        if (color == null) {
-            d.setGlowing(false);
-            return;
-        }
-        d.setGlowColorOverride(color);
-        d.setGlowing(true);
+        // No display of a boss fight wears the outline: it shows through the ground and the walls.
+        d.setGlowing(false);
     }
 
     public static void brightness(Display d, int level) {
@@ -211,10 +220,12 @@ public final class WeFx {
         }
     }
 
-    public static void material(BlockDisplay d, Material material) {
-        if (d != null && d.isValid()) {
-            d.setBlock(material.createBlockData());
-        }
+    public void material(Display d, Material material) {
+        BossBlocks.show(d, set, material);
+    }
+
+    public void material(Display d, String piece, Material material) {
+        BossBlocks.show(d, set, piece, material);
     }
 
     public void kill(Display d) {
@@ -490,7 +501,7 @@ public final class WeFx {
 
     public void say(String text) {
         for (Player p : audience()) {
-            p.sendMessage(TextUtil.component(text));
+            de.aetherion.bossengine.util.BossSay.said(p, text);
         }
     }
 }

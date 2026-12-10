@@ -1,9 +1,9 @@
 package de.aetherion.bossengine.instance.saint;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -24,14 +24,18 @@ import java.util.UUID;
 final class StageDressing {
 
     static final float CLOUD_Y = 31f;
-    /** Flip if the skulls render facing away from their target (item-model orientation). */
-    private static final float SKULL_YAW_OFFSET = SaintMath.PI;
+    /**
+     * The heads are Seraphine's own modelled doll heads (boss forge, {@code saint/head}): a block piece with its
+     * face on +z, so a head turned by {@code yawToward} looks at its target with no offset. (The skull items they
+     * were looked along -z.)
+     */
+    private static final float SKULL_YAW_OFFSET = 0f;
 
     private final SaintFx fx;
     private final SaintStage stage;
 
     /* clouds */
-    private final List<BlockDisplay> clouds = new ArrayList<>();
+    private final List<Display> clouds = new ArrayList<>();
     private final List<float[]> cloudSpec = new ArrayList<>();
     private float cloudDrift;
     private float cloudOpen;
@@ -43,7 +47,7 @@ final class StageDressing {
     final Spot third;
 
     /* audience */
-    private final List<ItemDisplay> skulls = new ArrayList<>();
+    private final List<Display> skulls = new ArrayList<>();
     private final List<Vector3f> skullSeats = new ArrayList<>();
     private final List<float[]> skullFall = new ArrayList<>();
     private Vector3f gaze = new Vector3f();
@@ -89,14 +93,14 @@ final class StageDressing {
         for (int i = 0; i < seats.size() && skulls.size() < 34; i += 2) {
             Vector3f seat = seats.get(i);
             skullSeats.add(seat);
-            skulls.add(fx.item(new ItemStack(Material.SKELETON_SKULL), 9));
+            skulls.add(fx.piece("head", Material.WHITE_GLAZED_TERRACOTTA, null, 9));
             skullFall.add(null);
         }
         lookAt(new Vector3f(0, 3, 0), 0);
     }
 
     boolean intact() {
-        for (BlockDisplay d : clouds) {
+        for (Display d : clouds) {
             if (d == null || !d.isValid()) {
                 return false;
             }
@@ -155,7 +159,7 @@ final class StageDressing {
             float yaw = SaintMath.yawToward(target.x - head.x, target.z - head.z) + SKULL_YAW_OFFSET;
             float dist = SaintMath.horizontal(target, head);
             float pitch = (float) Math.atan2(head.y - target.y, Math.max(1f, dist)) * 0.8f;
-            Matrix4f m = new Matrix4f().translation(head).rotateY(yaw).rotateX(-pitch).scale(0.95f);
+            Matrix4f m = new Matrix4f().translation(head).rotateY(yaw).rotateX(-pitch).scale(0.95f).translate(-0.5f, -0.5f, -0.5f);
             SaintFx.push(skulls.get(i), m, interp);
         }
     }
@@ -203,7 +207,7 @@ final class StageDressing {
             Vector3f seat = skullSeats.get(i);
             Vector3f head = new Vector3f(seat).add(0, 0.55f - amount * 0.1f, 0);
             float yaw = SaintMath.yawToward(gaze.x - head.x, gaze.z - head.z) + SKULL_YAW_OFFSET;
-            Matrix4f m = new Matrix4f().translation(head).rotateY(yaw).rotateX(amount * 0.6f).scale(0.95f);
+            Matrix4f m = new Matrix4f().translation(head).rotateY(yaw).rotateX(amount * 0.6f).scale(0.95f).translate(-0.5f, -0.5f, -0.5f);
             SaintFx.push(skulls.get(i), m, interp);
         }
     }
@@ -228,7 +232,7 @@ final class StageDressing {
             Matrix4f m = new Matrix4f().translation(land)
                     .rotateY((float) (Math.random() * SaintMath.TAU))
                     .rotateX(SaintMath.HALF_PI * (Math.random() < 0.5 ? 1 : -1))
-                    .scale(0.95f);
+                    .scale(0.95f).translate(-0.5f, -0.5f, -0.5f);
             SaintFx.push(skulls.get(i), m, 8 + (int) (Math.random() * 10));
         }
         fx.score(Sound.ENTITY_SKELETON_DEATH, 0.8f, 0.5f);
@@ -267,7 +271,7 @@ final class StageDressing {
     }
 
     void clear() {
-        for (BlockDisplay d : clouds) {
+        for (Display d : clouds) {
             SaintFx.kill(d);
         }
         clouds.clear();
@@ -275,7 +279,7 @@ final class StageDressing {
         key.remove();
         hunter.remove();
         third.remove();
-        for (ItemDisplay d : skulls) {
+        for (Display d : skulls) {
             SaintFx.kill(d);
         }
         skulls.clear();
@@ -297,9 +301,9 @@ final class StageDressing {
         final String slot;
         final Vector3f source;
         final Color tint;
-        private BlockDisplay beam;
-        private BlockDisplay poolA;
-        private BlockDisplay poolB;
+        private Display beam;
+        private Display poolA;
+        private Display poolB;
         private boolean on;
         private final Vector3f aim = new Vector3f();
         private float radius = 1.8f;
@@ -335,10 +339,8 @@ final class StageDressing {
         }
 
         void material(Material m) {
-            for (BlockDisplay d : new BlockDisplay[]{beam, poolA, poolB}) {
-                if (d != null && d.isValid()) {
-                    d.setBlock(m.createBlockData());
-                }
+            for (Display d : new Display[]{beam, poolA, poolB}) {
+                SaintFx.show(d, null, m);
             }
         }
 

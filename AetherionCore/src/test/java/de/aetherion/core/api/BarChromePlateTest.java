@@ -156,7 +156,7 @@ class BarChromePlateTest {
                 pen -= 1 << (c - 0xE980);
             } else if (c >= 0xE990 && c <= 0xE998) {
                 pen += 1 << (c - 0xE990);
-            } else if (c >= 0xE960 && c <= 0xE969) {
+            } else if ((c >= 0xE960 && c <= 0xE969) || (c >= 0xE96B && c <= 0xE978)) {
                 stamps.add(new Stamp(c, pen, color));
                 pen += CAP + BAR_W + CAP + 1;
             } else if (c >= 0xE958 && c <= 0xE95F) {

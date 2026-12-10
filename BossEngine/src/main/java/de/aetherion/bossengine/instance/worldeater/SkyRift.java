@@ -1,11 +1,11 @@
 package de.aetherion.bossengine.instance.worldeater;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.EndGateway;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -26,7 +26,7 @@ final class SkyRift {
     private final SiteTerrain terrain;
     private final List<int[]> cells = new ArrayList<>();
     private final List<float[]> rows = new ArrayList<>();
-    private final List<BlockDisplay> slabs = new ArrayList<>();
+    private final List<Display> slabs = new ArrayList<>();
     private final Vector3f center;
     private int shown;
 
@@ -57,8 +57,8 @@ final class SkyRift {
         cells.sort(Comparator.comparingInt(a -> a[3]));
         if (terrain == null) {
             for (float[] r : rows) {
-                BlockDisplay core = fx.block(Material.BLACK_CONCRETE, null, 15);
-                BlockDisplay rim = fx.block(Material.PURPLE_STAINED_GLASS, WeProps.VOID, 15);
+                Display core = fx.block(Material.BLACK_CONCRETE, null, 15);
+                Display rim = fx.block(Material.PURPLE_STAINED_GLASS, WeProps.VOID, 15);
                 slabs.add(core);
                 slabs.add(rim);
             }
@@ -90,8 +90,8 @@ final class SkyRift {
             float half = r[2] * f;
             Vector3f a = new Vector3f(center.x + r[1] - half, center.y + r[0], center.z);
             Vector3f b = new Vector3f(center.x + r[1] + half, center.y + r[0], center.z);
-            BlockDisplay core = slabs.get(i * 2);
-            BlockDisplay rim = slabs.get(i * 2 + 1);
+            Display core = slabs.get(i * 2);
+            Display rim = slabs.get(i * 2 + 1);
             if (f <= 0.01f) {
                 WeFx.push(core, WeFx.gone(new Vector3f(a).add(b).mul(0.5f)), 3);
                 WeFx.push(rim, WeFx.gone(new Vector3f(a).add(b).mul(0.5f)), 3);
@@ -137,7 +137,7 @@ final class SkyRift {
             }
             shown = 0;
         }
-        for (BlockDisplay d : slabs) {
+        for (Display d : slabs) {
             fx.kill(d);
         }
         slabs.clear();

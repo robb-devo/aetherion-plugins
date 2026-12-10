@@ -32,6 +32,7 @@ final class HandBody {
     final Skeleton.Bone[][] finger = new Skeleton.Bone[5][];
 
     HandBody() {
+        rig.prefix = "h";
         Material skin = Material.SMOOTH_SANDSTONE;
         Material gold = Material.GOLD_BLOCK;
         arm = rig.bone(null, 0, 0, 0);

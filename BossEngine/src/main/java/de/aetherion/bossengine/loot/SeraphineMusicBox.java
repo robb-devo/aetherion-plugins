@@ -3,6 +3,7 @@ package de.aetherion.bossengine.loot;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.saint.MusicBox;
 import de.aetherion.bossengine.instance.saint.SaintStage;
+import de.aetherion.bossengine.util.BossSay;
 import de.aetherion.bossengine.util.TextUtil;
 
 import org.bukkit.Bukkit;
@@ -13,7 +14,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -67,6 +67,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class SeraphineMusicBox {
 
+    /** Seraphine's set of modelled pieces (boss-blocks.json). */
+    private static final String SET = "saint";
+
     private static final List<SeraphineMusicBox> LIVE = new ArrayList<>();
 
     private static final float PI = (float) Math.PI;
@@ -106,13 +109,13 @@ public final class SeraphineMusicBox {
     private static final Set<Group> DANCER = EnumSet.of(Group.SPINDLE, Group.LOWER, Group.UPPER);
 
     private static final class Part {
-        final BlockDisplay display;
+        final Display display;
         final Group group;
         final Matrix4f local;
         final Matrix4f freeMatrix = new Matrix4f();
         boolean free;
 
-        Part(BlockDisplay display, Group group, Matrix4f local) {
+        Part(Display display, Group group, Matrix4f local) {
             this.display = display;
             this.group = group;
             this.local = local;
@@ -129,12 +132,12 @@ public final class SeraphineMusicBox {
     private final int shares;
     private final List<Part> parts = new ArrayList<>();
     private final List<Entity> spawned = new ArrayList<>();
-    private final BlockDisplay[] lines = new BlockDisplay[4];
+    private final Display[] lines = new Display[4];
     private final Vector3f[] lineTop = new Vector3f[4];
     private final Vector3f[] lineCorner = new Vector3f[4];
-    private final List<BlockDisplay> flyBar = new ArrayList<>();
+    private final List<Display> flyBar = new ArrayList<>();
     private final Tune tune = new Tune();
-    private BlockDisplay liftLine;
+    private Display liftLine;
     private Interaction hitbox;
     private TextDisplay label;
     private BukkitTask task;
@@ -302,10 +305,10 @@ public final class SeraphineMusicBox {
             releaseLines();
         }
         if (t == RELEASE + 40) {
-            for (BlockDisplay line : lines) {
+            for (Display line : lines) {
                 kill(line);
             }
-            for (BlockDisplay bar : flyBar) {
+            for (Display bar : flyBar) {
                 kill(bar);
             }
             flyBar.clear();
@@ -390,7 +393,7 @@ public final class SeraphineMusicBox {
         for (UUID owner : unclaimed.keySet()) {
             Player player = Bukkit.getPlayer(owner);
             if (player != null && player.isOnline()) {
-                player.sendMessage(TextUtil.component("&6Music Box &8» &fYour share waits inside. &7Right-click the music box."));
+                BossSay.note(player, "Music Box", "&fYour share waits inside. &7Right-click the music box.", "&fDein Anteil wartet darin. &7Rechtsklick auf die Spieluhr.");
             }
         }
     }
@@ -472,7 +475,6 @@ public final class SeraphineMusicBox {
         }
         if (t == 74) {
             liftLine = display(Material.GOLD_BLOCK, 15);
-            liftLine.setGlowing(true);
             liftLine.setGlowColorOverride(THREAD_GOLD);
             world.playSound(at(0f, FLIES, 0f), Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 1.0f, 0.6f);
         }
@@ -516,7 +518,6 @@ public final class SeraphineMusicBox {
             // The kintsugi seams flare.
             for (Part part : parts) {
                 if (part.group == Group.SEAM && part.display.isValid()) {
-                    part.display.setGlowing(true);
                     part.display.setGlowColorOverride(DUST_GOLD);
                 }
             }
@@ -577,8 +578,7 @@ public final class SeraphineMusicBox {
             String name = item.hasItemMeta() && item.getItemMeta().hasDisplayName()
                     ? item.getItemMeta().getDisplayName()
                     : item.getType().name();
-            player.sendMessage(TextUtil.component("&6Music Box &8» &f" + name
-                    + (item.getAmount() > 1 ? " &7x" + item.getAmount() : "")));
+            BossSay.note(player, "Music Box", "&f" + name + (item.getAmount() > 1 ? " &7x" + item.getAmount() : ""));
         }
     }
 
@@ -588,7 +588,7 @@ public final class SeraphineMusicBox {
             Player owner = Bukkit.getPlayer(entry.getKey());
             if (owner != null && owner.isOnline()) {
                 if (announce) {
-                    owner.sendMessage(TextUtil.component("&6Music Box &8» &7The music box sent your share after you."));
+                    BossSay.note(owner, "Music Box", "&7The music box sent your share after you.", "&7Die Spieluhr hat dir deinen Anteil nachgeschickt.");
                 }
                 give(owner, entry.getValue());
             } else if (world != null) {
@@ -607,8 +607,7 @@ public final class SeraphineMusicBox {
     /** A gold ribbon from the open box to the claimer's chest, then reeled into them. */
     private void ribbon(Player player) {
         Vector3f from = new Vector3f(0f, BODY_TOP + 0.9f, 0f);
-        BlockDisplay line = display(Material.GOLD_BLOCK, 15);
-        line.setGlowing(true);
+        Display line = display(Material.GOLD_BLOCK, 15);
         line.setGlowColorOverride(THREAD_GOLD);
         push(line, beam(from, new Vector3f(from).add(0f, 0.01f, 0f), 0.05f), 0);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -631,7 +630,7 @@ public final class SeraphineMusicBox {
         for (UUID owner : unclaimed.keySet()) {
             Player player = Bukkit.getPlayer(owner);
             if (player != null && player.isOnline()) {
-                player.sendMessage(TextUtil.component("&6Music Box &8» &7Still playing for you… &f" + seconds + "s"));
+                BossSay.hint(player, "&7Still playing for you… &f" + seconds + "s", "&7Sie spielt noch für dich… &f" + seconds + "s");
             }
         }
     }
@@ -757,13 +756,12 @@ public final class SeraphineMusicBox {
         float[][] tops = {{0.9f, 0f}, {-0.9f, 0f}, {0f, 0.65f}, {0f, -0.65f}};
         for (int i = 0; i < 4; i++) {
             lines[i] = display(Material.GOLD_BLOCK, 15);
-            lines[i].setGlowing(true);
             lines[i].setGlowColorOverride(THREAD_GOLD);
             lineCorner[i] = new Vector3f(corners[i][0] * (W / 2f - 0.06f), BODY_TOP + 0.14f, corners[i][1] * (D / 2f - 0.06f));
             lineTop[i] = new Vector3f(tops[i][0], FLIES, tops[i][1]);
         }
-        BlockDisplay across = display(Material.GOLD_BLOCK, 15);
-        BlockDisplay along = display(Material.GOLD_BLOCK, 15);
+        Display across = display(Material.GOLD_BLOCK, 15);
+        Display along = display(Material.GOLD_BLOCK, 15);
         push(across, box(new Vector3f(0f, FLIES + 0.05f, 0f), new Vector3f(1.9f, 0.1f, 0.1f)), 0);
         push(along, box(new Vector3f(0f, FLIES + 0.05f, 0f), new Vector3f(0.1f, 0.1f, 1.4f)), 0);
         flyBar.add(across);
@@ -784,7 +782,7 @@ public final class SeraphineMusicBox {
             Vector3f top = new Vector3f(lineTop[i]).add(0f, 12f, 0f);
             push(lines[i], beam(top, new Vector3f(top).sub(0f, 0.02f, 0f), 0.01f), 30);
         }
-        for (BlockDisplay bar : flyBar) {
+        for (Display bar : flyBar) {
             push(bar, gone(new Vector3f(0f, FLIES + 14f, 0f)), 34);
         }
         world.playSound(boxTop(), Sound.BLOCK_TRIPWIRE_DETACH, SoundCategory.BLOCKS, 1.2f, 0.7f);
@@ -958,8 +956,8 @@ public final class SeraphineMusicBox {
     /* ================================================================== displays */
 
     /** A loose display (threads, ribbons, the fly bar), removed on finish. */
-    private BlockDisplay display(Material material, int brightness) {
-        BlockDisplay d = spawnBlock(material, brightness);
+    private Display display(Material material, int brightness) {
+        Display d = spawnBlock(material, brightness);
         spawned.add(d);
         return d;
     }
@@ -969,9 +967,9 @@ public final class SeraphineMusicBox {
     }
 
     /** Spawned invisible on the anchor; all motion afterwards is transformation interpolation. */
-    private BlockDisplay spawnBlock(Material material, int brightness) {
-        return world.spawn(anchor, BlockDisplay.class, display -> {
-            display.setBlock(material.createBlockData());
+    private Display spawnBlock(Material material, int brightness) {
+        // Seraphine's own matter (boss forge): the music box is made of what her stage and her doll are made of
+        return de.aetherion.bossengine.body.BossBlocks.spawn(world, anchor, SET, null, material, display -> {
             display.setPersistent(false);
             display.setBillboard(Display.Billboard.FIXED);
             display.setViewRange(3.5f);

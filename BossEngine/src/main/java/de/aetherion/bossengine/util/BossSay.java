@@ -57,6 +57,42 @@ public final class BossSay {
         ActionBarLane.show(player, bar, Math.min(80, ticks));
     }
 
+    /**
+     * A boss's own words, or a line of the fight's telling, for one player: on the caption plate, in the player's
+     * language (BossTitlesDe), never in the chat.
+     */
+    public static void said(Player player, String legacy) {
+        if (player == null || !player.isOnline() || legacy == null || legacy.isBlank()) {
+            return;
+        }
+        Spoken.line(player, TextUtil.color(BossTitlesDe.line(player, legacy)));
+    }
+
+    /**
+     * A short answer to something the player just did (a click that does nothing yet): over the hotbar, in the
+     * player's language, never in the chat. {@code de} may be null (then the line is looked up or stays as it is).
+     */
+    public static void hint(Player player, String en, String de) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        String line = de != null && BossTitlesDe.german(player) ? de : BossTitlesDe.line(player, en);
+        ActionBarLane.show(player, TextUtil.component(line), 60);
+    }
+
+    /** {@link #note(Player, String, String)} with a German line for players who read German. */
+    public static void note(Player player, String title, String en, String de) {
+        note(player, title, de != null && BossTitlesDe.german(player) ? de : en);
+    }
+
+    /** {@link #said} with a German line of its own (a line with a name in it has no entry in the table). */
+    public static void said(Player player, String en, String de) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        Spoken.line(player, TextUtil.color(de != null && BossTitlesDe.german(player) ? de : BossTitlesDe.line(player, en)));
+    }
+
     /** Narration for everybody within {@code reach} blocks of {@code at}. */
     public static void near(Location at, double reach, String boss, String line) {
         if (at == null || at.getWorld() == null || line == null || line.isBlank()) {
@@ -65,7 +101,7 @@ public final class BossSay {
         double sq = reach * reach;
         for (Player player : at.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(at) <= sq) {
-                note(player, boss, line);
+                note(player, boss, BossTitlesDe.line(player, line));
             }
         }
     }

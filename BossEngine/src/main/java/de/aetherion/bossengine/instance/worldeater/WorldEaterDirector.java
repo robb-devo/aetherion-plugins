@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance.worldeater;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.BossTells;
 import de.aetherion.bossengine.combat.Openings;
@@ -18,7 +19,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -178,12 +178,12 @@ public final class WorldEaterDirector {
     private int snapReady;
 
     /* death */
-    private BlockDisplay point;
+    private Display point;
     private WeProps.ChunkMark regenMark;
     private int regenLayer = -1;
     private int generationAt = -1;
     /** Death climax: every world it ever ate, thrown out of the skull and pulled back into nothing. */
-    private final List<BlockDisplay> relics = new ArrayList<>();
+    private final List<Display> relics = new ArrayList<>();
     private final List<Vector3f> relicDir = new ArrayList<>();
     private boolean worldSavedShown;
 
@@ -196,8 +196,8 @@ public final class WorldEaterDirector {
     private int mI;
     private int mJ;
     private WeProps.ChunkMark mark;
-    private BlockDisplay beamCore;
-    private BlockDisplay beamShell;
+    private Display beamCore;
+    private Display beamShell;
     private Serpent.World spitting;
     private int eatLayer = -1;
 
@@ -356,7 +356,7 @@ public final class WorldEaterDirector {
         Location anchor = site ? SiteLayout.islandAnchor(spawn.getWorld()) : spawn.clone();
         edge = site ? 24f : (float) Math.max(12.0, instance.getConditions().getLeashRadius() * 0.75);
         floorY = anchor.getBlockY() - 1;
-        fx = new WeFx(anchor, instance.getKeys(), instance.getInstanceId())
+        fx = new WeFx(anchor, instance.getKeys(), instance.getInstanceId()).set("nihil")
                 .audience(site ? 110.0 : edge + 70.0)
                 .combat(site ? 46.0 : edge + 16.0, 34.0, 60.0);
         props = new WeProps();
@@ -2276,7 +2276,7 @@ public final class WorldEaterDirector {
 
     /** A block thrown in an arc that runs something where it lands. */
     private final class Lob {
-        private final BlockDisplay d;
+        private final Display d;
         private final Vector3f from;
         private final Vector3f to;
         private final int flight;
@@ -2993,7 +2993,7 @@ public final class WorldEaterDirector {
                 point = fx.block(Material.BLACK_CONCRETE, WeProps.VOID, 15);
                 mD.set(serpent.skullCenter());
                 WeFx.push(point, WeFx.cube(mD, 0.3f, new Quaternionf()), 0);
-                for (BlockDisplay d : relics) {
+                for (Display d : relics) {
                     fx.kill(d);
                 }
                 relics.clear();
@@ -3038,7 +3038,7 @@ public final class WorldEaterDirector {
             float r = (float) Math.sqrt(1f - y * y);
             float a = i * 2.39996f;
             relicDir.add(new Vector3f((float) Math.cos(a) * r, y * 0.55f, (float) Math.sin(a) * r).normalize());
-            BlockDisplay d = fx.block(w.top(), w.tint(), 15);
+            Display d = fx.block(w.top(), w.tint(), 15);
             WeFx.push(d, WeFx.cube(c, 0.05f, new Quaternionf()), 0);
             relics.add(d);
         }

@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.core.api.HudStage;
 
 import de.aetherion.bossengine.helios.core.HMath;
@@ -16,7 +17,6 @@ import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.WeatherType;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -72,20 +72,20 @@ final class Supernova {
     private final HeliosStage.Group g;
     private final Vector3f heart = new Vector3f(0f, 10f, 0f);
 
-    private final List<BlockDisplay> inflow = new ArrayList<>();
-    private BlockDisplay point;
-    private final BlockDisplay[][] shells = new BlockDisplay[4][3];
-    private final List<BlockDisplay> rays = new ArrayList<>();
+    private final List<Display> inflow = new ArrayList<>();
+    private Display point;
+    private final Display[][] shells = new Display[4][3];
+    private final List<Display> rays = new ArrayList<>();
     private final List<Shapes.Ring> waves = new ArrayList<>();
     private final List<Quaternionf> waveOrient = new ArrayList<>();
     private final List<Float> waveY = new ArrayList<>();
-    private final List<BlockDisplay> sphere = new ArrayList<>();
+    private final List<Display> sphere = new ArrayList<>();
     private final List<Vector3f> sphereDir = new ArrayList<>();
-    private final List<BlockDisplay> ejecta = new ArrayList<>();
+    private final List<Display> ejecta = new ArrayList<>();
     private final List<Vector3f> ejectaDir = new ArrayList<>();
-    private final List<BlockDisplay> nebula = new ArrayList<>();
+    private final List<Display> nebula = new ArrayList<>();
     private final List<Vector3f> nebulaAt = new ArrayList<>();
-    private final BlockDisplay[] pulsar = new BlockDisplay[3];
+    private final Display[] pulsar = new Display[3];
 
     private final List<ArenaLayout.Cell> lights = new ArrayList<>();
     private List<ArenaLayout.Cell> glow;
@@ -100,7 +100,7 @@ final class Supernova {
     private int stutters;
     private int skyBackAt = -1;
     private static final int[] STUTTER = {204, 216, 226, 234, 240, 245, 248};
-    private final List<BlockDisplay> fractures = new ArrayList<>();
+    private final List<Display> fractures = new ArrayList<>();
     private final List<Quaternionf> fractureRot = new ArrayList<>();
 
     Supernova(HeliosScript h) {
@@ -221,7 +221,7 @@ final class Supernova {
     private void spawnInflow() {
         int n = stage.budget().scaled(16, 8);
         for (int i = 0; i < n; i++) {
-            BlockDisplay d = g.block(Material.WHITE_CONCRETE.createBlockData(), WHITE, 15, true);
+            Display d = g.block(Material.WHITE_CONCRETE.createBlockData(), WHITE, 15, true);
             stage.push(d, HeliosStage.gone(heart), 0);
             inflow.add(d);
         }
@@ -253,7 +253,7 @@ final class Supernova {
         enc.score().silence(40);
         h.rig().visible(false);
         h.releaseWorld();
-        for (BlockDisplay d : inflow) {
+        for (Display d : inflow) {
             stage.push(d, HeliosStage.gone(heart), 2);
         }
         point = g.block(Material.WHITE_CONCRETE.createBlockData(), WHITE, 15, true);
@@ -265,7 +265,7 @@ final class Supernova {
     private void spawnShells() {
         for (int s = 0; s < shells.length; s++) {
             for (int i = 0; i < 3; i++) {
-                BlockDisplay d = g.block(SHELLS[s].createBlockData(), s == 0 ? WHITE : null, 15, true);
+                Display d = g.block(SHELLS[s].createBlockData(), s == 0 ? WHITE : null, 15, true);
                 stage.push(d, HeliosStage.gone(heart), 0);
                 shells[s][i] = d;
             }
@@ -275,7 +275,7 @@ final class Supernova {
     private void spawnRays() {
         int n = stage.budget().scaled(16, 10);
         for (int i = 0; i < n; i++) {
-            BlockDisplay d = g.block((i % 2 == 0 ? Material.WHITE_CONCRETE : Material.YELLOW_STAINED_GLASS).createBlockData(),
+            Display d = g.block((i % 2 == 0 ? Material.WHITE_CONCRETE : Material.YELLOW_STAINED_GLASS).createBlockData(),
                     i % 2 == 0 ? GOLD : null, 15, true);
             stage.push(d, HeliosStage.gone(heart), 0);
             rays.add(d);
@@ -387,7 +387,7 @@ final class Supernova {
     private void spawnFractures() {
         int n = stage.budget().scaled(7, 4);
         for (int i = 0; i < n; i++) {
-            BlockDisplay d = g.block((i % 2 == 0 ? Material.WHITE_STAINED_GLASS : Material.WHITE_CONCRETE).createBlockData(),
+            Display d = g.block((i % 2 == 0 ? Material.WHITE_STAINED_GLASS : Material.WHITE_CONCRETE).createBlockData(),
                     i % 2 == 0 ? null : WHITE, 15, true);
             stage.push(d, HeliosStage.gone(heart), 0);
             fractures.add(d);
@@ -399,7 +399,7 @@ final class Supernova {
         if (i >= fractures.size()) {
             return;
         }
-        BlockDisplay d = fractures.get(i);
+        Display d = fractures.get(i);
         stage.push(d, HeliosStage.box(heart, new Vector3f(size, i % 2 == 0 ? 0.06f : 0.03f, size), fractureRot.get(i)), 0);
         org.bukkit.Bukkit.getScheduler().runTaskLater(enc.module().plugin(), () -> {
             if (d.isValid()) {
@@ -487,7 +487,7 @@ final class Supernova {
         int n = stage.budget().scaled(24, 12);
         Vector3f[] dirs = HMath.sphere(n);
         for (int i = 0; i < n; i++) {
-            BlockDisplay d = g.block(Material.WHITE_STAINED_GLASS.createBlockData(), null, 15, true);
+            Display d = g.block(Material.WHITE_STAINED_GLASS.createBlockData(), null, 15, true);
             stage.push(d, HeliosStage.gone(heart), 0);
             sphere.add(d);
             sphereDir.add(dirs[i]);
@@ -496,7 +496,7 @@ final class Supernova {
         Material[] mats = {Material.SHROOMLIGHT, Material.MAGMA_BLOCK, Material.OCHRE_FROGLIGHT, Material.PEARLESCENT_FROGLIGHT, Material.GILDED_BLACKSTONE};
         Vector3f[] edirs = HMath.sphere(m);
         for (int i = 0; i < m; i++) {
-            BlockDisplay d = g.block(mats[i % mats.length].createBlockData(), null, 15, true);
+            Display d = g.block(mats[i % mats.length].createBlockData(), null, 15, true);
             stage.push(d, HeliosStage.gone(heart), 0);
             ejecta.add(d);
             ejectaDir.add(edirs[i]);
@@ -506,7 +506,7 @@ final class Supernova {
     private void spawnNebula() {
         int n = stage.budget().scaled(14, 6);
         for (int i = 0; i < n; i++) {
-            BlockDisplay d = g.block(NEBULA[i % NEBULA.length].createBlockData(), null, 15, true);
+            Display d = g.block(NEBULA[i % NEBULA.length].createBlockData(), null, 15, true);
             stage.push(d, HeliosStage.gone(heart), 0);
             nebula.add(d);
             nebulaAt.add(new Vector3f(heart).add(HMath.ring(8f + HMath.hash(i, 7) * 10f, i * 2.1f, (HMath.hash(i, 9) - 0.5f) * 10f)));
@@ -584,13 +584,13 @@ final class Supernova {
             for (Shapes.Ring r : waves) {
                 r.hide(heart, 2);
             }
-            for (BlockDisplay d : sphere) {
+            for (Display d : sphere) {
                 stage.push(d, HeliosStage.gone(heart), 2);
             }
-            for (BlockDisplay d : ejecta) {
+            for (Display d : ejecta) {
                 stage.push(d, HeliosStage.gone(heart), 2);
             }
-            for (BlockDisplay d : rays) {
+            for (Display d : rays) {
                 stage.push(d, HeliosStage.gone(heart), 2);
             }
         }

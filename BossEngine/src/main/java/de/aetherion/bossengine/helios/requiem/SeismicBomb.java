@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -8,7 +9,6 @@ import de.aetherion.bossengine.helios.encounter.Attack;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
@@ -39,8 +39,8 @@ final class SeismicBomb extends Attack {
     private final int armBeats;
     private final Vector3f pos = new Vector3f();
     private final Vector3f from = new Vector3f();
-    private BlockDisplay shell;
-    private final BlockDisplay[] studs = new BlockDisplay[4];
+    private Display shell;
+    private final Display[] studs = new Display[4];
     private Shapes.Ring band;
     private Shapes.Ring reach;
     private Shapes.Ring wave;
@@ -172,7 +172,7 @@ final class SeismicBomb extends Attack {
     private void detonate() {
         enc.score().unmute();
         stage.push(shell, HeliosStage.gone(new Vector3f(pos).add(0f, 0.7f, 0f)), 2);
-        for (BlockDisplay s : studs) {
+        for (Display s : studs) {
             stage.push(s, HeliosStage.gone(pos), 2);
         }
         band.hide(pos, 2);

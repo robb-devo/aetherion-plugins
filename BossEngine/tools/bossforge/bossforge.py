@@ -42,6 +42,7 @@ CATALOG = os.path.join(REPO, "BossEngine", "src", "main", "resources", "boss-bod
 CODES = os.path.join(HERE, "codes.json")
 MATERIAL = "music_disc_relic"
 FIRST_CODE = 9101
+LAST_CODE = 9300          # 9301.. are the props (props.py), 9401.. the Exile pieces (exile.py)
 # BossBodies.NOTHING: the code of the model that shows nothing, on every material a modelled boss holds.
 EMPTY_CODE = 9100
 HELD = ("golden_axe", "iron_sword", "bow", "diamond_sword", "netherite_sword")
@@ -152,6 +153,8 @@ def write(bodies):
     def code_for(key):
         if key not in codes:
             codes[key] = max(list(codes.values()) + [FIRST_CODE - 1]) + 1
+            if codes[key] > LAST_CODE:
+                raise SystemExit("no code left for %s: the bodies end at %d, the props begin after it" % (key, LAST_CODE))
         return codes[key]
 
     catalog = {"version": 1, "material": MATERIAL.upper(), "bodies": {}}

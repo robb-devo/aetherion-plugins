@@ -671,6 +671,22 @@ public final class ExileDoors implements Listener {
         ActionBarLane.show(p, Component.text(line));
     }
 
+    /**
+     * The boss's own rite at its site (BossEngine {@code ExileRites}, drawn in the boss's modelled pieces), for
+     * {@code ticks}. False when this backend has none: the site then draws its plain wind-up.
+     */
+    private boolean rite(String template, Location at, int ticks) {
+        BossSpawnAccess bosses = AetherServices.bosses();
+        if (bosses == null) {
+            return false;
+        }
+        try {
+            return bosses.prelude(template, at, ticks) != null;
+        } catch (RuntimeException | LinkageError ex) {
+            return false;
+        }
+    }
+
     private void begin(Player p, Ritual r, ExileVials.Vial vial) {
         if (!p.isOnline()) {
             return;
@@ -682,6 +698,8 @@ public final class ExileDoors implements Listener {
         switch (r.id()) {
             case "caedmon_sword" -> {
                 busyRituals.add(r.id());
+                // a crown of rays stands up round the blade and follows it into the sky (tremble 24 + climb 46)
+                rite("hollow_sun", loc(SWORD), HollowSword.RISE_TICKS);
                 sword.rise(() -> {
                     busyRituals.remove(r.id());
                     wake(p, r, vial, "hollow_sun", loc(HOLLOW_SUN_SPAWN));
@@ -704,12 +722,17 @@ public final class ExileDoors implements Listener {
         busyRituals.add(r.id());
         Location at = loc(r.at());
         int ticks = 80;
+        // Seraphine's own rite: the key turns, threads of her gold climb out of the box (BossEngine)
+        boolean own = rite("hanging_saint", at, ticks);
         for (int i = 0; i < ticks; i += 4) {
             final int k = i;
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (k % 20 == 0 && k / 20 < HYMN.length) {
                     world.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.RECORDS, 0.9f, HYMN[k / 20]);
                     world.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.RECORDS, 0.5f, HYMN[k / 20] * 0.5f);
+                }
+                if (own) {
+                    return;
                 }
                 // the threads: three gold lines from the box up through the roof, a little longer every beat
                 double reach = 6 + k * 0.9;
@@ -782,13 +805,15 @@ public final class ExileDoors implements Listener {
         Location at = loc(r.at());
         boolean helios = arena.equals("helios");
         Location center = helios ? loc(new double[] {-127.0, 163.0, -165.5}) : at.clone().add(0, 1.0, 1.5);
+        // the boss's own rite: Helios' mask gathers in the ring, the Maw grows its teeth (BossEngine)
+        boolean own = rite(helios ? "helios" : "world_eater", center, 40);
         for (int i = 0; i < 40; i += 2) {
             final int k = i;
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (!p.isOnline()) {
                     return;
                 }
-                if (k % 6 == 0) {
+                if (k % 6 == 0 && !own) {
                     double rad = helios ? 4.5 : 1.6 + k * 0.03;
                     Color tint = helios ? Color.fromRGB(255, 240, 120) : Color.fromRGB(70, 160, 70);
                     Vfx.only(p, () -> {
@@ -838,6 +863,8 @@ public final class ExileDoors implements Listener {
     private void open(Player p, Ritual r, ExileVials.Vial vial) {
         busyRituals.add("doors:" + p.getUniqueId());
         Location at = loc(r.at());
+        // five seals over the doors, one for each stroke; at the fifth the seam opens in fire (BossEngine)
+        rite("dungeon_aetherion", at, 10 + 4 * 22 + 40);
         for (int i = 0; i < 5; i++) {
             final int k = i;
             Bukkit.getScheduler().runTaskLater(plugin, () -> {

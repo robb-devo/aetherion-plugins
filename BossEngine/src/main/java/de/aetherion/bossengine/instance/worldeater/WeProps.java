@@ -2,7 +2,6 @@ package de.aetherion.bossengine.instance.worldeater;
 
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
@@ -100,9 +99,9 @@ public final class WeProps {
         final float radius;
         final int life;
         private final WeFx fx;
-        private final List<BlockDisplay> rim = new ArrayList<>();
-        private final BlockDisplay fillA;
-        private final BlockDisplay fillB;
+        private final List<Display> rim = new ArrayList<>();
+        private final Display fillA;
+        private final Display fillB;
         private int age;
 
         public Circle(WeFx fx, Vector3f center, float radius, int life) {
@@ -116,7 +115,7 @@ public final class WeProps {
             this.life = life;
             int segs = radius > 5f ? 20 : radius > 3f ? 16 : 12;
             for (int i = 0; i < segs; i++) {
-                BlockDisplay d = fx.block(Material.BLACK_CONCRETE, glow, 15);
+                Display d = fx.block(Material.BLACK_CONCRETE, glow, 15);
                 float a0 = i * WeMath.TAU / segs;
                 float a1 = (i + 1) * WeMath.TAU / segs;
                 Vector3f p0 = new Vector3f((float) Math.sin(a0) * radius, 0.02f, (float) Math.cos(a0) * radius).add(this.center);
@@ -147,7 +146,7 @@ public final class WeProps {
                 WeFx.push(fillB, WeFx.flat(center, d, 0.021f, d, WeMath.PI / 4f), Math.max(1, life - 2));
             }
             if (age == life - 5) {
-                for (BlockDisplay d : rim) {
+                for (Display d : rim) {
                     WeFx.glow(d, WHITE);
                 }
             }
@@ -156,7 +155,7 @@ public final class WeProps {
 
         @Override
         public void remove() {
-            for (BlockDisplay d : rim) {
+            for (Display d : rim) {
                 fx.kill(d);
             }
             fx.kill(fillA);
@@ -172,9 +171,9 @@ public final class WeProps {
      */
     public static final class Lane implements Prop {
         private final WeFx fx;
-        private final BlockDisplay strip;
-        private final BlockDisplay edgeL;
-        private final BlockDisplay edgeR;
+        private final Display strip;
+        private final Display edgeL;
+        private final Display edgeR;
         private final int grow;
         private final int flashAt;
         private final int life;
@@ -249,8 +248,8 @@ public final class WeProps {
      */
     public static final class ChunkMark implements Prop {
         private final WeFx fx;
-        private final List<BlockDisplay> posts = new ArrayList<>();
-        private final List<BlockDisplay> rails = new ArrayList<>();
+        private final List<Display> posts = new ArrayList<>();
+        private final List<Display> rails = new ArrayList<>();
         private final float x0;
         private final float z0;
         private final float floor;
@@ -266,7 +265,7 @@ public final class WeProps {
             this.life = life;
             float[][] corners = {{0, 0}, {16, 0}, {16, 16}, {0, 16}};
             for (float[] c : corners) {
-                BlockDisplay post = fx.block(Material.YELLOW_CONCRETE, CHUNK_YELLOW, 15);
+                Display post = fx.block(Material.YELLOW_CONCRETE, CHUNK_YELLOW, 15);
                 Vector3f bottom = new Vector3f(x0 + c[0], floor - 32f, z0 + c[1]);
                 WeFx.push(post, WeFx.beam(bottom, new Vector3f(bottom).add(0f, 0.01f, 0f), 0.08f), 0);
                 posts.add(post);
@@ -274,7 +273,7 @@ public final class WeProps {
             float[] heights = {0.04f, 2f, 4f, 8f};
             for (float h : heights) {
                 for (int e = 0; e < 4; e++) {
-                    BlockDisplay rail = fx.block(Material.LIGHT_BLUE_CONCRETE, CHUNK_CYAN, 15);
+                    Display rail = fx.block(Material.LIGHT_BLUE_CONCRETE, CHUNK_CYAN, 15);
                     Vector3f a = new Vector3f(x0 + corners[e][0], floor + h, z0 + corners[e][1]);
                     WeFx.push(rail, WeFx.beam(a, new Vector3f(a).add(0.01f, 0f, 0f), 0.05f), 0);
                     rails.add(rail);
@@ -303,7 +302,7 @@ public final class WeProps {
             }
             if (!flashing && age % 10 == 0) {
                 boolean bright = (age / 10) % 2 == 0;
-                for (BlockDisplay r : rails) {
+                for (Display r : rails) {
                     WeFx.brightness(r, bright ? 15 : 9);
                 }
             }
@@ -313,13 +312,13 @@ public final class WeProps {
         /** Everything goes white: it happens now. */
         public void flash() {
             flashing = true;
-            for (BlockDisplay d : posts) {
+            for (Display d : posts) {
                 WeFx.glow(d, WHITE);
-                WeFx.material(d, Material.WHITE_CONCRETE);
+                fx.material(d, Material.WHITE_CONCRETE);
             }
-            for (BlockDisplay d : rails) {
+            for (Display d : rails) {
                 WeFx.glow(d, WHITE);
-                WeFx.material(d, Material.WHITE_CONCRETE);
+                fx.material(d, Material.WHITE_CONCRETE);
             }
         }
 
@@ -329,10 +328,10 @@ public final class WeProps {
 
         @Override
         public void remove() {
-            for (BlockDisplay d : posts) {
+            for (Display d : posts) {
                 fx.kill(d);
             }
-            for (BlockDisplay d : rails) {
+            for (Display d : rails) {
                 fx.kill(d);
             }
         }
@@ -343,7 +342,7 @@ public final class WeProps {
     /** An expanding, collapsing ring wall. One start push, one end push. */
     public static final class Shockwave implements Prop {
         private final WeFx fx;
-        private final List<BlockDisplay> segs = new ArrayList<>();
+        private final List<Display> segs = new ArrayList<>();
         private final Vector3f center;
         private final float r1;
         private final int life;
@@ -358,7 +357,7 @@ public final class WeProps {
             this.height = height;
             int n = r1 > 10f ? 28 : 20;
             for (int i = 0; i < n; i++) {
-                BlockDisplay d = fx.block(material, glow, 15);
+                Display d = fx.block(material, glow, 15);
                 WeFx.push(d, seg(i, n, r0, height), 0);
                 segs.add(d);
             }
@@ -384,7 +383,7 @@ public final class WeProps {
 
         @Override
         public void remove() {
-            for (BlockDisplay d : segs) {
+            for (Display d : segs) {
                 fx.kill(d);
             }
         }
@@ -490,8 +489,8 @@ public final class WeProps {
     /** A thick beam: a dark core inside a glowing shell. Grows from a to b, holds, then thins out. */
     public static final class Beam implements Prop {
         private final WeFx fx;
-        private final BlockDisplay core;
-        private final BlockDisplay shell;
+        private final Display core;
+        private final Display shell;
         private final Vector3f a;
         private final Vector3f b;
         private final float width;
@@ -540,7 +539,7 @@ public final class WeProps {
     /** A dark hairline crack on the floor that glows before the floor breaks. */
     public static final class Crack implements Prop {
         private final WeFx fx;
-        private final List<BlockDisplay> lines = new ArrayList<>();
+        private final List<Display> lines = new ArrayList<>();
         private final int life;
         private final int glowAt;
         private final List<Runnable> pending = new ArrayList<>();
@@ -553,7 +552,7 @@ public final class WeProps {
             for (int i = 0; i + 1 < path.size(); i++) {
                 Vector3f a = new Vector3f(path.get(i)).add(0f, 0.03f, 0f);
                 Vector3f b = new Vector3f(path.get(i + 1)).add(0f, 0.03f, 0f);
-                BlockDisplay d = fx.block(Material.BLACK_CONCRETE, null, 15);
+                Display d = fx.block(Material.BLACK_CONCRETE, null, 15);
                 WeFx.push(d, WeFx.plank(a, a, width, 0.02f, WeMath.UP), 0);
                 lines.add(d);
                 final int index = i;
@@ -591,8 +590,8 @@ public final class WeProps {
                 pending.clear();
             }
             if (age == glowAt) {
-                for (BlockDisplay d : lines) {
-                    WeFx.material(d, Material.MAGMA_BLOCK);
+                for (Display d : lines) {
+                    fx.material(d, Material.MAGMA_BLOCK);
                     WeFx.glow(d, EMBER);
                 }
             }
@@ -601,7 +600,7 @@ public final class WeProps {
 
         @Override
         public void remove() {
-            for (BlockDisplay d : lines) {
+            for (Display d : lines) {
                 fx.kill(d);
             }
         }
@@ -612,7 +611,7 @@ public final class WeProps {
     /** A column of stone that bursts up out of the floor and sinks back. */
     public static final class Column implements Prop {
         private final WeFx fx;
-        private final BlockDisplay d;
+        private final Display d;
         private final Vector3f base;
         private final float width;
         private final float height;

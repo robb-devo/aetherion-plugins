@@ -16,7 +16,7 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
+import de.aetherion.bossengine.body.BossBlocks;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -83,16 +83,30 @@ final class SaintFx {
 
     /* ------------------------------------------------------------------ displays */
 
-    BlockDisplay block(Material material, Color glow, int brightness) {
-        return block(material.createBlockData(), glow, brightness);
+    /** Seraphine's own matter (see BossBlocks): her doll, the Hand, her stage and everything she throws. */
+    static final String SET = "saint";
+
+    Display block(Material material, Color glow, int brightness) {
+        return piece(null, material, null, brightness);
     }
 
-    BlockDisplay block(BlockData data, Color glow, int brightness) {
-        return world.spawn(anchor, BlockDisplay.class, d -> {
-            d.setBlock(data);
-            prepare(d, glow, brightness);
+    Display block(BlockData data, Color glow, int brightness) {
+        return piece(null, data.getMaterial(), data, brightness);
+    }
+
+    /** What used to be a block display: her own model of it, on the same matrices. */
+    Display piece(String piece, Material material, BlockData data, int brightness) {
+        java.util.function.Consumer<Display> setup = d -> {
+            prepare(d, null, brightness);
             d.setTransformationMatrix(new Matrix4f().scale(0.001f));
-        });
+        };
+        return data != null
+                ? BossBlocks.spawn(world, anchor, SET, piece, data, setup)
+                : BossBlocks.spawn(world, anchor, SET, piece, material, setup);
+    }
+
+    static void show(Display d, String piece, Material material) {
+        BossBlocks.show(d, SET, piece, material);
     }
 
     ItemDisplay item(ItemStack stack, int brightness) {
@@ -105,8 +119,8 @@ final class SaintFx {
     }
 
     /** A transient display the fx context removes on clear even if its owner forgets. */
-    BlockDisplay looseBlock(Material material, Color glow, int brightness) {
-        BlockDisplay d = block(material, glow, brightness);
+    Display looseBlock(Material material, Color glow, int brightness) {
+        Display d = block(material, glow, brightness);
         loose.add(d);
         return d;
     }
@@ -123,10 +137,6 @@ final class SaintFx {
         d.setTeleportDuration(0);
         int b = Math.max(0, Math.min(15, brightness));
         d.setBrightness(new Display.Brightness(b, b));
-        if (glow != null) {
-            d.setGlowing(true);
-            d.setGlowColorOverride(glow);
-        }
         instance.getKeys().tagBeamFx(d, instance.getInstanceId());
     }
 
@@ -143,12 +153,8 @@ final class SaintFx {
         if (d == null || !d.isValid()) {
             return;
         }
-        if (color == null) {
-            d.setGlowing(false);
-            return;
-        }
-        d.setGlowColorOverride(color);
-        d.setGlowing(true);
+        // No display of a boss fight wears the outline: it shows through the ground and the walls.
+        d.setGlowing(false);
     }
 
     static void kill(Display d) {
@@ -301,7 +307,7 @@ final class SaintFx {
 
     void say(String text) {
         for (Player p : audience()) {
-            p.sendMessage(TextUtil.component(text));
+            de.aetherion.bossengine.util.BossSay.said(p, text);
         }
     }
 }

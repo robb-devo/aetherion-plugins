@@ -37,12 +37,20 @@ public class BossBarHud {
     private static final long COMBAT_MEMORY_MS = 15_000L;
 
     /** The bosses with a plate of their own (pack art; the rest keep the gold boss frame). */
-    private static final Map<String, BarChrome.Plate> PLATES = Map.of(
-            "bridge_troll", BarChrome.Plate.TROLL,
-            "hollow_lurker", BarChrome.Plate.LURKER,
-            "mcnugget", BarChrome.Plate.NUGGET,
-            "skuldugery", BarChrome.Plate.ARCHER,
-            "pathwarden", BarChrome.Plate.WARDEN);
+    private static final Map<String, BarChrome.Plate> PLATES = Map.ofEntries(
+            Map.entry("bridge_troll", BarChrome.Plate.TROLL),
+            Map.entry("hollow_lurker", BarChrome.Plate.LURKER),
+            Map.entry("mcnugget", BarChrome.Plate.NUGGET),
+            Map.entry("skuldugery", BarChrome.Plate.ARCHER),
+            Map.entry("pathwarden", BarChrome.Plate.WARDEN),
+            // the Exile
+            Map.entry("hollow_sun", BarChrome.Plate.SUN),
+            Map.entry("hanging_saint", BarChrome.Plate.SAINT),
+            Map.entry("helios_herald", BarChrome.Plate.HERALD),
+            Map.entry("helios_requiem", BarChrome.Plate.HELIOS),
+            Map.entry("world_eater_unbroken", BarChrome.Plate.UNBROKEN),
+            Map.entry("world_eater", BarChrome.Plate.NIHIL),
+            Map.entry("dungeon_aetherion", BarChrome.Plate.AETHERION));
     /** How long the health takes to sweep in once the boss stands. */
     private static final long REVEAL_MS = 1_100L;
     /** How long what a hit took stays lit, and how fast it drains after that (share of the bar per ms). */

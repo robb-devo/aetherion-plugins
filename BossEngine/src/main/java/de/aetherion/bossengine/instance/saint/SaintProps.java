@@ -1,8 +1,8 @@
 package de.aetherion.bossengine.instance.saint;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -79,9 +79,9 @@ final class SaintProps {
         final Vector3f center;
         final float radius;
         final int life;
-        private final List<BlockDisplay> rim = new ArrayList<>();
-        private final BlockDisplay fillA;
-        private final BlockDisplay fillB;
+        private final List<Display> rim = new ArrayList<>();
+        private final Display fillA;
+        private final Display fillB;
         private int age;
 
         Telegraph(SaintFx fx, Vector3f center, float radius, int life, boolean crimson) {
@@ -92,7 +92,7 @@ final class SaintProps {
             Color glow = crimson ? CRIMSON : GOLD;
             int segs = radius > 4f ? 16 : 12;
             for (int i = 0; i < segs; i++) {
-                BlockDisplay d = fx.block(Material.GOLD_BLOCK, glow, 15);
+                Display d = fx.block(Material.GOLD_BLOCK, glow, 15);
                 float a0 = i * SaintMath.TAU / segs;
                 float a1 = (i + 1) * SaintMath.TAU / segs;
                 Vector3f p0 = new Vector3f((float) Math.sin(a0) * radius, 0.05f, (float) Math.cos(a0) * radius).add(this.center.x, 0, this.center.z);
@@ -123,7 +123,7 @@ final class SaintProps {
                 SaintFx.push(fillB, SaintFx.flat(center, d, 0.021f, d, SaintMath.PI / 4f), life - 2);
             }
             if (age == life - 5) {
-                for (BlockDisplay d : rim) {
+                for (Display d : rim) {
                     SaintFx.glow(d, WHITE);
                 }
             }
@@ -132,7 +132,7 @@ final class SaintProps {
 
         @Override
         public void remove() {
-            for (BlockDisplay d : rim) {
+            for (Display d : rim) {
                 SaintFx.kill(d);
             }
             SaintFx.kill(fillA);
@@ -144,7 +144,7 @@ final class SaintProps {
 
     /** A flat strip on the floor from a to b that grows toward b, then flashes. */
     static final class Lane implements Prop {
-        private final BlockDisplay strip;
+        private final Display strip;
         private final int life;
         private int age;
 
@@ -186,7 +186,7 @@ final class SaintProps {
 
     /** An expanding, collapsing ring wall. One start push, one end push. */
     static final class Shockwave implements Prop {
-        private final List<BlockDisplay> segs = new ArrayList<>();
+        private final List<Display> segs = new ArrayList<>();
         private final Vector3f center;
         private final float r1;
         private final int life;
@@ -200,7 +200,7 @@ final class SaintProps {
             this.height = height;
             int n = 20;
             for (int i = 0; i < n; i++) {
-                BlockDisplay d = fx.block(material, glow, 15);
+                Display d = fx.block(material, glow, 15);
                 SaintFx.push(d, seg(i, n, r0, height), 0);
                 segs.add(d);
             }
@@ -226,7 +226,7 @@ final class SaintProps {
 
         @Override
         public void remove() {
-            for (BlockDisplay d : segs) {
+            for (Display d : segs) {
                 SaintFx.kill(d);
             }
         }
@@ -241,8 +241,8 @@ final class SaintProps {
     static final class GiantNeedle implements Prop {
         final Vector3f base;
         final float height = 5.2f;
-        private final BlockDisplay shaft;
-        private final BlockDisplay eye;
+        private final Display shaft;
+        private final Display eye;
         private final int fall;
         private final int stay;
         private int age;
@@ -365,7 +365,7 @@ final class SaintProps {
         final Vector3f from;
         final Vector3f to;
         final int flight;
-        private final BlockDisplay d;
+        private final Display d;
         private int age;
         private final boolean sticks;
 
@@ -412,7 +412,7 @@ final class SaintProps {
 
     /** A glass ghost of a pose, left behind by stop-motion movement. Fades by shrinking. */
     static final class Afterimage implements Prop {
-        private final List<BlockDisplay> ghosts = new ArrayList<>();
+        private final List<Display> ghosts = new ArrayList<>();
         private final List<Matrix4f> ends = new ArrayList<>();
         private final int life;
         private int age;
@@ -429,7 +429,7 @@ final class SaintProps {
                     continue;
                 }
                 Matrix4f m = rig.matrixOf(p);
-                BlockDisplay g = fx.block(crimson ? Material.RED_STAINED_GLASS : Material.WHITE_STAINED_GLASS, null, 15);
+                Display g = fx.block(crimson ? Material.RED_STAINED_GLASS : Material.WHITE_STAINED_GLASS, null, 15);
                 SaintFx.push(g, m, 0);
                 Vector3f c = m.transformPosition(new Vector3f(0.5f, 0.5f, 0.5f));
                 ends.add(new Matrix4f().translation(c.x, c.y + 0.4f, c.z).scale(0.001f));
@@ -450,7 +450,7 @@ final class SaintProps {
 
         @Override
         public void remove() {
-            for (BlockDisplay g : ghosts) {
+            for (Display g : ghosts) {
                 SaintFx.kill(g);
             }
         }
@@ -460,7 +460,7 @@ final class SaintProps {
 
     /** A porcelain fragment on a two-leg arc (up, then down to the boards), then lies still. */
     static final class Shard implements Prop {
-        private final BlockDisplay d;
+        private final Display d;
         private final Vector3f from;
         private final Vector3f peak;
         private final Vector3f land;

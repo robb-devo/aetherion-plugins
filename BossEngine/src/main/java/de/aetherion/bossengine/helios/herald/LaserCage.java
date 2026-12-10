@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.herald;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -9,7 +10,6 @@ import de.aetherion.bossengine.helios.world.ArenaLayout;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.joml.Vector3f;
@@ -36,7 +36,7 @@ final class LaserCage extends Attack {
 
     private final HeraldScript s;
     private final List<Shapes.Beam> beams = new ArrayList<>();
-    private final List<BlockDisplay> emitters = new ArrayList<>();
+    private final List<Display> emitters = new ArrayList<>();
     private int tell;
     private int live;
     private float spacing;
@@ -73,7 +73,7 @@ final class LaserCage extends Attack {
         }
         int em = stage.budget().scaled(16, 8);
         for (int i = 0; i < em; i++) {
-            BlockDisplay d = g.block(Material.GOLD_BLOCK.createBlockData(), GOLD, 15, false);
+            Display d = g.block(Material.GOLD_BLOCK.createBlockData(), GOLD, 15, false);
             if (d != null) {
                 emitters.add(d);
             }

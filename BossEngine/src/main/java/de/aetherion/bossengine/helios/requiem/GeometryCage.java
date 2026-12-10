@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -8,7 +9,6 @@ import de.aetherion.bossengine.helios.encounter.Attack;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -43,7 +43,7 @@ final class GeometryCage extends Attack {
     private Kind kind;
     private final int beats;
     private final Vector3f center = new Vector3f();
-    private final List<BlockDisplay> edges = new ArrayList<>();
+    private final List<Display> edges = new ArrayList<>();
     private final List<Vector3f[]> live = new ArrayList<>();
     private int tell;
     private int run;
@@ -51,7 +51,7 @@ final class GeometryCage extends Attack {
     private final Quaternionf rot = new Quaternionf();
     private final Vector3f axisA = new Vector3f();
     private final Vector3f axisB = new Vector3f();
-    private BlockDisplay core;
+    private Display core;
 
     GeometryCage(HeliosScript h, Kind kind, int beats) {
         super(h);
@@ -100,7 +100,7 @@ final class GeometryCage extends Attack {
                         i % 2 == 0 ? AMBER : CYAN, 15, true));
             }
         }
-        for (BlockDisplay d : edges) {
+        for (Display d : edges) {
             stage.push(d, HeliosStage.gone(center), 0);
         }
         enc.score().sweep(center, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.9f, 1.1f, 0.6f, 1.2f, tell, 4);
@@ -137,7 +137,7 @@ final class GeometryCage extends Attack {
         }
         if (t == end) {
             // Collapse into a point and burst.
-            for (BlockDisplay d : edges) {
+            for (Display d : edges) {
                 stage.push(d, HeliosStage.gone(center), 3);
             }
             stage.push(core, HeliosStage.cube(center, 0.2f, new Quaternionf()), 0);
@@ -171,7 +171,7 @@ final class GeometryCage extends Attack {
             stage.push(edges.get(i), HeliosStage.beam(p0, p1, w), 1);
         }
         if (t == end) {
-            for (BlockDisplay d : edges) {
+            for (Display d : edges) {
                 stage.push(d, HeliosStage.gone(center), 4);
             }
         }

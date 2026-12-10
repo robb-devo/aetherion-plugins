@@ -284,7 +284,7 @@ public final class HeliosEncounter {
 
     private void prepare() {
         for (Player p : party.present()) {
-            p.sendMessage(TextUtil.component("&6✦ &eThe dying star calls. &7The arena is forming…"));
+            de.aetherion.bossengine.util.BossSay.said(p, "&6✦ &eThe dying star calls. &7The arena is forming…");
         }
         ArenaBuilder builder = module.builder();
         builder.clear(world, cx, cy, cz, null);
@@ -765,7 +765,8 @@ public final class HeliosEncounter {
             m.echo = true;
         }
         for (Player o : audience()) {
-            o.sendMessage(TextUtil.component("&6✦ &7" + p.getName() + " &8is scattered into light."));
+            de.aetherion.bossengine.util.BossSay.note(o, "Helios", "&7" + p.getName() + " &8"
+                    + de.aetherion.bossengine.util.BossTitlesDe.line(o, "is scattered into light."));
         }
     }
 

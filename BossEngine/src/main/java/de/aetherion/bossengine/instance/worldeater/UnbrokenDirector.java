@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance.worldeater;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.fx.FakeDestruction;
 import de.aetherion.bossengine.instance.BossInstance;
@@ -11,7 +12,6 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -130,7 +130,7 @@ public final class UnbrokenDirector {
     private int mI;
     private int mJ;
     private int side = UnbrokenBody.R;
-    private BlockDisplay slab;
+    private Display slab;
     private final List<int[]> ripped = new ArrayList<>();
     private int ripRestoreAt = -1;
     private float weightRing;
@@ -195,7 +195,7 @@ public final class UnbrokenDirector {
         WorldEaterSite s = WorldEaterSite.get();
         site = s != null && s.atSite(instance.getSpawnLocation(), false);
         Location anchor = site ? SiteLayout.plazaAnchor(instance.getSpawnLocation().getWorld()) : instance.getSpawnLocation().clone();
-        fx = new WeFx(anchor, instance.getKeys(), instance.getInstanceId())
+        fx = new WeFx(anchor, instance.getKeys(), instance.getInstanceId()).set("unbroken")
                 .audience(96.0)
                 .combat(site ? 24.0 : Math.max(18.0, instance.getConditions().getLeashRadius()), 12.0, 30.0);
         props = new WeProps();
@@ -456,7 +456,7 @@ public final class UnbrokenDirector {
 
     /** One display per statue block, identical to it, so the swap from blocks is invisible. */
     private final class Crust {
-        final BlockDisplay d;
+        final Display d;
         final Vector3f center;
         final Vector3f fly;
         final int dropAt;

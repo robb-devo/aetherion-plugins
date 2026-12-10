@@ -1,12 +1,12 @@
 package de.aetherion.bossengine.helios.herald;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
 
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -141,13 +141,13 @@ public final class HeraldRig {
 
     /** One rigid part: display + where it sits on its bone. */
     private static final class Part {
-        final BlockDisplay d;
+        final Display d;
         final Vector3f size;
         Material base;
         final Vector3f worldCenter = new Vector3f();
         final Quaternionf worldRot = new Quaternionf();
 
-        Part(BlockDisplay d, Vector3f size, Material base) {
+        Part(Display d, Vector3f size, Material base) {
             this.d = d;
             this.size = size;
             this.base = base;
@@ -162,11 +162,11 @@ public final class HeraldRig {
         public boolean hot;
         /** When true the script moves this blade; otherwise it rests as a wing. */
         public boolean free;
-        final BlockDisplay grip;
-        final BlockDisplay guard;
-        final BlockDisplay edge;
+        final Display grip;
+        final Display guard;
+        final Display edge;
 
-        Blade(BlockDisplay grip, BlockDisplay guard, BlockDisplay edge) {
+        Blade(Display grip, Display guard, Display edge) {
             this.grip = grip;
             this.guard = guard;
             this.edge = edge;
@@ -229,37 +229,38 @@ public final class HeraldRig {
         halo = new Shapes.Ring(stage, group, ghost ? 8 : 12, Material.GOLD_BLOCK, ghost ? null : EDGE, 15, true);
     }
 
-    private Part part(Material m, float sx, float sy, float sz, Color glow, int bright) {
-        BlockDisplay d = group.block(m.createBlockData(), glow, bright, true);
+    /** A part of his body: his own model of it (helios/h_<name>, see BossBlocks). */
+    private Part part(String name, Material m, float sx, float sy, float sz, Color glow, int bright) {
+        Display d = group.piece("h_" + name, m, bright);
         Part p = new Part(d, new Vector3f(sx, sy, sz), m);
         parts.add(p);
         return p;
     }
 
     private void build() {
-        pelvis = part(Material.POLISHED_BLACKSTONE, 0.62f, 0.28f, 0.4f, null, -1);
-        abdomen = part(Material.CHISELED_POLISHED_BLACKSTONE, 0.55f, 0.42f, 0.36f, null, -1);
-        chest = part(Material.NETHERITE_BLOCK, 0.92f, 0.62f, 0.5f, null, -1);
-        coreFrame = part(Material.GOLD_BLOCK, 0.42f, 0.42f, 0.08f, null, 13);
-        core = part(Material.OCHRE_FROGLIGHT, 0.28f, 0.28f, 0.12f, CORE, 15);
-        head = part(Material.NETHERITE_BLOCK, 0.4f, 0.46f, 0.44f, null, -1);
-        visor = part(Material.WHITE_CONCRETE, 0.3f, 0.05f, 0.03f, VISOR, 15);
+        pelvis = part("pelvis", Material.POLISHED_BLACKSTONE, 0.62f, 0.28f, 0.4f, null, -1);
+        abdomen = part("abdomen", Material.CHISELED_POLISHED_BLACKSTONE, 0.55f, 0.42f, 0.36f, null, -1);
+        chest = part("chest", Material.NETHERITE_BLOCK, 0.92f, 0.62f, 0.5f, null, -1);
+        coreFrame = part("coreframe", Material.GOLD_BLOCK, 0.42f, 0.42f, 0.08f, null, 13);
+        core = part("core", Material.OCHRE_FROGLIGHT, 0.28f, 0.28f, 0.12f, CORE, 15);
+        head = part("head", Material.NETHERITE_BLOCK, 0.4f, 0.46f, 0.44f, null, -1);
+        visor = part("visor", Material.WHITE_CONCRETE, 0.3f, 0.05f, 0.03f, VISOR, 15);
         for (int s = 0; s < 2; s++) {
-            pauldron[s] = part(Material.GOLD_BLOCK, 0.46f, 0.22f, 0.52f, null, 12);
-            upper[s] = part(Material.POLISHED_BLACKSTONE, 0.22f, 0.56f, 0.22f, null, -1);
-            fore[s] = part(Material.NETHERITE_BLOCK, 0.25f, 0.54f, 0.25f, null, -1);
-            gauntlet[s] = part(Material.GOLD_BLOCK, 0.27f, 0.2f, 0.27f, null, 12);
-            thigh[s] = part(Material.POLISHED_BLACKSTONE, 0.27f, 0.62f, 0.27f, null, -1);
-            shin[s] = part(Material.NETHERITE_BLOCK, 0.25f, 0.6f, 0.25f, null, -1);
-            foot[s] = part(Material.GOLD_BLOCK, 0.24f, 0.1f, 0.4f, null, 12);
+            pauldron[s] = part("pauldron", Material.GOLD_BLOCK, 0.46f, 0.22f, 0.52f, null, 12);
+            upper[s] = part("upper", Material.POLISHED_BLACKSTONE, 0.22f, 0.56f, 0.22f, null, -1);
+            fore[s] = part("fore", Material.NETHERITE_BLOCK, 0.25f, 0.54f, 0.25f, null, -1);
+            gauntlet[s] = part("gauntlet", Material.GOLD_BLOCK, 0.27f, 0.2f, 0.27f, null, 12);
+            thigh[s] = part("thigh", Material.POLISHED_BLACKSTONE, 0.27f, 0.62f, 0.27f, null, -1);
+            shin[s] = part("shin", Material.NETHERITE_BLOCK, 0.25f, 0.6f, 0.25f, null, -1);
+            foot[s] = part("foot", Material.GOLD_BLOCK, 0.24f, 0.1f, 0.4f, null, 12);
         }
         for (int i = 0; i < ray.length; i++) {
-            ray[i] = part(Material.GOLD_BLOCK, 0.05f, 0.34f - Math.abs(i - 2) * 0.06f, 0.05f, ghost ? null : EDGE, 15);
+            ray[i] = part("ray", Material.GOLD_BLOCK, 0.05f, 0.34f - Math.abs(i - 2) * 0.06f, 0.05f, ghost ? null : EDGE, 15);
         }
         for (int i = 0; i < blades.length; i++) {
-            BlockDisplay grip = group.block(Material.BLACKSTONE.createBlockData(), null, -1, true);
-            BlockDisplay guard = group.block(Material.GOLD_BLOCK.createBlockData(), null, 12, true);
-            BlockDisplay edge = group.block(Material.SMOOTH_QUARTZ.createBlockData(), ghost ? null : EDGE, 15, true);
+            Display grip = group.piece("h_grip", Material.BLACKSTONE, -1);
+            Display guard = group.piece("h_guard", Material.GOLD_BLOCK, 12);
+            Display edge = group.piece("h_edge", Material.SMOOTH_QUARTZ, 15);
             blades[i] = new Blade(grip, guard, edge);
         }
     }

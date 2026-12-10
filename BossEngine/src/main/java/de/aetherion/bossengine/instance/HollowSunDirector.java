@@ -3,6 +3,7 @@ package de.aetherion.bossengine.instance;
 import de.aetherion.core.api.HudStage;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.bossengine.body.BossBlocks;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.BossTells;
 import de.aetherion.bossengine.combat.Openings;
@@ -24,7 +25,6 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -68,6 +68,8 @@ import java.util.concurrent.ThreadLocalRandom;
 final class HollowSunDirector {
 
     private static final String ID = "hollow_sun";
+    /** The set of his models in {@link BossBlocks}. */
+    private static final String SET = "sun";
 
     private static final Color GOLD = Color.fromRGB(255, 196, 64);
     private static final Color SOLAR = Color.fromRGB(255, 236, 160);
@@ -124,14 +126,16 @@ final class HollowSunDirector {
 
     /* Every non-rig display. Cleared as one list so nothing can leak. */
     private final List<Display> fx = new ArrayList<>();
+    /** Which piece each display shows, so a change of matter finds the piece's own look. */
+    private final Map<UUID, String> pieces = new HashMap<>();
     private final List<Meteor> meteors = new ArrayList<>();
     private final List<Arc> arcs = new ArrayList<>();
     private final List<Lance> lances = new ArrayList<>();
     private final List<Shockwave> waves = new ArrayList<>();
     private final List<Afterglow> afterglows = new ArrayList<>();
     private final List<Shard> shards = new ArrayList<>();
-    private final List<BlockDisplay> windupLances = new ArrayList<>();
-    private final List<BlockDisplay> flareBeams = new ArrayList<>();
+    private final List<Display> windupLances = new ArrayList<>();
+    private final List<Display> flareBeams = new ArrayList<>();
     private final List<Husk> husks = new ArrayList<>();
     private final Map<Long, Scorch> scorches = new HashMap<>();
     private final Map<String, Long> hitGate = new HashMap<>();
@@ -147,13 +151,13 @@ final class HollowSunDirector {
     private double skyRise = 16.0;
 
     /* Rig. */
-    private BlockDisplay coreA;
-    private BlockDisplay coreB;
-    private BlockDisplay shell;
-    private BlockDisplay maceShaft;
-    private BlockDisplay maceHead;
-    private BlockDisplay maceStar;
-    private final List<BlockDisplay> crown = new ArrayList<>();
+    private Display coreA;
+    private Display coreB;
+    private Display shell;
+    private Display maceShaft;
+    private Display maceHead;
+    private Display maceStar;
+    private final List<Display> crown = new ArrayList<>();
     private Form visualForm = Form.MAIN;
     private Form silhouette;
     private float spin;
@@ -228,7 +232,7 @@ final class HollowSunDirector {
     private int novaTick;
     private double novaDamage;
     private double novaNeed;
-    private BlockDisplay novaShell;
+    private Display novaShell;
     private long lastNovaFeedback;
 
     /* Cinematics. */
@@ -237,17 +241,17 @@ final class HollowSunDirector {
     private Location cinStart;
     private int deathTick = -1;
     private Location deathFocus;
-    private BlockDisplay introStar;
+    private Display introStar;
     private Location introPrev;
     private final ItemStack[] deathArmor = new ItemStack[4];
     /* Supernova: purely visual. Nothing here touches a player. Every display is also in fx. */
-    private final List<BlockDisplay> deathNovaShells = new ArrayList<>();
-    private final List<BlockDisplay> deathNovaRings = new ArrayList<>();
-    private final List<BlockDisplay> deathNovaRays = new ArrayList<>();
+    private final List<Display> deathNovaShells = new ArrayList<>();
+    private final List<Display> deathNovaRings = new ArrayList<>();
+    private final List<Display> deathNovaRays = new ArrayList<>();
     private final List<Vector3f> deathNovaRayReach = new ArrayList<>();
     private final List<Ejecta> deathNovaEjecta = new ArrayList<>();
-    private final BlockDisplay[] deathNovaBeams = new BlockDisplay[2];
-    private BlockDisplay deathNovaSeed;
+    private final Display[] deathNovaBeams = new Display[2];
+    private Display deathNovaSeed;
     private Quaternionf deathNovaTilt = new Quaternionf();
     private float deathNovaSpin;
     private Location deathNovaFocus;
@@ -339,6 +343,8 @@ final class HollowSunDirector {
     }
 
     void abort() {
+        sky.clear();
+        skyForm = null;
         clearCombatFx();
         clearRig();
         clearHusks();
@@ -416,11 +422,34 @@ final class HollowSunDirector {
     /**
      * @return true when the death cinematic finished and the body should be removed
      */
+    /**
+     * The sky over the Knight's Fall belongs to the fight: a low red sun while he stands, a sky that burns when he
+     * swells, midnight when he collapses, and the world's own hour again once the star is gone.
+     */
+    private final de.aetherion.bossengine.fx.FightSky sky = new de.aetherion.bossengine.fx.FightSky();
+    private Form skyForm;
+    private static final long SKY_FALL = 12_700L;
+    private static final long SKY_BURN = 13_050L;
+    private static final long SKY_DARK = 18_000L;
+
+    private void tickSky(Form form) {
+        if (form != skyForm) {
+            skyForm = form;
+            sky.to(form == Form.COLLAPSE ? SKY_DARK : form == Form.GIANT ? SKY_BURN : SKY_FALL, 70);
+        }
+        sky.tick(center != null ? center : instance.getSpawnLocation());
+    }
+
     boolean tick() {
         if (!isMine()) {
             return false;
         }
         if (isDying()) {
+            if (skyForm != null) {
+                skyForm = null;
+                sky.home(160);
+            }
+            sky.tick(center != null ? center : instance.getSpawnLocation());
             return tickDeath();
         }
         LivingEntity entity = instance.getEntity();
@@ -428,6 +457,7 @@ final class HollowSunDirector {
             return false;
         }
         clock++;
+        tickSky(form());
         if (center == null) {
             measureArena();
         }
@@ -664,7 +694,7 @@ final class HollowSunDirector {
         if (introTick == 1) {
             startWhoosh(land, 1.0f, 0.75f);
             world.playSound(land, Sound.BLOCK_BEACON_ACTIVATE, 1.4f, 0.5f);
-            introStar = spawnBlock(sky, Material.SHROOMLIGHT.createBlockData(), GOLD, 1);
+            introStar = spawnBlock(sky, "star", Material.SHROOMLIGHT.createBlockData(), GOLD, 1);
             introPrev = sky.clone();
         }
         if (introTick <= INTRO_IMPACT) {
@@ -923,7 +953,7 @@ final class HollowSunDirector {
         maceHeld = false;
         coreOverride = null;
         bodyPitch = 0.0f;
-        for (BlockDisplay rod : windupLances) {
+        for (Display rod : windupLances) {
             discard(rod);
         }
         windupLances.clear();
@@ -948,7 +978,7 @@ final class HollowSunDirector {
         }
         folded = false;
         rigScale = 1.0;
-        for (BlockDisplay beam : flareBeams) {
+        for (Display beam : flareBeams) {
             discard(beam);
         }
         flareBeams.clear();
@@ -960,7 +990,7 @@ final class HollowSunDirector {
         maceHeld = false;
         coreOverride = null;
         bodyPitch = 0.0f;
-        for (BlockDisplay rod : windupLances) {
+        for (Display rod : windupLances) {
             discard(rod);
         }
         windupLances.clear();
@@ -1353,13 +1383,13 @@ final class HollowSunDirector {
         laneOffsets = form == Form.COLLAPSE ? new double[]{0.0, -22.0, 22.0} : new double[]{0.0};
         lanceLen = form == Form.GIANT ? 20.0 : form == Form.COLLAPSE ? 17.0 : 18.0;
         maceHeld = false;
-        for (BlockDisplay rod : windupLances) {
+        for (Display rod : windupLances) {
             discard(rod);
         }
         windupLances.clear();
         Location core = corePos(entity);
         for (int i = 0; i < laneOffsets.length; i++) {
-            windupLances.add(spawnBlock(core, Material.END_ROD.createBlockData(), tellColor(form), 2));
+            windupLances.add(spawnBlock(core, "lance", Material.END_ROD.createBlockData(), tellColor(form), 2));
         }
         World world = entity.getWorld();
         world.playSound(entity.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.0f, 0.8f);
@@ -1387,7 +1417,7 @@ final class HollowSunDirector {
             for (int i = 0; i < laneOffsets.length; i++) {
                 Vector dir = rotateY(aim, Math.toRadians(laneOffsets[i]));
                 drawLane(from, dir, lanceLen, 1.0, p, actionTick, remaining, edge);
-                BlockDisplay rod = i < windupLances.size() ? windupLances.get(i) : null;
+                Display rod = i < windupLances.size() ? windupLances.get(i) : null;
                 if (rod == null || !rod.isValid()) {
                     continue;
                 }
@@ -1397,7 +1427,9 @@ final class HollowSunDirector {
                 rod.teleport(flat(hold));
                 Vector3f axis = new Vector3f((float) dir.getX(), -0.06f, (float) dir.getZ()).normalize();
                 ease(rod, rod(axis, -1.6f, (float) (1.4 + 1.8 * p), 1.7f), 2);
-                rod.setGlowColorOverride(remaining <= 8 ? HOT : edge);
+                if (remaining == 8) {
+                    setBlock(rod, Material.WHITE_STAINED_GLASS, null);
+                }
                 if (actionTick % 2 == 0) {
                     Location tip = hold.clone().add(dir.clone().multiply(1.6 + 1.8 * p));
                     converge(world, tip, 1.4, form == Form.COLLAPSE ? Particle.REVERSE_PORTAL : Particle.END_ROD, 3);
@@ -1423,7 +1455,7 @@ final class HollowSunDirector {
             double power = power(44, 50, 52);
             for (int i = 0; i < laneOffsets.length; i++) {
                 Vector dir = rotateY(aim, Math.toRadians(laneOffsets[i]));
-                BlockDisplay rod = i < windupLances.size() ? windupLances.get(i) : null;
+                Display rod = i < windupLances.size() ? windupLances.get(i) : null;
                 if (rod != null && rod.isValid()) {
                     rod.setTeleportDuration(1);
                 }
@@ -1692,9 +1724,9 @@ final class HollowSunDirector {
             }
             if (p >= 0.3) {
                 if (m.rock == null) {
-                    m.rock = spawnBlock(m.sky, (m.dark ? Material.CRYING_OBSIDIAN : Material.MAGMA_BLOCK).createBlockData(),
+                    m.rock = spawnBlock(m.sky, "meteor", (m.dark ? Material.CRYING_OBSIDIAN : Material.MAGMA_BLOCK).createBlockData(),
                             m.dark ? PHOTON : EMBER, 1);
-                    m.crust = spawnBlock(m.sky, (m.dark ? Material.BLACK_CONCRETE : Material.BLACKSTONE).createBlockData(), null, 1);
+                    m.crust = spawnBlock(m.sky, "crust", (m.dark ? Material.BLACK_CONCRETE : Material.BLACKSTONE).createBlockData(), null, 1);
                     m.prev = m.sky.clone();
                 }
                 double q = (p - 0.3) / 0.7;
@@ -1910,7 +1942,7 @@ final class HollowSunDirector {
         Location base = center.clone().add(0, 0.05, 0);
         if (t == 24) {
             for (int k = 0; k < 2; k++) {
-                flareBeams.add(spawnBlock(base, Material.ORANGE_STAINED_GLASS.createBlockData(), FLARE, 2));
+                flareBeams.add(spawnBlock(base, "beam", Material.ORANGE_STAINED_GLASS.createBlockData(), FLARE, 2));
             }
         }
         if (t >= 24 && t < 50) {
@@ -1931,10 +1963,9 @@ final class HollowSunDirector {
             return;
         }
         if (t == 50) {
-            for (BlockDisplay beam : flareBeams) {
+            for (Display beam : flareBeams) {
                 if (beam.isValid()) {
-                    beam.setBlock(Material.SHROOMLIGHT.createBlockData());
-                    beam.setGlowing(true);
+                    setBlock(beam, Material.SHROOMLIGHT, null);
                 }
             }
             de.aetherion.bossengine.fx.ShapeFx.puff(corePos(entity), Particle.FLASH, 1, Math.max(0, 0), null);
@@ -1970,11 +2001,8 @@ final class HollowSunDirector {
             flarePrev = flareAngle;
             flareAngle += flareSpin * Math.toRadians(speed);
             for (int k = 0; k < flareBeams.size(); k++) {
-                BlockDisplay beam = flareBeams.get(k);
+                Display beam = flareBeams.get(k);
                 poseBeam(beam, base, flareAngle + k * Math.PI, 0.8, reach - 0.8, 0.9f, 0.55f);
-                if (beam.isValid()) {
-                    beam.setGlowColorOverride(pausing && u % 2 == 0 ? HOT : FLARE);
-                }
             }
             if (pausing && u % 2 == 0) {
                 for (int k = 0; k < 2; k++) {
@@ -2007,7 +2035,7 @@ final class HollowSunDirector {
             hoverGoal = 1.2;
             return;
         }
-        for (BlockDisplay beam : flareBeams) {
+        for (Display beam : flareBeams) {
             discard(beam);
         }
         flareBeams.clear();
@@ -2068,7 +2096,7 @@ final class HollowSunDirector {
         }
     }
 
-    private void poseBeam(BlockDisplay beam, Location base, double angle, double r0, double len, float height, float width) {
+    private void poseBeam(Display beam, Location base, double angle, double r0, double len, float height, float width) {
         if (beam == null || !beam.isValid()) {
             return;
         }
@@ -2142,7 +2170,7 @@ final class HollowSunDirector {
                     world.playSound(arc.from, Sound.BLOCK_LAVA_POP, 1.2f, 0.7f);
                 }
                 if (arc.age == arc.tell) {
-                    arc.blob = spawnBlock(arc.from, Material.MAGMA_BLOCK.createBlockData(), EMBER, 1);
+                    arc.blob = spawnBlock(arc.from, "blob", Material.MAGMA_BLOCK.createBlockData(), EMBER, 1);
                     world.playSound(arc.from, Sound.ENTITY_BLAZE_SHOOT, 1.2f, 0.6f);
                     world.playSound(arc.from, Sound.ITEM_BUCKET_EMPTY_LAVA, 1.2f, 0.7f);
                     de.aetherion.bossengine.fx.ShapeFx.puff(arc.from, Particle.LAVA, 10, Math.max(0.5, 0.5), null);
@@ -2251,10 +2279,10 @@ final class HollowSunDirector {
         if (actionTick == 8 && well == null) {
             well = new Well(wellSpot.clone());
             World world = wellSpot.getWorld();
-            well.core = spawnBlock(wellSpot.clone().add(0, 1.3, 0), Material.BLACK_CONCRETE.createBlockData(), PHOTON, 2);
+            well.core = spawnBlock(wellSpot.clone().add(0, 1.3, 0), "well", Material.BLACK_CONCRETE.createBlockData(), PHOTON, 2);
             for (int i = 0; i < 10; i++) {
                 Material m = i % 3 == 0 ? Material.AMETHYST_BLOCK : Material.PURPLE_STAINED_GLASS;
-                well.disk.add(spawnBlock(wellSpot.clone().add(0, 1.3, 0), m.createBlockData(), null, 2));
+                well.disk.add(spawnBlock(wellSpot.clone().add(0, 1.3, 0), "disk", m.createBlockData(), null, 2));
             }
             world.playSound(wellSpot, Sound.BLOCK_BEACON_ACTIVATE, 1.2f, 0.5f);
             world.playSound(wellSpot, Sound.ENTITY_WARDEN_HEARTBEAT, 1.3f, 0.6f);
@@ -2352,7 +2380,7 @@ final class HollowSunDirector {
             return;
         }
         discard(well.core);
-        for (BlockDisplay piece : well.disk) {
+        for (Display piece : well.disk) {
             discard(piece);
         }
         well = null;
@@ -2545,7 +2573,7 @@ final class HollowSunDirector {
                 if (novaTick >= 18) {
                     novaStage = 1;
                     novaTick = 0;
-                    novaShell = spawnBlock(corePos(entity), Material.WHITE_STAINED_GLASS.createBlockData(), HOT, 2);
+                    novaShell = spawnBlock(corePos(entity), "novashell", Material.WHITE_STAINED_GLASS.createBlockData(), HOT, 2);
                     world.playSound(feet, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.3f, 0.5f);
                 }
             }
@@ -2559,9 +2587,6 @@ final class HollowSunDirector {
                 double integrity = Math.max(0.0, 1.0 - novaDamage / novaNeed);
                 float shellSize = (float) (1.2 + 2.2 * p);
                 place(novaShell, over, centered(new Quaternionf().rotateY(clock * 0.07f).rotateX(0.4f), shellSize), 2);
-                if (novaShell != null && novaShell.isValid()) {
-                    novaShell.setGlowColorOverride(novaTick > charge - 20 && novaTick % 2 == 0 ? HOT : SOLAR);
-                }
                 if (novaTick % 2 == 0) {
                     ringArc(over.clone().subtract(0, 0.2, 0), shellSize * 0.9, 0.0, 0.0, integrity,
                             new Particle.DustOptions(OPENING, 1.2f), 0.0);
@@ -2646,7 +2671,7 @@ final class HollowSunDirector {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < 12; i++) {
             Material m = i % 2 == 0 ? Material.WHITE_STAINED_GLASS : Material.BLACK_STAINED_GLASS;
-            BlockDisplay piece = spawnBlock(over, m.createBlockData(), null, 1);
+            Display piece = spawnBlock(over, "shard", m.createBlockData(), null, 1);
             Vector v = new Vector(random.nextDouble(-1, 1), random.nextDouble(0.2, 1.0), random.nextDouble(-1, 1)).normalize().multiply(0.45);
             shards.add(new Shard(piece, over.clone(), v, 30));
         }
@@ -3007,7 +3032,7 @@ final class HollowSunDirector {
         if (t >= 60 && t < STARFALL_COLLAPSE) {
             coreBoost += ThreadLocalRandom.current().nextDouble(-0.25, 0.25);
             if (shell != null && shell.isValid()) {
-                shell.setBlock((t % 4 < 2 ? Material.WHITE_STAINED_GLASS : Material.RED_STAINED_GLASS).createBlockData());
+                setBlock(shell, t % 4 < 2 ? Material.WHITE_STAINED_GLASS : Material.RED_STAINED_GLASS, null);
             }
             if (t % 4 == 0) {
                 world.playSound(center, Sound.BLOCK_BASALT_BREAK, 1.2f, 0.5f);
@@ -3227,7 +3252,7 @@ final class HollowSunDirector {
             if (armor != null) {
                 armor.collapse(deathFocus.getY());
             }
-            for (BlockDisplay ray : crown) {
+            for (Display ray : crown) {
                 if (ray != null && ray.isValid()) {
                     Vector v = randomUnit().multiply(0.3).setY(0.35);
                     fx.add(ray);
@@ -3394,14 +3419,14 @@ final class HollowSunDirector {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         deathNovaTilt = new Quaternionf().rotateY((float) random.nextDouble(Math.PI * 2)).rotateX(0.28f);
         deathNovaSpin = 0.0f;
-        deathNovaSeed = spawnBlock(focus, Material.BLACK_CONCRETE.createBlockData(), VOID, 1);
+        deathNovaSeed = spawnBlock(focus, "seed", Material.BLACK_CONCRETE.createBlockData(), VOID, 1);
 
         for (int i = 0; i < 2; i++) {
-            deathNovaShells.add(spawnBlock(focus, Material.PEARLESCENT_FROGLIGHT.createBlockData(), null, 0));
+            deathNovaShells.add(spawnBlock(focus, "dshell", Material.PEARLESCENT_FROGLIGHT.createBlockData(), null, 0));
         }
         for (Material mat : NOVA_SHELL_MATS) {
             for (int k = 0; k < 2; k++) {
-                deathNovaShells.add(spawnBlock(focus, mat.createBlockData(), null, 0));
+                deathNovaShells.add(spawnBlock(focus, "dshell", mat.createBlockData(), null, 0));
             }
         }
 
@@ -3409,7 +3434,7 @@ final class HollowSunDirector {
             Material mat = ring == 0 ? Material.PEARLESCENT_FROGLIGHT : Material.PURPLE_STAINED_GLASS;
             Color glow = ring == 0 ? SOLAR : VIOLET;
             for (int seg = 0; seg < NOVA_RING_SEGS[ring]; seg++) {
-                deathNovaRings.add(spawnBlock(focus, mat.createBlockData(), glow, 0));
+                deathNovaRings.add(spawnBlock(focus, "dring", mat.createBlockData(), glow, 0));
             }
         }
 
@@ -3425,15 +3450,15 @@ final class HollowSunDirector {
                 len = Math.min(len, (height - 3.0) / -y);
             }
             deathNovaRayReach.add(new Vector3f((float) (Math.cos(a) * r), (float) y, (float) (Math.sin(a) * r)).mul((float) len));
-            deathNovaRays.add(spawnBlock(focus, Material.PEARLESCENT_FROGLIGHT.createBlockData(), HOT, 0));
+            deathNovaRays.add(spawnBlock(focus, "dray", Material.PEARLESCENT_FROGLIGHT.createBlockData(), HOT, 0));
         }
         deathNovaRayReach.add(deathNovaTilt.transform(new Vector3f(0, 1, 0)).mul((float) (reach * 1.6)));
-        deathNovaRays.add(spawnBlock(focus, Material.WHITE_STAINED_GLASS.createBlockData(), PHOTON, 0));
+        deathNovaRays.add(spawnBlock(focus, "dray", Material.WHITE_STAINED_GLASS.createBlockData(), PHOTON, 0));
         deathNovaRayReach.add(deathNovaTilt.transform(new Vector3f(0, -1, 0)).mul((float) (height * 0.6)));
-        deathNovaRays.add(spawnBlock(focus, Material.WHITE_STAINED_GLASS.createBlockData(), PHOTON, 0));
+        deathNovaRays.add(spawnBlock(focus, "dray", Material.WHITE_STAINED_GLASS.createBlockData(), PHOTON, 0));
 
         for (int i = 0; i < 2; i++) {
-            deathNovaBeams[i] = spawnBlock(focus, Material.WHITE_STAINED_GLASS.createBlockData(), PHOTON, 0);
+            deathNovaBeams[i] = spawnBlock(focus, "dbeam", Material.WHITE_STAINED_GLASS.createBlockData(), PHOTON, 0);
         }
 
         Material[] rock = {Material.MAGMA_BLOCK, Material.SHROOMLIGHT, Material.OCHRE_FROGLIGHT,
@@ -3441,7 +3466,7 @@ final class HollowSunDirector {
         Color[] heat = {EMBER, GOLD, SOLAR, VIOLET, HOT};
         for (int i = 0; i < 24; i++) {
             int kind = i % rock.length;
-            BlockDisplay chunk = spawnBlock(focus, rock[kind].createBlockData(), heat[kind], 1);
+            Display chunk = spawnBlock(focus, "chunk", rock[kind].createBlockData(), heat[kind], 1);
             Vector vel = randomUnit().multiply(random.nextDouble(1.5, 2.4));
             deathNovaEjecta.add(new Ejecta(chunk, focus.clone(), vel, heat[kind],
                     (float) random.nextDouble(0.5, 1.0), random.nextInt(16, 27)));
@@ -3539,7 +3564,8 @@ final class HollowSunDirector {
         tiltedRing(world, focus, deathNovaTilt, 4.0, 0.0, 48, new Particle.DustOptions(HOT, 2.0f));
         for (Player player : viewers(focus)) {
             Location eye = player.getEyeLocation();
-            player.spawnParticle(Particle.FLASH, eye.add(eye.getDirection().multiply(1.2)), 2, 0, 0, 0, 0);
+            Location glare = eye.add(eye.getDirection().multiply(1.2));
+            de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.burst(glare, Color.WHITE, 2.6, 5));
         }
         skySound(focus, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.5f);
         skySound(focus, Sound.ENTITY_GENERIC_EXPLODE, 1.6f, 0.8f);
@@ -3557,7 +3583,7 @@ final class HollowSunDirector {
     /* Indices 0-1: the white-hot core flash. Then two cubes per shell layer, crossed so the pair reads round. */
     private void tickNovaShells(World world, Location focus, double reach, int age) {
         for (int i = 0; i < 2 && i < deathNovaShells.size(); i++) {
-            BlockDisplay flash = deathNovaShells.get(i);
+            Display flash = deathNovaShells.get(i);
             if (flash == null || !flash.isValid()) {
                 continue;
             }
@@ -3581,7 +3607,7 @@ final class HollowSunDirector {
                 if (index >= deathNovaShells.size()) {
                     continue;
                 }
-                BlockDisplay layerShell = deathNovaShells.get(index);
+                Display layerShell = deathNovaShells.get(index);
                 if (layerShell == null || !layerShell.isValid()) {
                     continue;
                 }
@@ -3628,7 +3654,7 @@ final class HollowSunDirector {
                 if (index >= deathNovaRings.size()) {
                     return;
                 }
-                BlockDisplay piece = deathNovaRings.get(index);
+                Display piece = deathNovaRings.get(index);
                 if (piece == null || !piece.isValid()) {
                     continue;
                 }
@@ -3636,8 +3662,6 @@ final class HollowSunDirector {
                     setBlock(piece, Material.OCHRE_FROGLIGHT, GOLD);
                 } else if (ring == 0 && age == remnant) {
                     setBlock(piece, Material.ORANGE_STAINED_GLASS, EMBER);
-                } else if (age == remnant + 6) {
-                    piece.setGlowing(false);
                 }
                 place(piece, deathNovaFocus, novaSegment(seg, segs, r, lift, thick, w), 2);
             }
@@ -3648,7 +3672,7 @@ final class HollowSunDirector {
     private void tickNovaRays(int age) {
         int spikes = deathNovaRays.size() - 2;
         for (int i = 0; i < deathNovaRays.size() && i < deathNovaRayReach.size(); i++) {
-            BlockDisplay ray = deathNovaRays.get(i);
+            Display ray = deathNovaRays.get(i);
             if (ray == null || !ray.isValid()) {
                 continue;
             }
@@ -3818,13 +3842,13 @@ final class HollowSunDirector {
     }
 
     private void clearDeathNova() {
-        for (BlockDisplay display : deathNovaShells) {
+        for (Display display : deathNovaShells) {
             discard(display);
         }
-        for (BlockDisplay display : deathNovaRings) {
+        for (Display display : deathNovaRings) {
             discard(display);
         }
-        for (BlockDisplay display : deathNovaRays) {
+        for (Display display : deathNovaRays) {
             discard(display);
         }
         for (Ejecta chunk : deathNovaEjecta) {
@@ -3845,6 +3869,9 @@ final class HollowSunDirector {
 
     private void spawnHusks() {
         clearHusks();
+        if (armor != null) {
+            return;     // the war-plate is his own modelled rig and falls itself (armor.collapse): no armour stands
+        }
         World world = deathFocus.getWorld();
         double scale = foldBase > 0 ? foldBase : instance.getTemplate().getAttributes().getScale();
         ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -3922,7 +3949,7 @@ final class HollowSunDirector {
 
     private void dropMace() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (BlockDisplay part : new BlockDisplay[]{maceShaft, maceHead, maceStar}) {
+        for (Display part : new Display[]{maceShaft, maceHead, maceStar}) {
             if (part != null && part.isValid()) {
                 Vector v = new Vector(random.nextDouble(-0.15, 0.15), 0.25, random.nextDouble(-0.15, 0.15));
                 fx.add(part);
@@ -3950,20 +3977,20 @@ final class HollowSunDirector {
         discardRig(coreB);
         discardRig(shell);
         Location at = corePos(entity);
-        coreA = spawnRigBlock(at, Material.OCHRE_FROGLIGHT.createBlockData());
-        coreB = spawnRigBlock(at, Material.SHROOMLIGHT.createBlockData());
-        shell = spawnRigBlock(at, Material.ORANGE_STAINED_GLASS.createBlockData());
+        coreA = spawnRigBlock(at, "core_a", Material.OCHRE_FROGLIGHT.createBlockData());
+        coreB = spawnRigBlock(at, "core_b", Material.SHROOMLIGHT.createBlockData());
+        shell = spawnRigBlock(at, "shell", Material.ORANGE_STAINED_GLASS.createBlockData());
         applyRigMaterials(visualForm);
     }
 
     private void spawnCrown(LivingEntity entity) {
-        for (BlockDisplay ray : crown) {
+        for (Display ray : crown) {
             discardRig(ray);
         }
         crown.clear();
         Location at = entity.getLocation().clone().add(0, entity.getHeight(), 0);
         for (int i = 0; i < CROWN_RAYS; i++) {
-            crown.add(spawnRigBlock(at, Material.END_ROD.createBlockData()));
+            crown.add(spawnRigBlock(at, "ray", Material.END_ROD.createBlockData()));
         }
         applyRigMaterials(visualForm);
     }
@@ -3973,9 +4000,9 @@ final class HollowSunDirector {
         discardRig(maceHead);
         discardRig(maceStar);
         Location at = idleMaceGrip(entity);
-        maceShaft = spawnRigBlock(at, Material.POLISHED_BASALT.createBlockData());
-        maceHead = spawnRigBlock(at, Material.GILDED_BLACKSTONE.createBlockData());
-        maceStar = spawnRigBlock(at, Material.SHROOMLIGHT.createBlockData());
+        maceShaft = spawnRigBlock(at, "mace_shaft", Material.POLISHED_BASALT.createBlockData());
+        maceHead = spawnRigBlock(at, "mace_head", Material.GILDED_BLACKSTONE.createBlockData());
+        maceStar = spawnRigBlock(at, "mace_star", Material.SHROOMLIGHT.createBlockData());
         applyRigMaterials(visualForm);
     }
 
@@ -4023,7 +4050,7 @@ final class HollowSunDirector {
         setBlock(coreA, a, form == Form.COLLAPSE ? PHOTON : null);
         setBlock(coreB, b, null);
         setBlock(shell, glass, glow);
-        for (BlockDisplay r : crown) {
+        for (Display r : crown) {
             setBlock(r, ray, null);
         }
         setBlock(maceStar, star, glow);
@@ -4035,15 +4062,12 @@ final class HollowSunDirector {
         setBlock(shell, Material.WHITE_STAINED_GLASS, SOLAR);
     }
 
-    private static void setBlock(BlockDisplay display, Material material, Color glow) {
+    /** Another look of a piece (the star's forms, a beam that fires). The colour was the outline once: unused. */
+    private void setBlock(Display display, Material material, Color glow) {
         if (display == null || !display.isValid()) {
             return;
         }
-        display.setBlock(material.createBlockData());
-        display.setGlowing(glow != null);
-        if (glow != null) {
-            display.setGlowColorOverride(glow);
-        }
+        BossBlocks.show(display, SET, pieces.get(display.getUniqueId()), material);
     }
 
     private void syncRig(LivingEntity entity) {
@@ -4147,7 +4171,7 @@ final class HollowSunDirector {
         maceShaft = null;
         maceHead = null;
         maceStar = null;
-        for (BlockDisplay ray : crown) {
+        for (Display ray : crown) {
             discardRig(ray);
         }
         crown.clear();
@@ -4653,9 +4677,17 @@ final class HollowSunDirector {
 
     // ------------------------------------------------------------------ displays
 
-    private BlockDisplay spawnBlock(Location at, BlockData data, Color glow, int teleportTicks) {
-        BlockDisplay display = at.getWorld().spawn(flat(at), BlockDisplay.class, spawned -> {
-            spawned.setBlock(data);
+    /** Plain star matter (its plasma, its glass): the boss's own version of that block. */
+    private Display spawnBlock(Location at, BlockData data, Color glow, int teleportTicks) {
+        return spawnBlock(at, null, data, glow, teleportTicks);
+    }
+
+    /**
+     * One piece of the fight as its own model ({@link BossBlocks}, set {@code sun}). {@code glow} used to be the
+     * game's outline; nothing here carries one any more (it shows through the floor), every piece is fully lit.
+     */
+    private Display spawnBlock(Location at, String piece, BlockData data, Color glow, int teleportTicks) {
+        Display display = BossBlocks.spawn(at.getWorld(), flat(at), SET, piece, data, spawned -> {
             spawned.setBrightness(new Display.Brightness(15, 15));
             spawned.setTeleportDuration(teleportTicks);
             spawned.setInterpolationDuration(2);
@@ -4665,19 +4697,17 @@ final class HollowSunDirector {
             spawned.setShadowRadius(0.0f);
             spawned.setPersistent(false);
             spawned.setGravity(false);
-            if (glow != null) {
-                spawned.setGlowing(true);
-                spawned.setGlowColorOverride(glow);
-            }
             instance.getKeys().tagBeamFx(spawned, instance.getInstanceId());
         });
+        if (piece != null) {
+            pieces.put(display.getUniqueId(), piece);
+        }
         fx.add(display);
         return display;
     }
 
-    private BlockDisplay spawnRigBlock(Location at, BlockData data) {
-        return at.getWorld().spawn(flat(at), BlockDisplay.class, spawned -> {
-            spawned.setBlock(data);
+    private Display spawnRigBlock(Location at, String piece, BlockData data) {
+        Display display = BossBlocks.spawn(at.getWorld(), flat(at), SET, piece, data, spawned -> {
             spawned.setBrightness(new Display.Brightness(15, 15));
             spawned.setTeleportDuration(2);
             spawned.setInterpolationDuration(2);
@@ -4689,9 +4719,11 @@ final class HollowSunDirector {
             spawned.setGravity(false);
             instance.getKeys().tagBeamFx(spawned, instance.getInstanceId());
         });
+        pieces.put(display.getUniqueId(), piece);
+        return display;
     }
 
-    private static void place(BlockDisplay display, Location at, Transformation transformation, int ticks) {
+    private static void place(Display display, Location at, Transformation transformation, int ticks) {
         if (display == null || !display.isValid() || at == null) {
             return;
         }
@@ -4733,6 +4765,7 @@ final class HollowSunDirector {
             }
         }
         fx.clear();
+        pieces.clear();
         meteors.clear();
         arcs.clear();
         lances.clear();
@@ -4858,7 +4891,7 @@ final class HollowSunDirector {
         }
         for (Player player : origin.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(origin) < 72 * 72) {
-                player.sendMessage(TextUtil.component(message));
+                de.aetherion.bossengine.util.BossSay.said(player, message);
             }
         }
     }
@@ -5130,8 +5163,8 @@ final class HollowSunDirector {
         private Location ground;
         private Location sky;
         private Location prev;
-        private BlockDisplay rock;
-        private BlockDisplay crust;
+        private Display rock;
+        private Display crust;
 
         private Meteor(int delay, int fall, boolean dark, boolean scatter, int index) {
             this.delay = delay;
@@ -5153,7 +5186,7 @@ final class HollowSunDirector {
         private Location from;
         private Location to;
         private double apex;
-        private BlockDisplay blob;
+        private Display blob;
 
         private Arc(int delay, int index) {
             this.delay = delay;
@@ -5166,14 +5199,14 @@ final class HollowSunDirector {
         private final Vector dir;
         private final double length;
         private final double speed;
-        private final BlockDisplay rod;
+        private final Display rod;
         private final double power;
         private final Color color;
         private final Set<UUID> struck = new HashSet<>();
         private int delay;
         private double traveled;
 
-        private Lance(Location origin, Vector dir, double length, double speed, int delay, BlockDisplay rod, double power, Color color) {
+        private Lance(Location origin, Vector dir, double length, double speed, int delay, Display rod, double power, Color color) {
             this.origin = origin;
             this.dir = dir;
             this.length = length;
@@ -5208,8 +5241,8 @@ final class HollowSunDirector {
 
     private static final class Well {
         private final Location center;
-        private final List<BlockDisplay> disk = new ArrayList<>();
-        private BlockDisplay core;
+        private final List<Display> disk = new ArrayList<>();
+        private Display core;
         private int age;
         private float spin;
 
@@ -5239,12 +5272,12 @@ final class HollowSunDirector {
     }
 
     private static final class Shard {
-        private final BlockDisplay display;
+        private final Display display;
         private final Location pos;
         private final Vector vel;
         private int life;
 
-        private Shard(BlockDisplay display, Location pos, Vector vel, int life) {
+        private Shard(Display display, Location pos, Vector vel, int life) {
             this.display = display;
             this.pos = pos;
             this.vel = vel;
@@ -5253,14 +5286,14 @@ final class HollowSunDirector {
     }
 
     private static final class Ejecta {
-        private final BlockDisplay display;
+        private final Display display;
         private final Location pos;
         private final Vector vel;
         private final Color color;
         private final float size;
         private int life;
 
-        private Ejecta(BlockDisplay display, Location pos, Vector vel, Color color, float size, int life) {
+        private Ejecta(Display display, Location pos, Vector vel, Color color, float size, int life) {
             this.display = display;
             this.pos = pos;
             this.vel = vel;

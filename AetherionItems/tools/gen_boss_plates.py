@@ -423,12 +423,219 @@ def over_warden():
     return cv.pinned()
 
 
+# ============================================================================= the Exile bosses' plates
+# A second sheet (plates_exile.png, from EXILE_BASE): the first one's code points end at the pip.
+
+EXILE = ('sun', 'saint', 'herald', 'helios', 'unbroken', 'nihil', 'aetherion')
+EXILE_BASE = 0xE96B             # + 2 * boss (under), + 2 * boss + 1 (over)
+
+VIOLET = hx('#8d4dff')
+VIOLET_HI = hx('#e6d4ff')
+VIOLET_LO = hx('#4a1f9a')
+IVORY = hx('#f1eadc')
+IVORY_LO = hx('#b9ab98')
+ROSE = hx('#da1e2e')
+SUNSTEEL = hx('#3c3e56')
+SUNSTEEL_HI = hx('#6b6e92')
+SUNSTEEL_LO = hx('#22233a')
+ROCK = hx('#4a4a52')
+ROCK_HI = hx('#70707c')
+ROCK_LO = hx('#26262b')
+VOID = hx('#0c0914')
+HIDE = hx('#2e2932')
+HIDE_HI = hx('#4a4353')
+HIDE_LO = hx('#17141b')
+HOT = hx('#fff3c4')
+
+
+def pendants(cv, draw, quarters=(1, 2, 3)):
+    for q in quarters:
+        draw(round(BAR_W * q / 4.0) - 1, q)
+
+
+def over_sun():
+    """The Hollow Sun: steel and gold, a sun with nothing in its middle, the mace, rays that hang."""
+    cv = Cv()
+    rails(cv, lambda x: GOLD_HI if x % 17 == 8 else GOLD, lambda x: GOLD_LO if x % 17 != 8 else GOLD)
+    cuts(cv, shade=90, gloss=44)
+    medallion(cv, SUNSTEEL_HI, WHITE, SUNSTEEL_LO, hx('#141522'))
+    cv.art(-20, -2, ['....+....', '.+..+..+.', '..#####..', '..#ooo#..', '++#o.o#++', '..#ooo#..', '..#####..',
+                     '.+..+..+.', '....+....'],
+           {'#': GOLD, '+': GOLD_HI, 'o': GOLD_LO, '.': None} if False else {'#': GOLD, '+': GOLD_HI, 'o': hx('#08070c')})
+    for i, x in enumerate(range(-33, -26, 3)):
+        cv.vline(x, 1 + (i % 2), 5 - (i % 2), GOLD if i % 2 else GOLD_HI)
+    collar_right(cv, GOLD, GOLD_HI, GOLD_LO)
+    # right: the mace, its flanged head
+    cv.rect(BAR_W + 5, 2, BAR_W + 18, 4, SUNSTEEL)
+    cv.hline(BAR_W + 5, BAR_W + 18, 2, SUNSTEEL_HI)
+    for x in (BAR_W + 8, BAR_W + 13):
+        cv.vline(x, 1, 5, GOLD)
+    head = lambda x, y: abs(x - (BAR_W + 25)) <= 5 and abs(y - 3) <= 6 - abs(x - (BAR_W + 25)) // 2
+    cv.shape(head, BAR_W + 19, -4, BAR_W + 31, 10, GOLD, SUNSTEEL, GOLD_HI, GOLD_LO)
+    cv.art(BAR_W + 23, 1, ['.+.', '+o+', '+o+', '+o+', '.+.'], {'+': GOLD_HI, 'o': HOT})
+    pendants(cv, lambda x, q: [cv.vline(x + d, WIN_H + 1, WIN_H + (6 if d == 0 else 3), GOLD_HI if d == 0 else GOLD) for d in (-2, 0, 2)])
+    return cv.pinned()
+
+
+def over_saint():
+    """Seraphine: porcelain and gold thread, her face, a needle, threads that hang with a bead of red."""
+    cv = Cv()
+    rails(cv, lambda x: GOLD if x % 9 == 4 else IVORY, lambda x: IVORY_LO)
+    cuts(cv, shade=70, gloss=60)
+    medallion(cv, IVORY, WHITE, IVORY_LO, hx('#1a1216'))
+    cv.art(-20, -2, ['.#######.', '#+++++++#', '#+++++++#', '#+r+++r+#', '#+++++++#', '#+p+++p+#', '#+++m+++#',
+                     '.#+++++#.', '..#####..'],
+           {'#': GOLD, '+': IVORY, 'r': ROSE, 'p': hx('#e9a9a0'), 'm': hx('#b42626')})
+    cv.hline(-34, -26, 3, hx('#cfd3da'))
+    cv.put(-34, 3, WHITE)
+    cv.art(-27, 2, ['#', '.', '#'], {'#': GOLD})
+    collar_right(cv, GOLD, GOLD_HI, GOLD_LO)
+    cv.hline(BAR_W + 5, BAR_W + 30, 3, hx('#cfd3da'))
+    cv.hline(BAR_W + 5, BAR_W + 9, 2, GOLD)
+    cv.hline(BAR_W + 5, BAR_W + 9, 4, GOLD)
+    cv.put(BAR_W + 31, 3, WHITE)
+    for i in range(6):
+        cv.put(BAR_W + 10 + i * 3, 5 + (i % 2), ROSE, 200)
+
+    def thread(x, q):
+        n = (5, 7, 5)[q - 1]
+        cv.vline(x, WIN_H + 1, WIN_H + n, GOLD, 220)
+        cv.put(x, WIN_H + n + 1, ROSE)
+    pendants(cv, thread)
+    return cv.pinned()
+
+
+def over_herald():
+    """The Herald: sun-steel, the helm with its slit of light, a blade of pale stone edged in gold."""
+    cv = Cv()
+    rails(cv, lambda x: GOLD if x % 26 < 3 else SUNSTEEL_HI, lambda x: GOLD_LO if x % 26 < 3 else SUNSTEEL_LO)
+    cuts(cv, shade=95, gloss=40)
+    medallion(cv, GOLD, GOLD_HI, GOLD_LO, hx('#141522'))
+    cv.art(-20, -2, ['...+g+...', '..#####..', '.#######.', '.#hhhhh#.', '.#######.', '.##.#.##.', '.##.#.##.',
+                     '..#.#.#..', '.........'],
+           {'#': SUNSTEEL_HI, 'h': HOT, 'g': GOLD_HI, '+': GOLD})
+    for i, x in enumerate(range(-33, -26, 2)):
+        cv.vline(x, 2 - (i % 2), 4 + (i % 2), GOLD)
+    collar_right(cv, GOLD, GOLD_HI, GOLD_LO)
+    cv.rect(BAR_W + 5, 2, BAR_W + 8, 4, SUNSTEEL)
+    cv.vline(BAR_W + 9, -1, 7, GOLD)
+    blade = lambda x, y: 0 <= x - (BAR_W + 10) <= 23 and abs(y - 3) <= min(2, (23 - (x - (BAR_W + 10))) * 0.5)
+    cv.shape(blade, BAR_W + 10, 0, BAR_W + 34, 6, IVORY, IVORY, WHITE, GOLD)
+    cv.hline(BAR_W + 11, BAR_W + 30, 3, GOLD_HI)
+    pendants(cv, lambda x, q: cv.art(x - 1, WIN_H + 1, ['###', '.#.', '.+.'], {'#': GOLD, '+': HOT}))
+    return cv.pinned()
+
+
+def over_helios():
+    """Helios: gold and white fire, the mask under its crown of rays, a sun that sets at the other end."""
+    cv = Cv()
+    rails(cv, lambda x: HOT if x % 11 == 5 else GOLD_HI, lambda x: GOLD)
+    cuts(cv, shade=80, gloss=70)
+    medallion(cv, GOLD_HI, WHITE, GOLD, hx('#1c1408'))
+    cv.art(-20, -3, ['+.+.+.+.+', '.+.+++.+.', '..#####..', '.#eeeee#.', '.#b#e#b#.', '.#eg.ge#.', '.#eg#ge#.',
+                     '..#e-e#..', '...###...'],
+           {'+': GOLD_HI, '#': GOLD, 'e': IVORY, 'b': hx('#08070c'), 'g': GOLD_HI, '-': hx('#3a2a1a')})
+    for i, x in enumerate(range(-34, -26, 2)):
+        cv.put(x, 3, HOT if i % 2 else GOLD_HI)
+    collar_right(cv, GOLD_HI, WHITE, GOLD)
+    cv.shape(circle(BAR_W + 17, 3, 6.4), BAR_W + 10, -4, BAR_W + 24, 10, GOLD_HI, HOT, WHITE, GOLD)
+    for dx, dy in ((-9, 0), (9, 0), (0, -8), (0, 8), (-7, -6), (7, -6), (-7, 6), (7, 6)):
+        cv.put(BAR_W + 17 + dx, 3 + dy, GOLD_HI)
+        cv.put(BAR_W + 17 + dx - (1 if dx > 0 else -1 if dx < 0 else 0), 3 + dy - (1 if dy > 0 else -1 if dy < 0 else 0), GOLD)
+    pendants(cv, lambda x, q: [cv.put(x + d, WIN_H + 1 + abs(d), GOLD_HI if d == 0 else GOLD) for d in (-3, -2, -1, 0, 1, 2, 3)]
+             + [cv.vline(x, WIN_H + 1, WIN_H + 4, HOT)])
+    return cv.pinned()
+
+
+def over_unbroken():
+    """The Unbroken: carved rock, the seam of violet where it broke, the helm, a fist."""
+    cv = Cv()
+    rails(cv, lambda x: ROCK_HI if (x * 7) % 5 else ROCK, lambda x: ROCK_LO)
+    cuts(cv, shade=110, gloss=26)
+    medallion(cv, ROCK, ROCK_HI, ROCK_LO, hx('#121216'))
+    cv.art(-20, -2, ['..#####..', '.#######.', '.#######.', '.#vvvvv#.', '.#######.', '.###.###.', '.###.###.',
+                     '..##.##..', '.........'],
+           {'#': ROCK_HI, 'v': VIOLET_HI})
+    cv.art(-33, 0, ['.#.#.', '#####', '#####', '#####', '.###.', '..#..'], {'#': ROCK})
+    collar_right(cv, ROCK, ROCK_HI, ROCK_LO)
+    fist = lambda x, y: 0 <= x - (BAR_W + 6) <= 20 and abs(y - 3) <= (5 if x - (BAR_W + 6) > 6 else 3)
+    cv.shape(fist, BAR_W + 6, -2, BAR_W + 26, 8, ROCK, mix(ROCK, ROCK_LO, 0.5), ROCK_HI, ROCK_LO)
+    for y in (0, 3, 6):
+        cv.hline(BAR_W + 20, BAR_W + 24, y, ROCK_LO)
+    cv.vline(BAR_W + 12, 1, 5, VIOLET)
+    # the seam: a crack of light that runs along the lower rail
+    for x in range(8, BAR_W - 8, 3):
+        cv.put(x, WIN_H + ((x // 3) % 2), VIOLET if (x // 3) % 4 else VIOLET_HI)
+    pendants(cv, lambda x, q: cv.art(x - 1, WIN_H + 1, ['###', '.#.', '.v.', '.#.'], {'#': ROCK, 'v': VIOLET_HI}))
+    return cv.pinned()
+
+
+def over_nihil():
+    """Nihil: the void with stars in it, an eye that opens, fangs along the far end."""
+    cv = Cv()
+    rnd = random.Random(7)
+    rails(cv, lambda x: VIOLET_HI if x % 23 == 11 else VIOLET_LO, lambda x: VOID)
+    cuts(cv, shade=120, gloss=30)
+    medallion(cv, VIOLET_LO, VIOLET, VOID, VOID)
+    cv.art(-20, -1, ['..#####..', '.#vvvvv#.', '#vvhkhvv#', '#vhhkhhv#', '#vvhkhvv#', '.#vvvvv#.', '..#####..'],
+           {'#': VIOLET_LO, 'v': VIOLET, 'h': VIOLET_HI, 'k': VOID})
+    for _ in range(9):
+        cv.put(rnd.randint(-34, -26), rnd.randint(-3, 9), VIOLET_HI, 200)
+    collar_right(cv, VIOLET_LO, VIOLET, VOID)
+    jaw = lambda x, y: 0 <= x - (BAR_W + 5) <= 28 and abs(y - 3) <= 2
+    cv.shape(jaw, BAR_W + 5, 1, BAR_W + 33, 5, VIOLET_LO, VOID, VIOLET, VOID)
+    for i, x in enumerate(range(BAR_W + 7, BAR_W + 32, 4)):
+        n = 4 if i % 2 == 0 else 3
+        for d in range(n):
+            cv.put(x, 6 + d, VIOLET_HI if d < n - 1 else WHITE)
+            cv.put(x, 0 - d, VIOLET_HI if d < n - 1 else WHITE)
+    for x in range(4, BAR_W - 3):
+        if rnd.random() < 0.07:
+            cv.put(x, WIN_H + 1 + rnd.randint(0, 3), VIOLET_HI, 210)
+    pendants(cv, lambda x, q: cv.art(x - 1, WIN_H + 1, ['#.#', '#.#', '.#.', '.+.'], {'#': VIOLET, '+': WHITE}))
+    return cv.pinned()
+
+
+def over_aetherion():
+    """Aetherion: black scales with embers in the seams, the horned head, a wing, sparks that fall."""
+    cv = Cv()
+    rnd = random.Random(11)
+    rails(cv, lambda x: EMBER if x % 8 == 3 else HIDE_HI, lambda x: EMBER_HI if x % 16 == 7 else HIDE_LO)
+    cuts(cv, shade=105, gloss=30)
+    medallion(cv, HIDE_HI, EMBER, HIDE_LO, hx('#120a08'))
+    cv.art(-21, -3, ['h.......h', 'hh.....hh', '.h#####h.', '.#######.', '.#e###e#.', '.#######.', '..#####..',
+                     '..#.#.#..', '...#.#...'],
+           {'#': HIDE_HI, 'h': BONE, 'e': EMBER_HI})
+    for i, x in enumerate(range(-34, -27, 2)):
+        cv.art(x, 2 + (i % 2), ['#', '+'], {'#': HIDE_HI, '+': EMBER})
+    collar_right(cv, HIDE_HI, EMBER, HIDE_LO)
+    wing = lambda x, y: 0 <= x - (BAR_W + 5) <= 28 and -4 + (x - (BAR_W + 5)) * 0.18 <= y <= 3 + min(6, (x - (BAR_W + 5)) * 0.5) * (1 if (x - (BAR_W + 5)) < 22 else 0.4)
+    cv.shape(wing, BAR_W + 5, -5, BAR_W + 34, 10, HIDE_HI, hx('#4a1c1c'), EMBER, HIDE_LO)
+    for x in (BAR_W + 12, BAR_W + 19, BAR_W + 26):
+        cv.vline(x, 0, 6, HIDE_LO)
+    for x in range(4, BAR_W - 3):
+        if rnd.random() < 0.08:
+            cv.put(x, WIN_H + 1 + rnd.randint(0, 4), EMBER_HI if rnd.random() < 0.4 else EMBER, 220)
+    pendants(cv, lambda x, q: cv.art(x - 1, WIN_H + 1, ['#.#', '###', '.#.', '.e.'], {'#': HIDE_HI, 'e': EMBER_HI}))
+    return cv.pinned()
+
+
+EXILE_OVER = {'sun': over_sun, 'saint': over_saint, 'herald': over_herald, 'helios': over_helios,
+              'unbroken': over_unbroken, 'nihil': over_nihil, 'aetherion': over_aetherion}
+EXILE_HUE = {'sun': GOLD, 'saint': hx('#e83a4a'), 'herald': GOLD, 'helios': HOT, 'unbroken': VIOLET, 'nihil': VIOLET,
+             'aetherion': EMBER}
+
 OVER = {'troll': over_troll, 'lurker': over_lurker, 'nugget': over_nugget, 'archer': over_archer,
         'warden': over_warden}
 HUE = {'troll': GOLD, 'lurker': CYAN, 'nugget': YOLK, 'archer': EMBER, 'warden': AZURE}
+OVER.update(EXILE_OVER)
+HUE.update(EXILE_HUE)
 # The colours the Java side tints the strips with (BarChrome.Plate): normal, late phase.
 TINT = {'troll': ('#ffd95a', '#ff9a2e'), 'lurker': ('#28d6cc', '#9afff4'), 'nugget': ('#ffb01f', '#ff6a2e'),
-        'archer': ('#ff8a2a', '#ff3b1e'), 'warden': ('#50b4ff', '#dc2837')}
+        'archer': ('#ff8a2a', '#ff3b1e'), 'warden': ('#50b4ff', '#dc2837'),
+        'sun': ('#ffc85a', '#b98aff'), 'saint': ('#f0d9a8', '#e83a4a'), 'herald': ('#ffd070', '#ff8a2a'),
+        'helios': ('#ffe9a0', '#9a4dff'), 'unbroken': ('#b98aff', '#e6d4ff'), 'nihil': ('#8d4dff', '#e04dff'),
+        'aetherion': ('#ff7a1e', '#ff3b1e')}
 
 
 # ----------------------------------------------------------------------------- strips, pip, sheets
@@ -461,9 +668,9 @@ def pip():
     return im
 
 
-def plate_sheet():
-    im = Image.new('RGBA', (CELL_W, CELL_H * len(BOSSES) * 2), (0, 0, 0, 0))
-    for i, boss in enumerate(BOSSES):
+def plate_sheet(bosses=BOSSES):
+    im = Image.new('RGBA', (CELL_W, CELL_H * len(bosses) * 2), (0, 0, 0, 0))
+    for i, boss in enumerate(bosses):
         im.paste(under(HUE[boss]), (0, CELL_H * (2 * i)))
         im.paste(OVER[boss](), (0, CELL_H * (2 * i + 1)))
     return im
@@ -472,12 +679,15 @@ def plate_sheet():
 def write(tex_dir):
     """Textures into the pack's font/bar folder; returns the providers for default.json."""
     plate_sheet().save(os.path.join(tex_dir, 'plates.png'), optimize=True)
+    plate_sheet(EXILE).save(os.path.join(tex_dir, 'plates_exile.png'), optimize=True)
     fill_sheet().save(os.path.join(tex_dir, 'plate_fill.png'), optimize=True)
     pip().save(os.path.join(tex_dir, 'plate_pip.png'), optimize=True)
     own = 'aetherion:font/bar/'
     return [
         {'type': 'bitmap', 'file': own + 'plates.png', 'ascent': ASCENT, 'height': CELL_H,
          'chars': [chr(PLATE_BASE + i) for i in range(len(BOSSES) * 2)]},
+        {'type': 'bitmap', 'file': own + 'plates_exile.png', 'ascent': ASCENT, 'height': CELL_H,
+         'chars': [chr(EXILE_BASE + i) for i in range(len(EXILE) * 2)]},
         # the strips stand in the window: dy 0 is their top row
         {'type': 'bitmap', 'file': own + 'plate_fill.png', 'ascent': -2, 'height': WIN_H,
          'chars': [''.join(chr(FILL_BASE + b) for b in range(8))]},
@@ -489,7 +699,7 @@ def write(tex_dir):
 def preview(path, scale=4):
     """Each plate at three healths on a dusk sky, with a stand-in for the title."""
     rows = []
-    for boss in BOSSES:
+    for boss in BOSSES + EXILE:
         for share, lag, late in ((1.0, 1.0, False), (0.62, 0.74, False), (0.21, 0.21, True)):
             rows.append((boss, share, lag, late))
     pad = 14

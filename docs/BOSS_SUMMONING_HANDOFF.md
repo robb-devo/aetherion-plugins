@@ -80,11 +80,14 @@ gear"). The Hush has no home; placing it needs Robb's word.
 - One rift per district at a time, only while somebody is in the district and its boss is not awake (crater,
   theatre). Marked by a Core `LightPillar` (seen within 160 blocks) and a ring in the district's colour; a note
   under the compass for the players in the district.
-- Walk within 9 blocks: wave one (3 shades, +2 per extra player up to 3 more), then the core with 2 more. Shades
-  are plain vanilla bodies today (skeleton/zombie/piglin brute, zombie/vex, skeleton/zombie, zombie/spider/ravager)
-  with names, health labels (WildlifeLooks), no drops, no burning, leashed to their rift, removed the tick after
-  death (no vanilla puff), bursts in the district's colour. **They want modelled bodies** (boss-forge or pet
-  pipeline) in the storytelling/polish pass.
+- Walk within 9 blocks: wave one (3 shades, +2 per extra player up to 3 more), then the core with 2 more. Since
+  the boss overhaul (2026-12-10) every shade wears a modelled body (`bossforge/shades.py`, twelve `shade_*` bodies,
+  BossEngine `body/Wardrobe` through `BossSpawnAccess.dress`): crater sunguard / guardsman / core Caedmon's echo,
+  theatre extra / prompter (floats) / core the lead, observatory watcher / novice / core the astronomer,
+  Root-Ground gardener / brood / core the seedling. Base mobs are silent, invisible and unarmed (zombie, vex,
+  spider, piglin brute, ravager; no skeleton), with a recorded voice per district. Names, health labels
+  (WildlifeLooks), no drops, no burning, leashed to their rift, removed the tick after death, bursts in the
+  district's colour.
 - Resonance: +1 per shade kill, +3 for the core, +6 for every fighter when the rift closes; 24 makes the vial
   (it appears in the bag with a note naming its site). Count top right (`HudNotes.tally`, key
   `exile_resonance_<boss>`). Stored on the player (`aetherionitems:exile_resonance_<boss>`).
@@ -101,22 +104,27 @@ gear"). The Hush has no home; placing it needs Robb's word.
 ## 5. Hooks for the Exile boss overhaul
 
 - **The rite before the boss stands:** `BossSpawnAccess.prelude(templateId, at, ticks)` (Core API, BossEngine
-  `RitePrelude`) is what the Borderlands altar uses. The Exile sites run their own wind-ups in Core `ExileDoors`
-  (`begin`: sword rise, `windMusicBox` 80 ticks, `portal` 40 ticks, `open` five bell strokes). They are now drawn
-  with `Vfx` (no vanilla particles) but are placeholders: give each boss its own prelude in BossEngine and call it
-  from those methods, the way `BorderlandsRiteService` does.
+  `RitePrelude`) is what the Borderlands altar uses. Since the boss overhaul it serves the Exile sites too
+  (`instance/rite/ExileRites`: `hollow_sun`, `hanging_saint`, `helios`, `world_eater`, `dungeon_aetherion`); Core
+  `ExileDoors` calls it from `begin`, `windMusicBox`, `portal` and `open` and keeps its `Vfx` wind-up as the
+  fallback when BossEngine has no rite.
 - **Entrance / attacks / turning points / death:** the directors listed in the table. The T1 pattern to copy:
   `instance/rite/Stage`, `Shot` (modelled projectiles, no vanilla projectile under them), `Fx`, `RiteKit.raised` for
   minions, `body/BossBody` + `BodyMoves` + `bossforge` for modelled bodies, `body/BossProps` for props.
 - **Bar:** `BarChrome.plate` + `BossBarHud` (one plate per boss, glyph art in `AetherionItems/tools/gen_boss_plates.py`,
-  `build_served_pack.py` COPY list + `add_plate_glyphs`). Exile bosses still show the gold frame.
+  `build_served_pack.py` COPY list + `add_plate_glyphs`). Every Exile boss has its plate since 2026-12-10
+  (`plates_exile.png`, SUN, SAINT, HERALD, HELIOS, UNBROKEN, NIHIL, AETHERION).
 - **Sky:** `fx/FightSky` + Core `SkyClock` (the exile world's own time is fixed at 12400; HangingSaintDirector has
   its own sky dressing).
 - **Damage:** a line per boss in `combat/BossDamage`; `BossHits.fixed` for the few set-share attacks.
-- **Particles:** many Exile directors still call vanilla particles. When all are rebuilt, `particles.none-servers`
-  in Core's config can take `mmo-c` (drops every vanilla particle packet there).
+- **Particles:** the Exile fights send no vanilla particle of their own since 2026-12-10 (`ShapeFx.puff` goes to
+  Core `Vfx`). Core `VeilFog` (one DUST particle) and `AshenSheathDirector` still do, so `particles.none-servers`
+  does not carry `mmo-c` yet.
+- **Matter:** every display of an Exile boss is a modelled piece (`body/BossBlocks`, `boss-blocks.json`, tool
+  `bossforge/exile.py`); `BossSpawnAccess.piece(key)` hands a piece to other plugins (Caedmon's sword in Core).
+  State doc section "Every Exile boss in its own matter".
 - **Keys and refunds:** `ExileSummons.paid/fell/left` (Core). A new site that takes a key must call `paid` once its
   boss is up; BossEngine already calls `fell`/`left`.
 - **Text:** HUD notes (`HudNotes`), caption plate (`HudStage.caption`, `Spoken.line`), action bar lane
-  (`ActionBarLane`). Several Exile directors still send `fx.title(...)` strings in English: go through
-  `HudStage.title` and give them German.
+  (`ActionBarLane`). The Exile fights' banners and dialog lines are German for a German player (`BossTitlesDe`,
+  `BossSay`); about a hundred tell strings on the action bar are still English.

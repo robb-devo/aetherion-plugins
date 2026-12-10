@@ -2,6 +2,7 @@ package de.aetherion.bossengine.loot;
 
 import de.aetherion.core.api.HudStage;
 
+import de.aetherion.bossengine.util.BossSay;
 import de.aetherion.bossengine.util.TextUtil;
 
 import net.kyori.adventure.text.Component;
@@ -18,7 +19,6 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -61,6 +61,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * shares out on the ground and dissolves, so loot is never lost behind the spectacle.
  */
 public final class HollowReliquary {
+
+    /** The Hollow Sun's set of modelled pieces (boss-blocks.json): the reliquary is made of the star's matter. */
+    private static final String SET = "sun";
 
     /** Ticks from the prop's first frame until the claim opens. */
     private static final int CLAIM_AT = 106;
@@ -342,7 +345,7 @@ public final class HollowReliquary {
             ray.appear(84 + i / 2, 7, 0, 0, 0, 0.05);
         }
 
-        Part star = p.star(new ItemStack(Material.NETHER_STAR), SPINNER_Y + 0.95, 0.55f);
+        Part star = p.star(SPINNER_Y + 0.95, 0.42f);
         star.appear(94, 6, 0, 0, 0, 0.05);
 
         Part outer = p.beam(Material.YELLOW_STAINED_GLASS, 0.26, SPINNER_Y + 1.25, 13.0);
@@ -507,10 +510,13 @@ public final class HollowReliquary {
             return add(new Part(Role.BEAM, material, null, home, 0.0));
         }
 
-        private Part star(ItemStack item, double lift, float size) {
-            Transformation home = new Transformation(new Vector3f(), new Quaternionf(),
+        /** The star over the reliquary: the Hollow Sun's own modelled star (it was a nether star item). */
+        private Part star(double lift, float size) {
+            Transformation home = new Transformation(new Vector3f(-size / 2f, -size / 2f, -size / 2f), new Quaternionf(),
                     new Vector3f(size, size, size), new Quaternionf());
-            return add(new Part(Role.STAR, null, item, home, lift));
+            Part part = new Part(Role.STAR, Material.SHROOMLIGHT, null, home, lift);
+            part.piece = "star";
+            return add(part);
         }
 
         private Part add(Part part) {
@@ -538,11 +544,9 @@ public final class HollowReliquary {
                         prepare(spawned, part);
                     });
                 } else {
-                    BlockData data = part.material.createBlockData();
-                    display = world.spawn(spawnAt, BlockDisplay.class, spawned -> {
-                        spawned.setBlock(data);
-                        prepare(spawned, part);
-                    });
+                    // the star's own matter (boss forge): no block of the game stands in the reliquary
+                    display = de.aetherion.bossengine.body.BossBlocks.spawn(world, spawnAt, SET, part.piece, part.material,
+                            spawned -> prepare(spawned, part));
                 }
                 part.id = display.getUniqueId();
                 part.cached = display;
@@ -675,7 +679,7 @@ public final class HollowReliquary {
                     }
                 }
                 if (player != null && player.isOnline()) {
-                    player.sendMessage(TextUtil.component("&6Hollow Reliquary &8» &7your share was handed over."));
+                    BossSay.note(player, "Hollow Reliquary", "&7Your share was handed over.", "&7Dein Anteil wurde dir übergeben.");
                 }
             }
             claimed.addAll(shares.keySet());
@@ -930,7 +934,7 @@ public final class HollowReliquary {
                     continue;
                 }
                 display.setRotation(wrap(yaw - halo * 1.7f), 0f);
-                Vector3f t = new Vector3f(0f, (float) (Math.sin(age * 0.08) * 0.07), 0f);
+                Vector3f t = new Vector3f(part.home.getTranslation()).add(0f, (float) (Math.sin(age * 0.08) * 0.07), 0f);
                 ease(display, new Transformation(t, part.home.getLeftRotation(), part.home.getScale(),
                         part.home.getRightRotation()), 2);
             }
@@ -994,18 +998,18 @@ public final class HollowReliquary {
                 return;
             }
             if (busy()) {
-                player.sendMessage(TextUtil.component("&7Wait for the spin."));
+                BossSay.hint(player, "&7Wait for the spin.", "&7Warte, bis es sich ausgedreht hat.");
                 return;
             }
             UUID playerId = player.getUniqueId();
             if (claimed.contains(playerId)) {
-                player.sendMessage(TextUtil.component("&7You already took your share."));
+                BossSay.hint(player, "&7You already took your share.", "&7Du hast deinen Anteil schon.");
                 player.playSound(seam, Sound.BLOCK_CHEST_LOCKED, 0.4f, 1.4f);
                 return;
             }
             List<ItemStack> share = shares.get(playerId);
             if (share == null || share.isEmpty()) {
-                player.sendMessage(TextUtil.component("&7The Reliquary holds nothing for you."));
+                BossSay.hint(player, "&7The Reliquary holds nothing for you.", "&7Das Reliquiar hält nichts für dich bereit.");
                 player.playSound(seam, Sound.BLOCK_CHEST_LOCKED, 0.4f, 1.6f);
                 return;
             }
@@ -1092,7 +1096,7 @@ public final class HollowReliquary {
             if (share != null && player != null && player.isOnline()) {
                 for (ItemStack item : share) {
                     LootService.giveLootItem(player, item.clone());
-                    player.sendMessage(TextUtil.component("&6Hollow Reliquary &8» &f" + nameOf(item)));
+                    BossSay.note(player, "Hollow Reliquary", "&f" + nameOf(item));
                 }
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.5f);
             } else if (share != null) {
@@ -1192,13 +1196,13 @@ public final class HollowReliquary {
             for (UUID playerId : shares.keySet()) {
                 Player player = Bukkit.getPlayer(playerId);
                 if (player != null && player.isOnline() && told.add(playerId)) {
-                    player.sendMessage(TextUtil.component(
-                            "&6Hollow Reliquary &8» &7Your share waits at " + bossName + "&7's anchor. &eRight-click it."));
+                    BossSay.note(player, "Hollow Reliquary", "&7Your share waits where " + bossName + " &7fell. &eRight-click it.",
+                            "&7Dein Anteil wartet dort, wo " + bossName + " &7fiel. &eRechtsklick darauf.");
                 }
             }
             for (Player player : viewers(world, 56.0)) {
                 if (told.add(player.getUniqueId())) {
-                    player.sendMessage(TextUtil.component("&8A reliquary fell where " + bossName + " &8stood."));
+                    BossSay.said(player, "&7A reliquary fell where " + bossName + " &7stood.", "&7Wo " + bossName + " &7stand, ist ein Reliquiar gefallen.");
                 }
             }
         }
@@ -1209,7 +1213,7 @@ public final class HollowReliquary {
                 return;
             }
             for (Player player : viewers(world, 56.0)) {
-                player.sendMessage(TextUtil.component(message));
+                BossSay.said(player, message);
             }
         }
 
@@ -1242,9 +1246,9 @@ public final class HollowReliquary {
                 Display display = part.resolve();
                 switch (part.role) {
                     case GLOW -> {
-                        if (display instanceof BlockDisplay block) {
-                            block.setBlock(Material.COAL_BLOCK.createBlockData());
-                            block.setBrightness(null);
+                        if (display != null && part.item == null) {
+                            de.aetherion.bossengine.body.BossBlocks.show(display, SET, Material.BLACKSTONE);
+                            display.setBrightness(null);
                         }
                     }
                     case BEAM, STAR, CROWN -> {
@@ -1279,8 +1283,7 @@ public final class HollowReliquary {
         // --- transient fx
 
         private Temp temp(World world, Material material, Transformation start, int ttl) {
-            BlockDisplay display = world.spawn(at(0, 0, 0), BlockDisplay.class, spawned -> {
-                spawned.setBlock(material.createBlockData());
+            Display display = de.aetherion.bossengine.body.BossBlocks.spawn(world, at(0, 0, 0), SET, null, material, spawned -> {
                 spawned.setTransformation(start);
                 spawned.setBrightness(new Display.Brightness(15, 15));
                 spawned.setShadowRadius(0f);
@@ -1315,8 +1318,7 @@ public final class HollowReliquary {
         }
 
         private void spark(World world, Location from, Material material, Vector vel, float size, int life) {
-            BlockDisplay display = world.spawn(from, BlockDisplay.class, spawned -> {
-                spawned.setBlock(material.createBlockData());
+            Display display = de.aetherion.bossengine.body.BossBlocks.spawn(world, from, SET, null, material, spawned -> {
                 spawned.setBrightness(new Display.Brightness(15, 15));
                 spawned.setTeleportDuration(1);
                 spawned.setInterpolationDuration(1);
@@ -1363,7 +1365,7 @@ public final class HollowReliquary {
 
         private BlockData floorData(World world) {
             Block below = world.getBlockAt((int) Math.floor(baseX), (int) Math.floor(baseY) - 1, (int) Math.floor(baseZ));
-            return below.getType().isSolid() ? below.getBlockData() : Material.DEEPSLATE_TILES.createBlockData();
+            return below.getType().isSolid() ? below.getBlockData() : Material.BLACKSTONE.createBlockData();
         }
     }
 
@@ -1372,6 +1374,8 @@ public final class HollowReliquary {
     private static final class Part {
         private final Role role;
         private final Material material;
+        /** The named piece of the star's set this part is (null: its plain matter). */
+        private String piece;
         private final ItemStack item;
         private final Transformation home;
         private final double lift;
@@ -1432,13 +1436,13 @@ public final class HollowReliquary {
     }
 
     private static final class Temp {
-        private final BlockDisplay display;
+        private final Display display;
         private int ttl;
         private boolean sky = true;
         private Transformation pending;
         private int pendingTicks;
 
-        private Temp(BlockDisplay display, int ttl) {
+        private Temp(Display display, int ttl) {
             this.display = display;
             this.ttl = ttl;
         }
@@ -1450,14 +1454,14 @@ public final class HollowReliquary {
     }
 
     private static final class Spark {
-        private final BlockDisplay display;
+        private final Display display;
         private final Location pos;
         private final Vector vel;
         private final float size;
         private int life;
         private float spin;
 
-        private Spark(BlockDisplay display, Location pos, Vector vel, float size, int life) {
+        private Spark(Display display, Location pos, Vector vel, float size, int life) {
             this.display = display;
             this.pos = pos;
             this.vel = vel;

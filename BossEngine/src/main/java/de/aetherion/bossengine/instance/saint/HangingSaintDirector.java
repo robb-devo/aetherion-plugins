@@ -3357,8 +3357,8 @@ public final class HangingSaintDirector {
             p.playSound(to, Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 1.4f, 0.5f);
             p.playSound(to, Sound.BLOCK_TRIPWIRE_ATTACH, 1.4f, 0.6f);
             if (taught.add("rescue-" + p.getUniqueId())) {
-                p.sendMessage(de.aetherion.bossengine.util.TextUtil.component(
-                        "&7&oA golden thread catches you and hauls you back to your seat. The play is not over."));
+                de.aetherion.bossengine.util.BossSay.said(p,
+                        "&7&oA golden thread catches you and hauls you back to your seat. The play is not over.");
             }
         }
     }

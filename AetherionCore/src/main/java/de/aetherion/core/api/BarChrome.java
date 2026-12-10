@@ -145,7 +145,21 @@ public final class BarChrome {
         /** Skuldugery: the whole bar is a charred arrow, a skull at the nock, embers falling. */
         ARCHER(3, 0xFF8A2A, 0xFF3B1E),
         /** Pathwarden: steel, azure on one side and crimson on the other, the scales, a blade. */
-        WARDEN(4, 0x50B4FF, 0xDC2837);
+        WARDEN(4, 0x50B4FF, 0xDC2837),
+        /** Hollow Sun: steel and gold, a sun with nothing in its middle, the mace; violet once it collapses. */
+        SUN(5, 0xFFC85A, 0xB98AFF),
+        /** Seraphine: porcelain and gold thread, her face, a needle; red once the strings are cut. */
+        SAINT(6, 0xF0D9A8, 0xE83A4A),
+        /** The Herald: sun-steel, the helm with its slit of light, a blade edged in gold. */
+        HERALD(7, 0xFFD070, 0xFF8A2A),
+        /** Helios: gold and white fire, the mask under its crown of rays; the eclipse turns it violet. */
+        HELIOS(8, 0xFFE9A0, 0x9A4DFF),
+        /** The Unbroken: carved rock and the seam of violet where it broke. */
+        UNBROKEN(9, 0xB98AFF, 0xE6D4FF),
+        /** Nihil: the void with stars in it, an eye that opens, fangs. */
+        NIHIL(10, 0x8D4DFF, 0xE04DFF),
+        /** Aetherion: black scales with embers in the seams, the horned head, a wing. */
+        AETHERION(11, 0xFF7A1E, 0xFF3B1E);
 
         final char under;
         final char over;
@@ -153,8 +167,10 @@ public final class BarChrome {
         final int lateRgb;
 
         Plate(int index, int rgb, int lateRgb) {
-            this.under = (char) (PLATE_BASE + index * 2);
-            this.over = (char) (PLATE_BASE + index * 2 + 1);
+            // The first five stand on plates.png up to the pip; the Exile's seven on plates_exile.png after it.
+            int base = index < 5 ? PLATE_BASE + index * 2 : PLATE_EXILE + (index - 5) * 2;
+            this.under = (char) base;
+            this.over = (char) (base + 1);
             this.rgb = rgb;
             this.lateRgb = lateRgb;
         }
@@ -168,6 +184,8 @@ public final class BarChrome {
     private static final char PLATE_BASE = '\uE960';
     private static final char PLATE_FILL = '\uE958';
     private static final char PLATE_PIP = '\uE96A';
+    private static final char PLATE_EXILE = '\uE96B';
+    private static final char PLATE_LAST = '\uE978';
     /** Px a plate reaches past each end of the bar, and what its two glyphs advance. */
     private static final int PLATE_CAP = 34;
     private static final int PLATE_ADVANCE = PLATE_CAP + BAR_W + PLATE_CAP + 1;
@@ -176,7 +194,7 @@ public final class BarChrome {
 
     /** True for the glyphs only a plate uses (HudTop reads such a bar as a boss bar). */
     public static boolean plateGlyph(int codePoint) {
-        return codePoint >= PLATE_FILL && codePoint <= PLATE_PIP;
+        return codePoint >= PLATE_FILL && codePoint <= PLATE_LAST;
     }
 
     /**

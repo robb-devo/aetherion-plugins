@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.world;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.BlockCracks;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
@@ -9,7 +10,6 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
 import org.joml.Quaternionf;
@@ -385,7 +385,7 @@ public final class Arena {
             }
             Material m = votes.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(Material.DEEPSLATE);
             int bright = m == Material.OCHRE_FROGLIGHT ? 15 : -1;
-            BlockDisplay d = g.block(m.createBlockData(), null, bright, true);
+            Display d = g.block(m.createBlockData(), null, bright, true);
             if (d == null) {
                 continue;
             }
@@ -399,7 +399,7 @@ public final class Arena {
 
     public static final class Replica {
         private final HeliosStage stage;
-        private final List<BlockDisplay> parts = new ArrayList<>();
+        private final List<Display> parts = new ArrayList<>();
         private final List<Vector3f> centers = new ArrayList<>();
         private final List<Vector3f> sizes = new ArrayList<>();
         private final Vector3f pivot = new Vector3f();
@@ -408,7 +408,7 @@ public final class Arena {
             this.stage = stage;
         }
 
-        void add(BlockDisplay d, Vector3f center, Vector3f size) {
+        void add(Display d, Vector3f center, Vector3f size) {
             parts.add(d);
             centers.add(center);
             sizes.add(size);
@@ -450,19 +450,19 @@ public final class Arena {
         }
 
         public void material(Material m) {
-            for (BlockDisplay d : parts) {
+            for (Display d : parts) {
                 HeliosStage.material(d, m);
             }
         }
 
         public void brightness(int level) {
-            for (BlockDisplay d : parts) {
+            for (Display d : parts) {
                 HeliosStage.brightness(d, level);
             }
         }
 
         public void glow(org.bukkit.Color c) {
-            for (BlockDisplay d : parts) {
+            for (Display d : parts) {
                 HeliosStage.glow(d, c);
             }
         }

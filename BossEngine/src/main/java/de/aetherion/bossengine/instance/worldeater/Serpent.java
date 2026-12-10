@@ -1,12 +1,12 @@
 package de.aetherion.bossengine.instance.worldeater;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Snowable;
 import org.bukkit.block.data.type.PointedDripstone;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -70,9 +70,9 @@ final class Serpent {
     final class Vertebra {
         final World world;
         final float size;
-        BlockDisplay top;
-        BlockDisplay under;
-        BlockDisplay feature;
+        Display top;
+        Display under;
+        Display feature;
         float offset;
         float targetOffset;
         boolean hidden;
@@ -213,8 +213,9 @@ final class Serpent {
 
     private void buildHead() {
         Material skin = Material.SCULK;
-        BlockData fangDown = fang(BlockFace.DOWN);
-        BlockData fangUp = fang(BlockFace.UP);
+        // Its fangs and its eyes are its own models (BossBlocks: nihil/p<i>); the material only names the look.
+        Material fangDown = Material.POINTED_DRIPSTONE;
+        Material fangUp = Material.POINTED_DRIPSTONE;
         Quaternionf none = new Quaternionf();
 
         // Neck collar.
@@ -251,13 +252,13 @@ final class Serpent {
         head.box(skull, fangDown, "fang", -0.72f, -0.95f, 4.7f, 0.6f, 1.45f, 0.6f, none);
         head.box(skull, fangDown, "fang", 0.72f, -0.95f, 4.7f, 0.6f, 1.45f, 0.6f, none);
         // Ender eyes, three per side, and the brow eye that is closed until it stares.
-        ItemStack eye = new ItemStack(Material.ENDER_EYE);
+        Material eye = Material.ENDER_EYE;
         float[][] eyes = {{1.73f, 1.2f, 2.0f, 0.78f}, {1.7f, 1.32f, 1.1f, 0.62f}, {1.62f, 1.4f, 0.25f, 0.5f}};
         for (float[] e : eyes) {
-            head.item(skull, eye, "eye", -e[0], e[1], e[2], e[3], new Quaternionf().rotateY(-PI / 2f));
-            head.item(skull, eye, "eye", e[0], e[1], e[2], e[3], new Quaternionf().rotateY(PI / 2f));
+            head.box(skull, eye, "eye", -e[0], e[1], e[2], e[3], e[3], e[3] * 0.2f, new Quaternionf().rotateY(-PI / 2f));
+            head.box(skull, eye, "eye", e[0], e[1], e[2], e[3], e[3], e[3] * 0.2f, new Quaternionf().rotateY(PI / 2f));
         }
-        head.item(skull, eye, "browEye", 0f, 1.72f, 1.95f, 1.1f, new Quaternionf().rotateX(-0.35f));
+        head.box(skull, eye, "browEye", 0f, 1.72f, 1.95f, 1.1f, 1.1f, 0.22f, new Quaternionf().rotateX(-0.35f));
 
         // Jaw.
         head.box(jaw, skin, "head", 0, -0.35f, 2.3f, 2.6f, 0.8f, 4.6f);
@@ -685,7 +686,7 @@ final class Serpent {
         if (v.top == null || !v.top.isValid()) {
             return;
         }
-        v.top.setBlock(m == null ? v.topData() : m.createBlockData());
+        fx.material(v.top, m == null ? v.world.top() : m);
     }
 
     /* ================================================================== ring (ouroboros) */
@@ -857,7 +858,7 @@ final class Serpent {
         }
     }
 
-    private static Transformation push(BlockDisplay d, Transformation t, Transformation sent, int interp) {
+    private static Transformation push(Display d, Transformation t, Transformation sent, int interp) {
         if (d == null || !d.isValid()) {
             return sent;
         }

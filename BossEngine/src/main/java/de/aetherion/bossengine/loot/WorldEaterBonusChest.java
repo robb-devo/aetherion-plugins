@@ -1,6 +1,7 @@
 package de.aetherion.bossengine.loot;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.bossengine.util.BossSay;
 import de.aetherion.bossengine.util.TextUtil;
 
 import org.bukkit.Bukkit;
@@ -13,7 +14,6 @@ import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Light;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -62,6 +62,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class WorldEaterBonusChest {
 
+    /** Nihil's set of modelled pieces (boss-blocks.json). */
+    private static final String SET = "nihil";
+
     private static final List<WorldEaterBonusChest> LIVE = new ArrayList<>();
 
     /* Timeline (ticks from the start of generation). */
@@ -98,19 +101,19 @@ public final class WorldEaterBonusChest {
     private final Set<UUID> claimed = new HashSet<>();
     private final int shares;
     private final List<Entity> spawned = new ArrayList<>();
-    private final List<BlockDisplay> outline = new ArrayList<>();
-    private final BlockDisplay[] layers = new BlockDisplay[4];
+    private final List<Display> outline = new ArrayList<>();
+    private final Display[] layers = new Display[4];
     private final float[] layerGrow = new float[4];
-    private final BlockDisplay[] petals = new BlockDisplay[4];
-    private final BlockDisplay[] ores = new BlockDisplay[3];
-    private final BlockDisplay[] rods = new BlockDisplay[4];
+    private final Display[] petals = new Display[4];
+    private final Display[] ores = new Display[3];
+    private final Display[] rods = new Display[4];
     private final float[] rodGrow = new float[4];
-    private final List<BlockDisplay> pool = new ArrayList<>();
-    private BlockDisplay heart;
-    private ItemDisplay eye;
-    private BlockDisplay sapling;
-    private BlockDisplay beamCore;
-    private BlockDisplay beamShell;
+    private final List<Display> pool = new ArrayList<>();
+    private Display heart;
+    private Display eye;
+    private Display sapling;
+    private Display beamCore;
+    private Display beamShell;
     private Interaction hitbox;
     private TextDisplay label;
     private BukkitTask task;
@@ -273,7 +276,7 @@ public final class WorldEaterBonusChest {
             }
         }
         if (t >= READY) {
-            for (BlockDisplay d : outline) {
+            for (Display d : outline) {
                 kill(d);
             }
             outline.clear();
@@ -342,7 +345,7 @@ public final class WorldEaterBonusChest {
         for (UUID owner : unclaimed.keySet()) {
             Player player = Bukkit.getPlayer(owner);
             if (player != null && player.isOnline()) {
-                player.sendMessage(TextUtil.component("&aBonus Chest &8» &fThe last seed kept your share. &7Right-click the vault."));
+                BossSay.note(player, "The Last Seed", "&fThe last seed kept your share. &7Right-click the vault.", "&fDer Letzte Same hat deinen Anteil bewahrt. &7Rechtsklick auf den Hort.");
             }
         }
         if (unclaimed.isEmpty()) {
@@ -467,8 +470,7 @@ public final class WorldEaterBonusChest {
             String name = item.hasItemMeta() && item.getItemMeta().hasDisplayName()
                     ? item.getItemMeta().getDisplayName()
                     : item.getType().name();
-            player.sendMessage(TextUtil.component("&aBonus Chest &8» &f" + name
-                    + (item.getAmount() > 1 ? " &7x" + item.getAmount() : "")));
+            BossSay.note(player, "The Last Seed", "&f" + name + (item.getAmount() > 1 ? " &7x" + item.getAmount() : ""));
         }
     }
 
@@ -545,7 +547,7 @@ public final class WorldEaterBonusChest {
             Player owner = Bukkit.getPlayer(entry.getKey());
             if (owner != null && owner.isOnline()) {
                 if (announce) {
-                    owner.sendMessage(TextUtil.component("&aBonus Chest &8» &7Your share was sent after you."));
+                    BossSay.note(owner, "The Last Seed", "&7Your share was sent after you.", "&7Dein Anteil wurde dir nachgeschickt.");
                 }
                 give(owner, entry.getValue());
             } else if (world != null) {
@@ -565,7 +567,7 @@ public final class WorldEaterBonusChest {
         for (UUID owner : unclaimed.keySet()) {
             Player player = Bukkit.getPlayer(owner);
             if (player != null && player.isOnline()) {
-                player.sendMessage(TextUtil.component("&aBonus Chest &8» &7Your share is still waiting… &f" + seconds + "s"));
+                BossSay.hint(player, "&7Your share is still waiting… &f" + seconds + "s", "&7Dein Anteil wartet noch… &f" + seconds + "s");
             }
         }
     }
@@ -606,13 +608,8 @@ public final class WorldEaterBonusChest {
             petals[i] = block(Material.GRASS_BLOCK, null, 15);
         }
         sapling = block(Material.OAK_SAPLING, null, 15);
-        eye = world.spawn(anchor, ItemDisplay.class, d -> {
-            d.setItemStack(new ItemStack(Material.ENDER_EYE));
-            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            prepare(d);
-            d.setGlowing(true);
-            d.setGlowColorOverride(VOID);
-        });
+        // the eye is Nihil's own modelled eye (it was an ender eye item with an outline)
+        eye = de.aetherion.bossengine.body.BossBlocks.spawn(world, anchor, SET, "eye", Material.ENDER_EYE, this::prepare);
         spawned.add(eye);
         for (int i = 0; i < 4; i++) {
             rods[i] = block(Material.END_ROD, STAR, 15);
@@ -627,15 +624,15 @@ public final class WorldEaterBonusChest {
         pose(0);
     }
 
-    private BlockDisplay block(Material m, Color glow, int brightness) {
-        BlockDisplay d = world.spawn(anchor, BlockDisplay.class, x -> {
-            x.setBlock(m.createBlockData());
+    /**
+     * One piece of the vault. Its light, its frame and its heart are Nihil's own matter (boss forge); the little
+     * piece of world that grows in it (stone, earth, ore, the sapling) stays the blocks of the world. Nothing
+     * carries an outline: {@code glow} only says which parts were lit.
+     */
+    private Display block(Material m, Color glow, int brightness) {
+        Display d = de.aetherion.bossengine.body.BossBlocks.spawn(world, anchor, SET, null, m, x -> {
             prepare(x);
             x.setBrightness(new Display.Brightness(brightness, brightness));
-            if (glow != null) {
-                x.setGlowing(true);
-                x.setGlowColorOverride(glow);
-            }
         });
         spawned.add(d);
         return d;
@@ -718,7 +715,7 @@ public final class WorldEaterBonusChest {
         // The eye it could not eat.
         float er = Math.max(0.001f, eyeRise);
         Vector3f eyeAt = new Vector3f(0f, soil + 0.4f + er * 1.3f + bob(), 0f);
-        push(eye, new Transformation(eyeAt, new Quaternionf().rotateY(clock * 0.08f), new Vector3f(1.5f * er * pulseS), new Quaternionf()), interp);
+        push(eye, box(eyeAt, new Vector3f(1.5f * er * pulseS), new Quaternionf().rotateY(clock * 0.08f)), interp);
         // Torches of the End, slowly circling.
         if (phase == Phase.READY) {
             rodSpin += 0.01f;

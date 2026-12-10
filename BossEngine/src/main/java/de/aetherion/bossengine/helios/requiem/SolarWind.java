@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -9,7 +10,6 @@ import de.aetherion.bossengine.helios.world.ArenaLayout;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.joml.Vector3f;
@@ -33,7 +33,7 @@ final class SolarWind extends Attack {
     private final int count;
     private final List<Float> waves = new ArrayList<>();
     private final List<Shapes.Ring> walls = new ArrayList<>();
-    private final List<BlockDisplay> pylons = new ArrayList<>();
+    private final List<Display> pylons = new ArrayList<>();
     private final List<Vector3f> pylonAt = new ArrayList<>();
     private final Vector3f origin = new Vector3f();
     private int inhale;
@@ -64,7 +64,7 @@ final class SolarWind extends Attack {
         for (int i = 0; i < 4; i++) {
             Vector3f at = HMath.ring(ArenaLayout.ringMid(1), base + i * HMath.HALF_PI, 0f);
             pylonAt.add(at);
-            BlockDisplay d = g.block(Material.GOLD_BLOCK.createBlockData(), GOLD, 15, true);
+            Display d = g.block(Material.GOLD_BLOCK.createBlockData(), GOLD, 15, true);
             pylons.add(d);
             stage.push(d, HeliosStage.box(new Vector3f(at).add(0f, -1f, 0f), new Vector3f(0.6f, 0.01f, 0.6f)), 0);
         }

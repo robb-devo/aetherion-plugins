@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.requiem;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Score;
@@ -9,7 +10,6 @@ import de.aetherion.bossengine.helios.encounter.Attack;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -54,8 +54,8 @@ final class PortalBeams extends Attack {
         final Shapes.Ring rim;
         final Shapes.Ring inner;
         final Shapes.Disc face;
-        final List<BlockDisplay> shards = new ArrayList<>();
-        final BlockDisplay spark;
+        final List<Display> shards = new ArrayList<>();
+        final Display spark;
         int born = -1;
         float pulse;
 
@@ -70,7 +70,7 @@ final class PortalBeams extends Attack {
             this.face = new Shapes.Disc(stage, g, glass, null, 15);
             int n = stage.budget().scaled(3, 1);
             for (int i = 0; i < n; i++) {
-                BlockDisplay d = g.block((pair < 0 ? Material.WHITE_CONCRETE : PAIR_SOLID[pair]).createBlockData(), color, 15, false);
+                Display d = g.block((pair < 0 ? Material.WHITE_CONCRETE : PAIR_SOLID[pair]).createBlockData(), color, 15, false);
                 if (d != null) {
                     shards.add(d);
                 }
@@ -79,7 +79,7 @@ final class PortalBeams extends Attack {
             rim.hide(c, 0);
             inner.hide(c, 0);
             face.hide(c, 0);
-            for (BlockDisplay d : shards) {
+            for (Display d : shards) {
                 stage.push(d, HeliosStage.gone(c), 0);
             }
             stage.push(spark, HeliosStage.gone(c), 0);
@@ -114,7 +114,7 @@ final class PortalBeams extends Attack {
             rim.pose(c, q, 0.05f, 0.05f, 0.05f, 0f, 0f, 0f, interp);
             inner.hide(c, interp);
             face.set(c, 0.01f, 0.01f, q, 0f, interp);
-            for (BlockDisplay d : shards) {
+            for (Display d : shards) {
                 stage.push(d, HeliosStage.gone(c), interp);
             }
         }
@@ -129,7 +129,7 @@ final class PortalBeams extends Attack {
         final Vector3f a;
         final Vector3f b;
         final Shapes.Line line;
-        final List<BlockDisplay> dots = new ArrayList<>();
+        final List<Display> dots = new ArrayList<>();
         boolean on;
 
         Flow(Vector3f a, Vector3f b, Material lineMat, Color color, Material dotMat, int dots) {
@@ -138,7 +138,7 @@ final class PortalBeams extends Attack {
             this.line = new Shapes.Line(stage, g, lineMat, color);
             line.hide(a, 0);
             for (int i = 0; i < dots; i++) {
-                BlockDisplay d = g.block(dotMat.createBlockData(), color, 15, false);
+                Display d = g.block(dotMat.createBlockData(), color, 15, false);
                 if (d != null) {
                     stage.push(d, HeliosStage.gone(a), 0);
                     this.dots.add(d);
@@ -166,7 +166,7 @@ final class PortalBeams extends Attack {
         void hide(int interp) {
             on = false;
             line.hide(b, interp);
-            for (BlockDisplay d : dots) {
+            for (Display d : dots) {
                 stage.push(d, HeliosStage.gone(b), interp);
             }
         }

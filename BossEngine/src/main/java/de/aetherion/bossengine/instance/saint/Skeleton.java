@@ -1,9 +1,9 @@
 package de.aetherion.bossengine.instance.saint;
 
+import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -76,7 +76,7 @@ final class Skeleton {
         boolean hidden;
         boolean free;
         final Matrix4f freeMatrix = new Matrix4f();
-        BlockDisplay display;
+        Display display;
         final Matrix4f sent = new Matrix4f();
         boolean hasSent;
         /** Skeleton clock tick until which per-tick pushes skip this piece (long interpolation playing). */
@@ -95,6 +95,9 @@ final class Skeleton {
 
     private final List<Bone> bones = new ArrayList<>();
     private final List<Piece> pieces = new ArrayList<>();
+
+    /** Box i is shown as {@code saint/<prefix><i>} (see BossBlocks): "p" the doll, "h" the Hand. */
+    String prefix = "p";
 
     final Vector3f rootPos = new Vector3f();
     final Quaternionf tilt = new Quaternionf();
@@ -159,10 +162,7 @@ final class Skeleton {
             if (p.display != null && p.display.isValid()) {
                 continue;
             }
-            if (p.data == null) {
-                p.data = p.material.createBlockData();
-            }
-            p.display = fx.block(p.data, p.glow, p.brightness);
+            p.display = fx.piece(prefix + pieces.indexOf(p), p.material, p.data, p.brightness);
             p.hasSent = false;
         }
         pushAll(0);
@@ -297,10 +297,8 @@ final class Skeleton {
 
     void setBlock(Piece p, Material material) {
         p.material = material;
-        p.data = material.createBlockData();
-        if (p.display != null && p.display.isValid()) {
-            p.display.setBlock(p.data);
-        }
+        p.data = null;
+        SaintFx.show(p.display, prefix + pieces.indexOf(p), material);
     }
 
     void setGlow(Piece p, Color color) {

@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.herald;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.encounter.Attack;
@@ -9,7 +10,6 @@ import de.aetherion.bossengine.helios.world.ArenaLayout;
 
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;

@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.helios.herald;
 
+import org.bukkit.entity.Display;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.helios.core.Shapes;
@@ -8,7 +9,6 @@ import de.aetherion.bossengine.helios.encounter.Attack;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -157,7 +157,7 @@ final class MirrorVolley {
     /** A broken reflection: glass shards burst out, tumble and fall. */
     private static final class Shards extends Attack {
         private final Vector3f at;
-        private final List<BlockDisplay> shards = new ArrayList<>();
+        private final List<Display> shards = new ArrayList<>();
         private final List<Vector3f> vel = new ArrayList<>();
         private final List<Vector3f> pos = new ArrayList<>();
 
@@ -180,7 +180,7 @@ final class MirrorVolley {
         public void start() {
             int n = stage.budget().scaled(10, 5);
             for (int i = 0; i < n; i++) {
-                BlockDisplay d = g.block(Material.WHITE_STAINED_GLASS.createBlockData(), WHITE, 15, false);
+                Display d = g.block(Material.WHITE_STAINED_GLASS.createBlockData(), WHITE, 15, false);
                 if (d == null) {
                     break;
                 }

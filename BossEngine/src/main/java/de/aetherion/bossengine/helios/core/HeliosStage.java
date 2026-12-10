@@ -9,7 +9,7 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
+import de.aetherion.bossengine.body.BossBlocks;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -174,22 +174,31 @@ public final class HeliosStage {
         private final List<Display> list = new ArrayList<>();
         private boolean closed;
 
-        public BlockDisplay block(Material material, Color glow, int brightness, boolean force) {
-            return block(material.createBlockData(), glow, brightness, force);
+        public Display block(Material material, Color glow, int brightness, boolean force) {
+            return piece(null, material, null, brightness, force);
         }
 
-        public BlockDisplay block(Material material, int brightness) {
-            return block(material.createBlockData(), null, brightness, true);
+        public Display block(Material material, int brightness) {
+            return piece(null, material, null, brightness, true);
         }
 
-        public BlockDisplay block(BlockData data, Color glow, int brightness, boolean force) {
+        public Display block(BlockData data, Color glow, int brightness, boolean force) {
+            return piece(null, data.getMaterial(), data, brightness, force);
+        }
+
+        /** A named piece of Helios' own matter, shown as {@code material} (see BossBlocks). */
+        public Display piece(String piece, Material material, int brightness) {
+            return piece(piece, material, null, brightness, true);
+        }
+
+        /** What used to be a block display: Helios' own model of it, on the same transformations. */
+        public Display piece(String piece, Material material, BlockData data, int brightness, boolean force) {
             if (world == null || closed || (!force && !budget.allowSpawn())) {
                 return null;
             }
-            BlockDisplay display = world.spawn(anchor, BlockDisplay.class, d -> {
-                d.setBlock(data);
-                prepare(d, glow, brightness);
-            });
+            Display display = data != null
+                    ? BossBlocks.spawn(world, anchor, SET, piece, data, d -> prepare(d, null, brightness))
+                    : BossBlocks.spawn(world, anchor, SET, piece, material, d -> prepare(d, null, brightness));
             track(display);
             return display;
         }
@@ -303,10 +312,6 @@ public final class HeliosStage {
             d.setBrightness(new Display.Brightness(b, b));
         }
         d.setTransformation(gone(new Vector3f()));
-        if (glow != null) {
-            d.setGlowing(true);
-            d.setGlowColorOverride(glow);
-        }
         if (keys != null) {
             keys.tagBeamFx(d, owner);
         }
@@ -340,12 +345,8 @@ public final class HeliosStage {
         if (d == null || !d.isValid()) {
             return;
         }
-        if (color == null) {
-            d.setGlowing(false);
-            return;
-        }
-        d.setGlowColorOverride(color);
-        d.setGlowing(true);
+        // No display of a boss fight wears the outline: it shows through the ground and the walls.
+        d.setGlowing(false);
     }
 
     public static void brightness(Display d, int level) {
@@ -355,10 +356,15 @@ public final class HeliosStage {
         }
     }
 
-    public static void material(BlockDisplay d, Material material) {
-        if (d != null && d.isValid() && d.getBlock().getMaterial() != material) {
-            d.setBlock(material.createBlockData());
-        }
+    /** The Herald's and Helios' own matter (see BossBlocks). */
+    public static final String SET = "helios";
+
+    public static void material(Display d, Material material) {
+        BossBlocks.show(d, SET, material);
+    }
+
+    public static void material(Display d, String piece, Material material) {
+        BossBlocks.show(d, SET, piece, material);
     }
 
     /* ------------------------------------------------------------------ transforms */
