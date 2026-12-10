@@ -4524,3 +4524,30 @@ quiet place by the wrecks' own answer at the wrecks' own time (`borderWorld() !=
 settled), not at enable. Effect until then: at most server-sent particles do not show in those columns of a world
 called `world` on the two servers, as since round `bosscomplete`. No wrecks stand there.
 Next: Robb's test in game.
+
+## Boss summoning for every boss, and the Exile's rifts (2026-12-10 night, branch `claude/boss-summoning`)
+
+Robb (2026-12-10 02:13 CET): "noch irgendein geiles Beschwörungskonzept ... Man muss irgendwie diese Fiolen bekommen
+können, man muss irgendwie die Bosse machen können. Das muss alles geil sein." Groundwork for the Fable thread that
+overhauls the Exile bosses next: one summoning concept and its rules for all bosses, where every boss lives, how
+the Exile's vials are earned. The full picture and the hooks are in **`docs/BOSS_SUMMONING_HANDOFF.md`**. Bosses'
+looks are untouched. Compiled and unit tested (existing suites), nothing seen in a client.
+
+- **The Exile's rifts (Items `world/ExileRifts`).** In each of the four boss districts of `aetherion_exile` (crater,
+  Little Theatre, observatory, Root-Ground) a rift opens now and then near a player who is there, marked by a
+  `LightPillar`; walking up breaks it open: a wave of shades, then their core. Fighters take the boss's resonance
+  (+1 a kill, +3 the core, +6 each at the close); 24 forms that boss's vial in the bag. Each closed rift tells a line
+  of what happened there (caption plate). One rift per district, none while its boss is awake; shades stay at their
+  rift, never burn, drop nothing, vanish before the vanilla death puff, are kept by `NaturalSpawnGuard`. Numbers in
+  `exile-rifts.*` (Items config, code defaults). Start-up line `[Proof] Exile rifts: 4 districts on aetherion_exile`.
+  The Keeper's brewing (isle finds + coins) stays as the other way; his desk now names the rifts.
+- **Paid on wake, keys back when a boss leaves (Core `exile/ExileSummons`).** The Exile sites record who paid when
+  their boss is up; BossEngine reports `fell` (death) and `left` (any despawn of the last of its kind), and a boss
+  that left gives the payer the vial or the Aetherion Summons back (offline: at the next join). `abandon.templates`
+  defaults now include `hollow_sun`, `hanging_saint`, `dungeon_aetherion` (reach 96 blocks for these).
+- **Latecomers join for free.** Seraphine: the music box hauls a latecomer onto her stage (`BossSpawnAccess.join`).
+  Aetherion: the Great Doors let you through while he is up and take nothing. Last Seed: the Maw is a free door;
+  the vial is taken on the plaza when the Unbroken wakes (hold it in hand; `WorldEaterSite.payForWake`), so nobody
+  pays to join a running fight and a reset no longer lets the statue wake for nothing.
+- **Site texts and particles.** `ExileDoors`' ambience, music box threads, portal rings and the vial puff are `Vfx`
+  now (no vanilla particles); its last chat line and the Last Seed's reset line went to the action bar lane.

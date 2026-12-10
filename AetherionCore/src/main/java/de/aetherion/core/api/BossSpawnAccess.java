@@ -45,6 +45,17 @@ public interface BossSpawnAccess {
         return null;
     }
 
+    /**
+     * A latecomer joins a fight that is already running (summoning rules 2026-12-10: who comes late joins for free,
+     * nothing is paid twice). Seraphine's stage hangs in the sky: the threads haul the player up to it.
+     *
+     * @return {@code "ok"}, {@code "wait"} (the fight is not ready to take anyone yet), {@code "none"} (no such
+     *         fight runs) or {@code "unsupported"}
+     */
+    default String join(Player player, String templateId) {
+        return "unsupported";
+    }
+
     /** True while a boss of this template is alive anywhere on this backend. */
     default boolean alive(String templateId) {
         return false;

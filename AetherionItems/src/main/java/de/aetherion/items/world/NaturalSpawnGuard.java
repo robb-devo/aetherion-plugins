@@ -193,7 +193,7 @@ public final class NaturalSpawnGuard implements Listener, Runnable {
      * never live out here.
      */
     private static boolean keepOutsideCombat(LivingEntity living, AreaService areas, MobZoneService mobs) {
-        if (isHardProtected(living)) {
+        if (isHardProtected(living) || ExileRifts.isShade(living)) {
             return true;
         }
         if (WildlifeLooks.tierOf(living) != WildlifeLooks.TIER_NORMAL) {

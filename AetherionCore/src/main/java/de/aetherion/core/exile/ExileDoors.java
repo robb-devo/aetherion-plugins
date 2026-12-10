@@ -11,6 +11,7 @@ import de.aetherion.core.api.BossSpawnAccess;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.core.api.StoryAccess;
 import de.aetherion.core.api.TalkAccess;
+import de.aetherion.core.api.Vfx;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -383,27 +384,40 @@ public final class ExileDoors implements Listener {
             catchFromStage();
         }
         boolean planted = sword != null && sword.state() == HollowSword.State.PLANTED;
+        // The sites breathe in our own display language (Robb: no vanilla particles anywhere). Drawn once for
+        // everybody near, every other second, short-lived, so the display budget stays small.
+        if (++ambienceBeat % 2 != 0) {
+            return;
+        }
+        boolean nearSword = false;
+        boolean nearBox = false;
+        boolean nearRing = false;
+        boolean nearMaw = false;
         for (Player p : world.getPlayers()) {
             Location l = p.getLocation();
-            if (planted && dist2(l, SWORD) < 60 * 60) {
-                p.spawnParticle(Particle.FLAME, loc(SWORD).add(0, 3.0, 0), 3, 0.3, 1.4, 0.3, 0.01);
-                p.spawnParticle(Particle.SMALL_FLAME, loc(SWORD).add(0, 0.3, 0), 6, 1.6, 0.1, 1.6, 0.01);
-            }
-            if (dist2(l, MUSIC_BOX) < 40 * 40) {
-                p.spawnParticle(Particle.NOTE, loc(MUSIC_BOX).add(0, 1.2, 0), 1, 0.2, 0.1, 0.2, 0.6);
-            }
-            if (dist2(l, STAR_RING) < 40 * 40) {
-                Location ring = loc(new double[] {-127.0, 163.0, -165.5});
-                for (int i = 0; i < 10; i++) {
-                    double a = Math.random() * Math.PI * 2;
-                    p.spawnParticle(Particle.END_ROD, ring.clone().add(0, Math.sin(a) * 4.5, Math.cos(a) * 4.5), 1, 0, 0, 0, 0);
-                }
-            }
-            if (dist2(l, MAW) < 40 * 40) {
-                p.spawnParticle(Particle.FALLING_SPORE_BLOSSOM, loc(MAW).add(0, 3, 6), 4, 3, 1, 3, 0);
-            }
+            nearSword |= planted && dist2(l, SWORD) < 60 * 60;
+            nearBox |= dist2(l, MUSIC_BOX) < 40 * 40;
+            nearRing |= dist2(l, STAR_RING) < 40 * 40;
+            nearMaw |= dist2(l, MAW) < 40 * 40;
+        }
+        if (nearSword) {
+            Vfx.flame(loc(SWORD).add(0, 0.2, 0), Vfx.FIRE, 1.1, 40);
+            Vfx.motes(loc(SWORD).add(0, 2.5, 0), Vfx.GOLD, 3, 0.5, new org.bukkit.util.Vector(0, 0.05, 0), 40);
+        }
+        if (nearBox) {
+            Vfx.motes(loc(MUSIC_BOX).add(0, 1.2, 0), Color.fromRGB(230, 120, 220), 2, 0.25,
+                    new org.bukkit.util.Vector(0, 0.04, 0), 40);
+        }
+        if (nearRing) {
+            Vfx.motes(loc(new double[] {-127.0, 163.0, -165.5}), Color.fromRGB(255, 240, 120), 4, 4.5,
+                    new org.bukkit.util.Vector(0, 0.01, 0), 40);
+        }
+        if (nearMaw) {
+            Vfx.mist(loc(MAW).add(0, 3, 6), Color.fromRGB(70, 160, 70), 2.5, new org.bukkit.util.Vector(0, -0.02, 0), 40);
         }
     }
+
+    private int ambienceBeat;
 
     // ------------------------------------------------------------------ gates
 
@@ -541,12 +555,35 @@ public final class ExileDoors implements Listener {
             }
             case "music_box" -> {
                 if (busyRituals.contains(id) || bosses.alive("hanging_saint")) {
-                    bar(p, Say.t(p, "§dThe music box is already playing. §7Seraphine is on stage above the theatre.",
-                            "§dDie Spieluhr spielt schon. §7Seraphine steht auf der Bühne über dem Theater."));
+                    // Summoning rules 2026-12-10: who comes late joins the show for free. The threads haul them up
+                    // to her stage (before, only those near the box when it rose were taken along).
+                    String joined;
+                    try {
+                        joined = busyRituals.contains(id) ? "wait" : bosses.join(p, "hanging_saint");
+                    } catch (RuntimeException | AbstractMethodError ex) {
+                        joined = "unsupported";
+                    }
+                    if (!"ok".equals(joined)) {
+                        bar(p, Say.t(p, "§dThe music box is already playing. §7Stay close: the threads take you up when the stage stands.",
+                                "§dDie Spieluhr spielt schon. §7Bleib nah: die Fäden holen dich, sobald die Bühne steht."));
+                    }
                     return;
                 }
             }
+            case "the_maw" -> {
+                // Summoning rules 2026-12-10: the Maw is only the door to the Last Seed. The vial is paid inside,
+                // on the plaza, the moment the Unbroken wakes (BossEngine WorldEaterSite); whoever comes to a fight
+                // that already runs walks in for nothing.
+                begin(p, r, null);
+                return;
+            }
             case "great_doors" -> {
+                if (Bukkit.getWorld(FINALE_WORLD) != null && bosses.alive("dungeon_aetherion")
+                        && !busyRituals.contains("doors:" + p.getUniqueId())) {
+                    // He is already up: the doors let the latecomer through and take nothing.
+                    begin(p, r, null);
+                    return;
+                }
                 if (Bukkit.getWorld(FINALE_WORLD) == null) {
                     bar(p, Say.t(p, "§5The Great Doors §7do not open yet. §8(Staff: the Ashen Void is not loaded here.)",
                             "§5Die Großen Tore §7öffnen sich noch nicht. §8(Team: die Ashen Void ist hier nicht geladen.)"));
@@ -579,8 +616,7 @@ public final class ExileDoors implements Listener {
         Location at = loc(r.at());
         world.playSound(at, Sound.ITEM_BOTTLE_EMPTY, SoundCategory.PLAYERS, 1.0f, 0.7f);
         world.playSound(at, Sound.BLOCK_BREWING_STAND_BREW, SoundCategory.PLAYERS, 0.8f, 0.6f);
-        world.spawnParticle(Particle.ENTITY_EFFECT, at.clone().add(0, Math.min(r.h(), 2.0), 0), 24, 0.4, 0.4, 0.4, 0,
-                vial.tint());
+        Vfx.burst(at.clone().add(0, Math.min(r.h(), 2.0), 0), vial.tint(), 1.2, 16);
         // Story wakes pass no vial on: nothing was handed in, so a refused spawn has nothing to give back.
         // A Summons is given back through summonsIn instead.
         begin(p, r, story || summons ? null : vial);
@@ -625,8 +661,8 @@ public final class ExileDoors implements Listener {
             bar(p, Say.t(p, "§7The vial of " + vial.color() + name + " §7or an §dAetherion Summons §7opens these. §8Hold it, right-click",
                     "§7Die Phiole für " + vial.color() + name + " §7oder ein §dAetherion Summons §7öffnet sie. §8In die Hand, Rechtsklick"));
         } else {
-            bar(p, Say.t(p, "§7The vial of " + vial.color() + name + " §7goes here. §8Hold it, right-click · the Keeper of The Last Bell brews it",
-                    "§7Hier kommt die Phiole für " + vial.color() + name + " §7hin. §8In die Hand, Rechtsklick · der Wirt der Letzten Glocke braut sie"));
+            bar(p, Say.t(p, "§7The vial of " + vial.color() + name + " §7goes here. §8Hold it, right-click · the rifts nearby fill it, or the Keeper of The Last Bell brews it",
+                    "§7Hier kommt die Phiole für " + vial.color() + name + " §7hin. §8In die Hand, Rechtsklick · die Risse hier füllen sie, oder der Wirt der Letzten Glocke braut sie"));
         }
         p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, 0.6f, 0.7f);
     }
@@ -675,15 +711,12 @@ public final class ExileDoors implements Listener {
                     world.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.RECORDS, 0.9f, HYMN[k / 20]);
                     world.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.RECORDS, 0.5f, HYMN[k / 20] * 0.5f);
                 }
-                world.spawnParticle(Particle.NOTE, at.clone().add(0, 1.3, 0), 1, 0.25, 0.1, 0.25, 0.6);
                 // the threads: three gold lines from the box up through the roof, a little longer every beat
                 double reach = 6 + k * 0.9;
                 for (int s = 0; s < 3; s++) {
                     double a = s * (Math.PI * 2 / 3) + k * 0.05;
-                    for (double y = 1.0; y < reach; y += 1.6) {
-                        world.spawnParticle(Particle.DUST, at.clone().add(Math.cos(a) * 0.6, y, Math.sin(a) * 0.6),
-                                1, 0, 0, 0, 0, new Particle.DustOptions(Color.fromRGB(255, 205, 90), 0.9f));
-                    }
+                    Location foot = at.clone().add(Math.cos(a) * 0.6, 1.0, Math.sin(a) * 0.6);
+                    Vfx.streak(foot, foot.clone().add(0, reach, 0), Color.fromRGB(255, 205, 90), 0.08, 6);
                 }
             }, i);
         }
@@ -706,6 +739,9 @@ public final class ExileDoors implements Listener {
             plugin.getLogger().warning("Exile altar " + r.id() + " could not spawn " + template + ": " + ex.getMessage());
         }
         if (ok) {
+            if (vial != null) {
+                ExileSummons.paid(template, p, vial.boss());
+            }
             return;
         }
         plugin.getLogger().warning("Exile altar " + r.id() + ": BossEngine refused " + template + " at "
@@ -713,11 +749,11 @@ public final class ExileDoors implements Listener {
                 + (bosses != null && bosses.alive(template)) + ", difficulty " + world.getDifficulty() + ")");
         refund(p, vial);
         if (p.isOnline()) {
-            p.sendMessage(vial == null
-                    ? Say.t(p, "§8» §7Nothing answers. Try again in a moment. (Staff: see the log.)",
-                    "§8» §7Nichts antwortet. Versuch es gleich noch einmal. (Team: siehe Log.)")
-                    : Say.t(p, "§8» §7Nothing answers. Your vial is back in your bag. (Staff: see the log.)",
-                    "§8» §7Nichts antwortet. Deine Phiole ist zurück im Inventar. (Team: siehe Log.)"));
+            bar(p, vial == null
+                    ? Say.t(p, "§7Nothing answers. Try again in a moment. §8(Staff: see the log.)",
+                    "§7Nichts antwortet. Versuch es gleich noch einmal. §8(Team: siehe Log.)")
+                    : Say.t(p, "§7Nothing answers. Your vial is back in your bag. §8(Staff: see the log.)",
+                    "§7Nichts antwortet. Deine Phiole ist zurück im Inventar. §8(Team: siehe Log.)"));
         }
     }
 
@@ -752,11 +788,13 @@ public final class ExileDoors implements Listener {
                 if (!p.isOnline()) {
                     return;
                 }
-                double rad = helios ? 4.5 : 1.6 + k * 0.03;
-                for (int s = 0; s < 18; s++) {
-                    double a = (s / 18.0) * Math.PI * 2 + k * 0.15;
-                    Location pt = center.clone().add(helios ? 0 : Math.cos(a) * rad, Math.sin(a) * rad, helios ? Math.cos(a) * rad : Math.sin(a) * rad * 0.2);
-                    p.spawnParticle(helios ? Particle.END_ROD : Particle.SPORE_BLOSSOM_AIR, pt, 1, 0, 0, 0, 0);
+                if (k % 6 == 0) {
+                    double rad = helios ? 4.5 : 1.6 + k * 0.03;
+                    Color tint = helios ? Color.fromRGB(255, 240, 120) : Color.fromRGB(70, 160, 70);
+                    Vfx.only(p, () -> {
+                        Vfx.ring(center, tint, rad, 10);
+                        Vfx.motes(center, tint, 4, rad * 0.6, new org.bukkit.util.Vector(0, 0.02, 0), 14);
+                    });
                 }
                 if (k % 10 == 0) {
                     p.playSound(center, helios ? Sound.BLOCK_BEACON_POWER_SELECT : Sound.BLOCK_ROOTS_BREAK,
@@ -835,8 +873,9 @@ public final class ExileDoors implements Listener {
             bar(p, Say.t(p, "§8/exile takes you back to the island.", "§8/exile bringt dich zurück auf die Insel."));
             BossSpawnAccess bosses = AetherServices.bosses();
             if (bosses == null || bosses.alive("dungeon_aetherion")) {
-                // He is already up (someone else opened the doors): the key is spent like a vial, you join that fight.
-                summonsIn.remove(p.getUniqueId());
+                // He woke while the bell was ringing for this player (someone else opened the doors a moment
+                // earlier): they join that fight and get their key back (summoning rules 2026-12-10).
+                refund(p, vial);
                 return;
             }
             de.aetherion.core.network.ExileHost.unpeaceful(plugin, finale);
@@ -852,8 +891,10 @@ public final class ExileDoors implements Listener {
                 if (!ok) {
                     plugin.getLogger().warning("Great Doors: BossEngine refused dungeon_aetherion in " + FINALE_WORLD);
                     refund(p, vial);
-                } else {
-                    summonsIn.remove(p.getUniqueId());
+                } else if (summonsIn.remove(p.getUniqueId())) {
+                    ExileSummons.paid("dungeon_aetherion", p, ExileSummons.SUMMONS);
+                } else if (vial != null) {
+                    ExileSummons.paid("dungeon_aetherion", p, vial.boss());
                 }
             }, 60L);
         }, fifth + 40L);

@@ -109,6 +109,8 @@ public final class ExileBrewer {
                         + " §8(" + finds() + "× · " + money(p, coins()) + ")",
                 LangPack.say(p, "exile_keeper.desk.vials.list",
                         "Hollow Sun: Crystal Finds. Seraphine: Prize Crops. Helios: Heartwood. Nihil: Trophy Fish."),
+                LangPack.say(p, "exile_keeper.desk.vials.rifts",
+                        "Or earn it the hard way: where each of them fell, rifts open. Close enough of them and the vial fills itself."),
                 LangPack.say(p, "exile_keeper.desk.vials.echoes",
                         "Each of them leaves an Echo. Four different ones, and I brew the vial for the Great Doors.")
         };
