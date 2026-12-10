@@ -130,6 +130,44 @@ public final class BossSpawnAccessImpl implements BossSpawnAccess {
     }
 
     /**
+     * A latecomer at a site whose fight already runs. Seraphine: her stage hangs over the theatre and only the
+     * people near the music box were hauled up when it rose; now whoever winds the box later is hauled up too, by
+     * the same golden threads, onto the ring of seats round her stage. The Hollow Sun's crater and the Last Seed
+     * need no help (walk in); Helios keeps its own instances.
+     */
+    @Override
+    public String join(Player player, String templateId) {
+        if (player == null || templateId == null || plugin.getBossManager() == null) {
+            return "unsupported";
+        }
+        if (!"hanging_saint".equalsIgnoreCase(templateId)) {
+            return "unsupported";
+        }
+        for (BossInstance instance : plugin.getBossManager().getByTemplate(templateId)) {
+            if (instance.isCinematicDying()) {
+                continue;
+            }
+            Location centre = instance.getSaintStageCenter();
+            if (centre == null || centre.getWorld() == null) {
+                return "wait";
+            }
+            if (player.getWorld() != centre.getWorld()) {
+                return "none";
+            }
+            double angle = Math.PI + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-1.4, 1.4);
+            Location to = centre.clone().add(Math.sin(angle) * 10, 0.1, Math.cos(angle) * 10);
+            to.setDirection(centre.toVector().subtract(to.toVector()).setY(0));
+            player.teleport(to);
+            player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOW_FALLING,
+                    40, 0, false, false, false));
+            player.playSound(to, org.bukkit.Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 1f, 0.6f);
+            player.playSound(to, org.bukkit.Sound.BLOCK_TRIPWIRE_ATTACH, 1f, 0.5f);
+            return "ok";
+        }
+        return "none";
+    }
+
+    /**
      * Same test as the spawn cap: an encounter holds its slot while it is ALIVE, also in the seconds its body is
      * gone (chunk unload, a removal the manager is still replacing). Asking only for a living body said "not awake"
      * while {@link #spawn} refused for the held slot, and the exile ritual told the player to ask staff.

@@ -540,24 +540,96 @@ public final class WorldEaterSite {
             }
             if (SiteLayout.onPlaza(l.getX(), l.getZ()) && Math.abs(l.getY() - 100) < 6
                     && Math.hypot(l.getX() - SiteLayout.PLAZA_X, l.getZ() - SiteLayout.PLAZA_Z) < 13.5) {
-                wakeGuardian(w, p);
+                // Summoning rules 2026-12-10: the Maw is a free door, the vial is paid here, the moment the statue
+                // really wakes. Before, the Maw took it on the way in (also from someone who only joined a running
+                // fight) and anyone set down on the plaza after a reset woke the statue again for nothing.
+                String paid = payForWake(p);
+                if (paid == null) {
+                    continue;
+                }
+                if (wakeGuardian(w, p) && !paid.isEmpty()) {
+                    try {
+                        de.aetherion.core.exile.ExileSummons.paid(UNBROKEN_ID, p, paid);
+                    } catch (LinkageError older) {
+                        // an older Core keeps no ledger
+                    }
+                } else if (!paid.isEmpty()) {
+                    giveVialBack(p);
+                }
                 return;
             }
         }
     }
 
-    private void wakeGuardian(World w, Player who) {
+    private boolean wakeGuardian(World w, Player who) {
         // The statue's blocks go first so the body has room; the director shows the same statue as
         // displays in the same tick and breaks its crust away.
         terrain().clearCells(SiteLayout.get().statueCells());
         Optional<BossInstance> spawned = plugin.getBossManager().spawn(UNBROKEN_ID, SiteLayout.plazaAnchor(w), SpawnCause.API, who);
         if (spawned.isEmpty()) {
             terrain().restoreCells(SiteLayout.get().statueCells());
-            return;
+            return false;
         }
         guardian = spawned.get();
         setState(State.GUARDED);
         lonely = 0;
+        return true;
+    }
+
+    private final Map<UUID, Long> wakeHintAt = new HashMap<>();
+
+    /**
+     * What the statue takes to wake for {@code p}: {@code ""} for free (the story step that sends them here, staff
+     * in creative), the vial's boss id when the Maw's vial in the main hand was taken, or null (nothing to pay with:
+     * a short note under the compass, at most every few seconds).
+     */
+    private String payForWake(Player p) {
+        if (p.getGameMode() == org.bukkit.GameMode.CREATIVE) {
+            return "";
+        }
+        try {
+            de.aetherion.core.api.StoryAccess story = de.aetherion.core.api.AetherServices.story();
+            if (story != null && story.wakesWithoutVial(p, EATER_ID)) {
+                return "";
+            }
+            if (de.aetherion.core.exile.ExileVials.takeFromHand(p, EATER_ID)) {
+                return EATER_ID;
+            }
+        } catch (LinkageError | RuntimeException older) {
+            // an older Core: the statue wakes as it used to
+            return "";
+        }
+        long now = System.currentTimeMillis();
+        Long last = wakeHintAt.get(p.getUniqueId());
+        if (last == null || now - last > 6000L) {
+            wakeHintAt.put(p.getUniqueId(), now);
+            boolean german = de.aetherion.core.api.AetherServices.german(p);
+            net.kyori.adventure.text.Component title = net.kyori.adventure.text.Component.text(
+                    german ? "Der Unbroken schläft" : "The Unbroken sleeps",
+                    net.kyori.adventure.text.format.TextColor.color(0x46A046));
+            net.kyori.adventure.text.Component row = net.kyori.adventure.text.Component.text(german
+                    ? "Halte die Phiole des Schlunds in der Hand und tritt auf den Platz."
+                    : "Hold the Maw's vial in your hand and step onto the plaza.",
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY);
+            if (!de.aetherion.core.api.HudNotes.show(p, de.aetherion.core.api.BarChrome.Icon.SIGIL, title,
+                    net.kyori.adventure.text.format.TextColor.color(0x46A046), List.of(row), 100)) {
+                de.aetherion.core.api.ActionBarLane.show(p, title, 60);
+            }
+            p.playSound(p.getLocation(), Sound.BLOCK_ROOTS_BREAK, SoundCategory.AMBIENT, 0.6f, 0.5f);
+        }
+        return null;
+    }
+
+    private static void giveVialBack(Player p) {
+        try {
+            de.aetherion.core.exile.ExileVials.Vial vial = de.aetherion.core.exile.ExileVials.byBoss(EATER_ID);
+            if (vial != null) {
+                de.aetherion.core.api.Stash.overflow(p, p.getInventory().addItem(
+                        de.aetherion.core.exile.ExileVials.create(vial, 1, de.aetherion.core.api.AetherServices.german(p))).values());
+            }
+        } catch (LinkageError ignored) {
+            // nothing was taken by an older Core
+        }
     }
 
     private void tickGuarded(World w) {
@@ -648,7 +720,11 @@ public final class WorldEaterSite {
             to.setYaw(180f);
             p.teleport(to);
             p.playSound(to, Sound.BLOCK_PORTAL_TRAVEL, SoundCategory.AMBIENT, 0.2f, 1.6f);
-            p.sendMessage(TextUtil.component("&8&oThe Last Seed closes behind you. It will need a keeper again."));
+            de.aetherion.core.api.ActionBarLane.show(p, net.kyori.adventure.text.Component.text(
+                    de.aetherion.core.api.AetherServices.german(p)
+                            ? "Der Letzte Same schließt sich hinter dir."
+                            : "The Last Seed closes behind you.",
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY), 80);
         }
     }
 

@@ -220,6 +220,7 @@ public final class AetherionCore extends JavaPlugin {
             worldSeats.start();
         }
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileVials(), this);
+        Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileSummons(this), this);
         // small birds now and then, flying past or sitting about, on every server (Robb 2026-12-06)
         ambientBirds = de.aetherion.core.world.AmbientBirds.start(this);
         // a death on a skill isle brings one back to that isle, not to the capital

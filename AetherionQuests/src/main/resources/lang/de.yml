@@ -2104,6 +2104,7 @@ talk:
         echo: "Du braust die Phiolen?"
         how: "Funde von der passenden Insel und etwas Geld. Dann braue ich die Phiole."
         list: "Hollow Sun: Kristallfunde. Seraphine: Preis-Ernten. Helios: Kernholz. Nihil: Trophäenfische."
+        rifts: "Oder du verdienst sie dir: wo jeder von ihnen fiel, öffnen sich Risse. Schließ genug davon und die Phiole füllt sich von selbst."
         echoes: "Jeder hinterlässt ein Echo. Vier verschiedene, und ich braue die Phiole für die Großen Tore."
       brew:
         label: "Phiole brauen"

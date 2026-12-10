@@ -710,6 +710,12 @@ public class BossManager {
         instance.despawnMinions();
         bossBars.hide(instance);
         unregister(instance);
+        // An Exile key paid for this boss is spent for good now (summoning rules 2026-12-10).
+        try {
+            de.aetherion.core.exile.ExileSummons.fell(instance.getTemplate() == null ? null : instance.getTemplate().getId());
+        } catch (LinkageError older) {
+            // an older Core: nothing was recorded
+        }
     }
 
     public void refreshHud(BossInstance instance) {
@@ -740,6 +746,16 @@ public class BossManager {
             }
         }
         unregister(instance);
+        // A boss that went without falling gives its Exile key back to whoever paid (summoning rules 2026-12-10).
+        // Only when it was the last of its kind: a twin culled beside the real one must not refund the real fight.
+        String id = instance.getTemplate() == null ? null : instance.getTemplate().getId();
+        if (id != null && getByTemplate(id).isEmpty()) {
+            try {
+                de.aetherion.core.exile.ExileSummons.left(id);
+            } catch (LinkageError older) {
+                // an older Core: nothing was recorded
+            }
+        }
     }
 
     public void tickSkills(BossInstance instance) {
@@ -800,10 +816,20 @@ public class BossManager {
      * the powder altar and in the Colosseum ({@code abandon.templates}); until now such a boss stood there for good
      * and blocked the next rite, because one of a kind may stand at a time. Items hands the vial back to the caller.
      */
+    /**
+     * The bosses that leave when abandoned: the four rite bosses and the Pathwarden (2026-12-09), and since the
+     * summoning rules of 2026-12-10 the Exile's shared-world bosses (Hollow Sun, Seraphine, Aetherion in the Ashen
+     * Void). Their key goes back through Core's {@code ExileSummons} (in {@link #despawn}). The Last Seed's two and
+     * Helios end their own fights (site and instances).
+     */
+    static final List<String> ABANDON_DEFAULT = List.of("hollow_lurker", "mcnugget", "bridge_troll", "skuldugery",
+            "pathwarden", "hollow_sun", "hanging_saint", "dungeon_aetherion");
+    static final java.util.Set<String> EXILE_ABANDON = java.util.Set.of("hollow_sun", "hanging_saint", "dungeon_aetherion");
+
     private void sendAbandonedHome() {
         List<String> ids = plugin.getConfig().isList("abandon.templates")
                 ? plugin.getConfig().getStringList("abandon.templates")
-                : List.of("hollow_lurker", "mcnugget", "bridge_troll", "skuldugery", "pathwarden");
+                : ABANDON_DEFAULT;
         long after = Math.max(30, plugin.getConfig().getInt("abandon.seconds", 180)) * 1000L;
         double radius = Math.max(16.0, plugin.getConfig().getDouble("abandon.radius", 48.0));
         for (BossInstance instance : new ArrayList<>(getOccupying())) {
@@ -821,8 +847,11 @@ public class BossManager {
                 continue;
             }
             boolean watched = false;
+            // the Exile's bosses fight in the sky (Hollow Sun) or on a stage high over a hall (Seraphine): their
+            // people can stand far below them and still be at the fight
+            double reach = EXILE_ABANDON.contains(id.toLowerCase(java.util.Locale.ROOT)) ? Math.max(radius, 96.0) : radius;
             for (Player player : at.getWorld().getPlayers()) {
-                if (player.getLocation().distanceSquared(at) <= radius * radius) {
+                if (player.getLocation().distanceSquared(at) <= reach * reach) {
                     watched = true;
                     break;
                 }
