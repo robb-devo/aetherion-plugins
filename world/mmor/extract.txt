@@ -1,0 +1,77 @@
+## AetherionCore config: exile, places
+exile:
+  quay:
+    world: world
+    origin: 562 51 322
+    facing: east
+    causeway: ''
+## AetherionItems config: exile-rifts, borderlands
+
+## FancyNpcs: names and places only
+npcs:
+  8ccf999a-5b01-44df-9ace-91eb752e5b55:
+    name: ae_dungeon_keeper
+    displayName: §5§lDungeon Keeper
+    type: PLAYER
+    location:
+      world: aether_farm_island
+      x: 15.5
+      y: 65.0
+      z: -4.5
+      yaw: 75.45804
+      pitch: 0.0
+    skin:
+  4d3046f3-d929-4d64-8746-39e1ff22000c:
+    name: ae_forage_grove_guide
+    displayName: <empty>
+    type: PLAYER
+    location:
+      world: world
+      x: 586.5
+      y: 90.0
+      z: -210.5
+      yaw: -94.5813
+      pitch: 0.0
+    skin:
+  39588fd2-cf26-4074-9b14-6cd934487f6e:
+    name: ae_forage_cast_board_clerk
+    displayName: <empty>
+    type: PLAYER
+    location:
+      world: world
+      x: 564.5
+      y: 90.0
+      z: -180.5
+      yaw: 180.0
+      pitch: 0.0
+    skin:
+    equipment:
+        type: WRITABLE_BOOK
+  4047d7e0-406a-44a8-a979-96a53ebfb2dc:
+    name: ae_forage_cast_woodwright
+    displayName: <empty>
+    type: PLAYER
+    location:
+      world: world
+      x: 763.5
+      y: 92.0
+      z: -44.5
+      yaw: 0.0
+      pitch: 0.0
+    skin:
+    equipment:
+        type: IRON_AXE
+  54a1d13c-29e7-487a-ac2f-692e73f1c5c9:
+    name: ae_forage_cast_archivist
+    displayName: <empty>
+    type: PLAYER
+    location:
+      world: world
+      x: 693.5
+      y: 200.0
+      z: -243.5
+      yaw: 90.0
+      pitch: 0.0
+    skin:
+    equipment:
+        type: BOOK

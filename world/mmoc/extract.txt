@@ -1,0 +1,22 @@
+## AetherionCore config: exile, places
+exile:
+  world: aetherion_exile
+  spawn:
+    x: 162.5
+    y: 73.0
+    z: 6.5
+    yaw: 90.0
+    pitch: -8.0
+  keep-worlds:
+    - aetherion_exile
+  retire-worlds:
+    - ankerhold
+    - bloodstone
+    - throne_of_ashes
+  unload-foreign-worlds: true
+  cutscene:
+    enabled: true
+## AetherionItems config: exile-rifts, borderlands
+
+## FancyNpcs: names and places only
+
