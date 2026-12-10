@@ -5076,3 +5076,19 @@ the worn armour are the same size. Pictures only: no jar, no datapack, no stats,
   renders of the textures on a player model). Worn armour has no models of its own: on 1.21.1 armour is drawn on
   the vanilla armour boxes, so a brim, a crest or a wing is painted on the head's box and does not stand out. The
   backs of the helmets are plain. The icons are simpler than the 32x32 ones were; that is the style he chose.
+- **Live since 2026-12-10 21:24 CET** (round `armourpixel`, PR #380, built from `485c9977`; Robb typed his go in
+  the thread): the served pack alone was swapped, no server restarted. Served pack sha1 `d7b8e336` (was
+  `f68054ba`). The pack check on the host found 152 of 152 icons and 152 of 152 trim textures byte for byte, the
+  CIT armour files 1,040 to 0, everything else (5,467 files) unchanged. Backup `backups/armourpixel`, rollback
+  `staging/armourpixel/rollback.sh --pack`. As the PC run reported it; nothing was seen in a client.
+
+## Tools and items in 16x16: built, NOT live, taken out of main again (2026-12-10 night)
+
+After the armour Robb asked for the same look on all normal tools and older items, and for icons of their own on
+the compressed and compacted resources. That was built (PR #381: 139 item icons from a generator
+`tools/gen_item_art.py`, 73 pressed-resource icons with custom model data 8530 / 8620 / 8660 plus the place in the
+`CompressedResource` enum) and staged, but **Robb saw the pictures and said no (2026-12-10 22:08 CET): it does not
+go live, he is not happy with it.** Because `main` equals live, PR #381 was reverted on main the same night; the
+item textures, `gui_icons.json`, `build_served_pack.py` and the Items code are as they were after PR #380. The work
+is kept on the branch `claude/item-pixel-art` (commit `c94ca063`) for a second try once he has said what he wants
+changed; the bundle branch `claude/itempixel-deploy` must not be run.
