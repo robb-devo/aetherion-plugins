@@ -7,6 +7,7 @@ import de.aetherion.core.api.HudNotes;
 import de.aetherion.core.api.Spoken;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.items.AetherionItems;
+import de.aetherion.items.story.StoryProps;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -18,9 +19,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
@@ -33,7 +31,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,7 +44,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * left something. What happened to it is told by what lies there, not by anyone: a cart with a broken axle close to
  * the gate, a camp with one bedroll too many, a skull on a spear that faces the wall.
  *
- * <p>A wreck is a handful of display entities and one invisible click box. Searching it (right click) gives old
+ * <p>A wreck is one sculpted model ({@link StoryProps}, set {@code patrol}) and one invisible click box. Searching it (right click) gives old
  * iron, the iron the combat road's blades and Combat II are forged from, and one thing more drawn at random from
  * what a patrol carried ({@link Find}: silk, a barb, cooked beef, arrows, gold, bones, now and then an emerald), once
  * every {@link #COOLDOWN_MS} per player and wreck; the first search of each wreck shows its line on the caption plate and counts it (n/8), and
@@ -269,69 +266,13 @@ public final class PatrolWrecks implements Listener {
             return null;
         }
         Scene scene = new Scene(at);
-        Matrix4f turn = new Matrix4f().rotateY((float) Math.toRadians(-site.yaw()));
-        switch (site.kind()) {
-            case CART -> {
-                block(scene, turn, Material.SPRUCE_PLANKS, 0, 0.42, 0, 1.7f, 0.14f, 1.0f, 0, 0, 13);
-                block(scene, turn, Material.SPRUCE_PLANKS, 0, 0.62, -0.46, 1.7f, 0.34f, 0.08f, 0, 0, 13);
-                block(scene, turn, Material.STRIPPED_SPRUCE_LOG, 0.62, 0.36, 0.56, 0.72f, 0.72f, 0.12f, 0, 0, 20);
-                block(scene, turn, Material.STRIPPED_SPRUCE_LOG, -1.3, 0.06, 0.5, 0.72f, 0.12f, 0.72f, 0, 25, 0);
-                block(scene, turn, Material.BARREL, 0.25, 0.75, 0.05, 0.5f, 0.5f, 0.5f, 90, 30, 13);
-                block(scene, turn, Material.BARREL, -1.0, 0.26, -0.7, 0.5f, 0.5f, 0.5f, 90, 70, 0);
-            }
-            case SHIELD -> {
-                block(scene, turn, Material.MOSSY_COBBLESTONE, 0, 0.3, -0.25, 0.9f, 0.6f, 0.5f, 0, 12, 0);
-                item(scene, turn, Material.SHIELD, -0.22, 0.62, 0.18, 1.7f, -22, 0, -8);
-                item(scene, turn, Material.SHIELD, 0.34, 0.2, 0.42, 1.7f, -78, 30, 10);
-                item(scene, turn, Material.IRON_SWORD, 0.75, 0.42, -0.1, 0.8f, 0, 0, 135);
-            }
-            case CAMP -> {
-                block(scene, turn, Material.CAMPFIRE.createBlockData("[lit=false]"), 0, 0.22, 0, 0.9f, 0.9f, 0.9f, 0, 0, 0);
-                block(scene, turn, Material.RED_WOOL, 1.25, 0.05, 0.1, 0.7f, 0.1f, 1.6f, 0, 10, 0);
-                block(scene, turn, Material.RED_WOOL, -1.2, 0.05, 0.3, 0.7f, 0.1f, 1.6f, 0, -15, 0);
-                block(scene, turn, Material.RED_WOOL, 0.1, 0.11, -1.35, 0.7f, 0.22f, 0.5f, 0, 80, 0);
-                block(scene, turn, Material.CAULDRON, 0.7, 0.2, -0.75, 0.42f, 0.42f, 0.42f, 0, 20, 96);
-            }
-            case TALLY -> {
-                block(scene, turn, Material.SPRUCE_PLANKS, 0, 0.62, 0, 1.0f, 1.25f, 0.1f, -14, 0, 0);
-                block(scene, turn, Material.SPRUCE_FENCE, 0, 0.5, -0.36, 0.6f, 1.1f, 0.6f, 30, 0, 0);
-                for (int i = 0; i < 9; i++) {
-                    block(scene, turn, Material.BONE_BLOCK, -0.36 + i * 0.09, 0.78 - (i / 5) * 0.34, 0.085,
-                            0.03f, 0.24f, 0.02f, -14, 0, i % 5 == 4 ? 60 : 0);
-                }
-                block(scene, turn, Material.BONE_BLOCK, 0.2, 0.42, 0.11, 0.03f, 0.09f, 0.02f, -14, 0, 20);
-            }
-            case SKULL -> {
-                block(scene, turn, Material.SPRUCE_FENCE, 0, 1.0, 0, 0.5f, 2.0f, 0.5f, 0, 0, 6);
-                // a skull is drawn by the game only as an item, not as a block display
-                item(scene, turn, Material.SKELETON_SKULL, -0.2, 2.0, 0, 1.7f, 0, 180, 6);
-                block(scene, turn, Material.COBBLESTONE, 0.1, 0.14, 0.05, 0.6f, 0.28f, 0.6f, 0, 30, 0);
-                block(scene, turn, Material.RED_WOOL, -0.08, 1.55, 0.03, 0.08f, 0.5f, 0.3f, 0, 0, 6);
-            }
-            case FORGE -> {
-                block(scene, turn, Material.COBBLESTONE, 0, 0.3, 0, 1.3f, 0.6f, 1.0f, 0, 0, 0);
-                block(scene, turn, Material.COBBLESTONE, -0.4, 0.85, -0.1, 0.5f, 0.5f, 0.8f, 0, 8, 0);
-                block(scene, turn, Material.DAMAGED_ANVIL, 1.25, 0.3, 0.2, 0.6f, 0.6f, 0.6f, 0, 35, 0);
-                block(scene, turn, Material.IRON_TRAPDOOR, 0.2, 0.66, 0.0, 0.8f, 0.6f, 0.8f, 0, 0, 0);
-                item(scene, turn, Material.IRON_PICKAXE, 0.95, 0.12, -0.6, 0.7f, 90, 40, 0);
-                block(scene, turn, Material.COAL_BLOCK, -1.0, 0.12, 0.6, 0.35f, 0.24f, 0.4f, 0, 50, 0);
-            }
-            case BANNER -> {
-                block(scene, turn, Material.SPRUCE_FENCE, 0.2, 0.1, 0, 0.4f, 2.4f, 0.4f, 0, 0, 84);
-                block(scene, turn, Material.RED_WOOL, -0.5, 0.05, 0.55, 0.95f, 0.06f, 1.5f, 0, 12, 0);
-                block(scene, turn, Material.WHITE_WOOL, -0.5, 0.085, 0.55, 0.5f, 0.02f, 0.7f, 0, 12, 0);
-                block(scene, turn, Material.RED_WOOL, -0.5, 0.1, 0.45, 0.12f, 0.02f, 0.45f, 0, 12, 0);
-                block(scene, turn, Material.RED_WOOL, -0.32, 0.1, 0.5, 0.12f, 0.02f, 0.45f, 0, 12, 0);
-            }
-            case BLADE -> {
-                block(scene, turn, Material.MOSSY_COBBLESTONE, 0, 0.25, 0, 1.0f, 0.5f, 0.9f, 0, 25, 0);
-                item(scene, turn, Material.IRON_SWORD, 0.05, 0.85, 0.0, 0.95f, 0, 20, 135);
-                item(scene, turn, Material.SHIELD, -0.75, 0.3, 0.35, 1.7f, -70, -25, 0);
-                block(scene, turn, Material.IRON_TRAPDOOR, 0.7, 0.08, -0.4, 0.6f, 0.6f, 0.6f, 0, 15, 0);
-            }
-            default -> {
-            }
+        // one sculpted model a wreck (tools/storyforge, set "patrol"); they were handfuls of scaled vanilla blocks
+        ItemDisplay wreck = StoryProps.stand(at, "patrol/" + site.kind().name().toLowerCase(java.util.Locale.ROOT),
+                site.yaw(), 1f, -1, 1.0f);
+        if (wreck == null) {
+            return null;
         }
+        scene.entities.add(wreck);
         Interaction click = world.spawn(at, Interaction.class, i -> {
             i.setPersistent(false);
             i.setInteractionWidth(2.2f);
@@ -341,41 +282,6 @@ public final class PatrolWrecks implements Listener {
         });
         scene.entities.add(click);
         return scene;
-    }
-
-    /** One block of the scene: its middle at (x, y, z) from the wreck's spot, its size, then turned about x, y, z. */
-    private void block(Scene scene, Matrix4f turn, Material material, double x, double y, double z,
-                       float sx, float sy, float sz, float pitch, float yaw, float roll) {
-        block(scene, turn, material.createBlockData(), x, y, z, sx, sy, sz, pitch, yaw, roll);
-    }
-
-    private void block(Scene scene, Matrix4f turn, BlockData data, double x, double y, double z,
-                       float sx, float sy, float sz, float pitch, float yaw, float roll) {
-        Matrix4f m = new Matrix4f(turn).translate((float) x, (float) y, (float) z)
-                .rotateY((float) Math.toRadians(yaw)).rotateX((float) Math.toRadians(pitch))
-                .rotateZ((float) Math.toRadians(roll)).scale(sx, sy, sz).translate(-0.5f, -0.5f, -0.5f);
-        scene.entities.add(scene.at.getWorld().spawn(scene.at, BlockDisplay.class, d -> {
-            d.setPersistent(false);
-            d.setBlock(data);
-            d.setTransformationMatrix(m);
-            d.setViewRange(0.9f);
-            d.setShadowRadius(0f);
-        }));
-    }
-
-    private void item(Scene scene, Matrix4f turn, Material material, double x, double y, double z, float scale,
-                      float pitch, float yaw, float roll) {
-        Matrix4f m = new Matrix4f(turn).translate((float) x, (float) y, (float) z)
-                .rotateY((float) Math.toRadians(yaw)).rotateX((float) Math.toRadians(pitch))
-                .rotateZ((float) Math.toRadians(roll)).scale(scale);
-        scene.entities.add(scene.at.getWorld().spawn(scene.at, ItemDisplay.class, d -> {
-            d.setPersistent(false);
-            d.setItemStack(new ItemStack(material));
-            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            d.setBillboard(Display.Billboard.FIXED);
-            d.setTransformationMatrix(m);
-            d.setViewRange(0.9f);
-        }));
     }
 
     /* ================================================================== searching one */

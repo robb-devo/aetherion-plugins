@@ -5,7 +5,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -24,7 +23,7 @@ import java.util.Random;
 
 /**
  * The Veil: translucent sheets of mist (text-display backgrounds, the only see-through, fully lit surface a
- * vanilla client draws) hung across the ferry's line, plus soft dust "breath" around the camera.
+ * vanilla client draws) hung across the ferry's line, plus a soft "breath" of mist around the camera.
  *
  * <p>Each sheet is two halves. {@link #tear} slides the halves apart and thins them, so the fog opens like a
  * curtain in front of the ferry instead of popping away.
@@ -36,6 +35,9 @@ public final class VeilFog {
     /** Text-display background of " " is about 1/8 block wide and 1/4 block high at scale 1. */
     private static final float BASE_W = 0.125f;
     private static final float BASE_H = 0.25f;
+
+    private static final Color MIST = Color.fromRGB(226, 228, 238);
+    private static final Color SHADE = Color.fromRGB(196, 200, 216);
 
     private static final int[] TINTS = {0xD8DCE6, 0xE4E2EC, 0xCFD6E2, 0xE8E6EE, 0xD2D0DE};
 
@@ -194,16 +196,26 @@ public final class VeilFog {
         return n;
     }
 
-    /** Big soft dust blobs drifting around {@code at}: the Veil breathing, for one viewer. */
+    /**
+     * Soft blobs of mist drifting around {@code at}: the Veil breathing, for one viewer. Drawn in the effect
+     * language (a mist display of ours); it was the last vanilla particle of the Exile.
+     */
     public static void breathe(Player viewer, Location at, double radius, int count, float size) {
-        Particle.DustOptions mist = new Particle.DustOptions(Color.fromRGB(226, 228, 238), size);
-        Particle.DustOptions shade = new Particle.DustOptions(Color.fromRGB(196, 200, 216), size * 0.8f);
-        for (int i = 0; i < count; i++) {
-            double dx = (Math.random() - 0.5) * 2 * radius;
-            double dy = (Math.random() - 0.5) * radius * 0.8;
-            double dz = (Math.random() - 0.5) * 2 * radius;
-            viewer.spawnParticle(Particle.DUST, at.getX() + dx, at.getY() + dy, at.getZ() + dz, 1, 0, 0, 0, 0,
-                    i % 3 == 0 ? shade : mist);
+        if (viewer == null || at == null || at.getWorld() == null) {
+            return;
         }
+        // a display lives longer and reads larger than the dust it replaces: fewer of them carry the same breath
+        int blobs = Math.max(1, (count + 2) / 3);
+        de.aetherion.core.api.Vfx.only(viewer, () -> {
+            for (int i = 0; i < blobs; i++) {
+                double dx = (Math.random() - 0.5) * 2 * radius;
+                double dy = (Math.random() - 0.5) * radius * 0.8;
+                double dz = (Math.random() - 0.5) * 2 * radius;
+                Location spot = at.clone().add(dx, dy, dz);
+                org.bukkit.util.Vector drift = new org.bukkit.util.Vector((Math.random() - 0.5) * 0.02, 0.004,
+                        (Math.random() - 0.5) * 0.02);
+                de.aetherion.core.api.Vfx.mist(spot, i % 3 == 0 ? SHADE : MIST, Math.max(0.6, size * 0.55), drift, 34);
+            }
+        });
     }
 }

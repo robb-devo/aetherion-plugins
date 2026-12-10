@@ -77,7 +77,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * in the district; it waits a few minutes and closes if nobody comes; a breached rift that everyone walks away from
  * closes without paying. Shades never leave their rift, never take aim at anything but players, never burn, and
  * leave no vanilla drop, puff or particle: they go in the boss's colour. The rifts find their ground themselves
- * (the floor of the district's height band), so they need no surveyed spots. Counts top right, notes under the
+ * (the district's surveyed floors, {@code exile-rift-ground.json}; the floor of its height band where there is no survey). Counts top right, notes under the
  * compass, nothing in the chat.
  *
  * <p>Numbers live under {@code exile-rifts.*} in the Items config (code defaults when the live file has none).
@@ -263,6 +263,7 @@ public final class ExileRifts implements Listener, Runnable {
         this.shadeKey = new NamespacedKey(plugin, "exile_shade");
         this.coreKey = new NamespacedKey(plugin, "exile_shade_core");
         instance = this;
+        readSurvey(plugin);
         long now = System.currentTimeMillis();
         for (District d : District.values()) {
             nextAt.put(d, now + 20_000L + ThreadLocalRandom.current().nextLong(40_000L));
@@ -312,6 +313,21 @@ public final class ExileRifts implements Listener, Runnable {
         return rifts == null || player == null ? 0 : rifts.read(player, boss);
     }
 
+    /**
+     * Resonance that does not come from a rift: a memory of the Faded read on the island ({@link StorySites}). The
+     * {@code slot} picks the boss (0..3, wrapped), so the memories pay all four in turn. False when the rifts do
+     * not run on this server.
+     */
+    public static boolean remember(Player player, int slot, int gain) {
+        ExileRifts rifts = instance;
+        if (rifts == null || player == null || gain <= 0) {
+            return false;
+        }
+        District[] all = District.values();
+        rifts.add(player, all[Math.floorMod(slot, all.length)], gain);
+        return true;
+    }
+
     private NamespacedKey resonanceKey(String boss) {
         return new NamespacedKey(plugin, "exile_resonance_" + boss);
     }
@@ -333,7 +349,7 @@ public final class ExileRifts implements Listener, Runnable {
             announced = true;
             plugin.getLogger().info("[Proof] Exile rifts: " + District.values().length + " districts on " + WORLD
                     + (enabled() ? "" : " (switched off in exile-rifts.enabled)") + ", a vial takes " + vialAt()
-                    + " resonance");
+                    + " resonance; surveyed floors: " + surveyed());
         }
         if (!enabled()) {
             for (District d : District.values()) {
@@ -418,10 +434,88 @@ public final class ExileRifts implements Listener, Runnable {
     }
 
     /**
-     * A floor in the district: a random spot (near {@code near} when {@code close}), the first solid block from the
-     * bottom of the height band up with two free blocks over it, not water, not too close to the boss site.
+     * A floor in the district. Where the island was surveyed (2026-12-10, {@code exile-rift-ground.json}: every
+     * floor cell of the district a walker reaches, with free floor round it) the spot is drawn from that list and
+     * checked against the world as it is now; a district the survey does not know keeps the old search.
      */
     private static Location ground(World world, District d, Location near, boolean close) {
+        int[][] cells = SURVEYED.get(d);
+        if (cells == null || cells.length == 0) {
+            return scanned(world, d, near, close);
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int attempt = 0; attempt < 12; attempt++) {
+            int[] c = cells[random.nextInt(cells.length)];
+            if (close) {
+                double dx = c[0] + 0.5 - near.getX();
+                double dz = c[2] + 0.5 - near.getZ();
+                double far = dx * dx + dz * dz;
+                if (far < 10 * 10 || far > 30 * 30) {
+                    continue;
+                }
+            }
+            if (!world.isChunkLoaded(c[0] >> 4, c[2] >> 4)) {
+                continue;
+            }
+            Block floor = world.getBlockAt(c[0], c[1] - 1, c[2]);
+            Block one = floor.getRelative(0, 1, 0);
+            Block two = floor.getRelative(0, 2, 0);
+            Block three = floor.getRelative(0, 3, 0);
+            if (floor.getType().isSolid() && one.isPassable() && !one.isLiquid() && two.isPassable() && !two.isLiquid()
+                    && three.isPassable()) {
+                return new Location(world, c[0] + 0.5, c[1], c[2] + 0.5);
+            }
+        }
+        return null;
+    }
+
+    /** The surveyed floors by district, read once from the jar. */
+    private static final Map<District, int[][]> SURVEYED = new java.util.EnumMap<>(District.class);
+
+    private static void readSurvey(JavaPlugin plugin) {
+        SURVEYED.clear();
+        try (java.io.InputStream in = plugin.getResource("exile-rift-ground.json")) {
+            if (in == null) {
+                return;
+            }
+            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            com.google.gson.JsonObject districts = root.getAsJsonObject("districts");
+            for (District d : District.values()) {
+                if (!districts.has(d.name())) {
+                    continue;
+                }
+                com.google.gson.JsonArray list = districts.getAsJsonArray(d.name());
+                int[][] cells = new int[list.size()][];
+                for (int i = 0; i < cells.length; i++) {
+                    com.google.gson.JsonArray c = list.get(i).getAsJsonArray();
+                    cells[i] = new int[] {c.get(0).getAsInt(), c.get(1).getAsInt(), c.get(2).getAsInt()};
+                }
+                SURVEYED.put(d, cells);
+            }
+        } catch (java.io.IOException | RuntimeException ex) {
+            SURVEYED.clear();
+            plugin.getLogger().warning("Exile rifts: the surveyed floors could not be read (" + ex.getMessage()
+                    + "), the rifts search their ground themselves.");
+        }
+    }
+
+    /** How many surveyed floor cells each district has (0 = it searches itself), for the start-up line. */
+    static String surveyed() {
+        StringBuilder out = new StringBuilder();
+        for (District d : District.values()) {
+            int[][] cells = SURVEYED.get(d);
+            out.append(out.length() == 0 ? "" : ", ").append(d.name().toLowerCase(java.util.Locale.ROOT)).append(' ')
+                    .append(cells == null ? 0 : cells.length);
+        }
+        return out.toString();
+    }
+
+    /**
+     * The search the rifts used before the survey: a random spot (near {@code near} when {@code close}), the first
+     * solid block from the bottom of the height band up with free blocks over it, not too close to the boss site.
+     */
+    private static Location scanned(World world, District d, Location near, boolean close) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double x;
         double z;
