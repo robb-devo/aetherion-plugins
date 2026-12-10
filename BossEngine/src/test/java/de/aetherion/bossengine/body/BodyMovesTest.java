@@ -11,6 +11,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -34,7 +36,8 @@ class BodyMovesTest {
     /** The names the engine and the kits pass to {@code BossBody.play}. */
     private static final List<String> CALLED = List.of("windup", "strike", "slam", "leap", "roar", "stagger", "draw",
             "loose", "reach", "snap", "spread", "death", "fall", "land", "hoist", "emerge", "unfurl", "rage", "cross",
-            "kneel", "rise", "hatch", "shake", "scratch", "volley");
+            "kneel", "rise", "hatch", "shake", "scratch", "volley", "skyloose", "seized", "claw", "lastgrasp", "whirl",
+            "cast", "condemn", "poise", "ram", "rebuke", "flutter");
 
     private static JsonObject catalog() throws Exception {
         try (InputStream in = BodyMovesTest.class.getResourceAsStream("/boss-bodies.json")) {
@@ -54,6 +57,152 @@ class BodyMovesTest {
                 assertNotNull(clip, "move " + move);
             }
         }
+    }
+
+    /**
+     * Where the middle of the bow's string is, measured along the bow arm's forearm in model pixels: strung, half
+     * drawn, full drawn (the three bow parts of the archer, {@code bodies.py bow_of}); the arrow lies 2.2 px beside it.
+     */
+    private static final float[] STRING = {-20.3f, -11.0f, 2.2f};
+
+    /**
+     * Robb: "wieso, schießt er nich mit quasi der gleichen animation, wie der spieler, sollte er seinen bogen
+     * nutzen ?" The draw is only a draw if the string hand is where the string is: at each key of "draw" and
+     * "volley" the hand lies on the string of the bow part that shows then, to within two model pixels.
+     */
+    @Test
+    void theStringHandLiesOnTheStringOfTheBowThatShows() throws Exception {
+        JsonArray bones = catalog().getAsJsonObject("bodies").getAsJsonObject("skuldugery").getAsJsonArray("bones");
+        float[] times = {BodyMoves.DRAW_NOCK, BodyMoves.DRAW_HALF, 1f};
+        for (String move : List.of("draw", "volley")) {
+            BodyMoves.Clip clip = BodyMoves.HUMANOID.get(move);
+            assertNotNull(clip, move);
+            for (int look = 0; look < 3; look++) {
+                BodyMoves.Key key = null;
+                for (BodyMoves.Key k : clip.keys) {
+                    if (Math.abs(k.time - times[look]) < 1.0e-4f) {
+                        key = k;
+                    }
+                }
+                assertNotNull(key, move + " has a key where the bow look " + look + " shows");
+                Vector3f hand = point(bones, key, "fore_r", new Vector3f(0f, -25f / 32f, 0f));
+                Vector3f string = point(bones, key, "fore_l", new Vector3f(2.2f / 32f, STRING[look] / 32f, 0f));
+                float gap = hand.distance(string) * 32f;
+                assertTrue(gap < 2.0f, move + " look " + look + ": the string hand is " + gap + " px off the string");
+            }
+        }
+        // and the release starts from the full draw, so nothing jumps between the two moves
+        for (String[] pair : new String[][] {{"draw", "loose"}, {"volley", "skyloose"}}) {
+            BodyMoves.Clip held = BodyMoves.HUMANOID.get(pair[0]);
+            BodyMoves.Clip release = BodyMoves.HUMANOID.get(pair[1]);
+            BodyMoves.Key last = held.keys.get(held.keys.size() - 1);
+            BodyMoves.Key first = release.keys.get(0);
+            for (Map.Entry<String, float[]> e : last.rot.entrySet()) {
+                float[] other = first.rot.get(e.getKey());
+                assertNotNull(other, pair[1] + " starts with " + e.getKey() + " where " + pair[0] + " left it");
+                for (int i = 0; i < 3; i++) {
+                    assertEquals(e.getValue()[i], other[i], 1.0e-3f, pair[1] + " " + e.getKey());
+                }
+            }
+        }
+    }
+
+    /**
+     * The Pathwarden's blades are eight blocks long, so a pose that is meant to put a point in the floor has to be
+     * solved against his rig. In the cyclone both points drag on the ring the spin hits in (5.8 blocks), the smash
+     * rams the azure point into the floor inside its ring (4.4 blocks), and the rebuke puts both points into the
+     * floor beside him, inside the reach of its wave (7.5 blocks).
+     */
+    @Test
+    void thePathwardensBladesAreInTheFloorWhereTheBlowIs() throws Exception {
+        JsonObject body = catalog().getAsJsonObject("bodies").getAsJsonObject("pathwarden");
+        JsonArray bones = body.getAsJsonArray("bones");
+        float size = body.get("size").getAsFloat();
+        float hip = 0f;
+        for (int i = 0; i < bones.size(); i++) {
+            JsonObject b = bones.get(i).getAsJsonObject();
+            if (b.get("n").getAsString().equals("hips")) {
+                hip = b.get("y").getAsFloat();
+            }
+        }
+        BodyMoves.Clip whirl = BodyMoves.HUMANOID.get("whirl");
+        BodyMoves.Key spun = whirl.keys.get(whirl.keys.size() - 1);
+        for (String side : List.of("l", "r")) {
+            Vector3f tip = blade(bones, spun, side, size, hip);
+            double radius = Math.hypot(tip.x, tip.z);
+            assertTrue(tip.y > -0.1f && tip.y < 0.4f, "whirl: point " + side + " is " + tip.y + " over the floor");
+            assertTrue(radius > 5.4 && radius < 6.1, "whirl: point " + side + " drags at " + radius);
+        }
+        Vector3f rammed = blade(bones, at(BodyMoves.HUMANOID.get("ram"), 0.3f), "r", size, hip);
+        assertTrue(rammed.y > -1.0f && rammed.y < 0f, "ram: the point is " + rammed.y + " over the floor");
+        assertTrue(Math.hypot(rammed.x, rammed.z) < 4.4, "ram: the point is inside the ring of the blow");
+        assertTrue(rammed.z > 1.5f, "ram: the point is before his feet");
+        for (String side : List.of("l", "r")) {
+            Vector3f tip = blade(bones, at(BodyMoves.HUMANOID.get("rebuke"), 0.35f), side, size, hip);
+            double radius = Math.hypot(tip.x, tip.z);
+            assertTrue(tip.y > -1.0f && tip.y < 0f, "rebuke: point " + side + " is " + tip.y + " over the floor");
+            assertTrue(radius > 3.0 && radius < 7.5, "rebuke: point " + side + " is at " + radius);
+            assertTrue(side.equals("l") ? tip.x > 3f : tip.x < -3f, "rebuke: point " + side + " is on its own side");
+        }
+        // the blow starts from where its windup ends, so the blade does not jump between the two moves
+        BodyMoves.Clip poise = BodyMoves.HUMANOID.get("poise");
+        BodyMoves.Key poised = poise.keys.get(poise.keys.size() - 1);
+        BodyMoves.Key first = BodyMoves.HUMANOID.get("ram").keys.get(0);
+        for (Map.Entry<String, float[]> e : poised.rot.entrySet()) {
+            float[] other = first.rot.get(e.getKey());
+            assertNotNull(other, "ram starts with " + e.getKey() + " where poise left it");
+            for (int i = 0; i < 3; i++) {
+                assertEquals(e.getValue()[i], other[i], 1.0e-3f, "ram " + e.getKey());
+            }
+        }
+    }
+
+    private static BodyMoves.Key at(BodyMoves.Clip clip, float time) {
+        assertNotNull(clip);
+        for (BodyMoves.Key k : clip.keys) {
+            if (Math.abs(k.time - time) < 1.0e-4f) {
+                return k;
+            }
+        }
+        throw new AssertionError(clip.name + " has no key at " + time);
+    }
+
+    /** Where the point of a blade of his is, in blocks, with the body in this key pose (lift and lean included). */
+    private static Vector3f blade(JsonArray bones, BodyMoves.Key key, String side, float size, float hip) {
+        Vector3f tip = point(bones, key, "tip_" + side, new Vector3f(0f, 0f, 36f / 32f));
+        float lift = Float.isNaN(key.lift) ? 0f : key.lift * hip;
+        float lean = Float.isNaN(key.lean) ? 0f : key.lean;
+        tip.add(0f, lift, 0f).mul(size);
+        return tip.rotateX((float) Math.toRadians(-lean));
+    }
+
+    /** Where a point of a bone is with the body in this key pose (the body standing at the origin, unleaned). */
+    private static Vector3f point(JsonArray bones, BodyMoves.Key key, String bone, Vector3f local) {
+        int n = bones.size();
+        Vector3f[] pos = new Vector3f[n + 1];
+        Quaternionf[] rot = new Quaternionf[n + 1];
+        pos[0] = new Vector3f();
+        rot[0] = new Quaternionf();
+        int found = -1;
+        for (int i = 1; i <= n; i++) {
+            JsonObject b = bones.get(i - 1).getAsJsonObject();
+            int parent = b.get("p").getAsInt();
+            Vector3f pivot = new Vector3f(b.get("x").getAsFloat(), b.get("y").getAsFloat(), b.get("z").getAsFloat());
+            pos[i] = rot[parent].transform(pivot, new Vector3f()).add(pos[parent]);
+            Quaternionf rest = BossBody.euler(angle(b, "rx"), angle(b, "ry"), angle(b, "rz"));
+            float[] e = key.rot.get(b.get("n").getAsString());
+            Quaternionf posed = e == null ? new Quaternionf() : BossBody.euler(e[0], e[1], e[2]);
+            rot[i] = new Quaternionf(rot[parent]).mul(rest).mul(posed);
+            if (b.get("n").getAsString().equals(bone)) {
+                found = i;
+            }
+        }
+        assertTrue(found > 0, "bone " + bone);
+        return rot[found].transform(local, new Vector3f()).add(pos[found]);
+    }
+
+    private static float angle(JsonObject bone, String key) {
+        return bone.has(key) ? bone.get(key).getAsFloat() : 0f;
     }
 
     @Test

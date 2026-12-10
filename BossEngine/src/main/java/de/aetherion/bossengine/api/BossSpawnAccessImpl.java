@@ -93,6 +93,11 @@ public final class BossSpawnAccessImpl implements BossSpawnAccess {
      * here: a missing world answers {@code not-built} so staff see it.
      */
     @Override
+    public Runnable prelude(String templateId, Location at, int ticks) {
+        return de.aetherion.bossengine.instance.rite.RitePrelude.start(plugin, templateId, at, ticks);
+    }
+
+    @Override
     public String enterArena(Player player, String arena) {
         if (player == null || arena == null) {
             return "unsupported";

@@ -49,13 +49,20 @@ final class Stage {
         }
     }
 
-    private final BossInstance instance;
+    private final de.aetherion.bossengine.util.BossKeys keys;
+    private final java.util.UUID owner;
     private final List<Run> runs = new ArrayList<>();
     private final List<Display> owned = new ArrayList<>();
     private int age;
 
     Stage(BossInstance instance) {
-        this.instance = instance;
+        this(instance.getKeys(), instance.getInstanceId());
+    }
+
+    /** A stage that belongs to no boss yet (the rite at the altar, before the boss is there). */
+    Stage(de.aetherion.bossengine.util.BossKeys keys, java.util.UUID owner) {
+        this.keys = keys;
+        this.owner = owner;
     }
 
     void play(Anim anim) {
@@ -106,6 +113,21 @@ final class Stage {
 
     /* ------------------------------------------------------------------ spawning */
 
+    /**
+     * A display turns with the yaw of the spot it stands on. Every matrix of a set is written in the world's own
+     * axes, so every piece stands on a spot that looks nowhere: a tell then lies where the blow lands, whichever
+     * way the boss happened to look when it was laid.
+     */
+    static Location level(Location at) {
+        if (at.getYaw() == 0f && at.getPitch() == 0f) {
+            return at;
+        }
+        Location flat = at.clone();
+        flat.setYaw(0f);
+        flat.setPitch(0f);
+        return flat;
+    }
+
     BlockDisplay block(Location at, Material material, Matrix4f start, Color glow, int light) {
         return block(at, material.createBlockData(), start, glow, light);
     }
@@ -115,7 +137,7 @@ final class Stage {
         if (world == null) {
             return null;
         }
-        BlockDisplay display = world.spawn(at, BlockDisplay.class, d -> {
+        BlockDisplay display = world.spawn(level(at), BlockDisplay.class, d -> {
             d.setBlock(data);
             prepare(d, start, glow, light);
         });
@@ -132,7 +154,7 @@ final class Stage {
         if (world == null) {
             return null;
         }
-        ItemDisplay display = world.spawn(at, ItemDisplay.class, d -> {
+        ItemDisplay display = world.spawn(level(at), ItemDisplay.class, d -> {
             d.setItemStack(stack);
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             prepare(d, start, glow, light);
@@ -155,12 +177,40 @@ final class Stage {
             int b = Math.max(0, Math.min(15, light));
             d.setBrightness(new Display.Brightness(b, b));
         }
-        if (glow != null) {
-            d.setGlowing(true);
-            d.setGlowColorOverride(glow);
+        // No display of a boss fight carries the game's glow outline: it shows through the ground and through
+        // walls (Robb: "man sieht die immer, auch unter der erde. wirkt nich so clean"). What was an outline is
+        // full light on the piece itself.
+        if (glow != null && light < 0) {
+            d.setBrightness(new Display.Brightness(15, 15));
         }
         d.setTransformationMatrix(start == null ? new Matrix4f().scale(0.001f) : start);
-        instance.getKeys().tagBeamFx(d, instance.getInstanceId());
+        if (keys != null && owner != null) {
+            keys.tagBeamFx(d, owner);
+        }
+    }
+
+    /** A modelled prop (see {@link de.aetherion.bossengine.body.BossProps}); {@code light} -1 leaves it to the world's light. */
+    ItemDisplay prop(Location at, String key, Matrix4f start, int light) {
+        de.aetherion.bossengine.body.BossProps.Spec spec = de.aetherion.bossengine.body.BossProps.spec(key);
+        return item(at, de.aetherion.bossengine.body.BossProps.item(key), start, null,
+                spec != null && spec.bright() ? 15 : light);
+    }
+
+    /** The matrix of a prop whose own origin (its foot, or its middle if it flies) is at {@code at}. */
+    static Matrix4f prop(String key, Vector3f at, Quaternionf rot, float size) {
+        return de.aetherion.bossengine.body.BossProps.frame(key, at, rot, size);
+    }
+
+    static Matrix4f prop(String key, Vector3f at, Quaternionf rot, float sx, float sy, float sz) {
+        return de.aetherion.bossengine.body.BossProps.frame(key, at, rot, sx, sy, sz);
+    }
+
+    /** Fling a prop: like {@link #toss}, and it comes to rest standing as it was modelled, turned any way round. */
+    Toss tossProp(Display d, String key, float size, Vector3f start, Vector3f vel) {
+        Toss toss = new Toss(d, false, size, start, vel);
+        toss.prop = key;
+        play(toss);
+        return toss;
     }
 
     void remove(Display d) {
@@ -190,6 +240,10 @@ final class Stage {
         Quaternionf rot = new Quaternionf();
         boolean flat = true;
         Runnable onLand;
+        /** A modelled prop instead of a block or an item sprite. */
+        String prop;
+        /** How a prop lies once it has landed (null: upright, turned any way round). */
+        Quaternionf lie;
         private boolean landed;
         private int landedAt;
 
@@ -211,14 +265,15 @@ final class Stage {
                 vel.mul((float) drag);
                 pos.add(vel);
                 rot.rotateAxis(spin, axis);
-                float rim = block ? size * 0.5f : 0.03f;
+                float rim = prop != null ? 0.02f : block ? size * 0.5f : 0.03f;
                 if (pos.y <= floor + rim && vel.y < 0) {
                     pos.y = floor + rim;
                     landed = true;
                     landedAt = t;
                     if (flat) {
                         double yaw = Math.random() * Math.PI * 2;
-                        rot = block ? yaw(yaw) : rot(yaw, Math.PI / 2, 0);
+                        rot = prop != null ? (lie == null ? yaw(yaw) : yaw(yaw).mul(lie))
+                                : block ? yaw(yaw) : rot(yaw, Math.PI / 2, 0);
                     }
                     if (onLand != null) {
                         onLand.run();
@@ -235,7 +290,7 @@ final class Stage {
         }
 
         private Matrix4f frame(float s) {
-            return block ? cube(pos, rot, s, s, s) : model(pos, rot, s);
+            return prop != null ? Stage.prop(prop, pos, rot, s) : block ? cube(pos, rot, s, s, s) : model(pos, rot, s);
         }
 
         @Override
@@ -260,19 +315,18 @@ final class Stage {
             return;
         }
         d.setTeleportDuration(Math.max(0, Math.min(59, ticks)));
-        d.teleport(to);
+        d.teleport(level(to));
     }
 
+    /**
+     * "White means move" on a piece of the set: it is lit to full for the beat. Never the game's glow outline,
+     * which is seen through the ground and through every wall.
+     */
     static void glow(Display d, Color color) {
         if (d == null || !d.isValid()) {
             return;
         }
-        if (color == null) {
-            d.setGlowing(false);
-            return;
-        }
-        d.setGlowColorOverride(color);
-        d.setGlowing(true);
+        d.setBrightness(color == null ? null : new Display.Brightness(15, 15));
     }
 
     static void kill(Display d) {

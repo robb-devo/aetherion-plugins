@@ -59,6 +59,13 @@ public class EggShotSkill extends AbstractBossSkill {
         look.setDirection(direction);
         boss.teleport(look);
 
+        de.aetherion.bossengine.instance.rite.RiteKit own = de.aetherion.bossengine.instance.rite.RiteKit.of(context.getInstance());
+        if (own != null && own.fires(boss, target, damageOverride > 0
+                ? context.getInstance().scaleDamage(damageOverride)
+                : AttributeUtil.getBase(boss, AttributeUtil.attackDamage(), 8), knockback, speed)) {
+            return;
+        }
+
         Egg egg = boss.launchProjectile(Egg.class, direction.multiply(speed));
         egg.setShooter(boss);
         double damage = damageOverride > 0

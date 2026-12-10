@@ -708,6 +708,7 @@ public class AetherionItems extends JavaPlugin {
             de.aetherion.core.api.HudCanvas.unregister(healthListener.hud());
         }
         de.aetherion.items.listener.AshenKatanaListener.shutdown();
+        de.aetherion.items.listener.GrapplingHookListener.shutdown();
         de.aetherion.items.listener.SeraphineGearListener.clearAll();
         de.aetherion.items.listener.HollowSunSetListener.shutdown();
         de.aetherion.items.listener.StormcallerTempest.shutdown();

@@ -93,6 +93,7 @@ public class MinionSpawnSkill extends AbstractBossSkill {
         }
 
         java.util.List<java.util.UUID> wave = new java.util.ArrayList<>();
+        java.util.List<LivingEntity> raised = new java.util.ArrayList<>();
 
         for (int i = 0; i < spawnCount; i++) {
             Location location = offset(boss.getLocation());
@@ -108,11 +109,21 @@ public class MinionSpawnSkill extends AbstractBossSkill {
                             applyMinion(living, boss, instance);
                             instance.addMinion(living);
                             wave.add(living.getUniqueId());
+                            raised.add(living);
                         }
                     }
             ));
         }
 
+        // A rite boss dresses whoever is raised for it in the same tick: no vanilla mob stands in its fight.
+        de.aetherion.bossengine.instance.rite.RiteKit kit = de.aetherion.bossengine.instance.rite.RiteKit.of(instance);
+        if (kit != null) {
+            for (LivingEntity living : raised) {
+                if (living.isValid()) {
+                    kit.raised(living);
+                }
+            }
+        }
         if (lifespanTicks > 0) {
             plugin.getServer().getScheduler().runTaskLater(
                     plugin,

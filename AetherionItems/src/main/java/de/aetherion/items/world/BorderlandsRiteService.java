@@ -558,8 +558,10 @@ public final class BorderlandsRiteService implements Listener {
         ritualBusyUntil.put(player.getUniqueId(), System.currentTimeMillis() + (RITUAL_SECONDS + 2) * 1000L);
         // Clear trash mobs as soon as the vial is placed — fight focus starts here.
         clearTrashMobs(spawnAt, BOSS_CLEAR_RADIUS);
-        // Each boss has its own rite; the show runs the bossbar's ten seconds and hands into the boss's arrival.
-        RiteSummonShow show = RiteSummonShow.start(plugin, boss.id(), spawnAt, RITUAL_SECONDS * 20);
+        // Each boss has its own rite, staged by the boss's own kit (BossEngine) out of the props of its fight; it
+        // runs the bossbar's ten seconds and the boss's arrival takes the set over where the rite leaves it.
+        BossSpawnAccess stager = AetherServices.bosses();
+        Runnable stopRite = stager == null ? null : stager.prelude(boss.id(), spawnAt, RITUAL_SECONDS * 20);
         player.playSound(player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 0.7f, 0.6f);
         // "Border Rites" is paid on the kill, not here (Quests BossKillCredit): the Warden says "beat it once".
 
@@ -583,7 +585,9 @@ public final class BorderlandsRiteService implements Listener {
         Bukkit.getScheduler().runTaskTimer(plugin, task -> {
             if (!player.isOnline()) {
                 hideAll(bar, viewers);
-                show.stop();
+                if (stopRite != null) {
+                    stopRite.run();
+                }
                 ritualBusyUntil.remove(player.getUniqueId());
                 task.cancel();
                 return;

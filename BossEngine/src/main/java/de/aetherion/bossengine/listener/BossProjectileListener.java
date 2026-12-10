@@ -57,6 +57,18 @@ public class BossProjectileListener implements Listener {
         }
     }
 
+    /**
+     * A minion of a rite boss never shoots a vanilla arrow when its boss's kit has a shot of its own for it: the
+     * Ash Archer's guard draw his bow and loose his modelled arrows.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onMinionBow(org.bukkit.event.entity.EntityShootBowEvent event) {
+        if (keys.isMinion(event.getEntity())
+                && de.aetherion.bossengine.instance.rite.RiteKit.guardShoots(keys, event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEggHatch(CreatureSpawnEvent event) {
         CreatureSpawnEvent.SpawnReason reason = event.getSpawnReason();

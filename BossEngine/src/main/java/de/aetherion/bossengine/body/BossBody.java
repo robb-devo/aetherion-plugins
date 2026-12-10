@@ -95,8 +95,8 @@ public final class BossBody {
     }
 
     /**
-     * What {@code setGlowing} was: an outline. On a boss in a modelled body the outline goes on the body's parts,
-     * never on the hidden mob (a glowing unseen mob shows its vanilla shape).
+     * What {@code setGlowing} was. A boss in a modelled body is lit to full instead (see {@link #glow(boolean)}):
+     * no outline on its parts, and never one on the hidden mob (a glowing unseen mob shows its vanilla shape).
      */
     public static void glow(LivingEntity mob, boolean on) {
         if (mob == null) {
@@ -225,8 +225,10 @@ public final class BossBody {
             boneIndex.put(b.name(), i);
         }
         for (BossBodies.PartSpec p : spec.parts()) {
-            parts.add(new Part(p.name(), Math.max(0, Math.min(n - 1, p.bone())), BossBodies.model(p.cmd()),
-                    new Vector3f(p.ox(), p.oy(), p.oz()), p.scale(), p.bright()));
+            Part part = new Part(p.name(), Math.max(0, Math.min(n - 1, p.bone())), BossBodies.model(p.cmd()),
+                    new Vector3f(p.ox(), p.oy(), p.oz()), p.scale(), p.bright());
+            part.hidden = p.alt();      // another look of a part (a bow at full draw): unseen until the fight shows it
+            parts.add(part);
         }
         this.templateScale = Math.max(0.01, spec.scaleRef());
         this.heading = mob.getBodyYaw();
@@ -343,15 +345,22 @@ public final class BossBody {
         }
     }
 
-    /** An outline over every part, or none. */
+    /**
+     * What an outline was: the whole body lit to full while it is "glowing" (charged, raging). Never the game's
+     * glow outline: that is drawn through the ground and through every wall (Robb: "man sieht die immer, auch unter
+     * der erde. wirkt nich so clean").
+     */
     public void glow(boolean on) {
         if (glowing == on || removed) {
             return;
         }
         glowing = on;
+        if (flash > 0) {
+            return;     // a blink is running: its end leaves the light as this says
+        }
         for (Part part : parts) {
-            if (part.entity != null && part.entity.isValid()) {
-                part.entity.setGlowing(on);
+            if (!part.bright && part.entity != null && part.entity.isValid()) {
+                part.entity.setBrightness(on ? new Display.Brightness(15, 15) : null);
             }
         }
     }
@@ -563,7 +572,7 @@ public final class BossBody {
         if (flinch > 0f) {
             flinch = Math.max(0f, flinch - 0.17f);
         }
-        if (flash > 0 && --flash == 0) {
+        if (flash > 0 && --flash == 0 && !glowing) {
             for (Part part : parts) {
                 if (!part.bright && part.entity != null && part.entity.isValid()) {
                     part.entity.setBrightness(null);
@@ -651,10 +660,9 @@ public final class BossBody {
                 d.setInterpolationDuration(0);
                 d.setTeleportDuration(2);
                 d.setViewRange(giant ? 2.4f : 1.4f);
-                if (part.bright) {
+                if (part.bright || glowing) {
                     d.setBrightness(new Display.Brightness(15, 15));
                 }
-                d.setGlowing(glowing);
                 d.setTransformationMatrix(m);
             });
             if (!anchor.addPassenger(display)) {

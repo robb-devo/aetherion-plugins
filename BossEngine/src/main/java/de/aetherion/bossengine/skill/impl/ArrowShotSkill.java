@@ -58,6 +58,15 @@ public class ArrowShotSkill extends AbstractBossSkill {
             return;
         }
 
+        de.aetherion.bossengine.instance.rite.RiteKit own = de.aetherion.bossengine.instance.rite.RiteKit.of(context.getInstance());
+        // What a vanilla arrow of this skill did on a hit: its damage times its speed.
+        double power = (damageOverride > 0
+                ? context.getInstance().scaleDamage(damageOverride)
+                : AttributeUtil.getBase(boss, AttributeUtil.attackDamage(), 8)) * 0.4 * speed;
+        if (own != null && own.fires(boss, target, Math.max(2.0, power), 0.0, speed)) {
+            return;
+        }
+
         Arrow arrow = world.spawnArrow(from, direction, (float) speed, spread);
         arrow.setShooter(boss);
         arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);

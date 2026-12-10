@@ -517,6 +517,12 @@ public class BossInstance {
         return lootPaid.compareAndSet(false, true);
     }
 
+    /** The reach of the blast the running phase change ends with, or 0 when none runs (a kit lays its tell by it). */
+    public double pendingBlastRadius() {
+        PhaseTransition running = runningTransition;
+        return running == null || !isTransitioning() ? 0.0 : running.getExplodeRadius();
+    }
+
     public void addMinion(LivingEntity minion) {
         minions.add(minion);
     }
@@ -2145,6 +2151,10 @@ public class BossInstance {
             return true;
         }
         int wait = Math.max(skill.getCooldownTicks(), skill.getIntervalTicks());
+        de.aetherion.bossengine.instance.rite.RiteKit kit = de.aetherion.bossengine.instance.rite.RiteKit.peek(this);
+        if (kit != null) {
+            wait = (int) Math.round(wait * kit.pace());
+        }
         return ticksAlive - last >= wait;
     }
 

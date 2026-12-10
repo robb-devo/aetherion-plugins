@@ -51,6 +51,11 @@ COPY = (
     # in de.aetherion.items.item.BossWeaponLook.
     'assets/aetherion/textures/item/weapon',
     'assets/aetherion/models/item/weapon',
+    # The props of the boss fights and the grappling hook (BossEngine/tools/bossforge/props.py): what a boss
+    # throws, stands on and leaves behind, the hook's head, line and the hook in the hand. Their codes are in
+    # gui_icons.json (music_disc_relic from 9301, fishing_rod 9007).
+    'assets/aetherion/textures/item/prop',
+    'assets/aetherion/models/item/prop',
     # The Manager's book pages (every gui_aetherion_*.png, see PAGE_TEXTURES) and their caption fonts
     # (gen_gui_chrome.py: render + write_caption_fonts).
     'assets/aetherion/font/mgr_caption_1.json',
