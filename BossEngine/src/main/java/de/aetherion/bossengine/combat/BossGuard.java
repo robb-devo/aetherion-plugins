@@ -1,6 +1,7 @@
 package de.aetherion.bossengine.combat;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.AetherServices;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.instance.rite.RiteKit;
 import de.aetherion.bossengine.util.TextUtil;
@@ -14,7 +15,6 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-import java.util.Locale;
 
 /**
  * The combat kit for every boss without a director of its own (Hollow Sun, the Sovereign and Nihil keep theirs):
@@ -254,8 +254,7 @@ public final class BossGuard {
     }
 
     private static void bar(Player player, String en, String de) {
-        Locale locale = player.locale();
-        boolean german = locale != null && "de".equalsIgnoreCase(locale.getLanguage());
+        boolean german = AetherServices.german(player);
         ActionBarLane.show(player, TextUtil.component(german ? de : en));
     }
 }

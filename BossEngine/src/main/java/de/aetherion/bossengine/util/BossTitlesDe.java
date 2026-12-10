@@ -5,7 +5,6 @@ import net.kyori.adventure.title.Title;
 
 import org.bukkit.entity.Player;
 
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -172,9 +171,12 @@ public final class BossTitlesDe {
     private BossTitlesDe() {
     }
 
+    /**
+     * True only for a player who CHOSE German as the network language (/language, the hub's picker). The network is
+     * English: a German client is no reason to show German (Robb 2026-12-10), the player's own choice is.
+     */
     public static boolean german(Player player) {
-        Locale locale = player == null ? null : player.locale();
-        return locale != null && "de".equalsIgnoreCase(locale.getLanguage());
+        return player != null && de.aetherion.core.api.AetherServices.german(player);
     }
 
     /** The line for this player: German for German clients when there is one, else as written. */
