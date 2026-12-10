@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * How a boss weapon looks in the hand. A weapon with a model of its own (BossEngine/tools/bossforge/weapons.py
+ * How a boss weapon (and the grappling hook) looks in the hand. A weapon with a model of its own (BossEngine/tools/bossforge/weapons.py
  * builds them: what a Borderlands boss drops looks like what it fought with) shows that model and no enchantment
  * shimmer over it; the others keep the vanilla item with the shimmer.
  *
@@ -26,7 +26,9 @@ public final class BossWeaponLook {
             "skuldugery_shortbow", 9003,
             "gravwell_cleaver", 9004,
             "parity_gauntlets", 9005,
-            "judgment_staff", 9006
+            "judgment_staff", 9006,
+            // Vex's hook is no boss weapon, but it is modelled the same way (props.py, "hook/item" on the rod)
+            "grappling_hook", 9007
     );
 
     private static final Set<String> GLOWING_IDS = Set.of(

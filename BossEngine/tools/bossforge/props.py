@@ -15,7 +15,7 @@ origin, one that flies points along +Z, one that lies flat has its middle at the
 What comes out:
   * assets/aetherion/models/item/prop/<set>/<prop>.json and textures/item/prop/<set>.png,
   * CustomModelData rows on minecraft:music_disc_relic from 9301 (prop_codes.json, append-only; the bodies keep
-    9101 and up),
+    9101 and up), and the row 9007 on minecraft:fishing_rod: the grappling hook in the hand ("hook/item"),
   * BossEngine/src/main/resources/boss-props.json for de.aetherion.bossengine.body.BossProps.
 """
 import json
@@ -38,6 +38,10 @@ CODES = os.path.join(bossforge.HERE, "prop_codes.json")
 MATERIAL = bossforge.MATERIAL
 FIRST_CODE = 9301
 REF = "aetherion:item/prop/"
+# The hook in the hand: the model "hook/item" on the rod the hook is made of. The same number is in
+# de.aetherion.items.item.BossWeaponLook; like the weapons it stays below 9100.
+HOOK_MATERIAL = "fishing_rod"
+HOOK_CODE = 9007
 
 
 def ramps(b, *cols, noise_=0.03):
@@ -734,6 +738,8 @@ def write():
     # the bodies own the rows of item/boss on this material, the props the rows of item/prop
     kept = [row for row in registry.get(MATERIAL, []) if not row[1].startswith(REF)]
     registry[MATERIAL] = sorted(kept + rows)
+    registry[HOOK_MATERIAL] = sorted([row for row in registry.get(HOOK_MATERIAL, []) if row[0] != HOOK_CODE]
+                                     + [[HOOK_CODE, REF + "hook/item"]])
     with open(bossforge.ICONS, "w", encoding="utf-8", newline="\n") as f:
         json.dump(registry, f, indent=2, sort_keys=True)
         f.write("\n")

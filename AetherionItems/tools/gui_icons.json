@@ -471,6 +471,12 @@
       "aetherion:item/gui/stats"
     ]
   ],
+  "fishing_rod": [
+    [
+      9007,
+      "aetherion:item/prop/hook/item"
+    ]
+  ],
   "flint": [
     [
       8802,
