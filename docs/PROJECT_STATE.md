@@ -4632,3 +4632,24 @@ DIALOG (HUD note), SOUND and PARTICLE_AURA (own motes).
 - The Hush has no home and was not touched. `BossDamage` reference lines: balance pass.
 - The Great Doors' facing (+x) and the rites' spots come from the sites' coordinates in `ExileDoors`, not from a
   look in the game.
+
+**Live round `exilebosses` (2026-12-10 05:03-05:12 CET, PR #365, built from merge `007d2d3d`; Robb's go was given
+in advance before he went to sleep; as reported by the run on Robb's PC, nothing seen in game):** all seven OK, no
+rollback, every server empty. Core `ba535e36` -> `800e28ad` on all seven, Items `dffe46df` -> `333a9d6f` on the six
+MMO backends, BossEngine `6f70c278` -> `0c8e2835` on hub, mmo-t, mmo-r, mmo-d, mmo-c; Quests and every other jar
+stay as they were. Served pack `480320d0` -> `5081a958` (5831 -> 6618 files: 787 new, 3 changed, none removed). The
+pack check of the run: 647 of 647 pieces of boss matter, 198 of 198 parts of 17 bodies, 37 of 37 boss props still
+answer, `fishing_rod` 9007 with all eight live overrides kept, the Exile plates E96B..E978 in the default font.
+Proof lines of the start: `Boss matter: 647 modelled pieces in 7 sets ...; no Exile boss shows a vanilla block.`,
+`Boss bodies: 17 modelled` and `Boss props: 37 modelled props in 6 sets` on the five with BossEngine, `Exile rifts:
+4 districts on aetherion_exile, a vial takes 24 resonance` on mmo-c. Errors of the start: only the known Essentials
+line on mmo-r, mmo-d, mmo-c; no stack line at de.aetherion anywhere. The known `!!` of the round before is still
+there on mmo-i and mmo-m (a quiet place named although they have no Borderlands; section "Still open on mmo-i and
+mmo-m"), untouched by this round.
+Bundle: never-merged branch `claude/exilebosses-deploy` (`deploy/exilebosses`: three plugins, each server gets the
+ones it already loads; `go.sh` looks into the jars for the pieces of PR 362, 364 and 365; `pack_check.py <live>
+<new> <BossEngine jar>` proves every piece, body part and prop of the jar's catalogs in the pack). Rehearsed in the
+cloud before the run (pack build on a stand-in pack, dry run, go, rollback on a stand-in rig); the PC's dry run was
+clean at the first try. Backups `backups/exilebosses`, rollback `staging/exilebosses/rollback.sh --all | --server
+<alias> | --pack` (jars and pack belong together: the new jars with the old pack show the missing model where a
+piece should be).
