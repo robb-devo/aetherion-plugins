@@ -258,6 +258,24 @@ def saint():
 
     rig_pieces(b, "hand", prefix="h", shape=hand_shape, ppu=5.0, loose=True)
     b.missing = matter_for(b, materials("instance/saint", "loot/SeraphineMusicBox.java"), skip=("skeleton_skull",))
+    # Her audience (StageDressing): every seat holds the head of a doll that never got a body. The face is on +z.
+    dark = b.mat("black_concrete")
+    red = b.mat("redstone_block")
+    head = b.cube("head", 16.0)
+    head.add("skull", (-5, -5, -5, 5, 5, 5), **q)
+    head.add("crown", (-4, 5, -4, 4, 6, 4), **q)
+    head.add("jaw", (-3.4, -6.4, -2.6, 3.4, -5, 4.4), **q)
+    head.add("neck", (-1.4, -8, -1.4, 1.4, -6.2, 1.4), **gold)
+    head.add("hair", (-5.5, 2.4, -5.6, 5.5, 5.6, 1.2), **hair)
+    head.add("hair_back", (-5.5, -3.4, -5.6, 5.5, 2.6, -3.4), **hair)
+    for sx_ in (-1, 1):
+        x0, x1 = (1.3, 3.5) if sx_ > 0 else (-3.5, -1.3)
+        head.add("eye%d" % sx_, (x0, -0.6, 4.8, x1, 1.6, 5.3), **dark)
+        xp0, xp1 = (2.0, 2.8) if sx_ > 0 else (-2.8, -2.0)
+        head.add("pupil%d" % sx_, (xp0, 0.1, 5.2, xp1, 0.9, 5.5), **red)
+    head.add("mouth", (-1.2, -3.4, 4.8, 1.2, -2.8, 5.2), **red)
+    head.add("crack_a", (2.4, 1.6, 4.9, 2.9, 5, 5.2), **dark)
+    head.add("crack_b", (2.9, 3.2, 4.9, 4.4, 3.7, 5.2), **dark)
     return b
 
 
@@ -319,7 +337,7 @@ def unbroken():
 
     rig_pieces(b, "unbroken", shape=shape, fine={12: 1.3, 5: 1.2})
     b.missing = matter_for(b, materials("instance/worldeater"), skip=PLANTS | terrain())
-    b.ground = sorted(PLANTS | terrain())
+    b.ground = sorted(PLANTS | terrain() | set(b.missing))       # the ores and stones in the island's ground
     return b
 
 
@@ -394,7 +412,7 @@ def nihil():
     b.look("sculk_catalyst", "void", ["#0c1a24", "#06101a", ["#0e4a58", "#16808c", "#2ad6cc", "#9af6ee", "#ffffff"]])
     world = PLANTS | terrain() | {"bedrock", "deepslate", "diamond_ore", "iron_ore", "emerald_ore", "oak_sapling"}
     b.missing += matter_for(b, materials("loot/WorldEaterBonusChest.java"), skip=world)
-    b.ground = sorted(world)
+    b.ground = sorted(world | set(b.missing))
     tooth = b.prop("fang", (8.0, 24.0, 8.0))
     spike(tooth, (8.0, 24.0, 8.0), fang, axis=1, sign=1, steps=6, sharp=0.1, bend=(0.0, 0.5), tip=glow)
     eye = b.cube("eye", 16.0)

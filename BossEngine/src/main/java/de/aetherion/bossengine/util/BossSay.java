@@ -101,7 +101,7 @@ public final class BossSay {
         double sq = reach * reach;
         for (Player player : at.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(at) <= sq) {
-                note(player, boss, line);
+                note(player, boss, BossTitlesDe.line(player, line));
             }
         }
     }

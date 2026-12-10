@@ -3869,6 +3869,9 @@ final class HollowSunDirector {
 
     private void spawnHusks() {
         clearHusks();
+        if (armor != null) {
+            return;     // the war-plate is his own modelled rig and falls itself (armor.collapse): no armour stands
+        }
         World world = deathFocus.getWorld();
         double scale = foldBase > 0 ? foldBase : instance.getTemplate().getAttributes().getScale();
         ThreadLocalRandom random = ThreadLocalRandom.current();
