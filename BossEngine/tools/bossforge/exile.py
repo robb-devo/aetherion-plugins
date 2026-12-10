@@ -829,6 +829,9 @@ def write(kits):
             code = code_for(key)
             rows.append([code, "%s/%s" % (ref, part.name.replace("@", "__"))])
             catalog["blocks"][key] = code
+        if getattr(kit, "ground", None):
+            # what this fight shows as the block it is, on purpose (the ground of its island): nothing to report
+            catalog.setdefault("ground", {})[kit.id] = sorted(kit.ground)
         print("%-10s %3d pieces, atlas %4d" % (kit.id, len(kit.parts), size))
     with open(CODES, "w", encoding="utf-8", newline="\n") as f:
         json.dump(codes, f, indent=1, sort_keys=True)

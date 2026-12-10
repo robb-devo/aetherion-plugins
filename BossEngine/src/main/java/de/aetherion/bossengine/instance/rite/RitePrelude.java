@@ -57,7 +57,8 @@ public final class RitePrelude {
             default -> null;
         };
         if (show == null) {
-            return null;
+            // no altar rite of that name: the five boss sites of the Exile have theirs
+            return ExileRites.start(plugin, bossId, at, ticks);
         }
         RitePrelude prelude = new RitePrelude(stage, spot, total);
         stage.play(show);

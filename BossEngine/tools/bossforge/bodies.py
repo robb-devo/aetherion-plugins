@@ -11,6 +11,8 @@ import numpy as np
 from bossforge import Boss, add, both, edge, glow, noise, speckle
 from forge import hx, ramp
 
+import shades
+
 SIDES = ((1, "l"), (-1, "r"))
 
 
@@ -758,7 +760,7 @@ def pathwarden():
 
 
 def all_bodies():
-    return [bridge_troll(), hollow_lurker(), mcnugget(), skuldugery(), pathwarden()]
+    return [bridge_troll(), hollow_lurker(), mcnugget(), skuldugery(), pathwarden()] + shades.all_shades()
 
 
 # poses for the preview sheet: {id: {name: {bone: (pitch, yaw, roll)}}}
@@ -777,3 +779,4 @@ POSES = {
     "pathwarden": {"windup": {"chest": (10, -20, 0), "arm_r": (160, 0, -15), "fore_r": (20, 0, 0),
                               "arm_l": (40, 0, 30), "fore_l": (30, 0, 0)}, "walk": _WALK},
 }
+POSES.update(shades.POSES)

@@ -68,6 +68,31 @@ public final class BossSay {
         Spoken.line(player, TextUtil.color(BossTitlesDe.line(player, legacy)));
     }
 
+    /**
+     * A short answer to something the player just did (a click that does nothing yet): over the hotbar, in the
+     * player's language, never in the chat. {@code de} may be null (then the line is looked up or stays as it is).
+     */
+    public static void hint(Player player, String en, String de) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        String line = de != null && BossTitlesDe.german(player) ? de : BossTitlesDe.line(player, en);
+        ActionBarLane.show(player, TextUtil.component(line), 60);
+    }
+
+    /** {@link #note(Player, String, String)} with a German line for players who read German. */
+    public static void note(Player player, String title, String en, String de) {
+        note(player, title, de != null && BossTitlesDe.german(player) ? de : en);
+    }
+
+    /** {@link #said} with a German line of its own (a line with a name in it has no entry in the table). */
+    public static void said(Player player, String en, String de) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        Spoken.line(player, TextUtil.color(de != null && BossTitlesDe.german(player) ? de : BossTitlesDe.line(player, en)));
+    }
+
     /** Narration for everybody within {@code reach} blocks of {@code at}. */
     public static void near(Location at, double reach, String boss, String line) {
         if (at == null || at.getWorld() == null || line == null || line.isBlank()) {

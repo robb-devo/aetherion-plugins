@@ -56,6 +56,29 @@ public interface BossSpawnAccess {
         return "unsupported";
     }
 
+    /**
+     * Gives a mob that is no boss a modelled body of the boss forge (the shades of the Exile's rifts). The body
+     * walks, strikes, flinches and bursts with the mob; the mob itself is not seen from then on. Call it in the
+     * tick the mob was spawned, after the spawn call returned.
+     *
+     * @return false when this backend has no such body: the mob keeps the look it has
+     */
+    default boolean dress(org.bukkit.entity.LivingEntity mob, String bodyId) {
+        return false;
+    }
+
+    /**
+     * The item that shows a modelled piece of the boss forge ({@code <set>/<piece>}, BossEngine's
+     * {@code boss-blocks.json}): on an item display with the display transform NONE it fills the unit cube a block
+     * display fills under the same transformation. For props that stand in the world before their boss does
+     * (Caedmon's sword in the crater).
+     *
+     * @return null when this backend has no such piece: the caller shows what it showed before
+     */
+    default org.bukkit.inventory.ItemStack piece(String key) {
+        return null;
+    }
+
     /** True while a boss of this template is alive anywhere on this backend. */
     default boolean alive(String templateId) {
         return false;

@@ -3564,7 +3564,8 @@ final class HollowSunDirector {
         tiltedRing(world, focus, deathNovaTilt, 4.0, 0.0, 48, new Particle.DustOptions(HOT, 2.0f));
         for (Player player : viewers(focus)) {
             Location eye = player.getEyeLocation();
-            player.spawnParticle(Particle.FLASH, eye.add(eye.getDirection().multiply(1.2)), 2, 0, 0, 0, 0);
+            Location glare = eye.add(eye.getDirection().multiply(1.2));
+            de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.burst(glare, Color.WHITE, 2.6, 5));
         }
         skySound(focus, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.5f);
         skySound(focus, Sound.ENTITY_GENERIC_EXPLODE, 1.6f, 0.8f);

@@ -257,7 +257,7 @@ def saint():
         return False
 
     rig_pieces(b, "hand", prefix="h", shape=hand_shape, ppu=5.0, loose=True)
-    b.missing = matter_for(b, materials("instance/saint"), skip=("skeleton_skull",))
+    b.missing = matter_for(b, materials("instance/saint", "loot/SeraphineMusicBox.java"), skip=("skeleton_skull",))
     return b
 
 
@@ -319,6 +319,7 @@ def unbroken():
 
     rig_pieces(b, "unbroken", shape=shape, fine={12: 1.3, 5: 1.2})
     b.missing = matter_for(b, materials("instance/worldeater"), skip=PLANTS | terrain())
+    b.ground = sorted(PLANTS | terrain())
     return b
 
 
@@ -388,6 +389,21 @@ def nihil():
 
     rig_pieces(b, "nihil", shape=shape, fine={29: 1.6, 30: 1.6, 31: 1.6, 32: 1.6, 33: 1.6, 34: 1.6, 35: 1.6})
     b.missing = matter_for(b, materials("instance/worldeater"), skip=PLANTS | terrain())
+    # The vault the Last Seed leaves (loot/WorldEaterBonusChest): a little piece of world grows in it, and that
+    # stays the blocks of the world; its light, its frame, its heart and the eye Nihil could not eat are his.
+    b.look("sculk_catalyst", "void", ["#0c1a24", "#06101a", ["#0e4a58", "#16808c", "#2ad6cc", "#9af6ee", "#ffffff"]])
+    world = PLANTS | terrain() | {"bedrock", "deepslate", "diamond_ore", "iron_ore", "emerald_ore", "oak_sapling"}
+    b.missing += matter_for(b, materials("loot/WorldEaterBonusChest.java"), skip=world)
+    b.ground = sorted(world)
+    tooth = b.prop("fang", (8.0, 24.0, 8.0))
+    spike(tooth, (8.0, 24.0, 8.0), fang, axis=1, sign=1, steps=6, sharp=0.1, bend=(0.0, 0.5), tip=glow)
+    eye = b.cube("eye", 16.0)
+    ball(eye, "s", 6.0, b.mat("black_concrete"), layers=5)
+    for sz_ in (-1, 1):
+        z0, z1 = (5.2, 6.4) if sz_ > 0 else (-6.4, -5.2)
+        eye.add("iris%d" % sz_, (-2.8, -2.8, z0, 2.8, 2.8, z1), **b.mat("amethyst_block"))
+        z0, z1 = (6.2, 7.0) if sz_ > 0 else (-7.0, -6.2)
+        eye.add("pupil%d" % sz_, (-0.9, -2.2, z0, 0.9, 2.2, z1), **b.mat("crying_obsidian"))
     return b
 
 
@@ -786,5 +802,92 @@ def sun():
     return b
 
 
+# ================================================================================================ the sites
+def sites():
+    """What stands at the Exile's boss sites before a boss does (Core ``exile/ExileDoors``): Caedmon's sword in
+    the crater, in five pieces the way the sword there is posed (blade low and high, the two arms of the guard,
+    grip, pommel), the key that winds Seraphine's music box, and the seals of the Great Doors."""
+    b = Kit("sites", ppu=12.0, cap=44.0)
+    b.look("iron_block", "metal", ["#aeb4c2", "#6c7286", "#eef1f8"], rivets=False)
+    b.look("smooth_stone", "metal", ["#5c6072", "#3a3d4c", "#8a8fa6"], rivets=False)
+    b.look("gold_block", "metal", ["#f0c04a", "#a8741c", "#fff0a8"], rivets=False)
+    b.look("raw_gold_block", "metal", ["#d89a2c", "#8a5a14", "#ffd670"], rivets=False)
+    b.look("polished_blackstone", "cloth", ["#2e2a36", "#1a1720", "#4a4458"])
+    b.look("shroomlight", "light", [EMBER])
+    b.look("black_concrete", "stone", ["#26222e", "#16131c", "#3c3648"])
+    steel, fuller, gold, deep, wrap, ember = (b.mat(m) for m in (
+        "iron_block", "smooth_stone", "gold_block", "raw_gold_block", "polished_blackstone", "shroomlight"))
+
+    # ---- the blade: the point is in the ground, the fuller runs up it, a sun is cut in under the guard
+    lo = b.piece("sword_blade_lo", (1.4, 3.3, 0.34), loose=True)
+    lo.add("point_a", (-2.5, -20, -1.4, 2.5, -15, 1.4), **steel)
+    lo.add("point_b", (-4.6, -15.4, -1.7, 4.6, -10, 1.7), **steel)
+    lo.add("flat", (-6.2, -10.4, -2, 6.2, 20, 2), **steel)
+    lo.add("edge_l", (6.0, -9, -1, 8.5, 20, 1), **steel)
+    lo.add("edge_r", (-8.5, -9, -1, -6.0, 20, 1), **steel)
+    lo.add("fuller", (-1.8, -8, -2.3, 1.8, 20, 2.3), **fuller)
+    hi = b.piece("sword_blade_hi", (1.4, 3.3, 0.34), loose=True)
+    hi.add("flat", (-6.2, -20, -2, 6.2, 20, 2), **steel)
+    hi.add("edge_l", (6.0, -20, -1, 8.5, 20, 1), **steel)
+    hi.add("edge_r", (-8.5, -20, -1, -6.0, 20, 1), **steel)
+    hi.add("fuller", (-1.8, -20, -2.3, 1.8, 7, 2.3), **fuller)
+    hi.add("sun", (-2.6, 10, -2.5, 2.6, 15.2, 2.5), **gold)
+    hi.add("ray_up", (-0.7, 15.2, -2.4, 0.7, 19, 2.4), **gold)
+    hi.add("ray_down", (-0.7, 6.4, -2.4, 0.7, 10, 2.4), **gold)
+    hi.add("ray_l", (2.6, 12, -2.4, 5.4, 13.2, 2.4), **gold)
+    hi.add("ray_r", (-5.4, 12, -2.4, -2.6, 13.2, 2.4), **gold)
+    hi.add("heart", (-1, 11.6, -2.8, 1, 13.6, 2.8), **ember)
+    # ---- the guard: an arm to each side that ends in a flare with an ember in it
+    for side, name in ((1, "sword_guard_l"), (-1, "sword_guard_r")):
+        g = b.piece(name, (3.2, 0.8, 0.7), loose=True)
+
+        def bx(x0, y0, z0, x1, y1, z1, k, n):
+            if side < 0:
+                x0, x1 = -x1, -x0
+            g.add(n, (x0, y0, z0, x1, y1, z1), **k)
+        bx(-19, -3.4, -3.2, 10, 3.4, 3.2, gold, "arm")          # +x of the left arm is its outer end
+        bx(-19, -4.6, -4, -13, 4.6, 4, deep, "collar")
+        bx(10, -4.8, -4.2, 17, 4.8, 4.2, deep, "flare")
+        bx(17, -3.2, -3, 19.2, 3.2, 3, gold, "cap")
+        bx(11.6, -1.8, -4.8, 15.4, 1.8, 4.8, ember, "gem")
+        bx(-10, -0.8, -3.6, 8, 0.8, 3.6, deep, "groove")
+    grip = b.piece("sword_grip", (0.52, 2.8, 0.5), loose=True)
+    grip.add("core", (-2.4, -17, -2.4, 2.4, 17, 2.4), **wrap)
+    for j in range(6):
+        y = -14 + j * 5.6
+        grip.add("wire%d" % j, (-3, y, -3, 3, y + 1, 3), **gold)
+    pommel = b.piece("sword_pommel", (1.0, 1.0, 0.9), loose=True)
+    pommel.add("disc_h", (-6, -3.6, -4.2, 6, 3.6, 4.2), **gold)
+    pommel.add("disc_v", (-3.6, -6, -4.2, 3.6, 6, 4.2), **gold)
+    pommel.add("boss", (-4.6, -4.6, -5, 4.6, 4.6, 5), **deep)
+    pommel.add("gem", (-2, -2, -5.5, 2, 2, 5.5), **ember)
+
+    # ---- the key in the back of the music box
+    key = b.prop("key", (16.0, 22.0, 4.0))
+    key.add("shaft", (-1.1, -11, -1.1, 1.1, 2, 1.1), **gold)
+    key.add("collar", (-2, -1, -1.6, 2, 1.4, 1.6), **deep)
+    for sx_ in (-1, 1):
+        x0, x1 = (1.0, 8.0) if sx_ > 0 else (-8.0, -1.0)
+        key.add("loop_t%d" % sx_, (x0, 9, -1, x1, 11, 1), **gold)
+        key.add("loop_b%d" % sx_, (x0, 2, -1, x1, 4, 1), **gold)
+        xo0, xo1 = (6.0, 8.0) if sx_ > 0 else (-8.0, -6.0)
+        key.add("loop_o%d" % sx_, (xo0, 2, -1, xo1, 11, 1), **gold)
+    key.add("heart", (-1, 4, -1.3, 1, 9, 1.3), **ember)
+
+    # ---- a seal of the Great Doors: dark until its stroke of the bell, then it burns
+    for name, rune in (("seal", "black_concrete"), ("seal@shroomlight", "shroomlight")):
+        k = b.mat(rune)
+        seal = b.prop(name, (14.0, 14.0, 4.0))
+        seal.add("plate", (-6, -6, -1.2, 6, 6, 1.2), **wrap)
+        seal.add("rim_t", (-7, 5.4, -1.8, 7, 7, 1.8), **deep)
+        seal.add("rim_b", (-7, -7, -1.8, 7, -5.4, 1.8), **deep)
+        seal.add("rim_l", (5.4, -5.4, -1.8, 7, 5.4, 1.8), **deep)
+        seal.add("rim_r", (-7, -5.4, -1.8, -5.4, 5.4, 1.8), **deep)
+        seal.add("rune_v", (-0.9, -4.2, -1.9, 0.9, 4.2, 1.9), **k)
+        seal.add("rune_h", (-4.2, -0.9, -1.9, 4.2, 0.9, 1.9), **k)
+        seal.add("rune_c", (-2, -2, -2.1, 2, 2, 2.1), **k)
+    return b
+
+
 def all_kits():
-    return [sun(), saint(), helios(), unbroken(), nihil(), aetherion()]
+    return [sun(), saint(), helios(), unbroken(), nihil(), aetherion(), sites()]

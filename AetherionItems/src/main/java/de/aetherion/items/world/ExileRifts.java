@@ -163,36 +163,38 @@ public final class ExileRifts implements Listener, Runnable {
     }
 
     /** One kind of shade: its body, name and what it carries. */
-    private record Shade(EntityType type, String nameEn, String nameDe, double scale, Material hand, Material head,
-                         int leather) {
+    private record Shade(EntityType type, String body, String nameEn, String nameDe, double scale, Material hand,
+                         Material head, int leather) {
     }
 
     private static final Map<District, List<Shade>> SHADES = new EnumMap<>(District.class);
     private static final Map<District, Shade> CORES = new EnumMap<>(District.class);
 
     static {
+        // The body is the shade's own modelled one (BossEngine boss forge, shades.py); the mob under it only walks
+        // and hits. None of them shoots: what holds a bow in its body fights with it as a staff.
         SHADES.put(District.CRATER, List.of(
-                new Shade(EntityType.SKELETON, "Ash of the Sun Guard", "Asche der Sonnengarde", 1.0,
+                new Shade(EntityType.ZOMBIE, "shade_sunguard", "Ash of the Sun Guard", "Asche der Sonnengarde", 1.0,
                         Material.GOLDEN_SWORD, Material.GOLDEN_HELMET, -1),
-                new Shade(EntityType.ZOMBIE, "Scorched Guardsman", "Versengter Gardist", 1.05,
+                new Shade(EntityType.ZOMBIE, "shade_guardsman", "Scorched Guardsman", "Versengter Gardist", 1.05,
                         Material.GOLDEN_AXE, Material.GOLDEN_HELMET, -1)));
-        CORES.put(District.CRATER, new Shade(EntityType.PIGLIN_BRUTE, "Caedmon's Shadow", "Caedmons Schatten", 1.35,
+        CORES.put(District.CRATER, new Shade(EntityType.PIGLIN_BRUTE, "shade_caedmon", "Caedmon's Shadow", "Caedmons Schatten", 1.35,
                 Material.GOLDEN_AXE, null, -1));
         SHADES.put(District.THEATRE, List.of(
-                new Shade(EntityType.ZOMBIE, "Faded Extra", "Verblasster Statist", 1.0, null, Material.LEATHER_HELMET, 0x8A4C9A),
-                new Shade(EntityType.VEX, "Prompter", "Souffleur", 1.0, null, null, -1)));
-        CORES.put(District.THEATRE, new Shade(EntityType.ZOMBIE, "The Lead Who Never Bowed", "Die Hauptrolle ohne Verbeugung",
+                new Shade(EntityType.ZOMBIE, "shade_extra", "Faded Extra", "Verblasster Statist", 1.0, null, Material.LEATHER_HELMET, 0x8A4C9A),
+                new Shade(EntityType.VEX, "shade_prompter", "Prompter", "Souffleur", 1.0, null, null, -1)));
+        CORES.put(District.THEATRE, new Shade(EntityType.ZOMBIE, "shade_lead", "The Lead Who Never Bowed", "Die Hauptrolle ohne Verbeugung",
                 1.4, null, Material.LEATHER_HELMET, 0xE678DC));
         SHADES.put(District.OBSERVATORY, List.of(
-                new Shade(EntityType.SKELETON, "Star-Glass Watcher", "Sternglas-Wächter", 1.0, Material.BOW, Material.IRON_HELMET, -1),
-                new Shade(EntityType.ZOMBIE, "Blinded Novice", "Geblendeter Novize", 1.0, null, Material.GOLDEN_HELMET, -1)));
-        CORES.put(District.OBSERVATORY, new Shade(EntityType.ZOMBIE, "The Last Astronomer", "Der letzte Sterndeuter",
+                new Shade(EntityType.ZOMBIE, "shade_watcher", "Star-Glass Watcher", "Sternglas-Wächter", 1.0, Material.IRON_SWORD, Material.IRON_HELMET, -1),
+                new Shade(EntityType.ZOMBIE, "shade_novice", "Blinded Novice", "Geblendeter Novize", 1.0, null, Material.GOLDEN_HELMET, -1)));
+        CORES.put(District.OBSERVATORY, new Shade(EntityType.ZOMBIE, "shade_astronomer", "The Last Astronomer", "Der letzte Sterndeuter",
                 1.35, Material.BLAZE_ROD, Material.IRON_HELMET, -1));
         SHADES.put(District.GARDEN, List.of(
-                new Shade(EntityType.ZOMBIE, "Root-Bound Gardener", "Wurzelgebundener Gärtner", 1.0, Material.IRON_HOE,
+                new Shade(EntityType.ZOMBIE, "shade_gardener", "Root-Bound Gardener", "Wurzelgebundener Gärtner", 1.0, Material.IRON_HOE,
                         Material.LEATHER_HELMET, 0x4B6B2F),
-                new Shade(EntityType.SPIDER, "Root Brood", "Wurzelbrut", 0.8, null, null, -1)));
-        CORES.put(District.GARDEN, new Shade(EntityType.RAVAGER, "What Grew Under the Seed", "Was unter dem Samen wuchs",
+                new Shade(EntityType.SPIDER, "shade_brood", "Root Brood", "Wurzelbrut", 0.8, null, null, -1)));
+        CORES.put(District.GARDEN, new Shade(EntityType.RAVAGER, "shade_seedling", "What Grew Under the Seed", "Was unter dem Samen wuchs",
                 0.85, null, null, -1));
     }
 
@@ -664,11 +666,14 @@ public final class ExileRifts implements Listener, Runnable {
         if (living instanceof Zombie zombie) {
             zombie.setShouldBurnInDay(false);
             zombie.setAdult();
+            // a shade never calls plain zombies to its side
+            set(living, Attribute.ZOMBIE_SPAWN_REINFORCEMENTS, 0);
         }
         if (living instanceof Vex vex) {
             vex.setLimitedLifetime(false);
         }
         rift.shades.add(living.getUniqueId());
+        wear(living, kind);
         Vfx.burst(at.clone().add(0, 1, 0), d.color(), core ? 1.6 : 1.0, 14);
         world.playSound(at, core ? Sound.ENTITY_WITHER_SPAWN : Sound.ENTITY_ZOMBIE_VILLAGER_CURE, SoundCategory.HOSTILE,
                 core ? 0.35f : 0.25f, core ? 1.2f : 1.6f);
@@ -721,6 +726,76 @@ public final class ExileRifts implements Listener, Runnable {
         gear.setLeggingsDropChance(0f);
         gear.setBootsDropChance(0f);
         gear.setItemInOffHandDropChance(0f);
+    }
+
+    /**
+     * The shade's own modelled body (BossEngine, through Core): from here on the mob under it is not seen and not
+     * heard, carries nothing, and speaks with its district's voice ({@link #voice}). Without BossEngine on this
+     * backend, or without that body in its catalog, the shade keeps the look {@link #dress} gave it.
+     */
+    private static void wear(LivingEntity living, Shade kind) {
+        de.aetherion.core.api.BossSpawnAccess bosses = de.aetherion.core.api.AetherServices.bosses();
+        if (bosses == null || kind.body() == null) {
+            return;
+        }
+        boolean worn;
+        try {
+            worn = bosses.dress(living, kind.body());
+        } catch (RuntimeException | LinkageError ex) {
+            worn = false;
+        }
+        if (!worn) {
+            return;
+        }
+        EntityEquipment gear = living.getEquipment();
+        if (gear != null) {
+            gear.clear();
+        }
+        living.setSilent(true);
+    }
+
+    /**
+     * What a shade in its own body sounds like when it is hit or falls: recorded sounds of the game, chosen for
+     * what the district's shades are made of (ash and iron, cloth and thread, glass, root).
+     */
+    private static void voice(LivingEntity shade, String district, boolean death) {
+        if (!shade.isSilent()) {
+            return;     // no body of its own: the mob still has its own voice
+        }
+        Location at = shade.getLocation().add(0, 1, 0);
+        World world = at.getWorld();
+        District d;
+        try {
+            d = District.valueOf(district);
+        } catch (RuntimeException ex) {
+            return;
+        }
+        switch (d) {
+            case CRATER -> {
+                world.playSound(at, death ? Sound.ENTITY_BLAZE_DEATH : Sound.ENTITY_BLAZE_HURT, SoundCategory.HOSTILE, death ? 0.7f : 0.5f, 0.7f);
+                if (death) {
+                    world.playSound(at, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.HOSTILE, 0.5f, 0.8f);
+                }
+            }
+            case THEATRE -> {
+                world.playSound(at, death ? Sound.ENTITY_ALLAY_DEATH : Sound.ENTITY_VEX_HURT, SoundCategory.HOSTILE, death ? 0.8f : 0.5f, 0.7f);
+                if (death) {
+                    world.playSound(at, Sound.BLOCK_WOOL_BREAK, SoundCategory.HOSTILE, 0.8f, 0.7f);
+                }
+            }
+            case OBSERVATORY -> {
+                world.playSound(at, death ? Sound.BLOCK_GLASS_BREAK : Sound.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.HOSTILE, death ? 0.8f : 0.9f, death ? 0.7f : 0.8f);
+                if (death) {
+                    world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.HOSTILE, 0.8f, 0.6f);
+                }
+            }
+            case GARDEN -> {
+                world.playSound(at, death ? Sound.BLOCK_WOOD_BREAK : Sound.BLOCK_ROOTS_HIT, SoundCategory.HOSTILE, death ? 0.9f : 0.9f, death ? 0.6f : 0.7f);
+                if (death) {
+                    world.playSound(at, Sound.BLOCK_AZALEA_LEAVES_BREAK, SoundCategory.HOSTILE, 0.8f, 0.7f);
+                }
+            }
+        }
     }
 
     private static void set(LivingEntity living, Attribute attribute, double value) {
@@ -850,6 +925,9 @@ public final class ExileRifts implements Listener, Runnable {
         if (rift != null && p != null) {
             rift.fought.add(p.getUniqueId());
         }
+        if (event.getEntity() instanceof LivingEntity hurt && event.getFinalDamage() < hurt.getHealth()) {
+            voice(hurt, hurt.getPersistentDataContainer().get(shadeKey, PersistentDataType.STRING), false);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -869,6 +947,7 @@ public final class ExileRifts implements Listener, Runnable {
             colour = Vfx.PALE;
         }
         Location at = dead.getLocation().add(0, 1, 0);
+        voice(dead, district, true);
         Vfx.burst(at, colour, 1.0, 12);
         Vfx.motes(at, colour, 6, 0.6, new Vector(0, 0.08, 0), 26);
         if (rift != null) {

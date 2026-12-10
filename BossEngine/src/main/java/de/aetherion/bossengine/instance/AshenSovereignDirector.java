@@ -3093,7 +3093,8 @@ final class AshenSovereignDirector {
         }
         for (Player player : fighters()) {
             Location eye = player.getEyeLocation();
-            player.spawnParticle(Particle.FLASH, eye.add(eye.getDirection().multiply(1.2)), 2, 0, 0, 0, 0);
+            Location glare = eye.add(eye.getDirection().multiply(1.2));
+            de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.burst(glare, Color.WHITE, 2.6, 5));
         }
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < 20; i++) {

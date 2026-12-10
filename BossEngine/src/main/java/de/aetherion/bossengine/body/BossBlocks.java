@@ -45,6 +45,8 @@ public final class BossBlocks {
 
     private static volatile Map<String, Integer> blocks = Map.of();
     private static volatile Material material = Material.MUSIC_DISC_RELIC;
+    /** Per set: the blocks its fight shows as the blocks they are, on purpose (the ground of its island). */
+    private static volatile Map<String, Set<String>> ground = Map.of();
     private static final Map<Display, String> SHOWN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final Map<Display, String> PIECE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final Set<String> MISSED = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -86,6 +88,15 @@ public final class BossBlocks {
         for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("blocks").entrySet()) {
             into.put(e.getKey(), e.getValue().getAsInt());
         }
+        Map<String, Set<String>> plain = new HashMap<>();
+        if (root.has("ground")) {
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("ground").entrySet()) {
+                Set<String> names = new java.util.HashSet<>();
+                e.getValue().getAsJsonArray().forEach(n -> names.add(n.getAsString()));
+                plain.put(e.getKey(), names);
+            }
+        }
+        ground = plain;
     }
 
     /** For tests: the catalog as read from a stream. */
@@ -212,6 +223,10 @@ public final class BossBlocks {
     private static void missed(String set, String piece, Material material) {
         if (set == null || blocks.isEmpty()) {
             return;
+        }
+        if (piece == null && material != null
+                && ground.getOrDefault(set, Set.of()).contains(material.name().toLowerCase(Locale.ROOT))) {
+            return;     // the ground of its island: it is meant to be the block
         }
         String what = set + (piece == null ? "" : "/" + piece) + (material == null ? "" : " as " + material.name().toLowerCase(Locale.ROOT));
         if (MISSED.add(what) && logger != null) {

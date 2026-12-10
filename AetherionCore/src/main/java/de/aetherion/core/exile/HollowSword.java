@@ -1,7 +1,6 @@
 package de.aetherion.core.exile;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -35,29 +34,34 @@ final class HollowSword {
 
     enum State { PLANTED, RISING, AWAY, FALLING }
 
-    private record Part(BlockData block, float x0, float y0, float x1, float y1, float depth) {
+    /** One piece of the sword: its modelled piece (BossEngine boss forge, set "sites") and the block it was. */
+    private record Part(String piece, BlockData block, float x0, float y0, float x1, float y1, float depth) {
     }
 
-    /* The old build, slimmer: blade sunk a little into the ground, gold guard, blackstone grip, gold pommel. */
+    /*
+     * Blade sunk a little into the ground (in two lengths), the two arms of the guard, grip, pommel. Each box is
+     * filled by its modelled piece; without BossEngine (or without the piece) it is the plain block it used to be.
+     */
     private static final List<Part> PARTS = List.of(
-            new Part(Material.IRON_BLOCK.createBlockData(), -0.70f, -0.6f, 0.70f, 6.0f, 0.30f),
-            new Part(Material.SMOOTH_STONE.createBlockData(), -0.18f, 0.2f, 0.18f, 5.7f, 0.34f),
-            new Part(Material.GOLD_BLOCK.createBlockData(), -2.60f, 6.0f, 2.60f, 6.6f, 0.55f),
-            new Part(Material.RAW_GOLD_BLOCK.createBlockData(), -3.20f, 5.95f, -2.50f, 6.65f, 0.70f),
-            new Part(Material.RAW_GOLD_BLOCK.createBlockData(), 2.50f, 5.95f, 3.20f, 6.65f, 0.70f),
-            new Part(Material.POLISHED_BLACKSTONE.createBlockData(), -0.24f, 6.6f, 0.24f, 9.4f, 0.48f),
-            new Part(Material.GOLD_BLOCK.createBlockData(), -0.45f, 9.4f, 0.45f, 10.3f, 0.90f)
+            new Part("sites/sword_blade_lo", Material.IRON_BLOCK.createBlockData(), -0.70f, -0.6f, 0.70f, 2.7f, 0.34f),
+            new Part("sites/sword_blade_hi", Material.IRON_BLOCK.createBlockData(), -0.70f, 2.7f, 0.70f, 6.0f, 0.34f),
+            new Part("sites/sword_guard_l", Material.GOLD_BLOCK.createBlockData(), 0.0f, 5.9f, 3.20f, 6.7f, 0.70f),
+            new Part("sites/sword_guard_r", Material.GOLD_BLOCK.createBlockData(), -3.20f, 5.9f, 0.0f, 6.7f, 0.70f),
+            new Part("sites/sword_grip", Material.POLISHED_BLACKSTONE.createBlockData(), -0.26f, 6.6f, 0.26f, 9.4f, 0.50f),
+            new Part("sites/sword_pommel", Material.GOLD_BLOCK.createBlockData(), -0.50f, 9.3f, 0.50f, 10.3f, 0.90f)
     );
 
     static final float HEIGHT = 10.3f;
     private static final double RISE = 46.0;
     private static final int TREMBLE = 24;
     private static final int CLIMB = 46;
+    /** How long the sword takes from the vial to the flare. */
+    static final int RISE_TICKS = TREMBLE + CLIMB;
 
     private final Plugin plugin;
     private final Location base;
     private final Consumer<Entity> mark;
-    private final List<BlockDisplay> parts = new ArrayList<>();
+    private final List<Display> parts = new ArrayList<>();
     private State state = State.PLANTED;
     private long goneSince;
 
@@ -81,7 +85,7 @@ final class HollowSword {
     }
 
     void clear() {
-        for (BlockDisplay d : parts) {
+        for (Display d : parts) {
             if (d.isValid()) {
                 d.remove();
             }
@@ -91,15 +95,34 @@ final class HollowSword {
 
     private void spawn(Location at) {
         World w = at.getWorld();
+        de.aetherion.core.api.BossSpawnAccess forge = de.aetherion.core.api.AetherServices.bosses();
         for (Part p : PARTS) {
-            BlockDisplay d = w.spawn(at, BlockDisplay.class, e -> {
-                mark.accept(e);
-                e.setBlock(p.block());
-                e.setTeleportDuration(2);
-                e.setViewRange(1.6f);
-                e.setShadowRadius(0f);
-                e.setGlowColorOverride(Color.fromRGB(255, 190, 70));
-            });
+            org.bukkit.inventory.ItemStack model = null;
+            try {
+                model = forge == null ? null : forge.piece(p.piece());
+            } catch (RuntimeException | LinkageError ex) {
+                model = null;
+            }
+            Display d;
+            if (model != null) {
+                org.bukkit.inventory.ItemStack shown = model;
+                d = w.spawn(at, org.bukkit.entity.ItemDisplay.class, e -> {
+                    mark.accept(e);
+                    e.setItemStack(shown);
+                    e.setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.NONE);
+                    e.setTeleportDuration(2);
+                    e.setViewRange(1.6f);
+                    e.setShadowRadius(0f);
+                });
+            } else {
+                d = w.spawn(at, BlockDisplay.class, e -> {
+                    mark.accept(e);
+                    e.setBlock(p.block());
+                    e.setTeleportDuration(2);
+                    e.setViewRange(1.6f);
+                    e.setShadowRadius(0f);
+                });
+            }
             parts.add(d);
         }
     }
@@ -107,7 +130,7 @@ final class HollowSword {
     /** Every part turned by {@code q} around the blade's ground point, the rig standing at {@code at}. */
     private void pose(Location at, Quaternionf q, int interp) {
         for (int i = 0; i < parts.size() && i < PARTS.size(); i++) {
-            BlockDisplay d = parts.get(i);
+            Display d = parts.get(i);
             Part p = PARTS.get(i);
             float sx = p.x1() - p.x0();
             float sy = p.y1() - p.y0();
@@ -122,9 +145,9 @@ final class HollowSword {
         }
     }
 
+    /** The blade lit to full while it moves (no outline: an outline shows through the ground). */
     private void glow(boolean on) {
-        for (BlockDisplay d : parts) {
-            d.setGlowing(on);
+        for (Display d : parts) {
             d.setBrightness(on ? new Display.Brightness(15, 15) : null);
         }
     }
@@ -159,8 +182,7 @@ final class HollowSword {
                     float a = (float) Math.toRadians(1.5 + k * 0.12);
                     Quaternionf q = new Quaternionf().rotateZ((k % 4 == 0 ? a : -a)).rotateX((k % 8 < 4 ? a : -a) * 0.6f);
                     pose(base, q, 2);
-                    w.spawnParticle(Particle.BLOCK, base.clone().add(0, 0.1, 0), 10, 0.8, 0.05, 0.4, 0,
-                            Material.COARSE_DIRT.createBlockData());
+                    de.aetherion.core.api.Vfx.puff(base.clone().add(0, 0.1, 0), Particle.BLOCK, 10, 0.8, Material.COARSE_DIRT.createBlockData());
                 }
                 if (k % 6 == 0) {
                     w.playSound(base, Sound.BLOCK_GRINDSTONE_USE, SoundCategory.HOSTILE, 0.8f, 0.4f + k * 0.01f);
@@ -174,9 +196,8 @@ final class HollowSword {
             if (k == TREMBLE) {
                 w.playSound(base, Sound.ITEM_TRIDENT_RIPTIDE_3, SoundCategory.HOSTILE, 1.2f, 0.6f);
                 w.playSound(base, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.HOSTILE, 0.6f, 0.7f);
-                w.spawnParticle(Particle.EXPLOSION, base.clone().add(0, 0.5, 0), 3, 0.6, 0.2, 0.6, 0);
-                w.spawnParticle(Particle.BLOCK, base.clone().add(0, 0.2, 0), 60, 1.6, 0.2, 1.6, 0.2,
-                        Material.COARSE_DIRT.createBlockData());
+                de.aetherion.core.api.Vfx.puff(base.clone().add(0, 0.5, 0), Particle.EXPLOSION, 3, 0.6, null);
+                de.aetherion.core.api.Vfx.puff(base.clone().add(0, 0.2, 0), Particle.BLOCK, 60, 1.6, Material.COARSE_DIRT.createBlockData());
                 shove(w);
             }
             int c = k - TREMBLE;
@@ -187,8 +208,8 @@ final class HollowSword {
                 float spin = (float) (p * p * Math.PI * 6);
                 pose(at, new Quaternionf().rotateY(spin), 2);
                 if (k % 2 == 0) {
-                    w.spawnParticle(Particle.FLAME, at.clone().add(0, 1.0, 0), 6, 0.25, 0.8, 0.25, 0.01);
-                    w.spawnParticle(Particle.END_ROD, at.clone().add(0, 4.0, 0), 2, 0.2, 2.0, 0.2, 0.0);
+                    de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1.0, 0), Particle.FLAME, 6, 0.25, null);
+                    de.aetherion.core.api.Vfx.puff(at.clone().add(0, 4.0, 0), Particle.END_ROD, 2, 0.2, null);
                 }
                 if (c % 10 == 0) {
                     w.playSound(at, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.HOSTILE, 1.0f, 0.6f + (float) p);
@@ -197,8 +218,8 @@ final class HollowSword {
             }
             task.cancel();
             Location top = base.clone().add(0, RISE + HEIGHT / 2.0, 0);
-            w.spawnParticle(Particle.FLASH, top, 2, 0, 0, 0, 0);
-            w.spawnParticle(Particle.END_ROD, top, 40, 0.4, 0.4, 0.4, 0.25);
+            de.aetherion.core.api.Vfx.puff(top, Particle.FLASH, 2, 0.0, null);
+            de.aetherion.core.api.Vfx.puff(top, Particle.END_ROD, 40, 0.4, null);
             w.playSound(top, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.HOSTILE, 0.7f, 1.4f);
             clear();
             state = State.AWAY;
@@ -273,7 +294,7 @@ final class HollowSword {
                 double p = k / (double) ticks;
                 Location at = base.clone().add(0, 38 * (1 - p * p), 0);
                 pose(at, new Quaternionf(), 1);
-                w.spawnParticle(Particle.END_ROD, at.clone().add(0, HEIGHT, 0), 1, 0.1, 0.4, 0.1, 0);
+                de.aetherion.core.api.Vfx.puff(at.clone().add(0, HEIGHT, 0), Particle.END_ROD, 1, 0.1, null);
                 return;
             }
             task.cancel();
@@ -282,9 +303,8 @@ final class HollowSword {
             state = State.PLANTED;
             w.playSound(base, Sound.BLOCK_ANVIL_LAND, SoundCategory.HOSTILE, 1.0f, 0.5f);
             w.playSound(base, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.HOSTILE, 0.4f, 1.2f);
-            w.spawnParticle(Particle.BLOCK, base.clone().add(0, 0.2, 0), 50, 1.4, 0.2, 1.4, 0.15,
-                    Material.COARSE_DIRT.createBlockData());
-            w.spawnParticle(Particle.FLAME, base.clone().add(0, 0.4, 0), 20, 1.2, 0.1, 1.2, 0.02);
+            de.aetherion.core.api.Vfx.puff(base.clone().add(0, 0.2, 0), Particle.BLOCK, 50, 1.4, Material.COARSE_DIRT.createBlockData());
+            de.aetherion.core.api.Vfx.puff(base.clone().add(0, 0.4, 0), Particle.FLAME, 20, 1.2, null);
         }, 1L, 1L);
     }
 }
