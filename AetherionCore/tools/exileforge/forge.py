@@ -18,17 +18,27 @@ import check
 import core
 import court
 import greens
+import ironring
+import kit
 import isles
 import lamps
+import palace
+import quay
 import terra
 
-PASSES = ["terra", "isles", "lamps", "court", "greens"]
+import dress  # noqa: E402
+import decor  # noqa: E402  (the isle toolkit's, on the path since core was imported)
+
+PASSES = ["terra", "isles", "lamps", "court", "greens", "palace", "ironring", "quay", "dress"]
+ROUND1 = "greens"           # the first round ended here and went live: a patch holds what differs from that
 
 
 def _save(w, out, name, extra):
     ck = os.path.join(out, "ck")
     os.makedirs(ck, exist_ok=True)
     np.save(os.path.join(ck, name + ".npy"), w.blocks)
+    extra["round2"] = dict(fix=getattr(w, "fix", []), fix_drop=getattr(w, "fix_drop", []), props=w.props,
+                           ropes=getattr(w, "ropes", []), seats=getattr(w, "seats", []))
     with open(os.path.join(ck, name + ".pkl"), "wb") as fh:
         pickle.dump(dict(palette=w.palette, bents=w.bents, extra=extra), fh)
 
@@ -47,7 +57,22 @@ def _load(w, out, name):
         w.raw_index[p] = i
     w.bents = d["bents"]
     w._names = None
+    r2 = d["extra"].get("round2", {})
+    w.fix, w.fix_drop = list(r2.get("fix", [])), list(r2.get("fix_drop", []))
+    w.props, w.ropes, w.seats = list(r2.get("props", [])), list(r2.get("ropes", [])), list(r2.get("seats", []))
     return d["extra"]
+
+
+def _load_extra(out, name):
+    with open(os.path.join(out, "ck", name + ".pkl"), "rb") as fh:
+        return pickle.load(fh)["extra"]
+
+
+def _live(w):
+    """The volume is what the first round made: with its connections worked out it is the live world."""
+    w.thaw_changed()
+    w.finalize()
+    w.base = w.blocks.copy()
 
 
 def do_terra(w, extra, log):
@@ -85,7 +110,24 @@ def do_isles(w, extra, log):
     terra.hangings(w, log)
 
 
-RUN = {"terra": do_terra, "isles": do_isles, "lamps": do_lamps, "court": do_court, "greens": do_greens}
+def do_palace(w, extra, log):
+    palace.build(w, log)
+
+
+def do_ironring(w, extra, log):
+    ironring.build(w, log)
+
+
+def do_quay(w, extra, log):
+    quay.build(w, log)
+
+
+def do_dress(w, extra, log):
+    dress.build(w, log)
+
+
+RUN = {"terra": do_terra, "isles": do_isles, "lamps": do_lamps, "court": do_court, "greens": do_greens,
+       "palace": do_palace, "ironring": do_ironring, "quay": do_quay, "dress": do_dress}
 
 
 def preview(w, extra, folder):
@@ -98,6 +140,28 @@ def preview(w, extra, folder):
         for k in range(tall - 1):
             w.set(px, int(y) + k, pz, "warped_fence")
         w.set(px, int(y) + tall - 1, pz, "lantern[hanging=false,waterlogged=false]")
+    for f in getattr(w, "fix", []):
+        x, y, z, key = f[0], f[1], f[2], f[3]
+        if key.startswith("lamps/post"):
+            tall = max(3, int(round(f[5] * lamps.PROP_HEIGHT - 0.45)))
+            for k in range(tall - 1):
+                w.set(int(np.floor(x)), int(y) + k, int(np.floor(z)), "warped_fence")
+            w.set(int(np.floor(x)), int(y) + tall - 1, int(np.floor(z)), "lantern[hanging=false,waterlogged=false]")
+        elif key.startswith("lamps/hang"):
+            w.set(int(np.floor(x)), int(y) - 1, int(np.floor(z)), "lantern[hanging=true,waterlogged=false]")
+        elif key.startswith("lamps/stand"):
+            w.set(int(np.floor(x)), int(y), int(np.floor(z)), "lantern[hanging=false,waterlogged=false]")
+        elif key.startswith("lamps/sconce"):
+            a = np.radians(f[4])
+            w.set(int(np.floor(x - np.sin(a) * 0.5)), int(np.floor(y)), int(np.floor(z + np.cos(a) * 0.5)),
+                  "lantern[hanging=true,waterlogged=false]")
+    stand_in = {8309: "barrel[facing=up,open=false]", 8310: "barrel[facing=up,open=false]", 8311: "cobblestone_wall",
+                8460: "cobblestone_wall", 8312: "flowering_azalea", 8304: "spruce_slab[type=bottom,waterlogged=false]",
+                8438: "brown_mushroom_block", 8308: "iron_bars", 8474: "stripped_spruce_log[axis=x]"}
+    for p in w.props:
+        s_in = stand_in.get(p["cmd"])
+        if s_in and w.is_air(int(np.floor(p["x"])), int(p["y"]), int(np.floor(p["z"]))):
+            w.set(int(np.floor(p["x"])), int(p["y"]), int(np.floor(p["z"])), s_in)
     w.dump(folder)
     w.blocks[:] = keep
 
@@ -112,20 +176,38 @@ def run(src, out, start=None, stop=None, export=False):
     first = PASSES.index(start) if start else 0
     last = PASSES.index(stop) if stop else len(PASSES) - 1
     extra = {}
-    if first > 0:
+    one = PASSES.index(ROUND1)
+    if first > one:
+        _load(w, out, ROUND1)
+        _live(w)
+        if first - 1 > one:
+            extra = _load(w, out, PASSES[first - 1])
+        else:
+            extra = _load_extra(out, ROUND1)
+        log("picked up after %s" % PASSES[first - 1])
+    elif first > 0:
         extra = _load(w, out, PASSES[first - 1])
         log("picked up after %s" % PASSES[first - 1])
     for name in PASSES[first:last + 1]:
         RUN[name](w, extra, log)
         _save(w, out, name, extra)
         log("pass %s done" % name)
+        if name == ROUND1:
+            _live(w)
     w.thaw_changed()
     w.finalize()
-    log("finalized; %d cells changed" % int(w.changed().sum()))
+    log("finalized; %d cells changed since the survey%s" % (int(w.changed().sum()), "" if w.base is None else
+        ", %d since the first round" % int((w.blocks != w.base).sum())))
+    # a lamp post of the first round that stood where the second round built is gone with what stood there
+    for key in ("posts", "court_posts"):
+        extra[key] = [p for p in extra.get(key, []) if not kit.dropped(w, p[0], p[1], p[2])]
     w.dump(os.path.join(out, "dump"))
     preview(w, extra, os.path.join(out, "preview"))
+    extra["round2"] = dict(fix=getattr(w, "fix", []), fix_drop=getattr(w, "fix_drop", []))
     with open(os.path.join(out, "sites.json"), "w", encoding="utf-8") as fh:
         json.dump(extra, fh)
+    with open(os.path.join(out, "decor.json"), "w", encoding="utf-8") as fh:
+        json.dump(decor.listing(w), fh, separators=(",", ":"))
     faults = check.run(w, extra, log)
     if faults and export:
         raise SystemExit("the check found %d faults: nothing is exported" % faults)

@@ -11,19 +11,19 @@ import numpy as np
 from scipy import ndimage
 
 import core
+import kit
 import scan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ITEMS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "AetherionItems", "src", "main", "resources"))
 
-# boxes the plugins count on (x1, y1, z1, x2, y2, z2): no cell in them may differ from the survey
+# boxes the plugins count on (x1, y1, z1, x2, y2, z2): no cell in them may differ from the survey.
+# The second round rebuilt the lift (its shaft, both gates: ExileLift is new with it), the great doors and the
+# palace stair, and the court before the crater's bars; what the plugins need there now is asked in round2().
 ANCHORS = {
     "spawn": (160, 72, 4, 165, 76, 9),
-    "arrival dock and barge": (155, 69, 10, 171, 78, 18),
-    "lift cage": (130, 72, 22, 138, 78, 30),
-    "lift top": (125, 104, 24, 130, 108, 29),
-    "coast arch": (138, 73, 23, 139, 81, 29),
-    "crater grille": (71, 117, -73, 75, 121, -71),
+    "arrival dock and barge": (156, 69, 10, 171, 78, 18),     # ExileArrival copies 157..169 / 70..76 / 12..16
+    "crater grille": (71, 117, -72, 75, 121, -72),
     "observatory door": (-96, 157, -168, -94, 159, -165),
     "theatre door": (10, 143, 65, 11, 156, 73),
     "garden gate": (-59, 135, 118, -57, 139, 122),
@@ -33,9 +33,9 @@ ANCHORS = {
     "the saint's stage": (-30, 200, 60, -11, 240, 80),
     "star ring": (-130, 156, -169, -123, 160, -162),
     "the Maw": (-132, 128, 82, -123, 139, 91),
-    "great doors": (-4, 142, -3, 1, 150, 4),
-    "forecourt": (13, 142, -28, 35, 156, 28),
 }
+# blocks that only join up with their neighbours: a bar that lost a neighbour is still the bar
+JOINING = ("iron_bars", "chain")
 # nothing new may stand in these (boss districts): centre x, z, radius, y1, y2
 ARENAS = {"crater": (96, -112, 43, 95, 180), "observatory": (-114, -166, 24, 150, 200),
           "garden": (-124, 44, 38, 128, 175)}
@@ -43,6 +43,68 @@ THEATRE = (-55, 142, 43, 9, 230, 95)
 BANNED = ("lantern", "soul_lantern", "torch", "wall_torch", "soul_torch", "soul_wall_torch", "campfire",
           "soul_campfire", "end_rod", "fire", "lava", "barrel", "chest", "anvil", "furnace", "smoker",
           "blast_furnace", "cherry_leaves", "spore_blossom", "villager")
+
+
+def op_t_of(w):
+    return w.is_name(scan.is_open)
+
+
+def round2(w, op_t, log):
+    """What the plugins need of the places the second round rebuilt."""
+    names = w.names()
+    B = w.blocks
+    faults = 0
+
+    def bad(msg):
+        nonlocal faults
+        faults += 1
+        log("  !! " + msg)
+
+    def nm(x, y, z):
+        return names[B[y - core.Y0, z - core.Z0, x - core.X0]]
+
+    def free(x, y, z):
+        return bool(op_t[B[y - core.Y0, z - core.Z0, x - core.X0]])
+
+    if not getattr(w, "fix_drop", None):
+        return 0                                        # a run of the first round only
+    # the King's Lift (ExileLift): the cage's way from the quay's floor to under the head beam, the riders' way
+    # through both gates, a barrier in each gate so nobody walks into the shaft
+    way = [(x, y, z) for x in (133, 134, 135) for z in (25, 26, 27) for y in range(73, 113)]
+    n = sum(1 for c in way if not free(*c))
+    if n:
+        bad("the lift: %d cells stand in the cage's way" % n)
+    for gx, y0, side in ((138, 73, (136, 137, 139, 140)), (130, 105, (131, 132, 129, 128))):
+        if any(nm(gx, y0 + dy, z) != "barrier" for dy in (0, 1, 2) for z in (25, 26, 27)):
+            bad("the lift: the gate at x %d has no barrier in it" % gx)
+        if any(not free(x, y0 + dy, z) for x in side for dy in (0, 1) for z in (25, 26, 27)):
+            bad("the lift: the way through the gate at x %d is not free" % gx)
+        if any(free(x, y0 - 1, 26) for x in side[2:]):
+            bad("the lift: no floor before the gate at x %d" % gx)
+    # the great doors' rite (ExileDoors GREAT_DOORS -1.5 143 0.5, four wide and eight high): one stands in the
+    # gate hall (its floor is one step over the forecourt) before the leaves and clicks them
+    if any(not free(x, y, z) for x in (-1, 0) for y in (144, 145, 146) for z in (-1, 0, 1)) \
+            or any(free(x, 143, z) for x in (-1, 0) for z in (-1, 0, 1)):
+        bad("the great doors: the place before the leaves is not free")
+    if any(free(-4, y, z) for y in (145, 146, 147) for z in (-1, 0, 1)):
+        bad("the great doors: no leaf where one clicks")
+    # the crater's bars (ExileDoors gate): one stands outside at 73.5 117 -69.5
+    if not (free(73, 117, -70) and free(73, 118, -70)) or free(73, 116, -70):
+        bad("the crater gate: one cannot stand before the bars")
+    # every lamp the round set: its light is there, a post stands on something
+    dark = 0
+    for f in w.fix:
+        x, y, z = int(np.floor(f[0])), int(np.floor(f[1])), int(np.floor(f[2]))
+        if f[3].startswith("lamps/post"):
+            if nm(x, y, z) != "barrier" or free(x, y - 1, z):
+                bad("lamp post at %d %d %d does not stand" % (x, y, z))
+            continue
+        cells = names[B[y - 1 - core.Y0:y + 2 - core.Y0, z - 1 - core.Z0:z + 2 - core.Z0, x - 1 - core.X0:x + 2 - core.X0]]
+        if not (cells == "light").any():
+            dark += 1
+    if dark:
+        bad("%d lamps of the second round have no light" % dark)
+    return faults
 
 
 def run(w, extra, log=print):
@@ -58,9 +120,14 @@ def run(w, extra, log=print):
 
     # ---- the plugins' fixed places
     for name, (x1, y1, z1, x2, y2, z2) in ANCHORS.items():
-        n = int(ch[w.sl(x1, y1, z1, x2, y2, z2)].sum())
+        sl = w.sl(x1, y1, z1, x2, y2, z2)
+        nb, no = names[B[sl]], names[O[sl]]
+        n = int((ch[sl] & ~((nb == no) & np.isin(nb, JOINING) | (nb == no) & np.char.endswith(nb, "_wall")
+                            | (nb == no) & np.char.endswith(nb, "_fence") | (nb == no) & np.char.endswith(nb, "_pane"))
+                 ).sum())
         if n:
             bad("%s: %d cells changed in its box" % (name, n))
+    faults += round2(w, op_t_of(w), log)
     zi, xi = np.mgrid[0:core.SZ, 0:core.SX]
     op_t = w.is_name(scan.is_open)
     post_cols = np.zeros((core.SZ, core.SX), bool)        # a lamp post changed for its prop is no fault anywhere
@@ -85,8 +152,7 @@ def run(w, extra, log=print):
         bad("theatre: %d cells changed in its box" % n)
 
     # ---- the story's data
-    with open(os.path.join(ITEMS, "story-sites.json"), encoding="utf-8") as fh:
-        sites = json.load(fh)["exile"]
+    sites = kit.story(w)        # without what the second round took away or wrote itself (round2() asks those)
     gone = 0
     for x, y, z, key, _a, soul, hanging in sites["lamps"]:
         n = names[B[y - core.Y0, z - core.Z0, x - core.X0]]

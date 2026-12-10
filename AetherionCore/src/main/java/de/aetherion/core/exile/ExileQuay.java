@@ -108,7 +108,11 @@ public final class ExileQuay implements Listener {
     static final String CABLE_TAG = "aetherion_quay_cable";
     public static final double[] POCKET = {-8.5, 0.0, 10.5};
 
-    private static final double[] DT = {0.0, 1.5, 3.0, 5.0, 7.0, 9.5, 12.0};
+    /**
+     * Casting off took 8.5 seconds before the white; with the crossing it added up to half a minute before the Exile
+     * showed (Robb 2026-12-10: "VIIIIEL zu lang"). The same line at one and a half times the pace: 5.5 seconds.
+     */
+    private static final double[] DT = {0.0, 1.0, 2.0, 3.3, 4.6, 6.2, 7.8};
     private static final double[][] DP = {
             {-47.5, -1.0, 0.5},
             {-47.5, 1.8, 0.5},
@@ -118,7 +122,7 @@ public final class ExileQuay implements Listener {
             {-97.0, -12.0, 0.5},
             {-118.0, -20.0, 0.5}
     };
-    private static final int SEND_AT = 170;
+    private static final int SEND_AT = 110;
     private static final int GIVE_UP_AT = SEND_AT + 260;
 
     private final AetherionCore plugin;
@@ -955,7 +959,7 @@ public final class ExileQuay implements Listener {
 
         Vector eye = root.toVector().add(dir(STERN_EYE));
         Vector look = root.toVector().add(dir(LOOK_AHEAD));
-        double blend = Math.min(1.0, t / 1.6);
+        double blend = Math.min(1.0, t / 1.1);
         blend = blend * blend * (3 - 2 * blend);
         Vector fromEye = d.fromEye.toVector();
         Vector camPos = fromEye.clone().multiply(1 - blend).add(eye.clone().multiply(blend));
@@ -965,30 +969,30 @@ public final class ExileQuay implements Listener {
         frame.setDirection(camLook.subtract(camPos));
         d.cam.frame(frame);
 
-        if (k % 25 == 0 && k > 30) {
+        if (k % 25 == 0 && k > 20) {
             boolean left = (k / 25) % 2 == 0;
             d.rig.sway(left ? 1.0f : -1.0f, left ? 0.3f : -0.3f, 25);
         }
         if (k % 40 == 0) {
             d.rig.hideStatic(p);
         }
-        if (k == 30) {
+        if (k == 20) {
             p.playSound(frame, Sound.BLOCK_CHAIN_PLACE, SoundCategory.AMBIENT, 0.6f, 0.55f);
             p.playSound(frame, Sound.BLOCK_LADDER_STEP, SoundCategory.AMBIENT, 0.4f, 0.5f);
         }
-        if (k == 70 || k == 120) {
+        if (k == 46 || k == 78) {
             p.playSound(frame, Sound.ITEM_ELYTRA_FLYING, SoundCategory.AMBIENT, 0.18f, 0.5f);
         }
         if (k % 31 == 9) {
             p.playSound(frame, Sound.BLOCK_CHAIN_STEP, SoundCategory.AMBIENT, 0.3f, 0.55f);
         }
-        if (k > 80 && k % 3 == 0) {
-            VeilFog.breathe(p, frame.clone().add(frame.getDirection().multiply(5)), 6.0, k > 120 ? 9 : 5, 4.0f);
+        if (k > 52 && k % 3 == 0) {
+            VeilFog.breathe(p, frame.clone().add(frame.getDirection().multiply(5)), 6.0, k > 78 ? 9 : 5, 4.0f);
         }
-        if (k >= 110 && k <= 170 && (k - 110) % 15 == 0) {
+        if (k >= 70 && k <= SEND_AT && (k - 70) % 10 == 0) {
             d.cam.addWhite(1, 0x80);
         }
-        if (k == 150) {
+        if (k == 96) {
             p.playSound(frame, Sound.BLOCK_NOTE_BLOCK_FLUTE, SoundCategory.AMBIENT, 0.4f, 0.749f);
         }
         if (k == SEND_AT && !d.sent) {

@@ -4980,3 +4980,45 @@ patch inside its stop and start). Backup `backups/exilerebuild` (39 MB: the four
 from before, the old jars), rollback `staging/exilerebuild/rollback.sh --server mmoc` (old world and old jar, always
 both) or `--all`. Not looked at in a client: the street-lamp props' size, the waterfalls, the light after the
 server lit the patched chunks.
+
+## The Exile polished on the island itself (2026-12-10 evening, cloud session, branch `claude/exile-polish2`)
+
+Robb walked the rebuilt Exile (16:56 and 16:58 CET, six pictures): body and surroundings "ziemlich gut und echt
+stark", the island itself not: the crossing far too long ("fast 30 sekunden, nichts"), the quay where one lands
+"0 sauber oder polished", the lift not custom, the entrance to the Hollow Sun's arena "hingerotzt", the palace gate
+not clean and stairs that run into a wall, houses, big buildings, chapel "wirkt nich wirklich neuer". One pass,
+one live round. Tool and method: `AetherionCore/tools/exileforge/README.md` ("The second round"). Forge check
+`0 faults`, the patch proved against a copy of the live-like world, Core and Items build, tests green;
+**nothing seen in a game client.**
+
+- **The crossing** (Core `ExileArrival`, `ExileQuay`): 14 seconds instead of 47.5 on the Exile's side (the same
+  line from the edge of the Veil on at three times the pace; the Veil tears after two seconds instead of sixteen),
+  casting off 5.5 seconds instead of 8.5. Three of the Ferryman's six lines stay. The arrival's last line is on the
+  caption plate, not in the chat, and its two bursts of vanilla particles are our mist (`VeilFog.breathe`).
+- **The King's Lift** (Core `ExileLift`, written new after `MineLift`): step up to a gate, the grille rises, a seat
+  carries one into a cage of displays (copper deck, gilded rim, dark posts, stepped copper roof, a lamp, a yoke on
+  two guide chains), the grille falls, the cage runs up 32 blocks on a rope that pays out, the grille at the other
+  stop rises and one is set down before it. No white, no camera; one looks round freely. An idle cage stands at a
+  stop while somebody is near. The map holds an empty shaft and a barrier in both gates. The old lift was a white
+  and a film of a block cage.
+- **The palace's stair and doors**: one stair on the axis (two flights, a landing, a runner, stepped cheeks with
+  standing lamps) instead of two flights that ran under the statues' plinths; the great doors are two leaves with
+  recessed fields, gilded straps and studs, a step into the gate hall.
+- **The Iron Ring** (the Hollow Sun's arena): a paved rim walk, a stair of six treads, a sunken scorched court, the
+  bars between two pylons under a lintel with a ring of chain. `ExileDoors`' gate box and both spots as before.
+- **The King's Quay**: paving in bays, 54 bollard props for the coloured cubes, loose cargo as props, a chandler's
+  stall for the pen, benches and tubs along the great wall. The **Customs House**'s side to the quay: closed
+  pediment with a window (one looked into the roof), columns, six windows, band, frieze, grey base, a lane of rope
+  and bollards before the door. The **Ferryman's hut**: plaster between its posts, gables closed, a bench and a
+  tub under the porch. The cog's two chain hawsers are the rope prop of Morningbell's ferry.
+- **The town**: 249 window sills, 665 shutters, door hoods and 9 door lamps where there were none, 30 props before
+  the houses. **The Chapel of the Bells**: an open bell chamber with a bell and a stepped copper helm for the lump
+  of copper on its tower.
+- **Numbers**: 7,602 cells in 116 chunks (a patch against what the first round brought live), 21 block entities go
+  with their blocks, one comes (the bell). `story-sites.json`: 105 lamps, 591 fixtures (129 lamp posts, 33 new).
+  The Exile world gets its own `decor.json` for Core `WorldDecor`: 120 props, 6 ropes.
+- **Not done, said plainly**: the houses keep their shells, rooms and roofs (they are dressed, not rebuilt); the
+  statues are as they were (their plinths already have a base, a cornice and a plaque); the rest of the crater's
+  rim is still ruin; `ExileDoors`' gate pass still uses a vanilla title and a puff of end rod particles (not part
+  of this round).
+

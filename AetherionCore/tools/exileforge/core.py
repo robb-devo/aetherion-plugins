@@ -36,6 +36,7 @@ class Exile(isle_world.World):
         self.roots = {}            # (cx, cz) -> the server's chunk, as read
         self.old_bents = {}        # (x, y, z) -> the server's block entity tag
         self.orig = None
+        self.base = None           # the state the live world has (a patch holds what differs from it)
         self.dv = 0
         self.far = []
 
@@ -148,7 +149,8 @@ class Exile(isle_world.World):
         return kinds
 
     def export(self, stage):
-        """Write the patch: every cell that differs from the survey, with its new state. swap.py lays it into the
+        """Write the patch: every cell that differs from the live world (the survey, or the state an earlier
+        round brought live: self.base), with its new state. swap.py lays it into the
         live world cell by cell, so whatever the server changed since the survey in cells the forge left alone
         (a lantern the story plugin turned into light, an opened gate) stays as the server has it.
 
@@ -159,7 +161,8 @@ class Exile(isle_world.World):
         import struct
         import zlib
         os.makedirs(stage, exist_ok=True)
-        ch = self.changed()
+        live = self.orig if self.base is None else self.base
+        ch = self.blocks != live
         kinds = self._be_kind()
         names = self.names()
         used = np.unique(self.blocks[ch])
@@ -184,7 +187,7 @@ class Exile(isle_world.World):
                 if not cch.any():
                     continue
                 column = self.blocks[:, lz:lz + 16, lx:lx + 16]
-                was = self.orig[:, lz:lz + 16, lx:lx + 16]
+                was = live[:, lz:lz + 16, lx:lx + 16]
                 secs = bytearray()
                 count_secs = 0
                 for k in range(0, SY, 16):
