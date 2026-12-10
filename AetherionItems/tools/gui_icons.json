@@ -1,10 +1,4 @@
 {
-  "acacia_log": [
-    [
-      8645,
-      "aetherion:item/pressed/compacted_acacia_log"
-    ]
-  ],
   "amethyst_shard": [
     [
       7702,
@@ -179,29 +173,13 @@
       "aetherion:item/gui/next_page"
     ]
   ],
-  "bamboo_block": [
-    [
-      8649,
-      "aetherion:item/pressed/compacted_bamboo_block"
-    ]
-  ],
   "barrier": [
     [
       7720,
       "aetherion:item/gui/close"
     ]
   ],
-  "birch_log": [
-    [
-      8642,
-      "aetherion:item/pressed/compacted_birch_log"
-    ]
-  ],
   "black_stained_glass_pane": [
-    [
-      7700,
-      "aetherion:item/gui/empty"
-    ],
     [
       7729,
       "aetherion:item/gui/section_combat"
@@ -213,6 +191,10 @@
     [
       7731,
       "aetherion:item/gui/section_fishing"
+    ],
+    [
+      7700,
+      "aetherion:item/gui/empty"
     ],
     [
       8500,
@@ -235,12 +217,6 @@
     [
       7706,
       "aetherion:item/gui/bestiary"
-    ]
-  ],
-  "bone_block": [
-    [
-      8631,
-      "aetherion:item/pressed/compacted_bone"
     ]
   ],
   "book": [
@@ -297,50 +273,10 @@
       "aetherion:item/gui/empty"
     ]
   ],
-  "brown_terracotta": [
-    [
-      8635,
-      "aetherion:item/pressed/compacted_potato"
-    ],
-    [
-      8675,
-      "aetherion:item/pressed/refined_potato"
-    ]
-  ],
-  "brown_wool": [
-    [
-      8630,
-      "aetherion:item/pressed/compacted_leather"
-    ]
-  ],
-  "carrot": [
-    [
-      8544,
-      "aetherion:item/pressed/compressed_carrot"
-    ]
-  ],
-  "cherry_log": [
-    [
-      8648,
-      "aetherion:item/pressed/compacted_cherry_log"
-    ]
-  ],
   "chest": [
     [
       7703,
       "aetherion:item/gui/bazaar"
-    ]
-  ],
-  "coal_block": [
-    [
-      8621,
-      "aetherion:item/pressed/compacted_coal"
-    ]
-  ],
-  "cobblestone": [
-    [
-      8620,
-      "aetherion:item/pressed/compacted_cobblestone"
     ]
   ],
   "command_block": [
@@ -355,44 +291,16 @@
       "aetherion:item/gui/spawns"
     ]
   ],
-  "copper_block": [
-    [
-      8624,
-      "aetherion:item/pressed/compacted_raw_copper"
-    ]
-  ],
   "crafting_table": [
     [
       7717,
       "aetherion:item/gui/craft"
     ]
   ],
-  "crimson_stem": [
-    [
-      8560,
-      "aetherion:item/pressed/compressed_crimson_stem"
-    ],
-    [
-      8650,
-      "aetherion:item/pressed/compacted_crimson_stem"
-    ]
-  ],
   "cyan_stained_glass_pane": [
     [
       7700,
       "aetherion:item/gui/empty"
-    ]
-  ],
-  "dark_oak_log": [
-    [
-      8646,
-      "aetherion:item/pressed/compacted_dark_oak_log"
-    ]
-  ],
-  "diamond_block": [
-    [
-      8627,
-      "aetherion:item/pressed/compacted_diamond"
     ]
   ],
   "diamond_sword": [
@@ -551,18 +459,6 @@
       "aetherion:item/hub/ship_fin_r"
     ]
   ],
-  "dried_kelp_block": [
-    [
-      8639,
-      "aetherion:item/pressed/compacted_cod"
-    ]
-  ],
-  "emerald_block": [
-    [
-      8628,
-      "aetherion:item/pressed/compacted_emerald"
-    ]
-  ],
   "ender_chest": [
     [
       7714,
@@ -573,12 +469,6 @@
     [
       7713,
       "aetherion:item/gui/stats"
-    ]
-  ],
-  "feather": [
-    [
-      8547,
-      "aetherion:item/pressed/compressed_feather"
     ]
   ],
   "fishing_rod": [
@@ -601,10 +491,6 @@
     [
       8516,
       "aetherion:item/gui/casino_lamp_win"
-    ],
-    [
-      8623,
-      "aetherion:item/pressed/compacted_raw_gold"
     ]
   ],
   "golden_axe": [
@@ -683,16 +569,16 @@
   ],
   "gray_stained_glass_pane": [
     [
-      7700,
-      "aetherion:item/gui/empty"
-    ],
-    [
       7727,
       "aetherion:item/gui/prev_off"
     ],
     [
       7728,
       "aetherion:item/gui/next_off"
+    ],
+    [
+      7700,
+      "aetherion:item/gui/empty"
     ],
     [
       8515,
@@ -707,22 +593,6 @@
     [
       7700,
       "aetherion:item/gui/empty"
-    ]
-  ],
-  "hay_block": [
-    [
-      8633,
-      "aetherion:item/pressed/compacted_wheat"
-    ],
-    [
-      8673,
-      "aetherion:item/pressed/refined_wheat"
-    ]
-  ],
-  "iron_block": [
-    [
-      8622,
-      "aetherion:item/pressed/compacted_raw_iron"
     ]
   ],
   "iron_nugget": [
@@ -747,34 +617,16 @@
       "aetherion:item/boss/empty"
     ]
   ],
-  "jungle_log": [
-    [
-      8644,
-      "aetherion:item/pressed/compacted_jungle_log"
-    ]
-  ],
   "knowledge_book": [
     [
       7710,
       "aetherion:item/gui/recipes"
     ]
   ],
-  "lapis_block": [
-    [
-      8626,
-      "aetherion:item/pressed/compacted_lapis"
-    ]
-  ],
   "lead": [
     [
       7708,
       "aetherion:item/gui/pets"
-    ]
-  ],
-  "leather": [
-    [
-      8540,
-      "aetherion:item/pressed/compressed_leather"
     ]
   ],
   "light_blue_stained_glass_pane": [
@@ -792,10 +644,6 @@
     ]
   ],
   "light_gray_stained_glass_pane": [
-    [
-      7700,
-      "aetherion:item/gui/empty"
-    ],
     [
       7723,
       "aetherion:item/gui/later"
@@ -851,6 +699,10 @@
     [
       7792,
       "aetherion:item/gui/anvil_later"
+    ],
+    [
+      7700,
+      "aetherion:item/gui/empty"
     ],
     [
       8520,
@@ -929,12 +781,6 @@
       "aetherion:item/gui/casino_lamp_lime"
     ]
   ],
-  "lime_terracotta": [
-    [
-      8652,
-      "aetherion:item/pressed/compacted_sugar_cane"
-    ]
-  ],
   "magenta_stained_glass_pane": [
     [
       7700,
@@ -947,12 +793,6 @@
     [
       8514,
       "aetherion:item/gui/casino_lamp_magenta"
-    ]
-  ],
-  "mangrove_log": [
-    [
-      8647,
-      "aetherion:item/pressed/compacted_mangrove_log"
     ]
   ],
   "music_disc_relic": [
@@ -5241,18 +5081,6 @@
       "aetherion:item/gui/manager"
     ]
   ],
-  "nether_wart": [
-    [
-      8563,
-      "aetherion:item/pressed/compressed_nether_wart"
-    ]
-  ],
-  "nether_wart_block": [
-    [
-      8653,
-      "aetherion:item/pressed/compacted_nether_wart"
-    ]
-  ],
   "netherite_axe": [
     [
       9005,
@@ -5285,24 +5113,6 @@
       "aetherion:item/boss/empty"
     ]
   ],
-  "netherrack": [
-    [
-      8638,
-      "aetherion:item/pressed/compacted_rotten_flesh"
-    ]
-  ],
-  "oak_log": [
-    [
-      8629,
-      "aetherion:item/pressed/compacted_oak_log"
-    ]
-  ],
-  "orange_concrete": [
-    [
-      8640,
-      "aetherion:item/pressed/compacted_salmon"
-    ]
-  ],
   "orange_stained_glass_pane": [
     [
       7700,
@@ -5313,228 +5123,218 @@
       "aetherion:item/gui/casino_bulb_amber"
     ]
   ],
-  "orange_wool": [
-    [
-      8634,
-      "aetherion:item/pressed/compacted_carrot"
-    ],
-    [
-      8674,
-      "aetherion:item/pressed/refined_carrot"
-    ]
-  ],
   "paper": [
     [
       7800,
       "aetherion:item/gui/j_quest"
     ],
     [
-      7801,
-      "aetherion:item/gui/j_quest_ready"
-    ],
-    [
-      7802,
-      "aetherion:item/gui/j_quest_none"
-    ],
-    [
-      7803,
-      "aetherion:item/gui/j_chapter"
-    ],
-    [
-      7804,
-      "aetherion:item/gui/j_claim"
-    ],
-    [
-      7805,
-      "aetherion:item/gui/j_island_goal"
-    ],
-    [
-      7806,
-      "aetherion:item/gui/j_isle_menu"
-    ],
-    [
-      7807,
-      "aetherion:item/gui/j_talk_log"
-    ],
-    [
-      7808,
-      "aetherion:item/gui/j_guide"
-    ],
-    [
-      7809,
-      "aetherion:item/gui/j_dungeons"
-    ],
-    [
-      7810,
-      "aetherion:item/gui/j_exile"
-    ],
-    [
-      7811,
-      "aetherion:item/gui/j_capital"
-    ],
-    [
-      7812,
-      "aetherion:item/gui/j_grove"
-    ],
-    [
-      7813,
-      "aetherion:item/gui/j_mine_isle"
-    ],
-    [
-      7814,
-      "aetherion:item/gui/j_origin"
-    ],
-    [
-      7815,
-      "aetherion:item/gui/j_bosses"
-    ],
-    [
-      7816,
-      "aetherion:item/gui/j_milestones"
-    ],
-    [
-      7817,
-      "aetherion:item/gui/j_aetherlex"
-    ],
-    [
-      7818,
-      "aetherion:item/gui/j_party"
-    ],
-    [
-      7819,
-      "aetherion:item/gui/j_friends"
-    ],
-    [
-      7820,
-      "aetherion:item/gui/j_language"
-    ],
-    [
-      7821,
-      "aetherion:item/gui/j_talk_mode"
-    ],
-    [
-      7822,
-      "aetherion:item/gui/j_report"
-    ],
-    [
-      7823,
-      "aetherion:item/gui/j_checklist"
-    ],
-    [
-      7824,
-      "aetherion:item/gui/j_raid_ban"
-    ],
-    [
-      7825,
-      "aetherion:item/gui/j_flag_de"
-    ],
-    [
-      7826,
-      "aetherion:item/gui/j_flag_en"
-    ],
-    [
       7850,
       "aetherion:item/gui/j_quest_locked"
+    ],
+    [
+      7801,
+      "aetherion:item/gui/j_quest_ready"
     ],
     [
       7851,
       "aetherion:item/gui/j_quest_ready_locked"
     ],
     [
+      7802,
+      "aetherion:item/gui/j_quest_none"
+    ],
+    [
       7852,
       "aetherion:item/gui/j_quest_none_locked"
+    ],
+    [
+      7803,
+      "aetherion:item/gui/j_chapter"
     ],
     [
       7853,
       "aetherion:item/gui/j_chapter_locked"
     ],
     [
+      7804,
+      "aetherion:item/gui/j_claim"
+    ],
+    [
       7854,
       "aetherion:item/gui/j_claim_locked"
+    ],
+    [
+      7805,
+      "aetherion:item/gui/j_island_goal"
     ],
     [
       7855,
       "aetherion:item/gui/j_island_goal_locked"
     ],
     [
+      7806,
+      "aetherion:item/gui/j_isle_menu"
+    ],
+    [
       7856,
       "aetherion:item/gui/j_isle_menu_locked"
+    ],
+    [
+      7807,
+      "aetherion:item/gui/j_talk_log"
     ],
     [
       7857,
       "aetherion:item/gui/j_talk_log_locked"
     ],
     [
+      7808,
+      "aetherion:item/gui/j_guide"
+    ],
+    [
       7858,
       "aetherion:item/gui/j_guide_locked"
+    ],
+    [
+      7809,
+      "aetherion:item/gui/j_dungeons"
     ],
     [
       7859,
       "aetherion:item/gui/j_dungeons_locked"
     ],
     [
+      7810,
+      "aetherion:item/gui/j_exile"
+    ],
+    [
       7860,
       "aetherion:item/gui/j_exile_locked"
+    ],
+    [
+      7811,
+      "aetherion:item/gui/j_capital"
     ],
     [
       7861,
       "aetherion:item/gui/j_capital_locked"
     ],
     [
+      7812,
+      "aetherion:item/gui/j_grove"
+    ],
+    [
       7862,
       "aetherion:item/gui/j_grove_locked"
+    ],
+    [
+      7813,
+      "aetherion:item/gui/j_mine_isle"
     ],
     [
       7863,
       "aetherion:item/gui/j_mine_isle_locked"
     ],
     [
+      7814,
+      "aetherion:item/gui/j_origin"
+    ],
+    [
       7864,
       "aetherion:item/gui/j_origin_locked"
+    ],
+    [
+      7815,
+      "aetherion:item/gui/j_bosses"
     ],
     [
       7865,
       "aetherion:item/gui/j_bosses_locked"
     ],
     [
+      7816,
+      "aetherion:item/gui/j_milestones"
+    ],
+    [
       7866,
       "aetherion:item/gui/j_milestones_locked"
+    ],
+    [
+      7817,
+      "aetherion:item/gui/j_aetherlex"
     ],
     [
       7867,
       "aetherion:item/gui/j_aetherlex_locked"
     ],
     [
+      7818,
+      "aetherion:item/gui/j_party"
+    ],
+    [
       7868,
       "aetherion:item/gui/j_party_locked"
+    ],
+    [
+      7819,
+      "aetherion:item/gui/j_friends"
     ],
     [
       7869,
       "aetherion:item/gui/j_friends_locked"
     ],
     [
+      7820,
+      "aetherion:item/gui/j_language"
+    ],
+    [
       7870,
       "aetherion:item/gui/j_language_locked"
+    ],
+    [
+      7821,
+      "aetherion:item/gui/j_talk_mode"
     ],
     [
       7871,
       "aetherion:item/gui/j_talk_mode_locked"
     ],
     [
+      7822,
+      "aetherion:item/gui/j_report"
+    ],
+    [
       7872,
       "aetherion:item/gui/j_report_locked"
+    ],
+    [
+      7823,
+      "aetherion:item/gui/j_checklist"
     ],
     [
       7873,
       "aetherion:item/gui/j_checklist_locked"
     ],
     [
+      7824,
+      "aetherion:item/gui/j_raid_ban"
+    ],
+    [
       7874,
       "aetherion:item/gui/j_raid_ban_locked"
     ],
     [
+      7825,
+      "aetherion:item/gui/j_flag_de"
+    ],
+    [
       7875,
       "aetherion:item/gui/j_flag_de_locked"
+    ],
+    [
+      7826,
+      "aetherion:item/gui/j_flag_en"
     ],
     [
       7876,
@@ -11829,104 +11629,6 @@
       "aetherion:item/gui/empty"
     ]
   ],
-  "player_head": [
-    [
-      8530,
-      "aetherion:item/pressed/compressed_cobblestone"
-    ],
-    [
-      8531,
-      "aetherion:item/pressed/compressed_coal"
-    ],
-    [
-      8532,
-      "aetherion:item/pressed/compressed_raw_iron"
-    ],
-    [
-      8533,
-      "aetherion:item/pressed/compressed_raw_gold"
-    ],
-    [
-      8534,
-      "aetherion:item/pressed/compressed_raw_copper"
-    ],
-    [
-      8535,
-      "aetherion:item/pressed/compressed_redstone"
-    ],
-    [
-      8536,
-      "aetherion:item/pressed/compressed_lapis"
-    ],
-    [
-      8537,
-      "aetherion:item/pressed/compressed_diamond"
-    ],
-    [
-      8538,
-      "aetherion:item/pressed/compressed_emerald"
-    ],
-    [
-      8539,
-      "aetherion:item/pressed/compressed_oak_log"
-    ],
-    [
-      8541,
-      "aetherion:item/pressed/compressed_bone"
-    ],
-    [
-      8546,
-      "aetherion:item/pressed/compressed_gunpowder"
-    ],
-    [
-      8548,
-      "aetherion:item/pressed/compressed_rotten_flesh"
-    ],
-    [
-      8549,
-      "aetherion:item/pressed/compressed_cod"
-    ],
-    [
-      8550,
-      "aetherion:item/pressed/compressed_salmon"
-    ],
-    [
-      8551,
-      "aetherion:item/pressed/compressed_pufferfish"
-    ],
-    [
-      8552,
-      "aetherion:item/pressed/compressed_birch_log"
-    ],
-    [
-      8553,
-      "aetherion:item/pressed/compressed_spruce_log"
-    ],
-    [
-      8554,
-      "aetherion:item/pressed/compressed_jungle_log"
-    ],
-    [
-      8555,
-      "aetherion:item/pressed/compressed_acacia_log"
-    ],
-    [
-      8556,
-      "aetherion:item/pressed/compressed_dark_oak_log"
-    ],
-    [
-      8557,
-      "aetherion:item/pressed/compressed_mangrove_log"
-    ],
-    [
-      8558,
-      "aetherion:item/pressed/compressed_cherry_log"
-    ],
-    [
-      8559,
-      "aetherion:item/pressed/compressed_bamboo_block"
-    ]
-  ],
   "popped_chorus_fruit": [
     [
       8701,
@@ -11997,24 +11699,6 @@
       "aetherion:item/mob/rat_run"
     ]
   ],
-  "potato": [
-    [
-      8545,
-      "aetherion:item/pressed/compressed_potato"
-    ]
-  ],
-  "prismarine": [
-    [
-      8654,
-      "aetherion:item/pressed/compacted_prismarine_shard"
-    ]
-  ],
-  "prismarine_shard": [
-    [
-      8564,
-      "aetherion:item/pressed/compressed_prismarine_shard"
-    ]
-  ],
   "purple_stained_glass_pane": [
     [
       7700,
@@ -12039,38 +11723,10 @@
       "aetherion:item/gui/casino_lamp_red"
     ]
   ],
-  "redstone_block": [
-    [
-      8625,
-      "aetherion:item/pressed/compacted_redstone"
-    ]
-  ],
-  "spruce_log": [
-    [
-      8643,
-      "aetherion:item/pressed/compacted_spruce_log"
-    ]
-  ],
   "string": [
-    [
-      8542,
-      "aetherion:item/pressed/compressed_string"
-    ],
     [
       8801,
       "aetherion:item/isle/tool_belt"
-    ]
-  ],
-  "sugar_cane": [
-    [
-      8562,
-      "aetherion:item/pressed/compressed_sugar_cane"
-    ]
-  ],
-  "tnt": [
-    [
-      8636,
-      "aetherion:item/pressed/compacted_gunpowder"
     ]
   ],
   "turtle_scute": [
@@ -12315,22 +11971,6 @@
       "aetherion:item/world/lost_helmet"
     ]
   ],
-  "warped_stem": [
-    [
-      8561,
-      "aetherion:item/pressed/compressed_warped_stem"
-    ],
-    [
-      8651,
-      "aetherion:item/pressed/compacted_warped_stem"
-    ]
-  ],
-  "wheat": [
-    [
-      8543,
-      "aetherion:item/pressed/compressed_wheat"
-    ]
-  ],
   "white_stained_glass_pane": [
     [
       7700,
@@ -12339,16 +11979,6 @@
     [
       8504,
       "aetherion:item/gui/casino_bulb_white"
-    ]
-  ],
-  "white_wool": [
-    [
-      8632,
-      "aetherion:item/pressed/compacted_string"
-    ],
-    [
-      8637,
-      "aetherion:item/pressed/compacted_feather"
     ]
   ],
   "writable_book": [
@@ -12361,12 +11991,6 @@
     [
       7712,
       "aetherion:item/gui/guild"
-    ]
-  ],
-  "yellow_concrete": [
-    [
-      8641,
-      "aetherion:item/pressed/compacted_pufferfish"
     ]
   ],
   "yellow_stained_glass_pane": [
