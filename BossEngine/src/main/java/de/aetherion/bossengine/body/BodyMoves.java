@@ -106,7 +106,7 @@ final class BodyMoves {
             Map.entry("scratch", "windup"), Map.entry("volley", "roar"), Map.entry("seized", "stagger"),
             Map.entry("claw", "stagger"), Map.entry("lastgrasp", "roar"), Map.entry("skyloose", "strike"), Map.entry("whirl", "roar"),
             Map.entry("cast", "windup"), Map.entry("condemn", "strike"), Map.entry("poise", "windup"),
-            Map.entry("ram", "strike"), Map.entry("rebuke", "slam"));
+            Map.entry("ram", "strike"), Map.entry("rebuke", "slam"), Map.entry("flutter", "roar"));
 
     static {
         humanoid();
@@ -613,6 +613,16 @@ final class BodyMoves {
         rage.key(0.84f).like(wingsOut);
         rage.key(1f);
         put(BIRD, rage);
+
+        // let fall from the sky: the feet dangle, the beak is open, the wings beat. Ends as it starts and holds, so it
+        // loops when it is played again and again; whatever comes next (the landing) takes over from it.
+        Clip flutter = new Clip("flutter", true);
+        Key hung = flutter.key(0f).lean(6).b("chest", 14, 0, 0).b("head", 10, 0, 0).b("jaw", -34, 0, 0)
+                .b("arm_l", 0, 0, 86).b("arm_r", 0, 0, -86).b("leg_l", -24, 0, 0).b("shin_l", -10, 0, 0)
+                .b("leg_r", -14, 0, 0).b("shin_r", -18, 0, 0).b("tail1", 26, 0, 0);
+        flutter.key(0.5f).like(hung).b("arm_l", 0, 0, 16).b("arm_r", 0, 0, -16);
+        flutter.key(1f).like(hung);
+        put(BIRD, flutter);
     }
 
     /* ================================================================== one body's moves */

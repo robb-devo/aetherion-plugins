@@ -483,6 +483,13 @@ public abstract class RiteKit {
         return false;
     }
 
+    /**
+     * The engine has just raised a minion for this boss (MINION_SPAWN), in this very tick. A kit that has a look of
+     * its own for it dresses it here, so that the vanilla mob is never seen for a moment.
+     */
+    public void raised(LivingEntity minion) {
+    }
+
     public void transitionStart(Location at) {
     }
 

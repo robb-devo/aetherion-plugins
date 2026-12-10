@@ -37,7 +37,7 @@ class BodyMovesTest {
     private static final List<String> CALLED = List.of("windup", "strike", "slam", "leap", "roar", "stagger", "draw",
             "loose", "reach", "snap", "spread", "death", "fall", "land", "hoist", "emerge", "unfurl", "rage", "cross",
             "kneel", "rise", "hatch", "shake", "scratch", "volley", "skyloose", "seized", "claw", "lastgrasp", "whirl",
-            "cast", "condemn", "poise", "ram", "rebuke");
+            "cast", "condemn", "poise", "ram", "rebuke", "flutter");
 
     private static JsonObject catalog() throws Exception {
         try (InputStream in = BodyMovesTest.class.getResourceAsStream("/boss-bodies.json")) {

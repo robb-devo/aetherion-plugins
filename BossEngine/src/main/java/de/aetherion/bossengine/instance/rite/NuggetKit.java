@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance.rite;
 
+import de.aetherion.bossengine.body.BossBody;
 import de.aetherion.bossengine.body.BossProps;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.instance.BossInstance;
@@ -792,6 +793,109 @@ final class NuggetKit extends RiteKit {
             stage.remove(d);
         }
         panicEggs.clear();
+    }
+
+    /* ================================================================== panic: his brood rains down */
+
+    private final java.util.Map<java.util.UUID, Chick> brood = new java.util.HashMap<>();
+
+    /**
+     * MINION_SPAWN lets chickens fall from the sky when he panics. They were plain vanilla chickens with a name tag
+     * next to a modelled boss; now each one is his own body at a chick's size, from the tick it is raised.
+     */
+    @Override
+    public void raised(LivingEntity minion) {
+        if (brood.containsKey(minion.getUniqueId())) {
+            return;
+        }
+        BossBody body = BossBody.dress(instance.getPlugin(), minion, "mcnugget");
+        if (body == null) {
+            return;         // no modelled bodies on this server: it stays the chicken it is
+        }
+        minion.setCustomNameVisible(false);
+        minion.setSilent(true);
+        Chick chick = new Chick(minion, body);
+        brood.put(minion.getUniqueId(), chick);
+        stage.play(chick);
+    }
+
+    /**
+     * One of the brood: it flutters down beating its wings and shedding down, lands with a plop, shakes itself and
+     * runs about cheeping. Beaten, or when its time is up, it goes in a puff of feathers.
+     */
+    private final class Chick implements Stage.Anim {
+        private final LivingEntity mob;
+        private final BossBody body;
+        private double health;
+        private boolean landed;
+        private Location last;
+
+        Chick(LivingEntity mob, BossBody body) {
+            this.mob = mob;
+            this.body = body;
+            this.health = mob.getHealth();
+            this.last = mob.getLocation();
+            body.play("flutter", 6);
+            Stage.sound(last, Sound.ENTITY_CHICKEN_AMBIENT, 1.0f, 1.8f);
+        }
+
+        @Override
+        public boolean tick(int t) {
+            if (!mob.isValid() || mob.isDead()) {
+                Location mid = last.clone().add(0, 0.4, 0);
+                if (mob.isValid()) {
+                    mob.remove();       // gone now: the vanilla puff of smoke a dead mob leaves never comes
+                }
+                body.shatter(8);
+                feathers(mid, 4, 0.5, 0.6f);
+                Fx.stamp(mid, Fx.Mark.POP, SHELL, 0.7, 7);
+                Fx.burst(mid, Fx.Bit.MOTE, STRAW, 5, 0.16, 0.3, 14);
+                Stage.sound(mid, Sound.ENTITY_CHICKEN_HURT, 0.9f, 1.8f);
+                Stage.sound(mid, Sound.BLOCK_SNIFFER_EGG_PLOP, 0.8f, 1.5f);
+                return true;
+            }
+            last = mob.getLocation();
+            if (!landed) {
+                if (mob.isOnGround() || t > 160) {
+                    landed = true;
+                    Location floor = Stage.ground(last);
+                    body.play("shake", 16);
+                    Fx.shock(floor.clone().add(0, 0.08, 0), STRAW, 0.2, 1.3, 6);
+                    feather(floor.clone().add(0, 0.5, 0), new Vector(rnd(-0.1, 0.1), 0.22, rnd(-0.1, 0.1)), 0.5f);
+                    Stage.sound(floor, Sound.BLOCK_SNIFFER_EGG_PLOP, 0.9f, 1.6f);
+                    Stage.sound(floor, Sound.ENTITY_CHICKEN_AMBIENT, 0.9f, 1.9f);
+                } else {
+                    if (t % 6 == 0) {
+                        body.play("flutter", 6);
+                        Stage.sound(last, Sound.ENTITY_PARROT_FLY, 0.5f, 1.7f);
+                    }
+                    if (t % 9 == 0) {
+                        feather(last.clone().add(0, 0.5, 0), new Vector(rnd(-0.05, 0.05), 0.04, rnd(-0.05, 0.05)), 0.45f);
+                    }
+                    if (t % 14 == 0) {
+                        Stage.sound(last, Sound.ENTITY_CHICKEN_AMBIENT, 0.8f, 1.9f);
+                    }
+                }
+            } else if (t % 37 == 0) {
+                Stage.sound(last, Sound.ENTITY_CHICKEN_AMBIENT, 0.7f, 1.8f + (float) rnd(0, 0.2));
+            }
+            double now = mob.getHealth();
+            if (now < health - 0.01) {
+                body.hurt();
+                Stage.sound(last, Sound.ENTITY_CHICKEN_HURT, 0.8f, 1.8f);
+            }
+            health = now;
+            body.tick();
+            return false;
+        }
+
+        @Override
+        public void end() {
+            brood.remove(mob.getUniqueId());
+            if (body.alive()) {
+                body.remove();
+            }
+        }
     }
 
     /* ================================================================== death: pop */

@@ -1434,6 +1434,15 @@ final class SkullKit extends RiteKit {
         }
     }
 
+    /** Raised this tick: it is taken into the guard before anybody has seen the skeleton it is. */
+    @Override
+    public void raised(LivingEntity minion) {
+        LivingEntity boss = instance.getEntity();
+        if (boss != null) {
+            muster(boss);
+        }
+    }
+
     /** A guard's vanilla bow is about to shoot: he draws his own instead, and looses one of the fight's arrows. */
     @Override
     protected boolean guardFires(LivingEntity shooter) {
@@ -1483,6 +1492,9 @@ final class SkullKit extends RiteKit {
         public boolean tick(int t) {
             if (!mob.isValid() || mob.isDead()) {
                 Location last = mob.getLocation().add(0, mob.getHeight() * 0.5, 0);
+                if (mob.isValid()) {
+                    mob.remove();       // gone now: the vanilla puff of smoke a dead mob leaves never comes
+                }
                 body.shatter(10);
                 Fx.burst(last, Fx.Bit.MOTE, ASHEN, 12, 0.24, 0.4, 22);
                 Fx.burst(last, Fx.Bit.EMBER, EMBER, 5, 0.18, 0.3, 14);
