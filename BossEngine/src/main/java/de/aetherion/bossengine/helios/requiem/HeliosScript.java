@@ -186,6 +186,7 @@ public final class HeliosScript extends ActScript {
         if (t == 60) {
             star.open(1f);
             star.pulse(0.8f);
+            blows().blast(enc.stage().at(star.center()), 6.0);
             score.play(Sound.BLOCK_END_PORTAL_SPAWN, 1f, 0.6f);
             score.play(Sound.ENTITY_WARDEN_SONIC_BOOM, 0.8f, 0.5f);
             enc.camera().tint(Material.ORANGE_STAINED_GLASS, 3, 10);
@@ -197,6 +198,7 @@ public final class HeliosScript extends ActScript {
             star.coronaVisible(false);
             rig.visible(true);
             rig.heartSize(0.3f);
+            blows().arrival(enc.stage().at(0f, 0f, 0f), 6.0);
             score.play(Sound.BLOCK_BEACON_ACTIVATE, 1f, 0.5f);
         }
         if (t >= 100 && t < 140) {
@@ -206,6 +208,7 @@ public final class HeliosScript extends ActScript {
         for (int i = 0; i < 4; i++) {
             int from = 120 + i * 18;
             if (t == from) {
+                blows().gather(enc.stage().at(rig.center), 5.0, 18);
                 score.play(Sound.ITEM_TRIDENT_RETURN, 1f, 0.8f + i * 0.15f);
                 score.play(Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, Score.semi(new int[]{0, 3, 7, 12}[i]));
             }
@@ -221,6 +224,8 @@ public final class HeliosScript extends ActScript {
             }
         }
         if (t == 252) {
+            blows().sign(enc.stage().at(rig.center), 4.0, 40);
+            blows().pulse(enc.stage().at(0f, 0f, 0f), 1.0, 24.0, 24);
             score.chord(Sound.BLOCK_NOTE_BLOCK_BELL, 1f, Score.semi(-12), Score.semi(-9), Score.semi(-5), Score.semi(0));
             score.play(Sound.ENTITY_ELDER_GUARDIAN_CURSE, 0.6f, 0.5f);
             for (Player p : enc.audience()) {
@@ -375,10 +380,13 @@ public final class HeliosScript extends ActScript {
                 spawnHazard(new ArenaBreak(this, ArenaBreak.Kind.BURN));
                 holdScheduler(enc.tempo().ticks(6));
                 rig.crack(0.3f);
+                blows().turning(enc.stage().at(rig.center), 4.0, blows().look().deep());
             }
             case "singularitaet" -> {
                 endAttacks();
                 enc.tempo().bpm(enc.config().bpm("singularity", 80), 60);
+                blows().turning(enc.stage().at(rig.center), 5.0, blows().look().deep());
+                blows().pulse(enc.stage().at(0f, 0f, 0f), 34.0, 1.0, 26, blows().look().deep());
                 enc.score().play(Sound.BLOCK_END_PORTAL_SPAWN, 1.2f, 0.5f);
                 enc.score().play(Sound.ENTITY_WARDEN_SONIC_BOOM, 1f, 0.5f);
                 for (Player p : enc.audience()) {

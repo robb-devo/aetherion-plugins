@@ -38,6 +38,7 @@ final class BladeSwarm extends Attack {
     private Player target;
     private final Vector3f center = new Vector3f();
     private final Vector3f[] start = new Vector3f[4];
+    private final Vector3f[] lastAt = new Vector3f[4];
     private int tell;
     private int run;
     private Shapes.Ring guide;
@@ -111,6 +112,14 @@ final class BladeSwarm extends Attack {
             case FAN -> fan();
             case PINCER -> pincer();
         };
+        // A hot blade drags its ribbon behind it.
+        for (int i = 0; i < 4; i++) {
+            HeraldRig.Blade b = s.rig().blade(i);
+            if (b.hot && lastAt[i] != null) {
+                blows.ribbon(stage.at(lastAt[i]), stage.at(b.pos), 0.7);
+            }
+            lastAt[i] = new Vector3f(b.pos);
+        }
         s.rig().renderBladesOnly(1);
         return done;
     }
@@ -155,6 +164,9 @@ final class BladeSwarm extends Attack {
                 returnHome(b, i, HMath.window(t, plungeAt + 10, end));
             }
         }
+        if (t >= plungeAt - enc.tempo().ticks(1) && t < plungeAt + 7) {
+            blows.ground(stage.at(center), 2.7, t >= plungeAt + 2);
+        }
         if (t == tell) {
             guide.flat(new Vector3f(center).add(0f, 0.05f, 0f), 1.3f, 0.06f, 0.02f, 0f, run);
             enc.score().at(new Vector3f(center).add(0f, 1f, 0f), Sound.ITEM_TRIDENT_RIPTIDE_2, 1f, 1.2f);
@@ -167,6 +179,7 @@ final class BladeSwarm extends Attack {
         if (t == plungeAt + 7) {
             guide.hide(center, 4);
             plunge.hide(center, 6);
+            blows.landing(stage.at(center), 2.7);
             enc.score().at(center, Sound.ITEM_TRIDENT_HIT_GROUND, 1.2f, 0.7f);
             enc.score().at(center, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1f, 1.2f);
             enc.camera().shakeFrom(center, 8f, 6);
@@ -235,6 +248,7 @@ final class BladeSwarm extends Attack {
             for (Shapes.Line l : lines) {
                 l.hide(center, 4);
             }
+            blows.pulse(stage.at(center), 1.0, 6.0, 8);
             enc.score().at(new Vector3f(center).add(0f, 1f, 0f), Sound.ENTITY_BREEZE_WIND_BURST, 1f, 0.6f);
             enc.score().sweep(new Vector3f(center).add(0f, 1f, 0f), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.9f, 0.9f, 0.6f, 1.1f, run, 3);
         }
@@ -322,6 +336,9 @@ final class BladeSwarm extends Attack {
                 returnHome(b, i, HMath.window(t, clash + 6, end));
             }
         }
+        if (t < clash) {
+            blows.ground(stage.at(center), 1.8, t >= clash - 5);
+        }
         if (t == tell) {
             enc.score().at(new Vector3f(center).add(0f, 1f, 0f), Sound.ITEM_TRIDENT_RIPTIDE_3, 1f, 1.2f);
         }
@@ -329,6 +346,7 @@ final class BladeSwarm extends Attack {
             for (Shapes.Line l : lines) {
                 l.hide(center, 4);
             }
+            blows.blast(stage.at(new Vector3f(center).add(0f, 1f, 0f)), 1.8);
             enc.score().at(center, Sound.BLOCK_ANVIL_LAND, 1f, 1.5f);
             enc.score().at(center, Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 1f, 0.8f);
             stage.particle(org.bukkit.Particle.ELECTRIC_SPARK, new Vector3f(center).add(0f, 1f, 0f), 30, 0.4, 0.4);

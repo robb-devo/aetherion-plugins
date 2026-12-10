@@ -78,6 +78,11 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         super(module, instance);
     }
 
+    @Override
+    protected de.aetherion.bossengine.instance.rite.Beats.Look look() {
+        return de.aetherion.bossengine.instance.rite.Beats.HERALD;
+    }
+
     /* ================================================================== helpers for attacks */
 
     public HeraldRig rig() {
@@ -185,13 +190,16 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
                 HeraldRig.Blade b = rig.blade(i);
                 Vector3f from = new Vector3f(DyingStar.CENTER).add(HMath.ring(7f, i * HMath.HALF_PI + 0.4f, 0f));
                 Vector3f to = new Vector3f(rig.root).add(HMath.ring(3.2f, i * HMath.HALF_PI + HMath.PI / 4f, 2.1f));
+                Vector3f was = new Vector3f(b.pos);
                 b.pos.set(from).lerp(to, f);
+                blows().ribbon(enc.stage().at(was), enc.stage().at(b.pos), 0.6);
                 b.rot.set(new Quaternionf().rotateX(HMath.PI).rotateZ((1f - f) * 3f));
             }
             rig.renderBladesOnly(1);
             if (t == 110) {
                 for (int i = 0; i < 4; i++) {
                     Vector3f at = new Vector3f(rig.root).add(HMath.ring(3.2f, i * HMath.HALF_PI + HMath.PI / 4f, 0f));
+                    blows().landing(enc.stage().at(at), 1.5);
                     score.at(at, Sound.ITEM_TRIDENT_HIT_GROUND, 1f, 0.7f);
                     score.at(at, Sound.BLOCK_ANVIL_LAND, 0.5f, 1.6f);
                     enc.arena().crackCell((int) Math.floor(at.x), (int) Math.floor(at.z), 0.6f, 200);
@@ -204,12 +212,16 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
             rig.visible(true);
             rig.beginAssembly(DyingStar.CENTER, 11f);
             score.sweep(null, Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1f, 0.6f, 1.4f, 70, 6);
+            blows().gather(enc.stage().at(new Vector3f(rig.root).add(0f, 1.6f, 0f)), 6.0, 30);
         }
         if (t >= 118 && t <= 190) {
             float f = HMath.window(t, 118, 190);
             rig.assembly(f);
             if (t % 6 == 0) {
                 score.at(rig.chestPoint(), Sound.ITEM_ARMOR_EQUIP_NETHERITE, 0.9f, 0.6f + f * 0.9f);
+                if (t % 12 == 0) {
+                    blows().gather(enc.stage().at(rig.chestPoint()), 4.0, 12);
+                }
             }
         }
         if (t == 192) {
@@ -217,6 +229,8 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
             rig.coreHeat(1f);
             rig.flare(15);
             enc.camera().flash(2, 8);
+            blows().arrival(enc.stage().at(rig.root.x, 0f, rig.root.z), 4.0);
+            blows().sign(enc.stage().at(new Vector3f(rig.root).add(0f, 4.2f, 0f)), 1.8, 30);
             score.play(Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.2f);
             score.play(Sound.ENTITY_BLAZE_SHOOT, 1f, 0.5f);
             score.chord(Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, Score.semi(-12), Score.semi(-5), Score.semi(0));
@@ -228,6 +242,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
                 rig.blade(i).free = false;
             }
             score.play(Sound.ITEM_TRIDENT_RETURN, 1f, 0.8f);
+            blows().pulse(enc.stage().at(rig.root.x, 0f, rig.root.z), 0.6, 5.0, 10);
             rig.pose(HeraldRig.Pose.guard(), 0.15f);
         }
         if (t == 205) {
@@ -493,6 +508,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
             clones.add(c);
         }
         realIndex = ThreadLocalRandom.current().nextInt(n + 1);
+        blows().turning(enc.stage().at(rig.chestPoint()), 3.0, look().deep());
         enc.score().play(Sound.ENTITY_ILLUSIONER_PREPARE_MIRROR, 1f, 0.8f);
         enc.score().play(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 0.5f);
         rig.pose(HeraldRig.Pose.raise(), 0.3f);
@@ -648,6 +664,8 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
             rig.root.set(real.root);
             rig.face = real.face;
         }
+        blows().blast(enc.stage().at(rig.chestPoint()), 2.6);
+        blows().sign(enc.stage().at(new Vector3f(rig.root).add(0f, 3.8f, 0f)), 1.6, 30);
         enc.score().play(Sound.BLOCK_GLASS_BREAK, 1f, 0.6f);
         enc.score().chord(Sound.BLOCK_NOTE_BLOCK_BELL, 0.9f, Score.semi(0), Score.semi(7));
         enc.camera().shakeAll(6, 2);
@@ -710,6 +728,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
             if (t == 16) {
                 for (int i = 0; i < 4; i++) {
                     score.at(rig.blade(i).pos, Sound.BLOCK_CHAIN_BREAK, 1f, 0.7f + i * 0.1f);
+                    blows().landing(enc.stage().at(rig.blade(i).pos.x, 0f, rig.blade(i).pos.z), 1.0);
                 }
                 score.at(rig.root, Sound.BLOCK_ANVIL_LAND, 0.6f, 0.5f);
             }
@@ -724,6 +743,8 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
                 gravityRings[i] = new Shapes.Ring(enc.stage(), g, 10, Material.YELLOW_STAINED_GLASS, DyingStar.GOLD, 15, true);
             }
             deathRef = new HeliosStageRef(g);
+            blows().gather(enc.stage().at(rig.chestPoint()), 7.0, 40);
+            blows().seal(enc.stage().at(rig.root.x, 0f, rig.root.z), 1.0, 6.0, 40);
             score.sweep(null, Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1.2f, 0.5f, 1.6f, 70, 5);
             score.play(Sound.BLOCK_END_PORTAL_SPAWN, 0.7f, 0.5f);
             star.pulse(0.7f);
@@ -748,6 +769,9 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
                 b.pos.lerp(starC, HMath.inCubic(bf) * 0.2f);
                 b.scale = 1f - HMath.inCubic(bf);
             }
+            if (t >= 40 && t % 20 == 0) {
+                blows().ending(enc.stage().at(rig.chestPoint()), 1.8, (t - 40) / 20);
+            }
             if (t % 10 == 0) {
                 enc.camera().shakeAll(10, 2);
             }
@@ -759,6 +783,8 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
             }
             rig.visible(false);
             star.scale(1.45f, 0.08f);
+            blows().blast(enc.stage().at(rig.root.x, 5f, rig.root.z), 4.0);
+            blows().pulse(enc.stage().at(rig.root.x, 0f, rig.root.z), 1.0, 16.0, 20);
             enc.camera().flash(4, 12);
             score.play(Sound.ENTITY_GENERIC_EXPLODE, 1f, 0.5f, true);
             score.play(Sound.ENTITY_WARDEN_SONIC_BOOM, 0.8f, 0.6f, true);

@@ -121,6 +121,10 @@ final class MeteorRain extends Attack {
                 Vector3f back = new Vector3f(r.from).lerp(r.to, HMath.inQuad(Math.max(0f, f - 0.15f)));
                 stage.push(r.body, HeliosStage.cube(at, r.size, new Quaternionf().rotateXYZ(t * 0.25f, t * 0.17f, 0f)), 1);
                 r.trail.set(back, at, 0.3f * r.size, 1);
+                blows.ground(stage.at(r.to), 2.8, r.land - t <= 5);
+                if (t % 2 == 0) {
+                    blows.ribbon(stage.at(back), stage.at(at), 0.9 * r.size);
+                }
                 if (t % 6 == 0) {
                     enc.score().at(at, Sound.ENTITY_BLAZE_BURN, 0.6f, 0.5f);
                 }
@@ -131,6 +135,7 @@ final class MeteorRain extends Attack {
             stage.push(r.body, HeliosStage.gone(r.to), 3);
             r.trail.hide(r.to, 2);
             r.marker.hide(r.to, 4);
+            blows.landing(stage.at(r.to), 2.8);
             enc.score().at(r.to, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.8f);
             enc.score().at(r.to, Sound.BLOCK_DEEPSLATE_BREAK, 1f, 0.5f);
             enc.camera().shakeFrom(r.to, 12f, 6);

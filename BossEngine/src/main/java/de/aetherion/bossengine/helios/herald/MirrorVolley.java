@@ -85,6 +85,8 @@ final class MirrorVolley {
             if (t == tell) {
                 rig.snap(HeraldRig.Pose.slash());
                 float yaw = HMath.angleOf(aim.x - rig.root.x, aim.z - rig.root.z);
+                blows.cut(stage.at(new Vector3f(rig.root).add(0f, 1.1f, 0f)),
+                        new org.bukkit.util.Vector(aim.x - rig.root.x, 0, aim.z - rig.root.z), 5.5, -34, 34, 5);
                 enc.score().at(rig.root, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 0.7f);
                 for (Player p : enc.fighters()) {
                     Vector3f f = stage.feet(p);
@@ -132,6 +134,8 @@ final class MirrorVolley {
         public void start() {
             ring = new Shapes.Ring(stage, g, 18, Material.WHITE_CONCRETE, WHITE, 15, true);
             ring.flat(new Vector3f(at).add(0f, 0.4f, 0f), 0.5f, 0.2f, 0.5f, 0f, 0);
+            blows.blast(stage.at(new Vector3f(at).add(0f, 1.2f, 0f)), 2.0);
+            blows.pulse(stage.at(at), 0.5, 9.5, 12);
             enc.score().at(at, Sound.ENTITY_GENERIC_EXPLODE, 1f, 1.3f);
             enc.score().at(at, Sound.BLOCK_GLASS_BREAK, 1f, 0.7f);
         }
@@ -188,6 +192,7 @@ final class MirrorVolley {
                 pos.add(new Vector3f(at));
                 vel.add(new Vector3f(HMath.hash(i, 3) - 0.5f, HMath.hash(i, 7) * 0.6f + 0.1f, HMath.hash(i, 11) - 0.5f).mul(0.8f));
             }
+            blows.blast(stage.at(at), 1.6);
             enc.score().at(at, Sound.BLOCK_GLASS_BREAK, 1.2f, 0.8f);
             enc.score().at(at, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1f, 0.6f);
         }

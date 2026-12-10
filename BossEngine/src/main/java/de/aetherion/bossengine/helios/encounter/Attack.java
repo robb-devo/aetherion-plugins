@@ -31,6 +31,8 @@ public abstract class Attack {
     protected final HeliosEncounter enc;
     protected final HeliosStage stage;
     protected final HeliosStage.Group g;
+    /** The act's beats: every attack draws its tell, its blow and its aftermath with them. */
+    protected final de.aetherion.bossengine.instance.rite.Beats blows;
     protected int t;
     private boolean ended;
 
@@ -39,6 +41,7 @@ public abstract class Attack {
         this.enc = act.encounter();
         this.stage = enc.stage();
         this.g = stage.group();
+        this.blows = act.blows();
     }
 
     public abstract String id();

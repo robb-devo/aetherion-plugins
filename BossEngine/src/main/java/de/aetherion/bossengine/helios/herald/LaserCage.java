@@ -88,6 +88,8 @@ final class LaserCage extends Attack {
     protected boolean tick() {
         if (t == tell) {
             armed = true;
+            blows.seal(stage.at(0f, 0f, 0f), 2.0, R * 0.7, 18);
+            blows.pulse(stage.at(0f, 0f, 0f), 1.0, R, 14);
             enc.score().play(Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.6f);
             enc.score().play(Sound.ENTITY_WARDEN_SONIC_CHARGE, 0.5f, 2f);
         }
@@ -101,6 +103,13 @@ final class LaserCage extends Attack {
             render(width, 2);
         }
         if (armed) {
+            if (t % 10 == 0) {
+                // The emitters on the rim spit sparks while the lattice burns.
+                for (int i = 0; i < emitters.size(); i += 4) {
+                    float a = angle + i * HMath.TAU / emitters.size();
+                    blows.spark(stage.at(HMath.ring(R, a, HEIGHT)), 0.8);
+                }
+            }
             if (t % 20 == 0) {
                 enc.score().play(Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1.9f);
             }
@@ -110,6 +119,7 @@ final class LaserCage extends Attack {
             for (Shapes.Beam b : beams) {
                 b.thin(6);
             }
+            blows.pulse(stage.at(0f, 0f, 0f), R, 1.0, 10);
             enc.score().play(Sound.BLOCK_BEACON_DEACTIVATE, 1f, 1.4f);
             enc.star().pulse(0.35f);
             armed = false;

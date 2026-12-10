@@ -615,6 +615,10 @@ public final class HeliosEncounter {
             p.setVelocity(p.getVelocity().multiply(0.3).add(tameKnock(p, knock)));
         }
         camera.kick(p);
+        ActScript script = currentScript();
+        if (script != null) {
+            script.blows().wound(p, 1.8);
+        }
         return true;
     }
 

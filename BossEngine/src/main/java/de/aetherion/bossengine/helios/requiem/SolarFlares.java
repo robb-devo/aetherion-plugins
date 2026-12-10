@@ -82,6 +82,7 @@ final class SolarFlares extends Attack {
             to.y = 0.02f;
             Vector3f from = h.rig().bladePoint(i % 4);
             flares.add(new Flare(from, to));
+            blows.blast(stage.at(from), 1.2);
             i++;
         }
         enc.score().play(Sound.ENTITY_BLAZE_SHOOT, 1f, 0.6f);
@@ -107,6 +108,10 @@ final class SolarFlares extends Attack {
             stage.push(fl.body, HeliosStage.cube(at, 0.7f, rot), 1);
             stage.push(fl.glow, HeliosStage.cube(at, 1.1f + 0.2f * enc.star().beat(), new Quaternionf(rot).invert()), 1);
             fl.trail.set(back, at, 0.25f, 1);
+            blows.ground(stage.at(fl.to), RADIUS, land - t <= 5);
+            if (t % 2 == 0) {
+                blows.ribbon(stage.at(back), stage.at(at), 0.8);
+            }
             if (t % 4 == 0) {
                 enc.score().at(at, Sound.BLOCK_FIRE_AMBIENT, 0.6f, 1.4f);
             }
@@ -126,6 +131,7 @@ final class SolarFlares extends Attack {
         fl.trail.hide(fl.to, 2);
         fl.rim.flat(fl.to, RADIUS + 1.5f, 0.3f, 0.3f, 0f, 3);
         fl.fill.hide(fl.to, 6);
+        blows.landing(stage.at(fl.to), RADIUS);
         enc.score().at(fl.to, Sound.ENTITY_GENERIC_EXPLODE, 1f, 1.1f);
         enc.score().at(fl.to, Sound.ITEM_FIRECHARGE_USE, 1f, 0.7f);
         enc.camera().shakeFrom(fl.to, 8f, 5);

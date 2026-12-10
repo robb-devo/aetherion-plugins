@@ -6,6 +6,7 @@ import de.aetherion.bossengine.helios.core.HeliosStage;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.instance.BossScript;
 import de.aetherion.bossengine.instance.BossState;
+import de.aetherion.bossengine.instance.rite.Beats;
 import de.aetherion.bossengine.model.BossPhase;
 
 import org.bukkit.Location;
@@ -54,9 +55,24 @@ public abstract class ActScript implements BossScript {
     /** Hitbox position in stage coordinates (feet of the invisible body). */
     protected final Vector3f hitbox = new Vector3f();
 
+    /** This act's blows in the fights' one effect language (zones, wakes, landings, ribbons). */
+    private Beats blows;
+
     protected ActScript(HeliosModule module, BossInstance instance) {
         this.module = module;
         this.instance = instance;
+    }
+
+    /** What this act's beats are made of. */
+    protected Beats.Look look() {
+        return Beats.HELIOS;
+    }
+
+    public Beats blows() {
+        if (blows == null) {
+            blows = new Beats(look());
+        }
+        return blows;
     }
 
     public HeliosEncounter encounter() {
@@ -108,6 +124,7 @@ public abstract class ActScript implements BossScript {
         }
         clock++;
         modeTick++;
+        blows().tick();
         LivingEntity body = instance.getEntity();
         if (body != null && body.isValid()) {
             maintainBody(body);
@@ -136,6 +153,7 @@ public abstract class ActScript implements BossScript {
         placeHitbox();
         if (finished) {
             mode = Mode.DONE;
+            blows().clear();
         }
         return finished;
     }
@@ -173,6 +191,7 @@ public abstract class ActScript implements BossScript {
     public void abort() {
         endAttacks();
         clearBody();
+        blows().clear();
         mode = Mode.DONE;
     }
 

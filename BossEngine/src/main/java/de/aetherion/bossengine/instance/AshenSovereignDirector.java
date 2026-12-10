@@ -155,6 +155,9 @@ final class AshenSovereignDirector {
     private final Display[] sunRays = new Display[8];
     private final Map<String, Long> hitGate = new HashMap<>();
     private final Set<String> beats = new HashSet<>();
+    /** His blows in the fights' one effect language: lanes of fire, the ground a dive lands on, the tail's wake. */
+    private final de.aetherion.bossengine.instance.rite.Beats blows =
+            new de.aetherion.bossengine.instance.rite.Beats(de.aetherion.bossengine.instance.rite.Beats.AETHERION);
     private final Set<UUID> whooshHeard = new HashSet<>();
     private final Set<UUID> darkened = new HashSet<>();
     private final EnumSet<Move> taught = EnumSet.noneOf(Move.class);
@@ -428,6 +431,7 @@ final class AshenSovereignDirector {
             return false;
         }
         if (isDying()) {
+            blows.tick();
             return tickDeath();
         }
         LivingEntity entity = instance.getEntity();
@@ -435,6 +439,7 @@ final class AshenSovereignDirector {
             return false;
         }
         clock++;
+        blows.tick();
         if (center == null) {
             measureArena();
         }
@@ -837,6 +842,7 @@ final class AshenSovereignDirector {
             de.aetherion.bossengine.fx.ShapeFx.puff(land.clone().add(0, 0.5, 0), Particle.EXPLOSION_EMITTER, 1, Math.max(0, 0), null);
             floorBurst(world, land, 90, 2.4);
             de.aetherion.bossengine.fx.ShapeFx.puff(land.clone().add(0, 0.4, 0), Particle.LAVA, 30, Math.max(2.0, 2.0), null);
+            blows.arrival(land, 6.0);
             world.playSound(land, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2.0f, 0.5f);
             world.playSound(land, Sound.ENTITY_GENERIC_EXPLODE, 1.8f, 0.55f);
             world.playSound(land, Sound.BLOCK_ANVIL_LAND, 1.0f, 0.5f);
@@ -867,6 +873,8 @@ final class AshenSovereignDirector {
         }
         if (t == 76) {
             Location head = headPos();
+            blows.blast(head, 3.4);
+            blows.sign(head.clone().add(0, 3.0, 0), 2.6, 30);
             world.playSound(head, Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.55f);
             world.playSound(head, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.4f, 0.6f);
             burst(world, head, Particle.FLAME, 60, 0.4);
@@ -1259,6 +1267,7 @@ final class AshenSovereignDirector {
                 world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.8f, 0.8f);
             }
             if (t == windup) {
+                blows.blast(headPos(), 2.4);
                 startWhoosh(from, 1.0f, 0.9f);
                 world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_SHOOT, 1.8f, 0.7f);
                 world.playSound(pos, Sound.ITEM_FIRECHARGE_USE, 1.4f, 0.6f);
@@ -1275,6 +1284,12 @@ final class AshenSovereignDirector {
             moveBody(entity, at, aim);
             Location g = ground(lerp(from, to, u));
             Location head = headPos();
+            if (lastBreathGround != null) {
+                blows.ribbon(lastBreathGround.clone().add(0, 0.3, 0), g.clone().add(0, 0.3, 0), 2.6);
+            }
+            if (p % 2 == 0) {
+                blows.ribbon(head, g.clone().add(0, 0.4, 0), 1.2, blows.look().hot());
+            }
             for (int i = 1; i <= 5; i++) {
                 Location q = lerp(head, g, i / 5.0);
                 de.aetherion.bossengine.fx.ShapeFx.puff(q, Particle.FLAME, 2, Math.max(0.25, 0.25), null);
@@ -1299,6 +1314,7 @@ final class AshenSovereignDirector {
                     continue;
                 }
                 BossHits.peril(player, entity, 34);
+                blows.wound(player, 1.9);
                 player.setFireTicks(Math.max(player.getFireTicks(), 80));
                 player.setVelocity(right(aim).multiply(Math.signum(right(aim).dot(pl.toVector().subtract(g.toVector()))) * 0.5).setY(0.35));
             }
@@ -1402,7 +1418,7 @@ final class AshenSovereignDirector {
             Location perch = mark.clone().add(back.multiply(-10.0)).add(0, 14.0, 0);
             fly(entity, perch, 1.0, 0.3);
             if (t % 2 == 0) {
-                ring(world, mark.clone().add(0, 0.12, 0), 3.8, CRIMSON, 1.4f);
+                blows.ground(mark, 3.8, CRIMSON, false);
                 ring(world, mark.clone().add(0, 0.12, 0), 3.8 * (1.0 - t / (double) windup) + 0.3, CRIMSON, 1.0f);
             }
             if (t % 4 == 0 && target != null) {
@@ -1413,7 +1429,7 @@ final class AshenSovereignDirector {
         if (t <= windup + strobe) {
             int remaining = windup + strobe - t;
             Color c = remaining % 2 == 0 ? HOT : CRIMSON;
-            ring(world, mark.clone().add(0, 0.12, 0), 4.5, c, 1.6f);
+            blows.ground(mark, 4.5, CRIMSON, remaining <= 6);
             ring(world, mark.clone().add(0, 0.12, 0), 2.2, c, 1.2f);
             fuse(mark, remaining);
             holdAt(entity, pos.clone().add(0, 0.12, 0), flatDir(pos, mark, heading), 0.0);
@@ -1429,6 +1445,7 @@ final class AshenSovereignDirector {
             Location before = pos.clone();
             moveBody(entity, at, flatDir(cinStart, mark, heading));
             streak(world, before.clone().add(0, 1.5, 0), at.clone().add(0, 1.5, 0), form == Form.UNCHAINED ? EMBER : ROYAL, true);
+            blows.ribbon(before.clone().add(0, 1.5, 0), at.clone().add(0, 1.5, 0), 1.8);
             de.aetherion.bossengine.fx.ShapeFx.puff(at.clone().add(0, 1.5, 0), Particle.FLAME, 6, Math.max(1.2, 1.2), null);
             if (t == windup + strobe + dive) {
                 talonImpact(entity, form);
@@ -1447,6 +1464,8 @@ final class AshenSovereignDirector {
         stopWhoosh();
         World world = center.getWorld();
         Location mid = mark.clone().add(0, 0.5, 0);
+        blows.landing(mark, 4.8);
+        blows.shed(mark.clone().add(0, 0.3, 0), 2.6, 10);
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, Particle.EXPLOSION_EMITTER, 1, Math.max(0, 0), null);
         floorBurst(world, mark, 70, 1.8);
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, Particle.LAVA, 24, Math.max(1.6, 1.6), null);
@@ -1460,6 +1479,7 @@ final class AshenSovereignDirector {
                 continue;
             }
             BossHits.hurt(player, entity, 52);
+            blows.wound(player, 1.9);
             if (Parries.parried(player)) {
                 parried(entity);
             } else if (!Parries.avoided(player)) {
@@ -1512,6 +1532,8 @@ final class AshenSovereignDirector {
         world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_FLAP, 2.0f, 0.6f);
         world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_FLAP, 2.0f, 0.8f);
         world.playSound(pos, Sound.ITEM_ELYTRA_FLYING, 0.5f, 1.4f);
+        blows.pulse(ground(pos), 1.0, 7.0, 10);
+        blows.shed(ground(pos).add(0, 0.3, 0), 3.0, 10);
         ringForce(world, ground(pos).add(0, 0.2, 0), 6.5, ASH, 1.6f);
         floorBurst(world, pos, 50, 3.0);
         de.aetherion.bossengine.fx.ShapeFx.puff(pos, Particle.WHITE_ASH, 60, Math.max(4, 4), null);
@@ -1561,6 +1583,7 @@ final class AshenSovereignDirector {
             double dist = headPos().distance(ground);
             embers.add(new Ember(ground, 3.0, 32, 10, (int) clamp(dist / 0.95, 10, 30), 1.5, false));
             volleyLeft--;
+            blows.blast(headPos(), 1.6);
             center.getWorld().playSound(pos, Sound.ENTITY_ENDER_DRAGON_SHOOT, 1.4f, 1.0f);
         }
         if (volleyLeft <= 0 && actionTick >= 16 + 12 * 5 + 20) {
@@ -1596,7 +1619,7 @@ final class AshenSovereignDirector {
             fly(entity, mark.clone().add(0, high, 0), 1.3, 0.3);
             de.aetherion.bossengine.fx.ShapeFx.puff(pos.clone().add(0, 1, 0), Particle.FLAME, 8, Math.max(1.4, 1.4), null);
             if (t % 2 == 0) {
-                ring(world, mark.clone().add(0, 0.12, 0), 6.5, CRIMSON, 1.5f);
+                blows.ground(mark, 6.5, CRIMSON, false);
                 ring(world, mark.clone().add(0, 0.12, 0), 6.5 * (1.0 - t / 28.0) + 0.3, GOLD, 1.1f);
             }
             if (t >= 16 && t % 3 == 0) {
@@ -1610,12 +1633,13 @@ final class AshenSovereignDirector {
         if (t <= 40) {
             int remaining = 40 - t;
             Color c = remaining % 2 == 0 ? HOT : CRIMSON;
-            ringForce(world, mark.clone().add(0, 0.12, 0), 6.5, c, 1.8f);
+            blows.ground(mark, 6.5, CRIMSON, remaining <= 6);
             spokeTell(world, 1.0);
             fuse(mark, remaining);
             holdAt(entity, mark.clone().add(0, high, 0), heading, 0.0);
             if (t == 29) {
                 cinStart = pos.clone();
+                blows.gather(pos.clone().add(0, 1.5, 0), 6.0, 10);
                 world.playSound(mark, Sound.ENTITY_WITHER_SHOOT, 1.6f, 0.5f);
             }
             if (t == 34) {
@@ -1629,6 +1653,7 @@ final class AshenSovereignDirector {
             Location at = lerp(cinStart, mark, u * u * u);
             moveBody(entity, at, heading);
             streak(world, before.clone().add(0, 1.5, 0), at.clone().add(0, 1.5, 0), EMBER, true);
+            blows.ribbon(before.clone().add(0, 1.5, 0), at.clone().add(0, 1.5, 0), 2.6);
             de.aetherion.bossengine.fx.ShapeFx.puff(at.clone().add(0, 1.5, 0), Particle.FLAME, 20, Math.max(2.2, 2.2), null);
             de.aetherion.bossengine.fx.ShapeFx.puff(at.clone().add(0, 3, 0), Particle.LARGE_SMOKE, 6, Math.max(1.5, 1.5), null);
             if (t == 50) {
@@ -1654,6 +1679,9 @@ final class AshenSovereignDirector {
         stopWhoosh();
         World world = center.getWorld();
         Location mid = mark.clone().add(0, 0.6, 0);
+        blows.landing(mark, 6.8);
+        blows.blast(mid, 4.0);
+        blows.shed(mark.clone().add(0, 0.3, 0), 3.6, 14);
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, Particle.FLASH, 2, Math.max(0.6, 0.6), null);
         for (int i = 0; i < 3; i++) {
             double a = i * Math.PI * 2 / 3;
@@ -1673,6 +1701,7 @@ final class AshenSovereignDirector {
                 continue;
             }
             BossHits.peril(player, entity, 60);
+            blows.wound(player, 1.9);
             player.setFireTicks(Math.max(player.getFireTicks(), 100));
             player.setVelocity(away(pl, mark).multiply(1.1).setY(0.7));
         }
@@ -1719,6 +1748,7 @@ final class AshenSovereignDirector {
             double step = Math.toRadians(200.0 / 8.0) * sign;
             moveBody(entity, feet, rotateY(heading, step));
             if (t == windup + 1) {
+                blows.cut(feet.clone().add(0, 0.9, 0), sweepFrom.clone().multiply(-1), 9.5, -110.0 * sign, 110.0 * sign, 8);
                 world.playSound(feet, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2.0f, 0.5f);
                 world.playSound(feet, Sound.ENTITY_ENDER_DRAGON_FLAP, 1.8f, 0.6f);
             }
@@ -1737,6 +1767,7 @@ final class AshenSovereignDirector {
                     continue;
                 }
                 BossHits.peril(player, entity, 44);
+                blows.wound(player, 1.9);
                 player.setVelocity(away(pl, feet).multiply(1.15).setY(0.5));
             }
             return;
@@ -1789,6 +1820,7 @@ final class AshenSovereignDirector {
             }
             fuse(feet, remaining);
             if (t == windup) {
+                blows.blast(head, 2.6);
                 world.playSound(head, Sound.ENTITY_ENDER_DRAGON_SHOOT, 2.0f, 0.6f);
                 world.playSound(head, Sound.ITEM_FIRECHARGE_USE, 1.6f, 0.5f);
             }
@@ -1801,6 +1833,12 @@ final class AshenSovereignDirector {
             moveBody(entity, feet, dir);
             Location head = headPos();
             Location far = ground(feet.clone().add(dir.clone().multiply(15.0)));
+            if (p % 2 == 0) {
+                blows.ribbon(head, far.clone().add(0, 0.4, 0), 2.2);
+            }
+            if (p % 4 == 0) {
+                blows.spark(far.clone().add(0, 0.4, 0), 1.2);
+            }
             for (int i = 1; i <= 8; i++) {
                 Location q = lerp(head, far, i / 8.0);
                 de.aetherion.bossengine.fx.ShapeFx.puff(q, Particle.FLAME, 3, Math.max(0.35 + i * 0.08, 0.35 + i * 0.08), null);
@@ -1826,10 +1864,12 @@ final class AshenSovereignDirector {
                     continue;
                 }
                 BossHits.peril(player, entity, 20);
+                blows.wound(player, 1.9);
                 player.setFireTicks(Math.max(player.getFireTicks(), 80));
             }
             if (p == duration) {
                 expose(36, 1.3);
+                blows.shed(headPos(), 1.6, 8);
                 world.playSound(heartPos(), Sound.BLOCK_FIRE_EXTINGUISH, 1.4f, 0.5f);
             }
             return;
@@ -1860,6 +1900,7 @@ final class AshenSovereignDirector {
             ringBursts.add(new RingBurst(cinStart.clone(), r, gaps, Math.toRadians(22), delay, 36));
         }
         teach(Move.ERUPTION, "&6&lTHRONE ERUPTION", "&7Three rings of fire. &fStand in the blue gaps.");
+        blows.gather(pos.clone().add(0, 1.5, 0), 6.0, 14);
         center.getWorld().playSound(pos, Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.6f);
     }
 
@@ -1877,12 +1918,15 @@ final class AshenSovereignDirector {
             moveBody(entity, cinStart, heading);
             de.aetherion.bossengine.fx.ShapeFx.puff(cinStart.clone().add(0, 0.5, 0), Particle.EXPLOSION_EMITTER, 1, Math.max(0, 0), null);
             floorBurst(world, cinStart, 60, 2.0);
+            blows.landing(cinStart, 3.5);
+            blows.pulse(cinStart, 1.0, 14.0, 16);
             world.playSound(cinStart, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2.0f, 0.5f);
             world.playSound(cinStart, Sound.ENTITY_GENERIC_EXPLODE, 1.4f, 0.6f);
             for (Player player : fighters()) {
                 Location pl = player.getLocation();
                 if (horizontal(pl, cinStart) <= 3.5 && Math.abs(pl.getY() - cinStart.getY()) < 3.0) {
                     BossHits.peril(player, entity, 40);
+                    blows.wound(player, 1.9);
                     player.setVelocity(away(pl, cinStart).multiply(0.9).setY(0.5));
                 }
             }
@@ -1928,6 +1972,7 @@ final class AshenSovereignDirector {
             Location before = pos.clone();
             Location at = lerp(cinStart, to, u * u);
             moveBody(entity, at, aim);
+            blows.ribbon(before.clone().add(0, 1.0, 0), at.clone().add(0, 1.0, 0), 2.4);
             floorBurst(world, at, 8, 1.2);
             for (Player player : fighters()) {
                 Location pl = player.getLocation();
@@ -1938,10 +1983,13 @@ final class AshenSovereignDirector {
                     continue;
                 }
                 BossHits.peril(player, entity, 40);
+                blows.wound(player, 1.9);
                 player.setVelocity(right(aim).multiply(Math.signum(right(aim).dot(pl.toVector().subtract(at.toVector()))) * 0.9).setY(0.4));
             }
             if (t == windup + 8) {
                 Location jaw = to.clone().add(aim.clone().multiply(2.0));
+                blows.cut(to.clone().add(0, 1.2, 0), aim, 5.5, -55, 55, 4);
+                blows.blast(jaw.clone().add(0, 1.0, 0), 2.2);
                 world.playSound(jaw, Sound.ENTITY_EVOKER_FANGS_ATTACK, 1.6f, 0.6f);
                 world.playSound(jaw, Sound.ENTITY_ENDER_DRAGON_HURT, 1.2f, 0.6f);
                 de.aetherion.bossengine.fx.ShapeFx.puff(jaw.clone().add(0, 1, 0), Particle.SWEEP_ATTACK, 3, Math.max(1.0, 1.0), null);
@@ -1949,6 +1997,7 @@ final class AshenSovereignDirector {
                     Location pl = player.getLocation();
                     if (inCone(to, aim, pl, 5.5, 55.0) && Math.abs(pl.getY() - to.getY()) < 3.0 && gate("bite", player, 20)) {
                         BossHits.peril(player, entity, 48);
+                        blows.wound(player, 1.9);
                         player.setVelocity(aim.clone().multiply(0.9).setY(0.45));
                     }
                 }
@@ -2012,6 +2061,12 @@ final class AshenSovereignDirector {
             Location front = ground(pos.clone().add(aim.clone().multiply(bite ? 5.0 : 3.5)));
             moveBody(entity, pos.clone().add(aim.clone().multiply(0.8)), aim);
             World world = center.getWorld();
+            if (bite) {
+                blows.blast(front.clone().add(0, 1.2, 0), 2.0);
+            } else {
+                blows.chop(pos.clone().add(0, 2.0, 0), aim, 6.5, 4);
+            }
+            blows.cut(pos.clone().add(0, 1.0, 0), aim, bite ? 7.5 : 6.5, bite ? -40 : -70, bite ? 40 : 70, 4);
             world.playSound(front, bite ? Sound.ENTITY_EVOKER_FANGS_ATTACK : Sound.ITEM_MACE_SMASH_AIR, 1.6f, 0.6f);
             world.playSound(front, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.5f);
             for (Player player : fighters()) {
@@ -2020,6 +2075,7 @@ final class AshenSovereignDirector {
                     continue;
                 }
                 BossHits.hurt(player, entity, bite ? 40 : 44);
+                blows.wound(player, 1.9);
                 if (Parries.parried(player)) {
                     parried(entity);
                 } else if (!Parries.avoided(player)) {
@@ -2043,6 +2099,8 @@ final class AshenSovereignDirector {
         postureAt = clock;
         heartKick = 0.18;
         World world = center.getWorld();
+        blows.blast(headPos(), 2.4, HOT);
+        blows.sign(over(), 1.4, 12, HOT);
         world.playSound(pos, Sound.BLOCK_ANVIL_LAND, 1.4f, 0.6f);
         world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_HURT, 1.6f, 0.7f);
         if (posture >= POSTURE) {
@@ -2065,6 +2123,8 @@ final class AshenSovereignDirector {
         expose(BROKEN_TICKS, BROKEN_TAKEN);
         tells.finisher(heartPos());
         World world = center.getWorld();
+        blows.blast(heartPos(), 3.4, HOT);
+        blows.sign(over(), 2.0, 30, HOT);
         world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_HURT, 2.0f, 0.5f);
         world.playSound(pos, Sound.ITEM_SHIELD_BREAK, 1.6f, 0.5f);
         actionBar("&6&lGUARD BROKEN &7· he is down, the heart is bare: &ffinish it");
@@ -2077,6 +2137,7 @@ final class AshenSovereignDirector {
             if (t == 10) {
                 grounded = true;
                 World world = center.getWorld();
+                blows.landing(ground(pos), 6.0);
                 world.playSound(pos, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.8f, 0.5f);
                 world.playSound(pos, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.6f);
                 ringForce(world, ground(pos).add(0, 0.2, 0), 6.0, ASH, 1.6f);
@@ -2087,6 +2148,7 @@ final class AshenSovereignDirector {
             center.getWorld().playSound(heartPos(), Sound.ENTITY_WARDEN_HEARTBEAT, 1.4f, 0.6f);
         }
         if (t >= BROKEN_TICKS) {
+            blows.gather(heartPos(), 5.0, 14);
             center.getWorld().playSound(pos, Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.6f);
             if (form() == Form.CHAINED) {
                 endMove();
@@ -2117,6 +2179,7 @@ final class AshenSovereignDirector {
         double len = Math.max(3.0, horizontal(a, b));
         lanes.add(new Lane(a, dir, len, 1.8, 34, windup, ROYAL, false, true));
         teach(Move.LASH, "&5&lCHAIN LASH", "&7He thrashes a chain. &fGet off its glowing line.");
+        blows.sign(a.clone().add(0, 3.0, 0), 1.6, windup, ROYAL);
         center.getWorld().playSound(a, Sound.BLOCK_CHAIN_STEP, 1.8f, 0.5f);
     }
 
@@ -2135,6 +2198,8 @@ final class AshenSovereignDirector {
         } else if (actionTick == windup) {
             lashChain.shake = 0.0;
             lashChain.slam = 1.0;
+            blows.lance(lashChain.anchor.clone().add(0, 0.6, 0), ground(pos).add(0, 0.6, 0), 2.0);
+            blows.landing(ground(pos), 3.0, ROYAL);
             world.playSound(lashChain.anchor, Sound.BLOCK_CHAIN_BREAK, 1.6f, 0.5f);
             world.playSound(lashChain.anchor, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.4f, 0.5f);
             world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.6f, 1.2f);
@@ -2193,6 +2258,7 @@ final class AshenSovereignDirector {
                 Location a = anchor(i);
                 floorBurst(world, a, 50, 1.2);
                 de.aetherion.bossengine.fx.ShapeFx.puff(a.clone().add(0, 1.2, 0), Particle.REVERSE_PORTAL, 40, Math.max(0.6, 0.6), null);
+                blows.landing(a, 2.4, ROYAL);
                 world.playSound(a, Sound.BLOCK_DEEPSLATE_BREAK, 1.6f, 0.5f);
                 world.playSound(a, Sound.ENTITY_WARDEN_DIG, 1.4f, 0.6f);
                 for (Player player : fighters()) {
@@ -2208,10 +2274,12 @@ final class AshenSovereignDirector {
             if (t >= fire && chain.reach < 1.0) {
                 chain.reach = Math.min(1.0, (t - fire) / 8.0);
                 if (beat(t, fire)) {
+                    blows.lance(chain.anchor.clone().add(0, 1.0, 0), attachPoint(chain), 1.2);
                     world.playSound(chain.anchor, Sound.ITEM_TRIDENT_THROW, 1.6f, 0.5f);
                     world.playSound(chain.anchor, Sound.BLOCK_CHAIN_PLACE, 1.6f, 0.6f);
                 }
                 if (chain.reach >= 1.0) {
+                    blows.blast(attachPoint(chain), 1.8, ROYAL);
                     world.playSound(pos, Sound.ITEM_TRIDENT_HIT, 1.8f, 0.5f);
                     world.playSound(pos, Sound.BLOCK_ANVIL_PLACE, 0.9f, 0.6f);
                     world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_HURT, 1.6f, 0.6f);
@@ -2223,6 +2291,8 @@ final class AshenSovereignDirector {
             Location land = down.clone();
             de.aetherion.bossengine.fx.ShapeFx.puff(land.clone().add(0, 0.5, 0), Particle.EXPLOSION_EMITTER, 2, Math.max(1.0, 1.0), null);
             floorBurst(world, land, 120, 3.0);
+            blows.landing(land, 7.0, ROYAL);
+            blows.turning(land.clone().add(0, 2.0, 0), 4.0, ROYAL);
             world.playSound(land, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2.0f, 0.5f);
             world.playSound(land, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.5f);
             world.playSound(land, Sound.BLOCK_ANVIL_LAND, 1.2f, 0.5f);
@@ -2289,6 +2359,7 @@ final class AshenSovereignDirector {
             for (int i = 0; i < chains.size(); i++) {
                 if (beat(t, 20 + i * 10)) {
                     snapChain(chains.get(i));
+                    blows.blast(pos.clone().add(0, 1.5, 0), 2.6, ROYAL);
                     moveBody(entity, pos.clone().add(0, 0.8, 0), heading);
                 }
             }
@@ -2313,6 +2384,7 @@ final class AshenSovereignDirector {
         if (beat(t, 58)) {
             stopWhoosh();
             darkenSky();
+            blows.pulse(ground(center), arenaRadius, 1.0, 20, ASH);
             world.playSound(center, Sound.BLOCK_BELL_USE, 1.8f, 0.5f);
             world.playSound(center, Sound.BLOCK_BEACON_DEACTIVATE, 1.8f, 0.5f);
             shout("&8…the sky goes out.");
@@ -2326,6 +2398,8 @@ final class AshenSovereignDirector {
         }
         if (beat(t, SKY_SUN)) {
             spawnSun(sunHome);
+            blows.blast(sunHome, 5.0);
+            blows.sign(sunHome, 4.0, 40);
             world.playSound(sunHome, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 2.0f, 0.5f);
             world.playSound(sunHome, Sound.BLOCK_BEACON_ACTIVATE, 2.0f, 0.5f);
             de.aetherion.bossengine.fx.ShapeFx.puff(sunHome, Particle.FLASH, 2, Math.max(0.5, 0.5), null);
@@ -2359,6 +2433,7 @@ final class AshenSovereignDirector {
         // FALL: he dives into the sun and rides it down
         if (beat(t, SKY_FALL)) {
             de.aetherion.bossengine.fx.ShapeFx.puff(sunHome, Particle.FLASH, 3, Math.max(1.0, 1.0), null);
+            blows.blast(sunHome, 6.0, HOT);
             world.playSound(sunHome, Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.5f);
             world.playSound(sunHome, Sound.ITEM_FIRECHARGE_USE, 2.0f, 0.5f);
             startWhoosh(center, 1.4f, 0.5f);
@@ -2427,6 +2502,10 @@ final class AshenSovereignDirector {
         stopWhoosh();
         World world = center.getWorld();
         Location mid = center.clone().add(0, 1.0, 0);
+        blows.landing(ground(center), 9.0);
+        blows.blast(mid, 8.0);
+        blows.pulse(ground(center), 1.0, arenaRadius, 22);
+        blows.turning(mid.clone().add(0, 2.0, 0), 5.0, blows.look().hot());
         clearSun();
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, Particle.FLASH, 4, Math.max(2.0, 2.0), null);
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, Particle.SONIC_BOOM, 1, Math.max(0, 0), null);
@@ -2451,6 +2530,7 @@ final class AshenSovereignDirector {
                 continue;
             }
             BossHits.crush(player, entity, 115);
+            blows.wound(player, 1.9);
             player.setFireTicks(Math.max(player.getFireTicks(), 100));
             player.setVelocity(away(pl, center).multiply(1.0).setY(0.8));
             HudStage.title(player, de.aetherion.bossengine.util.BossTitlesDe.title(player, "&4BURNED", "&7The Last Sky: shelter in a soul ward.", titleTimes()));
@@ -2501,6 +2581,7 @@ final class AshenSovereignDirector {
                 de.aetherion.bossengine.fx.ShapeFx.puff(partPos(2).add(0, 1, 0), Particle.LARGE_SMOKE, 4, Math.max(1.2, 1.2), null);
             }
             if (t % 12 == 0) {
+                blows.ending(heartPos(), 2.4, Math.min(3, t / 12));
                 world.playSound(pos, Sound.ENTITY_WARDEN_HEARTBEAT, 1.8f, 0.6f);
                 world.playSound(pos, Sound.ENTITY_ENDER_DRAGON_HURT, 1.4f, 0.5f);
             }
@@ -2510,6 +2591,8 @@ final class AshenSovereignDirector {
             de.aetherion.bossengine.fx.ShapeFx.puff(heart, Particle.FLASH, 2, Math.max(0.2, 0.2), null);
             burst(world, heart, Particle.FLAME, 60, 0.4);
             burst(world, heart, Particle.END_ROD, 30, 0.3);
+            blows.blast(heart, 4.0, HOT);
+            blows.ending(heart, 3.0, 4);
             world.playSound(heart, Sound.BLOCK_GLASS_BREAK, 2.0f, 0.5f);
             world.playSound(heart, Sound.ENTITY_WITHER_BREAK_BLOCK, 1.4f, 0.6f);
             world.playSound(heart, Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.45f);
@@ -2547,6 +2630,8 @@ final class AshenSovereignDirector {
             de.aetherion.bossengine.fx.ShapeFx.puff(land.clone().add(0, 0.5, 0), Particle.EXPLOSION_EMITTER, 3, Math.max(2.0, 2.0), null);
             floorBurst(world, land, 160, 4.0);
             de.aetherion.bossengine.fx.ShapeFx.puff(land.clone().add(0, 0.5, 0), Particle.LAVA, 40, Math.max(3.0, 3.0), null);
+            blows.landing(land, 8.0);
+            blows.pulse(land, 1.0, arenaRadius, 22);
             world.playSound(land, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2.0f, 0.45f);
             world.playSound(land, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.5f);
             world.playSound(land, Sound.BLOCK_ANVIL_LAND, 1.4f, 0.45f);
@@ -2624,6 +2709,8 @@ final class AshenSovereignDirector {
             de.aetherion.bossengine.fx.ShapeFx.puff(end, Particle.FLASH, 2, Math.max(0.1, 0.1), null);
             burst(world, end, Particle.END_ROD, 60, 0.35);
             converge(world, end, 3.0, Particle.FLAME, 30);
+            blows.gather(end, 6.0, 20);
+            blows.ending(end, 3.0, 5);
             world.playSound(end, Sound.BLOCK_BEACON_DEACTIVATE, 1.8f, 0.6f);
             world.playSound(end, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 1.6f, 0.5f);
             world.playSound(end, Sound.BLOCK_BELL_RESONATE, 1.2f, 0.6f);
@@ -3776,7 +3863,7 @@ final class AshenSovereignDirector {
             if (clock % 2 == 0 || remaining <= 8) {
                 Color c = remaining <= 8 && remaining % 2 == 0 ? HOT : (e.big ? CRIMSON : EMBER);
                 Location disc = e.ground.clone().add(0, 0.12, 0);
-                ring(world, disc, e.radius, c, e.big ? 1.5f : 1.2f);
+                blows.ground(e.ground, e.radius, e.big ? CRIMSON : EMBER, remaining <= 6);
                 double fill = 1.0 - remaining / (double) Math.max(1, e.warn);
                 ring(world, disc, Math.max(0.3, e.radius * fill), c, 0.9f);
             }
@@ -3805,6 +3892,7 @@ final class AshenSovereignDirector {
             put(e.rock, at, centered(new Quaternionf().rotateY(e.flight * 0.4f).rotateX(e.flight * 0.3f), size), 1);
             put(e.glow, at, centered(new Quaternionf().rotateY(-e.flight * 0.3f).rotateZ(e.flight * 0.2f), size * 1.35f), 1);
             streak(world, e.prev, at, EMBER, true);
+            blows.ribbon(e.prev, at, e.big ? 1.8 : 1.1);
             de.aetherion.bossengine.fx.ShapeFx.puff(at, Particle.FLAME, 2, Math.max(0.2, 0.2), null);
             e.prev = at.clone();
             if (e.flight >= e.fall) {
@@ -3819,6 +3907,7 @@ final class AshenSovereignDirector {
     private void emberImpact(LivingEntity entity, Ember e) {
         World world = e.ground.getWorld();
         Location mid = e.ground.clone().add(0, 0.4, 0);
+        blows.landing(e.ground, e.radius);
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, e.big ? Particle.EXPLOSION_EMITTER : Particle.EXPLOSION, 1, Math.max(0.3, 0.3), null);
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, Particle.LAVA, e.big ? 18 : 8, Math.max(e.radius * 0.4, e.radius * 0.4), null);
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, Particle.FLAME, 24, Math.max(e.radius * 0.35, e.radius * 0.35), null);
@@ -3831,6 +3920,7 @@ final class AshenSovereignDirector {
                 continue;
             }
             BossHits.peril(player, entity, e.power);
+            blows.wound(player, 1.9);
             player.setFireTicks(Math.max(player.getFireTicks(), 50));
             player.setVelocity(away(pl, e.ground).multiply(0.55).setY(0.42));
         }
@@ -3853,6 +3943,12 @@ final class AshenSovereignDirector {
             wave.radius += wave.speed;
             Location base = wave.center.clone().add(0, 0.25, 0);
             ring(world, base, wave.radius, wave.color, 1.4f);
+            if (wave.radius <= wave.speed * 1.5 + 2.0 && !wave.announced) {
+                wave.announced = true;
+                // The whole run of the wave as one ring over the floor.
+                blows.pulse(wave.center, Math.max(0.5, wave.radius), wave.maxRadius,
+                        (int) Math.max(4, Math.ceil((wave.maxRadius - wave.radius) / Math.max(0.05, wave.speed))), wave.color);
+            }
             if (wave.power > 0) {
                 ring(world, base.clone().add(0, 0.3, 0), wave.radius, HOT, 0.7f);
                 BlockData floor = floorData(wave.center);
@@ -3874,6 +3970,7 @@ final class AshenSovereignDirector {
                     wave.struck.add(player.getUniqueId());
                     if (entity != null && entity.isValid()) {
                         BossHits.peril(player, entity, wave.power);
+                        blows.wound(player, 1.9);
                     }
                     player.setVelocity(away(pl, wave.center).multiply(0.6).setY(0.45));
                 }
@@ -3926,8 +4023,10 @@ final class AshenSovereignDirector {
             }
             Location mid = lerp(lane.from, end, 0.5);
             if (lane.slam) {
+                blows.lance(lane.from.clone().add(0, 0.5, 0), end.clone().add(0, 0.5, 0), lane.half * 2.0);
                 world.playSound(mid, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 1.3f);
             } else {
+                blows.lance(lane.from.clone().add(0, 0.5, 0), end.clone().add(0, 0.5, 0), lane.half * 2.0);
                 world.playSound(mid, Sound.ENTITY_BLAZE_SHOOT, 1.2f, 0.6f);
                 world.playSound(mid, Sound.ENTITY_GENERIC_EXPLODE, 0.7f, 1.3f);
             }
@@ -3939,6 +4038,7 @@ final class AshenSovereignDirector {
                 }
                 if (entity != null && entity.isValid()) {
                     BossHits.peril(player, entity, lane.power);
+                    blows.wound(player, 1.9);
                 }
                 if (lane.slam) {
                     Vector side = right(lane.dir);
@@ -3974,6 +4074,10 @@ final class AshenSovereignDirector {
                         de.aetherion.bossengine.fx.ShapeFx.puff(p, Particle.DUST, 1, Math.max(0, 0), rb.inGap(a) ? safe : fire);
                     }
                 }
+                if (rb.delay == 6) {
+                    // White for the last beat: the ring is about to erupt.
+                    blows.pulse(rb.center, rb.radius - 0.6, rb.radius + 0.6, 6, HOT);
+                }
                 fuse(rb.center, rb.delay);
                 rb.delay--;
                 continue;
@@ -3990,6 +4094,11 @@ final class AshenSovereignDirector {
                     floorBurst(world, p, 4, 0.4);
                 }
             }
+            blows.pulse(rb.center, rb.radius - 1.2, rb.radius + 1.2, 8);
+            blows.shed(rb.center.clone().add(rb.radius, 0.3, 0), 1.2, 4);
+            blows.shed(rb.center.clone().add(-rb.radius, 0.3, 0), 1.2, 4);
+            blows.shed(rb.center.clone().add(0, 0.3, rb.radius), 1.2, 4);
+            blows.shed(rb.center.clone().add(0, 0.3, -rb.radius), 1.2, 4);
             world.playSound(rb.center, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 0.9f);
             world.playSound(rb.center, Sound.ITEM_FIRECHARGE_USE, 1.4f, 0.6f);
             world.playSound(rb.center, Sound.BLOCK_BASALT_BREAK, 1.4f, 0.5f);
@@ -4005,6 +4114,7 @@ final class AshenSovereignDirector {
                 }
                 if (entity != null && entity.isValid()) {
                     BossHits.peril(player, entity, rb.power);
+                    blows.wound(player, 1.9);
                 }
                 player.setVelocity(player.getVelocity().setY(0.8));
                 player.setFireTicks(Math.max(player.getFireTicks(), 60));
@@ -4310,6 +4420,7 @@ final class AshenSovereignDirector {
         }
         Vector side = new Vector(-unit.getZ(), 0, unit.getX());
         Location base = from.clone().add(0, 0.12, 0);
+        blows.lane(from, unit, length, halfWidth, color, hot);
         if (de.aetherion.core.api.Vfx.active()) {
             // the lane as light: two edge lines, a cap, a golden spine filling toward the end
             String key = instance.getInstanceId() + "|lane|" + Math.round(from.getX()) + "," + Math.round(from.getZ()) + "|"
@@ -4346,6 +4457,7 @@ final class AshenSovereignDirector {
 
     private void coneTell(Location feet, Vector f, double radius, double halfDeg, double fill, Color color) {
         World world = feet.getWorld();
+        blows.cone(feet, f, radius, halfDeg, color == HOT ? EMBER : color, color == HOT);
         Location base = feet.clone().add(0, 0.12, 0);
         Particle.DustOptions edge = new Particle.DustOptions(color, 1.1f);
         double half = Math.toRadians(halfDeg);
@@ -4361,6 +4473,7 @@ final class AshenSovereignDirector {
 
     private void arcTell(Location feet, Vector f, double radius, double halfDeg, double fill, Color color) {
         World world = feet.getWorld();
+        blows.cone(feet, f, radius, halfDeg, color == HOT ? CRIMSON : color, color == HOT);
         Location base = feet.clone().add(0, 0.12, 0);
         Particle.DustOptions edge = new Particle.DustOptions(color, 1.1f);
         double half = Math.toRadians(halfDeg);
@@ -4586,6 +4699,7 @@ final class AshenSovereignDirector {
 
     private void clearCombatFx() {
         cancelMove();
+        blows.clear();
         // Before the sweep below: clearEclipse() edits fx as it discards, so it cannot run mid-iteration.
         clearEclipse();
         for (Display display : fx) {
@@ -5031,6 +5145,7 @@ final class AshenSovereignDirector {
         private final Set<UUID> struck = new HashSet<>();
         private double radius;
         private int delay;
+        private boolean announced;
 
         private Shockwave(Location center, double radius, double speed, double maxRadius, Color color, double power, int delay) {
             this.center = center.clone();

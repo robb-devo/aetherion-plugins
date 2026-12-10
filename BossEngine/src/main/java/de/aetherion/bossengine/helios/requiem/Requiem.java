@@ -64,6 +64,8 @@ final class Requiem {
         stage = Stage.SILENCE;
         t = 0;
         h.stopAttacks();
+        h.blows().pulse(enc.stage().at(0f, 0f, 0f), 30.0, 1.0, 30);
+        h.blows().gather(enc.stage().at(h.rig().center), 10.0, 30);
         enc.score().silence(SILENCE_TICKS);
         enc.tempo().bpm(enc.config().bpm("requiem", 120), 0);
         enc.sky().darken(true);
@@ -105,6 +107,10 @@ final class Requiem {
         music(beat);
         int bar = beat / 4;
         int inBar = beat % 4;
+        if (inBar == 0) {
+            // Each bar of the requiem is struck on the heart.
+            h.blows().sign(enc.stage().at(h.rig().center), 3.0, 10);
+        }
         if (bar <= 1) {
             h.spawnHazard(new PlasmaRings(h, 1, beat % 2 == 0 ? PlasmaRings.Kind.LOW : PlasmaRings.Kind.HIGH));
         } else if (bar <= 3) {
@@ -182,6 +188,7 @@ final class Requiem {
             s.play(Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, note(n + 12), true);
         }
         s.play(Sound.BLOCK_BEACON_DEACTIVATE, 1f, 0.6f, true);
+        h.blows().turning(enc.stage().at(h.rig().center), 4.0, h.blows().look().hot());
         enc.camera().flash(1, 6);
         h.exposeHeart(true);
         for (Player p : enc.audience()) {

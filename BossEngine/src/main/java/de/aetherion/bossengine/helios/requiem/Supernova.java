@@ -198,6 +198,8 @@ final class Supernova {
     /* ================================================================== 0: last breath */
 
     private void lastBreath() {
+    h.blows().gather(stage.at(h.rig().center), 8.0, 60);
+    h.blows().sign(stage.at(h.rig().center), 3.0, 40);
         enc.sky().to(SkyControl.NIGHT, 120f);
         enc.sky().weather(WeatherType.DOWNFALL);
         enc.sky().darken(true);
@@ -250,6 +252,7 @@ final class Supernova {
     /* ================================================================== 150: the point */
 
     private void thePoint() {
+    h.blows().turning(stage.at(heart), 4.0, WHITE);
         enc.score().silence(40);
         h.rig().visible(false);
         h.releaseWorld();
@@ -364,6 +367,7 @@ final class Supernova {
      */
     private void convulse(int k, int t) {
         float power = 0.35f + 0.1f * k;
+        h.blows().ending(stage.at(heart), 2.6, Math.min(k, 6));
         jolt = power;
         Score score = enc.score();
         score.play(Sound.BLOCK_ANVIL_LAND, 0.7f + 0.12f * k, 0.5f + 0.03f * k, true);
@@ -518,6 +522,9 @@ final class Supernova {
     }
 
     private void detonate() {
+    h.blows().blast(stage.at(heart), 9.0);
+    h.blows().pulse(stage.at(heart.x, 0f, heart.z), 1.0, 40.0, 30);
+    h.blows().pulse(stage.at(heart.x, 0f, heart.z), 1.0, 28.0, 20, WHITE);
         Score score = enc.score();
         score.unmute();
         // Night becomes noon in one frame.

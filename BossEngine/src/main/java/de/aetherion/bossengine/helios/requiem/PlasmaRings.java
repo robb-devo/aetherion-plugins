@@ -102,6 +102,7 @@ final class PlasmaRings extends Attack {
             waves.add(w);
             launched++;
             nextAt = t + Math.max(4, enc.tempo().ticks(1));
+            blows.blast(stage.at(new Vector3f(origin).add(0f, w.y(), 0f)), 2.0, kind == Kind.LOW ? AMBER : CYAN);
             if (kind == Kind.LOW) {
                 enc.score().at(origin, Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 1f, 0.6f);
                 enc.score().at(origin, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.8f, 1.2f);
@@ -122,6 +123,11 @@ final class PlasmaRings extends Attack {
             w.ring.pose(new Vector3f(origin).add(0f, w.y(), 0f), new org.joml.Quaternionf(), w.r, 0.35f + glow, tall,
                     0f, w.gapFrom, w.gapTo, 1);
             hurt(w);
+            if (t % 3 == 0) {
+                // The two edges of the gap in the ring spit sparks: the way through.
+                blows.spark(stage.at(new Vector3f(origin).add(HMath.ring(w.r, w.gapFrom, w.y()))), 0.9);
+                blows.spark(stage.at(new Vector3f(origin).add(HMath.ring(w.r, w.gapTo, w.y()))), 0.9);
+            }
             if (w.r > MAX_R) {
                 w.ring.hide(new Vector3f(origin).add(0f, w.y(), 0f), 3);
                 w.done = true;

@@ -177,6 +177,8 @@ final class HollowSunDirector {
 
     /* The combat kit: tells, parried swings, the broken guard. */
     private BossTells tells;
+    /** Every blow in the fights' one effect language (the kit the Borderlands bosses draw with). */
+    private final de.aetherion.bossengine.instance.rite.Beats blows = new de.aetherion.bossengine.instance.rite.Beats(de.aetherion.bossengine.instance.rite.Beats.SUN);
     private BossTells.Tell tell;
     private int posture;
     private long postureAt;
@@ -444,6 +446,7 @@ final class HollowSunDirector {
         if (!isMine()) {
             return false;
         }
+        blows.tick();
         if (isDying()) {
             if (skyForm != null) {
                 skyForm = null;
@@ -731,6 +734,7 @@ final class HollowSunDirector {
             world.playSound(land, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.6f, 0.6f);
             world.playSound(land, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 0.7f);
             waves.add(new Shockwave(land.clone(), 0.8, 0.8, arenaRadius + 1.0, GOLD, 0.0, 0));
+            blows.arrival(land, 4.0);
             crater(land, 2.6, Material.MAGMA_BLOCK, Material.BLACKSTONE, 90);
             afterglows.add(new Afterglow(Afterglow.SMOKE, land.clone(), null, 50));
             for (Player player : fighters()) {
@@ -941,6 +945,11 @@ final class HollowSunDirector {
         move = next;
         actionTick = 0;
         moveTarget = target == null ? null : target.getUniqueId();
+        LivingEntity caster = instance.getEntity();
+        if (caster != null && next != Move.SWIPE && next != Move.BROKEN && next != Move.NONE) {
+            // a cast draws breath: the star pulls light in before it speaks
+            blows.gather(corePos(caster), 3.2, 12, tellColor(form()));
+        }
     }
 
     private void endMove() {
@@ -1248,6 +1257,7 @@ final class HollowSunDirector {
             maceGrip = feet.clone().add(f.clone().multiply(1.2)).add(0, h * 0.45, 0);
             maceDir = r.clone().multiply(-0.8).add(f.clone().multiply(0.6)).normalize();
             sweepArc(feet.clone().add(0, h * 0.42, 0), f, 3.4, tellColor(form));
+            blows.cut(feet.clone().add(0, h * 0.42, 0), f, 3.7, -78.0 * swingSide, 78.0 * swingSide, 4, tellColor(form));
             World world = feet.getWorld();
             world.playSound(feet, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.1f, 0.55f);
             world.playSound(feet, Sound.ITEM_MACE_SMASH_AIR, 1.0f, 1.3f);
@@ -1260,6 +1270,7 @@ final class HollowSunDirector {
                     continue;
                 }
                 BossHits.hurt(player, entity, power);
+                blows.wound(player, 1.8);
                 if (Parries.parried(player)) {
                     parried(entity, player);
                 } else if (!Parries.avoided(player)) {
@@ -1304,6 +1315,7 @@ final class HollowSunDirector {
         maceDir = steer(maceDir, new Vector(0, 1, 0), 0.6);
         World world = entity.getWorld();
         Location chest = corePos(entity);
+        blows.blast(chest.clone().add(maceDir.clone().multiply(1.2)), 1.2, HOT);
         world.playSound(chest, Sound.BLOCK_ANVIL_LAND, 1.2f, 0.7f);
         world.playSound(chest, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1.4f, 0.5f);
         if (posture >= POSTURE) {
@@ -1334,6 +1346,9 @@ final class HollowSunDirector {
         tells.finisher(corePos(entity));
         World world = entity.getWorld();
         Location chest = corePos(entity);
+        blows.blast(chest, 2.8);
+        blows.pulse(ground(entity.getLocation()), 0.6, 5.0, 10);
+        blows.sign(chest.clone().add(0, 1.6, 0), 1.3, 30, HOT);
         world.playSound(chest, Sound.ITEM_SHIELD_BREAK, 1.6f, 0.5f);
         world.playSound(chest, Sound.BLOCK_NETHERITE_BLOCK_FALL, 1.4f, 0.6f);
         world.playSound(chest, Sound.BLOCK_BEACON_DEACTIVATE, 1.0f, 1.2f);
@@ -1496,6 +1511,7 @@ final class HollowSunDirector {
             Location b = lance.origin.clone().add(lance.dir.clone().multiply(lance.traveled));
             poseLance(lance);
             streak(world, a, b, lance.color, false);
+            blows.ribbon(a, b, 1.0, lance.color);
             if (lance.traveled > 0.5 && ((int) (lance.traveled * 2)) % 3 == 0) {
                 de.aetherion.bossengine.fx.ShapeFx.puff(b, Particle.FLAME, 2, Math.max(0.1, 0.1), null);
             }
@@ -1508,6 +1524,7 @@ final class HollowSunDirector {
                 }
                 lance.struck.add(player.getUniqueId());
                 BossHits.peril(player, entity, lance.power);
+                blows.wound(player, 2.2);
                 player.setVelocity(lance.dir.clone().multiply(1.0).setY(0.35));
             }
             if (lance.traveled >= lance.length) {
@@ -1516,6 +1533,7 @@ final class HollowSunDirector {
                 de.aetherion.bossengine.fx.ShapeFx.puff(b, Particle.FIREWORK, 10, Math.max(0.2, 0.2), null);
                 world.playSound(b, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.0f, 0.6f);
                 world.playSound(b, Sound.BLOCK_BASALT_BREAK, 0.9f, 0.7f);
+                blows.blast(b, 1.5, lance.color);
                 afterglows.add(new Afterglow(Afterglow.SCORCH, lance.origin.clone().subtract(0, 1.1, 0),
                         b.clone().subtract(0, 1.1, 0), 26));
                 discard(lance.rod);
@@ -1591,6 +1609,7 @@ final class HollowSunDirector {
             maceGrip = feet.clone().add(f.clone().multiply(1.6)).add(0, 1.2, 0);
             maceDir = f.clone().multiply(0.55).add(new Vector(0, -0.84, 0)).normalize();
             bodyPitch = 18.0f;
+            blows.chop(feet.clone().add(0, h * 0.6, 0), f, 4.2, 4);
             slamImpact(entity, feet, impact, f, form);
             return;
         }
@@ -1611,6 +1630,8 @@ final class HollowSunDirector {
 
     private void slamImpact(LivingEntity entity, Location feet, Location impact, Vector f, Form form) {
         World world = impact.getWorld();
+        blows.landing(impact, 4.4, form == Form.COLLAPSE ? VIOLET : EMBER);
+        blows.shed(impact.clone().add(0, 0.3, 0), 2.2, 10);
         world.playSound(impact, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.5f, 0.7f);
         world.playSound(impact, Sound.ENTITY_GENERIC_EXPLODE, 0.9f, 0.6f);
         world.playSound(impact, Sound.BLOCK_ANVIL_LAND, 0.5f, 0.5f);
@@ -1638,6 +1659,7 @@ final class HollowSunDirector {
                 continue;
             }
             BossHits.peril(player, entity, power);
+            blows.wound(player, 2.0);
             if (!Parries.avoided(player)) {
                 player.setVelocity(f.clone().multiply(0.7).setY(0.62));
             }
@@ -1716,7 +1738,7 @@ final class HollowSunDirector {
             Color edge = m.dark ? VIOLET : tellColor(form());
             if (m.age % 2 == 0 || remaining <= 6) {
                 Color c = remaining <= 6 && remaining % 2 == 0 ? HOT : edge;
-                ring(world, m.ground.clone().add(0, 0.12, 0), m.radius, c, 1.2f);
+                blows.ground(m.ground, m.radius, edge, remaining <= 6);
                 ring(world, m.ground.clone().add(0, 0.14, 0), Math.max(0.2, m.radius * (1.0 - p)), c, 0.8f);
             }
             if (remaining == 8 || remaining == 4 || remaining == 1) {
@@ -1747,6 +1769,7 @@ final class HollowSunDirector {
                 if (m.age % 3 == 0) {
                     line(world, at, m.ground.clone().add(0, 0.2, 0), m.dark ? VOID : SOOT, 0.6f, 1.6);
                 }
+                blows.ribbon(m.prev, at, 0.9, m.dark ? VIOLET : EMBER);
                 m.prev = at;
             }
             if (m.age >= m.fall) {
@@ -1819,6 +1842,7 @@ final class HollowSunDirector {
                 continue;
             }
             BossHits.peril(player, entity, power);
+            blows.wound(player, 1.8);
             Vector out = pl.toVector().subtract(m.ground.toVector()).setY(0);
             if (out.lengthSquared() < 0.01) {
                 out = new Vector(0.01, 0, 0);
@@ -1851,6 +1875,7 @@ final class HollowSunDirector {
             coreBoost = 0.55 * p;
             raise = Math.max(raise, p);
             Color c = remaining <= 6 && remaining % 2 == 0 ? HOT : tellColor(form);
+            blows.ground(ground(feet), CORONA_R, tellColor(form), remaining <= 6);
             double start = Math.toRadians(bodyYaw + 90.0);
             if (actionTick % 2 == 0 || remaining <= 6) {
                 ringArc(feet, CORONA_R, start, 0.0, p, new Particle.DustOptions(c, 1.3f), 0.12);
@@ -1877,6 +1902,8 @@ final class HollowSunDirector {
         }
         if (actionTick == w + 1) {
             Location core = corePos(entity);
+            blows.blast(core, 2.4, tellColor(form));
+            blows.pulse(ground(feet), 0.8, CORONA_R + 1.2, 10, tellColor(form));
             de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.FLASH, 1, Math.max(0, 0), null);
             burst(world, core, Particle.FLAME, 36, 0.35);
             burst(world, core, Particle.END_ROD, 20, 0.3);
@@ -1891,6 +1918,7 @@ final class HollowSunDirector {
                     continue;
                 }
                 BossHits.peril(player, entity, power);
+                blows.wound(player, 1.8);
                 Vector out = pl.toVector().subtract(feet.toVector()).setY(0);
                 if (out.lengthSquared() < 0.01) {
                     out = fwd();
@@ -1941,6 +1969,7 @@ final class HollowSunDirector {
         face(entity, beamDir, 20.0f);
         Location base = center.clone().add(0, 0.05, 0);
         if (t == 24) {
+        blows.seal(base, 1.0, 7.0, 26, FLARE);
             for (int k = 0; k < 2; k++) {
                 flareBeams.add(spawnBlock(base, "beam", Material.ORANGE_STAINED_GLASS.createBlockData(), FLARE, 2));
             }
@@ -1963,6 +1992,8 @@ final class HollowSunDirector {
             return;
         }
         if (t == 50) {
+        blows.blast(corePos(entity), 2.2, FLARE);
+        blows.pulse(base, 0.8, 6.0, 9, FLARE);
             for (Display beam : flareBeams) {
                 if (beam.isValid()) {
                     setBlock(beam, Material.SHROOMLIGHT, null);
@@ -2069,6 +2100,7 @@ final class HollowSunDirector {
                     break;
                 }
                 BossHits.peril(player, entity, 38);
+                blows.wound(player, 2.0);
                 Vector tangent = new Vector(-Math.sin(pa), 0, Math.cos(pa)).multiply(flareSpin * 0.8);
                 player.setVelocity(tangent.setY(0.45));
                 player.setFireTicks(Math.max(player.getFireTicks(), 40));
@@ -2155,7 +2187,7 @@ final class HollowSunDirector {
             int remaining = total - arc.age;
             if (arc.age % 2 == 0 || remaining <= 6) {
                 Color c = remaining <= 6 && remaining % 2 == 0 ? HOT : FLARE;
-                ring(world, arc.to.clone().add(0, 0.12, 0), arc.radius, c, 1.2f);
+                blows.ground(arc.to, arc.radius, FLARE, remaining <= 6);
                 ring(world, arc.to.clone().add(0, 0.14, 0), Math.max(0.2, arc.radius * (1.0 - p)), c, 0.8f);
             }
             if (arc.age <= arc.tell) {
@@ -2170,6 +2202,7 @@ final class HollowSunDirector {
                     world.playSound(arc.from, Sound.BLOCK_LAVA_POP, 1.2f, 0.7f);
                 }
                 if (arc.age == arc.tell) {
+                blows.blast(arc.from, 1.2, FLARE);
                     arc.blob = spawnBlock(arc.from, "blob", Material.MAGMA_BLOCK.createBlockData(), EMBER, 1);
                     world.playSound(arc.from, Sound.ENTITY_BLAZE_SHOOT, 1.2f, 0.6f);
                     world.playSound(arc.from, Sound.ITEM_BUCKET_EMPTY_LAVA, 1.2f, 0.7f);
@@ -2238,6 +2271,7 @@ final class HollowSunDirector {
                 continue;
             }
             BossHits.peril(player, entity, 36);
+            blows.wound(player, 1.8);
             player.setFireTicks(Math.max(player.getFireTicks(), 60));
             Vector out = pl.toVector().subtract(arc.to.toVector()).setY(0);
             if (out.lengthSquared() < 0.01) {
@@ -2313,7 +2347,10 @@ final class HollowSunDirector {
         }
         if (w.age % 3 == 0 && w.age < 132) {
             ring(world, w.center.clone().add(0, 0.12, 0), WELL_PULL_R, VOID, 0.8f);
-            ring(world, w.center.clone().add(0, 0.14, 0), WELL_CORE_R, CRIMSON, 1.2f);
+            blows.ground(w.center, WELL_CORE_R, CRIMSON, false);
+            if (w.age % 12 == 0) {
+                blows.gather(heart, WELL_PULL_R * 0.6, 12, VIOLET);
+            }
             Particle.DustOptions arm = new Particle.DustOptions(VIOLET, 0.9f);
             for (int k = 0; k < 3; k++) {
                 for (double r = WELL_PULL_R; r > WELL_CORE_R; r -= 0.7) {
@@ -2349,11 +2386,14 @@ final class HollowSunDirector {
                 }
                 if (d <= WELL_CORE_R && gate("well", player, 16)) {
                     BossHits.peril(player, entity, 34);
+                    blows.wound(player, 1.6);
                     de.aetherion.bossengine.fx.ShapeFx.puff(pl.clone().add(0, 1, 0), Particle.SONIC_BOOM, 1, Math.max(0, 0), null);
                 }
             }
         }
         if (w.age == 140) {
+        blows.blast(heart, 3.0, VIOLET);
+        blows.pulse(w.center, 0.6, WELL_PULL_R, 12, VIOLET);
             de.aetherion.bossengine.fx.ShapeFx.puff(heart, Particle.FLASH, 1, Math.max(0, 0), null);
             de.aetherion.bossengine.fx.ShapeFx.puff(heart, Particle.SONIC_BOOM, 1, Math.max(0, 0), null);
             burst(world, heart, Particle.PORTAL, 30, 0.9);
@@ -2446,7 +2486,7 @@ final class HollowSunDirector {
             Color edge = hot && remaining % 2 == 0 ? HOT : VIOLET;
             if (actionTick % 2 == 0 || hot) {
                 Location base = foldSigil.clone().add(0, 0.12, 0);
-                ring(world, base, SIGIL_R, edge, 1.3f);
+                blows.ground(foldSigil, SIGIL_R, VIOLET, hot);
                 double inner = actionTick <= 8 ? SIGIL_R : Math.max(0.3, SIGIL_R * remaining / 22.0);
                 ring(world, base, inner, CRIMSON, 0.9f);
                 Particle.DustOptions spoke = new Particle.DustOptions(edge, 0.8f);
@@ -2509,6 +2549,7 @@ final class HollowSunDirector {
                     continue;
                 }
                 BossHits.peril(player, entity, 46);
+                blows.wound(player, 2.2);
                 Vector out = pl.toVector().subtract(foldSigil.toVector()).setY(0);
                 if (out.lengthSquared() < 0.01) {
                     out = f.clone();
@@ -2662,6 +2703,8 @@ final class HollowSunDirector {
 
     private void novaBreak(LivingEntity entity, Location over) {
         World world = entity.getWorld();
+        blows.blast(over, 3.4, HOT);
+        blows.sign(over.clone().add(0, 2.0, 0), 1.6, 34, HOT);
         discard(novaShell);
         novaShell = null;
         de.aetherion.bossengine.fx.ShapeFx.puff(over, Particle.FLASH, 1, Math.max(0, 0), null);
@@ -2682,6 +2725,8 @@ final class HollowSunDirector {
 
     private void novaDetonate(LivingEntity entity, Location over) {
         World world = entity.getWorld();
+        blows.blast(over, 7.0, CRIMSON);
+        blows.pulse(ground(entity.getLocation()), 1.0, arenaRadius + 4.0, 16, CRIMSON);
         de.aetherion.bossengine.fx.ShapeFx.puff(over, Particle.FLASH, 3, Math.max(0.5, 0.5), null);
         de.aetherion.bossengine.fx.ShapeFx.puff(over, Particle.EXPLOSION_EMITTER, 2, Math.max(0.6, 0.6), null);
         burst(world, over, Particle.END_ROD, 60, 0.9);
@@ -2755,6 +2800,7 @@ final class HollowSunDirector {
                     }
                     wave.struck.add(player.getUniqueId());
                     BossHits.peril(player, entity, wave.power);
+                    blows.wound(player, 1.6);
                     Vector out = pl.toVector().subtract(wave.center.toVector()).setY(0);
                     if (out.lengthSquared() < 0.01) {
                         out = new Vector(0.01, 0, 0);
@@ -2927,6 +2973,8 @@ final class HollowSunDirector {
         }
         if (beat(t, 90)) {
             Location core = corePos(entity);
+            blows.arrival(ground(feet), 5.0);
+            blows.blast(core, 3.0);
             de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.FLASH, 1, Math.max(0, 0), null);
             de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.EXPLOSION_EMITTER, 1, Math.max(0, 0), null);
             burst(world, core, Particle.FLAME, 50, 0.45);
@@ -3147,6 +3195,8 @@ final class HollowSunDirector {
 
     private void starfallImpact(LivingEntity entity, double impactR) {
         stopWhoosh();
+        blows.landing(center, impactR, VIOLET);
+        blows.turning(center.clone().add(0, 2.0, 0), 4.0, VIOLET);
         World world = center.getWorld();
         Location mid = center.clone().add(0, 0.5, 0);
         de.aetherion.bossengine.fx.ShapeFx.puff(mid, Particle.FLASH, 3, Math.max(1.0, 1.0), null);
@@ -3226,6 +3276,7 @@ final class HollowSunDirector {
                 world.playSound(chest, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.0f, 0.6f + (float) t * 0.8f);
             }
             if (deathTick == 20) {
+            blows.ending(chest, 2.0, 0);
                 world.playSound(chest, Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 0.6f);
             }
             if (entity != null && entity.isValid()) {
@@ -3234,6 +3285,7 @@ final class HollowSunDirector {
             return false;
         }
         if (deathTick == 40) {
+        blows.ending(chest, 2.4, 1);
             de.aetherion.bossengine.fx.ShapeFx.puff(chest, Particle.FLASH, 1, Math.max(0, 0), null);
             burst(world, chest, Particle.END_ROD, 16, 0.5);
             world.playSound(chest, Sound.ENTITY_GENERIC_EXPLODE, 0.9f, 1.3f);
@@ -3271,6 +3323,8 @@ final class HollowSunDirector {
             coreBoost *= 0.92;
             coreOverride = chest.clone().add(0, Math.sin(deathTick * 0.15) * 0.08, 0);
             if (deathTick == 46 || deathTick == 58 || deathTick == 70) {
+            blows.ending(chest, 2.0, (deathTick - 34) / 12);
+            blows.gather(chest, 5.0, 10, HOT);
                 world.playSound(chest, Sound.ENTITY_WARDEN_HEARTBEAT, 1.0f, 0.5f);
             }
             if (deathTick % 5 == 0) {
@@ -4260,6 +4314,8 @@ final class HollowSunDirector {
     // ------------------------------------------------------------------ scorched floor (client-side only)
 
     private void crater(Location center, double radius, Material hot, Material rim, int life) {
+    blows.landing(center, radius + 0.7, hot == Material.CRYING_OBSIDIAN ? VIOLET : EMBER);
+    blows.shed(center.clone().add(0, 0.3, 0), radius, 6);
         World world = center.getWorld();
         if (world == null) {
             return;
@@ -4757,6 +4813,7 @@ final class HollowSunDirector {
     }
 
     private void clearCombatFx() {
+    blows.clear();
         LivingEntity entity = instance.getEntity();
         cancelMove(entity);
         for (Display display : fx) {

@@ -362,6 +362,8 @@ final class PortalBeams extends Attack {
         for (int i = 0; i < portals.size(); i++) {
             if (t == portals.get(i).born) {
                 Portal p = portals.get(i);
+                blows.blast(stage.at(p.c), 1.6);
+                blows.sign(stage.at(p.c), 1.4, 16);
                 enc.score().at(p.c, Sound.BLOCK_END_PORTAL_FRAME_FILL, 1.2f, Score.semi(i * 3 - 6));
                 enc.score().at(p.c, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, Score.semi(i * 3));
                 p.pulse = 1f;
@@ -407,6 +409,7 @@ final class PortalBeams extends Attack {
         // CHARGE: the heart flares, the feed swells.
         if (t == constellation) {
             h.rig().heartSize(1.5f);
+            blows.gather(stage.at(heart), 6.0, Math.max(6, charge - constellation));
             enc.score().sweep(heart, Sound.ENTITY_GUARDIAN_ATTACK, 1f, 1.3f, 0.6f, 2f, charge - constellation, 3);
             enc.score().play(Sound.BLOCK_BEACON_ACTIVATE, 1f, 0.8f);
         }
@@ -420,6 +423,8 @@ final class PortalBeams extends Attack {
             Segment s = segments.get(i);
             if (t == s.igniteAt) {
                 paths.get(i).hide(3);
+                blows.lance(stage.at(s.a), stage.at(s.b), 1.4);
+                blows.blast(stage.at(s.b), 1.8);
                 enc.score().play(Sound.BLOCK_BEACON_ACTIVATE, 1f, Score.semi(-6 + i * 3));
                 enc.score().at(s.b, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.45f, 1.2f + i * 0.1f);
                 enc.camera().shakeFrom(s.b, 18f, 4);
@@ -481,6 +486,7 @@ final class PortalBeams extends Attack {
             for (int i = 0; i < portals.size(); i++) {
                 Portal p = portals.get(i);
                 p.implode(6);
+                blows.blast(stage.at(p.c), 2.0, blows.look().deep());
                 enc.score().at(p.c, Sound.BLOCK_BEACON_DEACTIVATE, 0.8f, Score.semi(6 - i * 3));
             }
             enc.score().chord(Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, Score.semi(0), Score.semi(-5), Score.semi(-12));
@@ -512,6 +518,12 @@ final class PortalBeams extends Attack {
 
     /** Where a floor beam touches down: a flash ring, cracks and a molten trail. */
     private void scar(Vector3f at, int idx) {
+        if (t % 3 == 0) {
+            blows.spark(stage.at(new Vector3f(at).add(0f, 0.2f, 0f)), 1.0);
+        }
+        if (t % 8 == 0) {
+            blows.shed(stage.at(at), 0.8, 3);
+        }
         if (t % 4 == 0 && idx < scorch.size()) {
             Shapes.Ring r = scorch.get(idx);
             r.flat(new Vector3f(at).add(0f, 0.08f, 0f), 0.4f, 0.1f, 0.04f, 0f, 0);

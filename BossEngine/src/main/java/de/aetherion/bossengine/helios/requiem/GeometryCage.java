@@ -110,6 +110,7 @@ final class GeometryCage extends Attack {
     protected boolean tick() {
         boolean armed = t >= tell;
         if (t == tell) {
+            blows.sign(stage.at(new Vector3f(center).add(0f, kind == Kind.ICOSA ? 0f : 3f, 0f)), 2.4, 14);
             enc.score().chordAt(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.8f, 1f, 1.26f);
             enc.score().at(center, Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.8f);
         }
@@ -135,6 +136,10 @@ final class GeometryCage extends Attack {
                 stage.push(edges.get(i), HeliosStage.beam(a, b, w), 2);
             }
         }
+        if (armed && t <= end) {
+            // The floor under the heart of the cage: it bursts there when it has closed.
+            blows.ground(stage.at(center.x, 0f, center.z), 3.2, t >= end - 8);
+        }
         if (t == end) {
             // Collapse into a point and burst.
             for (Display d : edges) {
@@ -142,6 +147,7 @@ final class GeometryCage extends Attack {
             }
             stage.push(core, HeliosStage.cube(center, 0.2f, new Quaternionf()), 0);
             stage.push(core, HeliosStage.cube(center, 5f, new Quaternionf()), 4);
+            blows.blast(stage.at(center), 3.2);
             enc.score().at(center, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 1.4f);
             enc.score().at(center, Sound.BLOCK_GLASS_BREAK, 1f, 0.6f);
             double power = h.power("cage", 40) * 1.8;

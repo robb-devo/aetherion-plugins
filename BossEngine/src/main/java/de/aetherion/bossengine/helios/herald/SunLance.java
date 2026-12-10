@@ -132,6 +132,7 @@ final class SunLance extends Attack {
             lockPillars();
             star.pulse(0.1f);
             star.scale(0.8f, 0.01f);
+            blows.gather(stage.at(PERCH), 6.0, charge);
             enc.score().sweep(PERCH, Sound.ENTITY_GUARDIAN_ATTACK, 1f, 1.2f, 0.5f, 2f, charge, 4);
             enc.score().sweep(null, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.6f, 1f, 0.8f, 1.6f, charge, enc.tempo().ticks(1));
         }
@@ -145,10 +146,14 @@ final class SunLance extends Attack {
             aim.set(new Vector3f(PERCH), HMath.ring(28f, a, 0.1f), 0.04f + 0.04f * f, 2);
             muzzle.pose(PERCH, HMath.alignY(new Vector3f(HMath.ring(28f, a, 0f)).sub(PERCH)), 0.4f + 0.8f * f, 0.06f, 0.06f, t * 0.3f, 0f, 0f, 2);
             rig.coreHeat(f);
+            if (t % 8 == 0) {
+                blows.gather(stage.at(hands), 3.0, 8);
+            }
             rig.faceToward(HMath.ring(28f, a, 0f), 0.2f);
         }
         if (t == fire) {
             aim.hide(PERCH, 2);
+            blows.blast(stage.at(PERCH), 2.6);
             enc.score().play(Sound.ENTITY_WARDEN_SONIC_BOOM, 1f, 0.7f);
             enc.score().play(Sound.BLOCK_BEACON_ACTIVATE, 1f, 2f);
             enc.camera().shakeAll(10, 2);
@@ -174,6 +179,12 @@ final class SunLance extends Attack {
             int bz = (int) Math.floor(end.z);
             enc.arena().crackCell(bx, bz, 0.7f, 80);
             burn(end);
+            if (t % 2 == 0) {
+                blows.spark(stage.at(end), 1.1);
+            }
+            if (t % 6 == 0) {
+                blows.shed(stage.at(end), 0.8, 4);
+            }
         }
         if (t == stop) {
             lance.thin(4);
@@ -232,6 +243,7 @@ final class SunLance extends Attack {
                 }
             }
             enc.score().at(new Vector3f(p[0], 1f, p[1]), Sound.BLOCK_STONE_PLACE, 1f, 0.6f);
+            blows.landing(stage.at(p[0] + 0.5f, 0f, p[1] + 0.5f), 2.2);
         }
         for (Arena.Replica r : pillarRise) {
             r.pose(new Quaternionf(), new Vector3f(), 0.001f, 0);
@@ -251,6 +263,7 @@ final class SunLance extends Attack {
             Vector3f at = new Vector3f(p[0] + 0.5f, 1.5f, p[1] + 0.5f);
             stage.blockDust(at, Material.POLISHED_BLACKSTONE_BRICKS, 30, 1.2);
             enc.score().at(at, Sound.BLOCK_DEEPSLATE_BRICKS_BREAK, 1f, 0.6f);
+            blows.blast(stage.at(at), 1.8);
         }
         pillars.clear();
     }

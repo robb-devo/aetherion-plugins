@@ -122,6 +122,7 @@ final class ArenaBreak extends Attack {
                 arena.swap(c.dx(), c.dy(), c.dz(), Material.MAGMA_BLOCK);
             }
             Vector3f mid = HMath.ring(ArenaLayout.ringMid(2), ArenaLayout.sectorAngle(2, sector), 0.5f);
+            blows.shed(stage.at(mid), 3.0, 6);
             enc.score().at(mid, Sound.BLOCK_LAVA_POP, 1f, 0.6f);
             enc.score().at(mid, Sound.ENTITY_BLAZE_SHOOT, 0.6f, 0.5f);
         }
@@ -139,6 +140,7 @@ final class ArenaBreak extends Attack {
             falling.add(rep);
             fallStart.add(t);
             Vector3f mid = HMath.ring(ArenaLayout.ringMid(2), ArenaLayout.sectorAngle(2, sector), 0f);
+            blows.landing(stage.at(mid), 3.5);
             enc.score().at(mid, Sound.BLOCK_DEEPSLATE_BREAK, 1.2f, 0.5f);
             enc.camera().shakeFrom(mid, 16f, 5);
         }
@@ -160,6 +162,8 @@ final class ArenaBreak extends Attack {
         if (t == contract) {
             h.rig().ringScale(1.8f);
             enc.camera().flash(1, 6);
+            blows.blast(stage.at(h.rig().center), 5.0);
+            blows.pulse(stage.at(origin), 1.0, 34.0, 34);
             enc.score().play(Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.5f);
             enc.score().play(Sound.ENTITY_WARDEN_SONIC_BOOM, 1f, 0.6f);
             enc.score().play(Sound.ITEM_TOTEM_USE, 0.6f, 0.5f);
@@ -209,6 +213,11 @@ final class ArenaBreak extends Attack {
                 }
             }
             arena.remove(seam);
+            for (int s : order) {
+                Vector3f mid = HMath.ring(ArenaLayout.ringMid(1), ArenaLayout.sectorAngle(1, s), 0f);
+                blows.pulse(stage.at(mid), 0.6, 5.0, 12);
+                blows.shed(stage.at(mid), 3.0, 6);
+            }
             enc.score().play(Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.6f);
             enc.score().play(Sound.BLOCK_DEEPSLATE_BRICKS_BREAK, 1.5f, 0.5f);
             enc.camera().shakeAll(14, 2);
