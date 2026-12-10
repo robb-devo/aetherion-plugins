@@ -26,7 +26,11 @@ class BossHitsTest {
         for (String id : new String[] {"bridge_troll", "hollow_lurker", "mcnugget", "skuldugery", "pathwarden"}) {
             assertTrue(BossDamage.of(id) > 0, id);
         }
-        assertEquals(0.0, BossDamage.of("hollow_sun"), "the Exile keeps the old rule until its own numbers are set");
+        for (String id : new String[] {"helios_herald", "helios_requiem", "hollow_sun", "hanging_saint",
+                "world_eater_unbroken", "world_eater", "dungeon_aetherion"}) {
+            assertTrue(BossDamage.of(id) > 0, "Exile boss " + id);
+        }
+        assertEquals(0.0, BossDamage.of("the_hush"), "bosses without a number keep the old rule");
         assertEquals(0.0, BossDamage.of(null));
     }
 
@@ -59,6 +63,19 @@ class BossHitsTest {
         assertEquals(2, blows(WARDEN, 520, GEAR[2]));
         assertEquals(4, blows(WARDEN, 520, GEAR[4]));
         assertTrue(blows(WARDEN, 520, GEAR[6]) >= 9);
+    }
+
+    @Test
+    void theExileBossesAreForCombatThreeAndUp() {
+        double sun = BossDamage.of("hollow_sun");
+        // strength 70 is a plain blow of theirs: no armour one blow, then more with every step
+        assertEquals(1, blows(sun, 70, GEAR[0]));
+        assertEquals(1, blows(sun, 70, GEAR[1]));
+        assertEquals(3, blows(sun, 70, GEAR[4]));
+        assertEquals(5, blows(sun, 70, GEAR[5]));
+        assertEquals(8, blows(sun, 70, GEAR[6]));
+        // the dragon hits harder than the sun: a few blows fewer in the same gear
+        assertTrue(blows(BossDamage.of("dungeon_aetherion"), 70, GEAR[6]) <= blows(sun, 70, GEAR[6]));
     }
 
     @Test

@@ -387,7 +387,7 @@ public final class StarVault {
             stage.particle(Particle.END_ROD, new Vector3f(d[0] * 8.5f, 1.2f, d[1] * 8.5f), 12, 0.6, 0.02);
         }
         for (org.bukkit.entity.Player p : enc.audience()) {
-            ActionBarLane.show(p, de.aetherion.bossengine.util.TextUtil.component("&6The way up is open. &eClimb to the reliquary."));
+            ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&6The way up is open. &eClimb to the reliquary."));
         }
     }
 

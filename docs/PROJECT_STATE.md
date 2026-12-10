@@ -4855,3 +4855,38 @@ on a stand-in rig). Backups `backups/exilepolish`, rollback `staging/exilepolish
 <alias> | --pack` (jars and pack belong together; the Exile's lanterns that became light blocks stay light under
 the old jar: to get lanterns back, first start mmo-c with the new jar and `story.lanterns-back: true`).
 
+
+## Cleanup after the overnight boss runs (2026-12-10 morning, cloud session, branch `claude/exile-cleanup`)
+
+Step four of Robb's overnight chain (Opus summoning, Fable Exile bosses, Fable Exile polish, then this Sonnet
+cleanup). BossEngine and Items only; no Core, no pack, no boss visual touched. Compiled and unit tested
+(`BossBarsDeTest`, `BossHitsTest`); **nothing seen in a game client.**
+
+- **The Exile bosses' tells in German (BossEngine `util/BossBarsDe`, 103 entries, 4 patterns).** The action-bar
+  tells of the Hollow Sun, Aetherion, Seraphine, the Unbroken, Nihil, the Herald and Helios, the spoils' answers
+  (music box, vault, reliquary, starseed) and the big titles of the Helios fights were English; they now go through
+  `BossBarsDe.component(player, text)`, which gives a German client the German line (whole line first, then piece by
+  piece at ` &8| ` so a meter or a seconds counter in the middle stays as it is, then a few patterns for a number or a
+  name). Lines without an entry stay as written, in the player's own language where the old `BossTitlesDe` table
+  has them (it is still the fallback). Four titles of the Unbroken went into `BossTitlesDe`. Where a tell is
+  built from a ternary ("NOW" or "SOLAR LANCE" plus a meter) each branch is its own entry.
+  Left English on purpose: the Sandbox, Frostbound, the T2 mechanics jokes, Ashen Sheath's tells, the Hush (its
+  own bilingual table) and the Helios camera titles that carry only a name.
+- **Damage by gear for every Exile boss (`combat/BossDamage`).** Reference health: `helios_herald` 150,
+  `helios_requiem` 180, `hollow_sun` 180, `hanging_saint` 180, `world_eater_unbroken` 180, `world_eater` 190,
+  `dungeon_aetherion` 200 (my numbers, from the combat plan's "Exile about 180"; Robb has not set them). At a
+  plain blow of strength 70 that is: no armour or the Simple set 1 blow, Combat III 3, IV 5, V 8 (`BossHitsTest`
+  holds it). The few set-percent attacks the fights already have (`crush`: Hollow Sun 100/90, Aetherion 115) stay as
+  they were; no new `fixed` attack was marked. The start line `[Proof] Boss damage: by gear ...` lists all twelve.
+  Config `damage.reference-health.<id>` changes a number without a jar, 0 = the old rule for that boss.
+- **The quiet place on mmo-i and mmo-m (Items `world/BorderlandsGround`).** Cause: the quiet place was named at
+  plugin enable, when the Borderlands mob zone is still the stub of `mob-zones.yml` (it covers the probe on every
+  server that carries it); the zone is moved onto the area marker a few ticks later, and the wrecks, asked after
+  that, said "no Borderlands". Now the question is asked at tick 100 and again at tick 600, the same predicate the
+  wrecks use (`landHere`), and one proof line says what came out: `[Proof] Borderlands quiet place: named, the zone
+  covers the land.` (mmo-r, mmo-d) or `none, no Borderlands on this server.` (mmo-i, mmo-m, the rest). Cloud tests of
+  `BorderlandsGroundTest` run except one that needs ProtocolLib (CI has it).
+
+**Honest limits:** the German lines are mine and unread by a native; a tell whose English text is built from
+pieces the table does not know stays English (the log does not say so). The reference numbers are untested in game:
+if the first Exile fights feel like one-hit kills, lower the reference in the config, not the code.

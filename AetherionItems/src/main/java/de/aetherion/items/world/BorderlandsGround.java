@@ -101,9 +101,11 @@ public final class BorderlandsGround implements Listener {
             // is in every jar, the land only on the servers whose zone covers it. And only the land itself
             // (inside the wall, the wall, the hills that close it, a few blocks around): the table's rectangle
             // also holds ground that is not Borderlands (the Forager's grove east of the wall).
-            if (landHere(mobZones)) {
-                ground.nameQuietPlace();
-            }
+            // Not now: at enable the mob zone is still the stub from mob-zones.yml; the area service moves it onto the
+            // marked Borderlands a few ticks later (MobZoneService.syncBorderlandsToArea, tick 60). Asked at enable,
+            // mmo-i and mmo-m (whose file carries a stub that covers the probe) named a quiet place for a land they
+            // do not have. So the question is asked after the zone has settled, at the time the wrecks ask it too.
+            ground.nameQuietPlaceWhenKnown(plugin, mobZones);
         } catch (IOException | RuntimeException ex) {
             plugin.getLogger().warning("Borderlands ground: the table could not be read (" + ex.getMessage()
                     + "), the disk decides alone.");
@@ -144,6 +146,30 @@ public final class BorderlandsGround implements Listener {
         BorderlandsGround ground = instance;
         return ground != null && mobZones != null && ground.code(LAND_PROBE_X, LAND_PROBE_Z) >= 2
                 && mobZones.borderlandsCovers(ground.worldName, LAND_PROBE_X + 0.5, LAND_PROBE_Z + 0.5);
+    }
+
+    /** Ticks after enable at which the zone has settled (tick 60 syncs it) and the question is asked; once more later. */
+    static final long QUIET_ASK_TICKS = 100L;
+    static final long QUIET_ASK_AGAIN_TICKS = 600L;
+
+    private void nameQuietPlaceWhenKnown(JavaPlugin plugin, MobZoneService mobZones) {
+        Runnable ask = () -> {
+            if (instance != this) {
+                return;
+            }
+            if (landHere(mobZones)) {
+                nameQuietPlace();
+            }
+        };
+        plugin.getServer().getScheduler().runTaskLater(plugin, ask, QUIET_ASK_TICKS);
+        plugin.getServer().getScheduler().runTaskLater(plugin, ask, QUIET_ASK_AGAIN_TICKS);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (instance == this) {
+                plugin.getLogger().info("[Proof] Borderlands quiet place: "
+                        + (landHere(mobZones) ? "named, the zone covers the land."
+                        : "none, no Borderlands on this server."));
+            }
+        }, QUIET_ASK_TICKS + 20L);
     }
 
     /** Names the land to Core's particle filter: no server-sent particle shows in its columns. */

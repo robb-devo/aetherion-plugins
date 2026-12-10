@@ -544,8 +544,8 @@ final class Supernova {
         score.play(Sound.BLOCK_END_PORTAL_SPAWN, 1.2f, 0.7f, true);
         stage.push(point, HeliosStage.gone(heart), 2);
         for (Player p : enc.audience()) {
-            HudStage.title(p, net.kyori.adventure.title.Title.title(TextUtil.component("&f&lSUPERNOVA"),
-                    TextUtil.component("&7The star is gone. The light is not."),
+            HudStage.title(p, net.kyori.adventure.title.Title.title(de.aetherion.bossengine.util.BossBarsDe.component(p, "&f&lSUPERNOVA"),
+                    de.aetherion.bossengine.util.BossBarsDe.component(p, "&7The star is gone. The light is not."),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(0),
                             java.time.Duration.ofMillis(2200), java.time.Duration.ofMillis(1800))));
             p.setVelocity(p.getVelocity().add(new Vector(0, 0.55, 0)));

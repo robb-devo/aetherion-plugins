@@ -154,6 +154,11 @@ public final class BossTitlesDe {
             Map.entry("&7Generating world", "&7Welt wird generiert"),
             Map.entry("&f&lWORLD SAVED", "&f&lWELT GERETTET"),
             Map.entry("&7Nihil ate itself. &8The Seed regrows.", "&7Nihil fraß sich selbst. &8Der Samen wächst."),
+            // The Unbroken
+            Map.entry("&7&lTHE UNBROKEN", "&7&lDER UNGEBROCHENE"),
+            Map.entry("&8the floor of the world", "&8der Boden der Welt"),
+            Map.entry("&5The press breaks.", "&5Die Presse bricht."),
+            Map.entry("&7The floor of the world is broken.", "&7Der Boden der Welt ist gebrochen."),
             // Seraphine, the Hanging Saint
             Map.entry("&6the Hanging Saint", "&6die Gehängte Heilige"),
             Map.entry("&7&oThe Hand descends.", "&7&oDie Hand senkt sich."),

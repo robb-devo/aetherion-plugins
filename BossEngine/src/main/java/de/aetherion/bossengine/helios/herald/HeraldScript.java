@@ -248,8 +248,8 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         if (t == 205) {
             for (Player p : enc.audience()) {
                 HudStage.title(p, net.kyori.adventure.title.Title.title(
-                        TextUtil.component("&6&lDER HEROLD"),
-                        TextUtil.component("&7Warden of the dying star"),
+                        de.aetherion.bossengine.util.BossBarsDe.component(p, "&6&lDER HEROLD"),
+                        de.aetherion.bossengine.util.BossBarsDe.component(p, "&7Warden of the dying star"),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300),
                                 java.time.Duration.ofMillis(2600), java.time.Duration.ofMillis(700))));
             }
@@ -513,7 +513,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         enc.score().play(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 0.5f);
         rig.pose(HeraldRig.Pose.raise(), 0.3f);
         for (Player p : enc.audience()) {
-            ActionBarLane.show(p, TextUtil.component("&eOnly one of them beats in time with the star."));
+            ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&eOnly one of them beats in time with the star."));
         }
     }
 
@@ -643,7 +643,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
                 HeraldRig fake = allRigs().get(i);
                 MirrorVolley.shatter(this, fake);
                 MirrorVolley.nova(this, fake.root, power("mirror.punish", 60));
-                ActionBarLane.show(player, TextUtil.component("&cFalse light."));
+                ActionBarLane.show(player, de.aetherion.bossengine.util.BossBarsDe.component(player, "&cFalse light."));
                 shuffleMirror(true);
                 return true;
             }
@@ -674,7 +674,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         endMirror();
         holdScheduler(enc.tempo().ticks(4));
         for (Player p : enc.audience()) {
-            ActionBarLane.show(p, TextUtil.component("&6" + by.getName() + " &efound the true heart."));
+            ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&6" + by.getName() + " &efound the true heart."));
         }
     }
 

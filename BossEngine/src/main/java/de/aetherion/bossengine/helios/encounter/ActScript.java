@@ -437,7 +437,7 @@ public abstract class ActScript implements BossScript {
             enc.score().chord(org.bukkit.Sound.BLOCK_NOTE_BLOCK_BELL, 0.9f, 1f, 1.26f, 1.5f);
             enc.score().play(org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.2f);
             for (Player p : enc.audience()) {
-                ActionBarLane.show(p, de.aetherion.bossengine.util.TextUtil.component("&a&lOPENING &7- strike now!"));
+                ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&a&lOPENING &7- strike now!"));
             }
             onOpening(true);
         }

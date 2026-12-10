@@ -70,7 +70,7 @@ final class Requiem {
         enc.tempo().bpm(enc.config().bpm("requiem", 120), 0);
         enc.sky().darken(true);
         for (Player p : enc.audience()) {
-            ActionBarLane.show(p, TextUtil.component("&f&oSilence."));
+            ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&f&oSilence."));
         }
     }
 
@@ -192,7 +192,7 @@ final class Requiem {
         enc.camera().flash(1, 6);
         h.exposeHeart(true);
         for (Player p : enc.audience()) {
-            ActionBarLane.show(p, TextUtil.component("&6&lThe heart lies open!"));
+            ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&6&lThe heart lies open!"));
         }
     }
 
@@ -208,7 +208,7 @@ final class Requiem {
             stage = Stage.CHART;
             startBeat = enc.tempo().beat() + 1;
             for (Player p : enc.audience()) {
-                ActionBarLane.show(p, TextUtil.component("&cThe requiem plays again…"));
+                ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&cThe requiem plays again…"));
             }
         }
     }

@@ -80,7 +80,7 @@ final class ArenaBreak extends Attack {
             enc.score().play(Sound.ENTITY_BLAZE_AMBIENT, 1f, 0.5f);
             enc.sky().to(SkyControl.DUSK + 300f, 25f);
             for (Player p : enc.audience()) {
-                ActionBarLane.show(p, de.aetherion.bossengine.util.TextUtil.component(
+                ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, 
                         "&6&lThe Corona is burning away! &eMove inward!"));
             }
         } else {

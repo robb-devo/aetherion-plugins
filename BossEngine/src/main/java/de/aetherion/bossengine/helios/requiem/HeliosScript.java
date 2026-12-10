@@ -230,8 +230,8 @@ public final class HeliosScript extends ActScript {
             score.play(Sound.ENTITY_ELDER_GUARDIAN_CURSE, 0.6f, 0.5f);
             for (Player p : enc.audience()) {
                 HudStage.title(p, net.kyori.adventure.title.Title.title(
-                        TextUtil.component("&c&lHELIOS"),
-                        TextUtil.component("&7Requiem of a dying star"),
+                        de.aetherion.bossengine.util.BossBarsDe.component(p, "&c&lHELIOS"),
+                        de.aetherion.bossengine.util.BossBarsDe.component(p, "&7Requiem of a dying star"),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(400),
                                 java.time.Duration.ofMillis(3000), java.time.Duration.ofMillis(800))));
             }
@@ -403,7 +403,7 @@ public final class HeliosScript extends ActScript {
                 enc.sky().freeze(singularity::skyRate);
                 holdScheduler(enc.tempo().ticks(4));
                 for (Player p : enc.audience()) {
-                    ActionBarLane.show(p, TextUtil.component("&5The star falls into itself."));
+                    ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&5The star falls into itself."));
                 }
             }
             case "requiem" -> {

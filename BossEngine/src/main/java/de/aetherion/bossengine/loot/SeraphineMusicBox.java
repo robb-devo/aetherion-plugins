@@ -543,14 +543,14 @@ public final class SeraphineMusicBox {
 
     private void claim(Player player) {
         if (phase != Phase.PLAYING) {
-            ActionBarLane.show(player, TextUtil.component(phase == Phase.FINALE
+            ActionBarLane.show(player, de.aetherion.bossengine.util.BossBarsDe.component(player, phase == Phase.FINALE
                     ? "&7The music box is closing."
                     : "&7Wait for the dancer…"));
             return;
         }
         List<ItemStack> share = unclaimed.remove(player.getUniqueId());
         if (share == null) {
-            ActionBarLane.show(player, TextUtil.component(claimed.contains(player.getUniqueId())
+            ActionBarLane.show(player, de.aetherion.bossengine.util.BossBarsDe.component(player, claimed.contains(player.getUniqueId())
                     ? "&7You already took your share."
                     : "&7The music box holds nothing for you."));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.RECORDS, 0.5f, 0.5f);
@@ -937,7 +937,7 @@ public final class SeraphineMusicBox {
     private void actionBar(String text) {
         for (Player player : world.getPlayers()) {
             if (player.getLocation().distanceSquared(anchor) <= 64 * 64) {
-                ActionBarLane.show(player, TextUtil.component(text));
+                ActionBarLane.show(player, de.aetherion.bossengine.util.BossBarsDe.component(player, text));
             }
         }
     }
