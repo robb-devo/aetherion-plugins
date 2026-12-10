@@ -4834,3 +4834,24 @@ named everywhere). Start-up proof lines: `Story props: 52 modelled props in 6 se
 in place of lanterns, 434 wall and hanging lamps at its lights, 20 Faded, 17 books, 29 named places; King's Road 8
 sites. Here: Exile yes/no, Borderlands yes/no.`, and the rifts' line ends with `surveyed floors: crater 421, ...`.
 
+**Live round `exilepolish` (2026-12-10 07:04-07:13 CET, PR #369, built from merge `5468a997`; Robb's go was given
+in advance before he went to sleep; as reported by the run on Robb's PC, nothing seen in game):** pack and all
+seven servers OK, no rollback, every server empty, dry run clean at the first try. Core `800e28ad` -> `61fb41b6`
+on all seven; Items `333a9d6f` -> `27c9743f` on the six MMO backends (the hub loads no Items); BossEngine and every
+other jar stay as they were. Served pack `e279df09` -> `f68054ba` (6753 -> 6811 files: 58 new under `item/story`,
+2 changed, none removed). The pack check of the run: 52 of 52 story props answer on `nautilus_shell`, 519 item
+models of the live pack read, 0 overrides lost. Proof lines of the start: `Story props: 52 modelled props in 6
+sets` on the six MMO backends; `Story sites: Exile 106 lamps in place of lanterns, 434 wall and hanging lamps at
+its lights, 20 Faded, 17 books, 29 named places; King's Road 8 sites.` with `Exile yes` on mmo-c and `Borderlands
+yes` on mmo-r and mmo-d (mmo-d has the Borderlands' zone too: the wrecks report 8 of 8 sites there as well); the
+rifts on mmo-c: `surveyed floors: crater 421, theatre 480, observatory 498, garden 441`. Errors of the start: only
+the known Essentials line on mmo-r, mmo-d, mmo-c; no stack line at de.aetherion anywhere. Two `!!` lines, both the
+known quiet-place flaw on mmo-i and mmo-m (a quiet place named there although they have no Borderlands; open for
+the cleanup, not from this round).
+Bundle: never-merged branch `claude/exilepolish-deploy` (`deploy/exilepolish`: Core and Items, a server gets only
+what it already loads; `pack_check.py <live> <new> <Items jar>` proves the jar's story props in the pack and that
+nothing live is lost). Rehearsed in the cloud before the run (pack build on a stand-in pack, dry run, go, rollback
+on a stand-in rig). Backups `backups/exilepolish`, rollback `staging/exilepolish/rollback.sh --all | --server
+<alias> | --pack` (jars and pack belong together; the Exile's lanterns that became light blocks stay light under
+the old jar: to get lanterns back, first start mmo-c with the new jar and `story.lanterns-back: true`).
+
