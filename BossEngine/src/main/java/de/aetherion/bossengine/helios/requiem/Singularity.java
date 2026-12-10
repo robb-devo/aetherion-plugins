@@ -98,7 +98,7 @@ final class Singularity {
         int want = stage.budget().scaled(28, 14);
         Material[] rubble = {Material.DEEPSLATE_TILES, Material.BLACKSTONE, Material.MAGMA_BLOCK, Material.POLISHED_DEEPSLATE};
         for (int i = disk.size(); i < want; i++) {
-            Display d = g.block(rubble[i % rubble.length].createBlockData(), null, 12, false);
+            Display d = g.piece("debris", rubble[i % rubble.length], null, 12, false);
             if (d != null) {
                 addRock(d, 0.5f + HMath.hash(i, 3) * 0.7f);
             }
@@ -152,6 +152,7 @@ final class Singularity {
         }
         if (enc.tempo().onDownbeat()) {
             // The haul: a deep pull you can hear and see coming every bar.
+            h.blows().pulse(stage.at(CENTER.x, 0f, CENTER.z), horizon() + 14f, horizon(), 10, h.blows().look().deep());
             enc.score().play(Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
             enc.score().at(CENTER, Sound.ENTITY_WARDEN_SONIC_CHARGE, 0.6f, 0.5f);
         }
@@ -254,6 +255,7 @@ final class Singularity {
 
     /** Touching the core: crushed to 1 HP and thrown back out onto solid ground. */
     private void spitOut(Player p) {
+        h.blows().blast(p.getLocation().add(0, 1.0, 0), 2.0, h.blows().look().deep());
         enc.hit(p, h.power("singularity.horizon", 30) * 1.5, "core", 40, null);
         Vector3f safe = enc.arena().safeSpot(HMath.ring(14f, HMath.angleOf(stage.feet(p).x, stage.feet(p).z) + HMath.PI, 0f));
         org.bukkit.Location to = stage.at(safe.x, 0.2f, safe.z);
@@ -325,6 +327,7 @@ final class Singularity {
         arena.remove(cells);
         arena.markSector(1, pick, Arena.SectorState.SHATTERED);
         tear.replica.pose(new Quaternionf(), new Vector3f(), 1f, 0);
+        h.blows().landing(stage.at(tear.pivot.x, 0f, tear.pivot.z), 3.0);
         enc.score().at(tear.pivot, Sound.BLOCK_DEEPSLATE_BRICKS_BREAK, 1.2f, 0.5f);
         enc.score().at(tear.pivot, Sound.ENTITY_WARDEN_SONIC_CHARGE, 0.8f, 0.6f);
     }

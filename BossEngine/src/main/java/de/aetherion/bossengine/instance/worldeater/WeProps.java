@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance.worldeater;
 
+import de.aetherion.bossengine.instance.rite.Fx;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.entity.Display;
@@ -102,6 +103,8 @@ public final class WeProps {
         private final List<Display> rim = new ArrayList<>();
         private final Display fillA;
         private final Display fillB;
+        /** The ground the blow lands on, in the fights' one effect language (white for the last beat). */
+        private final Fx.Zone zone;
         private int age;
 
         public Circle(WeFx fx, Vector3f center, float radius, int life) {
@@ -113,6 +116,13 @@ public final class WeProps {
             this.center = new Vector3f(center.x, center.y + 0.04f, center.z);
             this.radius = radius;
             this.life = life;
+            if (Fx.ready()) {
+                zone = Fx.zone(fx.at(new Vector3f(center.x, center.y + 0.06f, center.z)), radius, glow != null ? glow : VOID);
+                fillA = null;
+                fillB = null;
+                return;
+            }
+            zone = null;
             int segs = radius > 5f ? 20 : radius > 3f ? 16 : 12;
             for (int i = 0; i < segs; i++) {
                 Display d = fx.block(Material.BLACK_CONCRETE, glow, 15);
@@ -140,6 +150,13 @@ public final class WeProps {
         @Override
         public boolean tick() {
             age++;
+            if (zone != null) {
+                zone.tick();
+                if (age == life - 5) {
+                    zone.flash();
+                }
+                return age < life;
+            }
             if (age == 2) {
                 float d = radius * 2f * 0.924f;
                 WeFx.push(fillA, WeFx.flat(center, d, 0.02f, d, 0f), Math.max(1, life - 2));
@@ -155,6 +172,10 @@ public final class WeProps {
 
         @Override
         public void remove() {
+            if (zone != null) {
+                zone.end();
+                return;
+            }
             for (Display d : rim) {
                 fx.kill(d);
             }
@@ -206,7 +227,16 @@ public final class WeProps {
             WeFx.push(strip, strip(from, rot, width, 0.01f, 0.02f), 0);
             WeFx.push(edgeL, strip(new Vector3f(from).fma(width * 0.5f, side), rot, 0.12f, 0.01f, 0.04f), 0);
             WeFx.push(edgeR, strip(new Vector3f(from).fma(-width * 0.5f, side), rot, 0.12f, 0.01f, 0.04f), 0);
+            this.pathA = new Vector3f(from.x, from.y + 0.05f, from.z);
+            this.pathB = new Vector3f(to.x, to.y + 0.05f, to.z);
+            this.pathWidth = width;
+            // The path of the blow: a ribbon runs down the lane ...
+            Fx.trail(fx.at(pathA), fx.at(pathB), edge != null ? edge : VOID, width * 0.4, Math.max(4, flashAt));
         }
+
+        private final Vector3f pathA;
+        private final Vector3f pathB;
+        private final float pathWidth;
 
         /** Strip whose near edge starts at {@code from} and runs {@code len} along rot's +Z. */
         private static org.bukkit.util.Transformation strip(Vector3f from, Quaternionf rot, float width, float len, float thick) {
@@ -227,6 +257,8 @@ public final class WeProps {
                 WeFx.glow(edgeL, WHITE);
                 WeFx.glow(edgeR, WHITE);
                 WeFx.glow(strip, WHITE);
+                // ... and turns white for the last beat: white means move.
+                Fx.trail(fx.at(pathA), fx.at(pathB), WHITE, pathWidth * 0.8, Math.max(4, Math.min(8, life - flashAt)));
             }
             return age < life;
         }
@@ -361,6 +393,9 @@ public final class WeProps {
                 WeFx.push(d, seg(i, n, r0, height), 0);
                 segs.add(d);
             }
+            // The ring on the floor under the wall, in the fights' one effect language.
+            Fx.shock(fx.at(new Vector3f(center.x, center.y + 0.08f, center.z)), glow != null ? glow : VOID,
+                    Math.max(0.3, Math.min(r0, r1)), Math.max(r0, r1), Math.max(4, life - 2));
         }
 
         private org.bukkit.util.Transformation seg(int i, int n, float r, float h) {
@@ -413,7 +448,7 @@ public final class WeProps {
             this.rest = rest;
             this.size = size;
             this.spin = (float) ThreadLocalRandom.current().nextDouble(1.5, 4.5);
-            d = fx.block(material, null, 15);
+            d = fx.piece("debris", material, 15);
             WeFx.push(d, WeFx.cube(from, size, new Quaternionf()), 0);
         }
 
@@ -630,7 +665,7 @@ public final class WeProps {
             this.stay = stay;
             this.sink = Math.max(1, sink);
             this.yaw = (float) ThreadLocalRandom.current().nextDouble(-0.3, 0.3);
-            d = fx.block(material, null, 15);
+            d = fx.piece("column", material, 15);
             WeFx.push(d, shape(0.01f), 0);
         }
 

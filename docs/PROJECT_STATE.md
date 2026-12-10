@@ -4653,3 +4653,92 @@ cloud before the run (pack build on a stand-in pack, dry run, go, rollback on a 
 clean at the first try. Backups `backups/exilebosses`, rollback `staging/exilebosses/rollback.sh --all | --server
 <alias> | --pack` (jars and pack belong together: the new jars with the old pack show the missing model where a
 piece should be).
+
+## Every attack of the Exile bosses in the fights' effect language; what they throw, sculpted (2026-12-10 morning, branch `claude/exile-attacks`)
+
+The second pass over the seven Exile bosses, the same night. The first pass (section above) changed what every
+display shows and left the attacks' own drawing as it was; by Robb's measure for the Borderlands bosses ("ALLES:
+every intro, every death, EVERY single attack and its projectiles", 2026-12-09 22:56 CET) that is the same miss
+again: an old attack next to a new body. This pass goes through every attack of all seven. Compiled, unit tested
+(`ExilePiecesTest.everythingThrownIsSculpted`), every new piece looked at as a rendered preview; **nothing seen in
+a game client.**
+
+**What changed**
+- **`instance/rite/Beats` (BossEngine): the beats of an attack in the kit the Borderlands bosses and the boss
+  weapons draw with (`instance/rite/Fx`, Items `WeaponVfx`).** One `Beats` per fight in that boss's `Look` (colours,
+  what flies off it, its seal, four recorded sounds): the ground a blow will land on (`ground`: a rim with a slow
+  swirl in the boss's colour, white for the last beat), the lane or cone it will take (`lane`, `cone`: ribbons,
+  white for the last beat), the wake of a swing (`cut`, `chop`), a landing (`landing`: two rings, a crack in the
+  floor, pieces thrown up), a burst in the air (`blast`), the ribbon behind something thrown (`ribbon`, `lance`),
+  what gathers before a cast and is shed after it (`gather`, `shed`), a ring that runs out or in (`pulse`, `seal`),
+  a sign in the air (`sign`), the gash on a player who was hit (`wound`: only when the hit landed, not when it was
+  parried or rolled through), and the three big moments (`arrival`, `turning`, `ending`). Every beat is guarded: one
+  that fails is logged once and left out, the fight goes on. The field is called `blows` in every fight
+  (`beats` was taken); in the Helios package it is `ActScript.blows()` and `Attack.blows`.
+- **"White means move" is back.** The fights' tell props flashed by switching the game's glow outline on; the first
+  pass took every outline off (it shows through the floor), so the last beat of a tell no longer read. The Saint's
+  `Telegraph` and the Last Seed's `Circle` are a kit zone now (`Fx.Zone`, white flash five ticks before the hit),
+  their `Lane`s a ribbon that turns white, their `Shockwave`s a kit ring; Aetherion's lanes and cones and the
+  Hollow Sun's are ribbons (`Beats.lane/cone`).
+- **A recorded sound layer per boss** under the fights' own scores (never more than one of a kind in three ticks):
+  a tell, a landing, a cut and a burst sound per `Look`, all recorded game sounds.
+- **What they throw is sculpted (`tools/bossforge/exile_kits.py`, "what they throw"; 135 new pieces, the catalog
+  has 782 now, codes up to 10182).** A boss in a sculpted body still threw its matter as stretched cubes. A fight
+  asks for a thrown thing by name and material now (`<piece>@<material>`; no plain name is written, so a material
+  nobody sculpted falls back to the boss's matter): Seraphine's `needle` (a point in the boards, gold thread under
+  the eye), `needle_eye` and the darning `bolt`; the Unbroken's `slab` (torn underside, violet seam) and `column`
+  (rock that steps in and leans), `debris` for it and for Nihil; Helios' `meteor`, `debris`, the seismic `bomb`
+  (an iron ball in gold straps; it was the one vanilla block left, a heavy core) with its `stud`s, the `flare` and
+  its `corona`, the mirror's `sliver`, the laser cage's `emitter`, the solar wind's `pylon`; Aetherion's `ember`
+  and `corona`, the falling `sun` with its `sunray`s, the `ash` spears of the eclipse, the chain `pylon`,
+  `debris`. Ground blocks stay ground blocks, also under a name (`BossBlocks.missed` no longer reports them). The
+  Hollow Sun's lances, meteors, shards and shells were sculpted in the first pass.
+
+**Checked one by one (wind-up, blow, aftermath; what is thrown):**
+
+| Boss | Attack | What it shows now |
+|---|---|---|
+| Hollow Sun | arrival, IGNITION, STARFALL, death | pieces gather, arrival ring and seal; ignition burst; the starfall lands with a crack and the turning seal; three endings |
+| | SWIPE | arc as ribbons, white for the last beat; the wake of the mace; gash on a hit |
+| | LANCE | lanes as ribbons; burst at the launch, a ribbon behind every lance |
+| | SLAM | cone as ribbons; the chop on the way down; landing with thrown pieces |
+| | STARCALL | a zone under every meteor, a ribbon behind it, crater landing |
+| | CORONA, FLARE, WELL, FOLD | zone (CORONA, WELL, FOLD) or seal (FLARE), burst and ring on the release, what gathers into the WELL |
+| | PROMINENCE | a zone where every arc comes down, burst on the hit |
+| | NOVA, BROKEN | burst and sign when the guard breaks, burst and ring at the detonation; a parry answers in white |
+| Seraphine | raising, the Hand takes her, severance, death | each group of her gathers as it is hung, arrival and sign; turning seals; her fall shatters on the boards; endings |
+| | PLUMMET, PALM, FIST | sign over the spot, the line of the fall, zone on the boards, landing (PALM with a ring over the whole stage) |
+| | PENDULUM, PIROUETTE, WALTZ | the wake of her blades along the needle ring |
+| | NEEDLEWORK, STITCHES | sculpted needles land with a ring; sculpted bolts, a spark per bolt, a ring as she throws |
+| | GRASP, LUNGE, TRAPDOOR | sign and crimson landing; a lance along the lunge; landing and burst out of the trap |
+| | RESTRING, ENCORE | sparks along the dragged threads; gather and sign before the encore |
+| Herald | arrival, mirror, reveal, death | ribbons behind the blades as they land, armour gathers, arrival; turning at the mirror; endings |
+| | BlinkStrike, BladeSwarm | shed and sign where he vanishes, a cut where he strikes; ribbons behind hot blades, zone and landing of the spiral, ring of the fan, burst of the pincer |
+| | LaserCage, MirrorVolley | seal and ring as the cage arms, sparks at the sculpted emitters; cut of the slash, burst and ring of the nova, sculpted slivers |
+| | PlatformFall, SunLance | zone, ribbon behind the rock, landing; what gathers at the tip, burst on the shot, sparks along the beam's end |
+| Helios | arrival, decay, singularity, Requiem, Supernova | burst, arrival, sign; turning seals at both phase turns; a sign on every bar of the Requiem; the last breath gathers, the point turns, the detonation bursts in rings |
+| | ArenaBreak, GeometryCage, PlasmaRings | pieces shed along the tear, landing, ring over the arena; sign and a zone under the cage's heart; burst at the launch, sparks at the edges of the gap (no closed ring: it would hide the gap) |
+| | MeteorRain, SolarFlares, SeismicBomb | zone, ribbon and landing per sculpted meteor or flare; the sculpted bomb draws rings inward on every heartbeat, white before the boom |
+| | SolarWind, PortalBeams, Singularity | rings at the sculpted pylons, burst per wall; burst and sign at a portal, a lance per beam segment, sparks on the scar; a ring as it hauls, burst as it spits out, landing where an island tears |
+| Unbroken | waking, arm breaks, death | sign, gather, arrival; turning seal at the break; endings, landing, ring |
+| | HAMMER, FAULT | gather and chop; sparks along the fault, a ring and shed pieces per sculpted column |
+| | KEYSTONE, STRATA, WEIGHT | landing where the sculpted slab is torn out, chop of the throw, ribbon behind it; seal, landing, a lance per rising wedge; gather and sign, a ring that closes with the edge, burst when the press breaks |
+| Nihil | arrival, starless, unmade, ouroboros, death | burst, gather, arrival; a turning seal at every transition, burst when it swallows and spits a world; endings |
+| | LUNGE, SNAP, GNASH, SWEEP | gather in the jaw, a lance along the strike, the cut of the bite (the red bite in the deep colour), sparks along the sweep |
+| | DEVOUR, INHALE, BREATH | sign and a ring inward, burst when it chews; gathers and a ring inward, burst on the bite; gathers, burst and lance of the beam, sparks where it ends |
+| | SPIT, UNMAKE, BROKEN | gather, burst, ribbon behind the lob, landing; sign, burst and ring; a parry and the broken guard answer in white |
+| Aetherion | arrival, THRONE, LAST SKY, death | arrival, burst, sign; lances and bursts along the chains, the turning seal; the sculpted sun falls, burst, landing, ring; endings |
+| | WAKE, CINDERFALL, VOLLEY, METEOR | fire ribbons; ash gathers at his head, zone, ribbon and landing per sculpted ember |
+| | TALON, TAKEOFF, LUNGE, CLAW | crimson zone, ribbon of the dive, landing; ring and shed pieces; ribbon and cut of the bite; chop and cut of the claws |
+| | SWEEP, BREATH, ERUPTION, LASH | cones as ribbons, the cut of the sweep; burst, beam ribbon, sparks; gather, landing, ring; sign, lance, landing |
+| | BROKEN, hazards | white burst and sign, the crash lands; ember zones, wave rings, lane lances, ring bursts |
+
+**Left as it is, and why (say so when asked):**
+- What an attack *does* (hit areas, timing, damage, parry and roll windows) is unchanged on purpose: the fights
+  were balanced by hand and nothing here was seen in a client. The bodies' animation during an attack is the rig's.
+- The fights' own sound scores stay; the new layer plays under them.
+- Helios' light geometry (lines, beams, rings, discs, the cage) stays light: it is what that fight is made of. The
+  same for the Saint's threads and afterimages and Nihil's beam.
+- The tell strings on the action bar are still English (the Sonnet cleanup).
+- Many landings at once (STARCALL, CINDERFALL, the Requiem) mean many short-lived displays; not measured in a
+  client.

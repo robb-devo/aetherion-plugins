@@ -83,6 +83,10 @@ public final class UnbrokenDirector {
     private final BossInstance instance;
 
     private WeFx fx;
+    /** Its blows in the fights' one effect language: the floor it breaks, the stone it throws. */
+    private final de.aetherion.bossengine.instance.rite.Beats blows =
+            new de.aetherion.bossengine.instance.rite.Beats(de.aetherion.bossengine.instance.rite.Beats.UNBROKEN);
+    private Vector3f slabWas;
     private WeProps props;
     private FakeBlocks paint;
     private UnbrokenBody body;
@@ -249,6 +253,7 @@ public final class UnbrokenDirector {
         }
         endMove();
         props.clear();
+        blows.clear();
         paint.clear();
         clearCrust();
         if (chains != null) {
@@ -320,6 +325,7 @@ public final class UnbrokenDirector {
         }
         animate();
         props.tick();
+        blows.tick();
         paint.tick();
         tickCrust();
         if (ownSenses != null) {
@@ -571,6 +577,8 @@ public final class UnbrokenDirector {
             for (WeRig.Piece p : body.rig.group("visor")) {
                 body.rig.setGlow(p, UnbrokenBody.VOID);
             }
+            blows.sign(fx.at(body.headPoint()), 1.6, 24);
+            blows.gather(fx.at(body.chestPoint()), 6.0, 30);
             fx.sound(body.headPoint(), Sound.BLOCK_BEACON_ACTIVATE, 1.4f, 0.5f);
             fx.sound(body.headPoint(), Sound.BLOCK_END_PORTAL_FRAME_FILL, 1.4f, 0.5f);
         }
@@ -608,6 +616,7 @@ public final class UnbrokenDirector {
             pos.y = UnbrokenBody.STAND;
         }
         if (t == 136) {
+            blows.arrival(fx.at(new Vector3f(pos.x, 0f, pos.z)), 5.0);
             fx.score(Sound.ENTITY_WARDEN_ROAR, 1f, 0.5f);
             fx.score(Sound.BLOCK_ANVIL_LAND, 0.8f, 0.5f);
             fx.sound(new Vector3f(pos.x, 1f, pos.z), Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2f, 0.5f);
@@ -684,6 +693,7 @@ public final class UnbrokenDirector {
     private void footfall(int leg) {
         Vector3f f = body.footPoint(leg);
         f.y = 0.1f;
+        blows.pulse(fx.at(f), 0.4, 3.2, 7);
         fx.sound(f, Sound.ENTITY_IRON_GOLEM_STEP, 2f, 0.4f);
         fx.sound(f, Sound.BLOCK_DEEPSLATE_STEP, 2f, 0.5f);
         fx.sound(f, Sound.ENTITY_WARDEN_STEP, 1.2f, 0.5f);
@@ -846,6 +856,7 @@ public final class UnbrokenDirector {
                 fx.blockDust(body.fistPoint(UnbrokenBody.R), Material.BEDROCK, 3, 0.3);
             }
             if (t % 8 == 0) {
+                blows.gather(fx.at(body.fistPoint(UnbrokenBody.R)), 2.6, 8);
                 fx.sound(body.chestPoint(), Sound.BLOCK_GRINDSTONE_USE, 1f, 0.5f + w * 0.2f);
             }
             return;
@@ -857,6 +868,7 @@ public final class UnbrokenDirector {
             if (oneArm) {
                 body.upper[UnbrokenBody.L].target.set(0.2f, 0f, 0.4f);
             }
+            blows.chop(fx.at(body.chestPoint()), new Vector(fwd().x, 0, fwd().z), 4.6, 5);
             fx.sound(body.chestPoint(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2f, 0.4f);
         }
         if (s < 4) {
@@ -923,6 +935,7 @@ public final class UnbrokenDirector {
             body.poseDrag(side, w);
             pos.y = WeMath.approach(pos.y, UnbrokenBody.dragHeight(w), 0.12f);
             if (t > drag - 8 && t % 2 == 0) {
+                blows.spark(fx.at(body.fistPoint(side)), 0.7);
                 fx.particle(Particle.CRIT, body.fistPoint(side), 6, 0.3, 0.2);
                 fx.sound(body.fistPoint(side), Sound.ITEM_AXE_SCRAPE, 1.4f, 0.5f);
             }
@@ -940,6 +953,8 @@ public final class UnbrokenDirector {
                 Vector3f at = new Vector3f(mA).fma(d, dir);
                 Material m = ThreadLocalRandom.current().nextFloat() < 0.5f ? Material.DEEPSLATE : Material.TUFF;
                 props.add(new WeProps.Column(fx, m, at, 1.6f, 3.2f + ThreadLocalRandom.current().nextFloat(), 3, 12, 10));
+                blows.pulse(fx.at(at), 0.3, 2.0, 6, WeProps.EMBER);
+                blows.shed(fx.at(new Vector3f(at).add(0f, 0.4f, 0f)), 0.8, 3);
                 fx.sound(at, Sound.BLOCK_DEEPSLATE_BREAK, 1.6f, 0.6f);
                 fx.sound(at, Sound.ENTITY_EVOKER_FANGS_ATTACK, 1.4f, 0.5f);
                 fx.blockDust(at, Material.DEEPSLATE, 12, 0.6);
@@ -1014,7 +1029,8 @@ public final class UnbrokenDirector {
             Vector3f at = body.fistPoint(side);
             at.y = 0f;
             tearFloor(at);
-            slab = fx.block(Material.BEDROCK, null, 13);
+            slab = fx.piece("slab", Material.BEDROCK, 13);
+            blows.landing(fx.at(at), 2.4);
             fx.sound(at, Sound.BLOCK_DEEPSLATE_BREAK, 2f, 0.4f);
             fx.sound(at, Sound.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, 1.6f, 0.5f);
             fx.blockDust(at, Material.DEEPSLATE_TILES, 30, 1.0);
@@ -1050,6 +1066,7 @@ public final class UnbrokenDirector {
             }
             if (k == rip + lift + 5) {
                 mC.set(slabPoint());
+                blows.chop(fx.at(body.chestPoint()), new Vector(fwd().x, 0, fwd().z), 3.6, 5);
                 fx.sound(mC, Sound.ENTITY_WITHER_SHOOT, 1.4f, 0.5f);
             }
             return;
@@ -1059,6 +1076,10 @@ public final class UnbrokenDirector {
             float u = (f + 1) / (float) flight;
             Vector3f at = WeMath.lerp(mC, new Vector3f(mB.x, 0.6f, mB.z), u, new Vector3f());
             at.y += WeMath.arc(u) * 6f;
+            if (f > 0 && slabWas != null) {
+                blows.ribbon(fx.at(slabWas), fx.at(at), 1.6);
+            }
+            slabWas = new Vector3f(at);
             if (slab != null) {
                 WeFx.push(slab, WeFx.box(at, new Vector3f(2.4f, 1.2f, 2.4f), new Quaternionf().rotateXYZ(u * 5f, u * 3f, 0f)), 1);
             }
@@ -1140,6 +1161,7 @@ public final class UnbrokenDirector {
             side = ThreadLocalRandom.current().nextBoolean() ? UnbrokenBody.R : UnbrokenBody.L;
             mA.set(pos.x, 0f, pos.z);
             paintWedges(0, lift + 4);
+            blows.seal(fx.at(mA), 1.0, 15.5, lift, WeProps.EMBER);
             fx.sound(mA, Sound.BLOCK_GRINDSTONE_USE, 1.6f, 0.5f);
             if (taught.add("strata")) {
                 fx.actionBar("&6The floor turns to magma where it will rise. &7Stand where it stays dark.");
@@ -1153,11 +1175,14 @@ public final class UnbrokenDirector {
             body.springsFast();
             body.poseStand(clock);
             footfall(side);
+            blows.landing(fx.at(mA), 3.0);
+            blows.pulse(fx.at(mA), 1.0, 16.0, 12, WeProps.EMBER);
             fx.sound(mA, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2f, 0.5f);
             raiseWedges(0);
             paintWedges(1, 22);
         }
         if (t == lift + 22) {
+            blows.pulse(fx.at(mA), 1.0, 16.0, 12, WeProps.EMBER);
             fx.sound(mA, Sound.BLOCK_DEEPSLATE_BREAK, 2f, 0.4f);
             raiseWedges(1);
             expose(54, false);
@@ -1202,6 +1227,9 @@ public final class UnbrokenDirector {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         for (int i = 0; i < 4; i++) {
             float center = mF - PI + (2 * i + wave + 0.5f) * (PI / 4f);
+            // Each wedge that rises tears a line out from the middle.
+            blows.lance(fx.at(new Vector3f(mA.x + (float) Math.sin(center) * 3f, 0.3f, mA.z + (float) Math.cos(center) * 3f)),
+                    fx.at(new Vector3f(mA.x + (float) Math.sin(center) * 15.5f, 0.3f, mA.z + (float) Math.cos(center) * 15.5f)), 2.4);
             for (float rad = 3f; rad < 15.5f; rad += 2.6f) {
                 float jitter = (float) r.nextDouble(-0.2, 0.2);
                 Vector3f at = new Vector3f(mA.x + (float) Math.sin(center + jitter) * rad, 0f, mA.z + (float) Math.cos(center + jitter) * rad);
@@ -1234,6 +1262,8 @@ public final class UnbrokenDirector {
             weightDamage = 0;
             weightRing = arenaRadius + 3f;
             mA.set(pos.x, 0f, pos.z);
+            blows.gather(fx.at(body.chestPoint()), 8.0, kneel);
+            blows.sign(fx.at(new Vector3f(body.chestPoint()).add(0f, 3.2f, 0f)), 2.4, 30);
             fx.sound(mA, Sound.ENTITY_WARDEN_ROAR, 1.6f, 0.4f);
             if (taught.add("weight")) {
                 fx.actionBar("&5The edge is closing. &fGet close to it.");
@@ -1262,6 +1292,8 @@ public final class UnbrokenDirector {
                     Vector3f at = new Vector3f(mA.x + (float) Math.sin(a) * weightRing, 0f, mA.z + (float) Math.cos(a) * weightRing);
                     props.add(new WeProps.Column(fx, Material.BEDROCK, at, 1.3f, 2.4f, 3, 4, 6));
                 }
+                // The edge that closes in: a ring runs inward with it.
+                blows.pulse(fx.at(mA), weightRing + 2.5, weightRing, 5);
                 paintRing(weightRing - 1.8f, weightRing - 0.4f, 12);
                 fx.sound(mA, Sound.BLOCK_DEEPSLATE_BREAK, 1.4f, 0.5f);
             }
@@ -1279,6 +1311,8 @@ public final class UnbrokenDirector {
         if (s == close || broken && mI == 0) {
             mI = 1;
             if (broken) {
+                blows.blast(fx.at(body.chestPoint()), 3.0);
+                blows.sign(fx.at(new Vector3f(body.chestPoint()).add(0f, 3.2f, 0f)), 2.0, 20, WeProps.WHITE);
                 fx.sound(body.chestPoint(), Sound.BLOCK_DEEPSLATE_BREAK, 2f, 0.4f);
                 fx.sound(body.chestPoint(), Sound.ENTITY_IRON_GOLEM_DAMAGE, 2f, 0.4f);
                 fx.title("", "&5The press breaks.", 4, 24, 10);
@@ -1291,6 +1325,8 @@ public final class UnbrokenDirector {
                         strike(pl, 180, mA, -0.6f, 0.8f, "weightcrush", 40);
                     }
                 }
+                blows.landing(fx.at(mA), 5.5);
+                blows.pulse(fx.at(mA), 5.5, arenaRadius + 3f, 14);
                 fx.sound(mA, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2f, 0.4f);
                 bounce(20f, 0.5f);
             }
@@ -1351,6 +1387,7 @@ public final class UnbrokenDirector {
     /** A blow too hard for its own arm. Authored over 120 ticks. */
     private void armBreaks(int t) {
         if (t == 0) {
+            blows.gather(fx.at(body.fistPoint(UnbrokenBody.L)), 5.0, 30);
             fx.sound(body.chestPoint(), Sound.ENTITY_WARDEN_ANGRY, 2f, 0.5f);
             body.armCrack(UnbrokenBody.L, true);
             body.exposeGlow(true);
@@ -1373,6 +1410,7 @@ public final class UnbrokenDirector {
             Vector3f at = body.fistPoint(UnbrokenBody.L);
             at.y = 0f;
             impact(at, 4.5f, 120, 1.2f, 0.6f, "armbreak");
+            blows.turning(fx.at(body.chestPoint()), 3.6, blows.look().main());
             List<WeRig.Piece> arm = body.breakArm();
             ThreadLocalRandom r = ThreadLocalRandom.current();
             for (WeRig.Piece p : arm) {
@@ -1419,6 +1457,8 @@ public final class UnbrokenDirector {
             body.upper[UnbrokenBody.L].target.zero();
         }
         if (t == 90) {
+            blows.sign(fx.at(new Vector3f(body.chestPoint()).add(0f, 3.2f, 0f)), 2.6, 26);
+            blows.pulse(fx.at(new Vector3f(pos.x, 0f, pos.z)), 1.0, 14.0, 14);
             fx.score(Sound.ENTITY_WARDEN_ROAR, 0.9f, 0.45f);
             bounce(18f, 0.35f);
         }
@@ -1454,6 +1494,7 @@ public final class UnbrokenDirector {
             hitstop = 0;
             body.crackTo(1f);
             body.exposeGlow(true);
+            blows.ending(fx.at(body.chestPoint()), 2.4, 0);
             fx.score(Sound.BLOCK_BELL_RESONATE, 1f, 0.5f);
             fx.score(Sound.BLOCK_DEEPSLATE_BREAK, 1f, 0.4f);
             fx.score(Sound.ENTITY_WARDEN_HEARTBEAT, 1f, 0.5f);
@@ -1476,6 +1517,7 @@ public final class UnbrokenDirector {
             pos.y = UnbrokenBody.STAND - UnbrokenBody.walkDip(t / 34f);
             if (t == 22 || t == 38 || t == 54) {
                 footfall(t == 38 ? UnbrokenBody.L : UnbrokenBody.R);
+                blows.ending(fx.at(body.chestPoint()), 2.4, t == 22 ? 1 : t == 38 ? 2 : 3);
             }
         }
         if (t >= 64 && t < 150) {
@@ -1488,6 +1530,7 @@ public final class UnbrokenDirector {
             }
         }
         if (t == 80) {
+            blows.landing(fx.at(new Vector3f(pos.x, 0f, pos.z)), 5.0);
             fx.sound(new Vector3f(pos.x, 0f, pos.z), Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, 0.5f);
             fx.blockDust(new Vector3f(pos.x, 0.2f, pos.z), Material.DEEPSLATE, 40, 2.0);
         }
@@ -1517,6 +1560,8 @@ public final class UnbrokenDirector {
         }
         if (t == 150) {
             breakFloor();
+            blows.blast(fx.at(new Vector3f(pos.x, 1.5f, pos.z)), 6.0);
+            blows.pulse(fx.at(new Vector3f(pos.x, 0f, pos.z)), 1.0, 22.0, 22);
         }
         if (t > 150 && t < 214) {
             // One rigid body, no ringing: it sinks to the lip of the crater reaching up for its
@@ -1555,6 +1600,7 @@ public final class UnbrokenDirector {
             tickLeaves(t - 158);
         }
         if (t == 232) {
+            blows.ending(fx.at(new Vector3f(pos.x, 1.5f, pos.z)), 3.0, 4);
             fx.score(Sound.ENTITY_GENERIC_EXPLODE, 0.5f, 0.5f);
             fx.score(Sound.ENTITY_WARDEN_SONIC_BOOM, 0.4f, 0.5f);
         }
@@ -1841,12 +1887,15 @@ public final class UnbrokenDirector {
         p.setVelocity(new Vector(dir.x, lift, dir.z));
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_DEEPSLATE_BREAK, 1f, 0.6f);
         fx.blockDust(new Vector3f(pp).add(0f, 1f, 0f), Material.DEEPSLATE, 8, 0.3);
+        blows.wound(p, 2.0);
         return true;
     }
 
     /** A heavy blow into the floor: damage ring, shockwave, flying floor, the plaza jolts. */
     private void impact(Vector3f at, float radius, double power, float knock, float lift, String key) {
         Vector3f ground = new Vector3f(at.x, 0f, at.z);
+        blows.landing(fx.at(ground), radius);
+        blows.shed(fx.at(new Vector3f(ground).add(0f, 0.2f, 0f)), radius * 0.6f, 8);
         if (power > 0) {
             for (Player p : fx.targets()) {
                 Vector3f pp = fx.stage(p.getLocation());

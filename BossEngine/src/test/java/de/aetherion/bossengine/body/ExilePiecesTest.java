@@ -48,6 +48,48 @@ class ExilePiecesTest {
         }
     }
 
+    /**
+     * What the fights throw is asked for by name and material ({@code <piece>@<material>}): every pairing the code
+     * uses is sculpted, so no needle, meteor, bomb or pylon falls back to a stretched cube of the boss's matter.
+     */
+    @Test
+    void everythingThrownIsSculpted() throws Exception {
+        JsonObject blocks = read("/boss-blocks.json").getAsJsonObject("blocks");
+        List<String> keys = new ArrayList<>(List.of(
+                "saint/needle@iron_block", "saint/needle_eye@gold_block", "saint/bolt@iron_block",
+                "unbroken/slab@bedrock", "unbroken/column@deepslate", "unbroken/column@tuff", "unbroken/column@stone",
+                "unbroken/column@dirt", "unbroken/column@bedrock", "unbroken/debris@bedrock", "nihil/debris@obsidian",
+                "helios/bomb@heavy_core", "helios/stud@ochre_froglight", "helios/flare@shroomlight",
+                "helios/corona@orange_stained_glass", "helios/sliver@white_stained_glass", "helios/emitter@gold_block",
+                "helios/pylon@gold_block", "helios/debris@white_concrete", "helios/debris@shroomlight",
+                "aetherion/ember@magma_block", "aetherion/corona@orange_stained_glass", "aetherion/corona@red_stained_glass",
+                "aetherion/sun@shroomlight", "aetherion/sunray@magma_block", "aetherion/sunray@shroomlight",
+                "aetherion/pylon@obsidian", "aetherion/debris@crying_obsidian", "aetherion/debris@magma_block",
+                "aetherion/debris@gold_block", "aetherion/debris@basalt", "aetherion/debris@orange_stained_glass"));
+        for (String m : List.of("gray_concrete", "deepslate", "blackstone", "basalt")) {
+            keys.add("aetherion/ash@" + m);
+        }
+        for (String m : List.of("deepslate_tiles", "polished_blackstone", "blackstone", "magma_block", "deepslate_bricks",
+                "chiseled_polished_blackstone", "ochre_froglight")) {
+            keys.add("helios/debris@" + m);
+        }
+        for (String m : List.of("deepslate_tiles", "blackstone", "magma_block", "chiseled_polished_blackstone")) {
+            keys.add("helios/meteor@" + m);
+        }
+        for (String m : List.of("deepslate_tiles", "blackstone", "magma_block", "polished_deepslate")) {
+            keys.add("helios/debris@" + m);
+        }
+        for (String key : keys) {
+            assertTrue(blocks.has(key), "boss-blocks.json has " + key);
+        }
+        // a thrown piece has no plain name: a material nobody sculpted falls back to the boss's matter, never to
+        // another material's look
+        for (String plain : List.of("saint/needle", "unbroken/debris", "nihil/debris", "helios/debris", "helios/meteor",
+                "aetherion/debris", "unbroken/column")) {
+            assertTrue(!blocks.has(plain), plain + " has no plain look");
+        }
+    }
+
     /** Core's sword names its pieces itself (it cannot see BossEngine): they must be the catalog's names. */
     @Test
     void theSwordInTheCraterNamesRealPieces() throws Exception {

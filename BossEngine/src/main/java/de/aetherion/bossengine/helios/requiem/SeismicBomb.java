@@ -39,6 +39,7 @@ final class SeismicBomb extends Attack {
     private final int armBeats;
     private final Vector3f pos = new Vector3f();
     private final Vector3f from = new Vector3f();
+    private Vector3f bombWas;
     private Display shell;
     private final Display[] studs = new Display[4];
     private Shapes.Ring band;
@@ -87,9 +88,9 @@ final class SeismicBomb extends Attack {
         armed = drop + enc.tempo().ticks(armBeats);
         silentAt = armed;
         boomAt = armed + enc.tempo().ticks(1);
-        shell = g.block(Material.HEAVY_CORE.createBlockData(), null, 6, true);
+        shell = g.piece("bomb", Material.HEAVY_CORE, null, 6, true);
         for (int i = 0; i < studs.length; i++) {
-            studs[i] = g.block(Material.OCHRE_FROGLIGHT.createBlockData(), AMBER, 15, true);
+            studs[i] = g.piece("stud", Material.OCHRE_FROGLIGHT, null, 15, true);
         }
         band = new Shapes.Ring(stage, g, 12, Material.ORANGE_STAINED_GLASS, AMBER, 15, true);
         reach = new Shapes.Ring(stage, g, stage.budget().scaled(40, 24), Material.RED_STAINED_GLASS, null, 12, true);
@@ -113,12 +114,17 @@ final class SeismicBomb extends Attack {
         if (t < drop) {
             float f = HMath.window(t, 0, drop);
             at = new Vector3f(from).lerp(new Vector3f(pos).add(0f, 0.7f, 0f), HMath.inCubic(f));
+            if (bombWas != null) {
+                blows.ribbon(stage.at(bombWas), stage.at(at), 1.2);
+            }
+            bombWas = new Vector3f(at);
             pulse = 0.3f;
         } else {
             at = new Vector3f(pos).add(0f, 0.7f, 0f);
             pulse = HMath.heartbeat(enc.tempo().phase());
         }
         if (t == drop) {
+            blows.landing(stage.at(pos), 3.0);
             enc.score().at(pos, Sound.BLOCK_HEAVY_CORE_PLACE, 1.4f, 0.5f);
             enc.score().at(pos, Sound.BLOCK_ANVIL_LAND, 1f, 0.5f);
             enc.camera().shakeFrom(pos, 10f, 4);
@@ -128,6 +134,8 @@ final class SeismicBomb extends Attack {
         if (t > drop && t < armed && enc.tempo().onBeat()) {
             // Each arming pulse is deeper than the last.
             float depth = HMath.window(t, drop, armed);
+            // Each heartbeat the ground draws in on it.
+            blows.pulse(stage.at(pos), radius, 1.0, 8);
             enc.score().at(pos, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.2f, 0.9f - depth * 0.4f);
             enc.score().at(pos, Sound.ENTITY_WARDEN_HEARTBEAT, 1.2f, 0.6f);
             enc.score().at(pos, Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
@@ -144,6 +152,8 @@ final class SeismicBomb extends Attack {
         }
         if (t == silentAt) {
             // The drop-out: one beat of nothing at all.
+            blows.gather(stage.at(new Vector3f(pos).add(0f, 0.7f, 0f)), 6.0, Math.max(4, boomAt - silentAt));
+            blows.pulse(stage.at(pos), radius, 0.5, Math.max(4, boomAt - silentAt), org.bukkit.Color.WHITE);
             enc.score().silence(boomAt - silentAt);
         }
         if (t == boomAt) {
@@ -177,6 +187,9 @@ final class SeismicBomb extends Attack {
         }
         band.hide(pos, 2);
         // Stretched and pitched far down: several layers of the same moment.
+        blows.blast(stage.at(new Vector3f(pos).add(0f, 0.7f, 0f)), 4.0);
+        blows.landing(stage.at(pos), 5.0);
+        blows.pulse(stage.at(pos), 0.5, radius, Math.max(6, Math.round(radius / WAVE_SPEED)));
         enc.score().at(pos, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.5f);
         enc.score().at(pos, Sound.ENTITY_WARDEN_SONIC_BOOM, 1.5f, 0.5f);
         enc.score().at(pos, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.5f, 0.5f);

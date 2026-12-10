@@ -1,5 +1,6 @@
 package de.aetherion.bossengine.instance.saint;
 
+import de.aetherion.bossengine.instance.rite.Fx;
 import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -82,6 +83,8 @@ final class SaintProps {
         private final List<Display> rim = new ArrayList<>();
         private final Display fillA;
         private final Display fillB;
+        /** The fights' own zone (a rim with a slow swirl, white for the last beat); null where the kit cannot draw. */
+        private final de.aetherion.bossengine.instance.rite.Fx.Zone zone;
         private int age;
 
         Telegraph(SaintFx fx, Vector3f center, float radius, int life, boolean crimson) {
@@ -90,6 +93,13 @@ final class SaintProps {
             this.life = life;
             Material glass = crimson ? Material.RED_STAINED_GLASS : Material.YELLOW_STAINED_GLASS;
             Color glow = crimson ? CRIMSON : GOLD;
+            if (de.aetherion.bossengine.instance.rite.Fx.ready()) {
+                zone = de.aetherion.bossengine.instance.rite.Fx.zone(fx.at(new Vector3f(center.x, 0.06f, center.z)), radius, glow);
+                fillA = null;
+                fillB = null;
+                return;
+            }
+            zone = null;
             int segs = radius > 4f ? 16 : 12;
             for (int i = 0; i < segs; i++) {
                 Display d = fx.block(Material.GOLD_BLOCK, glow, 15);
@@ -117,6 +127,13 @@ final class SaintProps {
         @Override
         public boolean tick() {
             age++;
+            if (zone != null) {
+                zone.tick();
+                if (age == life - 5) {
+                    zone.flash();
+                }
+                return age < life;
+            }
             if (age == 2) {
                 float d = radius * 2f * 0.924f;
                 SaintFx.push(fillA, SaintFx.flat(center, d, 0.02f, d, 0), life - 2);
@@ -132,6 +149,9 @@ final class SaintProps {
 
         @Override
         public void remove() {
+            if (zone != null) {
+                zone.end();
+            }
             for (Display d : rim) {
                 SaintFx.kill(d);
             }
@@ -159,9 +179,21 @@ final class SaintProps {
             SaintFx.push(strip, new Matrix4f().translation(from).rotateY(yaw).scale(width, 0.02f, 0.01f).translate(-0.5f, 0, 0), 0);
             Matrix4f full = new Matrix4f().translation(from).rotateY(yaw).scale(width, 0.02f, len).translate(-0.5f, 0, 0);
             this.pending = full;
+            this.fx = fx;
+            this.from = new Vector3f(from.x, 0.09f, from.z);
+            this.to = new Vector3f(to.x, 0.09f, to.z);
+            this.width = width;
+            this.glow = crimson ? CRIMSON : GOLD;
+            // The path of the blow in the fights' one effect language: a ribbon runs down the lane ...
+            Fx.trail(fx.at(this.from), fx.at(this.to), glow, width * 0.5, Math.max(4, life - 4));
         }
 
         private Matrix4f pending;
+        private final SaintFx fx;
+        private final Vector3f from;
+        private final Vector3f to;
+        private final float width;
+        private final Color glow;
 
         @Override
         public boolean tick() {
@@ -172,6 +204,8 @@ final class SaintProps {
             }
             if (age == life - 4) {
                 SaintFx.glow(strip, WHITE);
+                // ... and turns white for the last beat: white means move.
+                Fx.trail(fx.at(from), fx.at(to), WHITE, width * 0.8, 5);
             }
             return age < life;
         }
@@ -198,6 +232,9 @@ final class SaintProps {
             this.r1 = r1;
             this.life = life;
             this.height = height;
+            // the same ring the Borderlands bosses throw: it runs over the boards with the wall
+            de.aetherion.bossengine.instance.rite.Fx.shock(fx.at(new Vector3f(center.x, 0.08f, center.z)), glow != null ? glow : Color.fromRGB(0xF0D9A8),
+                    Math.max(0.3, Math.min(r0, r1)), Math.max(r0, r1), Math.max(4, life - 2));
             int n = 20;
             for (int i = 0; i < n; i++) {
                 Display d = fx.block(material, glow, 15);
@@ -256,8 +293,8 @@ final class SaintProps {
             this.stay = stay;
             this.tiltX = (float) (Math.random() - 0.5) * 0.18f;
             this.tiltZ = (float) (Math.random() - 0.5) * 0.18f;
-            shaft = fx.block(Material.IRON_BLOCK, null, 15);
-            eye = fx.block(Material.GOLD_BLOCK, GOLD, 15);
+            shaft = fx.piece("needle", Material.IRON_BLOCK, null, 15);
+            eye = fx.piece("needle_eye", Material.GOLD_BLOCK, null, 15);
             push(26f, 0);
         }
 
@@ -374,7 +411,7 @@ final class SaintProps {
             this.to = new Vector3f(to);
             this.flight = Math.max(1, flight);
             this.sticks = sticks;
-            d = fx.block(Material.IRON_BLOCK, GOLD, 15);
+            d = fx.piece("bolt", Material.IRON_BLOCK, null, 15);
             SaintFx.push(d, needle(this.from), 0);
         }
 

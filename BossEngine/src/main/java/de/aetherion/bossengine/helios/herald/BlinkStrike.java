@@ -107,6 +107,9 @@ final class BlinkStrike extends Attack {
             ghostLine.set(old, new Vector3f(old).add(0f, 3.4f, 0f), 0.01f, 8);
             rig.visible(false);
             enc.score().at(new Vector3f(old).add(0f, 1.5f, 0f), Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1.7f);
+            blows.shed(stage.at(new Vector3f(old).add(0f, 1.2f, 0f)), 1.0, 8);
+            blows.lance(stage.at(new Vector3f(old).add(0f, 1.4f, 0f)), stage.at(new Vector3f(landing).add(0f, 1.4f, 0f)), 0.9);
+            blows.sign(stage.at(new Vector3f(landing).add(0f, 3.8f, 0f)), 0.9, mark);
             landLine.set(landing, new Vector3f(landing).add(0f, 3.4f, 0f), 0.02f, 0);
             landLine.set(landing, new Vector3f(landing).add(0f, 3.4f, 0f), 0.08f, mark);
             pad.set(new Vector3f(landing).add(0f, 0.03f, 0f), 0.2f, 0.02f, 0f, 0);
@@ -178,6 +181,9 @@ final class BlinkStrike extends Attack {
         float yaw = HMath.angleOf(aim.x - landing.x, aim.z - landing.z);
         arc.arc(new Vector3f(landing).add(0f, 1.1f, 0f), new Quaternionf(), REACH, 0.12f, 0.12f,
                 yaw - HALF_CONE, yaw + HALF_CONE, 1);
+        blows.cut(stage.at(new Vector3f(landing).add(0f, 1.1f, 0f)),
+                new org.bukkit.util.Vector(aim.x - landing.x, 0, aim.z - landing.z), REACH,
+                -Math.toDegrees(HALF_CONE), Math.toDegrees(HALF_CONE), 5);
         enc.score().at(landing, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
         enc.score().at(landing, Sound.ITEM_TRIDENT_RIPTIDE_1, 1f, 1.3f);
         enc.score().at(landing, Sound.ENTITY_BREEZE_WIND_BURST, 0.7f, 0.8f);

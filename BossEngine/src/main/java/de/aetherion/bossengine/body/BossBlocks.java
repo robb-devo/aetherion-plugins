@@ -224,8 +224,7 @@ public final class BossBlocks {
         if (set == null || blocks.isEmpty()) {
             return;
         }
-        if (piece == null && material != null
-                && ground.getOrDefault(set, Set.of()).contains(material.name().toLowerCase(Locale.ROOT))) {
+        if (material != null && ground.getOrDefault(set, Set.of()).contains(material.name().toLowerCase(Locale.ROOT))) {
             return;     // the ground of its island: it is meant to be the block
         }
         String what = set + (piece == null ? "" : "/" + piece) + (material == null ? "" : " as " + material.name().toLowerCase(Locale.ROOT));

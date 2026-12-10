@@ -109,6 +109,9 @@ public final class WorldEaterDirector {
     private final BossInstance instance;
 
     private WeFx fx;
+    /** Its blows in the fights' one effect language: the bite, the breath, what it spits. */
+    private final de.aetherion.bossengine.instance.rite.Beats blows =
+            new de.aetherion.bossengine.instance.rite.Beats(de.aetherion.bossengine.instance.rite.Beats.NIHIL);
     private WeProps props;
     private FakeBlocks paint;
     private Serpent serpent;
@@ -419,6 +422,7 @@ public final class WorldEaterDirector {
         endMove();
         clearSpills();
         props.clear();
+        blows.clear();
         tells.clear();
         tell = null;
         broken = false;
@@ -489,6 +493,7 @@ public final class WorldEaterDirector {
         }
         render();
         props.tick();
+        blows.tick();
         if (tell != null && serpent != null && serpent.spawned()) {
             tell.move(fx.at(overSkull()));
         }
@@ -790,6 +795,7 @@ public final class WorldEaterDirector {
             rift.open(smooth(window(t, 30, 72)));
         }
         if (t == 30) {
+            blows.blast(fx.at(riftAt), 8.0);
             fx.scoreFrom(riftAt, Sound.BLOCK_END_PORTAL_SPAWN, 1.6f, 0.5f);
             fx.scoreFrom(riftAt, Sound.BLOCK_GLASS_BREAK, 2f, 0.5f);
         }
@@ -810,6 +816,7 @@ public final class WorldEaterDirector {
             serpent.brow(true);
             arrival = arrivalPath(start);
             arrivalAt = 0f;
+            blows.gather(fx.at(start), 8.0, 20);
             fx.scoreFrom(start, Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 0.5f);
             fx.scoreFrom(start, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 2f, 0.5f);
         }
@@ -843,6 +850,8 @@ public final class WorldEaterDirector {
             }
             serpent.jaw(r < 6 ? 0.3f : r < 44 ? 1.25f : 0.2f);
             if (r == 6) {
+                blows.arrival(fx.at(new Vector3f(0f, 0f, 0f)), 8.0);
+                blows.sign(fx.at(overSkull()), 3.0, 40);
                 fx.score(Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 0.45f);
                 fx.score(Sound.ENTITY_WARDEN_ROAR, 1f, 0.5f);
                 fx.score(Sound.ENTITY_RAVAGER_ROAR, 0.8f, 0.5f);
@@ -1069,6 +1078,7 @@ public final class WorldEaterDirector {
                 Vector3f tp = p == null ? new Vector3f(serpent.pos).fma(8f, serpent.fwd) : stage(p);
                 if (stepTick == 0) {
                     serpent.brow(true);
+                    blows.gather(fx.at(serpent.browPoint()), 4.0, 16);
                     fx.sound(serpent.browPoint(), Sound.ENTITY_WARDEN_SNIFF, 2.5f, 0.5f);
                     fx.sound(serpent.browPoint(), Sound.ENTITY_ENDERMAN_STARE, 1.4f, 0.5f);
                     tell = tells.parry(fx.at(overSkull()), aim + 7, TELL_SIZE);
@@ -1099,6 +1109,7 @@ public final class WorldEaterDirector {
                     mC.y = 0.5f;
                     mD.set(dir);
                     swimTo(mC, new Vector3f(dir.x, -0.35f, dir.z), speed, 0.3f);
+                    blows.lance(fx.at(serpent.skullCenter()), fx.at(new Vector3f(mB.x, 1.0f, mB.z)), 2.4);
                     fx.sound(serpent.pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2.5f, 0.4f);
                     fx.sound(serpent.pos, Sound.ITEM_ELYTRA_FLYING, 2f, 1.2f);
                     serpent.lookForward();
@@ -1146,6 +1157,7 @@ public final class WorldEaterDirector {
                 if (stepTick == 0) {
                     Vector3f out = flat(serpent.pos);
                     swimTo(rim(out, 10f, -14f), new Vector3f(out.x, -0.6f, out.z), 1.1f, 0.6f);
+                    blows.shed(fx.at(serpent.mouth()), 2.0, 8);
                     fx.sound(serpent.mouth(), Sound.BLOCK_ROOTED_DIRT_BREAK, 2f, 0.4f);
                     fx.blockDust(serpent.mouth(), Material.DIRT, 12, 1.2);
                 }
@@ -1228,6 +1240,7 @@ public final class WorldEaterDirector {
                 mB.set(tp.x, 0f, tp.z);
                 props.add(new WeProps.Circle(fx, mB, 3.2f, wind + 4, Material.BLACK_STAINED_GLASS, WeProps.VOID));
                 tell = tells.roll(fx.at(overSkull()), wind + 4, TELL_SIZE);
+                blows.gather(fx.at(skull), 3.5, 10);
                 fx.sound(skull, Sound.ENTITY_WARDEN_ROAR, 2.2f, 0.7f);
             } else {
                 tell = tells.parry(fx.at(overSkull()), wind + 3, TELL_SIZE);
@@ -1255,6 +1268,8 @@ public final class WorldEaterDirector {
             mC.set(mB).fma(1.2f, dir);
             mC.y = red ? 0.4f : mB.y;
             swimTo(mC, new Vector3f(dir.x, red ? -0.4f : -0.1f, dir.z), speed, 0.25f);
+            blows.cut(fx.at(serpent.skullCenter()), new Vector(serpent.fwd.x, 0, serpent.fwd.z), 3.2, -70, 70, 4,
+                    red ? blows.look().deep() : blows.look().main());
             fx.sound(serpent.pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2f, red ? 0.5f : 0.8f);
         }
         boolean done = swim();
@@ -1303,6 +1318,7 @@ public final class WorldEaterDirector {
                 strike(p, power, serpent.skullCenter(), 0.9f, 0.35f, key, 10, false);
             }
         }
+        blows.blast(fx.at(new Vector3f(at).add(0f, 1.0f, 0f)), 1.6);
         fx.sound(at, Sound.ENTITY_EVOKER_FANGS_ATTACK, 2.5f, 0.6f);
         fx.sound(at, Sound.ENTITY_GENERIC_EAT, 2.5f, 0.5f);
     }
@@ -1332,6 +1348,8 @@ public final class WorldEaterDirector {
                     serpent.brow(false);
                     serpent.lookForward();
                     Vector3f skull = serpent.skullCenter();
+                    blows.blast(fx.at(skull), 3.4, WeProps.WHITE);
+                    blows.sign(fx.at(overSkull()), 2.0, 30, WeProps.WHITE);
                     fx.sound(skull, Sound.ENTITY_ENDER_DRAGON_HURT, 3f, 0.4f);
                     fx.sound(skull, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 3f, 0.4f);
                     fx.sound(skull, Sound.ITEM_SHIELD_BREAK, 2.5f, 0.5f);
@@ -1350,6 +1368,7 @@ public final class WorldEaterDirector {
                     serpent.jaw(0.55f);
                     Vector3f ground = new Vector3f(mB.x, 0f, mB.z);
                     props.add(new WeProps.Shockwave(fx, ground, 0.6f, 7f, 0.8f, 12, Material.DIRT, null));
+                    blows.landing(fx.at(ground), 4.0);
                     fx.sound(ground, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.5f);
                     fx.sound(ground, Sound.BLOCK_ROOTED_DIRT_BREAK, 3f, 0.4f);
                 }
@@ -1366,6 +1385,7 @@ public final class WorldEaterDirector {
                 if (stepTick == 0) {
                     broken = false;
                     serpent.eyes(WeProps.VOID);
+                    blows.gather(fx.at(serpent.skullCenter()), 5.0, 14);
                     fx.sound(serpent.skullCenter(), Sound.ENTITY_ENDER_DRAGON_GROWL, 3f, 0.5f);
                     fx.sound(serpent.mouth(), Sound.BLOCK_ROOTED_DIRT_BREAK, 2f, 0.4f);
                     if (phase >= 4) {
@@ -1437,6 +1457,7 @@ public final class WorldEaterDirector {
                 float speed = phase >= 3 ? 1.95f : 1.75f;
                 if (stepTick == 0) {
                     swimTo(new Vector3f(mB), new Vector3f(mD), speed, 0.2f);
+                    blows.cut(fx.at(serpent.skullCenter()), new Vector(serpent.fwd.x, 0, serpent.fwd.z), 5.4, -90, 90, 6);
                     fx.sound(serpent.pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2.5f, 0.5f);
                     fx.sound(serpent.pos, Sound.ITEM_ELYTRA_FLYING, 2.5f, 0.8f);
                 }
@@ -1465,6 +1486,10 @@ public final class WorldEaterDirector {
                 }
                 if (stepTick % 2 == 0) {
                     mow(serpent.pos, 1.8f);
+                    blows.spark(fx.at(serpent.pos), 1.2);
+                    if (stepTick % 4 == 0) {
+                        blows.shed(fx.at(serpent.pos), 1.4, 4);
+                    }
                 }
                 if (done) {
                     next();
@@ -1584,6 +1609,7 @@ public final class WorldEaterDirector {
                     controls.add(new Vector3f(mA.x, -42f, mA.z));
                     controls.add(below);
                     swimPath(SplinePath.through(controls, 16), 1.6f);
+                    blows.sign(fx.at(new Vector3f(mA.x, 6f, mA.z)), 3.0, 40, WeProps.CHUNK_YELLOW);
                     fx.sound(mA, Sound.BLOCK_BEACON_POWER_SELECT, 2f, 0.5f);
                     // The red "!!" hangs over the chunk itself: the ground is the attack.
                     tells.roll(fx.at(new Vector3f(mA.x, 5f, mA.z)), warn, TELL_SIZE);
@@ -1603,6 +1629,7 @@ public final class WorldEaterDirector {
                 }
                 if (stepTick == warn - 12 && mark != null) {
                     mark.flash();
+                    blows.pulse(fx.at(new Vector3f(mA.x, 0f, mA.z)), 12.0, 1.0, 12, WeProps.CHUNK_YELLOW);
                     fx.sound(mA, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 2f, 0.5f);
                 }
                 if (stepTick >= warn) {
@@ -1615,6 +1642,8 @@ public final class WorldEaterDirector {
                     serpent.jaw(1.2f);
                     serpent.lookForward();
                     swimTo(new Vector3f(mA.x, 9f, mA.z), new Vector3f(0f, 1f, 0.2f), 3.0f, 0.2f);
+                    blows.blast(fx.at(new Vector3f(mA.x, 2f, mA.z)), 8.0);
+                    blows.pulse(fx.at(new Vector3f(mA.x, 0f, mA.z)), 1.0, 16.0, 14);
                     fx.score(Sound.ENTITY_GENERIC_EXPLODE, 0.7f, 0.5f);
                     fx.sound(mA, Sound.ENTITY_ENDER_DRAGON_GROWL, 3f, 0.6f);
                     fx.sound(mA, Sound.BLOCK_ROOTED_DIRT_BREAK, 3f, 0.5f);
@@ -1633,6 +1662,7 @@ public final class WorldEaterDirector {
             case 2 -> {
                 if (stepTick == 0) {
                     serpent.snap();
+                    blows.blast(fx.at(serpent.mouth()), 2.4);
                     fx.sound(serpent.mouth(), Sound.ENTITY_GENERIC_EAT, 3f, 0.5f);
                     fx.sound(serpent.mouth(), Sound.ENTITY_GENERIC_EAT, 3f, 0.6f);
                 }
@@ -1651,6 +1681,7 @@ public final class WorldEaterDirector {
                     swim();
                 }
                 if (stepTick == 30) {
+                    blows.shed(fx.at(serpent.mouth()), 2.0, 8);
                     fx.sound(serpent.mouth(), Sound.ENTITY_PLAYER_BURP, 3f, 0.5f);
                     fx.blockDust(serpent.mouth(), Material.GRASS_BLOCK, 12, 0.8);
                     expose(46);
@@ -1780,12 +1811,16 @@ public final class WorldEaterDirector {
                 if (stepTick == 0) {
                     serpent.jaw(1.2f);
                     expose(dur);
+                    blows.gather(fx.at(mouth), 9.0, 30);
                     fx.sound(mouth, Sound.ITEM_ELYTRA_FLYING, 3f, 0.6f);
                     if (taught.add("inhale")) {
                         fx.actionBar("&bIt is breathing in. &fCrouch to brace.");
                     }
                 }
                 if (stepTick % 12 == 0) {
+                    // The pull, seen: a ring runs in over the ground toward the mouth.
+                    blows.pulse(fx.at(new Vector3f(mouth.x, 0f, mouth.z)), 16.0, 2.0, 12);
+                    blows.gather(fx.at(mouth), 7.0, 12);
                     fx.sound(mouth, Sound.ENTITY_BREEZE_INHALE, 3f, 0.5f);
                     fx.sound(mouth, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 2f, 0.5f);
                 }
@@ -1805,6 +1840,7 @@ public final class WorldEaterDirector {
                     if (dist < 3.3f && pp.y < mouth.y + 2.5f && pp.y > mouth.y - 3f) {
                         serpent.snap();
                         strike(pl, 150, mouth, 1.7f, 0.7f, "inhale", 40, true);
+                        blows.blast(fx.at(mouth), 2.6);
                         fx.sound(mouth, Sound.ENTITY_EVOKER_FANGS_ATTACK, 3f, 0.5f);
                         next();
                         return;
@@ -1835,6 +1871,7 @@ public final class WorldEaterDirector {
             default -> {
                 if (stepTick == 0) {
                     serpent.snap();
+                    blows.shed(fx.at(serpent.mouth()), 2.0, 8);
                     fx.sound(serpent.mouth(), Sound.ENTITY_GENERIC_EAT, 3f, 0.5f);
                     swimTo(rim(mD, 12f, -14f), new Vector3f(mD.x, -0.7f, mD.z), 1.1f, 0.6f);
                 }
@@ -1912,6 +1949,7 @@ public final class WorldEaterDirector {
                     mC.set(a).fma(exitDistance(a, mD, 2f), mD);
                     mC.y = 0f;
                     props.add(new WeProps.Lane(fx, mB, mC, 3.6f, 8, charge - 2, charge + 28, Material.BLACK_CONCRETE, WeProps.VOID));
+                    blows.gather(fx.at(serpent.mouth()), 7.0, charge);
                     fx.sound(serpent.mouth(), Sound.ENTITY_WARDEN_SONIC_CHARGE, 3f, 0.55f);
                     fx.sound(serpent.mouth(), Sound.BLOCK_BEACON_AMBIENT, 2.2f, 0.5f);
                     fx.score(Sound.AMBIENT_CAVE, 0.85f, 0.45f);
@@ -1927,6 +1965,7 @@ public final class WorldEaterDirector {
                     fx.particle(Particle.REVERSE_PORTAL, serpent.mouth(), 4, 0.8, 0.05);
                 }
                 if (stepTick == charge / 2) {
+                    blows.gather(fx.at(serpent.mouth()), 4.0, 8);
                     fx.sound(serpent.mouth(), Sound.ENTITY_WARDEN_HEARTBEAT, 2.4f, 0.5f);
                     fx.score(Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.7f, 0.45f);
                 }
@@ -1942,6 +1981,8 @@ public final class WorldEaterDirector {
                 if (stepTick == 0) {
                     beamCore = fx.block(Material.BLACK_CONCRETE, null, 15);
                     beamShell = fx.block(Material.PURPLE_STAINED_GLASS, WeProps.VOID, 15);
+                    blows.blast(fx.at(serpent.mouth()), 3.6);
+                    blows.lance(fx.at(serpent.mouth()), fx.at(mC), 3.2);
                     fx.sound(serpent.mouth(), Sound.ENTITY_WARDEN_SONIC_BOOM, 3.5f, 0.45f);
                     fx.sound(serpent.mouth(), Sound.ENTITY_GENERIC_EXPLODE, 2.4f, 0.45f);
                     fx.sound(serpent.mouth(), Sound.ENTITY_ENDER_DRAGON_GROWL, 2.8f, 0.4f);
@@ -1967,6 +2008,8 @@ public final class WorldEaterDirector {
                     }
                 }
                 if (stepTick % 4 == 0) {
+                    blows.spark(fx.at(end), 1.4);
+                    blows.shed(fx.at(end), 1.2, 4);
                     fx.sound(end, Sound.BLOCK_ROOTED_DIRT_BREAK, 2.2f, 0.45f);
                     fx.sound(end, Sound.BLOCK_STONE_BREAK, 1.4f, 0.4f);
                 }
@@ -1981,6 +2024,7 @@ public final class WorldEaterDirector {
                     WeFx.push(beamCore, WeFx.beam(mouth, end, 0.01f), 6);
                     WeFx.push(beamShell, WeFx.beam(mouth, end, 0.02f), 6);
                     serpent.jaw(0.1f);
+                    blows.landing(fx.at(new Vector3f(end.x, 0f, end.z)), 3.0);
                     fx.sound(end, Sound.BLOCK_ANVIL_LAND, 1.6f, 0.35f);
                     fx.sound(end, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.55f);
                     fx.score(Sound.AMBIENT_CAVE, 0.7f, 0.4f);
@@ -1993,6 +2037,7 @@ public final class WorldEaterDirector {
                     swimTo(rim(mA, 12f, -14f), new Vector3f(-mD.x, -0.7f, -mD.z), 1.1f, 0.6f);
                 }
                 if (stepTick == 12) {
+                    blows.shed(fx.at(mC), 2.4, 8);
                     fx.sound(mC, Sound.BLOCK_ROOTED_DIRT_BREAK, 2f, 0.35f);
                     fx.sound(mC, Sound.BLOCK_GRAVEL_BREAK, 1.6f, 0.4f);
                 }
@@ -2067,6 +2112,7 @@ public final class WorldEaterDirector {
                 }
                 swim();
                 if (stepTick % 7 == 0) {
+                    blows.gather(fx.at(serpent.throat()), 3.0, 12);
                     fx.sound(serpent.throat(), Sound.ENTITY_GENERIC_DRINK, 2.5f, 0.5f);
                 }
                 if (leg == null) {
@@ -2096,6 +2142,7 @@ public final class WorldEaterDirector {
                     Serpent.World w = spitting;
                     Vector3f at = new Vector3f(mB);
                     lobs.add(new Lob(m, serpent.mouth(), at, 16, 7f, 2.6f, () -> land(w, at)));
+                    blows.blast(fx.at(serpent.mouth()), 2.0);
                     fx.sound(serpent.mouth(), Sound.ENTITY_LLAMA_SPIT, 3f, 0.5f);
                     fx.sound(serpent.mouth(), Sound.ENTITY_WITHER_SHOOT, 1.5f, 0.5f);
                     next();
@@ -2146,6 +2193,7 @@ public final class WorldEaterDirector {
             }
         }
         Material top = w == null ? Material.DIRT : w.top();
+        blows.landing(fx.at(new Vector3f(at.x, 0f, at.z)), 5.5);
         fx.sound(at, top.createBlockData().getSoundGroup().getBreakSound(), 3f, 0.5f);
         fx.sound(at, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.7f);
         fx.blockDust(new Vector3f(at).add(0f, 0.4f, 0f), top, 24, 2.2);
@@ -2179,6 +2227,7 @@ public final class WorldEaterDirector {
                     mB.set(tp.x, 0f, tp.z);
                     serpent.brow(true);
                     serpent.eyes(Color.fromRGB(248, 0, 248));
+                    blows.sign(fx.at(new Vector3f(mB.x, 3f, mB.z)), 2.4, 30);
                     fx.sound(mB, Sound.ENTITY_ENDERMAN_STARE, 2f, 0.5f);
                 }
                 serpent.faceTo(new Vector3f(mB).sub(serpent.pos), 0.08f);
@@ -2192,6 +2241,8 @@ public final class WorldEaterDirector {
                 }
                 if (stepTick >= stare) {
                     addSpill(new Spill(fx, paint, null, Spill.Kind.UNMADE, mB, 6f, 300, floorY, "unmade" + clock));
+                    blows.blast(fx.at(new Vector3f(mB.x, 1f, mB.z)), 6.0);
+                    blows.pulse(fx.at(new Vector3f(mB.x, 0f, mB.z)), 6.0, 0.5, 10);
                     fx.sound(mB, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 3f, 0.5f);
                     fx.sound(mB, Sound.BLOCK_BEACON_DEACTIVATE, 2f, 0.5f);
                     if (taught.add("unmade")) {
@@ -2284,6 +2335,7 @@ public final class WorldEaterDirector {
         private final float size;
         private final Runnable onLand;
         private int age;
+        private Vector3f was;
 
         Lob(Material m, Vector3f from, Vector3f to, int flight, float height, float size, Runnable onLand) {
             this.d = fx.block(m, null, 15);
@@ -2301,6 +2353,10 @@ public final class WorldEaterDirector {
             float u = Math.min(1f, age / (float) flight);
             Vector3f at = WeMath.lerp(from, to, u, new Vector3f());
             at.y += WeMath.arc(u) * height;
+            if (was != null) {
+                blows.ribbon(fx.at(was), fx.at(at), size * 0.8);
+            }
+            was = new Vector3f(at);
             WeFx.push(d, WeFx.cube(at, size * lerp(0.4f, 1f, Math.min(1f, u * 2f)), new Quaternionf().rotateXYZ(u * 4f, u * 3f, 0f)), 1);
             if (age >= flight) {
                 remove();
@@ -2433,6 +2489,7 @@ public final class WorldEaterDirector {
             serpent.jaw(Math.min(1.25f, (k - 60) / 18f));
         }
         if (k == 70) {
+            blows.gather(fx.at(serpent.skullCenter()), 10.0, 30);
             fx.score(Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 0.5f);
         }
         if (k == 80) {
@@ -2459,6 +2516,7 @@ public final class WorldEaterDirector {
         }
         if (k == 150) {
             serpent.snap();
+            blows.turning(fx.at(serpent.skullCenter()), 5.0, blows.look().deep());
             freeze = 6;
             fx.silence();
         }
@@ -2524,6 +2582,7 @@ public final class WorldEaterDirector {
             for (int i = 0; i < serpent.vertebrae(); i++) {
                 serpent.paintTop(i, null);
             }
+            blows.turning(fx.at(serpent.skullCenter()), 5.0, WeProps.CHUNK_CYAN);
             fx.score(Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 1f, 0.5f);
             fx.title("", "&dIt is eating the rules.", 6, 40, 16);
         }
@@ -2625,6 +2684,8 @@ public final class WorldEaterDirector {
             fx.sound(serpent.mouth(), Sound.ENTITY_EVOKER_FANGS_ATTACK, 3f, 0.5f);
         }
         if (k == 200) {
+            blows.turning(fx.at(new Vector3f(0f, 2f, 0f)), 8.0, blows.look().deep());
+            blows.pulse(fx.at(new Vector3f(0f, 0f, 0f)), 1.0, 30.0, 26);
             fx.score(Sound.ENTITY_WARDEN_ROAR, 1f, 0.5f);
             if (taught.add("ouroboros")) {
                 fx.actionBar("&5It is eating its own tail, and the world with it. &fHurt it: it brings the tail back up.");
@@ -2763,6 +2824,7 @@ public final class WorldEaterDirector {
         }
         // Nothing left to swallow but the world itself.
         fx.title("", "&4It ate the world.", 4, 30, 10);
+        blows.blast(fx.at(new Vector3f(0f, 2f, 0f)), 10.0, blows.look().deep());
         fx.score(Sound.ENTITY_WARDEN_SONIC_BOOM, 1f, 0.5f);
         for (Player p : fx.targets()) {
             strike(p, 200, new Vector3f(), 0f, 0.6f, "worldend", 80, true);
@@ -2790,6 +2852,8 @@ public final class WorldEaterDirector {
         fx.sound(mouth, Sound.ENTITY_WARDEN_HURT, 3.2f, 0.45f);
         fx.sound(mouth, Sound.ENTITY_ENDER_DRAGON_HURT, 2.2f, 0.55f);
         fx.sound(mouth, Sound.ENTITY_LLAMA_SPIT, 2.6f, 0.4f);
+        blows.blast(fx.at(mouth), 3.0);
+        blows.pulse(fx.at(new Vector3f(0f, 0f, 0f)), 1.0, 20.0, 20);
         fx.score(Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.55f, 0.55f);
         fx.stream(Particle.END_ROD, mouth, tip, 1.1);
         serpent.skull.kick(-0.2f, 0f, 0f);
@@ -2853,6 +2917,8 @@ public final class WorldEaterDirector {
                     serpent.skull.kick(-0.25f, 0f, 0f);
                     fx.sound(serpent.pos, Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 0.7f);
                     tell = tells.parry(fx.at(overSkull()), rear + 4, TELL_SIZE);
+                    // It rears: the dark it is made of runs into the jaw.
+                    blows.gather(fx.at(serpent.mouth()), 2.6, rear);
                 }
                 serpent.faceTo(new Vector3f(tp).sub(serpent.pos), 0.12f);
                 serpent.look(new Vector3f(tp).add(0f, 1f, 0f), 0.8f, 0.25f);
@@ -2871,6 +2937,8 @@ public final class WorldEaterDirector {
                     mC.set(mB).fma(1.5f, dir);
                     serpent.jaw(1.1f);
                     swimTo(mC, dir, 2.1f, 0.3f);
+                    // The strike itself: one line from the jaw to where it snaps shut.
+                    blows.lance(fx.at(serpent.mouth()), fx.at(mC), 2.6);
                 }
                 boolean done = swim();
                 if (mI == 0 && tell != null) {
@@ -2924,6 +2992,7 @@ public final class WorldEaterDirector {
             props.clear();
             freeze = 12;
             leg = null;
+            blows.ending(fx.at(new Vector3f(0f, 2f, 0f)), 5.0, 0);
             fx.score(Sound.ENTITY_ENDER_DRAGON_HURT, 1f, 0.5f);
             fx.score(Sound.BLOCK_BELL_RESONATE, 1f, 0.5f);
             if (!inRing) {
@@ -2961,6 +3030,7 @@ public final class WorldEaterDirector {
                 serpent.hideBody(true);
                 serpent.brow(true);
                 serpent.eyes(WeProps.WHITE);
+                blows.ending(fx.at(serpent.skullCenter()), 3.0, 1);
                 fx.score(Sound.ENTITY_WARDEN_HEARTBEAT, 1f, 0.5f);
             }
             if (u < 40) {
@@ -3000,6 +3070,8 @@ public final class WorldEaterDirector {
                 relicDir.clear();
                 fx.silence();
                 // The implosion lands: one violet shock across the island, one boom, then nothing.
+                blows.ending(fx.at(mD), 4.0, 3);
+                blows.blast(fx.at(mD), 8.0);
                 fx.score(Sound.ENTITY_WARDEN_SONIC_BOOM, 1f, 0.5f);
                 fx.particle(Particle.SONIC_BOOM, mD, 1, 0.0, 0);
                 fx.particle(Particle.END_ROD, mD, 40, 0.2, 0.6);
@@ -3042,6 +3114,7 @@ public final class WorldEaterDirector {
             WeFx.push(d, WeFx.cube(c, 0.05f, new Quaternionf()), 0);
             relics.add(d);
         }
+        blows.ending(fx.at(c), 3.6, 2);
         fx.score(Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 0.4f);
         fx.score(Sound.ENTITY_WITHER_DEATH, 0.5f, 0.5f);
         fx.particle(Particle.END_ROD, c, 30, 0.3, 0.35);
@@ -3339,6 +3412,9 @@ public final class WorldEaterDirector {
                 return true;
             }
         }
+        if (power > 0) {
+            blows.wound(p, 2.0);
+        }
         if (knock > 0f || lift > 0f) {
             Vector3f pp = stage(p);
             Vector3f dir = new Vector3f(pp.x - from.x, 0f, pp.z - from.z);
@@ -3369,6 +3445,7 @@ public final class WorldEaterDirector {
         serpent.skull.kick(-0.45f, (ThreadLocalRandom.current().nextFloat() - 0.5f) * 0.4f, 0f);
         serpent.jaw.kick(0.6f, 0f, 0f);
         Vector3f skull = serpent.skullCenter();
+        blows.blast(fx.at(skull), 2.2, WeProps.WHITE);
         fx.sound(skull, Sound.BLOCK_ANVIL_LAND, 1.6f, 0.5f);
         fx.sound(skull, Sound.ENTITY_ENDER_DRAGON_HURT, 1.8f, 0.45f);
         fx.sound(skull, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 2f, 0.6f);
@@ -3391,6 +3468,8 @@ public final class WorldEaterDirector {
                 strike(p, power, ground, 1.3f, 0.7f, key, 20, peril);
             }
         }
+        blows.landing(fx.at(ground), radius);
+        blows.blast(fx.at(new Vector3f(ground).add(0f, 1.2f, 0f)), radius * 0.7f);
         fx.sound(ground, Sound.ENTITY_EVOKER_FANGS_ATTACK, 3f, 0.5f);
         fx.sound(ground, Sound.ENTITY_GENERIC_EAT, 3f, 0.4f);
         fx.sound(ground, Sound.BLOCK_ROOTED_DIRT_BREAK, 3f, 0.5f);

@@ -38,6 +38,7 @@ final class PlatformFall extends Attack {
     private DyingStar.Taken rock;
     private final Vector3f rockFrom = new Vector3f();
     private final Vector3f rockTo = new Vector3f();
+    private Vector3f rockWas;
 
     PlatformFall(HeraldScript s) {
         super(s);
@@ -127,6 +128,7 @@ final class PlatformFall extends Attack {
                 enc.camera().shakeFrom(rockTo, 14f, 3);
             }
             flyRock(f);
+            blows.ground(stage.at(rockTo.x, 0f, rockTo.z), 3.2, t >= dropAt - 6);
         }
         if (t == dropAt) {
             drop();
@@ -165,6 +167,7 @@ final class PlatformFall extends Attack {
                 arena.restore(cells.get(i));
                 arena.markSector(sec[0], sec[1], Arena.SectorState.INTACT);
             }
+            blows.pulse(stage.at(rockTo.x, 0f, rockTo.z), 0.6, 5.0, 12);
             enc.score().at(rockTo, Sound.BLOCK_STONE_PLACE, 1f, 0.6f);
             enc.score().at(rockTo, Sound.BLOCK_BEACON_POWER_SELECT, 0.7f, 1.2f);
             return true;
@@ -182,6 +185,12 @@ final class PlatformFall extends Attack {
         Vector3f at = HMath.bezier(rockFrom, mid, rockTo, HMath.inQuad(launch), new Vector3f());
         Quaternionf rot = new Quaternionf().rotateXYZ(t * 0.2f, t * 0.13f, 0f);
         stage.push(rock.display(), HeliosStage.cube(at, rock.size() * (1f + launch * 0.6f), rot), 2);
+        if (launch > 0f) {
+            if (rockWas != null) {
+                blows.ribbon(stage.at(rockWas), stage.at(at), 1.4);
+            }
+            rockWas = new Vector3f(at);
+        }
         if (launch > 0f) {
             HeliosStage.material(rock.display(), Material.MAGMA_BLOCK);
             HeliosStage.brightness(rock.display(), 15);
@@ -203,6 +212,8 @@ final class PlatformFall extends Attack {
         if (rock != null && rock.display() != null) {
             stage.push(rock.display(), HeliosStage.gone(rockTo), 2);
         }
+        blows.landing(stage.at(rockTo.x, 0f, rockTo.z), 3.2);
+        blows.shed(stage.at(rockTo), 2.4, 12);
         enc.score().at(rockTo, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.6f);
         enc.score().at(rockTo, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.2f, 0.7f);
         enc.score().at(rockTo, Sound.BLOCK_DEEPSLATE_BRICKS_BREAK, 1f, 0.5f);

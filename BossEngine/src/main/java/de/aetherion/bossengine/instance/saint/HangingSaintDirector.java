@@ -112,6 +112,9 @@ public final class HangingSaintDirector {
     private final BossInstance instance;
 
     private SaintFx fx;
+    /** Her blows in the fights' one effect language: wakes of the needles, landings, cut threads. */
+    private final de.aetherion.bossengine.instance.rite.Beats blows =
+            new de.aetherion.bossengine.instance.rite.Beats(de.aetherion.bossengine.instance.rite.Beats.SAINT);
     private SaintStage stage;
     private StageDressing dressing;
     private SaintBody body;
@@ -283,6 +286,7 @@ public final class HangingSaintDirector {
         }
         endMove();
         props.clear();
+        blows.clear();
         music.stop();
         if (body != null) {
             body.rig.remove();
@@ -374,6 +378,7 @@ public final class HangingSaintDirector {
 
         animate();
         props.tick();
+        blows.tick();
         music.tick();
         dressing.tick();
         placeHitbox();
@@ -781,6 +786,8 @@ public final class HangingSaintDirector {
             dressing.applause(0.4f + arc(window(t, 142, 164)) * 0.6f);
         }
         if (t == 152) {
+            blows.arrival(fx.at(new Vector3f(pos.x, 0f, pos.z)), 4.2);
+            blows.sign(fx.at(new Vector3f(pos).add(0, 1.2f, 0)), 2.4, 30);
             fx.title("&f&lSeraphine", "&6the Hanging Saint", 12, 50, 20);
             fx.score(Sound.BLOCK_BELL_USE, 1f, 0.5f);
         }
@@ -822,6 +829,7 @@ public final class HangingSaintDirector {
         if (t != at) {
             return;
         }
+        blows.gather(fx.at(new Vector3f(pos)), 3.2, 12);
         Skeleton rig = body.rig;
         rig.solve();
         for (Skeleton.Piece p : rig.pieces()) {
@@ -1096,6 +1104,8 @@ public final class HangingSaintDirector {
             fx.sound(pos, Sound.BLOCK_BELL_USE, 1.3f, 1.4f);
             body.springsSharp();
             body.poseDive();
+            // The strings go taut over the spot: a sign of gold where she will let go.
+            blows.sign(fx.at(new Vector3f(mB.x, 14.5f, mB.z)), 2.0, 12);
         }
         if (k > 34 && k < 44) {
             pos.x = lerp(pos.x, mB.x, 0.3f);
@@ -1114,6 +1124,8 @@ public final class HangingSaintDirector {
             hand.open();
             fx.sound(pos, Sound.BLOCK_TRIPWIRE_DETACH, 1.5f, 0.6f);
             fx.sound(pos, Sound.ENTITY_PHANTOM_SWOOP, 1.6f, 0.7f);
+            // Dropped: the line she falls along.
+            blows.lance(fx.at(new Vector3f(mB.x, 14.5f, mB.z)), fx.at(new Vector3f(mB.x, 2.2f, mB.z)), 2.2);
         }
         if (k >= 44 && k < 49) {
             float f = inCubic(window(k, 44, 49));
@@ -1225,6 +1237,7 @@ public final class HangingSaintDirector {
             body.poseReap(dirSign * (float) Math.sin(PI * local));
             float bottom = Math.abs(local - 0.5f);
             if (bottom < 0.04f) {
+                blows.cut(needleRing(), facing(), needleReach(), -120, 120, 6);
                 fx.sound(pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.6f, 0.5f);
                 fx.sound(pos, Sound.ITEM_TRIDENT_RIPTIDE_1, 1.2f, 0.8f);
             }
@@ -1311,6 +1324,7 @@ public final class HangingSaintDirector {
                 hand.curl(i % 5, 0.2f);
             }
             if (t == at + fall) {
+                blows.landing(fx.at(new Vector3f(base.x, 0f, base.z)), 1.6);
                 fx.sound(base, Sound.BLOCK_WOOD_BREAK, 1.6f, 0.5f);
                 fx.sound(base, Sound.ITEM_TRIDENT_HIT_GROUND, 1.6f, 0.6f);
                 fx.sound(base, Sound.BLOCK_ANVIL_LAND, 0.5f, 1.4f);
@@ -1434,6 +1448,7 @@ public final class HangingSaintDirector {
                 hitNeedles(90, 1.1f, "pir", 8);
             }
             if (s % 8 == 0) {
+                blows.cut(needleRing(), facing(), needleReach(), 0, 360, 8);
                 fx.sound(pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 0.7f + mG);
             }
             return;
@@ -1492,6 +1507,11 @@ public final class HangingSaintDirector {
             }
             fx.sound(new Vector3f(mA.x, 20f, mA.z), Sound.ENTITY_WARDEN_HEARTBEAT, 2f, 0.5f);
             fx.sound(pos, Sound.BLOCK_TRIPWIRE_DETACH, 1.2f, 0.5f);
+            // The Hand lets her fall and gathers itself over the spot.
+            blows.gather(fx.at(new Vector3f(mB.x, 13f, mB.z)), 4.2, 26);
+        }
+        if (t == 29) {
+            blows.lance(fx.at(new Vector3f(mB.x, 15.5f, mB.z)), fx.at(new Vector3f(mB.x, 1.6f, mB.z)), 4.6);
         }
         // She crumples: nobody is holding her strings.
         if (t < 90) {
@@ -1514,6 +1534,7 @@ public final class HangingSaintDirector {
         if (t == 34) {
             Vector3f under = hand.palmUnder();
             slam(new Vector3f(under.x, 0, under.z), 6.6f, 170, 17f, 20);
+            blows.pulse(fx.at(new Vector3f(under.x, 0.1f, under.z)), 1.5, 10.0, 12);
             hitstop = 5;
             stageBounce(20f, 0.45f);
             fx.sound(under, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.6f, 0.5f);
@@ -1592,6 +1613,7 @@ public final class HangingSaintDirector {
             body.poseThrust(arm);
             graspLine = new ThreadLine(fx, 5, 0.06f, Material.GOLD_BLOCK, CRIMSON);
             graspLine.reach = 0f;
+            blows.sign(fx.at(body.wrist(arm)), 1.1, 10, CRIMSON);
             fx.sound(pos, Sound.ENTITY_FISHING_BOBBER_THROW, 1.6f, 0.6f);
             fx.sound(pos, Sound.ITEM_TRIDENT_THROW, 1.2f, 0.8f);
             mB.set(body.wrist(arm));
@@ -1665,6 +1687,7 @@ public final class HangingSaintDirector {
             mJ = 1;
             Vector3f land = fx.stage(victim.getLocation());
             strike(victim, 130, new Vector3f(land.x, 0, land.z + 0.01f), 0f, 0.35f, "grasp", 30);
+            blows.landing(fx.at(new Vector3f(land.x, 0f, land.z)), 3.0, CRIMSON);
             props.add(new SaintProps.Shockwave(fx, land, 0.5f, 4.5f, 0.6f, 10, Material.WHITE_STAINED_GLASS, null));
             fx.sound(land, Sound.ITEM_MACE_SMASH_GROUND, 1.6f, 0.7f);
             FakeDestruction.spawnDebris(fx.at(land), instance, 6, 0.3, 0.6, 26,
@@ -1733,6 +1756,7 @@ public final class HangingSaintDirector {
         }
         int s = w - LUNGE_DRAW;
         if (s == 0) {
+            blows.lance(fx.at(new Vector3f(mA.x, 1.2f, mA.z)), fx.at(new Vector3f(mB.x, 1.2f, mB.z)), 1.6);
             fx.sound(pos, Sound.ITEM_TRIDENT_THROW, 1.6f, 0.6f);
             fx.sound(pos, Sound.ENTITY_PLAYER_ATTACK_STRONG, 1.4f, 0.5f);
             fx.sound(pos, Sound.ENTITY_BREEZE_WIND_BURST, 1f, 1.3f);
@@ -1850,6 +1874,8 @@ public final class HangingSaintDirector {
             body.poseCrucifix();
             body.upper[SaintBody.R].target.z = -2.9f;
             body.upper[SaintBody.L].target.z = 2.9f;
+            blows.landing(fx.at(new Vector3f(exit.x, 0f, exit.z)), 3.4);
+            blows.blast(fx.at(new Vector3f(exit.x, 1.4f, exit.z)), 2.2);
             fx.sound(exit, Sound.BLOCK_WOOD_BREAK, 2f, 0.5f);
             fx.sound(exit, Sound.ENTITY_BREEZE_WIND_BURST, 1.4f, 0.8f);
             fx.sound(exit, Sound.ITEM_TRIDENT_RIPTIDE_3, 1.4f, 0.8f);
@@ -1955,6 +1981,7 @@ public final class HangingSaintDirector {
             if (t >= cutAt && t < cutAt + 5) {
                 body.poseSweep(arm, 1f);
                 if (t == cutAt) {
+                    blows.cut(needleRing(), facing(), needleReach(), -80, 80, 5);
                     fx.sound(pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.8f, 0.6f);
                     fx.sound(pos, Sound.ITEM_TRIDENT_RIPTIDE_1, 1f, 1.4f);
                     Vector3f fwd = new Vector3f((float) Math.sin(yaw), 0, (float) Math.cos(yaw));
@@ -1974,6 +2001,7 @@ public final class HangingSaintDirector {
                 hitNeedles(110, 1.2f, "waltzspin", 8);
             }
             if ((t - spinAt) % 6 == 0) {
+                blows.cut(needleRing(), facing(), needleReach() + 0.3, 0, 360, 6);
                 fx.sound(pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.9f);
             }
         }
@@ -2023,6 +2051,11 @@ public final class HangingSaintDirector {
             mA.set(tp.x, 0, tp.z);
             props.add(new SaintProps.Telegraph(fx, mA, 4.4f, 16, false));
             handFollow = 0.18f;
+            // The fist hangs over the spot it has picked.
+            blows.sign(fx.at(new Vector3f(mA.x, 12f, mA.z)), 2.4, 12);
+        }
+        if (slam == 13) {
+            blows.lance(fx.at(new Vector3f(mA.x, 19f, mA.z)), fx.at(new Vector3f(mA.x, 1.4f, mA.z)), 3.6);
         }
         if (slam < 12) {
             handGoal.set(mA.x, 20f, mA.z);
@@ -2032,6 +2065,7 @@ public final class HangingSaintDirector {
         }
         if (slam == 16) {
             slam(new Vector3f(mA), 4.4f, 160, 10f, 10);
+            blows.blast(fx.at(new Vector3f(mA.x, 0.6f, mA.z)), 2.6);
             hitstop = 3;
             stageBounce(12f, 0.3f);
         }
@@ -2092,6 +2126,10 @@ public final class HangingSaintDirector {
         float reach = t < 26 ? window(t, 4, 24) : t < 66 ? 1f : 1f - window(t, 66, 78);
         for (int i = 0; i < 5; i++) {
             Vector3f floor = new Vector3f(handPos.x, 0.05f, handPos.z).fma(RESTRING_OFFSETS[i], side);
+            if (t >= 26 && t < 66 && t % 4 == 0) {
+                // RESTRING: where each thread drags over the boards
+                blows.spark(fx.at(floor), 0.6);
+            }
             ThreadLine th = threads[i];
             th.visible = reach > 0.01f;
             th.reach = reach;
@@ -2214,6 +2252,8 @@ public final class HangingSaintDirector {
         if (t == 60) {
             body.poseDrawBack(SaintBody.R, 1f);
             body.upper[SaintBody.L].target.x = 1.2f;
+            blows.gather(fx.at(new Vector3f(pos)), 5.0, 16, CRIMSON);
+            blows.sign(fx.at(new Vector3f(pos).add(0, 0.8f, 0)), 2.0, 14, CRIMSON);
             fx.sound(pos, Sound.ENTITY_IRON_GOLEM_DAMAGE, 2f, 0.5f);
             fx.sound(pos, Sound.BLOCK_CHAIN_BREAK, 2f, 0.5f);
             fx.sound(pos, Sound.ITEM_CROSSBOW_LOADING_END, 2f, 0.5f);
@@ -2558,6 +2598,7 @@ public final class HangingSaintDirector {
                 bolts.add(props.add(new SaintProps.Bolt(fx, from, end, flight, block < 1f)));
             }
             body.poseSweep(k % 2 == 0 ? SaintBody.R : SaintBody.L, k % 2 == 0 ? 1f : -1f);
+            blows.pulse(fx.at(new Vector3f(pos.x, 0f, pos.z)), 0.6, 3.6, 8);
             fx.sound(pos, Sound.ENTITY_ARROW_SHOOT, 1.6f, 0.6f);
             fx.sound(pos, Sound.ITEM_TRIDENT_THROW, 1.4f, 1.2f);
             music.single(k * 3, 1f, 0.9f);
@@ -2566,6 +2607,7 @@ public final class HangingSaintDirector {
             int age = bolt.age();
             if (age > bolt.flight) {
                 if (age == bolt.flight + 1 && bolt.to.distance(bolt.from) < 23.5f) {
+                    blows.spark(fx.at(bolt.to), 0.7);
                     fx.sound(bolt.to, Sound.ENTITY_ARROW_HIT, 1.2f, 0.6f);
                     fx.sound(bolt.to, Sound.BLOCK_WOOD_HIT, 1.2f, 0.6f);
                 }
@@ -2759,6 +2801,7 @@ public final class HangingSaintDirector {
             pos.y = 1.9f;
             body.poseLanded();
             slam(new Vector3f(), 5.2f, 140, 16f, 16);
+            blows.turning(fx.at(new Vector3f(0f, 1.9f, 0f)), 3.4, CRIMSON);
             for (Player p : fx.targets()) {
                 Vector3f pp = fx.stage(p.getLocation());
                 float d = SaintMath.horizontal(pp, new Vector3f());
@@ -2841,6 +2884,7 @@ public final class HangingSaintDirector {
         }
         if (t == 128) {
             music.stop();
+            blows.turning(fx.at(new Vector3f(pos)), 3.2, CRIMSON);
         }
         if (t >= 128 && t < 136) {
             float f = inCubic(window(t, 128, 136));
@@ -2934,6 +2978,9 @@ public final class HangingSaintDirector {
             holdPiece(p, 40);
         }
         freezeBody = true;
+        blows.landing(fx.at(new Vector3f(0, 0f, 0)), 4.6);
+        blows.blast(fx.at(new Vector3f(0, 1.0f, 0)), 3.4, CRIMSON);
+        blows.shed(fx.at(new Vector3f(0, 0.2f, 0)), 3.6, 14);
         fx.score(Sound.BLOCK_GLASS_BREAK, 1f, 0.5f);
         fx.score(Sound.BLOCK_GLASS_BREAK, 1f, 0.8f);
         fx.score(Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 1f, 0.6f);
@@ -2982,6 +3029,7 @@ public final class HangingSaintDirector {
             }
         }
         if (t == 16) {
+            blows.ending(fx.at(new Vector3f(pos)), 2.2, 0);
             freezeBody = false;
             body.springs();
             body.rig.frameStep = 1;
@@ -3008,6 +3056,7 @@ public final class HangingSaintDirector {
             }
         }
         if (t == 44) {
+            blows.ending(fx.at(new Vector3f(pos)), 2.2, 1);
             music.play(11f, 1f, 0.9f, false);
             music.windDown();
         }
@@ -3036,6 +3085,9 @@ public final class HangingSaintDirector {
         }
         if (t == 130) {
             deathShatter();
+            blows.ending(fx.at(new Vector3f(pos)), 2.6, 2);
+            blows.ending(fx.at(new Vector3f(pos)), 2.6, 3);
+            blows.pulse(fx.at(new Vector3f(pos.x, 0f, pos.z)), 0.8, 12.0, 22);
         }
         if (t > 130 && t < 146) {
             for (int f = 0; f < 5; f++) {
@@ -3263,6 +3315,7 @@ public final class HangingSaintDirector {
         p.getWorld().playSound(l, Sound.ITEM_TRIDENT_HIT, 1f, 0.7f);
         p.getWorld().playSound(l, Sound.BLOCK_AMETHYST_BLOCK_BREAK, 0.8f, 1.5f);
         fx.dust(new Vector3f(pp).add(0, 1f, 0), GOLD, 1.2f, 8, 0.3);
+        blows.wound(p, 1.8);
         return true;
     }
 
@@ -3284,6 +3337,25 @@ public final class HangingSaintDirector {
         }
     }
 
+    /** Where the needles' wake is drawn: her spot at the needles' height. */
+    private Location needleRing() {
+        float y = (body.needleBase(0).y + body.needleTip(0).y) * 0.5f;
+        return fx.at(new Vector3f(pos.x, y, pos.z));
+    }
+
+    /** How far the needles reach from her middle. */
+    private double needleReach() {
+        float reach = 2.2f;
+        for (int s = 0; s < 2; s++) {
+            reach = Math.max(reach, SaintMath.horizontal(body.needleTip(s), pos));
+        }
+        return Math.min(reach, 6.0);
+    }
+
+    private Vector facing() {
+        return new Vector(Math.sin(yaw), 0, Math.cos(yaw));
+    }
+
     /** Both needles, full length, as damage capsules. */
     private void hitNeedles(double power, float radius, String key, int gateTicks) {
         for (int s = 0; s < 2; s++) {
@@ -3297,6 +3369,8 @@ public final class HangingSaintDirector {
      */
     private void slam(Vector3f at, float radius, double power, float shock, int debris) {
         Vector3f ground = new Vector3f(at.x, 0f, at.z);
+        blows.landing(fx.at(ground), Math.max(radius, 1.2f));
+        blows.shed(fx.at(new Vector3f(ground).add(0, 0.2f, 0)), radius * 0.6, 8);
         if (power > 0) {
             hitSphere(new Vector3f(ground).add(0, 0.9f, 0), radius, power, ground, 1.2f, 0.55f, "slam" + clock, 1);
         }
