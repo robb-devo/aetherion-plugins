@@ -183,6 +183,10 @@ COPY += tuple('assets/minecraft/textures/font/' + name for name, _glyph in PAGE_
 PLATE_FILES = ('plates.png', 'plates_exile.png', 'plate_fill.png', 'plate_pip.png')
 PLATE_OWN = 'aetherion:font/bar/'
 COPY += tuple('assets/aetherion/textures/font/bar/' + name for name in PLATE_FILES)
+# The armour icons (gen_armor_art.py, 2026-12-10): every armour piece redrawn in 16x16 like the game's own items;
+# the live item models keep naming minecraft:item/<icon>, only these pictures are swapped under them.
+with open(os.path.join(HERE, 'armor_icons.txt'), encoding='utf-8') as _f:
+    COPY += tuple(line.strip() for line in _f if line.strip())
 # Fonts every minecraft:default references, with the code points they own there.
 REFERENCES = (
     ('aetherion:badges', (0xEA00, 0xEAFF)),
@@ -201,6 +205,12 @@ DROP = (
     'assets/minecraft/shaders/core/position_tex.fsh',
     'v1_21_1/assets/minecraft/shaders/core/position_tex.vsh',
     'v1_21_1/assets/minecraft/shaders/core/position_tex.fsh',
+    # The first pack's CIT armour (2026-12-10): rules that hang an own layer texture per piece on clients with CIT
+    # Resewn / OptiFine (Robb's modpack). Worn armour is the set's trim since ArmorLooks, painted over the whole
+    # piece; these layers reached further than the game's own (long sleeves, full legs) and showed their old art
+    # beside the trim. Every client gets the same worn look now.
+    'assets/minecraft/citresewn/cit/aetherion_armor',
+    'assets/minecraft/optifine/cit/aetherion_armor',
     # Old CIT rules from the first pack: clients with CIT Resewn / OptiFine (Robb's modpack) matched the name
     # "... Catch Sphere" and drew the old flat sprite over the whole-sphere model (snowball CMD 3601..3605) in the
     # hand and the bag. The models decide alone now (2026-11-29).

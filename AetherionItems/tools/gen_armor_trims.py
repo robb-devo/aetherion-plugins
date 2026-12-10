@@ -1,5 +1,9 @@
 """Worn armor that matches the icons: one custom armor trim per armor set, painted over the whole piece.
 
+Since 2026-12-10 the pictures themselves (the 16x16 icons and the worn textures wrapped from them) are drawn by
+gen_armor_art.py; this script still writes the data pack, the atlas and armor-looks.yml, and paints a set only
+when gen_armor_art.py does not know it yet (the old way described below: the vanilla layer in the icon's colours).
+
 The server is 1.21.1, so custom equipment models are not available; a trim is. A trim pattern texture is drawn on
 top of the base armor with the same UVs, and pixels outside the trim palette keep their colour, so a fully painted
 trim texture is the set's own armor. This script reads every custom armor piece from the served pack (material,
@@ -28,6 +32,8 @@ import zipfile
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import gen_armor_art  # noqa: E402
 ITEMS = os.path.normpath(os.path.join(HERE, '..'))
 PACK = os.path.join(ITEMS, 'resourcepack')
 DATAPACK = os.path.join(ITEMS, 'datapack', 'aetherion-armor')
@@ -193,11 +199,18 @@ def main(served, jar_path):
     sources = []
     for key in sorted(sets):
         s = sets[key]
-        ramp, accent = palette(icon(pack, s['icon']))
         layer = LAYER[s['mat']]
+        drawn = None
+        if key in gen_armor_art.SETS:
+            drawn = dict(zip((1, 2), gen_armor_art.worn(key, gen_armor_art.base_masks(jar, gen_armor_art.SETS[key]['mat']))))
+        else:
+            ramp, accent = palette(icon(pack, s['icon']))
         for n, name in ((1, key), (2, key + '_leggings')):
-            base = Image.open(io.BytesIO(jar.read('assets/minecraft/textures/models/armor/%s_layer_%d.png' % (layer, n))))
-            art = repaint(base, ramp, accent, n)
+            if drawn:
+                art = drawn[n]
+            else:
+                base = Image.open(io.BytesIO(jar.read('assets/minecraft/textures/models/armor/%s_layer_%d.png' % (layer, n))))
+                art = repaint(base, ramp, accent, n)
             art.save(os.path.join(tex_old, '%s_%s.png' % (name, SUFFIX)), optimize=True)
             sources.append('aetherion:trims/models/armor/%s_%s' % (name, SUFFIX))
         new_dir = {1: 'humanoid', 2: 'humanoid_leggings'}
