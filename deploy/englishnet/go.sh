@@ -1,7 +1,8 @@
 #!/bin/bash
-# The English-network round goes live (2026-12-10, PR 373), one round, no pack:
-#   jars:  Items (StorySites reads English only) and BossEngine (BossBarsDe is gone, the Exile tells are English again).
-#          Each server gets exactly those it already loads, each keeps its live file name. No Core, Quests, pack, config.
+# The English-by-default round goes live (2026-12-10, PR 373), one round, no pack:
+#   jars:  BossEngine only (BossTitlesDe and BossGuard ask the player's chosen network language, not the client's locale).
+#          A server gets it only where it already loads BossEngine (hub, mmo-t, mmo-r, mmo-d, mmo-c); mmo-i and mmo-m
+#          are left alone. No Items, Core, Quests, pack, config.
 # A server restarts once it has been empty for a minute; one with players goes last, after LAST_WAIT minutes with
 # ae-stop's countdown. A server that does not come up right gets its old jars back on its own and the run stops
 # (rollback.sh does the same by hand). Backups: backups/<this folder's name>.
@@ -46,24 +47,14 @@ done
 # the jars must carry what this round is about (else they came from another tree)
 has_class() { unzip -l "$1" 2>/dev/null | grep -qF "$2"; }
 names() { unzip -p "$1" "$2" 2>/dev/null | grep -aqF "$3"; }
-IJ=$(new_jar AetherionItems); BJ=$(new_jar BossEngine)
+BJ=$(new_jar BossEngine)
 need() { echo "!! $1"; fail=1; }
-# what is live since the rounds before must still be in it
-has_class "$IJ" 'de/aetherion/items/hud/WeaponVfx.class' || need "the Items jar has no WeaponVfx (round bosscomplete)"
-has_class "$IJ" 'de/aetherion/items/world/PatrolWrecks$Find.class' || need "the Items jar's wrecks have no finds (PR 361)"
-has_class "$IJ" 'de/aetherion/items/listener/GrapplingHookListener$Cast.class' || need "the Items jar's grappling hook is the old one (PR 362)"
-has_class "$IJ" 'de/aetherion/items/world/RiteSummonShow.class' && need "the Items jar still has RiteSummonShow (PR 362 removed it)"
-has_class "$IJ" 'de/aetherion/items/world/ExileRifts.class' || need "the Items jar has no ExileRifts (PR 364)"
-has_class "$IJ" 'de/aetherion/items/story/StorySites.class' || need "the Items jar has no StorySites (PR 369)"
 unzip -l "$BJ" 2>/dev/null | grep -qF 'boss-props.json' || need "the BossEngine jar has no boss-props.json (PR 362)"
 unzip -l "$BJ" 2>/dev/null | grep -qF 'boss-blocks.json' || need "the BossEngine jar has no boss-blocks.json (PR 365)"
-names "$BJ" 'de/aetherion/bossengine/instance/PathwardenDirector.class' 'poise' || need "the BossEngine jar's Pathwarden is older than PR 362"
 names "$BJ" 'de/aetherion/bossengine/manager/BossManager.class' 'ExileSummons' || need "the BossEngine jar does not report fell/left (PR 364)"
 has_class "$BJ" 'de/aetherion/bossengine/instance/rite/Beats.class' || need "the BossEngine jar has no Beats (PR 367)"
-# PR 371 stays, PR 373 is this round
-names "$IJ" 'de/aetherion/items/world/BorderlandsGround.class' 'Borderlands quiet place: ' || need "the Items jar's quiet place fix (PR 371) is missing"
 names "$BJ" 'de/aetherion/bossengine/combat/BossDamage.class' 'dungeon_aetherion' || need "the BossEngine jar's BossDamage has no Exile bosses (PR 371)"
-has_class "$BJ" 'de/aetherion/bossengine/util/BossBarsDe.class' && need "the BossEngine jar still has BossBarsDe (PR 373 removed it)"
+names "$BJ" 'de/aetherion/bossengine/util/BossTitlesDe.class' 'AetherServices' || need "the BossEngine jar's BossTitlesDe still reads the client locale (PR 373)"
 # every server: running, each of the round's jars it loads exactly once; one that loads none of them is left alone
 declare -A LIVE TODO PLS
 for a in $ORDER; do
@@ -108,14 +99,6 @@ proof() {
   boot_log "$d" "$3" "$4" > "$B"
   grep -aE "\\[Proof\\]|\\[Startup\\]" "$B" \
     | sed -E 's/^\[[0-9:]+ [A-Z]+\]: //' | san | cut -c1-220 | head -30 | sed "s/^/  proof $a: /"
-  if [[ " ${PLS[$a]} " == *" AetherionItems "* ]]; then
-    grep -aq "Weapon effects: kit ready" "$B" \
-      || echo "  note $a: no 'Weapon effects: kit ready' line in this start"
-    grep -aq "Borderlands quiet place: " "$B" \
-      || echo "  note $a: no '[Proof] Borderlands quiet place' line yet (it comes about 6 seconds after the start)"
-    grep -aqE "Vanilla particles OFF in the Borderlands" "$B" \
-      && echo "  note $a: 'Vanilla particles OFF in the Borderlands' in the start log (named at 100 ticks: fine on mmo-r and mmo-d only)"
-  fi
   if [[ " ${PLS[$a]} " == *" BossEngine "* ]]; then
     grep -aq "\\[Proof\\] Boss props: 37 modelled props in 6 sets" "$B" \
       || echo "!! $a: no '[Proof] Boss props: 37 modelled props in 6 sets' line in this start"

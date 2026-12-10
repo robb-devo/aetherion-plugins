@@ -1,4 +1,4 @@
-# The network is English: the German layers of PR 369 and 371 taken out (2026-12-10, PR 373): what go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
+# English by default: the boss tells follow the chosen network language, not the client locale (2026-12-10, PR 373): what go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
 ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -8,8 +8,8 @@ OPS=/root/aetherion-ops
 # the six MMO backends, then the hub (every one of them loads the Core)
 ORDER="${ORDER:-mmot mmor mmoi mmod mmoc mmom hub}"
 # every jar of this round; a server gets exactly those it already loads (never a plugin it does not run):
-# Items on the six MMO backends, BossEngine where it runs (hub, mmo-t, mmo-r, mmo-d, mmo-c). No Core, no Quests, no pack.
-ALL_PLUGINS="AetherionItems BossEngine"
+# BossEngine where it runs (hub, mmo-t, mmo-r, mmo-d, mmo-c). No Items, no Core, no Quests, no pack.
+ALL_PLUGINS="BossEngine"
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
