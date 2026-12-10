@@ -4428,10 +4428,11 @@ vanilla projectiles and the old props next to the new bodies. The rule since the
 rite, the entrance, EVERY single attack with its projectiles and tells, the turning point, its minions and its end.
 Computed, unit tested and looked at on the forge's sheets; nothing of it seen in a client.
 
-- **Modelled props (BossEngine `body/BossProps`, tool `BossEngine/tools/bossforge/props.py`).** 38 models in six
-  sets on `MUSIC_DISC_RELIC` CMD 9301..9338 (catalog `boss-props.json`, codes pinned in `prop_codes.json`):
+- **Modelled props (BossEngine `body/BossProps`, tool `BossEngine/tools/bossforge/props.py`).** 37 models in six
+  sets on `MUSIC_DISC_RELIC` CMD 9301..9338 (catalog `boss-props.json`, codes pinned in `prop_codes.json`; 9318 was
+  the one-piece toll gate, retired for post and bar, its code is not used again):
   `lurker` (fang, hand, pool, tendril), `nugget` (egg, cracked egg, both shell halves, shard, nest, yolk, feather,
-  crown, roast, golden egg), `troll` (coin, pile, chain, gate, chest, toll, splinter, post, bar), `skull` (arrow,
+  crown, roast, golden egg), `troll` (coin, pile, chain, chest, toll, splinter, post, bar), `skull` (arrow,
   pyre, bone, ash, badge, log), `warden` (both swords, bar, lintel, slab), `hook` (head, line, item). `python3
   props.py preview <dir> [set ...]` draws sheets, `python3 props.py write` writes models, textures, the catalog and
   the registry rows in `AetherionItems/tools/gui_icons.json`. `build_served_pack.py` copies the two `prop` folders.
